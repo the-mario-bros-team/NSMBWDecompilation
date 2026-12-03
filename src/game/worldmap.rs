@@ -11073,7 +11073,9 @@ pub unsafe fn fn_801177b0(object: usize, columns: i32, row: i32) {
     let near = read_f32(W94_R2_5BFC_NEG7000) as f64;
     let inset = read_f32(W100_SDA_637C_0_1);
     let mut remaining = row - 1;
-    let middle = remaining / 2;
+    // observed 0x8011786C/0x8011787C/0x80117884: `rlwinm 1,31,31` + `add` +
+    // `srawi 1` = ceil(remaining/2).
+    let middle = (remaining + (remaining & 1)) >> 1;
     let mut row_offset = remaining * 0x420;
     let cells = platform::read_u32(object + 0x3B8) as usize;
     let use_near = platform::read_i32(object + 0x4E4) == 0;

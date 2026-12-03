@@ -13229,27 +13229,27 @@ pub unsafe fn fn_801a08f0() {
 
     write_u32(
         SDA_DSP_BLOCK_A_WRITE,
-        JAS_DSP_BLOCK_A.wrapping_add(write_bank as usize * 0x180) as u32,
+        JAS_DSP_BLOCK_A.wrapping_add(write_bank as usize * 0x600) as u32,
     );
     write_u32(
         SDA_DSP_BLOCK_B_WRITE,
-        JAS_DSP_BLOCK_B.wrapping_add(write_bank as usize * 0x180) as u32,
+        JAS_DSP_BLOCK_B.wrapping_add(write_bank as usize * 0x600) as u32,
     );
     write_u32(
         SDA_DSP_BLOCK_A_READ,
-        JAS_DSP_BLOCK_A.wrapping_add(read_bank as usize * 0x180) as u32,
+        JAS_DSP_BLOCK_A.wrapping_add(read_bank as usize * 0x600) as u32,
     );
     write_u32(
         SDA_DSP_BLOCK_B_READ,
-        JAS_DSP_BLOCK_B.wrapping_add(read_bank as usize * 0x180) as u32,
+        JAS_DSP_BLOCK_B.wrapping_add(read_bank as usize * 0x600) as u32,
     );
     write_u32(
         SDA_DSP_BLOCK_C_WRITE,
-        JAS_DSP_BLOCK_C.wrapping_add(write_bank as usize * 0x120) as u32,
+        JAS_DSP_BLOCK_C.wrapping_add(write_bank as usize * 0x480) as u32,
     );
     write_u32(
         SDA_DSP_BLOCK_C_READ,
-        JAS_DSP_BLOCK_C.wrapping_add(read_bank as usize * 0x120) as u32,
+        JAS_DSP_BLOCK_C.wrapping_add(read_bank as usize * 0x480) as u32,
     );
 
     let mode = read_u32(SDA_DSP_STREAM_MODE);
@@ -13339,7 +13339,7 @@ pub unsafe fn fn_801a08f0() {
     let callback = read_u32(SDA_DSP_CALLBACK_C) as usize;
     if callback == 0 || mode == 2 {
         if callback == 0 && read_u8(SDA_DSP_DIRTY_C + fill_bank) != 0 {
-            let block = (JAS_DSP_BLOCK_C + fill_bank * 0x120) as u32;
+            let block = (JAS_DSP_BLOCK_C + fill_bank * 0x480) as u32;
             platform::call3(FN_800046B4, block, 0, 0x480);
             platform::call2(FN_801AC470, block, 0x480);
             write_u8(SDA_DSP_DIRTY_C + fill_bank, 0);

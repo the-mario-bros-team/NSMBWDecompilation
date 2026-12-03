@@ -188,10 +188,12 @@ pub unsafe fn fn_801102d0(object: usize) -> u32 {
     platform::call1(FUN_80111850, object as u32);
     vcall2(object + 0x850, 8, (object + 0x834) as u32, 2);
     if platform::read_u32(object + 0x7EC) == 1 {
-        let zero = platform::read_u32(R2_5D10_ZERO);
-        platform::write_u32(object + 0x7A4, zero);
-        platform::write_u32(object + 0x7A8, zero);
-        platform::write_u32(object + 0x7AC, zero);
+        // observed 0x801103F8/0x80110400: `lfs f0,-0x5D0C(r2)` (1.0) is stored to the
+        // three offsets (the GPR `ori` below is the +0x120 flag, not these floats).
+        let one = platform::read_u32(R2_5D0C_ONE);
+        platform::write_u32(object + 0x7A4, one);
+        platform::write_u32(object + 0x7A8, one);
+        platform::write_u32(object + 0x7AC, one);
         platform::write_u8(object + 0x80C, 0);
         platform::write_u32(
             object + 0x120,
@@ -210,7 +212,9 @@ pub unsafe fn fn_801102d0(object: usize) -> u32 {
     platform::write_u32(object + 0xF8, neg_four);
     platform::write_u32(object + 0xFC, zero);
     platform::write_u8(object + 0x81F, 0xFF);
-    platform::write_u32(object + 0x800, platform::read_u32(DATA_802F4B70));
+    // observed 0x80110470: `stfs f7,0x320(r30)` - the four words start at +0x320;
+    // +0x800 is only zeroed later at 0x8011057C.
+    platform::write_u32(object + 0x320, platform::read_u32(DATA_802F4B70));
     platform::write_u32(object + 0x324, platform::read_u32(DATA_802F4B70 + 4));
     platform::write_u32(object + 0x318, platform::read_u32(DATA_802F4B70 + 8));
     platform::write_u32(object + 0x31C, platform::read_u32(DATA_802F4B70 + 0xC));
@@ -2649,7 +2653,8 @@ pub unsafe fn fn_80111850(this: usize) {
     );
     crate::game::layouts::DaEnHatenaBalloon::at(this as usize).set_unk_540(archive);
     let place = crate::platform::guest_fn!(FUN_80169F80, fn(f64, usize, usize));
-    let commit = read_f32(R2_5D10_ZERO) as f64;
+    // observed 0x8011193C: `lfs f1,-0x5D0C(r2)` = 1.0 before the 0x80169F80 call.
+    let commit = read_f32(R2_5D0C_ONE) as f64;
     // --- `balloon` / `float` into `+0x544` / `+0x5C4` / `+0x634` -------------
     let model = platform::call2(
         W94_FUN_80239E30,

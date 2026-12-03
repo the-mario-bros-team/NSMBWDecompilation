@@ -2568,6 +2568,8 @@ pub unsafe fn fn_801214a0(object: usize) {
         let mut probe = crate::platform::GuestLocal::new( [0f32; 4]);
         probe[0] = height;
         probe[1] = read_f32(player + 0xC8);
+        // observed 0x80121568: the third staged word is player+0xCC.
+        probe[2] = read_f32(player + 0xCC);
         let state = platform::call2(
             FUN_8006FA40,
             (object + 0x1EC) as u32,
@@ -3643,7 +3645,9 @@ pub unsafe fn fn_8011c310(this: usize) {
         }
         found
     };
-    if !named {
+    // observed 0x8011C3E4/0x8011C41C: `bc 4,2` takes the 0x8006FA40 pair when
+    // the name test is non-zero, i.e. when the entry matched.
+    if named {
         platform::call2(
             FUN_8006FA40,
             (this + 0x1EC) as u32,

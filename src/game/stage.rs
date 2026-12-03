@@ -14994,8 +14994,10 @@ pub unsafe fn fn_800c9680(source: usize, frame: usize, out: usize) {
     // observed: unsigned-to-double through the 2^52 basis.
     let basis = read_f64(W102_D_6770);
     let double_of = |value: u32| f64::from_bits(0x4330_0000_0000_0000 | value as u64);
-    let width = ((double_of(screen_w) - basis) as f32) / span_z;
-    let height = ((double_of(screen_h) - basis) as f32) / span_y;
+    // observed 0x800C97CC/0x800C97E4: the width divides by the +0x64..+0x6C span
+    // (span_y) and the height by the +0x68..+0x70 span (span_z).
+    let width = ((double_of(screen_w) - basis) as f32) / span_y;
+    let height = ((double_of(screen_h) - basis) as f32) / span_z;
 
     let dy = (f_98 * f_4c * width) as f64;
     let dz = (f_98 * f_50 * height) as f64;
@@ -18738,7 +18740,9 @@ pub unsafe fn fn_800883e0(this: u32, record: usize) {
             let place_ptr = place.as_mut_ptr() as usize;
             write_f32(place_ptr, (x as i32) as f32);
             write_f32(place_ptr + 0x04, (y_raw as i32) as f32);
-            write_u8(place_ptr + 0x08, depth as u8);
+            // observed 0x800887B0: `lbz r0,0xc(r17)` / `stb r0,0x20(r1)` - the raw
+            // record byte, not the clamped `depth`.
+            write_u8(place_ptr + 0x08, read_u8(record + 0xc));
             write_u8(place_ptr + 0x09, 0);
             write_u8(place_ptr + 0x0a, read_u8(record + 0xf));
             write_u8(place_ptr + 0x0b, variant as u8);

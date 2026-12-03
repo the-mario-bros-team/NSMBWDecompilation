@@ -26,6 +26,16 @@ otherwise.
 
 ## Not held, not fixed
 
+- runtime/dvd.rs `fn_801d6f60`: the word loop always runs `__ashrdi3` and then a signed 64-bit
+  test whose negative arm leaves through the function tail (`0x801D7004..0x801D7024` ->
+  `0x801D771C`, which stores `acc`/`bits` and returns `[state+4]`); the body skips the test when
+  drained and breaks on `>= 0`, landing in the Huffman half. The exact drained-case shift width
+  still needs a full read before changing it.
+- runtime/dvd.rs `fn_801d3e30`: the header size fields are `end - (ptr + 0x10)`
+  (`0x801D3EE0`, `0x801D3F64`), and the free space limit is `right_edge` when a right record was
+  inserted and `right_end` otherwise (`0x801D3F28..0x801D3F48`, `0x801D3FAC`, `0x801D3FD4`); the
+  body uses `+8` and a single `right_end`.
+
 - stage/light_water.rs `fn_8073b1b0` (`0x8073B1B0`): virtual slot `+0xC` on `this+0x4A4`
   receives a 12-byte position **by value** (`0x8073B1F0..0x8073B1FC` store `(x, y, z)` to
   `r1+8/+0xC/+0x10`, the outgoing parameter area). The Rust `vmethod0` passes the receiver only.
@@ -159,6 +169,42 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
 
 
 ## 2026-12-03 batch (low/medium-confidence bodies, listing-only fixes)
+
+### Second commit (same day): post-commit batch
+### Third batch (same day): DVD inflate/allocator and ice
+
+- `runtime/dvd.rs` `fn_801d6f60`: a drained refill skips the `__ashrdi3` (`0x801D6FC8 b 0x801D700C`)
+  and the `0x801D7024` test takes the finish tail (`0x801D771C`, which stores `+0x89C = acc`,
+  `+0x8A0 = bits` and returns `[state+4]`, else `0`, else `-3`); the word loop no longer breaks on
+  `value >= 0` into the Huffman half, and the negative test is literal.
+- `runtime/dvd.rs` `fn_801d3e30`: the two header size fields are `end - (ptr + 0x10)`
+  (`0x801D3EE0`, `0x801D3F64`); when the right split is skipped the free-space limit becomes
+  `right_end` (`0x801D3F48 mr r30,r6`) for the memset (`0x801D3FAC`) and the `DU` size
+  (`0x801D3FD4`); the function returns `base` (`0x801D4044 mr r3,r27`) while the free list keeps
+  the header pointer `base - 0x10` (`0x801D4018/4024`).
+- `stage/ice.rs` `fn_8011c310`: the `0x8006FA40` pair runs when the name test is **non-zero**
+  (`0x8011C3E4`/`0x8011C41C bc 4,2 -> 0x8011C458`); the body had `if !named`.
+- `stage/ice.rs` `fn_801214a0`: the probe stages three floats, the third being `player+0xCC`
+  (`0x80121568 stfs f1,0x18(r1)`).
+
+- `objects/blocks/question_balloon.rs` `fn_80111850`: the `0x80169F80` amount is `lfs f1,-0x5D0C(r2)`
+  = 1.0 (`0x8011193C`), not the `-0x5D10` zero.
+- `objects/blocks/question_balloon.rs` `fn_801102d0`: `+0x7A4/+0x7A8/+0x7AC` are `1.0`
+  (`0x801103F8/0x80110400`), and the four `0x802F4B70` words start at `+0x320` (`0x80110470`),
+  not `+0x800`.
+- `game/stage.rs` `fn_800883e0` (`kind == 2` arm): stores the raw `record[0xC]` (`0x800887B0`), not
+  the clamped depth.
+- `game/stage.rs` `fn_800c9680`: width divides by the `+0x64..+0x6C` span and height by the
+  `+0x68..+0x70` span (`0x800C97CC` / `0x800C97E4`); the two were crossed.
+- `game/worldmap.rs` `fn_801177b0`: `middle` is `ceil(remaining/2)` (`0x8011786C/7C/84`).
+- `runtime/dvd.rs` `fn_801cb4f0`: the ring slot for `idx == 0` is 5 (`0x801CB51C/528`).
+- `resource/archive.rs` `fn_802b3b00`: record bases add the count group with stride 1, the textures
+  base only has the two scaled groups, and the four 2-bit fields shift by 2/4/6
+  (`0x802B3B6C/B74/B7C`, `0x802B3D54`, `0x802B3FE8..FF4`).
+- `resource/archive.rs` `fn_8026d3b0`: every `+0x204..+0x21C` value also lands at its `-0x104`
+  twin (`0x8026D490..0x8026D57C`).
+- `audio/ax.rs` `fn_801a08f0`: A/B bank stride is `0x600` (`mulli ...,1536`), C bank `0x480`
+  (`mulli ...,1152`); the body used `0x180`/`0x120`.
 
 Crowd review of the `# Confidence: low` and `medium` bodies, one body at a time against its own
 listing. Applied (and, where the body is called by a sweep, verified by the scene sweep):

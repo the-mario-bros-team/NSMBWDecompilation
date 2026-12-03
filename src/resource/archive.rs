@@ -23168,31 +23168,29 @@ pub unsafe fn fn_8026d3b0(this: usize, source: usize) -> u32 {
     platform::write_f32(this + 0xF8, sixth);
     platform::write_f32(this + 0x200, peak);
     platform::write_f32(this + 0xFC, peak);
-    platform::write_f32(
-        this + 0x204,
-        clamp_voice_80260000(platform::read_f32(source), low, raw_peak),
-    );
-    platform::write_f32(this + 0x208, platform::read_f32(source + 0x1C));
-    platform::write_f32(
-        this + 0x20C,
-        lower_clamp_voice_80260000(platform::read_f32(source + 0x04), low),
-    );
-    platform::write_f32(
-        this + 0x210,
-        clamp_voice_80260000(platform::read_f32(source + 0x08), low, high),
-    );
-    platform::write_f32(
-        this + 0x214,
-        clamp_voice_80260000(platform::read_f32(source + 0x0C), low, high),
-    );
-    platform::write_f32(
-        this + 0x218,
-        clamp_voice_80260000(platform::read_f32(source + 0x20), low, high),
-    );
-    platform::write_f32(
-        this + 0x21C,
-        clamp_voice_80260000(platform::read_f32(source + 0x24), low, high),
-    );
+    // observed 0x8026D490..0x8026D57C: every +0x204..+0x21C value is also stored at
+    // its -0x104 twin (+0x100..+0x118).
+    let w204 = clamp_voice_80260000(platform::read_f32(source), low, raw_peak);
+    platform::write_f32(this + 0x204, w204);
+    platform::write_f32(this + 0x100, w204);
+    let w208 = platform::read_f32(source + 0x1C);
+    platform::write_f32(this + 0x208, w208);
+    platform::write_f32(this + 0x104, w208);
+    let w20c = lower_clamp_voice_80260000(platform::read_f32(source + 0x04), low);
+    platform::write_f32(this + 0x20C, w20c);
+    platform::write_f32(this + 0x108, w20c);
+    let w210 = clamp_voice_80260000(platform::read_f32(source + 0x08), low, high);
+    platform::write_f32(this + 0x210, w210);
+    platform::write_f32(this + 0x10C, w210);
+    let w214 = clamp_voice_80260000(platform::read_f32(source + 0x0C), low, high);
+    platform::write_f32(this + 0x214, w214);
+    platform::write_f32(this + 0x110, w214);
+    let w218 = clamp_voice_80260000(platform::read_f32(source + 0x20), low, high);
+    platform::write_f32(this + 0x218, w218);
+    platform::write_f32(this + 0x114, w218);
+    let w21c = clamp_voice_80260000(platform::read_f32(source + 0x24), low, high);
+    platform::write_f32(this + 0x21C, w21c);
+    platform::write_f32(this + 0x118, w21c);
     let fourth = clamp_voice_80260000(platform::read_f32(source + 0x10), low, high);
     platform::write_f32(this + 0x228, fourth);
     platform::write_f32(this + 0x124, fourth);
@@ -65546,7 +65544,9 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
     platform::call1(B292_FN_801C6AC0, 1);
 
     if (packed >> 8) & 1 != 0 {
-        let record = base + count_18 * 0x14 + count_14 * 4 + state_count * 0x1C;
+        // observed 0x802B3B6C/0x802B3B74/0x802B3B7C: the count group is added with
+        // stride 1 (`add r6,r6,r5`), not scaled by 4.
+        let record = base + count_18 * 0x14 + count_14 + state_count * 0x1C;
         let first = platform::read_u8(record);
         let second = platform::read_u8(record + 1);
         let _ = platform::call7(B292_FN_801C6AF0, 0, 0, 0, first as u32, 0, 0, 2);
@@ -65566,9 +65566,9 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
         if (packed >> 7) & 1 != 0 {
             let record = base
                 + count_18 * 0x14
-                + count_14 * 4
+                + count_14
                 + state_count * 0x1C
-                + bit_8 * 4;
+                + bit_8;
             *track = platform::read_u32(record);
         }
         let mut colour = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -65590,11 +65590,10 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
     let stage_count = (flags >> 20) & 0xF;
     platform::call1(B292_FN_801C4A20, stage_count);
     if stage_count != 0 {
+        // observed 0x802B3D54: the textures base is only the two scaled groups.
         let textures = base
             + count_18 * 0x14
-            + state_count * 0x1C
-            + count_14 * 4
-            + bit_8 * 4;
+            + state_count * 0x1C;
         let mut index = 0usize;
         while index < stage_count as usize {
             let entry = textures + index * 4;
@@ -65699,8 +65698,8 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
         let record = base
             + count_18 * 0x14
             + state_count * 0x1C
-            + count_14 * 4
-            + (bit_7 + bit_8) * 4;
+            + count_14
+            + bit_7 + bit_8;
         let mut index = 0usize;
         while index < 4 {
             let value = platform::read_u8(record + index);
@@ -65708,9 +65707,9 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
                 B292_FN_801C8640,
                 index as u32,
                 (value & 3) as u32,
-                ((value >> 1) & 3) as u32,
                 ((value >> 2) & 3) as u32,
-                ((value >> 3) & 3) as u32,
+                ((value >> 4) & 3) as u32,
+                ((value >> 6) & 3) as u32,
             );
             index += 1;
         }
@@ -65728,7 +65727,7 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
         let record = base
             + (count_12 + count_18) * 0x14
             + state_count * 0x1C
-            + (count_14 + bit_8 + bit_7 + bit_14 + bit_6 + bit_5 + count_0f) * 4;
+            + count_14 + bit_8 + bit_7 + bit_14 + bit_6 + bit_5 + count_0f;
         let mut index = 0usize;
         while index < long_count as usize {
             let entry = record + index * 16;
@@ -65926,7 +65925,7 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
         let record = base
             + count_18 * 0x14
             + state_count * 0x1C
-            + (count_14 + bit_14 + bit_6 + bit_7 + bit_8 + count_0f + bit_5) * 4;
+            + count_14 + bit_14 + bit_6 + bit_7 + bit_8 + count_0f + bit_5;
         let mut index = 0usize;
         while index < ((flags >> 18) & 3) as usize {
             if stage_mark[index] != 0 {
@@ -65953,7 +65952,7 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
         let record = base
             + count_18 * 0x14
             + state_count * 0x1C
-            + (count_14 + bit_14 + bit_6 + bit_7 + bit_8 + count_0f + bit_5) * 4;
+            + count_14 + bit_14 + bit_6 + bit_7 + bit_8 + count_0f + bit_5;
         let mut index = 0usize;
         while index < small_count as usize {
             let entry = record + index * 4;
@@ -65977,7 +65976,7 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
         let record = base
             + count_18 * 0x14
             + state_count * 0x1C
-            + (count_14 + bit_14 + bit_7 + bit_8) * 4;
+            + count_14 + bit_14 + bit_7 + bit_8;
         let first = platform::read_u8(record);
         let _ = platform::call5(
             B292_FN_801C86C0,
@@ -65995,7 +65994,7 @@ pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
         let record = base
             + count_18 * 0x14
             + state_count * 0x1C
-            + (count_14 + bit_14 + bit_6 + bit_7 + bit_8) * 4;
+            + count_14 + bit_14 + bit_6 + bit_7 + bit_8;
         let _ = platform::call4(
             B292_FN_801C8DC0,
             platform::read_u8(record) as u32,

@@ -1335,7 +1335,10 @@ pub unsafe fn dvd_read_completion_801cb010(status: u32) {
     if platform::read_u32(SDA_DVD_QUEUE_INDEX) != 0 {
         let idx = platform::read_u32(SDA_DVD_QUEUE_INDEX);
         // observed: header word sits eight bytes before the ring base.
-        platform::write_u32(DVD_EVENT_RING - 8 + idx as usize * 0x14, status);
+        // observed 0x801CB51C/0x801CB528: `idx == 0` stores at `0x78(r4)` with
+        // `r4 = 0x80395A40` (ring - 8 - 0x14), i.e. slot 5.
+        let slot = if idx == 0 { 5 } else { idx };
+        platform::write_u32(DVD_EVENT_RING - 8 + slot as usize * 0x14, status);
         value = platform::read_u32(G_DVD_LAST_STATUS);
     }
     platform::write_u32(G_DVD_LAST_STATUS, value);
@@ -2036,7 +2039,10 @@ pub unsafe fn fn_801cb4f0(status: u32) {
     let mut value = status;
     if platform::read_u32(SDA_DVD_QUEUE_INDEX) != 0 {
         let idx = platform::read_u32(SDA_DVD_QUEUE_INDEX);
-        platform::write_u32(DVD_EVENT_RING - 8 + idx as usize * 0x14, status);
+        // observed 0x801CB51C/0x801CB528: `idx == 0` stores at `0x78(r4)` with
+        // `r4 = 0x80395A40` (ring - 8 - 0x14), i.e. slot 5.
+        let slot = if idx == 0 { 5 } else { idx };
+        platform::write_u32(DVD_EVENT_RING - 8 + slot as usize * 0x14, status);
         value = platform::read_u32(G_DVD_LAST_STATUS);
     }
     platform::write_u32(G_DVD_LAST_STATUS, value);
@@ -2881,7 +2887,10 @@ pub unsafe fn fn_801cc9f0(status: u32) {
     if platform::read_u32(SDA_DVD_QUEUE_INDEX) != 0 {
         let idx = platform::read_u32(SDA_DVD_QUEUE_INDEX);
         // observed: the header word precedes the record at the current index.
-        platform::write_u32(DVD_EVENT_RING - 8 + idx as usize * 0x14, status);
+        // observed 0x801CB51C/0x801CB528: `idx == 0` stores at `0x78(r4)` with
+        // `r4 = 0x80395A40` (ring - 8 - 0x14), i.e. slot 5.
+        let slot = if idx == 0 { 5 } else { idx };
+        platform::write_u32(DVD_EVENT_RING - 8 + slot as usize * 0x14, status);
         value = platform::read_u32(G_DVD_LAST_STATUS);
     }
     platform::write_u32(G_DVD_LAST_STATUS, value);
@@ -9053,7 +9062,7 @@ pub unsafe fn fn_801d3e30(list: usize, node: usize, base: u32, size: u32, flag: 
     {
         platform::write_u16(left, 0x4652);
         platform::write_u16(left + 2, 0);
-        platform::write_u32(left + 4, (left_end - (left + 8)) as u32);
+        platform::write_u32(left + 4, (left_end - (left + 0x10)) as u32);
         platform::write_u32(left + 0x0C, 0);
         platform::write_u32(left + 8, right as u32);
         if right == 0 {
@@ -9083,7 +9092,7 @@ pub unsafe fn fn_801d3e30(list: usize, node: usize, base: u32, size: u32, flag: 
     {
         platform::write_u16(right_edge, 0x4652);
         platform::write_u16(right_edge + 2, 0);
-        platform::write_u32(right_edge + 4, (right_end - (right_edge + 8)) as u32);
+        platform::write_u32(right_edge + 4, (right_end - (right_edge + 0x10)) as u32);
         platform::write_u32(right_edge + 0x0C, 0);
         platform::write_u32(right_edge + 8, right as u32);
         if right == 0 {
@@ -9095,22 +9104,25 @@ pub unsafe fn fn_801d3e30(list: usize, node: usize, base: u32, size: u32, flag: 
             platform::write_u32(right + 0x0C, right_edge as u32);
         }
         platform::write_u32(right_edge + 0x0C, tail as u32);
-        right_edge = right_edge;
         if tail == 0 {
             platform::write_u32(list + 4, right_edge as u32);
         } else {
             platform::write_u32(tail + 8, right_edge as u32);
         }
+    } else {
+        // observed 0x801D3F48: the leftover is too small, so the allocation
+        // runs to the free record's own end instead of `base + size`.
+        right_edge = right_end;
     }
 
     if platform::read_u32(list.wrapping_sub(4)) & 1 != 0 {
-        platform::call3(MEMSET, left as u32, 0, (right_end - left) as u32);
+        platform::call3(MEMSET, left as u32, 0, (right_edge - left) as u32);
     }
     platform::write_u16(user, 0x5544);
     // observed: Ghidra truncates both addresses to `short` before the
     // multiply; the `0x7F00` mask keeps only the low 7 bits of the product.
     let len = (((user as u16).wrapping_sub(left as u16) as u32) * 0x100) & 0x7F00 | (flag << 0x0F);
-    platform::write_u32((base as usize).wrapping_sub(0x0C), (right_end - base as usize) as u32);
+    platform::write_u32((base as usize).wrapping_sub(0x0C), (right_edge - base as usize) as u32);
     platform::write_u32((base as usize).wrapping_sub(8), 0);
     platform::write_u32((base as usize).wrapping_sub(4), 0);
     let tag = platform::read_u32(list + 0x10) & 0xFF | len;
@@ -9131,7 +9143,7 @@ pub unsafe fn fn_801d3e30(list: usize, node: usize, base: u32, size: u32, flag: 
     } else {
         platform::write_u32(tail + 8, user as u32);
     }
-    user
+    base as usize
 }
 
 /// First-fit allocation through [`fn_801d3e30`] with flag `0`.
@@ -28767,6 +28779,7 @@ pub unsafe fn fn_801d6f60(state: usize, input: usize, length: u32) -> i32 {
     // Word loop. `+0x8A7` is 8 after [`fn_801d6f20`], so the first iteration
     // drops to 4 and parses the tagged header and the second drops to 0 and
     // stores a plain word.
+    let mut underrun = false;
     while step != 0 {
         let mut extra = 0u32;
         let mut drained = false;
@@ -28792,18 +28805,26 @@ pub unsafe fn fn_801d6f60(state: usize, input: usize, length: u32) -> i32 {
                 }
             }
         }
-        let mut word = u32::MAX;
-        if !drained {
-            // `(extra:acc) >> (bits - 32)` is the call to `__ashrdi3` at
-            // `0x802DD210`; a non-negative result is the end-of-stream marker.
-            let wide = ((extra as u64) << 32) | acc as u64;
-            let value = (wide as i64) >> (bits - 32);
-            word = value as u32;
-            bits -= 32;
-            if value >= 0 {
-                break;
-            }
+        // `0x801D6FC0`-`0x801D6FC8`: a drained refill never reaches the
+        // `__ashrdi3` at `0x801D6FF4` and never drops 32 bits; the (-1,-1)
+        // sentinel it loads is a negative 64-bit value, so `0x801D7024`
+        // leaves through the finish tail.
+        if drained {
+            underrun = true;
+            break;
         }
+        // `(extra:acc) >> (bits - 32)` is the call to `__ashrdi3` at
+        // `0x802DD210`; `0x801D7008` drops the 32 bits it consumed.
+        let wide = ((extra as u64) << 32) | acc as u64;
+        let value = (wide as i64) >> (bits - 32);
+        bits -= 32;
+        // `0x801D700C`-`0x801D7024` takes the tail when the 64-bit result is
+        // negative (only reachable through the sentinel above).
+        if value < 0 {
+            underrun = true;
+            break;
+        }
+        let word = value as u32;
 
         step = step.wrapping_sub(4);
         platform::write_u8(state + 0x8A7, step as u8);
@@ -28834,6 +28855,17 @@ pub unsafe fn fn_801d6f60(state: usize, input: usize, length: u32) -> i32 {
         if step == 0 && cap > 0 && cap < outstanding {
             platform::write_u32(state + 0x04, cap as u32);
         }
+    }
+
+    if underrun {
+        // `0x801D771C`: the finish tail shared with the function epilogue.
+        platform::write_u32(state + 0x89C, acc);
+        platform::write_u32(state + 0x8A0, bits);
+        let mut result = platform::read_i32(state + 0x04);
+        if result == 0 && platform::read_i32(state + 0x08) == 0 && length > 0x20 {
+            result = -3;
+        }
+        return result;
     }
 
     // Everything below stops at the shared epilogue on an underrun.
