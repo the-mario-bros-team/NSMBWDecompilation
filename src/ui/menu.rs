@@ -1825,10 +1825,10 @@ pub unsafe fn dialog_begin_dismiss(dialog: usize) {
         dialog_dismiss_step(dialog, kind);
     }
 
-    // observed: u32 -> double through the 2^52 bias at 0x802F5DC0, then a
-    // float store and a double->int callback argument. `as f64` is the same
-    // conversion without the host-specific bit pattern.
-    let numeric = read_word(dialog, 0x458) as f64;
+    // observed: the `xoris 0x8000` + `2^52 + 2^31` idiom at 0x802F5DC0 is the
+    // signed `i32` -> single conversion; the callback reads the `fctiwz`
+    // result.
+    let numeric = read_word(dialog, 0x458) as i32;
     write_word(dialog, 0x14, 0x13);
     write_word(dialog, 0x45C, 1);
     write_word(dialog, 0xB8, 2);
@@ -1837,7 +1837,7 @@ pub unsafe fn dialog_begin_dismiss(dialog: usize) {
     let interface = read_word(dialog, 4) as usize;
     let callback = read_word(interface, 0x14) as usize;
     if callback != 0 {
-        let _ = platform::call2(callback, 3, numeric as i32 as u32);
+        let _ = platform::call2(callback, 3, numeric as u32);
     }
 }
 
@@ -8640,7 +8640,7 @@ unsafe fn menu_sound_event(menu: usize, id: u32) {
 /// inferred from the surrounding index range.
 #[inline]
 unsafe fn scroll_progress(menu: usize, value: u32) {
-    let progress = (value as f64 / read_f32(DAT_802F5DBC) as f64) as f32;
+    let progress = value as i32 as f32 / read_f32(DAT_802F5DBC);
     for player in 0..4usize {
         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
         fn_80173500(progress as f64, widget);
@@ -9174,13 +9174,13 @@ pub unsafe fn fn_801769b0(menu: usize, records: usize) {
             let pane = indexed_word(menu, 0xBC + index) as usize;
             if read_word(pane, 0x14) == 1 {
                 let span = read_f32(pane + 4) - read_f32(pane + 0xC);
-                let progress = (span / read_i32(menu, 0x79C) as f32) as f64;
+                let progress = span / read_f32(menu + 0x79C);
                 if read_i32(menu, 0xB8) != 3 {
                     if read_byte(menu, 0x97) != 0 {
-                        let value = (read_f32(DAT_802F5DD8) as f64 * progress) as i32;
+                        let value = (read_f32(DAT_802F5DD8) * progress) as i32;
                         platform::call1(FN_801A1910, value as u32 & 0xFFFF);
                     }
-                    platform::in_frame(0x8017_4CC0, || fn_80174cc0(progress));
+                    platform::in_frame(0x8017_4CC0, || fn_80174cc0(progress as f64));
                 }
             } else {
                 write_word(menu, 0x14, 0x11);
@@ -9313,14 +9313,14 @@ pub unsafe fn fn_801769b0(menu: usize, records: usize) {
                     }
                 }
             } else {
-                let difference = read_i32(menu, 0x458).wrapping_sub(read_i32(menu, 0x454)) as u32;
-                let progress = (difference as f32 / read_i32(menu, 0x79C) as f32) as f64;
+                let difference = read_i32(menu, 0x458).wrapping_sub(read_i32(menu, 0x454));
+                let progress = difference as f32 / read_f32(menu + 0x79C);
                 if read_i32(menu, 0xB8) != 3 {
                     if read_byte(menu, 0x97) != 0 {
-                        let value = (read_f32(DAT_802F5DD8) as f64 * progress) as i32;
+                        let value = (read_f32(DAT_802F5DD8) * progress) as i32;
                         platform::call1(FN_801A1910, value as u32 & 0xFFFF);
                     }
-                    platform::in_frame(0x8017_4CC0, || fn_80174cc0(progress));
+                    platform::in_frame(0x8017_4CC0, || fn_80174cc0(progress as f64));
                 }
             }
         }

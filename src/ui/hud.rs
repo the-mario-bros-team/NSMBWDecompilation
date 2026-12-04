@@ -28806,7 +28806,7 @@ pub unsafe fn fn_8002f870(this: usize, _unused: u32, contact: usize) -> u32 {
             ) as usize;
             // observed: `extsb` then `rlwinm 1,0,30`, i.e. a sign-extended
             // byte doubled with bit 31 cleared.
-            let index = ((platform::read_u8(name) as i8 as i32 as u32) << 1) & 0x7FFF_FFFE;
+            let index = ((platform::read_u8(name) as i8 as i32 as u32) << 1) & 0xFFFF_FFFE;
             let slot = this.wrapping_add(index as usize).wrapping_add(0x504);
             platform::write_u16(slot, 0x1C);
         }
