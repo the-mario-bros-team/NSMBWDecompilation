@@ -492,6 +492,31 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
   so the op receives `*file`; the bodies passed the descriptor address. The open wrapper stores
   the caller's descriptor address at `context+8` (`0x801D979C stw r28,0x8(r31)`), and
   `fn_801db3b0` already used the fd-value convention.
+### Batches 48-56 (same day): dvd settings, coins, mesh, walkers, nice_boat, world map
+
+- `objects/blocks/block_staff_roll.rs` `fn_80a22b20`: `0x80A22B40 cror 2,1,2` (word `4c411382`)
+- `objects/coins/capture_coin.rs` `stage_block_render_apply`: the third source vector is three
+- `audio/ax.rs` `fn_8019d2d0`: the three `0x8019E2E0` calls and the `0x8019E940` call use the
+- `audio/ax.rs` `fn_801a4180` / `fn_801a5280` / `fn_801a73e0` / `fn_801a8150`: the ramp ratio is
+- `enemies/chain_chomp.rs` `fn_80b1e6c0`: the step table is **six** floats built on the stack
+- `runtime/dvd.rs` `fn_801dbeb0`: the descriptor advance uses the record's total size
+- `runtime/dvd.rs` `fn_801dc280`: the end-offset fix-up loop runs when `slot >= BASE+6`
+- `runtime/dvd.rs` `fn_801dc420`: the directory entry is stored at `BASE + bias - 2*index`
+- `runtime/dvd.rs` `settings_record`: the directory slot holds an end-offset table offset, and
+- `world_map/killer_bullet.rs` `fn_80769f00` / `fn_80769ff0`: the table at `0x80816028` is
+- `world_map/killer_bullet.rs` `fn_80769170` (high): same class - `0x807691B0 lha r4,0x4e(r4)`
+- `world_map/island.rs` `fn_80766f20`: `0x80767070 fadds f1,f2,f1` then `0x80767074 fadds
+- `enemies/buku.rs` `fn_80a05ac0`: the five-probe walk advances r31 four times
+- `objects/coins/coin.rs` `fn_80a3fd70`: `0x80A3FDB0 rlwinm r5,r4,31,28,29` already yields the
+- `objects/mini_game_wire_mesh_mgr_obj.rs` `fn_806fcff0`: `0x806FD008 rlwinm r30,r4,4,0,27` is
+- `stage/nice_boat.rs` `fn_80701c10`: `0x80701C34 li r5,2` feeds the slot-`+0x08` call with a
+- `stage/nice_boat.rs` `fn_807020c0` (high): `0x807020C8 li r5,7` - same defect, now
+- Twenty-four more five-probe chain walkers recursed one link too deep: the guest template probes
+- `audio/ax.rs` `fn_801a2b10`: `0x801A2C20 rlwinm r3,r0,16,16,31` keeps only the low 16 bits
+- `stage/nice_boat.rs` `fn_80702350`: `0x8070236C rlwinm r3,r0,1,31,31` extracts the sign bit
+
+- `runtime/dvd.rs` `fn_801d6550` (query arm) and `fn_801d66e0`: the ioctl vector is two words
+
 ### Fourth batch (same day): stage/worldmap/block_taru
 
 - `game/stage.rs` `fn_800bef00`: `lower_y` is `-pitch` - `0x800BF0A8 fadds f1,f5,f0`
