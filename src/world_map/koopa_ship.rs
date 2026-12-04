@@ -200,10 +200,10 @@ pub unsafe fn fn_807702a0(actor: usize) -> u32 {
         if platform::read_i32(actor + 0x498) < 1 {
             // observed: only world 2 stores the 3000/frames delay halfword.
             if platform::read_u8(0x8042_A24D) == 2 {
-                let frames = platform::read_i32(crate::platform::rel(0x8081_6C64));
+                let frames = platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32;
                 platform::write_u16(actor + 0x494, (3000i32 / frames) as u16);
             }
-            platform::write_i32(actor + 0x498, platform::read_i32(crate::platform::rel(0x8081_6C64)));
+            platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32);
             platform::write_i32(actor + 0x478, 8);
         } else {
             platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
@@ -236,7 +236,7 @@ pub unsafe fn fn_807702a0(actor: usize) -> u32 {
             platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
             platform::write_i32(actor + 0x478, 9);
         } else {
-            let frames = platform::read_i32(crate::platform::rel(0x8081_6C64));
+            let frames = platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32;
             let rise = platform::read_f32(crate::platform::rel(0x807C_F300)) * platform::read_f32(crate::platform::rel(0x8081_6BF0));
             platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
             // observed: `CONCAT44(0x43300000, frames ^ 0x80000000)` minus the
@@ -400,7 +400,7 @@ pub unsafe fn fn_807706b0(actor: usize) {
             platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
         }
     } else if state == 3 {
-        let frames = platform::read_i32(crate::platform::rel(0x8081_6C64));
+        let frames = platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32;
         let rise = platform::read_f32(crate::platform::rel(0x807C_F300)) * platform::read_f32(crate::platform::rel(0x8081_6BF0));
         let y = platform::read_f32(actor + 0xB0) + rise / (frames as f64 as f32);
         platform::write_f32(actor + 0xB0, y);
@@ -501,7 +501,7 @@ pub unsafe fn fn_80770840(actor: usize) -> u32 {
             result = 1;
         } else {
             platform::write_u32(actor + 0x4B0, 2);
-            platform::write_i32(actor + 0x498, platform::read_i32(crate::platform::rel(0x8081_6C88)));
+            platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C88)) as i16 as i32);
         }
     } else if state == 1 {
         if platform::read_i32(actor + 0x498) < 1 {

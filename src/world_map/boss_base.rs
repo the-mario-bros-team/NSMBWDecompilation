@@ -1183,7 +1183,7 @@ pub unsafe fn fn_80788090(actor: usize) {
             );
             // observed: `0x807CFA38` holds five words {0,0,1,1,1}; the body
             // stores the low byte of each.
-            platform::write_u8(part + 0x34, platform::read_u8(crate::platform::rel(0x807C_FA38) + i * 4));
+            platform::write_u8(part + 0x34, platform::read_u32(crate::platform::rel(0x807C_FA38) + i * 4) as u8);
             call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_FA50)), part as u32);
         }
     }

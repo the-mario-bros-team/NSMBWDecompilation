@@ -46,7 +46,7 @@ pub unsafe fn fn_807b9e40(manager: usize) -> usize {
     // unknown: 0x8015F600 builds the 13-entry array starting at `+0x74`.
     abi_call3!(0x8015_F600, manager + 0x74, crate::platform::rel(0x8082_0ABCu32), 0xD);
     // unknown: the export prints overlapping `_DAT_` aliases without a width.
-    platform::write_u8(0x8042_A254, 0);
+    platform::write_u32(0x8042_A254, 0);
     platform::write_u32(0x8042_A234, manager as u32);
     platform::write_u32(manager + 0x70, (manager + 0x74) as u32);
     manager
