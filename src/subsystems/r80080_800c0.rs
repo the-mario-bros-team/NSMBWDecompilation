@@ -1778,3 +1778,560 @@ pub unsafe fn fn_800cc050(this: u32) {
     let forward = platform::guest_fn!(0x8000_EDF0, fn(u32, u32, f32));
     forward(0, 0, value);
 }
+
+// ---------------------------------------------------------------------------
+// Lane P8 (slice s08, `0x800CC790..0x800D7BF0`)
+//
+// Fifteen of the slice's 28 verified starts are staged here. The thirteen left
+// for later passes are the float vertex-buffer pair `0x800CC9A0`/`0x800CCB40`
+// (a 12-float stack prism feeding `0x800CB080`), the float constructor
+// `0x800CCC40` (`0x800CB0F0` takes `f1`/`f2`), the large paired-single/vertex
+// initialiser `0x800CCEB0`, the scene/global dispatchers `0x800D0FE0` and
+// `0x800D1100`, the 756-byte float body `0x800D16F0`, the float state test
+// `0x800D1F80`, the 420-byte `0x800D2060`, the stack-object/callback bodies
+// `0x800D4EF0` and `0x800D5070`, and the signed/unsigned integer-to-double
+// vertex helpers `0x800D75A0`/`0x800D7650`. Every candidate's preceding word is
+// zero, so none was an interior label.
+// ---------------------------------------------------------------------------
+
+/// Conditionally runs the base destructor, then frees the object when the
+/// delete flag is positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CC790`; reached from the
+///   data word at `0x803177C4`.
+/// - Address: `0x800CC790`, extent `100` bytes, ending at the `bclr 20,0` at
+///   `0x800CC7F0`.
+/// - Table: slot `0` of `0x803177C4` (word at `0x803177C4`), a 7-word pointer
+///   run; role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` guards the body with three redundant repeated
+///   tests on the same `cr0`; `li r4,0` + `bl 0x8016A030(this, 0)` run the base
+///   destructor; `cmpi cr0,31,r31,0` + `bc 4,1` (`ble`) skip the free;
+///   `mr r3,r30` + `bl 0x802B9280(this)` free the object; `mr r3,r30` returns
+///   `this`.
+///
+/// # Arguments
+/// * `this` - object being destroyed (r3); may be null.
+/// * `deleting` - positive values also release the storage (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// medium - every branch, call and offset is literal; `0x8016A030` is the base
+/// destructor used throughout this module and `0x802B9280` the heap release.
+pub unsafe fn fn_800cc790(this: u32, deleting: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8016_A030, this, 0);
+        if deleting > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Frees the object when both the object pointer and the delete flag are
+/// positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CC810`; reached from the
+///   data word at `0x803177E8`.
+/// - Address: `0x800CC810`, extent `64` bytes, ending at the `bclr 20,0` at
+///   `0x800CC84C`.
+/// - Table: slot `0` of `0x803177E8` (word at `0x803177E8`), a 5-word pointer
+///   run; role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` + `beq` skip everything for a null `this`;
+///   `cmpi cr0,4,r4,0` + `bc 4,1` (`ble`) skip the free for a non-positive
+///   delete flag; only then `bl 0x802B9280(this)`; `mr r3,r31` returns `this`.
+///
+/// # Arguments
+/// * `this` - object to release (r3); may be null.
+/// * `deleting` - positive values run the release (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// medium - the two tests, single guarded call and return are literal; the
+/// flag's delete meaning is inferred from the scalar-destructor shape.
+pub unsafe fn fn_800cc810(this: u32, deleting: i32) -> u32 {
+    if this != 0 && deleting > 0 {
+        platform::call1(0x802B_9280, this);
+    }
+    this
+}
+
+/// Runs a four-argument member teardown at `this + 4`, then frees the object
+/// when the delete flag is positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CC870`; reached from the
+///   data word at `0x80317804`.
+/// - Address: `0x800CC870`, extent `104` bytes, ending at the `bclr 20,0` at
+///   `0x800CC8D4`.
+/// - Table: slot `0` of `0x80317804` (word at `0x80317804`), a 5-word pointer
+///   run; role unknown.
+/// - Observed: null guard; `lis r4,0x8001` / `addi r4,-1040` gives
+///   `0x8001FBF0`, `li r5,12`, `li r6,4`, `addi r3,r3,4`; `bl 0x802DCA98`;
+///   `cmpi cr0,31,r31,0` + `bc 4,1` guard `bl 0x802B9280(this)`; `mr r3,r30`
+///   returns `this`.
+///
+/// # Arguments
+/// * `this` - object whose `+4` sub-object is torn down (r3); may be null.
+/// * `deleting` - positive values also release the storage (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// medium - the member address, its four arguments, the free and the return are
+/// literal; the two `0x802DCA98` constants are copied without interpretation.
+pub unsafe fn fn_800cc870(this: u32, deleting: i32) -> u32 {
+    if this != 0 {
+        platform::call4(0x802D_CA98, this.wrapping_add(4), 0x8001_FBF0, 12, 4);
+        if deleting > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Builds the two child objects at `+0x18` and `+0x14`, wires them together
+/// and closes the allocator context.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CC8E0`; reached from the
+///   data word at `0x80317880`.
+/// - Address: `0x800CC8E0`, extent `184` bytes, ending at the `bclr 20,0` at
+///   `0x800CC994`.
+/// - Table: slot `0` of `0x80317880` (word at `0x80317880`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `r6 = 0x80317818`, `r7 = 0x20`, `r8 = 0`, `r4 = 0x800`,
+///   `r3 = entry r4`, `r5 = [r13-0x4870]`; `bl 0x8016A960`; `li r3,0x34` +
+///   `bl 0x802B9210`, and on a non-null result `bl 0x800CAFD0(result,
+///   0x80369C50)` before the result is stored at `+0x18`; `li r3,0x0C` +
+///   `bl 0x802B9210`, and on a non-null result `bl 0x800CB470(result)` before
+///   the result is stored at `+0x14`; `bl 0x800CB490(child14, entry r4,
+///   child18, 0, entry r5)`; `bl 0x8016A9B0(entry r4)`; returns `1`.
+///
+/// # Arguments
+/// * `this` - object receiving the two child pointers (r3).
+/// * `arg4` - context word forwarded to `0x8016A960`, `0x800CB490` and
+///   `0x8016A9B0` (entry r4).
+/// * `arg5` - last `0x800CB490` argument (entry r5).
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// medium - every allocation size, constructor address, store offset and
+/// argument register is literal; the allocator context's meaning is inferred
+/// from the `0x8016A960`/`0x8016A9B0` pairing.
+pub unsafe fn fn_800cc8e0(this: u32, arg4: u32, arg5: u32) -> u32 {
+    let heap = platform::read_u32(0x8042_AE10);
+    platform::call6(0x8016_A960, arg4, 0x800, heap, 0x8031_7818, 0x20, 0);
+    let mut child18 = platform::call1(0x802B_9210, 0x34);
+    if child18 != 0 {
+        child18 = platform::call2(0x800C_AFD0, child18, 0x8036_9C50);
+    }
+    platform::write_u32(this as usize + 0x18, child18);
+    let mut child14 = platform::call1(0x802B_9210, 0x0C);
+    if child14 != 0 {
+        child14 = platform::call1(0x800C_B470, child14);
+    }
+    platform::write_u32(this as usize + 0x14, child14);
+    platform::call5(0x800C_B490, child14, arg4, child18, 0, arg5);
+    platform::call1(0x8016_A9B0, arg4);
+    1
+}
+
+/// Finalises the `+0x14` child through `0x800CB5D0` and reports success.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CCA40`; reached from the
+///   data word at `0x80317888`.
+/// - Address: `0x800CCA40`, extent `40` bytes, ending at the `bclr 20,0` at
+///   `0x800CCA64`.
+/// - Table: slot `2` of `0x80317880` (word at `0x80317888`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `lwz r3,0x14(this)`; `bl 0x800CB5D0`; `li r3,1`; epilogue.
+///
+/// # Arguments
+/// * `this` - object whose `+0x14` child is finalised (r3).
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// medium - the single child offset, call and return are literal; the callee's
+/// teardown contract is not interpreted.
+pub unsafe fn fn_800cca40(this: u32) -> u32 {
+    platform::call1(0x800C_B5D0, platform::read_u32(this as usize + 0x14));
+    1
+}
+
+/// Builds the two child objects at `+0x18` and `+0x14`, wires them together
+/// with the `1` mode and closes the allocator context.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CCA80`; reached from the
+///   data word at `0x80317868`.
+/// - Address: `0x800CCA80`, extent `184` bytes, ending at the `bclr 20,0` at
+///   `0x800CCB34`.
+/// - Table: slot `0` of `0x80317868` (word at `0x80317868`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: same sequence as [`fn_800cc8e0`] - `0x8016A960` context call,
+///   `0x802B9210(0x34)` + `0x800CAFD0`, `0x802B9210(0x0C)` + `0x800CB470`, the
+///   two stores at `+0x18`/`+0x14`, `0x800CB490`, `0x8016A9B0` - except that
+///   the `0x800CB490` `r6` argument is `1` instead of `0`.
+///
+/// # Arguments
+/// * `this` - object receiving the two child pointers (r3).
+/// * `arg4` - context word forwarded to `0x8016A960`, `0x800CB490` and
+///   `0x8016A9B0` (entry r4).
+/// * `arg5` - last `0x800CB490` argument (entry r5).
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// medium - instruction-for-instruction identical to [`fn_800cc8e0`] apart from
+/// the literal `r6 = 1`.
+pub unsafe fn fn_800cca80(this: u32, arg4: u32, arg5: u32) -> u32 {
+    let heap = platform::read_u32(0x8042_AE10);
+    platform::call6(0x8016_A960, arg4, 0x800, heap, 0x8031_7818, 0x20, 0);
+    let mut child18 = platform::call1(0x802B_9210, 0x34);
+    if child18 != 0 {
+        child18 = platform::call2(0x800C_AFD0, child18, 0x8036_9C50);
+    }
+    platform::write_u32(this as usize + 0x18, child18);
+    let mut child14 = platform::call1(0x802B_9210, 0x0C);
+    if child14 != 0 {
+        child14 = platform::call1(0x800C_B470, child14);
+    }
+    platform::write_u32(this as usize + 0x14, child14);
+    platform::call5(0x800C_B490, child14, arg4, child18, 1, arg5);
+    platform::call1(0x8016_A9B0, arg4);
+    1
+}
+
+/// Tests the object through `0x800CD250` and finalises its `+0x14` child when
+/// the test succeeds.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CCBF0`; reached from the
+///   data word at `0x80317870`.
+/// - Address: `0x800CCBF0`, extent `72` bytes, ending at the `bclr 20,0` at
+///   `0x800CCC34`.
+/// - Table: slot `2` of `0x80317868` (word at `0x80317870`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `bl 0x800CD250(this)`; on a non-zero result `lwz r3,0x14(this)`
+///   + `bl 0x800CB5D0`; both paths set `r3 = 1`; epilogue.
+///
+/// # Arguments
+/// * `this` - object tested and, on success, whose `+0x14` child is finalised
+///   (r3).
+///
+/// # Returns
+/// `1` on both paths.
+///
+/// # Confidence
+/// medium - the test, the guarded child call and both constant returns are
+/// literal; the predicate's meaning is not interpreted.
+pub unsafe fn fn_800ccbf0(this: u32) -> u32 {
+    if platform::call1(0x800C_D250, this) != 0 {
+        platform::call1(0x800C_B5D0, platform::read_u32(this as usize + 0x14));
+    }
+    1
+}
+
+/// Copies five single-precision fields into the `+0x1C` child and finalises the
+/// `+0x18` child.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CCD00`; reached from the
+///   data word at `0x80317854`.
+/// - Address: `0x800CCD00`, extent `88` bytes, ending at the `bclr 20,0` at
+///   `0x800CCD54`.
+/// - Table: slot `1` of `0x80317850` (word at `0x80317854`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `lfs f1,0x14(this)` and `lfs f0,0x10(this)`; `lwz r4,0x1C(this)`;
+///   `stfs f0,0x64(r4)` and `stfs f1,0x68(r4)`; reload `r4 = [this+0x1C]`;
+///   copy `this+0x04`/`+0x08`/`+0x0C` to `r4+0x08`/`+0x0C`/`+0x10`; `lwz r3,
+///   0x18(this)` + `bl 0x800CB5B0`; returns `1`.
+///
+/// # Arguments
+/// * `this` - object holding the source floats and the two child pointers (r3).
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// medium - every load, store offset and call is literal; the child's field
+/// layout is only identified by offset.
+pub unsafe fn fn_800ccd00(this: u32) -> u32 {
+    let child = platform::read_u32(this as usize + 0x1c);
+    platform::write_f32(
+        child as usize + 0x64,
+        platform::read_f32(this as usize + 0x10),
+    );
+    platform::write_f32(
+        child as usize + 0x68,
+        platform::read_f32(this as usize + 0x14),
+    );
+    let child = platform::read_u32(this as usize + 0x1c);
+    platform::write_f32(
+        child as usize + 0x08,
+        platform::read_f32(this as usize + 0x04),
+    );
+    platform::write_f32(
+        child as usize + 0x0C,
+        platform::read_f32(this as usize + 0x08),
+    );
+    platform::write_f32(
+        child as usize + 0x10,
+        platform::read_f32(this as usize + 0x0C),
+    );
+    platform::call1(0x800C_B5B0, platform::read_u32(this as usize + 0x18));
+    1
+}
+
+/// Finalises the `+0x18` child through `0x800CB5D0` and reports success.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CCD60`; reached from the
+///   data word at `0x80317858`.
+/// - Address: `0x800CCD60`, extent `40` bytes, ending at the `bclr 20,0` at
+///   `0x800CCD84`.
+/// - Table: slot `2` of `0x80317850` (word at `0x80317858`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `lwz r3,0x18(this)`; `bl 0x800CB5D0`; `li r3,1`; epilogue.
+///
+/// # Arguments
+/// * `this` - object whose `+0x18` child is finalised (r3).
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// medium - the child offset, call and return are literal.
+pub unsafe fn fn_800ccd60(this: u32) -> u32 {
+    platform::call1(0x800C_B5D0, platform::read_u32(this as usize + 0x18));
+    1
+}
+
+/// Finalises the `+0x28` child through `0x800CB5D0` and reports success.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CD060`; reached from the
+///   data word at `0x80317840`.
+/// - Address: `0x800CD060`, extent `40` bytes, ending at the `bclr 20,0` at
+///   `0x800CD084`.
+/// - Table: slot `2` of `0x80317838` (word at `0x80317840`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `lwz r3,0x28(this)`; `bl 0x800CB5D0`; `li r3,1`; epilogue.
+///
+/// # Arguments
+/// * `this` - object whose `+0x28` child is finalised (r3).
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// medium - the child offset, call and return are literal.
+pub unsafe fn fn_800cd060(this: u32) -> u32 {
+    platform::call1(0x800C_B5D0, platform::read_u32(this as usize + 0x28));
+    1
+}
+
+/// Frees the object when both the object pointer and the delete flag are
+/// positive; sibling of [`fn_800cc810`].
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CD090`; reached from the
+///   data word at `0x80317844`.
+/// - Address: `0x800CD090`, extent `64` bytes, ending at the `bclr 20,0` at
+///   `0x800CD0CC`.
+/// - Table: slot `3` of `0x80317838` (word at `0x80317844`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` + `beq` skip everything for a null `this`;
+///   `cmpi cr0,4,r4,0` + `bc 4,1` (`ble`) skip the free; `bl 0x802B9280(this)`;
+///   `mr r3,r31` returns `this`.
+///
+/// # Arguments
+/// * `this` - object to release (r3); may be null.
+/// * `deleting` - positive values run the release (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// medium - instruction-identical to [`fn_800cc810`].
+pub unsafe fn fn_800cd090(this: u32, deleting: i32) -> u32 {
+    if this != 0 && deleting > 0 {
+        platform::call1(0x802B_9280, this);
+    }
+    this
+}
+
+/// Drives the object's state machine: one setup call, then a re-entered switch
+/// on `+0x74` whose cases run the state handlers until state `6` tears down.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CF9D0`; reached from the
+///   data word at `0x80317A3C`.
+/// - Address: `0x800CF9D0`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x800CFAA8`.
+/// - Table: slot `1` of `0x80317A38` (word at `0x80317A3C`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `addi r3,r3,84` + `bl 0x801B2E60` once; then a loop that stores
+///   `0` at `+0x74`, calls `0x801B3150(+0x6C, +0x54)` and switches on
+///   `[this+0x74]`: `1` -> `0x800CEE90`, `2` -> `0x800CEFE0`, `3` ->
+///   `0x800CF960`, `4` -> `0x800CF110` until the result is no longer `2`, `5` ->
+///   `0x800CF590` the same way, `6` -> `0x801B2F40(+0x54)` then return `0`;
+///   every other value branches straight back to the loop head.
+///
+/// # Arguments
+/// * `this` - state object whose `+0x54`/`+0x6C`/`+0x74` words drive the loop
+///   (r3).
+///
+/// # Returns
+/// `0` when state `6` is reached; otherwise the function does not return.
+///
+/// # Confidence
+/// medium - every call, offset and compare is literal; the handler names are
+/// addresses and the state values are read from `+0x74`.
+pub unsafe fn fn_800cf9d0(this: u32) -> u32 {
+    platform::call1(0x801B_2E60, this.wrapping_add(0x54));
+    loop {
+        platform::write_u32(this as usize + 0x74, 0);
+        platform::call2(
+            0x801B_3150,
+            this.wrapping_add(0x6C),
+            this.wrapping_add(0x54),
+        );
+        match platform::read_u32(this as usize + 0x74) {
+            1 => {
+                platform::call1(0x800C_EE90, this);
+            }
+            2 => {
+                platform::call1(0x800C_EFE0, this);
+            }
+            3 => {
+                platform::call1(0x800C_F960, this);
+            }
+            4 => {
+                while platform::call1(0x800C_F110, this) == 2 {}
+            }
+            5 => {
+                while platform::call1(0x800C_F590, this) == 2 {}
+            }
+            6 => {
+                platform::call1(0x801B_2F40, this.wrapping_add(0x54));
+                return 0;
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Frees the object when both the object pointer and the delete flag are
+/// positive; sibling of [`fn_800cc810`].
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D2FB0`; reached from the
+///   data word at `0x80317E10`.
+/// - Address: `0x800D2FB0`, extent `64` bytes, ending at the `bclr 20,0` at
+///   `0x800D2FEC`.
+/// - Table: slot `0` of `0x80317E10` (word at `0x80317E10`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` + `beq` skip everything for a null `this`;
+///   `cmpi cr0,4,r4,0` + `bc 4,1` (`ble`) skip the free; `bl 0x802B9280(this)`;
+///   `mr r3,r31` returns `this`.
+///
+/// # Arguments
+/// * `this` - object to release (r3); may be null.
+/// * `deleting` - positive values run the release (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// medium - instruction-identical to [`fn_800cc810`].
+pub unsafe fn fn_800d2fb0(this: u32, deleting: i32) -> u32 {
+    if this != 0 && deleting > 0 {
+        platform::call1(0x802B_9280, this);
+    }
+    this
+}
+
+/// Converts a caller word through `0x8023B300` and forwards it to the object's
+/// `+0x04` virtual slot `0xB4`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D4E90`; reached from the
+///   data word at `0x80317E14`.
+/// - Address: `0x800D4E90`, extent `92` bytes, ending at the `bclr 20,0` at
+///   `0x800D4EE8`.
+/// - Table: slot `1` of `0x80317E10` (word at `0x80317E14`), a 4-word pointer
+///   run; role unknown.
+/// - Observed: `r31 = entry r5`, `r30 = this`; `r3 = entry r6` +
+///   `bl 0x8023B300`, result stored at `r1+8`; `r4 = r31`, `r5 = r1+8`,
+///   `r3 = [this+4]`, then `lwz r12,0(r3)` / `lwz r12,0xB4(r12)` / `bcctr`;
+///   epilogue leaves the virtual call's `r3`. Entry `r4` is never read.
+///
+/// # Arguments
+/// * `this` - object whose `+0x04` word holds the virtual receiver (r3).
+/// * `_arg4` - ignored entry `r4`; the body overwrites it with `r5`.
+/// * `arg5` - first argument of the virtual call (entry r5).
+/// * `arg6` - converted through `0x8023B300` into the stack slot that becomes
+///   the virtual call's second argument (entry r6).
+///
+/// # Returns
+/// The virtual call's `r3`.
+///
+/// # Confidence
+/// medium - the conversion call, stack slot, vtable slot and receiver offset are
+/// literal; the slot's semantic name is unknown.
+pub unsafe fn fn_800d4e90(this: u32, _arg4: u32, arg5: u32, arg6: u32) -> u32 {
+    let mut temp = platform::GuestLocal::at_frame(8, [0u32; 1]);
+    temp[0] = platform::call1(0x8023_B300, arg6);
+    let object = platform::read_u32(this as usize + 0x04);
+    let vtable = platform::read_u32(object as usize);
+    let target = platform::read_u32(vtable as usize + 0xB4);
+    platform::call3(
+        target as usize,
+        object,
+        arg5,
+        temp.as_mut_ptr() as usize as u32,
+    )
+}
+
+/// Forwards to the pointer-to-member at `object + 0x24`, passing `receiver`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D7BF0`; reached from the
+///   data word at `0x80318C08`.
+/// - Address: `0x800D7BF0`, extent `48` bytes, ending at the `bclr 20,0` at
+///   `0x800D7C1C`.
+/// - Table: slot `10` of `0x80318BE0` (word at `0x80318C08`), an 11-word
+///   pointer run; role unknown.
+/// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,36`, `bl 0x802DCBFC`, nop,
+///   epilogue.
+///
+/// # Arguments
+/// * `object` - object whose `+0x24` descriptor selects the member (r3).
+/// * `receiver` - object forwarded as the call's `this` (r4).
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Confidence
+/// medium - the descriptor offset and argument swap are literal; the pattern is
+/// the same `+0x24` sibling family as the already-translated `+0x0C` thunks.
+pub unsafe fn fn_800d7bf0(object: usize, receiver: usize) -> u32 {
+    crate::runtime::cpp::fn_802dcbfc(
+        receiver,
+        crate::runtime::cpp::Descriptor::new(object + 0x24),
+    )
+}
