@@ -2436,11 +2436,11 @@ pub unsafe fn fn_8079a750(_this: usize, id: u32) -> u32 {
 /// The scene `0x8042A18C` must be live.
 ///
 /// # Confidence
-/// medium - the chain is literal; the export prints a one-argument
-/// `0x80775150` call although its C body takes two.
+/// medium - the chain is literal; `0x80775150` takes `(scene, id)` and the
+/// record id is forwarded to it.
 pub unsafe fn fn_8079a7d0(this: usize, id: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    if abi_call1!(crate::platform::rel(0x8077_5150), scene) == 0
+    if abi_call2!(crate::platform::rel(0x8077_5150), scene, id) == 0
         || crate::platform::in_frame(crate::platform::rel(0x8079_A5D0u32), || fn_8079a5d0(this, id)) != 0
         || crate::platform::in_frame(crate::platform::rel(0x8079_A690u32), || fn_8079a690(this, id)) != 0
         || crate::platform::in_frame(crate::platform::rel(0x8079_A750u32), || fn_8079a750(this, id)) != 0

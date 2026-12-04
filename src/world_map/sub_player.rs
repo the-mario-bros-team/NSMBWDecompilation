@@ -2400,7 +2400,7 @@ pub unsafe fn fn_80780010(this: usize) {
         + 0x3394;
     if abi_call3!(0x800F_57A0, course, platform::read_u32(this + 0x1F4), 0x800) != 0 {
         platform::write_f32(this + 0xB0, zero);
-        second[1] = zero;
+        third[1] = zero;
         first[1] = zero;
     }
 
@@ -2411,13 +2411,13 @@ pub unsafe fn fn_80780010(this: usize) {
         crate::platform::rel(0x8078_0BD0),
         out.as_mut_ptr() as usize,
         this,
-        third.as_mut_ptr() as usize,
+        first.as_mut_ptr() as usize,
         (platform::read_u16(manager + 0x102) as i16) as i32 as u32
     );
     crate::platform::in_frame(crate::platform::rel(0x8078_13F0u32), || fn_807813f0(
         this,
         second.as_mut_ptr() as usize,
-        first.as_mut_ptr() as usize,
+        third.as_mut_ptr() as usize,
         out.as_mut_ptr() as usize,
     ));
 
