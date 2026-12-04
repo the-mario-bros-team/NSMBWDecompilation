@@ -9449,3 +9449,506 @@ pub unsafe fn fn_80297640(
         index = index.wrapping_add(1);
     }
 }
+
+// ---------------------------------------------------------------------------
+// 0x802CD4B0 - controller/status frame update with fixed-point packing
+// ---------------------------------------------------------------------------
+
+/// Runs the `+4`/`+6`/`+0x10` gated controller update: samples the four
+/// `r13` status halfwords, converts them with the `0x4330`/2^52 pair, packs
+/// four bytes into `r1+0x14`, and walks the `[this+8]` object array through
+/// `0x802CC050`/`0x802CC570`, optionally emitting the GX frame block.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802CD4B0`.
+/// - Address: `0x802CD4B0`, extent 1216 bytes, ending at the `bclr 20,0` at
+///   `0x802CD96C`; the next start is `0x802CD970`.
+/// - Table: none - reached by the tail branch `b 0x802CD4B0` at `0x80164C40`.
+/// - Observed: `stwu r1,-0x130`; flag `+4` bit `0x10` and `[+0x10]` mask
+///   `1 << [[+0x0C]+0x1D]` gate entry, `[+6]` must be non-zero; the
+///   `r13-0x4746`/`-0x4748` halfwords are converted into `f29`/`f30` and the
+///   signed `f31`, then `0x802D2F20(1)`/`0x802D2F80(0)` bookend the
+///   `0x802CBE70` four-halfword call and the `0x802CC000` sample pass;
+///   `[this+8]` is walked with `0x802CC050`/`0x802CC570`; the flag
+///   `0x40`+`0x04` path runs `0x802D3700` + `0x802C02C0`; the four bytes at
+///   `r1+0x14..0x17` are packed with `rlwinm`/`rlwimi` and the `0x40` path
+///   publishes the `0x801C1350`/`0x802D3200`/`0x802D3230` GX block.
+///
+/// # Arguments
+/// * `this` - controller object (r3); only the four float arguments are live
+///   at entry (`f1`-`f4`, saved as `f28`-`f31`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` and every `[this+8]` pointer must be live; the `r13` status block
+/// must be readable.
+///
+/// # Confidence
+/// medium - every branch, offset, conversion and call is literal; the
+/// `0x802D3200(r3,f1..f6)` shape follows the six float loads, and the packed
+/// byte roles are inferred from the `rlwimi` masks.
+pub unsafe fn fn_802cd4b0(this: u32, f1: f32, f2: f32, f3: f32, f4: f32) {
+    let base = this as usize;
+    let frame = GuestLocal::at_frame(0, [0u8; 0xF0]);
+    let frame_ptr = frame.as_ptr() as u32;
+    write_u32(frame_ptr as usize + 0x88, 0x4330_0000);
+    write_u32(frame_ptr as usize + 0x90, 0x4330_0000);
+    write_u32(frame_ptr as usize + 0x68, 0x4330_0000);
+    write_u32(frame_ptr as usize + 0x70, 0x4330_0000);
+
+    let flags = read_u8(base + 0x04);
+    let record = read_u32(base + 0x0C);
+    let mask = 1u32 << (read_u8(record as usize + 0x1D) & 0x1F);
+    let flag_bit = ((flags as u32) << 27) & 1;
+
+    if (flags & 0x10) == 0 {
+        return;
+    }
+    if (read_u32(base + 0x10) & mask) != 0 {
+        return;
+    }
+    let count = read_u16(base + 0x06) as u32;
+    if count == 0 {
+        return;
+    }
+
+    platform::call0(0x802D_2E50);
+
+    let two52 = 4503599627370496.0f64;
+    let two52_31 = 4503601774854144.0f64;
+    let mut f28 = f1;
+    let mut f29 = f2;
+    let mut f30 = f3;
+    let mut f31 = f4;
+    if (flags & 0x40) != 0 {
+        let u16a = read_u16(crate::boot::entry::SDA1_BASE - 0x4746);
+        let u16b = read_u16(crate::boot::entry::SDA1_BASE - 0x4748);
+        let raw_a = f64::from_bits(0x4330_0000_0000_0000 | u16a as u64);
+        let raw_b = f64::from_bits(0x4330_0000_0000_0000 | u16b as u64);
+        f29 = platform::fsubs(raw_a, two52);
+        f30 = platform::fsubs(raw_b, two52);
+        f28 = 0.0;
+        f31 = platform::fsubs(raw_a, two52_31);
+    }
+
+    write_u32(base + 0x10, read_u32(base + 0x10) | mask);
+    let token_hi = platform::call1(0x802D_2F20, 1);
+    let token_lo = platform::call1(0x802D_2F80, 0);
+
+    let i28 = f28 as i32;
+    let i29 = f29 as i32;
+    let i30 = f30 as i32;
+    let i31 = f31 as i32;
+    let bias_a = ((i29 & 1) as u32) ^ 0x8000;
+    let bias_b = ((i28 & 1) as u32) ^ 0x8000;
+    let raw_a = f64::from_bits(0x4330_0000_0000_0000 | bias_a as u64);
+    let raw_b = f64::from_bits(0x4330_0000_0000_0000 | bias_b as u64);
+    let f2 = platform::fsubs(raw_a, two52);
+    let f0 = platform::fsubs(raw_b, two52);
+    let r3 = ((f28 + f2) as i32 as u32) & 0xFFFF;
+    let r4 = ((f29 + f0) as i32 as u32) & 0xFFFF;
+    let r5 = (i30 as u32) & 0xFFFF;
+    let r6 = (i31 as u32) & 0xFFFF;
+    platform::call4(0x802C_BE70, r3, r4, r5, r6);
+
+    platform::call5(
+        0x802C_C000,
+        frame_ptr.wrapping_add(0x0E),
+        frame_ptr.wrapping_add(0x0C),
+        frame_ptr.wrapping_add(0x0A),
+        frame_ptr.wrapping_add(0x08),
+        count,
+    );
+    let mut v5 = read_u16(frame_ptr as usize + 0x0A);
+    v5 = v5.wrapping_add(v5 & 3);
+    let mut v4 = read_u16(frame_ptr as usize + 0x08);
+    v4 = v4.wrapping_add(v4 & 3);
+    write_u16(frame_ptr as usize + 0x0A, v5);
+    write_u16(frame_ptr as usize + 0x08, v4);
+
+    let mut token = 0u32;
+    if (flags & 0x40) != 0 && (flags & 0x04) != 0 {
+        token = platform::call3(0x802D_3700, v5 as u32, v4 as u32, 6);
+        platform::call5(
+            0x802C_02C0,
+            token,
+            read_u16(frame_ptr as usize + 0x0E) as u32,
+            read_u16(frame_ptr as usize + 0x0C) as u32,
+            0,
+            0xFFFF_FFFF,
+        );
+    }
+
+    if flag_bit != 0 {
+        platform::call2(0x802D_2E90, 0, 0);
+    }
+
+    write_u32(
+        frame_ptr as usize + 0x14,
+        read_u32(crate::boot::entry::SDA1_BASE - 0x4734),
+    );
+    if flag_bit != 0 && read_u32(crate::boot::entry::SDA1_BASE - 0x4744) == 1 {
+        let b17 = read_u8(frame_ptr as usize + 0x17) as u32;
+        let b14 = read_u8(frame_ptr as usize + 0x14) as u32;
+        let b15 = read_u8(frame_ptr as usize + 0x15) as u32;
+        let b16 = read_u8(frame_ptr as usize + 0x16) as u32;
+        let mask_top = 0xFFF0_0000u32;
+        let mask_6a = 0xFC00_0000u32;
+        let mask_6b = 0x000F_C000u32;
+        let mask_6c = 0x0000_3F00u32;
+        let mut packed = b15.rotate_left(18) & mask_top;
+        packed = (packed & !mask_6a) | ((b14 >> 2).rotate_left(26) & mask_6a);
+        packed = (packed & !mask_6b) | (b16.rotate_left(12) & mask_6b);
+        packed = (packed & !mask_6c) | ((b17 >> 2).rotate_left(8) & mask_6c);
+        write_u32(frame_ptr as usize + 0x14, packed);
+    }
+
+    let objects = read_u32(base + 0x08);
+    let mut index = 0u32;
+    while index < count {
+        let object = read_u32((objects as usize).wrapping_add(index as usize * 4));
+        platform::call2(0x802C_C050, object, index);
+        index = index.wrapping_add(1);
+    }
+
+    if flag_bit != 0 {
+        platform::call2(
+            0x802D_2E90,
+            read_u32(crate::boot::entry::SDA1_BASE - 0x4744),
+            read_u32(crate::boot::entry::SDA1_BASE - 0x4740),
+        );
+    }
+
+    if (flags & 0x40) != 0 && token != 0 {
+        let gx_hi = platform::call1(0x802D_2F20, 1);
+        let gx_lo = platform::call1(0x802D_2F80, 1);
+        let zeros = platform::guest_fn!(
+            0x801C_1350,
+            fn(u32, f32, f32, f32, f32, f32, f32)
+        );
+        zeros(
+            frame_ptr.wrapping_add(0x48),
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+        );
+        platform::call2(0x802D_31A0, frame_ptr.wrapping_add(0x48), 1);
+        let quad = platform::guest_fn!(
+            0x802D_3200,
+            fn(u32, f32, f32, f32, f32, f32, f32)
+        );
+        quad(
+            read_u16(frame_ptr as usize + 0x0A) as u32,
+            read_u16(frame_ptr as usize + 0x0E) as f32,
+            read_u16(frame_ptr as usize + 0x0C) as f32,
+            read_u16(frame_ptr as usize + 0x0A) as f32,
+            read_u16(frame_ptr as usize + 0x08) as f32,
+            0.0,
+            1.0,
+        );
+        platform::call4(
+            0x802D_3230,
+            read_u16(frame_ptr as usize + 0x0E) as u32,
+            read_u16(frame_ptr as usize + 0x0C) as u32,
+            read_u16(frame_ptr as usize + 0x0A) as u32,
+            read_u16(frame_ptr as usize + 0x08) as u32,
+        );
+        platform::call2(0x802D_3270, 0, 0);
+        platform::call1(0x801C_04D0, frame_ptr.wrapping_add(0x18));
+        platform::call3(0x802C_17E0, 1, 1, 0);
+        platform::call1(0x802C_3020, 14);
+        platform::call4(0x801C_8DC0, 0, 4, 5, 0);
+        platform::call2(0x802C_0B60, token, 0);
+        write_u32(frame_ptr as usize + 0x10, 0xFFFF_FFFF);
+        platform::call3(
+            0x802C_2F70,
+            16,
+            frame_ptr.wrapping_add(0x18),
+            frame_ptr.wrapping_add(0x10),
+        );
+        platform::call1(0x802D_3370, token);
+        platform::call1(0x802D_2F80, gx_lo);
+        platform::call1(0x802D_2F20, gx_hi);
+    }
+
+    platform::call0(0x802D_2F10);
+    if (flags & 0x80) != 0 {
+        platform::call0(0x802C_C480);
+        let mut index = 0u32;
+        while index < count {
+            let object = read_u32((objects as usize).wrapping_add(index as usize * 4));
+            platform::call2(0x802C_C570, object, index);
+            index = index.wrapping_add(1);
+        }
+    }
+    platform::call1(0x802D_2F80, token_lo);
+    platform::call1(0x802D_2F20, token_hi);
+}
+
+// ---------------------------------------------------------------------------
+// 0x802A2310 - draw the material's particle nodes with the +0x10/+0x14 iterator
+// ---------------------------------------------------------------------------
+
+/// Copies the material record at `arg4`, applies its `+0x88` offset and emits
+/// every node returned by the `+0x10`/`+0x14` virtual iterator over `arg5`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A2310`.
+/// - Address: `0x802A2310`, extent 1452 bytes, ending at the `bclr 20,0` at
+///   `0x802A28B8`; the next start is `0x802A28C0`.
+/// - Table: word at `0x8034F72C`, role unknown.
+/// - Observed: `stwu r1,-0x130`; `0x8029B340(this,arg5,[arg5+0x24]+0x9C,arg4)`;
+///   the `0x801C5820`/`0x801C4070`/`0x801C37C0`/`0x801C40B0`/`0x801C9A60` GX
+///   block; `0x80294440(arg5,r1+0x88)` plus twelve words copied from `arg4` to
+///   `r1+0x58..0x84`; a non-zero `[arg4+0x88]` runs `0x801C9900` and either
+///   `0x801C1160`+`0x802960F0` or a direct `[r1+0x84] += [arg4+0x88]`;
+///   `0x801C0540`/`0x801C9940` publish the matrix; virtual slots `+0x10`/`+0x14`
+///   return the first-node and next-node callbacks (the `+0x800` bit of
+///   `[arg5+0x24]+0x9C` is the mask); each node's `[+0x30]*[+0x38]` is
+///   multiplied by `[[+0xC8]+0x5C]` after a four-way `+0x9C` bit select,
+///   the `+0xAC..+0xC0` difference is normalised, its `*alpha` offset is
+///   subtracted from the original point, `6.0`-quantised into the colour
+///   index, sent to `0x8029BAB0`, and both triples go to the GX FIFO.
+///
+/// # Arguments
+/// * `this` - material object owning the `+0x10`/`+0x14` iterator (r3).
+/// * `arg4` - record copied to `r1+0x58` and read at `+0x88` (r4).
+/// * `arg5` - state object whose `[+0x24]+0x9C` is the node record (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this`, `arg4` and `arg5` must be live; the virtual callbacks must return
+/// callable node addresses.
+///
+/// # Confidence
+/// medium - every branch, offset, float operation and call is literal; the
+/// material/node roles and the `+0x9C` bit pairs are inferred from the code.
+pub unsafe fn fn_802a2310(this: u32, arg4: u32, arg5: u32) {
+    let frame = GuestLocal::at_frame_unwritten(0, [0u8; 0x130]);
+    let frame_ptr = frame.as_ptr() as usize;
+    let context = read_u32(arg5 as usize + 0x24).wrapping_add(0x9C);
+
+    platform::call4(0x8029_B340, this, arg5, context, arg4);
+    platform::call3(0x801C_5820, 0, 1, 1);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    let zero_flag = read_u8(this as usize + 0xD0) != 0;
+    if zero_flag {
+        platform::call2(0x801C_37C0, 13, 1);
+    }
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 4, 0);
+    platform::call1(0x801C_9A60, 0);
+
+    platform::call2(0x8029_4440, arg5, (frame_ptr + 0x88) as u32);
+    let mut offset = 0usize;
+    while offset < 0x30 {
+        write_u32(
+            frame_ptr + 0x58 + offset,
+            read_u32(arg4 as usize + offset),
+        );
+        offset += 4;
+    }
+
+    let environment = read_f32(arg4 as usize + 0x88);
+    if environment != 0.0 {
+        platform::call1(0x801C_9900, (frame_ptr + 0x3C) as u32);
+        let kind = read_f32(frame_ptr + 0x3C) as i32;
+        if kind == 0 {
+            platform::call3(
+                0x801C_1160,
+                arg4,
+                arg4 + 0x8C,
+                (frame_ptr + 0x18) as u32,
+            );
+            if platform::call2(
+                0x8029_60F0,
+                (frame_ptr + 0x18) as u32,
+                (frame_ptr + 0x18) as u32,
+            ) != 0
+            {
+                let z = read_f32(frame_ptr + 0x20);
+                let dx = platform::fmuls(
+                    read_f32(frame_ptr + 0x18) as f64,
+                    environment as f64,
+                );
+                let dy = platform::fmuls(
+                    read_f32(frame_ptr + 0x1C) as f64,
+                    environment as f64,
+                );
+                let dz = platform::fmuls(z as f64, environment as f64);
+                let tx = read_f32(frame_ptr + 0x64) as f64;
+                let ty = read_f32(frame_ptr + 0x74) as f64;
+                let tz = read_f32(frame_ptr + 0x84) as f64;
+                if z > 0.0 {
+                    write_f32(frame_ptr + 0x64, platform::fadds(tx, dx as f64));
+                    write_f32(frame_ptr + 0x74, platform::fadds(ty, dy as f64));
+                    write_f32(frame_ptr + 0x84, platform::fadds(tz, dz as f64));
+                } else {
+                    write_f32(frame_ptr + 0x64, platform::fsubs(tx, dx as f64));
+                    write_f32(frame_ptr + 0x74, platform::fsubs(ty, dy as f64));
+                    write_f32(frame_ptr + 0x84, platform::fsubs(tz, dz as f64));
+                }
+            } else {
+                write_f32(
+                    frame_ptr + 0x84,
+                    platform::fadds(
+                        read_f32(frame_ptr + 0x84) as f64,
+                        environment as f64,
+                    ),
+                );
+            }
+        } else if kind == 1 {
+            write_f32(
+                frame_ptr + 0x84,
+                platform::fadds(
+                    read_f32(frame_ptr + 0x84) as f64,
+                    environment as f64,
+                ),
+            );
+        }
+    }
+
+    platform::call3(
+        0x801C_0540,
+        (frame_ptr + 0x58) as u32,
+        (frame_ptr + 0x88) as u32,
+        (frame_ptr + 0x58) as u32,
+    );
+    platform::call2(0x801C_9940, (frame_ptr + 0x58) as u32, 0);
+
+    let vtable = read_u32(this as usize);
+    let mask = read_u16(context as usize) & 0x0800;
+    let begin = read_u32(vtable as usize + 0x10) as usize;
+    let advance = read_u32(vtable as usize + 0x14) as usize;
+    let _first = platform::call2(begin, this, mask as u32);
+    let pair = crate::platform::guest_fn!(advance, fn(u32, u32) -> u64)(this, mask as u32);
+    let mut current = platform::call2(begin, arg5, pair as u32);
+    let mut color_index = 0u32;
+    let mut first_pass = 1u32;
+
+    while current != 0 {
+        let alpha = platform::fmuls(
+            read_f32(current as usize + 0x30) as f64,
+            read_f32(current as usize + 0x38) as f64,
+        );
+        let holder = read_u32(current as usize + 0xC8);
+        let object = read_u32(holder as usize + 0x24);
+        let mode = read_u16(object as usize + 0x9C) & 0x6000;
+        let selected = match mode {
+            0x4000 => platform::fmuls(
+                read_f32(current as usize + 0x34) as f64,
+                read_f32(current as usize + 0x38) as f64,
+            ),
+            0x2000 => platform::fmuls(
+                read_f32(current as usize + 0x30) as f64,
+                read_f32(current as usize + 0x3C) as f64,
+            ),
+            0x6000 => platform::fmuls(
+                read_f32(current as usize + 0x30) as f64,
+                read_f32(current as usize + 0x38) as f64,
+            ),
+            _ => platform::fmuls(
+                read_f32(current as usize + 0x34) as f64,
+                read_f32(current as usize + 0x3C) as f64,
+            ),
+        };
+        let scale = platform::fmuls(
+            selected as f64,
+            read_f32(holder as usize + 0x5C) as f64,
+        );
+
+        if !(scale < f32::EPSILON) {
+            let ox = read_f32(current as usize + 0xAC);
+            let oy = read_f32(current as usize + 0xB0);
+            let oz = read_f32(current as usize + 0xB4);
+            let dx = platform::fsubs(
+                ox as f64,
+                read_f32(current as usize + 0xB8) as f64,
+            );
+            let dy = platform::fsubs(
+                oy as f64,
+                read_f32(current as usize + 0xBC) as f64,
+            );
+            let dz = platform::fsubs(
+                oz as f64,
+                read_f32(current as usize + 0xC0) as f64,
+            );
+            let length2 = platform::fadds(
+                platform::fmadds(
+                    dx as f64,
+                    dx as f64,
+                    platform::fmuls(dy as f64, dy as f64) as f64,
+                ) as f64,
+                platform::fmuls(dz as f64, dz as f64) as f64,
+            );
+            if length2 >= f32::EPSILON {
+                let inverse =
+                    crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32)(length2);
+                let nx = platform::fmuls(dx as f64, inverse as f64);
+                let ny = platform::fmuls(dy as f64, inverse as f64);
+                let nz = platform::fmuls(dz as f64, inverse as f64);
+
+                write_f32(frame_ptr + 0x24, platform::fsubs(ox as f64, platform::fmuls(nx as f64, scale as f64) as f64));
+                write_f32(frame_ptr + 0x28, platform::fsubs(oy as f64, platform::fmuls(ny as f64, scale as f64) as f64));
+                write_f32(frame_ptr + 0x2C, platform::fsubs(oz as f64, platform::fmuls(nz as f64, scale as f64) as f64));
+                write_f32(frame_ptr + 0x30, ox);
+                write_f32(frame_ptr + 0x34, oy);
+                write_f32(frame_ptr + 0x38, oz);
+
+                let chosen = if alpha < 42.5 { alpha } else { 42.5 };
+                let quantized = platform::fmuls(6.0, chosen as f64) as i32 as u32;
+                let index = quantized & 0xFF;
+                if index != 0 {
+                    if (color_index & 0xFF) != index {
+                        color_index = quantized;
+                        platform::call2(0x801C_57A0, index, 5);
+                        platform::call6(
+                            0x8029_BAB0,
+                            this,
+                            current,
+                            context,
+                            arg4,
+                            first_pass,
+                            1,
+                        );
+                    } else {
+                        platform::call6(
+                            0x8029_BAB0,
+                            this,
+                            current,
+                            context,
+                            arg4,
+                            first_pass,
+                            0,
+                        );
+                    }
+                    first_pass = 0;
+                    platform::call3(0x801C_5570, 168, 0, 2);
+                    write_f32(0xCC00_8000, ox);
+                    write_f32(0xCC00_8000, oy);
+                    write_f32(0xCC00_8000, oz);
+                    if zero_flag {
+                        write_f32(0xCC00_8000, 0.0);
+                        write_f32(0xCC00_8000, 0.0);
+                    }
+                    write_f32(0xCC00_8000, read_f32(frame_ptr + 0x24));
+                    write_f32(0xCC00_8000, read_f32(frame_ptr + 0x28));
+                    write_f32(0xCC00_8000, read_f32(frame_ptr + 0x2C));
+                    if zero_flag {
+                        write_f32(0xCC00_8000, 0.0);
+                        write_f32(0xCC00_8000, 1.0);
+                    }
+                }
+            }
+        }
+        current = platform::call2(advance, arg5, current);
+    }
+}

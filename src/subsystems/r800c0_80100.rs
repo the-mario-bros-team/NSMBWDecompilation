@@ -9569,27 +9569,15 @@ pub unsafe fn fn_800e8770(out: u32, curve: u32, f1: f32) {
     let x_hi = platform::fmuls(high_x as f64, h01 as f64);
     let y_hi = platform::fmuls(high_y as f64, h01 as f64);
     let z_hi = platform::fmuls(high_z as f64, h01 as f64);
-    let x = platform::fadds(
-        platform::fadds(x_lo as f64, x_hi as f64) as f64,
-        platform::fadds(
-            platform::fmuls(tan_low_x as f64, h10 as f64) as f64,
-            platform::fmuls(tan_high_x as f64, h11 as f64) as f64,
-        ) as f64,
-    );
-    let y = platform::fadds(
-        platform::fadds(y_lo as f64, y_hi as f64) as f64,
-        platform::fadds(
-            platform::fmuls(tan_low_y as f64, h10 as f64) as f64,
-            platform::fmuls(tan_high_y as f64, h11 as f64) as f64,
-        ) as f64,
-    );
-    let z = platform::fadds(
-        platform::fadds(z_lo as f64, z_hi as f64) as f64,
-        platform::fadds(
-            platform::fmuls(tan_low_z as f64, h10 as f64) as f64,
-            platform::fmuls(tan_high_z as f64, h11 as f64) as f64,
-        ) as f64,
-    );
+    let x = platform::fadds(x_lo as f64, x_hi as f64);
+    let x = platform::fadds(x as f64, platform::fmuls(tan_low_x as f64, h10 as f64) as f64);
+    let x = platform::fadds(x as f64, platform::fmuls(tan_high_x as f64, h11 as f64) as f64);
+    let y = platform::fadds(y_lo as f64, y_hi as f64);
+    let y = platform::fadds(y as f64, platform::fmuls(tan_low_y as f64, h10 as f64) as f64);
+    let y = platform::fadds(y as f64, platform::fmuls(tan_high_y as f64, h11 as f64) as f64);
+    let z = platform::fadds(z_lo as f64, z_hi as f64);
+    let z = platform::fadds(z as f64, platform::fmuls(tan_low_z as f64, h10 as f64) as f64);
+    let z = platform::fadds(z as f64, platform::fmuls(tan_high_z as f64, h11 as f64) as f64);
 
     platform::write_f32(out as usize, x);
     platform::write_f32(out as usize + 0x04, y);
@@ -10068,10 +10056,10 @@ pub unsafe fn fn_800db800(this: u32) {
     platform::write_f32(base + 0x54, center_x);
     platform::write_f32(base + 0x58, center_y);
 
-    let angle1 = (platform::read_u16(base + 0x40) as i16 as i32)
+    let angle1_raw = (platform::read_u16(base + 0x40) as i16 as i32)
         .wrapping_sub(platform::read_u32(base + 0x68) as i32)
         as i16;
-    let angle1 = platform::fmuls(angle1 as f32 as f64, unit as f64);
+    let angle1 = platform::fmuls(angle1_raw as f32 as f64, unit as f64);
     let sine1 = sin_of(angle1);
     let cosine1 = cos_of(angle1);
     let left_x = platform::fadds(
@@ -10085,9 +10073,8 @@ pub unsafe fn fn_800db800(this: u32) {
     platform::write_f32(base + 0x14, left_x);
     platform::write_f32(base + 0x18, left_y);
 
-    let angle2 = (angle1 as f32 as i32 as u16)
-        .wrapping_add(platform::read_u32(base + 0x6C) as u16)
-        as i16;
+    let angle2 = (angle1_raw as u16)
+        .wrapping_add(platform::read_u32(base + 0x6C) as u16) as i16;
     let angle2 = platform::fmuls(angle2 as f32 as f64, unit as f64);
     let sine2 = sin_of(angle2);
     let cosine2 = cos_of(angle2);
@@ -10415,4 +10402,289 @@ unsafe fn p119_vcall1(object: u32, slot: u32, arg: u32) -> u32 {
     let vtable = platform::read_u32(object as usize);
     let method = platform::read_u32((vtable + slot) as usize);
     platform::call2(method as usize, object, arg)
+}
+// ===========================================================================
+// Lane P121 (deferred3 slice `work/phase15/deferred3/g03.tsv`) - three starts
+// earlier lanes deferred: `0x800FA350` and `0x800FF320` in this range.
+// ===========================================================================
+//
+// Both were still live after the 2026-12-04 refresh (`g03.tsv`, no pointer
+// words). The extent of each is a recursive-descent measurement on
+// `work/dol/main.elf`; the word before each start is a branch or zero, and
+// each body ends on `bclr 20,0` before the next start.
+
+// ---------------------------------------------------------------------------
+// 0x800FA350 - two-row eligibility scan folding a state value
+// ---------------------------------------------------------------------------
+
+/// Scans the two rows of the table keyed by `table & 0xFF`, merges the
+/// eligibility result with `0x800FA5E0`, and returns the folded state.
+///
+/// The gather at `0x800F9370` fills a 0x48-byte local from `arg4`; the two
+/// row counts come from `0x800FA630`, the next index in each row from
+/// `0x800FA6C0` (whose argument is advanced by one after every step), and the
+/// per-entry record from `0x800F56B0` + id from `0x800F9530`. `0x800FA8C0`
+/// and `0x800FA9C0` select the state update for ids accepted by
+/// `0x80080CE3A0`'s manager, and each accepted entry sets the "seen" flag.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800FA350`.
+/// - Address: `0x800FA350`, extent 644 bytes, ending at the `bclr 20,0` at
+///   `0x800FA5D4`; the word at `0x800FA34C` is `b 0x800FA350`, the next start
+///   is `0x800FA5E0`.
+/// - Table: none - no data word names it (`pointers=0` in `deferred3/g03.tsv`).
+/// - Observed: `stwu r1,-0x50`; `r28 = r3 & 0xFF`; `0x800F9370(r28,r4,&r1+8)`;
+///   `r27 = 0x800E0380([r13-0x5640],-1)`; `arg4 <= 0` returns
+///   `0x800FA5E0(0,2)`. Otherwise two rows (`0x800FA630` count) walk
+///   `0x800FA6C0` indices; a zero index resolves through `0x800F56B0`/
+///   `0x800F9530` and a `38` id folds `2`, otherwise an eligible entry runs
+///   `0x800FA8C0`/`0x800FA9C0` and `0x800CE3A0(r27,r28,id)`; row 0 picks
+///   states `1`/`3` from kind/tests `0x800FB150`/`0x800FB1F0`, row 1 from
+///   `0x800FB240`/`0x800FB1A0`; every eligible entry sets `r25 = 1`; when no
+///   entry was eligible and no row had a positive count, `2` is folded.
+///
+/// # Arguments
+/// * `table` - low byte indexes the gather (`r3`; only `& 0xFF` is used).
+/// * `arg4` - gate/count argument forwarded to `0x800F9370` (`r4`).
+/// * `arg5` - record table walked by `0x800F56B0` (`r5`).
+///
+/// # Returns
+/// The folded state (`r3`), always one of `0..=3`.
+///
+/// # Safety
+/// The record table, the `r13-0x5640` manager word and every reached
+/// `0x800F56B0` record must be live; the helpers must be callable.
+///
+/// # Confidence
+/// medium - every branch, offset, counter and call is literal; the roles of
+/// `0x800FA8C0`/`0x800FA9C0` and the two predicate helpers are inferred from
+/// how their results feed the state fold.
+pub unsafe fn fn_800fa350(table: u32, arg4: u32, arg5: u32) -> u32 {
+    let index = table & 0xFF;
+    let mut local = platform::GuestLocal::at_frame_unwritten(0x08, [0u8; 0x48]);
+    let local_ptr = local.as_mut_ptr() as u32;
+    platform::call3(0x800F_9370, index, arg4, local_ptr);
+    let manager = platform::call2(
+        0x800E_0380,
+        read_u32(crate::boot::entry::SDA1_BASE - 0x5640),
+        0xFFFF_FFFF,
+    );
+
+    let mut state = 0u32;
+    if arg4 == 0 || (arg4 as i32) < 0 {
+        return platform::call2(0x800F_A5E0, 0, 2);
+    }
+
+    let mut seen = false;
+    let mut any_count = false;
+    let mut row = 0u32;
+    while row < 2 {
+        let count = platform::call3(0x800F_A630, local_ptr, row, arg5);
+        if (count as i32) > 0 {
+            any_count = true;
+        }
+        let mut step = 0u32;
+        let mut next = 0u32;
+        while step < count {
+            next = platform::call4(0x800F_A6C0, local_ptr, row, next, arg5);
+            let mut eligible = false;
+            if next == 0 {
+                let record = platform::call2(0x800F_56B0, arg5, next);
+                let id = platform::call1(0x800F_9530, record);
+                if id == 38 {
+                    state = platform::call2(0x800F_A5E0, state, 2);
+                } else {
+                    eligible = true;
+                }
+            } else if (next as i32) > 0 {
+                eligible = true;
+            }
+
+            if eligible {
+                let record = platform::call2(0x800F_56B0, arg5, next);
+                let id = platform::call1(0x800F_9530, record);
+                let gate = platform::call2(0x800F_A8C0, index, id);
+                let selector = platform::call3(0x800F_A9C0, index, id, next);
+                platform::call3(0x800C_E3A0, manager, index, id);
+                if gate.wrapping_sub(1) <= 3 {
+                    if row == 0 {
+                        if selector == 2 && platform::call2(0x800F_B150, table, id) == 0 {
+                            state = platform::call2(0x800F_A5E0, state, 1);
+                        } else if selector == 4 {
+                            state = platform::call2(0x800F_A5E0, state, 1);
+                        } else if platform::call2(0x800F_B1F0, table, id) != 0
+                            || platform::call2(0x800F_B150, table, id) != 0
+                        {
+                            state = platform::call2(0x800F_A5E0, state, 3);
+                        }
+                    } else if row == 1 {
+                        if selector == 3 {
+                            state = platform::call2(0x800F_A5E0, state, 1);
+                        } else if platform::call2(0x800F_B240, table, id) != 0
+                            || platform::call2(0x800F_B1A0, table, id) != 0
+                        {
+                            state = platform::call2(0x800F_A5E0, state, 3);
+                        }
+                    }
+                    seen = true;
+                }
+            }
+            next = next.wrapping_add(1);
+            step = step.wrapping_add(1);
+        }
+        row += 1;
+    }
+
+    if !seen && !any_count {
+        state = platform::call2(0x800F_A5E0, state, 2);
+    }
+    state
+}
+// ---------------------------------------------------------------------------
+// 0x800FF320 - apply a mode-selected transform to the `*r5` matrix
+// ---------------------------------------------------------------------------
+
+/// Copies the matrix at `*matrix_ptr` to the frame, applies the transform
+/// selected by `mode` (`15`, `17`, `18..=23`), and stores it back.
+///
+/// Mode `15` derives a `+0x3F4`/`+0x3F8` clamp and a `3 * +0x3F8`
+/// translation, builds the translation with `0x801C0BD0`, concatenates it
+/// through `0x801C0540`, and publishes the result with `0x801C0500`. Mode `17`
+/// optionally runs `0x800FF6A0(this+4,17,matrix)`, then concatenates a
+/// `0x801C0C60` scale. Modes `18..=23` call `0x800FF6A0` when `+0x208 == 1`,
+/// otherwise `0x800FF6B0` selects either the identity writer `0x801C04D0` or
+/// the copied matrix.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800FF320`.
+/// - Address: `0x800FF320`, extent 616 bytes, ending at the `bclr 20,0` at
+///   `0x800FF588`; the preceding word `0x800FF31C` is zero and the next start
+///   is `0x800FF590`.
+/// - Table: none - no data word names it (`pointers=0` in `deferred3/g03.tsv`).
+/// - Observed: `stwu r1,-0xE0`; `0x8023B300(r6)` runs after
+///   `[[this+4]+0x208] != 0`; `mode-18 <= 5` selects `18..=23`, `15` and `17`
+///   are tested directly, all other modes return. Mode `15` reads
+///   `+0x3F4`/`+0x3F8`, the `+0x164 & 0x20` flag, `extsh`-clamps two
+///   `-5000.0 * speed` results, stores `3 * +0x3F8` at `r1+0x20`, and passes
+///   the three halfwords at `r1+8/0xC/0x10` to `0x8016EF50`. The common
+///   sequence is `0x801C0500(*matrix_ptr, r1+0x90)`, optional
+///   `0x800FF6A0`, `0x801C0BD0`/`0x801C0C60` + `0x801C0540`, then
+///   `0x801C0500(r1+0x90, *matrix_ptr)`; `0x801C04D0` writes the identity.
+///
+/// # Arguments
+/// * `this` - object whose `+4` record owns the `+0x164`/`+0x208`/`+0x294`
+///   fields (`r3`).
+/// * `mode` - transform selector (`r4`).
+/// * `matrix_ptr` - pointer to the matrix word (`r5`).
+/// * `node` - node/index forwarded to `0x8023B300` (`r6`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this`, `matrix_ptr` and `*matrix_ptr` must be live; the `0x801C....`
+/// matrix helpers and `0x800FF6A0`/`0x800FF6B0` must be callable.
+///
+/// # Confidence
+/// medium - every gate, offset, float operation and call is literal; the
+/// matrix/translation roles are inferred from the `0x801C0BD0`/`0x801C0C60`/
+/// `0x801C0540` call shapes.
+pub unsafe fn fn_800ff320(this: u32, mode: u32, matrix_ptr: u32, node: u32) {
+    let record = read_u32((this + 4) as usize);
+    if read_u32((record + 0x208) as usize) == 0 {
+        return;
+    }
+    platform::call1(0x8023_B300, node);
+
+    if mode.wrapping_sub(18) <= 5 {
+        let record = read_u32((this + 4) as usize);
+        if read_u32((record + 0x294) as usize) == 1 {
+            return;
+        }
+        let matrix = platform::GuestLocal::at_frame_unwritten(0x90, [0u32; 12]);
+        let matrix_at = matrix.as_mut_ptr() as u32;
+        platform::call2(0x801C_0500, read_u32(matrix_ptr as usize), matrix_at);
+        let record = read_u32((this + 4) as usize);
+        if read_u32((record + 0x208) as usize) == 1 {
+            platform::call3(0x800F_F6A0, record, mode, matrix_at);
+        } else {
+            let changed = platform::call2(0x800F_F6B0, record, mode);
+            if changed == 0 {
+                platform::call1(0x801C_04D0, read_u32(matrix_ptr as usize));
+            } else {
+                platform::call2(0x801C_0500, matrix_at, read_u32(matrix_ptr as usize));
+            }
+        }
+        return;
+    }
+
+    if mode == 15 {
+        let record = read_u32((this + 4) as usize);
+        let first_speed = platform::read_f32((record + 0x3F4) as usize);
+        let mut value = 0i32;
+        if first_speed > 0.0 && read_u32((record + 0x164) as usize) & 0x20 == 0 {
+            value = (-5000.0f32 * first_speed) as i32;
+        }
+        let mut translation = [0.0f32; 3];
+        let second_speed = platform::read_f32((record + 0x3F8) as usize);
+        if second_speed > 0.0 {
+            let second = (-5000.0f32 * second_speed) as i32;
+            if (value as i16 as i32) <= (second as i16 as i32) {
+                value = second;
+            }
+            translation[0] = 3.0f32 * second_speed;
+        }
+
+        let matrix = platform::GuestLocal::at_frame_unwritten(0x90, [0u32; 12]);
+        let matrix_at = matrix.as_mut_ptr() as u32;
+        platform::call2(0x801C_0500, read_u32(matrix_ptr as usize), matrix_at);
+
+        let halfwords = platform::GuestLocal::at_frame_unwritten(0x08, [0u8; 12]);
+        let half_at = halfwords.as_mut_ptr() as u32;
+        write_u16((half_at + 0x08) as usize, value as u16);
+        write_u16((half_at + 0x0C) as usize, 0);
+        write_u16((half_at + 0x10) as usize, 0);
+        platform::call4(
+            0x8016_EF50,
+            matrix_at,
+            half_at + 0x10,
+            half_at + 0x0C,
+            half_at + 0x08,
+        );
+
+        let transform = platform::GuestLocal::at_frame_unwritten(0x60, [0u32; 12]);
+        let transform_at = transform.as_mut_ptr() as u32;
+        crate::platform::guest_fn!(0x801C_0BD0usize, fn(u32, f32, f32, f32))(
+            transform_at,
+            translation[0],
+            translation[1],
+            translation[2],
+        );
+        platform::call3(0x801C_0540, matrix_at, transform_at, matrix_at);
+        platform::call2(0x801C_0500, matrix_at, read_u32(matrix_ptr as usize));
+        return;
+    }
+
+    if mode == 17 {
+        let matrix = platform::GuestLocal::at_frame_unwritten(0x90, [0u32; 12]);
+        let matrix_at = matrix.as_mut_ptr() as u32;
+        platform::call2(0x801C_0500, read_u32(matrix_ptr as usize), matrix_at);
+        let record = read_u32((this + 4) as usize);
+        if read_u32((record + 0x208) as usize) == 1 {
+            platform::call3(0x800F_F6A0, record, mode, matrix_at);
+        }
+        let record = read_u32((this + 4) as usize);
+        if read_u32((record + 0x294) as usize) == 1 {
+            return;
+        }
+        let scale = platform::GuestLocal::at_frame_unwritten(0x30, [0u32; 12]);
+        let scale_at = scale.as_mut_ptr() as u32;
+        crate::platform::guest_fn!(0x801C_0C60usize, fn(u32, f32, f32, f32))(
+            scale_at, 0.0, 0.0, 0.0,
+        );
+        platform::call3(0x801C_0540, matrix_at, scale_at, matrix_at);
+        platform::call2(0x801C_0500, matrix_at, read_u32(matrix_ptr as usize));
+        let record = read_u32((this + 4) as usize);
+        platform::call3(0x800F_F6A0, record, 17, matrix_at);
+    }
 }

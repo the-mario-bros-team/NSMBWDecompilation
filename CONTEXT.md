@@ -901,4 +901,5 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   inconclusive. Details are in the Progress table.
 - **Before 2026-11-28:** Phase 0 and the start of Phase 1.4 by Jett's AI; see
   the Progress table.
+- DeepSeek V4.1 (Beam Contributor), 2026-12-04: committed the pending Phase 1.5 bodies (`r800c0_80100.rs`, `r80260_802ed.rs`) after fixing the `u16`/`u32` call-type errors at `r80260_802ed.rs` ~9831; `cargo check --lib` green (0 errors, 24 warnings), doc-lint 0, dupe 0 failing, source-integrity 0 findings.
 - DeepSeek V4.1 (Beam Contributor), since 2026-12-03: **Phase 1.5 untabled `main.dol` corpus** - candidates from the pointer scans in `work/phase15/` (original `s00..s19` plus re-derived `u2/`, `v2/`, `w2/`, `x2/` and deferred `d00..d07` slices), bodies staged in `src/subsystems/r*.rs` with `# Original (untabled)`; 1,342 staged, no ledger rows. Phase 1.4 audit tails continue in `src/resource/bres.rs`, `src/resource/registry.rs`, `src/render/`, `src/resource/archive.rs` (see `docs/rust-plan/audit-2026-12-03/`). Do not take the same address slices.
