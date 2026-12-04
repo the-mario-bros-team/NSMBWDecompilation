@@ -3825,7 +3825,7 @@ pub unsafe fn fn_8017f450(group: usize, resource: usize, accessor: usize) -> usi
     write_u32(group + 0x14, p32(group + 0x10));
     write_u8(group + 0x28, 0);
     platform::call3(
-        FN_802E19F8_STRNCPY,
+        FN_80004364_MEMCPY,
         p32(group + 0x18),
         p32(resource + 0x08),
         0x10,
@@ -6237,7 +6237,7 @@ pub unsafe fn fn_80189790(config: usize, selector: i32) {
 /// object, which is the standard PPC member-call convention.
 pub unsafe fn fn_80189b50(record: usize) -> f64 {
     let font = read_u32(record + 0x48) as usize;
-    let value = platform::call1(vtable_method(font, 0, 0x0C), p32(font));
+    let value = platform::call1(vtable_method(font, 0, 0x0C), p32(font)) as i32;
     (read_f32(record + 0x24) * (value as f32)) as f64
 }
 
@@ -6265,7 +6265,7 @@ pub unsafe fn fn_80189b50(record: usize) -> f64 {
 /// medium - same dropped-operand situation as [`fn_80189b50`].
 pub unsafe fn fn_80189bc0(record: usize) -> f64 {
     let font = read_u32(record + 0x48) as usize;
-    let value = platform::call1(vtable_method(font, 0, 0x10), p32(font));
+    let value = platform::call1(vtable_method(font, 0, 0x10), p32(font)) as i32;
     (read_f32(record + 0x28) * (value as f32)) as f64
 }
 
@@ -6293,7 +6293,7 @@ pub unsafe fn fn_80189bc0(record: usize) -> f64 {
 /// medium - same dropped-operand situation as [`fn_80189b50`].
 pub unsafe fn fn_80189c30(record: usize) -> f64 {
     let font = read_u32(record + 0x48) as usize;
-    let value = platform::call1(vtable_method(font, 0, 0x14), p32(font));
+    let value = platform::call1(vtable_method(font, 0, 0x14), p32(font)) as i32;
     (read_f32(record + 0x28) * (value as f32)) as f64
 }
 
@@ -7113,9 +7113,9 @@ pub unsafe fn fn_801898e0(config: usize, first: usize, second: usize) {
 /// blocks are integer-to-float conversion noise.
 pub unsafe fn fn_80189a80(horizontal: f64, vertical: f64, record: usize) {
     let font = read_u32(record + 0x48) as usize;
-    let vertical_size = platform::call1(vtable_method(font, 0, 0x10), p32(font));
+    let vertical_size = platform::call1(vtable_method(font, 0, 0x10), p32(font)) as i32;
     let vertical_scale = (vertical / (vertical_size as f32) as f64) as f32;
-    let horizontal_size = platform::call1(vtable_method(font, 0, 0x0C), p32(font));
+    let horizontal_size = platform::call1(vtable_method(font, 0, 0x0C), p32(font)) as i32;
     write_f32(record + 0x28, vertical_scale);
     write_f32(
         record + 0x24,
@@ -7654,7 +7654,7 @@ pub unsafe fn fn_8018bca0(record: usize) -> f64 {
         platform::call1(vtable_method(font, 0, 0x34), p32(font))
     };
     let scale = fn_80189a70(record);
-    let extra = ((metric as f32) as f64 * scale) as f32;
+    let extra = (((metric as i32) as f32) as f64 * scale) as f32;
     (read_f32(record + 0x50) + extra) as f64
 }
 
@@ -7690,7 +7690,7 @@ pub unsafe fn fn_8018e660(record: usize) -> f64 {
         platform::call1(vtable_method(font, 0, 0x34), p32(font))
     };
     let scale = fn_80189a70(record);
-    let extra = ((metric as f32) as f64 * scale) as f32;
+    let extra = (((metric as i32) as f32) as f64 * scale) as f32;
     (read_f32(record + 0x50) + extra) as f64
 }
 
@@ -12132,9 +12132,10 @@ pub unsafe fn fn_80193740(object: usize) -> f64 {
         let percent_index = rounded + (hundredths - (hundredths >> 0x1F)) * -100;
         let minute_index = minutes - (minutes >> 0x1F);
         let second_index = seconds - (seconds >> 0x1F);
-        let result = read_f32(table_entry(WND_PERCENT_TABLE, percent_index, 4))
-            * read_f32(table_entry(WND_MINUTE_TABLE, minute_index, 4))
-            * read_f32(table_entry(WND_SECOND_TABLE, second_index, 4));
+        let minute = read_f32(table_entry(WND_MINUTE_TABLE, minute_index, 4));
+        let second = read_f32(table_entry(WND_SECOND_TABLE, second_index, 4));
+        let percent = read_f32(table_entry(WND_PERCENT_TABLE, percent_index, 4));
+        let result = percent * (minute * second);
         result as f64
     } else if rounded < 0 {
         let hundredths = rounded / 100 + (rounded >> 0x1F);
@@ -12896,7 +12897,7 @@ pub unsafe fn fn_80193ff0(message: usize, command: usize) {
 
             let ticks = (high * 0x100 + middle) * 0x100 + low;
             let value = read_f32(WND_F32_5F78) / ticks as f32;
-            write_u32(command + 0x14, value as i32 as u32);
+            write_f32(command + 0x14, value);
 
             let signed = read_i16(read_u32(command) as usize + 0x0A) as f64 as f32;
             let result = read_f32(WND_F32_5F7C)
@@ -12951,7 +12952,7 @@ pub unsafe fn fn_80193ff0(message: usize, command: usize) {
 /// per-record factor at `+0x24`, scales by the constant at `0x802F5F70`, and
 /// stores the 16-bit high and low halves at window `+0xCE`/`+0xD0`. The five
 /// following halfwords are cleared and the window flags at `+0x1C` are updated
-/// (`& 0xFFFDFFFF | 0x00010001`, clearing bit 17).
+/// (`& 0xFFFFBFFF | 0x00010001`, clearing bit 14).
 ///
 /// # Original
 /// - Ghidra: `FUN_801938C0` at `0x801938C0` (156 bytes)
@@ -12992,7 +12993,7 @@ pub unsafe fn fn_801938c0(record: usize) {
     write_u16(window + 0xDA, 0);
     write_u32(
         window + 0x1C,
-        (read_u32(window + 0x1C) & 0xFFFD_FFFF) | 0x0001_0001,
+        (read_u32(window + 0x1C) & 0xFFFF_BFFF) | 0x0001_0001,
     );
 }
 
