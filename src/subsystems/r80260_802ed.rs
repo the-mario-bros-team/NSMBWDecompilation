@@ -754,6 +754,17 @@ unsafe fn vcall2(object: u32, slot: u32, a: u32, b: u32) -> u32 {
     platform::call3(method as usize, object, a, b)
 }
 
+/// Calls virtual slot `slot` of the secondary vtable word at
+/// `object + table_word_offset`, with `r3 = object`.
+///
+/// # Safety
+/// `object + table_word_offset` must hold a live vtable pointer.
+unsafe fn vcall_at(object: u32, table_word_offset: u32, slot: u32) -> u32 {
+    let vtable = platform::read_u32(object as usize + table_word_offset as usize);
+    let method = platform::read_u32(vtable as usize + slot as usize);
+    platform::call1(method as usize, object)
+}
+
 // ---------------------------------------------------------------------------
 // 0x8026E0A0 - bounded read from the object's buffer
 // ---------------------------------------------------------------------------
@@ -7601,7 +7612,7 @@ pub unsafe fn fn_8026fa40(
 ///   `base + slot*28`, calls `0x802B36B0(manager, slot)`, writes the four
 ///   bytes `01 04 3C 00` through `0x802B3330(manager) + slot*4`, and calls
 ///   `0x802B6950(this+0xE8, slot)`. When both `[this+0x4C]` and
-///   `[this+0x50]` are `<= 0.0f` and the slot is 1, it fills `r1+0x10`
+///   `[this+0x50]` are exactly `0.0f` and the slot is 1, it fills `r1+0x10`
 ///   through `0x802B4AE0(stack, manager, 0)` and stores the two floats at
 ///   `+0x4C`/`+0x50`.
 ///
@@ -7814,17 +7825,17 @@ pub unsafe fn fn_802bb2a0(this: u32) {
 /// - Table: slot `0` of `0x8034FF48` (word at `0x8034FF48`), role inferred.
 /// - Observed: `0x801C4EA0()`; when bit 1 of `byte[this]` is set call
 ///   `0x801B5C90(this+0x60)`. Read `record = vcall0([0x8042AE48], 0x14)`;
-///   when `byte[record+0xC] <= 1` compare `0x801B5FA0() - [this+0x20]` with
-///   `[0x8042AE50]` and call `0x801BCCF0` when the elapsed value is not less.
-///   Otherwise, when `[this+0x98] <= 1` and bit 6 of `byte[this+9]` is set,
+///   when `byte[record+0xC] == 1` compare `0x801B5FA0() - [this+0x20]` with
+///   `[0x8042AE50]` and call `0x801BCCF0` when the elapsed value is greater.
+///   Otherwise, when `[this+0x98] == 1` and bit 6 of `byte[this+9]` is set,
 ///   set the local `r30 = 1`; then loop: read the manager record again, and
-///   while `byte[record+0xC] - [this+0xAC] < 1` call
+///   when `byte[record+0xC] - [this+0xAC] > 1` exit only if the record's
+///   `+0x04` word is non-zero or `r30 != 0`; otherwise call
 ///   `0x801B24C0(this+0x68, this+0x88, 1)`, then repeat
-///   `0x801B24C0(..., 0)` until its result is `<= 0`; exit when the record's
-///   `+0x04` word is non-zero or `r30 != 0`. The tail calls
+///   `0x801B24C0(..., 0)` until its result is `0`. The tail calls
 ///   `0x802BB9A0(this)` and clears bit 6 of `byte[this+9]` when `r30 != 0`,
 ///   else `0x802BAED0(this)`; it calls `0x802BB600(this)` when
-///   `[this+0x98] <= 1`, increments `+0xAC` and `+0x10`, then calls
+///   `[this+0x98] == 1`, increments `+0xAC` and `+0x10`, then calls
 ///   `0x802BAF70(this)`.
 ///
 /// # Arguments
@@ -7938,9 +7949,11 @@ pub unsafe fn fn_802bb660(this: u32) {
 ///   `+0x18..+0x20` have bits `16..19` replaced by the three masks. Twelve
 ///   floats are copied from `+0xB4C..+0xB78` to `+0xB7C..+0xBA8` and
 ///   `byte[+0xBAC]` is cleared; a three-iteration `bdnz` loop compares
-///   `[r1+0x38+4i] - [this+0xBB0+4i]` with `[this+0xBC0]`, resets
-///   `[this+0xBB4+4i]`, and sets bit `i` of `+0xBAC` and stores the sample at
-///   `+0xBC4+4i` when the counter is below `[this+0xBB0]`. It then calls
+///   `[r1+0x38+4i] - [this+0xBB0+4i]` with `[this+0xBC0]`: when the
+///   difference is not less it clears bit `i` and zeroes `[this+0xBB4+4i]`;
+///   otherwise it increments that counter and, when it reaches
+///   `[this+0xBB0]`, clamps it and sets bit `i`, storing the sample at
+///   `+0xBC4+4i`. It then calls
 ///   `0x802BC9E0(this, this+0xB4C, 1)`. When `byte[this+0xB3C] != 0`, the
 ///   `+0xB38` bit selected by `byte[this+0xB45]` chooses `0x802BC900` or
 ///   `0x802BC910(this)`, `+0xB45` decrements (from `+0xB44` when it is zero),
@@ -8118,6 +8131,82 @@ pub unsafe fn fn_802bcde0(this: u32) {
         }
     } else {
         write_u32(this as usize + 0xB34, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x802BA9F0 - non-returning secondary-vtable update pump
+// ---------------------------------------------------------------------------
+
+/// Runs the object's secondary-vtable update sequence in an endless loop.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BA9F0`.
+/// - Address: `0x802BA9F0`, extent 572 bytes, ending at the unconditional
+///   `b 0x802BAA0C` at `0x802BAC28`; the next start is `0x802BAC30`.
+/// - Table: slot `11` of `0x8031B0D4` (word at `0x8031B100`), also slot `4`
+///   of `0x8034FEA4` (word at `0x8034FEB4`), roles unknown.
+/// - Observed: `stwu r1,-0x10`; `r31 = [0x8042AE70]` (`r13-0x4810`); the loop
+///   starts at `0x802BAA0C` and invokes, in order, `this +0x10` (then the
+///   result's `+0x04` vtable word slot `+0x08`), `this +0x24`, `this +0x18`
+///   (then its `[r3]` slot `+0x08`), the `[r31+0x10]` vtable slot `+0x08`
+///   with `r3 = r31`, `this +0x10` (result `+0x04` slot `+0x0C`), `this
+///   +0x18` (result slot `+0x10`), `this +0x1C` (result slot `+0x0C`), `this
+///   +0x18` (result slot `+0x20`), `this +0x18` (result slot `+0x14`), `this
+///   +0x10` (result `+0x04` slot `+0x10`), `this +0x1C` (result slot
+///   `+0x08`), `[r31+0x10]` slot `+0x0C`, `this +0x20`; when that result is
+///   non-zero it repeats `this +0x20` and calls the result's slot `+0x0C`;
+///   then `this +0x10` (result `+0x04` slot `+0x14`), `this +0x28`, `this
+///   +0x18` (result slot `+0x0C`), and branches back to `0x802BAA0C`.
+///
+/// # Arguments
+/// * `this` - update object (r3); r31 is the global manager at `0x8042AE70`.
+///
+/// # Returns
+/// Never; the original has no epilogue and the loop's backward branch is the
+/// extent terminator.
+///
+/// # Safety
+/// `this` and `[0x8042AE70]` must expose the secondary vtable words used here;
+/// the method calls are expected not to return out of the loop.
+///
+/// # Confidence
+/// medium - the call order, receivers and vtable slots are literal; the
+/// sequence's purpose and whether any callee blocks are not settled.
+pub unsafe fn fn_802ba9f0(this: u32) -> ! {
+    let manager = read_u32(0x8042_AE70);
+    loop {
+        let first = vcall0(this, 0x10);
+        let _ = vcall_at(first, 0x04, 0x08);
+        let _ = vcall0(this, 0x24);
+        let third = vcall0(this, 0x18);
+        let _ = vcall0(third, 0x08);
+        let _ = vcall_at(manager, 0x10, 0x08);
+        let sixth = vcall0(this, 0x10);
+        let _ = vcall_at(sixth, 0x04, 0x0C);
+        let eighth = vcall0(this, 0x18);
+        let _ = vcall0(eighth, 0x10);
+        let tenth = vcall0(this, 0x1C);
+        let _ = vcall0(tenth, 0x0C);
+        let twelfth = vcall0(this, 0x18);
+        let _ = vcall0(twelfth, 0x20);
+        let fourteenth = vcall0(this, 0x18);
+        let _ = vcall0(fourteenth, 0x14);
+        let sixteenth = vcall0(this, 0x10);
+        let _ = vcall_at(sixteenth, 0x04, 0x10);
+        let eighteenth = vcall0(this, 0x1C);
+        let _ = vcall0(eighteenth, 0x08);
+        let _ = vcall_at(manager, 0x10, 0x0C);
+        let twenty_first = vcall0(this, 0x20);
+        if twenty_first != 0 {
+            let twenty_second = vcall0(this, 0x20);
+            let _ = vcall0(twenty_second, 0x0C);
+        }
+        let twenty_fourth = vcall0(this, 0x10);
+        let _ = vcall_at(twenty_fourth, 0x04, 0x14);
+        let _ = vcall0(this, 0x28);
+        let twenty_seventh = vcall0(this, 0x18);
+        let _ = vcall0(twenty_seventh, 0x0C);
     }
 }
 

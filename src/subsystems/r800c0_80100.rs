@@ -7380,7 +7380,7 @@ pub unsafe fn fn_800d2060(this: u32, step: f32) -> u32 {
 ///   data word at `0x80317E10`.
 /// - Address: `0x800D4EF0`, extent 364 bytes, ending at the `bclr 20,0` at
 ///   `0x800D505C`; `0x800D5060` is a separate empty leaf.
-/// - Table: slot `1` of `0x80317E10` (word at `0x80317E10`), a four-slot run.
+/// - Table: slot `3` of `0x80317E10` (word at `0x80317E18`), a four-slot run.
 /// - Observed: resolves `0x8023B300(r6)`, compares `node+8` with the string at
 ///   `0x80427CC0`; only on a match and with `this->4+0x204` in `{1,2}` it copies
 ///   the transform, builds a rotation with `0x8016F130`, multiplies a
@@ -7478,7 +7478,7 @@ pub unsafe fn fn_800d4ef0(this: u32, _arg4: u32, target: u32, source: u32) {
 ///   data word at `0x80317DF8`.
 /// - Address: `0x800D5070`, extent 240 bytes, ending at the `bclr 20,0` at
 ///   `0x800D5160`; the next words are zero.
-/// - Table: slot `1` of `0x80317DF8` (word at `0x80317DF8`), a four-slot run.
+/// - Table: slot `3` of `0x80317DF8` (word at `0x80317E00`), a four-slot run.
 /// - Observed: only mode `r4 == 1` acts. `0x801C0500(*(r5), r1+0x18)`,
 ///   the `[this+4]` virtual `+0xA0` slot stores an angle at `r1+8`,
 ///   `0x8016EDD0(r1+0x18, r1+8)`, `0x801C0500(r1+0x18, *(r5))`, then the three

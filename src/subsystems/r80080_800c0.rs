@@ -7026,3 +7026,497 @@ pub unsafe fn fn_8009da80(this: u32, _arg4: u32, target: u32, source: u32) {
 /// branch and before zero padding. Lane P73 deferred it as padding, but it has
 /// the same isolated four-byte shape as the empty leaves staged by P71/P101.
 pub unsafe fn fn_80089b70() {}
+
+// ---------------------------------------------------------------------------
+// Lane P103 (unreferenced `.text` slice `x2/x02`) - seven empty leaves and
+// three constructors
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80092700`.
+/// - Address: `0x80092700`, extent `4` bytes, the single word `bclr 20,0` at
+///   `0x80092700`; the preceding routine ends with `bclr 20,0` at
+///   `0x800926F8`, three zero words follow, the next routine starts at
+///   `0x80092710` (`li r0,0; stw r0,0(r3)`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, isolated between a neighbouring
+/// terminator plus zero padding and the next routine.
+pub unsafe fn fn_80092700() {}
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800929E0`.
+/// - Address: `0x800929E0`, extent `4` bytes, the single word `bclr 20,0` at
+///   `0x800929E0`; the preceding routine ends with `bclr 20,0` at
+///   `0x800929D0`, three zero words follow, the next routine starts at
+///   `0x800929F0` (`stwu r1,-0x30`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, isolated between a neighbouring
+/// terminator plus zero padding and the next routine.
+pub unsafe fn fn_800929e0() {}
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80097E48`.
+/// - Address: `0x80097E48`, extent `4` bytes, the single word `bclr 20,0` at
+///   `0x80097E48`; the preceding routine ends with the tail branch
+///   `b 0x800CEA20` at `0x80097E44`, one zero word follows, and the next
+///   routine starts at `0x80097E50` (`stwu r1,-0x20`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, after an unconditional tail
+/// branch and before zero padding.
+pub unsafe fn fn_80097e48() {}
+
+/// Constructor of the derived actor/effect object at `0x8009AD30`; chains the
+/// `0x800983C0` base and initialises the embedded sub-objects up to `+0xC34`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8009AD30`.
+/// - Address: `0x8009AD30`, extent `396` bytes, ending at the `bclr 20,0` at
+///   `0x8009AEBC`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `stwu r1,-0x20`; `r11 = r1+0x20` and `bl 0x802DCD74` save
+///   `r27..r31` (the save/restore pair is not modelled); `bl 0x800983C0(this)`;
+///   store `0x80312748` at `+0x60`; `+0x600 = 0`; `bl 0x80169CD0(+0x604)`;
+///   `bl 0x80168D10(+0x644)` then `+0x644 = 0x80303408`; `+0x67C =
+///   0x803395D8`, `+0x680/+0x684 = 0`, `bl 0x8016A5E0(+0x688)`; `+0x6A4 = 0`,
+///   `+0x67C = 0x80339518`, `+0x6A8..+0x6BC = 0`, `bl 0x80169CD0(+0x6C0)`;
+///   `+0x700 = 0x803395D8`, `+0x704/+0x708 = 0`, `bl 0x8016A5E0(+0x70C)`;
+///   `+0x728 = 0`, `+0x700 = 0x80339578`, `+0x72C = 0x803395D8`,
+///   `+0x730/+0x734 = 0`, `bl 0x8016A5E0(+0x738)`; `+0x72C = 0x80339518`,
+///   `+0x754/+0x7A4/+0x7A8 = 0`, `bl 0x802D7AA0(+0x7B8)`; `+0x8CC/+0x8D0 = 0`,
+///   bytes `+0x8D4/+0x8D5 = 0`, `+0x8D8/+0x8DC = 0`, `+0x7B8 = 0x80310ED8`,
+///   `bl 0x802D7AA0(+0x8E0)`; `+0x9F4/+0x9F8 = 0`, bytes `+0x9FC/+0x9FD = 0`,
+///   `+0xA00/+0xA04 = 0`, `+0x8E0 = 0x80310ED8`,
+///   `bl 0x802DC9A0(+0xA08, 0x8009AEC0, 0x80046410, 0x114, 2)`; `+0xC34 = this`,
+///   `+0xC30 = 0x80312B78`, `bl 0x8009BA50(this)`; the epilogue restores
+///   `r27..r31` through `0x802DCDC0` with `r3 = this`.
+///
+/// # Arguments
+/// * `this` - object being constructed (entry `r3`).
+///
+/// # Returns
+/// `this`.
+///
+/// # Confidence
+/// medium - every store offset, constant address, call target and argument is
+/// literal; only the sub-object roles are inferred from their constructors.
+pub unsafe fn fn_8009ad30(this: u32) -> u32 {
+    let base = this as usize;
+    platform::call1(0x8009_83C0, this);
+    platform::write_u32(base + 0x60, 0x8031_2748);
+    platform::write_u32(base + 0x600, 0);
+    platform::call1(0x8016_9CD0, this + 0x604);
+    platform::call1(0x8016_8D10, this + 0x644);
+    platform::write_u32(base + 0x644, 0x8030_3408);
+    platform::write_u32(base + 0x67C, 0x8033_95D8);
+    platform::write_u32(base + 0x680, 0);
+    platform::write_u32(base + 0x684, 0);
+    platform::call1(0x8016_A5E0, this + 0x688);
+    platform::write_u32(base + 0x6A4, 0);
+    platform::write_u32(base + 0x67C, 0x8033_9518);
+    platform::write_u32(base + 0x6A8, 0);
+    platform::write_u32(base + 0x6AC, 0);
+    platform::write_u32(base + 0x6B0, 0);
+    platform::write_u32(base + 0x6B4, 0);
+    platform::write_u32(base + 0x6B8, 0);
+    platform::write_u32(base + 0x6BC, 0);
+    platform::call1(0x8016_9CD0, this + 0x6C0);
+    platform::write_u32(base + 0x700, 0x8033_95D8);
+    platform::write_u32(base + 0x704, 0);
+    platform::write_u32(base + 0x708, 0);
+    platform::call1(0x8016_A5E0, this + 0x70C);
+    platform::write_u32(base + 0x728, 0);
+    platform::write_u32(base + 0x700, 0x8033_9578);
+    platform::write_u32(base + 0x72C, 0x8033_95D8);
+    platform::write_u32(base + 0x730, 0);
+    platform::write_u32(base + 0x734, 0);
+    platform::call1(0x8016_A5E0, this + 0x738);
+    platform::write_u32(base + 0x72C, 0x8033_9518);
+    platform::write_u32(base + 0x754, 0);
+    platform::write_u32(base + 0x7A4, 0);
+    platform::write_u32(base + 0x7A8, 0);
+    platform::call1(0x802D_7AA0, this + 0x7B8);
+    platform::write_u32(base + 0x8CC, 0);
+    platform::write_u32(base + 0x8D0, 0);
+    platform::write_u8(base + 0x8D4, 0);
+    platform::write_u8(base + 0x8D5, 0);
+    platform::write_u32(base + 0x8D8, 0);
+    platform::write_u32(base + 0x8DC, 0);
+    platform::write_u32(base + 0x7B8, 0x8031_0ED8);
+    platform::call1(0x802D_7AA0, this + 0x8E0);
+    platform::write_u32(base + 0x9F4, 0);
+    platform::write_u32(base + 0x9F8, 0);
+    platform::write_u8(base + 0x9FC, 0);
+    platform::write_u8(base + 0x9FD, 0);
+    platform::write_u32(base + 0xA00, 0);
+    platform::write_u32(base + 0xA04, 0);
+    platform::write_u32(base + 0x8E0, 0x8031_0ED8);
+    platform::call5(
+        0x802D_C9A0,
+        this + 0xA08,
+        0x8009_AEC0,
+        0x8004_6410,
+        0x114,
+        2,
+    );
+    platform::write_u32(base + 0xC34, this);
+    platform::write_u32(base + 0xC30, 0x8031_2B78);
+    platform::call1(0x8009_BA50, this);
+    this
+}
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8009B3F0`.
+/// - Address: `0x8009B3F0`, extent `4` bytes, the single word `bclr 20,0` at
+///   `0x8009B3F0`; the preceding routine ends with the tail branch
+///   `b 0x801662F0` at `0x8009B3EC`, two zero words follow, and the next
+///   routine starts at `0x8009B400` (`stwu r1,-0x10`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, after an unconditional tail
+/// branch and before zero padding.
+pub unsafe fn fn_8009b3f0() {}
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8009D00C`.
+/// - Address: `0x8009D00C`, extent `4` bytes, the single word `bclr 20,0` at
+///   `0x8009D00C`; the preceding routine ends with the tail branch
+///   `b 0x80166280` at `0x8009D008`, and the next routine starts at
+///   `0x8009D010` (`stwu r1,-0x20`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, immediately after an
+/// unconditional tail branch and before the next routine.
+pub unsafe fn fn_8009d00c() {}
+
+/// Constructor of the second derived object at `0x800A2D20`; chains the
+/// `0x80094E80` base and initialises the embedded sub-objects up to `+0xD44`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800A2D20`.
+/// - Address: `0x800A2D20`, extent `380` bytes, ending at the `bclr 20,0` at
+///   `0x800A2E9C`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `stwu r1,-0x20`; `bl 0x802DCD74` saves `r28..r31` (not
+///   modelled); `bl 0x80094E80(this)`; store `0x80313760` at `+0x60`;
+///   `bl 0x80069020(+0x524, 0x80313760)`; `+0x540 = 0`;
+///   `bl 0x80169CD0(+0x544)`; `bl 0x80168D10(+0x584)` then
+///   `+0x584 = 0x80303408`; `+0x5BC = 0x803395D8`, `+0x5C0/+0x5C4 = 0`,
+///   `bl 0x8016A5E0(+0x5C8)`; `+0x5E4 = 0`, `+0x5BC = 0x80339518`,
+///   `+0x5E8 = 0`, `+0x5EC = 0x803395D8`, `+0x5F0/+0x5F4 = 0`,
+///   `bl 0x8016A5E0(+0x5F8)`; `+0x5EC = 0x80339548`, `+0x614/+0x618 = 0`,
+///   `bl 0x80168D10(+0x61C)`, `+0x61C = 0x80313BE8`,
+///   `bl 0x8007F7A0(+0x654, 0x80313BE8)`; `+0x738 = 0`;
+///   `bl 0x802DC9A0(+0x798, 0x8009AEC0, 0x80046410, 0x114, 2)` and the same
+///   for `+0x9C0`; `bl 0x802D7AA0(+0xBE8)`; `+0xCFC/+0xD00 = 0`, bytes
+///   `+0xD04/+0xD05 = 0`, `+0xD08/+0xD0C = 0`, `+0xBE8 = 0x80310ED8`,
+///   `bl 0x800A3060(+0xD30)`; `+0xD44 = this`, `+0xD40 = 0x80313B18`, and the
+///   epilogue restores `r28..r31` through `0x802DCDC0` with `r3 = this`.
+///
+/// # Arguments
+/// * `this` - object being constructed (entry `r3`).
+///
+/// # Returns
+/// `this`.
+///
+/// # Confidence
+/// medium - every store offset, constant address, call target and argument is
+/// literal; only the sub-object roles are inferred from their constructors.
+pub unsafe fn fn_800a2d20(this: u32) -> u32 {
+    let base = this as usize;
+    platform::call1(0x8009_4E80, this);
+    platform::write_u32(base + 0x60, 0x8031_3760);
+    platform::call2(0x8006_9020, this + 0x524, 0x8031_3760);
+    platform::write_u32(base + 0x540, 0);
+    platform::call1(0x8016_9CD0, this + 0x544);
+    platform::call1(0x8016_8D10, this + 0x584);
+    platform::write_u32(base + 0x584, 0x8030_3408);
+    platform::write_u32(base + 0x5BC, 0x8033_95D8);
+    platform::write_u32(base + 0x5C0, 0);
+    platform::write_u32(base + 0x5C4, 0);
+    platform::call1(0x8016_A5E0, this + 0x5C8);
+    platform::write_u32(base + 0x5E4, 0);
+    platform::write_u32(base + 0x5BC, 0x8033_9518);
+    platform::write_u32(base + 0x5E8, 0);
+    platform::write_u32(base + 0x5EC, 0x8033_95D8);
+    platform::write_u32(base + 0x5F0, 0);
+    platform::write_u32(base + 0x5F4, 0);
+    platform::call1(0x8016_A5E0, this + 0x5F8);
+    platform::write_u32(base + 0x5EC, 0x8033_9548);
+    platform::write_u32(base + 0x614, 0);
+    platform::write_u32(base + 0x618, 0);
+    platform::call1(0x8016_8D10, this + 0x61C);
+    platform::write_u32(base + 0x61C, 0x8031_3BE8);
+    platform::call2(0x8007_F7A0, this + 0x654, 0x8031_3BE8);
+    platform::write_u32(base + 0x738, 0);
+    platform::call5(
+        0x802D_C9A0,
+        this + 0x798,
+        0x8009_AEC0,
+        0x8004_6410,
+        0x114,
+        2,
+    );
+    platform::call5(
+        0x802D_C9A0,
+        this + 0x9C0,
+        0x8009_AEC0,
+        0x8004_6410,
+        0x114,
+        2,
+    );
+    platform::call1(0x802D_7AA0, this + 0xBE8);
+    platform::write_u32(base + 0xCFC, 0);
+    platform::write_u32(base + 0xD00, 0);
+    platform::write_u8(base + 0xD04, 0);
+    platform::write_u8(base + 0xD05, 0);
+    platform::write_u32(base + 0xD08, 0);
+    platform::write_u32(base + 0xD0C, 0);
+    platform::write_u32(base + 0xBE8, 0x8031_0ED8);
+    platform::call1(0x800A_3060, this + 0xD30);
+    platform::write_u32(base + 0xD44, this);
+    platform::write_u32(base + 0xD40, 0x8031_3B18);
+    this
+}
+
+/// Constructor of the larger derived object at `0x800A88A0`; chains the
+/// `0x800983C0` base, builds the sub-objects up to `+0xAF4` and allocates the
+/// four-byte `+0x51C` child.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800A88A0`.
+/// - Address: `0x800A88A0`, extent `512` bytes, ending at the `bclr 20,0` at
+///   `0x800A8AA0`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `stwu r1,-0x20`; `bl 0x802DCD74` saves `r27..r31` (not
+///   modelled); `bl 0x800983C0(this)`; `+0x60 = 0x80314060`, `+0x600 = 0`,
+///   `bl 0x80169CD0(+0x604)`, `bl 0x80168D10(+0x644)`,
+///   `+0x644 = 0x80303408`, `+0x67C = 0x803395D8`, `+0x680/+0x684 = 0`,
+///   `bl 0x8016A5E0(+0x688)`; `+0x6A4 = 0`, `+0x67C = 0x80339518`,
+///   `+0x6A8 = 0`, `+0x6AC = 0x803395D8`, `+0x6B0/+0x6B4 = 0`,
+///   `bl 0x8016A5E0(+0x6B8)`; `+0x6D4 = 0`, `+0x6AC = 0x80339548`,
+///   `bl 0x80169CD0(+0x6D8)`; `bl 0x80168D10(+0x718)`,
+///   `+0x718 = 0x80303408`, `+0x750..+0x760 = 0`, `+0x770/+0x780 = 0`,
+///   halfwords `+0x790/+0x792 = 0`, `+0x794 = 1`, `bl 0x8008C200(+0x79C)`;
+///   `bl 0x802D7AA0(+0x850)`, `+0x850 = 0x80339958`, `+0x964/+0x968 = 0`,
+///   bytes `+0x96C/+0x96D = 0`, `+0x970/+0x974 = 0`, `bl 0x802D7AA0(+0x978)`,
+///   `+0x978 = 0x80339958`, `+0xA8C/+0xA90 = 0`, bytes `+0xA94/+0xA95 = 0`,
+///   `+0xA98/+0xA9C = 0`, `lfs` `1.0` (`0x8042C410`, `r2-0x6C70`) to `+0xACC`,
+///   `+0xAD0/+0xAD4 = -1`, `+0xAF0 = 0`, and
+///   `bl 0x802DC9A0(+0xAF4, 0x800A8AB0, 0x80025F60, 0x128, 3)`; then copies the
+///   three floats at `+0xAC/+0xB0/+0xB4` to `+0x784/+0x788/+0x78C`, stores the
+///   `+0xB4` word at `+0x518` (`li r0,5` at `0x800A8A24` is dead: `lfs r0` at
+///   `0x800A8A30` overwrites it), `+0xE6C = 0`, and allocates `4` bytes through
+///   `0x802B9210`; a non-null result gets `0x80314F98` at `+0x0`, the old
+///   `+0x51C` object is released through its vtable slot `+0x8` with `r4 = 1`,
+///   and the new pointer is stored at `+0x51C`; the epilogue restores
+///   `r27..r31` through `0x802DCDC0` with `r3 = this`.
+///
+/// # Arguments
+/// * `this` - object being constructed (entry `r3`).
+///
+/// # Returns
+/// `this`.
+///
+/// # Confidence
+/// medium - every store offset, constant address, call target and argument is
+/// literal; the float copy order and the vtable slot are literal too, while the
+/// child's role is inferred from its four-byte allocation.
+pub unsafe fn fn_800a88a0(this: u32) -> u32 {
+    let base = this as usize;
+    platform::call1(0x8009_83C0, this);
+    platform::write_u32(base + 0x60, 0x8031_4060);
+    platform::write_u32(base + 0x600, 0);
+    platform::call1(0x8016_9CD0, this + 0x604);
+    platform::call1(0x8016_8D10, this + 0x644);
+    platform::write_u32(base + 0x644, 0x8030_3408);
+    platform::write_u32(base + 0x67C, 0x8033_95D8);
+    platform::write_u32(base + 0x680, 0);
+    platform::write_u32(base + 0x684, 0);
+    platform::call1(0x8016_A5E0, this + 0x688);
+    platform::write_u32(base + 0x6A4, 0);
+    platform::write_u32(base + 0x67C, 0x8033_9518);
+    platform::write_u32(base + 0x6A8, 0);
+    platform::write_u32(base + 0x6AC, 0x8033_95D8);
+    platform::write_u32(base + 0x6B0, 0);
+    platform::write_u32(base + 0x6B4, 0);
+    platform::call1(0x8016_A5E0, this + 0x6B8);
+    platform::write_u32(base + 0x6D4, 0);
+    platform::write_u32(base + 0x6AC, 0x8033_9548);
+    platform::call1(0x8016_9CD0, this + 0x6D8);
+    platform::call1(0x8016_8D10, this + 0x718);
+    platform::write_u32(base + 0x718, 0x8030_3408);
+    platform::write_u32(base + 0x750, 0);
+    platform::write_u32(base + 0x754, 0);
+    platform::write_u32(base + 0x758, 0);
+    platform::write_u32(base + 0x75C, 0);
+    platform::write_u32(base + 0x760, 0);
+    platform::write_u32(base + 0x770, 0);
+    platform::write_u32(base + 0x780, 0);
+    platform::write_u16(base + 0x790, 0);
+    platform::write_u16(base + 0x792, 0);
+    platform::write_u32(base + 0x794, 1);
+    platform::call1(0x8008_C200, this + 0x79C);
+    platform::call1(0x802D_7AA0, this + 0x850);
+    platform::write_u32(base + 0x850, 0x8033_9958);
+    platform::write_u32(base + 0x964, 0);
+    platform::write_u32(base + 0x968, 0);
+    platform::write_u8(base + 0x96C, 0);
+    platform::write_u8(base + 0x96D, 0);
+    platform::write_u32(base + 0x970, 0);
+    platform::write_u32(base + 0x974, 0);
+    platform::call1(0x802D_7AA0, this + 0x978);
+    platform::write_u32(base + 0x978, 0x8033_9958);
+    platform::write_u32(base + 0xA8C, 0);
+    platform::write_u32(base + 0xA90, 0);
+    platform::write_u8(base + 0xA94, 0);
+    platform::write_u8(base + 0xA95, 0);
+    platform::write_u32(base + 0xA98, 0);
+    platform::write_u32(base + 0xA9C, 0);
+    // `0x8042C410` = SDA2 (`0x80433080`) - 0x6C70, the `1.0f` constant.
+    platform::write_f32(base + 0xACC, 1.0);
+    platform::write_u32(base + 0xAD0, 0xFFFF_FFFF);
+    platform::write_u32(base + 0xAD4, 0xFFFF_FFFF);
+    platform::write_u32(base + 0xAF0, 0);
+    platform::call5(
+        0x802D_C9A0,
+        this + 0xAF4,
+        0x800A_8AB0,
+        0x8002_5F60,
+        0x128,
+        3,
+    );
+    let x = platform::read_f32(base + 0xAC);
+    let y = platform::read_f32(base + 0xB0);
+    let z = platform::read_f32(base + 0xB4);
+    platform::write_u32(base + 0xE6C, 0);
+    platform::write_f32(base + 0x784, x);
+    platform::write_f32(base + 0x788, y);
+    platform::write_f32(base + 0x78C, z);
+    platform::write_u32(base + 0x518, platform::read_u32(base + 0xB4));
+    let child = platform::call1(0x802B_9210, 4);
+    if child != 0 {
+        platform::write_u32(child as usize, 0x8031_4F98);
+    }
+    let old = platform::read_u32(base + 0x51C);
+    if old != 0 {
+        let vtable = platform::read_u32(old as usize);
+        let method = platform::read_u32(vtable as usize + 8);
+        platform::call2(method as usize, old, 1);
+    }
+    platform::write_u32(base + 0x51C, child);
+    this
+}
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B353C`.
+/// - Address: `0x800B353C`, extent `4` bytes, the single word `bclr 20,0` at
+///   `0x800B353C`; the preceding routine ends with the tail branch
+///   `b 0x8010CED0` at `0x800B3538`, and the next routine starts at
+///   `0x800B3540` (`cmpi cr0,5,r5,-1`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, immediately after an
+/// unconditional tail branch and before the next routine.
+pub unsafe fn fn_800b353c() {}
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B3700`.
+/// - Address: `0x800B3700`, extent `4` bytes, the single word `bclr 20,0` at
+///   `0x800B3700`; the preceding routine ends with `bclr 20,0` at
+///   `0x800B36FC`, and the next routine starts at `0x800B3704`
+///   (`mr r3,r7; mr r4,r9; b 0x801571A0`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium-high - the 4-byte body is exactly one `blr`, between a neighbouring
+/// terminator and a tail-call thunk; it is not zero padding.
+pub unsafe fn fn_800b3700() {}
