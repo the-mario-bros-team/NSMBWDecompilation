@@ -1182,3 +1182,33 @@ listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
   only set `r3`; the callees read `r4` (source) and `r5` (length)
   (`0x801D6B7C/BB0`, `0x801D68D4/900`, `0x801D6F74/84`, `0x801D7D78/80`), so
   all four forward `src` and `len`.
+
+### Lane R: menus remainder (70 bodies, 2 fixed)
+
+- `0x80613680`: the `0x80069530` cue value is queried after the first
+  `0x80195380` cue (`0x80613700` cue, `0x80613710` query, `0x8061371C` second
+  cue), not before both.
+- `0x8010C510`: the timer-expiry tail `0x8010C780` still has `r3 = this` and
+  `r4 = index` at the call, so it is `call2`, not `call0`.
+
+### Lane W: game/stage.rs (20 bodies, 4 fixed)
+
+- `0x800CACB0`: `0x800CACD8` calls the cave-count getter with `r3` still the
+  texture record (the callee reads `+4/+6/+7`).
+- `0x8007BD40`: the two axes clamp up to `1.0` first and then down to `depth`
+  (`0x8007BE18..30`, `0x8007BE74..84`); the vertical sum is
+  `(top + (z0 - z1)) + bottom`.
+- `0x800A4C40`: `0x800A4C68/70` are `extsb` + `xoris 0x8000`, so the table
+  entries are signed bytes (`0xFF/0xE0/0xFC` are -1/-32/-4, not 255/224/252).
+- `0x800909A0`: `0x800909D4 rlwinm r31,r0,24,28,31` is `(flags>>8)&0xF` (not
+  `>>4`), and `0x80078520` receives the child slot reloaded after the relink
+  (`0x80090C5C`), not the pre-relink child.
+
+### Lane X: world_map/player.rs, sub_player.rs (31 bodies, 2 fixed)
+
+- `0x8079A7D0`: `0x8079A7FC` calls `0x80775150` with `r4` still the record id
+  (the callee forwards it to `0x800F32F0` and reads `+0x50`), so the call takes
+  `(scene, id)`.
+- `0x80780010`: the three stack vectors were crossed. The original clears
+  A(`r1+0x2C`).Y and C(`r1+0x14`).Y (`0x80780118/120`), passes A to
+  `0x80780BD0` (`0x80780134`) and B,C to `0x807813F0` (`0x80780144/148`).
