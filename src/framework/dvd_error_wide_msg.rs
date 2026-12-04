@@ -124,7 +124,7 @@ pub unsafe fn fn_801079b0(this: usize, column: u32) -> u32 {
         return (SDA_BASE - 0x65D8) as u32;
     }
     let mode = platform::read_u32(this + 0xE0) as usize;
-    platform::read_u32(this + 0xE0 + mode * 0xC + column as usize * 4)
+    platform::read_u32(this + mode * 0xC + column as usize * 4)
 }
 
 /// Tests whether a column uses generated slot text.

@@ -73,7 +73,7 @@ pub unsafe fn stage_effect_pool_init(heap: usize, r10: u32) {
             W31_EFFECT_DRAW_OBJECT as u32,
             heap as u32,
             read_u16(screen + 4) as u32,
-            (low as f32 as i32 as u32) & 0xFFFF,
+            (f32::from_bits(low) as i32 as u32) & 0xFFFF,
             4,
             0,
             1,

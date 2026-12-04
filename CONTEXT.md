@@ -34,7 +34,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
 - Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs`), and the `# Confidence: low`/`medium` bodies in those folders.
-- DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence.
+- DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`, `src/render/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. **Exact bodies already settled, and the current lane-to-file map, are in `work/audit/lane-*.md` - read those before touching these folders.** The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence until a build host runs the gate.
 
 
 ## Current state (keep this true)
@@ -45,6 +45,18 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Gate:** 98/98 hashes, 15,039 bodies switched (main and all 4 REL
   modules; 1,314 called in 1-1), 260,103 validated, 0 failed,
   3,572 inconclusive (see the newest Progress row for the counts).
+- **2026-12-03 unheld-folder audit (DeepSeek, in progress):** ten parallel
+  lanes over `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (not
+  `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`,
+  `src/scenes/` and `src/render/`. About 750 `medium`/`low` bodies decoded and
+  ~100 listing-proven fixes so far. The exact settled bodies and current
+  assignments are in `work/audit/lane-*.md`; the proofs are in
+  `docs/rust-plan/audit-leftovers.md` under "2026-12-03 second audit wave".
+  Static gate green (`cargo check` 0 errors / 24 warnings, doc-lint 0,
+  duplicate bodies 0 failing, page-offsets report-only, helper-calls and
+  source-integrity clean). **Runtime lockstep gate not run on this host** (no
+  MSVC linker or CMake), so these fixes need a gate run on a build host before
+  they count as verified.
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
   and so has every `dBaseActor_c` one (the last three, `postDelete`,
@@ -233,6 +245,23 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-03, DeepSeek V4.1 on this host (unheld-folder audit, in progress):**
+  ten parallel lanes over the folders in the Holding line. About 750
+  `medium`/`low` bodies were decoded from `work/dol/main.elf` and the four REL
+  ELFs; ~100 listing-proven fixes are committed. Representative classes:
+  signed `lha`/`rlwinm`/`xoris` conversions, `f64`-vs-`f32` and fused
+  `fmuls`/`ps_madd`, `rlwinm` mask widths, wrong SDA slots, double-dereferenced
+  globals, virtual calls without `this`/`r4`, missing `r4`/`r5` on LZ decoder
+  wrappers, and stack-vector wiring. Also fixed the two static-gate regressions
+  present at `cd9f615`: `platform::rel_location`/`fn_800d9d70` doc-lint
+  findings, and the `0x8013E750` duplicate (now a one-line delegation to the
+  canonical `dAcPy_c::setEatDieSpitOut`). Exact per-lane bodies:
+  `work/audit/lane-*.md`; instruction proofs: `audit-leftovers.md`,
+  "2026-12-03 second audit wave". No runtime gate on this host (no MSVC
+  linker/CMake); `cargo check --lib` 0 errors/24 warnings, doc-lint 0,
+  duplicate 0 failing. Next: finish the remaining medium/low bodies in these
+  folders, then run `scripts/rust-gate.ps1` on a build host.
 
 - **2026-12-03, Claude (Beam Contributor) on TRI-BEAST (scene sweep to zero failures, three audit
   waves, dispatcher forwarders):**
