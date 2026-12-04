@@ -1799,7 +1799,27 @@ pub unsafe fn fn_8000d500(out: usize, source: u32, name: u32, key: u32) -> u32 {
 /// and the visual meaning of the quads are not.
 pub unsafe fn fn_8000ab50(this: usize) {
     platform::call2(0x801C_74C0, (this + 8) as u32, 0);
-    fn_8000ab50_render_state(this);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call2(0x801C_37C0, 13, 1);
+    platform::call5(0x801C_40B0, 0, 9, 0, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 0, 0);
+    platform::call0(0x8016_4F50);
+    platform::call1(0x801C_6AC0, 0);
+    platform::call1(0x801C_4A20, 1);
+    platform::call6(0x801C_47D0, 0, 1, 4, 60, 0, 125);
+    platform::call1(0x801C_88F0, 1);
+    platform::call1(0x801C_8110, 0);
+    platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
+    platform::call4(0x801C_8790, 0, 0, 0, 4);
+    platform::call5(0x801C_82F0, 0, 4, 2, 8, 15);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 1, 4, 7);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call1(0x801C_8EB0, 0);
+    platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+    platform::call3(0x801C_8E70, 1, 3, 1);
+    platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
     // observed 0x8000ACD8..0x8000AD44: stack word at r1+0x10 is zero; the
     // colour call's four floats are the 0.0f at 0x8042B0A0.
     let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 32]);
@@ -1817,8 +1837,8 @@ pub unsafe fn fn_8000ab50(this: usize) {
     platform::call2(0x801C_8430, 1, at(0x0C));
     platform::write_u32(at(0x08) as usize, platform::read_u32(this + 0x5C));
     platform::call2(0x801C_8430, 2, at(0x08));
-    let r = platform::call_registers(0x8016_4B30, &[], &[]).expect("0x80164B30");
-    platform::write_u32(at(0x14) as usize, r.r3);
+    let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
+    platform::write_u32(at(0x14) as usize, no_args());
     platform::call2(0x8025_40B0, at(0x14), at(0x48));
     platform::call2(0x801C_07A0, at(0x48), at(0x48));
     platform::write_f32(at(0x54) as usize, 0.0);
@@ -1850,20 +1870,39 @@ pub unsafe fn fn_8000ab50(this: usize) {
     platform::write_u8(0xCC00_8000, 1);
 }
 
-/// The shared 23-call GX state block at the start of [`fn_8000ab50`].
+
+/// Programs a render-state block and submits one rectangle from the model
+/// scale at `this+0x0C`/`this+0x10`.
 ///
 /// # Original (untabled)
-/// - Ghidra: none - this is an inline slice of `0x8000AB50`, not a function.
-/// - Address: `0x8000AB74..0x8000ACD8` inside `0x8000AB50`.
-/// - Observed: the literal call sequence starting `0x801C4070()` and ending
-///   `0x801C86C0(4, 0, 1, 4, 0)`.
+/// - Ghidra: none - no `functions.tsv` row for `0x80007860`.
+/// - Address: `0x80007860`, extent `860` bytes, ending at the `bclr 20,0` at
+///   `0x80007BB8`.
+/// - Table: none - no data word points at `0x80007860` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x802C22C0(*(this+8))`; the 23-call GX block; the colour call
+///   `0x801C8920(0.0f, 0.0f, 0.0f, 0.0f, 0, &word)`; `this+0x14`/`this+0x18`
+///   through `0x801C8430`; the matrix/model sequence; then the `u16` at
+///   `*(this+8)+2` is widened by the `0x43300000`/`2^52` idiom and scaled by
+///   the `0.5f` at `0x8042B098`, producing `f31 = 0.5*u16*(this+0x0C)` and
+///   `f29 = 0.5*u16*(this+0x10)`; `0x801C5570(128, 0, 4)` and one textured
+///   quad `(-f31, f29)`, `(f31, f29)`, `(f31, -f29)`, `(-f31, -f29)`.
+///
+/// # Arguments
+/// * `this` - render object; needs valid words up to `+0x18`.
+///
+/// # Returns
+/// Nothing.
 ///
 /// # Safety
-/// The GX pipeline must be initialised.
+/// The GX pipeline must be initialised and `this+8` a live model sub-object.
 ///
 /// # Confidence
-/// high - every call and argument is literal.
-unsafe fn fn_8000ab50_render_state(_this: usize) {
+/// medium - every call, literal and FIFO word is observed; the GX state names
+/// and the rectangle's visual meaning are not.
+pub unsafe fn fn_80007860(this: usize) {
+    let model = platform::read_u32(this + 8);
+    platform::call1(0x802C_22C0, model);
     platform::call0(0x801C_4070);
     platform::call2(0x801C_37C0, 9, 1);
     platform::call2(0x801C_37C0, 13, 1);
@@ -1883,6 +1922,295 @@ unsafe fn fn_8000ab50_render_state(_this: usize) {
     platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
     platform::call1(0x801C_8EB0, 0);
     platform::call4(0x801C_8DC0, 1, 4, 5, 15);
-    platform::call3(0x801C_8E70, 1, 3, 1);
+    platform::call3(0x801C_8E70, 1, 3, 0);
     platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
+    let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 32]);
+    let at = |offset: u32| scratch.elem_ptr(((offset - 0x08) / 4) as usize) as u32;
+    platform::write_u32(at(0x10) as usize, 0);
+    let colour = crate::platform::guest_fn!(
+        0x801C_8920usize,
+        fn(f32, f32, f32, f32, u32, u32)
+    );
+    colour(0.0, 0.0, 0.0, 0.0, 0, at(0x10));
+    platform::call3(0x801C_8CB0, 0, 0, 0);
+    platform::call1(0x801C_5860, 0);
+    platform::call1(0x801C_8F90, 1);
+    platform::write_u32(at(0x0C) as usize, platform::read_u32(this + 0x14));
+    platform::call2(0x801C_8430, 1, at(0x0C));
+    platform::write_u32(at(0x08) as usize, platform::read_u32(this + 0x18));
+    platform::call2(0x801C_8430, 2, at(0x08));
+    let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
+    platform::write_u32(at(0x14) as usize, no_args());
+    platform::call2(0x8025_40B0, at(0x14), at(0x48));
+    platform::call2(0x801C_07A0, at(0x48), at(0x48));
+    platform::write_f32(at(0x54) as usize, 0.0);
+    platform::write_f32(at(0x64) as usize, 0.0);
+    platform::write_f32(at(0x74) as usize, 0.0);
+    platform::call2(0x8016_A190, this as u32, at(0x18));
+    platform::call3(0x801C_0540, at(0x18), at(0x48), at(0x18));
+    platform::call2(0x801C_9940, at(0x18), 0);
+    platform::call1(0x801C_9A60, 0);
+    // observed 0x80007AF8: the `2^52` bias is at 0x8042B0A8 and the 0.5f at
+    // 0x8042B098; the u16 at model+2 is the only widened integer.
+    let index = platform::read_u16(model as usize + 2) as f32;
+    let half = platform::fmuls(0.5, index as f64);
+    let f31 = platform::fmuls(half as f64, platform::read_f32(this + 0x0C) as f64);
+    let f29 = platform::fmuls(half as f64, platform::read_f32(this + 0x10) as f64);
+    let f30 = -f31;
+    let f28 = -f29;
+    platform::call3(0x801C_5570, 128, 0, 4);
+    platform::write_f32(0xCC00_8000, f30);
+    platform::write_f32(0xCC00_8000, f29);
+    platform::write_u8(0xCC00_8000, 0);
+    platform::write_u8(0xCC00_8000, 0);
+    platform::write_f32(0xCC00_8000, f31);
+    platform::write_f32(0xCC00_8000, f29);
+    platform::write_u8(0xCC00_8000, 1);
+    platform::write_u8(0xCC00_8000, 0);
+    platform::write_f32(0xCC00_8000, f31);
+    platform::write_f32(0xCC00_8000, f28);
+    platform::write_u8(0xCC00_8000, 1);
+    platform::write_u8(0xCC00_8000, 1);
+    platform::write_f32(0xCC00_8000, f30);
+    platform::write_f32(0xCC00_8000, f28);
+    platform::write_u8(0xCC00_8000, 0);
+    platform::write_u8(0xCC00_8000, 1);
+}
+
+/// Programs a render-state block and submits a 150-strip texture band.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800086C0`.
+/// - Address: `0x800086C0`, extent `936` bytes, ending at the `bclr 20,0` at
+///   `0x80008A64`.
+/// - Table: none - no data word points at `0x800086C0` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x801C74C0(this+8, 0)`; the 23-call GX block with
+///   `0x801C8E70(0, 3, 0)`; the colour call; `this+0x30`/`this+0x34` through
+///   `0x801C8430`; the matrix/model sequence; then 150 passes of
+///   `f2 = (1.0f + 0.1f*(i&7)) * f32[this+0x580+i*12+8] *
+///   f32[this+0xD0+i*4]`, with the eight combinations of
+///   `f32[this+0x580+i*12+0/4] ± f2` submitted as one textured quad.
+///
+/// # Arguments
+/// * `this` - render object; needs valid words up to `+0x34` and arrays at
+///   `+0xD0` and `+0x580`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// The GX pipeline must be initialised and the two arrays readable for 150
+/// entries.
+///
+/// # Confidence
+/// medium - the loop bound, bias idiom, constants (`0.1f`, `1.0f`) and every
+/// FIFO word are observed; the band's visual meaning is not.
+pub unsafe fn fn_800086c0(this: usize) {
+    platform::call2(0x801C_74C0, (this + 8) as u32, 0);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call2(0x801C_37C0, 13, 1);
+    platform::call5(0x801C_40B0, 0, 9, 0, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 0, 0);
+    platform::call0(0x8016_4F50);
+    platform::call1(0x801C_6AC0, 0);
+    platform::call1(0x801C_4A20, 1);
+    platform::call6(0x801C_47D0, 0, 1, 4, 60, 0, 125);
+    platform::call1(0x801C_88F0, 1);
+    platform::call1(0x801C_8110, 0);
+    platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
+    platform::call4(0x801C_8790, 0, 0, 0, 4);
+    platform::call5(0x801C_82F0, 0, 4, 2, 8, 15);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 1, 4, 7);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call1(0x801C_8EB0, 0);
+    platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+    platform::call3(0x801C_8E70, 0, 3, 0);
+    platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
+    let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 32]);
+    let at = |offset: u32| scratch.elem_ptr(((offset - 0x08) / 4) as usize) as u32;
+    platform::write_u32(at(0x10) as usize, 0);
+    let colour = crate::platform::guest_fn!(
+        0x801C_8920usize,
+        fn(f32, f32, f32, f32, u32, u32)
+    );
+    colour(0.0, 0.0, 0.0, 0.0, 0, at(0x10));
+    platform::call3(0x801C_8CB0, 0, 0, 0);
+    platform::call1(0x801C_5860, 0);
+    platform::call1(0x801C_8F90, 1);
+    platform::write_u32(at(0x0C) as usize, platform::read_u32(this + 0x30));
+    platform::call2(0x801C_8430, 1, at(0x0C));
+    platform::write_u32(at(0x08) as usize, platform::read_u32(this + 0x34));
+    platform::call2(0x801C_8430, 2, at(0x08));
+    let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
+    platform::write_u32(at(0x14) as usize, no_args());
+    platform::call2(0x8025_40B0, at(0x14), at(0x48));
+    platform::call2(0x801C_07A0, at(0x48), at(0x48));
+    platform::write_f32(at(0x54) as usize, 0.0);
+    platform::write_f32(at(0x64) as usize, 0.0);
+    platform::write_f32(at(0x74) as usize, 0.0);
+    platform::call2(0x8016_A190, this as u32, at(0x18));
+    platform::call3(0x801C_0540, at(0x18), at(0x48), at(0x18));
+    platform::call2(0x801C_9940, at(0x18), 0);
+    platform::call1(0x801C_9A60, 0);
+    let mut i = 0usize;
+    while i < 150 {
+        // observed 0x8000896C: `xoris` + `2^52 + 2^31` at 0x8042B0C0 makes
+        // `(i & 7)`; 0.1f at 0x8042B0B0 and 1.0f at 0x8042B0A4.
+        let scale = platform::fadds(
+            1.0,
+            platform::fmuls(0.1, (i & 7) as f64) as f64,
+        );
+        let tri = this + 0x580 + i * 12;
+        let f3 = platform::read_f32(tri + 8);
+        let f2raw = platform::read_f32(this + 0xD0 + i * 4);
+        let f2 = platform::fmuls(
+            platform::fmuls(scale as f64, f3 as f64) as f64,
+            f2raw as f64,
+        );
+        let f1v = platform::read_f32(tri);
+        let f0v = platform::read_f32(tri + 4);
+        let f28 = platform::fadds(f1v as f64, f2 as f64);
+        let f27 = platform::fsubs(f1v as f64, f2 as f64);
+        let f26 = platform::fadds(f0v as f64, f2 as f64);
+        let f25 = platform::fsubs(f0v as f64, f2 as f64);
+        platform::call3(0x801C_5570, 128, 0, 4);
+        platform::write_f32(0xCC00_8000, f27);
+        platform::write_f32(0xCC00_8000, f26);
+        platform::write_u8(0xCC00_8000, 0);
+        platform::write_u8(0xCC00_8000, 0);
+        platform::write_f32(0xCC00_8000, f28);
+        platform::write_f32(0xCC00_8000, f26);
+        platform::write_u8(0xCC00_8000, 1);
+        platform::write_u8(0xCC00_8000, 0);
+        platform::write_f32(0xCC00_8000, f28);
+        platform::write_f32(0xCC00_8000, f25);
+        platform::write_u8(0xCC00_8000, 1);
+        platform::write_u8(0xCC00_8000, 1);
+        platform::write_f32(0xCC00_8000, f27);
+        platform::write_f32(0xCC00_8000, f25);
+        platform::write_u8(0xCC00_8000, 0);
+        platform::write_u8(0xCC00_8000, 1);
+        i += 1;
+    }
+}
+
+/// Programs a render-state block and submits a 20-strip texture band.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000AFA0`.
+/// - Address: `0x8000AFA0`, extent `884` bytes, ending at the `bclr 20,0` at
+///   `0x8000B310`.
+/// - Table: none - no data word points at `0x8000AFA0` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x801C74C0(this+8, 0)`; the 23-call GX block with
+///   `0x801C8E70(1, 3, 0)` and a following `0x801C9D60(1)`; the colour call;
+///   the matrix/model sequence; then a 20-pass loop over
+///   `f32[this+0x188+i*12]`/`f32[this+0x18C+i*12]` and
+///   `f32[this+0x278+i*4]`, with `0x801C74C0(this+32*u8[this+0x2DC+i]+8, 0)`,
+///   two `0x801C8430` words from `+0x2F0`/`+0x340`, and a textured quad of
+///   the four `a ± b` combinations.
+///
+/// # Arguments
+/// * `this` - render object; needs valid words up to `+0x340`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// The GX pipeline must be initialised and the arrays readable for 20
+/// entries.
+///
+/// # Confidence
+/// medium - the loop bound, offsets and every FIFO word are observed; the
+/// band's visual meaning is not.
+pub unsafe fn fn_8000afa0(this: usize) {
+    platform::call2(0x801C_74C0, (this + 8) as u32, 0);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call2(0x801C_37C0, 13, 1);
+    platform::call5(0x801C_40B0, 0, 9, 0, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 0, 0);
+    platform::call0(0x8016_4F50);
+    platform::call1(0x801C_6AC0, 0);
+    platform::call1(0x801C_4A20, 1);
+    platform::call6(0x801C_47D0, 0, 1, 4, 60, 0, 125);
+    platform::call1(0x801C_88F0, 1);
+    platform::call1(0x801C_8110, 0);
+    platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
+    platform::call4(0x801C_8790, 0, 0, 0, 4);
+    platform::call5(0x801C_82F0, 0, 4, 2, 8, 15);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 1, 4, 7);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call1(0x801C_8EB0, 0);
+    platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+    platform::call3(0x801C_8E70, 1, 3, 0);
+    platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
+    platform::call1(0x801C_9D60, 1);
+    let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 32]);
+    let at = |offset: u32| scratch.elem_ptr(((offset - 0x08) / 4) as usize) as u32;
+    platform::write_u32(at(0x10) as usize, 0);
+    let colour = crate::platform::guest_fn!(
+        0x801C_8920usize,
+        fn(f32, f32, f32, f32, u32, u32)
+    );
+    colour(0.0, 0.0, 0.0, 0.0, 0, at(0x10));
+    platform::call3(0x801C_8CB0, 0, 0, 0);
+    platform::call1(0x801C_5860, 0);
+    platform::call1(0x801C_8F90, 1);
+    let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
+    platform::write_u32(at(0x14) as usize, no_args());
+    platform::call2(0x8025_40B0, at(0x14), at(0x48));
+    platform::call2(0x801C_07A0, at(0x48), at(0x48));
+    platform::write_f32(at(0x54) as usize, 0.0);
+    platform::write_f32(at(0x64) as usize, 0.0);
+    platform::write_f32(at(0x74) as usize, 0.0);
+    platform::call2(0x8016_A190, this as u32, at(0x18));
+    platform::call3(0x801C_0540, at(0x18), at(0x48), at(0x18));
+    platform::call2(0x801C_9940, at(0x18), 0);
+    platform::call1(0x801C_9A60, 0);
+    let mut i = 0usize;
+    while i < 20 {
+        let f2 = platform::read_f32(this + 0x188 + i * 12);
+        let f1v = platform::read_f32(this + 0x278 + i * 4);
+        let f0v = platform::read_f32(this + 0x18C + i * 12);
+        let slot = platform::read_u8(this + 0x2DC + i) as usize * 32;
+        platform::call2(0x801C_74C0, (this + slot + 8) as u32, 0);
+        let f31 = platform::fadds(f2 as f64, f1v as f64);
+        let f30 = platform::fsubs(f2 as f64, f1v as f64);
+        let f29 = platform::fadds(f0v as f64, f1v as f64);
+        let f28 = platform::fsubs(f0v as f64, f1v as f64);
+        platform::write_u32(
+            at(0x0C) as usize,
+            platform::read_u32(this + 0x2F0 + i * 4),
+        );
+        platform::call2(0x801C_8430, 1, at(0x0C));
+        platform::write_u32(
+            at(0x08) as usize,
+            platform::read_u32(this + 0x340 + i * 4),
+        );
+        platform::call2(0x801C_8430, 2, at(0x08));
+        platform::call3(0x801C_5570, 128, 0, 4);
+        platform::write_f32(0xCC00_8000, f30);
+        platform::write_f32(0xCC00_8000, f29);
+        platform::write_u8(0xCC00_8000, 0);
+        platform::write_u8(0xCC00_8000, 0);
+        platform::write_f32(0xCC00_8000, f31);
+        platform::write_f32(0xCC00_8000, f29);
+        platform::write_u8(0xCC00_8000, 1);
+        platform::write_u8(0xCC00_8000, 0);
+        platform::write_f32(0xCC00_8000, f31);
+        platform::write_f32(0xCC00_8000, f28);
+        platform::write_u8(0xCC00_8000, 1);
+        platform::write_u8(0xCC00_8000, 1);
+        platform::write_f32(0xCC00_8000, f30);
+        platform::write_f32(0xCC00_8000, f28);
+        platform::write_u8(0xCC00_8000, 0);
+        platform::write_u8(0xCC00_8000, 1);
+        i += 1;
+    }
+    platform::call1(0x801C_9D60, 0);
 }

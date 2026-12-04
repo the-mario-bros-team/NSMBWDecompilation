@@ -3069,3 +3069,625 @@ pub unsafe fn fn_80021140() {}
 /// high - the body is exactly one `blr` and a semantic reconstruction already
 /// names it a pad callback.
 pub unsafe fn fn_80021150() {}
+
+// ---------------------------------------------------------------------------
+// Unreferenced `.text` starts (slice `r02`, no data pointer names them)
+// ---------------------------------------------------------------------------
+
+/// Bounces an actor off a surface and clears its vertical speed.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800211B0`.
+/// - Address: `0x800211B0`, extent `200` bytes, ending at the `bclr 20,0` at
+///   `0x80021274`.
+/// - Table: none - no data pointer names this start; it was found by
+///   `scan-text.mjs` as a prologue-shaped `.text` entry.
+/// - Observed: `stwu r1,-0x30`; saves `f31`, `r30`, `r31`; `r31 = *(r4+4)`;
+///   returns when `r31 == 0`, when `*(f32)(r31+0xEC) >= 0`, when `f1 >= 0`, or
+///   when `*(u8)(*(r3+4)+0x68C) != 0`; `*(u16)(host+0x662) = 1`; virtual slot
+///   `+0x6C` on `r31`; copies the returned byte to `host+0x694`; then
+///   `*(f32)(r31+0xB0) -= 2.0 * f1` and `*(f32)(r31+0xEC) = 0`.
+///
+/// # Arguments
+/// * `this` - controller object whose `+4` word points at the receiving actor.
+/// * `record` - record whose `+4` word points at the bounced actor (`r4`).
+/// * `f1` - negative bounce distance multiplier.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this + 4`, `record + 4`, the two actors and the virtual slot must be live.
+///
+/// # Confidence
+/// medium - every branch and store is literal; the field roles are inferred.
+pub unsafe fn fn_800211b0(this: usize, record: u32, f1: f32) {
+    let actor = platform::read_u32(record as usize + 4) as usize;
+    if actor == 0 {
+        return;
+    }
+    if platform::read_f32(actor + 0xEC) >= 0.0f32 || f1 >= 0.0f32 {
+        return;
+    }
+    let host = platform::read_u32(this + 4) as usize;
+    if platform::read_u8(host + 0x68C) != 0 {
+        return;
+    }
+    platform::write_u16(host + 0x662, 1);
+    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let method = platform::read_u32(vtable + 0x6C) as usize;
+    let result = platform::call1(method, actor as u32) as usize;
+    platform::write_u8(host + 0x694, platform::read_u8(result));
+    let y = platform::read_f32(actor + 0xB0);
+    platform::write_f32(actor + 0xB0, y - 2.0f32 * f1);
+    platform::write_f32(actor + 0xEC, 0.0f32);
+}
+
+/// Spawns one of two dust effects at an actor's feet, offset by a state table.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80021910`.
+/// - Address: `0x80021910`, extent `268` bytes, ending at the `bclr 20,0` at
+///   `0x80021A18`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: builds `(x, y, z)` from `+0xAC/+0xB0/+0xB4`; `z` is `-2500`
+///   when `*(+0x690) == 2` or `*(u8)(+0x38F) == 0`, else `1500`; the byte at
+///   `+0x68D` becomes a table index (`max((u8)(b-2), 1)`); mode `r4 == 3`
+///   raises `y` by `24`, otherwise `bl 0x8016C890(0x80301E98, 0, &scratch, 0,
+///   0)` with `scratch = (x, y + 0x8042B2D0[i], 5500)` and `y += 0x8042B2D8[i]`;
+///   finally `bl 0x80064610(329, 0, &pos, 0, terrain)`.
+///
+/// # Arguments
+/// * `this` - actor whose `+0xAC`/`+0xB0`/`+0xB4` position is used.
+/// * `mode` - `3` selects the flat `24` height, any other value the tables.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live actor; the SDA tables and effect id `329` must be the
+/// ones the shipped image carries.
+///
+/// # Confidence
+/// medium - every load, table offset and call argument is literal; the effect
+/// identities and the `+0x68D` state meaning are inferred.
+pub unsafe fn fn_80021910(this: usize, mode: u32) {
+    let x = platform::read_f32(this + 0xAC);
+    let mut y = platform::read_f32(this + 0xB0);
+    let z = if platform::read_u32(this + 0x690) == 2
+        || platform::read_u8(this + 0x38F) == 0
+    {
+        -2500.0f32
+    } else {
+        1500.0f32
+    };
+    let raw = platform::read_u8(this + 0x68D).wrapping_sub(2);
+    let index = if (raw as i8) < 0 { 1u8 } else { raw };
+    let offset = index as usize * 4;
+    if mode == 3 {
+        y += 24.0f32;
+    } else {
+        let scratch = crate::platform::GuestLocal::new([
+            x,
+            y + platform::read_f32(0x8042_B2D0usize + offset),
+            5500.0f32,
+        ]);
+        platform::call5(
+            0x8016_C890,
+            0x8030_1E98,
+            0,
+            scratch.as_mut_ptr() as u32,
+            0,
+            0,
+        );
+        y += platform::read_f32(0x8042_B2D8usize + offset);
+    }
+    let pos = crate::platform::GuestLocal::new([x, y, z]);
+    platform::call5(
+        0x8006_4610,
+        329,
+        0,
+        pos.as_mut_ptr() as u32,
+        0,
+        platform::read_u8(this + 0x38F) as u32,
+    );
+}
+
+/// Dispatches an actor event to the state-machine helpers at this address band.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80022600`.
+/// - Address: `0x80022600`, extent `196` bytes, ending at the `bclr 20,0` at
+///   `0x800226C0`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: `r6 = *(u32)(r4+0x10)`; event `4` calls
+///   `0x80022370(this,4,(i8)*(r4+0x0C))` and, on success, `0x80022390(this)`;
+///   a zero answer calls `0x80022810(this,r4,0)`, a non-zero one
+///   `0x80022B10(this,r4,result,0)`; event `14` calls `0x80022810(this,r4,0)`;
+///   any other event calls the same helper when `*(u8)(0x802EE308 + event)` is
+///   non-zero.
+///
+/// # Arguments
+/// * `this` - actor receiving the event.
+/// * `record` - event record whose `+0x10` is the id and `+0x0C` a flag byte.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// The event table at `0x802EE308` must cover the id and `this` must be the
+/// actor class the helpers expect.
+///
+/// # Confidence
+/// medium - the ids, helper addresses and branch polarity are literal; the
+/// event meanings are inferred.
+pub unsafe fn fn_80022600(this: usize, record: u32) {
+    let base = record as usize;
+    let event = platform::read_u32(base + 0x10);
+    if event == 4 {
+        let flag = platform::read_u8(base + 0x0C) as i8 as u32;
+        if platform::call3(0x8002_2370, this as u32, 4, flag) != 0 {
+            let result = platform::call1(0x8002_2390, this as u32);
+            if result == 0 {
+                platform::call3(0x8002_2810, this as u32, record, 0);
+            } else {
+                platform::call4(0x8002_2B10, this as u32, record, result, 0);
+            }
+        }
+    } else if event == 14 {
+        platform::call3(0x8002_2810, this as u32, record, 0);
+    } else if platform::read_u8(0x802E_E308usize + event as usize) != 0 {
+        platform::call3(0x8002_2810, this as u32, record, 0);
+    }
+}
+
+/// Second event handler for the same record family as [`fn_80022600`].
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800226D0`.
+/// - Address: `0x800226D0`, extent `148` bytes, ending at the `bclr 20,0` at
+///   `0x80022760`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: event `4` calls `0x80022370(this,4,(i8)*(r4+0x0C))` and returns
+///   when it answers non-zero; event `14` calls `0x80022810(this,r4,1)`; the
+///   common tail returns when `*(u8)(0x802EE308 + *(u32)(r4+0x10)) != 0`,
+///   otherwise calls `0x80022810(this,r4,1)`.
+///
+/// # Arguments
+/// * `this` - actor receiving the event.
+/// * `record` - event record with the id at `+0x10` and a flag byte at `+0x0C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// Same contract as [`fn_80022600`].
+///
+/// # Confidence
+/// medium - the branches, ids and helper calls are literal; the meaning of the
+/// `1` selector and the event table is inferred.
+pub unsafe fn fn_800226d0(this: usize, record: u32) {
+    let base = record as usize;
+    let event = platform::read_u32(base + 0x10);
+    if event == 4 {
+        let flag = platform::read_u8(base + 0x0C) as i8 as u32;
+        if platform::call3(0x8002_2370, this as u32, 4, flag) != 0 {
+            return;
+        }
+    } else if event == 14 {
+        platform::call3(0x8002_2810, this as u32, record, 1);
+    }
+    let event = platform::read_u32(base + 0x10);
+    if platform::read_u8(0x802E_E308usize + event as usize) != 0 {
+        return;
+    }
+    platform::call3(0x8002_2810, this as u32, record, 1);
+}
+
+/// Installs one of three static descriptor sets on the sub-object at `+0x1EC`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80027470`.
+/// - Address: `0x80027470`, extent `152` bytes, ending at the `bclr 20,0` at
+///   `0x80027504`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: `r7 = 0x802EE450`; mode `0` calls
+///   `0x8006D090(this+0x1EC, this, r7+0x48, r7+0x54, r7+0x60)`, mode `2` the
+///   same call with `r7+0x6C/r7+0x78/r7+0x84`, any other mode with
+///   `r7+0x48/0/r7+0x60`; then `*(u32)(this+0x740) = 0`.
+///
+/// # Arguments
+/// * `this` - actor owning the `+0x1EC` sub-object and the `+0x740` mode word.
+/// * `mode` - selects the descriptor triple (`0`, `2`, or other).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this + 0x1EC` and `this + 0x740` must be writable and the static
+/// descriptors at `0x802EE450` live.
+///
+/// # Confidence
+/// medium - the three descriptor triples and the store are literal; the mode
+/// meanings are inferred.
+pub unsafe fn fn_80027470(this: usize, mode: u32) {
+    const BASE: u32 = 0x802E_E450;
+    let (r5, r6, r7) = if mode == 0 {
+        (BASE + 0x48, BASE + 0x54, BASE + 0x60)
+    } else if mode == 2 {
+        (BASE + 0x6C, BASE + 0x78, BASE + 0x84)
+    } else {
+        (BASE + 0x48, 0, BASE + 0x60)
+    };
+    platform::call5(
+        0x8006_D090,
+        this as u32 + 0x1EC,
+        this as u32,
+        r5,
+        r6,
+        r7,
+    );
+    platform::write_u32(this + 0x740, 0);
+}
+
+/// Initialises the two descriptor records at `+0x728`/`+0x734` and installs a
+/// mode-specific triple on the `+0x1EC` sub-object.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80027510`.
+/// - Address: `0x80027510`, extent `224` bytes, ending at the `bclr 20,0` at
+///   `0x800275EC`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: stores `0x8000`/`0`/`0x8000`/`0` at `+0x728/+0x72C/+0x734/
+///   +0x738`; mode `0` sets `+0x730 = 0x1000`, `+0x73C = 0x10000` and calls
+///   `0x8006D090(this+0x1EC,this,this+0x728,this+0x734,0x802EE4B0)`; mode `2`
+///   sets `+0x730 = 0xFFFF8000`, `+0x73C = 0x8000` and the same call with
+///   `0x802EE4D4`; any other mode uses `0x802EE4B0` and a zero `r6`; then
+///   `*(u32)(this+0x740) = 0`.
+///
+/// # Arguments
+/// * `this` - actor owning the two records and the `+0x1EC` sub-object.
+/// * `mode` - selects the record bounds and descriptor triple.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// All written fields must be live and the static descriptors readable.
+///
+/// # Confidence
+/// medium - every constant and call argument is literal; the record fields'
+/// roles are inferred.
+pub unsafe fn fn_80027510(this: usize, mode: u32) {
+    platform::write_u32(this + 0x728, 0x8000);
+    platform::write_u32(this + 0x72C, 0);
+    platform::write_u32(this + 0x734, 0x8000);
+    platform::write_u32(this + 0x738, 0);
+    if mode == 0 {
+        platform::write_u32(this + 0x730, 0x1000);
+        platform::write_u32(this + 0x73C, 0x0001_0000);
+        platform::call5(
+            0x8006_D090,
+            this as u32 + 0x1EC,
+            this as u32,
+            this as u32 + 0x728,
+            this as u32 + 0x734,
+            0x802E_E4B0,
+        );
+    } else if mode == 2 {
+        platform::write_u32(this + 0x730, 0xFFFF_8000);
+        platform::write_u32(this + 0x73C, 0x0000_8000);
+        platform::call5(
+            0x8006_D090,
+            this as u32 + 0x1EC,
+            this as u32,
+            this as u32 + 0x728,
+            this as u32 + 0x734,
+            0x802E_E4D4,
+        );
+    } else {
+        platform::write_u32(this + 0x730, 0x1000);
+        platform::call5(
+            0x8006_D090,
+            this as u32 + 0x1EC,
+            this as u32,
+            this as u32 + 0x728,
+            0,
+            0x802E_E4B0,
+        );
+    }
+    platform::write_u32(this + 0x740, 0);
+}
+
+/// Runs a two-branch actor interaction gated by the other actor's `+0x38C`
+/// state.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002B260`.
+/// - Address: `0x8002B260`, extent `248` bytes, ending at the `bclr 20,0` at
+///   `0x8002B354`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: `r31 = *(r4+4)`; returns when `*(u8)(r31+0x38C) != 1`;
+///   `r30 = *(r3+4)`; virtual slot `+0x284` on `r30`; when it answers zero,
+///   `0x8002B3C0(r30)` then `0x8013F1C0(r31,r30)` must both be non-zero before
+///   `*(u32)(r30+0x5D4) = 1`; otherwise `0x8013F100(r31)` must be non-zero and
+///   virtual slot `+0x280` (if non-zero) is followed by slot `+0xD4` with
+///   `0x803530D0`; both paths end with `*(u8)(this+0xA1) |= 2`.
+///
+/// # Arguments
+/// * `this` - interacting object with the `+0xA1` flag byte.
+/// * `other` - record whose `+4` word points at the other actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// Both actor pointers, their `+0x60` vtables and slots must be live.
+///
+/// # Confidence
+/// medium - the virtual slots, calls and flag update are literal; the state
+/// byte's meaning is inferred.
+pub unsafe fn fn_8002b260(this: usize, other: u32) {
+    let other_actor = platform::read_u32(other as usize + 4) as usize;
+    if platform::read_u8(other_actor + 0x38C) != 1 {
+        return;
+    }
+    let actor = platform::read_u32(this + 4) as usize;
+    let vtable = platform::read_u32(actor + 0x60) as usize;
+    if platform::call1(platform::read_u32(vtable + 0x284) as usize, actor as u32) == 0 {
+        if platform::call1(0x8002_B3C0, actor as u32) == 0 {
+            return;
+        }
+        if platform::call2(0x8013_F1C0, other_actor as u32, actor as u32) == 0 {
+            return;
+        }
+        platform::write_u32(actor + 0x5D4, 1);
+    } else {
+        if platform::call1(0x8013_F100, other_actor as u32) == 0 {
+            return;
+        }
+        if platform::call1(platform::read_u32(vtable + 0x280) as usize, actor as u32) != 0 {
+            platform::call2(
+                platform::read_u32(vtable + 0xD4) as usize,
+                actor as u32,
+                0x8035_30D0,
+            );
+        }
+    }
+    platform::write_u8(this + 0xA1, platform::read_u8(this + 0xA1) | 2);
+}
+
+/// Classifies the terrain under an actor offset by two per-frame queries.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80035BB0`.
+/// - Address: `0x80035BB0`, extent `180` bytes, ending at the `bclr 20,0` at
+///   `0x80035C60`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: `bl 0x8006CED0(&local, this)`; `x = local.x + *(r4)`,
+///   `y = local.y + *(r4+4)`; `bl 0x80070BA0(terrain,x,y)`; when
+///   `result & 0x400 != 0`, `bl 0x80070BF0(terrain,x,y)` returns the low byte,
+///   which is passed through when `>= 2`; every other path returns `-1`.
+///
+/// # Arguments
+/// * `this` - actor whose `+0x38F` terrain id is queried.
+/// * `offset` - pointer to two floats added to the local position (`r4`).
+///
+/// # Returns
+/// The low byte of the second query when the first query set bit `0x400` and
+/// the byte is at least `2`, otherwise `-1`.
+///
+/// # Safety
+/// `offset` must point at two readable floats and the terrain helpers must be
+/// the shipped ones.
+///
+/// # Confidence
+/// medium - the two calls and the `0x400`/`>= 2` gates are literal; the terrain
+/// query meanings are inferred.
+pub unsafe fn fn_80035bb0(this: usize, offset: u32) -> i32 {
+    let local = crate::platform::GuestLocal::new([0.0f32; 2]);
+    platform::call2(0x8006_CED0, local.as_mut_ptr() as u32, this as u32);
+    let x = local[0] + platform::read_f32(offset as usize);
+    let y = local[1] + platform::read_f32(offset as usize + 4);
+    let terrain = platform::read_u8(this + 0x38F) as u32;
+    let flags = crate::platform::guest_fn!(0x8007_0BA0, fn(u32, f32, f32) -> u32)(
+        terrain, x, y,
+    );
+    if flags & 0x400 == 0 {
+        return -1;
+    }
+    let kind = crate::platform::guest_fn!(0x8007_0BF0, fn(u32, f32, f32) -> u32)(
+        terrain, x, y,
+    ) as u8;
+    if kind >= 2 {
+        kind as i32
+    } else {
+        -1
+    }
+}
+
+/// Builds the `0x528..0x7D0` actor sub-objects (including a 4-byte allocation)
+/// and returns the object.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80037EF0`.
+/// - Address: `0x80037EF0`, extent `324` bytes, ending at the `bclr 20,0` at
+///   `0x80038030`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: `bl 0x80094E80(this)`; installs `0x80305950` at `+0x60` and on
+///   `this+0x528`; `0x80169CD0(this+0x548)`; `0x80168D10(this+0x588)` then
+///   `0x80303408` at `+0x588`; `0x8016A5E0(this+0x5D0)`; writes
+///   `0x803295D8` then `0x80329548` at `+0x5C4`; `0x802D7AA0(this+0x650)`
+///   then `0x80329958` there; clears `+0x764..+0x774`, `+0x778`, `+0x7B0`,
+///   `+0x7CC`, `+0x7D0`; `0x802B9210(4)` supplies the `+0x51C` object
+///   (`0x80305C50` vtable) after releasing the old one through its slot `+8`;
+///   finally `*(u8)(this+0x36D) = 1` and `*(u32)(this+0x4FC) = 3`.
+///
+/// # Arguments
+/// * `this` - actor being constructed.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// `this` must have the full `0x7D4`-byte frame and writable vtables.
+///
+/// # Confidence
+/// medium - the construction order, constants and virtual slot are literal;
+/// the sub-object roles are inferred.
+pub unsafe fn fn_80037ef0(this: usize) -> u32 {
+    platform::call1(0x8009_4E80, this as u32);
+    platform::write_u32(this + 0x60, 0x8030_5950);
+    platform::call2(0x8006_9020, this as u32 + 0x528, 0x8030_5950);
+    platform::write_u32(this + 0x544, 0);
+    platform::call1(0x8016_9CD0, this as u32 + 0x548);
+    platform::call1(0x8016_8D10, this as u32 + 0x588);
+    platform::write_u32(this + 0x588, 0x8030_3408);
+    platform::write_u32(this + 0x5C0, 0);
+    platform::write_u32(this + 0x5C4, 0x8032_95D8);
+    platform::write_u32(this + 0x5C8, 0);
+    platform::write_u32(this + 0x5CC, 0);
+    platform::call1(0x8016_A5E0, this as u32 + 0x5D0);
+    platform::write_u32(this + 0x5C4, 0x8032_9548);
+    platform::write_u32(this + 0x5EC, 0);
+    platform::call1(0x802D_7AA0, this as u32 + 0x650);
+    platform::write_u32(this + 0x650, 0x8032_9958);
+    for offset in [0x764usize, 0x768, 0x770, 0x774, 0x778, 0x7B0, 0x7CC] {
+        platform::write_u32(this + offset, 0);
+    }
+    platform::write_u8(this + 0x76C, 0);
+    platform::write_u8(this + 0x76D, 0);
+    platform::write_f32(this + 0x7D0, 0.0f32);
+    let object = platform::call1(0x802B_9210, 4) as usize;
+    if object != 0 {
+        platform::write_u32(object, 0x8030_5C50);
+    }
+    let old = platform::read_u32(this + 0x51C) as usize;
+    if old != 0 {
+        let vtable = platform::read_u32(old) as usize;
+        platform::call2(platform::read_u32(vtable + 8) as usize, old as u32, 1);
+    }
+    platform::write_u32(this + 0x51C, object as u32);
+    platform::write_u8(this + 0x36D, 1);
+    platform::write_u32(this + 0x4FC, 3);
+    this as u32
+}
+
+/// Advances an actor's step state and runs its contact/ground effect branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80027B00`.
+/// - Address: `0x80027B00`, extent `512` bytes, ending at the `bclr 20,0` at
+///   `0x80027CFC`.
+/// - Table: none - no data pointer names this start.
+/// - Observed: when `r4 == 0` or `*(f32)(this+0xEC) >= 0`, `0x80096F60(this)`
+///   must answer non-zero; the `+0x740` counter is incremented (capped at `3`)
+///   and multiplies `*(f32)(+0xEC)` by `0x802EE4E0[step]` (by `0.3` when
+///   `*(u8)(+0x45D)` is set); step `1` calls `0x8006A4B0(&local,this+0xAC)` and
+///   `0x80198C30(manager,570,&local,0)`; step `3` copies the incoming `f1` to
+///   `+0xE8` and sets bit `8`; `+0x1F8` gates `0x8006EF40(this+0x1EC,0)` and
+///   bit `2` with `+0xEC = -2`; `0x80097050(this)` negates `+0xE8` and sets bit
+///   `4`; bits `0x8000`+`0x3` of `+0x274` gate `0x800D9A30(+0x23C, mask, flag,
+///   0)` and clear `0x8000` on success; then `0x800275F0(this)` and
+///   `0x80097170(this,this+0xAC,1.0)`.
+///
+/// # Arguments
+/// * `this` - actor owning the step counter and effect fields.
+/// * `arg` - when non-zero, requires a negative `+0xEC` to enter the step block.
+/// * `arg5` - non-zero halves `+0xE8` after a step.
+/// * `f1` - value copied to `+0xE8` when the counter reaches `3`.
+///
+/// # Returns
+/// The OR of the four flag bits set during the update.
+///
+/// # Safety
+/// `this`, its `+0x1EC` sub-object and the SDA manager must be live.
+///
+/// # Confidence
+/// medium - the bit masks, table addresses and call order are literal; the
+/// flag meanings and the step table's role are inferred.
+pub unsafe fn fn_80027b00(this: usize, arg: u32, arg5: u32, f1: f32) -> u32 {
+    let mut flags = 0u32;
+    let mut traced = 0u32;
+    let mut contact = 0u32;
+    if arg == 0 || platform::read_f32(this + 0xEC) >= 0.0f32 {
+        let found = platform::call1(0x8009_6F60, this as u32);
+        traced = found;
+        if found != 0 {
+            flags |= 1;
+            let mut step = platform::read_u32(this + 0x740);
+            platform::write_f32(this + 0xEC, 0.0f32);
+            if step < 3 {
+                step = step.wrapping_add(1);
+                platform::write_u32(this + 0x740, step);
+                if step == 1 {
+                    let local = crate::platform::GuestLocal::new([0u32; 4]);
+                    platform::call2(
+                        0x8006_A4B0,
+                        local.as_mut_ptr() as u32,
+                        this as u32 + 0xAC,
+                    );
+                    platform::call4(
+                        0x8019_8C30,
+                        platform::read_u32(0x8042_9D60),
+                        570,
+                        local.as_mut_ptr() as u32,
+                        0,
+                    );
+                }
+                let mut speed = platform::read_f32(0x802E_E4E0usize + step as usize * 4);
+                if platform::read_u8(this + 0x45D) != 0 {
+                    speed *= 0.3f32;
+                    platform::write_f32(this + 0xEC, speed);
+                }
+                if arg5 != 0 {
+                    let v = platform::read_f32(this + 0xE8);
+                    platform::write_f32(this + 0xE8, v * 0.5f32);
+                }
+            } else {
+                platform::write_f32(this + 0xE8, f1);
+                flags |= 8;
+            }
+        }
+    }
+    if platform::read_u32(this + 0x1F8) != 0 {
+        contact = platform::call2(0x8006_EF40, this as u32 + 0x1EC, 0);
+        if contact != 0 {
+            flags |= 2;
+            platform::write_f32(this + 0xEC, -2.0f32);
+        }
+    }
+    let ground = platform::call1(0x8009_7050, this as u32);
+    if ground != 0 {
+        flags |= 4;
+        let v = platform::read_f32(this + 0xE8);
+        platform::write_f32(this + 0xE8, -v);
+    }
+    let word = platform::read_u32(this + 0x274);
+    let combined = ground | traced | contact;
+    if word & 0x8000 != 0 && word & 0x3 != 0 && platform::read_u32(this + 0x23C) != 0 {
+        let mut select = 0u32;
+        if platform::read_f32(this + 0xEC) < 0.0f32 {
+            select = 1;
+        }
+        let mask = (combined & 0x001F_0000) | (combined & 0x0000_6000);
+        if platform::call4(
+            0x800D_9A30,
+            platform::read_u32(this + 0x23C),
+            mask,
+            select,
+            0,
+        ) == 0
+        {
+            let latest = platform::read_u32(this + 0x274);
+            platform::write_u32(this + 0x274, latest & !0x8000);
+        }
+    }
+    platform::call1(0x8002_75F0, this as u32);
+    crate::platform::guest_fn!(0x8009_7170, fn(u32, u32, f32))(
+        this as u32,
+        this as u32 + 0xAC,
+        1.0f32,
+    );
+    flags
+}

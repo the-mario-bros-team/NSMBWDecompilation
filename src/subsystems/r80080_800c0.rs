@@ -3911,3 +3911,44 @@ pub unsafe fn fn_800c7000() {}
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
 pub unsafe fn fn_800c7060() {}
+
+// ---------------------------------------------------------------------------
+// Lane P38 (refslice r04): one untabled start with no data pointer in this
+// range. The other r04 addresses above `0x80080000` were interior returns or
+// too oblique to settle and are recorded in `work/phase15/lane-P38.md`.
+// ---------------------------------------------------------------------------
+
+/// Sizes two dimensions to 24-byte records, calls `0x801C6BA0`, and returns the
+/// result plus `0x20`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Address: `0x80087CB0`, extent `0x40` bytes (end `0x80087CF0`), ending at
+///   the `bclr 20,0`.
+/// - Table: none - unreferenced by data; the preceding word is the `b` at
+///   `0x80087CA8` (target `0x80087CB0`) and the following word is zero.
+/// - Observed: `stwu r1,-0x10`; `mflr`; `r3 = r4*24` masked to `u16`;
+///   `r4 = r5*24` masked to `u16`; `r5 = 5`, `r6 = 0`, `r7 = 0`;
+///   `bl 0x801C6BA0`; epilogue returns `r3+0x20`. The incoming `r3` is
+///   overwritten before use.
+///
+/// # Arguments
+/// * `_this` - ignored; the original stores over `r3` at `0x80087CB8`.
+/// * `a` - scaled by 24 and masked to 16 bits into the first argument (`r4`).
+/// * `b` - scaled by 24 and masked to 16 bits into the second argument (`r5`).
+///
+/// # Returns
+/// The `0x801C6BA0` result plus `0x20`.
+///
+/// # Safety
+/// `0x801C6BA0` must accept the five integer arguments shown.
+///
+/// # Confidence
+/// high - both multiplications, both masks, the literal `5/0/0` arguments and
+/// the `+0x20` are literal; only the meaning of the two dimensions is
+/// inferred.
+pub unsafe fn fn_80087cb0(_this: u32, a: u32, b: u32) -> u32 {
+    let first = a.wrapping_mul(24) & 0xFFFF;
+    let second = b.wrapping_mul(24) & 0xFFFF;
+    platform::call5(0x801C_6BA0, first, second, 5, 0, 0) + 0x20
+}
