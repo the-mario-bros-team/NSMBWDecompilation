@@ -8318,7 +8318,8 @@ pub unsafe fn fn_8023c760(
 /// - `// unknown:` the selector into `0x8034E0C0`; the table is not named.
 ///
 /// # Arguments
-/// - `index`: stage index (incoming `r3` behind the register-save prologue).
+/// - `context`: address of the word holding the record base (incoming `r3`).
+/// - `index`: stage index (incoming `r4` behind the register-save prologue).
 /// - `slot`: destination byte slot, or 0xFF to leave it unchanged.
 /// - `value`: low byte written to `slot`; bit 8 suppresses the "present" bit.
 /// - `source`: 4-bit index into `0x8034E0C0`.
@@ -8333,7 +8334,7 @@ pub unsafe fn fn_8023c760(
 ///
 /// # Confidence
 /// medium - the arithmetic is literal; the table byte's role is inferred.
-pub unsafe fn fn_8023c830(index: u32, context: usize, slot: u32, value: u32, source: u32) {
+pub unsafe fn fn_8023c830(context: usize, index: u32, slot: u32, value: u32, source: u32) {
     let base = platform::read_u32(context) as usize;
 
     let mut value_out = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -17548,7 +17549,7 @@ pub unsafe fn fn_802389f0(
     build_plane(record + 0x90, origin_addr, corner_ptr, corner_ptr + 0x24);
     build_plane(record + 0xA0, origin_addr, corner_ptr + 0x18, corner_ptr + 0x0C);
     build_plane(record + 0xB0, corner_ptr, corner_ptr + 0x18, corner_ptr + 0x0C);
-    build_plane(record + 0xC0, corner_ptr, corner_ptr + 0x30, corner_ptr + 0x48);
+    build_plane(record + 0xC0, corner_ptr + 0x30, corner_ptr + 0x48, corner_ptr + 0x54);
     build_plane(record + 0xD0, origin_addr, corner_ptr + 0x0C, corner_ptr);
     build_plane(record + 0xE0, origin_addr, corner_ptr + 0x24, corner_ptr + 0x18);
 }
