@@ -1752,3 +1752,327 @@ pub unsafe fn fn_801fb84c(this: u32) {
     }
 }
 
+// ===========================================================================
+// Lane P82 (unreferenced `.text` slice `v12`) - seven empty leaves and one
+// pool initialiser in `0x80195FA4..0x801B50E4`
+// ===========================================================================
+//
+// The slice's 28 prologue-shaped words are mostly interior labels: six
+// compare-chain default arms, eight loop-exit epilogues and one unreachable
+// slot. Seven lone `blr` words sit after a tail branch in a zero-padded slot
+// and are written as empty leaves. One `stwu` start initialises three pools;
+// the remaining five starts are formatter/exception bodies too oblique to
+// settle (see `work/phase15/lane-P82.md`). Each extent below was measured by
+// recursive descent on `work/dol/main.elf`.
+// ---------------------------------------------------------------------------
+// 0x80195FA4 - empty leaf after the `0x80266440` tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty `blr` leaf; returns immediately and reads no argument register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80195FA4`.
+/// - Address: `0x80195FA4`, extent 4 bytes, ending at the `blr` at
+///   `0x80195FA4`; the following eight bytes are zero alignment and the next
+///   body starts at `0x80195FB0`.
+/// - Table: none - no data word names the address (found by
+///   `work/phase15/scan-text.mjs`); the preceding word is the tail
+///   `b 0x80266440` at `0x80195FA0`.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the four bytes are exactly one `blr` and the neighbouring words are
+/// a tail branch and zero padding.
+pub unsafe fn fn_80195fa4() {}
+
+// ---------------------------------------------------------------------------
+// 0x80196578 - empty leaf after the `0x80267420` tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty `blr` leaf; returns immediately and reads no argument register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80196578`.
+/// - Address: `0x80196578`, extent 4 bytes, ending at the `blr` at
+///   `0x80196578`; the following word is zero and the leaf body at
+///   `0x80196580` starts next.
+/// - Table: none - no data word names the address (found by
+///   `work/phase15/scan-text.mjs`); the preceding word is the tail
+///   `b 0x80267420` at `0x80196574`.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the four bytes are exactly one `blr` and the neighbouring words are
+/// a tail branch and zero.
+pub unsafe fn fn_80196578() {}
+
+// ---------------------------------------------------------------------------
+// 0x801965AC - empty leaf between two bodies
+// ---------------------------------------------------------------------------
+
+/// Empty `blr` leaf; returns immediately and reads no argument register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801965AC`.
+/// - Address: `0x801965AC`, extent 4 bytes, ending at the `blr` at
+///   `0x801965AC`; there is no alignment padding - the next body's first
+///   instruction (`li r0,0`) is at `0x801965B0`.
+/// - Table: none - no data word names the address (found by
+///   `work/phase15/scan-text.mjs`); the preceding word is the tail
+///   `b 0x80267420` at `0x801965A8`.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the four bytes are exactly one `blr` and it is bounded by a tail
+/// branch and the next body.
+pub unsafe fn fn_801965ac() {}
+
+// ---------------------------------------------------------------------------
+// 0x8019C500 - empty leaf after the `0x80196550` tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty `blr` leaf; returns immediately and reads no argument register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8019C500`.
+/// - Address: `0x8019C500`, extent 4 bytes, ending at the `blr` at
+///   `0x8019C500`; the following twelve bytes are zero alignment and the next
+///   body starts at `0x8019C510`.
+/// - Table: none - no data word names the address (found by
+///   `work/phase15/scan-text.mjs`); the preceding word is the tail
+///   `b 0x80196550` at `0x8019C4FC`.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the four bytes are exactly one `blr` and the neighbouring words are
+/// a tail branch and zero padding.
+pub unsafe fn fn_8019c500() {}
+
+// ---------------------------------------------------------------------------
+// 0x8019D2C0 - empty leaf after the `0x80266250` tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty `blr` leaf; returns immediately and reads no argument register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8019D2C0`.
+/// - Address: `0x8019D2C0`, extent 4 bytes, ending at the `blr` at
+///   `0x8019D2C0`; the following twelve bytes are zero alignment and the next
+///   body starts at `0x8019D2D0`.
+/// - Table: none - no data word names the address (found by
+///   `work/phase15/scan-text.mjs`); the preceding word is the tail
+///   `b 0x80266250` at `0x8019D2BC`.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the four bytes are exactly one `blr` and the neighbouring words are
+/// a tail branch and zero padding.
+pub unsafe fn fn_8019d2c0() {}
+
+// ---------------------------------------------------------------------------
+// 0x801A1CD0 - empty leaf after the `0x801B5D80` tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty `blr` leaf; returns immediately and reads no argument register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801A1CD0`.
+/// - Address: `0x801A1CD0`, extent 4 bytes, ending at the `blr` at
+///   `0x801A1CD0`; the following twelve bytes are zero alignment and the next
+///   body starts at `0x801A1CE0`.
+/// - Table: none - no data word names the address (found by
+///   `work/phase15/scan-text.mjs`); the preceding word is the tail
+///   `b 0x801B5D80` at `0x801A1CCC`.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the four bytes are exactly one `blr` and the neighbouring words are
+/// a tail branch and zero padding.
+pub unsafe fn fn_801a1cd0() {}
+
+// ---------------------------------------------------------------------------
+// 0x801B50E4 - empty leaf after the `0x801B4EA0` tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty `blr` leaf; returns immediately and reads no argument register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801B50E4`.
+/// - Address: `0x801B50E4`, extent 4 bytes, ending at the `blr` at
+///   `0x801B50E4`; the following eight bytes are zero alignment and the next
+///   body starts at `0x801B50F0`.
+/// - Table: none - no data word names the address (found by
+///   `work/phase15/scan-text.mjs`); the preceding word is the tail
+///   `b 0x801B4EA0` at `0x801B50E0`.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the four bytes are exactly one `blr` and the neighbouring words are
+/// a tail branch and zero padding.
+pub unsafe fn fn_801b50e4() {}
+
+// ---------------------------------------------------------------------------
+// 0x801A2EA0 - initialise three linked pools and flush the first
+// ---------------------------------------------------------------------------
+
+/// Clears three fixed-stride pools and links one record per entry, then
+/// flushes the first pool through `0x801AC470`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801A2EA0`.
+/// - Address: `0x801A2EA0`, extent 652 bytes, ending at the `blr` at
+///   `0x801A3128` after `addi r1,r1,0x30`; the preceding word is the
+///   alignment branch `b 0x801A2EA0` at `0x801A2E9C` and the word after the
+///   body is zero.
+/// - Table: none - no data word names the address (found by
+///   `work/phase15/scan-text.mjs`); the file is reached by the self-branch at
+///   `0x801A2E9C` only.
+/// - Observed: `__savegprlr_25` (`0x802DCD6C`, removed); reads the bus clock
+///   at `0x800000F8`, forms `hi = mulhwu(0x8904FD51, clock)`, stores
+///   `((clock-hi)>>1)+hi >> 9` at `0x8042A620`, zeroes `0x8042A61C`; clears
+///   `count*80`, `count*16` and `count*90` **words** at `0x8042A608`,
+///   `0x8042A60C`, `0x8042A610` with `count = [0x8042A614]`; for each entry
+///   stores `+0x18=0`, `+0x24=pool B+0x40*i`, `+0x1C=0x18A824`,
+///   `+0x0C=1`, zero halfwords `+0x38`,`+0x6C`,`+0xE2`,`+0xEA`,`+0xFE`,
+///   `+0x132..+0x13C`, the record's `+0x28/+0x2A` next-pointer halves (zero
+///   on the last entry), `+0x2C/+0x2E` pool-A halves, `+0x6E/+0x70` pool-B
+///   halves, the matching halves at pool A `+0/+2/+4/+6/+46/+48`, then
+///   `0x801A0240(record)`; finally `0x801AC470(pool A, count*0x140)`.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every loop count, stride, offset and call is literal; the pool
+/// roles (three parallel arrays of 0x140/0x40/0x168-byte records) are inferred
+/// from the strides and from `0x801AC470` only flushing the first.
+pub unsafe fn fn_801a2ea0() {
+    let bus_clock = read_u32(0x8000_00F8);
+    let count = read_u32(0x8042_A614);
+    let hi = ((0x8904_FD51u64 * bus_clock as u64) >> 32) as u32;
+    let seed = (bus_clock.wrapping_sub(hi) >> 1).wrapping_add(hi) >> 9;
+    write_u32(0x8042_A61C, 0);
+    write_u32(0x8042_A620, seed);
+
+    let pool_a = read_u32(0x8042_A608);
+    let pool_b = read_u32(0x8042_A60C);
+    let pool_c = read_u32(0x8042_A610);
+    let words_a = count.wrapping_mul(80);
+    let words_b = count.wrapping_mul(16);
+    let words_c = count.wrapping_mul(90);
+    let mut i = 0u32;
+    while i < words_a {
+        write_u32(pool_a.wrapping_add(i.wrapping_mul(4)) as usize, 0);
+        i += 1;
+    }
+    i = 0;
+    while i < words_b {
+        write_u32(pool_b.wrapping_add(i.wrapping_mul(4)) as usize, 0);
+        i += 1;
+    }
+    i = 0;
+    while i < words_c {
+        write_u32(pool_c.wrapping_add(i.wrapping_mul(4)) as usize, 0);
+        i += 1;
+    }
+
+    let mut index = 0u32;
+    while index < count {
+        let record = pool_c.wrapping_add(index.wrapping_mul(0x168));
+        let elems = pool_a.wrapping_add(index.wrapping_mul(0x140));
+        let pairs = pool_b.wrapping_add(index.wrapping_mul(0x40));
+
+        write_u32(record.wrapping_add(0x18) as usize, 0);
+        write_u32(record.wrapping_add(0x24) as usize, pairs);
+        write_u16(record.wrapping_add(0x38) as usize, 0);
+        write_u16(record.wrapping_add(0x6C) as usize, 0);
+        write_u32(record.wrapping_add(0x1C) as usize, 0x0018_A824);
+        for offset in [
+            0xE2u32, 0xEA, 0xFE, 0x13C, 0x132, 0x134, 0x136, 0x138, 0x13A,
+        ] {
+            write_u16(record.wrapping_add(offset) as usize, 0);
+        }
+
+        if index + 1 == count {
+            write_u16(elems as usize, 0);
+            write_u16(elems.wrapping_add(2) as usize, 0);
+            write_u16(record.wrapping_add(0x28) as usize, 0);
+            write_u16(record.wrapping_add(0x2A) as usize, 0);
+        } else {
+            let next = elems.wrapping_add(0x140);
+            let next_hi = (next >> 16) as u16;
+            write_u16(record.wrapping_add(0x28) as usize, next_hi);
+            write_u16(record.wrapping_add(0x2A) as usize, next as u16);
+            write_u16(elems as usize, next_hi);
+            write_u16(elems.wrapping_add(2) as usize, next as u16);
+        }
+
+        let elems_hi = (elems >> 16) as u16;
+        write_u16(record.wrapping_add(0x2C) as usize, elems_hi);
+        write_u16(record.wrapping_add(0x2E) as usize, elems as u16);
+        write_u16(elems.wrapping_add(4) as usize, elems_hi);
+        write_u16(elems.wrapping_add(6) as usize, elems as u16);
+
+        let pairs_hi = (pairs >> 16) as u16;
+        write_u16(record.wrapping_add(0x6E) as usize, pairs_hi);
+        write_u16(record.wrapping_add(0x70) as usize, pairs as u16);
+        write_u16(elems.wrapping_add(0x46) as usize, pairs_hi);
+        write_u16(elems.wrapping_add(0x48) as usize, pairs as u16);
+
+        write_u32(record.wrapping_add(0x0C) as usize, 1);
+        platform::call1(0x801A_0240, record);
+        index += 1;
+    }
+
+    platform::call2(
+        0x801A_C470,
+        read_u32(0x8042_A608),
+        count.wrapping_mul(0x140),
+    );
+}
+

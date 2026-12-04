@@ -3914,3 +3914,273 @@ pub unsafe fn fn_80259560(this: u32, entry: u32, flag5: u32, flag6: u32) -> u32 
     }
     result
 }
+
+// ===========================================================================
+// Lane P85 (v2/v15) - 4 unreferenced bodies in
+// `0x802364D0..0x80237260`
+// ===========================================================================
+//
+// `work/phase15/v2/v15.tsv` lists 28 prologue-shaped starts in executable
+// `.text` that no data word in `main.dol` names. Only the four `stwu r1` bodies
+// below are real starts. The other 24 words are `blr`: loop exits, switch
+// defaults and dead padding of neighbouring functions (for example the
+// `cmpli r4` dispatchers at `0x80244310`, `0x80245AF0`, `0x802470F0` and
+// `0x80249360`), and no `b`/`bl`/`bc` in any executable segment targets them.
+// Each body was re-read from `work/dol/main.elf`.
+
+/// `0x801D4860` - heap bytes still available at the current block.
+const P85_HEAP_AVAILABLE: usize = 0x801D_4860;
+/// `0x802E15DC` - bounded narrow format (`(buffer, capacity, fmt, va_list)`).
+const P85_SNPRINTF: usize = 0x802E_15DC;
+/// `0x802E4390` - bounded wide format (`(buffer, capacity, fmt, va_list)`).
+const P85_FORMAT_INTO_BUFFER: usize = 0x802E_4390;
+/// `0x80236420` - append one prepared record to the queue-A list.
+const P85_QUEUE_A_SINK: usize = 0x8023_6420;
+/// `0x802371B0` - append one prepared record to the queue-B list.
+const P85_QUEUE_B_SINK: usize = 0x8023_71B0;
+/// `0x801C1350` - build a projection matrix from six floats.
+const P85_PROJECTION: usize = 0x801C_1350;
+/// `0x801C9840` - install a twelve-word channel matrix (`(source, mode)`).
+const P85_INSTALL_MATRIX: usize = 0x801C_9840;
+/// `0x801C04D0` - fill a 3x4 identity matrix.
+const P85_IDENTITY: usize = 0x801C_04D0;
+/// `0x801C9940` - write a 0x30-byte block to the XF FIFO.
+const P85_XF_WRITE: usize = 0x801C_9940;
+/// `0x801C9A60` - set the low six bits of the GX channel state.
+const P85_SET_MODE: usize = 0x801C_9A60;
+/// `0x80236880` - drain and draw the queue-A records.
+const P85_DRAIN_QUEUE_A: usize = 0x8023_6880;
+
+/// Formats one queue message into a heap temporary and publishes it.
+///
+/// Shared body of [`fn_802364d0`], [`fn_80236eb0`] and [`fn_80237260`]; the
+/// originals reserve `0x1C` bytes on top of the requested length, allocate on
+/// the opposite end of the heap (`-4` mode), format, publish and free.
+///
+/// # Safety
+/// `owner` must be a live queue and `fmt`/`args` a valid format call.
+unsafe fn p85_queue_message(
+    heap_slot: usize,
+    owner: usize,
+    tag: u32,
+    flag: u32,
+    fmt: u32,
+    args: u32,
+    formatter: usize,
+    sink: usize,
+) {
+    let heap = read_u32(heap_slot);
+    let available = platform::call2(P85_HEAP_AVAILABLE, heap, 4);
+    let capacity = available.wrapping_sub(0x1C) >> 1;
+    platform::call2(P53_HEAP_SET_LOCK, heap, 0);
+    let buffer = platform::call3(P53_HEAP_ALLOC, heap, capacity, 0xFFFF_FFFC);
+    if buffer != 0 {
+        let written = platform::call4(formatter, buffer, capacity, fmt, args);
+        platform::call6(sink, owner as u32, tag, flag, 1, buffer, written);
+        platform::call2(P53_HEAP_FREE, heap, buffer);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x802364D0 - queue one formatted message on script heap A
+// ---------------------------------------------------------------------------
+
+/// Formats one console-script message into a heap temporary and queues it on
+/// the first script heap.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802364D0`.
+/// - Address: `0x802364D0`, extent `268` bytes, ending at the `bclr 20,0` at
+///   `0x802365DC`; the next body starts at `0x802365E0`.
+/// - Table: none - no data word in `main.dol` names it (`v2/v15.tsv`,
+///   `unreferenced`), and no `b`/`bl`/`bc` in the executable segments targets
+///   it, role unknown.
+/// - Observed: the varargs prologue saves `f1..f8` and `r3..r10`; `owner`,
+///   `tag`, `flag` and `fmt` are kept in `r25..r28`; `available =
+///   0x801D4860([r13-0x49F0], 4)`, `capacity = (available - 0x1C) >> 1`;
+///   `0x801D49A0(heap, 0)` clears the lock; `0x801D4460(heap, capacity, -4)`
+///   allocates; when non-null it calls `0x802E15DC(buffer, capacity, fmt,
+///   va_list)`, `0x80236420(owner, tag, flag, 1, buffer, written)` and
+///   `0x801D4710(heap, buffer)`.
+///
+/// # Arguments
+/// * `owner` - `r3`, queue object whose `+0x04` list receives the record.
+/// * `tag` - `r4`, stored in the record header.
+/// * `flag` - `r5`, stored in the record header.
+/// * `fmt` - `r6`, format string.
+/// * `args` - the `va_list` descriptor the original builds at `r1+0x68`; a
+///   Rust caller passes an equivalent descriptor because C varargs cannot be
+///   forwarded.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `owner` must be a live queue and `fmt`/`args` a valid format call.
+///
+/// # Confidence
+/// medium - every call, offset and store is literal; the `va_list` is taken as
+/// an explicit argument (same convention as `resource::bres::fn_802319b0`).
+pub unsafe fn fn_802364d0(owner: usize, tag: u32, flag: u32, fmt: u32, args: u32) {
+    p85_queue_message(
+        P53_SCRIPT_HEAP_A,
+        owner,
+        tag,
+        flag,
+        fmt,
+        args,
+        P85_SNPRINTF,
+        P85_QUEUE_A_SINK,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x80236EB0 - queue one formatted message on script heap B
+// ---------------------------------------------------------------------------
+
+/// Formats one console-script message into a heap temporary and queues it on
+/// the second script heap.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80236EB0`.
+/// - Address: `0x80236EB0`, extent `268` bytes, ending at the `bclr 20,0` at
+///   `0x80236FBC`; the next body starts at `0x80236FC0`.
+/// - Table: none - no data word in `main.dol` names it (`v2/v15.tsv`,
+///   `unreferenced`), and no `b`/`bl`/`bc` in the executable segments targets
+///   it, role unknown.
+/// - Observed: the queue-B twin of `0x802364D0` - same varargs prologue and
+///   same `HEAP_AVAILABLE`/capacity/`HEAP_ALLOC(-4)`/free sequence, with the
+///   heap word at `r13-0x49E8`, the formatter `0x802E4390` and the sink
+///   `0x802371B0`; the sink's direction word is `1`.
+///
+/// # Arguments
+/// As [`fn_802364d0`]; `owner` is the queue-B record list.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `owner` must be a live queue and `fmt`/`args` a valid format call.
+///
+/// # Confidence
+/// medium - every call, offset and store is literal; the `va_list` is taken as
+/// an explicit argument (same convention as `resource::bres::fn_802319b0`).
+pub unsafe fn fn_80236eb0(owner: usize, tag: u32, flag: u32, fmt: u32, args: u32) {
+    p85_queue_message(
+        P53_SCRIPT_HEAP_B,
+        owner,
+        tag,
+        flag,
+        fmt,
+        args,
+        P85_FORMAT_INTO_BUFFER,
+        P85_QUEUE_B_SINK,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x80237260 - byte-for-byte twin of 0x80236EB0
+// ---------------------------------------------------------------------------
+
+/// Formats one console-script message and queues it on the second script heap
+/// (the second entry point of the same body).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80237260`.
+/// - Address: `0x80237260`, extent `268` bytes, ending at the `bclr 20,0` at
+///   `0x8023736C`; the next body starts at `0x80237370`.
+/// - Table: none - no data word in `main.dol` names it (`v2/v15.tsv`,
+///   `unreferenced`), and no `b`/`bl`/`bc` in the executable segments targets
+///   it, role unknown.
+/// - Observed: word-for-word `0x80236EB0` - the same `r13-0x49E8` heap word,
+///   capacity `(available - 0x1C) >> 1`, `-4` allocation, `0x802E4390`
+///   formatter and `0x802371B0` sink with direction `1`.
+///
+/// # Arguments
+/// As [`fn_802364d0`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `owner` must be a live queue and `fmt`/`args` a valid format call.
+///
+/// # Confidence
+/// high - the body is the same word sequence as [`fn_80236eb0`], which was
+/// read from its own listing.
+pub unsafe fn fn_80237260(owner: usize, tag: u32, flag: u32, fmt: u32, args: u32) {
+    p85_queue_message(
+        P53_SCRIPT_HEAP_B,
+        owner,
+        tag,
+        flag,
+        fmt,
+        args,
+        P85_FORMAT_INTO_BUFFER,
+        P85_QUEUE_B_SINK,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x80236A10 - draw queued script text inside a screen rectangle
+// ---------------------------------------------------------------------------
+
+/// Draws the queued script text inside a screen rectangle.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80236A10`.
+/// - Address: `0x80236A10`, extent `188` bytes, ending at the `bclr 20,0` at
+///   `0x80236ACC`; the next body starts at `0x80236AD0`.
+/// - Table: none - no data word in `main.dol` names it (`v2/v15.tsv`,
+///   `unreferenced`), and no `b`/`bl`/`bc` in the executable segments targets
+///   it, role unknown.
+/// - Observed: four int-to-single conversions (the `0x43300000`/`xoris
+///   0x8000`/`r2-0x4C10` bias) form `f1=(float)r5`, `f2=(float)(r5+r7)`,
+///   `f3=(float)r4`, `f4=(float)(r4+r6)`; `f5`/`f6` are the small-data singles
+///   at `r2-0x4C14`/`r2-0x4C18` (`0.0`/`-1.0`);
+///   `0x801C1350(r1+0x38, f1..f6)` builds a projection,
+///   `0x801C9840(r1+0x38, 1)` installs it, `0x801C04D0(r1+8)` makes an
+///   identity, `0x801C9940(r1+8, 0)` writes it, `0x801C9A60(0)` sets the mode
+///   and `0x80236880(r3)` drains queue A.
+///
+/// # Arguments
+/// * `queue` - `r3`, queue object drained by `0x80236880`.
+/// * `arg4` - `r4`, vertical origin converted to `a3`.
+/// * `arg5` - `r5`, horizontal origin converted to `a1`.
+/// * `arg6` - `r6`, vertical extent added to `arg4` for `a4`.
+/// * `arg7` - `r7`, horizontal extent added to `arg5` for `a2`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `queue` must be a live script queue; the callees read the small-data
+/// constants and write the guest GX state.
+///
+/// # Confidence
+/// medium - every register move, conversion, constant and call is literal;
+/// the `x`/`y` roles follow `0x801C1350`'s `(a1-a2)`/`(a4-a3)` divisors.
+pub unsafe fn fn_80236a10(queue: usize, arg4: u32, arg5: u32, arg6: u32, arg7: u32) {
+    let x0 = arg5 as i32 as f32;
+    let x1 = arg5.wrapping_add(arg7) as i32 as f32;
+    let y0 = arg4 as i32 as f32;
+    let y1 = arg4.wrapping_add(arg6) as i32 as f32;
+    let mut projection = GuestLocal::new([0u32; 16]);
+    let matrix = projection.as_mut_ptr() as usize;
+    crate::platform::guest_fn!(P85_PROJECTION, fn(f32, f32, f32, f32, f32, f32, u32))(
+        x0,
+        x1,
+        y0,
+        y1,
+        0.0,
+        -1.0,
+        matrix as u32,
+    );
+    platform::call2(P85_INSTALL_MATRIX, matrix as u32, 1);
+    let mut identity = GuestLocal::new([0u32; 12]);
+    let block = identity.as_mut_ptr() as usize;
+    platform::call1(P85_IDENTITY, block as u32);
+    platform::call2(P85_XF_WRITE, block as u32, 0);
+    platform::call1(P85_SET_MODE, 0);
+    platform::call1(P85_DRAIN_QUEUE_A, queue as u32);
+}
