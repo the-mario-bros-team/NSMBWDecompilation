@@ -1128,6 +1128,207 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
   u16; `player_base.rs` widens as s16). One lockstep run with an angle past `0x8000` settles all
   ~17 files at once.
 
+
+### Batches 75-83 (same day): coins, dvd low, audio walk, bowser, runtime, stage, boss demo
+
+- `objects/coins/nice_coin.rs` `fn_80705080`: both busy tests compare with `cmp` (XO 0, signed) -
+  `0x807050B4` and `0x807050DC` are `7c040000`, while the same REL spells its unsigned compare
+  `7c040040` (`0x80643684`) - so the body's `u32 <` flips the decision once a counter carries
+  bit 31 (a `-1` sentinel reads as 4.29e9).
+
+- Note: `objects/blocks/light_block.rs` `fn_806e8c40`'s comment says "double precision"; the
+  listing is `0x806E8CE8 fmuls` and the Rust `f32 * f32` is already single, so only the comment
+  is loose.
+
+- A sweep of the 618 `medium` objects bodies for signed `cmp` found 23 hits; the ones opened
+  besides `nice_coin` (`block_mng`, `stock_item` `fn_80643040`, `freefall`, `block_base`) compare
+  counters or equality where signedness is inert. `pipes/floor_dokan_eight` `fn_806809c0` still
+  needs its full listing before its `% 3` fold can be called proven.
+
+- `runtime/dvd.rs` `fn_801ca640`: `0x801CA640 lwz r3,-0x4DEC(r13)` reads the r13 block
+  (`0x8042A894`); the body used `sda2(-0x4DEC)`, i.e. `0x8042E294`, so the GX status block never
+  received its `+4 = 4`.
+
+- `runtime/dvd.rs` `fn_801cced0` / `dvd_state_dispatch_801cda10`: at the `bcctr` the callback
+  still has r4 = the state descriptor (`0x801CCF0C` / `0x801CDA78`); the body passed only r3, so
+  the callee saw a stale r4.
+
+- `runtime/dvd.rs` `DVD_LOW_CONTEXT_MAGIC`: `0x801D1370 lis 0xfeec` + `0x801D1380 addi -9491` is
+  `0xFEECDAED`, and the check at `0x801D2FB0/2FB4` agrees; the constant was `0xFEEBDAED`, so both
+  the writer and the checker used the wrong word.
+
+- Noted, not patched: `dvd_low_init_801d1230`'s two align-ups are `& !0x1F` in Rust but the
+  listing masks the low five bits (`0x801D129C` / `0x801D12FC` are `rlwinm ...,0,27,31`). The path
+  looks dead (an unaligned IPC heap would kill the SDK) and the existing confidence note flags it.
+
+- Note: `dvd_low_init_contexts` writes `+8` as a word where the listing uses `stb 0`
+  (`0x801D1384/1398/13AC/13C4`); `+9..+0xB` stay zero in BSS and are never read.
+
+- `audio/seq.rs` `fn_80272c40`: `0x80272C88..0x80272C98` probes the `+0x08` slot exactly once,
+  on `*owner` (r30); the walk then follows plain `0x80272CB0 lwz r3,0x0(r3)` links, and every
+  later use (`*holder` at `0x80272CD8`, the `+0x18` probe, `+0x274` at `0x80272D10`) reads the
+  original r30. The body re-probed each link and then used the last link as the owner.
+
+- Rejected: `enemies/clampy.rs` `fn_80a02150` direction inversion. `0x80A02174 bc 4,1` branches
+  when CR0.GT is FALSE to `0x80A0217C`, i.e. it *skips* `li r0,1`; so index 1 means `angle > 0`
+  and picks table[1] = `0xFE80` (-0x180), stepping a positive angle toward zero - exactly the
+  body's `> 0` and its "stepped towards zero" docstring.
+
+- `bosses/bowser.rs` `fn_80c23b60`: `f29`/`f30`/`f31` are all `fmr` copies of f28
+  (`0x80C23BB4/BC/C0/C4`, all from `lfs 0x7CE8`), so the block at `0x80C23C18..C34` is only
+  reached with `delta < fixed` and always branches to `0x80C23C38`; the body's
+  `fixed <= delta && fixed <= best_delta && delta < best_delta` disjunct is dead in the
+  original and makes it re-select between two non-negative distances.
+
+- `stage/line_mng.rs` `fn_800c17a0`: `0x800C17E4 rlwinm r31,r3,0,24,31` then
+  `0x800C17EC mr r3,r31` returns the lookup result zero-extended to a byte; the body returned the
+  full word, and the lookup really can exceed `0xFF` (its tail leaves a 10-bit `tile & 0x3FF`).
+
+- `runtime/os.rs` `fn_8024b6b0`: `0x8024B6C8 bl 0x8023d100` still has r3 = the entry record
+  (the prologue only saves lr and reads `0(r3)`), so the channel probe needs the pointer; the body
+  used `call0_ret`, leaving r3 unset.
+
+- `runtime/os.rs` `fn_80245970` / `fn_80246f70`: `li r30,0` at the top, `li r30,1` in the resolved
+  arm (`0x80245A1C` / `0x8024701C`) and `mr r3,r30` before the epilogue make both functions return
+  the resolved flag; the signatures returned `()`.
+
+- `runtime/cpp.rs` `fn_802dd47c`: `0x802DD4CC bc 12,2` sends an empty bin to `0x802DD58C`, which
+  self-links and falls straight to the largest-block tail at `0x802DD598`; `0x802DD5CC` is called
+  only from the insert arm (`0x802DD57C..584`). The body ran the successor coalesce on both paths.
+
+- Candidate, not applied: the same body stores `merged` (flags included) at
+  `previous + merged - 4`, while `0x802DD53C..54C` stores the masked size only
+  (`(*(r4) & ~7) + r6`); inert unless a reader inspects `prev_size` bit 1.
+
+- `runtime/dvd.rs` `fn_801c6610` mode 1: `0x801C6664 fmuls f0,f2,f1` (= b*a),
+  `0x801C666C fsubs f1,f5,f2` (= 1-b), `0x801C6670 fdivs f3,f1,f0`, then `f3` -> `+0x20` and
+  `f4 = 0.0` -> `+0x24`; the body stored 0.0 at `+0x20` and the quotient at `+0x24`. Modes 2 and 3
+  were verified to match as written (`0x801C6688 f0 = f1*f3` gives a^2*b, and `0x801C66AC`
+  likewise for mode 3), so the auditor's `f0`-is-the-weight rewrite of those arms was rejected.
+
+- `stage/kinoko_kasa_draw.rs` `fn_800bc5a0`: `0x800BC5A0 fdivs` / `0x800BC5B4 fsubs` /
+  `0x800BC5BC fmuls` are single-precision operations on the incoming f32 values; the body divided
+  and summed in f64 and rounded once at each store (same double-rounding class as
+  `lift_slide_kinoko` `fn_806ddba0`).
+
+- `bosses/castle_kokoopa_demo1st.rs` `fn_8066dcf0`: `0x8066DD5C fsubs f0,f1,f0` then
+  `0x8066DD6C fctiwz f0,f0` truncate the single-rounded difference; the body used the exact f64
+  difference.
+
+- Leftover-argument notes (not patched): `bosses/lemmy_tower.rs` `fn_80c38fc0` and
+  `bosses/bowser_jr_b.rs` `fn_80c31690` call slot `+0x10` with only r3 set; the bodies pass
+  `actor+0xEC4` / `actor+0xC3C` in r4 where the listing leaves the caller's r4, and no callee body
+  is resolvable from the REL to prove a value.
+
+- `stage/nice_boat.rs` `fn_80701d10`: `0x80701D18 cmpli r4,4` tests the new index unsigned, and
+  `0x80701D48`/`0x80701D78 cmpli r0,4` test the sign-extended `+0x14` byte unsigned as well (the
+  equality at `0x80701D88` is a signed `cmp`); the body used `< 4` on both signed values, so a
+  byte of `0x80..0xFF` took the opposite arm.
+
+- Doc-only: `stage/wire_circle.rs` `fn_80754e30` says the class name is inferred from the
+  `daWaterAllRail_c` table (it is `daWireCircle_c`), and `scenes/sc_effect_proc.rs`
+  `stage_block_bind_buffer_store` says r7 is untouched (the listing sets `li r7,-1`, but the
+  callee never reads it).
+
+- `audio/seq.rs` `fn_8027a670` / `fn_8027a750` / `fn_8027a7d0` / `fn_8027a850`: the `+0xF8`
+  chain is headed at `this + 4`, not `+0x10` (`0x8027A778 lwz r31,0x4(r29)`,
+  `0x8027A77C addi r30,r29,4`, `cmpl r31,r30`; same at `0x8027A7FC` / `0x8027A884`).
+
+- `audio/seq.rs` `fn_8027a670`: the two teardown headers are `this+0x18` and `this+0x0C`
+  (`0x8027A6DC addic. r3,r28,24` / `0x8027A6EC addic. r3,r28,12`), not `+0x60`/`+0x30` (Ghidra's
+  `int*` offsets were multiplied by 4).
+
+- `audio/ax.rs` `fn_8019f1f0`: the AI restart RMW at `0x8019F300` is `rlwinm r0,r0,0,26,24`,
+  i.e. mask `0xFFFFFFBF` (bit 6 only); the body cleared bits 0/2/4/5/6 and re-set bit 5, which
+  undid the `| 0x20` from the store two instructions earlier.
+
+- Noted, not patched: `audio/seq.rs` `fn_80279510` / `fn_80279880` / `fn_80279a30` compute the
+  tempo quotient in f64 while the listing uses `fsubs` + `fdivs`; there is no `platform::fdivs`
+  helper, so this stays an open f32/f64 candidate.
+
+- `runtime/dvd.rs` `fn_801c9c60` is correct as written. With the PPC ABI r3..r6 = (x, y, width,
+  height): `0x801C9C80 add r6,r4,r6` adds the **4th** argument (height) to the low field and
+  `0x801C9C84 add r3,r9,r5` adds the **3rd** (width) to the high field, exactly the body's
+  `(x + width) << 12 | (y + height)`. The auditor labelled r5 as the 3rd and r6 as the 4th but
+  then mapped r6 to "arg3"; the instruction operands are unambiguous.
+
+- `bosses/floor_jr_c_mgr.rs` `fn_80686550` (two sites): `0x806866D8` / `0x80686958` are
+  `lwz r0,0x8(r22)` then `lbzx r0,r28,r0` off `0x8042C1A0`, so the element's `+8` word is a raw
+  table index; the body read it as `f32` and converted, giving 0 for every small index and always
+  using table entry 0.
+
+- Candidate, not patched: `bosses/iggy_wan_kusari.rs` `fn_800b9a90` truncates an f64 product while
+  `0x800B9B78 fmuls` + `0x800B9B88 fctiwz` round to single first; no example where the truncation
+  differs was exhibited.
+
+- `runtime/dvd.rs` `dvd_cover_alarm_801cd850` (`cover & 1`, `4CF0 == 2` arm): `0x801CD8B8 cmpi
+  r3,0` + `0x801CD8BC bc 12,2` returns before the `+0xC = 0x0C` store when the state pointer is
+  null; the body stored through address `0xC`. The `+0xC = 5` arm at `0x801CD934` has no guard.
+
+- `runtime/os.rs` `fn_80246900` / `fn_80245300`: `0x80246978 mr r3,r26` + `bl 0x801d5540`
+  leave the block in r3, and the `+0x34`-slot `bcctr` calls the constructor with that r3; the
+  bodies used `guest_fn!(..., fn())`, so the ctor ran on a stray pointer (it writes `+0x10`/`+0x14`).
+
+- `runtime/os.rs` `fn_801bb680`: `0x801BB694 mr r27,r3` keeps only the first argument, and every
+  use indexes with r27; the body took the channel from the low half of the pair.
+
+- `runtime/os.rs` `fn_801bb680` timeout arm: `0x801BB75C neg.` + `0x801BB760 bc 4,2` enters the
+  early return when `elapsed <= limit`, so equality belongs to that arm, not to the state reset.
+
+- `runtime/os.rs` `wave98_si_timeout`: `0x801BB7C0 lis 0x431c` + `addi -8573` is `0x431CDE83`
+  (the body had `0x431BDE83`), `0x801BB7FC/800` split the product into `(P>>15)&0x1FFFF` and
+  `(P>>9)&0x7FFFC0`, and `0x801BB808 rlwinm 29,3,31` shifts the **sum** by 3. At 243 MHz the
+  listing gives 3948 where the old helper gave 31164 (7.9x).
+
+- `enemies/mechakoopa.rs` `fn_80ac2e70`: `0x80AC2F98 rlwinm r3,r3,1,31,31` makes the 0/1
+  `partner.x < this.x`, and `0x80AC2F9C cmpl r3,r0` compares it with the raw `+0x348` facing byte;
+  the body compared against `side != 0` (identical only for facing 0/1).
+
+- `enemies/remocon_cannon.rs` `fn_80af3130`: `0x80AF31E8 cntlzw` + `0x80AF31F0 rlwnm
+  r3,r3,r0,31,31` yields 1 for `clz == 0` (bit 31 set, i.e. negative) as well as `clz == 32`
+  (zero), so the test is `remaining <= 0` signed, not `remaining == 0`.
+
+- `runtime/dvd.rs` eight VI bodies (`fn_801c4fa0`, `4fb0`, `4fd0`, `4ff0`, `5050`, `5070`,
+  `5090`, `50b0`): each loads `lwz rN,-0x4DE8(r13)` = `0x8042A898` (`SDA_GX_IRQ_STATUS`), but the
+  bodies used `sda2(-0x4DE8)` = `0x8042E298`, which holds the `43300000` double bias; every
+  `write_u16` then landed at `0x43300000+off`.
+
+- `runtime/dvd.rs` `ISFS_ERROR_TABLE`: `0x801DA584 lis 0x802f` + `0x801DA58C addi 27448` is
+  `0x802F6B38`; with the old base `0x802F6B34` every `(code, mapped)` pair shifted one word, so a
+  real code never matched and the `-64` "unexpected" arm ran.
+
+- `runtime/dvd.rs` `fn_801da6e0`: `0x801DA74C bl 0x801da370` is the ISFS path resolver, not
+  `SPRINTF`; a relative name must be component-resolved (the resolver re-writes `..`/`.` and
+  recurses).
+
+- `runtime/dvd.rs` `fn_801c50d0` (high body, same class): `0x801C50E8/0x801C50F0` use
+  `-0x4D98(r13)` = `0x8042A8E8`, not `sda2(-0x4D98)`.
+
+- `bosses/needle_for_koopa_jr_b.rs` `fn_80700df0`: each probe is `*(parent+0x30)` and a hit
+  returns the **parent** (`0x80700EB0/0x80700EB8 mr r3,r31`); after five failed probes (four
+  advances) `0x80700EA4 lwz r3,0x30(r31)` recurses on the fifth probed node. The body returned the
+  probed child and recursed one link too deep.
+
+- `bosses/junior_clown_car_b.rs` `fn_8069a940`: `0x8069A9B0 lha r0,0x14(r3)` reads the halfword at
+  `0x807F1354` (word `0x10000078` -> `0x1000`), `0x8069A9BC mullw`, `sth 0xd78`; the body
+  multiplied by the `f32` bit pattern instead.
+
+- `bosses/boss_koopa_demo.rs` `fn_806601b0`: `0x80660200 bc 12,0` sends `point < to` to the
+  division and everything else (`point == to` included) to `1.0`; the body had two
+  `if point == to { return 0.0; }` arms that the listing does not contain.
+
+- `runtime/dvd.rs` `fn_801d82e0`: `0x801D8324 add r3,r3,r9` walks from the **table base**
+  (r3) with r9 = 2*count, so `end = table + 2*count`; the body used `first + 2*count` (two bytes
+  high). `0x801D83E0..0x801D83EC` then gives `(end+1-first)>>1 = count-1` iterations, not `count`;
+  the extra step read the halfword past the table and could return 0 where the original returns 1.
+
+- `runtime/cpp.rs` `fn_802dd674`: `0x802DD7B8 addi r4,r4,-8` / `0x802DD7C0 rlwnm r30,r0,0,0,30` /
+  `0x802DD7C4 mr r3,r30` / `0x802DD7C8 bl 0x802dd47c` call the free routine as
+  `(page, node-8)`; the body passed `(pool, page)`, swapping both roles.
+
+- `runtime/bt.rs` `fn_8022a9f0`: `0x8022AA44 bl 0x8022ab50` leaves r4/r5 at the entry values, and
+  `0x8022ab50` reads them as source/flags (`mr r30,r4`, `mr r31,r5`, `+0x168 = flags&1`, open
+  mode = `flags&0xff`); the body forwarded `0, 0`. Latent (the only caller has no Rust body).
 ## Tools
 
 - The lockstep checker does not compare writes to the GX FIFO (0xCC008000); review FIFO-writing bodies

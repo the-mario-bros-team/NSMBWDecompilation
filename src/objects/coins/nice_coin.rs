@@ -38,13 +38,14 @@ pub unsafe fn fn_80705080(owner: usize) {
     let mode = platform::read_u32(owner + 0x3D4) as i32;
 
     if (mode == 0 || mode == 2)
-        && platform::read_u32(owner + 0x3E4) < platform::read_u32(owner + 0x3DC)
+        // observed 0x807050B4: `cmp cr0,r4,r0` (XO 0, signed), not `cmpl`.
+        && (platform::read_u32(owner + 0x3E4) as i32) < (platform::read_u32(owner + 0x3DC) as i32)
     {
         busy = true;
     }
     if !busy
         && (mode as u32).wrapping_sub(1) < 2
-        && platform::read_u32(owner + 0x3E8) < platform::read_u32(owner + 0x3E0)
+        && (platform::read_u32(owner + 0x3E8) as i32) < (platform::read_u32(owner + 0x3E0) as i32)
     {
         busy = true;
     }

@@ -1495,10 +1495,17 @@ pub unsafe fn fn_802dd47c(pool: usize, block: usize) {
 
     let mut inserted = block;
     if platform::read_u32(bin) == 0 {
-        // observed 0x802DD4A4..0x802DD4B4: empty bin, self-linked ring.
+        // observed 0x802DD4A4..0x802DD4B4 and 0x802DD58C..0x802DD594: the empty
+        // bin self-links and falls straight into the largest-block tail;
+        // 0x802DD5CC is the insert-arm only.
         platform::write_u32(bin, inserted as u32);
         platform::write_u32(inserted + 8, inserted as u32);
         platform::write_u32(inserted + 12, inserted as u32);
+        let head_size = platform::read_u32(inserted) & 0xFFFF_FFF8;
+        if platform::read_u32(pool + 8) < head_size {
+            platform::write_u32(pool + 8, head_size);
+        }
+        return;
     } else {
         // observed 0x802DD4B8..0x802DD4D0: insert at the head of the ring.
         let head = platform::read_u32(bin) as usize;

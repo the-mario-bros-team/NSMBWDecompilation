@@ -3682,19 +3682,20 @@ pub unsafe fn fn_80272c40(holder: usize, owner: usize) -> usize {
         return holder;
     }
 
+    // observed 0x80272C88..0x80272C98: the +0x08 slot is probed once on `*owner`;
+    // the walk then follows plain `lwz r3,0x0(r3)` links (0x80272CB0), and every
+    // later use (`*holder`, the +0x18 probe, `+0x274`) reads the original r30.
+    let vtable = platform::read_u32(chain) as usize;
+    let next_slot = platform::read_u32(vtable + 8) as usize;
+    let mut node = platform::call1(next_slot, chain as u32) as usize;
+
     let mut found = false;
-    loop {
-        let vtable = platform::read_u32(chain) as usize;
-        let next_slot = platform::read_u32(vtable + 8) as usize;
-        let node = platform::call1(next_slot, chain as u32) as usize;
+    while node != 0 {
         if node == SDA_R13_TRACK_SENTINEL {
             found = true;
             break;
         }
-        if node == 0 {
-            break;
-        }
-        chain = node;
+        node = platform::read_u32(node) as usize;
     }
 
     if found {

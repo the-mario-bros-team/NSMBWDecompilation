@@ -118,11 +118,14 @@ pub unsafe fn fn_800bc4c0(value: f32, this: usize) {
 /// the export, so the object pointer is passed explicitly as [`fn_800bc4c0`]
 /// requires.
 pub unsafe fn fn_800bc5a0(first: f64, second: f64, this: usize) {
+    // observed 0x800BC5A0..0x800BC5C0: `fdivs` / `fmuls` / `fsubs` / `fmuls` are all
+    // single-precision operations, not f64 rounded once at the store.
+    let (first, second) = (first as f32, second as f32);
     let ratio = first / second;
     let base = read_f32(this + 0xc0);
-    write_f32(this + 0xc4, base * ratio as f32);
-    write_f32(this + 0xc8, base * (-first - second) as f32);
-    fn_800bc4c0(ratio as f32, this);
+    write_f32(this + 0xc4, base * ratio);
+    write_f32(this + 0xc8, base * (-first - second));
+    fn_800bc4c0(ratio, this);
 }
 
 // ---------------------------------------------------------------------------
