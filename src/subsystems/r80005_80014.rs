@@ -1032,3 +1032,186 @@ pub unsafe fn fn_80012450() {}
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
 pub unsafe fn fn_800124a0() {}
+
+// ---------------------------------------------------------------------------
+// 0x8000F030 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Registers a looked-up model with four SDA lists and then writes one value
+/// into every node of the model's node collection.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000F030`.
+/// - Address: `0x8000F030`, extent `188` bytes, ending at the `bclr 20,0` at
+///   `0x8000F0E8`; the next word is zero and `0x8000F0F0` is the sibling
+///   suffix builder.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `bl 0x80168400` with `r3 = this` stores its result at
+///   `r1+0x0C`; four `bl 0x80164C50` calls pass `r13-0x7F58`, `-0x7F50`,
+///   `-0x7F48`, `-0x7F40` plus `this` and `arg`; the loop calls
+///   `0x8023B860(handle, i)`, follows the element's `+0x3C` relative offset
+///   plus `0x20`, and calls `0x8023D120(node, 2)` while
+///   `i < 0x8023B8C0(handle)`.
+///
+/// # Arguments
+/// * `this` - model holder passed to `0x80168400` and to the four SDA calls.
+/// * `arg` - second argument of the four `0x80164C50` registrations.
+///
+/// # Returns
+/// Nothing; the epilogue returns the last callee's `r3`, which callers ignore.
+///
+/// # Confidence
+/// medium - every call target, SDA offset and the `+0x3C`/`+0x20` arithmetic
+/// is literal; the roles of the four SDA lists and of `0x8023D120`'s `2` are
+/// inferred from the sibling `fn_8000f0f0`.
+pub unsafe fn fn_8000f030(this: u32, arg: u32) {
+    let model = platform::call1(0x8016_8400, this);
+    let mut handle = platform::GuestLocal::at_frame(0x0C, model);
+    platform::call3(0x8016_4C50, 0x8042_7728, this, arg);
+    platform::call3(0x8016_4C50, 0x8042_7730, this, arg);
+    platform::call3(0x8016_4C50, 0x8042_7738, this, arg);
+    platform::call3(0x8016_4C50, 0x8042_7740, this, arg);
+    let mut index = 0u32;
+    loop {
+        let count = platform::call1(0x8023_B8C0, handle.as_mut_ptr() as u32);
+        if index >= count {
+            break;
+        }
+        let element = platform::call2(0x8023_B860, handle.as_mut_ptr() as u32, index);
+        let rel = platform::read_u32(element as usize + 0x3C);
+        let node = if rel != 0 {
+            element.wrapping_add(rel)
+        } else {
+            0
+        }
+        .wrapping_add(0x20);
+        let mut slot = platform::GuestLocal::at_frame(0x08, node);
+        platform::call2(0x8023_D120, slot.as_mut_ptr() as u32, 2);
+        index += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8000F1B0 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Three-character suffix builder: the same collection walk as
+/// [`fn_8000f0f0`](crate::framework::d3d::fn_8000f0f0), but it writes through
+/// `0x8023D520`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000F1B0` (the two-character
+///   sibling `0x8000F0F0` is tabled and already reconstructed).
+/// - Address: `0x8000F1B0`, extent `180` bytes, ending at the `bclr 20,0` at
+///   `0x8000F260`; zero words precede `0x8000F270`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `i = 0`; while `i < 0x8023B8C0(handle)` it calls
+///   `0x8023B860(handle, i)`, resolves `+0x3C` relative plus `0x20`, loads
+///   `*source` into `r1+0x08`, calls `0x8023D520(node, param, &word)` and
+///   `0x8023CA80(node, 0)`.
+///
+/// # Arguments
+/// * `handle` - node-collection handle (`r3`), re-read by the count call.
+/// * `param` - selector forwarded to `0x8023D520` (`r4`).
+/// * `source` - readable pointer whose word is copied into the argument block
+///   on every iteration (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the body is instruction-for-instruction the tabled sibling
+/// `0x8000F0F0` with only the writer (`0x8023D520` instead of `0x8023D3C0`)
+/// changed, so the argument order follows the reconstructed sibling.
+pub unsafe fn fn_8000f1b0(handle: u32, param: u32, source: u32) {
+    let mut index = 0u32;
+    loop {
+        let count = platform::call1(0x8023_B8C0, handle);
+        if index >= count {
+            break;
+        }
+        let element = platform::call2(0x8023_B860, handle, index);
+        let rel = platform::read_u32(element as usize + 0x3C);
+        let node = if rel != 0 {
+            element.wrapping_add(rel)
+        } else {
+            0
+        }
+        .wrapping_add(0x20);
+        let mut slot = platform::GuestLocal::at_frame(0x0C, node);
+        let mut point = platform::GuestLocal::at_frame(0x08, platform::read_u32(source as usize));
+        platform::call3(
+            0x8023_D520,
+            slot.as_mut_ptr() as u32,
+            param,
+            point.as_mut_ptr() as u32,
+        );
+        platform::call2(0x8023_CA80, slot.as_mut_ptr() as u32, 0);
+        index += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800125C0 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Rebinds a model when the requested id changes, stopping two collection
+/// slots and restoring the manager's "enabled" bit.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800125C0`.
+/// - Address: `0x800125C0`, extent `212` bytes, ending at the `bclr 20,0` at
+///   `0x80012694`; zero words follow.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: returns immediately when `[this+0x40C] == id`; otherwise
+///   `0x800F9840(id)` is stored at `+0x410`, `id` at `+0x40C`, then
+///   `0x80010B50(this, arg)` and (unless `arg == 1`) `0x80010DD0(this)`.
+///   The tail clears bit 0 of `[[this+0x3EC]+0xBB]` and calls
+///   `0x8008F000(global+8, i, [this+0x408] & 0xFF, id & 0xFF)` for `i = 0,1`;
+///   a non-zero result sets bit 0 and stops the loop.
+///
+/// # Arguments
+/// * `this` - object owning the `+0x3EC`/`+0x408`/`+0x40C`/`+0x410` fields.
+/// * `id` - requested model id (`r4`).
+/// * `arg` - mode word (`r5`); `1` suppresses the second setup call.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every load, store, mask and call target is literal; the model and
+/// manager roles are inferred from the field layout.
+pub unsafe fn fn_800125c0(this: u32, id: u32, arg: u32) {
+    if platform::read_u32(this as usize + 0x40C) == id {
+        return;
+    }
+    let handle = platform::call1(0x800F_9840, id);
+    platform::write_u32(this as usize + 0x410, handle);
+    platform::write_u32(this as usize + 0x40C, id);
+    platform::call2(0x8001_0B50, this, arg);
+    if arg != 1 {
+        platform::call1(0x8001_0DD0, this);
+    }
+    let manager = platform::read_u32(this as usize + 0x3EC);
+    let pattern = platform::read_u32(this as usize + 0x408) & 0xFF;
+    let base = platform::read_u32(0x8042_9F7C).wrapping_add(8);
+    platform::write_u8(
+        manager as usize + 0xBB,
+        platform::read_u8(manager as usize + 0xBB) & 0xFE,
+    );
+    let mut i = 0u32;
+    while i < 2 {
+        if platform::call4(0x8008_F000, base, i, pattern, id & 0xFF) != 0 {
+            let current = platform::read_u32(this as usize + 0x3EC);
+            platform::write_u8(
+                current as usize + 0xBB,
+                (platform::read_u8(current as usize + 0xBB) & 0xFE) | 1,
+            );
+            break;
+        }
+        i += 1;
+    }
+}

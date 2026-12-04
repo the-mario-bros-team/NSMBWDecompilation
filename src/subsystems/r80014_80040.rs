@@ -2696,3 +2696,376 @@ pub unsafe fn fn_80026130() {}
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
 pub unsafe fn fn_80026d90() {}
+
+// ---------------------------------------------------------------------------
+// 0x80014A30 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Builds a surface from the half-size fields of the current scene record and
+/// attaches it to an object.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80014A30`.
+/// - Address: `0x80014A30`, extent `148` bytes, ending at the `bclr 20,0` at
+///   `0x80014AC4`; zero words follow.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `[r13-0x5200]` dereferences to a record whose `+0x04`/`+0x06`
+///   halfwords are shifted right by one; `0x802D3700(width, height, 6)`'s
+///   result is stored at `this+0x08`; `0x80007510(this, arg2, 0)` follows, then
+///   `0x80257640([this+0x04], arg3)` and `0x80257670([this+0x04], arg4)`.
+///
+/// # Arguments
+/// * `this` - object receiving the surface at `+0x08` (`r3`).
+/// * `arg2` - second argument of `0x80007510` (`r4`).
+/// * `arg3` - forwarded to `0x80257640` (`r5`).
+/// * `arg4` - forwarded to `0x80257670` (`r6`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the shift, both field offsets, the literal `6` and all four call
+/// targets are observed; the scene-record and surface roles are inferred.
+pub unsafe fn fn_80014a30(this: u32, arg2: u32, arg3: u32, arg4: u32) {
+    let record = platform::read_u32(platform::read_u32(0x8042_A480) as usize);
+    let width = platform::read_u16(record as usize + 0x04) >> 1;
+    let height = platform::read_u16(record as usize + 0x06) >> 1;
+    let surface = platform::call3(0x802D_3700, width as u32, height as u32, 6);
+    platform::write_u32(this as usize + 0x08, surface);
+    platform::call3(0x8000_7510, this, arg2, 0);
+    let object = platform::read_u32(this as usize + 0x04);
+    platform::call2(0x8025_7640, object, arg3);
+    let object = platform::read_u32(this as usize + 0x04);
+    platform::call2(0x8025_7670, object, arg4);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80015E30 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Empty element-constructor callback of a 12-byte record array.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80015E30`.
+/// - Address: `0x80015E30`, extent `4` bytes, the single `blr` at
+///   `0x80015E30`; the preceding word is zero and the next word is zero.
+/// - Table: none - no data word in `main.dol` points at it; it is passed as
+///   the element constructor to `0x802DC9A0` by `0x800FDA50` (see
+///   `crate::ui::hud::FN_80015E30`), so the original builds the pointer in code.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no argument register is
+///   read, so the record bytes are left as the caller wrote them.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, and two independent semantic
+/// reconstructions already name `0x80015E30` as the no-op record constructor.
+pub unsafe fn fn_80015e30() {}
+
+// ---------------------------------------------------------------------------
+// 0x8001CD20 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Releases four handlers registered on a global manager.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001CD20`.
+/// - Address: `0x8001CD20`, extent `136` bytes, ending at the `bclr 20,0` at
+///   `0x8001CDA8`; zero words follow.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `[r13-0x56D0]` is the manager; when non-null,
+///   `0x800CEB80(manager)` runs and a four-step loop reads
+///   `slot = [0x80354E60 + i*4]`, `handler = [0x80354E90 + slot*4]`, then
+///   calls `0x800CE940(manager, handler, i)`.
+///
+/// # Arguments
+/// None; every input comes from the SDA pointer and the two literal tables.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the tables, index scaling and call targets are literal; the
+/// manager/handler roles follow from the release call shape.
+pub unsafe fn fn_8001cd20() {
+    let manager = platform::read_u32(0x8042_9FB0);
+    if manager == 0 {
+        return;
+    }
+    platform::call1(0x800C_EB80, manager);
+    let mut i = 0u32;
+    while i < 4 {
+        let slot = platform::read_u32(0x8035_4E60 + i as usize * 4);
+        let handler = platform::read_u32(0x8035_4E90 + slot as usize * 4);
+        platform::call3(0x800C_E940, manager, handler, i);
+        i += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8001DDB0 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Dispatches a two-object interaction by the second object's `+0x38C` state.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001DDB0`.
+/// - Address: `0x8001DDB0`, extent `416` bytes, ending at the `bclr 20,0` at
+///   `0x8001DF50`; zero words follow.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `inner_this = [this+4]`, `inner_other = [other+4]`; state `1`
+///   tries `0x8001E0B0(inner_this, this, other)` and otherwise
+///   `vtable[+0x3F0]` plus `0x8001E850`; state `2` gates on
+///   `vtable[+0x6C]`'s first byte `< 4` and `other+0x2D != 0x0F`, then the same
+///   pair with `0x8001E100`; any other state tests `other+0x2D` for `9`
+///   (`vtable[+0x15C]` on `inner_this`) and `0x13` (`vtable[+0x160]` with
+///   `other`). Every success sets bit 1 of `this+0xA1`.
+///
+/// # Arguments
+/// * `this` - dispatcher object (`r3`), its `+4` is used as the first actor.
+/// * `other` - actor object (`r4`), its `+4` is used as the second actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - all state tests, masks, offsets and call targets are literal; the
+/// actor/interface roles are inferred from the `+0x60` vtable and `+0x38C`
+/// state byte.
+pub unsafe fn fn_8001ddb0(this: u32, other: u32) {
+    let inner_other = platform::read_u32(other as usize + 0x04);
+    let inner_this = platform::read_u32(this as usize + 0x04);
+    let state = platform::read_u8(inner_other as usize + 0x38C);
+    if state == 1 {
+        if platform::call3(0x8001_E0B0, inner_this, this, other) != 0 {
+            platform::write_u8(this as usize + 0xA1, platform::read_u8(this as usize + 0xA1) | 2);
+        } else {
+            let vt = platform::read_u32(inner_other as usize + 0x60) as usize;
+            let method = platform::read_u32(vt + 0x3F0) as usize;
+            if platform::call1(method, inner_other) == 0 {
+                platform::call2(0x8001_E850, inner_this, inner_other);
+            }
+        }
+        return;
+    }
+    if state == 2 {
+        let vt = platform::read_u32(inner_other as usize + 0x60) as usize;
+        let method = platform::read_u32(vt + 0x6C) as usize;
+        let kind = platform::call1(method, inner_other);
+        if platform::read_u8(kind as usize) >= 4 || platform::read_u8(other as usize + 0x2D) == 0x0F {
+            return;
+        }
+        if platform::call3(0x8001_E100, inner_this, this, other) != 0 {
+            platform::write_u8(this as usize + 0xA1, platform::read_u8(this as usize + 0xA1) | 2);
+        } else {
+            let vt = platform::read_u32(inner_other as usize + 0x60) as usize;
+            let method = platform::read_u32(vt + 0x3F0) as usize;
+            if platform::call1(method, inner_other) == 0 {
+                platform::call2(0x8001_E850, inner_this, inner_other);
+            }
+        }
+        return;
+    }
+    if platform::read_u8(other as usize + 0x2D) == 9 {
+        let vt = platform::read_u32(inner_this as usize + 0x60) as usize;
+        let method = platform::read_u32(vt + 0x15C) as usize;
+        if platform::call1(method, inner_this) != 0 {
+            platform::write_u8(this as usize + 0xA1, platform::read_u8(this as usize + 0xA1) | 2);
+        }
+    }
+    if platform::read_u8(other as usize + 0x2D) == 0x13 {
+        let vt = platform::read_u32(inner_this as usize + 0x60) as usize;
+        let method = platform::read_u32(vt + 0x160) as usize;
+        if platform::call2(method, inner_this, other) != 0 {
+            platform::write_u8(this as usize + 0xA1, platform::read_u8(this as usize + 0xA1) | 2);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80020D60 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Applies a script event to an actor and records the resulting controller
+/// flags.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80020D60`.
+/// - Address: `0x80020D60`, extent `264` bytes, ending at the `bclr 20,0` at
+///   `0x80020E68`; zero words follow.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: only states `1`/`2` of `[actor+0x38C]` proceed; when
+///   `[this+0x689] == 0` and `[this+0x660] != 0`, `0x80056CF0(actor, 28/31)`
+///   sets bit 0 of `[this+0x68A]`; `vtable[+0x6C]` supplies a signed index and
+///   a byte stored at `this+index+0x668` plus a `1` at `+0x685`; a second
+///   `0x80056CF0` pair stores `2` at `[this+0x680]`; finally
+///   `0x80020910(this, actor)` always runs.
+///
+/// # Arguments
+/// * `this` - manager whose flags live at `+0x660`..`+0x68A` (`r3`).
+/// * `actor` - actor receiving the event, nullable (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the state tests, signed index, masks and every call target are
+/// literal; the meaning of the two `0x80056CF0` probes is inferred.
+pub unsafe fn fn_80020d60(this: u32, actor: u32) {
+    let state = platform::read_u8(actor as usize + 0x38C);
+    if (state == 1 || state == 2) && actor != 0 {
+        if platform::read_u8(this as usize + 0x689) == 0
+            && platform::read_u16(this as usize + 0x660) != 0
+        {
+            let first = platform::call2(0x8005_6CF0, actor, 28);
+            let second = if first == 0 {
+                platform::call2(0x8005_6CF0, actor, 31)
+            } else {
+                0
+            };
+            if first != 0 || second != 0 {
+                platform::write_u8(
+                    this as usize + 0x68A,
+                    platform::read_u8(this as usize + 0x68A) | 1,
+                );
+            }
+        }
+        let vt = platform::read_u32(actor as usize + 0x60) as usize;
+        let method = platform::read_u32(vt + 0x6C) as usize;
+        let kind = platform::call1(method, actor);
+        let byte = platform::read_u8(kind as usize);
+        let index = byte as i8 as i32;
+        if index != -1 {
+            let dest = this.wrapping_add(index as u32);
+            platform::write_u8(dest as usize + 0x668, byte);
+            platform::write_u8(dest as usize + 0x685, 1);
+        }
+        let first = platform::call2(0x8005_6CF0, actor, 28);
+        let second = if first == 0 {
+            platform::call2(0x8005_6CF0, actor, 31)
+        } else {
+            0
+        };
+        if first != 0 || second != 0 {
+            platform::write_u8(this as usize + 0x680, 2);
+        }
+    }
+    platform::call2(0x8002_0910, this, actor);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80021010 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Routes one input event by the manager's `+0x60C` flags or the actor's state.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80021010`.
+/// - Address: `0x80021010`, extent `212` bytes, ending at the `bclr 20,0` at
+///   `0x800210E4`; zero words follow.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start. A
+///   `b 0x80021010` thunk at `0x800210F0` also targets it.
+/// - Observed: `flags = [this+0x60C]`; if `flags & 0x28` is set, a set bit
+///   `0x10` stores `1` at `this+0x64C`, then `0x80020ED0(this, actor, arg)`
+///   runs. Otherwise states `1`/`2` of `[actor+0x38C]` read `vtable[+0x6C]`,
+///   and a signed byte other than `-1` stores `arg+1` at `this+index+0x681`
+///   and the byte at `+0x670`; other states call `0x80020F40` and, on a zero
+///   result, `0x80021100`.
+///
+/// # Arguments
+/// * `this` - manager owning the `+0x60C`/`+0x64C` flags (`r3`).
+/// * `actor` - actor whose state byte is read (`r4`).
+/// * `arg` - event value (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - all masks, offsets, signed-byte conversion and call targets are
+/// literal; the flag meanings are inferred.
+pub unsafe fn fn_80021010(this: u32, actor: u32, arg: u32) {
+    let flags = platform::read_u32(this as usize + 0x60C);
+    if flags & 0x28 != 0 {
+        if flags & 0x10 != 0 {
+            platform::write_u32(this as usize + 0x64C, 1);
+        }
+        platform::call3(0x8002_0ED0, this, actor, arg);
+        return;
+    }
+    let state = platform::read_u8(actor as usize + 0x38C);
+    if state == 1 || state == 2 {
+        let vt = platform::read_u32(actor as usize + 0x60) as usize;
+        let method = platform::read_u32(vt + 0x6C) as usize;
+        let kind = platform::call1(method, actor);
+        let byte = platform::read_u8(kind as usize);
+        let index = byte as i8 as i32;
+        if index != -1 {
+            let dest = this.wrapping_add(index as u32);
+            platform::write_u8(dest as usize + 0x681, arg.wrapping_add(1) as u8);
+            platform::write_u8(dest as usize + 0x670, byte);
+        }
+    } else if platform::call3(0x8002_0F40, this, actor, arg) == 0 {
+        platform::call3(0x8002_1100, this, actor, arg);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80021140 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// First empty pad callback of the three-entry pad table.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80021140`.
+/// - Address: `0x80021140`, extent `4` bytes, the single `blr` at
+///   `0x80021140`; three zero words precede and three follow.
+/// - Table: none - no data word in `main.dol` points at it; the sibling
+///   `0x80021150` and the `0x80021160` thunk are named together in
+///   `crate::game::enemies` as the pad callbacks, so the pointers are built in
+///   code.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the body is exactly one `blr` and a semantic reconstruction already
+/// names it a pad callback.
+pub unsafe fn fn_80021140() {}
+
+// ---------------------------------------------------------------------------
+// 0x80021150 - refslice r01 (unreferenced .text prologue)
+// ---------------------------------------------------------------------------
+
+/// Second empty pad callback of the three-entry pad table.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80021150`.
+/// - Address: `0x80021150`, extent `4` bytes, the single `blr` at
+///   `0x80021150`; three zero words precede and three follow.
+/// - Table: none - no data word in `main.dol` points at it; named with
+///   `0x80021140`/`0x80021160` in `crate::game::enemies` as the pad callbacks.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the body is exactly one `blr` and a semantic reconstruction already
+/// names it a pad callback.
+pub unsafe fn fn_80021150() {}
