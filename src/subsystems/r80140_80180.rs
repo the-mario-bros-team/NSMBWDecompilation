@@ -77,7 +77,9 @@
 //! leaf slice: one four-byte `blr` leaf at `0x8014ABF0`
 //! (`work/phase15/lane-P32.md`). Lane P48 adds the `r14` unreferenced starts in
 //! this range: `0x8017E0C0` and the two empty leaves `0x80172DD0`/`0x8017391C`
-//! (`work/phase15/lane-P48.md`).
+//! (`work/phase15/lane-P48.md`). Lane P94 adds ten starts from the deferred
+//! pool `work/phase15/deferred/d05.tsv` between `0x8014A410` and `0x80169A30`
+//! (`work/phase15/lane-P94.md`).
 
 use crate::platform::{
     self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
@@ -4841,4 +4843,564 @@ pub unsafe fn fn_80170b40(this: u32, angle: u32) {
 /// medium - the word is a lone `blr` in alignment padding after a tail
 /// branch, so it may be reached only through a computed pointer.
 pub unsafe fn fn_80170938() {}
+
+// ===========================================================================
+// Lane P94 (deferred slice `work/phase15/deferred/d05.tsv`) - ten starts in
+// `0x8014A410..0x80169A30`
+// ===========================================================================
+//
+// The deferred pool holds starts that an earlier lane report mentioned and
+// that were still bodyless. Every extent below is a recursive-descent
+// measurement on `work/dol/main.elf`; each start is a standard `stwu` and the
+// word before it is zero.
+
+// ---------------------------------------------------------------------------
+// 0x8014A410 - walk five +0x30 links testing virtual slot +0x0C
+// ---------------------------------------------------------------------------
+
+/// Walks up to five `+0x30` links, stopping at the first whose virtual slot
+/// `+0x0C` reports non-zero, then runs the `+0x30` fallback and `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8014A410`; reached from the
+///   data word at `0x803265D4`.
+/// - Address: `0x8014A410`, extent 220 bytes, ending at the `bclr 20,0` at
+///   `0x8014A4E8`; one zero word follows.
+/// - Table: single data word at `0x803265D4` (no `functions.tsv` run base).
+/// - Observed: `lwz r3,0x30(r31)`; `lwz r12,0x0(r3)` /
+///   `lwz r12,0x0C(r12)` / `mtctr` / `bcctr`; `cmpi r3,0` + `bne` leave the
+///   parent in `r31`; `lwz r31,0x30(r31)` descends. That pair repeats five
+///   times (`0x8014A444`, `0x8014A464`, `0x8014A484`, `0x8014A4A4`). After the
+///   fifth zero test, `lwz r3,0x30(r31)` + `bl 0x8014A4F0` replaces `r31`
+///   with the result; finally `mr r3,r31` + `bl 0x8015F930`.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` chain (r3).
+///
+/// # Returns
+/// Nothing; the result of the final `0x8015F930` call is ignored.
+///
+/// # Confidence
+/// medium - the five unrolled tests, the `+0x30` descent, the `+0x0C` virtual
+/// call, the `0x8014A4F0` fallback and the final `0x8015F930` are literal; the
+/// interfaces behind `+0x0C` and `0x8014A4F0` are unnamed.
+pub unsafe fn fn_8014a410(this: u32) {
+    let mut node = this;
+    let mut matched = false;
+    for _ in 0..5 {
+        let child = read_u32(node as usize + 0x30);
+        let vtable = read_u32(child as usize);
+        let test = read_u32(vtable as usize + 0x0C) as usize;
+        if platform::call1(test, child) != 0 {
+            matched = true;
+            break;
+        }
+        node = child;
+    }
+    if !matched {
+        let child = read_u32(node as usize + 0x30);
+        node = platform::call1(0x8014_A4F0, child);
+    }
+    platform::call1(0x8015_F930, node);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80163300 - remove the list nodes whose +0x0C key is below `key`
+// ---------------------------------------------------------------------------
+
+/// Walks the list at `0x80377AB0` and runs the `+0x0C` virtual method on every
+/// node whose key byte at `+0x0C` is below `key`, stopping at the first key
+/// that is not below it.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80163300`; the preceding
+///   word is zero and no data word names the start.
+/// - Address: `0x80163300`, extent 136 bytes, ending at the `bclr 20,0` at
+///   `0x80163384`; one zero word follows.
+/// - Table: none - no data word in `main.dol` points at `0x80163300`
+///   (deferred pool).
+/// - Observed: `li r4,0`; `lis r31,0x8037` / `addi r3,r31,31408`
+///   (`0x80377AB0`); `bl 0x80228FF0` starts the walk. The loop loads
+///   `lbz r0,0x0C(node)`, `cmpl r0,r29`, and `bc 4,0` leaves when
+///   `key_byte >= key`; otherwise `lwz r12,0(r30)` / `lwz r12,0x0C(r12)` /
+///   `bcctr` runs the virtual method, then `bl 0x80228FF0(list, node)` yields
+///   the next node.
+///
+/// # Arguments
+/// * `key` - lower bound compared unsigned with the `+0x0C` byte (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the compare polarity, the `+0x0C` virtual slot and both
+/// `0x80228FF0` calls are literal; that helper's role as the list successor is
+/// inferred from its `(list, node)` shape.
+pub unsafe fn fn_80163300(key: u32) {
+    let mut node = platform::call2(0x8022_8FF0, 0x8037_7AB0, 0);
+    while node != 0 {
+        if read_u8(node as usize + 0x0C) as u32 >= key {
+            break;
+        }
+        let vtable = read_u32(node as usize);
+        platform::call1(read_u32(vtable as usize + 0x0C) as usize, node);
+        node = platform::call2(0x8022_8FF0, 0x8037_7AB0, node);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80163420 - remove the list nodes whose +0x0C key is in `[lower, upper]`
+// ---------------------------------------------------------------------------
+
+/// Walks the list at `0x80377AB0` and runs the `+0x0C` virtual method on every
+/// node whose key byte at `+0x0C` lies in the inclusive range
+/// `lower..=upper`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80163420`; the preceding
+///   word is zero and no data word names the start.
+/// - Address: `0x80163420`, extent 156 bytes, ending at the `bclr 20,0` at
+///   `0x801634B8`; one zero word follows.
+/// - Table: none - no data word in `main.dol` points at `0x80163420`
+///   (deferred pool).
+/// - Observed: the same `0x80377AB0` walk with `0x80228FF0`. The loop loads
+///   `lbz r0,0x0C(node)`, compares with `r29` (the r4 argument) and
+///   `bc 12,1` leaves when `key_byte > upper`; it compares with `r28` (the r3
+///   argument) and `bc 12,0` skips the virtual call when
+///   `key_byte < lower`; otherwise `lwz r12,0(r30)` / `lwz r12,0x0C(r12)` /
+///   `bcctr` runs it.
+///
+/// # Arguments
+/// * `lower` - inclusive lower bound (r3).
+/// * `upper` - inclusive upper bound (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - both compare polarities, the `+0x0C` virtual slot and the
+/// `0x80228FF0` walk are literal; the successor role of the helper is
+/// inferred.
+pub unsafe fn fn_80163420(lower: u32, upper: u32) {
+    let mut node = platform::call2(0x8022_8FF0, 0x8037_7AB0, 0);
+    while node != 0 {
+        let key = read_u8(node as usize + 0x0C) as u32;
+        if key > upper {
+            break;
+        }
+        if key >= lower {
+            let vtable = read_u32(node as usize);
+            platform::call1(read_u32(vtable as usize + 0x0C) as usize, node);
+        }
+        node = platform::call2(0x8022_8FF0, 0x8037_7AB0, node);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x801639A0 - build a translated identity matrix into +0x34..+0x60
+// ---------------------------------------------------------------------------
+
+/// Runs `0x80163A60`, builds an identity matrix at the original's `r1+0x18`
+/// translated by the `+0x88/+0x8C/+0x90` floats, copies its twelve words into
+/// `this+0x34..0x60`, then runs `0x80163A90`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801639A0`; reached from the
+///   data word at `0x803294D0`.
+/// - Address: `0x801639A0`, extent 192 bytes, ending at the `bclr 20,0` at
+///   `0x80163A5C`; the callee `0x80163A60` begins immediately after.
+/// - Table: single data word at `0x803294D0` (no `functions.tsv` run base).
+/// - Observed: `bl 0x80163A60(this)`; `addi r3,r1,0x18` + `bl 0x801C04D0`
+///   writes the identity matrix; `lfs f1,0x88(this)`, `lfs f2,0x8C(this)`,
+///   `lfs f3,0x90(this)` are passed with `r3 = r4 = r1+0x18` to
+///   `0x801C0C10` (copy then add the translation); the resulting twelve words
+///   at `r1+0x18..0x44` are copied to `this+0x34..0x60`; `bl 0x80163A90(this)`.
+///
+/// # Arguments
+/// * `this` - object receiving the matrix at `+0x34..0x60` (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every call, float source and copy is literal; `0x801C04D0` is the
+/// identity writer and `0x801C0C10` the source-to-destination translate build
+/// read from their own listings, while the meaning of the `+0x34` matrix is
+/// inferred.
+pub unsafe fn fn_801639a0(this: u32) {
+    platform::call1(0x8016_3A60, this);
+    let mut matrix = GuestLocal::at_frame_unwritten(0x18, [0u32; 12]);
+    platform::call1(0x801C_04D0, matrix.as_mut_ptr() as u32);
+    let translate = crate::platform::guest_fn!(0x801C_0C10, fn(f32, f32, f32, u32, u32) -> u32);
+    translate(
+        read_f32(this as usize + 0x88),
+        read_f32(this as usize + 0x8C),
+        read_f32(this as usize + 0x90),
+        matrix.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
+    );
+    let base = this as usize;
+    for i in 0..12u32 {
+        write_u32(
+            base + 0x34 + (i as usize) * 4,
+            read_u32(matrix.as_ptr() as usize + (i as usize) * 4),
+        );
+    }
+    platform::call1(0x8016_3A90, this);
+}
+
+// ---------------------------------------------------------------------------
+// 0x801648B0 - destroy one entry or the whole global array by index
+// ---------------------------------------------------------------------------
+
+/// Removes one entry of the global object array at `0x8042A3D4` when `index`
+/// is non-negative, or destroys and frees the whole array when it is negative;
+/// the `0x80164A40` tail then runs for every call.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801648B0`; the preceding
+///   word is zero and no data word names the start.
+/// - Address: `0x801648B0`, extent 224 bytes, ending at the `bclr 20,0` at
+///   `0x8016498C`; the next `stwu` function at `0x80164990` follows.
+/// - Table: none - no data word in `main.dol` points at `0x801648B0`
+///   (deferred pool).
+/// - Observed: `lwz r30,0xFFFFAD54(r13)` (`0x8042A3D4`); a null table skips
+///   everything. `rlwinm r31,r3,2,0,29` makes the slot and `lwzx r0,r30,r31`
+///   must be non-zero. `cmpi r3,0` + `bc 12,0` send a negative index to the
+///   loop arm: `lwz r0,0xFFFFAD50(r13)` (`0x8042A3D0`) is the count, every
+///   non-zero `[cursor]` gets virtual slot `+0x18` with `r4 = 1`, then the
+///   array is freed through `0x802B9280` and `0x8042A3D4` is cleared. The
+///   non-negative arm runs the same virtual call on `[table + index*4]` and
+///   stores zero there. Both arms reach `0x80164A40(index)`.
+///
+/// # Arguments
+/// * `index` - signed array index (r3); negative means "all entries".
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every compare, slot calculation, virtual slot, free and clear is
+/// literal; the array's element type and the meaning of `0x80164A40` are
+/// inferred.
+pub unsafe fn fn_801648b0(index: i32) {
+    let table = read_u32(0x8042_A3D4);
+    if table != 0 {
+        let slot = (index as u32) << 2;
+        let entry = read_u32(table as usize + slot as usize);
+        if entry != 0 {
+            if index < 0 {
+                let count = read_u32(0x8042_A3D0);
+                let mut cursor = table as usize;
+                let mut i = 0u32;
+                while i < count {
+                    let object = read_u32(cursor);
+                    if object != 0 {
+                        let vtable = read_u32(object as usize);
+                        platform::call2(
+                            read_u32(vtable as usize + 0x18) as usize,
+                            object,
+                            1,
+                        );
+                    }
+                    cursor += 4;
+                    i += 1;
+                }
+                platform::call1(0x802B_9280, table);
+                write_u32(0x8042_A3D4, 0);
+            } else {
+                let vtable = read_u32(entry as usize);
+                platform::call2(read_u32(vtable as usize + 0x18) as usize, entry, 1);
+                write_u32(table as usize + slot as usize, 0);
+            }
+        }
+    }
+    platform::call1(0x8016_4A40, index as u32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80164D60 - tear down one indexed entry with a copied matrix and flag
+// ---------------------------------------------------------------------------
+
+/// Copies the matrix behind `0x80164B30(index)` into the original's `r1+0x10`
+/// slot, calls virtual slot `+0x24` on the indexed global object with that
+/// matrix and the `0x80164B40` flag byte, then runs the `0x8042A3DC` and
+/// `0x80259110`/`90`/`80259280` teardown tails.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80164D60`; the preceding
+///   word is zero and no data word names the start.
+/// - Address: `0x80164D60`, extent 196 bytes, ending at the `bclr 20,0` at
+///   `0x80164E20`; one zero word follows.
+/// - Table: none - no data word in `main.dol` points at `0x80164D60`
+///   (deferred pool).
+/// - Observed: `lwz r4,0xFFFFAD54(r13)` (`0x8042A3D4`) and
+///   `lwzx r0,r4,r31` must both be non-zero. `bl 0x80164B30` leaves a pointer
+///   at `r1+8`; `0x802540B0(r1+8, r1+0x10)` copies the matrix behind it (its
+///   `0x801C0500` call writes twelve words). `bl 0x80164B40` supplies the low
+///   byte. The virtual call is `lwz r3,[table+index*4]`,
+///   `lwz r12,0x24(vtable)` with `r4 = r1+0x10`, `r5 = byte`,
+///   `r6 = [0x8042A3CC]`. The tail clears one `0x8042A3DC` slot through
+///   `0x802C6660` and calls `0x80259110`, `0x80259190`, `0x80259280` on
+///   `0x8042A3CC`.
+///
+/// # Arguments
+/// * `index` - array index (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every call, slot and offset is literal; the copied object is the
+/// matrix read by `0x802540B0` through `0x801C0500`, and the virtual slot
+/// `+0x24` interface is unnamed.
+pub unsafe fn fn_80164d60(index: i32) {
+    let table = read_u32(0x8042_A3D4);
+    let slot = ((index as u32) << 2) as usize;
+    if table != 0 && read_u32(table as usize + slot) != 0 {
+        let key = crate::platform::guest_fn!(0x8016_4B30, fn() -> u32)();
+        let key_slot = GuestLocal::at_frame(8, [key]);
+        let mut matrix = GuestLocal::at_frame_unwritten(0x10, [0u32; 12]);
+        platform::call2(
+            0x8025_40B0,
+            key_slot.as_ptr() as u32,
+            matrix.as_mut_ptr() as u32,
+        );
+        let flag = crate::platform::guest_fn!(0x8016_4B40, fn() -> u32)() as u8;
+        let object = read_u32(table as usize + slot);
+        let vtable = read_u32(object as usize);
+        platform::call4(
+            read_u32(vtable as usize + 0x24) as usize,
+            object,
+            matrix.as_mut_ptr() as u32,
+            flag as u32,
+            read_u32(0x8042_A3CC),
+        );
+    }
+    let pool = read_u32(0x8042_A3DC);
+    if pool != 0 {
+        let object = read_u32(pool as usize + slot);
+        if object != 0 {
+            platform::call2(0x802C_6660, object, read_u32(0x8042_A3CC));
+        }
+    }
+    platform::call1(0x8025_9110, read_u32(0x8042_A3CC));
+    platform::call1(0x8025_9190, read_u32(0x8042_A3CC));
+    platform::call1(0x8025_9280, read_u32(0x8042_A3CC));
+}
+
+// ---------------------------------------------------------------------------
+// 0x80165780 - forward to virtual slot +0x40 when +4 accepts the descriptor
+// ---------------------------------------------------------------------------
+
+/// If `[this+4]` accepts the descriptor `0x803086B4`, forwards `message` to
+/// its virtual slot `+0x40`; otherwise it forwards to the null pointer exactly
+/// as the original does.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80165780`; the preceding
+///   word is zero and no data word names the start.
+/// - Address: `0x80165780`, extent 160 bytes, ending at the `bclr 20,0` at
+///   `0x8016581C`; the next `stwu` function at `0x80165820` follows.
+/// - Table: none - no data word in `main.dol` points at `0x80165780`
+///   (deferred pool).
+/// - Observed: `lwz r31,4(this)`; when non-zero,
+///   `lis r4,0x8030` / `addi r4,r4,-31052` (`0x803086B4`) is stored at
+///   `r1+8` and `lwz r12,8(vtable)` / `bcctr` is called with `r4 = r1+8`;
+///   a non-zero result sets `r30 = 1`. `cmpi r30,0` then selects `r31` or
+///   zero, and `lwz r12,0x40(vtable)` / `bcctr` is called with `r4 = r29`.
+///
+/// # Arguments
+/// * `this` - object whose `+4` member is probed (r3).
+/// * `message` - word forwarded as the virtual call's `r4` (r4).
+///
+/// # Returns
+/// The virtual slot `+0x40` result in `r3`.
+///
+/// # Confidence
+/// medium - the descriptor, the `+8` probe and the `+0x40` forward are
+/// literal; the descriptor's meaning and the `message` type are inferred.
+pub unsafe fn fn_80165780(this: u32, message: u32) -> u32 {
+    let target = read_u32(this as usize + 4);
+    let mut supported = 0u32;
+    if target != 0 {
+        let descriptor = GuestLocal::new([0x8030_86B4u32]);
+        let vtable = read_u32(target as usize);
+        if platform::call2(
+            read_u32(vtable as usize + 0x08) as usize,
+            target,
+            descriptor.as_ptr() as u32,
+        ) != 0
+        {
+            supported = 1;
+        }
+    }
+    let chosen = if supported != 0 { target } else { 0 };
+    let vtable = read_u32(chosen as usize);
+    platform::call2(read_u32(vtable as usize + 0x40) as usize, chosen, message)
+}
+
+// ---------------------------------------------------------------------------
+// 0x801661D0 - call 0x80166280 for every child reported by +4
+// ---------------------------------------------------------------------------
+
+/// If `[this+4]` accepts descriptor `0x80308588`, walks the count at
+/// `chosen+0x18` and calls `0x80166280(this, index)` for each entry.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801661D0`; reached from the
+///   data word at `0x8032952C`.
+/// - Address: `0x801661D0`, extent 172 bytes, ending at the `bclr 20,0` at
+///   `0x80166278`; one zero word follows.
+/// - Table: single data word at `0x8032952C` (no `functions.tsv` run base).
+/// - Observed: `lwz r31,4(this)`; `lis r4,0x8030` / `addi r4,r4,-31352`
+///   (`0x80308588`) goes to `lwz r12,8(vtable)` / `bcctr` with `r4 = r1+8`;
+///   a non-zero result keeps `r31`, otherwise `li r31,0`.
+///   `lwz r30,0x18(r31)` is the count; the loop is `cmp r31,r30` +
+///   `bc 12,0` with `mr r3,r29` / `mr r4,r31` / `bl 0x80166280` and
+///   `addi r31,r31,1`.
+///
+/// # Arguments
+/// * `this` - object whose `+4` sub-object supplies the child count (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the descriptor probe, the `+0x18` count and the loop polarity are
+/// literal; the meaning of `0x80166280` and the child record are inferred.
+pub unsafe fn fn_801661d0(this: u32) {
+    let target = read_u32(this as usize + 4);
+    let mut supported = 0u32;
+    if target != 0 {
+        let descriptor = GuestLocal::new([0x8030_8588u32]);
+        let vtable = read_u32(target as usize);
+        if platform::call2(
+            read_u32(vtable as usize + 0x08) as usize,
+            target,
+            descriptor.as_ptr() as u32,
+        ) != 0
+        {
+            supported = 1;
+        }
+    }
+    let chosen = if supported != 0 { target } else { 0 };
+    let count = read_u32(chosen as usize + 0x18);
+    let mut index = 0u32;
+    while index < count {
+        platform::call2(0x8016_6280, this, index);
+        index += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80166DD0 - call 0x80166E80 for every child reported by +4
+// ---------------------------------------------------------------------------
+
+/// If `[this+4]` accepts descriptor `0x803085F0`, walks the count at
+/// `chosen+0x18` and calls `0x80166E80(this, index)` for each entry.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80166DD0`; reached from the
+///   data word at `0x8032955C`.
+/// - Address: `0x80166DD0`, extent 172 bytes, ending at the `bclr 20,0` at
+///   `0x80166E78`; one zero word follows.
+/// - Table: single data word at `0x8032955C` (no `functions.tsv` run base).
+/// - Observed: the same shape as `fn_801661d0` with the descriptor
+///   `lis r4,0x8030` / `addi r4,r4,-31248` (`0x803085F0`) and the per-entry
+///   call `bl 0x80166E80`; the count is `lwz r30,0x18(r31)` and the loop is
+///   `cmp r31,r30` + `bc 12,0`.
+///
+/// # Arguments
+/// * `this` - object whose `+4` sub-object supplies the child count (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the descriptor probe, the `+0x18` count and the loop polarity are
+/// literal; the meaning of `0x80166E80` and the child record are inferred.
+pub unsafe fn fn_80166dd0(this: u32) {
+    let target = read_u32(this as usize + 4);
+    let mut supported = 0u32;
+    if target != 0 {
+        let descriptor = GuestLocal::new([0x8030_85F0u32]);
+        let vtable = read_u32(target as usize);
+        if platform::call2(
+            read_u32(vtable as usize + 0x08) as usize,
+            target,
+            descriptor.as_ptr() as u32,
+        ) != 0
+        {
+            supported = 1;
+        }
+    }
+    let chosen = if supported != 0 { target } else { 0 };
+    let count = read_u32(chosen as usize + 0x18);
+    let mut index = 0u32;
+    while index < count {
+        platform::call2(0x8016_6E80, this, index);
+        index += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80169A30 - advance the +6 slot index modulo the handle's entry count
+// ---------------------------------------------------------------------------
+
+/// Reports the current `+6` index to the optional object at `[this+0x2C]`
+/// through virtual slot `+0x10`, then advances that halfword index modulo the
+/// entry count returned by `0x8023B360(handle)`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80169A30`; reached from the
+///   data word at `0x80329668`.
+/// - Address: `0x80169A30`, extent 144 bytes, ending at the `bclr 20,0` at
+///   `0x80169ABC`; the next `stwu` function at `0x80169AC0` follows.
+/// - Table: single data word at `0x80329668` (no `functions.tsv` run base).
+/// - Observed: `mr r7,r4`, `mr r30,r6`, `mr r29,r5`;
+///   `lwz r3,0x2C(this)` and `lhz r31,6(slot)`. When the object is non-zero,
+///   `lwz r0,0(handle)` is stored at `r1+8` and virtual slot `+0x10` is called
+///   with `r4 = index`, `r5 = r7` (the r4 argument), `r6 = r1+8`. Then
+///   `mr r3,r29` + `bl 0x8023B360` gives the count; `addi r4,r31,1`,
+///   `divwu`/`mullw`/`subf` compute `(index+1) % count`, and `sth` writes it
+///   back to `6(r30)`.
+///
+/// # Arguments
+/// * `this` - owner of the optional `+0x2C` reporter (r3).
+/// * `message` - word forwarded as the virtual call's `r5` (r4).
+/// * `handle` - container handle whose first word is passed and whose
+///   `0x8023B360` entry count bounds the index (r5).
+/// * `slot` - record whose `+6` halfword is the index (r6).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the virtual slot, the stack word, the modulo idiom and the store
+/// are literal; the handle/slot roles are inferred from their use. A zero
+/// entry count traps in the original `divwu`; the Rust arm returns zero there
+/// instead.
+pub unsafe fn fn_80169a30(this: u32, message: u32, handle: u32, slot: u32) {
+    let object = read_u32(this as usize + 0x2C);
+    let index = read_u16(slot as usize + 6);
+    if object != 0 {
+        let held = GuestLocal::at_frame(8, [read_u32(handle as usize)]);
+        let vtable = read_u32(object as usize);
+        platform::call4(
+            read_u32(vtable as usize + 0x10) as usize,
+            object,
+            index as u32,
+            message,
+            held.as_ptr() as u32,
+        );
+    }
+    let count = platform::call1(0x8023_B360, handle);
+    let next = if count != 0 {
+        ((index as u32) + 1) % count
+    } else {
+        0
+    };
+    write_u16(slot as usize + 6, next as u16);
+}
 

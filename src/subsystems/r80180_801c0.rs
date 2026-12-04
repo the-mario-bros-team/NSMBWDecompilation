@@ -2076,3 +2076,117 @@ pub unsafe fn fn_801a2ea0() {
     );
 }
 
+// ===========================================================================
+// Lane P95 (deferred slice `work/phase15/deferred/d06.tsv`) - two 452-byte
+// record formatters in `0x8018CEB0..0x8018FA30`
+// ===========================================================================
+//
+// Both bodies format one argument pair into a small buffer, copy the 0x60-byte
+// record at `this` onto the original's `r1+8` stack slot, run one of the two
+// record-update routines on the copy, and commit the returned `+0x2C`/`+0x30`
+// floats back. They differ only in the formatter and update addresses. Extents
+// were walked to each body's own `bclr 20,0` on `work/dol/main.elf`.
+
+// ---------------------------------------------------------------------------
+// 0x8018CEB0 - format `arg4`/`arg5`, update the record through 0x8018DA40
+// ---------------------------------------------------------------------------
+
+/// Formats `arg4`/`arg5` into a 256-byte buffer, updates a stack copy of the
+/// `0x60`-byte record through `0x8018DA40` and commits its two floats.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018CEB0`.
+/// - Address: `0x8018CEB0`, extent 452 bytes, ending at the `bclr 20,0` at
+///   `0x8018D070`.
+/// - Table: none - no data word names the address; `work/phase15/deferred/d06.tsv`
+///   lists it as a deferred start, and the preceding word is zero.
+/// - Observed: `[0x80378060]` selects the buffer (when zero, `stwux` reserves
+///   `[0x8032C938]` = `0x100` bytes and the buffer is `r1+8`);
+///   `bl 0x802E15DC(buffer, 0x100, arg4, arg5)` returns the formatted length;
+///   the body copies `this[0x00..0x60)` to `r1+8`; `bl 0x8018DA40(copy, buffer,
+///   length)` returns the update float; `0x80189E60`/`0x80189E50` read the
+///   copy's `+0x30`/`+0x2C`, `0x80189E00(this,low,high)` commits them, and
+///   `0x80188D90(copy,0)` releases the copy; the update float is returned.
+///
+/// # Arguments
+/// * `this` - the `0x60`-byte record (r3).
+/// * `arg4` - format/string argument forwarded to the formatter (r4).
+/// * `arg5` - value argument forwarded to the formatter (r5).
+///
+/// # Returns
+/// The `f32` returned by `0x8018DA40`.
+///
+/// # Confidence
+/// high - the buffer selection, `0x100` size, copy extent, all call targets and
+/// the committed fields are literal; only the two record methods' field names
+/// are inferred.
+pub unsafe fn fn_8018ceb0(this: u32, arg4: u32, arg5: u32) -> f32 {
+    lane_p95_formatted_record(0x802E_15DC, 0x8018_DA40, 0x8037_8060, this, arg4, arg5)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8018F870 - format `arg4`/`arg5`, update the record through 0x80190420
+// ---------------------------------------------------------------------------
+
+/// Twin of `0x8018CEB0`: same formatted-string/record-copy/commit shape, with
+/// the formatter `0x802E4390`, update `0x80190420` and buffer slot
+/// `0x80378068`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018F870`.
+/// - Address: `0x8018F870`, extent 452 bytes, ending at the `bclr 20,0` at
+///   `0x8018FA30`.
+/// - Table: none - no data word names the address; `work/phase15/deferred/d06.tsv`
+///   lists it as a deferred start, and the preceding word is zero.
+/// - Observed: identical shape to `0x8018CEB0`; the buffer comes from
+///   `[0x80378068]` (or `stwux` of `[0x8032C938]` = `0x100` bytes);
+///   `bl 0x802E4390(buffer, 0x100, arg4, arg5)`; the `this[0x00..0x60)` copy;
+///   `bl 0x80190420(copy, buffer, length)`; `0x80189E60`/`0x80189E50` read
+///   `+0x30`/`+0x2C`; `0x80189E00` commits them; `0x80188D90(copy,0)`.
+///
+/// # Arguments
+/// * `this` - the `0x60`-byte record (r3).
+/// * `arg4` - format/string argument forwarded to the formatter (r4).
+/// * `arg5` - value argument forwarded to the formatter (r5).
+///
+/// # Returns
+/// The `f32` returned by `0x80190420`.
+///
+/// # Confidence
+/// high - instruction-for-instruction the twin of `0x8018CEB0`; only the two
+/// helper addresses and the buffer slot differ.
+pub unsafe fn fn_8018f870(this: u32, arg4: u32, arg5: u32) -> f32 {
+    lane_p95_formatted_record(0x802E_4390, 0x8019_0420, 0x8037_8068, this, arg4, arg5)
+}
+
+/// Shared body of `0x8018CEB0`/`0x8018F870`.
+unsafe fn lane_p95_formatted_record(
+    formatter: usize,
+    update: usize,
+    buffer_slot: usize,
+    this: u32,
+    arg4: u32,
+    arg5: u32,
+) -> f32 {
+    let scratch = GuestLocal::new([0u8; 0x100]);
+    let stored = read_u32(buffer_slot);
+    let buffer = if stored != 0 {
+        stored
+    } else {
+        scratch.as_ptr() as u32
+    };
+    let size = read_u32(0x8032_C938);
+    let length = platform::guest_fn!(formatter, fn(u32, u32, u32, u32) -> u32)(
+        buffer, size, arg4, arg5,
+    );
+    let record = GuestLocal::at_frame(8, [0u32; 24]);
+    let copy = record.as_ptr() as u32;
+    lane_p48_copy_record(copy as usize, this);
+    let result = platform::guest_fn!(update, fn(u32, u32, u32) -> f32)(copy, buffer, length);
+    let high = platform::guest_fn!(0x8018_9E60, fn(u32) -> f32)(copy);
+    let low = platform::guest_fn!(0x8018_9E50, fn(u32) -> f32)(copy);
+    platform::guest_fn!(0x8018_9E00, fn(u32, f32, f32))(this, low, high);
+    platform::call2(0x8018_8D90, copy, 0);
+    result
+}
+

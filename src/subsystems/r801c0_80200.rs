@@ -25,7 +25,7 @@
 //! `docs/COVERAGE_r801c0_80200.md` and `ledger/agents/r801c0_80200.csv`.
 
 use crate::platform::{
-    self, read_u8, read_u32, write_f32, write_u8, write_u32, GuestLocal,
+    self, read_u8, read_u16, read_u32, write_f32, write_u8, write_u32, GuestLocal,
 };
 
 // ===========================================================================
@@ -744,3 +744,127 @@ pub unsafe fn fn_801f5250() {}
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
 pub unsafe fn fn_801f6a38() {}
+
+// ===========================================================================
+// Lane P95 (deferred slice `work/phase15/deferred/d06.tsv`) - 0x801FEEC0
+// ===========================================================================
+//
+// A 356-byte event dispatcher with two tag arms (`11`/`12`), a debug default,
+// and a final virtual dispatch through `0x803D1948+0x224`. The extent was
+// walked to the body's own `bclr 20,0`; the preceding word is the tail
+// `bcctr 20,0` at `0x801FEEC4`.
+
+// ---------------------------------------------------------------------------
+// 0x801FEEC0 - route a decoded event record by its `+0x10` tag
+// ---------------------------------------------------------------------------
+
+/// Routes one event record: tags `11` and `12` update the parser/decode state
+/// and dispatch the record through the global handler at `0x803D1948+0x224`;
+/// every other tag only dispatches.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801FEEC0`.
+/// - Address: `0x801FEEC0`, extent 356 bytes, ending at the `bclr 20,0` at
+///   `0x801FF020`; the preceding word is the tail `bcctr 20,0` at
+///   `0x801FEEC4`.
+/// - Table: none - no data word names the address; `work/phase15/deferred/d06.tsv`
+///   lists it as a deferred start.
+/// - Observed: `lhz tag,[record+0x10]`; `tag == 12` runs the `this+8` parse
+///   path (`0x801FA3A4`, then `0x80210100(byte)` and `0x80200000(this)` when
+///   `[this+0x1C] != 3`); `tag == 11` runs the `record+8` parse path
+///   (`0x801FA3A4`, then either `0x8020FF70(record+8, u16[record+0xE], r1+8)`
+///   and, when its byte result is zero, `0x80200080(this, byte, u16[record+0xE],
+///   0, u8[record+0x12], u8[record+0x13])` plus the `0x803D1948+0x214+byte`
+///   store, or records the `[this+0x16]` marker); other tags check
+///   `u8[0x8042AB98]` against `5` and call `0x801F9D10(1284, 0x80347AD0)`.
+///   Both arms then call `0x80200190`; the final dispatch loads
+///   `[0x803D1948+0x224]` and calls it with `(tag, r1+0x10, 0x803D1948)`.
+///
+/// # Arguments
+/// * `this` - parser/state object (r3).
+/// * `record` - event record whose `+0x10` halfword is the tag (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every tag test, call, stack offset and store is literal; the event
+/// record's field meanings and the final handler's role are inferred from the
+/// dispatch.
+pub unsafe fn fn_801feec0(this: u32, record: u32) {
+    let event = GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
+    let event_ptr = event.as_ptr() as u32;
+    let scratch = GuestLocal::at_frame_unwritten(8, [0u8; 8]);
+    let scratch_ptr = scratch.as_ptr() as u32;
+    write_u8(event_ptr as usize + 6, 6);
+    write_u8(event_ptr as usize + 7, 0xFF);
+
+    let tag = read_u16(record as usize + 0x10) as u32;
+    match tag {
+        11 => {
+            platform::call2(0x801F_A3A4, event_ptr, record.wrapping_add(8));
+            let marker = read_u8(this as usize + 0x16);
+            if marker == 0xFF {
+                let result = platform::call3(
+                    0x8020_FF70,
+                    record.wrapping_add(8),
+                    read_u16(record as usize + 0x0E) as u32,
+                    scratch_ptr,
+                );
+                if result & 0xFF == 0 {
+                    let byte = read_u8(scratch_ptr as usize);
+                    write_u8(event_ptr as usize + 6, 0);
+                    platform::call6(
+                        0x8020_0080,
+                        this,
+                        byte as u32,
+                        read_u16(record as usize + 0x0E) as u32,
+                        0,
+                        read_u8(record as usize + 0x12) as u32,
+                        read_u8(record as usize + 0x13) as u32,
+                    );
+                    let index = read_u8(scratch_ptr as usize) as usize;
+                    write_u8(
+                        0x803D_1948 + index + 0x214,
+                        read_u8(this as usize + 0x12),
+                    );
+                }
+            } else {
+                write_u8(event_ptr as usize + 7, marker);
+                write_u8(event_ptr as usize + 6, 0);
+            }
+            platform::call0(0x8020_0190);
+        }
+        12 => {
+            write_u8(
+                event_ptr as usize + 7,
+                read_u16(record as usize + 6) as u8,
+            );
+            platform::call2(0x801F_A3A4, event_ptr, this.wrapping_add(8));
+            if read_u8(this as usize + 0x1C) != 3 {
+                let result = platform::call1(
+                    0x8021_0100,
+                    read_u8(event_ptr as usize + 7) as u32,
+                );
+                if result & 0xFF == 0 {
+                    write_u8(event_ptr as usize + 6, 0);
+                    platform::call1(0x8020_0000, this);
+                }
+            }
+        }
+        _ => {
+            if read_u8(crate::boot::entry::SDA1_BASE - 0x4AE8) >= 5 {
+                platform::call2(0x801F_9D10, 1284, 0x8034_7AD0);
+            }
+        }
+    }
+
+    let table = 0x803D_1948usize;
+    let method = read_u32(table + 0x224);
+    platform::call3(
+        method as usize,
+        read_u16(record as usize + 0x10) as u32,
+        event_ptr,
+        table as u32,
+    );
+}

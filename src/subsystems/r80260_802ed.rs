@@ -7493,3 +7493,79 @@ pub unsafe fn fn_80284c80(this: usize) {
 /// called function, and neither the listing nor any data word distinguishes
 /// the two.
 pub unsafe fn fn_802d41e4() {}
+
+// ===========================================================================
+// Lane P95 (deferred slice `work/phase15/deferred/d06.tsv`) - 0x8026FA40
+// ===========================================================================
+//
+// A 220-byte constructor helper for the object in `r4`, gated by the owner's
+// `+0x1D8` byte and a `0x178` size. Extent walked to its own `bclr 20,0`;
+// the preceding word is zero.
+
+// ---------------------------------------------------------------------------
+// 0x8026FA40 - initialise the `0x8035EF08` object when the owner allows it
+// ---------------------------------------------------------------------------
+
+/// Builds the `0x8035EF08` object in `arg4` from `arg6..arg8`, runs the
+/// `+0x04` follow-up, and returns the object (or `0`) as the original does.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026FA40`.
+/// - Address: `0x8026FA40`, extent 220 bytes, ending at the `bclr 20,0` at
+///   `0x8026FB18`.
+/// - Table: none - no data word names the address; `work/phase15/deferred/d06.tsv`
+///   lists it as a deferred start, and the preceding word is zero.
+/// - Observed: `[this+0x1D8] == 0` returns `0`; `arg5 < 0x178` (unsigned)
+///   returns `0`; when `arg4 != 0` the body calls
+///   `0x8022A9F0(arg4, arg6, 1)`, stores vtable `0x8035EF08` at `[arg4]`,
+///   `arg7` at `arg4+0x170` and `arg8` at `arg4+0x174`, then calls
+///   `0x8022B150(arg4, arg7, 0)` when `u8[arg4+4] != 0`; finally
+///   `u8[arg4+4] == 0` invokes virtual slot `+0x0C` with `(arg4, -1)` and
+///   returns `0`, otherwise it returns `arg4`.
+///
+/// # Arguments
+/// * `this` - owner object whose `+0x1D8` gates the build (r3).
+/// * `object` - destination object (r4).
+/// * `size` - requested size, must be at least `0x178` (r5).
+/// * `arg6` - first word passed to `0x8022A9F0` (r6).
+/// * `arg7` - stored at `object+0x170`, also passed to `0x8022B150` (r7).
+/// * `arg8` - stored at `object+0x174` (r8).
+///
+/// # Returns
+/// `object` on the non-zero `+0x04` path, otherwise `0`.
+///
+/// # Confidence
+/// high - the two guards, vtable constant, both field stores and all three
+/// calls are literal.
+pub unsafe fn fn_8026fa40(
+    this: u32,
+    object: u32,
+    size: u32,
+    arg6: u32,
+    arg7: u32,
+    arg8: u32,
+) -> u32 {
+    if read_u8(this as usize + 0x1D8) == 0 {
+        return 0;
+    }
+    if size < 0x178 {
+        return 0;
+    }
+    if object != 0 {
+        platform::call3(0x8022_A9F0, object, arg6, 1);
+        write_u32(object as usize, 0x8035_EF08);
+        write_u32(object as usize + 0x170, arg7);
+        write_u32(object as usize + 0x174, arg8);
+        if read_u8(object as usize + 4) != 0 {
+            platform::call3(0x8022_B150, object, arg7, 0);
+        }
+    }
+    if read_u8(object as usize + 4) == 0 {
+        let vtable = read_u32(object as usize);
+        let method = read_u32(vtable as usize + 0x0C);
+        platform::call2(method as usize, object, 0xFFFF_FFFF);
+        0
+    } else {
+        object
+    }
+}

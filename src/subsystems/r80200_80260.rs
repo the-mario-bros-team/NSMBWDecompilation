@@ -5657,3 +5657,187 @@ pub unsafe fn fn_80236a10(queue: usize, arg4: u32, arg5: u32, arg6: u32, arg7: u
     platform::call1(P85_SET_MODE, 0);
     platform::call1(P85_DRAIN_QUEUE_A, queue as u32);
 }
+
+// ===========================================================================
+// Lane P95 (deferred slice `work/phase15/deferred/d06.tsv`) - 0x8022A280 and
+// 0x8024D750
+// ===========================================================================
+//
+// Two record writers whose extents were walked to their own `bclr 20,0` on
+// `work/dol/main.elf`. The first reserves a byte range in a ring/buffer object
+// and reports the result of the copy callback; the second fills one of three
+// 48-byte vector records and normalises kind `2`.
+
+// ---------------------------------------------------------------------------
+// 0x8022A280 - reserve and fill a byte range in the `+0x14`/`+0x18` buffer
+// ---------------------------------------------------------------------------
+
+/// Reserves a 64-byte-aligned range in the object's buffer, calls the
+/// `0x801CAA30` writer and returns whether it succeeded.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022A280`.
+/// - Address: `0x8022A280`, extent 244 bytes, ending at the `bclr 20,0` at
+///   `0x8022A370`.
+/// - Table: none - no data word names the address; `work/phase15/deferred/d06.tsv`
+///   lists it as a deferred start, and the preceding word is zero.
+/// - Observed: `r8 = [this+0x18]` (used), `r9 = [this+0x14]` (limit); the size
+///   is `(used + arg5 + 31) & ~63`, clamped to `(limit - used + 31) & ~63` when
+///   it exceeds `(limit + 31) & ~63`; `[this+0xC] = arg6` and `[this+0x10] =
+///   arg7`; the same clamp runs again with the reloaded bound; `[this+0x6C] =
+///   1`; `bl 0x801CAA30(this+0x28, arg4, size, used, 0x80239ED0,
+///   [this+0x68])`; `neg`/`or`/`rlwinm 1,31,31` reduce its result to bit 30;
+///   a set bit calls `0x80229D60(this+0x14, size)`, otherwise `[this+0x6C] =
+///   0`; the flag is returned.
+///
+/// # Arguments
+/// * `this` - buffer/ring object (r3).
+/// * `source` - source pointer forwarded to `0x801CAA30` (r4).
+/// * `length` - requested byte count (r5).
+/// * `arg6` - first word stored at `this+0xC` (r6).
+/// * `arg7` - second word stored at `this+0x10` (r7).
+///
+/// # Returns
+/// The `(neg|value) >> 30 & 1` flag (`r3`).
+///
+/// # Confidence
+/// medium - every alignment mask, clamp, store and call is literal; the
+/// callback's meaning and the bit-30 reduction are inferred from the code.
+pub unsafe fn fn_8022a280(
+    this: u32,
+    source: u32,
+    length: u32,
+    arg6: u32,
+    arg7: u32,
+) -> u32 {
+    let mut size = length;
+    let used = read_u32(this as usize + 0x18);
+    let limit = read_u32(this as usize + 0x14);
+    let end = used.wrapping_add(size).wrapping_add(31) & !63;
+    let capacity = limit.wrapping_add(31) & !63;
+    if end > capacity {
+        size = limit.wrapping_sub(used).wrapping_add(31) & !63;
+    }
+    let used = read_u32(this as usize + 0x18);
+    let limit = read_u32(this as usize + 0x14);
+    write_u32(this as usize + 0x0C, arg6);
+    write_u32(this as usize + 0x10, arg7);
+    let end = used.wrapping_add(size).wrapping_add(31) & !63;
+    let capacity = limit.wrapping_add(31) & !63;
+    if end > capacity {
+        size = limit.wrapping_sub(used).wrapping_add(31) & !63;
+    }
+    write_u8(this as usize + 0x6C, 1);
+    let callback_state = read_u32(this as usize + 0x68);
+    let result = platform::call6(
+        0x801C_AA30,
+        this.wrapping_add(0x28),
+        source,
+        size,
+        used,
+        0x8023_9ED0,
+        callback_state,
+    );
+    let mixed = result.wrapping_neg() | result;
+    let flag = (mixed >> 30) & 1;
+    if flag != 0 {
+        platform::call2(0x8022_9D60, this.wrapping_add(0x14), size);
+    } else {
+        write_u8(this as usize + 0x6C, 0);
+    }
+    flag
+}
+
+// ---------------------------------------------------------------------------
+// 0x8024D750 - fill one of three 48-byte vector records
+// ---------------------------------------------------------------------------
+
+/// Fills record `index` (`1..=3`) of the 48-byte table from `vector`, storing
+/// the negated half-scaled components; kind `2` normalises a `z-1` point into
+/// `+0x18..+0x20`, kind `1` zeroes that triple.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024D750`.
+/// - Address: `0x8024D750`, extent 348 bytes, ending at the `bclr 20,0` at
+///   `0x8024D8A8`.
+/// - Table: none - no data word names the address; `work/phase15/deferred/d06.tsv`
+///   lists it as a deferred start, and the preceding word is zero.
+/// - Observed: `index-1 <= 2` and `kind != 0 && kind != 3` gate the body;
+///   `[this + (index-1) + 4] = 1`; with a null `vector`,
+///   `0x80238110(this + (index-1)*48 + 8)` runs and returns; otherwise the
+///   three `vector` floats are stored at `+8/+0xC/+0x10` as
+///   `0.5 * -component` (`SDA2-0x49EC`); kind `2` stores `(x, y, z-1.0)`
+///   (`SDA2-0x49F0`), calls `0x801C1470(r1+8, r1+8)` and stores the three
+///   normalised components at `+0x18/+0x1C/+0x20` with the same scale, while
+///   other kinds store the `0.0` constant (`SDA2-0x49FC`) there; finally
+///   `0x801C0540(entry+8, arg6, entry+8)` runs.
+///
+/// # Arguments
+/// * `this` - table base (r3).
+/// * `index` - record selector `1..=3` (r4).
+/// * `vector` - three-float source, or zero (r5).
+/// * `arg6` - word forwarded to `0x801C0540` (r6).
+/// * `kind` - `1` zeroes the normal triple, `2` normalises (r7).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every index check, float load/store, constant and call is literal;
+/// the coordinate/record roles are inferred from the fill pattern.
+pub unsafe fn fn_8024d750(
+    this: u32,
+    index: u32,
+    vector: u32,
+    arg6: u32,
+    kind: u32,
+) {
+    let slot = index.wrapping_sub(1);
+    if slot > 2 || kind == 0 || kind == 3 {
+        return;
+    }
+    let entry = this.wrapping_add(slot.wrapping_mul(48));
+    write_u8(entry as usize + 4, 1);
+    if vector == 0 {
+        platform::call1(0x8023_8110, entry.wrapping_add(8));
+        return;
+    }
+    let scale = read_f32(crate::boot::entry::SDA2_BASE - 0x49EC);
+    let x = read_f32(vector as usize);
+    let y = read_f32(vector as usize + 4);
+    let z = read_f32(vector as usize + 8);
+    write_f32(entry as usize + 0x08, scale * -x);
+    write_f32(entry as usize + 0x0C, scale * -y);
+    write_f32(entry as usize + 0x10, scale * -z);
+    if kind == 2 {
+        let point = GuestLocal::at_frame(8, [0u32; 3]);
+        let point_ptr = point.as_ptr() as u32;
+        write_f32(point_ptr as usize, x);
+        write_f32(point_ptr as usize + 4, y);
+        write_f32(
+            point_ptr as usize + 8,
+            z - read_f32(crate::boot::entry::SDA2_BASE - 0x49F0),
+        );
+        platform::call2(0x801C_1470, point_ptr, point_ptr);
+        write_f32(entry as usize + 0x18, scale * -read_f32(point_ptr as usize));
+        write_f32(
+            entry as usize + 0x1C,
+            scale * -read_f32(point_ptr as usize + 4),
+        );
+        write_f32(
+            entry as usize + 0x20,
+            scale * -read_f32(point_ptr as usize + 8),
+        );
+    } else {
+        let zero = read_f32(crate::boot::entry::SDA2_BASE - 0x49FC);
+        write_f32(entry as usize + 0x18, zero);
+        write_f32(entry as usize + 0x1C, zero);
+        write_f32(entry as usize + 0x20, zero);
+    }
+    platform::call3(
+        0x801C_0540,
+        entry.wrapping_add(8),
+        arg6,
+        entry.wrapping_add(8),
+    );
+}
