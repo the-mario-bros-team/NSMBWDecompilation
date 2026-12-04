@@ -15820,10 +15820,11 @@ pub unsafe fn fn_8013ad30(this: usize, other: usize) -> u32 {
         let side = scale * read_f32(C233_DAT_80325340 + 0x5C) // 1.2
             + read_f32(R2_591C_HALF) * other_speed;
         write_f32(this + 0x10C, side);
-        call_f64_f64_u32_ret(
+        // observed 0x8013AE24: `lfs f1`/`fmuls` put f1/f2 in single precision.
+        crate::game::bases::call_f32x2_u32(
             C233_FUN_801396C0,
-            read_f32(C233_DAT_80325340 + 0x58) as f64, // 3.0
-            side as f64,
+            read_f32(C233_DAT_80325340 + 0x58), // 3.0
+            side,
             this as u32,
         );
     } else {
@@ -15841,11 +15842,11 @@ pub unsafe fn fn_8013ad30(this: usize, other: usize) -> u32 {
     let transform_ptr = transform.as_mut_ptr() as u32;
     platform::call2(C233_FUN_80152520, other as u32, transform_ptr);
     let mut built = crate::platform::GuestLocal::new( [0f32; 12]);
-    call_f64_f64_f64_u32(
+    crate::game::bases::call_f32x3_u32(
         C233_FUN_801C0BD0,
-        read_f32(R2_5900_TEN) as f64,
-        read_f32(R2_5928_ZERO) as f64,
-        read_f32(R2_5928_ZERO) as f64,
+        read_f32(R2_5900_TEN),
+        read_f32(R2_5928_ZERO),
+        read_f32(R2_5928_ZERO),
         built.as_mut_ptr() as u32,
     );
     platform::call3(
@@ -20021,7 +20022,7 @@ pub unsafe fn fn_8004ffa0(this: usize) {
     match platform::read_u32(this + 0x1458) {
         0 => {
             let found = if platform::read_u8(this + 0x38C) == 2 {
-                platform::call3(FUN_8015F340, (this + 0x102) as u32, 0, 2048)
+                platform::call3(FUN_8015F340, (this + 0x102) as u32, 0, 2048) != 0
             } else {
                 let target =
                     vcall60_1(this, 0x444, platform::read_u8(this + 0x348) as u32)
@@ -20031,7 +20032,7 @@ pub unsafe fn fn_8004ffa0(this: usize) {
                     (this + 0x102) as u32,
                     target as i32 as u32,
                     0x2000,
-                )
+                ) != 0
             };
 
             let px = read_f32(this + 0xAC);
@@ -20053,15 +20054,15 @@ pub unsafe fn fn_8004ffa0(this: usize) {
             write_f32(this + 0xB0, py + shift[1]);
             write_f32(this + 0xB4, pz + shift[2]);
 
-            // observed 0x80050110..0x80050138: the vector handed to 0x801C14C0
-            // is `(this_new - anchor)`, i.e. `shift - raw`.
+            // observed 0x80050110..0x80050138: 0x801C14C0 receives the stored
+            // new position minus the anchor, not `shift - raw`.
             let probe = crate::platform::GuestLocal::new( [
-                shift[0] - raw[0],
-                shift[1] - raw[1],
-                shift[2] - raw[2],
+                (px + shift[0]) - anchor[0],
+                (py + shift[1]) - anchor[1],
+                (pz + shift[2]) - anchor[2],
             ]);
             let distance = call_u32_f32(W102_FUN_801C14C0, probe.as_ptr() as u32);
-            if distance <= 1.0 || found != 1 {
+            if distance <= 1.0 || !found {
                 return;
             }
 
@@ -20089,15 +20090,21 @@ pub unsafe fn fn_8004ffa0(this: usize) {
 
             // observed 0x800501BC: lfs r1,0xffff8904(r2) = 0x8042B984 = -32.0f.
             let height = -32.0 + read_f32(this + 0x424);
-            call_f64_f64_u32_ret(FUN_8015F470, height as f64, 0.75, (this + 0x40C) as u32);
+            // observed 0x800501D4: r3 = &+0x40C with f1/f2 loaded by `lfs`.
+            crate::game::bases::call_f32x2_u32(
+                FUN_8015F470,
+                height,
+                0.75,
+                (this + 0x40C) as u32,
+            );
             let tilt = read_f32(this + 0x40C);
 
             let mut matrix = crate::platform::GuestLocal::new( [0.0f32; 12]);
-            call_f64_f64_f64_u32(
+            crate::game::bases::call_f32x3_u32(
                 FUN_801C0BD0,
-                anchor[0] as f64,
-                anchor[1] as f64,
-                anchor[2] as f64,
+                anchor[0],
+                anchor[1],
+                anchor[2],
                 matrix.as_mut_ptr() as u32,
             );
             let mut angle = crate::platform::GuestLocal::new( facing);
@@ -20107,10 +20114,10 @@ pub unsafe fn fn_8004ffa0(this: usize) {
                 ((angle.as_mut_ptr() as *mut i16)) as u32,
             );
             let mut offset = crate::platform::GuestLocal::new( [0.0f32; 12]);
-            call_f64_f64_f64_u32(
+            crate::game::bases::call_f32x3_u32(
                 FUN_801C0BD0,
                 0.0,
-                tilt as f64,
+                tilt,
                 // observed 0x80050214: `fmr f3,f1` with f1 = 0x8042B878 = 0.0f.
                 0.0,
                 offset.as_mut_ptr() as u32,
@@ -37678,7 +37685,7 @@ pub unsafe fn fn_8011cc80(object: usize) {
             let current = read_f32(object + 0xAC);
             let ground = read_f32(object + 0x5A8);
             if current != ground {
-                let difference = ground - ground;
+                let difference = current - ground;
                 let zero = read_f32(R2_5B54_ZERO);
                 let mut range = crate::platform::GuestLocal::new( [
                     platform::read_u32(B277_R2_5B18),
