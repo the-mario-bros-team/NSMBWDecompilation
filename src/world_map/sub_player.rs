@@ -2736,9 +2736,9 @@ pub unsafe fn fn_80780e20(this: usize) {
     platform::write_f32(
         this + 0x310,
         if level == 0 {
-            platform::read_f32(crate::platform::rel(0x807C_F7D0)) // 0.95
-        } else {
             platform::read_f32(crate::platform::rel(0x807C_F69C)) // 1.0
+        } else {
+            platform::read_f32(crate::platform::rel(0x807C_F7D0)) // 0.95
         },
     );
 

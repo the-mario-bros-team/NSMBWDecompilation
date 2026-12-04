@@ -3637,7 +3637,7 @@ pub unsafe fn fn_80796dc0(this: usize) {
 /// use as a point pair, as recorded in the wave-130 precedent.
 pub unsafe fn fn_80798f10(this: usize, slot: u32) -> u32 {
     let manager = platform::read_u32(0x8042_A18C);
-    let index = abi_call3!(crate::platform::rel(0x8077_5030), manager, platform::read_u32(this + 0x22C), slot);
+    let mut index = abi_call3!(crate::platform::rel(0x8077_5030), manager, platform::read_u32(this + 0x22C), slot);
     let mut pose = platform::read_u32(0x8031_D634 + index as usize * 12);
     let mode = platform::call1(0x8010_0F70, index as u32);
 
@@ -3647,7 +3647,10 @@ pub unsafe fn fn_80798f10(this: usize, slot: u32) -> u32 {
             if platform::read_u8(ptr_at(0x8042_9F7C) + 0x380) != 0 {
                 key = 2;
             }
-            pose = platform::read_u32(0x8031_D634 + key as usize * 12);
+            // observed 0x80798FEC/0x80799000: `r31` (the index) is rewritten to
+            // the remap key, so later uses and the return see 2 or 4.
+            index = key;
+            pose = platform::read_u32(0x8031_D634 + index as usize * 12);
         }
     } else {
         let mut a = crate::platform::GuestLocal::new( [0.0f32; 3]);
