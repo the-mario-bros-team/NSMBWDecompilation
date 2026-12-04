@@ -175,10 +175,9 @@ pub unsafe fn fn_80017bb0(this: usize) {
         let mut next = current;
         let table = platform::read_u32(SDA_CONTROLLER_TABLE) as usize;
         let index = platform::read_i32(SDA_ACTIVE_PLAYER) as usize;
-        // observed 0x80017BE4..0x80017BEC: `lwzx` (slot pointer), `lwz +4`
-        // (controller record pointer), then `lwz +0x1C` (button word).
-        let slot = platform::read_u32(table + index * 4) as usize;
-        let record = platform::read_u32(slot + 4) as usize;
+        // observed 0x80017BE4..0x80017BEC: `add r4,r5,index*4`, then
+        // `lwz r4,4(r4)` (controller record pointer), then `lwz +0x1C`.
+        let record = platform::read_u32(table + index * 4 + 4) as usize;
         let flags = platform::read_u32(record + 0x1C);
         if flags & 8 != 0 {
             next = 1;

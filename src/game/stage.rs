@@ -13415,12 +13415,15 @@ pub unsafe fn fn_800b38d0(scale: f64, sign: i32, count: u32) -> i32 {
     // observed: `(uVar1 & 0xffff) - param_3 & 0xffff` then the 0x43300000
     // conversion, i.e. the unsigned difference as f32.
     let remaining = low.wrapping_sub(count) & 0xffff;
-    // observed 0x800B3934: `fmuls` (single) before the `fctiwz`.
-    let scaled = ((((remaining as f32) as f64 * scale) as f32)) as i32 as i16;
+    // observed 0x800B3934: `fmuls f0,f0,f31` (multiplier = the entry `f1`),
+    // then `fctiwz` at 0x800B3938 and `extsh`.
+    let full = platform::fmuls(remaining as f64, scale) as i32;
     if sign < 0 {
-        -(scaled as i32)
+        // observed 0x800B394C..0x800B3950: `neg` the full 32-bit word, then
+        // `extsh`, so 0x8000 stays -32768 rather than becoming 32768.
+        (full.wrapping_neg() as i16) as i32
     } else {
-        scaled as i32
+        (full as i16) as i32
     }
 }
 
@@ -16084,13 +16087,14 @@ pub unsafe fn fn_800be950(
 /// # Confidence
 /// medium - the two `countLeadingZeros` gates are reproduced with
 /// `wrapping_shl`; the texture-row pointer walk and the archive handle slot are
-/// literal, and the leading `f1` word of [`fn_800be690`] is not read by it.
+/// literal, and the entry `f1` height is forwarded to [`fn_800be690`] unchanged.
 pub unsafe fn fn_800bea00(
     this: usize,
     owner: usize,
     columns: u32,
     rows: u32,
-    variant: i32,) {
+    variant: i32,
+    height: f64,) {
     let archive = read_u32(G_ARC_MANAGER) as usize;
     let index = variant as usize;
     let mut handle = crate::platform::GuestLocal::new( [0u32; 18]);
@@ -16104,7 +16108,6 @@ pub unsafe fn fn_800bea00(
     let column_shift = (columns ^ 2).leading_zeros();
     let mut names = W104_LIFT_TEXTURE_NAMES + index * 0x58;
     let mut words = W104_LIFT_CELL_WORDS;
-    let height = read_f32(W100_F_68F0) as f64;
     let mut cell = this;
     let mut row = 0u32;
     while row < 3 {
@@ -34582,10 +34585,9 @@ pub unsafe fn fn_800b70f0(this: usize, source: usize, step: f32) {
 /// record; the effect managers must be live.
 ///
 /// # Confidence
-/// medium - every store and branch is literal, but the angle clamp compares the
-/// record halfword with the low half of the record *pointer* (`extsh r0,r4`),
-/// which reads like an original source bug; the `cmp`/`bge` pair is kept
-/// verbatim and marked `// unknown:`.
+/// medium - every store and branch is literal; the angle clamp is two-sided,
+/// comparing the record halfword with the signed `+0x234` limit
+/// (`extsh(fctiwz(magnitude * rad_to_deg))`, negated for negative angles).
 pub unsafe fn fn_800b7290(this: usize, record: usize) -> u32 {
     let vtable = read_u32(this + 8) as usize;
     platform::call1(read_u32(vtable + 0x1C) as usize, (this + 8) as u32);
@@ -34609,10 +34611,20 @@ pub unsafe fn fn_800b7290(this: usize, record: usize) -> u32 {
     let angle = read_u16(record + 0x18) as i16;
     let mut value = angle;
     if angle != 0 && read_u32(record + 0x14) == 1 {
-        let limit = (-(read_f32(this + 0x234) * read_f32(B278_F_RAD_TO_DEG))) as i32 as i16;
-        // unknown: the original compares the angle with `(short)record`.
-        let pointer_low = record as u32 as u16 as i16;
-        if angle < pointer_low {
+        // observed 0x800B7334..0x800B7384: `fneg` only for a negative angle,
+        // then `fmuls` by the rad-to-deg constant, `fctiwz`, `extsh`.
+        let magnitude = read_f32(this + 0x234);
+        let scaled = if angle < 0 {
+            platform::fmuls(-(magnitude as f64), read_f32(B278_F_RAD_TO_DEG) as f64)
+        } else {
+            platform::fmuls(magnitude as f64, read_f32(B278_F_RAD_TO_DEG) as f64)
+        };
+        let limit = scaled as i32 as i16;
+        if angle < 0 {
+            if angle < limit {
+                value = limit;
+            }
+        } else if angle > limit {
             value = limit;
         }
     }
@@ -37355,7 +37367,7 @@ pub unsafe fn fn_800909a0(this: usize) {
 /// latches `+0x50 = 1` once it reaches zero. Otherwise it bumps the 3-bit
 /// frame counter `+0x164`, advances the shared yaw `+0x36` by `0x800`, and for
 /// each of the `+0x160` fragments copies the six record floats into the block
-/// origin, runs the shared vertical step, applies the `0.5f` scale when bit 28
+/// origin, runs the shared vertical step, applies the `0.5f` scale when bit 4
 /// of `+0x44` is set, adds the position, and writes the record and the model
 /// record back.
 ///
@@ -37391,8 +37403,8 @@ pub unsafe fn fn_800909a0(this: usize) {
 /// `this` must be a live animation set with `[+0x160]` fragment records.
 ///
 /// # Confidence
-/// high - every store, offset and the four calls are literal; the bit-28 scale
-/// gate is the observed `rlwinm r0,r0,28,31,31`.
+/// high - every store, offset and the four calls are literal; the scale gate is
+/// `rlwinm r0,r0,28,31,31` (SH=28, MB=ME=31), which extracts `(x >> 4) & 1`.
 pub unsafe fn fn_80090cf0(this: usize) {
     let mut timer = read_u16(this + 0x48);
     if timer != 0 {
@@ -37425,7 +37437,7 @@ pub unsafe fn fn_80090cf0(this: usize) {
         let mut x = read_f32(this + 0x10);
         let mut y = read_f32(this + 0x14);
         let mut z = read_f32(this + 0x18);
-        if (read_u32(this + 0x44) >> 28) & 1 != 0 {
+        if (read_u32(this + 0x44) >> 4) & 1 != 0 {
             x *= scale;
             y *= scale;
             z *= scale;

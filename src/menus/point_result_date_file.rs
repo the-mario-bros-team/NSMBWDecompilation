@@ -674,8 +674,8 @@ pub unsafe fn fn_80637910(this: usize) {
     let index = match tag {
         0 => 5usize,
         1 => 6usize,
-        2 => 8usize,
-        _ => 7usize,
+        2 => 7usize,
+        _ => 8usize,
     };
     let record = platform::read_u32(this + index * 4 + 0x6E8) as usize;
     let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);

@@ -9653,10 +9653,10 @@ pub unsafe fn fn_80189cc0(writer: usize, character: u32) -> f64 {
 /// writer's two texture words at `+0x38`/`+0x3C`, the texture object is
 /// rebuilt with `0x801C6D90`, `0x801C6FF0` and `0x801C74C0` and the four cache
 /// words at `0x80378038`/`0x8037803C`/`0x80378040`/`0x80378044` are updated.
-/// The function then issues `0x801C5570(0x80, 0, 4)` and writes one 32-bit
-/// word to the GX FIFO at `0xCC008000`: the high half is the glyph's texture
-/// u-coordinate (scaled to 0x8000 and divided by the texture width), the low
-/// half is the writer's `+0x10` word.
+/// The function then issues `0x801C5570(0x80, 0, 4)` and emits four vertices
+/// to the GX FIFO at `0xCC008000`: each is `position, colour, u16 u, u16 v`,
+/// with the u/v extents derived from `+0x10`/`+0x12` scaled by 0x8000 and
+/// divided by `+0x0C`/`+0x0E`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80189E70` at `0x80189E70` (644 bytes)
@@ -9664,7 +9664,8 @@ pub unsafe fn fn_80189cc0(writer: usize, character: u32) -> f64 {
 ///
 /// # Arguments
 /// * `x`, `y`, `z` - glyph position; the original receives them in `f1..f3`
-///   and the body ignores them (the writer cursor is authoritative).
+///   and shifts x/y by the glyph's `+0x05`/`+0x07` extents scaled by
+///   `writer + 0x24`/`+0x28`.
 /// * `writer` - text-writer state.
 /// * `glyph` - 0x14-byte glyph record filled by [`fn_80189cc0`].
 ///
@@ -9680,17 +9681,34 @@ pub unsafe fn fn_80189cc0(writer: usize, character: u32) -> f64 {
 /// GX FIFO at `0xCC008000`.
 ///
 /// # Confidence
-/// medium - the cache test, texture rebuild, FIFO word and all offsets are
-/// exact; the position arguments are unused by the original, and the integer
-/// division is the original's unscaled `index * 0x8000 / width`.
+/// medium - the cache test, texture rebuild, four FIFO vertices and all
+/// offsets are exact; the u/v arithmetic reproduces the `rlwinm`/`divwu`
+/// pairs, including the `& 0x1FFFF` mask before the division.
 pub unsafe fn fn_80189e70(x: f32, y: f32, z: f32, writer: usize, glyph: usize) {
-    let _ = (x, y, z);
-
     let handle = read_u32(glyph);
-    let index = read_u16(glyph + 0x12) as u32 + read_u8(glyph + 0x07) as u32;
-    let width = read_u16(glyph + 0x0E) as u32;
+    let u_base = read_u16(glyph + 0x10) as u32;
+    let v_base = read_u16(glyph + 0x12) as u32;
+    let u_size = read_u16(glyph + 0x0C) as u32;
+    let v_size = read_u16(glyph + 0x0E) as u32;
+    let u_add = read_u8(glyph + 0x05) as u32;
+    let v_add = read_u8(glyph + 0x07) as u32;
     let texture_a = read_u32(writer + 0x38);
     let texture_b = read_u32(writer + 0x3C);
+
+    // observed 0x80189EB8-0x80189F54: `rlwinm`/`divwu` pairs. The `rlwinm`
+    // with SH=15, MB=0, ME=16 is a top-17-bit mask, which for a 16-bit input
+    // is exactly `value << 15`; the quotient is then masked to 16 bits.
+    let u0 = ((u_base << 15) / u_size) as u16;
+    let v0 = ((v_base << 15) / v_size) as u16;
+    let u1 = (((u_base + u_add) << 15) / u_size) as u16;
+    let v1 = (((v_base + v_add) << 15) / v_size) as u16;
+
+    // observed 0x80189F38-0x80189F74: unsigned byte -> single via the
+    // 2^52 bias, then `fmuls` and `fadds`.
+    let hscale = read_f32(writer + 0x24);
+    let vscale = read_f32(writer + 0x28);
+    let x1 = x + (u_add as f32) * hscale;
+    let y1 = y + (v_add as f32) * vscale;
 
     if read_u32(0x8037_8038) != 0
         || handle != read_u32(0x8037_803C)
@@ -9702,8 +9720,8 @@ pub unsafe fn fn_80189e70(x: f32, y: f32, z: f32, writer: usize, glyph: usize) {
             FN_801C6D90_TEX_INIT,
             p32(texture.as_mut_ptr() as usize),
             handle,
-            read_u16(glyph + 0x0C) as u32,
-            width,
+            u_size,
+            v_size,
             read_u32(glyph + 0x08),
             0,
             0,
@@ -9730,13 +9748,35 @@ pub unsafe fn fn_80189e70(x: f32, y: f32, z: f32, writer: usize, glyph: usize) {
 
     platform::call3(FN_801C5570, 0x80, 0, 4);
 
-    let u_coordinate = if width != 0 {
-        index.wrapping_mul(0x8000) / width
-    } else {
-        0
-    };
-    let command = ((u_coordinate as u16 as u32) << 16) | (read_u32(writer + 0x10) & 0xFFFF);
-    write_u32(0xCC00_8000, command);
+    // observed 0x8018A040-0x8018A0B0: four vertices, each
+    // `position, colour, u16 u, u16 v`.
+    write_f32(0xCC00_8000, x);
+    write_f32(0xCC00_8000, y);
+    write_f32(0xCC00_8000, z);
+    write_u32(0xCC00_8000, read_u32(writer + 0x08));
+    write_u16(0xCC00_8000, u0);
+    write_u16(0xCC00_8000, v0);
+
+    write_f32(0xCC00_8000, x1);
+    write_f32(0xCC00_8000, y);
+    write_f32(0xCC00_8000, z);
+    write_u32(0xCC00_8000, read_u32(writer + 0x0C));
+    write_u16(0xCC00_8000, u1);
+    write_u16(0xCC00_8000, v0);
+
+    write_f32(0xCC00_8000, x1);
+    write_f32(0xCC00_8000, y1);
+    write_f32(0xCC00_8000, z);
+    write_u32(0xCC00_8000, read_u32(writer + 0x14));
+    write_u16(0xCC00_8000, u1);
+    write_u16(0xCC00_8000, v1);
+
+    write_f32(0xCC00_8000, x);
+    write_f32(0xCC00_8000, y1);
+    write_f32(0xCC00_8000, z);
+    write_u32(0xCC00_8000, read_u32(writer + 0x10));
+    write_u16(0xCC00_8000, u0);
+    write_u16(0xCC00_8000, v1);
 }
 
 /// Measures or draws one char of a line and fills its rectangle.
@@ -10267,7 +10307,13 @@ pub unsafe fn fn_8018da40(writer: usize, text: usize, length: i32) -> f32 {
 
     let base_x = start_x;
 
-    let mut tag_state = crate::platform::GuestLocal::new( [p32(writer), p32(text)]);
+    // observed 0x8018DAE8-0x8018DB14: the tag context is five words
+    // `{writer, text, start_x, start_y, wrap_clear}`.
+    let mut tag_state = crate::platform::GuestLocal::new( [0u32; 5]);
+    tag_state[0] = p32(writer);
+    tag_state[1] = p32(text);
+    tag_state[2] = (*base_x).to_bits();
+    tag_state[3] = (*start_y).to_bits();
     let font = fn_80188de0(writer) as usize;
     let mut cursor = text;
     let mut character = next_text_char(font, &mut cursor);
@@ -10279,6 +10325,7 @@ pub unsafe fn fn_8018da40(writer: usize, text: usize, length: i32) -> f32 {
         }
         if character < 0x20 {
             tag_state[1] = p32(cursor);
+            tag_state[4] = if wrap == 0 { 1 } else { 0 };
             let source = read_u32(writer + 0x5C) as usize;
             let tag = platform::call3(
                 vtable_method(source, 0, 0x0C),
@@ -10326,9 +10373,12 @@ pub unsafe fn fn_8018da40(writer: usize, text: usize, length: i32) -> f32 {
                     let _ = platform::in_frame(0x8018_8D90, || fn_80188d90(copy_ptr, 0));
                     fn_80189e10((*base_x + (width - line_width)) as f64, writer);
                 } else {
-                    let x = fn_80189e50(writer);
-                    if (width as f64) < (x - *base_x as f64) {
-                        width = (x - *base_x as f64) as f32;
+                    // observed 0x8018DE48-0x8018DE60: `fsubs` and `fcmpo` are
+                    // single-precision, and the winning value is copied as-is.
+                    let x = fn_80189e50(writer) as f32;
+                    let diff = x - *base_x;
+                    if width < diff {
+                        width = diff;
                     }
                     fn_80189e10(*base_x as f64, writer);
                 }
@@ -10350,7 +10400,9 @@ pub unsafe fn fn_8018da40(writer: usize, text: usize, length: i32) -> f32 {
             let scale = fn_80189a70(writer);
             let advance =
                 platform::call1(vtable_method(font_ptr, 0, 0x1C), p32(font_ptr)) as i32;
-            fn_80189e40((-advance) as f64 * scale, writer);
+            // observed 0x8018DF10-0x8018DF18: signed int -> single, then
+            // `fmuls` rounds the product before `0x80189E40`.
+            fn_80189e40((((-advance) as f32) * (scale as f32)) as f64, writer);
             platform::in_frame(0x8018_9CC0, || fn_80189cc0(writer, character as u32));
             fn_80189e20(line_y, writer);
         }
@@ -10414,7 +10466,13 @@ pub unsafe fn fn_80190420(writer: usize, text: usize, length: i32) -> f32 {
 
     let base_x = start_x;
 
-    let mut tag_state = crate::platform::GuestLocal::new( [p32(writer), p32(text)]);
+    // observed 0x801904C8-0x801904F4: five-word tag context, including the
+    // aligned start position and the inverted wrap flag.
+    let mut tag_state = crate::platform::GuestLocal::new( [0u32; 5]);
+    tag_state[0] = p32(writer);
+    tag_state[1] = p32(text);
+    tag_state[2] = (*base_x).to_bits();
+    tag_state[3] = (*start_y).to_bits();
     let font = fn_80188de0(writer) as usize;
     let mut cursor = text;
     let mut character = next_text_char(font, &mut cursor);
@@ -10426,6 +10484,7 @@ pub unsafe fn fn_80190420(writer: usize, text: usize, length: i32) -> f32 {
         }
         if character < 0x20 {
             tag_state[1] = p32(cursor);
+            tag_state[4] = if wrap == 0 { 1 } else { 0 };
             let source = read_u32(writer + 0x5C) as usize;
             let tag = platform::call3(
                 vtable_method(source, 0, 0x0C),
@@ -10473,9 +10532,12 @@ pub unsafe fn fn_80190420(writer: usize, text: usize, length: i32) -> f32 {
                     let _ = platform::in_frame(0x8018_8D90, || fn_80188d90(copy_ptr, 0));
                     fn_80189e10((*base_x + (width - line_width)) as f64, writer);
                 } else {
-                    let x = fn_80189e50(writer);
-                    if (width as f64) < (x - *base_x as f64) {
-                        width = (x - *base_x as f64) as f32;
+                    // observed 0x80190840-0x80190858: `fsubs` and `fcmpo` are
+                    // single-precision, and the winning value is copied as-is.
+                    let x = fn_80189e50(writer) as f32;
+                    let diff = x - *base_x;
+                    if width < diff {
+                        width = diff;
                     }
                     fn_80189e10(*base_x as f64, writer);
                 }
@@ -10497,7 +10559,9 @@ pub unsafe fn fn_80190420(writer: usize, text: usize, length: i32) -> f32 {
             let scale = fn_80189a70(writer);
             let advance =
                 platform::call1(vtable_method(font_ptr, 0, 0x1C), p32(font_ptr)) as i32;
-            fn_80189e40((-advance) as f64 * scale, writer);
+            // observed 0x80190908-0x80190910: signed int -> single, then
+            // `fmuls` rounds the product before `0x80189E40`.
+            fn_80189e40((((-advance) as f32) * (scale as f32)) as f64, writer);
             platform::in_frame(0x8018_9CC0, || fn_80189cc0(writer, character as u32));
             fn_80189e20(line_y, writer);
         }
@@ -18838,13 +18902,13 @@ pub unsafe fn fn_80183540(object: usize, key: u32) -> u32 {
 /// `object` must expose a callable `+0x20` slot.
 ///
 /// # Confidence
-/// medium - the non-null test and the `+0x0E` store are literal, but the
-/// original computes the stored byte from `r0`, which the virtual call does
-/// not define; on the non-null path that value is modelled as `0`.
-pub unsafe fn fn_80183550(object: usize) {
+/// medium - the non-null test and the `+0x0E` store are literal; the stored
+/// byte is `r5 == 0` (`cntlzw`/`rlwinm` at `0x8018357C`/`0x80183580`), not
+/// `r0` from the virtual call.
+pub unsafe fn fn_80183550(object: usize, _a4: u32, flag: u32) {
     let result = platform::call1(vtable_method(object, 0, 0x20), p32(object)) as usize;
     if result != 0 {
-        write_u8(result + 0x0E, 0);
+        write_u8(result + 0x0E, (flag == 0) as u8);
     }
 }
 
