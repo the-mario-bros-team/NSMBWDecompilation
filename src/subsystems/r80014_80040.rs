@@ -102,7 +102,7 @@ pub unsafe fn fn_800142a0(this: usize, object: u32) -> u32 {
     let name = platform::call1(target, this as u32);
     let second = platform::call2(0x802E_1C40, name, 0x3A);
     let compared = platform::call2(0x802E_1AB4, second.wrapping_add(1), split);
-    u32::from(compared != 0)
+    u32::from(compared == 0)
 }
 
 /// Destroys the object through `0x8016A030` and releases its allocation.
