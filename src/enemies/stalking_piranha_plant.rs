@@ -1280,12 +1280,20 @@ pub unsafe fn fn_80b1aa20(this: usize, _source: u32, contact: usize) -> u32 {
 
     let class = platform::read_u32(hitter + 0x60) as usize;
     let slot = platform::read_u32(class + 0x6C) as usize;
-    let index = platform::read_u8(call1(slot, hitter as u32) as usize) as usize;
-    if platform::read_u16(this + 0x504 + index * 2) == 0 {
+    // observed 0x80B1AA64 `extsb` + 0x80B1AA68 `rlwinm 1,0,30` + `add`:
+    // the class byte indexes the halfword array signed and the add wraps in 32 bits.
+    let index = platform::read_u8(call1(slot, hitter as u32) as usize) as i8 as i32 as u32;
+    let slot_addr = (this as u32)
+        .wrapping_add(index.wrapping_mul(2))
+        .wrapping_add(0x504) as usize;
+    if platform::read_u16(slot_addr) == 0 {
         let class = platform::read_u32(hitter + 0x60) as usize;
         let slot = platform::read_u32(class + 0x6C) as usize;
-        let index = platform::read_u8(call1(slot, hitter as u32) as usize) as usize;
-        platform::write_u16(this + 0x504 + index * 2, 0x10);
+        let index = platform::read_u8(call1(slot, hitter as u32) as usize) as i8 as i32 as u32;
+        let slot_addr = (this as u32)
+            .wrapping_add(index.wrapping_mul(2))
+            .wrapping_add(0x504) as usize;
+        platform::write_u16(slot_addr, 0x10);
 
         let mut rate = read_f32(crate::platform::rel(EN81_DAT_80B324C8));
         if read_f32(this + 0xAC) < read_f32(hitter + 0xAC) {

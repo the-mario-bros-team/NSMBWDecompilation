@@ -5008,10 +5008,18 @@ pub unsafe fn fn_800c2690(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// per-node argument pair follows the `(double)*param_3, (double)param_3[1]`
 /// call shape that [`fn_800c3ca0`] spells out for the same callee.
 pub unsafe fn fn_800c18b0(this: usize) -> u32 {
+    let step = read_f32(W93_F_6848);
+    let origin_x = read_f32(this + 0x40);
+    let origin_y = read_f32(this + 0x44);
     let mut cursor = this;
     loop {
-        let x = read_f32(cursor) as f64;
-        let y = read_f32(cursor + 4) as f64;
+        // observed 0x800C18F4..0x800C1918: `fadds` origin+node, `fdivs` by the
+        // grid step; 0x800C191C..0x800C1958 truncate to int32, reinterpret as
+        // u32 and multiply back by the step.
+        let xq = crate::platform::fadds(origin_x as f64, read_f32(cursor) as f64) as f32 / step;
+        let yq = crate::platform::fadds(origin_y as f64, read_f32(cursor + 4) as f64) as f32 / step;
+        let x = crate::platform::fmuls(step as f64, (xq as i32 as u32 as f32) as f64) as f64;
+        let y = crate::platform::fmuls(step as f64, (yq as i32 as u32 as f32) as f64) as f64;
         if crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(x, y)) == 0x22 {
             if read_u8(this + 0x69) == 0 {
                 fn_800c1780(this);

@@ -107,7 +107,8 @@ pub unsafe fn fn_8073dc50(actor: usize) {
             vmethod0(actor + 0x410, 0x1C);
             fn_8073da50(actor);
         }
-    } else if platform::read_u32(0x8042_8730) != 0x2EE {
+    // observed 0x8073DCD8 `lhz r0,0xffff8730(r3)` + `cmpli 0x2EE`: a halfword.
+    } else if platform::read_u16(0x8042_8730) as u32 != 0x2EE {
         platform::write_u8(actor + 0x905, 0);
     }
 

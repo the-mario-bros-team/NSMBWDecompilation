@@ -748,12 +748,14 @@ pub unsafe fn fn_8011e020(object: usize, other: usize) {
         return;
     }
     let other_name = vcall60_0(other, 0x6C) as usize;
-    let mut name = platform::read_u8(other_name);
-    if name == 0xFF {
+    // observed 0x8011E3A4 `extsb r0,r0` before the -1 test and 0x8011E3D0/0x8011E400
+    // `extsb r5,r0` before 0x8011EB00; the name is a signed byte.
+    let mut name = platform::read_u8(other_name) as i8 as i32 as u32;
+    if name == 0xFFFF_FFFF {
         let own_name = vcall60_0(object, 0x6C) as usize;
-        name = platform::read_u8(own_name);
+        name = platform::read_u8(own_name) as i8 as i32 as u32;
     }
-    platform::call3(FUN_8011EB00, object as u32, side, name as u32);
+    platform::call3(FUN_8011EB00, object as u32, side, name);
 }
 
 /// Dispatches the second contact response with the `+0x608` bit-0 gate.
@@ -896,8 +898,9 @@ pub unsafe fn fn_8011e420(object: usize, other: usize) {
             platform::call3(FUN_8011D380, object as u32, side, other as u32);
         } else if platform::call2(FUN_80056CF0, other as u32, 0x3C) == 0 {
             let own_name = vcall60_0(object, 0x6C) as usize;
-            let name = platform::read_u8(own_name);
-            platform::call3(FUN_8011EB00, object as u32, side, name as u32);
+            // observed 0x8011E554 `extsb r5,r0` before 0x8011EB00.
+            let name = platform::read_u8(own_name) as i8 as i32 as u32;
+            platform::call3(FUN_8011EB00, object as u32, side, name);
         } else {
             platform::call3(FUN_8011D1E0, object as u32, side, other as u32);
         }
@@ -909,8 +912,9 @@ pub unsafe fn fn_8011e420(object: usize, other: usize) {
             platform::call3(FUN_8011D380, object as u32, side, other as u32);
         } else {
             let own_name = vcall60_0(object, 0x6C) as usize;
-            let name = platform::read_u8(own_name);
-            platform::call3(FUN_8011EB00, object as u32, side, name as u32);
+            // observed 0x8011E5D0 `extsb r5,r0` before 0x8011EB00.
+            let name = platform::read_u8(own_name) as i8 as i32 as u32;
+            platform::call3(FUN_8011EB00, object as u32, side, name);
         }
     } else {
         if !gate {
@@ -919,8 +923,9 @@ pub unsafe fn fn_8011e420(object: usize, other: usize) {
         let other_name = vcall60_0(other, 0x6C) as usize;
         if platform::read_u8(other_name) == 0xFF {
             let own_name = vcall60_0(object, 0x6C) as usize;
-            let name = platform::read_u8(own_name);
-            platform::call3(FUN_8011EB00, object as u32, side, name as u32);
+            // observed 0x8011E640 `extsb r5,r0` before 0x8011EB00.
+            let name = platform::read_u8(own_name) as i8 as i32 as u32;
+            platform::call3(FUN_8011EB00, object as u32, side, name);
         } else {
             platform::call3(FUN_8011D100, object as u32, side, other as u32);
         }

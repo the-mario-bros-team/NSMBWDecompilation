@@ -1164,7 +1164,7 @@ pub unsafe fn fn_800708c0(this: usize, invert: u32) -> i32 {
 /// - `this`: entry object forwarded to [`fn_800708c0`].
 ///
 /// # Returns
-/// Nothing.
+/// The callee's `r3`, forwarded unchanged.
 ///
 /// # Side effects
 /// None beyond the read-only callee.
@@ -1173,13 +1173,13 @@ pub unsafe fn fn_800708c0(this: usize, invert: u32) -> i32 {
 /// `this` must satisfy the requirements of [`fn_800708c0`].
 ///
 /// # Confidence
-/// medium - the branch is literal; the discarded return of the callee is not
-/// used by the original for any store.
-pub unsafe fn fn_80070900(threshold: f64, this: u32) {
+/// medium - the branch is literal; both arms are tail branches
+/// (`0x80070914`/`0x8007091C b 0x800708C0`), so the callee result is returned.
+pub unsafe fn fn_80070900(threshold: f64, this: u32) -> u32 {
     if read_f32(W33_F_PROBE_FLOOR) as f64 <= threshold {
-        platform::call2(W61_CALL_800708C0, this, 0);
+        platform::call2(W61_CALL_800708C0, this, 0)
     } else {
-        platform::call2(W61_CALL_800708C0, this, 1);
+        platform::call2(W61_CALL_800708C0, this, 1)
     }
 }
 

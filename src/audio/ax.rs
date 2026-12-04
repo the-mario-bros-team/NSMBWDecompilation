@@ -22695,7 +22695,6 @@ pub unsafe fn fn_80195510(
     flag: u8,
     duration: i32,
 ) {
-    let _ = level_a;
     let o = object as usize;
 
     // observed: piVar1[0x240] is the byte offset +0x900.
@@ -22709,8 +22708,10 @@ pub unsafe fn fn_80195510(
         write_u32(o + 0x920, call0_u32(FN_801B5FA0));
         write_u32(o + 0x928, stamp);
         write_u8(o + 0x92C, flag);
-        write_u32(o + 0x924, (level_b as f32) as i32 as u32);
-        platform::in_frame(0x8019_E9A0, || fn_8019e9a0(level_b as f32, read_u32(SDA_SOUND_SEQ_HANDLE), mode));
+        // observed 0x801955B4 `stfs f31,0x924(r26)`: level_b is a float store;
+        // 0x801955A4 `fmr f1,f30` passes level_a to the level setter.
+        write_f32(o + 0x924, level_b as f32);
+        platform::in_frame(0x8019_E9A0, || fn_8019e9a0(level_a as f32, read_u32(SDA_SOUND_SEQ_HANDLE), mode));
     }
 }
 
