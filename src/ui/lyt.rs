@@ -15042,8 +15042,13 @@ pub unsafe fn fn_80180780(object: usize, resource: usize, block: usize) -> usize
     }
     let mut record = 0u32;
     while record < ((read_u32(object + 0x50) >> 0x14) & 0x0F) {
-        write_u32(dst_c + record as usize * 4, read_u32(resource + cursor));
-        cursor += 4;
+        // observed 0x80180D54: the source pointer walks from the static C
+        // cursor (`r21`) but the post-section cursor (`r24`) advances only by
+        // `raw_c * 4`, so this loop must not move `cursor` itself.
+        write_u32(
+            dst_c + record as usize * 4,
+            read_u32(resource + cursor + record as usize * 4),
+        );
         record += 1;
     }
     cursor += raw_c as usize * 4;
@@ -15110,8 +15115,8 @@ pub unsafe fn fn_80180780(object: usize, resource: usize, block: usize) -> usize
             let mut remaining = count_f - present;
             while remaining != 0 {
                 write_u32(p, 0xFF04_FF00);
-                write_u32(p + 0x04, 0x6100_AFFF);
-                write_u32(p + 0x08, 0x8100_5777);
+                write_u32(p + 0x04, 0xFFAF_0061);
+                write_u32(p + 0x08, 0x7757_0081);
                 write_u32(p + 0x0C, 0);
                 p += 0x10;
                 remaining -= 1;
@@ -18360,7 +18365,7 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
             let second = read_u8(entry + 1);
             let third = read_u8(entry + 2);
             if first == 1 && third != 60 {
-                let scaled = (0xAAABu64
+                let scaled = (0xAAAB_AAABu64
                     .wrapping_mul(third.wrapping_sub(30) as u32 as u64)
                     >> 32) as u32
                     >> 1;
@@ -18386,7 +18391,7 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
         let srt = base + ((((packed4c >> 28) & 0xF) << 5) as usize);
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 0x60 / 4]);
         let mut index = 0usize;
-        while index < ((packed50 >> 20) & 0xF) as usize {
+        while index < ((packed50 >> 24) & 0xF) as usize {
             if flags[index] != 0 {
                 let record = srt + index * 0x14;
                 platform::in_frame(0x8018_0440, || fn_80180440(matrix.as_mut_ptr() as usize, record));
@@ -18449,12 +18454,12 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
         let _ = platform::call2(W285_FN_801C8500, position as u32, p32(object + offset));
     }
 
-    if packed4c & 0x2000 != 0 {
+    if packed4c & 0x4000 != 0 {
         let record = base
             + (((packed4c >> 24) & 0xF) as usize) * 0x14
             + ((((packed4c >> 20) & 0xF) << 2) as usize)
             + ((((packed4c >> 28) & 0xF) << 5) as usize)
-            + (((((packed4c >> 5) & 1) + ((packed4c >> 6) & 1)) << 2) as usize);
+            + (((((packed4c >> 7) & 1) + ((packed4c >> 8) & 1)) << 2) as usize);
         let mut index = 0usize;
         while index < 4 {
             let value = read_u8(record + index);
@@ -18462,9 +18467,9 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
                 FN_801C8640,
                 index as u32,
                 (value & 3) as u32,
-                ((value >> 1) & 3) as u32,
                 ((value >> 2) & 3) as u32,
-                ((value >> 3) & 3) as u32,
+                ((value >> 4) & 3) as u32,
+                ((value >> 6) & 3) as u32,
             );
             index += 1;
         }
@@ -18487,7 +18492,7 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
             + ((((packed4c >> 20) & 0xF) << 2) as usize)
             + (((((packed4c >> 7) & 1)
                 + ((packed4c >> 14) & 1)
-                + ((packed4c >> 4) & 1)
+                + ((packed4c >> 6) & 1)
                 + ((packed4c >> 5) & 1)
                 + ((packed4c >> 15) & 7)) << 2) as usize);
         let mut index = 0usize;
@@ -18563,13 +18568,13 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
                 W285_FN_801C7D90,
                 index as u32,
                 b12 as u32,
+                (b15 & 3) as u32,
                 (b13 & 7) as u32,
                 scale,
                 (b14 & 7) as u32,
-                (b15 & 3) as u32,
                 ((b14 >> 3) & 7) as u32,
                 ((b15 >> 2) & 1) as u32,
-                ((b15 >> 3) & 0x1F) as u32,
+                ((b15 >> 3) & 1) as u32,
                 ((b15 >> 4) & 3) as u32,
             );
             if (1..=3).contains(&scale) {
@@ -18578,10 +18583,15 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
             }
             index += 1;
         }
+        // observed 0x80182D0C: the long-stage arm forces the bound predicate.
+        bound = 1;
     } else {
         let material_count = (packed50 >> 28) & 0xF;
         let mut stage = 0u32;
         let mut finish = false;
+        // observed 0x80182DC0: the one-material arm jumps straight to the
+        // bound-stage block, skipping the default-colour check.
+        let mut skip_default = false;
         if material_count == 0 {
             let _ = call4(FN_801C8790, 0, 0, 0xFF, 0xFF);
             let _ = call5(FN_801C82F0, 0, 0xF, 4, 10, 0xF);
@@ -18594,6 +18604,7 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
             let _ = call5(FN_801C82F0, 0, 2, 4, 8, 0xF);
             let _ = call5(FN_801C8330, 0, 1, 2, 4, 7);
             stage = 1;
+            skip_default = true;
         } else if material_count == 2 {
             let _ = call4(FN_801C8790, 0, 0, 0, 0xFF);
             let _ = call5(FN_801C82F0, 0, 0xF, 0xF, 0xF, 8);
@@ -18611,16 +18622,8 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
                 let _ = call4(FN_801C8790, stage_index, index, index, 0xFF);
                 let first = if index == 0 { 0xF } else { 0 };
                 let second = if index == 0 { 7 } else { 0 };
-                let _ = call5(FN_801C82F0, stage_index, 0xF, 8, 14, 0xF);
-                let _ = platform::call6(
-                    FN_801C8330,
-                    stage_index,
-                    7,
-                    4,
-                    6,
-                    7,
-                    second,
-                );
+                let _ = call5(FN_801C82F0, stage_index, 0xF, 8, 14, first);
+                let _ = platform::call5(FN_801C8330, stage_index, 7, 4, 6, second);
                 let _ = platform::call2(
                     W285_FN_801C8560,
                     stage_index,
@@ -18631,24 +18634,25 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
                     stage_index,
                     read_u32(W285_TEV_ALPHA + index as usize * 4),
                 );
-                let _ = first;
                 stage += 1;
                 index += 1;
             }
             finish = false;
         }
         if !finish {
-            let default_colours = (0..4).all(|i| {
-                read_u16(object + 0x24 + i * 2) == read_u16(U16_802F5E50 + i * 2)
-            });
-            let alpha_full = (0..4).all(|i| read_u16(object + 0x2C + i * 2) == 255);
-            let skip = default_colours && alpha_full;
-            if !skip {
-                let stage_index = stage & 0xFF;
-                let _ = call4(FN_801C8790, stage_index, 0xFF, 0xFF, 0xFF);
-                let _ = call5(FN_801C82F0, stage_index, 2, 4, 0, 0xF);
-                let _ = call5(FN_801C8330, stage_index, 1, 2, 0, 7);
-                stage += 1;
+            if !skip_default {
+                let default_colours = (0..4).all(|i| {
+                    read_u16(object + 0x24 + i * 2) == read_u16(U16_802F5E50 + i * 2)
+                });
+                let alpha_full = (0..4).all(|i| read_u16(object + 0x2C + i * 2) == 255);
+                let skip = default_colours && alpha_full;
+                if !skip {
+                    let stage_index = stage & 0xFF;
+                    let _ = call4(FN_801C8790, stage_index, 0xFF, 0xFF, 0xFF);
+                    let _ = call5(FN_801C82F0, stage_index, 2, 4, 0, 0xF);
+                    let _ = call5(FN_801C8330, stage_index, 1, 2, 0, 7);
+                    stage += 1;
+                }
             }
             if bound != 0 {
                 let stage_index = stage & 0xFF;
@@ -18677,14 +18681,14 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
             + (((packed4c >> 24) & 0xF) as usize) * 0x14
             + ((((packed4c >> 20) & 0xF) << 2) as usize)
             + ((((packed4c >> 28) & 0xF) << 5) as usize)
-            + ((((packed4c >> 1) & 1) << 2) as usize)
-            + ((((packed4c >> 3) & 1) << 2) as usize)
-            + (((((packed4c >> 2) & 1)
-                + ((packed4c >> 9) & 1)
-                + ((packed4c >> 8) & 7)
-                + ((packed4c >> 0) & 1)) << 2) as usize);
+            + (((((packed4c >> 6) & 1)
+                + ((packed4c >> 8) & 1)
+                + ((packed4c >> 14) & 1)
+                + ((packed4c >> 7) & 1)
+                + ((packed4c >> 5) & 1)) << 2) as usize)
+            + (((packed4c >> 13) & 0x1C) as usize);
         let mut index = 0usize;
-        while index < ((packed50 >> 16) & 3) as usize {
+        while index < ((packed50 >> 18) & 3) as usize {
             if stages[index] != 0 {
                 let angle = read_f32(record + index * 0x14 + 8);
                 let cosine = call_f64_f64(FN_80188630, (sin_scale * angle) as f64) as f32;
@@ -18702,19 +18706,18 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
         }
     }
 
-    let small_count = (packed50 >> 12) & 7;
+    let small_count = (packed50 >> 15) & 7;
     let _ = platform::call1(FN_801C8110, small_count);
     if small_count != 0 {
         let record = base
-            + (((packed4c >> 18) & 3) + ((packed4c >> 24) & 0xF)) as usize * 0x14
-            + ((((packed4c >> 8) & 1) << 2) as usize)
-            + ((((packed4c >> 28) & 0xF) << 5) as usize)
+            + (((packed4c >> 24) & 0xF) as usize) * 0x14
             + ((((packed4c >> 20) & 0xF) << 2) as usize)
-            + (((((packed4c >> 7) & 1)
+            + ((((packed4c >> 28) & 0xF) << 5) as usize)
+            + (((((packed4c >> 6) & 1)
+                + ((packed4c >> 8) & 1)
                 + ((packed4c >> 14) & 1)
-                + ((packed4c >> 4) & 1)
-                + ((packed4c >> 5) & 1)
-                + ((packed4c >> 15) & 7)) << 2) as usize);
+                + ((packed4c >> 7) & 1)
+                + ((packed4c >> 5) & 1)) << 2) as usize);
         let mut index = 0usize;
         while index < small_count as usize {
             let entry = record + index * 4;
@@ -18735,17 +18738,14 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
         }
     }
 
-    if packed4c & 0x20 != 0 {
+    if packed4c & 0x40 != 0 {
         let record = base
             + (((packed4c >> 24) & 0xF) as usize) * 0x14
             + ((((packed4c >> 20) & 0xF) << 2) as usize)
             + ((((packed4c >> 28) & 0xF) << 5) as usize)
-            + (((((packed4c >> 5) & 1)
-                + ((packed4c >> 6) & 1)
+            + (((((packed4c >> 14) & 1)
                 + ((packed4c >> 7) & 1)
-                + ((packed4c >> 14) & 1)
-                + ((packed4c >> 8) & 7)
-                + ((packed4c >> 0) & 1)) << 2) as usize);
+                + ((packed4c >> 8) & 1)) << 2) as usize);
         let value = read_u8(record);
         let _ = call5(
             W285_FN_801C86C0,
@@ -18759,17 +18759,15 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
         let _ = call5(W285_FN_801C86C0, 7, 0, 0, 7, 0);
     }
 
-    if packed4c & 0x10 != 0 {
+    if packed4c & 0x20 != 0 {
         let record = base
             + (((packed4c >> 24) & 0xF) as usize) * 0x14
             + ((((packed4c >> 20) & 0xF) << 2) as usize)
             + ((((packed4c >> 28) & 0xF) << 5) as usize)
-            + (((packed4c >> 8) & 0xF) << 2) as usize
-            + ((((packed4c >> 4) & 1) << 2) as usize)
-            + (((((packed4c >> 9) & 1)
-                + ((packed4c >> 2) & 1)
-                + ((packed4c >> 3) & 1)
-                + ((packed4c >> 1) & 1)) << 2) as usize);
+            + (((((packed4c >> 6) & 1)
+                + ((packed4c >> 8) & 1)
+                + ((packed4c >> 14) & 1)
+                + ((packed4c >> 7) & 1)) << 2) as usize);
         let _ = call4(
             FN_801C8DC0,
             read_u8(record) as u32,
