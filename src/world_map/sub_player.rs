@@ -1682,8 +1682,8 @@ pub unsafe fn fn_8077f910(actor: usize) {
 ///
 /// # Confidence
 /// medium - the guard, the shifts and the three exits are literal; the
-/// `0x80160AE0` argument list is `// observed:` (0.1f, 10.0f, 1.0f, actor,
-/// vector).
+/// `0x80160AE0` argument list is `// observed:` (0.1f, 10.0f, 1.0f,
+/// `actor+0xAC`, vector).
 pub unsafe fn fn_8077fa10(actor: usize) {
     let mut target = crate::platform::GuestLocal::new( [0f32; 3]);
     target[0] = platform::read_f32(actor + 0x298);
@@ -1700,7 +1700,7 @@ pub unsafe fn fn_8077fa10(actor: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_F7A0)),
                 platform::read_f32(crate::platform::rel(0x807C_F7A4)),
                 platform::read_f32(crate::platform::rel(0x807C_F69C)),
-                actor as u32,
+                (actor + 0xAC) as u32,
                 target.as_mut_ptr() as u32,
             );
             if (distance.abs() as f32) <= platform::read_f32(crate::platform::rel(0x807C_F7A8)) {
