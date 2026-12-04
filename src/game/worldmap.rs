@@ -8612,7 +8612,7 @@ pub unsafe fn fn_80116d20(object: usize, columns: u32, rows: i32) {
                 + ((column_scale * (index as f64)) as f32 as f64 + lift) as f32 as f64)
                 as f32;
             let mut z = if variant_zero { near } else { far };
-            z -= inset * index as f32;
+            z -= inset * (index + column) as f32;
             let flag = if row == rows { 2 } else { 1 };
             w100_write_cell(entry, x, y, z, flag);
             column += 1;
@@ -8790,7 +8790,7 @@ pub unsafe fn fn_80117260(object: usize, columns: u32) {
             let pitch = ((index as f64) as f32 as f64 * column_scale) as f32 as f64;
             let y = (mid as f64 + ((pitch + lift) as f32) as f64) as f32;
             let mut z = if variant_zero { near } else { far };
-            z -= inset * index as f32;
+            z -= inset * (index + column) as f32;
             let flag = if row == 1 { 2 } else { 1 };
             w100_write_cell(entry, x, y, z, flag);
             column += 1;
@@ -8852,7 +8852,7 @@ pub unsafe fn fn_80117410(object: usize, columns: u32, rows: i32) {
                 + ((column_scale * (pitch_index as f32 as f64)) as f32 as f64 + lift) as f32
                     as f64) as f32;
             let mut z = if variant_zero { near } else { far };
-            z -= inset * index as f32;
+            z -= inset * (index + column) as f32;
             w100_write_cell(entry, x, y, z, 1);
             column += 1;
         }
@@ -8915,7 +8915,7 @@ pub unsafe fn fn_801175d0(object: usize, columns: u32, rows: i32) {
                 + ((column_scale * (pitch_index as f32 as f64)) as f32 as f64 + lift) as f32
                     as f64) as f32;
             let mut z = if variant_zero { near } else { far };
-            z -= inset * index as f32;
+            z -= inset * (index + column) as f32;
             let flag = if counter & 1 == 1 { 1 } else { 0 };
             w100_write_cell(entry, x, y, z, flag);
             column += 1;
