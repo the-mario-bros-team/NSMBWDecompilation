@@ -6234,3 +6234,17 @@ pub unsafe fn fn_80159630(this: u32) {
     }
 }
 
+// ===========================================================================
+// Lane P116 - deferred2 slice `work/phase15/deferred2/e02.tsv` -
+// `0x80170E60` in `0x80170E60..0x80170F30`
+// ===========================================================================
+//
+// One of the large/oblique bodies earlier lanes deferred. The extent is a
+// recursive-descent measurement on `work/dol/main.elf`; the start is a
+// standard `stwu` and the word before it is zero.
+
+// ---------------------------------------------------------------------------
+// 0x80170E60 - build the scaled `+0x14` matrix from the `+0x44`/`+0x48` fields
+// ---------------------------------------------------------------------------
+
+

@@ -8869,7 +8869,7 @@ pub unsafe fn fn_8027ce00(this: u32) -> u32 {
 ///   `0x801C9900`, and its integer result selects `0x801C1160`+`0x802960F0`
 ///   or a direct `[r1+0x64] += [arg4+0x88]`; the block is published with
 ///   `0x801C0540/0x801C9940`; virtual slots `+0x10` and `+0x14` return the
-///   first-node and next-node callbacks, tested against `[this]`'s `+0x1000`
+///   first-node and next-node callbacks, tested against `[this]`'s `+0x800`
 ///   bit; each node's `[+0x30]*[+0x38]*[[+0xC8]+0x58]` is clamped to 42.5,
 ///   quantised with `6.0`, and sent to `0x8029BAB0` before three
 ///   `+0xAC..+0xB4` floats go to the GX FIFO.
@@ -9002,7 +9002,7 @@ pub unsafe fn fn_802a2940(this: u32, arg4: u32, arg5: u32) {
     );
     platform::call2(0x801C_9940, frame_ptr.wrapping_add(0x38), 0);
 
-    let mask = (read_u16(node_record as usize) & 0x1000) as u32;
+    let mask = (read_u16(node_record as usize) & 0x0800) as u32;
     let first_callback = vcall1(this, 0x10, mask);
     let next_callback = vcall1(this, 0x14, mask);
     let mut node = platform::call1(first_callback as usize, arg5);
@@ -9257,7 +9257,7 @@ pub unsafe fn fn_802972f0(
 // ---------------------------------------------------------------------------
 
 /// Emits `count` particles like [`fn_802972f0`], but uses either the LCG
-/// (flag `0x2000`), the index/`count-1` ratio, or zero as the phase, and
+/// (flag `0x20000`), the index/`count-1` ratio, or zero as the phase, and
 /// rebuilds a 3x3 frame from three `0x802961E0` calls.
 ///
 /// # Original (untabled)
@@ -9266,7 +9266,7 @@ pub unsafe fn fn_802972f0(
 ///   `0x80297974`; the next start is `0x80297980`.
 /// - Table: word at `0x8034F660` (slot 2 of the 0x10-byte records at
 ///   `0x8034F640`), role unknown.
-/// - Observed: `stwu r1,-0x140`; `count < 1` returns; flag `0x2000` selects
+/// - Observed: `stwu r1,-0x140`; `count < 1` returns; flag `0x20000` selects
 ///   the `[arg4+0xEC]` LCG (low 16 bits / 65536), otherwise `count <= 1`
 ///   gives 0.0 and larger counts give `index/(count-1)` through the
 ///   `0x4330`/`0x8000` pair; flag `0x04000000` subtracts 0.5, then the phase
@@ -9282,7 +9282,7 @@ pub unsafe fn fn_802972f0(
 ///   tails (r4).
 /// * `arg5` - object whose `+0x1C` vtable is called (r5).
 /// * `count` - particle count (r6).
-/// * `flags` - phase-selection flags (r7): `0x2000` LCG, `0x04000000` -0.5.
+/// * `flags` - phase-selection flags (r7): `0x20000` LCG, `0x04000000` -0.5.
 /// * `arg8` - six-float phase table (r8).
 /// * `arg9`/`arg10` - forwarded integer arguments (r9/r10).
 /// * `alpha` - first float, forwarded to `0x80296CE0` (f1).
@@ -9319,7 +9319,7 @@ pub unsafe fn fn_80297640(
     let two52 = 4503599627370496.0f64;
     let two52_31 = 4503601774854144.0f64;
     let direction = platform::guest_fn!(0x8029_61E0, fn(u32, u32, f32) -> f32);
-    let lcg_phase = flags & 0x2000 != 0;
+    let lcg_phase = flags & 0x20000 != 0;
     let half_phase = flags & 0x0400_0000 != 0;
 
     let mut index = 0u32;

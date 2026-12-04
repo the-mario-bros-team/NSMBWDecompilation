@@ -7832,6 +7832,72 @@ pub unsafe fn fn_8008cc50(a: u32, b: u32) -> u32 {
 // been staged by another lane by the time this edit landed, so it is not
 // repeated here.
 
+/// Updates one actor's colour/scale slot from its `+0x38F` selector, its
+/// `+0x130` index and the `+0xB64` child list.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8009EE30`; reached from the
+///   data word at `0x80313380`.
+/// - Address: `0x8009EE30`, extent 352 bytes, ending at the `bclr 20,0` at
+///   `0x8009EF88`; the next routine starts at `0x8009EF90`.
+/// - Table: word at `0x80313380` (single pointer site), role unknown.
+/// - Observed: `stwu r1,-0x20`; save `r31`/`r30`; `r30 = this`;
+///   `call 0x8005F900(sign_extend(*(this+0x38D)))`; return unless
+///   `*(this+0x12C) & 1`; index `*(this+0x130)` is stored at `+0x348` and
+///   picks a signed halfword from `0x8043C1A4` into `+0x102`; `0x800963B0`
+///   either dispatches `0x8009EC30(this, slot)` or applies a signed-byte
+///   delta from `0x8043C1A0` to `+0xAC`, then virtual `+0x6C` on the slot
+///   stores `+0x38D`, and `+0x12C & 2` selects virtual `+0x280`/`+0x284` or
+///   adds the `+0xB0` delta and calls virtual `+0x288`.
+///
+/// # Arguments
+/// * `this` - actor base (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every offset, mask, call and vtable slot is literal; the colour
+/// and scale roles are inferred from the byte/float slots.
+pub unsafe fn fn_8009ee30(this: u32) {
+    let player = platform::call1(
+        0x8005_F900,
+        (platform::read_u8(this as usize + 0x38D) as i8) as i32 as u32,
+    );
+    if platform::read_u32(this as usize + 0x12C) & 1 == 0 {
+        return;
+    }
+    let selector = platform::read_u8(this as usize + 0x130) as u32;
+    platform::write_u8(this as usize + 0x348, selector as u8);
+    let half = platform::read_u16((0x8043_C1A4 + selector * 2) as usize) as i16;
+    platform::write_u16(this as usize + 0x102, half as u16);
+    if platform::call1(0x8009_63B0, this) != 0 {
+        platform::call2(0x8009_EC30, this, player);
+        return;
+    }
+    let selected = platform::read_u8(this as usize + 0x348) as u32;
+    if platform::read_u32(this as usize + 0x274) & (0x15u32 << selected) == 0 {
+        let delta = (platform::read_u8((0x8043_C1A0 + selected) as usize) as i8) as f32;
+        let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6DC0);
+        let current = platform::read_f32(this as usize + 0xAC);
+        platform::write_f32(this as usize + 0xAC, current + scale * delta);
+    }
+    let player_vtable = platform::read_u32(player as usize + 0x60) as usize;
+    let selected = platform::call1(
+        platform::read_u32(player_vtable + 0x6C) as usize,
+        player,
+    );
+    platform::write_u8(
+        this as usize + 0x38D,
+        platform::read_u8(selected as usize),
+    );
+    if platform::read_u32(this as usize + 0x12C) & 2 != 0 {
+        let vtable = platform::read_u32(this as usize + 0x60) as usize;
+        platform::call2(
+            platform::read_u32(vtable + 0x280) as usize,
+            this,
+            player,
+        );
         let vtable = platform::read_u32(this as usize + 0x60) as usize;
         platform::call2(
             platform::read_u32(vtable + 0x284) as usize,

@@ -2997,3 +2997,219 @@ pub unsafe fn fn_8018eba0(writer: u32, rect: u32, format: u32, args: u32) {
     )
 }
 
+// ===========================================================================
+// Lane P116 - deferred2 slice `work/phase15/deferred2/e02.tsv` -
+// `0x8018B230` and `0x8018B790`
+// ===========================================================================
+//
+// Two char/wide twins of the same text-writer routine. Extents are
+// recursive-descent measurements on `work/dol/main.elf`; both starts are
+// standard `stwu` prologues preceded by a zero word.
+
+// ---------------------------------------------------------------------------
+// 0x8018B230 - char text-writer line/tab rectangle update
+// ---------------------------------------------------------------------------
+
+/// Handles the newline (`kind == 10`) and tab (`kind == 9`) cases of a char
+/// text writer, updating the four-float output rectangle.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018B230`.
+/// - Address: `0x8018B230`, extent 564 bytes, ending at the `bclr 20,0` at
+///   `0x8018B460`; the three words after it are zero.
+/// - Table: none - no data word points at `0x8018B230` (deferred2 pool).
+/// - Observed: `kind == 10` reads `0x80189E50` (CharWriter::GetCursorX) into
+///   `out+8` and `0x80189E60` (GetCursorY) into `out+4`, calls
+///   `0x8018BCA0` (TextWriterBase<char>::GetLineHeight), then
+///   `0x80189E00` (SetCursor) with `f1 = [source+8]` and
+///   `f2 = GetCursorY + lineHeight`; it stores `GetCursorX` at `out+0`,
+///   adds `0x80189BC0` (GetFontHeight) to `GetCursorY` and clamps the four
+///   corners with four `fsel` pairs, storing `out+0/+4/+8/+0xC` and returning
+///   `3`. `kind == 9` stores `GetCursorX(record)` at `out+0`, reads
+///   `0x8018BD80` (GetTabWidth), and when that is positive selects the width
+///   with `0x80189CA0` (IsWidthFixed) -> `0x80189CB0` (GetFixedWidth) or
+///   `0x80189B50` (GetFontWidth), computes
+///   `trunc((cursorX-[source+8])/(tab*width))`, advances the cursor with
+///   `0x80189E10` (SetCursorX) to
+///   `[source+8] + (tab*width)*(n+1)`, then stores the updated cursor and font
+///   height and the same four `fsel` corners, returning `1`. Other kinds
+///   return `0`.
+///
+/// # Arguments
+/// * `_this` - unused context word (r3).
+/// * `out` - four-float rectangle at `+0`, `+4`, `+8`, `+0xC` (r4).
+/// * `kind` - `9` or `10` (r5).
+/// * `source` - pointer to the writer pointer and the float at `+8` (r6).
+///
+/// # Returns
+/// `3` for kind `10`, `1` for kind `9`, `0` otherwise.
+///
+/// # Confidence
+/// medium - every call, branch, float operation and `fsel` order is literal;
+/// the rectangle field meanings and the `+8` source float are inferred from
+/// the cursor arithmetic.
+pub unsafe fn fn_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
+    let get_cursor_x = crate::platform::guest_fn!(0x8018_9E50, fn(u32) -> f32);
+    let get_cursor_y = crate::platform::guest_fn!(0x8018_9E60, fn(u32) -> f32);
+    let set_cursor = crate::platform::guest_fn!(0x8018_9E00, fn(u32, f32, f32));
+    let get_font_height = crate::platform::guest_fn!(0x8018_9BC0, fn(u32) -> f32);
+    let get_line_height = crate::platform::guest_fn!(0x8018_BCA0, fn(u32) -> f32);
+
+    if kind == 10 {
+        let record = read_u32(source as usize);
+        write_f32(out as usize + 0x08, get_cursor_x(record));
+        write_f32(out as usize + 0x04, get_cursor_y(record));
+        let target = read_f32(source as usize + 0x08);
+        let line = get_line_height(record);
+        let y = get_cursor_y(record);
+        set_cursor(record, target, y + line);
+        write_f32(out as usize, get_cursor_x(record));
+        let height = get_font_height(record);
+        let y1 = get_cursor_y(record) + height;
+        let y0 = read_f32(out as usize + 0x04);
+        let x0 = read_f32(out as usize);
+        let x1 = read_f32(out as usize + 0x08);
+        let dy = y1 - y0;
+        let dx = x1 - x0;
+        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
+        write_f32(out as usize, fsel(dx, x0, x1));
+        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
+        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        3
+    } else if kind == 9 {
+        let record = read_u32(source as usize);
+        write_f32(out as usize, get_cursor_x(record));
+        let get_tab_width = crate::platform::guest_fn!(0x8018_BD80, fn(u32) -> u32);
+        let tab = get_tab_width(record) as i32;
+        if tab > 0 {
+            let is_width_fixed = crate::platform::guest_fn!(0x8018_9CA0, fn(u32) -> u32);
+            let width = if is_width_fixed(record) != 0 {
+                let get_fixed_width = crate::platform::guest_fn!(0x8018_9CB0, fn(u32) -> f32);
+                get_fixed_width(record)
+            } else {
+                let get_font_width = crate::platform::guest_fn!(0x8018_9B50, fn(u32) -> f32);
+                get_font_width(record)
+            };
+            let base = read_f32(source as usize + 0x08);
+            let cursor_x = get_cursor_x(record);
+            let step = tab as f32 * width;
+            let n = ((cursor_x - base) / step) as i32;
+            let set_cursor_x = crate::platform::guest_fn!(0x8018_9E10, fn(u32, f32));
+            set_cursor_x(record, base + step * (n.wrapping_add(1) as f32));
+        }
+        write_f32(out as usize + 0x08, get_cursor_x(record));
+        write_f32(out as usize + 0x04, get_cursor_y(record));
+        let height = get_font_height(record);
+        let y0 = read_f32(out as usize + 0x04);
+        let y1 = y0 + height;
+        let x0 = read_f32(out as usize);
+        let x1 = read_f32(out as usize + 0x08);
+        let dy = y1 - y0;
+        let dx = x1 - x0;
+        write_f32(out as usize, fsel(dx, x0, x1));
+        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
+        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
+        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8018B790 - wide text-writer line/tab rectangle update
+// ---------------------------------------------------------------------------
+
+/// Wide-character twin of [`fn_8018b230`]: the same newline/tab rectangle
+/// update with `TextWriterBase<wchar_t>::GetLineHeight`/`GetTabWidth`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018B790`.
+/// - Address: `0x8018B790`, extent 564 bytes, ending at the `bclr 20,0` at
+///   `0x8018B9C0`; the three words after it are zero.
+/// - Table: none - no data word points at `0x8018B790` (deferred2 pool).
+/// - Observed: byte-for-byte the `0x8018B230` flow with
+///   `0x8018E660` (TextWriterBase<wchar_t>::GetLineHeight) and
+///   `0x8018E740` (GetTabWidth); the CharWriter helpers
+///   `0x80189E50`/`9E60`/`9E00`/`9E10`/`9BC0`/`9CA0`/`9CB0`/`9B50` and the
+///   four `fsel` corner stores are identical.
+///
+/// # Arguments
+/// As [`fn_8018b230`].
+///
+/// # Returns
+/// `3` for kind `10`, `1` for kind `9`, `0` otherwise.
+///
+/// # Confidence
+/// medium - every call, branch and float operation is the char body with only
+/// the two line/tab callees replaced by their wide twins.
+pub unsafe fn fn_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
+    let get_cursor_x = crate::platform::guest_fn!(0x8018_9E50, fn(u32) -> f32);
+    let get_cursor_y = crate::platform::guest_fn!(0x8018_9E60, fn(u32) -> f32);
+    let set_cursor = crate::platform::guest_fn!(0x8018_9E00, fn(u32, f32, f32));
+    let get_font_height = crate::platform::guest_fn!(0x8018_9BC0, fn(u32) -> f32);
+    let get_line_height = crate::platform::guest_fn!(0x8018_E660, fn(u32) -> f32);
+
+    if kind == 10 {
+        let record = read_u32(source as usize);
+        write_f32(out as usize + 0x08, get_cursor_x(record));
+        write_f32(out as usize + 0x04, get_cursor_y(record));
+        let target = read_f32(source as usize + 0x08);
+        let line = get_line_height(record);
+        let y = get_cursor_y(record);
+        set_cursor(record, target, y + line);
+        write_f32(out as usize, get_cursor_x(record));
+        let height = get_font_height(record);
+        let y1 = get_cursor_y(record) + height;
+        let y0 = read_f32(out as usize + 0x04);
+        let x0 = read_f32(out as usize);
+        let x1 = read_f32(out as usize + 0x08);
+        let dy = y1 - y0;
+        let dx = x1 - x0;
+        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
+        write_f32(out as usize, fsel(dx, x0, x1));
+        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
+        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        3
+    } else if kind == 9 {
+        let record = read_u32(source as usize);
+        write_f32(out as usize, get_cursor_x(record));
+        let get_tab_width = crate::platform::guest_fn!(0x8018_E740, fn(u32) -> u32);
+        let tab = get_tab_width(record) as i32;
+        if tab > 0 {
+            let is_width_fixed = crate::platform::guest_fn!(0x8018_9CA0, fn(u32) -> u32);
+            let width = if is_width_fixed(record) != 0 {
+                let get_fixed_width = crate::platform::guest_fn!(0x8018_9CB0, fn(u32) -> f32);
+                get_fixed_width(record)
+            } else {
+                let get_font_width = crate::platform::guest_fn!(0x8018_9B50, fn(u32) -> f32);
+                get_font_width(record)
+            };
+            let base = read_f32(source as usize + 0x08);
+            let cursor_x = get_cursor_x(record);
+            let step = tab as f32 * width;
+            let n = ((cursor_x - base) / step) as i32;
+            let set_cursor_x = crate::platform::guest_fn!(0x8018_9E10, fn(u32, f32));
+            set_cursor_x(record, base + step * (n.wrapping_add(1) as f32));
+        }
+        write_f32(out as usize + 0x08, get_cursor_x(record));
+        write_f32(out as usize + 0x04, get_cursor_y(record));
+        let height = get_font_height(record);
+        let y0 = read_f32(out as usize + 0x04);
+        let y1 = y0 + height;
+        let x0 = read_f32(out as usize);
+        let x1 = read_f32(out as usize + 0x08);
+        let dy = y1 - y0;
+        let dx = x1 - x0;
+        write_f32(out as usize, fsel(dx, x0, x1));
+        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
+        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
+        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        1
+    } else {
+        0
+    }
+}
+
