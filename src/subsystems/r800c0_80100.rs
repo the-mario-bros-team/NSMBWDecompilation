@@ -42,7 +42,7 @@
 //! leaf skipped by a branch, and the other eleven are large float/jump-table
 //! walks. They are listed with reasons in `work/phase15/lane-P77.md`.
 
-use crate::platform::{self, read_u32, write_u32};
+use crate::platform::{self, read_u32, read_u8, write_u8, write_u32};
 
 /// Finds the `:` after a key, calls the object's virtual `+0x20` slot, then
 /// compares the second field with the first.
@@ -6181,4 +6181,232 @@ pub unsafe fn fn_800f69f0(
         f3,
         halfword.as_ptr() as u32,
     );
+}
+
+/// Releases the two embedded children at `+0x58` and `+0x1C`, then optionally
+/// frees the object.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800C0F10`.
+/// - Address: `0x800C0F10`, extent 132 bytes, ending at the `bclr 20,0` at
+///   `0x800C0F94`; the following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d02.tsv`; no data word
+///   names this start.
+/// - Observed: null gate on `r3`; the `addic.` chains `this+0x40` -> `+0x18`
+///   and `this+4` -> `+0x18` (dead null tests on a valid base) reach
+///   `0x8015F9F0(this+0x58, 0)` and `0x8015F9F0(this+0x1C, 0)`; a positive
+///   `r4` then runs `0x802B9280(this)`; the epilogue returns `this`.
+///
+/// # Arguments
+/// * `this` - object to release (r3); may be null.
+/// * `deleting` - positive values free the allocation (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Runs both child destructors and may free the object.
+///
+/// # Safety
+/// A non-null `this` must be a live object accepted by `0x8015F9F0`, and
+/// `0x802B9280` must own its allocation when `deleting > 0`.
+///
+/// # Confidence
+/// medium - the two calls, the `0x18` biases and the free guard are literal;
+/// the dead `addic.` tests are compiler null checks on embedded members.
+pub unsafe fn fn_800c0f10(this: u32, deleting: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8015_F9F0, this.wrapping_add(0x58), 0);
+        platform::call2(0x8015_F9F0, this.wrapping_add(0x1C), 0);
+        if deleting > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Advances a scene-mode state byte when the mode table reports a change.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D0FE0`.
+/// - Address: `0x800D0FE0`, extent 280 bytes, ending at the `bclr 20,0` at
+///   `0x800D10F8`; the following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d02.tsv`; no data word
+///   names this start.
+/// - Observed: `0x802DCD74` saves `r27..r31`; `context = *(0x8042A1C8)`,
+///   `state = *(context+0x1204)`; returns when `state+0x297` is non-zero;
+///   `0x8005F900(*(this+0xC))` must return non-zero; the `+0x1C` word of
+///   `*(*(0x80429F50) + 4 + index*4)` sets/clears bits `0x4`/`0x8` of
+///   `this+0x14` (only in modes `1`/`0`); when that value changes, stores it
+///   at `this+0x14` and `state+0x284`; otherwise virtual slot `+0x20` of
+///   `*(0x80377C88 + index*4)` is called with `2304`; a non-zero result sets
+///   `state+0x296`, also `state+0x298` in mode `0`, and `this+4 = 6`; a zero
+///   result falls back to `0x800B53A0(index)`, which sets `state+0x299`,
+///   `state+0x284 = 1` and `this+4 = 6`.
+///
+/// # Arguments
+/// * `this` - state object whose `+0x0C` index, `+0x14` mode and `+4` step are
+///   updated (`r3`).
+///
+/// # Side effects
+/// Calls the player factory, a virtual slot and the fallback; writes the state
+/// record and the step word.
+///
+/// # Safety
+/// The global context (`0x8042A1C8`), manager table (`0x80429F50`), object
+/// table (`0x80377C88`) and the referenced objects must be live.
+///
+/// # Confidence
+/// medium - every offset, mask, branch and call is literal; the role of the
+/// `+0x14`/`+0x284` pair as a mode is inferred from the two bit tests.
+pub unsafe fn fn_800d0fe0(this: u32) {
+    let context = read_u32(0x8042_A1C8);
+    let state = read_u32(context as usize + 0x1204);
+    if read_u8(state as usize + 0x297) != 0 {
+        return;
+    }
+    let mut mode = read_u32(this as usize + 0x14);
+    let table = read_u32(0x8042_9F50);
+    let index = read_u32(this as usize + 0xC);
+    if platform::call1(0x8005_F900, index) == 0 {
+        return;
+    }
+    let entry = read_u32((table.wrapping_add(index << 2) as usize).wrapping_add(4));
+    let flags = read_u32(entry as usize + 0x1C);
+    if flags & 0x4 != 0 && mode == 1 {
+        mode = 0;
+    }
+    if flags & 0x8 != 0 && mode == 0 {
+        mode = 1;
+    }
+    if mode != read_u32(this as usize + 0x14) {
+        write_u32(this as usize + 0x14, mode);
+        write_u32(state as usize + 0x284, mode);
+        return;
+    }
+    let object = read_u32((0x8037_7C88u32.wrapping_add(index << 2)) as usize);
+    if crate::game::bases::vmethod1(object as usize, 0x20, 2304) != 0 {
+        write_u8(state as usize + 0x296, 1);
+        if mode == 0 {
+            write_u8(state as usize + 0x298, 1);
+        }
+        write_u32(this as usize + 4, 6);
+    } else if platform::call1(0x800B_53A0, index) != 0 {
+        write_u8(state as usize + 0x299, 1);
+        write_u32(state as usize + 0x284, 1);
+        write_u32(this as usize + 4, 6);
+    }
+}
+
+/// Arms one of two scene transitions selected by the `0x8042A1C8` context.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D1100`.
+/// - Address: `0x800D1100`, extent 140 bytes, ending at the `bclr 20,0` at
+///   `0x800D118C`; the following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d02.tsv`; no data word
+///   names this start.
+/// - Observed: `context = *(0x8042A1C8)`, `state = *(context+0x1204)`; returns
+///   when `state+0x297` is non-zero; when `state+0x284 == 1`, sets `this+0x1B`
+///   and byte `0x80429FE0` to `1` and `this+4` to `0`; otherwise tests bit 27
+///   (`0x10`) of word `0x80429F80`: when set, `0x800B0DB0(5)` then
+///   `0x800E1E60(11, 0, 0)`; when clear, `0x80102260(3, 0, 2, 5)`.
+///
+/// # Arguments
+/// * `this` - state object whose `+0x1B` flag and `+4` step are written (`r3`).
+///
+/// # Side effects
+/// Writes two flags in the first branch; otherwise calls one of two transition
+/// helpers.
+///
+/// # Safety
+/// The global context (`0x8042A1C8`) and the scene globals must be live.
+///
+/// # Confidence
+/// medium - the context chain, the three branches and every argument are
+/// literal; the `+0x284`/`+0x1B` meaning is inferred from neighbouring bodies.
+pub unsafe fn fn_800d1100(this: u32) {
+    let context = read_u32(0x8042_A1C8);
+    let state = read_u32(context as usize + 0x1204);
+    if read_u8(state as usize + 0x297) != 0 {
+        return;
+    }
+    if read_u32(state as usize + 0x284) == 1 {
+        write_u8(this as usize + 0x1B, 1);
+        write_u8(0x8042_9FE0, 1);
+        write_u32(this as usize + 4, 0);
+    } else if read_u32(0x8042_9F80) & 0x10 != 0 {
+        platform::call1(0x800B_0DB0, 5);
+        platform::call3(0x800E_1E60, 11, 0, 0);
+    } else {
+        platform::call4(0x8010_2260, 3, 0, 2, 5);
+    }
+}
+
+/// Builds a record with eight register fields and one stacked byte.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D2610`.
+/// - Address: `0x800D2610`, extent 124 bytes, ending at the `bclr 20,0` at
+///   `0x800D268C`; the following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d02.tsv`; no data word
+///   names this start.
+/// - Observed: `stwu r1,-0x10`; stores `r4` at `+4`, the byte
+///   `*(0x8042CA20 + r9)` at `+0x20`, the low bytes of `r10` and of the first
+///   stacked word (`r1+0x1B`) at `+0x22`/`+0x23`, and `r6`/`r7`/`r8` at
+///   `+0x28`/`+0x2C`/`+0x30`; `0x80160AD0(this+0x34, 0, 8)`; the low byte of
+///   `r5` at `+0x3C`; `0x800D2510(this)`; `0x800D2690(this)`; returns `this`.
+///
+/// # Arguments
+/// * `this` - object being initialised (r3).
+/// * `arg4` - word stored at `+4` (r4).
+/// * `arg5` - low byte stored at `+0x3C` (r5).
+/// * `arg6` - word stored at `+0x28` (r6).
+/// * `arg7` - word stored at `+0x2C` (r7).
+/// * `arg8` - word stored at `+0x30` (r8).
+/// * `arg9` - index into the byte table at `0x8042CA20` (r9).
+/// * `arg10` - low byte stored at `+0x22` (r10).
+/// * stacked - first stack argument; its low byte is stored at `+0x23`
+///   (`r1+0x18`, read as the byte at `r1+0x1B`).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Fills the record and runs the two `0x800D2510`/`0x800D2690` initialisers.
+///
+/// # Safety
+/// `this` must be a writable 0x40-byte record; the table at `0x8042CA20` must
+/// be readable.
+///
+/// # Confidence
+/// medium - every offset, call and store order is literal; the stacked byte is
+/// read from the original frame slot so a guest caller's argument is preserved.
+pub unsafe fn fn_800d2610(
+    this: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+    arg7: u32,
+    arg8: u32,
+    arg9: u32,
+    arg10: u32,
+) -> u32 {
+    let stacked = platform::GuestLocal::at_frame_unwritten(0x1B, 0u8);
+    let stacked_byte = *stacked;
+    write_u32(this as usize + 4, arg4);
+    write_u8(
+        this as usize + 0x20,
+        read_u8(0x8042_CA20usize.wrapping_add(arg9 as usize)),
+    );
+    write_u8(this as usize + 0x22, arg10 as u8);
+    write_u8(this as usize + 0x23, stacked_byte);
+    write_u32(this as usize + 0x28, arg6);
+    write_u32(this as usize + 0x2C, arg7);
+    write_u32(this as usize + 0x30, arg8);
+    platform::call3(0x8016_0AD0, this.wrapping_add(0x34), 0, 8);
+    write_u8(this as usize + 0x3C, arg5 as u8);
+    platform::call1(0x800D_2510, this);
+    platform::call1(0x800D_2690, this);
+    this
 }

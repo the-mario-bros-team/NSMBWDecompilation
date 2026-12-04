@@ -6735,3 +6735,184 @@ pub unsafe fn fn_800a2bf0(this: u32, other: u32) {
     );
     final_call(other_fields, 1, 0, 0, third_input, stack[4]);
 }
+
+/// Checks two conditions on a linked actor pair and arms a `+0x504` timer.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B0840`.
+/// - Address: `0x800B0840`, extent 340 bytes, ending at the `bclr 20,0` at
+///   `0x800B0994`; the following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d02.tsv`; no data word
+///   names this start.
+/// - Observed: clears `*out`; `holder = *(*(source + 8) + 4)`; when either
+///   `holder+0x1074` or `holder+0x1078` is non-zero and `holder+0xEC > 0.0`,
+///   returns `1` with `*out` still `0`. Otherwise `0x80070CB0(holder+0x1EC)`
+///   must return `0`, `actor+0xEC` must be `> 0.0`, and `holder+0xB0` must be
+///   `>= (holder+0x1090 == 3 ? 5.0 : 10.0) + actor+0xB0`; then the actor's
+///   `+0x60` vtable `+0x6C` slot returns a record whose first byte, signed and
+///   doubled, selects `actor + 2*byte + 0x504`, where the halfword `24` is
+///   stored, `*out = 1`, and the result is `1`.
+///
+/// # Arguments
+/// * `_this` - unused (`r3`).
+/// * `out` - flag word cleared on entry, set to `1` when the timer is armed
+///   (`r4`).
+/// * `actor` - actor whose `+0xEC`/`+0xB0` state and `+0x504` timer are used
+///   (`r5`).
+/// * `source` - pointer whose `+8` word leads to the state holder (`r6`).
+///
+/// # Returns
+/// `1` when the timer is armed, otherwise `0`.
+///
+/// # Side effects
+/// Writes `*out` and one halfword in the actor; no allocation.
+///
+/// # Safety
+/// `out`, `source`, the holder and the returned record must be readable; the
+/// holder's `+0x60` vtable must expose a callable `+0x6C` slot.
+///
+/// # Confidence
+/// medium - every load, compare, branch and store is literal; the actor/state
+/// roles are inferred from the `+0xEC`/`+0xB0`/`+0x504` offsets.
+pub unsafe fn fn_800b0840(_this: u32, out: u32, actor: u32, source: u32) -> u32 {
+    platform::write_u32(out as usize, 0);
+    let chain = platform::read_u32(source as usize + 8);
+    let holder = platform::read_u32(chain as usize + 4);
+    let flags = platform::read_u32(holder as usize + 0x1074)
+        | platform::read_u32(holder as usize + 0x1078);
+    if flags != 0 && platform::read_f32(holder as usize + 0xEC) > 0.0 {
+        return 1;
+    }
+    if platform::call1(0x8007_0CB0, holder.wrapping_add(0x1EC)) != 0 {
+        return 0;
+    }
+    if platform::read_f32(actor as usize + 0xEC) <= 0.0 {
+        return 0;
+    }
+    let threshold = if platform::read_u32(holder as usize + 0x1090) == 3 {
+        5.0
+    } else {
+        10.0
+    };
+    let limit = threshold + platform::read_f32(actor as usize + 0xB0);
+    if platform::read_f32(holder as usize + 0xB0) < limit {
+        return 0;
+    }
+    let record = crate::game::bases::vmethod0(holder as usize, 0x6C);
+    let index = platform::read_u8(record as usize) as i8 as i32 * 2;
+    let slot = actor
+        .wrapping_add(index as u32)
+        .wrapping_add(0x504);
+    platform::write_u16(slot as usize, 24);
+    platform::write_u32(out as usize, 1);
+    1
+}
+
+/// Releases the object when the delete flag is positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B7C10`.
+/// - Address: `0x800B7C10`, extent 60 bytes, ending at the `bclr 20,0` at
+///   `0x800B7C4C`; the following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d02.tsv`; no data word
+///   names this start.
+/// - Observed: `stwu r1,-0x10`; `cmpi cr0,3,r3,0` + `beq` skip everything for a
+///   null `this`; `cmpi cr0,4,r4,0` + `bc 4,1` (`ble`) skip the free for a
+///   non-positive delete flag; only then `bl 0x802B9280(this)`; `mr r3,r31`
+///   returns `this`.
+///
+/// # Arguments
+/// * `this` - object to release (r3); may be null.
+/// * `deleting` - positive values run the release (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Safety
+/// A non-null `this` must be a live allocation accepted by `0x802B9280`.
+///
+/// # Confidence
+/// medium - the two tests, the single guarded call and the return are literal;
+/// the flag's delete meaning is inferred from the scalar-destructor shape.
+pub unsafe fn fn_800b7c10(this: u32, deleting: i32) -> u32 {
+    if this != 0 && deleting > 0 {
+        platform::call1(0x802B_9280, this);
+    }
+    this
+}
+
+/// Releases the object when the delete flag is positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800BC2A0`.
+/// - Address: `0x800BC2A0`, extent 60 bytes, ending at the `bclr 20,0` at
+///   `0x800BC2DC`; the following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d02.tsv`; no data word
+///   names this start.
+/// - Observed: byte-identical twin of `fn_800B7C10`; `cmpi cr0,3,r3,0` +
+///   `beq` skip the null `this`; `cmpi cr0,4,r4,0` + `bc 4,1` (`ble`) skip a
+///   non-positive delete flag; then `bl 0x802B9280(this)`; returns `this`.
+///
+/// # Arguments
+/// * `this` - object to release (r3); may be null.
+/// * `deleting` - positive values run the release (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Safety
+/// A non-null `this` must be a live allocation accepted by `0x802B9280`.
+///
+/// # Confidence
+/// medium - every branch and the call are literal; the delete meaning is
+/// inferred from the scalar-destructor shape.
+pub unsafe fn fn_800bc2a0(this: u32, deleting: i32) -> u32 {
+    if this != 0 && deleting > 0 {
+        platform::call1(0x802B_9280, this);
+    }
+    this
+}
+
+/// Compares the second `:`-separated field of the object's string with a key.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800BAB20`.
+/// - Address: `0x800BAB20`, extent 132 bytes, ending at the `bclr 20,0` at
+///   `0x800BABA4`; the following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d02.tsv`; no data word
+///   names this start.
+/// - Observed: instruction-for-instruction twin of `fn_800D8020`: searches
+///   `text` for `:` (`0x802E1C40`), keeps the byte after it when found, calls
+///   the object's `+0x20` virtual slot, searches that result for `:` again,
+///   then `0x802E1AB4(second + 1, key)` returns `1` when the byte compare is
+///   zero and `0` otherwise.
+///
+/// # Arguments
+/// * `this` - object whose `+0x20` virtual slot is called (r3).
+/// * `text` - first key string (r4), advanced past its first `:`.
+///
+/// # Returns
+/// `1` when the field after the second `:` matches `text`, otherwise `0`.
+///
+/// # Safety
+/// `this` must expose a readable vtable with a callable `+0x20` slot; `text`
+/// must point at a readable NUL-terminated string.
+///
+/// # Confidence
+/// high - the listing matches the staged `fn_800D8020` body instruction for
+/// instruction (only the relative call displacements differ).
+pub unsafe fn fn_800bab20(this: u32, text: u32) -> u32 {
+    let mut key = text;
+    let colon = platform::call2(0x802E_1C40, key, 0x3A);
+    if colon != 0 {
+        key = colon.wrapping_add(1);
+    }
+    let second = crate::game::bases::vmethod0(this as usize, 0x20);
+    let colon = platform::call2(0x802E_1C40, second, 0x3A);
+    let found = platform::call2(0x802E_1AB4, colon.wrapping_add(1), key);
+    if found == 0 {
+        1
+    } else {
+        0
+    }
+}
