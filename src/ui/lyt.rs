@@ -9870,7 +9870,9 @@ pub unsafe fn fn_8018d540(writer: usize, rect: usize, text: usize, length: i32) 
 
             x = fn_80189e50(writer);
             if tag == 4 {
-                break;
+                // observed 0x8018D7E4 / 0x801901A4: the shipped body returns
+                // its `length` argument directly, not `cursor - text`.
+                return length;
             }
             if tag == 1 {
                 wrap = 0;
@@ -9893,7 +9895,9 @@ pub unsafe fn fn_8018d540(writer: usize, rect: usize, text: usize, length: i32) 
                 );
                 // observed 0x80185B60: `xoris 0x8000` + the 0x4330000080000000 bias,
                 // i.e. a signed int -> float conversion.
-                x += (glyph as i32) as f64 * letter_scale;
+                // observed 0x8018D888 / 0x80190248: `fmuls` rounds the
+                // glyph*scale product to single before the `fadds`.
+                x = (x as f32 + (((glyph as i32) as f32) * (letter_scale as f32))) as f64;
             } else {
                 x += fn_80189cb0(writer);
             }
@@ -10040,7 +10044,9 @@ pub unsafe fn fn_8018ff00(writer: usize, rect: usize, text: usize, length: i32) 
 
             x = fn_80189e50(writer);
             if tag == 4 {
-                break;
+                // observed 0x8018D7E4 / 0x801901A4: the shipped body returns
+                // its `length` argument directly, not `cursor - text`.
+                return length;
             }
             if tag == 1 {
                 wrap = 0;
@@ -10063,7 +10069,9 @@ pub unsafe fn fn_8018ff00(writer: usize, rect: usize, text: usize, length: i32) 
                 );
                 // observed 0x80185B60: `xoris 0x8000` + the 0x4330000080000000 bias,
                 // i.e. a signed int -> float conversion.
-                x += (glyph as i32) as f64 * letter_scale;
+                // observed 0x8018D888 / 0x80190248: `fmuls` rounds the
+                // glyph*scale product to single before the `fadds`.
+                x = (x as f32 + (((glyph as i32) as f32) * (letter_scale as f32))) as f64;
             } else {
                 x += fn_80189cb0(writer);
             }
@@ -15292,7 +15300,9 @@ pub unsafe fn fn_80185870(
                 );
                 // observed 0x80185B60: `xoris 0x8000` + the 0x4330000080000000 bias,
                 // i.e. a signed int -> float conversion.
-                x += (glyph as i32) as f64 * letter_scale;
+                // observed 0x8018D888 / 0x80190248: `fmuls` rounds the
+                // glyph*scale product to single before the `fadds`.
+                x = (x as f32 + (((glyph as i32) as f32) * (letter_scale as f32))) as f64;
             } else {
                 x += fn_80189cb0(writer);
             }
