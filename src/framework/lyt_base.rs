@@ -269,7 +269,7 @@ pub unsafe fn fn_800c8bb0(this: usize, name: u32, mode: u32, alternate: i32) -> 
     } else {
         let mut i = 0usize;
         while i < 100 {
-            leaf[i] = read_u8(W59_PATH_TEMPLATE + i);
+            leaf[i] = read_u8(W59_PATH_TEMPLATE + 4 + i);
             i += 1;
         }
         platform::call3(W59_STRNCAT, leaf_ptr as u32, name, 99);

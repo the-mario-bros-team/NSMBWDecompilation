@@ -546,16 +546,16 @@ pub unsafe fn fn_80108420(this: usize) {
             platform::call1(FUN_801B3790, 0);
         }
         1 => {
-            platform::call0(FUN_801B3590);
+            platform::call1(FUN_801B3590, this as u32);
         }
         2 => {
-            platform::call0(FUN_801B3B00);
+            platform::call1(FUN_801B3B00, this as u32);
         }
         3 => {
-            platform::call0(FUN_801B3B40);
+            platform::call1(FUN_801B3B40, this as u32);
         }
         4 => {
-            platform::call0(FUN_801B3670);
+            platform::call1(FUN_801B3670, this as u32);
         }
         _ => {}
     }
@@ -921,7 +921,8 @@ pub unsafe fn fn_80107fc0(this: usize) {
         let mut params = crate::platform::GuestLocal::new( [0u32; 2]);
         params[0] = platform::read_u32(SDA_53D8_WORD);
         params[1] = 0x4330_0000;
-        let canvas = platform::read_u32(SDA_5200_OBJECT) as usize;
+        let canvas =
+            platform::read_u32(platform::read_u32(SDA_5200_OBJECT) as usize) as usize;
         let width = platform::read_u16(canvas + 4) as u32;
         let height = platform::read_u16(canvas + 6) as u32;
         let margin = platform::read_f32(SDA2_5E10_FLOAT);
