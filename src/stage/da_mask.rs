@@ -1015,7 +1015,11 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
     if y < top {
         let mut cell_y = (-(top as i32)) as u32;
         let mut limit = top as i32;
-        while (snapped_y as i32) < limit {
+        // observed 0x80126278 `fctiwz f2,f2` of the 8.0 word (0x8042D740) into
+        // r27, then 0x801262EC `cmp r26,r27` + `bc 12,1`: loop while limit > 8,
+        // decrementing r26 by 16 and advancing the cell cursor by 16.
+        let stop = read_f32(W108_R2_5940) as i32;
+        while limit > stop {
             let probe = platform::call4(W108_FUN_80077650, world, x_cell, cell_y & 0xFFFF, 2);
             let probe_kind = platform::call4(W108_FUN_80077700, world, x_cell, cell_y & 0xFFFF, 2);
             if probe == 0 && probe_kind == 0x3B {

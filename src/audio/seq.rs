@@ -11109,8 +11109,9 @@ pub unsafe fn fn_8027be40(this: usize, out: usize) -> u32 {
     };
     platform::write_u32(out, decoded);
 
-    // `-(uint)(byte)pcVar3[1] >> 0x1f` is 1 exactly when byte 1 is zero.
-    let flag = if platform::read_u8(entry + 1) == 0 { 1 } else { 0 };
+    // observed 0x8027BEA8..0x8027BEB4: `neg`/`or`/`rlwinm 1,31,31` is the MWCC
+    // `!= 0` idiom, so the field is 1 when byte 1 is non-zero (cooked).
+    let flag = if platform::read_u8(entry + 1) == 0 { 0 } else { 1 };
     platform::write_u8(out + 4, flag as u8);
     platform::write_u32(out + 8, platform::read_u8(entry + 2) as u32);
     platform::write_u32(
@@ -12965,9 +12966,11 @@ pub unsafe fn fn_8027c4b0(handle: usize, out: usize, tail: usize, index: i32) ->
                 platform::read_u32(table + entry_offset + 8),
                 (section + 8) as u32,
             ) as usize;
+            // observed 0x8027C550 `lbz r3,0x0(r3)` + 0x8027C554 `lwz r4,0x4(r4)`:
+            // the resolver consumes only the tag byte at +0.
             let record = platform::call3(
                 FUN_80283A60,
-                platform::read_u32(entry),
+                platform::read_u8(entry) as u32,
                 platform::read_u32(entry + 4),
                 (section + 8) as u32,
             ) as usize;
@@ -16351,7 +16354,9 @@ pub unsafe fn fn_8027ede0(
 
     platform::write_u32(out_count, 0);
     let boundary = platform::read_i32(this + 0xd8);
-    if boundary <= value {
+    // observed 0x8027EE64 `cmpl cr0,r4,r3` + 0x8027EE68 `bc 12,0`: unsigned
+    // `value >= boundary` enters the wrap block; the arithmetic inside is signed.
+    if (value as u32) >= (boundary as u32) {
         if platform::read_u8(this + 0xc4) == 0 {
             return 0;
         }
@@ -17803,9 +17808,11 @@ pub unsafe fn fn_802720a0(this: usize) {
     loop {
         let count = (platform::read_u8(this + 0xea) as u32)
             .wrapping_mul(platform::read_u16(this + 0xec) as u32);
-        let inner = ((platform::read_f32(this + 0xd4) as f64
-            * (int_to_f64(count) as f32 as f64))
-            / divisor) as f32;
+        // observed 0x8027215C..0x80272178: `fmuls` rounds the product and `fdivs`
+        // rounds the quotient, both in single precision.
+        let inner = platform::read_f32(this + 0xd4)
+            * (int_to_f64(count) as f32)
+            / divisor as f32;
 
         if platform::read_u32(this + 0xdc) == 0
             && ((platform::read_f32(this + 0xe0) * inner) as f64) < limit

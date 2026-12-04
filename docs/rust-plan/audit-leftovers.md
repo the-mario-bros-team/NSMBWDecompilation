@@ -1754,6 +1754,85 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
 - `objects/blocks/block_base.rs` five `((mode << 4) & 0x0FFF_FFFF)` sites: the listing is
   `rlwinm 4,0,27` (`& 0xFFFF_FFF0`); identical for every shipped caller (`mode` 0/1/2), so left as
   is (literal form would be `0xFFFF_FFF0`).
+
+### Batches 149-169 (same day): stage, dvd, audio, enemies, objects
+
+- `stage/line_mng.rs` `fn_800c18b0`: `0x800C18F4/0x800C1900` load `this+0x44`/`+0x40`,
+  `0x800C1904/0C` add the node's `x`/`y`, `0x800C1910/18` divide by the `16.0` grid step
+  (`0x8042C838`), and `0x800C191C..0x800C1958` truncate to int32, reinterpret as u32 and multiply
+  back by the step before the `0x800C17A0` query; the body passed the raw node coordinates.
+
+- `stage/ice.rs` `fn_8011e1a0`: `0x8011E3A4 extsb` before the `-1` test and `0x8011E3D0/0x8011E400
+  extsb r5` before `0x8011EB00`; the name byte is signed.
+
+- `stage/ice.rs` `fn_8011e420`: the same `extsb r5,r0` at `0x8011E554`, `0x8011E5D0` and
+  `0x8011E640`; all three name arguments are signed.
+
+- `runtime/dvd.rs` `fn_801db250`: `0x801DB268 cmpi r0,-255` compares the NAND error latch with
+  `0xFFFFFF01` (the state-9 arming value), not `0xFFFFFFFF`; the shipped compare made the "first
+  report" arm dead and the `0xFFFFFF02` consume unreachable.
+
+- `runtime/dvd.rs` `dvd_read_completion_801cb010`: `0x801CB0B8` loads the old state object into r4
+  and `0x801CB0E0 bcctr` runs the `+0x28` callback with r4 still holding it; the body called
+  `call1(callback, 0)`, dropping the second argument.
+
+- `runtime/dvd.rs` `fn_801dbd70`: `0x801DBE68 bcctr` invokes the completion with
+  `SYSCONF_RESULT` and only then `0x801DBE6C stw r30,0x15C` clears the slot; the body cleared it
+  before the call.
+
+- `stage/bc.rs` `fn_80070900`: both arms are tail branches (`0x80070914`/`0x8007091C
+  b 0x800708C0`), so `0x800708C0`'s r3 is this function's return; the body discarded it
+  (callers `game/worldmap.rs:31330`, `player/player_base.rs:13866` store it at `+0x1128`).
+
+- `stage/da_mask.rs` `fn_801260f0`: `0x80126278 fctiwz` converts the 8.0 word (`0x8042D740`) into
+  r27, `0x801262EC cmp r26,r27` + `bc 12,1` loops while the `r26` limit (decremented by 16 at
+  `0x801262E8`) is above 8; the body tested `snapped_y < limit`.
+
+- `audio/seq.rs` `fn_8027be40`: `0x8027BEA8 neg`/`or`/`0x8027BEB0 rlwinm 1,31,31` is
+  `(x|-x)>>31`, i.e. 1 for a **non-zero** byte-1; the body wrote 1 for zero, mislabelling every
+  cooked entry as raw.
+
+- `audio/seq.rs` `fn_8027c4b0`: `0x8027C550 lbz r3,0x0(r3)` + `0x8027C554 lwz r4,0x4(r4)`
+  resolve the record from the tag **byte**; the body passed the whole word at `entry`.
+
+- `audio/seq.rs` `fn_8027ede0`: `0x8027EE64 cmpl` + `bc 12,0` gate the wrap block on unsigned
+  `value >= boundary`; the body used a signed compare (the arithmetic inside is signed).
+
+- `audio/seq.rs` `fn_802720a0`: `0x80272174 fmuls` then `0x80272178 fdivs` round the product and
+  the quotient in single precision; the body multiplied in f64 and rounded once.
+
+- `runtime/dvd.rs` `fn_801d96d0`: `0x801D9728 bl 0x801D94A0` is followed by `0x801D972C
+  bl 0x801DA570`, so the wrapper maps the core result (required now that the core returns it raw);
+  the guard path (`-128`) still bypasses the mapper.
+
+- `runtime/dvd.rs` `fn_801d9750`: same shape at `0x801D97A8`/`0x801D97AC`.
+
+- `runtime/dvd.rs` `dvd_low_transaction_callback_801d1060` (high-confidence body): `0x801D10CC
+  stb` + `0x801D10D0 ori r3,r3,8` set bit 3 of the callback result when the 4C78 byte was 1, and
+  `0x801D10E4 lwz r12,0x0(r4)` / `0x801D10EC bcctr` pass `(result, context)`. The body called
+  `call0` and never ORed 8.
+
+- `enemies/piranha_plant_pipe_base.rs` `fn_8002d480`: `0x8002D570 fcmpo` + `cror 2,1,2` fold
+  `v >= 0`, and `cntlzw>>5` of the extracted EQ bit is 1 only when that is false, so
+  `side = !(v >= 0.0)` (v==0 and negatives take the 1 arm); the body used `v > 0.0`. The class
+  argument also carries `0x8002D510 extsb` (`mr r6,r29` at `0x8002D53C`).
+
+- `enemies/stalking_piranha_plant.rs` `fn_80b1aa20`: `0x80B1AA64 extsb` + `0x80B1AA68
+  rlwinm 1,0,30` + `add r3,r28,r0` index the `+0x504` halfword array with the sign-extended class
+  byte and wrap the add in 32 bits (two evaluations).
+
+- `objects/blocks/block_help.rs` `fn_80b20de0`: `0x80B20DF0 mr r31,r3` keeps the actor in r3 for
+  `bl 0x80064540`; the body used `call0` (guest r3 = 0).
+
+- `objects/coins/coin.rs` `fn_80a3f450`: same at `0x80A3F460`/`0x80A3F470`; `call1(this)`.
+
+- `audio/ax.rs` `fn_80195510`: `0x801955B4 stfs f31,0x924(r26)` stores level_b as a float (not a
+  truncated word), and `0x801955A4 fmr f1,f30` passes **level_a** to `0x8019E9A0`; the body had the
+  two levels swapped and truncated.
+
+- `stage/strong_box.rs` `fn_8073dc50`: `0x8073DCD8 lhz r0,0xffff8730(r3)` + `cmpli 0x2EE` read the
+  halfword (shipped `0x02EE`); the body's 32-bit read (`0x02EE02EE`) always cleared `+0x905` and
+  made the item-collect arm dead.
 ## Tools
 
 - The lockstep checker does not compare writes to the GX FIFO (0xCC008000); review FIFO-writing bodies

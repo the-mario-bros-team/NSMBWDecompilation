@@ -1388,7 +1388,9 @@ pub unsafe fn dvd_read_completion_801cb010(status: u32) {
         platform::write_u32(old_state + 0x0C, 0);
         let callback = platform::read_u32(old_state + 0x28);
         if callback != 0 {
-            platform::call1(callback as usize, 0);
+            // observed 0x801CB0B8 `lwz r4,...(r13)` through 0x801CB0E0 `bcctr`:
+            // r4 is still the old state object when the callback runs.
+            platform::call2(callback as usize, 0, old_state as u32);
         }
         platform::call0(DVD_STATE_RESTART);
     }
@@ -3355,13 +3357,19 @@ pub unsafe fn dvd_low_transaction_callback_801d1060(result: u32, context: usize)
         let callback = platform::read_u32(context);
         if callback != 0 {
             platform::write_u8(SDA_DVD_4C97, 1);
+            let mut value = result;
+            // observed 0x801D10CC `stb r6,-0x4C78` + 0x801D10D0 `ori r3,r3,8`:
+            // the callback result has bit 3 set when the 4C78 byte was 1.
             if platform::read_u8(SDA_DVD_4C78) == 1 {
                 platform::write_u8(SDA_DVD_4C78, 0);
+                value |= 8;
             }
-            if result & 1 != 0 {
+            if value & 1 != 0 {
                 platform::write_u32(SDA_DVD_LAST_READ_SIZE, 0);
             }
-            platform::call0(callback as usize);
+            // observed 0x801D10E4 `lwz r12,0x0(r4)` / 0x801D10EC `bcctr`: the
+            // callback receives r3 = result and r4 = the context pointer.
+            platform::call2(callback as usize, value, context as u32);
             platform::write_u8(SDA_DVD_4C97, 0);
         }
     } else {
@@ -21761,7 +21769,8 @@ pub unsafe fn fn_801d96d0(
     }
     platform::write_u32(context as usize + 0x04, callback);
     platform::write_u32(context as usize + 0x08, file);
-    platform::in_frame(0x801D_94A0, || fn_801d94a0(path, mode, context, 1, 0))
+    // observed 0x801D9728 `bl 0x801D94A0` + 0x801D972C `bl 0x801DA570`.
+    map_isfs_error(platform::in_frame(0x801D_94A0, || fn_801d94a0(path, mode, context, 1, 0)))
 }
 
 /// Stores the request fields and submits an asynchronous file operation.
@@ -21802,7 +21811,8 @@ pub unsafe fn fn_801d9750(
     }
     platform::write_u32(context as usize + 0x04, callback);
     platform::write_u32(context as usize + 0x08, file);
-    platform::in_frame(0x801D_94A0, || fn_801d94a0(path, mode, context, 1, 1))
+    // observed 0x801D97A8 `bl 0x801D94A0` + 0x801D97AC `bl 0x801DA570`.
+    map_isfs_error(platform::in_frame(0x801D_94A0, || fn_801d94a0(path, mode, context, 1, 1)))
 }
 
 /// Completes one directory read: marks the file state and calls back.
@@ -22241,7 +22251,9 @@ pub unsafe fn fn_801db140(request: u32, request2: u32, out: usize) -> u32 {
 /// `countLeadingZeros(flag) >> 5` return are literal.
 pub unsafe fn fn_801db250() -> u32 {
     let token = disable_interrupts();
-    let first = platform::read_u32(SDA_NAND_ERROR_LATCH) == 0xFFFF_FFFF;
+    // observed 0x801DB268 `cmpi r0,-255`: the armed value is 0xFFFFFF01
+    // (stored by the state-9 path), not 0xFFFFFFFF.
+    let first = platform::read_u32(SDA_NAND_ERROR_LATCH) == 0xFFFF_FF01;
     if first {
         platform::write_u32(SDA_NAND_ERROR_LATCH, 0xFFFF_FF02);
     }
@@ -22618,9 +22630,11 @@ pub unsafe fn fn_801dbd70() {
             platform::write_u8(SYSCONF_BOOT_FLAG, 0);
             let callback = platform::read_u32(SYSCONF_COMPLETION);
             if callback != 0 {
-                platform::write_u32(SYSCONF_COMPLETION, 0);
                 let func = crate::platform::guest_fn!(callback as usize, fn(u32));
                 func(platform::read_u32(SYSCONF_RESULT));
+                // observed 0x801DBE68 `bcctr` then 0x801DBE6C `stw r30,0x15C`:
+                // the slot is cleared only after the completion returns.
+                platform::write_u32(SYSCONF_COMPLETION, 0);
             }
             platform::write_u8(SDA_SYSCONF_STATE, 3);
             return;

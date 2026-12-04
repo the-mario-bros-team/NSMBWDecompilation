@@ -1901,7 +1901,8 @@ pub unsafe fn fn_80a3f450(this: usize) -> u32 {
     if platform::read_u8(this + 0xA9A) != 0 {
         return 0;
     }
-    if call0_ret_u32(W117_FN_80036A70) == 0 {
+    // observed 0x80A3F460 `mr r31,r3` + 0x80A3F470 `bl 0x80036A70`: r3 = this.
+    if call1(W117_FN_80036A70, this as u32) == 0 {
         return 0;
     }
 

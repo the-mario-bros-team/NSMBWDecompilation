@@ -479,7 +479,8 @@ pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
             platform::read_u32(G_SDA_5630_D),
             p32(this),
             handle,
-            class as u32,
+            // observed 0x8002D510 `extsb r29,r29` + 0x8002D53C `mr r6,r29`.
+            class as i8 as i32 as u32,
         );
     }
 
@@ -497,8 +498,9 @@ pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
         0,
     );
 
-    // observed: `clz(0.0 <= v) >> 5` is `v > 0.0` here.
-    let side = (read_f32(player + 0xE8) > read_f32(F32_SDA2_ZERO_7C70_D)) as u32;
+    // observed 0x8002D56C..0x8002D58C: `cror 2,1,2` folds `v >= 0`, and the
+    // `cntlzw>>5` of the extracted bit is 1 only when that is false.
+    let side = (!(read_f32(player + 0xE8) >= read_f32(F32_SDA2_ZERO_7C70_D))) as u32;
     let mut offset = crate::platform::GuestLocal::new([0.0f32; 3]);
     platform::call2(
         FN_8006CED0,

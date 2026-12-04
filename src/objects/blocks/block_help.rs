@@ -114,7 +114,8 @@ pub unsafe fn fn_80b209e0() -> usize {
 /// medium - both calls are literal; the role of `0x80064540` is `// inferred:`
 /// from the shared "player exists" pattern.
 pub unsafe fn fn_80b20de0(actor: usize) -> bool {
-    let player = call0_ret_u32(W94_FN_80064540);
+    // observed 0x80B20DF0 `mr r31,r3` + 0x80B20DF4 `bl 0x80064540`: r3 = actor.
+    let player = call1(W94_FN_80064540, actor as u32);
     if player != 0 {
         crate::platform::in_frame(crate::platform::rel(0x80B2_0E90u32), || fn_80b20e90(actor));
     }
