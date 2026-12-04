@@ -4191,3 +4191,654 @@ pub unsafe fn fn_8016807c() {}
 /// branch and the following words are zero.
 pub unsafe fn fn_8016c124() {}
 
+
+// ---------------------------------------------------------------------------
+// Lane P81 (slice v11) - unreferenced `.text` starts in `0x8016D..0x80170..`.
+//
+// Fourteen verified starts from `work/phase15/v2/v11.tsv`. Every address was
+// checked against `work/dol/main.elf`: its first word opens a body, the word
+// before it is a terminator, branch or zero, and the extent was measured to
+// its own `bclr 20,0`. Reports: `work/phase15/lane-P81.md`.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 0x8016DE00 - scale two angles and hand the rotated pair to 0x8016DEC0
+// ---------------------------------------------------------------------------
+
+/// Scales the incoming angle by three SDA2 factors, runs the `0x802E8590`
+/// reduction, and passes the resulting sine/cosine pair to `0x8016DEC0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016DE00`.
+/// - Address: `0x8016DE00`, extent `184` bytes, ending at the `bclr 20,0` at
+///   `0x8016DEB4`; two zero words follow.
+/// - Table: none - no data word points at `0x8016DE00` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `lfs f0,0x8042DD18` (`0.5`), `fmuls f1,f0,f1`; `lfs f2` from
+///   `0x8042DD14` (`0.7111111`) and `f0` from `0x8042DD10` (`2*pi/256`), then
+///   `fmuls f1,f2,f1` and `fmuls f1,f0,f1`; `bl 0x802E8590(f1)`, `frsp`;
+///   `f1 = result * f3`, `f4 = f1 * f2`, `f2 = -f1`, `f3 = -f4`, with
+///   `f5 = f3` and `f6 = f4`; `bl 0x8016DEC0(r3, r4, 0, f1..f6)`.
+///
+/// # Arguments
+/// * `this` - first object handed to `0x8016DEC0` (r3).
+/// * `arg4` - second object handed to `0x8016DEC0` (r4).
+/// * `f1` - angle scaled by the three SDA2 factors (f1).
+/// * `f2`, `f3`, `f4` - multipliers that scale the reduced result (f2..f4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the multiply order, both calls and the six float arguments are
+/// literal; the roles of `0x802E8590` and `0x8016DEC0` are unidentified.
+pub unsafe fn fn_8016de00(this: u32, arg4: u32, f1: f32, f2: f32, f3: f32, f4: f32) {
+    let a = read_f32(0x8042_DD18);
+    let b = read_f32(0x8042_DD10);
+    let c = read_f32(0x8042_DD14);
+    let scaled = b * (c * (a * f1));
+    let reduce = crate::platform::guest_fn!(0x802E_8590, fn(f32) -> f32);
+    let reduced = reduce(scaled);
+    let first = reduced * f3;
+    let second = first * f2;
+    let submit = crate::platform::guest_fn!(
+        0x8016_DEC0,
+        fn(u32, u32, u32, f32, f32, f32, f32, f32, f32)
+    );
+    submit(this, arg4, 0, first, -first, -second, second, f3, f4);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016F050 - derive the three halfword angles of a joystick record
+// ---------------------------------------------------------------------------
+
+/// Measures the `+0x08`/`+0x28` vector, normalises its length through
+/// `0x80237BA0` when it is non-zero, and writes three `atan2s` results into
+/// the record at `arg4`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016F050`.
+/// - Address: `0x8016F050`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x8016F128`; one zero word follows.
+/// - Table: none - no data word points at `0x8016F050` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `f31 = [this+8]^2 + [this+0x28]^2`; `fcmpo`/`cror 2,0,2`
+///   against the SDA2 `0.0` at `0x8042DD28`, so only a positive sum calls
+///   `0x80237BA0(sum)`; `f2 = sum * (1/sqrt(sum))`; `f1 = -[this+0x18]`,
+///   `bl 0x801611C0(f1, f2)`; the `extsh` result is stored at `arg4+0` and,
+///   when it is neither `0x4000` nor `-0x4000`, `arg4+4` is cleared and
+///   `0x801611C0(-[this+0x20], [this+0])` fills `arg4+2`; in the `+-0x4000`
+///   case `0x801611C0` runs on `([this+8],[this+0x28])` and
+///   `([this+0x10],[this+0x14])` for `arg4+2`/`arg4+4`.
+///
+/// # Arguments
+/// * `this` - source record with the six floats at `+0x08..+0x28` (r3).
+/// * `arg4` - three-halfword destination at `+0, +2, +4` (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be readable through `+0x28` and `arg4` writable for 6 bytes.
+///
+/// # Confidence
+/// high - the length test, both polarities of the `0x4000` branch, every
+/// load offset and the three `0x801611C0` calls are literal.
+pub unsafe fn fn_8016f050(this: u32, arg4: u32) {
+    let base = this as usize;
+    let threshold = read_f32(0x8042_DD28);
+    let y = read_f32(base + 0x28);
+    let x = read_f32(base + 8);
+    let sum = (x * x) + (y * y);
+    let mut f2 = threshold;
+    if sum > threshold {
+        let inverse = crate::platform::guest_fn!(0x8023_7BA0, fn(f32) -> f32);
+        f2 = sum * inverse(sum);
+    }
+    let angle = |y: f32, x: f32| -> u32 {
+        let atan2 = crate::platform::guest_fn!(0x8016_11C0, fn(f32, f32) -> u32);
+        atan2(y, x)
+    };
+    let first = angle(-read_f32(base + 0x18), f2);
+    write_u16(arg4 as usize, first as u16);
+    let signed = first as u16 as i16 as i32;
+    if signed == 0x4000 || signed == -0x4000 {
+        write_u16(arg4 as usize + 4, 0);
+        let value = angle(-read_f32(base + 0x20), read_f32(base));
+        write_u16(arg4 as usize + 2, value as u16);
+    } else {
+        let value = angle(read_f32(base + 8), read_f32(base + 0x28));
+        write_u16(arg4 as usize + 2, value as u16);
+        let other = angle(read_f32(base + 0x10), read_f32(base + 0x14));
+        write_u16(arg4 as usize + 4, other as u16);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016F5C8 - empty leaf after the 0x8016F590 tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf: the original is a single `bclr 20,0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016F5C8`.
+/// - Address: `0x8016F5C8`, extent `4` bytes, the `bclr 20,0` itself;
+///   `0x8016F5C4` is the tail `b 0x8016F500` and one zero word follows.
+/// - Table: none - no data word points at `0x8016F5C8` (unreferenced `.text`
+///   start; the preceding word is the branch).
+/// - Observed: only `4E800020`.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing - the empty leaf.
+///
+/// # Confidence
+/// medium - the word is a lone `blr` in alignment padding after a tail
+/// branch, so it may be reached only through a computed pointer.
+pub unsafe fn fn_8016f5c8() {}
+
+// ---------------------------------------------------------------------------
+// 0x8016F650 - empty leaf after the 0x8016F640 tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf: the original is a single `bclr 20,0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016F650`.
+/// - Address: `0x8016F650`, extent `4` bytes, the `bclr 20,0` itself;
+///   `0x8016F64C` is the tail `b 0x8016F550` and three zero words follow.
+/// - Table: none - no data word points at `0x8016F650` (unreferenced `.text`
+///   start; the preceding word is the branch).
+/// - Observed: only `4E800020`.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing - the empty leaf.
+///
+/// # Confidence
+/// medium - the word is a lone `blr` in alignment padding after a tail
+/// branch, so it may be reached only through a computed pointer.
+pub unsafe fn fn_8016f650() {}
+
+// ---------------------------------------------------------------------------
+// 0x8016F6D0 - empty constructor registered at 0x8016F690
+// ---------------------------------------------------------------------------
+
+/// Empty constructor: `addi r4,r4,-2352` at `0x8016F690` passes this address
+/// as the constructor argument of `0x802DC9A0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016F6D0`.
+/// - Address: `0x8016F6D0`, extent `4` bytes, the `bclr 20,0` itself;
+///   two zero words precede and three follow.
+/// - Table: none - no data word points at `0x8016F6D0`; the immediate
+///   `0x3884F6D0` (`addi r4,r4,-2352`) at `0x8016F690` is the constructor
+///   argument for the record at `0x80377CA8`.
+/// - Observed: only `4E800020`; the registering body `0x8016F670` calls
+///   `0x802DC9A0(0x80377CA8, this, 0x8016F6E0, 24, 4)`.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing - the empty constructor.
+///
+/// # Confidence
+/// high - the address is passed as a function pointer by the literal
+/// `addi` immediate, so it is a real (empty) constructor.
+pub unsafe fn fn_8016f6d0() {}
+
+// ---------------------------------------------------------------------------
+// 0x8016F870 - format a debug message into the object's scratch buffer
+// ---------------------------------------------------------------------------
+
+/// Formats `(format, arg)` into the buffer owned by `[this]` and submits it
+/// through `0x8016FD30` with the object's six arguments and the float.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016F870`.
+/// - Address: `0x8016F870`, extent `264` bytes, ending at the `bclr 20,0` at
+///   `0x8016F978`; one zero word follows.
+/// - Table: none - no data word points at `0x8016F870` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x802DCD5C` saves `r21..r31` (elided); the body returns early
+///   when `[this+0x15] == 0`; `r9 == 1` selects step `4`, else `-4`;
+///   `0x801D4860([this], 4)` is halved after `-36`; `0x801D49A0([this], 0)`
+///   and `0x801D4460([this], size, step)` give the buffer; `0x800046B4`
+///   clears it; `0x802E15DC(buffer, size, r10, stack-arg)` returns the count;
+///   `0x8016FD30(this, r4..r9, buffer, count, f1)`; `0x801D4710([this],
+///   buffer)` releases it.
+///
+/// # Arguments
+/// * `this` - object holding the buffer descriptor at `+0` (r3).
+/// * `a1`..`a6` - the six words forwarded to `0x8016FD30` (r4..r9).
+/// * `format` - format word given to `0x802E15DC` (r10).
+/// * `arg` - first incoming stack word, the format argument.
+/// * `f1` - float forwarded to `0x8016FD30`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `[this]` must be a valid text buffer descriptor and the six forwarded
+/// words must suit `0x8016FD30`.
+///
+/// # Confidence
+/// medium - every call, argument and the `4`/`-4` step are literal; the
+/// roles of `0x8016FD30`, `0x802E15DC` and the buffer descriptor are inferred
+/// from their use (a debug-message submit path).
+pub unsafe fn fn_8016f870(
+    this: u32,
+    a1: u32,
+    a2: u32,
+    a3: u32,
+    a4: u32,
+    a5: u32,
+    a6: u32,
+    format: u32,
+    arg: u32,
+    f1: f32,
+) {
+    let base = this as usize;
+    if read_u8(base + 0x15) == 0 {
+        return;
+    }
+    let step = if a6 == 1 { 4 } else { 0xFFFF_FFFC };
+    let raw = platform::call2(0x801D_4860, read_u32(base), 4);
+    let size = raw.wrapping_sub(36) >> 1;
+    platform::call2(0x801D_49A0, read_u32(base), 0);
+    let buffer = platform::call3(0x801D_4460, read_u32(base), size, step);
+    if buffer == 0 {
+        return;
+    }
+    platform::call3(0x8000_46B4, buffer, 0, size);
+    let count = platform::call4(0x802E_15DC, buffer, size, format, arg);
+    let submit = crate::platform::guest_fn!(
+        0x8016_FD30,
+        fn(u32, u32, u32, u32, u32, u32, u32, u32, u32, f32)
+    );
+    submit(this, a1, a2, a3, a4, a5, a6, buffer, count, f1);
+    platform::call2(0x801D_4710, read_u32(base), buffer);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016F980 - walk and release the list at this+8
+// ---------------------------------------------------------------------------
+
+/// Walks the list at `this+8` while `[this]` is non-zero, calls `0x8016FE40`
+/// on each node, then releases the list head with `0x80228DD0(this+8, 20)`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016F980`.
+/// - Address: `0x8016F980`, extent `136` bytes, ending at the `bclr 20,0` at
+///   `0x8016FA08`; one zero word follows.
+/// - Table: none - no data word points at `0x8016F980` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `lwz r0,0(r3)`; when non-zero, `0x80228FF0(this+8, 0)` starts
+///   the walk, each iteration reads the next node with
+///   `0x80228FF0(this+8, node)`, calls `0x8016FE40(this, node)` and advances;
+///   after the loop `0x80228DD0(this+8, 20)`.
+///
+/// # Arguments
+/// * `this` - owner of the list flag at `+0` and the list at `+8` (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the flag test, the three call targets, the `20` size and the
+/// loop order are literal.
+pub unsafe fn fn_8016f980(this: u32) {
+    let base = this as usize;
+    if read_u32(base) != 0 {
+        let mut node = platform::call2(0x8022_8FF0, this.wrapping_add(8), 0);
+        while node != 0 {
+            let next = platform::call2(0x8022_8FF0, this.wrapping_add(8), node);
+            platform::call2(0x8016_FE40, this, node);
+            node = next;
+        }
+    }
+    platform::call2(0x8022_8DD0, this.wrapping_add(8), 20);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016FC70 - build a screen rectangle from four integer bounds
+// ---------------------------------------------------------------------------
+
+/// Converts four integer bounds to singles, builds the `0x801C1350`
+/// rectangle, runs the three `0x801C` setup calls and the `0x8016FA10`
+/// submit.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016FC70`.
+/// - Address: `0x8016FC70`, extent `192` bytes, ending at the `bclr 20,0` at
+///   `0x8016FD2C`; the next word is the `0x8016FD30` prologue.
+/// - Table: none - no data word points at `0x8016FC70` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: four `xoris ...,0x8000` + `lis 0x4330` + `lfd`/`fsubs` pairs
+///   with the `0x8042ACC0` double (`2^52 + 2^31`) convert the signed
+///   `r4`, `r4+r6`, `r5`, `r5+r7` words to singles `f3`, `f4`, `f1`, `f2`;
+///   `0x801C1350(r1+0x38, f1..f4)`; `0x801C9840(r1+0x38, 1)`;
+///   `0x801C04D0(r1+8)`; `0x801C9940(r1+8, 0)`; `0x801C9A60(0)`;
+///   `0x8016FA10(this)`.
+///
+/// # Arguments
+/// * `this` - object forwarded to `0x8016FA10` (r3).
+/// * `row` - first vertical bound (r4).
+/// * `column` - first horizontal bound (r5).
+/// * `height` - added to `row` for the second bound (r6).
+/// * `width` - added to `column` for the second bound (r7).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the four signed conversions, every call, the stack slots and the
+/// final receiver are literal; only the rectangle's field order is unnamed.
+pub unsafe fn fn_8016fc70(this: u32, row: u32, column: u32, height: u32, width: u32) {
+    let mut rect = GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
+    let mut cell = GuestLocal::at_frame_unwritten(8, [0u32; 11]);
+    let f3 = row as i32 as f32;
+    let f4 = row.wrapping_add(height) as i32 as f32;
+    let f1 = column as i32 as f32;
+    let f2 = column.wrapping_add(width) as i32 as f32;
+    let build = crate::platform::guest_fn!(
+        0x801C_1350,
+        fn(u32, f32, f32, f32, f32)
+    );
+    build(rect.as_ptr() as u32, f1, f2, f3, f4);
+    platform::call2(0x801C_9840, rect.as_ptr() as u32, 1);
+    platform::call1(0x801C_04D0, cell.as_ptr() as u32);
+    platform::call2(0x801C_9940, cell.as_ptr() as u32, 0);
+    platform::call1(0x801C_9A60, 0);
+    platform::call1(0x8016_FA10, this);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80170000 - the 0x8016F870 variant with a doubled count
+// ---------------------------------------------------------------------------
+
+/// Same submit path as `0x8016F870`, but the formatted count from
+/// `0x802E4390` is doubled before `0x801704D0` receives it.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170000`.
+/// - Address: `0x80170000`, extent `272` bytes, ending at the `bclr 20,0` at
+///   `0x8017010C`; the next word is the `0x80170110` prologue.
+/// - Table: none - no data word points at `0x80170000` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: the `0x8016F870` shape with `0x802E4390` in place of
+///   `0x802E15DC`, `rlwinm r0,r3,1,0,30` doubling its result, and
+///   `0x801704D0` as the final submit; the same `[this+0x15]` gate,
+///   `-36`/halving, `4`/`-4` step, `0x800046B4` clear and `0x801D4710`
+///   release.
+///
+/// # Arguments
+/// * `this` - object holding the buffer descriptor at `+0` (r3).
+/// * `a1`..`a6` - the six words forwarded to `0x801704D0` (r4..r9).
+/// * `format` - format word given to `0x802E4390` (r10).
+/// * `arg` - first incoming stack word, the format argument.
+/// * `f1` - float forwarded to `0x801704D0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `[this]` must be a valid text buffer descriptor and the six forwarded
+/// words must suit `0x801704D0`.
+///
+/// # Confidence
+/// medium - the call sequence, the doubling and the step select are literal;
+/// the roles of `0x801704D0`/`0x802E4390` are inferred from the twin above.
+pub unsafe fn fn_80170000(
+    this: u32,
+    a1: u32,
+    a2: u32,
+    a3: u32,
+    a4: u32,
+    a5: u32,
+    a6: u32,
+    format: u32,
+    arg: u32,
+    f1: f32,
+) {
+    let base = this as usize;
+    if read_u8(base + 0x15) == 0 {
+        return;
+    }
+    let step = if a6 == 1 { 4 } else { 0xFFFF_FFFC };
+    let raw = platform::call2(0x801D_4860, read_u32(base), 4);
+    let size = raw.wrapping_sub(36) >> 1;
+    platform::call2(0x801D_49A0, read_u32(base), 0);
+    let buffer = platform::call3(0x801D_4460, read_u32(base), size, step);
+    if buffer == 0 {
+        return;
+    }
+    platform::call3(0x8000_46B4, buffer, 0, size);
+    let count = platform::call4(0x802E_4390, buffer, size, format, arg);
+    let submit = crate::platform::guest_fn!(
+        0x8017_04D0,
+        fn(u32, u32, u32, u32, u32, u32, u32, u32, u32, f32)
+    );
+    submit(this, a1, a2, a3, a4, a5, a6, buffer, count.wrapping_shl(1), f1);
+    platform::call2(0x801D_4710, read_u32(base), buffer);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80170410 - build the second screen rectangle from four integer bounds
+// ---------------------------------------------------------------------------
+
+/// Converts four integer bounds to singles and runs the `0x801C1350`
+/// rectangle setup, then the `0x801701A0` submit.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170410`.
+/// - Address: `0x80170410`, extent `192` bytes, ending at the `bclr 20,0` at
+///   `0x801704CC`; the next word is the `0x801704D0` prologue.
+/// - Table: none - no data word points at `0x80170410` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: the `0x8016FC70` sequence with the same four signed
+///   `xoris`/`0x4330`/`0x8042ACC0` conversions, `0x801C1350(r1+0x38, f1..f4)`,
+///   `0x801C9840(r1+0x38, 1)`, `0x801C04D0(r1+8)`,
+///   `0x801C9940(r1+8, 0)`, `0x801C9A60(0)`, ending in
+///   `0x801701A0(this)`.
+///
+/// # Arguments
+/// * `this` - object forwarded to `0x801701A0` (r3).
+/// * `row` - first vertical bound (r4).
+/// * `column` - first horizontal bound (r5).
+/// * `height` - added to `row` for the second bound (r6).
+/// * `width` - added to `column` for the second bound (r7).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the four signed conversions, every call and the final receiver are
+/// literal.
+pub unsafe fn fn_80170410(this: u32, row: u32, column: u32, height: u32, width: u32) {
+    let mut rect = GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
+    let mut cell = GuestLocal::at_frame_unwritten(8, [0u32; 11]);
+    let f3 = row as i32 as f32;
+    let f4 = row.wrapping_add(height) as i32 as f32;
+    let f1 = column as i32 as f32;
+    let f2 = column.wrapping_add(width) as i32 as f32;
+    let build = crate::platform::guest_fn!(
+        0x801C_1350,
+        fn(u32, f32, f32, f32, f32)
+    );
+    build(rect.as_ptr() as u32, f1, f2, f3, f4);
+    platform::call2(0x801C_9840, rect.as_ptr() as u32, 1);
+    platform::call1(0x801C_04D0, cell.as_ptr() as u32);
+    platform::call2(0x801C_9940, cell.as_ptr() as u32, 0);
+    platform::call1(0x801C_9A60, 0);
+    platform::call1(0x8017_01A0, this);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80170A00 - normalise a three-float vector to unit length
+// ---------------------------------------------------------------------------
+
+/// Measures the vector at `this` with `0x801C14C0` and, when it is longer
+/// than epsilon, scales all three components to the `0x8042DD58` target.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170A00`.
+/// - Address: `0x80170A00`, extent `132` bytes, ending at the `bclr 20,0` at
+///   `0x80170A80`; three zero words follow.
+/// - Table: none - no data word points at `0x80170A00` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `bl 0x801C14C0(this)` returns the length; `fabs` then
+///   `fcmpo`/`cror 2,0,2` against the `0x8042DD54` epsilon, so the body
+///   returns `0` when `|length| <= epsilon`; otherwise
+///   `scale = 0x8042DD58 / length` and `+0`, `+4`, `+8` are multiplied by it
+///   with `fmuls`, stored back, and `1` is returned.
+///
+/// # Arguments
+/// * `this` - vector of three singles at `+0`, `+4`, `+8` (r3).
+///
+/// # Returns
+/// `1` when the vector was scaled, `0` when it was at or below epsilon.
+///
+/// # Confidence
+/// high - the compare polarity, the three `fmuls` and the `0`/`1` returns are
+/// literal; `0x801C14C0` reads as a length.
+pub unsafe fn fn_80170a00(this: u32) -> u32 {
+    let base = this as usize;
+    let length = crate::platform::guest_fn!(0x801C_14C0, fn(u32) -> f32)(this);
+    let magnitude = length.abs();
+    if magnitude > read_f32(0x8042_DD54) {
+        let scale = read_f32(0x8042_DD58) / length;
+        let x = read_f32(base);
+        let y = read_f32(base + 4);
+        let z = read_f32(base + 8);
+        write_f32(base, x * scale);
+        write_f32(base + 4, y * scale);
+        write_f32(base + 8, z * scale);
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80170A90 - rotate a two-float pair by a signed halfword angle
+// ---------------------------------------------------------------------------
+
+/// Rotates the `+4`/`+8` pair of `this` by the signed halfword at `angle`,
+/// scaled by `1/256`, using the `0x80237C40`/`0x80237BD0` sine pair.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170A90`.
+/// - Address: `0x80170A90`, extent `168` bytes, ending at the `bclr 20,0` at
+///   `0x80170B34`; two zero words follow.
+/// - Table: none - no data word points at `0x80170A90` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `lha r0,0(r4)` / `sth` / `psq_l ...,1,3` (GQR3 signed
+///   halfword to single), `fmuls` by the `0x8042DD50` `1/256`, `bl
+///   0x80237C40`; the same halfword conversion runs again into
+///   `0x80237BD0`; the pair is `(first*[+4] - second*[+8])` and
+///   `(second*[+4] + first*[+8])`, stored at `+4`/`+8`.
+///
+/// # Arguments
+/// * `this` - pair at `+4`/`+8` (r3).
+/// * `angle` - signed halfword angle in `1/256` units (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the loads, scaling, both call targets and the four products are
+/// literal; the `psq_l ...,1,3` GQR3 conversion and the sine/cosine roles are
+/// read from the encoding, not from a symbol.
+pub unsafe fn fn_80170a90(this: u32, angle: u32) {
+    let base = this as usize;
+    let scale = read_f32(0x8042_DD50);
+    let raw = read_u16(angle as usize) as i16 as f32;
+    let first = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32)(raw * scale);
+    let raw_again = read_u16(angle as usize) as i16 as f32;
+    let second = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(raw_again * scale);
+    let x = read_f32(base + 4);
+    let z = read_f32(base + 8);
+    let a = first * x;
+    let b = second * z;
+    let c = second * x;
+    let d = first * z;
+    write_f32(base + 4, a - b);
+    write_f32(base + 8, c + d);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80170B40 - rotate the +0/+8 pair by a signed halfword angle
+// ---------------------------------------------------------------------------
+
+/// Rotates the `+0`/`+8` pair of `this` by the signed halfword at `angle`,
+/// scaled by `1/256`, using the `0x80237C40`/`0x80237BD0` sine pair.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170B40`.
+/// - Address: `0x80170B40`, extent `172` bytes, ending at the `bclr 20,0` at
+///   `0x80170BE8`; one zero word follows.
+/// - Table: none - no data word points at `0x80170B40` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: the same `lha`/`sth`/`psq_l ...,1,3` and `1/256` conversion,
+///   `0x80237C40` into `f31`, `0x80237BD0` into `f1` with `f2 = -f1`; the
+///   pair is `(-second*[+0] + first*[+8])` stored at `+8` and
+///   `(first*[+0] + second*[+8])` stored at `+0`.
+///
+/// # Arguments
+/// * `this` - pair at `+0`/`+8` (r3).
+/// * `angle` - signed halfword angle in `1/256` units (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every load, product and store is literal; the GQR3 conversion
+/// and the sine/cosine roles are read from the encoding.
+pub unsafe fn fn_80170b40(this: u32, angle: u32) {
+    let base = this as usize;
+    let scale = read_f32(0x8042_DD50);
+    let raw = read_u16(angle as usize) as i16 as f32;
+    let first = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32)(raw * scale);
+    let raw_again = read_u16(angle as usize) as i16 as f32;
+    let second = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(raw_again * scale);
+    let z = read_f32(base + 8);
+    let x = read_f32(base);
+    let a = first * z;
+    let b = second * z;
+    let c = -second * x;
+    let d = first * x;
+    write_f32(base + 8, c + a);
+    write_f32(base, d + b);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80170938 - empty leaf after the 0x801AC500 tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf: the original is a single `bclr 20,0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170938`.
+/// - Address: `0x80170938`, extent `4` bytes, the `bclr 20,0` itself;
+///   `0x80170934` is the tail `b 0x801AC500` and one zero word follows.
+/// - Table: none - no data word points at `0x80170938` (unreferenced `.text`
+///   start; the preceding word is the branch).
+/// - Observed: only `4E800020`.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing - the empty leaf.
+///
+/// # Confidence
+/// medium - the word is a lone `blr` in alignment padding after a tail
+/// branch, so it may be reached only through a computed pointer.
+pub unsafe fn fn_80170938() {}
+
