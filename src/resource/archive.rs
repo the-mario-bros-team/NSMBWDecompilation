@@ -8676,8 +8676,11 @@ pub unsafe fn fn_802b2bc0(this: usize, deleting: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, VTABLE_LAYOUT_HEADER as u32);
         platform::call1(platform::read_u32(PTR_BASE_DESTRUCTOR) as usize, this as u32);
-        if platform::read_u32(this + 0x40) != 0 {
-            platform::call1(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP));
+        let block = platform::read_u32(this + 0x40);
+        if block != 0 {
+            // observed 0x802B2BFC/0x802B2C08: `r4` keeps the `+0x40` block while
+            // `r3` takes the root heap, so the slot is `(root, block)`.
+            platform::call2(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP), block);
             platform::write_u32(this + 0x40, 0);
         }
         platform::call4(FN_802DCA98, (this + 0x28) as u32, FN_800075D0 as u32, 4, 4);
@@ -8725,8 +8728,11 @@ pub unsafe fn fn_802b2bc0(this: usize, deleting: i32) -> usize {
 /// argument is unresolved in the export.
 pub unsafe fn fn_802b68b0(this: usize, count: u32) {
     if u32::from(platform::read_u8(this)) < count {
-        if platform::read_u32(this + 4) != 0 {
-            platform::call1(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP));
+        let block = platform::read_u32(this + 4);
+        if block != 0 {
+            // observed 0x802B68D8/0x802B68E8: the live `+0x04` block stays in
+            // `r4`; only `r3` is replaced by the root heap.
+            platform::call2(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP), block);
             platform::write_u32(this + 4, 0);
             platform::write_u8(this, 0);
             platform::write_u8(this + 1, 0);
@@ -15221,7 +15227,7 @@ pub unsafe fn fn_802bff30(this: usize) -> usize {
 //   * `0x802676C0..0x8026A1B0` - the `+0x10` virtual forwarder, the state
 //     setters behind `0x802686A0`/`0x80268710`, the two 0xA0/0xAC-byte record
 //     initialisers, the min-cost node scan and the list drain.
-//   * `0x8026F630` - the one-argument tail forwarder into `0x8026D9B0`.
+//   * `0x8026F630` - the tail forwarder into the three-argument `0x8026D9B0`.
 //
 // `// inferred:` the records are the NW4R sound-manager singleton at
 // `0x803FC91C`, its 0x48-byte channel descriptors and the handle-node lists the
@@ -16622,6 +16628,8 @@ pub unsafe fn fn_8026a1b0(this: usize) {
 ///
 /// # Arguments
 /// - `this`: object whose `+0x08` list is passed to `0x8026D9B0`.
+/// - `start`: first address in the removal range (`r4`, forwarded).
+/// - `len`: byte length of the removal range (`r5`, forwarded).
 ///
 /// # Returns
 /// Nothing.
@@ -16633,10 +16641,10 @@ pub unsafe fn fn_8026a1b0(this: usize) {
 /// `this + 0x08` must be a live list head.
 ///
 /// # Confidence
-/// low - the single call and its `+0x08` argument are literal; the callee's
-/// other two arguments are missing from the export.
-pub unsafe fn fn_8026f630(this: usize) {
-    let _ = platform::call1(FN_8026D9B0, (this + 0x08) as u32);
+/// high - the body only adjusts `r3`; `r4`/`r5` reach the three-argument
+/// `0x8026D9B0` untouched (`0x8026F630` `addi r3,r3,8`; `0x8026F634` `b`).
+pub unsafe fn fn_8026f630(this: usize, start: u32, len: u32) {
+    platform::call3(FN_8026D9B0, (this + 0x08) as u32, start, len);
 }
 
 // ===========================================================================
@@ -20156,7 +20164,9 @@ pub unsafe fn fn_802b4df0(value: f64, entries: usize, count: i32) -> u16 {
             high = probe;
         }
     }
-    let delta = (value - platform::read_f32(entries + probe as usize * 8) as f64) as f32;
+    // observed 0x802B4E98: `fsubs f1,f1,f2`, i.e. both operands are rounded to
+    // `f32` before the subtraction (the probe compares stay `f64`/`fcmpo`).
+    let delta = value as f32 - platform::read_f32(entries + probe as usize * 8);
     let low_bound = platform::read_f32(SDA2_802B4DF0_LOW);
     let high_bound = platform::read_f32(SDA2_802B4DF0_HIGH);
     if low_bound < delta && delta < high_bound {
@@ -24955,12 +24965,18 @@ unsafe fn clamp_102(value: f64, min: f64, max: f64) -> f64 {
 }
 
 /// Returns `start + index * (end - start) / total`, or `end` at the limit.
+///
+/// The shipped bodies spell this out with `fsubs`/`fmuls`/`fdivs`/`fadds`, so
+/// every step rounds to `f32` (see `0x80260C04..0x80260C20` and
+/// `0x80266E70..0x80266E8C`). The result is widened afterwards only because the
+/// callers compare it against `f32` limits through `fcmpo`.
 unsafe fn ramp_102(start: usize, end: usize, total: usize, index: usize) -> f64 {
     let span = platform::read_i32(total);
     if platform::read_i32(index) < span {
-        let begin = platform::read_f32(start) as f64;
-        let finish = platform::read_f32(end) as f64;
-        begin + (platform::read_i32(index) as f64 * (finish - begin)) / span as f64
+        let begin = platform::read_f32(start);
+        let finish = platform::read_f32(end);
+        let step = (platform::read_i32(index) as f32) * (finish - begin);
+        (begin + step / span as f32) as f64
     } else {
         platform::read_f32(end) as f64
     }
@@ -28435,8 +28451,11 @@ pub unsafe fn fn_802b2c70(
     if !grow {
         return;
     }
-    if platform::read_u32(this + 0x40) != 0 {
-        platform::call1(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP));
+    let block = platform::read_u32(this + 0x40);
+    if block != 0 {
+        // observed 0x802B2D3C/0x802B2D48: the old `+0x40` block stays in `r4`
+        // while `r3` is the root heap.
+        platform::call2(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP), block);
         platform::write_u32(this + 0x40, 0);
         platform::write_u32(this + 0x38, platform::read_u32(this + 0x38) & 0x1F);
         platform::write_u32(this + 0x3C, platform::read_u32(this + 0x3C) & 0x1F);
