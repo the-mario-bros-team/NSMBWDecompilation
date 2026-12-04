@@ -20870,7 +20870,8 @@ pub unsafe fn fn_802be640(vector: usize) {
     let y = platform::read_f32(vector + 0x04);
     let length = call_double(FN_802BE470, (x * x + y * y) as f64);
     if (platform::read_f32(SDA2_802BE640_LIMIT) as f64) < length {
-        let scale = (platform::read_f32(SDA2_802BE640_SCALE) as f64 / length) as f32;
+        // observed 0x802BE680/0x802BE6FC: `fdivs` rounds the quotient to single precision.
+        let scale = platform::read_f32(SDA2_802BE640_SCALE) / length as f32;
         platform::write_f32(vector, x * scale);
         platform::write_f32(vector + 0x04, y * scale);
     }
@@ -20909,7 +20910,8 @@ pub unsafe fn fn_802be6b0(vector: usize) {
     // observed: `fadds f0,x*x,y*y` then `fadds f1,z*z,f0`.
     let length = call_double(FN_802BE470, (z * z + (x * x + y * y)) as f64);
     if (platform::read_f32(SDA2_802BE640_LIMIT) as f64) < length {
-        let scale = (platform::read_f32(SDA2_802BE640_SCALE) as f64 / length) as f32;
+        // observed 0x802BE680/0x802BE6FC: `fdivs` rounds the quotient to single precision.
+        let scale = platform::read_f32(SDA2_802BE640_SCALE) / length as f32;
         platform::write_f32(vector, x * scale);
         platform::write_f32(vector + 0x04, y * scale);
         platform::write_f32(vector + 0x08, z * scale);
@@ -20993,15 +20995,15 @@ pub unsafe fn fn_802bea00(this: usize) {
     ]);
     platform::in_frame(0x802B_E6B0, || fn_802be6b0(a.as_mut_ptr() as usize));
     let mut b = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0x80) * a[0] - platform::read_f32(this + 0x84) * a[1],
-        platform::read_f32(this + 0x84) * a[2] - platform::read_f32(this + 0x7C) * a[0],
-        platform::read_f32(this + 0x7C) * a[1] - platform::read_f32(this + 0x80) * a[2],
+        platform::read_f32(this + 0x80) * a[2] - platform::read_f32(this + 0x84) * a[1],
+        platform::read_f32(this + 0x84) * a[0] - platform::read_f32(this + 0x7C) * a[2],
+        platform::read_f32(this + 0x7C) * a[1] - platform::read_f32(this + 0x80) * a[0],
     ]);
     platform::in_frame(0x802B_E6B0, || fn_802be6b0(b.as_mut_ptr() as usize));
     let mut c = crate::platform::GuestLocal::new( [
-        a[1] * b[2] - a[0] * b[1],
-        a[0] * b[0] - a[2] * b[2],
-        a[2] * b[1] - a[1] * b[0],
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
     ]);
     platform::in_frame(0x802B_E6B0, || fn_802be6b0(c.as_mut_ptr() as usize));
     let tx = platform::read_f32(this + 0x64);
@@ -21010,15 +21012,15 @@ pub unsafe fn fn_802bea00(this: usize) {
     platform::write_f32(this + 0x04, b[0]);
     platform::write_f32(this + 0x08, b[1]);
     platform::write_f32(this + 0x0C, b[2]);
-    platform::write_f32(this + 0x10, -(b[2] * tz + b[0] * tx + b[1] * ty));
+    platform::write_f32(this + 0x10, -(b[2] * tz + (b[0] * tx + b[1] * ty)));
     platform::write_f32(this + 0x14, c[0]);
     platform::write_f32(this + 0x18, c[1]);
     platform::write_f32(this + 0x1C, c[2]);
-    platform::write_f32(this + 0x20, -(c[2] * tz + c[0] * tx + c[1] * ty));
-    platform::write_f32(this + 0x24, a[2]);
+    platform::write_f32(this + 0x20, -(c[2] * tz + (c[0] * tx + c[1] * ty)));
+    platform::write_f32(this + 0x24, a[0]);
     platform::write_f32(this + 0x28, a[1]);
-    platform::write_f32(this + 0x2C, a[0]);
-    platform::write_f32(this + 0x30, -(a[0] * tz + a[2] * tx + a[1] * ty));
+    platform::write_f32(this + 0x2C, a[2]);
+    platform::write_f32(this + 0x30, -(a[2] * tz + (a[0] * tx + a[1] * ty)));
 }
 
 /// Programs the 2D blit pipeline used by the effect overlay.
@@ -23957,10 +23959,12 @@ pub unsafe fn fn_802baf70(this: usize) {
 ///   *(param_1 + 4) = &DAT_8034ff40; *(param_1 + 0x9c) = r2[-0x3f48]; ...
 ///   *(int *)(unaff_r13 + -0x4828) = param_1; FUN_801b4b20(param_1 + 0x60);
 ///   FUN_801b2390(param_1 + 0x68,param_1 + 0x88,4); return param_1;`
-/// - `// inferred:` the export drops the base constructor's `this` and mode.
+/// - observed: `0x802BB594 bl 0x802BAC70` with the incoming `r3`/`r4`
+///   (`this`, `mode`) untouched; the base constructor stores the byte at `+0x08`.
 ///
 /// # Arguments
 /// - `this`: object to initialise (at least `0xBC` bytes).
+/// - `mode`: byte forwarded in `r4` to the base constructor (`+0x08`).
 ///
 /// # Returns
 /// `this`.
@@ -23975,9 +23979,9 @@ pub unsafe fn fn_802baf70(this: usize) {
 ///
 /// # Confidence
 /// medium - every store and the three calls are literal; the base
-/// constructor's mode byte is dropped by the export and left untouched.
-pub unsafe fn fn_802bb580(this: usize) -> usize {
-    platform::call1(FN_802BAC70, this as u32);
+/// constructor's mode byte is forwarded from the wrapper's own `r4`.
+pub unsafe fn fn_802bb580(this: usize, mode: u8) -> usize {
+    platform::call2(FN_802BAC70, this as u32, mode as u32);
     let limit = platform::read_u32(SDA2_802BB600_LIMIT);
     platform::write_u32(this + 0x98, 0);
     platform::write_u32(this + 0x04, VTABLE_8034FF40 as u32);
@@ -24020,8 +24024,8 @@ pub unsafe fn fn_802bb580(this: usize) -> usize {
 /// must hold a live object.
 ///
 /// # Confidence
-/// medium - every branch and store is literal; the manager virtual arguments
-/// are inferred from the receiver convention.
+/// medium - every branch and store is literal; the `+0x14` slot's return is the
+/// XFB list handed to `0x802BC440`, not the manager itself.
 pub unsafe fn fn_802bb840(this: usize) {
     let stamp = call0_u32(FN_801B5FA0);
     platform::write_u32(this + 0x20, stamp);
@@ -24064,8 +24068,8 @@ pub unsafe fn fn_802bb840(this: usize) {
         platform::write_u8(this + 0x09, platform::read_u8(this + 0x09) & 0xFE);
     }
     let slot = platform::read_u32(platform::read_u32(manager) as usize + 0x14) as usize;
-    platform::call1(slot, manager as u32);
-    platform::in_frame(0x802B_C440, || fn_802bc440(manager));
+    let list = platform::call1(slot, manager as u32);
+    platform::in_frame(0x802B_C440, || fn_802bc440(list as usize));
     let stamp = call0_u32(FN_801BDED0);
     platform::write_u32(this + 0x0C, stamp);
     platform::write_u8(this + 0x09, platform::read_u8(this + 0x09) & 0xF7);
@@ -24191,13 +24195,13 @@ pub unsafe fn fn_802bbe30(slot: usize, mut mode: u32, mut table: u32) -> u32 {
 /// # Original
 /// - Ghidra: `FUN_802bbf40` at `0x802BBF40` (96 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802bbf40_FUN_802bbf40.c`
-/// - observed: `if (param_1 - 1U < 2) fVar1 = *(float *)(unaff_r2 + -0x3f28);
-///   else fVar1 = *(float *)(unaff_r2 + -0x3f24);
-///   FUN_802dcc4c((double)((float)((double)CONCAT44(0x43300000,_DAT_800000f8
-///   >> 2) - *(double *)(unaff_r2 + -0x3f30)) / fVar1));`
+/// - observed: `addi r0,r3,-1; cmpli r0,1; bc 12,1` selects the slow divisor
+///   (`r2 - 0x3F24`) only for mode 1; every other mode uses `r2 - 0x3F28`.
+/// - observed: `FUN_802dcc4c` receives the `fdivs` quotient as a widened `f64`.
 ///
 /// # Arguments
-/// - `mode`: render-mode word; 1 and 2 select the first divisor.
+/// - `mode`: render-mode word; `1` selects the slow divisor, every other value
+///   the fast one.
 ///
 /// # Returns
 /// Nothing.
@@ -24212,10 +24216,10 @@ pub unsafe fn fn_802bbe30(slot: usize, mut mode: u32, mut table: u32) -> u32 {
 /// low - the branch and both `r2` scales are literal, but the callee and the
 /// constant meanings are unresolved.
 pub unsafe fn fn_802bbf40(mode: u32) {
-    let divisor = if mode.wrapping_sub(1) < 2 {
-        platform::read_f32(SDA2_802BBF40_FAST)
-    } else {
+    let divisor = if mode == 1 {
         platform::read_f32(SDA2_802BBF40_SLOW)
+    } else {
+        platform::read_f32(SDA2_802BBF40_FAST)
     };
     let bus = platform::read_u32(OS_BUS_CLOCK) >> 2;
     call_void_double(FN_802DCC4C, (bus as f32 / divisor) as f64);
