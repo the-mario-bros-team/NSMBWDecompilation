@@ -39,6 +39,15 @@ understood.
 
 - First committed batch: **14 bodies**, slice s02, `r80014_80040.rs`
   (commit `f7f7505`).
+- The first-pass 560/348 pools are exhausted. Re-running `scan.mjs` and
+  `scan-text.mjs` after each wave shrank the live set from 807 starts to 419
+  (118 data-referenced + 301 unreferenced) and finally to the current residual
+  sweep; the large/oblique deferrals are collected in
+  `work/phase15/deferred/d00..d07`.
+- **1,342 untabled bodies** are staged in `src/subsystems/r*.rs` (about
+  96.2% of the 22,709-row corpus when combined with the 20,509 already
+  transcribed). Every body carries `# Original (untabled)` with address,
+  measured extent and observed instructions; there are no ledger rows.
 - Later batches are appended here and to the `RUST_PLAN.md` progress table.
 
 The runtime lockstep gate cannot be built on this host (no MSVC linker/CMake),
