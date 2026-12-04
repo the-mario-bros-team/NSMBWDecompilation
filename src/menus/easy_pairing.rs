@@ -143,13 +143,14 @@ pub unsafe fn fn_80613680(this: usize) {
             platform::write_u8(object + 0xB8, 0);
             platform::write_i32(slot + 0x28C, channels[i] as i32);
 
-            let value = abi_call1!(0x8006_9530, i as u32);
             abi_call3!(
                 0x8019_5380,
                 platform::read_u32(0x8042_A488),
                 0x86 + 2 * i as u32,
                 1
             );
+            // observed: the second cue value is fetched after the first cue.
+            let value = abi_call1!(0x8006_9530, i as u32);
             abi_call3!(
                 0x8019_5380,
                 platform::read_u32(0x8042_A488),

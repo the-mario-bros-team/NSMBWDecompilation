@@ -268,7 +268,8 @@ pub unsafe fn fn_8010c510(this: usize, index: usize) {
         if timer < 0 {
             platform::write_u32(record + 0x3A0, 0);
             platform::write_u8(record + 0x3A4, 0);
-            platform::call0(W97_FUN_8010C780);
+            // observed: `r3`/`r4` are still `this`/`index` at the call site.
+            platform::call2(W97_FUN_8010C780, this as u32, index as u32);
         }
     }
 }
