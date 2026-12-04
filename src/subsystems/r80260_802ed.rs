@@ -8567,3 +8567,203 @@ pub unsafe fn fn_80282d90(this: u32, arg2: u32, arg3: u32) {
         );
     }
 }
+
+// ===========================================================================
+// Lane P112 - deferred slice `work/phase15/deferred/d07.tsv`
+// ===========================================================================
+//
+// Five large/oblique starts that earlier lanes deferred. Each is preceded by a
+// zero word, begins with `stwu r1`, and has its extent measured by the
+// recursive-descent walker used for `d07.tsv`. The remaining ten entries are
+// listed with their skip reasons in `work/phase15/lane-P112.md`.
+
+// ---------------------------------------------------------------------------
+// 0x8027CE00 - 48-byte record state machine with an outer lock
+// ---------------------------------------------------------------------------
+
+/// Runs the `[this+0x103]`-gated state machine: releases stale `+0x818`
+/// records, then copies `+0x818` records into a 52-byte stack array and hands
+/// them to `0x80281170`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8027CE00`.
+/// - Address: `0x8027CE00`, extent 852 bytes, ending at the `bclr 20,0` at
+///   `0x8027D150`; the next start is `0x8027D160`.
+/// - Table: word at `0x8034F1AC` (slot 1 of the run at `0x8034F1A8`), role
+///   unknown.
+/// - Observed: `stwu r1,-0xC0`; `[this+0x103] == 0` returns 0 after
+///   `0x8027B5F0`+0x354 is released with `0x801B2F40`; `[this+0x102] != 0`
+///   returns 1; `0x8027DDD0(this,[this+0x814]) == 0` walks `[this+0x810]`
+///   0x34-byte records and releases each non-zero `+0x818` with
+///   `0x8027BDB0([this+0x804],record)`; otherwise `0x8027EDE0` fills
+///   `r1+0x10/0x0C/0x08`, the `[this+0x11C] * [this+0x134]` count is shaped by
+///   `[this+0xC0]` (`3`: /8 with a `+2*(v&7-1)` margin, `2`: raw, `1`: /2),
+///   `[this+0x110] += [r1+8]`, and a `[this+0x80C]` x 0x38 loop copies each
+///   `[this+0xB58]` record's `[+0x0C]` 52-byte entries into `r1+0x30`, calls
+///   `0x8028_1170/1C00/1370` for a non-zero `+0x04`, and finishes with
+///   `0x8027E8A0(this,1/0)` on `[r1+0x10] == [this+0xE0]-2/-1` and
+///   `0x8027ED20(this)`; `[this+0x102] = 1`.
+///
+/// # Arguments
+/// * `this` - manager whose `+0x80C`/`+0x810`/`+0x102`/`+0x103` fields drive
+///   the update.
+///
+/// # Returns
+/// `1` when the machine ran or was already marked, `0` when disabled or a
+/// step failed.
+///
+/// # Safety
+/// `this` must be live; the `+0x818` records must be readable.
+///
+/// # Confidence
+/// medium - every branch, offset, copy and call is literal; the record/field
+/// meanings are inferred from the 0x34/0x38 strides.
+pub unsafe fn fn_8027ce00(this: u32) -> u32 {
+    let manager = call0_u32(0x8027_B5F0);
+    platform::call1(0x801B_2E60, manager.wrapping_add(0x354));
+
+    if read_u8(this as usize + 0x103) == 0 {
+        let manager = call0_u32(0x8027_B5F0);
+        platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+        return 0;
+    }
+    if read_u8(this as usize + 0x102) != 0 {
+        let manager = call0_u32(0x8027_B5F0);
+        platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+        return 1;
+    }
+
+    if platform::call2(
+        0x8027_DDD0,
+        this,
+        read_u32(this as usize + 0x814),
+    ) == 0
+    {
+        let mut record = this;
+        let mut index = 0u32;
+        let count = read_u32(this as usize + 0x810);
+        while index < count {
+            let cleanup = read_u32(record as usize + 0x818);
+            if cleanup != 0 {
+                platform::call2(0x8027_BDB0, read_u32(this as usize + 0x804), cleanup);
+                write_u32(record as usize + 0x818, 0);
+            }
+            record = record.wrapping_add(0x34);
+            index = index.wrapping_add(1);
+        }
+        let manager = call0_u32(0x8027_B5F0);
+        platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+        return 0;
+    }
+
+    let params = GuestLocal::at_frame(8, [0u32; 4]);
+    let params_ptr = params.as_ptr() as u32;
+    if platform::call4(
+        0x8027_EDE0,
+        this,
+        params_ptr,
+        params_ptr.wrapping_add(0x04),
+        params_ptr.wrapping_add(0x08),
+    ) == 0
+    {
+        let manager = call0_u32(0x8027_B5F0);
+        platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+        return 0;
+    }
+
+    let count = read_u32(this as usize + 0x11C)
+        .wrapping_mul(read_u32(this as usize + 0x134));
+    let mode = read_u32(this as usize + 0xC0);
+    let mut shaped = 0u32;
+    if mode == 3 {
+        let high = count >> 3;
+        let low = count & 7;
+        shaped = high.wrapping_mul(14);
+        if low != 0 {
+            shaped = shaped.wrapping_add((low.wrapping_sub(1)) << 1);
+        }
+    } else if mode == 2 {
+        shaped = count;
+    } else if mode == 1 {
+        shaped = count >> 1;
+    }
+    let progress = read_u32(this as usize + 0x110)
+        .wrapping_add(read_u32(params_ptr as usize + 0x08));
+    write_u32(this as usize + 0x110, progress);
+
+    let base = GuestLocal::at_frame(0x18, [0u32; 6]);
+    let base_ptr = base.as_ptr() as u32;
+    let records = GuestLocal::at_frame(0x30, [0u8; 0x90]);
+    let records_ptr = records.as_ptr() as u32;
+
+    let mut slot = this.wrapping_add(0xB58);
+    let mut row = 0u32;
+    let row_count = read_u32(this as usize + 0x80C);
+    while row < row_count {
+        if read_u8(slot as usize) != 0 {
+            write_u32(base_ptr, read_u32(this as usize + 0xC0));
+            write_u8(base_ptr as usize + 0x04, 1);
+            write_u32(base_ptr as usize + 0x08, read_u32(slot as usize + 0x0C));
+            write_u32(base_ptr as usize + 0x0C, read_u32(this as usize + 0xCC));
+            write_u32(base_ptr as usize + 0x10, 0);
+            write_u32(base_ptr as usize + 0x14, shaped);
+
+            let entries = read_u32(slot as usize + 0x0C);
+            let mut entry = 0u32;
+            while entry < entries {
+                let source = if entry >= 2 {
+                    0
+                } else {
+                    let kind = read_u8(slot.wrapping_add(entry) as usize + 0x10);
+                    if kind >= 16 {
+                        0
+                    } else {
+                        this.wrapping_add(kind as u32 * 52).wrapping_add(0x818)
+                    }
+                };
+                if source != 0 {
+                    let dest = records_ptr.wrapping_add(entry.wrapping_mul(0x34));
+                    for offset in [0x00usize, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20] {
+                        write_u32(dest as usize + offset, read_u32(source as usize + offset));
+                    }
+                    for offset in [0x24usize, 0x26, 0x28, 0x2A, 0x2C, 0x2E, 0x30] {
+                        write_u16(dest as usize + offset, read_u16(source as usize + offset));
+                    }
+                    let text = read_u32(source as usize);
+                    write_u16(dest as usize + 0x26, read_u8(text as usize) as u16);
+                }
+                entry = entry.wrapping_add(1);
+            }
+
+            let token = call0_u32(0x801B_1140);
+            let owner = read_u32(slot as usize + 0x04);
+            if owner != 0 {
+                platform::call3(
+                    0x8028_1170,
+                    owner,
+                    base_ptr,
+                    read_u32(params_ptr as usize + 0x04),
+                );
+                platform::call2(0x8028_1C00, owner, 1);
+                platform::call1(0x8028_1370, owner);
+            }
+            platform::call1(0x801B_1180, token);
+        }
+        slot = slot.wrapping_add(0x38);
+        row = row.wrapping_add(1);
+    }
+
+    let marker = read_u32(this as usize + 0xE0);
+    let selected = read_u32(params_ptr as usize);
+    if selected == marker.wrapping_sub(2) {
+        platform::call2(0x8027_E8A0, this, 1);
+    } else if selected == marker.wrapping_sub(1) {
+        platform::call2(0x8027_E8A0, this, 0);
+    }
+    platform::call1(0x8027_ED20, this);
+    write_u8(this as usize + 0x102, 1);
+
+    let manager = call0_u32(0x8027_B5F0);
+    platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+    1
+}

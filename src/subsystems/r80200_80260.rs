@@ -4495,7 +4495,7 @@ pub unsafe fn fn_80213c14(this: usize, event: u32, arg: u32) {
 // 0x80213FDC - L2CAP OPEN event step (second control block)
 // ---------------------------------------------------------------------------
 
-/// Dispatches one `W4_L2CAP_CON_RSP` event and can restore a saved state.
+/// Dispatches one `OPEN` event and can restore a saved state.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80213FDC`.
@@ -4504,7 +4504,7 @@ pub unsafe fn fn_80213c14(this: usize, event: u32, arg: u32) {
 /// - Table: none - no data word names the address; found by
 ///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034AF94`
 ///   (27 words, indexes `event-3`).
-/// - Observed: logs `"L2CAP - st: W4_L2CAP_CON_RSP evt: %d"` at level 4;
+/// - Observed: logs `"L2CAP - st: OPEN evt: %d"` at level 4;
 ///   event 3 tail-calls `[+0x30]+0x18`; event 6 calls `[+0x30]+0x20` only
 ///   when that word is non-zero, with `[this+0x10]+42`; event 14 saves
 ///   `+0x04`/`+0x34`, stores state 5 and clears `+0x34`, calls
@@ -4606,7 +4606,7 @@ pub unsafe fn fn_80213fdc(this: usize, event: u32, arg: u32) {
 // 0x80214238 - L2CAP W4_L2CAP_DISC_RSP event step
 // ---------------------------------------------------------------------------
 
-/// Dispatches one `W4_L2CA_DISC_RSP` L2CAP event.
+/// Dispatches one `W4_L2CAP_DISC_RSP` L2CAP event.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80214238`.

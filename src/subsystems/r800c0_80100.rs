@@ -50,10 +50,10 @@
 //!
 //! Slice `work/phase15/x2/x04.tsv` adds 28 more unreferenced `.text` starts
 //! (`0x800EBBE0..0x8010096C`); it is the refreshed leftover set of `v07`
-//! (lane P77) plus twelve later starts. Lane P105 appended ten verified
-//! prologue bodies (`0x800EEE90..0x800FC5C0`); the two 5-word leaves are the
-//! ones P77 already staged, and the rest are interior returns or large
-//! float/jump-table walks listed with reasons in `work/phase15/lane-P105.md`.
+//! (lane P77) plus later starts. Lane P105 appended ten verified prologue
+//! bodies (`0x800EEE90..0x800FC5C0`); three entries were already staged by
+//! earlier lanes, and the rest are interior returns or large float/jump-table
+//! walks listed with reasons in `work/phase15/lane-P105.md`.
 //!
 //! Slice `work/phase15/x2/x03.tsv` adds 28 unreferenced `.text` starts
 //! (`0x800C18A0..0x800EAB20`). Lane P104 wrote ten verified bodies here: six
