@@ -303,9 +303,10 @@ pub unsafe fn step_float_clamped(target: f64, step: f64, value: *mut f32) -> u32
         let next = ((current as f64) + delta) as f32;
         platform::write_f32(value as usize, next);
 
-        // observed: `(float)(step * (double)(float)((double)next - target))`.
+        // observed: `(float)(step * (double)(float)((double)next - target))`,
+        // i.e. `fmuls` on the overshoot (the multiplier keeps 25 bits).
         let overshoot = ((next as f64) - target) as f32;
-        let product = (delta * (overshoot as f64)) as f32;
+        let product = platform::fmuls(delta, overshoot as f64);
         if zero <= product {
             platform::write_f32(value as usize, target as f32);
             return 1;

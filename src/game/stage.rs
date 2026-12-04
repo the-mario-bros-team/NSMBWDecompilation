@@ -4599,7 +4599,9 @@ pub unsafe fn bg_scene_span(lo: f32, hi: f32, bias: f32, owner: usize) -> u32 {
         return 0;
     }
     let high_index = read_u32(STAGE_SPAN_TABLE_B + index) as usize;
-    (hi < bias + read_f32(owner + high_index * 8 + 0x60)) as u32
+    // observed 0x800808E8..0x800808F8: `fcmpo` then the `rlwinm 2,31,31`/cntlzw
+    // pair returns one when the high extent is *not* greater than `hi`.
+    (!(bias + read_f32(owner + high_index * 8 + 0x60) > hi)) as u32
 }
 
 /// Decides whether a stage object passes the layer's collision filter.
@@ -6970,15 +6972,14 @@ pub unsafe fn fn_800c3b10(obj: usize) {
 /// medium - the loop is literal, but the export carries an unreachable-block
 /// warning, so the normalisation role is inferred.
 pub unsafe fn fn_800c3b50(value: u32) -> i32 {
-    let mut count = (value >> 14) & 3;
+    let count = (value >> 14) & 3;
     let mut word = value;
     if 0x3fff < word {
-        loop {
+        // observed 0x800C3B60..0x800C3B8C: `mtspr ctr,count` with the
+        // `rlwinm.`/`beq` zero guard, so the 0x4000 step runs exactly `count`
+        // times (zero skips the loop entirely).
+        for _ in 0..count {
             word = word.wrapping_sub(0x4000);
-            count = count.wrapping_sub(1);
-            if count == 0 {
-                break;
-            }
         }
     }
     (word as u16 as i16) as i32
@@ -14515,7 +14516,8 @@ pub unsafe fn fn_800722c0(this: usize, point: usize) -> u32 {
     let limit = read_f32(point + 0xc);
     let zero = read_f32(W101_F_7440) as f64;
     let mut scratch = crate::platform::GuestLocal::new( [x, read_f32(point + 4), read_f32(point + 8)]);
-    let arg = read_u32(this + 0x10);
+    // observed 0x800722FC/0x80072308: `lwz r3,0x10(r3)` then `lwz r30,0x0(r3)`.
+    let arg = read_u32(read_u32(this + 0x10) as usize);
     let mut found = 0u32;
     let mut entry = read_u32(W33_G_SCROLL_HEAD) as usize;
     while entry != 0 {
@@ -19280,9 +19282,9 @@ pub(crate) const W110_CLIP_INDEX: usize = SDA2_BASE - 0x6950;
 pub unsafe fn fn_800bc2e0(
     scale: f64,
     rate: f64,
+    extent: f64,
     this: usize,
     owner: usize,
-    anim_owner: u32,
     archive: usize,
     names: usize,
 ) {
@@ -19333,9 +19335,9 @@ pub unsafe fn fn_800bc2e0(
         // observed: r3 = this + 0xCC + slot * 0x2C, r4 = 0, f1 = the entry f2.
         crate::platform::guest_fn!(W104_ANM_COMMIT, fn(u32, u32, f64))(sub as u32, 0, rate);
     }
-    write_f32(this + 0xc0, scale as f32);
-    // inferred: the export reads `[names+0xC]` through an `undefined4 *`; its
-    // value is the second half-extent of [`fn_800bc5a0`], so it is an `f32`.
+    // observed 0x800BC41C/0x800BC420: `fmr f1,f29` (scale) for the split call,
+    // then `stfs f31,0xC0` stores the third float argument (f3), not `scale`.
+    write_f32(this + 0xc0, extent as f32);
     fn_800bc5a0(scale, read_f32(names + 0x0c) as f64, this);
 }
 
@@ -19382,7 +19384,7 @@ pub unsafe fn fn_800bc2e0(
 /// dequantisation blocks at the top only write dead stack words and are not
 /// reproduced, and the `+0xC` word is read as an `f32` because
 /// [`fn_800bc5a0`] uses it as a length.
-pub unsafe fn fn_800bc5d0(scale: f64, this: usize, owner: usize, archive: usize, names: usize) {
+pub unsafe fn fn_800bc5d0(scale: f64, extent: f64, this: usize, owner: usize, archive: usize, names: usize) {
     for slot in 0..3usize {
         let node = this + slot * 0x40;
         let model = platform::call2(
@@ -19402,7 +19404,9 @@ pub unsafe fn fn_800bc5d0(scale: f64, this: usize, owner: usize, archive: usize,
         );
         platform::call1(J3D_FINISH, node as u32);
     }
-    write_f32(this + 0xc0, scale as f32);
+    // observed 0x800BC668/0x800BC66C: `fmr f1,f30` (scale) for the split call,
+    // then `stfs f31,0xC0` stores the second float argument (f2).
+    write_f32(this + 0xc0, extent as f32);
     // inferred: as in [`fn_800bc2e0`], the export types the word as
     // `undefined4`, but [`fn_800bc5a0`] divides by it as a length.
     fn_800bc5a0(scale, read_f32(names + 0x0c) as f64, this);
