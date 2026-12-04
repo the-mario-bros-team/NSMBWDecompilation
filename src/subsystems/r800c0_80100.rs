@@ -47,8 +47,18 @@
 //! (`0x800D1F80..0x800E33C0`); the same slice's other starts had already been
 //! staged by P9/P23, or remain the very large float/jump-table walks listed
 //! with reasons in `work/phase15/lane-P97.md`.
+//!
+//! Slice `work/phase15/x2/x03.tsv` adds 28 unreferenced `.text` starts
+//! (`0x800C18A0..0x800EAB20`). Lane P104 wrote ten verified bodies here: six
+//! empty `blr` leaves and four integer/constructor prologues. Five entries were
+//! already staged by earlier lanes; five `blr` entries are loop-tail or
+//! conditional-skip return labels rather than new starts, and the remaining
+//! large float/vector spline and jump-table prologues could not be settled
+//! safely. All reasons are in `work/phase15/lane-P104.md`.
 
-use crate::platform::{self, read_u32, read_u8, write_u8, write_u32};
+use crate::platform::{
+    self, read_u16, read_u32, read_u8, write_f32, write_u8, write_u16, write_u32,
+};
 
 /// Finds the `:` after a key, calls the object's virtual `+0x20` slot, then
 /// compares the second field with the first.
@@ -7973,5 +7983,565 @@ pub unsafe fn fn_800e33c0(this: u32, table: u32) {
             platform::fadds(t1 as f64, (blend / range) as f64),
         );
         platform::write_f32(base, t0);
+    }
+}
+
+/// Empty leaf stub; returns without reading or writing anything.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CFC78`.
+/// - Address: `0x800CFC78`, extent 4 bytes, ending at the `bclr 20,0` at
+///   `0x800CFC78`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the single word `0x4E800020` (`blr`). The preceding word is the
+///   unconditional `b 0x802B9280` that ends the previous body; the next three
+///   words are zero padding before the setter at `0x800CFC80`.
+///
+/// # Arguments
+/// None - the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the word and its framing branch/padding are literal; that the stub
+/// is reached as a function is inferred from that padding.
+pub unsafe fn fn_800cfc78() {}
+
+/// Empty leaf stub; returns without reading or writing anything.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D02CC`.
+/// - Address: `0x800D02CC`, extent 4 bytes, ending at the `bclr 20,0` at
+///   `0x800D02CC`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the single word `0x4E800020` (`blr`), after the unconditional
+///   `b 0x800D0100` ending the previous body and before the tiny
+///   `stw r3,-0x56b8(r13)`/`blr` setter at `0x800D02D0`.
+///
+/// # Arguments
+/// None - the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the word and its neighbours are literal; the empty stub's role is
+/// inferred from the function run it sits in.
+pub unsafe fn fn_800d02cc() {}
+
+/// Empty leaf stub; returns without reading or writing anything.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D0510`.
+/// - Address: `0x800D0510`, extent 4 bytes, ending at the `bclr 20,0` at
+///   `0x800D0510`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the single word `0x4E800020` (`blr`), after the unconditional
+///   `b 0x800D03A0` ending the previous body and before three zero words and
+///   the list walker starting at `0x800D0520`.
+///
+/// # Arguments
+/// None - the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the word and its framing branch/padding are literal.
+pub unsafe fn fn_800d0510() {}
+
+/// Empty leaf stub; returns without reading or writing anything.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D1F08`.
+/// - Address: `0x800D1F08`, extent 4 bytes, ending at the `bclr 20,0` at
+///   `0x800D1F08`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the single word `0x4E800020` (`blr`), after the unconditional
+///   `b 0x800D19E0` ending the previous body and before zero padding and the
+///   `stwu r1,-0x10` body at `0x800D1F10`.
+///
+/// # Arguments
+/// None - the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the word and its framing branch/padding are literal.
+pub unsafe fn fn_800d1f08() {}
+
+/// Empty leaf stub; returns without reading or writing anything.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D2450`.
+/// - Address: `0x800D2450`, extent 4 bytes, ending at the `bclr 20,0` at
+///   `0x800D2450`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the single word `0x4E800020` (`blr`), after the unconditional
+///   `b 0x800D2390` ending the previous body and before zero padding and the
+///   `stwu r1,-0x30` body at `0x800D2460`.
+///
+/// # Arguments
+/// None - the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the word and its framing branch/padding are literal.
+pub unsafe fn fn_800d2450() {}
+
+/// Empty leaf stub; returns without reading or writing anything.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D5BC0`.
+/// - Address: `0x800D5BC0`, extent 4 bytes, ending at the `bclr 20,0` at
+///   `0x800D5BC0`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the single word `0x4E800020` (`blr`), after the unconditional
+///   `b 0x800B3E50` ending the previous body and before three zero words and
+///   another empty leaf at `0x800D5BD0`.
+///
+/// # Arguments
+/// None - the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the word and its framing branch/padding are literal.
+pub unsafe fn fn_800d5bc0() {}
+
+/// Builds the Metrowerks 64-bit `1 << bit` mask through the guest helper
+/// `0x802DD1EC`.
+///
+/// # Original
+/// Host-side helper for the untabled bodies below; no guest address.
+///
+/// # Confidence
+/// high - `0x802DD1EC` is the 64-bit left-shift helper returning `r3:r4`, so
+/// [`platform::guest_fn!`] reconstructs it as a `u64`.
+unsafe fn shift64(bit: u32) -> u64 {
+    let shift = crate::platform::guest_fn!(0x802D_D1ECusize, fn(u32, u32, u32) -> u64);
+    shift(0, 1, bit)
+}
+
+/// Updates the 64-entry input table: decrements each live counter, drops the
+/// mask bit when a counter reaches one, and plays the boundary sounds.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800E4010`.
+/// - Address: `0x800E4010`, extent 428 bytes, ending at the `bclr 20,0` at
+///   `0x800E41B8`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: loop `i = 0..64` over `this + i*4`; skip when
+///   `[entry+0x488] == 0`, else decrement it. When `[0x8042A6C8]+0xBCA` is
+///   non-zero, call `0x8019BD20([0x8042AE28], 8)`, clear the 64-bit mask from
+///   `this`/`this+4` through `0x802DD1EC`, zero the entry and
+///   `this+i+0x588`, and store `0xFF` at `this+0x6C8`. Otherwise, when the
+///   decremented count is one, store `0xFF` at `this+0x6C8`, call
+///   `0x8019BD20` when `[entry+0x5C8]` is zero, and set or clear the mask from
+///   bit 0 of `this+i+0x588`. When the count is above one and bit 1 of that
+///   byte is set, call `0x80195380([0x8042AE08], 0xAB, 1)` for counts 64/128/
+///   192 or `0x80195380(..., 0xAA, 1)` for multiples of 64.
+///
+/// # Arguments
+/// * `this` - object whose `+0x488` counter array, `+0x588` byte flags and
+///   `+0`/`+4` 64-bit mask this updates (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must cover 64 words at `+0x488`, 64 words at `+0x5C8`, 64 bytes at
+/// `+0x588` and the mask words at `+0`/`+4`.
+///
+/// # Confidence
+/// medium - every call, offset, mask operation and loop bound is literal; the
+/// meaning of the counter/flag table is inferred from its shape.
+pub unsafe fn fn_800e4010(this: u32) {
+    let base = this as usize;
+    let mut i = 0u32;
+    while i < 64 {
+        let entry = base + i as usize * 4;
+        let count = read_u32(entry + 0x488);
+        if count != 0 {
+            let next = count - 1;
+            write_u32(entry + 0x488, next);
+            let gate = read_u32(0x8042_A6C8) as usize;
+            if read_u8(gate + 0xBCA) != 0 {
+                platform::call2(0x8019_BD20, read_u32(0x8042_AE28), 8);
+                let mask = shift64(i);
+                let high = (mask >> 32) as u32;
+                let low = mask as u32;
+                write_u32(base, read_u32(base) & !high);
+                write_u32(base + 4, read_u32(base + 4) & !low);
+                write_u32(entry + 0x488, 0);
+                write_u8(base + i as usize + 0x588, 0);
+                write_u8(base + 0x6C8, 0xFF);
+            } else if next == 0 {
+                write_u8(base + 0x6C8, 0xFF);
+                if read_u32(entry + 0x5C8) == 0 {
+                    platform::call2(0x8019_BD20, read_u32(0x8042_AE28), 8);
+                }
+                let mask = shift64(i);
+                let high = (mask >> 32) as u32;
+                let low = mask as u32;
+                if read_u8(base + i as usize + 0x588) & 1 != 0 {
+                    write_u32(base, read_u32(base) | high);
+                    write_u32(base + 4, read_u32(base + 4) | low);
+                } else {
+                    write_u32(base, read_u32(base) & !high);
+                    write_u32(base + 4, read_u32(base + 4) & !low);
+                }
+            } else if read_u8(base + i as usize + 0x588) & 2 != 0 {
+                if next == 64 || next == 128 || next == 192 {
+                    platform::call3(0x8019_5380, read_u32(0x8042_AE08), 0xAB, 1);
+                } else if next & 0x3F == 0 {
+                    platform::call3(0x8019_5380, read_u32(0x8042_AE08), 0xAA, 1);
+                }
+            }
+        }
+        i += 1;
+    }
+}
+
+/// Applies one entry of the switch's 64-slot input table: updates the 64-bit
+/// mask, the per-slot value/timer words and the per-slot flag byte.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800E41C0`; called from the
+///   switch state code at `src/enemies/hnswich.rs` (e.g. the `0x800E41C0`
+///   call sites there pass the two-word mask and a slot index).
+/// - Address: `0x800E41C0`, extent 676 bytes, ending at the `bclr 20,0` at
+///   `0x800E4460`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: `r3` = mask/table object, `r4` = slot index, `r5` = value,
+///   `r6` and `r7` = mode selectors, `r8` = flag, `r9` = timer. When `r6` is
+///   zero, `r5 == 0` clears the 64-bit mask, otherwise the mask is set and,
+///   with `r7 == 0`, bit 0 of `[this+i+0x588]` is set, while `r7 != 0` clears
+///   it; when `r6` is non-zero the same split runs except the `r7 == 0` path
+///   clears bit 0 and the `r7 != 0` path also clears the mask. Each storing
+///   path writes `r5*10` to `[this+i*4+0x488]` and `r9` to
+///   `[this+i*4+0x5C8]`, then sets or clears bit 1 of the flag byte from `r8`.
+///   The mask is built by `0x802DD1EC(0, 1, i)`.
+///
+/// # Arguments
+/// * `masks` - object with the two mask words at `+0`/`+4` and the tables at
+///   `+0x488`/`+0x5C8`/`+0x588` (r3).
+/// * `index` - table slot, 0..63 (r4).
+/// * `arg5` - value stored as `arg5 * 10` (r5); zero selects the mask-only
+///   path.
+/// * `arg6` - first mode selector (r6).
+/// * `arg7` - second mode selector (r7).
+/// * `arg8` - flag that drives bit 1 of the slot byte (r8).
+/// * `arg9` - timer/owner word stored at `+0x5C8` (r9).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `masks` must be the live object passed by the switch code, with readable
+/// mask words and writable `+0x488`/`+0x5C8`/`+0x588` entries.
+///
+/// # Confidence
+/// medium - every branch, store, mask bit and multiplier is literal; the slot
+/// meanings are inferred from the call sites in `src/enemies/hnswich.rs`.
+pub unsafe fn fn_800e41c0(
+    masks: u32,
+    index: u32,
+    arg5: u32,
+    arg6: u32,
+    arg7: u32,
+    arg8: u32,
+    arg9: u32,
+) {
+    let base = masks as usize;
+    let entry = base + index as usize * 4;
+    let byte_addr = base + index as usize + 0x588;
+    let mask = shift64(index);
+    let high = (mask >> 32) as u32;
+    let low = mask as u32;
+    let set_mask = |on: bool| unsafe {
+        if on {
+            write_u32(base, read_u32(base) | high);
+            write_u32(base + 4, read_u32(base + 4) | low);
+        } else {
+            write_u32(base, read_u32(base) & !high);
+            write_u32(base + 4, read_u32(base + 4) & !low);
+        }
+    };
+    let store = || unsafe {
+        write_u32(entry + 0x488, arg5.wrapping_mul(10));
+        write_u32(entry + 0x5C8, arg9);
+    };
+    let flag_bit1 = || unsafe {
+        let byte = read_u8(byte_addr);
+        if arg8 != 0 {
+            write_u8(byte_addr, byte | 2);
+        } else {
+            write_u8(byte_addr, byte & 0xFD);
+        }
+    };
+    if arg6 != 0 {
+        if arg5 == 0 {
+            set_mask(true);
+        } else if arg7 != 0 {
+            set_mask(false);
+            store();
+            write_u8(byte_addr, read_u8(byte_addr) | 1);
+            flag_bit1();
+        } else {
+            set_mask(true);
+            store();
+            write_u8(byte_addr, read_u8(byte_addr) & 0xFE);
+            flag_bit1();
+        }
+    } else if arg5 == 0 {
+        set_mask(false);
+    } else if arg7 != 0 {
+        set_mask(true);
+        store();
+        write_u8(byte_addr, read_u8(byte_addr) & 0xFE);
+        flag_bit1();
+    } else {
+        set_mask(true);
+        store();
+        write_u8(byte_addr, read_u8(byte_addr) | 1);
+        flag_bit1();
+    }
+}
+
+/// Constructs one object from a key/record pair: resolves the record, clamps
+/// the index, converts two record halfwords to floats and finishes the object
+/// through its own initializers and virtual `+0x0C` slot.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D9130`.
+/// - Address: `0x800D9130`, extent 352 bytes, ending at the `bclr 20,0` at
+///   `0x800D928C`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: `r3` = object (stored at `+0x1C = 0`, `+0x4 = 0`);
+///   `0x800D90C0(arg4)` looks the key up and returns zero for a miss, which
+///   makes the body return zero. Otherwise it indexes the `944`-byte record
+///   table at `[0x8042A818]` by the byte at `[0x8042AB48]+0x120E`, selects the
+///   record itself only when `[record+0x2C] != 0`, and takes the halfword base
+///   at `[record+0x3C]`. It stores the entry count at `+0x1C`, `arg5` at
+///   `+0x10`, `arg6`/`arg7` at `+0x14`/`+0x18`, the record at `+0x4`,
+///   `arg9` at `+0x2A`, and four halfwords at `+0x1E`/`+0x20`/`+0x22`/
+///   `+0x26`/`+0x28`. The two `lhax`/`lha` values at the selected 16-byte
+///   slot become `*arg5` and `-arg5[1]` through the `0x4330`/`2^52` int-to-
+///   float conversion. Finally it calls `0x800D9290`/`0x800D9370` with `this`
+///   and the virtual `+0x0C` slot, then returns 1.
+///
+/// # Arguments
+/// * `this` - object being constructed (r3).
+/// * `arg4` - lookup key handed to `0x800D90C0` (r4).
+/// * `arg5` - two-float destination (r5).
+/// * `arg6`, `arg7` - words stored at `+0x14`/`+0x18` (r6, r7).
+/// * `arg8` - record slot index; clamped to zero when `arg8 >= count` (r8).
+/// * `arg9` - byte stored at `+0x2A` (r9).
+///
+/// # Returns
+/// `1` when the key resolved and the object was finished, `0` on a lookup
+/// miss.
+///
+/// # Safety
+/// `this` must be a writable constructed-size object, `arg4` a key known to
+/// the table, `arg5` two writable floats, and the record table must be live.
+///
+/// # Confidence
+/// medium - every offset, call and conversion is literal; the `+0x2C` gate is
+/// mirrored exactly even though its zero path would dereference the sentinel
+/// `0`, as the sibling lookup `0x800D90C0` has the same unguarded shape.
+pub unsafe fn fn_800d9130(
+    this: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+    arg7: u32,
+    arg8: u32,
+    arg9: u32,
+) -> u32 {
+    let base = this as usize;
+    write_u16(base + 0x1C, 0);
+    write_u32(base + 0x4, 0);
+    let entry = platform::call1(0x800D_90C0, arg4);
+    if entry == 0 {
+        return 0;
+    }
+    let manager = read_u32(0x8042_AB48) as usize;
+    let table = read_u32(0x8042_A818) as usize;
+    let index = read_u8(manager + 0x120E) as usize * 944;
+    let record = table + index;
+    let record = if read_u32(record + 0x2C) != 0 {
+        record as u32
+    } else {
+        0
+    };
+    let count = read_u16(entry as usize + 0x4);
+    let slot = if count as u32 > arg8 { arg8 } else { 0 };
+    let half_base = read_u32(record as usize + 0x3C);
+    let offset = (slot << 4) & 0x000F_FFF0;
+    let pair = half_base + offset;
+    write_u16(base + 0x1C, count);
+    write_u32(base + 0x10, arg5);
+    write_f32(
+        arg5 as usize,
+        (read_u16((half_base + offset) as usize) as i16) as f32,
+    );
+    write_f32(
+        arg5 as usize + 0x4,
+        -((read_u16((pair + 2) as usize) as i16) as f32),
+    );
+    write_u32(base + 0x14, arg6);
+    write_u32(base + 0x18, arg7);
+    write_u32(base + 0x4, record);
+    write_u16(base + 0x1E, slot as u16);
+    write_u16(base + 0x20, slot as u16);
+    write_u16(base + 0x22, read_u16(record as usize + 0x0C));
+    write_u8(base + 0x2A, arg9 as u8);
+    write_u16(base + 0x26, read_u16(entry as usize + 0x6));
+    write_u16(base + 0x28, read_u16(pair as usize + 0x0E));
+    platform::call1(0x800D_9290, this);
+    platform::call1(0x800D_9370, this);
+    let vtable = read_u32(base);
+    let method = read_u32(vtable as usize + 0x0C);
+    platform::call1(method as usize, this);
+    1
+}
+
+/// Runs the multi-condition gate that drives the switch/state transition and
+/// then refreshes or clears four sub-objects.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D1260`.
+/// - Address: `0x800D1260`, extent 592 bytes, ending at the `bclr 20,0` at
+///   `0x800D14AC`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: early returns from `0x800D0B50()`, `[this+0x1D]`,
+///   `0x800B3B50(-2)`, `0x80101960()->+0x43C`, bit 0 of `[this+0x18]`,
+///   `0x8042A960`, `0x8042AB84 == 2`, `0x8042AB9F`, and (only when
+///   `0x8042AB84 == 0`) `[0x8042A95C]+0x26D`. It then calls virtual `+0x10`
+///   on `[0x8042ADC0]` and returns when that returns 1, returns on
+///   `[0x8042A6C8]+0xBCB`, returns unless `[0x804290B0] == 0x2EE`, and takes
+///   the `0x8005F880(0)`/`0x800B63A0([0x8042A8D0]+4, 0x10)` path when the
+///   mode is 1/4 or `[this+0x1C] != 0`, otherwise falls into the four-slot
+///   loop over `[0x8042A8D0]`. The transition either sets `0x8042A960` or
+///   clears `[this+0x1B]`, sets bit 0 of `[this+0x18]`, stores `4` at
+///   `[this+4]` and `1` at `[0x8042A95C]+0x269`. The loop calls
+///   `0x8005F900(i)`, tests bit 4 of `[slot_object+0x1C]`, calls
+///   `0x8005F880(i)` and then `0x800D11F0(this, i)`; when `0x8042A961` and
+///   `0x8042A960` are both non-zero it calls `0x800DC9A0` on the four
+///   `+4`-spaced entries of the array at `[0x8042A9A8]`.
+///
+/// # Arguments
+/// * `this` - state object with the mode/flag bytes at `+0x18`..`+0x1D` and
+///   the state word at `+0x4` (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live state object; the globals read here must have been
+/// initialised by the boot code.
+///
+/// # Confidence
+/// medium - every call, global, test and store is literal; the meaning of the
+/// mode selectors and of the four-slot table is inferred from their use.
+pub unsafe fn fn_800d1260(this: u32) {
+    let base = this as usize;
+    let first = crate::platform::guest_fn!(0x800D_0B50usize, fn() -> u32)();
+    if first == 0 {
+        return;
+    }
+    if read_u8(base + 0x1D) != 0 {
+        return;
+    }
+    if platform::call1(0x800B_3B50, (-2i32) as u32) != 0 {
+        return;
+    }
+    let state = crate::platform::guest_fn!(0x8010_1960usize, fn() -> u32)();
+    if read_u32(state as usize + 0x43C) != 0 {
+        return;
+    }
+    if read_u8(base + 0x18) & 1 != 0 {
+        return;
+    }
+    if read_u8(0x8042_A960) != 0 {
+        return;
+    }
+    let mode = read_u32(0x8042_AB84);
+    if mode == 2 {
+        return;
+    }
+    if read_u8(0x8042_AB9F) != 0 {
+        return;
+    }
+    if mode == 0 {
+        let owner = read_u32(0x8042_A95C);
+        if read_u8(owner as usize + 0x26D) != 0 {
+            return;
+        }
+    }
+    let target = read_u32(0x8042_ADC0);
+    let vtable = read_u32(target as usize);
+    let method = read_u32(vtable as usize + 0x10);
+    if platform::call1(method as usize, target) == 1 {
+        return;
+    }
+    let gate = read_u32(0x8042_A6C8);
+    if gate != 0 && read_u8(gate as usize + 0xBCB) != 0 {
+        return;
+    }
+    if read_u16(0x8042_90B0) != 0x2EE {
+        return;
+    }
+    let mode = read_u32(0x8042_AB84);
+    let slots = read_u32(0x8042_A8D0);
+    if mode == 1 || mode == 4 || read_u8(base + 0x1C) != 0 {
+        let gate2 = read_u32(0x8042_A8FC);
+        if read_u8(gate2 as usize + 0xB5A) != 0 {
+            return;
+        }
+        let mut run_transition = platform::call1(0x8005_F880, 0) != 0;
+        if run_transition {
+            run_transition =
+                platform::call2(0x800B_63A0, read_u32(slots as usize + 0x4), 0x10) != 0;
+        }
+        if run_transition {
+            if read_u32(0x8042_AB84) == 1 {
+                platform::call2(0x800D_11F0, this, 0);
+                write_u8(base + 0x1B, 0);
+                write_u8(base + 0x18, read_u8(base + 0x18) | 1);
+                write_u32(base + 0x4, 4);
+            } else {
+                write_u8(0x8042_A960, 1);
+            }
+            let owner = read_u32(0x8042_A95C);
+            write_u8(owner as usize + 0x269, 1);
+            return;
+        }
+    }
+    let mut i = 0u32;
+    while i < 4 {
+        let slot_object = read_u32(slots as usize + i as usize * 4 + 0x4);
+        if platform::call1(0x8005_F900, i) != 0
+            && read_u32(slot_object as usize + 0x1C) & 0x10 != 0
+            && platform::call1(0x8005_F880, i) != 0
+        {
+            platform::call2(0x800D_11F0, this, i);
+        }
+        i += 1;
+    }
+    if read_u8(0x8042_A961) != 0 && read_u8(0x8042_A960) != 0 {
+        let rows = read_u32(0x8042_A9A8);
+        let mut j = 0u32;
+        while j < 4 {
+            platform::call1(0x800D_C9A0, read_u32(rows as usize + j as usize * 4 + 0x4));
+            j += 1;
+        }
     }
 }

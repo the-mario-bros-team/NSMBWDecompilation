@@ -17,7 +17,9 @@
 //! `l07` leaf slice (`0x80101BE0..0x8010B250`): 3 four-byte `blr` leaves reached
 //! only from pointer tables (`work/phase15/lane-P30.md`). Lane P32 appended the
 //! `l09` leaf slice (`0x80113CB0..0x801245B0`): 27 four-byte `blr` leaves
-//! (`work/phase15/lane-P32.md`). All sets are appended below the promoted
+//! (`work/phase15/lane-P32.md`). Lane P106 (slice `x05`, `0x80103EC0..0x80117C00`)
+//! added two `stwu` bodies and eleven unreferenced `blr` leaves
+//! (`work/phase15/lane-P106.md`). All sets are appended below the promoted
 //! history.
 //!
 //! **Why the file still exists.** `subsystems/mod.rs` still declares the lane,
@@ -4340,3 +4342,449 @@ pub unsafe fn fn_80123a10(this: u32, record: u32) {
         platform::write_u32((sub + 0x3D4) as usize, 1);
     }
 }
+
+// ===========================================================================
+// Phase 1.5 lane P106 - `work/phase15/x2/x05.tsv` unreferenced starts
+// ===========================================================================
+//
+// These addresses have no `functions.tsv` row and no data word in `main.dol`
+// points at them; `work/phase15/scan-text.mjs` found the prologue-shaped words
+// in executable `.text`. Two are real `stwu` bodies, eleven are four-byte
+// `blr` leaves. Each was re-read from `work/dol/main.elf`; the "Table" line
+// therefore says "unreferenced by data".
+
+/// Converts the unsigned 16-bit word at `value`, halved, to a single with the
+/// PowerPC `0x4330`/`xoris 0x8000` idiom and the `2^52 + 2^31` bias.
+fn lane_p106_u16_scaled(value: u16) -> f32 {
+    let halved = (value as u32) >> 1;
+    let raw = f64::from_bits((0x4330_0000u64 << 32) | (halved ^ 0x8000_0000) as u64);
+    platform::fsubs(raw, 4_503_601_774_854_144.0)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80100DA0 - clamp the +0/+4 pair, scale it by two global 16-bit rates and
+// add the record's per-index offset pair
+// ---------------------------------------------------------------------------
+
+/// Clamps `+0`/`+4` to the open `(-1, 1)` range in two modes, scales them by
+/// the halved words at `[object+4]`/`[object+6]`, then adds the `+0x78`/`+0x7C`
+/// pair selected by the byte at `[arg+0x1D0][+0x152]`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80100DA0`.
+/// - Address: `0x80100DA0`, extent `456` bytes, ending at the `bclr 20,0` at
+///   `0x80100F68`; the preceding word is zero and the following word is zero.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: two 8-byte frames `[-1.0, 1.0]`/`[1.0, -1.0]` at `r1+0x20`/
+///   `r1+0x18` go to `0x800F9EA0(this, r5, ...)`; `*(0x8042A18C)+0x338C`
+///   gates the clamp; the byte at `0x8042A24D` picks mode `2` (clamp `+4` to
+///   `-1.0`, then zero both when `+0` leaves `(-1,1)`) from the other mode
+///   (zero both when `+0`/`+4` leave `(-1,1)`); `*(0x8042A480)` dereferences
+///   to an object whose `+4`/`+6` halfwords are halved and converted; the
+///   `0x8032D39C` table is indexed by `8 * byte` and `+0x78`/`+0x7C` are
+///   added with `fadds`.
+///
+/// # Arguments
+/// * `this` - object holding the two `f32` fields (r3).
+/// * `arg` - object whose `+0x1D0` record selects the offset pair (r4).
+/// * `arg5` - forwarded to `0x800F9EA0` (r5).
+///
+/// # Returns
+/// Nothing; the last computed table pointer stays in `r3`.
+///
+/// # Confidence
+/// medium - every branch, float operation and call target is literal; the
+/// meaning of the two clamp modes and of the selected offset pair is inferred.
+pub unsafe fn fn_80100da0(this: u32, arg: u32, arg5: u32) {
+    let base = this as usize;
+    let upper = platform::GuestLocal::at_frame(0x20, [-1.0f32, 1.0]);
+    let lower = platform::GuestLocal::at_frame(0x18, [1.0f32, -1.0]);
+    platform::call4(
+        0x800F_9EA0,
+        this,
+        arg5,
+        upper.as_ptr() as u32,
+        lower.as_ptr() as u32,
+    );
+    let scene = platform::read_u32(0x8042_A18C) as usize;
+    if platform::read_u32(scene + 0x338C) == 0 {
+        if platform::read_u8(0x8042_A24D) == 2 {
+            let rate = platform::read_f32(base + 4);
+            if !(rate <= -1.0) {
+                platform::write_f32(base + 4, -1.0);
+            } else if rate >= 1.0 {
+                platform::write_f32(base + 4, 1.0);
+            } else {
+                let x = platform::read_f32(base);
+                if x <= -1.0 || x >= 1.0 {
+                    platform::write_f32(base, 0.0);
+                    platform::write_f32(base + 4, 0.0);
+                }
+            }
+        } else {
+            let x = platform::read_f32(base);
+            let y = platform::read_f32(base + 4);
+            if x <= -1.0 || y <= -1.0 || x >= 1.0 || y >= 1.0 {
+                platform::write_f32(base, 0.0);
+                platform::write_f32(base + 4, 0.0);
+            }
+        }
+    }
+    let holder = platform::read_u32(0x8042_A480) as usize;
+    let object = platform::read_u32(holder) as usize;
+    let scaled_x = lane_p106_u16_scaled(platform::read_u16(object + 4));
+    let x = platform::fmuls(platform::read_f32(base) as f64, scaled_x as f64);
+    platform::write_f32(base, x);
+    let scaled_y = lane_p106_u16_scaled(platform::read_u16(object + 6));
+    let y = platform::fmuls(platform::read_f32(base + 4) as f64, scaled_y as f64);
+    platform::write_f32(base + 4, y);
+    let record = platform::read_u32(arg as usize + 0x1D0) as usize;
+    let index = platform::read_u8(record + 0x152) as usize;
+    let table = 0x8032_D39C + index * 8;
+    platform::write_f32(
+        base,
+        platform::fadds(x as f64, platform::read_f32(table + 0x78) as f64),
+    );
+    platform::write_f32(
+        base + 4,
+        platform::fadds(y as f64, platform::read_f32(table + 0x7C) as f64),
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x80105FD0 - build a two-level table with one row object per entry
+// ---------------------------------------------------------------------------
+
+/// Builds the `+0x00`/`+0x04` two-level table from `count` and `extra`, stores
+/// `value` at `+0x10`, and returns `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80105FD0`.
+/// - Address: `0x80105FD0`, extent `440` bytes, ending at the `bclr 20,0` at
+///   `0x80106188`; the preceding word is zero and the following word is zero.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: `this[0]=this[1]=0`, `this[2]=count`, `this[3]=extra`,
+///   `[this+0x10]=f1`; when `count != 0`, `(count+1)*20+16` is allocated and
+///   passed with `(0, 0x80106190, 20, count+1)` to `0x802DC7E0`;
+///   `(count+2)*12+16` is allocated and passed with `(0x80015E30, 0x8001FBF0,
+///   12, count+2)`; that many 12-byte slots are filled from the `0x80377DC8`
+///   triple; then `count+1` rows of 20 bytes get `+4=i+1`, `+8=new(extra*4)`,
+///   `+0xC=0.0`, `+0x10=new(extra*12+16)` registered through `0x802DC7E0`,
+///   and `+0x00=0`.
+///
+/// # Arguments
+/// * `this` - object receiving the four words and the `+0x10` float (r3).
+/// * `count` - row count; zero skips all allocation (r4).
+/// * `extra` - per-row inner element count (r5).
+/// * `value` - stored at `this+0x10` (f1).
+///
+/// # Returns
+/// `this`.
+///
+/// # Confidence
+/// medium - every allocation size, offset, call and loop bound is literal;
+/// the roles of `count`/`extra` and of the `0x80106190` element hook are
+/// inferred from the array shape.
+pub unsafe fn fn_80105fd0(this: u32, count: i32, extra: i32, value: f32) -> u32 {
+    let base = this as usize;
+    platform::write_u32(base, 0);
+    platform::write_u32(base + 4, 0);
+    platform::write_u32(base + 8, count as u32);
+    platform::write_u32(base + 0xC, extra as u32);
+    platform::write_f32(base + 0x10, value);
+    if count != 0 {
+        let rows = (count + 1) as usize;
+        let raw_rows = platform::call1(0x802B_9250, (rows * 20 + 16) as u32);
+        platform::write_u32(
+            base,
+            platform::call5(0x802D_C7E0, raw_rows, 0, 0x8010_6190, 20, rows as u32),
+        );
+        let slots = (count + 2) as usize;
+        let raw_slots = platform::call1(0x802B_9250, (slots * 12 + 16) as u32);
+        platform::write_u32(
+            base + 4,
+            platform::call5(0x802D_C7E0, raw_slots, 0x8001_5E30, 0x8001_FBF0, 12, slots as u32),
+        );
+        let slot_table = platform::read_u32(base + 4) as usize;
+        for index in 0..slots {
+            let slot = slot_table + index * 12;
+            platform::write_f32(slot, platform::read_f32(0x8037_7DC8));
+            platform::write_f32(slot + 4, platform::read_f32(0x8037_7DCC));
+            platform::write_f32(slot + 8, platform::read_f32(0x8037_7DD0));
+        }
+        let row_count = platform::read_u32(base + 8) as usize;
+        for index in 0..=row_count {
+            let row = platform::read_u32(base) as usize + index * 20;
+            platform::write_u32(row + 4, (index + 1) as u32);
+            platform::write_u32(
+                row + 8,
+                platform::call1(0x802B_9250, (extra as usize * 4) as u32),
+            );
+            platform::write_f32(row + 0xC, 0.0);
+            let inner = platform::call1(0x802B_9250, (extra as usize * 12 + 16) as u32);
+            platform::call5(
+                0x802D_C7E0,
+                inner,
+                0x8001_5E30,
+                0x8001_FBF0,
+                12,
+                extra as u32,
+            );
+            platform::write_u32(row + 0x10, inner);
+            platform::write_u32(row, 0);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// Empty `blr` leaves
+// ---------------------------------------------------------------------------
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80103EC0`.
+/// - Address: `0x80103EC0`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80103EC0`; the preceding words are zero and the following words are
+///   zero before the `0x80103ED0` prologue.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_80103ec0() {}
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80108258`.
+/// - Address: `0x80108258`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80108258`; the preceding word is the tail branch `b 0x80194DA0` at
+///   `0x80108254` and the next prologue opens at `0x80108260`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_80108258() {}
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80108464`.
+/// - Address: `0x80108464`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80108464`; the preceding word is the tail branch `b 0x801B3670` at
+///   `0x80108460` and the next prologue opens at `0x80108470`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_80108464() {}
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80108768`.
+/// - Address: `0x80108768`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80108768`; the preceding word is the tail branch `b 0x80108470` at
+///   `0x80108764` and the next prologue opens at `0x80108770`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_80108768() {}
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8010D0EC`.
+/// - Address: `0x8010D0EC`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x8010D0EC`; the preceding word is the tail branch `b 0x80015D40` at
+///   `0x8010D0E8` and the next leaf code opens at `0x8010D0F0`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_8010d0ec() {}
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80110B58`.
+/// - Address: `0x80110B58`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80110B58`; the preceding word is the tail branch `b 0x800767F0` at
+///   `0x80110B54` and the next prologue opens at `0x80110B60`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_80110b58() {}
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80111FC0`.
+/// - Address: `0x80111FC0`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80111FC0`; the preceding word is the tail branch `b 0x80111D80` at
+///   `0x80111FBC` and the next prologue opens at `0x80111FD0`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_80111fc0() {}
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80113484`.
+/// - Address: `0x80113484`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80113484`; the preceding word is the tail branch `b 0x8008C330` at
+///   `0x80113480` and the next prologue opens at `0x80113490`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_80113484() {}
+
+/// Empty `blr` leaf after the preceding tail branch.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80113AC8`.
+/// - Address: `0x80113AC8`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80113AC8`; the preceding word is the tail branch `b 0x800B3600` at
+///   `0x80113AC4`, a zero word follows, then the `0x80113AD0` `blr` leaf.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_80113ac8() {}
+
+/// Empty `blr` leaf after the preceding return stub.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801151E0`.
+/// - Address: `0x801151E0`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x801151E0`; the preceding word is zero (after the `blr` at
+///   `0x801151D8`) and the following words are zero before the `0x801151F0`
+///   `blr`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr` and its neighbours are literal.
+pub unsafe fn fn_801151e0() {}
+
+/// Empty `blr` leaf between zero padding.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80117C00`.
+/// - Address: `0x80117C00`, extent `4` bytes, the single `bclr 20,0` at
+///   `0x80117C00`; the preceding words are zero and the following words are
+///   zero before the `0x80117C10` prologue.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   found by `work/phase15/scan-text.mjs`, slice `x05`. The `0x802DC7E0`
+///   array record in `0x80117AC0` also passes this address as its element
+///   hook (`src/game/worldmap.rs`, `W94_CODE_80117C00`).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; `r3` is unchanged.
+///
+/// # Confidence
+/// high - the body is a single `blr`, its neighbours are literal, and the
+/// address is used as an array element callback.
+pub unsafe fn fn_80117c00() {}

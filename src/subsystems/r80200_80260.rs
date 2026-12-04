@@ -4377,7 +4377,7 @@ pub unsafe fn fn_80213a3c(this: usize, event: u32, arg: u32) {
 /// from the image; identifier strings fix the subsystem and state name.
 pub unsafe fn fn_80213c14(this: usize, event: u32, arg: u32) {
     if read_u8(0x803D_4C40) >= 4 {
-        platform::call3(0x801F_9D30, 0x80003, 0x8034_AD50, event);
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_ADE4, event);
     }
     let id = read_u16(this + 0x14) as u32;
     match event.wrapping_sub(3) {
@@ -5962,3 +5962,123 @@ pub unsafe fn fn_802294e0(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
         0
     }
 }
+
+// ===========================================================================
+// Lane P109 (unreferenced `.text` slice `work/phase15/x2/x08.tsv`) - two
+// isolated four-byte empty leaves at `0x8024BF68` and `0x8024C018`
+// ===========================================================================
+//
+// The other 26 starts in this slice are interior labels: eleven are switch
+// defaults and fifteen are loop-tail epilogues, all reached by fall-through
+// from a conditional branch inside an already-listed function (see
+// `work/phase15/lane-P109.md`). These two are the only slots that sit between
+// a neighbouring body's final tail branch and the next routine, with no
+// branch or data word naming them; they are recorded as empty leaves, not as
+// callable functions with arguments.
+
+// ---------------------------------------------------------------------------
+// 0x8024BF68 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024BF68`.
+/// - Address: `0x8024BF68`, extent `4` bytes, the single word `blr` at
+///   `0x8024BF68`; the preceding word `0x8024BF64` is the tail branch
+///   `b 0x8023CB00` of the adjacent ledger body `fn_8024BEC0`, the next word
+///   `0x8024BF6C` is zero, and the next routine starts at `0x8024BF70`.
+///   No data word and no `b`/`bc` in `main.dol` targets it (unreferenced).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the 4-byte body is literally one `blr`, but that the slot is a
+/// distinct function is inferred from the alignment gap after the neighbouring
+/// tail branch; nothing references it.
+pub unsafe fn fn_8024bf68() {}
+
+// ---------------------------------------------------------------------------
+// 0x8024C018 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024C018`.
+/// - Address: `0x8024C018`, extent `4` bytes, the single word `blr` at
+///   `0x8024C018`; the preceding word `0x8024C014` is the tail branch
+///   `b 0x8023CB30` of the adjacent ledger body `fn_8024BF70`, the next word
+///   `0x8024C01C` is zero, and the next routine starts at `0x8024C020`.
+///   No data word and no `b`/`bc` in `main.dol` targets it (unreferenced).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the 4-byte body is literally one `blr`, but that the slot is a
+/// distinct function is inferred from the alignment gap after the neighbouring
+/// tail branch; nothing references it.
+pub unsafe fn fn_8024c018() {}
+
+// ===========================================================================
+// Lane P108 (unreferenced `.text` slice `work/phase15/x2/x07.tsv`) - one
+// isolated four-byte empty leaf at `0x8021B770`
+// ===========================================================================
+//
+// This slice's 28 starts are almost all interior labels. Twenty-six are
+// `blr` words: seventeen are the fall-through return of a switch ladder or a
+// loop, five are dead slots a `b` jumps over by four bytes, three are the
+// default arm of a jump-table dispatcher, and one is the second adjacent
+// `blr` of a frame epilogue. The two `stwu` candidates are real starts but
+// are not settled here: `0x801AD8A0` is the 764-byte MetroTRK exception
+// reporter, and `0x801D9960` is already transcribed as the body of
+// `fn_801D9950` in `src/runtime/dvd.rs`. Full reasons are in
+// `work/phase15/lane-P108.md`. The one slot that sits between a neighbouring
+// body's final tail branch and the next routine, with no branch or data word
+// naming it, is recorded below as an empty leaf.
+
+// ---------------------------------------------------------------------------
+// 0x8021B770 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021B770`.
+/// - Address: `0x8021B770`, extent `4` bytes, the single word `bclr 20,0`
+///   (`0x4E800020`). The preceding word `0x8021B76C` is the tail branch
+///   `b 0x801F9D30` of the adjacent helper, and the next routine starts
+///   immediately at `0x8021B774` (`lbz r0,0x68(r3)`). No data word and no
+///   `b`/`bc` in `main.dol` targets this address (unreferenced).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the 4-byte body is literally one `blr`; that the slot is a
+/// distinct function is inferred from the unconditional tail branch before it
+/// and the next routine at `0x8021B774`, because nothing references it.
+pub unsafe fn fn_8021b770() {}
