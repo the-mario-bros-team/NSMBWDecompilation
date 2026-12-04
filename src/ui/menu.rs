@@ -3291,7 +3291,7 @@ pub unsafe fn fn_80173880(this: usize) {
 /// high - both guards and both return constants are literal.
 pub unsafe fn fn_80173920(this: usize, argument: u32) -> u32 {
     if read_word(this, 0) < 4 {
-        if fn_801742e0(read_word(this, 8) as usize, read_word(this, 0)) == 0
+        if fn_801742e0(read_word(this, 0x20) as usize, read_word(this, 0)) == 0
             && read_byte(this, 0x1C) == 0
         {
             return platform::call3(
