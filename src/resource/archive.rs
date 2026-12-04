@@ -766,8 +766,8 @@ const ARC_COUNT_CALLBACK: usize = 0x802B_7810;
 /// [`crate::resource::bres::fn_802b7a40`] by [`arc_get_file_array`].
 ///
 /// `// unknown:` not a Ghidra export. The wrapper's context is
-/// `{count, files, capacity}`, so the callback stores member pointers and bumps
-/// `count`.
+/// `{files, capacity, &count}`, so the callback stores member pointers and bumps
+/// the separate count word.
 const ARC_FILL_CALLBACK: usize = 0x802B_7870;
 
 /// `0x80423870` - global NW4R list of open archive objects.
@@ -1445,7 +1445,7 @@ pub unsafe fn arc_count_files(archive: usize) -> u32 {
 /// Fills a caller array with member pointers and returns how many were stored.
 ///
 /// The context passed to the fixed callback `0x802B7870` is three words:
-/// `{0, files, capacity}`. After the walk the first word holds the number of
+/// `{files, capacity, &count}`. One separate zeroed word holds the number of
 /// members stored. `0x800DEDB0` allocates `count << 2` bytes from
 /// [`arc_count_files`], then calls this function with that capacity.
 ///
@@ -1477,13 +1477,18 @@ pub unsafe fn arc_count_files(archive: usize) -> u32 {
 /// # Confidence
 /// high for the wrapper and context layout; medium for the callback contract.
 pub unsafe fn arc_get_file_array(archive: usize, files: usize, capacity: u32) -> u32 {
-    let mut context = crate::platform::GuestLocal::new( [0u32, files as u32, capacity]);
+    let mut count = crate::platform::GuestLocal::<u32>::new(0u32);
+    let mut context = crate::platform::GuestLocal::new([
+        files as u32,
+        capacity,
+        count.as_mut_ptr() as u32,
+    ]);
     bres::fn_802b7a40(
         archive,
         ARC_FILL_CALLBACK,
         context.as_mut_ptr() as u32,
     );
-    context[0]
+    *count
 }
 
 // ===========================================================================
@@ -6616,6 +6621,8 @@ pub unsafe fn fn_802b8420(this: usize, output: usize, total: u32) -> u32 {
 ///
 /// # Arguments
 /// - `this`: decoder binding object from [`fn_802b8420`].
+/// - `src`: compressed source pointer, forwarded in `r4`.
+/// - `len`: compressed byte count, forwarded in `r5`.
 ///
 /// # Returns
 /// `1` when the decoder returned 0 (stream complete), `0` otherwise.
@@ -6624,13 +6631,13 @@ pub unsafe fn fn_802b8420(this: usize, output: usize, total: u32) -> u32 {
 /// Runs the type-1 decoder over the state at `+0x0C`.
 ///
 /// # Safety
-/// `this` must hold an initialised type-1 decoder state.
+/// `this` must hold an initialised type-1 decoder state and `src`/`len` must
+/// describe a readable compressed stream.
 ///
 /// # Confidence
-/// low - the call and the zero test are literal, but the decoder's source and
-/// length arguments are missing from the export.
-pub unsafe fn fn_802b8450(this: usize) -> u32 {
-    (platform::call1(LZ_DECODE_A, (this + 0xC) as u32) == 0) as u32
+/// high - the call, the zero test and the forwarded `r4`/`r5` are literal.
+pub unsafe fn fn_802b8450(this: usize, src: usize, len: u32) -> u32 {
+    (platform::call3(LZ_DECODE_A, (this + 0xC) as u32, src as u32, len) == 0) as u32
 }
 
 /// Reports whether the type-2 LZ decoder state has finished.
@@ -6640,11 +6647,13 @@ pub unsafe fn fn_802b8450(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/802b84b0_FUN_802b84b0.c`
 /// - observed: `uVar2 = FUN_801d68c0(this + 0xc); return
 ///   countLeadingZeros(uVar2) >> 5;`
-/// - `// partial:` as for [`fn_802b8450`], the source/length arguments of the
-///   decoder are not shown by the export.
+/// - the export drops the source/length arguments, but `0x801D68C0` reads `r4`
+///   (byte source) and `r5` (length), so the wrapper forwards both unchanged.
 ///
 /// # Arguments
 /// - `this`: decoder binding object from [`fn_802b8420`].
+/// - `src`: compressed source pointer, forwarded in `r4`.
+/// - `len`: compressed byte count, forwarded in `r5`.
 ///
 /// # Returns
 /// `1` when the decoder returned 0, `0` otherwise.
@@ -6653,13 +6662,13 @@ pub unsafe fn fn_802b8450(this: usize) -> u32 {
 /// Runs the type-2 decoder over the state at `+0x0C`.
 ///
 /// # Safety
-/// `this` must hold an initialised type-2 decoder state.
+/// `this` must hold an initialised type-2 decoder state and `src`/`len` must
+/// describe a readable compressed stream.
 ///
 /// # Confidence
-/// low - the call and the zero test are literal; the decoder arguments are
-/// missing from the export.
-pub unsafe fn fn_802b84b0(this: usize) -> u32 {
-    (platform::call1(LZ_DECODE_B, (this + 0xC) as u32) == 0) as u32
+/// high - the call, the zero test and the forwarded `r4`/`r5` are literal.
+pub unsafe fn fn_802b84b0(this: usize, src: usize, len: u32) -> u32 {
+    (platform::call3(LZ_DECODE_B, (this + 0xC) as u32, src as u32, len) == 0) as u32
 }
 
 /// Reports whether the type-3 LZ decoder state has finished.
@@ -6669,12 +6678,14 @@ pub unsafe fn fn_802b84b0(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/802b8510_FUN_802b8510.c`
 /// - observed: `uVar2 = FUN_801d6f60(this + 0xc); return
 ///   countLeadingZeros(uVar2) >> 5;`
-/// - `// partial:` `0x801D6F60` is exported as `void`, so the tested value is
-///   whatever that routine leaves in `r3`; its source and length arguments are
-///   not shown either.
+/// - `0x801D6F60` is exported as `void`, so the tested value is whatever that
+///   routine leaves in `r3`; it reads `r4` (source) and `r5` (length), which the
+///   wrapper forwards unchanged.
 ///
 /// # Arguments
 /// - `this`: decoder binding object from [`fn_802b8420`].
+/// - `src`: compressed source pointer, forwarded in `r4`.
+/// - `len`: compressed byte count, forwarded in `r5`.
 ///
 /// # Returns
 /// `1` when the leftover `r3` is 0, `0` otherwise.
@@ -6683,12 +6694,13 @@ pub unsafe fn fn_802b84b0(this: usize) -> u32 {
 /// Runs the type-3 decoder.
 ///
 /// # Safety
-/// `this` must hold an initialised type-3 decoder state.
+/// `this` must hold an initialised type-3 decoder state and `src`/`len` must
+/// describe a readable compressed stream.
 ///
 /// # Confidence
-/// low - only the call and the `clz >> 5` idiom are certain.
-pub unsafe fn fn_802b8510(this: usize) -> u32 {
-    (platform::call1(LZ_DECODE_C, (this + 0xC) as u32) == 0) as u32
+/// high - the call, the `clz >> 5` idiom and the forwarded `r4`/`r5` are literal.
+pub unsafe fn fn_802b8510(this: usize, src: usize, len: u32) -> u32 {
+    (platform::call3(LZ_DECODE_C, (this + 0xC) as u32, src as u32, len) == 0) as u32
 }
 
 /// Reports whether the type-4 LZ decoder state has finished.
@@ -6698,11 +6710,13 @@ pub unsafe fn fn_802b8510(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/802b8570_FUN_802b8570.c`
 /// - observed: `uVar2 = FUN_801d7d50(this + 0xc); return
 ///   countLeadingZeros(uVar2) >> 5;`
-/// - `// partial:` as for [`fn_802b8450`], the decoder's source/length
-///   arguments are not shown by the export.
+/// - the export drops the source/length arguments, but `0x801D7D50` reads `r4`
+///   (source) and `r5` (length), so the wrapper forwards both unchanged.
 ///
 /// # Arguments
 /// - `this`: decoder binding object from [`fn_802b8420`].
+/// - `src`: compressed source pointer, forwarded in `r4`.
+/// - `len`: compressed byte count, forwarded in `r5`.
 ///
 /// # Returns
 /// `1` when the decoder returned 0, `0` otherwise.
@@ -6711,13 +6725,13 @@ pub unsafe fn fn_802b8510(this: usize) -> u32 {
 /// Runs the four-stream type-4 decoder over the state at `+0x0C`.
 ///
 /// # Safety
-/// `this` must hold an initialised type-4 decoder state.
+/// `this` must hold an initialised type-4 decoder state and `src`/`len` must
+/// describe a readable compressed stream.
 ///
 /// # Confidence
-/// low - the call and the zero test are literal; the decoder arguments are
-/// missing from the export.
-pub unsafe fn fn_802b8570(this: usize) -> u32 {
-    (platform::call1(LZ_DECODE_D, (this + 0xC) as u32) == 0) as u32
+/// high - the call, the zero test and the forwarded `r4`/`r5` are literal.
+pub unsafe fn fn_802b8570(this: usize, src: usize, len: u32) -> u32 {
+    (platform::call3(LZ_DECODE_D, (this + 0xC) as u32, src as u32, len) == 0) as u32
 }
 
 /// Builds the EGG root heaps for MEM1, MEM2, the debug region and the system.
@@ -23335,8 +23349,8 @@ pub unsafe fn fn_8026dc40(this: usize) -> f64 {
         && platform::read_u32(this + 0x08) <= platform::read_u32(this + 0x10)
     {
         let scaled = platform::read_f32(SDA2_CLOCK_SCALE_46C8)
-            * platform::read_f32(SDA2_CLOCK_SCALE_46C4)
-            * platform::read_f32(this + 0x14);
+            * (platform::read_f32(SDA2_CLOCK_SCALE_46C4)
+                * platform::read_f32(this + 0x14));
         let index = scaled as i32;
         let entry = if index < 0x20 {
             (platform::read_u8(SOUND_SINE_TABLE_802FA760 + index as usize) as i8) as i32
@@ -24800,7 +24814,7 @@ pub unsafe fn fn_802bff70(out: usize, a: u32, b: u32, c: u32, d: u32) {
     platform::write_f32(out + 0x04, b as i32 as f32);
     platform::write_f32(out + 0x08, c as i32 as f32);
     platform::write_f32(out + 0x0C, d as i32 as f32);
-    platform::call0(FN_802C0010);
+    platform::call1(FN_802C0010, out as u32);
 }
 
 // ===========================================================================
