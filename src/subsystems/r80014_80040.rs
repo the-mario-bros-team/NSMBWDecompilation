@@ -5111,3 +5111,387 @@ pub unsafe fn fn_80038820() {}
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
 pub unsafe fn fn_800392e8() {}
+
+// ---------------------------------------------------------------------------
+// 0x80015AD0 - selector frame counter and pane highlight rebuild
+// ---------------------------------------------------------------------------
+
+/// Advances a selector frame counter and rebuilds the highlighted pane.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80015AD0`.
+/// - Address: `0x80015AD0`, extent `288` bytes, ending at the `bclr 20,0` at
+///   `0x80015BF0`; the next word is a lone `blr` at `0x80015C00`.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: `lbz r0,0x21F(this)` gates `bl 0x80015780(this)`;
+///   `bl 0x800154E0(this)` always runs; `+0x200` increments, then `+0x208 == 4`
+///   selects a `60` limit or `+0x204` supplies it, and a below-limit counter
+///   returns early; otherwise `+0x200` becomes `0`, bit 0 of byte `+0xBB` is
+///   cleared on the eight pointers at `+0x1D4..+0x1F0`, `+0x21F` becomes `0`,
+///   the float `+0x1BC`/`+0x1C0` pair is copied to the selected object's
+///   `+0x44`/`+0x48`, and `+0x1F8` receives the `li r0,4` constant.
+///
+/// # Arguments
+/// * `this` - selector object holding the counters at `+0x200..+0x21F`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// Every pane pointer at `+0x1D4..+0x1F0` and the selected one at
+/// `+0x1D8 + index*4` must be live and writable at `+0xBB`/`+0x44`.
+///
+/// # Confidence
+/// medium - every branch, offset, mask and store is literal; the meaning of
+/// the selector fields is inferred from the repeated eight-pane shape.
+pub unsafe fn fn_80015ad0(this: usize) {
+    if platform::read_u8(this + 0x21F) != 0 {
+        platform::call1(0x8001_5780, this as u32);
+    }
+    platform::call1(0x8001_54E0, this as u32);
+    let limit = platform::read_u32(this + 0x208);
+    let count = platform::read_u32(this + 0x200).wrapping_add(1);
+    platform::write_u32(this + 0x200, count);
+    let due = if limit != 4 {
+        (count as i32) >= (platform::read_u32(this + 0x204) as i32)
+    } else {
+        (count as i32) >= 60
+    };
+    if !due {
+        return;
+    }
+    platform::write_u32(this + 0x200, 0);
+    for offset in [0x1D4usize, 0x1D8, 0x1DC, 0x1E0, 0x1E4, 0x1E8, 0x1EC, 0x1F0] {
+        let object = platform::read_u32(this + offset) as usize;
+        let flags = platform::read_u8(object + 0xBB) & 0xFE;
+        platform::write_u8(object + 0xBB, flags);
+    }
+    let index = platform::read_u32(this + 0x218);
+    platform::write_u8(this + 0x21F, 0);
+    let object = platform::read_u32(
+        this.wrapping_add(0x1D8)
+            .wrapping_add(index.wrapping_mul(4) as usize),
+    ) as usize;
+    platform::write_f32(object + 0x44, platform::read_f32(this + 0x1BC));
+    platform::write_f32(object + 0x48, platform::read_f32(this + 0x1C0));
+    platform::write_u32(this + 0x1F8, 4);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8001A620 / 0x8001B310 - split a two-part name and compare the halves
+// ---------------------------------------------------------------------------
+
+/// Splits a two-part name at `':'` and compares the second half with `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001A620`.
+/// - Address: `0x8001A620`, extent `132` bytes, ending at the `bclr 20,0` at
+///   `0x8001A6A4`; three zero words follow.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: `bl 0x802E1C40(object, ':')`; a hit moves the split one past
+///   the colon; `lwz r12,0(r30)`/`lwz r12,0x20(r12)`/`bcctr` calls the
+///   container's `+0x20` method; `bl 0x802E1C40(name, ':')` and
+///   `bl 0x802E1AB4(result+1, split)` follow; `1` when that call returns zero,
+///   otherwise `0`.
+///
+/// # Arguments
+/// * `this` - container whose virtual `+0x20` slot supplies the name.
+/// * `object` - string searched for `':'`.
+///
+/// # Returns
+/// `1` when the comparison returned zero, otherwise `0`.
+///
+/// # Safety
+/// `this` must carry a valid vtable at `+0`; `object` must be a live C string.
+///
+/// # Confidence
+/// medium - the colon search, virtual slot, split bias and boolean return are
+/// literal; the two name halves' meaning is inferred.
+pub unsafe fn fn_8001a620(this: usize, object: u32) -> u32 {
+    let first = platform::call2(0x802E_1C40, object, 0x3A);
+    let split = if first != 0 {
+        first.wrapping_add(1)
+    } else {
+        object
+    };
+    let vtable = read_u32(this) as usize;
+    let target = read_u32(vtable + 0x20) as usize;
+    let name = platform::call1(target, this as u32);
+    let second = platform::call2(0x802E_1C40, name, 0x3A);
+    let compared = platform::call2(0x802E_1AB4, second.wrapping_add(1), split);
+    u32::from(compared == 0)
+}
+
+/// Twin of [`fn_8001a620`]: splits a two-part name and compares the halves.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001B310`.
+/// - Address: `0x8001B310`, extent `132` bytes, ending at the `bclr 20,0` at
+///   `0x8001B394`; three zero words follow.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: the same instruction sequence as [`fn_8001a620`], including
+///   `bl 0x802E1C40(object, ':')`, virtual `+0x20`, the second colon search,
+///   `bl 0x802E1AB4(result+1, split)` and the `1`/`0` return.
+///
+/// # Arguments
+/// * `this` - container whose virtual `+0x20` slot supplies the name.
+/// * `object` - string searched for `':'`.
+///
+/// # Returns
+/// `1` when the comparison returned zero, otherwise `0`.
+///
+/// # Safety
+/// `this` must carry a valid vtable at `+0`; `object` must be a live C string.
+///
+/// # Confidence
+/// high - the body is word-for-word the same as [`fn_8001a620`] and
+/// [`fn_800142a0`], only the entry address differs.
+pub unsafe fn fn_8001b310(this: usize, object: u32) -> u32 {
+    let first = platform::call2(0x802E_1C40, object, 0x3A);
+    let split = if first != 0 {
+        first.wrapping_add(1)
+    } else {
+        object
+    };
+    let vtable = read_u32(this) as usize;
+    let target = read_u32(vtable + 0x20) as usize;
+    let name = platform::call1(target, this as u32);
+    let second = platform::call2(0x802E_1C40, name, 0x3A);
+    let compared = platform::call2(0x802E_1AB4, second.wrapping_add(1), split);
+    u32::from(compared == 0)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8001F3E0 / 0x800268D0 / 0x8002A860 - five-link +0x30 chain walkers
+// ---------------------------------------------------------------------------
+
+/// Walks five `+0x30` links, probes each child's virtual `+0x0C`, and hands
+/// the survivor to `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001F3E0`.
+/// - Address: `0x8001F3E0`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x8001F4B8`; one zero word then the `0x8001F4C0` helper follows.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: five repetitions of `lwz r3,0x30(r31)` / `lwz r12,0(r3)` /
+///   `lwz r12,0x0C(r12)` / `bcctr 20,0`; a non-zero answer jumps to the tail
+///   with `r31` unchanged, a zero answer does `lwz r31,0x30(r31)`; after the
+///   fifth zero answer `lwz r3,0x30(r31)` and `bl 0x8001F4C0` replace `r31`;
+///   the tail calls `0x8015F930(r31)` and returns its `r3`.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the five unrolled probes, the sixth-level helper call and the
+/// `0x8015F930` tail are literal; the node roles are not named.
+pub unsafe fn fn_8001f3e0(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8001_F4C0, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}
+
+/// Walks five `+0x30` links, probes each child's virtual `+0x0C`, and hands
+/// the survivor to `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800268D0`.
+/// - Address: `0x800268D0`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x800269A8`; one zero word then the `0x800269B0` helper follows.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: the same five-probe `lwz r3,0x30(r31)` / `bcctr 0x0C` ladder as
+///   [`fn_8001f3e0`]; the sixth-level helper is `0x800269B0`, and the tail is
+///   `bl 0x8015F930(r31)`.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the five unrolled probes, the `0x800269B0` helper and the
+/// `0x8015F930` tail are literal; the node roles are not named.
+pub unsafe fn fn_800268d0(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8002_69B0, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}
+
+/// Walks five `+0x30` links, probes each child's virtual `+0x0C`, and hands
+/// the survivor to `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002A860`.
+/// - Address: `0x8002A860`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x8002A938`; one zero word then the `0x8002A940` helper follows.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: the same five-probe `lwz r3,0x30(r31)` / `bcctr 0x0C` ladder as
+///   [`fn_8001f3e0`]; the sixth-level helper is `0x8002A940`, and the tail is
+///   `bl 0x8015F930(r31)`.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the five unrolled probes, the `0x8002A940` helper and the
+/// `0x8015F930` tail are literal; the node roles are not named.
+pub unsafe fn fn_8002a860(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8002_A940, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80023BD0 / 0x8002AAB0 / 0x8002EEC0 - member thunks at descriptor +0x0C
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80023BD0`.
+/// - Address: `0x80023BD0`, extent `44` bytes, ending at the `bclr 20,0` at
+///   `0x80023BFC`; the `+0x18` sibling starts at `0x80023C00`.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0` (nop); epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (r3).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Safety
+/// `interface` must expose a live descriptor at `+0x0C`.
+///
+/// # Confidence
+/// high - the register shuffle, offset and dispatcher address are literal.
+pub unsafe fn fn_80023bd0(interface: usize, object: usize) -> u32 {
+    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+}
+
+/// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002AAB0`.
+/// - Address: `0x8002AAB0`, extent `44` bytes, ending at the `bclr 20,0` at
+///   `0x8002AADC`; the `+0x18` sibling starts at `0x8002AAE0`.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0` (nop); epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (r3).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Safety
+/// `interface` must expose a live descriptor at `+0x0C`.
+///
+/// # Confidence
+/// high - the register shuffle, offset and dispatcher address are literal.
+pub unsafe fn fn_8002aab0(interface: usize, object: usize) -> u32 {
+    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+}
+
+/// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002EEC0`.
+/// - Address: `0x8002EEC0`, extent `44` bytes, ending at the `bclr 20,0` at
+///   `0x8002EEEC`; the `+0x18` sibling starts at `0x8002EEF0`.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0` (nop); epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (r3).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Safety
+/// `interface` must expose a live descriptor at `+0x0C`.
+///
+/// # Confidence
+/// high - the register shuffle, offset and dispatcher address are literal.
+pub unsafe fn fn_8002eec0(interface: usize, object: usize) -> u32 {
+    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+}

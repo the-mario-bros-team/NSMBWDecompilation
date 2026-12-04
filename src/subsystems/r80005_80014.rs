@@ -3242,3 +3242,54 @@ pub unsafe fn fn_8000c020(this: usize) {
     }
     platform::call1(0x801C_9D60, 0);
 }
+
+// ---------------------------------------------------------------------------
+// 0x80010140 - array-of-eight sub-object teardown plus optional release
+// ---------------------------------------------------------------------------
+
+/// Tears down the eight `0x3C`-stride sub-objects at `this + 0x1A0` and
+/// optionally releases the allocation.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80010140`.
+/// - Address: `0x80010140`, extent `320` bytes, ending at the `bclr 20,0` at
+///   `0x80010280`; eight zero words follow and the next start is `0x80010290`.
+/// - Table: not recorded - no pointer entry accompanies this deferred slice;
+///   earlier lane reports named the start.
+/// - Observed: `cmpi cr0,3,r3,0` guards the body; `stw 0,-0x5A84(r13)`
+///   (`0x80429BFC`) runs first; eight repetitions of `addic. r3,r3,OFF` with
+///   `OFF` `0x344`, `0x308`, `0x2CC`, `0x290`, `0x254`, `0x218`, `0x1DC`,
+///   `0x1A0`, a second identical null test, `addic. r3,r3,24` and
+///   `bl 0x8015F9F0(sub+0x18, 0)`; then `bl 0x800C89A0(this+8, -1)` and, when
+///   the `r4` flag is greater than zero, `bl 0x802B9280(this)`.
+///
+/// # Arguments
+/// * `this` - object whose `+0x1A0..+0x344` hold eight `0x3C`-byte members.
+/// * `flags` - `r4`; a value greater than zero releases `this`.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A non-null `this` must own live sub-objects at every offset, and its
+/// allocation must belong to `0x802B9280`'s allocator.
+///
+/// # Confidence
+/// medium - the eight offsets, the `+0x18` bias, the container call and the
+/// sign test are literal; the member layout and callee contracts are inferred.
+pub unsafe fn fn_80010140(this: usize, flags: i32) -> u32 {
+    if this != 0 {
+        platform::write_u32(0x8042_9BFC, 0);
+        for offset in [0x344usize, 0x308, 0x2CC, 0x290, 0x254, 0x218, 0x1DC, 0x1A0] {
+            let sub = this.wrapping_add(offset);
+            if sub != 0 && sub.wrapping_add(24) != 0 {
+                platform::call2(0x8015_F9F0, sub.wrapping_add(24) as u32, 0);
+            }
+        }
+        platform::call2(0x800C_89A0, this.wrapping_add(8) as u32, u32::MAX);
+        if flags > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this as u32
+}

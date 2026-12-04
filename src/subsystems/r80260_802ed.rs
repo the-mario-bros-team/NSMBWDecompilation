@@ -7460,3 +7460,36 @@ pub unsafe fn fn_80284c80(this: usize) {
     }
     teardown(this);
 }
+
+// ---------------------------------------------------------------------------
+// 0x802D41E4 - empty leaf after a tail branch (unreferenced `.text` start)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802D41E4`.
+/// - Address: `0x802D41E4`, extent `4` bytes, the single word `blr` at
+///   `0x802D41E4`; the preceding word is the unconditional tail branch
+///   `b 0x802783C0` at `0x802D41E0`, and eight zero bytes precede the next
+///   function's prologue at `0x802D41F0`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice `v17`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register. The body before it is the 20-byte leaf
+///   `0x802D41D0..0x802D41E4` (`lbz r0,4(r3)` / `cmplwi` / `beqlr` /
+///   `lwz r3,0x4C4(r3)` / `b 0x802783C0`), so this word cannot be that body's
+///   fall-through return; no branch or data word targets it.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the 4-byte body is exactly one `blr` after a tail branch; it may be
+/// an empty slot at the end of the preceding leaf's 16-byte line rather than a
+/// called function, and neither the listing nor any data word distinguishes
+/// the two.
+pub unsafe fn fn_802d41e4() {}

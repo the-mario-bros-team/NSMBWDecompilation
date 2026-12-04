@@ -4147,3 +4147,153 @@ pub unsafe fn fn_8007e520(this: u32) {
         index += 1;
     }
 }
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 lane P90: deferred starts from `work/phase15/deferred/d01.tsv`.
+//
+// Every address below begins with `stwu r1,...` and is immediately preceded by
+// a `bclr 20,0` or a zero word. Extents were measured by walking the listing to
+// its own `bclr 20,0`/tail terminator. No data word points at these starts.
+// ---------------------------------------------------------------------------
+
+/// Tail-dispatches virtual slot `+0x0C` on the `+0x30` sub-object.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80067BA0`.
+/// - Address: `0x80067BA0`, extent `0x28` bytes (end `0x80067BC8`), ending at
+///   the `bcctr 20,0` at `0x80067BC4` (a tail call). The word before the entry
+///   is `bclr 20,0` at `0x80067B98` and `0x80067B9C` is zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `stwu r1,-0x10`; `mflr r0`; `stw r0,0x14(r1)`;
+///   `stw r31,0xC(r1)`; `r31 = this`; `r3 = [this+0x30]`; `r12 = [r3]`;
+///   `r12 = [r12+0xC]`; `mtspr ctr`; `bcctr` with the child in `r3`.
+///
+/// # Arguments
+/// * `this` - owner of the `+0x30` sub-object.
+///
+/// # Returns
+/// Nothing; the virtual method's result is returned straight to this function's
+/// caller by the tail dispatch.
+///
+/// # Confidence
+/// medium - the two loads, the slot and the child object are literal; the
+/// callee signature is taken as `(this)` because the same slot is called that
+/// way by `0x8009A9C0`.
+pub unsafe fn fn_80067ba0(this: u32) {
+    let object = platform::read_u32(this as usize + 0x30);
+    let vtable = platform::read_u32(object as usize);
+    let method = platform::read_u32(vtable as usize + 0x0C);
+    platform::call1(method as usize, object);
+}
+
+/// Deleting destructor that releases the embedded child at `this + 8` first.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80077E30`.
+/// - Address: `0x80077E30`, extent `0x78` bytes (end `0x80077EA8`), ending at
+///   the `bclr 20,0` at `0x80077EA4`; the two words before the entry are zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `stwu r1,-0x10`; `mflr`; `cmpwi r3,0`; `beq` the epilogue;
+///   `r31 = deleting`; `r30 = this`; a second (redundant) `beq` on the same
+///   `r3`; `li r4,-1`; `addi r3,r3,8`; `bl 0x8016A630`; two more `r3` tests;
+///   `li r4,0`; `bl 0x8016A030`; `cmpwi r31,0`; `ble` skips `bl 0x802B9280`;
+///   the epilogue returns `this`.
+///
+/// # Arguments
+/// * `this` - object whose `+8` child and own storage are released; null is
+///   accepted.
+/// * `deleting` - the allocation is freed through `0x802B9280` only when this
+///   is positive.
+///
+/// # Returns
+/// `this`, as the original leaves it in `r3`.
+///
+/// # Confidence
+/// medium - every branch, offset and call target is literal; `0x8016A630` is
+/// the child destructor with "do not delete", matching the shape of
+/// `fn_8008c0b0`.
+pub unsafe fn fn_80077e30(this: u32, deleting: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8016_A630, this.wrapping_add(8), 0xFFFF_FFFF);
+        platform::call2(0x8016_A030, this, 0);
+    }
+    if deleting > 0 {
+        platform::call1(0x802B_9280, this);
+    }
+    this
+}
+
+/// Advances a menu/screen step when a `0x8016A110(6, out)` lookup succeeds and
+/// the `+0x34` state word is `2`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800825E0`.
+/// - Address: `0x800825E0`, extent `0x70` bytes (end `0x80082650`), ending at
+///   the `bclr 20,0` at `0x80082650`; the two words before the entry are zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `stwu r1,-0x20`; `mflr`; `li r4,6`; `addi r5,r1,8`;
+///   `bl 0x8016A110`; if `r3 != 0` and `[r1+8] != 0` the body returns;
+///   otherwise `lhz r0,0x34(this)` must equal `2`, then
+///   `bl 0x80082740(this,[this+0x28])`, `bl 0x80164F50`, `li r3,1` +
+///   `bl 0x802D2F80`, `li r3,1` + `bl 0x802D2F20`, epilogue.
+///
+/// # Arguments
+/// * `this` - object owning the `+0x28` payload and the `+0x34` state.
+///
+/// # Returns
+/// Nothing; the epilogue leaves the last callee's `r3`, which callers ignore.
+///
+/// # Confidence
+/// medium - the branches, offsets and call targets are literal; the callee
+/// roles are inferred from their argument shapes.
+pub unsafe fn fn_800825e0(this: u32) {
+    let mut out = GuestLocal::at_frame(8, [0u32; 1]);
+    let result = platform::call3(0x8016_A110, this, 6, out.as_mut_ptr() as u32);
+    if result != 0 && out[0] != 0 {
+        return;
+    }
+    if read_u16(this as usize + 0x34) == 2 {
+        let payload = read_u32(this as usize + 0x28);
+        let result = platform::call2(0x8008_2740, this, payload);
+        platform::call1(0x8016_4F50, result);
+        platform::call1(0x802D_2F80, 1);
+        platform::call1(0x802D_2F20, 1);
+    }
+}
+
+/// Advances a second menu/screen step, for the `7` lookup and a `+0x34` state
+/// other than `2`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80082660`.
+/// - Address: `0x80082660`, extent `0x5C` bytes (end `0x800826BC`), ending at
+///   the `bclr 20,0` at `0x800826BC`; the two words before the entry are zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `stwu r1,-0x20`; `mflr`; `li r4,7`; `addi r5,r1,8`;
+///   `bl 0x8016A110`; if `r3 != 0` and `[r1+8] != 0` the body returns;
+///   otherwise `lhz r0,0x34(this)` is compared with `2` and, when it is not
+///   `2`, `bl 0x80082740(this,[this+0x28])`; epilogue.
+///
+/// # Arguments
+/// * `this` - object owning the `+0x28` payload and the `+0x34` state.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the two tests, the state compare and the call are literal.
+pub unsafe fn fn_80082660(this: u32) {
+    let mut out = GuestLocal::at_frame(8, [0u32; 1]);
+    let result = platform::call3(0x8016_A110, this, 7, out.as_mut_ptr() as u32);
+    if result != 0 && out[0] != 0 {
+        return;
+    }
+    if read_u16(this as usize + 0x34) != 2 {
+        let payload = read_u32(this as usize + 0x28);
+        platform::call2(0x8008_2740, this, payload);
+    }
+}

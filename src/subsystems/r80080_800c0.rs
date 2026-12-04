@@ -6439,3 +6439,299 @@ pub unsafe fn fn_800a0b30(this: u32, arg4: u32, arg5: u32) {
         0,
     );
 }
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 lane P90: deferred starts from `work/phase15/deferred/d01.tsv`.
+//
+// Every address below begins with `stwu r1,...` and is immediately preceded by
+// a `bclr 20,0` or a zero word. Extents were measured by walking the listing to
+// its own `bclr 20,0`/tail terminator. No data word points at these starts.
+// ---------------------------------------------------------------------------
+
+/// Initialises a render/effect object: sends six SDA2 singles to
+/// `0x800D80B0`, configures the `0x801C`-style resource through `0x800DF860`,
+/// clears the `+0x2C..+0x3B` words and asks `0x800B2EE0` twice for the two
+/// `0x10000` handles.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80088DD0`.
+/// - Address: `0x80088DD0`, extent `0xAC` bytes (end `0x80088E7C`), ending at
+///   the `bclr 20,0` at `0x80088E78`; the two words before the entry are zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `stwu r1,-0x20`; `mflr`; loads the SDA2 singles
+///   `0x8042BF58` (`0.05`), `0x8042BF5C` (`0.01`), `0x8042BF60` (`2.0`),
+///   `0x8042BF64` (`0.0`, also copied into `f5`) and `0x8042BF68` (`0.1`);
+///   `bl 0x800D80B0(this,f1..f6)`; `li r0,128` stored at `r1+8`;
+///   `bl 0x800DF860(this+0x18,64,32,2,0x800,0,0,8,<stack 128>)`; stores
+///   `0.0` at `+0x2C`/`+0x30`, `0` at `+0x34` (halfword) and `+0x3A`/`+0x3B`
+///   (bytes); `li r3,0x10000` + `bl 0x800B2EE0` twice, storing the results at
+///   `+0x36`/`+0x38` (halfwords); `bl 0x80088E80(this)`; epilogue.
+///
+/// # Arguments
+/// * `this` - object owning the `+0x18` resource and the `+0x2C`-block fields.
+///
+/// # Returns
+/// Nothing; the epilogue leaves the last callee's `r3`.
+///
+/// # Confidence
+/// medium - every constant, offset and call target is literal; the SDA2 values
+/// were read from `main.dol`, and the 9th argument is placed on the stack by
+/// the call helper exactly as the original's `r1+8` word.
+pub unsafe fn fn_80088dd0(this: u32) {
+    let init = crate::platform::guest_fn!(
+        0x800D_80B0,
+        fn(u32, f32, f32, f32, f32, f32, f32)
+    );
+    init(this, 0.05, 0.01, 2.0, 0.0, 0.0, 0.1);
+    let setup = crate::platform::guest_fn!(
+        0x800D_F860,
+        fn(u32, u32, u32, u32, u32, u32, u32, u32, u32)
+    );
+    setup(this.wrapping_add(0x18), 64, 32, 2, 0x800, 0, 0, 8, 128);
+    platform::write_f32(this as usize + 0x2C, 0.0);
+    platform::write_f32(this as usize + 0x30, 0.0);
+    platform::write_u16(this as usize + 0x34, 0);
+    platform::write_u8(this as usize + 0x3A, 0);
+    platform::write_u8(this as usize + 0x3B, 0);
+    let first = platform::call1(0x800B_2EE0, 0x1_0000);
+    platform::write_u16(this as usize + 0x36, first as u16);
+    let second = platform::call1(0x800B_2EE0, 0x1_0000);
+    platform::write_u16(this as usize + 0x38, second as u16);
+    platform::call1(0x8008_8E80, this);
+}
+
+/// Deleting destructor for another class derived from the `0x8016A030` base.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8008C1A0`.
+/// - Address: `0x8008C1A0`, extent `0x5C` bytes (end `0x8008C1FC`), ending at
+///   the `bclr 20,0` at `0x8008C1FC`; the two words before the entry are zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `stwu r1,-0x10`; `mflr`; `cmpwi r3,0`; three consecutive `beq`s
+///   to the epilogue (the second and third re-test the unchanged `r3` and are
+///   redundant); `li r4,0`; `bl 0x8016A030`; `cmpwi r31,0` (`deleting`);
+///   `ble` skips `bl 0x802B9280`; the epilogue returns `this`.
+///
+/// # Arguments
+/// * `this` - object to destroy; null is accepted.
+/// * `deleting` - the allocation is freed only when this is positive.
+///
+/// # Returns
+/// `this`.
+///
+/// # Confidence
+/// medium - every branch, call and offset is literal; the redundant tests are
+/// dropped because `r3` is unchanged between them.
+pub unsafe fn fn_8008c1a0(this: u32, deleting: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8016_A030, this, 0);
+    }
+    if deleting > 0 {
+        platform::call1(0x802B_9280, this);
+    }
+    this
+}
+
+/// Walks five `+0x30` links, calling virtual slot `+0x0C` on each child, then
+/// hands the sixth child to `0x8009AAA0` before the common cleanup.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8009A9C0`.
+/// - Address: `0x8009A9C0`, extent `0xDC` bytes (end `0x8009AA9C`), ending at
+///   the `bclr 20,0` at `0x8009AA98`; the word before the entry is `bclr` and
+///   the next word is zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `r31 = this`; five times: `r3 = [r31+0x30]`,
+///   `r12 = [r3]`, `r12 = [r12+0xC]`, `bcctr` with `r3`; a non-zero result
+///   jumps to the cleanup with `r31` unchanged, while a zero result does
+///   `r31 = r3`; after the fifth zero result `r3 = [r31+0x30]`,
+///   `bl 0x8009AAA0`, `r31 = r3`; cleanup `bl 0x8015F930(r31)`; epilogue.
+///
+/// # Arguments
+/// * `this` - head of the five-link `+0x30` chain.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the link offset, vtable slot and five iterations are literal; the
+/// roles of `0x8009AAA0` and `0x8015F930` are inferred from their call shape.
+pub unsafe fn fn_8009a9c0(this: u32) {
+    let mut node = this;
+    let mut completed = true;
+    for _ in 0..5 {
+        let object = platform::read_u32(node as usize + 0x30);
+        let vtable = platform::read_u32(object as usize);
+        let method = platform::read_u32(vtable as usize + 0x0C);
+        if platform::call1(method as usize, object) != 0 {
+            completed = false;
+            break;
+        }
+        node = object;
+    }
+    if completed {
+        let object = platform::read_u32(node as usize + 0x30);
+        node = platform::call1(0x8009_AAA0, object);
+    }
+    platform::call1(0x8015_F930, node);
+}
+
+/// Twin of `fn_8009a9c0` that hands the sixth child to `0x8009E830`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8009E750`.
+/// - Address: `0x8009E750`, extent `0xDC` bytes (end `0x8009E82C`), ending at
+///   the `bclr 20,0` at `0x8009E828`; the word before the entry is `bclr` and
+///   the next word is zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: the same five-link walk as `0x8009A9C0` (`r3 = [r31+0x30]`,
+///   `r12 = [r12+0xC]`, `bcctr`, `r31 = r3` on success); after five successes
+///   `bl 0x8009E830([r31+0x30])`, then `bl 0x8015F930(r31)`; epilogue.
+///
+/// # Arguments
+/// * `this` - head of the five-link `+0x30` chain.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - identical to `fn_8009a9c0` except for the sixth-child target, which
+/// is literal.
+pub unsafe fn fn_8009e750(this: u32) {
+    let mut node = this;
+    let mut completed = true;
+    for _ in 0..5 {
+        let object = platform::read_u32(node as usize + 0x30);
+        let vtable = platform::read_u32(object as usize);
+        let method = platform::read_u32(vtable as usize + 0x0C);
+        if platform::call1(method as usize, object) != 0 {
+            completed = false;
+            break;
+        }
+        node = object;
+    }
+    if completed {
+        let object = platform::read_u32(node as usize + 0x30);
+        node = platform::call1(0x8009_E830, object);
+    }
+    platform::call1(0x8015_F930, node);
+}
+
+/// Clears the transient state of a player-like object and resets three flag
+/// words after asking `0x8005F900` for its player.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8009EDB0`.
+/// - Address: `0x8009EDB0`, extent `0x74` bytes (end `0x8009EE24`), ending at
+///   the `bclr 20,0` at `0x8009EE20`; the two words before the entry are zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `stwu r1,-0x10`; `mflr`; `r30 = this`;
+///   `r3 = (signed byte)[this+0x38D]`; `bl 0x8005F900`;
+///   `r4 = this`; `bl 0x8012E510`; `r0 = [this+0x178]`; store byte `0` at
+///   `+0x175`; `rlwinm r0,r0,0,25,23` (clears `0x80`); store `r0` at `+0x178`;
+///   `bl 0x800D98F0(this+0x2DC,0)`; store `0` at `+0x274`;
+///   `rlwinm r0,[this+0x12C],0,0,29` (clears bits 0-1) and store it back;
+///   epilogue.
+///
+/// # Arguments
+/// * `this` - player-like object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every load, mask, store and call target is literal; only the roles
+/// of the `0x38D` slot and of `0x8012E510` are inferred.
+pub unsafe fn fn_8009edb0(this: u32) {
+    let slot = platform::read_u8(this as usize + 0x38D) as i8 as u32;
+    let player = platform::call1(0x8005_F900, slot);
+    platform::call2(0x8012_E510, player, this);
+    platform::write_u8(this as usize + 0x175, 0);
+    let flags = platform::read_u32(this as usize + 0x178);
+    platform::write_u32(this as usize + 0x178, flags & 0xFFFF_FF7F);
+    platform::call2(0x800D_98F0, this.wrapping_add(0x2DC), 0);
+    platform::write_u32(this as usize + 0x274, 0);
+    let flags = platform::read_u32(this as usize + 0x12C);
+    platform::write_u32(this as usize + 0x12C, flags & 0xFFFF_FFFC);
+}
+
+/// Separates two actors, runs three scale-by-`1.0` steps through virtual slots
+/// `+0x304`/`+0x308` and finishes with slot `+0x3FC` when `0x80056CF0` says the
+/// pair is still active.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800A2BF0`.
+/// - Address: `0x800A2BF0`, extent `0x108` bytes (end `0x800A2CF8`), ending at
+///   the `bclr 20,0` at `0x800A2CF4`; the word before the entry is `bclr` and
+///   the next word is zero.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred/d01.tsv`.
+/// - Observed: `r31 = [this+4]`, `r30 = [other+4]`; if
+///   `(byte)[r30+0x38C] != 1` return; write `[r31+0xAC] - [r30+0xAC]` at
+///   `r1+0x10` and `[r31+0xB0] - [r30+0xB0]` at `r1+0x14`;
+///   `bl 0x802BE640(r1+0x10)`; multiply both by the SDA2 single `0x8042C334`
+///   (`1.0`) and mirror them to `r1+8`/`r1+0xC`/`r1+0x18`/`r1+0x1C`;
+///   virtual slot `+0x304` on `r31` (vtable at `+0x60`) with `f1=1.0`, then
+///   slot `+0x308` with `f1 = [r1+0x18] * <result>`, then multiply
+///   `[r1+0x1C]` by the second result and store it back; `bl 0x80056CF0(r30,79)`;
+///   if it returns `0`, virtual slot `+0x3FC` on `r30` with
+///   `(r30,1,0,0,f1=[r1+0x1C],f2=[r1+0x18])`; epilogue.
+///
+/// # Arguments
+/// * `this` - owner whose `+4` word is `r31`.
+/// * `other` - pair object whose `+4` word is `r30`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every offset, constant, branch and call target is literal; the two
+/// vtable slots and `0x802BE640` are called through their resolved addresses,
+/// and their float return/argument shape is read from the register use.
+pub unsafe fn fn_800a2bf0(this: u32, other: u32) {
+    let this_fields = platform::read_u32(this as usize + 4);
+    let other_fields = platform::read_u32(other as usize + 4);
+    if platform::read_u8(other_fields as usize + 0x38C) != 1 {
+        return;
+    }
+    let mut stack = platform::GuestLocal::at_frame(0x08, [0f32; 6]);
+    stack[2] = platform::read_f32(this_fields as usize + 0xAC)
+        - platform::read_f32(other_fields as usize + 0xAC);
+    stack[3] = platform::read_f32(this_fields as usize + 0xB0)
+        - platform::read_f32(other_fields as usize + 0xB0);
+    platform::call1(0x802B_E640, stack.elem_ptr(2) as u32);
+    // The SDA2 single at 0x8042C334 is 1.0; the original still multiplies.
+    let x = stack[2] * 1.0;
+    let y = stack[3] * 1.0;
+    stack[0] = x;
+    stack[1] = y;
+    stack[4] = x;
+    stack[5] = y;
+    let vtable = platform::read_u32(this_fields as usize + 0x60);
+    let method = platform::read_u32(vtable as usize + 0x304);
+    let first_call = crate::platform::guest_fn!(method, fn(u32, f32) -> f32);
+    let first = first_call(this_fields, 1.0);
+    let second_input = stack[4] * first;
+    stack[4] = second_input;
+    let vtable = platform::read_u32(this_fields as usize + 0x60);
+    let method = platform::read_u32(vtable as usize + 0x308);
+    let second_call = crate::platform::guest_fn!(method, fn(u32, f32) -> f32);
+    let second = second_call(this_fields, second_input);
+    let third_input = stack[5] * second;
+    stack[5] = third_input;
+    if platform::call2(0x8005_6CF0, other_fields, 79) != 0 {
+        return;
+    }
+    let vtable = platform::read_u32(other_fields as usize + 0x60);
+    let method = platform::read_u32(vtable as usize + 0x3FC);
+    let final_call = crate::platform::guest_fn!(
+        method,
+        fn(u32, u32, u32, u32, f32, f32)
+    );
+    final_call(other_fields, 1, 0, 0, third_input, stack[4]);
+}
