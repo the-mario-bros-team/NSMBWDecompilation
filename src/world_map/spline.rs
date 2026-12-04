@@ -311,29 +311,24 @@ pub unsafe fn fn_80106620(t: f64, out: usize, curve: usize, cursor: usize) {
         t,
         read_f64(W103_R2_5E68),
     );
-    let weight_a = curve_a as f32 as f64;
+    let weight_a = curve_a as f32;
     let curve_b = w103_call_f64_f64_f64(
         W103_FUN_802E55A4,
         t,
         read_f64(W103_R2_5E60),
     );
-    let weight_b = curve_b as f32 as f64;
-    let scale = read_f32(W103_R2_5E58) as f64;
-    let span = read_f32(curve + 0x10) as f64;
-    let w0 = (span
-        * ((((-weight_b + ((scale * weight_a) as f32 as f64)) as f32 as f64) - t) as f32
-            as f64)) as f32;
-    let w1 = read_f32(W103_R2_5E54)
-        + (((scale - span) as f32 as f64) * weight_b) as f32
-        + (((span - read_f32(W103_R2_5E50) as f64) as f32 as f64) * weight_a) as f32;
-    let w2 = (span * ((weight_b - weight_a) as f32 as f64)) as f32;
-    let w3 = (span * t) as f32
-        + (((span - scale) as f32 as f64) * weight_b) as f32
-        + (((read_f32(W103_R2_5E50) as f64 - ((scale * span) as f32 as f64)) as f32 as f64)
-            * weight_a) as f32;
-    write_f32(out, p0x * w0 + p2x * w1 + p1x * w2 + p3x * w3);
-    write_f32(out + 4, p0y * w0 + p2y * w1 + p1y * w2 + p3y * w3);
-    write_f32(out + 8, p0z * w0 + p2z * w1 + p1z * w2 + p3z * w3);
+    let weight_b = curve_b as f32;
+    let scale = read_f32(W103_R2_5E58);
+    let span = read_f32(curve + 0x10);
+    let t = t as f32;
+    let q = read_f32(W103_R2_5E50);
+    let w0 = span * ((scale * weight_a - weight_b) - t);
+    let w1 = read_f32(W103_R2_5E54) + ((scale - span) * weight_b + (span - q) * weight_a);
+    let w2 = span * (weight_b - weight_a);
+    let w3 = span * t + ((span - scale) * weight_b + (q - scale * span) * weight_a);
+    write_f32(out, p0x * w0 + p2x * w1 + p1x * w3 + p3x * w2);
+    write_f32(out + 4, p0y * w0 + p2y * w1 + p1y * w3 + p3y * w2);
+    write_f32(out + 8, p0z * w0 + p2z * w1 + p1z * w3 + p3z * w2);
 }
 
 /// Rebuilds one control point from its neighbours and appends the offset to

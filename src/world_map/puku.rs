@@ -370,7 +370,7 @@ pub unsafe fn fn_807a0bd0(actor: usize, variant: i32) {
     read_offset(
         offset.as_mut_ptr() as u32,
         actor as u32,
-        platform::read_u32(actor + 0x688) + 4,
+        platform::read_u32(platform::read_u32(actor + 0x688) as usize + 4),
     );
 
     origin[0] = (origin[0] - offset[0]) + platform::read_f32(crate::platform::rel(0x8081_BEA4));

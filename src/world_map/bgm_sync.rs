@@ -33,5 +33,5 @@ use crate::game::worldmap::*;
 pub unsafe fn fn_80102db0(value: f64, mode: u32) -> f64 {
     platform::call0(W103_FUN_8006A230);
     let divisor = crate::platform::in_frame(0x8010_2E00, || fn_80102e00(mode as usize));
-    (value / divisor) as f32 as f64
+    (value as f32 / divisor as f32) as f64
 }
