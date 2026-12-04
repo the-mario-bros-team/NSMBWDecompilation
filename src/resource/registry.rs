@@ -12786,7 +12786,7 @@ pub unsafe fn fn_80165520(
     let child = platform::call4(
         W78_FN_802481B0,
         (this + 0x0C) as u32,
-        out as u32,
+        scratch.as_mut_ptr() as u32,
         (value.as_mut_ptr() as *mut u32) as usize as u32,
         mode,
     );

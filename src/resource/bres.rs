@@ -9741,13 +9741,14 @@ pub unsafe fn fn_80233570(x: i32, y: i32, text: usize, wrap: u32, erase: u32) {
         }
 
         // `// observed:` `((width / (2 - (width < 400))) - x) / 6`
-        let divisor = if width < 400 { 2 } else { 1 };
+        let divisor = if width < 400 { 1 } else { 2 };
         let limit = (width / divisor - pen_x) / 6;
         src = platform::in_frame(0x8023_36D0, || fn_802336d0(pen_x, pen_y, src, limit)) as usize;
 
         pen_y += 10;
         if platform::read_u8(src) == b'\n' {
             src += 1;
+            pen_x = x;
         } else if platform::read_u8(src) != 0 {
             src += 1;
             if wrap == 0 {
@@ -9756,6 +9757,7 @@ pub unsafe fn fn_80233570(x: i32, y: i32, text: usize, wrap: u32, erase: u32) {
                     break;
                 }
                 src = next as usize + 1;
+                pen_x = x;
             } else {
                 pen_x = 0;
             }
