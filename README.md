@@ -25,20 +25,22 @@ Per-Phase Progress
   Phase 3  Replace Wii Engine Layers  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (PSMTX, OS, GX/NW4R, AX)
   Phase 4  Native Data (No Emulator)  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (native structs & file loaders)
 
-Work by AI (233 non-merge commits on rust-guest-memory)
+Work by AI (234 non-merge commits on rust-guest-memory)
   Claude (Opus 5.5: 84.3%, Fable 5.2: 5.4%)  [██████████████████░░]  89.7%
-  Other / Unattributed AI                    [██░░░░░░░░░░░░░░░░░░]   8.1%
+  DeepSeek                                   [█░░░░░░░░░░░░░░░░░░░]   5.5%
   Gemini                                     [░░░░░░░░░░░░░░░░░░░░]   1.8%
   Codex                                      [░░░░░░░░░░░░░░░░░░░░]   0.4%
-  Claude (Beam Contributor)                  [░░░░░░░░░░░░░░░░░░░░]   2.1%  (5 commits, 3,100 added lines)
+  Claude (Beam Contributor)                  [░░░░░░░░░░░░░░░░░░░░]   2.6%  (6 commits, 3,334 added lines)
 
 Work by Owner's AI (commits / lines added)
-  Jett's AI   [███████████████████░]  95.1%  (94.4% of lines)
-  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   4.9%  ( 5.6% of lines)
+  Jett's AI   [███████████████████░]  94.4%  (94.4% of lines)
+  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   5.6%  ( 5.6% of lines)
 ```
 
-> Figures are measured from `rust-guest-memory` (`de2c7c2`, 2026-12-03; the Beam
-> Contributor row is 5 of 233 commits and 3,100 of 3,145,376 added lines). The
+> Figures are measured from `rust-guest-memory` (`0da6b6c`, 2026-12-03; the Beam
+> Contributor row is 6 of 234 commits and 3,334 of 3,145,610 added lines; the
+> DeepSeek row is the former "Other / Unattributed AI" 8.1% less that share, and the
+> owner rows are 221/13 commits and 2,969,345/176,265 added lines). The
 > Phase 1.4 audit surface was measured the same day by counting
 > `# Confidence` / `medium` pairs in `src/**` (7,041 bodies: enemies 1,166,
 > runtime 1,166, objects 618, resource 571, stage 491, bosses 418, player 384,
