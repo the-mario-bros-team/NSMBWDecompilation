@@ -3866,3 +3866,328 @@ pub unsafe fn fn_8017d110(this: u32, _arg4: u32, arg5: u32, arg6: u32) {
     }
 }
 
+// ===========================================================================
+// Phase 1.5 lane P80: unreferenced `.text` starts (no data word names them).
+//
+// Source slice: `work/phase15/v2/v10.tsv`.  Of its 28 prologue-shaped starts,
+// 4 are the trailing `bclr 20,0` of the function before them (the scan sees a
+// `blr` after a conditional branch); 9 more are real starts left for a later
+// pass because their bodies are large.  The 11 starts in this range are below
+// and the 4 starts below `0x80140000` are in `r80100_80140.rs`.  Every body
+// carries `# Original (untabled)`, is placed by address and never gets a
+// ledger row.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 0x80158F60 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80158F60`.
+/// - Address: `0x80158F60`, extent `4` bytes, the single word `blr` at
+///   `0x80158F60`; the preceding word is the unconditional tail branch
+///   `b 0x80159630` at `0x80158F5C` and the following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following words are zero.
+pub unsafe fn fn_80158f60() {}
+
+// ---------------------------------------------------------------------------
+// 0x80159AE4 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80159AE4`.
+/// - Address: `0x80159AE4`, extent `4` bytes, the single word `blr` at
+///   `0x80159AE4`; the preceding word is the unconditional tail branch
+///   `b 0x800B3B60` at `0x80159AE0` and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following word is zero.
+pub unsafe fn fn_80159ae4() {}
+
+// ---------------------------------------------------------------------------
+// 0x80159D10 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80159D10`.
+/// - Address: `0x80159D10`, extent `4` bytes, the single word `blr` at
+///   `0x80159D10`; the preceding word is the unconditional tail branch
+///   `b 0x800B3B60` at `0x80159D0C` and the following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following words are zero.
+pub unsafe fn fn_80159d10() {}
+
+// ---------------------------------------------------------------------------
+// 0x80160A10 - empty leaf after terminator and padding
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80160A10`.
+/// - Address: `0x80160A10`, extent `4` bytes, the single word `blr` at
+///   `0x80160A10`; the preceding words `0x80160A08`/`0x80160A0C` are zero
+///   (after the neighbouring body's `bclr 20,0` at `0x80160A04`) and the
+///   following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and both neighbouring words
+/// are terminators or zero.
+pub unsafe fn fn_80160a10() {}
+
+// ---------------------------------------------------------------------------
+// 0x80162B18 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80162B18`.
+/// - Address: `0x80162B18`, extent `4` bytes, the single word `blr` at
+///   `0x80162B18`; the preceding word is the unconditional tail branch
+///   `b 0x80162A70` at `0x80162B14` and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following word is zero.
+pub unsafe fn fn_80162b18() {}
+
+// ---------------------------------------------------------------------------
+// 0x80162BA4 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80162BA4`.
+/// - Address: `0x80162BA4`, extent `4` bytes, the single word `blr` at
+///   `0x80162BA4`; the preceding word is the unconditional tail branch
+///   `b 0x80160F10` at `0x80162BA0` and the following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following words are zero.
+pub unsafe fn fn_80162ba4() {}
+
+// ---------------------------------------------------------------------------
+// 0x80163390 - call a virtual slot on list nodes at or below a key
+// ---------------------------------------------------------------------------
+
+/// Walks the global list at `0x80377AB0` and calls slot `+0x0C` of each
+/// node's vtable when the node's key byte is less than or equal to `key`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80163390`.
+/// - Address: `0x80163390`, extent `136` bytes, ending at the `bclr 20,0` at
+///   `0x80163414`; the two following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `0x80228FF0(0x80377AB0, 0)` returns the first node; the loop
+///   compares the unsigned byte at `node+0x0C` with `key` and, when
+///   `byte <= key`, calls slot `+0x0C` of the vtable at `node+0x08` with
+///   `(node, 0)`; `0x80228FF0(0x80377AB0, node)` advances and the loop ends
+///   when it returns zero.
+///
+/// # Arguments
+/// * `key` - upper bound compared against each node's key byte (r3).
+///
+/// # Returns
+/// Nothing; the epilogue restores the saved registers.
+///
+/// # Confidence
+/// high - the walker, the comparison polarity, the virtual slot and the
+/// `r4 = 0` argument are literal (`0x80228FF0` leaves `r4` untouched).
+pub unsafe fn fn_80163390(key: u32) {
+    let list = 0x8037_7AB0usize;
+    let mut node = platform::call2(0x8022_8FF0, list as u32, 0);
+    while node != 0 {
+        if (read_u8(node as usize + 0x0C) as u32) <= key {
+            let vtable = read_u32(node as usize + 0x08);
+            let method = read_u32(vtable as usize + 0x0C);
+            platform::call2(method as usize, node, 0);
+        }
+        node = platform::call2(0x8022_8FF0, list as u32, node);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80163680 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80163680`.
+/// - Address: `0x80163680`, extent `4` bytes, the single word `blr` at
+///   `0x80163680`; the preceding word is the unconditional tail branch
+///   `b 0x802B6680` at `0x8016367C` and the following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following words are zero.
+pub unsafe fn fn_80163680() {}
+
+// ---------------------------------------------------------------------------
+// 0x80164C44 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80164C44`.
+/// - Address: `0x80164C44`, extent `4` bytes, the single word `blr` at
+///   `0x80164C44`; the preceding word is the unconditional tail branch
+///   `b 0x802CD4B0` at `0x80164C40` and the following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following words are zero.
+pub unsafe fn fn_80164c44() {}
+
+// ---------------------------------------------------------------------------
+// 0x8016807C - empty leaf between two tail branches
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016807C`.
+/// - Address: `0x8016807C`, extent `4` bytes, the single word `blr` at
+///   `0x8016807C`; the preceding word is the unconditional tail branch
+///   `b 0x80249C90` at `0x80168078` and the next function starts at
+///   `0x80168080` with no padding.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the preceding word is a
+/// tail branch.
+pub unsafe fn fn_8016807c() {}
+
+// ---------------------------------------------------------------------------
+// 0x8016C124 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016C124`.
+/// - Address: `0x8016C124`, extent `4` bytes, the single word `blr` at
+///   `0x8016C124`; the preceding word is the unconditional tail branch
+///   `b 0x802B8F70` at `0x8016C120` and the following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following words are zero.
+pub unsafe fn fn_8016c124() {}
+

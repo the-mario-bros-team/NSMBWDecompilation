@@ -36,7 +36,7 @@
 //! `0x80102DB0` and `0x80103B40` were never translated, so they are not
 //! promoted; they remain future targets in the coverage doc.
 
-use crate::platform;
+use crate::platform::{self, read_u32};
 use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
 
 // ---------------------------------------------------------------------------
@@ -2981,4 +2981,815 @@ pub unsafe fn fn_80124ae0(this: u32, path: u32) -> u32 {
     } else {
         0
     }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 lane P80: unreferenced `.text` starts (no data word names them).
+//
+// Source slice: `work/phase15/v2/v10.tsv`.  Of its 28 prologue-shaped starts,
+// 4 are the trailing `bclr 20,0` of the function before them (the scan sees a
+// `blr` after a conditional branch); 9 more are real starts left for a later
+// pass because their bodies are large.  The 4 starts in this range are below
+// and the 11 starts above `0x80140000` are in `r80140_80180.rs`.  Every body
+// carries `# Original (untabled)`, is placed by address and never gets a
+// ledger row.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 0x8011ED10 - copy a virtual slot's byte and forward through an embedded object
+// ---------------------------------------------------------------------------
+
+/// Dispatches a virtual slot, mirrors the returned byte into two fields, and
+/// forwards the result through two helpers and an embedded object's vtable.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8011ED10`.
+/// - Address: `0x8011ED10`, extent `140` bytes, ending at the `bclr 20,0` at
+///   `0x8011ED9C`; the two words before the start are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `r31 = arg`; slot `+0x6C` of the vtable at `arg+0x60` is called
+///   with `(arg, arg)` (the incoming `r4` is still `arg`); the returned byte
+///   is stored at `this+0x38D` and sign-extended into `this+0x5C4`; `arg` is
+///   stored at `this+0x498`; `0x80065480(this, 17, extbyte)` and
+///   `0x800B3780(this+0x5C4, 17)` follow; finally slot `+0x18` of the vtable
+///   at `this+0x394` is called with `(this+0x394, 0x803759B8)`.
+///
+/// # Arguments
+/// * `this` - object receiving the copied fields (r3).
+/// * `arg` - object whose `+0x60` vtable slot `+0x6C` is invoked (r4).
+///
+/// # Returns
+/// The value returned by the last virtual call in `r3`.
+///
+/// # Confidence
+/// medium - every offset, slot and call target is literal; the roles of the
+/// copied byte and of the `0x803759B8` descriptor are inferred from their use.
+pub unsafe fn fn_8011ed10(this: u32, arg: u32) -> u32 {
+    let vtable = platform::read_u32(arg as usize + 0x60);
+    let method = platform::read_u32(vtable as usize + 0x6C);
+    let object = platform::call2(method as usize, arg, arg);
+    let byte = platform::read_u8(object as usize);
+    platform::write_u8(this as usize + 0x38D, byte);
+    let signed = (byte as i8) as i32 as u32;
+    platform::write_u32(this as usize + 0x5C4, signed);
+    platform::write_u32(this as usize + 0x498, arg);
+    platform::call3(0x8006_5480, this, 17, signed);
+    let value = platform::read_u32(this as usize + 0x5C4);
+    platform::call2(0x800B_3780, value, 17);
+    let embedded = this.wrapping_add(0x394);
+    let vtable = platform::read_u32(embedded as usize);
+    let method = platform::read_u32(vtable as usize + 0x18);
+    platform::call2(method as usize, embedded, 0x8037_59B8)
+}
+
+// ---------------------------------------------------------------------------
+// 0x801299F4 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801299F4`.
+/// - Address: `0x801299F4`, extent `4` bytes, the single word `blr` at
+///   `0x801299F4`; the preceding word is the unconditional tail branch
+///   `b 0x80056C70` at `0x801299F0` and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following word is zero.
+pub unsafe fn fn_801299f4() {}
+
+// ---------------------------------------------------------------------------
+// 0x8012AB38 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8012AB38`.
+/// - Address: `0x8012AB38`, extent `4` bytes, the single word `blr` at
+///   `0x8012AB38`; the preceding word is the unconditional tail branch
+///   `b 0x8004CA60` at `0x8012AB34` and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following word is zero.
+pub unsafe fn fn_8012ab38() {}
+
+// ---------------------------------------------------------------------------
+// 0x8012CF70 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8012CF70`.
+/// - Address: `0x8012CF70`, extent `4` bytes, the single word `blr` at
+///   `0x8012CF70`; the preceding word is the unconditional tail branch
+///   `b 0x8008FBA0` at `0x8012CF6C` and the following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
+/// branch and the following words are zero.
+pub unsafe fn fn_8012cf70() {}
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 lane P78: unreferenced `.text` starts in `0x8010xxxx`, from
+// `work/phase15/v2/v08.tsv` (see `work/phase15/lane-P78.md`).
+// ---------------------------------------------------------------------------
+
+/// Finds the first slot that accepts `value` under a per-slot mask and copies
+/// its five-byte entry to `out`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80100030`.
+/// - Address: `0x80100030`, extent 448 bytes, ending at the `bclr 20,0` at
+///   `0x801001F0`; three zero words follow.
+/// - Table: none - `unreferenced` in `work/phase15/v2/v08.tsv`; the preceding
+///   word is a `blr` after an epilogue.
+/// - Observed: `stwu r1,-0x30`; builds the current record base from
+///   `*(manager+0x338C) * 25880 + 0x3394` and tries masks `4`, `8`, `0x10`,
+///   `0x20`, `0x40` with `0x800F57A0(base, value, mask)`, remembering the
+///   first hit index or `-1`; then masks the same `0x3394` records (stride
+///   `0x16518`, count at `+0x3390`) with `*(0x802F3460 + bit*4)`, skipping the
+///   current index, and scans 192 slots with `0x800F57A0`; the first hit is
+///   fetched with `0x800F56B0` and five bytes are copied to `out`.
+///
+/// # Arguments
+/// * `manager` - record owner (`r3`) with `+0x338C`/`+0x3390`.
+/// * `value` - searched value (`r4`).
+/// * `out` - five-byte destination (`r5`).
+///
+/// # Returns
+/// The hit record index, or `0` when no record accepts it.
+///
+/// # Safety
+/// `manager` must own the `0x3394` record array; `out` must be writable.
+///
+/// # Confidence
+/// medium - the masks, strides, counts, both call shapes and the five-byte
+/// copy are literal; the meaning of the records is unknown.
+pub unsafe fn fn_80100030(manager: u32, value: u32, out: u32) -> u32 {
+    let current = read_u32((manager + 0x338C) as usize);
+    let base = manager
+        .wrapping_add(current.wrapping_mul(25880))
+        .wrapping_add(0x3394);
+
+    let mut bit_index: i32 = -1;
+    for (i, mask) in [4u32, 8, 0x10, 0x20, 0x40].iter().enumerate() {
+        if platform::call3(0x800F_57A0, base, value, *mask) != 0 {
+            bit_index = i as i32;
+            break;
+        }
+    }
+
+    let mask = read_u32((0x802F_3460u32.wrapping_add((bit_index as u32) << 2)) as usize);
+    let records = read_u32((manager + 0x3390) as usize);
+    let mut record = 0u32;
+    while record < records {
+        if record != read_u32((manager + 0x338C) as usize) {
+            let record_base = manager
+                .wrapping_add(record.wrapping_mul(25880))
+                .wrapping_add(0x3394);
+            let mut slot = 0u32;
+            while slot < 192 {
+                if platform::call3(0x800F_57A0, record_base, slot, mask) == 0 {
+                    let entry = platform::call2(0x800F_56B0, record_base, slot);
+                    platform::call3(0x802E_19F8, out, entry, 5);
+                    return record;
+                }
+                slot += 1;
+            }
+        }
+        record += 1;
+    }
+    0
+}
+
+/// Returns the first slot of the current record that accepts `value`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80100390`.
+/// - Address: `0x80100390`, extent 148 bytes, ending at the `bclr 20,0` at
+///   `0x80100424`; three zero words follow.
+/// - Table: none - `unreferenced` in `work/phase15/v2/v08.tsv`; the preceding
+///   word is a `blr`.
+/// - Observed: `stwu r1,-0x20`; `stride = 0x16518`; builds
+///   `manager + *(manager+0x338C)*stride + 0x3394`, reads the count at
+///   `+0x33A0` (base `+0x0C`), and returns the first `i` for which
+///   `0x800F57A0(base, i, value)` is non-zero; returns `-1` when none.
+///
+/// # Arguments
+/// * `manager` - record owner (`r3`) with `+0x338C`.
+/// * `value` - searched value (`r4`).
+///
+/// # Returns
+/// The accepting slot index, or `0xFFFFFFFF`.
+///
+/// # Safety
+/// `manager` must own the `0x3394` record array.
+///
+/// # Confidence
+/// medium - the stride, count offset, call shape and `-1` fallback are
+/// literal; the slot meaning is unknown.
+pub unsafe fn fn_80100390(manager: u32, value: u32) -> u32 {
+    let index = read_u32((manager + 0x338C) as usize);
+    let base = manager
+        .wrapping_add(index.wrapping_mul(0x16518))
+        .wrapping_add(0x3394);
+    let count = read_u32((base + 0x0C) as usize);
+    let mut slot = 0u32;
+    while slot < count {
+        if platform::call3(0x800F_57A0, base, slot, value) != 0 {
+            return slot;
+        }
+        slot += 1;
+    }
+    0xFFFF_FFFF
+}
+
+// ---------------------------------------------------------------------------
+// 0x80100AA0 - probe two world-record masks and return 47 or a boolean
+// ---------------------------------------------------------------------------
+
+/// Probes one world record with two flag masks: `0x100` short-circuits to `47`,
+/// `0x80` yields `0`/`1`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80100AA0`.
+/// - Address: `0x80100AA0`, extent 152 bytes, ending at the `bclr 20,0` at
+///   `0x80100B38`; the preceding words are zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `stwu r1,-0x20`; the scene word `*(r13-0x54F4)` supplies
+///   `+0x338C` (world index); `index * 0x16518 + scene + 0x3394` is passed as
+///   the table to `0x800F57A0(table, arg, 0x100)`; a non-zero result returns
+///   `47`; otherwise the index is reloaded, the same table is probed with
+///   `0x80`, and `(result | -result) >> 31` selects `1`/`0`.
+///
+/// # Arguments
+/// * `index` - record index passed in `r4` (`r3` is forwarded unchanged).
+///
+/// # Returns
+/// `47` when the `0x100` probe hits, else `1` when the `0x80` probe hits and
+/// `0` otherwise.
+///
+/// # Confidence
+/// medium - the stride, masks, early `47` and final bit test are literal; the
+/// meaning of the two masks follows the `0x800F57A0` mask semantics.
+pub unsafe fn fn_80100aa0(index: u32) -> u32 {
+    let scene = platform::read_u32(0x8042_A18C);
+    let world = platform::read_u32((scene + 0x338C) as usize);
+    let record = scene
+        .wrapping_add(world.wrapping_mul(0x16518))
+        .wrapping_add(0x3394);
+    if platform::call3(0x800F_57A0, record, index, 0x100) != 0 {
+        return 47;
+    }
+    let world = platform::read_u32((scene + 0x338C) as usize);
+    let record = scene
+        .wrapping_add(world.wrapping_mul(0x16518))
+        .wrapping_add(0x3394);
+    if platform::call3(0x800F_57A0, record, index, 0x80) != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80100B40 - map a world-record entry to a four/five/six action code
+// ---------------------------------------------------------------------------
+
+/// Maps a world-record entry to action code `4`, `5` or `6`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80100B40`.
+/// - Address: `0x80100B40`, extent 132 bytes, ending at the `bclr 20,0` at
+///   `0x80100BC4`; the preceding word is zero and the following words are zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `bl 0x80100940` (the `r13-0x54E0` list counter); a positive
+///   count returns `5`; otherwise the `0x16518`-stride world record is passed
+///   to `0x800F56B0(table, arg)`, its result to `0x800F9530`, and that result
+///   to `0x800F9840`; `v-1 <= 2` or `v == 8` returns `6`, everything else `4`.
+///
+/// # Arguments
+/// * `object` - value forwarded to `0x800F56B0` as the record index (`r4`).
+///
+/// # Returns
+/// `5` when the list counter is positive, else `6` or `4`.
+///
+/// # Confidence
+/// medium - the count gate, stride and `4`/`5`/`6` branches are literal; the
+/// accessor roles come from the `dsys` names for the same three callees.
+pub unsafe fn fn_80100b40(object: u32) -> u32 {
+    if (platform::call1(0x8010_0940, 0) as i32) > 0 {
+        return 5;
+    }
+    let scene = platform::read_u32(0x8042_A18C);
+    let world = platform::read_u32((scene + 0x338C) as usize);
+    let table = scene
+        .wrapping_add(world.wrapping_mul(0x16518))
+        .wrapping_add(0x3394);
+    let entry = platform::call2(0x800F_56B0, table, object);
+    let id = platform::call1(0x800F_9530, entry);
+    let state = platform::call1(0x800F_9840, id) as i32;
+    let delta = state.wrapping_sub(1) as u32;
+    if delta <= 2 || state == 8 {
+        6
+    } else {
+        4
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80100CA0 - threshold ladder for two single-precision values
+// ---------------------------------------------------------------------------
+
+/// Selects a `0`/`1` flag from two values against a mode-dependent threshold.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80100CA0`.
+/// - Address: `0x80100CA0`, extent 236 bytes, ending at the `bclr 20,0` at
+///   `0x80100D8C`; the preceding word is zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: modes `24`, `25`, `3`, `21` and `22` compare against `16.0`
+///   and `36.0`; mode `6` resets the flag and compares against `10.0` and
+///   `30.0`; each block sets the flag for `a < low && b >= low` or
+///   `a < high && b >= high` (the `cror 2,1,2` makes the test inclusive);
+///   `bl 0x80100F70(mode)` and `flag == 2` gate the result.
+///
+/// # Arguments
+/// * `mode` - selector in `r3`.
+/// * `flag` - value compared with `2` in `r4`.
+/// * `a` - first single-precision value (`f1`).
+/// * `b` - second single-precision value (`f2`).
+///
+/// # Returns
+/// The threshold flag when `0x80100F70(mode)` is zero or `flag == 2`, else `0`.
+///
+/// # Confidence
+/// medium - every threshold, mode and branch is literal; NaN/unordered
+/// comparisons are not modelled and the meaning of `0x80100F70` is unknown.
+pub unsafe fn fn_80100ca0(mode: u32, flag: u32, a: f32, b: f32) -> u32 {
+    let mut enabled = 0u32;
+    if mode == 24 || mode == 25 || mode == 3 || mode == 21 || mode == 22 {
+        if (a < 16.0 && b >= 16.0) || (a < 36.0 && b >= 36.0) {
+            enabled = 1;
+        }
+    }
+    if mode == 6 {
+        enabled = 0;
+        if (a < 10.0 && b >= 10.0) || (a < 30.0 && b >= 30.0) {
+            enabled = 1;
+        }
+    }
+    if platform::call1(0x8010_0F70, mode) == 0 || flag == 2 {
+        enabled
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x801012F0 - compare two world-record keys against a generated prefix
+// ---------------------------------------------------------------------------
+
+/// Builds a two-letter prefix and compares it against two world records.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801012F0`.
+/// - Address: `0x801012F0`, extent 308 bytes, ending at the `bclr 20,0` at
+///   `0x80101424`; the preceding word is zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the `r13-0x54E0` state must have `+0x18C` non-zero; `0x800FC810`
+///   selects the bytes `"Fk00\0"` and `0x800FC830` (called with `r3 = 0`) the
+///   bytes `"Ka00\0"`, written to `r1+8`; the `0x16518`-stride world record is
+///   built twice and `0x800F56B0` indexes it with the state's `+0x22C` and
+///   `+0x230` words; `0x802E1BD0(record, r1+8, 3)` is compared twice and the
+///   body returns `1` when the first compare is zero or the second is zero.
+///
+/// # Arguments
+/// None; all inputs come from the two `r13` globals.
+///
+/// # Returns
+/// `1` unless both three-byte comparisons are non-zero, then `0`.
+///
+/// # Confidence
+/// medium - the gate, byte literals, stride and compare lengths are literal;
+/// the `r1+8` buffer is left uninitialised when both selectors fail, which is
+/// preserved with `at_frame_unwritten`.
+pub unsafe fn fn_801012f0() -> u32 {
+    let state = platform::read_u32(0x8042_A1A0);
+    if platform::read_u8((state + 0x18C) as usize) == 0 {
+        return 0;
+    }
+    let mut key = platform::GuestLocal::at_frame_unwritten(0x08, [0u8; 5]);
+    if platform::call1(0x800F_C810, state) != 0 {
+        let out = key.as_mut_ptr() as usize;
+        platform::write_u8(out, 0x46);
+        platform::write_u8(out + 1, 0x6B);
+        platform::write_u8(out + 2, 0x30);
+        platform::write_u8(out + 3, 0x30);
+        platform::write_u8(out + 4, 0);
+    } else if platform::call1(0x800F_C830, 0) != 0 {
+        let out = key.as_mut_ptr() as usize;
+        platform::write_u8(out, 0x4B);
+        platform::write_u8(out + 1, 0x61);
+        platform::write_u8(out + 2, 0x30);
+        platform::write_u8(out + 3, 0x30);
+        platform::write_u8(out + 4, 0);
+    }
+    let scene = platform::read_u32(0x8042_A18C);
+    let world = platform::read_u32((scene + 0x338C) as usize);
+    let table = scene
+        .wrapping_add(world.wrapping_mul(0x16518))
+        .wrapping_add(0x3394);
+    let first = platform::call2(
+        0x800F_56B0,
+        table,
+        platform::read_u32((state + 0x22C) as usize),
+    );
+    let world = platform::read_u32((scene + 0x338C) as usize);
+    let table = scene
+        .wrapping_add(world.wrapping_mul(0x16518))
+        .wrapping_add(0x3394);
+    let second = platform::call2(
+        0x800F_56B0,
+        table,
+        platform::read_u32((state + 0x230) as usize),
+    );
+    if platform::call3(0x802E_1BD0, first, key.as_mut_ptr() as u32, 3) == 0 {
+        return 1;
+    }
+    if platform::call3(0x802E_1BD0, second, key.as_mut_ptr() as u32, 3) != 0 {
+        0
+    } else {
+        1
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80101990 - classify the selected table entry's low halfword
+// ---------------------------------------------------------------------------
+
+/// Classifies the current table entry into the `r13-0x5478` result word.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80101990`.
+/// - Address: `0x80101990`, extent 256 bytes, ending at the `bclr 20,0` at
+///   `0x80101A90`; the preceding words are zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `*(r13-0x54B8)` selects a `0x3B0`-stride entry from the
+///   `*(r13-0x57E8)` array; a zero `+0x2C` word clears `r3`; the result word at
+///   `r13-0x5478` is cleared; bit 0 of `[entry->+0xC + 8]` gates the rest;
+///   `0x8008E740(entry, byte)` is masked to 16 bits and converted through the
+///   `0x43300000`/`xoris 0x8000` double bias; the result is compared with
+///   `26`, `32`, `35`, `37` and stored as `1`, else `2`. Four global probes at
+///   `0x80354E50..0x80354E5C` load dead words before the call.
+///
+/// # Arguments
+/// None; the selector and array come from `r13` globals.
+///
+/// # Returns
+/// Nothing; the classification is written to `0x8042A208`.
+///
+/// # Confidence
+/// medium - the selection, bit test and comparison set are literal; the
+/// 16-bit signed conversion is reproduced verbatim with the original's
+/// `2^52 + 2^31` bias even though it yields a large negative value.
+pub unsafe fn fn_80101990() {
+    let manager = platform::read_u32(0x8042_A1C8);
+    let base = platform::read_u32(0x8042_9E98);
+    let index = platform::read_u8((manager + 0x120E) as usize) as u32;
+    let entry = base.wrapping_add(index.wrapping_mul(0x3B0));
+    let object = if platform::read_u32((entry + 0x2C) as usize) != 0 {
+        entry
+    } else {
+        0
+    };
+    platform::write_u32(0x8042_A208, 0);
+    let record = platform::read_u32((object + 0x0C) as usize);
+    if (platform::read_u16((record + 0x08) as usize) & 1) == 0 {
+        return;
+    }
+    let selector = platform::read_u8((manager + 0x120F) as usize) as u32;
+    let value = platform::call2(0x8008_E740, object, selector) & 0xFFFF;
+    let raw = f64::from_bits((0x4330u64 << 32) | ((value ^ 0x8000) as u64));
+    let diff = platform::fsubs(raw, 4_503_601_774_854_144.0);
+    let scaled = platform::fmuls(diff as f64, 0.0625);
+    let sum = platform::fadds(f32::from_bits(0x3F7F_F972) as f64, scaled as f64);
+    let kind = sum as i32;
+    let result = if kind == 26 || kind == 32 || kind == 35 || kind == 37 {
+        1
+    } else {
+        2
+    };
+    platform::write_u32(0x8042_A208, result);
+}
+
+// ---------------------------------------------------------------------------
+// 0x801037C0 - tick a countdown and refresh the dependent record
+// ---------------------------------------------------------------------------
+
+/// Advances a frame countdown and calls `0x80103840` when it was running.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801037C0`.
+/// - Address: `0x801037C0`, extent 124 bytes, ending at the `bclr 20,0` at
+///   `0x8010383C`; the preceding word is zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: a non-positive `+0x18` word together with a zero `+0x28` byte
+///   returns `1`; otherwise a non-positive `+0x20` countdown returns `0`;
+///   `addic.` decrements `+0x20`, and at zero it optionally decrements `+0x18`
+///   and reloads `+0x20` from `+0x24`; then `0x80103840(this)` runs and the
+///   body returns `0`.
+///
+/// # Arguments
+/// * `this` - object with the `+0x18`/`+0x20`/`+0x24`/`+0x28` fields (`r3`).
+///
+/// # Returns
+/// `1` when the object is idle, otherwise `0`.
+///
+/// # Confidence
+/// high - the signed tests, decrement, conditional reload and call are literal;
+/// the role of `0x80103840` is inferred from the fields it reads.
+pub unsafe fn fn_801037c0(this: u32) -> u32 {
+    if (platform::read_u32((this + 0x18) as usize) as i32) <= 0
+        && platform::read_u8((this + 0x28) as usize) == 0
+    {
+        return 1;
+    }
+    let timer = platform::read_u32((this + 0x20) as usize) as i32;
+    if timer <= 0 {
+        return 0;
+    }
+    let next = timer.wrapping_sub(1);
+    platform::write_u32((this + 0x20) as usize, next as u32);
+    if next == 0 {
+        if platform::read_u8((this + 0x28) as usize) == 0 {
+            let count = platform::read_u32((this + 0x18) as usize);
+            platform::write_u32((this + 0x18) as usize, count.wrapping_sub(1));
+        }
+        let reset = platform::read_u32((this + 0x24) as usize);
+        platform::write_u32((this + 0x20) as usize, reset);
+    }
+    platform::call1(0x8010_3840, this);
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x801038F0 - initialise the countdown fields from a mode and a position
+// ---------------------------------------------------------------------------
+
+/// Initialises the `+0x18..+0x3C` timing fields from a mode and a position.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801038F0`.
+/// - Address: `0x801038F0`, extent 272 bytes, ending at the `bclr 20,0` at
+///   `0x80103A00`; the preceding word is zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: mode `0` sets the `+0x28` byte to `1`; mode `1` sign-extends
+///   `+0x3C->+0x6` into `+0x18`; mode `2` stores `r5` into `+0x18`; the
+///   `+0x30` scale is `f1`, or a sign-extended `+0x3C->+0x4` halfword when
+///   `f1 == 0.0`; `fctiwz(scale)` becomes `+0x20`/`+0x24`, `0xFFFF / scale`
+///   becomes the `+0x1C` halfword, `360.0 / scale` becomes `+0x34`, and
+///   `+0x4`/`+0x38`/`+0xC`/`+0x2C` are cleared before `+0x3C->0` is copied
+///   to `+0x8`.
+///
+/// # Arguments
+/// * `this` - object with the timing fields (`r3`).
+/// * `mode` - initialisation mode in `r4` (`0`, `1` or `2`).
+/// * `value` - value stored into `+0x18` for mode `2` (`r5`).
+/// * `position` - scale or track position (`f1`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the mode fields, record offsets and stores are literal; `divw`
+/// by zero is guarded because the guest result is undefined there and the
+/// `fctiwz` truncation is modelled with an `as i32` cast.
+pub unsafe fn fn_801038f0(this: u32, mode: u32, value: u32, position: f32) {
+    platform::write_u8((this + 0x28) as usize, 0);
+    match mode {
+        0 => platform::write_u8((this + 0x28) as usize, 1),
+        1 => {
+            let record = platform::read_u32((this + 0x3C) as usize);
+            let raw = platform::read_u16((record + 0x06) as usize) as i16;
+            platform::write_u32((this + 0x18) as usize, raw as i32 as u32);
+        }
+        2 => platform::write_u32((this + 0x18) as usize, value),
+        _ => {}
+    }
+    let record = platform::read_u32((this + 0x3C) as usize);
+    let scale = if position != 0.0 {
+        position
+    } else {
+        platform::read_u16((record + 0x04) as usize) as i16 as f32
+    };
+    platform::write_f32((this + 0x30) as usize, scale);
+    let period = scale as i32;
+    let step = if period == 0 { 0 } else { 65535 / period };
+    platform::write_u32((this + 0x20) as usize, period as u32);
+    platform::write_u32((this + 0x24) as usize, period as u32);
+    platform::write_u16((this + 0x1C) as usize, step as u16);
+    platform::write_f32((this + 0x34) as usize, 360.0 / scale);
+    platform::write_u16((this + 0x04) as usize, 0);
+    platform::write_f32((this + 0x38) as usize, 0.0);
+    platform::write_f32((this + 0x0C) as usize, 0.0);
+    platform::write_f32((this + 0x2C) as usize, 0.0);
+    let record = platform::read_u32((this + 0x3C) as usize);
+    platform::write_f32((this + 0x08) as usize, platform::read_f32(record as usize));
+}
+
+// ---------------------------------------------------------------------------
+// 0x80103CA0 - subtract two sampled track positions into this
+// ---------------------------------------------------------------------------
+
+/// Samples one track twice and stores `first - second` into `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80103CA0`.
+/// - Address: `0x80103CA0`, extent 128 bytes, ending at the `bclr 20,0` at
+///   `0x80103D20`; the preceding word is zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `0x80106B40(f1, r1+0x14, *(r4+4))` with `f1 = 0.1` fills three
+///   floats, then the same sampler fills `r1+8` with `f1 = 0.0`; the six loads
+///   subtract the second triple from the first and store `x` at `+0x0`, `y` at
+///   `+0x4` and `z` at `+0x8`.
+///
+/// # Arguments
+/// * `this` - destination object (`r3`).
+/// * `source` - object whose `+0x4` word selects the track (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both call shapes, the stack offsets, the `0.1`/`0.0` arguments and
+/// the subtraction order are literal.
+pub unsafe fn fn_80103ca0(this: u32, source: u32) {
+    let mut first = platform::GuestLocal::at_frame(0x14, [0f32; 3]);
+    let mut second = platform::GuestLocal::at_frame(0x08, [0f32; 3]);
+    let track = platform::read_u32((source + 0x04) as usize);
+    crate::game::bosses::call_f64_2(
+        0x8010_6B40,
+        f32::from_bits(0x3DCC_CCCD) as f64,
+        first.as_mut_ptr() as u32,
+        track,
+    );
+    let track = platform::read_u32((source + 0x04) as usize);
+    crate::game::bosses::call_f64_2(
+        0x8010_6B40,
+        0.0,
+        second.as_mut_ptr() as u32,
+        track,
+    );
+    let x = platform::fsubs(first[0] as f64, second[0] as f64);
+    let y = platform::fsubs(first[1] as f64, second[1] as f64);
+    let z = platform::fsubs(first[2] as f64, second[2] as f64);
+    platform::write_f32(this as usize, x);
+    platform::write_f32((this + 0x04) as usize, y);
+    platform::write_f32((this + 0x08) as usize, z);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80105370 - dispatch a looked-up node through one of three stores
+// ---------------------------------------------------------------------------
+
+/// Looks up a node and hands it to one of three per-field dispatchers.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80105370`.
+/// - Address: `0x80105370`, extent 156 bytes, ending at the `bclr 20,0` at
+///   `0x8010540C`; the preceding word is zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: `0x801056C0(this)` returns the node and a zero result returns
+///   immediately; `0x80105A20(this, arg)` switches on `2`, `3` and `4`, which
+///   call `0x80199810(this+0xC, node)`, `0x80197E30(this+0x4, node)` or
+///   `0x80198AE0(this+0x8, node)` respectively.
+///
+/// # Arguments
+/// * `this` - object holding the three dispatcher fields (`r3`).
+/// * `arg` - second argument forwarded to `0x80105A20` (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the lookup, the three result codes, the field offsets and every
+/// call target are literal.
+pub unsafe fn fn_80105370(this: u32, arg: u32) {
+    let node = platform::call1(0x8010_56C0, this);
+    if node == 0 {
+        return;
+    }
+    match platform::call2(0x8010_5A20, this, arg) {
+        2 => {
+            platform::call2(
+                0x8019_9810,
+                platform::read_u32((this + 0x0C) as usize),
+                node,
+            );
+        }
+        3 => {
+            platform::call2(
+                0x8019_7E30,
+                platform::read_u32((this + 0x04) as usize),
+                node,
+            );
+        }
+        4 => {
+            platform::call2(
+                0x8019_8AE0,
+                platform::read_u32((this + 0x08) as usize),
+                node,
+            );
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80106200 - destroy the two embedded arrays and optionally free this
+// ---------------------------------------------------------------------------
+
+/// Destroys the two embedded arrays and optionally releases `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80106200`.
+/// - Address: `0x80106200`, extent 124 bytes, ending at the `bclr 20,0` at
+///   `0x8010627C`; the preceding word is zero and the following word is zero.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: when `this` is non-zero, `0x802DCB10(*(this+4), 0x8000FBF0)`
+///   and `0x802DCB10(*(this), 0x80106190)` destroy the two arrays; a positive
+///   `r4` then calls `0x802B9280(this)`; the body always returns `this`.
+///
+/// # Arguments
+/// * `this` - object holding the two array pointers (`r3`).
+/// * `free_it` - positive to release `this` through `0x802B9280` (`r4`).
+///
+/// # Returns
+/// `this`, including when it is zero.
+///
+/// # Confidence
+/// high - both destructor targets, the `> 0` gate and the `this` return are
+/// literal; the two element destructors match the arrays built by
+/// `fn_80105fd0` (`0x14`/`0x0C` strides).
+pub unsafe fn fn_80106200(this: u32, free_it: i32) -> u32 {
+    if this != 0 {
+        let first = platform::read_u32((this + 0x04) as usize);
+        if first != 0 {
+            platform::call2(0x802D_CB10, first, 0x8000_FBF0);
+        }
+        let second = platform::read_u32(this as usize);
+        if second != 0 {
+            platform::call2(0x802D_CB10, second, 0x8010_6190);
+        }
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
 }
