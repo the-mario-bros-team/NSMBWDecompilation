@@ -2658,3 +2658,262 @@ pub unsafe fn fn_80060740() {}
 /// medium - the 4-byte body and the 16-byte slot are literal; no reference
 /// names it, so the empty-function reading rests on the non-zero slot.
 pub unsafe fn fn_80060850() {}
+
+// ===========================================================================
+// Lane P60 (`work/phase15/u2/u01.tsv`) - chain walkers, a transform body, a
+// member forwarder and a deleting destructor
+// ===========================================================================
+//
+// The remaining data-referenced standard-prologue starts of the Phase 1.5
+// pool above `0x80040000`. Every address is preceded by a zero word and
+// starts with `stwu r1`; extents run to the body's own `bclr 20,0`. Shape
+// twins left unclaimed are listed in `work/phase15/lane-P60.md`.
+
+// ---------------------------------------------------------------------------
+// 0x80040640 - five-link `+0x30` chain walker, recursion target 0x80040720
+// ---------------------------------------------------------------------------
+
+/// Probes five `+0x30` children through their virtual `+0x0C`, then finishes
+/// through `0x80040720` and `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80040640`.
+/// - Address: `0x80040640`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x80040718`; one zero word follows.
+/// - Table: slot `7` of `0x80306998` (word at `0x803069B4`), role unknown.
+/// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes; a
+///   non-zero result branches to the epilogue with the parent in `r31`; after
+///   the fifth zero `bl 0x80040720`, `mr r31,r3`, then the common
+///   `0x8015F930(r31)` tail returning its `r3`.
+///
+/// # Arguments
+/// * `this` - head of the chain (`r3`); each node stores the next at `+0x30`.
+///
+/// # Returns
+/// The word at `+0x08` of the node `0x8015F930` receives.
+///
+/// # Safety
+/// Every node reached must be live and expose a readable vtable with a
+/// callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the five probes, the `0x80040720` call and the `0x8015F930` tail are
+/// literal; the slot meanings are inferred.
+pub unsafe fn fn_80040640(this: usize) -> u32 {
+    let mut parent = this;
+    for step in 0..5 {
+        let child = read_u32(parent + 0x30) as usize;
+        if crate::game::bases::vmethod0(child, 0x0C) != 0 {
+            return platform::call1(0x8015_F930, parent as u32);
+        }
+        if step != 4 {
+            parent = child;
+        }
+    }
+    let child = read_u32(parent + 0x30) as usize;
+    let found = platform::call1(0x8004_0720, child as u32) as usize;
+    platform::call1(0x8015_F930, found as u32)
+}
+
+// ---------------------------------------------------------------------------
+// 0x800447C0 - position normalise, 1.0 vector build and effect update
+// ---------------------------------------------------------------------------
+
+/// Normalises the `+0x7C` matrix position, builds a `(1,1,1)` vector and runs
+/// the `+0x3C8` effect.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800447C0`.
+/// - Address: `0x800447C0`, extent `128` bytes, ending at the `bclr 20,0` at
+///   `0x80044840`; three zero words follow.
+/// - Table: slot `9` of `0x803074B0` (word at `0x803074D4`), role unknown.
+/// - Observed: `lfs f1/f2/f3` from `this+0xAC/B0/B4`;
+///   `bl 0x801C0BD0(this+0x7C, f1, f2, f3)`; `lfs f1` of `1.0` at
+///   `0x8042B800`; `bl 0x801C0C60(r1+8, 1.0, 1.0, 1.0)`;
+///   `bl 0x801C0540(this+0x7C, r1+8, this+0x7C)`;
+///   `bl 0x8016A170(this+0x3C8, this+0x7C)`; virtual `+0x14` of `this+0x3C8`;
+///   the epilogue returns `1`.
+///
+/// # Arguments
+/// * `this` - actor whose `+0x7C` matrix/position and `+0x3C8` effect are used.
+///
+/// # Returns
+/// `1`.
+///
+/// # Safety
+/// `this` must be live, the `+0x7C` block must be a position the callees
+/// accept, and `this+0x3C8` must carry a valid vtable with slot `+0x14`.
+///
+/// # Confidence
+/// medium - every call, offset and the `1.0` constant are literal; the roles
+/// of the `+0x7C`/`+0x3C8` sub-objects are inferred.
+pub unsafe fn fn_800447c0(this: usize) -> u32 {
+    let x = read_f32(this + 0xAC);
+    let y = read_f32(this + 0xB0);
+    let z = read_f32(this + 0xB4);
+    crate::platform::guest_fn!(0x801C_0BD0, fn(u32, f32, f32, f32))(
+        (this + 0x7C) as u32,
+        x,
+        y,
+        z,
+    );
+    let mut local = GuestLocal::new([0u32; 8]);
+    crate::platform::guest_fn!(0x801C_0C60, fn(u32, f32, f32, f32))(
+        local.as_mut_ptr() as u32,
+        1.0f32,
+        1.0f32,
+        1.0f32,
+    );
+    platform::call3(
+        0x801C_0540,
+        (this + 0x7C) as u32,
+        local.as_mut_ptr() as u32,
+        (this + 0x7C) as u32,
+    );
+    platform::call2(0x8016_A170, (this + 0x3C8) as u32, (this + 0x7C) as u32);
+    crate::game::bases::vmethod0(this + 0x3C8, 0x14);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80044F10 - five-link `+0x30` chain walker, recursion target 0x80044FF0
+// ---------------------------------------------------------------------------
+
+/// Probes five `+0x30` children through their virtual `+0x0C`, then finishes
+/// through `0x80044FF0` and `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80044F10`.
+/// - Address: `0x80044F10`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x80044FE8`; one zero word follows.
+/// - Table: slot `7` of `0x803078B0` (word at `0x803078CC`), role unknown.
+/// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes;
+///   after the fifth zero `bl 0x80044FF0`, `mr r31,r3`, then the common
+///   `0x8015F930` tail; identical to [`fn_80040640`] apart from the recursion
+///   target.
+///
+/// # Arguments
+/// * `this` - head of the chain (`r3`).
+///
+/// # Returns
+/// The word at `+0x08` of the node `0x8015F930` receives.
+///
+/// # Safety
+/// Same chain contract as [`fn_80040640`].
+///
+/// # Confidence
+/// high - same shape as [`fn_80040640`] with only the helper address changed.
+pub unsafe fn fn_80044f10(this: usize) -> u32 {
+    let mut parent = this;
+    for step in 0..5 {
+        let child = read_u32(parent + 0x30) as usize;
+        if crate::game::bases::vmethod0(child, 0x0C) != 0 {
+            return platform::call1(0x8015_F930, parent as u32);
+        }
+        if step != 4 {
+            parent = child;
+        }
+    }
+    let child = read_u32(parent + 0x30) as usize;
+    let found = platform::call1(0x8004_4FF0, child as u32) as usize;
+    platform::call1(0x8015_F930, found as u32)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80045160 - member forwarder at interface + 0x0C
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80045160`.
+/// - Address: `0x80045160`, extent `44` bytes, ending at the `bclr 20,0` at
+///   `0x8004518C`; the `+0x18` and `+0x24` siblings follow immediately.
+/// - Table: slots `8` and `21` of `0x803078B0` (words at `0x803078D0` and
+///   `0x80307904`), role unknown.
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`;
+///   `bl 0x802DCBFC`; nop; epilogue; identical to
+///   [`crate::subsystems::r80014_80040::fn_80027260`].
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (`r3`).
+/// * `object` - receiver forwarded as the call's `this` (`r4`).
+///
+/// # Returns
+/// Whatever the selected member returns in `r3`.
+///
+/// # Safety
+/// `interface` must expose a live descriptor at `+0x0C` and `object` the
+/// vtable the dispatcher walks.
+///
+/// # Confidence
+/// high - the argument shuffle, descriptor offset and dispatcher address are
+/// literal.
+pub unsafe fn fn_80045160(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x0C)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80045650 - deleting destructor through 0x8007F810
+// ---------------------------------------------------------------------------
+
+/// Tears the object down through `0x8007F810`, three `0x802DCA98` blocks and
+/// `0x80069060`, then optionally frees it.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80045650`.
+/// - Address: `0x80045650`, extent `184` bytes, ending at the `bclr 20,0` at
+///   `0x80045708`; three zero words follow.
+/// - Table: slot `15` of `0x80307A7C` (word at `0x80307AB8`), role unknown.
+/// - Observed: null guard on `r3`; `bl 0x8007F810(this+0x4E4, -1)`; three
+///   `bl 0x802DCA98(this+0x48C|0x434|0x3B4, 0x801676A0|0x80166A70|0x80169D20,
+///   0x2C|0x2C|0x40, 2)`; `bl 0x80069060(this+0x394, -1)`;
+///   `bl 0x800642B0(this, 0)`; `cmpi` on `r31` then `bc 4,1` skips the free
+///   for `r31 <= 0`; `bl 0x80162920(this)`; epilogue returns `this`.
+///
+/// # Arguments
+/// * `this` - object being destroyed; may be null.
+/// * `free_it` - `r4`; only a positive value releases the allocation.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A non-null `this` must be a live object with constructed `+0x394`, `+0x3B4`,
+/// `+0x434`, `+0x48C` and `+0x4E4` members.
+///
+/// # Confidence
+/// medium - the null gate, four block calls, the base teardown and the signed
+/// release test are literal; the member roles are inferred from the shape.
+pub unsafe fn fn_80045650(this: usize, free_it: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8007_F810, (this + 0x4E4) as u32, 0xFFFF_FFFF);
+        platform::call4(
+            0x802D_CA98,
+            (this + 0x48C) as u32,
+            0x8016_76A0,
+            0x2C,
+            2,
+        );
+        platform::call4(
+            0x802D_CA98,
+            (this + 0x434) as u32,
+            0x8016_6A70,
+            0x2C,
+            2,
+        );
+        platform::call4(
+            0x802D_CA98,
+            (this + 0x3B4) as u32,
+            0x8016_9D20,
+            0x40,
+            2,
+        );
+        platform::call2(0x8006_9060, (this + 0x394) as u32, 0xFFFF_FFFF);
+        platform::call2(0x8006_42B0, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x8016_2920, this as u32);
+        }
+    }
+    this as u32
+}

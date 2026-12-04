@@ -4177,3 +4177,360 @@ pub unsafe fn fn_800267f0(this: usize, flags: i32) -> u32 {
     }
     this as u32
 }
+
+// ===========================================================================
+// Lane P60 (`work/phase15/u2/u01.tsv`) - deleting destructor, five-link
+// `+0x30` chain walkers and the `0x802DCBFC` member forwarders at `+0x0C`
+// ===========================================================================
+//
+// The remaining data-referenced standard-prologue starts of the Phase 1.5
+// pool. Every address below is preceded by a zero word and starts with a
+// `stwu r1` prologue; extents run to the body's own `bclr 20,0`. Shape twins
+// that this lane did not claim are listed with their reason in
+// `work/phase15/lane-P60.md`.
+
+// ---------------------------------------------------------------------------
+// 0x80026F50 - deleting destructor through 0x8015F800
+// ---------------------------------------------------------------------------
+
+/// Tears the object down through `0x8015F800` and frees it for a positive
+/// flag.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80026F50`.
+/// - Address: `0x80026F50`, extent `84` bytes, ending at the `bclr 20,0` at
+///   `0x80026FA4`; two zero words follow.
+/// - Table: slot `0` of `0x80302CE8` (word at `0x80302CE8`), role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` skips a null `this`; `li r4,0` then
+///   `bl 0x8015F800(this, 0)`; `cmpi` on the saved `r4` and `bc 4,1` skip the
+///   release for `flags <= 0`; otherwise `mr r3,r30` and
+///   `bl 0x802B9280(this)`; the epilogue returns `this`.
+///
+/// # Arguments
+/// * `this` - object being torn down; may be null.
+/// * `flags` - `r4`; only a positive value releases the allocation.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A non-null `this` must be an object `0x8015F800` may tear down and an
+/// allocation `0x802B9280` may release.
+///
+/// # Confidence
+/// high - both guards, both calls and the signed test are literal; same body
+/// as `0x800267F0` in this file.
+pub unsafe fn fn_80026f50(this: usize, flags: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if flags > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this as u32
+}
+
+// ---------------------------------------------------------------------------
+// 0x80027010 - five-link `+0x30` chain walker, recursion target 0x800270F0
+// ---------------------------------------------------------------------------
+
+/// Probes five `+0x30` children through their virtual `+0x0C`, then finishes
+/// through `0x800270F0` and `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80027010`.
+/// - Address: `0x80027010`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x800270E8`; one zero word follows.
+/// - Table: slot `7` of `0x80302CB4` (word at `0x80302CD0`), role unknown.
+/// - Observed: five repetitions of `lwz r3,0x30(r31)` / `lwz r12,0(r3)` /
+///   `lwz r12,0xC(r12)` / `bcctr 20,0`; a non-zero result branches to the
+///   epilogue with the current parent in `r31`, a zero advances `r31`; after
+///   the fifth zero `lwz r3,0x30(r31)`, `bl 0x800270F0` and `mr r31,r3`;
+///   the epilogue calls `0x8015F930(r31)` and returns its `r3`.
+///
+/// # Arguments
+/// * `this` - head of the chain (`r3`); each node stores the next at `+0x30`
+///   and a vtable at `+0`.
+///
+/// # Returns
+/// The word at `+0x08` of the node `0x8015F930` receives.
+///
+/// # Safety
+/// Every node reached must be live and expose a readable vtable with a
+/// callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the five unrolled probes, the `0x800270F0` call and the
+/// `0x8015F930` tail are literal; the slot meanings are inferred.
+pub unsafe fn fn_80027010(this: usize) -> u32 {
+    let mut parent = this;
+    for step in 0..5 {
+        let child = platform::read_u32(parent + 0x30) as usize;
+        if crate::game::bases::vmethod0(child, 0x0C) != 0 {
+            return platform::call1(0x8015_F930, parent as u32);
+        }
+        if step != 4 {
+            parent = child;
+        }
+    }
+    let child = platform::read_u32(parent + 0x30) as usize;
+    let found = platform::call1(0x8002_70F0, child as u32) as usize;
+    platform::call1(0x8015_F930, found as u32)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80027260 - member forwarder at interface + 0x0C
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80027260`.
+/// - Address: `0x80027260`, extent `44` bytes, ending at the `bclr 20,0` at
+///   `0x8002728C`; the `+0x18` and `+0x24` siblings follow immediately.
+/// - Table: slots `8` and `21` of `0x80302CB4` (words at `0x80302CD4` and
+///   `0x80302D08`), role unknown.
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`;
+///   `bl 0x802DCBFC`; `ori r0,r0,0` (nop); the epilogue returns the
+///   dispatcher's `r3`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (`r3`).
+/// * `object` - receiver forwarded as the call's `this` (`r4`).
+///
+/// # Returns
+/// Whatever the selected member returns in `r3`.
+///
+/// # Safety
+/// `interface` must expose a live descriptor at `+0x0C` and `object` the
+/// vtable the dispatcher walks.
+///
+/// # Confidence
+/// high - the argument shuffle, descriptor offset and dispatcher address are
+/// literal.
+pub unsafe fn fn_80027260(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x0C)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8002BDB0 - member forwarder at interface + 0x0C
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002BDB0`.
+/// - Address: `0x8002BDB0`, extent `44` bytes, ending at the `bclr 20,0` at
+///   `0x8002BDDC`; the `+0x18` and `+0x24` siblings follow immediately.
+/// - Table: slot `8` of `0x80303A54` (word at `0x80303A74`), role unknown.
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`;
+///   `bl 0x802DCBFC`; nop; epilogue; identical to [`fn_80027260`].
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (`r3`).
+/// * `object` - receiver forwarded as the call's `this` (`r4`).
+///
+/// # Returns
+/// Whatever the selected member returns in `r3`.
+///
+/// # Safety
+/// Same contract as [`fn_80027260`].
+///
+/// # Confidence
+/// high - byte-for-byte the same thunk as [`fn_80027260`].
+pub unsafe fn fn_8002bdb0(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x0C)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8002C890 - five-link `+0x30` chain walker, recursion target 0x8002C970
+// ---------------------------------------------------------------------------
+
+/// Probes five `+0x30` children through their virtual `+0x0C`, then finishes
+/// through `0x8002C970` and `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002C890`.
+/// - Address: `0x8002C890`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x8002C968`; one zero word follows.
+/// - Table: slot `7` of `0x80303E98` (word at `0x80303EB4`), role unknown.
+/// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes;
+///   after the fifth zero `bl 0x8002C970`, `mr r31,r3`, then the common
+///   `0x8015F930` tail; identical to [`fn_80027010`] apart from the recursion
+///   target.
+///
+/// # Arguments
+/// * `this` - head of the chain (`r3`).
+///
+/// # Returns
+/// The word at `+0x08` of the node `0x8015F930` receives.
+///
+/// # Safety
+/// Same chain contract as [`fn_80027010`].
+///
+/// # Confidence
+/// high - same shape as [`fn_80027010`] with only the helper address changed.
+pub unsafe fn fn_8002c890(this: usize) -> u32 {
+    let mut parent = this;
+    for step in 0..5 {
+        let child = platform::read_u32(parent + 0x30) as usize;
+        if crate::game::bases::vmethod0(child, 0x0C) != 0 {
+            return platform::call1(0x8015_F930, parent as u32);
+        }
+        if step != 4 {
+            parent = child;
+        }
+    }
+    let child = platform::read_u32(parent + 0x30) as usize;
+    let found = platform::call1(0x8002_C970, child as u32) as usize;
+    platform::call1(0x8015_F930, found as u32)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80030F00 - five-link `+0x30` chain walker, recursion target 0x80030FE0
+// ---------------------------------------------------------------------------
+
+/// Probes five `+0x30` children through their virtual `+0x0C`, then finishes
+/// through `0x80030FE0` and `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80030F00`.
+/// - Address: `0x80030F00`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x80030FD8`; one zero word follows.
+/// - Table: slot `7` of `0x80304888` (word at `0x803048A4`), role unknown.
+/// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes;
+///   after the fifth zero `bl 0x80030FE0`, `mr r31,r3`, then the common
+///   `0x8015F930` tail; identical to [`fn_80027010`] apart from the recursion
+///   target.
+///
+/// # Arguments
+/// * `this` - head of the chain (`r3`).
+///
+/// # Returns
+/// The word at `+0x08` of the node `0x8015F930` receives.
+///
+/// # Safety
+/// Same chain contract as [`fn_80027010`].
+///
+/// # Confidence
+/// high - same shape as [`fn_80027010`] with only the helper address changed.
+pub unsafe fn fn_80030f00(this: usize) -> u32 {
+    let mut parent = this;
+    for step in 0..5 {
+        let child = platform::read_u32(parent + 0x30) as usize;
+        if crate::game::bases::vmethod0(child, 0x0C) != 0 {
+            return platform::call1(0x8015_F930, parent as u32);
+        }
+        if step != 4 {
+            parent = child;
+        }
+    }
+    let child = platform::read_u32(parent + 0x30) as usize;
+    let found = platform::call1(0x8003_0FE0, child as u32) as usize;
+    platform::call1(0x8015_F930, found as u32)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80036650 - five-link `+0x30` chain walker, recursion target 0x80036730
+// ---------------------------------------------------------------------------
+
+/// Probes five `+0x30` children through their virtual `+0x0C`, then finishes
+/// through `0x80036730` and `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80036650`.
+/// - Address: `0x80036650`, extent `216` bytes, ending at the `bclr 20,0` at
+///   `0x80036728`; one zero word follows.
+/// - Table: slot `7` of `0x80305678` (word at `0x80305694`), role unknown.
+/// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes;
+///   after the fifth zero `bl 0x80036730`, `mr r31,r3`, then the common
+///   `0x8015F930` tail; identical to [`fn_80027010`] apart from the recursion
+///   target.
+///
+/// # Arguments
+/// * `this` - head of the chain (`r3`).
+///
+/// # Returns
+/// The word at `+0x08` of the node `0x8015F930` receives.
+///
+/// # Safety
+/// Same chain contract as [`fn_80027010`].
+///
+/// # Confidence
+/// high - same shape as [`fn_80027010`] with only the helper address changed.
+pub unsafe fn fn_80036650(this: usize) -> u32 {
+    let mut parent = this;
+    for step in 0..5 {
+        let child = platform::read_u32(parent + 0x30) as usize;
+        if crate::game::bases::vmethod0(child, 0x0C) != 0 {
+            return platform::call1(0x8015_F930, parent as u32);
+        }
+        if step != 4 {
+            parent = child;
+        }
+    }
+    let child = platform::read_u32(parent + 0x30) as usize;
+    let found = platform::call1(0x8003_6730, child as u32) as usize;
+    platform::call1(0x8015_F930, found as u32)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80037E10 - member forwarder at interface + 0x0C
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80037E10`.
+/// - Address: `0x80037E10`, extent `44` bytes, ending at the `bclr 20,0` at
+///   `0x80037E3C`; the `+0x18` and `+0x24` siblings follow immediately.
+/// - Table: slot `8` of `0x80305914` (word at `0x80305934`), role unknown.
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`;
+///   `bl 0x802DCBFC`; nop; epilogue; identical to [`fn_80027260`].
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (`r3`).
+/// * `object` - receiver forwarded as the call's `this` (`r4`).
+///
+/// # Returns
+/// Whatever the selected member returns in `r3`.
+///
+/// # Safety
+/// Same contract as [`fn_80027260`].
+///
+/// # Confidence
+/// high - byte-for-byte the same thunk as [`fn_80027260`].
+pub unsafe fn fn_80037e10(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x0C)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8003DB40 - member forwarder at interface + 0x0C
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8003DB40`.
+/// - Address: `0x8003DB40`, extent `44` bytes, ending at the `bclr 20,0` at
+///   `0x8003DB6C`; the `+0x18` and `+0x24` siblings follow immediately.
+/// - Table: slots `8` and `21` of `0x80306324` (words at `0x80306344` and
+///   `0x80306378`), role unknown.
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`;
+///   `bl 0x802DCBFC`; nop; epilogue; identical to [`fn_80027260`].
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (`r3`).
+/// * `object` - receiver forwarded as the call's `this` (`r4`).
+///
+/// # Returns
+/// Whatever the selected member returns in `r3`.
+///
+/// # Safety
+/// Same contract as [`fn_80027260`].
+///
+/// # Confidence
+/// high - byte-for-byte the same thunk as [`fn_80027260`].
+pub unsafe fn fn_8003db40(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x0C)
+}
