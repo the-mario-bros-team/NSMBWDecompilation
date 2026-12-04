@@ -89,6 +89,7 @@
 
 use crate::platform::{
     self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
+    GuestLocal,
 };
 
 // ---------------------------------------------------------------------------
@@ -3580,3 +3581,205 @@ pub unsafe fn fn_802627d0() {}
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
 pub unsafe fn fn_80265464() {}
+
+// ---------------------------------------------------------------------------
+// 0x80242EB0 - publish each track record's +0x0C value into the +0x14 table
+// ---------------------------------------------------------------------------
+
+/// Walks the `+0x2C` record block, resolves each `0x10`-byte entry's `+0x24`
+/// sub-record, asks `0x8023B250` for it and stores `value << 1` in the
+/// `+0x14` table; then notifies `0x80249C60`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80242EB0`.
+/// - Address: `0x80242EB0`, extent `260` bytes, ending at the `bclr 20,0` at
+///   `0x80242FB0`; the preceding two words are zero.
+/// - Table: slot `10` of the run at `0x8034E1A8` (word at `0x8034E1D0`), role
+///   unknown.
+/// - Observed: `r5 = [this+0x2C]`, `r31 = lhz [r5+0x22]`; for `r29 < r31`:
+///   `r0 = [ [this+0x2C]+0x10 ]` and, when non-zero, `r0 += [this+0x2C]`;
+///   `r3 = (r29<<4 & 0x0FFFF0) + r0`, `r3 = [r3+0x24]`, `r5 = r0 + r3`;
+///   `r0 = [r5]`, `r5 = r5 + r0 - 4`, `r0` stored at `r1+8`;
+///   `0x8023B250(arg4, r1+8, r5)`; when non-zero, `r4 = [this+0x14]`,
+///   `r0 = [r3+0x0C] << 1`, `sthx r29,r4,r0` and the returned flag becomes
+///   `1`; finally `0x80249C60(this, 4, 1)` and the flag is returned.
+///
+/// # Arguments
+/// * `this` - object with the record block at `+0x2C` and the index table at
+///   `+0x14` (r3).
+/// * `arg4` - key forwarded to `0x8023B250` (r4).
+///
+/// # Returns
+/// `1` when at least one record was published, otherwise `0`.
+///
+/// # Confidence
+/// medium - every offset, call and store is literal; the `+0x2C` record layout
+/// and the two-pointer chain are unnamed, and the original assumes the
+/// `+0x10`/`+0x24` intermediates are non-null.
+pub unsafe fn fn_80242eb0(this: u32, arg4: u32) -> u32 {
+    let base = this as usize;
+    let header = read_u32(base + 0x2C);
+    let count = read_u16(header as usize + 0x22) as u32;
+    let mut found = 0u32;
+    let mut index = 0u32;
+    if count != 0 {
+        loop {
+            let record = read_u32(base + 0x2C) as usize;
+            let offset = read_u32(record + 0x10);
+            let table = if offset != 0 { record.wrapping_add(offset as usize) } else { 0 };
+            let mut entry = 0usize;
+            if table != 0 {
+                let sub = read_u32(table + ((index << 4) & 0x000F_FFF0) as usize + 0x24);
+                if sub != 0 {
+                    entry = table + sub as usize;
+                }
+            }
+            let query = if entry != 0 {
+                (entry + read_u32(entry) as usize).wrapping_sub(4) as u32
+            } else {
+                0
+            };
+            let mut slot = GuestLocal::at_frame(8, query);
+            let object = platform::call3(
+                0x8023_B250,
+                arg4,
+                slot.as_ptr() as u32,
+                query,
+            );
+            if object != 0 {
+                let value = read_u32(object as usize + 0x0C);
+                let target = read_u32(base + 0x14) as usize;
+                write_u16(target + (value << 1) as usize, index as u16);
+                found = 1;
+            }
+            index = index.wrapping_add(1);
+            if index & 0xFFFF >= count {
+                break;
+            }
+        }
+    }
+    platform::call3(0x8024_9C60, this, 4, 1);
+    found
+}
+
+// ---------------------------------------------------------------------------
+// 0x802476C0 - run virtual slot +0x14 and return its result plus 4
+// ---------------------------------------------------------------------------
+
+/// Calls the object's virtual slot `+0x14` and returns the result advanced by
+/// four bytes.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802476C0`.
+/// - Address: `0x802476C0`, extent `48` bytes, ending at the `bclr 20,0` at
+///   `0x802476EC`; the preceding two words are zero.
+/// - Table: slot `2` of the run at `0x8034E550` (word at `0x8034E558`), role
+///   unknown.
+/// - Observed: `lwz r12,0(r3)` / `lwz r12,0x14(r12)` / `bcctr`;
+///   `addi r3,r3,4`; epilogue and `bclr 20,0`.
+///
+/// # Arguments
+/// * `this` - object whose virtual slot `+0x14` is called (r3).
+///
+/// # Returns
+/// The slot's `r3` value plus `4`.
+///
+/// # Confidence
+/// high - the virtual slot, the `+4` and the return are literal.
+pub unsafe fn fn_802476c0(this: u32) -> u32 {
+    let vtable = read_u32(this as usize);
+    let method = read_u32(vtable as usize + 0x14);
+    platform::call1(method as usize, this).wrapping_add(4)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80247790 - null-guarded teardown of a record, returns the receiver
+// ---------------------------------------------------------------------------
+
+/// Runs the `0x80249A70(this, 0)` teardown when `this` is non-null and returns
+/// `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80247790`.
+/// - Address: `0x80247790`, extent `64` bytes, ending at the `bclr 20,0` at
+///   `0x802477CC`; the preceding two words are zero.
+/// - Table: slot `0` of the run at `0x8034E6A0` (word at `0x8034E6A0`), role
+///   unknown.
+/// - Observed: `cmpi r3,0` guards the body; the same null test is emitted a
+///   second time; `li r4,0` / `bl 0x80249A70`; `mr r3,r31` returns the saved
+///   receiver.
+///
+/// # Arguments
+/// * `this` - record to tear down (r3); may be null.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// high - the null guards, the teardown call and the return are literal.
+pub unsafe fn fn_80247790(this: u32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8024_9A70, this, 0);
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x802496E0 - run virtual slot +0x14 and return its result plus 4
+// ---------------------------------------------------------------------------
+
+/// Calls the object's virtual slot `+0x14` and returns the result advanced by
+/// four bytes.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802496E0`.
+/// - Address: `0x802496E0`, extent `48` bytes, ending at the `bclr 20,0` at
+///   `0x8024970C`; the preceding two words are zero.
+/// - Table: slot `2` of the run at `0x8034E6A0` (word at `0x8034E6A8`), role
+///   unknown.
+/// - Observed: `lwz r12,0(r3)` / `lwz r12,0x14(r12)` / `bcctr`;
+///   `addi r3,r3,4`; epilogue and `bclr 20,0`.
+///
+/// # Arguments
+/// * `this` - object whose virtual slot `+0x14` is called (r3).
+///
+/// # Returns
+/// The slot's `r3` value plus `4`.
+///
+/// # Confidence
+/// high - the virtual slot, the `+4` and the return are literal.
+pub unsafe fn fn_802496e0(this: u32) -> u32 {
+    let vtable = read_u32(this as usize);
+    let method = read_u32(vtable as usize + 0x14);
+    platform::call1(method as usize, this).wrapping_add(4)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80249BA0 - run virtual slot +0x14 and return its result plus 4
+// ---------------------------------------------------------------------------
+
+/// Calls the object's virtual slot `+0x14` and returns the result advanced by
+/// four bytes.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80249BA0`.
+/// - Address: `0x80249BA0`, extent `48` bytes, ending at the `bclr 20,0` at
+///   `0x80249BCC`; the preceding two words are zero.
+/// - Table: slot `2` of the run at `0x8034E6F8` (word at `0x8034E700`), role
+///   unknown.
+/// - Observed: `lwz r12,0(r3)` / `lwz r12,0x14(r12)` / `bcctr`;
+///   `addi r3,r3,4`; epilogue and `bclr 20,0`.
+///
+/// # Arguments
+/// * `this` - object whose virtual slot `+0x14` is called (r3).
+///
+/// # Returns
+/// The slot's `r3` value plus `4`.
+///
+/// # Confidence
+/// high - the virtual slot, the `+4` and the return are literal.
+pub unsafe fn fn_80249ba0(this: u32) -> u32 {
+    let vtable = read_u32(this as usize);
+    let method = read_u32(vtable as usize + 0x14);
+    platform::call1(method as usize, this).wrapping_add(4)
+}

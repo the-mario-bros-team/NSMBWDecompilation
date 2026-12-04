@@ -4829,3 +4829,289 @@ pub unsafe fn fn_802d6670() {}
 /// high - the 4-byte body is exactly one `blr` preceded by an unconditional
 /// branch.
 pub unsafe fn fn_802d6a5c() {}
+
+// ---------------------------------------------------------------------------
+// 0x802BF210 - screen-effect vertex interpolation (pointer-table target)
+// ---------------------------------------------------------------------------
+
+/// Interpolates a projected vertex toward the transformed vertex by `t`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BF210`.
+/// - Address: `0x802BF210`, extent `236` bytes, ending at `bclr 20,0` at
+///   `0x802BF2F8`; the preceding word is zero at `0x802BF20C` and three zero
+///   words separate the body from `0x802BF300`.
+/// - Table: slot `4` of `0x803500B0` (word at `0x803500C0`), role unknown
+///   (the ten-word run at `0x803500B0` is all executable pointers).
+/// - Observed: `stwu r1,-0x70`; `fmr f31,f1`; `mr r31,r5` / `mr r30,r3`;
+///   `addi r3,r1,0x44` then `bl 0x802BF080`; `lwz r12,0(r31)` /
+///   `lwz r12,0x20(r12)` / `bcctr` with `r3=r1+0x38` and `r4=r31`;
+///   `fsubs`/`fdivs`/`fmuls`/`fadds` build the two in-plane components and
+///   `stfs f31` supplies the third, then the three words are copied to
+///   `+0x00/+0x04/+0x08` of `r30`.
+///
+/// # Arguments
+/// * `this` - three-float vertex record written at `+0x00..+0x08`.
+/// * `frame` - object whose `+0x20` slot yields the position triple
+///   (second argument of [`crate::resource::archive::fn_802bf080`]).
+/// * `basis` - object whose `+0x20` slot writes the projected triple; also
+///   the basis argument of `0x802BF080`.
+/// * `mode` - forwarded to `0x802BF080`.
+/// * `t` - interpolation parameter arriving in `f1`.
+///
+/// # Returns
+/// Nothing; the result is written through `this`.
+///
+/// # Safety
+/// `this` must be writable for three floats, and both objects must carry
+/// callable `+0x20` vtable slots.
+///
+/// # Confidence
+/// medium - the two calls, the stack offsets and every arithmetic step are
+/// literal; the meaning of the three-float records is inferred from
+/// [`crate::resource::archive::fn_802bf080`].
+pub unsafe fn fn_802bf210(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
+    let mut position = GuestLocal::at_frame(0x44, [0f32; 3]);
+    platform::in_frame(0x802B_F080, || {
+        crate::resource::archive::fn_802bf080(
+            position.as_mut_ptr() as usize,
+            frame,
+            basis,
+            mode,
+        )
+    });
+    let mut projected = GuestLocal::at_frame(0x38, [0f32; 3]);
+    let slot = platform::read_u32(platform::read_u32(basis) as usize + 0x20) as usize;
+    platform::call2(slot, projected.as_mut_ptr() as u32, basis as u32);
+    let x = position[0];
+    let y = position[1];
+    let z = position[2];
+    let step = t - z / (z - projected[2]);
+    platform::write_f32(this, x + step * (x - projected[0]));
+    platform::write_f32(this + 0x04, y + step * (y - projected[1]));
+    platform::write_f32(this + 0x08, t);
+}
+
+// ---------------------------------------------------------------------------
+// 0x802BF300 - in-place vertex interpolation (pointer-table target)
+// ---------------------------------------------------------------------------
+
+/// Interpolates the `x`/`z` components of a projected vertex in place, with
+/// `y` receiving `t`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BF300`.
+/// - Address: `0x802BF300`, extent `208` bytes, ending at `bclr 20,0` at
+///   `0x802BF3CC`; the preceding word is zero at `0x802BF2FC` and the next
+///   start is `0x802BF3D0`.
+/// - Table: slot `5` of `0x803500B0` (word at `0x803500C4`), role unknown.
+/// - Observed: `stwu r1,-0x60`; `fmr f31,f1`; `mr r31,r5` / `mr r30,r3`;
+///   `bl 0x802BF080` with `r3=this`; a virtual `+0x20` call on `r31` writes
+///   `r1+0x38`; `fsubs`/`fdivs` form `y/(y-py)`, `stfs f31` writes `+0x04`,
+///   then `fmuls`/`fadds` write `+0x00` and `+0x08` in place.
+///
+/// # Arguments
+/// * `this` - three-float vertex updated in place.
+/// * `frame` - position source for `0x802BF080`.
+/// * `basis` - basis/position object for `0x802BF080` and the `+0x20` slot.
+/// * `mode` - forwarded to `0x802BF080`.
+/// * `t` - interpolation parameter arriving in `f1`; stored at `+0x04`.
+///
+/// # Returns
+/// Nothing; the vertex is rewritten through `this`.
+///
+/// # Safety
+/// `this` must be writable for three floats and both objects must have
+/// callable `+0x20` slots.
+///
+/// # Confidence
+/// medium - every branch-free arithmetic step is literal; the record meaning
+/// is inferred from `0x802BF080`.
+pub unsafe fn fn_802bf300(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
+    platform::in_frame(0x802B_F080, || {
+        crate::resource::archive::fn_802bf080(this, frame, basis, mode)
+    });
+    let mut projected = GuestLocal::at_frame(0x38, [0f32; 3]);
+    let slot = platform::read_u32(platform::read_u32(basis) as usize + 0x20) as usize;
+    platform::call2(slot, projected.as_mut_ptr() as u32, basis as u32);
+    let x = platform::read_f32(this);
+    let y = platform::read_f32(this + 0x04);
+    let z = platform::read_f32(this + 0x08);
+    let step = t - y / (y - projected[1]);
+    platform::write_f32(this, x + step * (x - projected[0]));
+    platform::write_f32(this + 0x04, t);
+    platform::write_f32(this + 0x08, z + step * (z - projected[2]));
+}
+
+// ---------------------------------------------------------------------------
+// 0x802BF440 - effect quad extent from the current render mode
+// ---------------------------------------------------------------------------
+
+/// Refreshes the screen-effect quad from the render-mode record.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BF440`.
+/// - Address: `0x802BF440`, extent `256` bytes, ending at `bclr 20,0` at
+///   `0x802BF53C`; the preceding word is zero at `0x802BF43C` and the next
+///   start is `0x802BF540`.
+/// - Table: slot `7` of `0x803500E0` (word at `0x803500FC`), role unknown
+///   (eleven-word executable run).
+/// - Observed: `stfs` of `r2-0x3ECC` (0.0) and `r2-0x3ED0` (1.0) at
+///   `+0x48`/`+0x4C`; three virtual `+0x08` calls on the manager at
+///   `r13-0x4838`; the `u16` at `record+0x06` and `record+0x04` is converted
+///   through the `0x4330`/`2^52` bias; `bl 0x802BF420` with
+///   `(f1,f2,f3,f4) = (0.0, height, 0.0, width)`.
+///
+/// # Arguments
+/// * `this` - effect record; `+0x48..+0x5C` receive the quad rectangle.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be writable through `+0x5C`, and the manager must be live with
+/// a callable `+0x08` slot.
+///
+/// # Confidence
+/// medium - the stores, the three calls and both halfword conversions are
+/// literal; the render-mode meaning is inferred from the sibling
+/// `0x802BF540`.
+pub unsafe fn fn_802bf440(this: usize) {
+    let zero = platform::read_f32(SDA2_802BF440_ZERO);
+    platform::write_f32(this + 0x48, zero);
+    platform::write_f32(this + 0x4c, platform::read_f32(SDA2_802BF440_ONE));
+    let mut height = platform::read_f32(SDA2_802BF440_HEIGHT);
+    let mut width = platform::read_f32(SDA2_802BF440_WIDTH);
+    let manager = platform::read_u32(SDA_802BF440_MANAGER) as usize;
+    let slot = platform::read_u32(platform::read_u32(manager) as usize + 0x08) as usize;
+    if platform::call1(slot, manager as u32) != 0 {
+        let record = platform::call1(slot, manager as u32) as usize;
+        height = platform::read_u16(platform::read_u32(record) as usize + 0x06) as f32;
+        let record = platform::call1(slot, manager as u32) as usize;
+        width = platform::read_u16(platform::read_u32(record) as usize + 0x04) as f32;
+    }
+    crate::resource::archive::fn_802bf420(zero, height, zero, width, this);
+}
+
+/// `r2 - 0x3ECC` -> `0x8042F1B4`: the zero component used by
+/// [`fn_802bf440`] (same word as the left edge in `0x802BF540`).
+const SDA2_802BF440_ZERO: usize = 0x8042_F1B4;
+/// `r2 - 0x3ED0` -> `0x8042F1B0`: `1.0`, the initial `+0x4C` quad value.
+const SDA2_802BF440_ONE: usize = 0x8042_F1B0;
+/// `r2 - 0x3EC4` -> `0x8042F1BC`: `456.0`, the default height.
+const SDA2_802BF440_HEIGHT: usize = 0x8042_F1BC;
+/// `r2 - 0x3EC8` -> `0x8042F1B8`: `608.0`, the default width.
+const SDA2_802BF440_WIDTH: usize = 0x8042_F1B8;
+/// `r13 - 0x4838` -> `0x8042AE48`: global controller/render-mode manager.
+const SDA_802BF440_MANAGER: usize = 0x8042_AE48;
+
+// ---------------------------------------------------------------------------
+// 0x802BF7F0 - vertex interpolation using the projected basis row (x/y)
+// ---------------------------------------------------------------------------
+
+/// Interpolates the `x`/`y` components toward the projected vertex, with `z`
+/// receiving `t`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BF7F0`.
+/// - Address: `0x802BF7F0`, extent `152` bytes, ending at `bclr 20,0` at
+///   `0x802BF884`; zero words at `0x802BF888`/`0x802BF88C` separate it from
+///   `0x802BF890`.
+/// - Table: slot `4` of `0x803500E0` (word at `0x803500F0`), role unknown.
+/// - Observed: `stwu r1,-0x40`; `fmr f31,f1`; `mr r31,r5` / `mr r30,r3`;
+///   `addi r3,r1,0x14` + `bl 0x802BF080`; `addi r3,r1,0x08` +
+///   `bl 0x802BE8D0`; `lfs r1,0x1C(r1)` / `lfs r0,0x10(r1)` /
+///   `fdivs f2,f1,f0`; `stfs f31,0x08(r30)`; the `+0x00` and `+0x04` fields
+///   are `position + (t - ratio) * basis`.
+///
+/// # Arguments
+/// * `this` - three-float vertex updated at `+0x00/+0x04/+0x08`.
+/// * `frame` - position source for `0x802BF080`.
+/// * `basis` - basis object for `0x802BF080` and `0x802BE8D0`.
+/// * `mode` - forwarded to `0x802BF080`.
+/// * `t` - interpolation parameter arriving in `f1`.
+///
+/// # Returns
+/// Nothing; `this` is rewritten.
+///
+/// # Safety
+/// `this` must be writable for three floats; `basis` must carry the vtable
+/// slot used by `0x802BE8D0` and the `+0x20` slot used by `0x802BF080`.
+///
+/// # Confidence
+/// medium - the two callees, stack offsets and arithmetic are literal; the
+/// basis-row interpretation comes from the sibling bodies.
+pub unsafe fn fn_802bf7f0(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
+    let mut position = GuestLocal::at_frame(0x14, [0f32; 3]);
+    platform::in_frame(0x802B_F080, || {
+        crate::resource::archive::fn_802bf080(
+            position.as_mut_ptr() as usize,
+            frame,
+            basis,
+            mode,
+        )
+    });
+    let mut row = GuestLocal::at_frame(0x08, [0f32; 3]);
+    platform::in_frame(0x802B_E8D0, || {
+        crate::resource::archive::fn_802be8d0(row.as_mut_ptr() as usize, basis)
+    });
+    let step = t - position[2] / row[2];
+    platform::write_f32(this, position[0] + step * row[0]);
+    platform::write_f32(this + 0x04, position[1] + step * row[1]);
+    platform::write_f32(this + 0x08, t);
+}
+
+// ---------------------------------------------------------------------------
+// 0x802BF890 - vertex interpolation using the projected basis row (x/z)
+// ---------------------------------------------------------------------------
+
+/// Interpolates the `x`/`z` components toward the projected vertex, with `y`
+/// receiving `t`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BF890`.
+/// - Address: `0x802BF890`, extent `152` bytes, ending at `bclr 20,0` at
+///   `0x802BF924`; zero words at `0x802BF928`/`0x802BF92C` separate it from
+///   `0x802BF930`.
+/// - Table: slot `5` of `0x803500E0` (word at `0x803500F4`), role unknown.
+/// - Observed: the same `0x802BF080` (out `r1+0x14`) and `0x802BE8D0` (out
+///   `r1+0x08`) pair as `0x802BF7F0`, but `fdivs f2,f1,f0` divides
+///   `position.y` by `row.y`; `stfs f31,0x04(r30)` then writes `+0x00` and
+///   `+0x08` from the same `(t - ratio) * row` step.
+///
+/// # Arguments
+/// * `this` - three-float vertex updated at `+0x00/+0x04/+0x08`.
+/// * `frame` - position source for `0x802BF080`.
+/// * `basis` - basis object for `0x802BF080` and `0x802BE8D0`.
+/// * `mode` - forwarded to `0x802BF080`.
+/// * `t` - interpolation parameter arriving in `f1`.
+///
+/// # Returns
+/// Nothing; `this` is rewritten.
+///
+/// # Safety
+/// `this` must be writable for three floats; `basis` must carry the vtable
+/// slot used by `0x802BE8D0` and the `+0x20` slot used by `0x802BF080`.
+///
+/// # Confidence
+/// medium - the two callees, stack offsets and arithmetic are literal; the
+/// basis-row interpretation comes from the sibling bodies.
+pub unsafe fn fn_802bf890(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
+    let mut position = GuestLocal::at_frame(0x14, [0f32; 3]);
+    platform::in_frame(0x802B_F080, || {
+        crate::resource::archive::fn_802bf080(
+            position.as_mut_ptr() as usize,
+            frame,
+            basis,
+            mode,
+        )
+    });
+    let mut row = GuestLocal::at_frame(0x08, [0f32; 3]);
+    platform::in_frame(0x802B_E8D0, || {
+        crate::resource::archive::fn_802be8d0(row.as_mut_ptr() as usize, basis)
+    });
+    let step = t - position[1] / row[1];
+    platform::write_f32(this, position[0] + step * row[0]);
+    platform::write_f32(this + 0x04, t);
+    platform::write_f32(this + 0x08, position[2] + step * row[2]);
+}

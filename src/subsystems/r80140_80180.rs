@@ -80,7 +80,8 @@
 //! (`work/phase15/lane-P48.md`).
 
 use crate::platform::{
-    self, read_u8, read_u16, read_u32, write_u8, write_u16, write_u32, GuestLocal,
+    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
+    GuestLocal,
 };
 use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
 
@@ -3548,5 +3549,320 @@ pub unsafe fn fn_8016c010(this: u32, flag: i32) -> u32 {
         }
     }
     this
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016C3B0 - allocate a 0x20-byte object and install vtable 0x8034FC08
+// ---------------------------------------------------------------------------
+
+/// Allocates a `0x20`-byte object from the current heap and installs vtable
+/// `0x8034FC08`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016C3B0`.
+/// - Address: `0x8016C3B0`, extent `60` bytes, ending at the `bclr 20,0` at
+///   `0x8016C3E8`; the two preceding words are zero.
+/// - Table: slot `1` of the run at `0x803297E8` (word at `0x803297EC`), role
+///   unknown; it is the last of the five sibling allocators
+///   `0x8016C270..0x8016C360` already staged above.
+/// - Observed: `li r3,32`; `lwz r4,0xFFFF9DE0(r13)` (`0x80429460`, the current
+///   heap); `bl 0x802B9220`; when `r3` is non-zero, `lis r4,0x8035` /
+///   `addi r4,r4,-1016` (`0x8034FC08`) / `stw r4,0(r3)`; `r3` is returned
+///   unchanged.
+///
+/// # Arguments
+/// None; the size and heap are literals/globals.
+///
+/// # Returns
+/// The new object, or `0` when the allocation failed.
+///
+/// # Safety
+/// The heap at `0x80429460` must be initialised.
+///
+/// # Confidence
+/// medium - the size, heap slot, call target and vtable are literal; the class
+/// whose vtable is installed is unidentified (same convention as the four
+/// staged siblings).
+pub unsafe fn fn_8016c3b0() -> u32 {
+    let heap = read_u32(0x8042_9460);
+    let object = platform::call2(0x802B_9220, 0x20, heap);
+    if object != 0 {
+        write_u32(object as usize, 0x8034_FC08);
+    }
+    object
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016D820 - decay a +0x128 level and add the source's +0x28 when present
+// ---------------------------------------------------------------------------
+
+/// Runs the `0x8016D440` update, decays `+0x128` by one SDA2 step, then adds
+/// the `+0x28` value of the object returned by `0x802D87C0` when its `+0xB8`
+/// word is set.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016D820`.
+/// - Address: `0x8016D820`, extent `116` bytes, ending at the `bclr 20,0` at
+///   `0x8016D890`; the preceding two words are zero.
+/// - Table: slot `35` of the run at `0x803298A4` (word at `0x80329930`), role
+///   unknown.
+/// - Observed: `bl 0x8016D440(this)`; `lfs f1,0x128(this)` compared with the
+///   SDA2 float `0x8042DD0C` (`r2-0x5374`) using `fcmpo`/`cror` so the
+///   subtraction is skipped when `f1 < f0` or unordered, otherwise
+///   `fsubs` + `stfs`; `bl 0x802D87C0(this)`; when non-zero and
+///   `[r3+0xB8] != 0`, `f1 = [this+0x128]`, `f0 = [r3+0x28]`,
+///   `fadds f0,f1,f0` and `stfs f0,0x128(this)`.
+///
+/// # Arguments
+/// * `this` - object owning the `+0x128` level and the `+0xB8`-checked event
+///   (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the compare/subtract polarity, both callee targets and every offset
+/// are literal.
+pub unsafe fn fn_8016d820(this: u32) {
+    let base = this as usize;
+    platform::call1(0x8016_D440, this);
+    let level = read_f32(base + 0x128);
+    let step = read_f32(0x8042_DD0C);
+    if level >= step {
+        write_f32(base + 0x128, level - step);
+    }
+    let source = platform::call1(0x802D_87C0, this);
+    if source != 0 && read_u32(source as usize + 0xB8) != 0 {
+        let value = read_f32(base + 0x128) + read_f32(source as usize + 0x28);
+        write_f32(base + 0x128, value);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016D9A0 - build an animation frame from arg5 and publish it on `this`
+// ---------------------------------------------------------------------------
+
+/// Copies the three-float point at `arg5` into a stack vector, builds the
+/// `0x802DB6C0` frame helper on it, runs virtual slots `+0x8C`/`+0x94`, then
+/// destroys the helper.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016D9A0`.
+/// - Address: `0x8016D9A0`, extent `172` bytes, ending at the `bclr 20,0` at
+///   `0x8016DA48`; the preceding two words are zero.
+/// - Table: slot `38` of the run at `0x80329800` (word at `0x80329898`), role
+///   unknown.
+/// - Observed: `stw r4,0x24(this)`; `0x8016F130(arg5, r1+8)` writes the
+///   three-float vector; `0x802DB6C0(r1+0x14, this)`,
+///   `0x802DB750(r1+0x14, 0)`, `0x802DB8C0(r1+0x14, r1+8)`;
+///   virtual slots `+0x8C` and `+0x94` of `this` with `r4 = r1+0x38`;
+///   `0x802DB970(r1+0x14)` and `0x802DB710(r1+0x14, -1)` tear the helper
+///   down.
+///
+/// # Arguments
+/// * `this` - object receiving `arg4` at `+0x24` and the virtual calls (r3).
+/// * `arg4` - word stored at `this+0x24` (r4).
+/// * `arg5` - source of the three-float point (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every call, offset and store is literal; the classes behind the
+/// `0x802DB6xx` helper and the two virtual slots are unidentified.
+pub unsafe fn fn_8016d9a0(this: u32, arg4: u32, arg5: u32) {
+    write_u32(this as usize + 0x24, arg4);
+    let mut vector = GuestLocal::at_frame_unwritten(8, [0u32; 3]);
+    platform::call2(0x8016_F130, arg5, vector.as_ptr() as u32);
+    let mut work = GuestLocal::at_frame_unwritten(0x14, [0u32; 13]);
+    let helper = work.as_ptr() as u32;
+    platform::call2(0x802D_B6C0, helper, this);
+    platform::call2(0x802D_B750, helper, 0);
+    platform::call2(0x802D_B8C0, helper, vector.as_ptr() as u32);
+    let output = helper.wrapping_add(0x24);
+    let vtable = read_u32(this as usize);
+    let get = read_u32(vtable as usize + 0x8C);
+    platform::call2(get as usize, this, output);
+    let vtable = read_u32(this as usize);
+    let set = read_u32(vtable as usize + 0x94);
+    platform::call2(set as usize, this, output);
+    platform::call1(0x802D_B970, helper);
+    platform::call2(0x802D_B710, helper, 0xFFFF_FFFF);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80170D80 - derive the +0x44 progress byte from the +0x0A/+0x0C pair
+// ---------------------------------------------------------------------------
+
+/// Updates the `+0x44` progress byte from the `+0x0A`/`+0x0C` halfwords and the
+/// `+0x04` mode, then runs virtual slot `+0x28` and returns `0x8016DD80`'s
+/// result.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170D80`.
+/// - Address: `0x80170D80`, extent `212` bytes, ending at the `bclr 20,0` at
+///   `0x80170E50`; the preceding two words are zero.
+/// - Table: slot `5` of the run at `0x8031BA24` (word at `0x8031BA38`) and
+///   slot `5` of `0x80329C30` (word at `0x80329C44`), role unknown.
+/// - Observed: `bl 0x8016DD80(this)` keeps its `r3`; `r5 = lhz 0x0C(this)`,
+///   `r4 = lhz 0x0A(this)`, and `r5` is clamped to `r4`; a four-way switch on
+///   `[this+4]` stores `0xFF` (0), `0` (1), `255 - ((r5<<8 & 0x00FFFF00) -
+///   (r5 & 0xFFFF)) / r4` (2) or the quotient itself (3) at `+0x44`; then
+///   `lwz r12,0(r3)` / `lwz r12,0x28(r12)` / `bcctr` runs the virtual slot
+///   and the saved `0x8016DD80` result is returned.
+///
+/// # Arguments
+/// * `this` - object with the `+0x04` mode and `+0x0A`/`+0x0C` halfwords (r3).
+///
+/// # Returns
+/// The word returned by `0x8016DD80`.
+///
+/// # Confidence
+/// high - the clamp, the four switch arms, the signed `divw` and the virtual
+/// slot are literal; the mode meanings are not identified.
+pub unsafe fn fn_80170d80(this: u32) -> u32 {
+    let base = this as usize;
+    let result = platform::call1(0x8016_DD80, this);
+    let denominator = read_u16(base + 0x0A) as u32;
+    let mut numerator = read_u16(base + 0x0C) as u32;
+    if numerator > denominator {
+        numerator = denominator;
+    }
+    match read_u32(base + 4) {
+        0 => write_u8(base + 0x44, 0xFF),
+        1 => write_u8(base + 0x44, 0),
+        2 => {
+            if denominator != 0 {
+                let low = numerator & 0xFFFF;
+                let scaled = (numerator << 8) & 0x00FF_FF00;
+                let quotient = scaled.wrapping_sub(low) as i32 / denominator as i32;
+                write_u8(base + 0x44, 255u32.wrapping_sub(quotient as u32) as u8);
+            }
+        }
+        3 => {
+            if denominator != 0 {
+                let low = numerator & 0xFFFF;
+                let scaled = (numerator << 8) & 0x00FF_FF00;
+                let quotient = scaled.wrapping_sub(low) as i32 / denominator as i32;
+                write_u8(base + 0x44, quotient as u8);
+            }
+        }
+        _ => {}
+    }
+    let vtable = read_u32(base);
+    let method = read_u32(vtable as usize + 0x28);
+    platform::call1(method as usize, this);
+    result
+}
+
+// ---------------------------------------------------------------------------
+// 0x80173D90 - deleting destructor of the four-record home-menu widget group
+// ---------------------------------------------------------------------------
+
+/// Destroys the `+0x1A0` timer and the four `0x68`-byte record groups, clears
+/// the manager's `+0x1EC` ready byte and optionally frees `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80173D90`.
+/// - Address: `0x80173D90`, extent `164` bytes, ending at the `bclr 20,0` at
+///   `0x80173E30`; the word before it is the `bclr 20,0` of the previous
+///   function and the following word is zero.
+/// - Table: slot `0` of the one-word table at `0x80329F40` (word
+///   `0x80329F40`); the same vtable is installed by the constructor
+///   `0x80173CD0` (`src/ui/menu.rs`, `PTR_80329F38`).
+/// - Observed: `cmpi r3,0` guards everything; `lis r5,0x8033` / `addi
+///   r5,r5,-24776` stores `0x80329F38` at `+0x1F0`; `[0x80377F98] = 0`;
+///   `+0x1EC = 0`; `0x801AB640(this+0x1A0)`; then four iterations of
+///   `0x801AB640(r31)` with `r31 += 0x68`; a positive `r4` calls
+///   `0x802B9280(this)`; `r3` is returned.
+///
+/// # Arguments
+/// * `this` - widget-group manager to destroy (r3); null is accepted.
+/// * `deleting` - positive values also release the storage (r4).
+///
+/// # Returns
+/// `this`.
+///
+/// # Confidence
+/// high - the vtable, both zero stores, the five teardown calls and the delete
+/// guard are literal; the class is the home-menu widget group constructed at
+/// `0x80173CD0`.
+pub unsafe fn fn_80173d90(this: u32, deleting: i32) -> u32 {
+    if this != 0 {
+        write_u32(this as usize + 0x1F0, 0x8032_9F38);
+        write_u32(0x8037_7F98, 0);
+        write_u8(this as usize + 0x1EC, 0);
+        platform::call1(0x801A_B640, this.wrapping_add(0x1A0));
+        let mut record = this;
+        let mut index = 0;
+        while index < 4 {
+            platform::call1(0x801A_B640, record);
+            record = record.wrapping_add(0x68);
+            index += 1;
+        }
+        if deleting > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x8017D110 - dispatch arg5 through the +0x04 child's virtual slots
+// ---------------------------------------------------------------------------
+
+/// Runs virtual slots `+0x28` and `+0x64` of the child at `+0x04`, then
+/// forwards to one of `0x8017A120`, `0x8017AF70` or `0x8017BA40` selected by
+/// `arg5`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8017D110`.
+/// - Address: `0x8017D110`, extent `184` bytes, ending at the `bclr 20,0` at
+///   `0x8017D1C4`; the preceding two words are zero.
+/// - Table: slot `0` of the two-word table at `0x8032AF38` (word
+///   `0x8032AF38`), role unknown.
+/// - Observed: `r3 = [this+4]`; virtual slot `+0x28`, then slot `+0x64` of the
+///   returned object; `r5 = [this+8]`, `r4 = slot result`; `arg5 == 1` calls
+///   `0x8017A120(r5, r4, arg6)`, `arg5 == 2` calls `0x8017AF70(r5, r4)`, and
+///   `arg5 == 0` calls `0x8017BA40(r5, r4)` only when
+///   `[arg6+0x10] & 0x0800` is set. The incoming `r4` is never read.
+///
+/// # Arguments
+/// * `this` - object holding the child at `+0x04` and the target at `+0x08`
+///   (r3).
+/// * `_arg4` - unused incoming register (r4).
+/// * `arg5` - selector `0`, `1` or `2` (r5).
+/// * `arg6` - word tested through `+0x10` and forwarded as the third argument
+///   in mode `1` (r6).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both virtual slots, the `0x0800` test, the three targets and the
+/// argument order are literal.
+pub unsafe fn fn_8017d110(this: u32, _arg4: u32, arg5: u32, arg6: u32) {
+    let child = read_u32(this as usize + 4);
+    let vtable = read_u32(child as usize);
+    let method = read_u32(vtable as usize + 0x28);
+    let object = platform::call1(method as usize, child);
+    let vtable = read_u32(object as usize);
+    let method = read_u32(vtable as usize + 0x64);
+    let value = platform::call1(method as usize, object);
+    let target = read_u32(this as usize + 8);
+    match arg5 {
+        0 => {
+            if read_u32(arg6 as usize + 0x10) & 0x0800 != 0 {
+                platform::call2(0x8017_BA40, target, value);
+            }
+        }
+        1 => {
+            platform::call3(0x8017_A120, target, value, arg6);
+        }
+        2 => {
+            platform::call2(0x8017_AF70, target, value);
+        }
+        _ => {}
+    }
 }
 

@@ -91,7 +91,9 @@
 //! `high`, the state update is `medium`, and the nine `blr` leaves are `high`;
 //! each `# Confidence` block states what is literal and what is inferred.
 
-use crate::platform::{self, read_u8, read_u16, read_u32, write_u8, write_u32, GuestLocal};
+use crate::platform::{
+    self, read_u8, read_u16, read_u32, write_u8, write_u16, write_u32, GuestLocal,
+};
 
 // ===========================================================================
 // Lane P50 (unreferenced `.text` slice `r16`) - four starts in
@@ -1645,4 +1647,108 @@ pub unsafe fn fn_801f9de4() {}
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
 /// the neighbours are a tail branch and the next body.
 pub unsafe fn fn_801fa838() {}
+
+// ---------------------------------------------------------------------------
+// 0x80184AF0 - rebind the layout picture through the +0x28 child
+// ---------------------------------------------------------------------------
+
+/// Rebuilds the `+0x4C` picture binding: calls virtual slot `+0x60`, resolves
+/// the `+0xCE` picture through `0x8017E870`, forwards it to the `+0x28` child's
+/// virtual slot `+0x0C`, runs `0x8017E920`, then hands the `0x801845A0` pair
+/// and four selector words to `0x8017EF70`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80184AF0`.
+/// - Address: `0x80184AF0`, extent `220` bytes, ending at the `bclr 20,0` at
+///   `0x80184BC8`; the preceding word is zero.
+/// - Table: slot `4` of the run at `0x8032B380` (word at `0x8032B390`), role
+///   unknown.
+/// - Observed: the body is gated on `[this+0x28] != 0`; `lwz r12,0(r3)` /
+///   `lwz r12,0x60(r12)` / `bcctr` runs slot `+0x60`; `0x8017E870(this+0xD4,
+///   lbz +0xCE)`; the child at `+0x28` gets slot `+0x0C` with `(r4, r5) =
+///   (result, lbz +0xCE)`; `0x8017E920(result, lbz +0xE5)`; `r30` is
+///   `this+0xD4` when that result is non-zero else `0`; `0x801845A0(this)`
+///   returns two words stored at `r1+8`/`r1+0xC`; `0x8017EF70(r1+8,
+///   this+0x4C, lbz +0xE5, [this+0xE8], r30, lbz +0xCE)`.
+///
+/// # Arguments
+/// * `this` - layout object with the `+0x28` child, `+0x4C` binding,
+///   `+0xCE`/`+0xE5` selectors and the `+0xD4` picture block (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every call, slot and selector is literal; the named picture roles
+/// are inferred from the `+0xD4`/`+0x4C` offsets.
+pub unsafe fn fn_80184af0(this: u32) {
+    if read_u32(this as usize + 0x28) == 0 {
+        return;
+    }
+    let vtable = read_u32(this as usize);
+    let method = read_u32(vtable as usize + 0x60);
+    platform::call1(method as usize, this);
+
+    let selector = read_u8(this as usize + 0xCE) as u32;
+    let picture = platform::call2(0x8017_E870, this.wrapping_add(0xD4), selector);
+    let child = read_u32(this as usize + 0x28);
+    let child_vtable = read_u32(child as usize);
+    let child_method = read_u32(child_vtable as usize + 0x0C);
+    let handle = platform::call3(child_method as usize, child, picture, selector);
+
+    let part = read_u8(this as usize + 0xE5) as u32;
+    platform::call2(0x8017_E920, handle, part);
+
+    let texture = if handle != 0 { this.wrapping_add(0xD4) } else { 0 };
+    let extra = read_u32(this as usize + 0xE8);
+    let pair = platform::guest_fn!(0x8018_45A0, fn(u32) -> u64)(this);
+    let words = GuestLocal::at_frame(8, [(pair >> 32) as u32, pair as u32]);
+    platform::call6(
+        0x8017_EF70,
+        words.as_ptr() as u32,
+        this.wrapping_add(0x4C),
+        part,
+        extra,
+        texture,
+        read_u8(this as usize + 0xCE) as u32,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x801FB84C - notify the 0x803D1798 hook and allocate a 0x110-byte record
+// ---------------------------------------------------------------------------
+
+/// Calls the global hook at `0x803D1798` with `(2, this+8)`, allocates
+/// `0x110` bytes through `0x801F6FB0`, tags the record with `0x207` and runs
+/// its initialiser `0x801FA850`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801FB84C`.
+/// - Address: `0x801FB84C`, extent `80` bytes, ending at the `bclr 20,0` at
+///   `0x801FB898`; the preceding word is the tail `bcctr 20,0` at
+///   `0x801FB848`.
+/// - Table: slot `8` of the run at `0x802F6EF0` (word at `0x802F6F10`), role
+///   unknown.
+/// - Observed: `lis r4,0x803D` / `lwz r12,0x1798(r4)` / `addi r4,r3,8` /
+///   `li r3,2` / `bcctr`; `li r3,0x110` / `bl 0x801F6FB0`; when non-zero,
+///   `li r0,0x207` / `sth r0,0(r3)` / `bl 0x801FA850` with `r3` unchanged.
+///
+/// # Arguments
+/// * `this` - owner whose `+8` block is passed to the hook (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both calls, the `(2, this+8)` argument pair, the size and the
+/// `0x207` tag are literal.
+pub unsafe fn fn_801fb84c(this: u32) {
+    let hook = read_u32(0x803D_1798);
+    platform::call2(hook as usize, 2, this.wrapping_add(8));
+    let record = platform::call1(0x801F_6FB0, 0x110);
+    if record != 0 {
+        write_u16(record as usize, 0x207);
+        platform::call1(0x801F_A850, record);
+    }
+}
 
