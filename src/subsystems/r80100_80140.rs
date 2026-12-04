@@ -2655,3 +2655,330 @@ pub unsafe fn fn_80113940() {}
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
 pub unsafe fn fn_80113ad0() {}
+
+// ===========================================================================
+// Lane P64 - remaining data-referenced standard-prologue starts
+// ===========================================================================
+//
+// Slice `work/phase15/u2/u05.tsv`: seven more candidates fall in this band.
+// Every start was re-read from `work/dol/main.elf` (word 0 is `stwu r1` and
+// the preceding word is `blr`, a branch, `nop` or zero); skipped starts and
+// their reasons are in `work/phase15/lane-P64.md`.
+
+/// Resets five embedded sub-objects unless the state word is `5`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8010D670`; reached from the
+///   data word at `0x803228E4`.
+/// - Address: `0x8010D670`, extent 92 bytes, ending at the `bclr 20,0` at
+///   `0x8010D6CC`; the next prologue starts at `0x8010D6D0`.
+/// - Table: slot `9` of the run at `0x803228C0` (word at `0x803228E4`), role
+///   unknown.
+/// - Observed: `stwu r1,-0x10`; `mflr`; `r31 = r3`; if
+///   `lwz 0xB68(r3) != 5` then five calls with `r3 = this + 0x74`,
+///   `+0x260`, `+0x44C`, `+0x638`, `+0x8DC`; always returns `1`.
+///
+/// # Arguments
+/// * `this` - object whose five sub-objects are reset (`r3`).
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// medium - the state compare, all five offsets and both calls are literal;
+/// the callees are unnamed reset routines chosen by their member offsets.
+pub unsafe fn fn_8010d670(this: u32) -> u32 {
+    if platform::read_u32((this + 0xB68) as usize) != 5 {
+        platform::call1(0x8001_9DE0, this + 0x74);
+        platform::call1(0x8001_90F0, this + 0x260);
+        platform::call1(0x8001_AB00, this + 0x44C);
+        platform::call1(0x8001_62C0, this + 0x638);
+        platform::call1(0x8001_7440, this + 0x8DC);
+    }
+    1
+}
+
+/// Forwards both register arguments to the member descriptor at `interface + 0x24`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8010E7A0`; reached from the
+///   data word at `0x80322CC4`.
+/// - Address: `0x8010E7A0`, extent 44 bytes, ending at the `bclr 20,0` at
+///   `0x8010E7CC`; the `+0x18` sibling starts at `0x8010E7D0`.
+/// - Table: slot `10` of the run at `0x80322C9C` (word at `0x80322CC4`), role
+///   unknown.
+/// - Observed: `mr r5,r3` keeps the descriptor object, `mr r3,r4` makes the
+///   second argument the receiver, `addi r12,r5,0x24` loads the descriptor and
+///   `bl 0x802DCBFC` dispatches it; `ori r0,r0,0` is a nop.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read (`r3`).
+/// * `object` - receiver forwarded in `r3`/`r4` (`r4`).
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Confidence
+/// high - the register moves and descriptor offset are the whole body.
+pub unsafe fn fn_8010e7a0(interface: u32, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface as usize, object, 0x24)
+}
+
+/// Compares the tails of two `:`-separated strings and returns `1` on a match.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801149A0`; reached from the
+///   data word at `0x80323800`.
+/// - Address: `0x801149A0`, extent 132 bytes, ending at the `bclr 20,0` at
+///   `0x80114A24`; the following words are zero.
+/// - Table: slot `5` of the run at `0x803237EC` (word at `0x80323800`), role
+///   unknown.
+/// - Observed: `bl 0x802E1C40(text, 0x3A)`, virtual `+0x20` on `this`, a
+///   second `0x802E1C40`, then `bl 0x802E1AB4(result + 1, key)`; returns `1`
+///   when that byte compare is zero, otherwise `0`.
+///
+/// # Arguments
+/// * `this` - object whose virtual `+0x20` slot is called (`r3`).
+/// * `text` - first key string (`r4`).
+///
+/// # Returns
+/// `1` when the two tails match, otherwise `0`.
+///
+/// # Confidence
+/// medium - the listing is the same `0x3A`-key shape as its neighbours.
+pub unsafe fn fn_801149a0(this: u32, text: u32) -> u32 {
+    let mut key = text;
+    let colon = platform::call2(0x802E_1C40, key, 0x3A);
+    if colon != 0 {
+        key = colon.wrapping_add(1);
+    }
+    let second = crate::game::bases::vmethod0(this as usize, 0x20);
+    let colon = platform::call2(0x802E_1C40, second, 0x3A);
+    let found = platform::call2(0x802E_1AB4, colon.wrapping_add(1), key);
+    if found == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+/// Runs a 3x9 field walk and one extra conditional visit.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80115E20`; reached from the
+///   data word at `0x80323B6C`.
+/// - Address: `0x80115E20`, extent 144 bytes, ending at the `bclr 20,0` at
+///   `0x80115EB0`; the following words are zero.
+/// - Table: slot `9` of the run at `0x80323B48` (word at `0x80323B6C`), role
+///   unknown.
+/// - Observed: `stwu r1,-0x20`; `bl 0x80118760`; a three-iteration outer loop
+///   over a `0x24`-byte stride and a nine-iteration inner loop over a 4-byte
+///   stride loads `r4 = this + j*0x24 + i*4 + 0x3C4` and calls
+///   `0x80116050(this, r4)`; afterwards `r4 = this + 0x430` is visited when
+///   non-zero and `*(r4 + 0x14) != 0`; returns `1`.
+///
+/// # Arguments
+/// * `this` - owner of the field array (`r3`).
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// medium - all strides, bounds and the extra visit are literal; what the
+/// array elements are is inferred from the per-element call.
+pub unsafe fn fn_80115e20(this: u32) -> u32 {
+    platform::call0(0x8011_8760);
+    for outer in 0..3u32 {
+        for inner in 0..9u32 {
+            let slot = platform::read_u32(
+                (this + 0x3C4 + outer.wrapping_mul(0x24) + inner.wrapping_mul(4)) as usize,
+            );
+            platform::call2(0x8011_6050, this, slot);
+        }
+    }
+    let extra = platform::read_u32((this + 0x430) as usize);
+    if extra != 0 && platform::read_u8((extra + 0x14) as usize) != 0 {
+        platform::call2(0x8011_6050, this, extra);
+    }
+    1
+}
+
+/// Tears down the embedded `0x498`/`0x438` members and optionally frees `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8011A2E0`; reached from the
+///   data word at `0x80323B88`.
+/// - Address: `0x8011A2E0`, extent 152 bytes, ending at the `bclr 20,0` at
+///   `0x8011A378`; the following words are zero.
+/// - Table: slot `16` of the run at `0x80323B48` (word at `0x80323B88`), role
+///   unknown.
+/// - Observed: `stwu r1,-0x20`; null gate on `r3`; two
+///   `bl 0x802DCA98(ptr, 0x8000FBF0, 0xC, 6)` calls on `this + 0x498` and
+///   `this + 0x438`; `bl 0x80069060(this + 0x39C, -1)`;
+///   `bl 0x800642B0(this, 0)`; a positive `r4` runs
+///   `bl 0x80162920(this)`; returns `this`.
+///
+/// # Arguments
+/// * `this` - object to tear down, or zero to return immediately (`r3`).
+/// * `deleting` - positive to free the allocation (`r4`).
+///
+/// # Returns
+/// `this`.
+///
+/// # Confidence
+/// medium - all offsets, constants and guards are literal; the first two
+/// calls are inferred to destroy the embedded members from their pointer
+/// arguments.
+pub unsafe fn fn_8011a2e0(this: u32, deleting: i32) -> u32 {
+    if this != 0 {
+        platform::call4(0x802D_CA98, this + 0x498, 0x8000_FBF0, 0x0C, 6);
+        platform::call4(0x802D_CA98, this + 0x438, 0x8000_FBF0, 0x0C, 6);
+        platform::call2(0x8006_9060, this + 0x39C, 0xFFFF_FFFF);
+        platform::call2(0x8006_42B0, this, 0);
+        if deleting > 0 {
+            platform::call1(0x8016_2920, this);
+        }
+    }
+    this
+}
+
+/// Advances two clamped float accumulators and publishes them to a child.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8011D720`; reached from the
+///   data word at `0x802F4CE0`.
+/// - Address: `0x8011D720`, extent 184 bytes, ending at the `bclr 20,0` at
+///   `0x8011D7D8`; the following words are zero.
+/// - Table: slot `0` of the run at `0x802F4CE0` (word at `0x802F4CE0`), role
+///   unknown.
+/// - Observed: `stwu r1,-0x10`; `r31 = r3`; for each of the two axes, the
+///   field at `+0x544`/`+0x548` is advanced by the delta at `+0x54C`/`+0x550`,
+///   clamped to `1.0` when it is `>= 0.5 * field(+0x5B4/+0x5B8) - 1.0`, then
+///   four `bl` calls on `this + 0x460` with `-x`, `0.5*max_y + y`, `x` and
+///   `0.5*max_y - y` in `f1`.
+///
+/// # Arguments
+/// * `this` - object holding the two accumulators and their bounds (`r3`).
+///
+/// # Returns
+/// Nothing; `r3` after the last call is not the body's result.
+///
+/// # Confidence
+/// medium - every load, single-precision op and call is literal; the four
+/// callees are unnamed setters on the child at `+0x460`.
+pub unsafe fn fn_8011d720(this: u32) {
+    let max_x = platform::read_f32((this + 0x5B4) as usize);
+    let mut x = platform::read_f32((this + 0x544) as usize);
+    x += platform::read_f32((this + 0x54C) as usize);
+    let limit_x = 0.5f32 * max_x - 1.0;
+    platform::write_f32((this + 0x544) as usize, x);
+    if x >= limit_x {
+        x = 1.0;
+        platform::write_f32((this + 0x544) as usize, x);
+    }
+
+    let max_y = platform::read_f32((this + 0x5B8) as usize);
+    let mut y = platform::read_f32((this + 0x548) as usize);
+    y += platform::read_f32((this + 0x550) as usize);
+    let limit_y = 0.5f32 * max_y - 1.0;
+    platform::write_f32((this + 0x548) as usize, y);
+    if y >= limit_y {
+        y = 1.0;
+        platform::write_f32((this + 0x548) as usize, y);
+    }
+
+    let child = this + 0x460;
+    let half_y = 0.5f32 * max_y;
+    unsafe fn set_f32(addr: usize, child: u32, value: f32) {
+        let call = crate::platform::guest_fn!(addr, fn(u32, f32));
+        call(child, value);
+    }
+    set_f32(0x8007_FCE0, child, -x);
+    set_f32(0x8007_FD10, child, half_y + y);
+    set_f32(0x8007_FD40, child, x);
+    set_f32(0x8007_FD60, child, half_y - y);
+}
+
+/// Compares the tails of two `:`-separated strings and returns `1` on a match.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80123190`; reached from the
+///   data word at `0x803246BC`.
+/// - Address: `0x80123190`, extent 132 bytes, ending at the `bclr 20,0` at
+///   `0x80123214`; the following words are zero.
+/// - Table: slot `5` of the run at `0x803246A8` (word at `0x803246BC`), role
+///   unknown.
+/// - Observed: `bl 0x802E1C40(text, 0x3A)`, virtual `+0x20` on `this`, a
+///   second `0x802E1C40`, then `bl 0x802E1AB4(result + 1, key)`; returns `1`
+///   when that byte compare is zero, otherwise `0`.
+///
+/// # Arguments
+/// * `this` - object whose virtual `+0x20` slot is called (`r3`).
+/// * `text` - first key string (`r4`).
+///
+/// # Returns
+/// `1` when the two tails match, otherwise `0`.
+///
+/// # Confidence
+/// medium - the listing is the same `0x3A`-key shape as its neighbours.
+pub unsafe fn fn_80123190(this: u32, text: u32) -> u32 {
+    let mut key = text;
+    let colon = platform::call2(0x802E_1C40, key, 0x3A);
+    if colon != 0 {
+        key = colon.wrapping_add(1);
+    }
+    let second = crate::game::bases::vmethod0(this as usize, 0x20);
+    let colon = platform::call2(0x802E_1C40, second, 0x3A);
+    let found = platform::call2(0x802E_1AB4, colon.wrapping_add(1), key);
+    if found == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80124AE0 - compare the tails of two ':'-separated paths
+// ---------------------------------------------------------------------------
+
+/// Compares the tails of two `:`-separated paths and returns `1` on a match.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80124AE0`; reached from the
+///   data word at `0x803249C4`.
+/// - Address: `0x80124AE0`, extent 136 bytes, ending at the `bclr 20,0` at
+///   `0x80124B64`; the following two words are zero.
+/// - Table: slot `5` of the run at `0x803249B0` (word at `0x803249C4`), role
+///   unknown.
+/// - Observed: `mr r31,r4` keeps the candidate path; `li r4,58` +
+///   `bl 0x802E1C40` find its last `:` and a non-zero result moves `r31` past
+///   it; `lwz r12,0(r30)` / `lwz r12,0x20(r12)` / `bcctr` call virtual slot
+///   `+0x20` on `this`; that result is searched for `:` again, then
+///   `addi r3,r3,1`, `mr r4,r31` and `bl 0x802E1AB4` compare the tails; the
+///   body returns `1` when the compare is zero and `0` otherwise.
+///
+/// # Arguments
+/// * `this` - object whose virtual `+0x20` slot returns its path (r3).
+/// * `path` - candidate path string (r4).
+///
+/// # Returns
+/// `1` when both tails are equal, otherwise `0`.
+///
+/// # Confidence
+/// high - the same instruction sequence is already transcribed as
+/// `fn_80115970` and `fn_80123190`; every branch and call is literal.
+pub unsafe fn fn_80124ae0(this: u32, path: u32) -> u32 {
+    let mut key = path;
+    let colon = platform::call2(0x802E_1C40, key, 0x3A);
+    if colon != 0 {
+        key = colon.wrapping_add(1);
+    }
+    let second = crate::game::bases::vmethod0(this as usize, 0x20);
+    let colon = platform::call2(0x802E_1C40, second, 0x3A);
+    let found = platform::call2(0x802E_1AB4, colon.wrapping_add(1), key);
+    if found == 0 {
+        1
+    } else {
+        0
+    }
+}
