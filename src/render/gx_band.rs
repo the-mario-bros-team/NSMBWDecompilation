@@ -16433,7 +16433,9 @@ pub unsafe fn fn_80282040(x: f32, y: f32, _param_3: u32, out_a: usize, out_b: us
             write_f32(out_b, -0.12 + (1.12 * x));
         } else {
             write_f32(out_a, (0.85 + 0.15 * (-d / x)) * limit);
-            write_f32(out_b, (-0.12 + (2.0 * d)) + (0.88 * x));
+            // observed 0x802820f4/0x802820fc: `2*d + 0.88*x` first, then
+            // `-0.12 +` that sum (not `(-0.12 + 2*d) + 0.88*x`).
+            write_f32(out_b, -0.12 + ((2.0 * d) + (0.88 * x)));
         }
     } else if 0.0 < d {
         write_f32(out_a, 0.5 * x);
@@ -17382,7 +17384,9 @@ pub unsafe fn fn_802a0660(src: usize, dst: usize) -> usize {
     if zero != offset {
         let mut projection = crate::platform::GuestLocal::new( [0u32; 7]);
         call1(FN_801C9900, projection.as_mut_ptr() as u32);
-        match projection[0] as i32 {
+        // observed 0x802A06F4: `lfs f0,0x14(r1)` + `fctiwz`, i.e. the mode is
+        // the float word truncated to an int, not its bit pattern.
+        match f32::from_bits(projection[0]) as i32 {
             0 => {
                 let mut direction = crate::platform::GuestLocal::new( [0f32; 3]);
                 call3(
@@ -17398,7 +17402,9 @@ pub unsafe fn fn_802a0660(src: usize, dst: usize) -> usize {
                 );
                 if degenerate == 0 {
                     write_f32(dst + 0x2c, read_f32(dst + 0x2c) + offset);
-                } else if direction[2] < zero {
+                } else if !(direction[2] >= zero) {
+                    // observed 0x802A0750: `cror 2,1,2` + `bne` takes this arm
+                    // for a negative or unordered component.
                     write_f32(dst + 0x0c, read_f32(dst + 0x0c) - direction[0] * offset);
                     write_f32(dst + 0x1c, read_f32(dst + 0x1c) - direction[1] * offset);
                     write_f32(dst + 0x2c, read_f32(dst + 0x2c) - direction[2] * offset);
@@ -26520,8 +26526,8 @@ unsafe fn sincos_table(angle: f32) -> (f32, f32) {
 
     // `ps_madds0`: fused per lane, one rounding (the product of two singles is
     // exact in `f64`).
-    let mut sin = ((sin1 as f64) * (frac as f64) + sin0 as f64) as f32;
-    let cos = ((cos1 as f64) * (frac as f64) + cos0 as f64) as f32;
+    let mut sin = platform::fmadds(sin1 as f64, frac as f64, sin0 as f64);
+    let cos = platform::fmadds(cos1 as f64, frac as f64, cos0 as f64);
     if signed < 0.0 {
         // observed: `ps_neg` + `ps_merge01` keep the cosine and flip the sine.
         sin = -sin;
@@ -28012,8 +28018,8 @@ unsafe fn band_table_sincos(units: f32) -> (f32, f32) {
     let frac = units - whole as f32;
     let row = 0x802F_74A0 + ((whole & 0xff) as usize) * 0x10;
     // `ps_madds0`/`ps_madds1`: fused, one rounding.
-    let sin = ((read_f32(row + 0x08) as f64) * (frac as f64) + read_f32(row) as f64) as f32;
-    let cos = ((read_f32(row + 0x0c) as f64) * (frac as f64) + read_f32(row + 0x04) as f64) as f32;
+    let sin = platform::fmadds(read_f32(row + 0x08) as f64, frac as f64, read_f32(row) as f64);
+    let cos = platform::fmadds(read_f32(row + 0x0c) as f64, frac as f64, read_f32(row + 0x04) as f64);
     (sin, cos)
 }
 
@@ -28098,8 +28104,8 @@ pub unsafe fn fn_80296260(angles: usize, out: usize) -> usize {
     let negated_z = (scaled_z_pair.0, -scaled_z_pair.1);
     // `ps_madds0 f2, merged_z, scaled_y_pair, negated_z`.
     // Fused, one rounding per lane.
-    let first = ((merged_z.0 as f64) * (scaled_y_pair.0 as f64) + negated_z.0 as f64) as f32;
-    let second = ((merged_z.1 as f64) * (scaled_y_pair.0 as f64) + negated_z.1 as f64) as f32;
+    let first = platform::fmadds(merged_z.0 as f64, scaled_y_pair.0 as f64, negated_z.0 as f64);
+    let second = platform::fmadds(merged_z.1 as f64, scaled_y_pair.0 as f64, negated_z.1 as f64);
 
     write_f32(out, first);
     write_f32(out + 0x04, second);
@@ -28219,8 +28225,8 @@ pub unsafe fn fn_802963b0(angle_0: f32, angle_1: f32, angle_2: f32, out: usize) 
     // `ps_madds0 f6, f6, f1, f8`, then `ps_neg f2, f2`.
     // Fused, one rounding per lane.
     let f6 = (
-        ((f6.0 as f64) * (f1.0 as f64) + f8.0 as f64) as f32,
-        ((f6.1 as f64) * (f1.0 as f64) + f8.1 as f64) as f32,
+        platform::fmadds(f6.0 as f64, f1.0 as f64, f8.0 as f64),
+        platform::fmadds(f6.1 as f64, f1.0 as f64, f8.1 as f64),
     );
     let f2b = (-f2b.0, -f2b.1);
     write_f32(out + 0x04, f6.0);

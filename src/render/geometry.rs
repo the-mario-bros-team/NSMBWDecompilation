@@ -2615,9 +2615,9 @@ pub unsafe fn fn_8000d820(this: usize, angle: u16, scale: f32) {
 /// * `translate` - `f1`, the `z` translation handed to `0x801C0C10`.
 /// * `flag` - `r3`, selects the degenerate (`0`) or half-scale (`1`) path.
 /// * `uv_flag` - `r4`, enables the extra `0xD` GX state pair when non-zero.
-/// * `scale` - `r5`, pointer to the two scale floats that multiply the global
+/// * `scale` - `r5`, pointer to the 2-float translation applied last.
+/// * `offset` - `r6`, pointer to the two scale floats that multiply the global
 ///   object's `u16` fields.
-/// * `offset` - `r6`, pointer to the 2-float translation applied last.
 ///
 /// # Returns
 /// Nothing.
@@ -2699,10 +2699,10 @@ pub unsafe fn fn_8000e910(
     platform::call1(FN_802D0F40, desc_ptr as u32);
 
     // observed 0x8000EAA0..0x8000EB10: `(u16)` of the two float fields at
-    // `global+8` / `global+0xC`, scaled by `scale[0]` / `scale[1]` (r5/r30).
-    let x = read_f32(scale)
+    // `global+8` / `global+0xC`, scaled by `offset[0]` / `offset[1]` (r6/r30).
+    let x = read_f32(offset)
         * ((read_f32(global + 0x08) as i32) as u16 as f32);
-    let y = read_f32(scale + 4)
+    let y = read_f32(offset + 4)
         * ((read_f32(global + 0x0C) as i32) as u16 as f32);
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -2750,12 +2750,12 @@ pub unsafe fn fn_8000e910(
         matrix_ptr,
     );
 
-    // observed 0x8000EB94..0x8000EBB0: apply the caller's 2-float offset (r6)
+    // observed 0x8000EB94..0x8000EBB0: apply the caller's 2-float offset (r5)
     // and load the finished matrix.
     call_f64x3_ptr2(
         FN_801C0C10,
-        read_f32(offset) as f64,
-        read_f32(offset + 4) as f64,
+        read_f32(scale) as f64,
+        read_f32(scale + 4) as f64,
         0.0,
         matrix_ptr,
         matrix_ptr,
