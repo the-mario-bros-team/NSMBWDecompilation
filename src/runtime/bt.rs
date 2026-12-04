@@ -8598,8 +8598,8 @@ pub unsafe fn fn_802037b4(callback: u32) -> u32 {
 /// # Confidence
 /// medium - the structure is exact, but the first call's meaning is inferred
 /// from the helper's own body.
-// observed 0x802037EC `mr r28,r4` (the packet size comes from param 2) and
-// 0x80203884 `mr r4,r27` / `mr r5,r28` (param 1 is the opcode).
+/// `0x802037EC mr r28,r4` (the packet size comes from param 2) and
+/// `0x80203884 mr r4,r27` / `mr r5,r28` (param 1 is the opcode).
 pub unsafe fn fn_802037cc(opcode: u32, len: u32, params: usize, callback: u32) -> u32 {
     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
         platform::call4(LOG_3, 0xD0003, S_BTM_VENDOR_COMMAND, opcode, len);
