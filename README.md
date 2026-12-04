@@ -15,7 +15,7 @@ Estimated time remaining: ~3-9 months (plan pace) | ~1-3 months (current pace)
 Last updated: 2026-12-03 (refreshed every other active day)
 
 Key Milestones
-  Functions transcribed  [██████████████████░░]  94.0%  (21,351 / 22,709 incl. untabled; 99.99% of tabled)
+  Functions transcribed  [██████████████████░░]  94.8%  (21,528 / 22,709 incl. untabled; 99.99% of tabled)
   Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated; 98/98 1-1 hashes)
 
 Per-Phase Progress
