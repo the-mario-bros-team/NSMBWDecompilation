@@ -86,6 +86,14 @@
 //! `blr` leaves (`.text` starts, not pointer-table targets). The rest of that
 //! slice is loop-exit returns, switch arms or a 1,212-byte body; see
 //! `work/phase15/lane-P57.md`.
+//!
+//! Lane P86 transcribed six unreferenced `.text` starts from the leftovers
+//! pool `work/phase15/v2/v16.tsv`: three descendants of the `0x802A62xx`
+//! direction ladder (`fn_8029f1a0`, `fn_802a5cb0`, `fn_802a5f30`) and three
+//! entry-state bodies of the `+0xB58` record arrays (`fn_8027dec0`,
+//! `fn_8027e3b0`, `fn_80284c80`). The five v16 entries already staged by lane
+//! P57 are not repeated; the rest are interior returns, default switch arms or
+//! alignment fillers. See `work/phase15/lane-P86.md`.
 
 use crate::platform::{
     self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u32, GuestLocal,
@@ -6812,3 +6820,629 @@ const SDA2_802BF9D0_TWO: usize = 0x8042_F1DC;
 const SDA2_802BF9D0_HALF: usize = 0x8042_F1D0;
 /// `0x801C9840` - submits the built matrix (see [`fn_802bf9d0`]).
 const FN_801C9840: usize = 0x801C_9840;
+
+// ===========================================================================
+// Lane P86 (work/phase15/v2/v16.tsv) - unreferenced `.text` starts in
+// `0x8027DEC0..0x802A5F30` that no data word names
+// ===========================================================================
+//
+// The six bodies below are the leftovers of slices r22/r23 (`v16.tsv` is the
+// later re-scan of that pool): three descendants of the `0x802A62xx`
+// normalise ladder and three state/teardown bodies of the `+0xB58` record
+// arrays. Every start is preceded by a `blr`, an unconditional branch or zero
+// words. The interior returns, default switch arms and alignment fillers of
+// the same slice are listed with their preceding branches in
+// `work/phase15/lane-P86.md`; the five starts already staged by lane P57
+// (`0x802A6200`, `0x802AABB0`, `0x802AACD0`, `0x802AAF50`, `0x802AB220`) are
+// not repeated here.
+
+/// `r2 - 0x4088` -> `0x8042EFF8`: the `1.1920929e-7` squared-length window used
+/// by the `0x802A5Cxx`/`0x802A5Fxx` pair.
+const VEC_EPSILON_5C_SDA: usize = 0x8042_EFF8;
+/// `r2 - 0x412C` -> `0x8042EF54`: the same `1.1920929e-7` value from the other
+/// small-data cell, compared by `0x8029F1A0`.
+const VEC_EPSILON_F1_SDA: usize = 0x8042_EF54;
+/// `r13 - 0x4A60` -> `0x8042AC20`: the block marker the vtable `+8` list walk
+/// of the two `+0x808` bodies stops at.
+const SDA1_LIST_MARKER: usize = 0x8042_AC20;
+/// `0x8027B5F0` - the manager accessor whose `+0x354` word is the mutex.
+const FN_8027B5F0_MANAGER: usize = 0x8027_B5F0;
+/// `0x801B2E60` - takes the mutex at `manager+0x354`.
+const FN_801B2E60_LOCK: usize = 0x801B_2E60;
+/// `0x801B2F40` - releases the mutex at `manager+0x354`.
+const FN_801B2F40_UNLOCK: usize = 0x801B_2F40;
+
+/// Walks the descriptor-strided node chain rooted at `node`.
+///
+/// Each step reloads the stride halfword at `descriptor+0x42` and reads the
+/// link word at `node + stride + word_offset`; the walk stops at null or at a
+/// node whose `+0x0C` word is `1`.
+///
+/// # Safety
+/// The chain must be null-terminated and every reached node readable through
+/// `+0x0C`; `descriptor` readable through `+0x42`.
+unsafe fn walk_state_one(descriptor: usize, mut node: usize, word_offset: usize) -> usize {
+    while node != 0 && read_u32(node + 0x0c) != 1 {
+        let step = read_u16(descriptor + 0x42) as usize;
+        node = read_u32(node.wrapping_add(step).wrapping_add(word_offset)) as usize;
+    }
+    node
+}
+
+/// Builds `normalise(first) - normalise(second)` at `out` for the two
+/// `stwu`-framed starts that subtract the same `points` triple from both
+/// descriptor-strided nodes.
+///
+/// # Safety
+/// `out` writable for 12 bytes; `owner` readable at `+0` and `+0x98..+0xA0`;
+/// `points` readable through `+0xB4`; both chains null-terminated.
+unsafe fn descendant_direction(out: usize, owner: usize, points: usize, epsilon: usize) {
+    let descriptor = read_u32(owner) as usize;
+    let stride = read_u16(descriptor + 0x42) as usize;
+    let first = walk_state_one(
+        descriptor,
+        read_u32(points.wrapping_add(stride)) as usize,
+        0,
+    );
+    let second = walk_state_one(
+        descriptor,
+        read_u32(points.wrapping_add(stride).wrapping_add(4)) as usize,
+        4,
+    );
+
+    let mut from_first = [0.0f32; 3];
+    if first != 0 {
+        from_first = [
+            read_f32(first + 0xac) - read_f32(points + 0xac),
+            read_f32(first + 0xb0) - read_f32(points + 0xb0),
+            read_f32(first + 0xb4) - read_f32(points + 0xb4),
+        ];
+        vector_normalize3(&mut from_first, read_f32(epsilon), [0.0; 3]);
+    }
+
+    let mut from_second = [0.0f32; 3];
+    if second != 0 {
+        from_second = [
+            read_f32(second + 0xac) - read_f32(points + 0xac),
+            read_f32(second + 0xb0) - read_f32(points + 0xb0),
+            read_f32(second + 0xb4) - read_f32(points + 0xb4),
+        ];
+        vector_normalize3(&mut from_second, read_f32(epsilon), [0.0; 3]);
+    }
+
+    let mut direction = [
+        from_first[0] - from_second[0],
+        from_first[1] - from_second[1],
+        from_first[2] - from_second[2],
+    ];
+    vector_normalize3(
+        &mut direction,
+        read_f32(epsilon),
+        [
+            read_f32(owner + 0x98),
+            read_f32(owner + 0x9c),
+            read_f32(owner + 0xa0),
+        ],
+    );
+    write_f32(out, direction[0]);
+    write_f32(out + 0x04, direction[1]);
+    write_f32(out + 0x08, direction[2]);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8029F1A0 - normalise the difference of two descendant directions
+// ---------------------------------------------------------------------------
+
+/// Difference of two normalised descendant directions of `points`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8029F1A0`.
+/// - Address: `0x8029F1A0`, extent `628` bytes, ending at the `bclr 20,0` at
+///   `0x8029F414`; two zero words separate it from `0x8029F420`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `work/phase15/v2/v16.tsv` (slice r22 leftover).
+/// - Observed: `lwz r6,0(r4)` / `lhz r0,0x42(r6)` roots two walks from
+///   `points+stride` (link word at `node+stride`) and `points+stride+4`
+///   (link word at `node+stride+4`), both stopping at a node whose `+0x0C`
+///   word is `1`. Each non-null node subtracts `points+0xAC..+0xB4` from its
+///   own `+0xAC..+0xB4`; a null node leaves that triple zero. The two vectors
+///   are normalised (`ps_mul`/`ps_madd`/`ps_sum0`, window `1.1920929e-7` from
+///   `0x8042EF54`, `bl 0x80237BA0`), their difference is normalised again,
+///   and below the window `owner+0x98..+0xA0` is copied instead.
+///
+/// # Arguments
+/// * `out` - three-float destination (`r3`/`r30`).
+/// * `owner` - descriptor holder and final fallback source (`r4`/`r31`).
+/// * `points` - subtracted triple and both walk roots (`r5`/`r27`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `out` writable for 12 bytes; `owner` readable at `+0` and `+0x98..+0xA0`;
+/// `points` readable through `+0xB4`; both node chains null-terminated.
+///
+/// # Confidence
+/// medium - both walks, the two subtract arms, the epsilon and the normalise
+/// ladder are literal; the object roles are inferred from the offsets.
+pub unsafe fn fn_8029f1a0(out: usize, owner: usize, points: usize) {
+    descendant_direction(out, owner, points, VEC_EPSILON_F1_SDA);
+}
+
+// ---------------------------------------------------------------------------
+// 0x802A5CB0 - the same pair of descendant directions, second constant cell
+// ---------------------------------------------------------------------------
+
+/// Byte-equivalent twin of [`fn_8029f1a0`] using `0x8042EFF8`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A5CB0`.
+/// - Address: `0x802A5CB0`, extent `628` bytes, ending at the `bclr 20,0` at
+///   `0x802A5F24`; two zero words precede `0x802A5F30`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `work/phase15/v2/v16.tsv` (slice r22 leftover).
+/// - Observed: every instruction matches [`fn_8029f1a0`] apart from the two
+///   small-data cells: the zero seed is `0x8042F000` and the epsilon is
+///   `0x8042EFF8` (both `0.0` and `1.1920929e-7`).
+///
+/// # Arguments
+/// * `out` - three-float destination (`r3`/`r30`).
+/// * `owner` - descriptor holder and final fallback source (`r4`/`r31`).
+/// * `points` - subtracted triple and both walk roots (`r5`/`r27`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// Same as [`fn_8029f1a0`].
+///
+/// # Confidence
+/// medium - instruction-for-instruction equal to [`fn_8029f1a0`]; only the
+/// constant cells differ.
+pub unsafe fn fn_802a5cb0(out: usize, owner: usize, points: usize) {
+    descendant_direction(out, owner, points, VEC_EPSILON_5C_SDA);
+}
+
+// ---------------------------------------------------------------------------
+// 0x802A5F30 - descendant direction with descriptor fallback roots
+// ---------------------------------------------------------------------------
+
+/// Difference of two normalised descendant directions, with `+0x3C`/`+0x38`
+/// fallback roots when a walk comes back null.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A5F30`.
+/// - Address: `0x802A5F30`, extent `708` bytes, ending at the `bclr 20,0` at
+///   `0x802A61F4`; two zero words precede `0x802A6200`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `work/phase15/v2/v16.tsv` (slice r22 leftover).
+/// - Observed: the first walk starts at `points+stride` (link word at
+///   `node+stride`); when it returns null it restarts at
+///   `*(descriptor+0x3C)` with the same links. The second starts at
+///   `points+stride+4` (link word at `node+stride+4`) and its null fallback is
+///   `*(descriptor+0x38)`. Both nodes are subtracted from the `points` triple,
+///   normalised with a zero fallback and differenced; the result is normalised
+///   against `0x8042EFF8` (`1.1920929e-7`) with `owner+0x98..+0xA0` as the
+///   final fallback. Unlike the `0x802A5CB0` pair there is no null test before
+///   either `+0xAC` read.
+///
+/// # Arguments
+/// * `out` - three-float destination (`r3`/`r29`).
+/// * `owner` - descriptor holder and final fallback source (`r4`/`r30`).
+/// * `points` - subtracted triple and both walk roots (`r5`/`r31`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `out` writable for 12 bytes; `owner` readable at `+0` and `+0x98..+0xA0`;
+/// `points` readable through `+0xB4`; both chains null-terminated and the
+/// `+0x3C`/`+0x38` fallback roots non-null (the original dereferences the
+/// result without a guard).
+///
+/// # Confidence
+/// medium - the walks, the fallback roots, the subtract arms and the
+/// normalise ladder are literal; the object roles are inferred from offsets.
+pub unsafe fn fn_802a5f30(out: usize, owner: usize, points: usize) {
+    let descriptor = read_u32(owner) as usize;
+    let stride = read_u16(descriptor + 0x42) as usize;
+
+    let mut first = walk_state_one(
+        descriptor,
+        read_u32(points.wrapping_add(stride)) as usize,
+        0,
+    );
+    if first == 0 {
+        first = walk_state_one(descriptor, read_u32(descriptor + 0x3c) as usize, 0);
+    }
+    let mut second = walk_state_one(
+        descriptor,
+        read_u32(points.wrapping_add(stride).wrapping_add(4)) as usize,
+        4,
+    );
+    if second == 0 {
+        second = walk_state_one(descriptor, read_u32(descriptor + 0x38) as usize, 4);
+    }
+
+    let mut from_first = [
+        read_f32(first + 0xac) - read_f32(points + 0xac),
+        read_f32(first + 0xb0) - read_f32(points + 0xb0),
+        read_f32(first + 0xb4) - read_f32(points + 0xb4),
+    ];
+    vector_normalize3(
+        &mut from_first,
+        read_f32(VEC_EPSILON_5C_SDA),
+        [0.0; 3],
+    );
+
+    let mut from_second = [
+        read_f32(second + 0xac) - read_f32(points + 0xac),
+        read_f32(second + 0xb0) - read_f32(points + 0xb0),
+        read_f32(second + 0xb4) - read_f32(points + 0xb4),
+    ];
+    vector_normalize3(
+        &mut from_second,
+        read_f32(VEC_EPSILON_5C_SDA),
+        [0.0; 3],
+    );
+
+    let mut direction = [
+        from_first[0] - from_second[0],
+        from_first[1] - from_second[1],
+        from_first[2] - from_second[2],
+    ];
+    vector_normalize3(
+        &mut direction,
+        read_f32(VEC_EPSILON_5C_SDA),
+        [
+            read_f32(owner + 0x98),
+            read_f32(owner + 0x9c),
+            read_f32(owner + 0xa0),
+        ],
+    );
+    write_f32(out, direction[0]);
+    write_f32(out + 0x04, direction[1]);
+    write_f32(out + 0x08, direction[2]);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8027DEC0 - entry state update and per-record dispatch
+// ---------------------------------------------------------------------------
+
+/// Runs the `+0x101`/`+0x102`/`+0x109` entry states and then dispatches every
+/// record of the `+0xB58` array through `0x8027E080`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8027DEC0`.
+/// - Address: `0x8027DEC0`, extent `436` bytes, ending at the `bclr 20,0` at
+///   `0x8027E074`; two zero words precede `0x8027E080`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `work/phase15/v2/v16.tsv` (slice r22 leftover).
+/// - Observed: `+0x101` and the `+0x104`/`+0x105` pair gate a virtual call
+///   through `[this]+0x10`; `+0x102` walks `+0x80C` records at `+0xB58` stride
+///   `0x38` and calls the same slot when a record's first byte is set and its
+///   `+0x04` word is zero. `+0x109` with `+0x174 == 0` reads `+0x808`, calls the
+///   vtable `+8` slot, walks the returned list looking for the `0x8042AC20`
+///   marker, and on a hit passes the object to `0x801CEF60`; a non-zero result
+///   clears `+0x109` and calls `0x8027ED20`. `+0x106` is then cleared, and the
+///   `+0x80C` count drives `0x8027E080(this, +0xB58 + i*0x38)`.
+///
+/// # Arguments
+/// * `this` - entry object (`r3`/`r31`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live entry; the `+0x808` object's vtable `+8` slot must
+/// return a null-terminated list, and every `+0xB58` record reachable for the
+/// `+0x80C` count must be readable at `+0` and `+0x04`.
+///
+/// # Confidence
+/// medium - every byte gate, loop bound, vtable slot and call target is
+/// literal; the record and list roles are inferred from the offsets.
+pub unsafe fn fn_8027dec0(this: usize) {
+    if read_u8(this + 0x101) != 0 {
+        return;
+    }
+
+    if read_u8(this + 0x104) != 0 && read_u8(this + 0x105) == 0 {
+        let vtable = read_u32(this) as usize;
+        platform::call1(read_u32(vtable + 0x10) as usize, this as u32);
+        return;
+    }
+
+    if read_u8(this + 0x102) != 0 {
+        let mut remaining = read_u32(this + 0x80c) as i32;
+        let mut record = this + 0xb58;
+        while remaining > 0 {
+            if read_u8(record) != 0 && read_u32(record + 0x04) == 0 {
+                let vtable = read_u32(this) as usize;
+                platform::call1(read_u32(vtable + 0x10) as usize, this as u32);
+                return;
+            }
+            record += 0x38;
+            remaining -= 1;
+        }
+    }
+
+    if read_u8(this + 0x109) != 0 && read_u32(this + 0x174) == 0 {
+        let mut source = read_u32(this + 0x808) as usize;
+        if source != 0 {
+            let vtable = read_u32(source) as usize;
+            let mut node =
+                platform::call1(read_u32(vtable + 0x08) as usize, source as u32) as usize;
+            let mut found = false;
+            while node != 0 {
+                if node == SDA1_LIST_MARKER {
+                    found = true;
+                    break;
+                }
+                node = read_u32(node) as usize;
+            }
+            if !found {
+                source = 0;
+            }
+        }
+        let accepted =
+            source != 0 && platform::call1(0x801C_EF60, source as u32) != 0;
+        if accepted {
+            write_u8(this + 0x109, 0);
+            platform::call1(0x8027_ED20, this as u32);
+        }
+    }
+
+    if read_u8(this + 0x106) != 0 {
+        write_u8(this + 0x106, 0);
+    }
+
+    let mut index = 0i32;
+    loop {
+        let count = read_u32(this + 0x80c) as i32;
+        if index >= count {
+            break;
+        }
+        let record = this + 0xb58 + index as usize * 0x38;
+        platform::call2(0x8027_E080, this as u32, record as u32);
+        index += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8027E3B0 - record gate, marker acceptance and timed re-dispatch
+// ---------------------------------------------------------------------------
+
+/// Gates on the `+0xB58` record, accepts the `+0x808` vtable list, then runs
+/// `0x8027E6A0`/`0x8027EAF0` until `+0x138` reaches the `0x802819D0` quotient.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8027E3B0`.
+/// - Address: `0x8027E3B0`, extent `464` bytes, ending at the `bclr 20,0` at
+///   `0x8027E580`; three zero words precede `0x8027E590`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `work/phase15/v2/v16.tsv` (slice r22 leftover).
+/// - Observed: `+0x102` and `+0xB58` must be set, `+0xB5C` must be non-null,
+///   and the record's `+0x0C` word must lead to a node whose `+0x38` halfword
+///   is `1`. `+0x808` is then walked through the vtable `+8` list to the
+///   `0x8042AC20` marker and, when `0x801CEF60` accepts it, `+0x109` is set to
+///   `1` and `0x8027ED20` runs. `+0x10D`, `+0x10A` and `+0x109` are early
+///   outs; otherwise the loop compares `+0x138` with
+///   `0x802819D0(+0xB5C) / *(this+0xE8)` (`divwu`). While they differ, with
+///   `+0x109 == 0` and `+0x174 != 0`, `+0x148 >= *(+0x124) - 2` sets `+0x106`
+///   and `+0x109`, calls `0x8027ED20` and returns; the other arm calls
+///   `0x8027E6A0` and `0x8027EAF0`.
+///
+/// # Arguments
+/// * `this` - entry object (`r3`/`r30`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live entry; `+0xB5C` readable at `+0x0C`; the `+0x808`
+/// vtable `+8` list null-terminated; `+0xE8` should be non-zero (`divwu` by
+/// zero is modelled as `0`, as the emulator does).
+///
+/// # Confidence
+/// medium - the gates, division, quotient loop and both call arms are literal;
+/// the record roles and the `+0x38` halfword meaning are inferred.
+pub unsafe fn fn_8027e3b0(this: usize) {
+    if read_u8(this + 0x102) == 0 || read_u8(this + 0xb58) == 0 {
+        return;
+    }
+    let holder = read_u32(this + 0xb5c) as usize;
+    if holder == 0 {
+        return;
+    }
+
+    let link = read_u32(holder + 0x0c) as usize;
+    let mut record_ok = false;
+    if link != 0 {
+        let node = read_u32(link) as usize;
+        if node != 0 && read_u16(node + 0x38) == 1 {
+            record_ok = true;
+        }
+    }
+    if !record_ok {
+        return;
+    }
+
+    let mut source = read_u32(this + 0x808) as usize;
+    if source != 0 {
+        let vtable = read_u32(source) as usize;
+        let mut node =
+            platform::call1(read_u32(vtable + 0x08) as usize, source as u32) as usize;
+        let mut found = false;
+        while node != 0 {
+            if node == SDA1_LIST_MARKER {
+                found = true;
+                break;
+            }
+            node = read_u32(node) as usize;
+        }
+        if !found {
+            source = 0;
+        }
+    }
+    if source != 0 && platform::call1(0x801C_EF60, source as u32) != 0 {
+        write_u8(this + 0x109, 1);
+        platform::call1(0x8027_ED20, this as u32);
+    }
+
+    if read_u8(this + 0x10d) != 0
+        || read_u8(this + 0x10a) != 0
+        || read_u8(this + 0x109) != 0
+    {
+        return;
+    }
+
+    let quotient = platform::call1(0x8028_19D0, holder as u32)
+        .checked_div(read_u32(this + 0xe8))
+        .unwrap_or(0);
+
+    loop {
+        if read_u32(this + 0x138) == quotient {
+            return;
+        }
+        if read_u8(this + 0x109) == 0 && read_u32(this + 0x174) != 0 {
+            let limit = read_u32(this + 0x124).wrapping_sub(2) as i32;
+            if (read_u32(this + 0x148) as i32) >= limit {
+                write_u8(this + 0x106, 1);
+                write_u8(this + 0x109, 1);
+                platform::call1(0x8027_ED20, this as u32);
+                return;
+            }
+        }
+        platform::call1(0x8027_E6A0, this as u32);
+        platform::call1(0x8027_EAF0, this as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80284C80 - unlock/teardown dispatcher for the `+0xCC`/`+0xCD`/`+0x114` state
+// ---------------------------------------------------------------------------
+
+/// Takes the `+0x354` manager mutex and dispatches the `+0xCC`/`+0xCD`/
+/// `+0xCE`/`+0xCF` teardown states.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80284C80`.
+/// - Address: `0x80284C80`, extent `680` bytes, ending at the `bclr 20,0` at
+///   `0x80284F28`; one zero word precedes `0x80284F30`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `work/phase15/v2/v16.tsv` (slice r22 leftover).
+/// - Observed: `0x8027B5F0()+0x354` is locked through `0x801B2E60`. A clear
+///   `+0xCC` or `+0xCD` unlocks and returns; `+0xCE` set, or `+0xCF` set with
+///   `+0x114` non-null, calls `0x802850F0` and unlocks. `+0xCF` clear calls
+///   `0x80284F30(this, +0xE0, +0xE4)`; a non-zero result follows the same
+///   `0x802850F0` path, otherwise the teardown runs. The teardown locks again,
+///   unlinks `+0xCD` through `0x8027BA90(manager, this+0xC0)`, unlinks `+0xCC`
+///   through `0x80268D80(0x80268C60(), this+0xB4)`, locks a third time, calls
+///   `0x802850F0` and `0x802686A0`/`0x80268C40` when `+0x114` is live, clears
+///   `+0x114`, and releases the three nested mutexes.
+///
+/// # Arguments
+/// * `this` - entry object (`r3`/`r31`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live entry; `+0x114`, when non-null, readable at `+0x36`;
+/// the manager accessor must return an object whose `+0x354` mutex is live.
+///
+/// # Confidence
+/// medium - the mutex sequence, all four byte gates, the two registration
+/// unlinks and every call target are literal; the object roles are inferred.
+pub unsafe fn fn_80284c80(this: usize) {
+    /// One `lock(*(0x8027B5F0) + 0x354)`.
+    unsafe fn lock_manager() {
+        let manager = call0_u32(FN_8027B5F0_MANAGER);
+        platform::call1(FN_801B2E60_LOCK, manager.wrapping_add(0x354));
+    }
+
+    /// One `unlock(*(0x8027B5F0) + 0x354)`.
+    unsafe fn unlock_manager() {
+        let manager = call0_u32(FN_8027B5F0_MANAGER);
+        platform::call1(FN_801B2F40_UNLOCK, manager.wrapping_add(0x354));
+    }
+
+    /// `0x802850F0(this)` then release the entry mutex (0x80284F00).
+    unsafe fn finish(entry: usize) {
+        platform::call1(0x8028_50F0, entry as u32);
+        unlock_manager();
+    }
+
+    /// The shared teardown (0x80284D00..0x80284DEC and 0x80284E10..0x80284EFC).
+    unsafe fn teardown(entry: usize) {
+        lock_manager();
+
+        if read_u8(entry + 0xcd) != 0 {
+            let object = if entry != 0 { entry + 0xc0 } else { entry };
+            let manager = call0_u32(FN_8027B5F0_MANAGER);
+            platform::call2(0x8027_BA90, manager, object as u32);
+            write_u8(entry + 0xcd, 0);
+        }
+
+        if read_u8(entry + 0xcc) != 0 {
+            let object = if entry != 0 { entry + 0xb4 } else { entry };
+            let owner = call0_u32(0x8026_8C60);
+            platform::call2(0x8026_8D80, owner, object as u32);
+            write_u8(entry + 0xcc, 0);
+        }
+
+        lock_manager();
+
+        let object = read_u32(entry + 0x114) as usize;
+        if object != 0 && read_u8(object + 0x36) != 0 {
+            platform::call1(0x8028_50F0, entry as u32);
+            platform::call1(0x8026_86A0, read_u32(entry + 0x114));
+        }
+        let object = read_u32(entry + 0x114) as usize;
+        if object != 0 {
+            platform::call1(0x8026_8C40, object as u32);
+        }
+        write_u32(entry + 0x114, 0);
+
+        unlock_manager();
+        unlock_manager();
+        unlock_manager();
+    }
+
+    lock_manager();
+
+    if read_u8(this + 0xcc) == 0 {
+        unlock_manager();
+        return;
+    }
+    if read_u8(this + 0xcd) == 0 {
+        unlock_manager();
+        return;
+    }
+    if read_u8(this + 0xce) != 0 {
+        finish(this);
+        return;
+    }
+
+    let state = read_u8(this + 0xcf);
+    if state != 0 && read_u32(this + 0x114) == 0 {
+        teardown(this);
+        return;
+    }
+    if state != 0 {
+        finish(this);
+        return;
+    }
+
+    if platform::call3(
+        0x8028_4F30,
+        this as u32,
+        read_u32(this + 0xe0),
+        read_u32(this + 0xe4),
+    ) != 0
+    {
+        finish(this);
+        return;
+    }
+    teardown(this);
+}

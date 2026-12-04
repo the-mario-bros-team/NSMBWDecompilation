@@ -3916,6 +3916,1479 @@ pub unsafe fn fn_80259560(this: u32, entry: u32, flag5: u32, flag6: u32) -> u32 
 }
 
 // ===========================================================================
+// Lane P83 (unreferenced `.text` slice `v13`) - one empty leaf and eight
+// L2CAP state-machine steps in `0x80213288..0x80214574`
+// ===========================================================================
+//
+// The eight stwu bodies are dispatch steps of the Bluetooth host stack's
+// L2CAP layer: each logs `"L2CAP - st: ... evt: %d"` from the strings at
+// `0x8034A950..0x8034B0F0` and then switches on `event - 3` through a jump
+// table in the same literal pool. `this+0x30` points at a callback block
+// whose `+0x08`, `+0x10`, `+0x14`, `+0x18`, `+0x1C`, `+0x20` and `+0x24`
+// words are the L2CAP indication/confirmation callbacks; `this+0x14` is the
+// 16-bit CID and `this+0x04` the state word. `0x803D4C40` is the debug level
+// that gates the two report helpers `0x801F9D30`/`0x801F9D50`. Extents are
+// from recursive descent on `work/dol/main.elf` (tables read from the image).
+// ---------------------------------------------------------------------------
+// 0x80213288 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80213288`.
+/// - Address: `0x80213288`, extent `4` bytes, the single word `blr` at
+///   `0x80213288`; the preceding words are two tail branches
+///   (`b 0x80214238`, `b 0x8021441C`) and the next body starts at
+///   `0x8021328C`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, preceded by unconditional
+/// tail branches and followed by a new function prologue.
+pub unsafe fn fn_80213288() {}
+
+// ---------------------------------------------------------------------------
+// 0x80213520 - L2CAP ORIG_W4_SEC_COMP event step
+// ---------------------------------------------------------------------------
+
+/// Dispatches one `ORIG_W4_SEC_COMP` L2CAP event and runs the result callback.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80213520`.
+/// - Address: `0x80213520`, extent `364` bytes, ending at the `bclr 20,0` at
+///   `0x8021368C`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034AAB4`
+///   (27 words, indexes `event-3`).
+/// - Observed: logs `"L2CAP - st: ORIG_W4_SEC_COMP evt: %d"` when
+///   `0x803D4C40 >= 4`, then switches: event 3 logs
+///   `"L2CAP - Calling Disconnect_Ind_Cb(), CID"` and tail-calls callback
+///   `[+0x30]+0x18`; event 7 stores state 3, calls `0x801FA320(this+24,3,60)`
+///   and `0x80216D94`; event 8 logs `"ConnectCfm_Cb"` and tail-calls
+///   `[+0x30]+0x08`; events 19 and 29 call `0x801F7240(arg)`; event 26 calls
+///   `0x802089E4([this+0x10]+42)` and `0x80217DE4(this)`; all other events
+///   return.
+///
+/// # Arguments
+/// * `this` - L2CAP control block; `+0x14` is the CID, `+0x30` the callbacks.
+/// * `event` - event code; the table index is `event - 3`.
+/// * `arg` - event payload forwarded to `0x801F7240`.
+///
+/// # Returns
+/// Nothing; like the original, the callback's `r3` is not consumed here.
+///
+/// # Safety
+/// `this` must carry a valid `+0x30` callback block when an arm calls through
+/// it.
+///
+/// # Confidence
+/// medium - every branch, table entry, store and call is literal; the L2CAP
+/// state names come from the format strings, the callback roles are inferred
+/// from their slots.
+pub unsafe fn fn_80213520(this: usize, event: u32, arg: u32) {
+    let id = read_u16(this + 0x14) as u32;
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_AA8C, event);
+    }
+    match event.wrapping_sub(3) {
+        0 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        4 => {
+            write_u32(this + 4, 3);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 60);
+            platform::call1(0x8021_6D94, this as u32);
+            write_u8(this + 0x37, 0);
+        }
+        5 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call4(0x801F_9D50, 0x80002, 0x8034_A9D4, id, 5);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x08) as usize, id, 5);
+        }
+        16 | 26 => {
+            platform::call1(0x801F_7240, arg);
+        }
+        23 => {
+            let stream = read_u32(this + 0x10).wrapping_add(42);
+            platform::call1(0x8020_89E4, stream);
+            platform::call1(0x8021_7DE4, this as u32);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80213690 - L2CAP TERM_W4_SEC_COMP event step
+// ---------------------------------------------------------------------------
+
+/// Dispatches one `TERM_W4_SEC_COMP` L2CAP event.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80213690`.
+/// - Address: `0x80213690`, extent `356` bytes, ending at the `bclr 20,0` at
+///   `0x802137F4`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034AB78`
+///   (27 words, indexes `event-3`).
+/// - Observed: logs `"L2CAP - st: TERM_W4_SEC_COMP evt: %d"` when the level
+///   is at least 4; event 3 calls `0x802089E4([+0x10]+42)` and `0x80217DE4`;
+///   event 7 stores state 4, calls `0x801FA320(this+24,3,60)`, logs
+///   `"Calling Connect_Ind_Cb(), CID"` and tail-calls `[+0x30]+0x04` with
+///   `(this+0x10)+42`, the CID, `[ctx+2]` and `this+0x36`; event 8 calls
+///   `0x80216E58(this,3,0)` and `0x80217DE4`; event 17 calls `0x80217868`,
+///   `0x802089E4` and `0x80217DE4`; events 19/29 call `0x801F7240(arg)`;
+///   event 26 calls `0x80217DE4(this)`.
+///
+/// # Arguments
+/// * `this` - L2CAP control block; `+0x14` CID, `+0x30` callbacks.
+/// * `event` - event code; table index `event - 3`.
+/// * `arg` - payload forwarded to `0x801F7240`.
+///
+/// # Returns
+/// Nothing; callback results are not consumed.
+///
+/// # Safety
+/// `this` must carry a valid `+0x30` callback block when an arm uses it.
+///
+/// # Confidence
+/// medium - branches, table words and calls are literal; callback roles are
+/// inferred from the slot order and format strings.
+pub unsafe fn fn_80213690(this: usize, event: u32, arg: u32) {
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_AB20, event);
+    }
+    let id = read_u16(this + 0x14) as u32;
+    match event.wrapping_sub(3) {
+        0 => {
+            platform::call1(0x8020_89E4, read_u32(this + 0x10).wrapping_add(42));
+            platform::call1(0x8021_7DE4, this as u32);
+        }
+        4 => {
+            write_u32(this + 4, 4);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 60);
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_AB48, id);
+            }
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call4(
+                read_u32(cb + 0x04) as usize,
+                read_u32(this + 0x10).wrapping_add(42),
+                id,
+                read_u16(cb + 0x02) as u32,
+                read_u8(this + 0x36) as u32,
+            );
+        }
+        5 => {
+            platform::call3(0x8021_6E58, this as u32, 3, 0);
+            platform::call1(0x8021_7DE4, this as u32);
+        }
+        14 => {
+            platform::call4(
+                0x8021_7868,
+                read_u32(this + 0x10),
+                read_u8(this + 0x36) as u32,
+                id,
+                read_u16(this + 0x16) as u32,
+            );
+            platform::call1(0x8020_89E4, read_u32(this + 0x10).wrapping_add(42));
+            platform::call1(0x8021_7DE4, this as u32);
+        }
+        16 | 26 => {
+            platform::call1(0x801F_7240, arg);
+        }
+        23 => {
+            platform::call1(0x8021_7DE4, this as u32);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x802137F8 - L2CAP W4_L2CAP_CON_RSP event step
+// ---------------------------------------------------------------------------
+
+/// Dispatches one `W4_L2CAP_CON_RSP` L2CAP event.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802137F8`.
+/// - Address: `0x802137F8`, extent `576` bytes, ending at the `bclr 20,0` at
+///   `0x80213A38`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034ACE0`
+///   (28 words, indexes `event-3`).
+/// - Observed: logs `"L2CAP - st: W4_L2CAP_CON_RSP evt: %d"` at level 4;
+///   event 3 clears `+0x04`, logs the disconnect indication and tail-calls
+///   `[+0x30]+0x18`; event 11 copies `arg+0x0E` to `this+0x16`, stores state
+///   5, calls `0x801FA320` and `[+0x30]+0x08(id,0,ctx)`; event 12 calls
+///   `0x801FA320(this+24,3,120)` then `[+0x30]+0x0C`; event 13 logs
+///   `Connect_Cfm_Cb` and tail-calls `[+0x30]+0x08`; event 30 logs and calls
+///   `[+0x30]+0x08(id,0xEEEE)`; event 26 calls `0x80217DE4(this)`; events
+///   19/29 call `0x801F7240(arg)`.
+///
+/// # Arguments
+/// * `this` - L2CAP control block; `+0x14` CID, `+0x30` callbacks.
+/// * `event` - event code; table index `event - 3`.
+/// * `arg` - connection response record (`+0x0E`/`+0x0A` halfwords).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// A non-null `arg` must point at the response record the original reads, and
+/// `this+0x30` must hold live callbacks.
+///
+/// # Confidence
+/// medium - all instructions and table entries are literal; the record and
+/// callback roles are inferred from the L2CAP format strings.
+pub unsafe fn fn_802137f8(this: usize, event: u32, arg: u32) {
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_ABE4, event);
+    }
+    let id = read_u16(this + 0x14) as u32;
+    match event.wrapping_sub(3) {
+        0 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        8 => {
+            let record = arg as usize;
+            write_u16(this + 0x16, read_u16(record + 0x0E));
+            write_u32(this + 4, 5);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_AC0C, id);
+            }
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call3(read_u32(cb + 0x08) as usize, id, 0, cb as u32);
+        }
+        9 => {
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 120);
+            let cb = read_u32(this + 0x30) as usize;
+            let target = read_u32(cb + 0x0C) as usize;
+            if target == 0 {
+                return;
+            }
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call2(0x801F_9D10, 0x80002, 0x8034_AC44);
+            }
+            platform::call2(target, 0, cb as u32);
+        }
+        10 => {
+            let record = arg as usize;
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x80002,
+                    0x8034_AC68,
+                    id,
+                    read_u16(record + 0x0A) as u32,
+                );
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(
+                read_u32(cb + 0x08) as usize,
+                id,
+                read_u16(record + 0x0A) as u32,
+            );
+        }
+        27 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_ACA8, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x08) as usize, id, 0xEEEE);
+        }
+        23 => {
+            platform::call1(0x8021_7DE4, this as u32);
+        }
+        16 | 26 => {
+            platform::call1(0x801F_7240, arg);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80213A3C - L2CAP W4_L2CA_CON_RSP event step
+// ---------------------------------------------------------------------------
+
+/// Dispatches one `W4_L2CA_CON_RSP` L2CAP event.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80213A3C`.
+/// - Address: `0x80213A3C`, extent `468` bytes, ending at the `bclr 20,0` at
+///   `0x80213C10`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034AD74`
+///   (28 words, indexes `event-3`).
+/// - Observed: logs `"L2CAP - st: W4_L2CA_CON_RSP evt: %d"` at level 4;
+///   event 3 logs `Disconnect_Ind_Cb` and tail-calls `[+0x30]+0x18`;
+///   event 21 checks `arg` and `arg+0x0A` and either calls
+///   `0x80216E58(this,0x0A,0x0C)` and `0x801FA320(this+24,3,120)` or
+///   `0x80216E58(this,0,0)`, stores state 5 and calls
+///   `0x801FA320(this+24,3,30)`; event 22 calls `0x80216E58(this,0x0A,0x0C)`
+///   and `0x80217DE4`; event 26 calls `0x80217794`, stores state 7 and calls
+///   `0x801FA320`; event 30 calls `0x80216E58(this,2,0)`, logs and tail-calls
+///   `[+0x30]+0x18`; events 19/29 call `0x801F7240(arg)`.
+///
+/// # Arguments
+/// * `this` - L2CAP control block; `+0x14` CID, `+0x30` callbacks.
+/// * `event` - event code; table index `event - 3`.
+/// * `arg` - connect response record (`+0x0A`/`+0x0C` halfwords).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// A non-null `arg` must point at the record the original reads.
+///
+/// # Confidence
+/// medium - instructions and table entries are literal; identifiers are read
+/// from the L2CAP strings.
+pub unsafe fn fn_80213a3c(this: usize, event: u32, arg: u32) {
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_AD50, event);
+    }
+    let id = read_u16(this + 0x14) as u32;
+    match event.wrapping_sub(3) {
+        0 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        18 => {
+            let record = arg as usize;
+            if record != 0 && read_u16(record + 0x0A) != 0 {
+                platform::call3(
+                    0x8021_6E58,
+                    this as u32,
+                    read_u16(record + 0x0A) as u32,
+                    read_u16(record + 0x0C) as u32,
+                );
+                platform::call3(0x801F_A320, this as u32 + 0x18, 3, 120);
+            } else {
+                platform::call3(0x8021_6E58, this as u32, 0, 0);
+                write_u32(this + 4, 5);
+                platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+            }
+        }
+        19 => {
+            let record = arg as usize;
+            platform::call3(
+                0x8021_6E58,
+                this as u32,
+                read_u16(record + 0x0A) as u32,
+                read_u16(record + 0x0C) as u32,
+            );
+            platform::call1(0x8021_7DE4, this as u32);
+        }
+        23 => {
+            platform::call1(0x8021_7794, this as u32);
+            write_u32(this + 4, 7);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+        }
+        27 => {
+            platform::call3(0x8021_6E58, this as u32, 2, 0);
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        16 | 26 => {
+            platform::call1(0x801F_7240, arg);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80213C14 - L2CAP W4_L2CAP_DISC_RSP event step
+// ---------------------------------------------------------------------------
+
+/// Dispatches one `W4_L2CAP_DISC_RSP` L2CAP event.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80213C14`.
+/// - Address: `0x80213C14`, extent `964` bytes, ending at the `bclr 20,0` at
+///   `0x80213FD8`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034AF08`
+///   (28 words, indexes `event-3`).
+/// - Observed: logs `"L2CAP - st: W4_L2CAP_DISC_RSP evt: %d"` at level 4;
+///   event 3 logs the disconnect indication and tail-calls `[+0x30]+0x18`;
+///   event 14 calls `0x802180F8(this,arg)`, keeps the result's low byte and
+///   either calls `0x802172E8` (zero) or `[+0x30]+0x10` (non-zero); event 15
+///   calls `0x80218240`, ORs bit 1 into `this+0x34`, and when bit 0 was
+///   already set stores state 6, calls `0x801FA390` and `0x80214578`, then
+///   tail-calls `[+0x30]+0x14`; event 16 calls `0x801FA390` and
+///   `[+0x30]+0x14`; event 17 stores state 8 and calls `[+0x30]+0x18(id,1)`;
+///   event 19 calls `[+0x30]+0x24`; events 23/25 call `0x80218280` or
+///   `0x80216FF0` and `0x801FA320`; event 24 calls `0x80218390`, ORs bit 0,
+///   and when bit 1 was set stores state 6 and calls `0x801FA390`/
+///   `0x80214578`, then `0x802172E8`; event 26 calls `0x80217794`, stores
+///   state 7 and calls `0x801FA320`; event 29 checks `+0x34 & 2` and calls
+///   `0x801F7670(this+0x70,arg)` or `0x801F7240(arg)`; event 30 calls
+///   `0x80217794`, logs and tail-calls `[+0x30]+0x18`.
+///
+/// # Arguments
+/// * `this` - L2CAP control block; `+0x14` CID, `+0x34` flags,
+///   `+0x30` callbacks.
+/// * `event` - event code; table index `event - 3`.
+/// * `arg` - command payload forwarded to the callbacks.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this+0x30` must hold live callbacks; `this+0x70` must be the buffer used
+/// by event 29.
+///
+/// # Confidence
+/// medium - every arm was decoded from the listing and the jump table read
+/// from the image; identifier strings fix the subsystem and state name.
+pub unsafe fn fn_80213c14(this: usize, event: u32, arg: u32) {
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_AD50, event);
+    }
+    let id = read_u16(this + 0x14) as u32;
+    match event.wrapping_sub(3) {
+        0 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        11 => {
+            let flag = platform::call2(0x8021_80F8, this as u32, arg) & 0xFF;
+            if flag == 0 {
+                platform::call2(0x8021_72E8, this as u32, arg);
+            } else {
+                if read_u8(0x803D_4C40) >= 3 {
+                    platform::call3(0x801F_9D30, 0x80002, 0x8034_AE00, id);
+                }
+                let cb = read_u32(this + 0x30) as usize;
+                platform::call3(read_u32(cb + 0x10) as usize, id, arg, cb as u32);
+            }
+        }
+        12 => {
+            platform::call2(0x8021_8240, this as u32, arg);
+            let flags = read_u8(this + 0x34) | 0x02;
+            write_u8(this + 0x34, flags);
+            if flags & 0x01 != 0 {
+                write_u32(this + 4, 6);
+                platform::call1(0x801F_A390, this as u32 + 0x18);
+                platform::call2(0x8021_4578, this as u32, 0);
+            }
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_AE30, id);
+            }
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call3(read_u32(cb + 0x14) as usize, id, arg, cb as u32);
+        }
+        13 => {
+            platform::call1(0x801F_A390, this as u32 + 0x18);
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x80002,
+                    0x8034_AE60,
+                    id,
+                    read_u16(arg as usize) as u32,
+                );
+            }
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call3(read_u32(cb + 0x14) as usize, id, arg, cb as u32);
+        }
+        14 => {
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+            write_u32(this + 4, 8);
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_AE9C, id);
+            }
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call3(read_u32(cb + 0x18) as usize, id, 1, cb as u32);
+        }
+        16 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_AEDC, id);
+            }
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call3(read_u32(cb + 0x24) as usize, id, arg, cb as u32);
+        }
+        20 => {
+            platform::call2(0x8021_8280, this as u32, arg);
+            platform::call2(0x8021_6FF0, this as u32, arg);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+        }
+        21 => {
+            platform::call2(0x8021_8390, this as u32, arg);
+            let flags = read_u8(this + 0x34) | 0x01;
+            write_u8(this + 0x34, flags);
+            if flags & 0x02 != 0 {
+                write_u32(this + 4, 6);
+                platform::call1(0x801F_A390, this as u32 + 0x18);
+                platform::call2(0x8021_4578, this as u32, 0);
+            }
+            platform::call2(0x8021_72E8, this as u32, arg);
+        }
+        22 => {
+            platform::call2(0x8021_72E8, this as u32, arg);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+        }
+        23 => {
+            platform::call1(0x8021_7794, this as u32);
+            write_u32(this + 4, 7);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+        }
+        26 => {
+            if read_u8(this + 0x34) & 0x02 != 0 {
+                platform::call2(0x801F_7670, this as u32 + 0x70, arg);
+            } else {
+                platform::call1(0x801F_7240, arg);
+            }
+        }
+        27 => {
+            platform::call1(0x8021_7794, this as u32);
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80213FDC - L2CAP W4_L2CAP_CON_RSP event step (second control block)
+// ---------------------------------------------------------------------------
+
+/// Dispatches one `W4_L2CAP_CON_RSP` event and can restore a saved state.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80213FDC`.
+/// - Address: `0x80213FDC`, extent `600` bytes, ending at the `bclr 20,0` at
+///   `0x80214234`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034AF94`
+///   (27 words, indexes `event-3`).
+/// - Observed: logs `"L2CAP - st: W4_L2CAP_CON_RSP evt: %d"` at level 4;
+///   event 3 tail-calls `[+0x30]+0x18`; event 6 calls `[+0x30]+0x20` only
+///   when that word is non-zero, with `[this+0x10]+42`; event 14 saves
+///   `+0x04`/`+0x34`, stores state 5 and clears `+0x34`, calls
+///   `0x801FA320`, then either tail-calls `[+0x30]+0x10` or restores both
+///   fields, calls `0x801FA390` and `0x802172E8`; event 17 stores state 8 and
+///   calls `[+0x30]+0x18(id,1)`; event 19 calls `[+0x30]+0x24`; event 23
+///   calls `0x80218280`, `0x80216FF0`, stores state 5, clears `+0x34` and
+///   calls `0x801FA320`; event 26 calls `0x80217794`, stores state 7 and
+///   calls `0x801FA320`; event 29 stores the CID into `arg+0` and calls
+///   `0x80214578`.
+///
+/// # Arguments
+/// * `this` - L2CAP control block; `+0x14` CID, `+0x30` callbacks.
+/// * `event` - event code; table index `event - 3`.
+/// * `arg` - event payload or the word written by event 29.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this+0x30` must hold live callbacks and event 29's `arg` must be
+/// writable.
+///
+/// # Confidence
+/// medium - all arms and the saved/restored fields are literal; the state
+/// name comes from the format string.
+pub unsafe fn fn_80213fdc(this: usize, event: u32, arg: u32) {
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_AF78, event);
+    }
+    let id = read_u16(this + 0x14) as u32;
+    match event.wrapping_sub(3) {
+        0 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            let cb = read_u32(this + 0x30) as usize;
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        3 => {
+            let ctx = read_u32(this + 0x30) as usize;
+            let target = read_u32(ctx + 0x20) as usize;
+            if target != 0 {
+                platform::call1(target, read_u32(this + 0x10).wrapping_add(42));
+            }
+        }
+        11 => {
+            let saved_state = read_u32(this + 4);
+            let saved_flags = read_u8(this + 0x34);
+            write_u32(this + 4, 5);
+            write_u8(this + 0x34, 0);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+            let flag = platform::call2(0x8021_80F8, this as u32, arg) & 0xFF;
+            if flag != 0 {
+                let ctx = read_u32(this + 0x30) as usize;
+                platform::call3(read_u32(ctx + 0x10) as usize, id, arg, ctx as u32);
+            } else {
+                platform::call1(0x801F_A390, this as u32 + 0x18);
+                write_u32(this + 4, saved_state);
+                write_u8(this + 0x34, saved_flags);
+                platform::call2(0x8021_72E8, this as u32, arg);
+            }
+        }
+        14 => {
+            write_u32(this + 4, 8);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_AE9C, id);
+            }
+            let ctx = read_u32(this + 0x30) as usize;
+            platform::call3(read_u32(ctx + 0x18) as usize, id, 1, ctx as u32);
+        }
+        16 => {
+            let ctx = read_u32(this + 0x30) as usize;
+            platform::call3(read_u32(ctx + 0x24) as usize, id, arg, ctx as u32);
+        }
+        20 => {
+            platform::call2(0x8021_8280, this as u32, arg);
+            platform::call2(0x8021_6FF0, this as u32, arg);
+            write_u32(this + 4, 5);
+            write_u8(this + 0x34, 0);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+        }
+        23 => {
+            platform::call1(0x8021_7794, this as u32);
+            write_u32(this + 4, 7);
+            platform::call3(0x801F_A320, this as u32 + 0x18, 3, 30);
+        }
+        26 => {
+            write_u16(arg as usize, id as u16);
+            platform::call2(0x8021_4578, this as u32, arg);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80214238 - L2CAP W4_L2CA_DISC_RSP event step
+// ---------------------------------------------------------------------------
+
+/// Dispatches one `W4_L2CA_DISC_RSP` L2CAP event.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80214238`.
+/// - Address: `0x80214238`, extent `480` bytes, ending at the `bclr 20,0` at
+///   `0x80214418`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034B058`
+///   (28 words, indexes `event-3`).
+/// - Observed: logs `"L2CAP - st: W4_L2CA_DISC_RSP evt: %d"` at level 4;
+///   event 3 tail-calls `[+0x30]+0x18`; event 17 calls `0x80217868`, then
+///   `0x80217DE4`, and when `[+0x30]+0x1C` is non-zero tail-calls it; event
+///   18 calls `0x80217DE4` and tail-calls `[+0x30]+0x1C`; event 30 calls
+///   `0x80217DE4` and tail-calls `[+0x30]+0x1C(id,0xEEEE)`; events 19/29 call
+///   `0x801F7240(arg)`.
+///
+/// # Arguments
+/// * `this` - L2CAP control block; `+0x14` CID, `+0x30` callbacks.
+/// * `event` - event code; table index `event - 3`.
+/// * `arg` - payload forwarded to `0x801F7240`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this+0x30` must hold live callbacks when an arm uses them.
+///
+/// # Confidence
+/// medium - the arms, saved callback and literal `0xEEEE` argument are
+/// literal; the state name comes from the format string.
+pub unsafe fn fn_80214238(this: usize, event: u32, arg: u32) {
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_B000, event);
+    }
+    let id = read_u16(this + 0x14) as u32;
+    let cb = read_u32(this + 0x30) as usize;
+    let disc_cb = read_u32(cb + 0x1C) as usize;
+    match event.wrapping_sub(3) {
+        0 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        15 => {
+            platform::call1(0x8021_7DE4, this as u32);
+            if disc_cb != 0 {
+                if read_u8(0x803D_4C40) >= 3 {
+                    platform::call3(0x801F_9D30, 0x80002, 0x8034_B028, id);
+                }
+                platform::call2(disc_cb, id, 0);
+            }
+        }
+        14 => {
+            platform::call4(
+                0x8021_7868,
+                read_u32(this + 0x10),
+                read_u8(this + 0x36) as u32,
+                id,
+                read_u16(this + 0x16) as u32,
+            );
+            platform::call1(0x8021_7DE4, this as u32);
+            if disc_cb != 0 {
+                if read_u8(0x803D_4C40) >= 3 {
+                    platform::call3(0x801F_9D30, 0x80002, 0x8034_B028, id);
+                }
+                platform::call2(disc_cb, id, 0);
+            }
+        }
+        27 => {
+            platform::call1(0x8021_7DE4, this as u32);
+            if disc_cb != 0 {
+                if read_u8(0x803D_4C40) >= 3 {
+                    platform::call3(0x801F_9D30, 0x80002, 0x8034_B028, id);
+                }
+                platform::call2(disc_cb, id, 0xEEEE);
+            }
+        }
+        16 | 26 => {
+            platform::call1(0x801F_7240, arg);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021441C - L2CAP W4_L2CA_DISC_RSP sibling step
+// ---------------------------------------------------------------------------
+
+/// Dispatches one event of the second `W4_L2CA_DISC_RSP` control block.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021441C`.
+/// - Address: `0x8021441C`, extent `344` bytes, ending at the `bclr 20,0` at
+///   `0x80214574`.
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034B0F0`
+///   (28 words, indexes `event-3`).
+/// - Observed: logs `"L2CAP - st: W4_L2CA_DISC_RSP evt: %d"` at level 4;
+///   event 3 logs `Disconnect_Ind_Cb` and tail-calls `[+0x30]+0x18`;
+///   event 27 calls `0x80217868([+0x10], +0x36, CID, +0x16)` and
+///   `0x80217DE4`; event 30 calls the same `0x80217868`, logs and tail-calls
+///   `[+0x30]+0x18`; events 19/29 call `0x801F7240(arg)`.
+///
+/// # Arguments
+/// * `this` - L2CAP control block; `+0x14` CID, `+0x30` callbacks.
+/// * `event` - event code; table index `event - 3`.
+/// * `arg` - payload forwarded to `0x801F7240`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this+0x30` must hold live callbacks when an arm uses them.
+///
+/// # Confidence
+/// medium - instructions and table entries are literal; the sibling relation
+/// to `0x80214238` and the state name come from identical prologue/strings.
+pub unsafe fn fn_8021441c(this: usize, event: u32, arg: u32) {
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x80003, 0x8034_B0C8, event);
+    }
+    let id = read_u16(this + 0x14) as u32;
+    let cb = read_u32(this + 0x30) as usize;
+    match event.wrapping_sub(3) {
+        0 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        24 => {
+            platform::call4(
+                0x8021_7868,
+                read_u32(this + 0x10),
+                read_u8(this + 0x36) as u32,
+                id,
+                read_u16(this + 0x16) as u32,
+            );
+            platform::call1(0x8021_7DE4, this as u32);
+        }
+        27 => {
+            platform::call4(
+                0x8021_7868,
+                read_u32(this + 0x10),
+                read_u8(this + 0x36) as u32,
+                id,
+                read_u16(this + 0x16) as u32,
+            );
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
+            }
+            platform::call1(0x8021_7DE4, this as u32);
+            platform::call2(read_u32(cb + 0x18) as usize, id, 0);
+        }
+        16 | 26 => {
+            platform::call1(0x801F_7240, arg);
+        }
+        _ => {}
+    }
+}
+
+// ===========================================================================
+// Phase 1.5 lane P84 - `work/phase15/v2/v14.tsv`
+//
+// Unreferenced `.text` starts in `0x8021A5DC..0x80236120`. Nine have a
+// standard `stwu r1` prologue and are transcribed here; five lone `bclr 20,0`
+// words after an unconditional tail branch are staged as four-byte empty
+// leaves. The other fourteen table entries are interior labels, shared
+// epilogues or alignment padding and are recorded in `work/phase15/lane-P84.md`.
+// No ledger row, `generated.rs` adapter or `#[no_mangle]` is added.
+// ===========================================================================
+
+/// `r13 - 0x5CE8` - capacity of the Bluetooth text scratch buffer.
+const P84_TEXT_SIZE: usize = 0x8042_9998;
+/// `r13 - 0x4A30` - Bluetooth text scratch pointer, or zero.
+const P84_TEXT_SCRATCH: usize = 0x8042_AC50;
+/// `r13 - 0x5CE4` - capacity of the console line staging buffer.
+const P84_CONSOLE_CAPACITY: usize = 0x8042_999C;
+/// `r13 - 0x4A28` - console line staging pointer, or zero.
+const P84_CONSOLE_STAGE: usize = 0x8042_AC58;
+/// `r13 - 0x49F0` - console script heap A.
+const P84_SCRIPT_HEAP_A: usize = 0x8042_AC90;
+/// `r2 - 0x4C34` - four-edge seed for the console text box.
+const P84_RECT_SEED: usize = 0x8042_E44C;
+
+/// `0x802E15DC` - bounded `snprintf`.
+const P84_SNPRINTF: usize = 0x802E_15DC;
+/// `0x802E4390` - format into a buffer and return the write count.
+const P84_FORMAT: usize = 0x802E_4390;
+/// `0x8022F960` - text bounding box over the measuring pass.
+const P84_RENDER_TEXT: usize = 0x8022_F960;
+/// `0x8022FA70` - text appender used by the draw-side wrappers.
+const P84_TEXT_APPEND: usize = 0x8022_FA70;
+/// `0x802322C0` - four-edge text-box measure.
+const P84_MEASURE_TEXT: usize = 0x8023_22C0;
+/// `0x802323E0` - per-run text renderer.
+const P84_RENDER_RUN: usize = 0x8023_23E0;
+/// `0x80231CF0` - console line layout engine.
+const P84_LAYOUT_LINE: usize = 0x8023_1CF0;
+/// `0x8022C980` - text stream dispose (frees only for a positive count).
+const P84_DISPOSE: usize = 0x8022_C980;
+/// `0x801D4860` - largest free block of a heap for an alignment.
+const P84_HEAP_AVAILABLE: usize = 0x801D_4860;
+/// `0x801D49A0` - heap lock operation.
+const P84_HEAP_SET_LOCK: usize = 0x801D_49A0;
+/// `0x801D4460` - heap allocation.
+const P84_HEAP_ALLOC: usize = 0x801D_4460;
+/// `0x801D4710` - heap free.
+const P84_HEAP_FREE: usize = 0x801D_4710;
+/// `0x80236420` - queue A record sink.
+const P84_QUEUE_SINK_A: usize = 0x8023_6420;
+
+/// Writes the 0x64-byte text stream at `this` into a stack copy `copy`.
+///
+/// # Safety
+/// `this` must be readable for `0x64` bytes and `copy` writable for `0x64`.
+#[inline]
+unsafe fn p84_copy_stream(this: usize, copy: usize) {
+    for index in 0..0x19 {
+        write_u32(copy + index * 4, read_u32(this + index * 4));
+    }
+}
+
+/// Formats one variadic line into the per-cluster scratch buffer and returns
+/// the clamped length together with the buffer address.
+///
+/// # Safety
+/// `args` must be a `va_list` descriptor matching `format`; a non-null
+/// scratch pointer must be at least the capacity word long.
+#[inline]
+unsafe fn p84_format(
+    stage: usize,
+    capacity: usize,
+    formatter: usize,
+    format: u32,
+    args: u32,
+) -> (usize, u32) {
+    let mut fallback = crate::platform::GuestLocal::new([0u8; 0x800]);
+    let mut buffer = read_u32(stage) as usize;
+    if buffer == 0 {
+        buffer = fallback.as_mut_ptr() as usize;
+    }
+    let capacity = read_u32(capacity);
+    let written = platform::call4(formatter, buffer as u32, capacity, format, args);
+    let limit = capacity.wrapping_sub(1);
+    let length = if written > limit { limit } else { written };
+    (buffer, length)
+}
+
+/// Formats one variadic line and measures its bounding box with
+/// `0x8022F960`, leaving the four edges in the caller's `rect`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022E3D0`.
+/// - Address: `0x8022E3D0`, extent `476` bytes, ending at the `bclr 20,0` at
+///   `0x8022E5AC`; the next body starts at `0x8022E5B0`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: `stwu r1,-0x120`; saves r3..r10 and f1..f8 into the va_list
+///   save area at `r31+0x08`, builds the descriptor at `r31+0x68`
+///   (`0x300, r31+0x128, r31+0x08`); formats with
+///   `0x802E15DC(buffer, capacity, r5, &descriptor)` where the buffer is
+///   `r13-0x4A30` or a frame carve of `r13-0x5CE8`; clamps the count to
+///   `capacity-1`; copies the 25 words (0x64 bytes) at `*r3` to `r31+0x74`;
+///   `0x8022F960(copy, r4, buffer, length)`; disposes the copy with count 0.
+///
+/// # Arguments
+/// * `this` - 0x64-byte text stream whose snapshot is measured (r3).
+/// * `rect` - four writable floats receiving the text box (r4).
+/// * `format` - format string (r5).
+/// * `args` - va_list descriptor; Rust cannot forward C varargs, so the
+///   address of an equivalent descriptor is taken (r6).
+///
+/// # Returns
+/// Nothing; the box is written to `rect`.
+///
+/// # Safety
+/// `rect` must be writable for 16 bytes and `this` a live text stream.
+///
+/// # Confidence
+/// medium - the formatter, comparison, 25-word copy, measure call and dispose
+/// are literal; the scratch fallback size is a fixed stand-in for the runtime
+/// capacity word.
+pub unsafe fn fn_8022e3d0(this: usize, rect: u32, format: u32, args: u32) {
+    let (buffer, length) = p84_format(
+        P84_TEXT_SCRATCH,
+        P84_TEXT_SIZE,
+        P84_SNPRINTF,
+        format,
+        args,
+    );
+    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    p84_copy_stream(this, base);
+    platform::call4(P84_RENDER_TEXT, base as u32, rect, buffer as u32, length);
+    platform::call2(P84_DISPOSE, base as u32, 0);
+}
+
+/// Formats one variadic line, appends it through `0x8022FA70`, and returns the
+/// advanced width while publishing the two cursor words back into the stream.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022ED10`.
+/// - Address: `0x8022ED10`, extent `436` bytes, ending at the `bclr 20,0` at
+///   `0x8022EEC4`; the next body starts at `0x8022EED0`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: `mr r7,r4`/`mr r6,r5` keep the format and explicit va_list;
+///   formats with `0x802E15DC` into `r13-0x4A30` or the frame carve; copies
+///   the 0x64-byte stream; `0x8022FA70(copy, buffer, length, 0)`; `lfs` of
+///   `copy+0x34`/`copy+0x38` stored to `this+0x2C`/`this+0x30`; disposes and
+///   returns the appender's `f1`.
+///
+/// # Arguments
+/// * `this` - 0x64-byte text stream (r3).
+/// * `format` - format string (r4).
+/// * `args` - explicit va_list descriptor (r5).
+///
+/// # Returns
+/// The width reported by `0x8022FA70` in `f1`.
+///
+/// # Safety
+/// `args` must match `format`; `this` must be writable at `+0x2C..+0x34`.
+///
+/// # Confidence
+/// medium - the format, copy, appender, two copies back and return are literal.
+pub unsafe fn fn_8022ed10(this: usize, format: u32, args: u32) -> f32 {
+    let (buffer, length) = p84_format(
+        P84_TEXT_SCRATCH,
+        P84_TEXT_SIZE,
+        P84_SNPRINTF,
+        format,
+        args,
+    );
+    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    p84_copy_stream(this, base);
+    let append = crate::platform::guest_fn!(P84_TEXT_APPEND, fn(u32, u32, u32, u32) -> f32);
+    let width = append(base as u32, buffer as u32, length, 0);
+    write_u32(this + 0x2C, read_u32(base + 0x2C));
+    write_u32(this + 0x30, read_u32(base + 0x30));
+    platform::call2(P84_DISPOSE, base as u32, 0);
+    width
+}
+
+/// Formats one variadic line and measures it with the console four-edge box,
+/// returning `x1 - x0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80230950`.
+/// - Address: `0x80230950`, extent `512` bytes, ending at the `bclr 20,0` at
+///   `0x80230B50`; three zero words and the next body at `0x80230B60`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: builds the va_list descriptor at `r31+0x68`; formats with
+///   `0x802E4390`; copies 0x64 bytes to `r31+0x88`; seeds the four floats at
+///   `r31+0x78` from `r2-0x4C34`; `0x802322C0(copy, rect, buffer, length)`;
+///   disposes; returns `rect[2] - rect[0]` (`0x80` minus `0x78`).
+///
+/// # Arguments
+/// * `this` - 0x64-byte text stream (r3).
+/// * `format` - format string (r4).
+/// * `args` - va_list descriptor (r5).
+///
+/// # Returns
+/// The measured text width in `f1`.
+///
+/// # Safety
+/// `args` must match `format`; `this` must be a live stream.
+///
+/// # Confidence
+/// medium - the descriptor type word, format/measure calls, seed, clamp and
+/// subtraction are literal.
+pub unsafe fn fn_80230950(this: usize, format: u32, args: u32) -> f32 {
+    let (buffer, length) = p84_format(
+        P84_CONSOLE_STAGE,
+        P84_CONSOLE_CAPACITY,
+        P84_FORMAT,
+        format,
+        args,
+    );
+    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    p84_copy_stream(this, base);
+    let seed = platform::read_f32(P84_RECT_SEED);
+    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let edges = rect.as_mut_ptr() as usize;
+    platform::call4(P84_MEASURE_TEXT, base as u32, edges as u32, buffer as u32, length);
+    let width = platform::read_f32(edges + 8) - platform::read_f32(edges);
+    platform::call2(P84_DISPOSE, base as u32, 0);
+    width
+}
+
+/// Twin of [`fn_80230950`] with the same format/measure pair; returns the text
+/// width from its own four-edge box.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80230B60`.
+/// - Address: `0x80230B60`, extent `512` bytes, ending at the `bclr 20,0` at
+///   `0x80230D60`; the next body starts at `0x80230D70`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: identical shape to `0x80230950` - va_list descriptor at
+///   `r31+0x68`, `0x802E4390` format, 0x64-byte copy at `r31+0x88`, the four
+///   edges seeded at `r31+0x78`, `0x802322C0(copy, rect, buffer, length)`,
+///   dispose, and `f1 = [0x84] - [0x7C]`.
+///
+/// # Arguments
+/// * `this` - 0x64-byte text stream (r3).
+/// * `format` - format string (r4).
+/// * `args` - va_list descriptor (r5).
+///
+/// # Returns
+/// The measured text width in `f1`.
+///
+/// # Safety
+/// As [`fn_80230950`].
+///
+/// # Confidence
+/// medium - every call, the copy range and the subtraction are literal; the
+/// two functions differ only in their prologue/epilogue save area.
+pub unsafe fn fn_80230b60(this: usize, format: u32, args: u32) -> f32 {
+    let (buffer, length) = p84_format(
+        P84_CONSOLE_STAGE,
+        P84_CONSOLE_CAPACITY,
+        P84_FORMAT,
+        format,
+        args,
+    );
+    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    p84_copy_stream(this, base);
+    let seed = platform::read_f32(P84_RECT_SEED);
+    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let edges = rect.as_mut_ptr() as usize;
+    platform::call4(P84_MEASURE_TEXT, base as u32, edges as u32, buffer as u32, length);
+    let width = platform::read_f32(edges + 8) - platform::read_f32(edges);
+    platform::call2(P84_DISPOSE, base as u32, 0);
+    width
+}
+
+/// Formats one variadic line and measures it into the caller's rectangle
+/// through `0x802322C0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80230D70`.
+/// - Address: `0x80230D70`, extent `476` bytes, ending at the `bclr 20,0` at
+///   `0x80230F4C`; the next body starts at `0x80230F50`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: va_list descriptor at `r31+0x68`; `0x802E4390` format; copies
+///   the stream to `r31+0x74`; `0x802322C0(copy, r4, buffer, length)`;
+///   disposes the copy. No value is returned.
+///
+/// # Arguments
+/// * `this` - 0x64-byte text stream (r3).
+/// * `rect` - four writable floats receiving the box (r4).
+/// * `format` - format string (r5).
+/// * `args` - va_list descriptor (r6).
+///
+/// # Returns
+/// Nothing; the box is written to `rect`.
+///
+/// # Safety
+/// `rect` must be writable for 16 bytes.
+///
+/// # Confidence
+/// medium - the copy, measure call and dispose are literal.
+pub unsafe fn fn_80230d70(this: usize, rect: u32, format: u32, args: u32) {
+    let (buffer, length) = p84_format(
+        P84_CONSOLE_STAGE,
+        P84_CONSOLE_CAPACITY,
+        P84_FORMAT,
+        format,
+        args,
+    );
+    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    p84_copy_stream(this, base);
+    platform::call4(P84_MEASURE_TEXT, base as u32, rect, buffer as u32, length);
+    platform::call2(P84_DISPOSE, base as u32, 0);
+}
+
+/// Formats one explicit-va_list line, renders it through `0x802323E0`, copies
+/// the two cursor words back and returns the run width.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80231490`.
+/// - Address: `0x80231490`, extent `540` bytes, ending at the `bclr 20,0` at
+///   `0x802316A8`; the next body starts at `0x802316B0`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: `mr r28,r4` keeps the format and `mr r5,r28` passes it to
+///   `0x802E4390(buffer, capacity, format, &descriptor)`; copies 0x64 bytes to
+///   `r31+0x74`; `0x802323E0(copy, buffer, length, 0)`; stores `copy+0x2C`
+///   and `copy+0x30` to `this+0x2C`/`this+0x30`; disposes; returns `f1`.
+///
+/// # Arguments
+/// * `this` - 0x64-byte text stream (r3).
+/// * `format` - format string (r4).
+/// * `args` - explicit va_list descriptor (r5).
+///
+/// # Returns
+/// The rendered width in `f1`.
+///
+/// # Safety
+/// `args` must match `format`; `this` writable at `+0x2C..+0x34`.
+///
+/// # Confidence
+/// medium - the format, copy, render, two copies back and dispose are literal.
+pub unsafe fn fn_80231490(this: usize, format: u32, args: u32) -> f32 {
+    let (buffer, length) = p84_format(
+        P84_CONSOLE_STAGE,
+        P84_CONSOLE_CAPACITY,
+        P84_FORMAT,
+        format,
+        args,
+    );
+    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    p84_copy_stream(this, base);
+    let render = crate::platform::guest_fn!(P84_RENDER_RUN, fn(u32, u32, u32, u32) -> f32);
+    let width = render(base as u32, buffer as u32, length, 0);
+    write_u32(this + 0x2C, read_u32(base + 0x2C));
+    write_u32(this + 0x30, read_u32(base + 0x30));
+    platform::call2(P84_DISPOSE, base as u32, 0);
+    width
+}
+
+/// Twin of [`fn_80231490`]: formats with `0x802E4390`, renders the snapshot
+/// with `0x802323E0`, copies the cursor words back and returns the width.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802316B0`.
+/// - Address: `0x802316B0`, extent `436` bytes, ending at the `bclr 20,0` at
+///   `0x80231864`; the next body is `fn_80231870`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: `mr r7,r4`/`mr r6,r5`; `0x802E4390` format into the stage or
+///   frame carve; 0x64-byte copy at `r31+0x08`; `0x802323E0(copy, buffer,
+///   length, 0)`; `copy+0x34`/`copy+0x38` written to `this+0x2C`/`this+0x30`
+///   (the copy starts at `r31+0x08`, so `+0x2C/+0x30` are the same fields);
+///   dispose; return `f1`.
+///
+/// # Arguments
+/// * `this` - 0x64-byte text stream (r3).
+/// * `format` - format string (r4).
+/// * `args` - explicit va_list descriptor (r5).
+///
+/// # Returns
+/// The rendered width in `f1`.
+///
+/// # Safety
+/// As [`fn_80231490`].
+///
+/// # Confidence
+/// medium - the calls, the copy and the two stores are literal.
+pub unsafe fn fn_802316b0(this: usize, format: u32, args: u32) -> f32 {
+    let (buffer, length) = p84_format(
+        P84_CONSOLE_STAGE,
+        P84_CONSOLE_CAPACITY,
+        P84_FORMAT,
+        format,
+        args,
+    );
+    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    p84_copy_stream(this, base);
+    let render = crate::platform::guest_fn!(P84_RENDER_RUN, fn(u32, u32, u32, u32) -> f32);
+    let width = render(base as u32, buffer as u32, length, 0);
+    write_u32(this + 0x2C, read_u32(base + 0x2C));
+    write_u32(this + 0x30, read_u32(base + 0x30));
+    platform::call2(P84_DISPOSE, base as u32, 0);
+    width
+}
+
+/// Measures one text run on a stream snapshot through `0x80231CF0` and
+/// returns `x1 - x0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80231B90`.
+/// - Address: `0x80231B90`, extent `336` bytes, ending at the `bclr 20,0` at
+///   `0x80231CE0`; three zero words and the next body at `0x80231CF0`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: seeds four floats at `r1+0x10` from `r2-0x4C34`; stores `r4`
+///   at `r1+0x08` and keeps `r6 = r5`; copies 0x64 bytes at `*r3` to
+///   `r1+0x20`; writes the seed to `copy+0x2C`/`copy+0x30`;
+///   `0x80231CF0(copy, rect, &start, count)`; disposes; returns
+///   `rect[2] - rect[0]`.
+///
+/// # Arguments
+/// * `this` - 0x64-byte text stream (r3).
+/// * `start` - text pointer stored in a one-word local (r4).
+/// * `count` - character count (r5).
+///
+/// # Returns
+/// The measured width in `f1`.
+///
+/// # Safety
+/// `start` must point at a readable character run of at least `count` cells.
+///
+/// # Confidence
+/// medium - the copy, seed, layout call and subtraction are literal; the
+/// `start`/`count` roles follow `0x80231CF0`'s own reads.
+pub unsafe fn fn_80231b90(this: usize, start: u32, count: u32) -> f32 {
+    let seed = platform::read_f32(P84_RECT_SEED);
+    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let edges = rect.as_mut_ptr() as usize;
+    let mut cursor = crate::platform::GuestLocal::new([start]);
+    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    p84_copy_stream(this, base);
+    platform::write_f32(base + 0x2C, seed);
+    platform::write_f32(base + 0x30, seed);
+    platform::call4(
+        P84_LAYOUT_LINE,
+        base as u32,
+        edges as u32,
+        cursor.as_mut_ptr() as u32,
+        count,
+    );
+    let width = platform::read_f32(edges + 8) - platform::read_f32(edges);
+    platform::call2(P84_DISPOSE, base as u32, 0);
+    width
+}
+
+/// Formats one variadic line on heap A and queues the record through
+/// `0x80236420` with direction `-4`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80236120`.
+/// - Address: `0x80236120`, extent `268` bytes, ending at the `bclr 20,0` at
+///   `0x8023622C`; the next body is `fn_80236230`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: saves r3..r10 and f1..f8, builds the va_list descriptor at
+///   `r1+0x68`; `heap = r13-0x49F0`; `0x801D4860(heap,4)` then
+///   `capacity = (available - 0x1C) >> 1`; `0x801D49A0(heap,0)`;
+///   `0x801D4460(heap, capacity, -4)`; on success
+///   `0x802E15DC(buffer, capacity, r6, &descriptor)` and
+///   `0x80236420(r3, r4, r5, 1, buffer, written)`; `0x801D4710(heap, buffer)`.
+///
+/// # Arguments
+/// * `owner` - queue owner word (r3).
+/// * `tag` - caller tag (r4).
+/// * `flag` - record flag (r5).
+/// * `format` - format string (r6).
+/// * `args` - va_list descriptor (r7 save-area pointer is rebuilt by the
+///   original; Rust takes an equivalent descriptor).
+///
+/// # Returns
+/// Nothing; the record is appended when the allocation succeeds.
+///
+/// # Safety
+/// The heap slot must hold a live heap and `args` must match `format`.
+///
+/// # Confidence
+/// medium - the heap calls, size arithmetic, formatter and sink arguments are
+/// literal; the owner/tag/flag roles are inferred from the sink.
+pub unsafe fn fn_80236120(owner: u32, tag: u32, flag: u32, format: u32, args: u32) {
+    let heap = read_u32(P84_SCRIPT_HEAP_A);
+    let available = platform::call2(P84_HEAP_AVAILABLE, heap, 4);
+    let capacity = available.wrapping_sub(0x1C) >> 1;
+    platform::call2(P84_HEAP_SET_LOCK, heap, 0);
+    let buffer = platform::call3(P84_HEAP_ALLOC, heap, capacity, 0xFFFF_FFFC);
+    if buffer != 0 {
+        let written = platform::call4(P84_SNPRINTF, buffer, capacity, format, args);
+        platform::call6(P84_QUEUE_SINK_A, owner, tag, flag, 1, buffer, written);
+        platform::call2(P84_HEAP_FREE, heap, buffer);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Four-byte `bclr 20,0` alignment stubs
+//
+// Each word below sits immediately after an unconditional tail branch and
+// before the next prologue; no data word and no `bl` names it. They are
+// transcribed as empty leaves, not called from anywhere in this crate.
+// ---------------------------------------------------------------------------
+
+/// Empty alignment stub; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021E950`.
+/// - Address: `0x8021E950`, extent `4` bytes, the single `bclr 20,0`; the
+///   preceding word is `b 0x8021B738` at `0x8021E94C` and the next word is the
+///   `stwu r1,-0x10` prologue at `0x8021E954`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// low - the four bytes are literally a return; the address is unreachable
+/// padding after a tail branch, so it is staged only because the slice names it.
+pub unsafe fn fn_8021e950() {}
+
+/// Empty alignment stub; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021CAE0`.
+/// - Address: `0x8021CAE0`, extent `4` bytes, the single `bclr 20,0`; the
+///   preceding word is `b 0x8021D270` at `0x8021CADC` and the next word is the
+///   `stwu r1,-0x20` prologue at `0x8021CAE4`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// low - the four bytes are literally a return; the address is unreachable
+/// padding after a tail branch, so it is staged only because the slice names it.
+pub unsafe fn fn_8021cae0() {}
+
+/// Empty alignment stub; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021CBBC`.
+/// - Address: `0x8021CBBC`, extent `4` bytes, the single `bclr 20,0`; the
+///   preceding word is `b 0x8021D630` at `0x8021CBB8` and the next word is the
+///   `stwu r1,-0x20` prologue at `0x8021CBC0`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// low - the four bytes are literally a return; the address is unreachable
+/// padding after a tail branch, so it is staged only because the slice names it.
+pub unsafe fn fn_8021cbbc() {}
+
+/// Empty alignment stub; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802278BC`.
+/// - Address: `0x802278BC`, extent `4` bytes, the single `bclr 20,0`; the
+///   preceding word is `b 0x80225010` at `0x802278B8` (after the `li r3,-101;
+///   bclr` early return) and the next word is the `stwu r1,-0x20` prologue at
+///   `0x802278C0`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// low - the four bytes are literally a return; the address is unreachable
+/// padding after a tail branch, so it is staged only because the slice names it.
+pub unsafe fn fn_802278bc() {}
+
+/// Empty alignment stub; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022798C`.
+/// - Address: `0x8022798C`, extent `4` bytes, the single `bclr 20,0`; the
+///   preceding word is `b 0x80225220` at `0x80227988` (after the `li r3,-101;
+///   bclr` early return) and the next word is the `stwu r1,-0x20` prologue at
+///   `0x80227990`.
+/// - Table: none - no data word names the address (unreferenced `.text` start).
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// low - the four bytes are literally a return; the address is unreachable
+/// padding after a tail branch, so it is staged only because the slice names it.
+pub unsafe fn fn_8022798c() {}
+
+// ===========================================================================
 // Lane P85 (v2/v15) - 4 unreferenced bodies in
 // `0x802364D0..0x80237260`
 // ===========================================================================
