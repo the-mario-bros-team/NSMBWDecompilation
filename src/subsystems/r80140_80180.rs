@@ -1410,7 +1410,8 @@ pub unsafe fn fn_8015f0a0(this: usize, object: u32) -> u32 {
 ///   `0x8017D914`.
 /// - Table: word at `0x8032B004` (single pointer site in slice s14), role
 ///   unknown.
-/// - Observed: `lhz r6,0x0C(source)`; allocate `count << 2` through
+/// - Observed: `stw source,0x0C(this)` and `stw 0,0x14(this)`;
+///   `lhz r6,0x0C(source)`; allocate `count << 2` through
 ///   `0x801D5540` and store it at `+0x14`; for each entry in the list at
 ///   `this+0x0C` load its `+0x14` offset table, add the offset to the entry
 ///   pointer and call virtual slot `+0x0C` on `r5` with `r4 = 0x74696D67`,
@@ -1433,6 +1434,8 @@ pub unsafe fn fn_8015f0a0(this: usize, object: u32) -> u32 {
 /// literal; the meaning of the `0x74696D67` word and of the two arrays is
 /// inferred from their use.
 pub unsafe fn fn_8017d7d0(this: u32, source: u32, sink: u32) {
+    write_u32(this as usize + 0x0C, source);
+    write_u32(this as usize + 0x14, 0);
     let values = read_u16(source as usize + 0x0C) as u32;
     if values != 0 {
         let allocator = read_u32(0x8037_8008);

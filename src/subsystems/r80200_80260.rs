@@ -83,9 +83,8 @@ use crate::platform::{
 /// - Table: word at `0x8034CCA0` (single pointer site in slice s14), role
 ///   unknown.
 /// - Observed: `base = [this+0x14]`, `cursor = [this+0x18]`; round
-///   `cursor + r5 + 31` and `base + 31` down to 32; when the first is not
-///   below the second replace `r5` with `(base - cursor + 31) & !31`; store
-///   `r6` at
+///   `cursor + r5 + 31` and `base + 31` down to 32; when the first is above
+///   the second replace `r5` with `(base - cursor + 31) & !31`; store `r6` at
 ///   `+0x0C`, `r7` at `+0x10`, byte `1` at `+0x6C`; call
 ///   `0x801CAA30(this+0x28, r4, r5, cursor, 0x80239ED0, [this+0x68])`;
 ///   return `result != 0`.
@@ -107,10 +106,10 @@ pub unsafe fn fn_8022a3c0(this: u32, arg4: u32, arg5: u32, arg6: u32, arg7: u32)
     let cursor = read_u32(this as usize + 0x18);
     let end_rounded = cursor.wrapping_add(arg5).wrapping_add(31) & !31;
     let base_rounded = base.wrapping_add(31) & !31;
-    let size = if end_rounded < base_rounded {
-        arg5
-    } else {
+    let size = if end_rounded > base_rounded {
         base.wrapping_sub(cursor).wrapping_add(31) & !31
+    } else {
+        arg5
     };
     write_u32(this as usize + 0x0C, arg6);
     write_u32(this as usize + 0x10, arg7);
@@ -190,7 +189,7 @@ pub unsafe fn fn_8022af70(this: u32, arg4: u32, arg5: u32, arg6: u32, arg7: u32)
 // ---------------------------------------------------------------------------
 
 /// Resets the `+0xD8` queue and submits `(r4,r5)` through `0x801D8AE0`,
-/// handing a non-negative result to `0x80229DD0`.
+/// handing a positive result to `0x80229DD0`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8022B020`; reached from the
@@ -200,7 +199,7 @@ pub unsafe fn fn_8022af70(this: u32, arg4: u32, arg5: u32, arg6: u32, arg7: u32)
 /// - Table: word at `0x8034CD2C` (single pointer site in slice s14), role
 ///   unknown.
 /// - Observed: `0x801D8BD0(this+0xD8,[this+0x18],0)`; `r31 = result =
-///   0x801D8AE0(this+0xD8,r4,r5)`; a signed `bge` on `r31` calls
+///   0x801D8AE0(this+0xD8,r4,r5)`; a signed `bgt` on `r31` calls
 ///   `0x80229DD0(this+0x14,r31)`; the epilogue returns `r31`.
 ///
 /// # Arguments
@@ -220,7 +219,7 @@ pub unsafe fn fn_8022b020(this: u32, arg4: u32, arg5: u32) -> u32 {
         0,
     );
     let result = platform::call3(0x801D_8AE0, this.wrapping_add(0xD8), arg4, arg5);
-    if (result as i32) >= 0 {
+    if (result as i32) > 0 {
         platform::call2(0x8022_9DD0, this.wrapping_add(0x14), result);
     }
     result
@@ -230,8 +229,8 @@ pub unsafe fn fn_8022b020(this: u32, arg4: u32, arg5: u32) -> u32 {
 // 0x8022B0A0 - submit a callback through 0x801D8B50
 // ---------------------------------------------------------------------------
 
-/// Resets the `+0xD8` queue, submits `(r4,r5)` through `0x801D8B50` and
-/// reports the opposite of `0x8022AF70`'s convention.
+/// Resets the `+0xD8` queue, submits `(r4,r5)` through `0x801D8B50` and uses
+/// the same zero-is-success convention as `0x8022AF70`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8022B0A0`; reached from the
@@ -242,8 +241,8 @@ pub unsafe fn fn_8022b020(this: u32, arg4: u32, arg5: u32) -> u32 {
 ///   unknown.
 /// - Observed: store `r6` at `+0x0C`, `r7` at `+0x10`, byte `1` at `+0x16A`;
 ///   `0x801D8BD0(this+0xD8,[this+0x18],0)`; then
-///   `0x801D8B50(this+0xD8,r4,r5,0x8023A9C0,this+0x1C)`; a non-zero result
-///   calls `0x80229DD0(this+0x14,r5)`, the zero path clears `+0x16A`; the
+///   `0x801D8B50(this+0xD8,r4,r5,0x8023A9C0,this+0x1C)`; a zero result calls
+///   `0x80229DD0(this+0x14,r5)`, the non-zero path clears `+0x16A`; the
 ///   epilogue returns `result == 0`.
 ///
 /// # Arguments
@@ -275,7 +274,7 @@ pub unsafe fn fn_8022b0a0(this: u32, arg4: u32, arg5: u32, arg6: u32, arg7: u32)
         0x8023_A9C0,
         this.wrapping_add(0x1C),
     );
-    if result != 0 {
+    if result == 0 {
         platform::call2(0x8022_9DD0, this.wrapping_add(0x14), arg5);
     } else {
         write_u8(this as usize + 0x16A, 0);

@@ -600,7 +600,7 @@ pub unsafe fn fn_802bec70(this: usize) {
 /// medium - every float load and both call shapes are literal; the meaning of
 /// the six fields is inferred from the projection helper they feed.
 pub unsafe fn fn_802bf6c0(this: usize) {
-    let matrix = GuestLocal::at_frame(8, [0u8; 0x30]);
+    let matrix = GuestLocal::at_frame(8, [0u8; 0x40]);
     let f1 = read_f32(this + 0x50);
     let f2 = read_f32(this + 0x54);
     let f3 = read_f32(this + 0x58);
