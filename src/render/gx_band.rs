@@ -20350,9 +20350,9 @@ pub unsafe fn fn_802946f0(fog: usize, instance: usize, near_rgba: usize, far_rgb
 ///
 /// # Confidence
 /// medium - the node walk, the two array sizes and the pointer store are a
-/// literal transcription. Ghidra's `puVar10`/`puVar11` post-increments place
-/// the first delta read one word past the array start, which is reproduced as
-/// written.
+/// literal transcription. The first delta of array 0 is read at
+/// `vectors+4*count+4` and of array 1 at `vectors+8*count+8+4*extra`, after the
+/// corresponding pointer store.
 pub unsafe fn fn_80294b30(header: usize) {
     let table = header + platform::read_i32(header) as usize;
     let node_count = platform::read_u16(table + 0x04) as i32;
@@ -22235,8 +22235,8 @@ pub unsafe fn fn_80298b80(
     };
 
     if flags & 0x0002_0000 == 0 {
-        // observed 0x80298E44/0x80298E4C: f5/f6 come from the live-in f28
-        // (no f5 argument exists in this ABI), f8 is zero.
+        // observed 0x80298C90/0x80298E44/0x80298E4C: f5 and f6 both hold the
+        // 0.0f loaded into f28 at 0x80298C90; f8 is the 0.0f at 0x8042EE58.
         emit(
             scale,
             radial,
@@ -23639,12 +23639,12 @@ unsafe fn track_group_frame(record: usize, index: u32, frames: u32) -> (u32, u32
 /// Finds the first key entry whose time is at least `value`.
 ///
 /// This is the forward half of the binary search in [`fn_8028cee0`]: the entry
-/// tables are `0x0C`-byte records whose first halfword is the key time, so the
-/// index arithmetic is `entry * 0x0C`. The returned index is the low bound of
+/// tables are `0x18`-byte records whose first halfword is the key time, so the
+/// index arithmetic is `entry * 0x18`. The returned index is the low bound of
 /// the final interval, i.e. where the caller starts its forward walk.
 ///
 /// # Safety
-/// `keys` must describe `count` readable `0x0C`-byte entries.
+/// `keys` must describe `count` readable `0x18`-byte entries.
 #[inline]
 unsafe fn key_forward_start(keys: usize, count: u32, value: u32) -> i32 {
     let mut high = count as i32 - 1;
@@ -23654,8 +23654,8 @@ unsafe fn key_forward_start(keys: usize, count: u32, value: u32) -> i32 {
     if value < first || value == first {
         return 0;
     }
-    if value <= platform::read_u16(keys + high as usize * 0x0c) as u32 {
-        let mut sample = platform::read_u16(keys + middle as usize * 0x0c) as u32;
+    if value <= platform::read_u16(keys + high as usize * 0x18) as u32 {
+        let mut sample = platform::read_u16(keys + middle as usize * 0x18) as u32;
         loop {
             let mut next_low = low;
             if low >= middle {
@@ -23671,7 +23671,7 @@ unsafe fn key_forward_start(keys: usize, count: u32, value: u32) -> i32 {
                 }
             }
             middle = (next_low + next_high) / 2;
-            sample = platform::read_u16(keys + middle as usize * 0x0c) as u32;
+            sample = platform::read_u16(keys + middle as usize * 0x18) as u32;
             low = next_low;
             high = next_high;
         }
@@ -23686,7 +23686,7 @@ unsafe fn key_forward_start(keys: usize, count: u32, value: u32) -> i32 {
 /// entries downwards from the returned index.
 ///
 /// # Safety
-/// `keys` must describe `count` readable `0x0C`-byte entries.
+/// `keys` must describe `count` readable `0x18`-byte entries.
 #[inline]
 unsafe fn key_reverse_start(keys: usize, count: u32, value: u32) -> i32 {
     let mut high = count as i32 - 1;
@@ -23696,9 +23696,9 @@ unsafe fn key_reverse_start(keys: usize, count: u32, value: u32) -> i32 {
         return 0;
     }
     low = high;
-    let last = platform::read_u16(keys + high as usize * 0x0c) as u32;
+    let last = platform::read_u16(keys + high as usize * 0x18) as u32;
     if value <= last && value != last {
-        let mut sample = platform::read_u16(keys + middle as usize * 0x0c) as u32;
+        let mut sample = platform::read_u16(keys + middle as usize * 0x18) as u32;
         low = 0;
         while low < middle {
             let mut next_low = middle;
@@ -23707,7 +23707,7 @@ unsafe fn key_reverse_start(keys: usize, count: u32, value: u32) -> i32 {
                 high = middle;
             }
             middle = (next_low + high) / 2;
-            sample = platform::read_u16(keys + middle as usize * 0x0c) as u32;
+            sample = platform::read_u16(keys + middle as usize * 0x18) as u32;
             low = next_low;
         }
     }
@@ -23716,7 +23716,7 @@ unsafe fn key_reverse_start(keys: usize, count: u32, value: u32) -> i32 {
 
 /// Emits every key entry of one track that lies between two frames.
 ///
-/// The descriptor uses the simple `0x0C`-byte entry layout: the key count is
+/// The descriptor uses the simple `0x18`-byte entry layout: the key count is
 /// the halfword at `+0x20`, the entries start at `+0x24`, and each entry's
 /// first halfword is its key time. The function resolves the requested frame
 /// twice - once for `index` and once for `index + 1` - and then walks the
@@ -23772,8 +23772,8 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
             entry as u32,
             context,
             record as u32,
-            inner_a as u32,
             inner_b as u32,
+            inner_a as u32,
             out as u32,
             start_group,
         );
@@ -23790,7 +23790,7 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
         let limit = end_frame & 0xffff;
         if target < limit {
             let mut walker = key_forward_start(key_table, key_count, target);
-            let mut entry = key_table + walker as usize * 0x0c;
+            let mut entry = key_table + walker as usize * 0x18;
             while walker < key_count as i32 {
                 let time = platform::read_u16(entry) as u32;
                 if target <= time {
@@ -23799,12 +23799,12 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
                     }
                     emit(entry);
                 }
-                entry += 0x0c;
+                entry += 0x18;
                 walker += 1;
             }
         } else {
             let mut walker = key_reverse_start(key_table, key_count, target);
-            let mut entry = key_table + walker as usize * 0x0c;
+            let mut entry = key_table + walker as usize * 0x18;
             while walker >= 0 {
                 let time = platform::read_u16(entry) as u32;
                 if time <= target {
@@ -23813,7 +23813,7 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
                     }
                     emit(entry);
                 }
-                entry -= 0x0c;
+                entry -= 0x18;
                 walker -= 1;
             }
         }
@@ -23821,13 +23821,13 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
         let target = start_frame & 0xffff;
         let limit = end_frame & 0xffff;
         let start = key_forward_start(key_table, key_count, target);
-        let mut entry = key_table + start as usize * 0x0c;
+        let mut entry = key_table + start as usize * 0x18;
         let mut walker = start;
         while walker < key_count as i32 {
             if target <= platform::read_u16(entry) as u32 {
                 emit(entry);
             }
-            entry += 0x0c;
+            entry += 0x18;
             walker += 1;
         }
 
@@ -23841,7 +23841,7 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
             let mut step = 0i32;
             while step < key_count as i32 {
                 emit(inner);
-                inner += 0x0c;
+                inner += 0x18;
                 step += 1;
             }
         }
@@ -23850,7 +23850,7 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
         let mut walker = 0i32;
         while walker < key_count as i32 && (platform::read_u16(entry) as u32) < limit {
             emit(entry);
-            entry += 0x0c;
+            entry += 0x18;
             walker += 1;
         }
     } else {
@@ -23858,7 +23858,7 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
         let limit = end_frame & 0xffff;
         if start_group & 1 == 0 {
             let start = key_forward_start(key_table, key_count, target);
-            let mut entry = key_table + start as usize * 0x0c;
+            let mut entry = key_table + start as usize * 0x18;
             let mut walker = start;
             while walker < key_count as i32 {
                 let time = platform::read_u16(entry) as u32;
@@ -23868,12 +23868,12 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
                     }
                     emit(entry);
                 }
-                entry += 0x0c;
+                entry += 0x18;
                 walker += 1;
             }
         } else {
             let start = key_reverse_start(key_table, key_count, target);
-            let mut entry = key_table + start as usize * 0x0c;
+            let mut entry = key_table + start as usize * 0x18;
             let mut walker = start;
             while walker >= 0 {
                 let time = platform::read_u16(entry) as u32;
@@ -23883,7 +23883,7 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
                     }
                     emit(entry);
                 }
-                entry -= 0x0c;
+                entry -= 0x18;
                 walker -= 1;
             }
         }
@@ -23901,15 +23901,15 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
                     && platform::read_u16(entry) as u32 != key_count - 1
                 {
                     emit(entry);
-                    entry += 0x0c;
+                    entry += 0x18;
                     walker += 1;
                 }
             } else {
                 let mut walker = key_count as i32 - 1;
-                let mut entry = key_table + walker as usize * 0x0c;
+                let mut entry = key_table + walker as usize * 0x18;
                 while walker >= 0 && platform::read_u16(entry) != 0 {
                     emit(entry);
-                    entry -= 0x0c;
+                    entry -= 0x18;
                     walker -= 1;
                 }
             }
@@ -23920,15 +23920,15 @@ pub unsafe fn fn_8028cee0(record: usize, out: usize, index: u32, context: u32, f
             let mut entry = key_table;
             while walker < key_count as i32 && (platform::read_u16(entry) as u32) < limit {
                 emit(entry);
-                entry += 0x0c;
+                entry += 0x18;
                 walker += 1;
             }
         } else {
             let mut walker = key_count as i32 - 1;
-            let mut entry = key_table + walker as usize * 0x0c;
+            let mut entry = key_table + walker as usize * 0x18;
             while walker >= 0 && limit < platform::read_u16(entry) as u32 {
                 emit(entry);
-                entry -= 0x0c;
+                entry -= 0x18;
                 walker -= 1;
             }
         }
@@ -24398,12 +24398,13 @@ pub unsafe fn fn_80296820(
 
             // `// inferred:` the first matrix is the random spin, the second the
             // fixed euler triple; `0x801C0540` composes them into the spin slot.
-            // observed 0x80296B9C..0x80296BA4: f1 = `0x80 * r1`, f2 = `2*(pi*r2)`.
+            // observed 0x80296B98..0x80296BA4: `f2 = 2*(pi*r1)` is built first
+            // (r1 is seed1's fraction), then `f1 = 0x80 * r2` (seed2's).
             let mut spin = crate::platform::GuestLocal::new( [0u32; 12]);
             call_f32x3_1(
                 FN_802963B0,
-                read_f32(emitter + 0x80) * r1,
-                two * (pi * r2),
+                read_f32(emitter + 0x80) * r2,
+                two * (pi * r1),
                 zero,
                 spin.as_mut_ptr() as u32,
             );
