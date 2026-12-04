@@ -4543,7 +4543,7 @@ pub unsafe fn fn_800d03a0(_this: u32, vector: u32, kind: u32, mode: u32, arg: u3
 /// - Table: none - `unreferenced` in `work/phase15/v2/v05.tsv`; no data word
 ///   names it.
 /// - Observed: `0x800B3B20()` returning non-zero ends the body. Otherwise, if
-///   bit 2 of `this+0x18` is clear it ORs in bit 0, writes `1` to
+///   bit 2 of `this+0x18` is set it ORs in bit 0, writes `1` to
 ///   `0x80429CF8`, and clears bit 2. It then reads a 12-byte descriptor from
 ///   `0x802F1198 + (this+0x04)*12`, keeps it on the original stack slot
 ///   `r1+8`, and — only when all three words are non-zero — calls
@@ -4565,7 +4565,7 @@ pub unsafe fn fn_800d0a70(this: u32) {
         return;
     }
     let mut flags = platform::read_u8(this as usize + 0x18);
-    if flags & 0x04 == 0 {
+    if flags & 0x04 != 0 {
         flags |= 0x01;
         platform::write_u8(0x8042_9CF8, 1);
         flags &= 0xFB;
