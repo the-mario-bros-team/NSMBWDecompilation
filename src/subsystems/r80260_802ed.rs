@@ -7593,8 +7593,8 @@ pub unsafe fn fn_8026fa40(
 ///   `0x802ADD00`.
 /// - Table: slot `27` of `0x8034F8C0` (word at `0x8034F92C`), role unknown.
 /// - Observed: `r5 = [this+0x28]`; the body returns when
-///   `([r5+0x3C] >> 24) & 0xF` is below either nibble of `[r5+0x38]`
-///   (`(>>24) & 0xF` and `(>>20) & 0xF`); otherwise it calls
+///   `([r5+0x3C] >> 28) & 0xF` is below either nibble of `[r5+0x38]`
+///   (`(>>28) & 0xF` and `(>>20) & 0xF`); otherwise it calls
 ///   `0x802B3620(manager, slot+1)`, `0x802B3300(manager)`, copies the source
 ///   28-byte record (`+0x00` word, `+0x04` word, `+0x08`/`+0x0A` halves,
 ///   `+0x0C`/`+0x10` floats, `+0x14`/`+0x16` halves, `+0x18` word) to
@@ -7622,8 +7622,8 @@ pub unsafe fn fn_8026fa40(
 /// nibbles and the meaning of the two floats are inferred from their use.
 pub unsafe fn fn_802adb50(this: u32, record: u32) {
     let manager = read_u32(this as usize + 0x28);
-    let slot = (read_u32(manager as usize + 0x3C) >> 24) & 0x0F;
-    let first = (read_u32(manager as usize + 0x38) >> 24) & 0x0F;
+    let slot = (read_u32(manager as usize + 0x3C) >> 28) & 0x0F;
+    let first = (read_u32(manager as usize + 0x38) >> 28) & 0x0F;
     if slot < first {
         return;
     }
@@ -7647,7 +7647,7 @@ pub unsafe fn fn_802adb50(this: u32, record: u32) {
     write_u32(dst as usize + 0x18, read_u32(record as usize + 0x18));
 
     let manager_for_tag = read_u32(this as usize + 0x28);
-    let tag_slot = (read_u32(manager_for_tag as usize + 0x3C) >> 24) & 0x0F;
+    let tag_slot = (read_u32(manager_for_tag as usize + 0x3C) >> 28) & 0x0F;
     platform::call2(0x802B_36B0, manager_for_tag, tag_slot);
 
     let manager_for_bytes = read_u32(this as usize + 0x28);
@@ -7659,13 +7659,13 @@ pub unsafe fn fn_802adb50(this: u32, record: u32) {
     write_u8(tag as usize + 3, 0);
 
     let manager_for_mark = read_u32(this as usize + 0x28);
-    let mark_slot = (read_u32(manager_for_mark as usize + 0x3C) >> 24) & 0x0F;
+    let mark_slot = (read_u32(manager_for_mark as usize + 0x3C) >> 28) & 0x0F;
     platform::call2(0x802B_6950, this.wrapping_add(0xE8), mark_slot);
 
     let low = read_f32(this as usize + 0x4C);
     let high = read_f32(this as usize + 0x50);
     let manager_for_pair = read_u32(this as usize + 0x28);
-    let pair_slot = (read_u32(manager_for_pair as usize + 0x3C) >> 24) & 0x0F;
+    let pair_slot = (read_u32(manager_for_pair as usize + 0x3C) >> 28) & 0x0F;
     if !(low > 0.0) && !(high > 0.0) && pair_slot == 1 {
         let pair = GuestLocal::at_frame(0x10, [0.0f32; 2]);
         platform::call3(
@@ -7856,7 +7856,7 @@ pub unsafe fn fn_802bb660(this: u32) {
             platform::call0(0x801B_CCF0);
         }
     } else {
-        if read_u32(this as usize + 0x98) <= 1
+        if (read_u32(this as usize + 0x98) as i32) <= 1
             && read_u8(this as usize + 0x09) & 0x40 != 0
         {
             waiting = true;
@@ -7870,7 +7870,7 @@ pub unsafe fn fn_802bb660(this: u32) {
             if (remaining as i32) >= 1 {
                 let manager = read_u32(0x8042_AE48);
                 let record = vcall0(manager, 0x14);
-                if read_u32(record as usize + 0x04) != 0 || waiting {
+                if (read_u32(record as usize + 0x04) as i32) > 0 || waiting {
                     break;
                 }
             }
@@ -7903,7 +7903,7 @@ pub unsafe fn fn_802bb660(this: u32) {
         platform::call1(0x802B_AED0, this);
     }
 
-    if read_u32(this as usize + 0x98) <= 1 {
+    if (read_u32(this as usize + 0x98) as i32) <= 1 {
         platform::call1(0x802B_B600, this);
     }
 
@@ -7912,6 +7912,213 @@ pub unsafe fn fn_802bb660(this: u32) {
     write_u32(this as usize + 0xAC, counter.wrapping_add(1));
     write_u32(this as usize + 0x10, tick.wrapping_add(1));
     platform::call1(0x802B_AF70, this);
+}
+
+// ---------------------------------------------------------------------------
+// 0x802BCDE0 - read the controller, merge the three trigger masks, and test
+// the three contact distances
+// ---------------------------------------------------------------------------
+
+/// Reads the pad state, merges three trigger bits into `+0xBAC`, copies the
+/// twelve `+0xB4C` floats, and updates the three contact counters.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BCDE0`.
+/// - Address: `0x802BCDE0`, extent 1024 bytes, ending at the `bclr 20,0` at
+///   `0x802BD1DC`; the next start is `0x802BD1E0`.
+/// - Table: slot `10` of `0x8034FFA8` (word at `0x8034FFD0`), also slot `10`
+///   of `0x80350038` (word at `0x80350060`), roles unknown.
+/// - Observed: `0x801ED3B0([this+4], this+0x18, 0x10, r1+0xC)` stores its
+///   result at `+0xB18` (a zero result with count `-1` becomes 1);
+///   `0x801E0F40([this+4], r1+8)` then sets or clears bit 0 of
+///   `byte[this+0xB1C]` for status `0`/`0xFD` and `-1`. When
+///   `[this+0xB18] > 0`, `byte[this+0x74] == 1` refreshes `+0x08` through
+///   `0x802BC6F0(this+0x18)` (otherwise zero), `+0x0C` gets
+///   `new & !old`, `+0x10` gets `old & !new`, and the three words at
+///   `+0x18..+0x20` have bits `16..19` replaced by the three masks. Twelve
+///   floats are copied from `+0xB4C..+0xB78` to `+0xB7C..+0xBA8` and
+///   `byte[+0xBAC]` is cleared; a three-iteration `bdnz` loop compares
+///   `[r1+0x38+4i] - [this+0xBB0+4i]` with `[this+0xBC0]`, resets
+///   `[this+0xBB4+4i]`, and sets bit `i` of `+0xBAC` and stores the sample at
+///   `+0xBC4+4i` when the counter is below `[this+0xBB0]`. It then calls
+///   `0x802BC9E0(this, this+0xB4C, 1)`. When `byte[this+0xB3C] != 0`, the
+///   `+0xB38` bit selected by `byte[this+0xB45]` chooses `0x802BC900` or
+///   `0x802BC910(this)`, `+0xB45` decrements (from `+0xB44` when it is zero),
+///   and `+0xB40` decrements; at `<= 0` it calls `0x802BC910(this)` and
+///   clears `+0xB3C`. `[this+0xB48]` (when non-zero) is passed to
+///   `0x802BDE60`. The contact gate compares the squared offsets from
+///   `+0xB20/+0xB24/+0xB28` with 1.0, then `0x802BC8C0(r1+0x10, this)`
+///   feeds a second squared test against `2^-23`; on success `+0xB34`
+///   increments while below `0x34BC0`, otherwise it is cleared.
+///
+/// # Arguments
+/// * `this` - controller/contact object (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live object through `+0xBD0`; the pad and helper calls
+/// write the guest stack slots used here.
+///
+/// # Confidence
+/// medium - every call target, field, mask and counter is literal; the 1.0 and
+/// `2^-23` distance thresholds and the three trigger bits are observed, while
+/// their gameplay names are not settled.
+pub unsafe fn fn_802bcde0(this: u32) {
+    let count = GuestLocal::at_frame(0x0C, [0u32; 1]);
+    let pad = platform::call4(
+        0x801E_D3B0,
+        read_u32(this as usize + 0x04),
+        this.wrapping_add(0x18),
+        0x10,
+        count.as_ptr() as u32,
+    );
+    write_u32(this as usize + 0xB18, pad);
+    if pad == 0 && read_u32(count.as_ptr() as usize) == 0xFFFF_FFFF {
+        write_u32(this as usize + 0xB18, 1);
+    }
+
+    let status = GuestLocal::at_frame(0x08, [0u32; 1]);
+    let result = platform::call2(
+        0x801E_0F40,
+        read_u32(this as usize + 0x04),
+        status.as_ptr() as u32,
+    );
+    if result == 0 {
+        if read_u32(status.as_ptr() as usize) == 0xFD {
+            write_u8(this as usize + 0xB1C, read_u8(this as usize + 0xB1C) & !0x01);
+        } else {
+            write_u8(this as usize + 0xB1C, read_u8(this as usize + 0xB1C) | 0x01);
+        }
+    } else if result == 0xFFFF_FFFF {
+        write_u8(this as usize + 0xB1C, read_u8(this as usize + 0xB1C) & !0x01);
+    }
+
+    if (read_u32(this as usize + 0xB18) as i32) > 0 {
+        let old = read_u32(this as usize + 0x08);
+        let new = if read_u8(this as usize + 0x74) == 1 {
+            platform::call1(0x802B_C6F0, this.wrapping_add(0x18))
+        } else {
+            0
+        };
+        write_u32(this as usize + 0x08, new);
+
+        let added = new & !old;
+        let removed = old & !new;
+        write_u32(this as usize + 0x0C, added);
+        write_u32(this as usize + 0x10, removed);
+
+        let mask = 0x000F_0000u32;
+        let a = read_u32(this as usize + 0x18);
+        let b = read_u32(this as usize + 0x1C);
+        let c = read_u32(this as usize + 0x20);
+        write_u32(this as usize + 0x18, (a & !mask) | (new & mask));
+        write_u32(this as usize + 0x1C, (b & !mask) | (added & mask));
+        write_u32(this as usize + 0x20, (c & !mask) | (removed & mask));
+    }
+
+    for i in 0..12usize {
+        write_f32(
+            this as usize + 0xB7C + i * 4,
+            read_f32(this as usize + 0xB4C + i * 4),
+        );
+    }
+    write_u8(this as usize + 0xBAC, 0);
+
+    let samples = [
+        read_f32(this as usize + 0x24),
+        read_f32(this as usize + 0x28),
+        read_f32(this as usize + 0x2C),
+    ];
+    let threshold = read_f32(this as usize + 0xBC0);
+    for (i, sample) in samples.iter().enumerate() {
+        let current = read_f32(this as usize + 0xBB0 + i * 4);
+        let diff = *sample - current;
+        if diff < threshold {
+            let bit = 1u8 << i;
+            write_u8(this as usize + 0xBAC, read_u8(this as usize + 0xBAC) & !bit);
+            write_u32(this as usize + 0xBB4 + i * 4, 0);
+        } else {
+            let counter = read_u32(this as usize + 0xBB4 + i * 4);
+            let limit = read_u32(this as usize + 0xBB0);
+            let next = counter.wrapping_add(1);
+            write_u32(this as usize + 0xBB4 + i * 4, next);
+            if (limit as i32) < (next as i32) {
+                write_u32(this as usize + 0xBB4 + i * 4, limit);
+                let bit = 1u8 << i;
+                write_u8(this as usize + 0xBAC, read_u8(this as usize + 0xBAC) | bit);
+                write_f32(this as usize + 0xBC4 + i * 4, *sample);
+            }
+        }
+    }
+
+    platform::call3(
+        0x802B_C9E0,
+        this,
+        this.wrapping_add(0xB4C),
+        1,
+    );
+
+    if read_u8(this as usize + 0xB3C) != 0 {
+        let shift = read_u8(this as usize + 0xB45) as u32;
+        let bit = 1u32.checked_shl(shift).unwrap_or(0);
+        if read_u32(this as usize + 0xB38) & bit != 0 {
+            platform::call1(0x802B_C900, this);
+        } else {
+            platform::call1(0x802B_C910, this);
+        }
+
+        let state = read_u8(this as usize + 0xB45);
+        let decrement = if state == 0 {
+            read_u8(this as usize + 0xB44)
+        } else {
+            state
+        };
+        write_u8(this as usize + 0xB45, decrement.wrapping_sub(1));
+
+        let timer = read_u32(this as usize + 0xB40).wrapping_sub(1);
+        write_u32(this as usize + 0xB40, timer);
+        if (timer as i32) <= 0 {
+            platform::call1(0x802B_C910, this);
+            write_u8(this as usize + 0xB3C, 0);
+        }
+    }
+
+    let callback = read_u32(this as usize + 0xB48);
+    if (callback as i32) > 0 {
+        platform::call1(0x802B_DE60, callback);
+    }
+
+    let mut contact = read_u32(this as usize + 0x18) != 0;
+    if contact {
+        let dx = read_f32(this as usize + 0xB20) - read_f32(this as usize + 0x24);
+        let dy = read_f32(this as usize + 0xB24) - read_f32(this as usize + 0x28);
+        let dz = read_f32(this as usize + 0xB28) - read_f32(this as usize + 0x2C);
+        let distance = dz * dz + (dx * dx + dy * dy);
+        contact = distance < 1.0;
+    }
+
+    if contact {
+        let pair = GuestLocal::at_frame(0x10, [0.0f32; 2]);
+        platform::call2(
+            0x802B_C8C0,
+            pair.as_ptr() as u32,
+            this,
+        );
+        let dx = read_f32(this as usize + 0xB2C) - pair[0];
+        let dy = read_f32(this as usize + 0xB30) - pair[1];
+        contact = dy * dy + dx * dx < f32::from_bits(0x3400_0000);
+    }
+
+    if contact {
+        let value = read_u32(this as usize + 0xB34);
+        if value >= 0x0003_4BC0 {
+            write_u32(this as usize + 0xB34, value.wrapping_add(1));
+        }
+    } else {
+        write_u32(this as usize + 0xB34, 0);
+    }
 }
 
 // ===========================================================================

@@ -4419,3 +4419,71 @@ pub unsafe fn fn_800413c4() {}
 /// high - the 4-byte body is exactly one `blr`, surrounded by zero padding and
 /// the neighbouring stubs.
 pub unsafe fn fn_80042ac0() {}
+
+// ===========================================================================
+// Lane P102 (refreshed unreferenced `.text` slice `x2/x01`) - two four-byte
+// empty leaves in `0x8004526C`/`0x800452D4`
+// ===========================================================================
+//
+// This slice is the leftover set of the earlier unreferenced lanes v01/v02/v03:
+// 27 of its 28 starts are single `blr` words and one is the large `0x8007D930`
+// body. Only these two are isolated leaf bodies that earlier lanes identified
+// as valid but left unstaged for their 15-body cap (`work/phase15/lane-P71.md`);
+// the rest are interior returns, loop epilogues or padding, recorded in
+// `work/phase15/lane-P102.md`. Each extent below is the single `blr` word.
+
+// ---------------------------------------------------------------------------
+// 0x8004526C - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8004526C`.
+/// - Address: `0x8004526C`, extent `4` bytes, ending at the `bclr 20,0` at
+///   `0x8004526C`; the preceding word `0x80045268` is the neighbouring
+///   thunk's tail `b 0x80056370`, and the next routine starts at `0x80045270`
+///   (`lbz r5,0x38c(r4)`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, preceded by an unconditional
+/// tail branch and followed immediately by the next routine.
+pub unsafe fn fn_8004526c() {}
+
+// ---------------------------------------------------------------------------
+// 0x800452D4 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800452D4`.
+/// - Address: `0x800452D4`, extent `4` bytes, ending at the `bclr 20,0` at
+///   `0x800452D4`; the preceding word `0x800452D0` is the neighbouring
+///   thunk's tail `b 0x80056370`, the two following words are zero, and the
+///   next routine starts at `0x800452E0` (`lbz r6,0x38c(r4)`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, between a tail branch and zero
+/// padding.
+pub unsafe fn fn_800452d4() {}

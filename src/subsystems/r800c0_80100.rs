@@ -41,6 +41,12 @@
 //! after the P76 block; the two `blr` entries are an interior loop exit and a
 //! leaf skipped by a branch, and the other eleven are large float/jump-table
 //! walks. They are listed with reasons in `work/phase15/lane-P77.md`.
+//!
+//! Slice `work/phase15/w2/w01.tsv` is the refreshed remaining data-referenced
+//! standard-prologue starts. Lane P97 appended the nine starts in this band
+//! (`0x800D1F80..0x800E33C0`); the same slice's other starts had already been
+//! staged by P9/P23, or remain the very large float/jump-table walks listed
+//! with reasons in `work/phase15/lane-P97.md`.
 
 use crate::platform::{self, read_u32, read_u8, write_u8, write_u32};
 
@@ -7177,5 +7183,793 @@ pub unsafe fn fn_800ff230(this: u32, mode: u32, out: u32, model: u32) {
             0x8031_C274,
         );
         platform::call2(0x8024_1BE0, out, second.as_ptr() as u32);
+    }
+}
+
+/// Advances a clamped counter by a float step and returns the state code that
+/// selects one of four transition arms.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D1F80`; reached from the
+///   data word at `0x802F1228`.
+/// - Address: `0x800D1F80`, extent 208 bytes, ending at the `bclr 20,0` at
+///   `0x800D2050`; the next words are zero.
+/// - Table: slot `1` of `0x802F1228` (word at `0x802F1228`), a single-slot run.
+/// - Observed: `f0 = this+0x1C + f1`, stored back; `flags = byte[this->0xC+0x23]`;
+///   `flags & 2` returns `6`. Otherwise `reach = this->4+0xD4`, the upper limit
+///   is `[this->0xC+0x14] - 2*reach`; the lower bound is `0.0` when bit 0 of
+///   `flags` is set, else `-reach`. `this+0x1C >= upper` stores the upper limit
+///   and returns `2`; `> lower` returns `0`; otherwise it either stores the
+///   lower bound and returns `4` or calls `0x800D2460(sub, this)` and
+///   `0x800D2200(this)` and returns `1`.
+///
+/// # Arguments
+/// - `this`: state object (`r3`) with the counter at `+0x1C`.
+/// - `step`: per-call increment (`f1`), single precision.
+///
+/// # Returns
+/// `0`, `1`, `2`, `4` or `6` in `r3`.
+///
+/// # Confidence
+/// medium - every load, comparison, store and call target is literal; the field
+/// names (`reach`, `upper`, `bound`) are descriptive only.
+pub unsafe fn fn_800d1f80(this: u32, step: f32) -> u32 {
+    let base = this as usize;
+    let sub = platform::read_u32(base + 0x0C) as usize;
+    platform::write_f32(
+        base + 0x1C,
+        platform::fadds(
+            platform::read_f32(base + 0x1C) as f64,
+            step as f64,
+        ),
+    );
+
+    let flags = platform::read_u8(sub + 0x23);
+    if flags & 0x02 != 0 {
+        return 6;
+    }
+
+    let holder = platform::read_u32(base + 0x04) as usize;
+    let reach = platform::read_f32(holder + 0xD4);
+    let upper = platform::fsubs(
+        platform::read_f32(sub + 0x14) as f64,
+        platform::fmuls(2.0, reach as f64) as f64,
+    );
+    let lower = if flags & 0x01 != 0 { 0.0f32 } else { -reach };
+
+    let value = platform::read_f32(base + 0x1C);
+    if value >= upper {
+        platform::write_f32(base + 0x1C, upper);
+        return 2;
+    }
+    if value > lower {
+        return 0;
+    }
+    if flags & 0x01 != 0 {
+        platform::write_f32(base + 0x1C, lower);
+        return 4;
+    }
+    platform::call2(0x800D_2460, sub as u32, this);
+    platform::call1(0x800D_2200, this);
+    1
+}
+
+/// Runs the same counter clamp as [`fn_800d1f80`] but splits two threshold
+/// arrays and stores the two scan counts.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D2060`; reached from the
+///   data words at `0x802F1234`, `0x802F1240` and `0x802F124C`.
+/// - Address: `0x800D2060`, extent 412 bytes, ending at the `bclr 20,0` at
+///   `0x800D21FC`; the next words are zero.
+/// - Table: slot `1` of `0x802F1234` (word at `0x802F1234`), a three-pointer
+///   run whose other entries name the same start.
+/// - Observed: `counter -= f1`; `flags & 2` returns `6`. When
+///   `this->4+0x38C == 1`, the radius grows by `5.0` or `6.0` for
+///   `+0x1090 == 0` or `3`. The clamp compares `this+0x1C` against `2*radius`
+///   and against `this->0xC+0x14` (+radius unless bit 0 is set), then scans the
+///   `byte[this->0xC+0x3C] - 1` floats at `this->0xC+0x2C`, storing the first
+///   count at `this+0x2C`, the second at `this+0x2E` and the remainder at
+///   `this+0x20`.
+///
+/// # Arguments
+/// - `this`: state object (`r3`).
+/// - `step`: decrement for the counter (`f1`).
+///
+/// # Returns
+/// `0`, `1`, `2`, `4` or `6` in `r3`.
+///
+/// # Confidence
+/// medium - all thresholds, array strides and the two `ctr` loops are literal;
+/// the callback at `0x800D2200` and the two byte counters are described by use.
+pub unsafe fn fn_800d2060(this: u32, step: f32) -> u32 {
+    let base = this as usize;
+    let sub = platform::read_u32(base + 0x0C) as usize;
+    platform::write_f32(
+        base + 0x1C,
+        platform::fsubs(
+            platform::read_f32(base + 0x1C) as f64,
+            step as f64,
+        ),
+    );
+
+    let flags = platform::read_u8(sub + 0x23);
+    if flags & 0x02 != 0 {
+        return 6;
+    }
+
+    let holder = platform::read_u32(base + 0x04) as usize;
+    let mut radius = platform::read_f32(holder + 0xD4);
+    if platform::read_u8(holder + 0x38C) == 1 {
+        let kind = platform::read_u32(holder + 0x1090);
+        if kind == 0 {
+            radius = platform::fadds(radius as f64, 5.0);
+        } else if kind == 3 {
+            radius = platform::fadds(radius as f64, 6.0);
+        }
+    }
+
+    let base_limit = platform::read_f32(sub + 0x14);
+    let upper = if flags & 0x01 == 0 {
+        platform::fadds(base_limit as f64, radius as f64)
+    } else {
+        base_limit
+    };
+    let reach = platform::fmuls(2.0, radius as f64);
+
+    let value = platform::read_f32(base + 0x1C);
+    let mut state = 0u32;
+    if value <= reach {
+        platform::write_f32(base + 0x1C, reach);
+        state = 2;
+    } else if value >= upper {
+        if flags & 0x01 != 0 {
+            platform::write_f32(base + 0x1C, upper);
+            state = 4;
+        } else {
+            platform::call1(0x800D_2200, this);
+            state = 1;
+        }
+    }
+
+    let count = platform::read_u8(sub + 0x3C) as u32;
+    let thresholds = platform::read_u32(sub + 0x2C) as usize;
+    let mut remainder = platform::read_f32(base + 0x1C);
+    let mut ctr = count.wrapping_sub(1);
+    let mut offset = 0u32;
+    let mut used = 0u32;
+    while ctr != 0 {
+        let threshold = platform::read_f32(thresholds + offset as usize);
+        if remainder <= threshold {
+            break;
+        }
+        remainder = platform::fsubs(remainder as f64, threshold as f64);
+        offset += 4;
+        used += 1;
+        ctr = ctr.wrapping_sub(1);
+    }
+    platform::write_u8(base + 0x2C, used as u8);
+
+    remainder = platform::fsubs(
+        platform::read_f32(base + 0x1C) as f64,
+        radius as f64,
+    );
+    ctr = count.wrapping_sub(1);
+    offset = 0;
+    used = 0;
+    while ctr != 0 {
+        let threshold = platform::read_f32(thresholds + offset as usize);
+        if remainder <= threshold {
+            break;
+        }
+        remainder = platform::fsubs(remainder as f64, threshold as f64);
+        offset += 4;
+        used += 1;
+        ctr = ctr.wrapping_sub(1);
+    }
+    platform::write_u8(base + 0x2E, used as u8);
+    platform::write_f32(base + 0x20, remainder);
+    state
+}
+
+/// Builds a rotated placement matrix from the object's angle triple and copies
+/// it through the caller's transform pointer.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D4EF0`; reached from the
+///   data word at `0x80317E10`.
+/// - Address: `0x800D4EF0`, extent 364 bytes, ending at the `bclr 20,0` at
+///   `0x800D505C`; `0x800D5060` is a separate empty leaf.
+/// - Table: slot `1` of `0x80317E10` (word at `0x80317E10`), a four-slot run.
+/// - Observed: resolves `0x8023B300(r6)`, compares `node+8` with the string at
+///   `0x80427CC0`; only on a match and with `this->4+0x204` in `{1,2}` it copies
+///   the transform, builds a rotation with `0x8016F130`, multiplies a
+///   translation of `(100,0,0)` from `0x801C0BD0`/`0x801C0540`, derives an angle
+///   with `0x80160EA0`/`0x80160E80`, and for kind `2` applies the `+0x1FC..+0x200`
+///   halfword angles through `0x8016EDD0`/`0x8016EEF0` before copying back.
+///
+/// # Arguments
+/// - `this`: object base (`r3`).
+/// - `_arg4`: unused second word (`r4`).
+/// - `target`: pointer to the transform destination pointer (`r5`).
+/// - `source`: record resolved by `0x8023B300` (`r6`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every call, stack offset and halfword source is literal; the dead
+/// triple stores at `r1+0x10`/`r1+0x18` are omitted because only one halfword is
+/// read by each rotation call.
+pub unsafe fn fn_800d4ef0(this: u32, _arg4: u32, target: u32, source: u32) {
+    let base = this as usize;
+    let node = platform::call1(0x8023_B300, source);
+    let offset = platform::read_u32(node as usize + 8);
+    let name = if offset != 0 {
+        node.wrapping_add(offset)
+    } else {
+        0
+    };
+    if platform::call2(0x802E_1AB4, name, 0x8042_7CC0) != 0 {
+        return;
+    }
+
+    let holder = platform::read_u32(base + 0x04) as usize;
+    let kind = platform::read_u32(holder + 0x204);
+    if kind.wrapping_sub(1) > 1 {
+        return;
+    }
+
+    // r1+0x08..r1+0xB0, matching the original's overlapping scratch layout.
+    let mut frame = platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 0x2A]);
+    let front = frame.as_mut_ptr() as u32;
+    let matrix = front + 0x60;
+    let vector_a = front + 0x24;
+    let translation = front + 0x30;
+    let vector_b = front + 0x18;
+    let angle_a = front + 0x04;
+    let angle_b = front;
+
+    platform::call2(0x801C_0500, platform::read_u32(target as usize), matrix);
+    platform::call2(0x8016_F130, matrix, vector_a);
+
+    let x = platform::read_f32(0x8042_CA60);
+    let zero = platform::read_f32(0x8042_CA38);
+    let translate = crate::platform::guest_fn!(0x801C_0BD0, fn(u32, f32, f32, f32));
+    translate(translation, x, zero, zero);
+    platform::call3(0x801C_0540, matrix, translation, matrix);
+
+    platform::call2(0x8016_F130, matrix, vector_b);
+    platform::call2(0x8016_0EA0, vector_a, vector_b);
+    let angle = platform::call2(0x8016_0E80, vector_a, vector_b);
+    platform::call2(0x801C_0500, matrix, platform::read_u32(target as usize));
+
+    if kind == 2 {
+        let angles = platform::read_u32(base + 0x04) as usize;
+        let z = platform::read_u16(angles + 0x1FE) as i16;
+        let y = platform::read_u16(angles + 0x1FC) as i16;
+        let x = platform::read_u16(angles + 0x200) as i16;
+        platform::write_u16(angle_a as usize, angle.wrapping_sub(z as u32) as u16);
+        platform::write_u16(front as usize + 0x08, y as u16);
+        platform::write_u16(front as usize + 0x0A, z as u16);
+        platform::write_u16(front as usize + 0x0C, x as u16);
+        platform::call2(0x8016_EDD0, matrix, angle_a);
+    }
+
+    let angles = platform::read_u32(base + 0x04) as usize;
+    let x = platform::read_u16(angles + 0x1FC) as i16;
+    let y = platform::read_u16(angles + 0x1FE) as i16;
+    let z = platform::read_u16(angles + 0x200) as i16;
+    platform::write_u16(angle_b as usize, z as u16);
+    platform::write_u16(front as usize + 0x08, x as u16);
+    platform::write_u16(front as usize + 0x0A, y as u16);
+    platform::write_u16(front as usize + 0x0C, z as u16);
+    platform::call2(0x8016_EEF0, matrix, angle_b);
+    platform::call2(0x801C_0500, matrix, platform::read_u32(target as usize));
+}
+
+/// Rebuilds the object's `+0x784` scale vector through the virtual `+0xA0`
+/// angle and hands the result to `0x80250DF0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D5070`; reached from the
+///   data word at `0x80317DF8`.
+/// - Address: `0x800D5070`, extent 240 bytes, ending at the `bclr 20,0` at
+///   `0x800D5160`; the next words are zero.
+/// - Table: slot `1` of `0x80317DF8` (word at `0x80317DF8`), a four-slot run.
+/// - Observed: only mode `r4 == 1` acts. `0x801C0500(*(r5), r1+0x18)`,
+///   the `[this+4]` virtual `+0xA0` slot stores an angle at `r1+8`,
+///   `0x8016EDD0(r1+0x18, r1+8)`, `0x801C0500(r1+0x18, *(r5))`, then the three
+///   floats at `*(r5+4)` are scaled by `[this+4+0x784]` into `r1+0xC` and passed
+///   with `r3 = r5` to `0x80250DF0`.
+///
+/// # Arguments
+/// - `this`: object base (`r3`).
+/// - `mode`: selector; anything but `1` returns (`r4`).
+/// - `params`: pointer whose `+0` is a transform pointer and `+4` a float triple
+///   (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every offset, call and scale read is literal; the `addic.` guards
+/// are stack-address tests that cannot fail, and the purpose of `0x80250DF0`
+/// (a three-float setter on `params`) is inferred from its arguments.
+pub unsafe fn fn_800d5070(this: u32, mode: u32, params: u32) {
+    if mode != 1 {
+        return;
+    }
+    let base = this as usize;
+    let mut matrix = platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 12]);
+    let mut angle = platform::GuestLocal::at_frame(0x08, 0u16);
+    let mut vector = platform::GuestLocal::at_frame_unwritten(0x0C, [0f32; 3]);
+
+    platform::call2(
+        0x801C_0500,
+        platform::read_u32(params as usize),
+        matrix.as_mut_ptr() as u32,
+    );
+
+    let holder = platform::read_u32(base + 0x04);
+    let vtable = platform::read_u32(holder as usize);
+    let method = platform::read_u32(vtable as usize + 0xA0);
+    let get_angle = crate::platform::guest_fn!(method, fn(u32) -> u32);
+    platform::write_u16(angle.as_mut_ptr() as usize, get_angle(holder) as u16);
+    platform::call2(
+        0x8016_EDD0,
+        matrix.as_mut_ptr() as u32,
+        angle.as_mut_ptr() as u32,
+    );
+    platform::call2(
+        0x801C_0500,
+        matrix.as_mut_ptr() as u32,
+        platform::read_u32(params as usize),
+    );
+
+    let source = platform::read_u32((params + 0x04) as usize) as usize;
+    vector[0] = platform::read_f32(source);
+    vector[1] = platform::read_f32(source + 0x04);
+    vector[2] = platform::read_f32(source + 0x08);
+    let scale = platform::read_f32(holder as usize + 0x784);
+    let x = platform::fmuls(vector[0] as f64, scale as f64);
+    let y = platform::fmuls(vector[1] as f64, scale as f64);
+    let z = platform::fmuls(vector[2] as f64, scale as f64);
+    let set = crate::platform::guest_fn!(0x8025_0DF0, fn(u32, f32, f32, f32));
+    set(params, x, y, z);
+}
+
+/// Advances a cursor through one 16-byte record and returns whether the
+/// remaining span was consumed.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D75A0`; reached from the
+///   data word at `0x802F2C6C`.
+/// - Address: `0x800D75A0`, extent 168 bytes, ending at the `bclr 20,0` at
+///   `0x800D7648`; the next words are zero.
+/// - Table: slot `1` of `0x802F2C6C` (word at `0x802F2C6C`), a single-slot run.
+/// - Observed: `limit = this+0x68`, `start = *cursor`, `end = start + limit`,
+///   `scale = f32[this + (index << 4) + 0x44]`. For `target >= end`,
+///   `*out += scale * limit` and `*cursor = end` and returns `0`; otherwise
+///   stores `scale` at `this+0x60`, `limit - (target - start)` at `this+0x64`
+///   and `*out + scale * (target - start)` at `this+0x5C` and returns `1`. The
+///   `0x4330` sequences are unsigned `u32` to single conversions.
+///
+/// # Arguments
+/// - `this`: record owner (`r3`).
+/// - `out`: pointer to the accumulating float (`r4`).
+/// - `cursor`: pointer to the `u32` cursor (`r5`).
+/// - `target`: position to advance to (`r6`).
+/// - `index`: record index, `<< 4` (`r7`).
+///
+/// # Returns
+/// `0` when the span is complete, `1` when it is still in progress.
+///
+/// # Confidence
+/// medium - every offset, comparison and store is literal; the unsigned
+/// conversions reduce to `u32 as f32`, which is correctly rounded like the
+/// `0x4330`-bias double sequence.
+pub unsafe fn fn_800d75a0(
+    this: u32,
+    out: u32,
+    cursor: u32,
+    target: u32,
+    index: u32,
+) -> u32 {
+    let base = this as usize;
+    let limit = platform::read_u32(base + 0x68);
+    if limit == 0 {
+        return 0;
+    }
+    let record = this.wrapping_add(index << 4) as usize;
+    let scale = platform::read_f32(record + 0x44);
+    let start = platform::read_u32(cursor as usize);
+    let end = start.wrapping_add(limit);
+    if target >= end {
+        let value = platform::fadds(
+            platform::read_f32(out as usize) as f64,
+            platform::fmuls(scale as f64, limit as f64) as f64,
+        );
+        platform::write_f32(out as usize, value);
+        platform::write_u32(cursor as usize, end);
+        0
+    } else {
+        let delta = target.wrapping_sub(start);
+        platform::write_f32(base + 0x60, scale);
+        platform::write_u32(base + 0x64, limit.wrapping_sub(delta));
+        let value = platform::fadds(
+            platform::read_f32(out as usize) as f64,
+            platform::fmuls(scale as f64, delta as f64) as f64,
+        );
+        platform::write_f32(base + 0x5C, value);
+        1
+    }
+}
+
+/// Quadratic variant of [`fn_800d75a0`]: the remaining span is scaled from the
+/// record's two floats and the `0.5` SDA constant.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D7650`; reached from the
+///   data word at `0x802F2C78`.
+/// - Address: `0x800D7650`, extent 192 bytes, ending at the `bclr 20,0` at
+///   `0x800D7710`; the next words are zero.
+/// - Table: slot `1` of `0x802F2C78` (word at `0x802F2C78`), a single-slot run.
+/// - Observed: `limit = this+0x6C`, `start = *cursor`, `end = start + limit`,
+///   `a = f32[this + (index << 4) + 0x40]`, `b = f32[... + 0x44]` and the SDA
+///   constant at `0x8042CAF8` (`0.5`). For `target >= end`, `*out` becomes
+///   `f32[... + 0x3C]` and `*cursor = end`, returning `0`. Otherwise
+///   `this+0x60 = b - a*delta`, `this+0x64 = limit - delta`, and
+///   `this+0x5C = *out + (b*delta - 0.5*a*delta*delta)` with
+///   `delta = target - start`, returning `1`.
+///
+/// # Arguments
+/// - `this`: record owner (`r3`).
+/// - `out`: pointer to the accumulating float (`r4`).
+/// - `cursor`: pointer to the `u32` cursor (`r5`).
+/// - `target`: position to advance to (`r6`).
+/// - `index`: record index, `<< 4` (`r7`).
+///
+/// # Returns
+/// `0` when the span is complete, `1` when it is still in progress.
+///
+/// # Confidence
+/// medium - all four float operations are kept in single precision in the
+/// original's order; the `0x4330` sequences reduce to `u32 as f32`.
+pub unsafe fn fn_800d7650(
+    this: u32,
+    out: u32,
+    cursor: u32,
+    target: u32,
+    index: u32,
+) -> u32 {
+    let base = this as usize;
+    let limit = platform::read_u32(base + 0x6C);
+    let record = this.wrapping_add(index << 4) as usize;
+    let start = platform::read_u32(cursor as usize);
+    let end = start.wrapping_add(limit);
+    if target >= end {
+        platform::write_f32(out as usize, platform::read_f32(record + 0x3C));
+        platform::write_u32(cursor as usize, end);
+        return 0;
+    }
+
+    let delta = target.wrapping_sub(start);
+    let a = platform::read_f32(record + 0x40);
+    let b = platform::read_f32(record + 0x44);
+    let half = platform::read_f32(0x8042_CAF8);
+    let linear = platform::fsubs(
+        b as f64,
+        platform::fmuls(a as f64, delta as f64) as f64,
+    );
+    platform::write_f32(base + 0x60, linear);
+    platform::write_u32(base + 0x64, limit.wrapping_sub(delta));
+
+    let slope = platform::fmuls(b as f64, delta as f64);
+    let curve = platform::fmuls(delta as f64, platform::fmuls(a as f64, delta as f64) as f64);
+    let drop = platform::fmuls(half as f64, curve as f64);
+    let offset = platform::fsubs(slope as f64, drop as f64);
+    let value = platform::fadds(
+        platform::read_f32(out as usize) as f64,
+        offset as f64,
+    );
+    platform::write_f32(base + 0x5C, value);
+    1
+}
+
+/// Advances a wrap-around angle toward a span and rebuilds a scaled 2-D
+/// direction vector, recomputing the steering angle on an eight-tick timer.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D9420`; reached from the
+///   data word at `0x80318D84`.
+/// - Address: `0x800D9420`, extent 316 bytes, ending at the `bclr 20,0` at
+///   `0x800D955C`; the next words are zero.
+/// - Table: slot `2` of `0x80318D80` (word at `0x80318D84`), a two-slot run.
+/// - Observed: `record = this->4 + (i16[this+0x1E] << 4)`, `step =
+///   f32[record+8]`, `span = f32[record+4]`. When `step != 0` the value at
+///   `*this->0x18` is moved toward `span`, clamped to it; when `step == 0` it is
+///   set to `span`. Then `this+0x2C` counts down; at zero it is reset to `8`,
+///   `0x801611C0(f32[this+0xC]-f32[p+4], f32[this+8]-f32[p])` stores an angle
+///   at `this+0x24` (`p = this->0x10`). Finally the `i16` angle scaled by the
+///   `0.00390625` SDA constant drives `0x80237C40`/`0x80237BD0`, whose results
+///   scale `*this->0x18` into `this->0x14[0..1]`, with `this->0x14[2] = 0.0`.
+///
+/// # Arguments
+/// - `this`: state object (`r3`) with the pointers at `+0x10`, `+0x14`, `+0x18`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every branch, timer, call and store is literal; the `psq_l` GQR3
+/// halfword load is translated as a signed `i16` to `f32` conversion.
+pub unsafe fn fn_800d9420(this: u32) {
+    let base = this as usize;
+    let record = platform::read_u32(base + 0x04).wrapping_add(
+        ((platform::read_u16(base + 0x1E) as i16 as i32) << 4) as u32,
+    ) as usize;
+    let step = platform::read_f32(record + 0x08);
+    let span = platform::read_f32(record + 0x04);
+    let value_ptr = platform::read_u32(base + 0x18);
+    let mut value = platform::read_f32(value_ptr as usize);
+    if step != 0.0 {
+        if value < span {
+            value = platform::fadds(value as f64, step as f64);
+            if value > span {
+                value = span;
+            }
+        } else if value > span {
+            value = platform::fsubs(value as f64, step as f64);
+            if value < span {
+                value = span;
+            }
+        }
+    } else {
+        value = span;
+    }
+    platform::write_f32(value_ptr as usize, value);
+
+    if platform::read_i32(base + 0x2C) > 0 {
+        platform::write_i32(base + 0x2C, platform::read_i32(base + 0x2C) - 1);
+    } else {
+        platform::write_u32(base + 0x2C, 8);
+        let point = platform::read_u32(base + 0x10) as usize;
+        let dy = platform::fsubs(
+            platform::read_f32(base + 0x0C) as f64,
+            platform::read_f32(point + 0x04) as f64,
+        );
+        let dx = platform::fsubs(
+            platform::read_f32(base + 0x08) as f64,
+            platform::read_f32(point) as f64,
+        );
+        let atan2s = crate::platform::guest_fn!(0x8016_11C0, fn(f32, f32) -> u32);
+        platform::write_u16(base + 0x24, atan2s(dy, dx) as u16);
+    }
+
+    let angle = platform::fmuls(
+        platform::read_u16(base + 0x24) as i16 as f64,
+        0.00390625,
+    );
+    let cosine = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32);
+    let sine = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32);
+    let source = platform::read_u32(base + 0x18) as usize;
+    let destination = platform::read_u32(base + 0x14) as usize;
+    platform::write_f32(
+        destination,
+        platform::fmuls(platform::read_f32(source) as f64, cosine(angle) as f64),
+    );
+    let source = platform::read_u32(base + 0x18) as usize;
+    let destination = platform::read_u32(base + 0x14) as usize;
+    platform::write_f32(
+        destination + 0x04,
+        platform::fmuls(platform::read_f32(source) as f64, sine(angle) as f64),
+    );
+    platform::write_f32(destination + 0x08, 0.0);
+}
+
+/// Rotates and translates the centre by the object's `+0x40` angle, writes the
+/// bounding corners and the two deltas, and runs the virtual `+0x10` slot.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800DB2F0`; reached from the
+///   data word at `0x80318E48`.
+/// - Address: `0x800DB2F0`, extent 348 bytes, ending at the `bclr 20,0` at
+///   `0x800DB44C`; the `bcctrl` at `0x800DB408` is a virtual call that falls
+///   through.
+/// - Table: slot `1` of `0x80318E48` (word at `0x80318E48`), a four-slot run.
+/// - Observed: copies `this+0x1C/+0x20` to `+0x2C/+0x30`, `sin`/`cos` of
+///   `i16[this+0x40] * 0.00390625`, then combines the four ordered floats
+///   `+0x4C..+0x5C` with `0x80101AA0([this+4+0xAC])` and `[this+4+0xB0]` into
+///   `+0x14..+0x20`, their two differences into `+0x24/+0x28`, calls the
+///   `+0x00` vtable `+0x10`, clears `+0x10` and byte `+0x46`, and stores
+///   `+0x20 - +0x30` at `+0x38`.
+///
+/// # Arguments
+/// - `this`: object base (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every float operation is kept single precision in the listing's
+/// order; `0x80101AA0` is treated as `f32 -> f32` because the caller loads `f1`
+/// with `lfs` and consumes the result with `fadds`.
+pub unsafe fn fn_800db2f0(this: u32) {
+    let base = this as usize;
+    let angle = platform::fmuls(
+        platform::read_u16(base + 0x40) as i16 as f64,
+        0.00390625,
+    );
+    let sine_of = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32);
+    let cosine_of = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32);
+    let sine = sine_of(angle);
+    let cosine = cosine_of(angle);
+
+    let centre_x = platform::read_f32(base + 0x1C);
+    let centre_y = platform::read_f32(base + 0x20);
+    platform::write_f32(base + 0x2C, centre_x);
+    platform::write_f32(base + 0x30, centre_y);
+
+    let config = platform::read_u32(base + 0x04) as usize;
+    let offset_of = crate::platform::guest_fn!(0x8010_1AA0, fn(f32) -> f32);
+    let offset = offset_of(platform::read_f32(config + 0xAC));
+
+    let a = platform::read_f32(base + 0x58);
+    let b = platform::read_f32(base + 0x54);
+    let c = platform::read_f32(base + 0x5C);
+    let x0 = platform::read_f32(base + 0x4C);
+    let y0 = platform::read_f32(base + 0x50);
+
+    let rotated_a = platform::fsubs(
+        platform::fmuls(a as f64, cosine as f64) as f64,
+        platform::fmuls(b as f64, sine as f64) as f64,
+    );
+    let rotated_c = platform::fsubs(
+        platform::fmuls(c as f64, cosine as f64) as f64,
+        platform::fmuls(b as f64, sine as f64) as f64,
+    );
+    let lifted_a = platform::fadds(
+        platform::fmuls(a as f64, sine as f64) as f64,
+        platform::fmuls(b as f64, cosine as f64) as f64,
+    );
+    let lifted_c = platform::fadds(
+        platform::fmuls(c as f64, sine as f64) as f64,
+        platform::fmuls(b as f64, cosine as f64) as f64,
+    );
+
+    let x_top = platform::fadds(
+        offset as f64,
+        platform::fadds(x0 as f64, rotated_a as f64) as f64,
+    );
+    let y_top = platform::fadds(
+        platform::read_f32(config + 0xB0) as f64,
+        platform::fadds(y0 as f64, lifted_a as f64) as f64,
+    );
+    let x_bottom = platform::fadds(
+        offset as f64,
+        platform::fadds(x0 as f64, rotated_c as f64) as f64,
+    );
+    let y_bottom = platform::fadds(
+        platform::read_f32(config + 0xB0) as f64,
+        platform::fadds(y0 as f64, lifted_c as f64) as f64,
+    );
+
+    platform::write_f32(base + 0x14, x_top);
+    platform::write_f32(base + 0x18, y_top);
+    platform::write_f32(base + 0x1C, x_bottom);
+    platform::write_f32(base + 0x20, y_bottom);
+    platform::write_f32(
+        base + 0x24,
+        platform::fsubs(x_top as f64, x_bottom as f64),
+    );
+    platform::write_f32(
+        base + 0x28,
+        platform::fsubs(y_top as f64, y_bottom as f64),
+    );
+
+    let vtable = platform::read_u32(base);
+    let method = platform::read_u32(vtable as usize + 0x10);
+    let draw = crate::platform::guest_fn!(method, fn(u32));
+    draw(this);
+
+    platform::write_u32(base + 0x10, 0);
+    let delta = platform::fsubs(
+        platform::read_f32(base + 0x20) as f64,
+        platform::read_f32(base + 0x30) as f64,
+    );
+    platform::write_u8(base + 0x46, 0);
+    platform::write_f32(base + 0x38, delta);
+}
+
+/// Maps a normalised value onto a four-segment piecewise-linear table and
+/// writes the two result floats.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800E33C0`; reached from the
+///   data word at `0x8031B034`.
+/// - Address: `0x800E33C0`, extent 384 bytes, ending at the `bclr 20,0` at
+///   `0x800E3540`; the `bcctrl` at `0x800E33EC` is a virtual call that falls
+///   through.
+/// - Table: slot `4` of `0x8031B028` (word at `0x8031B034`), a six-slot run.
+/// - Observed: `x = virtual +0x1C slot on r4`; then one of four arms
+///   `[0x14,0x18)`, `[0x18,0x1C)`, `[0x1C,0x20)`, `[0x20,0x24)` computes a
+///   linear blend of the `+0x04`/`+0x08`/`+0x0C`/`+0x10` fields and writes
+///   `this+0x00`/`this+0x04`; values outside every arm leave the outputs
+///   untouched.
+///
+/// # Arguments
+/// - `this`: output object (`r3`), two floats at `+0x00`/`+0x04`.
+/// - `table`: object (`r4`) whose `+0x1C` virtual slot returns the input and
+///   whose `+0x04..+0x24` fields are the keys and the four endpoints.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every arm, boundary, subtraction, product and division is literal;
+/// the four endpoints are unnamed key/limit pairs.
+pub unsafe fn fn_800e33c0(this: u32, table: u32) {
+    let base = this as usize;
+    let fields = table as usize;
+    let vtable = platform::read_u32(fields);
+    let method = platform::read_u32(vtable as usize + 0x1C);
+    let read_value = crate::platform::guest_fn!(method, fn(u32) -> f32);
+    let x = read_value(table);
+
+    let t0 = platform::read_f32(fields + 0x04);
+    let t1 = platform::read_f32(fields + 0x08);
+    let t2 = platform::read_f32(fields + 0x0C);
+    let t3 = platform::read_f32(fields + 0x10);
+    let k14 = platform::read_f32(fields + 0x14);
+    let k18 = platform::read_f32(fields + 0x18);
+    let k1c = platform::read_f32(fields + 0x1C);
+    let k20 = platform::read_f32(fields + 0x20);
+    let k24 = platform::read_f32(fields + 0x24);
+
+    if k14 <= x && x < k18 {
+        let range = platform::fsubs(k18 as f64, k14 as f64);
+        let blend = platform::fmuls(
+            platform::fsubs(x as f64, k14 as f64) as f64,
+            platform::fsubs(t2 as f64, t0 as f64) as f64,
+        );
+        platform::write_f32(
+            base,
+            platform::fadds(t0 as f64, (blend / range) as f64),
+        );
+        platform::write_f32(base + 0x04, t3);
+    } else if k18 <= x && x < k1c {
+        let range = platform::fsubs(k1c as f64, k18 as f64);
+        let blend = platform::fmuls(
+            platform::fsubs(x as f64, k18 as f64) as f64,
+            platform::fsubs(t3 as f64, t1 as f64) as f64,
+        );
+        platform::write_f32(
+            base + 0x04,
+            platform::fsubs(t3 as f64, (blend / range) as f64),
+        );
+        platform::write_f32(base, t2);
+    } else if k1c <= x && x < k20 {
+        let range = platform::fsubs(k20 as f64, k1c as f64);
+        let blend = platform::fmuls(
+            platform::fsubs(x as f64, k1c as f64) as f64,
+            platform::fsubs(t2 as f64, t0 as f64) as f64,
+        );
+        platform::write_f32(
+            base,
+            platform::fsubs(t2 as f64, (blend / range) as f64),
+        );
+        platform::write_f32(base + 0x04, t1);
+    } else if k20 <= x && x < k24 {
+        let range = platform::fsubs(k24 as f64, k20 as f64);
+        let blend = platform::fmuls(
+            platform::fsubs(x as f64, k20 as f64) as f64,
+            platform::fsubs(t3 as f64, t1 as f64) as f64,
+        );
+        platform::write_f32(
+            base + 0x04,
+            platform::fadds(t1 as f64, (blend / range) as f64),
+        );
+        platform::write_f32(base, t0);
     }
 }

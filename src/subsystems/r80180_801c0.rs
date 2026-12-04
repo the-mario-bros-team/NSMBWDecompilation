@@ -2417,3 +2417,211 @@ unsafe fn lane_p99_sound_slot_event(
     found
 }
 
+/// Selects a sound slot by id/countdown, emits the `0x8019ECE0` record and
+/// applies the `0x80196660` flag-controlled field updates.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80198FC0`.
+/// - Address: `0x80198FC0`, extent 972 bytes, ending at the `bclr 20,0` at
+///   `0x80199388`; the next start is `0x80199390`.
+/// - Table: slot `7` of `0x8030F0C0` (word at `0x8030F0DC`), role unknown; a
+///   second data word names it at `0x8032E09C`.
+/// - Observed: `0x8019DC90([SDA1-0x51D8])` gates the body; two
+///   `0x80275760(manager+0x100,id)` reads give the low nibble and the `0xF0`
+///   flag; `0x80275780` fills `r1+0x20`; a `[this+0x54]` loop over 20-byte
+///   records at `+0x64` counts id matches at `[rec+0x9C]`, tracks the first
+///   empty record and the smallest `+0x74`; the selected record gets
+///   `[+0x70]=1.0f` and `[+0x74]=[r1+0x2C]`; `0x8027B160` opens it,
+///   `0x8019ECE0([this+0x5C],{1,0,1,0},arg3,0)` runs, and the bitwise
+///   `0x80196660` result drives `[+0x6C]`/`0x80267420`, the `0x80199288`
+///   `0x80275780`/`0x80267390` pair and the `0x802674C0` call; finally
+///   `0x80197400` and the `0x80275770`/`0x80272C40`/`0x80272A10`/`0x80272D40`
+///   block run.
+///
+/// # Arguments
+/// * `this` - sound manager/record block (r3).
+/// * `id` - slot id compared against `[rec+0x9C]` (r4).
+/// * `arg3` - word forwarded to `0x8019ECE0` and `0x80196660` (r5).
+/// * `arg4` - word forwarded to the final `0x80272A10` (r6).
+/// * `arg5` - word forwarded to `0x80197400` (r7).
+///
+/// # Returns
+/// The selected slot address, or zero.
+///
+/// # Safety
+/// `this` must be the live sound block; every reached record/pointer must be
+/// readable and the callees callable.
+///
+/// # Confidence
+/// medium - every count, mask, offset and call is literal; the record and
+/// flag roles are inferred from the selection/update shape.
+pub unsafe fn fn_80198fc0(
+    this: u32,
+    id: u32,
+    arg3: u32,
+    arg4: u32,
+    arg5: u32,
+) -> u32 {
+    let sound_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
+    if platform::call1(0x8019_DC90, sound_object) == 0 {
+        return 0;
+    }
+
+    let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+    let handle = read_u32(manager as usize + 0x100);
+    let low = platform::call2(0x8027_5760, handle, id) & 0x0F;
+    let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+    let handle = read_u32(manager as usize + 0x100);
+    let high = platform::call2(0x8027_5760, handle, id) & 0xF0;
+    let high_nonzero = high != 0;
+
+    let first_buffer = GuestLocal::at_frame_unwritten(0x20, [0u32; 8]);
+    let first_ptr = first_buffer.as_ptr() as u32;
+    let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+    let handle = read_u32(manager as usize + 0x100);
+    platform::call3(0x8027_5780, handle, id, first_ptr);
+
+    let count = read_u32(this as usize + 0x54);
+    let mut matched = 0u32;
+    let mut first_empty: i32 = -1;
+    let mut best: i32 = -1;
+    let mut best_count = read_u32(first_ptr as usize + 0x0C);
+    let mut index = 0u32;
+    while index < count {
+        let base = this.wrapping_add(index.wrapping_mul(20));
+        let record = read_u32(base as usize + 0x64);
+        if record != 0 && id == read_u32(record as usize + 0x9C) {
+            matched = matched.wrapping_add(1);
+            let next = read_u32(base as usize + 0x74).wrapping_sub(1);
+            write_u32(base as usize + 0x74, next);
+            if best_count > next {
+                best_count = next;
+                best = index as i32;
+            }
+        } else if first_empty < 0 && record == 0 {
+            first_empty = index as i32;
+        }
+        index = index.wrapping_add(1);
+    }
+
+    if (matched & 0xFFFF) < (low & 0xFF) {
+        best = first_empty;
+    } else if high_nonzero {
+        best = -1;
+    } else if best >= 0 {
+        let record = read_u32(this.wrapping_add(best as u32 * 20) as usize + 0x64);
+        if record != 0 {
+            platform::call2(0x8026_6250, record, 0);
+        }
+        best = best as i16 as i32;
+    }
+
+    if best >= 0 && (best as u32) < count {
+        let base = this.wrapping_add(best as u32 * 20);
+        write_f32(base as usize + 0x70, read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
+        write_u32(base as usize + 0x74, read_u32(first_ptr as usize + 0x0C));
+    } else {
+        best = -1;
+    }
+    if best < 0 {
+        return 0;
+    }
+
+    let slot = this.wrapping_add(best as u32 * 20).wrapping_add(0x64);
+    platform::call4(0x8027_B160, this, slot, id, 0);
+    if read_u32(slot as usize) == 0 {
+        return 0;
+    }
+
+    let record = GuestLocal::at_frame(0x10, [0u32; 4]);
+    let record_ptr = record.as_ptr() as u32;
+    write_f32(record_ptr as usize, read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
+    write_u32(record_ptr as usize + 0x04, 0);
+    write_f32(record_ptr as usize + 0x08, read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
+    write_f32(record_ptr as usize + 0x0C, read_f32(crate::boot::entry::SDA2_BASE - 0x52AC));
+    platform::call4(
+        0x8019_ECE0,
+        read_u32(this as usize + 0x5C),
+        record_ptr,
+        arg3,
+        0,
+    );
+
+    let inner = read_u32(slot as usize);
+    let record_id = if inner == 0 {
+        0xFFFF_FFFF
+    } else {
+        read_u32(inner as usize + 0x9C)
+    };
+    let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+    let flags = !platform::call3(0x8019_6660, manager, record_id, arg3);
+
+    let state_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
+    let state = read_u32(state_object as usize + 0x14);
+    let common = (flags & 1) != 0
+        || state == 3
+        || (state == 2 && read_u32(state_object as usize + 0x10) == 3);
+    if common {
+        write_f32(
+            this.wrapping_add(best as u32 * 20) as usize + 0x6C,
+            read_f32(record_ptr as usize),
+        );
+        let inner = read_u32(slot as usize);
+        if inner != 0 {
+            platform::call2(0x8026_7420, inner, 0);
+        }
+    }
+
+    if flags & 8 != 0 {
+        let inner = read_u32(slot as usize);
+        let record_id = if inner == 0 {
+            0xFFFF_FFFF
+        } else {
+            read_u32(inner as usize + 0x9C)
+        };
+        let second_buffer = GuestLocal::at_frame_unwritten(0x40, [0u32; 8]);
+        let second_ptr = second_buffer.as_ptr() as u32;
+        let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+        let handle = read_u32(manager as usize + 0x100);
+        platform::call3(0x8027_5780, handle, record_id, second_ptr);
+        let extra = read_u32(record_ptr as usize + 0x04);
+        let inner = read_u32(slot as usize);
+        if inner != 0 {
+            let base = read_u32(second_ptr as usize + 0x0C);
+            let value = if (extra as i32) < 0 {
+                base.wrapping_add(extra)
+            } else {
+                base
+            };
+            platform::call2(0x8026_7390, inner, value);
+        }
+    }
+
+    if flags & 2 != 0 {
+        let inner = read_u32(slot as usize);
+        if inner != 0 {
+            crate::platform::guest_fn!(0x8026_74C0, fn(u32, f32) -> u32)(
+                inner,
+                read_f32(record_ptr as usize + 0x0C),
+            );
+        }
+    }
+
+    platform::call4(0x8019_7400, this, slot, id, arg5);
+
+    let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+    let handle = read_u32(manager as usize + 0x100);
+    if platform::call2(0x8027_5770, handle, id) == 1 {
+        let deferred = GuestLocal::at_frame(8, [0u32; 1]);
+        let deferred_ptr = deferred.as_ptr() as u32;
+        platform::call2(0x8027_2C40, deferred_ptr, slot);
+        let object = read_u32(deferred_ptr as usize);
+        if object != 0 {
+            platform::call3(0x8027_2A10, object, 0, arg4);
+        }
+        platform::call1(0x8027_2D40, deferred_ptr);
+    }
+
+    slot
+}
+

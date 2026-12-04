@@ -57,6 +57,9 @@
 //! `r4` as the caller's second word (usually a delete flag) and call their
 //! callees at the original addresses, so no signature can drift.
 //!
+//! Lane P97 appended `0x8009DA80` from the refreshed `work/phase15/w2/w01.tsv`;
+//! its skipped starts are recorded in `work/phase15/lane-P97.md`.
+//!
 //! # Still unknown
 //!
 //! The promoted table's open questions are field/table semantics, recorded in
@@ -6916,3 +6919,110 @@ pub unsafe fn fn_800bab20(this: u32, text: u32) -> u32 {
         0
     }
 }
+
+/// Applies the per-part tweak selected by a resolved part name: the face turns
+/// by two 90-degree units and the arm/leg/root flags scale three-float vectors.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8009DA80`; reached from the
+///   data word at `0x80313380`.
+/// - Address: `0x8009DA80`, extent 564 bytes, ending at the `bclr 20,0` at
+///   `0x8009DCB4`; the next word is zero.
+/// - Table: slot `163` of `0x803130F8` (word at `0x80313380`), a 167-slot run.
+/// - Observed: `node = 0x8023B300(r6)`, `key = node + u32[node+8]` (zero when
+///   that word is zero). A string compare with `0x80427A50` (`"face_1"`) adds
+///   `(i16[this->4+0x75C]*90)` and `(i16[this->4+0x75A]*90)`, each rounded by
+///   the `srawi 14`/`addze` pair, to `+0x30`/`+0x34` of the `0x80241710`
+///   position and writes it back through `0x80241AA0`. Otherwise the flag bytes
+///   at `this->4+0x7B5`/`+0x7B4`/`+0x7B6` gate the `"arm_l1"/"arm_r1"`,
+///   `"leg_l1"/"leg_r1"` and `"koopaJr_all_root"` compares, each writing the
+///   `0.001` or `0.01` SDA constant into a three-float vector and calling
+///   `0x80241A00`.
+///
+/// # Arguments
+/// - `this`: actor/character base (`r3`).
+/// - `_arg4`: unused second word (`r4`).
+/// - `target`: object passed to the transform calls (`r5`).
+/// - `source`: record resolved by `0x8023B300` (`r6`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the four key strings, all call targets and every offset are
+/// literal; the `0x001000`-scale stores are `0.001`/`0.01` read from SDA2, and
+/// the signed `srawi 14`/`addze` divide is reproduced as a rounded `i32`
+/// quotient.
+pub unsafe fn fn_8009da80(this: u32, _arg4: u32, target: u32, source: u32) {
+    let base = this as usize;
+    let node = platform::call1(0x8023_B300, source);
+    let offset = platform::read_u32(node as usize + 0x08);
+    let key = if offset != 0 {
+        node.wrapping_add(offset)
+    } else {
+        0
+    };
+    let selected = |name: u32| platform::call2(0x802E_1AB4, key, name) == 0;
+
+    if selected(0x8042_7A50) {
+        let holder = platform::read_u32(base + 0x04) as usize;
+        let a = (platform::read_u16(holder + 0x75C) as i16 as i32) * 90;
+        let b = (platform::read_u16(holder + 0x75A) as i16 as i32) * 90;
+        let ax = ((a >> 14) + ((a >> 13) & 1)) as f32;
+        let ay = ((b >> 14) + ((b >> 13) & 1)) as f32;
+        let mut position = platform::GuestLocal::at_frame_unwritten(0x2C, [0f32; 3]);
+        platform::call2(0x8024_1710, target, position.as_mut_ptr() as u32);
+        position[1] = platform::fadds(position[1] as f64, ay as f64);
+        position[2] = platform::fadds(position[2] as f64, ax as f64);
+        platform::call2(0x8024_1AA0, target, position.as_mut_ptr() as u32);
+        return;
+    }
+
+    let holder = platform::read_u32(base + 0x04) as usize;
+    if platform::read_u8(holder + 0x7B5) == 0
+        && (selected(0x8042_7A58) || selected(0x8042_7A60))
+    {
+        let mut vector = platform::GuestLocal::at_frame(0x20, [0.001f32; 3]);
+        platform::call2(0x8024_1A00, target, vector.as_mut_ptr() as u32);
+    }
+    if platform::read_u8(holder + 0x7B4) == 0
+        && (selected(0x8042_7A68) || selected(0x8042_7A70))
+    {
+        let mut vector = platform::GuestLocal::at_frame(0x14, [0.001f32; 3]);
+        platform::call2(0x8024_1A00, target, vector.as_mut_ptr() as u32);
+    }
+    if platform::read_u8(holder + 0x7B6) == 0 && selected(0x8031_2734) {
+        let mut vector = platform::GuestLocal::at_frame(0x08, [0.01f32; 3]);
+        platform::call2(0x8024_1A00, target, vector.as_mut_ptr() as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Lane P102 (refreshed unreferenced `.text` slice `x2/x01`) - one four-byte
+// empty leaf at `0x80089B70`
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80089B70`.
+/// - Address: `0x80089B70`, extent `4` bytes, ending at the `bclr 20,0` at
+///   `0x80089B70`; the preceding routine ends at `0x80089B6C` with the tail
+///   branch `b 0x802C38E0`, three zero words follow, and the next routine
+///   starts at `0x80089B80` (`stwu r1,-0x20`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, after an unconditional tail
+/// branch and before zero padding. Lane P73 deferred it as padding, but it has
+/// the same isolated four-byte shape as the empty leaves staged by P71/P101.
+pub unsafe fn fn_80089b70() {}
