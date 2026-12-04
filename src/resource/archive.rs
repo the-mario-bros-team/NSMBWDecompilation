@@ -20555,11 +20555,11 @@ pub unsafe fn fn_802bc9e0(this: usize, out: usize, enable: i32) {
         if left < right {
             third[0] = inert;
         }
-        let mut first_mix = first[2] * third[1] + first[0] * third[0] + first[1] * third[1];
+        let mut first_mix = first[2] * third[2] + (first[0] * third[0] + first[1] * third[1]);
         if first_mix <= zero {
             first_mix = -first_mix;
         }
-        let mut second_mix = first[2] * second[2] + first[0] * zero + first[1] * zero;
+        let mut second_mix = first[2] * second[2] + (first[0] * second[0] + first[1] * second[1]);
         if second_mix <= zero {
             second_mix = -second_mix;
         }
@@ -23907,7 +23907,7 @@ pub unsafe fn fn_802bac30() {
     // observed 0x802BAC50: the slot is read through `parent + 4`, but `r3`
     // still holds `parent` when the call is made.
     let receiver = platform::read_u32(parent + 0x04) as usize;
-    let step_slot = platform::read_u32(platform::read_u32(receiver) as usize + 0x1C) as usize;
+    let step_slot = platform::read_u32(receiver + 0x1C) as usize;
     platform::call1(step_slot, parent as u32);
 }
 
@@ -24196,12 +24196,12 @@ pub unsafe fn fn_802bbe30(slot: usize, mut mode: u32, mut table: u32) -> u32 {
 /// - Ghidra: `FUN_802bbf40` at `0x802BBF40` (96 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802bbf40_FUN_802bbf40.c`
 /// - observed: `addi r0,r3,-1; cmpli r0,1; bc 12,1` selects the slow divisor
-///   (`r2 - 0x3F24`) only for mode 1; every other mode uses `r2 - 0x3F28`.
+///   (`r2 - 0x3F24`) unless the mode is 1 or 2, which use `r2 - 0x3F28`.
 /// - observed: `FUN_802dcc4c` receives the `fdivs` quotient as a widened `f64`.
 ///
 /// # Arguments
-/// - `mode`: render-mode word; `1` selects the slow divisor, every other value
-///   the fast one.
+/// - `mode`: render-mode word; `1` and `2` select the fast divisor, every other
+///   value the slow one.
 ///
 /// # Returns
 /// Nothing.
@@ -24216,10 +24216,10 @@ pub unsafe fn fn_802bbe30(slot: usize, mut mode: u32, mut table: u32) -> u32 {
 /// low - the branch and both `r2` scales are literal, but the callee and the
 /// constant meanings are unresolved.
 pub unsafe fn fn_802bbf40(mode: u32) {
-    let divisor = if mode == 1 {
-        platform::read_f32(SDA2_802BBF40_SLOW)
-    } else {
+    let divisor = if mode.wrapping_sub(1) < 2 {
         platform::read_f32(SDA2_802BBF40_FAST)
+    } else {
+        platform::read_f32(SDA2_802BBF40_SLOW)
     };
     let bus = platform::read_u32(OS_BUS_CLOCK) >> 2;
     call_void_double(FN_802DCC4C, (bus as f32 / divisor) as f64);
@@ -27560,20 +27560,20 @@ pub unsafe fn fn_802bbfd0(table: usize) -> u32 {
     let wide = mode != 1 && mode != 5;
     let index = if count_is_one || first_is_one {
         if wide {
-            if third_is_zero { 6 } else { 1 }
+            if third_is_zero { 1 } else { 6 }
         } else if third_is_zero {
-            9
-        } else {
             4
+        } else {
+            9
         }
     } else if wide {
-        if third_is_zero { 5 } else { 0 }
+        if third_is_zero { 0 } else { 5 }
     } else if second_is_one {
-        if third_is_zero { 8 } else { 3 }
+        if third_is_zero { 3 } else { 8 }
     } else if third_is_zero {
-        7
-    } else {
         2
+    } else {
+        7
     };
     platform::read_u32(table + index * 4)
 }
