@@ -13857,21 +13857,24 @@ pub unsafe fn fn_80237d10(y: f64, x: f64, gqr: u32) -> f64 {
             }
         }
     } else {
-        small = p2;
         if p1 < zero {
             p1 = -p1;
             if p2 < p1 {
                 corner = platform::read_f32(SDA2_TRIG_QUADRANT_A) as f64;
                 flag = false;
+                small = p2;
             } else {
                 flag = true;
+                small = p1;
                 p1 = p2;
             }
         } else if p2 < p1 {
             corner = platform::read_f32(SDA2_TRIG_QUADRANT_C) as f64;
             flag = true;
+            small = p2;
         } else {
             flag = false;
+            small = p1;
             p1 = p2;
         }
     }
@@ -13955,22 +13958,25 @@ pub unsafe fn fn_80237ed0(y: f64, x: f64, gqr: u32) -> u16 {
             }
         }
     } else {
-        small = p2;
         if p1 < zero {
             p1 = -p1;
             if p2 < p1 {
                 corner = platform::read_f32(SDA2_TRIG_QUADRANT_E) as f64;
                 flag = false;
+                small = p2;
             } else {
                 corner = platform::read_f32(SDA2_TRIG_TURN) as f64;
                 flag = true;
+                small = p1;
                 p1 = p2;
             }
         } else if p2 < p1 {
             corner = platform::read_f32(SDA2_TRIG_QUADRANT_C) as f64;
             flag = true;
+            small = p2;
         } else {
             flag = false;
+            small = p1;
             p1 = p2;
         }
     }

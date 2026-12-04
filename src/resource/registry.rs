@@ -15235,30 +15235,31 @@ pub unsafe fn fn_8016e230(this: usize, view: usize) -> u32 {
     let y = platform::read_f32(view + 0x04);
     let z = platform::read_f32(view + 0x08);
     let w = platform::read_f32(view + 0x0C);
+    // observed 0x8016E240..0x8016E26C: `(x + y)`, then `z + (x + y)`, then
+    // `c + (z + (x + y))`.
     let depth = platform::read_f32(this + 0x2C)
-        + platform::read_f32(this + 0x28) * z
-        + platform::read_f32(this + 0x20) * x
-        + platform::read_f32(this + 0x24) * y;
+        + (platform::read_f32(this + 0x28) * z
+            + (platform::read_f32(this + 0x20) * x + platform::read_f32(this + 0x24) * y));
     if depth - w > platform::read_f32(this + 0x70) {
         return 0;
     }
     if platform::read_f32(this + 0x74) > depth + w {
         return 0;
     }
+    // observed 0x8016E2A8..0x8016E2D0: same `c + (z + (x + y))` folding.
     let lateral = platform::read_f32(this + 0x0C)
-        + platform::read_f32(this + 0x08) * z
-        + platform::read_f32(this) * x
-        + platform::read_f32(this + 0x04) * y;
+        + (platform::read_f32(this + 0x08) * z
+            + (platform::read_f32(this) * x + platform::read_f32(this + 0x04) * y));
     if lateral * platform::read_f32(this + 0x30) + depth * platform::read_f32(this + 0x38) > w {
         return 0;
     }
     if lateral * platform::read_f32(this + 0x40) + depth * platform::read_f32(this + 0x48) > w {
         return 0;
     }
+    // observed 0x8016E31C..0x8016E344: same `c + (z + (x + y))` folding.
     let vertical = platform::read_f32(this + 0x1C)
-        + platform::read_f32(this + 0x18) * z
-        + platform::read_f32(this + 0x10) * x
-        + platform::read_f32(this + 0x14) * y;
+        + (platform::read_f32(this + 0x18) * z
+            + (platform::read_f32(this + 0x10) * x + platform::read_f32(this + 0x14) * y));
     if vertical * platform::read_f32(this + 0x54) + depth * platform::read_f32(this + 0x58) > w {
         return 0;
     }
@@ -15463,11 +15464,12 @@ pub unsafe fn fn_80160800(this: usize) -> u32 {
         G_HANDLE_REMAIN,
         platform::read_u32(G_HANDLE_REMAIN).wrapping_sub(released as u32),
     );
-    if platform::read_u32(this + 0x18) != 0 {
+    let sticky = platform::read_u32(this + 0x18);
+    if sticky != 0 {
         let holder = platform::read_u32(this + 0x30) as usize;
         let discard = platform::read_u32(platform::read_u32(holder) as usize + 0x18) as usize;
-        // inferred: receiver - the guard above keeps the holder alive.
-        platform::call1(discard, holder as u32);
+        // observed 0x80160870..0x80160880: `r4` still holds the `+0x18` object.
+        platform::call2(discard, holder as u32, sticky);
         platform::write_u32(this + 0x18, 0);
     }
     1
@@ -17171,6 +17173,30 @@ const W97_F32_ONE_5428: usize = SDA2_BASE - 0x5428;
 /// Duplicated at `-0x5414`, `-0x5404`, `-0x53F4` and `-0x53E4`.
 const W97_F32_MINUS_ONE_5424: usize = SDA2_BASE - 0x5424;
 
+/// `r2 - 0x5418` (`0x8042DC68`) - `1.0f`, the slot `0x80165AE0` actually loads.
+const W97_F32_ONE_5418: usize = SDA2_BASE - 0x5418;
+
+/// `r2 - 0x5414` (`0x8042DC6C`) - `-1.0f`, the slot `0x80165AE0` actually loads.
+const W97_F32_MINUS_ONE_5414: usize = SDA2_BASE - 0x5414;
+
+/// `r2 - 0x5408` (`0x8042DC78`) - `1.0f`, the slot `0x801666E0` actually loads.
+const W97_F32_ONE_5408: usize = SDA2_BASE - 0x5408;
+
+/// `r2 - 0x5404` (`0x8042DC7C`) - `-1.0f`, the slot `0x801666E0` actually loads.
+const W97_F32_MINUS_ONE_5404: usize = SDA2_BASE - 0x5404;
+
+/// `r2 - 0x53F8` (`0x8042DC88`) - `1.0f`, the slot `0x801672D0` actually loads.
+const W97_F32_ONE_53F8: usize = SDA2_BASE - 0x53F8;
+
+/// `r2 - 0x53F4` (`0x8042DC8C`) - `-1.0f`, the slot `0x801672D0` actually loads.
+const W97_F32_MINUS_ONE_53F4: usize = SDA2_BASE - 0x53F4;
+
+/// `r2 - 0x53E8` (`0x8042DC98`) - `1.0f`, the slot `0x80167E50` actually loads.
+const W97_F32_ONE_53E8: usize = SDA2_BASE - 0x53E8;
+
+/// `r2 - 0x53E4` (`0x8042DC9C`) - `-1.0f`, the slot `0x80167E50` actually loads.
+const W97_F32_MINUS_ONE_53E4: usize = SDA2_BASE - 0x53E4;
+
 /// `r2 - 0x53D0` (`0x8042DCB0`) - `0.0f`, the "no minimum" bound of the
 /// render-state record.
 const W97_F32_ZERO_53D0: usize = SDA2_BASE - 0x53D0;
@@ -17870,8 +17896,8 @@ pub unsafe fn fn_80165ae0(element: usize, source: usize, mode: u32) {
     let count = w97_u16_to_f64(platform::read_u32(source) as usize + 0x20);
     platform::in_frame(0x8016_8F10, || fn_80168f10(
         count as f32,
-        platform::read_f32(W97_F32_ONE_5428),
-        platform::read_f32(W97_F32_MINUS_ONE_5424),
+        platform::read_f32(W97_F32_ONE_5418),
+        platform::read_f32(W97_F32_MINUS_ONE_5414),
         element,
         mode,
     ));
@@ -17911,8 +17937,8 @@ pub unsafe fn fn_801666e0(element: usize, source: usize, mode: u32) {
     let count = w97_u16_to_f64(platform::read_u32(source) as usize + 0x30);
     platform::in_frame(0x8016_8F10, || fn_80168f10(
         count as f32,
-        platform::read_f32(W97_F32_ONE_5428),
-        platform::read_f32(W97_F32_MINUS_ONE_5424),
+        platform::read_f32(W97_F32_ONE_5408),
+        platform::read_f32(W97_F32_MINUS_ONE_5404),
         element,
         mode,
     ));
@@ -17950,8 +17976,8 @@ pub unsafe fn fn_801672d0(element: usize, source: usize, mode: u32) {
     let count = w97_u16_to_f64(platform::read_u32(source) as usize + 0x20);
     platform::in_frame(0x8016_8F10, || fn_80168f10(
         count as f32,
-        platform::read_f32(W97_F32_ONE_5428),
-        platform::read_f32(W97_F32_MINUS_ONE_5424),
+        platform::read_f32(W97_F32_ONE_53F8),
+        platform::read_f32(W97_F32_MINUS_ONE_53F4),
         element,
         mode,
     ));
@@ -17989,8 +18015,8 @@ pub unsafe fn fn_80167e50(element: usize, source: usize, mode: u32) {
     let count = w97_u16_to_f64(platform::read_u32(source) as usize + 0x20);
     platform::in_frame(0x8016_8F10, || fn_80168f10(
         count as f32,
-        platform::read_f32(W97_F32_ONE_5428),
-        platform::read_f32(W97_F32_MINUS_ONE_5424),
+        platform::read_f32(W97_F32_ONE_53E8),
+        platform::read_f32(W97_F32_MINUS_ONE_53E4),
         element,
         mode,
     ));
