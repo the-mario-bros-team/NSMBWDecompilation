@@ -3913,6 +3913,590 @@ pub unsafe fn fn_800c7000() {}
 pub unsafe fn fn_800c7060() {}
 
 // ---------------------------------------------------------------------------
+// Phase 1.5 lane P40 - unreferenced starts of slice r06
+// (0x800A5460..0x800B95D8)
+//
+// `scan-text.mjs` found these starts in executable `.text` that no data word
+// names; the preceding word is a `blr`, a branch or zero. Every extent below
+// was walked to the function's own `bclr 20,0`. Interior return labels that
+// the scan also proposed are recorded in `work/phase15/lane-P40.md`.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 0x800A76E0 - advance the +0x140 step counter, return a 64-unit value
+// ---------------------------------------------------------------------------
+
+/// Advances the `+0x140` counter and returns `1000.0 + 64.0 * old_counter`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800A76E0`; the start is
+///   unreferenced by any data word (slice r06).
+/// - Address: `0x800A76E0`, extent `84` bytes, ending at the `bclr 20,0` at
+///   `0x800A7730`.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: `stwu r1,-0x10`; `lis r0,0x4330` / `xoris r5,0x8000` /
+///   `lfd f2,0x8042C3E8` (the unsigned-to-double `2^52` bias); `lwz r5,0x140`
+///   then `addi r0,r5,1` stored back; `fsubs` converts the old counter,
+///   `fmuls` by `0x8042C3E0` (`64.0f`) and `fadds` with `0x8042C3DC`
+///   (`1000.0f`); `cmpi r0,4` / `blt` skips `stw 0,0x140`.
+///
+/// # Arguments
+/// * `this` - object whose `+0x140` counter is advanced (`r3`).
+///
+/// # Returns
+/// `1000.0 + 64.0 * old_counter` in `f1`; the counter wraps to `0` when the
+/// new value reaches `4`.
+///
+/// # Confidence
+/// medium - every instruction, constant and store is literal; the counter's
+/// role is inferred from the wrap and the arithmetic.
+pub unsafe fn fn_800a76e0(this: u32) -> f32 {
+    let count = platform::read_u32(this as usize + 0x140);
+    let next = count.wrapping_add(1);
+    platform::write_u32(this as usize + 0x140, next);
+
+    let biased = 0x4330_0000_0000_0000u64 | ((count ^ 0x8000_0000) as u64);
+    let index = platform::fsubs(
+        f64::from_bits(biased),
+        f64::from_bits(0x4330_0000_8000_0000),
+    );
+    let value = platform::fadds(
+        platform::read_f32(0x8042_C3DC) as f64,
+        platform::fmuls(platform::read_f32(0x8042_C3E0) as f64, index as f64) as f64,
+    );
+
+    if next >= 4 {
+        platform::write_u32(this as usize + 0x140, 0);
+    }
+    value
+}
+
+// ---------------------------------------------------------------------------
+// 0x800A7740 - advance the +0x144 step counter, return a 64-unit value
+// ---------------------------------------------------------------------------
+
+/// Advances the `+0x144` counter and returns `1200.0 + 64.0 * old_counter`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800A7740`; the start is
+///   unreferenced by any data word (slice r06).
+/// - Address: `0x800A7740`, extent `84` bytes, ending at the `bclr 20,0` at
+///   `0x800A7790`.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the same shape as [`fn_800a76e0`] with `+0x144` instead of
+///   `+0x140`, `cmpi r0,8` instead of `4`, and `0x8042C3F0` (`1200.0f`) as
+///   the added constant; `0x8042C3E0` (`64.0f`) is the multiplier and
+///   `0x8042C3E8` the `2^52` bias.
+///
+/// # Arguments
+/// * `this` - object whose `+0x144` counter is advanced (`r3`).
+///
+/// # Returns
+/// `1200.0 + 64.0 * old_counter` in `f1`; the counter wraps to `0` when the
+/// new value reaches `8`.
+///
+/// # Confidence
+/// medium - the instruction sequence is identical to [`fn_800a76e0`] apart
+/// from the two literals, both read from the listing.
+pub unsafe fn fn_800a7740(this: u32) -> f32 {
+    let count = platform::read_u32(this as usize + 0x144);
+    let next = count.wrapping_add(1);
+    platform::write_u32(this as usize + 0x144, next);
+
+    let biased = 0x4330_0000_0000_0000u64 | ((count ^ 0x8000_0000) as u64);
+    let index = platform::fsubs(
+        f64::from_bits(biased),
+        f64::from_bits(0x4330_0000_8000_0000),
+    );
+    let value = platform::fadds(
+        platform::read_f32(0x8042_C3F0) as f64,
+        platform::fmuls(platform::read_f32(0x8042_C3E0) as f64, index as f64) as f64,
+    );
+
+    if next >= 8 {
+        platform::write_u32(this as usize + 0x144, 0);
+    }
+    value
+}
+
+// ---------------------------------------------------------------------------
+// 0x800AECB0 - empty leaf (no data reference)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800AECB0`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800AECB0`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800AECAC` is `b 0x801662F0` and the following two
+///   words are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800aecb0() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B1100 - insert-or-update a 32-entry 8-byte record table
+// ---------------------------------------------------------------------------
+
+/// Finds a record by two truncated float coordinates, or appends a new one,
+/// and stores a caller value in its `+6` halfword.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B1100`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B1100`, extent `196` bytes, ending at the `bclr 20,0` at
+///   `0x800B11C0`.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: `fctiwz` on `f1`/`f2` then `stfd`/`lwz` extract both integers;
+///   `rlwinm ...,0,16,31` keeps their low halfwords; `ctr = 32` drives a
+///   32-record loop over 8-byte records at `r3`: compare record `+0` with
+///   `r4` (`cmpl`), `+2` and `+4` with the two halfwords; on a match store
+///   `r5` at `+6` and return `1`; the first record whose `+0` is `0xFFFF`
+///   stops the scan (`mr r12,r31` then `b`), and the body then writes `r4`,
+///   the two halfwords and `r5` into that slot and returns `1`; a full table
+///   returns `0`.
+///
+/// # Arguments
+/// * `this` - table base, 32 records of 8 bytes (`r3`).
+/// * `key` - full-word key compared against the record's `+0` halfword (`r4`).
+/// * `value` - halfword stored at the record's `+6` (`r5`).
+/// * `x` - coordinate truncated to an integer, low halfword compared (`f1`).
+/// * `y` - second coordinate, truncated the same way (`f2`).
+///
+/// # Returns
+/// `1` when a record was matched or appended, `0` when the table is full.
+///
+/// # Confidence
+/// high - the `fctiwz` truncation, both masks, the 32-iteration count, the
+/// two halfword compares and every store are literal.
+pub unsafe fn fn_800b1100(this: u32, key: u32, value: u16, x: f32, y: f32) -> u32 {
+    let key_x = ((x as i32) as u32) & 0xFFFF;
+    let key_y = ((y as i32) as u32) & 0xFFFF;
+
+    let mut index = 0u32;
+    let mut first_free = 32u32;
+    let mut record = this;
+    while index < 32 {
+        let field0 = platform::read_u16(record as usize);
+        if key == field0 as u32
+            && key_x == platform::read_u16(record as usize + 2) as u32
+            && key_y == platform::read_u16(record as usize + 4) as u32
+        {
+            platform::write_u16(record as usize + 6, value);
+            return 1;
+        }
+        if field0 == 0xFFFF {
+            first_free = index;
+            break;
+        }
+        record = record.wrapping_add(8);
+        index += 1;
+    }
+
+    if first_free >= 32 {
+        return 0;
+    }
+    let slot = this.wrapping_add(first_free * 8);
+    platform::write_u16(slot as usize, key as u16);
+    platform::write_u16(slot as usize + 2, key_x as u16);
+    platform::write_u16(slot as usize + 4, key_y as u16);
+    platform::write_u16(slot as usize + 6, value);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B19A4 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B19A4`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B19A4`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800B19A0` is `b 0x80006EA0` and the following words
+///   are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800b19a4() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B3504 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B3504`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B3504`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800B3500` is `b 0x8010CEB0` and the following words
+///   are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800b3504() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B35A4 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B35A4`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B35A4`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800B35A0` is `b 0x8010CEF0` and the following words
+///   are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800b35a4() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B3710 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B3710`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B3710`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800B370C` is `b 0x801571A0` and the following words
+///   are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800b3710() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B3748 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B3748`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B3748`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800B3744` is `b 0x801571B0` and the following words
+///   are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800b3748() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B3778 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B3778`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B3778`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800B3774` is `b 0x80157220` and the following words
+///   are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800b3778() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B37A0 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B37A0`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B37A0`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800B379C` is `b 0x80157310` and the following words
+///   are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800b37a0() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B37D0 - empty leaf after a tail branch
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B37D0`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B37D0`, extent `4` bytes, the single word `blr`; the
+///   preceding word at `0x800B37CC` is `b 0x80157360` and the following words
+///   are zero.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: the whole body is `blr` (`0x4E800020`).
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`.
+pub unsafe fn fn_800b37d0() {}
+
+// ---------------------------------------------------------------------------
+// 0x800B4CA0 - publish a record translation and rescale it
+// ---------------------------------------------------------------------------
+
+/// Copies three words of the active record into the caller's vector and calls
+/// `0x800B37E0` to rescale it.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B4CA0`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B4CA0`, extent `200` bytes, ending at the `bclr 20,0` at
+///   `0x800B4D64`.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: `lwz r4,0x8042A1C8` (`r13-0x54B8`) and `lwz r4,0x11EC(r4)`,
+///   both returning when zero; `lwz r30,0x2C8(r4)`; `lfs` of `r30+0x90` and
+///   `r30+0xA0`; stores those words at `r3+0` and `r3+4` and the word at
+///   `r30+0xB0` at `r3+8`; `li r4,0`; `bl 0x800B37E0(r3, 0)`.
+///
+/// # Arguments
+/// * `this` - caller's three-float vector (`r3`); also the callee's receiver.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Note
+/// The listing also spills `r30+0x84..0xB0` into its own frame (`r1+8..0x34`);
+/// those words are never read again and no argument points at them, so the
+/// dead spill is not reproduced.
+///
+/// # Confidence
+/// medium - the two null gates, the record offsets, the three stores, the
+/// `r4 = 0` and the call are literal; the dead stack copy is the only part
+/// left out, and `0x800B37E0` reads only `r3`/`r4`.
+pub unsafe fn fn_800b4ca0(this: u32) {
+    let context = platform::read_u32(0x8042_A1C8);
+    if context == 0 {
+        return;
+    }
+    let owner = platform::read_u32(context as usize + 0x11EC);
+    if owner == 0 {
+        return;
+    }
+    let record = platform::read_u32(owner as usize + 0x2C8);
+    platform::write_f32(this as usize, platform::read_f32(record as usize + 0x90));
+    platform::write_f32(this as usize + 4, platform::read_f32(record as usize + 0xA0));
+    platform::write_f32(this as usize + 8, platform::read_f32(record as usize + 0xB0));
+    platform::call2(0x800B_37E0, this, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B66F0 - initialise the +0xC4 collision record from an argument block
+// ---------------------------------------------------------------------------
+
+/// Binds the `+0xC4` collision record to `arg4`, links it, and derives two
+/// position floats from the argument's pair and the bound child's `+0xAC`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B66F0`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B66F0`, extent `148` bytes, ending at the `bclr 20,0` at
+///   `0x800B6780`.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: `bl 0x8008C3E0(this+0xC4, [this+0x224], arg4)` copies the
+///   parameter block; `bl 0x8008C330(this+0xC4)` links it; `lfs f3,0(arg4)` /
+///   `lfs f2,4(arg4)`; `lfs f1,0x80(this)` / `lfs f0,0x84(this)`; `fadds`
+///   forms `x + f3` and `y + f2`; `stb 0,0x162(this)`; `lwz r3,[this+0x224]`;
+///   `stw 0,0xDC(this)`; `stfs f3,0x214` / `stfs f2,0x218`; `fsubs` with the
+///   child's `+0xAC`/`+0xB0` stores `+0xE0`/`+0xE4`.
+///
+/// # Arguments
+/// * `this` - owner object (`r3`).
+/// * `block` - 0x24-byte collision parameter block copied by `0x8008C3E0`
+///   (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every offset, store and call is literal; `0x8008C3E0`'s own
+/// listing shows it copies the block, `0x8008C330` links the record, and the
+/// child is the `+0x224` pointer.
+pub unsafe fn fn_800b66f0(this: u32, block: u32) {
+    let child = platform::read_u32(this as usize + 0x224);
+    platform::call3(
+        0x8008_C3E0,
+        this.wrapping_add(0xC4),
+        child,
+        block,
+    );
+    platform::call1(0x8008_C330, this.wrapping_add(0xC4));
+
+    let x = platform::read_f32(block as usize);
+    let y = platform::read_f32(block as usize + 4);
+    let sum_x = platform::fadds(
+        platform::read_f32(this as usize + 0x80) as f64,
+        x as f64,
+    );
+    let sum_y = platform::fadds(
+        platform::read_f32(this as usize + 0x84) as f64,
+        y as f64,
+    );
+
+    platform::write_u8(this as usize + 0x162, 0);
+    platform::write_u32(this as usize + 0xDC, 0);
+    platform::write_f32(this as usize + 0x214, x);
+    platform::write_f32(this as usize + 0x218, y);
+    platform::write_f32(
+        this as usize + 0xE4,
+        platform::fsubs(sum_y as f64, platform::read_f32(child as usize + 0xB0) as f64),
+    );
+    platform::write_f32(
+        this as usize + 0xE0,
+        platform::fsubs(sum_x as f64, platform::read_f32(child as usize + 0xAC) as f64),
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B6790 - initialise the +0x168 collision record from an argument block
+// ---------------------------------------------------------------------------
+
+/// Same collision bind as [`fn_800b66f0`] for the `+0x168` record, with the
+/// `+0x206`/`+0x180` flags set to `1` and different slot offsets.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B6790`; unreferenced by
+///   data (slice r06).
+/// - Address: `0x800B6790`, extent `148` bytes, ending at the `bclr 20,0` at
+///   `0x800B6820`.
+/// - Table: none - no pointer site in the shipped image.
+/// - Observed: `bl 0x8008C3E0(this+0x168, [this+0x224], arg4)`;
+///   `bl 0x8008C330(this+0x168)`; `lfs f3,0(arg4)` / `lfs f2,4(arg4)`;
+///   `li r0,1`; `lfs f1,0x80(this)` / `lfs f0,0x84(this)`;
+///   `stb 1,0x206(this)` / `stw 1,0x180(this)`; `stfs f3,0x21C` /
+///   `stfs f2,0x220`; `fsubs` with the child's `+0xAC`/`+0xB0` stores
+///   `+0x184`/`+0x188`.
+///
+/// # Arguments
+/// * `this` - owner object (`r3`).
+/// * `block` - parameter block copied by `0x8008C3E0` (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the sequence matches [`fn_800b66f0`] instruction for instruction;
+/// only the record offset, the flag stores and the four float slots differ.
+pub unsafe fn fn_800b6790(this: u32, block: u32) {
+    let child = platform::read_u32(this as usize + 0x224);
+    platform::call3(
+        0x8008_C3E0,
+        this.wrapping_add(0x168),
+        child,
+        block,
+    );
+    platform::call1(0x8008_C330, this.wrapping_add(0x168));
+
+    let x = platform::read_f32(block as usize);
+    let y = platform::read_f32(block as usize + 4);
+    let sum_x = platform::fadds(
+        platform::read_f32(this as usize + 0x80) as f64,
+        x as f64,
+    );
+    let sum_y = platform::fadds(
+        platform::read_f32(this as usize + 0x84) as f64,
+        y as f64,
+    );
+
+    platform::write_u8(this as usize + 0x206, 1);
+    platform::write_u32(this as usize + 0x180, 1);
+    platform::write_f32(this as usize + 0x21C, x);
+    platform::write_f32(this as usize + 0x220, y);
+    platform::write_f32(
+        this as usize + 0x188,
+        platform::fsubs(sum_y as f64, platform::read_f32(child as usize + 0xB0) as f64),
+    );
+    platform::write_f32(
+        this as usize + 0x184,
+        platform::fsubs(sum_x as f64, platform::read_f32(child as usize + 0xAC) as f64),
+    );
+}
+
+// ---------------------------------------------------------------------------
 // Lane P38 (refslice r04): one untabled start with no data pointer in this
 // range. The other r04 addresses above `0x80080000` were interior returns or
 // too oblique to settle and are recorded in `work/phase15/lane-P38.md`.

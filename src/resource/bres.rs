@@ -12423,7 +12423,7 @@ pub unsafe fn fn_80236350(
         direction,
         fmt,
         args,
-        FORMAT_INTO_BUFFER,
+        SNPRINTF,
     );
 }
 
