@@ -4161,3 +4161,182 @@ pub unsafe fn fn_80124d70() -> u32 {
     }
     this
 }
+
+// ---------------------------------------------------------------------------
+// 0x8011D7E0 - advance and clamp the two-axis attachment offsets
+// ---------------------------------------------------------------------------
+
+/// Advances the two `+0x544`/`+0x548` accumulators by their `+0x54C`/`+0x550`
+/// deltas, clamps each to `1.0`, and publishes the four edge offsets to the
+/// child at `+0x460`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8011D7E0`; reached from the
+///   data word at `0x802F4CEC`.
+/// - Address: `0x8011D7E0`, extent 220 bytes, ending at the `bclr 20,0` at
+///   `0x8011D8B8`; the preceding word is zero.
+/// - Table: word at `0x802F4CEC` (single pointer site in slice w02).
+/// - Observed: `lfs` `0.5` from `r2-0x5B5C` times `+0x5B4`, then `fsubs` of
+///   `1.0` from `r2-0x5B68`; each of `+0x544` and `+0x548` is advanced by its
+///   `+0x54C`/`+0x550` delta, written back, and replaced by `1.0` when it
+///   reaches the bound. The pair is then published through
+///   `0x8007FCE0(-x)`, `0x8007FD10(0.5*max_y+y)`, `0x8007FD40(x)` and
+///   `0x8007FD60(0.5*max_y-y)` on `this+0x460`.
+///
+/// # Arguments
+/// * `this` - object holding the two accumulators and their `+0x5B4`/`+0x5B8`
+///   upper bounds (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every load, single-precision step and call is literal; the four
+/// callees are unnamed setters on the child at `+0x460`.
+pub unsafe fn fn_8011d7e0(this: u32) {
+    let half = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5B5C);
+    let one = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5B68);
+
+    let max_x = platform::read_f32((this + 0x5B4) as usize);
+    let mut x = platform::read_f32((this + 0x544) as usize);
+    x += platform::read_f32((this + 0x54C) as usize);
+    let limit_x = half * max_x - one;
+    platform::write_f32((this + 0x544) as usize, x);
+    if x >= limit_x {
+        x = one;
+        platform::write_f32((this + 0x544) as usize, x);
+    }
+
+    let max_y = platform::read_f32((this + 0x5B8) as usize);
+    let mut y = platform::read_f32((this + 0x548) as usize);
+    y += platform::read_f32((this + 0x550) as usize);
+    let limit_y = half * max_y - one;
+    platform::write_f32((this + 0x548) as usize, y);
+    if y >= limit_y {
+        y = one;
+        platform::write_f32((this + 0x548) as usize, y);
+    }
+
+    let child = this + 0x460;
+    let half_y = half * max_y;
+    set_f32(0x8007_FCE0, child, -x);
+    set_f32(0x8007_FD10, child, half_y + y);
+    set_f32(0x8007_FD40, child, x);
+    set_f32(0x8007_FD60, child, half_y - y);
+}
+
+unsafe fn set_f32(addr: usize, child: u32, value: f32) {
+    let call = crate::platform::guest_fn!(addr, fn(u32, f32));
+    call(child, value);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80123A10 - react to a hit record through the two `+0x394` interfaces
+// ---------------------------------------------------------------------------
+
+/// Handles one hit record: it sets bit 1 of `this+0xA1`, branches on the
+/// attacked actor's state (`+0x38C`) and, in the matching cases, asks the
+/// `+0x394` interface whether the hit lands or reports the impact through
+/// `0x80198C30`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80123A10`; reached from the
+///   data word at `0x802F4D54`.
+/// - Address: `0x80123A10`, extent 348 bytes, ending at the `bclr 20,0` at
+///   `0x80123B68`; the preceding word is zero.
+/// - Table: word at `0x802F4D54` (single pointer site in slice w02).
+/// - Observed: the record's `+0x34` word must have bit 2 set; `this+0xA1` is
+///   ORed with `2`. For state `3`, item id `0x1F5` and a `+0xEC` value below
+///   `r2-0x5A10`, virtual `+0x28` on `+0x394` returns an object that is asked
+///   through slots `+0x14`/`+0x18` with the tags `0x80375AD8`/`0x80375B18`;
+///   otherwise `+0x3D4` is set to `1`. For record kind `6` and item id `0x105`
+///   with `(actor+4)&0xF == 1`, `0x8006A4B0` builds a 12-byte position from
+///   `sub+0xAC` and `0x80198C30` reports it to the manager at
+///   `r13-0x5920` (id `0x269`). Kinds `6` and `3` then call `0x80123A00`
+///   and set `+0x3D4`.
+///
+/// # Arguments
+/// * `this` - attacked object whose `+4` sub-object owns the `+0x394`
+///   interface and the `+0x3D4` reaction word (r3).
+/// * `record` - hit record: `+0x34` flags, `+0x2C`/`+0x2D` kind, `+4` actor
+///   (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every branch, id and store is literal; the meaning of the two
+/// tags and of the `+0xA1` bit is inferred from the hit handling.
+pub unsafe fn fn_80123a10(this: u32, record: u32) {
+    if platform::read_u32((record + 0x34) as usize) & 4 == 0 {
+        return;
+    }
+    let flags = platform::read_u8((this + 0xA1) as usize);
+    platform::write_u8((this + 0xA1) as usize, flags | 0x02);
+    let sub = platform::read_u32((this + 4) as usize);
+    let actor = platform::read_u32((record + 4) as usize);
+    if platform::read_u8((actor + 0x38C) as usize) == 3 {
+        if platform::read_u16((actor + 8) as usize) == 0x1F5 {
+            let limit = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5A10);
+            if platform::read_f32((sub + 0xEC) as usize) >= limit {
+                return;
+            }
+            let interface = sub.wrapping_add(0x394);
+            let vtable = platform::read_u32(interface as usize);
+            let object = platform::call1(
+                platform::read_u32((vtable + 0x28) as usize) as usize,
+                interface,
+            );
+            if object != 0 {
+                let object_vtable = platform::read_u32(object as usize);
+                let accepted = platform::call2(
+                    platform::read_u32((object_vtable + 0x14) as usize) as usize,
+                    object,
+                    0x8037_5AD8,
+                );
+                if accepted != 0 {
+                    let vtable = platform::read_u32(interface as usize);
+                    platform::call2(
+                        platform::read_u32((vtable + 0x18) as usize) as usize,
+                        interface,
+                        0x8037_5B18,
+                    );
+                    return;
+                }
+            }
+            platform::write_u32((sub + 0x3D4) as usize, 1);
+            return;
+        }
+        platform::write_u32((sub + 0x3D4) as usize, 1);
+        return;
+    }
+    if platform::read_u8((record + 0x2D) as usize) == 6 {
+        if platform::read_u16((actor + 8) as usize) == 0x105
+            && platform::read_u32((actor + 4) as usize) & 0xF == 1
+        {
+            let manager = platform::read_u32(
+                (crate::engine::globals::SDA_BASE - 0x5920) as usize,
+            );
+            let scratch = platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
+            platform::call2(
+                0x8006_A4B0,
+                scratch.as_mut_ptr() as u32,
+                sub.wrapping_add(0xAC),
+            );
+            platform::call4(
+                0x8019_8C30,
+                manager,
+                0x269,
+                scratch.as_ptr() as u32,
+                0,
+            );
+        }
+        platform::call1(0x8012_3A00, sub);
+        platform::write_u32((sub + 0x3D4) as usize, 1);
+        return;
+    }
+    if platform::read_u8((record + 0x2C) as usize) == 3 {
+        platform::call1(0x8012_3A00, sub);
+        platform::write_u32((sub + 0x3D4) as usize, 1);
+    }
+}

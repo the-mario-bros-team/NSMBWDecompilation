@@ -92,7 +92,8 @@
 //! each `# Confidence` block states what is literal and what is inferred.
 
 use crate::platform::{
-    self, read_u8, read_u16, read_u32, write_u8, write_u16, write_u32, GuestLocal,
+    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
+    GuestLocal,
 };
 
 // ===========================================================================
@@ -2190,5 +2191,229 @@ unsafe fn lane_p95_formatted_record(
     platform::guest_fn!(0x8018_9E00, fn(u32, f32, f32))(this, low, high);
     platform::call2(0x8018_8D90, copy, 0);
     result
+}
+
+// ===========================================================================
+// Lane P99 - data-referenced slice `work/phase15/w2/w03.tsv` - sound-slot
+// dispatchers `0x80198870` and `0x801995A0`
+// ===========================================================================
+//
+// Both starts begin with the standard `stwu r1` prologue, are preceded by a
+// zero word, and are named by the 11-word table at `0x8030F0C0`/`0x8030F128`.
+// They are byte-identical apart from the `1.0f` slot they read for a new
+// record (`SDA2-0x52B8` vs `SDA2-0x52B0`), so the body is shared.
+
+/// Finds or allocates a 20-byte sound-event slot for `id` and runs the
+/// `0x80197400` dispatcher on it.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80198870`.
+/// - Address: `0x80198870`, extent 620 bytes, ending at the `bclr 20,0` at
+///   `0x80198AD8`; the next start is `0x80198AE0`.
+/// - Table: slot `10` of `0x8030F128` (word at `0x8030F150`), role unknown; a
+///   second data word names it at `0x8032E030`.
+/// - Observed: `0x8019DC90([SDA1-0x51D8])` must be non-zero; a `+0x54`-count
+///   loop over 20-byte records at `+0x64` matches `id` at `[rec+0x9C]`, a
+///   non-zero kind, and `[rec+0x68]`; when nothing matches it reads the
+///   `0x80275760` mask, counts matching ids up to that mask, allocates the first
+///   empty record (`[rec+0x68]=kind`, `[rec+0x70]=1.0f`), then calls
+///   `0x8027B1C0`, `0x80196190`, and, when `0x80275770` returns `1`, builds and
+///   releases a `0x80272C40` handle around two `0x80272A10` calls; finally
+///   `0x80197400(this, slot, id, arg6)` runs.
+///
+/// # Arguments
+/// * `this` - sound manager/record block (r3).
+/// * `id` - slot id compared against `[rec+0x9C]` (r4).
+/// * `kind` - non-zero kind stored at `[rec+0x68]` (r5).
+/// * `arg4` - handle argument forwarded to `0x80196190` (r6).
+/// * `arg5` - value forwarded to the first `0x80272A10` (r7).
+/// * `arg6` - word forwarded to `0x80197400` (r8).
+///
+/// # Returns
+/// The selected 20-byte record address, or zero.
+///
+/// # Side effects
+/// May allocate a slot, run the `0x80197400` dispatcher and issue the
+/// `0x80272C40`/`0x80272A10`/`0x80272D40` note update.
+///
+/// # Safety
+/// `this` must be the live sound block; every non-zero `[rec+0x64]` must expose
+/// `+0x9C`, and the callees must be callable.
+///
+/// # Confidence
+/// medium - every count, offset, helper address and store is literal; the
+/// record roles are inferred from the `+0x54`/`+0x64`/20-byte layout.
+pub unsafe fn fn_80198870(
+    this: u32,
+    id: u32,
+    kind: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+) -> u32 {
+    lane_p99_sound_slot_event(
+        this,
+        id,
+        kind,
+        arg4,
+        arg5,
+        arg6,
+        crate::boot::entry::SDA2_BASE - 0x52B8,
+    )
+}
+
+/// Twin of [`fn_80198870`], allocating with the `SDA2-0x52B0` `1.0f` slot.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801995A0`.
+/// - Address: `0x801995A0`, extent 620 bytes, ending at the `bclr 20,0` at
+///   `0x80199808`; the next start is `0x80199810`.
+/// - Table: slot `10` of `0x8030F0C0` (word at `0x8030F0E8`), role unknown; a
+///   second data word names it at `0x8032E0A8`.
+/// - Observed: instruction-for-instruction the body of `0x80198870`; the only
+///   differing word is the new-record constant at `0x80199714` (`SDA2-0x52B0`
+///   instead of `SDA2-0x52B8`).
+///
+/// # Arguments
+/// * `this` - sound manager/record block (r3).
+/// * `id` - slot id compared against `[rec+0x9C]` (r4).
+/// * `kind` - non-zero kind stored at `[rec+0x68]` (r5).
+/// * `arg4` - handle argument forwarded to `0x80196190` (r6).
+/// * `arg5` - value forwarded to the first `0x80272A10` (r7).
+/// * `arg6` - word forwarded to `0x80197400` (r8).
+///
+/// # Returns
+/// The selected 20-byte record address, or zero.
+///
+/// # Safety
+/// Same contract as [`fn_80198870`].
+///
+/// # Confidence
+/// medium - see [`fn_80198870`]; the twin was checked word-for-word against its
+/// own listing, with only the constant address differing.
+pub unsafe fn fn_801995a0(
+    this: u32,
+    id: u32,
+    kind: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+) -> u32 {
+    lane_p99_sound_slot_event(
+        this,
+        id,
+        kind,
+        arg4,
+        arg5,
+        arg6,
+        crate::boot::entry::SDA2_BASE - 0x52B0,
+    )
+}
+
+/// Shared body of `0x80198870`/`0x801995A0`.
+unsafe fn lane_p99_sound_slot_event(
+    this: u32,
+    id: u32,
+    kind: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+    new_record_value: usize,
+) -> u32 {
+    let sound_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
+    if platform::call1(0x8019_DC90, sound_object) == 0 {
+        return 0;
+    }
+
+    let count = read_u32(this as usize + 0x54) as i32;
+    let mut found = 0u32;
+    if count > 0 {
+        for index in 0..count as u32 {
+            let base = this.wrapping_add(index.wrapping_mul(20));
+            let record = read_u32(base as usize + 0x64);
+            if record != 0
+                && id == read_u32(record as usize + 0x9C)
+                && kind != 0
+                && kind == read_u32(base as usize + 0x68)
+            {
+                found = base.wrapping_add(0x64);
+                break;
+            }
+        }
+    }
+
+    if found == 0 {
+        let sound_system = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+        let mut limit = platform::call2(
+            0x8027_5760,
+            read_u32(sound_system as usize + 0x100),
+            id,
+        ) & 0x0F;
+        if limit == 0 {
+            limit = 4;
+        }
+        limit &= 0xFF;
+
+        let mut aborted = false;
+        if count > 0 {
+            let mut matched = 0u32;
+            for index in 0..count as u32 {
+                let base = this.wrapping_add(index.wrapping_mul(20));
+                let record = read_u32(base as usize + 0x64);
+                if record != 0 && id == read_u32(record as usize + 0x9C) {
+                    matched = matched.wrapping_add(1);
+                    if matched >= limit {
+                        aborted = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if !aborted && count > 0 {
+            for index in 0..count as u32 {
+                let base = this.wrapping_add(index.wrapping_mul(20));
+                if read_u32(base as usize + 0x64) == 0 {
+                    if kind != 0 {
+                        write_u32(base as usize + 0x68, kind);
+                    }
+                    write_f32(base as usize + 0x70, read_f32(new_record_value));
+                    found = base.wrapping_add(0x64);
+                    break;
+                }
+            }
+        }
+    }
+
+    if found == 0 {
+        return 0;
+    }
+
+    platform::call4(0x8027_B1C0, this, found, id, 0);
+    if read_u32(found as usize) == 0 {
+        return 0;
+    }
+    let sound_system = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+    platform::call3(0x8019_6190, sound_system, found, arg4);
+
+    let sound_system = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+    let handle = read_u32(sound_system as usize + 0x100);
+    if platform::call2(0x8027_5770, handle, id) == 1 {
+        let scratch = GuestLocal::at_frame(8, [0u32; 1]);
+        let scratch_ptr = scratch.as_ptr() as u32;
+        platform::call2(0x8027_2C40, scratch_ptr, found);
+        let note = read_u32(scratch_ptr as usize);
+        if note != 0 {
+            platform::call3(0x8027_2A10, note, 0, arg5);
+        }
+        let note = read_u32(scratch_ptr as usize);
+        if note != 0 {
+            let key = (kind as u16 as i16) as u32;
+            platform::call3(0x8027_2A10, note, 1, key);
+        }
+        platform::call1(0x8027_2D40, scratch_ptr);
+    }
+
+    platform::call4(0x8019_7400, this, found, id, arg6);
+    found
 }
 

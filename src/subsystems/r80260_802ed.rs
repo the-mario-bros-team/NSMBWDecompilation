@@ -96,7 +96,8 @@
 //! alignment fillers. See `work/phase15/lane-P86.md`.
 
 use crate::platform::{
-    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u32, GuestLocal,
+    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
+    GuestLocal,
 };
 
 /// Stores two words and initialises the embedded list at `+0x0C`.
@@ -7567,5 +7568,699 @@ pub unsafe fn fn_8026fa40(
         0
     } else {
         object
+    }
+}
+
+// ===========================================================================
+// Lane P100 (refreshed slice `work/phase15/w2/w04.tsv`) - 0x802ADB50,
+// 0x802BB2A0 and 0x802BB660
+// ===========================================================================
+//
+// These three starts carry `stwu r1` and are preceded by zero words. Their
+// extents were walked to the body's own `bclr 20,0`
+// (`work/phase15/laneP100-disasm/extent.mjs`); listings are next to it.
+
+// ---------------------------------------------------------------------------
+// 0x802ADB50 - append one 28-byte record and refresh the manager selection
+// ---------------------------------------------------------------------------
+
+/// Appends a 28-byte record to the manager's array, stamps its byte tag, and
+/// reselects the `+0x4C`/`+0x50` pair when the manager is at slot 1.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802ADB50`.
+/// - Address: `0x802ADB50`, extent 436 bytes, ending at the `bclr 20,0` at
+///   `0x802ADD00`.
+/// - Table: slot `27` of `0x8034F8C0` (word at `0x8034F92C`), role unknown.
+/// - Observed: `r5 = [this+0x28]`; the body returns when
+///   `([r5+0x3C] >> 24) & 0xF` is below either nibble of `[r5+0x38]`
+///   (`(>>24) & 0xF` and `(>>20) & 0xF`); otherwise it calls
+///   `0x802B3620(manager, slot+1)`, `0x802B3300(manager)`, copies the source
+///   28-byte record (`+0x00` word, `+0x04` word, `+0x08`/`+0x0A` halves,
+///   `+0x0C`/`+0x10` floats, `+0x14`/`+0x16` halves, `+0x18` word) to
+///   `base + slot*28`, calls `0x802B36B0(manager, slot)`, writes the four
+///   bytes `01 04 3C 00` through `0x802B3330(manager) + slot*4`, and calls
+///   `0x802B6950(this+0xE8, slot)`. When both `[this+0x4C]` and
+///   `[this+0x50]` are `<= 0.0f` and the slot is 1, it fills `r1+0x10`
+///   through `0x802B4AE0(stack, manager, 0)` and stores the two floats at
+///   `+0x4C`/`+0x50`.
+///
+/// # Arguments
+/// * `this` - owner whose manager pointer is at `+0x28` and float pair at
+///   `+0x4C`/`+0x50` (r3).
+/// * `record` - source 28-byte record (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must have a live manager at `+0x28`; `record` must be readable for
+/// 28 bytes. The manager's `+0x38`/`+0x3C` fields gate and index the append.
+///
+/// # Confidence
+/// medium - every guard, call, copy and store is literal; the manager's packed
+/// nibbles and the meaning of the two floats are inferred from their use.
+pub unsafe fn fn_802adb50(this: u32, record: u32) {
+    let manager = read_u32(this as usize + 0x28);
+    let slot = (read_u32(manager as usize + 0x3C) >> 24) & 0x0F;
+    let first = (read_u32(manager as usize + 0x38) >> 24) & 0x0F;
+    if slot < first {
+        return;
+    }
+    let second = (read_u32(manager as usize + 0x38) >> 20) & 0x0F;
+    if slot < second {
+        return;
+    }
+
+    platform::call2(0x802B_3620, manager, (slot + 1) & 0xFF);
+    let base = platform::call1(0x802B_3300, manager);
+    let dst = base.wrapping_add(slot.wrapping_mul(28));
+    write_u32(dst as usize, read_u32(record as usize));
+    write_u32(dst as usize + 0x04, read_u32(record as usize + 0x04));
+    write_u16(dst as usize + 0x08, read_u16(record as usize + 0x08));
+    write_u16(dst as usize + 0x0A, read_u16(record as usize + 0x0A));
+    write_f32(dst as usize + 0x0C, read_f32(record as usize + 0x0C));
+    write_f32(dst as usize + 0x10, read_f32(record as usize + 0x10));
+    write_u16(dst as usize + 0x14, read_u16(record as usize + 0x14));
+    write_u16(dst as usize + 0x16, read_u16(record as usize + 0x16));
+    write_u32(dst as usize + 0x18, read_u32(record as usize + 0x18));
+
+    let slot_again = (read_u32(manager as usize + 0x3C) >> 24) & 0x0F;
+    platform::call2(0x802B_36B0, manager, slot_again);
+
+    let bytes = platform::call1(0x802B_3330, manager);
+    let tag = bytes.wrapping_add(slot.wrapping_mul(4));
+    write_u8(tag as usize, 1);
+    write_u8(tag as usize + 1, 4);
+    write_u8(tag as usize + 2, 0x3C);
+    write_u8(tag as usize + 3, 0);
+
+    platform::call2(0x802B_6950, this.wrapping_add(0xE8), slot_again);
+
+    let low = read_f32(this as usize + 0x4C);
+    let high = read_f32(this as usize + 0x50);
+    if low <= 0.0 && high <= 0.0 && slot_again == 1 {
+        let pair = GuestLocal::at_frame(0x10, [0.0f32; 2]);
+        platform::call3(
+            0x802B_4AE0,
+            pair.as_ptr() as u32,
+            manager,
+            0,
+        );
+        write_f32(this as usize + 0x4C, pair[0]);
+        write_f32(this as usize + 0x50, pair[1]);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x802BB2A0 - build the projection matrix and emit four GX corner quads
+// ---------------------------------------------------------------------------
+
+/// Builds the projected rectangle from `+0x14..+0x20`, sets the GX state block,
+/// and emits its four corners to the FIFO.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BB2A0`.
+/// - Address: `0x802BB2A0`, extent 668 bytes, ending at the `bclr 20,0` at
+///   `0x802BB538`.
+/// - Table: slot `5` of `0x8034FEE0` (word at `0x8034FEF4`), role unknown.
+/// - Observed: `byte[this+0x13] == 0` returns; `0x801C1350(r1+0x40, f1..f6)`
+///   with `(+0x18, +0x20, +0x14, +0x1C, 0.0, 1.0)`, `0x801C9840(stack, 1)`;
+///   a second `0x801C9C10` projection using the four side differences; four
+///   `0x802DCC4C` float-to-integer conversions feed
+///   `0x801C9C60(one, three)`. Then `0x801C04D0`, `0x801C9940`,
+///   `0x801C9A60`, `0x801C4070`, `0x801C47C0`, `0x801C37C0(9,1)`,
+///   `0x801C40B0(0,9,1,4,0)`, `0x801C6AC0(1)`, `0x801C69E0(4,r1+8)` with
+///   `[this+0x10]`, `0x801C6AF0(4,0,0,0,0,0,2)`, `0x801C4A20(0)`,
+///   `0x801C8110(0)`, `0x801C81F0(0)`, `0x801C88F0(1)`,
+///   `0x801C8250(0,4)`, `0x801C8790(0,255,255,4)`, `0x801C8DC0` with
+///   `(0,1,0,15)` for a `0xFF` byte and `(1,4,5,15)` otherwise,
+///   `0x801C8E10(1)`, `0x801C8E40(1)`, `0x801C8E70(0,0,0)`,
+///   `0x801C5860(2)` and `0x801C5570(128,0,4)`. The final four corners write
+///   `(+0x14,+0x18,0)`, `(+0x1C,+0x18,0)`, `(+0x1C,+0x20,0)` and
+///   `(+0x14,+0x20,0)` as three `stfs` words each to `0xCC008000`; the SDA2
+///   singles are `0.0` and `1.0`.
+///
+/// # Arguments
+/// * `this` - render object with corner coordinates at `+0x14..+0x20` and
+///   the `+0x13` mode byte (r3).
+///
+/// # Returns
+/// Nothing. As in the original, the last `lis` leaves `r3` at the FIFO; callers
+/// ignore it.
+///
+/// # Safety
+/// The GX FIFO must be active and `this` readable through `+0x20`.
+///
+/// # Confidence
+/// medium - every call, float and FIFO store is literal; the GX state names
+/// and the quad's visual role are not settled.
+pub unsafe fn fn_802bb2a0(this: u32) {
+    if read_u8(this as usize + 0x13) == 0 {
+        return;
+    }
+
+    let matrix = GuestLocal::at_frame(0x40, [0u8; 0x40]);
+    let build = platform::guest_fn!(0x801C_1350, fn(u32, f32, f32, f32, f32, f32, f32));
+    build(
+        matrix.as_ptr() as u32,
+        read_f32(this as usize + 0x18),
+        read_f32(this as usize + 0x20),
+        read_f32(this as usize + 0x14),
+        read_f32(this as usize + 0x1C),
+        0.0,
+        1.0,
+    );
+    let projected = platform::call2(0x801C_9840, matrix.as_ptr() as u32, 1);
+
+    let project = platform::guest_fn!(0x801C_9C10, fn(u32, f32, f32, f32, f32, f32, f32));
+    project(
+        projected,
+        read_f32(this as usize + 0x14),
+        read_f32(this as usize + 0x18),
+        read_f32(this as usize + 0x1C) - read_f32(this as usize + 0x14),
+        read_f32(this as usize + 0x20) - read_f32(this as usize + 0x18),
+        0.0,
+        1.0,
+    );
+
+    let convert = platform::guest_fn!(0x802D_CC4C, fn(f32) -> u32);
+    let dy = convert(read_f32(this as usize + 0x20) - read_f32(this as usize + 0x18));
+    let dz = convert(read_f32(this as usize + 0x1C) - read_f32(this as usize + 0x14));
+    let y = convert(read_f32(this as usize + 0x18));
+    let x = convert(read_f32(this as usize + 0x14));
+    platform::call4(0x801C_9C60, x, y, dz, dy);
+
+    let identity = GuestLocal::at_frame(0x10, [0u8; 0x40]);
+    platform::call1(0x801C_04D0, identity.as_ptr() as u32);
+    platform::call2(0x801C_9940, identity.as_ptr() as u32, 0);
+    platform::call1(0x801C_9A60, 0);
+    platform::call0(0x801C_4070);
+    platform::call0(0x801C_47C0);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+    platform::call1(0x801C_6AC0, 1);
+
+    let arg = GuestLocal::at_frame(0x08, [0u32; 1]);
+    write_u32(arg.as_ptr() as usize, read_u32(this as usize + 0x10));
+    platform::call2(0x801C_69E0, 4, arg.as_ptr() as u32);
+    platform::call7(0x801C_6AF0, 4, 0, 0, 0, 0, 0, 2);
+    platform::call1(0x801C_4A20, 0);
+    platform::call1(0x801C_8110, 0);
+    platform::call1(0x801C_81F0, 0);
+    platform::call1(0x801C_88F0, 1);
+    platform::call2(0x801C_8250, 0, 4);
+    platform::call4(0x801C_8790, 0, 255, 255, 4);
+    if read_u8(this as usize + 0x13) == 0xFF {
+        platform::call4(0x801C_8DC0, 0, 1, 0, 15);
+    } else {
+        platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+    }
+    platform::call1(0x801C_8E10, 1);
+    platform::call1(0x801C_8E40, 1);
+    platform::call3(0x801C_8E70, 0, 0, 0);
+    platform::call1(0x801C_5860, 2);
+    platform::call3(0x801C_5570, 128, 0, 4);
+
+    let quad = |offset: usize| {
+        platform::write_f32(0xCC00_8000, read_f32(this as usize + offset));
+        platform::write_f32(0xCC00_8000, read_f32(this as usize + offset + 4));
+        platform::write_f32(0xCC00_8000, 0.0);
+    };
+    quad(0x14);
+    quad(0x1C);
+    quad(0x1C);
+    quad(0x14);
+}
+
+// ---------------------------------------------------------------------------
+// 0x802BB660 - periodic input/state pump with a manager wait loop
+// ---------------------------------------------------------------------------
+
+/// Pumps the controller/state object, waits for the manager record, and
+/// advances the two counters.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802BB660`.
+/// - Address: `0x802BB660`, extent 412 bytes, ending at the `bclr 20,0` at
+///   `0x802BB7F8`; a zero word follows.
+/// - Table: slot `0` of `0x8034FF48` (word at `0x8034FF48`), role inferred.
+/// - Observed: `0x801C4EA0()`; when bit 1 of `byte[this]` is set call
+///   `0x801B5C90(this+0x60)`. Read `record = vcall0([0x8042AE48], 0x14)`;
+///   when `byte[record+0xC] <= 1` compare `0x801B5FA0() - [this+0x20]` with
+///   `[0x8042AE50]` and call `0x801BCCF0` when the elapsed value is not less.
+///   Otherwise, when `[this+0x98] <= 1` and bit 6 of `byte[this+9]` is set,
+///   set the local `r30 = 1`; then loop: read the manager record again, and
+///   while `byte[record+0xC] - [this+0xAC] < 1` call
+///   `0x801B24C0(this+0x68, this+0x88, 1)`, then repeat
+///   `0x801B24C0(..., 0)` until its result is `<= 0`; exit when the record's
+///   `+0x04` word is non-zero or `r30 != 0`. The tail calls
+///   `0x802BB9A0(this)` and clears bit 6 of `byte[this+9]` when `r30 != 0`,
+///   else `0x802BAED0(this)`; it calls `0x802BB600(this)` when
+///   `[this+0x98] <= 1`, increments `+0xAC` and `+0x10`, then calls
+///   `0x802BAF70(this)`.
+///
+/// # Arguments
+/// * `this` - state object (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live state object; `[0x8042AE48]` must point at the
+/// manager whose slot `+0x14` returns the record used by the wait loop.
+///
+/// # Confidence
+/// medium - the bit tests, counters and wait loop are literal; the manager's
+/// record role is inferred from the shared `0x8042AE48` slot.
+pub unsafe fn fn_802bb660(this: u32) {
+    platform::call0(0x801C_4EA0);
+    if read_u8(this as usize) & 0x02 != 0 {
+        platform::call1(0x801B_5C90, this.wrapping_add(0x60));
+    }
+
+    let mut waiting = false;
+    let manager = read_u32(0x8042_AE48);
+    let record = vcall0(manager, 0x14);
+    if read_u8(record as usize + 0x0C) <= 1 {
+        let elapsed = call0_u32(0x801B_5FA0)
+            .wrapping_sub(read_u32(this as usize + 0x20));
+        if elapsed >= read_u32(0x8042_AE50) {
+            platform::call0(0x801B_CCF0);
+        }
+    } else {
+        if read_u32(this as usize + 0x98) <= 1
+            && read_u8(this as usize + 0x09) & 0x40 != 0
+        {
+            waiting = true;
+        }
+
+        loop {
+            let manager = read_u32(0x8042_AE48);
+            let record = vcall0(manager, 0x14);
+            let remaining = (read_u8(record as usize + 0x0C) as u32)
+                .wrapping_sub(read_u32(this as usize + 0xAC));
+            if (remaining as i32) >= 1 {
+                let manager = read_u32(0x8042_AE48);
+                let record = vcall0(manager, 0x14);
+                if read_u32(record as usize + 0x04) != 0 || waiting {
+                    break;
+                }
+            }
+
+            platform::call3(
+                0x801B_24C0,
+                this.wrapping_add(0x68),
+                this.wrapping_add(0x88),
+                1,
+            );
+            loop {
+                let progress = platform::call3(
+                    0x801B_24C0,
+                    this.wrapping_add(0x68),
+                    this.wrapping_add(0x88),
+                    0,
+                );
+                if (progress as i32) <= 0 {
+                    break;
+                }
+            }
+        }
+    }
+
+    if waiting {
+        platform::call1(0x802B_B9A0, this);
+        write_u8(this as usize + 0x09, read_u8(this as usize + 0x09) & 0xBF);
+        platform::call0(0x801C_4EA0);
+    } else {
+        platform::call1(0x802B_AED0, this);
+    }
+
+    if read_u32(this as usize + 0x98) <= 1 {
+        platform::call1(0x802B_B600, this);
+    }
+
+    let counter = read_u32(this as usize + 0xAC);
+    let tick = read_u32(this as usize + 0x10);
+    write_u32(this as usize + 0xAC, counter.wrapping_add(1));
+    write_u32(this as usize + 0x10, tick.wrapping_add(1));
+    platform::call1(0x802B_AF70, this);
+}
+
+// ===========================================================================
+// Lane P99 - data-referenced slice `work/phase15/w2/w03.tsv` - four starts in
+// `0x80274F10..0x80282D90`
+// ===========================================================================
+//
+// Each start has the standard `stwu r1` prologue, is preceded by a zero word,
+// and is named by a word in one of the `0x8034F0xx` tables. Extents were
+// measured with the recursive-descent walker in
+// `work/phase15/laneP99-disasm/extent.mjs`; the listings are in the same
+// folder.
+
+// ---------------------------------------------------------------------------
+// 0x80274F10 - initialise six 1.0/0.0 records and dispatch them through +0x18
+// ---------------------------------------------------------------------------
+
+/// Builds six `{1,1,0,0,0,0}` float records in the original's stack frame and
+/// hands them (with a flag word) to the object's virtual `+0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80274F10`.
+/// - Address: `0x80274F10`, extent 224 bytes, ending at the `bclr 20,0` at
+///   `0x80274FEC`; the next start is `0x80274FF0`.
+/// - Table: slot `2` of `0x8034F068` (word at `0x8034F070`), role unknown.
+/// - Observed: `stwu r1,-0x90`; `r7 = 0x10000008`, cleared to `0x10000000`
+///   when bit `0x08` of `[arg3+0x18]` is set; `r1+8` is filled with
+///   `{1.0f,1.0f,0.0f,0.0f,0.0f,0.0f}`, a zero word at `+0x20`, three zero
+///   words at `+0x24..+0x2C`, another `{1,1,0,0,0,0}` at `+0x30`, and three
+///   more `{1,1,0,0,0,0}` records at `+0x48/+0x60/+0x78`; `[r3]`/`[+0x18]`
+///   select a virtual method called with `(r3,r4,r5,r6,r7,r1+8)`; the word at
+///   `r1+0x28` is returned.
+///
+/// # Arguments
+/// * `this` - object whose virtual `+0x18` is called (r3).
+/// * `arg4` - first word forwarded in `r4`.
+/// * `arg5` - pointer read at `+0x18`, forwarded in `r5`.
+/// * `arg6` - word forwarded in `r6`.
+///
+/// # Returns
+/// The word at `r1+0x28` after the virtual call.
+///
+/// # Safety
+/// `this` must expose a callable vtable `+0x18`; `arg5` must be readable at
+/// `+0x18`.
+///
+/// # Confidence
+/// medium - every stack offset, constant and the `+0x18` dispatch are literal;
+/// the record/flag roles are inferred from the fill pattern.
+pub unsafe fn fn_80274f10(this: u32, arg4: u32, arg5: u32, arg6: u32) -> u32 {
+    let zero = read_f32(crate::boot::entry::SDA2_BASE - 0x45F4);
+    let one = read_f32(crate::boot::entry::SDA2_BASE - 0x45F0);
+
+    let buffer = GuestLocal::at_frame_unwritten(8, [0u32; 34]);
+    let base = buffer.as_mut_ptr() as usize;
+    for offset in [0x00usize, 0x04, 0x28, 0x2C] {
+        write_f32(base + offset, one);
+    }
+    for offset in [
+        0x08usize, 0x0C, 0x10, 0x14, 0x18, 0x30, 0x34, 0x38, 0x3C,
+    ] {
+        write_f32(base + offset, zero);
+    }
+    for offset in [0x1Cusize, 0x20, 0x24] {
+        write_u32(base + offset, 0);
+    }
+    let mut entry = 0x40usize;
+    while entry < 0x40 + 3 * 0x18 {
+        write_f32(base + entry, one);
+        write_f32(base + entry + 0x04, one);
+        write_f32(base + entry + 0x08, zero);
+        write_f32(base + entry + 0x0C, zero);
+        write_f32(base + entry + 0x10, zero);
+        write_f32(base + entry + 0x14, zero);
+        entry += 0x18;
+    }
+
+    let mut mode = 0x1000_0008u32;
+    if read_u32(arg5 as usize + 0x18) & 0x08 != 0 {
+        mode &= !0x08;
+    }
+    let vtable = read_u32(this as usize);
+    let method = read_u32(vtable as usize + 0x18);
+    platform::call6(
+        method as usize,
+        this,
+        arg4,
+        arg5,
+        arg6,
+        mode,
+        base as u32,
+    );
+    read_u32(base + 0x20)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80279F00 - resolve a record through 0x80275790/0x802757F0 and update it
+// ---------------------------------------------------------------------------
+
+/// Resolves an index through the sound helpers `0x80275790`/`0x802757F0`,
+/// opens it with `0x80278790`/`0x80265470`, and runs the final
+/// `0x80278920`/`0x802654F0` update.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80279F00`.
+/// - Address: `0x80279F00`, extent 296 bytes, ending at the `bclr 20,0` at
+///   `0x8027A024`; the next start is `0x8027A030`.
+/// - Table: slot `1` of `0x8034F140` (word at `0x8034F144`), role unknown.
+/// - Observed: `[this+4]+0x10` must be non-zero and `0x802756B0(handle)` must
+///   return non-zero; `0x80275790(handle,[arg2+0xB0],r1+0x20)` and
+///   `0x802757F0(handle,[r1+0x24],r1+8)` must both succeed; `0x80278790`
+///   returns a record accepted by `0x80265470(r1+0x10,record)`; a zero
+///   `0x80278920` result releases the handle with `0x802654B0(r1+0x10,-1)`,
+///   otherwise `[r1+0x1C]` is set and `0x802654F0(r1+0x10,arg6)` returns.
+///
+/// # Arguments
+/// * `this` - manager whose `[+4]` object owns the `+0x10` handle (r3).
+/// * `arg2` - record base read at `+0xB0` (r4).
+/// * `arg6` - word forwarded to `0x802654F0` (r6); r5 is unused.
+///
+/// # Returns
+/// The `0x802654F0` result, or zero.
+///
+/// # Safety
+/// `this` and `arg2` must be live; the resolver helpers must be callable.
+///
+/// # Confidence
+/// medium - every call, offset and failure return is literal; the roles of the
+/// two handle objects are inferred from the helper sequence.
+pub unsafe fn fn_80279f00(this: u32, arg2: u32, _arg5: u32, arg6: u32) -> u32 {
+    let inner = read_u32(this as usize + 0x04);
+    let handle = read_u32(inner as usize + 0x10);
+    let first = if handle == 0 {
+        0
+    } else {
+        platform::call1(0x8027_56B0, handle)
+    };
+    if first == 0 {
+        return 0;
+    }
+
+    let resolved = GuestLocal::at_frame(0x20, [0u32; 2]);
+    let resolved_ptr = resolved.as_ptr() as u32;
+    let inner = read_u32(this as usize + 0x04);
+    let handle = read_u32(inner as usize + 0x10);
+    if platform::call3(
+        0x8027_5790,
+        handle,
+        read_u32(arg2 as usize + 0xB0),
+        resolved_ptr,
+    ) == 0
+    {
+        return 0;
+    }
+
+    let index = GuestLocal::at_frame(8, [0u32; 2]);
+    let index_ptr = index.as_ptr() as u32;
+    if platform::call3(
+        0x8027_57F0,
+        handle,
+        read_u32(resolved_ptr as usize + 4),
+        index_ptr,
+    ) == 0
+    {
+        return 0;
+    }
+
+    let object = read_u32(this as usize + 0x04);
+    let record = platform::call2(0x8027_8790, object, read_u32(index_ptr as usize));
+    if record == 0 {
+        return 0;
+    }
+
+    let cursor = GuestLocal::at_frame(0x10, [0u32; 4]);
+    let cursor_ptr = cursor.as_ptr() as u32;
+    platform::call2(0x8026_5470, cursor_ptr, record);
+
+    let object = read_u32(this as usize + 0x04);
+    let value = platform::call2(0x8027_8920, object, read_u32(index_ptr as usize));
+    if value == 0 {
+        platform::call2(0x8026_54B0, cursor_ptr, 0xFFFF_FFFF);
+        return 0;
+    }
+    write_u32(cursor_ptr as usize + 0x0C, value);
+    let result = platform::call2(0x8026_54F0, cursor_ptr, arg6);
+    platform::call2(0x8026_54B0, cursor_ptr, 0xFFFF_FFFF);
+    result
+}
+
+// ---------------------------------------------------------------------------
+// 0x8027A030 - run the 0x80284210/0x802842A0/0x802843C0/0x802844E0 chain
+// ---------------------------------------------------------------------------
+
+/// Resolves a handle, then walks the four `0x80284210`/`0x802842A0`/
+/// `0x802843C0`/`0x802844E0` builders over `[this+4]`'s handle.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8027A030`.
+/// - Address: `0x8027A030`, extent 252 bytes, ending at the `bclr 20,0` at
+///   `0x8027A128`; the next start is `0x8027A12C` (zero-filled).
+/// - Table: slot `1` of `0x8034F130` (word at `0x8034F134`), role unknown.
+/// - Observed: `0x802DCD68` saves r14-r31; `[this+4]+0x10` is checked through
+///   `0x802756B0`; `0x80278920([this+4],arg8)` yields the handle; the
+///   `r1+8` builder is seeded by `0x80284210(r1+8,arg5)`, then
+///   `0x802842A0(r1+8,arg2,arg6)`, `0x802843C0(r1+8,arg3,arg6,arg7)` and
+///   `0x802844E0(r1+8,*arg3,arg4,handle)` run in order; any zero result
+///   returns zero; `0x802DCDB4` restores the registers.
+///
+/// # Arguments
+/// * `this` - manager whose `[+4]` object owns the handle (r3).
+/// * `arg2` - second builder argument (r4).
+/// * `arg3` - pointer whose first word feeds the last builder (r5).
+/// * `arg4` - fourth builder argument (r6).
+/// * `arg5` - seed for `0x80284210` (r7).
+/// * `arg6`-`arg8` - forwarded builder arguments (r8-r10).
+///
+/// # Returns
+/// The `0x802844E0` result, or zero on any earlier failure.
+///
+/// # Safety
+/// `this`, `arg3` and the handle must be live; the builders must be callable.
+///
+/// # Confidence
+/// medium - the call order, every offset and the failure returns are literal;
+/// the builder object layout is inferred from the chained calls.
+pub unsafe fn fn_8027a030(
+    this: u32,
+    arg2: u32,
+    arg3: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+    arg7: u32,
+    arg8: u32,
+) -> u32 {
+    let inner = read_u32(this as usize + 0x04);
+    let handle = read_u32(inner as usize + 0x10);
+    let first = if handle == 0 {
+        0
+    } else {
+        platform::call1(0x8027_56B0, handle)
+    };
+    if first == 0 {
+        return 0;
+    }
+
+    let inner = read_u32(this as usize + 0x04);
+    let handle = platform::call2(0x8027_8920, inner, arg8);
+    if handle == 0 {
+        return 0;
+    }
+
+    let work = GuestLocal::at_frame(8, [0u32; 14]);
+    let work_ptr = work.as_ptr() as u32;
+    platform::call2(0x8028_4210, work_ptr, arg5);
+    if platform::call3(0x8028_42A0, work_ptr, arg2, arg6) == 0 {
+        return 0;
+    }
+    if platform::call4(0x8028_43C0, work_ptr, arg3, arg6, arg7) == 0 {
+        return 0;
+    }
+    platform::call4(
+        0x8028_44E0,
+        work_ptr,
+        read_u32(arg3 as usize),
+        arg4,
+        handle,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// 0x80282D90 - two-pass scan of 16-byte records, then a +0x94 callback
+// ---------------------------------------------------------------------------
+
+/// Scans the 16-byte records at `+0x64` for a `0x802624A0` hit, optionally
+/// walks their `+0x0C` pointers, clears the `+0x9D..+0xA0` flags and runs the
+/// `+0x94` callback.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80282D90`.
+/// - Address: `0x80282D90`, extent 332 bytes, ending at the `bclr 20,0` at
+///   `0x80282ED8`; the next start is `0x80282EDC`.
+/// - Table: slot `2` of `0x8034F27C` (word at `0x8034F284`), role unknown.
+/// - Observed: `0x802DCD70` saves r14-r31; the first pass walks
+///   `[this+0x8C]` 16-byte records, tests `[record+0x0C]` through
+///   `0x802624A0(ptr,arg2,arg3)` and stops on the first non-zero result; when
+///   found and `[this+0x9E] != 0`, the second pass walks `[this+0x90]` words
+///   per record, and for each non-zero `[record+0x0C]` pointer whose first word
+///   is non-zero and `+0x38` halfword is `1`, calls `0x801A3130(ptr,0)`; then
+///   `+0x9E`, `+0xA0`, `+0x9F` and `+0x9D` are cleared and
+///   `[this+0x94](this,1,[this+0x98])` runs when non-zero.
+///
+/// # Arguments
+/// * `this` - record block (r3).
+/// * `arg2` - first `0x802624A0` argument (r4).
+/// * `arg3` - second `0x802624A0` argument (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be live and expose the `+0x8C`/`+0x90` arrays; every reached
+/// `+0x0C` pointer must be readable.
+///
+/// # Confidence
+/// medium - every bound, offset, call and flag store is literal; the record
+/// meaning is inferred from the scan shape.
+pub unsafe fn fn_80282d90(this: u32, arg2: u32, arg3: u32) {
+    let count = read_u32(this as usize + 0x8C);
+    let mut found = false;
+    let mut index = 0u32;
+    while index < count {
+        let record = this.wrapping_add(index.wrapping_mul(0x10));
+        let ptr = read_u32(record as usize + 0x0C);
+        if ptr != 0 && platform::call3(0x8026_24A0, ptr, arg2, arg3) != 0 {
+            found = true;
+            break;
+        }
+        index = index.wrapping_add(1);
+    }
+    if !found {
+        return;
+    }
+
+    if read_u8(this as usize + 0x9E) != 0 {
+        let outer = read_u32(this as usize + 0x8C);
+        let inner = read_u32(this as usize + 0x90);
+        let mut row = 0u32;
+        while row < outer {
+            let record = this.wrapping_add(row.wrapping_mul(0x10));
+            let mut column = 0u32;
+            while column < inner {
+                let ptr = read_u32((record as usize).wrapping_add(column as usize * 4) + 0x0C);
+                if ptr != 0 {
+                    let value = read_u32(ptr as usize);
+                    if value != 0 && read_u16(value as usize + 0x38) == 1 {
+                        platform::call2(0x801A_3130, value, 0);
+                    }
+                }
+                column = column.wrapping_add(1);
+            }
+            row = row.wrapping_add(1);
+        }
+        platform::write_u8(this as usize + 0x9E, 0);
+    }
+
+    platform::write_u8(this as usize + 0xA0, 0);
+    platform::write_u8(this as usize + 0x9F, 0);
+    platform::write_u8(this as usize + 0x9D, 0);
+    let callback = read_u32(this as usize + 0x94);
+    if callback != 0 {
+        platform::call3(
+            callback as usize,
+            this,
+            1,
+            read_u32(this as usize + 0x98),
+        );
     }
 }

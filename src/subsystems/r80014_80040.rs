@@ -5873,3 +5873,148 @@ pub unsafe fn fn_8003d8f0(this: usize) -> u32 {
     };
     platform::call1(0x8015_F930, final_node)
 }
+
+// ===========================================================================
+// Lane P101 (unreferenced `.text` slice `x2/x00`) - five empty leaves in
+// `0x800151EC..0x80019DF4`
+// ===========================================================================
+//
+// Refreshed prologue-shaped starts that no data word names, re-read from
+// `work/dol/main.elf`. Each body is exactly one `bclr 20,0` (`0x4E800020`);
+// the preceding word is an unconditional tail branch, and the following words
+// are zero or the next body's first instruction. No argument is invented.
+// ---------------------------------------------------------------------------
+// 0x800151EC - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800151EC`.
+/// - Address: `0x800151EC`, extent `4` bytes, the single word `blr` at
+///   `0x800151EC`; the preceding word is `b 0x80006EA0` and the next body
+///   starts at `0x800151F0` (`addi r3,r3,4; b 0x800C9930`).
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
+/// followed by the next body's first instruction.
+pub unsafe fn fn_800151ec() {}
+
+// ---------------------------------------------------------------------------
+// 0x800162D4 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800162D4`.
+/// - Address: `0x800162D4`, extent `4` bytes, the single word `blr` at
+///   `0x800162D4`; the preceding word is `b 0x80006EA0`, two zero words
+///   follow and the next body starts at `0x800162E0`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
+/// followed by zero padding.
+pub unsafe fn fn_800162d4() {}
+
+// ---------------------------------------------------------------------------
+// 0x80017454 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80017454`.
+/// - Address: `0x80017454`, extent `4` bytes, the single word `blr` at
+///   `0x80017454`; the preceding word is `b 0x80006EA0`, two zero words
+///   follow, `0x80017460` is another empty leaf and the next non-empty body
+///   starts at `0x80017470`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
+/// followed by an empty-leaf stub and zero padding.
+pub unsafe fn fn_80017454() {}
+
+// ---------------------------------------------------------------------------
+// 0x80019104 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80019104`.
+/// - Address: `0x80019104`, extent `4` bytes, the single word `blr` at
+///   `0x80019104`; the preceding word is `b 0x80006EA0`, two zero words
+///   follow and the next body starts at `0x80019110`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
+/// followed by zero padding.
+pub unsafe fn fn_80019104() {}
+
+// ---------------------------------------------------------------------------
+// 0x80019DF4 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80019DF4`.
+/// - Address: `0x80019DF4`, extent `4` bytes, the single word `blr` at
+///   `0x80019DF4`; the preceding word is `b 0x80006EA0`, two zero words
+///   follow and the next body starts at `0x80019E00`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
+/// followed by zero padding.
+pub unsafe fn fn_80019df4() {}
