@@ -15129,8 +15129,8 @@ pub unsafe fn fn_80295a90(m: usize, out: usize) {
         return;
     }
 
-    // observed: the ratio is built in double and rounded back to single.
-    let ratio = (-(read_f32(m + 0x20) as f64) / len0 as f64) as f32;
+    // observed 0x80295B20: `fdivs`, a single-precision division.
+    let ratio = -read_f32(m + 0x20) / len0;
     let mut clamped = ratio;
     if ratio > 1.0 {
         clamped = 1.0;
@@ -15143,7 +15143,8 @@ pub unsafe fn fn_80295a90(m: usize, out: usize) {
     write_f32(out + 0x04, elevation);
 
     let planar = call_f32_ret(FN_80237C40, 40.743_66 * elevation);
-    if planar < 1.175_494_4e-38 {
+    // observed 0x80295B60: `cror 2,1,2` + `bne`, i.e. negative *or unordered*.
+    if !(planar >= 1.175_494_4e-38) {
         let yaw = call_f32x2_ret(FN_802E4C04, read_f32(m + 0x04), read_f32(m + 0x14));
         write_f32(out + 0x08, 0.0);
         write_f32(out, yaw);
@@ -20438,7 +20439,7 @@ pub unsafe fn fn_802960f0(out: usize, src: usize) -> u32 {
     // then `ps_sum0` adds y*y; each step rounds to single.
     let xx = platform::fmuls(x as f64, x as f64) as f64;
     let yy = platform::fmuls(y as f64, y as f64) as f64;
-    let length2 = platform::fadds((z as f64 * z as f64 + xx) as f32 as f64, yy);
+    let length2 = platform::fadds(platform::fmadds(z as f64, z as f64, xx) as f64, yy);
 
     if length2 == 0.0 {
         write_f32(out, x);
@@ -20649,7 +20650,7 @@ pub unsafe fn fn_802966f0(base: usize, index: u32) -> f32 {
     // then `ps_sum0` adds y*y; each step rounds to single.
     let xx = platform::fmuls(x as f64, x as f64) as f64;
     let yy = platform::fmuls(y as f64, y as f64) as f64;
-    let length2 = platform::fadds((z as f64 * z as f64 + xx) as f32 as f64, yy);
+    let length2 = platform::fadds(platform::fmadds(z as f64, z as f64, xx) as f64, yy);
 
     if length2 != 0.0 {
         // observed 0x80296720: an inline `frsqrte` (the emulator's exact
@@ -29708,14 +29709,14 @@ pub unsafe fn fn_80295c20(src: usize, out: usize) {
     let squared = |v: [f32; 3]| {
         let xx = platform::fmuls(v[0] as f64, v[0] as f64) as f64;
         let yy = platform::fmuls(v[1] as f64, v[1] as f64) as f64;
-        platform::fadds((v[2] as f64 * v[2] as f64 + xx) as f32 as f64, yy)
+        platform::fadds(platform::fmadds(v[2] as f64, v[2] as f64, xx) as f64, yy)
     };
     // observed: same shape, `(a0*b0 + a1*b1) + a2*b2`, with `a1*b1` and
     // `a2*b2` from `ps_mul` and the first sum the fused `ps_madd`.
     let dot = |a: [f32; 3], b: [f32; 3]| {
         let ab1 = platform::fmuls(a[1] as f64, b[1] as f64) as f64;
         let ab2 = platform::fmuls(a[2] as f64, b[2] as f64) as f64;
-        platform::fadds((a[0] as f64 * b[0] as f64 + ab1) as f32 as f64, ab2)
+        platform::fadds(platform::fmadds(a[0] as f64, b[0] as f64, ab1) as f64, ab2)
     };
     let scale = |v: [f32; 3], factor: f32| [v[0] * factor, v[1] * factor, v[2] * factor];
     let subtract = |a: [f32; 3], b: [f32; 3], factor: f32| {
