@@ -4392,8 +4392,7 @@ pub unsafe fn fn_802b92a0(this: usize, user: u32) -> usize {
 /// # Arguments
 /// - `base`: start of the backing range (unaligned is permitted).
 /// - `size`: length of the range in bytes.
-/// - `extra`: forwarded register ignored by the body; kept so callers can forward
-///   the register-shaped call.
+/// - `extra`: forwarded to the sub-heap initialiser in `r5`.
 ///
 /// # Returns
 /// The heap object, or 0 when the range is too small or the sub-heap init fails.
@@ -4410,7 +4409,6 @@ pub unsafe fn fn_802b92a0(this: usize, user: u32) -> usize {
 /// medium - the alignment arithmetic and stores are explicit; the argument pair
 /// and the `0x801D4380` contract come from the save thunk and call shape.
 pub unsafe fn fn_802b9360(base: usize, size: u32, extra: u32) -> u32 {
-    let _ = extra;
     let end = (base as u32).wrapping_add(size) & 0xFFFF_FFFC;
     let aligned = (base as u32).wrapping_add(3) & 0xFFFF_FFFC;
     if end < aligned {
@@ -4420,7 +4418,12 @@ pub unsafe fn fn_802b9360(base: usize, size: u32, extra: u32) -> u32 {
     if span < 0x3C {
         return 0;
     }
-    let sub = platform::call2(FN_801D4380, aligned.wrapping_add(0x38), span.wrapping_sub(0x38));
+    let sub = platform::call3(
+        FN_801D4380,
+        aligned.wrapping_add(0x38),
+        span.wrapping_sub(0x38),
+        extra,
+    );
     if sub == 0 {
         return 0;
     }
@@ -4635,7 +4638,7 @@ pub unsafe fn fn_802b9780(this: usize, user: u32) -> usize {
 /// # Arguments
 /// - `base`: start of the backing range.
 /// - `size`: length of the range in bytes.
-/// - `extra`: forwarded register ignored by the body.
+/// - `extra`: forwarded to the sub-heap initialiser in `r5`.
 ///
 /// # Returns
 /// The heap object, or 0 when the range is too small or the sub-heap init fails.
@@ -4652,7 +4655,6 @@ pub unsafe fn fn_802b9780(this: usize, user: u32) -> usize {
 /// medium - the alignment arithmetic and stores are explicit; the argument pair
 /// and the `0x801D4B80` contract are inferred.
 pub unsafe fn fn_802b9840(base: usize, size: u32, extra: u32) -> u32 {
-    let _ = extra;
     let end = (base as u32).wrapping_add(size) & 0xFFFF_FFFC;
     let aligned = (base as u32).wrapping_add(3) & 0xFFFF_FFFC;
     if end < aligned {
@@ -4662,7 +4664,12 @@ pub unsafe fn fn_802b9840(base: usize, size: u32, extra: u32) -> u32 {
     if span < 0x3C {
         return 0;
     }
-    let sub = platform::call2(FN_801D4B80, aligned.wrapping_add(0x38), span.wrapping_sub(0x38));
+    let sub = platform::call3(
+        FN_801D4B80,
+        aligned.wrapping_add(0x38),
+        span.wrapping_sub(0x38),
+        extra,
+    );
     if sub == 0 {
         return 0;
     }
@@ -4744,13 +4751,15 @@ pub unsafe fn fn_802b9ab0(this: usize, user: u32, extra: u32) -> usize {
 /// - observed: `end = (base + size) & ~3; aligned = (base + 3) & ~3; if (end < aligned || span < 0x40)
 ///   fail; sub = FUN_801d5180(aligned + 0x3c, span - 0x3c); holder = FUN_802b9220(0x3c, aligned);
 ///   heap = FUN_802b9ab0(holder, sub, extra); heap[0x18] = FUN_802b8f30(); hook()`
-/// - `// observed:` the third operand is never read and is preserved here as `unused`.
+/// - `// observed:` `0x802B9BD8` forwards `r5`/`r6`, so the third operand is
+///   the sub-heap's `r5` argument and `extra` its `r6` alignment argument.
 ///
 /// # Arguments
 /// - `base`: start of the backing range.
 /// - `size`: length of the range.
-/// - `unused`: never read by the body.
-/// - `extra`: word stored at the heap's `+0x38`.
+/// - `offset`: third `0x801D5180` argument (`r5`).
+/// - `extra`: fourth `0x801D5180` argument (`r6`), also stored at the heap's
+///   `+0x38`.
 ///
 /// # Returns
 /// The heap created by [`fn_802b9ab0`], or 0.
@@ -4767,8 +4776,7 @@ pub unsafe fn fn_802b9ab0(this: usize, user: u32, extra: u32) -> usize {
 /// # Confidence
 /// medium - the arithmetic and stores are explicit; the sub-heap contract and the
 /// extra-word meaning are inferred.
-pub unsafe fn fn_802b9b80(base: usize, size: u32, unused: u32, extra: u32) -> u32 {
-    let _ = unused;
+pub unsafe fn fn_802b9b80(base: usize, size: u32, offset: u32, extra: u32) -> u32 {
     let end = (base as u32).wrapping_add(size) & 0xFFFF_FFFC;
     let aligned = (base as u32).wrapping_add(3) & 0xFFFF_FFFC;
     if end < aligned {
@@ -4778,7 +4786,13 @@ pub unsafe fn fn_802b9b80(base: usize, size: u32, unused: u32, extra: u32) -> u3
     if span < 0x40 {
         return 0;
     }
-    let sub = platform::call2(FN_801D5180, aligned.wrapping_add(0x3C), span.wrapping_sub(0x3C));
+    let sub = platform::call4(
+        FN_801D5180,
+        aligned.wrapping_add(0x3C),
+        span.wrapping_sub(0x3C),
+        offset,
+        extra,
+    );
     if sub == 0 {
         return 0;
     }
@@ -6550,8 +6564,8 @@ pub unsafe fn fn_802b6840(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/802b6860_FUN_802b6860.c`
 /// - observed: `if (*(this + 4) != 0) { FUN_801d5550(*(r13 - 0x48b8));
 ///   *(this + 4) = 0; *this = 0; this[1] = 0; }`
-/// - `// unknown:` `0x801D5550` calls vtable slot `+4` with only the root heap
-///   in `r3`; the block pointer at `+0x04` is not forwarded by the export.
+/// - observed: `0x802B6874` loads the block into `r4` before `0x802B6888`
+///   calls `0x801D5550`, so the free receives `(root_heap, block)`.
 ///
 /// # Arguments
 /// - `this`: entry owning the child heap.
@@ -6563,11 +6577,15 @@ pub unsafe fn fn_802b6840(this: usize) {
 /// `this` must be writable; a non-null `+0x04` must be a released heap object.
 ///
 /// # Confidence
-/// medium - the guard and the five clears are literal; the callee's missing
-/// argument is unresolved.
+/// medium - the guard and the five clears are literal; the callee receives
+/// the guarded block in `r4`.
 pub unsafe fn fn_802b6860(this: usize) {
     if platform::read_u32(this + 4) != 0 {
-        platform::call1(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP));
+        platform::call2(
+            FN_801D5550,
+            platform::read_u32(EGG_ROOT_HEAP),
+            platform::read_u32(this + 4),
+        );
         platform::write_u32(this + 4, 0);
         platform::write_u8(this, 0);
         platform::write_u8(this + 1, 0);
@@ -14800,13 +14818,13 @@ pub unsafe fn fn_802bb600(this: usize) {
 ///   uVar1 = iVar2 + 0x1fU & 0xffffffe0; param_1[2] = uVar1;
 ///   uVar3 = FUN_801c1db0(uVar1,param_1[3]); param_1[1] = uVar3;`
 /// - `// inferred:` the allocation is `size + 0xA0` bytes at alignment `0x20`
-///   and the `+0xA0` headroom is a header the callee writes; the dropped third
-///   argument of `0x802B8CC0` is the heap and is taken as 0 (thread heap), the
-///   same convention [`fn_802b9270`] documents.
+///   and the `+0xA0` headroom is a header the callee writes; `0x802BC6A4`
+///   forwards the incoming `r5` as the allocation heap.
 ///
 /// # Arguments
 /// - `this`: object to initialise.
 /// - `size`: requested payload size in bytes.
+/// - `heap`: heap forwarded to `0x802B8CC0` in `r5` (0 selects the thread heap).
 ///
 /// # Returns
 /// `this`.
@@ -14819,15 +14837,13 @@ pub unsafe fn fn_802bb600(this: usize) {
 /// `this` must be writable for four words and the allocator must be usable.
 ///
 /// # Confidence
-/// medium - all arithmetic and stores are literal; the heap argument and the
-/// role of the `+0xA0` headroom are inferred.
-pub unsafe fn fn_802bc670(this: usize, size: u32) -> usize {
+/// medium - all arithmetic and stores are literal; the heap argument is
+/// forwarded in `r5` to the `0x802B8CC0` allocation.
+pub unsafe fn fn_802bc670(this: usize, size: u32, heap: usize) -> usize {
     platform::write_u32(this, VTABLE_8034FF60 as u32);
     let spanned = size.wrapping_add(0x1F) & 0xFFFF_FFE0;
     platform::write_u32(this + 0x0C, spanned);
-    // inferred: the export prints only (size + 0xA0, 0x20); the heap argument
-    // is dropped, and 0 selects the thread heap.
-    let block = platform::call3(EGG_ALLOC, spanned.wrapping_add(0xA0), 0x20, 0);
+    let block = platform::call3(EGG_ALLOC, spanned.wrapping_add(0xA0), 0x20, heap as u32);
     let aligned = block.wrapping_add(0x1F) & 0xFFFF_FFE0;
     platform::write_u32(this + 0x08, aligned);
     let handle = platform::call2(FN_801C1DB0, aligned, platform::read_u32(this + 0x0C));
@@ -17558,8 +17574,8 @@ pub unsafe fn fn_802bc440(list: usize) {
 ///   iVar1 = FUN_802b9240(0x10,param_2,4); uVar2 = 0; if (iVar1 != 0)
 ///   uVar2 = FUN_802bc670(iVar1,param_1,param_2); *(undefined4 *)
 ///   (unaff_r13 + -0x4820) = uVar2;`
-/// - `// inferred:` `param_1` is the payload size; the third argument of
-///   `0x802BC670` is the heap [`fn_802bc670`] itself drops in its own export.
+/// - `// observed:` `0x802BC5A0` forwards the payload size in `r4` and the
+///   heap in `r5` to `0x802BC670`.
 ///
 /// # Arguments
 /// - `size`: payload size in bytes.
@@ -17576,8 +17592,8 @@ pub unsafe fn fn_802bc440(list: usize) {
 /// The heap must be usable and the SDA slot writable.
 ///
 /// # Confidence
-/// medium - the allocation, guard and global store are literal; the dropped
-/// heap argument of `0x802BC670` is documented by [`fn_802bc670`].
+/// medium - the allocation, guard and global store are literal; the heap is
+/// forwarded to `0x802BC670` in `r5`.
 pub unsafe fn fn_802bc560(size: u32, heap: usize) {
     let heap = if heap == 0 {
         platform::read_u32(G_ARC_HEAP_CURRENT) as usize
@@ -17587,7 +17603,7 @@ pub unsafe fn fn_802bc560(size: u32, heap: usize) {
     let object = fn_802b9240(0x10, heap, 4);
     let mut block = 0u32;
     if object != 0 {
-        block = platform::in_frame(0x802B_C670, || fn_802bc670(object as usize, size)) as u32;
+        block = platform::in_frame(0x802B_C670, || fn_802bc670(object as usize, size, heap)) as u32;
     }
     platform::write_u32(G_802BC560_BLOCK, block);
 }
@@ -19912,11 +19928,13 @@ unsafe fn call_double(addr: usize, value: f64) -> f64 {
 /// - Ghidra: `FUN_802b1c90` at `0x802B1C90` (60 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802b1c90_FUN_802b1c90.c`
 /// - observed: `FUN_802ab550(); *param_1 = &DAT_8034fa80; return param_1;`
-/// - `// inferred:` `0x802AB550` is the base constructor (its `this` argument
-///   is stripped by the export) and the stored word is this class's vtable.
+/// - `// inferred:` `0x802AB550` is the base constructor; `0x802B1CA4`
+///   calls it with `r3 = this` (Ghidra drops that argument), and the stored
+///   word is this class's vtable.
 ///
 /// # Arguments
 /// - `this`: object to initialise (at least one word).
+/// - `arg`: second base-constructor argument (`r4`), forwarded unchanged.
 ///
 /// # Returns
 /// `this`.
@@ -19930,8 +19948,8 @@ unsafe fn call_double(addr: usize, value: f64) -> f64 {
 /// # Confidence
 /// medium - the call, the table address and the returned pointer are literal;
 /// the base constructor's contract is inferred from its position.
-pub unsafe fn fn_802b1c90(this: usize) -> usize {
-    platform::call0(FN_802AB550);
+pub unsafe fn fn_802b1c90(this: usize, arg: u32) -> usize {
+    platform::call2(FN_802AB550, this as u32, arg);
     platform::write_u32(this, VTABLE_8034FA80 as u32);
     this
 }
@@ -20247,8 +20265,8 @@ pub unsafe fn fn_802baed0(state: usize) {
 ///   (param_2 + param_4); local_18[0] = *param_6; FUN_802bb0f0(param_5,
 ///   local_18); (**(code **)(*param_5 + 8))(param_5,param_7);
 ///   *(byte *)(param_5 + 2) = ... | 2;`
-/// - `// inferred:` the four float arguments are a rectangle in `x, y, w, h`
-///   order and the record stores its corners as fixed-point integers.
+/// - observed: `0x802BB07C..0x802BB088` are `stfs`, not fixed-point stores;
+///   the four arguments are stored as single-precision floats.
 ///
 /// # Arguments
 /// - `x`, `y`: top-left corner as floats.
@@ -20268,8 +20286,8 @@ pub unsafe fn fn_802baed0(state: usize) {
 /// `this` must be writable for nine words and `source` readable.
 ///
 /// # Confidence
-/// medium - all stores and calls are literal; the float/fixed-point roles are
-/// inferred from the rectangle layout.
+/// medium - all stores and calls are literal; the float roles are inferred
+/// from the rectangle layout.
 pub unsafe fn fn_802bb030(
     x: f32,
     y: f32,
@@ -20284,10 +20302,10 @@ pub unsafe fn fn_802bb030(
     platform::write_u16(this + 0x0A, 0x14);
     platform::write_u16(this + 0x0C, 0);
     platform::write_u32(this + 0x10, 0xFFFF_FFFF);
-    platform::write_i32(this + 0x14, x as i32);
-    platform::write_i32(this + 0x18, y as i32);
-    platform::write_i32(this + 0x1C, (x + width) as i32);
-    platform::write_i32(this + 0x20, (y + height) as i32);
+    platform::write_u32(this + 0x14, x.to_bits());
+    platform::write_u32(this + 0x18, y.to_bits());
+    platform::write_u32(this + 0x1C, (x + width).to_bits());
+    platform::write_u32(this + 0x20, (y + height).to_bits());
     let block = crate::platform::GuestLocal::new( [platform::read_u32(source)]);
     platform::call2(FN_802BB0F0, this as u32, block.as_ptr() as u32);
     let slot = platform::read_u32(platform::read_u32(this) as usize + 0x08) as usize;
@@ -23860,8 +23878,9 @@ pub unsafe fn fn_802b4ee0(x: f64, points: usize, count: i32) -> f64 {
 /// - Evidence: `work/ghidra/main-gb/export/802bac30_FUN_802bac30.c`
 /// - observed: `iVar1 = (**(code **)(**(int **)(unaff_r13 + -0x4838) + 0x10))();
 ///   (**(code **)(*(int *)(iVar1 + 4) + 0x1c))();`
-/// - `// inferred:` Ghidra drops both call arguments; the receiver of the
-///   second call is the pointer stored at `result + 0x04`.
+/// - `// observed:` Ghidra drops both call arguments; the first call receives
+///   the manager in `r3`, and the second receives the returned object while its
+///   vtable slot is read through that object's `+0x04` pointer.
 ///
 /// # Arguments
 /// None; the manager comes from `r13 - 0x4838`.
@@ -23877,15 +23896,17 @@ pub unsafe fn fn_802b4ee0(x: f64, points: usize, count: i32) -> f64 {
 /// an object with a readable `+0x04` pointer.
 ///
 /// # Confidence
-/// medium - both slot offsets are literal; the dropped arguments are inferred
-/// to be the receivers.
+/// medium - both slot offsets are literal; the second call's receiver is the
+/// value returned by the first one.
 pub unsafe fn fn_802bac30() {
     let manager = platform::read_u32(SDA_802B_WRAPPER_MANAGER) as usize;
     let first_slot = platform::read_u32(platform::read_u32(manager) as usize + 0x10) as usize;
     let parent = platform::call1(first_slot, manager as u32) as usize;
+    // observed 0x802BAC50: the slot is read through `parent + 4`, but `r3`
+    // still holds `parent` when the call is made.
     let receiver = platform::read_u32(parent + 0x04) as usize;
     let step_slot = platform::read_u32(platform::read_u32(receiver) as usize + 0x1C) as usize;
-    platform::call1(step_slot, receiver as u32);
+    platform::call1(step_slot, parent as u32);
 }
 
 /// Updates the averaged frame time of one effect record.
@@ -27535,20 +27556,20 @@ pub unsafe fn fn_802bbfd0(table: usize) -> u32 {
     let wide = mode != 1 && mode != 5;
     let index = if count_is_one || first_is_one {
         if wide {
-            if third_is_zero { 5 } else { 0 }
-        } else if second_is_one {
-            if third_is_zero { 7 } else { 2 }
+            if third_is_zero { 6 } else { 1 }
         } else if third_is_zero {
-            8
+            9
         } else {
-            3
+            4
         }
     } else if wide {
-        if third_is_zero { 6 } else { 1 }
+        if third_is_zero { 5 } else { 0 }
+    } else if second_is_one {
+        if third_is_zero { 8 } else { 3 }
     } else if third_is_zero {
-        9
+        7
     } else {
-        4
+        2
     };
     platform::read_u32(table + index * 4)
 }
@@ -28255,7 +28276,7 @@ const SDA_105_FACTORY_4808: usize = SDA_BASE - 0x4808;
 pub unsafe fn fn_802bd4a0(this: usize) -> usize {
     // observed: `puVar1` is the low word of the `0x802DCD74` save pair.
     platform::write_u32(this + 0x10, VTABLE_8034FFD8_105 as u32);
-    platform::call0(FN_802BA2D0_105);
+    platform::call1(FN_802BA2D0_105, this as u32);
     let mut defaults = [0u32; 4];
     for (index, slot) in defaults.iter_mut().enumerate() {
         *slot = platform::read_u32(TABLE_802FCF70_105 + index * 4);
@@ -30656,7 +30677,7 @@ pub unsafe fn fn_802c0ba0(desc: usize, handle: u32) {
 ///   `mr r28,r3` right after the prologue); the two halves of
 ///   its `+4`/`+6` size halfwords (rounded up, `(n + (n & 1)) >> 1`) are the
 ///   centre and the radius is `half_width^2`. For every `(x, y)` the offsets are
-///   `dx = x - half_w`, `dy = half_h - y`, `d2 = dx*dx + dy*dy`; when
+///   `dx = x - half_w` (`0x802C0D18`), `dy = half_h - y`, `d2 = dx*dx + dy*dy`; when
 ///   `d2 <= r2` the value is `0`, or `sqrt(r2 - d2)` (emitted as
 ///   `(r2 - d2) * invsqrt(r2 - d2)`) when `r2 - d2 > 0`. The triple
 ///   `(dx, dy, value)` is normalised by `0x801C1470`, packed by `0x802C7D30`,
@@ -35159,8 +35180,9 @@ pub unsafe fn fn_802c6df0(out_x: usize, out_y: usize, out_z: usize, out_w: usize
 ///   pointer.
 /// - observed: the bind call is `bl 0x801C6D90` with `r5 = lhz 2(desc)`,
 ///   `r6 = lhz 4(desc)`, `r7 = lbz 0(desc)`, `r8 = lbz 6(desc)`,
-///   `r9 = lbz 7(desc)` and `r10 = (lbz 0x10) & 1`, which the export spells
-///   `-(uint)byte >> 31`; the disassembly is `neg`/`or`/`rlwinm ...,1,31,31`.
+///   `r9 = lbz 7(desc)` and `r10 = (lbz 0x10) != 0` (the `neg`/`or`/`rlwinm`
+///   sequence at `0x802C7BB0..0x802C7BC4`), which the export spells
+///   `-(uint)byte >> 31`;
 /// - observed: the two signed bytes are `lbz` + `extsb` (XO 954) converted to
 ///   double through the `0x4330`/`xoris 0x8000` bias pair and multiplied by
 ///   `0.125f` (`r2 - 0x3C94`); the signed halfword is `lha 0x1A(desc)` divided
@@ -35196,7 +35218,7 @@ pub unsafe fn fn_802c7b70(draw: usize, desc: usize) {
         }
     };
 
-    let bit = (platform::read_u8(desc + 0x10) & 1) as u32;
+    let bit = (platform::read_u8(desc + 0x10) != 0) as u32;
     let bind = crate::platform::guest_fn!(FN_801C6D90, fn(u32, u32, u32, u32, u32, u32, u32, u32));
     bind(
         draw as u32,
