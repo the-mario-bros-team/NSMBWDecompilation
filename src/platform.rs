@@ -388,6 +388,13 @@ pub const REL_SECTIONS: &[(u32, u32, u32, u32)] = &[
 
 /// The REL location of a placeholder address: `(module, section, offset)`.
 /// One past a section's end counts as in it (end pointers).
+///
+/// # Original
+/// Host-side adapter; no binary address. The table mirrors the REL section
+/// layout that `rel2elf` validates.
+///
+/// # Confidence
+/// high - the same table backs [`rel`], and `rel2elf` checks the layout.
 pub fn rel_location(placeholder: u32) -> Option<(u32, u32, u32)> {
     REL_SECTIONS
         .iter()

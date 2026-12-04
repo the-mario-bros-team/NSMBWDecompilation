@@ -23662,9 +23662,10 @@ pub unsafe fn fn_800dfdd0(handle: usize, index: i32) -> usize {
 /// its pair is the incoming `r3:r4`; the body takes the two pointers directly.
 /// `0x80101AA0` is the x-snap helper already used by [`fn_800db620`], and its
 /// return is kept as the sampled x.
-// 0x800D9DB4..0x800D9DC8: r3 (r25) is the query (`+0x08` point, `+0x18`
-// actor, `+0x24..+0x2C` outputs) and r4 (r26) the band record (`+0x3C`
-// flags): the first argument is `manager`, the second `this`.
+///
+/// `0x800D9DB4..0x800D9DC8`: r3 (r25) is the query (`+0x08` point, `+0x18`
+/// actor, `+0x24..+0x2C` outputs) and r4 (r26) the band record (`+0x3C`
+/// flags): the first argument is `manager`, the second `this`.
 pub unsafe fn fn_800d9d70(
     manager: usize,
     this: usize,
