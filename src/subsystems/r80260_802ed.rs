@@ -7184,16 +7184,15 @@ pub unsafe fn fn_8027dec0(this: usize) {
                 source = 0;
             }
         }
-        let accepted =
-            source != 0 && platform::call1(0x801C_EF60, source as u32) != 0;
+        let accepted = source != 0 && call0_u32(0x801C_EF60) != 0;
         if accepted {
-            write_u8(this + 0x109, 0);
+            platform::write_u8(this + 0x109, 0);
             platform::call1(0x8027_ED20, this as u32);
         }
     }
 
     if read_u8(this + 0x106) != 0 {
-        write_u8(this + 0x106, 0);
+        platform::write_u8(this + 0x106, 0);
     }
 
     let mut index = 0i32;
@@ -7284,8 +7283,8 @@ pub unsafe fn fn_8027e3b0(this: usize) {
             source = 0;
         }
     }
-    if source != 0 && platform::call1(0x801C_EF60, source as u32) != 0 {
-        write_u8(this + 0x109, 1);
+    if source != 0 && call0_u32(0x801C_EF60) != 0 {
+        platform::write_u8(this + 0x109, 1);
         platform::call1(0x8027_ED20, this as u32);
     }
 
@@ -7307,8 +7306,8 @@ pub unsafe fn fn_8027e3b0(this: usize) {
         if read_u8(this + 0x109) == 0 && read_u32(this + 0x174) != 0 {
             let limit = read_u32(this + 0x124).wrapping_sub(2) as i32;
             if (read_u32(this + 0x148) as i32) >= limit {
-                write_u8(this + 0x106, 1);
-                write_u8(this + 0x109, 1);
+                platform::write_u8(this + 0x106, 1);
+                platform::write_u8(this + 0x109, 1);
                 platform::call1(0x8027_ED20, this as u32);
                 return;
             }
@@ -7381,14 +7380,14 @@ pub unsafe fn fn_80284c80(this: usize) {
             let object = if entry != 0 { entry + 0xc0 } else { entry };
             let manager = call0_u32(FN_8027B5F0_MANAGER);
             platform::call2(0x8027_BA90, manager, object as u32);
-            write_u8(entry + 0xcd, 0);
+            platform::write_u8(entry + 0xcd, 0);
         }
 
         if read_u8(entry + 0xcc) != 0 {
             let object = if entry != 0 { entry + 0xb4 } else { entry };
             let owner = call0_u32(0x8026_8C60);
             platform::call2(0x8026_8D80, owner, object as u32);
-            write_u8(entry + 0xcc, 0);
+            platform::write_u8(entry + 0xcc, 0);
         }
 
         lock_manager();

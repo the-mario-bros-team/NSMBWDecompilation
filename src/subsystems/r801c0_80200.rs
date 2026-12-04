@@ -574,7 +574,7 @@ pub unsafe fn fn_801f3980() -> u32 {
 }
 
 // ===========================================================================
-// Lane P83 (unreferenced `.text` slice `v13`) - five empty leaves in
+// Lane P83 (unreferenced `.text` slice `v13`) - six empty leaves in
 // `0x801CDA00..0x801F6A38`
 // ===========================================================================
 //
@@ -636,6 +636,33 @@ pub unsafe fn fn_801cda00() {}
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by a new function prologue.
 pub unsafe fn fn_801d552c() {}
+
+// ---------------------------------------------------------------------------
+// 0x801CFA4C - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801CFA4C`.
+/// - Address: `0x801CFA4C`, extent `4` bytes, the single word `blr` at
+///   `0x801CFA4C`; the preceding word is `b 0x801D3870` and the following
+///   word at `0x801CFA50` starts the next body (`li r3,1`).
+/// - Table: none - no data word names the address; found by
+///   `work/phase15/scan-text.mjs`.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, preceded by an unconditional
+/// tail branch so there is no fall-through from the neighbour.
+pub unsafe fn fn_801cfa4c() {}
 
 // ---------------------------------------------------------------------------
 // 0x801E0E30 - empty unreferenced leaf
