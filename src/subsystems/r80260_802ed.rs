@@ -6144,7 +6144,7 @@ pub unsafe fn fn_8026be10(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8026C210`.
 /// - Address: `0x8026C210`, extent `88` bytes, ending at the `bclr 20,0` at
-///   `0x8026C264`; one zero word follows and the next body starts at
+///   `0x8026C264`; two zero words follow and the next body starts at
 ///   `0x8026C270`.
 /// - Table: slot `3` of the run at `0x8034EB98` (word at `0x8034EBA4`), in the
 ///   seven-method descriptor whose header is `0x8034EB90`.
@@ -6251,7 +6251,7 @@ pub unsafe fn fn_8026c270(this: u32, flags: i32) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8026C440`.
 /// - Address: `0x8026C440`, extent `296` bytes, ending at the `bclr 20,0` at
-///   `0x8026C564`; three zero words follow and the next body starts at
+///   `0x8026C564`; two zero words follow and the next body starts at
 ///   `0x8026C570`.
 /// - Table: slot `1` of the run at `0x8034EBC0` (word at `0x8034EBC4`), in the
 ///   seven-method descriptor whose header is `0x8034EBB8`.
@@ -6399,7 +6399,7 @@ pub unsafe fn fn_8026cc00(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8026CFD0`.
 /// - Address: `0x8026CFD0`, extent `88` bytes, ending at the `bclr 20,0` at
-///   `0x8026D024`; one zero word follows and the next body starts at
+///   `0x8026D024`; two zero words follow and the next body starts at
 ///   `0x8026D030`.
 /// - Table: slot `3` of the run at `0x8034EBE8` (word at `0x8034EBF4`), in the
 ///   seven-method descriptor whose header is `0x8034EBE0`.
@@ -6614,7 +6614,8 @@ pub unsafe fn fn_8026d6d0(
 /// - Ghidra: none - no `functions.tsv` row for `0x80272A90`; reached from the
 ///   data word at `0x8034F044`.
 /// - Address: `0x80272A90`, extent `248` bytes, ending at the `bclr 20,0` at
-///   `0x80272B84`; three zero words follow.
+///   `0x80272B84`; two zero words follow and the next body starts at
+///   `0x80272B90`.
 /// - Table: slot `1` of the run at `0x8034F040` (word at `0x8034F044`), in the
 ///   four-method descriptor whose header is `0x8034F038` and whose slot `0` is
 ///   the already-staged [`fn_80272440`].
