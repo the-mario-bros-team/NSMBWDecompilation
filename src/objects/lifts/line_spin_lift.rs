@@ -486,7 +486,9 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
         let other = platform::read_u32(entry + 4) as usize;
         if platform::read_u8(other + 0x38C) == 1 {
             let character = platform::read_u8(actor_method0(other, 0x6C) as usize);
-            if (character as i8 as i32) < 4
+            // observed 0x806EAEB0 `extsb r24` + 0x806EAEB4 `cmpli 4` + `bc 4,0`: the
+            // unsigned compare rejects 0x80..0xFF, so the byte < 4 test is the guard.
+            if character < 4
                 && abi_call2!(0x8005_6CF0, other, 0x32) == 0
                 && abi_call2!(0x8005_6CF0, other, 0x45) == 0
             {

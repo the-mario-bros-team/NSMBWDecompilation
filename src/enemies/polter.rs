@@ -1340,7 +1340,9 @@ pub unsafe fn fn_80ae3c60(actor: usize) {
         (actor + 0x544) as u32,
         platform::read_u32(crate::platform::rel(0x80B6_0418) + variant * 4),
     );
-    let light_pair = crate::platform::GuestLocal::new( [*block, light_anim]);
+    // observed 0x80AE3D48 `mr r27,r3` (the 0x80239E30 "pol_light" result) and
+    // 0x80AE3D98 `stw r27,0x1c(r1)`: the pair starts from the light model.
+    let light_pair = crate::platform::GuestLocal::new( [*light, light_anim]);
     call5(
         FN_801650D0,
         (actor + 0x5C8) as u32,
@@ -1369,7 +1371,8 @@ pub unsafe fn fn_80ae3c60(actor: usize) {
         (actor + 0x544) as u32,
         platform::read_u32(crate::platform::rel(0x80B6_0420) + variant * 4),
     );
-    let light2_pair = crate::platform::GuestLocal::new( [*block, light2]);
+    // observed 0x80AE3E00 `stw r27,0x14(r1)`.
+    let light2_pair = crate::platform::GuestLocal::new( [*light, light2]);
     call6(
         FN_80167420,
         (actor + 0x600) as u32,
@@ -1396,7 +1399,8 @@ pub unsafe fn fn_80ae3c60(actor: usize) {
     );
 
     let light_st = call2(FN_8023A190, (actor + 0x544) as u32, crate::platform::rel(0x80B6_0458)); // "pol_light_st"
-    let st_pair = crate::platform::GuestLocal::new( [*block, light_st]);
+    // observed 0x80AE3E60 `stw r27,0xc(r1)`.
+    let st_pair = crate::platform::GuestLocal::new( [*light, light_st]);
     call6(
         FN_80165C30,
         (actor + 0x658) as u32,

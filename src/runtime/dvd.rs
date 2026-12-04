@@ -19845,7 +19845,9 @@ pub unsafe fn fn_801dd6f0(key: usize, out: usize, max: u32) -> u32 {
                 found = true;
                 break;
             }
-            let equal = (byte ^ key_byte as u32) & 0xDF == 0;
+            // observed 0x801DD744/0x801DD7A8 `extsb r7,r7` before the xor: the
+            // key byte is signed, so >= 0x80 can never match after `& 0xDF`.
+            let equal = (byte ^ key_byte as i8 as i32 as u32) & 0xDF == 0;
             index = if equal { index + 1 } else { 0 };
         }
         let rotated = scramble.rotate_left(1);
@@ -19858,7 +19860,9 @@ pub unsafe fn fn_801dd6f0(key: usize, out: usize, max: u32) -> u32 {
                 scramble = rotated;
                 break;
             }
-            let equal = (byte ^ key_byte as u32) & 0xDF == 0;
+            // observed 0x801DD744/0x801DD7A8 `extsb r7,r7` before the xor: the
+            // key byte is signed, so >= 0x80 can never match after `& 0xDF`.
+            let equal = (byte ^ key_byte as i8 as i32 as u32) & 0xDF == 0;
             index = if equal { index + 1 } else { 0 };
         }
         scramble = ((scramble & 0x7FFF_FFFF) >> 30) | (rotated << 1);
@@ -21332,6 +21336,10 @@ const SDA_WIBN_KEY: usize = SDA_BASE - 0x5FD8;
 
 /// `r13 - 0x5FD4`: `0x20`-byte value substituted for [`SDA_WIBN_KEY`].
 const SDA_WIBN_VALUE: usize = SDA_BASE - 0x5FD4;
+/// `0x802E4498`: the two-halfword `strcmp` that `fn_801dafa0` calls.
+const STRCMP_W16: usize = 0x802E_4498;
+/// `0x802E4454`: the two-halfword `memcpy` that `fn_801dafa0` calls.
+const MEMCPY_W16: usize = 0x802E_4454;
 
 /// `0x803437B0`: `"_meta"`, the one path walked by [`fn_801db140`].
 const META_PATH_TABLE: usize = 0x8034_37B0;
@@ -21898,6 +21906,15 @@ pub unsafe fn fn_801da860() -> u32 {
     // single out-pointer matches the export's `&local_18`.
     let mut home = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut code = call0_ret(ISFS_MOUNT);
+    if code != 0 {
+        // observed 0x801DA8C4 `bc 4,2,0x801DA95C`: a failing mount resets the
+        // state under the lock and returns the mapped code, skipping the home
+        // path, hooks, `state = 2` and the NAND service.
+        let token = disable_interrupts();
+        platform::write_i32(ISFS_STATE, 0);
+        restore_interrupts(token);
+        return map_isfs_error(code);
+    }
     if code == 0 {
         code = platform::in_frame(0x801D_6230, || fn_801d6230()) as u32;
     }
@@ -22086,15 +22103,17 @@ pub unsafe fn fn_801dafa0(header: usize, id: u32, name: u32, name2: u32) {
     platform::call3(MEMSET, header as u32, 0, 0xF0A0);
     platform::write_u32(header + 0x04, id);
     platform::write_u32(header, 0x5749_424E);
-    if platform::call2(STRING_COMPARE, name, SDA_WIBN_KEY as u32) == 0 {
-        platform::call3(MEMCPY, (header + 0x20) as u32, SDA_WIBN_VALUE as u32, 0x20);
+    // observed 0x801DAFF4/0x801DB02C `bl 0x802E4498` (halfword strcmp) and
+    // 0x801DB00C/0x1C/0x44/0x58 `bl 0x802E4454` (halfword memcpy).
+    if platform::call2(STRCMP_W16, name, SDA_WIBN_KEY as u32) == 0 {
+        platform::call3(MEMCPY_W16, (header + 0x20) as u32, SDA_WIBN_VALUE as u32, 0x20);
     } else {
-        platform::call3(MEMCPY, (header + 0x20) as u32, name, 0x20);
+        platform::call3(MEMCPY_W16, (header + 0x20) as u32, name, 0x20);
     }
-    if platform::call2(STRING_COMPARE, name2, SDA_WIBN_KEY as u32) == 0 {
-        platform::call3(MEMCPY, (header + 0x60) as u32, SDA_WIBN_VALUE as u32, 0x20);
+    if platform::call2(STRCMP_W16, name2, SDA_WIBN_KEY as u32) == 0 {
+        platform::call3(MEMCPY_W16, (header + 0x60) as u32, SDA_WIBN_VALUE as u32, 0x20);
     } else {
-        platform::call3(MEMCPY, (header + 0x60) as u32, name2, 0x20);
+        platform::call3(MEMCPY_W16, (header + 0x60) as u32, name2, 0x20);
     }
 }
 

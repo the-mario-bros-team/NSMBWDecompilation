@@ -1833,6 +1833,55 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
 - `stage/strong_box.rs` `fn_8073dc50`: `0x8073DCD8 lhz r0,0xffff8730(r3)` + `cmpli 0x2EE` read the
   halfword (shipped `0x02EE`); the body's 32-bit read (`0x02EE02EE`) always cleared `+0x905` and
   made the item-collect arm dead.
+
+### Batches 170-179 (same day): dvd, audio, stage, enemies, objects
+
+- `runtime/dvd.rs` `fn_801dafa0`: the six callees are the two-halfword routines
+  `0x802E4498` (`lhzu`/`cmpl` strcmp) and `0x802E4454` (`lhzu`/`sthu` memcpy), not the byte-wise
+  `STRING_COMPARE 0x802E1AB4` / `MEMCPY 0x80004364`; the result is only compared with 0 and both
+  copies move 0x20 bytes, so this is a call-target fidelity fix.
+
+- `audio/ax.rs` `fn_80195fb0`: `0x80195FC0`/`0x80195FC8` keep `first`/`second` in r31/r30 and
+  `0x80195FD4 bl 0x80195F90` still has them in r4/r5; the callee tails to `0x80266440` with both
+  registers. The body used `call1(manager)`, dropping the pause/frame arguments.
+
+- `stage/da_mask.rs` `fn_80125a30`: `0x80125A44 bl 0x800CD240` runs **before**
+  `0x80125A4C lwz r3,0xffffa920(r13)` / `0x80125A50 lbz 0x20(r3)`; the body read the SDA
+  pointer and mode first, so a callee that re-points `r13-0x56E0` would be observed differently.
+
+- `enemies/polter.rs` `fn_80ae3c60`: after the block pair, `0x80AE3D48 mr r27,r3` rebinds r27 to the
+  `0x80239E30` "pol_light" model and the three holder pairs store r27 at `0x80AE3D98`,
+  `0x80AE3E00` and `0x80AE3E60`; the body passed `*block` in all three.
+
+- Rejected: `stage/far_bg.rs` `fn_80115d10` half-extent swap. The listing stores `width*0.5` at
+  `0xffffac7c(r13)` = `SDA_BASE - 0x5384` (`0x80115D40`) and `height*0.5` at `0xffffac84(r13)` =
+  `SDA_BASE - 0x537C` (`0x80115D44`), exactly the body's `W89_SDA_5384_HALF_WIDTH` /
+  `W89_SDA_537C_HALF_HEIGHT` lines. The proposed swap came from reading the two displacements
+  backwards; no change.
+
+- `runtime/dvd.rs` `fn_801da860`: `0x801DA8C4 bc 4,2,0x801DA95C` takes a failing `ISFS_MOUNT` to a
+  tail that locks, sets `ISFS_STATE = 0`, restores interrupts and returns `map_isfs_error(code)`;
+  the body fell through the home-path, hook installation, `state = 2` and NAND service and
+  returned 0.
+
+- `runtime/dvd.rs` `fn_801dd6f0`: both key comparisons sign-extend the key byte
+  (`0x801DD744`/`0x801DD7A8 extsb`) before the xor with the text byte and `& 0xDF`; the body
+  zero-extended it (latent for ASCII keys).
+
+- `audio/ax.rs` `fn_8019a970` and `fn_8019aa70`: `0x8019AA40`/`0x8019AAEC lwz r3,0x0(r3)` load the
+  row's first word for the non-zero test **and** pass it to `0x802674B0` (which stores `f1` at
+  `r3+0xBC`); the bodies passed the row pointer, writing the level into the cue-slot record.
+
+- `objects/coins/coin_red.rs` `fn_80af19b0`: `0x80AF1AA4 rlwinm r0,r30,2,22,29` masks the
+  effect-slot return to its low byte before the `*4` index (`mask_table + 0x488 + (slot&0xFF)*4`);
+  the body used the full 32-bit slot.
+
+- `objects/lifts/line_spin_lift.rs` `fn_806eae50`: `0x806EAEB0 extsb` then `0x806EAEB4 cmpli 4` +
+  `bc 4,0` is an **unsigned** guard, so bytes 0x80..0xFF skip the arm; the body's signed `< 4`
+  entered it.
+
+- `stage/da_mask.rs` `fn_80126310`: `0x8012633C bl 0x80125F10` resolves the player before the
+  record read (`0x80126348`) and distance probe; the body deferred it into the speed arm.
 ## Tools
 
 - The lockstep checker does not compare writes to the GX FIFO (0xCC008000); review FIFO-writing bodies

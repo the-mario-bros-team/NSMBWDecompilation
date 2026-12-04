@@ -11749,7 +11749,9 @@ pub unsafe fn fn_80195f10(manager: u32, param: u32) {
 /// receiver argument of `0x80195F90` is restored from its single parameter.
 pub unsafe fn fn_80195fb0(manager: u32, first: u32, second: u32) {
     let m = manager as usize;
-    platform::call1(FN_80195F90, manager);
+    // observed 0x80195FC0/0x80195FC8 keep first/second in r31/r30 and
+    // 0x80195FD4 `bl 0x80195F90` still has r4/r5 set; the callee forwards both.
+    let _ = platform::call3(FN_80195F90, manager, first, second);
     let handle = read_u32(m + 0x90C);
     if handle != 0 {
         platform::call3(FN_80266440, handle, first, second);
@@ -20260,7 +20262,9 @@ pub unsafe fn fn_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
         read_f32(SDA2_LEVEL_52A8)
     };
     if row != 0 && read_u32(row as usize) != 0 {
-        call_f32_1(FN_802674B0, level, row);
+        // observed 0x8019AA40/0x8019AAEC `lwz r3,0x0(r3)`: the callee receives
+        // the row's first word (0x802674B0 stores f1 at r3+0xBC).
+        call_f32_1(FN_802674B0, level, read_u32(row as usize));
     }
     row
 }
@@ -20306,7 +20310,9 @@ pub unsafe fn fn_8019aa70(param_1: u32, param_2: u32) -> u32 {
         read_f32(SDA2_LEVEL_52A8)
     };
     if row != 0 && read_u32(row as usize) != 0 {
-        call_f32_1(FN_802674B0, level, row);
+        // observed 0x8019AA40/0x8019AAEC `lwz r3,0x0(r3)`: the callee receives
+        // the row's first word (0x802674B0 stores f1 at r3+0xBC).
+        call_f32_1(FN_802674B0, level, read_u32(row as usize));
     }
     row
 }

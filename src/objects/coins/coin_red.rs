@@ -188,7 +188,9 @@ pub unsafe fn fn_80af19b0(actor: usize) {
                             platform::read_u32(mask_table + 4) & !low,
                         );
                         platform::write_u32(mask_table, platform::read_u32(mask_table) & !high);
-                        platform::write_u32(mask_table + (slot as usize + 0x122) * 4, 0);
+                        // observed 0x80AF1AA4 `rlwinm r0,r30,2,22,29`: the slot is
+                        // masked to its low byte before the `*4` index.
+                        platform::write_u32(mask_table + ((slot & 0xFF) as usize + 0x122) * 4, 0);
                     }
                 }
                 platform::write_u16(actor + 0x670, 2);

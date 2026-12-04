@@ -161,9 +161,11 @@ pub unsafe fn fn_80125ff0(object: usize, probe_a: u32, probe_b: u32) -> u32 {
 /// medium - the range test and call are literal; the pad-mode role is
 /// inferred from the shared `r13 - 0x56E0` global.
 pub unsafe fn fn_801250d0(object: usize) {
+    // observed 0x80125A44 `bl 0x800CD240` runs before 0x80125A4C `lwz
+    // r13-0x56E0` / 0x80125A50 `lbz 0x20`: the callee can re-point the slot.
+    let pad = call0_u32(W91_FUN_800CD240) as u8;
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = platform::read_u8(input + 0x20) as u32;
-    let pad = call0_u32(W91_FUN_800CD240) as u8;
     if pad == 0 && (mode.wrapping_sub(0x10) < 3 || mode == 0x30) {
         let _ = vcall0(object + 0x460, 0x10);
     }
@@ -1068,6 +1070,9 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
 /// parameters; the three pose words are read from SDA slots whose values are
 /// not in the export.
 pub unsafe fn fn_80126310(actor: usize, pose: usize, out_x: usize, out_z: usize) {
+    // observed 0x8012633C `bl 0x80125F10` runs first, before the record read at
+    // 0x80126348 and the distance probe.
+    let player = platform::call1(W108_FUN_80125F10, actor as u32) as usize;
     let record = platform::call1(W108_FUN_8005FB90, platform::read_u8(actor + 0x392) as u32) as usize;
     let distance = call_u32_f64(W102_FUN_801C14C0, (record + 0x1038) as u32) as f32;
     if distance.abs() <= read_f32(W102_R2_599C) {
@@ -1088,7 +1093,6 @@ pub unsafe fn fn_80126310(actor: usize, pose: usize, out_x: usize, out_z: usize)
             }
         }
     } else {
-        let player = platform::call1(W108_FUN_80125F10, actor as u32) as usize;
         let speed = read_f32(player + 0x10C).abs() as f64;
         let limit = read_f32(platform::call1(W108_FUN_80057650, player as u32) as usize) as f64;
         if speed <= limit {

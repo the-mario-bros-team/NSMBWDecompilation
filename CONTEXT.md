@@ -33,7 +33,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs`), and the `# Confidence: low`/`medium` bodies in those folders. In flight on 2026-12-04: audit batches 170-176, next gate `claude1203ag`; the staged edits cover `src/runtime/dvd.rs`, `src/audio/{ax,seq}.rs`, `src/stage/da_mask.rs` and `src/enemies/polter.rs` (callee entry points, mount-failure tail, signed key byte, row-word argument, pad ordering, light-model pairs).
+- Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs`), and the `# Confidence: low`/`medium` bodies in those folders. Paused on 2026-12-04 (worker usage limit) after gate `claude1203ag`: batches 170-179 are committed and `sweep-left34` is green, with no uncommitted work left in these folders; resume with the next gate tag `claude1203ah`.
 - DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`, `src/render/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. **Exact bodies already settled, and the current lane-to-file map, are in `docs/rust-plan/audit-2026-12-03/lane-*.md` - read those before touching these folders.** The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence until a build host runs the gate.
 
 
@@ -245,6 +245,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-04, Claude (Beam Contributor) on TRI-BEAST (paused at the usage limit):**
+  the twelfth medium-body wave (batches 170-179) is committed under gate
+  `claude1203ag` (98/98 hashes, 15,039 bodies switched, 260,103 validated, 0 failed,
+  3,572 inconclusive) and `sweep-left34` (27 scenes, 0 failures). Ten bodies fixed across
+  `runtime/dvd.rs`, `audio/ax.rs`, `stage/da_mask.rs`, `enemies/polter.rs`,
+  `objects/coins/coin_red.rs` and `objects/lifts/line_spin_lift.rs`; proofs are in
+  `docs/rust-plan/audit-leftovers.md` under "Batches 170-179". Next tag: `claude1203ah`.
 
 - **2026-12-03, DeepSeek V4.1 on this host (unheld-folder audit, in progress):**
   ten parallel lanes over the folders in the Holding line. About 750
