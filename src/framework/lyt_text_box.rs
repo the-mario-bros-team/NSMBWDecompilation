@@ -352,7 +352,7 @@ pub unsafe fn fn_800c9b50(
     let state = read_u32(W116_G_MESSAGE_STATE) as usize;
     write_u8(state + 0x3da, 0);
 
-    if platform::call1(W116_CALL_802AC460, this as u32) != 0 {
+    if (platform::call1(W116_CALL_802AC460, this as u32) & 0xFFFF) != 0 {
         platform::call1(W116_CALL_800C9B00, this as u32);
     }
 

@@ -1975,8 +1975,10 @@ pub unsafe fn fn_800b54c0(bytes: usize, len: i32) {
 pub unsafe fn fn_800b55f0(point: usize, rect: usize) -> u32 {
     let scene = read_u32(G_BG_SCENE) as usize;
     let sum_x = (read_f32(point) + read_f32(rect)) - read_f32(rect + 8);
-    let x = sum_x - bg_scene_wrap_x(sum_x, scene);
-    let z = read_f32(rect + 0xc) + read_f32(point + 4) + read_f32(rect + 4)
+    // observed: `0x80082240` receives the raw point x (`f1` is still the
+    // `lfs` of `point`), not the summed coordinate.
+    let x = sum_x - bg_scene_wrap_x(read_f32(point), scene);
+    let z = (read_f32(rect + 0xc) + (read_f32(point + 4) + read_f32(rect + 4)))
         - read_f32(scene + 0x3c);
     if x + read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 8) < read_f32(W94_F_SCREEN_X)
         || read_f32(scene + 0x40) < x

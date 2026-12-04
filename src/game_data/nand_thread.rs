@@ -540,7 +540,7 @@ pub unsafe fn save_read(task: usize) -> u32 {
             if platform::read_u32(task + 0x78) == 6 {
                 let close = platform::call1(0x801D_9F60, buffer.as_mut_ptr() as u32);
                 save_result_to_state(task, close);
-                if platform::read_u32(task + 0x78) != 0 {
+                if platform::read_u32(task + 0x78) == 0 {
                     return 2;
                 }
             }
