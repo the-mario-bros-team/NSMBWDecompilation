@@ -6221,7 +6221,7 @@ pub unsafe fn fn_80159630(this: u32) {
                 read_f32((base as usize + 0x34) as usize),
             );
             write_f32(base as usize + 0x10, constant);
-            let request = base as u32 + 8;
+            let request = base as u32;
             platform::call2(0x800B_37E0, request, 0);
             platform::call5(0x8016_C890, 0x8032_76B4, 0, request, 0, 0);
         }

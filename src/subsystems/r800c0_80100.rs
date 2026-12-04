@@ -9988,3 +9988,431 @@ pub unsafe fn fn_800db9d0(this: u32) {
         child = platform::read_u32(child as usize + 0x0C);
     }
 }
+
+/// Builds the two side offsets of a ribbon from three scaled angles.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Address: `0x800DB800`, extent 460 bytes, ending at the `bclr 20,0` at
+///   `0x800DB9C8`; the next word `0x800DB9CC` is zero.
+/// - Table: none known - `deferred3/g02.tsv` lists no run-base or slot.
+/// - Observed: `stwu r1,-0x40`; saves `this+0x54/+0x58` at `+0x2C/+0x30`;
+///   `angle0 = i16[this+0x40]` scaled by `1/256` (`0x8042CC60`) drives sine
+///   `0x80237BD0` and cosine `0x80237C40`, and the body rebuilds
+///   `+0x54/+0x58` from `this+0x4C/+0x50`, `this+0x5C/+0x60` and the
+///   `+0xAC/+0xB0` fields of the `+0x4` record. `angle1 = angle0 - [this+0x68]`
+///   drives the next sine/cosine pair and stores `+0x54/+0x58 +
+///   this+0x64*(cos,sin)` at `+0x14/+0x18`; `angle2 = (angle1 +
+///   [this+0x6C]) & 0xFFFF` drives the third pair and stores the same form at
+///   `+0x1C/+0x20`. It then calls the `+0x00` vtable slot `+0x10` with `this`
+///   and clears `+0x10` and byte `+0x46`.
+///
+/// # Arguments
+/// * `this` - ribbon object with the angles, side scale and vtable (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be live and its vtable must expose a callable `+0x10` slot.
+///
+/// # Confidence
+/// medium-high - every angle, offset, float operation, store and virtual slot
+/// is literal; the three angle fields are inferred to be a centre pair plus
+/// two side offsets from their use.
+pub unsafe fn fn_800db800(this: u32) {
+    let base = this as usize;
+    let config = platform::read_u32(base + 0x04) as usize;
+    let unit = platform::read_f32(0x8042_CC60);
+    let sin_of = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32);
+    let cos_of = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32);
+
+    let center_x = platform::read_f32(base + 0x54);
+    let center_y = platform::read_f32(base + 0x58);
+    platform::write_f32(base + 0x2C, center_x);
+    platform::write_f32(base + 0x30, center_y);
+
+    let angle0 = platform::fmuls(
+        platform::read_u16(base + 0x40) as i16 as f32 as f64,
+        unit as f64,
+    );
+    let sine0 = sin_of(angle0);
+    let cosine0 = cos_of(angle0);
+
+    let c4c = platform::read_f32(base + 0x4C);
+    let c50 = platform::read_f32(base + 0x50);
+    let c54 = platform::read_f32(base + 0x54);
+    let c58 = platform::read_f32(base + 0x58);
+    let c5c = platform::read_f32(base + 0x5C);
+    let c60 = platform::read_f32(base + 0x60);
+    let c64 = platform::read_f32(base + 0x64);
+
+    let rotated_x = platform::fsubs(
+        platform::fmuls(c5c as f64, cosine0 as f64) as f64,
+        platform::fmuls(c60 as f64, sine0 as f64) as f64,
+    );
+    let rotated_y = platform::fadds(
+        platform::fmuls(c5c as f64, sine0 as f64) as f64,
+        platform::fmuls(c60 as f64, cosine0 as f64) as f64,
+    );
+    let side_x = platform::fadds(c4c as f64, rotated_x as f64);
+    let side_y = platform::fadds(c50 as f64, rotated_y as f64);
+    let center_x = platform::fadds(
+        platform::read_f32(config + 0xAC) as f64,
+        side_x as f64,
+    );
+    let center_y = platform::fadds(
+        platform::read_f32(config + 0xB0) as f64,
+        side_y as f64,
+    );
+    platform::write_f32(base + 0x54, center_x);
+    platform::write_f32(base + 0x58, center_y);
+
+    let angle1 = (platform::read_u16(base + 0x40) as i16 as i32)
+        .wrapping_sub(platform::read_u32(base + 0x68) as i32)
+        as i16;
+    let angle1 = platform::fmuls(angle1 as f32 as f64, unit as f64);
+    let sine1 = sin_of(angle1);
+    let cosine1 = cos_of(angle1);
+    let left_x = platform::fadds(
+        center_x as f64,
+        platform::fmuls(c64 as f64, cosine1 as f64) as f64,
+    );
+    let left_y = platform::fadds(
+        center_y as f64,
+        platform::fmuls(c64 as f64, sine1 as f64) as f64,
+    );
+    platform::write_f32(base + 0x14, left_x);
+    platform::write_f32(base + 0x18, left_y);
+
+    let angle2 = (angle1 as f32 as i32 as u16)
+        .wrapping_add(platform::read_u32(base + 0x6C) as u16)
+        as i16;
+    let angle2 = platform::fmuls(angle2 as f32 as f64, unit as f64);
+    let sine2 = sin_of(angle2);
+    let cosine2 = cos_of(angle2);
+    let right_x = platform::fadds(
+        center_x as f64,
+        platform::fmuls(c64 as f64, cosine2 as f64) as f64,
+    );
+    let right_y = platform::fadds(
+        center_y as f64,
+        platform::fmuls(c64 as f64, sine2 as f64) as f64,
+    );
+    platform::write_f32(base + 0x1C, right_x);
+    platform::write_f32(base + 0x20, right_y);
+
+    let vtable = platform::read_u32(base) as usize;
+    let slot = platform::read_u32(vtable + 0x10) as usize;
+    platform::call1(slot, this);
+    platform::write_u32(base + 0x10, 0);
+    platform::write_u8(base + 0x46, 0);
+}
+
+/// Accumulates a 4.0-scaled normal along the `+0x24` node chain.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Address: `0x800E98F0`, extent 392 bytes, ending at the `bclr 20,0` at
+///   `0x800E9A74`; the preceding word is zero.
+/// - Table: none known - `deferred3/g02.tsv` lists no run-base or slot.
+/// - Observed: `stwu r1,-0x70`; `r28 = this`; the `+0x28` record supplies
+///   `(x,y,z) = (f32[+0x61C]-f32[+0x628], f32[+0x620]-f32[+0x62C],
+///   f32[+0x654]-f32[+0x654])`; `0x80170980(&vector)` normalises it and the
+///   body scales it by `4.0` (`r2-0x62C8`). The first node is `[this+0x24]`,
+///   the count is the signed sum `[this+0x1C]+[this+0x20]`, and `+0x54` is
+///   the next-node link. Each node gets `prev` at `+0x34/+0x38/+0x3C`,
+///   `prev+step` at `+0x40/+0x44/+0x48`, then `0x800EA7D0(node)` rebuilds
+///   `+0x10..+0x18`/`+0x28..+0x2C`; `prev` advances to the new triple.
+///
+/// # Arguments
+/// * `this` - trail owner with the `+0x1C/+0x20` count, `+0x24` head and
+///   `+0x28` record (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// The `+0x28` record and the `+0x54` node chain must be readable; each node
+/// must expose the `+0x34..+0x48` fields.
+///
+/// # Confidence
+/// medium-high - the vector, scale, count, node stride and call are literal;
+/// the trail role is inferred from the accumulating `prev+step` stores.
+pub unsafe fn fn_800e98f0(this: u32) {
+    let base = this as usize;
+    let config = platform::read_u32(base + 0x28) as usize;
+    let mut normal = platform::GuestLocal::at_frame(
+        0x38,
+        [
+            platform::fsubs(
+                platform::read_f32(config + 0x61C) as f64,
+                platform::read_f32(config + 0x628) as f64,
+            ),
+            platform::fsubs(
+                platform::read_f32(config + 0x620) as f64,
+                platform::read_f32(config + 0x62C) as f64,
+            ),
+            platform::fsubs(
+                platform::read_f32(config + 0x654) as f64,
+                platform::read_f32(config + 0x654) as f64,
+            ),
+        ],
+    );
+    platform::call1(0x8017_0980, normal.as_ptr() as u32);
+    let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x62C8);
+    let step_x = platform::fmuls(normal[0] as f64, scale as f64);
+    let step_y = platform::fmuls(normal[1] as f64, scale as f64);
+    let step_z = platform::fmuls(normal[2] as f64, scale as f64);
+
+    let mut prev_x = platform::read_f32(config + 0x628);
+    let mut prev_y = platform::read_f32(config + 0x62C);
+    let mut prev_z = platform::read_f32(config + 0x654);
+    let end = (read_u32(base + 0x1C) as i32).wrapping_add(read_u32(base + 0x20) as i32);
+    if end <= 0 {
+        return;
+    }
+    let mut node = read_u32(base + 0x24);
+    let mut index = 0i32;
+    while index < end {
+        platform::write_f32(node as usize + 0x34, prev_x);
+        let next_x = platform::fadds(prev_x as f64, step_x as f64);
+        platform::write_f32(node as usize + 0x38, prev_y);
+        let next_y = platform::fadds(prev_y as f64, step_y as f64);
+        platform::write_f32(node as usize + 0x3C, prev_z);
+        let next_z = platform::fadds(prev_z as f64, step_z as f64);
+        platform::write_f32(node as usize + 0x40, next_x);
+        platform::write_f32(node as usize + 0x44, next_y);
+        platform::write_f32(node as usize + 0x48, next_z);
+        platform::call2(0x800E_A7D0, node, platform::read_u32(base + 0x28));
+        prev_x = next_x;
+        prev_y = next_y;
+        prev_z = next_z;
+        node = read_u32(node as usize + 0x54);
+        index += 1;
+    }
+}
+
+// ===========================================================================
+// Lane P119 - deferred3/g01 starts in `0x800C1xxx..0x800CBxxx`
+// ===========================================================================
+//
+// Slice `work/phase15/deferred3/g01.tsv` re-derives fifteen large/oblique
+// bodyless starts that every earlier lane deferred. Only the free starts are
+// staged here; the ones already written by the residual sweep and the ones
+// too oblique to settle are listed in `work/phase15/lane-P119.md`.
+
+/// Steers the object's `+0x60` angle toward a target edge, walking a linked
+/// `+0x6C` child while the current coordinate stays at or below the target.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800C12F0`.
+/// - Address: `0x800C12F0`, extent 512 bytes, ending at the `bclr 20,0` at
+///   `0x800C14EC`; the next routine begins at `0x800C14F0`.
+/// - Table: none - `deferred3` in `work/phase15/deferred3/g01.tsv`; the
+///   preceding word is zero.
+/// - Observed: `stwu r1,-0xA0`; saves `f31 = f32[this+0x60]`, `f27 = f1`,
+///   `f28 = f2`; two `0x800C12B0(&pair, this)` calls copy
+///   `(+0x40, +0x44)`; `x = pair1[0]`, `y = pair2[1]`; when
+///   `|f27 - x| < 0.01` (`0x8042C848`) it returns `y`; otherwise
+///   `0x800C1510(this, f1)` stores `+/-|f2|` at `+0x60`, and while
+///   `f29 <= f27` it calls child vtable slot `+0x28` on the embedded object
+///   at `+0x6C`, slot `+0x10` of the returned object with
+///   `0x80361C50`, `0x800C1230(this)`, decrements a `0x4000` guard, and
+///   re-reads the pair; finally `0x800C1510(this, f31)` restores the angle
+///   and the last `y` is returned.
+///
+/// # Arguments
+/// * `this` - object with the `+0x40`/`+0x44` pair, `+0x60` angle, `+0x68`
+///   direction byte and embedded controller at `+0x6C` (`r3`).
+/// * `target` - coordinate to compare against (`f1`).
+/// * `step` - magnitude moved by `0x800C1510` (`f2`); its absolute value is
+///   used.
+///
+/// # Returns
+/// The object's `+0x44` value after the walk.
+///
+/// # Side effects
+/// The `+0x60` angle and up to `0x4000` child-slot calls.
+///
+/// # Confidence
+/// medium - calls, stores and loop guards are literal; the controller roles
+/// are inferred from the slot offsets and the `+0x40`/`+0x44` pair.
+pub unsafe fn fn_800c12f0(this: u32, target: f32, step: f32) -> f32 {
+    let restore = platform::read_f32((this + 0x60) as usize);
+    let magnitude = step.abs();
+
+    let mut first = platform::GuestLocal::new([0.0f32; 2]);
+    platform::call2(0x800C_12B0, first.as_mut_ptr() as u32, this);
+    let x = first[0];
+
+    let mut second = platform::GuestLocal::new([0.0f32; 2]);
+    platform::call2(0x800C_12B0, second.as_mut_ptr() as u32, this);
+    let mut y = second[1];
+
+    if (target - x).abs() < 0.01 {
+        return y;
+    }
+
+    let set_angle = platform::guest_fn!(0x800C_1510usize, fn(u32, f32) -> u32);
+    let advance = platform::guest_fn!(0x800C_1230usize, fn(u32) -> u32);
+    let signed_step = if target > x { magnitude } else { -magnitude };
+    let _ = set_angle(this, signed_step);
+
+    let mut current_x = x;
+    let mut guard = 0x4000u32;
+    loop {
+        if current_x > target {
+            break;
+        }
+        let child = p119_vcall0(this.wrapping_add(0x6C), 0x28);
+        if p119_vcall1(child, 0x10, 0x8036_1C50) != 0 {
+            break;
+        }
+        let _ = advance(this);
+        guard = guard.wrapping_sub(1);
+        if guard == 0 {
+            break;
+        }
+        platform::call2(0x800C_12B0, first.as_mut_ptr() as u32, this);
+        current_x = first[0];
+        platform::call2(0x800C_12B0, second.as_mut_ptr() as u32, this);
+        y = second[1];
+    }
+    let _ = set_angle(this, restore);
+    y
+}
+
+/// Builds and submits the ten-vertex strip around `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CB230`.
+/// - Address: `0x800CB230`, extent 504 bytes, ending at the `bclr 20,0` at
+///   `0x800CB424`; two zero words follow.
+/// - Table: none - `deferred3` in `work/phase15/deferred3/g01.tsv`; the
+///   preceding word is zero.
+/// - Observed: `stwu r1,-0xE0`; constructs ten 12-byte vertices on the stack
+///   with `0x802DC9A0(array, 0x80015E30, 0x8001FBF0, 12, 10)`; the
+///   `0x4330`/`xoris` conversion gives `10.0`, and `360.0` (`0x8042C94C`)
+///   divided by it is the `36.0` angle step; for each of the ten lanes,
+///   `0x8015F140(this+0x3C+4*i, f1=[this+0x14+4*i], 0.05, 2.0, 0.2)` is
+///   clamped by `0x800CB430` against
+///   `0.5 * ([this+0x64] + [this+0x68])` and stored back at
+///   `+0x14+4*i`; then ten vertices are filled with
+///   `x = [this+8] + amp*cos(0.7111111*angle)`,
+///   `y = [this+0xC] + amp*sin(0.7111111*angle)`,
+///   `z = [this+0x10]`, where `amp = [this+0x3C+4*i]` and `angle` starts at
+///   `0.0` and steps by `36.0`; each goes through
+///   `0x800E2D00([this+4], i, &vertex)`; finally `0x800E2C70([this+4])` and
+///   `0x802DCA98(array, 0x8001FBF0, 12, 10)` release the array.
+///
+/// # Arguments
+/// * `this` - record with the amplitude lanes at `+0x14`, the strip header at
+///   `+4`, the base `+0xC`/`+0x10` and the two clamps at `+0x64`/`+0x68`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Ten `0x800E2D00` submissions, the two array helpers, and the per-lane
+/// amplitude stores.
+///
+/// # Confidence
+/// medium - calls, offsets, constants and loop bounds are literal; the
+/// vertex-strip meaning is inferred from the `0x800E2D00` shape.
+pub unsafe fn fn_800cb230(this: u32) {
+    let mut vertices = platform::GuestLocal::new([0u32; 30]);
+    platform::call5(
+        0x802D_C9A0,
+        vertices.as_mut_ptr() as u32,
+        0x8001_5E30,
+        0x8001_FBF0,
+        12,
+        10,
+    );
+
+    let step = 360.0f32 / 10.0;
+    let clamp = platform::guest_fn!(0x8015_F140usize, fn(u32, f32, f32, f32, f32) -> f32);
+    let blend = platform::guest_fn!(0x800C_B430usize, fn(f32, f32) -> f32);
+    let mut index = 0u32;
+    while index < 10 {
+        let result = clamp(
+            this.wrapping_add(0x3C).wrapping_add(index.wrapping_mul(4)),
+            platform::read_f32((this + 0x14 + index * 4) as usize),
+            0.05,
+            2.0,
+            0.2,
+        );
+        if result.abs() > platform::read_f32(0x8042_C970) {
+            let current = platform::read_f32((this + 0x64) as usize);
+            let other = platform::read_f32((this + 0x68) as usize);
+            let value = platform::read_f32((this + 0x3C + index * 4) as usize);
+            let target = 0.5 * (current + other);
+            let next = if value > target {
+                blend(current, target)
+            } else {
+                blend(target, other)
+            };
+            platform::write_f32((this + 0x14 + index * 4) as usize, next);
+        }
+        index += 1;
+    }
+
+    let scale = platform::read_f32(0x8042_C954);
+    let cosf = platform::guest_fn!(0x8023_7C40usize, fn(f32) -> f32);
+    let sinf = platform::guest_fn!(0x8023_7BD0usize, fn(f32) -> f32);
+    let mut angle = 0.0f32;
+    index = 0;
+    while index < 10 {
+        let cos = cosf(scale * angle);
+        let sin = sinf(scale * angle);
+        angle += step;
+        let amplitude = platform::read_f32((this + 0x3C + index * 4) as usize);
+        let entry = (vertices.as_mut_ptr() as usize) + index as usize * 12;
+        platform::write_f32(
+            entry,
+            platform::read_f32((this + 8) as usize) + amplitude * cos,
+        );
+        platform::write_f32(
+            entry + 4,
+            platform::read_f32((this + 0xC) as usize) + amplitude * sin,
+        );
+        platform::write_f32(entry + 8, platform::read_f32((this + 0x10) as usize));
+        platform::call3(
+            0x800E_2D00,
+            platform::read_u32((this + 4) as usize),
+            index,
+            entry as u32,
+        );
+        index += 1;
+    }
+    platform::call1(0x800E_2C70, platform::read_u32((this + 4) as usize));
+    platform::call4(
+        0x802D_CA98,
+        vertices.as_mut_ptr() as u32,
+        0x8001_FBF0,
+        12,
+        10,
+    );
+}
+
+/// Calls virtual slot `slot` of `object`'s vtable with `r3 = object`.
+///
+/// # Safety
+/// `object` must be a live C++ object whose first word is a vtable.
+unsafe fn p119_vcall0(object: u32, slot: u32) -> u32 {
+    let vtable = platform::read_u32(object as usize);
+    let method = platform::read_u32((vtable + slot) as usize);
+    platform::call1(method as usize, object)
+}
+
+/// Calls virtual slot `slot` of `object`'s vtable with `r3 = object` and
+/// `r4 = arg`.
+///
+/// # Safety
+/// `object` must be a live C++ object whose first word is a vtable.
+unsafe fn p119_vcall1(object: u32, slot: u32, arg: u32) -> u32 {
+    let vtable = platform::read_u32(object as usize);
+    let method = platform::read_u32((vtable + slot) as usize);
+    platform::call2(method as usize, object, arg)
+}

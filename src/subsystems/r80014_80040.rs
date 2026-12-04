@@ -6065,8 +6065,8 @@ pub unsafe fn fn_80014bf0(this: u32) {
     let extent = platform::read_u32(this as usize + 8) as usize;
     let h4 = u32::from(platform::read_u16(extent + 4));
     let h6 = u32::from(platform::read_u16(extent + 6));
-    let left = h4.wrapping_mul(2);
-    let right = h6.wrapping_mul(2);
+    let left = (h4 << 1) & 0xFFFE;
+    let right = (h6 << 1) & 0xFFFE;
 
     let graph = platform::guest_fn!(
         0x801C_9C10usize,

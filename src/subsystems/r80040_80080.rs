@@ -4562,6 +4562,87 @@ pub unsafe fn fn_80042b40(this: u32) -> u32 {
     1
 }
 
+/// Emits two effect records at the object's `+0xAC` position and sets its
+/// `+0x408` busy word.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80041000`.
+/// - Address: `0x80041000`, extent `0xF0` bytes (end `0x800410EC`), ending at
+///   the `bclr 20,0` at `0x800410EC`; the word at `0x80040FFC` is zero and the
+///   preceding routine ends with `bclr` at `0x80040FF4`.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred2/e00.tsv`.
+/// - Observed: `stwu r1,-0x50`; `f31 = f1`; `r30 = this`;
+///   `0x8006A4B0(r1+8, this+0xAC)`; `0x80198C30([0x80429D60], 615, r1+8, 0)`;
+///   writes `{this[0xAC], f1, 5500.0}` at `r1+0x28` and `{1.0,1.0,1.0}` at
+///   `r1+0x1C`; calls `0x800929F0([0x80429EE8], r1+0x28, tag|2, -1,
+///   r1+0x1C)` with `tag = (byte this[0x38F]) << 16`; rewrites `r1+0x10`
+///   with three `1.0`s and calls `0x800929F0(..., tag|3, -1, r1+0x10)`;
+///   `0x80078410([0x80429DD0], 8, this[0xAC], this[0xB0])`;
+///   `this[0x408] = 1`; epilogue.
+///
+/// # Arguments
+/// * `this` - effect owner; `+0xAC`/`+0xB0` are its position and `+0x38F` the
+///   tag byte.
+/// * `speed` - `f1`, copied into the first emitted vector.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every offset, constant and call target is literal; the stack
+/// vectors live at the original frame slots `0x08`, `0x10`, `0x1C` and `0x28`.
+pub unsafe fn fn_80041000(this: u32, speed: f32) {
+    let mut frame = GuestLocal::at_frame(0x08, [0f32; 12]);
+    platform::call2(
+        0x8006_A4B0,
+        frame.elem_ptr(0) as u32,
+        this.wrapping_add(0xAC),
+    );
+    frame[8] = read_f32(this as usize + 0xAC);
+    frame[9] = speed;
+    frame[10] = 5500.0;
+    frame[5] = 1.0;
+    frame[6] = 1.0;
+    frame[7] = 1.0;
+    let tag = u32::from(read_u8(this as usize + 0x38F)) << 16;
+    platform::call4(
+        0x8019_8C30,
+        read_u32(0x8042_9D60),
+        615,
+        frame.elem_ptr(0) as u32,
+        0,
+    );
+    let emitter = read_u32(0x8042_9EE8);
+    platform::call5(
+        0x8009_29F0,
+        emitter,
+        frame.elem_ptr(8) as u32,
+        tag | 2,
+        u32::MAX,
+        frame.elem_ptr(5) as u32,
+    );
+    frame[2] = 1.0;
+    frame[3] = 1.0;
+    frame[4] = 1.0;
+    platform::call5(
+        0x8009_29F0,
+        emitter,
+        frame.elem_ptr(8) as u32,
+        tag | 3,
+        u32::MAX,
+        frame.elem_ptr(2) as u32,
+    );
+    let set = platform::guest_fn!(0x8007_8410, fn(u32, u32, f32, f32));
+    set(
+        read_u32(0x8042_9DD0),
+        8,
+        read_f32(this as usize + 0xAC),
+        read_f32(this as usize + 0xB0),
+    );
+    write_u32(this as usize + 0x408, 1);
+}
+
 // ===========================================================================
 // Lane P118 (deferred3 slice `g00`) - one large start at `0x80043A30`
 // ===========================================================================

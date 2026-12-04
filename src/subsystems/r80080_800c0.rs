@@ -8528,3 +8528,394 @@ pub unsafe fn fn_800868e0(this: u32, arg4: u32, arg5: u32) {
         platform::call5(0x8008_6EC0, this, arg4, 0x8031_08EC, 6, arg5);
     }
 }
+
+// ===========================================================================
+// Lane P119 - deferred3/g01 starts in `0x8009xxxx..0x800Bxxxx`
+// ===========================================================================
+//
+// Slice `work/phase15/deferred3/g01.tsv` re-derives fifteen large/oblique
+// bodyless starts that every earlier lane deferred. Eight of them have since
+// been staged by the residual sweep, so this section keeps only the starts
+// that were still free when it was written; the skipped ones are listed with
+// reasons in `work/phase15/lane-P119.md`.
+
+/// Runs one step of the actor's state dispatcher using the two linked
+/// objects' state and sub-state bytes.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80095950`.
+/// - Address: `0x80095950`, extent 696 bytes, ending at the `bclr 20,0` at
+///   `0x80095C04`; the following word is zero.
+/// - Table: none - `deferred3` in `work/phase15/deferred3/g01.tsv`; no data
+///   word points at the start.
+/// - Observed: `stwu r1,-0x20`; `actor = *[r3+4]`, `other = *[r4+4]`; a
+///   non-zero `u8[actor+0x432]` just sets bit 1 of `u8[r3+0xA1]`; otherwise
+///   the `u8[other+0x38C]` status selects: `3` dispatches actor vtable slots
+///   `+0xE4` then `+0xF4` with `(actor, r3, r4)`; `1` optionally calls
+///   `0x80096300(r3, f1 = *(actor+0xB0))` when bit 24 of `[actor+0x4FC]` is
+///   clear, then slot `+0xE8`, and when `u8[r4+0x2C] == 1` reads a byte from
+///   slot `+0x6C` of `other`'s `+0x60` table and tests `u16[actor+0x504+2*b]`;
+///   `2` performs the same slot-`+0x6C` probe, the `+0x154` slot when
+///   `u8[r4+0x2D] == 0xF`, otherwise `0x80096300`, slot `+0xEC` and
+///   `u16[actor+0x504+2*b]`; any other status calls slot `+0xF0`. A non-zero
+///   dispatch result stores `u32[r3+0x18]` at `actor+0x434` and sets bit 1 of
+///   `u8[r3+0xA1]`; the `+0x504` path instead writes the halfword `5`.
+///
+/// # Arguments
+/// * `first` - caller's `r3`, whose `+4` word is the actor and whose `+0x18`
+///   and `+0xA1` are written.
+/// * `second` - caller's `r4`, whose `+4` word supplies the status byte and
+///   whose `+0x2C`/`+0x2D` bytes gate two arms.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to three actor-vtable calls and the `+0xA1`/`+0x434`/`+0x504` stores.
+///
+/// # Confidence
+/// medium - every branch, slot and store is literal; the actor/other field
+/// roles are inferred from the two dereferences and the `dEn_c`-sized state
+/// byte, not from a name table.
+pub unsafe fn fn_80095950(first: u32, second: u32) {
+    let actor = platform::read_u32((first + 4) as usize);
+    let other = platform::read_u32((second + 4) as usize);
+
+    if platform::read_u8((actor + 0x432) as usize) != 0 {
+        platform::write_u8(
+            (first + 0xA1) as usize,
+            platform::read_u8((first + 0xA1) as usize) | 2,
+        );
+        return;
+    }
+
+    let status = platform::read_u8((other + 0x38C) as usize);
+    match status {
+        3 => {
+            if p119_actor_vcall3(actor, 0xE4, first, second) != 0 {
+                platform::write_u8(
+                    (first + 0xA1) as usize,
+                    platform::read_u8((first + 0xA1) as usize) | 2,
+                );
+            } else {
+                let _ = p119_actor_vcall3(actor, 0xF4, first, second);
+            }
+        }
+        1 => {
+            if (platform::read_u32((actor + 0x4FC) as usize) & 0x0100_0000) == 0 {
+                let probe = platform::guest_fn!(0x8009_6300usize, fn(u32, f32) -> u32);
+                if probe(first, platform::read_f32((actor + 0xB0) as usize)) != 0 {
+                    return;
+                }
+            }
+            if p119_actor_vcall3(actor, 0xE8, first, second) != 0 {
+                platform::write_u32(
+                    (actor + 0x434) as usize,
+                    platform::read_u32((first + 0x18) as usize),
+                );
+                platform::write_u8(
+                    (first + 0xA1) as usize,
+                    platform::read_u8((first + 0xA1) as usize) | 2,
+                );
+            } else if platform::read_u8((second + 0x2C) as usize) == 1 {
+                let object = p119_actor_vcall0(other, 0x6C);
+                let byte = platform::read_u8(object as usize);
+                if byte <= 3 {
+                    let index = byte as i8 as i32;
+                    let slot = actor.wrapping_add((index as u32).wrapping_mul(2));
+                    if platform::read_u16((slot + 0x504) as usize) == 0 {
+                        platform::write_u16((slot + 0x504) as usize, 5);
+                        let _ = p119_actor_vcall3(actor, 0xF8, first, second);
+                    }
+                }
+            }
+        }
+        2 => {
+            let object = p119_actor_vcall0(other, 0x6C);
+            let byte = platform::read_u8(object as usize);
+            if byte <= 3 {
+                if platform::read_u8((second + 0x2D) as usize) == 0xF {
+                    let _ = p119_actor_vcall3(actor, 0x154, first, second);
+                } else {
+                    let probe = platform::guest_fn!(0x8009_6300usize, fn(u32, f32) -> u32);
+                    if probe(first, platform::read_f32((actor + 0xB0) as usize)) == 0 {
+                        if p119_actor_vcall3(actor, 0xEC, first, second) != 0 {
+                            platform::write_u32(
+                                (actor + 0x434) as usize,
+                                platform::read_u32((first + 0x18) as usize),
+                            );
+                            platform::write_u8(
+                                (first + 0xA1) as usize,
+                                platform::read_u8((first + 0xA1) as usize) | 2,
+                            );
+                        } else {
+                            let index = platform::read_u8(object as usize) as i8 as i32;
+                            let slot = actor.wrapping_add((index as u32).wrapping_mul(2));
+                            if platform::read_u16((slot + 0x504) as usize) == 0 {
+                                platform::write_u16((slot + 0x504) as usize, 5);
+                                let _ = p119_actor_vcall3(actor, 0xFC, first, second);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        _ => {
+            if p119_actor_vcall3(actor, 0xF0, first, second) != 0 {
+                platform::write_u32(
+                    (actor + 0x434) as usize,
+                    platform::read_u32((first + 0x18) as usize),
+                );
+                platform::write_u8(
+                    (first + 0xA1) as usize,
+                    platform::read_u8((first + 0xA1) as usize) | 2,
+                );
+            }
+        }
+    }
+}
+
+/// Advances the actor's slope/ledge state: timer, contact flags, the
+/// `+0x740`/`+0x744`/`+0xE8`/`+0xEC` fields and two vtable slots.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800A4E90`.
+/// - Address: `0x800A4E90`, extent 812 bytes, ending at the `bclr 20,0` at
+///   `0x800A51B8`; two zero words follow.
+/// - Table: none - `deferred3` in `work/phase15/deferred3/g01.tsv`; the
+///   preceding word is zero.
+/// - Observed: `stwu r1,-0x50`; `f31 = 5.0` from `0x802F0874`; clears
+///   `u8[this+0xD29]`; decrements the `u32[this+0xD2C]` timer when non-zero;
+///   `0x800A4C10(this) != 0` copies `u8[this+0xD30]` into `+0xD29`; when
+///   `u8[this+0xD33]` is set and `f32[this+0xEC] < 1.5` it calls actor vtable
+///   slot `+0x2E0` with `0.04`, and when `u8[this+0xD34]` is set and
+///   `f32[this+0xEC] > -1.5` with `-0.04`; a set `+0xD29` calls slot `+0x3B0`,
+///   sets the timer to `25`, builds the direction `(-1,0,0)` when `+0xD31`
+///   else `(0,-1,0)` (also forced to `-1` in y by `+0xD33`/`+0xD34`),
+///   normalises it with `0x80170980`, stores `30.0` at `+0x740`, and
+///   `0.1 * direction` at `+0xE8`/`+0xEC`; otherwise `+0xD31` swings
+///   `int16[this+0x744]` toward `+512` (clamped at `-8192`), `+0xD32` toward
+///   `-512` (clamped at `8192`), stores the truncation back, and calls slot
+///   `+0x2E4` with `r4 = 1`/`0`, `f1 = +0x11C +/- 0.1` and `f2 = 5.0`;
+///   finally `0x800A5210(this)`.
+///
+/// # Arguments
+/// * `this` - actor whose state bytes, timer and movement fields are updated
+///   (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to three actor-vtable calls, one helper call, and the field stores.
+///
+/// # Confidence
+/// medium - all offsets, constants and branch polarities are literal; the
+/// slope/ledge meaning of the state bytes is inferred from this body alone.
+pub unsafe fn fn_800a4e90(this: u32) {
+    let timer = platform::read_u32((this + 0xD2C) as usize);
+    platform::write_u8((this + 0xD29) as usize, 0);
+    if timer != 0 {
+        platform::write_u32((this + 0xD2C) as usize, timer.wrapping_sub(1));
+    }
+    if platform::call1(0x800A_4C10, this) != 0 {
+        platform::write_u8(
+            (this + 0xD29) as usize,
+            platform::read_u8((this + 0xD30) as usize),
+        );
+    }
+    if platform::read_u8((this + 0xD33) as usize) != 0
+        && platform::read_f32((this + 0xEC) as usize) < 1.5
+    {
+        let _ = p119_actor_call_f1(this, 0x2E0, 0.04);
+    }
+    if platform::read_u8((this + 0xD34) as usize) != 0
+        && platform::read_f32((this + 0xEC) as usize) > -1.5
+    {
+        let _ = p119_actor_call_f1(this, 0x2E0, -0.04);
+    }
+
+    if platform::read_u8((this + 0xD29) as usize) != 0 {
+        let _ = p119_actor_vcall0(this, 0x3B0);
+        platform::write_u32((this + 0xD2C) as usize, 25);
+        let mut direction = platform::GuestLocal::new([0.0f32; 3]);
+        if platform::read_u8((this + 0xD31) as usize) != 0 {
+            direction[0] = -1.0;
+        } else {
+            direction[1] = -1.0;
+        }
+        if platform::read_u8((this + 0xD33) as usize) != 0 {
+            direction[1] = -1.0;
+        } else if platform::read_u8((this + 0xD34) as usize) != 0 {
+            direction[1] = -1.0;
+        }
+        platform::call1(0x8017_0980, direction.as_mut_ptr() as u32);
+        platform::write_f32((this + 0x740) as usize, 30.0);
+        let speed = 0.1f32;
+        platform::write_f32((this + 0xEC) as usize, direction[1] * speed);
+        platform::write_f32((this + 0xE8) as usize, direction[0] * speed);
+    } else if platform::read_u8((this + 0xD31) as usize) != 0 {
+        let turn = platform::read_u16((this + 0x744) as usize) as i16 as i32;
+        let angle = (turn + 512) as f32;
+        let angle = if angle < -8192.0 { -8192.0 } else { angle };
+        platform::write_u16((this + 0x744) as usize, angle as i32 as u32 as u16);
+        platform::write_u8((this + 0x348) as usize, 1);
+        let base = platform::read_f32((this + 0x11C) as usize);
+        let f1 = if platform::read_f32((this + 0xF4) as usize) >= 0.0 {
+            base - 0.1
+        } else {
+            base + 0.1
+        };
+        let _ = p119_actor_call_r4_f2(this, 0x2E4, 1, f1, 5.0);
+    } else if platform::read_u8((this + 0xD32) as usize) != 0 {
+        let turn = platform::read_u16((this + 0x744) as usize) as i16 as i32;
+        let angle = (turn - 512) as f32;
+        let angle = if angle > 8192.0 { 8192.0 } else { angle };
+        platform::write_u16((this + 0x744) as usize, angle as i32 as u32 as u16);
+        platform::write_u8((this + 0x348) as usize, 0);
+        let base = platform::read_f32((this + 0x11C) as usize);
+        let f1 = if platform::read_f32((this + 0xF4) as usize) <= 0.0 {
+            base - 0.1
+        } else {
+            base + 0.1
+        };
+        let _ = p119_actor_call_r4_f2(this, 0x2E4, 0, f1, 5.0);
+    }
+    platform::call1(0x800A_5210, this);
+}
+
+/// Spawns the `+0xBE8` emitter from a normalised axis column of this actor.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800A5460`.
+/// - Address: `0x800A5460`, extent 328 bytes, ending at the `bclr 20,0` at
+///   `0x800A55A4`; two zero words follow.
+/// - Table: none - `deferred3` in `work/phase15/deferred3/g01.tsv`; the
+///   preceding word is zero.
+/// - Observed: `stwu r1,-0x80`; `f31 = f1`; the body is skipped when
+///   `f1 >= 0.75`; `0x80168180(this+0x544, 0, &block)` fills three 0x10-byte
+///   axis records; the vector `(block[4], block[0x14], block[0x24])` (the
+///   second component of each axis) is normalised by `0x80170980`; actor
+///   vtable slot `+0x314` returns `f1`; the normalised vector is scaled by
+///   `0.75 * f1`; `alpha = 0.1 * (0.75 - f31) / 0.75`; the emitter at
+///   `+0xBE8` is called through its slot `+0xA0` with
+///   `(0x8031374C, 0, &position, 0, 0, f1 = alpha)`, where
+///   `position = (+0xAC,+0xB0,+0xB4) + scaled vector`; then slot `+0x2C`
+///   receives `r4 = 3`, `f1 = 0.05 + alpha`.
+///
+/// # Arguments
+/// * `this` - actor whose model-axis block, emitter and `+0xAC..+0xB4`
+///   position are used (`r3`).
+/// * `amount` - single-precision selector (`f1`); the body does nothing at or
+///   above `0.75`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One axis read, one normalise, and two emitter-vtable calls.
+///
+/// # Confidence
+/// medium - every register, offset and float operation is literal; the
+/// spawned effect and the `+0x314` slot's return are inferred from use.
+pub unsafe fn fn_800a5460(this: u32, amount: f32) {
+    if amount >= 0.75 {
+        return;
+    }
+    let mut block = platform::GuestLocal::new([0.0f32; 12]);
+    platform::call3(
+        0x8016_8180,
+        this.wrapping_add(0x544),
+        0,
+        block.as_mut_ptr() as u32,
+    );
+    let mut normal = platform::GuestLocal::new([block[1], block[5], block[9]]);
+    platform::call1(0x8017_0980, normal.as_mut_ptr() as u32);
+
+    let scale = p119_actor_call_f1_ret(this, 0x314) * 0.75;
+    let dx = normal[0] * scale;
+    let dy = normal[1] * scale;
+    let dz = normal[2] * scale;
+
+    let ratio = (0.75 - amount) / 0.75;
+    let alpha = 0.1 * ratio;
+    let threshold = 0.05 + alpha;
+
+    let mut position = platform::GuestLocal::new([
+        platform::read_f32((this + 0xAC) as usize) + dx,
+        platform::read_f32((this + 0xB0) as usize) + dy,
+        platform::read_f32((this + 0xB4) as usize) + dz,
+    ]);
+    let emitter = this.wrapping_add(0xBE8);
+    let vtable = platform::read_u32(emitter as usize);
+    let spawn = platform::read_u32((vtable + 0xA0) as usize);
+    let spawn_fn = platform::guest_fn!(
+        spawn as usize,
+        fn(u32, u32, u32, u32, u32, u32, f32) -> u32
+    );
+    let _ = spawn_fn(
+        emitter,
+        0x8031_374C,
+        0,
+        position.as_mut_ptr() as u32,
+        0,
+        0,
+        alpha,
+    );
+    let update = platform::read_u32((vtable + 0x2C) as usize);
+    let update_fn = platform::guest_fn!(update as usize, fn(u32, u32, f32) -> u32);
+    let _ = update_fn(emitter, 3, threshold);
+}
+
+/// Calls actor vtable slot `slot` with `(r3 = object)`.
+///
+/// # Safety
+/// `object` must be a live actor whose `+0x60` word is its vtable.
+unsafe fn p119_actor_vcall0(object: u32, slot: u32) -> u32 {
+    let vtable = platform::read_u32((object + 0x60) as usize);
+    let method = platform::read_u32((vtable + slot) as usize);
+    platform::call1(method as usize, object)
+}
+
+/// Calls actor vtable slot `slot` with `(r3 = object, r4 = a, r5 = b)`.
+///
+/// # Safety
+/// `object` must be a live actor whose `+0x60` word is its vtable.
+unsafe fn p119_actor_vcall3(object: u32, slot: u32, a: u32, b: u32) -> u32 {
+    let vtable = platform::read_u32((object + 0x60) as usize);
+    let method = platform::read_u32((vtable + slot) as usize);
+    platform::call3(method as usize, object, a, b)
+}
+
+/// Calls actor vtable slot `slot` with `(r3 = object, f1 = value)`.
+///
+/// # Safety
+/// `object` must be a live actor whose `+0x60` word is its vtable.
+unsafe fn p119_actor_call_f1(object: u32, slot: u32, value: f32) -> u32 {
+    let vtable = platform::read_u32((object + 0x60) as usize);
+    let method = platform::read_u32((vtable + slot) as usize);
+    let f = platform::guest_fn!(method as usize, fn(u32, f32) -> u32);
+    f(object, value)
+}
+
+/// Calls actor vtable slot `slot` with `(r3 = object)` and returns `f1`.
+///
+/// # Safety
+/// `object` must be a live actor whose `+0x60` word is its vtable.
+unsafe fn p119_actor_call_f1_ret(object: u32, slot: u32) -> f32 {
+    let vtable = platform::read_u32((object + 0x60) as usize);
+    let method = platform::read_u32((vtable + slot) as usize);
+    let f = platform::guest_fn!(method as usize, fn(u32) -> f32);
+    f(object)
+}
+
+/// Calls actor vtable slot `slot` with `(r3 = object, r4 = a, f1, f2)`.
+///
+/// # Safety
+/// `object` must be a live actor whose `+0x60` word is its vtable.
+unsafe fn p119_actor_call_r4_f2(object: u32, slot: u32, a: u32, f1: f32, f2: f32) -> u32 {
+    let vtable = platform::read_u32((object + 0x60) as usize);
+    let method = platform::read_u32((vtable + slot) as usize);
+    let f = platform::guest_fn!(method as usize, fn(u32, u32, f32, f32) -> u32);
+    f(object, a, f1, f2)
+}
