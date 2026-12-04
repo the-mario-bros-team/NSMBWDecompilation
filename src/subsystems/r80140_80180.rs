@@ -3084,3 +3084,436 @@ pub unsafe fn fn_80172dd0() {}
 /// unconditional tail branch, and a new prologue follows.
 pub unsafe fn fn_8017391c() {}
 
+// ---------------------------------------------------------------------------
+// 0x80153370 - forward through the member dispatcher at object + 0x24
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `object + 0x24`, passing `receiver`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80153370`; reached from the
+///   data words at `0x803271EC` and `0x80327220`.
+/// - Address: `0x80153370`, extent 48 bytes, ending at the `bclr 20,0` at
+///   `0x8015339C`; the next `+0x18` forwarder at `0x801533A0` follows.
+/// - Table: slot `10` of the run at `0x803271C4` (word at `0x803271EC`) and
+///   slot `10` of the run at `0x803271F8` (word at `0x80327220`).
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,36`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0`; the epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `object` - object whose `+0x24` descriptor selects the member (r3).
+/// * `receiver` - object forwarded as the call's `this` (r4).
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Confidence
+/// medium - the descriptor offset, argument swap and tail return are literal;
+/// the argument roles follow the transcribed `+0x0C` siblings.
+pub unsafe fn fn_80153370(object: usize, receiver: usize) -> u32 {
+    fn_802dcbfc(receiver, Descriptor::new(object + 0x24))
+}
+
+// ---------------------------------------------------------------------------
+// 0x80159D50 - link an object into the container after a virtual test
+// ---------------------------------------------------------------------------
+
+/// Links `object` into `this` when the object's virtual `+0x0C` slot returns
+/// zero, and returns the new slot.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80159D50`; reached from the
+///   data word at `0x803277AC`.
+/// - Address: `0x80159D50`, extent 96 bytes, ending at the `bclr 20,0` at
+///   `0x80159DAC`; two zero words follow.
+/// - Table: slot `1` of the run at `0x803277A8` (word at `0x803277AC`).
+/// - Observed: `mr r31,r4` / `mr r30,r3`; `mr r3,r31`; `lwz r12,0(r31)` /
+///   `lwz r12,0x0C(r12)` / `bcctr` call virtual slot `+0x0C` on `object`;
+///   when the result is zero, `stw r31,0x0C(r30)` stores `object` at
+///   `this+0x0C` and `addi r3,r30,4` returns `this+4`; otherwise `li r3,0`.
+///
+/// # Arguments
+/// * `this` - container that receives the link (r3).
+/// * `object` - object tested through virtual slot `+0x0C` (r4).
+///
+/// # Returns
+/// `this + 4` when the test returns zero, otherwise `0`.
+///
+/// # Confidence
+/// medium - the double indirection, the test polarity and the stored offset
+/// are literal; the virtual slot's meaning is inferred.
+pub unsafe fn fn_80159d50(this: u32, object: u32) -> u32 {
+    let vtable = platform::read_u32(object as usize) as usize;
+    let used = platform::call1(platform::read_u32(vtable + 0x0C) as usize, object);
+    if used == 0 {
+        platform::write_u32(this as usize + 0x0C, object);
+        this.wrapping_add(4)
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80159E80 - forward through the member dispatcher at object + 0x24
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `object + 0x24`, passing `receiver`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80159E80`; reached from the
+///   data word at `0x803279B0`.
+/// - Address: `0x80159E80`, extent 48 bytes, ending at the `bclr 20,0` at
+///   `0x80159EAC`; the next `+0x18` forwarder at `0x80159EB0` follows.
+/// - Table: slot `10` of the run at `0x80327988` (word at `0x803279B0`).
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,36`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0`; the epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `object` - object whose `+0x24` descriptor selects the member (r3).
+/// * `receiver` - object forwarded as the call's `this` (r4).
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Confidence
+/// medium - the descriptor offset, argument swap and tail return are literal;
+/// the argument roles follow the transcribed `+0x0C` siblings.
+pub unsafe fn fn_80159e80(object: usize, receiver: usize) -> u32 {
+    fn_802dcbfc(receiver, Descriptor::new(object + 0x24))
+}
+
+// ---------------------------------------------------------------------------
+// 0x8015A430 - deleting destructor over 0x802B9280
+// ---------------------------------------------------------------------------
+
+/// Releases `this` through `0x802B9280` when `flag` is positive and returns
+/// `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8015A430`; reached from the
+///   data word at `0x80327E00`.
+/// - Address: `0x8015A430`, extent 64 bytes, ending at the `bclr 20,0` at
+///   `0x8015A46C`; the next `stwu` function at `0x8015A470` follows.
+/// - Table: slot `0` of the run at `0x80327E00` (word at `0x80327E00`).
+/// - Observed: `cmpi r3,0` + `bc 12,2` skip a null `this`; `cmpi r4,0` +
+///   `bc 4,1` skip a non-positive `flag`; `bl 0x802B9280` releases `this`;
+///   `mr r3,r31` returns `this`.
+///
+/// # Arguments
+/// * `this` - object to destroy (r3); may be null.
+/// * `flag` - positive values release the storage (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// high - the null test, the positive-`flag` guard, the single release call
+/// and the `this` return are literal.
+pub unsafe fn fn_8015a430(this: u32, flag: i32) -> u32 {
+    if this != 0 && flag > 0 {
+        platform::call1(0x802B_9280, this);
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x8015B290 - forward through the member dispatcher at object + 0x24
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `object + 0x24`, passing `receiver`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8015B290`; reached from the
+///   data word at `0x80328088`.
+/// - Address: `0x8015B290`, extent 48 bytes, ending at the `bclr 20,0` at
+///   `0x8015B2BC`; the next `+0x18` forwarder at `0x8015B2C0` follows.
+/// - Table: slot `10` of the run at `0x80328060` (word at `0x80328088`).
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,36`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0`; the epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `object` - object whose `+0x24` descriptor selects the member (r3).
+/// * `receiver` - object forwarded as the call's `this` (r4).
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Confidence
+/// medium - the descriptor offset, argument swap and tail return are literal;
+/// the argument roles follow the transcribed `+0x0C` siblings.
+pub unsafe fn fn_8015b290(object: usize, receiver: usize) -> u32 {
+    fn_802dcbfc(receiver, Descriptor::new(object + 0x24))
+}
+
+// ---------------------------------------------------------------------------
+// 0x8015DC40 - link an object into the container after a virtual test
+// ---------------------------------------------------------------------------
+
+/// Links `object` into `this` when the object's virtual `+0x0C` slot returns
+/// zero, and returns the new slot.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8015DC40`; reached from the
+///   data word at `0x8032823C`.
+/// - Address: `0x8015DC40`, extent 96 bytes, ending at the `bclr 20,0` at
+///   `0x8015DC9C`; two zero words follow.
+/// - Table: slot `1` of the run at `0x80328238` (word at `0x8032823C`).
+/// - Observed: `mr r31,r4` / `mr r30,r3`; `mr r3,r31`; `lwz r12,0(r31)` /
+///   `lwz r12,0x0C(r12)` / `bcctr` call virtual slot `+0x0C` on `object`;
+///   when the result is zero, `stw r31,0x0C(r30)` stores `object` at
+///   `this+0x0C` and `addi r3,r30,4` returns `this+4`; otherwise `li r3,0`.
+///
+/// # Arguments
+/// * `this` - container that receives the link (r3).
+/// * `object` - object tested through virtual slot `+0x0C` (r4).
+///
+/// # Returns
+/// `this + 4` when the test returns zero, otherwise `0`.
+///
+/// # Confidence
+/// medium - identical to `fn_80159d50`; the double indirection, the test
+/// polarity and the stored offset are literal.
+pub unsafe fn fn_8015dc40(this: u32, object: u32) -> u32 {
+    let vtable = platform::read_u32(object as usize) as usize;
+    let used = platform::call1(platform::read_u32(vtable + 0x0C) as usize, object);
+    if used == 0 {
+        platform::write_u32(this as usize + 0x0C, object);
+        this.wrapping_add(4)
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8015DD40 - forward through the member dispatcher at object + 0x24
+// ---------------------------------------------------------------------------
+
+/// Forwards to the pointer-to-member at `object + 0x24`, passing `receiver`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8015DD40`; reached from the
+///   data word at `0x80328A14`.
+/// - Address: `0x8015DD40`, extent 48 bytes, ending at the `bclr 20,0` at
+///   `0x8015DD6C`; the next `+0x18` forwarder at `0x8015DD70` follows.
+/// - Table: slot `10` of the run at `0x803289EC` (word at `0x80328A14`).
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,36`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0`; the epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `object` - object whose `+0x24` descriptor selects the member (r3).
+/// * `receiver` - object forwarded as the call's `this` (r4).
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Confidence
+/// medium - the descriptor offset, argument swap and tail return are literal;
+/// the argument roles follow the transcribed `+0x0C` siblings.
+pub unsafe fn fn_8015dd40(object: usize, receiver: usize) -> u32 {
+    fn_802dcbfc(receiver, Descriptor::new(object + 0x24))
+}
+
+// ---------------------------------------------------------------------------
+// 0x801663B0 - deleting destructor over 0x80168D80 / 0x802B9280
+// ---------------------------------------------------------------------------
+
+/// Runs the `0x80168D80` destructor and releases `this` through `0x802B9280`
+/// when `flag` is positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801663B0`; reached from the
+///   data word at `0x80329538`.
+/// - Address: `0x801663B0`, extent 88 bytes, ending at the `bclr 20,0` at
+///   `0x80166404`; two zero words follow.
+/// - Table: slot `0` of the run at `0x80329538` (word at `0x80329538`).
+/// - Observed: `cmpi r3,0` + `bc 12,2` skip a null `this`; `li r4,0` +
+///   `bl 0x80168D80` run the destructor; `cmpi r31,0` + `bc 4,1` guard the
+///   release; `bl 0x802B9280` frees `this`; the epilogue returns `r30`.
+///
+/// # Arguments
+/// * `this` - object to destroy (r3); may be null.
+/// * `flag` - positive values also release the storage (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// high - the null guard, both calls, the positive-flag guard and the `r30`
+/// return are literal; the sequence is the same as `fn_80124d10`.
+pub unsafe fn fn_801663b0(this: u32, flag: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8016_8D80, this, 0);
+        if flag > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x80166F90 - deleting destructor over 0x80168D80 / 0x802B9280
+// ---------------------------------------------------------------------------
+
+/// Runs the `0x80168D80` destructor and releases `this` through `0x802B9280`
+/// when `flag` is positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80166F90`; reached from the
+///   data word at `0x80329568`.
+/// - Address: `0x80166F90`, extent 88 bytes, ending at the `bclr 20,0` at
+///   `0x80166FE4`; two zero words follow.
+/// - Table: slot `0` of the run at `0x80329568` (word at `0x80329568`).
+/// - Observed: `cmpi r3,0` + `bc 12,2` skip a null `this`; `li r4,0` +
+///   `bl 0x80168D80` run the destructor; `cmpi r31,0` + `bc 4,1` guard the
+///   release; `bl 0x802B9280` frees `this`; the epilogue returns `r30`.
+///
+/// # Arguments
+/// * `this` - object to destroy (r3); may be null.
+/// * `flag` - positive values also release the storage (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// high - the null guard, both calls, the positive-flag guard and the `r30`
+/// return are literal; identical to `fn_801663b0`.
+pub unsafe fn fn_80166f90(this: u32, flag: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8016_8D80, this, 0);
+        if flag > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x80167BD0 - deleting destructor over 0x80168D80 / 0x802B9280
+// ---------------------------------------------------------------------------
+
+/// Runs the `0x80168D80` destructor and releases `this` through `0x802B9280`
+/// when `flag` is positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80167BD0`; reached from the
+///   data word at `0x80329598`.
+/// - Address: `0x80167BD0`, extent 88 bytes, ending at the `bclr 20,0` at
+///   `0x80167C24`; two zero words follow.
+/// - Table: slot `0` of the run at `0x80329598` (word at `0x80329598`).
+/// - Observed: `cmpi r3,0` + `bc 12,2` skip a null `this`; `li r4,0` +
+///   `bl 0x80168D80` run the destructor; `cmpi r31,0` + `bc 4,1` guard the
+///   release; `bl 0x802B9280` frees `this`; the epilogue returns `r30`.
+///
+/// # Arguments
+/// * `this` - object to destroy (r3); may be null.
+/// * `flag` - positive values also release the storage (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// high - the null guard, both calls, the positive-flag guard and the `r30`
+/// return are literal; identical to `fn_801663b0`.
+pub unsafe fn fn_80167bd0(this: u32, flag: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8016_8D80, this, 0);
+        if flag > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016AC80 - update the alpha byte from the mode and the two halfword limits
+// ---------------------------------------------------------------------------
+
+/// Updates the byte at `this+0x13` from the mode word at `this+4` and the
+/// unsigned halfwords at `this+0x0A`/`this+0x0C`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016AC80`; reached from the
+///   data word at `0x8032971C`.
+/// - Address: `0x8016AC80`, extent 176 bytes, ending at the `bclr 20,0` at
+///   `0x8016AD2C`; the next `stwu` function at `0x8016AD30` follows.
+/// - Table: slot `5` of the run at `0x80329708` (word at `0x8032971C`).
+/// - Observed: `bl 0x8016DD80`; `lhz r6,0x0C` and `lhz r5,0x0A` are compared
+///   unsigned and `r6` becomes the smaller; `lwz r0,4` selects the arm:
+///   `1` stores `0`, `0` stores `0xFF`, `2` stores
+///   `255 - (((r6 << 8) & 0xFF0000) - (r6 & 0xFFFF)) / r5`, and `3` stores
+///   the quotient without the complement; other modes store nothing.
+///
+/// # Arguments
+/// * `this` - object whose `+0x04` mode and `+0x0A`/`+0x0C` limits drive the
+///   update (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every branch, mask, subtraction and store is literal; the
+/// halfword roles and the zero-divisor result are inferred.
+pub unsafe fn fn_8016ac80(this: u32) {
+    platform::call1(0x8016_DD80, this);
+    let high = read_u16(this as usize + 0x0C) as u32;
+    let low = read_u16(this as usize + 0x0A) as u32;
+    let mut value = high;
+    if value > low {
+        value = low;
+    }
+    match read_u32(this as usize + 4) {
+        1 => write_u8(this as usize + 0x13, 0),
+        0 => write_u8(this as usize + 0x13, 0xFF),
+        mode @ (2 | 3) => {
+            let low16 = value & 0xFFFF;
+            let scaled = (value << 8) & 0x00FF_0000;
+            let numerator = scaled.wrapping_sub(low16);
+            let quotient = if low != 0 {
+                (numerator as i32) / (low as i32)
+            } else {
+                0
+            };
+            let byte = if mode == 2 { 255 - quotient } else { quotient };
+            write_u8(this as usize + 0x13, byte as u8);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8016C010 - deleting destructor over 0x8016B440 / 0x8016B4B0
+// ---------------------------------------------------------------------------
+
+/// Runs the `0x8016B440` destructor and releases `this` through `0x8016B4B0`
+/// when `flag` is positive.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016C010`; reached from the
+///   data word at `0x80329748`.
+/// - Address: `0x8016C010`, extent 88 bytes, ending at the `bclr 20,0` at
+///   `0x8016C064`; two zero words follow.
+/// - Table: slot `0` of the run at `0x80329748` (word at `0x80329748`).
+/// - Observed: `cmpi r3,0` + `bc 12,2` skip a null `this`; `li r4,0` +
+///   `bl 0x8016B440` run the destructor; `cmpi r31,0` + `bc 4,1` guard the
+///   release; `bl 0x8016B4B0` releases `this`; the epilogue returns `r30`.
+///
+/// # Arguments
+/// * `this` - object to destroy (r3); may be null.
+/// * `flag` - positive values also release the storage (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// high - the null guard, both calls, the positive-flag guard and the `r30`
+/// return are literal.
+pub unsafe fn fn_8016c010(this: u32, flag: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8016_B440, this, 0);
+        if flag > 0 {
+            platform::call1(0x8016_B4B0, this);
+        }
+    }
+    this
+}
+
