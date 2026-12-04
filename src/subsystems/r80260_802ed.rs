@@ -59,8 +59,23 @@
 //! `0x802B8480..0x802BFE80` that have no `functions.tsv` row. They keep their
 //! `fn_<address>` names, their `# Original (untabled)` evidence block, and no
 //! ledger row or generated adapter. See `work/phase15/lane-P19.md`.
+//!
+//! Slice `work/phase15/refslices/r21.tsv` (lane P55) adds one unreferenced
+//! `stwu` body and three unreferenced `blr` leaves below: `fn_80271d20` (268
+//! bytes, the sequence-control clock step) plus `fn_802695bc`, `fn_8026febc`
+//! and `fn_80270400`. The other `stwu` start in that slice, `0x8026E2B0`, is a
+//! large mixed decoder/parser body and stays for a later pass; see
+//! `work/phase15/lane-P55.md`.
+//!
+//! Lane P56 transcribed eleven unreferenced `.text` starts in
+//! `0x80275340..0x802A5CA8` from `work/phase15/refslices/r22.tsv` (three empty
+//! leaves, four normalisers, three effect-release bodies and one float copy).
+//! They keep the same untabled staging contract; see
+//! `work/phase15/lane-P56.md`.
 
-use crate::platform::{self, read_f32, read_u8, read_u32, write_u32, GuestLocal};
+use crate::platform::{
+    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u32, GuestLocal,
+};
 
 /// Stores two words and initialises the embedded list at `+0x0C`.
 ///
@@ -2951,3 +2966,839 @@ pub unsafe fn fn_802bfef0() {}
 /// and the neighbouring words are terminators or zero.
 pub unsafe fn fn_802bff10() {}
 
+// ---------------------------------------------------------------------------
+// 0x80275340 - empty leaf (unreferenced `.text` start)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80275340`.
+/// - Address: `0x80275340`, extent `4` bytes, the single word `blr` at
+///   `0x80275340`; the preceding word is `b 0x8026DB00` at `0x8027533C` and
+///   the following words are zero up to the next start at `0x80275350`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register. The function at `0x80275330` returns or tail-branches
+///   and never falls through here, so this is a standalone slot rather than
+///   that function's epilogue.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbouring words are
+/// a branch and zero, as the entry rule requires.
+pub unsafe fn fn_80275340() {}
+
+// ---------------------------------------------------------------------------
+// 0x80277AA8 - empty leaf (unreferenced `.text` start)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80277AA8`.
+/// - Address: `0x80277AA8`, extent `4` bytes, the single word `blr` at
+///   `0x80277AA8`; the preceding word is `b 0x802756B0` at `0x80277AA4` and the
+///   following word is zero before the next start at `0x80277AB0`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register. `0x80277AA0` is the previous function's empty return
+///   and `0x80277AA4` is a `b` tail stub, so this word is a separate slot.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbouring words are
+/// a branch and zero, as the entry rule requires.
+pub unsafe fn fn_80277aa8() {}
+
+// ---------------------------------------------------------------------------
+// 0x80285A40 - release three effect handles, then re-arm two lists
+// ---------------------------------------------------------------------------
+
+/// Releases three handles at `+0xF4`, `+0xF8` and `+0xBC`, then re-initialises
+/// two embedded lists and marks the argument object released.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80285A40`.
+/// - Address: `0x80285A40`, extent `256` bytes, ending at `bclr 20,0` at
+///   `0x80285B40`; the next start is `0x80285B50`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: `lwz r5,0xF4(r4)` then `lwz r0,0x10(r5)` /
+///   `addic. r0,r0,-1` / `stw` (one refcount decrement); when the count reaches
+///   zero and `0xC(r5) == 2`, `lwz r12,0x1C(r5)` / `lwz r12,8(r12)` /
+///   `bcctr 20,0` calls the interface slot with `r3 = r5`. The same release
+///   runs for `+0xF8` and then `+0xBC`; `+0xF8` is cleared with
+///   `li r0,0`/`stw r0,0xF8(r31)` after the block. Finally
+///   `bl 0x80228F80` with `(r30+0x24, r31)`, `bl 0x80228DF0` with
+///   `(r30+0x30, r31)`, `li r0,3`/`stw r0,0xC(r31)` and `li r3,1`.
+///
+/// # Arguments
+/// * `this` - owner (`r3`/`r30`); its `+0x24` and `+0x30` lists are reset.
+/// * `object` - handle holder (`r4`/`r31`); its `+0xF4`, `+0xF8` and `+0xBC`
+///   words are the released handles and `+0x0C` is set to `3`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Safety
+/// `object` must be readable and writable through `+0xF8`; each non-null
+/// handle must be a live interface object whose word at `+0x1C` points to a
+/// dispatch table with a slot at `+0x08`. The `+0xBC` handle is dereferenced
+/// without a null test, exactly as in the original.
+///
+/// # Confidence
+/// medium - every branch, refcount decrement, dispatch slot and store is
+/// literal; the handle layout and the list initialisers' argument order are
+/// inferred from the two calls.
+pub unsafe fn fn_80285a40(this: usize, object: usize) -> u32 {
+    let first = read_u32(object + 0xf4) as usize;
+    if first != 0 {
+        let count = read_u32(first + 0x10).wrapping_sub(1);
+        write_u32(first + 0x10, count);
+        if count == 0 && read_u32(first + 0x0c) == 2 {
+            let vtable = read_u32(first + 0x1c) as usize;
+            let slot = read_u32(vtable + 0x08) as usize;
+            platform::call1(slot, first as u32);
+        }
+    }
+
+    let second = read_u32(object + 0xf8) as usize;
+    if second != 0 {
+        let count = read_u32(second + 0x10).wrapping_sub(1);
+        write_u32(second + 0x10, count);
+        if count == 0 && read_u32(second + 0x0c) == 2 {
+            let vtable = read_u32(second + 0x1c) as usize;
+            let slot = read_u32(vtable + 0x08) as usize;
+            platform::call1(slot, second as u32);
+        }
+        write_u32(object + 0xf8, 0);
+    }
+
+    let third = read_u32(object + 0xbc) as usize;
+    let count = read_u32(third + 0x10).wrapping_sub(1);
+    write_u32(third + 0x10, count);
+    if count == 0 && read_u32(third + 0x0c) == 2 {
+        let vtable = read_u32(third + 0x1c) as usize;
+        let slot = read_u32(vtable + 0x08) as usize;
+        platform::call1(slot, third as u32);
+    }
+
+    platform::call2(0x8022_8F80, (this + 0x24) as u32, object as u32);
+    platform::call2(0x8022_8DF0, (this + 0x30) as u32, object as u32);
+    write_u32(object + 0x0c, 3);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80287360 - release two handles and finish a state
+// ---------------------------------------------------------------------------
+
+/// Dispatches the interface at `this+0xBC`, releases the handle at
+/// `object+0x20`, re-initialises two embedded lists and sets the state to `3`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80287360`.
+/// - Address: `0x80287360`, extent `168` bytes, ending at `bclr 20,0` at
+///   `0x80287404`; the next start is `0x80287410`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: `lwz r5,0xBC(r3)` / `lwz r3,0x9C(r5)` / `mr r4,r5` /
+///   `mr r5,r31` / `lwz r12,0(r3)` / `lwz r12,0xC(r12)` / `bcctr 20,0` calls
+///   the interface at `this+0xBC` with `(r3,r4,r5) = (inner, interface, object)`.
+///   `lwz r3,0x20(r31)` then decrements `+0x10`; at zero with `+0x0C == 2`
+///   the `+0x1C` interface slot `+0x08` runs with `r3` = that handle.
+///   `bl 0x80228F80` with `(r30+0xC0, r31)`, `bl 0x80228DF0` with
+///   `(r30+0xCC, r31)`, then `li r0,3`/`stw r0,0xC(r31)` and `li r3,1`.
+///
+/// # Arguments
+/// * `this` - owner (`r3`/`r30`); its `+0xBC` interface and `+0xC0`/`+0xCC`
+///   lists are used.
+/// * `object` - state holder (`r4`/`r31`); the handle at `+0x20` is released
+///   and `+0x0C` is set to `3`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Safety
+/// `this+0xBC` and `object+0x20` must be live interface pointers whose
+/// `+0x1C` word (for `object+0x20`) and `+0x00` word (for the first call) are
+/// valid dispatch tables. `object` must be writable through `+0x0C`.
+///
+/// # Confidence
+/// medium - the dispatch slots, refcount decrement, calls and state store are
+/// literal; the three call signatures are read from the register writes.
+pub unsafe fn fn_80287360(this: usize, object: usize) -> u32 {
+    let interface = read_u32(this + 0xbc) as usize;
+    let inner = read_u32(interface + 0x9c) as usize;
+    let vtable = read_u32(inner) as usize;
+    let slot = read_u32(vtable + 0x0c) as usize;
+    platform::call3(slot, inner as u32, interface as u32, object as u32);
+
+    let handle = read_u32(object + 0x20) as usize;
+    let count = read_u32(handle + 0x10).wrapping_sub(1);
+    write_u32(handle + 0x10, count);
+    if count == 0 && read_u32(handle + 0x0c) == 2 {
+        let vtable = read_u32(handle + 0x1c) as usize;
+        let slot = read_u32(vtable + 0x08) as usize;
+        platform::call1(slot, handle as u32);
+    }
+
+    platform::call2(0x8022_8F80, (this + 0xc0) as u32, object as u32);
+    platform::call2(0x8022_8DF0, (this + 0xcc) as u32, object as u32);
+    write_u32(object + 0x0c, 3);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80292890 - release one handle and finish a state
+// ---------------------------------------------------------------------------
+
+/// Releases the handle at `object+0xC8`, re-initialises two embedded lists and
+/// sets the state to `3`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80292890`.
+/// - Address: `0x80292890`, extent `140` bytes, ending at `bclr 20,0` at
+///   `0x80292918`; the next start is `0x80292920`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: `lwz r5,0xC8(r4)`, one `lwz r0,0x10(r5)` /
+///   `addic. r0,r0,-1` / `stw r0,0x10(r5)` decrement; at zero with
+///   `0xC(r5) == 2`, `lwz r12,0x1C(r5)`/`lwz r12,8(r12)`/`bcctr 20,0` calls
+///   with `r3 = r5`. Then `bl 0x80228F80` with `(r30+0x38, r31)`,
+///   `bl 0x80228DF0` with `(r30+0x44, r31)`, `li r0,3`/`stw r0,0xC(r31)`,
+///   `li r3,1`.
+///
+/// # Arguments
+/// * `this` - owner (`r3`/`r30`); its `+0x38` and `+0x44` lists are reset.
+/// * `object` - state holder (`r4`/`r31`); its `+0xC8` handle is released and
+///   `+0x0C` is set to `3`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Safety
+/// `object+0xC8` is dereferenced without a null test and must be a live
+/// interface object whose `+0x1C` word names a table with a slot at `+0x08`;
+/// `object` must be writable through `+0x0C`.
+///
+/// # Confidence
+/// medium - every load, decrement, dispatch slot and store is literal; the
+/// handle layout is inferred from the release block.
+pub unsafe fn fn_80292890(this: usize, object: usize) -> u32 {
+    let handle = read_u32(object + 0xc8) as usize;
+    let count = read_u32(handle + 0x10).wrapping_sub(1);
+    write_u32(handle + 0x10, count);
+    if count == 0 && read_u32(handle + 0x0c) == 2 {
+        let vtable = read_u32(handle + 0x1c) as usize;
+        let slot = read_u32(vtable + 0x08) as usize;
+        platform::call1(slot, handle as u32);
+    }
+
+    platform::call2(0x8022_8F80, (this + 0x38) as u32, object as u32);
+    platform::call2(0x8022_8DF0, (this + 0x44) as u32, object as u32);
+    write_u32(object + 0x0c, 3);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8029D338 - empty leaf (unreferenced `.text` start)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8029D338`.
+/// - Address: `0x8029D338`, extent `4` bytes, the single word `blr` at
+///   `0x8029D338`; the preceding word is `b 0x8029E5B0` at `0x8029D334` and
+///   the following word is zero before the next start at `0x8029D340`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register. The neighbouring `0x8029D328` is the default return
+///   arm of the dispatcher at `0x8029D300`, but this word follows an
+///   unconditional `b` and is not reachable from that arm.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbouring words are
+/// a branch and zero, as the entry rule requires.
+pub unsafe fn fn_8029d338() {}
+
+// ---------------------------------------------------------------------------
+// 0x8029EEC0 - normalise the difference of two 3-vectors
+// ---------------------------------------------------------------------------
+
+/// Subtracts the vector at `points+0xB8` from the one at `points+0xAC`,
+/// normalises the difference, and falls back to `fallback+0x98` when it is
+/// degenerate.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8029EEC0`.
+/// - Address: `0x8029EEC0`, extent `212` bytes, ending at `bclr 20,0` at
+///   `0x8029EF94`; the next start is `0x8029EFA0`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: `psq_l f3,0xAC(r5)` / `psq_l f2,0xB8(r5)` / `ps_sub`, then
+///   `psq_l 0xB4(...,1)` / `psq_l 0xC0(...,1)` / `ps_sub` give the three
+///   component differences, stored at `out+0`, `+4`, `+8` with `stfs`.
+///   `psq_l f1,4(r3)` / `psq_l f2,0(r3),1` / `ps_mul` / `ps_madd` /
+///   `ps_sum0` produce `x*x + y*y + z*z`; `lfs f0,0xFFFFBED4(r2)` is
+///   `1.1920929e-7` (`0x8042EF54`). `fcmpo` + `bc 4,0` takes the normalising
+///   arm when the length is at least that epsilon: `bl 0x80237BA0` gives the
+///   reciprocal square root and three `ps_muls0`/`stfs` scale the components.
+///   Otherwise three `lfs`/`stfs` copy `fallback+0x98`, `+0x9C`, `+0xA0`.
+///
+/// # Arguments
+/// * `out` - three-float destination (`r3`/`r30`).
+/// * `fallback` - object whose `+0x98..+0xA0` triple is the degenerate
+///   fallback (`r4`/`r31`).
+/// * `points` - object holding the two source triples at `+0xAC..+0xB4` and
+///   `+0xB8..+0xC0` (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `out` must be writable for 12 bytes, `points` readable through `+0xC0` and
+/// `fallback` readable through `+0xA0`. `0x80237BA0` requires a positive
+/// length; the guard only enters it at `>= 1.1920929e-7`.
+///
+/// # Confidence
+/// medium - the loads, paired subtract, squared-length chain, epsilon compare,
+/// reciprocal square root and stores are literal; the three arguments and the
+/// vector layout are inferred from the offsets.
+pub unsafe fn fn_8029eec0(out: usize, fallback: usize, points: usize) {
+    let x = read_f32(points + 0xac) - read_f32(points + 0xb8);
+    let y = read_f32(points + 0xb0) - read_f32(points + 0xbc);
+    let z = read_f32(points + 0xb4) - read_f32(points + 0xc0);
+    write_f32(out, x);
+    write_f32(out + 0x04, y);
+    write_f32(out + 0x08, z);
+
+    let y2 = platform::fmuls(y as f64, y as f64);
+    let z2 = platform::fmuls(z as f64, z as f64);
+    let xy = platform::fmadds(x as f64, x as f64, y2 as f64);
+    let length2 = platform::fadds(xy as f64, z2 as f64);
+    if length2 >= read_f32(0x8042_EF54) {
+        let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
+        let scale = rsqrt(length2);
+        write_f32(out, platform::fmuls(x as f64, scale as f64));
+        write_f32(out + 0x04, platform::fmuls(y as f64, scale as f64));
+        write_f32(out + 0x08, platform::fmuls(z as f64, scale as f64));
+    } else {
+        write_f32(out, read_f32(fallback + 0x98));
+        write_f32(out + 0x04, read_f32(fallback + 0x9c));
+        write_f32(out + 0x08, read_f32(fallback + 0xa0));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8029EFA0 - normalise the difference of two 3-vectors (owner source)
+// ---------------------------------------------------------------------------
+
+/// Subtracts the vector at `owner+0xA4` from the one at `points+0xAC`,
+/// normalises the difference, and falls back to `owner+0x98` when it is
+/// degenerate.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8029EFA0`.
+/// - Address: `0x8029EFA0`, extent `184` bytes, ending at `bclr 20,0` at
+///   `0x8029F058`; the next start is `0x8029F060`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: `psq_l f2,0xAC(r5)` / `psq_l f1,0xA4(r4)` / `ps_sub` and
+///   `psq_l f2,0xB4(r5),1` / `psq_l f1,0xAC(r4),1` / `ps_sub`, stored at
+///   `out+0`/`+4`/`+8`; `psq_l f3,0(r3),1` keeps the x lane while
+///   `psq_l f1,4(r3)` feeds `ps_mul`/`ps_madd`/`ps_sum0`. The length is
+///   compared with `1.1920929e-7` from `0xFFFFBED4(r2)` (`0x8042EF54`);
+///   `bl 0x80237BA0` and three `ps_muls0` stores normalise it, else
+///   `owner+0x98..+0xA0` is copied.
+///
+/// # Arguments
+/// * `out` - three-float destination (`r3`/`r30`).
+/// * `owner` - object whose `+0xA4..+0xAC` is the second source and whose
+///   `+0x98..+0xA0` triple is the fallback (`r4`/`r31`).
+/// * `points` - object holding the first source triple at `+0xAC..+0xB4`
+///   (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `out` must be writable for 12 bytes, `points` readable through `+0xB4`,
+/// `owner` readable through `+0xAC` (both its source and fallback triples).
+///
+/// # Confidence
+/// medium - the paired subtracts, squared-length chain, compare, reciprocal
+/// square root and stores are literal; the argument roles and vector layout
+/// are inferred from the offsets.
+pub unsafe fn fn_8029efa0(out: usize, owner: usize, points: usize) {
+    let x = read_f32(points + 0xac) - read_f32(owner + 0xa4);
+    let y = read_f32(points + 0xb0) - read_f32(owner + 0xa8);
+    let z = read_f32(points + 0xb4) - read_f32(owner + 0xac);
+    write_f32(out, x);
+    write_f32(out + 0x04, y);
+    write_f32(out + 0x08, z);
+
+    let y2 = platform::fmuls(y as f64, y as f64);
+    let z2 = platform::fmuls(z as f64, z as f64);
+    let xy = platform::fmadds(x as f64, x as f64, y2 as f64);
+    let length2 = platform::fadds(xy as f64, z2 as f64);
+    if length2 >= read_f32(0x8042_EF54) {
+        let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
+        let scale = rsqrt(length2);
+        write_f32(out, platform::fmuls(x as f64, scale as f64));
+        write_f32(out + 0x04, platform::fmuls(y as f64, scale as f64));
+        write_f32(out + 0x08, platform::fmuls(z as f64, scale as f64));
+    } else {
+        write_f32(out, read_f32(owner + 0x98));
+        write_f32(out + 0x04, read_f32(owner + 0x9c));
+        write_f32(out + 0x08, read_f32(owner + 0xa0));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8029F080 - normalise against the first list node with state 1
+// ---------------------------------------------------------------------------
+
+/// Walks the node list rooted at `points+offset`, subtracts either that node's
+/// or the caller's triple, and normalises the difference.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8029F080`.
+/// - Address: `0x8029F080`, extent `276` bytes, ending at `bclr 20,0` at
+///   `0x8029F194`; the next start is `0x8029F1A0`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: `lwz r6,0(r4)` / `lhz r0,0x42(r6)` / `lwzx r7,r5,r0` starts
+///   the walk; the loop reloads the `+0x42` halfword and does
+///   `lwzx r7,r7,r0` while `r7 != 0` and `0xC(r7) != 1`. With a node it
+///   subtracts `node+0xAC..0xB4` from `points+0xAC..0xB4`; otherwise it
+///   subtracts `r4+0xA4`, `+0xA8`, `+0xAC` from the same `points` triple.
+///   `ps_mul`/`ps_madd`/`ps_sum0` build the squared length, which is compared
+///   with `0xFFFFBED4(r2)` (`0x8042EF54`, `1.1920929e-7`); `bl 0x80237BA0`
+///   and three `ps_muls0` stores normalise it, else `r31+0x98..+0xA0` is
+///   copied.
+///
+/// # Arguments
+/// * `out` - three-float destination (`r3`/`r30`).
+/// * `owner` - object whose word at `+0` is the descriptor, whose `+0xA4`,
+///   `+0xA8`, `+0xAC` are the no-node source, and whose `+0x98..+0xA0` is the
+///   fallback (`r4`/`r31`).
+/// * `points` - object whose `+0xAC..+0xB4` is the first source and whose word
+///   at the descriptor's `+0x42` offset roots the node chain (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `out` must be writable for 12 bytes; `owner` must be readable through
+/// `+0xAC`; `points` must be readable through `+0xB4` and the node chain must
+/// be null-terminated. Each node reached must be readable at `+0x0C`,
+/// `+0xAC..+0xB4` and its own stride word.
+///
+/// # Confidence
+/// medium - the walk, both subtract arms, the squared-length chain and the
+/// normalise/fallback split are literal; the node record layout and the
+/// `+0x42` stride are inferred from the accesses.
+pub unsafe fn fn_8029f080(out: usize, owner: usize, points: usize) {
+    let descriptor = read_u32(owner) as usize;
+    let stride = read_u16(descriptor + 0x42) as usize;
+    let mut node = read_u32(points.wrapping_add(stride)) as usize;
+    while node != 0 && read_u32(node + 0x0c) != 1 {
+        let step = read_u16(descriptor + 0x42) as usize;
+        node = read_u32(node.wrapping_add(step)) as usize;
+    }
+
+    let (x, y, z) = if node != 0 {
+        (
+            read_f32(points + 0xac) - read_f32(node + 0xac),
+            read_f32(points + 0xb0) - read_f32(node + 0xb0),
+            read_f32(points + 0xb4) - read_f32(node + 0xb4),
+        )
+    } else {
+        (
+            read_f32(points + 0xac) - read_f32(owner + 0xa4),
+            read_f32(points + 0xb0) - read_f32(owner + 0xa8),
+            read_f32(points + 0xb4) - read_f32(owner + 0xac),
+        )
+    };
+    write_f32(out, x);
+    write_f32(out + 0x04, y);
+    write_f32(out + 0x08, z);
+
+    let y2 = platform::fmuls(y as f64, y as f64);
+    let z2 = platform::fmuls(z as f64, z as f64);
+    let xy = platform::fmadds(x as f64, x as f64, y2 as f64);
+    let length2 = platform::fadds(xy as f64, z2 as f64);
+    if length2 >= read_f32(0x8042_EF54) {
+        let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
+        let scale = rsqrt(length2);
+        write_f32(out, platform::fmuls(x as f64, scale as f64));
+        write_f32(out + 0x04, platform::fmuls(y as f64, scale as f64));
+        write_f32(out + 0x08, platform::fmuls(z as f64, scale as f64));
+    } else {
+        write_f32(out, read_f32(owner + 0x98));
+        write_f32(out + 0x04, read_f32(owner + 0x9c));
+        write_f32(out + 0x08, read_f32(owner + 0xa0));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x802A1830 - copy a three-float triple
+// ---------------------------------------------------------------------------
+
+/// Copies the three floats at `source+0xB0` to `destination+0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A1830`.
+/// - Address: `0x802A1830`, extent `48` bytes, ending at `bclr 20,0` at
+///   `0x802A185C`; the next start is `0x802A1860`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: `stwu r1,-0x20(r1)` with no `mflr`; `lfs f2,0xB0(r4)` /
+///   `lfs f1,0xB4(r4)` / `lfs f0,0xB8(r4)`, the same three `stfs` into the
+///   dead stack slots `r1+8/+0xC/+0x10`, then `stfs` to `0(r3)`, `4(r3)`,
+///   `8(r3)`, `addi r1,r1,32`, `blr`. There is no call and no return value.
+///
+/// # Arguments
+/// * `destination` - three-float destination (`r3`).
+/// * `source` - object whose `+0xB0..+0xB8` triple is copied (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `destination` must be writable for 12 bytes and `source` readable through
+/// `+0xB8`. The stack stores are dead and are not reproduced.
+///
+/// # Confidence
+/// high - the three loads, three stores and leaf return are literal; only the
+/// dead stack copy is omitted.
+pub unsafe fn fn_802a1830(destination: usize, source: usize) {
+    write_f32(destination, read_f32(source + 0xb0));
+    write_f32(destination + 0x04, read_f32(source + 0xb4));
+    write_f32(destination + 0x08, read_f32(source + 0xb8));
+}
+
+// ---------------------------------------------------------------------------
+// 0x802A5B90 - normalise against the first list node with state 1
+// ---------------------------------------------------------------------------
+
+/// Walks the node list rooted at `points+offset`, subtracts either that node's
+/// or the caller's triple, and normalises the difference (second epsilon
+/// window).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A5B90`.
+/// - Address: `0x802A5B90`, extent `280` bytes, ending at `bclr 20,0` at
+///   `0x802A5CA8`; the next start is `0x802A5CB0`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r22.
+/// - Observed: `lwz r7,0(r4)` / `lhz r0,0x42(r7)` / `add r6,r5,r0` /
+///   `lwz r6,4(r6)` starts the walk; the loop adds the `+0x42` halfword and
+///   loads `4(r6)` while `r6 != 0` and `0xC(r6) != 1`. With a node it
+///   subtracts `node+0xAC..0xB4` from `points+0xAC..0xB4`; otherwise it
+///   subtracts `r4+0xA4`, `+0xA8`, `+0xAC` from the `points` triple. The
+///   squared length is compared with `0xFFFFBF78(r2)` (`0x8042EFF8`,
+///   `1.1920929e-7`); `bl 0x80237BA0` plus `ps_muls0` stores normalise it,
+///   else `r31+0x98..+0xA0` is copied.
+///
+/// # Arguments
+/// * `out` - three-float destination (`r3`/`r30`).
+/// * `owner` - object whose word at `+0` is the descriptor, whose `+0xA4`,
+///   `+0xA8`, `+0xAC` are the no-node source, and whose `+0x98..+0xA0` is the
+///   fallback (`r4`/`r31`).
+/// * `points` - object whose `+0xAC..+0xB4` is the first source and whose word
+///   at the descriptor's `+0x42` offset roots the node chain (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `out` must be writable for 12 bytes; `owner` must be readable through
+/// `+0xAC`; `points` must be readable through `+0xB4` and the node chain must
+/// be null-terminated. Each node reached must be readable at `+0x0C`,
+/// `+0x04`, `+0xAC..+0xB4`.
+///
+/// # Confidence
+/// medium - the walk, both subtract arms, the squared-length chain and the
+/// normalise/fallback split are literal; the node record layout and the
+/// `+0x42` stride are inferred from the accesses.
+pub unsafe fn fn_802a5b90(out: usize, owner: usize, points: usize) {
+    let descriptor = read_u32(owner) as usize;
+    let stride = read_u16(descriptor + 0x42) as usize;
+    let mut node = read_u32(points.wrapping_add(stride).wrapping_add(0x04)) as usize;
+    while node != 0 && read_u32(node + 0x0c) != 1 {
+        let step = read_u16(descriptor + 0x42) as usize;
+        node = read_u32(node.wrapping_add(step).wrapping_add(0x04)) as usize;
+    }
+
+    let (x, y, z) = if node != 0 {
+        (
+            read_f32(points + 0xac) - read_f32(node + 0xac),
+            read_f32(points + 0xb0) - read_f32(node + 0xb0),
+            read_f32(points + 0xb4) - read_f32(node + 0xb4),
+        )
+    } else {
+        (
+            read_f32(points + 0xac) - read_f32(owner + 0xa4),
+            read_f32(points + 0xb0) - read_f32(owner + 0xa8),
+            read_f32(points + 0xb4) - read_f32(owner + 0xac),
+        )
+    };
+    write_f32(out, x);
+    write_f32(out + 0x04, y);
+    write_f32(out + 0x08, z);
+
+    let y2 = platform::fmuls(y as f64, y as f64);
+    let z2 = platform::fmuls(z as f64, z as f64);
+    let xy = platform::fmadds(x as f64, x as f64, y2 as f64);
+    let length2 = platform::fadds(xy as f64, z2 as f64);
+    if length2 >= read_f32(0x8042_EFF8) {
+        let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
+        let scale = rsqrt(length2);
+        write_f32(out, platform::fmuls(x as f64, scale as f64));
+        write_f32(out + 0x04, platform::fmuls(y as f64, scale as f64));
+        write_f32(out + 0x08, platform::fmuls(z as f64, scale as f64));
+    } else {
+        write_f32(out, read_f32(owner + 0x98));
+        write_f32(out + 0x04, read_f32(owner + 0x9c));
+        write_f32(out + 0x08, read_f32(owner + 0xa0));
+    }
+}
+
+// ===========================================================================
+// Lane P55 (refslices/r21) - three unreferenced `blr` leaves and one
+// unreferenced `stwu` body in `0x802695BC..0x80271D20`
+// ===========================================================================
+//
+// `scan-text.mjs` found these starts in executable `.text` that no data word
+// in `main.dol` names. The three `blr` starts were re-read from
+// `work/dol/main.elf`: each body is exactly one `blr` (`0x4E800020`), the
+// preceding word is a tail branch and the next body follows immediately after
+// the padding. The `stwu` start at `0x80271D20` is the real find: a 268-byte
+// sequence-control step that the `refslices/r21` scan had no owner for.
+//
+// The other `stwu` start in the slice (`0x8026E2B0`) is a large mixed
+// decoder/parser body and is left for a later pass; see
+// `work/phase15/lane-P55.md`.
+
+/// `0x8027B5F0` - returns the sequence-manager singleton (no arguments).
+const SEQ_MANAGER: usize = 0x8027_B5F0;
+
+/// `0x801B2E60` - takes the sequence mutex at `manager + 0x354`.
+const MUTEX_LOCK: usize = 0x801B_2E60;
+
+/// `0x801B2F40` - releases the sequence mutex at `manager + 0x354`.
+const MUTEX_UNLOCK: usize = 0x801B_2F40;
+
+/// `0x802720A0` - drains the control object until its clock runs out.
+const FUN_802720A0: usize = 0x8027_20A0;
+
+/// `0x80271E30` - fast-forwards the control object by a step count.
+const FUN_80271E30: usize = 0x8027_1E30;
+
+/// `0x80273560` - refreshes one track's voices from its envelopes.
+const FUN_80273560: usize = 0x8027_3560;
+
+/// `r2 - 0x468C` -> `0x8042E9F4`: the small-data clock base that
+/// [`fn_80271e30`] calls `base`; [`fn_80271d20`] compares the control
+/// object's `+0xE0` play clock against it.
+const SDA2_CLOCK_BASE: usize = 0x8042_E9F4;
+
+/// Takes the sequence mutex at `manager + 0x354`.
+///
+/// # Safety
+/// `0x8027B5F0` must return a live sequence manager.
+unsafe fn lock_seq_mutex() {
+    let manager = call0_u32(SEQ_MANAGER);
+    platform::call1(MUTEX_LOCK, manager.wrapping_add(0x354));
+}
+
+/// Releases the sequence mutex at `manager + 0x354`.
+///
+/// # Safety
+/// Every call must match an earlier [`lock_seq_mutex`] on the same manager.
+unsafe fn unlock_seq_mutex() {
+    let manager = call0_u32(SEQ_MANAGER);
+    platform::call1(MUTEX_UNLOCK, manager.wrapping_add(0x354));
+}
+
+// ---------------------------------------------------------------------------
+// 0x802695BC - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802695BC`.
+/// - Address: `0x802695BC`, extent `4` bytes, the single word `blr` at
+///   `0x802695BC`; the preceding word is the `b 0x8022A440` at `0x802695B8`,
+///   and the next body starts `lwz r3,0x74(r3)` at `0x802695C0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_802695bc() {}
+
+// ---------------------------------------------------------------------------
+// 0x8026FEBC - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026FEBC`.
+/// - Address: `0x8026FEBC`, extent `4` bytes, the single word `blr` at
+///   `0x8026FEBC`; the preceding word is the `b 0x8022B150` at `0x8026FEB8`,
+///   and the next body starts `lwz r3,0x174(r3)` at `0x8026FEC0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_8026febc() {}
+
+// ---------------------------------------------------------------------------
+// 0x80270400 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80270400`.
+/// - Address: `0x80270400`, extent `4` bytes, the single word `blr` at
+///   `0x80270400`; the preceding word is the `b 0x801E1E20` at `0x802703FC`,
+///   and three zero words follow, then `stwu r1,-0x40(r1)` at `0x80270410`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_80270400() {}
+
+// ---------------------------------------------------------------------------
+// 0x80271D20 - one sequence-control clock step (drain or fast-forward)
+// ---------------------------------------------------------------------------
+
+/// Applies one control-object step: drains or fast-forwards, then refreshes
+/// every live track.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80271D20`.
+/// - Address: `0x80271D20`, extent `268` bytes, ending at the `bclr 20,0` at
+///   `0x80271E28`; one zero word follows and the next body starts at
+///   `0x80271E30` ([`crate::audio::seq::fn_80271e30`]).
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`); its only direct reference is the four-byte tail
+///   thunk at `0x8026E200` (`b 0x80271D20`).
+/// - Observed: lock the sequence mutex (`0x8027B5F0()` + `0x354`), then
+///   return through a matching unlock when byte `+0xCC` is zero and again when
+///   `+0xCD` is zero. Otherwise: when the word at `+0xDC` is non-zero, or the
+///   single at `+0xE0` is greater than the `r2-0x468C` constant, call
+///   `0x802720A0(this)`; else when byte `+0xCE` is zero, call
+///   `0x80271E30(this, 3)`. Then take the mutex again, walk the 16 track
+///   pointers at `+0x100 + i*4` and call `0x80273560(track)` for each
+///   non-null one, and release the mutex twice. Every `bc 4,` guard branches
+///   when its condition is false, so each zero test falls into the early
+///   return, the same shape `0x80271820` uses for `+0xCC`.
+///
+/// # Arguments
+/// * `this` - `r3`, the sequence-control object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live control object: `+0x100..+0x13C` must be readable
+/// track words, and the `0x8027B5F0` manager must be initialised.
+///
+/// # Confidence
+/// medium - every branch, offset, call and mutex pair is literal; the
+/// small-data clock base is read at run time, and the field roles are the ones
+/// `fn_80271820`, `fn_80271640` and `fn_80271e30` already established for
+/// the same object.
+pub unsafe fn fn_80271d20(this: usize) {
+    lock_seq_mutex();
+
+    if read_u8(this + 0xCC) == 0 {
+        unlock_seq_mutex();
+        return;
+    }
+
+    if read_u8(this + 0xCD) == 0 {
+        unlock_seq_mutex();
+        return;
+    }
+
+    if read_u32(this + 0xDC) != 0 || read_f32(this + 0xE0) > read_f32(SDA2_CLOCK_BASE) {
+        platform::call1(FUN_802720A0, this as u32);
+    } else if read_u8(this + 0xCE) == 0 {
+        platform::call2(FUN_80271E30, this as u32, 3);
+    }
+
+    lock_seq_mutex();
+
+    let mut slot = 0usize;
+    while slot < 16 {
+        let track = read_u32(this + 0x100 + slot * 4);
+        if track != 0 {
+            platform::call1(FUN_80273560, track);
+        }
+        slot += 1;
+    }
+
+    unlock_seq_mutex();
+    unlock_seq_mutex();
+}

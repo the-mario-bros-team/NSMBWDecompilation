@@ -65,6 +65,22 @@
 //! `fn_80213240`, an existing 4,916-byte body, reached by the `b` ladder at
 //! `0x80213264`; see `work/phase15/lane-P51.md`.
 //!
+//! Slice `work/phase15/refslices/r19.tsv` (lane P53) adds eleven
+//! unreferenced `stwu` bodies below (`fn_8022dea0` .. `fn_80237570`). All four
+//! `blr` starts in that slice were rejected as interior labels: `0x8022C144`
+//! is the default arm of the return-value if-chain, and `0x8022C1E8`,
+//! `0x8023341C`, `0x802357E4` are loop-exit epilogues of the preceding body.
+//! The remaining thirteen `stwu` starts are larger state/format bodies left for
+//! a later pass; see `work/phase15/lane-P53.md`.
+//!
+//! Slice `work/phase15/refslices/r21.tsv` (lane P55) adds eleven unreferenced
+//! `blr` leaves below (`fn_8024b01c` .. `fn_80265464`). Each is exactly four
+//! bytes, no data word names it and no direct branch targets it. The rest of
+//! that slice was rejected: nine starts are interior return arms of jump-table
+//! dispatchers or dead words an unconditional branch jumps over. The two
+//! `stwu` starts (`0x8026E2B0`, `0x80271D20`) are above this range and live in
+//! `r80260_802ed`; see `work/phase15/lane-P55.md`.
+//!
 //! # Evidence
 //!
 //! Ghidra exports for this range live in
@@ -1248,3 +1264,2319 @@ pub unsafe fn fn_80229bf0(_unused: u32, context: usize) {
     }
 }
 
+// ===========================================================================
+// Lane P53 (refslices/r19) - 11 unreferenced bodies in `0x8022DEA0..0x80237570`
+// ===========================================================================
+//
+// Every start below was re-read from `work/dol/main.elf`. None of them is named
+// by a data word in `main.dol` and no `b`/`bl`/`bc` in the executable segments
+// targets them (`refslices/r19.tsv`, `unreferenced`), so they are transcribed
+// with their own extent and no ledger row. They fall in the console/BREs text
+// band (`resource::bres`), which is where the equivalent bodies already live;
+// they stay in this address lane until that subsystem is promoted.
+
+/// `r2 - 0x4C34` - the small-data seed word shared by the text-stream bodies.
+const P53_SDA2_TEXT_ZERO: usize = 0x8043_3080 - 0x4C34;
+/// `r2 - 0x4C18` - the small-data word copied into a script record's `+0x14`.
+const P53_SDA2_RECORD_WORD: usize = 0x8043_3080 - 0x4C18;
+/// `r13 - 0x49F0` - heap that owns the console script records (queue A).
+const P53_SCRIPT_HEAP_A: usize = 0x8042_F680 - 0x49F0;
+/// `r13 - 0x49EC` - first record allocated on queue A.
+const P53_SCRIPT_RECORD_A: usize = 0x8042_F680 - 0x49EC;
+/// `r13 - 0x49E8` - second script heap (queue B).
+const P53_SCRIPT_HEAP_B: usize = 0x8042_F680 - 0x49E8;
+/// `r13 - 0x49E4` - first record allocated on queue B.
+const P53_SCRIPT_RECORD_B: usize = 0x8042_F680 - 0x49E4;
+/// `0x801D4380` - create a heap from `(size, size2, 0)`.
+const P53_HEAP_CREATE: usize = 0x801D_4380;
+/// `0x801D4460` - allocate `(size, alignment)` on a heap.
+const P53_HEAP_ALLOC: usize = 0x801D_4460;
+/// `0x801D49A0` - clear a heap's lock word.
+const P53_HEAP_SET_LOCK: usize = 0x801D_49A0;
+/// `0x801D4710` - free one block on a heap.
+const P53_HEAP_FREE: usize = 0x801D_4710;
+/// `0x80228DD0` - initialise an intrusive list with a capacity.
+const P53_LIST_INIT: usize = 0x8022_8DD0;
+/// `0x80228F80` - unlink one node from an intrusive list.
+const P53_LIST_REMOVE: usize = 0x8022_8F80;
+/// `0x80228FF0` - walk an intrusive list (`(list, node)` returns the next).
+const P53_LIST_NEXT: usize = 0x8022_8FF0;
+/// `0x8022F960` - measure an unrotated run into a four-float box.
+const P53_TEXT_MEASURE: usize = 0x8022_F960;
+/// `0x8022F350` - measure a rotated run into a four-float box.
+const P53_TEXT_ROTATED_MEASURE: usize = 0x8022_F350;
+/// `0x8022C980` - dispose a text-stream object (count `0` frees nothing).
+const P53_RES_OBJECT_DISPOSE: usize = 0x8022_C980;
+
+// ---------------------------------------------------------------------------
+// 0x8022DEA0 - rebase the origin from a source's unsigned count
+// ---------------------------------------------------------------------------
+
+/// Publishes `value - count * scale` into a stream's `+0x54` field.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022DEA0`.
+/// - Address: `0x8022DEA0`, extent `144` bytes, ending at the `bclr 20,0` at
+///   `0x8022DF2C`; the previous body ends at the `blr` at `0x8022DE94`, two
+///   zero words separate them, and `0x8022DF30` starts the next body.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: `f31` keeps the incoming `f1`; `r0 = [this+0x48]`; when it is
+///   zero the count is `0`, otherwise the receiver is called through its
+///   `+0x34` virtual slot; `xoris r3,r3,0x8000` + `lis 0x4330` + the
+///   `r2-0x4C30` `lfd` convert that unsigned word to a single; the product
+///   with `[this+0x28]` is subtracted from `f31` and stored at `+0x54`.
+///
+/// # Arguments
+/// * `this` - stream object; a source pointer at `+0x48`, a float scale at
+///   `+0x28`, the published float at `+0x54`.
+/// * `value` - `f1`, the value the subtraction starts from.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every guard, conversion, multiply and store is literal; only the
+/// semantic role of the `+0x34` slot's word (an unsigned count) is inferred
+/// from the conversion idiom.
+pub unsafe fn fn_8022dea0(this: usize, value: f32) {
+    let source = read_u32(this + 0x48) as usize;
+    let count = if source == 0 {
+        0
+    } else {
+        let table = read_u32(source) as usize;
+        let method = read_u32(table + 0x34) as usize;
+        platform::call1(method, source as u32)
+    };
+    let step = read_f32(this + 0x28);
+    write_f32(this + 0x54, value - count as f32 * step);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8022E880 - measure a run's height through 0x8022F960
+// ---------------------------------------------------------------------------
+
+/// Measures the vertical extent of a character run in a copied stream.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022E880`.
+/// - Address: `0x8022E880`, extent `324` bytes, ending at the `bclr 20,0` at
+///   `0x8022E9C0`; the next three words are zero and the next body starts at
+///   `0x8022E9D0`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: `FUN_802DCD48` saves `r14..r31`; `f4 = [r2-0x4C34]` seeds the
+///   four-float box and `[r3+0..0x60]` is copied into the local record; then
+///   `bl 0x8022F960(copy, box, start, count)`, `bl 0x8022C980(copy, 0)`,
+///   `f1 = box[3] - box[1]` and the `FUN_802DCD94` epilogue.
+///
+/// # Arguments
+/// * `stream` - live 0x64-byte text-stream object (`r3`).
+/// * `start` - first character index (`r4`).
+/// * `count` - number of characters (`r5`).
+///
+/// # Returns
+/// `box[3] - box[1]`, the run's height, in `f1`.
+///
+/// # Confidence
+/// medium - the copy, the seed, the two calls and the subtraction are literal;
+/// the argument order follows the identical `0x802310D0` body.
+pub unsafe fn fn_8022e880(stream: usize, start: u32, count: u32) -> f32 {
+    let seed = read_f32(P53_SDA2_TEXT_ZERO);
+    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
+    let base = snapshot.as_mut_ptr() as usize;
+    for offset in 0..0x64 {
+        write_u8(base + offset, read_u8(stream + offset));
+    }
+    let rect_ptr = rect.as_mut_ptr() as usize;
+    platform::call4(
+        P53_TEXT_MEASURE,
+        base as u32,
+        rect_ptr as u32,
+        start,
+        count,
+    );
+    platform::call2(P53_RES_OBJECT_DISPOSE, base as u32, 0);
+    rect[3] - rect[1]
+}
+
+// ---------------------------------------------------------------------------
+// 0x8022E9D0 - measure a run into the caller's box
+// ---------------------------------------------------------------------------
+
+/// Measures a character run into a caller-supplied four-float box.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022E9D0`.
+/// - Address: `0x8022E9D0`, extent `280` bytes, ending at the `bclr 20,0` at
+///   `0x8022EAE4`; two zero words follow and the next body starts at
+///   `0x8022EAF0`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: the same 0x64-byte copy as [`fn_8022e880`], but `r4`/`r5`/`r6`
+///   are passed through untouched to `0x8022F960(copy, r4, r5, r6)` and the
+///   body returns nothing after disposing the copy.
+///
+/// # Arguments
+/// * `stream` - live 0x64-byte text-stream object (`r3`).
+/// * `rect` - caller's writable four-float box (`r4`, forwarded).
+/// * `start`, `count` - forwarded run bounds (`r5`, `r6`).
+///
+/// # Returns
+/// Nothing; the box is written by the measure callee.
+///
+/// # Confidence
+/// medium - the copy, the pass-through argument registers and both calls are
+/// literal; the meaning of `r4..r6` follows the twin above.
+pub unsafe fn fn_8022e9d0(stream: usize, rect: usize, start: u32, count: u32) {
+    let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
+    let base = snapshot.as_mut_ptr() as usize;
+    for offset in 0..0x64 {
+        write_u8(base + offset, read_u8(stream + offset));
+    }
+    platform::call4(
+        P53_TEXT_MEASURE,
+        base as u32,
+        rect as u32,
+        start,
+        count,
+    );
+    platform::call2(P53_RES_OBJECT_DISPOSE, base as u32, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8022F1F0 - measure a rotated run's width
+// ---------------------------------------------------------------------------
+
+/// Measures the horizontal extent of a rotated character run.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022F1F0`.
+/// - Address: `0x8022F1F0`, extent `340` bytes, ending at the `bclr 20,0` at
+///   `0x8022F340`; the next three words are zero and the next body starts at
+///   `0x8022F350`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: seeds a four-float box and a one-word cursor with the
+///   `r2-0x4C34` seed, copies `[r3+0..0x60]` into the local record, clears the
+///   copy's `+0x2C`/`+0x30` pen words, calls `0x8022F350(copy, box, &cursor,
+///   count)`, disposes the copy and returns `box[2] - box[0]`.
+///
+/// # Arguments
+/// * `stream` - live 0x64-byte text-stream object (`r3`).
+/// * `start` - first character index (`r4`).
+/// * `count` - number of characters (`r5`).
+///
+/// # Returns
+/// `box[2] - box[0]`, the run's width.
+///
+/// # Confidence
+/// medium - the seeding, pen clear, call and subtraction are literal; the
+/// callee's rotated-measure role follows the existing `0x80230280` body.
+pub unsafe fn fn_8022f1f0(stream: usize, start: u32, count: u32) -> f32 {
+    let seed = read_f32(P53_SDA2_TEXT_ZERO);
+    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let mut cursor = crate::platform::GuestLocal::new([start]);
+    let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
+    let base = snapshot.as_mut_ptr() as usize;
+    for offset in 0..0x64 {
+        write_u8(base + offset, read_u8(stream + offset));
+    }
+    write_f32(base + 0x2C, seed);
+    write_f32(base + 0x30, seed);
+    let rect_ptr = rect.as_mut_ptr() as usize;
+    let cursor_ptr = cursor.as_mut_ptr() as usize;
+    platform::call4(
+        P53_TEXT_ROTATED_MEASURE,
+        base as u32,
+        rect_ptr as u32,
+        cursor_ptr as u32,
+        count,
+    );
+    platform::call2(P53_RES_OBJECT_DISPOSE, base as u32, 0);
+    rect[2] - rect[0]
+}
+
+// ---------------------------------------------------------------------------
+// 0x80230840 - second family, same body as 0x8022DEA0
+// ---------------------------------------------------------------------------
+
+/// Publishes `value - count * scale` into a second stream family's `+0x54`.
+///
+/// The instruction sequence is word-for-word [`fn_8022dea0`]; only the object
+/// family differs (it is a second entry point on the same code shape).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80230840`.
+/// - Address: `0x80230840`, extent `144` bytes, ending at the `bclr 20,0` at
+///   `0x802308CC`; the previous body ends with a `blr` and two zero words, and
+///   the next body starts at `0x802308D0` (the ledgered `0x802308D0`).
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: identical to `0x8022DEA0` - the `+0x48` guard, the `+0x34`
+///   virtual call, the `xoris 0x8000` unsigned conversion, the `+0x28`
+///   multiply and the `+0x54` store.
+///
+/// # Arguments
+/// * `this` - stream object (`r3`), same field layout as [`fn_8022dea0`].
+/// * `value` - `f1`, the starting value.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every instruction matches [`fn_8022dea0`], which was read from the
+/// same listing.
+pub unsafe fn fn_80230840(this: usize, value: f32) {
+    let source = read_u32(this + 0x48) as usize;
+    let count = if source == 0 {
+        0
+    } else {
+        let table = read_u32(source) as usize;
+        let method = read_u32(table + 0x34) as usize;
+        platform::call1(method, source as u32)
+    };
+    let step = read_f32(this + 0x28);
+    write_f32(this + 0x54, value - count as f32 * step);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80231220 - measure a run's height through 0x802322C0
+// ---------------------------------------------------------------------------
+
+/// Measures the vertical extent through the stream executor.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80231220`.
+/// - Address: `0x80231220`, extent `324` bytes, ending at the `bclr 20,0` at
+///   `0x80231360`; three zero words follow and the next body starts at
+///   `0x80231370`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: the same shape as `0x8022E880`, but the measure goes through
+///   `0x802322C0(copy, box, start, count)` instead of `0x8022F960`, and the
+///   result is again `box[3] - box[1]`.
+///
+/// # Arguments
+/// * `stream` - live 0x64-byte text-stream object (`r3`).
+/// * `start` - first character index (`r4`).
+/// * `count` - number of characters (`r5`).
+///
+/// # Returns
+/// `box[3] - box[1]`, the run's height.
+///
+/// # Confidence
+/// medium - the copy, seed, call and subtraction are literal; the executor
+/// role is the documented `0x802310D0`/`0x80230280` one.
+pub unsafe fn fn_80231220(stream: usize, start: u32, count: u32) -> f32 {
+    let seed = read_f32(P53_SDA2_TEXT_ZERO);
+    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
+    let base = snapshot.as_mut_ptr() as usize;
+    for offset in 0..0x64 {
+        write_u8(base + offset, read_u8(stream + offset));
+    }
+    let rect_ptr = rect.as_mut_ptr() as usize;
+    platform::in_frame(0x8023_22C0, || {
+        crate::resource::bres::fn_802322c0(base, rect_ptr, start, count as i32);
+    });
+    platform::call2(P53_RES_OBJECT_DISPOSE, base as u32, 0);
+    rect[3] - rect[1]
+}
+
+// ---------------------------------------------------------------------------
+// 0x80231370 - run the executor on a private stream copy
+// ---------------------------------------------------------------------------
+
+/// Runs the text executor against a private copy of a stream.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80231370`.
+/// - Address: `0x80231370`, extent `280` bytes, ending at the `bclr 20,0` at
+///   `0x80231484`; two zero words follow and the next body starts at
+///   `0x80231490`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: copies `[r3+0..0x60]` into the local record and calls
+///   `0x802322C0(copy, r4, r5, r6)` with the incoming argument registers
+///   unchanged, then disposes the copy; no value is returned.
+///
+/// # Arguments
+/// * `stream` - live 0x64-byte text-stream object (`r3`).
+/// * `rect` - caller's box (`r4`, forwarded).
+/// * `start`, `count` - forwarded run bounds (`r5`, `r6`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the copy, the pass-through registers and the dispose are literal;
+/// the argument roles follow [`fn_80231220`].
+pub unsafe fn fn_80231370(stream: usize, rect: usize, start: u32, count: u32) {
+    let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
+    let base = snapshot.as_mut_ptr() as usize;
+    for offset in 0..0x64 {
+        write_u8(base + offset, read_u8(stream + offset));
+    }
+    platform::in_frame(0x8023_22C0, || {
+        crate::resource::bres::fn_802322c0(base, rect, start, count as i32);
+    });
+    platform::call2(P53_RES_OBJECT_DISPOSE, base as u32, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80235F50 - create script queue A with an anonymous first record
+// ---------------------------------------------------------------------------
+
+/// Creates the queue-A script heap and its first record.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80235F50`.
+/// - Address: `0x80235F50`, extent `144` bytes, ending at the `bclr 20,0` at
+///   `0x80235FDC`; the next body starts at `0x80235FE0` (the ledgered
+///   `0x80235FE0`).
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: `0x801D4380(size, size2, 0)` creates the heap, its lock word is
+///   cleared, a 0x1C-byte record is allocated with 4-byte alignment, and the
+///   record becomes `{0, list at +0x04 (capacity 16), [source] at +0x10,
+///   small-data float at +0x14, byte 1 at +0x18}`; the heap and record go to
+///   `r13-0x49F0`/`r13-0x49EC`.
+///
+/// # Arguments
+/// * `size`, `size2` - the two heap sizes.
+/// * `source` - readable pointer; its first word is copied to record `+0x10`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every call, store and SDA slot is literal; the two size roles and
+/// the small-data float's meaning are not named by the binary.
+pub unsafe fn fn_80235f50(size: u32, size2: u32, source: usize) {
+    let heap = platform::call3(P53_HEAP_CREATE, size, size2, 0);
+    write_u32(P53_SCRIPT_HEAP_A, heap);
+    platform::call2(P53_HEAP_SET_LOCK, heap, 0);
+    let record = platform::call3(P53_HEAP_ALLOC, read_u32(P53_SCRIPT_HEAP_A), 0x1C, 4) as usize;
+    if record != 0 {
+        write_u32(record, 0);
+        write_u32(record + 0x10, read_u32(source));
+        write_f32(record + 0x14, read_f32(P53_SDA2_RECORD_WORD));
+        write_u8(record + 0x18, 1);
+        platform::call2(P53_LIST_INIT, (record + 4) as u32, 0x10);
+    }
+    write_u32(P53_SCRIPT_RECORD_A, record as u32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x802367E0 - release every queue-A script record
+// ---------------------------------------------------------------------------
+
+/// Unlinks and frees every record of a queue-A list, then re-initialises it.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802367E0`.
+/// - Address: `0x802367E0`, extent `152` bytes, ending at the `bclr 20,0` at
+///   `0x80236874`; two zero words follow and the next body starts at
+///   `0x80236880`. (The ledgered `0x80236880` is the queue-A executor.)
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: when the queue-A heap word is non-zero, walk `this+4` with
+///   `0x80228FF0`, unlink each node with `0x80228F80`, free it with
+///   `0x801D4710` on that heap, and afterwards re-initialise `this+4` with
+///   `0x80228DD0(.., 16)`.
+///
+/// # Arguments
+/// * `this` - record whose intrusive list head sits at `+0x04`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the guard, the two list calls, the free and the re-init are literal.
+pub unsafe fn fn_802367e0(this: usize) {
+    let list = (this + 4) as u32;
+    if read_u32(P53_SCRIPT_HEAP_A) != 0 {
+        let mut node = platform::call2(P53_LIST_NEXT, list, 0) as usize;
+        while node != 0 {
+            let next = platform::call2(P53_LIST_NEXT, list, node as u32) as usize;
+            platform::call2(P53_LIST_REMOVE, list, node as u32);
+            platform::call2(P53_HEAP_FREE, read_u32(P53_SCRIPT_HEAP_A), node as u32);
+            node = next;
+        }
+    }
+    platform::call2(P53_LIST_INIT, list, 0x10);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80236CE0 - create script queue B with an anonymous first record
+// ---------------------------------------------------------------------------
+
+/// Creates the queue-B script heap and its first record.
+///
+/// The queue-B twin of [`fn_80235f50`]: same stores, with the heap at
+/// `r13-0x49E8` and the record at `r13-0x49E4`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80236CE0`.
+/// - Address: `0x80236CE0`, extent `144` bytes, ending at the `bclr 20,0` at
+///   `0x80236D6C`; the next body starts immediately at `0x80236D70` (the
+///   ledgered `0x80236D70`).
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: identical to `0x80235F50` except the two global slots.
+///
+/// # Arguments
+/// * `size`, `size2` - the two heap sizes.
+/// * `source` - readable pointer; its first word is copied to record `+0x10`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the instruction sequence is the queue-A twin; the SDA slots are
+/// read from the listing.
+pub unsafe fn fn_80236ce0(size: u32, size2: u32, source: usize) {
+    let heap = platform::call3(P53_HEAP_CREATE, size, size2, 0);
+    write_u32(P53_SCRIPT_HEAP_B, heap);
+    platform::call2(P53_HEAP_SET_LOCK, heap, 0);
+    let record = platform::call3(P53_HEAP_ALLOC, read_u32(P53_SCRIPT_HEAP_B), 0x1C, 4) as usize;
+    if record != 0 {
+        write_u32(record, 0);
+        write_u32(record + 0x10, read_u32(source));
+        write_f32(record + 0x14, read_f32(P53_SDA2_RECORD_WORD));
+        write_u8(record + 0x18, 1);
+        platform::call2(P53_LIST_INIT, (record + 4) as u32, 0x10);
+    }
+    write_u32(P53_SCRIPT_RECORD_B, record as u32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80237570 - release every queue-B script record
+// ---------------------------------------------------------------------------
+
+/// Unlinks and frees every record of a queue-B list, then re-initialises it.
+///
+/// The queue-B twin of [`fn_802367e0`]: same walk, with the free going to
+/// `r13-0x49E8`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80237570`.
+/// - Address: `0x80237570`, extent `152` bytes, ending at the `bclr 20,0` at
+///   `0x80237604`; two zero words follow and the next body starts at
+///   `0x80237610`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
+/// - Observed: the same guard/list walk/free/re-init as `0x802367E0`, with the
+///   heap word at `r13-0x49E8`.
+///
+/// # Arguments
+/// * `this` - record whose intrusive list head sits at `+0x04`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the body is the queue-B twin of the queue-A release.
+pub unsafe fn fn_80237570(this: usize) {
+    let list = (this + 4) as u32;
+    if read_u32(P53_SCRIPT_HEAP_B) != 0 {
+        let mut node = platform::call2(P53_LIST_NEXT, list, 0) as usize;
+        while node != 0 {
+            let next = platform::call2(P53_LIST_NEXT, list, node as u32) as usize;
+            platform::call2(P53_LIST_REMOVE, list, node as u32);
+            platform::call2(P53_HEAP_FREE, read_u32(P53_SCRIPT_HEAP_B), node as u32);
+            node = next;
+        }
+    }
+    platform::call2(P53_LIST_INIT, list, 0x10);
+}
+
+// ===========================================================================
+// Lane P52: the thirteen state handlers tail-called by the two RFCOMM
+// dispatchers. Each has its own prologue and is reached only by a `b` from the
+// dispatcher (or a data word pointing at that `b`), so it never appears in
+// `functions.tsv`; the dispatcher bodies in `runtime::bt` implement the same
+// states inline. These staging bodies keep the register-level split.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 0x8021AB38 - mux state 0, idle
+// ---------------------------------------------------------------------------
+
+/// Handles one event in RFCOMM mux state `0` (idle).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021AB38`.
+/// - Address: `0x8021AB38`, extent `532` bytes, ending at the `bclr 20,0` at
+///   `0x8021AD48`.
+/// - Table: slot `0` of `0x8034BD98` (the word at `0x8034BD98` is
+///   `0x8021AB18`, a `b` to this body); no data word names `0x8021AB38`.
+/// - Observed: trace log when `+0x414(0x803D5428) >= 4`; event `6` sets MTU
+///   `0x29A`, calls `0x802128A0(3,chan+0x62)`, stores the CID at `+0x68` and
+///   either reports failure or calls `0x8021AAD8(chan,cid)` and enters state
+///   `1`; event `10` sends the `0x3C`-byte config block through `0x80212C64`;
+///   events `3`/`4` close through `0x8021CF64`; `7`/`9`/`0x0B`/`0x0C` log the
+///   error state; other events log the ignored state.
+///
+/// # Arguments
+/// * `chan` - multiplexer block (r3).
+/// * `event` - mux event id (r4).
+/// * `frame` - event payload or 0 (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every guard, state byte and callee is literal; the field meanings
+/// follow `runtime::bt::fn_8021aaf4`, which implements the same state inline.
+pub unsafe fn fn_8021ab38(chan: usize, event: u32, frame: usize) {
+    let trace = read_u8(0x803D_583C);
+    if trace >= 4 {
+        platform::call3(0x801F_9D30, 0x0009_0003, 0x8034_BDB4, event);
+    }
+    match event {
+        1 | 2 => {}
+        3 => {
+            platform::call3(0x8021_CF64, chan as u32, 0, 1);
+        }
+        4 => {
+            platform::call3(0x8021_CF64, chan as u32, 0, 0);
+        }
+        6 => {
+            write_u16(chan + 0x6A, 0x029A);
+            let new_cid =
+                (platform::call2(0x8021_28A0, 3, (chan + 0x62) as u32) & 0xFFFF) as u16;
+            write_u16(chan + 0x68, new_cid);
+            if new_cid == 0 {
+                platform::call2(0x8021_87EC, chan as u32, 1);
+            } else {
+                platform::call2(0x8021_AAD8, chan as u32, new_cid as u32);
+                write_u8(chan + 0x6C, 1);
+            }
+        }
+        7 | 9 | 0x0B | 0x0C => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_BDD4,
+                    read_u8(chan + 0x6C) as u32,
+                    event,
+                );
+            }
+        }
+        10 => {
+            let role = read_u8(frame) as u32;
+            let cid = read_u16(chan + 0x68) as u32;
+            if read_u8(chan + 0x6D) != 0 {
+                platform::call5(0x8021_2AD4, (chan + 0x62) as u32, role, cid, 1, 0);
+            } else {
+                platform::call2(0x8021_E6B0, chan as u32, 0x78);
+                platform::call5(0x8021_2AD4, (chan + 0x62) as u32, role, cid, 0, 0);
+                if trace >= 4 {
+                    platform::call2(0x801F_9D10, 0x0009_0003, 0x8034_BDF0);
+                }
+                let mut config = crate::platform::GuestLocal::new([0u8; 0x3C]);
+                let base = config.as_mut_ptr() as usize;
+                write_u8(base + 2, 1);
+                write_u16(base + 4, 0x069B);
+                write_u8(base + 0x20, 0);
+                write_u8(base + 0x0E, 0);
+                platform::call2(0x8021_2C64, cid, base as u32);
+                write_u8(chan + 0x6C, 2);
+            }
+        }
+        _ => {
+            if trace >= 4 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0003,
+                    0x8034_BE08,
+                    event,
+                    read_u8(chan + 0x6C) as u32,
+                );
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021AD4C - mux state 1, wait for connection confirm
+// ---------------------------------------------------------------------------
+
+/// Handles one event in RFCOMM mux state `1` (wait-conn-cnf).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021AD4C`.
+/// - Address: `0x8021AD4C`, extent `444` bytes, ending at the `bclr 20,0` at
+///   `0x8021AF04`.
+/// - Table: slot `1` of `0x8034BD98` (word `0x8021AB1C`, a `b` to this body).
+/// - Observed: trace log when `>= 4`; event `9` with a zero frame status
+///   enters state `2` and sends the config block through `0x80212C64`, a
+///   non-zero status clears the state and calls `0x802187EC(chan,status)`;
+///   event `5` clears state, calls `0x80212DEC(cid)` and `0x802194F4(chan)`;
+///   event `0x0E` clears state and calls `0x802194F4(chan)`; event `6` logs the
+///   error state; everything else logs the ignored state.
+///
+/// # Arguments
+/// * `chan` - multiplexer block (r3).
+/// * `event` - mux event id (r4).
+/// * `frame` - event payload (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the compare tree, both state writes and every callee are literal;
+/// the config block is the same `0x3C`-byte block as state 0.
+pub unsafe fn fn_8021ad4c(chan: usize, event: u32, frame: usize) {
+    let trace = read_u8(0x803D_583C);
+    if trace >= 4 {
+        platform::call3(0x801F_9D30, 0x0009_0003, 0x8034_BE64, event);
+    }
+    match event {
+        9 => {
+            let status = read_u16(frame);
+            if status != 0 {
+                write_u8(chan + 0x6C, 0);
+                platform::call2(0x8021_87EC, chan as u32, status as u32);
+            } else {
+                write_u8(chan + 0x6C, 2);
+                if trace >= 4 {
+                    platform::call2(0x801F_9D10, 0x0009_0003, 0x8034_BDF0);
+                }
+                let mut config = crate::platform::GuestLocal::new([0u8; 0x3C]);
+                let base = config.as_mut_ptr() as usize;
+                write_u8(base + 2, 1);
+                write_u16(base + 4, 0x069B);
+                write_u8(base + 0x20, 0);
+                write_u8(base + 0x0E, 0);
+                platform::call2(0x8021_2C64, read_u16(chan + 0x68) as u32, base as u32);
+            }
+        }
+        6 => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_BDD4,
+                    read_u8(chan + 0x6C) as u32,
+                    event,
+                );
+            }
+        }
+        5 => {
+            write_u8(chan + 0x6C, 0);
+            platform::call1(0x8021_2DEC, read_u16(chan + 0x68) as u32);
+            platform::call1(0x8021_94F4, chan as u32);
+        }
+        0x0E => {
+            write_u8(chan + 0x6C, 0);
+            platform::call1(0x8021_94F4, chan as u32);
+        }
+        _ => {
+            if trace >= 4 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0003,
+                    0x8034_BE08,
+                    event,
+                    read_u8(chan + 0x6C) as u32,
+                );
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021AF08 - mux state 2, configure
+// ---------------------------------------------------------------------------
+
+/// Handles one event in RFCOMM mux state `2` (configure).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021AF08`.
+/// - Address: `0x8021AF08`, extent `296` bytes, ending at the `bclr 20,0` at
+///   `0x8021B02C`.
+/// - Table: slot `2` of `0x8034BD98` (word `0x8021AB20`, a `b` to this body).
+/// - Observed: trace log when `>= 4`; event `0x0B` forwards to `0x8021B554`,
+///   `0x0C` to `0x8021B648`; event `0x0E` clears state and calls
+///   `0x802194F4(chan)`; events `6`/`9` log the error state; all others log the
+///   ignored state.
+///
+/// # Arguments
+/// * `chan` - multiplexer block (r3).
+/// * `event` - mux event id (r4).
+/// * `frame` - event payload (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the jump-table bounds, the two forwarded calls and both logs are
+/// literal.
+pub unsafe fn fn_8021af08(chan: usize, event: u32, frame: usize) {
+    let trace = read_u8(0x803D_583C);
+    if trace >= 4 {
+        platform::call3(0x801F_9D30, 0x0009_0003, 0x8034_BE8C, event);
+    }
+    match event {
+        6 | 9 => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_BDD4,
+                    read_u8(chan + 0x6C) as u32,
+                    event,
+                );
+            }
+        }
+        0x0B => {
+            platform::call2(0x8021_B554, chan as u32, frame as u32);
+        }
+        0x0C => {
+            platform::call2(0x8021_B648, chan as u32, frame as u32);
+        }
+        0x0E => {
+            write_u8(chan + 0x6C, 0);
+            platform::call1(0x8021_94F4, chan as u32);
+        }
+        _ => {
+            if trace >= 4 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0003,
+                    0x8034_BE08,
+                    event,
+                    read_u8(chan + 0x6C) as u32,
+                );
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021B030 - mux state 3, SABME wait
+// ---------------------------------------------------------------------------
+
+/// Handles one event in RFCOMM mux state `3` (SABME wait).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021B030`.
+/// - Address: `0x8021B030`, extent `372` bytes, ending at the `bclr 20,0` at
+///   `0x8021B1A0`.
+/// - Table: slot `3` of `0x8034BD98` (word `0x8021AB24`, a `b` to this body).
+/// - Observed: trace log when `>= 4`; event `1` stops the timer, enters state
+///   `5`, sets `+0x71` and reports `0`; events `2`/`5` clear state, release the
+///   CID through `0x80212DEC` and report `1`; `0x0B`/`0x0C` forward to
+///   `0x8021B554`/`0x8021B648`; `0x0E` clears state and calls `0x802194F4`;
+///   `6`/`9` log the error state; others log the ignored state.
+///
+/// # Arguments
+/// * `chan` - multiplexer block (r3).
+/// * `event` - mux event id (r4).
+/// * `frame` - event payload (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every event id, state byte and callee is literal.
+pub unsafe fn fn_8021b030(chan: usize, event: u32, frame: usize) {
+    let trace = read_u8(0x803D_583C);
+    if trace >= 4 {
+        platform::call3(0x801F_9D30, 0x0009_0003, 0x8034_BED4, event);
+    }
+    match event {
+        1 => {
+            platform::call1(0x8021_E724, chan as u32);
+            write_u8(chan + 0x6C, 5);
+            write_u8(chan + 0x71, 1);
+            platform::call2(0x8021_87EC, chan as u32, 0);
+        }
+        2 | 5 => {
+            if event == 2 {
+                platform::call1(0x8021_E724, chan as u32);
+            }
+            write_u8(chan + 0x6C, 0);
+            platform::call1(0x8021_2DEC, read_u16(chan + 0x68) as u32);
+            platform::call2(0x8021_87EC, chan as u32, 1);
+        }
+        6 | 9 => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_BDD4,
+                    read_u8(chan + 0x6C) as u32,
+                    event,
+                );
+            }
+        }
+        0x0B => {
+            platform::call2(0x8021_B554, chan as u32, frame as u32);
+        }
+        0x0C => {
+            platform::call2(0x8021_B648, chan as u32, frame as u32);
+        }
+        0x0E => {
+            write_u8(chan + 0x6C, 0);
+            platform::call1(0x8021_94F4, chan as u32);
+        }
+        _ => {
+            if trace >= 4 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0003,
+                    0x8034_BE08,
+                    event,
+                    read_u8(chan + 0x6C) as u32,
+                );
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021B1A4 - mux state 4, wait for SABME
+// ---------------------------------------------------------------------------
+
+/// Handles one event in RFCOMM mux state `4` (wait-sabme).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021B1A4`.
+/// - Address: `0x8021B1A4`, extent `288` bytes, ending at the `bclr 20,0` at
+///   `0x8021B2C0`.
+/// - Table: slot `4` of `0x8034BD98` (word `0x8021AB28`, a `b` to this body).
+/// - Observed: trace log when `>= 4`; event `7` with a zero first frame
+///   halfword opens the DLC through `0x8021CEB4`, enters state `5` and sets
+///   `+0x71`, otherwise closes through `0x8021CF64(chan,0,1)`; event `0`
+///   calls `0x8021894C(chan)`; event `0x0E` clears state and calls
+///   `0x802194F4(chan)`; everything else logs the ignored state.
+///
+/// # Arguments
+/// * `chan` - multiplexer block (r3).
+/// * `event` - mux event id (r4).
+/// * `frame` - event payload (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the compare tree and all four paths are literal.
+pub unsafe fn fn_8021b1a4(chan: usize, event: u32, frame: usize) {
+    let trace = read_u8(0x803D_583C);
+    if trace >= 4 {
+        platform::call3(0x801F_9D30, 0x0009_0003, 0x8034_BF34, event);
+    }
+    match event {
+        7 => {
+            if read_u16(frame) == 0 {
+                platform::call2(0x8021_CEB4, chan as u32, 0);
+                write_u8(chan + 0x6C, 5);
+                write_u8(chan + 0x71, 1);
+            } else {
+                platform::call3(0x8021_CF64, chan as u32, 0, 1);
+            }
+        }
+        0 => {
+            platform::call1(0x8021_894C, chan as u32);
+        }
+        0x0E => {
+            write_u8(chan + 0x6C, 0);
+            platform::call1(0x8021_94F4, chan as u32);
+        }
+        _ => {
+            if trace >= 4 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0003,
+                    0x8034_BE08,
+                    event,
+                    read_u8(chan + 0x6C) as u32,
+                );
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021B2C4 - mux state 5, connected
+// ---------------------------------------------------------------------------
+
+/// Handles one event in RFCOMM mux state `5` (connected).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021B2C4`.
+/// - Address: `0x8021B2C4`, extent `280` bytes, ending at the `bclr 20,0` at
+///   `0x8021B3D8`.
+/// - Table: slot `5` of `0x8034BD98` (word `0x8021AB2C`, a `b` to this body).
+/// - Observed: trace log when `>= 4`; event `3` closes the DLC through
+///   `0x8021CEB4`, releases the CID when `+0x6D` is set, then calls
+///   `0x802194F4`; events `5`/`8` arm the `3`-tick timer through
+///   `0x8021E6B0`, enter state `6` and call `0x8021D028(chan,0)`; `0x0E`
+///   clears state and calls `0x802194F4`; other events log the ignored state.
+///
+/// # Arguments
+/// * `chan` - multiplexer block (r3).
+/// * `event` - mux event id (r4).
+/// * `frame` - event payload (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the jump-table bounds and all three paths are literal.
+pub unsafe fn fn_8021b2c4(chan: usize, event: u32, frame: usize) {
+    let trace = read_u8(0x803D_583C);
+    if trace >= 4 {
+        platform::call3(0x801F_9D30, 0x0009_0003, 0x8034_BF58, event);
+    }
+    match event {
+        3 => {
+            platform::call2(0x8021_CEB4, chan as u32, 0);
+            if read_u8(chan + 0x6D) != 0 {
+                platform::call1(0x8021_2DEC, read_u16(chan + 0x68) as u32);
+            }
+            platform::call1(0x8021_94F4, chan as u32);
+        }
+        5 | 8 => {
+            platform::call2(0x8021_E6B0, chan as u32, 3);
+            write_u8(chan + 0x6C, 6);
+            platform::call2(0x8021_D028, chan as u32, 0);
+        }
+        0x0E => {
+            write_u8(chan + 0x6C, 0);
+            platform::call1(0x8021_94F4, chan as u32);
+        }
+        _ => {
+            if trace >= 4 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0003,
+                    0x8034_BE08,
+                    event,
+                    read_u8(chan + 0x6C) as u32,
+                );
+            }
+        }
+    }
+    let _ = frame;
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021B3DC - mux state 6, disconnect wait
+// ---------------------------------------------------------------------------
+
+/// Handles one event in RFCOMM mux state `6` (disconnect wait).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021B3DC`.
+/// - Address: `0x8021B3DC`, extent `376` bytes, ending at the `bclr 20,0` at
+///   `0x8021B550`.
+/// - Table: slot `6` of `0x8034BD98` (word `0x8021AB30`, a `b` to this body).
+/// - Observed: trace log when `>= 4`; events `1`/`2`/`5` release the CID and
+///   either restart the port through `0x8021E628` or, when `+0x70` is set,
+///   allocate a new CID with `0x802128A0(3,chan+0x62)`, report failure or
+///   reseat the DLC, clear `+0x70`/`+0x6E`/`+0x6F` and enter state `1`; event
+///   `3` closes through `0x8021CEB4`; event `4` frees the packet and calls
+///   `0x8021CF64(chan,0,0)`; event `6` sets `+0x70`; event `8` is empty;
+///   `0x0E` clears state and calls `0x802194F4`; others log the ignored state.
+///
+/// # Arguments
+/// * `chan` - multiplexer block (r3).
+/// * `event` - mux event id (r4).
+/// * `frame` - event payload (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - all paths are literal; the `+0x70` reseat branch follows the
+/// already-translated `runtime::bt::fn_8021aaf4` state 6.
+pub unsafe fn fn_8021b3dc(chan: usize, event: u32, frame: usize) {
+    let trace = read_u8(0x803D_583C);
+    if trace >= 4 {
+        platform::call3(0x801F_9D30, 0x0009_0003, 0x8034_BFAC, event);
+    }
+    match event {
+        1 | 2 | 5 => {
+            platform::call1(0x8021_2DEC, read_u16(chan + 0x68) as u32);
+            if read_u8(chan + 0x70) == 0 {
+                platform::call1(0x8021_E628, chan as u32);
+            } else {
+                let new_cid =
+                    (platform::call2(0x8021_28A0, 3, (chan + 0x62) as u32) & 0xFFFF) as u16;
+                write_u16(chan + 0x68, new_cid);
+                if new_cid == 0 {
+                    platform::call2(0x8021_87EC, chan as u32, 1);
+                } else {
+                    platform::call2(0x8021_AAD8, chan as u32, new_cid as u32);
+                    write_u8(chan + 0x70, 0);
+                    write_u8(chan + 0x6E, 0);
+                    write_u8(chan + 0x6F, 0);
+                    write_u8(chan + 0x6C, 1);
+                }
+            }
+        }
+        3 => {
+            platform::call2(0x8021_CEB4, chan as u32, 0);
+        }
+        4 => {
+            platform::call1(0x801F_7240, frame as u32);
+            platform::call3(0x8021_CF64, chan as u32, 0, 0);
+        }
+        6 => write_u8(chan + 0x70, 1),
+        8 => {}
+        0x0E => {
+            write_u8(chan + 0x6C, 0);
+            platform::call1(0x8021_94F4, chan as u32);
+        }
+        _ => {
+            if trace >= 4 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0003,
+                    0x8034_BE08,
+                    event,
+                    read_u8(chan + 0x6C) as u32,
+                );
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021B7C8 - port state 0, closed
+// ---------------------------------------------------------------------------
+
+/// Handles one event for an RFCOMM port in state `0` (closed).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021B7C8`.
+/// - Address: `0x8021B7C8`, extent `372` bytes, ending at the `bclr 20,0` at
+///   `0x8021B938`.
+/// - Table: reached by the `b 0x8021B7C8` at `0x8021B7AC` (state-0 arm of
+///   `0x8021B738`); its own event arms are the jump table at `0x8034C0A8`.
+/// - Observed: events `0`/`9` open the DLC with originator `0`/`1` and enter
+///   state `3`/`2` through `0x802085C0(chan+0x62,3,orig,3,dlci>>1,0x8022E954,
+///   port)`; event `4`/`0x0E` free the packet; `3` closes through
+///   `0x8021CF64(chan,dlci,0)`; `2` calls `0x8021E9A8(port)`; `5` calls
+///   `0x80219594(chan)` and logs the error state; `1`/`0x0D` return; other
+///   events log the ignored state.
+///
+/// # Arguments
+/// * `port` - RFCOMM DLC/port block (r3).
+/// * `event` - port event id (r4).
+/// * `packet` - event payload or 0 (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the open path and every event arm are literal; field roles follow
+/// `runtime::bt::fn_8021b738` state 0.
+pub unsafe fn fn_8021b7c8(port: usize, event: u32, packet: u32) {
+    let trace = read_u8(0x803D_583C);
+    let open = |originator: u32, state: u32| {
+        let dlci = read_u8(port + 0x0D) as u32;
+        write_u8(port + 0x68, state as u8);
+        let chan = read_u32(port + 0x6C);
+        platform::call7(
+            0x8020_85C0,
+            chan.wrapping_add(0x62),
+            3,
+            originator,
+            3,
+            dlci >> 1,
+            0x8022_E954,
+            port as u32,
+        );
+    };
+    match event {
+        0 => open(0, 3),
+        9 => open(1, 2),
+        1 => {}
+        2 => {
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        3 => {
+            let chan = read_u32(port + 0x6C);
+            platform::call3(
+                0x8021_CF64,
+                chan,
+                read_u8(port + 0x0D) as u32,
+                0,
+            );
+        }
+        4 => {
+            platform::call1(0x801F_7240, packet);
+            let chan = read_u32(port + 0x6C);
+            platform::call3(0x8021_CF64, chan, read_u8(port + 0x0D) as u32, 0);
+        }
+        5 => {
+            let chan = read_u32(port + 0x6C);
+            platform::call1(0x8021_9594, chan);
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_C064,
+                    read_u8(port + 0x68) as u32,
+                    event,
+                );
+            }
+        }
+        0x0D => {}
+        0x0E => {
+            platform::call1(0x801F_7240, packet);
+            if trace >= 2 {
+                platform::call3(0x801F_9D30, 0x0009_0001, 0x8034_C084, event);
+            }
+        }
+        _ => {
+            if trace >= 2 {
+                platform::call3(0x801F_9D30, 0x0009_0001, 0x8034_C084, event);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021B93C - port state 1, wait for SABME confirmation
+// ---------------------------------------------------------------------------
+
+/// Handles one event for an RFCOMM port in state `1` (orig-wait-sec).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021B93C`.
+/// - Address: `0x8021B93C`, extent `412` bytes, ending at the `bclr 20,0` at
+///   `0x8021BAD4`.
+/// - Table: reached by `b 0x8021B93C` at `0x8021B7B0`; event arms are the
+///   table at `0x8034C110`.
+/// - Observed: event `1` stops the timer and enters state `4` after sending
+///   through `0x80218DDC`; `2`/`3` send/retry and call `0x8021E9A8`; `0`/`3`
+///   also call `0x8021CEB4`; `4` frees the packet; `0x0C` stops the timer,
+///   releases the DLC, clears `+0x69` and enters state `5`; `9`/`0x0B` log the
+///   error state; `0x0E` frees the packet and logs the ignored state.
+///
+/// # Arguments
+/// * `port` - RFCOMM DLC/port block (r3).
+/// * `event` - port event id (r4).
+/// * `packet` - event payload or 0 (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the table bounds, every callee and all state writes are literal.
+pub unsafe fn fn_8021b93c(port: usize, event: u32, packet: u32) {
+    let trace = read_u8(0x803D_583C);
+    let dlci = read_u8(port + 0x0D) as u32;
+    let chan = read_u32(port + 0x6C);
+    let mtu = read_u16(chan.wrapping_add(0x6A) as usize) as u32;
+    match event {
+        0 => {
+            platform::call2(0x8021_CEB4, chan, dlci);
+        }
+        1 => {
+            platform::call1(0x8021_E7FC, port as u32);
+            write_u8(port + 0x68, 4);
+            platform::call4(0x8021_8DDC, chan, dlci, mtu, 0);
+        }
+        2 => {
+            platform::call4(0x8021_8DDC, chan, dlci, mtu, 1);
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        3 => {
+            platform::call2(0x8021_CEB4, chan, dlci);
+            platform::call4(0x8021_8DDC, chan, dlci, mtu, 1);
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        4 => {
+            platform::call1(0x801F_7240, packet);
+        }
+        5 => {
+            write_u8(port + 0x68, 0);
+            platform::call4(0x8021_8DDC, chan, dlci, mtu, 1);
+        }
+        9 | 0x0B => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_C064,
+                    read_u8(port + 0x68) as u32,
+                    event,
+                );
+            }
+        }
+        0x0C => {
+            platform::call2(0x8021_E77C, port as u32, 3);
+            platform::call2(0x8021_D028, chan, dlci);
+            write_u8(port + 0x69, 0);
+            write_u8(port + 0x68, 5);
+        }
+        0x0D => {
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        0x0E => {
+            platform::call1(0x801F_7240, packet);
+            if trace >= 2 {
+                platform::call3(0x801F_9D30, 0x0009_0001, 0x8034_C0E4, event);
+            }
+        }
+        _ => {
+            if trace >= 2 {
+                platform::call3(0x801F_9D30, 0x0009_0001, 0x8034_C0E4, event);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021BAD8 - port state 3, terminate wait
+// ---------------------------------------------------------------------------
+
+/// Handles one event for an RFCOMM port in state `3` (term-wait-sec).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021BAD8`.
+/// - Address: `0x8021BAD8`, extent `444` bytes, ending at the `bclr 20,0` at
+///   `0x8021BC90`.
+/// - Table: reached by `b 0x8021BAD8` at `0x8021B7B8`; event arms are the
+///   table at `0x8034C1A8`.
+/// - Observed: event `3` clears the address block, state and DLC through
+///   `0x802089E4`/`0x8021CEB4`/`0x8021948C`; `4` frees the packet; `0x0B`
+///   either closes (`frame[0]` non-zero) or reopens to state `4`; `0x0F`
+///   either sends through `0x80218C9C` or closes and calls `0x80219A54(port,
+///   0x0F)`; `0x0C` logs the error state; `0x0D` calls `0x8021E9A8`; `0x0E`
+///   logs and frees; others log the ignored state.
+///
+/// # Arguments
+/// * `port` - RFCOMM DLC/port block (r3).
+/// * `event` - port event id (r4).
+/// * `packet` - event payload or 0 (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - all arms and bounds are literal; the `0x0B`/`0x0F` frame tests are
+/// the ones `runtime::bt::fn_8021b738` state 3 already documents.
+pub unsafe fn fn_8021bad8(port: usize, event: u32, packet: u32) {
+    let trace = read_u8(0x803D_583C);
+    let dlci = read_u8(port + 0x0D) as u32;
+    let chan = read_u32(port + 0x6C);
+    let mtu = read_u16(chan.wrapping_add(0x6A) as usize) as u32;
+    match event {
+        0 => {}
+        3 => {
+            platform::call1(0x8020_89E4, chan.wrapping_add(0x62));
+            write_u8(port + 0x68, 0);
+            platform::call2(0x8021_CEB4, chan, dlci);
+            platform::call2(0x8021_948C, chan, dlci);
+        }
+        4 => {
+            platform::call1(0x801F_7240, packet);
+        }
+        9 | 0x0C => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_C064,
+                    read_u8(port + 0x68) as u32,
+                    event,
+                );
+            }
+        }
+        0x0B => {
+            if read_u8(packet as usize) == 0 {
+                platform::call2(0x8021_CEB4, chan, dlci);
+                write_u8(port + 0x68, 4);
+            } else if chan != 0 {
+                platform::call3(0x8021_CF64, chan, dlci, 1);
+            }
+        }
+        0x0D => {
+            platform::call1(0x8020_89E4, chan.wrapping_add(0x62));
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        0x0E => {
+            if trace >= 1 {
+                platform::call2(0x801F_9D10, 0x0009_0001, 0x8034_C14C);
+            }
+            platform::call1(0x801F_7240, packet);
+        }
+        0x0F => {
+            if read_u8(packet as usize) == 0 {
+                platform::call3(0x8021_8C9C, chan, dlci, mtu);
+            } else if chan != 0 {
+                platform::call3(0x8021_CF64, chan, dlci, 1);
+                platform::call2(0x8021_9A54, port as u32, 0x0F);
+            }
+        }
+        _ => {
+            if trace >= 2 {
+                platform::call3(0x801F_9D30, 0x0009_0001, 0x8034_C178, event);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021BC94 - port state 2, SABME wait for UA
+// ---------------------------------------------------------------------------
+
+/// Handles one event for an RFCOMM port in state `2` (sabme-wait-ua).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021BC94`.
+/// - Address: `0x8021BC94`, extent `336` bytes, ending at the `bclr 20,0` at
+///   `0x8021BDE0`.
+/// - Table: reached by `b 0x8021BC94` at `0x8021B7B4`; event arms are the
+///   table at `0x8034C248`.
+/// - Observed: `0`/`9` log the error state; `4` frees the packet; `0x0C`
+///   releases the address block through `0x802089E4` then calls
+///   `0x8021E9A8`; `0x0E` logs and frees; `0x0F` with a zero first packet byte
+///   closes the DLC and enters state `1`, otherwise sends `0x70` through
+///   `0x80218DDC`; other events log the ignored state.
+///
+/// # Arguments
+/// * `port` - RFCOMM DLC/port block (r3).
+/// * `event` - port event id (r4).
+/// * `packet` - event payload or 0 (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both `0x0F` branches, the state write and the callees are literal.
+pub unsafe fn fn_8021bc94(port: usize, event: u32, packet: u32) {
+    let trace = read_u8(0x803D_583C);
+    let dlci = read_u8(port + 0x0D) as u32;
+    let chan = read_u32(port + 0x6C);
+    match event {
+        0 | 9 => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_C064,
+                    read_u8(port + 0x68) as u32,
+                    event,
+                );
+            }
+        }
+        4 => {
+            platform::call1(0x801F_7240, packet);
+        }
+        0x0C => {
+            platform::call1(0x8020_89E4, chan.wrapping_add(0x62));
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        0x0E => {
+            if trace >= 1 {
+                platform::call2(0x801F_9D10, 0x0009_0001, 0x8034_C1E8);
+            }
+            platform::call1(0x801F_7240, packet);
+        }
+        0x0F => {
+            if read_u8(packet as usize) == 0 {
+                platform::call2(0x8021_CE04, chan, dlci);
+                platform::call2(0x8021_E77C, port as u32, 0x3C);
+                write_u8(port + 0x68, 1);
+            } else {
+                platform::call4(0x8021_8DDC, chan, dlci, 0, 0x70);
+                platform::call1(0x8021_E9A8, port as u32);
+            }
+        }
+        _ => {
+            if trace >= 2 {
+                platform::call3(0x801F_9D30, 0x0009_0001, 0x8034_C218, event);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021BDE4 - port state 4, opened
+// ---------------------------------------------------------------------------
+
+/// Handles one event for an RFCOMM port in state `4` (opened).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021BDE4`.
+/// - Address: `0x8021BDE4`, extent `492` bytes, ending at the `bclr 20,0` at
+///   `0x8021BFCC`.
+/// - Table: reached by `b 0x8021BDE4` at `0x8021B7BC`; event arms are the
+///   table at `0x8034C2AC`.
+/// - Observed: `0`/`3` close through `0x8021CEB4` (`3` also calls
+///   `0x8021948C` after clearing state); `2` calls `0x8021948C` then
+///   `0x8021E9A8`; `4` sends the packet through `0x8021962C`; `5` calls
+///   `0x80219594` and logs the error state; `0x0C` stops the timer, releases
+///   the DLC, clears `+0x69` and enters state `5`; `0x0D` calls `0x8021E9A8`;
+///   `0x0E` updates the credit grant in the packet and calls `0x8021D0D8`
+///   plus `0x8021EB8C`; other events log the ignored state.
+///
+/// # Arguments
+/// * `port` - RFCOMM DLC/port block (r3).
+/// * `event` - port event id (r4).
+/// * `packet` - event payload or 0 (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - all arms are literal; the credit arithmetic is the same
+/// `+0x9A`/`+0x9C` pair documented for `runtime::bt::fn_8021b738` state 4.
+pub unsafe fn fn_8021bde4(port: usize, event: u32, packet: u32) {
+    let trace = read_u8(0x803D_583C);
+    let dlci = read_u8(port + 0x0D) as u32;
+    let chan = read_u32(port + 0x6C);
+    match event {
+        0 => {
+            platform::call2(0x8021_CEB4, chan, dlci);
+        }
+        1 => {}
+        2 => {
+            platform::call2(0x8021_948C, chan, dlci);
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        3 => {
+            write_u8(port + 0x68, 0);
+            platform::call2(0x8021_CEB4, chan, dlci);
+            platform::call2(0x8021_948C, chan, dlci);
+        }
+        4 => {
+            platform::call3(0x8021_962C, chan, dlci, packet);
+        }
+        5 => {
+            platform::call1(0x8021_9594, chan);
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_C064,
+                    read_u8(port + 0x68) as u32,
+                    event,
+                );
+            }
+        }
+        9 => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_C064,
+                    read_u8(port + 0x68) as u32,
+                    event,
+                );
+            }
+        }
+        0x0C => {
+            platform::call2(0x8021_E77C, port as u32, 3);
+            platform::call2(0x8021_D028, chan, dlci);
+            write_u8(port + 0x69, 0);
+            write_u8(port + 0x68, 5);
+        }
+        0x0D => {
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        0x0E => {
+            let mut grant = 0u16;
+            if read_u8(chan.wrapping_add(0x72) as usize) == 2
+                && (read_u16(packet as usize + 2) as u32) < read_u16(port + 0x14) as u32
+                && read_u8(port + 0x3D) == 0
+            {
+                let lo = read_u16(port + 0x9A);
+                let hi = read_u16(port + 0x9C);
+                if (hi as u32) > (lo as u32) {
+                    grant = hi.wrapping_sub(lo) & 0xFF;
+                    write_u16(port + 0x9A, hi);
+                }
+            }
+            write_u16(packet as usize + 6, grant);
+            platform::call3(0x8021_D0D8, chan, dlci, packet);
+            platform::call1(0x8021_EB8C, port as u32);
+        }
+        _ => {
+            if trace >= 2 {
+                platform::call3(0x801F_9D30, 0x0009_0001, 0x8034_C288, event);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8021BFD0 - port state 5, disconnect wait for UA
+// ---------------------------------------------------------------------------
+
+/// Handles one event for an RFCOMM port in state `5` (disc-wait-ua).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021BFD0`.
+/// - Address: `0x8021BFD0`, extent `284` bytes, ending at the `bclr 20,0` at
+///   `0x8021C0E8`.
+/// - Table: reached by `b 0x8021BFD0` at `0x8021B7C0`; event arms are the
+///   table at `0x8034C314`.
+/// - Observed: `0`/`3` close through `0x8021CF64(chan,dlci,1)`; `1` sets
+///   `+0x74` and calls `0x8021E9A8`; `2`/`5`/`0x0D` call `0x8021E9A8`;
+///   `4` frees the packet and closes with `0`; `9`/`0x0B` log the error state;
+///   `0x0E` frees the packet without a trace line; other events log the
+///   ignored state.
+///
+/// # Arguments
+/// * `port` - RFCOMM DLC/port block (r3).
+/// * `event` - port event id (r4).
+/// * `packet` - event payload or 0 (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the table bounds, the `+0x74` store and every callee are literal.
+pub unsafe fn fn_8021bfd0(port: usize, event: u32, packet: u32) {
+    let trace = read_u8(0x803D_583C);
+    let dlci = read_u8(port + 0x0D) as u32;
+    let chan = read_u32(port + 0x6C);
+    match event {
+        0 | 3 => {
+            platform::call3(0x8021_CF64, chan, dlci, 1);
+        }
+        1 => {
+            let chan2 = read_u32(port + 0x6C);
+            write_u8(chan2.wrapping_add(0x74) as usize, 1);
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        2 | 5 | 0x0D => {
+            platform::call1(0x8021_E9A8, port as u32);
+        }
+        4 => {
+            platform::call1(0x801F_7240, packet);
+            platform::call3(0x8021_CF64, chan, dlci, 0);
+        }
+        9 | 0x0B => {
+            if trace >= 1 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0009_0000,
+                    0x8034_C064,
+                    read_u8(port + 0x68) as u32,
+                    event,
+                );
+            }
+        }
+        0x0E => {
+            platform::call1(0x801F_7240, packet);
+        }
+        _ => {
+            if trace >= 2 {
+                platform::call3(0x801F_9D30, 0x0009_0001, 0x8034_C2E8, event);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Lane P54 - work/phase15/refslices/r20.tsv (unreferenced `.text` starts)
+// ---------------------------------------------------------------------------
+//
+// These starts are in executable `.text` and no data word points at them
+// (`scan-text.mjs`). They keep their `fn_<address>` names, carry
+// `# Original (untabled)` and get no ledger row, `generated.rs` adapter or
+// `#[no_mangle]` symbol. The `blr` entries are the empty leaf stubs between a
+// `b` tail call and the next real body; the other entries are ordinary
+// prologues. `work/phase15/lane-P54.md` records the skipped starts.
+
+/// Builds and submits a quad from four integer extents, then closes the pen.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802377A0`.
+/// - Address: `0x802377A0`, extent `188` bytes, ending at the `bclr 20,0` at
+///   `0x8023785C`; three zero words follow.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: four floats come from the integer arguments with the
+///   `xoris`/`0x4330000080000000` signed-int idiom (`f3 = r4`, `f4 = r4+r6`,
+///   `f1 = r5`, `f2 = r5+r7`); `bl 0x801C1350(r1+0x38, f1..f4)` builds the
+///   quad, `bl 0x801C9840(r1+0x38,1)` submits it, `bl 0x801C04D0(r1+8)` and
+///   `bl 0x801C9940(r1+8,0)` reset/load a second matrix, and
+///   `bl 0x801C9A60(0)` / `bl 0x80237610(this)` close the pen path. The frame
+///   is `0x90` with the LR at `0x94`.
+///
+/// # Arguments
+/// * `this` - object whose pen path is closed (r3).
+/// * `arg4` - left/lower integer extent (r4).
+/// * `arg5` - top/upper integer extent (r5).
+/// * `arg6` - width added to `arg4` (r6).
+/// * `arg7` - height added to `arg5` (r7).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `0x801C1350`/`0x801C9840` must accept a `0x30`-byte quad; the two stack
+/// blocks are guest-local and must outlive the calls.
+///
+/// # Confidence
+/// medium - every float source, offset and call is literal; the four integers'
+/// role as a rectangle is inferred from `0x801C1350`'s six-extent quad.
+pub unsafe fn fn_802377a0(this: u32, arg4: i32, arg5: i32, arg6: i32, arg7: i32) {
+    let f3 = arg4 as f32;
+    let f4 = arg4.wrapping_add(arg6) as f32;
+    let f1 = arg5 as f32;
+    let f2 = arg5.wrapping_add(arg7) as f32;
+    let quad = crate::platform::GuestLocal::at_frame(0x38, [0u8; 0x30]);
+    let matrix = crate::platform::GuestLocal::at_frame(0x08, [0u8; 0x30]);
+    let build = platform::guest_fn!(0x801C_1350, fn(u32, f32, f32, f32, f32));
+    build(quad.as_ptr() as u32, f1, f2, f3, f4);
+    platform::call2(0x801C_9840, quad.as_ptr() as u32, 1);
+    platform::call1(0x801C_04D0, matrix.as_mut_ptr() as u32);
+    platform::call2(0x801C_9940, matrix.as_ptr() as u32, 0);
+    platform::call1(0x801C_9A60, 0);
+    platform::call1(0x8023_7610, this);
+}
+
+/// Prints a three-float vector, optionally with a name and a newline.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80238540`.
+/// - Address: `0x80238540`, extent `136` bytes, ending at the `bclr 20,0` at
+///   `0x802385C8`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: `r5 != 0` selects the `"%s"` format at `0x804299E8` and passes
+///   `r5`; otherwise it prints `"VEC3"` at `0x804299F0`. Both go through
+///   `0x8015F730`. Then `<%f, %f, %f>` at `0x8034DF50` is printed with
+///   `f1..f3` from `this+0/+4/+8`, and `r4 != 0` prints `"\n"` at
+///   `0x804299EC`.
+///
+/// # Arguments
+/// * `this` - vector whose three floats are printed (r3).
+/// * `arg4` - non-zero prints the trailing newline (r4).
+/// * `arg5` - optional name for the `"%s"` line (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this .. this + 0x0C` must be readable; `arg5`, when non-zero, must point at
+/// a NUL-terminated string.
+///
+/// # Confidence
+/// high - every format address, branch and float load is literal.
+pub unsafe fn fn_80238540(this: u32, arg4: u32, arg5: u32) {
+    if arg5 != 0 {
+        platform::call2(0x8015_F730, 0x8042_99E8, arg5);
+    } else {
+        platform::call1(0x8015_F730, 0x8042_99F0);
+    }
+    let f1 = read_f32(this as usize);
+    let f2 = read_f32(this as usize + 4);
+    let f3 = read_f32(this as usize + 8);
+    let print = platform::guest_fn!(0x8015_F730, fn(u32, f32, f32, f32));
+    print(0x8034_DF50, f1, f2, f3);
+    if arg4 != 0 {
+        platform::call1(0x8015_F730, 0x8042_99EC);
+    }
+}
+
+/// Runs `0x802418F0`, then the `0x802381A0` update when bit `0x08` is clear.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802419A0`.
+/// - Address: `0x802419A0`, extent `80` bytes, ending at the `bclr 20,0` at
+///   `0x802419F0`; three zero words follow.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: `bl 0x802418F0(this)`; `rlwinm. r0,[this],0,28,28` extracts bit
+///   `0x08`; when the masked word is zero the body calls
+///   `0x802381A0(r4, r4, this+4)` with `r4` copied into `r3` and `r4`.
+///
+/// # Arguments
+/// * `this` - object whose flag word at `+0x00` is tested (r3).
+/// * `arg4` - value passed twice and as the destination for `0x802381A0` (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be readable at `+0x00..+0x04`; `0x802381A0` must accept `arg4`
+/// as an object and `this+4` as its source.
+///
+/// # Confidence
+/// high - the helper, the `0x08` mask and the three argument registers are
+/// literal; the meaning of the flag is inferred.
+pub unsafe fn fn_802419a0(this: u32, arg4: u32) {
+    platform::call1(0x8024_18F0, this);
+    if read_u32(this as usize) & 8 == 0 {
+        platform::call3(0x8023_81A0, arg4, arg4, this.wrapping_add(4));
+    }
+}
+
+/// Selects a 16-byte record through the `+0x10` offset word and tests one bit
+/// of its table.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8023F250`.
+/// - Address: `0x8023F250`, extent `284` bytes, ending at the `bclr 20,0` at
+///   `0x8023F36C`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: `r0 = [[this]+0x10]` is added to `[this]` when non-zero; then
+///   `record = r0 + [[r0 + ((r4+1)<<4) + 0x14]]` when that offset is non-zero,
+///   else `0`. Bit `0x02` of `[record+4]` selects either the literal `bit 0`
+///   return or a table lookup: `f1` is clamped between the `u16` at
+///   `[base+0x20]` and `0.0`, `floor` (`0x802E8084`) runs, and the `fctiwz`
+///   result picks a bit from
+///   `[record + 8 + ((i.rotate_left(29)) & 0x3FFFFFF8)]` with
+///   `0x80000000 >> (i & 0x1F)`.
+///
+/// # Arguments
+/// * `this` - object whose first word is the record table base (r3).
+/// * `arg4` - record index; the body reads entry `arg4 + 1` (r4).
+/// * `f1` - value clamped and quantised for the bit index.
+///
+/// # Returns
+/// `1`/`0` from the selected bit (or bit 0 of the flags word).
+///
+/// # Safety
+/// `this`, its table base and the selected `0x10`-stride record must be
+/// readable through the indexed word.
+///
+/// # Confidence
+/// medium - every mask, clamp branch and table offset is literal; the meaning
+/// of the record and of the quantised float is inferred.
+pub unsafe fn fn_8023f250(this: u32, arg4: u32, f1: f32) -> u32 {
+    let base = read_u32(this as usize);
+    let offset = read_u32(base as usize + 0x10);
+    let table = if offset != 0 {
+        base.wrapping_add(offset)
+    } else {
+        0
+    };
+    let record = if table != 0 {
+        let offset = read_u32((table.wrapping_add((arg4.wrapping_add(1)) << 4) + 0x14) as usize);
+        if offset != 0 {
+            table.wrapping_add(offset)
+        } else {
+            0
+        }
+    } else {
+        0
+    };
+    let flags = read_u32(record as usize + 4);
+    if flags & 2 != 0 {
+        return flags & 1;
+    }
+    let clamped = if f1 > 0.0 {
+        0.0
+    } else {
+        let limit = read_u16(base as usize + 0x20) as f32;
+        if limit <= f1 {
+            f1
+        } else {
+            limit
+        }
+    };
+    let floor = platform::guest_fn!(0x802E_8084, fn(f64) -> f64);
+    let index = floor(clamped as f64) as f32 as i32;
+    let offset = (index as u32).rotate_left(29) & 0x3FFF_FFF8;
+    let bits = read_u32(record.wrapping_add(offset).wrapping_add(8) as usize);
+    let mask = 0x8000_0000u32 >> ((index as u32) & 0x1F);
+    ((bits & mask) != 0) as u32
+}
+
+/// Tests whether every entry of a `0x8035E140` container matches a key.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802426D0`.
+/// - Address: `0x802426D0`, extent `360` bytes, ending at the `bclr 20,0` at
+///   `0x80242838`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: looks `[this] + [[this]+0x10]` up in the `0x8035E140`
+///   container with `0x80239CC0(&key, &container)` and takes its count from
+///   `[node+4]`; for each `i < count` it looks the same key up again, walks to
+///   `[node + ((i+1)<<4) + 0x14]`, and calls
+///   `0x80241C70(&element, &[arg4])`. The return value is `1` only when every
+///   call returned non-zero. `bl 0x802DCD6C` is the `_savegpr_25` prologue and
+///   `bl 0x802DCDB8` the matching restore; both are elided.
+///
+/// # Arguments
+/// * `this` - object whose `+0x10` offset locates the key (r3).
+/// * `arg4` - pointer to the key word handed to `0x80241C70` (r4).
+///
+/// # Returns
+/// `1` when every entry matched, else `0`.
+///
+/// # Safety
+/// `this` and `arg4` must be readable; the container and its 16-byte records
+/// must be the `0x8035E140` list.
+///
+/// # Confidence
+/// medium - both container calls, the record stride and the call shape are
+/// literal; the meaning of the match is inferred from the boolean result.
+pub unsafe fn fn_802426d0(this: u32, arg4: u32) -> u32 {
+    let base = read_u32(this as usize);
+    let offset = read_u32(base as usize + 0x10);
+    let key = if offset != 0 {
+        base.wrapping_add(offset)
+    } else {
+        0
+    };
+    let mut value = crate::platform::GuestLocal::at_frame(0x10, key);
+    let mut container = crate::platform::GuestLocal::at_frame(0x14, 0x8035_E140u32);
+    let node = platform::call2(
+        0x8023_9CC0,
+        value.as_mut_ptr() as u32,
+        container.as_mut_ptr() as u32,
+    );
+    let count = if node != 0 {
+        read_u32(node as usize + 4)
+    } else {
+        0
+    };
+    let mut ok = 1u32;
+    let mut i = 0u32;
+    while i < count {
+        let base = read_u32(this as usize);
+        let offset = read_u32(base as usize + 0x10);
+        let key = if offset != 0 {
+            base.wrapping_add(offset)
+        } else {
+            0
+        };
+        let mut table = crate::platform::GuestLocal::at_frame(0x08, 0x8035_E140u32);
+        let mut value = crate::platform::GuestLocal::at_frame(0x0C, key);
+        let node = platform::call2(
+            0x8023_9CC0,
+            value.as_mut_ptr() as u32,
+            table.as_mut_ptr() as u32,
+        );
+        let element = if node != 0 {
+            let offset = read_u32((node + ((i.wrapping_add(1)) << 4) + 0x14) as usize);
+            if offset != 0 {
+                node.wrapping_add(offset)
+            } else {
+                0
+            }
+        } else {
+            0
+        };
+        let mut pair = crate::platform::GuestLocal::at_frame(0x18, read_u32(arg4 as usize));
+        let mut item = crate::platform::GuestLocal::at_frame(0x1C, element);
+        let result = platform::call2(
+            0x8024_1C70,
+            item.as_mut_ptr() as u32,
+            pair.as_mut_ptr() as u32,
+        );
+        ok = ((result != 0) && (ok != 0)) as u32;
+        i = i.wrapping_add(1);
+    }
+    ok
+}
+
+/// Empty leaf: a lone `blr` after the `b 0x801C4780` tail.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8023E6F0`.
+/// - Address: `0x8023E6F0`, extent `4` bytes, ending at the `bclr 20,0` at
+///   `0x8023E6F0`; three zero words follow.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the word before is `b 0x801C4780` at `0x8023E6EC`; the next
+///   body starts at `0x8023E700`.
+///
+/// # Returns
+/// Nothing - the empty leaf returns immediately.
+///
+/// # Confidence
+/// high - the body is the single `blr`; no argument is invented.
+pub unsafe fn fn_8023e6f0() {}
+
+/// Empty leaf: a lone `blr` after the `b 0x801C4780` tail.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8023E7D0`.
+/// - Address: `0x8023E7D0`, extent `4` bytes, ending at the `bclr 20,0` at
+///   `0x8023E7D0`; three zero words follow.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the word before is `b 0x801C4780` at `0x8023E7CC`; the next
+///   body starts at `0x8023E7E0`.
+///
+/// # Returns
+/// Nothing - the empty leaf returns immediately.
+///
+/// # Confidence
+/// high - the body is the single `blr`; no argument is invented.
+pub unsafe fn fn_8023e7d0() {}
+
+/// Empty leaf: a lone `blr` after the `b 0x801C4780` tail.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8023E8BC`.
+/// - Address: `0x8023E8BC`, extent `4` bytes, ending at the `bclr 20,0` at
+///   `0x8023E8BC`; the next leaf body starts at `0x8023E8C0`.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the word before is `b 0x801C4780` at `0x8023E8B8`.
+///
+/// # Returns
+/// Nothing - the empty leaf returns immediately.
+///
+/// # Confidence
+/// high - the body is the single `blr`; no argument is invented.
+pub unsafe fn fn_8023e8bc() {}
+
+/// Empty leaf: a lone `blr` after the `b 0x801C4780` tail.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8023EA10`.
+/// - Address: `0x8023EA10`, extent `4` bytes, ending at the `bclr 20,0` at
+///   `0x8023EA10`; three zero words follow.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the word before is `b 0x801C4780` at `0x8023EA0C`; the next
+///   body starts at `0x8023EA20`.
+///
+/// # Returns
+/// Nothing - the empty leaf returns immediately.
+///
+/// # Confidence
+/// high - the body is the single `blr`; no argument is invented.
+pub unsafe fn fn_8023ea10() {}
+
+/// Empty leaf: a lone `blr` after the `b 0x8023F250` tail.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80242FF0`.
+/// - Address: `0x80242FF0`, extent `4` bytes, ending at the `bclr 20,0` at
+///   `0x80242FF0`; three zero words follow.
+/// - Table: none - no data word names this start (unreferenced `.text`).
+/// - Observed: the word before is `b 0x8023F250` at `0x80242FEC`; the next
+///   body starts with `stwu` at `0x80243000`.
+///
+/// # Returns
+/// Nothing - the empty leaf returns immediately.
+///
+/// # Confidence
+/// high - the body is the single `blr`; no argument is invented.
+pub unsafe fn fn_80242ff0() {}
+
+// ===========================================================================
+// Lane P55 (refslices/r21) - 11 unreferenced `blr` leaves in
+// `0x8024B01C..0x80265464`
+// ===========================================================================
+//
+// `scan-text.mjs` found these prologue-shaped starts in executable `.text`
+// that no data word in `main.dol` names. Each was re-read from
+// `work/dol/main.elf`: the body is exactly one `blr` (`0x4E800020`), the
+// preceding word is an unconditional tail branch, and the following words are
+// a body boundary (zero padding and/or the next `stwu`/leaf). The bytes after
+// the `blr` are not reachable from it.
+
+// ---------------------------------------------------------------------------
+// 0x8024B01C - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024B01C`.
+/// - Address: `0x8024B01C`, extent `4` bytes, the single word `blr` at
+///   `0x8024B01C`; the preceding word is the `b 0x801C04D0` at `0x8024B018`,
+///   and the next body starts with `stwu r1,-0x10(r1)` at `0x8024B020`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_8024b01c() {}
+
+// ---------------------------------------------------------------------------
+// 0x8024C0D4 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024C0D4`.
+/// - Address: `0x8024C0D4`, extent `4` bytes, the single word `blr` at
+///   `0x8024C0D4`; the preceding word is the `b 0x8023D5B0` at `0x8024C0D0`,
+///   and two zero words follow, then `stwu r1,-0xB0(r1)` at `0x8024C0E0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_8024c0d4() {}
+
+// ---------------------------------------------------------------------------
+// 0x802544C0 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802544C0`.
+/// - Address: `0x802544C0`, extent `4` bytes, the single word `blr` at
+///   `0x802544C0`; the preceding word is the `b 0x801C9C60` at `0x802544BC`,
+///   and three zero words follow, then the next body starts `lwz r4,0x0(r3)` at `0x802544D0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_802544c0() {}
+
+// ---------------------------------------------------------------------------
+// 0x802544E8 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802544E8`.
+/// - Address: `0x802544E8`, extent `4` bytes, the single word `blr` at
+///   `0x802544E8`; the preceding word is the `b 0x801C9D20` at `0x802544E4`,
+///   and one zero word follows, then `stwu r1,-0xA0(r1)` at `0x802544F0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_802544e8() {}
+
+// ---------------------------------------------------------------------------
+// 0x8025EB14 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8025EB14`.
+/// - Address: `0x8025EB14`, extent `4` bytes, the single word `blr` at
+///   `0x8025EB14`; the preceding word is the `b 0x8025BD70` at `0x8025EB10`,
+///   and two zero words follow, then the next body starts `cmpwi r4,5` at `0x8025EB20`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_8025eb14() {}
+
+// ---------------------------------------------------------------------------
+// 0x8025EB34 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8025EB34`.
+/// - Address: `0x8025EB34`, extent `4` bytes, the single word `blr` at
+///   `0x8025EB34`; the preceding word is the `b 0x8025BDD0` at `0x8025EB30`,
+///   and two zero words follow, then `stwu r1,-0x10(r1)` at `0x8025EB40`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_8025eb34() {}
+
+// ---------------------------------------------------------------------------
+// 0x8025F3AC - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8025F3AC`.
+/// - Address: `0x8025F3AC`, extent `4` bytes, the single word `blr` at
+///   `0x8025F3AC`; the preceding word is the `b 0x801C8B50` at `0x8025F3A8`,
+///   and the next body starts with `stwu r1,-0x20(r1)` at `0x8025F3B0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_8025f3ac() {}
+
+// ---------------------------------------------------------------------------
+// 0x8025F6A8 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8025F6A8`.
+/// - Address: `0x8025F6A8`, extent `4` bytes, the single word `blr` at
+///   `0x8025F6A8`; the preceding word is the `b 0x801C66F0` at `0x8025F6A4`,
+///   and one zero word follows, then the next body starts `cmpwi r4,0` at `0x8025F6B0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_8025f6a8() {}
+
+// ---------------------------------------------------------------------------
+// 0x8025F6C8 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8025F6C8`.
+/// - Address: `0x8025F6C8`, extent `4` bytes, the single word `blr` at
+///   `0x8025F6C8`; the preceding word is the `b 0x801C6730` at `0x8025F6C4`,
+///   and one zero word follows, then `stwu r1,-0x150(r1)` at `0x8025F6D0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_8025f6c8() {}
+
+// ---------------------------------------------------------------------------
+// 0x802627D0 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802627D0`.
+/// - Address: `0x802627D0`, extent `4` bytes, the single word `blr` at
+///   `0x802627D0`; the preceding word is the `b 0x801A0510` at `0x802627CC`,
+///   and three zero words follow, then `stwu r1,-0x10(r1)` at `0x802627E0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_802627d0() {}
+
+// ---------------------------------------------------------------------------
+// 0x80265464 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80265464`.
+/// - Address: `0x80265464`, extent `4` bytes, the single word `blr` at
+///   `0x80265464`; the preceding word is the `b 0x801D4D60` at `0x80265460`,
+///   and two zero words follow, then `stwu r1,-0x10(r1)` at `0x80265470`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r21.tsv`), and no direct `b`/`bl`/`bc` in the image
+///   targets it.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
+/// by direct branches, and the neighbours are a tail branch and a body start.
+pub unsafe fn fn_80265464() {}
