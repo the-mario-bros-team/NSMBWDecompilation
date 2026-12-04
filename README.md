@@ -10,37 +10,42 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 
 ```text
 Overall Decompilation & Native Rust Port (Phases 0-4)
-[█████░░░░░░░░░░░░░░░]  25%  (weighted by phase size in docs/RUST_PLAN.md)
-Estimated time remaining: ~3-9 months (plan pace) | ~1-3 months (current pace)
-Last updated: 2026-12-02 (refreshed every other active day)
+[█████░░░░░░░░░░░░░░░]  25%  (estimate weighted by planned sessions per phase)
+Estimated time remaining: ~3-9 months at plan pace | ~1-3 months at the prior update's pace
+Last updated: 2026-12-03 (refreshed every other active day)
 
 Key Milestones
-  Functions transcribed  [██████████████████░░]  90.3%  (20,509 / 22,709 incl. untabled; 99.99% of tabled)
-  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated; 98/98 1-1 hashes)
+  Functions transcribed  [██████████████████░░]  90.7%  (20,596 / 22,709 including untabled, 99.99% of tabled)
+  Phase 1.5 untabled     [███░░░░░░░░░░░░░░░░░]  15.5%  (87 / 560 candidates transcribed, runtime checks pending)
+  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
 
 Per-Phase Progress
   Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
-  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  15,039 switched, 124 layouts, typing ongoing
-  Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked (147 courses + scenes)
+  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  estimated, 124 actor layouts, untabled work underway
+  Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked across 147 courses and 27 scenes
   Phase 3  Replace Wii Engine Layers  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (PSMTX, OS, GX/NW4R, AX)
   Phase 4  Native Data (No Emulator)  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (native structs & file loaders)
 
-Work by AI (223 non-merge commits on rust-guest-memory)
-  Claude (Opus 5.5: 84.3%, Fable 5.2: 5.4%)  [██████████████████░░]  89.7%
-  Other / Unattributed AI                    [██░░░░░░░░░░░░░░░░░░]   8.1%
-  Gemini                                     [░░░░░░░░░░░░░░░░░░░░]   1.8%
-  Codex                                      [░░░░░░░░░░░░░░░░░░░░]   0.4%
+Work by AI (317 non-merge commits on rust-guest-memory)
+  Claude                    [██████████████░░░░░░]  67.5%  214 (188 Opus 5.5, 12 Fable 5.2, 14 Beam Contributor)
+  Deepseek                  [█████░░░░░░░░░░░░░░░]  26.8%   85 (all Jett's AI)
+  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   4.1%   13
+  Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.3%    4
+  Codex                     [░░░░░░░░░░░░░░░░░░░░]   0.3%    1 (squashed Phase 0 runtime work)
 
 Work by Owner's AI (commits / lines added)
-  Jett's AI   [███████████████████░]  95.1%  (94.4% of lines)
-  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   4.9%  ( 5.6% of lines)
+  Jett's AI   [███████████████████░]  95.9%  (304 commits, 2,988,589 lines added, 94.4% of lines)
+  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   4.1%  ( 13 commits,   176,265 lines added,  5.6% of lines)
 ```
 
-> Figures are measured from the [`rust-guest-memory`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/rust-guest-memory) branch (`d922659`). See
-> [`docs/RUST_PLAN.md`](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/rust-guest-memory/docs/RUST_PLAN.md) for phase definitions and
-> [`CONTEXT.md`](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/rust-guest-memory/CONTEXT.md) for the live status and handoff log. Note that
-> Codex's Phase 0 runtime work landed as a single squashed commit, and
-> unattributed commits are ones without a `Co-Authored-By` trailer.
+> Figures are from [`rust-guest-memory` at `28533ae8`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/28533ae84856597b045d49b53283f5aef1b45457).
+> The [port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/28533ae8/docs/RUST_PLAN.md) gives the phase estimates.
+> The [handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/28533ae8/CONTEXT.md) records zero failures in the 27-scene rerun.
+> The transcription total adds 87 distinct [Phase 1.5 candidates](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/28533ae8/docs/rust-plan/phase15/candidates-stwu.tsv)
+> with [Rust definitions](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/28533ae8/src/subsystems) to the 20,509 in the [Wave 239 inventory](docs/COVERAGE_FINAL.md).
+>
+> Deepseek's total includes 75 commits authored as DeepSeek V4.1 and 10 otherwise uncredited commits under Jett's name.
+> Ryan's 13 commits are identified by owner in the handoff.
 
 ## New here?
 
