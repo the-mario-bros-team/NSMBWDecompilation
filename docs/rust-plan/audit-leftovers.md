@@ -1145,3 +1145,40 @@ listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
 - `sincos_table`, `band_table_sincos`, `0x80296260`, `0x802963B0`: the
   `ps_madds0/ps_madds1` steps are fused (`0x802961BC`, `0x80296320/3C/94`), so
   they use `platform::fmadds`, not `f64` add + `f32` cast.
+
+### Lane S: ui/menu.rs, ui/hud.rs (29 bodies, 4 fixed)
+
+- `0x8017D1D0`: `+0x458` is the signed `xoris 0x8000` + `2^52 + 2^31`
+  conversion (`0x8017D334..368`), so it is read as `i32` for both the `+0x79C`
+  store and the callback argument.
+- `0x801769B0` state `0x10`: `+0x79C` is `lfs` (`0x80177C44`) and the scale is
+  `fdivs` (`0x80177C4C`); the body read an `i32` and multiplied in `f64`.
+- `0x801769B0` state `0x13` else: the `0x458-0x454` difference is
+  sign-converted (`0x801782C4..E0`) and `+0x79C` is `lfs` (`0x801782D4`).
+- `scroll_progress`: the index is sign-converted and divided with `fdivs`
+  (`0x801799F0..A08`, repeated at `0x80179A64`, `0x80179CC0`, `0x80179D44`).
+- `0x8002F870`: `0x8002F8E8 rlwinm r0,r0,1,0,30` clears only the LSB, so the
+  mask is `0xFFFF_FFFE`; the body dropped the sign bit.
+
+### Lane U: ui/lyt.rs (25 bodies, 3 fixed)
+
+- `0x8018D540` and its wide twin `0x8018FF00`: text tag 4 returns the consumed
+  `length` (`0x8018D7E4 mr r3,r30`, `0x801901A4`), and the glyph advance rounds
+  the `fmuls` product before `fadds` (`0x8018D888/8C`, `0x80190248/4C`); the
+  body returned `cursor-text` and computed the advance in `f64`.
+- `0x80185870`: the same `fmuls`-then-`fadds` rounding (`0x80185B74/78`); its
+  tag-4 path already returned `length` (`0x80185AD0`).
+
+### Lane V: resource/archive.rs (30 bodies, 7 fixed)
+
+- `arc_get_file_array` (`0x802B78A0`): the callback context is
+  `{files, capacity, &count}` (`0x802B78B0..D8`, callback `0x802B7874..94`)
+  and the count lives in a separate word.
+- `0x802BFF70`: the flush call at `0x802BFFDC` still has `out` in `r3`, so it
+  is `call1(FN_802C0010, out)`.
+- `0x8026DC40`: the products are `46C4 * this[0x14]` then `46C8 * that`
+  (`0x8026DC78/7C`).
+- `0x802B8450`, `0x802B84B0`, `0x802B8510`, `0x802B8570`: the decoder wrappers
+  only set `r3`; the callees read `r4` (source) and `r5` (length)
+  (`0x801D6B7C/BB0`, `0x801D68D4/900`, `0x801D6F74/84`, `0x801D7D78/80`), so
+  all four forward `src` and `len`.
