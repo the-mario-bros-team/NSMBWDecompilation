@@ -288,7 +288,7 @@ pub unsafe fn fn_8060ea50(actor: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
     record[0] = platform::read_u32(model + 0x90);
     record[1] = platform::read_u32(model + 0xA0);
-    record[2] = crate::platform::rel(0x807C_69F4);
+    record[2] = platform::read_u32(crate::platform::rel(0x807C_69F4));
     // observed: index 3 is the untouched matrix W slot.
     record[4] = platform::read_u32(model + 0x84);
     record[5] = platform::read_u32(model + 0x88);

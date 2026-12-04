@@ -588,6 +588,6 @@ pub unsafe fn fn_800b6250(this: usize) {
             write_u8(this + 0x8c, 0);
         }
     } else {
-        write_u8(this + 0x8c, ((read_u32(state + 0x64) >> 0x1d) & 1) as u8);
+        write_u8(this + 0x8c, ((read_u32(state + 0x64) >> 0x1c) & 1) as u8);
     }
 }
