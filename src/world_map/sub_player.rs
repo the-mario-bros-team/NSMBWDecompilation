@@ -4169,8 +4169,10 @@ pub unsafe fn fn_8077c670(this: usize) {
         abi_call1!(0x8006_CD40, this);
         let mut out = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(0x800F_9CD0, out.as_mut_ptr() as u32, (this + 0xAC) as u32);
-        let counter = platform::read_u32(0x8042_A480) as usize;
-        let limit = 200.0 + platform::read_u16(counter + 4) as f32;
+        // observed 0x8077C8D0/0x8077C8E0: `lwz r5,-0x5A80(r3)` then
+        // `lwz r5,0x0(r5)` - the screen cell is dereferenced twice.
+        let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
+        let limit = 200.0 + platform::read_u16(screen + 4) as f32;
         if out[0] > limit {
             platform::write_f32(this + 0x10C, zero);
             abi_call1!(crate::platform::rel(0x8077_E570), this);

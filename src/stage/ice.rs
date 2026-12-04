@@ -2670,7 +2670,13 @@ pub unsafe fn fn_801217c0(object: usize) {
         platform::write_u32(object + 0x184, W91_FUN_8011EA00 as u32);
         platform::write_u8(object + 0x175, 0);
         platform::write_u32(child + 0x14, 1);
-        let point = crate::platform::GuestLocal::new( [platform::read_u32(object + 0xAC), ground.to_bits()]);
+        // observed 0x80121860..0x80121868 (and 0x80121B8C..9C): three stores, the
+        // third from `0x8012183C lfs -0x5AC4(r2)` = 0x8042D5BC = 6500.0.
+        let point = crate::platform::GuestLocal::new( [
+            platform::read_u32(object + 0xAC),
+            ground.to_bits(),
+            platform::read_f32(W102_R2_5AC4).to_bits(),
+        ]);
         let _ = w91_vcall_f64_u32_u32(
             object + 0x60,
             0xC8,
@@ -2745,7 +2751,13 @@ pub unsafe fn fn_80121b00(object: usize) {
         ((ground.as_mut_ptr() as *mut f32)) as u32,
     );
     if probe == 1 {
-        let point = crate::platform::GuestLocal::new( [platform::read_u32(object + 0xAC), ground.to_bits()]);
+        // observed 0x80121860..0x80121868 (and 0x80121B8C..9C): three stores, the
+        // third from `0x8012183C lfs -0x5AC4(r2)` = 0x8042D5BC = 6500.0.
+        let point = crate::platform::GuestLocal::new( [
+            platform::read_u32(object + 0xAC),
+            ground.to_bits(),
+            platform::read_f32(W102_R2_5AC4).to_bits(),
+        ]);
         let _ = w91_vcall_f64_u32_u32(
             object + 0x60,
             0xC8,
@@ -4769,7 +4781,9 @@ pub unsafe fn fn_8011d930(this: usize) {
         crate::game::layouts::DaIce::at(this as usize).set_unk_59c((crate::game::layouts::DaIce::at(this as usize).unk_59c() as f64 + scaled) as f32);
         let steps =
             signed_to_double(crate::game::layouts::DaIce::at(this as usize).unk_5e4() as i32, W106_R2_5AF0_BIAS) as f32 as f64;
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((steps * scaled) as i32 as i16);
+        crate::game::layouts::DBaseActor::at(this as usize)
+            .angle()
+            .set_z(((steps as f32) * (scaled as f32)) as i32 as i16);
         return;
     }
     let direction = if platform::read_u32(W106_SDA_5480_FLAGS) & 2 == 0 {
@@ -4818,7 +4832,9 @@ pub unsafe fn fn_8011da30(this: usize) {
         FUN_80237BD0,
         ((read_f32(R2_5AF8_INV256) as f64) * (angle as u16 as f64)) as f32 as f64,
     );
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((read_f32(W106_R2_5AE4_768) as f64 * scaled) as i32 as i16);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .angle()
+        .set_z((read_f32(W106_R2_5AE4_768) * scaled as f32) as i32 as i16);
 }
 
 /// Eases the ice object's spin speed and derives its two rotation rates.

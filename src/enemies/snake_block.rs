@@ -1850,7 +1850,10 @@ pub unsafe fn fn_80b05670(actor: usize) -> bool {
     }
 
     let frame = platform::read_u32(0x8042_9E00) as usize;
-    read_f32(crate::platform::rel(0x80B3_1AA8)) + read_f32(frame + 0x38) + read_f32(frame + 0x40)
+    // observed 0x80B056E4/0x80B056E8: `fadds f2,f3,f2` (0x38 + 0x40) first, then
+    // `fadds f0,f0,f2` (const + that).
+    read_f32(crate::platform::rel(0x80B3_1AA8))
+        + (read_f32(frame + 0x38) + read_f32(frame + 0x40))
         <= read_f32(actor + 0xAC)
 }
 

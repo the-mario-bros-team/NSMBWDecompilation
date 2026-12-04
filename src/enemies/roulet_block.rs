@@ -409,7 +409,9 @@ pub unsafe fn fn_80af7e80(actor: usize) -> u32 {
     );
 
     if available != 0 {
-        let mode = call1(W73_FN_800212C0, actor as u32);
+        // observed 0x80AF7ED8: `rlwinm rc r0,r3,0,24,31` narrows the result to a byte
+    // before the zero/`== 1` tests.
+    let mode = call1(W73_FN_800212C0, actor as u32) & 0xFF;
         if mode != 0 {
             let class_vtable = platform::read_u32(actor + 0x60) as usize;
             if mode == 1 {

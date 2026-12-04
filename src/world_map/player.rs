@@ -8262,7 +8262,11 @@ pub unsafe fn fn_8079d3c0(this: usize, state: u32) {
             let mut sample = crate::platform::GuestLocal::new( [0f32; 3]);
             abi_call2!(0x800F_9CD0, sample.as_mut_ptr() as u32, this + 0xAC);
             let count =
-                platform::read_u16(platform::read_u32(0x8042_A480) as usize + 4) as u32;
+                // observed 0x8079D71C/0x8079D724/0x8079D72C: two loads before the
+                // `lhz 0x4(r3)`.
+                platform::read_u16(
+                    platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize + 4,
+                ) as u32;
             // observed: `lis 0x4330` + the unsigned halfword, minus the 2^52
             // double at 0x807D0210, then added to the 200.0 float.
             let limit = platform::read_f32(crate::platform::rel(0x807D_020C)) + count as f32;

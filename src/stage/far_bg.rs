@@ -1439,8 +1439,11 @@ pub unsafe fn fn_80118dc0(this: usize) {
             let mut slot = 0;
             while slot < 9 {
                 let record = platform::read_u32(this + group * 0x24 + slot * 4 + 0x3C4) as usize;
-                if record != 0 {
-                    let first = platform::read_u32(record) as usize;
+                // observed 0x80118E64..0x80118E70: `lwz r3,0x3C4(r27)` then
+                // `lwz r0,0x0(r3)` / `cmpi 0` / `bc 12,2` - the block runs on
+                // `record->first != 0`; there is no null test on the record.
+                let first = platform::read_u32(record) as usize;
+                if first != 0 {
                     if parent != 0 && platform::read_u32(record + 4) != 0 {
                         call_f64_u32(W100_FUN_80168FE0, zero as f64, platform::read_u32(record + 4));
                         call_f64_u32(

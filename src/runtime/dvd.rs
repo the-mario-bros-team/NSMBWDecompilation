@@ -8942,7 +8942,9 @@ pub unsafe fn fn_801d39c0(block: usize, tag2: u32, p3: u32, p4: u32, p5: u32) {
     platform::write_u32(block, tag2);
     platform::write_u32(block + 0x18, p3);
     platform::write_u32(block + 0x1C, p4);
-    platform::write_u8(block + 0x38, (p5 & 0xFF) as u8);
+    // observed 0x801D39D8/DC/F0: `li r0,0` / `rlwimi r0,r7,0,24,31` / `stw r0,0x38` -
+    // the whole word is written, with only the low byte set.
+    platform::write_u32(block + 0x38, p5 & 0xFF);
     platform::call2(HEAP_ZERO4, (block + 0x0C) as u32, 4);
 
     if platform::read_u32(SDA_HEAP_INITED) == 0 {
@@ -9416,9 +9418,11 @@ pub unsafe fn fn_801d4380(base: usize, len: usize, tag: u32) -> usize {
     let limit = platform::read_u32(start + 0x1C);
     platform::write_u16(record, 0x4652);
     platform::write_u16(record + 2, 0);
-    platform::write_u32(record + 8, limit.wrapping_sub((record + 8) as u32));
-    platform::write_u32(record + 0x10, 0);
-    platform::write_u32(record + 0x18, 0);
+    // observed 0x801D43F0..0x801D4408: `addi r0,r6,16` / `subf r0,r0,r7` /
+    // `stw r0,0x4` / `stw r5(0),0x8` / `stw r5,0xC`.
+    platform::write_u32(record + 4, limit.wrapping_sub((record + 0x10) as u32));
+    platform::write_u32(record + 8, 0);
+    platform::write_u32(record + 0x0C, 0);
     platform::write_u32(start + 0x3C, record as u32);
     platform::write_u32(start + 0x40, record as u32);
     platform::write_u32(start + 0x44, 0);

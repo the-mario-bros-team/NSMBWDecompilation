@@ -115,8 +115,9 @@ pub unsafe fn fn_80a4f250(actor: usize) -> u32 {
 /// medium - both arithmetic expressions are literal; the record layout and the
 /// `0x80152480` contract are inferred from the two words that are read.
 pub unsafe fn fn_80a4f4b0(this: usize, source: u32) {
-    // inferred: an eight-float record; the export reads only its words 3 and 7.
-    let mut record = crate::platform::GuestLocal::new( [0f32; 8]);
+    // observed 0x801524A8..0x80152500: the callee stores twelve floats (0x0..0x2C);
+    // the body reads only words 3 and 7.
+    let mut record = crate::platform::GuestLocal::new( [0f32; 12]);
     call2(EN93_FN_80152480, source, record.as_mut_ptr() as u32);
 
     write_f32(

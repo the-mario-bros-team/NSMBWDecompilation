@@ -510,26 +510,92 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
 - `objects/coins/coin.rs` `fn_80a3fd70`: `0x80A3FDB0 rlwinm r5,r4,31,28,29` already yields the
 - `objects/mini_game_wire_mesh_mgr_obj.rs` `fn_806fcff0`: `0x806FD008 rlwinm r30,r4,4,0,27` is
 - `stage/nice_boat.rs` `fn_80701c10`: `0x80701C34 li r5,2` feeds the slot-`+0x08` call with a
+### Batches 57-65 (same day): far_bg, dvd EXPH/fog, audio voices, objects, stage, world map
+
 - `stage/nice_boat.rs` `fn_807020c0` (high): `0x807020C8 li r5,7` - same defect, now
+  `vmethod2(..., 7)`.
 - Twenty-four more five-probe chain walkers recursed one link too deep: the guest template probes
+  five children but advances the cursor only four times (`lwz r31,0x30(r31)` x4 before the fifth
+  probe), then reloads `[r31+0x30]` for the recursion - i.e. the fifth **probed** node - while the
+  Rust `while depth < 5` loops advance five times, so `read_u32(VAR+0x30)` passed the sixth child.
+  Bodies: `bosses/lemmy_foothold_main` `fn_806c7040`, `bosses/top_bg_for_castle_ludwig`
+  `fn_807433a0`, `bosses/castle_lemmy_ball` `fn_80672e20`, `bosses/jr_clown_for_jr_c_demo`
+  `fn_806a2090`, `bosses/jr_fire` `fn_806a8360`, `bosses/kokoopa_ball` `fn_806b6be0`,
+  `bosses/koopa_fire` `fn_806bc410`, `bosses/koopa_jr_for_castle_demo` `fn_806be930`,
+  `bosses/obj_larry` `fn_80714290`, `actors/base/actor_multi_state` `fn_80067c80`,
+  `actors/base/actor_state` `fn_80067e40` (plus `fn_80067d60`'s tail call),
+  `enemies/barnar` `fn_80a08260`, `enemies/mini_goomba` `fn_80a0f020`, `enemies/shell`
+  `fn_8003c7f0`, `enemies/super_big_pile` `fn_8003d9d0`, `enemies/super_big_pile_left`
+  `fn_80b093b0`, `enemies/super_big_pile_right` `fn_80b0a210`, `enemies/swoop` `fn_80a0d150`,
+  `enemies/syncro_barnar` `fn_80b0b610`, `enemies/iga_kuribo` `fn_80a81b90`,
+  `enemies/wiggler` `fn_80a73060`, `objects/blocks/block_base` `fn_80023a60`,
+  `player/fire_ball_player` `fn_8011b300`, `stage/rot_objs_base` `fn_80062d00`.
+  The earlier batch only matched a loop variable named `current`; `work/scan-walkers2.js` lists
+  every remaining self-recursion by variable name.
 - `audio/ax.rs` `fn_801a2b10`: `0x801A2C20 rlwinm r3,r0,16,16,31` keeps only the low 16 bits
+  of the shifted sample rate, so the arm constants `+0x619`/`+0x5BA` cannot overflow into the
+  rate; the body used the unmasked shift.
 - `stage/nice_boat.rs` `fn_80702350`: `0x8070236C rlwinm r3,r0,1,31,31` extracts the sign bit
+  as 0/1, not an arithmetic shift (`-1`); both callers only test zero, so no behaviour change,
+  but the "otherwise `0xFFFFFFFF`" doc line was wrong.
 
 - `runtime/dvd.rs` `fn_801d6550` (query arm) and `fn_801d66e0`: the ioctl vector is two words
+  (`0x801D65B4/0x801D65C0` and `0x801D672C/0x801D673C` write only `r1+0xF0`/`0xF4`); the bodies
+  allocated three and stored a phantom zero (arena-only, no behaviour change).
 
 - `enemies/dokan_f_pakkun_up.rs` `fn_80a4f4b0`: `0x80152480` stores twelve floats
+  (`0x801524A8..0x80152500 stfs 0x0..0x2C`), so the out slot is `0x30` bytes; the body sized it
+  as eight floats, an out-of-bounds write into the arena (only words 3 and 7 are read). The
+  sibling `dokan_pakkun_up` `fn_80a521f0` already used `[0u32; 12]`.
 - `0x8006A4B0` stores only two floats (`0x8006A52C/534 stfs 0x4/0x0(r29)`), i.e. an 8-byte
+  projection, not a 16-byte position copy. The comments in `jimen_big_fpakkun.rs`
+  `fn_80a8f470`, `water_stream.rs` `fn_80b25020`, `kanitama.rs` `fn_80a9df40` and
+  `water_paipo.rs` `fn_80b22540` say "16-byte"; their buffers are over-allocated and harmless
+  (only `big_kanon.rs` uses the correct two words).
 - `stage/ice.rs` `fn_801217c0` / `fn_80121b00`: the outgoing point is a 12-byte triple -
+  `0x80121860/64/68 stfs` to `r1+0xC/0x10/0x14`, the third from `0x8012183C lfs -0x5AC4(r2)` =
+  `0x8042D5BC` = 6500.0 - so the 8-byte slot made the callee read the next arena word.
 - `stage/ice.rs` `fn_8011d930` / `fn_8011da30`: the final angle is `fmuls` then `fctiwz`
+  (`0x8011DA08/0C`, `0x8011DA80/84`), so the product rounds to single before truncation; the
+  bodies multiplied in `f64`.
 - `world_map/sub_player.rs` `fn_8077c670` (states 9/11) and `world_map/player.rs` `fn_8079d3c0`
+  (state 0x30): the screen halfword is `lhz 0x4` of the object at `[[0x8042A480]]` - the listing
+  does two loads (`0x8077C8D0/0x8077C8E0`, `0x8077C974/0x8077C984`, `0x8079D71C/0x8079D724`) -
+  while the bodies dereferenced once and read `+4` of the pointer cell.
 - `enemies/hana_body.rs` `fn_800b7b10`: `0x800B7B34/38 addi r0,r4,1` + `xoris r0,r0,0x8000`
+  against `0x8042C618 = 43300000_80000000` is the signed int->float idiom, so the count is
+  `as i32 as f32`; the body widened the `u32` (differs from 0x8000_0000 up).
 - `enemies/roulet_block.rs` `fn_80af7e80`: `0x80AF7ED8 rlwinm rc r0,r3,0,24,31` narrows the
+  mode to a byte before the zero and `cmpli 0x1` tests; a return of e.g. `0x101` takes the
+  `mode == 1` arm in the original.
 - `enemies/snake_block.rs` `fn_80b05670`: `0x80B056E4 fadds f2,f3,f2` adds `0x38 + 0x40` first,
+  then `0x80B056E8 fadds f0,f0,f2` adds the constant; the body grouped the constant with `0x38`
+  (1-ulp class, same as `cloud.rs fn_80a3a000`).
 - `runtime/dvd.rs` `fn_801c8370` / `fn_801c83d0`: the proposed `mode < 2` -> `mode >= 1` flip is
+  wrong. `0x801C8378 cmpi r4,1` + `0x801C8388 bc 12,1` (branch when CR0.GT is set, i.e.
+  `mode > 1`) jumps to `0x801C8398`, which is the `(mode & 6) << 19 | 0x30000` encoding; the
+  `a`/`b` arm is the fall-through for `mode <= 1`. The bodies have exactly that split. (The
+  auditor read `bc 12,1` as branch-on-LT.)
 - `audio/ax.rs` `fn_801a3290`: the listing's position decode is `lfd f2,0x8(r1)` over
+  `{0x43300000, r3}` (2^52 + position) and then **`0x801A32BC fsubs f2,f2,f3`** (primary
+  opcode 59, the single-precision subtract) against `f3 = lfd` of `0x8042DF28` =
+  `43300000_00000000` (2^52). Because `fsubs` rounds both operands to single, the position
+  collapses to 0 for every argument below 2^29, while the body computes the exact f64
+  difference. A patch to `f64`-accurate subtraction (proposed by the auditor) is therefore not
+  provable from the listing, and the body's shape matches the rest of the chain (`fmuls`,
+  `fdivs`). Needs a lockstep run through the caller `0x80263B90` before either form is chosen.
 - `stage/far_bg.rs` `fn_80118dc0`: `0x80118E64 lwz r3,0x3C4(r27)` then `0x80118E68 lwz r0,0x0(r3)`
+  / `0x80118E6C cmpi 0` / `0x80118E70 bc 12,2` skips the whole block (parent clips, the
+  `+0x62C` anim block and the `vcall0(+0x1C)` at `0x80118F4C..5C`) when `record->first == 0`;
+  the body tested `record != 0` and then ran `vcall0(0, 0x1C)` on a null clip.
 - `runtime/dvd.rs` `fn_801d4380`: the EXPH free record is
+  `{u16 tag@0, u16 0@2, u32 size@4, u32 prev@8, u32 next@0xC}` with
+  `size = end - (record + 0x10)` (`0x801D43F0 addi r0,r6,16` / `0x801D43F8 subf` /
+  `0x801D4400 stw r0,0x4` / `0x801D4404 stw 0,0x8` / `0x801D4408 stw 0,0xC`); the body put the
+  size at `+8` with the wrong bias and zeroed `+0x10`/`+0x18` inside the free space.
 - `runtime/dvd.rs` `fn_801d39c0`: `0x801D39D8 li r0,0` / `0x801D39DC rlwimi r0,r7,0,24,31` /
+  `0x801D39F0 stw r0,0x38` writes the whole flag **word** (low byte only set); the body wrote a
+  single byte and left `+0x39..0x3B` stale, though `fn_801d4460` tests `heap + 0x38 & 4`.
 
 ### Fourth batch (same day): stage/worldmap/block_taru
 
