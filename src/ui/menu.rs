@@ -9500,10 +9500,8 @@ pub unsafe fn fn_80178c50(menu: usize, records: usize) {
 
     let resource = read_word(menu, 4) as usize;
     let frame_owner = read_word(platform::read_u32(DAT_80377FB8) as usize, 4) as usize;
-    let frame_delta = read_f32(frame_owner + 0x30) as f64;
-    let frames = (read_f32(DAT_802F5DCC) as f64
-        + (read_f32(DAT_802F5DE4) as f64 / frame_delta) as f32 as f64)
-        as i32;
+    let frame_delta = read_f32(frame_owner + 0x30);
+    let frames = (read_f32(DAT_802F5DCC) + read_f32(DAT_802F5DE4) / frame_delta) as i32;
     let slide = read_f32(DAT_802F5DAC) as f64;
 
     for player in 0..4usize {
@@ -9860,7 +9858,7 @@ pub unsafe fn fn_801795b0(menu: usize, player: u32) {
 /// medium - the switch and table walks are literal; the argument roles are
 /// inferred from the two register-save calls.
 pub unsafe fn fn_8017a120(menu: usize, button_table: usize, selection: usize) {
-    let selected = menu_button_index(button_table, menu);
+    let selected = menu_button_index(menu, button_table);
     let mut changed = false;
 
     if read_i32(menu, 0x14) == 2
@@ -10063,6 +10061,7 @@ pub unsafe fn fn_8017a120(menu: usize, button_table: usize, selection: usize) {
 /// # Arguments
 /// * `menu` - dialog/menu object; `+0x0C` is the button count and `+0x14` the
 ///   page state.
+/// * `button_table` - second object handed to `0x8017CF10` (its `+0xB4` name).
 ///
 /// # Returns
 /// Nothing.
@@ -10077,8 +10076,8 @@ pub unsafe fn fn_8017a120(menu: usize, button_table: usize, selection: usize) {
 /// # Confidence
 /// medium - all switch arms and stores are literal; the argument mapping of
 /// `0x8017CF10` is inferred from the `+0x0C` count comparison.
-pub unsafe fn fn_8017af70(menu: usize) {
-    let selected = menu_button_index(menu, menu);
+pub unsafe fn fn_8017af70(menu: usize, button_table: usize) {
+    let selected = menu_button_index(menu, button_table);
     let count = read_i32(menu, 0x0C);
 
     if read_i32(menu, (selected + 8) as usize * 4) > 0 {
@@ -10221,6 +10220,7 @@ pub unsafe fn fn_8017af70(menu: usize) {
 ///
 /// # Arguments
 /// * `menu` - home-button menu.
+/// * `button_table` - second object handed to `0x8017CF10` (its `+0xB4` name).
 ///
 /// # Returns
 /// Nothing.
@@ -10236,8 +10236,8 @@ pub unsafe fn fn_8017af70(menu: usize) {
 /// # Confidence
 /// medium - the branch tree and stores are literal; the text scans use the two
 /// terminators found in the export, and the `+0x8C` byte role is inferred.
-pub unsafe fn fn_8017ba40(menu: usize) {
-    let selected = menu_button_index(menu, menu);
+pub unsafe fn fn_8017ba40(menu: usize, button_table: usize) {
+    let selected = menu_button_index(menu, button_table);
     let resource = read_word(menu, 4) as usize;
 
     if read_i32(menu, 0x14) == 2 && selected != -1 {
@@ -11085,10 +11085,10 @@ pub unsafe fn fn_80171e10(
             arg4,
             arg5,
         );
-        if accepted != 0
-            && platform::call1(vtable_method(object, 0, 0x4C), p32(object)) != 0
-        {
-            selected = object;
+        if accepted != 0 {
+            if platform::call1(vtable_method(object, 0, 0x4C), p32(object)) != 0 {
+                selected = object;
+            }
             found = 1;
         }
         index += 1;

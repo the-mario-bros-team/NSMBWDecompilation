@@ -512,7 +512,7 @@ pub unsafe fn fn_8075da30(actor: usize) {
             actor as u32,
             position.as_mut_ptr() as u32,
             0,
-            platform::read_u32(crate::platform::rel(0x8081_47D4)),
+            platform::read_u16(crate::platform::rel(0x8081_47D4)) as i16 as i32 as u32,
             0x8037_7DE0,
         );
     }
@@ -559,14 +559,17 @@ pub unsafe fn fn_8075dc40(actor: usize) {
     position[1] = platform::read_f32(actor + 0xB0) - platform::read_f32(record + 0x18);
     position[2] = platform::read_f32(actor + 0xB4) - platform::read_f32(record + 0x1C);
     // observed 0x8075DCC8: `lfs f1,0x4(r3)` with r3 = 0x80814798 is the 2.5
-    // constant (`scale`); 0x8075DCE0/0x8075DCE8 then multiply [r8+0x54] into
-    // f2 and [r8+0x58] into f3.
-    let first = scale;
+    // constant used to scale [r8+0x54]/[r8+0x58]; 0x8075DCF0 then reloads f1
+    // from [r8+0x4C] (18.0) as the third spawn float.
+    let first = platform::read_f32(record + 0x04);
     let horizontal = platform::read_f32(record + 0x10) * scale;
     let vertical = platform::read_f32(record + 0x0C) * scale;
     let low_count = platform::read_u16(record) as i16 as u32;
     let high_count = platform::read_u16(record + 8) as i16 as u32;
     if platform::read_f32(actor + 0xB4) <= position[2] {
+        // observed 0x8075DCD0/DCE8: this arm multiplies [r8+0x54] into f2 and
+        // [r8+0x58] into f3, i.e. `vertical` then `horizontal` (r8 =
+        // record - 0x48).
         call_f32x3_u32x5(
             0x800F_69F0,
             first,
@@ -579,8 +582,8 @@ pub unsafe fn fn_8075dc40(actor: usize) {
             0x8037_7DE0,
         );
     } else {
-        // observed 0x8075DD08..0x8075DD20: this arm multiplies [r8+0x58] into
-        // f2 and [r8+0x54] into f3, i.e. `horizontal` then `vertical`.
+        // observed 0x8075DD08/DD20: this arm multiplies [r8+0x58] into f2 and
+        // [r8+0x54] into f3, i.e. `horizontal` then `vertical`.
         call_f32x3_u32x5(
             0x800F_69F0,
             first,

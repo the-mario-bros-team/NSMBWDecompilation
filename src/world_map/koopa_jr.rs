@@ -142,7 +142,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             if abi_call1!(0x800F_6AB0, this) != 0 {
                 abi_call4!(0x8010_5240, world, 0x40, this + 0xAC, 1);
                 abi_call5!(0x8010_3390, manager, 0xC, this + 0xAC, 0, 0);
-                crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.5, 0.0, this as u32, 4);
+                crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 0.5, 0.0, this as u32, 4);
                 platform::write_i32(this + 0x340, 2);
             }
         }

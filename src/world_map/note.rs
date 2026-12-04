@@ -168,9 +168,9 @@ pub unsafe fn fn_80776440(this: usize, action: i32, flag: i32) {
                     (this + 0xAC) as u32,
                     point.as_mut_ptr() as u32,
                 );
-                // observed: the `cror 2,1,2` materialises `|d| >= eps`, so the
-                // 60-frame countdown is armed only below 0x807CF490 (1.1920929e-7f).
-                if !(distance.abs() >= 1.192_092_9e-7) {
+                // observed: the `cror 2,0,2` materialises `|d| <= eps`, so the
+                // 60-frame countdown is armed at or below 0x807CF490 (1.1920929e-7f).
+                if distance.abs() <= 1.192_092_9e-7 {
                     platform::write_i32(this + 0x1C4, 60);
                     platform::write_i32(this + 0x1B0, 1);
                 }

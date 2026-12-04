@@ -588,10 +588,10 @@ pub unsafe fn fn_807a0090(this: usize) {
         platform::write_f32(this + 0xAC, platform::read_f32(this + 0xAC) - offset[0]);
         platform::write_f32(this + 0xB0, platform::read_f32(this + 0xB0) - offset[1]);
         platform::write_f32(this + 0xB4, platform::read_f32(this + 0xB4) - offset[2]);
-        // observed: 0x8081BEA4/A8/AC read as zero.
-        platform::write_f32(this + 0xAC, platform::read_f32(this + 0xAC) + 0.0);
-        platform::write_f32(this + 0xB0, platform::read_f32(this + 0xB0) + 0.0);
-        platform::write_f32(this + 0xB4, platform::read_f32(this + 0xB4) + 0.0);
+        // observed: 0x8081BEA4/A8/AC are 0, 20, 0.
+        platform::write_f32(this + 0xAC, platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x8081_BEA4)));
+        platform::write_f32(this + 0xB0, platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x8081_BEA8)));
+        platform::write_f32(this + 0xB4, platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x8081_BEAC)));
     }
 
     // observed: 0x800F71A0 selects one 20-byte element of the `+0x184` table.
@@ -611,11 +611,11 @@ pub unsafe fn fn_807a0090(this: usize) {
         element_word,
     );
 
-    // observed: 0x8081BEF0/F4/F8 read as zero; the C also writes the same
+    // observed: 0x8081BEF0/F4/F8 are -50, 0, 200; the C also writes the same
     // triple into a dead inlined temporary on the stack.
-    let aim_x = (node[0] - element_offset[0]) + 0.0;
-    let aim_y = (node[1] - element_offset[1]) + 0.0;
-    let aim_z = (node[2] - element_offset[2]) + 0.0;
+    let aim_x = (node[0] - element_offset[0]) + platform::read_f32(crate::platform::rel(0x8081_BEF0));
+    let aim_y = (node[1] - element_offset[1]) + platform::read_f32(crate::platform::rel(0x8081_BEF4));
+    let aim_z = (node[2] - element_offset[2]) + platform::read_f32(crate::platform::rel(0x8081_BEF8));
     platform::write_f32(this + 0x784, aim_x);
     platform::write_f32(this + 0x788, aim_y);
     platform::write_f32(this + 0x78C, aim_z);

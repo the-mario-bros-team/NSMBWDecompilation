@@ -13190,7 +13190,7 @@ pub unsafe fn fn_8002e020(this: usize, mode: u32) {
         platform::read_u32(manager + 0x154),
         p32(this + 0xAC),
     );
-    platform::call1(FN_800A7C00_A, p32(manager));
+    platform::call2(FN_800A7C00_A, p32(manager), 0);
 
     let manager = platform::read_u32(D261_G_SDA_5770) as usize;
     let handle = platform::call2(
@@ -13203,7 +13203,7 @@ pub unsafe fn fn_8002e020(this: usize, mode: u32) {
         crate::engine::frame::scene_transition_position_b(
             0.0,
             read_f32(D261_F32_24_7C40) as f64,
-            platform::read_u32(D261_G_SDA_5770),
+            platform::read_u32(G_SDA_5630_F),
             this,
             handle as u32,
         );
@@ -23962,7 +23962,7 @@ pub unsafe fn fn_8003a5d0(this: usize, source: usize) {
     let x = read_f32(this + 0xAC);
     let y = read_f32(this + 0xB0);
     let _first = call_2f_1u(FN_80070BA0, x, y, selector);
-    let _second = call_2f_1u(FN_80070BA0, x, y + y, selector);
+    let _second = call_2f_1u(FN_80070BA0, x, 16.0 + y, selector);
 
     if platform::call2(FN_80072CB0_E264, p32(this + 0x1EC), 0) != 0 {
         write_f32(this + 0xAC, read_f32(source + 0xAC));
@@ -23970,7 +23970,7 @@ pub unsafe fn fn_8003a5d0(this: usize, source: usize) {
 
     let index = platform::read_u8(this + 0x38D) as i8 as i32 as u32;
     let cell = (this as u32)
-        .wrapping_add((index << 1) & 0x7FFF_FFFE)
+        .wrapping_add((index << 1) & 0xFFFF_FFFE)
         .wrapping_add(0x504);
     platform::write_u16(cell as usize, 16);
 
