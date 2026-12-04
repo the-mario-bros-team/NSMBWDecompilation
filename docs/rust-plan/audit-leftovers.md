@@ -1805,3 +1805,26 @@ listings are the evidence. Full per-lane notes are in `docs/rust-plan/audit-2026
   when `point.z > entry+0x64`; the sibling tests at `0x800733E4/E8`, `0x800733FC`,
   `0x8007341C` are the same shape. AV's strict `<` was reverted to `<=`.
   Stage/boot lane AV's other seven findings were verified correct by BJ.
+
+### Lane BH: resource/archive.rs display side (17 bodies, 2 fixed)
+
+- `0x802BAC30`: the step callback is `*(receiver+0x1C)` directly
+  (`0x802BAC50/54` with `receiver = *(parent+4)`), not
+  `*(*(receiver)+0x1C)`; the extra vtable dereference was removed.
+- `0x802BC9E0`: `first_mix` uses `third[2]` (`0x802BCB9C`) and `second_mix`
+  uses `second[0]`/`second[1]` (`0x802BCBC8..E4`); the old terms were
+  zero-valued, so the expression is now literal.
+
+### Review lane BC: render/archive/bres (39 bodies reviewed, 2 wrong)
+
+- `0x80296820`: the spin matrix builds `f2 = 2*(pi*r1)` first
+  (`0x80296B98/B98/BA4`) and then `f1 = 0x80*r2` (`0x80296B9C/B0`); lane AH
+  had the two seeds exchanged. Corrected.
+- `0x802BBFD0`: every `third_is_zero` arm was inverted. `r29` is the byte
+  zero-test result, so `beq` selects the **not-zero** load; the corrected map
+  is inner/wide `third?1:6`, inner/!wide `third?4:9`, outer/wide `third?0:5`,
+  outer/second `third?3:8`, else `third?2:7` (`0x802BC084..FC`).
+- `0x802BBF40`: `addi r0,r3,-1; cmpli 1; bc 12,1` sends modes **1 and 2** to
+  `r2-0x3F28` (FAST) and every other mode to `-0x3F24` (SLOW)
+  (`0x802BBF4C..58`). Lane BH's flag that this "contradicts the listing" was a
+  branch misread; the committed `wrapping_sub(1) < 2 { FAST }` is correct.

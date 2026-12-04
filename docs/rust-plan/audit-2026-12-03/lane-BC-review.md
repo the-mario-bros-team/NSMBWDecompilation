@@ -134,6 +134,12 @@ Disassembly: `tools/disasm-ppc.js` on `work/dol/main.elf`,
 
 ## Notes (no code change)
 
+- Concurrent edit warning: `fn_802bbf40` (0x802BBF40) in `archive.rs` changed in
+  the working tree *during* this review (it was clean at `git status` when the
+  review started and is not a lane-BC edit). A quick decode confirms the new
+  hunk is right: 0x802BBF50 `cmpli r0(mode-1),1` + 0x802BBF54 `bc 12,1` sends
+  modes 1 and 2 to `r2-0x3F28` (0x8042F158 = 50.0) and every other mode to
+  `r2-0x3F24` (0x8042F15C = 59.94), i.e. `mode 1|2 → FAST`.
 - `fn_80294b30` doc text describing "first delta read one word past the array
   start, reproduced as written" contradicted the repaired code; the Confidence
   paragraph was corrected to the actual offsets.
