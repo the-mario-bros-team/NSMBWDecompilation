@@ -6043,7 +6043,7 @@ pub unsafe fn fn_8024c018() {}
 //
 // This slice's 28 starts are almost all interior labels. Twenty-six are
 // `blr` words: seventeen are the fall-through return of a switch ladder or a
-// loop, five are dead slots a `b` jumps over by four bytes, three are the
+// loop, five are dead slots a `b` jumps over by four bytes, two are the
 // default arm of a jump-table dispatcher, and one is the second adjacent
 // `blr` of a frame epilogue. The two `stwu` candidates are real starts but
 // are not settled here: `0x801AD8A0` is the 764-byte MetroTRK exception

@@ -8329,12 +8329,13 @@ pub unsafe fn fn_800e41c0(
 ///   table at `[0x8042A818]` by the byte at `[0x8042AB48]+0x120E`, selects the
 ///   record itself only when `[record+0x2C] != 0`, and takes the halfword base
 ///   at `[record+0x3C]`. It stores the entry count at `+0x1C`, `arg5` at
-///   `+0x10`, `arg6`/`arg7` at `+0x14`/`+0x18`, the record at `+0x4`,
-///   `arg9` at `+0x2A`, and four halfwords at `+0x1E`/`+0x20`/`+0x22`/
-///   `+0x26`/`+0x28`. The two `lhax`/`lha` values at the selected 16-byte
-///   slot become `*arg5` and `-arg5[1]` through the `0x4330`/`2^52` int-to-
-///   float conversion. Finally it calls `0x800D9290`/`0x800D9370` with `this`
-///   and the virtual `+0x0C` slot, then returns 1.
+///   `+0x10`, `arg6`/`arg7` at `+0x14`/`+0x18`, the `half_base + (entry+2)*16`
+///   address at `+0x4`, `arg9` at `+0x2A`, and four halfwords at `+0x1E`/
+///   `+0x20`/`+0x22`/`+0x26`/`+0x28`. The two `lhax`/`lha` values at
+///   `half_base + (entry+2)*16 + slot*16` become `*arg5` and `-arg5[1]`
+///   through the `0x4330`/`2^52` int-to-float conversion. Finally it calls
+///   `0x800D9290`/`0x800D9370` with `this` and the virtual `+0x0C` slot, then
+///   returns 1.
 ///
 /// # Arguments
 /// * `this` - object being constructed (r3).
@@ -8384,13 +8385,15 @@ pub unsafe fn fn_800d9130(
     let count = read_u16(entry as usize + 0x4);
     let slot = if count as u32 > arg8 { arg8 } else { 0 };
     let half_base = read_u32(record as usize + 0x3C);
-    let offset = (slot << 4) & 0x000F_FFF0;
-    let pair = half_base + offset;
+    let entry_offset = ((read_u16(entry as usize + 0x2) as u32) << 4) & 0xFFFF_FFF0;
+    let half = half_base + entry_offset;
+    let slot_offset = (slot << 4) & 0x000F_FFF0;
+    let pair = half + slot_offset;
     write_u16(base + 0x1C, count);
     write_u32(base + 0x10, arg5);
     write_f32(
         arg5 as usize,
-        (read_u16((half_base + offset) as usize) as i16) as f32,
+        (read_u16(pair as usize) as i16) as f32,
     );
     write_f32(
         arg5 as usize + 0x4,
@@ -8398,10 +8401,10 @@ pub unsafe fn fn_800d9130(
     );
     write_u32(base + 0x14, arg6);
     write_u32(base + 0x18, arg7);
-    write_u32(base + 0x4, record);
+    write_u32(base + 0x4, half);
     write_u16(base + 0x1E, slot as u16);
     write_u16(base + 0x20, slot as u16);
-    write_u16(base + 0x22, read_u16(record as usize + 0x0C));
+    write_u16(base + 0x22, read_u16(half as usize + 0x0C));
     write_u8(base + 0x2A, arg9 as u8);
     write_u16(base + 0x26, read_u16(entry as usize + 0x6));
     write_u16(base + 0x28, read_u16(pair as usize + 0x0E));
