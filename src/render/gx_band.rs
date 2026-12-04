@@ -12208,12 +12208,12 @@ pub unsafe fn fn_8028e5e0(vector: usize, mode: i32) -> u32 {
         _ => (x, y, z),
     };
 
-    // observed: `if (b <= 0.0) { if (0.0 <= b) ... } else 3`, which also
-    // rejects NaN in both comparisons.
-    if !(b <= 0.0) {
+    // observed 0x8028E658..0x8028E678: `bc 4,1`/`bc 4,0` skip the failure arms
+    // when the ordered compare is false, so NaN passes the middle test.
+    if b > 0.0 {
         return 3;
     }
-    if !(0.0 <= b) {
+    if b < 0.0 {
         return 3;
     }
     if a < -1.0 || 1.0 < a {
@@ -12222,7 +12222,8 @@ pub unsafe fn fn_8028e5e0(vector: usize, mode: i32) -> u32 {
     if c < -1.0 || 1.0 < c {
         return 4;
     }
-    if a * a + c * c <= 1.0 {
+    // observed 0x8028E6C8..0x8028E6D4: return 1 unless the sum is > 1.0.
+    if !(a * a + c * c > 1.0) {
         1
     } else {
         4
@@ -12265,12 +12266,12 @@ pub unsafe fn fn_8028e6f0(vector: usize, mode: i32) -> u32 {
         _ => (x, y, z),
     };
 
-    // observed: `if (b <= 0.0) { if (0.0 <= b) ... } else 3`, which also
-    // rejects NaN in both comparisons.
-    if !(b <= 0.0) {
+    // observed 0x8028E768..0x8028E788: the failure arms are taken only for an
+    // ordered GT/LT, so NaN passes the middle test.
+    if b > 0.0 {
         return 3;
     }
-    if !(0.0 <= b) {
+    if b < 0.0 {
         return 3;
     }
     if a < -1.0 || 1.0 < a {
@@ -12314,14 +12315,14 @@ pub unsafe fn fn_8028e7e0(vector: usize, mode: i32) -> u32 {
         _ => read_f32(vector + 0x04),
     };
 
-    // observed: `if (v <= 0.0) { if (0.0 <= v) 1 else 3 } else 2`; NaN takes
-    // the `2` arm.
-    if !(value <= 0.0) {
+    // observed 0x8028E858..0x8028E87C: `bc 4,1` returns 2 only for GT, then
+    // `bc 4,0` returns 3 only for LT; zero and NaN both return 1.
+    if value > 0.0 {
         2
-    } else if 0.0 <= value {
-        1
-    } else {
+    } else if value < 0.0 {
         3
+    } else {
+        1
     }
 }
 
@@ -14263,7 +14264,8 @@ unsafe fn call_f32_8(
 /// address order it sits between `0x802925D0` and `0x802941F0`.
 ///
 /// The factory object is reached as
-/// `*(*(*(manager+0x20)+0xBC)+0x20)`. Its virtual `+0x4C` call probes for the
+/// `*(*(*(*(manager+0x20)+0xBC)+0x20))` (four loads after `manager`). Its
+/// virtual `+0x4C` call probes for the
 /// child type, and the node's virtual `+0x10` slot creates it with
 /// `(f1, node, forwarded, &src, &dst, manager, a, b, c)`. On success the
 /// credit at `+0xE2` grows by `credit`, the node is linked into the
@@ -14313,7 +14315,11 @@ pub unsafe fn fn_80292b60(
     credit: i16,
 ) -> usize {
     let holder = platform::read_u32(manager + 0x20) as usize;
-    let factory = platform::read_u32(platform::read_u32(holder + 0xbc) as usize + 0x20) as usize;
+    // observed 0x80292B88..0x80292BAC: `*(holder+0xBC)` -> `+0x20` -> `*` ->
+    // `*` (the vtable), i.e. one more dereference than the export's name.
+    let factory = platform::read_u32(
+        platform::read_u32(platform::read_u32(holder + 0xbc) as usize + 0x20) as usize,
+    ) as usize;
     let probe_slot = platform::read_u32(platform::read_u32(factory) as usize + 0x4c) as usize;
     let mut node = call1(probe_slot, factory as u32) as usize;
 
@@ -18589,7 +18595,8 @@ fn square_length(vector: &[f32; 3]) -> f32 {
 /// replaces it with `fallback`.
 unsafe fn normalize3(vector: &mut [f32; 3], epsilon: f32, fallback: [f32; 3]) {
     let length2 = square_length(vector);
-    if epsilon <= length2 {
+    // observed 0x802A6564: `bc 4,0` normalises unless the ordered LT is true.
+    if !(length2 < epsilon) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let scale = rsqrt(length2);
         vector[0] *= scale;
@@ -20184,7 +20191,8 @@ unsafe fn rgba_scale(dst: usize, factor: &[u32; 4], shift: u32) {
 #[inline]
 unsafe fn normalize_axis(axis: [f32; 3]) -> [f32; 3] {
     let length2 = square_length(&axis);
-    if read_f32(0x8042_EF40) <= length2 {
+    // observed 0x8029D060: `bc 4,0` normalises unless the ordered LT is true.
+    if !(length2 < read_f32(0x8042_EF40)) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let scale = rsqrt(length2);
         [axis[0] * scale, axis[1] * scale, axis[2] * scale]
@@ -20365,21 +20373,19 @@ pub unsafe fn fn_80294b30(header: usize) {
         let count = platform::read_u16(vectors) as usize;
         let extra = platform::read_u16(vectors + 8 * count + 4) as usize;
 
-        // Array 0: `count` pointers at `vectors+8`, deltas start at
-        // `vectors+4*count+4` and advance by one word before the first use.
+        // Array 0: `count` pointers starting at `vectors+4` (first store at
+        // 0x80294BF8 uses `r12 = vectors+4`); its first delta is read at
+        // `vectors+4*count+4` after that store.
         let mut cursor = vectors + 0x04;
         let mut delta = vectors + 4 * count + 0x04;
         let mut value = vectors + 8 * count + 8 * extra + 0x08;
         let mut i = 0usize;
-        loop {
-            cursor += 4;
-            delta += 4;
-            if count <= i {
-                break;
-            }
+        while i < count {
             platform::write_u32(cursor, value as u32);
+            cursor += 4;
             i += 1;
             value = (value as isize + platform::read_i32(delta) as isize) as usize;
+            delta += 4;
         }
 
         // Array 1: `extra` pointers at `vectors+8+8*count`, deltas start at
@@ -20716,8 +20722,10 @@ pub unsafe fn fn_80296ce0(scale: f64, _param_2: u32, value: u32, context: usize)
         let scaled = (scale * ((value as f32) * fraction) as f64) as f32;
         let residual = (value as f32) - scaled;
 
-        if 1.0f32 <= residual {
-            if residual <= read_f32(0x8042_ED58) {
+        // observed 0x80296D5C/0x80296D80: `bc 4,0`/`bc 4,1` branch when the
+        // ordered LT/GT test is false, so unordered also enters these arms.
+        if !(residual < 1.0f32) {
+            if !(residual > read_f32(0x8042_ED58)) {
                 result = value.wrapping_sub(scaled as i32 as u32) & 0xffff;
             } else {
                 result = 0xffff;
@@ -20823,17 +20831,13 @@ pub unsafe fn fn_8029cfc0(this: usize, param_2: u32, param_3: usize) -> usize {
     let descriptor = platform::read_u32(param_3 + 0x24) as usize;
     let mode = platform::read_u8(descriptor + 0x14a) as i8;
     if mode == 5 || mode == 7 {
-        let mut up = crate::platform::GuestLocal::new( [
+        // observed 0x8029D128..0x8029D15C: the +0x6C/+0x7C/+0x8C column is
+        // normalised directly; there is no inverse-matrix transform here.
+        let up = crate::platform::GuestLocal::new( [
             read_f32(this + 0x6c),
             read_f32(this + 0x7c),
             read_f32(this + 0x8c),
         ]);
-        call3(
-            FN_80238420,
-            up.as_ptr() as u32,
-            (this + 0x68) as u32,
-            up.as_mut_ptr() as u32,
-        );
         let up = normalize_axis(*up);
         platform::write_u32(this + 0xb0, up[0].to_bits());
         platform::write_u32(this + 0xb4, up[1].to_bits());
@@ -22047,7 +22051,10 @@ pub unsafe fn fn_80298720(
             fraction + ratio * (one - fraction)
         } else {
             let ramp = fraction + (one - fraction) * (ratio * ratio);
-            if zero < ramp {
+            // observed 0x8029888C..0x80298894: `fcmpo` + `cror 2,0,2` +
+            // `bc 4,2` takes the sqrt arm unless `LT|EQ` is set, i.e. also for
+            // NaN.
+            if !(ramp <= zero) {
                 let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
                 ramp * rsqrt(ramp)
             } else {
@@ -22214,12 +22221,15 @@ pub unsafe fn fn_80298b80(
 
     let base_angle = if flags & 0x0004_0000 == 0 {
         let fraction = (particle_lcg(node) >> 16) as f32 / divisor;
-        two * pi * fraction
+        // observed 0x80298CE0/0x80298CE4: `(pi*frac)` then `*2`.
+        two * (pi * fraction)
     } else {
         read_f32(params + 0x08)
     };
 
     if flags & 0x0002_0000 == 0 {
+        // observed 0x80298E44/0x80298E4C: f5/f6 come from the live-in f28
+        // (no f5 argument exists in this ABI), f8 is zero.
         emit(
             scale,
             radial,
@@ -22258,6 +22268,8 @@ pub unsafe fn fn_80298b80(
         } else {
             two * (vertical * (index as f32 / (count - 1) as f32 - half))
         };
+        // observed 0x80298DD4/0x80298DF4/0x80298DF8: f5 is the live-in f28,
+        // f6 is the grid step (f22).
         emit(
             scale,
             radial,
@@ -22327,7 +22339,7 @@ pub unsafe fn fn_80298ed0(
     ctx: u32,
     node: usize,
     emitter: u32,
-    count: u32,
+    count: i32,
     flags: u32,
     params: usize,
     param_7: u32,
@@ -22355,7 +22367,8 @@ pub unsafe fn fn_80298ed0(
     let draw = crate::platform::guest_fn!(platform::read_u32(platform::read_u32(emitter as usize + 0x1c) as usize + 0x14)
                 as usize, fn(f64, usize, u32, usize, usize, u32, usize, u32, u32));
 
-    if count == 0 {
+    // observed 0x80298F78/0x80298FA4: signed `cmpi r6,1` + `blt`.
+    if count <= 0 {
         return;
     }
 
@@ -22381,7 +22394,8 @@ pub unsafe fn fn_80298ed0(
 
     let start = if flags & 0x0004_0000 == 0 {
         let fraction = (particle_lcg(node) >> 16) as f32 / divisor;
-        two * pi * fraction
+        // observed 0x80299068..0x80299074: `(pi*frac)` then `*2`.
+        two * (pi * fraction)
     } else {
         read_f32(params + 0x08)
     };
@@ -22408,14 +22422,15 @@ pub unsafe fn fn_80298ed0(
         count
     };
 
-    let mut index = 0u32;
+    let mut index = 0i32;
     while index < total {
         let ratio = (hundred - read_f32(params + 0x04)) / (hundred + read_f32(params + 0x04));
 
         if !wrap_mode {
             arc = (read_f32(params + 0x0c) - read_f32(params + 0x08))
                 * ((particle_lcg(node) >> 16) as f32 / divisor);
-            ring_angle = two * pi * ((particle_lcg(node) >> 16) as f32 / divisor);
+            // observed 0x802991D4/0x802991DC/0x802991E0: `(pi*frac)` then `*2`.
+            ring_angle = two * (pi * ((particle_lcg(node) >> 16) as f32 / divisor));
         }
 
         let mut sin_arc = 0.0f32;
@@ -22486,6 +22501,7 @@ pub unsafe fn fn_80298ed0(
                 arc += spacing;
                 ring_angle = zero;
             } else {
+                // observed 0x8029943C..0x80299454: signed conversion of `count`.
                 ring_angle += two_pi / count as f32;
             }
         }
@@ -24375,11 +24391,12 @@ pub unsafe fn fn_80296820(
 
             // `// inferred:` the first matrix is the random spin, the second the
             // fixed euler triple; `0x801C0540` composes them into the spin slot.
+            // observed 0x80296B9C..0x80296BA4: f1 = `0x80 * r1`, f2 = `2*(pi*r2)`.
             let mut spin = crate::platform::GuestLocal::new( [0u32; 12]);
             call_f32x3_1(
                 FN_802963B0,
-                read_f32(emitter + 0x80) * r2,
-                two * (pi * r1),
+                read_f32(emitter + 0x80) * r1,
+                two * (pi * r2),
                 zero,
                 spin.as_mut_ptr() as u32,
             );
@@ -27546,7 +27563,8 @@ pub unsafe fn fn_802a64b0(
         axis2.as_mut_ptr() as u32,
     );
     let length2 = square_length(&axis2);
-    if epsilon <= length2 {
+    // observed 0x802A65E0 / 0x802A32xx: `bc 12,0` skips only when ordered LT.
+    if !(length2 < epsilon) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let scale = rsqrt(length2);
         axis2[0] *= scale;
@@ -29963,7 +29981,8 @@ pub unsafe fn fn_802a3160(
     // observed: this second normalisation has no fallback arm; a vector shorter
     // than `epsilon` is stored as it came out of the cross product.
     let length2 = square_length(&axis2);
-    if epsilon <= length2 {
+    // observed 0x802A65E0 / 0x802A32xx: `bc 12,0` skips only when ordered LT.
+    if !(length2 < epsilon) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let scale = rsqrt(length2);
         axis2[0] *= scale;
@@ -33098,10 +33117,10 @@ pub unsafe fn fn_802ac0e0(window: usize, param_2: u32, param_3: u32, param_4: u3
     let table = platform::read_u32(window) as usize;
     let selected = call1(platform::read_u32(table + 0x54) as usize, window as u32);
     if selected != 0 {
-        // observed 0x802AC11C..0x802AC124:
-        //   cntlzw r28,r0; rlwinm r0,r0,27,5,31; stb r0,r3+0x0E
-        // `partial:` the `r0` operand is not produced by this body, so the
-        // byte value is left untouched rather than guessed.
+        // observed 0x802AC11C..0x802AC124: `cntlzw(param_3)`, rotated left 27
+        // and masked to the low 27 bits, keeps only the `clz == 32` bit, i.e.
+        // this stores `(param_3 == 0) as u8`.
+        platform::write_u8(selected as usize + 0x0e, (param_3 == 0) as u8);
     }
 
     let count = {
