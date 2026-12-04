@@ -370,7 +370,7 @@ pub unsafe fn fn_807433a0(this: usize) -> usize {
         }
         node = child;
     }
-    platform::in_frame(crate::platform::rel(0x8074_33A0u32), || fn_807433a0(platform::read_u32(node + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x8074_33A0u32), || fn_807433a0(node))
 }
 
 /// Forwards both register arguments to the interface embedded at

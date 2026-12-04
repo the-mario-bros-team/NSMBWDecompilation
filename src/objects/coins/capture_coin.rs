@@ -382,8 +382,10 @@ pub unsafe fn stage_block_render_apply(this: usize) {
         word6 as u32,
         word5 as u32,
     );
+    // observed 0x8008ADDC..0x8008ADE4: the third source vector is three words
+    // (`0x80377DC8/7DCC/7DD0`), so the slot is nine words.
     let mut colours = crate::platform::GuestLocal::new( [0u32;
- 8]);
+ 9]);
     colours[0] = read_u32(0x8037_7DEC);
     colours[1] = read_u32(0x8037_7DF0);
     colours[2] = read_u32(0x8037_7DF4);
@@ -392,6 +394,7 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     colours[5] = read_u32(0x8037_7DE8);
     colours[6] = read_u32(0x8037_7DC8);
     colours[7] = read_u32(0x8037_7DCC);
+    colours[8] = read_u32(0x8037_7DD0);
     let mut result = crate::platform::GuestLocal::new( [0f32;
  8]);
     platform::call4(

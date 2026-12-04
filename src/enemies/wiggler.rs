@@ -1526,7 +1526,7 @@ pub unsafe fn fn_80a73060(actor: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A7_3060u32), || fn_80a73060(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A7_3060u32), || fn_80a73060(current))
 }
 
 /// Compares the object's `:`-suffix name with a caller-supplied name.

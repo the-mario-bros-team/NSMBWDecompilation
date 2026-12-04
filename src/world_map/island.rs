@@ -993,7 +993,9 @@ pub unsafe fn fn_80766f20(actor: usize) {
     platform::write_f32(actor + 0x264, scale[2]);
 
     let ratio = crate::platform::in_frame(crate::platform::rel(0x8076_6B70u32), || fn_80766b70(
-        offset_a[1] + platform::read_f32(actor + 0x248) + offset_b[1],
+        // observed 0x80767070/0x80767074: `fadds f1,f2,f1` (0x248 + b[1]) then
+        // `fadds f1,f0,f1` (a[1] + that).
+        offset_a[1] + (platform::read_f32(actor + 0x248) + offset_b[1]),
         actor,
     ));
     if platform::read_i32(actor + 0x27C) == 8 {
@@ -1004,7 +1006,7 @@ pub unsafe fn fn_80766f20(actor: usize) {
             + platform::read_f32(actor + 0x2A4);
     } else {
         x = platform::read_f32(actor + 0xAC)
-            + ratio * (offset_a[0] + platform::read_f32(actor + 0x244) + offset_b[0]);
+            + ratio * (offset_a[0] + (platform::read_f32(actor + 0x244) + offset_b[0]));
     }
 
     let limit = platform::read_f32(actor + 0x2B0);

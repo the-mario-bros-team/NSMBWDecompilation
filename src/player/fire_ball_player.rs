@@ -370,7 +370,7 @@ pub unsafe fn fn_8011b300(object: usize) -> usize {
         }
         current = child;
     }
-    fn_8011b300(platform::read_u32(current + 0x30) as usize)
+    fn_8011b300(current)
 }
 
 /// Tests the object against the player position with one mixed vector.

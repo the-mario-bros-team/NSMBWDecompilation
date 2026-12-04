@@ -265,7 +265,7 @@ pub unsafe fn fn_806b6be0(object: usize) -> usize {
         current = child;
         depth += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806B_6BE0u32), || fn_806b6be0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x806B_6BE0u32), || fn_806b6be0(current))
 }
 
 /// Compares the part of two names after the first `:` separator.

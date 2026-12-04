@@ -1559,7 +1559,9 @@ pub unsafe fn fn_806fcf90(manager: usize, panel: usize, index: u32, variant: u32
 /// return), so the `(manager, player)` order is `// inferred:` from the call
 /// site in [`fn_806fba90`] and the `manager + player * 0x10` addressing.
 pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
-    let slot = manager + (player & 0xF) * 0x10;
+    // observed 0x806FD008: `rlwinm r30,r4,4,0,27` is `(player << 4) & ~0xF` -
+    // a byte stride with no nibble mask.
+    let slot = manager + (((player as u32) << 4) & 0xFFFF_FFF0) as usize;
     platform::write_u32(manager + 0x1D8, platform::read_u32(manager + 0x1D8) + 1);
 
     let kind = platform::read_i32(slot + 0x78);

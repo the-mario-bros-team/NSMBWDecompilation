@@ -665,7 +665,7 @@ pub unsafe fn fn_806a8360(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806A_8360u32), || fn_806a8360(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x806A_8360u32), || fn_806a8360(current))
 }
 
 /// Compares the object's name with `name` after trimming both at the first `:`.

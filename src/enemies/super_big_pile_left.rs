@@ -393,7 +393,7 @@ pub unsafe fn fn_80b093b0(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80B0_93B0u32), || fn_80b093b0(platform::read_u32(object + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80B0_93B0u32), || fn_80b093b0(object))
 }
 
 /// `:`-suffix name predicate of the `0x6A8` family.

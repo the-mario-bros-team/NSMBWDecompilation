@@ -2111,7 +2111,7 @@ pub unsafe fn fn_8003c7f0(this: usize) -> usize {
         }
         node = child;
     }
-    platform::in_frame(0x8003_C7F0u32, || fn_8003c7f0(platform::read_u32(node + 0x30) as usize))
+    platform::in_frame(0x8003_C7F0u32, || fn_8003c7f0(node))
 }
 
 // ---------------------------------------------------------------------------

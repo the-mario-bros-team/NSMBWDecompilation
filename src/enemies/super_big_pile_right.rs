@@ -425,7 +425,7 @@ pub unsafe fn fn_80b0a210(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80B0_A210u32), || fn_80b0a210(platform::read_u32(object + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80B0_A210u32), || fn_80b0a210(object))
 }
 
 /// `:`-suffix name predicate of the `0x5E0` family.

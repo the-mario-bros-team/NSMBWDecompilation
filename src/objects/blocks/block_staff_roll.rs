@@ -532,9 +532,10 @@ pub unsafe fn fn_80a22b20(this: usize) {
     let threshold = read_f32(crate::platform::rel(W138_DAT_80B2B7BC)) + read_f32(owner + 0x3C);
     let height = read_f32(this + 0xB0);
 
-    // observed: `cror 2,1,1` copies CR0[GT] into CR0[EQ] and the `bnelr` returns
-    // when that bit is clear, i.e. on `<=` *and* on unordered.
-    if !(height > threshold) {
+    // observed 0x80A22B40: `cror 2,1,2` (word 4c411382) sets CR0.EQ = GT|EQ and
+    // `0x80A22B44 bclr 4,2` returns on LT and unordered, so the tail runs for
+    // `height >= threshold`.
+    if !(height >= threshold) {
         return;
     }
     call1(W138_FN_80162510, this as u32);

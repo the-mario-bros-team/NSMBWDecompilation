@@ -483,10 +483,12 @@ pub unsafe fn fn_80a3fd70(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(W117_DAT_80B2C53C));
     let bits = platform::read_u32(this + 4) >> 4;
     if platform::read_i32(this + 0xA7C) == 5 {
+        // observed 0x80A3FDB0: `rlwinm r5,r4,31,28,29` yields the byte offset
+        // 0/4/8/12 directly, and `lfsx f2,r4,r5` uses it as a byte index.
         let row = ((bits & 0xF) >> 1 & 0xC) as usize;
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W117_DAT_80B2C588) + ((bits & 6) as usize + side) * 4)));
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W117_DAT_80B2C5A8) + row * 4)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W117_DAT_80B2C5A8) + row)));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
     } else {
         let random = call1(W117_FN_800B2EE0, 0x10000);

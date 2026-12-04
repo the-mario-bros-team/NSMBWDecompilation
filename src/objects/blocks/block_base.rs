@@ -1961,7 +1961,7 @@ pub unsafe fn fn_80023a60(this: usize) -> usize {
         }
         node = child;
     }
-    crate::platform::in_frame(0x8002_3A60, || fn_80023a60(platform::read_u32(node + 0x30) as usize))
+    crate::platform::in_frame(0x8002_3A60, || fn_80023a60(node))
 }
 
 /// Compares a name against the current animation name.

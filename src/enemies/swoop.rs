@@ -866,7 +866,7 @@ pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80A0_D150u32), || fn_80a0d150(platform::read_u32(object + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A0_D150u32), || fn_80a0d150(object))
 }
 
 /// Compares the part of `name` after its last `:` with the part of the

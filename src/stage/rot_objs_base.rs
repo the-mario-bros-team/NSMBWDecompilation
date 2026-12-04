@@ -542,7 +542,7 @@ pub unsafe fn fn_80062d00(this: usize) -> usize {
         node = child;
         probe += 1;
     }
-    crate::platform::in_frame(0x8006_2D00, || fn_80062d00(platform::read_u32(node + 0x30) as usize))
+    crate::platform::in_frame(0x8006_2D00, || fn_80062d00(node))
 }
 
 // ---------------------------------------------------------------------------

@@ -6932,7 +6932,10 @@ pub unsafe fn fn_801a2b10(voice_base: u32) -> u32 {
                     extra = extra.wrapping_add(0x1B);
                 }
 
-                let rate = read_u32(n + 0xCE).wrapping_mul(0x200).wrapping_add(0x8000) >> 16;
+                // observed 0x801A2C20: `rlwinm r3,r0,16,16,31` keeps only the low
+                // 16 bits of the shifted rate.
+                let rate = (read_u32(n + 0xCE).wrapping_mul(0x200).wrapping_add(0x8000) >> 16)
+                    & 0xFFFF;
                 let sample_cost = if read_u16(n + 0x30) == 0 {
                     rate.wrapping_add(0x619)
                 } else if read_u16(n + 0x30) == 1 {
@@ -14192,9 +14195,9 @@ pub unsafe fn fn_801a73e0(voice: u32) -> u32 {
                         write_u32(v + 0x2C, wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
 
                         let ramp_offset = wave90_read_f64(SDA2_MIX2_RAMP_OFFSET);
-                        let ramp_scale = read_f32(SDA2_MIX2_RAMP_SCALE) as f64;
+                        let ramp_scale = read_f32(SDA2_MIX2_RAMP_SCALE);
                         let pow_base = wave90_read_f64(SDA2_MIX2_POW_BASE);
-                        let divisor = (scale as f64) * read_f32(v + 0xC4) as f64;
+                        let divisor = scale * read_f32(v + 0xC4);
                         let selector = read_u32(v + 0xC0) as usize;
 
                         for tap in 0..2usize {
@@ -14202,13 +14205,12 @@ pub unsafe fn fn_801a73e0(voice: u32) -> u32 {
                             let index =
                                 read_u32(JAS_MIX2_TAP_TABLE + selector * 0x10 + tap * 4) as u32;
                             write_u32(v + 0x54 + tap * 4, index);
-                            let ratio = (((ramp_scale
-                                // observed: `0x43300000` above `index` (`lfd`) minus the
-                                // 2^52 double: the unsigned index.
-                                * (((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32) as f64))
-                                as f32) as f64)
+                            // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
+                            // `fmuls`, `fdivs` - the ratio is a single-precision value.
+                            let ratio = ramp_scale
+                                * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
-                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio);
+                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
                             write_f32(v + 0x64 + tap * 4, ramp as f32);
                         }
 
@@ -14309,9 +14311,9 @@ pub unsafe fn fn_801a8150(voice: u32) -> u32 {
                         );
 
                         let ramp_offset = wave90_read_f64(SDA2_MIX4_RAMP_OFFSET);
-                        let ramp_scale = read_f32(SDA2_MIX4_RAMP_SCALE) as f64;
+                        let ramp_scale = read_f32(SDA2_MIX4_RAMP_SCALE);
                         let pow_base = wave90_read_f64(SDA2_MIX4_POW_BASE);
-                        let divisor = (scale as f64) * read_f32(v + 0xE0) as f64;
+                        let divisor = scale * read_f32(v + 0xE0);
                         let selector = read_u32(v + 0xDC) as usize;
 
                         // observed: the loop runs twice, so this builder fills
@@ -14321,13 +14323,12 @@ pub unsafe fn fn_801a8150(voice: u32) -> u32 {
                             let index =
                                 read_u32(JAS_MIX4_TAP_TABLE + selector * 0x10 + tap * 4) as u32;
                             write_u32(v + 0x64 + tap * 4, index);
-                            let ratio = (((ramp_scale
-                                // observed: `0x43300000` above `index` (`lfd`) minus the
-                                // 2^52 double: the unsigned index.
-                                * (((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32) as f64))
-                                as f32) as f64)
+                            // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
+                            // `fmuls`, `fdivs` - the ratio is a single-precision value.
+                            let ratio = ramp_scale
+                                * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
-                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio);
+                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
                             write_f32(v + 0x74 + tap * 4, ramp as f32);
                         }
 
@@ -15221,9 +15222,9 @@ pub unsafe fn fn_801a4180(voice: u32) -> u32 {
                         );
 
                         let ramp_offset = wave90_read_f64(SDA2_TAP3_RAMP_OFFSET);
-                        let ramp_scale = read_f32(SDA2_TAP3_RAMP_SCALE) as f64;
+                        let ramp_scale = read_f32(SDA2_TAP3_RAMP_SCALE);
                         let pow_base = wave90_read_f64(SDA2_TAP3_POW_BASE);
-                        let divisor = (scale as f64) * read_f32(v + 0x120) as f64;
+                        let divisor = scale * read_f32(v + 0x120);
                         let selector_offset = selector * 0x20;
 
                         for tap in 0..3usize {
@@ -15231,13 +15232,12 @@ pub unsafe fn fn_801a4180(voice: u32) -> u32 {
                             let index =
                                 read_u32(JAS_TAP3_RAMP + selector_offset + tap * 4) as u32;
                             write_u32(v + 0x74 + tap * 4, index);
-                            let ratio = (((ramp_scale
-                                // observed: `0x43300000` above `index` (`lfd`) minus the
-                                // 2^52 double: the unsigned index.
-                                * (((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32) as f64))
-                                as f32) as f64)
+                            // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
+                            // `fmuls`, `fdivs` - the ratio is a single-precision value.
+                            let ratio = ramp_scale
+                                * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
-                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio);
+                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
                             write_f32(v + 0x8C + tap * 4, ramp as f32);
                         }
 
@@ -15349,9 +15349,9 @@ pub unsafe fn fn_801a5280(voice: u32) -> u32 {
                         );
 
                         let ramp_offset = wave90_read_f64(SDA2_TAP4_RAMP_OFFSET);
-                        let ramp_scale = read_f32(SDA2_TAP4_RAMP_SCALE) as f64;
+                        let ramp_scale = read_f32(SDA2_TAP4_RAMP_SCALE);
                         let pow_base = wave90_read_f64(SDA2_TAP4_POW_BASE);
-                        let divisor = (scale as f64) * read_f32(v + 0x150) as f64;
+                        let divisor = scale * read_f32(v + 0x150);
                         let selector_offset = selector * 0x24;
 
                         for tap in 0..3usize {
@@ -15359,13 +15359,12 @@ pub unsafe fn fn_801a5280(voice: u32) -> u32 {
                             let index =
                                 read_u32(JAS_TAP4_RAMP + selector_offset + tap * 4) as u32;
                             write_u32(v + 0x88 + tap * 4, index);
-                            let ratio = (((ramp_scale
-                                // observed: `0x43300000` above `index` (`lfd`) minus the
-                                // 2^52 double: the unsigned index.
-                                * (((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32) as f64))
-                                as f32) as f64)
+                            // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
+                            // `fmuls`, `fdivs` - the ratio is a single-precision value.
+                            let ratio = ramp_scale
+                                * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
-                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio);
+                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
                             write_f32(v + 0xA0 + tap * 4, ramp as f32);
                         }
 

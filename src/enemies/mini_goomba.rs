@@ -635,7 +635,7 @@ pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80A0_F020u32), || fn_80a0f020(platform::read_u32(object + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A0_F020u32), || fn_80a0f020(object))
 }
 
 /// `:`-suffix name predicate of the third shell.

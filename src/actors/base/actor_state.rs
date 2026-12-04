@@ -331,7 +331,7 @@ pub unsafe fn fn_80067d60(object: usize) {
         parent = child;
         stage += 1;
     }
-    let released = fn_80067e40(platform::read_u32(parent + 0x30) as usize);
+    let released = fn_80067e40(parent);
     platform::call1(FN_8015F930_D, released as u32);
 }
 
@@ -374,5 +374,5 @@ pub unsafe fn fn_80067e40(object: usize) -> usize {
         parent = child;
         stage += 1;
     }
-    fn_80067e40(platform::read_u32(parent + 0x30) as usize)
+    fn_80067e40(parent)
 }

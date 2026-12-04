@@ -336,7 +336,7 @@ pub unsafe fn fn_80714290(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8071_4290u32), || fn_80714290(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x8071_4290u32), || fn_80714290(current))
 }
 
 /// Forwards an object destructor through the interface at `param_1 + 0x18`.

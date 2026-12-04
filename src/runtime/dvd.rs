@@ -11860,10 +11860,10 @@ pub unsafe fn fn_801d6550(offset: u32, out: usize) -> u32 {
     }
     if offset == 0 {
         let mut iter = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut vec = crate::platform::GuestLocal::new( [0u32; 3]);
+        // observed 0x801D65B4/0x801D65C0: only two words are written.
+        let mut vec = crate::platform::GuestLocal::new( [0u32; 2]);
         vec[0] = iter.as_ptr() as u32;
         vec[1] = 4;
-        vec[2] = 0;
         let result = platform::call5(IOS_IOCTLV_CALL_A, platform::read_u32(SDA_DVD_PROBE_FD), 0x39, 0, 1, vec.as_ptr() as u32);
         if result != 0 {
             return result;
@@ -11955,10 +11955,10 @@ pub unsafe fn fn_801d66e0(out: usize) -> u32 {
         return 0xFFFF_FC07;
     }
     let mut words = crate::platform::GuestLocal::new( [0u32; 2]);
-    let mut vec = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed 0x801D672C/0x801D673C: the vector has two words.
+    let mut vec = crate::platform::GuestLocal::new( [0u32; 2]);
     vec[0] = words.as_ptr() as u32;
     vec[1] = 8;
-    vec[2] = 0;
     let result = platform::call5(IOS_IOCTLV_CALL_A, platform::read_u32(SDA_DVD_PROBE_FD), 0x20, 0, 1, vec.as_ptr() as u32);
     if result == 0 {
         platform::write_u32(out, words[0]);
@@ -16016,11 +16016,15 @@ unsafe fn settings_record(id: u32) -> usize {
     let slot = SETTINGS_DIR_BASE
         .wrapping_sub(id as usize * 2)
         .wrapping_add(index_base);
-    let offset = platform::read_u16(slot) as usize;
-    if offset == 0 {
+    let slot_offset = platform::read_u16(slot) as usize;
+    if slot_offset == 0 {
         return 0;
     }
-    SETTINGS_DIR_BASE.wrapping_add(offset)
+    // observed 0x801DC918/0x801DC920: `lhzx r0,r5,r0` (r5 = BASE) then
+    // `add r3,r5,r0` - the slot holds a table offset, whose halfword is the
+    // record offset.
+    let record = platform::read_u16(SETTINGS_DIR_BASE.wrapping_add(slot_offset)) as usize;
+    SETTINGS_DIR_BASE.wrapping_add(record)
 }
 
 /// Decodes one record into `descriptor`; false when the record is malformed.
@@ -29265,7 +29269,9 @@ pub unsafe fn fn_801dc280(id: u32) {
     // Walk the half-word end-offset table downwards from the last entry.
     let mut slot = (SETTINGS_DIR_BASE + 4 + records as usize * 2) as isize;
     let mut left = records & 0x7FFF_FFFF;
-    if (SETTINGS_DIR_BASE + 5) as isize > slot {
+    // observed 0x801DC328/0x801DC32C: `cmpl r4,r25` (r25 = BASE+6) + `bc 12,0`
+    // skips the loop when `slot < BASE+6`, i.e. it runs on `slot >= BASE+6`.
+    if slot >= (SETTINGS_DIR_BASE + 6) as isize {
         while left != 0 {
             let value = platform::read_u16(slot as usize);
             if (slot as usize) < entry {
@@ -29452,7 +29458,9 @@ pub unsafe fn fn_801dc420(index: u32, kind: u32, src: u32, len: u32) -> u32 {
 
     let stored = platform::read_u32(SDA_SYSCONF_RECORDS).wrapping_add(1);
     platform::write_u16(
-        (SETTINGS_DIR_BASE as isize + 6 - index as isize * 2
+        // observed 0x801DC638/0x801DC644: `add r6,r31,r5` (BASE+bias) then
+        // `sthx r5,r6,r4` with `r4 = -2*index`.
+        (SETTINGS_DIR_BASE as isize - index as isize * 2
             + platform::read_i32(SETTINGS_DIR_PTR) as isize) as usize,
         (last_slot - SETTINGS_DIR_BASE) as u16,
     );
@@ -29568,7 +29576,10 @@ pub unsafe fn fn_801dbeb0(image: usize, length: u32) {
                         parsed = false;
                         break;
                     }
-                    offset += platform::read_u32(desc_ptr + SETTINGS_DESC_LENGTH) as usize;
+                    // observed 0x801DBFCC: `lwz r0,0x24(r1)` with the descriptor at
+                    // `r1+8`, and `0x801DBFD8 add r28,r28,r0` is the only advance; the
+                    // record size written at `0x801DC1DC/0x801DC254` is `+0x1C`.
+                    offset += platform::read_u32(desc_ptr + 0x1C) as usize;
                     entry += 2;
                     index += 1;
                 }

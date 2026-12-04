@@ -1358,7 +1358,8 @@ pub unsafe fn fn_80701b70(object: usize, free: i32) -> usize {
 pub unsafe fn fn_80701c10(object: usize) {
     // r3 = object (0x80701C24).
     platform::call1(0x8008_8DD0, object as u32);
-    vmethod1(object + 0x74, 0x08, (object + 0x58) as u32);
+    // observed 0x80701C34: `li r5,2` before the slot-`+0x08` call.
+    vmethod2(object + 0x74, 0x08, (object + 0x58) as u32, 2);
 }
 
 /// Initialises the palette block to its four default colour words.
@@ -1629,7 +1630,8 @@ pub unsafe fn fn_80701ef0(palette: usize, position: usize) {
 /// # Confidence
 /// high - the interface call and the tail call are literal.
 pub unsafe fn fn_807020c0(object: usize) {
-    vmethod1(object + 0x1C, 0x08, object as u32);
+    // observed 0x807020C8: `li r5,7` before the slot-`+0x08` call.
+    vmethod2(object + 0x1C, 0x08, object as u32, 7);
     crate::platform::in_frame(crate::platform::rel(0x8070_1F80u32), || fn_80701f80(object));
 }
 
@@ -1841,7 +1843,9 @@ pub unsafe fn fn_80702350(record: usize) -> u32 {
     if platform::read_u8(record) < 5 {
         return 1;
     }
-    ((platform::read_u8(record + 1) as i32 - 5) >> 31) as u32
+    // observed 0x8070236C: `rlwinm r3,r0,1,31,31` extracts the sign bit as 0/1
+    // (a rotate, not an arithmetic shift), so the negative case is 1.
+    (((platform::read_u8(record + 1) as i32 - 5) >> 31) & 1) as u32
 }
 
 /// Advances one light colour record by one frame.

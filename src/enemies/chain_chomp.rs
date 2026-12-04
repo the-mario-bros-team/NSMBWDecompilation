@@ -322,11 +322,15 @@ pub unsafe fn fn_80b1e480(actor: usize) {
 /// medium - the `0x43300000` pair is the compiler's signed-int conversion; the
 /// table's four values and the `+0x658` bound are observed, not documented.
 pub unsafe fn fn_80b1e6c0(actor: usize) {
-    let mut steps = [0u32; 4];
+    // observed 0x80B1E704..0x80B1E718: six stores, mirror-symmetric
+    // `{1.5, 0.25, 0.2, 0.2, 0.25, 1.5}`.
+    let mut steps = [0u32; 6];
     steps[0] = platform::read_u32(crate::platform::rel(EN113_DAT_80B3262C));
     steps[1] = platform::read_u32(crate::platform::rel(EN113_DAT_80B32630));
     steps[2] = platform::read_u32(crate::platform::rel(EN113_DAT_80B32634));
-    steps[3] = platform::read_u32(crate::platform::rel(EN113_DAT_80B32634));
+    steps[3] = steps[2];
+    steps[4] = steps[1];
+    steps[5] = steps[0];
 
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(EN113_DAT_80B32558)) as f64,
@@ -342,7 +346,8 @@ pub unsafe fn fn_80b1e6c0(actor: usize) {
     let magic = f64::from_bits((0x4330_0000u64 << 32) | bits as u64);
     let value = magic - read_f64(crate::platform::rel(EN113_DAT_80B32648));
 
-    let index = (platform::read_u32(actor + 0x658) as usize).min(3);
+    // observed 0x80B1E768/0x80B1E778: `rlwinm r4,r3,2,0,29` + `lfsx`, no clamp.
+    let index = platform::read_u32(actor + 0x658) as usize;
     let scale = f32::from_bits(steps[index]);
     platform::write_f32(actor + 0xEC, read_f32(crate::platform::rel(EN113_DAT_80B32558)));
     platform::write_f32(actor + 0xF0, read_f32(crate::platform::rel(EN113_DAT_80B32558)));

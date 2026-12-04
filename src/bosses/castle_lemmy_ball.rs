@@ -1312,7 +1312,7 @@ pub unsafe fn fn_80672e20(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8067_2E20u32), || fn_80672e20(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x8067_2E20u32), || fn_80672e20(current))
 }
 
 /// Compares the actor's name with `name` after trimming both at the first `:`.

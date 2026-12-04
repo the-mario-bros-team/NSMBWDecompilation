@@ -517,6 +517,20 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
 
 - `runtime/dvd.rs` `fn_801d6550` (query arm) and `fn_801d66e0`: the ioctl vector is two words
 
+- `enemies/dokan_f_pakkun_up.rs` `fn_80a4f4b0`: `0x80152480` stores twelve floats
+- `0x8006A4B0` stores only two floats (`0x8006A52C/534 stfs 0x4/0x0(r29)`), i.e. an 8-byte
+- `stage/ice.rs` `fn_801217c0` / `fn_80121b00`: the outgoing point is a 12-byte triple -
+- `stage/ice.rs` `fn_8011d930` / `fn_8011da30`: the final angle is `fmuls` then `fctiwz`
+- `world_map/sub_player.rs` `fn_8077c670` (states 9/11) and `world_map/player.rs` `fn_8079d3c0`
+- `enemies/hana_body.rs` `fn_800b7b10`: `0x800B7B34/38 addi r0,r4,1` + `xoris r0,r0,0x8000`
+- `enemies/roulet_block.rs` `fn_80af7e80`: `0x80AF7ED8 rlwinm rc r0,r3,0,24,31` narrows the
+- `enemies/snake_block.rs` `fn_80b05670`: `0x80B056E4 fadds f2,f3,f2` adds `0x38 + 0x40` first,
+- `runtime/dvd.rs` `fn_801c8370` / `fn_801c83d0`: the proposed `mode < 2` -> `mode >= 1` flip is
+- `audio/ax.rs` `fn_801a3290`: the listing's position decode is `lfd f2,0x8(r1)` over
+- `stage/far_bg.rs` `fn_80118dc0`: `0x80118E64 lwz r3,0x3C4(r27)` then `0x80118E68 lwz r0,0x0(r3)`
+- `runtime/dvd.rs` `fn_801d4380`: the EXPH free record is
+- `runtime/dvd.rs` `fn_801d39c0`: `0x801D39D8 li r0,0` / `0x801D39DC rlwimi r0,r7,0,24,31` /
+
 ### Fourth batch (same day): stage/worldmap/block_taru
 
 - `game/stage.rs` `fn_800bef00`: `lower_y` is `-pitch` - `0x800BF0A8 fadds f1,f5,f0`

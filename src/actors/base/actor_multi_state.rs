@@ -324,7 +324,7 @@ pub unsafe fn fn_80067c80(object: usize) -> usize {
         parent = child;
         stage += 1;
     }
-    fn_80067c80(platform::read_u32(parent + 0x30) as usize)
+    fn_80067c80(parent)
 }
 
 // ---------------------------------------------------------------------------

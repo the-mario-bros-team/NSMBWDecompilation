@@ -897,7 +897,7 @@ pub unsafe fn fn_80a81b90(this: usize) -> usize {
         owner = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A8_1B90u32), || fn_80a81b90(platform::read_u32(owner + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A8_1B90u32), || fn_80a81b90(owner))
 }
 
 /// `:`-suffix name predicate of the `fugu` descriptor.

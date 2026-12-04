@@ -423,7 +423,12 @@ pub unsafe fn fn_80769040(actor: usize) {
 /// high - the effect id and the `skl_root` string are literal.
 pub unsafe fn fn_80769170(actor: usize) {
     platform::write_u32(actor + 0x1C0, 0);
-    platform::write_u32(actor + 0x1B8, platform::read_u32(crate::platform::rel(0x8081_6076)));
+    // observed 0x807691B0: `lha r4,0x4e(r4)` -> the signed halfword at
+    // 0x80816076 (`0x000A` = 10, the fuse countdown).
+    platform::write_u32(
+        actor + 0x1B8,
+        (platform::read_u16(crate::platform::rel(0x8081_6076)) as i16 as i32) as u32,
+    );
     platform::write_u32(actor + 0x1B0, 3);
     let handle = abi_call6!(
         0x8010_3410,
@@ -1253,7 +1258,9 @@ pub unsafe fn fn_80769f00(actor: usize) {
         actor as u32,
         point.as_ptr() as u32,
         0,
-        platform::read_u32(crate::platform::rel(0x8081_6068)),
+        // observed 0x80769F54: `lha r6,0x40(r8)` with r8 = 0x80816028 -> the
+        // signed halfword at 0x80816068 (`0x002D` = 45).
+        (platform::read_u16(crate::platform::rel(0x8081_6068)) as i16 as i32) as u32,
         0x8037_7DE0,
     );
 
@@ -1299,7 +1306,9 @@ pub unsafe fn fn_80769ff0(actor: usize) -> u32 {
     abi_call3!(
         0x800F_64E0,
         actor,
-        platform::read_u32(crate::platform::rel(0x8081_6074)),
+        // observed 0x8076A010: `lha r4,0x4c(r4)` -> the signed halfword at
+        // 0x80816074 (`0x0BB8` = 3000, an angle delta).
+        (platform::read_u16(crate::platform::rel(0x8081_6074)) as i16 as i32) as u32,
         1
     );
     let released = abi_call1!(0x800F_6AB0, actor);

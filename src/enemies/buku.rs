@@ -468,7 +468,10 @@ pub unsafe fn fn_80a05ac0(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80A0_5AC0u32), || fn_80a05ac0(platform::read_u32(object + 0x30) as usize))
+    // observed 0x80A05B50..0x80A05B74: after four advances r31 = child4, the
+    // fifth probe loads child5, and the recursion reloads `[r31+0x30]` = child5,
+    // i.e. the probe target itself (the body advanced five times).
+    platform::in_frame(crate::platform::rel(0x80A0_5AC0u32), || fn_80a05ac0(object))
 }
 
 /// Compares a suffix of one name against another name after a colon.

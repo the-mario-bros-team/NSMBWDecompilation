@@ -656,7 +656,7 @@ pub unsafe fn fn_80a08260(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80A0_8260u32), || fn_80a08260(platform::read_u32(object + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A0_8260u32), || fn_80a08260(object))
 }
 
 /// `:`-suffix name predicate of the `lift_taru` family.
