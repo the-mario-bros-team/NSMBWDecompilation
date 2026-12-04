@@ -1078,7 +1078,9 @@ pub unsafe fn fn_8063cd50(screen: usize) {
     loop {
         let index = platform::read_i32(entry) as usize * 4;
         platform::write_u32(screen + index + 0x92C, 0);
-        let pane = platform::read_u32(screen + 0x244) as usize + index + 0x6EC;
+        let pane = platform::read_u32(
+            platform::read_u32(screen + 0x244) as usize + index + 0x6EC,
+        ) as usize;
         if abi_call1!(0x800B_4710, slot as u32) == 0 {
             platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
         } else {
