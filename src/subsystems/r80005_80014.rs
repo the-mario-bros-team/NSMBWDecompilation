@@ -1215,3 +1215,674 @@ pub unsafe fn fn_800125c0(this: u32, id: u32, arg: u32) {
         i += 1;
     }
 }
+
+/// Initialises a model holder with one point and one pose, without any array
+/// clear.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800077A0`.
+/// - Address: `0x800077A0`, extent `188` bytes, ending at the `bclr 20,0` at
+///   `0x80007858`.
+/// - Table: none - no data word points at `0x800077A0` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `r4`/`r5`/`r6`/`r7` are kept in r29/r30/r31; `bl 0x80007510`
+///   (the 4-byte thunk to `0x80164FD0`) is called with `(this, r7, 0)` and a
+///   zero result returns `0`; `r4` is stored at `this+8`; the signed `r5`
+///   selects `0x8016A2A0(this, r5, 0)`/`0x8016A0F0(this, 7, 1)` or
+///   `0x8016A2A0(this, 0, r6)`/`0x8016A0F0(this, 6, 1)`; returns `1`.
+///
+/// # Arguments
+/// * `this` - holder passed to `0x80164FD0` and to the two model-flag calls.
+/// * `point` - word stored at `this+8`.
+/// * `pose` - signed animation/pose index; negative means "no pose".
+/// * `arg_a` - second word of the negative-pose branch (`r6`).
+/// * `arg_b` - scene/model parameter forwarded to `0x80164FD0` (`r7`).
+///
+/// # Returns
+/// `1` on success, `0` when `0x80164FD0` fails.
+///
+/// # Safety
+/// `this` must be a live holder and `point` a readable word.
+///
+/// # Confidence
+/// medium - every call target, branch and store is literal; the role names
+/// come from the identical sibling bodies in `framework/d3d.rs`.
+pub unsafe fn fn_800077a0(
+    this: usize,
+    point: usize,
+    pose: i32,
+    arg_a: u32,
+    arg_b: u32,
+) -> u32 {
+    // observed 0x800077D4: `bl 0x80007510`, the thunk to 0x80164FD0.
+    if platform::call3(0x8016_4FD0, this as u32, arg_b, 0) == 0 {
+        return 0;
+    }
+    write_u32(this + 8, point as u32);
+    if pose >= 0 {
+        platform::call3(0x8016_A2A0, this as u32, pose as u32, 0);
+        platform::call3(0x8016_A0F0, this as u32, 7, 1);
+    } else {
+        platform::call3(0x8016_A2A0, this as u32, 0, arg_a);
+        platform::call3(0x8016_A0F0, this as u32, 6, 1);
+    }
+    1
+}
+
+/// Initialises a 200-entry node array and three scene sub-objects.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80007BC0`.
+/// - Address: `0x80007BC0`, extent `544` bytes, ending at the `bclr 20,0` at
+///   `0x80007DDC`.
+/// - Table: none - no data word points at `0x80007BC0` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x80007510` (thunk to `0x80164FD0`) is called with
+///   `(this, r9, 0)`; pointer arguments are dereferenced one word and passed
+///   with `0x802C7C70` to `this+8`, `this+0x28` and `this+0x48`; the signed
+///   `r7` picks the `0x8016A2A0`/`0x8016A0F0` pose pair; the loop runs 25
+///   times, each pass clearing eight `Vec3`/`f32`/`f32`/`u8` entries, i.e.
+///   200 entries at `+0x780` (12-byte), `+0x140` (4-byte), `+0x460`
+///   (4-byte) and `+0x78` (1-byte); finally `+0x68` and `+0x6C` become
+///   `1.0f` and the halfword at `+0x1270` becomes `0`; returns `1`.
+///
+/// # Arguments
+/// * `this` - holder passed to `0x80164FD0` and the pose calls.
+/// * `point_a`, `point_b`, `point_c` - pointers whose first word initialises
+///   the three `0x802C7C70` sub-objects.
+/// * `pose` - signed animation/pose index (`r7`); negative means "no pose".
+/// * `arg_a` - second word of the negative-pose branch (`r8`).
+/// * `arg_b` - forwarded to `0x80164FD0` (`r9`).
+///
+/// # Returns
+/// `1` on success, `0` when `0x80164FD0` fails.
+///
+/// # Safety
+/// `this` must be valid up to `+0x1272`; the three pointers must each be
+/// readable for one word.
+///
+/// # Confidence
+/// medium - the extent, loop count and array tiling (`0x78`/`0x140`/`0x460`/
+/// `0x780` tile exactly to `0x10E0`) are literal; the pointer roles are
+/// inferred from the sibling `init_150_node_array` body.
+pub unsafe fn fn_80007bc0(
+    this: usize,
+    point_a: usize,
+    point_b: usize,
+    point_c: usize,
+    pose: i32,
+    arg_a: u32,
+    arg_b: u32,
+) -> u32 {
+    // observed 0x80007BEC..0x80007BF4: `r4 = r9`, `r5 = 0`,
+    // `bl 0x80007510` (thunk to 0x80164FD0).
+    if platform::call3(0x8016_4FD0, this as u32, arg_b, 0) == 0 {
+        return 0;
+    }
+    let mut word = crate::platform::GuestLocal::new([0u32; 1]);
+    word[0] = platform::read_u32(point_a);
+    platform::call6(
+        0x802C_7C70,
+        (this + 8) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    word[0] = platform::read_u32(point_b);
+    platform::call6(
+        0x802C_7C70,
+        (this + 0x28) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    word[0] = platform::read_u32(point_c);
+    platform::call6(
+        0x802C_7C70,
+        (this + 0x48) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    if pose < 0 {
+        platform::call3(0x8016_A2A0, this as u32, 0, arg_a);
+        platform::call3(0x8016_A0F0, this as u32, 6, 1);
+    } else {
+        platform::call3(0x8016_A2A0, this as u32, pose as u32, 0);
+        platform::call3(0x8016_A0F0, this as u32, 7, 1);
+    }
+    let mut i = 0usize;
+    while i < 200 {
+        platform::write_f32(this + 0x780 + i * 12, 0.0);
+        platform::write_f32(this + 0x784 + i * 12, 0.0);
+        platform::write_f32(this + 0x788 + i * 12, 0.0);
+        platform::write_f32(this + 0x140 + i * 4, 0.0);
+        platform::write_f32(this + 0x460 + i * 4, 0.0);
+        platform::write_u8(this + 0x78 + i, 0);
+        i += 1;
+    }
+    // observed 0x80007DB0..0x80007DC4: `lfs` of `1.0f` at 0x8042B0A4 into
+    // +0x68/+0x6C and the zero halfword at +0x1270.
+    platform::write_f32(this + 0x68, 1.0);
+    platform::write_f32(this + 0x6C, 1.0);
+    platform::write_u16(this + 0x1270, 0);
+    1
+}
+
+/// Initialises a 500-entry node array with two colour byte runs.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80008A70`.
+/// - Address: `0x80008A70`, extent `476` bytes, ending at the `bclr 20,0` at
+///   `0x80008C48`.
+/// - Table: none - no data word points at `0x80008A70` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x80007510` (thunk to `0x80164FD0`) gets `(this, r9, 0)`;
+///   `0x802C7C70` receives the dereferenced pointers at `this+0x0C`,
+///   `this+0x2C` and `this+0x4C`; the signed `r7` selects the
+///   `0x8016A2A0`/`0x8016A0F0` pose pair; a 500-pass loop clears two `Vec3`
+///   arrays (`+0x3EEC`, `+0x565C`), two `f32` arrays (`+0x2F4C`, `+0x371C`),
+///   two `u32` arrays (`+0x277C`, `+0x100C`), a `u16` pair (`+0x6DCC`,
+///   `+0x71B4`) and an interleaved `f32` pair (`+0x6C`/`+0x70`), and writes
+///   the four bytes of `0xFFFFFF00` (`r2-0x7FB8`, `0x8042B0C8`) to
+///   `+0x17DC..+0x17DF` and `+0x1FAC..+0x1FAF`; the count `500` is stored at
+///   `this+8`; returns `1`.
+///
+/// # Arguments
+/// * `this` - holder passed to `0x80164FD0`.
+/// * `point_a`, `point_b`, `point_c` - pointers dereferenced into the three
+///   `0x802C7C70` sub-objects (`r4`, `r5`, `r6`).
+/// * `pose` - signed animation/pose index (`r7`).
+/// * `arg_a` - second word of the negative-pose branch (`r8`).
+/// * `arg_b` - forwarded to `0x80164FD0` (`r9`).
+///
+/// # Returns
+/// `1` on success, `0` when `0x80164FD0` fails.
+///
+/// # Safety
+/// `this` must be valid up to `+0x71B6`; each pointer readable for one word.
+///
+/// # Confidence
+/// medium - every store, loop bound and the colour word are literal; the
+/// pointer roles are inferred from the `d3d` node-array siblings.
+pub unsafe fn fn_80008a70(
+    this: usize,
+    point_a: usize,
+    point_b: usize,
+    point_c: usize,
+    pose: i32,
+    arg_a: u32,
+    arg_b: u32,
+) -> u32 {
+    if platform::call3(0x8016_4FD0, this as u32, arg_b, 0) == 0 {
+        return 0;
+    }
+    let mut word = crate::platform::GuestLocal::new([0u32; 1]);
+    word[0] = platform::read_u32(point_a);
+    platform::call6(
+        0x802C_7C70,
+        (this + 0x0C) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    word[0] = platform::read_u32(point_b);
+    platform::call6(
+        0x802C_7C70,
+        (this + 0x2C) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    word[0] = platform::read_u32(point_c);
+    platform::call6(
+        0x802C_7C70,
+        (this + 0x4C) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    if pose < 0 {
+        platform::call3(0x8016_A2A0, this as u32, 0, arg_a);
+        platform::call3(0x8016_A0F0, this as u32, 6, 1);
+    } else {
+        platform::call3(0x8016_A2A0, this as u32, pose as u32, 0);
+        platform::call3(0x8016_A0F0, this as u32, 7, 1);
+    }
+    // observed 0x80008B84: the colour word `0xFFFFFF00` is read from
+    // `0x8042B0C8` (`r2-0x7FB8`).
+    let colour = platform::read_u32(0x8042_B0C8);
+    let bytes = colour.to_be_bytes();
+    let zero = 0.0f32;
+    let mut i = 0usize;
+    while i < 500 {
+        platform::write_f32(this + 0x3EEC + i * 12, zero);
+        platform::write_f32(this + 0x3EF0 + i * 12, zero);
+        platform::write_f32(this + 0x3EF4 + i * 12, zero);
+        platform::write_f32(this + 0x565C + i * 12, zero);
+        platform::write_f32(this + 0x5660 + i * 12, zero);
+        platform::write_f32(this + 0x5664 + i * 12, zero);
+        platform::write_f32(this + 0x2F4C + i * 4, zero);
+        platform::write_f32(this + 0x371C + i * 4, zero);
+        platform::write_u32(this + 0x277C + i * 4, 0);
+        platform::write_u32(this + 0x100C + i * 4, 0);
+        platform::write_u8(this + 0x17DC + i, bytes[0]);
+        platform::write_u8(this + 0x17DD + i, bytes[1]);
+        platform::write_u8(this + 0x17DE + i, bytes[2]);
+        platform::write_u8(this + 0x17DF + i, bytes[3]);
+        platform::write_u8(this + 0x1FAC + i, bytes[0]);
+        platform::write_u8(this + 0x1FAD + i, bytes[1]);
+        platform::write_u8(this + 0x1FAE + i, bytes[2]);
+        platform::write_u8(this + 0x1FAF + i, bytes[3]);
+        platform::write_u16(this + 0x6DCC + i * 2, 0);
+        platform::write_u16(this + 0x71B4 + i * 2, 0);
+        platform::write_f32(this + 0x6C + i * 8, zero);
+        platform::write_f32(this + 0x70 + i * 8, zero);
+        i += 1;
+    }
+    platform::write_u32(this + 8, 500);
+    1
+}
+
+/// Initialises a 75-entry node array with two colour byte runs.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80009220`.
+/// - Address: `0x80009220`, extent `476` bytes, ending at the `bclr 20,0` at
+///   `0x800093F8`.
+/// - Table: none - no data word points at `0x80009220` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: same descriptor/pose prologue as [`fn_80008a70`], then a
+///   75-pass loop clearing two `Vec3` arrays (`+0x9CC`, `+0xD50`), two `f32`
+///   arrays (`+0x774`, `+0x8A0`), two `u32` arrays (`+0x648`, `+0x2C4`), a
+///   `u16` pair (`+0x10D4`, `+0x116A`) and an interleaved `f32` pair
+///   (`+0x6C`/`+0x70`), with the four bytes of `0xFFFFFF00`
+///   (`r2-0x7FB4`, `0x8042B0CC`) written to `+0x3F0..+0x3F3` and
+///   `+0x51C..+0x51F`; the count `75` is stored at `this+8`; returns `1`.
+///
+/// # Arguments
+/// * `this` - holder passed to `0x80164FD0`.
+/// * `point_a`, `point_b`, `point_c` - pointers for the three `0x802C7C70`
+///   sub-objects.
+/// * `pose` - signed animation/pose index (`r7`).
+/// * `arg_a` - second word of the negative-pose branch (`r8`).
+/// * `arg_b` - forwarded to `0x80164FD0` (`r9`).
+///
+/// # Returns
+/// `1` on success, `0` when `0x80164FD0` fails.
+///
+/// # Safety
+/// `this` must be valid up to `+0x116C`; each pointer readable for one word.
+///
+/// # Confidence
+/// medium - the loop bound and every offset are literal; the pointer roles
+/// are inferred from [`fn_80008a70`].
+pub unsafe fn fn_80009220(
+    this: usize,
+    point_a: usize,
+    point_b: usize,
+    point_c: usize,
+    pose: i32,
+    arg_a: u32,
+    arg_b: u32,
+) -> u32 {
+    if platform::call3(0x8016_4FD0, this as u32, arg_b, 0) == 0 {
+        return 0;
+    }
+    let mut word = crate::platform::GuestLocal::new([0u32; 1]);
+    word[0] = platform::read_u32(point_a);
+    platform::call6(
+        0x802C_7C70,
+        (this + 0x0C) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    word[0] = platform::read_u32(point_b);
+    platform::call6(
+        0x802C_7C70,
+        (this + 0x2C) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    word[0] = platform::read_u32(point_c);
+    platform::call6(
+        0x802C_7C70,
+        (this + 0x4C) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+        1,
+        1,
+    );
+    if pose < 0 {
+        platform::call3(0x8016_A2A0, this as u32, 0, arg_a);
+        platform::call3(0x8016_A0F0, this as u32, 6, 1);
+    } else {
+        platform::call3(0x8016_A2A0, this as u32, pose as u32, 0);
+        platform::call3(0x8016_A0F0, this as u32, 7, 1);
+    }
+    let colour = platform::read_u32(0x8042_B0CC);
+    let bytes = colour.to_be_bytes();
+    let zero = 0.0f32;
+    let mut i = 0usize;
+    while i < 75 {
+        platform::write_f32(this + 0x9CC + i * 12, zero);
+        platform::write_f32(this + 0x9D0 + i * 12, zero);
+        platform::write_f32(this + 0x9D4 + i * 12, zero);
+        platform::write_f32(this + 0xD50 + i * 12, zero);
+        platform::write_f32(this + 0xD54 + i * 12, zero);
+        platform::write_f32(this + 0xD58 + i * 12, zero);
+        platform::write_f32(this + 0x774 + i * 4, zero);
+        platform::write_f32(this + 0x8A0 + i * 4, zero);
+        platform::write_u32(this + 0x648 + i * 4, 0);
+        platform::write_u32(this + 0x2C4 + i * 4, 0);
+        platform::write_u8(this + 0x3F0 + i, bytes[0]);
+        platform::write_u8(this + 0x3F1 + i, bytes[1]);
+        platform::write_u8(this + 0x3F2 + i, bytes[2]);
+        platform::write_u8(this + 0x3F3 + i, bytes[3]);
+        platform::write_u8(this + 0x51C + i, bytes[0]);
+        platform::write_u8(this + 0x51D + i, bytes[1]);
+        platform::write_u8(this + 0x51E + i, bytes[2]);
+        platform::write_u8(this + 0x51F + i, bytes[3]);
+        platform::write_u16(this + 0x10D4 + i * 2, 0);
+        platform::write_u16(this + 0x116A + i * 2, 0);
+        platform::write_f32(this + 0x6C + i * 8, zero);
+        platform::write_f32(this + 0x70 + i * 8, zero);
+        i += 1;
+    }
+    platform::write_u32(this + 8, 75);
+    1
+}
+
+/// Initialises a 100-entry node array and five scene sub-objects.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000A0C0`.
+/// - Address: `0x8000A0C0`, extent `780` bytes, ending at the `bclr 20,0` at
+///   `0x8000A3C8`.
+/// - Table: none - no data word points at `0x8000A0C0` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `r4` is reloaded from the caller's first stack word
+///   (`0x48(r1)` with a `0x40` frame) and passed with `this` to `0x80007510`
+///   (thunk to `0x80164FD0`); five pointers (`r4..r8`) are dereferenced into
+///   `0x802C7C70` sub-objects at `this+8`, `+0x28`, `+0x48`, `+0x68` and
+///   `+0x88`; signed `r9` picks the pose pair (`r10` is its negative-branch
+///   word); a 12-pass loop plus a four-entry peeled tail clears 100 entries
+///   (Vec3 at `+0xB9C`, `f32` at `+0x55C` and `+0x6EC`, `u32` at `+0x3CC`,
+///   `u8` at `+0x1114`); finally byte `0xA8` is cleared; returns `1`.
+///
+/// # Arguments
+/// * `this` - holder passed to `0x80164FD0`.
+/// * `point_a`..`point_e` - the five `r4..r8` pointers.
+/// * `pose` - signed animation/pose index (`r9`).
+/// * `arg_a` - negative-pose word (`r10`).
+/// * `arg_b` - the caller's first stack word (ninth argument).
+///
+/// # Returns
+/// `1` on success, `0` when `0x80164FD0` fails.
+///
+/// # Safety
+/// `this` must be valid up to `+0x1218`; each pointer readable for one word.
+///
+/// # Confidence
+/// medium - the 12 + 4 unrolling, every offset and the stack argument slot
+/// are literal; the pointer roles follow the `d3d` siblings.
+pub unsafe fn fn_8000a0c0(
+    this: usize,
+    point_a: usize,
+    point_b: usize,
+    point_c: usize,
+    point_d: usize,
+    point_e: usize,
+    pose: i32,
+    arg_a: u32,
+    arg_b: u32,
+) -> u32 {
+    // observed 0x8000A0D8..0x8000A0FC: `lwz r4,0x48(r1)`, `r5 = 0`,
+    // `bl 0x80007510` (thunk to 0x80164FD0).
+    if platform::call3(0x8016_4FD0, this as u32, arg_b, 0) == 0 {
+        return 0;
+    }
+    let mut word = crate::platform::GuestLocal::new([0u32; 1]);
+    let mut i = 0usize;
+    while i < 5 {
+        let point = match i {
+            0 => point_a,
+            1 => point_b,
+            2 => point_c,
+            3 => point_d,
+            _ => point_e,
+        };
+        word[0] = platform::read_u32(point);
+        platform::call6(
+            0x802C_7C70,
+            (this + 8 + i * 0x20) as u32,
+            word.as_mut_ptr() as u32,
+            0,
+            0,
+            1,
+            1,
+        );
+        i += 1;
+    }
+    if pose < 0 {
+        platform::call3(0x8016_A2A0, this as u32, 0, arg_a);
+        platform::call3(0x8016_A0F0, this as u32, 6, 1);
+    } else {
+        platform::call3(0x8016_A2A0, this as u32, pose as u32, 0);
+        platform::call3(0x8016_A0F0, this as u32, 7, 1);
+    }
+    let zero = 0.0f32;
+    let mut i = 0usize;
+    while i < 100 {
+        platform::write_f32(this + 0xB9C + i * 12, zero);
+        platform::write_f32(this + 0xBA0 + i * 12, zero);
+        platform::write_f32(this + 0xBA4 + i * 12, zero);
+        platform::write_f32(this + 0x55C + i * 4, zero);
+        platform::write_f32(this + 0x6EC + i * 4, zero);
+        platform::write_u32(this + 0x3CC + i * 4, 0);
+        platform::write_u8(this + 0x1114 + i, 0);
+        i += 1;
+    }
+    platform::write_u8(this + 0xA8, 0);
+    1
+}
+
+/// Copies one byte record from a named sub-object into a four-byte output.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000D500`.
+/// - Address: `0x8000D500`, extent `172` bytes, ending at the `bclr 20,0` at
+///   `0x8000D5A8`.
+/// - Table: none - no data word points at `0x8000D500` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x80168400(r4)` result goes to a stack word passed with `r5`
+///   to `0x8023B800`; the returned `+0x3C` word is added to the pointer (or
+///   zero when absent), advanced by `0x20`, and passed with `r6` and a second
+///   stack word to `0x8023D300`; four bytes from the second word are stored
+///   at `[r3..r3+4]`; returns `1`.
+///
+/// # Arguments
+/// * `out` - destination of the four copied bytes (`r3`).
+/// * `source` - argument to `0x80168400` (`r4`).
+/// * `name` - second word passed to `0x8023B800` (`r5`).
+/// * `key` - word passed to `0x8023D300` (`r6`).
+///
+/// # Returns
+/// `1`.
+///
+/// # Safety
+/// `out` must be writable for four bytes; the two guest helpers must accept
+/// the supplied words.
+///
+/// # Confidence
+/// medium - every offset and call is literal; the record/name roles are
+/// inferred from the sibling 0x8000D5B0 body, which differs only in the
+/// `0x8023D300`/`0x8023D460` target.
+pub unsafe fn fn_8000d500(out: usize, source: u32, name: u32, key: u32) -> u32 {
+    let mut handle = crate::platform::GuestLocal::new([0u32; 1]);
+    let mut target = crate::platform::GuestLocal::new([0u32; 1]);
+    let mut record = crate::platform::GuestLocal::new([0u32; 1]);
+    handle[0] = platform::call1(0x8016_8400, source);
+    let found = platform::call2(
+        0x8023_B800,
+        handle.as_mut_ptr() as u32,
+        name,
+    );
+    let offset = platform::read_u32(found as usize + 0x3C);
+    let base = if offset == 0 {
+        0
+    } else {
+        found.wrapping_add(offset)
+    };
+    target[0] = base.wrapping_add(0x20);
+    platform::call3(
+        0x8023_D300,
+        target.as_mut_ptr() as u32,
+        key,
+        record.as_mut_ptr() as u32,
+    );
+    let bytes = record[0].to_be_bytes();
+    platform::write_u8(out, bytes[0]);
+    platform::write_u8(out + 1, bytes[1]);
+    platform::write_u8(out + 2, bytes[2]);
+    platform::write_u8(out + 3, bytes[3]);
+    1
+}
+
+/// Programs a render-state block and submits four quads from `this+0x28`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000AB50`.
+/// - Address: `0x8000AB50`, extent `760` bytes, ending at the `bclr 20,0` at
+///   `0x8000AE44`.
+/// - Table: none - no data word points at `0x8000AB50` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x801C74C0(this+8, 0)`; the 23-call GX state block below;
+///   `0x801C8920(0.0f, 0.0f, 0.0f, 0.0f, 0, &word)`; the two words at
+///   `this+0x58`/`this+0x5C` go through `0x801C8430`; the `0x802540B0` /
+///   `0x801C07A0` / `0x8016A190` / `0x801C0540` / `0x801C9940` /
+///   `0x801C9A60` matrix-and-model sequence; then `0x801C5570(128, 0, 4)`
+///   and four textured quads from `this+0x28..+0x54` whose two attribute
+///   bytes are `(0,0)`, `(1,0)`, `(1,1)` and `(0,1)`.
+///
+/// # Arguments
+/// * `this` - render object; needs valid words up to `+0x5C`.
+///
+/// # Returns
+/// Nothing. The original leaves `r3` pointing at the GX FIFO (`0xCC010000`)
+/// because the last `lis r3,0xCC01` is never reloaded; callers ignore it.
+///
+/// # Safety
+/// The GX pipeline must be initialised and `this+8` a live model sub-object.
+///
+/// # Confidence
+/// medium - every call, literal and FIFO word is observed; the GX state names
+/// and the visual meaning of the quads are not.
+pub unsafe fn fn_8000ab50(this: usize) {
+    platform::call2(0x801C_74C0, (this + 8) as u32, 0);
+    fn_8000ab50_render_state(this);
+    // observed 0x8000ACD8..0x8000AD44: stack word at r1+0x10 is zero; the
+    // colour call's four floats are the 0.0f at 0x8042B0A0.
+    let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 32]);
+    let at = |offset: u32| scratch.elem_ptr(((offset - 0x08) / 4) as usize) as u32;
+    platform::write_u32(at(0x10) as usize, 0);
+    let colour = crate::platform::guest_fn!(
+        0x801C_8920usize,
+        fn(f32, f32, f32, f32, u32, u32)
+    );
+    colour(0.0, 0.0, 0.0, 0.0, 0, at(0x10));
+    platform::call3(0x801C_8CB0, 0, 0, 0);
+    platform::call1(0x801C_5860, 0);
+    platform::call1(0x801C_8F90, 1);
+    platform::write_u32(at(0x0C) as usize, platform::read_u32(this + 0x58));
+    platform::call2(0x801C_8430, 1, at(0x0C));
+    platform::write_u32(at(0x08) as usize, platform::read_u32(this + 0x5C));
+    platform::call2(0x801C_8430, 2, at(0x08));
+    let r = platform::call_registers(0x8016_4B30, &[], &[]).expect("0x80164B30");
+    platform::write_u32(at(0x14) as usize, r.r3);
+    platform::call2(0x8025_40B0, at(0x14), at(0x48));
+    platform::call2(0x801C_07A0, at(0x48), at(0x48));
+    platform::write_f32(at(0x54) as usize, 0.0);
+    platform::write_f32(at(0x64) as usize, 0.0);
+    platform::write_f32(at(0x74) as usize, 0.0);
+    platform::call2(0x8016_A190, this as u32, at(0x18));
+    platform::call3(0x801C_0540, at(0x18), at(0x48), at(0x18));
+    platform::call2(0x801C_9940, at(0x18), 0);
+    platform::call1(0x801C_9A60, 0);
+    platform::call3(0x801C_5570, 128, 0, 4);
+    // Four quads: (x, y, z, attr0, attr1).  The attribute bytes come from
+    // r31 = 0 and r0 = 1, set at 0x8000ACDC and 0x8000ADB4.
+    let quad = |offset: usize| {
+        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset));
+        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset + 4));
+        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset + 8));
+    };
+    quad(0x28);
+    platform::write_u8(0xCC00_8000, 0);
+    platform::write_u8(0xCC00_8000, 0);
+    quad(0x34);
+    platform::write_u8(0xCC00_8000, 1);
+    platform::write_u8(0xCC00_8000, 0);
+    quad(0x40);
+    platform::write_u8(0xCC00_8000, 1);
+    platform::write_u8(0xCC00_8000, 1);
+    quad(0x4C);
+    platform::write_u8(0xCC00_8000, 0);
+    platform::write_u8(0xCC00_8000, 1);
+}
+
+/// The shared 23-call GX state block at the start of [`fn_8000ab50`].
+///
+/// # Original (untabled)
+/// - Ghidra: none - this is an inline slice of `0x8000AB50`, not a function.
+/// - Address: `0x8000AB74..0x8000ACD8` inside `0x8000AB50`.
+/// - Observed: the literal call sequence starting `0x801C4070()` and ending
+///   `0x801C86C0(4, 0, 1, 4, 0)`.
+///
+/// # Safety
+/// The GX pipeline must be initialised.
+///
+/// # Confidence
+/// high - every call and argument is literal.
+unsafe fn fn_8000ab50_render_state(_this: usize) {
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call2(0x801C_37C0, 13, 1);
+    platform::call5(0x801C_40B0, 0, 9, 0, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 0, 0);
+    platform::call0(0x8016_4F50);
+    platform::call1(0x801C_6AC0, 0);
+    platform::call1(0x801C_4A20, 1);
+    platform::call6(0x801C_47D0, 0, 1, 4, 60, 0, 125);
+    platform::call1(0x801C_88F0, 1);
+    platform::call1(0x801C_8110, 0);
+    platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
+    platform::call4(0x801C_8790, 0, 0, 0, 4);
+    platform::call5(0x801C_82F0, 0, 4, 2, 8, 15);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 1, 4, 7);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call1(0x801C_8EB0, 0);
+    platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+    platform::call3(0x801C_8E70, 1, 3, 1);
+    platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
+}
