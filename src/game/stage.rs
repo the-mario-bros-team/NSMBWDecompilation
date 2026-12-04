@@ -15394,10 +15394,10 @@ pub unsafe fn fn_80073290(
     }
     let kind = read_u16(read_u32(entry + 0xbc) as usize) as u32;
     if kind == 0 {
-        if read_f32(point + 8) < read_f32(entry + 0x64)
-            && read_f32(entry + 0x74) < read_f32(point + 8)
-            && read_f32(point) < bias + read_f32(entry + 0x70)
-            && bias + read_f32(entry + 0x60) < read_f32(point + 4)
+        if read_f32(point + 8) <= read_f32(entry + 0x64)
+            && read_f32(entry + 0x74) <= read_f32(point + 8)
+            && read_f32(point) <= bias + read_f32(entry + 0x70)
+            && bias + read_f32(entry + 0x60) <= read_f32(point + 4)
         {
             write_u16(actor + 0xbe, 0);
             let source = read_u32(actor + 0x14) as usize;

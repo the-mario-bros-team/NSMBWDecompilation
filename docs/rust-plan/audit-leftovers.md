@@ -1598,3 +1598,9 @@ listings are the evidence. Full per-lane notes are in `docs/rust-plan/audit-2026
 - `fn_80C509B0`: `0x80C50A6C cror 2,1,2` sets CR0.EQ = (limit >= length);
   the extracted bit plus `rc`/`beq` skip the store when that is 0, so the
   store runs on `length <= limit` (original). AJ's inversion was reverted.
+
+- **Review correction (BJ):** `fn_80073290`'s four box tests are **inclusive**.
+  `0x800733D4 fcmpo` + `0x800733D8 cror 2,0,2` + `0x800733DC bc 4,2` skips only
+  when `point.z > entry+0x64`; the sibling tests at `0x800733E4/E8`, `0x800733FC`,
+  `0x8007341C` are the same shape. AV's strict `<` was reverted to `<=`.
+  Stage/boot lane AV's other seven findings were verified correct by BJ.
