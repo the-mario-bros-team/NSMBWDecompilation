@@ -4029,9 +4029,9 @@ pub unsafe fn fn_801a55f0(ctx: u32) -> u32 {
     let limit = read_f32(SDA2_VOICE_PITCH_LOW);
     write_u32(v + 0x34, 1);
 
-    if limit < read_i32(v + 0x38) as f32 {
+    if limit < read_f32(v + 0x38) {
         let scale = read_f32(SDA2_VOICE_PITCH_SCALE);
-        let mut words = wave5_f32_to_i32(scale * read_i32(v + 0x38) as f32);
+        let mut words = wave5_f32_to_i32(scale * read_f32(v + 0x38));
         write_u32(v + 0x14, words as u32);
         if words == 0 {
             words = 1;
@@ -4200,23 +4200,17 @@ pub unsafe fn fn_801a5e90(ctx: u32) -> u32 {
     let low = read_f32(SDA2_VOICE_PITCH_LOW);
     let high = read_f32(SDA2_VOICE_PITCH_HIGH);
 
-    if read_i32(v + 0x3C) as f32 > read_i32(v + 0x38) as f32 {
+    if read_f32(v + 0x3C) > read_f32(v + 0x38) {
         return 0;
     }
 
-    let in_range_first = |value: i32| {
-        let value = value as f32;
-        low <= value && value < high
-    };
-    let in_range_later = |value: i32| {
-        let value = value as f32;
-        low <= value && value <= high
-    };
+    let in_range_first = |value: f32| low <= value && value < high;
+    let in_range_later = |value: f32| low <= value && value <= high;
 
-    if !in_range_first(read_i32(v + 0x40))
-        || !in_range_later(read_i32(v + 0x44))
-        || !in_range_later(read_i32(v + 0x50))
-        || !in_range_later(read_i32(v + 0x54))
+    if !in_range_first(read_f32(v + 0x40))
+        || !in_range_later(read_f32(v + 0x44))
+        || !in_range_later(read_f32(v + 0x50))
+        || !in_range_later(read_f32(v + 0x54))
     {
         return 0;
     }
@@ -4234,7 +4228,7 @@ pub unsafe fn fn_801a5e90(ctx: u32) -> u32 {
     platform::call3(FN_800046B4, third, 0, bytes);
 
     let scale = read_f32(SDA2_VOICE_PITCH_SCALE);
-    let mut samples = wave5_f32_to_i32(scale * read_i32(v + 0x3C) as f32);
+    let mut samples = wave5_f32_to_i32(scale * read_f32(v + 0x3C));
     if samples == 0 {
         samples = 1;
     }
@@ -4242,9 +4236,9 @@ pub unsafe fn fn_801a5e90(ctx: u32) -> u32 {
 
     let gain = read_f32(SDA2_VOICE_ENV_GAIN);
     let cap = read_f32(SDA2_VOICE_ENV_CAP);
-    let mut ramp = high - read_i32(v + 0x44) as f32;
+    let mut ramp = high - read_f32(v + 0x44);
     write_u32(v + 0x0C, 0);
-    write_u32(v + 0x18, wave5_f32_to_i32(gain * read_i32(v + 0x40) as f32) as u32);
+    write_u32(v + 0x18, wave5_f32_to_i32(gain * read_f32(v + 0x40)) as u32);
     if cap < ramp {
         ramp = cap;
     }
@@ -4252,8 +4246,8 @@ pub unsafe fn fn_801a5e90(ctx: u32) -> u32 {
     write_u32(v + 0x20, 0);
     write_u32(v + 0x28, wave5_f32_to_i32(gain * ramp) as u32);
     write_u32(v + 0x24, 0);
-    write_u32(v + 0x2C, wave5_f32_to_i32(gain * read_i32(v + 0x50) as f32) as u32);
-    write_u32(v + 0x30, wave5_f32_to_i32(gain * read_i32(v + 0x54) as f32) as u32);
+    write_u32(v + 0x2C, wave5_f32_to_i32(gain * read_f32(v + 0x50)) as u32);
+    write_u32(v + 0x30, wave5_f32_to_i32(gain * read_f32(v + 0x54)) as u32);
     1
 }
 
@@ -4301,9 +4295,9 @@ pub unsafe fn fn_801a60c0(ctx: u32) -> u32 {
         let limit = read_f32(SDA2_VOICE_STREAM_LOW);
         write_u32(v + 0x3C, 1);
 
-        if limit < read_i32(v + 0x40) as f32 {
+        if limit < read_f32(v + 0x40) {
             let scale = read_f32(SDA2_VOICE_STREAM_SCALE);
-            let mut words = wave5_f32_to_i32(scale * read_i32(v + 0x40) as f32);
+            let mut words = wave5_f32_to_i32(scale * read_f32(v + 0x40));
             write_u32(v + 0x18, words as u32);
             if words == 0 {
                 words = 1;
@@ -4501,24 +4495,24 @@ pub unsafe fn fn_801a67a0(ctx: u32) -> u32 {
     let low = read_f32(SDA2_VOICE_STREAM_LOW);
     let high = read_f32(SDA2_VOICE_STREAM_HIGH);
 
-    if read_i32(v + 0x44) as f32 > read_i32(v + 0x40) as f32 {
+    if read_f32(v + 0x44) > read_f32(v + 0x40) {
         return 0;
     }
 
-    let first = read_i32(v + 0x48);
-    if (first as f32) < low || high <= first as f32 {
+    let first = read_f32(v + 0x48);
+    if first < low || high <= first {
         return 0;
     }
 
     for offset in [0x4Cusize, 0x58, 0x5C] {
-        let value = read_i32(v + offset) as f32;
+        let value = read_f32(v + offset);
         if value < low || high < value {
             return 0;
         }
     }
 
     let scale = read_f32(SDA2_VOICE_STREAM_SCALE);
-    let mut words = wave5_f32_to_i32(scale * read_i32(v + 0x44) as f32);
+    let mut words = wave5_f32_to_i32(scale * read_f32(v + 0x44));
     write_u32(v + 0x14, words as u32);
     if words == 0 {
         write_u32(v + 0x14, 1);
@@ -4526,9 +4520,9 @@ pub unsafe fn fn_801a67a0(ctx: u32) -> u32 {
 
     let gain = read_f32(SDA2_VOICE_STREAM_GAIN);
     let cap = read_f32(SDA2_VOICE_STREAM_CAP);
-    let mut ramp = high - read_i32(v + 0x4C) as f32;
+    let mut ramp = high - read_f32(v + 0x4C);
     write_u32(v + 0x10, 0);
-    write_u32(v + 0x1C, wave5_f32_to_i32(gain * read_i32(v + 0x48) as f32) as u32);
+    write_u32(v + 0x1C, wave5_f32_to_i32(gain * read_f32(v + 0x48)) as u32);
     if cap < ramp {
         ramp = cap;
     }
@@ -4541,8 +4535,8 @@ pub unsafe fn fn_801a67a0(ctx: u32) -> u32 {
     }
 
     let gain = read_f32(SDA2_VOICE_STREAM_GAIN);
-    write_u32(v + 0x34, wave5_f32_to_i32(gain * read_i32(v + 0x58) as f32) as u32);
-    write_u32(v + 0x38, wave5_f32_to_i32(gain * read_i32(v + 0x5C) as f32) as u32);
+    write_u32(v + 0x34, wave5_f32_to_i32(gain * read_f32(v + 0x58)) as u32);
+    write_u32(v + 0x38, wave5_f32_to_i32(gain * read_f32(v + 0x5C)) as u32);
     1
 }
 
@@ -7252,7 +7246,7 @@ pub unsafe fn fn_801a8410(voice: u32) -> u32 {
         }
 
         if ok {
-            let scaled = (read_f32(SDA2_SEQ3_RATE) * read_i32(v + 0x80) as f32) as i32;
+            let scaled = (read_f32(SDA2_SEQ3_RATE) * read_f32(v + 0x80)) as i32;
             write_u32(v + 0x0C, 0);
             let phase = read_i32(v + 0x1C)
                 .wrapping_sub(scaled)
@@ -7313,7 +7307,7 @@ pub unsafe fn fn_801a8670(voice: u32) -> u32 {
     }
 
     if ok {
-        let scaled = (read_f32(SDA2_SEQ3_RATE) * read_i32(v + 0x80) as f32) as i32;
+        let scaled = (read_f32(SDA2_SEQ3_RATE) * read_f32(v + 0x80)) as i32;
         write_u32(v + 0x0C, 0);
         let phase = read_i32(v + 0x1C)
             .wrapping_sub(scaled)
@@ -7639,7 +7633,7 @@ pub unsafe fn fn_801a8f30(voice: u32) -> u32 {
         }
 
         if ok {
-            let scaled = (read_f32(SDA2_SEQ4_RATE) * read_i32(v + 0x94) as f32) as i32;
+            let scaled = (read_f32(SDA2_SEQ4_RATE) * read_f32(v + 0x94)) as i32;
             write_u32(v + 0x10, 0);
             let phase = read_i32(v + 0x20)
                 .wrapping_sub(scaled)
@@ -7700,7 +7694,7 @@ pub unsafe fn fn_801a91b0(voice: u32) -> u32 {
     }
 
     if ok {
-        let scaled = (read_f32(SDA2_SEQ4_RATE) * read_i32(v + 0x94) as f32) as i32;
+        let scaled = (read_f32(SDA2_SEQ4_RATE) * read_f32(v + 0x94)) as i32;
         write_u32(v + 0x10, 0);
         let phase = read_i32(v + 0x20)
             .wrapping_sub(scaled)
@@ -14495,12 +14489,15 @@ pub unsafe fn fn_801a88b0(inputs: u32, voice: u32) {
             let next = (cursor + 1) & 3;
             let second = (next + 1) & 3;
             let third = (second + 1) & 3;
-            let history = s + 0x48 + channel * 4;
+            // observed `addi r4,r4,16` per channel (0x801A8B8C / 0x801A96F0) and
+            // `lfs` taps (0x801A8A58 / 0x801A95BC); the four cursor bumps wrap
+            // back to the entry value, so the stored cursor is unchanged.
+            let history = s + 0x48 + channel * 0x10;
             let fir = bias
-                + read_f32(coefficient) * read_i32(history + cursor * 4) as f32
-                + read_f32(coefficient + 4) * read_i32(history + next * 4) as f32
-                + read_f32(coefficient + 8) * read_i32(history + second * 4) as f32
-                + read_f32(coefficient + 12) * read_i32(history + third * 4) as f32;
+                + read_f32(coefficient) * read_f32(history + cursor * 4)
+                + read_f32(coefficient + 4) * read_f32(history + next * 4)
+                + read_f32(coefficient + 8) * read_f32(history + second * 4)
+                + read_f32(coefficient + 12) * read_f32(history + third * 4);
 
             let raw = if extra_in == 0 {
                 read_i32(main_in[channel]) as u32 ^ 0x8000_0000
@@ -14524,7 +14521,6 @@ pub unsafe fn fn_801a88b0(inputs: u32, voice: u32) {
                 write_u32(aux[channel], (fir * aux_gain) as i32 as u32);
                 aux[channel] += 4;
             }
-            cursor = third;
         }
 
         write_u32(s + 0x78, cursor as u32);
@@ -14663,12 +14659,15 @@ pub unsafe fn fn_801a93f0(inputs: u32, voice: u32) {
             let next = (cursor + 1) & 3;
             let second = (next + 1) & 3;
             let third = (second + 1) & 3;
-            let history = s + 0x4C + channel * 4;
+            // observed `addi r4,r4,16` per channel (0x801A8B8C / 0x801A96F0) and
+            // `lfs` taps (0x801A8A58 / 0x801A95BC); the four cursor bumps wrap
+            // back to the entry value, so the stored cursor is unchanged.
+            let history = s + 0x4C + channel * 0x10;
             let fir = bias
-                + read_f32(coefficient) * read_i32(history + cursor * 4) as f32
-                + read_f32(coefficient + 4) * read_i32(history + next * 4) as f32
-                + read_f32(coefficient + 8) * read_i32(history + second * 4) as f32
-                + read_f32(coefficient + 12) * read_i32(history + third * 4) as f32;
+                + read_f32(coefficient) * read_f32(history + cursor * 4)
+                + read_f32(coefficient + 4) * read_f32(history + next * 4)
+                + read_f32(coefficient + 8) * read_f32(history + second * 4)
+                + read_f32(coefficient + 12) * read_f32(history + third * 4);
 
             let raw = if extra_in == 0 {
                 read_i32(main_in[channel]) as u32 ^ 0x8000_0000
@@ -14692,7 +14691,6 @@ pub unsafe fn fn_801a93f0(inputs: u32, voice: u32) {
                 write_u32(aux[channel], (fir * aux_gain) as i32 as u32);
                 aux[channel] += 4;
             }
-            cursor = third;
         }
 
         write_u32(s + 0x8C, cursor as u32);

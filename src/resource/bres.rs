@@ -8646,6 +8646,11 @@ pub unsafe fn fn_8023d5f0(this: usize, stage: u32, out: usize) -> u32 {
 
     let (fields, exponent) = packed_matrix_fields(slot);
     let scale = PACKED_MTX_DECODE_SCALE * packed_matrix_exponent_scale(exponent);
+    // observed 0x8023D794/0x8023D798: a NULL `out` skips all twelve stores and
+    // returns 1.
+    if out == 0 {
+        return 1;
+    }
 
     platform::write_f32(out, scale * fields[0] as f32);
     platform::write_f32(out + 4, scale * fields[2] as f32);
@@ -9779,7 +9784,9 @@ pub unsafe fn fn_802336d0(x: i32, y: i32, text: usize, max_columns: i32) -> u32 
     loop {
         let c = platform::read_u8(src);
         if c == 0 || c == b'\n' {
-            break;
+            // observed 0x80233714/0x80233718: `mr r3,r28` then `b` to the
+            // epilogue - these exits do not run the newline adjust.
+            return src as u32;
         }
         let entry = platform::read_u8(FONT_INDEX_TABLE + (c & 0x7F) as usize) as i8;
         if entry == -3 {
@@ -9788,7 +9795,9 @@ pub unsafe fn fn_802336d0(x: i32, y: i32, text: usize, max_columns: i32) -> u32 
             pen_x += (stop as i32) * 6;
         } else {
             if entry != -1 {
-                platform::call3(CONSOLE_GLYPH_BLIT, pen_x as u32, y as u32, c as u32);
+                // observed 0x80233720: `lbzx r5,r31,r0` loads the glyph byte into r5,
+                // which is the third argument of `0x802337B0`.
+                platform::call3(CONSOLE_GLYPH_BLIT, pen_x as u32, y as u32, entry as u8 as u32);
             }
             pen_x += 6;
             columns = columns.wrapping_add(1);
@@ -11490,7 +11499,8 @@ pub unsafe fn fn_802308d0(stream: usize) -> f64 {
     };
     let origin = platform::read_f32(stream + 0x54);
     let step = platform::read_f32(stream + 0x28);
-    (origin + (count as f32) * step) as f64
+    // observed 0x8023090C/0x80230918: `xoris 0x8000` against the 2^52+2^31 bias.
+    (origin + ((count as i32) as f32) * step) as f64
 }
 
 /// Runs one queued text run through a copy of a console stream.

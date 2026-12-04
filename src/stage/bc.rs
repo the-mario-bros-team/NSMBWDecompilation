@@ -3415,8 +3415,11 @@ pub unsafe fn fn_80072440(this: usize, from: usize, to: usize, out: usize) -> u3
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     let mut cell_x = call1_f32(W101_CAMERA_X, camera as u32) as i32;
     let mut last_x = read_f32(camera + 0x8fe70) as i32;
-    let mut coarse_x = last_x;
-    let mut fine_x = cell_x;
+    // observed 0x800725A0/0x800725AC: r30 (compared with `sample >> 4`) starts at
+    // the camera int (`cell_x`), r29 (compared with `slope_y >> 4`) at the scene
+    // word (`last_x`).
+    let mut coarse_x = cell_x;
+    let mut fine_x = last_x;
     while *sample as f64 != target_x as f64 {
         call_f64x2_ptr(
             W101_ADVANCE,

@@ -2432,7 +2432,8 @@ pub unsafe fn fn_80775540(out: usize, this: usize) {
 /// # Arguments
 /// - `this`: course object; zone index `+0x338C`, zone tables `+0x5C7F4` with
 ///   stride `0x3F08`.
-/// - `_unused`: the incoming `r4`; it is never read.
+/// - `_unused`: the incoming `r4`; `0x800F32F0` uses it as the lookup key
+///   (`0x800F3304 cmp cr0,r4,r0`), so it must be forwarded.
 /// - `index`: record index.
 ///
 /// # Returns
@@ -2449,7 +2450,9 @@ pub unsafe fn fn_80775540(out: usize, this: usize) {
 /// an untranslated main.dol accessor named by address only.
 pub unsafe fn fn_80775030(this: usize, _unused: usize, index: usize) -> u32 {
     let table = this + platform::read_i32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4;
-    let object = abi_call1!(0x800F_32F0, table);
+    // observed 0x80775058: `bl 0x800F32F0` with r4 untouched since entry; the
+    // callee compares r4 against each entry's `+0x50`.
+    let object = abi_call2!(0x800F_32F0, table, _unused);
     platform::read_u32(object as usize + index * 4 + 0x30)
 }
 

@@ -6701,13 +6701,15 @@ pub unsafe fn dvd_check_drive_authorization_801d0980() -> u32 {
 
     // observed: the alternate offset is selected by the low-memory mode byte.
     let mut offset = 0x460A_0000u32;
-    if platform::read_u32(LOW_MEM_DRIVE_CHECK_FLAG) == 0xFFFF_FF81 {
+    // observed 0x801D09DC: `lbz r0,0x319C(r3)` after `lis r3,0x8000`, compared with 0x81.
+    if platform::read_u8(LOW_MEM_DRIVE_CHECK_FLAG) == 0x81 {
         offset = 0x7ED4_0000;
     }
 
     platform::write_u32(SDA_DVD_DRIVE_CHECK_LATCH, 0);
+    // observed 0x801D09F0/0x801D0A00: `lis r3,0x8039` + `addi r3,r3,0x5B40`.
     dvd_low_unencrypted_read_801d2130(
-        DVD_ERROR_LOG_BLOCK as u32,
+        0x8039_5B40u32,
         0x20,
         offset,
         DVD_DRIVE_CHECK_CALLBACK,
@@ -6735,7 +6737,7 @@ pub unsafe fn dvd_check_drive_authorization_801d0980() -> u32 {
         if error == 0x0005_2100 {
             platform::write_u32(SDA_DVD_DRIVE_CHECK_LATCH, 0);
             dvd_low_report_key_801d2a80(
-                DVD_ERROR_LOG_BLOCK as u32,
+                0x8039_5B40u32,
                 0x0004_0000,
                 0,
                 DVD_DRIVE_CHECK_CALLBACK,
@@ -10266,21 +10268,23 @@ pub unsafe fn fn_801d5020(heap: usize) -> usize {
 /// # Confidence
 /// medium - the geometry checks and block chain are literal; the first two
 /// arguments come from the `FUN_802DCD74` pair, not a symbol.
-pub unsafe fn fn_801d5180(base: usize, heap: usize, len: u32, elem: u32) {
-    let header = heap.wrapping_add(3) & 0xFFFF_FFFC;
+pub unsafe fn fn_801d5180(base: usize, heap: usize, len: u32, elem: u32) -> usize {
+    // observed 0x801D5194: `addi r8,r3,3` - the descriptor comes from r3 (`base`);
+    // r4 (`heap`) is the span, used only for `end`.
+    let header = base.wrapping_add(3) & 0xFFFF_FFFC;
     let end = (base + heap) & 0xFFFF_FFFC;
     if (header as u32).wrapping_sub(end as u32) as i32 > 0 {
-        return;
+        return 0;
     }
     let arena = (!(elem - 1) & (header as u32 + 0x3C + elem + 7)) as usize;
     let stride = !(elem - 1) & (elem.wrapping_add(len)).wrapping_sub(1);
     if (arena as u32).wrapping_sub(end as u32) as i32 > 0 {
-        return;
+        return 0;
     }
     // `divwu` by a zero stride gives 0 (no trap).
     let mut count = (end.wrapping_sub(arena) as u32).checked_div(stride).unwrap_or(0);
     if count == 0 {
-        return;
+        return 0;
     }
     platform::in_frame(0x801D_39C0, || fn_801d39c0(header, HEAP_TAG_UNTH, arena as u32, (count * stride + arena as u32) as u32, 0));
     count = count.wrapping_sub(1);
@@ -10307,7 +10311,7 @@ pub unsafe fn fn_801d5180(base: usize, heap: usize, len: u32, elem: u32) {
             count = count & 7;
             if count == 0 {
                 platform::write_u32(cur, 0);
-                return;
+                return header;
             }
         }
         loop {
@@ -10321,6 +10325,7 @@ pub unsafe fn fn_801d5180(base: usize, heap: usize, len: u32, elem: u32) {
         }
     }
     platform::write_u32(cur, 0);
+    header
 }
 
 /// Removes one block through [`fn_801d3b80`] and returns it.
@@ -11752,12 +11757,16 @@ pub unsafe fn fn_801d6380(a: u32, b: u32, len: u32, out: usize) -> u32 {
     }
     if len == 0 {
         let mut iter = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut vec = crate::platform::GuestLocal::new( [0u32; 5]);
-        vec[0] = a;
-        vec[1] = b;
+        // observed 0x801D63E4..0x801D6410: `a`/`b` live in the 8-byte buffer at
+        // `r1+0x20` and vec[0] is its address; the array is `{&header, 8, iter, 4}`.
+        let mut header = crate::platform::GuestLocal::new( [0u32; 2]);
+        header[0] = a;
+        header[1] = b;
+        let mut vec = crate::platform::GuestLocal::new( [0u32; 4]);
+        vec[0] = header.as_ptr() as u32;
+        vec[1] = 8;
         vec[2] = iter.as_ptr() as u32;
-        vec[3] = 8;
-        vec[4] = 4;
+        vec[3] = 4;
         let result = platform::call5(IOS_IOCTLV_CALL_A, platform::read_u32(SDA_DVD_PROBE_FD), 0x12, 1, 1, vec.as_ptr() as u32);
         if result != 0 {
             return result;
@@ -11769,13 +11778,19 @@ pub unsafe fn fn_801d6380(a: u32, b: u32, len: u32, out: usize) -> u32 {
     if count == 0 {
         return 0xFFFF_FC07;
     }
+    // observed 0x801D6440..0x801D6474: two data buffers (`a`/`b` at `r1+0x20`, the
+    // count at `r1+0x40`) and a 6-word descriptor array.
+    let mut header = crate::platform::GuestLocal::new( [0u32; 2]);
+    header[0] = a;
+    header[1] = b;
+    let mut count_word = crate::platform::GuestLocal::<u32>::new( count);
     let mut vec = crate::platform::GuestLocal::new( [0u32; 6]);
-    vec[0] = a;
-    vec[1] = b;
-    vec[2] = count;
-    vec[3] = count.wrapping_mul(0xD8);
-    vec[4] = 8;
-    vec[5] = 4;
+    vec[0] = header.as_ptr() as u32;
+    vec[1] = 8;
+    vec[2] = count_word.as_ptr() as u32;
+    vec[3] = 4;
+    vec[4] = len;
+    vec[5] = count.wrapping_mul(0xD8);
     platform::call5(IOS_IOCTLV_CALL_A, platform::read_u32(SDA_DVD_PROBE_FD), 0x13, 2, 1, vec.as_ptr() as u32)
 }
 
@@ -11860,8 +11875,11 @@ pub unsafe fn fn_801d6550(offset: u32, out: usize) -> u32 {
     if count == 0 {
         return 0xFFFF_FC07;
     }
+    // observed 0x801D6608/0x801D6614: the count word lives at `r1+0x20` and vec[0]
+    // is its address.
+    let mut count_word = crate::platform::GuestLocal::<u32>::new( count);
     let mut vec = crate::platform::GuestLocal::new( [0u32; 4]);
-    vec[0] = count;
+    vec[0] = count_word.as_ptr() as u32;
     vec[1] = 4;
     vec[2] = offset;
     vec[3] = count;
@@ -11896,12 +11914,16 @@ pub unsafe fn fn_801d6640(dst: u32, src: u32, len: u32) -> u32 {
     if platform::read_i32(SDA_DVD_PROBE_FD) < 0 || len == 0 || (len & 0x1F) != 0 {
         return 0xFFFF_FC07;
     }
-    let mut vec = crate::platform::GuestLocal::new( [0u32; 5]);
-    vec[0] = dst;
-    vec[1] = src;
+    // observed 0x801D6690..0x801D66BC: `dst`/`src` are the 8-byte buffer at
+    // `r1+0x20`; the array is `{&header, 8, len, 0x1E}`.
+    let mut header = crate::platform::GuestLocal::new( [0u32; 2]);
+    header[0] = dst;
+    header[1] = src;
+    let mut vec = crate::platform::GuestLocal::new( [0u32; 4]);
+    vec[0] = header.as_ptr() as u32;
+    vec[1] = 8;
     vec[2] = len;
-    vec[3] = 8;
-    vec[4] = 0x1E;
+    vec[3] = 0x1E;
     platform::call5(IOS_IOCTLV_CALL_A, platform::read_u32(SDA_DVD_PROBE_FD), 0x1D, 1, 1, vec.as_ptr() as u32)
 }
 
@@ -11976,24 +11998,28 @@ pub unsafe fn fn_801d6780(a: u32, b: u32, len: u32, out: usize) -> u32 {
     if platform::read_i32(SDA_DVD_PROBE_FD) < 0 || (len & 0x1F) != 0 {
         return 0xFFFF_FC07;
     }
-    let mut iter = 0u32;
+    // observed 0x801D67E0..0x801D6834: `a`/`b` at `r1+0x20`, `*out` at `r1+0x40`,
+    // descriptor array `{&header, 8, len, *out<<3, &iter, 4}`; the writeback is
+    // the post-call data word.
+    let mut out_word = 0u32;
     let mut len_word = 0u32;
-    let mut count_word = 0u32;
     if len != 0 {
-        iter = platform::read_u32(out);
-        count_word = iter << 3;
+        out_word = platform::read_u32(out);
         len_word = len;
     }
-    let mut vec = crate::platform::GuestLocal::new( [0u32; 7]);
-    vec[0] = a;
-    vec[1] = b;
-    vec[2] = iter;
-    vec[3] = len_word;
-    vec[4] = count_word;
-    vec[5] = 8;
-    vec[6] = 4;
+    let mut header = crate::platform::GuestLocal::new( [0u32; 2]);
+    header[0] = a;
+    header[1] = b;
+    let mut iter = crate::platform::GuestLocal::<u32>::new( out_word);
+    let mut vec = crate::platform::GuestLocal::new( [0u32; 6]);
+    vec[0] = header.as_ptr() as u32;
+    vec[1] = 8;
+    vec[2] = len_word;
+    vec[3] = out_word << 3;
+    vec[4] = iter.as_ptr() as u32;
+    vec[5] = 4;
     let result = platform::call5(IOS_IOCTLV_CALL_A, platform::read_u32(SDA_DVD_PROBE_FD), 0x16, 1, 2, vec.as_ptr() as u32);
-    platform::write_u32(out, iter);
+    platform::write_u32(out, platform::read_u32(iter.as_mut_ptr() as usize));
     result
 }
 
@@ -25281,9 +25307,10 @@ pub unsafe fn fn_801d8a60(
         return 0xFFFF_FF80;
     }
     platform::write_u32(context as usize + 0x04, callback);
+    // observed 0x801D8AAC: `lwz r3,0x0(r27)` - the op receives `*file`.
     let result = platform::call5(
         ISFS_OP_278C0,
-        file,
+        platform::read_u32(file as usize),
         buffer,
         size,
         ISFS_COMPLETION_AB50,
@@ -25331,9 +25358,10 @@ pub unsafe fn fn_801d8b50(
         return 0xFFFF_FF80;
     }
     platform::write_u32(context as usize + 0x04, callback);
+    // observed 0x801D8B9C: `lwz r3,0x0(r27)`.
     let result = platform::call5(
         ISFS_OP_27990,
-        file,
+        platform::read_u32(file as usize),
         buffer,
         size,
         ISFS_COMPLETION_AB50,
@@ -25386,9 +25414,10 @@ pub unsafe fn fn_801d8c70(
         2 => 2,
         _ => 0xFFFF_FFFF,
     };
+    // observed 0x801D8CB8: `lwz r3,0x0(r27)`.
     let result = platform::call5(
         ISFS_OP_27810,
-        file,
+        platform::read_u32(file as usize),
         buffer,
         mapped_mode,
         ISFS_COMPLETION_AB50,

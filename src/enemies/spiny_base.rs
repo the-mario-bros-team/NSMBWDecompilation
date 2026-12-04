@@ -631,7 +631,9 @@ pub unsafe fn fn_8003e350(this: usize) -> bool {
 /// the identical `0x8016C890` spawns in this band, and the meaning of the
 /// three zero operands is unknown.
 pub unsafe fn fn_8003e3e0(this: usize) {
-    let mut offset = crate::platform::GuestLocal::new( [0.0f32; 2]);
+    // observed: 0x8006CED0 stores three floats (`stfs 0x8/0x4/0x0`), so the slot is
+    // 12 bytes.
+    let mut offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
     platform::call2(
         FN_8006CED0,
         p32(offset.as_mut_ptr() as usize),

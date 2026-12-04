@@ -404,7 +404,9 @@ pub unsafe fn fn_80a28b60(this: usize) {
 
     crate::game::layouts::DActor::at(this as usize).set_owner_player((platform::read_u32(this + 0x624) as u8) as i8);
 
-    let player = call1(W105_FN_8005F900, 0) as usize;
+    // observed 0x80A28BC0/0x80A28BC8: `lwz r3,0x624(r31)` then `bl 0x8005F900`
+    // without reloading r3 - the lookup takes the carrier index.
+    let player = call1(W105_FN_8005F900, platform::read_u32(this + 0x624)) as usize;
     platform::write_u8(
         this + 0x391,
         (platform::read_u8(player + 0x1035) != 1) as u8,

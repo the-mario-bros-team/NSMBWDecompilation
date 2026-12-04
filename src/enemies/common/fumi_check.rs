@@ -99,13 +99,17 @@ pub unsafe fn fn_800a2870(context: usize, actor: usize, mode: u32) -> u32 {
     }
 
     let speed = fn_800b07b0(read_f32(first + 0xec) as f64, actor) as f32;
-    if speed < read_f32(W223_F_6D58_E) {
+    // observed 0x800A2964/0x800A2968: `fcmpo` against 0.0 then `bc 4,0` returns 0
+    // when the speed is NOT below zero.
+    if speed >= read_f32(W223_F_6D58_E) {
         return 0;
     }
     let limit = read_f32(
         W223_LIMIT_TABLE_E + row * 0x24 + read_u32(context + 4) as usize * 4,
     );
-    if read_f32(W223_F_6D54_E) * -speed < limit {
+    // observed 0x800A2994/0x800A2998: `bc 4,0` returns 0 when `2 * -speed` is not
+    // below the limit.
+    if read_f32(W223_F_6D54_E) * -speed >= limit {
         return 0;
     }
     1

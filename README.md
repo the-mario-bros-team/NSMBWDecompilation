@@ -20,24 +20,29 @@ Key Milestones
 
 Per-Phase Progress
   Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
-  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  15,039 switched, 124 layouts, typing ongoing
+  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  15,039 switched, 124 layouts, 7,041 medium bodies still unaudited
   Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked (147 courses + scenes)
   Phase 3  Replace Wii Engine Layers  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (PSMTX, OS, GX/NW4R, AX)
   Phase 4  Native Data (No Emulator)  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (native structs & file loaders)
 
-Work by AI (223 non-merge commits on rust-guest-memory)
+Work by AI (233 non-merge commits on rust-guest-memory)
   Claude (Opus 5.5: 84.3%, Fable 5.2: 5.4%)  [██████████████████░░]  89.7%
   Other / Unattributed AI                    [██░░░░░░░░░░░░░░░░░░]   8.1%
   Gemini                                     [░░░░░░░░░░░░░░░░░░░░]   1.8%
   Codex                                      [░░░░░░░░░░░░░░░░░░░░]   0.4%
-  Claude (Beam Contributor)                  [░░░░░░░░░░░░░░░░░░░░]   0.0%  (in progress this session)
+  Claude (Beam Contributor)                  [░░░░░░░░░░░░░░░░░░░░]   2.1%  (5 commits, 3,100 added lines)
 
 Work by Owner's AI (commits / lines added)
   Jett's AI   [███████████████████░]  95.1%  (94.4% of lines)
   Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   4.9%  ( 5.6% of lines)
 ```
 
-> Figures are measured from `rust-guest-memory` (`d922659`). See
+> Figures are measured from `rust-guest-memory` (`de2c7c2`, 2026-12-03; the Beam
+> Contributor row is 5 of 233 commits and 3,100 of 3,145,376 added lines). The
+> Phase 1.4 audit surface was measured the same day by counting
+> `# Confidence` / `medium` pairs in `src/**` (7,041 bodies: enemies 1,166,
+> runtime 1,166, objects 618, resource 571, stage 491, bosses 418, player 384,
+> engine 381, world map 377, audio 320). See
 > [`docs/RUST_PLAN.md`](docs/RUST_PLAN.md) for phase definitions and
 > [`CONTEXT.md`](CONTEXT.md) for the live status and handoff log. Note that
 > Codex's Phase 0 runtime work landed as a single squashed commit, and

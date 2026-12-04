@@ -421,6 +421,77 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
 - `enemies/gura_rock.rs` `fn_80a6cf40`: `0x80A6CFB4 cmpi roll,-0x2A00` + `0x80A6CFB8
   bc 12,1` leaves the clamp/Fall arm only when `roll > -0x2A00`, so the arm is
   `roll <= -0x2A00` (the body's `<` dropped the equality case and stayed in Wait).
+### Batches 38-47 (same day): bob_omb, audio, ioctlv, bres, world map, stage, enemies, lifts, drive auth, ISFS
+
+﻿# Batch 38-41 doc text (apply after the gate-w commit)
+- `enemies/bob_omb.rs` `fn_80a28b60`: `0x80A28BC0 lwz r3,0x624(r31)` / `0x80A28BC8 bl
+  0x8005F900` with r3 not reloaded - the player lookup takes the carrier index, so
+  `+0x391` (and the `0x8042BB18` flag feeding `+0x1E7`/`+0x2D1`) came from player 0.
+- `audio/ax.rs` `fn_801a55f0`/`fn_801a60c0`: the pitch field is `lfs` (`0x801A5610` /
+  `0x801A60FC`), so `read_i32(...) as f32` made the byte length ~1e9 and the allocation
+  always failed.
+- `audio/ax.rs` `fn_801a5e90`/`fn_801a67a0`: every ladder field is an `lfs`
+  (`0x801A5EA4/5EA8/5EBC/5EE4/5F00/5F1C`, `0x801A67C0/67C4/67D8/6800/681C/6838`), so the
+  `read_i32(...) as f32` forms compared float bit patterns against the small sdata2 window
+  and never started the note.
+- `audio/ax.rs` `fn_801a8410`/`fn_801a8f30` (and their high twins `fn_801a8670`/`fn_801a91b0`):
+  the phase field is `lfs 0x80` / `lfs 0x94` (`0x801A8530`, `0x801A906C`) before the
+  `0x802DCC4C` conversion.
+- `audio/ax.rs` `fn_801a88b0`/`fn_801a93f0`: the FIR history advances `0x10` per channel
+  (`0x801A8B8C` / `0x801A96F0 addi r4,r4,16`), the taps are `lfs` (`0x801A8A58` /
+  `0x801A95BC`), and the four cursor bumps per channel wrap back to the entry value, so the
+  body must not store `third`.
+- `runtime/dvd.rs` `fn_801d5180`: `0x801D5194 addi r8,r3,3` takes the descriptor from r3
+  (`base`), not r4 (`heap`); the success tail returns `header` (`0x801D52C0 mr r3,r31`) and
+  the three guards return 0 (`li r3,0` at `0x801D51AC/51E0/51F4`), which the caller
+  `0x802B9B80` tests.
+- `runtime/dvd.rs` `fn_801d6380` (both arms), `fn_801d6550`, `fn_801d6640`, `fn_801d6780`:
+  the ioctlv descriptor array's input entries point at separate data buffers - `{a,b}` at
+  `r1+0x20` and the count/iterator word at `r1+0x40` - with the array at `r1+0xF0`
+  (`0x801D63E4/6404`, `0x801D6440/6468`, `0x801D6608/6614`, `0x801D6690/66B4`,
+  `0x801D67E0/6804`). The bodies packed the data words into the array itself, so entry 0
+  became `(a,b)` instead of `(&{a,b}, 8)`. `fn_801d6780` also has to write the post-call
+  data word back (`0x801D6830/6834`).
+- `resource/bres.rs` `fn_802336d0`: the NUL/`\n` exits return `src` directly
+  (`0x80233714 mr r3,r28` / `0x80233718 b 0x80233794`); only the column-limit exit falls into
+  the one-byte newline adjust at `0x80233768..0x80233774`. The body's `break` made a blank
+  line return `src + 1`.
+- `resource/bres.rs` `fn_802336d0`: the glyph blit's third argument is the table byte
+  (`0x80233720 lbzx r5,r31,r0`, `r31 = 0x802F71E8`), not the character code; the table is a
+  permutation (`'A' -> 0x12`, `' ' -> 0x25`).
+- `resource/bres.rs` `fn_802308d0`: `0x8023090C xoris r3,r3,0x8000` + the 2^52+2^31 bias is a
+  signed int->float conversion; the body used `count as f32` on a `u32`.
+- `resource/bres.rs` `fn_8023d5f0`: `0x8023D794 cmpi r5,0` / `0x8023D798 bc 12,2` skips all
+  twelve stores and returns 1 when `out == 0`; the body wrote through the null pointer.
+- `world_map/map.rs` `fn_80775030`: `0x80775058 bl 0x800F32F0` runs with `r4` untouched since
+  entry, and the callee uses it as the lookup key (`0x800F3304 cmp cr0,r4,r0` against each
+  entry's `+0x50`); the body called it with `r3` only and the doc line claimed r4 was never
+  read. Latent (no caller yet), but any caller gets the wrong record.
+- `stage/bc.rs` `fn_80072440`: the two initial 1/16-cell trackers are seeded the other way
+  round - `0x800725A0 mr r30,r28` (camera int, later `srawi r30,r4,4` and compared with
+  `sample >> 4`) and `0x800725AC mr r29,r27` (scene word, compared with `slope_y >> 4`). The
+  body seeded `coarse_x` from `last_x` and `fine_x` from `cell_x`.
+- `enemies/common/fumi_check.rs` `fn_800a2870`: both tail guards were inverted - `0x800A2968
+  bc 4,0` returns 0 when the speed is NOT below 0.0, and `0x800A2998 bc 4,0` returns 0 when
+  `2 * -speed` is NOT below the table limit, so the function answers 1 only for
+  `speed < 0 && 2*(-speed) < limit`. The body accepted the complement.
+- `enemies/spiny_base.rs` `fn_8003e3e0`: the `0x8006CED0` out slot is 12 bytes (`stfs
+  0x8/0x4/0x0`), not 8; the overflow was latent because `point` is allocated after the stray
+  store.
+- `objects/lifts/lift_seesaw.rs` `fn_806dc850`: the second clamp test is unsigned -
+  `0x806DC90C cmpli r30,0xF` + `0x806DC910 bc 12,1` skips it for any unsigned step above
+  0xF, so a step <= -0x11 (reachable from the `+0x4A0` arm's `-(step>>1)`, e.g. 127 -> -63) is
+  kept; the body's signed `< 0x10` forced it to `+0x10`.
+- `runtime/dvd.rs` `dvd_check_drive_authorization_801d0980`: `0x801D09DC lbz r0,0x319C(r3)` after
+  `lis r3,0x8000` compares a **byte** with `0x81`; the body read a word and compared it with
+  `0xFFFFFF81`, so the `0x7ED40000` offset was unreachable. The two low-level calls use
+  `0x80395B40` (`0x801D09F0/0x801D0A00`, `0x801D0A9C/0x801D0AA8 addi r3,r3,0x5B40`), not
+  `DVD_ERROR_LOG_BLOCK` (`0x80395A40`).
+- `runtime/dvd.rs` `fn_801d8a60` / `fn_801d8b50` / `fn_801d8c70`: each ISFS wrapper dereferences
+  the descriptor cell before the call (`0x801D8AAC`, `0x801D8B9C`, `0x801D8CB8 lwz r3,0x0(r27)`),
+  so the op receives `*file`; the bodies passed the descriptor address. The open wrapper stores
+  the caller's descriptor address at `context+8` (`0x801D979C stw r28,0x8(r31)`), and
+  `fn_801db3b0` already used the fd-value convention.
 ### Fourth batch (same day): stage/worldmap/block_taru
 
 - `game/stage.rs` `fn_800bef00`: `lower_y` is `-pitch` - `0x800BF0A8 fadds f1,f5,f0`

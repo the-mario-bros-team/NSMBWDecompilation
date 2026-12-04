@@ -94,7 +94,9 @@ pub unsafe fn fn_806dc850(this: usize) {
         if (heading as u32).wrapping_add(0x3FF) < 0x7FF {
             if (step as u32).wrapping_add(0xF) < 0xF {
                 step = -0x10;
-            } else if step < 0x10 {
+            // observed 0x806DC90C: `cmpli r30,0xF` + `bc 12,1` skips the clamp for
+            // unsigned steps above 0xF, so a large negative step is kept.
+            } else if (step as u32) < 0x10 {
                 step = 0x10;
             }
         } else if heading < 0 {
