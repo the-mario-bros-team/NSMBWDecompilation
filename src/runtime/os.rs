@@ -13439,7 +13439,9 @@ pub unsafe fn fn_802540b0(holder: usize, out: usize) {
         return;
     }
     if read_u32(object + 0x70) & 8 == 0 {
-        call0(0x8025_44f0);
+        // observed 0x802540E8 `bl 0x802544f0` with r3 still the holder (the callee
+        // dereferences it at 0x80254508).
+        crate::platform::in_frame(0x8025_44F0, || fn_802544f0(holder));
     }
     call2(0x801c_0500, object as u32, out as u32);
 }
@@ -14758,12 +14760,14 @@ pub unsafe fn fn_80249b40(object: usize) -> usize {
 /// would correct on the negative side.
 pub unsafe fn fn_80249bf0(a: f64, b: f64, c: f64) -> f32 {
     let period = (b - a) as f32;
-    if c == 0.0 {
+    // observed 0x80249C10 `cror 2,1,2` + `bc 4,2`: the shifted arm is the `c < 0` one.
+    if c >= 0.0 {
         crate::engine::main_loop::fn_802e8614(c, period as f64) as f32
     } else {
         let shifted = ((c + period as f64) as f32) as f64;
         let reduced = crate::engine::main_loop::fn_802e8614(shifted, period as f64) as f32;
-        let adjust = if reduced as f64 >= 0.0 { period } else { 0.0 };
+        // observed 0x80249C40 `fsel f0,f1,f0,f31`: `reduced >= 0 ? 0.0 : period`.
+        let adjust = if reduced as f64 >= 0.0 { 0.0 } else { period };
         reduced + adjust
     }
 }
@@ -17324,7 +17328,7 @@ const WAVE96_VISIBLE: isize = -0x49c8;
 const WAVE96_BLANKED: isize = -0x49cc;
 /// `sda(-0x49D0)`: the shared dirty byte (same slot as the Wave 92 pass).
 const WAVE96_DIRTY: isize = -0x49d0;
-/// `sda(-0x4A3C)`: fill word of the second per-entry array built by
+/// `sda2(-0x4A3C)`: fill word of the second per-entry array built by
 /// [`fn_802481b0`]. `// unknown:` the value.
 const WAVE96_ENTRY_FILL: isize = -0x4a3c;
 /// `sda(-0x5C80)`: base of a word table indexed by a record's `+0x24` word.
@@ -17648,9 +17652,9 @@ pub unsafe fn fn_80242c30(heap: u32, size_out: usize, src: usize, curve: usize) 
     write_u32(block, 0x8034_e1e4);
     write_u32(block + 0x10, count);
     write_u32(block + 0x14, (block + 0x24) as u32);
-// `0x8034E218` holds the base-class constructor pointer.
-    let base_ctor = crate::platform::guest_fn!(read_u32(0x8034_e218) as usize, fn());
-    base_ctor();
+// vtable 0x8034E1E4, slot +0x34 = 0x8034E218; the ctor reads only r3.
+    let base_ctor = crate::platform::guest_fn!(read_u32(0x8034_e218) as usize, fn(usize));
+    base_ctor(block);
     let neutral = read_u32(sda2(-0x4a90));
     let neutral_b = read_u32(sda2(-0x4a8c));
     let samples = read_u16(record + 0x20);
@@ -18010,8 +18014,10 @@ pub unsafe fn fn_802481b0(_param_1: u32, _param_2: u32, src: usize, count: u32) 
                 write_u32(block, 0x8034_e690);
                 write_u32(block + 0x10, entries);
                 write_u32(block + 0x14, (block + 0x24) as u32);
-                let base_ctor = crate::platform::guest_fn!(read_u32(0x8034_e218) as usize, fn());
-                base_ctor();
+                // observed 0x8024827C `lwz r12,0x34(r12)` with r12 = 0x8034E690;
+                // slot +0x34 = 0x8034E6C4. The ctor (0x80247700) reads only r3.
+                let base_ctor = crate::platform::guest_fn!(read_u32(0x8034_e6c4) as usize, fn(usize));
+                base_ctor(block);
                 write_u32(block, 0x8034_e638);
                 write_u32(block + 0x18, count);
                 write_u32(block + 0x1c, (block + array_off) as u32);
@@ -18019,7 +18025,8 @@ pub unsafe fn fn_802481b0(_param_1: u32, _param_2: u32, src: usize, count: u32) 
                     write_u32(block + array_off + index * 4, 0);
                 }
                 write_u32(block, 0x8034_e5e0);
-                let fill = read_u32(sda(WAVE96_ENTRY_FILL));
+                // observed 0x802482DC `lfs f0,0xffffb5c4(r2)`: r2-relative, not r13.
+                let fill = read_u32(sda2(WAVE96_ENTRY_FILL));
                 write_u32(block + 0x20, (block + total) as u32);
                 for index in 0..count as usize {
                     write_u32(block + total + index * 4, fill);
@@ -22795,12 +22802,14 @@ pub unsafe fn fn_801ba800() -> u32 {
         index += 1;
     }
     let mut status = (channel & 3) << 1;
-    status |= (if receive_length < 0x80 {
+    // observed 0x801BB0EC..0x801BB0FC: `addi x,-128` / `subfic` / `nor` / `srawi 31`
+    // zero only when `x == 0x80`; other lengths mask to 7 bits.
+    status |= (if receive_length != 0x80 {
         receive_length & 0x7f
     } else {
         0
     }) << 8;
-    status |= (if send_length < 0x80 {
+    status |= (if send_length != 0x80 {
         send_length & 0x7f
     } else {
         0

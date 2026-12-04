@@ -493,6 +493,9 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
             as i32 as i16 as u16,
     );
 
+    // observed 0x806822E4 loads 0x807C9740 (25.0) only as the 1/25 divisor; the
+    // 0xB4 store at 0x80682370 uses the -10.0 word reloaded at 0x8068232C
+    // (`lfs r0,0x34(r30)` = 0x807C974C). The 25.0 reading is rejected.
     let mut depth = platform::read_u32(crate::platform::rel(0x807C_974C)); // -10.0
     if platform::read_u8(this + 0x38F) == 1 {
         depth = platform::read_u32(crate::platform::rel(0x807C_9750)); // -3490.0

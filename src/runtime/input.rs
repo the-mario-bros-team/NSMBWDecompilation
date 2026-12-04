@@ -4897,7 +4897,8 @@ const HID_HOST_QUEUE_ID: usize = 0x803D_1755;
 /// `0x803D16D8`: event-number -> queue-object table indexed by `0x801FA83C`.
 const HID_HOST_EVENT_QUEUE: usize = 0x803D_16D8;
 
-/// `0x803D484E`: per-device 0x1A-byte records read when building the ACL list.
+/// `0x803D484E` (`0x803D4838 + 0x16`): per-device `0x34`-byte records whose `+0x16`
+/// halfword is read when building the ACL list.
 const HID_LINK_TABLE: usize = 0x803D_484E;
 /// `0x803D4C42`/`0x803D4C44`: 16-bit counters copied into the ACL-list event.
 const HID_ACL_COUNTER_A: usize = 0x803D_4C42;
@@ -6182,7 +6183,8 @@ pub unsafe fn fn_801ff024() {
             let device = platform::call2(
                 0x8021_7F88,
                 0,
-                platform::read_u8(HID_LINK_TABLE + handle as usize * 0x1A) as u32,
+                // observed 0x801FF098 `mulli r0,r4,52` + 0x801FF0A4 `lhz r4,0x16(r4)`.
+                platform::read_u16(HID_LINK_TABLE + handle as usize * 0x34) as u32,
             ) as usize;
             if device != 0 {
                 let name = platform::read_u32(device + 0x10) as usize;

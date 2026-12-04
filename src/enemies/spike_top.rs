@@ -817,12 +817,13 @@ pub unsafe fn fn_80b10440(this: usize, out: usize) -> u32 {
 pub unsafe fn fn_80b10940(this: usize) {
     if platform::read_u8(crate::platform::rel(W96_FLAG_80B78C58)) == 0 {
         write_f32(crate::platform::rel(W96_TBL_80B78C60), 0.0);
-        write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x04, 24.0);
+        // observed 0x80B10984 `lfs r1,0x4c(r31)` (0x80B32014 = 8.0), stored at +4/+0x18.
+    write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x04, 8.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x08, -8.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x0C, 0.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x10, 0.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x14, -8.0);
-        write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x18, 24.0);
+        write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x18, 8.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C60) + 0x1C, 0.0);
         platform::write_u8(crate::platform::rel(W96_FLAG_80B78C58), 1);
     }
@@ -896,12 +897,13 @@ pub unsafe fn fn_80b10940(this: usize) {
 pub unsafe fn fn_80b10b20(this: usize) -> bool {
     if platform::read_u8(crate::platform::rel(W96_FLAG_80B78C80)) == 0 {
         write_f32(crate::platform::rel(W96_TBL_80B78C88), 0.0);
-        write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x04, -24.0);
+        // observed 0x80B10B50 `lfs r1,0x68(r7)` (0x80B32030 = -16.0).
+    write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x04, -16.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x08, 16.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x0C, 0.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x10, 0.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x14, 16.0);
-        write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x18, -24.0);
+        write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x18, -16.0);
         write_f32(crate::platform::rel(W96_TBL_80B78C88) + 0x1C, 0.0);
         platform::write_u8(crate::platform::rel(W96_FLAG_80B78C80), 1);
     }

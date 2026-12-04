@@ -1551,7 +1551,8 @@ pub unsafe fn fn_80aa7570(this: usize, player: usize) {
         // inferred: the export prints no operands; r3/r4 still hold the pair.
         call2(W90_FN_80096700, this as u32, player as u32);
     } else {
-        let kind = w90_player_kind(player) as u32;
+        // observed 0x80AA75CC `extsb r6,r0` before the 0x800E20A0 call.
+        let kind = w90_player_kind(player) as i8 as i32 as u32;
         w90_call6_f64x2(
             FN_800E20A0,
             // observed: `lfs f1` / `lfs f2` (two f32s 4 bytes apart).

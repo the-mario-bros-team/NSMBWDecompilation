@@ -10092,7 +10092,9 @@ pub unsafe fn fn_800ef570(param_1: u32, param_2: u32, param_3: i32, param_4: i32
     let value = platform::call2(FN_8025C560, record.as_mut_ptr() as u32, 0);
 
     // observed: `(char)(-(int)mode >> 24 | mode >> 24) >> 7` is the sign bit.
-    let flag = ((mode as i32) >> 31) as u32 & 1;
+    // observed 0x800EF624..634: `neg` / `or` / `srawi 31` is 0xFFFFFFFF for any
+    // non-zero mode and 0 for zero - the flag byte is 0xFF, not the sign bit.
+    let flag = if mode != 0 { 0xFF } else { 0 };
     // observed: the selector pair is `{value, flag}`; the export's third copy of
     // the flag (`local_64`) is never read.
     let mut block = crate::platform::GuestLocal::new( [value, flag]);

@@ -20,7 +20,7 @@ Key Milestones
 
 Per-Phase Progress
   Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
-  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  15,039 switched, 124 layouts, 6,426 of 7,004 medium bodies still unaudited (578 documented)
+  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  15,039 switched, 124 layouts, 6,367 of 7,044 medium bodies still unaudited (677 documented)
   Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked (147 courses + scenes)
   Phase 3  Replace Wii Engine Layers  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (PSMTX, OS, GX/NW4R, AX)
   Phase 4  Native Data (No Emulator)  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (native structs & file loaders)

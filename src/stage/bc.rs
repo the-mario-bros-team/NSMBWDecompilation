@@ -979,7 +979,10 @@ pub unsafe fn fn_80070760(this: usize) -> u32 {
     } else {
         let below = u32::from((value as u32) < 0x268b);
         let negative = (value >> 31) as u32 & 1;
-        4 - below + negative
+        // observed 0x800707C0 `subfe r3,r0,r3` + 0x800707C4 `addi r3,r3,4`: the
+        // sign term is subtracted (the arm is unreachable for negative values,
+        // because the `value < 0x4FD` arm already took them).
+        4 - below - negative
     }
 }
 
@@ -4347,7 +4350,9 @@ pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u3
             let index = (info & 0xff) as usize * 8;
             let slope = read_f32(W107_TBL_SLOPE_B + index);
             let cross = read_f32(W107_TBL_SLOPE_B + index + 4);
-            let fixed_y = (scale * y) as i32;
+            // observed 0x80072A0C / 0x80075E18 `lfs r0,0x4(reg)` (the position
+            // argument, loop invariant) and the following `fmuls f3,f5,f0`.
+            let fixed_y = (scale * pos_y) as i32;
             let fixed_slope = (scale * slope) as i32;
             let blend = fixed_slope as f32 + (fixed_y as u32 & 0xffff) as f32 * cross;
             floor = -((row & 0xfff0) as f32 + (blend as i32) as f32 / scale);
@@ -4357,10 +4362,13 @@ pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u3
         if type_word & 0x4899 != 0 {
             let kind = crate::platform::in_frame(0x8007_0A40, || fn_80070a40(pos_x as f64, y as f64, area));
             if kind == 0 {
-                floor = (((-(y as i32)) & 0xfff8) + 8) as f32;
+                // observed 0x80072AFC / 0x80075F08 `neg r0,r0` before the
+                // conversion: the arm starts from the negative of the masked word.
+                floor = -((((-(y as i32)) & 0xfff8) + 8) as f32);
                 result = 1;
             } else if kind == 2 {
-                floor = (((row & 0xfff0) as i32) + 0x10) as f32;
+                // observed 0x80072B14/1C and 0x80075F20/28: `addi 16` then `neg`.
+                floor = -((((row & 0xfff0) as i32) + 0x10) as f32);
                 result = 1;
             }
             if result != 0 {
@@ -4871,7 +4879,9 @@ pub unsafe fn fn_80075ca0(
             let index = (info & 0xff) as usize * 8;
             let slope = read_f32(W107_TBL_SLOPE_B + index);
             let cross = read_f32(W107_TBL_SLOPE_B + index + 4);
-            let fixed_y = (scale * y) as i32;
+            // observed 0x80072A0C / 0x80075E18 `lfs r0,0x4(reg)` (the position
+            // argument, loop invariant) and the following `fmuls f3,f5,f0`.
+            let fixed_y = (scale * pos_y) as i32;
             let fixed_slope = (scale * slope) as i32;
             let blend = fixed_slope as f32 + (fixed_y as u32 & 0xffff) as f32 * cross;
             floor = -((row & 0xfff0) as f32 + (blend as i32) as f32 / scale);
@@ -4881,10 +4891,13 @@ pub unsafe fn fn_80075ca0(
         if type_word & 0x4899 != 0 {
             let kind = crate::platform::in_frame(0x8007_0A40, || fn_80070a40(pos_x as f64, y as f64, layer));
             if kind == 0 {
-                floor = (((-(y as i32)) & 0xfff8) + 8) as f32;
+                // observed 0x80072AFC / 0x80075F08 `neg r0,r0` before the
+                // conversion: the arm starts from the negative of the masked word.
+                floor = -((((-(y as i32)) & 0xfff8) + 8) as f32);
                 result = 1;
             } else if kind == 2 {
-                floor = (((row & 0xfff0) as i32) + 0x10) as f32;
+                // observed 0x80072B14/1C and 0x80075F20/28: `addi 16` then `neg`.
+                floor = -((((row & 0xfff0) as i32) + 0x10) as f32);
                 result = 1;
             }
             if result != 0 {

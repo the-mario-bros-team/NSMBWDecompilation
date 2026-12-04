@@ -4511,7 +4511,9 @@ pub unsafe fn fn_802e1938(dst: usize, src: usize) {
 /// two status words mean "sign" and "stopped on NUL", which is inferred from
 /// the arithmetic (`// inferred:`).
 pub unsafe fn fn_802e2108(s: usize) -> u32 {
-    let mut cursor = crate::platform::GuestLocal::new( s as u32);
+    // observed 0x802E2134 `stw r3,0x18(r1)` + 0x802E2144 `stw r0,0x1c(r1)` with
+    // `r6 = r1+0x18`: the callback 0x802E18B0 reads and writes the `+4` word.
+    let mut cursor = crate::platform::GuestLocal::new( [s as u32, 0u32]);
     let mut scratch = crate::platform::GuestLocal::<u32>::new( 0);
     let mut sign = crate::platform::GuestLocal::<u32>::new( 0);
     let mut status = crate::platform::GuestLocal::new( [0_u32; 2]);

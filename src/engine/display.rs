@@ -25237,7 +25237,8 @@ pub unsafe fn fn_800d3830(this: usize) {
 /// literal; the meaning of `level` as a fade/brightness byte is `// inferred:`
 /// from the two `255.0` uses.
 pub unsafe fn fn_800d4790(this: usize, level: u32) {
-    let normalized = 1.0f32 - level as f32 / read_const_f32(D267_F32_255);
+    // observed 0x800D47A4 `xoris r0,r4,0x8000` + the 2^52+2^31 bias: signed.
+    let normalized = 1.0f32 - (level as i32) as f32 / read_const_f32(D267_F32_255);
 
     // observed: `fmuls f0,f2,f30` then `fctiwz f0,f0`; the low byte of the
     // integer is copied to all four bytes of the tint word.

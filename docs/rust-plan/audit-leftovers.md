@@ -1575,6 +1575,185 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
 - `objects/lifts/line_train.rs` `fn_806ec930`: `0x806EC980 li r30,1` runs whenever `hit == 3`
   (after the `0x806EC978` skip), and only then is `+0x1B0` tested; the body stored the latch as
   `(hit == 3) && (byte == 0)`, so a persistent hit re-armed the burst every other frame.
+
+### Batches 123-148 (same day): engine, enemies, bosses, runtime, stage, audio, objects
+
+- `engine/dsys.rs` `fn_800ef570`: `0x800EF624 neg` / `0x800EF630 or` / `0x800EF634 srawi 31`
+  yields 0xFFFFFFFF for **any** non-zero `mode`, and the byte is stored into the colour word the
+  `0x8023D3C0` call reads; the body took the sign bit and `& 1`.
+
+- `engine/display.rs` `fn_800d4790`: `0x800D47A4 xoris r0,r4,0x8000` against the
+  `43300000_80000000` bias converts `level` as a **signed** int32; the body widened the unsigned.
+
+- `engine/dsys.rs` `fn_800ef570`: see the batch-123 note (non-zero fold -> 0xFF).
+
+- `engine/display.rs` `fn_800d4790`: see the batch-123 note (signed level).
+
+- `enemies/spike_top.rs` `fn_80b10940`: the effect-record seeds are `0x80B32014` = 8.0
+  (`0x80B10984 lfs r1,0x4c(r31)`, stored at `+4`/`+0x18`), not 24.0; the 24.0 in the cluster is
+  `0x80B3201C` (the separate `0x800E23C0` argument).
+
+- `enemies/spike_top.rs` `fn_80b10b20` (high sibling): the mirror table seeds are
+  `0x80B32030` = -16.0 (`0x80B10B50 lfs r1,0x68(r7)`), not -24.0.
+
+- `runtime/os.rs` `fn_80249bf0`: `0x80249C10 cror 2,1,2` + `0x80249C14 bc 4,2` send only
+  `c < 0` to the shifted arm, and `0x80249C40 fsel f0,f1,f0,f31` is `reduced >= 0 ? 0.0 : period`;
+  the body tested `c == 0.0` and had the adjust arms inverted (c=5,a=0,b=10 returned 15.0).
+
+- `runtime/os.rs` `fn_802540b0`: `0x802540E8 bl 0x802544f0` still has r3 = the holder, and the callee
+  dereferences it (`0x80254508 lwz r31,0x0(r3)`); the body used `call0`.
+
+- `runtime/bt.rs` six sites (`fn_80227810`, `fn_802278c0`, `fn_80227990`, `fn_80227ae0`,
+  `fn_80227a50`, `fn_802265c0`): each listing loads `r13-0x4A9C` = `0x8042ABE4`, the 0x140-byte IPC
+  block heap, not `SDA_IPC_POOL` = `0x8042996C` (the 0x1000-byte small pool).
+
+- `enemies/bullet_bill.rs` `fn_80aa7570`: `0x80AA75CC extsb r6,r0` sign-extends the player-kind
+  byte before `0x800E20A0`.
+
+- `enemies/cheep_cheep.rs` `fn_80ae6d70`: same `0x80AE6E18 extsb` at the first `0x800E20A0` call
+  only; the later `lbz` use of the same byte is zero-extended.
+
+- `enemies/lakitu.rs` `fn_80a91da0`: `0x80A91E28 extsb` then `0x80A91E2C rlwinm 1,0,30` index the
+  `+0x504` halfword array signed, so a `0xFF` class addresses `actor+0x502`, not `actor+0x702`.
+
+- `runtime/os.rs` `fn_801bafb0`: `0x801BB0EC addi x,-128` / `subfic x,128` / `nor` / `srawi 31`
+  zero the 7-bit length field only at **exactly** `x == 0x80`; the body zeroed every length
+  `>= 0x80`, so SI transfers of 0x81..0xFF lost their low 7 bits.
+
+- `runtime/dvd.rs` six completion prefixes (`dvd_read_completion_801cb010`, `fn_801cb4f0`,
+  `fn_801cc240`, `fn_801cc860`, `fn_801cc9f0`, `dvd_record_completion`): the listing stores the
+  status at `0x80395AB8` only on the `idx == 0` path and otherwise only writes the ring header,
+  then goes straight to `restore_interrupts`. All six bodies reloaded `G_DVD_LAST_STATUS` after
+  the ring write and re-stored it outside the lock.
+
+- `runtime/dvd.rs` `fn_801d9950`: `0x801D99A8`/`0x801D99B0` return `-8` only when
+  `second != 0 && (length & 0x3FFF) != 0` (the body had the OR inverted, so every normal length
+  returned -8 and a zero length proceeded).
+
+- `runtime/dvd.rs` `fn_801d9950`: each of the seven `0x801DA570` calls sits directly behind a
+  compare on the failing callee's `r3`, so the mapper receives that result; the body passed `0`.
+
+- `runtime/dvd.rs` `fn_801d9950`: `0x801D9CB8 bc 12,2` stores `+0x8A` only when set-mode returns 0,
+  and `0x801D9CBC bl 0x801DA570` returns the mapped error otherwise; the body ignored the failure.
+
+- `runtime/dvd.rs` `fn_801c0da0`: `0x801C0E58 `fmuls f1,f4,f1` / `0x801C0E60 fmuls f0,f3,f0` /
+  `0x801C0E64 fmuls f2,f5,f2` / `0x801C0E68 fadds f0,f1,f0` / `0x801C0E6C fadds f0,f2,f0`
+  evaluate `(ex*rx + ey*ry) + ez*rz`; the body grouped `ez*rz` first (1-ulp class), and the same
+  for the `upv` and `dir` dots.
+
+- `runtime/input.rs` `fn_801ff024`: `0x801FF098 mulli r0,r4,52` and `0x801FF0A4 lhz r4,0x16(r4)`
+  read a **u16** from `HID_LINK_TABLE + handle*0x34`; the body used a `u8` at `+handle*0x1A`, so
+  every handle >= 1 read the wrong record and half the value.
+
+- `objects/pipes/floor_hole_dokan.rs` `fn_806822b0` (rejected proposal): the `0x806822E4
+  lfs r0,0x28(r30)` word `0x807C9740` = 25.0 is only the `1/25` divisor; the `0xB4` store at
+  `0x80682370` uses the **-10.0** word reloaded at `0x8068232C` (`lfs r0,0x34(r30)` =
+  `0x807C974C`), with no FPR0 write in between. The body keeps `-10.0`; no change.
+
+- `bosses/bowser.rs` `fn_80c21bc0`: the `+0x730` box word (seed `0x80C61120`) is scaled by
+  `0x80C21E78 fmuls f0,f0,f2`, where `f2 = lfs 0xDC(r23)` = scale.x; the body used scale.y (the
+  `+0x734` word is the one that uses `f1 = lfs 0xE0(r23)`).
+
+- Latent, not patched: `bosses/kokoopa_search_fire.rs` `fn_806b9a30`/`fn_806b9740` model `slw` as
+  `1u64 << (x & 63)` then cast to `u32`; the instruction uses the low 5 bits (`rlwinm 0,24,31` then
+  `slw`). Identical for the reachable values (loop index < 4; the picker returns [0,4)), so left as is.
+
+- `runtime/dvd.rs` `fn_801dc6a0`: `0x801DC6D0 cmpl r27,r0` + `0x801DC6D4 bc 12,2,0x801DC75C`
+  return the `r31 = 0` tail for a null destination, before the record lookup; the body fell
+  through to `MEMCPY(0, ...)` and returned true.
+
+- `engine/main_loop.rs` `fn_802e2108`: the `0x802E1CF4` lseek context is the two words built at
+  `0x802E2134`/`0x802E2144` (`r6 = r1+0x18`), and the callback `0x802E18B0` reads/writes its `+4`
+  flag (`0x802E18E0`, `0x802E191C`); the body supplied a single `u32` local.
+
+- `stage/bg.rs` `fn_80077b40`: `0x80077D20 lis r4,0x8030` + `0x80077D28 addi r4,r4,-7032`
+  install `0x8030_E488` at `node+0`, not `W101_VT_802FE488` (`0x802F_E488`, defined in
+  `game/stage.rs`).
+
+- `stage/bc.rs` `fn_800728c0`/`fn_80075ca0`: `0x80072A0C`/`0x80075E18 lfs r0,0x4(reg)` (the position argument) makes
+  `fixed_y = int(scale * pos_y)` loop-invariant; the body used the scan cursor `y`.
+
+- `stage/bc.rs` `fn_800728c0`: the `kind == 0` arm ends `0x80072AFC neg r0,r0` and the `kind == 2`
+  arm `0x80072B1C neg r0,r0`, so both floors are **negative**; the body dropped the negation
+  (the `0x40` arm already had it).
+
+- `stage/bc.rs` `fn_80070760`: `0x800707B8 subfc` / `0x800707C0 subfe r3,r0,r3` / `addi 4` yield
+  `3 + carry - sign`, so the sign term is subtracted; the arm is unreachable for negative values
+  (the `value < 0x4FD` arm takes them), so this is latent.
+
+- `audio/ax.rs` six `FN_80275780` call sites (`fn_8019dc90` 7 words; `fn_8019ab20`,
+  `fn_80196190`, `fn_80196600`, `fn_801974a0` twice, 2/4 words): `0x80275FD0` stores all eight
+  words `+0..+0x1C` on every success path (`0x8027607C..C4`, `0x802760C8..D4`), so the records
+  must be `[u32; 8]`.
+
+- `stage/*` several `fctiwz` spans are modelled `as u32` (`bg.rs fn_80077b40`, `far_bg.rs
+  fn_80117a10`): identical unless a span is negative.
+
+- `audio/ax.rs` `fn_8019ea20`: `checked_shl(shift)` vs `slw` (5-bit count) differs only when
+  `cursor == current_id` and bit 31 is set; left for a lockstep sample, as with `0x801A32BC`.
+
+- `objects/coins/star_coin.rs` `fn_80b07d70`: `psq_l ...,1,3` GQR3 sign is now **resolved**:
+  the boot-time setup at `0x8025EEE4/0x8025EEE8` writes SPR 914/915 (`mtspr` with SPR 914 =
+  `0x00040004`, SPR 915 = `0x00050005`), i.e. GQR2 = u8 and GQR3 = u16, scale 0. The
+  `(phase as u16) as f32` form is therefore the faithful one; a signed widening would be the
+  defect.
+
+- `stage/bc.rs` `fn_80070760` note above: the sign subtraction is cosmetic because the else arm
+  implies a positive `value`.
+
+- `bosses/iggy_wan_kusari.rs` `fn_800b96a0`: `0x800B9704 fcmpo` compares `end_x` (0x638) with
+  `anchor_x` (0x62C), `0x800B972C cror 2,1,2` + `cntlzw` + `rlwinm 27,5,31` make the table index
+  **1 iff `end_x < anchor_x`**; the body had `anchor_x <= end_x`, swapping the two angle-table
+  entries and the first alternated step's lean.
+
+- `runtime/dvd.rs` `fn_801d94a0`: both call arms branch straight to the epilogue
+  (`0x801D9588`/`0x801D9594` → `0x801D9598`); the mapper `0x801DA570` is called by the two
+  wrappers at `0x801D972C`/`0x801D97AC`, so returning `map_isfs_error(result)` mapped negative
+  codes twice.
+
+- `runtime/dvd.rs` `fn_801db840`: `0x801DB8A4 bc 4,2,0x801DB8C4` jumps to `state = 2` when the NAND
+  mount returns non-zero; only a successful mount (`r3 == 0`) calls `0x801DBA00` to read the
+  settings image. The body inverted the test, so a good mount never read settings and a failed one
+  wrote into an unmounted FS.
+
+- `runtime/cpp.rs` `fn_802d21f0`: `0x802D2214 lwzx r3,r30,r29` loads the node word from the
+  `0x80424820` table and `0x802D2230 bl 0x802D3370` receives that node; the body passed the table
+  slot address. The index is the 32-bit `mulli` product, so it must wrap in 32 bits.
+
+- `runtime/cpp.rs` `fn_802d1da0`: replaced the comment-only stub with the full `0x802D1DA0..0x1E14`
+  body (clear low two bits of `r13-0x5B00`, `-1` at `r13-0x5AFC`, `0` at `r13-0x4750`, four zero
+  words and twelve float copies in `0x80424820` from `r2-0x3AE8`).
+
+- `runtime/os.rs` `fn_802481b0`: the second-array fill word is `0x802482DC lfs f0,0xffffb5c4(r2)`,
+  i.e. `sda2(-0x4A3C)` = `0x8042E644`, not the r13 slot `0x8042AC44`; the same offset is already
+  `sda2` at `os.rs:18111`.
+
+- `runtime/os.rs` `fn_80242c30` and `fn_802481b0`: the vtable `+0x34` constructor is called with
+  `r3 = block`. `fn_80242c30` writes vtable `0x8034E1E4` (slot `0x8034E218`), `fn_802481b0` writes
+  `0x8034E690` (slot `0x8034E6C4`; the body read the other body's slot). The callees
+  `0x80242B50`/`0x80247700` read only `r3` (loop over `0x10(r3)`, `0x8000` halfwords at
+  `*(0x14(r3))`), so both calls are now `fn(usize)` with `block`.
+
+- `objects/pipes/floor_hole_dokan.rs` `fn_806822b0`: batch 132 changed the `+0xB4` seed to the
+  25.0 word and is reverted. The store `0x80682370 stfs r0,0xB4(r3)` uses the **-10.0** value
+  reloaded at `0x8068232C` (`lfs r0,0x34(r30)` = `0x807C974C`); 25.0 only feeds the `1/25`
+  divisor at `0x806822F4`. Net tree change for this body: none.
+
+- `audio/seq.rs` `fn_802769d0`: `0x80276A98 rlwinm r0,r3,2,0,29` + `0x80276AA0 add r3,r5,r0`
+  scale the index and add the base in the 32-bit GPR, so any negative index other than the
+  `-1` sentinel must wrap; the body formed a 64-bit host address.
+
+- `audio/seq.rs` `fn_802746d0`: `0x802749A4..0x802749B4` computes `X = other*scale*ratio`,
+  `Y = weight*(1-r)`, `X+Y`, `1.0+(X+Y)`, then `offset + ...`, all in single precision; the body
+  grouped `(1.0 + X) + Y`.
+
+- `audio/seq.rs` `fn_80274480`: the `ps_madd` dot is already exact - `x*a` (both f32) is exact in
+  f64, `yz` is the single-rounded `ps_mul`, their f64 sum is exact, and the cast to f32 is the one
+  rounding, which is the fused result.
+
+- `objects/blocks/block_base.rs` five `((mode << 4) & 0x0FFF_FFFF)` sites: the listing is
+  `rlwinm 4,0,27` (`& 0xFFFF_FFF0`); identical for every shipped caller (`mode` 0/1/2), so left as
+  is (literal form would be `0xFFFF_FFF0`).
 ## Tools
 
 - The lockstep checker does not compare writes to the GX FIFO (0xCC008000); review FIFO-writing bodies

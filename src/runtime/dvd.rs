@@ -1331,7 +1331,6 @@ pub unsafe fn dvd_change_disk_801cae90() {
 /// the state machine branches are inferred from shape, not from symbols.
 pub unsafe fn dvd_read_completion_801cb010(status: u32) {
     let token = disable_interrupts();
-    let mut value = status;
     if platform::read_u32(SDA_DVD_QUEUE_INDEX) != 0 {
         let idx = platform::read_u32(SDA_DVD_QUEUE_INDEX);
         // observed: header word sits eight bytes before the ring base.
@@ -1339,9 +1338,11 @@ pub unsafe fn dvd_read_completion_801cb010(status: u32) {
         // `r4 = 0x80395A40` (ring - 8 - 0x14), i.e. slot 5.
         let slot = if idx == 0 { 5 } else { idx };
         platform::write_u32(DVD_EVENT_RING - 8 + slot as usize * 0x14, status);
-        value = platform::read_u32(G_DVD_LAST_STATUS);
+    } else {
+        // observed: the `idx == 0` path stores the status at 0x80395AB8; the
+        // `idx != 0` path only writes the ring header.
+        platform::write_u32(G_DVD_LAST_STATUS, status);
     }
-    platform::write_u32(G_DVD_LAST_STATUS, value);
     restore_interrupts(token);
 
     if status == 0x10 {
@@ -2040,16 +2041,17 @@ pub unsafe fn fn_801cb420() {
 /// inferred from the observed dispatch table.
 pub unsafe fn fn_801cb4f0(status: u32) {
     let token = disable_interrupts();
-    let mut value = status;
     if platform::read_u32(SDA_DVD_QUEUE_INDEX) != 0 {
         let idx = platform::read_u32(SDA_DVD_QUEUE_INDEX);
         // observed 0x801CB51C/0x801CB528: `idx == 0` stores at `0x78(r4)` with
         // `r4 = 0x80395A40` (ring - 8 - 0x14), i.e. slot 5.
         let slot = if idx == 0 { 5 } else { idx };
         platform::write_u32(DVD_EVENT_RING - 8 + slot as usize * 0x14, status);
-        value = platform::read_u32(G_DVD_LAST_STATUS);
+    } else {
+        // observed: the `idx == 0` path stores the status at 0x80395AB8; the
+        // `idx != 0` path only writes the ring header.
+        platform::write_u32(G_DVD_LAST_STATUS, status);
     }
-    platform::write_u32(G_DVD_LAST_STATUS, value);
     restore_interrupts(token);
 
     if status == 0x10 {
@@ -2742,16 +2744,17 @@ unsafe fn dvd_low_next_command_slot() -> (u32, usize) {
 /// identified by a symbol.
 pub unsafe fn fn_801cc240(status: u32) {
     let token = disable_interrupts();
-    let mut value = status;
     if platform::read_u32(SDA_DVD_QUEUE_INDEX) != 0 {
         let idx = platform::read_u32(SDA_DVD_QUEUE_INDEX);
         platform::write_u32(
             DVD_EVENT_RING + 0x0C + (idx as usize - 1) * 0x14,
             status,
         );
-        value = platform::read_u32(G_DVD_LAST_STATUS);
+    } else {
+        // observed: the `idx == 0` path stores the status at 0x80395AB8; the
+        // `idx != 0` path only writes the ring header.
+        platform::write_u32(G_DVD_LAST_STATUS, status);
     }
-    platform::write_u32(G_DVD_LAST_STATUS, value);
     restore_interrupts(token);
 
     if status == 0x10 {
@@ -2816,16 +2819,17 @@ pub unsafe fn fn_801cc240(status: u32) {
 /// medium - body exact; the `0x108` offset is not identified by a symbol.
 pub unsafe fn fn_801cc860(status: u32) {
     let token = disable_interrupts();
-    let mut value = status;
     if platform::read_u32(SDA_DVD_QUEUE_INDEX) != 0 {
         let idx = platform::read_u32(SDA_DVD_QUEUE_INDEX);
         platform::write_u32(
             DVD_EVENT_RING + 0x0C + (idx as usize - 1) * 0x14,
             status,
         );
-        value = platform::read_u32(G_DVD_LAST_STATUS);
+    } else {
+        // observed: the `idx == 0` path stores the status at 0x80395AB8; the
+        // `idx != 0` path only writes the ring header.
+        platform::write_u32(G_DVD_LAST_STATUS, status);
     }
-    platform::write_u32(G_DVD_LAST_STATUS, value);
     restore_interrupts(token);
 
     if status == 0x10 {
@@ -2887,7 +2891,6 @@ pub unsafe fn fn_801cc860(status: u32) {
 /// medium - body exact; the ring-header offset and `-3` result are observed.
 pub unsafe fn fn_801cc9f0(status: u32) {
     let token = disable_interrupts();
-    let mut value = status;
     if platform::read_u32(SDA_DVD_QUEUE_INDEX) != 0 {
         let idx = platform::read_u32(SDA_DVD_QUEUE_INDEX);
         // observed: the header word precedes the record at the current index.
@@ -2895,9 +2898,11 @@ pub unsafe fn fn_801cc9f0(status: u32) {
         // `r4 = 0x80395A40` (ring - 8 - 0x14), i.e. slot 5.
         let slot = if idx == 0 { 5 } else { idx };
         platform::write_u32(DVD_EVENT_RING - 8 + slot as usize * 0x14, status);
-        value = platform::read_u32(G_DVD_LAST_STATUS);
+    } else {
+        // observed: the `idx == 0` path stores the status at 0x80395AB8; the
+        // `idx != 0` path only writes the ring header.
+        platform::write_u32(G_DVD_LAST_STATUS, status);
     }
-    platform::write_u32(G_DVD_LAST_STATUS, value);
     restore_interrupts(token);
 
     if status == 0x10 {
@@ -3920,7 +3925,6 @@ const MSG_DVD_SET_MAX_ROTATION: u32 = 0x8034_311C;
 /// high - the two header offsets are directly visible in the Ghidra bodies.
 unsafe fn dvd_record_completion(status: u32, previous_slot: bool) {
     let token = disable_interrupts();
-    let mut value = status;
     let index = platform::read_u32(SDA_DVD_QUEUE_INDEX);
     if index != 0 {
         // observed: the plain callbacks use the header at `index`, while the
@@ -3932,9 +3936,11 @@ unsafe fn dvd_record_completion(status: u32, previous_slot: bool) {
             DVD_EVENT_RING - 8 + index as usize * 0x14
         };
         platform::write_u32(header, status);
-        value = platform::read_u32(G_DVD_LAST_STATUS);
+    } else {
+        // observed: the `idx == 0` path stores the status at 0x80395AB8; the
+        // `idx != 0` path only writes the ring header.
+        platform::write_u32(G_DVD_LAST_STATUS, status);
     }
-    platform::write_u32(G_DVD_LAST_STATUS, value);
     restore_interrupts(token);
 }
 
@@ -16080,6 +16086,12 @@ unsafe fn settings_descriptor(record: usize, descriptor: &mut crate::platform::G
 unsafe fn settings_read_fixed(out: usize, id: u32, width: u8) -> bool {
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let token = disable_interrupts();
+    // observed 0x801DC6D0 `cmpl r27,r0` + 0x801DC6D4 `bc 12,2,0x801DC75C`: a null
+    // destination skips the lookup and returns the r31 = 0 tail.
+    if out == 0 {
+        restore_interrupts(token);
+        return false;
+    }
     let record = settings_record(id);
     let mut copied = false;
     if record != 0 && settings_descriptor(record, &mut descriptor) {
@@ -20035,15 +20047,17 @@ pub unsafe fn fn_801c0da0(out: usize, eye: usize, up: usize, target: usize) {
     platform::write_f32(out + 0x00, right[0]);
     platform::write_f32(out + 0x04, right[1]);
     platform::write_f32(out + 0x08, right[2]);
-    platform::write_f32(out + 0x0C, -(ez * right[2] + ex * right[0] + ey * right[1]));
+    // observed 0x801C0E58..0x801C0E6C: `fmuls` x, `fmuls` y, `fmuls` z, then
+    // `fadds f0,f1,f0` and `fadds f0,f2,f0` - (x + y) + z.
+    platform::write_f32(out + 0x0C, -(ex * right[0] + ey * right[1] + ez * right[2]));
     platform::write_f32(out + 0x10, upv[0]);
     platform::write_f32(out + 0x14, upv[1]);
     platform::write_f32(out + 0x18, upv[2]);
-    platform::write_f32(out + 0x1C, -(ez * upv[2] + ex * upv[0] + ey * upv[1]));
+    platform::write_f32(out + 0x1C, -(ex * upv[0] + ey * upv[1] + ez * upv[2]));
     platform::write_f32(out + 0x20, dir[0]);
     platform::write_f32(out + 0x24, dir[1]);
     platform::write_f32(out + 0x28, dir[2]);
-    platform::write_f32(out + 0x2C, -(ez * dir[2] + ex * dir[0] + ey * dir[1]));
+    platform::write_f32(out + 0x2C, -(ex * dir[0] + ey * dir[1] + ez * dir[2]));
 }
 
 /// Builds a scaled projection matrix from nine scalar terms.
@@ -21662,7 +21676,7 @@ pub unsafe fn fn_801d9320(result: u32, context: usize) {
 ///   `0xFFFFFF9A`.
 ///
 /// # Returns
-/// The mapped result of the selected core.
+/// The raw result of the selected core; the callers map it (`0x801D972C`, `0x801D97AC`).
 ///
 /// # Side effects
 /// Builds the full path into a `0x40`-byte buffer, then calls
@@ -21704,7 +21718,9 @@ pub unsafe fn fn_801d94a0(
             context,
         )
     };
-    map_isfs_error(result)
+    // observed 0x801D9588: both arms branch to the epilogue with the core r3; there is
+    // no 0x801DA570 call here, and the callers map the value themselves.
+    result
 }
 
 /// Stores the request fields and submits a synchronous file operation.
@@ -22280,7 +22296,9 @@ pub unsafe fn fn_801db840() {
             platform::write_u8(SDA_SYSCONF_RESET, 1);
         }
         let mut error = platform::in_frame(0x801D_A860, || fn_801da860());
-        if error != 0 {
+        // observed 0x801DB8A4 `bc 4,2,0x801DB8C4`: a failed mount jumps straight to
+        // state 2; only a successful mount (r3 == 0) reads the settings image.
+        if error == 0 {
             error = platform::in_frame(0x801D_BA00, || fn_801dba00(SETTINGS_DIR_BASE as u32, 0x4000, 0));
         }
         if error != 0 {
@@ -30084,7 +30102,9 @@ pub unsafe fn fn_801d9950(
         if fn_801da550() == 0 {
             return 0xFFFF_FF80;
         }
-        if second == 0 || length & 0x3FFF == 0 {
+        // observed 0x801D99A8/0x801D99B0: `-8` is returned only when
+        // `second != 0 && (length & 0x3FFF) != 0`.
+        if second != 0 && length & 0x3FFF != 0 {
             return 0xFFFF_FFF8;
         }
 
@@ -30098,7 +30118,7 @@ pub unsafe fn fn_801d9950(
         if mode == 1 {
             let fd = platform::call2(ISFS_MODE_OP_SYNC, (context + 0x08) as u32, 1) as i32;
             if fd < 0 {
-                return fn_801da570(0);
+                return fn_801da570(fd as u32);
             }
             platform::write_u32(context, fd as u32);
             platform::write_u8(context + 0x89, 2);
@@ -30114,7 +30134,7 @@ pub unsafe fn fn_801d9950(
         // `0xFFFFFF97` (`-0x69`) is the "already there" answer.
         let created = platform::call5(ISFS_CREATE_DIR, TMP_PATH, 0, 3, 3, 3);
         if created != 0 && created != 0xFFFF_FF97 {
-            return fn_801da570(0);
+            return fn_801da570(created);
         }
 
         platform::write_u8(context + 0x89, 1);
@@ -30136,13 +30156,13 @@ pub unsafe fn fn_801d9950(
             (other.as_mut_ptr() as *mut u32) as u32,
         );
         if attributes != 0 {
-            return fn_801da570(0);
+            return fn_801da570(attributes);
         }
 
         let source = platform::call2(ISFS_MODE_OP_SYNC, (context + 0x08) as u32, 1) as i32;
         platform::write_u32(context + 0x04, source as u32);
         if source < 0 {
-            return fn_801da570(0);
+            return fn_801da570(source as u32);
         }
         platform::write_u8(context + 0x89, 2);
 
@@ -30159,16 +30179,16 @@ pub unsafe fn fn_801d9950(
                 TMP_PATH,
                 sequence,
             );
-            if platform::call5(
+            let scratch_created = platform::call5(
                 ISFS_CREATE_DIR,
                 scratch.as_ptr() as u32,
                 0,
                 3,
                 0,
                 0,
-            ) != 0
-            {
-                return fn_801da570(0);
+            );
+            if scratch_created != 0 {
+                return fn_801da570(scratch_created);
             }
             platform::write_u8(context + 0x89, 3);
         }
@@ -30205,7 +30225,7 @@ pub unsafe fn fn_801d9950(
             *other,
         );
         if destination != 0 {
-            return fn_801da570(0);
+            return fn_801da570(destination);
         }
 
         if mode == 2 {
@@ -30217,7 +30237,7 @@ pub unsafe fn fn_801d9950(
         }
         let destination_fd = platform::read_u32(context) as i32;
         if destination_fd < 0 {
-            return fn_801da570(0);
+            return fn_801da570(destination_fd as u32);
         }
         platform::write_u8(context + 0x89, 5);
 
@@ -30238,9 +30258,12 @@ pub unsafe fn fn_801d9950(
             return fn_801da570(status as u32);
         }
         let closed = platform::call3(ISFS_SET_MODE, destination_fd as u32, 0, 0) as i32;
-        if closed == 0 {
-            platform::write_u8(context + 0x8A, if second == 0 { 3 } else { 5 });
+        // observed 0x801D9CB8/0x801D9CBC: a non-zero set-mode returns the mapped
+        // error; only `== 0` stores the `+0x8A` state.
+        if closed != 0 {
+            return fn_801da570(closed as u32);
         }
+        platform::write_u8(context + 0x8A, if second == 0 { 3 } else { 5 });
         fn_801da570(0)
     })
 }

@@ -9636,7 +9636,8 @@ pub unsafe fn fn_8019dc90(sound: u32, query: u32) -> u32 {
 
     if result != 0 {
         let system = read_u32(SDA_SOUND_SYSTEM) as usize;
-        let mut record = crate::platform::GuestLocal::new( [0u32; 7]);
+        // 0x80275FD0 writes all eight words (+0..+0x1C).
+        let mut record = crate::platform::GuestLocal::new( [0u32; 8]);
         platform::call3(
             FN_80275780,
             read_u32(system + 0x100),
@@ -20344,7 +20345,8 @@ pub unsafe fn fn_8019ab20(holder: u32) {
         read_u32(handle as usize + 0x9C)
     };
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
-    let mut status = crate::platform::GuestLocal::new( [0u32; 2]);
+    // 0x80275FD0 writes all eight words (+0..+0x1C).
+    let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
     platform::call3(
         FN_80275780,
         owner,
@@ -22864,7 +22866,8 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
     // still take this branch.
     let record_word = record[1].to_bits();
     if (record_word as i32) < 0 {
-        let mut status = crate::platform::GuestLocal::new( [0u32; 4]);
+        // 0x80275FD0 writes all eight words (+0..+0x1C).
+        let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
         platform::call3(
             FN_80275780,
             read_u32(p + 0x100),
@@ -22914,7 +22917,8 @@ pub unsafe fn fn_80196600(param_1: u32, param_2: u32) -> u8 {
     let context = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     let context_ptr = context.as_ptr() as usize;
     platform::write_u32(context_ptr, param_2);
-    let mut status = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 4]);
+    // 0x80275FD0 writes all eight words (+0..+0x1C); the slot spans 0x10..0x2F.
+    let mut status = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 8]);
     platform::call3(
         FN_80275780,
         read_u32(p + 0x100),
@@ -23162,14 +23166,15 @@ pub unsafe fn fn_801974a0(param_1: u32, param_2: *mut u32) {
         return;
     }
     let p = param_1 as usize;
-    let mut first = crate::platform::GuestLocal::new( [0u32; 4]);
+    // 0x80275FD0 writes all eight words (+0..+0x1C); the frame holds 0x20-byte records.
+    let mut first = crate::platform::GuestLocal::new( [0u32; 8]);
     platform::call3(
         FN_80275780,
         read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
         read_u32(object as usize + 0x9C),
         first.as_mut_ptr() as u32,
     );
-    let mut second = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut second = crate::platform::GuestLocal::new( [0u32; 8]);
     platform::call3(
         FN_80275780,
         read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
