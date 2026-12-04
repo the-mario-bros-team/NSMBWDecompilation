@@ -6037,6 +6037,47 @@ pub unsafe fn fn_8024bf68() {}
 pub unsafe fn fn_8024c018() {}
 
 // ===========================================================================
+// Lane P110 (unreferenced `.text` slice `work/phase15/x2/x09.tsv`) - one
+// isolated four-byte empty leaf at `0x80257FB8`
+// ===========================================================================
+//
+// This is the only row of `x09.tsv` that falls in the `0x80200xxx-0x80260xxx`
+// range; the other 27 are in `r80260_802ed.rs` (26) or are interior labels.
+// It sits after the tail branch `b 0x80257FC0` of the guard at `0x80257FA8`
+// and before the `stwu r1,-0x30(r1)` routine at `0x80257FC0`.
+
+// ---------------------------------------------------------------------------
+// 0x80257FB8 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80257FB8`.
+/// - Address: `0x80257FB8`, extent `4` bytes, the single word `bclr 20,0`
+///   (`0x4E800020`) at `0x80257FB8`; the preceding word `0x80257FB4` is the
+///   tail branch `b 0x80257FC0` of the `li r0,0`/`cmpi`/`bclr 4,2` guard at
+///   `0x80257FA8`, the next word `0x80257FBC` is zero, and the next routine
+///   starts at `0x80257FC0` with `stwu r1,-0x30(r1)`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `x2/x09.tsv`); a scan of every `b`/`bc` in the executable segments finds
+///   no branch target either.
+/// - Observed: the whole body is `bclr 20,0`; no instruction reads an argument
+///   register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the 4-byte body is literally one `blr`, but the preceding tail
+/// branch jumps over it to `0x80257FC0`; it is a dead alignment slot that is
+/// recorded as an empty leaf, not as a callable routine.
+pub unsafe fn fn_80257fb8() {}
+
+// ===========================================================================
 // Lane P108 (unreferenced `.text` slice `work/phase15/x2/x07.tsv`) - one
 // isolated four-byte empty leaf at `0x8021B770`
 // ===========================================================================

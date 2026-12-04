@@ -8569,6 +8569,85 @@ pub unsafe fn fn_80282d90(this: u32, arg2: u32, arg3: u32) {
 }
 
 // ===========================================================================
+// Lane P110 (unreferenced `.text` slice `work/phase15/x2/x09.tsv`) - two
+// isolated four-byte empty leaves at `0x8026E144` and `0x80270360`
+// ===========================================================================
+//
+// The other 26 starts in this slice are 18 interior returns (nine switch
+// defaults and nine loop-tail epilogues reached by fall-through from a
+// conditional branch), two dead four-byte holes inside a working body, and
+// five real `stwu` bodies of 1,216..2,612 bytes that are too large/oblique to
+// settle in this pass (`0x80278AD0`, `0x8029D340`, `0x8029DD40`,
+// `0x8029E5B0`, `0x802CD4B0`). The two written slots sit between a
+// neighbouring routine's last instruction and the next routine, with zero
+// padding and no branch or data word naming them; see
+// `work/phase15/lane-P110.md`. `0x80257FB8`, the third isolated slot, is in
+// the `r80200_80260` range module and is staged there.
+
+// ---------------------------------------------------------------------------
+// 0x8026E144 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026E144`.
+/// - Address: `0x8026E144`, extent `4` bytes, the single word `bclr 20,0`
+///   (`0x4E800020`) at `0x8026E144`; the preceding word `0x8026E140` is the
+///   `bclr 20,0` that ends the case block at `0x8026E134`, the next two words
+///   `0x8026E148`/`0x8026E14C` are zero, and the next routine is the leaf
+///   getter `lwz r3,0x18(r3)` at `0x8026E150`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `x2/x09.tsv`); a scan of every `b`/`bc` in the executable segments finds
+///   no branch target either.
+/// - Observed: the whole body is `bclr 20,0`; no instruction reads an argument
+///   register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the 4-byte body is literally one `blr`, but that the slot is a
+/// distinct function is inferred from the zero gap and the next getter; it
+/// could be the preceding dispatcher's unused fourth case return.
+pub unsafe fn fn_8026e144() {}
+
+// ---------------------------------------------------------------------------
+// 0x80270360 - empty unreferenced leaf
+// ---------------------------------------------------------------------------
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80270360`.
+/// - Address: `0x80270360`, extent `4` bytes, the single word `bclr 20,0`
+///   (`0x4E800020`) at `0x80270360`; the preceding word `0x8027035C` is the
+///   tail branch `b 0x80270370` of the store pair at `0x80270350`, the next
+///   three words `0x80270364`/`0x80270368`/`0x8027036C` are zero, and the next
+///   routine starts at `0x80270370` (`cmpi cr0,4,r4,1`, a leaf `r4`
+///   dispatcher).
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `x2/x09.tsv`); a scan of every `b`/`bc` in the executable segments finds
+///   no branch target either.
+/// - Observed: the whole body is `bclr 20,0`; no instruction reads an argument
+///   register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the 4-byte body is literally one `blr`, but the preceding tail
+/// branch jumps over it to `0x80270370`; it is a dead alignment slot that is
+/// recorded as an empty leaf, not as a callable routine.
+pub unsafe fn fn_80270360() {}
+
+// ===========================================================================
 // Lane P112 - deferred slice `work/phase15/deferred/d07.tsv`
 // ===========================================================================
 //
@@ -8701,7 +8780,7 @@ pub unsafe fn fn_8027ce00(this: u32) -> u32 {
     let row_count = read_u32(this as usize + 0x80C);
     while row < row_count {
         if read_u8(slot as usize) != 0 {
-            write_u32(base_ptr, read_u32(this as usize + 0xC0));
+            write_u32(base_ptr as usize, read_u32(this as usize + 0xC0));
             write_u8(base_ptr as usize + 0x04, 1);
             write_u32(base_ptr as usize + 0x08, read_u32(slot as usize + 0x0C));
             write_u32(base_ptr as usize + 0x0C, read_u32(this as usize + 0xCC));
@@ -8766,4 +8845,222 @@ pub unsafe fn fn_8027ce00(this: u32) -> u32 {
     let manager = call0_u32(0x8027_B5F0);
     platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
     1
+}
+
+// ---------------------------------------------------------------------------
+// 0x802A2940 - draw one material's particle nodes with a +0x10/+0x14 iterator
+// ---------------------------------------------------------------------------
+
+/// Copies the material record at `arg4` into the original frame, applies the
+/// `+0x88` offset through the `0x802960F0` normaliser, and walks the
+/// `+0x10`/`+0x14` virtual iterator over `arg5`, emitting each accepted node.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A2940`.
+/// - Address: `0x802A2940`, extent 1048 bytes, ending at the `bclr 20,0` at
+///   `0x802A2D54`; the next start is `0x802A2D60`.
+/// - Table: word at `0x8034F75C` (second word of the record at
+///   `0x8034F758`), role unknown.
+/// - Observed: `stwu r1,-0x110`; `0x8029B340(this,arg5,[arg5+0x24]+0x9C,arg4)`;
+///   the `0x801C5820`/`0x801C4070`/`0x801C37C0`/`0x801C40B0`/`0x801C9A60` GX
+///   state block; `[this+0xD0] != 0` selects one extra `0x801C37C0(13,1)`;
+///   `0x80294440(arg5,r1+0x68)` fills a matrix and twelve words from `arg4`
+///   are copied to `r1+0x38..0x64`; a non-zero `[arg4+0x88]` runs
+///   `0x801C9900`, and its integer result selects `0x801C1160`+`0x802960F0`
+///   or a direct `[r1+0x64] += [arg4+0x88]`; the block is published with
+///   `0x801C0540/0x801C9940`; virtual slots `+0x10` and `+0x14` return the
+///   first-node and next-node callbacks, tested against `[this]`'s `+0x1000`
+///   bit; each node's `[+0x30]*[+0x38]*[[+0xC8]+0x58]` is clamped to 42.5,
+///   quantised with `6.0`, and sent to `0x8029BAB0` before three
+///   `+0xAC..+0xB4` floats go to the GX FIFO.
+///
+/// # Arguments
+/// * `this` - material object owning the `+0x10`/`+0x14` virtual iterator (r3).
+/// * `arg4` - record copied to `r1+0x38` and read at `+0x88` (r4).
+/// * `arg5` - state object whose `[+0x24]+0x9C` is the node record (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this`, `arg4` and `arg5` must be live; the virtual callbacks must return
+/// callable node addresses.
+///
+/// # Confidence
+/// medium - every branch, offset, float operation and call is literal; the
+/// material/node roles are inferred from the copy and GX sequence.
+pub unsafe fn fn_802a2940(this: u32, arg4: u32, arg5: u32) {
+    let frame = GuestLocal::at_frame(8, [0u8; 0xF8]);
+    let frame_ptr = frame.as_ptr() as u32;
+
+    platform::call4(
+        0x8029_B340,
+        this,
+        arg5,
+        read_u32(arg5 as usize + 0x24).wrapping_add(0x9C),
+        arg4,
+    );
+    platform::call3(0x801C_5820, 0, 1, 1);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    if read_u8(this as usize + 0xD0) != 0 {
+        platform::call2(0x801C_37C0, 13, 1);
+    }
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 4, 0);
+    platform::call1(0x801C_9A60, 0);
+
+    let mask_bit = if read_u8(this as usize + 0xD0) != 0 { 1u32 } else { 0 };
+    let node_record = read_u32(arg5 as usize + 0x24).wrapping_add(0x9C);
+    platform::call2(0x8029_4440, arg5, frame_ptr.wrapping_add(0x68));
+
+    for offset in [0x00usize, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C] {
+        write_u32(
+            frame_ptr as usize + 0x38 + offset,
+            read_u32(arg4 as usize + offset),
+        );
+    }
+
+    let zero = 0.0f32;
+    let record_offset = read_f32(arg4 as usize + 0x88);
+    if zero != record_offset {
+        platform::call1(0x801C_9900, frame_ptr.wrapping_add(0x18));
+        let selector = read_f32(frame_ptr as usize + 0x18) as i32;
+        if selector == 0 {
+            platform::call3(
+                0x801C_1160,
+                arg4,
+                arg4.wrapping_add(0x8C),
+                frame_ptr.wrapping_add(0x0C),
+            );
+            if platform::call2(
+                0x8029_60F0,
+                frame_ptr.wrapping_add(0x0C),
+                frame_ptr.wrapping_add(0x0C),
+            ) == 0
+            {
+                let value = read_f32(frame_ptr as usize + 0x64);
+                let delta = read_f32(arg4 as usize + 0x88);
+                write_f32(
+                    frame_ptr as usize + 0x64,
+                    platform::fadds(value as f64, delta as f64),
+                );
+            } else {
+                let f1 = read_f32(frame_ptr as usize + 0x14);
+                let scale = read_f32(arg4 as usize + 0x88);
+                let f4 = read_f32(frame_ptr as usize + 0x0C);
+                let f2 = read_f32(frame_ptr as usize + 0x10);
+                let f1v = platform::fmuls(f1 as f64, scale as f64);
+                let f5 = platform::fmuls(f4 as f64, scale as f64);
+                let f0 = read_f32(frame_ptr as usize + 0x64);
+                let f3 = platform::fmuls(f2 as f64, scale as f64);
+                let f4o = read_f32(frame_ptr as usize + 0x44);
+                let f2o = read_f32(frame_ptr as usize + 0x54);
+                if f1 >= zero {
+                    write_f32(
+                        frame_ptr as usize + 0x44,
+                        platform::fadds(f4o as f64, f5 as f64),
+                    );
+                    write_f32(
+                        frame_ptr as usize + 0x54,
+                        platform::fadds(f2o as f64, f3 as f64),
+                    );
+                    write_f32(
+                        frame_ptr as usize + 0x64,
+                        platform::fadds(f0 as f64, f1v as f64),
+                    );
+                } else {
+                    write_f32(
+                        frame_ptr as usize + 0x44,
+                        platform::fsubs(f4o as f64, f5 as f64),
+                    );
+                    write_f32(
+                        frame_ptr as usize + 0x54,
+                        platform::fsubs(f2o as f64, f3 as f64),
+                    );
+                    write_f32(
+                        frame_ptr as usize + 0x64,
+                        platform::fsubs(f0 as f64, f1v as f64),
+                    );
+                }
+            }
+        } else if selector == 1 {
+            let value = read_f32(frame_ptr as usize + 0x64);
+            let delta = read_f32(arg4 as usize + 0x88);
+            write_f32(
+                frame_ptr as usize + 0x64,
+                platform::fadds(value as f64, delta as f64),
+            );
+        }
+    }
+
+    platform::call3(
+        0x801C_0540,
+        frame_ptr.wrapping_add(0x38),
+        frame_ptr.wrapping_add(0x68),
+        frame_ptr.wrapping_add(0x38),
+    );
+    platform::call2(0x801C_9940, frame_ptr.wrapping_add(0x38), 0);
+
+    let mask = (read_u16(node_record as usize) & 0x1000) as u32;
+    let first_callback = vcall1(this, 0x10, mask);
+    let next_callback = vcall1(this, 0x14, mask);
+    let mut node = platform::call1(first_callback as usize, arg5);
+    let mut last = 0u32;
+    let mut first = 1u32;
+    let epsilon = read_f32(crate::boot::entry::SDA2_BASE - 0x40A4);
+    let limit = read_f32(crate::boot::entry::SDA1_BASE - 0x5B90);
+
+    while node != 0 {
+        let f1 = platform::fmuls(
+            read_f32(node as usize + 0x30) as f64,
+            read_f32(node as usize + 0x38) as f64,
+        );
+        let source = read_u32(node as usize + 0xC8);
+        let f1 = platform::fmuls(f1 as f64, read_f32(source as usize + 0x58) as f64);
+        write_f32(frame_ptr as usize + 0x08, f1);
+
+        if f1 >= epsilon {
+            let clamped = if f1 < limit { f1 } else { limit };
+            let quantised = platform::fmuls(6.0, clamped as f64) as i32 as u32;
+            let byte = quantised & 0xFF;
+            if byte != 0 {
+                if (last & 0xFF) != byte {
+                    last = quantised;
+                    platform::call2(0x801C_57E0, byte, 5);
+                    let _ = platform::call6(
+                        0x8029_BAB0,
+                        this,
+                        node,
+                        node_record,
+                        arg4,
+                        first,
+                        1,
+                    );
+                } else {
+                    let _ = platform::call6(
+                        0x8029_BAB0,
+                        this,
+                        node,
+                        node_record,
+                        arg4,
+                        first,
+                        0,
+                    );
+                }
+                first = 0;
+                platform::call3(0x801C_5570, 0xB8, 0, 1);
+                write_f32(0xCC00_8000, read_f32(node as usize + 0xAC));
+                write_f32(0xCC00_8000, read_f32(node as usize + 0xB0));
+                write_f32(0xCC00_8000, read_f32(node as usize + 0xB4));
+                if mask_bit != 0 {
+                    write_f32(0xCC00_8000, 0.0);
+                    write_f32(0xCC00_8000, 0.0);
+                }
+            }
+        }
+
+        let next = platform::call2(next_callback as usize, arg5, node);
+        node = next;
+    }
 }
