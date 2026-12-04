@@ -1097,3 +1097,51 @@ listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
   (`0x80A3CDF4..E08`), then adds `z*z`.
 - `0x80B2A360`: the success store reloads the scene pointer from
   `0x80429DD0` (`0x80B2A46C`) for the second `+0x909CB` write.
+
+### Lane N: world_map misc (28 bodies, 4 fixed)
+
+- `0x80102DB0`: `0x80102DDC fdivs` keeps the quotient in single; the body
+  divided in `f64` before narrowing.
+- `0x80106620`: the spline output pairs the `index+1` point with `w3` and the
+  `index+2` point with `w2` (`0x801067C4/CC`, `0x801067D0/6800`); the body had
+  the two terms crossed. The four weights are pure `f32` in the listing's
+  association: `w0 = span*((scale*wa - wb) - t)`,
+  `w1 = c + ((scale-span)*wb + (span-q)*wa)`,
+  `w2 = span*(wb-wa)`,
+  `w3 = span*t + ((span-scale)*wb + (q-scale*span)*wa)`.
+- `0x807A0BD0`: the third `+0xAC` vcall argument is `*(node+4)`
+  (`0x807A0C00` load, `0x807A0C0C` use), not `node+4`.
+
+### Lane O: resource registry/bres (30 bodies, 3 fixed)
+
+- `0x80161180`: the table index is `rlwinm r0,r0,1,0,30` then `lhzx`, so both
+  the doubled index and the base addition wrap in the 32-bit GPR; a negative
+  index must read below the table base, not form a 64-bit host address.
+- `0x8016E3A0`: the plane dot's first term is fused `ps_madd`, so
+  `platform::fmadds(nx, x, yy)` avoids the double rounding.
+- `0x80238930`: the beam degree factor is `r2-0x4B94` (`0x8023896C`), not the
+  equal-valued copy at `r2-0x4B34`.
+
+### Lane P: scenes (46 bodies, 2 fixed)
+
+- `0x807B8CB0`: `lis 0x8043` + the sign-extended `lwz -0x5FC8(r3)`
+  (`0x807B8DA8`) is `0x8042A038`; likewise `0x8042A1C8`, `0x80429E98`,
+  `0x8042A225` for the other cells (0x807B8D74/78/8E28). The body used the
+  unmapped `0x8043xxxx` addresses.
+- `0x807ADC00`: the second rectangle call re-reads the raw `screen+4` height
+  (`0x807ADD08 lhz`, `0x807ADD20 fsubs`); only the first call uses the scaled
+  value.
+
+### Lane Q: render (20 bodies, 7 fixed)
+
+- `0x8000E910`: r5 is the translation pair applied last and r6 the two scale
+  factors multiplying the global's `u16` fields (`0x8000EAC4/EAD4` scale,
+  `0x8000EB98/EB9C` translate); the body had the roles inverted.
+- `0x802A0660`: the projection word is read with `lfs` + `fctiwz`
+  (`0x802A06F4`), i.e. the float value truncated, not its bit pattern; the
+  `direction[2]` arm also takes negative or unordered (`0x802A0750 cror`).
+- `0x80282040`: the band's lower-right output is `-0.12 + (2d + 0.88x)`
+  (`0x802820F4/FC`), not `(-0.12 + 2d) + 0.88x`.
+- `sincos_table`, `band_table_sincos`, `0x80296260`, `0x802963B0`: the
+  `ps_madds0/ps_madds1` steps are fused (`0x802961BC`, `0x80296320/3C/94`), so
+  they use `platform::fmadds`, not `f64` add + `f32` cast.
