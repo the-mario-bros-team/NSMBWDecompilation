@@ -100,7 +100,7 @@ pub unsafe fn fn_80738ff0(actor: usize) {
     platform::write_u32(actor + 0x47C, platform::read_u32(actor + 0x47C) | 0x90_0000);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(1.0f32 + half_y);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(1.0f32 + half_x);
-    abi_call3!(0x8006_5480, actor, 7, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as u32);
+    abi_call3!(0x8006_5480, actor, 7, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32);
 }
 
 /// Rebinds the actor to its owning player and rebuilds its flat records.
@@ -127,7 +127,7 @@ pub unsafe fn fn_80738ff0(actor: usize) {
 /// # Confidence
 /// high - the resolver, the mask and the call are literal.
 pub unsafe fn fn_80739080(actor: usize) {
-    let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as u32);
+    let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32);
     abi_call2!(0x8012_E510, character, actor);
     crate::game::layouts::DActor::at(actor as usize).set_unk_12c(crate::game::layouts::DActor::at(actor as usize).unk_12c() & 0xFFFF_FFFC);
     crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || fn_80738580(actor));
@@ -165,7 +165,7 @@ pub unsafe fn fn_80739080(actor: usize) {
 /// for fidelity), and the pitch/yaw roles are `// inferred:` from the angle
 /// stores.
 pub unsafe fn fn_80739300(actor: usize) {
-    let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as u32) as usize;
+    let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     let direction = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let index = direction * 4;
 

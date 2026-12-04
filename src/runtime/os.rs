@@ -21300,8 +21300,11 @@ const W98_SI_COUNTER: usize = 0x8000_30c0;
         read_u32(W98_BUS_CLOCK)
     }
     >> 2;
-    let scaled = ((ticks as u64 * 0x431b_de83u64) >> 41) as u32;
-    (scaled & 0x007f_ffc0).wrapping_add((ticks / 0x1e848) >> 3)
+    // observed 0x801BB7C0..0x801BB808: `lis 0x431c` + `addi -8573` =
+    // 0x431CDE83, `mulhwu`, then `(P>>9)&0x7FFFC0 + (P>>15)&0x1FFFF`, and
+    // `0x801BB808 rlwinm r10,r0,29,3,31` shifts the whole sum right by 3.
+    let product = (((ticks as u64) * 0x431c_de83u64) >> 32) as u32;
+    (((product >> 9) & 0x007f_ffc0).wrapping_add((product >> 15) & 0x0001_ffff)) >> 3
 }
 
 /// Address of SI control-record field `offset` for `channel`.
@@ -22998,7 +23001,9 @@ pub unsafe fn fn_801bb3c0(_arg0: u32, _arg1: u32) {
 /// export indexes with.
 pub unsafe fn fn_801bb680(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
-    let channel = pair as u32;
+    // observed 0x801BB694 `mr r27,r3` - only r3 is kept, and every use indexes
+    // with r27, so the channel is the first half of the pair.
+    let channel = (pair >> 32) as u32;
     let mask = call0_ret(0x801b_1140);
     let state = wave98_si_state(channel);
     let state_word = read_u32(state);
@@ -23010,7 +23015,9 @@ pub unsafe fn fn_801bb680(_arg0: u32, _arg1: u32) {
     if read_u32(W98_SI_CONTROL) & (0x80u32 >> (channel & 0x3f)) == 0 {
         let short = (read_u32(W98_BUS_CLOCK) / 4000 * 0x32) as u64;
         let current = ((elapsed_high as u64) << 32) | elapsed_low as u64;
-        if current < short && state_word != 8 {
+        // observed 0x801BB75C `neg. r4,r4` + `0x801BB760 bc 4,2`: the arm that
+        // returns early is taken when `elapsed <= limit` (equality included).
+        if current <= short && state_word != 8 {
             call1(0x801b_1180, mask);
             return;
         }
@@ -30952,8 +30959,10 @@ pub unsafe fn fn_80245300(_param_1: u32, _param_2: u32, src: usize, entries: u32
                 write_u32(block, 0x8034_e420);
                 write_u32(block + 0x10, count);
                 write_u32(block + 0x14, (block + 0x20) as u32);
-                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e454) as usize, fn());
-                ctor();
+                // observed: same shape as 0x80246900 - `mr r3,r26` + `bl 0x801d5540`
+                // keep the block in r3 for the 0x34-slot constructor.
+                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e454) as usize, fn(usize));
+                ctor(block);
                 write_u32(block, 0x8034_e3d8);
                 write_u32(block + 0x18, entries);
                 write_u32(block + 0x1c, (block + array_off) as u32);
@@ -31014,8 +31023,10 @@ pub unsafe fn fn_80246900(_param_1: u32, _param_2: u32, src: usize, entries: u32
                 write_u32(block, 0x8034_e540);
                 write_u32(block + 0x10, count);
                 write_u32(block + 0x14, (block + 0x20) as u32);
-                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e574) as usize, fn());
-                ctor();
+                // observed 0x80246978 `mr r3,r26` + `bl 0x801d5540`, then the
+                // 0x34-slot `bcctr` with r3 still the block: the ctor takes `this`.
+                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e574) as usize, fn(usize));
+                ctor(block);
                 write_u32(block, 0x8034_e4f8);
                 write_u32(block + 0x18, entries);
                 write_u32(block + 0x1c, (block + array_off) as u32);

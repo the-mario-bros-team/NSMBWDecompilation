@@ -10123,7 +10123,9 @@ pub unsafe fn fn_8027a610(this: usize, flag: i32) -> u32 {
 /// inferred from the arithmetic and matches [`fn_8027a7d0`]/[`fn_8027a850`].
 pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        let head = this + 0x10;
+        // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
+    // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
+    let head = this + 0x04;
 
         lock_seq_manager();
         let mut node = platform::read_u32(head) as usize;
@@ -10134,11 +10136,13 @@ pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
         }
         unlock_seq_manager();
 
-        if this + 0x60 != 0 {
-            platform::call2(FUN_80229030, (this + 0x60) as u32, 0);
+        // observed 0x8027A6DC/0x8027A6EC: `addic. r3,r28,24` and `addic. r3,r28,12` -
+        // the headers are this+0x18 and this+0x0C.
+        if this + 0x18 != 0 {
+            platform::call2(FUN_80229030, (this + 0x18) as u32, 0);
         }
-        if this + 0x30 != 0 {
-            platform::call2(FUN_80229030, (this + 0x30) as u32, 0);
+        if this + 0x0C != 0 {
+            platform::call2(FUN_80229030, (this + 0x0C) as u32, 0);
         }
         platform::call2(FUN_80229030, this as u32, 0);
 
@@ -10181,7 +10185,9 @@ pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
 /// medium - the loop, the two calls and the mutex are literal; the callee roles
 /// are inferred from their bodies being sequence-control entry points.
 pub unsafe fn fn_8027a750(this: usize) {
-    let head = this + 0x10;
+    // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
+    // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
+    let head = this + 0x04;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;
@@ -10221,7 +10227,9 @@ pub unsafe fn fn_8027a750(this: usize) {
 /// medium - the walk and the call are literal; the child-object offset is the
 /// same inferred `-0xF8` used by [`fn_8027a670`].
 pub unsafe fn fn_8027a7d0(this: usize, value: u32) {
-    let head = this + 0x10;
+    // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
+    // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
+    let head = this + 0x04;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;
@@ -10263,7 +10271,9 @@ pub unsafe fn fn_8027a7d0(this: usize, value: u32) {
 /// medium - the walk and the call are literal; the child-object offset is
 /// inferred as in [`fn_8027a670`].
 pub unsafe fn fn_8027a850(this: usize, first: u32, second: u32) {
-    let head = this + 0x10;
+    // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
+    // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
+    let head = this + 0x04;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;

@@ -111,7 +111,9 @@ pub unsafe fn fn_80757320(this: usize) {
         let previous = velocity;
         velocity = velocity.wrapping_add(step);
         platform::write_u16(this + 0x624, velocity as u16);
-        if target < 0 {
+        // observed 0x80757438..0x8075743C: `extsh r0,r0` (step) sets CR0 and `bc 12,0`
+        // takes the -0x180 clamp on `step < 0`, not on `target < 0`.
+        if step < 0 {
             if velocity < -0x17F {
                 velocity = -0x180;
             }

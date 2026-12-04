@@ -530,9 +530,9 @@ pub unsafe fn fn_80af3130(this: usize) -> u32 {
             probe += 4;
         }
     }
-    // observed: the export computes this as a count-leading-zeros test, which
-    // is the PowerPC idiom for `remaining == 0`.
-    (remaining == 0) as u32
+    // observed 0x80AF31E8 `cntlzw` + 0x80AF31F0 `rlwnm r3,r3,r0,31,31`: the result
+    // is 1 when clz is 0 or 32, i.e. `remaining <= 0` signed (clz=0 means bit 31 set).
+    ((remaining as i32) <= 0) as u32
 }
 
 /// Enumerates the four controller slots that report a plugged pad.

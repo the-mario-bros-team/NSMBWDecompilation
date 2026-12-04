@@ -10472,7 +10472,9 @@ pub unsafe fn fn_8022a6b0(object: usize, release: i32) -> usize {
 /// # Confidence
 /// medium - every store is literal; the trailing call prints no arguments, so
 /// forwarding `object` (plus neutral `0` flags) is inferred.
-pub unsafe fn fn_8022a9f0(object: usize) -> usize {
+// observed 0x8022AA44: `bl 0x8022ab50` with r4/r5 still the caller values, and
+// the callee reads them (`mr r30,r4` source, `mr r31,r5` flags).
+pub unsafe fn fn_8022a9f0(object: usize, source: u32, flags: u32) -> usize {
     // observed: `*param_1 = &DAT_8034cd10;`
     platform::write_u32(object, VT_8034CD10 as u32);
     platform::write_u32(object + RANGE_OWNER_OFFSET, 0); // param_1[5]
@@ -10487,7 +10489,7 @@ pub unsafe fn fn_8022a9f0(object: usize) -> usize {
     platform::write_u32(object + 0x10, 0); // param_1[4]
     platform::write_u32(object + 0x08, 0); // param_1[2]
     platform::write_u32(object + 0x164, object as u32); // param_1[0x59]
-    platform::in_frame(0x8022_AB50, || fn_8022ab50(object, 0, 0));
+    platform::in_frame(0x8022_AB50, || fn_8022ab50(object, source, flags));
     object
 }
 

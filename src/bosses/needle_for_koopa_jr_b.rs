@@ -647,14 +647,18 @@ pub unsafe fn fn_80700cb0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the unrolled depth, the recursion and the slot are literal.
 pub unsafe fn fn_80700df0(owner: usize) -> usize {
-    let mut node = ptr_at(owner + 0x30);
+    // observed 0x80700E04..0x80700EA8: each probe is `*(parent+0x30)` and a hit
+    // returns the parent (`0x80700EB0/EB8 mr r3,r31`); after five failed probes
+    // (four advances) the recursion gets the fifth probed node.
+    let mut parent = owner;
     for _ in 0..5 {
+        let node = ptr_at(parent + 0x30);
         if vmethod0(node, 0x0C) != 0 {
-            return node;
+            return parent;
         }
-        node = ptr_at(node + 0x30);
+        parent = node;
     }
-    platform::in_frame(crate::platform::rel(0x8070_0DF0u32), || fn_80700df0(node))
+    platform::in_frame(crate::platform::rel(0x8070_0DF0u32), || fn_80700df0(parent))
 }
 
 /// Compares the part after `:` of an object's name with a wanted suffix.

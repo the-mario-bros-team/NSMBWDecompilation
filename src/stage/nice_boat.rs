@@ -1463,8 +1463,10 @@ pub unsafe fn fn_80701d10(palette: usize, index: u32) {
     platform::write_u8(palette + 0x14, index as u8);
 
     let baseline = platform::read_f32(crate::platform::rel(0x807C_C544));
-    if (index as i32) < 4 {
-        if previous < 4 {
+    // observed 0x80701D18 `cmpli r4,4` and 0x80701D48/0x80701D78 `cmpli r0,4` on the
+    // sign-extended byte: both tests are unsigned.
+    if index < 4 {
+        if (previous as u32) < 4 {
             if index as i32 != previous {
                 platform::write_u8(palette + 0x12, 1);
                 platform::write_u8(palette + 0x13, 1);
@@ -1472,7 +1474,7 @@ pub unsafe fn fn_80701d10(palette: usize, index: u32) {
         } else {
             fn_80701c90(palette);
         }
-    } else if previous < 4 {
+    } else if (previous as u32) < 4 {
         platform::write_f32(palette, baseline);
         platform::write_f32(palette + 0x04, baseline);
         platform::write_f32(palette + 0x08, baseline);
