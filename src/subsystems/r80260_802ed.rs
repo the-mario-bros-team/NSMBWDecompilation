@@ -3495,9 +3495,12 @@ pub unsafe fn fn_8029f080(out: usize, owner: usize, points: usize) {
 /// high - the three loads, three stores and leaf return are literal; only the
 /// dead stack copy is omitted.
 pub unsafe fn fn_802a1830(destination: usize, source: usize) {
-    write_f32(destination, read_f32(source + 0xb0));
-    write_f32(destination + 0x04, read_f32(source + 0xb4));
-    write_f32(destination + 0x08, read_f32(source + 0xb8));
+    let x = read_f32(source + 0xb0);
+    let y = read_f32(source + 0xb4);
+    let z = read_f32(source + 0xb8);
+    write_f32(destination, x);
+    write_f32(destination + 0x04, y);
+    write_f32(destination + 0x08, z);
 }
 
 // ---------------------------------------------------------------------------
