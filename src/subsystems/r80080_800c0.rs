@@ -1232,8 +1232,8 @@ pub unsafe fn fn_800b1590(this: u32, deleting: i32) -> u32 {
 // 0x800B2720 - probe a virtual factory slot and publish the result
 // ---------------------------------------------------------------------------
 
-/// Calls virtual slot `+0x0C` on `object`; when it succeeds, stores `object` at
-/// `this + 0x0C` and returns `this + 4`, otherwise returns `0`.
+/// Calls virtual slot `+0x0C` on `object`; when it returns zero, stores
+/// `object` at `this + 0x0C` and returns `this + 4`, otherwise returns `0`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800B2720`.
@@ -1243,21 +1243,22 @@ pub unsafe fn fn_800b1590(this: u32, deleting: i32) -> u32 {
 ///   function table.
 /// - Observed: `stwu r1,-0x10`; save `r31`/`r30`; `r31 = r4`, `r30 = r3`;
 ///   `r3 = r31`; load `r12 = [r4]`, `r12 = [r12 + 0x0C]`, `mtctr`, `bcctr`;
-///   `cmpi r3,0`; on success `stw r31,0x0C(r30)` and `r3 = r30 + 4`; on failure
-///   `li r3,0`; epilogue.
+///   `cmpi r3,0`; on a zero result `stw r31,0x0C(r30)` and `r3 = r30 + 4`;
+///   a non-zero result falls to `li r3,0`; epilogue.
 ///
 /// # Arguments
 /// * `this` - owner that receives the object pointer (`r3`).
 /// * `object` - candidate with a vtable at `+0x00` (`r4`).
 ///
 /// # Returns
-/// `this + 4` when the slot returned non-zero, otherwise `0`.
+/// `this + 4` when the slot returned zero, otherwise `0`.
 ///
 /// # Confidence
-/// medium - the slot offset, store and both return paths are literal; the slot's
-/// meaning is inferred from the success-gated store.
+/// medium - the slot offset, store and both return paths are literal (the
+/// `bc 4,2` branches to `li r3,0` on a non-zero result); the slot's meaning is
+/// inferred from the success-gated store.
 pub unsafe fn fn_800b2720(this: u32, object: u32) -> u32 {
-    if vcall0(object, 0x0C) != 0 {
+    if vcall0(object, 0x0C) == 0 {
         platform::write_u32(this as usize + 0x0C, object);
         this.wrapping_add(4)
     } else {
