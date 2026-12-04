@@ -16518,6 +16518,13 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
 ///
 /// `// observed:` the word at `0x8042E4E8` is `0x3CC90FDB`, i.e. `2*pi/256`.
 const SDA2_TABLE_RADIAN: usize = SDA2_BASE - 0x4B98;
+/// `r2 - 0x4B94` - `f32` 0.7111111 (256/360), the degree-to-table factor of
+/// the beam wrapper.
+///
+/// `// observed:` the load at `0x8023896c` uses offset `-0x4B94`
+/// (`0x8042E4EC`, word `0x3F360B61`). The same value is duplicated at
+/// `-0x4B34`, but the shipped body reads this copy.
+const SDA2_BEAM_DEGREE_SCALE: usize = SDA2_BASE - 0x4B94;
 /// `r2 - 0x4BA0` - `f32` 0.5, the half-angle factor of the beam wrapper.
 ///
 /// `// observed:` `0x8042E4E0` holds `0x3F000000`. [`SDA2_MATH_HALF`] names the
@@ -16845,7 +16852,7 @@ pub unsafe fn fn_80238930(
     // observed: r2 - 0x4B98 = 0x8042E4E8, f32 2*pi/256.
     let table_radian = platform::read_f32(SDA2_TABLE_RADIAN);
     // observed: r2 - 0x4B94 = 0x8042E4EC, f32 256/360.
-    let degree_scale = platform::read_f32(SDA2_MTX_SCALE);
+    let degree_scale = platform::read_f32(SDA2_BEAM_DEGREE_SCALE);
     // observed: r2 - 0x4BA0 = 0x8042E4E0, f32 0.5.
     let half = platform::read_f32(SDA2_BEAM_HALF_ANGLE);
 

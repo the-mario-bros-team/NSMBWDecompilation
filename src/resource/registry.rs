@@ -15502,7 +15502,11 @@ pub unsafe fn fn_80161180(param_1: f64, param_2: f64) -> u16 {
     let scale = platform::read_f32(W93_F32_ANGLE_SCALE);
     let ratio = (param_1 / param_2) as f32;
     let index = (scale * ratio) as i32;
-    platform::read_u16(W93_ANGLE_TABLE.wrapping_add((index as usize).wrapping_mul(2)))
+    // observed: `rlwinm r0,r0,1,0,30` then `lhzx r3,r3,r0`; the doubled index
+    // and the base addition both wrap in the 32-bit GPR, so a negative index
+    // reads below the table base instead of forming a 64-bit address.
+    let offset = (index as u32).wrapping_mul(2);
+    platform::read_u16((W93_ANGLE_TABLE as u32).wrapping_add(offset) as usize)
 }
 
 /// Draws a sound-group description.
@@ -19887,7 +19891,7 @@ pub unsafe fn fn_8016e3a0(bounds: usize, points: usize) -> u32 {
         // `ps_sum0` adds nz*z, then `fadds` with the offset; each rounds to single.
         let yy = platform::fmuls(ny as f64, y as f64) as f64;
         let zz = platform::fmuls(nz as f64, z as f64) as f64;
-        let dot = platform::fadds((nx as f64 * x as f64 + yy) as f32 as f64, zz);
+        let dot = platform::fadds(platform::fmadds(nx as f64, x as f64, yy) as f64, zz);
         if threshold < platform::fadds(offset as f64, dot as f64) {
             return 0;
         }
