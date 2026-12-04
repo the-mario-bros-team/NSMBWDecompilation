@@ -7633,6 +7633,7 @@ pub unsafe fn fn_802adb50(this: u32, record: u32) {
     }
 
     platform::call2(0x802B_3620, manager, (slot + 1) & 0xFF);
+    let manager = read_u32(this as usize + 0x28);
     let base = platform::call1(0x802B_3300, manager);
     let dst = base.wrapping_add(slot.wrapping_mul(28));
     write_u32(dst as usize, read_u32(record as usize));
@@ -7645,26 +7646,32 @@ pub unsafe fn fn_802adb50(this: u32, record: u32) {
     write_u16(dst as usize + 0x16, read_u16(record as usize + 0x16));
     write_u32(dst as usize + 0x18, read_u32(record as usize + 0x18));
 
-    let slot_again = (read_u32(manager as usize + 0x3C) >> 24) & 0x0F;
-    platform::call2(0x802B_36B0, manager, slot_again);
+    let manager_for_tag = read_u32(this as usize + 0x28);
+    let tag_slot = (read_u32(manager_for_tag as usize + 0x3C) >> 24) & 0x0F;
+    platform::call2(0x802B_36B0, manager_for_tag, tag_slot);
 
-    let bytes = platform::call1(0x802B_3330, manager);
+    let manager_for_bytes = read_u32(this as usize + 0x28);
+    let bytes = platform::call1(0x802B_3330, manager_for_bytes);
     let tag = bytes.wrapping_add(slot.wrapping_mul(4));
     write_u8(tag as usize, 1);
     write_u8(tag as usize + 1, 4);
     write_u8(tag as usize + 2, 0x3C);
     write_u8(tag as usize + 3, 0);
 
-    platform::call2(0x802B_6950, this.wrapping_add(0xE8), slot_again);
+    let manager_for_mark = read_u32(this as usize + 0x28);
+    let mark_slot = (read_u32(manager_for_mark as usize + 0x3C) >> 24) & 0x0F;
+    platform::call2(0x802B_6950, this.wrapping_add(0xE8), mark_slot);
 
     let low = read_f32(this as usize + 0x4C);
     let high = read_f32(this as usize + 0x50);
-    if low <= 0.0 && high <= 0.0 && slot_again == 1 {
+    let manager_for_pair = read_u32(this as usize + 0x28);
+    let pair_slot = (read_u32(manager_for_pair as usize + 0x3C) >> 24) & 0x0F;
+    if !(low > 0.0) && !(high > 0.0) && pair_slot == 1 {
         let pair = GuestLocal::at_frame(0x10, [0.0f32; 2]);
         platform::call3(
             0x802B_4AE0,
             pair.as_ptr() as u32,
-            manager,
+            manager_for_pair,
             0,
         );
         write_f32(this as usize + 0x4C, pair[0]);
@@ -7782,15 +7789,15 @@ pub unsafe fn fn_802bb2a0(this: u32) {
     platform::call1(0x801C_5860, 2);
     platform::call3(0x801C_5570, 128, 0, 4);
 
-    let quad = |offset: usize| {
-        platform::write_f32(0xCC00_8000, read_f32(this as usize + offset));
-        platform::write_f32(0xCC00_8000, read_f32(this as usize + offset + 4));
+    let quad = |x: usize, y: usize| {
+        platform::write_f32(0xCC00_8000, read_f32(this as usize + x));
+        platform::write_f32(0xCC00_8000, read_f32(this as usize + y));
         platform::write_f32(0xCC00_8000, 0.0);
     };
-    quad(0x14);
-    quad(0x1C);
-    quad(0x1C);
-    quad(0x14);
+    quad(0x14, 0x18);
+    quad(0x1C, 0x18);
+    quad(0x1C, 0x20);
+    quad(0x14, 0x20);
 }
 
 // ---------------------------------------------------------------------------

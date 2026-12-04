@@ -5841,3 +5841,124 @@ pub unsafe fn fn_8024d750(
         entry.wrapping_add(8),
     );
 }
+
+// ===========================================================================
+// Lane P99 - data-referenced slice `work/phase15/w2/w03.tsv` -
+// `0x802294E0`, a kind-9/kind-10 record vector update
+// ===========================================================================
+
+/// Updates a three-float record from a kind-9/kind-10 source and rewrites the
+/// output vector with the `fsel` min/max pairs.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802294E0`.
+/// - Address: `0x802294E0`, extent 484 bytes, ending at the `bclr 20,0` at
+///   `0x802296C0`; the next start is `0x802296C8` (zero-filled).
+/// - Table: slot `2` of `0x8034CC34` (word at `0x8034CC3C`), role unknown.
+/// - Observed: kind `10` stores `[rec+0x2C]/[rec+0x30]` into `out+8/+4`,
+///   advances `[rec+0x30]` by `0x8022DF30(rec)`, writes `[rec+0x2C]` into
+///   `out`, then adds `0x8022D4A0(rec)` to `[rec+0x30]`; four `fsel` pairs
+///   clamp `out` to the moved range and return `3`. Kind `9` stores
+///   `[rec+0x2C]` into `out`, and when `[rec+0x58] > 0` scales the
+///   `[rec+0x2C]` step by `[rec+0x44]` (or `0x8022D440(rec)`) times the
+///   count, truncates with `fctiwz`, and stores the `count+1` step; it then
+///   adds `0x8022D4A0(rec)` to `out+4` and stores the same four `fsel`
+///   results, returning `1`. Other kinds return `0`.
+///
+/// # Arguments
+/// * `_this` - unused context word (r3).
+/// * `out` - four-float destination, `+0x0C` included (r4).
+/// * `kind` - `9` or `10` (r5).
+/// * `source` - pointer to a record pointer, with a float at `+8` (r6).
+///
+/// # Returns
+/// `3` for kind `10`, `1` for kind `9`, `0` otherwise.
+///
+/// # Side effects
+/// Writes `out` and may advance the source record's `+0x2C`/`+0x30` floats.
+///
+/// # Safety
+/// `source` must point at a live record pointer with the used fields; `out`
+/// writable for four floats.
+///
+/// # Confidence
+/// medium - every branch, float operation, `fsel` order and store is literal;
+/// the field meanings and the two helper roles are inferred.
+pub unsafe fn fn_802294e0(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    if kind == 10 {
+        let record = read_u32(source as usize);
+        write_f32(out as usize + 0x08, read_f32(record as usize + 0x2C));
+        write_f32(out as usize + 0x04, read_f32(record as usize + 0x30));
+
+        let record = read_u32(source as usize);
+        let target = read_f32(source as usize + 0x08);
+        let base_y = read_f32(record as usize + 0x30);
+        let delta = crate::platform::guest_fn!(0x8022_DF30, fn(u32) -> f32)(record);
+        write_f32(record as usize + 0x2C, target);
+        write_f32(record as usize + 0x30, base_y + delta);
+
+        write_f32(out as usize, read_f32(record as usize + 0x2C));
+        let moved = read_f32(record as usize + 0x30);
+        let extra = crate::platform::guest_fn!(0x8022_D4A0, fn(u32) -> f32)(
+            read_u32(source as usize),
+        );
+        let y = moved + extra;
+        let old_x = read_f32(out as usize);
+        let old_y = read_f32(out as usize + 0x04);
+        let old_z = read_f32(out as usize + 0x08);
+        let dy = y - old_y;
+        let dz = old_z - old_x;
+        let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
+        let new_y = fsel(dy, old_y, y);
+        let x_hi = fsel(dz, old_x, old_z);
+        let z_hi = fsel(dz, old_z, old_x);
+        write_f32(out as usize + 0x04, new_y);
+        let new_w = fsel(dy, y, old_y);
+        write_f32(out as usize, x_hi);
+        write_f32(out as usize + 0x08, z_hi);
+        write_f32(out as usize + 0x0C, new_w);
+        3
+    } else if kind == 9 {
+        let record = read_u32(source as usize);
+        write_f32(out as usize, read_f32(record as usize + 0x2C));
+
+        let record = read_u32(source as usize);
+        let count = read_u32(record as usize + 0x58) as i32;
+        if count > 0 {
+            let span = if read_u8(record as usize + 0x43) != 0 {
+                read_f32(record as usize + 0x44)
+            } else {
+                crate::platform::guest_fn!(0x8022_D440, fn(u32) -> f32)(record)
+            };
+            let step = read_f32(source as usize + 0x08);
+            let distance = read_f32(record as usize + 0x2C) - step;
+            let scaled = span * (count as f32);
+            let whole = (distance / scaled) as i32;
+            let next = (whole.wrapping_add(1)) as f32;
+            write_f32(record as usize + 0x2C, step + scaled * next);
+        }
+
+        let record = read_u32(source as usize);
+        write_f32(out as usize + 0x08, read_f32(record as usize + 0x2C));
+        write_f32(out as usize + 0x04, read_f32(record as usize + 0x30));
+        let extra = crate::platform::guest_fn!(0x8022_D4A0, fn(u32) -> f32)(record);
+        let y = read_f32(out as usize + 0x04) + extra;
+        let old_x = read_f32(out as usize);
+        let old_y = read_f32(out as usize + 0x04);
+        let old_z = read_f32(out as usize + 0x08);
+        let dy = y - old_y;
+        let dz = old_z - old_x;
+        let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
+        let new_y = fsel(dy, old_y, y);
+        let x_hi = fsel(dz, old_x, old_z);
+        let z_hi = fsel(dz, old_z, old_x);
+        write_f32(out as usize, x_hi);
+        let new_w = fsel(dy, y, old_y);
+        write_f32(out as usize + 0x08, z_hi);
+        write_f32(out as usize + 0x04, new_y);
+        write_f32(out as usize + 0x0C, new_w);
+        1
+    } else {
+        0
+    }
+}
