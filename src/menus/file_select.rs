@@ -1106,7 +1106,7 @@ pub unsafe fn fn_80616ea0(screen: usize) {
     } else {
         platform::write_u32(screen + 0x2B0, platform::read_u32(screen + 0x2AC));
         platform::write_u32(screen + 0x2AC, selected as u32);
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_41F0));
+        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_42F0));
     }
 }
 
