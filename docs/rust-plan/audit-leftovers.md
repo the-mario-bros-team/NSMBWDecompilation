@@ -1212,3 +1212,53 @@ listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
 - `0x80780010`: the three stack vectors were crossed. The original clears
   A(`r1+0x2C`).Y and C(`r1+0x14`).Y (`0x80780118/120`), passes A to
   `0x80780BD0` (`0x80780134`) and B,C to `0x807813F0` (`0x80780144/148`).
+
+### Lane AA: world_map misc, second pass (34 bodies, 5 fixed)
+
+- `0x807A0090`: the post-transform offsets are the table values, not zero -
+  `0x8081BEA4/A8/AC` = 0/20/0 (`0x807A0188`) and `0x8081BEF0/F4/F8` = -50/0/200
+  (`0x807A0228..234`).
+- `0x8075DA30`: the spawn id is the `lha` at `0x808147D4` (`0x8075DAB0`), i.e.
+  the signed halfword 60, not the word `0x003C0000`.
+- `0x8075DC40`: the third spawn float `f1` is reloaded from `[r8+0x4C]`
+  (`0x8075DCF0`), not the 2.5 constant used for the two scaled components.
+  **Re-decoded and corrected during review:** the two spawn arms must stay in
+  listing order - the fallthrough arm loads f2 from `[r8+0x54]` and f3 from
+  `[r8+0x58]` (`0x8075DCD0/8`), the branch arm the reverse (`0x8075DD08/10`).
+  `r8 = record - 0x48`, so `+0x4C/54/58` are `record+0x04/0x0C/0x10`.
+- `0x80776440`: `0x807765E8 cror 2,0,2` is LT|EQ, i.e. `abs(d) <= eps` (not
+  `!(abs(d) >= eps)`, which is also true for NaN).
+- `0x8076DA30` state 1: the `0x8076E490` rate is the 0.5 constant at
+  `0x807CF228` (`0x8076DBAC`), not 1.5.
+
+### Lane AB: resource/archive.rs, second pass (37 bodies, 6 fixed)
+
+- `0x8026F630`: `addi r3,r3,8` + tail branch keeps `r4`/`r5`, so the range
+  remover `0x8026D9B0` is three-argument `(this+8, start, len)`.
+- `0x802B68B0`, `0x802B2BC0`, `0x802B2C70`: the heap free `0x801D5550` takes
+  `(root_heap, block)` - the live `+0x04`/`+0x40` block stays in `r4`
+  (`0x802B68D8/E8`, `0x802B2BFC/2C08`, `0x802B2D3C/2D48`).
+- `ramp_102` (used by `0x80260AF0` and friends): the inlined
+  `fsubs`/`fmuls`/`fdivs`/`fadds` sequence (`0x80260C04..20`,
+  `0x80266E70..8C`, `0x80261370..90`) rounds every step to `f32`.
+- `0x802B4DF0`: the window delta is `fsubs f1,f1,f2` at `0x802B4E98`, so both
+  operands are narrowed before subtracting.
+
+### Lane AC: ui/menu.rs, ui/hud.rs, second pass (20 bodies, 7 fixed)
+
+- `0x8002E020`: `0x800A7C00` gets `r4 = 0` (`0x8002E0AC`), and the manager is
+  `SDA-0x5630` (`0x8002E0D0`), not `-0x5770`.
+- `0x8003A5D0`: the mask is `rlwinm 1,0,30` = `0xFFFF_FFFE` (`0x8003A718`), and
+  the second `0x80070BA0` y operand is `16.0 + y` (`0x8003A664/674`).
+- `0x80171E10`: `found` is set whenever the `+0x48` test accepts; only
+  `selected` depends on `+0x4C` (`0x80171E9C..C4`).
+- `0x8017A120`, `0x8017AF70`, `0x8017BA40`: `0x8017CF10` is `(menu,
+  button_table)` (`0x8017A138/144`, `0x8017AF84/8C`, `0x8017BA70/7C`), so the
+  two latter bodies take the second object and forward it.
+- `0x80178C50`: the frame count is `fdivs` + `fadds` (`0x80178D6C/70/74`), not
+  `f64` arithmetic.
+
+### Lane AE: world_map/player.rs, sub_player.rs, final pass (9 bodies, 1 fixed)
+
+- `0x8077FA10`: `0x80160AE0` receives `actor+0xAC` (`0x8077FAB4 addi
+  r3,r30,172`), not `actor`.
