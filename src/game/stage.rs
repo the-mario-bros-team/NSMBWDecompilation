@@ -10092,7 +10092,9 @@ pub(crate) const W85_HEADER_ARG: usize = 0x8007_F800;
 /// medium - the three calls and their order are literal; the getter roles are
 /// inferred from the `(count, size)` pair they return.
 pub unsafe fn fn_800cacb0(texture: u32, strip: u32, flag: u32) {
-    let count = crate::game::actor::call0_r(W85_CAVE_COUNT);
+    // observed 0x800CACD8: the callee reads r3 (the texture record at +4/+6/+7),
+    // which is still the entry `texture`.
+    let count = platform::call1(W85_CAVE_COUNT, texture);
     let size = platform::call2(W85_CAVE_SIZE, texture, 0);
     platform::call4(W85_CAVE_STRIP, strip, size, count, flag);
 }
@@ -12061,12 +12063,14 @@ pub unsafe fn fn_8007bd40(depth: f32, scale: f32, out: usize, this: usize, rect:
         right = back - read_f32(rect + 4);
     }
     let horizontal = (right + (left + (read_f32(rect + 4) - read_f32(rect)))) / colour_a;
-    let mut horizontal_out = read_f32(W91_F_ONE_ALT);
-    if horizontal >= read_f32(W91_F_ONE_ALT) {
-        horizontal_out = horizontal;
-        if depth < horizontal {
-            horizontal_out = depth;
-        }
+    // observed 0x8007BE18..0x8007BE30: clamp up to 1.0 first, then down to
+    // `depth` (the second test runs on the clamped value too).
+    let mut horizontal_out = horizontal;
+    if horizontal_out < read_f32(W91_F_ONE_ALT) {
+        horizontal_out = read_f32(W91_F_ONE_ALT);
+    }
+    if depth < horizontal_out {
+        horizontal_out = depth;
     }
     let mut top = read_f32(W96_F_SCENE_C);
     let mut bottom = read_f32(W96_F_SCENE_A);
@@ -12076,13 +12080,15 @@ pub unsafe fn fn_8007bd40(depth: f32, scale: f32, out: usize, this: usize, rect:
     if read_f32(rect + 0xc) - bottom < read_f32(this + 0x9003c) {
         bottom = read_f32(rect + 0xc) - read_f32(this + 0x9003c);
     }
-    let vertical = (bottom + top + (read_f32(rect + 8) - read_f32(rect + 0xc))) * scale / colour_b;
-    let mut vertical_out = read_f32(W91_F_ONE_ALT);
-    if vertical >= read_f32(W91_F_ONE_ALT) {
-        vertical_out = vertical;
-        if depth < vertical {
-            vertical_out = depth;
-        }
+    // observed 0x8007BE74..0x8007BE84: (top + (z0 - z1)) + bottom, in that
+    // order, then *scale / colour_b.
+    let vertical = (top + (read_f32(rect + 8) - read_f32(rect + 0xc)) + bottom) * scale / colour_b;
+    let mut vertical_out = vertical;
+    if vertical_out < read_f32(W91_F_ONE_ALT) {
+        vertical_out = read_f32(W91_F_ONE_ALT);
+    }
+    if depth < vertical_out {
+        vertical_out = depth;
     }
     write_f32(out, horizontal_out);
     write_f32(out + 4, vertical_out);
@@ -21142,8 +21148,12 @@ pub unsafe fn fn_800a2ba0() -> usize {
 /// two scale constants are named from their `r2` offsets, and the byte → `f32`
 /// conversion is written with the `1.5 * 2^52` bias the body subtracts.
 pub unsafe fn fn_800a4c40(this: usize, index: i32, mode: u32) {
-    let byte = read_u8((W223_BYTE_TABLE_E as u32).wrapping_add(index as u32) as usize);
-    let raw = f64::from_bits(0x4330_0000_8000_0000 | byte as u64);
+    // observed 0x800A4C68/0x800A4C70: `extsb` then `xoris 0x8000`, so the
+    // table entry is a signed byte.
+    let byte = read_u8((W223_BYTE_TABLE_E as u32).wrapping_add(index as u32) as usize) as i8;
+    let raw = f64::from_bits(
+        0x4330_0000_0000_0000 | (byte as i32 as u32 ^ 0x8000_0000) as u64,
+    );
     let amount = (raw - read_f64(W223_D_6D40_E)) as f32;
 
     write_u32(this + 0xd24, mode);
@@ -37172,7 +37182,7 @@ pub unsafe fn fn_80090f80(this: usize, delete_flag: i32) -> usize {
 
 /// Builds the fragment layout of one stage effect/animation set.
 ///
-/// The low byte of `+0x44` is unpacked twice: bits 4..7 select one of nine
+/// The word at `+0x44` is unpacked twice: bits 8..11 select one of nine
 /// states (clamped to 0 when `>= 9`) and bits 0..1 select the fragment
 /// variant. The body writes the gravity/velocity defaults, bumps the global
 /// set counter, and derives the countdown `+0x48` and the fragment count
@@ -37200,7 +37210,8 @@ pub unsafe fn fn_80090f80(this: usize, delete_flag: i32) -> usize {
 ///   sign), `0x800B2F10(0.5f)` and `0x800B2F10(1.0f)` (jitter magnitudes),
 ///   `0x80161800(child+100, slot, child)` and `0x80161750(owner+100, slot,
 ///   owner)` when the global owner at `r13-0x58B0` differs from the child,
-///   `0x80078520(child, 0)` then `0x80014820(list, model+0x60+i*0x24)`, and
+///   `0x80078520([slot], 0)` (slot reloaded after the relink) then
+///   `0x80014820(list, model+0x60+i*0x24)`, and
 ///   `0x800146B0(model+0x60+i*0x24, rec[0], -rec[4], this+0x0C)`.
 /// - Evidence: `work/wave293/a_dis.txt` / `work/wave293/a_vt.txt`.
 ///
@@ -37223,7 +37234,8 @@ pub unsafe fn fn_80090f80(this: usize, delete_flag: i32) -> usize {
 /// are positional.
 pub unsafe fn fn_800909a0(this: usize) {
     let flags = read_u32(this + 0x44);
-    let mut state = ((flags >> 4) & 0xF) as usize;
+    // observed 0x800909D4: `rlwinm r31,r0,24,28,31`, i.e. `(flags >> 8) & 0xF`.
+    let mut state = ((flags >> 8) & 0xF) as usize;
     if state >= 9 {
         state = 0;
     }
@@ -37313,7 +37325,9 @@ pub unsafe fn fn_800909a0(this: usize) {
             }
         }
 
-        let list = fn_80078520(child, 0);
+        // observed 0x80090C5C: the slot is reloaded after the relink calls (the
+        // attach stores the owner there), not the pre-relink child.
+        let list = fn_80078520(read_u32(child_slot) as usize, 0);
         crate::game::actor::fn_80014820(list, model);
         write_u16(this + 0x68 + index as usize * 0x24, read_u16(A293_NODE_TABLE + state * 8 + index as usize * 2));
         crate::game::actor::fn_800146b0(
