@@ -1547,3 +1547,54 @@ listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
 - `0x8063CD50`: `0x8063CDB8 lwz 0x244`, `0x8063CDBC add`, `0x8063CDC0
   lwz 0x6EC` - the pane record is loaded from that table slot and then
   dereferenced again before writing `+0xBB`.
+
+### Lane AH: render, third pass (13 bodies + 2 helpers)
+
+- `0x8028E5E0`, `0x8028E6F0`, `0x8028E7E0`, `0x80296CE0`, `0x80298720`,
+  `0x8029CFC0`, `0x802A64B0` and the `normalize3`/`normalize_axis` helpers:
+  the ordered compares let **unordered (NaN)** take the arm the listing takes -
+  `bc 4,0`/`bc 4,1` branch when the ordered test is false.
+- `0x80292B60`: the factory is one dereference deeper
+  (`0x80292B88..AC`, four loads after `manager`), and the virtual call's
+  receiver comes from that object.
+- `0x80294B30`: array 0 stores its first pointer at `vectors+4` and reads the
+  first delta at `vectors+4*count+4` (`0x80294BF8`), so the cursor/delta are not
+  pre-incremented.
+- `0x80298B80`, `0x80298ED0`: `2*pi*frac` is associated as `2*(pi*frac)`
+  (`0x80298CE0/CE4`).
+- `0x80296820`: the spin matrix uses `0x80*r1` and `2*(pi*r2)` in that order.
+- `0x802AC0E0`: the missing `stb (param_3==0)` is the `cntlzw`/`rlwinm` idiom
+  at `0x802AC11C`.
+
+### Lane AM: resource/archive.rs, third pass (10 bodies)
+
+- `0x802B6860`, `0x802B9360`, `0x802B9840`, `0x802B9B80`: the heap free/init
+  forwards its block/offset/alignment in `r4`/`r5`/`r6`
+  (`0x802B6874/888`, `0x802B93B0`, `0x802B9890`, `0x802B9BD8`).
+- `0x802BC670`: the allocation at `0x802BC6A4` forwards `r5` as the heap.
+- `0x802BAC30`: the second virtual call uses `parent` in `r3` (`0x802BAC5C`),
+  not the child at `*(parent+4)`.
+- `0x802BB030`: the rectangle fields are `stfs` (`0x802BB07C..88`), not
+  fixed-point integers.
+- `0x802BD4A0`, `0x802B1C90`: the base constructors keep `r3` (and `r4`), so
+  they are `call1`/`call2` with `this`.
+- `0x802BBFD0`: the selection ladder/groups and zero tests were re-derived from
+  `0x802BC064..FC`.
+
+### Review catches (AR/AS), 2026-12-03
+
+- `fn_801938C0`: `rlwinm r0,r0,0,15,13` clears **value bit 17**, not bit 14 -
+  mask `0xFFFDFFFF` (lane E's `0xFFFFBFFF` was wrong). AR.
+- `fn_80189E70`: the UV shift `rlwinm ...,15,0,16` is a top-17-bit mask after
+  `<<15`; the mask belongs before the shift, which for a 16-bit load is just
+  `value << 15`. The `& 0x1FFFF` after the shift zeroed the UVs. (AD/coordinator)
+- `fn_80780E20`: `0x80780E90 bc 12,2` jumps to `0x80780EA0` on `level == 0`,
+  which loads `0x94(r29)` = `0x807CF69C` = **1.0**; `level != 0` loads
+  `0x1C8(r29)` = `0x807CF7D0` = 0.95. Lane A had them swapped; AS restored
+  1.0/0.95.
+- `fn_80798F10`: `r31` (the return index) is rewritten to 4/2 in the `0x0E`
+  remap (`0x80798FEC`/`0x80799000`), so the Rust index must be updated there
+  before the `mr r3,r31` return. AS.
+- `fn_80C509B0`: `0x80C50A6C cror 2,1,2` sets CR0.EQ = (limit >= length);
+  the extracted bit plus `rc`/`beq` skip the store when that is 0, so the
+  store runs on `length <= limit` (original). AJ's inversion was reverted.
