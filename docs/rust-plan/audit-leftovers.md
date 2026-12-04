@@ -1837,3 +1837,13 @@ and snapshot, `fn_8062b5c0` pane guard, `fn_80630820` special-case ladder,
 `fn_80760b90` 932-byte loader, `fn_80010b50` jump table `0x802FE9F8`,
 `fn_807bac40` file-name walk. This exhausts `src/world_map/` (the player files
 were already exhausted by A/X/AE).
+
+### Lane BM: game final pass (29 bodies, 0 fixed)
+
+All remaining address-bearing medium/low bodies in `src/game/{worldmap,bases,
+bosses,enemies}.rs` decoded; every one matches its listing. This exhausts the
+surface (the only open item is lane J's `fn_80141580` tail-return question, and
+10 host-side wrappers have no original address). Notable clean checks:
+`0x80128190` event gate, `0x8078B1D0` spawn gate, `0x8078B460` GPR0/FPR0
+distinction, `0x80108F70` GX block, `0x806687A0` `rlwinm 24,29,31`, and the
+`0x807A6xxx` float groupings.
