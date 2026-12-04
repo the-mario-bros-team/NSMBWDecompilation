@@ -692,7 +692,8 @@ pub unsafe fn fn_80040890(object: usize, receiver: usize) -> u32 {
 // deleting destructors, chain walkers and member forwarders
 // ===========================================================================
 //
-// The 15 bodies below are the distinct shapes among the 28 s01 candidates.
+// The 15 bodies below cover the distinct shapes among the 28 s01 candidates
+// (the two wipe descriptor twins delegate to the reviewed wipeDokan body).
 // The other 13 are verified starts but word-for-word (or, for the chain
 // walkers, shape-for-shape) twins of an address written here; they are
 // deferred so each shape has one reviewed transcription in this lane.
@@ -894,7 +895,7 @@ pub unsafe fn fn_8001c950(this: usize) {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8001D6B0`.
 /// - Address: `0x8001D6B0`, extent `84` bytes, ending at the `bclr 20,0` at
-///   `0x8001D704`; one zero word follows.
+///   `0x8001D704`; two zero words follow.
 /// - Table: slot `0` of `0x80301790` (word at `0x80301790`), an 11-slot
 ///   function table.
 /// - Observed: `cmpi cr0,3,r3,0` + `bc 12,2` skip the whole body for a null
@@ -928,7 +929,7 @@ pub unsafe fn fn_8001d6b0(this: usize, flag: i32) -> usize {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80025FE0`.
 /// - Address: `0x80025FE0`, extent `84` bytes, ending at the `bclr 20,0` at
-///   `0x80026034`; one zero word follows.
+///   `0x80026034`; two zero words follow.
 /// - Table: slot `0` of `0x80329A28` (word at `0x80329A28`), a 44-slot
 ///   function table.
 /// - Observed: the same guards as [`fn_8001d6b0`]; the destructor call is
@@ -959,7 +960,7 @@ pub unsafe fn fn_80025fe0(this: usize, flag: i32) -> usize {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80026DC0`.
 /// - Address: `0x80026DC0`, extent `84` bytes, ending at the `bclr 20,0` at
-///   `0x80026E14`; one zero word follows.
+///   `0x80026E14`; two zero words follow.
 /// - Table: slot `16` of `0x803029E8` (word at `0x80302A28`), a 161-slot table.
 /// - Observed: the same guards as [`fn_8001d6b0`]; the destructor call is
 ///   `0x80095130(this, 0)` and the release is `0x80162920(this)`, the heap path
@@ -980,6 +981,40 @@ pub unsafe fn fn_80026dc0(this: usize, flag: i32) -> usize {
         if flag > 0 {
             platform::call1(0x8016_2920, this as u32);
         }
+    }
+    this
+}
+
+/// Releases the object without running a destructor when `flag` is positive.
+///
+/// This is the free-only variant of the deleting destructors above: a non-null
+/// `this` alone is not enough, the body reaches `0x802B9280` only when `flag`
+/// is also positive, then returns `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80026040`.
+/// - Address: `0x80026040`, extent `60` bytes, ending at the `bclr 20,0` at
+///   `0x8002607C`; the next body starts immediately at `0x80026080`.
+/// - Table: slot `0` of `0x80302740` (word at `0x80302740`), a 4-slot function
+///   table.
+/// - Observed: `cmpi cr0,3,r3,0` + `bc 12,2` skip the body for a null `this`;
+///   `cmpi cr0,4,r4,0` + `bc 4,1` also skip a non-positive `flag`;
+///   `mr r3,r31` + `bl 0x802B9280` release the object; `mr r3,r31` returns
+///   `this`. There is no destructor call.
+///
+/// # Arguments
+/// * `this` - object to release (r3); may be null.
+/// * `flag` - positive values release the storage (r4).
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Confidence
+/// high - both guards, the single call and the return of `r31` are literal;
+/// the missing destructor call distinguishes it from [`fn_8001d6b0`].
+pub unsafe fn fn_80026040(this: usize, flag: i32) -> usize {
+    if this != 0 && flag > 0 {
+        platform::call1(0x802B_9280, this as u32);
     }
     this
 }
@@ -1080,7 +1115,7 @@ pub unsafe fn fn_80023980(this: usize) -> u32 {
 }
 
 // ---------------------------------------------------------------------------
-// 0x8001D9C0 / 0x80026B20 - member dispatcher forwarders at object + 0x0C
+// 0x8001D9C0 - member dispatcher forwarder at object + 0x0C
 // ---------------------------------------------------------------------------
 
 /// Forwards to the pointer-to-member at `object + 0x0C`, passing `receiver`.
@@ -1109,30 +1144,6 @@ pub unsafe fn fn_8001d9c0(object: usize, receiver: usize) -> u32 {
     fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
 }
 
-/// Second member-dispatcher forwarder at `object + 0x0C`.
-///
-/// # Original (untabled)
-/// - Ghidra: none - no `functions.tsv` row for `0x80026B20`.
-/// - Address: `0x80026B20`, extent `44` bytes, ending at the `bclr 20,0` at
-///   `0x80026B4C`; the `+0x18` and `+0x24` siblings follow immediately.
-/// - Table: slots `8` and `21` of `0x80302980` (words at `0x803029A0` and
-///   `0x803029D4`), an 11-slot function table.
-/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`; `bl 0x802DCBFC`;
-///   `ori r0,r0,0`; epilogue. Identical to [`fn_8001d9c0`].
-///
-/// # Arguments
-/// * `object` - object whose `+0x0C` descriptor selects the member (r3).
-/// * `receiver` - object forwarded as the call's `this` (r4).
-///
-/// # Returns
-/// Whatever the member dispatcher returns in `r3`.
-///
-/// # Confidence
-/// high - identical instruction stream to [`fn_8001d9c0`].
-pub unsafe fn fn_80026b20(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
-}
-
 // ---------------------------------------------------------------------------
 // 0x800205B0 - timer fraction
 // ---------------------------------------------------------------------------
@@ -1147,7 +1158,7 @@ pub unsafe fn fn_80026b20(object: usize, receiver: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800205B0`.
 /// - Address: `0x800205B0`, extent `68` bytes, ending at the `bclr 20,0` at
-///   `0x800205F4`; one zero word follows.
+///   `0x800205F4`; two zero words follow.
 /// - Table: slot `0` of `0x802EE2A4` (word at `0x802EE2A4`), a 1-slot table.
 /// - Observed: `lfd f2,0x8208(r2)` (`2^52`); `lwz r3,0x5FC(r3)`;
 ///   `stw r3,0xC(r1)`; `lfs f1,0x81F0(r2)` (`256.0`); `stw r0,0x8(r1)`
