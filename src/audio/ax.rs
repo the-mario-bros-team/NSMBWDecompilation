@@ -1361,8 +1361,9 @@ pub unsafe fn fn_8019f1f0(callback_arg: u32) {
 
     let mut control = (read_u32(AI_CONTROL) & 0xFFFF_FFCA) | 0x20;
     if (read_u32(AI_CONTROL) >> 6) & 1 != 1 {
-        // observed: 0xFFFFFF8A clears bits 0, 2, 4, 5 and 6; 0x20 raises bit 5.
-        write_u32(AI_CONTROL, (read_u32(AI_CONTROL) & 0xFFFF_FF8A) | 0x20);
+        // observed 0x8019F300 `rlwinm r0,r0,0,26,24` (mask 0xFFFFFFBF) clears bit 6
+        // only; bit 5 was set two stores earlier at 0x8019F2E0.
+        write_u32(AI_CONTROL, read_u32(AI_CONTROL) & 0xFFFF_FFBF);
         let state = call0_u32(FN_801B1140);
         platform::in_frame(0x8019_F490, || fn_8019f490());
         write_u32(AI_CONTROL, read_u32(AI_CONTROL) | 0x40);
@@ -16256,7 +16257,8 @@ pub unsafe fn fn_801ac810() -> u32 {
 
 /// Waits until the `HID2` locked-cache field reaches `target`.
 ///
-/// Re-reads `HID2` until `(HID2 >> 24) & 0xF` is no longer below `target`.
+/// Re-reads `HID2` while `(HID2 >> 24) & 0xF` is still above `target`
+/// (`0x801AC828 cmp` + `0x801AC82C bc 12,1`).
 ///
 /// # Original
 /// - Ghidra: `FUN_801ac820` at `0x801AC820` (20 bytes)
@@ -23580,7 +23582,8 @@ pub unsafe fn fn_8019a6d0(param_1: f64, param_2: u32, param_3: u32) -> u32 {
 pub unsafe fn fn_8019b220(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
     let _ = param_1; // observed: `r3` is never read.
     let record = param_2;
-    if param_4 & 0xFFFF_FF00 == 0 || record == 0 {
+    // observed 0x8019B244 `rlwinm rc r0,r6,0,0,23` - mask 0xFF000000, not 0xFFFFFF00.
+    if param_4 & 0xFF00_0000 == 0 || record == 0 {
         return;
     }
 

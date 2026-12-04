@@ -59,7 +59,8 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
             let speed = read_f32(crate::platform::rel(W123_TBL_80B2BC90) + index as usize);
             // observed: the table stores f32 values; sub-8.0 entries are
             // truncated to a halfword timer as well as the 8.0 speed seed.
-            let truncated = speed as u32;
+            // observed 0x80A2F024 `fctiwz` + `sth`: a signed int32 truncation.
+            let truncated = (speed as i32) as u32;
             if read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) <= speed {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
             } else {

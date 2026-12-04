@@ -20,7 +20,7 @@ function readAt(vaddr, len) {
   throw new Error('unmapped ' + vaddr.toString(16));
 }
 const rnames = ['r0','r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15','r16','r17','r18','r19','r20','r21','r22','r23','r24','r25','r26','r27','r28','r29','r30','r31'];
-const sprnames = {1:'xer',8:'lr',9:'ctr',18:'dsisr',19:'dar',22:'dec',25:'sdr1',26:'srr0',27:'srr1',272:'sprg0',273:'sprg1',274:'sprg2',275:'sprg3',282:'ear',284:'tb',285:'tbu',287:'pvr',512:'gqr0',513:'gqr1',514:'gqr2',515:'gqr3',516:'gqr4',517:'gqr5',518:'gqr6',519:'gqr7',912:'hid0',913:'hid1',914:'iabr',915:'dabr',920:'dabr',921:'dabrx',936:'mmcr0',937:'pmc1',938:'pmc2',939:'sia',940:'mmcr1',941:'pmc3',942:'pmc4',943:'sda',952:'mmcr2',956:'sprg4',957:'sprg5',958:'sprg6',959:'sprg7'};
+const sprnames = {1:'xer',8:'lr',9:'ctr',18:'dsisr',19:'dar',22:'dec',25:'sdr1',26:'srr0',27:'srr1',272:'sprg0',273:'sprg1',274:'sprg2',275:'sprg3',282:'ear',284:'tb',285:'tbu',287:'pvr',512:'gqr0',513:'gqr1',514:'gqr2',515:'gqr3',516:'gqr4',517:'gqr5',518:'gqr6',519:'gqr7',912:'hid0',913:'hid1',914:'iabr',915:'dabr',920:'hid2',921:'dabrx',936:'mmcr0',937:'pmc1',938:'pmc2',939:'sia',940:'mmcr1',941:'pmc3',942:'pmc4',943:'sda',952:'mmcr2',956:'sprg4',957:'sprg5',958:'sprg6',959:'sprg7'};
 const cond = {12:'ge',4:'lt',2:'gt',8:'le',0:'ne',1:'beq',2:'bne',3:'blt',4:'bge',5:'bgt',6:'ble',7:'bso',8:'bns',9:'bun',10:'bnu',11:'bs',12:'bns?',13:'bso?',14:'bnl',15:'bnl?',16:'bdnz',17:'bdz',18:'bdnzt',19:'bdnzf',20:'bdz',21:'bdzt',22:'bdzf'};
 function sx(v, bits) { const m = 1 << (bits - 1); return (v & m) ? v - (1 << bits) : v; }
 // Opcode-31 forms `dec`'s own table leaves out. `.` marks Rc (sets cr0), `o`

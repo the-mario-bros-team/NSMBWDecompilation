@@ -907,7 +907,9 @@ pub unsafe fn fn_801252d0(object: usize) {
     platform::write_u32(object + 0x490, high_word);
     platform::write_u32(object + 0x494, high_word);
     platform::write_u16(object + 0x498, platform::read_u16(object + 0x3C4));
-    platform::write_u16(object + 0x49A, remaining as u16);
+    // observed 0x8012538C `rlwinm r3,r3,16,16,31` - the pose halfword is the high
+    // half of the 0x800B5C50 result.
+    platform::write_u16(object + 0x49A, (remaining >> 16) as u16);
     platform::write_u32(object + 0x49C, tail_word);
     platform::write_u32(object + 0x4A0, tail_word);
     vcall0(object + 0x47C, 0xC);

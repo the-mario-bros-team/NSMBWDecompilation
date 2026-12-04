@@ -358,7 +358,9 @@ pub unsafe fn fn_80686550(this: usize) {
                 abi_call1!(refresh, array);
             }
             let element = platform::read_u32(array + 8) as usize + current as usize * 0x14;
-            let weight_index = platform::read_f32(element + 8) as i32 as usize;
+            // observed 0x806866D8 / 0x80686958: `lwz r0,0x8(r22)` then `lbzx` off
+            // 0x8042C1A0 - the field is a raw table index word, not a float.
+            let weight_index = platform::read_u32(element + 8) as usize;
             // observed: 0x8042C1A0 is a signed byte table in main.dol.
             let weight = platform::read_u8(0x8042_C1A0 + weight_index) as i8 as f32;
             platform::write_f32(
@@ -390,7 +392,9 @@ pub unsafe fn fn_80686550(this: usize) {
                 if inner != resume {
                     let element = platform::read_u32(array + 8) as usize + inner as usize * 0x14;
                     let anchor = platform::read_f32(player_object + 0xAC);
-                    let weight_index = platform::read_f32(element + 8) as i32 as usize;
+                    // observed 0x806866D8 / 0x80686958: `lwz r0,0x8(r22)` then `lbzx` off
+            // 0x8042C1A0 - the field is a raw table index word, not a float.
+            let weight_index = platform::read_u32(element + 8) as usize;
                     let weight = platform::read_u8(0x8042_C1A0 + weight_index) as i8 as f32;
                     if 0.0 <= weight * (anchor - platform::read_f32(element + 4)) {
                         let delta = weight * (platform::read_f32(element) - anchor);

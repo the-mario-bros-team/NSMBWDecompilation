@@ -514,12 +514,11 @@ pub unsafe fn fn_8069a940(actor: usize, slot: usize) {
     );
 
     let character = platform::read_u8(0x8042_C1A0 + slot) as i8;
-    // observed: the CONCAT44(0x43300000, character ^ 0x80000000) pair widens the
-    // signed byte to float before the multiply.
-    platform::write_u16(
-        actor + 0xD78,
-        ((character as f32) * platform::read_f32(crate::platform::rel(0x807F_1354))) as i16 as u16,
-    );
+    // observed 0x8069A9B0 `lha r0,0x14(r3)` (0x807F1354 = 0x10000078, so the
+    // halfword is 0x1000), `0x8069A9BC mullw r0,r6,r0`, `sth r0,0xd78` - an
+    // integer step, not a float product.
+    let step = platform::read_u16(crate::platform::rel(0x807F_1354)) as i16 as i32;
+    platform::write_u16(actor + 0xD78, (character as i32).wrapping_mul(step) as u16);
     platform::write_f32(
         actor + 0xE8,
         (character as f32) * platform::read_f32(crate::platform::rel(0x807F_1350)),

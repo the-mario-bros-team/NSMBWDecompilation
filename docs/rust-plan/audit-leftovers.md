@@ -1329,6 +1329,36 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
 - `runtime/bt.rs` `fn_8022a9f0`: `0x8022AA44 bl 0x8022ab50` leaves r4/r5 at the entry values, and
   `0x8022ab50` reads them as source/flags (`mr r30,r4`, `mr r31,r5`, `+0x168 = flags&1`, open
   mode = `flags&0xff`); the body forwarded `0, 0`. Latent (the only caller has no Rust body).
+
+### Batches 84-96 (same day): coins, dvd low, audio, boss demo, runtime, stage
+
+- `stage/wire_remocon.rs` `fn_80757320`: `0x80757438 extsh` sets CR0 from the **step** and
+  `0x8075743C bc 12,0` takes the -0x180 clamp on `step < 0`; the body tested `target < 0`.
+
+- `stage/bc.rs` `fn_8006d460`: in the delta<0 arm `0x8006D610 cror 2,1,2` + `bc 4,2` accept only
+  when `pos0 >= edge - span`; the body had `<=`.
+
+- `stage/da_mask.rs` `fn_801252d0`: `0x8012538C rlwinm r3,r3,16,16,31` takes the **high** half of
+  the `0x800B5C50` result for `+0x49A`; the body stored the low half.
+
+- `objects/blocks/slide_block.rs` `fn_80738ff0` / `fn_80739080` / `fn_80739300`: the owner-player
+  byte is `extsb`-ed before every call (`0x80739054`, `0x80739098`, `0x80739324`); the bodies
+  passed the zero-extended byte.
+
+- `enemies/podoboo.rs` `fn_80a2ef70`: `0x80A2F024 fctiwz` + `stw`/`sth` truncate a **signed** int32;
+  `speed as u32` saturates a negative entry (table entry 26 = -1.0) to 0 instead of 0xFFFF.
+
+- `audio/ax.rs` `fn_8019b220`: `0x8019B244 rlwinm rc r0,r6,0,0,23` masks bits 0..23 =
+  `0xFF00_0000`; the body tested `0xFFFF_FF00`.
+
+- Rejected (audio pass 11): the `fn_8019b220` first/third role swap and the `fn_801aa550` year
+  nibble. `rlwinm rX,rY,SH,28,31` extracts `(v >> SH) & 0xF`, so `28,28,31` is bits 4..7 (the
+  body's `>> 4`), and `8,25,31` / `24,25,31` / `16,25,31` are `>>24`, `>>8`, `>>16` (r29 = the
+  top field, i.e. the body's `first`, not `third`) - verified with the rl() helper.
+
+- Candidates, not applied (audio pass 11): the `fn_801ae0e0` arena rebase per-field rewrite, the
+  `fn_802770d0` mutex/return change, and the `fn_80279510` parameter swap; the first two disagree
+  with batch 76's mutex-at-`this` finding only in the second lock site and need a re-decode.
 ## Tools
 
 - The lockstep checker does not compare writes to the GX FIFO (0xCC008000); review FIFO-writing bodies

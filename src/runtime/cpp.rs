@@ -4530,7 +4530,9 @@ pub unsafe fn fn_802dd674(pool: usize, pointer: usize, size: u32) {
     // observed: the node stores the page header address in its own
     // `prev_size` slot, with the low bit used as a tag.
     let page = (platform::read_u32(node.wrapping_sub(4)) & 0xFFFF_FFFE) as usize;
-    platform::in_frame(0x802D_D47C, || fn_802dd47c(pool, page));
+    // observed 0x802DD7B8..0x802DD7C8: `addi r4,r4,-8`, `lwz r0,0x4(r4)`,
+    // `rlwnm r30,r0,0,0,30`, `mr r3,r30`, `bl 0x802dd47c` - (arena, node-8).
+    platform::in_frame(0x802D_D47C, || fn_802dd47c(page, node.wrapping_sub(8)));
 
     let page_flags = platform::read_u32(page + 0x10);
     let empty = (page_flags & 2) == 0

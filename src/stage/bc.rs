@@ -6004,7 +6004,9 @@ pub unsafe fn fn_8006d460(node: usize, index: u32, x: f64, y: f64) -> u32 {
                     if pos0 <= edge + span {
                         accepted = true;
                     }
-                } else if pos0 <= edge - span {
+                // observed 0x8006D610 `cror 2,1,2` + `bc 4,2`: the delta<0 arm accepts
+                // when `pos0 >= edge - span`.
+                } else if pos0 >= edge - span {
                     accepted = true;
                 }
             }

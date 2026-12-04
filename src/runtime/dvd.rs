@@ -5005,7 +5005,11 @@ pub unsafe fn dvd_cover_alarm_801cd850() {
             platform::write_u32(SDA_DVD_4D38, 1);
             let state = platform::read_u32(SDA_DVD_STATE) as usize;
             if platform::read_u32(SDA_DVD_4CF0) == 2 {
-                platform::write_u32(state + 0x0C, 0x0C);
+                // observed 0x801CD8B8/0x801CD8BC: `cmpi r3,0` + `bc 12,2` returns when the
+                // state is null; the 5-store arm below has no such guard.
+                if state != 0 {
+                    platform::write_u32(state + 0x0C, 0x0C);
+                }
             } else {
                 platform::write_u32(state + 0x0C, 5);
             }
@@ -12067,7 +12071,9 @@ pub unsafe fn fn_801d6780(a: u32, b: u32, len: u32, out: usize) -> u32 {
 /// medium - the masked store is literal; the VI register identity and field
 /// names are inferred from the half-word layout.
 pub unsafe fn fn_801c4fa0(line: i16, value: u16) {
-    let base = platform::read_u32(sda2(-0x4DE8)) as usize;
+    // observed 0x801C4FA0/4FB0/4FD0/4FF0/5050/5070/5090/50B0: `lwz rN,-0x4DE8(r13)`
+    // (the VI register block at 0x8042A898), not the r2 SDA block.
+    let base = platform::read_u32(SDA_GX_IRQ_STATUS) as usize;
     let packed = (((line as u16) as u32) << 8 | (value as u32 & 0xFF)) as u16;
     platform::write_u16(base + 6, packed);
 }
@@ -12093,7 +12099,9 @@ pub unsafe fn fn_801c4fa0(line: i16, value: u16) {
 /// # Confidence
 /// medium - the store is literal; the register role is inferred.
 pub unsafe fn fn_801c4fb0(value: u16) {
-    let base = platform::read_u32(sda2(-0x4DE8)) as usize;
+    // observed 0x801C4FA0/4FB0/4FD0/4FF0/5050/5070/5090/50B0: `lwz rN,-0x4DE8(r13)`
+    // (the VI register block at 0x8042A898), not the r2 SDA block.
+    let base = platform::read_u32(SDA_GX_IRQ_STATUS) as usize;
     platform::write_u16(base + 8, (value & 3) | 4);
 }
 
@@ -12119,7 +12127,9 @@ pub unsafe fn fn_801c4fb0(value: u16) {
 /// # Confidence
 /// medium - the read-modify-write is literal; the register role is inferred.
 pub unsafe fn fn_801c4fd0(value: u16) {
-    let base = platform::read_u32(sda2(-0x4DE8)) as usize;
+    // observed 0x801C4FA0/4FB0/4FD0/4FF0/5050/5070/5090/50B0: `lwz rN,-0x4DE8(r13)`
+    // (the VI register block at 0x8042A898), not the r2 SDA block.
+    let base = platform::read_u32(SDA_GX_IRQ_STATUS) as usize;
     let old = platform::read_u16(base + 2);
     platform::write_u16(base + 2, ((value & 1) << 4) | (old & 0xFFEF));
 }
@@ -12152,7 +12162,9 @@ pub unsafe fn fn_801c4fd0(value: u16) {
 /// medium - every term of the expression is literal; the mode encoding and
 /// register role are inferred.
 pub unsafe fn fn_801c4ff0(mode: i32, a: u16, b: u16, c: i16) {
-    let base = platform::read_u32(sda2(-0x4DE8)) as usize;
+    // observed 0x801C4FA0/4FB0/4FD0/4FF0/5050/5070/5090/50B0: `lwz rN,-0x4DE8(r13)`
+    // (the VI register block at 0x8042A898), not the r2 SDA block.
+    let base = platform::read_u32(SDA_GX_IRQ_STATUS) as usize;
     let low_bit = if mode == 1 || mode == 3 { 1u32 } else { 0 };
     let clz3 = mode.wrapping_sub(3).leading_zeros();
     let clz2 = mode.wrapping_sub(2).leading_zeros();
@@ -12189,7 +12201,9 @@ pub unsafe fn fn_801c4ff0(mode: i32, a: u16, b: u16, c: i16) {
 /// # Confidence
 /// medium - the read-modify-write is literal; the register role is inferred.
 pub unsafe fn fn_801c5050(value: u16) {
-    let base = platform::read_u32(sda2(-0x4DE8)) as usize;
+    // observed 0x801C4FA0/4FB0/4FD0/4FF0/5050/5070/5090/50B0: `lwz rN,-0x4DE8(r13)`
+    // (the VI register block at 0x8042A898), not the r2 SDA block.
+    let base = platform::read_u32(SDA_GX_IRQ_STATUS) as usize;
     let old = platform::read_u16(base + 2);
     platform::write_u16(base + 2, ((value & 1) << 3) | (old & 0xFFF7));
 }
@@ -12216,7 +12230,9 @@ pub unsafe fn fn_801c5050(value: u16) {
 /// # Confidence
 /// medium - the masked store is literal; the register role is inferred.
 pub unsafe fn fn_801c5070(flag: u16, value: u16) {
-    let base = platform::read_u32(sda2(-0x4DE8)) as usize;
+    // observed 0x801C4FA0/4FB0/4FD0/4FF0/5050/5070/5090/50B0: `lwz rN,-0x4DE8(r13)`
+    // (the VI register block at 0x8042A898), not the r2 SDA block.
+    let base = platform::read_u32(SDA_GX_IRQ_STATUS) as usize;
     platform::write_u16(base + 4, ((flag & 1) << 8) | (value & 0xFF));
 }
 
@@ -12242,7 +12258,9 @@ pub unsafe fn fn_801c5070(flag: u16, value: u16) {
 /// # Confidence
 /// medium - the read-modify-write is literal; the register role is inferred.
 pub unsafe fn fn_801c5090(value: u16) {
-    let base = platform::read_u32(sda2(-0x4DE8)) as usize;
+    // observed 0x801C4FA0/4FB0/4FD0/4FF0/5050/5070/5090/50B0: `lwz rN,-0x4DE8(r13)`
+    // (the VI register block at 0x8042A898), not the r2 SDA block.
+    let base = platform::read_u32(SDA_GX_IRQ_STATUS) as usize;
     let old = platform::read_u16(base + 2);
     platform::write_u16(base + 2, ((value & 1) << 2) | (old & 0xFFFB));
 }
@@ -12271,7 +12289,9 @@ pub unsafe fn fn_801c5090(value: u16) {
 /// # Confidence
 /// medium - the packed store is literal; the field roles are inferred.
 pub unsafe fn fn_801c50b0(a: u16, b: u16, c: u16) {
-    let base = platform::read_u32(sda2(-0x4DE8)) as usize;
+    // observed 0x801C4FA0/4FB0/4FD0/4FF0/5050/5070/5090/50B0: `lwz rN,-0x4DE8(r13)`
+    // (the VI register block at 0x8042A898), not the r2 SDA block.
+    let base = platform::read_u32(SDA_GX_IRQ_STATUS) as usize;
     platform::write_u16(base, ((c & 1) << 4) | ((b & 7) << 1) | (a & 1));
 }
 
@@ -12299,9 +12319,10 @@ pub unsafe fn fn_801c50b0(a: u16, b: u16, c: u16) {
 /// high - the swap and the two lock calls are literal; only the global's role
 /// is unknown.
 pub unsafe fn fn_801c50d0(value: u32) -> u32 {
-    let old = platform::read_u32(sda2(-0x4D98));
+    // observed 0x801C50E8/0x801C50F0: `lwz r31,-0x4D98(r13)` and `stw r30,-0x4D98(r13)`.
+    let old = platform::read_u32(SDA_BASE - 0x4D98);
     let token = disable_interrupts();
-    platform::write_u32(sda2(-0x4D98), value);
+    platform::write_u32(SDA_BASE - 0x4D98, value);
     restore_interrupts(token);
     old
 }
@@ -18648,7 +18669,9 @@ const ISFS_STATE: usize = SDA_BASE - 0x4C40;
 /// `0x802F6B34`: 0x29-entry `(ISFS error code, mapped code)` table. The mapper
 /// [`fn_801da570`] copies it to the stack before searching, exactly as the
 /// export does.
-const ISFS_ERROR_TABLE: usize = 0x802F_6B34;
+// observed 0x801DA584 `lis r4,0x802f` + 0x801DA58C `addi r4,r4,27448` = 0x802F6B38;
+// the 0x29 pairs then end exactly at 0x802F6C80 (`/shared2` starts there).
+const ISFS_ERROR_TABLE: usize = 0x802F_6B38;
 
 /// Entry count of [`ISFS_ERROR_TABLE`] (`0x29` pairs, 0x148 bytes).
 const ISFS_ERROR_PAIRS: usize = 0x29;
@@ -19384,7 +19407,9 @@ pub unsafe fn fn_801da6e0(out: usize, path: usize) {
             platform::write_u8(out + copied as usize - 1, 0);
         }
     } else {
-        platform::call3(SPRINTF, out as u32, ISFS_PATH_FORMAT as u32, path as u32);
+        // observed 0x801DA74C `bl 0x801da370` - the relative-name branch resolves the
+        // path components, it does not snprintf them.
+        platform::call3(ISFS_PATH_RESOLVE, out as u32, ISFS_PATH_FORMAT as u32, path as u32);
     }
 }
 
@@ -24780,8 +24805,10 @@ pub unsafe fn fn_801d7b00(state: usize, tag: u32) {
 pub unsafe fn fn_801d82e0(table: usize, depth: u32) -> u32 {
     let count = platform::read_u16(table) as u32;
     let step = 1u32.wrapping_shl(depth.wrapping_sub(2));
+    // observed 0x801D8324: `add r3,r3,r9` with r3 = the table base and r9 = 2*count,
+    // so `end = table + 2*count` (not `first + 2*count`).
     let first = table + 2;
-    let end = first + count as usize * 2;
+    let end = table + count as usize * 2;
     let mut visited = [0u8; 0x8C];
 
     if 1u32.wrapping_shl(depth.wrapping_add(1)) < count {
@@ -24790,7 +24817,8 @@ pub unsafe fn fn_801d82e0(table: usize, depth: u32) -> u32 {
 
     let mut index = 1u32;
     let mut cursor = first;
-    let entries = (end - first) / 2;
+    // observed 0x801D83E0..0x801D83EC: `(end + 1 - first) >> 1` = count - 1.
+    let entries = count.saturating_sub(1) as usize;
     let mut walked = 0usize;
     while walked < entries {
         if visited[(index >> 3) as usize] & (1u8 << (index & 7)) == 0 {

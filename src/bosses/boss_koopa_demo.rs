@@ -552,9 +552,7 @@ pub unsafe fn fn_806601b0(position: usize, low: usize, high: usize) -> f32 {
 
     if from < to {
         if from < point {
-            if point == to {
-                return 0.0;
-            }
+            // observed 0x80660200 `bc 12,0`: `point == to` falls through to 1.0.
             if point < to {
                 return (point - from) as f32 / (to - from) as f32;
             }
@@ -564,9 +562,6 @@ pub unsafe fn fn_806601b0(position: usize, low: usize, high: usize) -> f32 {
     }
 
     if point < from {
-        if point == to {
-            return 0.0;
-        }
         if to < point {
             return (point - from) as f32 / (to - from) as f32;
         }

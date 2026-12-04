@@ -126,7 +126,9 @@ pub unsafe fn fn_80ac2e70(this: usize) {
         let partner = crate::platform::in_frame(crate::platform::rel(0x80AC_1CD0u32), || probe_contact(this));
         if partner != 0 {
             let partner_behind = read_f32(partner + 0xAC) < crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-            if partner_behind != (side != 0) {
+            // observed 0x80AC2F9C `cmpl r3,r0`: the 0/1 CR0.LT result is compared
+            // against the raw facing byte, not against `side != 0`.
+            if (partner_behind as u32) != side {
                 turn = true;
             }
         }
