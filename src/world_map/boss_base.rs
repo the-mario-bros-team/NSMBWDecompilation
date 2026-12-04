@@ -676,7 +676,14 @@ pub unsafe fn fn_807886e0(this: usize, command: i32, run_first: i32) {
             let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
             abi_call2!(crate::platform::rel(0x8078_8AE0), position.as_mut_ptr(), this);
             let vtable = ptr_at(this + 0x60);
-            let height = call_f32_1(ptr_at(vtable + 0x88), this as u32);
+            // 0x80788760..0x8078877C: f1 = position.y, f2 = position.x,
+            // f3 = position.z before the `+0x88` slot call.
+            let height = platform::guest_fn!(ptr_at(vtable + 0x88), fn(f32, f32, f32, u32) -> f32)(
+                position[1],
+                position[0],
+                position[2],
+                this as u32,
+            );
             position[1] += height;
             abi_call4!(
                 0x8010_5240,
@@ -723,7 +730,13 @@ pub unsafe fn fn_807886e0(this: usize, command: i32, run_first: i32) {
                 let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
                 abi_call2!(crate::platform::rel(0x8078_8AE0), position.as_mut_ptr(), this);
                 let vtable = ptr_at(this + 0x60);
-                position[1] += call_f32_1(ptr_at(vtable + 0x88), this as u32);
+                // 0x807888B0..0x807888D0: same f1 = y / f2 = x / f3 = z contract.
+                position[1] += platform::guest_fn!(ptr_at(vtable + 0x88), fn(f32, f32, f32, u32) -> f32)(
+                    position[1],
+                    position[0],
+                    position[2],
+                    this as u32,
+                );
                 let variant = abi_call1!(ptr_at(vtable + 0x8C), this);
                 call_f32x3_u32x4(
                     crate::platform::rel(0x8078_8B50),

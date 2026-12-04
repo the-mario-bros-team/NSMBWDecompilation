@@ -626,12 +626,12 @@ pub unsafe fn fn_80792570(this: usize) -> u32 {
             );
             platform::write_i32(this + 0x6DC, platform::read_i32(this + 0x6DC) + 1);
         }
-        // observed: the second float argument is `fmuls f2,f1,f3` at
-        // 0x80792668 = 10.0 * 3.5 = 35.0; 3.5 is only the shared factor.
+        // observed: f1 = 10.0 (`lfs 0x28` at 0x8079266C); f2 and f3 are both
+        // 1.0 * 3.5 (`0x80792668`/`0x80792670`), i.e. 3.5.
         call_f32x3_u32x5(
             0x800F_69F0,
             10.0,
-            35.0,
+            3.5,
             3.5,
             this as u32,
             (this + 0xAC) as u32,

@@ -1693,15 +1693,13 @@ pub unsafe fn fn_807740d0(this: usize) {
                 );
             } else if abi_call3!(0x800F_57A0, table, name_id, 0x800) != 0 {
                 let digit = platform::read_u8(name + 3) as i8 as i32;
-                let extra = if 0x30i32.wrapping_sub(digit) >= 0 {
-                    0
-                } else {
-                    0xFFFF_FFFF
-                };
+                // 0x80774304..0x80774320: `andc r0,r29,r0` with r29 = 0x10000
+                // sets bit 16 for every character except the digit `0`.
+                let extra = if digit == 0x30 { 0 } else { 0x1_0000 };
                 spawned = abi_call4!(
                     0x800F_29F0,
                     0x278,
-                    flags | (extra | 0xFF),
+                    flags | extra | 0xFF,
                     position.as_ptr() as u32,
                     0
                 );
@@ -1713,10 +1711,10 @@ pub unsafe fn fn_807740d0(this: usize) {
                 );
             }
         } else {
-            let mut handled = false;
             // `W` + `S` is the one name pair that skips the whole chain
             // (`0x80774358` jumps straight to the loop tail).
             let wide_special = first == 0x57 && platform::read_u8(name + 2) == 0x53;
+            let mut handled = wide_special;
             if first == 0x57 && !wide_special {
                 let selector = platform::read_u8(name + 2) as i8 as i32;
                 let in_table = selector >= 0x30
@@ -1745,7 +1743,7 @@ pub unsafe fn fn_807740d0(this: usize) {
                     );
                     let mode = platform::read_u32(this + 0x3388);
                     let class_index = (mode & 0xFF) as usize;
-                    if call0_ret(0x800F_CA50) == 0 {
+                    if call0_ret(0x800F_CA50) != 0 {
                         if object_id == platform::read_u8(scan + class_index + 0x395) as u32 {
                             let extra = if marker == 0 {
                                 (call0_ret(0x800F_CAE0) != 0) as u32
