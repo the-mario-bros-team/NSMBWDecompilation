@@ -8569,6 +8569,197 @@ pub unsafe fn fn_80282d90(this: u32, arg2: u32, arg3: u32) {
 }
 
 // ===========================================================================
+// Lane P117 (deferred slice `work/phase15/deferred2/e03.tsv`) - 0x8027CE00
+// ===========================================================================
+
+/// Locks the sequence manager, validates the stream gate, and rebuilds the
+/// active voice columns from the 0x38-byte entries at `+0xB58`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8027CE00`.
+/// - Address: `0x8027CE00`, extent 852 bytes, ending at the `bclr 20,0` at
+///   `0x8027D150`; the next start is `0x8027D160`.
+/// - Table: none - deferred2 pool entry, no pointer site in the slice.
+/// - Observed: `0x802DCD6C` saves r14-r31; `0x8027B5F0` returns the manager
+///   singleton and `0x801B2E60`/`0x801B2F40` take/release its `+0x354`
+///   mutex; byte `+0x103` gates entry and byte `+0x102` short-circuits to the
+///   success exit; `0x8027DDD0(this,[this+0x814])` selects the rebuild path;
+///   its zero result frees each `[entry+0x818]` through
+///   `0x8027BDB0([this+0x804],slot)`, while the nonzero path runs
+///   `0x8027EDE0(this,&0x10,&0xC,&0x8)`, derives the `r29` column scale from
+///   `[this+0x11C]*[this+0x134]` under the `[this+0xC0]` mode switch, copies
+///   each column's 52-byte record (nine words, seven halfwords, then the
+///   `[record]` byte into halfword `+0x26`) into the `r1+0x30` staging
+///   records, and calls `0x80281170(this+4,r1+0x18,[r1+0xC])`,
+///   `0x80281C00(this+4,1)` and `0x80281370(this+4)`; `0x8027E8A0` runs when
+///   `[r1+0x10]` is `[this+0xE0]-2` (argument 1) or `-1` (argument 0), then
+///   `0x8027ED20(this)` and byte `+0x102 = 1`; the two exits return 0 and 1.
+///
+/// # Arguments
+/// * `this` - sequence manager element (r3).
+///
+/// # Returns
+/// `1` when the rebuild/short-circuit path succeeds, `0` when a gate fails.
+///
+/// # Safety
+/// `this` must be live; the manager singleton and every `+0x804` slot table
+/// must be readable.
+///
+/// # Confidence
+/// medium - every gate, offset, record width and call is literal; the slot
+/// roles follow the sequence-manager field names in `audio::seq`.
+pub unsafe fn fn_8027ce00(this: u32) -> u32 {
+    let base = this as usize;
+    let mut manager = crate::platform::guest_fn!(0x8027_B5F0usize, fn() -> u32)();
+    platform::call1(0x801B_2E60, manager.wrapping_add(0x354));
+
+    if read_u8(base + 0x103) == 0 {
+        manager = crate::platform::guest_fn!(0x8027_B5F0usize, fn() -> u32)();
+        platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+        return 0;
+    }
+    if read_u8(base + 0x102) != 0 {
+        manager = crate::platform::guest_fn!(0x8027_B5F0usize, fn() -> u32)();
+        platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+        return 1;
+    }
+
+    let selected = platform::call2(0x8027_DDD0, this, read_u32(base + 0x814));
+    if selected == 0 {
+        let mut entry = base;
+        let mut index = 0u32;
+        while index < read_u32(base + 0x810) {
+            let slot = read_u32(entry + 0x818);
+            if slot != 0 {
+                platform::call2(0x8027_BDB0, read_u32(base + 0x804), slot);
+                write_u32(entry + 0x818, 0);
+            }
+            entry += 0x34;
+            index = index.wrapping_add(1);
+        }
+        manager = crate::platform::guest_fn!(0x8027_B5F0usize, fn() -> u32)();
+        platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+        return 0;
+    }
+
+    let values = GuestLocal::at_frame(0x08, [0u32; 4]);
+    let values_ptr = values.as_mut_ptr() as usize;
+    let ok = platform::call4(
+        0x8027_EDE0,
+        this,
+        (values_ptr + 0x08) as u32,
+        (values_ptr + 0x04) as u32,
+        values_ptr as u32,
+    );
+    if ok == 0 {
+        manager = crate::platform::guest_fn!(0x8027_B5F0usize, fn() -> u32)();
+        platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+        return 0;
+    }
+
+    let mode = read_u32(base + 0xC0);
+    let factor = read_u32(base + 0x11C).wrapping_mul(read_u32(base + 0x134));
+    let cursor = read_u32(base + 0x110).wrapping_add(read_u32(values_ptr));
+    write_u32(base + 0x110, cursor);
+    let mut column_scale = 0u32;
+    match mode {
+        3 => {
+            let quotient = factor >> 3;
+            let remainder = factor & 7;
+            column_scale = quotient.wrapping_mul(14);
+            if remainder != 0 {
+                column_scale = column_scale.wrapping_add((remainder - 1) << 1);
+            }
+        }
+        2 => column_scale = factor,
+        1 => column_scale = factor >> 1,
+        _ => {}
+    }
+
+    let request = GuestLocal::at_frame(0x18, [0u32; 6]);
+    let request_ptr = request.as_mut_ptr() as usize;
+    let staging = GuestLocal::at_frame_unwritten(0x30, [0u32; 36]);
+    let staging_ptr = staging.as_mut_ptr() as usize;
+    let copy_record = |dst: usize, src: u32| {
+        let src = src as usize;
+        let mut offset = 0usize;
+        while offset < 0x24 {
+            write_u32(dst + offset, read_u32(src + offset));
+            offset += 4;
+        }
+        offset = 0x24;
+        while offset < 0x32 {
+            write_u16(dst + offset, read_u16(src + offset));
+            offset += 2;
+        }
+        let pointer = read_u32(src);
+        write_u16(dst + 0x26, read_u8(pointer as usize) as u16);
+    };
+
+    let mut entry = base + 0xB58;
+    let mut index = 0u32;
+    while index < read_u32(base + 0x80C) {
+        if read_u8(entry) != 0 {
+            write_u32(request_ptr + 0x00, read_u32(base + 0xC0));
+            write_u32(request_ptr + 0x04, 1);
+            write_u32(request_ptr + 0x08, read_u32(entry + 0x0C));
+            write_u32(request_ptr + 0x0C, read_u32(base + 0xCC));
+            write_u32(request_ptr + 0x10, 0);
+            write_u32(request_ptr + 0x14, column_scale);
+
+            let columns = read_u32(entry + 0x0C);
+            let mut column = 0u32;
+            while column < columns {
+                let mut source = 0u32;
+                if column >= 2 {
+                    let slot = read_u8(entry + column as usize + 0x10);
+                    if slot < 16 {
+                        source = this
+                            .wrapping_add((slot as u32).wrapping_mul(52))
+                            .wrapping_add(0x818);
+                    }
+                }
+                let dst = staging_ptr + column as usize * 0x34;
+                if source != 0 {
+                    copy_record(dst, source);
+                }
+                column = column.wrapping_add(1);
+            }
+
+            let lock = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
+            let object = read_u32(base + 0x04);
+            if object != 0 {
+                platform::call3(
+                    0x8028_1170,
+                    object,
+                    request_ptr as u32,
+                    read_u32(values_ptr + 0x04),
+                );
+                platform::call2(0x8028_1C00, object, 1);
+                platform::call1(0x8028_1370, object);
+            }
+            crate::platform::guest_fn!(0x801B_1180usize, fn(u32))(lock);
+        }
+        entry += 0x38;
+        index = index.wrapping_add(1);
+    }
+
+    let limit = read_u32(base + 0xE0);
+    let value = read_u32(values_ptr + 0x08);
+    if value == limit.wrapping_sub(2) {
+        platform::call2(0x8027_E8A0, this, 1);
+    } else if value == limit.wrapping_sub(1) {
+        platform::call2(0x8027_E8A0, this, 0);
+    }
+    platform::call1(0x8027_ED20, this);
+    write_u8(base + 0x102, 1);
+
+    manager = crate::platform::guest_fn!(0x8027_B5F0usize, fn() -> u32)();
+    platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+    1
+}
+
+// ===========================================================================
 // Lane P110 (unreferenced `.text` slice `work/phase15/x2/x09.tsv`) - two
 // isolated four-byte empty leaves at `0x8026E144` and `0x80270360`
 // ===========================================================================
@@ -9335,8 +9526,8 @@ pub unsafe fn fn_80297640(
             let raw = f64::from_bits(0x4330_0000_0000_0000 | low as u64);
             phase = platform::fsubs(raw, two52) / 65536.0;
         } else if count > 1 {
-            let numerator = index ^ 0x8000;
-            let denominator = (count.wrapping_sub(1)) ^ 0x8000;
+            let numerator = index ^ 0x8000_0000;
+            let denominator = (count.wrapping_sub(1)) ^ 0x8000_0000;
             let raw_n = f64::from_bits(0x4330_0000_0000_0000 | numerator as u64);
             let raw_d = f64::from_bits(0x4330_0000_0000_0000 | denominator as u64);
             let n = platform::fsubs(raw_n, two52_31);

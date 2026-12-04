@@ -6124,3 +6124,242 @@ pub unsafe fn fn_80257fb8() {}
 /// distinct function is inferred from the unconditional tail branch before it
 /// and the next routine at `0x8021B774`, because nothing references it.
 pub unsafe fn fn_8021b770() {}
+
+// ===========================================================================
+// Lane P116 - deferred2 slice `work/phase15/deferred2/e02.tsv` -
+// `0x8024EBD0` and `0x8024F1A0`
+// ===========================================================================
+//
+// Two `nw4r::g3d` calcview helpers that share their normalise/scale tail.
+// Extents are recursive-descent measurements on `work/dol/main.elf`; both
+// starts are standard `stwu` prologues preceded by a zero word.
+
+/// Builds the axis-scaled matrix shared by `0x8024EBD0` and `0x8024F1A0`.
+///
+/// # Original
+/// Host-side helper; no binary address. The originals normalise `(v0, v1)`
+/// through `0x801C1470` unless both components are within the SDA2 epsilon at
+/// `0x8042E6CC`, then scale the matrix's basis columns by `sum * 0x80237BA0`
+/// (`nw4r::math::FrSqrt`) and store the rotated axes at
+/// `+0/+4/+8/+0x10/+0x14/+0x18/+0x20/+0x24/+0x28`; the translation words
+/// `+0x0C/+0x1C/+0x2C` stay untouched. A zero vector instead reaches
+/// `0x80238110` (`MTX34Zero`).
+///
+/// # Safety
+/// `dest` must be writable for the nine basis floats; `matrix + index*0x30`
+/// must be readable through `+0x28`.
+///
+/// # Confidence
+/// medium - the branch polarities, the `FrSqrt` product and all nine stores
+/// are literal; the helper exists only to keep the two address bodies equal.
+unsafe fn lane_p116_axis_matrix(
+    dest: u32,
+    matrix: u32,
+    flag: u32,
+    index: u32,
+    vector: [f32; 3],
+) {
+    let epsilon = read_f32(0x8042_E6CC);
+    if !(vector[0].abs() >= epsilon) && !(vector[1].abs() >= epsilon) {
+        platform::call1(0x8023_8110, dest);
+        return;
+    }
+
+    let mut normalized = crate::platform::GuestLocal::new(vector);
+    platform::call2(
+        0x801C_1470,
+        normalized.as_mut_ptr() as u32,
+        normalized.as_ptr() as u32,
+    );
+    let n0 = normalized[0];
+    let n1 = normalized[1];
+
+    let base = matrix.wrapping_add(index.wrapping_mul(0x30)) as usize;
+    let fr_sqrt = crate::platform::guest_fn!(0x8023_7BA0, fn(f32) -> f32);
+    let length = |first: f32, second: f32, third: f32| -> f32 {
+        let sum = (first * first + second * second) + third * third;
+        if !(sum <= 0.0) {
+            sum * fr_sqrt(sum)
+        } else {
+            0.0
+        }
+    };
+
+    if flag != 0 {
+        let scale = length(
+            read_f32(base),
+            read_f32(base + 0x10),
+            read_f32(base + 0x20),
+        );
+        write_f32(dest as usize, n1 * scale);
+        write_f32(dest as usize + 0x04, n0 * scale);
+        write_f32(dest as usize + 0x08, 0.0);
+        write_f32(dest as usize + 0x10, -n0 * scale);
+        write_f32(dest as usize + 0x14, n1 * scale);
+        write_f32(dest as usize + 0x18, 0.0);
+        write_f32(dest as usize + 0x20, 0.0);
+        write_f32(dest as usize + 0x24, 0.0);
+        write_f32(dest as usize + 0x28, scale);
+    } else {
+        let len0 = length(
+            read_f32(base),
+            read_f32(base + 0x10),
+            read_f32(base + 0x20),
+        );
+        let len1 = length(
+            read_f32(base + 0x04),
+            read_f32(base + 0x14),
+            read_f32(base + 0x24),
+        );
+        let len2 = length(
+            read_f32(base + 0x08),
+            read_f32(base + 0x18),
+            read_f32(base + 0x28),
+        );
+        write_f32(dest as usize, n1 * len0);
+        write_f32(dest as usize + 0x04, n0 * len1);
+        write_f32(dest as usize + 0x08, 0.0);
+        write_f32(dest as usize + 0x10, -n0 * len0);
+        write_f32(dest as usize + 0x14, n1 * len1);
+        write_f32(dest as usize + 0x18, 0.0);
+        write_f32(dest as usize + 0x20, 0.0);
+        write_f32(dest as usize + 0x24, 0.0);
+        write_f32(dest as usize + 0x28, len2);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8024EBD0 - scale the basis axes from the `(m01, m11)` vector
+// ---------------------------------------------------------------------------
+
+/// Normalises `(m01, m11)` and writes the axis-scaled 3x4 matrix at `dest`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024EBD0`.
+/// - Address: `0x8024EBD0`, extent 608 bytes, ending at the `bclr 20,0` at
+///   `0x8024EE2C`; the next body starts at `0x8024EE30`.
+/// - Table: none - no data word points at `0x8024EBD0` (deferred2 pool).
+/// - Observed: `f2 = [matrix+4]`, `f3 = [matrix+0x14]`, both stored in
+///   `r1+8/r1+0xC` with `0.0` at `r1+0x10`; the `fcmpo`/`cror 2,1,2` pair
+///   against the `0x8042E6CC` epsilon sends a vector with both components
+///   below it to `0x80238110` (`MTX34Zero`). Otherwise `0x801C1470`
+///   (`PSVECNormalize`) normalises `r1+8` in place. With `r5 != 0` the first
+///   column `[matrix+0]/[+0x10]/[+0x20]` is measured, `0x80237BA0` (`FrSqrt`)
+///   gives its length, and the paired-single stores write
+///   `dest+0 = n1*len`, `+4 = n0*len`, `+8 = 0`, `+0x10 = -n0*len`,
+///   `+0x14 = n1*len`, `+0x18 = 0`, `+0x20/+0x24 = 0` and `+0x28 = len`.
+///   With `r5 == 0` the three columns are measured separately and
+///   `dest+0 = n1*len0`, `+4 = n0*len1`, `+0x10 = -n0*len0`,
+///   `+0x14 = n1*len1`, `+0x28 = len2`; the other stores are unchanged. The
+///   matrix index is `r8`, the matrix is `r4`, the
+///   destination `r3`; `r6`/`r7` are not read.
+///
+/// # Arguments
+/// * `dest` - destination 3x4 matrix (r3).
+/// * `matrix` - source 3x4 matrix array (r4).
+/// * `flag` - non-zero selects the single-column scale (r5).
+/// * `_arg6` - unused register (r6).
+/// * `_arg7` - unused register (r7).
+/// * `index` - 0x30-byte matrix index (r8).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the epsilon branch, both scale paths, every store offset and the
+/// `FrSqrt` product are literal; the g3d field names are inferred from the
+/// `GetModelLocalAxisY2` twin.
+pub unsafe fn fn_8024ebd0(
+    dest: u32,
+    matrix: u32,
+    flag: u32,
+    _arg6: u32,
+    _arg7: u32,
+    index: u32,
+) {
+    let vector = [
+        read_f32(matrix as usize + 0x04),
+        read_f32(matrix as usize + 0x14),
+        0.0,
+    ];
+    lane_p116_axis_matrix(dest, matrix, flag, index, vector);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8024F1A0 - select the axis pair, then run the same scale tail
+// ---------------------------------------------------------------------------
+
+/// Resolves the `(m01, m11)` axis pair either from a `ResMdl` node or from the
+/// source matrix, then writes the same axis-scaled matrix as `0x8024EBD0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024F1A0`.
+/// - Address: `0x8024F1A0`, extent 780 bytes, ending at the `bclr 20,0` at
+///   `0x8024F4A8`; the word after it is zero.
+/// - Table: none - no data word points at `0x8024F1A0` (deferred2 pool).
+/// - Observed: `r6 = [[object]] + 0x4C`; the word at `r6 + [r6+0x24] +
+///   index*4 + 4` is read. When it is negative the vector is
+///   `[matrix+index*0x30+4]`/`[+0x14]`/`0.0`; otherwise `0x8023B2A0`
+///   (`ResMdl::GetResNode`) resolves the node, its `+0x5C` offset is added, and
+///   `0x8024EA30` (`GetModelLocalAxisY2`) fills the vector from
+///   `matrix+index*0x30` and `matrix+node*0x30` (or `matrix+0` when the node
+///   is null). The shared tail from `0x8024F2A4` is the `0x8024EBD0` one:
+///   the `0x8042E6CC` epsilon, `PSVECNormalize` (`0x801C1470`), the
+///   `FrSqrt` (`0x80237BA0`) column lengths and the nine basis stores; a
+///   zero vector reaches `0x80238110` (`MTX34Zero`). `r3` is the destination,
+///   `r4` the matrix, `r5` the flag, `r7` the model (r6 is unused), `r8` the
+///   index.
+///
+/// # Arguments
+/// * `dest` - destination 3x4 matrix (r3).
+/// * `matrix` - source 3x4 matrix array (r4).
+/// * `flag` - non-zero selects the single-column scale (r5).
+/// * `_arg6` - unused register (r6).
+/// * `object` - model whose node table selects the axis pair (r7).
+/// * `index` - 0x30-byte matrix index (r8).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the node lookup, the `+0x5C`/`+0x10` indirections, the null
+/// fallback and the shared scale tail are literal; the `ResMdl` field roles
+/// are inferred from the named `GetResNode`/`GetModelLocalAxisY2` callees.
+pub unsafe fn fn_8024f1a0(
+    dest: u32,
+    matrix: u32,
+    flag: u32,
+    _arg6: u32,
+    object: u32,
+    index: u32,
+) {
+    let table = read_u32(object as usize) as usize + 0x4C;
+    let entry = table + read_u32(table + 0x24) as usize + index as usize * 4;
+    let node_index = read_u32(entry + 4) as i32;
+    let vector = if node_index < 0 {
+        let base = matrix as usize + index as usize * 0x30;
+        [read_f32(base + 0x04), read_f32(base + 0x14), 0.0]
+    } else {
+        let node = platform::call2(0x8023_B2A0, object, node_index as u32);
+        let offset = read_u32(node as usize + 0x5C);
+        let node = if offset != 0 {
+            node.wrapping_add(offset)
+        } else {
+            0
+        };
+        let other = if node != 0 {
+            read_u32(node as usize + 0x10)
+        } else {
+            0
+        };
+        let mut vector = crate::platform::GuestLocal::new([0f32; 3]);
+        platform::call3(
+            0x8024_EA30,
+            vector.as_mut_ptr() as u32,
+            matrix.wrapping_add(index * 0x30),
+            matrix.wrapping_add(other.wrapping_mul(0x30)),
+        );
+        [vector[0], vector[1], vector[2]]
+    };
+    lane_p116_axis_matrix(dest, matrix, flag, index, vector);
+}

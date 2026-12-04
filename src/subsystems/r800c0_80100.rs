@@ -9208,6 +9208,394 @@ pub unsafe fn fn_800fc5c0(this: u32, f1: f32, f2: f32) {
     }
 }
 
+/// Samples a scalar-float Hermite spline at `t`, searching its node list.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Address: `0x800E85A0`, extent 456 bytes, ending at the `bclr 20,0` at
+///   `0x800E8764`; the preceding word is zero.
+/// - Table: none known - `deferred3/g02.tsv` lists no run-base or slot.
+/// - Observed: `count = [this+0x18]`, list head `[this+0x8]`, tail
+///   `[this+0x10]`; a node is `{next +0x8, value f32 +0xC, tangent f32 +0x10,
+///   key f32 +0x14}`. A one-node list returns the head value. `t > head.key`
+///   returns the head value and `t >= tail.key` returns the tail value.
+///   Otherwise the body binary-searches (`key == t` narrows the high bound,
+///   a miss narrows the low bound), walks to the two neighbouring nodes and
+///   evaluates the cubic Hermite form
+///   `value0*h00 + value1*h01 + den*(tangent0*h10 + tangent1*h11)` with
+///   `h00 = 1+2t^3-3t^2`, `h10 = t^3-2t^2+t`, `h01 = -2t^3+3t^2`,
+///   `h11 = t^3-t^2` and `den = key1-key0`; the constants are the SDA2 words
+///   at `r2-0x6318..r2-0x6324` (`-2, 3, 2, 1`). There are no calls.
+///
+/// # Arguments
+/// * `this` - spline object with `+0x8`, `+0x10` and `+0x18` (`r3`).
+/// * `f1` - sample key (`f1`).
+///
+/// # Returns
+/// The interpolated scalar.
+///
+/// # Safety
+/// The node chain must be readable through the two neighbouring nodes.
+///
+/// # Confidence
+/// high - every branch, list link, key and float operation is literal; the
+/// Hermite factorisation is the same expression sequence as the listing.
+pub unsafe fn fn_800e85a0(this: u32, f1: f32) -> f32 {
+    let base = this as usize;
+    let count = read_u32(base + 0x18);
+    let head = read_u32(base + 0x08);
+    if count == 1 {
+        return platform::read_f32(head as usize + 0x0C);
+    }
+    let head_key = platform::read_f32(head as usize + 0x14);
+    if f1 <= head_key {
+        return platform::read_f32(head as usize + 0x0C);
+    }
+    let tail = read_u32(base + 0x10);
+    let tail_key = platform::read_f32(tail as usize + 0x14);
+    if f1 >= tail_key {
+        return platform::read_f32(tail as usize + 0x0C);
+    }
+
+    let mut lo = 0u32;
+    let mut hi = count.wrapping_sub(1);
+    while lo != hi.wrapping_sub(1) && lo != hi {
+        let sum = lo.wrapping_add(hi);
+        let mid = ((sum.wrapping_add((sum >> 30) & 1)) as i32 >> 1) as u32;
+        let mut node = head;
+        let mut index = 0u32;
+        while index < mid && index < count {
+            node = read_u32(node as usize + 0x08);
+            index += 1;
+        }
+        if f1 == platform::read_f32(node as usize + 0x14) {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+
+    let mut node_lo = head;
+    let mut index = 0u32;
+    while index < lo && index < count {
+        node_lo = read_u32(node_lo as usize + 0x08);
+        index += 1;
+    }
+    let mut node_hi = head;
+    index = 0;
+    while index < hi && index < count {
+        node_hi = read_u32(node_hi as usize + 0x08);
+        index += 1;
+    }
+
+    let key_lo = platform::read_f32(node_lo as usize + 0x14);
+    let key_hi = platform::read_f32(node_hi as usize + 0x14);
+    let value_lo = platform::read_f32(node_lo as usize + 0x0C);
+    let value_hi = platform::read_f32(node_hi as usize + 0x0C);
+    let tangent_lo = platform::read_f32(node_lo as usize + 0x10);
+    let tangent_hi = platform::read_f32(node_hi as usize + 0x10);
+
+    let d = platform::fsubs(f1 as f64, key_lo as f64);
+    let den = platform::fsubs(key_hi as f64, key_lo as f64);
+    let inv = 1.0f32 / den;
+    let d2 = platform::fmuls(d as f64, d as f64);
+    let a = platform::fmuls(inv as f64, d2 as f64);
+    let b = platform::fmuls(a as f64, inv as f64);
+    let two_a = platform::fmuls(2.0, a as f64);
+    let c = platform::fmuls(d as f64, b as f64);
+    let three_b = platform::fmuls(3.0, b as f64);
+    let c_inv = platform::fmuls(c as f64, inv as f64);
+    let h10 = platform::fadds(d as f64, platform::fsubs(c as f64, two_a as f64) as f64);
+    let h00 = platform::fadds(
+        1.0,
+        platform::fsubs(
+            platform::fmuls(2.0, c_inv as f64) as f64,
+            three_b as f64,
+        ) as f64,
+    );
+    let h01 = platform::fadds(
+        platform::fmuls(-2.0, c_inv as f64) as f64,
+        three_b as f64,
+    );
+    let h11 = platform::fsubs(c as f64, a as f64);
+
+    let term_lo = platform::fmuls(value_lo as f64, h00 as f64);
+    let term_hi = platform::fmuls(value_hi as f64, h01 as f64);
+    let term_tan_lo = platform::fmuls(tangent_lo as f64, h10 as f64);
+    let term_tan_hi = platform::fmuls(tangent_hi as f64, h11 as f64);
+    let sum = platform::fadds(term_lo as f64, term_hi as f64);
+    let sum = platform::fadds(term_tan_lo as f64, sum as f64);
+    platform::fadds(term_tan_hi as f64, sum as f64)
+}
+
+/// Samples an integer Hermite spline at `t`, truncating the result to an int.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Address: `0x800E8370`, extent 552 bytes, ending at the `bclr 20,0` at
+///   `0x800E8594`; the preceding word is zero.
+/// - Table: none known - `deferred3/g02.tsv` lists no run-base or slot.
+/// - Observed: the same list search as `0x800E85A0` (`count [this+0x18]`,
+///   head `+0x8`, tail `+0x10`, node `{next +0x8, value i32 +0xC, tangent
+///   i32 +0x10, key f32 +0x14}`), but the head/tail shortcuts return the
+///   value word and the two neighbours' value and tangent words are converted
+///   as signed integers through the `xoris 0x8000`/`2^52` idiom. It evaluates
+///   the same Hermite form in singles and ends with `fctiwz`.
+///
+/// # Arguments
+/// * `this` - spline object (`r3`).
+/// * `f1` - sample key (`f1`).
+///
+/// # Returns
+/// The interpolated value truncated toward zero.
+///
+/// # Safety
+/// The node chain and its integer fields must be readable.
+///
+/// # Confidence
+/// medium - the search, conversions and stores are literal; the two integer
+/// fields are inferred to be the value and tangent from the Hermite terms.
+pub unsafe fn fn_800e8370(this: u32, f1: f32) -> u32 {
+    let base = this as usize;
+    let count = read_u32(base + 0x18);
+    let head = read_u32(base + 0x08);
+    if count == 1 {
+        return read_u32(head as usize + 0x0C);
+    }
+    let head_key = platform::read_f32(head as usize + 0x14);
+    if f1 <= head_key {
+        return read_u32(head as usize + 0x0C);
+    }
+    let tail = read_u32(base + 0x10);
+    let tail_key = platform::read_f32(tail as usize + 0x14);
+    if f1 >= tail_key {
+        return read_u32(tail as usize + 0x0C);
+    }
+
+    let mut lo = 0u32;
+    let mut hi = count.wrapping_sub(1);
+    while lo != hi.wrapping_sub(1) && lo != hi {
+        let sum = lo.wrapping_add(hi);
+        let mid = ((sum.wrapping_add((sum >> 30) & 1)) as i32 >> 1) as u32;
+        let mut node = head;
+        let mut index = 0u32;
+        while index < mid && index < count {
+            node = read_u32(node as usize + 0x08);
+            index += 1;
+        }
+        if f1 == platform::read_f32(node as usize + 0x14) {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+
+    let mut node_lo = head;
+    let mut index = 0u32;
+    while index < lo && index < count {
+        node_lo = read_u32(node_lo as usize + 0x08);
+        index += 1;
+    }
+    let mut node_hi = head;
+    index = 0;
+    while index < hi && index < count {
+        node_hi = read_u32(node_hi as usize + 0x08);
+        index += 1;
+    }
+
+    let key_lo = platform::read_f32(node_lo as usize + 0x14);
+    let key_hi = platform::read_f32(node_hi as usize + 0x14);
+    let value_lo = read_u32(node_lo as usize + 0x0C) as i32 as f32;
+    let value_hi = read_u32(node_hi as usize + 0x0C) as i32 as f32;
+    let tangent_lo = read_u32(node_lo as usize + 0x10) as i32 as f32;
+    let tangent_hi = read_u32(node_hi as usize + 0x10) as i32 as f32;
+
+    let d = platform::fsubs(f1 as f64, key_lo as f64);
+    let den = platform::fsubs(key_hi as f64, key_lo as f64);
+    let inv = 1.0f32 / den;
+    let d2 = platform::fmuls(d as f64, d as f64);
+    let a = platform::fmuls(inv as f64, d2 as f64);
+    let b = platform::fmuls(a as f64, inv as f64);
+    let two_a = platform::fmuls(2.0, a as f64);
+    let c = platform::fmuls(d as f64, b as f64);
+    let three_b = platform::fmuls(3.0, b as f64);
+    let c_inv = platform::fmuls(c as f64, inv as f64);
+    let h10 = platform::fadds(d as f64, platform::fsubs(c as f64, two_a as f64) as f64);
+    let h00 = platform::fadds(
+        1.0,
+        platform::fsubs(
+            platform::fmuls(2.0, c_inv as f64) as f64,
+            three_b as f64,
+        ) as f64,
+    );
+    let h01 = platform::fadds(
+        platform::fmuls(-2.0, c_inv as f64) as f64,
+        three_b as f64,
+    );
+    let h11 = platform::fsubs(c as f64, a as f64);
+
+    let term_lo = platform::fmuls(value_lo as f64, h00 as f64);
+    let term_hi = platform::fmuls(value_hi as f64, h01 as f64);
+    let term_tan_lo = platform::fmuls(tangent_lo as f64, h10 as f64);
+    let term_tan_hi = platform::fmuls(tangent_hi as f64, h11 as f64);
+    let sum = platform::fadds(term_lo as f64, term_hi as f64);
+    let sum = platform::fadds(term_tan_lo as f64, sum as f64);
+    let value = platform::fadds(term_tan_hi as f64, sum as f64);
+    (value as i32) as u32
+}
+
+/// Samples a three-float Hermite spline at `t` into `out`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Address: `0x800E8770`, extent 828 bytes, ending at the `bclr 20,0` at
+///   `0x800E8AA8`; the preceding word is zero.
+/// - Table: none known - `deferred3/g02.tsv` lists no run-base or slot.
+/// - Observed: `out` is `r3`, the curve is `r4` and the key is `f1`; `count =
+///   [curve+0x18]`, head `+0x8`, tail `+0x10`, and a node is `{next +0x8,
+///   value xyz +0xC/+0x10/+0x14, tangent xyz +0x18/+0x1C/+0x20, key f32
+///   +0x24}`. One node, `t <= head.key` or `t >= tail.key` copies the node's
+///   three value floats to `out`. Otherwise the body binary-searches on
+///   `+0x24`, walks to the two neighbours, evaluates the same cubic Hermite
+///   form per component and stores `x`, `y`, `z` at `out+0..+8`. There are no
+///   calls.
+///
+/// # Arguments
+/// * `out` - three-float destination (`r3`).
+/// * `curve` - spline object (`r4`).
+/// * `f1` - sample key (`f1`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// The node chain must be readable and `out` must be writable.
+///
+/// # Confidence
+/// high - every branch, key, component offset and float operation is literal.
+pub unsafe fn fn_800e8770(out: u32, curve: u32, f1: f32) {
+    let base = curve as usize;
+    let count = read_u32(base + 0x18);
+    let head = read_u32(base + 0x08);
+    if count == 1 || f1 <= platform::read_f32(head as usize + 0x24) {
+        platform::write_f32(out as usize, platform::read_f32(head as usize + 0x0C));
+        platform::write_f32(out as usize + 0x04, platform::read_f32(head as usize + 0x10));
+        platform::write_f32(out as usize + 0x08, platform::read_f32(head as usize + 0x14));
+        return;
+    }
+    let tail = read_u32(base + 0x10);
+    if f1 >= platform::read_f32(tail as usize + 0x24) {
+        platform::write_f32(out as usize, platform::read_f32(tail as usize + 0x0C));
+        platform::write_f32(out as usize + 0x04, platform::read_f32(tail as usize + 0x10));
+        platform::write_f32(out as usize + 0x08, platform::read_f32(tail as usize + 0x14));
+        return;
+    }
+
+    let mut lo = 0u32;
+    let mut hi = count.wrapping_sub(1);
+    while lo != hi.wrapping_sub(1) && lo != hi {
+        let sum = lo.wrapping_add(hi);
+        let mid = ((sum.wrapping_add((sum >> 30) & 1)) as i32 >> 1) as u32;
+        let mut node = head;
+        let mut index = 0u32;
+        while index < mid && index < count {
+            node = read_u32(node as usize + 0x08);
+            index += 1;
+        }
+        if f1 == platform::read_f32(node as usize + 0x24) {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+
+    let mut node_lo = head;
+    let mut index = 0u32;
+    while index < lo && index < count {
+        node_lo = read_u32(node_lo as usize + 0x08);
+        index += 1;
+    }
+    let mut node_hi = head;
+    index = 0;
+    while index < hi && index < count {
+        node_hi = read_u32(node_hi as usize + 0x08);
+        index += 1;
+    }
+    let low = node_lo as usize;
+    let high = node_hi as usize;
+
+    let key_lo = platform::read_f32(low + 0x24);
+    let key_hi = platform::read_f32(high + 0x24);
+    let d = platform::fsubs(f1 as f64, key_lo as f64);
+    let den = platform::fsubs(key_hi as f64, key_lo as f64);
+    let inv = 1.0f32 / den;
+    let d2 = platform::fmuls(d as f64, d as f64);
+    let a = platform::fmuls(inv as f64, d2 as f64);
+    let b = platform::fmuls(a as f64, inv as f64);
+    let two_a = platform::fmuls(2.0, a as f64);
+    let c = platform::fmuls(d as f64, b as f64);
+    let three_b = platform::fmuls(3.0, b as f64);
+    let c_inv = platform::fmuls(c as f64, inv as f64);
+    let h10 = platform::fadds(d as f64, platform::fsubs(c as f64, two_a as f64) as f64);
+    let h00 = platform::fadds(
+        1.0,
+        platform::fsubs(
+            platform::fmuls(2.0, c_inv as f64) as f64,
+            three_b as f64,
+        ) as f64,
+    );
+    let h01 = platform::fadds(
+        platform::fmuls(-2.0, c_inv as f64) as f64,
+        three_b as f64,
+    );
+    let h11 = platform::fsubs(c as f64, a as f64);
+
+    let low_x = platform::read_f32(low + 0x0C);
+    let low_y = platform::read_f32(low + 0x10);
+    let low_z = platform::read_f32(low + 0x14);
+    let high_x = platform::read_f32(high + 0x0C);
+    let high_y = platform::read_f32(high + 0x10);
+    let high_z = platform::read_f32(high + 0x14);
+    let tan_low_x = platform::read_f32(low + 0x18);
+    let tan_low_y = platform::read_f32(low + 0x1C);
+    let tan_low_z = platform::read_f32(low + 0x20);
+    let tan_high_x = platform::read_f32(high + 0x18);
+    let tan_high_y = platform::read_f32(high + 0x1C);
+    let tan_high_z = platform::read_f32(high + 0x20);
+
+    let x_lo = platform::fmuls(low_x as f64, h00 as f64);
+    let y_lo = platform::fmuls(low_y as f64, h00 as f64);
+    let z_lo = platform::fmuls(low_z as f64, h00 as f64);
+    let x_hi = platform::fmuls(high_x as f64, h01 as f64);
+    let y_hi = platform::fmuls(high_y as f64, h01 as f64);
+    let z_hi = platform::fmuls(high_z as f64, h01 as f64);
+    let x = platform::fadds(
+        platform::fadds(x_lo as f64, x_hi as f64) as f64,
+        platform::fadds(
+            platform::fmuls(tan_low_x as f64, h10 as f64) as f64,
+            platform::fmuls(tan_high_x as f64, h11 as f64) as f64,
+        ) as f64,
+    );
+    let y = platform::fadds(
+        platform::fadds(y_lo as f64, y_hi as f64) as f64,
+        platform::fadds(
+            platform::fmuls(tan_low_y as f64, h10 as f64) as f64,
+            platform::fmuls(tan_high_y as f64, h11 as f64) as f64,
+        ) as f64,
+    );
+    let z = platform::fadds(
+        platform::fadds(z_lo as f64, z_hi as f64) as f64,
+        platform::fadds(
+            platform::fmuls(tan_low_z as f64, h10 as f64) as f64,
+            platform::fmuls(tan_high_z as f64, h11 as f64) as f64,
+        ) as f64,
+    );
+
+    platform::write_f32(out as usize, x);
+    platform::write_f32(out as usize + 0x04, y);
+    platform::write_f32(out as usize + 0x08, z);
+}
+
 // ===========================================================================
 // Lane P113 (residual sweep) - two empty leaves at `0x800FA61C`/`0x800FA620`
 // ===========================================================================
@@ -9262,3 +9650,341 @@ pub unsafe fn fn_800fa61c() {}
 /// medium-high - the body is exactly one `blr` followed by zero padding; the
 /// two-word pair is treated as two adjacent empty leaves.
 pub unsafe fn fn_800fa620() {}
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 lane P115 - deferred2 starts of `work/phase15/deferred2/e01.tsv`
+//
+// Three of the twenty deferred starts in this band were settled here; the rest
+// are large float/vector state machines or stack-ABI bodies, listed with
+// reasons in `work/phase15/lane-P115.md`.
+// ---------------------------------------------------------------------------
+
+/// Selects one of the line states from the quantised `+0x40`/`+0x44` pair.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800C1580`.
+/// - Address: `0x800C1580`, extent `372` bytes, ending at the `bclr 20,0` at
+///   `0x800C16F4`; two zero words follow and the next routine starts at
+///   `0x800C1700`.
+/// - Table: none - no data word points at it; called from code such as the
+///   enemies that use it.
+/// - Observed: `stwu r1,-0x40`; `+0x6A = 0`; `fmod(*(+0x40), 2.75)` must be
+///   inside `(-0.1f, 0.1f)` or the default state is taken; both `+0x40` and
+///   `+0x44` are truncated to `16.0f` steps, the first minus `16.0f`; the pair
+///   is passed to `0x800C17A0`; kind `6`/`4` writes `+0x50`/`+0x54` and calls
+///   virtual `+0x18` on `this+0x6C` with `0x80358F50`/`0x80358F90`, otherwise
+///   `0x80358E50` is used.
+///
+/// # Arguments
+/// * `this` - line object (`r3`); `f1` is not read from the caller.
+///
+/// # Returns
+/// Nothing; the epilogue leaves the last virtual call's `r3`.
+///
+/// # Confidence
+/// medium - the fmod gate, quantisation, kind tests and state constants are
+/// literal; the state roles are inferred from their names.
+pub unsafe fn fn_800c1580(this: u32) {
+    platform::write_u8(this as usize + 0x6A, 0);
+    let fmod = platform::guest_fn!(0x802E_8614, fn(f64, f64) -> f64);
+    let reduced = fmod(platform::read_f32(this as usize + 0x40) as f64, 2.75);
+    if reduced <= -0.1 || reduced >= 0.1 {
+        let vtable = platform::read_u32(this as usize + 0x6C) as usize;
+        platform::call2(
+            platform::read_u32(vtable + 0x18) as usize,
+            this + 0x6C,
+            0x8035_8E50,
+        );
+        return;
+    }
+
+    let angle = platform::read_f32(this as usize + 0x40);
+    let lateral = platform::read_f32(this as usize + 0x44);
+    let angle_step = (angle / 16.0f32) as i32;
+    let lateral_step = (lateral / 16.0f32) as i32;
+    let first = angle_step as f32 * 16.0f32 - 16.0f32;
+    let second = lateral_step as f32 * 16.0f32;
+    let kind = platform::guest_fn!(0x800C_17A0, fn(f64, f64) -> u32)(
+        first as f64,
+        second as f64,
+    );
+
+    if kind == 6 || kind == 4 {
+        platform::write_f32(this as usize + 0x50, first);
+        platform::write_f32(this as usize + 0x54, second);
+        let name = if kind == 6 { 0x8035_8F50 } else { 0x8035_8F90 };
+        let vtable = platform::read_u32(this as usize + 0x6C) as usize;
+        platform::call2(
+            platform::read_u32(vtable + 0x18) as usize,
+            this + 0x6C,
+            name,
+        );
+    } else {
+        let vtable = platform::read_u32(this as usize + 0x6C) as usize;
+        platform::call2(
+            platform::read_u32(vtable + 0x18) as usize,
+            this + 0x6C,
+            0x8035_8E50,
+        );
+    }
+}
+
+/// Applies a sine/cosine offset to every eligible child node.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800DAF40`.
+/// - Address: `0x800DAF40`, extent `468` bytes, ending at the `bclr 20,0` at
+///   `0x800DB114`; two zero words follow and the next routine starts at
+///   `0x800DB120`.
+/// - Table: slot `2` of each sibling vtable `0x80318E30`, `0x80318E48` and
+///   `0x80318E60` (word sites `0x80318E38`/`0x80318E50`/`0x80318E68`).
+/// - Observed: `stwu r1,-0x80`; the `+0x40` angle is scaled by `0x8042CC60`
+///   and passed to sine `0x80237BD0` and cosine `0x80237C40`; the deltas are
+///   `*(+0x1C)-*(+0x2C)` and `*(+0x20)-*(+0x30)`; the `+0x10` list is walked
+///   through `+0x0C`; nodes without bit `4` in `+0x30` move `+0x8`'s `x`/`y`
+///   by `*(+0x24)` times cosine/sine (through `0x80101AA0` for `x`) or by the
+///   deltas when `+0x43 == 1`, and add the movement to `+0x4`'s
+///   `+0x310`/`+0x314` when it is non-null; bit `0x40` of `this+0x3C` skips
+///   `y`.
+///
+/// # Arguments
+/// * `this` - parent object with the angle, list and movement fields (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every offset, call, angle conversion and store is literal; the
+/// node/parent roles are inferred from the shared `+0x310`/`+0x314` deltas.
+pub unsafe fn fn_800daf40(this: u32) {
+    let angle = (platform::read_u16(this as usize + 0x40) as i16) as f32;
+    let unit = platform::read_f32(0x8042_CC60);
+    let sine = platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(angle * unit);
+    let cosine = platform::guest_fn!(0x8023_7C40, fn(f32) -> f32)(angle * unit);
+    let dx = platform::fsubs(
+        platform::read_f32(this as usize + 0x1C) as f64,
+        platform::read_f32(this as usize + 0x2C) as f64,
+    );
+    let dy = platform::fsubs(
+        platform::read_f32(this as usize + 0x20) as f64,
+        platform::read_f32(this as usize + 0x30) as f64,
+    );
+    let wave = platform::guest_fn!(0x8010_1AA0, fn(f32) -> f32);
+
+    let mut child = platform::read_u32(this as usize + 0x10);
+    while child != 0 {
+        let flags = platform::read_u8(child as usize + 0x30);
+        if flags & 4 == 0 {
+            let node = platform::read_u32(child as usize + 0x08);
+            let old_x = platform::read_f32(node as usize);
+            let old_y = platform::read_f32(node as usize + 4);
+            if platform::read_u8(this as usize + 0x43) != 1 {
+                let amount = platform::read_f32(child as usize + 0x24);
+                let offset_x = platform::fmuls(amount as f64, cosine as f64);
+                let offset_y = platform::fmuls(amount as f64, sine as f64);
+                if flags & 8 == 0 {
+                    let value = platform::fadds(
+                        platform::read_f32(this as usize + 0x1C) as f64,
+                        offset_x as f64,
+                    );
+                    platform::write_f32(node as usize, wave(value));
+                }
+                if platform::read_u32(this as usize + 0x3C) & 0x40 == 0 {
+                    let value = platform::fadds(
+                        platform::read_f32(this as usize + 0x20) as f64,
+                        offset_y as f64,
+                    );
+                    platform::write_f32(
+                        node as usize + 4,
+                        platform::fsubs(
+                            value as f64,
+                            platform::read_f32(child as usize + 0x28) as f64,
+                        ),
+                    );
+                }
+            } else {
+                if flags & 8 == 0 {
+                    platform::write_f32(
+                        node as usize,
+                        platform::fadds(old_x as f64, dx as f64),
+                    );
+                }
+                if platform::read_u32(this as usize + 0x3C) & 0x40 == 0 {
+                    platform::write_f32(
+                        node as usize + 4,
+                        platform::fadds(old_y as f64, dy as f64),
+                    );
+                }
+            }
+            let extra = platform::read_u32(child as usize + 0x04);
+            if extra != 0 {
+                platform::write_f32(
+                    extra as usize + 0x310,
+                    platform::fadds(
+                        platform::read_f32(extra as usize + 0x310) as f64,
+                        platform::fsubs(
+                            platform::read_f32(node as usize) as f64,
+                            old_x as f64,
+                        ) as f64,
+                    ),
+                );
+                platform::write_f32(
+                    extra as usize + 0x314,
+                    platform::fadds(
+                        platform::read_f32(extra as usize + 0x314) as f64,
+                        platform::fsubs(
+                            platform::read_f32(node as usize + 4) as f64,
+                            old_y as f64,
+                        ) as f64,
+                    ),
+                );
+            }
+        }
+        child = platform::read_u32(child as usize + 0x0C);
+    }
+}
+
+/// Moves the children of an orientation object by rotation or by a fixed delta.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800DB9D0`.
+/// - Address: `0x800DB9D0`, extent `540` bytes, ending at the `bclr 20,0` at
+///   `0x800DBBEC`; the next word `0x800DBBF0` is an empty `bclr` leaf.
+/// - Table: slot `2` of vtable `0x80318E10` (method array `0x80318E18`);
+///   installed by `fn_800db6f0`, per `src/engine/display.rs`.
+/// - Observed: `stwu r1,-0x50`; when `+0x43 != 1` the angle
+///   `s16(+0x40)-s16(+0x70)` and `*(+0x1C)`/`*(+0x20)` feed `0x800B3000`,
+///   whose two floats are added to `+0x54`/`+0x58` (the second minus
+///   `child+0x28`) and stored at `node+0x0`/`node+0x4`; when `+0x43 == 1`
+///   `node+0x0`/`node+0x4` move by `*(+0xAC)-*(+0xB8)` and
+///   `*(+0xB0)-*(+0xBC)`; both paths walk `+0x10` through `+0x0C`, skip nodes
+///   with bit `4` in `+0x30`, honour bit `0x40` of `this+0x3C` for `y`, and
+///   add the movement to `child+0x4`'s `+0x310`/`+0x314` when non-null.
+///
+/// # Arguments
+/// * `this` - orientation/list object (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every branch, angle, call and store is literal; the rotation's
+/// pair semantics come from `0x800B3000` (two-float output).
+pub unsafe fn fn_800db9d0(this: u32) {
+    if platform::read_u8(this as usize + 0x43) != 1 {
+        let angle = (platform::read_u16(this as usize + 0x40) as i16)
+            .wrapping_sub(platform::read_u16(this as usize + 0x70) as i16);
+        let rotate = platform::guest_fn!(0x800B_3000, fn(u32, u32, f32, f32));
+        let mut child = platform::read_u32(this as usize + 0x10);
+        while child != 0 {
+            if platform::call1(0x800D_9900, child) == this
+                && platform::read_u8(child as usize + 0x30) & 4 == 0
+            {
+                let node = platform::read_u32(child as usize + 0x08);
+                let old_x = platform::read_f32(node as usize);
+                let old_y = platform::read_f32(node as usize + 4);
+                let rotated = platform::GuestLocal::at_frame(0x08, [0u32; 2]);
+                rotate(
+                    rotated.as_mut_ptr() as u32,
+                    angle as i32 as u32,
+                    platform::read_f32(child as usize + 0x1C),
+                    platform::read_f32(child as usize + 0x20),
+                );
+                let new_x = platform::fadds(
+                    platform::read_f32(rotated.elem_ptr(0) as usize) as f64,
+                    platform::read_f32(this as usize + 0x54) as f64,
+                );
+                platform::write_f32(node as usize, new_x);
+                if platform::read_u32(this as usize + 0x3C) & 0x40 == 0 {
+                    let new_y = platform::fsubs(
+                        platform::fadds(
+                            platform::read_f32(rotated.elem_ptr(1) as usize) as f64,
+                            platform::read_f32(this as usize + 0x58) as f64,
+                        ) as f64,
+                        platform::read_f32(child as usize + 0x28) as f64,
+                    );
+                    platform::write_f32(node as usize + 4, new_y);
+                }
+                let extra = platform::read_u32(child as usize + 0x04);
+                if extra != 0 {
+                    platform::write_f32(
+                        extra as usize + 0x310,
+                        platform::fadds(
+                            platform::read_f32(extra as usize + 0x310) as f64,
+                            platform::fsubs(
+                                platform::read_f32(node as usize) as f64,
+                                old_x as f64,
+                            ) as f64,
+                        ),
+                    );
+                    platform::write_f32(
+                        extra as usize + 0x314,
+                        platform::fadds(
+                            platform::read_f32(extra as usize + 0x314) as f64,
+                            platform::fsubs(
+                                platform::read_f32(node as usize + 4) as f64,
+                                old_y as f64,
+                            ) as f64,
+                        ),
+                    );
+                }
+            }
+            child = platform::read_u32(child as usize + 0x0C);
+        }
+        return;
+    }
+
+    let target = platform::read_u32(this as usize + 0x04);
+    let dx = platform::fsubs(
+        platform::read_f32(target as usize + 0xAC) as f64,
+        platform::read_f32(target as usize + 0xB8) as f64,
+    );
+    let dy = platform::fsubs(
+        platform::read_f32(target as usize + 0xB0) as f64,
+        platform::read_f32(target as usize + 0xBC) as f64,
+    );
+    let mut child = platform::read_u32(this as usize + 0x10);
+    while child != 0 {
+        if platform::call1(0x800D_9900, child) == this
+            && platform::read_u8(child as usize + 0x30) & 4 == 0
+        {
+            let node = platform::read_u32(child as usize + 0x08);
+            let old_x = platform::read_f32(node as usize);
+            let old_y = platform::read_f32(node as usize + 4);
+            platform::write_f32(
+                node as usize,
+                platform::fadds(old_x as f64, dx as f64),
+            );
+            if platform::read_u32(this as usize + 0x3C) & 0x40 == 0 {
+                platform::write_f32(
+                    node as usize + 4,
+                    platform::fadds(old_y as f64, dy as f64),
+                );
+            }
+            let extra = platform::read_u32(child as usize + 0x04);
+            if extra != 0 {
+                platform::write_f32(
+                    extra as usize + 0x310,
+                    platform::fadds(
+                        platform::read_f32(extra as usize + 0x310) as f64,
+                        platform::fsubs(
+                            platform::read_f32(node as usize) as f64,
+                            old_x as f64,
+                        ) as f64,
+                    ),
+                );
+                platform::write_f32(
+                    extra as usize + 0x314,
+                    platform::fadds(
+                        platform::read_f32(extra as usize + 0x314) as f64,
+                        platform::fsubs(
+                            platform::read_f32(node as usize + 4) as f64,
+                            old_y as f64,
+                        ) as f64,
+                    ),
+                );
+            }
+        }
+        child = platform::read_u32(child as usize + 0x0C);
+    }
+}

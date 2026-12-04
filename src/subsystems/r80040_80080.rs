@@ -4509,7 +4509,7 @@ pub unsafe fn fn_800452d4() {}
 ///   `r3 = this+0x394`; otherwise `r4 = rlwinm(r6,16,28,31)+1` (bits 12-15),
 ///   converts it through the `0x43300000` bias, multiplies by `0.125`, stores
 ///   `this[0xAC]`/`this[0xB0]` copies at `+0x3D0`/`+0x3D4`, the facing byte at
-///   `+0x348`, one of `+0xE8`/`+0xEC` from the `facing` switch, the low nibble
+///   `+0x348`, one of `+0xE8`/`+0xEC` from the `facing` switch, the high nibble
 ///   at `+0x3D9`, and dispatches `+0x18` with the `0x8035_40CC` record when bit
 ///   8 of `r6` is set, else `0x8035_400C`; returns `1`.
 ///
@@ -4542,13 +4542,13 @@ pub unsafe fn fn_80042b40(this: u32) -> u32 {
         write_u8(this as usize + 0x348, facing as u8);
         let (dx, dy) = match facing {
             0 => (amount, 0.0),
-            1 => (0.0, -amount),
+            1 => (-amount, 0.0),
             2 => (0.0, amount),
             _ => (0.0, -amount),
         };
         write_f32(this as usize + 0xE8, dx);
         write_f32(this as usize + 0xEC, dy);
-        write_u8(this as usize + 0x3D9, (flags & 0xF) as u8);
+        write_u8(this as usize + 0x3D9, ((flags >> 28) & 0xF) as u8);
         let name = if flags & 0x100 != 0 {
             0x8035_40CC
         } else {
@@ -4560,4 +4560,120 @@ pub unsafe fn fn_80042b40(this: u32) -> u32 {
         platform::call2(change, object, name);
     }
     1
+}
+
+// ===========================================================================
+// Lane P118 (deferred3 slice `g00`) - one large start at `0x80043A30`
+// ===========================================================================
+//
+// The slice's `0x80041000` and `0x80042B40` are already staged by lanes P113
+// and P114 above, so this module takes only the remaining start.
+
+/// Tests whether the actor returned for `id` is beside `this`, hostile, and
+/// visible, returning the frame's `hit` byte.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80043A30`.
+/// - Address: `0x80043A30`, extent `616` bytes, ending at the `bclr 20,0` at
+///   `0x80043C94`; the word at `0x80043A2C` is zero and the next routine starts
+///   at `0x80043C98`.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred3/g00.tsv`.
+/// - Observed: `stwu r1,-0x20`; `mflr`; `r29 = this`; `r31 = 0`;
+///   `r30 = 0x8005FB90(extsb(id))`; `f2 = 160.0`; if
+///   `*(r30+0xB0) > *(this+0xB0)+f2` or `< *(this+0xB0)-f2` set `r31 = 1`;
+///   four `0x80056CF0(r30, 101/69/4/58)` results that are non-zero set `r31`;
+///   `kind = *(this+0x434)`: `0` sets `r31` when `0x80070CB0(r30+0x1EC)` is
+///   non-zero; `1` additionally requires `*(r30+0x274) & 0x15` and `& 0x2A`
+///   both zero; `2` tests `*(r30+0xB0)` and `*(r30+0xAC)` against `16.0` and
+///   `*(this+0x438)` bands before the same visibility/mask test; any other
+///   `kind` tests only the `x` band; the tail repeats
+///   `0x80056CF0(r30, 83)`; returns `r31`.
+///
+/// # Arguments
+/// * `this` - declaring actor (`r3`).
+/// * `id` - signed actor id passed to `0x8005FB90` (`r4`, `extsb`).
+///
+/// # Returns
+/// `1` when the target is hostile/visible, otherwise `0`.
+///
+/// # Confidence
+/// medium - every compare, mask, offset and call target is literal; the roles
+/// of the four ids and of the mask bits come from the callee shape only.
+pub unsafe fn fn_80043a30(this: u32, id: i8) -> u32 {
+    let t = this as usize;
+    let mut hit = 0u32;
+    let other = platform::call1(0x8005_FB90, id as i32 as u32);
+    let o = other as usize;
+
+    let range = read_f32(0x8042_B7C0);
+    let y_this = read_f32(t + 0xB0);
+    let y_other = read_f32(o + 0xB0);
+    if y_other > y_this + range || y_other < y_this - range {
+        hit = 1;
+    }
+    if platform::call2(0x8005_6CF0, other, 101) != 0 {
+        hit = 1;
+    }
+    if platform::call2(0x8005_6CF0, other, 69) != 0 {
+        hit = 1;
+    }
+    if platform::call2(0x8005_6CF0, other, 4) != 0 {
+        hit = 1;
+    }
+    if platform::call2(0x8005_6CF0, other, 58) != 0 {
+        hit = 1;
+    }
+
+    let flags = |pointer: u32| read_u32(pointer as usize + 0x274);
+    let masked = |pointer: u32| flags(pointer) & 0x15 == 0 && flags(pointer) & 0x2A == 0;
+
+    match read_u32(t + 0x434) {
+        0 => {
+            if platform::call1(0x8007_0CB0, other.wrapping_add(0x1EC)) != 0 {
+                hit = 1;
+            }
+        }
+        1 => {
+            if platform::call1(0x8007_0CB0, other.wrapping_add(0x1EC)) != 0
+                && masked(other)
+            {
+                hit = 1;
+            }
+        }
+        2 => {
+            let margin = read_f32(0x8042_B7C4);
+            let mut outside = 0u32;
+            if y_other >= y_this + margin || y_other <= y_this - margin {
+                outside = 1;
+            }
+            let x_this = read_f32(t + 0xAC);
+            let reach = read_f32(t + 0x438);
+            let x_other = read_f32(o + 0xAC);
+            if x_other >= x_this + reach || x_other <= x_this - reach {
+                outside = 1;
+            }
+            if platform::call1(0x8007_0CB0, other.wrapping_add(0x1EC)) != 0
+                && (outside != 0 || masked(other))
+            {
+                hit = 1;
+            }
+        }
+        _ => {
+            let x_this = read_f32(t + 0xAC);
+            let reach = read_f32(t + 0x438);
+            let x_other = read_f32(o + 0xAC);
+            let outside = x_other >= x_this + reach || x_other <= x_this - reach;
+            if platform::call1(0x8007_0CB0, other.wrapping_add(0x1EC)) != 0
+                && (outside || masked(other))
+            {
+                hit = 1;
+            }
+        }
+    }
+
+    if platform::call2(0x8005_6CF0, other, 83) != 0 {
+        hit = 1;
+    }
+    hit
 }

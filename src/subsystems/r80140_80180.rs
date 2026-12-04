@@ -6234,6 +6234,55 @@ pub unsafe fn fn_80159630(this: u32) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Lane P113 (continued) - two data-referenced empty leaves at `0x8015AD70`
+// and `0x8015C700`
+// ---------------------------------------------------------------------------
+
+/// Empty data-referenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8015AD70`; reached from the
+///   data word at `0x80327E98`.
+/// - Address: `0x8015AD70`, extent 4 bytes, the single word `bclr 20,0`; three
+///   zero words follow and the neighbouring routines bracket it on both sides.
+/// - Table: word at `0x80327E98` (single pointer site), role unknown.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the pointer table names this exact address and the body is one
+/// `blr` followed by zero padding.
+pub unsafe fn fn_8015ad70() {}
+
+/// Empty data-referenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8015C700`; reached from the
+///   data word at `0x803282E8`.
+/// - Address: `0x8015C700`, extent 4 bytes, the single word `bclr 20,0`; three
+///   zero words follow and the neighbouring routines bracket it on both sides.
+/// - Table: word at `0x803282E8` (single pointer site), role unknown.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the pointer table names this exact address and the body is one
+/// `blr` followed by zero padding.
+pub unsafe fn fn_8015c700() {}
+
 // ===========================================================================
 // Lane P116 - deferred2 slice `work/phase15/deferred2/e02.tsv` -
 // `0x80170E60` in `0x80170E60..0x80170F30`
