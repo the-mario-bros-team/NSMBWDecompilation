@@ -1828,3 +1828,12 @@ listings are the evidence. Full per-lane notes are in `docs/rust-plan/audit-2026
   `r2-0x3F28` (FAST) and every other mode to `-0x3F24` (SLOW)
   (`0x802BBF4C..58`). Lane BH's flag that this "contradicts the listing" was a
   branch misread; the committed `wrapping_sub(1) < 2 { FAST }` is correct.
+
+### Lane BI: world_map final pass (45 bodies, 0 fixed)
+
+All remaining medium/low world_map bodies were decoded; no listing-proven
+difference. Highest-value clean checks: `fn_8062c690`/`fn_8062c8e0` record copy
+and snapshot, `fn_8062b5c0` pane guard, `fn_80630820` special-case ladder,
+`fn_80760b90` 932-byte loader, `fn_80010b50` jump table `0x802FE9F8`,
+`fn_807bac40` file-name walk. This exhausts `src/world_map/` (the player files
+were already exhausted by A/X/AE).
