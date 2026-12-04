@@ -226,7 +226,9 @@ pub unsafe fn fn_80a67a60(_owner: u32, mask: u32, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the record fill, the shift and both compares are literal.
-pub unsafe fn fn_80a67ae0(object: u32) -> u32 {
+// observed 0x80A67AEC `addi r3,r1,8` + `bl 0x8006ced0` with r4 still the entry
+// argument: the actor is r3 and the visited object is r4.
+pub unsafe fn fn_80a67ae0(_actor: u32, object: u32) -> u32 {
     let mut world = crate::platform::GuestLocal::new( [0f32; 6]);
     // observed: `addi r3,r1,8` with `r4` (the object) passed straight through.
     call2(W124_FN_8006CED0, world.as_mut_ptr() as u32, object);
@@ -284,7 +286,7 @@ pub unsafe fn fn_80a67b40(actor: usize) {
         if (flags & 0x40) == 0 {
             let candidate = (flags & 0x10) != 0 || (flags & 0x20) != 0;
             if candidate && platform::read_u8(object + 0x36C) != 2 {
-                let rejected = platform::in_frame(crate::platform::rel(0x80A6_7AE0u32), || fn_80a67ae0(object as u32));
+                let rejected = platform::in_frame(crate::platform::rel(0x80A6_7AE0u32), || fn_80a67ae0(actor as u32, object as u32));
                 if rejected == 0 && platform::read_u8(object + 0x390) == 0 {
                     let mut point = crate::platform::GuestLocal::new( [0f32; 6]);
                     call2(W124_FN_8006CED0, point.as_mut_ptr() as u32, object as u32);
@@ -325,6 +327,9 @@ pub unsafe fn fn_80a67b40(actor: usize) {
                                 0,
                             );
                             call2(W124_FN_80060690, magnitude, 0);
+                            // observed 0x80A67CDC `addic. r31,r31,-1` is the shared
+                            // merge of all four arms, so the stamp==1 path steps down too.
+                            budget = budget.saturating_sub(1);
                         }
                     }
                     call3(
@@ -637,15 +642,15 @@ pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
     );
     let bucket = platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || fn_80a67f40(actor, target, player, 0xFFFF));
     if found != 0xFFFF_FFFF {
-        // `slw` in 32 bits with a six-bit count, then the byte: counts of 8
-        // and up (and 32..63) leave no bit in the byte.
-        if platform::read_u8(actor + 0xAAD) & ((1u64 << (player & 63)) as u8) != 0 {
-            let bits = platform::read_u8(actor + 0xAAD) | ((1u64 << (found & 63)) as u8);
+        // `slw` in 32 bits with a five-bit count (`& 31`), then the byte: counts
+        // of 8 and up leave no bit in the byte; 32..39 wrap to 0..7.
+        if platform::read_u8(actor + 0xAAD) & ((1u32 << (player & 31)) as u8) != 0 {
+            let bits = platform::read_u8(actor + 0xAAD) | ((1u32 << (found & 31)) as u8);
             platform::write_u8(actor + 0xAAD, bits);
         }
         let sub_target = call1(W124_FN_8005FB90, found) as usize;
         platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || fn_80a67f40(actor, sub_target, found & 0xFF, bucket));
-        let bits = platform::read_u8(actor + 0xAAC) | ((1u64 << (found & 63)) as u8);
+        let bits = platform::read_u8(actor + 0xAAC) | ((1u32 << (found & 31)) as u8);
         platform::write_u8(actor + 0xAAC, bits);
     }
 }

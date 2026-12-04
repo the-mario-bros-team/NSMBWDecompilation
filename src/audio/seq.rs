@@ -8033,7 +8033,9 @@ pub unsafe fn fn_802770d0(
     second_offset: usize,
     chunk: u32,
 ) -> u32 {
-    let mutex = (this + 0x54) as u32;
+    // observed 0x802770F8 `bl 0x801b2e60` and 0x80277130 `mr r3,r31` + `bl 0x801b2f40`:
+    // the lock and unlock run on `this`.
+    let mutex = this as u32;
     platform::call1(MUTEX_LOCK, mutex);
 
     let handle = platform::read_u32(this + 0x18) as usize;
@@ -8057,7 +8059,9 @@ pub unsafe fn fn_802770d0(
     let vtable = platform::read_u32(stream) as usize;
     let size_fn = platform::read_u32(vtable + 0x40) as usize;
     let read_fn = platform::read_u32(vtable + 0x14) as usize;
-    let mut result = base;
+    // observed 0x80277688 `mr r3,r27`, with r27 written only at 0x802771D0 (the first
+    // base); the second base goes only to `second_offset`.
+    let result = base;
 
     if chunk == 0 {
         let size = platform::call1(size_fn, stream as u32);
@@ -8160,7 +8164,6 @@ pub unsafe fn fn_802770d0(
         if second_offset != 0 {
             platform::write_u32(second_offset, second_base);
         }
-        result = second_base;
         destroy_archive_stream(second);
     }
 
@@ -14735,9 +14738,12 @@ pub unsafe fn fn_802783c0(this: usize) {
 /// # Confidence
 /// medium - every guard, offset and call is literal; the exact meaning of the
 /// callback bytes is inferred.
+// observed 0x80279534 `mr r26,r3` and 0x80279538 `mr r27,r4`: the player
+// (`+4`, `+0x290`, the player-side callees) is the second argument, so the
+// signature order is (block, player).
 pub unsafe fn fn_80279510(
-    this: usize,
     source: usize,
+    this: usize,
     param_3: usize,
     param_4: usize,
     mode: i32,

@@ -30396,7 +30396,8 @@ pub unsafe fn fn_80218554(channel: usize) -> u32 {
         window,
         ((feature_byte >> 5) & 1) as u32,
     );
-    if started == 0 {
+    // observed 0x802185C0 `rlwinm. r0,r3,0,24,31`: only the low byte is tested.
+    if started & 0xff == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) != 0 {
             platform::call2(LOG_1, 0x0008_0000, S_L2CAP_NO_BUFFER_CONN_CFG);
         }

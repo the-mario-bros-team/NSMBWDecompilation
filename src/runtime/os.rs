@@ -16561,7 +16561,7 @@ pub unsafe fn fn_801b8e50(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32, raw_0xc: u32
 /// # Confidence
 /// medium - the channel split and the two branches are literal; the callback
 /// role is `// inferred:` from the `+0x00` slot that `0x801B9BA0` installs.
-pub unsafe fn fn_801b91d0(_arg0: u32, _arg1: u32) {
+pub unsafe fn fn_801b91d0(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let channel = (pair >> 32) as u32;
     let callback = pair as u32;
@@ -16575,6 +16575,9 @@ pub unsafe fn fn_801b91d0(_arg0: u32, _arg1: u32) {
         call2(0x801b_8a30, channel, slot as u32);
     }
     call1(0x801b_1180, mask);
+    // observed 0x801B9238 `mr r3,r29` before the `_restgpr` epilogue: the old
+    // callback word is the return value.
+    previous
 }
 
 /// Releases a channel's selected device.

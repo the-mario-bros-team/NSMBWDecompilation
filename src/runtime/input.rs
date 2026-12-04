@@ -11706,7 +11706,8 @@ pub unsafe fn fn_801f8ed0(mode: u8) {
     fn_801f8730();
     let callback = platform::read_u32(HID_STATE_CALLBACK);
     if callback != 0 {
-        platform::call2(callback as usize, 4, mode as u32);
+        // observed 0x801F8F38 `extsb r4,r29` + `li r3,4` before the `bcctr`.
+        platform::call2(callback as usize, 4, (mode as i8 as i32) as u32);
     }
 }
 
@@ -15248,7 +15249,8 @@ pub unsafe fn fn_801fac44() {
     platform::call3(BTM_RELAY_A, 0, 0, 0);
     platform::call3(BTM_RELAY_B, 0, 0, 0);
     fn_801fd4a4();
-    if call0_ret(BTA_DM_PENDING) == 0 {
+    // observed 0x801FAC88 `rlwinm. r0,r3,0,16,31`: only the low halfword is tested.
+    if call0_ret(BTA_DM_PENDING) & 0xffff == 0 {
         // observed: a bare label inside 0x801FC5E4.
         platform::write_u32(BTA_DM_DISABLE_CALLBACK, BTA_DM_DISABLE_LABEL as u32);
         fn_801fa86c(BTA_DM_DISABLE_TIMER, 0, 1000);
@@ -19218,11 +19220,13 @@ pub unsafe fn fn_801f7aa0(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) -> u
                 platform::in_frame(0x801F_6AC0, || fn_801f6ac0(index as u32, block_size, count, arena));
 
                 let order_count = platform::read_u8(GKI_POOL_ORDER_COUNT) as usize;
-                let size = platform::read_u16(GKI_POOL_SIZE + index * 8);
+                // observed 0x801F7B90 `rlwinm r5,r31,4,20,27` (index*16) feeding the
+                // `lhzx` at 0x801F7BB0 = GKI_POOL_SIZE + index*16.
+                let size = platform::read_u16(GKI_POOL_SIZE + index * GKI_POOL_STRIDE);
                 let mut position = 0usize;
                 while position < order_count {
                     let other = platform::read_u8(GKI_POOL_ORDER + position) as usize;
-                    if platform::read_u16(GKI_POOL_SIZE + other * 8) >= size {
+                    if platform::read_u16(GKI_POOL_SIZE + other * GKI_POOL_STRIDE) >= size {
                         break;
                     }
                     position += 1;
@@ -19293,13 +19297,15 @@ pub unsafe fn fn_801f7aa0(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) -> u
 pub unsafe fn fn_801f7df0(index: usize) {
     if index < 9 && platform::read_u32(GKI_POOL_ARENA + index * 4) != 0 {
         platform::in_frame(0x801F_8760, || fn_801f8760());
-        if platform::read_u16(GKI_POOL_USED + index * 8) == 0 {
-            platform::write_u16(GKI_POOL_SIZE + index * 8, 0);
-            platform::write_u16(GKI_POOL_COUNT + index * 8, 0);
-            platform::write_u16(GKI_POOL_USED + index * 8, 0);
-            platform::write_u16(GKI_POOL_HIGH + index * 8, 0);
-            platform::write_u32(GKI_POOL_HEAD + index * 4, 0);
-            platform::write_u32(GKI_POOL_TAIL + index * 4, 0);
+        // observed 0x801F7E40/0x801F7E48..68: the pool block is `index*16` (size/count/used/
+        // high at +8/+A/+C/+E, head/tail at +0/+4); the body used 8 and 4.
+        if platform::read_u16(GKI_POOL_USED + index * GKI_POOL_STRIDE) == 0 {
+            platform::write_u16(GKI_POOL_SIZE + index * GKI_POOL_STRIDE, 0);
+            platform::write_u16(GKI_POOL_COUNT + index * GKI_POOL_STRIDE, 0);
+            platform::write_u16(GKI_POOL_USED + index * GKI_POOL_STRIDE, 0);
+            platform::write_u16(GKI_POOL_HIGH + index * GKI_POOL_STRIDE, 0);
+            platform::write_u32(GKI_POOL_HEAD + index * GKI_POOL_STRIDE, 0);
+            platform::write_u32(GKI_POOL_TAIL + index * GKI_POOL_STRIDE, 0);
 
             let arena = platform::read_u32(GKI_POOL_ARENA + index * 4);
             platform::call1(GKI_POOL_FREE, arena);

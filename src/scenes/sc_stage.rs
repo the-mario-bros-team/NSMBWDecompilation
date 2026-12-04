@@ -807,8 +807,9 @@ pub unsafe fn fn_807b84c0(this: usize) {
         let players = call0_ret(0x8005_FFB0) as i32;
         let inverted = players ^ 1;
         let condition = (inverted >> 1).wrapping_sub(inverted & players);
-        // observed: `rlwinm. r0,r0,1,31,31` tests bit 30, not the sign bit.
-        if ((condition as u32) & 0x4000_0000) != 0
+        // observed 0x807B862C `rlwinm. r0,r0,1,31,31` is `condition >> 31` (the sign
+        // bit), and `0x807B8630 bc 12,2` skips the arm when it is clear.
+        if condition < 0
             && (platform::read_u32(0x8042_9F80) & 0x40) == 0
         {
             frame = base + 300;

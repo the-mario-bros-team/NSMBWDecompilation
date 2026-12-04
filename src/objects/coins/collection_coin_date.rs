@@ -208,14 +208,16 @@ pub unsafe fn fn_80609440(this: usize) {
             platform::write_u8(page + 0xBB, platform::read_u8(page + 0xBB) & 0xFE);
             return;
         }
-        // observed: five arguments at this site; the stale `r8` is unused here.
-        abi_call5!(
+        // observed 0x8060951C `addi r8,r1,8` (the text buffer) is never rewritten
+        // before 0x80609660 `bl 0x800C9A60`, which spills r8 as a 6th argument.
+        abi_call6!(
             0x800C_9A60,
             crate::game::layouts::DActor::at(this as usize).bc().unk_84(),
             writer,
             2u32,
             id,
-            0u32
+            0u32,
+            text.as_ptr()
         );
     }
 

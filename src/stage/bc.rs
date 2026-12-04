@@ -2934,10 +2934,12 @@ pub unsafe fn fn_800717a0(this: usize, out: usize, param_3: u32) -> u32 {
     if !(((far as f64 - near as f64) as f32).abs() <= read_f32(W101_F_73B4)) {
         return result;
     }
-    let mut cell_x = (read_f32(position) as f64 + near as f64) as i32 as u32;
+    // observed 0x80071888 `fadds f4,f2,f3` then 0x80071898 `fctiwz`: the sum is
+    // rounded to single; and 0x800718B4/0x800718B8 add y+scaled first, then 1.0.
+    let mut cell_x = (read_f32(position) + near) as i32 as u32;
     let mut cell_y = (-(read_f32(W101_F_7418)
-        + read_f32(position + 4)
-        + w101_scaled(read_u32(record + 0xc)))) as i32 as u32;
+        + (read_f32(position + 4)
+            + w101_scaled(read_u32(record + 0xc))))) as i32 as u32;
     let probe = platform::call3(
         W101_CELL_PROBE,
         cell_x & 0xffff,

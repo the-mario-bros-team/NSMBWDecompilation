@@ -334,10 +334,11 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
 
     if platform::read_u32(this + 0x704) == 2 && platform::read_u32(this + 0x70C) == 0 {
         if (platform::read_u32(this + 0x60C) & 8) != 0 || mode == 3 {
-            // observed: {x, y, +0x68D, 1, 1, +0x694, 0, 0}.
-            let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
+            // observed: {x, y, +0x68D, 1, 1, +0x694, u16 0} = 14 bytes; the y addend is
+            // 0x80B2B6E4 (16.0), not 0x80B2B6DC (8.0).
+            let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
             record[0] = (read_f32(this + 0xAC) - read_f32(crate::platform::rel(W133_DAT_80B2B6DC))).to_bits();
-            record[1] = (read_f32(crate::platform::rel(W133_DAT_80B2B6DC)) + read_f32(this + 0xB0)).to_bits();
+            record[1] = (read_f32(crate::platform::rel(0x80B2_B6E4)) + read_f32(this + 0xB0)).to_bits();
             record[2] = ((platform::read_u8(this + 0x68D) as u32) << 24)
                 | (1u32 << 16)
                 | (1u32 << 8)
@@ -403,14 +404,15 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
         (platform::read_u8(this + 0x694) as i8) as i32 as u32,
     ));
 
-    // observed: a 20-byte record {x, y, z, byte +0x694, word +0x70C, 0, 0, 0}.
+    // observed 0x80A1E534..4C: byte +0x694 at +0xC, the whole `[+0x70C]` word at
+    // +0x10, then three zero bytes at +0x14..16 (24-byte record).
     let state = platform::read_u32(this + 0x70C);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
     record[0] = platform::read_u32(this + 0xAC);
     record[1] = platform::read_u32(this + 0xB0);
     record[2] = platform::read_u32(this + 0xB4);
-    record[3] = ((platform::read_u8(this + 0x694) as u32) << 24) | (state >> 8);
-    record[4] = (state & 0xFF) << 24;
+    record[3] = (platform::read_u8(this + 0x694) as u32) << 24;
+    record[4] = state;
     call2(W133_FN_80022600, this as u32, record.as_mut_ptr() as u32);
 }
 
