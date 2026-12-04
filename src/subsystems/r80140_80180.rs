@@ -3217,6 +3217,39 @@ pub unsafe fn fn_8015a430(this: u32, flag: i32) -> u32 {
 }
 
 // ---------------------------------------------------------------------------
+// 0x8015A890 - run the sub-object update when both flags are set
+// ---------------------------------------------------------------------------
+
+/// Calls `0x80006EA0` on `this+0x70` when the two bytes at `this+0x290` and
+/// `this+0x291` are both non-zero, and always returns `1`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8015A890`; reached from the
+///   data word at `0x80327D5C`.
+/// - Address: `0x8015A890`, extent 64 bytes, ending at the `bclr 20,0` at
+///   `0x8015A8CC`; the next `stwu` function at `0x8015A8D0` follows.
+/// - Table: slot `9` of the run at `0x80327D38` (word at `0x80327D5C`).
+/// - Observed: `lbz r0,0x290(r3)` + `cmpi`/`bc 12,2` skip when zero;
+///   `lbz r0,0x291(r3)` does the same; `addi r3,r3,112` + `bl 0x80006EA0`
+///   run the sub-object update; `li r3,1` is the return value.
+///
+/// # Arguments
+/// * `this` - object with the two flags and the sub-object at `+0x70` (r3).
+///
+/// # Returns
+/// `1`, always.
+///
+/// # Confidence
+/// high - both byte tests, the `+0x70` receiver and the constant return are
+/// literal.
+pub unsafe fn fn_8015a890(this: u32) -> u32 {
+    if read_u8(this as usize + 0x290) != 0 && read_u8(this as usize + 0x291) != 0 {
+        platform::call1(0x8000_6EA0, this.wrapping_add(0x70));
+    }
+    1
+}
+
+// ---------------------------------------------------------------------------
 // 0x8015B290 - forward through the member dispatcher at object + 0x24
 // ---------------------------------------------------------------------------
 
@@ -3440,7 +3473,7 @@ pub unsafe fn fn_80167bd0(this: u32, flag: i32) -> u32 {
 /// - Observed: `bl 0x8016DD80`; `lhz r6,0x0C` and `lhz r5,0x0A` are compared
 ///   unsigned and `r6` becomes the smaller; `lwz r0,4` selects the arm:
 ///   `1` stores `0`, `0` stores `0xFF`, `2` stores
-///   `255 - (((r6 << 8) & 0xFF0000) - (r6 & 0xFFFF)) / r5`, and `3` stores
+///   `255 - (((r6 << 8) & 0x00FFFF00) - (r6 & 0xFFFF)) / r5`, and `3` stores
 ///   the quotient without the complement; other modes store nothing.
 ///
 /// # Arguments
@@ -3466,7 +3499,7 @@ pub unsafe fn fn_8016ac80(this: u32) {
         0 => write_u8(this as usize + 0x13, 0xFF),
         mode @ (2 | 3) => {
             let low16 = value & 0xFFFF;
-            let scaled = (value << 8) & 0x00FF_0000;
+            let scaled = (value << 8) & 0x00FF_FF00;
             let numerator = scaled.wrapping_sub(low16);
             let quotient = if low != 0 {
                 (numerator as i32) / (low as i32)
