@@ -1494,3 +1494,56 @@ listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
 - `0x800B7290`: the angle clamp is two-sided against the signed `+0x234` limit
   (`0x800B7354 cmp`, `0x800B7368`), applied with the angle's own sign
   (`0x800B7334..384`).
+
+### Lane AI: hud/framework/game_data, second pass (35 bodies, 3 fixed)
+
+- `0x800C8BB0`: the alternate path template starts at `0x802F1018`
+  (`0x800C8BE4/EC/F8`); the length word at `0x802F1014` was being copied.
+- `0x80107FC0`: the canvas is double-indirect - `lwz r7,r13-0x5200`, then
+  `0x80108008 lwz r8,0(r7)`, then `lhz 4/6(r8)`.
+- `0x80108420`: modes 1-4 are tail branches that leave `r3 = this` (only mode 0
+  sets `li r3,0` at `0x8010842C`), so they are `call1`, not `call0`.
+
+### Lane AJ: game/, second pass (36 bodies, 5 fixed + 1 reverted)
+
+- `0x80C56390`: the height ratio is `fmuls` then `fdivs` in `f32`, not `f64`.
+- `0x80127600`: the flag-`0xD` arm reads the `0x43` pose vector
+  (`0x801276E4 lfs 0x350(r5)`), not `0x79`.
+- `0x801107D0`: the `+0x822` guard is inverted and the position is built from
+  `this+0xAC/B0/B4` (`0x8011083C..58`), not from the player.
+- `0x8011BC30` / `0x8011BB30`: the payload is `2.0 + 0.5*height` /
+  `2.0 + 0.5*slope` (`0x8011BCD0..CF8`), and `0x8011BBB4 oris r0,r4,0x4`
+  sets `0x00040000`, not `4`.
+- **Reverted on review:** `0x80C509B0`. `0x80C50A6C cror 2,1,2` sets
+  **CR0.EQ** = (limit >= length); `0x80C50A74 rlwinm ...,3,31,31` extracts it,
+  and `rc` + `beq` skips the store when that bit is 0, so the store runs when
+  `length <= limit` (the original body). The lane's `!(length <= limit)` was
+  wrong.
+
+### Lane AK: world_map misc, third pass (31 bodies, 2 fixed)
+
+- `0x807A0D80`: the effect id is the `lha` halfword at `0x8081BE6C`
+  (`0x2C(r8)`), i.e. 25, not the word `0x00190000`.
+- `0x8075F270`: the mode 0/8 arm subtracts `0x807CED0C` = 1.0
+  (`0x8075F42C lfs 0x24(r31)`), not the separate 100.0 constant.
+
+### Lane AL: ui/menu.rs, final (5 bodies, 1 fixed)
+
+- `0x80173920`: the `0x801742E0` record base is `[this+0x20]`
+  (`0x80173950 lwz r3,0x20(r3)`), the twin of the earlier `0x80173880` fix.
+
+### Lane AN: resource/bres.rs, second pass (40 bodies, 6 fixed)
+
+- `0x8023C610`, `0x8023C6F0`, `0x8023CB00`, `0x8023CB30`, `0x8023D5B0`,
+  `0x8023DDD0`: every non-sync GX emit arm writes the FIFO byte `0x40`, then
+  the block address, then the selected size (`0x8023C678/680/684`,
+  `0x8023C744/748/74C`, `0x8023CB1C/24/28`, `0x8023CB4C/54/58`,
+  `0x8023D5D4/D8/DC`, `0x8023DE2C..98`). The bodies wrote only the size.
+  FIFO writes are not compared by the lockstep checker; these need a visual or
+  trace check on a build host.
+
+### Lane AP: menus, fourth pass (34 bodies, 1 fixed)
+
+- `0x8063CD50`: `0x8063CDB8 lwz 0x244`, `0x8063CDBC add`, `0x8063CDC0
+  lwz 0x6EC` - the pane record is loaded from that table slot and then
+  dereferenced again before writing `+0xBB`.
