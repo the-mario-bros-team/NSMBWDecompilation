@@ -3797,7 +3797,7 @@ pub unsafe fn arc_heap_current(address: u32) -> u32 {
 ///
 /// # Safety
 /// `block` must come from the same archive heap; the heap's free slot must be
-/// valid and the hook (when installed) must accept a two-word context.
+/// valid and the hook (when installed) must accept a three-word context.
 ///
 /// # Confidence
 /// high - explicit branch, hook layout and virtual call.
@@ -3813,7 +3813,11 @@ pub unsafe fn arc_heap_free(block: u32, heap: usize) {
     if target != 0 {
         let hook = platform::read_u32(G_ARC_FREE_HOOK) as usize;
         if hook != 0 {
-            let context = crate::platform::GuestLocal::new( [platform::read_u32(G_ARC_FREE_HOOK_ARG), block]);
+            let context = crate::platform::GuestLocal::new( [
+                platform::read_u32(G_ARC_FREE_HOOK_ARG),
+                block,
+                target as u32,
+            ]);
             platform::call1(hook, context.as_ptr() as u32);
         }
         let free = platform::read_u32(platform::read_u32(target) as usize + ARC_HEAP_FREE_SLOT);
@@ -16489,7 +16493,7 @@ pub unsafe fn fn_80269e10(this: usize, limit: i32) -> u32 {
     if platform::read_u32(this + 0x0C) == 0 {
         return 0;
     }
-    if platform::read_u32(this + 0x0C) > platform::read_u32(this) {
+    if platform::read_i32(this) < platform::read_i32(this + 0x0C) {
         return 1;
     }
     let head = this + 0x04;
@@ -21355,14 +21359,15 @@ unsafe fn ensure_stream_list_ready_80260000() {
 /// Linear interpolation over a `(cursor, duration)` pair.
 ///
 /// Host-side helper for the repeated ramp expression. `// observed:` the
-/// export always compares the two words as signed integers and clamps through
-/// the *unsigned* conversion, which is why both operands are cast here.
+/// export always compares the two words as signed integers and converts them
+/// with the `xoris`/`2^52 + 2^31` signed idiom, so both operands are cast
+/// through `i32` before the `f32` conversion.
 ///
 /// # Safety
 /// None; pure arithmetic over the supplied words.
 unsafe fn ramp_80260000(low: f32, high: f32, cursor: u32, duration: u32) -> f32 {
     if (cursor as i32) < (duration as i32) {
-        low + ((cursor as f32) * (high - low)) / (duration as f32)
+        low + (((cursor as i32) as f32) * (high - low)) / ((duration as i32) as f32)
     } else {
         high
     }
@@ -21672,7 +21677,7 @@ pub unsafe fn fn_802610c0(mut value: f64, this: usize, count: i32) {
     let current = if (cursor as i32) < (duration as i32) {
         let low = platform::read_f32(this + 0x1C);
         let high = platform::read_f32(this + 0x20);
-        low + ((cursor as f32) * (high - low)) / (duration as f32)
+        low + (((cursor as i32) as f32) * (high - low)) / ((duration as i32) as f32)
     } else {
         platform::read_f32(this + 0x20)
     };
@@ -21764,7 +21769,7 @@ pub unsafe fn fn_80261b20(this: usize) {
     let current = if (cursor as i32) < (duration as i32) {
         let low = platform::read_f32(this + 0x3C);
         let high = platform::read_f32(this + 0x40);
-        low + ((cursor as f32) * (high - low)) / (duration as f32)
+        low + (((cursor as i32) as f32) * (high - low)) / ((duration as i32) as f32)
     } else {
         platform::read_f32(this + 0x40)
     };
@@ -21815,7 +21820,8 @@ pub unsafe fn fn_80261bf0() {
         if (cursor as i32) < (duration as i32) {
             let low = platform::read_f32(SOUND_TICK_LOW_80260000);
             let high = platform::read_f32(SOUND_TICK_HIGH_80260000);
-            value = low + ((cursor as f32) * (high - low)) / (duration as f32);
+            value = low
+                + (((cursor as i32) as f32) * (high - low)) / ((duration as i32) as f32);
         }
         if value == lower {
             platform::write_u8(SOUND_TICK_DONE_80260000, 1);
@@ -22090,7 +22096,7 @@ pub unsafe fn fn_80266250(this: usize, duration: u32) {
     );
     platform::write_f32(this + 0x64, second);
     platform::write_u32(this + 0x68, platform::read_u32(SDA2_SOUND_FLOAT_4834));
-    platform::write_u32(this + 0x6C, ((duration as f32) * first) as i32 as u32);
+    platform::write_u32(this + 0x6C, (((duration as i32) as f32) * first) as i32 as u32);
     platform::write_u32(this + 0x70, 0);
     platform::write_u8(this + 0x98, 0);
     let owner = platform::read_u32(this + 0x10);
@@ -22143,7 +22149,7 @@ pub unsafe fn fn_80266440(this: usize, mode: i32, duration: u32) {
                 platform::read_u32(this + 0x7C),
             );
             let ceiling = platform::read_f32(SDA2_SOUND_FLOAT_4838);
-            let mut ticks = ((duration as f32) * (ceiling - value)) as i32;
+            let mut ticks = (((duration as i32) as f32) * (ceiling - value)) as i32;
             if ticks < 1 {
                 ticks = 1;
             }
@@ -22167,7 +22173,7 @@ pub unsafe fn fn_80266440(this: usize, mode: i32, duration: u32) {
             platform::read_u32(this + 0x80),
             platform::read_u32(this + 0x7C),
         );
-        let mut ticks = ((duration as f32) * value) as i32;
+        let mut ticks = (((duration as i32) as f32) * value) as i32;
         if ticks < 1 {
             ticks = 1;
         }
@@ -22233,7 +22239,10 @@ pub unsafe fn fn_802666c0(this: usize, duration: u32) {
     );
     platform::write_f32(this + 0x64, final_value);
     platform::write_u32(this + 0x68, platform::read_u32(SDA2_SOUND_FLOAT_4838));
-    platform::write_u32(this + 0x6C, ((duration as f32) * (ceiling - first)) as i32 as u32);
+    platform::write_u32(
+        this + 0x6C,
+        (((duration as i32) as f32) * (ceiling - first)) as i32 as u32,
+    );
     platform::write_u32(this + 0x70, 0);
 }
 
@@ -22559,12 +22568,12 @@ pub unsafe fn fn_80269740(this: usize, count: u32) {
             return;
         }
         let value = platform::read_f32(this + 0x04)
-            - platform::read_f32(this + 0x0C) * (count as f32);
+            - platform::read_f32(this + 0x0C) * ((count as i32) as f32);
         platform::write_u32(this + 0x04, value as i32 as u32);
         return;
     }
-    let value =
-        platform::read_f32(this + 0x04) - platform::read_f32(this + 0x08) * (count as f32);
+    let value = platform::read_f32(this + 0x04)
+        - platform::read_f32(this + 0x08) * ((count as i32) as f32);
     let floor = platform::read_u16(
         SOUND_CURVE_TABLE_802FA460 + platform::read_u8(this + 0x14) as usize * 2,
     ) as i16 as f32;
@@ -23283,7 +23292,7 @@ pub unsafe fn fn_8026dba0(this: usize, mut amount: u32) {
         platform::write_u32(this + 0x10, end);
         amount = amount.wrapping_sub(end.wrapping_sub(position));
     }
-    let increment = platform::read_f32(this + 0x04) * (amount as f32)
+    let increment = platform::read_f32(this + 0x04) * ((amount as i32) as f32)
         / platform::read_f32(SDA2_CLOCK_SCALE_46D8);
     let value = platform::read_f32(this + 0x14) + increment;
     platform::write_f32(this + 0x14, value - (value as i32 as f32));
@@ -23795,18 +23804,26 @@ pub unsafe fn fn_802b4ee0(x: f64, points: usize, count: i32) -> f64 {
             return platform::read_f32(high_point + 0x04) as f64;
         }
         let t = (x - platform::read_f32(low_point) as f64) as f32;
-        let inv = platform::read_f32(SDA2_802B4EE0_INV)
-            / (platform::read_f32(high_point) - platform::read_f32(low_point));
-        let t2 = inv * t * t;
-        let t3 = t * t2 * inv;
-        let three = platform::read_f32(SDA2_802B4EE0_THREE) * t2 * inv;
+        let one = platform::read_f32(SDA2_802B4EE0_INV);
         let two = platform::read_f32(SDA2_802B4EE0_TWO);
+        let three = platform::read_f32(SDA2_802B4EE0_THREE);
         let neg_two = platform::read_f32(SDA2_802B4EE0_NEG_TWO);
-        (platform::read_f32(high_point + 0x08) * (t3 - t2)
-            + platform::read_f32(low_point + 0x08) * (t + (t3 - two * t2))
-            + platform::read_f32(low_point + 0x04)
-                * (platform::read_f32(SDA2_802B4EE0_INV) + (two * t3 * inv - three))
-            + platform::read_f32(high_point + 0x04) * (neg_two * t3 * inv + three)) as f64
+        let inv = one / (platform::read_f32(high_point) - platform::read_f32(low_point));
+        // observed: the listing evaluates every product in this order.
+        let t_sq = t * t;
+        let inv_t_sq = inv * t_sq;
+        let inv2_t_sq = inv_t_sq * inv;
+        let inv2_t_cu = t * inv2_t_sq;
+        let inv3_t_cu = inv2_t_cu * inv;
+        let high_tan = platform::read_f32(high_point + 0x08);
+        let low_tan = platform::read_f32(low_point + 0x08);
+        let high_y = platform::read_f32(high_point + 0x04);
+        let low_y = platform::read_f32(low_point + 0x04);
+        let tangent_term = high_tan * (inv2_t_cu - inv_t_sq);
+        let low_tan_term = low_tan * (t + (inv2_t_cu - two * inv_t_sq));
+        let low_y_term = low_y * (one + (two * inv3_t_cu - three * inv2_t_sq));
+        let high_y_term = high_y * (neg_two * inv3_t_cu + three * inv2_t_sq);
+        (tangent_term + (low_tan_term + (low_y_term + high_y_term))) as f64
     } else {
         platform::read_f32(points + ((count * 3 - 2) * 4) as usize) as f64
     }
