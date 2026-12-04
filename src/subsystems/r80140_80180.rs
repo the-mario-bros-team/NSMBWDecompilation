@@ -75,7 +75,9 @@
 //! `# Original (untabled)` block, their `fn_<address>` names and no ledger row,
 //! `generated.rs` adapter or `#[no_mangle]` symbol. Lane P32 staged the `l09`
 //! leaf slice: one four-byte `blr` leaf at `0x8014ABF0`
-//! (`work/phase15/lane-P32.md`).
+//! (`work/phase15/lane-P32.md`). Lane P48 adds the `r14` unreferenced starts in
+//! this range: `0x8017E0C0` and the two empty leaves `0x80172DD0`/`0x8017391C`
+//! (`work/phase15/lane-P48.md`).
 
 use crate::platform::{
     self, read_u8, read_u16, read_u32, write_u8, write_u16, write_u32, GuestLocal,
@@ -2927,4 +2929,158 @@ pub unsafe fn fn_8016c3f0() {}
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
 pub unsafe fn fn_80171ab0() {}
+
+// ===========================================================================
+// Lane P48 - `work/phase15/refslices/r14.tsv` unreferenced starts in
+// `0x8017xxxx` (three of the slice's twenty-eight starts fall in this lane)
+// ===========================================================================
+//
+// These starts have no `functions.tsv` row and no data word in `main.dol`
+// points at them. Each was re-read from `work/dol/main.elf`; the tables below
+// therefore say "unreferenced by data" instead of naming a pointer site.
+
+// ---------------------------------------------------------------------------
+// 0x8017E0C0 - five-argument text/record lookup with a 4-byte code buffer
+// ---------------------------------------------------------------------------
+
+/// Looks up two keys, appends either a 32-bit code or the `0x8033B07C`
+/// separator, then returns the matched record index and optionally its value.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8017E0C0`.
+/// - Address: `0x8017E0C0`, extent `328` bytes, ending at the `bclr 20,0` at
+///   `0x8017E204`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   slice `r14`.
+/// - Observed: `0x8019FA00(this,arg4)` and `0x8019FEA0(this,arg4)` gate the
+///   body (`-1`/zero skip it); with `arg5 == 0` it calls
+///   `0x8017DFE0(this,arg6)`; otherwise it builds the bytes
+///   `[arg5>>16, arg5>>8, arg5, arg5>>24, 0]` at `r1+8`, repeats the
+///   `0x8019FA00`/`0x8019FEA0` pair on that buffer, calls
+///   `0x8019FA00(this,arg6)` and `0x8019FEA0(this,0x8033B07C)`; the common
+///   tail calls `0x8019FEA0(this,0x8033B07C)`, then for a non-`-1` index
+///   `0x8019F9B0(this,index,r1+0x10)`, `0x8019FE50(r1+0x10)`,
+///   `0x8019FE80(r1+0x10)` (stored through `arg7` when non-zero) and
+///   `0x8019FE90(r1+0x10)`; the `-1` path returns `0`.
+///
+/// # Arguments
+/// * `this` - object the two lookup helpers walk (r3).
+/// * `arg4` - first key passed to both helpers (r4).
+/// * `arg5` - 32-bit code; zero selects the `arg6` key path (r5).
+/// * `arg6` - second key (r6).
+/// * `arg7` - optional out-pointer for the `0x8019FE80` value (r7).
+///
+/// # Returns
+/// The matched index from `0x8019F9B0`'s record when one exists, else `0`.
+///
+/// # Safety
+/// `arg7` must be writable when non-zero; the lookup helpers require the
+/// object layout they normally walk.
+///
+/// # Confidence
+/// medium - every branch, byte extraction, call and stack offset is literal;
+/// the meaning of the two keys and of the `0x8033B07C` separator is inferred.
+pub unsafe fn fn_8017e0c0(
+    this: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+    arg7: u32,
+) -> u32 {
+    let mut found = u32::MAX;
+    if platform::call2(0x8019_FA00, this, arg4) != u32::MAX
+        && platform::call2(0x8019_FEA0, this, arg4) != 0
+    {
+        if arg5 == 0 {
+            found = platform::call2(0x8017_DFE0, this, arg6);
+        } else {
+            let text = GuestLocal::at_frame(
+                8,
+                [
+                    (arg5 >> 16) as u8,
+                    (arg5 >> 8) as u8,
+                    arg5 as u8,
+                    (arg5 >> 24) as u8,
+                    0,
+                ],
+            );
+            let text_ptr = text.as_ptr() as u32;
+            if platform::call2(0x8019_FA00, this, text_ptr) != u32::MAX
+                && platform::call2(0x8019_FEA0, this, text_ptr) != 0
+            {
+                found = platform::call2(0x8019_FA00, this, arg6);
+                platform::call2(0x8019_FEA0, this, 0x8033_B07C);
+            }
+        }
+        platform::call2(0x8019_FEA0, this, 0x8033_B07C);
+    }
+    if found == u32::MAX {
+        return 0;
+    }
+    let record = GuestLocal::at_frame_unwritten(0x10, [0u8; 0x30]);
+    let record_ptr = record.as_ptr() as u32;
+    platform::call3(0x8019_F9B0, this, found, record_ptr);
+    let value = platform::call1(0x8019_FE50, record_ptr);
+    if arg7 != 0 {
+        let extra = platform::call1(0x8019_FE80, record_ptr);
+        write_u32(arg7 as usize, extra);
+    }
+    platform::call1(0x8019_FE90, record_ptr);
+    value
+}
+
+// ---------------------------------------------------------------------------
+// 0x80172DD0 - empty leaf between a tail branch and zero padding
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80172DD0`.
+/// - Address: `0x80172DD0`, extent `4` bytes, the single `blr` at
+///   `0x80172DD0`; the preceding word is the tail branch `b 0x80172BE0` at
+///   `0x80172DCC` and the following word is zero.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   slice `r14`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and both neighbours are a
+/// terminator or zero.
+pub unsafe fn fn_80172dd0() {}
+
+// ---------------------------------------------------------------------------
+// 0x8017391C - empty leaf after a tail-call thunk, before a `stwu` prologue
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8017391C`.
+/// - Address: `0x8017391C`, extent `4` bytes, the single `blr` at
+///   `0x8017391C`; the preceding word is the tail branch `b 0x801E14E0` at
+///   `0x80173918` and the following word opens the `stwu r1,-0x10(r1)`
+///   function at `0x80173920`.
+/// - Table: none - unreferenced by data (no word in `main.dol` names it);
+///   slice `r14`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the word before it is an
+/// unconditional tail branch, and a new prologue follows.
+pub unsafe fn fn_8017391c() {}
 
