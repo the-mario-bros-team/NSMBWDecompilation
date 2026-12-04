@@ -13024,7 +13024,7 @@ pub unsafe fn fn_80193ff0(message: usize, command: usize) {
 /// per-record factor at `+0x24`, scales by the constant at `0x802F5F70`, and
 /// stores the 16-bit high and low halves at window `+0xCE`/`+0xD0`. The five
 /// following halfwords are cleared and the window flags at `+0x1C` are updated
-/// (`& 0xFFFFBFFF | 0x00010001`, clearing bit 14).
+/// (`& 0xFFFDFFFF | 0x00010001`, clearing bit 17).
 ///
 /// # Original
 /// - Ghidra: `FUN_801938C0` at `0x801938C0` (156 bytes)
@@ -13065,7 +13065,7 @@ pub unsafe fn fn_801938c0(record: usize) {
     write_u16(window + 0xDA, 0);
     write_u32(
         window + 0x1C,
-        (read_u32(window + 0x1C) & 0xFFFF_BFFF) | 0x0001_0001,
+        (read_u32(window + 0x1C) & 0xFFFD_FFFF) | 0x0001_0001,
     );
 }
 
