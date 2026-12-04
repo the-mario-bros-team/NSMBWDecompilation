@@ -982,9 +982,12 @@ pub unsafe fn fn_80c23b60(manager: usize) -> u32 {
             let delta = (platform::read_f32(other + 0xAC)
                 - platform::read_f32(manager + 0xAC)) as f64;
             if platform::read_i32(manager + 0x76C) == 0 {
+                // observed 0x80C23C18..0x80C23C34: f29/f30 are `fmr` copies of f28
+                // (0x80C23BB4/BC/C0/C4), so this path is only reached with
+                // delta < fixed and always branches to 0x80C23C38; the
+                // "delta >= fixed && best_delta >= fixed" store does not exist.
                 if best == 0
                     || (fixed <= delta && best_delta < fixed)
-                    || (fixed <= delta && fixed <= best_delta && delta < best_delta)
                     || (delta < fixed && best_delta < fixed && delta < best_delta)
                 {
                     best = other;

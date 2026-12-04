@@ -15258,7 +15258,8 @@ pub unsafe fn fn_8024b610(base: usize) {
 /// id's width is only proven by the `char` store, so it is treated as `u8`.
 pub unsafe fn fn_8024b6b0(record: usize) {
     if read_u32(record) != 0 {
-        let channel = call0_ret(0x8023_d100) as u8;
+        // observed 0x8024B6C8: `bl 0x8023d100` with r3 still the entry record.
+        let channel = call1(0x8023_d100, record as u32) as u8;
         let latch = read_u32(sda(-0x49b8));
         if latch & 1 == 0 || read_u8(sda(-0x49b4)) != channel {
             write_u8(sda(-0x49b4), channel);
@@ -31060,10 +31061,11 @@ pub unsafe fn fn_80246900(_param_1: u32, _param_2: u32, src: usize, entries: u32
 /// medium - the loop, the offsets and both callees are literal; the "entry
 /// offset word" role is `// inferred:` from the identical pattern in
 /// `0x80241690`.
-pub unsafe fn fn_80245970(_arg0: u32, _arg1: u32) {
+pub unsafe fn fn_80245970(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let model = pair as u32 as usize;
     let context = (pair >> 32) as u32 as usize;
+    let mut resolved = 0u32;
     let limit = read_u16(read_u32(context + 0x2c) as usize + 0x32);
     for index in 0..limit as u32 {
         let section = read_u32(context + 0x2c) as usize;
@@ -31085,11 +31087,14 @@ pub unsafe fn fn_80245970(_arg0: u32, _arg1: u32) {
             .wrapping_sub(4);
         let found = call2(0x8023_b7b0, model as u32, key.as_mut_ptr() as u32);
         if found != 0 {
+            // observed 0x80245A1C: `li r30,1` in the resolved arm only.
+            resolved = 1;
             let slot = read_u32(found as usize + 0xc) as usize;
             write_u16(read_u32(context + 0x14) as usize + slot * 2, index as u16);
         }
     }
     call3(0x8024_9c60, context as u32, 4, 1);
+    resolved
 }
 
 /// Same entry-index pass as [`fn_80245970`], for the `0x22`-entry records.
@@ -31118,10 +31123,11 @@ pub unsafe fn fn_80245970(_arg0: u32, _arg1: u32) {
 /// # Confidence
 /// medium - identical to `0x80245970` except for the count offset, which is
 /// literal.
-pub unsafe fn fn_80246f70(_arg0: u32, _arg1: u32) {
+pub unsafe fn fn_80246f70(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let model = pair as u32 as usize;
     let context = (pair >> 32) as u32 as usize;
+    let mut resolved = 0u32;
     let limit = read_u16(read_u32(context + 0x2c) as usize + 0x22);
     for index in 0..limit as u32 {
         let section = read_u32(context + 0x2c) as usize;
@@ -31143,11 +31149,14 @@ pub unsafe fn fn_80246f70(_arg0: u32, _arg1: u32) {
             .wrapping_sub(4);
         let found = call2(0x8023_b7b0, model as u32, key.as_mut_ptr() as u32);
         if found != 0 {
+            // observed 0x8024701C: `li r30,1` in the resolved arm only.
+            resolved = 1;
             let slot = read_u32(found as usize + 0xc) as usize;
             write_u16(read_u32(context + 0x14) as usize + slot * 2, index as u16);
         }
     }
     call3(0x8024_9c60, context as u32, 4, 1);
+    resolved
 }
 
 /// Programs one GX texture object per set bit of a texture/material record.

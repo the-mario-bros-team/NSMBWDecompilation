@@ -1511,7 +1511,9 @@ const DVD_LOW_CONTEXT: usize = 0x8039_5BE0;
 /// Stride of one [`DVD_LOW_CONTEXT`] record in bytes.
 const DVD_LOW_CONTEXT_STRIDE: usize = 0x20;
 /// `0xFEEBDAED`: sentinel that marks an initialised context record.
-const DVD_LOW_CONTEXT_MAGIC: u32 = 0xFEEB_DAED;
+// observed 0x801D1370 `lis r3,0xfeec` + 0x801D1380 `addi r3,r3,-9491` = 0xFEECDAED,
+// and the check at 0x801D2FB0/2FB4 (`addis 0x115` + `cmpli 0xDAED`) matches.
+const DVD_LOW_CONTEXT_MAGIC: u32 = 0xFEEC_DAED;
 /// Number of contexts and command buffers in the low-level ring.
 const DVD_LOW_RING_LEN: u32 = 4;
 /// Size of one low-level command buffer in bytes.
@@ -2986,7 +2988,9 @@ pub unsafe fn fn_801cced0() {
             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
             let callback = platform::read_u32(state + 0x28);
             if callback != 0 {
-                platform::call1(callback as usize, 0xFFFF_FFFC);
+                // observed 0x801CCF0C/28/30: r4 = the live state descriptor at the
+                // `bcctr`, so the callback is (result, state).
+                platform::call2(callback as usize, 0xFFFF_FFFC, state as u32);
             }
             platform::call0(DVD_STATE_RESTART);
         }
@@ -3055,7 +3059,8 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
         platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
         let callback = platform::read_u32(state + 0x28);
         if callback != 0 {
-            platform::call1(callback as usize, 0xFFFF_FFFF);
+            // observed 0x801CDA78/94/98: r4 = the popped state descriptor at the `bcctr`.
+            platform::call2(callback as usize, 0xFFFF_FFFF, state as u32);
         }
         dvd_state_dispatch_801cda10();
         return;
@@ -12732,7 +12737,9 @@ pub unsafe fn fn_801c7340(this: usize) -> u32 {
 /// medium - the store is literal; the register block's role is not proven
 /// (the same SDA slot is used by the adjacent SI-band routines).
 pub unsafe fn fn_801ca640() {
-    let base = platform::read_u32(sda2(-0x4DEC)) as usize;
+    // observed 0x801CA640: `lwz r3,-0x4DEC(r13)` - the slot is in the r13 block
+    // (0x8042A894), not the r2 SDA2 block.
+    let base = platform::read_u32(SDA_BASE - 0x4DEC) as usize;
     platform::write_u16(base + 4, 4);
 }
 
@@ -20603,8 +20610,10 @@ pub unsafe fn fn_801c6610(a: f32, b: f32, this: usize, mut mode: u32) {
     if b <= low || high <= b {
         mode = 0;
     }
+    // observed 0x801C6660..0x801C6674: f3 = (1-b)/(b*a) goes to +0x20 and f4 = 0.0
+    // to +0x24 (f5 = 1.0 goes to +0x1C). Modes 2 and 3 match as written.
     let (f1, f2) = if mode == 1 {
-        (low, (high - b) / (b * a))
+        ((high - b) / (b * a), low)
     } else if mode == 2 {
         let d = sda_f32(-0x4E94) * (high - b);
         (d / (b * a), d / (a * (b * a)))

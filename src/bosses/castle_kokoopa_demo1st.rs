@@ -839,7 +839,9 @@ pub unsafe fn fn_8066dcf0(actor: usize) {
     let clock = call0_f32(0x800B_30C0) as f64;
     let first = platform::read_u32(actor + 0x448) as usize;
     let origin = platform::read_f32(first + 0xAC) as f64;
-    let value = (clock - origin) as i32;
+    // observed 0x8066DD5C `fsubs f0,f1,f0` then 0x8066DD6C `fctiwz`: the difference is
+    // rounded to single before the truncation.
+    let value = (clock as f32 - origin as f32) as i32;
 
     let index = platform::read_u32(actor + 0x3E0) as usize;
     // observed: the original indexes its seven-word stack array without a
