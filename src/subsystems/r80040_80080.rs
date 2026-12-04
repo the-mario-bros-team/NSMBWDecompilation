@@ -4115,10 +4115,10 @@ pub unsafe fn fn_8007e520(this: u32) {
             let node_y = read_f32(node + 0x0C);
             let width = read_f32(node + 0x14);
             let height = read_f32(node + 0x18);
-            let cell_x = (((origin_x + read_u16(record + 2) as i32) << 4) & 0x0FFF_FFFF) as i32
-                as f32;
-            let cell_y = (((origin_y - read_u16(record + 4) as i32) << 4) & 0x0FFF_FFFF) as i32
-                as f32;
+            let shifted_x = ((origin_x + read_u16(record + 2) as i32) as u32) << 4;
+            let shifted_y = ((origin_y - read_u16(record + 4) as i32) as u32) << 4;
+            let cell_x = (shifted_x & 0xFFFF_FFF0) as i32 as f32;
+            let cell_y = (shifted_y & 0xFFFF_FFF0) as i32 as f32;
             let x = node_x + cell_x;
             let y = node_y + cell_y;
 

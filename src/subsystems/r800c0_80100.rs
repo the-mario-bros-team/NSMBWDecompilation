@@ -23,6 +23,13 @@
 //! the first word is `stwu r1`), and the addresses already staged by P9 or by
 //! the neighbouring `r80080_800c0` lane are not repeated here.
 //!
+//! Lane P75 appended twelve unreferenced starts from
+//! `work/phase15/v2/v05.tsv` (`0x800C5080..0x800D8960`): standard-prologue
+//! bodies and one empty leaf, each reached by no data word. The skipped starts
+//! are interior labels or jump-table arms immediately after a branch, or
+//! larger state machines that could not be settled safely; they are listed in
+//! `work/phase15/lane-P75.md`.
+//!
 //! Slice `work/phase15/v2/v06.tsv` adds 28 unreferenced `.text` starts
 //! (`0x800D8D30..0x800EB5BC`). Lane P76 wrote the 15 verified bodies after the
 //! P23 block: seven prologue bodies and eight four-byte `blr` leaves. The
@@ -4593,7 +4600,7 @@ pub unsafe fn fn_800d0a70(this: u32) {
 ///   loops `i = 0..3`, skipping `0x800610E0(i) == 0`. For each live slot it
 ///   takes `record = [0x8042A028][i]`'s `+0x04`, the table entry
 ///   `[0x80328D58 + index*4]`, and when `record+0x55` is non-zero calls
-///   `0x802BC9A0(record+0x04 indexed table, entry+0x04, arg, f1=entry+0x00)`.
+///   `0x802BC9A0([0x80377C88 + record[4]*4], entry[1], arg, f1 = entry[0])`.
 ///   When bit 0 of `flags` is set it copies five floats from
 ///   `[0x80328D38 + index*4]` to `+0x14..+0x24` and multiplies `+0x18` by
 ///   `2.0`; `+0x38` becomes `1` and `+0x39` becomes `0xFF`.
@@ -4618,9 +4625,9 @@ pub unsafe fn fn_800d8960(this: u32, index: u32, flags: u32, arg: u32) {
             if platform::call1(0x8006_10E0, slot) != 0 {
                 let base = platform::read_u32(0x8042_A028);
                 let record = platform::read_u32(base.wrapping_add(offset).wrapping_add(4) as usize);
-                let object = platform::read_u32(record as usize + 0x04);
                 let present = platform::read_u8(record as usize + 0x55);
                 if present != 0 {
+                    let object = platform::read_u32(record as usize + 0x04);
                     let table = platform::read_u32(0x8037_7C88u32.wrapping_add(object.wrapping_mul(4)) as usize);
                     let call = crate::platform::guest_fn!(0x802B_C9A0usize, fn(u32, u32, u32, f32));
                     call(
