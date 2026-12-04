@@ -3550,3 +3550,600 @@ pub unsafe fn fn_800425c8() {}
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
 pub unsafe fn fn_80045378() {}
+
+// ---------------------------------------------------------------------------
+// Lane P72 (v02) - unreferenced `.text` starts in 0x80045xxx..0x8007Exxx
+// ---------------------------------------------------------------------------
+//
+// Slice `work/phase15/v2/v02.tsv` holds 28 prologue-shaped starts that no data
+// word names. Ten are single-word `blr` leaves whose preceding word is the
+// neighbouring thunk's unconditional tail branch (`b 0x80056370` or one of its
+// siblings); they pass the entry test and are written as empty leaves below,
+// exactly like lane P71's three `0x800425xx`/`0x80045378` starts. The other 14
+// `blr` words in the slice are interior return sites: their preceding word is
+// a *conditional* branch (`bc ...`) that falls through onto the `blr`, or (in
+// one case) the `blr` is the epilogue of `0x8007D930`. Those are not function
+// starts and are skipped (see `work/phase15/lane-P72.md`). The three `stwu`
+// starts in the slice are transcribed at the end; the fourth, `0x8007D930`
+// (0x7B0 bytes, six-way switch with four unrolled 16-cell loops), is deferred
+// as too large to settle safely.
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80045D78`.
+/// - Address: `0x80045D78`, extent `4` bytes (end `0x80045D7C`), the single
+///   word `blr` at `0x80045D78`; the preceding word is the neighbouring thunk's
+///   tail `b 0x80056370` at `0x80045D74` and the following word is zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan, `work/phase15/scan-text.mjs`).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_80045d78() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80045DD8`.
+/// - Address: `0x80045DD8`, extent `4` bytes (end `0x80045DDC`), the single
+///   word `blr` at `0x80045DD8`; the preceding word is the neighbouring thunk's
+///   tail `b 0x80056370` at `0x80045DD4` and the following word is zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_80045dd8() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80045E6C`.
+/// - Address: `0x80045E6C`, extent `4` bytes (end `0x80045E70`), the single
+///   word `blr` at `0x80045E6C`; the preceding word is the neighbouring thunk's
+///   tail `b 0x80056370` at `0x80045E68`; the next word starts another
+///   untabled leaf at `0x80045E70` (`lfs r1,0xC8(r3)`).
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the preceding word is a tail
+/// branch and the next word is the following body.
+pub unsafe fn fn_80045e6c() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80047D74`.
+/// - Address: `0x80047D74`, extent `4` bytes (end `0x80047D78`), the single
+///   word `blr` at `0x80047D74`; the preceding word is the tail
+///   `b 0x80056CB0` at `0x80047D70` and the following two words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_80047d74() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80047F04`.
+/// - Address: `0x80047F04`, extent `4` bytes (end `0x80047F08`), the single
+///   word `blr` at `0x80047F04`; the preceding word is the forward branch
+///   `b 0x80047F10` at `0x80047F00` and the following two words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// branch and zero padding.
+pub unsafe fn fn_80047f04() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8004AA78`.
+/// - Address: `0x8004AA78`, extent `4` bytes (end `0x8004AA7C`), the single
+///   word `blr` at `0x8004AA78`; the preceding word is the tail
+///   `b 0x80056C70` at `0x8004AA74` and the following word is zero before the
+///   `stwu` body at `0x8004AA80`.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_8004aa78() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800582E4`.
+/// - Address: `0x800582E4`, extent `4` bytes (end `0x800582E8`), the single
+///   word `blr` at `0x800582E4`; the preceding word is the tail
+///   `b 0x802BC980` at `0x800582E0` and the following two words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_800582e4() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8005E768`.
+/// - Address: `0x8005E768`, extent `4` bytes (end `0x8005E76C`), the single
+///   word `blr` at `0x8005E768`; the preceding word is the tail
+///   `b 0x8005E580` at `0x8005E764` and the following word is zero before the
+///   `b 0x8005E580` body at `0x8005E770`.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_8005e768() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8005E8A8`.
+/// - Address: `0x8005E8A8`, extent `4` bytes (end `0x8005E8AC`), the single
+///   word `blr` at `0x8005E8A8`; the preceding word is the tail
+///   `b 0x8005E4F0` at `0x8005E8A4` and the following word is zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_8005e8a8() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80060718`.
+/// - Address: `0x80060718`, extent `4` bytes (end `0x8006071C`), the single
+///   word `blr` at `0x80060718`; the preceding word is the tail
+///   `b 0x8019BC50` at `0x80060714` and the following word is zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_80060718() {}
+
+/// Breaks a stack of live players' multi-player boxes: emits the
+/// `Wm_en_burst_s` effect at `position + offset`, bumps the respawn state and
+/// reports a notice through one of the two `0x800E20A0`/`0x800E23C0` spawners.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800656C0`.
+/// - Address: `0x800656C0`, extent `0x154` bytes (end `0x80065814`), ending at
+///   the `bclr 20,0` at `0x80065810`; zero padding follows.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: `stwu r1,-0x40`; saves `r27..r31`; copies `this+0xAC..0xB4` and
+///   `this+0xD0..0xD8` into two stack triples; stores byte `1` at `this+0x390`;
+///   loops `i < *(0x80429CA0)` (signed), each turn resolving `0x8005F900(i)`,
+///   then `*(actor+0x2A78)` through `0x80162D00`, and calling
+///   `0x8012E510(actor,this)` when the result is `this`; sums the two triples
+///   and calls `0x8016C890(0x80309F5C,0,&sum,0,0)` (`0x80309F5C` is
+///   `"Wm_en_burst_s"`), then `0x80064D10(this,1)`; when `r5 == 0`, calls
+///   `0x800E20A0` for a non-negative `extsb r4` or `0x800E23C0` for a negative
+///   one with `(*(0x8042A050), this, 1, kind, f1, f2)`, where `f1`/`f2` are the
+///   floats at `0x8042CC88`/`0x8042CC8C`.
+///
+/// # Arguments
+/// * `this` - breaking block (`r3`); uses `+0xAC..+0xB4`, `+0xD0..+0xD8` and
+///   `+0x390`.
+/// * `kind` - signed byte sign-extended into `r6` of the notice spawner (`r4`).
+/// * `gate` - when non-zero the notice spawner is skipped (`r5`).
+///
+/// # Returns
+/// Nothing; the body only writes state and calls out.
+///
+/// # Side effects
+/// One effect emit, one respawn-state bump and one notice spawn.
+///
+/// # Safety
+/// `this` must be live; the player count and owner globals must be current.
+///
+/// # Confidence
+/// medium - every offset, call target and branch is literal; the actor/effect
+/// roles come from the sibling spawner sites, and the callee choice is the
+/// sign of the `extsb` byte.
+pub unsafe fn fn_800656c0(this: u32, kind: u32, gate: u32) {
+    let base = this as usize;
+    let mut position = GuestLocal::new([
+        read_f32(base + 0xAC),
+        read_f32(base + 0xB0),
+        read_f32(base + 0xB4),
+    ]);
+    let offset = [
+        read_f32(base + 0xD0),
+        read_f32(base + 0xD4),
+        read_f32(base + 0xD8),
+    ];
+    write_u8(base + 0x390, 1);
+
+    let mut index = 0i32;
+    let count = read_u32(0x8042_9CA0) as i32;
+    while index < count {
+        let actor = platform::call1(0x8005_F900, index as u32);
+        if actor != 0 {
+            let holder = read_u32(actor as usize + 0x2A78);
+            if platform::call1(0x8016_2D00, holder) == this {
+                platform::call2(0x8012_E510, actor, this);
+            }
+        }
+        index += 1;
+    }
+
+    position[0] += offset[0];
+    position[1] += offset[1];
+    position[2] += offset[2];
+    platform::call5(
+        0x8016_C890,
+        0x8030_9F5C,
+        0,
+        position.as_ptr() as u32,
+        0,
+        0,
+    );
+    platform::call2(0x8006_4D10, this, 1);
+
+    if gate == 0 {
+        let signed_kind = (kind & 0xFF) as u8 as i8 as i32;
+        let sample_x = read_f32(0x8042_CC88) as f64;
+        let sample_y = read_f32(0x8042_CC8C) as f64;
+        let owner = read_u32(0x8042_A050);
+        if signed_kind >= 0 {
+            let notice = crate::platform::guest_fn!(0x800E_20A0, fn(u32, u32, u32, u32, f64, f64));
+            notice(owner, this, 1, signed_kind as u32, sample_x, sample_y);
+        } else {
+            let notice = crate::platform::guest_fn!(0x800E_23C0, fn(u32, u32, u32, u32, f64, f64));
+            notice(owner, this, 1, signed_kind as u32, sample_x, sample_y);
+        }
+    }
+}
+
+/// Drives the multi-player box timer: arms `this+0x20` when the global target's
+/// child is idle, otherwise advances `this+0x18` and spawns actor `221`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8006C1C0`.
+/// - Address: `0x8006C1C0`, extent `0x23C` bytes (end `0x8006C3FC`), ending at
+///   the `bclr 20,0` at `0x8006C3F8`; zero padding follows.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: `stwu r1,-0x30`; `mflr`; saves `r27..r31`; returns when bit
+///   `0x10` of `*(0x80429F80)` is clear or `0x8005FEF0()` returns `1`; returns
+///   when byte `+0xBCA` of `*(0x80429D48)` is set; when
+///   `*(*(0x80429D40)+0x18)` resolves through `0x80162D00` and its `+0x5F8`
+///   child has a non-positive `+4`, stores `1` at `this+0x20`; otherwise, if
+///   `this+0x20 == 0`, either scans four slots (mask byte `0x80429CA8` bit 0)
+///   with `0x8005F900`, `0x80056CF0(actor,4)` and actor vtable `+0x120` to set
+///   `this+0x1C`, or, with `this+0x1C != 0`, caps `this+0x18` at `1800`,
+///   resolves/clears `this+0`, calls `0x8006C120(this)`, counts four slots whose
+///   `+0x1090` low byte is zero, and past `1200`/`900`/`600` (count 1/2/3+)
+///   spawns `0x80064610(221,256,&(0,0,7300),0,0)` and keeps its first word at
+///   `this+0`.
+///
+/// # Arguments
+/// * `this` - timer object (`r3`); uses `+0x18`, `+0x1C`, `+0x20` and `+0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May arm the object, release its `+0` handle and spawn actor `221`.
+///
+/// # Safety
+/// The three SDA globals must be current and every resolved pointer live.
+///
+/// # Confidence
+/// medium - every offset, mask, branch and threshold is literal; the global
+/// roles (flag word, manager pair, slot mask) are inferred from the sibling
+/// player scans.
+pub unsafe fn fn_8006c1c0(this: u32) {
+    let base = this as usize;
+    if read_u32(0x8042_9F80) & 0x10 == 0 {
+        return;
+    }
+    if platform::call1(0x8005_FEF0, this) == 1 {
+        return;
+    }
+    let manager = read_u32(0x8042_9D48) as usize;
+    if read_u8(manager + 0xBCA) != 0 {
+        return;
+    }
+
+    let target = read_u32(0x8042_9D40) as usize;
+    let armed = read_u32(target + 0x18);
+    if armed != 0 {
+        let resolved = platform::call1(0x8016_2D00, armed);
+        if resolved != 0 {
+            let child = read_u32(resolved as usize + 0x5F8) as usize;
+            if read_u32(child + 4) <= 0 {
+                write_u32(base + 0x20, 1);
+                return;
+            }
+        }
+    }
+
+    if read_u32(base + 0x20) != 0 {
+        return;
+    }
+
+    if read_u32(base + 0x1C) == 0 {
+        let mut found = 0u32;
+        let mut slot = 0u32;
+        while slot < 4 {
+            if read_u8(0x8042_9CA8) & 1 != 0 {
+                let actor = platform::call1(0x8005_F900, slot);
+                if actor != 0 {
+                    if platform::call2(0x8005_6CF0, actor, 4) != 0 {
+                        found = 1;
+                    }
+                    if crate::game::bases::actor_method0(actor as usize, 0x120) != 0 {
+                        found = 1;
+                    }
+                }
+            }
+            slot += 1;
+        }
+        if found != 0 {
+            write_u32(base + 0x1C, 1);
+        }
+        return;
+    }
+
+    let mut timer = read_u32(base + 0x18).wrapping_add(1);
+    if timer >= 1800 {
+        timer = 1800;
+    }
+    write_u32(base + 0x18, timer);
+
+    let handle = read_u32(base);
+    if handle != 0 {
+        if platform::call1(0x8016_2D00, handle) != 0 {
+            return;
+        }
+        write_u32(base, 0);
+    }
+    if platform::call1(0x8006_C120, this) != 0 {
+        return;
+    }
+
+    let mut live = 0u32;
+    let mut bit = 1u8;
+    let mut slot = 0u32;
+    while slot < 4 {
+        if bit & read_u8(0x8042_9CA8) != 0 {
+            let actor = platform::call1(0x8005_F900, slot);
+            if actor != 0 && read_u8(actor as usize + 0x1090) == 0 {
+                live += 1;
+            }
+        }
+        slot += 1;
+        bit = (bit << 1) & 0xFE;
+    }
+    if live == 0 {
+        return;
+    }
+    let threshold = if live >= 3 {
+        600
+    } else if live >= 2 {
+        900
+    } else {
+        1200
+    };
+    if (read_u32(base + 0x18) as i32) < threshold {
+        return;
+    }
+
+    let mut position = GuestLocal::new([0.0f32, 0.0f32, 7300.0f32]);
+    let spawned = platform::call5(
+        0x8006_4610,
+        221,
+        256,
+        position.as_ptr() as u32,
+        0,
+        0,
+    );
+    if spawned != 0 {
+        write_u32(base, read_u32(spawned as usize));
+    }
+}
+
+/// Tests every live background-actor cell against the query rectangle and
+/// spawns/releases the marker held at cell `+0x8`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8007E520`.
+/// - Address: `0x8007E520`, extent `0x2CC` bytes (end `0x8007E7EC`), ending at
+///   the `bclr 20,0` at `0x8007E7E8`; zero padding follows.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan); the word at `0x8007E51C` is `b 0x8007E520`.
+/// - Observed: `stwu r1,-0xE0`; saves `f29..f31` and `r26..r31`; returns when
+///   `this+0x38 == 0`; scales `*(0x80429DD0)+0x8FE64`/`+0x8FE6C` by `1/16`
+///   (`0x8042BE54`) into the signed cell origin; copies `this+0x20..0x28` and
+///   `this+0x2C..0x34` into two query words; loops `i < *(this+0x3C)` over the
+///   `0xC`-byte records at `this+0x38`, skipping `0xFFFF`; reads the node at
+///   `*(0x80429DDC)+record.hw0*0x20` (`+8/+0xC` position, `+0x14/+0x18` size),
+///   turns `(origin + hw2) << 4 & 0x0FFFFFFF` (and the `neg hw4` variant) into
+///   floats with the `2^52 + 2^31` bias, builds the two corners
+///   `(x0 ± w/2, y0 ± h/2, 0)` from `0x8042BE58` (`0.5`), and calls
+///   `0x800B3100(first,second,&this+0x20,&this+0x2C)`; a hit with no `+0x8`
+///   handle calls `0x8007EA80(record,0,&(x0,y0,0))`, while a miss with a handle
+///   calls `0x8007EB70(record)`.
+///
+/// # Arguments
+/// * `this` - grid owner (`r3`); uses `+0x20..+0x34`, `+0x38` and `+0x3C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May create or release one marker actor per overlapping grid cell.
+///
+/// # Safety
+/// `this+0x38` must point at `*(this+0x3C)` `0xC`-byte records and the globals
+/// at `0x80429DD0`/`0x80429DDC` must be live.
+///
+/// # Confidence
+/// medium - every load, constant, mask and branch is literal; the marker and
+/// grid roles are inferred from the `0x8007EA80`/`0x8007EB70` pair.
+pub unsafe fn fn_8007e520(this: u32) {
+    let base = this as usize;
+    let records = read_u32(base + 0x38) as usize;
+    if records == 0 {
+        return;
+    }
+    let count = read_u32(base + 0x3C) as i32;
+    let nodes = read_u32(0x8042_9DDC) as usize;
+    let manager = read_u32(0x8042_9DD0) as usize;
+    let origin_x = (read_f32(manager + 0x8FE64) * 0.0625f32) as i32;
+    let origin_y = (read_f32(manager + 0x8FE6C) * 0.0625f32) as i32;
+
+    let query_a = GuestLocal::new([
+        read_u32(base + 0x20),
+        read_u32(base + 0x24),
+        read_u32(base + 0x28),
+    ]);
+    let query_b = GuestLocal::new([
+        read_u32(base + 0x2C),
+        read_u32(base + 0x30),
+        read_u32(base + 0x34),
+    ]);
+
+    let mut index = 0i32;
+    while index < count {
+        let record = records + index as usize * 12;
+        if read_u16(record) != 0xFFFF {
+            let node = nodes + read_u16(record) as usize * 0x20;
+            let node_x = read_f32(node + 0x08);
+            let node_y = read_f32(node + 0x0C);
+            let width = read_f32(node + 0x14);
+            let height = read_f32(node + 0x18);
+            let cell_x = (((origin_x + read_u16(record + 2) as i32) << 4) & 0x0FFF_FFFF) as i32
+                as f32;
+            let cell_y = (((origin_y - read_u16(record + 4) as i32) << 4) & 0x0FFF_FFFF) as i32
+                as f32;
+            let x = node_x + cell_x;
+            let y = node_y + cell_y;
+
+            let first = GuestLocal::new([x - 0.5f32 * width, y - 0.5f32 * height, 0.0f32]);
+            let second = GuestLocal::new([
+                x + 0.5f32 * width,
+                y + 0.5f32 * height,
+                0.0f32,
+            ]);
+            let hit = platform::call4(
+                0x800B_3100,
+                first.as_ptr() as u32,
+                second.as_ptr() as u32,
+                query_a.as_ptr() as u32,
+                query_b.as_ptr() as u32,
+            );
+            if read_u32(record + 8) != 0 {
+                if hit == 0 {
+                    platform::call1(0x8007_EB70, record as u32);
+                }
+            } else if hit != 0 {
+                let position = GuestLocal::new([x, y, 0.0f32]);
+                platform::call3(0x8007_EA80, record as u32, 0, position.as_ptr() as u32);
+            }
+        }
+        index += 1;
+    }
+}
