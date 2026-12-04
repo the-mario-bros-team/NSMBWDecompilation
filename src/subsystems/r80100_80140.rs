@@ -3793,3 +3793,371 @@ pub unsafe fn fn_80106200(this: u32, free_it: i32) -> u32 {
     }
     this
 }
+
+// ---------------------------------------------------------------------------
+// 0x80108870 - advance the four-byte state ladder of a menu/controller
+// ---------------------------------------------------------------------------
+
+/// Advances the `+0x18..+0x1B` flags and `+0x20`/`+0x24` latches, then asks
+/// the `[this+4]` object to refresh through vtable slot `+0x08`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80108870`.
+/// - Address: `0x80108870`, extent 396 bytes, ending at the `bclr 20,0` at
+///   `0x801089F8`; the preceding and following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
+///   names it.
+/// - Observed: with `+0x24 == 0` and `+0x20 == 0`, `+0x19` calls
+///   `0x80108670(this,2)`; `+0x18` calls `0x80108470(this)` (sets the result);
+///   otherwise `0x80109340()` yields the manager and `[manager+0x1D0] == 2`
+///   selects `+0x1B` -> `0x8010A090(manager,2)` (latching `+0x24=1`) or
+///   `+0x1A` -> `0x8010A090(manager,1)` (latching `+0x20=1`); the non-2
+///   branch calls `0x80108670(this,4)`, `0x80108470(this)` or
+///   `0x80108660(this,0)`. A nonzero `+0x24` handles the `2` case and the
+///   `+0x20 == 2` case by clearing that word and calling `0x80108670(this,4)`
+///   or `0x80108470(this)`. A nonzero result runs vtable `+0x08` on
+///   `[this+4]` with `(0)`.
+///
+/// # Arguments
+/// * `this` - controller object with the flag bytes/words (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` and `[this+4]` must be live; `0x8010A090` must accept the manager.
+///
+/// # Confidence
+/// high - every branch, byte, word and call target is literal; the display
+/// manager comes from `0x80109340`.
+pub unsafe fn fn_80108870(this: u32) {
+    let base = this as usize;
+    let mut changed = 0u32;
+
+    if platform::read_u32(base + 0x24) as i32 != 0 {
+        if platform::read_u32(base + 0x24) as i32 == 2 {
+            platform::write_u32(base + 0x24, 0);
+            platform::call2(0x8010_8670, this, 4);
+            changed = 1;
+        } else if platform::read_u32(base + 0x20) == 2 {
+            platform::write_u32(base + 0x20, 0);
+            platform::call1(0x8010_8470, this);
+            changed = 1;
+        }
+    } else if platform::read_u32(base + 0x20) == 0 {
+        if platform::read_u8(base + 0x19) != 0 {
+            platform::call2(0x8010_8670, this, 2);
+        } else if platform::read_u8(base + 0x18) != 0 {
+            platform::call1(0x8010_8470, this);
+            changed = 1;
+        } else {
+            let manager = platform::guest_fn!(0x8010_9340usize, fn() -> u32)();
+            if platform::read_u32(manager as usize + 0x1D0) == 2 {
+                if platform::read_u8(base + 0x1B) != 0 {
+                    let manager = platform::guest_fn!(0x8010_9340usize, fn() -> u32)();
+                    if platform::call2(0x8010_A090, manager, 2) != 0 {
+                        platform::write_u32(base + 0x24, 1);
+                    }
+                } else if platform::read_u8(base + 0x1A) != 0 {
+                    let manager = platform::guest_fn!(0x8010_9340usize, fn() -> u32)();
+                    if platform::call2(0x8010_A090, manager, 1) != 0 {
+                        platform::write_u32(base + 0x20, 1);
+                    }
+                }
+            } else if platform::read_u8(base + 0x1B) != 0 {
+                platform::call2(0x8010_8670, this, 4);
+            } else if platform::read_u8(base + 0x1A) != 0 {
+                platform::call1(0x8010_8470, this);
+            } else {
+                platform::call2(0x8010_8660, this, 0);
+            }
+        }
+    }
+
+    if changed != 0 {
+        let object = platform::read_u32(base + 0x04);
+        let vtable = platform::read_u32(object as usize) as usize;
+        platform::call2(platform::read_u32(vtable + 0x08) as usize, object, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80115EC0 - destroy the 3x9 sub-object cells and the extra table
+// ---------------------------------------------------------------------------
+
+/// Releases every non-null object in the `3 x 9` `+0x3C4` pointer grid and the
+/// four entries at `+0x430`, then resets the `+0x39C` owner.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80115EC0`.
+/// - Address: `0x80115EC0`, extent 388 bytes, ending at the `bclr 20,0` at
+///   `0x80116040`; the preceding and following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
+///   names it.
+/// - Observed: `0x8016A5D0()` is compared with `[this+0x3B0]` and an equal
+///   stamp returns `1`. Otherwise three rows of nine cells are walked at a
+///   four-byte stride (`+0x3C4`, row stride `0x24`); each cell points at a
+///   four-word table, and when its first word is non-null every non-null word
+///   runs vtable slot `+0x10`. The same four-word walk runs on `[+0x430]`,
+///   stopping at the first null. Finally `0x8016A880(this+0x39C)` runs and the
+///   body returns `1`.
+///
+/// # Arguments
+/// * `this` - owner of the pointer grid (r3).
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Safety
+/// Every cell pointer must reach a readable four-word table; every non-null
+/// object must carry a vtable whose `+0x10` slot accepts `(object)`.
+///
+/// # Confidence
+/// high - the strides, null checks, slot and two callees are literal; the
+/// `0x430` group breaks at its first null just like the grid's first cell.
+pub unsafe fn fn_80115ec0(this: u32) -> u32 {
+    let base = this as usize;
+    let stamp = platform::guest_fn!(0x8016_A5D0usize, fn() -> u32)();
+    if stamp != platform::read_u32(base + 0x3B0) {
+        let mut row = base;
+        for _ in 0..3 {
+            let mut cell = row;
+            for _ in 0..9 {
+                let table = platform::read_u32(cell + 0x3C4) as usize;
+                if platform::read_u32(table) != 0 {
+                    for index in 0..4 {
+                        let table = platform::read_u32(cell + 0x3C4) as usize;
+                        let object = platform::read_u32(table + index * 4);
+                        if object != 0 {
+                            let vtable = platform::read_u32(object as usize) as usize;
+                            platform::call1(
+                                platform::read_u32(vtable + 0x10) as usize,
+                                object,
+                            );
+                        }
+                    }
+                }
+                cell += 4;
+            }
+            row += 0x24;
+        }
+
+        if platform::read_u32(base + 0x430) != 0 {
+            for index in 0..4 {
+                let table = platform::read_u32(base + 0x430) as usize;
+                let object = platform::read_u32(table + index * 4);
+                if object == 0 {
+                    break;
+                }
+                let vtable = platform::read_u32(object as usize) as usize;
+                platform::call1(platform::read_u32(vtable + 0x10) as usize, object);
+            }
+        }
+
+        platform::call1(0x8016_A880, this.wrapping_add(0x39C));
+    }
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8011A470 - allocate and construct the 0x560-byte actor
+// ---------------------------------------------------------------------------
+
+/// Allocates 0x560 bytes, runs the base constructor, builds the `+0x3D0`
+/// sub-object and the `+0x42C` table, then installs the final vtables.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8011A470`.
+/// - Address: `0x8011A470`, extent 212 bytes, ending at the `bclr 20,0` at
+///   `0x8011A540`; the preceding and following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
+///   names it.
+/// - Observed: `li r3,0x560` + `0x801628C0` allocate; a null result skips to
+///   the epilogue. `0x80066FC0(this)` is the base constructor, `0x80306A20`
+///   goes to `+0x60`, and `0x80069020(this+0x3D0, 0x80306A20)` builds the
+///   sub-object. `0x80317860` goes to `+0x3EC`; `2.0f` from `r2-0x60E8` to
+///   `+0x3FC`; zeros to `+0x400..+0x410` and `+0x428`, `1` to `+0x414`;
+///   `0x802D7AA0(this+0x42C)` initialises the table, `0x80329958` goes to
+///   `+0x42C`, zeros to `+0x540..+0x550` (bytes at `+0x548`/`+0x549`), and
+///   `0x80323D38` finishes at `+0x60`. The allocation is returned.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or `0` when the allocation failed.
+///
+/// # Safety
+/// The allocator and both constructors must be callable; the original frame
+/// is not otherwise used.
+///
+/// # Confidence
+/// medium - the allocation size, vtables, offsets, `2.0f` and stores are
+/// literal; that `0x80066FC0` is the base constructor is inferred from the
+/// constructor shape.
+pub unsafe fn fn_8011a470() -> u32 {
+    let this = platform::call1(0x8016_28C0, 0x560);
+    if this != 0 {
+        let base = this as usize;
+        platform::call1(0x8006_6FC0, this);
+        platform::write_u32(base + 0x60, 0x8030_6A20);
+        platform::call2(0x8006_9020, this.wrapping_add(0x3D0), 0x8030_6A20);
+        platform::write_u32(base + 0x3EC, 0x8031_7860);
+        let default = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x60E8);
+        platform::write_f32(base + 0x3FC, default);
+        platform::write_u32(base + 0x400, 0);
+        platform::write_u32(base + 0x404, 0);
+        platform::write_u32(base + 0x408, 0);
+        platform::write_u32(base + 0x410, 0);
+        platform::write_u32(base + 0x414, 1);
+        platform::write_u32(base + 0x428, 0);
+
+        let table = this.wrapping_add(0x42C);
+        platform::call1(0x802D_7AA0, table);
+        platform::write_u32(table as usize, 0x8032_9958);
+        platform::write_u32(base + 0x540, 0);
+        platform::write_u32(base + 0x544, 0);
+        platform::write_u8(base + 0x548, 0);
+        platform::write_u8(base + 0x549, 0);
+        platform::write_u32(base + 0x54C, 0);
+        platform::write_u32(base + 0x550, 0);
+        platform::write_u32(base + 0x60, 0x8032_3D38);
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x8011D980 - advance the signed halfword rate and update the angle
+// ---------------------------------------------------------------------------
+
+/// Adds `0x180` to the signed `+0x5E0` rate (capped at `0x5000`), integrates
+/// it into `+0x5E2`, and writes the scaled halfword result to `+0x104`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8011D980`.
+/// - Address: `0x8011D980`, extent 176 bytes, ending at the `bclr 20,0` at
+///   `0x8011DA2C`; the preceding word is zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
+///   names it.
+/// - Observed: `lha +0x5E0`, `addi 0x180`, `sth`, `extsh` and a signed
+///   `cmpi 0x5000` cap; the new rate is added to `lha +0x5E2` and stored back.
+///   The halfword is converted by the `psq_l ...,1,3` GQR3 signed halfword
+///   load, multiplied by `1/256` (`r2-0x5AF8`), passed to `0x80237BD0`, and
+///   added to the `+0x59C` float. The `lha +0x5E4` value goes through the
+///   `0x4330`/`xoris r0,0x8000` signed-to-float pair with the `2^52+2^31`
+///   bias at `r2-0x5AF0`, is multiplied by the call result, truncated with
+///   `fctiwz`, and its low halfword is stored at `+0x104`.
+///
+/// # Arguments
+/// * `this` - object holding the three halfwords and the two float fields (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this+0x104`, `+0x59C` and the three halfwords must be writable/readable.
+///
+/// # Confidence
+/// medium - every arithmetic step and the call are literal; the GQR3 signed
+/// halfword conversion and the `0x80237BD0` sine role are read from the
+/// encoding, not a symbol.
+pub unsafe fn fn_8011d980(this: u32) {
+    let base = this as usize;
+    let mut rate = (platform::read_u16(base + 0x5E0) as i16).wrapping_add(0x180);
+    platform::write_u16(base + 0x5E0, rate as u16);
+    if rate as i32 > 0x5000 {
+        rate = 0x5000;
+        platform::write_u16(base + 0x5E0, 0x5000);
+    }
+
+    let angle = (platform::read_u16(base + 0x5E2) as i16).wrapping_add(rate);
+    platform::write_u16(base + 0x5E2, angle as u16);
+
+    let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5AF8);
+    let sine = platform::guest_fn!(0x8023_7BD0usize, fn(f32) -> f32)((angle as i16) as f32 * scale);
+    let current = platform::read_f32(base + 0x59C);
+    platform::write_f32(base + 0x59C, current + sine);
+
+    let value = (platform::read_u16(base + 0x5E4) as i16 as f32) * sine;
+    platform::write_u16(base + 0x104, (value as i32) as u16);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80124D70 - allocate and construct the 0x510-byte actor
+// ---------------------------------------------------------------------------
+
+/// Allocates 0x510 bytes, runs the base constructor, builds the `+0x3D4`
+/// interface and `+0x47C`/`+0x4B4` sub-objects, and seeds the float triplet
+/// from `0x80377DC8`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80124D70`.
+/// - Address: `0x80124D70`, extent 260 bytes, ending at the `bclr 20,0` at
+///   `0x80124E70`; the preceding and following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
+///   names it.
+/// - Observed: `li r3,0x510` + `0x801628C0` allocate; a null result skips to
+///   the epilogue. `0x80064110(this)` is the base constructor, `0x80324A3C`
+///   goes to `+0x60`, and `0x802DC9A0(this+0x3D4, 0x80069020, 0x80069060, 28,
+///   5)` builds the interface. `0x80317878` goes to `+0x460`, `0.0f` from
+///   `r2-0x59A0` to `+0x470`, zeros to `+0x474`/`+0x478`, and
+///   `0x800CCD90(this+0x47C)` starts the next sub-object. `0x80317860` goes to
+///   `+0x4B4` and `+0x4D0`, `0x80317848` to `+0x4EC`, the float fields to
+///   `+0x4C4`/`+0x4E0`/`+0x4FC`/`+0x500`, and the three floats at
+///   `0x80377DC8+0/+4/+8` to `+0x4F0/+0x4F4/+0x4F8`. The allocation is
+///   returned.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or `0` when the allocation failed.
+///
+/// # Safety
+/// The allocator, `0x80064110`, `0x802DC9A0` and `0x800CCD90` must be
+/// callable; `0x80377DC8..+0x0C` must be readable at runtime.
+///
+/// # Confidence
+/// medium - the allocation size, vtables, offsets and the 28/5 interface
+/// arguments are literal; that `0x80064110` is the base constructor is
+/// inferred from the constructor shape.
+pub unsafe fn fn_80124d70() -> u32 {
+    let this = platform::call1(0x8016_28C0, 0x510);
+    if this != 0 {
+        let base = this as usize;
+        platform::call1(0x8006_4110, this);
+        platform::write_u32(base + 0x60, 0x8032_4A3C);
+        platform::call5(
+            0x802D_C9A0,
+            this.wrapping_add(0x3D4),
+            0x8006_9020,
+            0x8006_9060,
+            28,
+            5,
+        );
+        platform::write_u32(base + 0x460, 0x8031_7878);
+        let zero = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x59A0);
+        platform::write_f32(base + 0x470, zero);
+        platform::write_u32(base + 0x474, 0);
+        platform::write_u32(base + 0x478, 0);
+        platform::call1(0x800C_CD90, this.wrapping_add(0x47C));
+
+        platform::write_u32(base + 0x4B4, 0x8031_7860);
+        platform::write_f32(base + 0x4C4, zero);
+        platform::write_u32(base + 0x4C8, 0);
+        platform::write_u32(base + 0x4CC, 0);
+        platform::write_u32(base + 0x4D0, 0x8031_7860);
+        platform::write_f32(base + 0x4E0, zero);
+        platform::write_u32(base + 0x4E4, 0);
+        platform::write_u32(base + 0x4E8, 0);
+        platform::write_u32(base + 0x4EC, 0x8031_7848);
+        platform::write_f32(base + 0x4F0, platform::read_f32(0x8037_7DC8));
+        platform::write_f32(base + 0x4F4, platform::read_f32(0x8037_7DCC));
+        platform::write_f32(base + 0x4F8, platform::read_f32(0x8037_7DD0));
+        platform::write_f32(base + 0x4FC, zero);
+        platform::write_f32(base + 0x500, zero);
+        platform::write_u32(base + 0x504, 0);
+        platform::write_u32(base + 0x508, 0);
+    }
+    this
+}

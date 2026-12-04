@@ -6872,3 +6872,309 @@ pub unsafe fn fn_800d7880(this: u32) {
     }
     let _ = platform::call1(0x800D_7480, this);
 }
+
+// ---------------------------------------------------------------------------
+// 0x800FCBB0 - advance one shell/course selection cell
+// ---------------------------------------------------------------------------
+
+/// Advances the selected shell cell: latches a pending timer or runs the
+/// probe/commit pair and reports whether a state change happened.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800FCBB0`.
+/// - Address: `0x800FCBB0`, extent 240 bytes, ending at the `bclr 20,0` at
+///   `0x800FCC9C`; the preceding word is zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; reached from
+///   the direct `0x800F_CBB0` call in the world-map update.
+/// - Observed: `lbz r28,-0x5433(r13)` / `lwz r30,-0x5704(r13)` before the
+///   `0x800FCA50` gate; a zero gate stores `42` at both `+0x395` and `+0x39F`
+///   of `context+index`. Otherwise a zero `+0x3A9` runs `0x800FCDC0(index)`;
+///   a hit calls `0x800FCDB0()`, latches `+0x3A9=1`, copies `+0x395` to
+///   `+0x39F`, sets `+0x395=42` and returns 1; a miss returns
+///   `0x800FCCA0(index)`. A nonzero `+0x3A9` runs `0x800FCDA0()`, decrements
+///   `+0x3A9`, and calls `0x800FCCA0(index)` when it reaches zero.
+///
+/// # Arguments
+/// None; the index and context come from `r13-0x5433` and `r13-0x5704`.
+///
+/// # Returns
+/// `1` after a commit, otherwise the `0x800FCCA0` result (or `0`).
+///
+/// # Safety
+/// The shell byte, context pointer and the four tabled callees must be live.
+///
+/// # Confidence
+/// medium - every branch, offset, byte and callee is literal; the exact
+/// meaning of `+0x3A9` (a pending-action counter) is inferred from the
+/// decrement/latch pair.
+pub unsafe fn fn_800fcbb0() -> u32 {
+    let index = platform::read_u8(crate::boot::entry::SDA1_BASE - 0x5433);
+    let context = platform::read_u32(crate::boot::entry::SDA1_BASE - 0x5704);
+    let gate = platform::guest_fn!(0x800F_CA50usize, fn() -> u32)();
+    if gate == 0 {
+        let cell = context.wrapping_add(index as u32) as usize;
+        platform::write_u8(cell + 0x39F, 42);
+        platform::write_u8(cell + 0x395, 42);
+        return 0;
+    }
+
+    let cell = context.wrapping_add(index as u32) as usize;
+    if platform::read_u8(cell + 0x3A9) == 0 {
+        let found = platform::guest_fn!(0x800F_CDC0usize, fn(u32) -> u32)(index as u32);
+        if found != 0 {
+            platform::guest_fn!(0x800F_CDB0usize, fn())();
+            platform::write_u8(cell + 0x3A9, 1);
+            let previous = platform::read_u8(cell + 0x395);
+            platform::write_u8(cell + 0x39F, previous);
+            platform::write_u8(cell + 0x395, 42);
+            return 1;
+        }
+        return platform::guest_fn!(0x800F_CCA0usize, fn(u32) -> u32)(index as u32);
+    }
+
+    let cleared = platform::guest_fn!(0x800F_CDA0usize, fn() -> u32)();
+    if cleared != 0 {
+        let pending = platform::read_u8(cell + 0x3A9).wrapping_sub(1);
+        platform::write_u8(cell + 0x3A9, pending);
+    }
+    if platform::read_u8(cell + 0x3A9) == 0 {
+        return platform::guest_fn!(0x800F_CCA0usize, fn(u32) -> u32)(index as u32);
+    }
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x800F2530 - drive the four interface slots of one model node
+// ---------------------------------------------------------------------------
+
+/// Builds the interface descriptor for `[this+8]`, sets both presets and
+/// dispatches the four interface calls, ending with the matrix copy.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800F2530`.
+/// - Address: `0x800F2530`, extent 216 bytes, ending at the `bclr 20,0` at
+///   `0x800F2604`; the preceding and following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
+///   names it.
+/// - Observed: `0x802CDD00(&r1+0x10, [this+8])` fills the 16-byte descriptor
+///   and `0x802CDF40(&descriptor, 1)` sets both presets. Slot `+0x20` runs
+///   twice on `[this+8]` with `(2,0)` and `(2,1)`; slot `+0x0C` runs on the
+///   descriptor's object with `(1,0,0)` and `(4,0,&r1+0x20)`. Between them
+///   `0x80164B30()` is stored at `r1+8`, `0x802540B0(&r1+8,&r1+0x20)` copies
+///   the 0x30-byte matrix, and `0x802CE2A0(&descriptor,0)` destroys it.
+///
+/// # Arguments
+/// * `this` - object whose `+8` slot is the model node (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this+8` must hold a node with a readable vtable; the stack descriptor and
+/// matrix must fit their frame slots.
+///
+/// # Confidence
+/// high - every call, slot, argument and stack offset is literal; the
+/// descriptor/matrix sizes come from `0x802CDD00` and `0x802540B0`.
+pub unsafe fn fn_800f2530(this: u32) {
+    let base = this as usize;
+    let descriptor = platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 4]);
+    let matrix = platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 12]);
+
+    let descriptor_ptr = descriptor.as_ptr() as u32;
+    platform::call2(0x802C_DD00, descriptor_ptr, platform::read_u32(base + 0x08));
+    platform::call2(0x802C_DF40, descriptor_ptr, 1);
+
+    let node = platform::read_u32(base + 0x08);
+    let vtable = platform::read_u32(node as usize) as usize;
+    platform::call3(platform::read_u32(vtable + 0x20) as usize, node, 2, 0);
+
+    let object = platform::read_u32(descriptor_ptr as usize);
+    let object_vtable = platform::read_u32(object as usize) as usize;
+    platform::call4(
+        platform::read_u32(object_vtable + 0x0C) as usize,
+        object,
+        1,
+        0,
+        0,
+    );
+
+    let node = platform::read_u32(base + 0x08);
+    let vtable = platform::read_u32(node as usize) as usize;
+    platform::call3(platform::read_u32(vtable + 0x20) as usize, node, 2, 1);
+
+    let context = platform::guest_fn!(0x8016_4B30usize, fn() -> u32)();
+    let holder = platform::GuestLocal::at_frame(0x08, context);
+    platform::call2(
+        0x8025_40B0,
+        holder.as_ptr() as u32,
+        matrix.as_ptr() as u32,
+    );
+
+    let object = platform::read_u32(descriptor_ptr as usize);
+    let object_vtable = platform::read_u32(object as usize) as usize;
+    platform::call4(
+        platform::read_u32(object_vtable + 0x0C) as usize,
+        object,
+        4,
+        0,
+        matrix.as_ptr() as u32,
+    );
+    platform::call2(0x802C_E2A0, descriptor_ptr, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800F7B40 - step the node state between idle, active and countdown
+// ---------------------------------------------------------------------------
+
+/// Steps the `+0x6C8` mode value: a negative value probes the `+0x80` slot, a
+/// value of one runs the `0xDC`/`0xD8`/`0x7C` slots, anything else counts down.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800F7B40`.
+/// - Address: `0x800F7B40`, extent 300 bytes, ending at the `bclr 20,0` at
+///   `0x800F7C68`; the preceding and following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
+///   names it.
+/// - Observed: a nonzero byte at `+0x6E4` returns immediately. A negative
+///   `+0x6C8` runs slot `+0x80` (vtable at `+0x60`) and, with `+0x6C4 == 4`,
+///   runs slot `+0xEC`, copies `+0x690` to `+0x68C`, sets byte `+0x694=1`, then
+///   calls `0x80100900()` and `0x800F78E0(this)` when it returns zero. A value
+///   of one runs slot `+0xDC` (stored as a byte at `+0x694`), then slot `+0xD8`:
+///   a nonzero result copies `+0x68C` to `+0x690` and replaces `+0x68C` with
+///   `([+0x68C] == 0)`, before slot `+0x7C`. Any other value decrements
+///   `+0x6C8`.
+///
+/// # Arguments
+/// * `this` - actor whose state bytes/words and `+0x60` vtable are used (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// The `+0x60` vtable slots `0x7C`, `0x80`, `0xD8`, `0xDC`, `0xEC` must accept
+/// `(this)`; the `+0x6C8`/`+0x6E4` fields must be readable.
+///
+/// # Confidence
+/// high - the three-way split, every slot and both call targets are literal;
+/// the `rlwinm 27,5,31` on `cntlzw` reduces to `x == 0`.
+pub unsafe fn fn_800f7b40(this: u32) {
+    let base = this as usize;
+    if platform::read_u8(base + 0x6E4) != 0 {
+        return;
+    }
+
+    let mode = platform::read_u32(base + 0x6C8) as i32;
+    if mode < 0 {
+        let vtable = platform::read_u32(base + 0x60) as usize;
+        if platform::call1(platform::read_u32(vtable + 0x80) as usize, this) == 0 {
+            return;
+        }
+        if platform::read_u32(base + 0x6C4) as i32 != 4 {
+            return;
+        }
+        if platform::read_u8(base + 0x6E4) == 0 {
+            let vtable = platform::read_u32(base + 0x60) as usize;
+            platform::call1(platform::read_u32(vtable + 0xEC) as usize, this);
+            let pending = platform::read_u32(base + 0x690);
+            platform::write_u8(base + 0x694, 1);
+            platform::write_u32(base + 0x68C, pending);
+        }
+        let ready = platform::guest_fn!(0x8010_0900usize, fn() -> u32)();
+        if ready == 0 {
+            platform::call1(0x800F_78E0, this);
+        }
+        return;
+    }
+
+    if mode == 1 {
+        let vtable = platform::read_u32(base + 0x60) as usize;
+        let byte = platform::call1(platform::read_u32(vtable + 0xDC) as usize, this);
+        platform::write_u8(base + 0x694, byte as u8);
+
+        let vtable = platform::read_u32(base + 0x60) as usize;
+        let result = platform::call1(platform::read_u32(vtable + 0xD8) as usize, this);
+        if result != 0 {
+            let current = platform::read_u32(base + 0x68C);
+            platform::write_u32(base + 0x690, current);
+            platform::write_u32(base + 0x68C, u32::from(current == 0));
+        }
+
+        let vtable = platform::read_u32(base + 0x60) as usize;
+        platform::call1(platform::read_u32(vtable + 0x7C) as usize, this);
+        return;
+    }
+
+    let count = platform::read_u32(base + 0x6C8);
+    platform::write_u32(base + 0x6C8, count.wrapping_sub(1));
+}
+
+// ---------------------------------------------------------------------------
+// 0x800FF230 - apply the selected entry transform to a text/interface node
+// ---------------------------------------------------------------------------
+
+/// Applies the `mode` transform to `out`: mode 1 scales the probe's middle
+/// float by `0.98`, other nonzero modes copy the node's `+0x38..+0x40`
+/// triplet.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800FF230`.
+/// - Address: `0x800FF230`, extent 236 bytes, ending at the `bclr 20,0` at
+///   `0x800FF318`; the preceding and following words are zero.
+/// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
+///   names it.
+/// - Observed: `0x8023B300(model, mode)` resolves the node, then bit 11 of
+///   `[[this+4]+0x160]` and mode `0` skip the transform. Mode 1 calls
+///   `0x802418B0(out, &r1+0x14)` and scales `r1+0x18` by the `r2-0x6004`
+///   `0.98`; other modes store the node's `+0x38/+0x3C/+0x40` floats. Both
+///   paths call `0x80241BE0(out, &r1+0x14)`. When bit 26 of `[+0x164]` is set
+///   and mode is 1, `0x800FF180(this+4, &r1+8, 0x8031C274)` runs and
+///   `0x80241BE0(out, &r1+8)` applies the second record.
+///
+/// # Arguments
+/// * `this` - holder whose `+4` object carries the flags (r3).
+/// * `mode` - transform selector (r4); `0` skips, `1` scales.
+/// * `out` - output object handed to both `0x80241..` calls (r5).
+/// * `model` - handle resolved through `0x8023B300` (r6).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `out` must be the interface object accepted by `0x802418B0`/`0x80241BE0`;
+/// `model` must be a valid `0x8023B300` handle.
+///
+/// # Confidence
+/// high - both bit masks, the `0.98` constant, the three node floats and the
+/// call order are literal.
+pub unsafe fn fn_800ff230(this: u32, mode: u32, out: u32, model: u32) {
+    let base = this as usize;
+    let node = platform::call2(0x8023_B300, model, mode);
+    let mut transform = platform::GuestLocal::at_frame_unwritten(0x14, [0.0f32; 3]);
+    let mut second = platform::GuestLocal::at_frame_unwritten(0x08, [0.0f32; 3]);
+
+    let holder = platform::read_u32(base + 0x04) as usize;
+    if platform::read_u32(holder + 0x160) & 0x0010_0000 == 0 && mode != 0 {
+        if mode == 1 {
+            platform::call2(0x8024_18B0, out, transform.as_ptr() as u32);
+            let middle = transform[1];
+            let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6004);
+            transform[1] = middle * scale;
+        } else {
+            transform[0] = platform::read_f32(node as usize + 0x38);
+            transform[1] = platform::read_f32(node as usize + 0x3C);
+            transform[2] = platform::read_f32(node as usize + 0x40);
+        }
+        platform::call2(0x8024_1BE0, out, transform.as_ptr() as u32);
+    }
+
+    if platform::read_u32(holder + 0x164) & 0x0000_0020 != 0 && mode == 1 {
+        platform::call3(
+            0x800F_F180,
+            holder as u32,
+            second.as_ptr() as u32,
+            0x8031_C274,
+        );
+        platform::call2(0x8024_1BE0, out, second.as_ptr() as u32);
+    }
+}

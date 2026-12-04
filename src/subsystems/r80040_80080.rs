@@ -4297,3 +4297,59 @@ pub unsafe fn fn_80082660(this: u32) {
         platform::call2(0x8008_2740, this, payload);
     }
 }
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 P96: 0x800434F0 (slice work/phase15/w2/w00.tsv)
+// ---------------------------------------------------------------------------
+
+/// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
+/// hands the surviving node to `0x8015F930`.
+///
+/// Same body as `r80014_80040::fn_8002ec70` with the sixth-level recursion at
+/// `0x800435D0`; each class's table run installs its own copy.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800434F0`.
+/// - Address: `0x800434F0`, extent `220` bytes, ending at the `bclr 20,0` at
+///   `0x800435C8`; one zero word then the recursive twin `0x800435D0`.
+/// - Table: slot `7` of `0x8030735C` (word at `0x80307378`), an 11-slot run.
+/// - Observed: five repetitions of `lwz r3,0x30(r31)`, `lwz r12,0(r3)`,
+///   `lwz r12,0x0C(r12)`, `bcctr` with `r3 = child`; a non-zero answer jumps
+///   to the common tail with `r31` still the parent, a zero answer does
+///   `lwz r31,0x30(r31)` and continues. After the fifth zero answer
+///   `lwz r3,0x30(r31)` + `bl 0x800435D0` replaces `r31`; the tail calls
+///   `0x8015F930(r31)` and returns its `r3`.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and a callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the five unrolled probes, the sixth-level `0x800435D0` call and the
+/// `0x8015F930` tail are literal; the node roles are not named.
+pub unsafe fn fn_800434f0(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8004_35D0, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}

@@ -5495,3 +5495,381 @@ pub unsafe fn fn_8002aab0(interface: usize, object: usize) -> u32 {
 pub unsafe fn fn_8002eec0(interface: usize, object: usize) -> u32 {
     fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
 }
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 P96: 0x8001AEE0..0x8003D8F0 (slice work/phase15/w2/w00.tsv)
+// ---------------------------------------------------------------------------
+
+/// Dispatches the member selected by the `+0x24` pointer-to-member descriptor.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001AEE0`.
+/// - Address: `0x8001AEE0`, extent `48` bytes, ending at the `bclr 20,0` at
+///   `0x8001AF0C`; the `+0x18` and `+0x0C` siblings follow at
+///   `0x8001AF10`/`0x8001AF40`.
+/// - Table: slot `10` of `0x80301170` (word at `0x80301198`), an 11-slot run.
+/// - Observed: `mr r5,r3` keeps the interface; `mr r3,r4` moves the receiver
+///   into `r3`; `addi r12,r5,0x24`; `bl 0x802DCBFC`; `ori r0,r0,0` (nop);
+///   the epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor selects the member (r3).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Safety
+/// `interface` must expose a live descriptor at `+0x24`.
+///
+/// # Confidence
+/// high - the register shuffle, offset and dispatcher address are literal; the
+/// same thunk appears at `0x800408C0` with offset `0x18`.
+pub unsafe fn fn_8001aee0(interface: usize, object: usize) -> u32 {
+    fn_802dcbfc(object, Descriptor::new(interface + 0x24))
+}
+
+/// Dispatches the member selected by the `+0x0C` pointer-to-member descriptor.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80026B20`.
+/// - Address: `0x80026B20`, extent `48` bytes, ending at the `bclr 20,0` at
+///   `0x80026B4C`; the `+0x18` and `+0x24` siblings follow at
+///   `0x80026B50`/`0x80026B80`.
+/// - Table: slot `8` of `0x80302980` (word at `0x803029A0`), an 11-slot run;
+///   the same start is also slot `8` of `0x803029B4` (word at `0x803029D4`).
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,0x0C`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0` (nop); epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (r3).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Safety
+/// `interface` must expose a live descriptor at `+0x0C`.
+///
+/// # Confidence
+/// high - the register shuffle, offset and dispatcher address are literal.
+pub unsafe fn fn_80026b20(interface: usize, object: usize) -> u32 {
+    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+}
+
+/// Adds a signed controller angle to the first component of a joint rotation.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002E5C0`.
+/// - Address: `0x8002E5C0`, extent `148` bytes, ending at the `bclr 20,0` at
+///   `0x8002E650`; three zero words then `0x8002E660`.
+/// - Table: slot `1` of `0x80304230` (word at `0x80304234`), a 4-slot run.
+/// - Observed: `lwz r6,0x4(r3)`; `rlwinm r3,r4,1,0,30`; `add`;
+///   `lha r0,0x6B4(r3)`; `mulli r0,r0,0x5A`; `srawi r0,r0,14`;
+///   `addze r0,r0`; `xoris r0,r0,0x8000`; the
+///   `0x4330_0000_8000_0000` biased `lfd` (`0x8042B458`); `fsubs f31,f0,f1`;
+///   then `bl 0x80241710(joint, &rotation)`, `lfs f0,0x8(r1)`,
+///   `fadds f0,f0,f31`, `stfs f0,0x8(r1)`, `bl 0x80241AA0(joint, &rotation)`.
+///
+/// # Arguments
+/// * `this` - object whose `+0x04` points at the controller record (r3).
+/// * `index` - halfword index into the record's `+0x6B4` array (r4).
+/// * `joint` - joint whose rotation is decomposed and recomposed (r5).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this + 0x04` must point at a readable controller record with enough room
+/// for `index`, and `joint` must accept the two rotation calls.
+///
+/// # Confidence
+/// high - the halfword load, `90/0x4000` truncating conversion, signed bias
+/// idiom and the call pair are literal; the rotation component (the first
+/// float of the `r1+8` triple) is inferred from the `0x8(r1)` access.
+pub unsafe fn fn_8002e5c0(this: usize, index: u32, joint: u32) {
+    let record = platform::read_u32(this + 0x04) as usize;
+    let raw = platform::read_u16(record + (index as usize) * 2 + 0x6B4) as i16 as i32;
+    let degrees = (raw * 0x5A) / 0x4000;
+
+    let mut rotation = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
+    platform::call2(0x8024_1710, joint, rotation.as_mut_ptr() as u32);
+    rotation[0] = (f32::from_bits(rotation[0]) + degrees as f32).to_bits();
+    platform::call2(0x8024_1AA0, joint, rotation.as_ptr() as u32);
+}
+
+/// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
+/// hands the surviving node to `0x8015F930`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002EC70`.
+/// - Address: `0x8002EC70`, extent `220` bytes, ending at the `bclr 20,0` at
+///   `0x8002ED48`; one zero word then the recursive twin `0x8002ED50`.
+/// - Table: slot `7` of `0x80304400` (word at `0x8030441C`), an 11-slot run.
+/// - Observed: five repetitions of `lwz r3,0x30(r31)`, `lwz r12,0(r3)`,
+///   `lwz r12,0x0C(r12)`, `bcctr` with `r3 = child`; a non-zero answer jumps
+///   to the common tail with `r31` still the parent, a zero answer does
+///   `lwz r31,0x30(r31)` and continues. After the fifth zero answer
+///   `lwz r3,0x30(r31)` + `bl 0x8002ED50` replaces `r31`; the tail calls
+///   `0x8015F930(r31)` and returns its `r3`.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and a callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the five unrolled probes, the sixth-level `0x8002ED50` call and the
+/// `0x8015F930` tail are literal; the node roles are not named.
+pub unsafe fn fn_8002ec70(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8002_ED50, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}
+
+/// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
+/// hands the surviving node to `0x8015F930`.
+///
+/// Same body as [`fn_8002ec70`] with the sixth-level recursion at
+/// `0x80032FE0`; the two table runs install separate class callbacks.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80032F00`.
+/// - Address: `0x80032F00`, extent `220` bytes, ending at the `bclr 20,0` at
+///   `0x80032FD8`; one zero word then the recursive twin `0x80032FE0`.
+/// - Table: slot `7` of `0x80304D48` (word at `0x80304D64`), an 11-slot run.
+/// - Observed: the five unrolled `+0x30`/vtable-`+0x0C` probes of
+///   [`fn_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x80032FE0` on the fifth
+///   zero answer and `bl 0x8015F930(r31)` on the tail.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and a callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the probes, the `0x80032FE0` recursion and the `0x8015F930` tail are
+/// literal; the node roles are not named.
+pub unsafe fn fn_80032f00(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8003_2FE0, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}
+
+/// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
+/// hands the surviving node to `0x8015F930`.
+///
+/// Same body as [`fn_8002ec70`] with the sixth-level recursion at
+/// `0x800354D0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800353F0`.
+/// - Address: `0x800353F0`, extent `220` bytes, ending at the `bclr 20,0` at
+///   `0x800354C8`; one zero word then the recursive twin `0x800354D0`.
+/// - Table: slot `7` of `0x803052B0` (word at `0x803052CC`), an 11-slot run.
+/// - Observed: the five unrolled `+0x30`/vtable-`+0x0C` probes of
+///   [`fn_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x800354D0` on the fifth
+///   zero answer and `bl 0x8015F930(r31)` on the tail.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and a callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the probes, the `0x800354D0` recursion and the `0x8015F930` tail are
+/// literal; the node roles are not named.
+pub unsafe fn fn_800353f0(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8003_54D0, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}
+
+/// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
+/// hands the surviving node to `0x8015F930`.
+///
+/// Same body as [`fn_8002ec70`] with the sixth-level recursion at
+/// `0x8003C7F0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8003C710`.
+/// - Address: `0x8003C710`, extent `220` bytes, ending at the `bclr 20,0` at
+///   `0x8003C7E8`; one zero word then the recursive twin `0x8003C7F0`.
+/// - Table: slot `7` of `0x80305E60` (word at `0x80305E7C`), an 11-slot run.
+/// - Observed: the five unrolled `+0x30`/vtable-`+0x0C` probes of
+///   [`fn_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x8003C7F0` on the fifth
+///   zero answer and `bl 0x8015F930(r31)` on the tail.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and a callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the probes, the `0x8003C7F0` recursion and the `0x8015F930` tail are
+/// literal; the node roles are not named.
+pub unsafe fn fn_8003c710(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8003_C7F0, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}
+
+/// Dispatches the member selected by the `+0x0C` pointer-to-member descriptor.
+///
+/// Same body as [`fn_80026b20`]; the two tables install it for separate
+/// classes, and the `0x80305E60` run also holds [`fn_8003c710`] at slot `7`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8003C960`.
+/// - Address: `0x8003C960`, extent `48` bytes, ending at the `bclr 20,0` at
+///   `0x8003C98C`; the `+0x18` and `+0x24` siblings follow at
+///   `0x8003C990`/`0x8003C9C0`.
+/// - Table: slot `8` of `0x80305E60` (word at `0x80305E80`), an 11-slot run;
+///   the same start is also slot `8` of `0x80305E94` (word at `0x80305EB4`).
+/// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,0x0C`; `bl 0x802DCBFC`;
+///   `ori r0,r0,0` (nop); epilogue returns the dispatcher's `r3`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x0C` descriptor selects the member (r3).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// Whatever the member dispatcher returns in `r3`.
+///
+/// # Safety
+/// `interface` must expose a live descriptor at `+0x0C`.
+///
+/// # Confidence
+/// high - the register shuffle, offset and dispatcher address are literal.
+pub unsafe fn fn_8003c960(interface: usize, object: usize) -> u32 {
+    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+}
+
+/// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
+/// hands the surviving node to `0x8015F930`.
+///
+/// Same body as [`fn_8002ec70`] with the sixth-level recursion at
+/// `0x8003D9D0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8003D8F0`.
+/// - Address: `0x8003D8F0`, extent `220` bytes, ending at the `bclr 20,0` at
+///   `0x8003D9C8`; one zero word then the recursive twin `0x8003D9D0`.
+/// - Table: slot `7` of `0x80306324` (word at `0x80306340`), an 11-slot run.
+/// - Observed: the five unrolled `+0x30`/vtable-`+0x0C` probes of
+///   [`fn_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x8003D9D0` on the fifth
+///   zero answer and `bl 0x8015F930(r31)` on the tail.
+///
+/// # Arguments
+/// * `this` - head of the `+0x30` object chain (r3).
+///
+/// # Returns
+/// The `0x8015F930` result for the surviving parent or recursion result.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a valid first-word
+/// vtable and a callable `+0x0C` slot; the chain must terminate.
+///
+/// # Confidence
+/// high - the probes, the `0x8003D9D0` recursion and the `0x8015F930` tail are
+/// literal; the node roles are not named.
+pub unsafe fn fn_8003d8f0(this: usize) -> u32 {
+    let mut parent = this;
+    let mut result = 0u32;
+    for _ in 0..5 {
+        let child = read_u32(parent + 0x30);
+        let vtable = read_u32(child as usize) as usize;
+        result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
+        if result != 0 {
+            break;
+        }
+        parent = child as usize;
+    }
+    let final_node = if result == 0 {
+        let child = read_u32(parent + 0x30);
+        platform::call1(0x8003_D9D0, child)
+    } else {
+        parent as u32
+    };
+    platform::call1(0x8015_F930, final_node)
+}

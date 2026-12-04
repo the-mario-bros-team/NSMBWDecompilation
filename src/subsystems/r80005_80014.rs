@@ -3293,3 +3293,63 @@ pub unsafe fn fn_80010140(this: usize, flags: i32) -> u32 {
     }
     this as u32
 }
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 P96: 0x80006EB0 (slice work/phase15/w2/w00.tsv)
+// ---------------------------------------------------------------------------
+
+/// Builds the `0x30`-byte transform at `+0x34..+0x64` and refreshes the
+/// object's derived transform.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80006EB0`.
+/// - Address: `0x80006EB0`, extent `188` bytes, ending at the `bclr 20,0` at
+///   `0x80006F6C`; four zero words then the `0x80006F70` dispatcher.
+/// - Table: slot `2` of `0x802FE3E0` (word at `0x802FE3E8`), a 4-slot run;
+///   the same start is also slot `2` of `0x80317440` (word at `0x80317448`).
+/// - Observed: `bl 0x80006F70(this)` dispatches the `this+0x10` virtual slot
+///   `0x38` with `r4` = bit 31 of `+0xA4`; `addi r3,r1,0x18` +
+///   `bl 0x801C04D0` (PSMTXIdentity) zeroes a `0x30`-byte matrix;
+///   `lfs f1,[this+0x88]`, `lfs f2,[this+0x8C]`, `lfs f3,[0x8042B080]` (0.0f)
+///   then `bl 0x801C0C10` adds the translation in place; the twelve words at
+///   `r1+0x18..0x44` are copied to `this+0x34..0x60`; `bl 0x80006FA0(this)`
+///   reads the `+0x10` transform and dispatches its slot `0x30`.
+///
+/// # Arguments
+/// * `this` - object holding the `+0x88`/`+0x8C` pair, the `+0xA4` flag word
+///   and the `+0x34..+0x64` transform.
+///
+/// # Returns
+/// The `r3` left by the final `0x80006FA0` call; the function never restores
+/// `r3` after that call.
+///
+/// # Safety
+/// `this` must be a live object: the first call reads a vtable through
+/// `+0x10`, and the final call dereferences `+0x10` and `+0x30` again.
+///
+/// # Confidence
+/// medium - every call target, field, float load and the twelve-word copy are
+/// literal; the roles of the `+0x88`/`+0x8C` pair and of the callees are
+/// inferred from how the transform is used.
+pub unsafe fn fn_80006eb0(this: u32) -> u32 {
+    platform::call1(0x8000_6F70, this);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 12]);
+    platform::call1(0x801C_04D0, matrix.as_mut_ptr() as u32);
+    let translate = crate::platform::guest_fn!(0x801C_0C10, fn(f32, f32, f32, u32, u32) -> u32);
+    translate(
+        platform::read_f32(this as usize + 0x88),
+        platform::read_f32(this as usize + 0x8C),
+        platform::read_f32(0x8042_B080),
+        matrix.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
+    );
+    let mut word = 0;
+    while word < 12 {
+        platform::write_u32(
+            this as usize + 0x34 + word * 4,
+            platform::read_u32(matrix.as_ptr() as usize + word * 4),
+        );
+        word += 1;
+    }
+    platform::call1(0x8000_6FA0, this)
+}
