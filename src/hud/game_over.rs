@@ -300,7 +300,7 @@ pub unsafe fn fn_8061b890() {
     platform::write_u32(0x8042_9CC0, saved_cc0);
 
     for i in 0..4u32 {
-        abi_call3!(0x800C_E310, image, i, palette[i as usize] as u32);
+        abi_call3!(0x800C_E310, image, i, palette[i as usize] as i8 as i32 as u32);
     }
     for row in 0..10usize {
         for col in 0..42usize {
