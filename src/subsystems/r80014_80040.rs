@@ -82,7 +82,7 @@ use crate::platform::{self, read_u32, write_u32};
 /// * `object` - string searched for `':'`.
 ///
 /// # Returns
-/// `1` when `0x802E1AB4` returned non-zero, otherwise `0`.
+/// `1` when `0x802E1AB4` returned zero, otherwise `0`.
 ///
 /// # Safety
 /// `this` must carry a valid vtable and `object` must be a live C string.
