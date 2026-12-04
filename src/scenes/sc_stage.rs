@@ -1193,8 +1193,8 @@ pub unsafe fn fn_807b8a90(this: usize) {
 /// tables at `0x807D_0828` (`.blight`), `0x807D_0884` (`.blmap`) and
 /// `0x807D_08E0` (`.bfog`) are copied on to the stack and then indexed by the
 /// 16-bit scene id that `0x8008E6B0` returns for
-/// `([0x8043_A1C8] + 0x120E)` (table index) and `+0x120F` (variant byte). Each
-/// name is resolved through the archive at `[0x8043_A038] + 4` with the
+/// `([0x8042_A1C8] + 0x120E)` (table index) and `+0x120F` (variant byte). Each
+/// name is resolved through the archive at `[0x8042_A038] + 4` with the
 /// `"Env_course"` group and then installed with `0x807AC270` / `0x807AC260` /
 /// `0x807AC280`.
 ///
@@ -1212,12 +1212,12 @@ pub unsafe fn fn_807b8a90(this: usize) {
 ///
 /// # Side effects
 /// Mounts `scene/scene.brres`, stores `"MainScene"`, writes the byte
-/// `0x8043_A225`, and installs three resource objects through the
+/// `0x8042_A225`, and installs three resource objects through the
 /// `0x807AC26x`/`0x807AC280` setters.
 ///
 /// # Safety
-/// `parent` must be the live scene owner; `[0x8043_A038]` must be a live archive
-/// handle and `[0x8043_A1C8]`/`[0x8043_9E98]` the loaded course/table pointers.
+/// `parent` must be the live scene owner; `[0x8042_A038]` must be a live archive
+/// handle and `[0x8042_A1C8]`/`[0x8042_9E98]` the loaded course/table pointers.
 ///
 /// # Confidence
 /// medium - every address and displacement is read out of the raw words, and the
@@ -1228,9 +1228,9 @@ pub unsafe fn fn_807b8a90(this: usize) {
 /// `r3`/`f1`/`r4..r6`, so a mixed integer/float signature is needed. The
 /// `0x802DCD6C`/`0x802DCDB8` prologue helpers are not emitted.
 pub unsafe fn fn_807b8cb0(parent: usize) {
-    let archive = platform::read_u32(0x8043_A038) as usize;
-    let course = platform::read_u32(0x8043_A1C8) as usize;
-    let stage_table = platform::read_u32(0x8043_9E98) as usize;
+    let archive = platform::read_u32(0x8042_A038) as usize;
+    let course = platform::read_u32(0x8042_A1C8) as usize;
+    let stage_table = platform::read_u32(0x8042_9E98) as usize;
 
     // observed: `lbz 0x120E` selects the 0x3B0-byte stage record, `lbz 0x120F` is
     // the per-stage variant byte.
@@ -1261,10 +1261,10 @@ pub unsafe fn fn_807b8cb0(parent: usize) {
     setup(owner, 0.0, (resolved.as_mut_ptr() as *mut u32) as usize as u32, 0xFFFF_FFFF, 3);
 
     // observed: 0x8008E6B0 returns the 16-bit scene id, 0x8008E6E0 the byte
-    // latched at 0x8043_A225.
+    // latched at 0x8042_A225.
     let scene_id = (abi_call2!(0x8008_E6B0, scene, variant) & 0xFFFF) as u32;
     platform::write_u8(
-        0x8043_A225,
+        0x8042_A225,
         abi_call2!(0x8008_E6E0, scene, variant) as u8,
     );
 

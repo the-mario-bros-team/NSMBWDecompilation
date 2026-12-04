@@ -632,7 +632,8 @@ pub unsafe fn fn_807adc00(this: usize) {
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
     let width = platform::read_u16(screen + 6) as f32;
-    let mut height = platform::read_u16(screen + 4) as f32;
+    let raw_height = platform::read_u16(screen + 4) as f32;
+    let mut height = raw_height;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
         // result is converted back through the `0x43300000` pair.
@@ -647,7 +648,7 @@ pub unsafe fn fn_807adc00(this: usize) {
         0x802B_FFF0,
         0.0,
         0.0,
-        height,
+        raw_height,
         width,
         (this + 0x1C0) as u32,
     );
