@@ -18365,7 +18365,7 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
             let second = read_u8(entry + 1);
             let third = read_u8(entry + 2);
             if first == 1 && third != 60 {
-                let scaled = (0xAAAB_AAABu64
+                let scaled = (0xAAAA_AAABu64
                     .wrapping_mul(third.wrapping_sub(30) as u32 as u64)
                     >> 32) as u32
                     >> 1;
