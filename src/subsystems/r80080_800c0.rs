@@ -7520,3 +7520,477 @@ pub unsafe fn fn_800b353c() {}
 /// medium-high - the 4-byte body is exactly one `blr`, between a neighbouring
 /// terminator and a tail-call thunk; it is not zero padding.
 pub unsafe fn fn_800b3700() {}
+
+// ---------------------------------------------------------------------------
+// Lane P114 (deferred2 slice e00): large/oblique starts in 0x800813xx..0x8008ccxx
+// ---------------------------------------------------------------------------
+
+/// Destroys the 4x3 embedded objects at `+0x34` and their twelve `+0x2E8`
+/// children, then optionally frees the allocation.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80081300`.
+/// - Address: `0x80081300`, extent `0xEC` bytes (end `0x800813EC`), ending at
+///   the `bclr 20,0` at `0x800813EC`; the word at `0x800812FC` is zero and the
+///   preceding routine ends with `bclr` at `0x800812F8`.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred2/e00.tsv`.
+/// - Observed: after the compiler `save` helper, stores vtable `0x8031FDFC`
+///   at `[this]`; four outer iterations (`+0xC` stride) each run three inner
+///   iterations: for `[this+outer*0xC+inner*4+0x34]`, if non-null, calls
+///   virtual slot `+0x08` with `r4 = 1` and clears the word; for
+///   `[this+outer*0x10+inner*4+0x2E8]`, if non-null, calls virtual slot
+///   `+0x1C` and clears the word; then clears `[r13-0x5890]`; when the second
+///   argument is positive it tail-calls `0x802B9280(this)`; returns `this`.
+///
+/// # Arguments
+/// * `this` - object owning the two embedded pointer arrays; null is accepted.
+/// * `deleting` - the allocation is freed only when this is positive.
+///
+/// # Returns
+/// `this`.
+///
+/// # Confidence
+/// medium - every stride, slot and call target is literal; the compiler
+/// register-save helper (`0x802DCD64`/`0x802DCDB0`) is omitted because the
+/// Rust ABI already preserves the registers it saves.
+pub unsafe fn fn_80081300(this: u32, deleting: i32) -> u32 {
+    if this != 0 {
+        platform::write_u32(this as usize, 0x8031_FDFC);
+        for outer in 0..4u32 {
+            for inner in 0..3u32 {
+                let slot = this + outer * 0x0C + inner * 4 + 0x34;
+                let object = platform::read_u32(slot as usize);
+                if object != 0 {
+                    let vtable = platform::read_u32(object as usize) as usize;
+                    let destroy = platform::read_u32(vtable + 0x08) as usize;
+                    platform::call2(destroy, object, 1);
+                    platform::write_u32(slot as usize, 0);
+                }
+                let child_slot = this + outer * 0x10 + inner * 4 + 0x2E8;
+                let child = platform::read_u32(child_slot as usize);
+                if child != 0 {
+                    let vtable = platform::read_u32(child as usize) as usize;
+                    let destroy = platform::read_u32(vtable + 0x1C) as usize;
+                    platform::call1(destroy, child);
+                    platform::write_u32(child_slot as usize, 0);
+                }
+            }
+        }
+        platform::write_u32(0x8042_9DF0, 0);
+        if deleting > 0 {
+            platform::call1(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Reconfigures the render state and draws four stacked sprites for a `+0x14`
+/// flag-selected mode.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8008B110`.
+/// - Address: `0x8008B110`, extent `0x1C8` bytes (end `0x8008B2D8`), ending at
+///   the `bclr 20,0` at `0x8008B2D8`; the preceding word is the unconditional
+///   tail `bcctr 20,0` at `0x8008B10C`.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred2/e00.tsv`.
+/// - Observed: `0x802C17E0(0,1,0)`, `0x802C3000(1)`, `0x802C3020(0)`,
+///   `0x801C86C0(4,0,0,7,0)`, `0x801C8EB0(0)`; `inner = [[this+8]+0xC]`;
+///   when `this[0x14] == 0` sets `inner[9] = 1`; builds the `r1+0x10` matrix
+///   with `0x802C0BA0(inner, r1+0x10)`, `0x801C7130(r1+0x10,0,0)` and
+///   `0x801C74C0(r1+0x10,0)`; if the flag is zero runs the GX setup
+///   `0x801C8600(0,0,1)`, `0x801C8640(1,0,0,0,0)`, `0x801C82F0(0,15,15,15,2)`,
+///   `0x801C8370(0,0,0,0,1,0)`, `0x801C8330(0,7,4,1,7)`,
+///   `0x801C83D0(0,0,0,0,1,0)`, `0x801C8430(1,&this[0x10])` and
+///   `0x801C8E70(1,3,0)`; always `0x8000EDF0(0,1,this[0xC])`,
+///   `0x802D3370(inner)`, `[[this+8]+0xC] = 0`, and with a zero flag the closing
+///   `0x801C8600(0,0,0)`/`0x801C8640(1,0,0,0,3)` pair.
+///
+/// # Arguments
+/// * `this` - scene object; `+0x08` holds the display object, `+0x0C` a float,
+///   `+0x10` a word passed by address and `+0x14` the mode byte.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - all constants, flags and call targets are literal; the two GX
+/// helper groups are transcribed only for their argument registers.
+pub unsafe fn fn_8008b110(this: u32) {
+    platform::call3(0x802C_17E0, 0, 1, 0);
+    platform::call1(0x802C_3000, 1);
+    platform::call1(0x802C_3020, 0);
+    platform::call5(0x801C_86C0, 4, 0, 0, 7, 0);
+    platform::call1(0x801C_8EB0, 0);
+    let flag = platform::read_u8(this as usize + 0x14);
+    let inner = platform::read_u32(platform::read_u32(this as usize + 8) as usize + 0xC);
+    if flag == 0 {
+        platform::write_u8(inner as usize + 9, 1);
+    }
+    let matrix = platform::GuestLocal::at_frame(0x10, [0u32; 12]);
+    platform::call2(
+        0x802C_0BA0,
+        inner,
+        matrix.as_mut_ptr() as u32,
+    );
+    platform::call3(0x801C_7130, matrix.as_mut_ptr() as u32, 0, 0);
+    platform::call2(0x801C_74C0, matrix.as_mut_ptr() as u32, 0);
+    if flag == 0 {
+        platform::call3(0x801C_8600, 0, 0, 1);
+        platform::call5(0x801C_8640, 1, 0, 0, 0, 0);
+        platform::call5(0x801C_82F0, 0, 15, 15, 15, 2);
+        platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+        platform::call5(0x801C_8330, 0, 7, 4, 1, 7);
+        platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+        let word = platform::GuestLocal::at_frame(0x08, platform::read_u32(this as usize + 0x10));
+        platform::call2(0x801C_8430, 1, word.as_ptr() as u32);
+        platform::call3(0x801C_8E70, 1, 3, 0);
+    }
+    let draw = platform::guest_fn!(0x8000_EDF0, fn(u32, u32, f32));
+    draw(0, 1, platform::read_f32(this as usize + 0x0C));
+    platform::call1(0x802D_3370, inner);
+    platform::write_u32(
+        platform::read_u32(this as usize + 8) as usize + 0xC,
+        0,
+    );
+    if flag == 0 {
+        platform::call3(0x801C_8600, 0, 0, 0);
+        platform::call5(0x801C_8640, 1, 0, 0, 0, 3);
+    }
+}
+
+/// Draws four `2000.0`-deep textured quads from the `r13-0x5840` screen data.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8008B2F0`.
+/// - Address: `0x8008B2F0`, extent `0x200` bytes (end `0x8008B4EC`), ending at
+///   the `bclr 20,0` at `0x8008B4EC`; the word at `0x8008B2EC` is zero and the
+///   preceding routine ends with the tail `b 0x8008B030` at `0x8008B2E8`.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred2/e00.tsv`.
+/// - Observed: `0x801C8E40(1)`, `0x802C17E0(0,1,0)`, `0x802C3000(1)`,
+///   `0x801C86C0(4,0,0,7,0)`, `0x801C8EB0(0)`; `inner = [[this+8]+0xC]`,
+///   `inner[9] = 1`; builds the `r1+0x38` matrix with `0x802C0BA0` and applies
+///   `0x801C7130(...,1,1)`/`0x801C74C0(...,0)`; then the GX setup
+///   `0x801C82F0(0,15,15,15,8)`, `0x801C8370(0,0,0,0,1,0)`,
+///   `0x801C8330(0,7,7,7,4)`, `0x801C83D0(0,0,0,0,1,0)`,
+///   `0x801C8E70(1,3,0)` and `0x801C8DC0(1,1,1,0)`; initialises the
+///   `r13-0x5840` block (`+8`/`+0xC` to `1.0`, flag byte to `1`) when its flag
+///   is zero; four times builds `{r13-0x5848, r13-0x5844}` at `r1+8` and the
+///   pair from the `r1+0x18` table at `r1+0x10`, then calls
+///   `0x8000EEB0(0,1,r1+0x10,r1+8,2000.0)`; `0x802D3370(inner)`;
+///   `0x8008A380([this+8],0,1)`; `0x801C8E40(0)`.
+///
+/// # Arguments
+/// * `this` - scene object; `+0x08` holds the display object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every constant, offset and call target is literal; the `r13`
+/// block's fields are only known through these accesses.
+pub unsafe fn fn_8008b2f0(this: u32) {
+    platform::call1(0x801C_8E40, 1);
+    platform::call3(0x802C_17E0, 0, 1, 0);
+    platform::call1(0x802C_3000, 1);
+    platform::call5(0x801C_86C0, 4, 0, 0, 7, 0);
+    platform::call1(0x801C_8EB0, 0);
+    let inner = platform::read_u32(platform::read_u32(this as usize + 8) as usize + 0xC);
+    platform::write_u8(inner as usize + 9, 1);
+    let matrix = platform::GuestLocal::at_frame(0x38, [0u32; 12]);
+    platform::call2(
+        0x802C_0BA0,
+        inner,
+        matrix.as_mut_ptr() as u32,
+    );
+    platform::call3(0x801C_7130, matrix.as_mut_ptr() as u32, 1, 1);
+    platform::call2(0x801C_74C0, matrix.as_mut_ptr() as u32, 0);
+    platform::call5(0x801C_82F0, 0, 15, 15, 15, 8);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 7, 7, 4);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call3(0x801C_8E70, 1, 3, 0);
+    platform::call4(0x801C_8DC0, 1, 1, 1, 0);
+    if platform::read_u8(0x8042_9E30) == 0 {
+        platform::write_f32(0x8042_9E38, 1.0);
+        platform::write_f32(0x8042_9E3C, 1.0);
+        platform::write_u8(0x8042_9E30, 1);
+    }
+    let mut vectors = platform::GuestLocal::at_frame(0x18, [0f32; 8]);
+    vectors[0] = 1.5;
+    vectors[1] = 0.0;
+    vectors[2] = -1.5;
+    vectors[3] = 0.0;
+    vectors[4] = 0.0;
+    vectors[5] = -1.5;
+    vectors[6] = 0.0;
+    vectors[7] = 1.5;
+    let mut out = platform::GuestLocal::at_frame(0x08, [0u32; 4]);
+    for i in 0..4usize {
+        out[0] = platform::read_u32(0x8042_9E38);
+        out[1] = platform::read_u32(0x8042_9E3C);
+        out[2] = vectors[i * 2].to_bits();
+        out[3] = vectors[i * 2 + 1].to_bits();
+        let draw = platform::guest_fn!(0x8000_EEB0, fn(u32, u32, u32, u32, f32));
+        draw(
+            0,
+            1,
+            out.elem_ptr(2) as u32,
+            out.elem_ptr(0) as u32,
+            2000.0,
+        );
+    }
+    platform::call1(0x802D_3370, inner);
+    platform::call3(0x8008_A380, platform::read_u32(this as usize + 8), 0, 1);
+    platform::call1(0x801C_8E40, 0);
+}
+
+/// Extends a 2-D segment between two objects by the `r13` block's pad and
+/// reports whether either segment hits.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8008CC50`.
+/// - Address: `0x8008CC50`, extent `0x148` bytes (end `0x8008CD94`), ending at
+///   the `bclr 20,0` at `0x8008CD94`; the word at `0x8008CC4C` is zero and the
+///   preceding routine ends with `bclr` at `0x8008CC48`.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred2/e00.tsv`.
+/// - Observed: for each argument, `0x8008C510` gives a height and
+///   `0x8008C570` feeds `0x80101AA0(z)` (both return `f1`); the pairs
+///   `{y_a,height_a}` at `r1+0x20` and `{y_b,height_b}` at `r1+0x18` go to
+///   `0x8008CA50(a,b,r1+0x20,r1+0x18)`; a non-zero result returns `1`;
+///   otherwise, with `f1 = y_a` and `f0 = y_b`, `y_b >= y_a` adds
+///   `[[r13-0x58B0]+0x8FEA0]` to `y_b`, else to `y_a`; the adjusted pairs go
+///   through a second `0x8008CA50(a,b,r1+0x10,r1+8)` and return `1` on a hit,
+///   else `0`.
+///
+/// # Arguments
+/// * `a` - first object (`r3`) passed to both hit tests.
+/// * `b` - second object (`r4`) passed to both hit tests.
+///
+/// # Returns
+/// `1` if either segment test hits, else `0`.
+///
+/// # Confidence
+/// medium - all calls, offsets and the `fadds` pad are literal; the object
+/// fields behind `0x8008C510`/`0x8008C570` are not named.
+pub unsafe fn fn_8008cc50(a: u32, b: u32) -> u32 {
+    let height_of = platform::guest_fn!(0x8008_C510, fn(u32) -> f32);
+    let offset_of = platform::guest_fn!(0x8008_C570, fn(u32) -> f32);
+    let centre_of = platform::guest_fn!(0x8010_1AA0, fn(f32) -> f32);
+    let height_a = height_of(a);
+    let y_a = centre_of(offset_of(a));
+    let height_b = height_of(b);
+    let y_b = centre_of(offset_of(b));
+    let p = platform::GuestLocal::at_frame(0x20, [y_a, height_a]);
+    let q = platform::GuestLocal::at_frame(0x18, [y_b, height_b]);
+    let hit = platform::call4(
+        0x8008_CA50,
+        a,
+        b,
+        p.as_mut_ptr() as u32,
+        q.as_mut_ptr() as u32,
+    );
+    if hit != 0 {
+        return 1;
+    }
+    let mut adj = platform::GuestLocal::at_frame(0x28, [y_b, height_b, y_a, height_a]);
+    let table = platform::read_u32(0x8042_9DD0) as usize;
+    let pad = platform::read_f32(table + 0x8FEA0);
+    if adj[2] >= adj[0] {
+        adj[0] = platform::fadds(f64::from(adj[0]), f64::from(pad));
+    } else {
+        adj[2] = platform::fadds(f64::from(adj[2]), f64::from(pad));
+    }
+    let v5 = platform::GuestLocal::at_frame(0x10, [adj[2], adj[3]]);
+    let v6 = platform::GuestLocal::at_frame(0x08, [adj[0], adj[1]]);
+    let hit = platform::call4(
+        0x8008_CA50,
+        a,
+        b,
+        v5.as_mut_ptr() as u32,
+        v6.as_mut_ptr() as u32,
+    );
+    if hit != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ===========================================================================
+// Lane P113 (residual sweep) - three starts at `0x8009EE30`, `0x800B32E0`
+// and `0x800B43D0`
+// ===========================================================================
+//
+// Re-read from the refreshed `work/phase15/candidates.tsv` /
+// `unreferenced.tsv` after filtering the ledger, every `fn_<addr>` under `src/`
+// and every staged `# Original (untabled)` address. Each word 0 is
+// `9421xxxx` and the preceding word is zero or `bclr 20,0`. `0x80081300` had
+// been staged by another lane by the time this edit landed, so it is not
+// repeated here.
+
+        let vtable = platform::read_u32(this as usize + 0x60) as usize;
+        platform::call2(
+            platform::read_u32(vtable + 0x284) as usize,
+            this,
+            player,
+        );
+    } else {
+        let bump = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6DBC);
+        platform::write_f32(
+            this as usize + 0xB0,
+            platform::read_f32(this as usize + 0xB0) + bump,
+        );
+        let vtable = platform::read_u32(this as usize + 0x60) as usize;
+        platform::call2(
+            platform::read_u32(vtable + 0x288) as usize,
+            this,
+            player,
+        );
+    }
+}
+
+/// Rescales two unsigned halfwords from the `SDA1-0x5200` table and writes
+/// `this + 0..+8`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B32E0`.
+/// - Address: `0x800B32E0`, extent 224 bytes, ending at the `bclr 20,0` at
+///   `0x800B33C0`; two zero words follow and the next routine starts at
+///   `0x800B33D0`.
+/// - Table: none - found by `work/phase15/scan-text.mjs` as an unreferenced
+///   `.text` start.
+/// - Observed: `stwu r1,-0x40`; save `r31`/`r30`; `r31 = source`, `r30 = this`;
+///   `r5 = *(SDA1-0x5200)`, `r5 = *r5`; `f31/f30 = (u16 at +6 / +4)` through
+///   the `4330` bias; `call 0x800B54B0`, and when its low byte is `1` the `+4`
+///   value is multiplied by `SDA1-0x6F30`; then `scale = SDA2-0x6B08`,
+///   `rate = SDA2-0x6AF8`, `+8 = source[2]`, `+4 = scale*f31 + source[1]`,
+///   `+0 = scale*f30 - ((scale*f30 - (scale*f30+source[0])) * f30/rate)`.
+///
+/// # Arguments
+/// * `this` - destination object (`r3`).
+/// * `source` - three-float source record (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - all arithmetic, constants and stores are literal; the halfword
+/// pair's meaning is inferred from the `4330` conversion.
+pub unsafe fn fn_800b32e0(this: u32, source: u32) {
+    let table = platform::read_u32(crate::boot::entry::SDA1_BASE - 0x5200);
+    let object = platform::read_u32(table as usize);
+    let high = platform::read_u16(object as usize + 6) as f32;
+    let low = platform::read_u16(object as usize + 4) as f32;
+    let probe = crate::platform::guest_fn!(0x800B_54B0usize, fn() -> u32);
+    let scaled_low = if probe() & 0xFF == 1 {
+        low * platform::read_f32(crate::boot::entry::SDA1_BASE - 0x6F30)
+    } else {
+        low
+    };
+    let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6B08);
+    let rate = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6AF8);
+    let s0 = platform::read_f32(source as usize);
+    let s1 = platform::read_f32(source as usize + 4);
+    let s2 = platform::read_f32(source as usize + 8);
+    platform::write_f32(this as usize + 8, s2);
+    let lower = scale * scaled_low;
+    let upper = scale * high;
+    let sum = lower + s0;
+    platform::write_f32(this as usize + 4, upper + s1);
+    let tail = lower - sum;
+    platform::write_f32(
+        this as usize,
+        lower - tail * (scaled_low / rate),
+    );
+}
+
+/// Registers this object in two `SDA1` lists, then walks the `+0x10` handle's
+/// list and applies/discards each entry.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B43D0`.
+/// - Address: `0x800B43D0`, extent 252 bytes, ending at the `bclr 20,0` at
+///   `0x800B44C8`; the next routine starts at `0x800B44D0`.
+/// - Table: none - found by `work/phase15/scan-text.mjs` as an unreferenced
+///   `.text` start.
+/// - Observed: `stwu r1,-0x60`; save `r27`..`r31`; `r27 = this`, `r28 = r4`;
+///   `0x80168400(this)` is kept at `r1+0x10`; `0x80164C50` runs twice with
+///   `SDA1-0x7B38` / `SDA1-0x7B30`; a loop on `0x8023B8C0(r1+0x10)` visits
+///   `this+4` with virtual slot `+0x08` (marker `0x80308FF0`), builds
+///   `0x8025C660(r1+0x14, accepted ? entry : 0, index)`, and when
+///   `0x8025C510(r1+0x14, 0)` is non-zero calls `0x8023D120(r1+0x0C, 3)`.
+///
+/// # Arguments
+/// * `this` - object with the `+0x04` list head (`r3`).
+/// * `arg4` - second word forwarded to both `0x80164C50` calls (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the two list registrations, the iterator and the three callees
+/// are literal; what the entries represent is inferred.
+pub unsafe fn fn_800b43d0(this: u32, arg4: u32) {
+    let handle = platform::call1(0x8016_8400, this);
+    platform::call3(
+        0x8016_4C50,
+        (crate::boot::entry::SDA1_BASE - 0x7B38) as u32,
+        this,
+        arg4,
+    );
+    platform::call3(
+        0x8016_4C50,
+        (crate::boot::entry::SDA1_BASE - 0x7B30) as u32,
+        this,
+        arg4,
+    );
+
+    let mut iterator = platform::GuestLocal::at_frame(0x10, handle);
+    let marker = 0x8030_8FF0u32;
+    let mut index = 0u32;
+    loop {
+        let count = platform::call1(
+            0x8023_B8C0,
+            iterator.as_mut_ptr() as u32,
+        );
+        if index >= count {
+            break;
+        }
+        let entry = platform::read_u32(this as usize + 4);
+        let mut accepted = 0u32;
+        if entry != 0 {
+            let mut slot = platform::GuestLocal::at_frame(0x08, marker);
+            let vtable = platform::read_u32(entry as usize) as usize;
+            if platform::call2(
+                platform::read_u32(vtable + 8) as usize,
+                entry,
+                slot.as_mut_ptr() as u32,
+            ) != 0
+            {
+                accepted = 1;
+            }
+        }
+        let mut value = platform::GuestLocal::at_frame(0x14, 0u32);
+        let argument = if accepted != 0 { entry } else { 0 };
+        platform::call3(
+            0x8025_C660,
+            value.as_mut_ptr() as u32,
+            argument,
+            index,
+        );
+        let found = platform::call2(
+            0x8025_C510,
+            value.as_mut_ptr() as u32,
+            0,
+        );
+        if found != 0 {
+            let stored = platform::GuestLocal::at_frame(0x0C, found);
+            platform::call2(0x8023_D120, stored.as_ptr() as u32, 3);
+        }
+        index += 1;
+    }
+}

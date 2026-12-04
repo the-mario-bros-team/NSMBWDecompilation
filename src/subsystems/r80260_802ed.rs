@@ -8740,9 +8740,9 @@ pub unsafe fn fn_8027ce00(this: u32) -> u32 {
     if platform::call4(
         0x8027_EDE0,
         this,
-        params_ptr,
-        params_ptr.wrapping_add(0x04),
         params_ptr.wrapping_add(0x08),
+        params_ptr.wrapping_add(0x04),
+        params_ptr,
     ) == 0
     {
         let manager = call0_u32(0x8027_B5F0);
@@ -8767,7 +8767,7 @@ pub unsafe fn fn_8027ce00(this: u32) -> u32 {
         shaped = count >> 1;
     }
     let progress = read_u32(this as usize + 0x110)
-        .wrapping_add(read_u32(params_ptr as usize + 0x08));
+        .wrapping_add(read_u32(params_ptr as usize));
     write_u32(this as usize + 0x110, progress);
 
     let base = GuestLocal::at_frame(0x18, [0u32; 6]);
@@ -8833,7 +8833,7 @@ pub unsafe fn fn_8027ce00(this: u32) -> u32 {
     }
 
     let marker = read_u32(this as usize + 0xE0);
-    let selected = read_u32(params_ptr as usize);
+    let selected = read_u32(params_ptr as usize + 0x08);
     if selected == marker.wrapping_sub(2) {
         platform::call2(0x8027_E8A0, this, 1);
     } else if selected == marker.wrapping_sub(1) {
@@ -8890,7 +8890,7 @@ pub unsafe fn fn_8027ce00(this: u32) -> u32 {
 /// medium - every branch, offset, float operation and call is literal; the
 /// material/node roles are inferred from the copy and GX sequence.
 pub unsafe fn fn_802a2940(this: u32, arg4: u32, arg5: u32) {
-    let frame = GuestLocal::at_frame(8, [0u8; 0xF8]);
+    let frame = GuestLocal::at_frame(0, [0u8; 0x100]);
     let frame_ptr = frame.as_ptr() as u32;
 
     platform::call4(
@@ -9062,5 +9062,389 @@ pub unsafe fn fn_802a2940(this: u32, arg4: u32, arg5: u32) {
 
         let next = platform::call2(next_callback as usize, arg5, node);
         node = next;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x802972F0 - LCG-seeded particle emitter loop
+// ---------------------------------------------------------------------------
+
+/// Emits `count` particles: two `0x343FD` LCG draws select the radial offset
+/// and phase, `0x802961E0` builds the direction pair, `0x80296820` fills the
+/// frame vectors, and the object's `+0x1C` virtual slot receives the result.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802972F0`.
+/// - Address: `0x802972F0`, extent 840 bytes, ending at the `bclr 20,0` at
+///   `0x80297634`; the next start is `0x80297640`.
+/// - Table: word at `0x8034F650` (slot 1 of the 0x10-byte records at
+///   `0x8034F640`), role unknown.
+/// - Observed: `stwu r1,-0x140`; `count < 1` returns; each iteration seeds
+///   `[arg4+0xEC]` with `seed*0x343FD + 0x269EC3`, converts the low 16 bits
+///   with the `0x4330`/2^52 pair, shapes it by `2.0/65536`, `0.34`, `0.66`
+///   and `PI`, takes `sqrt(x)*x` through `0x80237BA0`, calls `0x802961E0`
+///   twice and `0x80296820(this,r1+0x20,arg4,r1+0x44,r1+0x38,r1+0x38,
+///   r1+0x2C)`, then `0x80296CE0(this,arg9,arg4,f1)` and the `[arg5+0x1C]`
+///   virtual `+0x14` slot with `(arg5, id, r1+0x14, r1+8, arg10,
+///   arg4+0xFC, [arg4+0xF8], [arg4+0xE8], f1)`.
+///
+/// # Arguments
+/// * `this` - emitter owner (r3).
+/// * `arg4` - record carrying the `+0xEC` seed and `+0xE8`/`+0xF8`/`+0xFC`
+///   tails (r4).
+/// * `arg5` - object whose `+0x1C` vtable is called (r5).
+/// * `count` - particle count (r6).
+/// * `alpha` - first float, forwarded to `0x80296CE0` (f1).
+/// * `arg9`/`arg10` - last two integer arguments (r9/r10).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `arg4`/`arg5` must be live; the two `0x343FD` updates and the `+0x1C`
+/// virtual method are expected to be callable.
+///
+/// # Confidence
+/// medium - every LCG step, float operation, branch and call is literal; the
+/// particle/phase roles are inferred from the emitter shape.
+pub unsafe fn fn_802972f0(
+    this: u32,
+    arg4: u32,
+    arg5: u32,
+    count: u32,
+    alpha: f32,
+    arg9: u32,
+    arg10: u32,
+) {
+    if count < 1 {
+        return;
+    }
+
+    let frame = GuestLocal::at_frame_unwritten(0, [0u8; 0x80]);
+    let frame_ptr = frame.as_ptr() as u32;
+    write_u32(frame_ptr as usize + 0x50, 0x4330_0000);
+    write_u32(frame_ptr as usize + 0x58, 0x4330_0000);
+
+    let two52 = 4503599627370496.0f64;
+    let two52_31 = 4503601774854144.0f64;
+    let pi = 3.1415927410125732f32;
+    let sqrt = platform::guest_fn!(0x8023_7BA0, fn(f32) -> f32);
+    let direction = platform::guest_fn!(0x8029_61E0, fn(u32, u32, f32) -> f32);
+
+    let mut index = 0u32;
+    while index < count {
+        write_f32(frame_ptr as usize + 0x44, 0.0);
+        write_f32(frame_ptr as usize + 0x48, 0.0);
+        write_f32(frame_ptr as usize + 0x4C, 0.0);
+
+        let seed = read_u32(arg4 as usize + 0xEC)
+            .wrapping_mul(0x343FD)
+            .wrapping_add(0x269EC3);
+        write_u32(arg4 as usize + 0xEC, seed);
+        let low = seed & 0xFFFF;
+        write_u32(frame_ptr as usize + 0x54, low);
+        let raw = f64::from_bits(0x4330_0000_0000_0000 | low as u64);
+        let value = platform::fsubs(raw, two52) / 65536.0;
+        let scaled = platform::fmuls(2.0, value as f64);
+        let phase = platform::fsubs(scaled as f64, 1.0);
+        let shaped = if phase >= 0.0 {
+            let t = platform::fmuls(0.34, phase as f64);
+            let t = platform::fadds(0.66, t as f64);
+            platform::fmuls(t as f64, phase as f64)
+        } else {
+            let t = platform::fmuls(0.34, phase as f64);
+            let t = platform::fsubs(0.66, t as f64);
+            platform::fmuls(t as f64, phase as f64)
+        };
+        let square = platform::fmuls(shaped as f64, shaped as f64);
+        let mut radius = platform::fsubs(1.0, square as f64);
+        if radius > 0.0 {
+            let root = sqrt(radius);
+            radius = platform::fmuls(radius as f64, root as f64);
+        } else {
+            radius = 0.0;
+        }
+        write_f32(frame_ptr as usize + 0x38, shaped);
+
+        let seed = read_u32(arg4 as usize + 0xEC)
+            .wrapping_mul(0x343FD)
+            .wrapping_add(0x269EC3);
+        write_u32(arg4 as usize + 0xEC, seed);
+        let low = seed & 0xFFFF;
+        write_u32(frame_ptr as usize + 0x5C, low);
+        let raw = f64::from_bits(0x4330_0000_0000_0000 | low as u64);
+        let value = platform::fsubs(raw, two52) / 65536.0;
+        let angle = platform::fmuls(pi as f64, value as f64);
+        let direction_arg = platform::fmuls(2.0, angle as f64);
+        let _ = direction(
+            frame_ptr.wrapping_add(0x40),
+            frame_ptr.wrapping_add(0x3C),
+            direction_arg,
+        );
+        let x = read_f32(frame_ptr as usize + 0x3C);
+        let y = read_f32(frame_ptr as usize + 0x40);
+        let fx = platform::fmuls(x as f64, radius as f64);
+        let fy = platform::fmuls(y as f64, radius as f64);
+        write_f32(frame_ptr as usize + 0x2C, read_f32(frame_ptr as usize + 0x38));
+        write_f32(frame_ptr as usize + 0x3C, fx);
+        write_f32(frame_ptr as usize + 0x40, fy);
+        write_f32(frame_ptr as usize + 0x30, 0.0);
+        write_f32(frame_ptr as usize + 0x34, 0.0);
+        platform::call2(
+            0x8029_60F0,
+            frame_ptr.wrapping_add(0x2C),
+            frame_ptr.wrapping_add(0x2C),
+        );
+        let _ = platform::call7(
+            0x8029_6820,
+            this,
+            frame_ptr.wrapping_add(0x20),
+            arg4,
+            frame_ptr.wrapping_add(0x44),
+            frame_ptr.wrapping_add(0x38),
+            frame_ptr.wrapping_add(0x38),
+            frame_ptr.wrapping_add(0x2C),
+        );
+
+        let seed = read_u32(arg4 as usize + 0xEC)
+            .wrapping_mul(0x343FD)
+            .wrapping_add(0x269EC3);
+        write_u32(arg4 as usize + 0xEC, seed);
+        let low = seed & 0xFFFF;
+        write_u32(frame_ptr as usize + 0x54, low);
+        let raw = f64::from_bits(0x4330_0000_0000_0000 | low as u64);
+        let value = platform::fsubs(raw, two52);
+        let ratio = value / 65536.0;
+        for offset in [0x00usize, 0x04, 0x08, 0x0C, 0x10, 0x14] {
+            write_u32(
+                frame_ptr as usize + 0x08 + offset,
+                read_u32(frame_ptr as usize + 0x20 + offset),
+            );
+        }
+        let object = platform::guest_fn!(
+            0x8029_6CE0,
+            fn(u32, u32, u32, f32) -> u32
+        )(this, arg9, arg4, alpha);
+        let bias = platform::fsubs(value as f64, two52_31);
+        let bias = platform::fmuls(0.01, bias as f64);
+        let bias = platform::fmuls(bias as f64, ratio as f64);
+        let f1 = platform::fadds(1.0, bias as f64);
+
+        let callback = read_u32(arg5 as usize + 0x1C);
+        let callback = read_u32(callback as usize + 0x14);
+        let emit = platform::guest_fn!(
+            callback as usize,
+            fn(u32, u32, u32, u32, u32, u32, u32, u32, f32) -> u32
+        );
+        let _ = emit(
+            arg5,
+            object & 0xFFFF,
+            frame_ptr.wrapping_add(0x14),
+            frame_ptr.wrapping_add(0x08),
+            arg10,
+            arg4.wrapping_add(0xFC),
+            read_u32(arg4 as usize + 0xF8),
+            read_u16(arg4 as usize + 0xE8) as u32,
+            f1,
+        );
+
+        index = index.wrapping_add(1);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80297640 - variant of 0x802972F0 with a uniform index phase
+// ---------------------------------------------------------------------------
+
+/// Emits `count` particles like [`fn_802972f0`], but uses either the LCG
+/// (flag `0x2000`), the index/`count-1` ratio, or zero as the phase, and
+/// rebuilds a 3x3 frame from three `0x802961E0` calls.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80297640`.
+/// - Address: `0x80297640`, extent 824 bytes, ending at the `bclr 20,0` at
+///   `0x80297974`; the next start is `0x80297980`.
+/// - Table: word at `0x8034F660` (slot 2 of the 0x10-byte records at
+///   `0x8034F640`), role unknown.
+/// - Observed: `stwu r1,-0x140`; `count < 1` returns; flag `0x2000` selects
+///   the `[arg4+0xEC]` LCG (low 16 bits / 65536), otherwise `count <= 1`
+///   gives 0.0 and larger counts give `index/(count-1)` through the
+///   `0x4330`/`0x8000` pair; flag `0x04000000` subtracts 0.5, then the phase
+///   is multiplied by `[arg8]`; `0x802961E0` fills `r1+0x1C/0x18`,
+///   `r1+0x14/0x10` and `r1+0x0C/0x08`; the 3x3 result goes through
+///   `0x80296820(this,r1+0x38,arg4,r1+0x5C,r1+0x50,r1+0x5C,r1+0x44)`, then a
+///   third LCG sets the `+0x1C` virtual `+0x14` slot exactly as in
+///   `0x802972F0`.
+///
+/// # Arguments
+/// * `this` - emitter owner (r3).
+/// * `arg4` - record with the `+0xEC` seed and `+0xE8`/`+0xF8`/`+0xFC`
+///   tails (r4).
+/// * `arg5` - object whose `+0x1C` vtable is called (r5).
+/// * `count` - particle count (r6).
+/// * `flags` - phase-selection flags (r7): `0x2000` LCG, `0x04000000` -0.5.
+/// * `arg8` - six-float phase table (r8).
+/// * `arg9`/`arg10` - forwarded integer arguments (r9/r10).
+/// * `alpha` - first float, forwarded to `0x80296CE0` (f1).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `arg4`/`arg5`/`arg8` must be live; the virtual method must be callable.
+///
+/// # Confidence
+/// medium - every LCG step, float operation, branch and call is literal; the
+/// phase-table roles are inferred from the three `0x802961E0` pairs.
+pub unsafe fn fn_80297640(
+    this: u32,
+    arg4: u32,
+    arg5: u32,
+    count: u32,
+    flags: u32,
+    arg8: u32,
+    arg9: u32,
+    arg10: u32,
+    alpha: f32,
+) {
+    if count < 1 {
+        return;
+    }
+
+    let frame = GuestLocal::at_frame_unwritten(0, [0u8; 0xB0]);
+    let frame_ptr = frame.as_ptr() as u32;
+    write_u32(frame_ptr as usize + 0x68, 0x4330_0000);
+    write_u32(frame_ptr as usize + 0x70, 0x4330_0000);
+
+    let two52 = 4503599627370496.0f64;
+    let two52_31 = 4503601774854144.0f64;
+    let direction = platform::guest_fn!(0x8029_61E0, fn(u32, u32, f32) -> f32);
+    let lcg_phase = flags & 0x2000 != 0;
+    let half_phase = flags & 0x0400_0000 != 0;
+
+    let mut index = 0u32;
+    while index < count {
+        let mut phase = 0.0f32;
+        if lcg_phase {
+            let seed = read_u32(arg4 as usize + 0xEC)
+                .wrapping_mul(0x343FD)
+                .wrapping_add(0x269EC3);
+            write_u32(arg4 as usize + 0xEC, seed);
+            let low = seed & 0xFFFF;
+            write_u32(frame_ptr as usize + 0x6C, low);
+            let raw = f64::from_bits(0x4330_0000_0000_0000 | low as u64);
+            phase = platform::fsubs(raw, two52) / 65536.0;
+        } else if count > 1 {
+            let numerator = index ^ 0x8000;
+            let denominator = (count.wrapping_sub(1)) ^ 0x8000;
+            let raw_n = f64::from_bits(0x4330_0000_0000_0000 | numerator as u64);
+            let raw_d = f64::from_bits(0x4330_0000_0000_0000 | denominator as u64);
+            let n = platform::fsubs(raw_n, two52_31);
+            let d = platform::fsubs(raw_d, two52_31);
+            phase = n / d;
+        }
+        if half_phase {
+            phase = platform::fsubs(phase as f64, 0.5);
+        }
+        let phase = platform::fmuls(phase as f64, read_f32(arg8 as usize) as f64);
+
+        let _ = direction(
+            frame_ptr.wrapping_add(0x1C),
+            frame_ptr.wrapping_add(0x18),
+            read_f32(arg8 as usize + 0x04),
+        );
+        let _ = direction(
+            frame_ptr.wrapping_add(0x14),
+            frame_ptr.wrapping_add(0x10),
+            read_f32(arg8 as usize + 0x08),
+        );
+        let _ = direction(
+            frame_ptr.wrapping_add(0x0C),
+            frame_ptr.wrapping_add(0x08),
+            read_f32(arg8 as usize + 0x0C),
+        );
+
+        let a = read_f32(frame_ptr as usize + 0x08);
+        let b = read_f32(frame_ptr as usize + 0x18);
+        let c = read_f32(frame_ptr as usize + 0x14);
+        let d = read_f32(frame_ptr as usize + 0x1C);
+        let e = read_f32(frame_ptr as usize + 0x0C);
+        let f = read_f32(frame_ptr as usize + 0x10);
+        let neg_a = -a;
+        let f1a = platform::fmuls(b as f64, c as f64);
+        let f2 = platform::fmuls(neg_a as f64, d as f64);
+        let f1b = platform::fmuls(e as f64, f1a as f64);
+        let f1c = platform::fadds(f2 as f64, f1b as f64);
+        let f1d = platform::fmuls(phase as f64, f1c as f64);
+
+        write_f32(frame_ptr as usize + 0x50, 0.0);
+        write_f32(frame_ptr as usize + 0x54, 1.0);
+        write_f32(frame_ptr as usize + 0x58, 0.0);
+        write_f32(frame_ptr as usize + 0x64, f);
+        write_f32(frame_ptr as usize + 0x4C, f);
+        write_f32(frame_ptr as usize + 0x48, 0.0);
+        write_f32(frame_ptr as usize + 0x60, f1d);
+        write_f32(frame_ptr as usize + 0x5C, f);
+        write_f32(frame_ptr as usize + 0x44, f);
+
+        let _ = platform::call7(
+            0x8029_6820,
+            this,
+            frame_ptr.wrapping_add(0x38),
+            arg4,
+            frame_ptr.wrapping_add(0x5C),
+            frame_ptr.wrapping_add(0x50),
+            frame_ptr.wrapping_add(0x5C),
+            frame_ptr.wrapping_add(0x44),
+        );
+
+        let seed = read_u32(arg4 as usize + 0xEC)
+            .wrapping_mul(0x343FD)
+            .wrapping_add(0x269EC3);
+        write_u32(arg4 as usize + 0xEC, seed);
+        let low = seed & 0xFFFF;
+        write_u32(frame_ptr as usize + 0x74, low);
+        let raw = f64::from_bits(0x4330_0000_0000_0000 | low as u64);
+        let value = platform::fsubs(raw, two52);
+        let ratio = value / 65536.0;
+        for offset in [0x00usize, 0x04, 0x08] {
+            write_u32(
+                frame_ptr as usize + 0x20 + offset,
+                read_u32(frame_ptr as usize + 0x38 + offset),
+            );
+            write_u32(
+                frame_ptr as usize + 0x2C + offset,
+                read_u32(frame_ptr as usize + 0x5C + offset),
+            );
+        }
+
+        let object = platform::guest_fn!(
+            0x8029_6CE0,
+            fn(u32, u32, u32, f32) -> u32
+        )(this, arg9, arg4, alpha);
+        let bias = platform::fsubs(value as f64, two52_31);
+        let bias = platform::fmuls(0.01, bias as f64);
+        let bias = platform::fmuls(bias as f64, ratio as f64);
+        let f1 = platform::fadds(1.0, bias as f64);
+
+        let callback = read_u32(arg5 as usize + 0x1C);
+        let callback = read_u32(callback as usize + 0x14);
+        let emit = platform::guest_fn!(
+            callback as usize,
+            fn(u32, u32, u32, u32, u32, u32, u32, u32, f32) -> u32
+        );
+        let _ = emit(
+            arg5,
+            object & 0xFFFF,
+            frame_ptr.wrapping_add(0x2C),
+            frame_ptr.wrapping_add(0x20),
+            arg10,
+            arg4.wrapping_add(0xFC),
+            read_u32(arg4 as usize + 0xF8),
+            read_u16(arg4 as usize + 0xE8) as u32,
+            f1,
+        );
+
+        index = index.wrapping_add(1);
     }
 }

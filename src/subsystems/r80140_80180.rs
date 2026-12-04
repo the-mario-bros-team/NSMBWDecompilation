@@ -6086,3 +6086,151 @@ pub unsafe fn fn_8016aa70(out: u32, from: u32, to: u32, t: f32) {
     }
 }
 
+// ===========================================================================
+// Lane P113 (residual sweep) - two starts at `0x80159630` and `0x80170E60`
+// ===========================================================================
+//
+// Both were still residual after the 2026-12-04 refresh; the colour blend at
+// `0x8016AA70` had been staged by lane P107, so it is not repeated here.
+
+/// Builds a translation, a non-uniform scale and a second translation into the
+/// object's `+0x14` matrix.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170E60`; reached from the
+///   data word at `0x80329C50`.
+/// - Address: `0x80170E60`, extent 208 bytes, ending at the `bclr 20,0` at
+///   `0x80170F30`; the next routine starts at `0x80170F40`.
+/// - Table: word at `0x80329C50` (single pointer site), role unknown.
+/// - Observed: `stwu r1,-0x90`; `f2 = entry f1`; `f31 = (SDA2-0x5318) /
+///   (256 - *(this+0x44))`; `0x801C0BD0(this+0x14, SDA2-0x5314, f1,
+///   SDA2-0x5310)` builds a translation; `0x801C0C60(r1+0x38, f31,
+///   ((SDA2-0x5308)*f31)/((SDA2-0x530C)**(this+0x48)), SDA2-0x5310)` builds a
+///   scale and `0x801C0540(this+0x14, r1+0x38, this+0x14)` concatenates it;
+///   then `0x801C0BD0(r1+8, SDA2-0x5304, SDA2-0x5304, SDA2-0x5310)` and a
+///   second `0x801C0540` finish the matrix.
+///
+/// # Arguments
+/// * `this` - object whose `+0x14` matrix is replaced (`r3`).
+/// * `t` - translation component in `f1`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - the entire call sequence and every constant slot are literal; the
+/// `PSMTXTrans`/`PSMTXScale`/`PSMTXConcat` roles are inferred from the call
+/// shapes.
+pub unsafe fn fn_80170e60(this: u32, t: f32) {
+    let base = crate::boot::entry::SDA2_BASE;
+    let left = read_f32(base - 0x5314);
+    let depth = read_f32(base - 0x5310);
+    let divisor = 256 - read_u8(this as usize + 0x44) as u32;
+    let factor = read_f32(base - 0x5318) / divisor as f32;
+    let top = read_f32(base - 0x5308);
+    let multiplier = read_f32(base - 0x530C);
+    let edge = read_f32(base - 0x5304);
+
+    let translate = crate::platform::guest_fn!(
+        0x801C_0BD0usize,
+        fn(u32, f32, f32, f32)
+    );
+    let scale = crate::platform::guest_fn!(
+        0x801C_0C60usize,
+        fn(u32, f32, f32, f32)
+    );
+
+    let matrix = this.wrapping_add(0x14);
+    translate(matrix, left, t, depth);
+    let mut local = GuestLocal::at_frame(0x38, [0u32; 12]);
+    let middle = (top * factor) / (multiplier * read_f32(this as usize + 0x48));
+    scale(local.as_mut_ptr() as u32, factor, middle, depth);
+    platform::call3(0x801C_0540, matrix, local.as_mut_ptr() as u32, matrix);
+
+    let mut offset = GuestLocal::at_frame(0x08, [0u32; 12]);
+    translate(offset.as_mut_ptr() as u32, edge, edge, depth);
+    platform::call3(
+        0x801C_0540,
+        matrix,
+        offset.as_mut_ptr() as u32,
+        matrix,
+    );
+}
+
+/// Runs the three `0x802F59B8`/`0x802F59C4` index pairs: marks the first
+/// object's `+0xBB` flag, draws the second through `0x800B37E0`, then clears
+/// the second flag.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80159630`.
+/// - Address: `0x80159630`, extent 360 bytes, ending at the `bclr 20,0` at
+///   `0x80159798`; the next routine starts at `0x801597A0`.
+/// - Table: none - found by `work/phase15/scan-text.mjs` as an unreferenced
+///   `.text` start.
+/// - Observed: `stwu r1,-0x80`; save `r27`..`r31`; `r27 = this`; three passes
+///   read index A from `0x802F59B8` and index B from `0x802F59C4`, take
+///   `*(this + index*4 + 0x494)`, set `a+0xBB = (a+0xBB & 0xFE) | 1`, and if
+///   `b+0xBB & 1` copy twelve words of `*(this+0x52C)`'s `+0x84..+0xB0` block
+///   into `r1+0x18..+0x44`, put the three floats at `r1+0x08..+0x10`
+///   (the last from `SDA2-0x54C0`), call `0x800B37E0(r1+8, 0)` and
+///   `0x8016C890(0x803276B4, 0, r1+8, 0, 0)`; afterwards
+///   `b+0xBB &= 0xFE`.
+///
+/// # Arguments
+/// * `this` - owner object with the two three-entry tables (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every table read, offset, mask and call is literal; the twelve-word
+/// block and the two roles are inferred from the surrounding calls.
+pub unsafe fn fn_80159630(this: u32) {
+    let constant = read_f32(crate::boot::entry::SDA2_BASE - 0x54C0);
+    let mut index = 0u32;
+    while index < 3 {
+        let first = read_u32((0x802F_59B8 + index * 4) as usize);
+        let second = read_u32((0x802F_59C4 + index * 4) as usize);
+        let first_object = read_u32((this + first * 4 + 0x494) as usize);
+        let flags = read_u8((first_object + 0xBB) as usize);
+        write_u8((first_object + 0xBB) as usize, (flags & 0xFE) | 1);
+
+        let second_object = read_u32((this + second * 4 + 0x494) as usize);
+        if read_u8((second_object + 0xBB) as usize) & 1 != 0 {
+            let source = read_u32((this + 0x52C) as usize);
+            let block = GuestLocal::at_frame(0x08, [0u32; 16]);
+            let base = block.as_mut_ptr();
+            write_u32(base as usize + 0x18, read_u32((source + 0x84) as usize));
+            write_u32(base as usize + 0x1C, read_u32((source + 0x88) as usize));
+            write_u32(base as usize + 0x20, read_u32((source + 0x8C) as usize));
+            write_u32(base as usize + 0x24, read_u32((source + 0x90) as usize));
+            write_u32(base as usize + 0x28, read_u32((source + 0x94) as usize));
+            write_u32(base as usize + 0x2C, read_u32((source + 0x98) as usize));
+            write_u32(base as usize + 0x30, read_u32((source + 0x9C) as usize));
+            write_u32(base as usize + 0x34, read_u32((source + 0xA0) as usize));
+            write_u32(base as usize + 0x38, read_u32((source + 0xA4) as usize));
+            write_u32(base as usize + 0x3C, read_u32((source + 0xA8) as usize));
+            write_u32(base as usize + 0x40, read_u32((source + 0xAC) as usize));
+            write_u32(base as usize + 0x44, read_u32((source + 0xB0) as usize));
+            write_f32(
+                base as usize + 0x08,
+                read_f32((base as usize + 0x24) as usize),
+            );
+            write_f32(
+                base as usize + 0x0C,
+                read_f32((base as usize + 0x34) as usize),
+            );
+            write_f32(base as usize + 0x10, constant);
+            let request = base as u32 + 8;
+            platform::call2(0x800B_37E0, request, 0);
+            platform::call5(0x8016_C890, 0x8032_76B4, 0, request, 0, 0);
+        }
+        let closing = read_u32((this + second * 4 + 0x494) as usize);
+        write_u8(
+            (closing + 0xBB) as usize,
+            read_u8((closing + 0xBB) as usize) & 0xFE,
+        );
+        index += 1;
+    }
+}
+

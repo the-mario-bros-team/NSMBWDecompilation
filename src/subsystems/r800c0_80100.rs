@@ -8915,9 +8915,9 @@ pub unsafe fn fn_800f6130(this: u32, a: u32, b: u32, count: i32, f1: f32, f2: f3
     let scaled = two * f1;
     let negated = -scaled;
     let n = count as f32;
-    let dx = platform::read_f32(a as usize) - platform::read_f32(b as usize);
-    let dy = platform::read_f32((a + 4) as usize) - platform::read_f32((b + 4) as usize);
-    let dz = platform::read_f32((a + 8) as usize) - platform::read_f32((b + 8) as usize);
+    let dx = platform::read_f32(b as usize) - platform::read_f32(a as usize);
+    let dy = platform::read_f32((b + 4) as usize) - platform::read_f32((a + 4) as usize);
+    let dz = platform::read_f32((b + 8) as usize) - platform::read_f32((a + 8) as usize);
     let mut spilled = platform::GuestLocal::at_frame(0x08, [dx, dy, dz]);
     let _ = spilled.as_ptr();
     let ratio = negated / n;
@@ -9207,3 +9207,58 @@ pub unsafe fn fn_800fc5c0(this: u32, f1: f32, f2: f32) {
         platform::write_f32((this + 0x14) as usize, center_z + dz);
     }
 }
+
+// ===========================================================================
+// Lane P113 (residual sweep) - two empty leaves at `0x800FA61C`/`0x800FA620`
+// ===========================================================================
+//
+// Both were still residual after the 2026-12-04 refresh. The pair sits between
+// the `bclr 20,0` at `0x800FA618` and the zero padding before the next routine
+// at `0x800FA630`, so each is a separate one-word body.
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800FA61C`.
+/// - Address: `0x800FA61C`, extent 4 bytes, the single word `bclr 20,0`; the
+///   preceding routine ends at `0x800FA618` with `bclr 20,0`, its sibling
+///   starts at `0x800FA620`, and the next non-empty routine starts at
+///   `0x800FA630` after three zero words.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium-high - the body is exactly one `blr`; a three-word zero run follows,
+/// so it is a staged empty leaf rather than a branch target inside a routine.
+pub unsafe fn fn_800fa61c() {}
+
+/// Empty unreferenced leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800FA620`.
+/// - Address: `0x800FA620`, extent 4 bytes, the single word `bclr 20,0`; the
+///   preceding word is the `bclr 20,0` of `0x800FA61C`, and two zero words
+///   separate it from the next routine at `0x800FA630`.
+/// - Table: none - no data word in `main.dol` points at it; found by
+///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
+/// - Observed: the whole body is `bclr 20,0` (`0x4E800020`); no instruction
+///   reads an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium-high - the body is exactly one `blr` followed by zero padding; the
+/// two-word pair is treated as two adjacent empty leaves.
+pub unsafe fn fn_800fa620() {}

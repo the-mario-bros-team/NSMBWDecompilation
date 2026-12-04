@@ -4487,3 +4487,77 @@ pub unsafe fn fn_8004526c() {}
 /// high - the 4-byte body is exactly one `blr`, between a tail branch and zero
 /// padding.
 pub unsafe fn fn_800452d4() {}
+
+// ---------------------------------------------------------------------------
+// Lane P114 (deferred2 slice e00): large/oblique starts in 0x80041xxx/0x80042b40
+// ---------------------------------------------------------------------------
+
+
+/// Turns a 20-bit record id into a facing byte and a quarter-step offset, then
+/// publishes it through the embedded object's virtual slot `+0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80042B40`.
+/// - Address: `0x80042B40`, extent `0x12C` bytes (end `0x80042C6C`), ending at
+///   the `bclr 20,0` at `0x80042C6C`; the word at `0x80042B3C` is zero and the
+///   preceding routine ends with `bclr` at `0x80042B38`.
+/// - Table: none - the `pointers` column is `0` in
+///   `work/phase15/deferred2/e00.tsv`.
+/// - Observed: `r6 = this[4]`; `r7 = rlwinm(r6,12,29,31)` (bits 17-19);
+///   if `r7 >= 4` it stores `1` at `this[0x3D8]`, picks the `0x8035_414C`
+///   record and tail-dispatches slot `+0x18` of `[this+0x394]` with
+///   `r3 = this+0x394`; otherwise `r4 = rlwinm(r6,16,28,31)+1` (bits 12-15),
+///   converts it through the `0x43300000` bias, multiplies by `0.125`, stores
+///   `this[0xAC]`/`this[0xB0]` copies at `+0x3D0`/`+0x3D4`, the facing byte at
+///   `+0x348`, one of `+0xE8`/`+0xEC` from the `facing` switch, the low nibble
+///   at `+0x3D9`, and dispatches `+0x18` with the `0x8035_40CC` record when bit
+///   8 of `r6` is set, else `0x8035_400C`; returns `1`.
+///
+/// # Arguments
+/// * `this` - record owner; `+4` holds the packed id, `+0x394` the embedded
+///   object, and `+0xAC`/`+0xB0` its position.
+///
+/// # Returns
+/// `1` on both arms.
+///
+/// # Confidence
+/// medium - every mask, offset, record address and virtual slot is literal;
+/// only the meaning of the `0x80354000` records is inferred.
+pub unsafe fn fn_80042b40(this: u32) -> u32 {
+    let flags = read_u32(this as usize + 4);
+    let facing = (flags >> 17) & 7;
+    if facing >= 4 {
+        write_u8(this as usize + 0x3D8, 1);
+        let object = this.wrapping_add(0x394);
+        let vtable = read_u32(object as usize) as usize;
+        let change = read_u32(vtable + 0x18) as usize;
+        platform::call2(change, object, 0x8035_414C);
+    } else {
+        let step = ((flags >> 12) & 0xF) + 1;
+        let amount = platform::fmuls(0.125, f64::from(step));
+        let x = read_f32(this as usize + 0xAC);
+        let y = read_f32(this as usize + 0xB0);
+        write_f32(this as usize + 0x3D0, x);
+        write_f32(this as usize + 0x3D4, y);
+        write_u8(this as usize + 0x348, facing as u8);
+        let (dx, dy) = match facing {
+            0 => (amount, 0.0),
+            1 => (0.0, -amount),
+            2 => (0.0, amount),
+            _ => (0.0, -amount),
+        };
+        write_f32(this as usize + 0xE8, dx);
+        write_f32(this as usize + 0xEC, dy);
+        write_u8(this as usize + 0x3D9, (flags & 0xF) as u8);
+        let name = if flags & 0x100 != 0 {
+            0x8035_40CC
+        } else {
+            0x8035_400C
+        };
+        let object = this.wrapping_add(0x394);
+        let vtable = read_u32(object as usize) as usize;
+        let change = read_u32(vtable + 0x18) as usize;
+        platform::call2(change, object, name);
+    }
+    1
+}
