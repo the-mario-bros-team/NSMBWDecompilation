@@ -247,6 +247,40 @@ unsafe fn w229b_build_state(
     platform::call3(FN_802DC780, state as u32, release, event as u32);
 }
 
+/// [`w229b_build_state`] for the callers whose nine-word copy is emitted with
+/// the three 12-byte source groups in reverse order.
+///
+/// observed: `fn_8001d2c0` reads `data + 0x18..0x20`, then `+0x0C..0x14`, then
+/// `+0x00..0x08` into `state + 0x0C..0x2C` (`0x8001D3A0..0x8001D400` and the
+/// matching blocks at `0x8001D478`/`0x8001D544`/`0x8001D610`).
+unsafe fn w229b_build_state_reversed_groups(
+    state: usize,
+    name: usize,
+    data: usize,
+    event: usize,
+    vtable: u32,
+    tag: u32,
+    release: u32,
+) {
+    let mut words = crate::platform::GuestLocal::new( [0u32; 9]);
+    let mut index = 0usize;
+    while index < 9 {
+        let group = 2 - index / 3;
+        let source = group * 3 + index % 3;
+        words[index] = platform::read_u32(data + source * 4);
+        index += 1;
+    }
+    w229b_build_state(
+        state,
+        name,
+        words.as_mut_ptr() as usize,
+        event,
+        vtable,
+        tag,
+        release,
+    );
+}
+
 /// Initialises the head of the doubly-linked list at `0x80351680`.
 ///
 /// # Original (untabled)
@@ -331,6 +365,9 @@ pub unsafe fn fn_8001d2c0() {
     platform::write_f32(SRC + 0x1C, platform::read_f32(SDA2_BASE - 0x7E74));
     platform::write_f32(SRC + 0x20, platform::read_f32(SDA2_BASE - 0x7E70));
     platform::call3(FN_802DC780, 0, 0x8002_D690u32, REG as u32);
+    // observed 0x8001D360: the SDA2 word at r2-0x60FC is mirrored into
+    // r13-0x5A30 (0x80429C50) before the descriptor loop.
+    platform::write_u32(SDA1_BASE - 0x5A30, platform::read_u32(SDA2_BASE - 0x60FC));
 
     // observed: four records at +0x18 stride 0x40; each name is one of the
     // four strings at 0x803016D0/+0x1C/+0x24/+0x20 while the payload records
@@ -345,7 +382,7 @@ pub unsafe fn fn_8001d2c0() {
     while index < RECORDS.len() {
         let (name, data, event) = RECORDS[index];
         let state = STATE_BASE + index * 0x40;
-        w229b_build_state(
+        w229b_build_state_reversed_groups(
             state,
             name,
             data,
@@ -8695,7 +8732,7 @@ const FN_8025F6D0_C235: usize = 0x8025_F6D0;
 const FN_8024B610_C235: usize = 0x8024_B610;
 /// `0x801C04D0`: identity-matrix writer (already named in `render::gx_band`).
 const FN_801C04D0_C235: usize = 0x801C_04D0;
-/// `0x8024B010`: vtable word repeated 252 times by the record loop.
+/// `0x8024B010`: vtable word repeated 251 times by the record loop.
 const VTABLE_8024B010_C235: u32 = 0x8024_B010;
 /// `0x8024A6E0`: callback pair 1, stored twice in the header.
 const CB_8024A6E0_C235: u32 = 0x8024_A6E0;
@@ -8710,7 +8747,7 @@ const HASH_8024B090_C235: u32 = 0x8024_B090;
 /// `0x8034E708`: vtable word of the object at `0x803E4428`.
 const VTABLE_8034E708_C235: u32 = 0x8034_E708;
 
-/// Ten-word header written at `0x803DF180` (before the 252-record table).
+/// Ten-word header written at `0x803DF180` (before the 251-record table).
 const W235C_HEADER_8024DA70_C235: [u32; 10] = [
     VTABLE_8024B010_C235,
     0,
@@ -8740,8 +8777,8 @@ const W235C_HEADER_8024DA70_C235: [u32; 10] = [
 ///      words `0x803DF144..0x803DF14F = 0`, `0x803DF150..0x803DF16F = 0`,
 ///      `0x803DF170..0x803DF17B = 0`; `0x8042ACB4 = 0`, `0x8042ACB8 = 0`,
 ///      `0x8042ACBC = 0`.
-///   3. a ten-word header at `0x803DF180`, then 252 eight-byte records from
-///      `0x803DF1A8` to `0x803DF984`, each `{0x8024B010, 0}` (a `bdnz` loop).
+///   3. a ten-word header at `0x803DF180`, then 251 eight-byte records from
+///      `0x803DF1A8` to `0x803DF980`, each `{0x8024B010, 0}` (a `bdnz` loop).
 ///   4. `0x803DF980 = 0`, `0x803DF984 = -1`; then 32 elements of stride `0x30`
 ///      starting at `0x803DF988`, each published through the `r1+8` stack slot
 ///      by `0x8025F2B0` and initialised by `0x8025F2C0`.
@@ -8765,7 +8802,7 @@ const W235C_HEADER_8024DA70_C235: [u32; 10] = [
 /// Nothing.
 ///
 /// # Side effects
-/// Fills about 3 KiB of `.bss`/`.data`, builds 252 fixed records, 32 linked
+/// Fills about 3 KiB of `.bss`/`.data`, builds 251 fixed records, 32 linked
 /// elements and a vtable-headed object, and calls the six constructors that
 /// initialise them.
 ///
@@ -8810,7 +8847,7 @@ pub unsafe fn fn_8024da70() {
         word += 1;
     }
     let mut record = 0usize;
-    while record < 252 {
+    while record < 251 {
         platform::write_u32(base + 0x268 + record * 8, VTABLE_8024B010_C235);
         platform::write_u32(base + 0x26C + record * 8, 0);
         record += 1;

@@ -6009,12 +6009,12 @@ pub(crate) unsafe fn call_vtable_slot4(obj: usize, slot: usize, a: u32, b: u32, 
 ///   the eight words at `area+0x60..0x7C` with `point+8` as their z; the edge
 ///   selector uses `(u16 at *(u32*)(area+0xBC))` and is flipped by
 ///   `point.y < point[4]`; the two angle calls are `0x801611C0` with
-///   `(dx, -dy)` and the offsets `-0x8000` / `+0x4000`.
+///   `(dx, -dy)` and the offsets `+0x8000` / `+0x4000`.
 ///
 /// # Arguments
+/// - `area`: area descriptor (a null `[area]` word means "inactive").
 /// - `point`: six floats: the current triple at `+0` and the result triple at
 ///   `+0xC`.
-/// - `area`: area descriptor (a null `[area]` word means "inactive").
 /// - `angle_out`: optional `s16` output address; `0` skips the angle.
 /// - `mode`: `1` enables the edge mask; other values test every edge.
 ///
@@ -6032,8 +6032,8 @@ pub(crate) unsafe fn call_vtable_slot4(obj: usize, slot: usize, a: u32, b: u32, 
 /// medium - the arithmetic is literal, but the psq_l/GQR guards are treated as
 /// single-precision load artefacts, as in the wave-29 batch.
 pub unsafe fn bg_scene_edge_snap(
-    point: usize,
     area: usize,
+    point: usize,
     angle_out: usize,
     mut mode: u32,) -> u32 {
     if read_u32(area) == 0 {
@@ -6070,7 +6070,7 @@ pub unsafe fn bg_scene_edge_snap(
             let ax = read_f32(point + 0x0C) - saved[0];
             let ay = read_f32(point + 0x10) - saved[1];
             let angle = call2_f64_i16(0x8016_11C0, ax as f64, -(ay as f64));
-            write_u16(angle_out, (angle as i32 - 0x8000) as u16);
+            write_u16(angle_out, (angle as i32 + 0x8000) as u16);
         }
         return 1;
     }
@@ -15010,8 +15010,8 @@ pub unsafe fn fn_800c9680(source: usize, frame: usize, out: usize) {
     let width = ((double_of(screen_w) - basis) as f32) / span_y;
     let height = ((double_of(screen_h) - basis) as f32) / span_z;
 
-    let dy = (f_98 * f_4c * width) as f64;
-    let dz = (f_98 * f_50 * height) as f64;
+    let dy = (f_98 * (f_4c * width)) as f64;
+    let dz = (f_98 * (f_50 * height)) as f64;
     let dx = ((f_90 / den_y) * width) as f64;
     let dh = (low_scale * f_a0 * height) as f64;
 
@@ -15394,10 +15394,10 @@ pub unsafe fn fn_80073290(
     }
     let kind = read_u16(read_u32(entry + 0xbc) as usize) as u32;
     if kind == 0 {
-        if read_f32(point + 8) <= read_f32(entry + 0x64)
-            && read_f32(entry + 0x74) <= read_f32(point + 8)
-            && read_f32(point) <= bias + read_f32(entry + 0x70)
-            && bias + read_f32(entry + 0x60) <= read_f32(point + 4)
+        if read_f32(point + 8) < read_f32(entry + 0x64)
+            && read_f32(entry + 0x74) < read_f32(point + 8)
+            && read_f32(point) < bias + read_f32(entry + 0x70)
+            && bias + read_f32(entry + 0x60) < read_f32(point + 4)
         {
             write_u16(actor + 0xbe, 0);
             let source = read_u32(actor + 0x14) as usize;
@@ -17782,7 +17782,7 @@ pub unsafe fn fn_800818d0() -> u32 {
 /// treated as `(status, id)` because the rewrite constants split cleanly that
 /// way, while the export keeps them as one `u64`.
 #[allow(unused_assignments)]
-pub unsafe fn fn_80081960(status: u32, handle: u32, param_3: u32) -> u32 {
+pub unsafe fn fn_80081960(status: u32, handle: u32, param_3: u32) -> u64 {
     let mut new_status = status;
     let mut new_id = handle;
     let kind = handle & 0xff;
@@ -17828,7 +17828,7 @@ pub unsafe fn fn_80081960(status: u32, handle: u32, param_3: u32) -> u32 {
             new_id = 3;
         }
     }
-    new_status
+    ((new_status as u64) << 32) | new_id as u64
 }
 
 // ---------------------------------------------------------------------------
@@ -18591,13 +18591,13 @@ pub(crate) unsafe fn w108_call_vtable_slot1_ret(obj: usize, slot: usize) -> u32 
 /// arguments are read from the save pair (the export declares the body `void`),
 /// and the `+0xE0`/`+0x3D4` virtual slots are called with the object in `r3`.
 #[allow(unused_assignments)]
-pub unsafe fn fn_800883e0(this: u32, record: usize) {
+pub unsafe fn fn_800883e0(this: u32, record: usize) -> u32 {
     let camera = read_u32(G_CAMERA_OWNER);
     let record_x = read_u32(record);
     let x = call1_f64(
         W108_CALL_80101AA0,
         ((record_x as i32) as f32) as f64,
-    ) as u32;
+    ) as i32 as u32;
     let y_raw = read_u32(record + 4);
     let y = y_raw.wrapping_neg();
     let tile = platform::call4(
@@ -18826,6 +18826,7 @@ pub unsafe fn fn_800883e0(this: u32, record: usize) {
         );
         result = (tile_kind != 0x0f) as u32;
     }
+    result
 }
 
 // ---------------------------------------------------------------------------
@@ -19543,7 +19544,7 @@ pub unsafe fn fn_800bef00(this: usize, rows: i32, columns: i32, variant: i32) {
 
     let word_b_float = f32::from_bits(word_b);
     let word_c_float = f32::from_bits(word_c);
-    let mut size_x = pitch + pitch + pitch * rows_f;
+    let mut size_x = pitch + (pitch + pitch * rows_f);
     let mut size_y = height;
 
     // Cell 0.
@@ -19574,13 +19575,14 @@ pub unsafe fn fn_800bef00(this: usize, rows: i32, columns: i32, variant: i32) {
     write_u32(this + 0x174, word_a);
     write_u32(this + 0x178, word_b);
     write_u32(this + 0x17c, word_c);
-    write_f32(this + 0x180, size_x + pitch + pitch * rows_f);
+    write_f32(this + 0x180, size_x + (pitch + pitch * rows_f));
     write_f32(this + 0x184, size_y);
     write_u32(this + 0x188, tail);
 
-    // observed 0x800BF0A8/0x800BF0BC: `fadds f1,f5,f0` then `fsubs f1,f0,f1`, i.e.
-    // `pitch*cols - (pitch + pitch*cols)` = -pitch (cells 3-8).
-    let lower_y = pitch * columns_f - (pitch + pitch * columns_f);
+    // observed 0x800BF0A8/0x800BF0BC: `fadds f1,f5,f0` builds
+    // `pitch + pitch*cols`, then 0x800BF0B0 reloads the height and
+    // `fsubs f1,f0,f1` gives `height - (pitch + pitch*cols)`.
+    let lower_y = height - (pitch + pitch * columns_f);
     size_y = lower_y;
     size_x = pitch;
 
@@ -19600,7 +19602,7 @@ pub unsafe fn fn_800bef00(this: usize, rows: i32, columns: i32, variant: i32) {
         crate::platform::in_frame(0x800B_E7B0, || fn_800be7b0(this + 0x18c, vector.as_ptr() as usize));
     }
 
-    size_x = size_x + pitch + pitch * rows_f;
+    size_x = size_x + (pitch + pitch * rows_f);
 
     if columns - 2 > 0 && rows - 2 > 0 {
         // Cell 4.
@@ -19614,7 +19616,7 @@ pub unsafe fn fn_800bef00(this: usize, rows: i32, columns: i32, variant: i32) {
         crate::platform::in_frame(0x800B_E7B0, || fn_800be7b0(this + 0x210, vector.as_ptr() as usize));
     }
 
-    size_x = size_x + pitch + pitch * rows_f;
+    size_x = size_x + (pitch + pitch * rows_f);
 
     if columns - 2 > 0 {
         // Cell 5.
@@ -19633,7 +19635,7 @@ pub unsafe fn fn_800bef00(this: usize, rows: i32, columns: i32, variant: i32) {
     }
 
     size_y = size_y - (pitch + pitch * columns_f);
-    size_x = pitch + pitch + pitch * rows_f;
+    size_x = pitch + (pitch + pitch * rows_f);
 
     // Cell 6.
     write_u32(this + 0x384, word_a);
@@ -19659,7 +19661,7 @@ pub unsafe fn fn_800bef00(this: usize, rows: i32, columns: i32, variant: i32) {
         crate::platform::in_frame(0x800B_E7B0, || fn_800be7b0(this + 0x39c, vector.as_ptr() as usize));
     }
 
-    size_x = size_x + pitch + pitch * rows_f;
+    size_x = size_x + (pitch + pitch * rows_f);
 
     // Cell 8.
     write_u32(this + 0x48c, word_a);

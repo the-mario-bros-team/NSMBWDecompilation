@@ -11129,7 +11129,7 @@ pub unsafe fn fn_80283760(value: f32) -> f32 {
     // observed: sdata2 0x8042EB4C = 6.0f, 0x8042EB50 = -90.4f,
     // 0x8042EB54 = 10.0f.
     let mut selected = 6.0f32;
-    if value <= selected {
+    if !(value > selected) {
         selected = value;
         if value < -90.4 {
             selected = -90.4;
@@ -11171,7 +11171,7 @@ pub unsafe fn fn_80283760(value: f32) -> f32 {
 /// but the table's unit is unknown.
 pub unsafe fn fn_80283940(value: f32) -> u16 {
     let mut selected = 1.0f32;
-    if value <= selected {
+    if !(value > selected) {
         selected = value;
         if value < 0.0 {
             selected = 0.0;
@@ -11182,7 +11182,7 @@ pub unsafe fn fn_80283940(value: f32) -> u16 {
     // 0x8042EB6C = 0.03333334f.
     if selected < 0.135_614_4 {
         0x50
-    } else if selected < 0.9 {
+    } else if !(selected >= 0.9) {
         let index = ((selected - 0.135_614_4) / 0.033_333_34) as i32;
         platform::read_u16(0x802F_CC00 + index as usize * 0x02)
     } else {
@@ -14483,8 +14483,9 @@ pub unsafe fn fn_80291a10(dst: usize, src: usize, owner: usize) {
             let sweep = 2.0 * unit - 1.0;
             phase += flag as f32 * (phase * sweep) / 100.0;
         }
-        // observed: `(128 / pi) * phase - 0.5`, then a float-to-integer call.
-        let scaled = 128.0 / 3.141_592_7 * phase - 0.5;
+        // observed: `128 * (phase / pi)`; then `- 0.5` and a float-to-integer
+        // call.
+        let scaled = 128.0 * (phase / 3.141_592_7) - 0.5;
         let quantised = call_f32_ret(FN_802E7E44, scaled);
         platform::write_u8(dst + 0x7a + axis, quantised as i32 as u8);
         axis += 1;
@@ -15608,9 +15609,9 @@ pub unsafe fn fn_80284050(owner: usize, value: u8) {
 /// role of `curve[0]` is inferred from the three adjacent ramps and the shared
 /// caller [`fn_8028dc70`]'s neighbour code.
 pub unsafe fn fn_802838a0(value: f32, curve: usize) -> f32 {
-    // observed: NaN takes the `2.0` arm because the compare is `<=`.
+    // observed: NaN passes both clamp compares (`bc 4,1` then `bc 4,0`).
     let mut x = 2.0f32;
-    if value <= x {
+    if !(value > x) {
         x = value;
         if value < 0.0 {
             x = 0.0;
@@ -15623,7 +15624,7 @@ pub unsafe fn fn_802838a0(value: f32, curve: usize) -> f32 {
     let sampled = read_f32(table + index * 4);
 
     let mut result = 2.0f32;
-    if sampled <= result {
+    if !(sampled > result) {
         result = sampled;
         if sampled < 0.0 {
             result = 0.0;
@@ -15634,14 +15635,14 @@ pub unsafe fn fn_802838a0(value: f32, curve: usize) -> f32 {
 
 /// Samples a ramp with an optional midpoint normalisation.
 ///
-/// `value` is clamped to `[-1.0, 1.0]` (NaN takes `1.0`) and mapped to the ramp
-/// index `(int)(0.5 + 256.0 * (1.0 + value) * 0.5)` = `128 * (1 + value)`.
+/// `value` is clamped to `[-1.0, 1.0]` (NaN passes through) and mapped to the
+/// ramp index `(int)(0.5 + 256.0 * ((1.0 + value) * 0.5))` = `128 * (1 + value)`.
 /// When byte `curve+4` is non-zero the sample is divided by the ramp midpoint
 /// `table[128]` (offset `+0x200`).
 ///
 /// Byte `curve+5` then selects the output window: `0` keeps `[0, 2]`, any other
-/// value narrows it to `[0, 1]`. In both arms the default is the upper bound,
-/// so NaN becomes `2.0` or `1.0` respectively.
+/// value narrows it to `[0, 1]`. In both arms the default is the upper bound;
+/// NaN passes through the clamp.
 ///
 /// # Original
 /// - Ghidra: `FUN_802837C0` at `0x802837C0` (224 bytes)
@@ -15667,7 +15668,7 @@ pub unsafe fn fn_802838a0(value: f32, curve: usize) -> f32 {
 /// windows.
 pub unsafe fn fn_802837c0(value: f32, curve: usize) -> f32 {
     let mut x = 1.0f32;
-    if value <= x {
+    if !(value > x) {
         x = value;
         if value < -1.0 {
             x = -1.0;
@@ -15676,7 +15677,7 @@ pub unsafe fn fn_802837c0(value: f32, curve: usize) -> f32 {
 
     let mode = platform::read_i32(curve) as usize;
     let table = platform::read_u32(0x8034_F288 + mode * 4) as usize;
-    let index = (0.5f32 + 256.0 * (1.0 + x) * 0.5) as usize;
+    let index = (0.5f32 + 256.0 * ((1.0 + x) * 0.5)) as usize;
     let mut sampled = read_f32(table + index * 4);
 
     if platform::read_u8(curve + 0x04) != 0 {
@@ -15685,7 +15686,7 @@ pub unsafe fn fn_802837c0(value: f32, curve: usize) -> f32 {
 
     if platform::read_u8(curve + 0x05) == 0 {
         let mut result = 2.0f32;
-        if sampled <= result {
+        if !(sampled > result) {
             result = sampled;
             if sampled < 0.0 {
                 result = 0.0;
@@ -15694,7 +15695,7 @@ pub unsafe fn fn_802837c0(value: f32, curve: usize) -> f32 {
         result
     } else {
         let mut result = 1.0f32;
-        if sampled <= result {
+        if !(sampled > result) {
             result = sampled;
             if sampled < 0.0 {
                 result = 0.0;
@@ -16902,7 +16903,7 @@ pub unsafe fn fn_80284f30(this: usize, provider: usize, mut duration: u32) -> u3
     if mode == 0 {
         duration = platform::read_u32(this + 0xf4);
     } else if mode == 1 {
-        let product = (platform::read_u32(this + 0xe8) as i32 as i64)
+        let product = (platform::read_u32(this + 0xf4) as i32 as i64)
             .wrapping_mul(span as i64);
         duration = (product / 1000) as u32;
     }
@@ -21442,6 +21443,12 @@ pub unsafe fn fn_80288490(this: usize, param_2: u32, param_3: usize) {
         let value = read_f32(this + 0x38);
         write_f32(this + 0x38, value - (value as i32 as f32));
     }
+
+    // observed 0x802888A4: the trailing `+0xDC` latch is cleared on every path
+    // that passes the `+0xE0` gate.
+    if platform::read_u8(this + 0xdc) != 0 {
+        platform::write_u8(this + 0xdc, 0);
+    }
 }
 
 /// Walks the strip-key table and calls the key evaluator for every live strip.
@@ -24847,14 +24854,13 @@ unsafe fn sample_shape(
     // six-way sign test. `step` is the direction of the epsilon nudge: `+1`
     // when the segment runs from the positive side to the negative one, `-1`
     // in the other direction. Every other combination is a miss.
-    let step = if eps <= from_axis.abs() || eps <= to_axis.abs() {
-        if from_axis <= zero || eps <= to_axis {
-            if zero <= from_axis || to_axis <= eps {
-                return miss;
-            }
+    let step = if !(from_axis.abs() < eps) || !(to_axis.abs() < eps) {
+        if from_axis > zero && to_axis < eps {
+            1.0f32
+        } else if from_axis < zero && eps < to_axis {
             -1.0f32
         } else {
-            1.0f32
+            return miss;
         }
     } else {
         return miss;
@@ -24887,8 +24893,8 @@ unsafe fn sample_shape(
         ShapeClamp::Square => {
             // observed: `1 + FLT_EPSILON <= |a| || 1 + FLT_EPSILON <= |b|`.
             let limit = read_f32(0x8042_EC34);
-            if limit <= read_f32(sample + 4 * plane_a).abs()
-                || limit <= read_f32(sample + 4 * plane_b).abs()
+            if !(read_f32(sample + 4 * plane_a).abs() < limit)
+                || !(read_f32(sample + 4 * plane_b).abs() < limit)
             {
                 return miss;
             }
@@ -24898,7 +24904,7 @@ unsafe fn sample_shape(
             let limit = read_f32(0x8042_EC38);
             let a = read_f32(sample + 4 * plane_a);
             let b = read_f32(sample + 4 * plane_b);
-            if limit <= a * a + b * b {
+            if !(a * a + b * b < limit) {
                 return miss;
             }
         }
