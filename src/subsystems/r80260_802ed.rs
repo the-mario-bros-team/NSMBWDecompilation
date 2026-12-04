@@ -6645,9 +6645,12 @@ pub unsafe fn fn_80272a90(this: u32) -> u32 {
     let child = read_u32(this as usize + 0x10);
     vcall2(child, 0x44, 0, 0);
     let child = read_u32(this as usize + 0x10);
-    let key = read_u32(this as usize + 0x14);
-    let expected = read_u32(this as usize + 0x18);
-    let status = vcall2(child, 0x14, key, expected);
+    let status = vcall2(
+        child,
+        0x14,
+        read_u32(this as usize + 0x14),
+        read_u32(this as usize + 0x18),
+    );
     write_u32(this as usize + 0x10, 0);
     let callback = read_u32(this as usize + 0x1C);
     let context = read_u32(this as usize + 0x20);
@@ -6657,14 +6660,18 @@ pub unsafe fn fn_80272a90(this: u32) -> u32 {
         }
         return status;
     }
-    if status != expected {
+    if status != read_u32(this as usize + 0x18) {
         if callback != 0 {
             return platform::call3(callback as usize, 0, 0, context);
         }
         return status;
     }
     let parsed = GuestLocal::at_frame(0x08, [0u32; 2]);
-    platform::call2(0x8027_0D20, parsed.as_ptr() as u32, key);
+    platform::call2(
+        0x8027_0D20,
+        parsed.as_ptr() as u32,
+        read_u32(this as usize + 0x14),
+    );
     let value = platform::call1(0x8027_0D90, parsed.as_ptr() as u32);
     if callback != 0 {
         return platform::call3(callback as usize, 1, value, context);

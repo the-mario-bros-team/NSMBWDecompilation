@@ -3471,3 +3471,82 @@ pub unsafe fn fn_80067620(this: u32, child: u32) -> u32 {
         0
     }
 }
+
+// ---------------------------------------------------------------------------
+// Lane P71 (v01) - unreferenced `.text` starts at 0x80042540..0x80045378
+// ---------------------------------------------------------------------------
+
+// Three unreferenced `.text` starts whose whole body is one `blr`
+// (`0x4E800020`). Each is preceded by the unconditional tail branch
+// `b 0x80056370` of the neighbouring argument-shuffle thunk, followed by zero
+// padding, so the extent is exactly four bytes. They have no `functions.tsv`
+// row and are not pointer-table slots. See `work/phase15/lane-P71.md`.
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80042540`.
+/// - Address: `0x80042540`, extent `4` bytes, the single word `blr` at
+///   `0x80042540`; the preceding word is the neighbour's tail `b 0x80056370`
+///   and the following three words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_80042540() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800425C8`.
+/// - Address: `0x800425C8`, extent `4` bytes, the single word `blr` at
+///   `0x800425C8`; the preceding word is the neighbour's tail `b 0x80056370`
+///   and the following word is zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_800425c8() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80045378`.
+/// - Address: `0x80045378`, extent `4` bytes, the single word `blr` at
+///   `0x80045378`; the preceding word is the neighbour's tail `b 0x80056370`
+///   and the following word is zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_80045378() {}

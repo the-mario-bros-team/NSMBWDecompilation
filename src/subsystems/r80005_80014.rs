@@ -1,8 +1,10 @@
-﻿//! # Range `0x80005000..0x80014000` - promoted
+﻿//! # Range `0x80005000..0x80014000` - promoted, plus Phase 1.5 staging
 //!
 //! This address-range lane (`sys/main.dol`, DOL = the Wii's flat executable
-//! format) has been **fully promoted**: every function it translated now lives
-//! in a semantic module. Nothing is defined here any more.
+//! format) was **fully promoted**: every function it translated lives in a
+//! semantic module. Phase 1.5 now appends untabled `main.dol` starts from
+//! `work/phase15/v2/v00.tsv` as staging bodies (`# Original (untabled)`); those
+//! never get a ledger row until their subsystem is understood.
 //!
 //! The range was an *address* partition, not a system. It mixed vertex-lane
 //! storage, GX (the Wii GPU command FIFO) helpers, path-node accessors and two
@@ -2761,7 +2763,7 @@ pub unsafe fn fn_80010290(this: usize) -> u32 {
         0x800C_90F0,
         (this + 8) as u32,
         (BASE + 0x1F4) as u32,
-        0x802F_DCF0,
+        0x802E_DCF0,
         0x17,
     );
     let resource = platform::call1(0x8000_7220, (this + 8) as u32);
@@ -2784,7 +2786,7 @@ pub unsafe fn fn_80010290(this: usize) -> u32 {
         0x800C_8F20,
         (this + 8) as u32,
         (BASE + 0x424) as u32,
-        0x802F_DD4C,
+        0x802E_DD4C,
         4,
         3,
     );
@@ -2840,7 +2842,8 @@ pub unsafe fn fn_80010290(this: usize) -> u32 {
     platform::call3(0x800C_93D0, (this + 8) as u32, 7, 0);
     platform::call3(0x800C_93D0, (this + 8) as u32, 8, 0);
     platform::call1(0x800C_9560, (this + 8) as u32);
-    let method = platform::read_u32(vtable as usize + 0x10);
+    let vtable2 = platform::read_u32(this + 0x10);
+    let method = platform::read_u32(vtable2 as usize + 0x10);
     platform::call1(method as usize, (this + 8) as u32);
     platform::call1(0x8001_0690, this as u32);
     platform::call3(0x800C_93D0, (this + 8) as u32, 0x15, 0);
@@ -3092,17 +3095,149 @@ pub unsafe fn fn_8000ba70(this: usize) {
         platform::write_u16(0xCC00_8000, v2 as u16);
     };
     let tile_v = platform::read_u16(g + 0xCE98) as i16 as i32;
+    let colour_a = [
+        platform::read_u8(g + 0xCE88),
+        platform::read_u8(g + 0xCE89),
+        platform::read_u8(g + 0xCE8A),
+        platform::read_u8(g + 0xCE8B),
+    ];
     let mut i = 0usize;
     while i < count {
         let group = (i % 6) as i32 * 170;
         let next = group + 169;
         platform::call3(0x801C_5570, 152, 0, 6);
-        emit(g + 0x48 + i * 12, 0.0, [0, 0, 0, 255], group, 0, group, tile_v);
-        emit(g + 0x33D8 + i * 12, 0.0, [0, 0, 0, 255], next, 0, next, tile_v);
+        emit(g + 0x48 + i * 12, 0.0, colour_a, group, 0, group, tile_v);
+        emit(g + 0x33D8 + i * 12, 0.0, colour_a, next, 0, next, tile_v);
         emit(g + 0x9AF8 + i * 12, 0.0, [255, 255, 255, 255], group, 511, group, tile_v + 511);
         emit(g + 0x6768 + i * 12, 0.0, [255, 255, 255, 255], next, 511, next, tile_v + 511);
         emit(g + 0x9AF8 + i * 12, 8.0, [255, 255, 255, 0], group, 1023, group, tile_v + 1023);
         emit(g + 0x6768 + i * 12, 8.0, [255, 255, 255, 0], next, 1023, next, tile_v + 1023);
+        i += 1;
+    }
+    platform::call1(0x801C_9D60, 0);
+}
+
+/// Draws the four-group, 1024-unit texture band on the global at
+/// `0x802DCD58`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000C020`.
+/// - Address: `0x8000C020`, extent `0x5A0` bytes (end `0x8000C5C0`), ending at
+///   the `bclr 20,0` at `0x8000C5BC`.
+/// - Table: none - no data word points at `0x8000C020` (unreferenced `.text`
+///   start; the preceding word is zero).
+/// - Observed: `0x802DCD58` returns the band object; two
+///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-channel GX block; the
+///   colour/model sequence; then `*(u32*)(g+0x1CE90)` passes over four `Vec3`
+///   arrays at `g+0x48`, `+0x33D8`, `+0x6768`, `+0x9AF8`, six vertices to a
+///   tile, grouped by `i & 3` (`group = (i&3)*1024`, second u `group+255`),
+///   with two texcoords per vertex based on `g+0xCE98` and the last two
+///   vertices' `y` reduced by `8.0f`.
+///
+/// # Arguments
+/// * `this` - object forwarded to `0x802DCD58` (`r3`).
+///
+/// # Returns
+/// Nothing; `0x801C9D60(0)` runs last.
+///
+/// # Safety
+/// `0x802DCD58` must return a live band object with `g+0x1CE90` entries.
+///
+/// # Confidence
+/// medium - every call, stride, group size and FIFO word is observed; the
+/// texture-layer roles are inferred.
+pub unsafe fn fn_8000c020(this: usize) {
+    let g = platform::call1(0x802D_CD58, this as u32) as usize;
+    platform::call2(0x801C_74C0, (g + 8) as u32, 0);
+    platform::call2(0x801C_74C0, (g + 0x28) as u32, 1);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call2(0x801C_37C0, 11, 1);
+    platform::call2(0x801C_37C0, 13, 1);
+    platform::call2(0x801C_37C0, 14, 1);
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+    platform::call5(0x801C_40B0, 0, 11, 1, 5, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 3, 10);
+    platform::call5(0x801C_40B0, 0, 14, 1, 3, 10);
+    platform::call0(0x8016_4F50);
+    platform::call1(0x801C_6AC0, 1);
+    platform::call7(0x801C_6AF0, 4, 0, 1, 1, 0, 0, 2);
+    platform::call1(0x801C_4A20, 2);
+    platform::call6(0x801C_47D0, 0, 1, 4, 60, 0, 125);
+    platform::call6(0x801C_47D0, 1, 1, 5, 60, 0, 125);
+    platform::call1(0x801C_88F0, 2);
+    platform::call1(0x801C_8110, 0);
+    platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
+    platform::call4(0x801C_8790, 0, 0, 0, 4);
+    platform::call5(0x801C_82F0, 0, 4, 2, 8, 15);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 5, 1, 7);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call4(0x801C_8790, 1, 1, 1, 4);
+    platform::call5(0x801C_82F0, 1, 8, 15, 15, 0);
+    platform::call6(0x801C_8370, 1, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 1, 7, 7, 7, 0);
+    platform::call6(0x801C_83D0, 1, 0, 0, 0, 1, 0);
+    platform::call1(0x801C_8EB0, 0);
+    platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+    platform::call3(0x801C_8E70, 1, 3, 1);
+    platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
+    platform::call1(0x801C_9D60, 1);
+    let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 28]);
+    let at = |offset: u32| scratch.elem_ptr(((offset - 0x08) / 4) as usize) as u32;
+    platform::write_u32(at(0x10) as usize, 0);
+    let colour = crate::platform::guest_fn!(0x801C_8920usize, fn(f32, f32, f32, f32, u32, u32));
+    colour(0.0, 0.0, 0.0, 0.0, 0, at(0x10));
+    platform::call3(0x801C_8CB0, 0, 0, 0);
+    platform::call1(0x801C_5860, 0);
+    platform::call1(0x801C_8F90, 1);
+    platform::write_u32(at(0x0C) as usize, platform::read_u32(g + 0xCE88));
+    platform::call2(0x801C_8430, 1, at(0x0C));
+    platform::write_u32(at(0x08) as usize, platform::read_u32(g + 0xCE8C));
+    platform::call2(0x801C_8430, 2, at(0x08));
+    let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
+    platform::write_u32(at(0x14) as usize, no_args());
+    platform::call2(0x8025_40B0, at(0x14), at(0x48));
+    platform::call2(0x801C_07A0, at(0x48), at(0x48));
+    platform::write_f32(at(0x54) as usize, 0.0);
+    platform::write_f32(at(0x64) as usize, 0.0);
+    platform::write_f32(at(0x74) as usize, 0.0);
+    platform::call2(0x8016_A190, g as u32, at(0x18));
+    platform::call3(0x801C_0540, at(0x18), at(0x48), at(0x18));
+    platform::call2(0x801C_9940, at(0x18), 0);
+    platform::call1(0x801C_9A60, 0);
+    let count = platform::read_u32(g + 0x1CE90) as usize;
+    if count == 0 {
+        platform::call1(0x801C_9D60, 0);
+        return;
+    }
+    let emit = |pos: usize, y_shift: f32, rgba: [u8; 4], u1: i32, v1: i32, u2: i32, v2: i32| {
+        platform::write_f32(0xCC00_8000, platform::read_f32(pos));
+        platform::write_f32(
+            0xCC00_8000,
+            platform::fsubs(platform::read_f32(pos + 4) as f64, y_shift as f64),
+        );
+        platform::write_f32(0xCC00_8000, platform::read_f32(pos + 8));
+        for byte in rgba {
+            platform::write_u8(0xCC00_8000, byte);
+        }
+        platform::write_u16(0xCC00_8000, u1 as u16);
+        platform::write_u16(0xCC00_8000, v1 as u16);
+        platform::write_u16(0xCC00_8000, u2 as u16);
+        platform::write_u16(0xCC00_8000, v2 as u16);
+    };
+    let tile_v = platform::read_u16(g + 0xCE98) as i16 as i32;
+    let mut i = 0usize;
+    while i < count {
+        let group = (i & 3) as i32 * 1024;
+        let next = group + 255;
+        platform::call3(0x801C_5570, 152, 0, 6);
+        emit(g + 0x48 + i * 12, 0.0, [255, 255, 255, 255], group, tile_v, group, 0);
+        emit(g + 0x33D8 + i * 12, 0.0, [255, 255, 255, 255], next, tile_v, next, 0);
+        emit(g + 0x9AF8 + i * 12, 0.0, [255, 255, 255, 255], group, tile_v + 511, group, 511);
+        emit(g + 0x6768 + i * 12, 0.0, [255, 255, 255, 255], next, tile_v + 511, next, 511);
+        emit(g + 0x9AF8 + i * 12, 8.0, [255, 255, 255, 0], group, tile_v + 1023, group, 1023);
+        emit(g + 0x6768 + i * 12, 8.0, [255, 255, 255, 0], next, tile_v + 1023, next, 1023);
         i += 1;
     }
     platform::call1(0x801C_9D60, 0);

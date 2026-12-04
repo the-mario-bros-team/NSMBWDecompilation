@@ -4534,3 +4534,580 @@ pub unsafe fn fn_80037e10(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_8003db40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x0C)
 }
+
+// ---------------------------------------------------------------------------
+// Lane P71 (v01, `0x8001AB14..0x800392E8`) - unreferenced `.text` starts
+// ---------------------------------------------------------------------------
+
+// The definitions below were found by the Phase 1.5 `.text` prologue scan: no
+// data word names them, so they get no `functions.tsv` row, no ledger entry and
+// no generated adapter. Each carries `# Original (untabled)` and stays in this
+// range lane until its subsystem is understood. See
+// `work/phase15/lane-P71.md`.
+
+// ---------------------------------------------------------------------------
+// 0x800277A0 - `balloon_coin` layout builder (obj_coin.brres)
+// ---------------------------------------------------------------------------
+
+/// Builds the coin layout: `obj_coin`, then the `balloon_coin` panes.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800277A0`.
+/// - Address: `0x800277A0`, extent `576` bytes, ending at the `bclr 20,0` at
+///   `0x800279E0`; the preceding word is zero and the word before it is the
+///   neighbour body's `blr`.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan); it is an unreferenced body, not a pointer-table slot.
+/// - Observed: `bl 0x800690C0(this+0x74C, -1, *(0x80377C48), 0, 0x20)`;
+///   `lwz r3,0xffffa9b8(r13)` (`*(0x8042A038)`), `+4`, then
+///   `bl 0x800DF180` with the strings at `0x80302D18`/`0x80302D2C`, stored at
+///   `this+0x768`; `bl 0x80239E30(+0x768, 0x80302D2C)`, then
+///   `bl 0x80169D90(+0x76C, &r1+0x28, +0x74C, 0x20, 1, 0)` and
+///   `bl 0x80064BF0(+0x76C)`. When `r4 == 1` it repeats that sequence for the
+///   `balloon_coin` (`0x80302D38`) and `balloon_coin_back`/`float_back`
+///   (`0x80302D48`/`0x80302D5C`) panes through `0x80169D90`, `0x801650D0`,
+///   `0x801651F0`, `0x80167420`, `0x80167800`, with `0x80169F80` at `1.0`;
+///   finally `bl 0x800690E0(this+0x74C)`.
+///
+/// # Arguments
+/// * `this` - layout owner whose `+0x74C` allocator/`+0x768` resource and the
+///   `+0x76C`/`+0x7AC`/`+0x7EC`/`+0x82C`/`+0x864`/`+0x89C` panes are built
+///   (`r3`).
+/// * `mode` - `1` also builds the rear and float panes (`r4`).
+///
+/// # Returns
+/// Nothing; the last call's `r3` is left as the result.
+///
+/// # Safety
+/// `this` must be a live layout object; `0x80377C48` and `0x8042A038` must
+/// hold the heap and model-manager pointers the original reads.
+///
+/// # Confidence
+/// medium - every call, offset and literal comes from the listing; the pane
+/// names come from the strings at `0x80302D18..0x80302D5C`, and the roles of
+/// the `+0x76C`/`+0x7AC`/`+0x7EC` sub-objects are inferred from that sequence.
+pub unsafe fn fn_800277a0(this: usize, mode: i32) {
+    let heap = platform::read_u32(0x8037_7C48);
+    platform::call5(
+        0x8006_90C0,
+        this.wrapping_add(0x74C) as u32,
+        (-1i32) as u32,
+        heap,
+        0,
+        0x20,
+    );
+
+    let manager = platform::read_u32(0x8042_A038);
+    let resource = platform::call3(
+        0x800D_F180,
+        manager.wrapping_add(4),
+        0x8030_2D2C,
+        0x8030_2D18,
+    );
+    platform::write_u32(this + 0x768, resource);
+
+    let obj_coin = platform::call2(0x8023_9E30, this.wrapping_add(0x768) as u32, 0x8030_2D2C);
+    let mut local28 = platform::GuestLocal::at_frame(0x28, obj_coin);
+    platform::call6(
+        0x8016_9D90,
+        this.wrapping_add(0x76C) as u32,
+        local28.as_mut_ptr() as u32,
+        this.wrapping_add(0x74C) as u32,
+        0x20,
+        1,
+        0,
+    );
+    platform::call1(0x8006_4BF0, this.wrapping_add(0x76C) as u32);
+
+    if mode == 1 {
+        let balloon = platform::call2(0x8023_9E30, this.wrapping_add(0x768) as u32, 0x8030_2D38);
+        let mut local24 = platform::GuestLocal::at_frame(0x24, balloon);
+        platform::call6(
+            0x8016_9D90,
+            this.wrapping_add(0x7AC) as u32,
+            local24.as_mut_ptr() as u32,
+            this.wrapping_add(0x74C) as u32,
+            0x20,
+            1,
+            0,
+        );
+        platform::call1(0x8006_4BF0, this.wrapping_add(0x7AC) as u32);
+
+        let anim = platform::call2(0x8023_A0B0, this.wrapping_add(0x768) as u32, 0x8042_7850);
+        let mut local1c = platform::GuestLocal::at_frame(0x1C, anim);
+        let mut local20 = platform::GuestLocal::at_frame(0x20, balloon);
+        platform::call5(
+            0x8016_50D0,
+            this.wrapping_add(0x82C) as u32,
+            local20.as_mut_ptr() as u32,
+            local1c.as_mut_ptr() as u32,
+            this.wrapping_add(0x74C) as u32,
+            0,
+        );
+        let mut local34 = platform::GuestLocal::at_frame(0x34, anim);
+        platform::call4(
+            0x8016_51F0,
+            this.wrapping_add(0x82C) as u32,
+            this.wrapping_add(0x7AC) as u32,
+            local34.as_mut_ptr() as u32,
+            0,
+        );
+        crate::platform::guest_fn!(0x8016_9F80, fn(u32, u32, f32))(
+            this.wrapping_add(0x7AC) as u32,
+            this.wrapping_add(0x82C) as u32,
+            1.0,
+        );
+
+        let clip = platform::call2(0x8023_A270, this.wrapping_add(0x768) as u32, 0x8042_7850);
+        let mut local14 = platform::GuestLocal::at_frame(0x14, clip);
+        let mut local18 = platform::GuestLocal::at_frame(0x18, balloon);
+        platform::call6(
+            0x8016_7420,
+            this.wrapping_add(0x89C) as u32,
+            local18.as_mut_ptr() as u32,
+            local14.as_mut_ptr() as u32,
+            this.wrapping_add(0x74C) as u32,
+            0,
+            1,
+        );
+        let mut local30 = platform::GuestLocal::at_frame(0x30, anim);
+        platform::call5(
+            0x8016_7800,
+            this.wrapping_add(0x89C) as u32,
+            this.wrapping_add(0x7AC) as u32,
+            local30.as_mut_ptr() as u32,
+            0,
+            0,
+        );
+        crate::platform::guest_fn!(0x8016_9F80, fn(u32, u32, f32))(
+            this.wrapping_add(0x7AC) as u32,
+            this.wrapping_add(0x89C) as u32,
+            1.0,
+        );
+
+        let back = platform::call2(0x8023_9E30, this.wrapping_add(0x768) as u32, 0x8030_2D48);
+        let mut local10 = platform::GuestLocal::at_frame(0x10, back);
+        platform::call6(
+            0x8016_9D90,
+            this.wrapping_add(0x7EC) as u32,
+            local10.as_mut_ptr() as u32,
+            this.wrapping_add(0x74C) as u32,
+            0x20,
+            1,
+            0,
+        );
+        platform::call1(0x8006_4BF0, this.wrapping_add(0x7EC) as u32);
+
+        let back_anim =
+            platform::call2(0x8023_A0B0, this.wrapping_add(0x768) as u32, 0x8030_2D5C);
+        let mut local08 = platform::GuestLocal::at_frame(0x08, back_anim);
+        let mut local0c = platform::GuestLocal::at_frame(0x0C, back);
+        platform::call5(
+            0x8016_50D0,
+            this.wrapping_add(0x864) as u32,
+            local0c.as_mut_ptr() as u32,
+            local08.as_mut_ptr() as u32,
+            this.wrapping_add(0x74C) as u32,
+            0,
+        );
+        let mut local2c = platform::GuestLocal::at_frame(0x2C, back_anim);
+        platform::call4(
+            0x8016_51F0,
+            this.wrapping_add(0x864) as u32,
+            this.wrapping_add(0x7EC) as u32,
+            local2c.as_mut_ptr() as u32,
+            0,
+        );
+        crate::platform::guest_fn!(0x8016_9F80, fn(u32, u32, f32))(
+            this.wrapping_add(0x7EC) as u32,
+            this.wrapping_add(0x864) as u32,
+            1.0,
+        );
+    }
+
+    platform::call1(0x8006_90E0, this.wrapping_add(0x74C) as u32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80027E00 - places the coin transform at z, z+40 and z-40
+// ---------------------------------------------------------------------------
+
+/// Rebuilds the `+0x7C` matrix from the position/angle, then publishes it to
+/// the `+0x76C`, `+0x7AC` and `+0x7EC` transforms at `z`, `z+40` and `z-40`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80027E00`.
+/// - Address: `0x80027E00`, extent `612` bytes, ending at the `bclr 20,0` at
+///   `0x80028064`; the preceding word is zero and the word before it is the
+///   neighbour body's `blr`.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan); it is an unreferenced body, not a pointer-table slot.
+/// - Observed: `lhz 0x748(this)` skips the body when non-zero;
+///   `lfs +0xAC/+0xB0/+0xB4`, `fadds` adds the incoming `f1` to `y`;
+///   `lha +0x100/+0x102/+0x104` feed a `0x80064AF0(&pos, &angles, 1)` call,
+///   then `0x801C0BD0(+0x7C, x, y, z)`, the three angle setters
+///   `0x8016EDD0`/`0x8016ECB0`/`0x8016EEF0`, `0x8016A170`/`0x8016A150`/
+///   `0x8016A1A0` on `+0x76C`, and virtual slot `+0x14`. When `r4 == 1` it
+///   repeats with `z+40` (at `+0x7AC`, scale vector `1.0` at `r1+0x34`) and
+///   `z-40` (at `+0x7EC`) and zero angles.
+///
+/// # Arguments
+/// * `this` - actor/layout object whose `+0x7C` position matrix and
+///   `+0x76C`/`+0x7AC`/`+0x7EC` transforms are used (`r3`).
+/// * `mode` - `1` also publishes the `z+40`/`z-40` transforms (`r4`).
+/// * `f1` - height added to the `+0xB0` y coordinate (`f1`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be live through `+0x7EC`, and the three transform objects must
+/// carry vtables with a `+0x14` slot.
+///
+/// # Confidence
+/// medium - every load, constant (`40.0` at `0x8042B390`, `1.0` at
+/// `0x8042B374`), call and offset is literal; the transform roles are inferred
+/// from the calls and the sibling `0x800277A0` builder.
+pub unsafe fn fn_80027e00(this: usize, mode: i32, f1: f32) {
+    if platform::read_u16(this + 0x748) != 0 {
+        return;
+    }
+
+    let x = platform::read_f32(this + 0xAC);
+    let y = platform::read_f32(this + 0xB0) + f1;
+    let z = platform::read_f32(this + 0xB4);
+    let mut position = platform::GuestLocal::at_frame(0x40, [x, y, z]);
+    let mut angles = platform::GuestLocal::at_frame(0x2C, [0u16; 3]);
+    angles[0] = platform::read_u16(this + 0x100);
+    angles[1] = platform::read_u16(this + 0x102);
+    angles[2] = platform::read_u16(this + 0x104);
+    platform::call3(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_ptr() as u32,
+        1,
+    );
+    place_matrix(this, &mut position);
+
+    let mut angle_y = platform::GuestLocal::at_frame(0x28, [0u16; 1]);
+    angle_y[0] = angles[1];
+    platform::call2(0x8016_EDD0, this.wrapping_add(0x7C) as u32, angle_y.as_ptr() as u32);
+    let mut angle_x = platform::GuestLocal::at_frame(0x24, [0u16; 1]);
+    angle_x[0] = angles[0];
+    platform::call2(0x8016_ECB0, this.wrapping_add(0x7C) as u32, angle_x.as_ptr() as u32);
+    let mut angle_z = platform::GuestLocal::at_frame(0x20, [0u16; 1]);
+    angle_z[0] = angles[2];
+    platform::call2(0x8016_EEF0, this.wrapping_add(0x7C) as u32, angle_z.as_ptr() as u32);
+    publish_transform(this, 0x76C, this.wrapping_add(0xDC) as u32);
+
+    if mode != 1 {
+        return;
+    }
+
+    let base_z = position[2];
+    let mut scale = platform::GuestLocal::at_frame(0x34, [1.0f32; 3]);
+    angles[0] = 0;
+    angles[1] = 0;
+    angles[2] = 0;
+
+    position[2] = base_z + 40.0;
+    place_matrix(this, &mut position);
+    let mut zero_b = platform::GuestLocal::at_frame(0x1C, [0u16; 1]);
+    let mut zero_a = platform::GuestLocal::at_frame(0x18, [0u16; 1]);
+    let mut zero_c = platform::GuestLocal::at_frame(0x14, [0u16; 1]);
+    zero_b[0] = 0;
+    zero_a[0] = 0;
+    zero_c[0] = 0;
+    platform::call2(0x8016_EDD0, this.wrapping_add(0x7C) as u32, zero_b.as_ptr() as u32);
+    platform::call2(0x8016_ECB0, this.wrapping_add(0x7C) as u32, zero_a.as_ptr() as u32);
+    platform::call2(0x8016_EEF0, this.wrapping_add(0x7C) as u32, zero_c.as_ptr() as u32);
+    publish_transform(this, 0x7AC, scale.as_ptr() as u32);
+
+    position[2] = base_z - 40.0;
+    place_matrix(this, &mut position);
+    let mut zero_b2 = platform::GuestLocal::at_frame(0x10, [0u16; 1]);
+    let mut zero_a2 = platform::GuestLocal::at_frame(0x0C, [0u16; 1]);
+    let mut zero_c2 = platform::GuestLocal::at_frame(0x08, [0u16; 1]);
+    zero_b2[0] = 0;
+    zero_a2[0] = 0;
+    zero_c2[0] = 0;
+    platform::call2(0x8016_EDD0, this.wrapping_add(0x7C) as u32, zero_b2.as_ptr() as u32);
+    platform::call2(0x8016_ECB0, this.wrapping_add(0x7C) as u32, zero_a2.as_ptr() as u32);
+    platform::call2(0x8016_EEF0, this.wrapping_add(0x7C) as u32, zero_c2.as_ptr() as u32);
+    publish_transform(this, 0x7EC, scale.as_ptr() as u32);
+}
+
+/// Publishes the matrix at `this + 0x7C` to the `+offset` transform and runs
+/// its virtual `+0x14` slot.
+///
+/// # Safety
+/// `this + offset` must be a live transform object.
+unsafe fn publish_transform(this: usize, offset: usize, scale: u32) {
+    let transform = this.wrapping_add(offset);
+    platform::call2(0x8016_A170, transform as u32, this.wrapping_add(0x7C) as u32);
+    platform::call2(0x8016_A150, transform as u32, scale);
+    platform::call2(0x8016_A1A0, transform as u32, 0);
+    crate::game::bases::vmethod0(transform, 0x14);
+}
+
+/// Builds the matrix at `this + 0x7C` from the three floats at `position`.
+///
+/// # Safety
+/// `this + 0x7C` must be a writable matrix.
+unsafe fn place_matrix(this: usize, position: &mut platform::GuestLocal<[f32; 3]>) {
+    crate::platform::guest_fn!(0x801C_0BD0, fn(u32, f32, f32, f32))(
+        this.wrapping_add(0x7C) as u32,
+        position[0],
+        position[1],
+        position[2],
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x8001AB14, 0x8001B614, 0x8001BE04, 0x8001C3D4, 0x8001C8F4 - empty leaves
+// ---------------------------------------------------------------------------
+
+// Five pointer-free `.text` starts whose whole body is one `blr`
+// (`0x4E800020`). Each is preceded by the unconditional tail branch
+// `b 0x80006EA0` of the neighbouring body, followed by two zero words and then
+// a `stwu r1` prologue, so the extent is exactly four bytes. No argument was
+// invented.
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001AB14`.
+/// - Address: `0x8001AB14`, extent `4` bytes, the single word `blr` at
+///   `0x8001AB14`; the preceding word is the neighbour's tail `b 0x80006EA0`
+///   and the following two words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_8001ab14() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001B614`.
+/// - Address: `0x8001B614`, extent `4` bytes, the single word `blr` at
+///   `0x8001B614`; the preceding word is the neighbour's tail `b 0x80006EA0`
+///   and the following two words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_8001b614() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001BE04`.
+/// - Address: `0x8001BE04`, extent `4` bytes, the single word `blr` at
+///   `0x8001BE04`; the preceding word is the neighbour's tail `b 0x80006EA0`
+///   and the following two words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_8001be04() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001C3D4`.
+/// - Address: `0x8001C3D4`, extent `4` bytes, the single word `blr` at
+///   `0x8001C3D4`; the preceding word is the neighbour's tail `b 0x80006EA0`
+///   and the following two words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_8001c3d4() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001C8F4`.
+/// - Address: `0x8001C8F4`, extent `4` bytes, the single word `blr` at
+///   `0x8001C8F4`; the preceding word is the neighbour's tail `b 0x80006EA0`
+///   and the following two words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_8001c8f4() {}
+
+// ---------------------------------------------------------------------------
+// 0x800212B0, 0x800217A0, 0x80035C9C - empty leaves
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800212B0`.
+/// - Address: `0x800212B0`, extent `4` bytes, the single word `blr` at
+///   `0x800212B0`; the preceding word is the neighbour's tail `b 0x800211B0`
+///   and the following three words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_800212b0() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800217A0`.
+/// - Address: `0x800217A0`, extent `4` bytes, the single word `blr` at
+///   `0x800217A0`; the preceding word is the neighbour's tail `b 0x8006EF40`
+///   and the following three words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_800217a0() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80035C9C`.
+/// - Address: `0x80035C9C`, extent `4` bytes, the single word `blr` at
+///   `0x80035C9C`; the preceding word is the neighbour's tail `b 0x80095D30`
+///   and the following word is the next body's `stwu r1` prologue at
+///   `0x80035CA0`.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the preceding word is an
+/// unconditional branch and the next word begins a new body.
+pub unsafe fn fn_80035c9c() {}
+
+// ---------------------------------------------------------------------------
+// 0x80038820, 0x800392E8 - empty leaves
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80038820`.
+/// - Address: `0x80038820`, extent `4` bytes, the single word `blr` at
+///   `0x80038820`; the preceding word is the neighbour's tail `b 0x80096060`
+///   and the following three words are zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_80038820() {}
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800392E8`.
+/// - Address: `0x800392E8`, extent `4` bytes, the single word `blr` at
+///   `0x800392E8`; the preceding word is the neighbour's tail `b 0x800968E0`
+///   and the following word is zero.
+/// - Table: none - no data word references this start (unreferenced `.text`
+///   prologue scan).
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
+/// tail branch and zero padding.
+pub unsafe fn fn_800392e8() {}
