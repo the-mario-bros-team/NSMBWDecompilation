@@ -2117,9 +2117,10 @@ pub unsafe fn fn_801a2ea0() {
 /// The `f32` returned by `0x8018DA40`.
 ///
 /// # Confidence
-/// high - the buffer selection, `0x100` size, copy extent, all call targets and
-/// the committed fields are literal; only the two record methods' field names
-/// are inferred.
+/// medium - the buffer selection, `0x100` size, copy extent, all call targets
+/// and the committed fields are literal; when the global slot is zero the
+/// formatted buffer is host-managed instead of the original's `stwux` stack
+/// area, and the two record methods' field names are inferred.
 pub unsafe fn fn_8018ceb0(this: u32, arg4: u32, arg5: u32) -> f32 {
     lane_p95_formatted_record(0x802E_15DC, 0x8018_DA40, 0x8037_8060, this, arg4, arg5)
 }
@@ -2153,8 +2154,9 @@ pub unsafe fn fn_8018ceb0(this: u32, arg4: u32, arg5: u32) -> f32 {
 /// The `f32` returned by `0x80190420`.
 ///
 /// # Confidence
-/// high - instruction-for-instruction the twin of `0x8018CEB0`; only the two
-/// helper addresses and the buffer slot differ.
+/// medium - instruction-for-instruction the twin of `0x8018CEB0`; only the two
+/// helper addresses and the buffer slot differ, and the buffer placement has
+/// the same host-managed fallback.
 pub unsafe fn fn_8018f870(this: u32, arg4: u32, arg5: u32) -> f32 {
     lane_p95_formatted_record(0x802E_4390, 0x8019_0420, 0x8037_8068, this, arg4, arg5)
 }
