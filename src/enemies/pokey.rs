@@ -951,10 +951,12 @@ pub unsafe fn fn_80afb3d0(actor: usize, mode: i32) {
     let handle = call2(W103_FN_8009F6F0, (actor + 0x510) as u32, field);
 
     platform::write_u8(actor + 0x432, 1);
-    platform::write_u32(actor + 0x414, platform::read_u32(crate::platform::rel(W103_DAT_80B3163C)));
-    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(W103_DAT_80B3163C)));
-    platform::write_u32(actor + 0x41C, platform::read_u32(W103_DAT_8042C2D0));
-    platform::write_u32(actor + 0x420, platform::read_u32(W103_DAT_8042C2D8));
+    // observed 0x80AFB5C0..0x80AFB5E0: `lwzu r3,0x1698(r9)` then `lwz +4/+8/+C(r9)` -
+    // four distinct words from the template at 0x80B31698.
+    platform::write_u32(actor + 0x414, platform::read_u32(crate::platform::rel(0x80B3_1698)));
+    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(0x80B3_169C)));
+    platform::write_u32(actor + 0x41C, platform::read_u32(crate::platform::rel(0x80B3_16A0)));
+    platform::write_u32(actor + 0x420, platform::read_u32(crate::platform::rel(0x80B3_16A4)));
     platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(W103_DAT_80B31680)));
     platform::write_u32(actor + 0x428, handle);
     platform::write_u32(actor + 0x42C, 0xFFFF_FFFF);

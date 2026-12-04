@@ -19725,8 +19725,9 @@ pub unsafe fn fn_800dac40(
                 height = ((remainder * inverse) as f32) as f64;
             }
             platform::write_f32(depth_out as usize, (height + read_float(this, 0x58) as f64) as f32);
-            let reference = read_half(this, 0x40) as i16 as i32;
-            platform::write_u16(angle_out as usize, ((-(0x4000 - reference)) as i16) as u16);
+            // observed 0x800DAD5C..0x800DAD70: `subfic r0,r31,16384` / `neg r0,r0` /
+            // `sth r0,0x0(r29)` with r31 = the 0x801611C0 heading, not `+0x40`.
+            platform::write_u16(angle_out as usize, heading.wrapping_sub(0x4000) as u16);
             return 1;
         }
     }

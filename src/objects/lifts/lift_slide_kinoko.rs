@@ -519,8 +519,9 @@ pub unsafe fn fn_806ddba0(actor: usize) {
                 }
             }
             if rescale {
-                let factor =
-                    (total as f64 / platform::read_f32(actor + 0x714) as f64) as f32;
+                // observed 0x806DDCFC..0x806DDD08: `lfs f0,0x714` / `lfs f1,0x24` /
+                // `fdivs f0,f31,f0` / `fmuls f0,f0,f1` - one rounding to binary32.
+                let factor = total / platform::read_f32(actor + 0x714);
                 platform::write_f32(node + 0x24, factor * platform::read_f32(node + 0x24));
             }
         } else {

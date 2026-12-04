@@ -27730,7 +27730,9 @@ pub unsafe fn fn_801c8b50(out: usize, count: u32, proj: usize) {
     let scale_in = platform::read_f32(proj);
     let z_min = sda_f32(-0x4E44);
     let (first, gain) = if sda_f64(-0x4E10) == platform::read_f32(proj + 0x3C) as f64 {
-        let first = platform::read_f32(proj + 0x2C) / (platform::read_f32(proj + 0x40) - z_min);
+        // observed 0x801C8BA8..0x801C8BBC: `lfs f2,0x28(r5)` / `lfs f0` (1.0) /
+        // `fsubs` / `fdivs` - the denominator is `proj+0x28 - 1.0`.
+        let first = platform::read_f32(proj + 0x2C) / (platform::read_f32(proj + 0x28) - z_min);
         (first, first / scale_in)
     } else {
         let gain = z_min / scale_in;
@@ -31490,7 +31492,8 @@ pub unsafe fn fn_801c8920(
 ) {
     let state = gx_state_base();
     let fogtype = fog_type & 7;
-    let ortho = (fog_type >> 2) & 1;
+    // observed 0x801C8940: `rlwinm rc r30,r3,29,31,31` - bit 3.
+    let ortho = (fog_type >> 3) & 1;
     // observed: the SDA2 slots at r2-0x4E48..r2-0x4E20.
     let zero = sda_f32(-0x4E48);
     let one = sda_f32(-0x4E44);
@@ -31518,6 +31521,9 @@ pub unsafe fn fn_801c8920(
         } else {
             let near_span = farz - nearz;
             let span = endz - startz;
+            // observed 0x801C89C4/CC/D4: `fmuls f3,f4,f3` (farz*nearz),
+            // `fmuls f0,f0,f2`, `fdivs f3,f3,f0` - `a` is the 0xEE payload base.
+            let a = (farz * nearz) / (near_span * span);
             let b = farz / near_span;
             word_f1 = startz / span;
             let mut value = b;
@@ -31526,12 +31532,14 @@ pub unsafe fn fn_801c8920(
                 fsel += 1;
             }
             // observed: the EQ test exits before comparing with 0.5.
-            while value != zero && value < half_bound {
+            // observed 0x801C8A10..0x801C8A24: `rlwinm rc r0,r0,2,31,31` extracts
+            // CR0.GT, so a non-positive value leaves the loop instead of spinning.
+            while value > zero && value < half_bound {
                 value *= two;
                 fsel -= 1;
             }
             let divisor = 1u32.wrapping_shl((fsel + 1) as u32) as f32;
-            word_ee = b / divisor;
+            word_ee = a / divisor;
             // observed: `const * value` behind the double-to-int helper.
             let parameter = fp_to_u32((scale * value) as f64) & 0x00FF_FFFF;
             gx_bp_write(0xEF00_0000 | parameter);
@@ -31540,12 +31548,19 @@ pub unsafe fn fn_801c8920(
     } else if farz == nearz || endz == startz {
         word_ee = zero;
         word_f1 = zero;
+        // observed 0x801C89AC..0x801C89B8: f3 = 0.0, f4 = 0.5, f31 = f3, then branch
+        // into the loop (which exits at once) and emit the 0xEF/0xF0 words with fsel = 0.
+        gx_bp_write(0xEF00_0000 | (fp_to_u32((scale * half) as f64) & 0x00FF_FFFF));
+        gx_bp_write(0xF000_0000 | 1);
     } else {
         // orthographic family: (startz-nearz)/(endz-startz) in both slots.
+        // observed 0x801C8984..0x801C8994: `fdivs f3,f5,f6` (1/span) then
+        // `fmuls f1,f3,f2` (farz-nearz) -> sp+0xC and `fmuls f0,f3,f0`
+        // (startz-nearz) -> sp+0x8.
         let span = endz - startz;
-        let coefficient = (one / span) * (startz - nearz);
-        word_ee = coefficient;
-        word_f1 = coefficient;
+        let coefficient = one / span;
+        word_ee = coefficient * (farz - nearz);
+        word_f1 = coefficient * (startz - nearz);
     }
 
     // observed: 24-bit fields taken from the top 20 bits of each float word.

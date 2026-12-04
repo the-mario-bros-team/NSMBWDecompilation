@@ -8315,7 +8315,8 @@ pub unsafe fn fn_802e51dc(x: f64) -> f64 {
         if value == 0.0 {
             return read_f64(sda2(-0x3868)) / read_f64(sda13(-0x4678));
         }
-        if value < 0.0 {
+        // observed 0x802E5218 `cmpi cr0,8,r8,0` + `bc 4,0` - sign bit of the high word.
+        if value.is_sign_negative() {
             platform::write_u32(G_ERRNO, 0x21);
             return (value - value) / read_f64(sda13(-0x4678));
         }
@@ -8435,7 +8436,9 @@ pub unsafe fn fn_802e5490(x: f64) -> f64 {
             platform::write_u32(G_ERRNO, 0x21);
             return zero / read_f64(sda13(-0x4670));
         }
-        if value < 0.0 {
+        // observed 0x802E54E0 `cmpi cr0,5,r5,0` + `bc 4,0` - the test is the
+        // sign bit of the high word, so -0.0 and -NaN also take the EDOM arm.
+        if value.is_sign_negative() {
             platform::write_u32(G_ERRNO, 0x21);
             return (value - value) / read_f64(sda13(-0x4670));
         }
