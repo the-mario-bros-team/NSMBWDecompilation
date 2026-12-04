@@ -2,10 +2,10 @@
 //!
 //! # What this module covers
 //!
-//! Nothing: every function this lane translated has been promoted. The file is
-//! kept because `src/subsystems/mod.rs` still declares the lane, and it remains
-//! the address record for range 12 in `docs/LANES.md`; it is not a home for
-//! code.
+//! Every function this lane translated before Phase 1.5 has been promoted. The
+//! file is kept because `src/subsystems/mod.rs` still declares the lane, and it
+//! remains the address record for range 12 in `docs/LANES.md`. Its only code is
+//! the Phase 1.5 untabled leaf staging at the end.
 //!
 //! The range itself holds 753 eligible functions (872 raw entries minus 111
 //! bodies shorter than 16 bytes minus 8 addresses owned by the runtime lane).
@@ -27,7 +27,8 @@
 //!
 //! # What did not move
 //!
-//! Nothing is staged: none of the 20 translations was unclassifiable. The
+//! The 20 promoted translations were all classifiable. The Phase 1.5 untabled
+//! leaves at the end are staged because they have no `functions.tsv` row. The
 //! remaining 733 eligible functions in the range were never translated; the
 //! unit inventory and next targets stay in `docs/COVERAGE_r80180_801c0.md`.
 //!
@@ -43,9 +44,10 @@
 //!
 //! # Start here
 //!
-//! There is no code here. For the promoted bodies read [`crate::ui::lyt`]'s
-//! `BRLAN` and `list` sections; for the evidence still attached to this range
-//! read `docs/COVERAGE_r80180_801c0.md`.
+//! For the promoted bodies read [`crate::ui::lyt`]'s `BRLAN` and `list`
+//! sections; for the Phase 1.5 leaves read the staging section at the end; for
+//! the evidence still attached to this range read
+//! `docs/COVERAGE_r80180_801c0.md`.
 //!
 //! # Dependencies
 //!
@@ -67,11 +69,19 @@
 //! no `functions.tsv` row, so they stay here with `# Original (untabled)` and
 //! no ledger row, `generated.rs` adapter or `#[no_mangle]` symbol.
 //!
+//! Slice `work/phase15/refslices/r17.tsv` (lane P51) adds nine unreferenced
+//! `blr` leaves: `0x801F8810`, the seven slots `0x801F9D24`, `0x801F9D44`,
+//! `0x801F9D64`, `0x801F9D84`, `0x801F9DA4`, `0x801F9DC4`, `0x801F9DE4` in the
+//! trace-guard record, and `0x801FA838`. Each is exactly four bytes and no data
+//! word in `main.dol` names it. The other r17 starts in this range are interior
+//! jump-table arms, epilogues or state handlers of existing bodies and were
+//! skipped; `work/phase15/lane-P51.md` records why.
+//!
 //! # Confidence summary
 //!
-//! Four staged bodies: the two destructors and the init sequence are `high`,
-//! the state update is `medium`; each `# Confidence` block states what is
-//! literal and what is inferred.
+//! Thirteen staged bodies: the two destructors and the init sequence are
+//! `high`, the state update is `medium`, and the nine `blr` leaves are `high`;
+//! each `# Confidence` block states what is literal and what is inferred.
 
 use crate::platform::{self, read_u8, read_u32, write_u8, write_u32, GuestLocal};
 
@@ -374,4 +384,281 @@ pub unsafe fn fn_80183ac0() {}
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
 pub unsafe fn fn_801b4810() {}
+
+// ===========================================================================
+// Lane P51 (refslices/r17) - 9 unreferenced `blr` leaves in
+// `0x801F8810..0x801FA838`
+// ===========================================================================
+//
+// Nine 4-byte leaves found by `scan-text.mjs` in executable `.text` that no
+// data word in `main.dol` names. Each start was re-read from
+// `work/dol/main.elf`: the body is exactly one `blr` (`0x4E800020`), the
+// preceding word is a branch or the tail branch of the neighbouring body, and
+// the following bytes are zero padding or the next function's first word. No
+// argument was invented.
+
+// ---------------------------------------------------------------------------
+// 0x801F8810 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801F8810`.
+/// - Address: `0x801F8810`, extent `4` bytes, the single word `blr` at
+///   `0x801F8810`; the preceding word is the `b 0x801F9F30` at `0x801F880C`,
+///   three zero words follow, and the next body starts at `0x801F8820`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
+/// the neighbours are a tail branch and zero padding.
+pub unsafe fn fn_801f8810() {}
+
+// ---------------------------------------------------------------------------
+// 0x801F9D24 - empty leaf in the trace-guard record
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801F9D24`.
+/// - Address: `0x801F9D24`, extent `4` bytes, the single word `blr` at
+///   `0x801F9D24`; the preceding word is the `b 0x801F9C50` that ends the
+///   trace guard at `0x801F9D10`, two zero words follow, and the next guard
+///   starts at `0x801F9D30`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`); it is the `+0x14` slot of the 0x20-byte trace-guard
+///   record, role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
+/// branch and zero padding; whether the original source had a named empty
+/// function or a release-mode trace stub is not recorded in the binary.
+pub unsafe fn fn_801f9d24() {}
+
+// ---------------------------------------------------------------------------
+// 0x801F9D44 - empty leaf in the trace-guard record
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801F9D44`.
+/// - Address: `0x801F9D44`, extent `4` bytes, the single word `blr` at
+///   `0x801F9D44`; the preceding word is the `b 0x801F9C50` that ends the
+///   trace guard at `0x801F9D30`, two zero words follow, and the next guard
+///   starts at `0x801F9D50`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`); it is the `+0x14` slot of the 0x20-byte trace-guard
+///   record, role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
+/// branch and zero padding; whether the original source had a named empty
+/// function or a release-mode trace stub is not recorded in the binary.
+pub unsafe fn fn_801f9d44() {}
+
+// ---------------------------------------------------------------------------
+// 0x801F9D64 - empty leaf in the trace-guard record
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801F9D64`.
+/// - Address: `0x801F9D64`, extent `4` bytes, the single word `blr` at
+///   `0x801F9D64`; the preceding word is the `b 0x801F9C50` that ends the
+///   trace guard at `0x801F9D50`, two zero words follow, and the next guard
+///   starts at `0x801F9D70`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`); it is the `+0x14` slot of the 0x20-byte trace-guard
+///   record, role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
+/// branch and zero padding; whether the original source had a named empty
+/// function or a release-mode trace stub is not recorded in the binary.
+pub unsafe fn fn_801f9d64() {}
+
+// ---------------------------------------------------------------------------
+// 0x801F9D84 - empty leaf in the trace-guard record
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801F9D84`.
+/// - Address: `0x801F9D84`, extent `4` bytes, the single word `blr` at
+///   `0x801F9D84`; the preceding word is the `b 0x801F9C50` that ends the
+///   trace guard at `0x801F9D70`, two zero words follow, and the next guard
+///   starts at `0x801F9D90`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`); it is the `+0x14` slot of the 0x20-byte trace-guard
+///   record, role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
+/// branch and zero padding; whether the original source had a named empty
+/// function or a release-mode trace stub is not recorded in the binary.
+pub unsafe fn fn_801f9d84() {}
+
+// ---------------------------------------------------------------------------
+// 0x801F9DA4 - empty leaf in the trace-guard record
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801F9DA4`.
+/// - Address: `0x801F9DA4`, extent `4` bytes, the single word `blr` at
+///   `0x801F9DA4`; the preceding word is the `b 0x801F9C50` that ends the
+///   trace guard at `0x801F9D90`, two zero words follow, and the next guard
+///   starts at `0x801F9DB0`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`); it is the `+0x14` slot of the 0x20-byte trace-guard
+///   record, role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
+/// branch and zero padding; whether the original source had a named empty
+/// function or a release-mode trace stub is not recorded in the binary.
+pub unsafe fn fn_801f9da4() {}
+
+// ---------------------------------------------------------------------------
+// 0x801F9DC4 - empty leaf in the trace-guard record
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801F9DC4`.
+/// - Address: `0x801F9DC4`, extent `4` bytes, the single word `blr` at
+///   `0x801F9DC4`; the preceding word is the `b 0x801F9C50` that ends the
+///   trace guard at `0x801F9DB0`, two zero words follow, and the next guard
+///   starts at `0x801F9DD0`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`); it is the `+0x14` slot of the 0x20-byte trace-guard
+///   record, role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
+/// branch and zero padding; whether the original source had a named empty
+/// function or a release-mode trace stub is not recorded in the binary.
+pub unsafe fn fn_801f9dc4() {}
+
+// ---------------------------------------------------------------------------
+// 0x801F9DE4 - empty leaf in the trace-guard record
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801F9DE4`.
+/// - Address: `0x801F9DE4`, extent `4` bytes, the single word `blr` at
+///   `0x801F9DE4`; the preceding word is the `b 0x801F9C50` that ends the
+///   trace guard at `0x801F9DD0`, two zero words follow, and the next body
+///   starts with `lis r4,0x803D` at `0x801F9DF0`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`); it is the `+0x14` slot of the 0x20-byte trace-guard
+///   record, role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
+/// branch and zero padding; whether the original source had a named empty
+/// function or a release-mode trace stub is not recorded in the binary.
+pub unsafe fn fn_801f9de4() {}
+
+// ---------------------------------------------------------------------------
+// 0x801FA838 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801FA838`.
+/// - Address: `0x801FA838`, extent `4` bytes, the single word `blr` at
+///   `0x801FA838`; the preceding word is the `b 0x801FA95C` that ends
+///   `0x801FA81C`, and the next body starts with `lis r5,0x803D` at
+///   `0x801FA83C`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
+/// the neighbours are a tail branch and the next body.
+pub unsafe fn fn_801fa838() {}
 

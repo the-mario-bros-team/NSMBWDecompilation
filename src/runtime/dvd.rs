@@ -30292,8 +30292,8 @@ pub unsafe fn fn_801d9950(
 /// medium - the four-byte body is one branch; the argument list is the one
 /// Ghidra prints for the inlined target, so the constants are `// observed:`
 /// but their meaning in the WUD driver is `// unknown:`.
-// observed 0x801DFAC0 `b 0x801F3840`: a tail thunk, so r3 is the callee's return
-// (both guest callers test it: `0x8017715C` stores it, `0x80178B74` bails on 0).
+/// `0x801DFAC0 b 0x801F3840`: a tail thunk, so r3 is the callee's return
+/// (both guest callers test it: `0x8017715C` stores it, `0x80178B74` bails on 0).
 pub unsafe fn fn_801dfac0() -> u32 {
     platform::call4(0x801F_3840, 1, 0xFFFF_FFFF, 0, 1)
 }

@@ -58,6 +58,13 @@
 //! row, `generated.rs` adapter or `#[no_mangle]` symbol. See
 //! `work/phase15/lane-P15.md`.
 //!
+//! Slice `work/phase15/refslices/r17.tsv` (lane P51) adds two unreferenced
+//! `blr` leaves below (`fn_8020b2a0`, `fn_80210228`). Each is exactly four
+//! bytes and no data word names it. The r17 `stwu` starts at
+//! `0x8021328C..0x8021441C` were skipped: they are the state handlers of
+//! `fn_80213240`, an existing 4,916-byte body, reached by the `b` ladder at
+//! `0x80213264`; see `work/phase15/lane-P51.md`.
+//!
 //! # Evidence
 //!
 //! Ghidra exports for this range live in
@@ -1059,4 +1066,185 @@ unsafe fn write_table_row(base: usize, bound: i32, scale: f32, destination: usiz
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
 pub unsafe fn fn_80229d40() {}
+
+// ===========================================================================
+// Lane P51 (refslices/r17) - 2 unreferenced `blr` leaves in
+// `0x8020B2A0..0x80210228`
+// ===========================================================================
+//
+// Two 4-byte leaves found by `scan-text.mjs` in executable `.text` that no
+// data word in `main.dol` names. Each start was re-read from
+// `work/dol/main.elf`: the body is exactly one `blr` (`0x4E800020`), the
+// preceding word is a tail branch, and the next function starts immediately
+// after. No argument was invented.
+
+// ---------------------------------------------------------------------------
+// 0x8020B2A0 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8020B2A0`.
+/// - Address: `0x8020B2A0`, extent `4` bytes, the single word `blr` at
+///   `0x8020B2A0`; the preceding word is the `b 0x802038C8` at `0x8020B29C`,
+///   and the next body starts with `stwu r1,-0x20(r1)` at `0x8020B2A4`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
+/// the neighbours are a tail branch and the next body.
+pub unsafe fn fn_8020b2a0() {}
+
+// ---------------------------------------------------------------------------
+// 0x80210228 - empty leaf (unreferenced)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80210228`.
+/// - Address: `0x80210228`, extent `4` bytes, the single word `blr` at
+///   `0x80210228`; the preceding word is the `b 0x8021254C` at `0x80210224`,
+///   and the next body starts with `stwu r1,-0x30(r1)` at `0x8021022C`.
+/// - Table: no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r17.tsv`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
+/// the neighbours are a tail branch and the next body.
+pub unsafe fn fn_80210228() {}
+
+// ---------------------------------------------------------------------------
+// Lane P52 (refslices/r18, `0x8021AB38..0x80229BF0`)
+//
+// Of the 28 prologue-shaped starts that no data word names, 26 are interior
+// code of two already-tabled RFCOMM dispatchers: the seven mux-state handlers
+// (`0x8021AB38..0x8021B3DC`) lie inside `0x8021AAF4` (2652 bytes,
+// `runtime::bt::fn_8021aaf4`) and are reached only by the `b` chain at
+// `0x8021AB18..0x8021AB30` from its jump table `0x8035BD98`; the six port-state
+// handlers (`0x8021B7C8..0x8021BFD0`) lie inside `0x8021B738` (2476 bytes,
+// `runtime::bt::fn_8021b738`) and are reached only by `0x8021B7AC..0x8021B7C0`.
+// The thirteen `blr` candidates are return blocks, jump-table arms or dead
+// fall-through words of neighbouring functions. Only the two standalone
+// palette-cursor bodies below are real starts; they are byte-identical twins.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 0x80229740 - advance a palette cursor to the next whole row (float offset)
+// ---------------------------------------------------------------------------
+
+/// Snaps a palette object's `+0x2C` cursor to the next whole row.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80229740`.
+/// - Address: `0x80229740`, extent `196` bytes, ending at the `bclr 20,0` at
+///   `0x80229800`; three zero words follow and the next body starts at
+///   `0x80229810`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r18.tsv`), and no direct `b`/`bl` in the image targets it.
+/// - Observed: `object = [r4]`, `count = [object+0x58]`; when `count > 0` take
+///   the step from `[object+0x44]`, or from `0x8022D440(object)` when byte
+///   `+0x43` is zero; `unit = count * step`; store
+///   `offset + unit * (trunc(([object+0x2C] - offset) / unit) + 1)` at `+0x2C`,
+///   where `offset` is the single at `[r4+8]`. The `xoris`/`0x4330` pairs are
+///   the integer-to-single conversions (bias at `r2-0x4C60`) and `fctiwz` the
+///   truncation.
+///
+/// # Arguments
+/// * `_unused` - `r3`, never read.
+/// * `context` - `r4`; `context[0]` is the object and `context+8` the row
+///   offset.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every guard, offset and conversion is literal; the field roles are
+/// the ones `runtime::bt::fn_802293b0`/`fn_80229860` already established for the
+/// same palette object, and this body is their standalone kind-`9` arm.
+pub unsafe fn fn_80229740(_unused: u32, context: usize) {
+    let object = read_u32(context) as usize;
+    let count = read_u32(object + 0x58) as i32;
+    if count > 0 {
+        let step = if read_u8(object + 0x43) == 0 {
+            platform::in_frame(0x8022_D440, || crate::runtime::bt::fn_8022d440(object)) as f32
+        } else {
+            read_f32(object + 0x44)
+        };
+        let unit = count as f32 * step;
+        let offset = read_f32(context + 8);
+        let current = read_f32(object + 0x2C);
+        let steps = (current - offset) / unit;
+        let next = (steps as i32 as u32).wrapping_add(1) as f32;
+        write_f32(object + 0x2C, offset + unit * next);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80229BF0 - same palette-cursor body as 0x80229740
+// ---------------------------------------------------------------------------
+
+/// Snaps a palette object's `+0x2C` cursor to the next whole row.
+///
+/// Byte-for-byte twin of [`fn_80229740`] (same instructions, same
+/// `0x8022D440` callee); it is a second object family's entry point.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80229BF0`.
+/// - Address: `0x80229BF0`, extent `196` bytes, ending at the `bclr 20,0` at
+///   `0x80229CB0`; three zero words follow and the next code starts at
+///   `0x80229CC0`.
+/// - Table: none - no data word in `main.dol` names it (`unreferenced`,
+///   `refslices/r18.tsv`), and no direct `b`/`bl` in the image targets it.
+/// - Observed: identical to `0x80229740`: `object = [r4]`, `count =
+///   [object+0x58]`, step from `[object+0x44]` or `0x8022D440(object)` when
+///   byte `+0x43` is zero, then the same `unit`/`fctiwz`/`+1` row snap into
+///   `+0x2C` using the single offset at `[r4+8]`.
+///
+/// # Arguments
+/// * `_unused` - `r3`, never read.
+/// * `context` - `r4`; `context[0]` is the object and `context+8` the row
+///   offset.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the body is the same word-for-word sequence as `0x80229740`, which
+/// was verified against its own listing.
+pub unsafe fn fn_80229bf0(_unused: u32, context: usize) {
+    let object = read_u32(context) as usize;
+    let count = read_u32(object + 0x58) as i32;
+    if count > 0 {
+        let step = if read_u8(object + 0x43) == 0 {
+            platform::in_frame(0x8022_D440, || crate::runtime::bt::fn_8022d440(object)) as f32
+        } else {
+            read_f32(object + 0x44)
+        };
+        let unit = count as f32 * step;
+        let offset = read_f32(context + 8);
+        let current = read_f32(object + 0x2C);
+        let steps = (current - offset) / unit;
+        let next = (steps as i32 as u32).wrapping_add(1) as f32;
+        write_f32(object + 0x2C, offset + unit * next);
+    }
+}
 

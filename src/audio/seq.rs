@@ -14743,9 +14743,9 @@ pub unsafe fn fn_802783c0(this: usize) {
 /// # Confidence
 /// medium - every guard, offset and call is literal; the exact meaning of the
 /// callback bytes is inferred.
-// observed 0x80279534 `mr r26,r3` and 0x80279538 `mr r27,r4`: the player
-// (`+4`, `+0x290`, the player-side callees) is the second argument, so the
-// signature order is (block, player).
+/// `0x80279534 mr r26,r3` and `0x80279538 mr r27,r4`: the player
+/// (`+4`, `+0x290`, the player-side callees) is the second argument, so the
+/// signature order is (block, player).
 pub unsafe fn fn_80279510(
     source: usize,
     this: usize,

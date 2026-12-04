@@ -226,8 +226,8 @@ pub unsafe fn fn_80a67a60(_owner: u32, mask: u32, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the record fill, the shift and both compares are literal.
-// observed 0x80A67AEC `addi r3,r1,8` + `bl 0x8006ced0` with r4 still the entry
-// argument: the actor is r3 and the visited object is r4.
+/// `0x80A67AEC addi r3,r1,8` + `bl 0x8006CED0` with r4 still the entry
+/// argument: the actor is r3 and the visited object is r4.
 pub unsafe fn fn_80a67ae0(_actor: u32, object: u32) -> u32 {
     let mut world = crate::platform::GuestLocal::new( [0f32; 6]);
     // observed: `addi r3,r1,8` with `r4` (the object) passed straight through.
