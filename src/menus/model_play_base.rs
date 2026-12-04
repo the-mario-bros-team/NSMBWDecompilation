@@ -287,8 +287,8 @@ pub unsafe fn fn_806258d0(screen: usize) {
     for row in 0..10u32 {
         for column in 0..0x2Au32 {
             for depth in 0..3u32 {
-                // unknown: 0x800CE210 tests one entry of the record set.
-                if abi_call4!(0x800C_E210, records, row, column, depth) != 0 {
+                // observed: `rlwinm rc ...,0,24,31` keeps only the low byte.
+                if abi_call4!(0x800C_E210, records, row, column, depth) & 0xFF != 0 {
                     count += 1;
                 }
             }
@@ -327,24 +327,16 @@ pub unsafe fn fn_806258d0(screen: usize) {
 pub unsafe fn fn_80625ac0(screen: usize) {
     let widget = platform::read_u32(screen + 0x248) as usize;
 
-    // observed: stack slot order of `local_48..local_c`; entries 6 and 10 are
-    // written twice, so the first and second colour words are duplicated.
-    let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
+    // observed: the 16-word block at `r1+8`; words 0..2 are single-precision
+    // copies of `+0x90`/`+0xA0`/`0x807C6F80`, word 3 (`r1+0x14`) is left
+    // uninitialised, and words 4..15 copy the twelve words at `widget+0x84`.
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 16]);
     record[0] = platform::read_u32(widget + 0x90);
     record[1] = platform::read_u32(widget + 0xA0);
     record[2] = platform::read_u32(crate::platform::rel(0x807C_6F80));
-    record[3] = platform::read_u32(widget + 0x84);
-    record[4] = platform::read_u32(widget + 0x88);
-    record[5] = platform::read_u32(widget + 0x8C);
-    record[6] = record[0];
-    record[7] = platform::read_u32(widget + 0x94);
-    record[8] = platform::read_u32(widget + 0x98);
-    record[9] = platform::read_u32(widget + 0x9C);
-    record[10] = record[1];
-    record[11] = platform::read_u32(widget + 0xA4);
-    record[12] = platform::read_u32(widget + 0xA8);
-    record[13] = platform::read_u32(widget + 0xAC);
-    record[14] = platform::read_u32(widget + 0xB0);
+    for word in 0..12usize {
+        record[4 + word] = platform::read_u32(widget + 0x84 + word * 4);
+    }
 
     // unknown: 0x800B37E0 prepares a 0x3C-byte effect parameter block.
     abi_call2!(0x800B_37E0, record.as_mut_ptr() as u32, 0);

@@ -2247,7 +2247,9 @@ pub unsafe fn fn_8062d120(screen: usize) {
     let mut index = 0usize;
     while index < 4 {
         let selector = platform::read_i32(crate::platform::rel(0x807C_7A00) + index * 4) as usize;
-        let pane = platform::read_i32(crate::platform::rel(0x807C_7AE0) + index * 4) as usize;
+        // observed 0x8062d168: `lwzx r0,r31,r0` indexes the pane table with the
+        // selector word, not with the loop counter.
+        let pane = platform::read_i32(crate::platform::rel(0x807C_7AE0) + selector * 4) as usize;
         let mut value = crate::platform::GuestLocal::new( platform::read_u32(save + selector * 4 + 0x3EC));
         let field = platform::read_u32(screen + pane * 4 + 0x40C);
         // unknown: 0x800B3BE0 binds the progress word to the entry field.

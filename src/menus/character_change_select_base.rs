@@ -1261,7 +1261,7 @@ pub unsafe fn fn_80603860(screen: usize) {
     let player = ptr_at(elem(screen + 0x80, preview, 4));
     // observed: the folded 2^52 sequence converts the u16 at
     // `*(0x8042A480) + 4` to a float; `0x807C66C8` is the subtrahend.
-    let raw = platform::read_u16(ptr_at(0x8042_A480) + 4) as u64;
+    let raw = platform::read_u16(ptr_at(ptr_at(0x8042_A480)) + 4) as u64;
     let converted =
         f64::from_bits(0x4330_0000_0000_0000 | raw) - read_f64(crate::platform::rel(0x807C_66C8));
     let scaled = converted as f32 / platform::read_f32(screen + 0x104)

@@ -1234,33 +1234,33 @@ pub unsafe fn fn_8010dc80(object: usize) {
     let previous = platform::read_u32(slot + 0xB7C);
     platform::write_u32(slot + 0xB7C, 4);
     platform::write_i32(object + 0xB78, if next > 3 { 0 } else { next });
-    if previous >= 4 {
-        return;
-    }
-    let table = platform::read_u32(W103_SDA_5658) as usize;
-    let owner = platform::read_u32(table + previous as usize * 4 + 4) as usize;
-    let vtable = platform::read_u32(owner + 0x5C) as usize;
-    let entry = platform::read_u32(vtable + 0x28) as usize;
-    let child = platform::call1(entry, owner as u32) as usize;
-    let child_vtable = platform::read_u32(child) as usize;
-    let check = platform::call2(
-        platform::read_u32(child_vtable + 0x10) as usize,
-        child as u32,
-        0x8037_1870,
-    );
-    if check == 0 {
-        platform::write_u32(object + 0xAF4, previous);
-        platform::write_u32(object + 0xAFC, 0);
-        platform::write_u8(W103_SDA_53A4, 1);
-        platform::write_u32(object + 0xB70, platform::read_u32(object + 0xB6C));
-        platform::write_u32(object + 0xB6C, platform::read_u32(object + 0xB68));
-        platform::write_u32(object + 0xB68, 4);
-        platform::write_u32(object + 0xB4C, platform::read_u32(object + 0xB48));
-        let value = vcall0(object + 0xB0C, 0x28);
-        platform::write_u32(object + 0xB48, value);
-        platform::call0(W103_FUN_800B4540);
-        vcall1(object + 0xB0C, 0x18, 0x8037_5048);
-        return;
+    if previous < 4 {
+        let table = platform::read_u32(W103_SDA_5658) as usize;
+        let owner = platform::read_u32(table + previous as usize * 4 + 4) as usize;
+        // observed: `lwzu r12,0x5C(r3)` leaves `owner+0x5C` as the call's `r3`.
+        let vtable = platform::read_u32(owner + 0x5C) as usize;
+        let entry = platform::read_u32(vtable + 0x28) as usize;
+        let child = platform::call1(entry, (owner + 0x5C) as u32) as usize;
+        let child_vtable = platform::read_u32(child) as usize;
+        let check = platform::call2(
+            platform::read_u32(child_vtable + 0x10) as usize,
+            child as u32,
+            0x8037_1870,
+        );
+        if check == 0 {
+            platform::write_u32(object + 0xAF4, previous);
+            platform::write_u32(object + 0xAFC, 0);
+            platform::write_u8(W103_SDA_53A4, 1);
+            platform::write_u32(object + 0xB70, platform::read_u32(object + 0xB6C));
+            platform::write_u32(object + 0xB6C, platform::read_u32(object + 0xB68));
+            platform::write_u32(object + 0xB68, 4);
+            platform::write_u32(object + 0xB4C, platform::read_u32(object + 0xB48));
+            let value = vcall0(object + 0xB0C, 0x28);
+            platform::write_u32(object + 0xB48, value);
+            platform::call0(W103_FUN_800B4540);
+            vcall1(object + 0xB0C, 0x18, 0x8037_5048);
+            return;
+        }
     }
     if platform::read_i32(object + 0xB7C) == 4
         && platform::read_i32(object + 0xB80) == 4

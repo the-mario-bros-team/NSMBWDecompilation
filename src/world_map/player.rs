@@ -1061,7 +1061,10 @@ pub unsafe fn fn_80798510(this: usize) {
 /// medium - every store and offset is literal; `0x8031D454` and `0x8042D0BC`
 /// are named only by address.
 pub unsafe fn fn_807986b0(this: usize) {
-    platform::write_u32(this + 0x2B4, platform::read_u32(0x8031_D454));
+    platform::write_u32(
+        this + 0x2B4,
+        platform::read_u16(0x8031_D454) as i16 as i32 as u32,
+    );
     let spawned = abi_call2!(0x800F_9BE0, 0x282, platform::read_u32(this + 0x22C)) as usize;
     platform::write_u32(this + 0x2A0, spawned as u32);
     let x = platform::read_u32(spawned + 0xAC);
@@ -1120,7 +1123,10 @@ pub unsafe fn fn_807986b0(this: usize) {
 /// order.
 pub unsafe fn fn_807987e0(actor: usize) {
     platform::write_u8(actor + 0x18C, 1);
-    platform::write_u32(actor + 0x2B4, platform::read_u32(0x8031_D454));
+    platform::write_u32(
+        actor + 0x2B4,
+        platform::read_u16(0x8031_D454) as i16 as i32 as u32,
+    );
     let spawned = abi_call2!(0x800F_9BE0, 0x282, platform::read_u32(actor + 0x22C)) as usize;
     platform::write_u32(actor + 0x2A0, spawned as u32);
     let x = platform::read_u32(spawned + 0xAC);
@@ -3767,7 +3773,7 @@ pub unsafe fn fn_80798f10(this: usize, slot: u32) -> u32 {
         );
     }
 
-    pose
+    index
 }
 
 /// Selects the world-map course id once, while none is set.

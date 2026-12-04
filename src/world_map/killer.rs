@@ -686,7 +686,11 @@ pub unsafe fn fn_80768590(actor: usize, immediate: i32) -> u32 {
         carrying = true;
     }
 
-    if !carrying && crate::platform::in_frame(crate::platform::rel(0x8076_8680u32), || fn_80768680()) != 0 {
+    // observed 0x8076863c: the overlap probe is called unconditionally; the
+    // carrying test only discards its result.
+    let overlap = crate::platform::in_frame(crate::platform::rel(0x8076_8680u32), || fn_80768680()) != 0;
+
+    if !carrying && overlap {
         1
     } else {
         0

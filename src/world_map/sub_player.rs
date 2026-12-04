@@ -2472,10 +2472,7 @@ pub unsafe fn fn_807816b0(
 
     // observed: 32767.0 * (angle_rate * index) / (count - 1) / 180.0, truncated
     // by `fctiwz` and stored as a 16-bit value.
-    let angle = (32767.0
-        * (angle_rate * index as f32)
-        / (count - 1) as f32)
-        / 180.0;
+    let angle = (angle_rate * index as f32) / (count - 1) as f32 * 32767.0 / 180.0;
     let angle_word = crate::platform::GuestLocal::new( (angle as i32) as u16);
 
     let mut basis = crate::platform::GuestLocal::new( [0u32; 12]); // unknown: 48-byte basis produced by 0x8016ED10
@@ -2739,9 +2736,9 @@ pub unsafe fn fn_80780e20(this: usize) {
     platform::write_f32(
         this + 0x310,
         if level == 0 {
-            platform::read_f32(crate::platform::rel(0x807C_F69C)) // 1.0
-        } else {
             platform::read_f32(crate::platform::rel(0x807C_F7D0)) // 0.95
+        } else {
+            platform::read_f32(crate::platform::rel(0x807C_F69C)) // 1.0
         },
     );
 

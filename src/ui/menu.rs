@@ -3111,14 +3111,14 @@ pub unsafe fn fn_8017d520(value: f64, table: usize, count: i32) -> f64 {
     let t3 = t * (t2 * inverse_span);
     let t4 = platform::read_f32(DAT_802F5E20) * (t2 * inverse_span);
 
-    let result = platform::read_f32(high_key + 8) * (t3 - t2)
+    let result = platform::read_f32(low_key + 4)
+        * (platform::read_f32(DAT_802F5E18)
+            + (platform::read_f32(DAT_802F5E1C) * (t3 * inverse_span) - t4))
+        + platform::read_f32(high_key + 4)
+            * (platform::read_f32(DAT_802F5E24) * (t3 * inverse_span) + t4)
         + platform::read_f32(low_key + 8)
             * (t + (t3 - platform::read_f32(DAT_802F5E1C) * t2))
-        + platform::read_f32(low_key + 4)
-            * (platform::read_f32(DAT_802F5E18)
-                + (platform::read_f32(DAT_802F5E1C) * (t3 * inverse_span) - t4))
-        + platform::read_f32(high_key + 4)
-            * (platform::read_f32(DAT_802F5E24) * (t3 * inverse_span) + t4);
+        + platform::read_f32(high_key + 8) * (t3 - t2);
 
     result as f64
 }
@@ -3149,7 +3149,7 @@ pub unsafe fn fn_8017d520(value: f64, table: usize, count: i32) -> f64 {
 /// medium - the call and vtable are literal; the base constructor's size and
 /// field layout are outside this module.
 pub unsafe fn fn_8017e380(this: usize) -> usize {
-    platform::call0(FN_801836B0);
+    platform::call1(FN_801836B0, p32(this));
     platform::write_u32(this, VT_DIALOG_NODE_ALT);
     this
 }
@@ -3257,7 +3257,7 @@ pub unsafe fn menu_item_recompute_current(this: usize) {
 /// operand on the `0x801742E0` call, so the index is supplied from `*this`.
 pub unsafe fn fn_80173880(this: usize) {
     if read_word(this, 0) < 4 && read_byte(this, 0x44) != 0 {
-        if fn_801742e0(read_word(this, 8) as usize, read_word(this, 0)) == 0 {
+        if fn_801742e0(read_word(this, 0x20) as usize, read_word(this, 0)) == 0 {
             write_byte(this, 0x1C, 1);
             platform::call2(FN_801E14E0, read_word(this, 0), 1);
         }
@@ -5466,7 +5466,7 @@ pub unsafe fn fn_80174cc0(level: f64) {
 
     let mut offset = if (read_f32(DAT_802F5AA0) as f64) < level {
         let curve = call_f64_f64(FN_802E5490, level);
-        (read_f32(DAT_802F5AA4) * read_f32(DAT_802F5AA8) * (curve as f32)) as i32
+        (read_f32(DAT_802F5AA4) * (read_f32(DAT_802F5AA8) * (curve as f32))) as i32
     } else {
         -0x388
     };
@@ -5909,7 +5909,7 @@ pub unsafe fn fn_80173620(this: usize) {
             }
         }
         if read_byte(this, 0x41) == 0
-            && platform::call1(FN_801DFB40, channel) < 0x56
+            && (platform::call1(FN_801DFB40, channel) & 0xFF) < 0x56
         {
             let channel = read_word(this, 0);
             if platform::call1(FN_801E1DD0, channel) != 0 {
@@ -6892,9 +6892,9 @@ pub unsafe fn fn_801707e0(this: usize, width: u32, height: u32, value: u32) {
 /// medium - the comparison and scaling are literal; `r2` is mapped to the
 /// documented `SDA2_BASE`, and the two words there are unnamed constants.
 pub unsafe fn fn_80170980(vector: usize) {
-    let magnitude = call_f32_ptr_ret(FN_801C14C0, p32(vector)) as f64;
-    if read_f32(SDA2_MAGNITUDE_LIMIT) < (magnitude.abs() as f32) {
-        let scale = (read_f32(SDA2_SCALE_NUMERATOR) as f64 / magnitude) as f32;
+    let magnitude = call_f32_ptr_ret(FN_801C14C0, p32(vector));
+    if read_f32(SDA2_MAGNITUDE_LIMIT) < magnitude.abs() {
+        let scale = read_f32(SDA2_SCALE_NUMERATOR) / magnitude;
         platform::write_f32(vector, read_f32(vector) * scale);
         platform::write_f32(vector + 4, read_f32(vector + 4) * scale);
         platform::write_f32(vector + 8, read_f32(vector + 8) * scale);
@@ -10701,6 +10701,8 @@ const DAT_80377DF8_B273: usize = 0x8037_7DF8;
 const FN_802B9210: usize = 0x802B_9210;
 /// `0x80378018`: runtime type-descriptor word for the pane interface.
 const TYPE_80378018_B273: u32 = 0x8037_8018;
+/// `0x80377FD8`: descriptor compared by the `fn_80172840` notify walk.
+const TYPE_80377FD8_B273: u32 = 0x8037_7FD8;
 /// `0x80378028`: runtime type-descriptor word of the pane manager object.
 const TYPE_80378028_B273: u32 = 0x8037_8028;
 
@@ -11225,7 +11227,7 @@ pub unsafe fn fn_80172840(this: usize, value: u32) {
     while index < count as u32 {
         let entry = fn_8018a6e0((this + 0x18) as *const u8, (index & 0xFFFF) as i32) as usize;
         let object = read_word(entry, 0) as usize;
-        if type_chain_contains_b273(object, TYPE_80378018_B273) {
+        if type_chain_contains_b273(object, TYPE_80377FD8_B273) {
             let target = read_word(entry, 4) as usize;
             platform::call2(vtable_method(target, 0, 0x50), p32(target), value);
         }

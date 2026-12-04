@@ -114,7 +114,10 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
         shifted.wrapping_sub(quotient.wrapping_mul(span as i32))
     } else {
         abi_call4!(0x800B_BC10, menu, 2, other, record.as_mut_ptr() as u32);
-        let half = abi_call1!(0x800B_2EE0, span / 2) as i32;
+        // observed 0x80772b88/0x80772b90: `rlwinm ...,1,31,31` extracts the
+        // sign bit, then `add` + `srawi` is a floor division by 2 (not a
+        // truncating signed divide).
+        let half = abi_call1!(0x800B_2EE0, ((span as i32) >> 1) as u32) as i32;
         let sum = record[1] as i32 + half;
         // observed: this branch divides the sum unsigned while the first
         // branch divides signed, exactly as the export shows.

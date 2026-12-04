@@ -2685,6 +2685,8 @@ pub(crate) const G_SDA_54B8: usize = SDA_BASE - 0x54B8;
 /// `SDA_BASE - 0x59EC`: pointer to the record whose `+0x80` word gates
 /// [`fn_8001bf20`].
 pub(crate) const G_SDA_59EC: usize = SDA_BASE - 0x59EC;
+/// `SDA_BASE - 0x5940`: demo singleton pointer read by [`fn_8001cbf0`].
+pub(crate) const G_SDA_5940: usize = SDA_BASE - 0x5940;
 /// `SDA2_BASE - 0x34A0`: byte flag tested by [`fn_8001cee0`].
 pub(crate) const G_SDA2_34A0: usize = SDA2_BASE - 0x34A0;
 /// `SDA2_BASE - 0x54D0`: constant record handed to `0x800B3B60`.
@@ -32545,7 +32547,7 @@ pub(crate) const W271_FN_8005B5D0: usize = 0x8005_B5D0;
 /// the derived slot 0 body `0x8001DAD0`, which performs the matching entry
 /// reset.
 pub unsafe fn fn_8001cbf0(this: usize) -> u32 {
-    let global = platform::read_u32(G_SDA_59EC) as usize;
+    let global = platform::read_u32(G_SDA_5940) as usize;
     if platform::read_u32(global + 0x18) != 0 {
         let _ = platform::call1(FN_80162510, p32(this));
         return 0;
@@ -32560,7 +32562,7 @@ pub unsafe fn fn_8001cbf0(this: usize) -> u32 {
     // observed: the receiver is recomputed, but r4 is not reloaded before the
     // second call; the slot's second argument is whatever the post left.
     let tick = vtable_method(this, 0x394, 0x1C);
-    let _ = platform::call1(tick, p32(this + 0x394));
+    let _ = platform::call2(tick, p32(this + 0x394), W271_WIPE_RECORD_CIRCLE);
     1
 }
 

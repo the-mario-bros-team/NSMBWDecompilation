@@ -331,14 +331,17 @@ pub unsafe fn fn_806306c0(this: usize) {
     if index > 9 {
         index -= 10;
     }
-    if platform::read_i32(crate::platform::rel(0x807C_7BF0) + index as usize * 4) < 0x14 {
+    // observed 0x806306fc: r4 is the table word itself; the else arm forwards it
+    // unchanged to 0x80630660 (which subtracts 0x14), not the course index.
+    let kind = platform::read_i32(crate::platform::rel(0x807C_7BF0) + index as usize * 4);
+    if kind < 0x14 {
         pane_selected(platform::read_u32(this + 0x274) as usize, true);
         pane_selected(platform::read_u32(this + 0x268) as usize, false);
         crate::platform::in_frame(crate::platform::rel(0x8063_0560u32), || fn_80630560(this, index + 1, 0x2A, platform::read_u32(this + 0x274)));
     } else {
         pane_selected(platform::read_u32(this + 0x274) as usize, false);
         pane_selected(platform::read_u32(this + 0x268) as usize, true);
-        let label = fn_80630660(this, index);
+        let label = fn_80630660(this, kind);
         abi_call5!(
             0x800C_9A60,
             platform::read_u32(this + 0x268),
@@ -453,7 +456,9 @@ pub unsafe fn fn_80630de0(this: usize) {
 /// is never written by the export (`// unknown:`) and is zero-filled here.
 pub unsafe fn fn_80630e60(this: usize) {
     let source = platform::read_u32(this + 0x288) as usize;
-    let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
+    // observed 0x80630e84: `addi r3,r1,8`; word 3 (`r1+0x14`) is never stored, so
+    // keep the original frame slot's leftover bytes there.
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 16]);
     record[0] = platform::read_u32(source + 0x90);
     record[1] = platform::read_u32(source + 0xA0);
     record[2] = platform::read_u32(crate::platform::rel(0x807C_7B88));

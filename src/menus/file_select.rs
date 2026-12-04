@@ -335,7 +335,8 @@ pub unsafe fn fn_80615e80(screen: usize, slot: usize, step: i32) {
         }
         value = value.wrapping_add(step as u32);
         base = base.wrapping_add(step as usize * 4);
-        if (value as i32) > 2 {
+        // observed: `cmpli`/`bgtlr`, so the bound is unsigned.
+        if value > 2 {
             return;
         }
     }
