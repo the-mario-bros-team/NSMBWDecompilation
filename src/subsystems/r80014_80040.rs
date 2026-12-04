@@ -3691,3 +3691,489 @@ pub unsafe fn fn_80027b00(this: usize, arg: u32, arg5: u32, f1: f32) -> u32 {
     );
     flags
 }
+
+/// Destroys the object through `0x8016A030` and releases its allocation.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80014B80`.
+/// - Address: `0x80014B80`, extent `96` bytes, ending at `bclr 20,0` at
+///   `0x80014BDC`.
+/// - Table: slot `0` of `0x802FF678` (word at `0x802FF678`), role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` guards the body (the same test is repeated
+///   twice); `bl 0x8016A030(this, 0)`; `cmpi cr0,31,r31,0` branches on `LT`
+///   before `bl 0x802B9280(this)`; `mr r3,r30`.
+///
+/// # Arguments
+/// * `this` - object being destroyed; may be null.
+/// * `flags` - `r4`; a negative value suppresses the freeing call.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A non-null `this` must be an object `0x8016A030` may destroy and an
+/// allocation `0x802B9280` may release.
+///
+/// # Confidence
+/// medium - the guards, call targets and signed test are literal; the
+/// destructor's exact contract is inferred.
+pub unsafe fn fn_80014b80(this: usize, flags: i32) -> u32 {
+    if this != 0 {
+        if this != 0 {
+            if this != 0 {
+                platform::call2(0x8016_A030, this as u32, 0);
+            }
+        }
+        if flags >= 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this as u32
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800169F0`.
+/// - Address: `0x800169F0`, extent `48` bytes, ending at `bclr 20,0` at
+///   `0x80016A1C`.
+/// - Table: slot `10` of `0x802FFD8C` (word at `0x802FFDB4`), role unknown.
+/// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,36` and
+///   `bl 0x802DCBFC` are the entire body; the `nop` after the call is the
+///   assembler's branch padding.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read (`r3`).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Safety
+/// `interface + 0x24` must hold a live `{self_adjust, index, table}`
+/// descriptor and `object`'s vtable chain must be live.
+///
+/// # Confidence
+/// high - the four register moves and the dispatcher call are the whole body.
+pub unsafe fn fn_800169f0(interface: u32, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface as usize, object, 0x24)
+}
+
+/// Splits a two-part name at `':'` and installs the second part through the
+/// `+0x20` virtual method.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80016EE0`.
+/// - Address: `0x80016EE0`, extent `136` bytes, ending at `bclr 20,0` at
+///   `0x80016F64`.
+/// - Table: slot `5` of `0x802FFD8C` (word at `0x802FFDA0`), role unknown.
+/// - Observed: `bl 0x802E1C40(object, ':')`; on a hit the split point moves
+///   one past the colon; `lwz r12,0(r30)`/`lwz r12,0x20(r12)`/`bcctr 20,1`
+///   calls the container; `bl 0x802E1C40` on that result; then
+///   `bl 0x802E1AB4(result+1, split)` and a `1`/`0` return.
+///
+/// # Arguments
+/// * `this` - container whose virtual slot `+0x20` supplies the name.
+/// * `object` - string searched for `':'`.
+///
+/// # Returns
+/// `1` when `0x802E1AB4` returned zero, otherwise `0`.
+///
+/// # Safety
+/// `this` must carry a valid vtable and `object` must be a live C string.
+///
+/// # Confidence
+/// medium - the colon search, virtual slot, split bias and boolean return are
+/// literal; the meaning of the two string halves is inferred. Same body as
+/// `fn_800142A0`.
+pub unsafe fn fn_80016ee0(this: usize, object: u32) -> u32 {
+    let first = platform::call2(0x802E_1C40, object, 0x3A);
+    let split = if first != 0 {
+        first.wrapping_add(1)
+    } else {
+        object
+    };
+    let vtable = read_u32(this) as usize;
+    let target = read_u32(vtable + 0x20) as usize;
+    let name = platform::call1(target, this as u32);
+    let second = platform::call2(0x802E_1C40, name, 0x3A);
+    let compared = platform::call2(0x802E_1AB4, second.wrapping_add(1), split);
+    u32::from(compared == 0)
+}
+
+/// Releases the object when it is non-null and `flags` is non-negative.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80017020`.
+/// - Address: `0x80017020`, extent `64` bytes, ending at `bclr 20,0` at
+///   `0x8001705C`.
+/// - Table: slot `0` of `0x80300188` (word at `0x80300188`), role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` and `cmpi cr0,4,r4,0` guard
+///   `bl 0x802B9280(this)`; the `bc 4,1` skips it when `r4 < 0`; the
+///   epilogue is `mr r3,r31`.
+///
+/// # Arguments
+/// * `this` - object being released; may be null.
+/// * `flags` - `r4`; a negative value suppresses the release.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A non-null `this` must be an allocation `0x802B9280` may release.
+///
+/// # Confidence
+/// medium - the two guards, the call and the signed test are literal; the
+/// object kind is inferred (the neighbouring `0x800170A0` destructor owns a
+/// `+0x18` sub-object).
+pub unsafe fn fn_80017020(this: usize, flags: i32) -> u32 {
+    if this != 0 && flags >= 0 {
+        platform::call1(0x802B_9280, this as u32);
+    }
+    this as u32
+}
+
+/// Inserts `object` at `this+0xC` after its `+0xC` virtual method answers
+/// zero, and returns `this+4`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80018180`.
+/// - Address: `0x80018180`, extent `96` bytes, ending at `bclr 20,0` at
+///   `0x800181DC`.
+/// - Table: slot `1` of `0x80300170` (word at `0x80300174`), role unknown.
+/// - Observed: `r31 = r4`; `lwz r12,0(r31)`/`lwz r12,0xC(r12)`/`bcctr 20,1`
+///   invokes the object's `+0xC` method; when it returns non-zero the body
+///   returns `0`; otherwise `stw r31,0xC(r30)` and `addi r3,r30,4`.
+///
+/// # Arguments
+/// * `this` - container receiving the object at `+0xC`.
+/// * `object` - candidate inserted when its `+0xC` method returns zero.
+///
+/// # Returns
+/// `this + 4` on success, `0` when the virtual call returned non-zero.
+///
+/// # Safety
+/// `object` must carry a live vtable with a callable `+0xC` slot and `this`
+/// must have a writable `+0xC` word.
+///
+/// # Confidence
+/// medium - the slot, store and both returns are literal; the insert/accept
+/// relationship is inferred.
+pub unsafe fn fn_80018180(this: usize, object: u32) -> u32 {
+    let vtable = read_u32(object as usize) as usize;
+    let target = read_u32(vtable + 0x0C) as usize;
+    if platform::call1(target, object) != 0 {
+        0
+    } else {
+        write_u32(this + 0x0C, object);
+        (this + 4) as u32
+    }
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800182A0`.
+/// - Address: `0x800182A0`, extent `48` bytes, ending at `bclr 20,0` at
+///   `0x800182CC`.
+/// - Table: slot `10` of `0x803005AC` (word at `0x803005D4`), role unknown.
+/// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,36` and
+///   `bl 0x802DCBFC` are the entire body, followed by the branch-padding `nop`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read (`r3`).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Safety
+/// `interface + 0x24` must hold a live descriptor and `object`'s vtable chain
+/// must be live.
+///
+/// # Confidence
+/// high - the four register moves and the dispatcher call are the whole body.
+pub unsafe fn fn_800182a0(interface: u32, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface as usize, object, 0x24)
+}
+
+/// Splits a two-part name at `':'` and installs the second part through the
+/// `+0x20` virtual method.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80018C10`.
+/// - Address: `0x80018C10`, extent `136` bytes, ending at `bclr 20,0` at
+///   `0x80018C94`.
+/// - Table: slot `5` of `0x803005AC` (word at `0x803005C0`), role unknown.
+/// - Observed: `bl 0x802E1C40(object, ':')`; on a hit the split point moves
+///   one past the colon; `lwz r12,0(r30)`/`lwz r12,0x20(r12)`/`bcctr 20,1`
+///   calls the container; `bl 0x802E1C40` on that result; then
+///   `bl 0x802E1AB4(result+1, split)` and a `1`/`0` return.
+///
+/// # Arguments
+/// * `this` - container whose virtual slot `+0x20` supplies the name.
+/// * `object` - string searched for `':'`.
+///
+/// # Returns
+/// `1` when `0x802E1AB4` returned zero, otherwise `0`.
+///
+/// # Safety
+/// `this` must carry a valid vtable and `object` must be a live C string.
+///
+/// # Confidence
+/// medium - the colon search, virtual slot, split bias and boolean return are
+/// literal; the meaning of the two string halves is inferred. Same body as
+/// `fn_800142A0`.
+pub unsafe fn fn_80018c10(this: usize, object: u32) -> u32 {
+    let first = platform::call2(0x802E_1C40, object, 0x3A);
+    let split = if first != 0 {
+        first.wrapping_add(1)
+    } else {
+        object
+    };
+    let vtable = read_u32(this) as usize;
+    let target = read_u32(vtable + 0x20) as usize;
+    let name = platform::call1(target, this as u32);
+    let second = platform::call2(0x802E_1C40, name, 0x3A);
+    let compared = platform::call2(0x802E_1AB4, second.wrapping_add(1), split);
+    u32::from(compared == 0)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800194D0`.
+/// - Address: `0x800194D0`, extent `48` bytes, ending at `bclr 20,0` at
+///   `0x800194FC`.
+/// - Table: slot `10` of `0x803009BC` (word at `0x803009E4`), role unknown.
+/// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,36` and
+///   `bl 0x802DCBFC` are the entire body, followed by the branch-padding `nop`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read (`r3`).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Safety
+/// `interface + 0x24` must hold a live descriptor and `object`'s vtable chain
+/// must be live.
+///
+/// # Confidence
+/// high - the four register moves and the dispatcher call are the whole body.
+pub unsafe fn fn_800194d0(interface: u32, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface as usize, object, 0x24)
+}
+
+/// Splits a two-part name at `':'` and installs the second part through the
+/// `+0x20` virtual method.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80019900`.
+/// - Address: `0x80019900`, extent `136` bytes, ending at `bclr 20,0` at
+///   `0x80019984`.
+/// - Table: slot `5` of `0x803009BC` (word at `0x803009D0`), role unknown.
+/// - Observed: `bl 0x802E1C40(object, ':')`; on a hit the split point moves
+///   one past the colon; `lwz r12,0(r30)`/`lwz r12,0x20(r12)`/`bcctr 20,1`
+///   calls the container; `bl 0x802E1C40` on that result; then
+///   `bl 0x802E1AB4(result+1, split)` and a `1`/`0` return.
+///
+/// # Arguments
+/// * `this` - container whose virtual slot `+0x20` supplies the name.
+/// * `object` - string searched for `':'`.
+///
+/// # Returns
+/// `1` when `0x802E1AB4` returned zero, otherwise `0`.
+///
+/// # Safety
+/// `this` must carry a valid vtable and `object` must be a live C string.
+///
+/// # Confidence
+/// medium - the colon search, virtual slot, split bias and boolean return are
+/// literal; the meaning of the two string halves is inferred. Same body as
+/// `fn_800142A0`.
+pub unsafe fn fn_80019900(this: usize, object: u32) -> u32 {
+    let first = platform::call2(0x802E_1C40, object, 0x3A);
+    let split = if first != 0 {
+        first.wrapping_add(1)
+    } else {
+        object
+    };
+    let vtable = read_u32(this) as usize;
+    let target = read_u32(vtable + 0x20) as usize;
+    let name = platform::call1(target, this as u32);
+    let second = platform::call2(0x802E_1C40, name, 0x3A);
+    let compared = platform::call2(0x802E_1AB4, second.wrapping_add(1), split);
+    u32::from(compared == 0)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001A1F0`.
+/// - Address: `0x8001A1F0`, extent `48` bytes, ending at `bclr 20,0` at
+///   `0x8001A21C`.
+/// - Table: slot `10` of `0x80300D88` (word at `0x80300DB0`), role unknown.
+/// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,36` and
+///   `bl 0x802DCBFC` are the entire body, followed by the branch-padding `nop`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read (`r3`).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Safety
+/// `interface + 0x24` must hold a live descriptor and `object`'s vtable chain
+/// must be live.
+///
+/// # Confidence
+/// high - the four register moves and the dispatcher call are the whole body.
+pub unsafe fn fn_8001a1f0(interface: u32, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface as usize, object, 0x24)
+}
+
+/// Clears the SDA owner word, destroys the `+0x14` sub-object and releases the
+/// object.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001B400`.
+/// - Address: `0x8001B400`, extent `112` bytes, ending at `bclr 20,0` at
+///   `0x8001B46C`.
+/// - Table: slot `0` of `0x80301244` (word at `0x80301244`), role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` guards the body; `li r0,0`/`stw r0,
+///   -0x5A50(r13)` clears `0x80429C30`; `bl 0x800C89A0(this+0x14, -1)`;
+///   `bl 0x8016DCA0(this, 0)`; `cmpi cr0,31,r31,0` branches on `LT` before
+///   `bl 0x802B9280(this)`; epilogue `mr r3,r30`.
+///
+/// # Arguments
+/// * `this` - object owning the `+0x14` sub-object; may be null.
+/// * `flags` - `r4`; a negative value suppresses the freeing call.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A non-null `this` must own a live `+0x14` sub-object and an allocation
+/// `0x802B9280` may release, and `0x80429C30` must be writable.
+///
+/// # Confidence
+/// medium - the SDA slot, both call targets, the `-1` argument and the signed
+/// test are literal; the sub-object type is inferred.
+pub unsafe fn fn_8001b400(this: usize, flags: i32) -> u32 {
+    if this != 0 {
+        write_u32(0x8042_9C30, 0);
+        platform::call2(0x800C_89A0, (this + 0x14) as u32, 0xFFFF_FFFF);
+        platform::call2(0x8016_DCA0, this as u32, 0);
+        if flags >= 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this as u32
+}
+
+/// Releases the object after its `0x8015F800` teardown.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001F320`.
+/// - Address: `0x8001F320`, extent `88` bytes, ending at `bclr 20,0` at
+///   `0x8001F374`.
+/// - Table: slot `0` of `0x80301B98` (word at `0x80301B98`), role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` guards the body; `li r4,0` and
+///   `bl 0x8015F800(this, 0)`; `cmpi cr0,31,r31,0` branches on `LT` before
+///   `bl 0x802B9280(this)`; epilogue `mr r3,r30`.
+///
+/// # Arguments
+/// * `this` - object being torn down; may be null.
+/// * `flags` - `r4`; a negative value suppresses the freeing call.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A non-null `this` must be an object `0x8015F800` may tear down and an
+/// allocation `0x802B9280` may release.
+///
+/// # Confidence
+/// medium - the guard, both calls, the zero argument and the signed test are
+/// literal; the teardown contract is inferred.
+pub unsafe fn fn_8001f320(this: usize, flags: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if flags >= 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this as u32
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8001F630`.
+/// - Address: `0x8001F630`, extent `48` bytes, ending at `bclr 20,0` at
+///   `0x8001F65C`.
+/// - Table: slot `8` of `0x80301B64` (word at `0x80301B84`), role unknown;
+///   the same word is installed again at slot `8` of `0x80301B98`
+///   (`0x80301BB8`).
+/// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,12` and
+///   `bl 0x802DCBFC` are the entire body, followed by the branch-padding `nop`.
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read (`r3`).
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Safety
+/// `interface + 0xC` must hold a live descriptor and `object`'s vtable chain
+/// must be live.
+///
+/// # Confidence
+/// high - the four register moves and the dispatcher call are the whole body.
+pub unsafe fn fn_8001f630(interface: u32, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface as usize, object, 0x0C)
+}
+
+/// Releases the object after its `0x8015F800` teardown.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800267F0`.
+/// - Address: `0x800267F0`, extent `88` bytes, ending at `bclr 20,0` at
+///   `0x80026844`.
+/// - Table: slot `0` of `0x803029B4` (word at `0x803029B4`), role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` guards the body; `li r4,0` and
+///   `bl 0x8015F800(this, 0)`; `cmpi cr0,31,r31,0` branches on `LT` before
+///   `bl 0x802B9280(this)`; epilogue `mr r3,r30`.
+///
+/// # Arguments
+/// * `this` - object being torn down; may be null.
+/// * `flags` - `r4`; a negative value suppresses the freeing call.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A non-null `this` must be an object `0x8015F800` may tear down and an
+/// allocation `0x802B9280` may release.
+///
+/// # Confidence
+/// medium - the guard, both calls, the zero argument and the signed test are
+/// literal; the teardown contract is inferred. Same body as `fn_8001F320`.
+pub unsafe fn fn_800267f0(this: usize, flags: i32) -> u32 {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if flags >= 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this as u32
+}

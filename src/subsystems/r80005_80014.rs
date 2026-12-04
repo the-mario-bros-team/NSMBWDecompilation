@@ -2214,3 +2214,45 @@ pub unsafe fn fn_8000afa0(this: usize) {
     }
     platform::call1(0x801C_9D60, 0);
 }
+
+/// Destroys the sub-object at `+0x24`, the object and its allocation.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80006930`.
+/// - Address: `0x80006930`, extent `112` bytes, ending at `bclr 20,0` at
+///   `0x8000699C`.
+/// - Table: slot `0` of `0x802FE418` (word at `0x802FE418`), role unknown.
+/// - Observed: `cmpi cr0,3,r3,0` guards the whole body (the same test is
+///   repeated once); `addic. r3,r3,36` guards `bl 0x80229030(this+0x24, 0)`;
+///   `bl 0x802B63B0(this, 0)` follows; `cmpi cr0,31,r31,0` then branches on
+///   `LT` before `bl 0x802B9280(this)`; epilogue `mr r3,r30`.
+///
+/// # Arguments
+/// * `this` - object whose `+0x24` sub-object is destroyed; may be null.
+/// * `flags` - `r4`; a negative value suppresses the freeing call.
+///
+/// # Returns
+/// `this`, as the shipped `mr r3,r30` epilogue does.
+///
+/// # Safety
+/// A non-null `this` must own a live `+0x24` sub-object and an allocation
+/// from the allocator `0x802B9280` releases.
+///
+/// # Confidence
+/// medium - every branch, store and call target is literal; the role of
+/// `+0x24` and of the `r4` flag word is inferred. Same body shape as
+/// `fn_800067E0`.
+pub unsafe fn fn_80006930(this: usize, flags: i32) -> u32 {
+    if this != 0 {
+        if this != 0 {
+            if this.wrapping_add(0x24) != 0 {
+                platform::call2(0x8022_9030, this.wrapping_add(0x24) as u32, 0);
+            }
+            platform::call2(0x802B_63B0, this as u32, 0);
+        }
+        if flags >= 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this as u32
+}

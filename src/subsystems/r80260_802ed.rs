@@ -72,6 +72,13 @@
 //! leaves, four normalisers, three effect-release bodies and one float copy).
 //! They keep the same untabled staging contract; see
 //! `work/phase15/lane-P56.md`.
+//!
+//! Lane P58 re-read the all-`blr` tail slice `work/phase15/refslices/r24.tsv`
+//! (`0x802DDEEC..0x802ED96C`). Most of its words are returns inside a tabled
+//! body, so only four lone leaves are staged below: `fn_802ddeec`,
+//! `fn_802e9394`, `fn_802e9428` and `fn_802ea9b0`. The other seventeen are
+//! interior returns or a shared return block and are listed with their
+//! preceding branches in `work/phase15/lane-P58.md`.
 
 use crate::platform::{
     self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u32, GuestLocal,
@@ -3805,3 +3812,123 @@ pub unsafe fn fn_80271d20(this: usize) {
     unlock_seq_mutex();
     unlock_seq_mutex();
 }
+
+// ---------------------------------------------------------------------------
+// 0x802DDEEC - empty leaf (unreferenced `.text` start)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802DDEEC`.
+/// - Address: `0x802DDEEC`, extent `4` bytes, the single word `blr` at
+///   `0x802DDEEC`; the preceding word is `b 0x802DDEA8` at `0x802DDEE8` and
+///   the following word is the `stwu r1,-0x70(r1)` prologue of the tabled
+///   `fn_802ddef0` at `0x802DDEF0`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r24.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register. The preceding `b` loops back inside `fn_802dde04`
+///   (`0x802DDE04..0x802DDEEC`), so this is the unreachable slot immediately
+///   before the next tabled function; it is still the only word at this
+///   address and no branch or data word targets it.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// medium - the 4-byte body is exactly one `blr`, but the preceding branch
+/// re-enters the previous body instead of leaving it, so a reviewer may prefer
+/// to treat this word as that body's dead epilogue.
+pub unsafe fn fn_802ddeec() {}
+
+// ---------------------------------------------------------------------------
+// 0x802E9394 - empty leaf (unreferenced `.text` start)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802E9394`.
+/// - Address: `0x802E9394`, extent `4` bytes, the single word `blr` at
+///   `0x802E9394`; the preceding word is the tail branch `b 0x802E8E54` at
+///   `0x802E9390` (inside `fn_802e9300`) and the following word is
+///   `addi r1,r1,-4` at `0x802E9398`, the tabled `fn_802e9398`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r24.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register. The preceding `b` leaves the previous body for
+///   `0x802E8E54`, so the walk stops before this word, and no branch or data
+///   word targets it.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding instruction is
+/// the tail branch of the preceding body, and nothing references the address.
+pub unsafe fn fn_802e9394() {}
+
+// ---------------------------------------------------------------------------
+// 0x802E9428 - empty leaf (unreferenced `.text` start)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802E9428`.
+/// - Address: `0x802E9428`, extent `4` bytes, the single word `blr` at
+///   `0x802E9428`; the preceding word is the tail branch `b 0x802E8E54` at
+///   `0x802E9424` (inside `fn_802e9398`) and the following word is
+///   `b 0x802E9874` at `0x802E942C`, the tabled `fn_802e942c`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r24.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register. The preceding `b` leaves the previous body for
+///   `0x802E8E54`, and no branch or data word targets this address.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding instruction is
+/// the tail branch of the preceding body, and nothing references the address.
+pub unsafe fn fn_802e9428() {}
+
+// ---------------------------------------------------------------------------
+// 0x802EA9B0 - empty leaf (unreferenced `.text` start)
+// ---------------------------------------------------------------------------
+
+/// Empty leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802EA9B0`.
+/// - Address: `0x802EA9B0`, extent `4` bytes, the single word `blr` at
+///   `0x802EA9B0`; the preceding word is the tail branch `b 0x802E90B8` at
+///   `0x802EA9AC` (inside `fn_802ea98c`) and the following word is
+///   `cmpli cr0,4,r4,0x880` at `0x802EA9B4`, the tabled `fn_802ea9b4`.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start from `scan-text.mjs` slice r24.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
+///   argument register. The preceding `b` leaves the previous body for
+///   `0x802E90B8`, and no branch or data word targets this address.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the preceding instruction is
+/// the tail branch of the preceding body, and nothing references the address.
+pub unsafe fn fn_802ea9b0() {}
