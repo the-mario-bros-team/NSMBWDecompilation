@@ -44,8 +44,8 @@ understood.
   (118 data-referenced + 301 unreferenced) and finally to the current residual
   sweep; the large/oblique deferrals are collected in
   `work/phase15/deferred/d00..d07`.
-- **1,342 untabled bodies** are staged in `src/subsystems/r*.rs` (about
-  96.2% of the 22,709-row corpus when combined with the 20,509 already
+- **1,406 untabled bodies** are staged in `src/subsystems/r*.rs` (about
+  96.5% of the 22,709-row corpus when combined with the 20,509 already
   transcribed). Every body carries `# Original (untabled)` with address,
   measured extent and observed instructions; there are no ledger rows.
 - Later batches are appended here and to the `RUST_PLAN.md` progress table.
