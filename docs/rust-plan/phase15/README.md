@@ -45,3 +45,13 @@ The runtime lockstep gate cannot be built on this host (no MSVC linker/CMake),
 so the evidence for each body is the instruction-level listing plus
 `cargo check --lib` and the static gate tools. A build host must run
 `scripts/rust-gate.ps1` before these count as runtime-verified.
+
+
+## Unreferenced starts
+
+`scan-text.mjs` adds the prologue-shaped starts in executable `.text` that no
+data word names: **693** more (25 slices), after excluding the ledger,
+`fn_<addr>` definitions, staged `# Original (untabled)` bodies and the
+data-referenced list. Together the live pool is 3,409 data-referenced
+candidates + 693 unreferenced = **4,102 candidate starts**; the 560 + 348 split
+above is the first-pass subset.
