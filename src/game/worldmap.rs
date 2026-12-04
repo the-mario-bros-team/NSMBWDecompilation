@@ -3556,18 +3556,8 @@ pub(crate) unsafe fn call_f64_u32_f32(addr: usize, a: f64, b: u32) -> f32 {
 /// high - both virtual slots, the compare key and the `1`/`0` result are
 /// literal.
 pub unsafe fn wm_landing_gate_release(actor: usize) -> bool {
-    let sub = actor + 0x1418;
-    let sub_vtable = platform::read_u32(sub) as usize;
-    let get_port = platform::read_u32(sub_vtable + 0x28) as usize;
-    let port = platform::call1(get_port, sub as u32) as usize;
-    let port_vtable = platform::read_u32(port) as usize;
-    let compare = platform::read_u32(port_vtable + 0x10) as usize;
-    if platform::call2(compare, port as u32, G_803767F0 as u32) != 0 {
-        wm_landing_idle_release(actor);
-        true
-    } else {
-        false
-    }
+    // canonical: crate::player::player::fn_8013e750 owns this address.
+    crate::player::player::fn_8013e750(actor) != 0
 }
 
 // ===========================================================================
@@ -11372,12 +11362,15 @@ pub unsafe fn fn_801430e0(owner: usize, record: usize, patch: usize) -> u32 {
         (signed_to_double(platform::read_u32(record + 0xC) as i32, R2_58E0_BIAS) / scale - 1.0)
             as f32;
     probe[0] = read_f32(owner + 0xAC) + delta;
+    // observed 0x80143218: f31 = fadds(f5, f1) with f1 = fadds(owner.y,
+    // patch/scale), so the owner.y and patch terms are grouped before the
+    // high-low term is added (single-precision association).
     let ceiling = ((signed_to_double(high - low, R2_58E0_BIAS) / scale) as f32
-        + read_f32(owner + 0xB0)
-        + (signed_to_double(
-            platform::read_u32(record + 0xC) as i32,
-            R2_58E0_BIAS,
-        ) / scale) as f32) as f64;
+        + (read_f32(owner + 0xB0)
+            + (signed_to_double(
+                platform::read_u32(record + 0xC) as i32,
+                R2_58E0_BIAS,
+            ) / scale) as f32)) as f64;
 
     let layer = platform::read_u8(owner + 0x38F) as u32;
     let mut ground = crate::platform::GuestLocal::<f32>::new( 0f32);
@@ -11705,11 +11698,11 @@ pub unsafe fn fn_80127600(object: usize, mode: u32, use_second: u32) {
 // roles stay `// unknown:`; the copy order is literal.
 // ===========================================================================
 
-/// Forwards all seven arguments to [`wm_effect_slot_alloc`].
+/// Forwards `base`/`tag`/`p3`/`p4` and inserts a zero before `p5`/`p6`.
 ///
-/// A 16-byte tail branch with no stack frame is register-transparent, so it
-/// uses the target's already-reconstructed signature `(base, tag, p3..p7)`
-/// rather than a newly invented one. Ghidra prints the call with no operands
+/// A 16-byte tail branch with no stack frame: `mr r9,r8; mr r8,r7; li r7,0`
+/// shifts the last two words into `p6`/`p7` and zeroes `p5`, so the incoming
+/// `r9` (`p7` here) is not forwarded. Ghidra prints the call with no operands
 /// because it could not recover the dropped argument registers.
 ///
 /// # Original
@@ -11742,7 +11735,10 @@ pub unsafe fn fn_80103410(
     p6: u32,
     p7: u32,
 ) {
-    wm_effect_slot_alloc(base, tag, p3, p4, p5, p6, p7);
+    // observed 0x80103410: `mr r9,r8 ; mr r8,r7 ; li r7,0` then the branch, so
+    // the target's `p5` is zero and the incoming `p7` (r9) is dropped.
+    let _ = p7;
+    wm_effect_slot_alloc(base, tag, p3, p4, 0, p5, p6);
 }
 
 /// `0x8015F7C0`: constructs a state record name.

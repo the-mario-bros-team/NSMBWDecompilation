@@ -8312,7 +8312,9 @@ pub unsafe fn fn_80a3cdd0(src: usize, out: usize) {
     let x = read_f32(src);
     let y = read_f32(src + 4);
     let z = read_f32(src + 8);
-    let len = call1_f64_ret_f64(0x802E_8868, (z * z + x * x + y * y) as f64) as f32;
+    // observed 0x80A3CDF4..0x80A3CE08: f0 = fadds(x*x, y*y), then
+    // f1 = fadds(z*z, f0); the y term joins x before z.
+    let len = call1_f64_ret_f64(0x802E_8868, (z * z + (x * x + y * y)) as f64) as f32;
     let zero = read_f32(crate::platform::rel(0x80B2_C460));
     if zero == len {
         write_f32(out, zero);
@@ -23653,7 +23655,10 @@ pub unsafe fn fn_80b2a360(this: usize) -> u32 {
                 }
             }
             if inside != 0 {
-                platform::write_u8(stage + 0x909CB, 1);
+                // observed 0x80B2A46C: the original reloads the scene pointer
+                // from 0x80429DD0 for this second store.
+                let stage_now = platform::read_u32(0x8042_9DD0) as usize;
+                platform::write_u8(stage_now + 0x909CB, 1);
             }
         }
     }
