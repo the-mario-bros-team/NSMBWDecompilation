@@ -6657,11 +6657,15 @@ pub unsafe fn mdl_buffer_word_emit(this: usize, sync: u32, skip_header: u32) {
         if sync != 0 {
             platform::call2(GX_FIFO_WRITE_SYNC, data, words);
         } else {
+            platform::write_u8(GX_FIFO, 0x40);
+            platform::write_u32(GX_FIFO, data);
             platform::write_u32(GX_FIFO, words);
         }
     } else if sync != 0 {
         platform::call2(GX_FIFO_WRITE_SYNC, block as u32, size);
     } else {
+        platform::write_u8(GX_FIFO, 0x40);
+        platform::write_u32(GX_FIFO, block as u32);
         platform::write_u32(GX_FIFO, size);
     }
 }
@@ -6706,6 +6710,8 @@ pub unsafe fn mdl_aux_buffer_word_emit(this: usize, sync: u32) {
     if sync != 0 {
         platform::call2(GX_FIFO_WRITE_SYNC, block as u32, size);
     } else {
+        platform::write_u8(GX_FIFO, 0x40);
+        platform::write_u32(GX_FIFO, block as u32);
         platform::write_u32(GX_FIFO, size);
     }
 }
@@ -6971,6 +6977,8 @@ pub unsafe fn res_gx_word_emit_20(this: usize, mode: u32) {
         let data = platform::read_u32(this);
         platform::call2(GX_FIFO_WRITE_SYNC, data, RES_CACHE_BLOCK_20);
     } else {
+        platform::write_u8(GX_FIFO, 0x40);
+        platform::write_u32(GX_FIFO, platform::read_u32(this));
         platform::write_u32(GX_FIFO, RES_CACHE_BLOCK_20);
     }
 }
@@ -7002,6 +7010,8 @@ pub unsafe fn res_gx_word_emit_80(this: usize, mode: u32) {
         let data = platform::read_u32(this);
         platform::call2(GX_FIFO_WRITE_SYNC, data, RES_CACHE_BLOCK_80);
     } else {
+        platform::write_u8(GX_FIFO, 0x40);
+        platform::write_u32(GX_FIFO, platform::read_u32(this));
         platform::write_u32(GX_FIFO, RES_CACHE_BLOCK_80);
     }
 }
@@ -7324,6 +7334,8 @@ pub unsafe fn res_cache_emit_40(this: usize, present: u32, mode: u32) {
         let data = platform::read_u32(this);
         platform::call2(GX_FIFO_WRITE_SYNC, data, RES_CACHE_BLOCK_40);
     } else {
+        platform::write_u8(GX_FIFO, 0x40);
+        platform::write_u32(GX_FIFO, platform::read_u32(this));
         platform::write_u32(GX_FIFO, RES_CACHE_BLOCK_40);
     }
 }
@@ -7495,6 +7507,8 @@ pub unsafe fn res_cache_publish_counted(this: usize, count: u32, mode: u32) {
     if mode != 0 {
         platform::call2(GX_FIFO_WRITE_SYNC, data, size);
     } else {
+        platform::write_u8(GX_FIFO, 0x40);
+        platform::write_u32(GX_FIFO, data);
         platform::write_u32(GX_FIFO, size);
     }
 }
