@@ -3137,7 +3137,7 @@ pub unsafe fn fn_800ba390() {}
 /// - Address: `0x800BA470`, extent `4` bytes, the single word `blr` at
 ///   `0x800BA470`; the preceding word is zero and the following word is zero.
 /// - Table: slot `2` of the 12-byte record table at `0x803159A4` (word at
-///   `0x803159C0`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x803159C0`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dIgGyWanKusari_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3165,7 +3165,7 @@ pub unsafe fn fn_800ba470() {}
 /// - Address: `0x800BA520`, extent `4` bytes, the single word `blr` at
 ///   `0x800BA520`; the preceding word is zero and the following word is zero.
 /// - Table: slot `7` of the 12-byte record table at `0x803159A4` (word at
-///   `0x803159FC`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x803159FC`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dIgGyWanKusari_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3193,7 +3193,7 @@ pub unsafe fn fn_800ba520() {}
 /// - Address: `0x800BA530`, extent `4` bytes, the single word `blr` at
 ///   `0x800BA530`; the preceding word is zero and the following word is zero.
 /// - Table: slot `5` of the 12-byte record table at `0x803159A4` (word at
-///   `0x803159E4`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x803159E4`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dIgGyWanKusari_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3221,7 +3221,7 @@ pub unsafe fn fn_800ba530() {}
 /// - Address: `0x800BA540`, extent `4` bytes, the single word `blr` at
 ///   `0x800BA540`; the preceding word is zero and the following word is zero.
 /// - Table: slot `6` of the 12-byte record table at `0x803159A4` (word at
-///   `0x803159F0`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x803159F0`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dIgGyWanKusari_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3249,7 +3249,7 @@ pub unsafe fn fn_800ba540() {}
 /// - Address: `0x800C5550`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5550`; the preceding word is zero and the following word is zero.
 /// - Table: slot `2` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316D48`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316D48`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3277,7 +3277,7 @@ pub unsafe fn fn_800c5550() {}
 /// - Address: `0x800C5560`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5560`; the preceding word is zero and the following word is zero.
 /// - Table: slot `0` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316D30`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316D30`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3305,7 +3305,7 @@ pub unsafe fn fn_800c5560() {}
 /// - Address: `0x800C5570`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5570`; the preceding word is zero and the following word is zero.
 /// - Table: slot `1` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316D3C`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316D3C`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3333,7 +3333,7 @@ pub unsafe fn fn_800c5570() {}
 /// - Address: `0x800C5580`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5580`; the preceding word is zero and the following word is zero.
 /// - Table: slot `5` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316D6C`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316D6C`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3361,7 +3361,7 @@ pub unsafe fn fn_800c5580() {}
 /// - Address: `0x800C5590`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5590`; the preceding word is zero and the following word is zero.
 /// - Table: slot `3` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316D54`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316D54`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3389,7 +3389,7 @@ pub unsafe fn fn_800c5590() {}
 /// - Address: `0x800C5640`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5640`; the preceding word is zero and the following word is zero.
 /// - Table: slot `6` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316D78`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316D78`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3418,7 +3418,7 @@ pub unsafe fn fn_800c5640() {}
 ///   `0x800C5790`; the preceding word is another `blr` (the neighbouring body's
 ///   terminator) and the following word is zero.
 /// - Table: slot `9` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316D9C`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316D9C`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3446,7 +3446,7 @@ pub unsafe fn fn_800c5790() {}
 /// - Address: `0x800C58E0`, extent `4` bytes, the single word `blr` at
 ///   `0x800C58E0`; the preceding word is zero and the following word is zero.
 /// - Table: slot `12` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316DC0`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316DC0`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3474,7 +3474,7 @@ pub unsafe fn fn_800c58e0() {}
 /// - Address: `0x800C5A10`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5A10`; the preceding word is zero and the following word is zero.
 /// - Table: slot `15` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316DE4`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316DE4`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3502,7 +3502,7 @@ pub unsafe fn fn_800c5a10() {}
 /// - Address: `0x800C5B40`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5B40`; the preceding word is zero and the following word is zero.
 /// - Table: slot `18` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316E08`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316E08`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3530,7 +3530,7 @@ pub unsafe fn fn_800c5b40() {}
 /// - Address: `0x800C5C80`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5C80`; the preceding word is zero and the following word is zero.
 /// - Table: slot `21` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316E2C`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316E2C`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3558,7 +3558,7 @@ pub unsafe fn fn_800c5c80() {}
 /// - Address: `0x800C5DE0`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5DE0`; the preceding word is zero and the following word is zero.
 /// - Table: slot `24` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316E50`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316E50`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3586,7 +3586,7 @@ pub unsafe fn fn_800c5de0() {}
 /// - Address: `0x800C5FF0`, extent `4` bytes, the single word `blr` at
 ///   `0x800C5FF0`; the preceding word is zero and the following word is zero.
 /// - Table: slot `27` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316E74`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316E74`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3614,7 +3614,7 @@ pub unsafe fn fn_800c5ff0() {}
 /// - Address: `0x800C61F0`, extent `4` bytes, the single word `blr` at
 ///   `0x800C61F0`; the preceding word is zero and the following word is zero.
 /// - Table: slot `30` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316E98`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316E98`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3643,7 +3643,7 @@ pub unsafe fn fn_800c61f0() {}
 ///   `0x800C6400`; the preceding word is another `blr` (the neighbouring body's
 ///   terminator) and the following word is zero.
 /// - Table: slot `33` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316EBC`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316EBC`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3671,7 +3671,7 @@ pub unsafe fn fn_800c6400() {}
 /// - Address: `0x800C6620`, extent `4` bytes, the single word `blr` at
 ///   `0x800C6620`; the preceding word is zero and the following word is zero.
 /// - Table: slot `36` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316EE0`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316EE0`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3699,7 +3699,7 @@ pub unsafe fn fn_800c6620() {}
 /// - Address: `0x800C6840`, extent `4` bytes, the single word `blr` at
 ///   `0x800C6840`; the preceding word is zero and the following word is zero.
 /// - Table: slot `39` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316F04`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316F04`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3727,7 +3727,7 @@ pub unsafe fn fn_800c6840() {}
 /// - Address: `0x800C6A60`, extent `4` bytes, the single word `blr` at
 ///   `0x800C6A60`; the preceding word is zero and the following word is zero.
 /// - Table: slot `42` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316F28`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316F28`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3755,7 +3755,7 @@ pub unsafe fn fn_800c6a60() {}
 /// - Address: `0x800C6C70`, extent `4` bytes, the single word `blr` at
 ///   `0x800C6C70`; the preceding word is zero and the following word is zero.
 /// - Table: slot `45` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316F4C`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316F4C`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3783,7 +3783,7 @@ pub unsafe fn fn_800c6c70() {}
 /// - Address: `0x800C6E60`, extent `4` bytes, the single word `blr` at
 ///   `0x800C6E60`; the preceding word is zero and the following word is zero.
 /// - Table: slot `48` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316F70`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316F70`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3811,7 +3811,7 @@ pub unsafe fn fn_800c6e60() {}
 /// - Address: `0x800C6F40`, extent `4` bytes, the single word `blr` at
 ///   `0x800C6F40`; the preceding word is zero and the following word is zero.
 /// - Table: slot `51` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316F94`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316F94`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3839,7 +3839,7 @@ pub unsafe fn fn_800c6f40() {}
 /// - Address: `0x800C6FA0`, extent `4` bytes, the single word `blr` at
 ///   `0x800C6FA0`; the preceding word is zero and the following word is zero.
 /// - Table: slot `54` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316FB8`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316FB8`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3867,7 +3867,7 @@ pub unsafe fn fn_800c6fa0() {}
 /// - Address: `0x800C7000`, extent `4` bytes, the single word `blr` at
 ///   `0x800C7000`; the preceding word is zero and the following word is zero.
 /// - Table: slot `57` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80316FDC`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80316FDC`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
@@ -3895,7 +3895,7 @@ pub unsafe fn fn_800c7000() {}
 /// - Address: `0x800C7060`, extent `4` bytes, the single word `blr` at
 ///   `0x800C7060`; the preceding word is zero and the following word is zero.
 /// - Table: slot `60` of the 12-byte record table at `0x80316D2C` (word at
-///   `0x80317000`; each record is `-1`, a handler word, `0`). The run ends at
+///   `0x80317000`; the record layout is `-1`, a handler word, `0`). The run ends at
 ///   the `dLineMng_c::StateID_*` name strings, so the table is inferred to be
 ///   that class's state-handler table.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
