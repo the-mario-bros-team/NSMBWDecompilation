@@ -1055,3 +1055,45 @@ listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
   (`0x8060EA60 lfs`, `0x8060EAF0 stfs`), not its address.
 - `0x800B6250`: `0x800B6274 rlwinm r0,r0,3,31,31` extracts bit 28 of
   `state+0x64`; the body used bit 29.
+
+### Lane G: resource/archive.rs (41 bodies, 12 fixed)
+
+- `0x80269E10`: the budget/count test is the signed `cmp` at `0x80269E28`.
+- `0x8026DBA0`, `0x802610C0`, `0x80261B20`, `0x80261BF0`, `0x80266250`,
+  `0x80266440`, `0x802666C0`, `0x80269740` and the local `ramp_80260000`
+  helper: every cursor/duration conversion is the signed `xoris 0x8000` +
+  `2^52 + 2^31` idiom (`0x8026DBD8`, `0x802610F8/100`, `0x80261B5C/64`,
+  `0x80261C94/C9C`, `0x80266354`, `0x802664CC/65E8`, `0x80266730`,
+  `0x802697F8/9864`), not a `u32 as f32` cast.
+- `0x802B4EE0`: the spline products follow the exact `f32` sequence at
+  `0x802B501C..0x802B5088` (order changes the rounding).
+- `0x802B8F70` (`arc_heap_free`): the free hook's context is three words
+  (`0x802B8FC0..CC`), the third being the free-list target.
+
+### Lane I: game/stage.rs, task.rs (27 bodies, 6 fixed)
+
+- `0x8015F480`: the final overshoot product is `fmuls` (`0x8015F4C0`), so it
+  needs `platform::fmuls`, not an `f64` multiply.
+- `0x80080880`: `0x800808E8 fcmpo` + `0x800808F0 rlwinm r0,r0,2,31,31` +
+  `cntlzw` is `!(extent > hi)`; the body had `hi < extent`.
+- `0x800C3B50`: `0x800C3B60..8C` installs `count` in `ctr` with a zero guard,
+  so the `0x4000` step runs exactly `count` times; the old `loop` never
+  terminated for `count == 0`.
+- `0x800722C0`: the filter argument is double-dereferenced
+  (`0x800722FC lwz`, `0x80072308 lwz r30,0(r3)`).
+- `0x800BC2E0`: `0x800BC420 stfs f31,0xC0` stores the third float argument
+  (f3), not `scale`.
+- `0x800BC5D0`: `0x800BC66C stfs f31,0xC0` stores the second float argument
+  (f2), not `scale`.
+
+### Lane J: game/worldmap.rs, enemies.rs (46 bodies, 4 fixed)
+
+- `0x801430E0`: the ceiling sum adds `owner.y + patch/scale` first
+  (`0x80143218 fadds`), then the high-low term.
+- `0x80103410`: the wrapper does `mr r9,r8; mr r8,r7; li r7,0` before the
+  tail branch, so the target receives `(base,tag,p3,p4,0,p5,p6)` and the
+  incoming `r9` is dropped.
+- `0x80A3CDD0`: the squared length groups `x*x + y*y` first
+  (`0x80A3CDF4..E08`), then adds `z*z`.
+- `0x80B2A360`: the success store reloads the scene pointer from
+  `0x80429DD0` (`0x80B2A46C`) for the second `+0x909CB` write.
