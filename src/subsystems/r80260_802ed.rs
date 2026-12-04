@@ -6852,6 +6852,20 @@ const FN_801B2E60_LOCK: usize = 0x801B_2E60;
 /// `0x801B2F40` - releases the mutex at `manager+0x354`.
 const FN_801B2F40_UNLOCK: usize = 0x801B_2F40;
 
+/// The compiler's `xori`/`cntlzw`/`slw`/`rlwinm 1,31,31` fold applied to
+/// `0x801CEF60`'s state word.
+///
+/// It shifts the word left by `clz(word ^ 1)` and tests bit 30 of the result,
+/// i.e. it tests the bit just below the word's most significant set bit (and
+/// is always zero for `word` 0 or 1). The two `+0x808` bodies use it as the
+/// acceptance gate before clearing `+0x109`.
+unsafe fn dvd_state_bit_gate() -> bool {
+    let state = call0_u32(0x801C_EF60);
+    let shift = (state ^ 1).leading_zeros();
+    let scaled = state.wrapping_shl(shift);
+    ((scaled >> 30) & 1) != 0
+}
+
 /// Walks the descriptor-strided node chain rooted at `node`.
 ///
 /// Each step reloads the stride halfword at `descriptor+0x42` and reads the
@@ -7123,8 +7137,9 @@ pub unsafe fn fn_802a5f30(out: usize, owner: usize, points: usize) {
 ///   `0x38` and calls the same slot when a record's first byte is set and its
 ///   `+0x04` word is zero. `+0x109` with `+0x174 == 0` reads `+0x808`, calls the
 ///   vtable `+8` slot, walks the returned list looking for the `0x8042AC20`
-///   marker, and on a hit passes the object to `0x801CEF60`; a non-zero result
-///   clears `+0x109` and calls `0x8027ED20`. `+0x106` is then cleared, and the
+///   marker, and on a hit passes the object to the `0x801CEF60` state-bit gate
+///   (`xori`/`cntlzw`/`slw`/`rlwinm 1,31,31`); an accepted state clears
+///   `+0x109` and calls `0x8027ED20`. `+0x106` is then cleared, and the
 ///   `+0x80C` count drives `0x8027E080(this, +0xB58 + i*0x38)`.
 ///
 /// # Arguments
@@ -7184,7 +7199,7 @@ pub unsafe fn fn_8027dec0(this: usize) {
                 source = 0;
             }
         }
-        let accepted = source != 0 && call0_u32(0x801C_EF60) != 0;
+        let accepted = source != 0 && dvd_state_bit_gate();
         if accepted {
             platform::write_u8(this + 0x109, 0);
             platform::call1(0x8027_ED20, this as u32);
@@ -7223,9 +7238,9 @@ pub unsafe fn fn_8027dec0(this: usize) {
 /// - Observed: `+0x102` and `+0xB58` must be set, `+0xB5C` must be non-null,
 ///   and the record's `+0x0C` word must lead to a node whose `+0x38` halfword
 ///   is `1`. `+0x808` is then walked through the vtable `+8` list to the
-///   `0x8042AC20` marker and, when `0x801CEF60` accepts it, `+0x109` is set to
-///   `1` and `0x8027ED20` runs. `+0x10D`, `+0x10A` and `+0x109` are early
-///   outs; otherwise the loop compares `+0x138` with
+///   `0x8042AC20` marker and, when the `0x801CEF60` state-bit gate accepts it,
+///   `+0x109` is set to `1` and `0x8027ED20` runs. `+0x10D`, `+0x10A` and
+///   `+0x109` are early outs; otherwise the loop compares `+0x138` with
 ///   `0x802819D0(+0xB5C) / *(this+0xE8)` (`divwu`). While they differ, with
 ///   `+0x109 == 0` and `+0x174 != 0`, `+0x148 >= *(+0x124) - 2` sets `+0x106`
 ///   and `+0x109`, calls `0x8027ED20` and returns; the other arm calls
@@ -7283,7 +7298,7 @@ pub unsafe fn fn_8027e3b0(this: usize) {
             source = 0;
         }
     }
-    if source != 0 && call0_u32(0x801C_EF60) != 0 {
+    if source != 0 && dvd_state_bit_gate() {
         platform::write_u8(this + 0x109, 1);
         platform::call1(0x8027_ED20, this as u32);
     }
