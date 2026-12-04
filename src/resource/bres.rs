@@ -5733,7 +5733,7 @@ pub unsafe fn res_palette_cache_copy(this: usize, out: usize) -> u32 {
 ///
 /// The function receives the destination block in `r4` and a pointer to the
 /// source-table pointer in `r3`. It copies eight 0x14-byte entries selected by
-/// the low nibble of each mask word, copies a parallel 0xD-byte entry table,
+/// the low nibble of each mask word, copies a parallel 0x34-byte entry table,
 /// and stops when the mask word reaches zero. The first word and the second
 /// word are copied unconditionally.
 ///
@@ -5757,7 +5757,7 @@ pub unsafe fn res_palette_cache_copy(this: usize, out: usize) -> u32 {
 ///
 /// # Safety
 /// `context` must address a readable pointer to a source table big enough for
-/// eight 0x14/0xD-byte entries; `dst` must be writable for the same size.
+/// eight 0x14/0x34-byte entries; `dst` must be writable for the same size.
 ///
 /// # Confidence
 /// medium - the copy loops are literal; the state-table meaning is inferred.
@@ -14687,13 +14687,13 @@ pub unsafe fn fn_802337b0(x: i32, y: i32, code: i32) {
     let horizontal_limit = platform::read_u16(CONSOLE_HEIGHT) as i32;
     let y_scale = if vertical_limit < 400 { 1 } else { 2 };
     let x_scale = if horizontal_limit < 300 { 1 } else { 2 };
-    if !(y_scale * (y + 6) < vertical_limit && x_scale * (x + 7) < horizontal_limit) {
+    if !(y_scale * (x + 6) < vertical_limit && x_scale * (y + 7) < horizontal_limit) {
         return;
     }
     // observed: the stride and the four colours are `lhz` (zero-extended halfwords).
     let stride = platform::read_u16(CONSOLE_STRIDE) as i32;
     let base = platform::read_u32(CONSOLE_PIXELS) as i32;
-    let mut ptr = (y * y_scale * 2 + base + x * x_scale * stride * 2) as usize;
+    let mut ptr = (x * y_scale * 2 + base + y * x_scale * stride * 2) as usize;
     let background = platform::read_u16(CONSOLE_COLOUR_BG) as i32;
     let colour_0 = platform::read_u16(CONSOLE_COLOUR_0) as i32;
     let colour_1 = platform::read_u16(CONSOLE_COLOUR_1) as i32;

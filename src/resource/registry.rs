@@ -15154,7 +15154,9 @@ pub unsafe fn fn_8016cd40(
         // `DAT_80377c3c[1]` is the tail word at `0x80377C40`.
         platform::write_u32(object, platform::read_u32(W78_LIST_SENTINEL));
         platform::write_u32(object + 0x04, sentinel as u32);
-        platform::write_u32(W78_LIST_TAIL, object as u32);
+        // observed: `lwz r3,0x7c3c(r4); stw r31,0x4(r3)` updates the old head's
+        // predecessor link; the tail word is only written on the empty list.
+        platform::write_u32(platform::read_u32(W78_LIST_SENTINEL) as usize + 0x04, object as u32);
     }
     platform::write_u32(
         W78_LIST_COUNT,
@@ -17197,6 +17199,12 @@ const W97_F32_ONE_53E8: usize = SDA2_BASE - 0x53E8;
 /// `r2 - 0x53E4` (`0x8042DC9C`) - `-1.0f`, the slot `0x80167E50` actually loads.
 const W97_F32_MINUS_ONE_53E4: usize = SDA2_BASE - 0x53E4;
 
+/// `r2 - 0x544C` (`0x8042DC34`) - `1.0f`, the slot `0x801643B0` actually loads.
+const W97_F32_ONE_544C: usize = SDA2_BASE - 0x544C;
+
+/// `r2 - 0x5448` (`0x8042DC38`) - `-1.0f`, the slot `0x801643B0` actually loads.
+const W97_F32_MINUS_ONE_5448: usize = SDA2_BASE - 0x5448;
+
 /// `r2 - 0x53D0` (`0x8042DCB0`) - `0.0f`, the "no minimum" bound of the
 /// render-state record.
 const W97_F32_ZERO_53D0: usize = SDA2_BASE - 0x53D0;
@@ -17724,8 +17732,8 @@ pub unsafe fn fn_801643b0(descriptor: usize, container: usize, name: u32) -> u32
         let second = platform::call1(W97_FN_802B50A0, sub);
         platform::in_frame(0x8016_3760, || fn_80163760(
             (second & 0xFFFF) as f32,
-            platform::read_f32(W97_F32_ONE_5428),
-            platform::read_f32(W97_F32_MINUS_ONE_5424),
+            platform::read_f32(W97_F32_ONE_544C),
+            platform::read_f32(W97_F32_MINUS_ONE_5448),
             platform::read_u32(descriptor) as usize,
             (first == 0) as u8,
         ));
@@ -17803,7 +17811,7 @@ pub unsafe fn fn_80164770(
     }
     platform::call1(W97_FN_802B9170, saved);
     if object == 0
-        || (check != 0 && platform::call3(W97_FN_80164990, table_a, 0x20, index) == 0)
+        || (check != 0 && platform::call3(W97_FN_80164990, heap, 0x20, index) == 0)
     {
         if object != 0 {
             let destroy = platform::read_u32(platform::read_u32(object) as usize + 0x18) as usize;
