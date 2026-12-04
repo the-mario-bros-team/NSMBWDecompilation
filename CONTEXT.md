@@ -34,7 +34,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
 - Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs`), and the `# Confidence: low`/`medium` bodies in those folders. In flight on 2026-12-03: audit batches 75-83, next gate `claude1203ab`; the files being edited are `src/audio/{seq,ax}.rs`, `src/enemies/{cooligan,pokey,remocon_cannon,common/enemy_ice,spiny_base}.rs`, `src/runtime/{dvd,bt,os,cpp}.rs`, `src/objects/lifts/lift_slide_kinoko.rs`, `src/objects/coins/nice_coin.rs`, `src/bosses/{obj_kameck,bowser}.rs`, `src/stage/{far_bg,line_mng}.rs`, `src/engine/{display,dsys,main_loop}.rs`. Please do not edit those exact files until this batch lands; everything else in the claimed folders is free.
-- DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`, `src/render/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. **Exact bodies already settled, and the current lane-to-file map, are in `work/audit/lane-*.md` - read those before touching these folders.** The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence until a build host runs the gate.
+- DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`, `src/render/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. **Exact bodies already settled, and the current lane-to-file map, are in `docs/rust-plan/audit-2026-12-03/lane-*.md` - read those before touching these folders.** The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence until a build host runs the gate.
 
 
 ## Current state (keep this true)
@@ -50,7 +50,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`,
   `src/scenes/` and `src/render/`. About 750 `medium`/`low` bodies decoded and
   ~100 listing-proven fixes so far. The exact settled bodies and current
-  assignments are in `work/audit/lane-*.md`; the proofs are in
+  assignments are in `docs/rust-plan/audit-2026-12-03/lane-*.md`; the proofs are in
   `docs/rust-plan/audit-leftovers.md` under "2026-12-03 second audit wave".
   Static gate green (`cargo check` 0 errors / 24 warnings, doc-lint 0,
   duplicate bodies 0 failing, page-offsets report-only, helper-calls and
@@ -257,7 +257,7 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   present at `cd9f615`: `platform::rel_location`/`fn_800d9d70` doc-lint
   findings, and the `0x8013E750` duplicate (now a one-line delegation to the
   canonical `dAcPy_c::setEatDieSpitOut`). Exact per-lane bodies:
-  `work/audit/lane-*.md`; instruction proofs: `audit-leftovers.md`,
+  `docs/rust-plan/audit-2026-12-03/lane-*.md`; instruction proofs: `audit-leftovers.md`,
   "2026-12-03 second audit wave". No runtime gate on this host (no MSVC
   linker/CMake); `cargo check --lib` 0 errors/24 warnings, doc-lint 0,
   duplicate 0 failing. Next: finish the remaining medium/low bodies in these

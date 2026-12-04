@@ -1140,7 +1140,7 @@ Ten parallel lanes over the folders no other AI held (`world_map/`, `ui/`,
 `game_data/`, `scenes/`, `render/`). Every fix below was decoded from the
 shipped PowerPC; the runtime lockstep gate cannot be built on this host (no
 MSVC linker or CMake), so `cargo check --lib` (0 errors, 24 warnings) plus the
-listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
+listings are the evidence. Full per-lane notes are in `docs/rust-plan/audit-2026-12-03/lane-*.md`.
 
 ### Lane A: world_map/player.rs, sub_player.rs (39 bodies, 5 fixed)
 
