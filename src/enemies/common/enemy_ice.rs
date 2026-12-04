@@ -94,12 +94,15 @@ pub unsafe fn fn_80114ed0(object: usize) {
 /// # Confidence
 /// high - the three reads, three adds and three stores are literal.
 pub unsafe fn fn_80114fc0(object: usize) {
-    let target = call0_u32(FUN_80162590) as usize;
+    // observed 0x80114FD4: `bl 0x80162590` with r3 = object; the three stores go to
+    // the object (`0x80114FF8/0x80115000/0x80115004` are `r31`-relative), using the
+    // target's previous values.
+    let target = platform::call1(FUN_80162590, object as u32) as usize;
     let y = read_f32(target + 0xB0);
     let x = read_f32(target + 0xAC);
-    write_f32(target + 0xB4, read_f32(target + 0xB4) + read_f32(object + 0x558));
-    write_f32(target + 0xB0, y + read_f32(object + 0x554));
-    write_f32(target + 0xAC, x + read_f32(object + 0x550));
+    write_f32(object + 0xB4, read_f32(target + 0xB4) + read_f32(object + 0x558));
+    write_f32(object + 0xB0, y + read_f32(object + 0x554));
+    write_f32(object + 0xAC, x + read_f32(object + 0x550));
 }
 
 /// Empty virtual hook.
@@ -292,7 +295,9 @@ pub unsafe fn fn_80115300(object: usize) {
 /// # Confidence
 /// high - the three subtractions and both guards are literal.
 pub unsafe fn fn_80115360(object: usize) {
-    platform::call0(FUN_8006CD40);
+    // observed 0x80115374: `bl 0x8006CD40` with r3 = object (`0x8006CD40` reads and
+    // writes `+0xE8`/`+0xF4`/`+0x11C` through it).
+    platform::call1(FUN_8006CD40, object as u32);
     write_f32(object + 0xDC, read_f32(object + 0xDC) - read_f32(object + 0x574));
     write_f32(object + 0xE0, read_f32(object + 0xE0) - read_f32(object + 0x578));
     write_f32(object + 0xE4, read_f32(object + 0xE4) - read_f32(object + 0x57C));
@@ -354,7 +359,8 @@ pub unsafe fn fn_801153e0(object: usize) {
 /// medium - all calls and the flag store are literal, but Ghidra prints
 /// `0x80114C40()` with no argument even though the object is still in `r3`.
 pub unsafe fn fn_80114ba0(object: usize) -> u32 {
-    platform::call0(W89_FUN_80114C40);
+    // observed 0x80114BB4: `bl 0x80114C40` with r3 still the incoming object.
+    platform::call1(W89_FUN_80114C40, object as u32);
     platform::call3(W89_FUN_80167B60, (object + 0x434) as u32, 0, 0);
     let place = crate::platform::guest_fn!(W89_FUN_80169F80, fn(f64, u32, u32));
     place(

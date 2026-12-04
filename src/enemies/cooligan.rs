@@ -370,7 +370,10 @@ pub unsafe fn fn_80b02040(actor: usize) {
         }
     } else {
         let direction = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-        let pitch = platform::read_u16(crate::platform::rel(0x80B3_18F0) + direction * 2);
+        // observed 0x80B022B0 / 0x80B0251C: `lhax` loads the halfword signed
+        // (table entry 1 at 0x80B318F0 is 0xC000 = -0x4000).
+        let pitch = platform::read_u16(crate::platform::rel(0x80B3_18F0) + direction * 2)
+            as i16 as i32 as u32;
         if call3(0x8015_F4F0, (actor + 0x102) as u32, pitch as u32, 0x556) == 0 {
             if contact != 0 {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(0x80B3_18C0)));
@@ -494,7 +497,10 @@ pub unsafe fn fn_80b02430(actor: usize) {
         }
     } else {
         let direction = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-        let pitch = platform::read_u16(crate::platform::rel(0x80B3_18F0) + direction * 2);
+        // observed 0x80B022B0 / 0x80B0251C: `lhax` loads the halfword signed
+        // (table entry 1 at 0x80B318F0 is 0xC000 = -0x4000).
+        let pitch = platform::read_u16(crate::platform::rel(0x80B3_18F0) + direction * 2)
+            as i16 as i32 as u32;
         if call3(0x8015_F4F0, (actor + 0x102) as u32, pitch as u32, 0x556) != 0 {
             platform::write_u8(actor + 0x10B8, 0);
         }

@@ -17162,7 +17162,9 @@ unsafe fn call_ptr_f64(addr: usize, ptr: u32) -> f64 {
 pub unsafe fn fn_80277050(this: usize, handle: u32) -> usize {
     platform::write_u32(this + 0x18, handle);
     platform::write_u32(this + 0x21c, 0);
-    platform::call1(MUTEX_INIT, (this + 0x54) as u32);
+    // observed 0x80277068..0x80277070: no `addi r3` before `bl 0x801b2e20`,
+    // so the mutex is initialised at `this` (the twin 0x802776B0 does +0x54).
+    platform::call1(MUTEX_INIT, this as u32);
     this
 }
 
@@ -17279,7 +17281,14 @@ pub unsafe fn fn_80274b90(
 /// medium - the arithmetic and clamp are literal; the dropped callee argument
 /// is inferred from the only pointer the caller supplies.
 pub unsafe fn fn_80274630(_this: usize, node: usize, vector: u32, out: usize) {
-    let distance = call_ptr_f64(FUN_801C14C0, vector);
+    // observed 0x80274638..0x80274670: `psq_l` of `vector` minus `psq_l` of
+    // `node+0x30..0x38`, stored at `r1+8`, then `0x801C14C0(r1+8)`.
+    let delta = crate::platform::GuestLocal::new([
+        platform::read_f32(vector as usize) - platform::read_f32(node + 0x30),
+        platform::read_f32(vector as usize + 4) - platform::read_f32(node + 0x34),
+        platform::read_f32(vector as usize + 8) - platform::read_f32(node + 0x38),
+    ]);
+    let distance = call_ptr_f64(FUN_801C14C0, delta.as_mut_ptr() as u32);
     let mut level = platform::read_f32(SDA2_EA40);
 
     if (platform::read_f32(node + 0x4c) as f64) < distance {
@@ -17701,6 +17710,10 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
             let counter = platform::read_u32(this + 0x160);
             platform::write_u32(this + 0x160, counter.wrapping_add(1));
 
+            // observed 0x80271FF4..0x80272000: `lbz r3,0xea` / `lhz r0,0xec` /
+            // `mullw r0,r3,r0` re-read the beat product after every 0x80271BB0 call.
+            let count = (platform::read_u8(this + 0xea) as u32)
+                .wrapping_mul(platform::read_u16(this + 0xec) as u32);
             speed = ((platform::read_f32(this + 0xd4) as f64
                 * (int_to_f64(count) as f32 as f64))
                 / divisor) as f32 as f64;
@@ -18668,7 +18681,8 @@ unsafe fn call_u32_u32_f32(addr: usize, first: u32, second: u32) -> f32 {
 /// - `id`: byte stored at `voice + 0xA8` and in request word 1.
 /// - `level`: pre-scale level, multiplied by `this + 0x89` and divided by 127.
 /// - `value`: stored at `voice + 0xB0` and used as request word 3.
-/// - `flag`: when zero, request word 3 becomes `-1` instead of `value`.
+/// - `flag`: when non-zero, request word 3 becomes `-1` instead of `value`
+///   (`0x80273F4C bc 4,2` skips the `mr r0,r28` when the flag is set).
 ///
 /// # Returns
 /// The started voice, or zero when the request is rejected.
@@ -18804,7 +18818,9 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
         if window < platform::read_f32(SDA2_TRACK_DEFAULT_B) {
             window = -window;
         }
-        let squared = bend.wrapping_mul(bend) as i32;
+        // observed 0x802740C4: `mullw r0,r0,r0` on the zero-extended byte -
+        // a full 32-bit product (bend = 16 gives 256, not 0).
+        let squared = (bend as i32).wrapping_mul(bend as i32);
         let key = ((squared as f32) * window) as i32;
         let f = crate::platform::guest_fn!(FUN_802688E0, fn(u32, u32, u32, f32));
         f(voice as u32, ((key >> 5) * 5) as u32, 1, pitch);

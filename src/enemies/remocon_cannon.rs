@@ -886,7 +886,8 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
             let slot_fn =
                 platform::read_u32(platform::read_u32(player + 0x60) as usize + 0x6C) as usize;
             let slot = call1(slot_fn, player as u32) as usize;
-            fn_80af32b0(this, platform::read_u8(slot) as u32);
+            // observed 0x80AF3A20: `extsb r4,r0` before the call, so 0xFF is -1.
+            fn_80af32b0(this, platform::read_u8(slot) as i8 as i32 as u32);
             crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b50(1);
         }
     }

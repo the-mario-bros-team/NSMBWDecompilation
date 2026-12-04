@@ -6801,7 +6801,10 @@ pub unsafe fn fn_800e26f0(p1: f32, p2: f32, p3: f32, p4: f32, out: usize) {
 /// the `2^52` idiom is transcribed as a Rust integer-to-float cast.
 pub unsafe fn fn_800e27c0() -> f32 {
     if call0_ret(THUNK_801DD1D0) as u8 != 1 {
-        let display = platform::read_u32(G_DISPLAY_5200) as usize;
+        // observed 0x800E27F0 `lwz r4,-0x5200(r13)` then `0x800E2800 lwz r4,0x0(r4)`
+        // then `0x800E2808 lhz r3,0x4(r4)` - the cell holds a pointer.
+        let display =
+            platform::read_u32(platform::read_u32(G_DISPLAY_5200) as usize) as usize;
         // observed: `0x43300000` above the u16 (`lfd`) minus the 2^52 double.
         let metric = f64::from_bits(0x4330_0000_0000_0000 | platform::read_u16(display + 4) as u64);
         let fraction =

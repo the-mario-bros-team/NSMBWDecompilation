@@ -11609,7 +11609,8 @@ pub unsafe fn fn_8024b020(record: usize) {
 /// the callee with no arguments, so its parameter list is `// unknown:`.
 pub unsafe fn fn_8024b090(object: u32, count: i32) -> u32 {
     if object != 0 && count > 0 {
-        call0(0x802b_9280);
+        // observed 0x8024B0B4: `bl 0x802b9280` with r3 = object.
+        call1(0x802b_9280, object);
     }
     object
 }
@@ -18216,7 +18217,8 @@ pub unsafe fn fn_8024b0e0(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let record = (pair >> 32) as u32 as usize;
     let request = read_u16(pair as u32 as usize);
-    call0(0x8025_fad0);
+    // observed 0x8024B0FC: `bl 0x8025fad0` with r3/r4 still the two handoff words.
+    call2(0x8025_fad0, _arg0, _arg1);
     call3(0x8025_fc30, record as u32, (WAVE96_MATRIX_SLOT + read_u16(WAVE96_MATRIX_INDEX) as usize * 0x30) as u32,
         request as u32, );
     write_u16(record + 0x10, 0xffff);
@@ -25195,7 +25197,9 @@ pub unsafe fn fn_8025e8b0(this: usize, node: usize) -> u32 {
 /// medium - the count guards, the bit-2 merge and the three copies are
 /// literal; the handoff halves are inferred as (source, destination).
 pub unsafe fn fn_8025fad0(_arg0: u32, _arg1: u32) {
-    let (source, destination) = (_arg0, _arg1);
+    // observed 0x8025FAE8/FAF0: r27 = param 1 (written), r28 = param 2 (read);
+    // the size guard and every copy run source -> destination.
+    let (destination, source) = (_arg0, _arg1);
     let source = source as usize;
     let destination = destination as usize;
     if read_u16(destination) < read_u16(source) || read_u16(destination + 2) < read_u16(source + 2) {
@@ -26568,7 +26572,8 @@ pub unsafe fn fn_80258ce0(context: usize) {
 /// medium - the bit order, table offsets and three rebuild calls are literal;
 /// the `0x802DCD48` halves are inferred as (event word, owner).
 pub unsafe fn fn_8025d5b0(_param_1: u32, _param_2: u32, param_3: u32) {
-    let (low, this_word) = (_param_1, _param_2);
+    // observed 0x8025D5C4: `lwz r6,0xd4(r3)` - param 1 is `this`, param 2 the low half.
+    let (this_word, low) = (_param_1, _param_2);
     let this = this_word as usize;
     let child = read_u32(this + 0xd4) as usize;
     if child != 0 && read_u16(this + 0xda) & 2 != 0 && read_u8(this + 0xd8) & 1 != 0 {
@@ -26793,7 +26798,9 @@ pub unsafe fn fn_80253ed0(holder: usize, out: usize, direction: usize) {
 /// medium - the guard, the stride and the five transform calls are literal;
 /// the `0x802DCD74` halves are inferred as (matrix, record list).
 pub unsafe fn fn_8025fc30(_param_1: u32, _param_2: u32, count: u32) {
-    let (matrix, list_word) = (_param_1, _param_2);
+    // observed 0x8025FC48 `mr r28,r4` (param 2 is the matrix) and
+    // 0x8025FC54 `lhz r0,0x0(r3)` (param 1 is the count/base descriptor).
+    let (matrix, list_word) = (_param_2, _param_1);
     let limit = read_u16(list_word as usize) as u32;
     let count = if count < limit {
         count
@@ -34445,11 +34452,13 @@ pub unsafe fn fn_802403c0(time: f64, track: usize) -> f64 {
 /// medium - the loop, the mask walk, the six store slots, the exponent rebase
 /// and the two calls are literal; the purpose of the `+0x08`/`+0x18` overwrite
 /// and the meaning of the `0x8023DAA0` stage number are `// unknown:`.
-pub unsafe fn fn_802471e0(_arg0: u32, _arg1: u32) {
-    let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
-    let selector = pair as u32 as usize;
-    let base = (pair >> 32) as u32 as usize;
-    let mut record = crate::platform::GuestLocal::new( read_u32(selector));
+pub unsafe fn fn_802471e0(_arg0: u32, _arg1: u32, _arg2: u32) {
+    // observed 0x802471FC `lwz r0,0x0(r3)` (record from param 1),
+    // 0x80247200 `mr r28,r5` (mask/slot base from param 3) and
+    // 0x80247304 `mr r3,r27` (param 2 is the drawable selector).
+    let selector = _arg1 as usize;
+    let base = _arg2 as usize;
+    let mut record = crate::platform::GuestLocal::new( read_u32(_arg0 as usize));
     fn_80247140((record.as_mut_ptr() as *mut u32) as usize, base);
     let mut mask = read_u32(base + 4);
     let mut slot = base + 0xac;

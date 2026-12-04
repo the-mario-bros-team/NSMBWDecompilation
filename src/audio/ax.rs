@@ -13698,7 +13698,9 @@ pub unsafe fn fn_801a2e70() {
         write_u32(dsp + 0x6E, aux);
         write_u32(block + 0x46, aux);
         write_u32(dsp + 0xC, 1);
-        fn_801a0240(block as u32);
+        // observed 0x801A30E8: `bl 0x801a0240` with r3 = the DSP table entry
+        // (`0x801A3030` + 0x168*index), the same base all the stores above use.
+        fn_801a0240(dsp as u32);
     }
 
     platform::call2(

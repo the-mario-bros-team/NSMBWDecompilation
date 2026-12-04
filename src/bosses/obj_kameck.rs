@@ -424,8 +424,11 @@ pub unsafe fn fn_80711590(this: usize) {
     let reference = platform::read_f32(crate::platform::rel(0x8080_63B0));
     let zero = platform::read_f32(crate::platform::rel(0x807C_CA7C));
     let current = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    // observed 0x807115FC (`bc 4,0` skips when reference >= 0) then
+    // 0x8071162C (`bc 4,1` exits unless snapshot > current):
+    // (reference < 0 && snapshot < current) || (reference > 0 && snapshot > current).
     let crossed =
-        (zero < reference && snapshot < current) || (reference < zero && current < snapshot);
+        (reference < zero && snapshot < current) || (zero < reference && current < snapshot);
     if crossed
         && call_f32_1(0x800B_2EF0, crate::platform::rel(0x8080_5EA0)) < platform::read_f32(crate::platform::rel(0x8080_63DC))
         && crate::game::layouts::DaObjKameck::at(this as usize).unk_694() < platform::read_i32(crate::platform::rel(0x8080_5EA0))

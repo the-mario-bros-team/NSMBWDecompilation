@@ -923,7 +923,9 @@ pub unsafe fn fn_8003eb50(offset: f32, this: usize) {
 /// identified, and the `+0x102` store is reproduced from the `lhzx` on the
 /// `{12000, -12000}` table.
 pub unsafe fn fn_8003edd0(this: usize) {
-    platform::call0(FN_8006CD90_E);
+    // observed 0x8003EDE8/0x8003F5F4: `bl 0x8006CD90` with r3 = this (it clamps
+    // `+0xE8`/`+0xF4`/`+0x11C` through that pointer).
+    platform::call1(FN_8006CD90_E, p32(this));
     platform::call1(FN_8006CE70_E, p32(this));
     platform::call1(FN_800955F0, p32(this));
     platform::call1(FN_8003E850_E, p32(this));
@@ -1366,7 +1368,9 @@ pub unsafe fn fn_8003f430(this: usize) {
 /// high - the whole body is literal arithmetic and direct calls; only the
 /// `+0x884`/`+0x100` pairing (counter and angle) is named by inference.
 pub unsafe fn fn_8003f5e0(this: usize) {
-    platform::call0(FN_8006CD90_E);
+    // observed 0x8003EDE8/0x8003F5F4: `bl 0x8006CD90` with r3 = this (it clamps
+    // `+0xE8`/`+0xF4`/`+0x11C` through that pointer).
+    platform::call1(FN_8006CD90_E, p32(this));
     platform::call1(FN_8006CE70_E, p32(this));
     platform::call1(FN_800955F0, p32(this));
     platform::call1(FN_80096F60_E, p32(this));

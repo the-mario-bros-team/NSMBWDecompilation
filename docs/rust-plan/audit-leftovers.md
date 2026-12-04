@@ -165,6 +165,39 @@ nobody on the non-held side touched them:
   - `0x80128b00` (dAcPy_c, worldmap.rs): e02-06-38-a0-e1,e03-03-03-a2-e0,e05-06-22-a1-e1,e07-04-38-a0-e6,e08-05
   - `0x80130f40` player/player.rs: pu-penguin-4-1
 
+Held-folder findings from the 2026-12-03 medium-body wave (recorded here, not applied by the
+non-held auditor):
+
+`src/player/` (holder: Jett's AI)
+- `player/fire_ball_player.rs` `fn_8011ae90`: `0x8011AEB8 lbzx` + `0x8011AEC8 extsb` + `xoris
+  0x8000` against `43300000_80000000` is the signed idiom; the table at `0x8042C1A0` is
+  `01 ff 00 00 20 00 e0 00 04 00 fc 00 ...`, so index 1 is `-1`, not 255. Patch: read the byte
+  as `as i8 as i32` and use `signed_to_double` (already imported).
+- `player/ice_ball.rs` `fn_80123e60` / `fn_80123f30` / `fn_80123ff0`: the source vector is three
+  floats - `0x80123E68 lfs f0,-0x59E8(r2)` (6500.0) ends up at `0x24(r1)`, after the 8-byte pair,
+  and `0x80092370` copies all three. The bodies keep `[0u32; 2]`; patch to `[0u32; 3]` plus
+  `source[2] = read_u32(SDA2_BASE - 0x59E8)`. The doc note at `ice_ball.rs:449` mis-identifies the
+  LR save at `0x80123E6C` as that word and should be dropped.
+- `player/n2_d_player.rs` `fn_80758880`: `0x80758904 extsh r28,r3` is the clamped aim and
+  `0x80758994 sth r28,0xa(r1)` feeds the `psq_l`/sine, while the body uses the swept `angle` for
+  `radians`; patch that line to `aim as u16 as f32 * ...`.
+- `player/player.rs` `fn_8079b160` doc: the `cntlzw` test yields 1 when the byte is **zero**
+  (the code already does `(flags == 0) as u32`); only the `# Returns` line is inverted.
+
+`src/world_map/` (holder: DeepSeek V4.1)
+- `world_map/player.rs` `fn_8079a7d0`: `0x8079A7EC mr r30,r4` saves the key and
+  `0x8079A7FC bl 0x80775150` still has r4 = key; the body calls `abi_call1(scene)`. Patch to
+  `abi_call2(rel(0x8077_5150), scene, id)`. Latent today (r4 happens to still hold `id`).
+- Candidate: `world_map/sub_player.rs` `fn_8077ce20` reloads the `+0x60` vtable and its
+  `+0x64`/`+0x6C` slots after `fn_8077cf60` (`0x8077CE54/5C/7C/84`); the body reuses the
+  prologue copy. Identical unless a callee re-points `+0x60` (not resolved).
+
+`src/framework/` (holder: DeepSeek V4.1)
+- `framework/effect_manager.rs` `stage_effect_pool_init` (0x800931F0):
+  `0x800932BC stw r4,0xc(r1)` / `0x800932CC lfs r0,0xc(r1)` reinterpret the word as a float, and
+  `0x800E28A0` returns float bit patterns (`stfs`/`lwz` at `0x800E2A28..34`); the body converts the
+  integer numerically with `low as f32`. Patch: `(f32::from_bits(low) as i32 as u32) & 0xFFFF`.
+
 ## Byte-width globals read as words (found 2026-12-02)
 
 `0x80429CA8` is the active-player mask, and every reader in the image takes it with `lbz`; a
@@ -943,6 +976,157 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
 - Rejected (auditor misread `bc 4,1` as branch-if-GT): `enemies/bramball.rs` `fn_80a7ab90` and
   `fn_80a7aca0` already match the listing - `bc 4,1` after `cmpli ...,0x2` branches on
   **less-or-equal**, and the branch target is the success arm, so `verdict+1 <= 2` is right.
+
+
+### Batches 66-74 (same day): audio voices, enemy traits, fog, objects, engine, runtime
+
+- `audio/seq.rs` `fn_80273dd0`: `0x802740C4 mullw r0,r0,r0` squares the zero-extended `+0x8F`
+  byte in 32 bits; the body used a `u8` product (bend = 16 gave 0 instead of 256), changing the
+  note key for every voice with `+0x8F >= 16`.
+
+- `audio/seq.rs` `fn_80273dd0` doc: the `flag` wording is inverted - `0x80273F4C bc 4,2`
+  (branch when EQ is false) skips `mr r0,r28`, so `-1` is stored when the flag is **non-zero**
+  and `value` when it is zero. The code (`request[3] = if flag == 0 { value } else { -1 }`) was
+  already right; only the comment changed. The auditor's proposed arm swap was rejected.
+
+- `enemies/common/enemy_ice.rs` `fn_80114ba0`: `0x80114BB4 bl 0x80114C40` runs with r3 still the
+  incoming object (which the callee stores through at `+0x3EC`/`+0x430`/`+0x434`); the body used
+  `call0`, so the bind ran against address 0.
+
+- `enemies/common/enemy_ice.rs` `fn_80115360`: `0x80115374 bl 0x8006CD40` with r3 = object
+  (`0x8006CD40` clamps `+0xE8`/`+0xF4`/`+0x11C` through it).
+
+- `enemies/common/enemy_ice.rs` `fn_80114fc0`: `0x80114FD4 bl 0x80162590` with r3 = object, and
+  the three stores are `r31`-relative, i.e. they write the **object** (taking the target's prior
+  values); the body resolved the target with `call0_u32` and stored into the target.
+
+- `enemies/spiny_base.rs` `fn_8003edd0` / `fn_8003f5e0`: `0x8003EDE8` / `0x8003F5F4
+  bl 0x8006CD90` with r3 = this (speed clamp); both bodies used `call0`.
+
+- `platform::fsubs(a, b) = (a - b) as f32` (and `fadds` likewise) computes the difference in
+  **double** and rounds once; the file documents this as the interpreter's behaviour. So the
+  recurring "`fsubs` of `2^52 + x` against a `2^52` bias collapses to 0" worry is wrong under
+  the corpus model: the exact integer reaches the single result. That settles, as already
+  correct, `world_map/course.rs fn_807616e0`, `scenes/sc_world9_de_mo.rs fn_807b08b0` and the
+  `sub_player`/`player` screen-cell bodies. It does **not** excuse computing a *product* or
+  *quotient* in f64 without per-operation rounding (e.g. `audio/ax.rs fn_801a3290`).
+
+- `runtime/dvd.rs` `fn_801c8b50`: the first divisor is `proj+0x28 - 1.0`
+  (`0x801C8BA8 lfs f2,0x28(r5)` / `0x801C8BAC lfs f0,-0x4E44` (1.0) / `0x801C8BB4 fsubs` /
+  `0x801C8BBC fdivs`), not `proj+0x40`.
+
+- `runtime/dvd.rs` `fn_801c8920`: the ortho flag is bit **3** (`0x801C8940 rlwinm r30,r3,29,31,31`);
+  the perspective 0xEE payload is `a = (farz*nearz)/((farz-nearz)*(endz-startz))`
+  (`0x801C89C4/CC/D4`) rather than `farz/(farz-nearz)`; and the ortho arm stores
+  `(1/span)*(farz-nearz)` in 0xEE and `(1/span)*(startz-nearz)` in 0xF1
+  (`0x801C8984..0x801C8994`), not the same value twice.
+
+- `runtime/dvd.rs` `fn_801c8920` (second part): the ortho degenerate arm is not a bare
+  "zero both slots" exit - `0x801C89AC` loads 0.0/0.5 into f3/f4, sets f31 = f3 and branches to
+  `0x801C89D8`, so the normalisation loop runs with fsel = 0 and the body still emits
+  `0xEF | (scale*0.5 & 0xFFFFFF)` and `0xF0 | 1`. The second loop guard is CR0.GT
+  (`0x801C8A10 fcmpo`, `0x801C8A18 rlwinm rc r0,r0,2,31,31`), i.e. `value > 0`, not
+  `value != 0` - the old form spun forever on a negative fog span.
+
+- `objects/lifts/lift_slide_kinoko.rs` `fn_806ddba0`: `0x806DDCFC..0x806DDD08` is
+  `lfs f0,0x714` / `lfs f1,0x24` / `fdivs f0,f31,f0` / `fmuls f0,f0,f1`, a single rounded
+  quotient; the body divided in f64 and rounded to f32 a second time.
+
+- Benign, not patched: `objects/pipes/move_pipe.rs` names the `1/256` constant
+  `W103_ANGLE_SCALE_8042B8C0`, but the loaded slot is `0x8042B7E8` (`0x800445AC c022875c`,
+  `0x8004467C c0028768`); both words are `0x3B800000`, so behaviour agrees and only the
+  annotation is off. `objects/pipes/rot_dokan_cannon.rs` `fn_80730be0` ends `li r3,1` while the
+  Rust returns `()`; no caller reads r3 today.
+
+- `audio/ax.rs` `fn_801a2e70`: `0x801A30E8 bl 0x801a0240` runs with r3 = the DSP table entry
+  (`0x801A3030` + 0x168*index), the base every store above uses; the body passed `block`, so the
+  hook cleared `block+0xC` and left the DSP state's own `+0xC = 1` in place.
+
+- `audio/seq.rs` `fn_80277050`: `0x80277068/6C` store through `this`, then
+  `0x80277070 bl 0x801b2e20` with no `addi r3` in between, so the mutex is initialised at `this`;
+  the twin `fn_802776b0` does `0x8027773C addi r3,r3,84` first.
+
+- `audio/seq.rs` `fn_80271e30`: `0x80271FF4 lbz r3,0xea` / `0x80271FF8 lhz r0,0xec` /
+  `0x80272000 mullw r0,r3,r0` re-read the beat product after every `0x80271BB0` call; the body
+  computed it once before the loop and only re-read `+0xD4`.
+
+- `audio/seq.rs` `fn_80274630`: `0x80274638/44` load `vector` and `node+0x30`, `ps_sub`, then
+  `0x80274670 bl 0x801c14c0` on the result; the body measured the raw vector, offsetting the
+  ramp by the node's own position.
+
+- Noted, not patched: `fn_80274b90` divides in f64 where the listing has three `fdivs`
+  (`0x80274C48/50/78`); `length`/`max_length` arrive as f64 from the caller, so the change
+  needs a lockstep word compare rather than a listing-only decision.
+
+- `enemies/cooligan.rs` `fn_80b02040` / `fn_80b02430`: `0x80B022B0` / `0x80B0251C` are `lhax`,
+  and the table at `0x80B318F0` starts `4000 C000`; the bodies read `read_u16`, so facing 1
+  passed `0xC000` instead of `-0x4000` to `0x8015F4F0` (which compares signed).
+
+- `enemies/remocon_cannon.rs` `fn_80af3950`: `0x80AF3A20 extsb r4,r0` before the call, so a
+  `0xFF` name byte must arrive as `0xFFFFFFFF` (the reader treats `-1` as empty).
+
+- `enemies/pokey.rs` `fn_80afb560`: `0x80AFB5C0 lwzu r3,0x1698(r9)` then `lwz +4/+8/+C(r9)`
+  reads four distinct words from the template at `0x80B31698`; the body read one SDA word four
+  times for `+0x414`/`+0x418` and two unrelated SDA words for `+0x41C`/`+0x420`.
+
+- `bosses/obj_kameck.rs` `fn_80711590`: `0x807115FC bc 4,0` skips when `reference >= 0`, and
+  `0x8071162C bc 4,1` exits unless `snapshot > current`; the predicate is
+  `(reference < 0 && snapshot < current) || (reference > 0 && snapshot > current)`, and the body
+  had both clauses inverted.
+
+- `runtime/bt.rs` `fn_802037cc`: `0x802037EC mr r28,r4` is the packet size (`+0xB` at
+  `0x8020385C`) and `0x80203884 mr r4,r27` sends param 1 as the opcode; the signature swapped
+  `len`/`opcode`.
+
+- `runtime/os.rs` `fn_8025fc30`: `0x8025FC48 mr r28,r4` is the matrix and `0x8025FC54
+  lhz r0,0x0(r3)` reads the count descriptor from param 1; the body had them transposed.
+
+- `runtime/os.rs` `fn_802471e0`: `0x802471FC lwz r0,0x0(r3)` copies from param 1,
+  `0x80247200 mr r28,r5` takes the mask/slot base from param 3, and `0x80247304 mr r3,r27`
+  passes param 2 as the drawable selector; the body modelled a 64-bit pair and hid the third
+  argument.
+
+- `engine/display.rs` `fn_800dac40`: `0x800DAD00 mr r31,r3` keeps the `0x801611C0` heading, and
+  `0x800DAD5C subfic r0,r31,16384` / `neg` / `sth` stores `heading - 0x4000`; the body wrote a
+  value derived from `this+0x40`, which the listing only uses for the `arc` subtraction.
+
+- `engine/dsys.rs` `fn_800e27c0`: `0x800E27F0 lwz r4,-0x5200(r13)` then `0x800E2800 lwz r4,0x0(r4)`
+  then `0x800E2808 lhz r3,0x4(r4)` - the display cell holds a pointer, so the body's single
+  dereference read `0x8042A484` instead of the object's `+4`.
+
+- `engine/main_loop.rs` `fn_802e5490` / `fn_802e51dc`: the MSL negative test is the sign bit of the
+  high word (`0x802E54E0 cmpi cr0,5,r5,0` + `bc 4,0`; `0x802E5218` likewise), so `-0.0` and `-NaN`
+  take the EDOM arm; `value < 0.0` does not.
+- The `fsubs` rounding model is settled: the instruction rounds only the **result** to single,
+  the operand doubles are not pre-rounded, which is exactly what `platform::fsubs` implements
+  (`(a - b) as f32`). The earlier `audio/ax.rs` `fn_801a3290` rationale ("the position collapses
+  to 0") is therefore withdrawn; that body's exact-f64 difference stands, and so do the
+  `2^52`-bias conversions in `engine/dsys.rs` and `stage`.
+
+
+### Batches 66-73 (same day): audio voices, enemy traits, fog, objects, engine, runtime
+
+- `runtime/os.rs` `fn_8025fad0`: `0x8025FAE8/FAF0 mr r27,r3 / mr r28,r4`, every store goes
+  through r27 and every read through r28; the body had `(source, destination) = (_arg0, _arg1)`,
+  inverting the size guard and copying into the source block.
+
+- `runtime/os.rs` `fn_8024b0e0`: `0x8024B0FC bl 0x8025fad0` still has r3/r4 = the two handoff
+  words; the body used `call0`.
+
+- `runtime/os.rs` `fn_8025d5b0`: `0x8025D5C4 lwz r6,0xd4(r3)` makes param 1 `this`; the body read
+  `this` from param 2, so every field probe and both virtual calls used the wrong block.
+
+- `runtime/os.rs` `fn_8024b090`: `0x8024B0B4 bl 0x802b9280` with r3 = object (the callee is
+  `li r4,0` + `b 0x802b8f70`, the pointer entry); the body used `call0`.
+
+- Noted, not patched: `runtime/os.rs` `fn_8025eeb0` omits five `mtspr` writes (IABR/DABR and SPRs
+  916-919 with 0x05070507/0x08070807) at `0x8025EEE0..0x8025EF24`; they touch SPRs only, the same
+  class as the deferred SPR bodies.
+- The `psq_l ...,1,3` **GQR3 signedness** is still unresolved and is now the widest open
+  convention: the PPC type-5 quantiser is signed 16-bit, no ELF writes GQR2-GQR7 (`mtspr` only
+  for GQR0/GQR1), and bodies disagree (`n2_d_player.rs`, `floor_gyration.rs`, `clampy.rs` widen as
+  u16; `player_base.rs` widens as s16). One lockstep run with an angle past `0x8000` settles all
+  ~17 files at once.
 
 ## Tools
 
