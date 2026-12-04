@@ -368,3 +368,667 @@ pub unsafe fn fn_80012910(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call(interface, object, 0x24)
 }
 
+// ===========================================================================
+// Lane P20 (leaf slice `l00`) - 25 four-byte leaves in `0x8000F400..0x800124A0`
+// ===========================================================================
+//
+// 25 pointer-table targets whose whole body is one `blr`
+// (`0x4E800020`). Every start was re-read from `work/dol/main.elf`: the
+// preceding word is `blr` or zero and the following word is zero, so the
+// extent is exactly four bytes. No argument was invented.
+
+// ---------------------------------------------------------------------------
+// 0x8000F400 - empty leaf (pointer array)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000F400`.
+/// - Address: `0x8000F400`, extent `4` bytes, the single word `blr` at
+///   `0x8000F400`; the preceding word is another `blr` (the neighbouring body's
+///   terminator) and the following word is zero.
+/// - Table: slot `5` of `0x802FE430` (word at `0x802FE444`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_8000f400() {}
+
+// ---------------------------------------------------------------------------
+// 0x80010F60 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80010F60`.
+/// - Address: `0x80010F60`, extent `4` bytes, the single word `blr` at
+///   `0x80010F60`; the preceding word is another `blr` (the neighbouring body's
+///   terminator) and the following word is zero.
+/// - Table: slot `2` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEB68`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80010f60() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011110 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011110`.
+/// - Address: `0x80011110`, extent `4` bytes, the single word `blr` at
+///   `0x80011110`; the preceding word is zero and the following word is zero.
+/// - Table: slot `6` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEB98`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011110() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011230 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011230`.
+/// - Address: `0x80011230`, extent `4` bytes, the single word `blr` at
+///   `0x80011230`; the preceding word is zero and the following word is zero.
+/// - Table: slot `14` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEBF8`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011230() {}
+
+// ---------------------------------------------------------------------------
+// 0x800113D0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800113D0`.
+/// - Address: `0x800113D0`, extent `4` bytes, the single word `blr` at
+///   `0x800113D0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `15` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEC04`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800113d0() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011460 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011460`.
+/// - Address: `0x80011460`, extent `4` bytes, the single word `blr` at
+///   `0x80011460`; the preceding word is zero and the following word is zero.
+/// - Table: slot `18` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEC28`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011460() {}
+
+// ---------------------------------------------------------------------------
+// 0x800115A0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800115A0`.
+/// - Address: `0x800115A0`, extent `4` bytes, the single word `blr` at
+///   `0x800115A0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `21` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEC4C`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800115a0() {}
+
+// ---------------------------------------------------------------------------
+// 0x800115B0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800115B0`.
+/// - Address: `0x800115B0`, extent `4` bytes, the single word `blr` at
+///   `0x800115B0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `26` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEC88`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800115b0() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011630 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011630`.
+/// - Address: `0x80011630`, extent `4` bytes, the single word `blr` at
+///   `0x80011630`; the preceding word is zero and the following word is zero.
+/// - Table: slot `24` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEC70`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011630() {}
+
+// ---------------------------------------------------------------------------
+// 0x800117A0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800117A0`.
+/// - Address: `0x800117A0`, extent `4` bytes, the single word `blr` at
+///   `0x800117A0`; the preceding word is another `blr` (the neighbouring body's
+///   terminator) and the following word is zero.
+/// - Table: slot `30` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FECB8`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800117a0() {}
+
+// ---------------------------------------------------------------------------
+// 0x800118A0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800118A0`.
+/// - Address: `0x800118A0`, extent `4` bytes, the single word `blr` at
+///   `0x800118A0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `38` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FED18`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800118a0() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011920 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011920`.
+/// - Address: `0x80011920`, extent `4` bytes, the single word `blr` at
+///   `0x80011920`; the preceding word is zero and the following word is zero.
+/// - Table: slot `36` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FED00`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011920() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011A70 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011A70`.
+/// - Address: `0x80011A70`, extent `4` bytes, the single word `blr` at
+///   `0x80011A70`; the preceding word is another `blr` (the neighbouring body's
+///   terminator) and the following word is zero.
+/// - Table: slot `42` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FED48`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011a70() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011B70 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011B70`.
+/// - Address: `0x80011B70`, extent `4` bytes, the single word `blr` at
+///   `0x80011B70`; the preceding word is zero and the following word is zero.
+/// - Table: slot `50` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEDA8`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011b70() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011BF0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011BF0`.
+/// - Address: `0x80011BF0`, extent `4` bytes, the single word `blr` at
+///   `0x80011BF0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `48` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FED90`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011bf0() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011D40 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011D40`.
+/// - Address: `0x80011D40`, extent `4` bytes, the single word `blr` at
+///   `0x80011D40`; the preceding word is another `blr` (the neighbouring body's
+///   terminator) and the following word is zero.
+/// - Table: slot `54` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEDD8`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011d40() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011E40 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011E40`.
+/// - Address: `0x80011E40`, extent `4` bytes, the single word `blr` at
+///   `0x80011E40`; the preceding word is zero and the following word is zero.
+/// - Table: slot `62` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEE38`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011e40() {}
+
+// ---------------------------------------------------------------------------
+// 0x80011EC0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80011EC0`.
+/// - Address: `0x80011EC0`, extent `4` bytes, the single word `blr` at
+///   `0x80011EC0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `60` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEE20`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80011ec0() {}
+
+// ---------------------------------------------------------------------------
+// 0x80012010 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80012010`.
+/// - Address: `0x80012010`, extent `4` bytes, the single word `blr` at
+///   `0x80012010`; the preceding word is another `blr` (the neighbouring body's
+///   terminator) and the following word is zero.
+/// - Table: slot `66` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEE68`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80012010() {}
+
+// ---------------------------------------------------------------------------
+// 0x80012110 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80012110`.
+/// - Address: `0x80012110`, extent `4` bytes, the single word `blr` at
+///   `0x80012110`; the preceding word is zero and the following word is zero.
+/// - Table: slot `74` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEEC8`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80012110() {}
+
+// ---------------------------------------------------------------------------
+// 0x800121D0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800121D0`.
+/// - Address: `0x800121D0`, extent `4` bytes, the single word `blr` at
+///   `0x800121D0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `75` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEED4`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800121d0() {}
+
+// ---------------------------------------------------------------------------
+// 0x800121E0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800121E0`.
+/// - Address: `0x800121E0`, extent `4` bytes, the single word `blr` at
+///   `0x800121E0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `80` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEF10`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800121e0() {}
+
+// ---------------------------------------------------------------------------
+// 0x800122A0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800122A0`.
+/// - Address: `0x800122A0`, extent `4` bytes, the single word `blr` at
+///   `0x800122A0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `81` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEF1C`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800122a0() {}
+
+// ---------------------------------------------------------------------------
+// 0x80012450 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80012450`.
+/// - Address: `0x80012450`, extent `4` bytes, the single word `blr` at
+///   `0x80012450`; the preceding word is another `blr` (the neighbouring body's
+///   terminator) and the following word is zero.
+/// - Table: slot `87` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEF64`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_80012450() {}
+
+// ---------------------------------------------------------------------------
+// 0x800124A0 - empty leaf (12-byte record table)
+// ---------------------------------------------------------------------------
+
+/// Empty pointer-table leaf; returns immediately without touching a register.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800124A0`.
+/// - Address: `0x800124A0`, extent `4` bytes, the single word `blr` at
+///   `0x800124A0`; the preceding word is zero and the following word is zero.
+/// - Table: slot `90` of the 12-byte record table at `0x802FEB4C` (word
+///   at `0x802FEF88`; each record is `-1`, a handler word, `0`), role unknown.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr`, the pointer word names it,
+/// and the neighbouring words are terminators or zero.
+pub unsafe fn fn_800124a0() {}

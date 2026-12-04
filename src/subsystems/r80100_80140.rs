@@ -577,7 +577,7 @@ pub unsafe fn fn_80102ca0(this: u32) -> u32 {
     if finished != 0 {
         return 1;
     }
-    if platform::call0(0x8006_A1C0) & 0xFF != 0 {
+    if platform::call1(0x8006_A1C0, 0) & 0xFF != 0 {
         let delay = platform::read_u32(this as usize + 0x08);
         if delay > 0 {
             platform::write_u32(this as usize + 0x08, delay - 1);
@@ -604,7 +604,7 @@ pub unsafe fn fn_80102ca0(this: u32) -> u32 {
         let span = platform::read_f32(this as usize + 0x10);
         platform::write_f32(this as usize + 0x14, platform::fsubs(value as f64, span as f64));
     }
-    let running = platform::call0(0x8006_A1F0) & 0xFF;
+    let running = platform::call1(0x8006_A1F0, 0) & 0xFF;
     platform::write_u8(this as usize + 0x0D, (running != 0) as u8);
     1
 }
@@ -671,7 +671,7 @@ pub unsafe fn fn_80104050(this: u32, deleting: i32) -> u32 {
 /// high - the helper, both flag tests, both argument constants and the
 /// `+0x3E` stores are literal.
 pub unsafe fn fn_80108a10(this: u32) {
-    if platform::call0(0x8010_8EF0) != 0 {
+    if platform::call1(0x8010_8EF0, this) != 0 {
         if platform::read_u8(this as usize + 0x1B) != 0 {
             platform::call2(0x8010_8670, this, 4);
             platform::write_u8(this as usize + 0x3E, 1);
@@ -712,7 +712,7 @@ pub unsafe fn fn_80108a10(this: u32) {
 /// high - the three gates, the `r13-0x5640` global (`0x8042A040`) and all five
 /// call targets are literal; the branch polarity is read from `4182`/`4082`.
 pub unsafe fn fn_80108b30(this: u32) {
-    if platform::read_u8(this as usize + 0x3E) != 0 && platform::call0(0x8010_8EF0) == 0 {
+    if platform::read_u8(this as usize + 0x3E) != 0 && platform::call1(0x8010_8EF0, this) == 0 {
         platform::call1(0x8010_8E80, this);
         platform::call1(0x8010_8D70, this);
     }
@@ -720,7 +720,7 @@ pub unsafe fn fn_80108b30(this: u32) {
         let global = platform::read_u32(0x8042_A040);
         let gate = platform::call1(0x800E_0430, global) == 0
             && (platform::read_u8(this as usize + 0x3D) == 0
-                || platform::call0(0x8010_8EF0) != 0);
+                || platform::call1(0x8010_8EF0, this) != 0);
         if gate {
             platform::call1(0x8010_83D0, this);
             platform::call1(0x8010_8420, this);

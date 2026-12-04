@@ -1835,10 +1835,10 @@ pub unsafe fn fn_800cc790(this: u32, deleting: i32) -> u32 {
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800CC810`; reached from the
-///   data word at `0x803177E8`.
+///   data word at `0x803177F8`.
 /// - Address: `0x800CC810`, extent `64` bytes, ending at the `bclr 20,0` at
 ///   `0x800CC84C`.
-/// - Table: slot `0` of `0x803177E8` (word at `0x803177E8`), a 5-word pointer
+/// - Table: slot `4` of `0x803177E8` (word at `0x803177F8`), a 5-word pointer
 ///   run; role unknown.
 /// - Observed: `cmpi cr0,3,r3,0` + `beq` skip everything for a null `this`;
 ///   `cmpi cr0,4,r4,0` + `bc 4,1` (`ble`) skip the free for a non-positive
@@ -1866,10 +1866,10 @@ pub unsafe fn fn_800cc810(this: u32, deleting: i32) -> u32 {
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800CC870`; reached from the
-///   data word at `0x80317804`.
+///   data word at `0x80317814`.
 /// - Address: `0x800CC870`, extent `104` bytes, ending at the `bclr 20,0` at
 ///   `0x800CC8D4`.
-/// - Table: slot `0` of `0x80317804` (word at `0x80317804`), a 5-word pointer
+/// - Table: slot `4` of `0x80317804` (word at `0x80317814`), a 5-word pointer
 ///   run; role unknown.
 /// - Observed: null guard; `lis r4,0x8001` / `addi r4,-1040` gives
 ///   `0x8001FBF0`, `li r5,12`, `li r6,4`, `addi r3,r3,4`; `bl 0x802DCA98`;

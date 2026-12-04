@@ -42,20 +42,301 @@
 //! the small-data-area base is recovered; encoding them now would guess an
 //! address (see `docs/GLOSSARY.md`).
 //!
+//! # Phase 1.5 staging (untabled `main.dol` starts)
+//!
+//! Slice `work/phase15/slices/s14.tsv` adds five verified data-referenced
+//! starts below (`0x8022A3C0`, `0x8022AF70`, `0x8022B020`, `0x8022B0A0`,
+//! `0x80242E20`). They have no `functions.tsv` row, so they are staged here
+//! with `# Original (untabled)` and no ledger row, `generated.rs` adapter or
+//! `#[no_mangle]` symbol. Their callbacks and the `RLAN`/`RLPA`/`RLVI`/`RLVC`
+//! tags suggest NW4R animation/layout code rather than the Bluetooth stack;
+//! they move to [`crate::ui::lyt`] once their subsystem is settled.
+//!
+//! Slice `work/phase15/slices/s15.tsv` adds fifteen verified starts in
+//! `0x80243250..0x8025A150` below (`fn_80243250` ... `fn_8025a150`). They keep
+//! their `fn_<address>` names, carry `# Original (untabled)` and get no ledger
+//! row, `generated.rs` adapter or `#[no_mangle]` symbol. See
+//! `work/phase15/lane-P15.md`.
+//!
 //! # Evidence
 //!
 //! Ghidra exports for this range live in
 //! `work/ghidra/main-gb/export/<addr>_<name>.c`; addresses are virtual
 //! addresses of the unrelocated `main.dol` (image base `0x80004000`).
-//!
-//! # Phase 1.5 staging (untabled `main.dol` starts)
-//!
-//! The bodies below are pointer-table targets in `0x80242xxx..0x8025Axxx` with
-//! no `functions.tsv` row, so they are transcribed here rather than promoted.
-//! They keep their `fn_<address>` names, carry `# Original (untabled)` and get
-//! no ledger row or generated adapter. See `work/phase15/lane-P15.md`.
 
-use crate::platform::{self, read_u32, read_u8, write_u32};
+use crate::platform::{
+    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
+};
+
+// ---------------------------------------------------------------------------
+// 0x8022A3C0 - queue one buffer slice through 0x801CAA30
+// ---------------------------------------------------------------------------
+
+/// Rounds the requested slice against the object's base/cursor words and
+/// submits it to `0x801CAA30`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022A3C0`; reached from the
+///   data word at `0x8034CCA0`.
+/// - Address: `0x8022A3C0`, extent 128 bytes, ending at the `bclr 20,0` at
+///   `0x8022A43C`.
+/// - Table: word at `0x8034CCA0` (single pointer site in slice s14), role
+///   unknown.
+/// - Observed: `base = [this+0x14]`, `cursor = [this+0x18]`; round
+///   `cursor + r5 + 31` and `base + 31` down to 32; when the first is not
+///   below the second replace `r5` with `(base - cursor + 31) & !31`; store
+///   `r6` at
+///   `+0x0C`, `r7` at `+0x10`, byte `1` at `+0x6C`; call
+///   `0x801CAA30(this+0x28, r4, r5, cursor, 0x80239ED0, [this+0x68])`;
+///   return `result != 0`.
+///
+/// # Arguments
+/// * `this` - object owning the slice state (r3).
+/// * `arg4` - first forwarded word (r4).
+/// * `arg5` - requested size before rounding (r5).
+/// * `arg6`/`arg7` - stored at `+0x0C`/`+0x10` (r6/r7).
+///
+/// # Returns
+/// `1` when `0x801CAA30` returns non-zero, else `0`.
+///
+/// # Confidence
+/// medium - every mask, offset and store is literal; the `0/-1`-style result is
+/// read as the boolean the original's zero test makes it.
+pub unsafe fn fn_8022a3c0(this: u32, arg4: u32, arg5: u32, arg6: u32, arg7: u32) -> u32 {
+    let base = read_u32(this as usize + 0x14);
+    let cursor = read_u32(this as usize + 0x18);
+    let end_rounded = cursor.wrapping_add(arg5).wrapping_add(31) & !31;
+    let base_rounded = base.wrapping_add(31) & !31;
+    let size = if end_rounded < base_rounded {
+        arg5
+    } else {
+        base.wrapping_sub(cursor).wrapping_add(31) & !31
+    };
+    write_u32(this as usize + 0x0C, arg6);
+    write_u32(this as usize + 0x10, arg7);
+    write_u8(this as usize + 0x6C, 1);
+    let result = platform::call6(
+        0x801C_AA30,
+        this.wrapping_add(0x28),
+        arg4,
+        size,
+        cursor,
+        0x8023_9ED0,
+        read_u32(this as usize + 0x68),
+    );
+    (result != 0) as u32
+}
+
+// ---------------------------------------------------------------------------
+// 0x8022AF70 - submit a callback into the +0xD8 queue
+// ---------------------------------------------------------------------------
+
+/// Resets the `+0xD8` queue, submits `(r4,r5)` through `0x801D8A60` and
+/// records the outcome at `+0x16A`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022AF70`; reached from the
+///   data words at `0x8034CD28` and `0x8034EF20`.
+/// - Address: `0x8022AF70`, extent 164 bytes, ending at the `bclr 20,0` at
+///   `0x8022B010`.
+/// - Table: words at `0x8034CD28` and `0x8034EF20` (two pointer sites in slice
+///   s14), role unknown.
+/// - Observed: store `r6` at `+0x0C`, `r7` at `+0x10`, byte `1` at `+0x16A`;
+///   `0x801D8BD0(this+0xD8,[this+0x18],0)`; then
+///   `0x801D8A60(this+0xD8,r4,r5,0x8023A9C0,this+0x1C)`; `cntlzw`/`rlwinm`
+///   turns `result == 0` into `1`; that path calls
+///   `0x80229D60(this+0x14,r5)`, the other clears `+0x16A`; returns the flag.
+///
+/// # Arguments
+/// * `this` - object owning the queue (r3).
+/// * `arg4`/`arg5` - submitted words (r4/r5).
+/// * `arg6`/`arg7` - stored at `+0x0C`/`+0x10` (r6/r7).
+///
+/// # Returns
+/// `1` when `0x801D8A60` returns zero (success), else `0`.
+///
+/// # Confidence
+/// medium - the queue offsets, both calls and the `cntlzw` zero test are
+/// literal; failure is inferred from the cleared `+0x16A` flag.
+pub unsafe fn fn_8022af70(this: u32, arg4: u32, arg5: u32, arg6: u32, arg7: u32) -> u32 {
+    write_u32(this as usize + 0x0C, arg6);
+    write_u32(this as usize + 0x10, arg7);
+    write_u8(this as usize + 0x16A, 1);
+    platform::call3(
+        0x801D_8BD0,
+        this.wrapping_add(0xD8),
+        read_u32(this as usize + 0x18),
+        0,
+    );
+    let result = platform::call5(
+        0x801D_8A60,
+        this.wrapping_add(0xD8),
+        arg4,
+        arg5,
+        0x8023_A9C0,
+        this.wrapping_add(0x1C),
+    );
+    let ok = (result == 0) as u32;
+    if ok != 0 {
+        platform::call2(0x8022_9D60, this.wrapping_add(0x14), arg5);
+    } else {
+        write_u8(this as usize + 0x16A, 0);
+    }
+    ok
+}
+
+// ---------------------------------------------------------------------------
+// 0x8022B020 - submit a raw buffer into the +0xD8 queue
+// ---------------------------------------------------------------------------
+
+/// Resets the `+0xD8` queue and submits `(r4,r5)` through `0x801D8AE0`,
+/// handing a non-negative result to `0x80229DD0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022B020`; reached from the
+///   data word at `0x8034CD2C`.
+/// - Address: `0x8022B020`, extent 124 bytes, ending at the `bclr 20,0` at
+///   `0x8022B098`.
+/// - Table: word at `0x8034CD2C` (single pointer site in slice s14), role
+///   unknown.
+/// - Observed: `0x801D8BD0(this+0xD8,[this+0x18],0)`; `r31 = result =
+///   0x801D8AE0(this+0xD8,r4,r5)`; a signed `bge` on `r31` calls
+///   `0x80229DD0(this+0x14,r31)`; the epilogue returns `r31`.
+///
+/// # Arguments
+/// * `this` - object owning the queue (r3).
+/// * `arg4`/`arg5` - submitted words (r4/r5).
+///
+/// # Returns
+/// `0x801D8AE0`'s result (an error code or byte count).
+///
+/// # Confidence
+/// high - the queue offsets, both calls and the signed test are literal.
+pub unsafe fn fn_8022b020(this: u32, arg4: u32, arg5: u32) -> u32 {
+    platform::call3(
+        0x801D_8BD0,
+        this.wrapping_add(0xD8),
+        read_u32(this as usize + 0x18),
+        0,
+    );
+    let result = platform::call3(0x801D_8AE0, this.wrapping_add(0xD8), arg4, arg5);
+    if (result as i32) >= 0 {
+        platform::call2(0x8022_9DD0, this.wrapping_add(0x14), result);
+    }
+    result
+}
+
+// ---------------------------------------------------------------------------
+// 0x8022B0A0 - submit a callback through 0x801D8B50
+// ---------------------------------------------------------------------------
+
+/// Resets the `+0xD8` queue, submits `(r4,r5)` through `0x801D8B50` and
+/// reports the opposite of `0x8022AF70`'s convention.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022B0A0`; reached from the
+///   data word at `0x8034CD30`.
+/// - Address: `0x8022B0A0`, extent 168 bytes, ending at the `bclr 20,0` at
+///   `0x8022B144`.
+/// - Table: word at `0x8034CD30` (single pointer site in slice s14), role
+///   unknown.
+/// - Observed: store `r6` at `+0x0C`, `r7` at `+0x10`, byte `1` at `+0x16A`;
+///   `0x801D8BD0(this+0xD8,[this+0x18],0)`; then
+///   `0x801D8B50(this+0xD8,r4,r5,0x8023A9C0,this+0x1C)`; a non-zero result
+///   calls `0x80229DD0(this+0x14,r5)`, the zero path clears `+0x16A`; the
+///   epilogue returns `result == 0`.
+///
+/// # Arguments
+/// * `this` - object owning the queue (r3).
+/// * `arg4`/`arg5` - submitted words (r4/r5).
+/// * `arg6`/`arg7` - stored at `+0x0C`/`+0x10` (r6/r7).
+///
+/// # Returns
+/// `1` when `0x801D8B50` returns zero, else `0`.
+///
+/// # Confidence
+/// medium - the queue offsets, both calls and the `cntlzw` test are literal;
+/// the two status conventions are inferred from the cleared `+0x16A` flag.
+pub unsafe fn fn_8022b0a0(this: u32, arg4: u32, arg5: u32, arg6: u32, arg7: u32) -> u32 {
+    write_u32(this as usize + 0x0C, arg6);
+    write_u32(this as usize + 0x10, arg7);
+    write_u8(this as usize + 0x16A, 1);
+    platform::call3(
+        0x801D_8BD0,
+        this.wrapping_add(0xD8),
+        read_u32(this as usize + 0x18),
+        0,
+    );
+    let result = platform::call5(
+        0x801D_8B50,
+        this.wrapping_add(0xD8),
+        arg4,
+        arg5,
+        0x8023_A9C0,
+        this.wrapping_add(0x1C),
+    );
+    if result != 0 {
+        platform::call2(0x8022_9DD0, this.wrapping_add(0x14), arg5);
+    } else {
+        write_u8(this as usize + 0x16A, 0);
+    }
+    (result == 0) as u32
+}
+
+// ---------------------------------------------------------------------------
+// 0x80242E20 - advance one float state and change the actor state
+// ---------------------------------------------------------------------------
+
+/// Advances `+0x18` by `[+0x1C] * 1.0`, calls the `+0x28` function with three
+/// floats and enters state 8.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80242E20`; reached from the
+///   data word at `0x8034E1C4`.
+/// - Address: `0x80242E20`, extent 132 bytes, ending at the `bclr 20,0` at
+///   `0x80242EA0`.
+/// - Table: word at `0x8034E1C4` (single pointer site in slice s14), role
+///   unknown.
+/// - Observed: `f0 = 0.0` (`r2-0x4A90`); `f1 = [+0x1C]`; `fcmpu` returns
+///   when they are equal; `f3 = [+0x18] + [+0x1C] * 1.0` (`r13-0x5C78`);
+///   `r12 = [+0x28]`; `f1 = [+0x20]`, `f2 = [+0x24]`; `bcctr` with `r3 = this`
+///   and the three floats; store the returned `f1` at `+0x18`; then call
+///   virtual slot `+0x0C` with `r4 = 8`, `r5 = 0`, `r6 = 0`.
+///
+/// # Arguments
+/// * `this` - object whose float state advances (r3).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - both constants, the three float arguments and the state change are
+/// literal; the meaning of the `+0x28` callback and of state 8 is inferred.
+pub unsafe fn fn_80242e20(this: u32) {
+    if read_f32(this as usize + 0x1C) == 0.0 {
+        return;
+    }
+    let rate = read_f32(this as usize + 0x1C);
+    let sum = read_f32(this as usize + 0x18) + rate * 1.0;
+    let method = read_u32(this as usize + 0x28);
+    let f1 = read_f32(this as usize + 0x20);
+    let f2 = read_f32(this as usize + 0x24);
+    let result =
+        platform::guest_fn!(method as usize, fn(u32, f32, f32, f32) -> f32)(this, f1, f2, sum);
+    write_f32(this as usize + 0x18, result);
+    let vtable = read_u32(this as usize);
+    let slot = read_u32(vtable as usize + 0x0C);
+    platform::call4(slot as usize, this, 8, 0, 0);
+}
+//
+// # Phase 1.5 staging (untabled `main.dol` starts), continued
+//
+// The bodies below are pointer-table targets in `0x80242xxx..0x802678xx` with
+// no `functions.tsv` row, so they are transcribed here rather than promoted.
+// They keep their `fn_<address>` names, carry `# Original (untabled)` and get
+// no ledger row, `generated.rs` adapter or `#[no_mangle]` symbol. Lane P15
+// wrote the `0x80242xxx..0x8025Axxx` slice (see `work/phase15/lane-P15.md`);
+// the `0x8025A1E0..0x80267890` bodies belong to a sibling lane.
 
 // Lane P15 (s15, `0x80242xxx..0x8025Axxx`) note: these definitions were found
 // by wave 226 as function starts with no `functions.tsv` row. They never get a
@@ -514,15 +795,15 @@ pub unsafe fn fn_8025a150(this: usize, value: u32) {
         index = index.wrapping_add(1);
     }
 }
-//!
-//! # Phase 1.5 staging (untabled `main.dol` starts)
-//!
-//! The bodies below are pointer-table targets with no `functions.tsv` row, so
-//! they are transcribed here rather than promoted. They keep their
-//! `# Original (untabled)` block, their `fn_<address>` names and no ledger row,
-//! `generated.rs` adapter or `#[no_mangle]` symbol.
-
-use crate::platform::{self, read_u16, read_u32, write_u16, write_u32};
+// ---------------------------------------------------------------------------
+// Phase 1.5 lane P16 - slice s16 (0x8025A1E0..0x80267890)
+//
+// These bodies are pointer-table targets with no functions.tsv row, so they
+// are transcribed here rather than promoted. They keep their
+// `# Original (untabled)` block, their `fn_<address>` names and no ledger row,
+// `generated.rs` adapter or `#[no_mangle]` symbol. Lane P15 owns the
+// 0x80242xxx..0x8025Axxx slice above.
+// ---------------------------------------------------------------------------
 
 /// Runs the `+0x0C` virtual method of every element in the `+0x08` array with
 /// `(7, 0, context)`.
