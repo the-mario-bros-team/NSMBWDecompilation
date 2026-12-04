@@ -5797,9 +5797,9 @@ pub unsafe fn res_palette_table_copy(context: usize, dst: usize) {
         }
         bits >>= 4;
         src_words += 0x14;
-        src_bytes += 0x0D;
+        src_bytes += 0x34;
         dst_words += 0x14;
-        dst_bytes += 0x0D;
+        dst_bytes += 0x34;
     }
 }
 /// Sets or clears one material's texture matrix.
