@@ -7168,6 +7168,7 @@ pub unsafe fn fn_800ff230(this: u32, mode: u32, out: u32, model: u32) {
         platform::call2(0x8024_1BE0, out, transform.as_ptr() as u32);
     }
 
+    let holder = platform::read_u32(base + 0x04) as usize;
     if platform::read_u32(holder + 0x164) & 0x0000_0020 != 0 && mode == 1 {
         platform::call3(
             0x800F_F180,
