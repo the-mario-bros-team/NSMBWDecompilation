@@ -1,0 +1,47 @@
+# Phase 1.5 — untabled `main.dol` transcription
+
+Wave 226 found **2,457** function starts in `main.dol` with no `functions.tsv`
+row. 259 already have a body; the rest are Phase 1.5. This directory is the
+reproducible inventory for finishing them.
+
+## Inventory
+
+Rather than trust the frozen 2,457 count (waves 228–238 added 259 bodies), the
+inventory is re-derived from the shipped image:
+
+- `scan.mjs` walks every data word in `work/dol/main.elf`, keeps pointers into
+  an executable segment, and drops addresses that are in
+  `ledger/functions.csv`, have an `fn_<addr>` definition, or already carry
+  `# Original (untabled)`.
+- It finds **3,409** candidate bodyless targets; **560** have a standard
+  `stwu r1` / `mflr r0` prologue and the preceding word is a terminator, `nop`
+  or zero (the transcription pool). **348** are `blr` leaf stubs.
+- `candidates-stwu.tsv` / `candidates-leaf.tsv` are those lists
+  (`address`, `word0`, `pointers`, `first_sites`).
+- `pick.mjs <table> <slots>` lists bodyless targets in one vtable/pointer table;
+  `locate.mjs` expands a pointer site to its run base and looks for an owner
+  file in `src`.
+- `BRIEF.md` is the lane contract: entry verification, extent rules, doc block,
+  and the address-range module table.
+
+The 560 pool is split into 20 slices of 28 (`work/phase15/slices/s00..s19` on
+the working machine); slices are disjoint, so lanes can run in parallel.
+
+## Staging
+
+Bodies go to `src/subsystems/r*.rs` (address-partitioned extraction modules,
+`docs/ORGANIZATION.md`), never to `ledger/functions.csv`, and carry
+`# Original (untabled)` with address, measured extent, pointer site and observed
+instructions. They are promoted to semantic modules once their subsystem is
+understood.
+
+## Progress
+
+- First committed batch: **14 bodies**, slice s02, `r80014_80040.rs`
+  (commit `f7f7505`).
+- Later batches are appended here and to the `RUST_PLAN.md` progress table.
+
+The runtime lockstep gate cannot be built on this host (no MSVC linker/CMake),
+so the evidence for each body is the instruction-level listing plus
+`cargo check --lib` and the static gate tools. A build host must run
+`scripts/rust-gate.ps1` before these count as runtime-verified.
