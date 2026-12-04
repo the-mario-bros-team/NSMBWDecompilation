@@ -6297,7 +6297,7 @@ pub unsafe fn fn_8024ebd0(
 /// - Address: `0x8024F1A0`, extent 780 bytes, ending at the `bclr 20,0` at
 ///   `0x8024F4A8`; the word after it is zero.
 /// - Table: none - no data word points at `0x8024F1A0` (deferred2 pool).
-/// - Observed: `r6 = [[object]] + 0x4C`; the word at `r6 + [r6+0x24] +
+/// - Observed: `r6 = [object] + 0x4C`; the word at `r6 + [r6+0x24] +
 ///   index*4 + 4` is read. When it is negative the vector is
 ///   `[matrix+index*0x30+4]`/`[+0x14]`/`0.0`; otherwise `0x8023B2A0`
 ///   (`ResMdl::GetResNode`) resolves the node, its `+0x5C` offset is added, and
@@ -6337,7 +6337,7 @@ pub unsafe fn fn_8024f1a0(
     let entry = table + read_u32(table + 0x24) as usize + index as usize * 4;
     let node_index = read_u32(entry + 4) as i32;
     let vector = if node_index < 0 {
-        let base = matrix as usize + index as usize * 0x30;
+        let base = matrix.wrapping_add(index.wrapping_mul(0x30)) as usize;
         [read_f32(base + 0x04), read_f32(base + 0x14), 0.0]
     } else {
         let node = platform::call2(0x8023_B2A0, object, node_index as u32);
@@ -6356,7 +6356,7 @@ pub unsafe fn fn_8024f1a0(
         platform::call3(
             0x8024_EA30,
             vector.as_mut_ptr() as u32,
-            matrix.wrapping_add(index * 0x30),
+            matrix.wrapping_add(index.wrapping_mul(0x30)),
             matrix.wrapping_add(other.wrapping_mul(0x30)),
         );
         [vector[0], vector[1], vector[2]]

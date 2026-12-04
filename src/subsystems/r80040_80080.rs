@@ -4625,7 +4625,7 @@ pub unsafe fn fn_80043a30(this: u32, id: i8) -> u32 {
         hit = 1;
     }
 
-    let flags = |pointer: u32| read_u32(pointer as usize + 0x274);
+    let flags = |pointer: u32| unsafe { read_u32(pointer as usize + 0x274) };
     let masked = |pointer: u32| flags(pointer) & 0x15 == 0 && flags(pointer) & 0x2A == 0;
 
     match read_u32(t + 0x434) {

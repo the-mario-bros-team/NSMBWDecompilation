@@ -6068,34 +6068,27 @@ pub unsafe fn fn_80014bf0(this: u32) {
     let left = h4.wrapping_mul(2);
     let right = h6.wrapping_mul(2);
 
-    platform::guest_call::<()>(
-        0x801C_9C10,
-        &[
-            platform::GuestSlot::Word(h6),
-            platform::GuestSlot::Word(h4),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(f64::from(left)),
-            platform::GuestSlot::Float(f64::from(right)),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(1.0),
-        ],
+    let graph = platform::guest_fn!(
+        0x801C_9C10usize,
+        fn(u32, u32, f32, f32, f32, f32, f32, f32)
     );
+    graph(h6, h4, 0.0, 0.0, left as f32, right as f32, 0.0, 1.0);
     platform::call4(0x801C_9C60, 0, 0, left, right);
     platform::call2(0x801C_9D20, 0, 0);
 
     let block = platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 0x40]);
-    platform::guest_call::<()>(
-        0x801C_1350,
-        &[
-            platform::GuestSlot::Word(block.as_mut_ptr() as u32),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(1.0),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(1.0),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(1.0),
-        ],
+    let quad = platform::guest_fn!(
+        0x801C_1350usize,
+        fn(u32, f32, f32, f32, f32, f32, f32)
+    );
+    quad(
+        block.as_mut_ptr() as u32,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
     );
     platform::call2(0x801C_9840, block.as_mut_ptr() as u32, 1);
     platform::call2(
@@ -6120,17 +6113,11 @@ pub unsafe fn fn_80014bf0(this: u32) {
     platform::call5(0x801C_86C0, 7, 0, 0, 7, 0);
 
     let zero = platform::GuestLocal::at_frame(0x0C, 0u32);
-    platform::guest_call::<()>(
-        0x801C_8920,
-        &[
-            platform::GuestSlot::Word(0),
-            platform::GuestSlot::Word(zero.as_ptr() as u32),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(0.0),
-            platform::GuestSlot::Float(0.0),
-        ],
+    let scatter = platform::guest_fn!(
+        0x801C_8920usize,
+        fn(u32, u32, f32, f32, f32, f32)
     );
+    scatter(0, zero.as_ptr() as u32, 0.0, 0.0, 0.0, 0.0);
     platform::call3(0x801C_8CB0, 0, 0, 0);
     platform::call1(0x801C_5860, 0);
     platform::call1(0x801C_8F90, 1);
@@ -6185,10 +6172,10 @@ pub unsafe fn fn_80014bf0(this: u32) {
 /// the role of the selector array and of the `0x800CDC60` return is inferred
 /// from the call shapes.
 pub unsafe fn fn_80015860(this: u32) {
-    fn set_flag(pointer: u32) {
+    let set_flag = |pointer: u32| unsafe {
         let at = pointer as usize + 0xBB;
         platform::write_u8(at, platform::read_u8(at) | 1);
-    }
+    };
 
     let t = this as usize;
     let state = platform::read_u32(t + 0x1FC);
