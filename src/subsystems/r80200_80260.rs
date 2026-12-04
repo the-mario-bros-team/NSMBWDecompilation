@@ -6045,8 +6045,9 @@ pub unsafe fn fn_8024c018() {}
 // `blr` words: seventeen are the fall-through return of a switch ladder or a
 // loop, five are dead slots a `b` jumps over by four bytes, two are the
 // default arm of a jump-table dispatcher, and one is the second adjacent
-// `blr` of a frame epilogue. The two `stwu` candidates are real starts but
-// are not settled here: `0x801AD8A0` is the 764-byte MetroTRK exception
+// `blr` of a frame epilogue; the remaining one is recorded below. The two
+// `stwu` candidates are real starts but are not settled here: `0x801AD8A0`
+// is the 764-byte MetroTRK exception
 // reporter, and `0x801D9960` is already transcribed as the body of
 // `fn_801D9950` in `src/runtime/dvd.rs`. Full reasons are in
 // `work/phase15/lane-P108.md`. The one slot that sits between a neighbouring
