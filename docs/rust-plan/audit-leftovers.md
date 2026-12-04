@@ -948,3 +948,110 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
 
 - The lockstep checker does not compare writes to the GX FIFO (0xCC008000); review FIFO-writing bodies
   against their listing.
+
+## 2026-12-03 second audit wave (DeepSeek, unheld folders)
+
+Ten parallel lanes over the folders no other AI held (`world_map/`, `ui/`,
+`resource/`, `game/` except `player.rs`, `menus/`, `hud/`, `framework/`,
+`game_data/`, `scenes/`, `render/`). Every fix below was decoded from the
+shipped PowerPC; the runtime lockstep gate cannot be built on this host (no
+MSVC linker or CMake), so `cargo check --lib` (0 errors, 24 warnings) plus the
+listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
+
+### Lane A: world_map/player.rs, sub_player.rs (39 bodies, 5 fixed)
+
+- `0x807986B0`, `0x807987E0`: `+0x2B4` is the `s16` at `0x8031D454`
+  (`0x807986CC lha`, `0x8079880C lha`), stored with `stw`; the body read a
+  `u32` and lost the sign.
+- `0x80780E20`: `r29` is `0x807CF608` (`0x80780E44/48`), so the two scale arms
+  are the constants: level present stores `+0x1C8(r29)` = `0x807CF7D0` (0.95)
+  at `0x80780E94/98`, absent stores `+0x94(r29)` = `0x807CF69C` (1.0) at
+  `0x80780EA0/A4`; the body had them the other way round.
+- `0x807816B0`: the listing divides before scaling - `(angle_rate*index)/
+  (count-1)` at `0x80781724/3C`, then `*32767` (`0x80781754`), then `/180`
+  (`0x80781764`); the body multiplied by 32767 first.
+- `0x80798F10`: returns the index (`0x807991E0 mr r3,r31`; the index was saved
+  at `0x80798F48`), not the pose word.
+
+### Lane B: killer_bullet/map/island/killer/multi_course_select (36 bodies, 5 fixed)
+
+- `0x80768590`: the overlap probe `0x80768680` is called unconditionally
+  (`0x8076863C bl`) and only its result is discarded while carrying; the body
+  skipped the call.
+- `0x80772AD0`: the half-span in the second arm is the signed floor
+  `(span + sign) >> 1` (`0x80772B88 rlwinm ...,1,31,31` extracts the sign,
+  `0x80772B8C add`, `0x80772B90 srawi`), not an unsigned `span / 2`.
+- `0x8062D120`: the pane table `0x807C7AE0` is indexed by the selector word
+  (`0x8062D168 lwzx r0,r31,r0`, `r0 = selector << 2` from `0x8062D160`), not
+  by the loop counter.
+- `0x806306C0`: the else arm forwards the `0x807C7BF0` table word in `r4`
+  (`0x806306FC lwzx`, call at `0x8063076C`), not the course index.
+- `0x80630E60`: the record is at `r1+8` (`0x80630E84 addi r3,r1,8`) and word 3
+  (`r1+0x14`) is never written; the body zero-filled it.
+
+### Lane C: world_map course/select/koopa ship (63 bodies, 5 fixed)
+
+- `0x807702A0`, `0x807706B0`, `0x80770840`: `0x80816C64`, `0x80816C88` are
+  `s16` table halfwords read with `lha` (`0x807703EC`, `0x80770404`,
+  `0x80770728`, `0x807708C0`); the body read words, turning 90 into 5,898,240
+  and 30 into `0x001E0000`.
+- `0x80788090`: the part table stores the word's low byte (`0x807881A0 lwz`,
+  `0x807881A8 stb`); the body read the big-endian high byte.
+- `0x807B9E40`: `0x8042A254` is cleared with `stw` (`0x807B9E90`), not one byte.
+
+### Lane E: ui/lyt.rs (35 bodies, 10 fixed)
+
+- `0x8017F450`: the 16-byte copy at `0x8017F4A8` is `memcpy` (`0x80004364`),
+  not `strncpy` (`0x802E19F8`).
+- `0x80189B50`, `0x80189BC0`, `0x80189C30`, `0x80189A80`, `0x8018BCA0`,
+  `0x8018E660`: the font-metric virtual results are the signed `xoris 0x8000`
+  + `2^52 + 2^31` conversion (`0x80189B78`, `0x80189BE8/F8`,
+  `0x80189C58/68`, `0x80189AC8`, `0x80189B00`, `0x8018BCE8`,
+  `0x8018E6A8/B8`); the body divided unsigned.
+- `0x80193740`: product order is `(minute*second)*percent`
+  (`0x801937CC fmuls f1,f1,f0` then `0x801937DC fmuls f1,f0,f1`); the body
+  grouped percent first.
+- `0x801938C0`: `0x8019392C rlwinm r0,r0,0,15,13` clears bit 14; the body
+  cleared bit 17.
+- `0x80193FF0`: command `+0x14` is `stfs` (`0x80194180`); the body stored the
+  numeric cast.
+
+### Lane F: ui/menu.rs, ui/hud.rs (34 bodies, 8 fixed)
+
+- `0x80170980`: `fdivs` at `0x801709C0` keeps the scale in single; the body
+  divided in `f64`.
+- `0x80173620`: `0x801DFB40`'s result is masked to a byte
+  (`0x801737B0 rlwinm ...,24,31`) before `< 0x56`.
+- `0x80174CC0`: the listing computes `A*(B*curve)` (`0x80174D1C/20`).
+- `0x8017D520`: the final sum is low-value, high-value, low-slope, high-slope
+  (`0x8017D6C8..D0`); the body had the reverse order.
+- `0x8017E380`: the base constructor gets `this` (`0x8017E394 bl` with
+  `r3 = this`), so `call1`, not `call0`.
+- `0x80173880`: the record base is `[this+0x20]` (`0x801738AC`), not
+  `[this+8]`.
+- `0x80172840`: the chain descriptor is `0x80377FD8` (`0x80172854/64/98`).
+- `0x8001CBF0`: the singleton is `SDA_BASE - 0x5940` (`0x8001CC04`), not
+  `-0x59EC`, and the slot `+0x1C` call keeps `r4 = 0x80352670`
+  (`0x8001CC44/60`), so it needs `call2`.
+
+### Lane K: menus (53 bodies, 5 fixed)
+
+- `0x8010DC80`: `lwzu r12,0x5C(r3)` (`0x8010DD24`) leaves `r3 = owner+0x5C`
+  for the slot `+0x28` call; also `previous > 3` (`0x8010DD10`) skips only the
+  four-word `+0xB8E` test, not the following checks.
+- `0x80615E80`: the loop bound is `cmpli`/`bgtlr` (`0x80615EE0`), so the
+  compare is unsigned.
+- `0x80603860`: `0x8042A480` is dereferenced twice (`0x806038E0/E8`,
+  `0x806038F0`).
+- `0x806258D0`: `0x800CE210`'s result is masked to a byte
+  (`0x80625920 rlwinm rc ...,0,24,31`).
+- `0x80625AC0`: the effect block is 16 words at `r1+8`: words 0-2 are the
+  `+0x90`/`+0xA0`/`0x807C6F80` singles, word 3 is untouched, words 4-15 copy
+  `widget+0x84..0xB0`.
+
+### Lane L: hud, framework, game_data (51 bodies, 2 fixed)
+
+- `0x8060EA50`: record word 2 is the `lfs` value at `0x807C69F4`
+  (`0x8060EA60 lfs`, `0x8060EAF0 stfs`), not its address.
+- `0x800B6250`: `0x800B6274 rlwinm r0,r0,3,31,31` extracts bit 28 of
+  `state+0x64`; the body used bit 29.
