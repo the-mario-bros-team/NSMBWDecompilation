@@ -20062,7 +20062,10 @@ pub unsafe fn fn_8004ffa0(this: usize) {
                 (pz + shift[2]) - anchor[2],
             ]);
             let distance = call_u32_f32(W102_FUN_801C14C0, probe.as_ptr() as u32);
-            if distance <= 1.0 || !found {
+            // observed 0x80050148/0x80050154: `bc 12,2` leaves the body when
+            // `!(distance <= 1.0)` (the `cror 2,0,2` + `rlwinm ..,3,31,31`
+            // pair inverts the `fcmpo`, so NaN also leaves).
+            if !(distance <= 1.0) || !found {
                 return;
             }
 
