@@ -31037,7 +31037,7 @@ pub unsafe fn fn_802c4700(object: usize, mode: u32) {
         let slot = platform::read_u32(owner + 0x0C) as usize;
         call_void_f64_f64_u32(slot, ratio_h as f64, ratio_w as f64, (sp + 0x60) as u32);
 
-        let node = platform::call3(FN_802D3700_B, width & 0xFFFF, height & 0xFFFF, 6) as usize;
+        let node = platform::call3(FN_802D3700_B, height & 0xFFFF, width & 0xFFFF, 6) as usize;
         platform::write_u8(node + 0x18, platform::read_u8(node + 0x18) | 0x08);
         platform::write_u32(
             node + 0x24,
@@ -31138,7 +31138,7 @@ pub unsafe fn fn_802c4700(object: usize, mode: u32) {
             let row_byte = platform::read_u8(object + index + 0x1E);
             let value = platform::read_f32(object + 0x24)
                 + corner * half
-                + (corner * half) * half;
+                + (zero * corner) * half;
             let inside = if index == 0 {
                 platform::read_f32(render + 0x18) <= value
             } else {
@@ -31626,7 +31626,7 @@ pub unsafe fn fn_802c05e0(
             }
             6 => {
                 let delta = t - 1.0;
-                1.0 + (delta * delta) * (-delta) * delta
+                1.0 + delta * (delta * ((-delta) * delta))
             }
             _ => t,
         };
@@ -32027,7 +32027,7 @@ pub unsafe fn fn_802c4d80(record: usize) {
     let target = platform::read_u32(G_SCREEN_SIZE_47B0_C) as usize;
     platform::call2(FN_801C74C0_105, (record + 0x3C) as u32, 1);
 
-    let mut triple = crate::platform::GuestLocal::new( [0u8; 12]);
+    let mut triple = crate::platform::GuestLocal::new([0f32; 12]);
     call_f64x3_ptr_c(
         FN_801C0C60_C,
         platform::read_f32(record + 0x74) as f64,
@@ -32035,13 +32035,17 @@ pub unsafe fn fn_802c4d80(record: usize) {
         platform::read_f32(SDA2_C_ONE_3D40) as f64,
         triple.as_mut_ptr() as u32,
     );
+    // observed: the two patches at 0x802C4DF8/0x802C4E10 overwrite the
+    // quad's third and seventh floats before 0x801C9A80 packs all twelve.
+    triple[3] = platform::read_f32(record + 0x5C);
+    triple[7] = platform::read_f32(record + 0x60);
 
     let texture = platform::read_u32(record + 0x88) as usize;
     let limit_x = (platform::read_f32(target + 0x08) as i32 as u32 & 0xFFFF) as f32;
     let limit_y = (platform::read_f32(target + 0x0C) as i32 as u32 & 0xFFFF) as f32;
 
-    // The frame zeroes five words; only the five floats are passed on.
-    let mut quad = crate::platform::GuestLocal::new( [0f32; 5]);
+    // The frame zeroes six words; 0x801C7E00 reads all six floats.
+    let mut quad = crate::platform::GuestLocal::new([0f32; 6]);
     quad[0] = platform::read_f32(record + 0x64)
         * (platform::read_u16(texture + 0x04) as f32 / limit_x);
     quad[4] = platform::read_f32(record + 0x68)
@@ -36714,6 +36718,21 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
 
     let mut offset = 0usize;
     let mut record = 0u32;
+    // observed: a separate pass at 0x802C89AC..0x802C89F0 clears bit 0 of
+    // `+0x68` on every selected record before the apply pass tests it.
+    let mut clear_offset = 0usize;
+    let mut clear_record = 0u32;
+    while clear_record < record_limit {
+        let index = if lookup != 0 {
+            platform::read_u16(lookup as usize + clear_offset + 0x3C) as u32
+        } else {
+            clear_record
+        };
+        let entry = platform::read_u32(this + 0x08) as usize + index as usize * 0xA4;
+        platform::write_u16(entry + 0x68, platform::read_u16(entry + 0x68) & 0xFFFE);
+        clear_offset += 2;
+        clear_record += 1;
+    }
     while record < record_limit {
         let index = if lookup != 0 {
             platform::read_u16(lookup as usize + offset + 0x3C) as u32
@@ -39936,8 +39955,6 @@ const SDA2_3C3C_B: usize = SDA2_BASE - 0x3C3C;
 const SDA2_3BE0_B: usize = SDA2_BASE - 0x3BE0;
 /// `r2 - 0x3BEC`: half-extent used when the mode byte is `2`.
 const SDA2_3BEC_B: usize = SDA2_BASE - 0x3BEC;
-/// `r2 - 0x3C10`: half-extent used by the last-cell quad.
-const SDA2_3C10_B: usize = SDA2_BASE - 0x3C10;
 /// `r2 - 0x3C20`: the `0.0` float used as pad and as the default half-extent.
 const SDA2_3C20_B: usize = SDA2_BASE - 0x3C20;
 
@@ -40413,7 +40430,7 @@ pub unsafe fn fn_802cc730(this: usize, entry: usize) {
         } else {
             platform::read_f32(SDA2_3C20_B)
         };
-        let edge = platform::read_f32(SDA2_3C10_B);
+        let edge = platform::read_f32(SDA2_F32_3BF0_A);
         platform::call3(FN_801C5570_B, 0x80, 0, 4);
 
         platform::write_u8(GX_FIFO_D, 0);
@@ -43697,7 +43714,7 @@ pub unsafe fn fn_802ce410(
     }
     let mut cursor: i32 = 0;
     let mut index: u32 = 0;
-    let count = platform::call1(FN_802CDED0_221E, 0) & 0x0000_FFFF;
+    let count = platform::call1(FN_802CDED0_221E, manager as u32) & 0x0000_FFFF;
     loop {
         if (index & 0xFFFF) >= count {
             break;
