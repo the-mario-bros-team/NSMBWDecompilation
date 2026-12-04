@@ -2102,8 +2102,10 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
     let left = (unit * ((int_to_double(platform::read_u32(crate::platform::rel(0x80C6_111C)), bias) as f32) / unit)
         * scale_x) as i32;
     platform::write_i32(this + 0x72C, left);
+    // observed 0x80C21E78 `fmuls f0,f0,f2` where f2 = `lfs r2,0xDC(r23)` (scale.x);
+    // the +0x734 word below uses f1 = `lfs r1,0xE0(r23)` (scale.y).
     let right = (unit * ((int_to_double(platform::read_u32(crate::platform::rel(0x80C6_1120)), bias) as f32) / unit)
-        * scale_y) as i32;
+        * scale_x) as i32;
     platform::write_i32(this + 0x730, right);
     let front = (unit * ((int_to_double(platform::read_u32(crate::platform::rel(0x80C6_1124)), bias) as f32) / unit)
         * scale_y) as i32;

@@ -1607,16 +1607,19 @@ pub unsafe fn fn_801121b0(
     let saved_x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
     let saved_y = crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits();
     let saved_z = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
-    // observed: the export widens the two `char` arguments with `<< 0xC`.
+    // observed 0x801121C4/0x801121CC and 0x801121D0/0x801121E4: `neg` runs on the
+    // 32-bit argument before `extsb`, so the byte 0x80 negates to itself.
+    let neg_dx = (dx.wrapping_neg() as i8 as i32) << 12;
+    let neg_dz = (dz.wrapping_neg() as i8 as i32) << 12;
     let dx = (dx as i8 as i32) << 12;
     let dz = (dz as i8 as i32) << 12;
-    platform::write_u32(actor + 0x760, (-dx) as u32);
+    platform::write_u32(actor + 0x760, neg_dx as u32);
     platform::write_u32(actor + 0x764, dx as u32);
     platform::write_u32(actor + 0x768, dz as u32);
-    platform::write_u32(actor + 0x770, (-dx) as u32);
+    platform::write_u32(actor + 0x770, neg_dx as u32);
     platform::write_u32(actor + 0x774, dx as u32);
-    platform::write_u32(actor + 0x778, (-dz) as u32);
-    platform::write_u32(actor + 0x780, (-dz) as u32);
+    platform::write_u32(actor + 0x778, neg_dz as u32);
+    platform::write_u32(actor + 0x780, neg_dz as u32);
     platform::write_u32(actor + 0x784, dz as u32);
     platform::write_u32(actor + 0x788, dx as u32);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(position)));

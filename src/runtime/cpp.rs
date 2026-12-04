@@ -1435,7 +1435,9 @@ pub unsafe fn fn_802dd3c4(block: usize) {
         // stores it (the new arena low).
         let arena_lo = platform::call2(0x801A_BDF0, aligned_arena, size & !0x1F);
         platform::call1(0x801A_BD70, arena_lo);
-        platform::call1(0x801A_BF10, aligned_arena);
+        // observed 0x802DD438 `rlwinm r30,r31,0,0,26` overwrites r30 with
+        // `size & !0x1F`, and 0x802DD44C `mr r3,r30` feeds the second 0x801ABF10.
+        platform::call1(0x801A_BF10, size & !0x1F);
     }
     // observed 0x802DD454..0x802DD45C: reload the id, then release the block.
     platform::call2(0x801A_BCF0, platform::read_u32(DEFAULT_HEAP_ID), block as u32);
@@ -2556,10 +2558,10 @@ pub fn fn_802df42c(value: f64) -> u32 {
 ///
 /// # Confidence
 /// medium - `r2` is SDA2 base per architecture; absolute value not reconstructed.
-pub unsafe fn fn_802d0800() -> i32 {
-    // observed: return unaff_r2 + -0x3b58
-    // unknown: resolved via r2; no stable global symbol recovered
-    0 // placeholder - will be resolved properly; keep structure
+pub unsafe fn fn_802d0800() -> usize {
+    // observed 0x802D0800 `addi r3,r2,-15192` + `bclr`: an address computation
+    // (the siblings 0x802D0810/0x802D0820 are the same shape).
+    SDA2_BASE - 0x3B58
 }
 
 // ---------------------------------------------------------------------------
@@ -2582,12 +2584,16 @@ pub unsafe fn fn_802d0800() -> i32 {
 /// medium
 pub unsafe fn fn_802d0830(param_1: usize) -> usize {
     // observed: FUN_802ce740(); read r2-0x3e3c, r2-0x3b18; set vtable/DAT_803504c0 at +0x28, store +0x2c,+0x30, zero +0x34, set +0x38=1
-    platform::call0(0x802C_E740);
+    // observed 0x802D0844 `bl 0x802ce740` with r3 still param_1 (the callee stores
+    // `r4` at `+0x28(r3)` and reads `+0`/`+0xC`), so the constructor takes `this`.
+    platform::call1(0x802C_E740, param_1 as u32);
     // r2-relative reads - unknown globals
     platform::write_u32(param_1 + 0x28, 0x8035_04C0); // inferred vtable/data pointer
     // unknown values from r2
-    platform::write_u32(param_1 + 0x2c, 0);
-    platform::write_u32(param_1 + 0x30, 0);
+    // observed 0x802D0848 `lwz r5,-0x3E3C(r2)` (0xFFFFFFFF) and 0x802D0850
+    // `lfs f0,-0x3B18(r2)` (1.0), stored with `stw` / `stfs`.
+    platform::write_u32(param_1 + 0x2c, platform::read_u32(SDA2_BASE - 0x3E3C));
+    platform::write_f32(param_1 + 0x30, platform::read_f32(SDA2_BASE - 0x3B18));
     platform::write_u32(param_1 + 0x34, 0);
     platform::write_u32(param_1 + 0x38, 1);
     param_1
@@ -2835,7 +2841,9 @@ pub unsafe fn fn_802d1aa0(selector: u32) {
 /// medium
 pub unsafe fn fn_802d1b50() {
     let u_var1 = call0_ret(0x801D_D1D0) as u32;
-    platform::in_frame(0x802D_1AA0, || fn_802d1aa0((-(((u_var1 & 0xff) as i32) >> 0x1f)) as u32));
+    // observed 0x802D1B60..6C: `rlwinm 0,24,31` / `neg` / `or` / `rlwinm 1,31,31` is
+    // the `(x | -x) != 0` fold over the low byte, not its sign bit.
+    platform::in_frame(0x802D_1AA0, || fn_802d1aa0(((u_var1 & 0xff) != 0) as u32));
 }
 
 // ---------------------------------------------------------------------------
@@ -2942,8 +2950,23 @@ unsafe fn call_f32x2_u32x3(addr: usize, a: f32, b: f32, c: u32, d: u32, e: u32) 
 /// # Confidence
 /// medium
 pub unsafe fn fn_802d1da0() {
-    // observed reads r2-0x3ae8, writes to many globals including DAT_80424850 etc
-    // unknown: absolute addresses not all recovered
+    // observed 0x802D1DA0..0x802D1E14: clear low 2 bits of r13-0x5B00, write -1 to
+    // r13-0x5AFC and 0 to r13-0x4750; zero four words of 0x80424820 and copy the
+    // float at r2-0x3AE8 into its twelve `+0x30..+0x5C` slots.
+    const TABLE: usize = 0x8042_4820;
+    let fill = platform::read_f32(SDA2_BASE - 0x3AE8);
+    let gate = platform::read_u32(SDA1_BASE - 0x5B00) & 0xFFFF_FFFC;
+    platform::write_u32(SDA1_BASE - 0x5B00, gate);
+    platform::write_u32(SDA1_BASE - 0x5AFC, 0xFFFF_FFFF);
+    platform::write_u32(SDA1_BASE - 0x4750, 0);
+    for off in [0x08usize, 0x14, 0x20, 0x2C] {
+        platform::write_u32(TABLE + off, 0);
+    }
+    for off in [
+        0x30usize, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C,
+    ] {
+        platform::write_f32(TABLE + off, fill);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -2960,14 +2983,17 @@ pub unsafe fn fn_802d1da0() {
 /// medium
 pub unsafe fn fn_802d21f0(param_1: i32, param_2: i32) -> u32 {
     let base = 0x8042_4820usize;
-    let entry = base + (param_1 as usize) * 0xc;
-    if platform::read_u32(entry) == 0 || platform::read_u32(base + 4 + (param_1 as usize) * 0xc) != (param_2 as u32) {
+    // observed 0x802D2210 `mulli r29,r3,12` (32-bit product), 0x802D2214
+    // `lwzx r3,r30,r29` and 0x802D2230 `bl 0x802D3370` with that node in r3.
+    let off = (param_1 as u32).wrapping_mul(0xc) as usize;
+    let entry = base + off;
+    if platform::read_u32(entry) == 0 || platform::read_u32(entry + 4) != param_2 as u32 {
         return 0;
     }
-    platform::in_frame(0x802D_3370, || fn_802d3370(entry));
+    platform::in_frame(0x802D_3370, || fn_802d3370(platform::read_u32(entry) as usize));
     platform::write_u32(entry, 0);
-    platform::write_u32(base + 4 + (param_1 as usize) * 0xc, 0);
-    platform::write_u32(base + 8 + (param_1 as usize) * 0xc, 0);
+    platform::write_u32(entry + 4, 0);
+    platform::write_u32(entry + 8, 0);
     1
 }
 

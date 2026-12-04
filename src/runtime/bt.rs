@@ -20146,7 +20146,7 @@ pub unsafe fn fn_80227810(
     user_a: u32,
     user_b: u32,
 ) -> i32 {
-    let pool = platform::read_u32(SDA_IPC_POOL);
+    let pool = platform::read_u32(SDA_IPC_BLOCK_HEAP);
     let completion =
         platform::call3(IPC_ALLOC_80225EB0, pool, IPC_COMPLETION_SIZE, IPC_REQUEST_ALIGN) as usize;
     if completion == 0 {
@@ -20202,7 +20202,7 @@ pub unsafe fn fn_802278c0(
         return -0x65;
     }
 
-    let pool = platform::read_u32(SDA_IPC_POOL);
+    let pool = platform::read_u32(SDA_IPC_BLOCK_HEAP);
     let completion =
         platform::call3(IPC_ALLOC_80225EB0, pool, IPC_COMPLETION_SIZE, IPC_REQUEST_ALIGN) as usize;
     if completion == 0 {
@@ -20255,7 +20255,7 @@ pub unsafe fn fn_80227990(
         return -0x65;
     }
 
-    let pool = platform::read_u32(SDA_IPC_POOL);
+    let pool = platform::read_u32(SDA_IPC_BLOCK_HEAP);
     let completion =
         platform::call3(IPC_ALLOC_80225EB0, pool, IPC_COMPLETION_SIZE, IPC_REQUEST_ALIGN) as usize;
     if completion == 0 {
@@ -20293,7 +20293,7 @@ pub unsafe fn fn_80227990(
 /// # Confidence
 /// high - the three stores and the two calls are literal.
 pub unsafe fn fn_80227a50(id: u32, user_a: u32, user_b: u32) -> i32 {
-    let pool = platform::read_u32(SDA_IPC_POOL);
+    let pool = platform::read_u32(SDA_IPC_BLOCK_HEAP);
     let completion =
         platform::call3(IPC_ALLOC_80225EB0, pool, IPC_COMPLETION_SIZE, IPC_REQUEST_ALIGN) as usize;
     if completion == 0 {
@@ -20338,7 +20338,7 @@ pub unsafe fn fn_80227a50(id: u32, user_a: u32, user_b: u32) -> i32 {
 /// unchecked allocation is reproduced as written and looks like an original
 /// omission rather than a decompiler artifact.
 pub unsafe fn fn_80227ae0(user_a: u32, user_b: u32) -> i32 {
-    let pool = platform::read_u32(SDA_IPC_POOL);
+    let pool = platform::read_u32(SDA_IPC_BLOCK_HEAP);
     let completion =
         platform::call3(IPC_ALLOC_80225EB0, pool, IPC_COMPLETION_SIZE, IPC_REQUEST_ALIGN) as usize;
 
@@ -26256,7 +26256,7 @@ pub unsafe fn fn_802265c0(status: i32, block: usize) -> i32 {
 
     // observed: `if (param_2 != 0) FUN_802260c0(...)`.
     if block != 0 {
-        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_POOL), block as u32));
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
 
     status
@@ -30396,7 +30396,8 @@ pub unsafe fn fn_80218554(channel: usize) -> u32 {
         window,
         ((feature_byte >> 5) & 1) as u32,
     );
-    if started == 0 {
+    // observed 0x802185C0 `rlwinm. r0,r3,0,24,31`: only the low byte is tested.
+    if started & 0xff == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) != 0 {
             platform::call2(LOG_1, 0x0008_0000, S_L2CAP_NO_BUFFER_CONN_CFG);
         }

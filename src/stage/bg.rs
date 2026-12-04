@@ -3495,7 +3495,9 @@ pub unsafe fn fn_80077b40(this: usize) {
         if node != 0 {
             // observed: the fresh node is still in r3 (the constructor's `this`).
             platform::call1(W101_SUB_CTOR_A, node as u32);
-            write_u32(node, W101_VT_802FE488 as u32);
+            // observed 0x80077D20 `lis r4,0x8030` + 0x80077D28 `addi r4,r4,-7032` = 0x8030E488,
+    // stored at 0x80077D2C. `W101_VT_802FE488` (game/stage.rs, another holder) is 0x802FE488.
+    write_u32(node, 0x8030_E488u32);
             platform::call1(W101_SUB_CTOR_B, (node + 8) as u32);
             write_u32(node + 0x24, 0);
             write_u32(node, W101_VT_8030FE20 as u32);

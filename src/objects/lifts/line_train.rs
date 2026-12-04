@@ -1095,9 +1095,10 @@ pub unsafe fn fn_806ec930(this: usize) {
         platform::read_u8(this + 0x1B3) as u32,
         config.as_mut_ptr() as u32,
     );
-    let mut active = 0u32;
-    if hit == 3 && platform::read_u8(this + 0x1B0) == 0 {
-        active = 1;
+    // observed 0x806EC978/0x806EC980: `li r30,1` runs whenever `hit == 3`; the
+    // `+0x1B0` byte only gates the body below.
+    let active = (hit == 3) as u32;
+    if active != 0 && platform::read_u8(this + 0x1B0) == 0 {
         let mut position = crate::platform::GuestLocal::new( [
             platform::read_u32(this + 0x16C),
             platform::read_u32(this + 0x170),

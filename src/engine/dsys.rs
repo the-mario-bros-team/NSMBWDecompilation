@@ -7645,7 +7645,8 @@ pub unsafe fn fn_800eb6e0(
 
     let angle = platform::in_frame(0x800E_B6B0, || fn_800eb6b0(base as u32, dx.as_ptr() as usize));
     platform::write_u16(param_6, angle as u16);
-    platform::read_u8(record + 0x18) as i32
+    // observed 0x800EB8E0 `extsb r3,r0`: the returned type byte is sign-extended.
+    platform::read_u8(record + 0x18) as i8 as i32
 }
 
 // ---------------------------------------------------------------------------
@@ -10091,7 +10092,9 @@ pub unsafe fn fn_800ef570(param_1: u32, param_2: u32, param_3: i32, param_4: i32
     let value = platform::call2(FN_8025C560, record.as_mut_ptr() as u32, 0);
 
     // observed: `(char)(-(int)mode >> 24 | mode >> 24) >> 7` is the sign bit.
-    let flag = ((mode as i32) >> 31) as u32 & 1;
+    // observed 0x800EF624..634: `neg` / `or` / `srawi 31` is 0xFFFFFFFF for any
+    // non-zero mode and 0 for zero - the flag byte is 0xFF, not the sign bit.
+    let flag = if mode != 0 { 0xFF } else { 0 };
     // observed: the selector pair is `{value, flag}`; the export's third copy of
     // the flag (`local_64`) is never read.
     let mut block = crate::platform::GuestLocal::new( [value, flag]);
@@ -11095,8 +11098,9 @@ pub unsafe fn fn_800e9130(manager: u32) {
     // observed: the 0x3A00 word is loaded by psq_l I=3 and then scaled by the
     // 1/256 constant; the product is formed in double and narrowed to float,
     // exactly as the export's `(double)(float)((double)scale * angle)`.
-    let angle = (((0x3A00u32 as f32) / 256.0) as f64 * read_f32(F_LANE_PSQ_SCALE_62E8) as f64)
-        as f32;
+    // observed 0x800E91D8..0x800E91F8: the `psq_l` already yields 14848.0, and the
+    // single `fmuls` by 1/256 gives 58.0 - only one scaling.
+    let angle = (0x3A00u32 as f32) * read_f32(F_LANE_PSQ_SCALE_62E8);
     let sine = call_f64_arg_ret(FN_80237BD0, angle as f64);
     let cosine = call_f64_arg_ret(FN_80237C40, angle as f64);
     let radius = read_f32(F_LANE_RADIUS_62C8) as f64;

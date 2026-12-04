@@ -2503,7 +2503,9 @@ pub unsafe fn fn_80ae6d70(actor: usize, _unused: u32, contact: usize) -> u32 {
         platform::read_u32(0x8042_A050),
         actor as u32,
         1,
-        class_byte as u32,
+        // observed 0x80AE6E18 `extsb r6,r0` at this call only; the second use of
+        // `class_byte` is zero-extended in the listing.
+        class_byte as i8 as i32 as u32,
     );
 
     let mut effect = crate::platform::GuestLocal::new( [0u32; 2]);

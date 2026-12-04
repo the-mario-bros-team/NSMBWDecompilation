@@ -972,7 +972,10 @@ pub unsafe fn fn_800b96a0(this: usize) {
     let end_y = read_f32(source + 0x63c);
     // observed: `local_164 = *(undefined4 *)(iVar10 + 0x634);` is stored and
     // never read, so the anchor z is not tracked here.
-    let side = anchor_x <= end_x;
+    // observed 0x800B9704 `fcmpo cr0,end_x,anchor_x` / 0x800B972C `cror 2,1,2` /
+    // mfcr + 0x800B9740 `cntlzw` + 0x800B9748 `rlwinm 27,5,31`: r30 = 1 iff
+    // end_x < anchor_x. The +0x634 anchor-z word is stored and never read.
+    let side = end_x < anchor_x;
 
     // observed: the fixed `0x3A00` halfword is stored to the frame, reloaded
     // through `psq_l` (GQR3 dequantisation) and scaled by `r2-0x69DC`.

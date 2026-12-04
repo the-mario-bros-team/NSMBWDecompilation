@@ -397,12 +397,14 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
     platform::call1(W108_CALL_800826E0, record as u32);
     let scale = read_f32(W108_F_M16);
     let cell_x = (read_f32(camera + 0x8fe64) / scale) as i32;
-    let cell_z = (read_f32(camera + 0x8fe6c) / scale) as u32;
+    // observed 0x80082868 `fctiwz` + 0x80082884 `xoris r3,r3,0x8000`: a signed
+    // int32, like cell_x on the line above.
+    let cell_z = (read_f32(camera + 0x8fe6c) / scale) as i32;
     let world_x = (read_f32(scene + 0x38) + read_f32(player + 0x28)) as f64;
     let world_z = (read_f32(scene + 0x3c) + read_f32(player + 0x2c)) as f64;
     // observed: `CONCAT44(0x43300000, word ^ 0x80000000) - (2^52 + 2^31)`.
     let base_x = (scale * (cell_x as f32)) as f64;
-    let base_z = (scale * (cell_z as i32 as f32)) as f64;
+    let base_z = (scale * (cell_z as f32)) as f64;
     let mut x;
     if read_u32(G_GAME_MODE) == 0 {
         x = (((world_x - base_x) as f32) * read_f32(W108_F_1_16)) as u32;

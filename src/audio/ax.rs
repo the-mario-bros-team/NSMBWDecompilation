@@ -3277,7 +3277,9 @@ pub unsafe fn fn_8019b660(sound: u32, next_state: i32) -> u32 {
         platform::call1(FN_8019B4F0, sound);
 
         let system = read_u32(SDA_SOUND_SYSTEM) as usize;
-        let load = read_u32(system + 0xA4) as usize;
+        // observed 0x8019B6BC `lwz r12,0x0(r3)` then 0x8019B6C4 `lwz r12,0xa4(r12)`:
+        // the load dispatches through the object vtable, not a data field.
+        let load = read_u32(read_u32(system) as usize + 0xA4) as usize;
         let loaded = platform::call4(
             load,
             system as u32,
@@ -9634,7 +9636,8 @@ pub unsafe fn fn_8019dc90(sound: u32, query: u32) -> u32 {
 
     if result != 0 {
         let system = read_u32(SDA_SOUND_SYSTEM) as usize;
-        let mut record = crate::platform::GuestLocal::new( [0u32; 7]);
+        // 0x80275FD0 writes all eight words (+0..+0x1C).
+        let mut record = crate::platform::GuestLocal::new( [0u32; 8]);
         platform::call3(
             FN_80275780,
             read_u32(system + 0x100),
@@ -18293,6 +18296,21 @@ pub unsafe fn fn_801aa140() {
         }
         platform::call2(FN_801AC530, low, size);
         platform::call2(FN_801AC470, flush_end, 0x40000);
+
+        // observed 0x801AA2B4..0x801AA300: the same (store, flush) pair over
+        // `[*(0x8038E530) .. 0x801ABE80())` - the body dropped it.
+        let start = read_u32(OS_WRITEBACK_START);
+        let end = fn_801abe80();
+        if start < end {
+            let high = fn_801abe80();
+            let mut flush_end = start;
+            let size = high.wrapping_sub(start);
+            if 0x40000 < size {
+                flush_end = start.wrapping_add(size - 0x40000);
+            }
+            platform::call2(FN_801AC530, start, size);
+            platform::call2(FN_801AC470, flush_end, 0x40000);
+        }
     }
 }
 
@@ -18618,7 +18636,9 @@ pub unsafe fn fn_801abf60(mode: u32) {
 
     write_u32(
         HW_MODE_REG,
-        (read_u32(HW_MODE_REG) & 0xFFFF_FE7F) | (mode << 8),
+        // observed 0x801ABF94 `rlwinm r0,r5,0,25,23` (mask 0xFFFFFF7F) after the OR:
+        // the mode cannot set bit 24.
+        (read_u32(HW_MODE_REG) & 0xFFFF_FE7F) | ((mode << 8) & 0xFFFF_FF7F),
     );
     write_u32(HW_CONTROL_REG, read_u32(HW_CONTROL_REG) & 0x3FFF_FFFF);
 
@@ -19237,8 +19257,10 @@ pub unsafe fn fn_801afef0(state: u32, output: u32) {
             bits = 0x20;
         }
         if flags & 0x8000_0000 == 0 {
-            let high = read_u8(back as usize) as u32;
-            let low = read_u8(back as usize + 1) as u32;
+            // observed 0x801AFF58/0x801AFF5C: `add r7,r3,r9` and `lbzx r6,r3,r9` -
+            // the match stream is state-relative.
+            let high = read_u8(state.wrapping_add(back) as usize) as u32;
+            let low = read_u8(state.wrapping_add(back).wrapping_add(1) as usize) as u32;
             back = back.wrapping_add(2);
             let length_code = ((high << 8) | low) >> 12;
             let mut source = produced.wrapping_sub(((high & 0x0F) << 8) | low);
@@ -20323,7 +20345,8 @@ pub unsafe fn fn_8019ab20(holder: u32) {
         read_u32(handle as usize + 0x9C)
     };
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
-    let mut status = crate::platform::GuestLocal::new( [0u32; 2]);
+    // 0x80275FD0 writes all eight words (+0..+0x1C).
+    let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
     platform::call3(
         FN_80275780,
         owner,
@@ -22843,7 +22866,8 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
     // still take this branch.
     let record_word = record[1].to_bits();
     if (record_word as i32) < 0 {
-        let mut status = crate::platform::GuestLocal::new( [0u32; 4]);
+        // 0x80275FD0 writes all eight words (+0..+0x1C).
+        let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
         platform::call3(
             FN_80275780,
             read_u32(p + 0x100),
@@ -22893,7 +22917,8 @@ pub unsafe fn fn_80196600(param_1: u32, param_2: u32) -> u8 {
     let context = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     let context_ptr = context.as_ptr() as usize;
     platform::write_u32(context_ptr, param_2);
-    let mut status = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 4]);
+    // 0x80275FD0 writes all eight words (+0..+0x1C); the slot spans 0x10..0x2F.
+    let mut status = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 8]);
     platform::call3(
         FN_80275780,
         read_u32(p + 0x100),
@@ -23141,14 +23166,15 @@ pub unsafe fn fn_801974a0(param_1: u32, param_2: *mut u32) {
         return;
     }
     let p = param_1 as usize;
-    let mut first = crate::platform::GuestLocal::new( [0u32; 4]);
+    // 0x80275FD0 writes all eight words (+0..+0x1C); the frame holds 0x20-byte records.
+    let mut first = crate::platform::GuestLocal::new( [0u32; 8]);
     platform::call3(
         FN_80275780,
         read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
         read_u32(object as usize + 0x9C),
         first.as_mut_ptr() as u32,
     );
-    let mut second = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut second = crate::platform::GuestLocal::new( [0u32; 8]);
     platform::call3(
         FN_80275780,
         read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
@@ -23631,7 +23657,8 @@ pub unsafe fn fn_8019b220(param_1: u32, param_2: u32, param_3: u32, param_4: u32
         let mut channel = 0u32;
         while channel < 4 {
             if param_3 & (1 << (channel + 1)) != 0 && read_u32(record as usize) != 0 {
-                let value = (magic(third) as f32) / scale;
+                // observed 0x8019B358 `stw r29,0xc(r1)` - r29 is the first field.
+                let value = (magic(first) as f32) / scale;
                 call_f32_2(
                     FN_80267510,
                     value,
@@ -25526,12 +25553,14 @@ pub unsafe fn fn_801ae0e0() {
     platform::call2(FN_801AC440, OS_EXEC_PARAMS as u32, 0x100);
 
     if old_start < read_u32(OS_EXEC_PARAM_1C) {
-        let delta = read_u32(OS_EXEC_PARAM_1C).wrapping_sub(read_u32(OS_EXEC_PARAM_20));
-        write_u32(OS_EXEC_PARAM_20, old_start.wrapping_sub(delta));
-        write_u32(OS_EXEC_PARAM_24, old_start.wrapping_sub(delta));
-        write_u32(OS_EXEC_PARAM_28, old_start.wrapping_sub(delta));
-        write_u32(OS_EXEC_PARAM_30, old_start.wrapping_sub(delta));
-        write_u32(OS_EXEC_PARAM_34, old_start.wrapping_sub(delta));
+        // observed 0x801AE5EC..0x801AE634: each of +0x20/+0x28/+0x30/+0x34 is rebased
+        // from its own old value by the same delta (`[+0x1C]` is only written last),
+        // and there is no store to +0x24.
+        let moved = read_u32(OS_EXEC_PARAM_1C);
+        write_u32(OS_EXEC_PARAM_20, old_start.wrapping_sub(moved.wrapping_sub(read_u32(OS_EXEC_PARAM_20))));
+        write_u32(OS_EXEC_PARAM_28, old_start.wrapping_sub(moved.wrapping_sub(read_u32(OS_EXEC_PARAM_28))));
+        write_u32(OS_EXEC_PARAM_30, old_start.wrapping_sub(moved.wrapping_sub(read_u32(OS_EXEC_PARAM_30))));
+        write_u32(OS_EXEC_PARAM_34, old_start.wrapping_sub(moved.wrapping_sub(read_u32(OS_EXEC_PARAM_34))));
         write_u32(OS_EXEC_PARAM_1C, old_start);
     }
     if old_limit < read_u32(OS_EXEC_PARAM_20) {

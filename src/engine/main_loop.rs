@@ -1912,7 +1912,10 @@ const FN_802E98F0: usize = 0x802E_98F0;
 pub unsafe fn fn_802e886c(lhs: usize, rhs: usize) -> i32 {
     // observed: both bytes are `char` (signed) in the export, and only values
     // with `(uint)(int)c < 0x100` are translated, i.e. the ASCII range.
-    let table = platform::read_u32(PTR_CHAR_TABLE_80350E68).wrapping_add(0x10) as usize;
+    // observed 0x802E8874 `lwz r6,0x38(r5)` then 0x802E88A0 `lwz r5,0x10(r6)` and
+    // `lbzx r7,r5,r7`: the table base is the word at `*[0x80350E68] + 0x10`.
+    let table =
+        platform::read_u32(platform::read_u32(PTR_CHAR_TABLE_80350E68) as usize + 0x10) as usize;
     let mut a = lhs;
     let mut b = rhs;
     loop {
@@ -4508,7 +4511,9 @@ pub unsafe fn fn_802e1938(dst: usize, src: usize) {
 /// two status words mean "sign" and "stopped on NUL", which is inferred from
 /// the arithmetic (`// inferred:`).
 pub unsafe fn fn_802e2108(s: usize) -> u32 {
-    let mut cursor = crate::platform::GuestLocal::new( s as u32);
+    // observed 0x802E2134 `stw r3,0x18(r1)` + 0x802E2144 `stw r0,0x1c(r1)` with
+    // `r6 = r1+0x18`: the callback 0x802E18B0 reads and writes the `+4` word.
+    let mut cursor = crate::platform::GuestLocal::new( [s as u32, 0u32]);
     let mut scratch = crate::platform::GuestLocal::<u32>::new( 0);
     let mut sign = crate::platform::GuestLocal::<u32>::new( 0);
     let mut status = crate::platform::GuestLocal::new( [0_u32; 2]);
@@ -10363,7 +10368,9 @@ pub unsafe fn fn_802e4c04(y: f64, x: f64) -> f64 {
             };
         }
         if abs_y == 0x7FF0_0000 {
-            result = if y < 0.0 {
+            // observed 0x802E4D98/0x802E4DA0: both arms `b 0x802E4E48` (the epilogue),
+            // so the infinite-y case returns instead of falling into the quadrant fix.
+            return if y < 0.0 {
                 read_f64(sda2(-0x38B0))
             } else {
                 read_f64(sda2(-0x38A8))
@@ -10371,7 +10378,9 @@ pub unsafe fn fn_802e4c04(y: f64, x: f64) -> f64 {
         } else {
             let difference = (abs_y.wrapping_sub(abs_x) as i32) >> 20;
             result = if difference < 0x3D {
-                if y < 0.0 && difference < -0x3C {
+                // observed 0x802E4DC4 `cmpi r4,0` + `bc 4,0`: the test is the high
+                // word of the first argument (x_hi), not y.
+                if (x_hi as i32) < 0 && difference < -0x3C {
                     read_f64(sda2(-0x3880))
                 } else {
                     fn_802e7c14((y / x).abs())

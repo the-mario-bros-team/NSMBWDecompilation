@@ -1767,9 +1767,11 @@ pub unsafe fn fn_806d09b0(this: usize) {
         // the `0x43300000` conversion turns into `v`; 1280.0 is `0x500`.
         let inner = crate::platform::in_frame(crate::platform::rel(0x806C_FE60u32), || fn_806cfe60(this)) as u16 as i16;
         let wrapped = crate::platform::in_frame(crate::platform::rel(0x806C_FF20u32), || fn_806cff20(this, (0i32 - inner as i32) as u32)) as u16 as i16;
-        let v = (0i32 - wrapped as i32) as u32;
-        let target = v as f32 / 1280.0;
-        let step = v as f32 * platform::read_f32(crate::platform::rel(0x807C_B418)) / 1280.0;
+        // observed 0x806D0AF4..0x806D0B08: `neg r0,r3` / `extsh r3,r0` / `xoris 0x8000`
+        // against `43300000_80000000` - a signed 16-bit value, not a wrapped u32.
+        let v = (0i32 - wrapped as i32) as i16 as i32 as f32;
+        let target = v / 1280.0;
+        let step = v * platform::read_f32(crate::platform::rel(0x807C_B418)) / 1280.0;
         platform::write_f32(this + 0x638, platform::read_f32(this + 0xE8));
 
         if *flags & 2 == 0 {

@@ -7311,7 +7311,12 @@ pub unsafe fn fn_802769d0(this: usize, id: u32) -> u32 {
         return 0;
     }
 
-    let value = platform::read_i32(pointers + index as usize * 4 + 4);
+    // observed 0x80276A98 `rlwinm r0,r3,2,0,29` + 0x80276AA0 `add r3,r5,r0`:
+    // the scaled index and the base addition wrap in the 32-bit GPR.
+    let address = (pointers as u32)
+        .wrapping_add((index as u32).wrapping_mul(4))
+        .wrapping_add(4);
+    let value = platform::read_i32(address as usize);
     if value == 0 {
         0
     } else {
@@ -8033,7 +8038,9 @@ pub unsafe fn fn_802770d0(
     second_offset: usize,
     chunk: u32,
 ) -> u32 {
-    let mutex = (this + 0x54) as u32;
+    // observed 0x802770F8 `bl 0x801b2e60` and 0x80277130 `mr r3,r31` + `bl 0x801b2f40`:
+    // the lock and unlock run on `this`.
+    let mutex = this as u32;
     platform::call1(MUTEX_LOCK, mutex);
 
     let handle = platform::read_u32(this + 0x18) as usize;
@@ -8057,7 +8064,9 @@ pub unsafe fn fn_802770d0(
     let vtable = platform::read_u32(stream) as usize;
     let size_fn = platform::read_u32(vtable + 0x40) as usize;
     let read_fn = platform::read_u32(vtable + 0x14) as usize;
-    let mut result = base;
+    // observed 0x80277688 `mr r3,r27`, with r27 written only at 0x802771D0 (the first
+    // base); the second base goes only to `second_offset`.
+    let result = base;
 
     if chunk == 0 {
         let size = platform::call1(size_fn, stream as u32);
@@ -8160,7 +8169,6 @@ pub unsafe fn fn_802770d0(
         if second_offset != 0 {
             platform::write_u32(second_offset, second_base);
         }
-        result = second_base;
         destroy_archive_stream(second);
     }
 
@@ -14735,9 +14743,12 @@ pub unsafe fn fn_802783c0(this: usize) {
 /// # Confidence
 /// medium - every guard, offset and call is literal; the exact meaning of the
 /// callback bytes is inferred.
+// observed 0x80279534 `mr r26,r3` and 0x80279538 `mr r27,r4`: the player
+// (`+4`, `+0x290`, the player-side callees) is the second argument, so the
+// signature order is (block, player).
 pub unsafe fn fn_80279510(
-    this: usize,
     source: usize,
+    this: usize,
     param_3: usize,
     param_4: usize,
     mode: i32,
@@ -17599,8 +17610,10 @@ pub unsafe fn fn_802746d0(
     let negative = (-(cos_high_again as f32)) as f64;
     let denominator = ((mixed + negative) as f32) as f64;
     let weight = (mixed / denominator) as f32;
-    let second = offset
-        + ((blend + ((other * scale) as f32) * *ratio + weight * (blend - *ratio)) as f32) as f64;
+    // observed 0x802749A4..0x802749B4: `fmuls` X, `fmuls` Y, `fadds` X+Y,
+    // `fadds 1.0,X+Y`, then `fadds offset,...` - all single precision.
+    let ramp = (((other * scale) as f32) * *ratio) + (weight * (blend - *ratio));
+    let second = ((offset as f32) + (blend + ramp)) as f64;
     platform::write_f32(out_second, second as f32);
 }
 

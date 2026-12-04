@@ -1635,8 +1635,10 @@ pub unsafe fn fn_80a91da0(actor: usize, target: usize, mode: u32) -> u32 {
 
     let vtable = platform::read_u32(target + 0x60) as usize;
     let name = call1(platform::read_u32(vtable + 0x6C) as usize, target as u32) as usize;
-    let class = platform::read_u8(name) as usize;
-    platform::write_u16(actor + class * 2 + 0x504, 0);
+    // observed 0x80A91E28 `extsb r31,r31` + 0x80A91E2C `rlwinm r0,r31,1,0,30`: the
+    // class byte indexes the halfword array signed.
+    let class = platform::read_u8(name) as i8 as isize;
+    platform::write_u16((actor as isize + class * 2 + 0x504) as usize, 0);
 
     if call2(W118_FN_8004A6A0, target as u32, actor as u32) != 0 {
         platform::write_u8(actor + 0x726, class as u8);

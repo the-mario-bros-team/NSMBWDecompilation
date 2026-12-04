@@ -10107,8 +10107,10 @@ pub unsafe fn fn_800d8420(display: usize, source: usize) {
         // whose vtable pointer is stored at owner + 0x60.
         let vtable = read_word(owner, 0x60) as usize;
         let entry = read_word(vtable, 0x6C) as usize;
-        let provider = platform::call1(entry, (owner + 0x60) as u32) as usize;
-        let player = read_byte(provider, 0) as u32;
+        // observed 0x800D845C `lwz r3,0x4(r31)` then the 0x60-slot vtable dispatch
+        // with r3 still the owner, and 0x800D8494 `extsb r3,r0` on the player byte.
+        let provider = platform::call1(entry, owner as u32) as usize;
+        let player = read_byte(provider, 0) as i8 as u32;
         let _ = platform::call7(
             W76_FN_8008FBA0,
             player,
@@ -25235,7 +25237,8 @@ pub unsafe fn fn_800d3830(this: usize) {
 /// literal; the meaning of `level` as a fade/brightness byte is `// inferred:`
 /// from the two `255.0` uses.
 pub unsafe fn fn_800d4790(this: usize, level: u32) {
-    let normalized = 1.0f32 - level as f32 / read_const_f32(D267_F32_255);
+    // observed 0x800D47A4 `xoris r0,r4,0x8000` + the 2^52+2^31 bias: signed.
+    let normalized = 1.0f32 - (level as i32) as f32 / read_const_f32(D267_F32_255);
 
     // observed: `fmuls f0,f2,f30` then `fctiwz f0,f0`; the low byte of the
     // integer is copied to all four bytes of the tint word.
@@ -25643,15 +25646,15 @@ pub unsafe fn fn_800d40f0(this: usize) {
 
     if previous != current {
         let previous_block =
-            this + (((previous as i32 as u32) << 7) & 0x01FF_FFFF) as usize + 0x468;
+            this + (((previous as i32 as u32) << 7) & 0xFFFF_FF80) as usize + 0x468;
         let _ = platform::call2(C267_FN_80168520, previous_block as u32, 0);
 
         let current_block =
-            this + (((current as i32 as u32) << 7) & 0x01FF_FFFF) as usize + 0x468;
+            this + (((current as i32 as u32) << 7) & 0xFFFF_FF80) as usize + 0x468;
         let _ = vcall1(current_block, 0x18, (this + 0x98) as u32);
 
         let previous_record =
-            this + (((previous as i32 as u32) << 7) & 0x01FF_FFFF) as usize + 0x4A8;
+            this + (((previous as i32 as u32) << 7) & 0xFFFF_FF80) as usize + 0x4A8;
         let _ = platform::call2(C267_FN_80168520, previous_record as u32, 3);
         let _ = platform::call2(C267_FN_80168520, previous_block as u32, 3);
 
@@ -25659,7 +25662,7 @@ pub unsafe fn fn_800d40f0(this: usize) {
             platform::in_frame(0x800D_4C70, || fn_800d4c70(this as u32, previous_record));
             platform::in_frame(0x800D_4C70, || fn_800d4c70(this as u32, previous_block));
             let current_record =
-                this + (((current as i32 as u32) << 7) & 0x01FF_FFFF) as usize + 0x4A8;
+                this + (((current as i32 as u32) << 7) & 0xFFFF_FF80) as usize + 0x4A8;
             platform::in_frame(0x800D_4C10, || fn_800d4c10(this as u32, current_record, (this + 0x744) as u32));
             platform::in_frame(0x800D_4C10, || fn_800d4c10(this as u32, current_block, (this + 0x694) as u32));
         }

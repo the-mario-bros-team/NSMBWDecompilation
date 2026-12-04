@@ -107255,7 +107255,7 @@ unsafe fn n_80a67ae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::glpole::fn_80a67ae0(gprs[4]) as u32
+        nsmbw::enemies::glpole::fn_80a67ae0(gprs[3], gprs[4]) as u32
     })
 }
 

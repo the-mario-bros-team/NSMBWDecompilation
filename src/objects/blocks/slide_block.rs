@@ -1132,7 +1132,9 @@ pub unsafe fn fn_807387a0(actor: usize, player: usize) -> u32 {
             abi_call6!(
                 0x800D_8B00,
                 manager,
-                platform::read_u8(again) as u32,
+                // observed 0x80738840 `extsb r4,r0`: the second argument is the
+                // sign-extended byte (the `cmpli` guard at 0x80738800/04 keeps only 0..3).
+                platform::read_u8(again) as i8 as i32 as u32,
                 6,
                 2,
                 0,

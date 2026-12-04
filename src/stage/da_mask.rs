@@ -462,7 +462,9 @@ pub unsafe fn fn_80125b80(object: usize) -> u32 {
         }
     }
     let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
-    let pad = platform::call1(FUN_80057CD0, object as u32);
+    // observed 0x80125C3C..0x80125C48: `mr r3,r29` (object) feeds 0x80125F10, then
+    // `mr r29,r3` and `bl 0x80057cd0` receive the returned player.
+    let pad = platform::call1(FUN_80057CD0, player as u32);
     let active = platform::call1(FUN_800CD2C0, 0);
     if active != 0 {
         if platform::call2(FUN_80056CF0, player, 4) != 0 {
