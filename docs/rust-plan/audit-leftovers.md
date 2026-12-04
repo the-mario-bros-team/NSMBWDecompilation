@@ -1262,3 +1262,51 @@ listings are the evidence. Full per-lane notes are in `work/audit/lane-*.md`.
 
 - `0x8077FA10`: `0x80160AE0` receives `actor+0xAC` (`0x8077FAB4 addi
   r3,r30,172`), not `actor`.
+
+### Lane Z: resource registry/bres, second pass (30 bodies, 8 fixed)
+
+- `0x8016E230`: the depth/lateral/vertical folds are `c + (z + (x + y))`
+  (`0x8016E25C/E268/E26C`, `E2C0/E2CC/E2D0`, `E334/E340/E344`).
+- `0x80165AE0`, `0x801666E0`, `0x801672D0`, `0x80167E50`: the `1.0`/`-1.0`
+  slots are `r2-0x5418/-0x5414`, `-0x5408/-0x5404`, `-0x53F8/-0x53F4`,
+  `-0x53E8/-0x53E4` (`0x80165B24/B2C`, `0x80166724/72C`, `0x80167314/71C`,
+  `0x80167E94/E9C`), not the earlier duplicates.
+- `0x80160800`: the holder's virtual `+0x18` also receives the pending `+0x18`
+  object in `r4` (`0x80160864/870/878/880`), so `call2`.
+- `0x80237D10`, `0x80237ED0`: in the `p1 < 0` arm the small numerator is the
+  old `p1` (`0x80237D58/788`, `0x80237F18/F48`), not `p2`; using `p2` forced
+  the ratio to 1.
+
+### Lane AD: ui/lyt.rs, second pass (28 bodies, 4 fixed)
+
+- `0x80189E70` rebuilt from the 644-byte body: four GX vertices
+  (`position, colour, u16 u, u16 v`), `u/v` from the glyph extents
+  `+0x0C`/`+0x0E` and bases `+0x10`/`+0x12`, and x/y advanced by the glyph
+  bytes `+0x05`/`+0x07` scaled by `writer+0x24`/`+0x28`. **Review correction:**
+  the `rlwinm ...,15,0,16` is a top-17-bit mask after `<<15`, which for a
+  16-bit input is exactly `value << 15`; the `& 0x1FFFF` first written zeroed
+  the UVs.
+- `0x8018DA40` and `0x80190420`: the tag context is five words
+  `{writer,cursor,start_x,start_y,wrap == 0}` (`0x801904C8..F4` etc.), the
+  width max is `f32` (`fsubs`/`fcmpo`), and the glyph advance is signed
+  int-to-single then `fmuls` before `fadds`.
+- `0x80183550`: the stored byte is `(r5 == 0)` via `cntlzw`/`rlwinm`, not 0.
+
+### Lane AG: menus, third pass (69 bodies, 2 fixed)
+
+- `0x80017BB0`: `0x80017BE4 add r4,r5,index*4` then `lwz r4,4(r4)` - the record
+  is `table + index*4 + 4`, not `*(table + index*4) + 4`.
+- `0x80637910`: the tag test `nor`/`srawi` at `0x80637960..70` maps tag 2 to
+  record 7 and tags >= 3 to record 8; the body had them swapped.
+
+### Lane AF: game/stage.rs, third pass (24 bodies, 4 fixed)
+
+- `0x80090CF0`: `0x80090DC4 rlwinm r0,r0,28,31,31` is `(x >> 4) & 1`, so the
+  `0.5f` scale gate reads bit 4, not bit 28.
+- `0x800BEA00`: the height is the entry `f1` (`0x800BEA20 fmr f31,f1`,
+  `0x800BEAB4`), not the `0x8042B...` zero constant.
+- `0x800B38D0`: `0x800B3934 fmuls`, then `neg` the full `fctiwz` word and only
+  then `extsh` (`0x800B394C/3950`), so `0x8000` becomes `-32768`.
+- `0x800B7290`: the angle clamp is two-sided against the signed `+0x234` limit
+  (`0x800B7354 cmp`, `0x800B7368`), applied with the angle's own sign
+  (`0x800B7334..384`).
