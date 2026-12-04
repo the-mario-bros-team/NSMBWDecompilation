@@ -2625,3 +2625,375 @@ pub unsafe fn fn_80198fc0(
     slot
 }
 
+// ===========================================================================
+// Lane P107 (unreferenced slice `work/phase15/x2/x06.tsv`) - six text-writer
+// `printf` wrappers in `0x8018BDE0..0x8018ED6C`
+// ===========================================================================
+//
+// The six starts share one shape: build the writer's `va_list`, run
+// `vsnprintf`/`vsnwprintf` into the shared 0x100-byte scratch (or the global
+// buffer slot), clone the 0x60-byte writer state, pass the clone to the
+// char/wide line accumulator, release the clone and either return one
+// rectangle extent or leave the rectangle with the caller. The original
+// bodies also build the `va_list` from the saved `r3..r10`/`f1..f8`; Rust
+// cannot forward C varargs, so the descriptor is an explicit argument (same
+// convention as `subsystems::r80200_80260::fn_802364d0`). The `stwux` frame is
+// replaced by a `GuestLocal` scratch buffer, exactly as
+// `subsystems::r80180_801c0::fn_8018ceb0` already does.
+
+/// Copies the 0x60-byte text-writer state, leaving the `+0x41` pad byte alone.
+///
+/// Mirrors the inline copy at the head of every wrapper: words `+0x00..0x40`,
+/// the halfword at `+0x40`, bytes `+0x42`/`+0x43` and words `+0x44..0x60`.
+unsafe fn lane_p107_copy_text_state(destination: usize, source: usize) {
+    let mut offset = 0;
+    while offset < 0x40 {
+        write_u32(destination + offset, read_u32(source + offset));
+        offset += 4;
+    }
+    write_u16(destination + 0x40, read_u16(source + 0x40));
+    write_u8(destination + 0x42, read_u8(source + 0x42));
+    write_u8(destination + 0x43, read_u8(source + 0x43));
+    offset = 0x44;
+    while offset < 0x60 {
+        write_u32(destination + offset, read_u32(source + offset));
+        offset += 4;
+    }
+}
+
+/// Formats one line and returns one rectangle extent.
+///
+/// `high` is the rectangle word subtracted-from: `0x08` returns
+/// `rect[2] - rect[0]` (width) and `0x0C` returns `rect[3] - rect[1]`
+/// (height). Every call target, buffer slot and buffer size is a parameter so
+/// the four address pairs share one literal body.
+unsafe fn lane_p107_format_measure(
+    buffer_slot: usize,
+    size_slot: usize,
+    formatter: usize,
+    measure: usize,
+    high: usize,
+    writer: u32,
+    format: u32,
+    args: u32,
+) -> f32 {
+    let mut scratch = GuestLocal::new([0u8; 0x100]);
+    let stored = read_u32(buffer_slot);
+    let buffer = if stored != 0 {
+        stored
+    } else {
+        scratch.as_mut_ptr() as u32
+    };
+    let size = read_u32(size_slot);
+    let length = platform::call4(formatter, buffer, size, format, args) as i32;
+
+    let mut state = GuestLocal::new([0u8; 0x60]);
+    let state_ptr = state.as_mut_ptr() as usize;
+    lane_p107_copy_text_state(state_ptr, writer as usize);
+
+    let mut rect = GuestLocal::new([0.0f32; 4]);
+    let rect_ptr = rect.as_mut_ptr() as u32;
+    platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
+        state_ptr as u32,
+        rect_ptr,
+        buffer,
+        length,
+    );
+    platform::call2(0x8018_8D90, state_ptr as u32, 0);
+
+    read_f32(rect.as_ptr() as usize + high) - read_f32(rect.as_ptr() as usize + high - 8)
+}
+
+/// Formats one line and measures it into the caller's rectangle.
+unsafe fn lane_p107_format_into_rect(
+    buffer_slot: usize,
+    size_slot: usize,
+    formatter: usize,
+    measure: usize,
+    writer: u32,
+    rect: u32,
+    format: u32,
+    args: u32,
+) {
+    let mut scratch = GuestLocal::new([0u8; 0x100]);
+    let stored = read_u32(buffer_slot);
+    let buffer = if stored != 0 {
+        stored
+    } else {
+        scratch.as_mut_ptr() as u32
+    };
+    let size = read_u32(size_slot);
+    let length = platform::call4(formatter, buffer, size, format, args) as i32;
+
+    let mut state = GuestLocal::new([0u8; 0x60]);
+    let state_ptr = state.as_mut_ptr() as usize;
+    lane_p107_copy_text_state(state_ptr, writer as usize);
+    platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
+        state_ptr as u32,
+        rect,
+        buffer,
+        length,
+    );
+    platform::call2(0x8018_8D90, state_ptr as u32, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8018BDE0 - char format + width
+// ---------------------------------------------------------------------------
+
+/// Formats `format`/`args` with `vsnprintf` and returns the measured width.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018BDE0`.
+/// - Address: `0x8018BDE0`, extent 504 bytes, ending at the `bclr 20,0` at
+///   `0x8018BFD4`; the preceding word is zero.
+/// - Table: none - no data word names the address (`work/phase15/x2/x06.tsv`,
+///   `unreferenced`).
+/// - Observed: `stwu r1,-0x130(r1)`; `bl 0x802DCD44`; the `va_list`
+///   `{0x02000000, r1+0x138, r1+8}` at `r1+0x68`; four `0.0f` at
+///   `r1+0x78..0x84`; buffer = `[0x80378060]`, else a `stwux` carve of
+///   `[0x8032C938]` (0x100) bytes; `bl 0x802E15DC(buffer,0x100,r4,va_list)`;
+///   the writer clone is copied to `r1+0x88` (skipping `+0x41`); `bl
+///   0x8018D920(clone,r1+0x78,buffer,length)`; `bl 0x80188D90(clone,0)`;
+///   the epilogue returns `rect[+0x08] - rect[+0x00]`.
+///
+/// # Arguments
+/// * `writer` - source text-writer state (r3).
+/// * `format` - `printf` format string (r4).
+/// * `args` - the caller-built `va_list` descriptor (original `r5..` varargs).
+///
+/// # Returns
+/// The measured width as `f32`.
+///
+/// # Safety
+/// `writer` must be readable for 0x60 bytes and `format`/`args` must satisfy
+/// the `vsnprintf` contract.
+///
+/// # Confidence
+/// medium - every call, offset and extent is literal; the `va_list` is an
+/// explicit argument and the width meaning is inferred from the rectangle pair.
+pub unsafe fn fn_8018bde0(writer: u32, format: u32, args: u32) -> f32 {
+    lane_p107_format_measure(
+        0x8037_8060,
+        0x8032_C938,
+        0x802E_15DC,
+        0x8018_D920,
+        0x08,
+        writer,
+        format,
+        args,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// 0x8018BFE0 - char format + height
+// ---------------------------------------------------------------------------
+
+/// Twin of `0x8018BDE0` returning the measured height (`rect[+0x0C] -
+/// rect[+0x04]`).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018BFE0`.
+/// - Address: `0x8018BFE0`, extent 504 bytes, ending at the `bclr 20,0` at
+///   `0x8018C1D4`; the preceding word is zero.
+/// - Table: none - no data word names the address (unreferenced slice `x06`).
+/// - Observed: word-for-word `0x8018BDE0` with the same `[0x80378060]`
+///   buffer, `0x802E15DC` formatter and `0x8018D920` accumulator; only the
+///   final loads differ (`0x84(r31)`/`0x7C(r31)` instead of
+///   `0x80(r31)`/`0x78(r31)`), so the returned extent is the height.
+///
+/// # Arguments
+/// As [`fn_8018bde0`].
+///
+/// # Returns
+/// The measured height as `f32`.
+///
+/// # Safety
+/// As [`fn_8018bde0`].
+///
+/// # Confidence
+/// medium - instruction-for-instruction the twin of `0x8018BDE0`; only the
+/// returned rectangle pair differs.
+pub unsafe fn fn_8018bfe0(writer: u32, format: u32, args: u32) -> f32 {
+    lane_p107_format_measure(
+        0x8037_8060,
+        0x8032_C938,
+        0x802E_15DC,
+        0x8018_D920,
+        0x0C,
+        writer,
+        format,
+        args,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// 0x8018C1E0 - char format into the caller's rectangle
+// ---------------------------------------------------------------------------
+
+/// Formats `format`/`args` with `vsnprintf` and measures the line into the
+/// caller's rectangle; returns nothing.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018C1E0`.
+/// - Address: `0x8018C1E0`, extent 464 bytes, ending at the `bclr 20,0` at
+///   `0x8018C3AC`; the preceding word is zero.
+/// - Table: none - no data word names the address (unreferenced slice `x06`).
+/// - Observed: `stwu r1,-0x120(r1)`; `bl 0x802DCD44`; the same
+///   `{0x02000000, r1+0x128, r1+8}` `va_list` at `r1+0x68`; buffer =
+///   `[0x80378060]` or a `stwux` carve of `[0x8032C938]`; `bl
+///   0x802E15DC(buffer,0x100,r4,va_list)`; the writer clone is copied to
+///   `r1+0x78`; `bl 0x8018D920(clone,orig_r4,buffer,length)`; `bl
+///   0x80188D90(clone,0)`; no rectangle loads follow.
+///
+/// # Arguments
+/// * `writer` - source text-writer state (r3).
+/// * `rect` - four-float output rectangle (r4).
+/// * `format` - `printf` format string (r5).
+/// * `args` - the caller-built `va_list` descriptor (original `r6..` varargs).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `writer`/`rect` must be writable as the original expects and
+/// `format`/`args` must satisfy the `vsnprintf` contract.
+///
+/// # Confidence
+/// medium - the clone/format/measure/release flow is literal; the `va_list` is
+/// an explicit argument because Rust cannot forward C varargs.
+pub unsafe fn fn_8018c1e0(writer: u32, rect: u32, format: u32, args: u32) {
+    lane_p107_format_into_rect(
+        0x8037_8060,
+        0x8032_C938,
+        0x802E_15DC,
+        0x8018_D920,
+        writer,
+        rect,
+        format,
+        args,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// 0x8018E7A0 - wide format + width
+// ---------------------------------------------------------------------------
+
+/// Wide-character twin of `0x8018BDE0`: formats with `vsnwprintf` and returns
+/// the measured width.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018E7A0`.
+/// - Address: `0x8018E7A0`, extent 504 bytes, ending at the `bclr 20,0` at
+///   `0x8018E994`; the preceding word is zero.
+/// - Table: none - no data word names the address (unreferenced slice `x06`).
+/// - Observed: the `0x8018BDE0` shape with the wide buffer slot `0x80378068`,
+///   the size slot `0x8032C93C` (0x100), formatter `0x802E4390` and accumulator
+///   `0x80190300`; returns `rect[+0x08] - rect[+0x00]`.
+///
+/// # Arguments
+/// As [`fn_8018bde0`].
+///
+/// # Returns
+/// The measured width as `f32`.
+///
+/// # Safety
+/// As [`fn_8018bde0`].
+///
+/// # Confidence
+/// medium - the only differences from the char width twin are the four
+/// addresses above, all literal.
+pub unsafe fn fn_8018e7a0(writer: u32, format: u32, args: u32) -> f32 {
+    lane_p107_format_measure(
+        0x8037_8068,
+        0x8032_C93C,
+        0x802E_4390,
+        0x8019_0300,
+        0x08,
+        writer,
+        format,
+        args,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// 0x8018E9A0 - wide format + height
+// ---------------------------------------------------------------------------
+
+/// Wide-character twin of `0x8018BFE0`: formats with `vsnwprintf` and returns
+/// the measured height.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018E9A0`.
+/// - Address: `0x8018E9A0`, extent 504 bytes, ending at the `bclr 20,0` at
+///   `0x8018EB94`; the preceding word is zero.
+/// - Table: none - no data word names the address (unreferenced slice `x06`).
+/// - Observed: word-for-word `0x8018E7A0` with the same `[0x80378068]` slot,
+///   `0x802E4390` formatter and `0x80190300` accumulator; the final loads are
+///   `0x84(r31)`/`0x7C(r31)`, so the returned extent is the height.
+///
+/// # Arguments
+/// As [`fn_8018bde0`].
+///
+/// # Returns
+/// The measured height as `f32`.
+///
+/// # Safety
+/// As [`fn_8018bde0`].
+///
+/// # Confidence
+/// medium - twin of `0x8018E7A0`; only the returned rectangle pair differs.
+pub unsafe fn fn_8018e9a0(writer: u32, format: u32, args: u32) -> f32 {
+    lane_p107_format_measure(
+        0x8037_8068,
+        0x8032_C93C,
+        0x802E_4390,
+        0x8019_0300,
+        0x0C,
+        writer,
+        format,
+        args,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// 0x8018EBA0 - wide format into the caller's rectangle
+// ---------------------------------------------------------------------------
+
+/// Wide-character twin of `0x8018C1E0`: formats with `vsnwprintf` and measures
+/// the line into the caller's rectangle.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018EBA0`.
+/// - Address: `0x8018EBA0`, extent 464 bytes, ending at the `bclr 20,0` at
+///   `0x8018ED6C`; the preceding word is zero.
+/// - Table: none - no data word names the address (unreferenced slice `x06`).
+/// - Observed: the `0x8018C1E0` shape with the wide buffer slot `0x80378068`,
+///   size slot `0x8032C93C`, formatter `0x802E4390` and accumulator
+///   `0x80190300`; measures into the original `r4` and returns nothing.
+///
+/// # Arguments
+/// As [`fn_8018c1e0`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// As [`fn_8018c1e0`].
+///
+/// # Confidence
+/// medium - the clone/format/measure/release flow is literal; only the char
+/// addresses are replaced by their wide twins.
+pub unsafe fn fn_8018eba0(writer: u32, rect: u32, format: u32, args: u32) {
+    lane_p107_format_into_rect(
+        0x8037_8068,
+        0x8032_C93C,
+        0x802E_4390,
+        0x8019_0300,
+        writer,
+        rect,
+        format,
+        args,
+    )
+}
+

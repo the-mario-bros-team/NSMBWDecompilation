@@ -6029,3 +6029,60 @@ pub unsafe fn fn_801848f0(this: u32, value: u32) {
     );
 }
 
+// ===========================================================================
+// Lane P107 (unreferenced slice `work/phase15/x2/x06.tsv`) - colour blend in
+// `0x8016AA70..0x8016AB80`
+// ===========================================================================
+//
+// One of the slice's genuine prologue starts. The other in-range starts are
+// interior early returns, loop-tail epilogues or the already-staged
+// `0x80165780`; `work/phase15/lane-P107.md` records each decision.
+
+// ---------------------------------------------------------------------------
+// 0x8016AA70 - blend two 4-byte colour records into a third
+// ---------------------------------------------------------------------------
+
+/// Blends the four bytes of `from` and `to` with weight `t` and stores them at
+/// `out`; `out[i] = trunc(from[i] * (1 - t) + to[i] * t)`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016AA70`.
+/// - Address: `0x8016AA70`, extent 276 bytes, ending at the `bclr 20,0` at
+///   `0x8016AB80`; the preceding word is the `bclr 20,0` at `0x8016AA68` and
+///   the word between them is zero.
+/// - Table: none - no data word names the address (`work/phase15/x2/x06.tsv`,
+///   `unreferenced`).
+/// - Observed: `stwu r1,-0x40(r1)`; `lis r7,0x4330` builds the `2^52` bias for
+///   each byte loaded with `lbz` from `r4`/`r5`; `lfs f0,-0x53A0(r2)` (1.0f)
+///   minus `f1` gives `f9 = 1 - t`; byte values come from `fsubs` against the
+///   `r2-0x5398` `2^52` double; the four results are `fmuls` by `f9` (from)
+///   and `f1` (to), `fadds`ed, converted with `fctiwz` and stored as `stb` to
+///   `r3+0..3`. The epilogue restores `r1` only; there is no `mflr`.
+///
+/// # Arguments
+/// * `out` - destination 4-byte record (r3).
+/// * `from` - source record whose bytes get weight `1 - t` (r4).
+/// * `to` - source record whose bytes get weight `t` (r5).
+/// * `t` - blend weight in `f1`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `out` must be writable for four bytes and `from`/`to` readable for four.
+///
+/// # Confidence
+/// high - the `2^52` byte conversion, the `1 - f1` factor, the four `fctiwz`
+/// truncations and the store order are literal.
+pub unsafe fn fn_8016aa70(out: u32, from: u32, to: u32, t: f32) {
+    let keep = 1.0f32 - t;
+    let mut index = 0usize;
+    while index < 4 {
+        let a = read_u8(from as usize + index) as f32;
+        let b = read_u8(to as usize + index) as f32;
+        let blended = (a * keep + b * t) as i32;
+        write_u8(out as usize + index, blended as u8);
+        index += 1;
+    }
+}
+

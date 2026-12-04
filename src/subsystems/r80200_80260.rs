@@ -4331,10 +4331,10 @@ pub unsafe fn fn_80213a3c(this: usize, event: u32, arg: u32) {
 }
 
 // ---------------------------------------------------------------------------
-// 0x80213C14 - L2CAP W4_L2CAP_DISC_RSP event step
+// 0x80213C14 - L2CAP CONFIG event step
 // ---------------------------------------------------------------------------
 
-/// Dispatches one `W4_L2CAP_DISC_RSP` L2CAP event.
+/// Dispatches one `CONFIG` L2CAP event.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80213C14`.
@@ -4343,7 +4343,7 @@ pub unsafe fn fn_80213a3c(this: usize, event: u32, arg: u32) {
 /// - Table: none - no data word names the address; found by
 ///   `work/phase15/scan-text.mjs`. Its own dispatch table is `0x8034AF08`
 ///   (28 words, indexes `event-3`).
-/// - Observed: logs `"L2CAP - st: W4_L2CAP_DISC_RSP evt: %d"` at level 4;
+/// - Observed: logs `"L2CAP - st: CONFIG evt: %d"` at level 4;
 ///   event 3 logs the disconnect indication and tail-calls `[+0x30]+0x18`;
 ///   event 14 calls `0x802180F8(this,arg)`, keeps the result's low byte and
 ///   either calls `0x802172E8` (zero) or `[+0x30]+0x10` (non-zero); event 15
@@ -4492,7 +4492,7 @@ pub unsafe fn fn_80213c14(this: usize, event: u32, arg: u32) {
 }
 
 // ---------------------------------------------------------------------------
-// 0x80213FDC - L2CAP W4_L2CAP_CON_RSP event step (second control block)
+// 0x80213FDC - L2CAP OPEN event step (second control block)
 // ---------------------------------------------------------------------------
 
 /// Dispatches one `W4_L2CAP_CON_RSP` event and can restore a saved state.
@@ -4603,7 +4603,7 @@ pub unsafe fn fn_80213fdc(this: usize, event: u32, arg: u32) {
 }
 
 // ---------------------------------------------------------------------------
-// 0x80214238 - L2CAP W4_L2CA_DISC_RSP event step
+// 0x80214238 - L2CAP W4_L2CAP_DISC_RSP event step
 // ---------------------------------------------------------------------------
 
 /// Dispatches one `W4_L2CA_DISC_RSP` L2CAP event.
