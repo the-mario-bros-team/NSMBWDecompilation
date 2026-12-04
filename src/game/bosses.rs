@@ -1520,6 +1520,9 @@ pub unsafe fn fn_80c509b0(object: usize) {
 
     let length = call_f32_1(0x801C_14C0, travel.as_ptr() as u32) as f64;
     let limit = (platform::read_f32(object + 0x24) * platform::read_f32(object + 0x38)) as f64;
+    // observed 0x80C50A68..0x80C50A80: `cror 2,1,2` sets CR0.EQ = (limit >=
+    // length); `rlwinm ...3,31,31` extracts that EQ and the `rc` + `beq` skips
+    // the store when it is zero, i.e. when limit < length (or unordered).
     if length <= limit {
         platform::write_u8(object + 0x28, 0);
     }
@@ -2864,7 +2867,7 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
             - platform::read_f32(manager + 0xBC)) as f64;
     } else {
         distance_a =
-            ((distance_b * (second[1] - first[1]) as f64) / distance_a) as f32 as f64;
+            ((distance_b as f32 * (second[1] - first[1])) / distance_a as f32) as f64;
     }
 
     distance_a

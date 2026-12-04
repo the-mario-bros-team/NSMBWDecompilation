@@ -481,7 +481,7 @@ pub unsafe fn fn_807a0d80(actor: usize) {
         actor as u32,
         (actor + 0xAC) as u32,
         0,
-        platform::read_u32(crate::platform::rel(0x8081_BE6C)),
+        platform::read_u16(crate::platform::rel(0x8081_BE6C)) as i16 as i32 as u32,
         0x8037_7DE0,
     );
 

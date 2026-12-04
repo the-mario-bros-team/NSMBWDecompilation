@@ -11647,9 +11647,9 @@ pub unsafe fn fn_80127600(object: usize, mode: u32, use_second: u32) {
                 w107_vcall_f64x3_ptr_u32(
                     platform::read_u32(object + 0x2A64) as usize,
                     0x5C,
-                    // observed 0x8012765C: `lfs 0x5d8(r5)` with r5 = 0x80370DA0,
-                    // i.e. the 0x79 pose vector, not the 0x43 slot.
-                    read_f32(WM_VECTOR_TABLE + 0x79 * 12) as f64,
+                    // observed 0x801276E4: `lfs 0x350(r5)` with r5 = 0x80370DA0,
+                    // i.e. the 0x43 pose vector.
+                    read_f32(WM_VECTOR_TABLE + 0x43 * 12) as f64,
                     read_f32(R2_5928_ZERO) as f64,
                     read_f32(R2_5928_ZERO) as f64,
                     platform::read_u32(object + 0x2A64),
@@ -36064,7 +36064,8 @@ pub unsafe fn fn_801108d0(this: usize) -> u32 {
 /// literal; the `0x53` status gate is the one already documented for
 /// [`fn_801386b0`].
 pub unsafe fn fn_801107d0(this: usize) {
-    if platform::read_u8(this + 0x822) != 0 {
+    if platform::read_u8(this + 0x822) == 0 {
+        platform::call1(C270_FUN_80064540, this as u32);
         return;
     }
     if platform::read_u32(this + 0x7EC) == 0 {
@@ -36072,9 +36073,9 @@ pub unsafe fn fn_801107d0(this: usize) {
             platform::call1(FUN_8005F900, platform::read_u32(this + 0x810)) as usize;
         if player != 0 && platform::call2(FUN_80056CF0, player as u32, 0x53) != 0 {
             let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-            position[0] = read_f32(player + 0xAC);
-            position[1] = read_f32(player + 0xB0) + read_f32(C270_R2_5CF8);
-            position[2] = read_f32(player + 0xB4) - read_f32(C270_R2_5CF4);
+            position[0] = read_f32(this + 0xAC);
+            position[1] = read_f32(this + 0xB0) + read_f32(C270_R2_5CF8);
+            position[2] = read_f32(this + 0xB4) - read_f32(C270_R2_5CF4);
             crate::platform::in_frame(0x8013_86B0, || fn_801386b0(player, position.as_ptr() as usize));
         } else {
             platform::call2(FUN_80064D10, this as u32, 1);
@@ -37384,9 +37385,11 @@ pub unsafe fn fn_8011bc30(object: usize) -> u32 {
         if crate::platform::in_frame(0x8011_F2E0, || fn_8011f2e0(object)) != 0 {
             let height = read_f32(object + 0x5B4);
             let slope = read_f32(object + 0x5B8);
-            let diagonal = slope * height + height * height;
-            let doubled = height * height + height * height;
-            let mut values = crate::platform::GuestLocal::new( [doubled, diagonal, doubled, diagonal]);
+            let half = read_f32(R2_5B5C_HALF);
+            let two = read_f32(W94_R2_5B58_TWO);
+            let height_value = two + half * height;
+            let slope_value = two + half * slope;
+            let mut values = crate::platform::GuestLocal::new( [height_value, slope_value, height_value, slope_value]);
             platform::call3(
                 B277_FUN_800651C0,
                 object as u32,
@@ -37461,12 +37464,13 @@ pub unsafe fn fn_8011bb30(object: usize) -> u32 {
         if next == 0 {
             let height = read_f32(object + 0x5B4);
             let slope = read_f32(object + 0x5B8);
-            write_f32(object + 0x16C, height * height);
-            write_f32(object + 0x170, height * slope);
+            let half = read_f32(R2_5B5C_HALF);
+            write_f32(object + 0x16C, half * height);
+            write_f32(object + 0x170, half * slope);
             platform::write_u8(object + 0x175, 0);
             platform::write_u32(
                 object + 0x17C,
-                platform::read_u32(object + 0x17C) | 4,
+                platform::read_u32(object + 0x17C) | 0x0004_0000,
             );
             platform::call1(FUN_8007F900, (object + 0x460) as u32);
         }

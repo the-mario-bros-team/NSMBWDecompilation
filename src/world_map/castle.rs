@@ -464,7 +464,7 @@ pub unsafe fn fn_8075f270(this: usize) {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
                 0x8016_8FE0,
-                platform::read_f32(this + 0x1E0) - platform::read_f32(crate::platform::rel(0x807C_ED10)),
+                platform::read_f32(this + 0x1E0) - platform::read_f32(crate::platform::rel(0x807C_ED0C)),
                 (this + 0x1B8) as u32,
             );
             abi_call1!(crate::platform::rel(0x8075_F980), this);
