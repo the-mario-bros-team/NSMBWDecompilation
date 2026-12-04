@@ -7442,7 +7442,9 @@ pub unsafe fn fn_800d4ef0(this: u32, _arg4: u32, target: u32, source: u32) {
     platform::call2(0x8016_F130, matrix, vector_b);
     platform::call2(0x8016_0EA0, vector_a, vector_b);
     let angle = platform::call2(0x8016_0E80, vector_a, vector_b);
-    platform::call2(0x801C_0500, matrix, platform::read_u32(target as usize));
+
+    // The original re-loads the destination transform before the two rotations.
+    platform::call2(0x801C_0500, platform::read_u32(target as usize), matrix);
 
     if kind == 2 {
         let angles = platform::read_u32(base + 0x04) as usize;
@@ -7450,9 +7452,9 @@ pub unsafe fn fn_800d4ef0(this: u32, _arg4: u32, target: u32, source: u32) {
         let y = platform::read_u16(angles + 0x1FC) as i16;
         let x = platform::read_u16(angles + 0x200) as i16;
         platform::write_u16(angle_a as usize, angle.wrapping_sub(z as u32) as u16);
-        platform::write_u16(front as usize + 0x08, y as u16);
-        platform::write_u16(front as usize + 0x0A, z as u16);
-        platform::write_u16(front as usize + 0x0C, x as u16);
+        platform::write_u16(front as usize + 0x10, y as u16);
+        platform::write_u16(front as usize + 0x12, z as u16);
+        platform::write_u16(front as usize + 0x14, x as u16);
         platform::call2(0x8016_EDD0, matrix, angle_a);
     }
 

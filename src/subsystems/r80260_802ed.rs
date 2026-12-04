@@ -7593,7 +7593,7 @@ pub unsafe fn fn_8026fa40(
 ///   `0x802ADD00`.
 /// - Table: slot `27` of `0x8034F8C0` (word at `0x8034F92C`), role unknown.
 /// - Observed: `r5 = [this+0x28]`; the body returns when
-///   `([r5+0x3C] >> 28) & 0xF` is below either nibble of `[r5+0x38]`
+///   `([r5+0x3C] >> 28) & 0xF` is at least either nibble of `[r5+0x38]`
 ///   (`(>>28) & 0xF` and `(>>20) & 0xF`); otherwise it calls
 ///   `0x802B3620(manager, slot+1)`, `0x802B3300(manager)`, copies the source
 ///   28-byte record (`+0x00` word, `+0x04` word, `+0x08`/`+0x0A` halves,
@@ -7624,11 +7624,11 @@ pub unsafe fn fn_802adb50(this: u32, record: u32) {
     let manager = read_u32(this as usize + 0x28);
     let slot = (read_u32(manager as usize + 0x3C) >> 28) & 0x0F;
     let first = (read_u32(manager as usize + 0x38) >> 28) & 0x0F;
-    if slot < first {
+    if slot >= first {
         return;
     }
     let second = (read_u32(manager as usize + 0x38) >> 20) & 0x0F;
-    if slot < second {
+    if slot >= second {
         return;
     }
 
@@ -7666,7 +7666,7 @@ pub unsafe fn fn_802adb50(this: u32, record: u32) {
     let high = read_f32(this as usize + 0x50);
     let manager_for_pair = read_u32(this as usize + 0x28);
     let pair_slot = (read_u32(manager_for_pair as usize + 0x3C) >> 28) & 0x0F;
-    if !(low > 0.0) && !(high > 0.0) && pair_slot == 1 {
+    if low == 0.0 && high == 0.0 && pair_slot == 1 {
         let pair = GuestLocal::at_frame(0x10, [0.0f32; 2]);
         platform::call3(
             0x802B_4AE0,
@@ -7849,14 +7849,14 @@ pub unsafe fn fn_802bb660(this: u32) {
     let mut waiting = false;
     let manager = read_u32(0x8042_AE48);
     let record = vcall0(manager, 0x14);
-    if read_u8(record as usize + 0x0C) <= 1 {
+    if read_u8(record as usize + 0x0C) == 1 {
         let elapsed = call0_u32(0x801B_5FA0)
             .wrapping_sub(read_u32(this as usize + 0x20));
-        if elapsed >= read_u32(0x8042_AE50) {
+        if elapsed > read_u32(0x8042_AE50) {
             platform::call0(0x801B_CCF0);
         }
     } else {
-        if (read_u32(this as usize + 0x98) as i32) <= 1
+        if read_u32(this as usize + 0x98) == 1
             && read_u8(this as usize + 0x09) & 0x40 != 0
         {
             waiting = true;
@@ -7867,10 +7867,10 @@ pub unsafe fn fn_802bb660(this: u32) {
             let record = vcall0(manager, 0x14);
             let remaining = (read_u8(record as usize + 0x0C) as u32)
                 .wrapping_sub(read_u32(this as usize + 0xAC));
-            if (remaining as i32) >= 1 {
+            if (remaining as i32) > 1 {
                 let manager = read_u32(0x8042_AE48);
                 let record = vcall0(manager, 0x14);
-                if (read_u32(record as usize + 0x04) as i32) > 0 || waiting {
+                if read_u32(record as usize + 0x04) != 0 || waiting {
                     break;
                 }
             }
@@ -7888,7 +7888,7 @@ pub unsafe fn fn_802bb660(this: u32) {
                     this.wrapping_add(0x88),
                     0,
                 );
-                if (progress as i32) <= 0 {
+                if progress == 0 {
                     break;
                 }
             }
@@ -7903,7 +7903,7 @@ pub unsafe fn fn_802bb660(this: u32) {
         platform::call1(0x802B_AED0, this);
     }
 
-    if (read_u32(this as usize + 0x98) as i32) <= 1 {
+    if read_u32(this as usize + 0x98) == 1 {
         platform::call1(0x802B_B600, this);
     }
 
@@ -8035,7 +8035,7 @@ pub unsafe fn fn_802bcde0(this: u32) {
     for (i, sample) in samples.iter().enumerate() {
         let current = read_f32(this as usize + 0xBB0 + i * 4);
         let diff = *sample - current;
-        if diff < threshold {
+        if !(diff < threshold) {
             let bit = 1u8 << i;
             write_u8(this as usize + 0xBAC, read_u8(this as usize + 0xBAC) & !bit);
             write_u32(this as usize + 0xBB4 + i * 4, 0);
@@ -8044,7 +8044,7 @@ pub unsafe fn fn_802bcde0(this: u32) {
             let limit = read_u32(this as usize + 0xBB0);
             let next = counter.wrapping_add(1);
             write_u32(this as usize + 0xBB4 + i * 4, next);
-            if (limit as i32) < (next as i32) {
+            if (limit as i32) <= (next as i32) {
                 write_u32(this as usize + 0xBB4 + i * 4, limit);
                 let bit = 1u8 << i;
                 write_u8(this as usize + 0xBAC, read_u8(this as usize + 0xBAC) | bit);
@@ -8079,14 +8079,14 @@ pub unsafe fn fn_802bcde0(this: u32) {
 
         let timer = read_u32(this as usize + 0xB40).wrapping_sub(1);
         write_u32(this as usize + 0xB40, timer);
-        if (timer as i32) <= 0 {
+        if timer == 0 {
             platform::call1(0x802B_C910, this);
             write_u8(this as usize + 0xB3C, 0);
         }
     }
 
     let callback = read_u32(this as usize + 0xB48);
-    if (callback as i32) > 0 {
+    if callback != 0 {
         platform::call1(0x802B_DE60, callback);
     }
 
@@ -8096,7 +8096,7 @@ pub unsafe fn fn_802bcde0(this: u32) {
         let dy = read_f32(this as usize + 0xB24) - read_f32(this as usize + 0x28);
         let dz = read_f32(this as usize + 0xB28) - read_f32(this as usize + 0x2C);
         let distance = dz * dz + (dx * dx + dy * dy);
-        contact = distance < 1.0;
+        contact = distance <= 1.0;
     }
 
     if contact {
@@ -8108,12 +8108,12 @@ pub unsafe fn fn_802bcde0(this: u32) {
         );
         let dx = read_f32(this as usize + 0xB2C) - pair[0];
         let dy = read_f32(this as usize + 0xB30) - pair[1];
-        contact = dy * dy + dx * dx < f32::from_bits(0x3400_0000);
+        contact = dy * dy + dx * dx <= f32::from_bits(0x3400_0000);
     }
 
     if contact {
         let value = read_u32(this as usize + 0xB34);
-        if value >= 0x0003_4BC0 {
+        if value < 0x0003_4BC0 {
             write_u32(this as usize + 0xB34, value.wrapping_add(1));
         }
     } else {
