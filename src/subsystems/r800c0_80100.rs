@@ -4469,7 +4469,7 @@ pub unsafe fn fn_800d0100(this: u32) {
     let low = platform::call2(0x8008_E5F0, record, found_byte as u32);
     let _ = platform::call1(0x8006_A260, low & 0x0F);
     let slot = platform::read_u32(0x8042_A440);
-    let _ = platform::call2(0x8019_D470, slot, (low & 0x0F) << 28);
+    let _ = platform::call2(0x8019_D470, slot, (low >> 4) & 0x0F);
     platform::write_u8(this as usize + 0x1A, 1);
     let packed = (platform::read_u8(this as usize + 0x0A) as u32 & !0x0F00)
         | (((platform::read_u8(this as usize + 0x09) & 0x0F) as u32) << 8);
