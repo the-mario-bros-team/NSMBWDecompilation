@@ -3783,3 +3783,134 @@ pub unsafe fn fn_80249ba0(this: u32) -> u32 {
     let method = read_u32(vtable as usize + 0x14);
     platform::call1(method as usize, this).wrapping_add(4)
 }
+
+// ---------------------------------------------------------------------------
+// Phase 1.5 lane P67 - slice u2/u08 (0x8024D750..0x8027CE00)
+// ---------------------------------------------------------------------------
+//
+// Two starts of this slice fall in this range (`0x802589A0`, `0x80259560`).
+// They have no `functions.tsv` row, so they stay staged here with
+// `# Original (untabled)` and no ledger row, `generated.rs` adapter or
+// `#[no_mangle]` symbol. The rest of the slice is in `r80260_802ed.rs`; the
+// full report is `work/phase15/lane-P67.md`.
+// ---------------------------------------------------------------------------
+
+/// State word read by [`fn_80259560`] (`r13 - 0x49B0`, SDA1 `0x8042F680`).
+const P67_SDA_VALIDATE: usize = crate::boot::entry::SDA1_BASE - 0x49B0;
+
+// ---------------------------------------------------------------------------
+// 0x802589A0 - run virtual slot +0x14 and return its result plus 4
+// ---------------------------------------------------------------------------
+
+/// Calls the object's virtual slot `+0x14` and returns the result advanced by
+/// four bytes.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802589A0`.
+/// - Address: `0x802589A0`, extent `48` bytes, ending at the `bclr 20,0` at
+///   `0x802589CC`; the preceding word is zero and the next body starts at
+///   `0x802589D0` (`li r3,0x80308F98`).
+/// - Table: slot `2` of the run at `0x8034E804` (word at `0x8034E80C`), an
+///   OS-layer vtable whose slot `0` (`0x8034E804`) is the base destructor
+///   `0x802571F0`.
+/// - Observed: `lwz r12,0(r3)` / `lwz r12,0x14(r12)` / `bcctr 20,0`;
+///   `addi r3,r3,4`; epilogue and `bclr 20,0`.
+///
+/// # Arguments
+/// * `this` - object whose virtual slot `+0x14` is called (r3).
+///
+/// # Returns
+/// The slot's `r3` value plus `4`.
+///
+/// # Confidence
+/// high - the virtual slot, the `+4` and the epilogue are literal; it is the
+/// same shape as the staged `0x802496E0`/`0x80249BA0`.
+pub unsafe fn fn_802589a0(this: u32) -> u32 {
+    let vtable = read_u32(this as usize);
+    let method = read_u32(vtable as usize + 0x14);
+    platform::call1(method as usize, this).wrapping_add(4)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80259560 - validate an entry and push it into the two +0x04/+0x08 lists
+// ---------------------------------------------------------------------------
+
+/// Registers one entry in the two word lists at `+0x04`/`+0x08`, after
+/// optionally validating it against the sound/sequence manager.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80259560`.
+/// - Address: `0x80259560`, extent `288` bytes, ending at the `bclr 20,0` at
+///   `0x8025967C`; the next body starts at `0x80259680`.
+/// - Table: slot `1` of the run at `0x8034E830` (word at `0x8034E834`), role
+///   unknown.
+/// - Observed: `lwz r0,-0x49B0(r13)` (`0x8042ACD0`) gates the validation:
+///   virtual slot `+0x24` of `r4` with `(r4=9, r5=&r1+8)`; when the reply word
+///   is non-zero, `0x802577D0(r4, 1, &r1+0x10)` fills six words and
+///   `0x80239780(manager, &r1+0x10)` maps `0` to the return value `2` and `1`
+///   to flag `1`. When `r5 != 0`, `r4` is stored at
+///   `[this+0x04][[this+0x10]]` and `+0x10` is bumped, unless that index
+///   already reached `[this+0x0C]`; `r6 != 0` does the same with `+0x08` and
+///   `+0x14`, then the flag is returned.
+///
+/// # Arguments
+/// * `this` - object owning the two lists (r3).
+/// * `entry` - entry registered and validated (r4).
+/// * `flag5`/`flag6` - when non-zero, push into the first/second list (r5/r6).
+///
+/// # Returns
+/// `0` normally, `1` when the validation replied `1`, `2` when it replied `0`.
+///
+/// # Safety
+/// `this` must be writable at `+0x04`..`+0x14`; a non-zero `flag5`/`flag6`
+/// must name a list whose base and capacity words are live, and `entry` must
+/// carry the vtable whose `+0x24` slot is called.
+///
+/// # Confidence
+/// medium - every offset, call and comparison is literal; the manager meaning
+/// and the two lists are inferred from the accesses.
+pub unsafe fn fn_80259560(this: u32, entry: u32, flag5: u32, flag6: u32) -> u32 {
+    let mut result = 0u32;
+    if read_u32(P67_SDA_VALIDATE) != 0 {
+        let reply = crate::platform::GuestLocal::at_frame_unwritten(0x08, 0u32);
+        let vtable = read_u32(entry as usize);
+        let method = read_u32(vtable as usize + 0x24);
+        platform::call3(method as usize, entry, 9, reply.as_ptr() as u32);
+        if read_u32(reply.as_ptr() as usize) != 0 {
+            let record = crate::platform::GuestLocal::at_frame(0x10, [0u32; 6]);
+            platform::call3(0x8025_77D0, entry, 1, record.as_ptr() as u32);
+            let status = platform::call2(
+                0x8023_9780,
+                read_u32(P67_SDA_VALIDATE),
+                record.as_ptr() as u32,
+            );
+            if status == 0 {
+                return 2;
+            }
+            if status == 1 {
+                result = 1;
+            }
+        }
+    }
+    if flag5 != 0 {
+        let count = read_u32(this as usize + 0x10);
+        let capacity = read_u32(this as usize + 0x0C);
+        if count >= capacity {
+            return result;
+        }
+        let base = read_u32(this as usize + 0x04);
+        write_u32(base as usize + (count as usize) * 4, entry);
+        write_u32(this as usize + 0x10, count + 1);
+    }
+    if flag6 != 0 {
+        let count = read_u32(this as usize + 0x14);
+        let capacity = read_u32(this as usize + 0x0C);
+        if count >= capacity {
+            return result;
+        }
+        let base = read_u32(this as usize + 0x08);
+        write_u32(base as usize + (count as usize) * 4, entry);
+        write_u32(this as usize + 0x14, count + 1);
+    }
+    result
+}
