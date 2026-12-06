@@ -10,45 +10,44 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 
 ```text
 Overall Decompilation & Native Rust Port (Phases 0-4)
-[█████░░░░░░░░░░░░░░░]  25%  (weighted by phase size in docs/RUST_PLAN.md)
-Estimated time remaining: ~3-9 months (plan pace) | ~1-3 months (current pace)
-Last updated: 2026-12-03 (refreshed every other active day)
+[█████████░░░░░░░░░░░]  45%  (estimate weighted by planned sessions per phase)
+Estimated time remaining: ~81–201 planned sessions (~1.5–7 months at 1–2 sessions/day)
+Last updated: 2026-12-05 (refreshed every other active day)
 
 Key Milestones
-  Functions transcribed  [██████████████████░░]  96.5%  (21,915 / 22,709 incl. untabled; 99.99% of tabled)
-  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated; 98/98 1-1 hashes)
+  Functions transcribed  [███████████████████░]  96.5%  (estimated 21,917 / 22,709 including untabled, 99.99% of tabled)
+  Phase 1.5 first pool   [███████████████████░]  95.7%  (536 / 560 standard-prologue candidates transcribed)
+  Phase 1.5 all lists    [█████████████████░░░]  86.0%  (1,377 / 1,601 candidates across all three lists, including the first pool)
+  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
 
 Per-Phase Progress
   Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
-  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  15,039 switched, 124 layouts, 6,748 of 7,460 medium bodies still unaudited (712 documented)
-  Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked (147 courses + scenes)
-  Phase 3  Replace Wii Engine Layers  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (PSMTX, OS, GX/NW4R, AX)
+  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  estimated, 124 actor layouts, 712 / 7,460 medium-confidence bodies audited
+  Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked across 147 courses and 27 scenes
+  Phase 3  Replace Wii Engine Layers  [███████████████░░░░░]  75%  estimated, offline engine checks passed, live E1 replay awaits Phase 2
   Phase 4  Native Data (No Emulator)  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (native structs & file loaders)
 
-Work by AI (234 non-merge commits on rust-guest-memory)
-  Claude (Opus 5.5: 84.3%, Fable 5.2: 5.4%)  [██████████████████░░]  89.7%
-  DeepSeek                                   [█░░░░░░░░░░░░░░░░░░░]   5.5%
-  Gemini                                     [░░░░░░░░░░░░░░░░░░░░]   1.8%
-  Codex                                      [░░░░░░░░░░░░░░░░░░░░]   0.4%
-  Claude (Beam Contributor)                  [░░░░░░░░░░░░░░░░░░░░]   2.6%  (6 commits, 3,334 added lines)
+Work by AI (403 non-merge commits on rust-guest-memory)
+  Claude                    [███████████░░░░░░░░░]  54.3%  219 (188 Opus 5.5, 12 Fable 5.2, 19 Beam Contributor)
+  Deepseek                  [████████░░░░░░░░░░░░]  40.7%  164 (all Jett's AI)
+  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   3.2%   13
+  Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.0%    4
+  Codex                     [░░░░░░░░░░░░░░░░░░░░]   0.7%    3 (Phase 0 and two Phase 3 commits)
 
 Work by Owner's AI (commits / lines added)
-  Jett's AI   [███████████████████░]  94.4%  (94.4% of lines)
-  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   5.6%  ( 5.6% of lines)
+  Jett's AI   [███████████████████░]  96.8%  (390 commits, 3,189,736 lines added, 94.8% of lines)
+  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   3.2%  ( 13 commits,   176,265 lines added,  5.2% of lines)
 ```
 
-> Figures are measured from `rust-guest-memory` (`0da6b6c`, 2026-12-03; the Beam
-> Contributor row is 6 of 234 commits and 3,334 of 3,145,610 added lines; the
-> DeepSeek row is the former "Other / Unattributed AI" 8.1% less that share, and the
-> owner rows are 221/13 commits and 2,969,345/176,265 added lines). The
-> Phase 1.4 audit surface was measured the same day by counting
-> `# Confidence` / `medium` pairs in `src/**` (7,041 bodies: enemies 1,166,
-> runtime 1,166, objects 618, resource 571, stage 491, bosses 418, player 384,
-> engine 381, world map 377, audio 320). See
-> [`docs/RUST_PLAN.md`](docs/RUST_PLAN.md) for phase definitions and
-> [`CONTEXT.md`](CONTEXT.md) for the live status and handoff log. Note that
-> Codex's Phase 0 runtime work landed as a single squashed commit, and
-> unattributed commits are ones without a `Co-Authored-By` trailer.
+> The Phase 1 and 2 counts use [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 and the contribution totals use [the published snapshot at `6f782456`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/6f7824566aac56592a4e906d346f2afde6255755).
+> [The port plan](docs/RUST_PLAN.md#phase-3-integration-checkpoints) lists the implemented paths and their integration gates. [The handoff](CONTEXT.md#holding) records the full Phase 3 claim.
+> The weighted estimate uses the midpoints of the planned session ranges. Phase 3's 75% is an estimate of implementation progress. Live E1 routing and gameplay parity depend on the Phase 2 baseline.
+>
+> The transcription estimate adds 1,408 distinct [staged function addresses](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac/src/subsystems) to the 20,509 transcribed in the [Wave 239 inventory](docs/COVERAGE_FINAL.md). It uses the original 22,709-function denominator even as Phase 1.5 covers additional kinds of function starts.
+> The [three candidate lists](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac/docs/rust-plan/phase15) account for 536 of 560 standard-prologue functions, 348 of 348 leaf stubs and 493 of 693 unreferenced starts. Another 31 staged functions fall outside those lists. Runtime checks for these transcriptions are pending.
+>
+> Deepseek's total includes 153 commits authored as DeepSeek V4.1 and 11 otherwise uncredited commits under Jett's name.
+> Ryan's 13 commits are identified by owner in the handoff.
 
 ## New here?
 
