@@ -2719,6 +2719,24 @@ node --test scripts/tests/rust-gate.test.mjs scripts/tests/rust-sweep.test.mjs
 
 Move objects off big-endian guest memory into native Rust structs, one subsystem at a time, once all code touching them is Rust. File loaders read the disc's formats (U8, BRRES, BRLYT, BRSTM) straight into native structures. When guest memory is gone, the emulator is gone, and that's where it gets much lighter than the recomp.
 
+The native archive reader accepts raw U8 and Nintendo LZ10/LZ11 envelopes.
+After decompression, member paths and offsets refer to the expanded archive.
+The frontend uses the reader for layout, animation, and prompt assets.
+The launcher uses the same checked U8 table for artwork and banners.
+The bounded decoder also handles the LZ11 REL validation path.
+
+BRRES rigid models can be loaded into owned shapes with vertices, indices,
+and bone bindings. The host can draw the shapes after releasing the
+archive buffer. Static samplers keep decoded mip levels and sampler
+settings so GPU upload can happen later. The opaque and translucent draw
+plans can keep their authored order and raw material names independently
+of the archive. BRLYT readers expose pane groups in authored member order
+and checked UTF-16 text and font records.
+BRSTM streams decode PCM8, PCM16, and DSP ADPCM channels directly into
+native PCM buffers. Loop decoding applies the stream's saved predictor and
+history at the loop marker. The authored audio fixture feeds those buffers
+to the host mixer. These readers run without booting a guest.
+
 ## Speed in the meantime
 
 Phases 0-2 run at about the port's current speed. In parallel, `docs/PORT_SPEED_COMPARISON.md`'s steps 1-4 (translate every function, registers in locals, cheaper memory, fewer budget checks) make the port itself fast now.

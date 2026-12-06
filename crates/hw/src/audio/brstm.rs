@@ -1,12 +1,12 @@
-//! Checked RSTM 1.0 DSP ADPCM, PCM8, and PCM16 blocks for caller-owned AX buffers.
+//! Checked RSTM 1.0 DSP ADPCM, PCM8, and PCM16 data.
 //!
 //! The container describes sample rates, channel state and block interleave.
-//! A caller can stage blocks separately or publish their source fields in AX.
+//! Callers can decode native PCM, stage blocks, or publish source fields in AX.
 
 use guest_mem::Mem;
 
-use crate::ax::PreparedSourcePb;
 use crate::ax::adpcm::AdpcmDecoder;
+use crate::ax::PreparedSourcePb;
 
 const DSP_FRAME_BYTES: usize = 8;
 const DSP_FRAME_SAMPLES: usize = 14;
@@ -20,6 +20,7 @@ pub enum Error {
     AliasedRanges,
     InvalidContinuation,
     MissingSeekHistory,
+    ShortOutput,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -503,6 +504,159 @@ impl<'a> BrstmRing<'a> {
     ) -> Result<AxBlock, Error> {
         let data = self.layout.channel_block(block, channel)?;
         data.ax_window(self.codec, mem, dst, data.bytes)
+    }
+}
+
+/// A checked view of an RSTM 1.0 file for host PCM decoding.
+///
+/// The view borrows the file. Decoding uses caller-owned buffers and the
+/// file's sample rate, without guest memory or an audio device.
+pub struct BrstmAudio<'a> {
+    layout: StreamLayout<'a>,
+    codec: BrstmCodec,
+    adpcm_channels: Vec<AdpcmChannel>,
+}
+
+impl<'a> BrstmAudio<'a> {
+    pub fn parse(file: &'a [u8]) -> Result<Self, Error> {
+        let header = StreamHeader::parse(file, None)?;
+        let codec = header.codec;
+        let (layout, adpcm_channels) = if codec == BrstmCodec::DspAdpcm {
+            let Brstm {
+                layout, channels, ..
+            } = Brstm::from_header(header)?;
+            (layout, channels)
+        } else {
+            (header.layout, Vec::new())
+        };
+        Ok(Self {
+            layout,
+            codec,
+            adpcm_channels,
+        })
+    }
+
+    pub fn codec(&self) -> BrstmCodec {
+        self.codec
+    }
+
+    pub fn channel_count(&self) -> usize {
+        self.layout.channel_count
+    }
+
+    pub fn sample_rate(&self) -> u16 {
+        self.layout.sample_rate
+    }
+
+    pub fn sample_count(&self) -> u32 {
+        self.layout.sample_count
+    }
+
+    /// The file's loop marker, as a sample index in each channel.
+    pub fn loop_start(&self) -> Option<u32> {
+        self.layout.loop_start
+    }
+
+    /// Decodes one traversal of a channel from its initial sample. DSP ADPCM
+    /// starts with HEAD history and retains decoded history across block joins.
+    /// Returns the number of samples written, leaving the rest of `output`
+    /// intact. An invalid channel, a short buffer or an invalid selected
+    /// channel's ADPCM frame leaves all of `output` intact.
+    pub fn decode_channel_into(&self, channel: usize, output: &mut [i16]) -> Result<usize, Error> {
+        self.decode_from(channel, None, output)
+    }
+
+    /// Decodes one repeat from the file's loop marker through its final sample.
+    /// DSP ADPCM starts at the marker's data nibble with the HEAD loop
+    /// predictor and history. Subsequent frames use their packed headers.
+    /// Returns the number of samples written. A missing loop is
+    /// [`Error::InvalidBlock`]. All errors leave the destination intact.
+    pub fn decode_loop_channel_into(
+        &self,
+        channel: usize,
+        output: &mut [i16],
+    ) -> Result<usize, Error> {
+        let marker = self.layout.loop_start.ok_or(Error::InvalidBlock)?;
+        self.decode_from(channel, Some(marker), output)
+    }
+
+    fn decode_from(
+        &self,
+        channel: usize,
+        loop_sample: Option<u32>,
+        output: &mut [i16],
+    ) -> Result<usize, Error> {
+        if channel >= self.layout.channel_count {
+            return Err(Error::InvalidBlock);
+        }
+        let start = loop_sample.unwrap_or(0) as usize;
+        let first_block = start / self.layout.block_samples;
+        let mut first_sample = start % self.layout.block_samples;
+        let count = self.layout.sample_count as usize - start;
+        let mut remaining = output.get_mut(..count).ok_or(Error::ShortOutput)?;
+        let info = self.adpcm_channels.get(channel);
+        if info.is_some() {
+            for block in first_block..self.layout.block_count {
+                let data = self.layout.channel_block(block, channel)?;
+                let start_byte = if block == first_block {
+                    first_sample / DSP_FRAME_SAMPLES * DSP_FRAME_BYTES
+                } else {
+                    0
+                };
+                if !valid_adpcm_frames(&data.padded[start_byte..data.bytes]) {
+                    return Err(Error::InvalidBlock);
+                }
+            }
+        }
+        let mut adpcm = info.map(|info| {
+            let context = if loop_sample.is_some() {
+                info.on_loop
+            } else {
+                info.initial
+            };
+            AdpcmDecoder {
+                predictor_scale: context.predictor_scale,
+                recent: context.recent,
+                previous: context.previous,
+            }
+        });
+
+        for block in first_block..self.layout.block_count {
+            let data = self.layout.channel_block(block, channel)?;
+            let packed = &data.padded[..data.bytes];
+            let (samples, rest) = remaining.split_at_mut(data.samples - first_sample);
+            match self.codec {
+                BrstmCodec::Pcm8 => {
+                    for (sample, &byte) in samples.iter_mut().zip(&packed[first_sample..]) {
+                        *sample = i16::from(byte as i8) << 8;
+                    }
+                }
+                BrstmCodec::Pcm16 => {
+                    let words = packed.as_chunks::<2>().0;
+                    for (sample, &bytes) in samples.iter_mut().zip(&words[first_sample..]) {
+                        *sample = i16::from_be_bytes(bytes);
+                    }
+                }
+                BrstmCodec::DspAdpcm => {
+                    let info = info.expect("the BRSTM parser checked this channel's DSP state");
+                    let decoder = adpcm.as_mut().expect("DSP history is initialized");
+                    let from_marker = loop_sample.is_some() && block == first_block;
+                    for (index, sample) in (first_sample..).zip(samples) {
+                        let read_header = !from_marker || index != first_sample;
+                        *sample = decode_adpcm_sample(
+                            decoder,
+                            &info.coefficients,
+                            packed,
+                            index,
+                            read_header,
+                        );
+                    }
+                }
+            }
+            remaining = rest;
+            first_sample = 0;
+        }
+        Ok(count)
     }
 }
 
@@ -994,11 +1148,7 @@ impl<'a> Brstm<'a> {
         };
         let coefficients = &channel_info.coefficients;
         for sample in 0..sample_in_block {
-            let nibble = sample_nibble(sample);
-            if sample.is_multiple_of(DSP_FRAME_SAMPLES) {
-                decoder.predictor_scale = u16::from(packed[nibble / 2 - 1]);
-            }
-            decoder.decode(coefficients, packed[nibble / 2], nibble & 1 != 0);
+            decode_adpcm_sample(&mut decoder, coefficients, packed, sample, true);
         }
         let header = packed[sample_in_block / DSP_FRAME_SAMPLES * DSP_FRAME_BYTES];
         Ok(AdpcmContext {
@@ -1553,6 +1703,20 @@ fn sample_nibble(sample: usize) -> usize {
     sample / DSP_FRAME_SAMPLES * (2 * DSP_FRAME_BYTES) + sample % DSP_FRAME_SAMPLES + 2
 }
 
+fn decode_adpcm_sample(
+    decoder: &mut AdpcmDecoder,
+    coefficients: &[i16; 16],
+    packed: &[u8],
+    sample: usize,
+    read_header: bool,
+) -> i16 {
+    let nibble = sample_nibble(sample);
+    if read_header && sample.is_multiple_of(DSP_FRAME_SAMPLES) {
+        decoder.predictor_scale = u16::from(packed[nibble / 2 - 1]);
+    }
+    decoder.decode(coefficients, packed[nibble / 2], nibble & 1 != 0)
+}
+
 fn span(bytes: &[u8], offset: usize, size: usize) -> Result<&[u8], Error> {
     let end = offset.checked_add(size).ok_or(Error::Malformed)?;
     bytes.get(offset..end).ok_or(Error::Malformed)
@@ -1596,3 +1760,7 @@ fn context(record: &[u8], offset: usize) -> Result<AdpcmContext, Error> {
         previous: half(record, offset + 4)? as i16,
     })
 }
+
+#[cfg(test)]
+#[path = "brstm/host_tests.rs"]
+mod host_tests;

@@ -35,36 +35,10 @@ fn cstr(p: &[u8], at: usize, max: usize) -> String {
 
 /// Nintendo's LZ77 (type 0x10), as the banner's inner archives are packed.
 fn lz77(src: &[u8]) -> Option<Vec<u8>> {
-    if src.first() != Some(&0x10) || src.len() < 4 {
+    if src.first() != Some(&0x10) {
         return None;
     }
-    let size = usize::from(src[1]) | usize::from(src[2]) << 8 | usize::from(src[3]) << 16;
-    let mut out = Vec::with_capacity(size);
-    let mut pos = 4;
-    while out.len() < size {
-        let flags = *src.get(pos)?;
-        pos += 1;
-        for bit in (0..8).rev() {
-            if out.len() >= size {
-                break;
-            }
-            if flags >> bit & 1 == 0 {
-                out.push(*src.get(pos)?);
-                pos += 1;
-                continue;
-            }
-            let (b1, b2) = (usize::from(*src.get(pos)?), usize::from(*src.get(pos + 1)?));
-            pos += 2;
-            let back = ((b1 & 0xF) << 8 | b2) + 1;
-            if back > out.len() {
-                return None;
-            }
-            for _ in 0..(b1 >> 4) + 3 {
-                out.push(out[out.len() - back]);
-            }
-        }
-    }
-    Some(out)
+    gx::nintendo_lz::decode(src, 0xff_ffff).ok()
 }
 
 #[derive(Clone, Copy)]

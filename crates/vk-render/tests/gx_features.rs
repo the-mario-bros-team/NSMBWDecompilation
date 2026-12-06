@@ -8697,6 +8697,135 @@ fn srt0_two_slot_animation_fixture(flags: u32) -> Vec<u8> {
 }
 
 #[test]
+fn owned_mdl0_draw_plans_keep_both_authored_passes_after_archive_drop() {
+    use gx::brres::{
+        Archive as Brres, MaterialSampler, ModelDrawMaterial, ModelDrawPass, ModelDrawPose,
+        ModelSubmitError,
+    };
+    use gx::thread::GpuPort;
+    use gx::u8_archive::Archive as U8;
+    use gx::{sh, Cmd, Output, Raster, Rect, Shading, SHADING_WORDS};
+
+    const MODEL: &[u8] = b"fin-\xff";
+    const NAMES: [&[u8]; 2] = [b"under-\xfb", b"coat-\xfd"];
+    const BLENDS: [u32; 2] = [0x18, 0x09];
+    const ORDERS: [[u16; 2]; 2] = [[1, 0], [0, 1]];
+    fn materials(samplers: &[MaterialSampler; 2]) -> [Option<ModelDrawMaterial<'_>>; 2] {
+        std::array::from_fn(|id| {
+            Some(ModelDrawMaterial {
+                sampler: &samplers[id],
+                shading: Shading([0; SHADING_WORDS]),
+                raster: Raster {
+                    blend: BLENDS[id],
+                    zmode: 0x1f,
+                    cull: 0,
+                    efb_alpha: true,
+                },
+            })
+        })
+    }
+
+    let view = brres_transform(0.0, 0.0);
+    let matrices = [
+        view.model_to_view,
+        brres_transform(8.0, 0.125).model_to_view,
+    ];
+    let pose = ModelDrawPose {
+        visible_bones: &[true, true],
+        model_to_view: &matrices,
+        view_to_clip: view.view_to_clip,
+    };
+    let hidden = ModelDrawPose {
+        visible_bones: &[false, true],
+        ..pose
+    };
+    let clip = Rect {
+        x: 0,
+        y: 0,
+        w: 640,
+        h: 528,
+    };
+    let mut port = GpuPort::default();
+    let (plans, samplers, uploads) = {
+        let bytes = model_archive(&[0; 32], gx::texture::C4, &[0xfc, 0, 0x80, 0x1f], true);
+        let container = U8::parse(&bytes).unwrap();
+        let archive = Brres::parse(container.file(b"shapes.brres").unwrap().unwrap()).unwrap();
+        let samplers = NAMES.map(|name| {
+            port.upload_mdl0_sampler(&archive, MODEL, name)
+                .unwrap()
+                .unwrap()
+        });
+        let uploads = port.take_output().new_textures;
+        assert_eq!(uploads.len(), 2);
+        let materials = materials(&samplers);
+        let plans = [ModelDrawPass::Opaque, ModelDrawPass::Translucent].map(|pass| {
+            let plan = archive.model_draw_plan(MODEL, pass).unwrap().unwrap();
+            let mut output = Output {
+                new_textures: uploads.clone(),
+                ..Default::default()
+            };
+            plan.append_to(&mut output, &hidden, &[None, materials[1]], clip)
+                .unwrap();
+            plan.append_to(&mut output, &pose, &materials, clip)
+                .unwrap();
+            (plan.into_owned(), output.digest())
+        });
+        (plans, samplers, uploads)
+    };
+
+    let materials = materials(&samplers);
+    for (index, (plan, expected)) in plans.iter().enumerate() {
+        let order = ORDERS[index];
+        assert_eq!(plan.draws().len(), 2);
+        for (draw, id) in plan.draws().zip(order) {
+            assert_eq!(draw.material_name, NAMES[usize::from(id)]);
+            assert_eq!(
+                (draw.material_id, draw.shape_id, draw.visibility_bone_id),
+                (id, id, id)
+            );
+            assert_eq!(draw.priority, [7, 3][usize::from(id)]);
+            assert!(plan.mesh(draw.shape_id).is_some());
+        }
+        assert!(plan.mesh(2).is_none());
+
+        let mut output = Output {
+            new_textures: uploads.clone(),
+            ..Default::default()
+        };
+        plan.append_to(&mut output, &hidden, &[None, materials[1]], clip)
+            .unwrap();
+        assert_eq!(output.draw_ops, 1);
+        let before = output.digest();
+        let texture_uses = output.host_texture_uses.len();
+        assert_eq!(texture_uses, 1);
+        output.draw_ops = u32::MAX - 1;
+        assert!(matches!(
+            plan.append_to(&mut output, &pose, &materials, clip),
+            Err(ModelSubmitError::Mesh { command: 1, .. })
+        ));
+        assert_eq!(output.digest(), before);
+        assert_eq!(output.draw_ops, u32::MAX - 1);
+        assert_eq!(output.host_texture_uses.len(), texture_uses);
+        output.draw_ops = 1;
+        plan.append_to(&mut output, &pose, &materials, clip)
+            .unwrap();
+        assert_eq!(output.draw_ops, 3);
+        assert_eq!(output.host_texture_uses.len(), 2);
+        assert_eq!(output.digest(), *expected);
+        let [Cmd::Draw(_), Cmd::Draw(first), Cmd::Draw(second)] = output.cmds.as_slice() else {
+            panic!("expected the preserved draw followed by both owned draws");
+        };
+        for (draw, id) in [first, second].into_iter().zip(order.map(usize::from)) {
+            assert_eq!(draw.raster.blend, BLENDS[id]);
+            assert_eq!(
+                output.shadings[draw.shading as usize].0[sh::TEX],
+                uploads[id].id
+            );
+        }
+    }
+}
+
+#[test]
 fn u8_brres_draw_opa_matches_ordered_fifo_draws() {
     use gx::brres::{Archive as Brres, Error, OpaqueMaterial, OpaquePose, OpaqueSubmitError};
     use gx::u8_archive::Archive as U8;

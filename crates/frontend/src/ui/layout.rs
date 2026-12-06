@@ -88,6 +88,12 @@ pub fn read_disc_file(dvd_path: &str) -> Option<Vec<u8>> {
     std::fs::read(root.join("files").join(dvd_path.trim_start_matches('/'))).ok().filter(|d| !d.is_empty())
 }
 
+/// Archive offsets refer to the returned uncompressed bytes.
+pub(super) fn read_disc_archive(dvd_path: &str) -> Option<Vec<u8>> {
+    const EXPANSION_LIMIT: usize = 64 * 1024 * 1024;
+    gx::u8_archive::unpack(read_disc_file(dvd_path)?, EXPANSION_LIMIT).ok()
+}
+
 /// A U8 archive's files: path -> (offset, size).
 pub fn list_u8(data: &[u8]) -> Vec<(String, u32, u32)> {
     let Ok(archive) = gx::u8_archive::Archive::parse(data) else {
@@ -876,7 +882,7 @@ impl Layout {
     /// `arc_path` a disc path ("/Layout/pauseMenu/pauseMenu.arc"); its first
     /// .brlyt unless `brlyt` names one.
     pub fn load(ctx: &egui::Context, arc_path: &str, brlyt: &str) -> Option<Self> {
-        let arc = read_disc_file(arc_path)?;
+        let arc = read_disc_archive(arc_path)?;
         let files = list_u8(&arc);
         let file = |name: &str| files.iter().find(|(p, ..)| p.ends_with(name)).and_then(|(_, o, s)| arc.get(*o as usize..(o + s) as usize));
         let lyt = files.iter().find(|(p, ..)| p.ends_with(".brlyt") && (brlyt.is_empty() || p.contains(brlyt))).and_then(|(_, o, s)| arc.get(*o as usize..(o + s) as usize))?;
@@ -1408,7 +1414,7 @@ pub struct Animation {
 
 impl Animation {
     pub fn load(arc_path: &str, brlan: &str) -> Option<Self> {
-        let arc = read_disc_file(arc_path)?;
+        let arc = read_disc_archive(arc_path)?;
         let lan = list_u8(&arc).into_iter().find(|(p, ..)| p.contains(brlan)).and_then(|(_, o, s)| arc.get(o as usize..(o + s) as usize))?.to_vec();
         if lan.len() < 16 || be32(&lan, 0) != 0x524C_414E {
             return None;

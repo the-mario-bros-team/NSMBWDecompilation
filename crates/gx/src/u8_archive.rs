@@ -1,4 +1,8 @@
-//! Checked access to uncompressed Wii U8 archives.
+//! Checked access to Wii U8 archives.
+
+use crate::nintendo_lz;
+
+const MAGIC: [u8; 4] = [0x55, 0xaa, 0x38, 0x2d];
 
 const NODE_BYTES: usize = 12;
 const FILE: u8 = 0;
@@ -9,6 +13,24 @@ pub enum Error {
     InvalidHeader,
     InvalidNode(usize),
     AmbiguousMember,
+    Compression(nintendo_lz::Error),
+}
+
+/// Reads the storage encoding of a U8 archive. Uncompressed input is returned
+/// without copying. The limit bounds expansion of LZ-compressed input.
+/// Parse the returned bytes before resolving file paths or offsets.
+pub fn unpack(data: Vec<u8>, expansion_limit: usize) -> Result<Vec<u8>, Error> {
+    if data.starts_with(&MAGIC) {
+        return Ok(data);
+    }
+    if !matches!(data.first(), Some(0x10 | 0x11)) {
+        return Err(Error::InvalidHeader);
+    }
+    let decoded = nintendo_lz::decode(&data, expansion_limit).map_err(Error::Compression)?;
+    if !decoded.starts_with(&MAGIC) {
+        return Err(Error::InvalidHeader);
+    }
+    Ok(decoded)
 }
 
 /// A validated archive directory borrowing the original bytes. Member names
@@ -22,7 +44,7 @@ pub struct Archive<'a> {
 impl<'a> Archive<'a> {
     pub fn parse(data: &'a [u8]) -> Result<Self, Error> {
         let header = data.get(..32).ok_or(Error::InvalidHeader)?;
-        if &header[..4] != b"\x55\xaa\x38\x2d" {
+        if !header.starts_with(&MAGIC) {
             return Err(Error::InvalidHeader);
         }
         let toc_at = word(header, 4);
@@ -204,6 +226,36 @@ mod tests {
         for end in 0..bytes.len() {
             assert!(Archive::parse(&bytes[..end]).is_err());
         }
+    }
+
+    #[test]
+    fn unpacked_members_use_decoded_paths_and_offsets() {
+        let bytes = archive_bytes();
+        let ptr = bytes.as_ptr();
+        let raw = unpack(bytes, 0).unwrap();
+        assert_eq!(raw.as_ptr(), ptr);
+        for kind in [0x10, 0x11] {
+            let mut packed = vec![kind, raw.len() as u8, 0, 0];
+            for group in raw.chunks(8) {
+                packed.push(0);
+                packed.extend(group);
+            }
+            assert_eq!(
+                unpack(packed.clone(), raw.len() - 1),
+                Err(Error::Compression(nintendo_lz::Error::OutputLimit {
+                    size: raw.len(),
+                    limit: raw.len() - 1,
+                }))
+            );
+            let decoded = unpack(packed, raw.len()).unwrap();
+            let archive = Archive::parse(&decoded).unwrap();
+            assert_eq!(archive.file_in(b"timg", b"z"), Ok(Some(b"BC".as_slice())));
+            assert_eq!(archive.file(b"timg/\xff"), Ok(Some(b"A".as_slice())));
+        }
+        assert_eq!(
+            unpack(vec![0x11, 1, 0, 0, 0, b'x'], 1),
+            Err(Error::InvalidHeader)
+        );
     }
 
     #[test]

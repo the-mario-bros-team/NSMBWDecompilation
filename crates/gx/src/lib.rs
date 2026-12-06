@@ -15,6 +15,7 @@ pub mod host_layout;
 pub mod host_mdl;
 pub mod host_mesh;
 pub mod host_rlyt;
+pub mod nintendo_lz;
 mod nw4r_math;
 pub mod u8_archive;
 pub mod capture;

@@ -460,6 +460,16 @@ impl RigidMesh {
         self.bind_matrix
     }
 
+    /// Decoded model-space vertices, with separate entries for attribute seams.
+    pub fn vertices(&self) -> &[MeshVertex] {
+        &self.vertices
+    }
+
+    /// Triangle indices in draw order, indexing [`Self::vertices`].
+    pub fn triangles(&self) -> &[[u32; 3]] {
+        &self.triangles
+    }
+
     /// Submits this mesh with the caller's resolved model-to-view transform and
     /// clip projection. Select shading that uses the supplied geometry
     /// attributes. Missing COLOR0 is opaque white. Authored ST has Q=1.
@@ -1049,6 +1059,155 @@ mod tests {
             }
         }
         out
+    }
+
+    const ARCHIVE_MODEL: usize = 0x80;
+    const ARCHIVE_NAME: &[u8] = b"cast-\xfe";
+
+    fn rigid_model_archive() -> Vec<u8> {
+        const BONE_DIRECTORY: usize = 0x570;
+        const BONES: [usize; 2] = [0x5b0, 0x680];
+        const MEMBER_END: usize = 0x750;
+        let mut bytes = vec![0; ARCHIVE_MODEL];
+        bytes.extend(two_object_model());
+        bytes.resize(ARCHIVE_MODEL + MEMBER_END, 0);
+        let mut name = |value: &[u8]| {
+            let at = bytes.len() + 4;
+            bytes.extend((value.len() as u32).to_be_bytes());
+            bytes.extend(value);
+            bytes.push(0);
+            bytes.resize(bytes.len().next_multiple_of(4), 0);
+            at
+        };
+        let folder = name(b"3DModels(NW4R)");
+        let model_name = name(ARCHIVE_NAME);
+        let bone_names = [name(b"east"), name(b"west")];
+        let length = bytes.len() as u32;
+        bytes[..8].copy_from_slice(b"bres\xfe\xff\0\0");
+        word(&mut bytes, 8, length);
+        word(&mut bytes, 12, 0x0010_0002);
+        bytes[16..20].copy_from_slice(b"root");
+        word(&mut bytes, 20, 0x58);
+        for (at, entries) in [
+            (0x18, &[(folder, 0x40)][..]),
+            (0x40, &[(model_name, ARCHIVE_MODEL)][..]),
+            (
+                ARCHIVE_MODEL + BONE_DIRECTORY,
+                &[
+                    (bone_names[0], ARCHIVE_MODEL + BONES[0]),
+                    (bone_names[1], ARCHIVE_MODEL + BONES[1]),
+                ][..],
+            ),
+        ] {
+            word(&mut bytes, at, (24 + 16 * entries.len()) as u32);
+            word(&mut bytes, at + 4, entries.len() as u32);
+            word(&mut bytes, at + 8, 0xffff_0000);
+            word(&mut bytes, at + 12, 0x0001_0000);
+            for (index, &(name, target)) in entries.iter().enumerate() {
+                let entry = at + 24 + 16 * index;
+                word(&mut bytes, entry + 8, (name - at) as u32);
+                word(&mut bytes, entry + 12, (target - at) as u32);
+            }
+        }
+        for (at, value) in [
+            (4, MEMBER_END as u32),
+            (12, (-(ARCHIVE_MODEL as i32)) as u32),
+            (0x14, BONE_DIRECTORY as u32),
+            (0x48, (model_name - ARCHIVE_MODEL) as u32),
+            (0x90, 1),
+            (0x94, 0),
+        ] {
+            word(&mut bytes, ARCHIVE_MODEL + at, value);
+        }
+        for (id, (at, name)) in BONES.into_iter().zip(bone_names).enumerate() {
+            let record = ARCHIVE_MODEL + at;
+            word(&mut bytes, record, 0xd0);
+            word(&mut bytes, record + 4, (-(at as i32)) as u32);
+            word(&mut bytes, record + 8, (name - record) as u32);
+            word(&mut bytes, record + 12, id as u32);
+            word(&mut bytes, record + 16, (1 - id) as u32);
+        }
+        bytes
+    }
+
+    #[test]
+    fn named_brres_rigid_data_keeps_shapes_after_source_is_dropped() {
+        let loaded = {
+            let bytes = rigid_model_archive();
+            let archive = crate::brres::Archive::parse(&bytes).unwrap();
+            assert!(archive.load_rigid_model(b"cast").unwrap().is_none());
+            archive.load_rigid_model(ARCHIVE_NAME).unwrap().unwrap()
+        };
+        assert_eq!(loaded.name(), ARCHIVE_NAME);
+        let [first, second] = loaded.shapes() else {
+            panic!("expected the two authored shapes in directory order");
+        };
+        assert_eq!([first.bind_bone(), second.bind_bone()], [1, 0]);
+        assert_eq!(
+            [first.mesh().bind_matrix(), second.mesh().bind_matrix()],
+            [0, 1]
+        );
+        assert_eq!(first.mesh().triangles(), [[0, 1, 2], [1, 0, 3]]);
+        assert_eq!(second.mesh().triangles(), [[0, 1, 2]]);
+        assert_eq!(first.mesh().vertices()[0].position, [0.5, 0.5, 0.5]);
+        assert_eq!(second.mesh().vertices()[0].position, [-0.5, 0.5, 0.75]);
+        assert_eq!(second.mesh().vertices()[0].tex[0], [0.0, 1.0, 1.0]);
+
+        let mut output = Output::default();
+        let raster = Raster {
+            cull: 0,
+            blend: 0x18,
+            zmode: 0x1f,
+            efb_alpha: true,
+        };
+        for shape in loaded.shapes() {
+            let mut transform = TRANSFORM;
+            transform.model_to_view[2][3] = shape.bind_bone() as f32 * 0.125;
+            shape
+                .mesh()
+                .append_to(
+                    &mut output,
+                    &transform,
+                    Shading([0; SHADING_WORDS]),
+                    raster,
+                    SCISSOR,
+                )
+                .unwrap();
+        }
+        assert_eq!(output.indices, [0, 1, 2, 1, 0, 3, 4, 5, 6]);
+        assert_eq!(output.vertices[0].pos, [0.5, 0.5, 0.375, 1.0]);
+        assert_eq!(output.vertices[4].pos, [-0.5, 0.5, 0.375, 1.0]);
+        assert_eq!(output.draw_ops, 2);
+    }
+
+    #[test]
+    fn named_brres_rigid_data_rejects_bad_late_shape_and_binding() {
+        use crate::brres::{Archive, Error as ArchiveError};
+
+        let mut bytes = rigid_model_archive();
+        bytes[ARCHIVE_MODEL + OTHER_OBJECT + 0x103] = 0xff;
+        let archive = Archive::parse(&bytes).unwrap();
+        assert!(archive
+            .rigid_model(ARCHIVE_NAME)
+            .unwrap()
+            .unwrap()
+            .mesh(0)
+            .is_ok());
+        assert_eq!(
+            archive.load_rigid_model(ARCHIVE_NAME).err(),
+            Some(ArchiveError::Geometry(Error::IndexOutOfBounds {
+                attribute: "XYZ",
+                index: 255
+            })),
+        );
+
+        let mut bytes = rigid_model_archive();
+        word(&mut bytes, ARCHIVE_MODEL + 0x94, 2);
+        let archive = Archive::parse(&bytes).unwrap();
+        assert_eq!(
+            archive.load_rigid_model(ARCHIVE_NAME).err(),
+            Some(ArchiveError::Malformed)
+        );
     }
 
     const TRANSFORM: Transform = Transform {

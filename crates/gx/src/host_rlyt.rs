@@ -2,7 +2,7 @@
 //!
 //! Supports canvas placement, 2D panes, pictures and window content with
 //! four RGBA colors and up to one authored UV set, single- and four-frame windows,
-//! and child scopes. Bounding panes contribute their pose and visibility to
+//! child scopes, and pane groups. Bounding panes contribute their pose and visibility to
 //! their children without drawing or clipping. Callers may supply GX
 //! materials or resolve explicit texture-modulate and textureless raster-color
 //! materials. TPL images use caller-provided resource lookup.
@@ -13,17 +13,20 @@ use crate::host_layout::{
 pub use crate::texture::TextureBinding;
 use crate::u8_archive;
 use crate::{sh, texture, Gpu, Output, Raster, Rect, Shading, NO_TEXTURE, SHADING_WORDS};
-use std::collections::{btree_map::Entry, BTreeMap};
+use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
 use std::ops::Range;
 
 mod animation;
+mod text;
 pub use animation::{AnimationFrame, PictureAnimation};
+pub use text::{parse_text_panes, TextPaneMetadata};
 
 const MATERIAL_HEADER_BYTES: usize = 64;
 const PANE_BYTES: usize = 68;
 const SURFACE_HEADER_BYTES: usize = 20;
 const UV_BYTES: usize = 32;
 const WINDOW_HEADER_BYTES: usize = 0x68;
+type PaneName = [u8; animation::PANE_NAME_BYTES];
 // Resource order is LT, RT, LB, RB. GX quads emit winding order.
 const RESOURCE_QUAD_CORNERS: [usize; 4] = [0, 1, 3, 2];
 
@@ -53,6 +56,10 @@ pub enum Error {
         index: u16,
     },
     InvalidTextureIndex {
+        offset: usize,
+        index: u16,
+    },
+    InvalidFontIndex {
         offset: usize,
         index: u16,
     },
@@ -398,38 +405,59 @@ pub struct PictureLayout {
     logical_size: [f32; 2],
     origin: [f32; 2],
     panes: Vec<Pane>,
+    groups: BTreeMap<PaneName, Vec<PaneName>>,
     materials: Vec<Result<ModulateMaterial, Error>>,
     textures: TextureDirectory,
+}
+
+fn read_sections<'a>(
+    bytes: &'a [u8],
+    mut visit: impl FnMut([u8; 4], &'a [u8], usize) -> Result<(), Error>,
+) -> Result<(), Error> {
+    if bytes.len() < 16
+        || &bytes[..6] != b"RLYT\xfe\xff"
+        || u32_at(bytes, 8) as usize != bytes.len()
+        || u16_at(bytes, 12) != 16
+    {
+        return Err(Error::InvalidHeader);
+    }
+    let version = u16_at(bytes, 6);
+    if version != 8 {
+        return Err(Error::UnsupportedVersion(version));
+    }
+    let mut offset = 16;
+    for _ in 0..u16_at(bytes, 14) {
+        let malformed = Error::MalformedSection { offset };
+        let tail = &bytes[offset..];
+        let header = tail.first_chunk::<8>().ok_or(malformed)?;
+        let tag = header[..4].try_into().unwrap();
+        let size = u32_at(header, 4) as usize;
+        let section = tail.get(..size).filter(|s| s.len() >= 8).ok_or(malformed)?;
+        visit(tag, section, offset)?;
+        offset += size;
+    }
+    if offset != bytes.len() {
+        return Err(Error::InvalidHierarchy);
+    }
+    Ok(())
 }
 
 impl PictureLayout {
     /// Reads a complete resource, validating section framing and child scopes.
     pub fn parse(bytes: &[u8]) -> Result<Self, Error> {
-        if bytes.len() < 16
-            || &bytes[..6] != b"RLYT\xfe\xff"
-            || u32_at(bytes, 8) as usize != bytes.len()
-            || u16_at(bytes, 12) != 16
-        {
-            return Err(Error::InvalidHeader);
-        }
-        let version = u16_at(bytes, 6);
-        if version != 8 {
-            return Err(Error::UnsupportedVersion(version));
-        }
-        let mut offset = 16;
         let mut canvas = None;
         let mut materials = None;
         let mut textures = None;
         let mut panes = Vec::new();
         let mut parents = Vec::new();
         let mut last = None;
-        for _ in 0..u16_at(bytes, 14) {
+        let mut groups: BTreeMap<PaneName, Vec<PaneName>> = BTreeMap::new();
+        let mut group_root = false;
+        let mut group_depth = 0usize;
+        let mut group_can_open = false;
+        read_sections(bytes, |tag, section, offset| {
             let malformed = Error::MalformedSection { offset };
-            let tail = &bytes[offset..];
-            let header = tail.first_chunk::<8>().ok_or(malformed)?;
-            let tag: [u8; 4] = header[..4].try_into().unwrap();
-            let section = tail.get(..u32_at(header, 4) as usize).ok_or(malformed)?;
-            let body = section.get(8..).ok_or(malformed)?;
+            let body = &section[8..];
             match &tag {
                 b"lyt1" if offset == 16 => canvas = Some(parse_canvas(body, offset)?),
                 b"mat1" if canvas.is_some() && materials.is_none() && panes.is_empty() => {
@@ -438,7 +466,7 @@ impl PictureLayout {
                 b"txl1" if canvas.is_some() && textures.is_none() && panes.is_empty() => {
                     textures = Some(read_texture_directory(section).ok_or(malformed)?);
                 }
-                b"pan1" | b"bnd1" | b"pic1" | b"wnd1" if canvas.is_some() => {
+                b"pan1" | b"bnd1" | b"pic1" | b"wnd1" if canvas.is_some() && !group_root => {
                     let recipes = materials.as_deref().unwrap_or_default();
                     let mut pane = parse_pane(section, &tag, offset, recipes)?;
                     pane.parent = parents.last().copied();
@@ -448,32 +476,78 @@ impl PictureLayout {
                     last = Some(panes.len());
                     panes.push(pane);
                 }
-                b"pas1" if body.is_empty() => {
+                b"pas1" if body.is_empty() && !group_root => {
                     parents.push(last.take().ok_or(Error::InvalidHierarchy)?);
                 }
-                b"pae1" if body.is_empty() => {
+                b"pae1" if body.is_empty() && !group_root => {
                     parents.pop().ok_or(Error::InvalidHierarchy)?;
                     last = None;
                 }
+                b"grp1" if !panes.is_empty() && parents.is_empty() => {
+                    let (name, members) = read_group(body, offset)?;
+                    // The root group introduces the container. The SDK
+                    // exposes only the groups immediately beneath it.
+                    match (group_root, group_depth) {
+                        (false, 0) => group_root = true,
+                        (true, 0) => return Err(Error::InvalidHierarchy),
+                        (_, 1) => {
+                            groups.entry(name).or_insert_with(|| {
+                                members
+                                    .iter()
+                                    .map(|name| animation::pane_name(name))
+                                    .collect()
+                            });
+                        }
+                        _ => {}
+                    }
+                    group_can_open = true;
+                }
+                b"grs1" if body.is_empty() => {
+                    if !group_can_open {
+                        return Err(Error::InvalidHierarchy);
+                    }
+                    group_depth += 1;
+                    group_can_open = false;
+                }
+                b"gre1" if body.is_empty() => {
+                    group_depth = group_depth.checked_sub(1).ok_or(Error::InvalidHierarchy)?;
+                    group_can_open = false;
+                }
                 b"lyt1" | b"mat1" | b"txl1" | b"pan1" | b"bnd1" | b"pic1" | b"wnd1" | b"pas1"
-                | b"pae1" => {
+                | b"pae1" | b"grp1" | b"grs1" | b"gre1" => {
                     return Err(malformed);
                 }
                 _ => return Err(Error::UnsupportedSection { tag, offset }),
             }
-            offset += section.len();
-        }
-        if offset != bytes.len() || !parents.is_empty() || panes.is_empty() {
+            Ok(())
+        })?;
+        if !parents.is_empty() || group_depth != 0 || panes.is_empty() {
             return Err(Error::InvalidHierarchy);
         }
         let (logical_size, origin) = canvas.ok_or(Error::InvalidHierarchy)?;
+        if !groups.is_empty() {
+            let pane_names: BTreeSet<_> = panes.iter().map(|pane| pane.name).collect();
+            for members in groups.values_mut() {
+                members.retain(|member| pane_names.contains(member));
+            }
+        }
         Ok(Self {
             logical_size,
             origin,
             panes,
+            groups,
             materials: materials.unwrap_or_default(),
             textures: textures.unwrap_or_default(),
         })
+    }
+
+    /// Returns the resolved member names of a top-level pane group in file order.
+    /// Group and pane names use the SDK's 16-byte bounded C-string comparison.
+    /// Names without a matching pane are omitted, and repeated members are retained.
+    pub fn group_members(&self, name: &[u8]) -> Option<&[PaneName]> {
+        self.groups
+            .get(&animation::pane_name(name))
+            .map(Vec::as_slice)
     }
 
     /// Resolves every material in resource order for use with [Self::append_to].
@@ -1636,6 +1710,19 @@ fn parse_canvas(body: &[u8], offset: usize) -> Result<([f32; 2], [f32; 2]), Erro
     Ok((size, origin))
 }
 
+fn read_group(body: &[u8], offset: usize) -> Result<(PaneName, &[PaneName]), Error> {
+    const GROUP_HEADER_BYTES: usize = animation::PANE_NAME_BYTES + 4;
+    let malformed = Error::MalformedSection { offset };
+    let (header, members) = body
+        .split_first_chunk::<GROUP_HEADER_BYTES>()
+        .ok_or(malformed)?;
+    let count = usize::from(u16_at(header, animation::PANE_NAME_BYTES));
+    if members.len() != count * animation::PANE_NAME_BYTES {
+        return Err(malformed);
+    }
+    Ok((animation::pane_name(header), members.as_chunks().0))
+}
+
 fn parse_pane(
     section: &[u8],
     tag: &[u8; 4],
@@ -1882,6 +1969,14 @@ fn read_materials(section: &[u8], offset: usize) -> Option<Vec<Result<ModulateMa
 }
 
 fn read_texture_directory(section: &[u8]) -> Option<TextureDirectory> {
+    Some(TextureDirectory {
+        offsets: read_name_offsets(section)?,
+        section: section.into(),
+    })
+}
+
+// TXL1 and FNL1 use raw byte name offsets relative to the start of the entry table.
+fn read_name_offsets(section: &[u8]) -> Option<Vec<usize>> {
     let count = usize::from(u16_at(section.get(..12)?, 8));
     let end = 12 + count * 8;
     let last_nul = section.get(end..)?.iter().rposition(|&byte| byte == 0);
@@ -1893,10 +1988,7 @@ fn read_texture_directory(section: &[u8]) -> Option<TextureDirectory> {
         }
         offsets.push(offset);
     }
-    Some(TextureDirectory {
-        section: section.into(),
-        offsets,
-    })
+    Some(offsets)
 }
 
 fn u16_at(bytes: &[u8], at: usize) -> u16 {
@@ -1980,6 +2072,218 @@ mod tests {
             output.extend(block);
         }
         output
+    }
+
+    fn font_block(names: &[&[u8]]) -> Vec<u8> {
+        let mut body = vec![0; 4 + names.len() * 8];
+        body[..2].copy_from_slice(&(names.len() as u16).to_be_bytes());
+        for (index, name) in names.iter().enumerate() {
+            let offset = (body.len() - 4) as u32;
+            let entry = 4 + index * 8;
+            body[entry..entry + 4].copy_from_slice(&offset.to_be_bytes());
+            body.extend_from_slice(name);
+            body.push(0);
+        }
+        block(b"fnl1", &body)
+    }
+
+    fn text_block(name: &[u8], font: u16, text: &[u16]) -> Vec<u8> {
+        let mut body = vec![0; 0x6c];
+        body[..3].copy_from_slice(&[3, 4, 211]);
+        body[4..4 + name.len()].copy_from_slice(name);
+        let len = if text.is_empty() {
+            0
+        } else {
+            2 * (text.len() as u16 + 1)
+        };
+        body[0x44..0x46].copy_from_slice(&18u16.to_be_bytes());
+        body[0x46..0x48].copy_from_slice(&len.to_be_bytes());
+        body[0x4a..0x4c].copy_from_slice(&font.to_be_bytes());
+        body[0x4c..0x4e].copy_from_slice(&[5, 2]);
+        if !text.is_empty() {
+            body[0x50..0x54].copy_from_slice(&0x74u32.to_be_bytes());
+        }
+        body[0x54..0x5c].copy_from_slice(&[1, 2, 3, 4, 101, 102, 103, 104]);
+        for (i, value) in [12.0, 26.0, -0.25, 1.5].into_iter().enumerate() {
+            put_float(&mut body, 0x5c + 4 * i, value);
+        }
+        if !text.is_empty() {
+            for unit in text.iter().copied().chain(std::iter::once(0)) {
+                body.extend_from_slice(&unit.to_be_bytes());
+            }
+        }
+        block(b"txt1", &body)
+    }
+
+    fn text_layout_blocks() -> Vec<Vec<u8>> {
+        let mut blocks = fixture().to_vec();
+        blocks.insert(2, font_block(&[b"plain.brfnt", b"font\x90.brfnt"]));
+        blocks.insert(5, text_block(b"First", 1, &[0x0041, 0x001a, 0xd801]));
+        blocks.insert(7, text_block(b"Second", 0, &[]));
+        blocks
+    }
+
+    #[test]
+    fn rlyt_text_metadata_keeps_raw_fonts_and_authored_units_in_order() {
+        let blocks = text_layout_blocks();
+        let bytes = resource(&blocks);
+        let panes = parse_text_panes(&bytes).unwrap();
+        assert_eq!(panes.len(), 2);
+        let first = &panes[0];
+        assert_eq!(first.name, *b"First\0\0\0\0\0\0\0\0\0\0\0");
+        assert_eq!(first.font_name, b"font\x90.brfnt");
+        assert_eq!((first.font_index, first.material_index), (1, 0));
+        assert_eq!(first.text, [0x0041, 0x001a, 0xd801]);
+        assert_eq!((first.capacity, first.position, first.alignment), (8, 5, 2));
+        assert_eq!(first.colors, [[1, 2, 3, 4], [101, 102, 103, 104]]);
+        assert_eq!(first.font_size, [12.0, 26.0]);
+        assert_eq!((first.character_spacing, first.line_spacing), (-0.25, 1.5));
+        assert_eq!(panes[1].name, *b"Second\0\0\0\0\0\0\0\0\0\0");
+        assert_eq!(panes[1].font_name, b"plain.brfnt");
+        assert!(panes[1].text.is_empty());
+        assert!(matches!(
+            PictureLayout::parse(&bytes),
+            Err(Error::UnsupportedSection { tag, .. }) if tag == *b"fnl1"
+        ));
+        let mut no_fonts = blocks;
+        no_fonts.remove(2);
+        assert!(matches!(
+            PictureLayout::parse(&resource(&no_fonts)),
+            Err(Error::UnsupportedSection { tag, .. }) if tag == *b"txt1"
+        ));
+        assert!(parse_text_panes(&resource(&fixture())).unwrap().is_empty());
+        assert!(PictureLayout::parse(&resource(&fixture())).is_ok());
+    }
+
+    #[test]
+    fn rlyt_text_metadata_checks_font_and_string_spans() {
+        let mut blocks = text_layout_blocks();
+        blocks[2][12..16].copy_from_slice(&0u32.to_be_bytes());
+        assert!(matches!(
+            parse_text_panes(&resource(&blocks)),
+            Err(Error::MalformedSection { .. })
+        ));
+        let mut blocks = text_layout_blocks();
+        blocks[2] = font_block(&[b"only font"]);
+        assert!(matches!(
+            parse_text_panes(&resource(&blocks)),
+            Err(Error::InvalidFontIndex { index: 1, .. })
+        ));
+        let mut blocks = text_layout_blocks();
+        blocks[5][0x50..0x52].copy_from_slice(&1u16.to_be_bytes());
+        assert!(matches!(
+            parse_text_panes(&resource(&blocks)),
+            Err(Error::InvalidMaterialIndex { index: 1, .. })
+        ));
+        let mut blocks = text_layout_blocks();
+        blocks[2] = font_block(&[b"unterminated"]);
+        *blocks[2].last_mut().unwrap() = b'!';
+        assert!(matches!(
+            parse_text_panes(&resource(&blocks)),
+            Err(Error::MalformedSection { .. })
+        ));
+        for (offset, value) in [
+            (0x4c, 2u16),   // buffer cannot hold the text plus its terminator
+            (0x4e, 7),      // incomplete UTF-16 unit
+            (0x5a, 0),      // string overlaps the fixed header
+            (0x5a, 0x75),   // unaligned text offset
+            (0x5a, 0xfffe), // string runs past this section
+            (0x7a, 0x1234), // missing terminator
+        ] {
+            let mut blocks = text_layout_blocks();
+            blocks[5][offset..offset + 2].copy_from_slice(&value.to_be_bytes());
+            assert!(matches!(
+                parse_text_panes(&resource(&blocks)),
+                Err(Error::MalformedSection { .. })
+            ));
+        }
+    }
+
+    fn group_block(name: &[u8], members: &[&[u8]]) -> Vec<u8> {
+        let mut body = vec![0; 20 + members.len() * 16];
+        body[..name.len()].copy_from_slice(name);
+        body[16..18].copy_from_slice(&(members.len() as u16).to_be_bytes());
+        for (i, member) in members.iter().enumerate() {
+            let start = 20 + i * 16;
+            body[start..start + member.len()].copy_from_slice(member);
+        }
+        block(b"grp1", &body)
+    }
+
+    #[test]
+    fn rlyt_group_blocks_preserve_the_picture_layout() {
+        let mut blocks = fixture().to_vec();
+        blocks.extend([
+            group_block(b"RootGroup", &[]),
+            block(b"grs1", &[]),
+            group_block(
+                b"Group\x90\0ignored",
+                &[b"ticket\0hidden", b"missing", b"root", b"ticket"],
+            ),
+            block(b"grs1", &[]),
+            group_block(b"NestedGroup", &[b"ticket"]),
+            block(b"gre1", &[]),
+            group_block(b"EmptyGroup", &[b"missing"]),
+            group_block(b"Group\x90", &[b"root"]),
+            block(b"gre1", &[]),
+        ]);
+        let layout = PictureLayout::parse(&resource(&blocks)).expect("a grouped picture layout");
+        assert_eq!(layout.panes.len(), 2);
+        assert_eq!(layout.panes[1].parent, Some(0));
+        assert!(layout.panes[1].picture.is_some());
+        let members = layout.group_members(b"Group\x90").unwrap();
+        assert_eq!(
+            members,
+            &[
+                layout.panes[1].name,
+                layout.panes[0].name,
+                layout.panes[1].name
+            ]
+        );
+        assert_eq!(layout.group_members(b"Group\x90\0extra"), Some(members));
+        assert_eq!(layout.group_members(b"EmptyGroup"), Some([].as_slice()));
+        assert_eq!(layout.group_members(b"NestedGroup"), None);
+        assert_eq!(layout.group_members(b"RootGroup"), None);
+    }
+
+    #[test]
+    fn rlyt_group_blocks_require_complete_members_and_balanced_scopes() {
+        let mut truncated = group_block(b"BadCount", &[b"ticket"]);
+        truncated[24..26].copy_from_slice(&2u16.to_be_bytes());
+        let mut blocks = fixture().to_vec();
+        blocks.extend([
+            group_block(b"RootGroup", &[]),
+            block(b"grs1", &[]),
+            truncated,
+            block(b"gre1", &[]),
+        ]);
+        assert!(matches!(
+            PictureLayout::parse(&resource(&blocks)),
+            Err(Error::MalformedSection { .. })
+        ));
+        for invalid in [
+            vec![block(b"grs1", &[])],
+            vec![block(b"gre1", &[])],
+            vec![group_block(b"RootGroup", &[]), block(b"grs1", &[])],
+            vec![
+                group_block(b"RootGroup", &[]),
+                block(b"grs1", &[]),
+                block(b"grs1", &[]),
+                block(b"gre1", &[]),
+                block(b"gre1", &[]),
+            ],
+            vec![
+                group_block(b"RootGroup", &[]),
+                group_block(b"SecondRoot", &[]),
+            ],
+        ] {
+            let mut blocks = fixture().to_vec();
+            blocks.extend(invalid);
+            assert!(matches!(
+                PictureLayout::parse(&resource(&blocks)),
+                Err(Error::InvalidHierarchy)
+            ));
+        }
     }
 
     fn put_float(bytes: &mut [u8], at: usize, value: f32) {

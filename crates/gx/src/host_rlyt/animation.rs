@@ -88,7 +88,7 @@ pub(super) fn material_name(bytes: &[u8]) -> MaterialName {
 
 fn fixed_name<const N: usize>(bytes: &[u8]) -> [u8; N] {
     let mut name = [0; N];
-    let bytes = &bytes[..N];
+    let bytes = &bytes[..bytes.len().min(N)];
     let end = bytes
         .iter()
         .position(|&byte| byte == 0)

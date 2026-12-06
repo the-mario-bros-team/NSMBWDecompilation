@@ -546,6 +546,27 @@ pub struct Cache {
 /// Generations a texture may go unused before the renderer drops it.
 const KEEP_GENERATIONS: u64 = 600;
 
+/// Decodes a complete, validated chain of consecutive block-padded levels.
+pub(crate) fn decode_host_levels(
+    size: [u16; 2],
+    format: u32,
+    level_count: u8,
+    mut data: &[u8],
+    palette: (&[u8], u32),
+) -> Vec<Vec<u8>> {
+    if level_count == 1 {
+        let [width, height] = size.map(usize::from);
+        return vec![decode(format, width, height, data, palette.0, palette.1)];
+    }
+    mip_dimensions(size, level_count)
+        .map(|[w, h]| {
+            let (level, rest) = data.split_at(level_size(format, w, h));
+            data = rest;
+            decode(format, w, h, level, palette.0, palette.1)
+        })
+        .collect()
+}
+
 impl Cache {
     pub fn alloc_id(&mut self) -> u32 {
         self.reserve_ids(1).expect("GX texture IDs exhausted").start
@@ -582,51 +603,25 @@ impl Cache {
         size: [u16; 2],
         format: u32,
         level_count: u8,
-        mut data: &[u8],
+        data: &[u8],
         palette: (&[u8], u32),
     ) -> TextureBinding {
-        if level_count == 1 {
-            return self.queue_host_level(id, size, format, data, palette);
-        }
-        let [width, height] = size;
-        let levels = mip_dimensions(size, level_count)
-            .map(|[w, h]| {
-                let (level, rest) = data.split_at(level_size(format, w, h));
-                data = rest;
-                decode(format, w, h, level, palette.0, palette.1)
-            })
-            .collect();
+        let levels = decode_host_levels(size, format, level_count, data, palette);
+        self.queue_decoded_host_levels(id, size, levels)
+    }
+
+    /// Queues owned RGBA8 levels under a previously reserved ID.
+    pub(crate) fn queue_decoded_host_levels(
+        &mut self,
+        id: u32,
+        [width, height]: [u16; 2],
+        levels: Vec<Vec<u8>>,
+    ) -> TextureBinding {
         self.new.push(NewTexture {
             id,
             width: u32::from(width),
             height: u32::from(height),
             levels,
-            replacement: None,
-        });
-        TextureBinding { id, width, height }
-    }
-
-    fn queue_host_level(
-        &mut self,
-        id: u32,
-        [width, height]: [u16; 2],
-        format: u32,
-        data: &[u8],
-        (palette, palette_format): (&[u8], u32),
-    ) -> TextureBinding {
-        let rgba = decode(
-            format,
-            usize::from(width),
-            usize::from(height),
-            data,
-            palette,
-            palette_format,
-        );
-        self.new.push(NewTexture {
-            id,
-            width: u32::from(width),
-            height: u32::from(height),
-            levels: vec![rgba],
             replacement: None,
         });
         TextureBinding { id, width, height }

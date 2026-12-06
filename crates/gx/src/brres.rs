@@ -81,6 +81,7 @@ pub enum ModelDrawPass {
 
 /// One authored draw command. Visibility uses the named bone's state;
 /// the shape's rigid bind matrix selects its pose independently.
+#[derive(Clone, Copy)]
 pub struct ModelDraw<'a> {
     pub material_id: u16,
     pub material_name: &'a [u8],
@@ -96,12 +97,72 @@ pub struct ModelDrawPlan<'a> {
     meshes: Vec<Option<ModelShape>>,
 }
 
+/// A validated draw pass whose commands, raw material names and meshes can
+/// outlive the archive. The caller supplies pose, visibility and materials.
+pub struct OwnedModelDrawPlan {
+    draws: Vec<OwnedDrawCommand>,
+    meshes: Vec<Option<ModelShape>>,
+    material_names: HashMap<u16, Box<[u8]>>,
+}
+
+struct OwnedDrawCommand {
+    material_id: u16,
+    shape_id: u16,
+    visibility_bone_id: u16,
+    priority: u8,
+}
+
 pub use ModelDraw as OpaqueDraw;
 pub use ModelDrawPlan as OpaqueDrawPlan;
 
-struct ModelShape {
+/// An authored rigid shape and the bone that supplies its position transform.
+pub struct ModelShape {
     mesh: RigidMesh,
     bind_bone: usize,
+}
+
+impl ModelShape {
+    fn decode(
+        geometry: &RigidModel<'_>,
+        shape_id: usize,
+        bone_count: usize,
+    ) -> Result<Self, Error> {
+        let mesh = geometry.mesh(shape_id).map_err(Error::Geometry)?;
+        let bind_bone = geometry
+            .bone_for_matrix(mesh.bind_matrix())
+            .filter(|&id| id < bone_count)
+            .ok_or(Error::Malformed)?;
+        Ok(Self { mesh, bind_bone })
+    }
+
+    pub fn mesh(&self) -> &RigidMesh {
+        &self.mesh
+    }
+
+    /// ID in the model's bone directory. The mesh retains its matrix slot.
+    pub fn bind_bone(&self) -> usize {
+        self.bind_bone
+    }
+}
+
+/// Geometry and bind bones of an owned MDL0 v11 rigid model.
+/// Shapes are kept in authored directory order and can be reused after
+/// releasing the archive. Scene pose, materials and draw order are caller-owned.
+pub struct LoadedRigidModel {
+    name: Box<[u8]>,
+    shapes: Vec<ModelShape>,
+}
+
+impl LoadedRigidModel {
+    /// The exact model name as stored in the archive.
+    pub fn name(&self) -> &[u8] {
+        &self.name
+    }
+
+    /// Directory slots are also the model's shape IDs.
+    pub fn shapes(&self) -> &[ModelShape] {
+        &self.shapes
+    }
 }
 
 /// Caller-resolved visibility and poses for the model's bones in ID order.
@@ -363,6 +424,32 @@ impl<'a> ModelDrawPlan<'a> {
         Some(&self.meshes.get(usize::from(shape_id))?.as_ref()?.mesh)
     }
 
+    /// Moves out the decoded meshes and copies each used material's raw name
+    /// once, retaining command order and the original directory IDs.
+    pub fn into_owned(self) -> OwnedModelDrawPlan {
+        let mut material_names = HashMap::new();
+        let draws = self
+            .draws
+            .into_iter()
+            .map(|draw| {
+                material_names
+                    .entry(draw.material_id)
+                    .or_insert_with(|| draw.material_name.into());
+                OwnedDrawCommand {
+                    material_id: draw.material_id,
+                    shape_id: draw.shape_id,
+                    visibility_bone_id: draw.visibility_bone_id,
+                    priority: draw.priority,
+                }
+            })
+            .collect();
+        OwnedModelDrawPlan {
+            draws,
+            meshes: self.meshes,
+            material_names,
+        }
+    }
+
     /// Checked after `append_to` validates the visibility and draw references.
     pub(crate) fn supports_staged_primitives(
         &self,
@@ -396,8 +483,26 @@ impl<'a> ModelDrawPlan<'a> {
         materials: &[Option<ModelDrawMaterial<'_>>],
         scissor: Rect,
     ) -> Result<(), ModelSubmitError> {
+        Self::append_draws(
+            self.draws.iter().copied(),
+            &self.meshes,
+            output,
+            pose,
+            materials,
+            scissor,
+        )
+    }
+
+    fn append_draws(
+        draws: impl Iterator<Item = ModelDraw<'a>>,
+        meshes: &[Option<ModelShape>],
+        output: &mut Output,
+        pose: &ModelDrawPose<'_>,
+        materials: &[Option<ModelDrawMaterial<'_>>],
+        scissor: Rect,
+    ) -> Result<(), ModelSubmitError> {
         let mut visible = Vec::new();
-        for (command, draw) in self.draws.iter().enumerate() {
+        for (command, draw) in draws.enumerate() {
             let bone = draw.visibility_bone_id;
             let visible_bone = pose
                 .visible_bones
@@ -406,7 +511,7 @@ impl<'a> ModelDrawPlan<'a> {
             if !visible_bone {
                 continue;
             }
-            let shape = self.meshes[usize::from(draw.shape_id)]
+            let shape = meshes[usize::from(draw.shape_id)]
                 .as_ref()
                 .expect("validated model draw shape");
             let model_to_view = pose
@@ -460,6 +565,35 @@ impl<'a> ModelDrawPlan<'a> {
     }
 }
 
+impl OwnedModelDrawPlan {
+    /// Iterates over the selected pass in authored bytecode order.
+    pub fn draws(&self) -> impl ExactSizeIterator<Item = ModelDraw<'_>> + '_ {
+        self.draws.iter().map(|draw| ModelDraw {
+            material_id: draw.material_id,
+            material_name: &self.material_names[&draw.material_id],
+            shape_id: draw.shape_id,
+            visibility_bone_id: draw.visibility_bone_id,
+            priority: draw.priority,
+        })
+    }
+
+    pub fn mesh(&self, shape_id: u16) -> Option<&RigidMesh> {
+        Some(&self.meshes.get(usize::from(shape_id))?.as_ref()?.mesh)
+    }
+
+    /// Appends one pass with the same material slots, visibility and rollback
+    /// behavior as [`ModelDrawPlan::append_to`].
+    pub fn append_to(
+        &self,
+        output: &mut Output,
+        pose: &ModelDrawPose<'_>,
+        materials: &[Option<ModelDrawMaterial<'_>>],
+        scissor: Rect,
+    ) -> Result<(), ModelSubmitError> {
+        ModelDrawPlan::append_draws(self.draws(), &self.meshes, output, pose, materials, scissor)
+    }
+}
+
 /// An authored material's TEXMAP0 and optional TEXMAP1 uploads.
 pub struct MaterialSampler {
     maps: Vec<BoundSampler>,
@@ -469,6 +603,62 @@ pub struct MaterialSampler {
 struct BoundSampler {
     texture: texture::TextureBinding,
     sampler_key: u32,
+}
+
+/// The decoded textures and authored settings of one static MDL0 material.
+/// The texture ID space belongs to the GPU that eventually uploads them.
+pub struct LoadedMdl0Samplers {
+    maps: Vec<Mdl0SamplerData>,
+}
+
+/// An authored sampler and its decoded image, independent of a GPU cache.
+pub struct Mdl0SamplerData {
+    size: [u16; 2],
+    sampler_key: u32,
+    levels: Vec<Vec<u8>>,
+}
+
+impl Mdl0SamplerData {
+    /// Width and height in pixels at the largest level.
+    pub fn size(&self) -> [u16; 2] {
+        self.size
+    }
+
+    /// The packed sampler settings consumed by the renderer's shading state.
+    pub fn sampler_key(&self) -> u32 {
+        self.sampler_key
+    }
+
+    /// Row-major RGBA8 mip data, largest level first.
+    pub fn levels(&self) -> &[Vec<u8>] {
+        &self.levels
+    }
+}
+
+impl LoadedMdl0Samplers {
+    /// TEXMAP0 and optional TEXMAP1 in authored slot order.
+    pub fn maps(&self) -> &[Mdl0SamplerData] {
+        &self.maps
+    }
+
+    /// Moves the prepared levels into the GPU's next output. Keep the returned
+    /// sampler through its last draw and release it on this GPU afterwards.
+    pub fn upload(self, gpu: &mut Gpu) -> Result<MaterialSampler, Error> {
+        let ids = gpu
+            .textures
+            .reserve_ids(self.maps.len())
+            .ok_or(Error::TextureIdsExhausted)?;
+        let maps = ids
+            .zip(self.maps)
+            .map(|(id, map)| BoundSampler {
+                texture: gpu
+                    .textures
+                    .queue_decoded_host_levels(id, map.size, map.levels),
+                sampler_key: map.sampler_key,
+            })
+            .collect();
+        Ok(MaterialSampler { maps, lease: None })
+    }
 }
 
 /// A checked authored material pixel display list, ready to apply to draw state.
@@ -1042,6 +1232,24 @@ impl<'a> Archive<'a> {
             .transpose()
     }
 
+    /// Decodes all rigid shapes and their bind bones without allocating GPU
+    /// resources. Missing model names return `None`. Every shape must satisfy
+    /// the rigid mesh reader and name a valid authored bone before this returns.
+    pub fn load_rigid_model(&self, name: &[u8]) -> Result<Option<LoadedRigidModel>, Error> {
+        let Some(model) = self.mdl0_v11(name)? else {
+            return Ok(None);
+        };
+        let geometry = RigidModel::parse(model.bytes).map_err(Error::Geometry)?;
+        let bones = self.model_records(model, 0x14, 0xd0)?;
+        let shapes = (0..geometry.object_count())
+            .map(|id| ModelShape::decode(&geometry, id, bones.len()))
+            .collect::<Result<_, _>>()?;
+        Ok(Some(LoadedRigidModel {
+            name: model.name.into(),
+            shapes,
+        }))
+    }
+
     /// Opens one normal-bearing rigid shape for explicit caller-configured XF.
     pub fn rigid_normal_mesh(
         &self,
@@ -1107,19 +1315,7 @@ impl<'a> Archive<'a> {
                         index: shape_id,
                     })?;
             if mesh.is_none() {
-                let decoded = geometry
-                    .mesh(usize::from(shape_id))
-                    .map_err(Error::Geometry)?;
-                let bind_bone = geometry
-                    .bone_for_matrix(decoded.bind_matrix())
-                    .ok_or(Error::Malformed)?;
-                if bind_bone >= bones.len() {
-                    return Err(Error::Malformed);
-                }
-                *mesh = Some(ModelShape {
-                    mesh: decoded,
-                    bind_bone,
-                });
+                *mesh = Some(ModelShape::decode(&geometry, usize::from(shape_id), bones.len())?);
             }
             draws.push(ModelDraw {
                 material_id,
@@ -1529,6 +1725,34 @@ impl<'a> Archive<'a> {
             return Err(Error::Malformed);
         }
         Ok(shader)
+    }
+
+    /// Decodes an exact raw-named v11 material's TEXMAP0 and optional TEXMAP1
+    /// into owned mip data. The result can outlive this archive. A missing
+    /// model or material returns `None`; invalid resources fail before decoding.
+    pub fn load_mdl0_samplers(
+        &self,
+        model_name: &[u8],
+        material_name: &[u8],
+    ) -> Result<Option<LoadedMdl0Samplers>, Error> {
+        Ok(self
+            .sampler_recipe(model_name, material_name)?
+            .map(|SamplerRecipe(maps)| LoadedMdl0Samplers {
+                maps: maps
+                    .into_iter()
+                    .map(|source| Mdl0SamplerData {
+                        size: source.size,
+                        sampler_key: source.sampler_key,
+                        levels: texture::decode_host_levels(
+                            source.size,
+                            source.format,
+                            source.level_count,
+                            source.data,
+                            (source.palette, source.palette_format),
+                        ),
+                    })
+                    .collect(),
+            }))
     }
 
     /// Registers an exact raw-named v11 material's TEXMAP0 and optional
@@ -3322,4 +3546,232 @@ mod tests {
             Err(Error::UnsupportedMaterial("MDL0 sampler mode"))
         );
     }
+
+    const STATIC_MODEL_NAME: &[u8] = b"shape-\xfe";
+    const STATIC_MATERIAL_NAME: &[u8] = b"trim-\xff";
+    const STATIC_INDEXED: usize = 0x8a0;
+
+    fn static_sampler_archive() -> Vec<u8> {
+        const MODEL: usize = 0x100;
+        const MATERIAL_DIR: usize = MODEL + 0xa0;
+        const MATERIAL: usize = MODEL + 0xd0;
+        const DIRECT: usize = 0x800;
+        const DECOY: usize = 0x940;
+        const PALETTE: usize = 0x9a0;
+        let mut bytes = vec![0; 0xa00];
+        let mut name = |raw: &[u8]| {
+            let at = bytes.len() + 4;
+            bytes.extend((raw.len() as u32).to_be_bytes());
+            bytes.extend(raw);
+            bytes.push(0);
+            bytes.resize(bytes.len().next_multiple_of(4), 0);
+            at
+        };
+        let groups = [
+            name(MODEL_FOLDER),
+            name(TEXTURE_FOLDER),
+            name(PALETTE_FOLDER),
+        ];
+        let model_name = name(STATIC_MODEL_NAME);
+        let material_name = name(STATIC_MATERIAL_NAME);
+        let direct_name = name(b"plain");
+        let indexed_name = name(b"indexed");
+        let decoy_name = name(b"dye-\xfe");
+        let palette_name = name(b"dye-\xff");
+        let length = bytes.len() as u32;
+        bytes[..8].copy_from_slice(b"bres\xfe\xff\0\0");
+        set(&mut bytes, 8, length);
+        set(&mut bytes, 12, 0x0010_0006);
+        bytes[16..20].copy_from_slice(b"root");
+        set(&mut bytes, 20, 0xe8);
+        dictionary(
+            &mut bytes,
+            0x18,
+            &[(groups[0], 0x60), (groups[1], 0x88), (groups[2], 0xc0)],
+        );
+        dictionary(&mut bytes, 0x60, &[(model_name, MODEL)]);
+        dictionary(
+            &mut bytes,
+            0x88,
+            &[(direct_name, DIRECT), (indexed_name, STATIC_INDEXED)],
+        );
+        dictionary(
+            &mut bytes,
+            0xc0,
+            &[(decoy_name, DECOY), (palette_name, PALETTE)],
+        );
+        dictionary(&mut bytes, MATERIAL_DIR, &[(material_name, MATERIAL)]);
+
+        for (start, tag, size) in [
+            (MODEL, b"MDL0", 0x6d0),
+            (DIRECT, b"TEX0", 0xa0),
+            (STATIC_INDEXED, b"TEX0", 0xa0),
+            (DECOY, b"PLT0", 0x60),
+            (PALETTE, b"PLT0", 0x60),
+        ] {
+            bytes[start..start + 4].copy_from_slice(tag);
+            set(&mut bytes, start + 4, size);
+            set(&mut bytes, start + 12, (-(start as i32)) as u32);
+        }
+        set(&mut bytes, MODEL + 8, 11);
+        set(&mut bytes, MODEL + 0x48, (model_name - MODEL) as u32);
+        set(&mut bytes, MODEL + 0x30, (MATERIAL_DIR - MODEL) as u32);
+        for (offset, value) in [
+            (0, 0x600),
+            (4, (-(MATERIAL as i32 - MODEL as i32)) as u32),
+            (8, (material_name - MATERIAL) as u32),
+            (0x2c, 2),
+            (0x30, 0x418),
+            (0x3c, 0x480),
+        ] {
+            set(&mut bytes, MATERIAL + offset, value);
+        }
+        for (slot, (image, palette, wrap, min, mag, bias, edge)) in [
+            (direct_name, 0, [2, 1], 3, 1, 0.5f32, 0),
+            (indexed_name, palette_name, [1, 2], 2, 0, -0.25, 1),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let at = MATERIAL + 0x418 + slot * 0x34;
+            set(&mut bytes, at, (image - at) as u32);
+            if palette != 0 {
+                set(&mut bytes, at + 4, (palette - at) as u32);
+            }
+            for (offset, value) in [
+                (0x10, slot as u32),
+                (0x14, slot as u32),
+                (0x18, wrap[0]),
+                (0x1c, wrap[1]),
+                (0x20, min),
+                (0x24, mag),
+                (0x28, bias.to_bits()),
+            ] {
+                set(&mut bytes, at + offset, value);
+            }
+            bytes[at + 0x31] = edge;
+        }
+        for (at, image, indexed, size, format, count) in [
+            (DIRECT, direct_name, 0, 0x0008_0004, texture::RGB565, 2),
+            (STATIC_INDEXED, indexed_name, 1, 0x0008_0008, texture::C4, 3),
+        ] {
+            for (offset, value) in [
+                (8, 3),
+                (0x10, 0x40),
+                (0x14, (image - at) as u32),
+                (0x18, indexed),
+                (0x1c, size),
+                (0x20, format),
+                (0x24, count),
+                (0x2c, ((count - 1) as f32).to_bits()),
+            ] {
+                set(&mut bytes, at + offset, value);
+            }
+        }
+        for (at, palette, color) in [
+            (DECOY, decoy_name, [0x07, 0xe0, 0xf8, 0]),
+            (PALETTE, palette_name, [0, 0x1f, 0xff, 0xe0]),
+        ] {
+            for (offset, value) in [
+                (8, 1),
+                (0x10, 0x40),
+                (0x14, (palette - at) as u32),
+                (0x18, 1),
+                (0x1c, 0x0002_0000),
+            ] {
+                set(&mut bytes, at + offset, value);
+            }
+            bytes[at + 0x40..at + 0x44].copy_from_slice(&color);
+        }
+        bytes[DIRECT + 0x40..DIRECT + 0x80].copy_from_slice(&[0xf8, 0].repeat(32));
+        bytes[DIRECT + 0x80..DIRECT + 0xa0].copy_from_slice(&[0x07, 0xe0].repeat(16));
+        bytes[STATIC_INDEXED + 0x60..STATIC_INDEXED + 0x80].fill(0x11);
+        bytes[STATIC_INDEXED + 0x80..STATIC_INDEXED + 0xa0].fill(0x01);
+        bytes
+    }
+
+    #[test]
+    fn static_sampler_data_uploads_mips_after_archive_drop() {
+        let mut reference_gpu = Gpu::default();
+        let (loaded, reference_sampler) = {
+            let bytes = static_sampler_archive();
+            let archive = Archive::parse(&bytes).unwrap();
+            assert!(archive
+                .load_mdl0_samplers(STATIC_MODEL_NAME, b"trim")
+                .unwrap()
+                .is_none());
+            let reference = archive
+                .upload_mdl0_sampler(STATIC_MODEL_NAME, STATIC_MATERIAL_NAME, &mut reference_gpu)
+                .unwrap()
+                .unwrap();
+            let native = archive
+                .load_mdl0_samplers(STATIC_MODEL_NAME, STATIC_MATERIAL_NAME)
+                .unwrap()
+                .unwrap();
+            (native, reference)
+        };
+        let [direct, indexed] = loaded.maps() else {
+            panic!("expected both authored maps");
+        };
+        assert_eq!([direct.size(), indexed.size()], [[8, 4], [8, 8]]);
+        assert_eq!(
+            [direct.sampler_key(), indexed.sampler_key()],
+            [0x10_21b6, 0x21_f029]
+        );
+        let red = [255, 0, 0, 255];
+        let green = [0, 255, 0, 255];
+        let blue = [0, 0, 255, 255];
+        let yellow = [255, 255, 0, 255];
+        assert_eq!(direct.levels(), [red.repeat(32), green.repeat(8)]);
+        assert_eq!(
+            indexed.levels(),
+            [
+                blue.repeat(64),
+                yellow.repeat(16),
+                [blue, yellow].as_flattened().repeat(2)
+            ]
+        );
+
+        let mut gpu = Gpu::default();
+        let mut bad = static_sampler_archive();
+        bad[STATIC_INDEXED + 0x80] = 0x20; // Entry 2 is visible only in the final mip.
+        let archive = Archive::parse(&bad).unwrap();
+        assert_eq!(
+            archive
+                .load_mdl0_samplers(STATIC_MODEL_NAME, STATIC_MATERIAL_NAME)
+                .err(),
+            Some(Error::PaletteIndexOutOfBounds)
+        );
+        assert_eq!(
+            archive
+                .upload_mdl0_sampler(STATIC_MODEL_NAME, STATIC_MATERIAL_NAME, &mut gpu)
+                .err(),
+            Some(Error::PaletteIndexOutOfBounds)
+        );
+        assert!(gpu.take_output().new_textures.is_empty());
+
+        let sampler = loaded.upload(&mut gpu).unwrap();
+        let mut shading = Shading([0; crate::SHADING_WORDS]);
+        let mut expected_shading = shading;
+        sampler.bind(&mut shading);
+        reference_sampler.bind(&mut expected_shading);
+        assert_eq!(shading.0, expected_shading.0);
+        assert_eq!(shading.0[sh::TEX..sh::TEX + 2], [1, 2]);
+        assert_eq!(shading.0[sh::SU_SIZE..sh::SU_SIZE + 2], [0x40008, 0x80008]);
+        let expected = reference_gpu.take_output();
+        let actual = gpu.take_output();
+        assert_eq!(actual.new_textures.len(), 2);
+        for (actual, expected) in actual.new_textures.iter().zip(&expected.new_textures) {
+            assert_eq!(
+                (actual.id, actual.width, actual.height),
+                (expected.id, expected.width, expected.height)
+            );
+            assert_eq!(actual.levels, expected.levels);
+            assert!(actual.replacement.is_none());
+        }
+        sampler.release(&mut gpu);
+        assert_eq!(gpu.take_output().evicted, [1, 2]);
+    }
+
+
 }
