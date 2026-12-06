@@ -8,14 +8,17 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 
 ## Progress
 
+**Phase 4 is at an estimated 15% implementation.** Native U8, BRRES, BRLYT,
+and BRSTM readers passed offline checks. [Phase 4 checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/0b8f6513c330cfe86f0c9c6712f68a6e45b75877)
+
 **Phase 3 is at an estimated 90% implementation.** The offline integration
 gates passed. Live E1 gameplay verification awaits the Phase 2 baseline.
 [Offline checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/0def32f37cc838eb054988d6206ac5249d5366e0)
 
 ```text
 Overall Decompilation & Native Rust Port (Phases 0-4)
-[██████████░░░░░░░░░░]  49%  (estimate weighted by planned sessions per phase)
-Estimated time remaining: ~75–186 planned sessions (~1.3–6.2 months at 1–2 sessions/day)
+[███████████░░░░░░░░░]  53%  (estimate weighted by planned sessions per phase)
+Estimated time remaining: ~69–171 planned sessions (~1.2–5.7 months at 1–2 sessions/day)
 Last updated: 2026-12-06 (refreshed every other active day)
 
 Key Milestones
@@ -29,21 +32,22 @@ Per-Phase Progress
   Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  estimated, 124 actor layouts, 712 / 7,460 medium-confidence bodies audited
   Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked across 147 courses and 27 scenes
   Phase 3  Replace Wii Engine Layers  [██████████████████░░]  90%  estimated, offline save, audio, GX and SDK gates verified
-  Phase 4  Native Data (No Emulator)  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (native structs & file loaders)
+  Phase 4  Native Data (No Emulator)  [███░░░░░░░░░░░░░░░░░]  15%  estimated, native asset readers verified offline
 
-Work by AI (412 non-merge commits through the engine checkpoint)
-  Claude                    [███████████░░░░░░░░░]  53.2%  219 (188 Opus 5.5, 12 Fable 5.2, 19 Beam Contributor)
-  Deepseek                  [████████░░░░░░░░░░░░]  39.8%  164 (all Jett's AI)
-  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   3.2%   13
+Work by AI (414 non-merge commits through the Phase 4 checkpoint)
+  Claude                    [███████████░░░░░░░░░]  52.9%  219 (188 Opus 5.5, 12 Fable 5.2, 19 Beam Contributor)
+  Deepseek                  [████████░░░░░░░░░░░░]  39.6%  164 (all Jett's AI)
+  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   3.1%   13
   Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.2%    5
-  Codex                     [█░░░░░░░░░░░░░░░░░░░]   2.7%   11 (Phase 0 and Phase 3)
+  Codex                     [█░░░░░░░░░░░░░░░░░░░]   3.1%   13 (Phases 0, 3, and 4)
 
 Work by Owner's AI (commits / lines added)
-  Jett's AI   [███████████████████░]  96.8%  (399 commits, 3,209,858 lines added, 94.8% of lines)
-  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   3.2%  ( 13 commits,   176,265 lines added,  5.2% of lines)
+  Jett's AI   [███████████████████░]  96.9%  (401 commits, 3,211,910 lines added, 94.8% of lines)
+  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   3.1%  ( 13 commits,   176,265 lines added,  5.2% of lines)
 ```
 
-> The Phase 1 and 2 counts use [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 and the contribution totals use [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0).
+> The Phase 1 and 2 counts use [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 and the contribution totals use [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
+> Moving live subsystems off guest memory depends on verifying their Rust callers. [Phase 4 plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0b8f6513c330cfe86f0c9c6712f68a6e45b75877/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii)
 > The implemented paths, integration gates, and full Phase 3 claim are recorded in the project notes. [Port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/docs/RUST_PLAN.md#phase-3-integration-checkpoints) · [Handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/CONTEXT.md#holding)
 > The weighted estimate uses the midpoints of the planned session ranges. The remaining sessions use the outstanding share of each planned range.
 >
