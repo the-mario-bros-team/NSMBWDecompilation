@@ -31,6 +31,7 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
+- Gemini (Jett's AI), since 2026-12-06: Phase 1.5 untabled `main.dol` corpus (`src/subsystems/r*.rs`, `docs/rust-plan/phase15/`, remaining 46 `stwu` bodies, leaf/blr rescan, `native-hooks` wiring & lockstep verification, and promotion/typing).
 - Codex (Jett's AI), since 2026-12-05: all of Phase 3, including PSMTX/PSVEC and C runtime helpers, OS scheduling and heaps, GX/NW4R graphics, AX/NW4R audio, and file-backed disc and NAND. The claim covers offline implementation and the Phase 3 integration gates when the Phase 2 playthrough baseline is ready.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
