@@ -459,6 +459,8 @@ pub struct EmuOptions {
     pub watch_player: bool,
     /// Save the machine at the start of these fields (`--save-state`).
     pub save_states: Vec<(u64, PathBuf)>,
+    /// Stop before running the field of the single requested save.
+    pub stop_on_save_state: bool,
     /// Start from a saved state instead of power-on (`--load-state`).
     pub load_state: Option<PathBuf>,
     /// Print a hash of RAM every this many fields (0: never).
@@ -608,7 +610,7 @@ fn print_profile(samples: &std::collections::HashMap<u32, u64>) {
 #[allow(clippy::too_many_arguments)]
 fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFrame>, String>>, to_emu: Receiver<ToEmu>, stop: Arc<AtomicBool>, menus: MenuShare, player: Arc<AtomicU64>) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
-    let EmuOptions { unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
+    let EmuOptions { unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
     let audio = if audio && !unpaced {
         let a = crate::audio::Audio::open().map_err(|e| eprintln!("audio: {e}; continuing without sound")).ok();
@@ -774,6 +776,21 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
         println!("player 1's character pick: {}", if on { "on" } else { "not applied (main.dol is not the one it is for)" });
     }
     let last_field = stop_after.map(|n| index + n);
+    let checkpoint_field = if stop_on_save_state {
+        match save_states.as_slice() {
+            [(field, _)] if *field >= index && last_field.is_some_and(|last| *field <= last) => {
+                Some(*field)
+            }
+            _ => {
+                let _ = frames.send(Err(
+                    "--stop-on-save-state requires one checkpoint within the requested fields".into(),
+                ));
+                return totals;
+            }
+        }
+    } else {
+        None
+    };
     if let Some(trace) = &gx_trace {
         if trace.fields.end <= index || last_field.is_some_and(|last| last < trace.fields.start) {
             let _ = frames.send(Err("--gx-trace field range does not overlap this run".into()));
@@ -823,7 +840,7 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
     let mut stretch: Option<crate::stretch::Stretch> = None;
     let mut silent = false;
     let mut sound = Vec::new();
-    while !stop.load(Ordering::Relaxed) && last_field.is_none_or(|l| index <= l) {
+    'fields: while !stop.load(Ordering::Relaxed) && last_field.is_none_or(|l| index <= l) {
         loop {
             while let Ok(msg) = to_emu.try_recv() {
                 match msg {
@@ -893,7 +910,13 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
             let state = sys.save_state();
             match write_state(path, index, &state) {
                 Ok(()) => say!("saved {} at field {index} ({} MB)", path.display(), state.len() >> 20),
+                Err(e) if checkpoint_field.is_some() => {
+                    let _ = frames.send(Err(format!("--save-state at field {index}: {e}")));
+                }
                 Err(e) => say_err!("{e}"),
+            }
+            if checkpoint_field.is_some() {
+                break 'fields;
             }
         }
         for (_, path) in dump_ram.iter().filter(|s| s.0 == index) {
@@ -1033,7 +1056,10 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
         }
         if shut_down {
             say!("Wii shut down");
-            let _ = frames.send(Ok(None));
+            let _ = frames.send(match checkpoint_field {
+                Some(field) => Err(format!("Wii shut down before checkpoint field {field}")),
+                None => Ok(None),
+            });
             break;
         }
         // Bulk writes the GX thread watches (`gx::texture::CHUNKED`) count
@@ -1318,7 +1344,8 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
         let blocks = sys.hw.borrow().dsp.ax.remote_src_blocks();
         say!("native AX remote SRC: blocks={blocks}");
     }
-    if e1_stream_binding.is_some() {
+    if let Some(binding) = &e1_stream_binding {
+        say!("{}", binding.input_report());
         let (calls, bytes) = sys.e1_ring_copy_commits();
         say!("E1 stream binding: calls={calls} bytes={bytes}");
     }
@@ -1404,24 +1431,11 @@ pub fn run_headless(
                 fields += 1;
                 if let Some(efb) = &mut efb {
                     match efb.draw_field(f.index, f.xfb, &f.out) {
-                        Ok(Some(hashes)) => {
-                            println!("efb hash after field {}: {:016x}", f.index, hashes.efb);
-                            match hashes.xfb {
-                                Some(digest) => println!("xfb hash after field {}: {digest:016x}", f.index),
-                                None => println!("xfb hash after field {}: none", f.index),
-                            }
-                            for (kind, replacements) in [
-                                ("model", f.gx_model_replacements),
-                                ("layout", f.gx_layout_replacements),
-                            ] {
-                                if replacements != 0 {
-                                    println!(
-                                        "native GX {kind} at field {}: replacements={replacements}",
-                                        f.index
-                                    );
-                                }
-                            }
-                        }
+                        Ok(Some(hashes)) => hashes.report_sample(
+                            f.index,
+                            [f.gx_model_replacements, f.gx_layout_replacements],
+                            |line| println!("{line}"),
+                        ),
                         Ok(None) => {}
                         Err(e) => {
                             error = Some(e);

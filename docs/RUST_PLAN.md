@@ -1201,6 +1201,16 @@ A declined binding leaves the interpreter running and reports the reason.
 The `E1 stream binding` exit line counts the scoped committed calls and
 bytes. A zero count means the run has no accounted copy for this binding.
 
+For an authored parity sweep, use the same seeded scene and checkpoint in
+both runs. Add `-E1StreamBinding <binding.toml> -E1StreamCase <scene>`
+to the candidate's `-CaptureParity -Scenes` invocation. The sweep
+fingerprints the exact TOML and its resolved BRSTM bytes as candidate setup.
+Capture and resume require the same identity and the complete committed
+call and byte counts. Run `nsmbw-port --inspect-e1-stream-binding <binding.toml>`
+to read the SHA-256 and the expected counts, then compare with
+`-ExpectedE1StreamBinding <scene>:<sha256>:<calls>:<bytes>`. This
+requires equal replay inputs and finalized PCM and an unbound reference.
+
 For verified interpreter call sites, pass `--sdk-hooks <file>` to a local run,
 or pass `-SdkHooks <file>` to the seeded replay or course sweep. List one
 aligned cached guest address and operation per line, with optional `#`
@@ -2602,6 +2612,22 @@ For a fixed coverage target, pass `-ExpectedCases <file>` with one course or
 scene name per line and optional `#` comments. The comparison requires both
 captures to contain exactly that set.
 
+For save cases, add `-CaptureTitleSaveParity` to both local parity sweeps
+and `-RequireTitleSaveParity` when comparing them. The sweep fingerprints
+each relative file path and its contents under
+`saves/nand/title/00010000/534d4e45/data` before and after the port exits.
+Both sets of files must match across the pair. The sweep must also have at
+least one matched case that changed the files. The comparison still
+requires matching replay inputs and finalized PCM. Include replay fields
+after the guest rereads or loads the save to check that path in RAM.
+The sweep keeps the title files produced by an automatic map bootstrap
+in `parity-map.state.title-save` and binds their digest to the checkpoint
+in `parity-map.state.inputs`. Bootstrap stops as soon as it writes the
+checkpoint so both represent the same field boundary. Keep the directory
+and stamp with the shared checkpoint. A case that loads it starts from its bundled title
+files. For an external checkpoint without a bundle, supply its matching
+title files with `-Seed`.
+
 To isolate the SDK map in a sweep, run both captures with `-Mode off` and pass
 `-SdkHooks <file>` only to the candidate. The seed map state is created before
 the SDK hook map is passed to the port. If the map includes the legacy
@@ -2618,8 +2644,12 @@ run in a shared map checkpoint.
 
 Add `-RequireSdkCoverage` to the comparison to require one consistent SDK
 map in accounted mode across the candidate cases. Each mapped address must
-validate at least once across the sweep, with zero failed checks. A matching
-RAM, GX and PCM replay alone can pass when a mapped operation never runs.
+validate at least once across the sweep, with zero failed checks. The
+reference must leave those addresses on the guest path. An overlapping
+accounted map can use a zero budget, and lockstep may validate the guest
+result on shadow state. Overlapping direct-mode entries are rejected.
+A matching RAM, GX and PCM replay alone can pass when a mapped operation
+never runs.
 Use `-SdkHooks .\scripts\phase3-sdk-e1.txt` for the E1 candidate.
 On comparison, `-ExpectedSdkHooks .\scripts\phase3-sdk-e1.txt` also
 requires the frontend's loaded profile SHA-256 and the declared addresses
@@ -2637,6 +2667,21 @@ replacement by that route. Older logs without totals can still be compared
 with the hash-only checks.
 The presented XFB image can be retained from an earlier field. Capture
 with `-HashEvery 1` to compare every field that contains a replacement.
+
+The opt-in `authored_native_gx_replacements_pass_rendered_sweep_gate` frontend
+test requires a headless GPU and PowerShell. An authored MDL0 and RLYT run
+through linked FIFO MMIO and the threaded HW replacement methods. The test
+compares their actual EFB color/depth and XFB digests to literal FIFO and sends
+the same sampled report format as the frontend through the saved-log gate.
+It checks stale span rejection and rejects a previous display copy despite
+matching EFB. Run it with `cargo test --locked -p frontend -- --ignored --exact efb_hash::gx_capture_fixture::authored_native_gx_replacements_pass_rendered_sweep_gate`.
+
+The stock frontend and sweep report GX coverage but do not select a mounted
+model or layout replacement. To collect that proof, first bind the exact
+mounted archive member and live pose, material, projection and texture state.
+Use the captured call and return, linked FIFO offsets and complete command
+and display-list bytes to identify a safe replacement before the associated
+copy. Compare those captures against the switched Phase 2 baseline.
 
 For native AX validation, add `-NativeAxPcm16`, `-NativeAxAdpcm` or
 `-NativeAxPcm8` to the candidate sweep. The corresponding game options

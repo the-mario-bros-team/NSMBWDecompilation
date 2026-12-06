@@ -76,6 +76,7 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
   --gx-inline        decode GX on the game thread instead of its own (slower; for comparisons)
   --watch-player     print the players' positions every 10 game frames (for scripting --press runs)
   --save-state <f>:<file>  save the whole machine at the start of game frame f (repeatable)
+  --stop-on-save-state  with local --headless --frames and one --save-state: exit at the save
   --load-state <file>  start from a saved state (frame numbers carry on from it)
   --hash-every <n>   print a hash of guest RAM every n game frames
   --hash-gx          with --hash-every: also print a running digest of the GX output (what the renderer gets)
@@ -103,6 +104,7 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
   --ax-main-dsp-coefficients <file>  use a 4096-byte DSP image for main AX polyphase SRC
   --ax-remote-dsp-coefficients <file>  use a 4096-byte DSP coefficient image for eligible Wii Remote voices
   --e1-stream-binding <file.toml>  queue a verified BRSTM ring copy in a local seeded interpreter run
+  --inspect-e1-stream-binding <file.toml>  print the binding identity and expected copies, then exit
   --wide <w:h>       headless: draw the game's view that wide, as Ultrawide in a window of that shape does (lockstep checks)
   --headless         with --frames: no window or host input. Only --hash-efb initializes a renderer;
                      the guest receives no renderer feedback in either mode.
@@ -143,6 +145,7 @@ struct Args {
     gx_inline: bool,
     watch_player: bool,
     save_states: Vec<(u64, PathBuf)>,
+    stop_on_save_state: bool,
     load_state: Option<PathBuf>,
     hash_every: u64,
     hash_gx: bool,
@@ -249,7 +252,7 @@ fn parse_args_from(
     mut it: impl Iterator<Item = String>,
     settings: settings::Settings,
 ) -> Result<Args, String> {
-    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, gx_inline: false, watch_player: false, save_states: Vec::new(), load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
+    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
     let mut hash_efb = false;
     let mut gx_ram_watches = Vec::new();
     while let Some(a) = it.next() {
@@ -358,6 +361,7 @@ fn parse_args_from(
                 let (f, p) = v.split_once(':').ok_or(format!("--save-state {v}: expected <frame>:<file>"))?;
                 args.save_states.push((f.parse().map_err(|_| format!("--save-state {v}: bad frame"))?, PathBuf::from(p)));
             }
+            "--stop-on-save-state" => args.stop_on_save_state = true,
             "--dump-ram" => {
                 let v = it.next().ok_or("--dump-ram needs <frame>:<file>")?;
                 let (f, p) = v.split_once(':').ok_or(format!("--dump-ram {v}: expected <frame>:<file>"))?;
@@ -408,6 +412,18 @@ fn parse_args_from(
     }
     if args.headless && (args.frames.is_none() || args.screenshot.is_some() || !args.shots.is_empty()) {
         return Err("--headless needs --frames, and draws no screenshots".into());
+    }
+    if args.stop_on_save_state
+        && (!args.headless
+            || args.check
+            || args.boot
+            || args.replay.is_some()
+            || !matches!(args.net, net::Mode::Off)
+            || args.save_states.len() != 1)
+    {
+        return Err(
+            "--stop-on-save-state requires a local --headless run with --frames and one --save-state".into(),
+        );
     }
     if hash_efb {
         if !args.headless || args.check || args.boot || args.replay.is_some() {
@@ -796,6 +812,38 @@ mod cli_tests {
     }
 
     #[test]
+    fn stop_on_save_state_requires_one_local_headless_checkpoint() {
+        const STOP: &str = "--stop-on-save-state";
+        let checkpoint = [STOP, "--headless", "--frames", "5", "--save-state", "3:map.state"];
+        let valid = parse(&checkpoint).unwrap();
+        assert!(valid.stop_on_save_state);
+        assert_eq!(valid.save_states, vec![(3, PathBuf::from("map.state"))]);
+
+        for invalid in [
+            &[STOP, "--frames", "5", "--save-state", "3:map.state"][..],
+            &[STOP, "--headless", "--frames", "5"],
+        ] {
+            assert!(parse(invalid).err().unwrap().contains(STOP));
+        }
+        assert!(parse(&[STOP, "--headless", "--save-state", "3:map.state"])
+            .err()
+            .unwrap()
+            .contains("--frames"));
+        for extra in [
+            &["--save-state", "4:next.state"][..],
+            &["--check"],
+            &["--boot"],
+            &["--replay", "demo.dff"],
+            &["--host", "16000"],
+            &["--join", "127.0.0.1:16000"],
+        ] {
+            let mut args = checkpoint.to_vec();
+            args.extend_from_slice(extra);
+            assert!(parse(&args).err().unwrap().contains(STOP));
+        }
+    }
+
+    #[test]
     fn sdk_hooks_selects_a_map_for_local_game_runs() {
         let args = parse(&["--headless", "--frames", "1", "--sdk-hooks", "SDK map.txt"]).unwrap();
         assert_eq!(args.sdk_hooks.as_deref(), Some(Path::new("SDK map.txt")));
@@ -816,6 +864,8 @@ mod cli_tests {
         for profile in [
             include_str!("../../../scripts/phase3-sdk-e1.txt"),
             include_str!("../../../scripts/phase3-sdk-e1-alarm.txt"),
+            include_str!("../../../scripts/phase3-sdk-e1-heap.txt"),
+            include_str!("../../../scripts/phase3-sdk-e1-scheduler.txt"),
         ] {
             let (required, entries) = sdk_hook_header(profile).unwrap();
             assert_eq!(required, Some(version));
@@ -885,6 +935,23 @@ mod cli_tests {
 }
 
 fn main() -> ExitCode {
+    let mut raw_args = std::env::args_os().skip(1);
+    if raw_args.next().is_some_and(|arg| arg == "--inspect-e1-stream-binding") {
+        let (Some(path), None) = (raw_args.next(), raw_args.next()) else {
+            eprintln!("usage: nsmbw-port --inspect-e1-stream-binding <file.toml>");
+            return ExitCode::from(2);
+        };
+        return match e1_stream_binding::Binding::read(Path::new(&path)) {
+            Ok(binding) => {
+                println!("{}", binding.input_report());
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::from(2)
+            }
+        };
+    }
     if cfg!(all(target_arch = "x86_64", not(target_feature = "avx2"))) {
         eprintln!("compat build (x86-64-v2, for processors without AVX2)");
     }
@@ -955,7 +1022,7 @@ fn main() -> ExitCode {
     // A window always applies settings.toml's Gameplay options (play.rs).
     let gameplay = if args.gameplay_options { play::gameplay_options(&args.settings) } else { Default::default() };
     let (texture_pack, mods) = (mods::PackSpec::from_settings(&args.settings), args.settings.mods.clone());
-    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
+    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
     if args.headless {
         let efb = match args
             .efb_hash_interval

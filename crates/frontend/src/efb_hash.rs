@@ -15,6 +15,31 @@ pub struct FrameHashes {
     pub xfb: Option<u64>,
 }
 
+impl FrameHashes {
+    pub(crate) fn report_sample(
+        &self,
+        index: u64,
+        [models, layouts]: [u64; 2],
+        mut report: impl FnMut(std::fmt::Arguments<'_>),
+    ) {
+        report(format_args!(
+            "efb hash after field {index}: {:016x}",
+            self.efb
+        ));
+        match self.xfb {
+            Some(digest) => report(format_args!("xfb hash after field {index}: {digest:016x}")),
+            None => report(format_args!("xfb hash after field {index}: none")),
+        }
+        for (kind, replacements) in [("model", models), ("layout", layouts)] {
+            if replacements != 0 {
+                report(format_args!(
+                    "native GX {kind} at field {index}: replacements={replacements}"
+                ));
+            }
+        }
+    }
+}
+
 impl EfbHash {
     pub fn new(choice: RendererChoice, interval: NonZeroU64) -> Result<Self, String> {
         let renderer = crate::gfx::headless(
@@ -104,6 +129,10 @@ fn hash_bytes(bytes: impl Iterator<Item = u8>) -> u64 {
         (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
     })
 }
+
+#[cfg(test)]
+#[path = "gx_capture_fixture.rs"]
+mod gx_capture_fixture;
 
 #[cfg(test)]
 mod tests {

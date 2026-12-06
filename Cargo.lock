@@ -1107,6 +1107,7 @@ dependencies = [
  "gx",
  "hle-ios",
  "hle-os",
+ "hw",
  "input",
  "native-hooks",
  "netplay",

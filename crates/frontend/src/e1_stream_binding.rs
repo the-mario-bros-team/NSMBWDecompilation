@@ -6,6 +6,7 @@ use hle_os::{nw4r_stream::E1StreamRefill, System};
 
 #[derive(Clone)]
 pub struct Binding {
+    digest: [u8; 32],
     seed_field: u64,
     seed_cycles: u64,
     partition_file_start: u64,
@@ -70,7 +71,12 @@ impl Binding {
             .join(snapshot);
         let file =
             fs::read(&snapshot).map_err(|e| error(format!("{}: {e}", snapshot.display())))?;
+        let sha256 = port_update::install::sha256;
+        let mut identity = b"E1 stream binding v1\0".to_vec();
+        identity.extend(sha256(text.as_bytes()));
+        identity.extend(sha256(&file));
         Ok(Self {
+            digest: sha256(&identity),
             seed_field,
             seed_cycles,
             partition_file_start,
@@ -78,6 +84,13 @@ impl Binding {
             refill,
             source_vpbs,
         })
+    }
+
+    pub fn input_report(&self) -> String {
+        let digest = port_update::install::hex(&self.digest);
+        let calls = self.source_vpbs.len();
+        let bytes = self.refill.bytes_read;
+        format!("E1 stream binding input v1: sha256={digest} calls={calls} bytes={bytes}")
     }
 
     pub fn queue(&self, system: &mut System, field: u64) -> Result<(), &'static str> {
@@ -130,6 +143,19 @@ mod tests {
         assert_eq!(binding.partition_file_start, 0x8000);
         assert_eq!(binding.refill.player, 0x8000_a000);
         assert_eq!(binding.source_vpbs, [0x8001_2000]);
+        assert_eq!(
+            binding.input_report(),
+            concat!(
+                "E1 stream binding input v1: sha256=",
+                "355da02d1d7695737c782c3351dcc984c3725ed465b70dd5555e39f2a83a7ae7",
+                " calls=1 bytes=32"
+            )
+        );
+        fs::write(&file, b"changed test bytes").unwrap();
+        assert_ne!(
+            Binding::read(&path).unwrap().input_report(),
+            binding.input_report()
+        );
         fs::write(&path, text.replace("bytes_read = 32", "bytes_read = 64")).unwrap();
         assert!(Binding::read(&path).err().unwrap().contains("bytes_read"));
         fs::remove_file(file).unwrap();

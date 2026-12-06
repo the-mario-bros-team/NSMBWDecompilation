@@ -7,7 +7,9 @@ param(
     [switch]$CompareXfb,
     [switch]$RequireSameInputs,
     [switch]$RequireSwitchedBaseline,
+    [switch]$RequireTitleSaveParity,
     [string]$ExpectedCases,
+    [string]$ExpectedE1StreamBinding,
     [switch]$RequireSdkCoverage,
     [string]$ExpectedSdkHooks,
     [switch]$RequireNativeGxModelCoverage,
@@ -70,7 +72,7 @@ function Read-ExpectedSdkProfile($Path) {
     return @{ Hash = (Get-ReplayBytesDigest $bytes); Addresses = $addresses }
 }
 
-function Read-SdkCoverage($Path) {
+function Read-SdkCoverage($Path, [switch]$Reference) {
     $hooks = @{}
     $bodies = @{}
     $profileHashes = @()
@@ -101,19 +103,29 @@ function Read-SdkCoverage($Path) {
             $bodies[$address] = @{ Validated = [uint64]$Matches[2]; Failed = [uint64]$Matches[3] }
         }
     })
-    if ($modes.Count -ne 1 -or $modes[0] -cne 'sdk hook mode: accounted') {
-        throw 'expected one accounted SDK hook mode in the candidate log.'
+    if ($Reference) {
+        if (($modes.Count -or $hooks.Count -or $profileHashes.Count) -and
+            ($modes.Count -ne 1 -or $modes[0] -cnotmatch '^sdk hook mode: (accounted|direct|lockstep)$' -or
+                $hooks.Count -eq 0)) {
+            throw 'expected one SDK hook mode and declarations in the reference log.'
+        }
+    } else {
+        if ($modes.Count -ne 1 -or $modes[0] -cne 'sdk hook mode: accounted') {
+            throw 'expected one accounted SDK hook mode in the candidate log.'
+        }
+        if ($hooks.Count -eq 0) { throw 'no SDK hook declarations in the candidate log.' }
     }
-    if ($hooks.Count -eq 0) { throw 'no SDK hook declarations in the candidate log.' }
-    return @{ Hooks = $hooks; Bodies = $bodies; ProfileHashes = $profileHashes }
+    return @{ Hooks = $hooks; Bodies = $bodies; ProfileHashes = $profileHashes; Mode = $modes[0] }
 }
 
-function Assert-SdkCoverage($Captures, $ExpectedProfile) {
+function Assert-SdkCoverage($Reference, $Captures, $ExpectedProfile) {
     $manifest = $null
     $validated = @{}
     foreach ($case in ($Captures.Keys | Sort-Object)) {
         try { $report = Read-SdkCoverage $Captures[$case]['.log'] }
         catch { throw "${case}: $_" }
+        try { $referenceReport = Read-SdkCoverage $Reference[$case]['.log'] -Reference }
+        catch { throw "${case}: reference SDK coverage: $_" }
         $hooks = $report.Hooks
         if ($ExpectedProfile) {
             if ($report.ProfileHashes.Count -ne 1) { throw "${case}: expected one SDK profile SHA-256." }
@@ -134,6 +146,21 @@ function Assert-SdkCoverage($Captures, $ExpectedProfile) {
             throw "${case}: SDK hook map differs across the candidate cases."
         }
         foreach ($address in ($hooks.Keys | Sort-Object)) {
+            if ($referenceReport.Hooks.ContainsKey($address)) {
+                $referenceBody = $referenceReport.Bodies[$address]
+                if ($referenceReport.Mode -ceq 'sdk hook mode: direct') {
+                    throw "${case}: reference SDK hook $address uses direct mode without validation counts."
+                }
+                if ($referenceBody.Failed -gt 0) {
+                    throw "${case}: reference SDK hook $address failed $($referenceBody.Failed) checks."
+                }
+                if ($referenceReport.Mode -ceq 'sdk hook mode: accounted' -and $referenceBody.Validated -gt 0) {
+                    throw "${case}: reference SDK hook $address executed $($referenceBody.Validated) times."
+                }
+            } elseif ($address -ceq '0x802e1ab4' -and $hooks[$address] -ceq 'Libc(Strcmp)') {
+                # The E1 interpreter's implicit strcmp is bypassed by an explicit map entry.
+                throw "${case}: reference SDK hook $address must suppress the legacy strcmp replacement."
+            }
             $body = $report.Bodies[$address]
             if ($null -eq $body) { continue }
             if ($body.Failed -ne 0) { throw "${case}: SDK hook $address failed $($body.Failed) checks." }
@@ -259,7 +286,7 @@ if ($RequireNativeAxPcm8Coverage) { $axRoutes += 'PCM8' }
 if ($RequireNativeAxCubicSrcCoverage) { $axRoutes += 'cubic SRC' }
 if ($RequireNativeAxRemoteSrcCoverage) { $axRoutes += 'remote SRC' }
 if ($RequireNativeAxPolyphaseSrcCoverage) { $axRoutes += 'polyphase SRC' }
-$requireInputs = $RequireSameInputs -or $RequireSwitchedBaseline
+$requireInputs = $RequireSameInputs -or $RequireSwitchedBaseline -or $RequireTitleSaveParity -or $ExpectedE1StreamBinding
 $requirePcmReceipt = $requireInputs -or $axRoutes.Count -gt 0
 $graphics = @{
     CompareEfb = [bool]$CompareEfb
@@ -267,6 +294,7 @@ $graphics = @{
     CompareGx = -not ($CompareEfb -or $CompareXfb)
 }
 $passed = 0
+$titleSaveChanges = 0
 $referenceSetup = $null
 $candidateSetup = $null
 foreach ($case in ($reference.Keys | Sort-Object)) {
@@ -281,6 +309,7 @@ foreach ($case in ($reference.Keys | Sort-Object)) {
         continue
     }
     try {
+        $saveChanged = $false
         $referenceProof = Read-ReplayProof $want['.log'] $requireInputs
         $candidateProof = Read-ReplayProof $got['.log'] $requireInputs
         if ($referenceProof -and $candidateProof) {
@@ -291,25 +320,60 @@ foreach ($case in ($reference.Keys | Sort-Object)) {
             $candidateSetup = $candidateProof.setup
             "${case}: PASS: matching replay inputs"
         }
+        if ($RequireTitleSaveParity) {
+            $referenceSave = Read-ReplayTitleSaveReceipt $want['.log'] $true
+            $candidateSave = Read-ReplayTitleSaveReceipt $got['.log'] $true
+            if ($referenceSave.Initial -cne $candidateSave.Initial) { throw 'initial title save files differ.' }
+            if ($referenceSave.Final -cne $candidateSave.Final) { throw 'persisted title save files differ.' }
+            $saveChanged = $candidateSave.Initial -cne $candidateSave.Final
+        }
     } catch {
         "${case}: FAIL: $_"
         continue
     }
     $result = & $gate -BaselineLog $want['.log'] -CandidateLog $got['.log'] -BaselineWav $want['.wav'] -CandidateWav $got['.wav'] -RequirePcmReceipt:$requirePcmReceipt @graphics
-    if ($LASTEXITCODE -eq 0) { $passed++ }
+    if ($LASTEXITCODE -eq 0) {
+        $passed++
+        if ($saveChanged) { $titleSaveChanges++ }
+    }
     $result | ForEach-Object { '{0}: {1}' -f $case, $_ }
 }
 $allPassed = $passed -eq $reference.Count
 "{0}: {1}/{2} cases" -f $(if ($allPassed) { 'PASS' } else { 'FAIL' }), $passed, $reference.Count
 if (-not $allPassed) { exit 1 }
+if ($RequireTitleSaveParity) {
+    if ($titleSaveChanges -eq 0) { 'FAIL: no matched case changed title save files.'; exit 1 }
+    "PASS: title save files changed and matched in $titleSaveChanges/$($reference.Count) cases"
+}
 if ($RequireSwitchedBaseline) {
     try { Assert-SwitchedBaseline $reference $captures }
     catch { "FAIL: $_"; exit 1 }
 }
+if ($ExpectedE1StreamBinding) {
+    try {
+        if ($ExpectedE1StreamBinding -cnotmatch '^([a-z0-9][a-z0-9._-]*):([0-9a-f]{64}):([12]):([1-9][0-9]{0,4})$') {
+            throw '-ExpectedE1StreamBinding must be scene:sha256:calls:bytes.'
+        }
+        $streamCase = $Matches[1]
+        $expectedStream = @{ Digest = $Matches[2]; Calls = [int]$Matches[3]; Bytes = [int]$Matches[4] }
+        if ($streamCase -cnotin $reference.Keys) { throw "E1 stream binding scene '$streamCase' is missing." }
+        foreach ($case in ($reference.Keys | Sort-Object)) {
+            try { Assert-E1StreamCapture $reference[$case]['.log'] $null }
+            catch { throw "${case}: Reference $_" }
+            try {
+                Assert-E1StreamCapture $captures[$case]['.log'] $(if ($case -ceq $streamCase) { $expectedStream })
+            } catch { throw "${case}: Candidate $_" }
+        }
+        "${streamCase}: PASS: E1 stream binding committed $($expectedStream.Calls) calls and $($expectedStream.Bytes) bytes"
+    } catch {
+        "FAIL: $_"
+        exit 1
+    }
+}
 if ($RequireSdkCoverage -or $ExpectedSdkHooks) {
     try {
         $expectedProfile = if ($ExpectedSdkHooks) { Read-ExpectedSdkProfile $ExpectedSdkHooks }
-        Assert-SdkCoverage $captures $expectedProfile
+        Assert-SdkCoverage $reference $captures $expectedProfile
     }
     catch { "FAIL: $_"; exit 1 }
 }

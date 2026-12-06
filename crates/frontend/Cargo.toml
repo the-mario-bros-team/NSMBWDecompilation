@@ -30,6 +30,9 @@ egui-winit = { version = "0.36", default-features = false }
 # The Mods tab's HD texture pack download is a 7z archive (LZMA2 only).
 sevenz-rust2 = { version = "0.25", default-features = false }
 
+[dev-dependencies]
+hw = { path = "../hw" }
+
 [target.'cfg(windows)'.dependencies]
 d3d-render = { path = "../d3d-render" }
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }

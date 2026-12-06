@@ -55,6 +55,63 @@ function Assert-ReplayPcmReceipt($Path, $Pcm, [bool]$Required = $false) {
     }
 }
 
+function Read-ReplayTitleSaveReceipt($Path, [bool]$Required = $false) {
+    $receipt = $null
+    foreach ($line in Get-Content -LiteralPath $Path -ErrorAction Stop) {
+        if ($line -cnotmatch '^replay title save v1:') { continue }
+        if ($null -ne $receipt) { throw "Duplicate title save receipt in '$Path'." }
+        if ($line -cnotmatch '^replay title save v1: initial=([0-9a-f]{64}) final=([0-9a-f]{64})$') {
+            throw "Malformed title save receipt in '$Path'."
+        }
+        $receipt = @{ Initial = $Matches[1]; Final = $Matches[2] }
+    }
+    if ($null -eq $receipt -and $Required) {
+        throw "Missing title save receipt in '$Path'. Capture both sweeps with -CaptureTitleSaveParity."
+    }
+    return $receipt
+}
+
+function Read-E1StreamBindingInput($Lines, $Source) {
+    $reports = @($Lines | Where-Object { $_ -match '^\s*E1 stream binding input\b' })
+    if ($reports.Count -ne 1 -or $reports[0] -cnotmatch
+        '^E1 stream binding input v1: sha256=([0-9a-f]{64}) calls=([12]) bytes=([1-9][0-9]{0,4})$') {
+        throw "Expected one E1 stream binding input report in '$Source'."
+    }
+    $inputProof = @{ Digest = $Matches[1]; Calls = [int]$Matches[2]; Bytes = [int]$Matches[3] }
+    if ($inputProof.Bytes -gt 0x4000 -or $inputProof.Bytes % $inputProof.Calls -ne 0) {
+        throw "Invalid E1 stream binding byte count in '$Source'."
+    }
+    return $inputProof
+}
+
+function Assert-E1StreamCapture($Path, $Expected) {
+    $lines = @(Get-Content -LiteralPath $Path -ErrorAction Stop |
+        Where-Object { $_ -match '^\s*E1 stream binding\b' })
+    if (-not $Expected) {
+        if ($lines.Count) { throw "Unexpected E1 stream binding in '$Path'." }
+        return
+    }
+    $loaded = Read-E1StreamBindingInput $lines $Path
+    if ($loaded.Digest -cne $Expected.Digest -or $loaded.Calls -ne $Expected.Calls -or
+        $loaded.Bytes -ne $Expected.Bytes) {
+        throw "E1 stream binding identity mismatch in '$Path'."
+    }
+    if ($lines -match '^\s*E1 stream binding:\s*declined\b') {
+        throw "E1 stream binding declined in '$Path'."
+    }
+    $finish = @($lines | Where-Object {
+        $_ -match '^\s*E1 stream binding:' -and $_ -cnotmatch '^E1 stream binding: queued at field [0-9]+$'
+    })
+    if ($finish.Count -ne 1 -or $finish[0] -cnotmatch '^E1 stream binding: calls=([0-9]+) bytes=([0-9]+)$') {
+        throw "Expected one E1 stream binding completion report in '$Path'."
+    }
+    $calls = $Matches[1]
+    $bytes = $Matches[2]
+    if ($calls -cne [string]$Expected.Calls -or $bytes -cne [string]$Expected.Bytes) {
+        throw "E1 stream binding expected $($Expected.Calls) calls and $($Expected.Bytes) bytes, got $calls calls and $bytes bytes in '$Path'."
+    }
+}
+
 function Read-NativeAxBlocks($Path, [ValidateSet('PCM16', 'ADPCM', 'PCM8', 'cubic SRC', 'polyphase SRC', 'remote SRC')][string]$Route = 'PCM16', [bool]$Required = $true) {
     $name = "native AX $Route"
     $reports = @(Select-String -LiteralPath $Path -Pattern ('^\s*' + $name + '\b'))

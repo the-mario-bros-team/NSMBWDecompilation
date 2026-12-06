@@ -41,10 +41,10 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 ## Current state (keep this true)
 
-- **Phase 3 is paused at an estimated 85% implementation.** Codex holds
-  the full engine-layer scope, including the remaining integration checks.
-  Live E1 routing and gameplay parity depend on the Phase 2
-  switched-playthrough baseline.
+- **Phase 3 is at an estimated 90% implementation.** The offline
+  save, audio, GX, and SDK integration gates are verified. Codex holds
+  the engine-layer scope. Live E1 routing and gameplay parity depend on
+  the Phase 2 switched-playthrough baseline.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
@@ -251,6 +251,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 offline integration.** Title
+  save captures compare the initial and final file sets. A map bootstrap
+  stops at the checkpoint and keeps its on-disk title files with the
+  sealed state. Seeded stream audio requires the exact binding identity
+  and committed bytes. The authored GX fixture runs the real model and
+  layout replacements through rendered parity. The SDK gate rejects a
+  reference that executes the routes under test. Verification passed 718
+  engine tests, 69 frontend tests, the opt-in GX fixture under Khronos
+  validation, five authored checkpoint cases, and 32 replay-tool tests.
+  Live routing still requires the Phase 2 baseline, mounted traces,
+  and the outstanding E1 EXPH and RLVC instruction evidence.
 
 - **2026-12-06, Codex (Jett's AI), Phase 3 pause.** The checkpoint includes
   bounded heap, DI, GX/NW4R and audio changes with authored fixtures, plus

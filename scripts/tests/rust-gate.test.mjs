@@ -294,6 +294,30 @@ test('SDK sweep requires every mapped operation to validate across the candidate
     1, /SDK hook.*0x80001238.*never validated/);
 });
 
+test('SDK sweep isolates the tested replacements from the reference', t => {
+  const capture = (...lines) => ({ course: { log: [...complete, ...lines] } });
+  const hit = sdkHit('0x80001234');
+  const active = capture(sdkMode, sdkCopy, hit);
+  const args = ['-RequireSdkCoverage'];
+  expect(compareSweep(t, active, active), 0, /PASS: 1\/1 cases/);
+  expect(compareSweep(t, active, active, args), 1, /reference SDK hook 0x80001234 executed/i);
+  expect(compareSweep(t, capture(sdkMode, sdkCopy), active, args), 0, /PASS: SDK hook coverage 1\/1/);
+  expect(compareSweep(t, capture('sdk hook mode: direct', sdkCopy), active, args),
+    1, /reference SDK hook 0x80001234.*direct/i);
+  expect(compareSweep(t, capture(sdkMode, sdkCopy, 'native body 0x80001234: validated=0 failed=1 inconclusive=0'),
+    active, args), 1, /reference SDK hook 0x80001234 failed/i);
+  expect(compareSweep(t, capture('sdk hook mode: lockstep', sdkCopy, hit), active, args),
+    0, /PASS: SDK hook coverage 1\/1/);
+  expect(compareSweep(t, capture(sdkMode, sdkScale, sdkHit('0x80001238')), active, args),
+    0, /PASS: SDK hook coverage 1\/1/);
+  const legacy = 'sdk hook 0x802e1ab4: Libc(Strcmp)';
+  const activeLegacy = capture(sdkMode, legacy, sdkHit('0x802e1ab4'));
+  expect(compareSweep(t, capture(), activeLegacy, args),
+    1, /reference.*0x802e1ab4.*legacy strcmp/i);
+  expect(compareSweep(t, capture(sdkMode, legacy), activeLegacy, args),
+    0, /PASS: SDK hook coverage 1\/1/);
+});
+
 test('SDK sweep binds coverage to the expected profile and all its addresses', t => {
   const root = mkdtempSync(join(tmpdir(), 'expected SDK profile '));
   t.after(() => rmSync(root, { recursive: true, force: true }));

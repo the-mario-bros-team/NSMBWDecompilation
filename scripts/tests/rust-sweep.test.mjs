@@ -14,9 +14,30 @@ const shell = process.platform === 'win32' ? 'powershell.exe' : 'pwsh';
 const stub = String.raw`
 use std::{env, fs, path::Path, process};
 
+fn stream_binding_input(manifest: &Path) {
+    let text = fs::read_to_string(manifest).unwrap();
+    let line = text.lines().next().unwrap();
+    let snapshot = manifest.parent().unwrap().join(line.strip_prefix("brstm = '").unwrap().trim_end_matches('\''));
+    let bytes = fs::read(snapshot).unwrap();
+    let variant = if bytes == b"modified snapshot" {
+        "SNAPSHOT"
+    } else if text.ends_with("# changed\n") {
+        "MANIFEST"
+    } else {
+        assert_eq!(bytes, b"authored BRSTM bytes");
+        "ORIGINAL"
+    };
+    let digest = env::var(format!("SWEEP_FIXTURE_E1_{variant}")).unwrap();
+    println!("E1 stream binding input v1: sha256={digest} calls=2 bytes=64");
+}
+
 fn main() {
     let args: Vec<_> = env::args().collect();
     let flag = |name: &str| args.windows(2).rev().find(|pair| pair[0] == name).map(|pair| pair[1].as_str());
+    if let Some(manifest) = flag("--inspect-e1-stream-binding") {
+        stream_binding_input(Path::new(manifest));
+        return;
+    }
     let game = Path::new(flag("--game").unwrap());
     let behavior = env::var("SWEEP_FIXTURE_BEHAVIOR").unwrap_or_default();
     assert!(game.is_dir());
@@ -30,7 +51,16 @@ fn main() {
         assert!(flag("--ax-remote-dsp-coefficients").is_none());
         let dirty_nand = Path::new("saves/rejected-bootstrap-fixture");
         assert!(!dirty_nand.exists(), "bootstrap reused the NAND from a rejected attempt");
+        let map_save = Path::new("saves/nand/title/00010000/534d4e45/data/slots/map.dat");
+        if behavior == "title-save-bootstrap" {
+            fs::create_dir_all(map_save.parent().unwrap()).unwrap();
+            fs::write(map_save, b"saved by bootstrap").unwrap();
+        }
         fs::write(save.split_once(':').unwrap().1, b"map fixture").unwrap();
+        let stop_on_save = args.iter().any(|arg| arg == "--stop-on-save-state");
+        if behavior == "title-save-bootstrap" && !stop_on_save {
+            fs::write(map_save, b"changed during the terminal field").unwrap();
+        }
         if behavior == "changed-disc-during-bootstrap" {
             fs::write(dirty_nand, b"changed NAND").unwrap();
             fs::write(game.join("files/proof-fixture.bin"), b"modified").unwrap();
@@ -41,12 +71,50 @@ fn main() {
     if let Some(map) = flag("--load-state") {
         assert_eq!(fs::read(map).unwrap(), b"map fixture");
     }
+    if let Some(manifest) = flag("--e1-stream-binding") {
+        assert!(flag("--load-state").is_some());
+        let manifest = Path::new(manifest);
+        let snapshot = manifest.parent().unwrap().join("snapshot with space.brstm");
+        if behavior == "binding-changed-on-load" {
+            fs::write(&snapshot, b"modified snapshot").unwrap();
+        }
+        stream_binding_input(manifest);
+        if behavior == "binding-changed-on-load" {
+            fs::write(&snapshot, b"authored BRSTM bytes").unwrap();
+        }
+        match behavior.as_str() {
+            "binding-declined" => {
+                println!("E1 stream binding: declined (seed mismatch)");
+                println!("E1 stream binding: calls=0 bytes=0");
+            }
+            "binding-partial" => println!("E1 stream binding: calls=1 bytes=32"),
+            _ => println!("E1 stream binding: calls=2 bytes=64"),
+        }
+    }
     let mode = env::var("NSMBW_RUST_BODIES").unwrap_or_default();
     let memcpy = env::var("NSMBW_RUST_MEMCPY").unwrap_or_default();
     assert_eq!(memcpy, if mode == "off" { "0" } else { "1" });
     let case = flag("--course").unwrap_or("scene");
     if behavior == "changed-disc-during-capture" {
         fs::write(game.join("files/proof-fixture.bin"), b"modified").unwrap();
+    }
+    if let Some(update) = behavior.strip_prefix("title-save-") {
+        let save = Path::new("saves/nand/title/00010000/534d4e45/data");
+        match update {
+            "matching" | "divergent" => {
+                let slots = save.join("slots");
+                fs::create_dir_all(&slots).unwrap();
+                fs::write(slots.join("slot-1.dat"), update.as_bytes()).unwrap();
+            }
+            "directory-only" => fs::create_dir_all(save.join("unused")).unwrap(),
+            "inject-receipt" => println!("replay title save v1: initial={} final={}", "a".repeat(64), "b".repeat(64)),
+            "bootstrap" | "replay-map" => {
+                let checkpoint_save = save.join("slots/map.dat");
+                assert_eq!(fs::read(&checkpoint_save).unwrap(), b"saved by bootstrap");
+                fs::write(checkpoint_save, b"saved by replay").unwrap();
+            }
+            _ => unreachable!(),
+        }
     }
     println!("fixture {case} mode={mode}");
     if let Some(hooks) = flag("--sdk-hooks") {
@@ -177,6 +245,103 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   assert.match(readFileSync(join(nativeOut, '01-02.log'), 'utf8'), /native AX PCM16: blocks=2/);
 
   const capture = ['-CaptureParity', '-HashEvery', '17', '-Mode', 'off'];
+  const saveMap = join(root, 'title save map.state');
+  writeFileSync(saveMap, 'map fixture');
+  const saveArgs = [...capture, '-Only', '01-02', '-MapState', saveMap];
+  const oldSaveReference = join(root, 'title save without a receipt');
+  const oldSaveCandidate = join(root, 'different title save without a receipt');
+  for (const [outDir, behavior] of [
+    [oldSaveReference, 'title-save-matching'], [oldSaveCandidate, 'title-save-divergent'],
+  ]) {
+    const result = run(outDir, saveArgs, behavior);
+    assert.equal(result.status, 0, result.output);
+  }
+  assert.equal(compare(oldSaveReference, oldSaveCandidate, ['-RequireSameInputs']).status, 0);
+
+  const nestedSaveSeed = join(seed, 'slots', 'starting.dat');
+  mkdirSync(join(seed, 'slots'));
+  writeFileSync(nestedSaveSeed, 'starting data');
+  const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+  const seededFiles = [`save.dat\n${sha256('')}`, `slots/starting.dat\n${sha256('starting data')}`];
+  const seededSaveDigest = sha256(JSON.stringify(seededFiles));
+  const matchingSaveDigest = sha256(JSON.stringify([
+    seededFiles[0], `slots/slot-1.dat\n${sha256('matching')}`, seededFiles[1],
+  ]));
+  const captureSaves = [...saveArgs, '-CaptureTitleSaveParity'];
+  const saveFolders = Object.fromEntries(
+    ['reference', 'matching', 'divergent', 'directory-only', 'unchanged', 'inject-receipt']
+      .map(name => [name, join(root, 'title save ' + name)]),
+  );
+  for (const [name, behavior] of [
+    ['reference', 'title-save-matching'],
+    ['matching', 'title-save-matching'],
+    ['divergent', 'title-save-divergent'],
+    ['directory-only', 'title-save-directory-only'],
+    ['unchanged', ''],
+  ]) {
+    const result = run(saveFolders[name], captureSaves, behavior);
+    assert.equal(result.status, 0, result.output);
+    assert.match(readFileSync(join(saveFolders[name], 'parity', '01-02.log'), 'utf8'),
+      /^replay title save v1: initial=[0-9a-f]{64} final=[0-9a-f]{64}$/m);
+    assert.ok(readdirSync(saveFolders[name]).every(entry => !entry.startsWith('run-')));
+  }
+  const saveStrict = ['-RequireTitleSaveParity'];
+  const sameSave = compare(saveFolders.reference, saveFolders.matching, saveStrict);
+  assert.equal(sameSave.status, 0, sameSave.output);
+  assert.match(sameSave.output, /title save files changed and matched in 1\/1 cases/i);
+  for (const [reference, candidate, error] of [
+    [saveFolders.reference, saveFolders.divergent, /persisted title save files differ/i],
+    [saveFolders.unchanged, saveFolders['directory-only'], /no matched case changed title save files/i],
+    [oldSaveReference, oldSaveCandidate, /missing title save receipt/i],
+  ]) {
+    const result = compare(reference, candidate, saveStrict);
+    assert.notEqual(result.status, 0, result.output);
+    assert.match(result.output, error);
+  }
+  const forgedSave = run(saveFolders['inject-receipt'], captureSaves, 'title-save-inject-receipt');
+  assert.notEqual(forgedSave.status, 0, forgedSave.output);
+  assert.match(forgedSave.output, /port output already contains replay proof markers/i);
+  assert.equal(existsSync(join(saveFolders['inject-receipt'], 'parity', '01-02.log')), false);
+  const saveResumeLog = join(saveFolders.matching, 'parity', '01-02.log');
+  const sameSaveLog = readFileSync(saveResumeLog, 'utf8');
+  assert.ok(sameSaveLog.includes(`replay title save v1: initial=${seededSaveDigest} final=${matchingSaveDigest}`));
+  const wrongInitial = sameSaveLog.replace(`initial=${seededSaveDigest}`, `initial=${'0'.repeat(64)}`);
+  writeFileSync(saveResumeLog, wrongInitial);
+  const wrongSave = compare(saveFolders.reference, saveFolders.matching, saveStrict);
+  assert.notEqual(wrongSave.status, 0, wrongSave.output);
+  assert.match(wrongSave.output, /initial title save files differ/i);
+  writeFileSync(saveResumeLog, sameSaveLog);
+  const saveResume = run(saveFolders.matching, captureSaves, 'exit');
+  assert.equal(saveResume.status, 0, saveResume.output);
+  assert.equal(readFileSync(saveResumeLog, 'utf8'), sameSaveLog);
+  writeFileSync(nestedSaveSeed, 'different starting data');
+  const staleSave = run(saveFolders.matching, captureSaves, 'exit');
+  assert.notEqual(staleSave.status, 0, staleSave.output);
+  assert.match(staleSave.output, /different replay inputs or setup/i);
+  writeFileSync(nestedSaveSeed, 'starting data');
+  writeFileSync(saveResumeLog, sameSaveLog.replace(/^replay title save v1: .*\r?\n?/m, ''));
+  const incompleteSave = run(saveFolders.matching, captureSaves);
+  assert.notEqual(incompleteSave.status, 0, incompleteSave.output);
+  assert.match(incompleteSave.output, /missing title save receipt/i);
+  rmSync(join(seed, 'slots'), { recursive: true });
+
+  const mapSaveReference = join(root, 'map with title save');
+  const mapSaveCandidate = join(root, 'replay map with title save');
+  const mapSaveArgs = [...capture, '-Only', '01-02', '-CaptureTitleSaveParity'];
+  const bootstrappedSave = run(mapSaveReference, mapSaveArgs, 'title-save-bootstrap');
+  assert.equal(bootstrappedSave.status, 0, bootstrappedSave.output);
+  const bundledMap = join(mapSaveReference, 'parity-map.state');
+  const sharedMapSave = run(mapSaveCandidate, [...mapSaveArgs, '-MapState', bundledMap], 'title-save-replay-map');
+  assert.equal(sharedMapSave.status, 0, sharedMapSave.output);
+  const sameMapSave = compare(mapSaveReference, mapSaveCandidate, saveStrict);
+  assert.equal(sameMapSave.status, 0, sameMapSave.output);
+  const mapSaveResume = run(mapSaveReference, mapSaveArgs, 'exit');
+  assert.equal(mapSaveResume.status, 0, mapSaveResume.output);
+  writeFileSync(join(bundledMap + '.title-save', 'slots', 'map.dat'), 'changed after capture');
+  const staleMapSave = run(mapSaveCandidate, [...mapSaveArgs, '-MapState', bundledMap], 'exit');
+  assert.notEqual(staleMapSave.status, 0, staleMapSave.output);
+  assert.match(staleMapSave.output, /map checkpoint title save.+differs/i);
+
   const discInput = join(game, 'files', 'proof-fixture.bin');
   const changedDiscCaptureOut = join(root, 'disc changed during capture');
   writeFileSync(discInput, 'original');
@@ -546,4 +711,123 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   assert.equal(readFileSync(join(conflict, 'parity', '01-02.log'), 'utf8'), 'existing log');
   const staged = readdirSync(conflict).find(name => name.startsWith('run-01-02-'));
   assert.deepEqual(readFileSync(join(conflict, staged, 'capture.wav')), capturedWav);
+});
+
+test('seeded E1 stream sweep binds candidate files to exact copy coverage', t => {
+  const root = mkdtempSync(join(tmpdir(), 'e1 stream sweep fixture '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const game = join(root, 'game');
+  const seed = join(root, 'save seed');
+  const state = join(root, 'common checkpoint.state');
+  const scene = join(root, 'scenes.txt');
+  const press = join(root, 'buttons.press');
+  const manifest = join(root, 'binding with space.toml');
+  const snapshot = join(root, 'snapshot with space.brstm');
+  const exe = join(root, 'fixture.exe');
+  const fixture = join(root, 'fixture.rs');
+  const capture = 'refill fresh --frames 20 --load-state "' + state + '" --press-file "' + press + '"';
+  const manifestText = "brstm = 'snapshot with space.brstm'\nseed_field = 4\nseed_cycles = 472\n"
+    + 'partition_file_start = 0x8000\nplayer = 0x8000a000\nfile_stream = 0x8000c000\n'
+    + 'read_offset = 0x140\nbytes_per_channel = 32\nslot = 1\nbytes_read = 64\n'
+    + 'source_vpbs = [0x80012000, 0x80012100]\n';
+  const snapshotBytes = 'authored BRSTM bytes';
+  const hashBytes = contents => createHash('sha256').update(contents).digest();
+  const digest = (text, bytes) => createHash('sha256').update('E1 stream binding v1\0')
+    .update(hashBytes(text)).update(hashBytes(bytes)).digest('hex');
+  const expected = digest(manifestText, snapshotBytes);
+  const env = { ...process.env, SWEEP_FIXTURE_E1_ORIGINAL: expected,
+    SWEEP_FIXTURE_E1_MANIFEST: digest(manifestText + '# changed\n', snapshotBytes),
+    SWEEP_FIXTURE_E1_SNAPSHOT: digest(manifestText, 'modified snapshot') };
+  mkdirSync(game);
+  mkdirSync(seed);
+  writeFileSync(state, 'map fixture');
+  writeFileSync(press, '');
+  writeFileSync(scene, capture);
+  writeFileSync(manifest, manifestText);
+  writeFileSync(snapshot, snapshotBytes);
+  writeFileSync(fixture, stub);
+  const compile = spawnSync('rustc', ['--edition', '2021', fixture, '-o', exe], { encoding: 'utf8' });
+  assert.ifError(compile.error);
+  assert.equal(compile.status, 0, compile.stderr);
+  function invoke(script, args, behavior = '') {
+    const result = spawnSync(shell, [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script, ...args,
+    ], { encoding: 'utf8', env: { ...env, SWEEP_FIXTURE_BEHAVIOR: behavior } });
+    assert.ifError(result.error);
+    return { status: result.status, output: result.stdout + result.stderr };
+  }
+  function run(out, options = [], behavior = '') {
+    return invoke(sweep, ['-Game', game, '-Seed', seed, '-Exe', exe, '-Out', out,
+      '-MapState', state, '-Scenes', scene, '-CaptureParity', '-HashEvery', '17', '-Mode', 'off', ...options], behavior);
+  }
+  const baseline = join(root, 'reference sweep');
+  const candidate = join(root, 'candidate sweep');
+  const binding = ['-E1StreamBinding', manifest, '-E1StreamCase', 'refill'];
+  function compare(reference = baseline, digestValue = expected) {
+    return invoke(comparator, ['-Baseline', join(reference, 'parity'), '-Candidate', join(candidate, 'parity'),
+      '-ExpectedE1StreamBinding', 'refill:' + digestValue + ':2:64']);
+  }
+  const inline = join(root, 'unsealed inline sweep');
+  writeFileSync(scene, capture + ' --e1-stream-binding "' + manifest + '"');
+  const unsealed = run(inline, [], 'binding-declined');
+  assert.notEqual(unsealed.status, 0, unsealed.output);
+  assert.match(unsealed.output, /use -E1StreamBinding/);
+  writeFileSync(scene, capture);
+  const reference = run(baseline);
+  assert.equal(reference.status, 0, reference.output);
+  const selected = run(candidate, binding);
+  assert.equal(selected.status, 0, selected.output);
+  const comparison = compare();
+  assert.equal(comparison.status, 0, comparison.output);
+  assert.match(comparison.output, /refill: PASS: matching replay inputs/);
+  assert.match(comparison.output, /refill: PASS: E1 stream binding committed 2 calls and 64 bytes/);
+  assert.match(comparison.output, /refill: PASS: PCM 1 stereo frames/);
+  const resume = run(candidate, binding, 'exit');
+  assert.equal(resume.status, 0, resume.output);
+  const wrongIdentity = compare(baseline, env.SWEEP_FIXTURE_E1_SNAPSHOT);
+  assert.notEqual(wrongIdentity.status, 0, wrongIdentity.output);
+  assert.match(wrongIdentity.output, /binding identity mismatch/);
+  for (const [file, replacement, restored] of [
+    [manifest, manifestText + '# changed\n', manifestText],
+    [snapshot, 'modified snapshot', snapshotBytes],
+  ]) {
+    writeFileSync(file, replacement);
+    const stale = run(candidate, binding);
+    assert.notEqual(stale.status, 0, stale.output);
+    assert.match(stale.output, /different replay inputs or setup/);
+    writeFileSync(file, restored);
+  }
+  for (const [behavior, error] of [
+    ['binding-declined', /binding declined/],
+    ['binding-partial', /expected 2 calls and 64 bytes.*got 1 calls and 32 bytes/],
+    ['binding-changed-on-load', /binding identity mismatch/],
+  ]) {
+    const out = join(root, behavior);
+    const rejected = run(out, binding, behavior);
+    assert.notEqual(rejected.status, 0, rejected.output);
+    assert.match(rejected.output, error);
+    assert.deepEqual(readdirSync(join(out, 'parity')), []);
+  }
+  const boundBaseline = join(root, 'bound reference sweep');
+  const badReferenceCapture = run(boundBaseline, binding);
+  assert.equal(badReferenceCapture.status, 0, badReferenceCapture.output);
+  const nativeReference = compare(boundBaseline);
+  assert.notEqual(nativeReference.status, 0, nativeReference.output);
+  assert.match(nativeReference.output, /refill:.*reference.*E1 stream binding/i);
+  const candidateLog = join(candidate, 'parity', 'refill.log');
+  const originalLog = readFileSync(candidateLog, 'utf8');
+  writeFileSync(candidateLog, originalLog + '\nE1 stream binding: calls=2 bytes=64\n');
+  const duplicate = compare();
+  assert.notEqual(duplicate.status, 0, duplicate.output);
+  assert.match(duplicate.output, /Expected one E1 stream binding completion report/);
+  const invalidResume = run(candidate, binding);
+  assert.notEqual(invalidResume.status, 0, invalidResume.output);
+  assert.match(invalidResume.output, /Expected one E1 stream binding completion report/);
+  writeFileSync(candidateLog, originalLog);
+  const referenceLog = join(baseline, 'parity', 'refill.log');
+  const receipt = readFileSync(referenceLog, 'utf8');
+  writeFileSync(referenceLog, receipt.replace(/^replay pcm v1: .*\r?\n?/m, ''));
+  const noPcm = compare();
+  assert.notEqual(noPcm.status, 0, noPcm.output);
+  assert.match(noPcm.output, /Missing PCM receipt/);
 });

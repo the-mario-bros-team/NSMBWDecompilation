@@ -23,6 +23,7 @@
 # as above for -Frames fields (a --frames among the args wins). `env:NAME=VALUE` among the args sets an environment variable for that
 # run only (e.g. env:NSMBW_POWER_UP=4). Logs are <Out>\<name>.log; summary.txt as for courses.
 # -CaptureParity writes <Out>\parity\<case>.log and <case>.wav after a successful run.
+# Add -CaptureTitleSaveParity to hash the E1 title files before and after each local case.
 # Completed pairs resume only with matching inputs and setup. Use separate -Out folders for each configuration.
 # -MapState supplies one common map checkpoint to both runs. A capture generates <Out>\parity-map.state by default.
 # Add -RenderedParity for EFB pixels and renderer identity. -Renderer supplies a default that scene arguments can override.
@@ -35,6 +36,7 @@
 # -NativeAxCubicSrc enables the native AX cubic source converter for each case.
 # -AxRemoteDspCoefficients supplies the Wii Remote AX coefficient image for each case.
 # -AxMainDspCoefficients supplies the main AX polyphase coefficient image for each case.
+# -E1StreamBinding and -E1StreamCase apply one verified stream binding to one seeded parity scene.
 param(
     [Parameter(Mandatory)][string]$Game,
     [Parameter(Mandatory)][string]$Seed,
@@ -51,10 +53,13 @@ param(
     [switch]$NativeAxCubicSrc,
     [string]$AxRemoteDspCoefficients = '',
     [string]$AxMainDspCoefficients = '',
+    [string]$E1StreamBinding = '',
+    [string]$E1StreamCase = '',
     [string]$Scenes = '',
     [string]$MapState = '',
     [int]$Frames = 1110,
     [switch]$CaptureParity,
+    [switch]$CaptureTitleSaveParity,
     [switch]$RenderedParity,
     [ValidateSet('auto', 'automatic', 'vulkan', 'vk', 'd3d12', 'dx12', 'd3d11', 'dx11')][string]$Renderer,
     [ValidateRange(1, 2147483647)][int]$HashEvery = 100,
@@ -62,6 +67,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if ($RenderedParity -and -not $CaptureParity) { throw '-RenderedParity requires -CaptureParity.' }
+if (($E1StreamBinding -or $E1StreamCase) -and
+    (-not $CaptureParity -or -not $Scenes -or -not $E1StreamBinding -or $E1StreamCase -cnotmatch '^[a-z0-9][a-z0-9._-]*$')) {
+    throw '-E1StreamBinding and -E1StreamCase require -CaptureParity, -Scenes and one named scene.'
+}
+if ($CaptureTitleSaveParity -and -not $CaptureParity) { throw '-CaptureTitleSaveParity requires -CaptureParity.' }
 . (Join-Path $PSScriptRoot 'replay-parity.ps1')
 $repo = Split-Path $PSScriptRoot -Parent
 if (-not $Exe) { $Exe = Join-Path $repo 'target\quick\nsmbw-port.exe' }
@@ -89,6 +99,13 @@ function Resolve-AxCoefficientImage($path, $flag) {
 }
 $AxRemoteDspCoefficients = Resolve-AxCoefficientImage $AxRemoteDspCoefficients '-AxRemoteDspCoefficients'
 $AxMainDspCoefficients = Resolve-AxCoefficientImage $AxMainDspCoefficients '-AxMainDspCoefficients'
+$e1StreamInput = $null
+if ($E1StreamBinding) {
+    $E1StreamBinding = (Resolve-Path -LiteralPath $E1StreamBinding).ProviderPath
+    $bindingLines = @(& $Exe --inspect-e1-stream-binding $E1StreamBinding)
+    if ($LASTEXITCODE -ne 0) { throw "Could not inspect E1 stream binding '$E1StreamBinding'." }
+    $e1StreamInput = Read-E1StreamBindingInput $bindingLines $E1StreamBinding
+}
 if ($MapState) { $MapState = (Resolve-Path -LiteralPath $MapState).ProviderPath }
 $press = Join-Path $repo 'scripts\to-map.press'
 $Out = [IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)).FullName
@@ -114,20 +131,31 @@ function Get-SweepFileDigest($path, [switch]$Refresh) {
     return $fileDigests[$resolved]
 }
 
-function Get-SweepTreeDigest($root, [switch]$Recurse, [switch]$Refresh) {
+function Get-SweepTreeDigest($root, [switch]$Recurse, [switch]$Refresh, [switch]$FilesOnly, [switch]$RejectLinks) {
+    if ($FilesOnly -or $RejectLinks) {
+        if (-not (Test-Path -LiteralPath $root)) { return Get-ReplayDigest @() }
+        $directory = Get-Item -LiteralPath $root -Force
+        if (-not $directory.PSIsContainer -or ($directory.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Title save root must be a directory without a link: '$root'."
+        }
+    }
     $paths = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-    $prefix = $root.TrimEnd([char[]]@('/', '\')) + [IO.Path]::DirectorySeparatorChar
-    $directories = [Collections.Generic.Stack[string]]::new()
-    $directories.Push($root)
+    $directories = [Collections.Generic.Stack[hashtable]]::new()
+    $directories.Push(@{ Path = $root; Relative = '' })
     while ($directories.Count) {
-        foreach ($item in (Get-ChildItem -LiteralPath ($directories.Pop()) -Force:$Recurse)) {
+        $parent = $directories.Pop()
+        foreach ($item in (Get-ChildItem -LiteralPath $parent.Path -Force:$Recurse)) {
+            $relative = if ($parent.Relative) { "$($parent.Relative)/$($item.Name)" } else { $item.Name }
+            if (($FilesOnly -or $RejectLinks) -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw "Cannot fingerprint a title save with a link: '$($item.FullName)'."
+            }
             if ($Recurse -and $item.PSIsContainer) {
                 if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
                     throw "Cannot fingerprint an extracted disc with a directory link: '$($item.FullName)'."
                 }
-                $directories.Push($item.FullName)
+                $directories.Push(@{ Path = $item.FullName; Relative = $relative })
             }
-            $relative = $item.FullName.Substring($prefix.Length).Replace('\', '/')
+            if ($FilesOnly -and $item.PSIsContainer) { continue }
             $paths[$relative] = if ($item.PSIsContainer) { 'directory' } else { Get-SweepFileDigest $item.FullName -Refresh:$Refresh }
         }
     }
@@ -135,6 +163,32 @@ function Get-SweepTreeDigest($root, [switch]$Recurse, [switch]$Refresh) {
     [Array]::Sort($names, [StringComparer]::Ordinal)
     $records = @(foreach ($name in $names) { @($name, $paths[$name]) -join "`n" })
     return Get-ReplayDigest $records
+}
+
+function Get-SweepSeedDigest($root = $Seed, [switch]$Refresh) {
+    return Get-SweepTreeDigest $root -Recurse:$CaptureTitleSaveParity -Refresh:$Refresh -RejectLinks:$CaptureTitleSaveParity
+}
+
+function Get-MapTitleSaveDigest($checkpoint, $titleSeed) {
+    $stamp = "$checkpoint.inputs"
+    $hasStamp = Test-Path -LiteralPath $stamp -PathType Leaf
+    $record = if ($hasStamp) {
+        ([string](Get-Content -LiteralPath $stamp -Raw)).Trim()
+    } else { '' }
+    $sealed = $record -cmatch '^title-save-at-checkpoint-v1 [0-9a-f]{64} ([0-9a-f]{64}) ([0-9a-f]{64})$'
+    if (-not $sealed -and -not (Test-Path -LiteralPath $titleSeed) -and
+        (-not $hasStamp -or $record -cmatch '^[0-9a-f]{64} [0-9a-f]{64}$')) { return '' }
+    if (-not $sealed -or -not (Test-Path -LiteralPath $titleSeed -PathType Container)) {
+        throw "Map checkpoint title save bundle is incomplete for '$checkpoint'."
+    }
+    $savedStateDigest, $savedTitleDigest = $Matches[1], $Matches[2]
+    if ((Get-SweepFileDigest $checkpoint -Refresh) -cne $savedStateDigest) {
+        throw "Map checkpoint bytes differ from the title save stamp for '$checkpoint'."
+    }
+    if ((Get-SweepSeedDigest $titleSeed -Refresh) -cne $savedTitleDigest) {
+        throw "Map checkpoint title save bundle differs from its saved inputs for '$checkpoint'."
+    }
+    return $savedTitleDigest
 }
 
 function Get-SweepDiscDigest($path) {
@@ -167,7 +221,7 @@ function Get-GuestEnvironmentDigest {
     return Get-ReplayDigest $ordered
 }
 
-function Get-CaseInputDigest($argv, $sceneEnvironment) {
+function Get-CaseInputDigest($argv, $sceneEnvironment, $caseSeed) {
     $timeline = @(for ($index = 0; $index -lt $argv.Count; $index++) {
         $option = $argv[$index]
         $option
@@ -179,7 +233,7 @@ function Get-CaseInputDigest($argv, $sceneEnvironment) {
         }
     })
     return Get-ReplayDigest ([ordered]@{
-        seed = Get-SweepTreeDigest $Seed -Refresh
+        seed = Get-SweepSeedDigest $caseSeed -Refresh
         arguments = $timeline
         environment = Get-GuestEnvironmentDigest
         sceneEnvironment = @($sceneEnvironment)
@@ -208,10 +262,16 @@ function Assert-SeparateStatePaths($argv) {
     }
 }
 
-function New-Saves($dir) {
-    $save = Join-Path $dir 'saves\nand\title\00010000\534d4e45\data'
+function Get-TitleSaveDirectory($dir) {
+    return Join-Path $dir 'saves\nand\title\00010000\534d4e45\data'
+}
+
+function New-Saves($dir, $seedRoot = $Seed) {
+    $save = Get-TitleSaveDirectory $dir
     [IO.Directory]::CreateDirectory($save) | Out-Null
-    Get-ChildItem -LiteralPath $Seed | ForEach-Object { Copy-Item -LiteralPath $_.FullName $save }
+    Get-ChildItem -LiteralPath $seedRoot -Force:$CaptureTitleSaveParity | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName $save -Recurse:$CaptureTitleSaveParity -Force:$CaptureTitleSaveParity
+    }
 }
 function Start-Port($dir, $argv, $log) {
     # ProcessStartInfo.Arguments takes a Windows command line. Encode each word.
@@ -256,8 +316,10 @@ function Remove-RunDirectory($dir) {
 }
 if ($SetFile) { $Set = (Get-Content -LiteralPath $SetFile -Raw).Trim() }
 $state = if ($MapState) { $MapState } else { Join-Path $Out $(if ($CaptureParity) { 'parity-map.state' } else { 'map.state' }) }
+$mapTitleSeed = "$state.title-save"
+$mapTitleDigest = if ($CaptureTitleSaveParity) { Get-MapTitleSaveDigest $state $mapTitleSeed }
 if ($CaptureParity) {
-    $seedDigest = Get-SweepTreeDigest $Seed
+    $seedDigest = Get-SweepSeedDigest
     $exeDigest = Get-SweepFileDigest $Exe
     $setup = [ordered]@{
         exe = $exeDigest
@@ -276,14 +338,23 @@ if ($CaptureParity) {
     if ($AxMainDspCoefficients) {
         $setup['axMainDspCoefficients'] = Get-SweepFileDigest $AxMainDspCoefficients
     }
+    if ($CaptureTitleSaveParity) { $setup['captureTitleSaveParity'] = $true }
+    if ($e1StreamInput) {
+        $setup['e1StreamBinding'] = @($E1StreamCase, $e1StreamInput.Digest, $e1StreamInput.Calls, $e1StreamInput.Bytes)
+    }
     $setupDigest = Get-ReplayDigest $setup
     if (-not $MapState) {
         $stamp = "$state.inputs"
         $bootstrapDisc = Get-SweepDiscDigest $Game
         $bootstrap = Get-ReplayDigest @('map-6090', $bootstrapDisc, $seedDigest, (Get-SweepFileDigest $press), $exeDigest, (Get-GuestEnvironmentDigest))
         if (Test-Path -LiteralPath $state) {
+            if ($CaptureTitleSaveParity -and -not $mapTitleDigest) {
+                throw 'Map checkpoint title save bundle is missing. Use a fresh -Out or supply a common -MapState.'
+            }
+            $expectedStamp = "$bootstrap $(Get-SweepFileDigest $state)"
+            if ($mapTitleDigest) { $expectedStamp = "title-save-at-checkpoint-v1 $expectedStamp $mapTitleDigest" }
             if (-not (Test-Path -LiteralPath $stamp) -or
-                (Get-Content -LiteralPath $stamp -Raw).Trim() -cne "$bootstrap $(Get-SweepFileDigest $state)") {
+                (Get-Content -LiteralPath $stamp -Raw).Trim() -cne $expectedStamp) {
                 throw "Map checkpoint inputs differ or are incomplete. Use a fresh -Out or supply a common -MapState."
             }
         } elseif (Test-Path -LiteralPath $stamp) {
@@ -302,15 +373,31 @@ if (-not $MapState -and -not (Test-Path -LiteralPath $state)) {
     New-Saves $dir
     Remove-Item Env:NSMBW_RUST_BODIES -ErrorAction SilentlyContinue
     if ($CaptureParity) { Remove-Item Env:NSMBW_RUST_MEMCPY -ErrorAction SilentlyContinue }
-    Start-Port $dir @('--game', $Game, '--interpreter', '--headless', '--unpaced', '--no-audio', '--press-file', $press, '--save-state', "6090:$bootstrapState", '--frames', '6091') $stateLog
+    $bootstrapArgs = @('--game', $Game, '--interpreter', '--headless', '--unpaced', '--no-audio', '--press-file', $press, '--save-state', "6090:$bootstrapState", '--frames', '6091')
+    if ($CaptureTitleSaveParity) { $bootstrapArgs += '--stop-on-save-state' }
+    Start-Port $dir $bootstrapArgs $stateLog
     if (-not (Test-Path -LiteralPath $bootstrapState)) { throw "No map state. See '$stateLog'." }
     if ($CaptureParity) {
         if ((Get-SweepDiscDigest $Game) -cne $bootstrapDisc) {
             throw 'Extracted disc changed while creating the map checkpoint.'
         }
+        if ($CaptureTitleSaveParity -and (Get-SweepSeedDigest -Refresh) -cne $seedDigest) {
+            throw 'Seed title save files changed while creating the map checkpoint.'
+        }
         $stateDigest = Get-SweepFileDigest $bootstrapState
+        $stateStamp = "$bootstrap $stateDigest"
+        if ($CaptureTitleSaveParity) {
+            $bootstrapTitle = Get-TitleSaveDirectory $dir
+            [IO.Directory]::CreateDirectory($bootstrapTitle) | Out-Null
+            $mapTitleDigest = Get-SweepSeedDigest $bootstrapTitle -Refresh
+            Copy-Item -LiteralPath $bootstrapTitle -Destination $mapTitleSeed -Force -Recurse
+            if ((Get-SweepSeedDigest $mapTitleSeed -Refresh) -cne $mapTitleDigest) {
+                throw 'Map checkpoint title save files differ after staging.'
+            }
+            $stateStamp = "title-save-at-checkpoint-v1 $stateStamp $mapTitleDigest"
+        }
         [IO.File]::Move($bootstrapState, $state)
-        Set-Content -LiteralPath $stamp -Value "$bootstrap $stateDigest" -Encoding ascii
+        Set-Content -LiteralPath $stamp -Value $stateStamp -Encoding ascii
         Remove-RunDirectory $dir
     }
 }
@@ -361,11 +448,38 @@ function Test-RunComplete($name, $inputDigest) {
     }
     $pcm = Assert-ParityCapture $log $wav
     Assert-ReplayPcmReceipt $log $pcm $true
+    if ($e1StreamInput) {
+        Assert-E1StreamCapture $log $(if ($name -ceq $E1StreamCase) { $e1StreamInput })
+    }
+    if ($CaptureTitleSaveParity) { $null = Read-ReplayTitleSaveReceipt $log $true }
     return $true
 }
+function Get-CaseSeed($argv) {
+    if ($mapTitleDigest) {
+        $loadIndex = [Array]::LastIndexOf($argv, '--load-state') + 1
+        if ($loadIndex -gt 0 -and $loadIndex -lt $argv.Count -and
+            (Resolve-Path -LiteralPath $argv[$loadIndex]).ProviderPath -eq $state) {
+            return $mapTitleSeed
+        }
+    }
+    return $Seed
+}
 function Invoke-SweepCase($name, $argv, $sceneEnvironment = @()) {
+    if ($CaptureParity -and '--e1-stream-binding' -in $argv) {
+        throw 'For a parity capture, use -E1StreamBinding and -E1StreamCase instead of an inline --e1-stream-binding.'
+    }
+    $bindingForCase = if ($e1StreamInput -and $name -ceq $E1StreamCase) {
+        if (@($argv -ceq '--load-state').Count -ne 1) {
+            throw "E1 stream binding scene '$name' requires exactly one --load-state."
+        }
+        $e1StreamInput
+    }
     $caseArguments = @($argv)
-    $inputDigest = if ($CaptureParity) { Get-CaseInputDigest $caseArguments $sceneEnvironment }
+    if ($CaptureTitleSaveParity -and ('--host' -in $caseArguments -or '--join' -in $caseArguments)) {
+        throw 'Title save parity requires a local case.'
+    }
+    $caseSeed = Get-CaseSeed $caseArguments
+    $inputDigest = if ($CaptureParity) { Get-CaseInputDigest $caseArguments $sceneEnvironment $caseSeed }
     if (Test-RunComplete $name $inputDigest) { return }
     $dir = Join-Path $Out "run-$name"
     $log = Join-Path $Out "$name.log"
@@ -376,6 +490,7 @@ function Invoke-SweepCase($name, $argv, $sceneEnvironment = @()) {
     if ($NativeAxCubicSrc) { $argv += '--native-ax-cubic-src' }
     if ($AxRemoteDspCoefficients) { $argv += @('--ax-remote-dsp-coefficients', $AxRemoteDspCoefficients) }
     if ($AxMainDspCoefficients) { $argv += @('--ax-main-dsp-coefficients', $AxMainDspCoefficients) }
+    if ($bindingForCase) { $argv += @('--e1-stream-binding', $E1StreamBinding) }
     if ($CaptureParity) {
         Assert-SeparateStatePaths $caseArguments
         $dir += '-' + [guid]::NewGuid().ToString('N')
@@ -390,12 +505,20 @@ function Invoke-SweepCase($name, $argv, $sceneEnvironment = @()) {
     } else {
         Remove-RunDirectory $dir
     }
-    New-Saves $dir
+    New-Saves $dir $caseSeed
+    if ($CaptureTitleSaveParity) {
+        $titleSave = Get-TitleSaveDirectory $dir
+        if ($caseSeed -eq $mapTitleSeed -and (Get-SweepSeedDigest $titleSave -Refresh) -cne $mapTitleDigest) {
+            throw "Map checkpoint title save files differ before '$name'."
+        }
+        $initialTitleSave = Get-SweepTreeDigest $titleSave -Recurse -Refresh -FilesOnly
+    }
     Start-Port $dir $argv $log
     Get-Content -LiteralPath "$log.err" | Add-Content -LiteralPath $log
     if ($CaptureParity) {
         $pcm = Assert-ParityCapture $log $wav
-        if ((Get-CaseInputDigest $caseArguments $sceneEnvironment) -cne $inputDigest) {
+        if ($e1StreamInput) { Assert-E1StreamCapture $log $bindingForCase }
+        if ((Get-CaseInputDigest $caseArguments $sceneEnvironment $caseSeed) -cne $inputDigest) {
             throw "Replay inputs changed while capturing '$name'."
         }
         if ($SdkHooks -and (Get-SweepFileDigest $SdkHooks -Refresh) -cne $setup['sdkHooks']) {
@@ -409,8 +532,12 @@ function Invoke-SweepCase($name, $argv, $sceneEnvironment = @()) {
             (Get-SweepFileDigest $AxMainDspCoefficients -Refresh) -cne $setup['axMainDspCoefficients']) {
             throw "The main AX coefficient image changed while capturing '$name'."
         }
-        if ((Read-ReplayProof $log) -or (Read-ReplayPcmReceipt $log)) {
+        if ((Read-ReplayProof $log) -or (Read-ReplayPcmReceipt $log) -or (Read-ReplayTitleSaveReceipt $log)) {
             throw "Port output already contains replay proof markers in '$log'."
+        }
+        if ($CaptureTitleSaveParity) {
+            $finalTitleSave = Get-SweepTreeDigest $titleSave -Recurse -Refresh -FilesOnly
+            Add-Content -LiteralPath $log -Value "replay title save v1: initial=$initialTitleSave final=$finalTitleSave"
         }
         Add-Content -LiteralPath $log -Value @(
             "replay inputs v1: $inputDigest",
@@ -439,6 +566,7 @@ function Invoke-SweepCase($name, $argv, $sceneEnvironment = @()) {
     "{0}: {1}" -f $name, $tot
 }
 if ($Scenes) {
+    $foundE1StreamCase = $false
     foreach ($line in Get-Content -LiteralPath $Scenes) {
         $words = @(foreach ($token in [regex]::Matches($line, '#.*$|(?:[^\s"#]+|"[^"]*")+')) {
             if ($token.Value.StartsWith('#')) { break }
@@ -447,6 +575,10 @@ if ($Scenes) {
         if (-not $words.Count) { continue }
         if ($words.Count -lt 2) { throw "Expected a name and kind on scene line '$line'." }
         $name, $kind, $rest = $words[0], $words[1], @($words | Select-Object -Skip 2)
+        if ($e1StreamInput -and $name -ceq $E1StreamCase) {
+            if ($foundE1StreamCase) { throw "Duplicate E1 stream binding scene '$name'." }
+            $foundE1StreamCase = $true
+        }
         $envs = @($rest | Where-Object { $_ -like 'env:*' })
         $args2 = @(foreach ($word in $rest) {
             if ($word -like 'env:*') { continue }
@@ -471,6 +603,9 @@ if ($Scenes) {
         } finally {
             foreach ($k in $previous.Keys) { [Environment]::SetEnvironmentVariable($k, $previous[$k]) }
         }
+    }
+    if ($e1StreamInput -and -not $foundE1StreamCase) {
+        throw "E1 stream binding scene '$E1StreamCase' is absent from -Scenes."
     }
     return
 }
