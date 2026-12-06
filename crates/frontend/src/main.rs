@@ -11,6 +11,8 @@ mod click;
 // The processor check before main (Windows x86-64 only).
 #[cfg(all(windows, target_arch = "x86_64"))]
 mod cpu_guard;
+mod e1_stream_binding;
+mod efb_hash;
 mod emu;
 mod gameplay;
 mod gamefiles;
@@ -32,8 +34,10 @@ mod win;
 // Online multiplayer and finding rooms: shared with the Android app.
 use netplay::{lan, net};
 
+use std::num::NonZeroU64;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 
 const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game <folder>] [--frames <n>] [--screenshot <file.png>]
                    [--fps <30|60|90|120|144|165|180|240|300|360|400|unlocked>] [--vsync | --no-vsync] [--fullscreen] [--scale <n|native>] [--unpaced]
@@ -75,6 +79,8 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
   --load-state <file>  start from a saved state (frame numbers carry on from it)
   --hash-every <n>   print a hash of guest RAM every n game frames
   --hash-gx          with --hash-every: also print a running digest of the GX output (what the renderer gets)
+  --hash-efb         with --headless and nonzero --hash-every: render at 1x without guest feedback and hash
+                     EFB color, EFB depth and the selected XFB after each sampled field
   --dump-ram <f>:<file>  write MEM1 then MEM2 to a file at the start of game frame f (repeatable)
   --view-player <n>  the main window shows player n (default 1; online: your own); other local players get their own windows
   --view-zoom <z>    with --view-player: show 1/z of the camera around the player (for testing)
@@ -87,10 +93,22 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
   --wav <file>       also write the sound the game plays (16-bit stereo, 32 kHz) to a WAV file
   --no-audio         no sound output (unpaced runs never play sound)
   --interpreter      do not run recompiled code (crates/game-recomp), only the interpreter
+  --sdk-hooks <file> register Wii SDK replacements by address for an interpreted local run
+  --native-ax-pcm16 use native AX for eligible PCM16 voices with linear or no SRC and report coverage
+  --native-ax-adpcm use native AX for eligible ADPCM voices with linear or no SRC and report coverage
+  --native-ax-pcm8  use native AX for eligible PCM8 voices with linear or no SRC and report coverage
+  --native-ax-cubic-src  use native AX for eligible voices with cubic source conversion and report coverage
+  --native-ax-direct-src2  read eligible AX voices directly when SRC is disabled and report coverage
+  --native-ax-fixed-src1  use fixed-point linear SRC for eligible AX voices and report coverage
+  --ax-main-dsp-coefficients <file>  use a 4096-byte DSP image for main AX polyphase SRC
+  --ax-remote-dsp-coefficients <file>  use a 4096-byte DSP coefficient image for eligible Wii Remote voices
+  --e1-stream-binding <file.toml>  queue a verified BRSTM ring copy in a local seeded interpreter run
   --wide <w:h>       headless: draw the game's view that wide, as Ultrawide in a window of that shape does (lockstep checks)
-  --headless         with --frames: no window or renderer (for checks such as --hash-every): runs the same
-                     fields as a windowed run, without input from the host or anything the renderer sends back
+  --headless         with --frames: no window or host input. Only --hash-efb initializes a renderer;
+                     the guest receives no renderer feedback in either mode.
   --code-profile <file>  at exit, write every guest address a decoded block started at (input for ppc-recomp)
+  --gx-trace <file> <first>:<count> <pc,pc,...>  record raw FIFO bursts and selected hex PCs in interpreter runs
+  --gx-trace-ram <pc>:rN:<offset>:<bytes>  capture guest RAM at a watched GX PC (decimal offset and length, repeatable)
   --settings-buttons the game menus' Settings buttons in a scripted (--press) or headless run too
   --gameplay-options with --headless: settings.toml's Gameplay options, as a window has them (else all off);
                      with --press or --headless: player 1's character pick too (otherwise a player's game only)
@@ -128,6 +146,7 @@ struct Args {
     load_state: Option<PathBuf>,
     hash_every: u64,
     hash_gx: bool,
+    efb_hash_interval: Option<NonZeroU64>,
     no_feedback: bool,
     net: net::Mode,
     dump_ram: Vec<(u64, PathBuf)>,
@@ -137,7 +156,18 @@ struct Args {
     wav: Option<PathBuf>,
     no_audio: bool,
     code_profile: Option<PathBuf>,
+    gx_trace: Option<emu::GxTraceOptions>,
     interpreter: bool,
+    sdk_hooks: Option<PathBuf>,
+    native_ax_pcm16: bool,
+    native_ax_adpcm: bool,
+    native_ax_pcm8: bool,
+    native_ax_cubic_src: bool,
+    native_ax_direct_src2: bool,
+    native_ax_fixed_src1: bool,
+    ax_main_dsp_coefficients: Option<PathBuf>,
+    ax_remote_dsp_coefficients: Option<PathBuf>,
+    e1_stream_binding: Option<PathBuf>,
     headless: bool,
     wide: Option<f32>,
     course: Option<emu::Course>,
@@ -166,8 +196,62 @@ fn number<T: std::str::FromStr>(it: &mut impl Iterator<Item = String>, flag: &st
 
 fn parse_args() -> Result<Args, String> {
     let settings = settings::Settings::load(Path::new(settings::FILE));
-    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, gx_inline: false, watch_player: false, save_states: Vec::new(), load_state: None, hash_every: 0, hash_gx: false, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, interpreter: false, headless: false, wide: None, course: None };
-    let mut it = std::env::args().skip(1);
+    parse_args_from(std::env::args().skip(1), settings)
+}
+
+fn parse_gx_pc(pc: &str) -> Option<u32> {
+    u32::from_str_radix(pc.strip_prefix("0x").unwrap_or(pc), 16)
+        .ok()
+        .filter(|pc| pc & 3 == 0)
+}
+
+fn parse_gx_trace(path: PathBuf, fields: &str, pcs: &str) -> Result<emu::GxTraceOptions, String> {
+    let bad_fields = || "--gx-trace needs <first>:<count> with a positive field count".to_string();
+    let (first, count) = fields.split_once(':').ok_or_else(bad_fields)?;
+    let first: u64 = first.parse().map_err(|_| bad_fields())?;
+    let count: u64 = count.parse().map_err(|_| bad_fields())?;
+    let end = first
+        .checked_add(count)
+        .filter(|&end| end > first)
+        .ok_or_else(bad_fields)?;
+    let pcs = pcs
+        .split(',')
+        .map(|pc| {
+            parse_gx_pc(pc).ok_or_else(|| format!("--gx-trace: invalid aligned hex PC '{pc}'"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(emu::GxTraceOptions {
+        path,
+        fields: first..end,
+        pcs,
+        ram_watches: Vec::new(),
+    })
+}
+
+fn parse_gx_ram_watch(spec: &str) -> Result<hle_os::GxRamWatch, String> {
+    let bad_watch =
+        || format!("--gx-trace-ram '{spec}': expected hex-PC:r0-r31:signed-offset:1-65535-bytes");
+    let parts: Vec<_> = spec.split(':').collect();
+    let [pc, register, offset, size] = parts[..] else {
+        return Err(bad_watch());
+    };
+    let pc = parse_gx_pc(pc).ok_or_else(bad_watch)?;
+    let register = register
+        .strip_prefix('r')
+        .and_then(|n| n.parse().ok())
+        .ok_or_else(bad_watch)?;
+    let offset = offset.parse().map_err(|_| bad_watch())?;
+    let size = size.parse().map_err(|_| bad_watch())?;
+    hle_os::GxRamWatch::new(pc, register, offset, size).ok_or_else(bad_watch)
+}
+
+fn parse_args_from(
+    mut it: impl Iterator<Item = String>,
+    settings: settings::Settings,
+) -> Result<Args, String> {
+    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, gx_inline: false, watch_player: false, save_states: Vec::new(), load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
+    let mut hash_efb = false;
+    let mut gx_ram_watches = Vec::new();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--check" => args.check = true,
@@ -206,6 +290,33 @@ fn parse_args() -> Result<Args, String> {
             "--wav" => args.wav = Some(it.next().ok_or("--wav needs a file")?.into()),
             "--no-audio" => args.no_audio = true,
             "--interpreter" => args.interpreter = true,
+            "--sdk-hooks" => args.sdk_hooks = Some(it.next().ok_or("--sdk-hooks needs a file")?.into()),
+            "--native-ax-pcm16" => args.native_ax_pcm16 = true,
+            "--native-ax-adpcm" => args.native_ax_adpcm = true,
+            "--native-ax-pcm8" => args.native_ax_pcm8 = true,
+            "--native-ax-cubic-src" => args.native_ax_cubic_src = true,
+            "--native-ax-direct-src2" => args.native_ax_direct_src2 = true,
+            "--native-ax-fixed-src1" => args.native_ax_fixed_src1 = true,
+            "--ax-main-dsp-coefficients" => {
+                args.ax_main_dsp_coefficients = Some(
+                    it.next()
+                        .ok_or("--ax-main-dsp-coefficients needs a file")?
+                        .into(),
+                );
+            }
+            "--ax-remote-dsp-coefficients" => {
+                args.ax_remote_dsp_coefficients = Some(
+                    it.next()
+                        .ok_or("--ax-remote-dsp-coefficients needs a file")?
+                        .into(),
+                );
+            }
+            "--e1-stream-binding" => {
+                let path = it.next().ok_or("--e1-stream-binding needs a file")?;
+                if args.e1_stream_binding.replace(path.into()).is_some() {
+                    return Err("--e1-stream-binding accepts one binding per run".into());
+                }
+            }
             "--wide" => {
                 let v = it.next().ok_or("--wide needs <w:h>")?;
                 let ratio = match v.split_once(':') {
@@ -218,6 +329,16 @@ fn parse_args() -> Result<Args, String> {
             "--gameplay-options" => args.gameplay_options = true,
             "--headless" => args.headless = true,
             "--code-profile" => args.code_profile = Some(it.next().ok_or("--code-profile needs a file")?.into()),
+            "--gx-trace" => {
+                let path = it.next().ok_or("--gx-trace needs an output file")?.into();
+                let fields = it.next().ok_or("--gx-trace needs <first>:<count>")?;
+                let pcs = it.next().ok_or("--gx-trace needs comma-separated hex PCs")?;
+                args.gx_trace = Some(parse_gx_trace(path, &fields, &pcs)?);
+            }
+            "--gx-trace-ram" => {
+                let spec = it.next().ok_or("--gx-trace-ram needs <pc>:rN:<offset>:<bytes>")?;
+                gx_ram_watches.push(parse_gx_ram_watch(&spec)?);
+            }
             "--click" => {
                 let v = it.next().ok_or("--click needs <frame>:<x>:<y>")?;
                 let n: Vec<&str> = v.split(':').collect();
@@ -254,6 +375,7 @@ fn parse_args() -> Result<Args, String> {
             "--load-state" => args.load_state = Some(it.next().ok_or("--load-state needs a file")?.into()),
             "--hash-every" => args.hash_every = number(&mut it, "--hash-every")?,
             "--hash-gx" => args.hash_gx = true,
+            "--hash-efb" => hash_efb = true,
             "--no-feedback" => args.no_feedback = true,
             "--host" => {
                 let wait_join = match &args.net {
@@ -287,7 +409,137 @@ fn parse_args() -> Result<Args, String> {
     if args.headless && (args.frames.is_none() || args.screenshot.is_some() || !args.shots.is_empty()) {
         return Err("--headless needs --frames, and draws no screenshots".into());
     }
+    if hash_efb {
+        if !args.headless || args.check || args.boot || args.replay.is_some() {
+            return Err("--hash-efb requires headless game mode (--headless --frames)".into());
+        }
+        args.efb_hash_interval = Some(
+            NonZeroU64::new(args.hash_every).ok_or("--hash-efb requires a nonzero --hash-every")?,
+        );
+    }
+    if args.sdk_hooks.is_some()
+        && (args.check || args.boot || args.replay.is_some() || !matches!(args.net, net::Mode::Off))
+    {
+        return Err("--sdk-hooks only applies to local game runs".into());
+    }
+    if args.native_ax_pcm16 && (args.check || args.boot || args.replay.is_some()) {
+        return Err("--native-ax-pcm16 applies to game runs".into());
+    }
+    if args.native_ax_adpcm && (args.check || args.boot || args.replay.is_some()) {
+        return Err("--native-ax-adpcm applies to game runs".into());
+    }
+    if args.native_ax_pcm8 && (args.check || args.boot || args.replay.is_some()) {
+        return Err("--native-ax-pcm8 applies to game runs".into());
+    }
+    if args.native_ax_cubic_src && (args.check || args.boot || args.replay.is_some()) {
+        return Err("--native-ax-cubic-src applies to game runs".into());
+    }
+    if args.native_ax_direct_src2 && (args.check || args.boot || args.replay.is_some()) {
+        return Err("--native-ax-direct-src2 applies to game runs".into());
+    }
+    if args.native_ax_fixed_src1 && (args.check || args.boot || args.replay.is_some()) {
+        return Err("--native-ax-fixed-src1 applies to game runs".into());
+    }
+    if args.check || args.boot || args.replay.is_some() || !matches!(args.net, net::Mode::Off) {
+        if args.ax_main_dsp_coefficients.is_some() {
+            return Err("--ax-main-dsp-coefficients only applies to local game runs".into());
+        }
+        if args.ax_remote_dsp_coefficients.is_some() {
+            return Err("--ax-remote-dsp-coefficients only applies to local game runs".into());
+        }
+    }
+    if args.e1_stream_binding.is_some() {
+        if args.check || args.boot || args.replay.is_some() || !matches!(args.net, net::Mode::Off)
+            || args.load_state.is_none()
+        {
+            return Err("--e1-stream-binding requires a local game run with --load-state".into());
+        }
+        args.interpreter = true;
+    }
+    if args.gx_trace.is_some() {
+        if args.check || args.boot || args.replay.is_some() {
+            return Err("--gx-trace applies to game runs".into());
+        }
+        if !args.interpreter && args.sdk_hooks.is_none() {
+            return Err("--gx-trace needs --interpreter or --sdk-hooks".into());
+        }
+    }
+    if !gx_ram_watches.is_empty() {
+        let trace = args.gx_trace.as_mut().ok_or("--gx-trace-ram needs --gx-trace")?;
+        if gx_ram_watches.iter().any(|watch| !trace.pcs.contains(&watch.pc())) {
+            return Err("--gx-trace-ram PC must appear in the --gx-trace PC list".into());
+        }
+        trace.ram_watches = gx_ram_watches;
+    }
     Ok(args)
+}
+
+fn sdk_hook_header(text: &str) -> Result<(Option<game_version::Version>, &str), String> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let mut offset = 0;
+    for line in text.split_inclusive('\n') {
+        offset += line.len();
+        let row = line.split_once('#').map_or(line, |(row, _)| row);
+        let mut words = row.split_whitespace();
+        match words.next() {
+            None => continue,
+            Some("disc-version") => {
+                let version = words.next().and_then(game_version::Version::from_name);
+                if let (Some(version), None) = (version, words.next()) {
+                    return Ok((Some(version), &text[offset..]));
+                }
+                return Err("expected a disc version such as 'disc-version E1'".into());
+            }
+            Some(_) => break,
+        }
+    }
+    Ok((None, text))
+}
+
+fn check_sdk_disc(wanted: game_version::Version, boot: &[u8]) -> Result<(), String> {
+    match game_version::Version::from_boot_bin(boot) {
+        Some(actual) if actual == wanted => Ok(()),
+        Some(actual) => Err(format!(
+            "requires disc version {}, found {}",
+            wanted.name(),
+            actual.name()
+        )),
+        None => Err(format!(
+            "requires disc version {}, found an unrecognized disc header",
+            wanted.name()
+        )),
+    }
+}
+
+fn read_sdk_hooks(path: &Path, game: &Path) -> Result<Arc<native_hooks::sdk::HookMap>, String> {
+    let error = |message| format!("--sdk-hooks {}: {message}", path.display());
+    let text = std::fs::read_to_string(path).map_err(|err| error(err.to_string()))?;
+    let (version, entries) = sdk_hook_header(&text).map_err(error)?;
+    if let Some(version) = version {
+        let boot = std::fs::read(game.join("sys/boot.bin"))
+            .map_err(|err| error(format!("sys/boot.bin: {err}")))?;
+        check_sdk_disc(version, &boot).map_err(error)?;
+    }
+    let hooks = native_hooks::sdk::HookMap::parse(entries).map_err(error)?;
+    let digest = port_update::install::sha256(text.as_bytes());
+    println!("sdk profile sha256: {}", port_update::install::hex(&digest));
+    Ok(Arc::new(hooks))
+}
+
+fn read_ax_dsp_coefficients(path: &Path, flag: &str) -> Result<Arc<[u8]>, String> {
+    use std::io::Read;
+    const IMAGE_SIZE: usize = 4096;
+    let error = |message| format!("{flag} {}: {message}", path.display());
+    let mut image = Vec::with_capacity(IMAGE_SIZE + 1);
+    std::fs::File::open(path)
+        .and_then(|file| file.take((IMAGE_SIZE + 1) as u64).read_to_end(&mut image))
+        .map_err(|err| error(err.to_string()))?;
+    if image.len() != IMAGE_SIZE {
+        return Err(error(format!(
+            "expected a {IMAGE_SIZE}-byte DSP coefficient image"
+        )));
+    }
+    Ok(image.into())
 }
 
 /// `--game`, else `game_dir` from `port.toml` in the current folder, else `./game`.
@@ -305,6 +557,330 @@ fn game_dir(cli: Option<PathBuf>) -> Result<PathBuf, String> {
                 .ok_or_else(|| "port.toml: missing game_dir = '<folder>'".to_string())
         }
         Err(_) => Ok(PathBuf::from("game")),
+    }
+}
+
+#[cfg(test)]
+mod cli_tests {
+    use super::*;
+
+    fn parse(args: &[&str]) -> Result<Args, String> {
+        parse_args_from(
+            args.iter().map(|value| (*value).to_owned()),
+            settings::Settings::default(),
+        )
+    }
+
+    #[test]
+    fn native_ax_cubic_src_is_opt_in_and_independent_of_linear_routes() {
+        assert!(!parse(&[]).unwrap().native_ax_cubic_src);
+        let args = parse(&["--headless", "--frames", "1", "--native-ax-cubic-src"]).unwrap();
+        assert!(args.native_ax_cubic_src);
+        assert!(!args.native_ax_pcm16 && !args.native_ax_pcm8 && !args.native_ax_adpcm);
+        assert!(parse(&["--native-ax-cubic-src", "--check"])
+            .err()
+            .unwrap()
+            .contains("--native-ax-cubic-src"));
+    }
+
+    #[test]
+    fn native_ax_direct_src2_is_opt_in_and_independent_of_other_routes() {
+        const FLAG: &str = "--native-ax-direct-src2";
+        assert!(!parse(&[]).unwrap().native_ax_direct_src2);
+        let args = parse(&["--headless", "--frames", "1", FLAG]).unwrap();
+        assert!(args.native_ax_direct_src2);
+        assert!(!args.native_ax_pcm16 && !args.native_ax_pcm8 && !args.native_ax_adpcm);
+        assert!(!args.native_ax_cubic_src);
+        assert!(parse(&[FLAG, "--check"]).err().unwrap().contains(FLAG));
+    }
+
+    #[test]
+    fn native_ax_fixed_src1_is_opt_in_and_independent_of_other_routes() {
+        const FLAG: &str = "--native-ax-fixed-src1";
+        assert!(!parse(&[]).unwrap().native_ax_fixed_src1);
+        let args = parse(&["--headless", "--frames", "1", FLAG]).unwrap();
+        assert!(args.native_ax_fixed_src1);
+        assert!(!args.native_ax_pcm16 && !args.native_ax_pcm8 && !args.native_ax_adpcm);
+        assert!(!args.native_ax_cubic_src && !args.native_ax_direct_src2);
+        assert!(parse(&[FLAG, "--check"]).err().unwrap().contains(FLAG));
+    }
+
+    #[test]
+    fn ax_main_dsp_coefficients_are_opt_in_and_local() {
+        const FLAG: &str = "--ax-main-dsp-coefficients";
+        assert!(parse(&[]).unwrap().ax_main_dsp_coefficients.is_none());
+        let path = "main coefficients.bin";
+        let args = parse(&[FLAG, path, "--headless", "--frames", "1"]).unwrap();
+        assert_eq!(args.ax_main_dsp_coefficients.as_deref(), Some(Path::new(path)));
+        assert!(args.ax_remote_dsp_coefficients.is_none());
+        for flags in [
+            &[FLAG][..],
+            &[FLAG, "coeff.bin", "--check"],
+            &[FLAG, "coeff.bin", "--host", "16000"],
+        ] {
+            assert!(parse(flags).err().unwrap().contains(FLAG));
+        }
+    }
+
+    #[test]
+    fn ax_remote_dsp_coefficients_are_explicit_and_local() {
+        const FLAG: &str = "--ax-remote-dsp-coefficients";
+        assert!(parse(&[]).unwrap().ax_remote_dsp_coefficients.is_none());
+        let args = parse(&[
+            FLAG,
+            "remote coefficients.bin",
+            "--headless",
+            "--frames",
+            "1",
+        ])
+        .unwrap();
+        assert_eq!(
+            args.ax_remote_dsp_coefficients.as_deref(),
+            Some(Path::new("remote coefficients.bin"))
+        );
+        for flags in [
+            &[FLAG][..],
+            &[FLAG, "coeff.bin", "--check"],
+            &[FLAG, "coeff.bin", "--host", "16000"],
+        ] {
+            assert!(parse(flags).err().unwrap().contains(FLAG));
+        }
+    }
+
+    #[test]
+    fn e1_stream_binding_requires_a_local_seed_and_selects_the_interpreter() {
+        const FLAG: &str = "--e1-stream-binding";
+        let args = parse(&[
+            FLAG, "binding.toml", "--load-state", "seed.bin", "--headless", "--frames", "1",
+        ])
+        .unwrap();
+        assert_eq!(
+            args.e1_stream_binding.as_deref(),
+            Some(Path::new("binding.toml"))
+        );
+        assert!(args.interpreter);
+        for flags in [
+            &[FLAG, "binding.toml"][..],
+            &[FLAG, "binding.toml", "--load-state", "seed.bin", "--check"],
+            &[FLAG, "binding.toml", "--load-state", "seed.bin", "--host", "16000"],
+        ] {
+            assert!(parse(flags).err().unwrap().contains(FLAG));
+        }
+    }
+
+    #[test]
+    fn gx_trace_requires_a_field_range_and_aligned_interpreter_sites() {
+        let args = parse(&[
+            "--interpreter",
+            "--gx-trace",
+            "render.trace",
+            "6:2",
+            "0x80010004,90001000",
+        ])
+        .unwrap();
+        let trace = args.gx_trace.unwrap();
+        assert_eq!(trace.path, PathBuf::from("render.trace"));
+        assert_eq!(trace.fields, 6..8);
+        assert_eq!(trace.pcs, [0x80010004, 0x90001000]);
+
+        for (fields, pcs) in [("6:0", "80010004"), ("6:1", "80010002"), ("6:1", "")] {
+            let result = parse(&["--interpreter", "--gx-trace", "out", fields, pcs]);
+            assert!(result.err().unwrap().contains("--gx-trace"));
+        }
+        let result = parse(&["--gx-trace", "out", "0:1", "80010004"]);
+        assert!(result.err().unwrap().contains("--interpreter"));
+    }
+
+    #[test]
+    fn gx_trace_ram_watches_are_explicitly_bound_to_traced_pcs() {
+        let trace = parse(&[
+            "--gx-trace-ram",
+            "0x80010004:r31:-16:48",
+            "--gx-trace",
+            "trace.out",
+            "1:2",
+            "80010004",
+            "--gx-trace-ram",
+            "80010004:r3:4:65535",
+            "--interpreter",
+        ])
+        .unwrap()
+        .gx_trace
+        .unwrap();
+        assert_eq!(
+            trace.ram_watches,
+            [
+                hle_os::GxRamWatch::new(0x80010004, 31, -16, 48).unwrap(),
+                hle_os::GxRamWatch::new(0x80010004, 3, 4, u16::MAX).unwrap(),
+            ]
+        );
+        for spec in [
+            "80010006:r3:0:4",
+            "80010004:r32:0:4",
+            "80010004:r3:0:0",
+            "80010004:r3:0:65536",
+            "80010004:r3:-2147483649:4",
+            "80010004:r3:0",
+        ] {
+            assert!(parse_gx_ram_watch(spec)
+                .unwrap_err()
+                .contains("--gx-trace-ram"));
+        }
+        assert!(parse(&["--gx-trace-ram", "80010004:r3:0:4"])
+            .err()
+            .unwrap()
+            .contains("needs --gx-trace"));
+        assert!(parse(&[
+            "--interpreter",
+            "--gx-trace",
+            "trace.out",
+            "1:2",
+            "80010008",
+            "--gx-trace-ram",
+            "80010004:r3:0:4",
+        ])
+        .err()
+        .unwrap()
+        .contains("PC must appear"));
+    }
+
+    #[test]
+    fn hash_efb_requires_the_headless_game_mode_and_nonzero_interval() {
+        let valid = parse(&[
+            "--hash-efb",
+            "--headless",
+            "--frames",
+            "10",
+            "--hash-every",
+            "2",
+            "--renderer",
+            "vulkan",
+        ])
+        .unwrap();
+        assert_eq!(
+            valid.efb_hash_interval.map(std::num::NonZeroU64::get),
+            Some(2)
+        );
+        assert_eq!(valid.settings.renderer, settings::RendererChoice::Vulkan);
+        assert!(
+            parse(&["--headless", "--frames", "10", "--hash-every", "2"])
+                .unwrap()
+                .efb_hash_interval
+                .is_none()
+        );
+
+        for invalid in [
+            &["--hash-efb", "--hash-every", "2"][..],
+            &["--hash-efb", "--headless", "--frames", "10"][..],
+            &[
+                "--hash-efb",
+                "--headless",
+                "--frames",
+                "10",
+                "--hash-every",
+                "0",
+            ][..],
+            &[
+                "--hash-efb",
+                "--headless",
+                "--frames",
+                "10",
+                "--hash-every",
+                "2",
+                "--replay",
+                "quad.dff",
+            ][..],
+        ] {
+            assert!(parse(invalid).err().unwrap().contains("--hash-efb"));
+        }
+    }
+
+    #[test]
+    fn sdk_hooks_selects_a_map_for_local_game_runs() {
+        let args = parse(&["--headless", "--frames", "1", "--sdk-hooks", "SDK map.txt"]).unwrap();
+        assert_eq!(args.sdk_hooks.as_deref(), Some(Path::new("SDK map.txt")));
+        for args in [
+            &["--sdk-hooks"][..],
+            &["--sdk-hooks", "SDK map.txt", "--check"][..],
+            &["--sdk-hooks", "SDK map.txt", "--boot"][..],
+            &["--sdk-hooks", "SDK map.txt", "--replay", "demo.dff"][..],
+            &["--sdk-hooks", "SDK map.txt", "--host", "16000"][..],
+        ] {
+            assert!(parse(args).err().unwrap().contains("--sdk-hooks"));
+        }
+    }
+
+    #[test]
+    fn e1_sdk_map_has_a_revision_and_loadable_operations() {
+        let version = game_version::Version::E1;
+        for profile in [
+            include_str!("../../../scripts/phase3-sdk-e1.txt"),
+            include_str!("../../../scripts/phase3-sdk-e1-alarm.txt"),
+        ] {
+            let (required, entries) = sdk_hook_header(profile).unwrap();
+            assert_eq!(required, Some(version));
+            assert!(native_hooks::sdk::HookMap::parse(entries).is_ok());
+        }
+        assert!(check_sdk_disc(version, b"SMNE01\0\x01").is_ok());
+        assert!(check_sdk_disc(version, b"SMNE01\0\x02")
+            .unwrap_err()
+            .contains("found E2"));
+        assert!(check_sdk_disc(version, b"TEST00\0\x01")
+            .unwrap_err()
+            .contains("unrecognized"));
+        assert!(check_sdk_disc(version, b"SMNE01\0").is_err());
+    }
+
+    #[test]
+    fn sdk_map_header_preserves_legacy_maps_and_rejects_invalid_versions() {
+        let legacy = "# Map\n0x80001000 memcpy\n";
+        assert_eq!(sdk_hook_header(legacy).unwrap(), (None, legacy));
+        assert_eq!(
+            sdk_hook_header("\u{feff}\r\n  # Map\r\n disc-version e1 # USA\r\n0x80001000 memcpy")
+                .unwrap(),
+            (Some(game_version::Version::E1), "0x80001000 memcpy")
+        );
+        for malformed in ["disc-version", "disc-version Q6", "disc-version E1 E2"] {
+            assert!(sdk_hook_header(malformed).is_err());
+        }
+        let (_, late) = sdk_hook_header("0x80001000 memcpy\ndisc-version E1\n").unwrap();
+        assert!(native_hooks::sdk::HookMap::parse(late).is_err());
+    }
+
+    #[test]
+    fn native_ax_pcm16_is_opt_in_for_game_runs() {
+        assert!(!parse(&[]).unwrap().native_ax_pcm16);
+        let args = parse(&["--headless", "--frames", "1", "--native-ax-pcm16"]).unwrap();
+        assert!(args.native_ax_pcm16);
+        assert!(parse(&["--native-ax-pcm16", "--replay", "render.dff"])
+            .err()
+            .unwrap()
+            .contains("--native-ax-pcm16"));
+    }
+
+    #[test]
+    fn native_ax_adpcm_can_be_selected_independently_of_pcm16() {
+        assert!(!parse(&[]).unwrap().native_ax_adpcm);
+        let args = parse(&["--headless", "--frames", "1", "--native-ax-adpcm"]).unwrap();
+        assert!(args.native_ax_adpcm);
+        assert!(!args.native_ax_pcm16);
+        assert!(parse(&["--native-ax-adpcm", "--check"])
+            .err()
+            .unwrap()
+            .contains("--native-ax-adpcm"));
+    }
+
+    #[test]
+    fn native_ax_pcm8_is_opt_in_and_independent_of_other_formats() {
+        assert!(!parse(&[]).unwrap().native_ax_pcm8);
+        let args = parse(&["--headless", "--frames", "1", "--native-ax-pcm8"]).unwrap();
+        assert!(args.native_ax_pcm8);
+        assert!(!args.native_ax_pcm16);
+        assert!(!args.native_ax_adpcm);
+        assert!(parse(&["--native-ax-pcm8", "--check"])
+            .err()
+            .unwrap()
+            .contains("--native-ax-pcm8"));
     }
 }
 
@@ -342,24 +918,68 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    let sdk_hooks = match args.sdk_hooks.as_deref().map(|map| read_sdk_hooks(map, &game)).transpose() {
+        Ok(hooks) => hooks,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(2);
+        }
+    };
 
     if args.check || args.boot {
         let ok = if args.check { gamefiles::check(&game, Path::new("work")) } else { boot::run(&game, args.steps) };
         return if ok { ExitCode::SUCCESS } else { ExitCode::FAILURE };
     }
 
+    let read_image = |path: Option<&Path>, flag| {
+        path.map(|path| read_ax_dsp_coefficients(path, flag)).transpose()
+    };
+    let (ax_main_dsp_coefficients, ax_remote_dsp_coefficients) = match (
+        read_image(args.ax_main_dsp_coefficients.as_deref(), "--ax-main-dsp-coefficients"),
+        read_image(args.ax_remote_dsp_coefficients.as_deref(), "--ax-remote-dsp-coefficients"),
+    ) {
+        (Ok(main), Ok(remote)) => (main, remote),
+        (Err(e), _) | (_, Err(e)) => {
+            eprintln!("{e}");
+            return ExitCode::from(2);
+        }
+    };
+    let e1_stream_binding = match args.e1_stream_binding.as_deref().map(e1_stream_binding::Binding::read).transpose() {
+        Ok(binding) => binding,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(2);
+        }
+    };
+
     // A window always applies settings.toml's Gameplay options (play.rs).
     let gameplay = if args.gameplay_options { play::gameplay_options(&args.settings) } else { Default::default() };
     let (texture_pack, mods) = (mods::PackSpec::from_settings(&args.settings), args.settings.mods.clone());
-    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, interpreter: args.interpreter, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
+    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
     if args.headless {
+        let efb = match args
+            .efb_hash_interval
+            .map(|n| efb_hash::EfbHash::new(opts.settings.renderer, n))
+            .transpose()
+        {
+            Ok(renderer) => renderer,
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
         // As a window would, before the game boots: the game reads its
         // aspect ratio from SYSCONF once.
         if let Err(e) = hle_ios::nand::set_widescreen(Path::new("saves/nand"), opts.settings.widescreen) {
             eprintln!("SYSCONF: {e}");
         }
         win::tune_process();
-        let emu = emu::EmuOptions { stop_after: opts.max_frames, auto_close_settings: true, ..opts.emu };
+        let emu = emu::EmuOptions {
+            stop_after: opts.max_frames,
+            auto_close_settings: true,
+            no_feedback: opts.emu.no_feedback || efb.is_some(),
+            ..opts.emu
+        };
         let perf = match opts.perf.as_ref().map(perf::Perf::open).transpose() {
             Ok(p) => p,
             Err(e) => {
@@ -367,7 +987,7 @@ fn main() -> ExitCode {
                 return ExitCode::from(2);
             }
         };
-        return match emu::run_headless(opts.game, emu, perf) {
+        return match emu::run_headless(opts.game, emu, perf, efb) {
             Ok((totals, fields)) => {
                 play::report(&totals);
                 println!("{fields} game frames, headless");

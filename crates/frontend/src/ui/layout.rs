@@ -90,43 +90,13 @@ pub fn read_disc_file(dvd_path: &str) -> Option<Vec<u8>> {
 
 /// A U8 archive's files: path -> (offset, size).
 pub fn list_u8(data: &[u8]) -> Vec<(String, u32, u32)> {
-    let mut files = Vec::new();
-    if data.len() < 0x20 || be32(data, 0) != 0x55AA_382D {
-        return files;
-    }
-    let root = be32(data, 4) as usize;
-    if root + 12 > data.len() {
-        return files;
-    }
-    let total = be32(data, root + 8) as usize;
-    let strings = root + total * 12;
-    if strings > data.len() {
-        return files;
-    }
-    let name = |off: u32| cstr(data, strings + off as usize, 256);
-    let mut dirs: Vec<(String, usize)> = vec![(String::new(), total)];
-    for i in 1..total {
-        while dirs.len() > 1 && i >= dirs.last().unwrap().1 {
-            dirs.pop();
-        }
-        let node = root + i * 12;
-        let type_name = be32(data, node);
-        let node_name = name(type_name & 0xFF_FFFF);
-        let mut path = String::new();
-        for d in &dirs {
-            if !d.0.is_empty() {
-                path += &d.0;
-                path.push('/');
-            }
-        }
-        path += &node_name;
-        if type_name >> 24 == 1 {
-            dirs.push((node_name, be32(data, node + 8) as usize));
-        } else {
-            files.push((path, be32(data, node + 4), be32(data, node + 8)));
-        }
-    }
-    files
+    let Ok(archive) = gx::u8_archive::Archive::parse(data) else {
+        return Vec::new();
+    };
+    archive
+        .files()
+        .map(|(path, offset, size)| (String::from_utf8_lossy(&path).into_owned(), offset, size))
+        .collect()
 }
 
 // ---------------------------------------------------------------- textures
@@ -1561,5 +1531,44 @@ impl Animation {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::list_u8;
+
+    #[test]
+    fn u8_listing_keeps_paths_ranges_and_archive_order() {
+        let names = b"\0blyt\0badge.brlyt\0timg\0badge-\xff.tpl\0";
+        let mut bytes = vec![0; 130];
+        let header = [0x55aa_382du32, 32, 60 + names.len() as u32, 128];
+        let nodes = [
+            [0x0100_0000u32, 0, 5],
+            [0x0100_0001, 0, 3],
+            [6, 128, 1],
+            [0x0100_0012, 0, 5],
+            [23, 129, 1],
+        ];
+        for (field, word) in bytes[..16].as_chunks_mut::<4>().0.iter_mut().zip(header) {
+            field.copy_from_slice(&word.to_be_bytes());
+        }
+        for (field, word) in bytes[32..92]
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(nodes.into_iter().flatten())
+        {
+            field.copy_from_slice(&word.to_be_bytes());
+        }
+        bytes[92..92 + names.len()].copy_from_slice(names);
+        assert_eq!(
+            list_u8(&bytes),
+            [
+                ("blyt/badge.brlyt".into(), 128, 1),
+                ("timg/badge-\u{fffd}.tpl".into(), 129, 1),
+            ]
+        );
+        assert!(list_u8(&bytes[..129]).is_empty());
     }
 }

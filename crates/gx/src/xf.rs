@@ -140,10 +140,8 @@ pub fn project(world: [f32; 3], pr: &[f32; 6], ortho: bool, vp: &[f32; 6], scree
     ]
 }
 
-/// The world-space position of a model-space point under position matrix `m`.
-pub fn apply(m: &[[f32; 4]; 3], p: [f32; 3]) -> [f32; 3] {
-    std::array::from_fn(|r| m[r][0] * p[0] + m[r][1] * p[1] + m[r][2] * p[2] + m[r][3])
-}
+/// Maps a model-space point into world space with a position matrix.
+pub use crate::affine::transform_point as apply;
 
 impl Xf {
     pub fn write(&mut self, addr: u32, v: u32) {
@@ -221,6 +219,23 @@ impl Xf {
         let (a, b) = (self.reg(0x1018), self.reg(0x1019));
         let tex = [a >> 6, a >> 12, a >> 18, a >> 24, b, b >> 6, b >> 12, b >> 18];
         ((a & 0x3F) as u8, tex.map(|t| (t & 0x3F) as u8))
+    }
+
+    /// The ordinary authored ST generators, using identity pre-matrices
+    /// and the corresponding unnormalized dual post-matrix slots.
+    /// NW4R includes an inactive emboss source in regular texgen words.
+    pub(crate) fn tex_dual_st(&self, count: usize) -> bool {
+        let one = 1.0f32.to_bits();
+        self.mem.len() == 0x800
+            && (1..=2).contains(&count)
+            && self.regs[0x3f] == count as u32
+            && self.regs[0x12] == 1
+            && self.mem[0xf0..0xf8] == [one, 0, 0, 0, 0, one, 0, 0]
+            && (0..count).all(|slot| {
+                self.regs[0x40 + slot] & !(7 << 12) == (5 + slot as u32) << 7
+                    && self.regs[0x50 + slot] == 3 * slot as u32
+                    && self.default_matrices().1[slot] == 60
+            })
     }
 
     /// What every vertex of one draw shares: projection, viewport, and
@@ -793,6 +808,18 @@ pub fn transform_with_blocks(blocks: &[u32], state: [u32; 4], v: &RawVertex, has
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn apply_preserves_position_arithmetic() {
+        // The first row exercises cancellation, and the second exercises signed zero.
+        let matrix = [
+            [16_777_216.0, 1.0, -16_777_216.0, -0.0],
+            [-0.0; 4],
+            [2.0, -0.25, 4.0, -7.0],
+        ];
+        let actual = apply(&matrix, [1.0; 3]).map(f32::to_bits);
+        assert_eq!(actual, [0.0f32, -0.0, -1.25].map(f32::to_bits));
+    }
 
     /// Matrices read once for a draw give the same vertices, bit for bit,
     /// as matrices read for every vertex, with texgens from positions,

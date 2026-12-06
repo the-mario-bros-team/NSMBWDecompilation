@@ -1,0 +1,312 @@
+# Compare paired .log and .wav captures for every course and scene in a reference sweep.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Baseline,
+    [Parameter(Mandatory)][string]$Candidate,
+    [switch]$CompareEfb,
+    [switch]$CompareXfb,
+    [switch]$RequireSameInputs,
+    [string]$ExpectedCases,
+    [switch]$RequireSdkCoverage,
+    [string]$ExpectedSdkHooks,
+    [switch]$RequireNativeGxModelCoverage,
+    [switch]$RequireNativeGxLayoutCoverage,
+    [switch]$RequireNativeAxCoverage,
+    [switch]$RequireNativeAxAdpcmCoverage,
+    [switch]$RequireNativeAxPcm8Coverage,
+    [switch]$RequireNativeAxCubicSrcCoverage,
+    [switch]$RequireNativeAxRemoteSrcCoverage,
+    [switch]$RequireNativeAxPolyphaseSrcCoverage
+)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'replay-parity.ps1')
+
+function Get-SweepCaptures($Directory) {
+    $cases = @{}
+    foreach ($file in Get-ChildItem -LiteralPath $Directory -File) {
+        $kind = $file.Extension.ToLowerInvariant()
+        if ($kind -notin '.log', '.wav') { continue }
+        $name = $file.BaseName
+        if (-not $cases.ContainsKey($name)) { $cases[$name] = @{} }
+        if ($cases[$name].ContainsKey($kind)) {
+            throw "Duplicate $kind capture for '$name' in '$Directory'."
+        }
+        $cases[$name][$kind] = $file.FullName
+    }
+    return $cases
+}
+
+function Assert-ExpectedSweepCases($Path, $ReferenceCases, $CandidateCases) {
+    $expected = @{}
+    foreach ($line in Get-Content -LiteralPath $Path) {
+        $name = ($line -split '#', 2)[0].Trim()
+        if (-not $name) { continue }
+        if ($name -notmatch '^[a-z0-9][a-z0-9._-]*$') { throw "Invalid expected sweep case '$name'." }
+        if ($expected.ContainsKey($name)) { throw "Duplicate expected sweep case '$name'." }
+        $expected[$name] = $true
+    }
+    if ($expected.Count -eq 0) { throw 'The expected sweep case list is empty.' }
+    foreach ($name in ($expected.Keys | Sort-Object)) {
+        $missing = @(
+            if (-not $ReferenceCases.ContainsKey($name)) { 'reference' }
+            if (-not $CandidateCases.ContainsKey($name)) { 'candidate' }
+        )
+        if ($missing.Count) { throw "Missing required case '$name' in $($missing -join ' and ') captures." }
+    }
+    $captured = @($ReferenceCases.Keys) + @($CandidateCases.Keys)
+    foreach ($name in ($captured | Sort-Object -Unique)) {
+        if (-not $expected.ContainsKey($name)) { throw "Unexpected sweep case '$name'." }
+    }
+}
+
+function Read-ExpectedSdkProfile($Path) {
+    $bytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Path).ProviderPath)
+    $text = [Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xfeff)
+    $addresses = @([regex]::Matches($text, '(?im)^[^\S\r\n]*(0x[0-9a-f]{8})[^\S\r\n]+') | ForEach-Object {
+        $_.Groups[1].Value.ToLowerInvariant()
+    })
+    if ($addresses.Count -eq 0) { throw "Expected SDK profile '$Path' has no hook addresses." }
+    return @{ Hash = (Get-ReplayBytesDigest $bytes); Addresses = $addresses }
+}
+
+function Read-SdkCoverage($Path) {
+    $hooks = @{}
+    $bodies = @{}
+    $profileHashes = @()
+    # The SDK report includes nested Rust variants such as GxRegisters(GeneralMode(NumTexGens)).
+    $variant = '[A-Za-z][A-Za-z0-9]*'
+    $operation = "$variant(?:\($variant(?:\($variant\))?\))?"
+    $modes = @(foreach ($line in Get-Content -LiteralPath $Path) {
+        if ($line.StartsWith('sdk hook mode:')) {
+            $line
+        } elseif ($line.StartsWith('sdk profile sha256:')) {
+            if ($line -cnotmatch '^sdk profile sha256: ([0-9a-f]{64})$') {
+                throw "malformed SDK profile SHA-256 '$line'."
+            }
+            $profileHashes += $Matches[1]
+        } elseif ($line.StartsWith('sdk hook ')) {
+            if ($line -cnotmatch "^sdk hook (0x[0-9a-f]{8}): ($operation)$") {
+                throw "malformed SDK hook declaration '$line'."
+            }
+            $address = $Matches[1]
+            if ($hooks.ContainsKey($address)) { throw "duplicate SDK hook $address." }
+            $hooks[$address] = $Matches[2]
+        } elseif ($line.StartsWith('native body ')) {
+            if ($line -cnotmatch '^native body (0x[0-9a-f]{8}): validated=([0-9]+) failed=([0-9]+) inconclusive=[0-9]+$') {
+                throw "malformed native body report '$line'."
+            }
+            $address = $Matches[1]
+            if ($bodies.ContainsKey($address)) { throw "duplicate native body report for $address." }
+            $bodies[$address] = @{ Validated = [uint64]$Matches[2]; Failed = [uint64]$Matches[3] }
+        }
+    })
+    if ($modes.Count -ne 1 -or $modes[0] -cne 'sdk hook mode: accounted') {
+        throw 'expected one accounted SDK hook mode in the candidate log.'
+    }
+    if ($hooks.Count -eq 0) { throw 'no SDK hook declarations in the candidate log.' }
+    return @{ Hooks = $hooks; Bodies = $bodies; ProfileHashes = $profileHashes }
+}
+
+function Assert-SdkCoverage($Captures, $ExpectedProfile) {
+    $manifest = $null
+    $validated = @{}
+    foreach ($case in ($Captures.Keys | Sort-Object)) {
+        try { $report = Read-SdkCoverage $Captures[$case]['.log'] }
+        catch { throw "${case}: $_" }
+        $hooks = $report.Hooks
+        if ($ExpectedProfile) {
+            if ($report.ProfileHashes.Count -ne 1) { throw "${case}: expected one SDK profile SHA-256." }
+            if ($report.ProfileHashes[0] -cne $ExpectedProfile.Hash) {
+                throw "${case}: SDK profile SHA-256 differs from the expected file."
+            }
+            $different = @(Compare-Object $ExpectedProfile.Addresses @($hooks.Keys) |
+                Select-Object -ExpandProperty InputObject | Sort-Object)
+            if ($different.Count) {
+                throw "${case}: expected SDK profile addresses differ from the log ($($different -join ', '))."
+            }
+        }
+        $current = ($hooks.Keys | Sort-Object | ForEach-Object { "$_ $($hooks[$_])" }) -join "`n"
+        if ($null -eq $manifest) {
+            $manifest = $current
+            foreach ($address in $hooks.Keys) { $validated[$address] = $false }
+        } elseif ($current -cne $manifest) {
+            throw "${case}: SDK hook map differs across the candidate cases."
+        }
+        foreach ($address in ($hooks.Keys | Sort-Object)) {
+            $body = $report.Bodies[$address]
+            if ($null -eq $body) { continue }
+            if ($body.Failed -ne 0) { throw "${case}: SDK hook $address failed $($body.Failed) checks." }
+            if ($body.Validated -gt 0) { $validated[$address] = $true }
+        }
+    }
+    $missing = @($validated.Keys | Where-Object { -not $validated[$_] } | Sort-Object)
+    if ($missing.Count) { throw "SDK hook addresses $($missing -join ', ') never validated." }
+    "PASS: SDK hook coverage $($validated.Count)/$($validated.Count)"
+}
+
+function Test-SampledGxCoverage($Path, $Kind, [uint64]$Remaining) {
+    $hashes = Read-ReplayHashes $Path 'EFB'
+    $seen = @{}
+    $prefix = "^native GX $Kind at field"
+    foreach ($report in (Select-String -LiteralPath $Path -Pattern $prefix)) {
+        $field = 0L
+        $count = [uint64]0
+        if ($report.Line -cnotmatch ($prefix + ' ([0-9]+): replacements=([0-9]+)$') -or
+            -not [long]::TryParse($Matches[1], [ref]$field) -or
+            -not [uint64]::TryParse($Matches[2], [ref]$count) -or $count -eq 0) {
+            throw "Malformed GX $Kind replacement field report in '$Path'."
+        }
+        if (-not $hashes.ContainsKey($field)) { throw "Uncompared GX $Kind replacement field $field." }
+        if ($seen.ContainsKey($field)) { throw "Duplicate GX $Kind replacement field $field." }
+        if ($count -gt $Remaining) { throw "GX $Kind field counts exceed the run total." }
+        $seen[$field] = $true
+        $Remaining -= $count
+    }
+    return ($seen.Count -gt 0)
+}
+
+try {
+    $baselineDir = Get-Item -LiteralPath $Baseline
+    $candidateDir = Get-Item -LiteralPath $Candidate
+    if (-not ($baselineDir -is [IO.DirectoryInfo] -and $candidateDir -is [IO.DirectoryInfo])) {
+        throw 'Both sweep paths must be directories.'
+    }
+    if ($baselineDir.FullName -eq $candidateDir.FullName) {
+        throw 'Specify separate reference and candidate captures.'
+    }
+    $reference = Get-SweepCaptures $baselineDir.FullName
+    $captures = Get-SweepCaptures $candidateDir.FullName
+    if ($reference.Count -eq 0) { throw 'Reference sweep has no captures.' }
+    if ($ExpectedCases) { Assert-ExpectedSweepCases $ExpectedCases $reference $captures }
+} catch {
+    "FAIL: $_"
+    exit 1
+}
+
+$hasCaseMismatch = $false
+foreach ($case in ($reference.Keys | Sort-Object)) {
+    if (-not $captures.ContainsKey($case)) {
+        "Missing candidate case '$case'."
+        $hasCaseMismatch = $true
+    }
+}
+foreach ($case in ($captures.Keys | Sort-Object)) {
+    if (-not $reference.ContainsKey($case)) {
+        "Unexpected candidate case '$case'."
+        $hasCaseMismatch = $true
+    }
+}
+if ($hasCaseMismatch) { exit 1 }
+
+$gate = Join-Path $PSScriptRoot 'rust-gate.ps1'
+$graphics = @{
+    CompareEfb = [bool]$CompareEfb
+    CompareXfb = [bool]$CompareXfb
+    CompareGx = -not ($CompareEfb -or $CompareXfb)
+}
+$passed = 0
+$referenceSetup = $null
+$candidateSetup = $null
+foreach ($case in ($reference.Keys | Sort-Object)) {
+    $want = $reference[$case]
+    $got = $captures[$case]
+    if (-not ($want['.log'] -and $got['.log'])) {
+        "{0}: FAIL: missing replay log." -f $case
+        continue
+    }
+    if (-not ($want['.wav'] -and $got['.wav'])) {
+        "{0}: FAIL: missing PCM WAV capture." -f $case
+        continue
+    }
+    try {
+        $referenceProof = Read-ReplayProof $want['.log'] $RequireSameInputs.IsPresent
+        $candidateProof = Read-ReplayProof $got['.log'] $RequireSameInputs.IsPresent
+        if ($referenceProof -and $candidateProof) {
+            if ($referenceProof.inputs -cne $candidateProof.inputs) { throw 'replay inputs differ.' }
+            if ($referenceSetup -and $referenceSetup -cne $referenceProof.setup) { throw 'reference capture setup differs across cases.' }
+            if ($candidateSetup -and $candidateSetup -cne $candidateProof.setup) { throw 'candidate capture setup differs across cases.' }
+            $referenceSetup = $referenceProof.setup
+            $candidateSetup = $candidateProof.setup
+            "${case}: PASS: matching replay inputs"
+        }
+    } catch {
+        "${case}: FAIL: $_"
+        continue
+    }
+    $result = & $gate -BaselineLog $want['.log'] -CandidateLog $got['.log'] -BaselineWav $want['.wav'] -CandidateWav $got['.wav'] @graphics
+    if ($LASTEXITCODE -eq 0) { $passed++ }
+    $result | ForEach-Object { '{0}: {1}' -f $case, $_ }
+}
+$allPassed = $passed -eq $reference.Count
+"{0}: {1}/{2} cases" -f $(if ($allPassed) { 'PASS' } else { 'FAIL' }), $passed, $reference.Count
+if (-not $allPassed) { exit 1 }
+if ($RequireSdkCoverage -or $ExpectedSdkHooks) {
+    try {
+        $expectedProfile = if ($ExpectedSdkHooks) { Read-ExpectedSdkProfile $ExpectedSdkHooks }
+        Assert-SdkCoverage $captures $expectedProfile
+    }
+    catch { "FAIL: $_"; exit 1 }
+}
+$gxKinds = @()
+if ($RequireNativeGxModelCoverage) { $gxKinds += 'model' }
+if ($RequireNativeGxLayoutCoverage) { $gxKinds += 'layout' }
+foreach ($kind in $gxKinds) {
+    try {
+        if ($CompareXfb -and -not $CompareEfb) {
+            throw "Rendered GX $kind replacement coverage requires -CompareEfb. XFB can retain an earlier field."
+        }
+        $exercised = 0
+        $prefix = "^native GX ${kind}:"
+        foreach ($case in ($captures.Keys | Sort-Object)) {
+            $log = $captures[$case]['.log']
+            $reports = @(Select-String -LiteralPath $log -Pattern $prefix)
+            $replacements = [uint64]0
+            if ($reports.Count -ne 1 -or $reports[0].Line -cnotmatch ($prefix + ' replacements=([0-9]+)$') -or
+                -not [uint64]::TryParse($Matches[1], [ref]$replacements)) {
+                throw "${case}: Expected one native GX $kind replacement count."
+            }
+            if ($CompareEfb) {
+                try {
+                    if (Test-SampledGxCoverage $log $kind $replacements) { $exercised++ }
+                } catch {
+                    throw "${case}: $_"
+                }
+            } elseif ($replacements -gt 0) {
+                $exercised++
+            }
+        }
+        if ($CompareEfb) {
+            if ($exercised -eq 0) {
+                throw "No candidate case exercised native GX $kind replacement in a compared rendered field."
+            }
+            "PASS: native GX $kind replacement exercised in compared rendered fields in $exercised/$($captures.Count) cases"
+        } else {
+            if ($exercised -eq 0) { throw "No candidate case exercised native GX $kind replacement." }
+            "PASS: native GX $kind replacement exercised in $exercised/$($captures.Count) cases"
+        }
+    } catch {
+        "FAIL: $_"
+        exit 1
+    }
+}
+$axRoutes = @()
+if ($RequireNativeAxCoverage) { $axRoutes += 'PCM16' }
+if ($RequireNativeAxAdpcmCoverage) { $axRoutes += 'ADPCM' }
+if ($RequireNativeAxPcm8Coverage) { $axRoutes += 'PCM8' }
+if ($RequireNativeAxCubicSrcCoverage) { $axRoutes += 'cubic SRC' }
+if ($RequireNativeAxRemoteSrcCoverage) { $axRoutes += 'remote SRC' }
+if ($RequireNativeAxPolyphaseSrcCoverage) { $axRoutes += 'polyphase SRC' }
+foreach ($route in $axRoutes) {
+    try {
+        $exercised = 0
+        foreach ($case in ($captures.Keys | Sort-Object)) {
+            if ((Read-NativeAxBlocks $captures[$case]['.log'] $route) -gt 0) { $exercised++ }
+        }
+        if ($exercised -eq 0) { throw "No candidate case exercised native AX $route." }
+        "PASS: native AX $route exercised in $exercised/$($captures.Count) cases"
+    } catch {
+        "FAIL: $_"
+        exit 1
+    }
+}
+exit 0

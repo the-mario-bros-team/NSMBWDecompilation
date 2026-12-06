@@ -68,6 +68,20 @@ impl Blocks {
         Self { slots: vec![EMPTY; SLOTS], ops: Vec::new(), stops: stops.to_vec(), built: 0, starts: None }
     }
 
+    /// Adds instruction boundaries that the caller must see. A decoded
+    /// block may already run through one of the new boundaries.
+    pub fn add_stops(&mut self, stops: &[u32]) {
+        let previous = self.stops.len();
+        for &stop in stops {
+            if !self.stops.contains(&stop) {
+                self.stops.push(stop);
+            }
+        }
+        if self.stops.len() != previous {
+            self.clear();
+        }
+    }
+
     fn clear(&mut self) {
         self.slots.fill(EMPTY);
         self.ops.clear();
@@ -193,5 +207,25 @@ mod tests {
         let built = blocks.built;
         run(&mut cpu, &mut mem, &mut blocks, at);
         assert_eq!(blocks.built, built);
+    }
+
+    #[test]
+    fn added_stop_splits_an_already_decoded_block() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut cpu = Cpu::new();
+        let start = 0x8000_4000;
+        let mut blocks = Blocks::new(&[start + 8]);
+        for (offset, word) in [(0, 0x3860_0001), (4, 0x3880_0002), (8, 0x4800_0000)] {
+            mem.write_u32(start + offset, word).unwrap();
+        }
+        cpu.pc = start;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (2, false));
+        blocks.add_stops(&[start + 4]);
+        cpu.pc = start;
+        cpu.gpr[4] = 0;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (1, false));
+        assert_eq!((cpu.pc, cpu.gpr[3], cpu.gpr[4]), (start + 4, 1, 0));
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (1, false));
+        assert_eq!((cpu.pc, cpu.gpr[4]), (start + 8, 2));
     }
 }

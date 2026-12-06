@@ -3,20 +3,46 @@
 //! decrementer interrupts between instruction slices, and the `OSLink` hook
 //! that records where each REL module was placed.
 
+pub mod alarms;
 pub mod camera;
 mod memcpy_validation;
 mod native_memcpy;
 #[cfg(test)]
 mod synthetic_actor_gate;
 pub mod display;
+pub mod gx_light_init;
+pub mod gx_matrix;
+mod gx_preloaded_tail;
+pub mod gx_projection;
+pub mod gx_registers;
+pub mod gx_texobj;
+pub mod gx_texobj_init;
+mod gx_tlut_tail;
+pub mod gx_viewport;
+pub mod heap;
+pub mod interrupts;
 pub mod join;
 pub mod light_texture;
 pub mod menu_layout;
 pub mod menu_settings;
+pub mod message_queue;
+pub mod nw4r_stream;
+pub mod os_state;
 pub mod p1_character;
+mod matrix_tail;
+pub mod ram_affine;
+mod ram_alarm_cancel;
+mod ram_init;
+pub mod ram_libc;
+pub mod ram_message;
+mod ram_thread_wake;
+pub mod ram_vector;
+pub mod ready_queue;
 pub mod reverb;
+pub mod sleep;
+pub mod threads;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -24,7 +50,7 @@ use std::rc::Rc;
 use game_version::{Version, E1};
 use guest_cpu::blocks::Blocks;
 use guest_cpu::{Cpu, GuestRuntime, GuestWord, Stop, MSR_EE, SPR_HID0, SPR_HID4};
-use guest_mem::{Mem, NullMmio, LOCKED_CACHE_SIZE, MEM1_SIZE, MEM2_SIZE};
+use guest_mem::{Mem, LOCKED_CACHE_SIZE, MEM1_SIZE, MEM2_SIZE};
 use hle_ios::Ios;
 use hw::{Hw, HwPort};
 
@@ -223,7 +249,7 @@ fn replace(cpu: &mut Cpu, mem: &mut Mem, a: &Addrs, pc: u32, aux_effects: bool) 
         return true;
     }
     if pc == a.strcmp {
-        if let Some(r) = strcmp(mem, cpu.gpr[3], cpu.gpr[4]) {
+        if let Some(r) = ram_libc::strcmp(mem, cpu.gpr[3], cpu.gpr[4]) {
             cpu.gpr[3] = r as u32;
             cpu.pc = cpu.lr;
             return true;
@@ -247,39 +273,6 @@ fn replace_memcpy(cpu: &mut Cpu, mem: &mut Mem) -> bool {
     }
     cpu.pc = cpu.lr;
     true
-}
-
-/// [`STRCMP`]'s result, or `None` (run the guest's own) if a string
-/// leaves RAM. Each string's RAM is taken once, to the end of its bank
-/// ([`ram_from`]); scene loads call this hundreds of thousands of times.
-fn strcmp(mem: &Mem, a: u32, b: u32) -> Option<i32> {
-    let (sa, sb) = (ram_from(mem, a), ram_from(mem, b));
-    for i in 0.. {
-        let x = *sa?.get(i)?;
-        let y = *sb?.get(i)?;
-        if x != y {
-            return Some(i32::from(x) - i32::from(y));
-        }
-        if x == 0 {
-            return Some(0);
-        }
-    }
-    unreachable!()
-}
-
-/// The RAM from `addr` to the end of the bank it is in (MEM1, MEM2 or the
-/// locked cache, at any of their addresses), or `None` if `addr` is not
-/// RAM. The bytes after a bank's end are never RAM, so reading a string
-/// from this slice stops where reading it a byte at a time would.
-fn ram_from(mem: &Mem, addr: u32) -> Option<&[u8]> {
-    let low = (addr & 0x0FFF_FFFF) as usize;
-    let size = match addr >> 28 {
-        0x0 | 0x8 | 0xC => guest_mem::MEM1_SIZE,
-        0x1 | 0x9 | 0xD => guest_mem::MEM2_SIZE,
-        0xE => guest_mem::LOCKED_CACHE_SIZE,
-        _ => return None,
-    };
-    mem.ram(addr, size.checked_sub(low)?)
 }
 
 /// [`SQRT`]'s result, with its special cases and `errno`.
@@ -362,6 +355,7 @@ pub struct LinkedModule {
 }
 
 pub use guest_cpu::{GuestCallResult, RelAddress};
+pub use hw::GxRamWatch;
 
 /// A Rust body that replaces the guest function at one address.
 ///
@@ -371,6 +365,196 @@ pub use guest_cpu::{GuestCallResult, RelAddress};
 /// calls use the same `System`.
 pub type NativeBody =
     unsafe fn(&mut (dyn GuestRuntime + 'static), &[u32; 32], &[[f64; 2]; 32]) -> u32;
+
+enum AccountedLeaf {
+    Unsupported,
+    Poll,
+    Retired(u64),
+}
+
+impl AccountedLeaf {
+    /// Runs the final instructions of a verified read-only leaf from its
+    /// native pre-tail CPU state. Commit only after the tail retires.
+    fn finish(
+        cpu: &mut Cpu,
+        mem: &mut Mem,
+        mut before_tail: Cpu,
+        retired: u64,
+        tail_steps: u64,
+    ) -> Self {
+        before_tail.cycles += retired - tail_steps;
+        for _ in 0..tail_steps {
+            if before_tail.step(mem).is_err() {
+                return Self::Unsupported;
+            }
+        }
+        *cpu = before_tail;
+        Self::Retired(retired)
+    }
+}
+
+#[derive(Clone, Copy)]
+enum RegisteredBody {
+    Function(NativeBody),
+    RamLibc(ram_libc::RamLibc),
+    RamClearPair,
+    RamConditionInit,
+    RamAlarm(ram_alarm_cancel::AlarmOperation),
+    RamAlarmUserData(ram_alarm_cancel::AlarmUserData),
+    RamReadTimeBase,
+    RamThread(ram_thread_wake::ThreadOperation),
+    RamContextClear,
+    RamContextInit,
+    RamContextSave,
+    RamContextInstallOwner,
+    RamContextLoad,
+    InterruptMask(interrupts::InterruptMask),
+    RamCurrentRecord(threads::CurrentGuestRecord),
+    RamThreadBasePriority,
+    RamThreadTerminated,
+    RamHeapSetCurrent,
+    RamExpHeapBlockSize,
+    RamUnitHeapFree,
+    RamHeapCall(heap::HeapOperation),
+    RamMessage(ram_message::RamMessage),
+    RamMessageAdaptive(ram_message::RamMessage),
+    RamAffine(ram_affine::RamAffine),
+    RamMatrix(ram_affine::RamMatrix),
+    RamMatrixInverse(ram_affine::RamInverse),
+    RamQuaternion,
+    RamProjection(ram_affine::RamProjection),
+    RamMatrixTail(u32, matrix_tail::MatrixKind),
+    RamGxLightInit(gx_light_init::LightInit),
+    RamGxMatrix(gx_matrix::MatrixUpload),
+    RamGxPreloadedTail(u32),
+    RamGxProjection(gx_projection::ProjectionState),
+    RamGxRegisters(gx_registers::RegisterState),
+    RamGxTexObj(gx_texobj::TextureObject),
+    RamGxTexInitTail(u32, gx_texobj_init::Constructor),
+    RamGxTlutTail(u32),
+    RamGxViewport(gx_viewport::ViewportState),
+    RamRotationTrig,
+    RamRotationAxis,
+    RamVector(ram_vector::RamVector),
+    RamVectorScalar(ram_vector::RamVectorScalar),
+}
+
+impl RegisteredBody {
+    fn requires_accounting(self) -> bool {
+        self.leaf_return_offset().is_some()
+            || self.checked_call_code().is_some()
+            || matches!(
+                self,
+                Self::RamClearPair
+                    | Self::RamLibc(ram_libc::RamLibc::Wmemcpy)
+                    | Self::RamConditionInit
+                    | Self::RamAlarm(_)
+                    | Self::RamThread(_)
+                    | Self::RamContextClear
+                    | Self::RamContextInit
+                    | Self::RamContextSave
+                    | Self::RamContextLoad
+                    | Self::InterruptMask(_)
+                    | Self::RamCurrentRecord(_)
+                    | Self::RamHeapSetCurrent
+                    | Self::RamExpHeapBlockSize
+                    | Self::RamUnitHeapFree
+                    | Self::RamHeapCall(_)
+                    | Self::RamMessage(_)
+                    | Self::RamMatrixTail(..)
+                    | Self::RamGxTlutTail(_)
+                    | Self::RamGxPreloadedTail(_)
+                    | Self::RamGxTexInitTail(..)
+                    | Self::RamMessageAdaptive(_)
+            )
+    }
+
+    fn leaf_return_offset(self) -> Option<u32> {
+        match self {
+            Self::RamLibc(operation) => operation.leaf_return_offset(),
+            Self::RamThreadBasePriority => Some(threads::BASE_PRIORITY_BLR),
+            Self::RamThreadTerminated => Some(threads::THREAD_TERMINATED_BLR),
+            Self::RamReadTimeBase => Some(ram_alarm_cancel::TIME_BASE_RETURN_OFFSET),
+            Self::RamAlarmUserData(_) => Some(ram_alarm_cancel::ALARM_USER_DATA_RETURN_OFFSET),
+            Self::RamContextInstallOwner => Some(threads::CONTEXT_INSTALL_BOUND),
+            Self::RamUnitHeapFree => Some(heap::UNIT_HEAP_FREE_BLR),
+            Self::RamMatrixInverse(operation) => Some(operation.return_offset()),
+            Self::RamQuaternion => Some(ram_affine::QUATERNION_RETURN_OFFSET),
+            Self::RamVector(ram_vector::RamVector::Normalize) => {
+                Some(ram_vector::REFINED_VECTOR_RETURN_OFFSET)
+            }
+            Self::RamVectorScalar(operation) => Some(operation.return_offset()),
+            Self::RamProjection(operation) => Some(operation.return_offset()),
+            Self::RamGxLightInit(operation) => Some(operation.return_offset()),
+            Self::RamGxMatrix(operation) => Some(operation.return_offset()),
+            Self::RamGxProjection(operation) => Some(operation.return_offset()),
+            Self::RamGxRegisters(operation) => Some(operation.return_offset()),
+            Self::RamGxTexObj(operation) => Some(operation.return_offset()),
+            Self::RamGxViewport(operation) => Some(operation.return_offset()),
+            Self::RamRotationTrig | Self::RamRotationAxis => Some(0xac),
+            _ => None,
+        }
+    }
+
+    fn checked_call_code(self) -> Option<&'static [(u32, u32)]> {
+        match self {
+            Self::RamVector(ram_vector::RamVector::HalfAngle) => Some(&ram_vector::HALF_ANGLE_CODE),
+            Self::RamLibc(operation) => operation.locale_call_code(),
+            _ => None,
+        }
+    }
+
+    fn exact_ram_cycle_bound(self) -> Option<u64> {
+        match self {
+            Self::RamContextClear => Some(threads::CONTEXT_CLEAR_MAX_CYCLES),
+            Self::RamContextInit => Some(threads::CONTEXT_INIT_MAX_CYCLES),
+            Self::RamContextSave => Some(threads::CONTEXT_SAVE_CYCLES),
+            Self::RamCurrentRecord(_) => Some(threads::CurrentGuestRecord::MAX_CYCLES),
+            Self::RamThreadBasePriority => Some(threads::BASE_PRIORITY_CYCLES),
+            Self::RamUnitHeapFree => Some(heap::UNIT_HEAP_FREE_MAX_CYCLES),
+            _ => None,
+        }
+    }
+
+    fn writes_gx_fifo(self) -> bool {
+        matches!(self, Self::RamGxMatrix(_))
+            || matches!(self, Self::RamGxRegisters(operation) if operation != gx_registers::RegisterState::GetScissor)
+    }
+
+    fn supports_entry(self, cpu: &Cpu) -> bool {
+        let (paired_load, paired_store) = match self {
+            Self::RamMessage(ram_message::RamMessage::Init) => return true,
+            Self::RamMessage(_) | Self::RamMessageAdaptive(_) => {
+                return cpu.msr & MSR_EE == 0 && cpu.gpr[5] & 1 == 0;
+            }
+            Self::RamGxMatrix(gx_matrix::MatrixUpload::Viewport) | Self::RamGxViewport(_) => {
+                (false, false)
+            }
+            Self::RamAffine(ram_affine::RamAffine::PairedPoint)
+            | Self::RamMatrixInverse(_)
+            | Self::RamQuaternion
+            | Self::RamGxMatrix(_)
+            | Self::RamRotationAxis
+            | Self::RamVector(_) => (true, true),
+            Self::RamVectorScalar(_) => (true, false),
+            Self::RamMatrix(operation) => (operation.reads_matrix(), true),
+            Self::RamGxProjection(gx_projection::ProjectionState::SetMatrix) => return true,
+            Self::RamGxProjection(_) => (true, true),
+            Self::RamRotationTrig => (false, true),
+            Self::RamAffine(_) | Self::RamProjection(_) | Self::RamMatrixTail(..) => {
+                (false, false)
+            }
+            _ => return true,
+        };
+        // Keep the guest's FPU-unavailable exception and lazy context switch.
+        if cpu.msr & guest_cpu::MSR_FP == 0 {
+            return false;
+        }
+        let gqr0 = cpu.gqr(0);
+        // The interpreter uses float storage for both load/store tags 0..=3.
+        (!paired_load || (gqr0 >> 16) & 7 < 4) && (!paired_store || gqr0 & 7 < 4)
+    }
+}
 
 std::thread_local! {
     /// The switched function whose Rust body is running, for the panic message.
@@ -405,11 +589,111 @@ fn take_native_r4() -> Option<u32> {
 /// builds abort on panic, so the hook is the only place to say which one).
 unsafe fn run_native(
     addr: u32,
-    body: NativeBody,
+    body: RegisteredBody,
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
     fprs: &[[f64; 2]; 32],
-) -> u32 {
+    lr: u32,
+) -> Option<u32> {
+    let body = match body {
+        RegisteredBody::Function(body) => body,
+        RegisteredBody::RamLibc(operation) => return operation.execute(runtime.memory(), gprs),
+        RegisteredBody::RamClearPair => {
+            return ram_init::clear_pair(runtime.memory(), addr, gprs[3]);
+        }
+        RegisteredBody::RamContextClear => {
+            return threads::clear_guest_context(runtime.memory(), addr, gprs[3]);
+        }
+        RegisteredBody::RamContextInit => {
+            return threads::init_guest_context(runtime.memory(), addr, gprs, lr);
+        }
+        RegisteredBody::RamContextSave
+        | RegisteredBody::RamContextInstallOwner
+        | RegisteredBody::RamContextLoad
+        | RegisteredBody::RamConditionInit
+        | RegisteredBody::RamMatrixInverse(_)
+        | RegisteredBody::RamQuaternion
+        | RegisteredBody::RamMatrixTail(..)
+        | RegisteredBody::RamGxLightInit(_)
+        | RegisteredBody::RamGxMatrix(_)
+        | RegisteredBody::RamGxTexObj(_)
+        | RegisteredBody::RamGxTlutTail(_)
+        | RegisteredBody::RamGxPreloadedTail(_)
+        | RegisteredBody::RamGxTexInitTail(..)
+        | RegisteredBody::RamAlarm(_)
+        | RegisteredBody::RamAlarmUserData(_)
+        | RegisteredBody::RamReadTimeBase
+        | RegisteredBody::RamThread(_)
+        | RegisteredBody::RamThreadTerminated
+        | RegisteredBody::RamHeapCall(_)
+        | RegisteredBody::InterruptMask(_) => return None,
+        RegisteredBody::RamCurrentRecord(record) => return record.read(runtime.memory(), addr),
+        RegisteredBody::RamThreadBasePriority => {
+            return threads::thread_base_priority(runtime.memory(), addr, gprs[3]);
+        }
+        RegisteredBody::RamHeapSetCurrent => {
+            return heap::set_current_guest_heap(runtime.memory(), addr, gprs[13], gprs[3]);
+        }
+        RegisteredBody::RamExpHeapBlockSize => {
+            return heap::exp_heap_block_size(runtime.memory(), addr, gprs[3]);
+        }
+        RegisteredBody::RamUnitHeapFree => {
+            return heap::free_unit_heap(runtime.memory(), addr, gprs, lr);
+        }
+        RegisteredBody::RamMessage(operation) | RegisteredBody::RamMessageAdaptive(operation) => {
+            return operation.execute(runtime.memory(), gprs);
+        }
+        RegisteredBody::RamAffine(operation) => {
+            operation.execute(runtime.memory(), [gprs[3], gprs[4], gprs[5]])?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamMatrix(operation) => {
+            let xyz = [fprs[1][0], fprs[2][0], fprs[3][0]];
+            operation.execute(runtime.memory(), [gprs[3], gprs[4], gprs[5], gprs[6]], xyz)?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamProjection(operation) => {
+            operation.execute(runtime.memory(), addr, gprs[2], gprs[3], fprs)?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamRotationTrig => {
+            let trig = [fprs[1][0], fprs[2][0]];
+            ram_affine::rotation_trig(runtime.memory(), gprs[2], gprs[3], gprs[4], trig)?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamRotationAxis => {
+            let trig = [fprs[1][0], fprs[2][0]];
+            ram_affine::rotation_axis(runtime.memory(), gprs[2], gprs[3], gprs[4], trig)?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamGxProjection(operation) => {
+            operation.execute(runtime.memory(), gprs[2], gprs[3], gprs[4])?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamGxRegisters(operation) => {
+            if operation != gx_registers::RegisterState::GetScissor {
+                return None;
+            }
+            gx_registers::RegisterState::readback(
+                runtime.memory(),
+                gprs[2],
+                [gprs[3], gprs[4], gprs[5], gprs[6]],
+            )?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamGxViewport(operation) => {
+            operation.execute(runtime.memory(), gprs[2], gprs[3], fprs)?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamVector(operation) => {
+            operation.execute(runtime.memory(), [gprs[2], gprs[3], gprs[4], gprs[5]], fprs[1][0])?;
+            return Some(gprs[3]);
+        }
+        RegisteredBody::RamVectorScalar(operation) => {
+            set_native_f1(operation.execute(runtime.memory(), gprs[2], gprs[3], gprs[4])?);
+            return Some(gprs[3]);
+        }
+    };
     use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
     // The body now running and when it started, for a watchdog thread that
     // names one that runs for 30 s (a loop with no guest access never ends).
@@ -446,7 +730,20 @@ unsafe fn run_native(
     let r3 = body(runtime, gprs, fprs);
     BODY.store(outer, Ordering::Relaxed);
     RUNNING_BODY.with(|b| b.set(outer));
-    r3
+    Some(r3)
+}
+
+/// Runs a body with the saved entry CPU available to accounted and lockstep calls.
+unsafe fn run_accounted_body(
+    addr: u32,
+    body: RegisteredBody,
+    runtime: &mut (dyn GuestRuntime + 'static),
+    cpu: &Cpu,
+) -> Option<u32> {
+    if matches!(body, RegisteredBody::RamContextSave) {
+        return threads::save_guest_context(runtime.memory(), addr, cpu);
+    }
+    unsafe { run_native(addr, body, runtime, &cpu.gpr, &cpu.fpr, cpu.lr) }
 }
 
 /// Pre-call state of a switched function, held until it returns so the body
@@ -486,12 +783,27 @@ fn original_frame(mem: &Mem, addr: u32) -> Option<u32> {
     Some(0)
 }
 
+/// Records shadow hardware accesses so RAM-only calls can decline them.
+struct ShadowMmio(Rc<Cell<bool>>);
+
+impl guest_mem::Mmio for ShadowMmio {
+    fn read(&mut self, _: u32, _: u32) -> u32 {
+        self.0.set(true);
+        0
+    }
+
+    fn write(&mut self, _: u32, _: u32, _: u32) {
+        self.0.set(true);
+    }
+}
+
 /// A CPU and RAM that run the body for validation without touching the live
 /// machine. Guest calls the body makes run here too.
 struct ShadowRuntime {
     cpu: Cpu,
     mem: Mem,
     blocks: Blocks,
+    mmio_accessed: Rc<Cell<bool>>,
     /// Where the body's guest calls start their stack. Set per check to the
     /// original's own frame (entry `sp` minus its `stwu` size), so callees
     /// that read stack bytes nobody wrote see the same leftovers as in the
@@ -501,11 +813,19 @@ struct ShadowRuntime {
 
 impl ShadowRuntime {
     fn new() -> Self {
-        Self { cpu: Cpu::new(), mem: Mem::new(Box::new(NullMmio)), blocks: Blocks::new(&[]), stack_top: SHADOW_STACK_TOP }
+        let mmio_accessed = Rc::new(Cell::new(false));
+        Self {
+            cpu: Cpu::new(),
+            mem: Mem::new(Box::new(ShadowMmio(mmio_accessed.clone()))),
+            blocks: Blocks::new(&[]),
+            mmio_accessed,
+            stack_top: SHADOW_STACK_TOP,
+        }
     }
 
     /// Copies live RAM into the shadow and restores the entry CPU.
     fn load(&mut self, cpu: &Cpu, live: &Mem) -> bool {
+        self.mmio_accessed.set(false);
         for (base, len) in RAM_REGIONS {
             let (Some(src), Some(dst)) = (live.ram(base, len), self.mem.ram_mut(base, len)) else {
                 return false;
@@ -562,13 +882,32 @@ impl ShadowRuntime {
     }
 
     /// Runs the guest function at `entry` on the shadow until it returns to
-    /// `return_to`; returns the instruction count it executed.
-    fn run_function(&mut self, entry: u32, return_to: u32, max_steps: u64) -> Option<u64> {
+    /// `return_to`. Supplied code spans bound the skipped instructions to
+    /// those covered by the live dispatcher's observer checks.
+    fn run_function(
+        &mut self,
+        entry: u32,
+        return_to: u32,
+        max_steps: u64,
+        code: &[(u32, u32)],
+    ) -> Option<u64> {
         let entry_sp = self.cpu.gpr[1];
         self.cpu.pc = entry;
         let mut steps = 0u64;
         while !(self.cpu.pc == return_to && self.cpu.gpr[1] == entry_sp) {
+            let block_start = self.cpu.pc;
+            let max_block_steps = if code.is_empty() {
+                u32::MAX
+            } else {
+                let &(_, last) = code
+                    .iter()
+                    .find(|&&(start, last)| (start..=last).contains(&block_start))?;
+                (last - block_start) / 4 + 1
+            };
             let (n, _) = self.cpu.run_block(&mut self.mem, &mut self.blocks).ok()?;
+            if n > max_block_steps {
+                return None;
+            }
             steps += u64::from(n).max(1);
             if steps > max_steps {
                 return None;
@@ -576,6 +915,26 @@ impl ShadowRuntime {
         }
         Some(steps)
     }
+}
+
+/// Interprets a verified instruction path through its terminal instruction.
+fn run_through(cpu: &mut Cpu, mem: &mut Mem, terminal: u32, cycles: u64) -> bool {
+    for step in 1..=cycles {
+        if (cpu.pc == terminal) != (step == cycles) || cpu.step(mem).is_err() {
+            return false;
+        }
+    }
+    true
+}
+
+fn same_cpu_state(a: &mut Cpu, b: &mut Cpu) -> bool {
+    let mut a_state = Snap::saver();
+    let mut b_state = Snap::saver();
+    a.snap(&mut a_state);
+    b.snap(&mut b_state);
+    a_state.into_bytes() == b_state.into_bytes()
+        && a.exceptions == b.exceptions
+        && a.tb_reads == b.tb_reads
 }
 
 impl GuestRuntime for ShadowRuntime {
@@ -739,8 +1098,9 @@ fn copy_ranges(src: &Mem, dst: &mut Mem, ranges: &[(u32, u32)]) {
 pub struct System {
     memcpy_validator: Option<memcpy_validation::Validator>,
     native_memcpy: Option<native_memcpy::NativeCopy>,
+    e1_ring_copy: Option<nw4r_stream::E1RingCopy>,
     /// Opt-in Rust bodies by guest address ([`System::register_native`]).
-    native_bodies: Vec<(u32, NativeBody)>,
+    native_bodies: Vec<(u32, RegisteredBody)>,
     /// REL bodies waiting for their module to link ([`System::register_native_rel`]):
     /// the location, the body and its kind (0 word, 1 void, 2 float).
     native_rel_pending: Vec<(RelAddress, NativeBody, u8)>,
@@ -762,6 +1122,8 @@ pub struct System {
     /// in lockstep mode, so a hot body can't use up a rarer one's share; in
     /// accounted mode, what remains for all bodies together.
     native_budget: u32,
+    /// Optional independent accounted validation limits for explicit SDK entries.
+    accounted_entry_budgets: Vec<(u32, u32)>,
     /// Per body, by address: lockstep calls begun, and how they ended
     /// (validated, failed, inconclusive).
     native_per_body: Vec<(u32, [u64; 4])>,
@@ -786,6 +1148,7 @@ pub struct System {
     pub cpu: Cpu,
     pub mem: Mem,
     pub hw: Rc<RefCell<Hw>>,
+    gx_trace_sites: Vec<u32>,
     pub ios_version: u32,
     pub linked: Vec<LinkedModule>,
     /// `OSLink` calls in flight: (module header, return address).
@@ -1025,7 +1388,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -1034,6 +1397,826 @@ impl System {
     /// baked into `game-recomp`. The switch is opt-in: callers decide when to
     /// register.
     pub fn register_native(&mut self, addr: u32, body: NativeBody) {
+        self.register_body(addr, RegisteredBody::Function(body));
+    }
+
+    /// Registers a RAM-only C operation at a caller-verified interpreter entry.
+    /// The original instructions run when the operation cannot use guest RAM.
+    /// The active native mode controls register and cycle accounting.
+    pub fn register_ram_libc(&mut self, addr: u32, operation: ram_libc::RamLibc) {
+        self.register_ram_body(addr, RegisteredBody::RamLibc(operation), false);
+    }
+
+    /// Registers a void alarm initializer at a caller-verified entry. The
+    /// current PPC leaf must match the RAM-only two-word initializer.
+    pub fn register_ram_alarm_create(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamClearPair, true);
+    }
+
+    /// Registers the accounted E1 OSSetAlarmUserData word store.
+    pub fn register_ram_alarm_set_user_data(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamAlarmUserData(ram_alarm_cancel::AlarmUserData::Set),
+            false,
+        );
+    }
+
+    /// Registers the accounted E1 OSGetAlarmUserData word load.
+    pub fn register_ram_alarm_get_user_data(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamAlarmUserData(ram_alarm_cancel::AlarmUserData::Get),
+            false,
+        );
+    }
+
+    /// Registers a guarded SDK `OSCancelAlarm` body with verified DEC rearm in accounted mode.
+    pub fn register_ram_alarm_cancel(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamAlarm(ram_alarm_cancel::AlarmOperation::Cancel),
+            false,
+        );
+    }
+
+    /// Registers the exact raw E1 OSGetTime leaf in accounted mode.
+    pub fn register_ram_read_time_base(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamReadTimeBase, false);
+    }
+
+    /// Registers the adjusted E1 __OSGetSystemTime wrapper in accounted mode.
+    pub fn register_ram_read_system_time(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamAlarm(ram_alarm_cancel::AlarmOperation::ReadAdjustedClock),
+            false,
+        );
+    }
+
+    /// Registers the masked internal alarm walk up to its original cancellation call.
+    pub fn register_ram_alarm_cancel_internal(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamAlarm(ram_alarm_cancel::AlarmOperation::CancelInternal),
+            false,
+        );
+    }
+
+    /// Registers guarded one-shot and periodic lanes of the SDK's `InsertAlarm` helper.
+    pub fn register_ram_alarm_insert(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamAlarm(ram_alarm_cancel::AlarmOperation::Insert),
+            false,
+        );
+    }
+
+    /// Registers the guarded E1 `OSSetAlarm` wrapper up to its guest insertion call.
+    pub fn register_ram_alarm_set_one_shot(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamAlarm(ram_alarm_cancel::AlarmOperation::SetOneShot),
+            false,
+        );
+    }
+
+    /// Registers the guarded E1 `OSSetPeriodicAlarm` wrapper up to its guest insertion call.
+    pub fn register_ram_alarm_set_periodic(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamAlarm(ram_alarm_cancel::AlarmOperation::SetPeriodic),
+            false,
+        );
+    }
+
+    /// Registers a guest `OSInitThreadQueue` at a caller-verified entry. It
+    /// clears the head and tail of the guest queue in accounted or lockstep mode.
+    pub fn register_ram_thread_queue_init(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamClearPair, false);
+    }
+
+    /// Registers E1 OSInitCond through its shared queue initializer.
+    pub fn register_ram_condition_init(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamConditionInit, false);
+    }
+
+    /// Registers the E1 SDK's guarded wait-to-ready splice.
+    pub fn register_ram_thread_wake(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Wake),
+            false,
+        );
+    }
+
+    /// Registers the E1 OSSignalCond tail call and its guarded wake path.
+    pub fn register_ram_condition_signal(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::ConditionSignal),
+            false,
+        );
+    }
+
+    /// Registers E1 OSWaitCond's mutex release through the guest scheduler hold.
+    pub fn register_ram_condition_wait_release(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::ConditionWaitRelease),
+            false,
+        );
+    }
+
+    /// Registers the E1 OSSleepThread insertion through the guest scheduler call.
+    pub fn register_ram_thread_sleep(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Sleep),
+            false,
+        );
+    }
+
+    /// Registers E1 OSYieldThread through its original forced scheduler call.
+    pub fn register_ram_thread_yield(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Yield),
+            false,
+        );
+    }
+
+    /// Registers E1 SelectThread's forced enqueue up to the original OSSaveContext.
+    pub fn register_ram_thread_select_forced(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::SelectForced),
+            false,
+        );
+    }
+
+    /// Registers the E1 OSCreateThread prefix through its original OSInitContext call.
+    pub fn register_ram_thread_create(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Create),
+            false,
+        );
+    }
+
+    /// Registers guarded E1 OSCancelThread selection at the normal entry.
+    pub fn register_ram_thread_cancel(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Cancel),
+            false,
+        );
+    }
+
+    /// Registers the suspended READY OSCancelThread prefix through guest mutex cleanup.
+    pub fn register_ram_thread_cancel_suspended(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::CancelSuspended),
+            false,
+        );
+    }
+
+    /// Registers the linked READY OSCancelThread prefix through guest mutex cleanup.
+    pub fn register_ram_thread_cancel_ready(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::CancelReady),
+            false,
+        );
+    }
+
+    /// Registers the nonmutex WAITING cancellation prefix through guest mutex cleanup.
+    pub fn register_ram_thread_cancel_waiting(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::CancelWaiting),
+            false,
+        );
+    }
+
+    /// Registers OSCancelThread's joinable self-cancellation prefix.
+    pub fn register_ram_thread_cancel_running(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::CancelRunning),
+            false,
+        );
+    }
+
+    /// Registers OSCancelThread's detached self-cancellation prefix.
+    pub fn register_ram_thread_cancel_running_detached(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::CancelRunningDetached),
+            false,
+        );
+    }
+
+    /// Registers OSCancelThread's detached READY or nonmutex WAITING path.
+    pub fn register_ram_thread_cancel_queued_detached(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::CancelQueuedDetached),
+            false,
+        );
+    }
+
+    /// Registers the joinable E1 OSExitThread prefix through its original mutex cleanup call.
+    pub fn register_ram_thread_exit(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Exit),
+            false,
+        );
+    }
+
+    /// Registers E1 OSJoinThread up to its original join queue sleep call.
+    pub fn register_ram_thread_join(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Join),
+            false,
+        );
+    }
+
+    /// Registers E1 OSDetachThread through its original join queue wakeup call.
+    pub fn register_ram_thread_detach(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Detach),
+            false,
+        );
+    }
+
+    /// Registers E1 OSSuspendThread through the scheduler call for a first self-suspend.
+    pub fn register_ram_thread_suspend(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Suspend),
+            false,
+        );
+    }
+
+    /// Registers the E1 SDK's guarded suspend-count and ready admission paths.
+    pub fn register_ram_thread_resume(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Resume),
+            false,
+        );
+    }
+
+    /// Registers the guarded READY path of the E1 SDK's SetEffectivePriority helper.
+    pub fn register_ram_thread_priority(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::Priority),
+            false,
+        );
+    }
+
+    /// Registers the guarded E1 OSDisableScheduler counter update.
+    pub fn register_scheduler_disable(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::SchedulerDisable),
+            false,
+        );
+    }
+
+    /// Registers the guarded E1 OSEnableScheduler counter update.
+    pub fn register_scheduler_enable(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::SchedulerEnable),
+            false,
+        );
+    }
+
+    /// Registers the guarded E1 OSSetSwitchThreadCallback slot exchange.
+    pub fn register_ram_thread_switch_callback(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::SwitchCallback),
+            false,
+        );
+    }
+
+    /// Registers the E1 SDK's four-word OSMutex initializer in accounted mode.
+    pub fn register_ram_mutex_init(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::MutexInit),
+            false,
+        );
+    }
+
+    /// Registers the E1 SDK's uncontended and recursive OSMutex acquisition paths.
+    pub fn register_ram_mutex_lock(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::MutexLock),
+            false,
+        );
+    }
+
+    /// Registers the guarded nonblocking E1 OSMutex acquisition in accounted mode.
+    pub fn register_ram_mutex_try_lock(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::MutexTryLock),
+            false,
+        );
+    }
+
+    /// Registers recursive and guarded final OSMutex releases in accounted mode.
+    pub fn register_ram_mutex_unlock(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::MutexUnlock),
+            false,
+        );
+    }
+
+    /// Registers the masked first release in E1 __OSUnlockAllMutex.
+    pub fn register_ram_mutex_unlock_all(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::MutexUnlockAll),
+            false,
+        );
+    }
+
+    /// Registers a verified `OSClearContext` entry for accounted and lockstep modes.
+    pub fn register_ram_context_clear(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamContextClear, false);
+    }
+
+    /// Registers a verified `OSInitContext` entry for accounted and lockstep modes.
+    pub fn register_ram_context_init(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamContextInit, false);
+    }
+
+    /// Registers a verified `OSSaveContext` entry for accounted and lockstep modes.
+    pub fn register_ram_context_save(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamContextSave, false);
+    }
+
+    /// Registers the owner-match return of E1 OSSetCurrentContext.
+    pub fn register_ram_context_install_owner(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamContextInstallOwner, false);
+    }
+
+    /// Registers a guarded cooperative `OSLoadContext` in accounted mode.
+    pub fn register_ram_context_load(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamContextLoad, false);
+    }
+
+    /// Registers a verified SDK interrupt-mask leaf for accounted execution.
+    pub fn register_interrupt_mask(&mut self, addr: u32, operation: interrupts::InterruptMask) {
+        self.register_ram_body(addr, RegisteredBody::InterruptMask(operation), false);
+    }
+
+    /// Registers a verified `OSGetCurrentContext` entry for accounted and lockstep modes.
+    pub fn register_ram_current_context(&mut self, addr: u32) {
+        let body = RegisteredBody::RamCurrentRecord(threads::CurrentGuestRecord::Context);
+        self.register_ram_body(addr, body, false);
+    }
+
+    /// Registers a verified `OSGetCurrentThread` entry for accounted and lockstep modes.
+    pub fn register_ram_current_thread(&mut self, addr: u32) {
+        let body = RegisteredBody::RamCurrentRecord(threads::CurrentGuestRecord::Thread);
+        self.register_ram_body(addr, body, false);
+    }
+
+    /// Registers the verified E1 OSGetThreadPriority leaf.
+    pub fn register_ram_thread_base_priority(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamThreadBasePriority, false);
+    }
+
+    /// Registers the verified E1 OSIsThreadTerminated leaf in accounted mode.
+    pub fn register_ram_thread_terminated(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamThreadTerminated, false);
+    }
+
+    /// Registers a verified `OSSetCurrentHeap` entry. In accounted and lockstep
+    /// modes the hook exchanges the guest SDA heap word and returns its old value.
+    pub fn register_ram_heap_set_current(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamHeapSetCurrent, false);
+    }
+
+    /// Registers the masked E1 MEMSetAllocModeForExpHeap halfword update.
+    pub fn register_ram_exp_heap_set_alloc_mode(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::HeapAllocMode),
+            false,
+        );
+    }
+
+    /// Registers the masked E1 MEMSetGroupIDForExpHeap halfword exchange.
+    pub fn register_ram_exp_heap_set_group_id(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::HeapGroupId),
+            false,
+        );
+    }
+
+    /// Registers a verified `MEMGetSizeForMBlockExpHeap` entry. Accounted and
+    /// lockstep executions read the raw size word from an eligible guest header.
+    pub fn register_ram_exp_heap_block_size(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamExpHeapBlockSize, false);
+    }
+
+    /// Registers the clear-mode E1 front selection through its original guest carve.
+    pub fn register_ram_exp_heap_alloc_front(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ExpAlloc(
+                heap::ExpAllocDirection::Front,
+            )),
+            false,
+        );
+    }
+
+    /// Registers the clear-mode E1 tail selection through its original guest carve.
+    pub fn register_ram_exp_heap_alloc_tail(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ExpAlloc(
+                heap::ExpAllocDirection::Tail,
+            )),
+            false,
+        );
+    }
+
+    /// Registers a verified E1 expandable heap unlink through its guest recycle call.
+    pub fn register_ram_exp_heap_free(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ExpFree),
+            false,
+        );
+    }
+
+    /// Registers the verified E1 expandable heap shrink and adjacent-record growth paths.
+    pub fn register_ram_exp_heap_resize(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ExpResize),
+            false,
+        );
+    }
+
+    /// Registers the guarded unlocked lane of E1 MEMGetTotalFreeSizeForExpHeap.
+    pub fn register_ram_exp_heap_free_bytes(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ExpFreeBytes),
+            false,
+        );
+    }
+
+    /// Registers the guarded unlocked lane of E1 MEMGetAllocatableSizeForExpHeapEx.
+    pub fn register_ram_exp_heap_allocatable_bytes(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ExpAllocatableBytes),
+            false,
+        );
+    }
+
+    /// Registers the guarded unlocked E1 MEMAdjustExpHeap lane.
+    pub fn register_ram_exp_heap_adjust(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ExpAdjust),
+            false,
+        );
+    }
+
+    /// Registers the guarded unlocked E1 expandable-heap recycle helper.
+    pub fn register_ram_exp_heap_recycle(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ExpRecycle),
+            false,
+        );
+    }
+
+    /// Registers the guarded unlocked E1 frame-heap state restore.
+    pub fn register_ram_frame_heap_restore(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::FrameRestore),
+            false,
+        );
+    }
+
+    /// Registers the guarded unlocked E1 MEMAdjustFrmHeap lane.
+    pub fn register_ram_frame_heap_adjust(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::FrameAdjust),
+            false,
+        );
+    }
+
+    /// Registers the guarded unlocked E1 MEMAllocFromFrmHeapEx lane without fill.
+    pub fn register_ram_frame_heap_alloc(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::FrameAlloc),
+            false,
+        );
+    }
+
+    /// Registers the checked E1 heap-list removal leaf.
+    pub fn register_ram_heap_list_remove(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::ListRemove),
+            true,
+        );
+    }
+
+    /// Registers frame-heap publication after the original shared initializer.
+    pub fn register_ram_frame_heap_create(&mut self, addr: u32) {
+        if let Some(tail) = heap::FrameCreateTail::discover(&self.mem, addr) {
+            if self.native_body(tail.resume).is_none() {
+                self.register_body(
+                    tail.resume,
+                    RegisteredBody::RamHeapCall(heap::HeapOperation::FrameCreateTail(addr)),
+                );
+            }
+        }
+    }
+
+    /// Registers the guarded unlocked E1 MEMFreeToFrmHeap lane.
+    pub fn register_ram_frame_heap_free(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::FrameFree),
+            false,
+        );
+    }
+
+    /// Registers the guarded E1 frame-heap capacity query.
+    pub fn register_ram_frame_heap_capacity(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::FrameCapacity),
+            false,
+        );
+    }
+
+    /// Registers the guarded unlocked E1 MEMRecordStateForFrmHeap lane without fill.
+    pub fn register_ram_frame_heap_record(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::FrameRecord),
+            false,
+        );
+    }
+
+    /// Registers a verified unit-heap free entry. The unlocked RAM path is
+    /// available in accounted and lockstep modes.
+    pub fn register_ram_unit_heap_free(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamUnitHeapFree, false);
+    }
+
+    /// Registers the guarded unlocked E1 MEMCountFreeBlockForUnitHeap lane.
+    pub fn register_ram_unit_heap_free_count(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::UnitFreeCount),
+            false,
+        );
+    }
+
+    /// Registers the verified unlocked lane of the E1 SDK's unit heap allocator.
+    pub fn register_ram_unit_heap_alloc(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::UnitAlloc),
+            false,
+        );
+    }
+
+    /// Registers a guest message-ring operation at a verified interpreter entry.
+    /// These use accounted or lockstep execution. Sends and receives also
+    /// require nonblocking arguments and masked interrupts.
+    pub fn register_ram_message(&mut self, addr: u32, operation: ram_message::RamMessage) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamMessage(operation),
+            operation == ram_message::RamMessage::Init,
+        );
+    }
+
+    /// Registers an E1 transfer that chooses a returning, wakeup, or blocking
+    /// path from the live queue. All paths share the same entry budget.
+    pub fn register_ram_message_adaptive(&mut self, addr: u32, operation: ram_message::RamMessage) {
+        if operation == ram_message::RamMessage::Init {
+            self.register_ram_message(addr, operation);
+            return;
+        }
+        self.register_ram_body(addr, RegisteredBody::RamMessageAdaptive(operation), false);
+    }
+
+    /// Registers the guarded E1 OSReceiveMessage path up to the guest sender wakeup.
+    pub fn register_ram_message_receive_wake(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::MessageReceiveWake),
+            false,
+        );
+    }
+
+    /// Registers the guarded E1 OSSendMessage path up to the guest receiver wakeup.
+    pub fn register_ram_message_send_wake(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamThread(ram_thread_wake::ThreadOperation::MessageSendWake),
+            false,
+        );
+    }
+
+    /// Registers a void RAM affine operation at a caller-verified interpreter entry.
+    /// The original runs when the FPU, storage mode, or operands are unsuitable.
+    pub fn register_ram_affine(&mut self, addr: u32, operation: ram_affine::RamAffine) {
+        self.register_ram_body(addr, RegisteredBody::RamAffine(operation), true);
+    }
+
+    /// Registers a void paired-single matrix routine with float RAM storage.
+    pub fn register_ram_matrix(&mut self, addr: u32, operation: ram_affine::RamMatrix) {
+        self.register_ram_body(addr, RegisteredBody::RamMatrix(operation), true);
+    }
+
+    /// Registers the returning PSMTXInverse entry for accounted execution.
+    pub fn register_ram_matrix_inverse(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamMatrixInverse(ram_affine::RamInverse::Affine),
+            false,
+        );
+    }
+
+    /// Registers the returning PSMTXInvXpose entry for accounted execution.
+    pub fn register_ram_matrix_inverse_transpose(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamMatrixInverse(ram_affine::RamInverse::Transpose),
+            false,
+        );
+    }
+
+    /// Registers the GQR0 float PSMTXQuat entry for accounted execution.
+    pub fn register_ram_quaternion(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamQuaternion, true);
+    }
+
+    /// Registers a scalar projection builder at a verified SDK entry.
+    pub fn register_ram_projection(&mut self, addr: u32, operation: ram_affine::RamProjection) {
+        self.register_ram_body(addr, RegisteredBody::RamProjection(operation), true);
+    }
+
+    /// Registers the perspective matrix builder with its guest tangent call.
+    pub fn register_ram_perspective(&mut self, addr: u32) {
+        self.register_matrix_tail(addr, matrix_tail::MatrixKind::Perspective);
+    }
+
+    /// Registers the light projection builder with its guest tangent call.
+    pub fn register_ram_light_perspective(&mut self, addr: u32) {
+        self.register_matrix_tail(addr, matrix_tail::MatrixKind::LightPerspective);
+    }
+
+    /// Registers the look-at matrix stores after the original basis calls.
+    pub fn register_ram_look_at(&mut self, addr: u32) {
+        self.register_matrix_tail(addr, matrix_tail::MatrixKind::LookAt);
+    }
+
+    fn register_matrix_tail(&mut self, addr: u32, kind: matrix_tail::MatrixKind) {
+        if let Some(tail) = matrix_tail::MatrixTail::discover(&self.mem, addr, kind) {
+            if self.native_body(tail.resume).is_none() {
+                self.register_body(tail.resume, RegisteredBody::RamMatrixTail(addr, kind));
+            }
+        }
+    }
+
+    /// Registers an SDK light-object initializer for accounted RAM writes.
+    pub fn register_gx_light_init(&mut self, addr: u32, operation: gx_light_init::LightInit) {
+        self.register_ram_body(addr, RegisteredBody::RamGxLightInit(operation), true);
+    }
+
+    /// Registers an SDK XF upload for accounted FIFO execution.
+    pub fn register_gx_matrix_upload(&mut self, addr: u32, operation: gx_matrix::MatrixUpload) {
+        self.register_ram_body(addr, RegisteredBody::RamGxMatrix(operation), true);
+    }
+
+    /// Registers a guest GX projection record getter or setter.
+    pub fn register_gx_projection_state(
+        &mut self,
+        addr: u32,
+        operation: gx_projection::ProjectionState,
+    ) {
+        self.register_ram_body(addr, RegisteredBody::RamGxProjection(operation), true);
+    }
+
+    /// Registers a guest GX viewport setter.
+    pub fn register_gx_viewport_state(&mut self, addr: u32, operation: gx_viewport::ViewportState) {
+        self.register_ram_body(addr, RegisteredBody::RamGxViewport(operation), true);
+    }
+
+    /// Registers GX scissor readback or an ordered GX register write.
+    pub fn register_gx_register_state(&mut self, addr: u32, operation: gx_registers::RegisterState) {
+        self.register_ram_body(addr, RegisteredBody::RamGxRegisters(operation), true);
+    }
+
+    /// Registers an explicitly selected GX texture-object field operation.
+    pub fn register_gx_texture_object(&mut self, addr: u32, operation: gx_texobj::TextureObject) {
+        self.register_ram_body(addr, RegisteredBody::RamGxTexObj(operation), false);
+    }
+
+    /// Registers the checked state tail of an SDK texture constructor.
+    pub fn register_gx_texobj_init_tail(
+        &mut self,
+        addr: u32,
+        constructor: gx_texobj_init::Constructor,
+    ) {
+        if let Some(tail) = gx_texobj_init::InitTail::discover(&self.mem, addr, constructor) {
+            if self.native_body(tail.resume).is_none() {
+                self.blocks.add_stops(&[tail.resume]);
+                self.register_body(
+                    tail.resume,
+                    RegisteredBody::RamGxTexInitTail(addr, constructor),
+                );
+            }
+        }
+    }
+
+    /// Registers only GXLoadTlut's descriptor stores after the second flush.
+    pub fn register_gx_load_tlut_tail(&mut self, addr: u32) {
+        if let Some(tail) = gx_tlut_tail::TlutTail::discover(&self.mem, addr) {
+            if self.native_body(tail.resume).is_none() {
+                self.register_body(tail.resume, RegisteredBody::RamGxTlutTail(addr));
+            }
+        }
+    }
+
+    /// Registers only the shared state stores after GXLoadTexObjPreLoaded's FIFO path.
+    pub fn register_gx_preloaded_tail(&mut self, addr: u32) {
+        if let Some(tail) = gx_preloaded_tail::PreloadedTail::discover(&self.mem, addr) {
+            if self.native_body(tail.resume).is_none() {
+                // Indexed draws fall through to the join after their final BP
+                // packet. Let the interpreter dispatch there without polling.
+                self.blocks.add_stops(&[tail.resume]);
+                self.register_body(tail.resume, RegisteredBody::RamGxPreloadedTail(addr));
+            }
+        }
+    }
+
+    /// Registers PSMTXRotTrig's E1 argument layout and float GQR0 stores.
+    pub fn register_ram_rotation_trig(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamRotationTrig, true);
+    }
+
+    /// Registers the arbitrary-axis matrix builder called after guest sine and cosine.
+    pub fn register_ram_rotation_axis(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamRotationAxis, true);
+    }
+
+    /// Registers a void GQR0 float vector operation at a caller-verified interpreter entry.
+    /// The original runs when the FPU, storage mode, or operands are unsuitable.
+    pub fn register_ram_vector(&mut self, addr: u32, operation: ram_vector::RamVector) {
+        self.register_ram_body(addr, RegisteredBody::RamVector(operation), true);
+    }
+
+    /// Registers a GQR0 float vector routine with a scalar f1 result.
+    /// Accounted and lockstep mode preserve the original's paired CPU state.
+    pub fn register_ram_vector_scalar(&mut self, addr: u32, operation: ram_vector::RamVectorScalar) {
+        self.register_ram_body(addr, RegisteredBody::RamVectorScalar(operation), true);
+        self.native_float.push(addr);
+    }
+
+    fn register_ram_body(&mut self, addr: u32, body: RegisteredBody, returns_void: bool) {
+        self.native_void.retain(|a| *a != addr);
+        self.native_float.retain(|a| *a != addr);
+        self.native_pair.retain(|a| *a != addr);
+        if returns_void {
+            self.native_void.push(addr);
+        }
+        self.register_body(addr, body);
+    }
+
+    fn register_body(&mut self, addr: u32, body: RegisteredBody) {
         self.native_bodies.retain(|(a, _)| *a != addr);
         self.native_bodies.push((addr, body));
         self.native_bodies.sort_unstable_by_key(|(a, _)| *a);
@@ -1105,6 +2288,7 @@ impl System {
         self.native_lockstep = on;
         self.native_accounted = false;
         self.native_budget = if on { budget } else { 0 };
+        self.accounted_entry_budgets.clear();
     }
 
     /// Accounted replacement: run the body on live state and take the exact
@@ -1113,6 +2297,36 @@ impl System {
         self.native_accounted = on;
         self.native_lockstep = false;
         self.native_budget = if on { budget } else { 0 };
+        self.accounted_entry_budgets.clear();
+    }
+
+    /// Gives explicit SDK sites independent budgets in accounted mode.
+    /// Other registered bodies retain the shared budget.
+    pub fn set_sdk_accounted_budget(&mut self, sites: impl Iterator<Item = u32>, budget: u32) {
+        self.accounted_entry_budgets = sites.map(|site| (site, budget)).collect();
+        self.accounted_entry_budgets
+            .sort_unstable_by_key(|&(site, _)| site);
+        self.accounted_entry_budgets.dedup_by_key(|(site, _)| *site);
+    }
+
+    fn accounted_budget(&self, pc: u32) -> u32 {
+        match self
+            .accounted_entry_budgets
+            .binary_search_by_key(&pc, |&(site, _)| site)
+        {
+            Ok(index) => self.accounted_entry_budgets[index].1,
+            Err(_) => self.native_budget,
+        }
+    }
+
+    fn consume_accounted_budget(&mut self, pc: u32) {
+        match self
+            .accounted_entry_budgets
+            .binary_search_by_key(&pc, |&(site, _)| site)
+        {
+            Ok(index) => self.accounted_entry_budgets[index].1 -= 1,
+            Err(_) => self.native_budget -= 1,
+        }
     }
 
     /// (validated, failed) lockstep comparisons so far.
@@ -1120,7 +2334,7 @@ impl System {
         (self.native_validated, self.native_failed)
     }
 
-    /// Lockstep calls left uncompared because the original took an exception.
+    /// Audited calls left uncompared, including unsupported RAM operands.
     pub fn native_inconclusive(&self) -> u64 {
         self.native_inconclusive
     }
@@ -1157,9 +2371,32 @@ impl System {
     }
 
     #[inline]
-    fn native_body(&self, pc: u32) -> Option<NativeBody> {
+    fn native_body(&self, pc: u32) -> Option<RegisteredBody> {
         // Sorted by address (see `register_native`): this runs for every block.
         self.native_bodies.binary_search_by_key(&pc, |(a, _)| *a).ok().map(|i| self.native_bodies[i].1)
+    }
+
+    fn message_thread_operation(
+        &self,
+        body: RegisteredBody,
+    ) -> Option<ram_thread_wake::ThreadOperation> {
+        use ram_message::RamMessage;
+        use ram_thread_wake::ThreadOperation;
+
+        let RegisteredBody::RamMessageAdaptive(operation) = body else {
+            return None;
+        };
+        if self.native_accounted && operation.blocked_ring(&self.mem, &self.cpu.gpr).is_some() {
+            return Some(ThreadOperation::MessageBlock(operation));
+        }
+        if !operation.has_wake_waiters(&self.mem, self.cpu.gpr[3]) {
+            return None;
+        }
+        match operation {
+            RamMessage::Send => Some(ThreadOperation::MessageSendWake),
+            RamMessage::Receive => Some(ThreadOperation::MessageReceiveWake),
+            RamMessage::Init => None,
+        }
     }
 
     /// Runs the Rust body at `pc`, if one is registered: sets `r3` to its
@@ -1169,10 +2406,26 @@ impl System {
             return false;
         }
         if self.native_accounted {
-            if self.native_budget == 0 {
+            if self.accounted_budget(pc) == 0 {
                 return false;
             }
             let Some(body) = self.native_body(pc) else { return false };
+            if self.message_thread_operation(body).is_some()
+                || matches!(
+                    body,
+                    RegisteredBody::RamContextLoad
+                        | RegisteredBody::RamAlarm(_)
+                        | RegisteredBody::RamThread(_)
+                        | RegisteredBody::RamHeapCall(_)
+                        | RegisteredBody::InterruptMask(_)
+                        | RegisteredBody::RamMatrixTail(..)
+                        | RegisteredBody::RamGxTlutTail(_)
+                        | RegisteredBody::RamGxPreloadedTail(_)
+                        | RegisteredBody::RamGxTexInitTail(..)
+                )
+            {
+                return false;
+            }
             return self.accounted(pc, body);
         }
         if self.native_lockstep {
@@ -1186,19 +2439,57 @@ impl System {
                 }
                 return false;
             }
-            if self.native_body(pc).is_some() && self.body_stats(pc)[0] < u64::from(self.native_budget) {
-                self.begin_lockstep(pc);
+            let Some(body) = self.native_body(pc) else { return false };
+            if self.message_thread_operation(body).is_some()
+                || matches!(
+                    body,
+                    RegisteredBody::RamContextLoad
+                        | RegisteredBody::RamAlarm(_)
+                        | RegisteredBody::RamThread(_)
+                        | RegisteredBody::RamHeapCall(_)
+                        | RegisteredBody::InterruptMask(_)
+                        | RegisteredBody::RamMatrixTail(..)
+                        | RegisteredBody::RamGxTlutTail(_)
+                        | RegisteredBody::RamGxPreloadedTail(_)
+                        | RegisteredBody::RamGxTexInitTail(..)
+                )
+                || body.writes_gx_fifo()
+            {
+                return false;
+            }
+            if !matches!(
+                body,
+                RegisteredBody::RamThreadTerminated
+                    | RegisteredBody::RamGxTexObj(_)
+                    | RegisteredBody::RamContextInstallOwner
+                    | RegisteredBody::RamConditionInit
+                    | RegisteredBody::RamReadTimeBase
+                    | RegisteredBody::RamAlarmUserData(_)
+            )
+                && self.body_stats(pc)[0] < u64::from(self.native_budget)
+            {
+                self.begin_lockstep(pc, body);
             }
             return false;
         }
         if self.in_native {
             return false;
         }
-        let Some(body) = self.native_body(pc) else { return false };
+        let Some(body) = self.native_body(pc).filter(|body| body.supports_entry(&self.cpu)) else {
+            return false;
+        };
+        if body.requires_accounting() {
+            return false;
+        }
         let gprs = self.cpu.gpr;
         let fprs = self.cpu.fpr;
+        let lr = self.cpu.lr;
+        let saved_frame = self.native_frame;
         self.native_frame = (pc, gprs[1], 0);
-        let ret = unsafe { run_native(pc, body, self, &gprs, &fprs) };
+        let Some(ret) = (unsafe { run_native(pc, body, self, &gprs, &fprs, lr) }) else {
+            self.native_frame = saved_frame;
+            return false;
+        };
         self.cpu.gpr[3] = ret;
         if let Some(f1) = take_native_f1().filter(|_| self.native_float.contains(&pc)) {
             self.cpu.fpr[1][0] = f1;
@@ -1212,9 +2503,35 @@ impl System {
 
     /// Snapshots the pre-call machine into the shadow and lets the original
     /// run. The comparison happens when control returns to `lr`.
-    fn begin_lockstep(&mut self, pc: u32) {
+    fn begin_lockstep(&mut self, pc: u32, body: RegisteredBody) {
         let return_to = self.cpu.lr & !3;
         if return_to == 0 || return_to == pc {
+            return;
+        }
+        let crosses_poll = body.exact_ram_cycle_bound().is_some_and(|cycles| {
+            self.cpu.cycles.saturating_add(cycles) >= self.slices.borrow().end
+        });
+        if crosses_poll
+            || matches!(body, RegisteredBody::RamThreadBasePriority
+                if threads::thread_base_priority(&self.mem, pc, self.cpu.gpr[3]).is_none())
+            || matches!(body, RegisteredBody::RamExpHeapBlockSize
+            if heap::exp_heap_block_size(&self.mem, pc, self.cpu.gpr[3]).is_none())
+            || matches!(body, RegisteredBody::RamUnitHeapFree
+                if heap::unit_heap_free_inputs(&self.mem, pc, &self.cpu.gpr).is_none())
+            || matches!(body, RegisteredBody::RamContextClear
+                if threads::context_clear_inputs(&self.mem, pc, self.cpu.gpr[3]).is_none())
+            || matches!(body, RegisteredBody::RamContextInit
+                if threads::context_init_inputs(&self.mem, pc, self.cpu.gpr[3], self.cpu.lr).is_none())
+            || matches!(body, RegisteredBody::RamContextSave
+                if threads::context_save_inputs(&self.mem, pc, &self.cpu).is_none())
+            || matches!(body, RegisteredBody::RamCurrentRecord(record)
+                if record.read(&self.mem, pc).is_none())
+        {
+            // An ineligible call may fault or cross a hardware poll before returning.
+            self.native_inconclusive += 1;
+            let stats = self.body_stats(pc);
+            stats[0] += 1;
+            stats[3] += 1;
             return;
         }
         let shadow = self.native_shadow.get_or_insert_with(ShadowRuntime::new);
@@ -1256,16 +2573,28 @@ impl System {
         shadow.stack_top = original_frame(&shadow.mem, pending.addr)
             .map_or(SHADOW_STACK_TOP, |size| pending.sp.wrapping_sub(size));
         // A panicking body fails the call (builds that unwind; release aborts).
-        let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
-            run_native(pending.addr, body, shadow, &pending.cpu.gpr, &pending.cpu.fpr)
-        }));
-        let Ok(r3) = run else {
-            RUNNING_BODY.with(|b| b.set(0));
-            self.native_failed += 1;
-            self.body_stats(pending.addr)[2] += 1;
-            // Its later calls would panic too: stop checking it.
-            self.body_stats(pending.addr)[0] = u64::from(self.native_budget);
-            return;
+        let run = if body.supports_entry(&pending.cpu) {
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
+                run_accounted_body(pending.addr, body, shadow, &pending.cpu)
+            }))
+        } else {
+            Ok(None)
+        };
+        let r3 = match run {
+            Ok(Some(r3)) => r3,
+            Ok(None) => {
+                self.native_inconclusive += 1;
+                self.body_stats(pending.addr)[3] += 1;
+                return;
+            }
+            Err(_) => {
+                RUNNING_BODY.with(|b| b.set(0));
+                self.native_failed += 1;
+                self.body_stats(pending.addr)[2] += 1;
+                // Its later calls would panic too: stop checking it.
+                self.body_stats(pending.addr)[0] = u64::from(self.native_budget);
+                return;
+            }
         };
         let ignore = [
             (pending.sp.saturating_sub(0x4000), pending.sp.saturating_add(0x1000)),
@@ -1277,7 +2606,14 @@ impl System {
             // Gather-pipe bursts reach the FIFO only at the end of the slice.
             fifo,
         ];
-        let diff = first_ram_difference(&shadow.mem, &self.mem, &ignore, Some(pending.sp));
+        let diff = if body.exact_ram_cycle_bound().is_some()
+            || body.leaf_return_offset().is_some()
+            || matches!(body, RegisteredBody::RamLibc(ram_libc::RamLibc::Wmemcpy))
+        {
+            first_ram_difference(&shadow.mem, &self.mem, &[], None)
+        } else {
+            first_ram_difference(&shadow.mem, &self.mem, &ignore, Some(pending.sp))
+        };
         // The 8 bytes around the first difference, body's then original's.
         let around = diff.map(|a| {
             let at = a & !3;
@@ -1314,10 +2650,199 @@ impl System {
     /// CPU and cycles, run the body on the live pre-call state, and commit.
     /// If RAM differs outside the stack/scratch windows, the original's RAM
     /// is restored and the comparison counts as a failure.
-    fn accounted(&mut self, pc: u32, body: NativeBody) -> bool {
+    fn accounted(&mut self, pc: u32, body: RegisteredBody) -> bool {
         let return_to = self.cpu.lr & !3;
         if return_to == 0 || return_to == pc {
             return false;
+        }
+        // Accounted execution resumes at LR without dispatching its arrival hooks.
+        let leaf_offset = match body {
+            RegisteredBody::RamAffine(operation) => operation.paired_return_offset(),
+            RegisteredBody::RamMatrix(operation) => operation.leaf_return_offset(),
+            RegisteredBody::RamVector(operation) => operation
+                .ordered_return_offset()
+                .or_else(|| body.leaf_return_offset()),
+            _ => body.leaf_return_offset(),
+        };
+        let leaf_terminal = leaf_offset.and_then(|offset| pc.checked_add(offset));
+        let half_angle = matches!(
+            body,
+            RegisteredBody::RamVector(ram_vector::RamVector::HalfAngle)
+        );
+        let checked_code = body.checked_call_code();
+        let observable_call = checked_code.is_some_and(|code| {
+            pc != code[0].0
+                || code.iter().any(|&(start, last)| {
+                    self.interpreter_observes_body(start, last)
+                        || self.gx_trace_sites.binary_search(&start).is_ok()
+                        || (start != pc && self.native_body(start).is_some())
+                })
+        });
+        let wide_copy = matches!(body, RegisteredBody::RamLibc(ram_libc::RamLibc::Wmemcpy));
+        let wide_tail = if wide_copy {
+            ram_libc::wide_copy_tail(&self.mem, pc, MEMCPY.0)
+        } else {
+            None
+        };
+        let observable_wide_copy = wide_copy
+            && (wide_tail.is_none_or(|tail| self.interpreter_observes_body(pc, tail))
+                || self.interpreter_observes_body(MEMCPY.0, MEMCPY_END - 4)
+                || self.native_body(MEMCPY.0).is_some()
+                || self.gx_trace_sites.binary_search(&MEMCPY.0).is_ok()
+                || self.gx_trace_sites.binary_search(&return_to).is_ok()
+                || self.memcpy_uses_interpreter());
+        let observable_return = (leaf_offset.is_some()
+            || checked_code.is_some()
+            || wide_copy
+            || matches!(
+                body,
+                RegisteredBody::RamContextInit
+                    | RegisteredBody::RamContextSave
+                    | RegisteredBody::RamConditionInit
+            ))
+            && (!self.link_calls.is_empty()
+                || self.display.watching()
+                || self.addrs.special.binary_search(&return_to).is_ok()
+                || self.native_body(return_to).is_some());
+        let observable_leaf = leaf_offset.is_some()
+            && (leaf_terminal.is_none_or(|terminal| self.interpreter_observes_body(pc, terminal))
+                || self.gx_trace_sites.binary_search(&return_to).is_ok());
+        let observable_condition_init = matches!(body, RegisteredBody::RamConditionInit)
+            && (self.interpreter_observes_body(pc, pc)
+                || self.interpreter_observes_body(
+                    ram_init::CONDITION_INIT_TARGET,
+                    ram_init::CONDITION_INIT_TARGET_BLR,
+                )
+                || self.native_body(ram_init::CONDITION_INIT_TARGET).is_some()
+                || self.gx_trace_sites.binary_search(&ram_init::CONDITION_INIT_TARGET).is_ok()
+                || self.gx_trace_sites.binary_search(&return_to).is_ok());
+        let observable_flush = match body {
+            RegisteredBody::RamGxRegisters(operation) => operation.texture_flush_range()
+                .is_some_and(|(start, end)| {
+                    self.interpreter_observes_body(start, end)
+                        || self.gx_trace_sites.binary_search(&start).is_ok()
+                        || self.native_body(start).is_some_and(|body| !matches!(
+                            body, RegisteredBody::RamGxRegisters(gx_registers::RegisterState::FlushTextureState)
+                        ))
+                }),
+            _ => false,
+        };
+        if observable_return
+            || observable_leaf
+            || observable_call
+            || observable_wide_copy
+            || observable_condition_init
+            || observable_flush
+            || !body.supports_entry(&self.cpu)
+            || matches!(body, RegisteredBody::RamMessage(operation) | RegisteredBody::RamMessageAdaptive(operation)
+                if !operation.can_execute(&self.mem, &self.cpu.gpr))
+            || matches!(body, RegisteredBody::RamClearPair
+                if !ram_init::can_clear_pair(&self.mem, pc, self.cpu.gpr[3]))
+            || matches!(body, RegisteredBody::RamHeapSetCurrent
+                if heap::current_heap_slot(&self.mem, pc, self.cpu.gpr[13]).is_none())
+            || matches!(body, RegisteredBody::RamExpHeapBlockSize
+                if heap::exp_heap_block_size(&self.mem, pc, self.cpu.gpr[3]).is_none())
+            || matches!(body, RegisteredBody::RamUnitHeapFree
+                if heap::unit_heap_free_inputs(&self.mem, pc, &self.cpu.gpr).is_none())
+            || matches!(body, RegisteredBody::RamContextClear
+                if threads::context_clear_inputs(&self.mem, pc, self.cpu.gpr[3]).is_none())
+            || matches!(body, RegisteredBody::RamContextInit
+                if threads::context_init_inputs(&self.mem, pc, self.cpu.gpr[3], self.cpu.lr).is_none())
+            || matches!(body, RegisteredBody::RamContextSave
+                if threads::context_save_inputs(&self.mem, pc, &self.cpu).is_none())
+            || matches!(body, RegisteredBody::RamCurrentRecord(record)
+                if record.read(&self.mem, pc).is_none())
+        {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        }
+        let end = self.slices.borrow().end;
+        let leaf = match body {
+            RegisteredBody::RamThreadBasePriority => {
+                threads::run_thread_base_priority(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamThreadTerminated => {
+                threads::run_thread_terminated(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamContextInstallOwner => {
+                threads::run_context_install_owner(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamConditionInit => {
+                ram_init::run_condition_init(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamReadTimeBase => {
+                ram_alarm_cancel::run_raw_time_base(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamAlarmUserData(operation) => {
+                operation.run(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamMatrixInverse(operation) => {
+                ram_affine::run_inverse(operation, pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamQuaternion => {
+                ram_affine::run_quaternion(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamLibc(operation) => {
+                operation.run_byte_search(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamVectorScalar(operation) => {
+                ram_vector::run_scalar(operation, pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamVector(operation) => {
+                operation.run_ordered_leaf(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamAffine(operation) => {
+                operation.run_paired_point_leaf(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamMatrix(operation) => {
+                operation.run_leaf(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamGxLightInit(operation) => {
+                operation.run(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamGxMatrix(operation) => {
+                operation.run(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamGxTexObj(operation) => {
+                operation.run(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            RegisteredBody::RamGxRegisters(operation)
+                if operation != gx_registers::RegisterState::GetScissor =>
+            {
+                operation.run(pc, &mut self.cpu, &mut self.mem, end)
+            }
+            _ => AccountedLeaf::Unsupported,
+        };
+        match leaf {
+            AccountedLeaf::Retired(retired) => {
+                self.steps += retired;
+                self.native_validated += 1;
+                self.body_stats(pc)[1] += 1;
+                self.consume_accounted_budget(pc);
+                return true;
+            }
+            AccountedLeaf::Poll => return false,
+            AccountedLeaf::Unsupported
+                if body.writes_gx_fifo()
+                    || matches!(
+                        body,
+                        RegisteredBody::RamThreadBasePriority
+                            | RegisteredBody::RamThreadTerminated
+                            | RegisteredBody::RamContextInstallOwner
+                            | RegisteredBody::RamConditionInit
+                            | RegisteredBody::RamReadTimeBase
+                            | RegisteredBody::RamAlarmUserData(_)
+                            | RegisteredBody::RamMatrixInverse(_)
+                            | RegisteredBody::RamGxTexObj(_)
+                            | RegisteredBody::RamQuaternion
+                    ) =>
+            {
+                self.native_inconclusive += 1;
+                self.body_stats(pc)[3] += 1;
+                return false;
+            }
+            AccountedLeaf::Unsupported => {}
         }
         let pre_cpu = self.cpu.clone();
         let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
@@ -1325,43 +2850,564 @@ impl System {
             self.native_shadow = Some(shadow);
             return false;
         }
-        let Some(shadow_steps) = shadow.run_function(pc, return_to, 1_000_000) else {
+        let shadow_steps = if let Some(tail) = wide_tail {
+            shadow
+                .run_function(pc, MEMCPY.0, 2, &[(pc, tail)])
+                .and_then(|wrapper| {
+                    shadow
+                        .run_function(MEMCPY.0, return_to, 1_000_000, &[(MEMCPY.0, MEMCPY_END - 4)])
+                        .map(|callee| wrapper + callee)
+                })
+        } else if let Some(code) = checked_code {
+            let max_steps = if half_angle { 512 } else { 1_000_000 };
+            shadow.run_function(pc, return_to, max_steps, code)
+        } else {
+            let leaf = leaf_terminal.map(|last| (pc, last));
+            shadow.run_function(pc, return_to, 1_000_000, leaf.as_slice())
+        };
+        let Some(shadow_steps) = shadow_steps else {
             self.native_shadow = Some(shadow);
             return false;
         };
+        if (leaf_offset.is_some() || wide_copy || checked_code.is_some())
+            && shadow.mmio_accessed.get()
+        {
+            self.native_shadow = Some(shadow);
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        }
+        if !matches!(body, RegisteredBody::Function(_)) && shadow.cpu.cycles >= self.slices.borrow().end {
+            // SDK commands can poll inside a loop or at the terminal branch.
+            // Leave either poll on the guest path before modifying live RAM.
+            self.native_shadow = Some(shadow);
+            return false;
+        }
         let shadow_cpu = shadow.cpu.clone();
         let ignore = ignore_ranges(pre_cpu.gpr[1], shadow_cpu.gpr[1]);
         let saved_steps = self.steps;
+        let saved_frame = self.native_frame;
         self.in_native = true;
         self.native_frame = (pc, pre_cpu.gpr[1], 0);
-        let r3 = unsafe { run_native(pc, body, self, &pre_cpu.gpr, &pre_cpu.fpr) };
+        let r3 = unsafe { run_accounted_body(pc, body, self, &pre_cpu) };
         let f1 = take_native_f1();
         let r4 = take_native_r4();
         self.in_native = false;
-        let diff = first_ram_difference(&self.mem, &shadow.mem, &ignore, Some(pre_cpu.gpr[1]));
+        let Some(r3) = r3 else {
+            self.native_frame = saved_frame;
+            self.native_shadow = Some(shadow);
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let exact_ram = body.exact_ram_cycle_bound().is_some() || leaf_offset.is_some() || wide_copy;
+        let diff = if exact_ram {
+            first_ram_difference(&self.mem, &shadow.mem, &[], None)
+        } else {
+            first_ram_difference(&self.mem, &shadow.mem, &ignore, Some(pre_cpu.gpr[1]))
+        };
+        // A caller-local result can lie inside a stack span that the shadow
+        // comparison ignores. Validate the exact destination before copying it.
+        let diff = diff.or_else(|| {
+            let (dest, len) = match body {
+                RegisteredBody::RamVector(ram_vector::RamVector::HalfAngle) => (pre_cpu.gpr[5], 12),
+                RegisteredBody::RamLibc(operation) if checked_code.is_some() => {
+                    operation.locale_output(&self.mem, &pre_cpu.gpr, r3)
+                }
+                _ => return None,
+            };
+            (len != 0 && self.mem.ram(dest, len) != shadow.mem.ram(dest, len)).then_some(dest)
+        });
         let f1_ok = !self.native_float.contains(&pc)
             || f1.map(f64::to_bits) == Some(shadow_cpu.fpr[1][0].to_bits());
         let r4_ok = !self.native_pair.contains(&pc) || r4 == Some(shadow_cpu.gpr[4]);
         if diff.is_none() && f1_ok && r4_ok && (self.native_void.contains(&pc) || r3 == shadow_cpu.gpr[3]) {
-            // The body's RAM is byte-identical; take the original's stack and
-            // scratch so the full-RAM hash is exactly the original's.
-            copy_ranges(&shadow.mem, &mut self.mem, &ignore);
+            if !exact_ram {
+                // Take the original's ignored stack and scratch for full-RAM parity.
+                copy_ranges(&shadow.mem, &mut self.mem, &ignore);
+            }
             self.native_validated += 1;
+            self.body_stats(pc)[1] += 1;
         } else {
             copy_all_ram(&shadow.mem, &mut self.mem);
             self.native_failed += 1;
+            self.body_stats(pc)[2] += 1;
             if self.native_failed <= 3 {
                 eprintln!(
-                    "native accounted mismatch at {pc:#010x}: first_diff={diff:?} r3 body={r3:#010x} orig={:#010x}",
-                    shadow_cpu.gpr[3],
+                    "native accounted mismatch at {pc:#010x}: first_diff={diff:?} r3 body={r3:#010x} orig={:#010x} f1 body={f1:?} orig={}",
+                    shadow_cpu.gpr[3], shadow_cpu.fpr[1][0],
                 );
             }
         }
         self.cpu = shadow_cpu;
         self.cpu.pc = return_to;
         self.steps = saved_steps + shadow_steps;
-        self.native_budget -= 1;
+        self.consume_accounted_budget(pc);
         self.native_shadow = Some(shadow);
+        true
+    }
+
+    fn interpreter_observes_body(&self, pc: u32, terminal: u32) -> bool {
+        let body = pc..=terminal;
+        self.recomp.is_some()
+            || !self.link_calls.is_empty()
+            || self.display.watching()
+            || self.addrs.special.iter().any(|addr| body.contains(addr))
+            || self.gx_trace_sites.iter().any(|addr| *addr != pc && body.contains(addr))
+            || self.native_bodies.iter().any(|(addr, _)| *addr != pc && body.contains(addr))
+    }
+
+    /// A verified cooperative OSLoadContext transfers to SRR0, so it cannot
+    /// complete through the returning-body dispatcher.
+    fn try_accounted_context_load(&mut self, pc: u32, end: u64) -> bool {
+        if !self.native_accounted || self.accounted_budget(pc) == 0 || self.in_native {
+            return false;
+        }
+        let Some(load) = threads::CooperativeContextLoad::check(&self.mem, pc, self.cpu.gpr[3]) else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        if self.interpreter_observes_body(pc, load.rfi_pc) {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        }
+        if self.cpu.cycles.saturating_add(load.cycles) >= end {
+            return false;
+        }
+
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let cycles = load.cycles;
+        if !shadow.load(&self.cpu, &self.mem)
+            || !run_through(&mut shadow.cpu, &mut shadow.mem, load.rfi_pc, cycles)
+        {
+            self.native_shadow = Some(shadow);
+            return false;
+        }
+        let Some(mut resumed) = load.restore(&self.cpu, &mut shadow.mem) else {
+            self.native_shadow = Some(shadow);
+            return false;
+        };
+        let same_cpu = same_cpu_state(&mut resumed, &mut shadow.cpu);
+        let ram_diff = first_ram_difference(&self.mem, &shadow.mem, &[], None);
+        self.native_shadow = Some(shadow);
+        self.consume_accounted_budget(pc);
+        if !same_cpu || ram_diff.is_some() {
+            self.native_failed += 1;
+            self.body_stats(pc)[2] += 1;
+            if self.native_failed <= 3 {
+                eprintln!("native OSLoadContext mismatch at {pc:#010x}: cpu_equal={same_cpu} first_diff={ram_diff:?}");
+            }
+            return false;
+        }
+        self.cpu = resumed;
+        self.steps += cycles;
+        self.native_validated += 1;
+        self.body_stats(pc)[1] += 1;
+        true
+    }
+
+    /// Preserves the poll at the leaf's BLR and defers an earlier branch poll
+    /// to PowerPC before changing MSR.
+    fn try_accounted_interrupt_mask(
+        &mut self,
+        pc: u32,
+        end: u64,
+        operation: interrupts::InterruptMask,
+    ) -> bool {
+        if !self.native_accounted || self.accounted_budget(pc) == 0 || self.in_native {
+            return false;
+        }
+        let Some(plan) = operation.check(&self.mem, pc, &self.cpu) else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        if self.interpreter_observes_body(pc, plan.blr) {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        }
+        if plan.inner_poll.is_some_and(|cycles| self.cpu.cycles.saturating_add(cycles) >= end) {
+            return false;
+        }
+
+        let Some(mut candidate) = plan.apply(&self.cpu, &mut self.mem) else {
+            return false;
+        };
+        // The verified leaf only reads executable RAM. Replay on a CPU copy
+        // without copying RAM or advancing the System's hardware.
+        let mut original = self.cpu.clone();
+        self.consume_accounted_budget(pc);
+        if !run_through(&mut original, &mut self.mem, plan.blr, plan.cycles)
+            || !same_cpu_state(&mut candidate, &mut original)
+        {
+            self.native_failed += 1;
+            self.body_stats(pc)[2] += 1;
+            if self.native_failed <= 3 {
+                eprintln!("native interrupt mask mismatch at {pc:#010x}: {operation:?}");
+            }
+            return false;
+        }
+        self.cpu = candidate;
+        self.steps += plan.cycles;
+        self.native_validated += 1;
+        self.body_stats(pc)[1] += 1;
+        true
+    }
+
+    /// Commits a proved alarm mutation and the original caller-frame stores.
+    /// Both the check and the original execution finish before any live write.
+    fn try_accounted_alarm(
+        &mut self,
+        pc: u32,
+        end: u64,
+        operation: ram_alarm_cancel::AlarmOperation,
+    ) -> bool {
+        if !self.native_accounted || self.accounted_budget(pc) == 0 || self.in_native {
+            return false;
+        }
+        let Some(alarm) = ram_alarm_cancel::AlarmMutation::check(operation, &self.mem, pc, &self.cpu)
+            .filter(|alarm| !self.interpreter_observes_body(pc, alarm.terminal_bound()))
+        else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let checked = if shadow.load(&self.cpu, &self.mem) {
+            alarm.verify(&mut shadow.cpu, &mut shadow.mem, end, |entry, terminal| {
+                self.interpreter_observes_body(entry, terminal)
+                    || self.native_body(entry).is_some()
+                    || self.gx_trace_sites.binary_search(&entry).is_ok()
+            })
+        } else {
+            None
+        };
+        let Some(stores) = checked else {
+            self.native_shadow = Some(shadow);
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let next = shadow.cpu.clone();
+        self.native_shadow = Some(shadow);
+        for (address, value) in stores {
+            self.mem
+                .write_u32(address, value)
+                .expect("verified alarm store");
+        }
+        self.steps += next.cycles - self.cpu.cycles;
+        self.cpu = next;
+        self.consume_accounted_budget(pc);
+        self.native_validated += 1;
+        self.body_stats(pc)[1] += 1;
+        true
+    }
+
+    /// Commits the verified thread path at BL to the scheduler or BLR to its caller.
+    fn try_accounted_thread(
+        &mut self,
+        pc: u32,
+        end: u64,
+        operation: ram_thread_wake::ThreadOperation,
+    ) -> bool {
+        if !self.native_accounted || self.accounted_budget(pc) == 0 || self.in_native {
+            return false;
+        }
+        let Some(thread) = ram_thread_wake::ThreadMutation::check(operation, &self.mem, pc, &self.cpu)
+            .filter(|thread| !self.interpreter_observes_body(pc, thread.terminal_bound()))
+        else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let checked = if shadow.load(&self.cpu, &self.mem) {
+            thread.verify(&mut shadow.cpu, &mut shadow.mem, end, |entry, terminal| {
+                self.interpreter_observes_body(entry, terminal)
+                    || self.native_body(entry).is_some()
+                    || self.gx_trace_sites.binary_search(&entry).is_ok()
+            })
+        } else {
+            None
+        };
+        let Some(stores) = checked else {
+            self.native_shadow = Some(shadow);
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let next = shadow.cpu.clone();
+        self.native_shadow = Some(shadow);
+        for store in stores {
+            store.apply(&mut self.mem);
+        }
+        self.steps += next.cycles - self.cpu.cycles;
+        self.cpu = next;
+        self.consume_accounted_budget(pc);
+        self.native_validated += 1;
+        self.body_stats(pc)[1] += 1;
+        true
+    }
+
+    /// Commits a verified heap return or preserves the original helper handoff.
+    fn try_accounted_heap_call(
+        &mut self,
+        pc: u32,
+        end: u64,
+        operation: heap::HeapOperation,
+    ) -> bool {
+        if !self.native_accounted || self.accounted_budget(pc) == 0 || self.in_native {
+            return false;
+        }
+        let Some(call) = heap::HeapCall::check(operation, &self.mem, pc, &self.cpu)
+            .filter(|call| !self.interpreter_observes_body(pc, call.terminal_bound()))
+        else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let checked = if shadow.load(&self.cpu, &self.mem) {
+            call.verify(&mut shadow.cpu, &mut shadow.mem, end, |entry, terminal| {
+                self.interpreter_observes_body(entry, terminal)
+                    || self.native_body(entry).is_some()
+                    || self.gx_trace_sites.binary_search(&entry).is_ok()
+            })
+        } else {
+            None
+        };
+        let Some(stores) = checked else {
+            self.native_shadow = Some(shadow);
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let next = shadow.cpu.clone();
+        self.native_shadow = Some(shadow);
+        self.commit_accounted_heap_stores(pc, next, stores)
+    }
+
+    fn try_accounted_heap_list_remove(&mut self, pc: u32, end: u64) -> bool {
+        if !self.native_accounted || self.accounted_budget(pc) == 0 || self.in_native {
+            return false;
+        }
+        let Some(removal) = heap::HeapListRemoval::check(&self.mem, pc, &self.cpu)
+            .filter(|removal| !self.interpreter_observes_body(pc, removal.terminal))
+        else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let next = (shadow.load(&self.cpu, &self.mem)
+            && removal
+                .verify(&mut shadow.cpu, &mut shadow.mem, end)
+                .is_some())
+        .then(|| shadow.cpu.clone());
+        self.native_shadow = Some(shadow);
+        let Some(next) = next else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(pc, next, removal.stores)
+    }
+
+    fn try_accounted_frame_create_tail(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let prepared = heap::FrameCreateTail::discover(&self.mem, entry)
+            .filter(|tail| tail.resume == pc && !self.interpreter_observes_body(pc, tail.terminal))
+            .and_then(|tail| {
+                let stores = tail.plan(&self.cpu, &self.mem, end)?;
+                Some((tail, stores))
+            });
+        let Some((tail, stores)) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let next = (shadow.load(&self.cpu, &self.mem)
+            && tail
+                .verify(&mut shadow.cpu, &mut shadow.mem, stores)
+                .is_some())
+        .then(|| shadow.cpu.clone());
+        self.native_shadow = Some(shadow);
+        let Some(next) = next else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(entry, next, stores)
+    }
+
+    fn commit_accounted_heap_stores(
+        &mut self,
+        entry: u32,
+        next: Cpu,
+        stores: impl IntoIterator<Item = ram_thread_wake::Store>,
+    ) -> bool {
+        for store in stores {
+            store.apply(&mut self.mem);
+        }
+        self.steps += next.cycles - self.cpu.cycles;
+        self.cpu = next;
+        self.consume_accounted_budget(entry);
+        self.native_validated += 1;
+        self.body_stats(entry)[1] += 1;
+        true
+    }
+
+    /// Installs native matrix words after the last guest helper has returned.
+    fn try_accounted_matrix_tail(
+        &mut self,
+        pc: u32,
+        end: u64,
+        entry: u32,
+        kind: matrix_tail::MatrixKind,
+    ) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let matrix = matrix_tail::MatrixTail::discover(&self.mem, entry, kind)
+            .filter(|tail| tail.resume == pc && !self.interpreter_observes_body(pc, tail.terminal))
+            .and_then(|tail| tail.prepare(&self.cpu, &mut self.mem, end))
+            .filter(|matrix| {
+                let target = matrix.cpu.pc;
+                target != 0
+                    && self.addrs.special.binary_search(&target).is_err()
+                    && self.native_body(target).is_none()
+                    && self.gx_trace_sites.binary_search(&target).is_err()
+            });
+        let Some(matrix) = matrix else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        let Some(output) = self.mem.ram_mut(matrix.destination, kind.matrix_bytes()) else {
+            return false;
+        };
+        for (bytes, word) in output.as_chunks_mut::<4>().0.iter_mut().zip(matrix.words) {
+            *bytes = word.to_be_bytes();
+        }
+        self.steps += matrix.cpu.cycles - self.cpu.cycles;
+        self.cpu = matrix.cpu;
+        self.consume_accounted_budget(entry);
+        self.native_validated += 1;
+        self.body_stats(entry)[1] += 1;
+        true
+    }
+
+    fn try_accounted_gx_tlut_tail(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let tail = gx_tlut_tail::TlutTail::discover(&self.mem, entry)
+            .filter(|tail| tail.resume == pc && !self.interpreter_observes_body(pc, tail.terminal));
+        if tail
+            .as_ref()
+            .is_some_and(|tail| end.saturating_sub(self.cpu.cycles) <= tail.steps())
+        {
+            return false;
+        }
+        let prepared = tail
+            .and_then(|tail| tail.prepare(&self.cpu, &mut self.mem))
+            .filter(|prepared| {
+                let target = prepared.cpu.pc;
+                target != 0
+                    && self.addrs.special.binary_search(&target).is_err()
+                    && self.native_body(target).is_none()
+                    && self.gx_trace_sites.binary_search(&target).is_err()
+            });
+        let Some(prepared) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.steps += prepared.cpu.cycles - self.cpu.cycles;
+        self.cpu = prepared.publish(&mut self.mem);
+        self.consume_accounted_budget(entry);
+        self.native_validated += 1;
+        self.body_stats(entry)[1] += 1;
+        true
+    }
+
+    fn try_accounted_gx_preloaded_tail(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let tail = gx_preloaded_tail::PreloadedTail::discover(&self.mem, entry)
+            .filter(|tail| tail.resume == pc && !self.interpreter_observes_body(pc, tail.terminal));
+        if tail
+            .as_ref()
+            .is_some_and(|tail| end.saturating_sub(self.cpu.cycles) <= tail.steps())
+        {
+            return false;
+        }
+        let prepared = tail
+            .and_then(|tail| tail.prepare(&self.cpu, &mut self.mem))
+            .filter(|prepared| {
+                let target = prepared.cpu.pc;
+                target != 0
+                    && self.addrs.special.binary_search(&target).is_err()
+                    && self.native_body(target).is_none()
+                    && self.gx_trace_sites.binary_search(&target).is_err()
+            });
+        let Some(prepared) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.steps += prepared.cpu.cycles - self.cpu.cycles;
+        self.cpu = prepared.publish(&mut self.mem);
+        self.consume_accounted_budget(entry);
+        self.native_validated += 1;
+        self.body_stats(entry)[1] += 1;
+        true
+    }
+
+    fn try_accounted_gx_tex_init_tail(
+        &mut self,
+        pc: u32,
+        end: u64,
+        entry: u32,
+        constructor: gx_texobj_init::Constructor,
+    ) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let tail = gx_texobj_init::InitTail::discover(&self.mem, entry, constructor)
+            .filter(|tail| tail.resume == pc && !self.interpreter_observes_body(pc, tail.terminal));
+        if tail
+            .as_ref()
+            .is_some_and(|tail| end.saturating_sub(self.cpu.cycles) <= tail.steps())
+        {
+            return false;
+        }
+        let prepared = tail
+            .and_then(|tail| tail.prepare(&self.cpu, &mut self.mem))
+            .filter(|prepared| {
+                let target = prepared.cpu.pc;
+                target != 0
+                    && self.addrs.special.binary_search(&target).is_err()
+                    && self.native_body(target).is_none()
+                    && self.gx_trace_sites.binary_search(&target).is_err()
+            });
+        let Some(prepared) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.steps += prepared.cpu.cycles - self.cpu.cycles;
+        self.cpu = prepared.publish(&mut self.mem);
+        self.consume_accounted_budget(entry);
+        self.native_validated += 1;
+        self.body_stats(entry)[1] += 1;
         true
     }
 
@@ -1373,6 +3419,10 @@ impl System {
             return false;
         }
         let a = &self.addrs;
+        // A mapped strcmp must reach the PPC body during validation or fallback.
+        if pc == a.strcmp && self.native_body(pc).is_some() {
+            return false;
+        }
         if replace(&mut self.cpu, &mut self.mem, a, pc, self.aux_effects) || pc == a.strcmp {
             return false;
         }
@@ -1449,11 +3499,64 @@ impl System {
         self.slices.borrow().decrementers
     }
 
+    /// Open a FIFO trace and make watched interpreter addresses block
+    /// boundaries so each reached site can be correlated with the trace.
+    pub fn start_gx_trace(&mut self, path: &Path, sites: Vec<u32>) -> Result<(), String> {
+        self.start_gx_trace_with_ram(path, sites, Vec::new())
+    }
+
+    /// Also capture selected guest RAM ranges at the watched instructions.
+    pub fn start_gx_trace_with_ram(
+        &mut self,
+        path: &Path,
+        mut sites: Vec<u32>,
+        ram_watches: Vec<GxRamWatch>,
+    ) -> Result<(), String> {
+        if self.recomp.is_some() {
+            return Err("GX PC tracing requires the interpreter".into());
+        }
+        if sites.is_empty()
+            || sites
+                .iter()
+                .any(|&site| site & 3 != 0 || self.mem.ram(site, 4).is_none())
+        {
+            return Err("GX trace sites must be aligned guest RAM addresses".into());
+        }
+        sites.sort_unstable();
+        sites.dedup();
+        if ram_watches
+            .iter()
+            .any(|watch| sites.binary_search(&watch.pc()).is_err())
+        {
+            return Err("GX trace RAM capture requires a watched PC".into());
+        }
+        let trace = hw::GxTrace::create_with_ram(path, ram_watches)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        self.blocks.add_stops(&sites);
+        self.gx_trace_sites = sites;
+        self.hw.borrow_mut().set_gx_trace(trace);
+        Ok(())
+    }
+
+    fn trace_gx_pc(&self, pc: u32) {
+        if self.gx_trace_sites.binary_search(&pc).is_ok() {
+            let mut hw = self.hw.borrow_mut();
+            hw.trace_gx_pc(
+                self.cpu.cycles,
+                self.steps,
+                pc,
+                self.cpu.lr,
+                &self.cpu.gpr[3..=10],
+            );
+            hw.trace_gx_pc_ram(pc, &self.cpu.gpr, &self.mem);
+        }
+    }
+
     /// Registers recompiled code; it ends slices itself through
     /// [`Slices::end_slice`], and calls the function-replacing hooks itself
     /// ([`replace`]; set `aux_effects` first).
     pub fn set_recomp(&mut self, mut rt: guest_cpu::recomp::Rt) {
-        if self.memcpy_uses_interpreter() {
+        if self.memcpy_uses_interpreter() || !self.gx_trace_sites.is_empty() {
             return;
         }
         let (slices, leave) = (self.slices.clone(), self.slices.clone());
@@ -1476,8 +3579,12 @@ impl System {
         let mut keep_going = true;
         for _ in 0..n {
             let pc = self.cpu.pc;
+            self.trace_gx_pc(pc);
             if self.before(pc) {
                 break;
+            }
+            if self.cpu.pc != pc {
+                self.trace_gx_pc(self.cpu.pc);
             }
             self.cpu.step(&mut self.mem)?;
             self.steps += 1;
@@ -1496,7 +3603,12 @@ impl System {
     pub fn run_field(&mut self, limit: u64) -> Result<(), Stop> {
         if self.memcpy_validator.is_some() {
             self.run_field_inner::<true, false>(limit)
-        } else if self.native_memcpy.is_some() {
+        } else if self.native_memcpy.is_some()
+            || self
+                .e1_ring_copy
+                .as_ref()
+                .is_some_and(nw4r_stream::E1RingCopy::active)
+        {
             self.run_field_inner::<false, true>(limit)
         } else {
             self.run_field_inner::<false, false>(limit)
@@ -1505,12 +3617,19 @@ impl System {
 
     /// Whether the configured memcpy experiment uses the interpreter dispatcher.
     pub fn memcpy_uses_interpreter(&self) -> bool {
-        self.memcpy_validator.is_some() || self.native_memcpy.is_some()
+        self.memcpy_validator.is_some()
+            || self.native_memcpy.is_some()
+            || self
+                .e1_ring_copy
+                .as_ref()
+                .is_some_and(nw4r_stream::E1RingCopy::active)
     }
 
     /// Counts only calls and bytes written by the native hook to live RAM.
     pub fn native_memcpy_commits(&self) -> Option<(u64, u64)> {
-        self.native_memcpy.as_ref().map(native_memcpy::NativeCopy::commits)
+        self.native_memcpy
+            .as_ref()
+            .map(native_memcpy::NativeCopy::commits)
     }
 
     fn run_field_inner<const VALIDATE_MEMCPY: bool, const NATIVE_MEMCPY: bool>(
@@ -1548,10 +3667,84 @@ impl System {
                 continue;
             }
             let pc = self.cpu.pc;
+            self.trace_gx_pc(pc);
+            if NATIVE_MEMCPY {
+                self.observe_e1_ring_read(pc);
+            }
+            let native_body = self.native_body(pc);
+            let retired_branch = match native_body {
+                // RFI ends its decoded block but is not a hardware poll.
+                Some(RegisteredBody::RamContextLoad) if self.try_accounted_context_load(pc, end) => {
+                    Some(false)
+                }
+                Some(RegisteredBody::InterruptMask(operation))
+                    if self.try_accounted_interrupt_mask(pc, end, operation) =>
+                {
+                    Some(true)
+                }
+                Some(RegisteredBody::RamAlarm(operation))
+                    if self.try_accounted_alarm(pc, end, operation) =>
+                {
+                    Some(true)
+                }
+                Some(RegisteredBody::RamThread(operation))
+                    if self.try_accounted_thread(pc, end, operation) =>
+                {
+                    Some(true)
+                }
+                Some(body @ RegisteredBody::RamMessageAdaptive(_)) if self.native_accounted => self
+                    .message_thread_operation(body)
+                    .filter(|&operation| self.try_accounted_thread(pc, end, operation))
+                    .map(|_| true),
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::FrameCreateTail(entry))) => {
+                    self.try_accounted_frame_create_tail(pc, end, entry).then_some(false)
+                }
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::ListRemove)) => {
+                    self.try_accounted_heap_list_remove(pc, end).then_some(true)
+                }
+                Some(RegisteredBody::RamHeapCall(operation))
+                    if self.try_accounted_heap_call(pc, end, operation) =>
+                {
+                    Some(true)
+                }
+                Some(RegisteredBody::RamMatrixTail(entry, kind))
+                    if self.try_accounted_matrix_tail(pc, end, entry, kind) =>
+                {
+                    Some(true)
+                }
+                Some(RegisteredBody::RamGxTlutTail(entry))
+                    if self.try_accounted_gx_tlut_tail(pc, end, entry) =>
+                {
+                    Some(true)
+                }
+                Some(RegisteredBody::RamGxPreloadedTail(entry))
+                    if self.try_accounted_gx_preloaded_tail(pc, end, entry) =>
+                {
+                    Some(true)
+                }
+                Some(RegisteredBody::RamGxTexInitTail(entry, constructor))
+                    if self.try_accounted_gx_tex_init_tail(pc, end, entry, constructor) =>
+                {
+                    Some(true)
+                }
+                _ => None,
+            };
+            if let Some(branch) = retired_branch {
+                after_branch = branch;
+                continue;
+            }
+            if NATIVE_MEMCPY && pc == MEMCPY.0 {
+                if let Some(retired) = self.try_e1_ring_copy(end) {
+                    self.steps += retired;
+                    after_branch = true;
+                    continue;
+                }
+            }
             if NATIVE_MEMCPY
                 && pc == self.addrs.memcpy
                 && self.link_calls.is_empty()
                 && !self.display.watching()
+                && native_body.is_none()
             {
                 let native = self.native_memcpy.as_mut().unwrap();
                 if let Some(retired) = native.try_copy(&mut self.cpu, &mut self.mem, end, &self.addrs.special) {
@@ -1560,10 +3753,10 @@ impl System {
                     continue;
                 }
             }
-            if VALIDATE_MEMCPY && pc == MEMCPY.0 {
+            if VALIDATE_MEMCPY && pc == MEMCPY.0 && native_body.is_none() {
                 self.memcpy_validator.as_mut().unwrap().begin(&self.cpu, &self.mem);
             }
-            if (!self.link_calls.is_empty() || self.display.watching() || self.addrs.may_be_special(pc) || self.native_body(pc).is_some() || self.native_pending.is_some()) && self.before(pc) {
+            if (!self.link_calls.is_empty() || self.display.watching() || self.addrs.may_be_special(pc) || native_body.is_some() || self.native_pending.is_some()) && self.before(pc) {
                 // Idle: the clock jumped; end the slice here.
                 if self.finish_slice(&mut end) {
                     return Ok(());
@@ -1606,6 +3799,9 @@ impl System {
                     after_branch = self.step_one()?;
                     continue;
                 }
+            }
+            if self.cpu.pc != pc {
+                self.trace_gx_pc(self.cpu.pc);
             }
             let (n, branch) = self.cpu.run_block(&mut self.mem, &mut self.blocks)?;
             self.steps += u64::from(n);
@@ -1921,6 +4117,7 @@ impl System {
 
     /// Loads a state from [`System::save_state`] into a booted system.
     pub fn load_state(&mut self, bytes: Vec<u8>) -> Result<(), String> {
+        self.cancel_e1_ring_copy();
         let disc = self.mem.ram(0x8000_0000, 8).map(<[u8]>::to_vec);
         let mut s = Snap::loader(bytes);
         self.snap_all(&mut s);

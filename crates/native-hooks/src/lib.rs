@@ -15,6 +15,7 @@ use guest_cpu::GuestRuntime;
 use hle_os::System;
 
 mod generated;
+pub mod sdk;
 
 /// Generated bodies (`generated.rs`) the gate runs: each passed it, or 1-1
 /// never calls it. `NSMBW_RUST_BODIES_ALL=1` registers every generated body

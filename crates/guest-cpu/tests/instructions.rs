@@ -459,3 +459,171 @@ fn unknown_word_stops_without_advancing() {
     assert_eq!(cpu.step(&mut mem), Err(Stop::Unimplemented { pc: BASE, word: 0 }));
     assert_eq!(cpu.pc, BASE);
 }
+
+#[test]
+fn context_switch_resumes_each_program_with_its_stack_and_registers() {
+    use guest_cpu::{MSR_EE, MSR_FP, SPR_GQR0};
+
+    const SECOND: u32 = BASE + 0x100;
+    const FIRST_STACK: u32 = 0x8000_3000;
+    const SECOND_STACK: u32 = 0x8000_4000;
+    let words = [
+        d(37, 1, 1, -32),     // stwu r1,-32(r1)
+        d(14, 3, 3, 11),      // addi r3,r3,11
+        a(4, 1, 1, 2, 0, 21), // ps_add f1,f1,f2
+        d(36, 3, 1, 8),       // stw r3,8(r1)
+        d(54, 1, 1, 16),      // stfd f1,16(r1)
+    ];
+    let (mut cpu, mut mem) = setup(&words);
+    let mut second = words;
+    second[1] = d(14, 3, 3, 22);
+    for (i, word) in second.into_iter().enumerate() {
+        mem.write_u32(SECOND + 4 * i as u32, word).unwrap();
+    }
+    cpu.gpr[1] = FIRST_STACK;
+    cpu.gpr[3] = 5;
+    cpu.fpr[1] = [1.0, 20.0];
+    cpu.fpr[2] = [2.0, 3.0];
+    cpu.cr = 0x1200_0000;
+    cpu.xer = XER_CA;
+    cpu.lr = BASE + 0x40;
+    cpu.ctr = 7;
+    cpu.fpscr = 1;
+    cpu.spr[SPR_GQR0 + 7] = 0x0004_0004;
+    let mut other = Cpu::new();
+    other.pc = SECOND;
+    other.gpr[1] = SECOND_STACK;
+    other.gpr[3] = 100;
+    other.fpr[1] = [10.0, 11.0];
+    other.fpr[2] = [12.0, 13.0];
+    other.msr = MSR_FP | MSR_EE;
+    other.fpscr = 2;
+    let second = other.capture_context();
+
+    for _ in 0..3 {
+        cpu.step(&mut mem).unwrap();
+    }
+    let first = cpu.switch_context(second);
+    assert_eq!(cpu.pc, SECOND);
+    assert_eq!(cpu.cycles, 3);
+    assert_eq!(cpu.msr, MSR_FP | MSR_EE);
+    assert_eq!(cpu.fpscr, 2);
+    assert_eq!(cpu.gqr(7), 0);
+    for _ in 0..3 {
+        cpu.step(&mut mem).unwrap();
+    }
+
+    let second = cpu.switch_context(first);
+    assert_eq!(cpu.pc, BASE + 12);
+    assert_eq!((cpu.gpr[1], cpu.gpr[3]), (FIRST_STACK - 32, 16));
+    assert_eq!(cpu.fpr[1], [3.0, 23.0]);
+    assert_eq!(
+        (cpu.cr, cpu.xer, cpu.lr, cpu.ctr),
+        (0x1200_0000, XER_CA, BASE + 0x40, 7)
+    );
+    assert_eq!((cpu.msr, cpu.fpscr, cpu.gqr(7)), (MSR_FP, 1, 0x0004_0004));
+    for _ in 0..2 {
+        cpu.step(&mut mem).unwrap();
+    }
+
+    let _first = cpu.switch_context(second);
+    assert_eq!(cpu.pc, SECOND + 12);
+    assert_eq!((cpu.gpr[1], cpu.gpr[3]), (SECOND_STACK - 32, 122));
+    assert_eq!(cpu.fpr[1], [22.0, 24.0]);
+    for _ in 0..2 {
+        cpu.step(&mut mem).unwrap();
+    }
+    assert_eq!(cpu.cycles, 10);
+    assert_eq!(mem.read_u32(FIRST_STACK - 32), Ok(FIRST_STACK));
+    assert_eq!(mem.read_u32(SECOND_STACK - 32), Ok(SECOND_STACK));
+    assert_eq!(mem.read_u32(FIRST_STACK - 24), Ok(16));
+    assert_eq!(mem.read_u32(SECOND_STACK - 24), Ok(122));
+    assert_eq!(mem.read_u64(FIRST_STACK - 16), Ok(3.0f64.to_bits()));
+    assert_eq!(mem.read_u64(SECOND_STACK - 16), Ok(22.0f64.to_bits()));
+}
+
+#[test]
+fn context_switch_keeps_machine_clock_and_decrementer_running() {
+    use guest_cpu::{CYCLES_PER_TICK, MSR_FP, SPR_DEC, SPR_HID0, SPR_TBL_W};
+
+    const SECOND: u32 = BASE + 0x100;
+    let (mut cpu, mut mem) = setup(&[
+        mtspr(SPR_TBL_W as u32, 3),
+        mtspr(SPR_DEC as u32, 4),
+        x(31, 6, 22, 0, 339, 0), // mfspr r6,DEC
+        x(31, 7, 12, 8, 371, 0), // mftb r7
+    ]);
+    mem.write_u32(SECOND, x(31, 7, 12, 8, 371, 0)).unwrap(); // mftb r7
+    mem.write_u32(SECOND + 4, 0x4800_0000).unwrap(); // b .
+    mem.write_u32(0x900, x(19, 0, 0, 0, 50, 0)).unwrap(); // rfi
+    cpu.gpr[3] = 100;
+    cpu.gpr[4] = 1;
+    cpu.sr[2] = 77;
+    cpu.spr[SPR_HID0] = 88;
+    let mut other = Cpu::new();
+    other.pc = SECOND;
+    other.msr = MSR_FP;
+    let second = other.capture_context();
+    cpu.step(&mut mem).unwrap();
+    cpu.step(&mut mem).unwrap();
+
+    let first = cpu.switch_context(second);
+    assert_eq!((cpu.cycles, cpu.timebase()), (2, 100));
+    assert_eq!((cpu.sr[2], cpu.spr[SPR_HID0]), (77, 88));
+    assert!(!cpu.decrementer_pending());
+    cpu.step(&mut mem).unwrap();
+    assert_eq!((cpu.gpr[7], cpu.tb_reads), (100, 1));
+    while cpu.cycles < 2 * CYCLES_PER_TICK {
+        cpu.step(&mut mem).unwrap();
+    }
+    assert_eq!(cpu.timebase(), 102);
+    assert!(cpu.take_decrementer());
+    assert_eq!((cpu.pc, cpu.exceptions), (0x900, 1));
+
+    let second = cpu.switch_context(first);
+    assert_eq!((cpu.pc, cpu.spr[SPR_SRR0]), (BASE + 8, 0));
+    cpu.step(&mut mem).unwrap();
+    cpu.step(&mut mem).unwrap();
+    assert_eq!((cpu.gpr[6], cpu.gpr[7]), (u32::MAX, 102));
+    assert_eq!((cpu.cycles, cpu.exceptions, cpu.tb_reads), (26, 1, 2));
+    assert!(!cpu.take_decrementer());
+
+    let _first = cpu.switch_context(second);
+    assert_eq!((cpu.pc, cpu.spr[SPR_SRR0]), (0x900, SECOND + 4));
+    cpu.step(&mut mem).unwrap();
+    assert_eq!((cpu.pc, cpu.cycles), (SECOND + 4, 27));
+    assert!(!cpu.decrementer_pending());
+}
+
+#[test]
+fn context_capture_preserves_reservations_and_switch_invalidates_them() {
+    const SECOND: u32 = BASE + 0x100;
+    const SHARED: u32 = 0x8000_2000;
+    let reserve = x(31, 3, 0, 4, 20, 0); // lwarx r3,0,r4
+    let store = x(31, 5, 0, 4, 150, 1); // stwcx. r5,0,r4
+    let (mut cpu, mut mem) = setup(&[reserve, store, reserve, store]);
+    mem.write_u32(SECOND, store).unwrap();
+    mem.write_u32(SHARED, 10).unwrap();
+    cpu.gpr[4] = SHARED;
+    cpu.gpr[5] = 20;
+    let mut other = Cpu::new();
+    other.pc = SECOND;
+    other.gpr[4] = SHARED;
+    other.gpr[5] = 30;
+    let second = other.capture_context();
+
+    cpu.step(&mut mem).unwrap();
+    let _snapshot = cpu.capture_context();
+    cpu.step(&mut mem).unwrap();
+    assert_eq!(cpu.cr_field(0), 2);
+    assert_eq!(mem.read_u32(SHARED), Ok(20));
+    cpu.step(&mut mem).unwrap();
+
+    let first = cpu.switch_context(second);
+    cpu.step(&mut mem).unwrap();
+    assert_eq!(cpu.cr_field(0), 0);
+    let _second = cpu.switch_context(first);
+    cpu.step(&mut mem).unwrap();
+    assert_eq!(cpu.cr_field(0), 0);
+    assert_eq!(mem.read_u32(SHARED), Ok(20));
+}

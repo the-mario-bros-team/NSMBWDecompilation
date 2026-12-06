@@ -1,0 +1,1909 @@
+//! Verifies E1 NW4R DVD stream reads and qualifies their guest AX ring copies.
+
+use game_version::Version;
+use hw::{
+    ax::{FMT_ADPCM, FMT_PCM8, FMT_PCM16, pb},
+    brstm::{AdpcmChannel, Brstm, BrstmCodec, BrstmRing},
+};
+
+use crate::{native_memcpy::NativeCopy, System, CURRENT_THREAD, MEMCPY, MEMCPY_END};
+
+const STAGING: u32 = 0x8041_2FA0;
+const STAGING_BYTES: u32 = 0x4000;
+const VPB_BYTES: u32 = 0x168;
+const VPB_IMAGE: usize = 0x28;
+const VPB_LOOP_DIRTY: u32 = 0x3800;
+const VPB_ADPCM_LOOP_DIRTY: u32 = VPB_LOOP_DIRTY | 0x40108;
+const VPB_ADDRESS_AND_DECODER_DIRTY: u32 = 0x8400;
+const AX_MANAGER: u32 = 0x803F_C810;
+const AX_MANAGER_READY: u32 = 0x8042_ACEC;
+const AX_ZERO_BUFFER: u32 = 0x803F_C500;
+const AX_ZERO_BYTES: usize = 0x100;
+const STREAM_MUTEX: u32 = 0x8041_6FA0;
+const LOAD_STREAM_DATA: std::ops::Range<u32> = 0x8027_D960..0x8027_DBD0;
+const DVD_FILE_READ: u32 = 0x8022_A1F0;
+const LOCKED_DVD_FILE_READ: u32 = 0x8022_A750;
+
+/// Registers at `StrmPlayer::LoadStreamData` and the observed virtual read result.
+/// Capture the result before the staging buffer or ring slot is reused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct E1StreamRefill {
+    /// `r3` before `LoadStreamData`.
+    pub player: u32,
+    /// `r4` before `LoadStreamData`.
+    pub file_stream: u32,
+    /// `r5` before adding the player's file offset prefix.
+    pub offset: u32,
+    /// `r7` before `LoadStreamData`.
+    pub bytes_per_channel: u32,
+    /// `r8` before `LoadStreamData`.
+    pub slot: u32,
+    /// Result of the FileStream read before either copy.
+    pub bytes_read: u32,
+}
+
+pub type E1StereoRefill = E1StreamRefill;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct VerifiedStereoRefill {
+    /// Byte address of the file in the mounted partition.
+    pub partition_file_start: u64,
+    pub block: usize,
+    pub ring_buffers: [u32; 2],
+}
+
+struct E1VerifiedRead {
+    partition_file_start: u64,
+    block: usize,
+    ring_buffers: [u32; 2],
+    codec: BrstmCodec,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct E1ChannelBatch {
+    first: usize,
+    count: usize,
+    file_channels: usize,
+    active_channels: usize,
+}
+
+impl E1ChannelBatch {
+    const MONO: Self = Self {
+        first: 0,
+        count: 1,
+        file_channels: 1,
+        active_channels: 1,
+    };
+    const STEREO: Self = Self {
+        first: 0,
+        count: 2,
+        file_channels: 2,
+        active_channels: 2,
+    };
+
+    fn new(
+        first: usize,
+        count: usize,
+        file_channels: usize,
+        active_channels: usize,
+    ) -> Option<Self> {
+        (first.is_multiple_of(2)
+            && first < active_channels
+            && active_channels <= file_channels
+            && file_channels <= 16
+            && count == (active_channels - first).min(2))
+        .then_some(Self {
+            first,
+            count,
+            file_channels,
+            active_channels,
+        })
+    }
+
+    fn matches_counts(self, player: &[u8]) -> bool {
+        word(player, 0xC8) as usize == self.file_channels
+            && word(player, 0x810) as usize == self.active_channels
+    }
+
+    fn read_offset(self, observed: E1StreamRefill, prefix: u32) -> Option<u32> {
+        observed
+            .offset
+            .checked_add(prefix)?
+            .checked_add(observed.bytes_per_channel.checked_mul(self.first as u32)?)
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct E1AxRingObservation {
+    player: u32,
+    file_stream: u32,
+    file_key: [u32; 3],
+    slot: u32,
+    block: usize,
+    block_offset: usize,
+    data_prefix: u16,
+    width: usize,
+    file_channels: usize,
+    active_channels: usize,
+    codec: BrstmCodec,
+    generation: u64,
+    ram_epoch: u32,
+}
+
+impl E1AxRingObservation {
+    fn same_stream_as(self, other: Self) -> bool {
+        Self {
+            slot: other.slot,
+            block: other.block,
+            block_offset: other.block_offset,
+            width: other.width,
+            ..self
+        } == other
+    }
+}
+
+/// One observed E1 read and its copies, retained before staging is reused.
+pub struct E1AxRingBatch {
+    ring: E1AxRingObservation,
+    channels: E1ChannelBatch,
+    ring_buffers: [u32; 2],
+    data: Box<[u8]>,
+    voices: Vec<E1AxVoice>,
+    adpcm_predictor_update: bool,
+}
+
+impl E1AxRingBatch {
+    fn same_stream_as(&self, other: &Self) -> bool {
+        self.ring.same_stream_as(other.ring) && self.voices == other.voices
+    }
+
+    fn retain_loop_slot(&self) -> E1AxLoopSlot {
+        E1AxLoopSlot {
+            ring: self.ring,
+            buffers: self.ring_buffers,
+            data: self.data.clone(),
+        }
+    }
+}
+
+/// Expected CPU and DSP parameter blocks for the observed active prefix.
+pub struct E1AxPublication<const N: usize> {
+    ring: E1AxRingObservation,
+    voices: [E1AxPublishedVoice; N],
+    loop_slots: [Option<E1AxLoopSlot>; 2],
+    update: Option<E1AxPlaybackUpdate>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum E1AxPlaybackUpdate {
+    AdpcmMountedHead,
+    AdpcmRefillPredictor,
+    TerminalStop(u32),
+}
+
+#[derive(Clone)]
+struct E1AxLoopSlot {
+    ring: E1AxRingObservation,
+    buffers: [u32; 2],
+    data: Box<[u8]>,
+}
+
+struct E1AxPublishedVoice {
+    voice: E1AxVoice,
+    buffer: u32,
+    data: Box<[u8]>,
+    source_image: [u8; pb::SIZE],
+    dsp_image: [u8; pb::SIZE],
+    loop_windows: Option<[std::ops::RangeInclusive<u32>; 2]>,
+}
+
+pub type E1StereoAxPublication = E1AxPublication<2>;
+
+/// Every voice in the observation reached its expected CPU and DSP state.
+pub struct VerifiedE1AxPublication<'a, const N: usize>(&'a E1AxPublication<N>);
+
+pub type VerifiedE1StereoAxPublication<'a> = VerifiedE1AxPublication<'a, 2>;
+
+impl<const N: usize> VerifiedE1AxPublication<'_, N> {
+    pub fn parameter_blocks(&self) -> [u32; N] {
+        std::array::from_fn(|i| self.0.voices[i].voice.destination)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct E1AxVoice {
+    source: u32,
+    destination: u32,
+    ax_voice: u32,
+    voice: u32,
+    track: u32,
+    row: u32,
+}
+
+pub(super) struct E1RingCopy {
+    copy: NativeCopy,
+    waiting: Option<E1QueuedRingCopy>,
+    pending: Option<E1RingCopyBatch>,
+}
+
+impl E1RingCopy {
+    pub(super) fn active(&self) -> bool {
+        self.waiting.is_some() || self.pending.is_some()
+    }
+}
+
+struct E1QueuedRingCopy {
+    file: Box<[u8]>,
+    expected: E1StreamRefill,
+    channels: E1ChannelBatch,
+    voices: Vec<E1AxVoice>,
+    file_key: [u32; 3],
+    epoch: u32,
+    read: E1ReadState,
+}
+
+enum E1ReadState {
+    Waiting,
+    Returning(E1ReadFrame),
+    Completed(E1ReadFrame),
+}
+
+#[derive(Clone, Copy)]
+struct E1ReadFrame {
+    return_pc: u32,
+    thread: u32,
+    stack: u32,
+    descriptor: [u32; 4],
+}
+
+struct E1RingCopyBatch {
+    observed: E1StreamRefill,
+    channels: E1ChannelBatch,
+    thread: u32,
+    frame: u32,
+    return_pc: u32,
+    epoch: u32,
+    codec: BrstmCodec,
+    buffers: [u32; 2],
+    voices: Vec<E1AxVoice>,
+    file_identity: [u32; 4],
+    staging: Box<[u8]>,
+    next: usize,
+}
+
+impl System {
+    /// Matches an observed, completed E1 two-channel copy to a validated BRSTM
+    /// and its mounted DVD extent. Run after both guest copies and before any
+    /// other read of the shared staging buffer. This diagnostic rereads the
+    /// supplied file's extent in bounded chunks and leaves guest state intact.
+    /// The caller records the actual read event and tracks slot generations.
+    pub fn verify_e1_stereo_refill(
+        &self,
+        file: &[u8],
+        observed: E1StereoRefill,
+    ) -> Option<VerifiedStereoRefill> {
+        let refill = self.verify_e1_ring_read(file, observed, E1ChannelBatch::STEREO)?;
+        let width = observed.bytes_per_channel as usize;
+        let staged = self.mem.ram(STAGING, 2 * width)?;
+        for (i, addr) in refill.ring_buffers.into_iter().enumerate() {
+            if self.mem.ram(addr, width)? != &staged[i * width..(i + 1) * width] {
+                return None;
+            }
+        }
+        Some(VerifiedStereoRefill {
+            partition_file_start: refill.partition_file_start,
+            block: refill.block,
+            ring_buffers: refill.ring_buffers,
+        })
+    }
+
+    fn verify_e1_ring_read(
+        &self,
+        file: &[u8],
+        observed: E1StreamRefill,
+        channels: E1ChannelBatch,
+    ) -> Option<E1VerifiedRead> {
+        if self.version != Version::E1 {
+            return None;
+        }
+        let stream = BrstmRing::parse(file).ok()?;
+        let codec = stream.codec();
+        let p = self.mem.ram(observed.player, 0x850)?;
+        let [vtable, position, file_words, length] =
+            self.e1_file_identity(observed.player, observed.file_stream)?;
+        self.e1_dvd_reader(vtable)?;
+        if word(p, 0xC0) != e1_stream_mode(codec)
+            || !channels.matches_counts(p)
+            || stream.channel_count() != channels.file_channels
+            || length as usize != file.len()
+        {
+            return None;
+        }
+
+        let data_prefix = u16::from_be_bytes(p[0xD0..0xD2].try_into().ok()?);
+        let offset = channels.read_offset(observed, u32::from(data_prefix))?;
+        let count = observed
+            .bytes_per_channel
+            .checked_mul(channels.count as u32)?;
+        if observed.bytes_read != count
+            || count > STAGING_BYTES
+            || offset & 3 != 0
+            || offset.checked_add(count)? != position
+        {
+            return None;
+        }
+        let staged = self.mem.ram(STAGING, count as usize)?;
+        let width = observed.bytes_per_channel as usize;
+        let block_offset = observed.offset.checked_add(u32::from(data_prefix))?;
+        let block = stream.match_active_ring_batch(
+            block_offset as usize,
+            width,
+            staged,
+            channels.first,
+            channels.active_channels,
+        )?;
+        let ring_buffers = self.e1_ring_targets(observed.player, observed.slot, width, channels)?;
+        let partition_file_start = self.match_mounted_file(file, file_words)?;
+        Some(E1VerifiedRead {
+            partition_file_start,
+            block,
+            ring_buffers,
+            codec,
+        })
+    }
+
+    fn match_mounted_file(&self, file: &[u8], file_words: u32) -> Option<u64> {
+        let hw = self.hw.try_borrow().ok()?;
+        let disc = &hw.ios.disc;
+        let fst = disc.fst();
+        let entries = word(fst, 8) as usize;
+        if !fst
+            .get(..entries.checked_mul(12)?)?
+            .as_chunks::<12>()
+            .0
+            .iter()
+            .any(|entry| {
+                entry[0] == 0
+                    && word(entry, 4) == file_words
+                    && word(entry, 8) as usize == file.len()
+            })
+        {
+            return None;
+        }
+        let partition_file_start = u64::from(file_words) << 2;
+        let mut chunk = [0; 0x4000];
+        for (i, expected) in file.chunks(chunk.len()).enumerate() {
+            let byte_offset = partition_file_start + (i * chunk.len()) as u64;
+            let actual = &mut chunk[..expected.len()];
+            if !disc.read(byte_offset, actual) || actual != expected {
+                return None;
+            }
+        }
+        Some(partition_file_start)
+    }
+
+    /// Arms only the first and second copy calls of one observed E1 refill.
+    /// Call with the guest stopped at the first memcpy entry, after the actual
+    /// FileStream completion. With the stream mutex held in the same guest
+    /// frame, both calls are checked against the validated file and AX owners.
+    /// [`Self::run_field`] accounts eligible copies and runs every other guest
+    /// operation through the ordinary dispatcher. A declined copy disarms the
+    /// batch and executes the guest body. Restoring a checkpoint also disarms it.
+    pub fn arm_e1_stereo_ring_copy(
+        &mut self,
+        file: &[u8],
+        observed: E1StereoRefill,
+        sources: [u32; 2],
+    ) -> bool {
+        if !self.can_arm_e1_ring_copy() {
+            return false;
+        }
+        let Some(batch) = self.plan_e1_ring_copy(file, observed, E1ChannelBatch::STEREO, &sources)
+        else {
+            return false;
+        };
+        self.e1_ring_copy_state().pending = Some(batch);
+        true
+    }
+
+    /// Waits for the next matching E1 FileStream read and first ring copy
+    /// during [`Self::run_field`]. The supplied binding names the stream,
+    /// expected slot and read length, and both source VPBs in file order.
+    /// `expected.bytes_read` is compared with the observed virtual return.
+    /// The first qualified copy consumes the binding. Discard it explicitly
+    /// when the caller changes stream generations or abandons the load.
+    pub fn queue_e1_stereo_ring_copy(
+        &mut self,
+        file: &[u8],
+        expected: E1StereoRefill,
+        sources: [u32; 2],
+    ) -> bool {
+        self.queue_e1_ring_copy(file, expected, E1ChannelBatch::STEREO, &sources)
+    }
+
+    /// Queues one E1 mono BRSTM refill, with the source VPB for channel zero.
+    /// The reader must return exactly one full channel stride. [`Self::run_field`]
+    /// qualifies only the single ring copy following the observed read.
+    pub fn queue_e1_mono_ring_copy(
+        &mut self,
+        file: &[u8],
+        expected: E1StreamRefill,
+        source: u32,
+    ) -> bool {
+        self.queue_e1_ring_copy(file, expected, E1ChannelBatch::MONO, &[source])
+    }
+
+    /// Queues a caller-supplied binding after matching its captured partition
+    /// byte address and BRSTM snapshot to the currently mounted E1 disc.
+    pub fn queue_e1_mounted_ring_copy(
+        &mut self,
+        partition_file_start: u64,
+        file: &[u8],
+        expected: E1StreamRefill,
+        sources: &[u32],
+    ) -> Result<(), &'static str> {
+        let channels = E1ChannelBatch::new(0, sources.len(), sources.len(), sources.len())
+            .ok_or("expected one or two source VPBs")?;
+        self.queue_e1_mounted_ring_batch(partition_file_start, file, expected, channels, sources)
+    }
+
+    /// Queues one captured E1 loader batch from a multichannel BRSTM.
+    /// `first_channel` is the zero-based file channel at an even batch boundary.
+    /// The supplied VPBs must match the entire batch in file order. The refill
+    /// offset still names the block and the observed read count names the batch.
+    /// For a configured active prefix, the block offset still uses the full file width.
+    pub fn queue_e1_mounted_channel_batch_ring_copy(
+        &mut self,
+        partition_file_start: u64,
+        file: &[u8],
+        expected: E1StreamRefill,
+        first_channel: usize,
+        sources: &[u32],
+    ) -> Result<(), &'static str> {
+        let stream = BrstmRing::parse(file).map_err(|_| "invalid or unsupported BRSTM")?;
+        let player = self
+            .mem
+            .ram(expected.player, 0x814)
+            .ok_or("the stream player is outside guest RAM")?;
+        let channels = E1ChannelBatch::new(
+            first_channel,
+            sources.len(),
+            stream.channel_count(),
+            word(player, 0x810) as usize,
+        )
+        .ok_or("source VPBs do not cover an E1 loader batch")?;
+        self.queue_e1_mounted_ring_batch(partition_file_start, file, expected, channels, sources)
+    }
+
+    fn queue_e1_mounted_ring_batch(
+        &mut self,
+        partition_file_start: u64,
+        file: &[u8],
+        expected: E1StreamRefill,
+        channels: E1ChannelBatch,
+        sources: &[u32],
+    ) -> Result<(), &'static str> {
+        let disc_version = self
+            .hw
+            .try_borrow()
+            .ok()
+            .and_then(|hw| Version::from_boot_bin(&hw.ios.disc.header));
+        if disc_version != Some(Version::E1) {
+            return Err("the mounted disc is outside E1");
+        }
+        let [_, _, file_words, length] = self
+            .e1_file_identity(expected.player, expected.file_stream)
+            .ok_or("the captured FileStream is not the player's live DVD descriptor")?;
+        if u64::from(file_words) << 2 != partition_file_start || length as usize != file.len() {
+            return Err("the captured DVD file extent differs from the live descriptor");
+        }
+        if self.match_mounted_file(file, file_words) != Some(partition_file_start) {
+            return Err("the BRSTM snapshot differs from the file at the mounted FST extent");
+        }
+        if self
+            .e1_ring_targets(
+                expected.player,
+                expected.slot,
+                expected.bytes_per_channel as usize,
+                channels,
+            )
+            .is_none()
+            || !self.queue_e1_ring_copy(file, expected, channels, sources)
+        {
+            return Err("the live ring, read length, or source VPBs did not qualify");
+        }
+        Ok(())
+    }
+
+    fn queue_e1_ring_copy(
+        &mut self,
+        file: &[u8],
+        expected: E1StreamRefill,
+        channels: E1ChannelBatch,
+        sources: &[u32],
+    ) -> bool {
+        if !self.can_arm_e1_ring_copy()
+            || expected.bytes_read == 0
+            || expected.bytes_read > STAGING_BYTES
+            || expected.bytes_per_channel.checked_mul(sources.len() as u32)
+                != Some(expected.bytes_read)
+            || !BrstmRing::parse(file)
+                .is_ok_and(|stream| stream.channel_count() == channels.file_channels)
+        {
+            return false;
+        }
+        let (Some(voices), Some(descriptor)) = (
+            self.e1_ax_voices(expected.player, channels, sources),
+            self.e1_file_identity(expected.player, expected.file_stream),
+        ) else {
+            return false;
+        };
+        if descriptor[3] as usize != file.len() || self.e1_dvd_reader(descriptor[0]).is_none() {
+            return false;
+        }
+        let epoch = self.mem.code_epoch();
+        self.e1_ring_copy_state().waiting = Some(E1QueuedRingCopy {
+            file: file.into(),
+            expected,
+            channels,
+            voices,
+            file_key: e1_dvd_file_key(descriptor),
+            epoch,
+            read: E1ReadState::Waiting,
+        });
+        true
+    }
+
+    fn e1_ring_copy_state(&mut self) -> &mut E1RingCopy {
+        self.e1_ring_copy.get_or_insert_with(|| E1RingCopy {
+            copy: NativeCopy::new(MEMCPY.0..MEMCPY_END),
+            waiting: None,
+            pending: None,
+        })
+    }
+
+    fn can_arm_e1_ring_copy(&self) -> bool {
+        self.version == Version::E1
+            && self.recomp.is_none()
+            && self.memcpy_validator.is_none()
+            && !self.in_native
+            && !self.e1_ring_copy.as_ref().is_some_and(E1RingCopy::active)
+    }
+
+    pub(super) fn observe_e1_ring_read(&mut self, pc: u32) {
+        let Some(copy) = self.e1_ring_copy.as_mut() else {
+            return;
+        };
+        let Some(waiting) = copy.waiting.as_ref() else {
+            return;
+        };
+        if self.mem.code_epoch() != waiting.epoch {
+            copy.waiting = None;
+            return;
+        }
+        if pc != MEMCPY.0
+            && !matches!(pc, DVD_FILE_READ | LOCKED_DVD_FILE_READ)
+            && !matches!(&waiting.read, E1ReadState::Returning(frame) if pc == frame.return_pc)
+        {
+            return;
+        }
+        let mut waiting = copy.waiting.take().unwrap();
+        let expected = waiting.expected;
+        let Some(descriptor) = self.e1_file_identity(expected.player, expected.file_stream) else {
+            return;
+        };
+        if e1_dvd_file_key(descriptor) != waiting.file_key {
+            return;
+        }
+        if let Some(frame) = self.e1_read_entry(pc, &waiting, descriptor) {
+            waiting.read = E1ReadState::Returning(frame);
+        } else {
+            match &waiting.read {
+                E1ReadState::Returning(frame)
+                    if pc == frame.return_pc && self.e1_read_frame_matches(frame) =>
+                {
+                    waiting.read = if self.cpu.gpr[3] == waiting.expected.bytes_read {
+                        E1ReadState::Completed(*frame)
+                    } else {
+                        E1ReadState::Waiting
+                    };
+                }
+                E1ReadState::Completed(frame)
+                    if pc == MEMCPY.0 && self.e1_read_frame_matches(frame) =>
+                {
+                    let mut completed = frame.descriptor;
+                    completed[1] += waiting.expected.bytes_read;
+                    if descriptor == completed {
+                        let sources: Vec<_> =
+                            waiting.voices.iter().map(|voice| voice.source).collect();
+                        if let Some(batch) = self.plan_e1_ring_copy(
+                            &waiting.file,
+                            waiting.expected,
+                            waiting.channels,
+                            &sources,
+                        ) {
+                            if batch.voices == waiting.voices {
+                                self.e1_ring_copy_state().pending = Some(batch);
+                            }
+                            return;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        self.e1_ring_copy_state().waiting = Some(waiting);
+    }
+
+    fn e1_read_entry(
+        &self,
+        pc: u32,
+        waiting: &E1QueuedRingCopy,
+        descriptor: [u32; 4],
+    ) -> Option<E1ReadFrame> {
+        let expected = waiting.expected;
+        if !matches!(pc, DVD_FILE_READ | LOCKED_DVD_FILE_READ)
+            || self.cpu.gpr[3..6] != [expected.file_stream, STAGING, expected.bytes_read]
+        {
+            return None;
+        }
+        let return_pc = self.cpu.lr;
+        let site = return_pc.checked_sub(4)?;
+        if site & 3 != 0
+            || !LOAD_STREAM_DATA.contains(&site)
+            || word(self.mem.ram(site, 4)?, 0) != 0x4E80_0421
+        // bctrl through the FileStream vtable
+        {
+            return None;
+        }
+        let prefix = word(self.mem.ram(expected.player.checked_add(0xD0)?, 4)?, 0) >> 16;
+        let offset = waiting.channels.read_offset(expected, prefix)?;
+        if self.e1_dvd_reader(descriptor[0])? != pc
+            || descriptor[1] != offset
+            || offset.checked_add(expected.bytes_read)? > descriptor[3]
+        {
+            return None;
+        }
+        Some(E1ReadFrame {
+            return_pc,
+            thread: self.e1_stream_mutex_owner()?,
+            stack: self.cpu.gpr[1],
+            descriptor,
+        })
+    }
+
+    fn e1_read_frame_matches(&self, frame: &E1ReadFrame) -> bool {
+        self.cpu.gpr[1] == frame.stack && self.e1_stream_mutex_owner() == Some(frame.thread)
+    }
+
+    /// Stops attributing copies to an armed refill, for example when the
+    /// capture caller observes that the guest aborted the load.
+    pub fn cancel_e1_ring_copy(&mut self) {
+        if let Some(copy) = self.e1_ring_copy.as_mut() {
+            copy.waiting = None;
+            copy.pending = None;
+        }
+    }
+
+    /// Number of guest copy calls and bytes committed by the armed E1 route.
+    pub fn e1_ring_copy_commits(&self) -> (u64, u64) {
+        self.e1_ring_copy
+            .as_ref()
+            .map_or((0, 0), |copy| copy.copy.commits())
+    }
+
+    fn plan_e1_ring_copy(
+        &self,
+        file: &[u8],
+        observed: E1StreamRefill,
+        channels: E1ChannelBatch,
+        sources: &[u32],
+    ) -> Option<E1RingCopyBatch> {
+        let return_pc = self.cpu.lr;
+        let call_site = return_pc.checked_sub(4)?;
+        if self.cpu.pc != MEMCPY.0 || call_site & 3 != 0 || !LOAD_STREAM_DATA.contains(&call_site) {
+            return None;
+        }
+        let call = word(self.mem.ram(call_site, 4)?, 0);
+        if call != (0x4800_0001 | (MEMCPY.0.wrapping_sub(call_site) & 0x03FF_FFFC)) {
+            return None;
+        }
+        let thread = self.e1_stream_mutex_owner()?;
+        let frame = self.cpu.gpr[1];
+        if frame == 0 || frame & 7 != 0 {
+            return None;
+        }
+        self.mem.ram(frame, 8)?;
+        let width = observed.bytes_per_channel;
+        let buffers =
+            self.e1_ring_targets(observed.player, observed.slot, width as usize, channels)?;
+        if self.cpu.gpr[3..6] != [buffers[0], STAGING, width] {
+            return None;
+        }
+        let verified = self.verify_e1_ring_read(file, observed, channels)?;
+        let voices = self.e1_ax_voices(observed.player, channels, sources)?;
+        let batch = E1RingCopyBatch {
+            observed,
+            channels,
+            thread,
+            frame,
+            return_pc,
+            epoch: self.mem.code_epoch(),
+            codec: verified.codec,
+            buffers: verified.ring_buffers,
+            voices,
+            file_identity: self.e1_file_identity(observed.player, observed.file_stream)?,
+            staging: self.mem.ram(STAGING, observed.bytes_read as usize)?.into(),
+            next: 0,
+        };
+        self.e1_ring_copy_matches(&batch).then_some(batch)
+    }
+
+    fn e1_stream_mutex_owner(&self) -> Option<u32> {
+        let thread = word(self.mem.ram(CURRENT_THREAD, 4)?, 0);
+        let mutex = self.mem.ram(STREAM_MUTEX, 16)?;
+        (thread != 0 && word(mutex, 8) == thread && word(mutex, 0xC) != 0).then_some(thread)
+    }
+
+    fn e1_file_identity(&self, player: u32, file_stream: u32) -> Option<[u32; 4]> {
+        // Prepare stores the FileStream at +0x808 and the refill scheduler
+        // takes the stream pointer from that field.
+        let owned = word(self.mem.ram(player.checked_add(0x808)?, 4)?, 0);
+        if file_stream == 0 || file_stream != owned {
+            return None;
+        }
+        let dvd = self.mem.ram(file_stream, 0x60)?;
+        Some([0, 0x18, 0x58, 0x5C].map(|offset| word(dvd, offset)))
+    }
+
+    fn e1_dvd_reader(&self, vtable: u32) -> Option<u32> {
+        let reader = match vtable {
+            0x8034_CC40 => DVD_FILE_READ,
+            0x8034_CCA8 => LOCKED_DVD_FILE_READ,
+            _ => return None,
+        };
+        (word(self.mem.ram(vtable + 0x14, 4)?, 0) == reader).then_some(reader)
+    }
+
+    fn e1_ring_copy_matches(&self, batch: &E1RingCopyBatch) -> bool {
+        let width = batch.observed.bytes_per_channel;
+        let player = batch.observed.player;
+        if self.mem.code_epoch() != batch.epoch
+            || self.cpu.gpr[1] != batch.frame
+            || self.cpu.lr != batch.return_pc
+            || self.e1_stream_mutex_owner() != Some(batch.thread)
+            || self.e1_file_identity(player, batch.observed.file_stream)
+                != Some(batch.file_identity)
+            || player
+                .checked_add(0xC0)
+                .and_then(|addr| self.mem.ram(addr, 4))
+                .is_none_or(|info| word(info, 0) != e1_stream_mode(batch.codec))
+            || self.cpu.gpr[3..6]
+                != [
+                    batch.buffers[batch.next],
+                    STAGING + width * batch.next as u32,
+                    width,
+                ]
+            || self.e1_ring_targets(player, batch.observed.slot, width as usize, batch.channels)
+                != Some(batch.buffers)
+            || self.mem.ram(STAGING, batch.staging.len()) != Some(batch.staging.as_ref())
+        {
+            return false;
+        }
+        batch.voices.iter().enumerate().all(|(i, voice)| {
+            let buffer = batch.buffers[i];
+            let Some(dsp) = self.mem.ram(voice.destination, pb::SIZE) else {
+                return false;
+            };
+            self.mem.is_untracked_ram_range(buffer, width as usize)
+                && self.e1_ax_voice(player, voice.source, (batch.channels.first + i) as u8)
+                    == Some(*voice)
+                && (half(dsp, pb::RUNNING) == 0
+                    || (half(dsp, pb::RUNNING) == 1
+                        && half(dsp, pb::FORMAT) == e1_ax_format(batch.codec)
+                        && !e1_ax_slot(batch.codec, buffer, width)
+                            .contains(&word(dsp, pb::CUR_ADDR as usize))))
+        })
+    }
+
+    pub(super) fn try_e1_ring_copy(&mut self, end: u64) -> Option<u64> {
+        let mut batch = self.e1_ring_copy.as_mut()?.pending.take()?;
+        if !self.link_calls.is_empty()
+            || self.display.watching()
+            || self.native_pending.is_some()
+            || self.native_body(MEMCPY.0).is_some()
+            || self
+                .gx_trace_sites
+                .iter()
+                .any(|pc| (MEMCPY.0..MEMCPY_END).contains(pc))
+            || !self.e1_ring_copy_matches(&batch)
+        {
+            return None;
+        }
+        let copy = self.e1_ring_copy.as_mut()?;
+        let retired = copy
+            .copy
+            .try_copy(&mut self.cpu, &mut self.mem, end, &self.addrs.special)?;
+        batch.next += 1;
+        if batch.next < batch.voices.len() {
+            copy.pending = Some(batch);
+        }
+        Some(retired)
+    }
+
+    /// Retains verified copy bytes and ownership before another read reuses staging.
+    /// Capture immediately after the guest copies; the caller tracks the slot generation.
+    pub fn capture_e1_ax_ring_batch(
+        &self,
+        file: &[u8],
+        observed: E1StreamRefill,
+        first: usize,
+        generation: u64,
+        sources: &[u32],
+    ) -> Option<E1AxRingBatch> {
+        let player = self.mem.ram(observed.player, 0x814)?;
+        let channels = E1ChannelBatch::new(
+            first,
+            sources.len(),
+            BrstmRing::parse(file).ok()?.channel_count(),
+            word(player, 0x810) as usize,
+        )?;
+        let read = self.verify_e1_ring_read(file, observed, channels)?;
+        let data = self.mem.ram(STAGING, observed.bytes_read as usize)?;
+        let width = observed.bytes_per_channel as usize;
+        for i in 0..channels.count {
+            if self.mem.ram(read.ring_buffers[i], width)? != &data[i * width..(i + 1) * width] {
+                return None;
+            }
+        }
+        let descriptor = self.e1_file_identity(observed.player, observed.file_stream)?;
+        let data_prefix = half(player, 0xD0);
+        // LoadStreamData(r9 != 0) leaves pending predictors from the first
+        // byte of each channel after the mounted read and copies complete.
+        let adpcm_predictor_update = read.codec == BrstmCodec::DspAdpcm
+            && channels == E1ChannelBatch::STEREO
+            && observed.slot == 0
+            && player[0x10B..0x10D] == [0, 1]
+            && (0..2).all(|i| {
+                self.e1_adpcm_refill_predictor(observed.player, i)
+                    == Some(u16::from(data[i * width]))
+            });
+        Some(E1AxRingBatch {
+            ring: E1AxRingObservation {
+                player: observed.player,
+                file_stream: observed.file_stream,
+                file_key: e1_dvd_file_key(descriptor),
+                slot: observed.slot,
+                block: read.block,
+                block_offset: observed.offset.checked_add(u32::from(data_prefix))? as usize,
+                data_prefix,
+                width,
+                file_channels: channels.file_channels,
+                active_channels: channels.active_channels,
+                codec: read.codec,
+                generation,
+                ram_epoch: self.mem.code_epoch(),
+            },
+            channels,
+            ring_buffers: read.ring_buffers,
+            data: data.into(),
+            voices: self.e1_ax_voices(observed.player, channels, sources)?,
+            adpcm_predictor_update,
+        })
+    }
+
+    /// Captures all active VPBs after the caller observes their copied batches
+    /// and before AX service. Batches must cover the same slot, file block and
+    /// scheduler generation in file channel order.
+    pub fn capture_e1_active_ax_publication<const N: usize>(
+        &self,
+        file: &[u8],
+        batches: &[E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1AxPublication<N>> {
+        let ring = batches.first()?.ring;
+        if file.len() != ring.file_key[2] as usize
+            || self.match_mounted_file(file, ring.file_key[1]).is_none()
+        {
+            return None;
+        }
+        self.capture_e1_ax_publication(BrstmRing::parse(file).ok()?, batches, generation)
+    }
+
+    /// Captures a stereo publication while the verified stereo read is current.
+    /// The scheduler changes generation whenever the slot is republished or
+    /// assigned to a new voice.
+    pub fn capture_e1_stereo_ax_publication(
+        &self,
+        file: &[u8],
+        observed: E1StereoRefill,
+        generation: u64,
+        sources: [u32; 2],
+    ) -> Option<E1StereoAxPublication> {
+        let batch = self.capture_e1_ax_ring_batch(file, observed, 0, generation, &sources)?;
+        if batch.ring.file_channels != 2 {
+            return None;
+        }
+        self.capture_e1_ax_publication(BrstmRing::parse(file).ok()?, &[batch], generation)
+    }
+
+    fn capture_e1_ax_publication<const N: usize>(
+        &self,
+        stream: BrstmRing<'_>,
+        batches: &[E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1AxPublication<N>> {
+        let ring = batches.first()?.ring;
+        if ring.active_channels != N
+            || stream.channel_count() != ring.file_channels
+            || stream.codec() != ring.codec
+            || !self.e1_ax_ring_is_current(ring, generation)
+        {
+            return None;
+        }
+        let mut voices: Vec<E1AxPublishedVoice> = Vec::with_capacity(N);
+        for batch in batches {
+            let first = voices.len();
+            if batch.ring != ring
+                || batch.channels.first != first
+                || !self.e1_ax_batch_matches(&stream, batch)
+            {
+                return None;
+            }
+            for (i, &voice) in batch.voices.iter().enumerate() {
+                let data = &batch.data[i * ring.width..(i + 1) * ring.width];
+                let buffer = batch.ring_buffers[i];
+                let channel = first + i;
+                if voices
+                    .iter()
+                    .any(|other| other.voice.destination == voice.destination)
+                {
+                    return None;
+                }
+                let window = stream
+                    .ax_block_window(ring.block, channel, &self.mem, buffer)
+                    .ok()?;
+                let (source_image, dsp_image) =
+                    self.e1_ax_images(voice, ring.codec, window.start..=window.end)?;
+                voices.push(E1AxPublishedVoice {
+                    voice,
+                    buffer,
+                    data: data.into(),
+                    source_image,
+                    dsp_image,
+                    loop_windows: None,
+                });
+            }
+        }
+        Some(E1AxPublication {
+            ring,
+            voices: voices.try_into().ok()?,
+            loop_slots: [None, None],
+            update: None,
+        })
+    }
+
+    /// Observes the exact loop-only VPB publication for a running stereo PCM
+    /// stream. The caller captures the terminal and successor slots and owns
+    /// the observation time while the DSP cursor is in the terminal slot.
+    pub fn capture_e1_pcm_loop_publication(
+        &self,
+        file: &[u8],
+        terminal: &E1AxRingBatch,
+        successor: &E1AxRingBatch,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        self.capture_e1_loop_slots(file, terminal, successor, None, None, generation)
+    }
+
+    /// Observes the loop-only VPB publication while the running cursor is
+    /// still in the immediately preceding full block recorded by the guest.
+    /// The caller retains the three completed copy observations for this
+    /// publication generation.
+    pub fn capture_e1_pcm_preemptive_loop_publication(
+        &self,
+        file: &[u8],
+        playing: &E1AxRingBatch,
+        terminal: &E1AxRingBatch,
+        successor: &E1AxRingBatch,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        self.capture_e1_loop_slots(file, terminal, successor, Some(playing), None, generation)
+    }
+
+    /// Observes E1's transition from a running stereo ADPCM stream to a normal
+    /// looping voice, with the mounted HEAD histories and the three retained
+    /// slots from the immediately preceding file block through the successor.
+    pub fn capture_e1_adpcm_preemptive_loop_publication(
+        &self,
+        file: &[u8],
+        playing: &E1AxRingBatch,
+        terminal: &E1AxRingBatch,
+        successor: &E1AxRingBatch,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        let brstm = Brstm::parse(file).ok()?;
+        let channels = brstm.channels().try_into().ok()?;
+        self.capture_e1_loop_slots(
+            file,
+            terminal,
+            successor,
+            Some(playing),
+            Some(channels),
+            generation,
+        )
+    }
+
+    /// Observes E1 rearming stereo ADPCM streaming after a verified file wrap.
+    /// The guest has advanced into the last physical slot and consumed the
+    /// predictor update from a completed refill of slot zero. The caller
+    /// observes this publication before AX service.
+    pub fn capture_e1_adpcm_stream_resume_publication(
+        &self,
+        file: &[u8],
+        looped: &VerifiedE1StereoAxPublication<'_>,
+        refill: &E1AxRingBatch,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        let previous = looped.0;
+        let last = previous.loop_slots[0].as_ref()?;
+        let ring = refill.ring;
+        if previous.update != Some(E1AxPlaybackUpdate::AdpcmMountedHead)
+            || !refill.adpcm_predictor_update
+            || !previous.ring.same_stream_as(ring)
+            || !self.e1_ax_ring_is_current(ring, generation)
+            || !self.e1_ax_loop_slot_matches(last, generation)
+            || file.len() != ring.file_key[2] as usize
+            || self.match_mounted_file(file, ring.file_key[1]).is_none()
+        {
+            return None;
+        }
+        let stream = BrstmRing::parse(file).ok()?;
+        let loop_blocks = stream.block_aligned_loop()?;
+        let player = self.mem.ram(ring.player, 0x148)?;
+        let (stride, slots, period) = (
+            word(player, 0x11C),
+            word(player, 0x120),
+            word(player, 0x134),
+        );
+        let slot_samples = word(player, 0xE8);
+        if player[0xC4] == 0
+            || player[0x10B..0x10D] != [0, 0]
+            || !(4..=slots).contains(&period)
+            || previous.ring.slot != period - 2
+            || last.ring.slot != period - 1
+            || ring.slot != 0
+            || word(player, 0x138) != last.ring.slot
+            || word(player, 0x13C) as usize != last.ring.block
+            || word(player, 0x140) as usize != *loop_blocks.start()
+            || word(player, 0x144) as usize != *loop_blocks.end()
+            || previous.ring.block != *loop_blocks.end()
+            || last.ring.block != *loop_blocks.start()
+            || ring.block != last.ring.block + 1
+            || ring.block >= *loop_blocks.end()
+            || ring.width != stride as usize
+            || last.ring.width != ring.width
+            || !slot_samples.is_multiple_of(14)
+            || (slot_samples / 14).checked_mul(8) != Some(stride)
+            || !self.e1_ax_batch_matches(&stream, refill)
+        {
+            return None;
+        }
+
+        let mut voices = Vec::with_capacity(2);
+        for (i, &voice) in refill.voices.iter().enumerate() {
+            let old = &previous.voices[i];
+            let buffer = refill.ring_buffers[i];
+            let wrapped = stream
+                .ax_block_window(ring.block, i, &self.mem, buffer)
+                .ok()?;
+            let live = stream
+                .ax_block_window(last.ring.block, i, &self.mem, last.buffers[i])
+                .ok()?;
+            let loop_addr = wrapped.start.checked_add(2)?;
+            let live_start = live.start.checked_add(2)?;
+            let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
+            let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
+            let mut dsp: [u8; pb::SIZE] =
+                self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
+            let cur = word(&dsp, pb::CUR_ADDR as usize);
+            let predictor = u16::from(refill.data[i * ring.width]);
+            if voice != old.voice
+                || word(source, 0x1C) != VPB_ADPCM_LOOP_DIRTY
+                || word(&cpu, 4) != voice.destination
+                || word(&dsp, 4) != voice.destination
+                || half(&dsp, pb::RUNNING) != 1
+                || !e1_ax_static_fields_match(&dsp, &old.dsp_image)
+                || !(live_start..=live.end).contains(&cur)
+                || cur & 15 == 1
+                || live.samples != slot_samples
+                || wrapped.samples != slot_samples
+                || half(&cpu, pb::IS_STREAM) != 1
+                || half(&cpu, pb::LOOPING) != 1
+                || word(&cpu, pb::LOOP_ADDR as usize) != loop_addr
+                || word(&cpu, pb::END_ADDR as usize) != live.end
+                || self.e1_adpcm_refill_predictor(ring.player, i) != Some(predictor)
+                || half(&cpu, pb::LOOP_PRED_SCALE) != predictor
+                || word(&cpu, pb::LOOP_YN1 as usize) != 0
+            {
+                return None;
+            }
+            e1_project_loop_images(&mut cpu, &mut dsp, true);
+            voices.push(E1AxPublishedVoice {
+                voice,
+                buffer,
+                data: refill.data[i * ring.width..(i + 1) * ring.width].into(),
+                source_image: cpu,
+                dsp_image: dsp,
+                loop_windows: Some([live_start..=live.end, loop_addr..=wrapped.end]),
+            });
+        }
+        Some(E1AxPublication {
+            ring,
+            voices: voices.try_into().ok()?,
+            loop_slots: [Some(last.clone()), None],
+            update: Some(E1AxPlaybackUpdate::AdpcmRefillPredictor),
+        })
+    }
+
+    /// Observes the clean StopAtPoint update for an already running stereo
+    /// nonlooping stream. The caller supplies both completed copies while AX
+    /// still reads the block immediately before the terminal slot.
+    pub fn capture_e1_stereo_ax_terminal_stop(
+        &self,
+        file: &[u8],
+        playing: &E1AxRingBatch,
+        terminal: &E1AxRingBatch,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        let ring = terminal.ring;
+        let prior = playing.ring;
+        if terminal.channels != E1ChannelBatch::STEREO
+            || !terminal.same_stream_as(playing)
+            || !self.e1_ax_ring_is_current(ring, generation)
+            || file.len() != ring.file_key[2] as usize
+            || self.match_mounted_file(file, ring.file_key[1]).is_none()
+        {
+            return None;
+        }
+        let stream = BrstmRing::parse(file).ok()?;
+        let player = self.mem.ram(ring.player, 0x148)?;
+        let (slots, period) = (word(player, 0x120), word(player, 0x134));
+        if stream.nonloop_terminal_block() != Some(ring.block)
+            || word(player, 0x144) as usize != ring.block
+            || word(player, 0x13C) as usize != prior.block
+            || word(player, 0x138) != prior.slot
+            || prior.block + 1 != ring.block
+            || prior.slot + 1 != ring.slot
+            || !(2..=slots).contains(&period)
+            || ring.slot >= period
+            || !self.e1_ax_batch_matches(&stream, playing)
+            || !self.e1_ax_batch_matches(&stream, terminal)
+        {
+            return None;
+        }
+        let stop = self.e1_terminal_stop_cursor(ring.player, ring.codec)?;
+        let adpcm = match ring.codec {
+            BrstmCodec::DspAdpcm => Some(Brstm::parse(file).ok()?),
+            _ => None,
+        };
+        let mut voices = Vec::with_capacity(2);
+        for (i, &voice) in terminal.voices.iter().enumerate() {
+            let buffer = terminal.ring_buffers[i];
+            let prior_buffer = playing.ring_buffers[i];
+            let before = stream
+                .ax_block_window(prior.block, i, &self.mem, prior_buffer)
+                .ok()?;
+            let tail = stream
+                .ax_block_window(ring.block, i, &self.mem, buffer)
+                .ok()?;
+            let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
+            let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
+            let mut dsp: [u8; pb::SIZE] =
+                self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
+            let cur = word(&dsp, pb::CUR_ADDR as usize);
+            let coefficients = adpcm
+                .as_ref()
+                .map_or(&[0; 16], |stream| &stream.channels()[i].coefficients);
+            if before.end.checked_add(1) != Some(tail.start)
+                || before.samples != word(player, 0xE8)
+                || tail.samples != word(player, 0xF0)
+                || !(before.start..=before.end).contains(&cur)
+                || (adpcm.is_some() && cur & 15 == 1)
+                || word(source, 0x1C) != VPB_LOOP_DIRTY
+                || word(&cpu, 4) != voice.destination
+                || word(&dsp, 4) != voice.destination
+                || half(&dsp, pb::FORMAT) != e1_ax_format(ring.codec)
+                || half(&dsp, pb::ADPCM_GAIN) != e1_pcm_gain(ring.codec).unwrap_or(0)
+                || coefficients
+                    .iter()
+                    .enumerate()
+                    .any(|(j, &coef)| half(&dsp, pb::COEFS + 2 * j as u32) != coef as u16)
+                || half(&dsp, pb::RUNNING) != 1
+                || half(&dsp, pb::IS_STREAM) != 1
+                || half(&cpu, pb::LOOPING) != 0
+                || word(&cpu, pb::LOOP_ADDR as usize) != stop
+                || word(&cpu, pb::END_ADDR as usize) != tail.end
+                || [(prior_buffer, prior.width), (buffer, ring.width)]
+                    .into_iter()
+                    .any(|(at, len)| {
+                        let start = (at & 0x1FFF_FFFF) as usize;
+                        let zero = (AX_ZERO_BUFFER & 0x1FFF_FFFF) as usize;
+                        start < zero + AX_ZERO_BYTES && zero < start + len
+                    })
+            {
+                return None;
+            }
+            e1_project_loop_images(&mut cpu, &mut dsp, false);
+            voices.push(E1AxPublishedVoice {
+                voice,
+                buffer,
+                data: terminal.data[i * ring.width..(i + 1) * ring.width].into(),
+                source_image: cpu,
+                dsp_image: dsp,
+                loop_windows: None,
+            });
+        }
+        Some(E1AxPublication {
+            ring,
+            voices: voices.try_into().ok()?,
+            loop_slots: [Some(playing.retain_loop_slot()), None],
+            update: Some(E1AxPlaybackUpdate::TerminalStop(stop)),
+        })
+    }
+
+    fn e1_terminal_stop_cursor(&self, player: u32, codec: BrstmCodec) -> Option<u32> {
+        let state = self.mem.ram(player, 0x10E)?;
+        let manager = self.mem.ram(AX_MANAGER, 0x19)?;
+        if state[0xC4] != 0
+            || state[0x10D] != 1
+            || self.mem.ram(AX_MANAGER_READY, 1)? != [1]
+            || manager[0x18] != 1
+            || word(manager, 4) != AX_ZERO_BUFFER
+            || self
+                .mem
+                .ram(AX_ZERO_BUFFER, AX_ZERO_BYTES)?
+                .iter()
+                .any(|&byte| byte != 0)
+        {
+            return None;
+        }
+        let zero = AX_ZERO_BUFFER & 0x1FFF_FFFF;
+        Some(match codec {
+            BrstmCodec::Pcm8 => zero,
+            BrstmCodec::Pcm16 => zero / 2,
+            BrstmCodec::DspAdpcm => zero * 2 + 2,
+        })
+    }
+
+    fn capture_e1_loop_slots(
+        &self,
+        file: &[u8],
+        terminal: &E1AxRingBatch,
+        successor: &E1AxRingBatch,
+        playing: Option<&E1AxRingBatch>,
+        adpcm: Option<[AdpcmChannel; 2]>,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        let ring = terminal.ring;
+        let next = successor.ring;
+        let is_adpcm = adpcm.is_some();
+        if is_adpcm != (ring.codec == BrstmCodec::DspAdpcm)
+            || !terminal.same_stream_as(successor)
+            || ring.file_channels != 2
+            || ring.active_channels != 2
+            || !self.e1_ax_ring_is_current(ring, generation)
+            || file.len() != ring.file_key[2] as usize
+            || self.match_mounted_file(file, ring.file_key[1]).is_none()
+        {
+            return None;
+        }
+        let stream = BrstmRing::parse(file).ok()?;
+        let loop_blocks = stream.block_aligned_loop()?;
+        let p = self.mem.ram(ring.player, 0x148)?;
+        let (stride, slots, period) = (word(p, 0x11C), word(p, 0x120), word(p, 0x134));
+        let slot_samples = word(p, 0xE8);
+        let tail_samples = word(p, 0xF0);
+        let slot_bytes = match ring.codec {
+            BrstmCodec::Pcm8 => Some(slot_samples),
+            BrstmCodec::Pcm16 => slot_samples.checked_mul(2),
+            BrstmCodec::DspAdpcm if slot_samples.is_multiple_of(14) => {
+                (slot_samples / 14).checked_mul(8)
+            }
+            BrstmCodec::DspAdpcm => None,
+        };
+        if p[0xC4] == 0
+            || word(p, 0x140) as usize != next.block
+            || word(p, 0x144) as usize != ring.block
+            || next.block != *loop_blocks.start()
+            || ring.block != *loop_blocks.end()
+            || slot_bytes != Some(stride)
+            || !(2..=slots).contains(&period)
+            || ring.slot >= period
+            || next.slot != (ring.slot + 1) % period
+            || !self.e1_ax_batch_matches(&stream, terminal)
+            || !self.e1_ax_batch_matches(&stream, successor)
+        {
+            return None;
+        }
+        // UpdatePlayingBlockIndex supplies playing column + 1 when the
+        // current file row is immediately before the terminal block.
+        if playing.is_some_and(|playing| {
+            let prior = playing.ring;
+            !terminal.same_stream_as(playing)
+                || prior.slot != word(p, 0x138)
+                || prior.block != word(p, 0x13C) as usize
+                || prior.slot + 1 != ring.slot
+                || prior.block + 1 != ring.block
+                || prior.slot == next.slot
+                || !self.e1_ax_batch_matches(&stream, playing)
+        }) {
+            return None;
+        }
+
+        let mut voices = Vec::with_capacity(2);
+        for (i, &voice) in terminal.voices.iter().enumerate() {
+            let buffer = terminal.ring_buffers[i];
+            let current = stream
+                .ax_block_window(ring.block, i, &self.mem, buffer)
+                .ok()?;
+            let next = stream
+                .ax_block_window(next.block, i, &self.mem, successor.ring_buffers[i])
+                .ok()?;
+            if current.samples != tail_samples {
+                return None;
+            }
+            let live = if let Some(playing) = playing {
+                let prior = stream
+                    .ax_block_window(playing.ring.block, i, &self.mem, playing.ring_buffers[i])
+                    .ok()?;
+                if prior.end.checked_add(1) != Some(current.start) {
+                    return None;
+                }
+                prior.start..=prior.end
+            } else {
+                current.start..=current.end
+            };
+            let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
+            let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
+            let mut dsp: [u8; pb::SIZE] =
+                self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
+            let cur = word(&dsp, pb::CUR_ADDR as usize);
+            // E1 targets the first data nibble after the successor's header.
+            let loop_addr = next.start.checked_add(if is_adpcm { 2 } else { 0 })?;
+            let flags = if is_adpcm {
+                VPB_ADPCM_LOOP_DIRTY
+            } else {
+                VPB_LOOP_DIRTY
+            };
+            if word(source, 0x1C) != flags
+                || word(&cpu, 4) != voice.destination
+                || word(&dsp, 4) != voice.destination
+                || half(&dsp, pb::FORMAT) != e1_ax_format(ring.codec)
+                || half(&dsp, pb::ADPCM_GAIN) != e1_pcm_gain(ring.codec).unwrap_or(0)
+                || half(&dsp, pb::RUNNING) != 1
+                || half(&dsp, pb::IS_STREAM) != 1
+                || !live.contains(&cur)
+                || (is_adpcm && cur & 15 == 1)
+                || half(&cpu, pb::LOOPING) != 1
+                || loop_addr > next.end
+                || word(&cpu, pb::LOOP_ADDR as usize) != loop_addr
+                || word(&cpu, pb::END_ADDR as usize) != current.end
+            {
+                return None;
+            }
+            if let Some(channels) = adpcm.as_ref() {
+                let channel = channels[i];
+                let head = self.e1_adpcm_loop_head(ring.player, i)?;
+                let histories = pb::LOOP_PRED_SCALE as usize..pb::LPF as usize;
+                if half(&cpu, pb::IS_STREAM) != 0
+                    || half(head, 0) != channel.on_loop.predictor_scale
+                    || half(head, 2) != channel.on_loop.recent as u16
+                    || half(head, 4) != channel.on_loop.previous as u16
+                    || cpu[histories.clone()] != *head
+                    || channel
+                        .coefficients
+                        .iter()
+                        .enumerate()
+                        .any(|(j, &coef)| half(&dsp, pb::COEFS + 2 * j as u32) != coef as u16)
+                {
+                    return None;
+                }
+            }
+            e1_project_loop_images(&mut cpu, &mut dsp, is_adpcm);
+            voices.push(E1AxPublishedVoice {
+                voice,
+                buffer,
+                data: terminal.data[i * ring.width..(i + 1) * ring.width].into(),
+                source_image: cpu,
+                dsp_image: dsp,
+                loop_windows: Some([*live.start()..=current.end, loop_addr..=next.end]),
+            });
+        }
+        Some(E1AxPublication {
+            ring,
+            voices: voices.try_into().ok()?,
+            loop_slots: [
+                Some(successor.retain_loop_slot()),
+                playing.map(E1AxRingBatch::retain_loop_slot),
+            ],
+            update: is_adpcm.then_some(E1AxPlaybackUpdate::AdpcmMountedHead),
+        })
+    }
+
+    fn e1_adpcm_loop_head(&self, player: u32, channel: usize) -> Option<&[u8]> {
+        self.mem
+            .ram(player.checked_add(0x844 + 0x34 * channel as u32)?, 6)
+    }
+
+    fn e1_adpcm_refill_predictor(&self, player: u32, channel: usize) -> Option<u16> {
+        Some(half(
+            self.mem
+                .ram(player.checked_add(0x84A + 0x34 * channel as u32)?, 2)?,
+            0,
+        ))
+    }
+
+    fn e1_ax_batch_matches(&self, stream: &BrstmRing<'_>, batch: &E1AxRingBatch) -> bool {
+        let ring = batch.ring;
+        let first = batch.channels.first;
+        stream.match_active_ring_batch(
+            ring.block_offset,
+            ring.width,
+            &batch.data,
+            first,
+            ring.active_channels,
+        ) == Some(ring.block)
+            && self.e1_ring_targets(ring.player, ring.slot, ring.width, batch.channels)
+                == Some(batch.ring_buffers)
+            && batch.voices.iter().enumerate().all(|(i, &voice)| {
+                self.e1_ax_voice(ring.player, voice.source, (first + i) as u8) == Some(voice)
+                    && self.mem.ram(batch.ring_buffers[i], ring.width)
+                        == Some(&batch.data[i * ring.width..(i + 1) * ring.width])
+            })
+    }
+
+    fn e1_ax_images(
+        &self,
+        voice: E1AxVoice,
+        codec: BrstmCodec,
+        window: std::ops::RangeInclusive<u32>,
+    ) -> Option<([u8; pb::SIZE], [u8; pb::SIZE])> {
+        let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
+        let flags = word(source, 0x1C);
+        let image: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
+        let cursor = word(&image, pb::CUR_ADDR as usize);
+        let pcm_gain = e1_pcm_gain(codec);
+        if word(&image, 4) != voice.destination
+            || half(&image, pb::FORMAT) != e1_ax_format(codec)
+            || !window.contains(&cursor)
+            || (codec == BrstmCodec::DspAdpcm && cursor & 15 == 1)
+            || word(&image, pb::END_ADDR as usize) != *window.end()
+            || pcm_gain.is_some_and(|gain| {
+                half(&image, pb::ADPCM_GAIN) != gain
+                    || image[pb::COEFS as usize..pb::ADPCM_GAIN as usize]
+                        .iter()
+                        .any(|&byte| byte != 0)
+            })
+        {
+            return None;
+        }
+        if flags & 0x8000_0000 != 0 {
+            return (half(&image, pb::RUNNING) == 1).then_some((image, image));
+        }
+        if flags != VPB_ADDRESS_AND_DECODER_DIRTY || pcm_gain.is_none() {
+            return None;
+        }
+        let mut dsp: [u8; pb::SIZE] = self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
+        if word(&dsp, 4) != voice.destination
+            || half(&dsp, pb::FORMAT) != e1_ax_format(codec)
+            || half(&dsp, pb::RUNNING) != 1
+        {
+            return None;
+        }
+        // __AXServiceVPB reads back RUNNING before publishing the dirty
+        // AXPBADDR and the PCM decoder fields into the live DSP block.
+        let mut cpu = image;
+        let running = pb::RUNNING as usize..pb::RUNNING as usize + 2;
+        cpu[running.clone()].copy_from_slice(&dsp[running]);
+        let address_and_decoder = pb::LOOPING as usize..pb::RATIO as usize;
+        dsp[address_and_decoder.clone()].copy_from_slice(&image[address_and_decoder]);
+        Some((cpu, dsp))
+    }
+
+    /// Checks all images after guest service clears the dirty flags and before
+    /// submission of the associated DSP mailbox command.
+    pub fn verify_e1_ax_published<'a, const N: usize>(
+        &self,
+        publication: &'a E1AxPublication<N>,
+        generation: u64,
+    ) -> Option<VerifiedE1AxPublication<'a, N>> {
+        self.e1_ax_blocks_match(publication, generation, |expected, source, dsp| {
+            source == expected.source_image && dsp == expected.dsp_image
+        })
+        .then_some(VerifiedE1AxPublication(publication))
+    }
+
+    pub fn verify_e1_stereo_ax_published<'a>(
+        &self,
+        publication: &'a E1StereoAxPublication,
+        generation: u64,
+    ) -> Option<VerifiedE1StereoAxPublication<'a>> {
+        self.verify_e1_ax_published(publication, generation)
+    }
+
+    /// Verifies the flags-zero E1 readback of RUNNING, volume and the cursor.
+    /// For terminal stops, observe the halted voice at the zero buffer
+    /// before the guest completion callback releases it.
+    pub fn verify_e1_ax_readback<const N: usize>(
+        &self,
+        published: &VerifiedE1AxPublication<'_, N>,
+        generation: u64,
+    ) -> bool {
+        self.e1_ax_blocks_match(published.0, generation, |recorded, source, dsp| {
+            if let Some(E1AxPlaybackUpdate::TerminalStop(stop)) = published.0.update {
+                if half(dsp, pb::RUNNING) != 0 || word(dsp, pb::CUR_ADDR as usize) != stop {
+                    return false;
+                }
+            }
+            if recorded.loop_windows.as_ref().is_some_and(|windows| {
+                let cursor = word(dsp, pb::CUR_ADDR as usize);
+                (published.0.ring.codec == BrstmCodec::DspAdpcm && cursor & 15 == 1)
+                    || windows.iter().all(|window| !window.contains(&cursor))
+            }) {
+                return false;
+            }
+            let mut expected = recorded.source_image;
+            if !e1_ax_static_fields_match(dsp, &recorded.dsp_image) {
+                return false;
+            }
+            for (offset, size) in [(pb::RUNNING, 2), (pb::VOL_ENV, 2), (pb::CUR_ADDR, 4)] {
+                let range = offset as usize..offset as usize + size;
+                expected[range.clone()].copy_from_slice(&dsp[range]);
+            }
+            source == expected
+        })
+    }
+
+    pub fn verify_e1_stereo_ax_readback(
+        &self,
+        published: &VerifiedE1StereoAxPublication<'_>,
+        generation: u64,
+    ) -> bool {
+        self.verify_e1_ax_readback(published, generation)
+    }
+
+    fn e1_ax_ring_is_current(&self, ring: E1AxRingObservation, generation: u64) -> bool {
+        let player = self.mem.ram(ring.player, 0x814);
+        self.version == Version::E1
+            && ring.generation == generation
+            && ring.ram_epoch == self.mem.code_epoch()
+            && self
+                .e1_file_identity(ring.player, ring.file_stream)
+                .is_some_and(|descriptor| e1_dvd_file_key(descriptor) == ring.file_key)
+            && player.is_some_and(|player| {
+                word(player, 0xC0) == e1_stream_mode(ring.codec)
+                    && word(player, 0xC8) as usize == ring.file_channels
+                    && word(player, 0x810) as usize == ring.active_channels
+                    && half(player, 0xD0) == ring.data_prefix
+            })
+    }
+
+    fn e1_ax_blocks_match<const N: usize>(
+        &self,
+        publication: &E1AxPublication<N>,
+        generation: u64,
+        mut compare: impl FnMut(&E1AxPublishedVoice, &[u8], &[u8]) -> bool,
+    ) -> bool {
+        let ring = publication.ring;
+        if !self.e1_ax_ring_is_current(ring, generation) {
+            return false;
+        }
+        if publication
+            .loop_slots
+            .iter()
+            .flatten()
+            .any(|slot| !self.e1_ax_loop_slot_matches(slot, generation))
+        {
+            return false;
+        }
+        match publication.update {
+            Some(E1AxPlaybackUpdate::AdpcmRefillPredictor) => {
+                if ring
+                    .player
+                    .checked_add(0x10B)
+                    .and_then(|flags| self.mem.ram(flags, 2))
+                    != Some(&[0, 0])
+                {
+                    return false;
+                }
+            }
+            Some(E1AxPlaybackUpdate::TerminalStop(stop))
+                if self.e1_terminal_stop_cursor(ring.player, ring.codec) != Some(stop) =>
+            {
+                return false;
+            }
+            _ => {}
+        }
+        let loop_history = pb::LOOP_PRED_SCALE as usize..pb::LPF as usize;
+        publication
+            .voices
+            .chunks(2)
+            .enumerate()
+            .all(|(index, voices)| {
+                let first = index * 2;
+                let Some(channels) =
+                    E1ChannelBatch::new(first, voices.len(), ring.file_channels, N)
+                else {
+                    return false;
+                };
+                let Some(buffers) =
+                    self.e1_ring_targets(ring.player, ring.slot, ring.width, channels)
+                else {
+                    return false;
+                };
+                voices.iter().enumerate().all(|(i, recorded)| {
+                    let voice = recorded.voice;
+                    let (Some(source), Some(dsp)) = (
+                        self.mem.ram(voice.source, VPB_BYTES as usize),
+                        self.mem.ram(voice.destination, pb::SIZE),
+                    ) else {
+                        return false;
+                    };
+                    let history_matches = match publication.update {
+                        Some(E1AxPlaybackUpdate::AdpcmMountedHead) => {
+                            self.e1_adpcm_loop_head(ring.player, first + i)
+                                == Some(&recorded.dsp_image[loop_history.clone()])
+                        }
+                        Some(E1AxPlaybackUpdate::AdpcmRefillPredictor) => {
+                            self.e1_adpcm_refill_predictor(ring.player, first + i)
+                                == Some(half(&recorded.dsp_image, pb::LOOP_PRED_SCALE))
+                        }
+                        _ => true,
+                    };
+                    buffers[i] == recorded.buffer
+                        && word(source, 0x1C) == 0
+                        && history_matches
+                        && self.e1_ax_voice(ring.player, voice.source, (first + i) as u8)
+                            == Some(voice)
+                        && self.mem.ram(recorded.buffer, ring.width) == Some(recorded.data.as_ref())
+                        && compare(recorded, &source[VPB_IMAGE..], dsp)
+                })
+            })
+    }
+
+    fn e1_ax_loop_slot_matches(&self, slot: &E1AxLoopSlot, generation: u64) -> bool {
+        let ring = slot.ring;
+        self.e1_ax_ring_is_current(ring, generation)
+            && self.e1_ring_targets(ring.player, ring.slot, ring.width, E1ChannelBatch::STEREO)
+                == Some(slot.buffers)
+            && slot.buffers.iter().enumerate().all(|(i, &buffer)| {
+                self.mem.ram(buffer, ring.width)
+                    == Some(&slot.data[i * ring.width..(i + 1) * ring.width])
+            })
+    }
+
+    fn e1_ring_targets(
+        &self,
+        player: u32,
+        slot: u32,
+        width: usize,
+        channels: E1ChannelBatch,
+    ) -> Option<[u32; 2]> {
+        let ring_table_end = 0x818 + 0x34 * (channels.active_channels - 1) + 4;
+        let p = self.mem.ram(player, ring_table_end)?;
+        let (slots, stride) = (word(p, 0x120), word(p, 0x11C));
+        if !(4..=32).contains(&slots)
+            || ((channels.file_channels > 2 || channels.active_channels != channels.file_channels)
+                && !channels.matches_counts(p))
+            || slot >= slots
+            || stride > STAGING_BYTES / 2
+            || width > stride as usize
+        {
+            return None;
+        }
+        let slot_offset = stride.checked_mul(slot)?;
+        let ring_size = stride.checked_mul(slots)? as usize;
+        let base = |channel| word(p, 0x818 + 0x34 * channel);
+        let physical = |address| (address & 0x1FFF_FFFFu32) as usize;
+        let mut buffers = [0; 2];
+        for (channel, result) in (channels.first..channels.first + channels.count).zip(&mut buffers)
+        {
+            let addr = base(channel);
+            let buffer = addr.checked_add(slot_offset)?;
+            if addr & 7 != 0 || !matches!(addr >> 29, 0 | 4 | 6) || buffer & 7 != 0 {
+                return None;
+            }
+            self.mem.ram(addr, ring_size)?;
+            if (0..channels.active_channels).any(|other| {
+                other != channel && physical(addr).abs_diff(physical(base(other))) < ring_size
+            }) {
+                return None;
+            }
+            let start = physical(buffer);
+            let stage = physical(STAGING);
+            if start < stage + channels.count * width && stage < start + width {
+                return None;
+            }
+            *result = buffer;
+        }
+        Some(buffers)
+    }
+
+    fn e1_ax_voices(
+        &self,
+        player: u32,
+        channels: E1ChannelBatch,
+        sources: &[u32],
+    ) -> Option<Vec<E1AxVoice>> {
+        sources
+            .iter()
+            .enumerate()
+            .map(|(channel, &source)| {
+                self.e1_ax_voice(player, source, (channels.first + channel) as u8)
+            })
+            .collect()
+    }
+
+    fn e1_ax_voice(&self, player: u32, source: u32, channel: u8) -> Option<E1AxVoice> {
+        if self.cpu.gpr[13] != 0x8042_F680 {
+            return None;
+        }
+        // r13-0x5078: DSP PBs, r13-0x5070: source VPBs, r13-0x506C: count.
+        let table = self.mem.ram(0x8042_A608, 16)?;
+        let (pbs, vpbs, count) = (word(table, 0), word(table, 8), word(table, 12));
+        let vpb = self.mem.ram(source, VPB_BYTES as usize)?;
+        let index = word(vpb, 0x18);
+        if pbs == 0
+            || vpbs == 0
+            || count > 128
+            || index >= count
+            || source != vpbs.checked_add(index * VPB_BYTES)?
+            || word(vpb, 0x10) != 0x8026_26F0
+        // AxVoice::VoiceCallback
+        {
+            return None;
+        }
+        let (pb_len, vpb_len) = (
+            count as usize * pb::SIZE,
+            count as usize * VPB_BYTES as usize,
+        );
+        let (pb_base, vpb_base) = (
+            self.mem.ram(pbs, pb_len)?.as_ptr().addr(),
+            self.mem.ram(vpbs, vpb_len)?.as_ptr().addr(),
+        );
+        if pb_base < vpb_base + vpb_len && vpb_base < pb_base + pb_len {
+            return None;
+        }
+        let destination = pbs.checked_add(index * pb::SIZE as u32)?;
+        let ax_voice = word(vpb, 0x14);
+        let ax = self.mem.ram(ax_voice, 0x40)?;
+        if ax_voice == 0 || word(ax, 0) != source || word(ax, 0x38) != 0x8028_1EF0 {
+            return None;
+        }
+        let voice = word(ax, 0x3C);
+        let v = self.mem.ram(voice, 0x9C)?;
+        if voice == 0 || word(v, 0x94) != 0x8027_EEF0 {
+            return None;
+        }
+        let track = word(v, 0x98);
+        let track_offset = track.checked_sub(player.checked_add(0xB58)?)?;
+        let tracks = word(self.mem.ram(player.checked_add(0x80C)?, 4)?, 0);
+        if tracks > 8 || track_offset % 0x38 != 0 || track_offset / 0x38 >= tracks {
+            return None;
+        }
+        let t = self.mem.ram(track, 0x12)?;
+        let (rows, cols) = (word(v, 0x8C), word(v, 0x90));
+        if t[0] == 0
+            || word(t, 4) != voice
+            || !(1..=2).contains(&rows)
+            || !(1..=4).contains(&cols)
+            || word(t, 0xC) != rows
+        {
+            return None;
+        }
+        let mut found = None;
+        for row in 0..rows {
+            for col in 0..cols {
+                if word(v, (0xC + 0x10 * row + 4 * col) as usize) == ax_voice {
+                    if t[0x10 + row as usize] != channel || found.is_some() {
+                        return None;
+                    }
+                    found = Some(row);
+                }
+            }
+        }
+        Some(E1AxVoice {
+            source,
+            destination,
+            ax_voice,
+            voice,
+            track,
+            row: found?,
+        })
+    }
+}
+
+fn e1_stream_mode(codec: BrstmCodec) -> u32 {
+    // E1 LoadHeader writes these NW4R SampleFormat values at player + 0xC0.
+    match codec {
+        BrstmCodec::Pcm8 => 2,
+        BrstmCodec::Pcm16 => 1,
+        BrstmCodec::DspAdpcm => 3,
+    }
+}
+
+fn e1_ax_format(codec: BrstmCodec) -> u16 {
+    match codec {
+        BrstmCodec::Pcm8 => FMT_PCM8,
+        BrstmCodec::Pcm16 => FMT_PCM16,
+        BrstmCodec::DspAdpcm => FMT_ADPCM,
+    }
+}
+
+fn e1_ax_static_fields_match(dsp: &[u8], recorded: &[u8; pb::SIZE]) -> bool {
+    [
+        pb::IS_STREAM..pb::IS_STREAM + 2,
+        pb::LOOPING..pb::CUR_ADDR,
+        pb::COEFS..pb::PRED_SCALE,
+        pb::LOOP_PRED_SCALE..pb::LPF,
+    ]
+    .into_iter()
+    .all(|fields| {
+        let fields = fields.start as usize..fields.end as usize;
+        dsp[fields.clone()] == recorded[fields]
+    })
+}
+
+fn e1_project_loop_images(cpu: &mut [u8; pb::SIZE], dsp: &mut [u8; pb::SIZE], adpcm: bool) {
+    // AX service reads back RUNNING and CUR_ADDR for both loop dirty masks.
+    for field in [pb::RUNNING..pb::IS_STREAM, pb::CUR_ADDR..pb::COEFS] {
+        let field = field.start as usize..field.end as usize;
+        cpu[field.clone()].copy_from_slice(&dsp[field]);
+    }
+    for field in [pb::LOOPING..pb::FORMAT, pb::LOOP_ADDR..pb::CUR_ADDR] {
+        let field = field.start as usize..field.end as usize;
+        dsp[field.clone()].copy_from_slice(&cpu[field]);
+    }
+    if adpcm {
+        for field in [
+            pb::IS_STREAM..pb::IS_STREAM + 2,
+            pb::VOL_ENV..pb::LOOPING,
+            pb::LOOP_PRED_SCALE..pb::LPF,
+        ] {
+            let field = field.start as usize..field.end as usize;
+            dsp[field.clone()].copy_from_slice(&cpu[field]);
+        }
+    }
+}
+
+fn e1_pcm_gain(codec: BrstmCodec) -> Option<u16> {
+    match codec {
+        BrstmCodec::Pcm8 => Some(0x0100),
+        BrstmCodec::Pcm16 => Some(0x0800),
+        BrstmCodec::DspAdpcm => None,
+    }
+}
+
+fn e1_ax_slot(codec: BrstmCodec, buffer: u32, width: u32) -> std::ops::Range<u32> {
+    let start = buffer & 0x1FFF_FFFF;
+    // Include terminal padding, since the copy writes it too.
+    match codec {
+        BrstmCodec::Pcm8 => start..start + width,
+        BrstmCodec::Pcm16 => start / 2..start / 2 + width.div_ceil(2),
+        BrstmCodec::DspAdpcm => start * 2..(start + width) * 2,
+    }
+}
+
+fn e1_dvd_file_key([vtable, _, start, length]: [u32; 4]) -> [u32; 3] {
+    [vtable, start, length]
+}
+
+fn word(bytes: &[u8], offset: usize) -> u32 {
+    u32::from_be_bytes(bytes[offset..offset + 4].try_into().unwrap())
+}
+
+fn half(bytes: &[u8], offset: u32) -> u16 {
+    let offset = offset as usize;
+    u16::from_be_bytes(bytes[offset..offset + 2].try_into().unwrap())
+}

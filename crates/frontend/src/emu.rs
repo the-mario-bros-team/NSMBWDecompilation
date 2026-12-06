@@ -43,6 +43,9 @@ pub struct GameFrame {
     pub gx_wait: Duration,
     pub output_wait: Duration,
     pub index: u64,
+    /// Staged model and layout replacements committed in this GX output.
+    gx_model_replacements: u64,
+    gx_layout_replacements: u64,
     /// The game read the EFB recently: send a snapshot back.
     pub wants_efb: bool,
     pub remotes: [RemoteStatus; REMOTES],
@@ -431,6 +434,14 @@ fn controls(live: &[Input; REMOTES], script: &[Press], index: u64) -> [Input; RE
     out
 }
 
+#[derive(Clone)]
+pub struct GxTraceOptions {
+    pub path: PathBuf,
+    pub fields: std::ops::Range<u64>,
+    pub pcs: Vec<u32>,
+    pub ram_watches: Vec<hle_os::GxRamWatch>,
+}
+
 /// How the game thread runs.
 #[derive(Clone, Default)]
 pub struct EmuOptions {
@@ -478,8 +489,20 @@ pub struct EmuOptions {
     pub wav: Option<PathBuf>,
     /// Write every block start the interpreter decoded here at exit.
     pub code_profile: Option<PathBuf>,
+    pub gx_trace: Option<GxTraceOptions>,
     /// Interpret everything, even with recompiled code built in.
     pub interpreter: bool,
+    /// Explicit SDK replacements, installed on the interpreter's switch table.
+    pub sdk_hooks: Option<Arc<native_hooks::sdk::HookMap>>,
+    pub native_ax_pcm16: bool,
+    pub native_ax_adpcm: bool,
+    pub native_ax_pcm8: bool,
+    pub native_ax_cubic_src: bool,
+    pub native_ax_direct_src2: bool,
+    pub native_ax_fixed_src1: bool,
+    pub ax_main_dsp_coefficients: Option<Arc<[u8]>>,
+    pub ax_remote_dsp_coefficients: Option<Arc<[u8]>>,
+    pub e1_stream_binding: Option<crate::e1_stream_binding::Binding>,
     /// Play sound on the default output device (paced runs only).
     pub audio: bool,
     /// Stop by itself after this many fields and one more (`--headless`
@@ -584,7 +607,7 @@ fn print_profile(samples: &std::collections::HashMap<u32, u64>) {
 #[allow(clippy::too_many_arguments)]
 fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, String>>, to_emu: Receiver<ToEmu>, stop: Arc<AtomicBool>, menus: MenuShare, player: Arc<AtomicU64>) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
-    let EmuOptions { unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, interpreter, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
+    let EmuOptions { unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
     let audio = if audio && !unpaced {
         let a = crate::audio::Audio::open().map_err(|e| eprintln!("audio: {e}; continuing without sound")).ok();
@@ -647,6 +670,9 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
     // Opt-in switch table (NSMBW_RUST_BODIES=1): Rust bodies from the
     // reconstruction replace chosen guest functions in interpreted runs.
     native_hooks::install(&mut sys);
+    if let Some(hooks) = &sdk_hooks {
+        hooks.install(&mut sys);
+    }
     // Exit Course: a net game's as its players agreed.
     sys.menu.exit_course = session.as_ref().map_or(gameplay_options.exit_course, |s| s.exit_course);    if settings_label.is_some() {
         let (pause, map, files) = sys.menu.buttons;
@@ -662,7 +688,24 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
     // `NSMBW_INPUT_LOG=1`: each change of a remote's buttons, shake or tilt
     // (in tenths) as it goes to the emulated remote.
     let mut input_log = std::env::var("NSMBW_INPUT_LOG").is_ok_and(|v| v == "1").then(|| [(0u16, false, 0i32); REMOTES]);
-    sys.hw.borrow_mut().dsp.ax.aux_return = sys.aux_effects;
+    {
+        let mut hw = sys.hw.borrow_mut();
+        hw.dsp.ax.aux_return = sys.aux_effects;
+        hw.dsp.ax.set_native_linear_pcm16(native_ax_pcm16);
+        hw.dsp.ax.set_native_linear_adpcm(native_ax_adpcm);
+        hw.dsp.ax.set_native_linear_pcm8(native_ax_pcm8);
+        hw.dsp.ax.set_native_cubic_src(native_ax_cubic_src);
+        hw.dsp.ax.set_native_direct_src2(native_ax_direct_src2);
+        hw.dsp.ax.set_native_fixed_src1(native_ax_fixed_src1);
+        if let Some(image) = ax_main_dsp_coefficients.as_deref() {
+            let configured = hw.dsp.ax.set_native_polyphase_src(Some(image));
+            debug_assert!(configured, "the frontend validates the image length before boot");
+        }
+        if let Some(image) = ax_remote_dsp_coefficients.as_deref() {
+            let configured = hw.dsp.ax.set_remote_dsp_coefficients(Some(image));
+            debug_assert!(configured, "the frontend validates the image length before boot");
+        }
+    }
     if code_profile.is_some() {
         sys.blocks.starts = Some(Default::default());
     }
@@ -670,7 +713,7 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
         sys.slices.borrow_mut().samples = Some(Default::default());
     }
     let (functions, generated_special) = game_recomp::code(sys.version);
-    if !interpreter && !sys.memcpy_uses_interpreter() && !functions.is_empty() {
+    if !interpreter && sdk_hooks.is_none() && !sys.memcpy_uses_interpreter() && !functions.is_empty() {
         match guest_cpu::recomp::Rt::new(functions, &mut sys.mem, &hle_os::special(), generated_special) {
             Ok(rt) => {
                 println!("recompiled code: {} functions ({})", rt.functions(), sys.version.describe());
@@ -713,6 +756,12 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
         }
         println!("loaded {} at field {index}", path.display());
     }
+    if let Some(binding) = &e1_stream_binding {
+        match binding.queue(&mut sys, index) {
+            Ok(()) => say!("E1 stream binding: queued at field {index}"),
+            Err(error) => say!("E1 stream binding: declined ({error})"),
+        }
+    }
     // Player 1's character pick: a player's game (not a scripted one unless
     // asked, nor a net game), from the start: after a loaded state, whose
     // modules are placed already.
@@ -721,7 +770,16 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
         println!("player 1's character pick: {}", if on { "on" } else { "not applied (main.dol is not the one it is for)" });
     }
     let last_field = stop_after.map(|n| index + n);
+    if let Some(trace) = &gx_trace {
+        if trace.fields.end <= index || last_field.is_some_and(|last| last < trace.fields.start) {
+            let _ = frames.send(Err("--gx-trace field range does not overlap this run".into()));
+            return totals;
+        }
+    }
+    let mut gx_trace_started = false;
     let mut gx_digest = 0u64;
+    let mut gx_models_so_far = sys.hw.borrow().native_gx_model_replacements;
+    let mut gx_layouts_so_far = sys.hw.borrow().native_gx_layout_replacements;
     let mut due = Instant::now() + FIELD;
     let mut peeks = sys.hw.borrow().efb_peeks;
     // Wii Remote 1 is on from the start, as when the game is launched with it.
@@ -940,8 +998,31 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
         }
         let started = Instant::now();
         let waited = sys.hw.borrow().gpu.waited();
+        let trace_field = gx_trace.as_ref().filter(|trace| trace.fields.contains(&index));
+        if let Some(trace) = trace_field {
+            if !gx_trace_started {
+                if let Err(error) = sys.start_gx_trace_with_ram(
+                    &trace.path,
+                    trace.pcs.clone(),
+                    trace.ram_watches.clone(),
+                ) {
+                    let _ = frames.send(Err(format!("--gx-trace {error}")));
+                    break;
+                }
+                gx_trace_started = true;
+            }
+            sys.hw.borrow_mut().begin_gx_trace_field(index, sys.cpu.cycles);
+        }
         let r = run_field(&mut sys);
-        if let Err(e) = r {
+        let trace_result = if let Some(trace) = trace_field {
+            sys.hw
+                .borrow_mut()
+                .finish_gx_trace_field(sys.cpu.cycles, r.is_ok())
+                .map_err(|e| format!("--gx-trace {}: {e}", trace.path.display()))
+        } else {
+            Ok(())
+        };
+        if let Err(e) = r.and(trace_result) {
             let _ = frames.send(Err(e));
             break;
         }
@@ -1001,48 +1082,59 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
         totals.gx_wait += gx_wait;
         {
             let mut hw = sys.hw.borrow_mut();
-            let rate = hw.dsp.audio_rate;
-            let played = std::mem::take(&mut hw.dsp.audio);
+            let fallback_rate = hw.dsp.audio_rate();
+            let mut played = hw.dsp.drain_audio().peekable();
             // What is heard: at 100% the game's sound as it is; at other
             // speeds stretched to last real time (`stretch`); at Unlimited
             // nothing, the device kept playing silence, and faded in again
             // after. The WAV file gets the same.
-            let heard = if audio.is_none() && wav.is_none() {
-                None
-            } else if speed == 0 {
-                if !std::mem::replace(&mut silent, true) {
-                    if let Some(a) = &audio {
-                        a.fade_tail(10);
+            if audio.is_some() || wav.is_some() {
+                if speed == 0 {
+                    if !std::mem::replace(&mut silent, true) {
+                        if let Some(a) = &audio {
+                            a.fade_tail(10);
+                        }
+                        stretch = None;
                     }
-                    stretch = None;
-                }
-                if let Some(a) = &audio {
-                    a.fill_silence(rate);
-                }
-                None
-            } else {
-                sound.clear();
-                if speed != 100 || stretch.is_some() {
-                    // Steered to the playing level, so the queue neither runs
-                    // dry nor grows when the PC can't keep up.
-                    let level = audio.as_ref().map_or(1.0, |a| f64::from(a.queued_ms()) / crate::audio::TARGET_MS as f64);
-                    let ratio = f64::from(speed) / 100.0 * level.clamp(0.5, 1.5);
-                    stretch.get_or_insert_with(Default::default).process(&played, rate, ratio, &mut sound);
+                    if let Some(a) = &audio {
+                        a.fill_silence(fallback_rate);
+                    }
                 } else {
-                    sound.extend_from_slice(&played);
-                }
-                if std::mem::take(&mut silent) {
-                    crate::stretch::fade_in(&mut sound, rate as usize / 100);
-                }
-                Some(&sound)
-            };
-            if let (Some(a), Some(heard)) = (&audio, heard) {
-                a.push(heard, rate);
-            }
-            if let (Some(w), Some(heard)) = (&mut wav, heard) {
-                if let Err(e) = w.write(heard) {
-                    say_err!("WAV: {e}");
-                    wav = None;
+                    // Stretch can still have samples to process in an empty field.
+                    let empty = played
+                        .peek()
+                        .is_none()
+                        .then_some((fallback_rate, Vec::new()));
+                    for (rate, samples) in
+                        played.map(|batch| (batch.rate, batch.samples)).chain(empty)
+                    {
+                        sound.clear();
+                        if speed != 100 || stretch.is_some() {
+                            // Steered to the playing level, so the queue neither runs
+                            // dry nor grows when the PC can't keep up.
+                            let level = audio.as_ref().map_or(1.0, |a| {
+                                f64::from(a.queued_ms()) / crate::audio::TARGET_MS as f64
+                            });
+                            let ratio = f64::from(speed) / 100.0 * level.clamp(0.5, 1.5);
+                            stretch
+                                .get_or_insert_with(Default::default)
+                                .process(&samples, rate, ratio, &mut sound);
+                        } else {
+                            sound.extend_from_slice(&samples);
+                        }
+                        if std::mem::take(&mut silent) {
+                            crate::stretch::fade_in(&mut sound, rate as usize / 100);
+                        }
+                        if let Some(a) = &audio {
+                            a.push(&sound, rate);
+                        }
+                        if let Some(w) = &mut wav {
+                            if let Err(e) = w.write(&sound, rate) {
+                                say_err!("WAV: {e}");
+                                wav = None;
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1096,7 +1188,7 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
             }
             due += period;
         }
-        let (out, output_wait) = {
+        let (out, output_wait, gx_model_replacements, gx_layout_replacements) = {
             let mut hw = sys.hw.borrow_mut();
             let waited = hw.gpu.waited();
             let out = hw.gpu.finish_output();
@@ -1105,9 +1197,32 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
             if hash_gx {
                 gx_digest = (gx_digest.rotate_left(13) ^ out.digest()).wrapping_mul(0x9E37_79B9_7F4A_7C15);
             }
-            (out, output_wait)
+            let models = hw.native_gx_model_replacements;
+            let layouts = hw.native_gx_layout_replacements;
+            let field_models = models - std::mem::replace(&mut gx_models_so_far, models);
+            let field_layouts = layouts - std::mem::replace(&mut gx_layouts_so_far, layouts);
+            (out, output_wait, field_models, field_layouts)
         };
-        if frames.send(Ok(GameFrame { out, xfb, time, emu, gx_wait, output_wait, index, wants_efb, remotes, main_player: view_player.unwrap_or(0), online: session.is_some(), visible, period, inputs, practice: practice.stats })).is_err() {
+        let frame = GameFrame {
+            out,
+            xfb,
+            time,
+            emu,
+            gx_wait,
+            output_wait,
+            index,
+            gx_model_replacements,
+            gx_layout_replacements,
+            wants_efb,
+            remotes,
+            main_player: view_player.unwrap_or(0),
+            online: session.is_some(),
+            visible,
+            period,
+            inputs,
+            practice: practice.stats,
+        };
+        if frames.send(Ok(frame)).is_err() {
             break;
         }
         index += 1;
@@ -1155,7 +1270,62 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
         for (addr, validated, failed, inconclusive) in sys.native_per_body() {
             say!("native body {addr:#010x}: validated={validated} failed={failed} inconclusive={inconclusive}");
         }
-        // The output thread may still be writing when the process exits.
+    }
+    if native_ax_pcm16 {
+        let blocks = sys.hw.borrow().dsp.ax.native_linear_pcm16_blocks();
+        say!("native AX PCM16: blocks={blocks}");
+    }
+    if native_ax_adpcm {
+        let blocks = sys.hw.borrow().dsp.ax.native_linear_adpcm_blocks();
+        say!("native AX ADPCM: blocks={blocks}");
+    }
+    if native_ax_pcm8 {
+        let blocks = sys.hw.borrow().dsp.ax.native_linear_pcm8_blocks();
+        say!("native AX PCM8: blocks={blocks}");
+    }
+    if native_ax_cubic_src {
+        let blocks = sys.hw.borrow().dsp.ax.native_cubic_src_blocks();
+        say!("native AX cubic SRC: blocks={blocks}");
+    }
+    if native_ax_direct_src2 {
+        let blocks = sys.hw.borrow().dsp.ax.native_direct_src2_blocks();
+        say!("native AX direct SRC2: blocks={blocks}");
+    }
+    if native_ax_fixed_src1 {
+        let blocks = sys.hw.borrow().dsp.ax.native_fixed_src1_blocks();
+        say!("native AX fixed SRC1: blocks={blocks}");
+    }
+    if ax_main_dsp_coefficients.is_some() {
+        let blocks = sys.hw.borrow().dsp.ax.native_polyphase_src_blocks();
+        say!("native AX polyphase SRC: blocks={blocks}");
+    }
+    if ax_remote_dsp_coefficients.is_some() {
+        let blocks = sys.hw.borrow().dsp.ax.remote_src_blocks();
+        say!("native AX remote SRC: blocks={blocks}");
+    }
+    if e1_stream_binding.is_some() {
+        let (calls, bytes) = sys.e1_ring_copy_commits();
+        say!("E1 stream binding: calls={calls} bytes={bytes}");
+    }
+    if hash_every != 0 {
+        let hw = sys.hw.borrow();
+        let models = hw.native_gx_model_replacements;
+        let layouts = hw.native_gx_layout_replacements;
+        say!("native GX model: replacements={models}");
+        say!("native GX layout: replacements={layouts}");
+    }
+    if hash_every != 0
+        || native_ax_pcm16
+        || native_ax_adpcm
+        || native_ax_pcm8
+        || native_ax_cubic_src
+        || native_ax_direct_src2
+        || native_ax_fixed_src1
+        || ax_main_dsp_coefficients.is_some()
+        || ax_remote_dsp_coefficients.is_some()
+        || e1_stream_binding.is_some()
+        || sys.native_count() > 0
+    {
         crate::say::flush();
     }
     totals
@@ -1192,18 +1362,22 @@ fn start_passthrough(sys: &mut System, off: Option<&str>) {
     }
 }
 
-/// Runs the game thread with no window or renderer (`--headless`) until it
-/// stops by itself (`opts.stop_after`), dropping each field's output.
-/// Nothing comes back from a renderer (EFB copies, EFB snapshots for CPU
-/// peeks) and no host input arrives, so a run depends on its options only.
+/// Runs the game thread without a window until it stops by itself
+/// (`opts.stop_after`). With `efb`, render every field and sample EFB and XFB hashes.
+/// The guest gets no renderer feedback or host input in either case.
 /// Returns the totals and the fields run.
-pub fn run_headless(game: PathBuf, opts: EmuOptions, mut perf: Option<crate::perf::Perf>) -> Result<(Totals, u64), String> {
+pub fn run_headless(
+    game: PathBuf,
+    opts: EmuOptions,
+    mut perf: Option<crate::perf::Perf>,
+    mut efb: Option<crate::efb_hash::EfbHash>,
+) -> Result<(Totals, u64), String> {
     let mut emu = Emu::spawn(game, opts);
     // As a window at 60 fps (no frame interpolation) asks for.
     let _ = emu.to_emu.send(ToEmu::Interpolate(false));
     // GX output as the Vulkan renderer asks for it (for timing checks:
     // there is no renderer to draw it).
-    if std::env::var_os("NSMBW_GPU_VERTICES").is_some() {
+    if efb.is_none() && std::env::var_os("NSMBW_GPU_VERTICES").is_some() {
         let _ = emu.to_emu.send(ToEmu::GpuVertices(true));
     }
     let mut fields = 0;
@@ -1213,6 +1387,33 @@ pub fn run_headless(game: PathBuf, opts: EmuOptions, mut perf: Option<crate::per
         match f {
             Ok(f) => {
                 fields += 1;
+                if let Some(efb) = &mut efb {
+                    match efb.draw_field(f.index, f.xfb, &f.out) {
+                        Ok(Some(hashes)) => {
+                            println!("efb hash after field {}: {:016x}", f.index, hashes.efb);
+                            match hashes.xfb {
+                                Some(digest) => println!("xfb hash after field {}: {digest:016x}", f.index),
+                                None => println!("xfb hash after field {}: none", f.index),
+                            }
+                            for (kind, replacements) in [
+                                ("model", f.gx_model_replacements),
+                                ("layout", f.gx_layout_replacements),
+                            ] {
+                                if replacements != 0 {
+                                    println!(
+                                        "native GX {kind} at field {}: replacements={replacements}",
+                                        f.index
+                                    );
+                                }
+                            }
+                        }
+                        Ok(None) => {}
+                        Err(e) => {
+                            error = Some(e);
+                            break;
+                        }
+                    }
+                }
                 if let Some(p) = &mut perf {
                     p.field(&f, Duration::ZERO, None);
                 }
@@ -1225,6 +1426,11 @@ pub fn run_headless(game: PathBuf, opts: EmuOptions, mut perf: Option<crate::per
         }
     }
     let totals = emu.stop();
+    if error.is_none() {
+        if let Some(efb) = &mut efb {
+            error = efb.finish().err();
+        }
+    }
     if let Some(p) = &mut perf {
         p.finish();
     }

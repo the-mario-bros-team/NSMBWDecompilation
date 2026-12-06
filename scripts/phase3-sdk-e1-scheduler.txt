@@ -1,0 +1,13 @@
+# Isolated candidate for the SMNE01 revision 1 scheduler gate.
+# Its nested interrupt leaves participate in the outer accounted call.
+disc-version E1
+accounted-budget per-entry
+0x801b3150 condition-wait-release   # OSWaitCond
+0x801b3230 condition-signal         # OSSignalCond
+0x801b4820 thread-switch-callback   # OSSetSwitchThreadCallback
+0x801b50f0 thread-yield             # OSYieldThread
+0x801b53a0 thread-exit              # OSExitThread
+0x801b5670 thread-join              # OSJoinThread
+0x801b57c0 thread-detach            # OSDetachThread
+0x801b5b00 thread-suspend           # OSSuspendThread
+0x801b5c90 thread-sleep             # OSSleepThread

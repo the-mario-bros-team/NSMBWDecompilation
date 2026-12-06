@@ -61,7 +61,7 @@ fn comp_size(fmt: u32) -> usize {
     [1, 1, 2, 2, 4, 0, 0, 0][(fmt & 7) as usize]
 }
 
-fn color_size(fmt: u32) -> usize {
+pub(crate) fn color_size(fmt: u32) -> usize {
     [2, 3, 4, 2, 3, 4, 0, 0][(fmt & 7) as usize]
 }
 
@@ -144,6 +144,21 @@ struct Plan {
     len: u8,
 }
 
+/// The element bit, format and fraction for TEX0 through TEX7.
+pub(crate) fn texture_vat_fields([a, b, c]: [u32; 3]) -> [u32; 8] {
+    const FIELD: u32 = 0x1ff;
+    [
+        (a >> 21) & FIELD,
+        b & FIELD,
+        (b >> 9) & FIELD,
+        (b >> 18) & FIELD,
+        ((b >> 27) & 0xf) | ((c & 0x1f) << 4),
+        (c >> 5) & FIELD,
+        (c >> 14) & FIELD,
+        (c >> 23) & FIELD,
+    ]
+}
+
 impl Layout {
     pub fn new(cp: &Cp, vat: usize) -> Self {
         let (lo, hi) = (cp.vcd_lo, cp.vcd_hi);
@@ -159,20 +174,14 @@ impl Layout {
             _ => 1.0,
         };
         let nrm = Num { count: if nbt { 9 } else { 3 }, fmt: nfmt, scale: nscale };
-        // (elements bit, format, frac) for TEX0..TEX7.
-        let t = [
-            (a >> 21, a >> 22, a >> 25),
-            (b, b >> 1, b >> 4),
-            (b >> 9, b >> 10, b >> 13),
-            (b >> 18, b >> 19, b >> 22),
-            (b >> 27, b >> 28, c),
-            (c >> 5, c >> 6, c >> 9),
-            (c >> 14, c >> 15, c >> 18),
-            (c >> 23, c >> 24, c >> 27),
-        ];
+        let t = texture_vat_fields([a, b, c]);
         let tex = std::array::from_fn(|i| {
-            let (e, f, fr) = t[i];
-            (desc(hi, 2 * i as u32), Num { count: 1 + (e & 1) as usize, fmt: f & 7, scale: fixed(f & 7, fr & 31) })
+            let field = t[i];
+            let fmt = (field >> 1) & 7;
+            (
+                desc(hi, 2 * i as u32),
+                Num { count: 1 + (field & 1) as usize, fmt, scale: fixed(fmt, field >> 4) },
+            )
         });
         let mut l = Layout {
             pnmtx: lo & 1 != 0,

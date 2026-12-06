@@ -41,7 +41,8 @@ use gx::{sh, Cmd, Output, Rect, Vertex, NO_TEXTURE, SHADING_WORDS};
 use raw_window_handle::{RawDisplayHandle, RawWindowHandle};
 
 pub use render::{load_png, save_png, validation_errors, validation_warnings, EfbSnapshot, FrameStats, OverlayRect, Options, Res, UiFrame, Writeback, PALETTE};
-use render::{as_bytes, at_scale, blend_key, rasterised_depth, CopyParams, EARLY_DEPTH, EFB_H, EFB_W, MAX_XFBS};
+pub use render::{XfbSelection, XfbSnapshot};
+use render::{as_bytes, at_scale, blend_key, depth_key, CopyParams, EARLY_DEPTH, EFB_H, EFB_W, FORCE_EARLY_DEPTH, MAX_XFBS};
 
 const FRAMES_IN_FLIGHT: usize = 2;
 const MAX_TEXTURES: u32 = 4096;
@@ -93,12 +94,12 @@ struct DrawModules {
     /// The vertex stage for draws whose vertices the GPU decodes and
     /// transforms (`render::PULLED`, [`PULLED`] keys).
     vs_pulled: vk::ShaderModule,
-    /// Fragment stages and their entry points: with a depth output, and
-    /// without (early depth testing).
-    fs: [(vk::ShaderModule, &'static CStr); 2],
+    /// Fragment stages and their entry points, in `shaders::DUAL_SOURCE`
+    /// depth order.
+    fs: [(vk::ShaderModule, &'static CStr); 3],
     /// Without dual-source blending: the same writing the blending alpha,
     /// for pipelines that blend with the source alpha.
-    fs_blend: Option<[(vk::ShaderModule, &'static CStr); 2]>,
+    fs_blend: Option<[(vk::ShaderModule, &'static CStr); 3]>,
     logic_ops: bool,
     /// Vulkan 1.1: the EFB's render pass the pipelines are made for, and
     /// their cull and depth state is in the key ([`CULL_SHIFT`],
@@ -123,10 +124,14 @@ fn entry_name(name: &str) -> &'static CStr {
     match name {
         "fs" => c"fs",
         "fs_early" => c"fs_early",
+        "fs_forced" => c"fs_forced",
         "fs_one" => c"fs_one",
         "fs_one_early" => c"fs_one_early",
+        "fs_one_forced" => c"fs_one_forced",
         "fs_one_blend" => c"fs_one_blend",
-        _ => c"fs_one_early_blend",
+        "fs_one_early_blend" => c"fs_one_early_blend",
+        "fs_one_blend_forced" => c"fs_one_blend_forced",
+        _ => unreachable!("unknown fragment entry {name}"),
     }
 }
 
@@ -366,7 +371,7 @@ fn fragment_stage(modules: &DrawModules, key: u32) -> (vk::ShaderModule, &'stati
         Some(b) if uses_src_alpha => b,
         _ => modules.fs,
     };
-    fs[usize::from(key & EARLY_DEPTH != 0)]
+    if key & FORCE_EARLY_DEPTH != 0 { fs[2] } else { fs[usize::from(key & EARLY_DEPTH != 0)] }
 }
 
 /// GX's cull mode (1 back, 2 front) as Vulkan's.
@@ -837,8 +842,7 @@ impl Renderer {
             };
 
             let names: Vec<&str> = if gpu.dual_source { shaders::DUAL_SOURCE.to_vec() } else { shaders::ONE.iter().chain(&shaders::ONE_BLEND).copied().collect() };
-            // Vulkan 1.1 takes SPIR-V up to 1.3.
-            let spirv = if gpu.legacy { (1, 3) } else { (1, 5) };
+            let spirv = if gpu.legacy { (1, 3) } else { shaders::MODERN_SPIRV };
             let passes = if gpu.legacy {
                 let efb = render_pass(&device, COLOR_FORMAT, vk::AttachmentLoadOp::LOAD, Some(DEPTH_FORMAT))?;
                 let copy = render_pass(&device, COLOR_FORMAT, vk::AttachmentLoadOp::DONT_CARE, None)?;
@@ -854,7 +858,7 @@ impl Renderer {
             for (name, code) in names.iter().zip(&fs_codes) {
                 fs.push((device.create_shader_module(&vk::ShaderModuleCreateInfo::default().code(code), None)?, entry_name(name)));
             }
-            let draw_modules = DrawModules { vs, vs_pulled, fs: [fs[0], fs[1]], fs_blend: fs.get(2..4).map(|b| [b[0], b[1]]), logic_ops: gpu.logic_ops, render_pass: efb_pass };
+            let draw_modules = DrawModules { vs, vs_pulled, fs: [fs[0], fs[1], fs[2]], fs_blend: fs.get(3..6).map(|b| [b[0], b[1], b[2]]), logic_ops: gpu.logic_ops, render_pass: efb_pass };
             let (cvs_code, cfs_code) = shaders::copy(spirv)?;
             let copy_modules = [
                 device.create_shader_module(&vk::ShaderModuleCreateInfo::default().code(&cvs_code), None)?,
@@ -2071,6 +2075,33 @@ impl Renderer {
         Ok(EfbSnapshot { color, depth })
     }
 
+    pub fn xfb_snapshot(&mut self, selection: XfbSelection) -> Res<Option<XfbSnapshot>> {
+        let Some((addr, used_fallback)) = selection.resolve(&self.xfbs) else {
+            return Ok(None);
+        };
+        let img = &self.xfbs[&addr].0;
+        let (width, height) = (img.w, img.h);
+        let size = u64::from(width) * u64::from(height) * 4;
+        let mut buf = self.create_buffer(
+            size,
+            vk::BufferUsageFlags::TRANSFER_DST,
+            MemoryLocation::GpuToCpu,
+        )?;
+        let submitted = self.one_shot(|r, cmd| {
+            r.record_xfb_readback(cmd, addr, buf.buffer);
+            Ok(())
+        });
+        let rgba = submitted.and_then(|()| Self::xfb_readback_bytes(&mut buf, width, height));
+        self.destroy_buffer(buf);
+        Ok(Some(XfbSnapshot {
+            addr,
+            used_fallback,
+            width,
+            height,
+            rgba: rgba?,
+        }))
+    }
+
     fn upload_textures(&mut self, f: usize, cmd: vk::CommandBuffer, out: &Output) -> Res<()> {
         self.stats.uploads = out.new_textures.len();
         // A texture pack's image instead of the decoded texture, at its own size.
@@ -2359,7 +2390,7 @@ impl Renderer {
         for c in &out.cmds {
             match *c {
                 Cmd::Draw(d) => {
-                    if d.scissor.w == 0 || d.scissor.h == 0 || d.raster.cull == 3 {
+                    if d.scissor_empty_at_scale(self.sy()) || d.raster.cull == 3 {
                         continue;
                     }
                     if !rendering {
@@ -2368,9 +2399,9 @@ impl Renderer {
                         bound = None;
                         state = None;
                     }
-                    let early = out.shadings.get(d.shading as usize).is_some_and(|s| rasterised_depth(&s.0));
                     let z = d.raster.zmode;
-                    let mut key = blend_key(&d.raster) | if early { EARLY_DEPTH } else { 0 } | if d.pulled { PULLED } else { 0 };
+                    let depth = out.shadings.get(d.shading as usize).map_or(0, |s| depth_key(z, &s.0));
+                    let mut key = blend_key(&d.raster) | depth | if d.pulled { PULLED } else { 0 };
                     if legacy {
                         key |= d.raster.cull << CULL_SHIFT | (z & 0x1F) << ZMODE_SHIFT;
                     }
@@ -2461,15 +2492,14 @@ impl Renderer {
                         unsafe { end_pass(&dev, cmd, legacy) };
                         rendering = false;
                     }
-                    let flags = u32::from(c.intensity) | u32::from(c.depth) << 1 | u32::from(c.efb_alpha) << 2;
                     let src = self.scaled_f(c.src);
                     if let Some(dst) = self.textures.get_mut(&c.id) {
-                        let params = CopyParams { src, dst: [dst.w as f32, dst.h as f32], format: c.format, flags };
+                        let params = CopyParams::texture(&c, src, [dst.w as f32, dst.h as f32]);
                         Self::copy_pass(&dev, cmd, self.copy, (&mut self.efb_color, &mut self.efb_depth), dst, params, &mut self.trash_framebuffers)?;
                         unsafe { transition(&dev, cmd, dst, vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL) };
                     }
                     if let Some(buffer) = readback {
-                        let params = CopyParams { src, dst: [c.w as f32, c.h as f32], format: c.format, flags };
+                        let params = CopyParams::texture(&c, src, [c.w as f32, c.h as f32]);
                         self.copy_to_native(cmd, params, buffer, readback_at as u64)?;
                         self.frames[f].writebacks.push(PendingWriteback { addr: c.addr, ram_hash: c.ram_hash, tex_format: c.tex_format, w: c.w, h: c.h, stride: c.stride, offset: readback_at });
                         readback_at += (c.w * c.h * 4) as usize;
@@ -2531,16 +2561,51 @@ impl Renderer {
         }
     }
 
+    fn record_xfb_readback(&self, cmd: vk::CommandBuffer, addr: u32, buffer: vk::Buffer) {
+        let img = &self.xfbs[&addr].0;
+        let region = vk::BufferImageCopy::default()
+            .image_subresource(sub_layers(vk::ImageAspectFlags::COLOR, 0))
+            .image_extent(vk::Extent3D {
+                width: img.w,
+                height: img.h,
+                depth: 1,
+            });
+        unsafe {
+            self.device.cmd_copy_image_to_buffer(
+                cmd,
+                img.image,
+                vk::ImageLayout::TRANSFER_SRC_OPTIMAL,
+                buffer,
+                &[region],
+            );
+        }
+    }
+
+    fn xfb_readback_bytes(buf: &mut Buffer, width: u32, height: u32) -> Res<Vec<u8>> {
+        let size = width as usize * height as usize * 4;
+        buf.alloc
+            .as_mut()
+            .and_then(|a| a.mapped_slice_mut())
+            .and_then(|bytes| bytes.get(..size))
+            .map(<[u8]>::to_vec)
+            .ok_or_else(|| "XFB readback buffer is not mapped at its expected size".into())
+    }
+
     fn present(&mut self, f: usize, cmd: vk::CommandBuffer, xfb_addr: u32, width: u32, height: u32) -> Res<bool> {
         let dev = self.device.clone();
-        let xfb = self.xfbs.get(&xfb_addr).map(|x| (xfb_addr, x.1)).or_else(|| self.xfbs.iter().max_by_key(|(_, (_, s))| *s).map(|(a, (_, s))| (*a, *s))).map(|x| x.0);
+        let xfb = XfbSelection::Presented(xfb_addr)
+            .resolve(&self.xfbs)
+            .map(|(addr, _)| addr);
         let mut readback = None;
         if let Some(addr) = xfb.filter(|_| self.screenshot.is_some()) {
             let path = self.screenshot.take().unwrap();
             let (w, h) = (self.xfbs[&addr].0.w, self.xfbs[&addr].0.h);
-            let buf = self.create_buffer(u64::from(w * h * 4), vk::BufferUsageFlags::TRANSFER_DST, MemoryLocation::GpuToCpu)?;
-            let region = vk::BufferImageCopy::default().image_subresource(sub_layers(vk::ImageAspectFlags::COLOR, 0)).image_extent(vk::Extent3D { width: w, height: h, depth: 1 });
-            unsafe { dev.cmd_copy_image_to_buffer(cmd, self.xfbs[&addr].0.image, vk::ImageLayout::TRANSFER_SRC_OPTIMAL, buf.buffer, &[region]) };
+            let buf = self.create_buffer(
+                u64::from(w) * u64::from(h) * 4,
+                vk::BufferUsageFlags::TRANSFER_DST,
+                MemoryLocation::GpuToCpu,
+            )?;
+            self.record_xfb_readback(cmd, addr, buf.buffer);
             readback = Some((path, buf, w, h));
         }
 
@@ -2675,9 +2740,9 @@ impl Renderer {
         }
         if let Some((path, mut buf, w, h)) = readback {
             unsafe { dev.wait_for_fences(&[self.frames[f].fence], true, u64::MAX)? };
-            let pixels = buf.alloc.as_mut().and_then(|a| a.mapped_slice_mut()).map(|s| s[..(w * h * 4) as usize].to_vec()).unwrap_or_default();
+            let pixels = Self::xfb_readback_bytes(&mut buf, w, h);
             self.destroy_buffer(buf);
-            save_png(&path, w, h, &pixels)?;
+            save_png(&path, w, h, &pixels?)?;
         }
         Ok(index.is_some())
     }
@@ -2900,6 +2965,9 @@ impl render::Backend for Renderer {
     }
     fn efb_snapshot(&mut self) -> Res<EfbSnapshot> {
         Renderer::efb_snapshot(self)
+    }
+    fn xfb_snapshot(&mut self, selection: XfbSelection) -> Res<Option<XfbSnapshot>> {
+        Renderer::xfb_snapshot(self, selection)
     }
     fn new_sharing(&self, display: RawDisplayHandle, window: RawWindowHandle, opts: Options) -> Res<Box<dyn render::Backend>> {
         Ok(Box::new(Renderer::new_sharing(self, display, window, opts)?))

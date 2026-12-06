@@ -1,0 +1,137 @@
+# Candidate SDK call sites for SMNE01 revision 1.
+# Names and addresses follow docs/rust-plan/phase1-name-table.tsv and known SDK callers.
+# Use accounted mode with a matched reference and check native-body coverage.
+disc-version E1
+accounted-budget per-entry
+
+# OS runtime
+0x801ab2e0 alarm-create             # OSCreateAlarm
+0x801acda0 context-get-current      # OSGetCurrentContext
+0x801acdb0 context-save             # OSSaveContext
+0x801ace30 context-load             # OSLoadContext
+0x801acf80 context-clear            # OSClearContext
+0x801acfb0 context-init             # OSInitContext
+0x801b1140 interrupt-disable        # OSDisableInterrupts
+0x801b1160 interrupt-enable         # OSEnableInterrupts
+0x801b1180 interrupt-restore        # OSRestoreInterrupts
+0x801b2390 message-init             # OSInitMessageQueue
+0x801b23f0 message-send-adaptive    # OSSendMessage
+0x801b24c0 message-receive-adaptive # OSReceiveMessage
+0x801b4b20 thread-queue-init        # OSInitThreadQueue
+0x801b4b30 thread-get-current       # OSGetCurrentThread
+0x801b4b40 thread-is-terminated     # OSIsThreadTerminated
+0x801d4060 heap-exp-alloc-front    # MEMAllocFromExpHeap front selector
+0x801d4140 heap-exp-alloc-tail     # MEMAllocFromExpHeap tail selector
+0x801d4860 heap-allocatable-bytes   # MEMGetAllocatableSizeForExpHeapEx
+0x801d4aa0 heap-adjust              # MEMAdjustExpHeap
+0x801d5310 unit-heap-alloc          # MEMAllocFromUnitHeap
+0x801d53b0 unit-heap-free           # MEMFreeToUnitHeap
+0x801d5420 unit-heap-free-count     # MEMCountFreeBlockForUnitHeap
+
+# SDK math
+0x801c04d0 mtx-identity             # PSMTXIdentity
+0x801c0500 mtx-copy                 # PSMTXCopy
+0x801c0540 mtx-paired-concat        # PSMTXConcat
+0x801c0610 mtx-paired-concat-array  # PSMTXConcatArray
+0x801c07a0 mtx-inverse              # PSMTXInverse
+0x801c08a0 mtx-inverse-transpose    # PSMTXInvXpose
+0x801c09f0 mtx-rot-trig             # PSMTXRotTrig
+0x801c0aa0 mtx-rot-axis             # __PSMTXRotAxisRadInternal
+0x801c0bd0 mtx-translation          # PSMTXTrans
+0x801c0c10 mtx-translation-apply    # PSMTXTransApply
+0x801c0c60 mtx-scale                # PSMTXScale
+0x801c0c90 mtx-scale-apply          # PSMTXScaleApply
+0x801c0cf0 mtx-quaternion           # PSMTXQuat
+0x801c0da0 mtx-look-at              # C_MTXLookAt
+0x801c0f20 mtx-light-frustum        # C_MTXLightFrustum
+0x801c0fd0 mtx-light-perspective    # C_MTXLightPerspective
+0x801c10d0 mtx-light-ortho          # C_MTXLightOrtho
+0x801c1160 mtx-paired-point         # PSMTXMultVec
+0x801c11c0 mtx-frustum              # C_MTXFrustum
+0x801c1260 mtx-perspective          # C_MTXPerspective
+0x801c1350 mtx-ortho                # C_MTXOrtho
+0x801c13f0 vec-add                  # PSVECAdd
+0x801c1420 vec-sub                  # PSVECSubtract
+0x801c1450 vec-scale                # PSVECScale
+0x801c1470 vec-normalize            # PSVECNormalize
+0x801c14c0 vec-magnitude            # PSVECMag
+0x801c1510 vec-dot                  # PSVECDotProduct
+0x801c1530 vec-cross                # PSVECCrossProduct
+0x801c1650 vec-square-distance      # PSVECSquareDistance
+
+# GX pixel and depth state
+0x801c4a20 gx-set-num-tex-gens     # GXSetNumTexGens
+0x801c57a0 gx-set-line-width       # GXSetLineWidth
+0x801c57e0 gx-set-point-size       # GXSetPointSize
+0x801c5820 gx-enable-tex-offsets   # GXEnableTexOffsets
+0x801c5860 gx-set-cull-mode        # GXSetCullMode
+0x801c6430 gx-init-light-attn      # GXInitLightAttn
+0x801c6450 gx-init-light-attn-a    # GXInitLightAttnA
+0x801c6460 gx-init-light-attn-k    # GXInitLightAttnK
+0x801c6610 gx-init-light-dist-attn # GXInitLightDistAttn
+0x801c66e0 gx-init-light-pos       # GXInitLightPos
+0x801c6710 gx-init-light-dir       # GXInitLightDir
+0x801c6870 gx-init-light-color     # GXInitLightColor
+0x801c6880 gx-load-light-imm       # GXLoadLightObjImm
+0x801c6900 gx-set-chan-amb-color   # GXSetChanAmbColor
+0x801c69e0 gx-set-chan-mat-color   # GXSetChanMatColor
+0x801c6ac0 gx-set-num-chans        # GXSetNumChans
+0x801c6af0 gx-set-chan-ctrl        # GXSetChanCtrl
+0x801c76c0 gx-invalidate-tex-all    # GXInvalidateTexAll
+0x801c7d90 gx-set-tev-indirect      # GXSetTevIndirect
+0x801c7f40 gx-set-ind-tex-coord-scale # GXSetIndTexCoordScale
+0x801c8040 gx-set-ind-tex-order     # GXSetIndTexOrder
+0x801c8110 gx-set-num-ind-stages    # GXSetNumIndStages
+0x801c8220 gx-flush-texture-state  # __GXFlushTextureState
+0x801c82f0 gx-set-tev-color-in      # GXSetTevColorIn
+0x801c8330 gx-set-tev-alpha-in      # GXSetTevAlphaIn
+0x801c8370 gx-set-tev-color-op      # GXSetTevColorOp
+0x801c83d0 gx-set-tev-alpha-op      # GXSetTevAlphaOp
+0x801c8430 gx-set-tev-color         # GXSetTevColor
+0x801c8490 gx-set-tev-color-s10     # GXSetTevColorS10
+0x801c8500 gx-set-tev-k-color       # GXSetTevKColor
+0x801c8560 gx-set-tev-k-color-sel   # GXSetTevKColorSel
+0x801c85b0 gx-set-tev-k-alpha-sel   # GXSetTevKAlphaSel
+0x801c8600 gx-set-tev-swap-mode     # GXSetTevSwapMode
+0x801c8640 gx-set-tev-swap-mode-table # GXSetTevSwapModeTable
+0x801c86c0 gx-set-alpha-compare    # GXSetAlphaCompare
+0x801c8700 gx-set-z-texture         # GXSetZTexture
+0x801c8790 gx-set-tev-order         # GXSetTevOrder
+0x801c88f0 gx-set-num-tev-stages    # GXSetNumTevStages
+0x801c8cb0 gx-set-fog-range-adj     # GXSetFogRangeAdj
+0x801c8dc0 gx-set-blend-mode       # GXSetBlendMode
+0x801c8e10 gx-set-color-update     # GXSetColorUpdate
+0x801c8e40 gx-set-alpha-update     # GXSetAlphaUpdate
+0x801c8e70 gx-set-z-mode           # GXSetZMode
+0x801c8eb0 gx-set-z-comp-loc       # GXSetZCompLoc
+0x801c8ee0 gx-set-pixel-format     # GXSetPixelFmt
+0x801c8f90 gx-set-dither           # GXSetDither
+0x801c8fc0 gx-set-dst-alpha        # GXSetDstAlpha
+0x801c8ff0 gx-set-field-mask       # GXSetFieldMask
+0x801c9030 gx-set-field-mode       # GXSetFieldMode
+
+# GX matrix, projection, viewport and scissor state
+0x801c97f0 gx-flush-projection      # __GXSetProjection
+0x801c9840 gx-set-projection        # GXSetProjection
+0x801c98b0 gx-set-projectionv       # GXSetProjectionv
+0x801c9900 gx-get-projectionv       # GXGetProjectionv
+0x801c9940 gx-pos-matrix            # GXLoadPosMtxImm
+0x801c99c0 gx-normal-matrix         # GXLoadNrmMtxImm
+0x801c9a80 gx-texture-matrix        # GXLoadTexMtxImm
+0x801c9b40 gx-flush-viewport        # __GXSetViewport
+0x801c9bd0 gx-set-viewport-jitter   # GXSetViewportJitter
+0x801c9c10 gx-set-viewport          # GXSetViewport
+0x801c9c60 gx-set-scissor           # GXSetScissor
+0x801c9cd0 gx-get-scissor           # GXGetScissor
+0x801c9d20 gx-set-scissor-box-offset # GXSetScissorBoxOffset
+0x801c9d60 gx-set-clip-mode          # GXSetClipMode
+0x801c9d90 gx-set-matrix-index       # __GXSetMatrixIndex
+
+# C runtime byte and string operations
+0x802df040 memchr                   # memchr
+0x802df06c memrchr                  # __memrchr
+0x802e19f8 strncpy                  # strncpy
+0x802e1a3c strcat                   # strcat
+0x802e1a68 strncat                  # strncat
+0x802e1c10 strchr                   # strchr
+0x802e1c40 strrchr                  # strrchr

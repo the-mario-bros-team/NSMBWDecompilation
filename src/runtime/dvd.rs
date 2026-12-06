@@ -20479,7 +20479,7 @@ pub unsafe fn fn_801c14c0(v: usize) -> f32 {
 /// * `b` - second vector (three floats).
 ///
 /// # Returns
-/// `a.x*b.x + a.y*b.y + a.z*b.z`, accumulated in double and rounded once.
+/// `a.x*b.x + a.y*b.y + a.z*b.z`, with single-precision rounding after each paired instruction.
 ///
 /// # Side effects
 /// None.

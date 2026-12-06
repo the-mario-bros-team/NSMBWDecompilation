@@ -4,6 +4,8 @@
 
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
+use std::ops::Range;
+use std::sync::Arc;
 
 /// A fast non-cryptographic hasher for the cache's small keys (the default
 /// SipHash showed up in profiles).
@@ -58,6 +60,10 @@ pub const C8: u32 = 0x9;
 pub const C14X2: u32 = 0xA;
 pub const CMPR: u32 = 0xE;
 
+pub(crate) fn is_direct(fmt: u32) -> bool {
+    matches!(fmt, I4 | I8 | IA4 | IA8 | RGB565 | RGB5A3 | RGBA8 | CMPR)
+}
+
 /// (block width, block height, bytes per block).
 pub fn block(fmt: u32) -> (usize, usize, usize) {
     match fmt {
@@ -74,6 +80,40 @@ pub fn level_size(fmt: u32, w: usize, h: usize) -> usize {
     w.div_ceil(bw) * h.div_ceil(bh) * bytes
 }
 
+/// Dimensions of an authored chain whose level count has been validated.
+pub(crate) fn mip_dimensions(
+    [width, height]: [u16; 2],
+    levels: u8,
+) -> impl Iterator<Item = [usize; 2]> {
+    (0..levels).map(move |level| {
+        [
+            (usize::from(width) >> level).max(1),
+            (usize::from(height) >> level).max(1),
+        ]
+    })
+}
+
+/// GXTexFilter enumeration to the minification bits in BP texture MODE0.
+pub(crate) fn gx_min_filter(filter: u32) -> Option<u32> {
+    [0, 4, 1, 5, 2, 6].get(filter as usize).copied()
+}
+
+/// Checks the authored levels of an indexed GX image against one palette.
+/// The caller supplies the complete, sized chain.
+pub(crate) fn palette_chain_fits(
+    format: u32,
+    size: [u16; 2],
+    level_count: u8,
+    mut data: &[u8],
+    entries: usize,
+) -> bool {
+    mip_dimensions(size, level_count).all(|[width, height]| {
+        let (level, rest) = data.split_at(level_size(format, width, height));
+        data = rest;
+        palette_indices_fit(format, width, height, level, entries)
+    })
+}
+
 pub fn is_paletted(fmt: u32) -> bool {
     matches!(fmt, C4 | C8 | C14X2)
 }
@@ -85,6 +125,46 @@ pub fn palette_entries(fmt: u32) -> usize {
         C8 => 256,
         _ => 16384,
     }
+}
+
+/// Checks the declared image pixels against the palette, ignoring texels that
+/// only pad the edge blocks. The caller supplies a complete, sized GX level.
+pub(crate) fn palette_indices_fit(
+    fmt: u32,
+    width: usize,
+    height: usize,
+    data: &[u8],
+    entries: usize,
+) -> bool {
+    let (bw, bh, bytes) = block(fmt);
+    let columns = width.div_ceil(bw);
+    let mut tiles = data.chunks_exact(bytes);
+    for block_y in 0..height.div_ceil(bh) {
+        let visible_height = (height - block_y * bh).min(bh);
+        for block_x in 0..columns {
+            let visible_width = (width - block_x * bw).min(bw);
+            let Some(tile) = tiles.next() else {
+                return false;
+            };
+            for y in 0..visible_height {
+                for x in 0..visible_width {
+                    let i = y * bw + x;
+                    let index = match fmt {
+                        C4 => usize::from((tile[i / 2] >> if i % 2 == 0 { 4 } else { 0 }) & 0xf),
+                        C8 => usize::from(tile[i]),
+                        C14X2 => {
+                            usize::from(u16::from_be_bytes([tile[2 * i], tile[2 * i + 1]]) & 0x3fff)
+                        }
+                        _ => return false,
+                    };
+                    if index >= entries {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+    true
 }
 
 fn x5(v: u16) -> u8 {
@@ -347,6 +427,44 @@ pub struct NewTexture {
     pub replacement: Option<std::sync::Arc<crate::replace::Image>>,
 }
 
+/// A registered base-level texture in the renderer's texture ID space.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TextureBinding {
+    pub id: u32,
+    pub width: u16,
+    pub height: u16,
+}
+
+/// A caller-owned upload. Its ID is allocated in the same space as FIFO textures.
+pub struct HostTexture {
+    binding: TextureBinding,
+}
+
+/// Keeps a group of live host texture uploads resident.
+#[derive(Clone)]
+pub struct HostTextureUse(Arc<Range<u32>>);
+
+impl HostTextureUse {
+    pub(crate) fn retain_in(&self, uses: &mut Vec<Self>) {
+        if !uses.iter().any(|other| Arc::ptr_eq(&self.0, &other.0)) {
+            uses.push(self.clone());
+        }
+    }
+}
+
+impl HostTexture {
+    pub fn binding(&self) -> TextureBinding {
+        self.binding
+    }
+
+    /// Releases the texture after the last output that uses it. Pass the same
+    /// GPU that registered the texture.
+    pub fn release(self, gpu: &mut crate::Gpu) {
+        let id = self.binding.id;
+        gpu.textures.release_host_ids(id..id + 1);
+    }
+}
+
 /// Textures at least this large are hashed in pieces, one per
 /// [`guest_mem::CHUNK`] of RAM they cover, each hashed again only when that
 /// chunk has been written ([`guest_mem::RamView::chunk_gen`]): a course's
@@ -392,8 +510,8 @@ struct EfbCopy {
 pub struct Cache {
     /// (key, content hash) -> (id, generation last used).
     by_content: FastMap<(TexKey, u64), (u32, u64)>,
-    /// Keys whose contents were hashed this generation -> id.
-    checked: FastMap<TexKey, u32>,
+    /// Keys whose contents were hashed this generation -> (id, palette hash).
+    checked: FastMap<TexKey, (u32, u64)>,
     efb_copies: FastMap<u32, EfbCopy>,
     /// Each key's texture as last decided (id, generation), for EFB copies
     /// that patch part of one ([`Cache::patch_targets`]).
@@ -406,6 +524,8 @@ pub struct Cache {
     pub new: Vec<NewTexture>,
     pub evicted: Vec<u32>,
     pub decoded_bytes: u64,
+    /// One reference per live layout; the handle and dependent outputs share it.
+    host_textures: Vec<HostTextureUse>,
     /// The texture pack in use: new contents are looked up in it.
     pack: Option<Box<crate::replace::Pack>>,
     /// Ids uploaded from the pack instead of the game's bytes.
@@ -428,8 +548,121 @@ const KEEP_GENERATIONS: u64 = 600;
 
 impl Cache {
     pub fn alloc_id(&mut self) -> u32 {
-        self.next_id += 1;
-        self.next_id
+        self.reserve_ids(1).expect("GX texture IDs exhausted").start
+    }
+
+    pub(crate) fn reserve_ids(&mut self, count: usize) -> Option<std::ops::Range<u32>> {
+        let last = self.next_id.checked_add(u32::try_from(count).ok()?)?;
+        if last == crate::NO_TEXTURE {
+            return None;
+        }
+        let first = self.next_id + 1;
+        self.next_id = last;
+        Some(first..last + 1)
+    }
+
+    /// Registers one complete, validated chain of consecutively tiled GX levels.
+    pub(crate) fn register_host_levels(
+        &mut self,
+        size: [u16; 2],
+        format: u32,
+        level_count: u8,
+        data: &[u8],
+        palette: (&[u8], u32),
+    ) -> Option<HostTexture> {
+        let id = self.reserve_ids(1)?.start;
+        let binding = self.queue_host_levels(id, size, format, level_count, data, palette);
+        Some(HostTexture { binding })
+    }
+
+    /// Queues a complete, validated chain under a previously reserved ID.
+    pub(crate) fn queue_host_levels(
+        &mut self,
+        id: u32,
+        size: [u16; 2],
+        format: u32,
+        level_count: u8,
+        mut data: &[u8],
+        palette: (&[u8], u32),
+    ) -> TextureBinding {
+        if level_count == 1 {
+            return self.queue_host_level(id, size, format, data, palette);
+        }
+        let [width, height] = size;
+        let levels = mip_dimensions(size, level_count)
+            .map(|[w, h]| {
+                let (level, rest) = data.split_at(level_size(format, w, h));
+                data = rest;
+                decode(format, w, h, level, palette.0, palette.1)
+            })
+            .collect();
+        self.new.push(NewTexture {
+            id,
+            width: u32::from(width),
+            height: u32::from(height),
+            levels,
+            replacement: None,
+        });
+        TextureBinding { id, width, height }
+    }
+
+    fn queue_host_level(
+        &mut self,
+        id: u32,
+        [width, height]: [u16; 2],
+        format: u32,
+        data: &[u8],
+        (palette, palette_format): (&[u8], u32),
+    ) -> TextureBinding {
+        let rgba = decode(
+            format,
+            usize::from(width),
+            usize::from(height),
+            data,
+            palette,
+            palette_format,
+        );
+        self.new.push(NewTexture {
+            id,
+            width: u32::from(width),
+            height: u32::from(height),
+            levels: vec![rgba],
+            replacement: None,
+        });
+        TextureBinding { id, width, height }
+    }
+
+    pub(crate) fn release_host_ids(&mut self, ids: std::ops::Range<u32>) {
+        self.new.retain(|upload| !ids.contains(&upload.id));
+        self.evicted.extend(ids);
+    }
+
+    pub(crate) fn track_host_textures(&mut self, ids: Range<u32>) -> HostTextureUse {
+        let textures = HostTextureUse(Arc::new(ids));
+        self.host_textures.push(textures.clone());
+        textures
+    }
+
+    pub(crate) fn owns_host_textures(&self, textures: &HostTextureUse) -> bool {
+        self.host_textures
+            .iter()
+            .any(|set| Arc::ptr_eq(&set.0, &textures.0))
+    }
+
+    pub(crate) fn finish_host_textures(&mut self, uses: &mut Vec<HostTextureUse>) {
+        let retired: Vec<_> = self
+            .host_textures
+            .extract_if(.., |set| Arc::get_mut(&mut set.0).is_some())
+            .collect();
+        for set in retired {
+            self.release_host_ids(set.0.as_ref().clone());
+        }
+        // An upload-only field may still be queued when its handle is dropped.
+        for set in &self.host_textures {
+            if self.new.iter().any(|upload| set.0.contains(&upload.id)) {
+                set.retain_in(uses);
+            }
+        }
     }
 
     /// Starts a new frame: contents are hashed again on next use, textures
@@ -603,22 +836,23 @@ impl Cache {
     /// level, one after another) when its contents are new. `view`: what
     /// `data` was read through, when it is RAM read from the GX thread.
     pub fn lookup(&mut self, key: TexKey, data: &[u8], tlut: &[u8], view: Option<&guest_mem::RamView>) -> u32 {
-        if let Some(&id) = self.checked.get(&key) {
-            return id;
+        // The FIFO can load new palette bytes into the same TMEM slot mid-field.
+        let palette_hash = if is_paletted(key.format) { hash(tlut) } else { 0 };
+        if let Some(&(id, checked_palette)) = self.checked.get(&key) {
+            if palette_hash == checked_palette {
+                return id;
+            }
         }
         if let Some(&EfbCopy { id, width, height, ram_hash }) = self.efb_copies.get(&key.addr) {
             let size = level_size(key.format, key.width.into(), key.height.into()).min(data.len());
             if width == key.width && height == key.height && self.range_hash(key.addr, size, 0, view, || (hash(&data[..size]), size)) == ram_hash {
-                self.checked.insert(key, id);
+                self.checked.insert(key, (id, palette_hash));
                 return id;
             }
             let old = self.efb_copies.remove(&key.addr).unwrap();
             self.evicted.push(old.id);
         }
-        let mut h = self.content_hash(key.addr, data, view);
-        if is_paletted(key.format) {
-            h ^= hash(tlut).rotate_left(17);
-        }
+        let h = self.content_hash(key.addr, data, view) ^ palette_hash.rotate_left(17);
         let generation = self.generation;
         let id = match self.by_content.get_mut(&(key, h)) {
             Some(e) => {
@@ -667,7 +901,7 @@ impl Cache {
                 id
             }
         };
-        self.checked.insert(key, id);
+        self.checked.insert(key, (id, palette_hash));
         self.live.insert(key, (id, generation));
         id
     }
@@ -703,6 +937,116 @@ impl Cache {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fifo_palette_reload_changes_only_the_affected_texture() {
+        const TEXELS: u32 = 0x1000;
+        const RED: u32 = 0x2000;
+        const GREEN: u32 = RED + 32;
+        const BLUE: u32 = GREEN + 32;
+        const SLOT: u32 = 0x100;
+        let mut mem = guest_mem::Mem::new(Box::new(guest_mem::NullMmio));
+        for (address, entry) in [(RED, 0xFC00), (GREEN, 0x83E0), (BLUE, 0x801F)] {
+            mem.write_u16(address, entry).unwrap();
+        }
+        let feed_bp = |gpu: &mut crate::Gpu, writes: &[(u32, u32)]| {
+            let mut bytes = Vec::new();
+            for &(register, value) in writes {
+                bytes.push(0x61);
+                bytes.extend((register << 24 | value).to_be_bytes());
+            }
+            gpu.feed(&bytes, &mem, &mut Vec::new());
+        };
+        let load = |gpu: &mut crate::Gpu, address, slot| {
+            feed_bp(gpu, &[(0x64, address >> 5), (0x65, slot | (1 << 10))]);
+        };
+        let mut gpu = crate::Gpu::default();
+        let ci4 = (C4 << 20) | (7 << 10) | 7;
+        feed_bp(
+            &mut gpu,
+            &[
+                (0x88, ci4),
+                (0x89, ci4),
+                (0x94, TEXELS >> 5),
+                (0x95, TEXELS >> 5),
+                (0x98, SLOT | (2 << 10)),
+                (0x99, (SLOT + 1) | (2 << 10)),
+            ],
+        );
+        load(&mut gpu, RED, SLOT);
+        load(&mut gpu, BLUE, SLOT + 1);
+        let (red, _, _) = gpu.texture(0, &mem);
+        let (blue, _, _) = gpu.texture(1, &mem);
+
+        // Resolve the same texture register state after the FIFO changes TMEM.
+        load(&mut gpu, GREEN, SLOT);
+        let (green, _, _) = gpu.texture(0, &mem);
+        assert_ne!(
+            green, red,
+            "a different palette in the same slot requires a new upload"
+        );
+        let hashed = gpu.textures.hashed_bytes;
+        assert_eq!(gpu.texture(1, &mem).0, blue);
+        assert_eq!(
+            gpu.textures.hashed_bytes, hashed,
+            "unaffected texels stay cached"
+        );
+
+        load(&mut gpu, RED, SLOT);
+        assert_eq!(
+            gpu.texture(0, &mem).0,
+            red,
+            "a prior palette reuses its upload"
+        );
+        assert_eq!(gpu.texture(1, &mem).0, blue);
+        let output = gpu.take_output();
+        assert_eq!(output.new_textures.len(), 3);
+        for (id, rgba) in [
+            (red, [255, 0, 0, 255]),
+            (green, [0, 255, 0, 255]),
+            (blue, [0, 0, 255, 255]),
+        ] {
+            let upload = output
+                .new_textures
+                .iter()
+                .find(|upload| upload.id == id)
+                .unwrap();
+            assert_eq!(upload.levels[0], rgba.repeat(8 * 8));
+        }
+    }
+
+    #[test]
+    fn palette_validation_checks_partial_tiles_in_both_axes() {
+        // 9x5 C8: only the top-left texel of the fourth tile is visible.
+        let mut tiles = [0xff; 128];
+        tiles[..32].fill(1);
+        for offset in [32, 40, 48, 56, 96] {
+            tiles[offset] = 1;
+        }
+        tiles[64..72].fill(1);
+        assert!(palette_indices_fit(C8, 9, 5, &tiles, 2));
+        tiles[96] = 2;
+        assert!(!palette_indices_fit(C8, 9, 5, &tiles, 2));
+    }
+
+    #[test]
+    fn exhaustion_does_not_reserve_the_no_texture_sentinel() {
+        let mut cache = Cache {
+            next_id: crate::NO_TEXTURE - 3,
+            ..Default::default()
+        };
+        assert_eq!(cache.reserve_ids(3), None);
+        assert_eq!(cache.alloc_id(), crate::NO_TEXTURE - 2);
+        assert_eq!(
+            cache.reserve_ids(1),
+            Some(crate::NO_TEXTURE - 1..crate::NO_TEXTURE)
+        );
+        assert_eq!(cache.reserve_ids(1), None);
+        assert_eq!(
+            cache.reserve_ids(0),
+            Some(crate::NO_TEXTURE..crate::NO_TEXTURE)
+        );
+    }
 
     #[test]
     fn i8_and_rgb5a3_tiles() {

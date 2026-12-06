@@ -5,10 +5,13 @@
 //! checked against, and the fallback for code the recompiler did not cover.
 
 pub mod blocks;
+mod context;
 pub mod fast;
 pub mod fp;
 pub mod interp;
 pub mod recomp;
+
+pub use context::CpuContext;
 
 use guest_mem::{Fault, Mem};
 

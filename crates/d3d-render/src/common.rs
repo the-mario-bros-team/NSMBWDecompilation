@@ -169,7 +169,14 @@ pub fn compile_all(api: Api, dir: Option<&Path>) -> Res<Shaders> {
     let uber = shaders::hlsl(&shaders::ubershader_wgsl(api)?, api, shaders::Kind::Uber)?;
     let copy = shaders::hlsl(render::COPY, api, shaders::Kind::Copy)?;
     let s = Shaders {
-        uber: shaders::Ubershader { vs: compile(&uber, "vs", vs, dir)?, fs: compile(&uber, "fs", ps, dir)?, fs_early: compile(&uber, "fs_early", ps, dir)?, fs_logic: compile(&uber, "fs_logic", ps, dir)? },
+        uber: shaders::Ubershader {
+            vs: compile(&uber, "vs", vs, dir)?,
+            fs: compile(&uber, "fs", ps, dir)?,
+            fs_early: compile(&uber, "fs_early", ps, dir)?,
+            fs_forced: compile(&shaders::force_early_depth(&uber, "FOutEarly", "fs_early")?, "fs_early", ps, dir)?,
+            fs_logic: compile(&uber, "fs_logic", ps, dir)?,
+            fs_logic_forced: compile(&shaders::force_early_depth(&uber, "FOutLogicRaster", "fs_logic_raster")?, "fs_logic_raster", ps, dir)?,
+        },
         copy_vs: compile(&copy, "vs", vs, dir)?,
         copy_fs: compile(&copy, "fs", ps, dir)?,
         blit_vs: compile(BLIT_HLSL, "vs", vs, dir)?,

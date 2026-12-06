@@ -5,9 +5,20 @@
 //!
 //! [`Gpu`]: crate::Gpu
 
+use crate::host_draw::HostDrawError;
 use crate::vertex::RawVertex;
 use crate::xf::{self, Xf};
-use crate::{depth_plane, hash_words, line_quad, point_quad, screen_point, sh, Cmd, Draw, DrawRecord, Output, Raster, Rect, Shading, Vertex, EFB_HEIGHT, EFB_WIDTH, FLAG_CLEAR, FLAG_ZFREEZE, NO_TEXTURE, SHADING_WORDS};
+use crate::{depth_plane, hash_words, line_quad, point_quad, screen_point, sh, Cmd, Draw, DrawRecord, Output, Raster, Rect, Shading, Vertex, BOTH_FIELDS, EFB_HEIGHT, EFB_WIDTH, FLAG_CLEAR, FLAG_ZFREEZE, NO_TEXTURE, SHADING_WORDS};
+
+pub(crate) fn triangle_strip_indices(vertex_count: u32) -> impl Iterator<Item = [u32; 3]> {
+    (2..vertex_count).map(|i| {
+        if i % 2 == 0 {
+            [i - 2, i - 1, i]
+        } else {
+            [i - 1, i - 2, i]
+        }
+    })
+}
 
 /// One step for [`Back`], in stream order.
 pub(crate) enum Op {
@@ -41,6 +52,7 @@ pub(crate) struct DrawOp {
     pub shading: u32,
     pub raster: Raster,
     pub scissor: Rect,
+    pub field_mask: u8,
     /// Lines and points: their width and point size (BP 0x22).
     pub line_point: u32,
     /// The vertex format carries no matrix indices: every vertex uses the
@@ -158,6 +170,47 @@ impl Back {
         }
     }
 
+    /// Appends a staged host draw packet. The packet owns only
+    /// clip-space vertices, indices, shading and draw commands.
+    fn append_host_draws(&mut self, mut draws: Output) -> Result<(), HostDrawError> {
+        let out = &mut self.out;
+        let overflow = HostDrawError::FrameTooLarge;
+        let offset = |existing: usize, added: usize| {
+            existing
+                .checked_add(added)
+                .and_then(|count| u32::try_from(count).ok())
+                .map(|_| existing as u32)
+                .ok_or(overflow)
+        };
+        let vertex_base = offset(out.vertices.len(), draws.vertices.len())?;
+        let index_base = offset(out.indices.len(), draws.indices.len())?;
+        let shading_base = offset(out.shadings.len(), draws.shadings.len())?;
+        let draw_ops = out.draw_ops.checked_add(draws.draw_ops).ok_or(overflow)?;
+
+        for index in &mut draws.indices {
+            *index += vertex_base;
+        }
+        for command in &mut draws.cmds {
+            let Cmd::Draw(draw) = command else {
+                unreachable!("host draw packet contains a non-draw command")
+            };
+            draw.first += index_base;
+            draw.shading += shading_base;
+        }
+        out.vertices.append(&mut draws.vertices);
+        out.indices.append(&mut draws.indices);
+        out.shadings.append(&mut draws.shadings);
+        out.cmds.append(&mut draws.cmds);
+        out.host_texture_uses.append(&mut draws.host_texture_uses);
+        out.draw_ops = draw_ops;
+        if self.records {
+            // Host vertices have no records, but later guest records index
+            // `model` by the same offset as `vertices`.
+            out.model.resize(out.vertices.len(), ([0.0; 3], 0xff));
+        }
+        Ok(())
+    }
+
     /// The field so far; fields from the next one carry interpolation
     /// records if `records_next`.
     pub fn take_output(&mut self, records_next: bool) -> Output {
@@ -219,7 +272,7 @@ impl Back {
         self.last_shading = None;
         let raster = Raster { blend: if color_update { 8 } else { 0x10 }, zmode: 0, cull: 0, efb_alpha: true };
         let shading = self.out.shadings.len() as u32 - 1;
-        self.out.cmds.push(Cmd::Draw(Draw { first, count: 6, shading, raster, scissor: rect, pulled: false }));
+        self.out.cmds.push(Cmd::Draw(Draw { first, count: 6, shading, raster, scissor: rect, pulled: false, field_row: false }));
     }
 
     fn draw(&mut self, d: &DrawOp, batch: &Batch) {
@@ -284,7 +337,7 @@ impl Back {
             match prim {
                 0x80 | 0x88 => idx.extend((0..len / 4).flat_map(|q| [0, 1, 2, 0, 2, 3].map(|i| base + 4 * q + i))),
                 0x90 => idx.extend(base..base + len / 3 * 3),
-                0x98 => idx.extend((2..len).flat_map(|i| if i % 2 == 0 { [i - 2, i - 1, i] } else { [i - 1, i - 2, i] }.map(|k| base + k))),
+                0x98 => idx.extend(triangle_strip_indices(len).flat_map(|tri| tri.map(|k| base + k))),
                 _ => idx.extend((2..len).flat_map(|i| [0, i - 1, i].map(|k| base + k))),
             }
         }
@@ -415,7 +468,7 @@ impl Back {
         match d.op & 0xF8 {
             0x80 | 0x88 => idx.extend((0..len / 4).flat_map(|q| [0, 1, 2, 0, 2, 3].map(|i| at(4 * q + i)))),
             0x90 => idx.extend((0..len / 3 * 3).map(at)),
-            0x98 => idx.extend((2..len).flat_map(|i| if i % 2 == 0 { [i - 2, i - 1, i] } else { [i - 1, i - 2, i] }.map(at))),
+            0x98 => idx.extend(triangle_strip_indices(len).flat_map(|tri| tri.map(at))),
             _ => idx.extend((2..len).flat_map(|i| [0, i - 1, i].map(at))),
         }
         let count = self.out.indices.len() as u32 - first;
@@ -468,7 +521,11 @@ impl Back {
     /// The draw's command: merged into the last one when that has the same
     /// state and its indices end where these begin.
     fn push_draw(&mut self, first: u32, count: u32, shading: u32, d: &DrawOp, pulled: bool) {
-        let draw = Draw { first, count, shading, raster: d.raster, scissor: d.scissor, pulled };
+        let draw = Draw { first, count, shading, raster: d.raster, scissor: d.scissor, pulled, field_row: false };
+        if d.field_mask != BOTH_FIELDS {
+            self.out.cmds.extend(field_draws(draw, d.field_mask));
+            return;
+        }
         if let Some(Cmd::Draw(prev)) = self.out.cmds.last_mut() {
             if prev.shading == draw.shading && prev.raster == draw.raster && prev.scissor == draw.scissor && prev.pulled == draw.pulled && prev.first + prev.count == first {
                 prev.count += count;
@@ -498,6 +555,26 @@ impl Back {
     }
 }
 
+/// Restrict raster writes with native EFB scissors, including early depth.
+pub(crate) fn field_draws(draw: Draw, field_mask: u8) -> impl Iterator<Item = Cmd> {
+    let scissor = draw.scissor;
+    let last = scissor.y.saturating_add(scissor.h).min(EFB_HEIGHT as u32);
+    let parity = u32::from(field_mask & 1);
+    let first = scissor.y.saturating_add((scissor.y & 1) ^ parity);
+    let rows = if matches!(field_mask, 1 | 2) && scissor.w != 0 {
+        first..last
+    } else {
+        0..0
+    };
+    rows.step_by(2).map(move |y| {
+        Cmd::Draw(Draw {
+            scissor: Rect { y, h: 1, ..scissor },
+            field_row: true,
+            ..draw
+        })
+    })
+}
+
 /// Where the first half's batches go: applied at once, or to the
 /// transform thread.
 pub(crate) enum Sink {
@@ -507,6 +584,10 @@ pub(crate) enum Sink {
 
 enum Msg {
     Batch(Batch),
+    HostDraws(
+        Box<Output>,
+        std::sync::mpsc::SyncSender<Result<(), HostDrawError>>,
+    ),
     Recycle(Box<Output>),
     /// Reply with the field's output; the flag is `records_next`.
     TakeOutput(bool),
@@ -552,6 +633,9 @@ impl BackThread {
                             let _ = spare.send(b);
                         }
                         Msg::Recycle(out) => back.recycle(*out),
+                        Msg::HostDraws(draws, reply) => {
+                            let _ = reply.send(back.append_host_draws(*draws));
+                        }
                         Msg::TakeOutput(records_next) => {
                             if replies.send(Box::new(back.take_output(records_next))).is_err() {
                                 return;
@@ -605,6 +689,17 @@ impl Sink {
         }
     }
 
+    pub fn append_host_draws(&mut self, draws: Output) -> Result<(), HostDrawError> {
+        match self {
+            Self::Local(back) => back.append_host_draws(draws),
+            Self::Thread(t) => {
+                let (reply, result) = std::sync::mpsc::sync_channel(1);
+                t.send(Msg::HostDraws(Box::new(draws), reply));
+                result.recv().expect("the GX transform thread stopped")
+            }
+        }
+    }
+
     pub fn take_output(&mut self, records_next: bool) -> Output {
         match self {
             Self::Local(back) => back.take_output(records_next),
@@ -628,5 +723,58 @@ impl Sink {
         if let Self::Local(back) = std::mem::replace(self, Self::Local(Box::default())) {
             *self = Self::Thread(BackThread::spawn(*back, on_start));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn overflowing_host_packet_preserves_the_pending_copy() {
+        let mut back = Back::default();
+        let rect = Rect {
+            x: 0,
+            y: 0,
+            w: 8,
+            h: 8,
+        };
+        let batch = Batch {
+            ops: vec![Op::Cmd(Cmd::CopyXfb {
+                src: rect,
+                addr: 0x1000,
+                height: 8,
+            })],
+            ..Default::default()
+        };
+        back.apply(&batch);
+        back.out.draw_ops = u32::MAX;
+        let before = back.out.digest();
+        let mut draws = Output::default();
+        draws
+            .append_host_triangles(
+                &[Vertex::default(); 3],
+                &[[0, 1, 2]],
+                Shading([0; SHADING_WORDS]),
+                Raster {
+                    blend: 8,
+                    zmode: 0,
+                    cull: 0,
+                    efb_alpha: false,
+                },
+                rect,
+            )
+            .unwrap();
+        assert_eq!(
+            back.append_host_draws(draws),
+            Err(HostDrawError::FrameTooLarge)
+        );
+        let out = back.take_output(true);
+        assert_eq!(out.digest(), before);
+        assert_eq!(out.draw_ops, u32::MAX);
+        assert!(matches!(
+            out.cmds.as_slice(),
+            [Cmd::CopyXfb { addr: 0x1000, .. }]
+        ));
     }
 }

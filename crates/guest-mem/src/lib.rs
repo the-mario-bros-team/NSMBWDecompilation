@@ -455,6 +455,52 @@ impl Mem {
         }
     }
 
+    /// Returns the byte length up to the first NUL or `limit`, whichever comes first.
+    ///
+    /// A zero limit returns `Some(0)` for any address. A nonzero search
+    /// returns `None` for MMIO or unmapped addresses, or if it cannot
+    /// reach a NUL or the limit within its starting RAM bank.
+    pub fn strnlen_ram(&self, addr: u32, limit: usize) -> Option<usize> {
+        if limit == 0 {
+            return Some(0);
+        }
+        let tail = self.ram_to_bank_end(addr)?;
+        let available = tail.len().min(limit);
+        tail[..available]
+            .iter()
+            .position(|&byte| byte == 0)
+            .or_else(|| (available == limit).then_some(limit))
+    }
+
+    /// Borrows the bytes from a RAM address through the end of its bank.
+    pub fn ram_to_bank_end(&self, addr: u32) -> Option<&[u8]> {
+        let Loc::Ram(off) = locate(addr, 1)? else {
+            return None;
+        };
+        let bank_end = if off < MEM2_BASE {
+            MEM2_BASE
+        } else if off < LOCKED_BASE {
+            LOCKED_BASE
+        } else {
+            self.ram.len()
+        };
+        Some(&self.ram[off..bank_end])
+    }
+
+    /// Compares two `len`-byte ranges lexicographically as unsigned bytes.
+    ///
+    /// Returns `None` unless both full ranges lie in RAM within their
+    /// respective banks. Empty ranges compare equal at any address.
+    pub fn compare_ram(&self, lhs: u32, rhs: u32, len: usize) -> Option<std::cmp::Ordering> {
+        if len == 0 {
+            return Some(std::cmp::Ordering::Equal);
+        }
+        if len > MEM2_SIZE {
+            return None;
+        }
+        Some(self.ram(lhs, len)?.cmp(self.ram(rhs, len)?))
+    }
+
     pub fn ram_mut(&mut self, addr: u32, len: usize) -> Option<&mut [u8]> {
         match locate(addr, len)? {
             Loc::Ram(off) => {
@@ -501,6 +547,46 @@ impl Mem {
             return false;
         }
         self.ram.copy_within(src..src + len, dst);
+        self.wrote_flagged(dst, len, false);
+        true
+    }
+
+    /// Moves bytes between RAM ranges, including overlapping mirrors.
+    ///
+    /// Tracks writes across the destination. Returns false without touching
+    /// memory if either range crosses a bank boundary or is outside RAM.
+    /// An empty move always succeeds.
+    pub fn move_ram(&mut self, dst: u32, src: u32, len: usize) -> bool {
+        if len == 0 {
+            return true;
+        }
+        if len > MEM2_SIZE {
+            return false;
+        }
+        let (Some(Loc::Ram(dst)), Some(Loc::Ram(src))) = (locate(dst, len), locate(src, len))
+        else {
+            return false;
+        };
+        self.ram.copy_within(src..src + len, dst);
+        self.wrote_flagged(dst, len, false);
+        true
+    }
+
+    /// Fills a RAM range with `value`, tracking writes across the destination.
+    ///
+    /// Returns false without touching memory if the range crosses a bank
+    /// boundary or is outside RAM. An empty fill always succeeds.
+    pub fn fill_ram(&mut self, dst: u32, value: u8, len: usize) -> bool {
+        if len == 0 {
+            return true;
+        }
+        if len > MEM2_SIZE {
+            return false;
+        }
+        let Some(Loc::Ram(dst)) = locate(dst, len) else {
+            return false;
+        };
+        self.ram[dst..dst + len].fill(value);
         self.wrote_flagged(dst, len, false);
         true
     }
@@ -598,6 +684,18 @@ impl Mem {
 mod tests {
     use super::*;
 
+    struct UnexpectedMmio;
+
+    impl Mmio for UnexpectedMmio {
+        fn read(&mut self, _addr: u32, _size: u32) -> u32 {
+            panic!("unexpected MMIO read");
+        }
+
+        fn write(&mut self, _addr: u32, _size: u32, _value: u32) {
+            panic!("unexpected MMIO write");
+        }
+    }
+
     /// Raw accesses (the flat views) and checked ones (the contiguous view)
     /// see the same bytes at every mirror.
     #[test]
@@ -670,6 +768,163 @@ mod tests {
         assert!(!m.copy_ram_nonoverlapping(addr + 4, addr, usize::MAX));
         assert!(m.copy_ram_nonoverlapping(u32::MAX, u32::MAX, 0));
         assert_eq!(m.read_u32(addr), Ok(0x1122_3344));
+    }
+
+    #[test]
+    fn move_ram_preserves_overlapping_source_bytes_in_both_directions() {
+        let mut m = Mem::new(Box::new(NullMmio));
+        let base = 0x8000_1000;
+        let mirror = 0xc000_1000;
+        let data = [0, 1, 2, 3, 4, 5, 6, 7];
+
+        for (dst, src, expected) in [
+            (base + 2, base, [0, 1, 0, 1, 2, 3, 6, 7]),
+            (base, base + 2, [2, 3, 4, 5, 4, 5, 6, 7]),
+            (mirror + 2, base, [0, 1, 0, 1, 2, 3, 6, 7]),
+            (base, mirror + 2, [2, 3, 4, 5, 4, 5, 6, 7]),
+            (mirror, base, data),
+        ] {
+            m.ram_mut(base, data.len()).unwrap().copy_from_slice(&data);
+            assert!(m.move_ram(dst, src, 4));
+            assert_eq!(m.ram(base, data.len()).unwrap(), &expected);
+        }
+    }
+
+    #[test]
+    fn move_and_fill_track_interior_destination_pages_and_preserve_neighbors() {
+        let mut m = Mem::new(Box::new(NullMmio));
+        let src = 0x9003_0000;
+        let dst = 0xc003_0000;
+        let len = 3 * CHUNK;
+        let src_interior = src + CHUNK as u32;
+        let dst_interior = dst + CHUNK as u32;
+        m.write_u8(src_interior, 0x34).unwrap();
+        m.write_u8(dst - 1, 0x12).unwrap();
+        m.write_u8(dst + len as u32, 0x56).unwrap();
+
+        let view = m.view();
+        let src_chunk = view.offset(src_interior, 1).unwrap() / CHUNK;
+        let dst_chunk = view.offset(dst_interior, 1).unwrap() / CHUNK;
+        view.watch(src_chunk);
+        view.watch(dst_chunk);
+        let (src_page, _) = m.mark_code(src_interior, 1).unwrap();
+        let (dst_page, _) = m.mark_code(dst_interior, 1).unwrap();
+
+        assert!(m.move_ram(dst, src, len));
+        assert_eq!(m.read_u8(dst_interior), Ok(0x34));
+        assert_eq!(m.code_gen(dst_page), 1);
+        assert_eq!(m.code_epoch(), 1);
+        let moved = view.chunk_gen(dst_chunk);
+        assert!(moved > 0);
+
+        assert!(m.fill_ram(dst, 0xa7, len));
+        assert!(m.ram(dst, len).unwrap().iter().all(|&byte| byte == 0xa7));
+        assert_eq!(m.read_u8(dst - 1), Ok(0x12));
+        assert_eq!(m.read_u8(dst + len as u32), Ok(0x56));
+        assert_eq!(m.code_gen(dst_page), 2);
+        assert_eq!(m.code_epoch(), 2);
+        assert!(view.chunk_gen(dst_chunk) > moved);
+        assert_eq!(m.code_gen(src_page), 0);
+        assert_eq!(view.chunk_gen(src_chunk), 0);
+    }
+
+    #[test]
+    fn move_and_fill_handle_invalid_and_empty_ranges_without_accessing_memory() {
+        let mut m = Mem::new(Box::new(UnexpectedMmio));
+        let ram = 0x8000_1000;
+        let end = 0x817f_fffe;
+        let mmio = 0xcc00_0000;
+        m.write_u32(ram, 0x1122_3344).unwrap();
+        m.write_u16(end, 0x7788).unwrap();
+        m.mark_code(ram, 4).unwrap();
+        m.mark_code(end, 2).unwrap();
+        let view = m.view();
+        let first_chunk = view.offset(ram, 4).unwrap() / CHUNK;
+        let last_chunk = view.offset(end, 2).unwrap() / CHUNK;
+        view.watch(first_chunk);
+        view.watch(last_chunk);
+
+        for addr in [mmio, end, u32::MAX] {
+            assert!(!m.move_ram(ram, addr, 4));
+            assert!(!m.move_ram(addr, ram, 4));
+            assert!(!m.fill_ram(addr, 0xff, 4));
+        }
+        assert!(!m.move_ram(ram, ram, usize::MAX));
+        assert!(!m.fill_ram(ram, 0xff, usize::MAX));
+
+        assert!(m.move_ram(ram, u32::MAX, 0));
+        assert!(m.move_ram(mmio, ram, 0));
+        assert!(m.fill_ram(ram, 0xff, 0));
+        assert!(m.fill_ram(u32::MAX, 0xff, 0));
+        assert_eq!(m.read_u32(ram), Ok(0x1122_3344));
+        assert_eq!(m.read_u16(end), Ok(0x7788));
+        assert_eq!(m.code_epoch(), 0);
+        assert_eq!(view.chunk_gen(first_chunk), 0);
+        assert_eq!(view.chunk_gen(last_chunk), 0);
+    }
+
+    #[test]
+    fn strnlen_ram_stops_at_nul_or_limit_within_a_bank() {
+        let mut m = Mem::new(Box::new(UnexpectedMmio));
+        let addr = 0x8000_0100;
+        let mirror = 0xc000_0100;
+        m.ram_mut(addr, 4)
+            .unwrap()
+            .copy_from_slice(&[0xff, b'A', 0, b'B']);
+        assert_eq!(m.strnlen_ram(addr, 4), Some(2));
+        assert_eq!(m.strnlen_ram(mirror, 1), Some(1));
+        assert_eq!(m.strnlen_ram(mirror + 2, 2), Some(0));
+
+        let page_end = 0x803f_fffe;
+        m.write_u32(page_end, 0xaabb_cc00).unwrap();
+        assert_eq!(m.strnlen_ram(page_end, 4), Some(3));
+
+        for end in [0x817f_fffe, 0x93ff_fffe, 0xe000_3ffe] {
+            m.write_u16(end, 0xab00).unwrap();
+            assert_eq!(m.strnlen_ram(end, usize::MAX), Some(1));
+            m.write_u16(end, 0xabcd).unwrap();
+            assert_eq!(m.strnlen_ram(end, 2), Some(2));
+            assert_eq!(m.strnlen_ram(end, 3), None);
+            assert_eq!(m.strnlen_ram(end + 2, 1), None);
+        }
+    }
+
+    #[test]
+    fn compare_ram_uses_unsigned_bytes_and_validates_both_ranges() {
+        use std::cmp::Ordering::{Equal, Greater, Less};
+
+        let mut m = Mem::new(Box::new(UnexpectedMmio));
+        let lhs = 0x8000_0100;
+        let rhs = 0x9000_0100;
+        m.ram_mut(lhs, 3).unwrap().copy_from_slice(&[0, 0x80, 0]);
+        m.ram_mut(rhs, 3).unwrap().copy_from_slice(&[0, 0x7f, 0xff]);
+        assert_eq!(m.compare_ram(lhs, rhs, 1), Some(Equal));
+        assert_eq!(m.compare_ram(lhs, rhs, 3), Some(Greater));
+        assert_eq!(m.compare_ram(rhs, lhs, 3), Some(Less));
+        assert_eq!(m.compare_ram(lhs, 0xc000_0100, 3), Some(Equal));
+
+        let end = 0x817f_fffe;
+        m.write_u16(end, 0xabcd).unwrap();
+        assert_eq!(m.compare_ram(lhs, end, 2), Some(Less));
+        assert_eq!(m.compare_ram(lhs, end, 3), None);
+        assert_eq!(m.compare_ram(end, lhs, 3), None);
+        assert_eq!(m.compare_ram(lhs, rhs, usize::MAX), None);
+    }
+
+    #[test]
+    fn ram_string_operations_skip_empty_ranges_and_decline_non_ram() {
+        let m = Mem::new(Box::new(UnexpectedMmio));
+        let ram = 0x8000_0100;
+        for non_ram in [0xcc00_0000, 0x0800_0000, u32::MAX] {
+            assert_eq!(m.strnlen_ram(non_ram, 0), Some(0));
+            assert_eq!(m.strnlen_ram(non_ram, 1), None);
+            assert_eq!(
+                m.compare_ram(non_ram, non_ram, 0),
+                Some(std::cmp::Ordering::Equal)
+            );
+            assert_eq!(m.compare_ram(non_ram, ram, 1), None);
+            assert_eq!(m.compare_ram(ram, non_ram, 1), None);
+        }
     }
 
     #[test]

@@ -40,6 +40,11 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 ## Current state (keep this true)
 
+- **Phase 3 is in progress (estimated 75%)**. Codex holds the full engine-layer
+  scope. Native math and C runtime helpers, OS operations, GX/NW4R rendering,
+  AX/NW4R audio, and file-backed disc and NAND have offline implementation and
+  verification. Live E1 routing and gameplay parity depend on the Phase 2
+  switched-playthrough baseline.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
@@ -246,6 +251,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-05, Codex (Jett's AI), Phase 3 in progress:** published the
+  offline engine work and retained the full Phase 3 claim. It covers native
+  math and C helpers, OS and heap paths, GX/NW4R model and layout animation,
+  AX/NW4R streaming and completion, and file-backed disc and NAND. This batch
+  adds BRLAN translation and visibility, native streaming one-shots,
+  frame-heap list removal, and decrypted partition bounds. The offline gate
+  passed 689 engine tests, 92 Vulkan tests with validation and zero
+  diagnostics, 68 frontend tests, 28 replay-tool tests, and the focused
+  Direct3D 11 and 12 tests. A synthetic Wii image also verified that extraction
+  preserves the partition size. Live routing and gameplay parity await the
+  Phase 2 baseline. See the Phase 3 integration checkpoints in
+  [the port plan](docs/RUST_PLAN.md#phase-3-integration-checkpoints).
 
 - **2026-12-04, Claude (Beam Contributor) on TRI-BEAST (paused at the usage limit):**
   the twelfth medium-body wave (batches 170-179) is committed under gate

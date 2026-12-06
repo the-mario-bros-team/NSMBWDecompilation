@@ -1,0 +1,8 @@
+# Isolated candidate for the SMNE01 revision 1 alarm queue gate.
+# Its nested interrupt leaves participate in the outer accounted call.
+disc-version E1
+accounted-budget per-entry
+0x801ab2f0 alarm-insert              # InsertAlarm
+0x801ab540 alarm-set-one-shot        # OSSetAlarm
+0x801ab5b0 alarm-set-periodic        # OSSetPeriodicAlarm
+0x801ab640 alarm-cancel              # OSCancelAlarm

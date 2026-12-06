@@ -1,7 +1,130 @@
 //! The NAND as a host folder, plus the system files the game reads from it
 //! (`SYSCONF`, `setting.txt`), generated with defaults on first use.
 
+use std::collections::HashMap;
+use std::fs::{self, Metadata};
+use std::io;
 use std::path::{Path, PathBuf};
+
+pub(crate) const CLUSTER_SIZE: u32 = 0x4000;
+pub(crate) const RESERVED_CLUSTERS: u32 = 0x0300;
+pub(crate) const USABLE_CLUSTERS: u32 = 0x7ec0 - RESERVED_CLUSTERS;
+pub(crate) const TOTAL_INODES: u32 = 0x17ff;
+
+#[derive(Default)]
+pub(crate) struct DirectoryUsage {
+    pub clusters: u32,
+    pub inodes: u32,
+}
+
+/// Counts the directory and its descendants. Each file uses whole clusters,
+/// and an existing file's staged length takes precedence over its disk length.
+pub(crate) fn directory_usage(
+    root: &Path,
+    directory: &Path,
+    mut staged_lengths: HashMap<PathBuf, u64>,
+) -> io::Result<DirectoryUsage> {
+    if !usage_metadata(root, directory)?.is_dir() {
+        return Err(invalid_usage_path());
+    }
+
+    let directory = if cfg!(windows) && !staged_lengths.is_empty() {
+        // Use the names on disk when Windows opened the files under aliases.
+        let mut normalized = HashMap::new();
+        for (path, len) in staged_lengths {
+            if usage_metadata(root, &path).is_ok_and(|metadata| metadata.is_file()) {
+                if let Ok(path) = fs::canonicalize(path) {
+                    normalized
+                        .entry(path)
+                        .and_modify(|known: &mut u64| *known = (*known).max(len))
+                        .or_insert(len);
+                }
+            }
+        }
+        staged_lengths = normalized;
+        fs::canonicalize(directory)?
+    } else {
+        directory.to_path_buf()
+    };
+
+    let mut usage = DirectoryUsage::default();
+    let mut dirs = vec![directory];
+    while let Some(dir) = dirs.pop() {
+        usage.inodes = (usage.inodes + 1).min(TOTAL_INODES);
+        for entry in fs::read_dir(dir)? {
+            let entry = entry?;
+            let metadata = entry.metadata()?;
+            if is_link(&metadata) {
+                continue;
+            }
+            if metadata.is_dir() {
+                dirs.push(entry.path());
+            } else if metadata.is_file() {
+                let path = entry.path();
+                let len = staged_lengths
+                    .get(path.as_path())
+                    .copied()
+                    .unwrap_or(metadata.len());
+                let clusters = len
+                    .div_ceil(u64::from(CLUSTER_SIZE))
+                    .min(u64::from(USABLE_CLUSTERS));
+                usage.clusters = (usage.clusters + clusters as u32).min(USABLE_CLUSTERS);
+                usage.inodes = (usage.inodes + 1).min(TOTAL_INODES);
+            }
+        }
+    }
+    Ok(usage)
+}
+
+fn invalid_usage_path() -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidInput, "invalid NAND usage path")
+}
+
+pub(crate) fn usage_metadata(root: &Path, path: &Path) -> io::Result<Metadata> {
+    let relative = path.strip_prefix(root).map_err(|_| invalid_usage_path())?;
+    let mut current = root.to_path_buf();
+    let mut metadata = fs::metadata(root)?;
+    for component in relative.components() {
+        if !metadata.is_dir() {
+            return Err(invalid_usage_path());
+        }
+        current.push(component);
+        metadata = fs::symlink_metadata(&current)?;
+        if is_link(&metadata) {
+            return Err(invalid_usage_path());
+        }
+    }
+    Ok(metadata)
+}
+
+pub(crate) fn is_link(metadata: &Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        // Junctions are reparse points even when reported as directories.
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+        if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return true;
+        }
+    }
+    metadata.is_symlink()
+}
+
+/// Use the spelling Windows found on disk so aliases share an open file.
+/// Preserve a NAND-relative spelling for storage in machine checkpoints.
+pub(crate) fn resolve_file_spelling(root: &Path, path: PathBuf) -> PathBuf {
+    if !cfg!(windows) || !usage_metadata(root, &path).is_ok_and(|metadata| metadata.is_file()) {
+        return path;
+    }
+    let (Ok(resolved_root), Ok(resolved_file)) = (fs::canonicalize(root), fs::canonicalize(&path))
+    else {
+        return path;
+    };
+    resolved_file
+        .strip_prefix(resolved_root)
+        .map(|relative| root.join(relative))
+        .unwrap_or(path)
+}
 
 /// Host path for a NAND path such as `/shared2/sys/SYSCONF`. Rejects `..`,
 /// empty and non-absolute paths.

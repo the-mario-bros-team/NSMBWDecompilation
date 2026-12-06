@@ -1,0 +1,2768 @@
+//! Reader and GX adapter for a big-endian RLYT version 8 layout subset.
+//!
+//! Supports canvas placement, 2D panes, pictures and window content with
+//! four RGBA colors and up to one authored UV set, single- and four-frame windows,
+//! and child scopes. Bounding panes contribute their pose and visibility to
+//! their children without drawing or clipping. Callers may supply GX
+//! materials or resolve explicit texture-modulate and textureless raster-color
+//! materials. TPL images use caller-provided resource lookup.
+
+use crate::host_layout::{
+    AffinePane, CornerPaneQuad, CornerQuad, PaneDrawError, PaneQuad, Quad, Viewport,
+};
+pub use crate::texture::TextureBinding;
+use crate::u8_archive;
+use crate::{sh, texture, Gpu, Output, Raster, Rect, Shading, NO_TEXTURE, SHADING_WORDS};
+use std::collections::{btree_map::Entry, BTreeMap};
+use std::ops::Range;
+
+mod animation;
+pub use animation::{AnimationFrame, PictureAnimation};
+
+const MATERIAL_HEADER_BYTES: usize = 64;
+const PANE_BYTES: usize = 68;
+const SURFACE_HEADER_BYTES: usize = 20;
+const UV_BYTES: usize = 32;
+const WINDOW_HEADER_BYTES: usize = 0x68;
+
+type TextureTransform = [[f32; 3]; 2];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Error {
+    InvalidHeader,
+    UnsupportedVersion(u16),
+    MalformedSection {
+        offset: usize,
+    },
+    UnsupportedSection {
+        tag: [u8; 4],
+        offset: usize,
+    },
+    UnsupportedFeature {
+        offset: usize,
+        feature: &'static str,
+    },
+    InvalidHierarchy,
+    InvalidMaterialIndex {
+        offset: usize,
+        index: u16,
+    },
+    InvalidTextureIndex {
+        offset: usize,
+        index: u16,
+    },
+    MissingMaterial(u16),
+    MissingPictureUv(u16),
+    MissingTexture(u16),
+    InvalidTextureBinding(u16),
+    InvalidWindowFrameTexture(u16),
+    MalformedTpl(u16),
+    UnsupportedTpl(u16),
+    Archive(u8_archive::Error),
+    MissingArchiveLayout,
+    MissingArchiveAnimation,
+    InvalidAnimationHeader,
+    MalformedAnimation {
+        offset: usize,
+    },
+    UnsupportedAnimation {
+        offset: usize,
+    },
+    MissingAnimationPane([u8; animation::PANE_NAME_BYTES]),
+    AmbiguousAnimationPane([u8; animation::PANE_NAME_BYTES]),
+    InvalidAnimationFrame,
+    TextureIdsExhausted,
+    WrongGpu,
+    InvalidDepth,
+    Draw(PaneDrawError),
+}
+
+/// Renderer state for one resource material index.
+#[derive(Clone, Copy)]
+pub struct Material {
+    pub shading: Shading,
+    pub raster: Raster,
+}
+
+/// Resolved materials and their owned uploads in the allocating GX renderer's
+/// texture ID space.
+pub struct TplMaterials {
+    materials: Vec<Material>,
+    ids: Range<u32>,
+}
+
+/// An archive picture layout paired with the matching uploads on one GX port.
+/// Dropping the handle retires its textures once dependent outputs are gone.
+pub struct LoadedPictureLayout {
+    pub(crate) layout: PictureLayout,
+    pub(crate) materials: Vec<Material>,
+    pub(crate) textures: texture::HostTextureUse,
+}
+
+impl TplMaterials {
+    pub fn materials(&self) -> &[Material] {
+        &self.materials
+    }
+
+    /// Releases the textures through the same GPU that loaded them, after the
+    /// last output that uses them. The next [Gpu::take_output] sends the evictions.
+    pub fn release(self, gpu: &mut Gpu) {
+        gpu.textures.release_host_ids(self.ids);
+    }
+}
+
+#[derive(Clone, Copy)]
+struct ModulateMaterial {
+    offset: usize,
+    source: MaterialSource,
+    c1: Option<[u32; 2]>,
+    konst: Option<KonstModulation>,
+    two_stage: bool,
+    register_color: Option<RegisterColor>,
+    swap_tables: [u8; 4],
+    swap_selectors: u8,
+    alpha_compare: u32,
+    blend: u32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RegisterColor {
+    Rgb([u8; 3]),
+    Alpha(u8),
+    Rgba([u8; 4]),
+}
+
+#[derive(Clone, Copy)]
+struct KonstModulation {
+    rgb: Option<u8>,
+    alpha: Option<u8>,
+    registers: [u32; 8],
+}
+
+#[derive(Clone, Copy)]
+enum MaterialSource {
+    Texture(MaterialTexture),
+    VertexOffset,
+}
+
+impl MaterialSource {
+    fn texture(self) -> Option<MaterialTexture> {
+        match self {
+            Self::Texture(texture) => Some(texture),
+            Self::VertexOffset => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct MaterialTexture {
+    slot: u16,
+    sampler: u32,
+    uv_transform: Option<TextureTransform>,
+}
+
+#[derive(Default)]
+struct TextureDirectory {
+    section: Box<[u8]>,
+    offsets: Vec<usize>,
+}
+
+impl TextureDirectory {
+    fn name(&self, index: u16) -> Option<&[u8]> {
+        let start = *self.offsets.get(usize::from(index))?;
+        let tail = &self.section[start..];
+        Some(&tail[..tail.iter().position(|&byte| byte == 0)?])
+    }
+}
+
+struct Pane {
+    name: [u8; animation::PANE_NAME_BYTES],
+    parent: Option<usize>,
+    local_to_parent: [[f32; 3]; 2],
+    flags: u8,
+    alpha: u8,
+    picture: Option<Picture>,
+}
+
+struct Picture {
+    material: u16,
+    bounds: [[f32; 2]; 2],
+    uv: Option<[[f32; 2]; 4]>,
+    color: [[u8; 4]; 4],
+    window: Option<Window>,
+}
+
+struct Window {
+    offset: usize,
+    size: [f32; 2],
+    inflation: [f32; 4],
+    // Always stored in clockwise paint order starting at the top left.
+    frames: Vec<WindowFrame>,
+}
+
+#[derive(Clone, Copy)]
+struct WindowFrame {
+    material: u16,
+    orientation: FrameOrientation,
+}
+
+#[derive(Clone, Copy)]
+enum FrameOrientation {
+    Identity,
+    FlipS,
+    FlipT,
+    Rotate90,
+    Rotate180,
+    Rotate270,
+}
+
+impl FrameOrientation {
+    fn from_byte(value: u8) -> Option<Self> {
+        use FrameOrientation::*;
+        [Identity, FlipS, FlipT, Rotate90, Rotate180, Rotate270]
+            .get(usize::from(value))
+            .copied()
+    }
+
+    fn corner(self, [x, y]: [u8; 2]) -> [u8; 2] {
+        match self {
+            Self::Identity => [x, y],
+            Self::FlipS => [1 - x, y],
+            Self::FlipT => [x, 1 - y],
+            Self::Rotate90 => [y, 1 - x],
+            Self::Rotate180 => [1 - x, 1 - y],
+            Self::Rotate270 => [1 - y, x],
+        }
+    }
+
+    fn texcoords(
+        self,
+        anchor: usize,
+        [width, height]: [f32; 2],
+        texture_size: [f32; 2],
+    ) -> [[f32; 2]; 4] {
+        const CORNERS: [[u8; 2]; 4] = [[0, 0], [1, 0], [1, 1], [0, 1]];
+        let anchor = self.corner(CORNERS[anchor]).map(f32::from);
+        let span = match self {
+            Self::Rotate90 | Self::Rotate270 => [height, width],
+            _ => [width, height],
+        };
+        CORNERS.map(|corner| {
+            let mapped = self.corner(corner).map(f32::from);
+            std::array::from_fn(|i| {
+                anchor[i] + (mapped[i] - anchor[i]) * (span[i] / texture_size[i])
+            })
+        })
+    }
+}
+
+struct BoundFrame<'a> {
+    material: &'a Material,
+    register_color: Option<RegisterColor>,
+    size: [f32; 2],
+    orientation: FrameOrientation,
+    uv_transform: Option<TextureTransform>,
+}
+
+impl WindowFrame {
+    fn bind<'a>(
+        self,
+        layout: &PictureLayout,
+        materials: &'a [Material],
+    ) -> Result<BoundFrame<'a>, Error> {
+        let index = self.material;
+        let (material, recipe) = layout.material_for_draw(materials, index)?;
+        let size = material.shading.0[sh::TEX_SIZE];
+        let (width, height) = (size & 0xffff, size >> 16);
+        if material.shading.0[sh::TEX] == NO_TEXTURE
+            || !(1..=1024).contains(&width)
+            || !(1..=1024).contains(&height)
+        {
+            return Err(Error::InvalidWindowFrameTexture(index));
+        }
+        Ok(BoundFrame {
+            material,
+            register_color: recipe.and_then(|recipe| recipe.register_color),
+            size: [width as f32, height as f32],
+            orientation: self.orientation,
+            uv_transform: recipe
+                .and_then(|recipe| recipe.source.texture())
+                .and_then(|texture| texture.uv_transform),
+        })
+    }
+}
+
+pub struct PictureLayout {
+    logical_size: [f32; 2],
+    origin: [f32; 2],
+    panes: Vec<Pane>,
+    materials: Vec<Result<ModulateMaterial, Error>>,
+    textures: TextureDirectory,
+}
+
+impl PictureLayout {
+    /// Reads a complete resource, validating section framing and child scopes.
+    pub fn parse(bytes: &[u8]) -> Result<Self, Error> {
+        if bytes.len() < 16
+            || &bytes[..6] != b"RLYT\xfe\xff"
+            || u32_at(bytes, 8) as usize != bytes.len()
+            || u16_at(bytes, 12) != 16
+        {
+            return Err(Error::InvalidHeader);
+        }
+        let version = u16_at(bytes, 6);
+        if version != 8 {
+            return Err(Error::UnsupportedVersion(version));
+        }
+        let mut offset = 16;
+        let mut canvas = None;
+        let mut materials = None;
+        let mut textures = None;
+        let mut panes = Vec::new();
+        let mut parents = Vec::new();
+        let mut last = None;
+        for _ in 0..u16_at(bytes, 14) {
+            let malformed = Error::MalformedSection { offset };
+            let tail = &bytes[offset..];
+            let header = tail.first_chunk::<8>().ok_or(malformed)?;
+            let tag: [u8; 4] = header[..4].try_into().unwrap();
+            let section = tail.get(..u32_at(header, 4) as usize).ok_or(malformed)?;
+            let body = section.get(8..).ok_or(malformed)?;
+            match &tag {
+                b"lyt1" if offset == 16 => canvas = Some(parse_canvas(body, offset)?),
+                b"mat1" if canvas.is_some() && materials.is_none() && panes.is_empty() => {
+                    materials = Some(read_materials(section, offset).ok_or(malformed)?);
+                }
+                b"txl1" if canvas.is_some() && textures.is_none() && panes.is_empty() => {
+                    textures = Some(read_texture_directory(section).ok_or(malformed)?);
+                }
+                b"pan1" | b"bnd1" | b"pic1" | b"wnd1" if canvas.is_some() => {
+                    let recipes = materials.as_deref().unwrap_or_default();
+                    let mut pane = parse_pane(section, &tag, offset, recipes)?;
+                    pane.parent = parents.last().copied();
+                    if pane.parent.is_none() && !panes.is_empty() {
+                        return Err(Error::InvalidHierarchy);
+                    }
+                    last = Some(panes.len());
+                    panes.push(pane);
+                }
+                b"pas1" if body.is_empty() => {
+                    parents.push(last.take().ok_or(Error::InvalidHierarchy)?);
+                }
+                b"pae1" if body.is_empty() => {
+                    parents.pop().ok_or(Error::InvalidHierarchy)?;
+                    last = None;
+                }
+                b"lyt1" | b"mat1" | b"txl1" | b"pan1" | b"bnd1" | b"pic1" | b"wnd1" | b"pas1"
+                | b"pae1" => {
+                    return Err(malformed);
+                }
+                _ => return Err(Error::UnsupportedSection { tag, offset }),
+            }
+            offset += section.len();
+        }
+        if offset != bytes.len() || !parents.is_empty() || panes.is_empty() {
+            return Err(Error::InvalidHierarchy);
+        }
+        let (logical_size, origin) = canvas.ok_or(Error::InvalidHierarchy)?;
+        Ok(Self {
+            logical_size,
+            origin,
+            panes,
+            materials: materials.unwrap_or_default(),
+            textures: textures.unwrap_or_default(),
+        })
+    }
+
+    /// Resolves every material in resource order for use with [Self::append_to].
+    /// The texture callback receives the TXL1 slot and its raw filename bytes.
+    /// Supports one explicit TEV stage multiplying a base-level texture
+    /// by vertex RGBA with an optional signed C1 RGB offset. A textureless
+    /// stage can add signed TEV C1 to vertex RGB and multiply vertex alpha by
+    /// A1. Both use authored alpha comparison and source-alpha blending.
+    /// UV0 may use one static texture SRT with quarter-turn angles from
+    /// -360 to 360 degrees and finite scales and
+    /// translations. The supplied raster sets cull, depth, EFB alpha, dither
+    /// and color/alpha writes. Fog and destination alpha are disabled.
+    pub fn resolve_materials(
+        &self,
+        raster: Raster,
+        mut texture: impl FnMut(u16, &[u8]) -> Option<TextureBinding>,
+    ) -> Result<Vec<Material>, Error> {
+        self.materials
+            .iter()
+            .map(|recipe| {
+                let recipe = (*recipe)?;
+                let bound = if let Some(input) = recipe.source.texture() {
+                    let index = input.slot;
+                    let name = self.texture_name(index, recipe.offset)?;
+                    if input.uses_mips() {
+                        return Err(Error::UnsupportedFeature {
+                            offset: recipe.offset,
+                            feature: "mip filtering requires TPL metadata",
+                        });
+                    }
+                    let bound = texture(index, name).ok_or(Error::MissingTexture(index))?;
+                    if bound.id == NO_TEXTURE
+                        || !(1..=1024).contains(&bound.width)
+                        || !(1..=1024).contains(&bound.height)
+                    {
+                        return Err(Error::InvalidTextureBinding(index));
+                    }
+                    Some((bound, 0))
+                } else {
+                    None
+                };
+                Ok(recipe.bind(bound, raster))
+            })
+            .collect()
+    }
+
+    /// Resolves the same material subset as [Self::resolve_materials] using
+    /// a raw TPL file for each used TXL1 slot. The lookup receives the slot
+    /// and its filename bytes. Each TPL must have one packed, aligned GX image
+    /// with contiguous levels starting at zero. Direct, C4 and C8 chains
+    /// support zero LOD bias with edge LOD disabled. C14X2 supports its base
+    /// level. Indexed images use an IA8, RGB565 or RGB5A3 palette. The RLYT
+    /// material supplies the wrap modes and filters, and TPL supplies the
+    /// last mip level.
+    ///
+    /// Uploads appear in the allocating GPU's next [Gpu::take_output]. Keep
+    /// the returned materials for subsequent draws and call [TplMaterials::release]
+    /// when done. An error leaves uploads and texture IDs untouched.
+    pub fn resolve_tpl_materials<'a>(
+        &self,
+        gpu: &mut Gpu,
+        raster: Raster,
+        mut tpl_bytes: impl FnMut(u16, &[u8]) -> Option<&'a [u8]>,
+    ) -> Result<TplMaterials, Error> {
+        self.tpl_recipe(|slot, name| Ok(tpl_bytes(slot, name)))?
+            .upload(gpu, raster)
+    }
+
+    /// Loads one exact archive-relative layout path and resolves its textures
+    /// under `resource_root/timg`. Use an empty resource root for the archive
+    /// root. Paths and TXL1 names use the archive's original bytes.
+    ///
+    /// The caller draws with [Self::append_to] after [Gpu::take_output] and
+    /// releases the material textures with [TplMaterials::release]. An error
+    /// leaves the GPU's pending uploads and IDs untouched.
+    pub fn load_from_u8(
+        archive: &u8_archive::Archive<'_>,
+        layout_path: &[u8],
+        resource_root: &[u8],
+        gpu: &mut Gpu,
+        raster: Raster,
+    ) -> Result<(Self, TplMaterials), Error> {
+        let (layout, recipe) = Self::prepare_from_u8(archive, layout_path, resource_root)?;
+        let materials = recipe.upload(gpu, raster)?;
+        Ok((layout, materials))
+    }
+
+    pub(crate) fn prepare_from_u8<'a>(
+        archive: &u8_archive::Archive<'a>,
+        layout_path: &[u8],
+        resource_root: &[u8],
+    ) -> Result<(Self, TplRecipe<&'a [u8]>), Error> {
+        let bytes = archive
+            .file(layout_path)
+            .map_err(Error::Archive)?
+            .ok_or(Error::MissingArchiveLayout)?;
+        let layout = Self::parse(bytes)?;
+        let mut timg = resource_root.to_vec();
+        if !timg.is_empty() {
+            timg.push(b'/');
+        }
+        timg.extend_from_slice(b"timg");
+        let recipe =
+            layout.tpl_recipe(|_, name| archive.file_in(&timg, name).map_err(Error::Archive))?;
+        Ok((layout, recipe))
+    }
+
+    fn tpl_recipe<'a>(
+        &self,
+        mut tpl_bytes: impl FnMut(u16, &[u8]) -> Result<Option<&'a [u8]>, Error>,
+    ) -> Result<TplRecipe<&'a [u8]>, Error> {
+        let mut images = BTreeMap::new();
+        let mut recipes = Vec::with_capacity(self.materials.len());
+        for recipe in &self.materials {
+            let recipe = (*recipe)?;
+            if let Some(input) = recipe.source.texture() {
+                let slot = input.slot;
+                let image = match images.entry(slot) {
+                    Entry::Occupied(entry) => entry.into_mut(),
+                    Entry::Vacant(entry) => {
+                        let name = self.texture_name(slot, recipe.offset)?;
+                        let bytes = tpl_bytes(slot, name)?.ok_or(Error::MissingTexture(slot))?;
+                        entry.insert(TplImage::parse(bytes, slot)?)
+                    }
+                };
+                if input.uses_mips() && image.level_count == 1 {
+                    return Err(Error::UnsupportedFeature {
+                        offset: recipe.offset,
+                        feature: "mip filter without TPL mip levels",
+                    });
+                }
+            }
+            recipes.push(recipe);
+        }
+        Ok(TplRecipe { images, recipes })
+    }
+
+    fn texture_name(&self, index: u16, offset: usize) -> Result<&[u8], Error> {
+        self.textures
+            .name(index)
+            .ok_or(Error::InvalidTextureIndex { offset, index })
+    }
+
+    fn material_for_draw<'a>(
+        &self,
+        materials: &'a [Material],
+        index: u16,
+    ) -> Result<(&'a Material, Option<&ModulateMaterial>), Error> {
+        let material = materials
+            .get(usize::from(index))
+            .ok_or(Error::MissingMaterial(index))?;
+        Ok((material, self.materials[usize::from(index)].as_ref().ok()))
+    }
+
+    /// Draws in resource order using the resolved material at each resource
+    /// index and the caller's clip-space depth. Windows draw inflated content
+    /// first, followed by the optional border and child panes.
+    /// Frame geometry uses the top-left and bottom-right TEXMAP0 dimensions.
+    /// Eight-frame windows draw separate corners and edge strips, with each
+    /// strip's UVs scaled by its own TEXMAP0 dimensions.
+    /// Supported material texture transforms apply to authored picture UVs
+    /// and generated frame UVs before scissoring. Windows and pictures with
+    /// independent corner attributes, material-register color, or a texture
+    /// transform use NW4R byte opacity. Other uniform rectangles retain float
+    /// opacity.
+    /// An error leaves the output unchanged.
+    pub fn append_to(
+        &self,
+        output: &mut Output,
+        pixels: Rect,
+        scissor: Rect,
+        materials: &[Material],
+        depth: f32,
+    ) -> Result<(), Error> {
+        self.append_frame(output, pixels, scissor, materials, depth, None)
+    }
+
+    pub(crate) fn append_frame(
+        &self,
+        output: &mut Output,
+        pixels: Rect,
+        scissor: Rect,
+        materials: &[Material],
+        depth: f32,
+        animation: Option<AnimationFrame<'_>>,
+    ) -> Result<(), Error> {
+        if !(0.0..=1.0).contains(&depth) {
+            return Err(Error::InvalidDepth);
+        }
+        let samples = animation
+            .map(|sample| sample.animation.sample(sample.frame, &self.panes))
+            .transpose()?;
+        let mut samples = samples.iter().flatten();
+        let mut panes = Vec::with_capacity(self.panes.len());
+        let mut descendant_opacity = Vec::<f32>::with_capacity(self.panes.len());
+        for pane in &self.panes {
+            let mut local_to_parent = pane.local_to_parent;
+            let mut visible = pane.flags & 1 != 0;
+            if let Some(sample) = samples.next() {
+                // Resource translations replace the original Y-up values.
+                let [x, y] = sample.translation;
+                if let Some(x) = x {
+                    local_to_parent[0][2] = x;
+                }
+                if let Some(y) = y {
+                    local_to_parent[1][2] = -y;
+                }
+                visible = sample.visible.unwrap_or(visible);
+            }
+            if pane.parent.is_none() {
+                local_to_parent[0][2] += self.origin[0];
+                local_to_parent[1][2] += self.origin[1];
+            }
+            // Ancestors that influence alpha contribute a factor. Other panes
+            // pass the inherited factor through to their children.
+            let inherited = pane.parent.map_or(1.0, |parent| descendant_opacity[parent]);
+            let descendants = if pane.flags & 2 != 0 && pane.alpha != 255 {
+                inherited * f32::from(pane.alpha) * (1.0 / 255.0)
+            } else {
+                inherited
+            };
+            descendant_opacity.push(descendants);
+            let mut frame = Vec::new();
+            let (content, corners) = if let Some(picture) = &pane.picture {
+                let (material, recipe) = self.material_for_draw(materials, picture.material)?;
+                let source = recipe.map(|recipe| recipe.source);
+                let register_color = recipe.and_then(|recipe| recipe.register_color);
+                let words = &material.shading.0;
+                if picture.uv.is_none()
+                    && (words[sh::GENMODE] & 15 != 0
+                        || words[sh::TREF..sh::TREF + 8]
+                            .iter()
+                            .any(|word| word & 0x4_0040 != 0)
+                        || words[sh::TEX..sh::TEX + 8]
+                            .iter()
+                            .any(|&id| id != NO_TEXTURE))
+                {
+                    return Err(Error::MissingPictureUv(picture.material));
+                }
+                let uv = picture.uv.unwrap_or_default();
+                let [[u0, v0], [u1, top], [right, bottom], [left, v1]] = uv;
+                let untextured = matches!(source, Some(MaterialSource::VertexOffset));
+                let uv_transform = source
+                    .and_then(MaterialSource::texture)
+                    .and_then(|texture| texture.uv_transform);
+                let color = picture.color[0];
+                let rectangular = top == v0 && right == u1 && bottom == v1 && left == u0;
+                if picture.window.is_none()
+                    && !untextured
+                    && uv_transform.is_none()
+                    && register_color.is_none()
+                    && rectangular
+                    && picture.color == [color; 4]
+                {
+                    // Uniform rectangles retain the layout adapter's float opacity.
+                    (
+                        Some(PaneQuad {
+                            quad: Quad {
+                                bounds: picture.bounds,
+                                uv: [[u0, v0], [u1, v1]],
+                                color: color.map(|v| f32::from(v) / 255.0),
+                                depth,
+                            },
+                            shading: &material.shading,
+                            raster: material.raster,
+                        }),
+                        None,
+                    )
+                } else {
+                    // NW4R truncates inherited pane opacity to a byte, then
+                    // modulates each authored color's alpha in byte space.
+                    let global_alpha = (f32::from(pane.alpha) * inherited) as u8;
+                    let mut bounds = picture.bounds;
+                    if let Some(window) = &picture.window {
+                        (bounds, frame) =
+                            window.quads(bounds[0], self, materials, depth, global_alpha)?;
+                    }
+                    let color = picture
+                        .color
+                        .map(|rgba| scaled_color(rgba, register_color, global_alpha));
+                    (
+                        None,
+                        Some(CornerPaneQuad {
+                            quad: CornerQuad {
+                                bounds,
+                                uv: transform_texture_coords(uv, uv_transform),
+                                color,
+                                depth,
+                            },
+                            shading: &material.shading,
+                            raster: material.raster,
+                        }),
+                    )
+                }
+            } else {
+                (None, None)
+            };
+            panes.push((
+                AffinePane {
+                    parent: pane.parent,
+                    local_to_parent,
+                    scissor: None,
+                    visible,
+                    opacity: f32::from(pane.alpha) / 255.0,
+                    children_inherit_opacity: pane.flags & 2 != 0,
+                    content,
+                },
+                corners,
+                frame,
+            ));
+        }
+        output
+            .append_affine_layout_corners(
+                Viewport {
+                    logical_size: self.logical_size,
+                    pixels,
+                },
+                panes
+                    .into_iter()
+                    .map(|(pane, content, frame)| (pane, content.into_iter().chain(frame))),
+                scissor,
+            )
+            .map_err(Error::Draw)
+    }
+}
+
+impl Window {
+    fn quads<'a>(
+        &self,
+        origin: [f32; 2],
+        layout: &PictureLayout,
+        materials: &'a [Material],
+        depth: f32,
+        alpha: u8,
+    ) -> Result<([[f32; 2]; 2], Vec<CornerPaneQuad<'a>>), Error> {
+        let frames = self
+            .frames
+            .iter()
+            .map(|frame| frame.bind(layout, materials))
+            .collect::<Result<Vec<_>, _>>()?;
+        let eight_frames = frames.len() == 8;
+        let [[left_w, top_h], [right_w, bottom_h]] = if frames.is_empty() {
+            [[0.0; 2]; 2]
+        } else {
+            let rb = if eight_frames { 4 } else { 2 };
+            [frames[0].size, frames[rb].size]
+        };
+        let [x, y] = origin;
+        let [width, height] = self.size;
+        let [left, right, top, bottom] = self.inflation;
+        let content_origin = [x + left_w - left, y + top_h - top];
+        let content_size = [
+            width - left_w + left - right_w + right,
+            height - top_h + top - bottom_h + bottom,
+        ];
+        if width < left_w + right_w
+            || height < top_h + bottom_h
+            || !content_size.iter().all(|v| v.is_finite() && *v >= 0.0)
+        {
+            return Err(Error::UnsupportedFeature {
+                offset: self.offset,
+                feature: "window dimensions",
+            });
+        }
+        let content_bounds = [
+            content_origin,
+            [
+                content_origin[0] + content_size[0],
+                content_origin[1] + content_size[1],
+            ],
+        ];
+        if frames.is_empty() {
+            return Ok((content_bounds, Vec::new()));
+        }
+
+        let top_end = y + top_h;
+        let left_end = x + left_w;
+        let right_start = x + width - right_w;
+        let bottom_start = y + height - bottom_h;
+        let frame_rects: &[([f32; 2], [f32; 2], usize)] = if eight_frames {
+            let inner_w = width - left_w - right_w;
+            let inner_h = height - top_h - bottom_h;
+            // Each edge uses the UV anchor of the corner just painted.
+            &[
+                ([x, y], [left_w, top_h], 0),
+                ([left_end, y], [inner_w, top_h], 0),
+                ([right_start, y], [right_w, top_h], 1),
+                ([right_start, top_end], [right_w, inner_h], 1),
+                ([right_start, bottom_start], [right_w, bottom_h], 2),
+                ([left_end, bottom_start], [inner_w, bottom_h], 2),
+                ([x, bottom_start], [left_w, bottom_h], 3),
+                ([x, top_end], [left_w, inner_h], 3),
+            ]
+        } else {
+            &[
+                ([x, y], [width - right_w, top_h], 0),
+                ([right_start, y], [right_w, height - bottom_h], 1),
+                ([left_end, bottom_start], [width - left_w, bottom_h], 2),
+                ([x, top_end], [left_w, height - top_h], 3),
+            ]
+        };
+        let quads = frame_rects
+            .iter()
+            .zip(frames)
+            .map(|(&([x, y], [w, h], anchor), frame)| CornerPaneQuad {
+                quad: CornerQuad {
+                    bounds: [[x, y], [x + w, y + h]],
+                    uv: transform_texture_coords(
+                        frame.orientation.texcoords(anchor, [w, h], frame.size),
+                        frame.uv_transform,
+                    ),
+                    color: [scaled_color([255; 4], frame.register_color, alpha); 4],
+                    depth,
+                },
+                shading: &frame.material.shading,
+                raster: frame.material.raster,
+            })
+            .collect();
+        Ok((content_bounds, quads))
+    }
+}
+
+fn scaled_color([r, g, b, a]: [u8; 4], register: Option<RegisterColor>, alpha: u8) -> [f32; 4] {
+    // GX chooses the unlit RGB and alpha independently. The pane factor
+    // scales the selected alpha exactly once in byte space.
+    let mut rgba = match register {
+        Some(RegisterColor::Rgb([r, g, b])) => [r, g, b, a],
+        Some(RegisterColor::Alpha(a)) => [r, g, b, a],
+        Some(RegisterColor::Rgba(rgba)) => rgba,
+        None => [r, g, b, a],
+    };
+    rgba[3] = (u16::from(rgba[3]) * u16::from(alpha) / 255) as u8;
+    rgba.map(|value| f32::from(value) / 255.0)
+}
+
+fn transform_texture_coords(
+    uv: [[f32; 2]; 4],
+    transform: Option<TextureTransform>,
+) -> [[f32; 2]; 4] {
+    match transform {
+        Some(rows) => uv.map(|[s, t]| rows.map(|[a, b, c]| a * s + b * t + c)),
+        None => uv,
+    }
+}
+
+pub(crate) struct TplRecipe<Bytes> {
+    images: BTreeMap<u16, TplImage<Bytes>>,
+    recipes: Vec<ModulateMaterial>,
+}
+
+impl TplRecipe<&[u8]> {
+    pub(crate) fn into_owned(self) -> TplRecipe<Vec<u8>> {
+        let images = self
+            .images
+            .into_iter()
+            .map(|(slot, image)| {
+                (
+                    slot,
+                    TplImage {
+                        width: image.width,
+                        height: image.height,
+                        format: image.format,
+                        level_count: image.level_count,
+                        data: image.data.to_vec(),
+                        palette: image.palette.to_vec(),
+                        palette_format: image.palette_format,
+                    },
+                )
+            })
+            .collect();
+        TplRecipe {
+            images,
+            recipes: self.recipes,
+        }
+    }
+}
+
+impl<Bytes: AsRef<[u8]>> TplRecipe<Bytes> {
+    pub(crate) fn upload_layout(
+        self,
+        gpu: &mut Gpu,
+        raster: Raster,
+        layout: PictureLayout,
+    ) -> Result<LoadedPictureLayout, Error> {
+        let TplMaterials { materials, ids } = self.upload(gpu, raster)?;
+        let textures = gpu.textures.track_host_textures(ids);
+        Ok(LoadedPictureLayout {
+            layout,
+            materials,
+            textures,
+        })
+    }
+
+    pub(crate) fn upload(self, gpu: &mut Gpu, raster: Raster) -> Result<TplMaterials, Error> {
+        let ids = gpu
+            .textures
+            .reserve_ids(self.images.len())
+            .ok_or(Error::TextureIdsExhausted)?;
+        let bindings: BTreeMap<_, _> = self
+            .images
+            .into_iter()
+            .zip(ids.clone())
+            .map(|((slot, image), id)| {
+                let binding = gpu.textures.queue_host_levels(
+                    id,
+                    [image.width, image.height],
+                    image.format,
+                    image.level_count,
+                    image.data.as_ref(),
+                    (image.palette.as_ref(), image.palette_format),
+                );
+                (slot, (binding, image.level_count - 1))
+            })
+            .collect();
+        let materials = self
+            .recipes
+            .into_iter()
+            .map(|recipe| {
+                let bound = recipe.source.texture().map(|input| bindings[&input.slot]);
+                recipe.bind(bound, raster)
+            })
+            .collect();
+        Ok(TplMaterials { materials, ids })
+    }
+}
+
+struct TplImage<Bytes> {
+    width: u16,
+    height: u16,
+    format: u32,
+    level_count: u8,
+    data: Bytes,
+    palette: Bytes,
+    palette_format: u32,
+}
+
+impl<'a> TplImage<&'a [u8]> {
+    fn parse(bytes: &'a [u8], slot: u16) -> Result<Self, Error> {
+        let malformed = Error::MalformedTpl(slot);
+        let unsupported = Error::UnsupportedTpl(slot);
+        // The packed TPL image header is 0x24 bytes, with file-relative
+        // offsets. See https://github.com/devkitPro/libogc/blob/master/libogc/tpl.c.
+        let file = bytes.get(..12).ok_or(malformed)?;
+        if u32_at(file, 0) != 0x0020_af30 || u32_at(file, 4) == 0 {
+            return Err(malformed);
+        }
+        if u32_at(file, 4) != 1 || u32_at(file, 8) != 12 {
+            return Err(unsupported);
+        }
+        let entry = bytes.get(12..20).ok_or(malformed)?;
+        let palette_at = u32_at(entry, 4) as usize;
+        let image = u32_at(entry, 0) as usize;
+        let header = bytes
+            .get(image..)
+            .and_then(|tail| tail.get(..36))
+            .ok_or(malformed)?;
+        let (height, width) = (u16_at(header, 0), u16_at(header, 2));
+        let offset = u32_at(header, 8) as usize;
+        if image < 20
+            || offset < image + header.len()
+            || !offset.is_multiple_of(32)
+            || !(1..=1024).contains(&width)
+            || !(1..=1024).contains(&height)
+        {
+            return Err(malformed);
+        }
+        let format = u32_at(header, 4);
+        let indexed = texture::is_paletted(format);
+        if !indexed && !texture::is_direct(format) {
+            return Err(unsupported);
+        }
+        let max_lod = header[34];
+        if u32_at(header, 12) > 2 // wrap S
+            || u32_at(header, 16) > 2 // wrap T
+            || texture::gx_min_filter(u32_at(header, 20)).is_none()
+            || u32_at(header, 24) > 1 // magnification
+            || float_at(header, 28) != 0.0 // LOD bias
+            || header[32..34] != [0; 2] // edge LOD, min LOD
+            || header[35] != 0 // unpacked
+            || u32::from(max_lod) > width.max(height).ilog2()
+            || (max_lod != 0 && format == texture::C14X2)
+        {
+            return Err(unsupported);
+        }
+        let level_count = max_lod + 1;
+        let len = texture::mip_dimensions([width, height], level_count)
+            .map(|[w, h]| texture::level_size(format, w, h))
+            .sum();
+        let data = bytes
+            .get(offset..)
+            .and_then(|tail| tail.get(..len))
+            .ok_or(malformed)?;
+        let (palette, palette_format) = if indexed {
+            if palette_at < 20 {
+                return Err(malformed);
+            }
+            let clut = bytes
+                .get(palette_at..)
+                .and_then(|tail| tail.get(..12))
+                .ok_or(malformed)?;
+            let count = usize::from(u16_at(clut, 0));
+            if !(1..=texture::palette_entries(format)).contains(&count) {
+                return Err(malformed);
+            }
+            let palette_format = u32_at(clut, 4);
+            if clut[2..4] != [0; 2] || palette_format > 2 {
+                return Err(unsupported);
+            }
+            let start = u32_at(clut, 8) as usize;
+            let palette = bytes
+                .get(start..)
+                .and_then(|tail| tail.get(..2 * count))
+                .ok_or(malformed)?;
+            let mut ranges = [
+                0..20,
+                image..image + header.len(),
+                offset..offset + data.len(),
+                palette_at..palette_at + clut.len(),
+                start..start + palette.len(),
+            ];
+            ranges.sort_unstable_by_key(|range| range.start);
+            if !start.is_multiple_of(32)
+                || ranges.windows(2).any(|pair| pair[0].end > pair[1].start)
+                || !texture::palette_chain_fits(format, [width, height], level_count, data, count)
+            {
+                return Err(malformed);
+            }
+            (palette, palette_format)
+        } else {
+            if palette_at != 0 {
+                return Err(unsupported);
+            }
+            ([].as_slice(), 0)
+        };
+        Ok(Self {
+            width,
+            height,
+            format,
+            level_count,
+            data,
+            palette,
+            palette_format,
+        })
+    }
+}
+
+impl ModulateMaterial {
+    fn parse(record: &[u8], offset: usize) -> Result<Self, Error> {
+        let unsupported = |feature| Error::UnsupportedFeature { offset, feature };
+        let malformed = Error::MalformedSection { offset };
+        const STAGE_COUNT: u32 = 0x1f << 18;
+        const TEXTURE_FLAGS: u32 = 1 | (1 << 8);
+        const WITH_TEXTURE_SRT: u32 = TEXTURE_FLAGS | (1 << 4);
+        const SWAP: u32 = 1 << 12;
+        const ALPHA_COMPARE: u32 = 1 << 23;
+        const BLEND: u32 = 1 << 24;
+        const CHANNEL_CONTROL: u32 = 1 << 25;
+        const REGISTER_COLOR: u32 = 1 << 27;
+        const OPTIONAL: u32 = SWAP | ALPHA_COMPARE | BLEND | CHANNEL_CONTROL | REGISTER_COLOR;
+        let flags = u32_at(record, 60);
+        let has_register_color = flags & REGISTER_COLOR != 0;
+        let stage_count = (flags & STAGE_COUNT) >> 18;
+        let two_stage = stage_count == 2;
+        let srt_bytes = match (flags & !(OPTIONAL | STAGE_COUNT), stage_count) {
+            (0, 1) => None,
+            (TEXTURE_FLAGS, 1 | 2) => Some(0),
+            (WITH_TEXTURE_SRT, 1 | 2) => Some(20),
+            _ => return Err(unsupported("material structure flags")),
+        };
+        let payload = &record[MATERIAL_HEADER_BYTES..];
+        let texture_bytes = srt_bytes.map_or(0, |bytes| 8 + bytes);
+        let (texture, mut state) = payload.split_at_checked(texture_bytes).ok_or(malformed)?;
+        let source = if let Some(srt_bytes) = srt_bytes {
+            MaterialSource::Texture(MaterialTexture::parse(texture, srt_bytes, offset)?)
+        } else {
+            MaterialSource::VertexOffset
+        };
+        let read_optional = |state: &mut &[u8], flag, default| -> Result<[u8; 4], Error> {
+            if flags & flag == 0 {
+                return Ok(default);
+            }
+            let (value, rest) = state.split_first_chunk::<4>().ok_or(malformed)?;
+            *state = rest;
+            Ok(*value)
+        };
+        let channels = read_optional(&mut state, CHANNEL_CONTROL, [1, 1, 0, 0])?;
+        let mat_color = read_optional(&mut state, REGISTER_COLOR, [255; 4])?;
+        let [r, g, b, a] = mat_color;
+        let register_color = match channels {
+            [1, 1, 0, 0] if !has_register_color => None,
+            [0, 0, 0, 0] => Some(RegisterColor::Rgba(mat_color)),
+            [0, 1, 0, 0] => Some(RegisterColor::Rgb([r, g, b])),
+            [1, 0, 0, 0] => Some(RegisterColor::Alpha(a)),
+            _ => return Err(unsupported("material raster channel")),
+        };
+        // GX defaults to identity followed by monochrome R, G, and B swaps.
+        let swap_tables = read_optional(&mut state, SWAP, [0xe4, 0xc0, 0xd5, 0xea])?;
+        let (stage, mut state) = state.split_first_chunk::<16>().ok_or(malformed)?;
+        // First clamp texture RGB plus signed C1, keeping texture alpha.
+        // Then modulate PREV with raster RGBA without another texture fetch.
+        const TEXTURE_OFFSET_STAGE: [u8; 16] =
+            [0, 4, 0, 0, 0x8f, 0x4c, 0, 1, 0x77, 0x47, 0, 1, 0, 0, 0, 0];
+        const PREV_MODULATE_STAGE: [u8; 16] = [
+            0xff, 4, 0xff, 0, 0x0f, 0xfa, 0, 1, 0x07, 0x75, 0, 1, 0, 0, 0, 0,
+        ];
+        if two_stage {
+            let (next_stage, rest) = state.split_first_chunk::<16>().ok_or(malformed)?;
+            if *stage != TEXTURE_OFFSET_STAGE || *next_stage != PREV_MODULATE_STAGE {
+                return Err(unsupported("two-stage TEV sequence"));
+            }
+            state = rest;
+        }
+        let alpha_test = read_optional(&mut state, ALPHA_COMPARE, [0x77, 0, 0, 0])?;
+        let blend = read_optional(&mut state, BLEND, [1, 4, 5, 15])?;
+        if state.iter().any(|&byte| byte != 0) {
+            return Err(unsupported("material trailing data"));
+        }
+        // UV0, COLOR0A0, map 0. Both lanes use zero, texture, raster color,
+        // then zero or signed C1 (RGB only), add, clamp, write to PREV.
+        const MODULATE_STAGE: [u8; 16] =
+            [0, 4, 0, 0, 0x8f, 0xfa, 0, 1, 0x47, 0x75, 0, 1, 0, 0, 0, 0];
+        const MODULATE_OFFSET_STAGE: [u8; 16] =
+            [0, 4, 0, 0, 0x8f, 0x4a, 0, 1, 0x47, 0x75, 0, 1, 0, 0, 0, 0];
+        // NULL coord/map, COLOR0A0. RGB = raster + C1; alpha = A1 * raster alpha.
+        const COLOR_STAGE: [u8; 16] = [
+            0xff, 4, 0xff, 0, 0xaf, 0x4c, 0, 1, 0x27, 0x75, 0, 1, 0, 0, 0, 0,
+        ];
+        let mut stage = *stage;
+        // Packed order stores raster and texture selectors above the map's
+        // ninth bit. The alpha environment stores them in its low nibble.
+        let swap_selectors = (stage[3] >> 1) & 0xf;
+        stage[3] &= !0x1e;
+        let rgb = (stage[5] & 15 == 14).then_some(stage[7] >> 3);
+        let alpha = (stage[9] & 15 == 6).then_some(stage[11] >> 3);
+        let konst = if rgb.is_some() || alpha.is_some() {
+            if source.texture().is_none()
+                || rgb.is_some_and(|sel| (8..12).contains(&sel))
+                || alpha.is_some_and(|sel| (8..16).contains(&sel))
+            {
+                return Err(unsupported("material TEV konst input"));
+            }
+            // Match the checked combiner with these two inputs normalized to
+            // raster color. The actual selectors are applied when binding it.
+            if rgb.is_some() {
+                stage[5] = (stage[5] & 0xf0) | 10;
+                stage[7] &= 7;
+            }
+            if alpha.is_some() {
+                stage[9] = (stage[9] & 0xf0) | 5;
+                stage[11] &= 7;
+            }
+            Some(KonstModulation {
+                rgb,
+                alpha,
+                registers: parse_tev_konst(record),
+            })
+        } else {
+            None
+        };
+        let uses_c1 = match (source, stage) {
+            (MaterialSource::Texture(_), TEXTURE_OFFSET_STAGE) if two_stage => true,
+            (MaterialSource::Texture(_), MODULATE_STAGE) => false,
+            (MaterialSource::Texture(_), MODULATE_OFFSET_STAGE)
+            | (MaterialSource::VertexOffset, COLOR_STAGE) => true,
+            _ => return Err(unsupported("material TEV stage")),
+        };
+        let c1 = if uses_c1 {
+            Some(parse_tev_c1(record).ok_or_else(|| unsupported("signed TEV color"))?)
+        } else {
+            None
+        };
+        let [compare, op, ref0, ref1] = alpha_test;
+        if compare & 0x88 != 0 || op > 3 {
+            return Err(unsupported("material alpha compare"));
+        }
+        // RLYT stores the two compares in nibbles. BP F3 packs them into
+        // consecutive three-bit fields after the two reference bytes.
+        let alpha_compare = u32::from(ref0)
+            | (u32::from(ref1) << 8)
+            | (u32::from(compare & 7) << 16)
+            | (u32::from(compare >> 4) << 19)
+            | (u32::from(op) << 22);
+        let [mode, src, dst, logic] = blend;
+        if src > 7 || dst > 7 || logic > 15 {
+            return Err(unsupported("material blend mode"));
+        }
+        // GXSetBlendMode sets BP 0x41's blend enable and reverse subtract.
+        // Logic operations require backend capabilities this path cannot assume.
+        let enable = match mode {
+            0 => 0,
+            1 => 1,
+            3 => (1 << 11) | 1,
+            _ => return Err(unsupported("material blend mode")),
+        };
+        let blend =
+            enable | (u32::from(src) << 8) | (u32::from(dst) << 5) | (u32::from(logic) << 12);
+        Ok(Self {
+            offset,
+            source,
+            c1,
+            konst,
+            two_stage,
+            register_color,
+            swap_tables,
+            swap_selectors,
+            alpha_compare,
+            blend,
+        })
+    }
+
+    fn bind(self, bound: Option<(TextureBinding, u8)>, mut raster: Raster) -> Material {
+        let mut words = [0; SHADING_WORDS];
+        // Keep caller dither, color update and alpha update.
+        raster.blend = (raster.blend & 0x1c) | self.blend;
+        words[sh::GENMODE] = (1 << 4) | ((raster.cull & 3) << 14);
+        for (pair, table) in words[sh::KSEL..sh::KSEL + 8]
+            .as_chunks_mut::<2>()
+            .0
+            .iter_mut()
+            .zip(self.swap_tables)
+        {
+            // Two channel selectors per BP word, in R/G then B/A order.
+            *pair = [u32::from(table & 0xf), u32::from(table >> 4)];
+        }
+        words[sh::ALPHA_TEST] = self.alpha_compare;
+        words[sh::PE_CONTROL] = u32::from(raster.efb_alpha);
+        words[sh::BLEND] = raster.blend;
+        words[sh::TEX..sh::TEX + 8].fill(NO_TEXTURE);
+        match self.source {
+            MaterialSource::Texture(input) => {
+                let (bound, max_lod) = bound.expect("textured material has a validated binding");
+                let size = u32::from(bound.width) | (u32::from(bound.height) << 16);
+                words[sh::GENMODE] |= 1;
+                words[sh::TREF] = 1 << 6;
+                if self.two_stage {
+                    words[sh::GENMODE] |= 1 << 10; // Two TEV stages.
+                    words[sh::ENV..sh::ENV + 4]
+                        .copy_from_slice(&[0x8_f8c4, 0x8_ffc0, 0x8_f0af, 0x8_e2f0]);
+                } else {
+                    let mut rgb_factor = 10;
+                    let mut alpha_factor = 5;
+                    if let Some(konst) = self.konst {
+                        if let Some(sel) = konst.rgb {
+                            rgb_factor = 14;
+                            words[sh::KSEL] |= u32::from(sel) << 4;
+                        }
+                        if let Some(sel) = konst.alpha {
+                            alpha_factor = 6;
+                            words[sh::KSEL] |= u32::from(sel) << 9;
+                        }
+                        words[sh::TEV_KONST..sh::TEV_KONST + 8].copy_from_slice(&konst.registers);
+                    }
+                    let rgb_d = if self.c1.is_some() { 4 } else { 15 };
+                    words[sh::ENV] = (15 << 12) | (8 << 8) | (rgb_factor << 4) | rgb_d | (1 << 19);
+                    words[sh::ENV + 1] =
+                        (7 << 13) | (4 << 10) | (alpha_factor << 7) | (7 << 4) | (1 << 19);
+                }
+                words[sh::TEX] = bound.id;
+                words[sh::SAMPLER] = input.sampler;
+                if input.uses_mips() {
+                    // GX MODE0 bit 8 encodes disabled edge LOD.
+                    words[sh::SAMPLER] |= (1 << 8) | (u32::from(max_lod) << 20);
+                }
+                words[sh::TEX_SIZE] = size;
+                words[sh::SU_SIZE] = size;
+            }
+            MaterialSource::VertexOffset => {
+                words[sh::ENV] = (15 << 12) | (10 << 8) | (12 << 4) | 4 | (1 << 19);
+                words[sh::ENV + 1] = (7 << 13) | (2 << 10) | (5 << 7) | (7 << 4) | (1 << 19);
+            }
+        }
+        words[sh::ENV + 1] |= u32::from(self.swap_selectors);
+        if let Some(color) = self.c1 {
+            words[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6].copy_from_slice(&color);
+        }
+        Material {
+            shading: Shading(words),
+            raster,
+        }
+    }
+}
+
+fn parse_tev_konst(record: &[u8]) -> [u32; 8] {
+    // K0..K3 are packed RGBA8 immediately after the three signed registers.
+    // The BP register's high bit selects the konst bank.
+    let mut registers = [0; 8];
+    for (pair, rgba) in registers
+        .as_chunks_mut::<2>()
+        .0
+        .iter_mut()
+        .zip(record[44..60].as_chunks::<4>().0)
+    {
+        let [r, g, b, a] = rgba.map(u32::from);
+        *pair = [(1 << 23) | r | (a << 12), (1 << 23) | b | (g << 12)];
+    }
+    registers
+}
+
+fn parse_tev_c1(record: &[u8]) -> Option<[u32; 2]> {
+    // RLYT stores C0, C1, C2 as consecutive big-endian s16 RGBA.
+    let rgba: [i16; 4] = std::array::from_fn(|index| u16_at(record, 28 + index * 2) as i16);
+    if rgba.iter().any(|&value| !(-1024..=1023).contains(&value)) {
+        return None;
+    }
+    let [r, g, b, a] = rgba.map(|channel| (channel as u32) & 0x7ff);
+    Some([r | (a << 12), b | (g << 12)])
+}
+
+impl MaterialTexture {
+    fn parse(payload: &[u8], srt_bytes: usize, offset: usize) -> Result<Self, Error> {
+        let unsupported = |feature| Error::UnsupportedFeature { offset, feature };
+        let settings = u16_at(payload, 2);
+        let (wrap_s, wrap_t) = (settings >> 8 & 3, settings & 3);
+        // V8 texture maps bias the GX filter enums by one, modulo their
+        // field width. The material overrides the filters from the TPL.
+        let min_filter = (u32::from(settings >> 10) + 1) & 7;
+        let min_bits = texture::gx_min_filter(min_filter)
+            .ok_or_else(|| unsupported("texture sampling mode"))?;
+        let mag_bits = u32::from((!settings >> 2) & 1);
+        if settings & !0x1f07 != 0 || wrap_s == 3 || wrap_t == 3 {
+            return Err(unsupported("texture sampling mode"));
+        }
+        let uv_transform = match (srt_bytes, &payload[4 + srt_bytes..]) {
+            (0, [1, 4, 60, 0]) => None, // GX_MTX_2x4, TEX0, GX_IDENTITY
+            (20, [1, 4, 30, 0]) => {
+                Some(parse_texture_srt(&payload[4..24]).ok_or_else(|| unsupported("texture SRT"))?)
+            }
+            _ => return Err(unsupported("texture coordinate generation")),
+        };
+        Ok(Self {
+            slot: u16_at(payload, 0),
+            sampler: u32::from(wrap_s | (wrap_t << 2)) | (mag_bits << 4) | (min_bits << 5),
+            uv_transform,
+        })
+    }
+
+    fn uses_mips(self) -> bool {
+        (self.sampler >> 5) & 3 != 0
+    }
+}
+
+fn parse_texture_srt(record: &[u8]) -> Option<TextureTransform> {
+    let [tx, ty, rotation, sx, sy] = std::array::from_fn(|i| float_at(record, i * 4));
+    // The SDK angle-to-index conversion lands on exact table samples here.
+    let (sin, cos) = match rotation {
+        -360.0 | 0.0 | 360.0 => (0.0, 1.0),
+        -270.0 | 90.0 => (1.0, 0.0),
+        -180.0 | 180.0 => (0.0, -1.0),
+        -90.0 | 270.0 => (-1.0, 0.0),
+        _ => return None,
+    };
+    // Scale, then rotate about the normalized center, then translate.
+    let center_row = |a, b, t| [a, b, (t + 0.5) + a * -0.5 + b * -0.5];
+    let matrix = [
+        center_row(cos * sx, -sin * sy, tx),
+        center_row(sin * sx, cos * sy, ty),
+    ];
+    matrix
+        .iter()
+        .flatten()
+        .all(|v| v.is_finite())
+        .then_some(matrix)
+}
+
+fn parse_canvas(body: &[u8], offset: usize) -> Result<([f32; 2], [f32; 2]), Error> {
+    let malformed = Error::MalformedSection { offset };
+    let [origin, _, _, _, dimensions @ ..] = body else {
+        return Err(malformed);
+    };
+    if dimensions.len() != 8 {
+        return Err(malformed);
+    }
+    let size = [float_at(dimensions, 0), float_at(dimensions, 4)];
+    if !size.iter().all(|v| v.is_finite() && *v > 0.0) {
+        return Err(malformed);
+    }
+    let origin = match origin {
+        0 => [0.0; 2],
+        1 => size.map(|v| v * 0.5),
+        _ => {
+            return Err(Error::UnsupportedFeature {
+                offset,
+                feature: "canvas origin",
+            })
+        }
+    };
+    Ok((size, origin))
+}
+
+fn parse_pane(
+    section: &[u8],
+    tag: &[u8; 4],
+    offset: usize,
+    materials: &[Result<ModulateMaterial, Error>],
+) -> Result<Pane, Error> {
+    let malformed = Error::MalformedSection { offset };
+    let unsupported = |feature| Error::UnsupportedFeature { offset, feature };
+    let body = section.get(8..).ok_or(malformed)?;
+    if body.len() < PANE_BYTES || (matches!(tag, b"pan1" | b"bnd1") && body.len() != PANE_BYTES) {
+        return Err(malformed);
+    }
+    let (flags, origin, alpha) = (body[0], body[1], body[2]);
+    if flags & !3 != 0 || origin > 8 {
+        return Err(unsupported("pane flags or origin"));
+    }
+    let [tx, ty, tz, rx, ry, rz, sx, sy, w, h] =
+        std::array::from_fn(|i| float_at(body, 28 + i * 4));
+    if ![tx, ty, tz, rx, ry, rz, sx, sy, w, h]
+        .iter()
+        .all(|v| v.is_finite())
+        || w < 0.0
+        || h < 0.0
+    {
+        return Err(malformed);
+    }
+    if tz != 0.0 || rx != 0.0 || ry != 0.0 {
+        return Err(unsupported("3D pane transform"));
+    }
+    // Conjugate the Y-up pose by a Y reflection for GX's Y-down viewport.
+    let (sin, cos) = rz.to_radians().sin_cos();
+    let local_to_parent = [[cos * sx, sin * sy, tx], [-sin * sx, cos * sy, -ty]];
+    let x0 = w * (-0.5 * f32::from(origin % 3));
+    let y0 = h * (-0.5 * f32::from(origin / 3));
+    let bounds = [[x0, y0], [x0 + w, y0 + h]];
+    let picture = match tag {
+        b"pic1" => Some(parse_surface(
+            &body[PANE_BYTES..],
+            bounds,
+            offset,
+            materials,
+        )?),
+        b"wnd1" => Some(parse_window(section, bounds, [w, h], offset, materials)?),
+        _ => None,
+    };
+    Ok(Pane {
+        name: animation::pane_name(&body[4..]),
+        parent: None,
+        local_to_parent,
+        flags,
+        alpha,
+        picture,
+    })
+}
+
+fn parse_surface(
+    bytes: &[u8],
+    bounds: [[f32; 2]; 2],
+    offset: usize,
+    materials: &[Result<ModulateMaterial, Error>],
+) -> Result<Picture, Error> {
+    let malformed = Error::MalformedSection { offset };
+    let header = bytes
+        .first_chunk::<SURFACE_HEADER_BYTES>()
+        .ok_or(malformed)?;
+    let count = usize::from(header[18]);
+    if bytes.len() != SURFACE_HEADER_BYTES + UV_BYTES * count {
+        return Err(malformed);
+    }
+    let material = material_index(header, 16, offset, materials.len())?;
+    let untextured = materials[usize::from(material)]
+        .as_ref()
+        .is_ok_and(|recipe| matches!(recipe.source, MaterialSource::VertexOffset));
+    let colors = header[..16].as_chunks::<4>().0;
+    let uv = match count {
+        0 if untextured => None,
+        1 => {
+            let uv = &bytes[SURFACE_HEADER_BYTES..];
+            let corners: [[f32; 2]; 4] =
+                std::array::from_fn(|i| [float_at(uv, i * 8), float_at(uv, i * 8 + 4)]);
+            if !corners.iter().flatten().all(|x| x.is_finite()) {
+                return Err(malformed);
+            }
+            // Resource order is LT, RT, LB, RB. GX quads emit winding order.
+            Some([0, 1, 3, 2].map(|corner| corners[corner]))
+        }
+        _ => {
+            return Err(Error::UnsupportedFeature {
+                offset,
+                feature: "picture requires one authored UV set",
+            })
+        }
+    };
+    Ok(Picture {
+        material,
+        bounds,
+        uv,
+        color: [0, 1, 3, 2].map(|corner| colors[corner]),
+        window: None,
+    })
+}
+
+fn material_index(bytes: &[u8], at: usize, offset: usize, count: usize) -> Result<u16, Error> {
+    let index = u16_at(bytes, at);
+    if usize::from(index) >= count {
+        return Err(Error::InvalidMaterialIndex { offset, index });
+    }
+    Ok(index)
+}
+
+fn parse_window(
+    section: &[u8],
+    bounds: [[f32; 2]; 2],
+    size: [f32; 2],
+    offset: usize,
+    materials: &[Result<ModulateMaterial, Error>],
+) -> Result<Picture, Error> {
+    let malformed = Error::MalformedSection { offset };
+    let header = section
+        .first_chunk::<WINDOW_HEADER_BYTES>()
+        .ok_or(malformed)?;
+    let count = usize::from(header[0x5c]);
+    if !matches!(count, 0 | 1 | 4 | 8) || header[0x5d..0x60] != [0; 3] {
+        return Err(Error::UnsupportedFeature {
+            offset,
+            feature: "window frame count or flags",
+        });
+    }
+    let inflation = std::array::from_fn(|i| float_at(header, 0x4c + i * 4));
+    if !inflation.iter().all(|v| v.is_finite()) {
+        return Err(malformed);
+    }
+    let content_at = u32_at(header, 0x60) as usize;
+    let table_at = u32_at(header, 0x64) as usize;
+    let range = |start: usize, size: usize| {
+        let end = start.checked_add(size).ok_or(malformed)?;
+        (start >= WINDOW_HEADER_BYTES && start.is_multiple_of(4) && end <= section.len())
+            .then_some(start..end)
+            .ok_or(malformed)
+    };
+    let content_header = range(content_at, SURFACE_HEADER_BYTES)?;
+    let uv_count = usize::from(section[content_at + 18]);
+    let content = range(content_at, content_header.len() + UV_BYTES * uv_count)?;
+    let frames = if count != 0 {
+        let table = range(table_at, count * 4)?;
+        let record_offsets = section[table.clone()].as_chunks::<4>().0;
+        let mut occupied = Vec::with_capacity(count + 2);
+        occupied.extend([content.clone(), table]);
+        for &bytes in record_offsets {
+            occupied.push(range(u32::from_be_bytes(bytes) as usize, 4)?);
+        }
+        occupied.sort_unstable_by_key(|range| range.start);
+        if occupied.windows(2).any(|pair| pair[0].end > pair[1].start) {
+            return Err(malformed);
+        }
+        let read_frame = |i: usize| {
+            let at = u32::from_be_bytes(record_offsets[i]) as usize;
+            let unsupported = Error::UnsupportedFeature {
+                offset,
+                feature: "window frame orientation or padding",
+            };
+            let flip = section[at + 2];
+            if section[at + 3] != 0 || (count == 1 && flip != 0) {
+                return Err(unsupported);
+            }
+            let material = material_index(section, at, offset, materials.len())?;
+            if materials[usize::from(material)]
+                .as_ref()
+                .is_ok_and(|recipe| matches!(recipe.source, MaterialSource::VertexOffset))
+            {
+                return Err(Error::InvalidWindowFrameTexture(material));
+            }
+            Ok(WindowFrame {
+                material,
+                orientation: FrameOrientation::from_byte(flip).ok_or(unsupported)?,
+            })
+        };
+        let lt = read_frame(0)?;
+        match count {
+            1 => {
+                // A single frame uses one texture with fixed corner orientations.
+                [
+                    FrameOrientation::Identity,
+                    FrameOrientation::FlipS,
+                    FrameOrientation::Rotate180,
+                    FrameOrientation::FlipT,
+                ]
+                .map(|orientation| WindowFrame { orientation, ..lt })
+                .to_vec()
+            }
+            4 => {
+                // The file stores LB before RB. GX paints RB before LB.
+                vec![lt, read_frame(1)?, read_frame(3)?, read_frame(2)?]
+            }
+            _ => [0, 6, 1, 5, 3, 7, 2, 4]
+                .into_iter()
+                .map(read_frame)
+                .collect::<Result<Vec<_>, _>>()?,
+        }
+    } else {
+        if table_at != 0 {
+            range(table_at, 0)?;
+            if content.contains(&table_at) {
+                return Err(malformed);
+            }
+        }
+        Vec::new()
+    };
+    let mut picture = parse_surface(&section[content], bounds, offset, materials)?;
+    picture.window = Some(Window {
+        offset,
+        size,
+        inflation,
+        frames,
+    });
+    Ok(picture)
+}
+
+// Both resource directories begin with a count and an entry table. Material
+// offsets are section-relative. Texture filenames are relative to their table.
+fn read_materials(section: &[u8], offset: usize) -> Option<Vec<Result<ModulateMaterial, Error>>> {
+    let count = usize::from(u16_at(section.get(..12)?, 8));
+    let table_end = 12 + count * 4;
+    let starts = section
+        .get(12..table_end)?
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|start| u32::from_be_bytes(*start) as usize);
+    starts
+        .clone()
+        .zip(starts.skip(1).chain(std::iter::once(section.len())))
+        .map(|(start, end)| {
+            let record = section.get(start..end)?;
+            (start >= table_end && record.len() >= MATERIAL_HEADER_BYTES)
+                .then(|| ModulateMaterial::parse(record, offset + start))
+        })
+        .collect()
+}
+
+fn read_texture_directory(section: &[u8]) -> Option<TextureDirectory> {
+    let count = usize::from(u16_at(section.get(..12)?, 8));
+    let end = 12 + count * 8;
+    let last_nul = section.get(end..)?.iter().rposition(|&byte| byte == 0);
+    let mut offsets = Vec::with_capacity(count);
+    for entry in section.get(12..end)?.as_chunks::<8>().0 {
+        let offset = (u32_at(entry, 0) as usize).checked_add(12)?;
+        if offset < end || offset > end + last_nul? {
+            return None;
+        }
+        offsets.push(offset);
+    }
+    Some(TextureDirectory {
+        section: section.into(),
+        offsets,
+    })
+}
+
+fn u16_at(bytes: &[u8], at: usize) -> u16 {
+    u16::from_be_bytes(bytes[at..at + 2].try_into().unwrap())
+}
+
+fn u32_at(bytes: &[u8], at: usize) -> u32 {
+    u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap())
+}
+
+fn float_at(bytes: &[u8], at: usize) -> f32 {
+    f32::from_bits(u32_at(bytes, at))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Cmd;
+
+    fn block(tag: &[u8; 4], body: &[u8]) -> Vec<u8> {
+        let mut output = tag.to_vec();
+        output.extend(((8 + body.len()) as u32).to_be_bytes());
+        output.extend(body);
+        output
+    }
+
+    fn resource(blocks: &[Vec<u8>]) -> Vec<u8> {
+        let mut output = b"RLYT\xfe\xff\0\x08".to_vec();
+        let size = 16 + blocks.iter().map(Vec::len).sum::<usize>();
+        output.extend((size as u32).to_be_bytes());
+        output.extend(16u16.to_be_bytes());
+        output.extend((blocks.len() as u16).to_be_bytes());
+        for block in blocks {
+            output.extend(block);
+        }
+        output
+    }
+
+    fn put_float(bytes: &mut [u8], at: usize, value: f32) {
+        bytes[at..at + 4].copy_from_slice(&value.to_be_bytes());
+    }
+
+    fn fixture() -> [Vec<u8>; 6] {
+        let mut canvas = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        put_float(&mut canvas, 4, 320.0);
+        put_float(&mut canvas, 8, 264.0);
+
+        let mut table = vec![0; 72];
+        table[1] = 1;
+        table[4..8].copy_from_slice(&16u32.to_be_bytes());
+        table[8..13].copy_from_slice(b"paper");
+
+        let mut root = [0u8; 68];
+        root[..3].copy_from_slice(&[3, 4, 128]);
+        root[4..8].copy_from_slice(b"root");
+        for (offset, value) in [(28, -20.0), (32, 10.0), (48, 90.0), (52, 1.0), (56, 1.0)] {
+            put_float(&mut root, offset, value);
+        }
+        let mut pic = vec![0u8; 120];
+        pic[..3].copy_from_slice(&[1, 4, 192]);
+        pic[4..10].copy_from_slice(b"ticket");
+        for (offset, value) in [
+            (28, 8.0),
+            (32, -6.0),
+            (52, 1.0),
+            (56, 1.0),
+            (60, 12.0),
+            (64, 8.0),
+        ] {
+            put_float(&mut pic, offset, value);
+        }
+        pic[68..84].copy_from_slice(&[32, 64, 128, 128].repeat(4));
+        pic[86] = 1;
+        for (i, value) in [1.0, 0.25, 0.0, 0.25, 1.0, 0.75, 0.0, 0.75]
+            .into_iter()
+            .enumerate()
+        {
+            put_float(&mut pic, 88 + 4 * i, value);
+        }
+        [
+            block(b"lyt1", &canvas),
+            block(b"mat1", &table),
+            block(b"pan1", &root),
+            block(b"pas1", &[]),
+            block(b"pic1", &pic),
+            block(b"pae1", &[]),
+        ]
+    }
+
+    const EFB: Rect = Rect {
+        x: 0,
+        y: 0,
+        w: 640,
+        h: 528,
+    };
+
+    #[test]
+    fn picture_resource_submits_composed_pose_uv_and_alpha() {
+        let layout = PictureLayout::parse(&resource(&fixture())).unwrap();
+        let mut words = [0; SHADING_WORDS];
+        words[sh::TEX] = 17;
+        let material = Material {
+            shading: Shading(words),
+            raster: Raster {
+                cull: 0,
+                blend: 0x18,
+                zmode: 0,
+                efb_alpha: true,
+            },
+        };
+        let clip = Rect {
+            x: 240,
+            y: 210,
+            w: 100,
+            h: 80,
+        };
+        let mut out = Output::default();
+        layout
+            .append_to(&mut out, EFB, clip, &[material], 0.375)
+            .unwrap();
+        let [Cmd::Draw(draw)] = out.cmds.as_slice() else {
+            panic!("expected one drawable picture");
+        };
+        assert_eq!(draw.scissor, clip);
+        assert_eq!(draw.raster, material.raster);
+        assert_eq!(out.shadings[draw.shading as usize].0, material.shading.0);
+        assert_eq!(out.indices, [0, 1, 2, 0, 2, 3]);
+
+        let positions = [
+            [142.0, 120.0],
+            [142.0, 108.0],
+            [150.0, 108.0],
+            [150.0, 120.0],
+        ];
+        let tex = [
+            [1.0, 0.25, 1.0],
+            [0.0, 0.25, 1.0],
+            [0.0, 0.75, 1.0],
+            [1.0, 0.75, 1.0],
+        ];
+        let alpha = (128.0 * 192.0 * 128.0) / (255.0 * 255.0 * 255.0);
+        for ((vertex, [x, y]), uv) in out.vertices.iter().zip(positions).zip(tex) {
+            assert!((vertex.pos[0] - (x / 160.0 - 1.0)).abs() < 1.0e-6);
+            assert!((vertex.pos[1] - (y / 132.0 - 1.0)).abs() < 1.0e-6);
+            assert_eq!(vertex.pos[2..], [0.375, 1.0]);
+            assert_eq!(vertex.tex[0], uv);
+            assert_eq!(
+                vertex.color[0][..3],
+                [32.0 / 255.0, 64.0 / 255.0, 128.0 / 255.0]
+            );
+            assert!((vertex.color[0][3] - alpha).abs() < 1.0e-6);
+        }
+    }
+
+    #[test]
+    fn bounding_pane_requires_the_base_record_size() {
+        let mut sections = fixture();
+        sections[2][..4].copy_from_slice(b"bnd1");
+        assert!(PictureLayout::parse(&resource(&sections)).is_ok());
+
+        sections[2].push(0);
+        let length = sections[2].len() as u32;
+        sections[2][4..8].copy_from_slice(&length.to_be_bytes());
+        assert!(matches!(
+            PictureLayout::parse(&resource(&sections)),
+            Err(Error::MalformedSection { .. })
+        ));
+    }
+
+    #[test]
+    fn window_content_only_uses_inflation_and_checks_frame_ranges() {
+        let [canvas, table, _, _, picture, _] = fixture();
+        let mut window = picture[8..8 + PANE_BYTES].to_vec();
+        for value in [2.0f32, 3.0, 1.0, 4.0] {
+            window.extend(value.to_be_bytes());
+        }
+        window.extend([0; 4]); // No frame records.
+        window.extend(0x68u32.to_be_bytes());
+        window.extend(0u32.to_be_bytes());
+        window.extend(&picture[8 + PANE_BYTES..]);
+        let resource_bytes =
+            |window: &[u8]| resource(&[canvas.clone(), table.clone(), block(b"wnd1", window)]);
+        let layout = PictureLayout::parse(&resource_bytes(&window)).unwrap();
+        let mut out = Output::default();
+        layout
+            .append_to(
+                &mut out,
+                EFB,
+                EFB,
+                &[Material {
+                    shading: Shading([0; SHADING_WORDS]),
+                    raster: MATERIAL_RASTER,
+                }],
+                0.25,
+            )
+            .unwrap();
+        assert_eq!(out.draw_ops, 1);
+        for (vertex, [x, y]) in out.vertices.iter().zip([
+            [160.0f32, 133.0],
+            [177.0, 133.0],
+            [177.0, 146.0],
+            [160.0, 146.0],
+        ]) {
+            assert!((vertex.pos[0] - (x / 160.0 - 1.0)).abs() < 1e-6);
+            assert!((vertex.pos[1] - (y / 132.0 - 1.0)).abs() < 1e-6);
+            assert_eq!(vertex.pos[2..], [0.25, 1.0]);
+            assert_eq!(vertex.color[0][3], 96.0 / 255.0);
+        }
+
+        window[0x54] = 1;
+        window[0x5c..0x60].copy_from_slice(&0x9cu32.to_be_bytes());
+        window.extend(0xa0u32.to_be_bytes());
+        window.extend([0; 4]);
+        assert!(PictureLayout::parse(&resource_bytes(&window)).is_ok());
+        for (at, value) in [
+            (0x58, 0x40u32),
+            (0x5c, 0x80),
+            (0x94, 0x9c),
+            (0x94, 0xff_ff_ff_ff),
+        ] {
+            let mut bad = window.clone();
+            bad[at..at + 4].copy_from_slice(&value.to_be_bytes());
+            assert!(matches!(
+                PictureLayout::parse(&resource_bytes(&bad)),
+                Err(Error::MalformedSection { .. })
+            ));
+        }
+        let mut bad = window.clone();
+        bad[0x99] = 1;
+        assert!(matches!(
+            PictureLayout::parse(&resource_bytes(&bad)),
+            Err(Error::InvalidMaterialIndex { index: 1, .. })
+        ));
+        let mut bad = window.clone();
+        bad[0x9a] = 1;
+        assert!(matches!(
+            PictureLayout::parse(&resource_bytes(&bad)),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+
+        window[0x54] = 4;
+        window.truncate(0x94);
+        for at in [0xacu32, 0xb0, 0xb4, 0xb8] {
+            window.extend(at.to_be_bytes());
+        }
+        for flip in [0, 1, 5, 3] {
+            window.extend([0, 0, flip, 0]);
+        }
+        assert!(PictureLayout::parse(&resource_bytes(&window)).is_ok());
+        let mut duplicate = window.clone();
+        duplicate[0xa0..0xa4].copy_from_slice(&0xacu32.to_be_bytes());
+        assert!(matches!(
+            PictureLayout::parse(&resource_bytes(&duplicate)),
+            Err(Error::MalformedSection { .. })
+        ));
+        let mut bad_flip = window;
+        bad_flip[0xb2] = 6;
+        assert!(matches!(
+            PictureLayout::parse(&resource_bytes(&bad_flip)),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+    }
+
+    #[test]
+    fn malformed_or_unrepresentable_resources_are_rejected() {
+        let whole = resource(&fixture());
+        for len in 0..whole.len() {
+            assert!(PictureLayout::parse(&whole[..len]).is_err());
+        }
+        let mut bad = fixture();
+        bad[2][0..4].copy_from_slice(b"txt1");
+        assert!(
+            matches!(PictureLayout::parse(&resource(&bad)), Err(Error::UnsupportedSection { tag, .. }) if tag == *b"txt1")
+        );
+        let mut bad = fixture();
+        put_float(&mut bad[4], 8 + 96, f32::NAN);
+        assert!(matches!(
+            PictureLayout::parse(&resource(&bad)),
+            Err(Error::MalformedSection { .. })
+        ));
+        let mut bad = fixture();
+        let mut picture = bad[4][8..96].to_vec();
+        picture[86] = 0;
+        bad[4] = block(b"pic1", &picture);
+        assert!(matches!(
+            PictureLayout::parse(&resource(&bad)),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+        let mut bad = fixture();
+        put_float(&mut bad[2], 8 + 40, 20.0);
+        assert!(matches!(
+            PictureLayout::parse(&resource(&bad)),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+        let mut bad = fixture();
+        bad[1][12..16].copy_from_slice(&u32::MAX.to_be_bytes());
+        assert!(matches!(
+            PictureLayout::parse(&resource(&bad)),
+            Err(Error::MalformedSection { .. })
+        ));
+        assert!(matches!(
+            PictureLayout::parse(&resource(&fixture()[..5])),
+            Err(Error::InvalidHierarchy)
+        ));
+    }
+
+    #[test]
+    fn texture_directory_checks_string_offsets() {
+        let mut sections = Vec::from(fixture());
+        let mut texture = vec![0; 12];
+        texture[1] = 1;
+        texture[4..8].copy_from_slice(&8u32.to_be_bytes());
+        texture.extend(b"paper.tpl\0");
+        sections.insert(1, block(b"txl1", &texture));
+        assert!(PictureLayout::parse(&resource(&sections)).is_ok());
+        sections[1][12..16].copy_from_slice(&u32::MAX.to_be_bytes());
+        assert!(matches!(
+            PictureLayout::parse(&resource(&sections)),
+            Err(Error::MalformedSection { .. })
+        ));
+    }
+
+    fn explicit_material_fixture() -> Vec<Vec<u8>> {
+        let mut sections = Vec::from(fixture());
+        sections[1].resize(16 + 64, 0);
+        sections[1][76..80].copy_from_slice(&0x0384_1101u32.to_be_bytes());
+        sections[1].extend([
+            0, 1, 0x1d, 6, // texture slot 1, repeat S, mirror T, nearest min/mag
+            1, 4, 60, 0, // pass TEX0 through the identity matrix
+            1, 1, 0, 0, // vertex color and alpha
+            0xe4, 0, 0, 0, // identity swap table 0
+            0, 4, 0, 0, 0x8f, 0xfa, 0, 1, 0x47, 0x75, 0, 1, 0, 0, 0, 0, 0x77, 0, 0,
+            0, // always pass alpha test
+            1, 4, 5, 15, // source alpha blend, inactive logic function
+        ]);
+        let size = sections[1].len() as u32;
+        sections[1][4..8].copy_from_slice(&size.to_be_bytes());
+        let mut textures = b"\0\x02\0\0\0\0\0\x10\0\0\0\0\0\0\0\x19\0\0\0\0".to_vec();
+        textures.extend(b"fake.tpl\0paper.tpl\0");
+        sections.insert(1, block(b"txl1", &textures));
+        sections
+    }
+
+    const MATERIAL_RASTER: Raster = Raster {
+        blend: 0x18,
+        zmode: 0x1f,
+        cull: 0,
+        efb_alpha: true,
+    };
+
+    #[test]
+    fn explicit_material_resolves_directory_slot_and_gx_state() {
+        let layout = PictureLayout::parse(&resource(&explicit_material_fixture())).unwrap();
+        let materials = layout
+            .resolve_materials(MATERIAL_RASTER, |slot, name| {
+                assert_eq!((slot, name), (1, b"paper.tpl".as_slice()));
+                Some(TextureBinding {
+                    id: 24,
+                    width: 8,
+                    height: 16,
+                })
+            })
+            .unwrap();
+        let [material] = materials.as_slice() else {
+            panic!("expected one material");
+        };
+        let words = material.shading.0;
+        assert_eq!(words[sh::GENMODE], 0x11);
+        assert_eq!(words[sh::TREF], 0x40);
+        assert_eq!(words[sh::ENV..sh::ENV + 2], [0x8_f8af, 0x8_f2f0]);
+        assert_eq!(words[sh::KSEL..sh::KSEL + 2], [4, 14]);
+        assert_eq!(
+            words[sh::TEX..sh::TEX + 8],
+            [
+                24, NO_TEXTURE, NO_TEXTURE, NO_TEXTURE, NO_TEXTURE, NO_TEXTURE, NO_TEXTURE,
+                NO_TEXTURE
+            ]
+        );
+        assert_eq!(words[sh::SAMPLER], 9);
+        assert_eq!(words[sh::TEX_SIZE], 0x10_0008);
+        assert_eq!(words[sh::SU_SIZE], 0x10_0008);
+        assert_eq!(words[sh::ALPHA_TEST], 0x3f_0000);
+        assert_eq!(words[sh::PE_CONTROL], 1);
+        assert_eq!(material.raster.blend, 0xf4b9);
+        assert_eq!(words[sh::BLEND], material.raster.blend);
+        assert_eq!(material.raster.zmode, MATERIAL_RASTER.zmode);
+    }
+
+    #[test]
+    fn material_register_channels_select_color_before_byte_opacity() {
+        let color = Some([17, 131, 249, 190]);
+        for (channels, authored, expected) in [
+            ([0, 0], color, [17u8, 131, 249, 71]),
+            ([0, 0], None, [255, 255, 255, 96]),
+            ([0, 1], color, [17, 131, 249, 48]),
+            ([0, 1], None, [255, 255, 255, 48]),
+            ([1, 0], color, [32, 64, 128, 71]),
+            ([1, 0], None, [32, 64, 128, 96]),
+        ] {
+            let mut sections = explicit_material_fixture();
+            let material = &mut sections[2];
+            material[88..90].copy_from_slice(&channels);
+            if let Some(color) = authored {
+                material[76] |= 8; // Material flag bit 27.
+                material.splice(92..92, color);
+                let len = material.len() as u32;
+                material[4..8].copy_from_slice(&len.to_be_bytes());
+            }
+            let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+            let materials = layout
+                .resolve_materials(MATERIAL_RASTER, |_, _| {
+                    Some(TextureBinding {
+                        id: 24,
+                        width: 8,
+                        height: 8,
+                    })
+                })
+                .unwrap();
+            let mut output = Output::default();
+            layout
+                .append_to(&mut output, EFB, EFB, &materials, 0.25)
+                .unwrap();
+            let color = expected.map(|u| f32::from(u) / 255.0);
+            assert_eq!(output.vertices.len(), 4);
+            assert!(output
+                .vertices
+                .iter()
+                .all(|vertex| vertex.color[0] == color));
+        }
+    }
+
+    #[test]
+    fn material_channel_control_rejects_reserved_selectors_and_padding() {
+        for channels in [[2, 0, 0, 0], [0, 2, 0, 0], [0, 1, 1, 0], [1, 0, 0, 1]] {
+            let mut sections = explicit_material_fixture();
+            sections[2][88..92].copy_from_slice(&channels);
+            let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+            assert!(matches!(
+                layout.resolve_materials(MATERIAL_RASTER, |_, _| unreachable!()),
+                Err(Error::UnsupportedFeature {
+                    feature: "material raster channel",
+                    ..
+                })
+            ));
+        }
+    }
+
+    #[test]
+    fn authored_blend_modes_set_only_pe_equation_fields() {
+        for (blend, expected) in [
+            ([0, 7, 6, 4], 0x47dc),  // overwrite
+            ([1, 6, 4, 15], 0xf69d), // dst alpha and src alpha
+            ([3, 0, 0, 5], 0x581d),  // reverse subtract
+        ] {
+            let mut sections = explicit_material_fixture();
+            sections[2][116..120].copy_from_slice(&blend);
+            let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+            let raster = Raster {
+                blend: 0xffff,
+                ..MATERIAL_RASTER
+            };
+            let materials = layout
+                .resolve_materials(raster, |_, _| {
+                    Some(TextureBinding {
+                        id: 24,
+                        width: 8,
+                        height: 8,
+                    })
+                })
+                .unwrap();
+            assert_eq!(materials[0].raster.blend, expected);
+            assert_eq!(materials[0].shading.0[sh::BLEND], expected);
+        }
+    }
+
+    #[test]
+    fn two_explicit_stages_preserve_offset_then_raster_modulation() {
+        let mut sections = explicit_material_fixture();
+        let record = &mut sections[2];
+        record[76..80].copy_from_slice(&0x0388_1101u32.to_be_bytes());
+        record[44..52].copy_from_slice(&[0, 128, 0xff, 0xa0, 0, 128, 0, 0]);
+        record[96..112]
+            .copy_from_slice(&[0, 4, 0, 0, 0x8f, 0x4c, 0, 1, 0x77, 0x47, 0, 1, 0, 0, 0, 0]);
+        record.splice(
+            112..112,
+            [
+                0xff, 4, 0xff, 0, 0x0f, 0xfa, 0, 1, 0x07, 0x75, 0, 1, 0, 0, 0, 0,
+            ],
+        );
+        let size = record.len() as u32;
+        record[4..8].copy_from_slice(&size.to_be_bytes());
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        let materials = layout
+            .resolve_materials(MATERIAL_RASTER, |_, _| {
+                Some(TextureBinding {
+                    id: 24,
+                    width: 8,
+                    height: 8,
+                })
+            })
+            .unwrap();
+        let words = materials[0].shading.0;
+        assert_eq!(words[sh::GENMODE], 0x411);
+        assert_eq!(words[sh::TREF], 0x40);
+        assert_eq!(
+            words[sh::ENV..sh::ENV + 4],
+            [0x8_f8c4, 0x8_ffc0, 0x8_f0af, 0x8_e2f0]
+        );
+        assert_eq!(
+            words[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6],
+            [0x80, 0x7a_0080]
+        );
+
+        let mut gpu = Gpu::default();
+        for (byte, value) in [(101, 0x4a), (112, 0), (119, 3), (124, 1)] {
+            let mut bad = sections.clone();
+            bad[2][byte] = value;
+            let layout = PictureLayout::parse(&resource(&bad)).unwrap();
+            assert!(matches!(
+                layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| {
+                    panic!("unsupported two-stage material reached texture lookup")
+                }),
+                Err(Error::UnsupportedFeature { .. })
+            ));
+        }
+        assert!(gpu.take_output().new_textures.is_empty());
+    }
+
+    #[test]
+    fn optional_material_records_supply_sdk_defaults_independently() {
+        let original = explicit_material_fixture();
+        for present in 0..16 {
+            let mut sections = original.clone();
+            let record = &mut sections[2];
+            let mut flags = 0x0004_0101u32; // One textured stage and texgen.
+            let optional = [
+                (1 << 25, [0, 0, 0, 0]), // Explicit register channels, default white.
+                (1 << 12, [0xe4, 0xc5, 0xd1, 0xe2]),
+                (1 << 23, [0x76, 0, 80, 0]),
+                (1 << 24, [0, 1, 0, 15]),
+            ];
+            record.truncate(88);
+            for (i, (flag, value)) in optional.into_iter().enumerate() {
+                if i == 2 {
+                    record.extend_from_slice(&original[2][96..112]);
+                }
+                if present & (1 << i) != 0 {
+                    flags |= flag;
+                    record.extend(value);
+                }
+            }
+            record[76..80].copy_from_slice(&flags.to_be_bytes());
+            let size = record.len() as u32;
+            record[4..8].copy_from_slice(&size.to_be_bytes());
+            let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+            let materials = layout
+                .resolve_materials(MATERIAL_RASTER, |_, _| {
+                    Some(TextureBinding {
+                        id: 24,
+                        width: 8,
+                        height: 8,
+                    })
+                })
+                .unwrap();
+            assert_eq!(
+                layout.materials[0].as_ref().unwrap().register_color,
+                (present & 1 != 0).then_some(RegisterColor::Rgba([255; 4]))
+            );
+            let words = materials[0].shading.0;
+            assert_eq!(words[sh::ENV..sh::ENV + 2], [0x8_f8af, 0x8_f2f0]);
+            let swaps = if present & 2 != 0 {
+                [4, 14, 5, 12, 1, 13, 2, 14]
+            } else {
+                [4, 14, 0, 12, 5, 13, 10, 14]
+            };
+            assert_eq!(words[sh::KSEL..sh::KSEL + 8], swaps);
+            assert_eq!(
+                words[sh::ALPHA_TEST],
+                if present & 4 != 0 {
+                    0x3e_0050
+                } else {
+                    0x3f_0000
+                }
+            );
+            assert_eq!(
+                words[sh::BLEND],
+                if present & 8 != 0 { 0xf118 } else { 0xf4b9 }
+            );
+        }
+    }
+
+    #[test]
+    fn authored_konst_modulation_resolves_registers_and_checks_selectors() {
+        let mut sections = explicit_material_fixture();
+        let record = &mut sections[2];
+        record[60..76].copy_from_slice(&[
+            11, 22, 33, 44, 55, 66, 77, 88, 99, 110, 121, 132, 143, 154, 165, 176,
+        ]);
+        record[101] = 0xfe; // Konst color factor, zero offset.
+        record[103] = 0x71; // K2 RGB.
+        record[105] = 0x76; // Konst alpha factor, zero offset.
+        record[107] = 0xb9; // K3 green.
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        let materials = layout
+            .resolve_materials(MATERIAL_RASTER, |_, _| {
+                Some(TextureBinding {
+                    id: 24,
+                    width: 8,
+                    height: 8,
+                })
+            })
+            .unwrap();
+        let words = materials[0].shading.0;
+        assert_eq!(words[sh::ENV..sh::ENV + 2], [0x8_f8ef, 0x8_f370]);
+        assert_eq!(words[sh::KSEL], 0x2ee4);
+        assert_eq!(
+            words[sh::TEV_KONST..sh::TEV_KONST + 2],
+            [0x82_c00b, 0x81_6021]
+        );
+        assert_eq!(
+            words[sh::TEV_KONST + 6..sh::TEV_KONST + 8],
+            [0x8b_008f, 0x89_a0a5]
+        );
+
+        let mut gpu = Gpu::default();
+        for (byte, invalid) in [(103, 0x41), (107, 0x61)] {
+            let mut sections = sections.clone();
+            sections[2][byte] = invalid; // Reserved RGB 8 or alpha 12.
+            let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+            assert!(matches!(
+                layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| {
+                    panic!("reserved konst selector reached texture lookup")
+                }),
+                Err(Error::UnsupportedFeature { .. })
+            ));
+        }
+        assert!(gpu.take_output().new_textures.is_empty());
+    }
+
+    #[test]
+    fn authored_tev_swap_tables_and_selectors_resolve_independently() {
+        let mut sections = explicit_material_fixture();
+        // BGRA lookup for table 3 and GARB for table 1.
+        sections[2][92..96].copy_from_slice(&[0xe4, 0x8d, 0x1b, 0xc6]);
+        sections[2][99] = 0x1a; // raster 1, texture 3
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        let materials = layout
+            .resolve_materials(MATERIAL_RASTER, |_, _| {
+                Some(TextureBinding {
+                    id: 24,
+                    width: 8,
+                    height: 8,
+                })
+            })
+            .unwrap();
+        let words = materials[0].shading.0;
+        assert_eq!(words[sh::KSEL..sh::KSEL + 8], [4, 14, 13, 8, 11, 1, 6, 12]);
+        assert_eq!(words[sh::ENV + 1], 0x8_f2fd);
+    }
+
+    #[test]
+    fn static_texture_srt_transforms_picture_uvs_and_rejects_other_generators() {
+        let mut sections = explicit_material_fixture();
+        let record = &mut sections[2];
+        record[79] |= 0x10;
+        record[86] = 30;
+        let srt = [0.125f32, 0.1875, 90.0, 0.5, 2.0];
+        record.splice(84..84, srt.into_iter().flat_map(f32::to_be_bytes));
+        let size = record.len() as u32;
+        record[4..8].copy_from_slice(&size.to_be_bytes());
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        let materials = layout
+            .resolve_materials(MATERIAL_RASTER, |_, _| {
+                Some(TextureBinding {
+                    id: 24,
+                    width: 8,
+                    height: 8,
+                })
+            })
+            .unwrap();
+        let mut output = Output::default();
+        layout
+            .append_to(&mut output, EFB, EFB, &materials, 0.375)
+            .unwrap();
+        let expected = [
+            [1.125, 0.9375, 1.0],
+            [1.125, 0.4375, 1.0],
+            [0.125, 0.4375, 1.0],
+            [0.125, 0.9375, 1.0],
+        ];
+        assert_eq!(output.vertices.len(), 4);
+        for (vertex, uv) in output.vertices.iter().zip(expected) {
+            assert_eq!(vertex.tex[0], uv);
+            assert_eq!(vertex.color[0][3], 48.0 / 255.0);
+        }
+
+        let mut gpu = Gpu::default();
+        for (offset, bytes) in [
+            (92, 45.0f32.to_be_bytes()),
+            (96, f32::INFINITY.to_be_bytes()),
+            (104, [1, 4, 33, 0]),
+            (104, [1, 5, 30, 0]),
+            (104, [0, 4, 30, 0]),
+        ] {
+            let mut bad = sections.clone();
+            bad[2][offset..offset + bytes.len()].copy_from_slice(&bytes);
+            let layout = PictureLayout::parse(&resource(&bad)).unwrap();
+            assert!(matches!(
+                layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| {
+                    panic!("unsupported generator reached the texture lookup")
+                }),
+                Err(Error::UnsupportedFeature { .. })
+            ));
+        }
+        assert!(gpu.take_output().new_textures.is_empty());
+        assert_eq!(gpu.textures.alloc_id(), 1);
+    }
+
+    #[test]
+    fn textured_color_offset_checks_signed_register_before_upload() {
+        let mut sections = explicit_material_fixture();
+        sections[2][101] = 0x4a;
+        sections[2][44..52].copy_from_slice(&[0xff, 0xe0, 0xff, 0xd0, 1, 0, 0, 47]);
+        let binding = |_, _: &[u8]| {
+            Some(TextureBinding {
+                id: 24,
+                width: 8,
+                height: 8,
+            })
+        };
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        let materials = layout.resolve_materials(MATERIAL_RASTER, binding).unwrap();
+        let words = materials[0].shading.0;
+        assert_eq!(words[sh::ENV..sh::ENV + 2], [0x8_f8a4, 0x8_f2f0]);
+        assert_eq!(
+            &words[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6],
+            &[0x2f_7e0, 0x7d_0100]
+        );
+        assert_eq!(words[sh::TEX], 24);
+
+        let mut gpu = Gpu::default();
+        for (offset, bytes) in [(44, &1024i16.to_be_bytes()[..]), (101, &[0x2a][..])] {
+            let mut bad = sections.clone();
+            bad[2][offset..offset + bytes.len()].copy_from_slice(bytes);
+            let layout = PictureLayout::parse(&resource(&bad)).unwrap();
+            assert!(matches!(
+                layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| {
+                    panic!("unsupported TEV stage reached the texture lookup")
+                }),
+                Err(Error::UnsupportedFeature { .. })
+            ));
+        }
+        assert!(gpu.take_output().new_textures.is_empty());
+        assert_eq!(gpu.textures.alloc_id(), 1);
+
+        sections[2][101] = 0xfa; // Ordinary modulation does not consume C1.
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        let materials = layout.resolve_materials(MATERIAL_RASTER, binding).unwrap();
+        assert_eq!(
+            &materials[0].shading.0[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6],
+            &[0, 0]
+        );
+    }
+
+    #[test]
+    fn textureless_picture_preserves_resource_contract() {
+        let mut sections = explicit_material_fixture();
+        let material = &mut sections[2];
+        material[76..80].copy_from_slice(&0x0384_1000u32.to_be_bytes());
+        material.drain(80..88);
+        material[88..104].copy_from_slice(&[
+            0xff, 4, 0xff, 0, 0xaf, 0x4c, 0, 1, 0x27, 0x75, 0, 1, 0, 0, 0, 0,
+        ]);
+        let size = material.len() as u32;
+        material[4..8].copy_from_slice(&size.to_be_bytes());
+        material[44..52].copy_from_slice(&[0xfc, 0, 3, 0xff, 1, 0, 0, 255]);
+        let picture = &mut sections[5];
+        picture[94] = 0; // Authored UV count.
+        picture.truncate(96);
+        picture[4..8].copy_from_slice(&96u32.to_be_bytes());
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        let mut gpu = Gpu::default();
+        let bound = layout
+            .resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| {
+                panic!("textureless material requires no TPL")
+            })
+            .unwrap();
+        assert!(gpu.take_output().new_textures.is_empty());
+        let material = bound.materials()[0];
+        let words = material.shading.0;
+        assert_eq!(words[sh::GENMODE], 1 << 4);
+        assert_eq!(words[sh::TREF], 0);
+        assert_eq!(
+            &words[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6],
+            &[0x0ff_400, 0x3ff_100]
+        );
+        assert_eq!(&words[sh::TEX..sh::TEX + 8], &[NO_TEXTURE; 8]);
+        let mut override_material = material;
+        override_material.shading.0[sh::TEX] = 24;
+        let mut output = Output::default();
+        assert_eq!(
+            layout.append_to(&mut output, EFB, EFB, &[override_material], 0.25),
+            Err(Error::MissingPictureUv(0))
+        );
+        assert!(output.cmds.is_empty());
+        bound.release(&mut gpu);
+        assert!(gpu.take_output().evicted.is_empty());
+        assert_eq!(gpu.textures.alloc_id(), 1);
+
+        sections[2][44..46].copy_from_slice(&(-1025i16).to_be_bytes());
+        assert!(matches!(
+            PictureLayout::parse(&resource(&sections)),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+    }
+
+    fn rgba_tpl() -> Vec<u8> {
+        let mut tpl = vec![0; 128];
+        tpl[..12].copy_from_slice(b"\0\x20\xaf\x30\0\0\0\x01\0\0\0\x0c");
+        tpl[12..16].copy_from_slice(&20u32.to_be_bytes());
+        tpl[20..24].copy_from_slice(&[0, 1, 0, 2]);
+        tpl[24..28].copy_from_slice(&6u32.to_be_bytes());
+        tpl[28..32].copy_from_slice(&64u32.to_be_bytes());
+        tpl[64..68].copy_from_slice(&[44, 11, 88, 55]);
+        tpl[96..100].copy_from_slice(&[22, 33, 66, 77]);
+        tpl
+    }
+
+    fn two_materials(second_texture: u8) -> Vec<Vec<u8>> {
+        let mut sections = explicit_material_fixture();
+        let recipe = &sections[2][16..];
+        let mut table = vec![0, 2, 0, 0];
+        table.extend(20u32.to_be_bytes());
+        table.extend((20 + recipe.len() as u32).to_be_bytes());
+        table.extend(recipe);
+        let second = table.len();
+        table.extend(recipe);
+        table[second + 65] = second_texture;
+        sections[2] = block(b"mat1", &table);
+        sections
+    }
+
+    fn indexed_tpl(format: u8, palette_format: u8, indices: &[u8], palette: &[u8]) -> Vec<u8> {
+        let mut tpl = vec![0; 128 + palette.len()];
+        tpl[..20].copy_from_slice(b"\0\x20\xaf\x30\0\0\0\x01\0\0\0\x0c\0\0\0\x14\0\0\0\x38");
+        tpl[20..32].copy_from_slice(&[0, 1, 0, 2, 0, 0, 0, format, 0, 0, 0, 96]);
+        tpl[56..58].copy_from_slice(&((palette.len() / 2) as u16).to_be_bytes());
+        tpl[63] = palette_format;
+        tpl[67] = 128;
+        tpl[96..128].fill(255); // indices in tile padding are outside the image
+        tpl[96..96 + indices.len()].copy_from_slice(indices);
+        tpl[128..128 + palette.len()].copy_from_slice(palette);
+        tpl
+    }
+
+    #[test]
+    fn indexed_tpl_resolves_visible_indices_and_palette_formats() {
+        let layout = PictureLayout::parse(&resource(&explicit_material_fixture())).unwrap();
+        for (tpl, expected) in [
+            (
+                indexed_tpl(8, 0, &[0x10], &[0xb0, 0x60, 0x20, 0x80]),
+                [0x80, 0x80, 0x80, 0x20, 0x60, 0x60, 0x60, 0xb0],
+            ),
+            (
+                indexed_tpl(9, 1, &[1, 0], &[0xf8, 0, 0x07, 0xe0]),
+                [0, 255, 0, 255, 255, 0, 0, 255],
+            ),
+            (
+                indexed_tpl(10, 2, &[0xc0, 1, 0x80, 0], &[0x80, 0x1f, 0x4f, 0]),
+                [255, 0, 0, 146, 0, 0, 255, 255],
+            ),
+        ] {
+            let mut gpu = Gpu::default();
+            let loaded = layout
+                .resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| Some(&tpl))
+                .unwrap();
+            let output = gpu.take_output();
+            let [upload] = output.new_textures.as_slice() else {
+                panic!("expected one indexed TPL upload");
+            };
+            assert_eq!(upload.levels, [expected.to_vec()]);
+            assert_eq!(loaded.materials()[0].shading.0[sh::TEX], upload.id);
+            loaded.release(&mut gpu);
+        }
+    }
+
+    #[test]
+    fn indexed_tpl_rejects_bad_palette_ranges_and_visible_indices() {
+        let layout = PictureLayout::parse(&resource(&two_materials(0))).unwrap();
+        let valid = indexed_tpl(8, 2, &[0x01], &[0x80, 0x1f, 0x4f, 0]);
+        let mut gpu = Gpu::default();
+        let mut bad = Vec::new();
+        bad.push((valid[..131].to_vec(), Error::MalformedTpl(0)));
+        for (at, byte) in [
+            (19, 0),    // missing palette
+            (19, 32),   // header overlap
+            (19, 120),  // palette header partly inside the image
+            (57, 0),    // zero entries
+            (57, 17),   // exceeds C4 index range
+            (67, 96),   // palette data overlaps the image
+            (67, 129),  // unaligned palette data
+            (96, 0x20), // visible high nibble outside the palette
+        ] {
+            let mut altered = valid.clone();
+            altered[at] = byte;
+            bad.push((altered, Error::MalformedTpl(0)));
+        }
+        for (at, byte) in [(58, 1), (63, 3)] {
+            let mut altered = valid.clone();
+            altered[at] = byte;
+            bad.push((altered, Error::UnsupportedTpl(0)));
+        }
+        for (altered, error) in bad {
+            let resolved = layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |slot, _| {
+                Some(if slot == 1 { &valid } else { &altered })
+            });
+            assert_eq!(resolved.err(), Some(error));
+        }
+        assert!(gpu.take_output().new_textures.is_empty());
+        assert_eq!(gpu.textures.alloc_id(), 1);
+    }
+
+    #[test]
+    fn indexed_tpl_validates_each_mip_before_allocating() {
+        let mut sections = explicit_material_fixture();
+        sections[2][82] = 4; // GX_NEAR_MIP_NEAR, clamp S
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        assert!(matches!(
+            layout.resolve_materials(MATERIAL_RASTER, |_, _| panic!("mip metadata is required")),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+
+        let mut tpl = indexed_tpl(8, 1, &[0], &[0xf8, 0x00, 0x07, 0xe0]);
+        tpl.resize(164, 0);
+        tpl[20..24].copy_from_slice(&[0, 8, 0, 8]);
+        tpl[54] = 1;
+        tpl[67] = 160;
+        tpl[96..128].fill(0);
+        tpl[128..160].fill(0x11);
+        tpl[160..164].copy_from_slice(&[0xf8, 0, 0x07, 0xe0]);
+
+        let mut gpu = Gpu::default();
+        let mut invalid_index = tpl.clone();
+        invalid_index[128] = 0x21;
+        let mut overlaps_mip = tpl.clone();
+        overlaps_mip[67] = 128;
+        let mut truncated_mip = tpl.clone();
+        truncated_mip.truncate(159);
+        for invalid in [&invalid_index, &overlaps_mip, &truncated_mip] {
+            let result =
+                layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| Some(invalid));
+            assert_eq!(result.err(), Some(Error::MalformedTpl(1)));
+        }
+        let mut base_only = tpl.clone();
+        base_only[54] = 0;
+        assert!(matches!(
+            layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| Some(&base_only)),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+        assert!(gpu.take_output().new_textures.is_empty());
+
+        let materials = layout
+            .resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| Some(&tpl))
+            .unwrap();
+        let output = gpu.take_output();
+        let [upload] = output.new_textures.as_slice() else {
+            panic!("expected one indexed mip chain");
+        };
+        assert_eq!(upload.id, 1);
+        assert_eq!(
+            upload.levels,
+            [[255, 0, 0, 255].repeat(64), [0, 255, 0, 255].repeat(16)]
+        );
+        assert_eq!(materials.materials()[0].shading.0[sh::SAMPLER], 0x10_0128);
+    }
+
+    #[test]
+    fn tpl_materials_share_upload_and_release_on_the_same_gpu() {
+        let layout = PictureLayout::parse(&resource(&two_materials(1))).unwrap();
+        let mut gpu = Gpu::default();
+        let fifo_id = gpu.textures.alloc_id();
+        let tpl = rgba_tpl();
+        let mut calls = 0;
+        let loaded = layout
+            .resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |slot, name| {
+                assert_eq!((slot, name), (1, b"paper.tpl".as_slice()));
+                calls += 1;
+                Some(&tpl)
+            })
+            .unwrap();
+        assert_eq!(calls, 1);
+        let state = gpu.take_output();
+        let [upload] = state.new_textures.as_slice() else {
+            panic!("expected one registered texture");
+        };
+        assert_eq!(
+            (upload.id, upload.width, upload.height),
+            (fifo_id + 1, 2, 1)
+        );
+        assert_eq!(upload.levels, [vec![11, 22, 33, 44, 55, 66, 77, 88]]);
+        assert!(upload.replacement.is_none());
+        assert_eq!(loaded.materials().len(), 2);
+        for material in loaded.materials() {
+            assert_eq!(material.shading.0[sh::TEX], upload.id);
+        }
+        assert_eq!(gpu.textures.alloc_id(), upload.id + 1);
+        assert!(gpu.take_output().new_textures.is_empty());
+        loaded.release(&mut gpu);
+        assert_eq!(gpu.take_output().evicted, [upload.id]);
+        let pending = layout
+            .resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| Some(&tpl))
+            .unwrap();
+        let pending_id = pending.materials()[0].shading.0[sh::TEX];
+        pending.release(&mut gpu);
+        let cancelled = gpu.take_output();
+        assert!(cancelled.new_textures.is_empty());
+        assert_eq!(cancelled.evicted, [pending_id]);
+    }
+
+    #[test]
+    fn malformed_tpl_leaves_registration_unchanged() {
+        let layout = PictureLayout::parse(&resource(&two_materials(0))).unwrap();
+        let valid = rgba_tpl();
+        let mut gpu = Gpu::default();
+        for truncated in [0, 11, 19, 55, 127] {
+            let rejected = layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |slot, _| {
+                Some(if slot == 1 {
+                    &valid
+                } else {
+                    &valid[..truncated]
+                })
+            });
+            assert_eq!(rejected.err(), Some(Error::MalformedTpl(0)));
+            assert!(gpu.take_output().new_textures.is_empty());
+        }
+        for (at, byte) in [(7, 2), (19, 1), (27, 7), (54, 2), (55, 1)] {
+            let mut bad = valid.clone();
+            bad[at] = byte;
+            assert_eq!(
+                layout
+                    .resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| Some(&bad))
+                    .err(),
+                Some(Error::UnsupportedTpl(1))
+            );
+        }
+        for (at, byte) in [(15, 12), (31, 32), (31, 65), (20, 0xff)] {
+            let mut bad = valid.clone();
+            bad[at] = byte;
+            assert_eq!(
+                layout
+                    .resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, _| Some(&bad))
+                    .err(),
+                Some(Error::MalformedTpl(1))
+            );
+        }
+        assert_eq!(
+            layout
+                .resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |slot, _| {
+                    (slot == 1).then_some(valid.as_slice())
+                })
+                .err(),
+            Some(Error::MissingTexture(0))
+        );
+        assert!(gpu.take_output().new_textures.is_empty());
+        assert_eq!(gpu.textures.alloc_id(), 1);
+    }
+
+    #[test]
+    fn material_resolution_rejects_unsupported_packet_and_unbound_texture() {
+        let resolve_error = |sections: &[Vec<u8>]| {
+            PictureLayout::parse(&resource(sections))
+                .unwrap()
+                .resolve_materials(MATERIAL_RASTER, |_, _| None)
+                .err()
+                .unwrap()
+        };
+        let sections = explicit_material_fixture();
+        assert_eq!(resolve_error(&sections), Error::MissingTexture(1));
+        let layout = PictureLayout::parse(&resource(&sections)).unwrap();
+        for (id, width, height) in [(NO_TEXTURE, 8, 8), (24, 0, 8), (24, 8, 1025)] {
+            assert!(matches!(
+                layout.resolve_materials(MATERIAL_RASTER, |_, _| {
+                    Some(TextureBinding { id, width, height })
+                }),
+                Err(Error::InvalidTextureBinding(1))
+            ));
+        }
+        for (offset, mask) in [
+            (79, 1),
+            (82, 0x20),
+            (83, 1),
+            (84, 1),
+            (88, 3), // Reserved color source 2.
+            (96, 1),
+            (99, 1),    // ninth texture map bit
+            (99, 0x20), // reserved stage-order bit
+            (112, 8),
+            (112, 0x80),
+            (113, 4),
+            (116, 3), // logic mode
+            (116, 0x80),
+            (117, 8),
+            (118, 8),
+        ] {
+            let mut bad = sections.clone();
+            bad[2][offset] ^= mask;
+            assert!(
+                matches!(resolve_error(&bad), Error::UnsupportedFeature { .. }),
+                "changed byte {offset}"
+            );
+        }
+        let mut bad = sections.clone();
+        bad[2][119] = 16;
+        assert!(matches!(
+            resolve_error(&bad),
+            Error::UnsupportedFeature { .. }
+        ));
+        let mut bad = sections.clone();
+        bad[2][81] = 2;
+        assert!(matches!(
+            resolve_error(&bad),
+            Error::InvalidTextureIndex { index: 2, .. }
+        ));
+        let mut bad = sections;
+        bad[2].truncate(116);
+        bad[2][4..8].copy_from_slice(&116u32.to_be_bytes());
+        assert!(matches!(
+            resolve_error(&bad),
+            Error::MalformedSection { .. }
+        ));
+        assert!(matches!(
+            resolve_error(&fixture()),
+            Error::UnsupportedFeature { .. }
+        ));
+    }
+
+    #[test]
+    fn missing_material_leaves_the_output_untouched() {
+        let layout = PictureLayout::parse(&resource(&fixture())).unwrap();
+        let mut output = Output::default();
+        let before = output.digest();
+        assert_eq!(
+            layout.append_to(&mut output, EFB, EFB, &[], 0.5),
+            Err(Error::MissingMaterial(0))
+        );
+        assert_eq!(output.digest(), before);
+        assert_eq!(output.draw_ops, 0);
+    }
+}

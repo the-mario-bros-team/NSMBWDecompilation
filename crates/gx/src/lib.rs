@@ -7,7 +7,15 @@
 //! what frame interpolation needs to place its vertices again with
 //! interpolated matrices (`interp`).
 
+pub mod affine;
 mod back;
+pub mod brres;
+pub mod host_draw;
+pub mod host_layout;
+pub mod host_mdl;
+pub mod host_mesh;
+pub mod host_rlyt;
+pub mod u8_archive;
 pub mod capture;
 pub mod pull;
 pub mod dff;
@@ -111,6 +119,8 @@ pub const FLAG_CLEAR: u32 = 1;
 /// Depth comes from the z-freeze plane.
 pub const FLAG_ZFREEZE: u32 = 2;
 
+pub(crate) const BOTH_FIELDS: u8 = 3;
+
 pub const NO_TEXTURE: u32 = u32::MAX;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -138,7 +148,7 @@ pub struct Rect {
     pub h: u32,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 pub struct Draw {
     /// Index range in [`Output::indices`] (triangle list).
     pub first: u32,
@@ -152,6 +162,36 @@ pub struct Draw {
     /// [`Output::vertices`]. Only for a renderer that asked for them
     /// ([`Gpu::gpu_vertices`]).
     pub pulled: bool,
+    /// A single native scanline from field masking. It can round to zero
+    /// host rows when the renderer shrinks the EFB.
+    pub field_row: bool,
+}
+
+impl Draw {
+    pub fn scissor_empty_at_scale(self, scale_y: f32) -> bool {
+        let rect = self.scissor;
+        rect.w == 0 || rect.h == 0
+            || self.field_row
+                && (rect.y as f32 * scale_y).round()
+                    == (rect.y.saturating_add(rect.h) as f32 * scale_y).round()
+    }
+}
+
+impl std::fmt::Debug for Draw {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut draw = f.debug_struct("Draw");
+        draw.field("first", &self.first)
+            .field("count", &self.count)
+            .field("shading", &self.shading)
+            .field("raster", &self.raster)
+            .field("scissor", &self.scissor)
+            .field("pulled", &self.pulled);
+        // Output::digest uses this representation. Keep ordinary draw hashes.
+        if self.field_row {
+            draw.field("field_row", &self.field_row);
+        }
+        draw.finish()
+    }
 }
 
 /// EFB clear (after a copy, or a CPU poke of one pixel).
@@ -167,7 +207,7 @@ pub struct Clear {
 }
 
 /// An EFB-to-texture copy.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 pub struct CopyTex {
     pub src: Rect,
     /// Texture id the renderer keeps the copy as.
@@ -178,7 +218,7 @@ pub struct CopyTex {
     pub half: bool,
     /// Copy format (0 R4 .. 12 GB8, see `texture::copy_texture_format`).
     pub format: u32,
-    /// Convert colour to intensity (Y) for the I/IA formats.
+    /// BP intensity enable, used for luma and YUVA8 conversion.
     pub intensity: bool,
     /// The source is the depth buffer (pixel format Z24).
     pub depth: bool,
@@ -194,6 +234,63 @@ pub struct CopyTex {
     /// copy's own (BP 0x4D), else 0: the copy patches part of a wider
     /// texture ([`texture::copy_rows`]).
     pub stride: u32,
+    /// Native RGB8 or Z24 copy filtering, gamma, or integer color conversion.
+    pub filter: Option<CopyFilter>,
+}
+
+/// Combined row weights for the copy filter, in units of 1/64, and copy gamma.
+#[derive(Clone, Copy)]
+pub struct CopyFilter {
+    pub above: u8,
+    pub center: u8,
+    pub below: u8,
+    /// BP 0x52 bits 0 and 1, which clamp at the source rectangle's top
+    /// and bottom respectively.
+    pub clamp: u8,
+    /// Normalized BP 0x52 gamma mode: 0 = 1.0, 1 = 1.7, 2 = 2.2.
+    pub gamma: u8,
+}
+
+impl std::fmt::Debug for CopyFilter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut filter = f.debug_struct("CopyFilter");
+        filter
+            .field("above", &self.above)
+            .field("below", &self.below)
+            .field("clamp", &self.clamp);
+        // Existing command digests imply the center weight for normalized filters.
+        if u16::from(self.above) + u16::from(self.center) + u16::from(self.below) != 64 {
+            filter.field("center", &self.center);
+        }
+        if self.gamma != 0 {
+            filter.field("gamma", &self.gamma);
+        }
+        filter.finish()
+    }
+}
+
+impl std::fmt::Debug for CopyTex {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut copy = f.debug_struct("CopyTex");
+        copy.field("src", &self.src)
+            .field("id", &self.id)
+            .field("w", &self.w)
+            .field("h", &self.h)
+            .field("half", &self.half)
+            .field("format", &self.format)
+            .field("intensity", &self.intensity)
+            .field("depth", &self.depth)
+            .field("efb_alpha", &self.efb_alpha)
+            .field("addr", &self.addr)
+            .field("tex_format", &self.tex_format)
+            .field("ram_hash", &self.ram_hash)
+            .field("stride", &self.stride);
+        // Output::digest uses this representation. Preserve ordinary copies.
+        if let Some(filter) = self.filter {
+            copy.field("filter", &filter);
+        }
+        copy.finish()
+    }
 }
 
 /// An EFB copy (texture `copy`) drawn into part of texture `target` at
@@ -412,6 +509,9 @@ pub struct Output {
     pub cmds: Vec<Cmd>,
     pub new_textures: Vec<texture::NewTexture>,
     pub evicted: Vec<u32>,
+    /// Live host uploads referenced by this field.
+    #[doc(hidden)]
+    pub host_texture_uses: Vec<texture::HostTextureUse>,
     /// The world draws, while a game camera is set ([`Gpu::set_world`]).
     pub world: World,
     /// Each player's window, as last set ([`Gpu::set_views`]).
@@ -490,6 +590,48 @@ pub enum Event {
     Token(u16),
 }
 
+/// A complete display-list call observed by the inline decoder or FIFO scanner.
+pub struct DisplayListCall<'a> {
+    /// Raw FIFO offset immediately after the top-level command's last byte.
+    /// For a skipped nested call, this identifies its parent.
+    pub fifo_end: u64,
+    /// Guest address encoded in the call command.
+    pub addr: u32,
+    /// Byte length encoded in the call command.
+    pub size: u32,
+    pub payload: DisplayListPayload<'a>,
+}
+
+/// The decoder's disposition of a complete display-list call.
+pub enum DisplayListPayload<'a> {
+    /// The exact requested RAM span as read by the decoder, including padding.
+    Read(&'a [u8]),
+    /// The requested span was outside mapped RAM.
+    Unavailable,
+    /// A call inside a display list is skipped without reading its target.
+    NestedSkipped {
+        /// Byte offset of the nested call's opcode within its parent's payload.
+        list_offset: usize,
+    },
+}
+
+/// RAM reads resolved synchronously by either FIFO decoder.
+pub enum FifoMemoryRead<'a> {
+    DisplayList {
+        addr: u32,
+        size: u32,
+        payload: DisplayListPayload<'a>,
+    },
+    IndexedXfWord {
+        op: u8,
+        addr: u32,
+        xf: u32,
+        /// The opcode offset within the enclosing display list, when present.
+        list_offset: Option<usize>,
+        data: Option<&'a [u8]>,
+    },
+}
+
 #[derive(Default, Debug, Clone)]
 pub struct Stats {
     pub draws: u64,
@@ -509,6 +651,10 @@ pub struct Gpu {
     pending: Vec<u8>,
     bp: [u32; 256],
     bp_mask: u32,
+    /// Effective coefficient bits written to BP 0x53 and 0x54.
+    copy_filter_written: [u32; 2],
+    /// Effective BP 0x44 write enables. Older snapshots rendered both fields.
+    field_mask: u8,
     cp: Cp,
     /// Per VAT, its vertex layout, valid until the next CP load.
     layouts: [Option<Layout>; 8],
@@ -555,6 +701,8 @@ impl Default for Gpu {
             pending: Vec::new(),
             bp: [0; 256],
             bp_mask: 0xFF_FFFF,
+            copy_filter_written: [0; 2],
+            field_mask: BOTH_FIELDS,
             cp: Cp::default(),
             layouts: [None; 8],
             xf: xf::Xf::default(),
@@ -576,6 +724,8 @@ impl Default for Gpu {
         }
     }
 }
+
+const COPY_FILTER_COEFFICIENT_MASKS: [u32; 2] = [0xFF_FFFF, 0x03_FFFF];
 
 fn be32(b: &[u8]) -> u32 {
     u32::from_be_bytes(b[..4].try_into().unwrap())
@@ -618,6 +768,8 @@ impl Gpu {
         // The next field's pull buffer starts empty.
         self.pulling.reset();
         let mut out = self.sink.take_output(self.records_next);
+        self.textures
+            .finish_host_textures(&mut out.host_texture_uses);
         out.new_textures = std::mem::take(&mut self.textures.new);
         out.evicted = std::mem::take(&mut self.textures.evicted);
         out.hashed = std::mem::take(&mut self.textures.hashed_bytes);
@@ -627,7 +779,8 @@ impl Gpu {
 
     /// Hands back an [`Output`] the renderer is done with: its buffers are
     /// reused (with their capacity) for a later field.
-    pub fn recycle(&mut self, old: Output) {
+    pub fn recycle(&mut self, mut old: Output) {
+        old.host_texture_uses.clear();
         self.sink.recycle(old);
     }
 
@@ -654,14 +807,24 @@ impl Gpu {
 
     /// Consumes bytes the GP reads from its FIFO; PE events go to `events`.
     pub fn feed(&mut self, bytes: &[u8], mem: &dyn Ram, events: &mut Vec<Event>) {
+        self.feed_observed(bytes, mem, events, |_, _| {});
+    }
+
+    fn feed_observed(
+        &mut self,
+        bytes: &[u8],
+        mem: &dyn Ram,
+        events: &mut Vec<Event>,
+        mut observe: impl FnMut(usize, FifoMemoryRead<'_>),
+    ) {
         // Without allocating or copying `bytes` (as `Scanner::feed`).
         let mut buf = std::mem::take(&mut self.pending);
         if buf.is_empty() {
-            let at = self.run(bytes, mem, events, false);
+            let at = self.run(bytes, mem, events, None, &mut observe);
             buf.extend_from_slice(&bytes[at.min(bytes.len())..]);
         } else {
             buf.extend_from_slice(bytes);
-            let at = self.run(&buf, mem, events, false);
+            let at = self.run(&buf, mem, events, None, &mut observe);
             buf.drain(..at.min(buf.len()));
         }
         self.pending = buf;
@@ -671,13 +834,49 @@ impl Gpu {
         }
     }
 
-    /// Saves or loads the registers (BP, CP, XF, TEV colours, TMEM) and any
-    /// incomplete command. Loading also resends XF to the transform half and
+    /// Saves or loads the registers, field enables, copy filter writes, and any incomplete command.
+    /// Loading also resends XF to the transform half and
     /// forgets texture lookups, since RAM changed under them. Textures and
     /// EFB copies are host-side and come back as the game draws.
     pub fn snap_regs(&mut self, s: &mut guest_mem::snap::Snap) {
-        s.tag(b"GXR ");
+        let mut version = if self.copy_filter_written != [0; 2] {
+            *b"GXR3"
+        } else if self.field_mask == BOTH_FIELDS {
+            *b"GXR "
+        } else {
+            *b"GXR2"
+        };
+        s.bytes(&mut version);
+        let (saved_field_mask, saved_filter_writes) = match &version {
+            b"GXR " => (false, false),
+            b"GXR2" => (true, false),
+            b"GXR3" => (true, true),
+            _ => {
+                s.fail();
+                return;
+            }
+        };
         guest_mem::snap!(s; self.pending, self.bp, self.bp_mask, self.cp, self.xf.mem, self.xf.regs, self.tev_color, self.tev_konst, self.tmem);
+        if saved_field_mask {
+            guest_mem::snap!(s; self.field_mask);
+            if self.field_mask > BOTH_FIELDS {
+                s.fail();
+                self.field_mask = BOTH_FIELDS;
+            }
+        } else {
+            self.field_mask = BOTH_FIELDS;
+        }
+        if saved_filter_writes {
+            guest_mem::snap!(s; self.copy_filter_written);
+            if self.copy_filter_written[0] > COPY_FILTER_COEFFICIENT_MASKS[0]
+                || self.copy_filter_written[1] > COPY_FILTER_COEFFICIENT_MASKS[1]
+            {
+                s.fail();
+                self.copy_filter_written = [0; 2];
+            }
+        } else {
+            self.copy_filter_written = [0; 2];
+        }
         if s.loading() {
             self.layouts = [None; 8];
             self.xf.setup_gen += 1;
@@ -767,9 +966,16 @@ impl Gpu {
         self.last_shading = None;
     }
 
-    /// Runs whole commands in `buf`; returns the bytes consumed. Display
-    /// lists (`in_list`) cannot call further lists.
-    fn run(&mut self, buf: &[u8], mem: &dyn Ram, events: &mut Vec<Event>, in_list: bool) -> usize {
+    /// Runs whole commands in `buf`; returns the bytes consumed. When reading
+    /// a list, `parent_end` is the end of its call in the enclosing FIFO buffer.
+    fn run(
+        &mut self,
+        buf: &[u8],
+        mem: &dyn Ram,
+        events: &mut Vec<Event>,
+        parent_end: Option<usize>,
+        observe: &mut impl FnMut(usize, FifoMemoryRead<'_>),
+    ) -> usize {
         let mut at = 0;
         while at < buf.len() {
             let rest = &buf[at..];
@@ -820,17 +1026,57 @@ impl Gpu {
                     let (index, size, addr) = (v >> 16, ((v >> 12) & 0xF) + 1, v & 0xFFF);
                     let src = self.cp.array_base[array].wrapping_add(index * self.cp.array_stride[array]);
                     for i in 0..size {
-                        if let Some(w) = mem.ram(src + 4 * i, 4) {
-                            self.xf_write(addr + i, be32(w));
+                        let word_addr = src.wrapping_add(4 * i);
+                        let xf = addr + i;
+                        let data = mem.ram(word_addr, 4);
+                        observe(
+                            parent_end.unwrap_or(at + need),
+                            FifoMemoryRead::IndexedXfWord {
+                                op,
+                                addr: word_addr,
+                                xf,
+                                list_offset: parent_end.map(|_| at),
+                                data,
+                            },
+                        );
+                        if let Some(w) = data {
+                            self.xf_write(xf, be32(w));
                         }
                     }
                 }
-                0x40 if !in_list => {
-                    let (addr, size) = (be32(&rest[1..]), be32(&rest[5..]) as usize);
-                    if let Some(list) = mem.ram(addr, size) {
+                0x40 => {
+                    let (addr, size) = (be32(&rest[1..]), be32(&rest[5..]));
+                    let end = at + need;
+                    if let Some(parent_end) = parent_end {
+                        observe(
+                            parent_end,
+                            FifoMemoryRead::DisplayList {
+                                addr,
+                                size,
+                                payload: DisplayListPayload::NestedSkipped { list_offset: at },
+                            },
+                        );
+                    } else if let Some(list) = mem.ram(addr, size as usize) {
                         let list = list.to_vec();
+                        observe(
+                            end,
+                            FifoMemoryRead::DisplayList {
+                                addr,
+                                size,
+                                payload: DisplayListPayload::Read(&list),
+                            },
+                        );
                         self.stats.display_lists += 1;
-                        self.run(&list, mem, events, true);
+                        self.run(&list, mem, events, Some(end), observe);
+                    } else {
+                        observe(
+                            end,
+                            FifoMemoryRead::DisplayList {
+                                addr,
+                                size,
+                                payload: DisplayListPayload::Unavailable,
+                            },
+                        );
                     }
                 }
                 0x61 => self.bp_write(be32(&rest[1..]), mem, events),
@@ -848,8 +1094,13 @@ impl Gpu {
     fn bp_write(&mut self, v: u32, mem: &dyn Ram, events: &mut Vec<Event>) {
         let reg = (v >> 24) as usize;
         let mut val = v & 0xFF_FFFF;
+        let mask = self.bp_mask;
+        if reg == 0x44 {
+            let written = mask as u8 & BOTH_FIELDS;
+            self.field_mask = (self.field_mask & !written) | (val as u8 & written);
+        }
         if reg != 0xFE {
-            val = (self.bp[reg] & !self.bp_mask) | (val & self.bp_mask);
+            val = (self.bp[reg] & !mask) | (val & mask);
             self.bp_mask = 0xFF_FFFF;
         }
         // A new value in any register: the next draw builds its shading
@@ -864,6 +1115,10 @@ impl Gpu {
             0x47 => events.push(Event::TokenInt(val as u16)),
             0x48 => events.push(Event::Token(val as u16)),
             0x52 => self.efb_copy(val, mem),
+            0x53 | 0x54 => {
+                let i = reg - 0x53;
+                self.copy_filter_written[i] |= mask & COPY_FILTER_COEFFICIENT_MASKS[i];
+            }
             0x63 if val != 0 => self.tmem_preload(val, mem),
             0x65 => {
                 // Load a palette from RAM into TMEM.
@@ -932,6 +1187,57 @@ impl Gpu {
         self.bp[0x43] & 7 == 1
     }
 
+    fn native_copy_filter(&self, src: Rect, ctl: u32, format: u32) -> Option<CopyFilter> {
+        const MULTISAMPLE: u32 = 1 << 9;
+        const HALF_SIZE: u32 = 1 << 9;
+        const INTENSITY: u32 = 1 << 15;
+        const CONVERT: u32 = 1 << 16;
+        const CONVERSION_BITS: u32 = INTENSITY | CONVERT;
+        let converts_to_y = matches!(format, 0..=3 | 6) && ctl & CONVERSION_BITS == CONVERSION_BITS;
+        let supported = match (self.bp[0x43] & 7, format) {
+            (0, 0..=3) => converts_to_y, // I4, I8, IA4, IA8
+            (0, 6) => ctl & INTENSITY == 0 || converts_to_y, // RGBA8 or YUVA8
+            (0, 4) | (3, 6) => ctl & INTENSITY == 0, // RGB565, Z24X8
+            (0, 5) => ctl & CONVERSION_BITS == CONVERT, // Opaque RGB5A3
+            (0, 8..=12) => ctl & CONVERSION_BITS == CONVERT, // R8, G8, B8, RG8, GB8
+            (3, 0 | 9 | 10 | 12) => ctl & CONVERSION_BITS == CONVERT, // Z4, Z8M, Z8L, Z16L
+            _ => false,
+        };
+        if !supported || self.bp[0] & MULTISAMPLE != 0 || ctl & HALF_SIZE != 0 {
+            return None;
+        }
+        let (first, second) = (self.bp[0x53], self.bp[0x54]);
+        let tap = |word: u32, field: u32| (word >> (6 * field)) & 63u32;
+        let above = tap(first, 0) + tap(first, 1);
+        let center = tap(first, 2) + tap(first, 3) + tap(second, 0);
+        let below = tap(second, 1) + tap(second, 2);
+        let total = above + center + below;
+        // The reserved mode 3 behaves like mode 2 (gamma 2.2).
+        let gamma = ((ctl >> 7) & 3).min(2) as u8;
+        // Default and older checkpoint states may have zero weights with no write history.
+        if (total == 0 && self.copy_filter_written != COPY_FILTER_COEFFICIENT_MASKS)
+            || (!converts_to_y && gamma == 0 && center == 64 && above == 0 && below == 0)
+        {
+            return None;
+        }
+        let clamp = (ctl & 3) as u8;
+        let bottom = src.y + src.h;
+        if src.x + src.w > EFB_WIDTH as u32
+            || bottom > EFB_HEIGHT as u32
+            || (above != 0 && src.y == 0 && clamp & 1 == 0)
+            || (below != 0 && bottom == EFB_HEIGHT as u32 && clamp & 2 == 0)
+        {
+            return None;
+        }
+        Some(CopyFilter {
+            above: above as u8,
+            center: center as u8,
+            below: below as u8,
+            clamp,
+            gamma,
+        })
+    }
+
     fn efb_copy(&mut self, ctl: u32, mem: &dyn Ram) {
         let src = Self::rect(self.bp[0x49], self.bp[0x4A]);
         let addr = (self.bp[0x4B] & 0xFF_FFFF) << 5;
@@ -980,6 +1286,7 @@ impl Gpu {
                 tex_format,
                 ram_hash,
                 stride,
+                filter: self.native_copy_filter(src, ctl, format),
             })));
             if stride != 0 && self.patches {
                 for (target, x, y) in self.textures.patch_targets(addr, tex_format, w, h, stride) {
@@ -1252,7 +1559,7 @@ impl Gpu {
             efb_alpha: self.efb_alpha(),
         };
         let scissor = self.scissor();
-        self.batch.ops.push(Op::Draw(DrawOp { op, first, n, has_color, screen, shading, raster, scissor, line_point: self.bp[0x22], same_matrices: !layout.has_matrix_indices(), pulled }));
+        self.batch.ops.push(Op::Draw(DrawOp { op, first, n, has_color, screen, shading, raster, scissor, field_mask: self.field_mask, line_point: self.bp[0x22], same_matrices: !layout.has_matrix_indices(), pulled }));
     }
 
     /// A draw of `n` vertices at `data` for the renderer to decode and
@@ -1322,6 +1629,34 @@ pub(crate) fn point_quad(out: &mut Vec<Vertex>, p: Vertex, size: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn copy_filter_preserves_normalized_command_digest_input() {
+        let normalized = CopyFilter {
+            above: 16,
+            center: 32,
+            below: 16,
+            clamp: 3,
+            gamma: 0,
+        };
+        assert_eq!(
+            format!("{normalized:?}"),
+            "CopyFilter { above: 16, below: 16, clamp: 3 }"
+        );
+        let amplified = CopyFilter {
+            center: 64,
+            ..normalized
+        };
+        assert_eq!(
+            format!("{amplified:?}"),
+            "CopyFilter { above: 16, below: 16, clamp: 3, center: 64 }"
+        );
+        let corrected = CopyFilter { gamma: 1, ..normalized };
+        assert_eq!(
+            format!("{corrected:?}"),
+            "CopyFilter { above: 16, below: 16, clamp: 3, gamma: 1 }"
+        );
+    }
 
     #[test]
     fn world_window_matches_projecting_through_it() {
@@ -1410,6 +1745,106 @@ mod tests {
     }
 
     #[test]
+    fn field_mask_register_snapshots_preserve_legacy_rendering() {
+        use guest_mem::snap::Snap;
+
+        let mut legacy = Gpu::default();
+        // Legacy checkpoints could contain the raw word without applying it.
+        legacy.bp[0x44] = 1;
+        let mut save = Snap::saver();
+        legacy.snap_regs(&mut save);
+        let bytes = save.into_bytes();
+        assert_eq!(&bytes[..4], b"GXR ");
+
+        let mut gpu = Gpu::default();
+        let mem = Mem::new(Box::new(guest_mem::NullMmio));
+        gpu.feed(&bp(0x4400_0000), &mem, &mut Vec::new());
+        assert_eq!(gpu.field_mask, 0);
+        let mut load = Snap::loader(bytes);
+        gpu.snap_regs(&mut load);
+        load.finish().unwrap();
+        assert_eq!(gpu.field_mask, BOTH_FIELDS);
+        assert_eq!(gpu.bp[0x44], 1);
+
+        gpu.feed(&bp(0xfe00_0001), &mem, &mut Vec::new());
+        gpu.feed(&bp(0x4400_0000), &mem, &mut Vec::new());
+        assert_eq!(gpu.field_mask, 2);
+        let mut save = Snap::saver();
+        gpu.snap_regs(&mut save);
+        let bytes = save.into_bytes();
+        assert_eq!(&bytes[..4], b"GXR2");
+        let mut load = Snap::loader(bytes);
+        legacy.snap_regs(&mut load);
+        load.finish().unwrap();
+        assert_eq!(legacy.field_mask, 2);
+    }
+
+    #[test]
+    fn explicit_zero_copy_filter_survives_bp_masks_and_checkpoints() {
+        use guest_mem::snap::Snap;
+
+        let mem = Mem::new(Box::new(guest_mem::NullMmio));
+        let mut gpu = Gpu::default();
+        let feed = |gpu: &mut Gpu, words: &[u32]| {
+            let fifo: Vec<_> = words.iter().flat_map(|&word| bp(word)).collect();
+            gpu.feed(&fifo, &mem, &mut Vec::new());
+        };
+        let copy = |gpu: &mut Gpu| {
+            feed(gpu, &[0x4900_0000, 0x4a00_0c03, 0x4b00_0100, 0x4d00_0002, 0x5200_0063]);
+            let out = gpu.take_output();
+            let [Cmd::CopyTex(copy)] = out.cmds.as_slice() else {
+                panic!("expected one RGBA8 copy");
+            };
+            copy.filter
+        };
+        let save = |gpu: &mut Gpu| {
+            let mut snap = Snap::saver();
+            gpu.snap_regs(&mut snap);
+            snap.into_bytes()
+        };
+        let restore = |gpu: &mut Gpu, bytes| {
+            let mut snap = Snap::loader(bytes);
+            gpu.snap_regs(&mut snap);
+            snap.finish().unwrap();
+        };
+
+        let legacy = save(&mut gpu);
+        assert!(copy(&mut gpu).is_none());
+        feed(&mut gpu, &[0x5300_0000, 0xfefc_0000, 0x54fc_0000]); // Reserved bits only in 0x54.
+        assert!(copy(&mut gpu).is_none());
+        feed(&mut gpu, &[0xfe03_0000, 0x5400_0000]); // Two of eighteen coefficient bits.
+        assert!(copy(&mut gpu).is_none());
+        feed(&mut gpu, &[0xfe00_ffff]); // Other coefficient bits and the next write cross restore.
+        let partial = save(&mut gpu);
+        let mut loaded = Gpu::default();
+        restore(&mut loaded, partial.clone());
+        feed(&mut loaded, &[0x5400_0000]);
+        let zero = copy(&mut loaded).expect("every coefficient bit was explicitly zeroed");
+        assert_eq!((zero.above, zero.center, zero.below), (0, 0, 0));
+        assert_eq!(&partial[..4], b"GXR3");
+
+        feed(&mut loaded, &[0x4400_0001]);
+        let complete = save(&mut loaded);
+        assert_eq!(&complete[..4], b"GXR3");
+        restore(&mut gpu, complete);
+        assert_eq!(gpu.field_mask, 1);
+        assert!(copy(&mut gpu).is_some());
+
+        let mut legacy_field = Gpu::default();
+        feed(&mut legacy_field, &[0x4400_0002]);
+        let legacy_field = save(&mut legacy_field);
+        assert_eq!(&legacy_field[..4], b"GXR2");
+        restore(&mut gpu, legacy_field);
+        assert_eq!(gpu.field_mask, 2);
+        assert!(copy(&mut gpu).is_none());
+
+        assert_eq!(&legacy[..4], b"GXR ");
+        restore(&mut loaded, legacy);
+        assert_eq!(loaded.field_mask, BOTH_FIELDS);
+        assert!(copy(&mut loaded).is_none());
+    }
+
+    #[test]
     fn copy_format_is_unscrambled() {
         let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
         mem.write_u32(0x8000_0000, 0).unwrap();
@@ -1425,6 +1860,37 @@ mod tests {
         let out = g.take_output();
         let Cmd::CopyTex(c) = out.cmds[0] else { panic!("expected a texture copy") };
         assert_eq!((c.format, c.tex_format, c.addr), (8, texture::I8, 0x2000));
+    }
+
+    #[test]
+    fn texture_copy_filters_require_rgb8_and_canonical_conversion_bits() {
+        let mem = Mem::new(Box::new(guest_mem::NullMmio));
+        let mut gpu = Gpu::default();
+        let mut stream = Vec::new();
+        stream.extend(bp(0x4900_0000));
+        stream.extend(bp(0x4a00_0c07)); // 8x4
+        stream.extend(bp(0x4b00_0100));
+        stream.extend(bp(0x4d00_0001));
+        stream.extend(bp(0x5300_0010 | (32 << 12)));
+        stream.extend(bp(0x5400_0000 | (16 << 6)));
+        let mut expected = Vec::new();
+        for pixel_format in [0, 1, 2] {
+            stream.extend(bp(0x4300_0000 | pixel_format));
+            for (format, required) in [(0, 3), (1, 3), (2, 3), (3, 3), (5, 2), (8, 2)] {
+                let control = 0x5200_0003 | ((format & 7) << 4) | (format & 8);
+                for flags in 0..4 {
+                    stream.extend(bp(control | (flags << 15)));
+                    expected.push((format, pixel_format == 0 && flags == required));
+                }
+            }
+        }
+        gpu.feed(&stream, &mem, &mut Vec::new());
+        let out = gpu.take_output();
+        let actual: Vec<_> = out.cmds.iter().map(|cmd| {
+            let Cmd::CopyTex(copy) = cmd else { panic!("expected a texture copy") };
+            (copy.format, copy.filter.is_some())
+        }).collect();
+        assert_eq!(actual, expected);
     }
 
     #[test]
