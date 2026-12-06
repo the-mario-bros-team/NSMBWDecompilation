@@ -10,6 +10,8 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, ErrorKind, Read};
 use std::path::{Component, Path, PathBuf};
 
+use crate::nand::Identity;
+
 const LEGACY_VERSION: &[u8] = b"NA01";
 const VERSION: &[u8] = b"NA02";
 // More than the Wii's inode capacity even with long keys.
@@ -27,6 +29,25 @@ impl Default for Attributes {
 impl Attributes {
     pub(crate) fn owner(self) -> u32 {
         u32::from_be_bytes(self.0[..4].try_into().unwrap())
+    }
+
+    pub(crate) fn with_identity(mut self, identity: Option<Identity>) -> Self {
+        if let Some(identity) = identity {
+            self.0[..4].copy_from_slice(&identity.uid.to_be_bytes());
+            self.0[4..6].copy_from_slice(&identity.gid.to_be_bytes());
+        }
+        self
+    }
+
+    fn allows(self, identity: Identity, mode: u8) -> bool {
+        let mode_index = if self.owner() == identity.uid {
+            6
+        } else if self.0[4..6] == identity.gid.to_be_bytes() {
+            7
+        } else {
+            8
+        };
+        self.0[mode_index] & mode == mode
     }
 
     /// Create commands carry modes and flags. IOS supplies the owner and
@@ -117,9 +138,93 @@ impl Metadata {
         Ok(store)
     }
 
+    /// Selects the mounted title's UID while holding the shared NAND lock.
+    /// An existing table can acquire a new assignment during the mount.
+    pub(crate) fn title_identity(&self, title: u64, gid: u16) -> io::Result<Option<Identity>> {
+        const FIRST_PPC_UID: u32 = 0x1000;
+        const SYSTEM_MENU: u64 = 0x0000_0001_0000_0002;
+        let path = self.root.join("sys/uid.sys");
+        match crate::nand::usage_metadata(&self.root, &path) {
+            Ok(meta) if !meta.is_file() => return Ok(None),
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    ErrorKind::NotFound | ErrorKind::NotADirectory | ErrorKind::InvalidInput
+                ) =>
+            {
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
+            Ok(_) => {}
+        }
+        let mut bytes = fs::read(&path)?;
+        let (records, remainder) = bytes.as_chunks::<12>();
+        if !remainder.is_empty() {
+            return Ok(None);
+        }
+
+        let mut assigned_uid = None;
+        let mut known_uids = BTreeSet::new();
+        let mut known_titles = BTreeSet::new();
+        for entry in records {
+            let entry_title = u64::from_be_bytes(entry[..8].try_into().unwrap());
+            let uid = u32::from_be_bytes(entry[8..].try_into().unwrap());
+            if uid < FIRST_PPC_UID || !known_uids.insert(uid) || !known_titles.insert(entry_title) {
+                return Ok(None);
+            }
+            if entry_title == title {
+                assigned_uid = Some(uid);
+            }
+        }
+        if let Some(uid) = assigned_uid {
+            return Ok(Some(Identity { uid, gid }));
+        }
+
+        let uid = if let Some(&last) = known_uids.last() {
+            let Some(next) = last.checked_add(1) else {
+                return Ok(None);
+            };
+            next
+        } else if title != SYSTEM_MENU {
+            // IOS reserves the first PPC assignment for the System Menu.
+            bytes.extend_from_slice(&SYSTEM_MENU.to_be_bytes());
+            bytes.extend_from_slice(&FIRST_PPC_UID.to_be_bytes());
+            FIRST_PPC_UID + 1
+        } else {
+            FIRST_PPC_UID
+        };
+        bytes.extend_from_slice(&title.to_be_bytes());
+        bytes.extend_from_slice(&uid.to_be_bytes());
+        super::commit_nand_file(&path, &bytes)?;
+        Ok(Some(Identity { uid, gid }))
+    }
+
     pub(crate) fn attributes(&self, path: &Path) -> io::Result<Attributes> {
         let key = self.existing_key(path)?;
         Ok(self.table.entries.get(&key).copied().unwrap_or_default())
+    }
+
+    pub(crate) fn require_access(
+        &self,
+        path: &Path,
+        identity: Option<Identity>,
+        mode: u8,
+    ) -> io::Result<()> {
+        if let Some(identity) = identity {
+            if !self.attributes(path)?.allows(identity, mode) {
+                return Err(ErrorKind::PermissionDenied.into());
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn require_parent_access(
+        &self,
+        path: &Path,
+        identity: Option<Identity>,
+        mode: u8,
+    ) -> io::Result<()> {
+        self.require_access(path.parent().ok_or_else(invalid)?, identity, mode)
     }
 
     pub(crate) fn sort_directory(&self, path: &Path, names: &mut [String]) -> io::Result<()> {

@@ -149,17 +149,22 @@ pub struct E1AxRingBatch {
     ring_buffers: [u32; 2],
     data: Box<[u8]>,
     voices: Vec<E1AxVoice>,
+    pending_flags: [u8; 2],
     adpcm_predictor_update: bool,
 }
+
+/// Ordered slot-zero copy receipts observed before and after predictor publication.
+pub struct E1AdpcmRefill<'a>(&'a [E1AxRingBatch]);
 
 impl E1AxRingBatch {
     fn same_stream_as(&self, other: &Self) -> bool {
         self.ring.same_stream_as(other.ring) && self.voices == other.voices
     }
 
-    fn retain_loop_slot(&self) -> E1AxLoopSlot {
-        E1AxLoopSlot {
+    fn retain(&self) -> E1AxRetainedBatch {
+        E1AxRetainedBatch {
             ring: self.ring,
+            channels: self.channels,
             buffers: self.ring_buffers,
             data: self.data.clone(),
         }
@@ -170,7 +175,7 @@ impl E1AxRingBatch {
 pub struct E1AxPublication<const N: usize> {
     ring: E1AxRingObservation,
     voices: [E1AxPublishedVoice; N],
-    loop_slots: [Option<E1AxLoopSlot>; 2],
+    retained: Vec<E1AxRetainedBatch>,
     update: Option<E1AxPlaybackUpdate>,
 }
 
@@ -178,12 +183,14 @@ pub struct E1AxPublication<const N: usize> {
 enum E1AxPlaybackUpdate {
     AdpcmMountedHead,
     AdpcmRefillPredictor,
+    SeekPrefill(u32),
     TerminalStop(u32),
 }
 
 #[derive(Clone)]
-struct E1AxLoopSlot {
+struct E1AxRetainedBatch {
     ring: E1AxRingObservation,
+    channels: E1ChannelBatch,
     buffers: [u32; 2],
     data: Box<[u8]>,
 }
@@ -888,6 +895,7 @@ impl System {
             ring_buffers: read.ring_buffers,
             data: data.into(),
             voices: self.e1_ax_voices(observed.player, channels, sources)?,
+            pending_flags: player[0x10B..0x10D].try_into().ok()?,
             adpcm_predictor_update,
         })
     }
@@ -925,6 +933,183 @@ impl System {
             return None;
         }
         self.capture_e1_ax_publication(BrstmRing::parse(file).ok()?, &[batch], generation)
+    }
+
+    /// Observes an explicit PCM16 sample seek at the initial full AX copy.
+    /// Each stereo receipt covers one full prefetched row, starting at physical
+    /// slot zero. The caller owns the observation time before guest AX service.
+    pub fn capture_e1_stereo_pcm16_seek_publication(
+        &self,
+        file: &[u8],
+        prefilled: &[E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        self.capture_e1_stereo_prefilled_seek(file, prefilled, generation, BrstmCodec::Pcm16)
+    }
+
+    /// Observes a nonzero, block-aligned ADPCM seek at the initial full AX
+    /// copy. The mounted ADPC row must match the player cache and both VPBs.
+    pub fn capture_e1_stereo_adpcm_seek_publication(
+        &self,
+        file: &[u8],
+        prefilled: &[E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        self.capture_e1_stereo_prefilled_seek(file, prefilled, generation, BrstmCodec::DspAdpcm)
+    }
+
+    fn capture_e1_stereo_prefilled_seek(
+        &self,
+        file: &[u8],
+        prefilled: &[E1AxRingBatch],
+        generation: u64,
+        codec: BrstmCodec,
+    ) -> Option<E1StereoAxPublication> {
+        let first = prefilled.first()?;
+        let ring = first.ring;
+        if first.channels != E1ChannelBatch::STEREO
+            || ring.codec != codec
+            || ring.slot != 0
+            || !self.e1_ax_ring_is_current(ring, generation)
+            || file.len() != ring.file_key[2] as usize
+            || self.match_mounted_file(file, ring.file_key[1]).is_none()
+        {
+            return None;
+        }
+        let stream = BrstmRing::parse(file).ok()?;
+        let player = self.mem.ram(ring.player, 0x154)?;
+        let stride = word(player, 0x11C);
+        let slots = word(player, 0x120);
+        let period = word(player, 0x134);
+        let slot_samples = word(player, 0xE8);
+        let sample = word(player, 0x150);
+        let file_row = sample.checked_div(slot_samples)?;
+        let in_row = sample % slot_samples;
+        let row_bytes = match codec {
+            BrstmCodec::Pcm16 => slot_samples.checked_mul(2)?,
+            BrstmCodec::DspAdpcm if in_row == 0 && slot_samples.is_multiple_of(14) => {
+                (slot_samples / 14).checked_mul(8)?
+            }
+            _ => return None,
+        };
+        if player[0x102..0x104] != [1, 1]
+            || word(player, 0x138) != 0
+            || word(player, 0x13C) != file_row
+            || word(player, 0x14C) != 0
+            || sample == 0
+            || sample >= word(player, 0xD8)
+            || ring.block != file_row as usize
+            || !(3..=slots).contains(&period)
+            || period as usize != prefilled.len()
+            || stride as usize != ring.width
+            || row_bytes != stride
+        {
+            return None;
+        }
+        for (slot, row) in prefilled.iter().enumerate() {
+            if !first.same_stream_as(row)
+                || row.channels != first.channels
+                || row.ring.slot != slot as u32
+                || row.ring.block != ring.block.checked_add(slot)?
+                || row.ring.width != ring.width
+                || !self.e1_ax_batch_matches(&stream, row)
+            {
+                return None;
+            }
+            for (channel, &buffer) in row.ring_buffers.iter().enumerate() {
+                let window = stream
+                    .ax_block_window(row.ring.block, channel, &self.mem, buffer)
+                    .ok()?;
+                if window.samples != slot_samples {
+                    return None;
+                }
+            }
+        }
+        let [left, right] = first.voices.as_slice() else {
+            return None;
+        };
+        if left.destination == right.destination {
+            return None;
+        }
+        let last = prefilled.last()?;
+        let adpcm = if codec == BrstmCodec::DspAdpcm {
+            Some(Brstm::parse(file).ok()?)
+        } else {
+            None
+        };
+        let mut voices = Vec::with_capacity(2);
+        for (channel, &voice) in first.voices.iter().enumerate() {
+            let buffer = first.ring_buffers[channel];
+            let window = stream
+                .ax_block_window(ring.block, channel, &self.mem, buffer)
+                .ok()?;
+            let first_data = window
+                .start
+                .checked_add(if adpcm.is_some() { 2 } else { 0 })?;
+            let end = stream
+                .ax_block_window(
+                    last.ring.block,
+                    channel,
+                    &self.mem,
+                    last.ring_buffers[channel],
+                )
+                .ok()?
+                .end;
+            let cursor = first_data.checked_add(in_row)?;
+            let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
+            if word(source, 0x1C) & 0x8000_0000 == 0 {
+                return None;
+            }
+            let (source_image, dsp_image) = self.e1_ax_images(voice, codec, first_data..=end)?;
+            if word(&source_image, pb::CUR_ADDR as usize) != cursor
+                || word(&source_image, pb::LOOP_ADDR as usize) != first_data
+                || half(&source_image, pb::LOOPING) != 1
+                || half(&source_image, pb::IS_STREAM) != 1
+            {
+                return None;
+            }
+            let data = &first.data[channel * ring.width..(channel + 1) * ring.width];
+            if let Some(adpcm) = &adpcm {
+                let (recent, previous) = adpcm.adpc_block_history(ring.block, channel).ok()?;
+                let authored = adpcm.channels().get(channel)?;
+                let cached = self
+                    .mem
+                    .ram(ring.player.checked_add(0x840 + 0x34 * channel as u32)?, 4)?;
+                if half(cached, 0) != recent as u16
+                    || half(cached, 2) != previous as u16
+                    || half(&source_image, pb::ADPCM_GAIN) != 0
+                    || half(&source_image, pb::PRED_SCALE) != u16::from(data[0])
+                    || half(&source_image, pb::YN1) != recent as u16
+                    || half(&source_image, pb::YN2) != previous as u16
+                    || half(&source_image, pb::LOOP_PRED_SCALE) != authored.on_loop.predictor_scale
+                    || half(&source_image, pb::LOOP_YN1) != authored.on_loop.recent as u16
+                    || half(&source_image, pb::LOOP_YN2) != authored.on_loop.previous as u16
+                    || authored
+                        .coefficients
+                        .iter()
+                        .enumerate()
+                        .any(|(i, &coefficient)| {
+                            half(&source_image, pb::COEFS + 2 * i as u32) != coefficient as u16
+                        })
+                {
+                    return None;
+                }
+            }
+            voices.push(E1AxPublishedVoice {
+                voice,
+                buffer,
+                data: data.into(),
+                source_image,
+                dsp_image,
+                loop_windows: Some([cursor..=end, first_data..=cursor]),
+            });
+        }
+        Some(E1AxPublication {
+            ring,
+            voices: voices.try_into().ok()?,
+            retained: prefilled[1..].iter().map(E1AxRingBatch::retain).collect(),
+            update: Some(E1AxPlaybackUpdate::SeekPrefill(period)),
+        })
     }
 
     fn capture_e1_ax_publication<const N: usize>(
@@ -978,7 +1163,7 @@ impl System {
         Some(E1AxPublication {
             ring,
             voices: voices.try_into().ok()?,
-            loop_slots: [None, None],
+            retained: Vec::new(),
             update: None,
         })
     }
@@ -993,7 +1178,17 @@ impl System {
         successor: &E1AxRingBatch,
         generation: u64,
     ) -> Option<E1StereoAxPublication> {
-        self.capture_e1_loop_slots(file, terminal, successor, None, None, generation)
+        if terminal.channels != E1ChannelBatch::STEREO {
+            return None;
+        }
+        self.capture_e1_loop_slots(
+            file,
+            std::slice::from_ref(terminal),
+            std::slice::from_ref(successor),
+            None,
+            None,
+            generation,
+        )
     }
 
     /// Observes the loop-only VPB publication while the running cursor is
@@ -1008,6 +1203,29 @@ impl System {
         successor: &E1AxRingBatch,
         generation: u64,
     ) -> Option<E1StereoAxPublication> {
+        if terminal.channels != E1ChannelBatch::STEREO {
+            return None;
+        }
+        self.capture_e1_active_pcm_preemptive_loop_publication(
+            file,
+            std::slice::from_ref(playing),
+            std::slice::from_ref(terminal),
+            std::slice::from_ref(successor),
+            generation,
+        )
+    }
+
+    /// Observes the guest's PCM loop address update across its active prefix.
+    /// Each retained slot must contain all completed pair/singleton batches
+    /// in file-channel order and belong to the same scheduler generation.
+    pub fn capture_e1_active_pcm_preemptive_loop_publication<const N: usize>(
+        &self,
+        file: &[u8],
+        playing: &[E1AxRingBatch],
+        terminal: &[E1AxRingBatch],
+        successor: &[E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1AxPublication<N>> {
         self.capture_e1_loop_slots(file, terminal, successor, Some(playing), None, generation)
     }
 
@@ -1022,14 +1240,36 @@ impl System {
         successor: &E1AxRingBatch,
         generation: u64,
     ) -> Option<E1StereoAxPublication> {
+        if terminal.channels != E1ChannelBatch::STEREO {
+            return None;
+        }
+        self.capture_e1_active_adpcm_preemptive_loop_publication(
+            file,
+            std::slice::from_ref(playing),
+            std::slice::from_ref(terminal),
+            std::slice::from_ref(successor),
+            generation,
+        )
+    }
+
+    /// Observes E1 switching every active ADPCM voice to normal looping.
+    /// Each retained row needs all pair/singleton batches in file order, and
+    /// each voice must publish its selected file channel's HEAD loop history.
+    pub fn capture_e1_active_adpcm_preemptive_loop_publication<const N: usize>(
+        &self,
+        file: &[u8],
+        playing: &[E1AxRingBatch],
+        terminal: &[E1AxRingBatch],
+        successor: &[E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1AxPublication<N>> {
         let brstm = Brstm::parse(file).ok()?;
-        let channels = brstm.channels().try_into().ok()?;
         self.capture_e1_loop_slots(
             file,
             terminal,
             successor,
             Some(playing),
-            Some(channels),
+            Some(brstm.channels()),
             generation,
         )
     }
@@ -1045,14 +1285,78 @@ impl System {
         refill: &E1AxRingBatch,
         generation: u64,
     ) -> Option<E1StereoAxPublication> {
-        let previous = looped.0;
-        let last = previous.loop_slots[0].as_ref()?;
-        let ring = refill.ring;
-        if previous.update != Some(E1AxPlaybackUpdate::AdpcmMountedHead)
-            || !refill.adpcm_predictor_update
-            || !previous.ring.same_stream_as(ring)
+        if !refill.adpcm_predictor_update {
+            return None;
+        }
+        self.capture_e1_adpcm_resume(file, looped, std::slice::from_ref(refill), generation)
+    }
+
+    /// Qualifies a complete slot-zero ADPCM refill after the guest publishes
+    /// pending predictors. Capture each copy before staging is reused and
+    /// before the predictor update is published for the entire row.
+    pub fn verify_e1_active_adpcm_refill<'a>(
+        &self,
+        file: &[u8],
+        batches: &'a [E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1AdpcmRefill<'a>> {
+        let ring = batches.first()?.ring;
+        if ring.codec != BrstmCodec::DspAdpcm
+            || ring.slot != 0
             || !self.e1_ax_ring_is_current(ring, generation)
-            || !self.e1_ax_loop_slot_matches(last, generation)
+            || file.len() != ring.file_key[2] as usize
+            || self.match_mounted_file(file, ring.file_key[1]).is_none()
+            || self.mem.ram(ring.player.checked_add(0x10B)?, 2)? != [0, 1]
+        {
+            return None;
+        }
+        let stream = BrstmRing::parse(file).ok()?;
+        let mut first = 0;
+        for batch in batches {
+            if batch.ring != ring
+                || batch.pending_flags != [0, 0]
+                || batch.channels.first != first
+                || !self.e1_ax_batch_matches(&stream, batch)
+                || !(0..batch.channels.count).all(|i| {
+                    self.e1_adpcm_refill_predictor(ring.player, first + i)
+                        == Some(u16::from(batch.data[i * ring.width]))
+                })
+            {
+                return None;
+            }
+            first += batch.channels.count;
+        }
+        (first == ring.active_channels).then_some(E1AdpcmRefill(batches))
+    }
+
+    /// Observes the stream-type publication after the guest consumes the
+    /// qualified refill while the active voices play the last physical slot.
+    pub fn capture_e1_active_adpcm_stream_resume_publication<const N: usize>(
+        &self,
+        file: &[u8],
+        looped: &VerifiedE1AxPublication<'_, N>,
+        refill: &E1AdpcmRefill<'_>,
+        generation: u64,
+    ) -> Option<E1AxPublication<N>> {
+        self.capture_e1_adpcm_resume(file, looped, refill.0, generation)
+    }
+
+    fn capture_e1_adpcm_resume<const N: usize>(
+        &self,
+        file: &[u8],
+        looped: &VerifiedE1AxPublication<'_, N>,
+        refills: &[E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1AxPublication<N>> {
+        let previous = looped.0;
+        let last_row = previous.retained.get(..refills.len())?;
+        let last = last_row.first()?.ring;
+        let ring = refills.first()?.ring;
+        if previous.update != Some(E1AxPlaybackUpdate::AdpcmMountedHead)
+            || !previous.ring.same_stream_as(ring)
+            || !last.same_stream_as(ring)
+            || ring.active_channels != N
+            || !self.e1_ax_ring_is_current(ring, generation)
             || file.len() != ring.file_key[2] as usize
             || self.match_mounted_file(file, ring.file_key[1]).is_none()
         {
@@ -1071,77 +1375,89 @@ impl System {
             || player[0x10B..0x10D] != [0, 0]
             || !(4..=slots).contains(&period)
             || previous.ring.slot != period - 2
-            || last.ring.slot != period - 1
+            || last.slot != period - 1
             || ring.slot != 0
-            || word(player, 0x138) != last.ring.slot
-            || word(player, 0x13C) as usize != last.ring.block
+            || word(player, 0x138) != last.slot
+            || word(player, 0x13C) as usize != last.block
             || word(player, 0x140) as usize != *loop_blocks.start()
             || word(player, 0x144) as usize != *loop_blocks.end()
             || previous.ring.block != *loop_blocks.end()
-            || last.ring.block != *loop_blocks.start()
-            || ring.block != last.ring.block + 1
+            || last.block != *loop_blocks.start()
+            || ring.block != last.block + 1
             || ring.block >= *loop_blocks.end()
             || ring.width != stride as usize
-            || last.ring.width != ring.width
+            || last.width != ring.width
             || !slot_samples.is_multiple_of(14)
             || (slot_samples / 14).checked_mul(8) != Some(stride)
-            || !self.e1_ax_batch_matches(&stream, refill)
         {
             return None;
         }
 
-        let mut voices = Vec::with_capacity(2);
-        for (i, &voice) in refill.voices.iter().enumerate() {
-            let old = &previous.voices[i];
-            let buffer = refill.ring_buffers[i];
-            let wrapped = stream
-                .ax_block_window(ring.block, i, &self.mem, buffer)
-                .ok()?;
-            let live = stream
-                .ax_block_window(last.ring.block, i, &self.mem, last.buffers[i])
-                .ok()?;
-            let loop_addr = wrapped.start.checked_add(2)?;
-            let live_start = live.start.checked_add(2)?;
-            let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
-            let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
-            let mut dsp: [u8; pb::SIZE] =
-                self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
-            let cur = word(&dsp, pb::CUR_ADDR as usize);
-            let predictor = u16::from(refill.data[i * ring.width]);
-            if voice != old.voice
-                || word(source, 0x1C) != VPB_ADPCM_LOOP_DIRTY
-                || word(&cpu, 4) != voice.destination
-                || word(&dsp, 4) != voice.destination
-                || half(&dsp, pb::RUNNING) != 1
-                || !e1_ax_static_fields_match(&dsp, &old.dsp_image)
-                || !(live_start..=live.end).contains(&cur)
-                || cur & 15 == 1
-                || live.samples != slot_samples
-                || wrapped.samples != slot_samples
-                || half(&cpu, pb::IS_STREAM) != 1
-                || half(&cpu, pb::LOOPING) != 1
-                || word(&cpu, pb::LOOP_ADDR as usize) != loop_addr
-                || word(&cpu, pb::END_ADDR as usize) != live.end
-                || self.e1_adpcm_refill_predictor(ring.player, i) != Some(predictor)
-                || half(&cpu, pb::LOOP_PRED_SCALE) != predictor
-                || word(&cpu, pb::LOOP_YN1 as usize) != 0
+        let mut voices = Vec::with_capacity(N);
+        for (retained, refill) in last_row.iter().zip(refills) {
+            let first = voices.len();
+            if retained.ring != last
+                || refill.ring != ring
+                || refill.channels.first != first
+                || refill.channels != retained.channels
+                || !self.e1_ax_retained_batch_matches(retained, generation)
+                || !self.e1_ax_batch_matches(&stream, refill)
             {
                 return None;
             }
-            e1_project_loop_images(&mut cpu, &mut dsp, true);
-            voices.push(E1AxPublishedVoice {
-                voice,
-                buffer,
-                data: refill.data[i * ring.width..(i + 1) * ring.width].into(),
-                source_image: cpu,
-                dsp_image: dsp,
-                loop_windows: Some([live_start..=live.end, loop_addr..=wrapped.end]),
-            });
+            for (i, &voice) in refill.voices.iter().enumerate() {
+                let channel = first + i;
+                let old = previous.voices.get(channel)?;
+                let buffer = refill.ring_buffers[i];
+                let wrapped = stream
+                    .ax_block_window(ring.block, channel, &self.mem, buffer)
+                    .ok()?;
+                let live = stream
+                    .ax_block_window(last.block, channel, &self.mem, retained.buffers[i])
+                    .ok()?;
+                let loop_addr = wrapped.start.checked_add(2)?;
+                let live_start = live.start.checked_add(2)?;
+                let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
+                let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
+                let mut dsp: [u8; pb::SIZE] =
+                    self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
+                let cur = word(&dsp, pb::CUR_ADDR as usize);
+                let predictor = u16::from(refill.data[i * ring.width]);
+                if voice != old.voice
+                    || word(source, 0x1C) != VPB_ADPCM_LOOP_DIRTY
+                    || word(&cpu, 4) != voice.destination
+                    || word(&dsp, 4) != voice.destination
+                    || half(&dsp, pb::RUNNING) != 1
+                    || !e1_ax_static_fields_match(&dsp, &old.dsp_image)
+                    || !(live_start..=live.end).contains(&cur)
+                    || cur & 15 == 1
+                    || live.samples != slot_samples
+                    || wrapped.samples != slot_samples
+                    || half(&cpu, pb::IS_STREAM) != 1
+                    || half(&cpu, pb::LOOPING) != 1
+                    || word(&cpu, pb::LOOP_ADDR as usize) != loop_addr
+                    || word(&cpu, pb::END_ADDR as usize) != live.end
+                    || self.e1_adpcm_refill_predictor(ring.player, channel) != Some(predictor)
+                    || half(&cpu, pb::LOOP_PRED_SCALE) != predictor
+                    || word(&cpu, pb::LOOP_YN1 as usize) != 0
+                {
+                    return None;
+                }
+                e1_project_loop_images(&mut cpu, &mut dsp, true);
+                voices.push(E1AxPublishedVoice {
+                    voice,
+                    buffer,
+                    data: refill.data[i * ring.width..(i + 1) * ring.width].into(),
+                    source_image: cpu,
+                    dsp_image: dsp,
+                    loop_windows: Some([live_start..=live.end, loop_addr..=wrapped.end]),
+                });
+            }
         }
         Some(E1AxPublication {
             ring,
             voices: voices.try_into().ok()?,
-            loop_slots: [Some(last.clone()), None],
+            retained: last_row.to_vec(),
             update: Some(E1AxPlaybackUpdate::AdpcmRefillPredictor),
         })
     }
@@ -1156,10 +1472,32 @@ impl System {
         terminal: &E1AxRingBatch,
         generation: u64,
     ) -> Option<E1StereoAxPublication> {
-        let ring = terminal.ring;
-        let prior = playing.ring;
-        if terminal.channels != E1ChannelBatch::STEREO
-            || !terminal.same_stream_as(playing)
+        if terminal.channels != E1ChannelBatch::STEREO {
+            return None;
+        }
+        self.capture_e1_active_ax_terminal_stop(
+            file,
+            std::slice::from_ref(playing),
+            std::slice::from_ref(terminal),
+            generation,
+        )
+    }
+
+    /// Observes StopAtPoint for a running stream's entire active prefix.
+    /// Both slots need all completed pair/singleton batches in file-channel
+    /// order, retained while AX still plays the preceding block.
+    pub fn capture_e1_active_ax_terminal_stop<const N: usize>(
+        &self,
+        file: &[u8],
+        playing: &[E1AxRingBatch],
+        terminal: &[E1AxRingBatch],
+        generation: u64,
+    ) -> Option<E1AxPublication<N>> {
+        let ring = terminal.first()?.ring;
+        let prior = playing.first()?.ring;
+        if ring.active_channels != N
+            || playing.len() != terminal.len()
+            || !ring.same_stream_as(prior)
             || !self.e1_ax_ring_is_current(ring, generation)
             || file.len() != ring.file_key[2] as usize
             || self.match_mounted_file(file, ring.file_key[1]).is_none()
@@ -1169,7 +1507,9 @@ impl System {
         let stream = BrstmRing::parse(file).ok()?;
         let player = self.mem.ram(ring.player, 0x148)?;
         let (slots, period) = (word(player, 0x120), word(player, 0x134));
-        if stream.nonloop_terminal_block() != Some(ring.block)
+        if stream.channel_count() != ring.file_channels
+            || stream.codec() != ring.codec
+            || stream.nonloop_terminal_block() != Some(ring.block)
             || word(player, 0x144) as usize != ring.block
             || word(player, 0x13C) as usize != prior.block
             || word(player, 0x138) != prior.slot
@@ -1177,8 +1517,6 @@ impl System {
             || prior.slot + 1 != ring.slot
             || !(2..=slots).contains(&period)
             || ring.slot >= period
-            || !self.e1_ax_batch_matches(&stream, playing)
-            || !self.e1_ax_batch_matches(&stream, terminal)
         {
             return None;
         }
@@ -1187,67 +1525,87 @@ impl System {
             BrstmCodec::DspAdpcm => Some(Brstm::parse(file).ok()?),
             _ => None,
         };
-        let mut voices = Vec::with_capacity(2);
-        for (i, &voice) in terminal.voices.iter().enumerate() {
-            let buffer = terminal.ring_buffers[i];
-            let prior_buffer = playing.ring_buffers[i];
-            let before = stream
-                .ax_block_window(prior.block, i, &self.mem, prior_buffer)
-                .ok()?;
-            let tail = stream
-                .ax_block_window(ring.block, i, &self.mem, buffer)
-                .ok()?;
-            let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
-            let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
-            let mut dsp: [u8; pb::SIZE] =
-                self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
-            let cur = word(&dsp, pb::CUR_ADDR as usize);
-            let coefficients = adpcm
-                .as_ref()
-                .map_or(&[0; 16], |stream| &stream.channels()[i].coefficients);
-            if before.end.checked_add(1) != Some(tail.start)
-                || before.samples != word(player, 0xE8)
-                || tail.samples != word(player, 0xF0)
-                || !(before.start..=before.end).contains(&cur)
-                || (adpcm.is_some() && cur & 15 == 1)
-                || word(source, 0x1C) != VPB_LOOP_DIRTY
-                || word(&cpu, 4) != voice.destination
-                || word(&dsp, 4) != voice.destination
-                || half(&dsp, pb::FORMAT) != e1_ax_format(ring.codec)
-                || half(&dsp, pb::ADPCM_GAIN) != e1_pcm_gain(ring.codec).unwrap_or(0)
-                || coefficients
-                    .iter()
-                    .enumerate()
-                    .any(|(j, &coef)| half(&dsp, pb::COEFS + 2 * j as u32) != coef as u16)
-                || half(&dsp, pb::RUNNING) != 1
-                || half(&dsp, pb::IS_STREAM) != 1
-                || half(&cpu, pb::LOOPING) != 0
-                || word(&cpu, pb::LOOP_ADDR as usize) != stop
-                || word(&cpu, pb::END_ADDR as usize) != tail.end
-                || [(prior_buffer, prior.width), (buffer, ring.width)]
-                    .into_iter()
-                    .any(|(at, len)| {
-                        let start = (at & 0x1FFF_FFFF) as usize;
-                        let zero = (AX_ZERO_BUFFER & 0x1FFF_FFFF) as usize;
-                        start < zero + AX_ZERO_BYTES && zero < start + len
-                    })
+        let mut voices = Vec::with_capacity(N);
+        for (playing, terminal) in playing.iter().zip(terminal) {
+            let first = voices.len();
+            if terminal.ring != ring
+                || playing.ring != prior
+                || terminal.channels.first != first
+                || terminal.channels != playing.channels
+                || !terminal.same_stream_as(playing)
+                || !self.e1_ax_batch_matches(&stream, playing)
+                || !self.e1_ax_batch_matches(&stream, terminal)
             {
                 return None;
             }
-            e1_project_loop_images(&mut cpu, &mut dsp, false);
-            voices.push(E1AxPublishedVoice {
-                voice,
-                buffer,
-                data: terminal.data[i * ring.width..(i + 1) * ring.width].into(),
-                source_image: cpu,
-                dsp_image: dsp,
-                loop_windows: None,
-            });
+            for (i, &voice) in terminal.voices.iter().enumerate() {
+                if voices
+                    .iter()
+                    .any(|other: &E1AxPublishedVoice| other.voice.destination == voice.destination)
+                {
+                    return None;
+                }
+                let channel = first + i;
+                let buffer = terminal.ring_buffers[i];
+                let prior_buffer = playing.ring_buffers[i];
+                let before = stream
+                    .ax_block_window(prior.block, channel, &self.mem, prior_buffer)
+                    .ok()?;
+                let tail = stream
+                    .ax_block_window(ring.block, channel, &self.mem, buffer)
+                    .ok()?;
+                let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
+                let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
+                let mut dsp: [u8; pb::SIZE] =
+                    self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
+                let cur = word(&dsp, pb::CUR_ADDR as usize);
+                let coefficients = adpcm
+                    .as_ref()
+                    .map_or(&[0; 16], |stream| &stream.channels()[channel].coefficients);
+                if before.end.checked_add(1) != Some(tail.start)
+                    || before.samples != word(player, 0xE8)
+                    || tail.samples != word(player, 0xF0)
+                    || !(before.start..=before.end).contains(&cur)
+                    || (adpcm.is_some() && cur & 15 == 1)
+                    || word(source, 0x1C) != VPB_LOOP_DIRTY
+                    || word(&cpu, 4) != voice.destination
+                    || word(&dsp, 4) != voice.destination
+                    || half(&dsp, pb::FORMAT) != e1_ax_format(ring.codec)
+                    || half(&dsp, pb::ADPCM_GAIN) != e1_pcm_gain(ring.codec).unwrap_or(0)
+                    || coefficients
+                        .iter()
+                        .enumerate()
+                        .any(|(j, &coef)| half(&dsp, pb::COEFS + 2 * j as u32) != coef as u16)
+                    || half(&dsp, pb::RUNNING) != 1
+                    || half(&dsp, pb::IS_STREAM) != 1
+                    || half(&cpu, pb::LOOPING) != 0
+                    || word(&cpu, pb::LOOP_ADDR as usize) != stop
+                    || word(&cpu, pb::END_ADDR as usize) != tail.end
+                    || [(prior_buffer, prior.width), (buffer, ring.width)]
+                        .into_iter()
+                        .any(|(at, len)| {
+                            let start = (at & 0x1FFF_FFFF) as usize;
+                            let zero = (AX_ZERO_BUFFER & 0x1FFF_FFFF) as usize;
+                            start < zero + AX_ZERO_BYTES && zero < start + len
+                        })
+                {
+                    return None;
+                }
+                e1_project_loop_images(&mut cpu, &mut dsp, false);
+                voices.push(E1AxPublishedVoice {
+                    voice,
+                    buffer,
+                    data: terminal.data[i * ring.width..(i + 1) * ring.width].into(),
+                    source_image: cpu,
+                    dsp_image: dsp,
+                    loop_windows: None,
+                });
+            }
         }
         Some(E1AxPublication {
             ring,
             voices: voices.try_into().ok()?,
-            loop_slots: [Some(playing.retain_loop_slot()), None],
+            retained: playing.iter().map(E1AxRingBatch::retain).collect(),
             update: Some(E1AxPlaybackUpdate::TerminalStop(stop)),
         })
     }
@@ -1276,22 +1634,24 @@ impl System {
         })
     }
 
-    fn capture_e1_loop_slots(
+    fn capture_e1_loop_slots<const N: usize>(
         &self,
         file: &[u8],
-        terminal: &E1AxRingBatch,
-        successor: &E1AxRingBatch,
-        playing: Option<&E1AxRingBatch>,
-        adpcm: Option<[AdpcmChannel; 2]>,
+        terminal: &[E1AxRingBatch],
+        successor: &[E1AxRingBatch],
+        playing: Option<&[E1AxRingBatch]>,
+        adpcm: Option<&[AdpcmChannel]>,
         generation: u64,
-    ) -> Option<E1StereoAxPublication> {
-        let ring = terminal.ring;
-        let next = successor.ring;
+    ) -> Option<E1AxPublication<N>> {
+        let ring = terminal.first()?.ring;
+        let next = successor.first()?.ring;
         let is_adpcm = adpcm.is_some();
         if is_adpcm != (ring.codec == BrstmCodec::DspAdpcm)
-            || !terminal.same_stream_as(successor)
-            || ring.file_channels != 2
-            || ring.active_channels != 2
+            || adpcm.is_some_and(|channels| channels.len() != ring.file_channels)
+            || !ring.same_stream_as(next)
+            || ring.active_channels != N
+            || terminal.len() != successor.len()
+            || playing.is_some_and(|row| row.len() != terminal.len())
             || !self.e1_ax_ring_is_current(ring, generation)
             || file.len() != ring.file_key[2] as usize
             || self.match_mounted_file(file, ring.file_key[1]).is_none()
@@ -1299,6 +1659,9 @@ impl System {
             return None;
         }
         let stream = BrstmRing::parse(file).ok()?;
+        if stream.codec() != ring.codec || stream.channel_count() != ring.file_channels {
+            return None;
+        }
         let loop_blocks = stream.block_aligned_loop()?;
         let p = self.mem.ram(ring.player, 0x148)?;
         let (stride, slots, period) = (word(p, 0x11C), word(p, 0x120), word(p, 0x134));
@@ -1321,112 +1684,142 @@ impl System {
             || !(2..=slots).contains(&period)
             || ring.slot >= period
             || next.slot != (ring.slot + 1) % period
-            || !self.e1_ax_batch_matches(&stream, terminal)
-            || !self.e1_ax_batch_matches(&stream, successor)
         {
             return None;
         }
         // UpdatePlayingBlockIndex supplies playing column + 1 when the
         // current file row is immediately before the terminal block.
-        if playing.is_some_and(|playing| {
-            let prior = playing.ring;
-            !terminal.same_stream_as(playing)
+        let prior = playing.and_then(|row| row.first()).map(|batch| batch.ring);
+        if prior.is_some_and(|prior| {
+            !ring.same_stream_as(prior)
                 || prior.slot != word(p, 0x138)
                 || prior.block != word(p, 0x13C) as usize
                 || prior.slot + 1 != ring.slot
                 || prior.block + 1 != ring.block
                 || prior.slot == next.slot
-                || !self.e1_ax_batch_matches(&stream, playing)
         }) {
             return None;
         }
 
-        let mut voices = Vec::with_capacity(2);
-        for (i, &voice) in terminal.voices.iter().enumerate() {
-            let buffer = terminal.ring_buffers[i];
-            let current = stream
-                .ax_block_window(ring.block, i, &self.mem, buffer)
-                .ok()?;
-            let next = stream
-                .ax_block_window(next.block, i, &self.mem, successor.ring_buffers[i])
-                .ok()?;
-            if current.samples != tail_samples {
-                return None;
-            }
-            let live = if let Some(playing) = playing {
-                let prior = stream
-                    .ax_block_window(playing.ring.block, i, &self.mem, playing.ring_buffers[i])
-                    .ok()?;
-                if prior.end.checked_add(1) != Some(current.start) {
-                    return None;
-                }
-                prior.start..=prior.end
-            } else {
-                current.start..=current.end
-            };
-            let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
-            let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
-            let mut dsp: [u8; pb::SIZE] =
-                self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
-            let cur = word(&dsp, pb::CUR_ADDR as usize);
-            // E1 targets the first data nibble after the successor's header.
-            let loop_addr = next.start.checked_add(if is_adpcm { 2 } else { 0 })?;
-            let flags = if is_adpcm {
-                VPB_ADPCM_LOOP_DIRTY
-            } else {
-                VPB_LOOP_DIRTY
-            };
-            if word(source, 0x1C) != flags
-                || word(&cpu, 4) != voice.destination
-                || word(&dsp, 4) != voice.destination
-                || half(&dsp, pb::FORMAT) != e1_ax_format(ring.codec)
-                || half(&dsp, pb::ADPCM_GAIN) != e1_pcm_gain(ring.codec).unwrap_or(0)
-                || half(&dsp, pb::RUNNING) != 1
-                || half(&dsp, pb::IS_STREAM) != 1
-                || !live.contains(&cur)
-                || (is_adpcm && cur & 15 == 1)
-                || half(&cpu, pb::LOOPING) != 1
-                || loop_addr > next.end
-                || word(&cpu, pb::LOOP_ADDR as usize) != loop_addr
-                || word(&cpu, pb::END_ADDR as usize) != current.end
+        let mut voices: Vec<E1AxPublishedVoice> = Vec::with_capacity(N);
+        for (batch_index, (terminal, successor)) in terminal.iter().zip(successor).enumerate() {
+            let first = voices.len();
+            let playing = playing.and_then(|row| row.get(batch_index));
+            if terminal.ring != ring
+                || successor.ring != next
+                || terminal.channels.first != first
+                || terminal.channels != successor.channels
+                || !terminal.same_stream_as(successor)
+                || !self.e1_ax_batch_matches(&stream, terminal)
+                || !self.e1_ax_batch_matches(&stream, successor)
+                || playing.is_some_and(|playing| {
+                    Some(playing.ring) != prior
+                        || playing.channels != terminal.channels
+                        || !terminal.same_stream_as(playing)
+                        || !self.e1_ax_batch_matches(&stream, playing)
+                })
             {
                 return None;
             }
-            if let Some(channels) = adpcm.as_ref() {
-                let channel = channels[i];
-                let head = self.e1_adpcm_loop_head(ring.player, i)?;
-                let histories = pb::LOOP_PRED_SCALE as usize..pb::LPF as usize;
-                if half(&cpu, pb::IS_STREAM) != 0
-                    || half(head, 0) != channel.on_loop.predictor_scale
-                    || half(head, 2) != channel.on_loop.recent as u16
-                    || half(head, 4) != channel.on_loop.previous as u16
-                    || cpu[histories.clone()] != *head
-                    || channel
-                        .coefficients
-                        .iter()
-                        .enumerate()
-                        .any(|(j, &coef)| half(&dsp, pb::COEFS + 2 * j as u32) != coef as u16)
+            for (i, &voice) in terminal.voices.iter().enumerate() {
+                if voices
+                    .iter()
+                    .any(|other| other.voice.destination == voice.destination)
                 {
                     return None;
                 }
+                let channel = first + i;
+                let buffer = terminal.ring_buffers[i];
+                let current = stream
+                    .ax_block_window(ring.block, channel, &self.mem, buffer)
+                    .ok()?;
+                let next = stream
+                    .ax_block_window(next.block, channel, &self.mem, successor.ring_buffers[i])
+                    .ok()?;
+                if current.samples != tail_samples {
+                    return None;
+                }
+                let live = if let Some(playing) = playing {
+                    let prior = stream
+                        .ax_block_window(
+                            playing.ring.block,
+                            channel,
+                            &self.mem,
+                            playing.ring_buffers[i],
+                        )
+                        .ok()?;
+                    if prior.end.checked_add(1) != Some(current.start) {
+                        return None;
+                    }
+                    prior.start..=prior.end
+                } else {
+                    current.start..=current.end
+                };
+                let source = self.mem.ram(voice.source, VPB_BYTES as usize)?;
+                let mut cpu: [u8; pb::SIZE] = source[VPB_IMAGE..].try_into().ok()?;
+                let mut dsp: [u8; pb::SIZE] =
+                    self.mem.ram(voice.destination, pb::SIZE)?.try_into().ok()?;
+                let cur = word(&dsp, pb::CUR_ADDR as usize);
+                // E1 targets the first data nibble after the successor's header.
+                let loop_addr = next.start.checked_add(if is_adpcm { 2 } else { 0 })?;
+                let flags = if is_adpcm {
+                    VPB_ADPCM_LOOP_DIRTY
+                } else {
+                    VPB_LOOP_DIRTY
+                };
+                if word(source, 0x1C) != flags
+                    || word(&cpu, 4) != voice.destination
+                    || word(&dsp, 4) != voice.destination
+                    || half(&dsp, pb::FORMAT) != e1_ax_format(ring.codec)
+                    || half(&dsp, pb::ADPCM_GAIN) != e1_pcm_gain(ring.codec).unwrap_or(0)
+                    || half(&dsp, pb::RUNNING) != 1
+                    || half(&dsp, pb::IS_STREAM) != 1
+                    || !live.contains(&cur)
+                    || (is_adpcm && cur & 15 == 1)
+                    || half(&cpu, pb::LOOPING) != 1
+                    || loop_addr > next.end
+                    || word(&cpu, pb::LOOP_ADDR as usize) != loop_addr
+                    || word(&cpu, pb::END_ADDR as usize) != current.end
+                {
+                    return None;
+                }
+                if let Some(channels) = adpcm {
+                    let authored = channels.get(channel)?;
+                    let head = self.e1_adpcm_loop_head(ring.player, channel)?;
+                    let histories = pb::LOOP_PRED_SCALE as usize..pb::LPF as usize;
+                    if half(&cpu, pb::IS_STREAM) != 0
+                        || half(head, 0) != authored.on_loop.predictor_scale
+                        || half(head, 2) != authored.on_loop.recent as u16
+                        || half(head, 4) != authored.on_loop.previous as u16
+                        || cpu[histories.clone()] != *head
+                        || authored
+                            .coefficients
+                            .iter()
+                            .enumerate()
+                            .any(|(j, &coef)| half(&dsp, pb::COEFS + 2 * j as u32) != coef as u16)
+                    {
+                        return None;
+                    }
+                }
+                e1_project_loop_images(&mut cpu, &mut dsp, is_adpcm);
+                voices.push(E1AxPublishedVoice {
+                    voice,
+                    buffer,
+                    data: terminal.data[i * ring.width..(i + 1) * ring.width].into(),
+                    source_image: cpu,
+                    dsp_image: dsp,
+                    loop_windows: Some([*live.start()..=current.end, loop_addr..=next.end]),
+                });
             }
-            e1_project_loop_images(&mut cpu, &mut dsp, is_adpcm);
-            voices.push(E1AxPublishedVoice {
-                voice,
-                buffer,
-                data: terminal.data[i * ring.width..(i + 1) * ring.width].into(),
-                source_image: cpu,
-                dsp_image: dsp,
-                loop_windows: Some([*live.start()..=current.end, loop_addr..=next.end]),
-            });
         }
         Some(E1AxPublication {
             ring,
             voices: voices.try_into().ok()?,
-            loop_slots: [
-                Some(successor.retain_loop_slot()),
-                playing.map(E1AxRingBatch::retain_loop_slot),
-            ],
+            retained: successor
+                .iter()
+                .chain(playing.into_iter().flatten())
+                .map(E1AxRingBatch::retain)
+                .collect(),
             update: is_adpcm.then_some(E1AxPlaybackUpdate::AdpcmMountedHead),
         })
     }
@@ -1600,10 +1993,9 @@ impl System {
             return false;
         }
         if publication
-            .loop_slots
+            .retained
             .iter()
-            .flatten()
-            .any(|slot| !self.e1_ax_loop_slot_matches(slot, generation))
+            .any(|batch| !self.e1_ax_retained_batch_matches(batch, generation))
         {
             return false;
         }
@@ -1620,6 +2012,15 @@ impl System {
             }
             Some(E1AxPlaybackUpdate::TerminalStop(stop))
                 if self.e1_terminal_stop_cursor(ring.player, ring.codec) != Some(stop) =>
+            {
+                return false;
+            }
+            Some(E1AxPlaybackUpdate::SeekPrefill(period))
+                if ring
+                    .player
+                    .checked_add(0x134)
+                    .and_then(|address| self.mem.ram(address, 4))
+                    .is_none_or(|bytes| word(bytes, 0) != period) =>
             {
                 return false;
             }
@@ -1672,15 +2073,18 @@ impl System {
             })
     }
 
-    fn e1_ax_loop_slot_matches(&self, slot: &E1AxLoopSlot, generation: u64) -> bool {
-        let ring = slot.ring;
+    fn e1_ax_retained_batch_matches(&self, batch: &E1AxRetainedBatch, generation: u64) -> bool {
+        let ring = batch.ring;
         self.e1_ax_ring_is_current(ring, generation)
-            && self.e1_ring_targets(ring.player, ring.slot, ring.width, E1ChannelBatch::STEREO)
-                == Some(slot.buffers)
-            && slot.buffers.iter().enumerate().all(|(i, &buffer)| {
-                self.mem.ram(buffer, ring.width)
-                    == Some(&slot.data[i * ring.width..(i + 1) * ring.width])
-            })
+            && self.e1_ring_targets(ring.player, ring.slot, ring.width, batch.channels)
+                == Some(batch.buffers)
+            && batch.buffers[..batch.channels.count]
+                .iter()
+                .enumerate()
+                .all(|(i, &buffer)| {
+                    self.mem.ram(buffer, ring.width)
+                        == Some(&batch.data[i * ring.width..(i + 1) * ring.width])
+                })
     }
 
     fn e1_ring_targets(

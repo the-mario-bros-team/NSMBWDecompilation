@@ -961,6 +961,18 @@ impl<'a> Brstm<'a> {
         Ok((prepared, parameter_block))
     }
 
+    /// The authored history at the start of a block, without a HEAD fallback.
+    pub fn adpc_block_history(&self, block: usize, channel: usize) -> Result<(i16, i16), Error> {
+        if block >= self.layout.block_count || channel >= self.channels.len() {
+            return Err(Error::InvalidBlock);
+        }
+        let SeekHistory::Adpc(histories) = self.seek_history else {
+            return Err(Error::MissingSeekHistory);
+        };
+        let [a, b, c, d] = histories[block * self.channels.len() + channel];
+        Ok((i16::from_be_bytes([a, b]), i16::from_be_bytes([c, d])))
+    }
+
     fn seek_context(
         &self,
         block: usize,
@@ -973,11 +985,7 @@ impl<'a> Brstm<'a> {
             SeekHistory::Head if block == 0 => {
                 (channel_info.initial.recent, channel_info.initial.previous)
             }
-            SeekHistory::Adpc(histories) => {
-                let [a, b, c, d] = histories[block * self.channels.len() + channel];
-                (i16::from_be_bytes([a, b]), i16::from_be_bytes([c, d]))
-            }
-            _ => return Err(Error::MissingSeekHistory),
+            _ => self.adpc_block_history(block, channel)?,
         };
         let mut decoder = AdpcmDecoder {
             predictor_scale: 0,

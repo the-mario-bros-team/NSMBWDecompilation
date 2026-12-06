@@ -18,7 +18,7 @@ mod gx_trace;
 use std::collections::{HashMap, VecDeque};
 
 use guest_mem::Mem;
-use hle_ios::Ios;
+use hle_ios::{Ios, StmButton};
 
 pub use dsp::Dsp;
 pub use gx_trace::{GxRamWatch, GxTrace};
@@ -330,7 +330,7 @@ impl Hw {
         let off = a & 0xFFF;
         Some(match a >> 12 {
             0x0C003 => match off {
-                0x00 => self.cause() | INT_RESET_BUTTON,
+                0x00 => self.cause() | (!self.pi_regs[0] & INT_RESET_BUTTON),
                 0x04 => self.pi_mask,
                 0x2C => 0x2465_00B1, // Flipper revision
                 _ => self.pi_regs[(off / 4) as usize & 0x3F],
@@ -432,7 +432,33 @@ impl Hw {
         }
     }
 
+    /// Sets the physical Reset level. Returns whether a new press notified IOS.
+    pub fn set_reset_button(&mut self, mem: &mut Mem, pressed: bool) -> bool {
+        // PI cause is computed. Its backing slot keeps the press state in
+        // checkpoints, with zero matching the released level in old states.
+        let was_pressed = self.pi_regs[0] & INT_RESET_BUTTON != 0;
+        self.pi_regs[0] = if pressed { INT_RESET_BUTTON } else { 0 };
+        pressed && !was_pressed && self.queue_stm_button(mem, StmButton::Reset)
+    }
+
+    /// Returns whether the simulated Power button notified IOS.
+    pub fn press_power_button(&mut self, mem: &mut Mem) -> bool {
+        self.queue_stm_button(mem, StmButton::Power)
+    }
+
+    fn queue_stm_button(&mut self, mem: &mut Mem, button: StmButton) -> bool {
+        let Some(reply) = self.ios.stm_button(mem, button) else {
+            return false;
+        };
+        self.ios_writes += 1;
+        self.ipc.replies.push_back(reply);
+        true
+    }
+
     fn run_ipc(&mut self, mem: &mut Mem) {
+        if self.ios.shutdown_requested() {
+            return;
+        }
         let done = self.ios.poll(mem, self.now);
         if !done.is_empty() {
             self.ios_writes += done.len() as u64;
@@ -453,6 +479,7 @@ impl Hw {
         } else if let Some(rep) = self.ipc.replies.pop_front() {
             self.ipc.armmsg = rep;
             self.ipc.y1 = true;
+            self.ios.ipc_reply_posted(rep);
         }
         self.update_ipc_irq();
     }

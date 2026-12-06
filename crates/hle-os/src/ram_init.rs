@@ -7,6 +7,71 @@ use guest_mem::Mem;
 const CONDITION_INIT: u32 = 0x801b_3140;
 pub(super) const CONDITION_INIT_TARGET: u32 = 0x801b_4b20;
 pub(super) const CONDITION_INIT_TARGET_BLR: u32 = CONDITION_INIT_TARGET + 12;
+pub(super) const HEAP_LIST_INIT: u32 = 0x801d_55c0;
+pub(super) const HEAP_LIST_INIT_BLR: u32 = 20;
+
+/// Accounts for the E1 MEMInitList leaf's four ordered RAM stores.
+pub(super) fn run_heap_list_init(pc: u32, cpu: &mut Cpu, mem: &mut Mem, end: u64) -> AccountedLeaf {
+    const CODE_BYTES: u32 = HEAP_LIST_INIT_BLR + 4;
+    const CYCLES: u64 = (CODE_BYTES / 4) as u64;
+    let header = cpu.gpr[3];
+    let return_to = cpu.lr & !3;
+    if pc != HEAP_LIST_INIT || cpu.pc != pc || header == 0 || return_to == 0 {
+        return AccountedLeaf::Unsupported;
+    }
+    let Some(code) = mem.ram(pc, CODE_BYTES as usize) else {
+        return AccountedLeaf::Unsupported;
+    };
+    let mut words = code
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(u32::from_be_bytes);
+    let zero = words.next().expect("fixed initializer body");
+    let scratch = zero & 0x03e0_0000;
+    if !matches!(scratch >> 21, 0 | 5..=12)
+        || zero != (0x3800_0000 | scratch)
+        || !words.eq([
+            0x9003_0000 | scratch, // stw scratch,0(r3)
+            0x9003_0004 | scratch, // stw scratch,4(r3)
+            0xb003_0008 | scratch, // sth scratch,8(r3)
+            0xb083_000a,           // sth r4,10(r3)
+            0x4e80_0020,
+        ])
+    {
+        return AccountedLeaf::Unsupported;
+    }
+    let mut protected = Vec::new();
+    for (address, bytes) in [(pc, CODE_BYTES), (return_to, 4), (header, 12)] {
+        if reserve_span(mem, &mut protected, address, bytes).is_none() {
+            return AccountedLeaf::Unsupported;
+        }
+    }
+    if end.saturating_sub(cpu.cycles) <= CYCLES {
+        return AccountedLeaf::Poll;
+    }
+    let mut next = cpu.clone();
+    if next.step(mem).is_err() {
+        return AccountedLeaf::Unsupported;
+    }
+    // The four matched stores only touch RAM. Retire the original BLR before
+    // publishing the stores so a failed check leaves the original state live.
+    next.cycles += CYCLES - 2;
+    next.pc = pc + HEAP_LIST_INIT_BLR;
+    if next.step(mem).is_err() {
+        return AccountedLeaf::Unsupported;
+    }
+    mem.write_u32(header, 0).expect("validated heap list RAM");
+    mem.write_u32(header + 4, 0)
+        .expect("validated heap list RAM");
+    mem.write_u16(header + 8, 0)
+        .expect("validated heap list RAM");
+    mem.write_u16(header + 10, cpu.gpr[4] as u16)
+        .expect("validated heap list RAM");
+    *cpu = next;
+    AccountedLeaf::Retired(CYCLES)
+}
 
 /// Accounts for the E1 OSInitCond tail branch and the shared queue initializer.
 pub(super) fn run_condition_init(pc: u32, cpu: &mut Cpu, mem: &mut Mem, end: u64) -> AccountedLeaf {

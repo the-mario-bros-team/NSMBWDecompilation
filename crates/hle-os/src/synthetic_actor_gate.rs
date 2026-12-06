@@ -6550,6 +6550,8 @@ fn guest_isfs_file_stats_preserve_the_reply_and_open_cursors() {
 #[test]
 fn guest_stm_release_replies_to_the_armed_hook_before_the_caller_after_restore() {
     const IPC: u32 = 0xcd00_0000;
+    const PI_CAUSE: u32 = 0xcc00_3000;
+    const RESET_RELEASED: u32 = 1 << 16;
     const CODE: u32 = ACTOR + 0x300;
     const IMMEDIATE: u32 = 0x5100;
     const EVENTHOOK: u32 = 0x5140;
@@ -6599,6 +6601,14 @@ fn guest_stm_release_replies_to_the_armed_hook_before_the_caller_after_restore()
         assert_eq!(system.mem.read_u32(req), Ok(8));
         assert_eq!(system.mem.read_u32(req + 4), Ok(result));
     };
+    let reset_released =
+        |system: &mut System| system.mem.read_u32(PI_CAUSE).unwrap() & RESET_RELEASED != 0;
+    let set_reset = |system: &mut System, pressed| {
+        system
+            .hw
+            .borrow_mut()
+            .set_reset_button(&mut system.mem, pressed)
+    };
 
     submit(&mut system, ARM, eventhook, 0x1000, EVENT);
     assert_eq!(signal(&mut system, ARM, 2), (0, ARM));
@@ -6607,6 +6617,8 @@ fn guest_stm_release_replies_to_the_armed_hook_before_the_caller_after_restore()
     restored.load_state(system.save_state()).unwrap();
     for system in [&mut system, &mut restored] {
         submit(system, RELEASE, immediate, 0x3002, OUTPUT);
+        assert_eq!(system.mem.read_u32(RELEASE), Ok(6));
+        assert!(!system.hw.borrow_mut().press_power_button(&mut system.mem));
         assert_eq!(signal(system, RELEASE, 2), (4, ARM));
         finish(system, ARM, 0);
         assert_eq!(system.mem.read_u32(EVENT), Ok(0));
@@ -6627,6 +6639,120 @@ fn guest_stm_release_replies_to_the_armed_hook_before_the_caller_after_restore()
         finish(system, OTHER, -2i32 as u32);
         assert_eq!(signal(system, OTHER, 4), (0, OTHER));
         assert_eq!(system.mem.read_u32(ARM), Ok(6));
+
+        assert!(reset_released(system));
+        assert!(set_reset(system, true));
+        assert!(!reset_released(system));
+        let mut held_reset = fixture.boot("stm-reset-held");
+        held_reset.load_state(system.save_state()).unwrap();
+        assert!(!reset_released(&mut held_reset));
+        assert_eq!(signal(&mut held_reset, ARM, 0), (4, ARM));
+        finish(&mut held_reset, ARM, 0);
+        assert_eq!(held_reset.mem.read_u32(EVENT), Ok(0x0002_0000));
+        assert!(!set_reset(&mut held_reset, false));
+        assert!(reset_released(&mut held_reset));
+
+        assert_eq!(signal(system, ARM, 0), (4, ARM));
+        finish(system, ARM, 0);
+        assert_eq!(system.mem.read_u32(EVENT), Ok(0x0002_0000));
+        assert_eq!(system.mem.ram(EVENT + 4, 28), Some([0xa5; 28].as_slice()));
+        assert_eq!(signal(system, ARM, 4), (0, ARM));
+
+        submit(system, ARM, eventhook, 0x1000, EVENT);
+        assert_eq!(signal(system, ARM, 2), (0, ARM));
+        assert!(!set_reset(system, true));
+        assert_eq!(system.mem.read_u32(ARM), Ok(6));
+        assert!(!set_reset(system, false));
+        assert!(reset_released(system));
+        assert!(system.hw.borrow_mut().press_power_button(&mut system.mem));
+        assert!(!system.hw.borrow_mut().press_power_button(&mut system.mem));
+        assert_eq!(signal(system, ARM, 0), (4, ARM));
+        finish(system, ARM, 0);
+        assert_eq!(system.mem.read_u32(EVENT), Ok(0x800));
+        assert_eq!(signal(system, ARM, 4), (0, ARM));
+
+        submit(system, ARM, eventhook, 0x1000, EVENT);
+        assert_eq!(signal(system, ARM, 2), (0, ARM));
+        assert_eq!(guest_ipc_request(system, 2, eventhook, &[]), 0);
+        assert!(!system.hw.borrow_mut().press_power_button(&mut system.mem));
+        assert_eq!(system.mem.read_u32(ARM), Ok(6));
+        assert_eq!(system.mem.read_u32(EVENT), Ok(0x800));
+    }
+}
+
+#[test]
+fn guest_stm_shutdown_stops_after_its_ipc_reply() {
+    const IPC: u32 = 0xcd00_0000;
+    const CODE: u32 = ACTOR + 0x300;
+    const PATH: u32 = 0x5100;
+    const INPUT: u32 = 0x5200;
+    const OUTPUT: u32 = 0x5220;
+    const REQUEST: u32 = 0x5300;
+
+    let fixture = DiscFixture::new();
+    for (name, opcode) in [("stm-shutdown", 0x2003), ("stm-idle", 0x2004)] {
+        let mut system = fixture.boot(name);
+        system
+            .mem
+            .ram_mut(PATH, 19)
+            .unwrap()
+            .copy_from_slice(b"/dev/stm/immediate\0");
+        let fd = guest_ipc_request(&mut system, 1, 0, &[PATH, 0]);
+        assert_eq!(fd, 0);
+        assert!(system.mem.fill_ram(OUTPUT, 0xa5, 32));
+        let malformed = [opcode, INPUT, 31, OUTPUT, 32];
+        assert_eq!(
+            guest_ipc_request(&mut system, 6, fd, &malformed),
+            -4i32 as u32
+        );
+        assert!(!system.shutdown_requested());
+        assert_eq!(system.mem.ram(OUTPUT, 32), Some([0xa5; 32].as_slice()));
+        let running = system.save_state();
+
+        for (i, word) in [6, 0, fd, opcode, INPUT, 32, OUTPUT, 32]
+            .into_iter()
+            .enumerate()
+        {
+            system.mem.write_u32(REQUEST + 4 * i as u32, word).unwrap();
+        }
+        system.mem.write_u32(CODE + 8, 0x4800_0000).unwrap(); // b .
+        system.cpu.pc = CODE;
+        system.cpu.gpr[3..6].copy_from_slice(&[REQUEST, IPC, 1]);
+        assert!(system.run_slice(2, |_, _, _| true).unwrap());
+        assert_eq!(system.mem.read_u32(IPC + 4), Ok(2));
+        assert_eq!(system.mem.read_u32(REQUEST), Ok(8));
+        assert_eq!(system.mem.read_u32(REQUEST + 4), Ok(0));
+        assert!(!system.shutdown_requested());
+
+        let mut restored = fixture.boot(&format!("{name}-pending"));
+        restored.load_state(system.save_state()).unwrap();
+        for (system, run_field) in [(&mut system, false), (&mut restored, true)] {
+            assert!(!system.shutdown_requested());
+            system.cpu.pc = CODE;
+            system.cpu.gpr[3..6].copy_from_slice(&[REQUEST, IPC, 2]);
+            if run_field {
+                let limit = system.cpu.cycles + 8 * SLICE;
+                system.run_field(limit).unwrap();
+                assert!(system.cpu.cycles < limit);
+            } else {
+                assert!(!system.run_slice(2, |_, _, _| true).unwrap());
+            }
+            assert!(system.shutdown_requested());
+            assert_eq!(system.mem.read_u32(IPC + 4), Ok(4));
+            assert_eq!(system.mem.read_u32(IPC + 8), Ok(REQUEST));
+            assert_eq!(system.mem.ram(OUTPUT, 32), Some([0xa5; 32].as_slice()));
+
+            let mut stopped = fixture.boot(&format!("{name}-stopped"));
+            stopped.load_state(system.save_state()).unwrap();
+            assert!(stopped.shutdown_requested());
+            let retired = stopped.steps;
+            stopped.run_field(stopped.cpu.cycles + SLICE).unwrap();
+            assert!(!stopped.run_slice(1, |_, _, _| true).unwrap());
+            assert_eq!(stopped.steps, retired);
+        }
+
+        restored.load_state(running).unwrap();
+        assert!(!restored.shutdown_requested());
     }
 }
 
@@ -9675,6 +9801,31 @@ fn e1_pcm_ax_preemptive_loop_plays_forward_into_the_retained_successor() {
 }
 
 #[test]
+fn e1_pcm_ax_preemptive_loop_covers_active_pair_and_singleton() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestActivePrefixPcmLoop, 1, false);
+}
+
+#[test]
+fn e1_pcm16_ax_starts_with_a_nonzero_seek_across_the_prefilled_ring() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestPcm16Seek, 1, false);
+}
+
+#[test]
+fn e1_adpcm_ax_starts_at_a_nonzero_adpc_row_across_the_prefilled_ring() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestAdpcmSeek, 2, false);
+}
+
+#[test]
+fn e1_adpcm_ax_preemptive_loop_covers_active_pair_and_singleton() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestActivePrefixAdpcmLoop, 2, false);
+}
+
+#[test]
+fn e1_adpcm_ax_active_prefix_rearms_at_the_physical_wrap() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestActivePrefixAdpcmResume, 2, false);
+}
+
+#[test]
 fn e1_adpcm_ax_preemptive_loop_publication_reloads_mounted_head_history() {
     run_e1_brstm_ring_fixture(E1RingFixture::GuestAdpcmPreemptiveLoop, 2, false);
 }
@@ -9698,8 +9849,28 @@ fn e1_mounted_terminal_stop_direct_src2_plays_the_fetched_samples_and_completes(
     }
 }
 
+#[test]
+fn e1_mounted_terminal_stop_completes_a_mono_voice() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestMonoTerminalStop, 1, false);
+}
+
+#[test]
+fn e1_mounted_terminal_stop_completes_the_pair_and_singleton() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestActivePrefixTerminalStop, 1, false);
+}
+
 const E1_PCM_LOOP_HEAD: [[i16; 2]; 2] = [[1024, -2048], [-3072, 4096]];
 const E1_PCM_PRE_LOOP: [[i16; 2]; 2] = [[512, 768], [-1792, -2560]];
+const E1_ACTIVE_PCM_SUCCESSOR: [[i16; 2]; 4] =
+    [[1010, -1020], [2010, -2020], [3010, -3020], [9910, 9920]];
+const E1_ACTIVE_PCM_PRIOR: [[i16; 2]; 4] =
+    [[1100, -1500], [1700, -1900], [2100, -2400], [9100, 9100]];
+const E1_ACTIVE_PCM_TERMINAL: [[i16; 2]; 4] =
+    [[1000, -1200], [2000, -2200], [3000, -3200], [9000, 9000]];
+const E1_ACTIVE_ADPCM_HEAD: [[i16; 3]; 4] =
+    [[0x11, 100, -20], [0x21, -150, 30], [0x31, 75, -125], [0x41, -400, 220]];
+const E1_ACTIVE_ADPCM_RESIDUALS: [[i16; 4]; 3] =
+    [[3, -2, 5, -6], [2, -3, -4, 7], [-1, 4, 2, -8]];
 const E1_ADPCM_LOOP_HEAD: [[i16; 3]; 2] = [[0x11, 100, -20], [0x21, -150, 30]];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -9716,6 +9887,13 @@ enum E1RingFixture {
     GuestAdpcmResumeStream,
     GuestTerminalStop,
     GuestTerminalStopNative,
+    GuestMonoTerminalStop,
+    GuestActivePrefixTerminalStop,
+    GuestActivePrefixPcmLoop,
+    GuestPcm16Seek,
+    GuestAdpcmSeek,
+    GuestActivePrefixAdpcmLoop,
+    GuestActivePrefixAdpcmResume,
     QueuedRead,
     QueuedRebound,
     GuestMono,
@@ -9970,14 +10148,17 @@ fn assert_e1_completed_active_prefix(
     tail: nw4r_stream::E1StreamRefill,
     buffers: [u32; 4],
     fd: u32,
-    queued: bool,
+    mode: E1RingFixture,
 ) -> (Vec<u8>, u64, Vec<i16>) {
-    use hw::ax::{pb, FMT_PCM16, FRAME};
+    use hw::ax::{FMT_ADPCM, FMT_PCM16, FRAME, pb};
 
     const VPB: u32 = 0x8001_2000;
     const TRACK_VOICE: u32 = 0x8001_3980;
     const AX_VOICE: u32 = 0x8001_4000;
     const GENERATION: u64 = 7;
+    let queued = mode == E1RingFixture::QueuedActivePrefix;
+    let resume = mode == E1RingFixture::GuestActivePrefixAdpcmResume;
+    let adpcm_loop = mode == E1RingFixture::GuestActivePrefixAdpcmLoop || resume;
     let sources = [VPB + 0x168, VPB + 0x2D0, VPB];
     let pbs = [
         AX_TEST_PB + pb::SIZE as u32,
@@ -10013,7 +10194,8 @@ fn assert_e1_completed_active_prefix(
         let source = sources[i];
         let ax_voice = AX_VOICE + 0x80 * (i as u32 + 1);
         let image = source + 0x28;
-        let start = (buffers[i] & 0x1FFF_FFFF) / 2;
+        let physical = buffers[i] & 0x1FFF_FFFF;
+        let start = if adpcm_loop { 2 * physical + 2 } else { physical / 2 };
         for (address, value) in [
             (source + 0x10, 0x8026_26F0),
             (source + 0x14, ax_voice),
@@ -10035,13 +10217,31 @@ fn assert_e1_completed_active_prefix(
         for (offset, value) in [
             (pb::RUNNING, 1),
             (pb::SRC_TYPE, 2),
-            (pb::FORMAT, FMT_PCM16),
-            (pb::ADPCM_GAIN, 0x800),
+            (pb::FORMAT, if adpcm_loop { FMT_ADPCM } else { FMT_PCM16 }),
+            (pb::ADPCM_GAIN, if adpcm_loop { 0 } else { 0x800 }),
             (pb::MIXER + 4 * i as u32, 0x8000),
             (pb::VOL_ENV, 0x8000),
         ] {
             system.mem.write_u16(image + offset, value).unwrap();
         }
+    }
+    if mode == E1RingFixture::GuestActivePrefixPcmLoop || adpcm_loop {
+        return assert_e1_active_prefix_loop(system, file, tail, fd, sources, pbs, resume);
+    }
+    if mode == E1RingFixture::GuestActivePrefixTerminalStop {
+        let played = assert_e1_mounted_terminal_stop(
+            system,
+            file,
+            tail,
+            fd,
+            sources,
+            [[4000, 5000], [-4400, -5400]],
+            true,
+        );
+        assert_eq!(system.mem.read_u32(tail.file_stream + 0x18), Ok(0x2E0));
+        assert_eq!(system.mem.ram(buffers[3] - 32, 32), Some(&[0xA6; 32][..]));
+        assert_eq!(system.mem.ram(buffers[3], 32), Some(&[0x6C; 32][..]));
+        return played;
     }
 
     let pair = nw4r_stream::E1StreamRefill {
@@ -10211,13 +10411,24 @@ fn run_e1_brstm_ring_fixture(
     let pcm_forward = mode == E1RingFixture::GuestPcmForwardLoop;
     let terminal_stop = matches!(
         mode,
-        E1RingFixture::GuestTerminalStop | E1RingFixture::GuestTerminalStopNative
+        E1RingFixture::GuestTerminalStop
+            | E1RingFixture::GuestTerminalStopNative
+            | E1RingFixture::GuestMonoTerminalStop
     );
-    let preemptive_loop = mode == E1RingFixture::GuestPcmPreemptiveLoop || pcm_forward || adpcm_loop;
+    let terminal_prefix = mode == E1RingFixture::GuestActivePrefixTerminalStop;
+    let adpcm_seek = mode == E1RingFixture::GuestAdpcmSeek;
+    let startup_seek = mode == E1RingFixture::GuestPcm16Seek || adpcm_seek;
+    let prefix_adpcm_loop = matches!(
+        mode,
+        E1RingFixture::GuestActivePrefixAdpcmLoop | E1RingFixture::GuestActivePrefixAdpcmResume
+    );
+    let prefix_loop = mode == E1RingFixture::GuestActivePrefixPcmLoop || prefix_adpcm_loop;
+    let preemptive_loop =
+        mode == E1RingFixture::GuestPcmPreemptiveLoop || pcm_forward || adpcm_loop || prefix_loop;
     let loop_update = mode == E1RingFixture::GuestPcmLoopUpdate || preemptive_loop;
     let bases = [
         0x9000_5000,
-        if loop_update || terminal_stop {
+        if loop_update || terminal_stop || startup_seek {
             0x9000_5800
         } else {
             0xD000_5800
@@ -10225,9 +10436,19 @@ fn run_e1_brstm_ring_fixture(
     ];
     const EARLY_BASES: [u32; 2] = [0x9000_4800, 0xD000_4C00];
     const INACTIVE_BASE: u32 = 0x9000_6400;
+    let early_bases = if terminal_prefix || prefix_loop {
+        [0x9000_4800, 0x9000_4C00]
+    } else {
+        EARLY_BASES
+    };
     let active_prefix = matches!(
         mode,
-        E1RingFixture::GuestActivePrefix | E1RingFixture::QueuedActivePrefix
+        E1RingFixture::GuestActivePrefix
+            | E1RingFixture::QueuedActivePrefix
+            | E1RingFixture::GuestActivePrefixTerminalStop
+            | E1RingFixture::GuestActivePrefixPcmLoop
+            | E1RingFixture::GuestActivePrefixAdpcmLoop
+            | E1RingFixture::GuestActivePrefixAdpcmResume
     );
     let limited = matches!(
         mode,
@@ -10237,6 +10458,7 @@ fn run_e1_brstm_ring_fixture(
         mode,
         E1RingFixture::GuestMono
             | E1RingFixture::QueuedMono
+            | E1RingFixture::GuestMonoTerminalStop
             | E1RingFixture::GuestLaterSingle
             | E1RingFixture::QueuedLaterSingle
             | E1RingFixture::GuestLimited
@@ -10255,13 +10477,23 @@ fn run_e1_brstm_ring_fixture(
     let first_channel = if later { 2 } else { 0 };
     let active_channels = first_channel + channels;
     let file_channels = active_channels + u32::from(limited);
-    let full_blocks =
-        u32::from(limited || loop_update || terminal_stop) + u32::from(preemptive_loop);
+    let full_blocks = if startup_seek {
+        6
+    } else {
+        u32::from(limited || loop_update || terminal_stop) + u32::from(preemptive_loop)
+    };
     let bytes_read = 32 * channels;
     let payload_bytes = 32 * file_channels * (full_blocks + 1);
     let block_start = DATA + full_blocks * file_channels * 32;
-    let read_start = block_start + 32 * first_channel;
-    let slot = if preemptive_loop { 2 } else { 1 };
+    let first_read = if startup_seek { DATA + 64 } else { block_start };
+    let read_start = first_read + 32 * first_channel;
+    let slot = if startup_seek {
+        0
+    } else if preemptive_loop {
+        2
+    } else {
+        1
+    };
     let ring_buffers = bases.map(|base| base + 32 * slot);
     let (player_mode, ax_format, gain, full_samples, tail_bytes) = match codec {
         0 => (2, FMT_PCM8, 0x100, 32, 10),
@@ -10360,7 +10592,7 @@ fn run_e1_brstm_ring_fixture(
         file[inactive + 1..inactive + 6].fill(0x59);
         file[inactive + 6..inactive + 32].fill(0xF5);
     }
-    if active_prefix {
+    if active_prefix && !prefix_adpcm_loop {
         for (channel, samples) in [[1000i16, -1200], [2000, -2200], [3000, -3200], [9000, 9000]]
             .into_iter()
             .enumerate()
@@ -10371,6 +10603,18 @@ fn run_e1_brstm_ring_fixture(
                     .copy_from_slice(&samples[sample % 2].to_be_bytes());
             }
             file[begin + 20..begin + 32].fill(0xD0 + channel as u8);
+        }
+        if terminal_prefix {
+            for (channel, samples) in [[1100i16, -1500], [1700, -1900], [2100, -2400], [9100, 9100]]
+                .into_iter()
+                .enumerate()
+            {
+                let begin = DATA as usize + 32 * channel;
+                for sample in 0..16 {
+                    file[begin + sample * 2..begin + sample * 2 + 2]
+                        .copy_from_slice(&samples[sample % 2].to_be_bytes());
+                }
+            }
         }
     }
     if adpcm_loop {
@@ -10399,6 +10643,107 @@ fn run_e1_brstm_ring_fixture(
         for (channel, byte) in [0x17, 0xE4].into_iter().enumerate() {
             file[DATA as usize + 32 * channel + 31] = byte;
         }
+    } else if prefix_adpcm_loop {
+        file[0x61] = 1;
+        for (channel, [predictor, recent, previous]) in E1_ACTIVE_ADPCM_HEAD.into_iter().enumerate()
+        {
+            let record = 0xD0 + channel * 0x38;
+            let coefficient = record + 4 * (channel + 1) + 2;
+            file[coefficient..coefficient + 2].copy_from_slice(&2048i16.to_be_bytes());
+            for (i, value) in [predictor, recent, previous].into_iter().enumerate() {
+                let address = record + 0x28 + 2 * i;
+                file[address..address + 2].copy_from_slice(&value.to_be_bytes());
+            }
+            for (row, residuals) in E1_ACTIVE_ADPCM_RESIDUALS.into_iter().enumerate() {
+                let at = DATA as usize + 32 * (4 * row + channel);
+                let length = if row == 2 { 6 } else { 32 };
+                let nibble = residuals[channel] as u8 & 15;
+                for frame in file[at..at + length].chunks_mut(8) {
+                    frame[0] = predictor as u8 - u8::from(row != 0);
+                    frame[1..].fill(nibble << 4 | nibble);
+                }
+            }
+        }
+    } else if prefix_loop {
+        file[0x61] = 1;
+        for (row, samples) in [
+            E1_ACTIVE_PCM_SUCCESSOR,
+            E1_ACTIVE_PCM_PRIOR,
+            E1_ACTIVE_PCM_TERMINAL,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            for (channel, pcm) in samples.into_iter().enumerate() {
+                let begin = DATA as usize + 32 * (4 * row + channel);
+                let count = if row == 2 { 10 } else { 16 };
+                for (sample, bytes) in file[begin..begin + 2 * count]
+                    .as_chunks_mut::<2>()
+                    .0
+                    .iter_mut()
+                    .enumerate()
+                {
+                    *bytes = pcm[sample % 2].to_be_bytes();
+                }
+            }
+        }
+    } else if adpcm_seek {
+        const ADPC: usize = 0x180;
+        for (at, word) in [
+            (0x0C, 0x0040_0003),
+            (0x14, ADPC as u32 - 0x40),
+            (0x18, ADPC as u32),
+            (0x1C, 0x40),
+            (0x44, ADPC as u32 - 0x40),
+            (0x8C, full_samples),
+            (0x90, 4),
+            (ADPC, u32::from_be_bytes(*b"ADPC")),
+            (ADPC + 4, 0x40),
+        ] {
+            file[at..at + 4].copy_from_slice(&word.to_be_bytes());
+        }
+        for (channel, head) in E1_ADPCM_LOOP_HEAD.into_iter().enumerate() {
+            let record = 0xD0 + channel * 0x38;
+            let coefficient = record + 4 * (channel + 1) + 2;
+            file[coefficient..coefficient + 2].copy_from_slice(&2048i16.to_be_bytes());
+            let initial = if channel == 0 {
+                [0x14i16, -8, 25]
+            } else {
+                [0x22i16, 31, -34]
+            };
+            for (i, value) in initial.into_iter().chain(head).enumerate() {
+                let at = record + 0x22 + 2 * i;
+                file[at..at + 2].copy_from_slice(&value.to_be_bytes());
+            }
+            for row in 0..=full_blocks as usize {
+                let at = ADPC + 8 + row * 8 + 4 * channel;
+                for (i, word) in e1_seek_adpcm_yn(row, channel).into_iter().enumerate() {
+                    file[at + 2 * i..at + 2 * i + 2].copy_from_slice(&word.to_be_bytes());
+                }
+                let at = DATA as usize + 32 * (2 * row + channel);
+                let len = if row == full_blocks as usize { 6 } else { 32 };
+                let residual = e1_seek_adpcm_residual(row, channel) as u8 & 15;
+                for frame in file[at..at + len].chunks_mut(8) {
+                    frame[0] = e1_seek_adpcm_header(row, channel);
+                    frame[1..].fill(residual << 4 | residual);
+                }
+            }
+        }
+    } else if startup_seek {
+        for row in 0..=full_blocks as usize {
+            let len = if row == full_blocks as usize { 10 } else { 16 };
+            for channel in 0..2 {
+                let begin = DATA as usize + 32 * (2 * row + channel);
+                for (i, sample) in file[begin..begin + 2 * len]
+                    .as_chunks_mut::<2>()
+                    .0
+                    .iter_mut()
+                    .enumerate()
+                {
+                    *sample = e1_seek_pcm_sample(row * 16 + i)[channel].to_be_bytes();
+                }
+            }
+        }
     } else if loop_update || terminal_stop {
         file[0x61] = u8::from(loop_update);
         let sample_bytes = if codec == 0 { 1 } else { 2 };
@@ -10407,8 +10752,9 @@ fn run_e1_brstm_ring_fixture(
             .take(full_blocks as usize)
             .enumerate()
         {
-            let offset = DATA as usize + block * 64;
-            let (buffers, _) = file[offset..offset + 64].as_chunks_mut::<32>();
+            let row_bytes = 32 * file_channels as usize;
+            let offset = DATA as usize + block * row_bytes;
+            let (buffers, _) = file[offset..offset + row_bytes].as_chunks_mut::<32>();
             for (channel, buffer) in buffers.iter_mut().enumerate() {
                 for (i, dst) in buffer.chunks_exact_mut(sample_bytes).enumerate() {
                     dst.copy_from_slice(&pcm[i % 2][channel].to_be_bytes()[..sample_bytes]);
@@ -10480,7 +10826,7 @@ fn run_e1_brstm_ring_fixture(
         (PLAYER + 0xC0, player_mode),
         (PLAYER + 0xC8, file_channels),
         (PLAYER + 0x11C, 32),
-        (PLAYER + 0x120, 4 + u32::from(pcm_forward)),
+        (PLAYER + 0x120, 4 + u32::from(pcm_forward || prefix_loop || startup_seek)),
         (PLAYER + 0x808, STREAM),
         (PLAYER + 0x810, active_channels),
     ] {
@@ -10501,7 +10847,7 @@ fn run_e1_brstm_ring_fixture(
             .unwrap();
     }
     if later {
-        for (i, base) in EARLY_BASES.into_iter().enumerate() {
+        for (i, base) in early_bases.into_iter().enumerate() {
             system
                 .mem
                 .write_u32(PLAYER + 0x818 + 0x34 * i as u32, base)
@@ -10515,11 +10861,14 @@ fn run_e1_brstm_ring_fixture(
             .unwrap()
             .fill(0x6C);
     }
+    if terminal_prefix {
+        system.mem.ram_mut(INACTIVE_BASE, 32).unwrap().fill(0xA6);
+    }
     system.mem.write_u16(PLAYER + 0xD0, 0x20).unwrap();
     let observed = E1StereoRefill {
         player: PLAYER,
         file_stream: STREAM,
-        offset: block_start - 0x20,
+        offset: first_read - 0x20,
         bytes_per_channel: 32,
         slot,
         bytes_read,
@@ -10660,6 +11009,20 @@ fn run_e1_brstm_ring_fixture(
             .unwrap();
     }
     system.mem.write_u32(entry + 64, 0x4E80_0020).unwrap();
+    if startup_seek {
+        return assert_e1_prefilled_seek(&mut system, &file, observed, fd, vpbs, pbs, adpcm_seek);
+    }
+    if mode == E1RingFixture::GuestMonoTerminalStop {
+        return assert_e1_mounted_terminal_stop(
+            &mut system,
+            &file,
+            observed,
+            fd,
+            [vpbs[0]],
+            pcm,
+            true,
+        );
+    }
     if terminal_stop {
         return assert_e1_mounted_terminal_stop(
             &mut system,
@@ -10671,7 +11034,7 @@ fn run_e1_brstm_ring_fixture(
             mode == E1RingFixture::GuestTerminalStopNative,
         );
     }
-    if loop_update {
+    if loop_update && !prefix_loop {
         return assert_e1_loop_update(&mut system, &file, observed, fd, vpbs, pcm, mode);
     }
     if active_prefix {
@@ -10680,13 +11043,13 @@ fn run_e1_brstm_ring_fixture(
             &file,
             observed,
             [
-                EARLY_BASES[0] + 32,
-                EARLY_BASES[1] + 32,
+                early_bases[0] + 32,
+                early_bases[1] + 32,
                 ring_buffers[0],
                 INACTIVE_BASE + 32,
             ],
             fd,
-            mode == E1RingFixture::QueuedActivePrefix,
+            mode,
         );
     }
     if later {
@@ -10768,6 +11131,13 @@ fn run_e1_brstm_ring_fixture(
             | E1RingFixture::GuestAdpcmResumeStream
             | E1RingFixture::GuestTerminalStop
             | E1RingFixture::GuestTerminalStopNative
+            | E1RingFixture::GuestMonoTerminalStop
+            | E1RingFixture::GuestActivePrefixTerminalStop
+            | E1RingFixture::GuestActivePrefixPcmLoop
+            | E1RingFixture::GuestPcm16Seek
+            | E1RingFixture::GuestAdpcmSeek
+            | E1RingFixture::GuestActivePrefixAdpcmLoop
+            | E1RingFixture::GuestActivePrefixAdpcmResume
             | E1RingFixture::QueuedRebound
             | E1RingFixture::GuestMono
             | E1RingFixture::GuestLaterPair
@@ -10881,43 +11251,7 @@ fn run_e1_brstm_ring_fixture(
     });
 
     system.hw.borrow_mut().dsp.ax.set_native_linear_adpcm(true);
-    // Guest execution of the full-copy branch of __AXServiceVPB, then the
-    // service loop's dirty-bit clear. The target is selected through the SDA
-    // table and VPB index, as in the checked-in PowerPC routine.
-    let publish = ACTOR + 0x1000;
-    let get_pb_address = [
-        0x808D_AF88, // lwz r4,-0x5078(r13)
-        0x80A3_0018, // lwz r5,0x18(r3)
-        0x1CA5_0140, // mulli r5,r5,0x140
-        0x7C84_2A14, // add r4,r4,r5
-    ];
-    for (i, word) in get_pb_address.into_iter().enumerate() {
-        system.mem.write_u32(publish + 4 * i as u32, word).unwrap();
-    }
-    for word in 0..80u32 {
-        system
-            .mem
-            .write_u32(publish + 16 + 8 * word, 0x80C3_0000 | (0x28 + word * 4))
-            .unwrap();
-        system
-            .mem
-            .write_u32(publish + 20 + 8 * word, 0x90C4_0000 | (word * 4))
-            .unwrap();
-    }
-    system
-        .mem
-        .write_u32(publish + 16 + 8 * 80, 0x9003_001C)
-        .unwrap(); // stw r0,0x1c(r3)
-    for (vpb, dsp_pb) in vpbs.into_iter().zip(pbs).take(channels as usize) {
-        system.cpu.pc = publish;
-        system.cpu.gpr[0] = 0;
-        system.cpu.gpr[3] = vpb;
-        system.run_slice(165, |_, _, _| true).unwrap();
-        assert_eq!(
-            system.mem.ram(dsp_pb, pb::SIZE),
-            system.mem.ram(vpb + 0x28, pb::SIZE)
-        );
-    }
+    run_e1_ax_full_service(&mut system, &vpbs[..channels as usize], &pbs[..channels as usize]);
     let published = publication.as_ref().map(|publication| {
         assert!(system
             .verify_e1_stereo_ax_published(publication, GENERATION + 1)
@@ -10988,7 +11322,7 @@ fn run_e1_brstm_ring_fixture(
 
     // Guest execution of the four halfword copies of the flags-zero branch.
     let readback = ACTOR + 0x1300;
-    for (i, word) in get_pb_address.into_iter().enumerate() {
+    for (i, word) in E1_AX_INDEXED_PB.into_iter().enumerate() {
         system.mem.write_u32(readback + 4 * i as u32, word).unwrap();
     }
     for (i, (src, dst)) in [(0x10, 0x38), (0x6A, 0x92), (0x7A, 0xA2), (0x7C, 0xA4)]
@@ -11248,16 +11582,16 @@ fn assert_e1_pcm_partial_publication(
     played
 }
 
-fn assert_e1_mounted_terminal_stop(
+fn assert_e1_mounted_terminal_stop<const N: usize>(
     system: &mut System,
     file: &[u8],
     tail: nw4r_stream::E1StereoRefill,
     fd: u32,
-    sources: [u32; 2],
+    sources: [u32; N],
     tail_pcm: [[i16; 2]; 2],
     native_direct: bool,
 ) -> (Vec<u8>, u64, Vec<i16>) {
-    use hw::ax::{pb, FMT_ADPCM, FMT_PCM16, FRAME};
+    use hw::ax::{FMT_ADPCM, FMT_PCM16, FRAME, pb};
 
     const MANAGER: u32 = 0x803F_C810;
     const ZERO: u32 = 0x803F_C500;
@@ -11272,12 +11606,17 @@ fn assert_e1_mounted_terminal_stop(
     const EVENT: u32 = 0x8001_7900;
     const GENERATION: u64 = 10;
     const SEEDS: [[i16; 2]; 4] = [[12, -21], [100, -200], [-1300, 1420], [3210, -4110]];
-    let pbs = [AX_TEST_PB, AX_TEST_PB + pb::SIZE as u32];
+    let pbs = sources.map(|source| system.mem.read_u32(source + 0x28 + 4).unwrap());
     let format = system.mem.read_u16(sources[0] + 0x28 + pb::FORMAT).unwrap();
     let adpcm = format == FMT_ADPCM;
     let width = if format == FMT_PCM16 { 2 } else { 1 };
     let stride = if adpcm { 56 } else { 32 / width };
-    let starts = [0, 1].map(|i| system.mem.read_u32(tail.player + 0x818 + 0x34 * i).unwrap());
+    let starts: [u32; N] = std::array::from_fn(|i| {
+        system
+            .mem
+            .read_u32(tail.player + 0x818 + 0x34 * i as u32)
+            .unwrap()
+    });
     let buffers = starts.map(|base| base + 32 * tail.slot);
     let address = |guest| {
         let physical = guest & 0x1FFF_FFFF;
@@ -11445,32 +11784,69 @@ fn assert_e1_mounted_terminal_stop(
         0x4E80_0020, // Visible track detach and voice release.
     ];
     write(system, CALLBACK, &callback);
-    let owner = system.mem.read_u32(sources[0] + 0x14).unwrap();
-    let voice = system.mem.read_u32(owner + 0x3C).unwrap();
-    let track = system.mem.read_u32(voice + 0x98).unwrap();
-    system.mem.write_u32(owner + 0x10, starts[0]).unwrap();
-    for offset in [0x9C, 0x9D, 0x9E] {
-        system.mem.write_u8(voice + offset, 1).unwrap();
+    let mut groups = Vec::new();
+    for (i, source) in sources.into_iter().enumerate() {
+        let owner = system.mem.read_u32(source + 0x14).unwrap();
+        let voice = system.mem.read_u32(owner + 0x3C).unwrap();
+        if groups.iter().any(|&(recorded, _, _)| recorded == voice) {
+            continue;
+        }
+        let track = system.mem.read_u32(voice + 0x98).unwrap();
+        system.mem.write_u32(owner + 0x10, starts[i]).unwrap();
+        for offset in [0x9C, 0x9D, 0x9E] {
+            system.mem.write_u8(voice + offset, 1).unwrap();
+        }
+        groups.push((voice, track, EVENT + 16 * groups.len() as u32));
     }
-    let finish_voice = |system: &mut System| {
-        system.cpu.gpr[6] = MANAGER;
-        system.cpu.gpr[10] = EVENT;
-        run(system, FINISH, voice, finish.len() + callback.len());
+    assert_eq!(groups.len(), N.div_ceil(2));
+    let finish_voices = |system: &mut System| {
+        for &(voice, _, event) in &groups {
+            system.cpu.gpr[6] = MANAGER;
+            system.cpu.gpr[10] = event;
+            run(system, FINISH, voice, finish.len() + callback.len());
+        }
     };
 
+    let file_channels = system.mem.read_u32(tail.player + 0xC8).unwrap();
     let prior = nw4r_stream::E1StreamRefill {
         slot: 0,
-        offset: tail.offset - 64,
+        offset: tail.offset - 32 * file_channels,
         ..tail
     };
-    run_e1_ring_copy_wait(system, file, prior, None, starts, fd, 0);
-    let prior = system
-        .capture_e1_ax_ring_batch(file, prior, 0, GENERATION, &sources)
-        .unwrap();
-    run_e1_ring_copy_wait(system, file, tail, None, buffers, fd, 0);
-    let terminal = system
-        .capture_e1_ax_ring_batch(file, tail, 0, GENERATION, &sources)
-        .unwrap();
+    let capture_row =
+        |system: &mut System, observed: nw4r_stream::E1StreamRefill, buffers: [u32; N]| {
+            sources
+                .chunks(2)
+                .enumerate()
+                .map(|(batch, sources)| {
+                    let first = 2 * batch;
+                    let observed = nw4r_stream::E1StreamRefill {
+                        bytes_read: 32 * sources.len() as u32,
+                        ..observed
+                    };
+                    let pair = [
+                        buffers[first],
+                        buffers.get(first + 1).copied().unwrap_or(0x9000_6800),
+                    ];
+                    run_e1_ring_copy_wait(system, file, observed, None, pair, fd, first as u32);
+                    system
+                        .capture_e1_ax_ring_batch(file, observed, first, GENERATION, sources)
+                        .unwrap()
+                })
+                .collect::<Vec<_>>()
+        };
+    let prior = capture_row(system, prior, starts);
+    let mut terminal = capture_row(system, tail, buffers);
+    let stale_batch = if N > 2 {
+        let first = (N - 1) & !1;
+        let observed = nw4r_stream::E1StreamRefill {
+            bytes_read: 32 * (N - first) as u32,
+            ..tail
+        };
+        system.capture_e1_ax_ring_batch(file, observed, first, GENERATION + 1, &sources[first..])
+    } else {
+        None
+    };
     for (i, (source, dsp)) in sources.into_iter().zip(pbs).enumerate() {
         let p = source + 0x28;
         let image = system.mem.ram(p, pb::SIZE).unwrap().to_vec();
@@ -11500,7 +11876,10 @@ fn assert_e1_mounted_terminal_stop(
         for (j, sample) in SEEDS.into_iter().enumerate() {
             system
                 .mem
-                .write_u16(dsp + pb::LAST_SAMPLES + 2 * j as u32, sample[i] as u16)
+                .write_u16(
+                    dsp + pb::LAST_SAMPLES + 2 * j as u32,
+                    sample.get(i).copied().unwrap_or(0) as u16,
+                )
                 .unwrap();
         }
         system.mem.write_u16(p + pb::IS_STREAM, 1).unwrap();
@@ -11514,36 +11893,63 @@ fn assert_e1_mounted_terminal_stop(
     }
     run(system, MARK_STOP, tail.player, 2);
     assert_eq!(system.mem.read_u8(tail.player + 0x10D), Ok(1));
-    let capture = |system: &System, generation| {
-        system.capture_e1_stereo_ax_terminal_stop(file, &prior, &terminal, generation)
+    let capture = |system: &System, terminal: &[nw4r_stream::E1AxRingBatch], generation| {
+        system.capture_e1_active_ax_terminal_stop::<N>(file, &prior, terminal, generation)
     };
-    assert!(capture(system, GENERATION + 1).is_none());
+    assert!(capture(system, &terminal, GENERATION + 1).is_none());
+    if N > 2 {
+        let last = terminal.len() - 1;
+        assert!(capture(system, &terminal[..last], GENERATION).is_none());
+        let matching = std::mem::replace(&mut terminal[last], stale_batch.unwrap());
+        assert!(capture(system, &terminal, GENERATION).is_none());
+        terminal[last] = matching;
+    }
+    let &(last_voice, last_track, _) = groups.last().unwrap();
     for (addr, wrong) in [
         (MANAGER + 4, ZERO + 0x20),
-        (sources[1] + 0x28 + pb::END_ADDR, end[1] + 1),
+        (sources[N - 1] + 0x28 + pb::END_ADDR, end[N - 1] + 1),
         (tail.player + 0x13C, 1),
+        (last_track + 4, last_voice + 0x10),
     ] {
         let original = system.mem.read_u32(addr).unwrap();
         system.mem.write_u32(addr, wrong).unwrap();
-        assert!(capture(system, GENERATION).is_none());
+        assert!(capture(system, &terminal, GENERATION).is_none());
         assert_eq!(system.mem.read_u32(addr), Ok(wrong));
         system.mem.write_u32(addr, original).unwrap();
     }
-    let stale_prior = starts[1] + 5;
+    let stale_prior = starts[N - 1] + 5;
     let original = system.mem.read_u8(stale_prior).unwrap();
     system.mem.write_u8(stale_prior, original ^ 1).unwrap();
-    assert!(capture(system, GENERATION).is_none());
+    assert!(capture(system, &terminal, GENERATION).is_none());
     system.mem.write_u8(stale_prior, original).unwrap();
-    let publication = capture(system, GENERATION).expect("mounted terminal stop publication");
+    if N == 2 {
+        assert!(
+            system
+                .capture_e1_stereo_ax_terminal_stop(file, &prior[0], &terminal[0], GENERATION)
+                .is_some()
+        );
+    }
+    let publication =
+        capture(system, &terminal, GENERATION).expect("mounted terminal stop publication");
     for source in sources {
         run(system, SERVICE, source, service.len());
     }
+    system.mem.write_u8(stale_prior, original ^ 1).unwrap();
+    assert!(
+        system
+            .verify_e1_ax_published(&publication, GENERATION)
+            .is_none()
+    );
+    system.mem.write_u8(stale_prior, original).unwrap();
     let published = system
-        .verify_e1_stereo_ax_published(&publication, GENERATION)
+        .verify_e1_ax_published(&publication, GENERATION)
         .unwrap();
-    assert!(!system.verify_e1_stereo_ax_readback(&published, GENERATION));
-    finish_voice(system);
-    assert_eq!(system.mem.read_u32(EVENT + 12), Ok(0));
+    assert_eq!(published.parameter_blocks(), pbs);
+    assert!(!system.verify_e1_ax_readback(&published, GENERATION));
+    finish_voices(system);
+    for &(_, _, event) in &groups {
+        assert_eq!(system.mem.read_u32(event + 12), Ok(0));
+    }
 
     system
         .hw
@@ -11561,7 +11967,9 @@ fn assert_e1_mounted_terminal_stop(
     } else {
         SEEDS[2..].to_vec()
     };
-    expected.extend(if adpcm {
+    expected.extend(if N == 3 {
+        [[3200, 3800], [-3900, -4300]]
+    } else if adpcm {
         [[1, -2], [7, 4]]
     } else {
         E1_PCM_LOOP_HEAD
@@ -11569,20 +11977,27 @@ fn assert_e1_mounted_terminal_stop(
     let terminal_pcm = if adpcm { [[3, 1], [-2, 4]] } else { tail_pcm };
     expected.extend(terminal_pcm.into_iter().cycle().take(10));
     expected.resize(FRAME, [0; 2]);
+    if N == 1 {
+        for sample in &mut expected {
+            sample[1] = 0;
+        }
+    }
     assert_eq!(played.len(), 2 * FRAME);
     for (i, (actual, sample)) in played.as_chunks::<2>().0.iter().zip(expected).enumerate() {
         assert_eq!(*actual, sample, "terminal format {format}, frame {i}");
     }
-    assert_eq!(system.hw.borrow().dsp.ax.voices_ended, 2);
-    let native_blocks = if native_direct { 2 } else { 0 };
+    assert_eq!(system.hw.borrow().dsp.ax.voices_ended, N as u64);
+    let native_blocks = if native_direct { N as u64 } else { 0 };
     assert_eq!(
         system.hw.borrow().dsp.ax.native_direct_src2_blocks(),
         native_blocks
     );
-    assert!(!system.verify_e1_stereo_ax_readback(&published, GENERATION));
-    finish_voice(system);
-    assert_eq!(system.mem.read_u32(EVENT + 12), Ok(0)); // CPU cursor is still the old position.
-    assert_eq!(system.mem.read_u32(track + 4), Ok(voice));
+    assert!(!system.verify_e1_ax_readback(&published, GENERATION));
+    finish_voices(system);
+    for &(voice, track, event) in &groups {
+        assert_eq!(system.mem.read_u32(event + 12), Ok(0)); // CPU cursor is still the old position.
+        assert_eq!(system.mem.read_u32(track + 4), Ok(voice));
+    }
 
     for (i, (source, dsp)) in sources.into_iter().zip(pbs).enumerate() {
         run(system, READBACK, source, readback.len());
@@ -11599,25 +12014,29 @@ fn assert_e1_mounted_terminal_stop(
         assert_eq!(system.mem.read_u16(dsp + pb::YN1), Ok(recent));
         assert_eq!(system.mem.read_u16(dsp + pb::YN2), Ok(previous));
     }
-    assert!(system.verify_e1_stereo_ax_readback(&published, GENERATION));
+    assert!(system.verify_e1_ax_readback(&published, GENERATION));
     system.mem.write_u8(ZERO + 0xFF, 1).unwrap();
-    assert!(!system.verify_e1_stereo_ax_readback(&published, GENERATION));
+    assert!(!system.verify_e1_ax_readback(&published, GENERATION));
     system.mem.write_u8(ZERO + 0xFF, 0).unwrap();
-    assert!(system.verify_e1_stereo_ax_readback(&published, GENERATION));
-    finish_voice(system);
-    for (offset, value) in [(0, voice), (4, 0), (8, track), (12, 1)] {
-        assert_eq!(system.mem.read_u32(EVENT + offset), Ok(value));
+    assert!(system.verify_e1_ax_readback(&published, GENERATION));
+    finish_voices(system);
+    for &(voice, track, event) in &groups {
+        for (offset, value) in [(0, voice), (4, 0), (8, track), (12, 1)] {
+            assert_eq!(system.mem.read_u32(event + offset), Ok(value));
+        }
+        assert_eq!(system.mem.read_u32(track + 4), Ok(0));
+        assert_eq!(system.mem.read_u16(voice + 0x9D), Ok(0));
     }
-    assert_eq!(system.mem.read_u32(track + 4), Ok(0));
-    assert_eq!(system.mem.read_u16(voice + 0x9D), Ok(0));
-    assert!(!system.verify_e1_stereo_ax_readback(&published, GENERATION));
-    finish_voice(system);
-    assert_eq!(system.mem.read_u32(EVENT + 12), Ok(1));
+    assert!(!system.verify_e1_ax_readback(&published, GENERATION));
+    finish_voices(system);
+    for &(_, _, event) in &groups {
+        assert_eq!(system.mem.read_u32(event + 12), Ok(1));
+    }
 
     advance_ax_test_clock(system, start + AX_TEST_PERIOD);
     let silence = play_ax_ppc_dma_block_at(system, start + AX_TEST_PERIOD);
     assert_eq!(silence, [0; 2 * FRAME]);
-    assert_eq!(system.hw.borrow().dsp.ax.voices_ended, 2);
+    assert_eq!(system.hw.borrow().dsp.ax.voices_ended, N as u64);
     assert_eq!(
         system.hw.borrow().dsp.ax.native_direct_src2_blocks(),
         native_blocks
@@ -11626,6 +12045,1314 @@ fn assert_e1_mounted_terminal_stop(
     let mut cpu = Snap::saver();
     system.cpu.snap(&mut cpu);
     (cpu.into_bytes(), system.steps, played)
+}
+
+const E1_AX_INDEXED_PB: [u32; 4] = [
+    0x808D_AF88, // lwz r4,-0x5078(r13)
+    0x80A3_0018, // lwz r5,0x18(r3)
+    0x1CA5_0140, // mulli r5,r5,0x140
+    0x7C84_2A14, // add r4,r4,r5
+];
+
+fn run_e1_ax_full_service(system: &mut System, sources: &[u32], pbs: &[u32]) {
+    use hw::ax::pb;
+
+    // Guest execution of the full-copy branch of __AXServiceVPB, then the
+    // service loop's dirty-bit clear. The target is selected through the SDA
+    // table and VPB index, as in the checked-in PowerPC routine.
+    let publish = ACTOR + 0x1000;
+    for (i, word) in E1_AX_INDEXED_PB.into_iter().enumerate() {
+        system.mem.write_u32(publish + 4 * i as u32, word).unwrap();
+    }
+    for word in 0..80u32 {
+        system
+            .mem
+            .write_u32(publish + 16 + 8 * word, 0x80C3_0000 | (0x28 + word * 4))
+            .unwrap();
+        system
+            .mem
+            .write_u32(publish + 20 + 8 * word, 0x90C4_0000 | (word * 4))
+            .unwrap();
+    }
+    system
+        .mem
+        .write_u32(publish + 16 + 8 * 80, 0x9003_001C)
+        .unwrap(); // stw r0,0x1c(r3)
+    for (&vpb, &dsp_pb) in sources.iter().zip(pbs) {
+        system.cpu.pc = publish;
+        system.cpu.gpr[0] = 0;
+        system.cpu.gpr[3] = vpb;
+        system.run_slice(165, |_, _, _| true).unwrap();
+        assert_eq!(
+            system.mem.ram(dsp_pb, pb::SIZE),
+            system.mem.ram(vpb + 0x28, pb::SIZE)
+        );
+    }
+}
+
+fn e1_seek_pcm_sample(sample: usize) -> [i16; 2] {
+    let row = (sample / 16) as i16;
+    let at = (sample % 16) as i16;
+    [-1000 + 240 * row + 8 * at, 1600 - 144 * row - 12 * at]
+}
+
+fn e1_seek_adpcm_yn(row: usize, channel: usize) -> [i16; 2] {
+    let row = row as i16;
+    if channel == 0 {
+        [180 + row * 40, -95 - row * 13]
+    } else {
+        [-240 - row * 40, 160 + row * 13]
+    }
+}
+
+fn e1_seek_adpcm_header(row: usize, channel: usize) -> u8 {
+    (16 * (channel + 1) + (row + channel) % 2) as u8
+}
+
+fn e1_seek_adpcm_residual(row: usize, channel: usize) -> i16 {
+    if channel == 0 {
+        row as i16 + 1
+    } else {
+        -1 - row as i16
+    }
+}
+
+fn assert_e1_prefilled_seek(
+    system: &mut System,
+    file: &[u8],
+    first: nw4r_stream::E1StereoRefill,
+    fd: u32,
+    sources: [u32; 2],
+    pbs: [u32; 2],
+    adpcm: bool,
+) -> (Vec<u8>, u64, Vec<i16>) {
+    use hw::ax::{FRAME, pb};
+
+    const GENERATION: u64 = 13;
+    const SEEK: u32 = ACTOR + 0x2000;
+    const SETTER: u32 = ACTOR + 0x2100;
+    const READBACK: u32 = ACTOR + 0x2200;
+    const ADPC_READ: u32 = ACTOR + 0x2300;
+    const COPY_YN: u32 = ACTOR + 0x2340;
+    const DECODER: u32 = ACTOR + 0x2400;
+    const IN_ROW: u32 = 0x8001_7900;
+    const ADPC_BYTES: u32 = IN_ROW + 0x20;
+    const HEAD_BYTES: u32 = IN_ROW + 0x40;
+    let sample = if adpcm { 56 } else { 27 };
+    let full_samples = if adpcm { 56 } else { 16 };
+    let in_row = if adpcm { 0 } else { 11 };
+    let ratio: u32 = if adpcm { 0xC000 } else { 0x4000 };
+    let player = first.player;
+    let starts = [0, 1].map(|i| system.mem.read_u32(player + 0x818 + 0x34 * i).unwrap());
+    for start in starts {
+        system.mem.ram_mut(start + 128, 32).unwrap().fill(0x70);
+    }
+    for (offset, value) in [
+        (0xE8, full_samples),
+        (0xD8, full_samples * 6 + 10),
+        (0x124, 4),
+        (0x128, 4),
+        (0x134, 4),
+        (0x14C, 0),
+        (0x150, sample as u32),
+    ] {
+        system.mem.write_u32(player + offset, value).unwrap();
+    }
+    let seek = [
+        0x8083_0150,
+        0x80A3_00E8, // Requested sample and samples per row.
+        0x7CC4_2B96,
+        0x7CE6_29D6,
+        0x7CE7_2050, // Quotient and remainder.
+        0x90C3_013C,
+        0x90C3_0130,
+        0x90E8_0000,
+        0x9003_0138,
+        0x9003_012C, // Playing and read columns start at zero.
+    ];
+    let setter = [
+        0x3C84_8000,
+        0x5484_F87E, // Cached byte pointer to AX halfword address.
+        0x80E6_011C,
+        0x80C6_0134,
+        0x7CE7_31D6,
+        0x54E7_F87E, // Ring samples.
+        0x7CC4_3A14,
+        0x38C6_FFFF, // Inclusive end.
+        0x80A5_0000,
+        0x7CA4_2A14, // Cursor uses the in-row sample.
+        0x5488_843E,
+        0xB103_009A,
+        0xB083_009C,
+        0x54C8_843E,
+        0xB103_009E,
+        0xB0C3_00A0,
+        0x54A8_843E,
+        0xB103_00A2,
+        0xB0A3_00A4,
+        0x3900_0001,
+        0xB103_0038,
+        0xB103_003A,
+        0xB103_0096, // Running, stream and loop.
+        0xB103_0030, // Fixed SRC1 selector.
+        0x3D00_8000,
+        0x9103_001C, // Full service.
+    ];
+    let adpcm_setter = [
+        0x3C84_8000,
+        0x5484_083C, // Byte address to AX nibble address.
+        0x80E6_011C,
+        0x80C6_0134,
+        0x7CE7_31D6,
+        0x54E7_083C,
+        0x7CC4_3A14,
+        0x38C6_FFFF,
+        0x3884_0002,
+        0x80A5_0000,
+        0x7CA4_2A14, // First data nibble.
+    ];
+    let adpcm_setter = [adpcm_setter.as_slice(), &setter[10..]].concat();
+    let setter = if adpcm { &adpcm_setter[..] } else { &setter };
+    let readback = [
+        0x808D_AF88,
+        0x80A3_0018,
+        0x1CA5_0140,
+        0x7C84_2A14,
+        0xA0C4_0010,
+        0xB0C3_0038,
+        0xA0C4_006A,
+        0xB0C3_0092,
+        0xA0C4_007A,
+        0xB0C3_00A2,
+        0xA0C4_007C,
+        0xB0C3_00A4,
+    ];
+    for (entry, words) in [
+        (SEEK, seek.as_slice()),
+        (SETTER, setter),
+        (READBACK, &readback),
+    ] {
+        for (i, &word) in words.iter().enumerate() {
+            system.mem.write_u32(entry + 4 * i as u32, word).unwrap();
+        }
+    }
+    let run = |system: &mut System, entry, argument, count| {
+        system.cpu.pc = entry;
+        system.cpu.gpr[0] = 0;
+        system.cpu.gpr[3] = argument;
+        system.run_slice(count, |_, _, _| true).unwrap();
+    };
+    system.cpu.gpr[8] = IN_ROW;
+    run(system, SEEK, player, seek.len() as u64);
+    assert_eq!(system.mem.read_u32(player + 0x130), Ok(1));
+    assert_eq!(system.mem.read_u32(player + 0x13C), Ok(1));
+    assert_eq!(system.mem.read_u32(IN_ROW), Ok(in_row));
+    if adpcm {
+        let read_row = [
+            0x8123_013C,
+            0x8143_00C8,
+            0x7D29_51D6,
+            0x5529_103A,
+            0x3929_0008,
+            0x7D29_2214,
+            0x7D29_2A14,
+            0x5529_F0BE,
+            0x9126_0008,
+            0x3D00_7100,
+            0x9106_0000,
+            0x3900_0020,
+            0x9106_0004,
+        ];
+        let copy_yn = [0xA104_0000, 0xB103_0000, 0xA104_0002, 0xB103_0002];
+        for (entry, words) in [(ADPC_READ, read_row.as_slice()), (COPY_YN, &copy_yn)] {
+            for (i, &word) in words.iter().enumerate() {
+                system.mem.write_u32(entry + 4 * i as u32, word).unwrap();
+            }
+        }
+        system.cpu.gpr[4..7].copy_from_slice(&[0x180, 0x8000, 0x7020]);
+        run(system, ADPC_READ, player, read_row.len() as u64);
+        assert_eq!(system.mem.read_u32(0x7028), Ok((0x8000 + 0x190) / 4));
+        assert_eq!(
+            guest_ipc_request(system, 6, fd, &[0x71, 0x7020, 0x20, ADPC_BYTES, 0x20]),
+            1
+        );
+        assert_eq!(system.mem.ram(ADPC_BYTES, 0x20), Some(&file[0x190..0x1B0]));
+        for lane in 0..2 {
+            system.cpu.gpr[4] = ADPC_BYTES + 4 * lane as u32;
+            let field = player + 0x840 + 0x34 * lane as u32;
+            run(system, COPY_YN, field, copy_yn.len() as u64);
+            for (word, expected) in e1_seek_adpcm_yn(1, lane).into_iter().enumerate() {
+                assert_eq!(
+                    system.mem.read_u16(field + 2 * word as u32),
+                    Ok(expected as u16)
+                );
+            }
+        }
+        system.mem.write_u32(0x7024, 0x140).unwrap();
+        system.mem.write_u32(0x7028, (0x8000 + 0x40) / 4).unwrap();
+        assert_eq!(
+            guest_ipc_request(system, 6, fd, &[0x71, 0x7020, 0x20, HEAD_BYTES, 0x140]),
+            1
+        );
+    }
+    let mut prefilled = Vec::new();
+    for slot in 0..4 {
+        let observed = nw4r_stream::E1StereoRefill {
+            slot,
+            offset: first.offset + 64 * slot,
+            ..first
+        };
+        let buffers = starts.map(|start| start + 32 * slot);
+        run_e1_ring_copy_wait(system, file, observed, None, buffers, fd, 0);
+        prefilled.push(
+            system
+                .capture_e1_ax_ring_batch(file, observed, 0, GENERATION, &sources)
+                .unwrap(),
+        );
+    }
+    assert_eq!(system.mem.read_u32(first.file_stream + 0x18), Ok(0x340));
+    let last_read = nw4r_stream::E1StereoRefill {
+        slot: 3,
+        offset: first.offset + 192,
+        ..first
+    };
+    let stale_generation = system
+        .capture_e1_ax_ring_batch(file, last_read, 0, GENERATION + 1, &sources)
+        .unwrap();
+    system.mem.write_u16(player + 0x102, 0x0101).unwrap();
+    let addresses = starts.map(|base| {
+        let base = base & 0x1FFF_FFFF;
+        if adpcm { 2 * base + 2 } else { base / 2 }
+    });
+    let end_offset = if adpcm { 253 } else { 63 };
+    let mut decoder = Vec::new();
+    if adpcm {
+        for offset in (0..=0x20).step_by(2) {
+            decoder.extend([0xA104_0000 | offset, 0xB103_00A6 + offset]);
+        }
+        for offset in [0, 2, 4] {
+            decoder.extend([0xA104_0028 + offset, 0xB103_00DC + offset]);
+        }
+        decoder.extend([
+            0x8905_0000,
+            0xB103_00C8, // Slot-zero predictor.
+            0xA106_0000,
+            0xB103_00CA,
+            0xA106_0002,
+            0xB103_00CC, // Cached ADPC YNs.
+        ]);
+        for (i, &word) in decoder.iter().enumerate() {
+            system.mem.write_u32(DECODER + 4 * i as u32, word).unwrap();
+        }
+    }
+    for (lane, (source, (base, address))) in sources
+        .into_iter()
+        .zip(starts.into_iter().zip(addresses))
+        .enumerate()
+    {
+        system.cpu.gpr[4..7].copy_from_slice(&[base, IN_ROW, player]);
+        run(system, SETTER, source, setter.len() as u64);
+        let image = source + 0x28;
+        assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0x8000_0000));
+        assert_eq!(system.mem.read_u32(image + pb::LOOP_ADDR), Ok(address));
+        assert_eq!(
+            system.mem.read_u32(image + pb::CUR_ADDR),
+            Ok(address + in_row)
+        );
+        assert_eq!(
+            system.mem.read_u32(image + pb::END_ADDR),
+            Ok(address + end_offset)
+        );
+        assert_eq!(system.mem.read_u16(image + pb::SRC_TYPE), Ok(1));
+        system.mem.write_u32(image + pb::RATIO, ratio).unwrap();
+        if adpcm {
+            system.cpu.gpr[4..7].copy_from_slice(&[
+                HEAD_BYTES + 0x90 + 0x38 * lane as u32,
+                base,
+                player + 0x840 + 0x34 * lane as u32,
+            ]);
+            run(system, DECODER, source, decoder.len() as u64);
+            assert_eq!(
+                system.mem.read_u16(image + pb::PRED_SCALE),
+                Ok(e1_seek_adpcm_header(1, lane) as u16)
+            );
+            assert_eq!(
+                system.mem.read_u16(image + pb::YN1),
+                Ok(e1_seek_adpcm_yn(1, lane)[0] as u16)
+            );
+            assert_eq!(
+                system.mem.read_u16(image + pb::YN2),
+                Ok(e1_seek_adpcm_yn(1, lane)[1] as u16)
+            );
+        }
+    }
+    let capture = |system: &System, prefilled: &[nw4r_stream::E1AxRingBatch]| {
+        if adpcm {
+            system.capture_e1_stereo_adpcm_seek_publication(file, prefilled, GENERATION)
+        } else {
+            system.capture_e1_stereo_pcm16_seek_publication(file, prefilled, GENERATION)
+        }
+    };
+    assert!(capture(system, &prefilled[..3]).is_none());
+    prefilled.swap(1, 2);
+    assert!(capture(system, &prefilled).is_none());
+    prefilled.swap(1, 2);
+    let matching = std::mem::replace(&mut prefilled[3], stale_generation);
+    assert!(capture(system, &prefilled).is_none());
+    prefilled[3] = matching;
+    let right_image = sources[1] + 0x28;
+    for (offset, wrong) in [
+        (right_image + pb::CUR_ADDR, addresses[1] + in_row + 1),
+        (right_image + pb::END_ADDR, addresses[1] + end_offset + 16),
+        (right_image + pb::LOOP_ADDR, addresses[1] + 16),
+        (player + 0x150, sample as u32 + 1),
+    ] {
+        let original = system.mem.read_u32(offset).unwrap();
+        system.mem.write_u32(offset, wrong).unwrap();
+        assert!(capture(system, &prefilled).is_none());
+        assert_eq!(system.mem.read_u32(offset), Ok(wrong));
+        system.mem.write_u32(offset, original).unwrap();
+    }
+    let stale = starts[1] + 127;
+    let byte = system.mem.read_u8(stale).unwrap();
+    system.mem.write_u8(stale, byte ^ 1).unwrap();
+    assert!(capture(system, &prefilled).is_none());
+    system.mem.write_u8(stale, byte).unwrap();
+    if adpcm {
+        let [recent, previous] = e1_seek_adpcm_yn(1, 1).map(|sample| sample as u16);
+        let cached = player + 0x840 + 0x34;
+        system
+            .mem
+            .write_u16(
+                right_image + pb::PRED_SCALE,
+                e1_seek_adpcm_header(2, 1) as u16,
+            )
+            .unwrap();
+        assert!(capture(system, &prefilled).is_none());
+        system
+            .mem
+            .write_u16(
+                right_image + pb::PRED_SCALE,
+                e1_seek_adpcm_header(1, 1) as u16,
+            )
+            .unwrap();
+        system
+            .mem
+            .write_u16(right_image + pb::YN2, -34i16 as u16)
+            .unwrap();
+        assert!(capture(system, &prefilled).is_none());
+        system
+            .mem
+            .write_u16(right_image + pb::YN2, previous)
+            .unwrap();
+        let wrong_row = e1_seek_adpcm_yn(2, 1)[0] as u16;
+        system.mem.write_u16(cached, wrong_row).unwrap();
+        system
+            .mem
+            .write_u16(right_image + pb::YN1, wrong_row)
+            .unwrap();
+        assert!(capture(system, &prefilled).is_none());
+        system.mem.write_u16(cached, recent).unwrap();
+        system.mem.write_u16(right_image + pb::YN1, recent).unwrap();
+        system
+            .mem
+            .write_u32(player + 0x150, sample as u32 + 1)
+            .unwrap();
+        for (source, address) in sources.into_iter().zip(addresses) {
+            system
+                .mem
+                .write_u32(source + 0x28 + pb::CUR_ADDR, address + 1)
+                .unwrap();
+        }
+        assert!(capture(system, &prefilled).is_none());
+        system.mem.write_u32(player + 0x150, sample as u32).unwrap();
+        for (source, address) in sources.into_iter().zip(addresses) {
+            system
+                .mem
+                .write_u32(source + 0x28 + pb::CUR_ADDR, address)
+                .unwrap();
+        }
+    }
+    let publication =
+        capture(system, &prefilled).expect("seek publishes the complete prefetched ring");
+    run_e1_ax_full_service(system, &sources, &pbs);
+    let published = system
+        .verify_e1_ax_published(&publication, GENERATION)
+        .unwrap();
+    assert_eq!(published.parameter_blocks(), pbs);
+    system.hw.borrow_mut().dsp.ax.set_native_fixed_src1(true);
+    let start = system.cpu.cycles + 32;
+    start_ax_ppc_dma_at(system, start);
+    let mut played = Vec::new();
+    let decoded: [[i16; 160]; 2] = std::array::from_fn(|lane| {
+        let mut data = [0; 160];
+        let [mut recent, mut previous] = e1_seek_adpcm_yn(1, lane);
+        for (i, value) in data.iter_mut().enumerate() {
+            let row = 1 + i / 56;
+            let scale = 1i16 << (e1_seek_adpcm_header(row, lane) & 15);
+            *value = previous + scale * e1_seek_adpcm_residual(row, lane);
+            previous = recent;
+            recent = *value;
+        }
+        data
+    });
+    let sample_at = |lane: usize, index: usize| {
+        if adpcm {
+            decoded[lane][index]
+        } else {
+            e1_seek_pcm_sample(sample + index)[lane]
+        }
+    };
+    let fetched_per_period = FRAME * ratio as usize / 65536;
+    for period in 0..2 {
+        let deadline = start + period as u64 * AX_TEST_PERIOD;
+        if period == 1 {
+            advance_ax_test_clock(system, deadline);
+        }
+        played.extend(play_ax_ppc_dma_block_at(system, deadline));
+        assert_eq!(
+            system.hw.borrow().dsp.ax.native_fixed_src1_blocks(),
+            2 * (period + 1) as u64
+        );
+        assert!(!system.verify_e1_ax_readback(&published, GENERATION));
+        for (lane, (source, dsp)) in sources.into_iter().zip(pbs).enumerate() {
+            run(system, READBACK, source, readback.len() as u64);
+            let fetched = fetched_per_period * (period + 1);
+            let header_nibbles = if adpcm { 2 * (fetched / 14) } else { 0 };
+            assert_eq!(
+                system.mem.read_u32(source + 0xA2),
+                Ok(addresses[lane] + in_row + (fetched + header_nibbles) as u32)
+            );
+            assert_eq!(system.mem.read_u16(dsp + pb::FRAC), Ok(0));
+            assert_eq!(
+                system.mem.read_u16(dsp + pb::YN1),
+                Ok(sample_at(lane, fetched - 1) as u16)
+            );
+            assert_eq!(
+                system.mem.read_u16(dsp + pb::YN2),
+                Ok(sample_at(lane, fetched - 2) as u16)
+            );
+            if adpcm {
+                assert_eq!(
+                    system.mem.read_u16(dsp + pb::PRED_SCALE),
+                    Ok(e1_seek_adpcm_header(1 + fetched / 56, lane) as u16)
+                );
+            }
+        }
+        assert!(system.verify_e1_ax_readback(&published, GENERATION));
+    }
+    system.mem.write_u8(stale, byte ^ 1).unwrap();
+    assert!(!system.verify_e1_ax_readback(&published, GENERATION));
+    system.mem.write_u8(stale, byte).unwrap();
+    system.mem.write_u32(player + 0x134, 5).unwrap();
+    assert!(!system.verify_e1_ax_readback(&published, GENERATION));
+    system.mem.write_u32(player + 0x134, 4).unwrap();
+    assert!(system.verify_e1_ax_readback(&published, GENERATION));
+    assert_eq!(played.len(), 4 * FRAME);
+    let input = |index: usize| {
+        if index < 4 {
+            [0; 2]
+        } else {
+            [sample_at(0, index - 4), sample_at(1, index - 4)]
+        }
+    };
+    for (i, frame) in played.as_chunks::<2>().0.iter().enumerate() {
+        let next = (i + 1) * (ratio >> 14) as usize;
+        let fraction = (next % 4) as i32;
+        let pair = [input(next / 4), input(next / 4 + 1)];
+        let expected = std::array::from_fn(|lane| {
+            (i32::from(pair[0][lane]) * (4 - fraction) + i32::from(pair[1][lane]) * fraction)
+                .div_euclid(4) as i16
+        });
+        assert_eq!(*frame, expected, "frame {i}");
+    }
+    for start in starts {
+        assert_eq!(system.mem.ram(start + 128, 32), Some(&[0x70; 32][..]));
+    }
+    let mut cpu = Snap::saver();
+    system.cpu.snap(&mut cpu);
+    (cpu.into_bytes(), system.steps, played)
+}
+
+fn assert_e1_active_prefix_loop(
+    system: &mut System,
+    file: &[u8],
+    tail: nw4r_stream::E1StreamRefill,
+    fd: u32,
+    sources: [u32; 3],
+    pbs: [u32; 3],
+    resume: bool,
+) -> (Vec<u8>, u64, Vec<i16>) {
+    use hw::ax::{FMT_ADPCM, FRAME, pb};
+
+    const GENERATION: u64 = 11;
+    const PHASE: u16 = 0x4000;
+    let ratio = if resume { 0x4000 } else { 0x2400 };
+    const SEEDS: [[i16; 4]; 3] = [
+        [12, 100, -1300, 3210],
+        [-21, -200, 1420, -4110],
+        [38, 360, -1920, 2810],
+    ];
+    const SETTER: u32 = ACTOR + 0x1000;
+    const SERVICE: u32 = ACTOR + 0x1100;
+    const READBACK: u32 = ACTOR + 0x1200;
+    const HEAD_COPY: u32 = ACTOR + 0x1300;
+    const SAVE_PREDICTOR: u32 = ACTOR + 0x1400;
+    const PUBLISH_PREDICTORS: u32 = ACTOR + 0x1440;
+    const ADVANCE_PLAYER: u32 = ACTOR + 0x1500;
+    const RESUME_SETTER: u32 = ACTOR + 0x1600;
+    const CONSUME_PENDING: u32 = ACTOR + 0x1700;
+    const HEAD_RAM: u32 = 0x8001_7800;
+    const PREDICTORS: u32 = HEAD_RAM + 0x180;
+    const ADPCM_LIVE_YN: [[i16; 2]; 3] = [[300, -120], [-500, 70], [210, -330]];
+    let adpcm = system.mem.read_u16(sources[0] + 0x28 + pb::FORMAT) == Ok(FMT_ADPCM);
+    let full_samples = if adpcm { 56 } else { 16 };
+    let starts = [0, 1, 2].map(|i| system.mem.read_u32(tail.player + 0x818 + 0x34 * i).unwrap());
+    let inactive = system.mem.read_u32(tail.player + 0x818 + 0x34 * 3).unwrap();
+    system.mem.ram_mut(inactive + 32, 96).unwrap().fill(0x6A);
+    for (offset, value) in [
+        (0xE8, full_samples),
+        (0xF0, 10),
+        (0x128, 4),
+        (0x134, 4),
+        (0x138, 1),
+        (0x13C, 1),
+        (0x140, 0),
+        (0x144, 2),
+    ] {
+        system.mem.write_u32(tail.player + offset, value).unwrap();
+    }
+    system.mem.write_u8(tail.player + 0xC4, 1).unwrap();
+    let prior = nw4r_stream::E1StreamRefill {
+        slot: 1,
+        offset: tail.offset - 128,
+        ..tail
+    };
+    let loop_row = nw4r_stream::E1StreamRefill {
+        slot: 3,
+        offset: tail.offset - 256,
+        ..tail
+    };
+    let capture_batch = |system: &mut System, row: nw4r_stream::E1StreamRefill, first: usize| {
+        let group = &sources[first..(first + 2).min(3)];
+        let span = nw4r_stream::E1StreamRefill {
+            bytes_read: 32 * group.len() as u32,
+            ..row
+        };
+        let slot = |base| base + 32 * row.slot;
+        let buffers = [
+            slot(starts[first]),
+            starts
+                .get(first + 1)
+                .copied()
+                .map(slot)
+                .unwrap_or(0x9000_6800),
+        ];
+        run_e1_ring_copy_wait(system, file, span, None, buffers, fd, first as u32);
+        system
+            .capture_e1_ax_ring_batch(file, span, first, GENERATION, group)
+            .unwrap()
+    };
+    let capture_row = |system: &mut System, row: nw4r_stream::E1StreamRefill| {
+        [0, 2].map(|first| capture_batch(system, row, first))
+    };
+    let playing = capture_row(system, prior);
+    let terminal = capture_row(system, tail);
+    let mut successor = capture_row(system, loop_row);
+    let stale_singleton = system
+        .capture_e1_ax_ring_batch(file, loop_row, 2, GENERATION + 1, &sources[2..])
+        .unwrap();
+    assert_eq!(system.mem.read_u32(tail.file_stream + 0x18), Ok(0x260));
+    assert_eq!(system.mem.ram(inactive + 32, 96), Some(&[0x6A; 96][..]));
+    let pcm_setter = [
+        0x3C84_8000,
+        0x5484_F87E, // Cached byte base to physical halfword address.
+        0x7CA4_2A14,
+        0x7CC4_3214,
+        0x38C6_FFFF,
+        0x54A8_843E,
+        0xB103_009A,
+        0xB0A3_009C, // LOOP_ADDR.
+        0x54C8_843E,
+        0xB103_009E,
+        0xB0C3_00A0, // Inclusive END_ADDR.
+        0x3900_0001,
+        0xB103_0096,
+        0x3900_3800,
+        0x9103_001C,
+    ];
+    let mut adpcm_setter = vec![
+        0x7D47_48AE, // lbzx r10,r7,r9: track channel ID.
+        0x1D4A_0034,
+        0x7CE8_5214,
+        0x38E7_0844, // Player + file channel * 0x34 + HEAD triple.
+        0x3C84_8000,
+        0x5484_083C,
+        0x38C6_FFFF,
+        0x3940_000E,
+    ];
+    for reg in [5, 6] {
+        adpcm_setter.extend([
+            0x7D00_5396 | (reg << 16),
+            0x7D28_51D6,
+            0x7D29_0050 | (reg << 11),
+            0x5508_2036,
+            0x7C08_4A14 | (reg << 21),
+            0x7C04_0214 | (reg << 21) | (reg << 11),
+            0x3800_0002 | (reg << 21) | (reg << 16),
+        ]);
+    }
+    adpcm_setter.extend_from_slice(&pcm_setter[5..]);
+    let mut resume_setter = adpcm_setter.clone();
+    resume_setter.extend([
+        0x3900_0001,
+        0xB103_003A, // Stream voice type.
+        0xA147_0006,
+        0xB143_00DC,
+        0xB003_00DE,
+        0xB003_00E0, // Refill predictor and zero loop YNs.
+        0x3900_0000,
+        0x6108_8000,
+        0xB103_0092,
+        0xB003_0094,
+        0x3D00_0004,
+        0x6108_3908,
+        0x9103_001C,
+    ]);
+    adpcm_setter.extend([
+        0xB003_003A, // Normal voice type. r0 holds zero.
+        0xA147_0000,
+        0xB143_00DC,
+        0xA147_0002,
+        0xB143_00DE,
+        0xA147_0004,
+        0xB143_00E0,
+        0x3900_0000,
+        0x6108_8000,
+        0xB103_0092,
+        0xB003_0094, // Envelope and delta.
+        0x3D00_0004,
+        0x6108_3908,
+        0x9103_001C, // ADPCM loop dirty fields.
+    ]);
+    let setter = if adpcm {
+        &adpcm_setter[..]
+    } else {
+        &pcm_setter
+    };
+    let indexed_pb = [0x808D_AF88, 0x80A3_0018, 0x1CA5_0140, 0x7C84_2A14];
+    let mut service = vec![
+        0xA0C4_0010,
+        0xB0C3_0038, // DSP RUNNING readback.
+        0xA0C3_0096,
+        0xB0C4_006E,
+        0x80C3_009A,
+        0x90C4_0072,
+        0x80C3_009E,
+        0x90C4_0076,
+        0x80C4_007A,
+        0x90C3_00A2,
+        0x9003_001C,
+    ];
+    if adpcm {
+        service.pop();
+        service.extend([
+            0xA0C3_003A,
+            0xB0C4_0012, // Publish voice type.
+            0xA0C3_0092,
+            0xB0C4_006A,
+            0xA0C3_0094,
+            0xB0C4_006C,
+            0xA0C3_00DC,
+            0xB0C4_00B4,
+            0xA0C3_00DE,
+            0xB0C4_00B6,
+            0xA0C3_00E0,
+            0xB0C4_00B8,
+            0x9003_001C,
+        ]);
+    }
+    let readback = [
+        0xA0C4_0010,
+        0xB0C3_0038,
+        0xA0C4_006A,
+        0xB0C3_0092,
+        0xA0C4_007A,
+        0xB0C3_00A2,
+        0xA0C4_007C,
+        0xB0C3_00A4,
+    ];
+    for (entry, words) in [
+        (SETTER, setter.to_vec()),
+        (SERVICE, [indexed_pb.as_slice(), &service].concat()),
+        (READBACK, [indexed_pb.as_slice(), &readback].concat()),
+        (RESUME_SETTER, resume_setter.clone()),
+    ] {
+        for (i, word) in words.into_iter().enumerate() {
+            system.mem.write_u32(entry + 4 * i as u32, word).unwrap();
+        }
+    }
+    let run = |system: &mut System, entry, source, count| {
+        system.cpu.pc = entry;
+        system.cpu.gpr[0] = 0;
+        system.cpu.gpr[3] = source;
+        system.run_slice(count, |_, _, _| true).unwrap();
+    };
+    if adpcm {
+        for (address, word) in [
+            (0x7020, 0x7100_0000),
+            (0x7024, 0x180),
+            (0x7028, (0x8000 + 0x40) / 4),
+        ] {
+            system.mem.write_u32(address, word).unwrap();
+        }
+        assert_eq!(
+            guest_ipc_request(system, 6, fd, &[0x71, 0x7020, 0x20, HEAD_RAM, 0x180]),
+            1
+        );
+        let copy = [
+            0xA0A4_0000,
+            0xB0A3_0000,
+            0xA0A4_0002,
+            0xB0A3_0002,
+            0xA0A4_0004,
+            0xB0A3_0004,
+        ];
+        for (i, word) in copy.into_iter().enumerate() {
+            system
+                .mem
+                .write_u32(HEAD_COPY + 4 * i as u32, word)
+                .unwrap();
+        }
+        for (i, head) in E1_ACTIVE_ADPCM_HEAD[..3].iter().enumerate() {
+            let cached = tail.player + 0x844 + 0x34 * i as u32;
+            system.cpu.gpr[4] = HEAD_RAM + 0xB8 + 0x38 * i as u32;
+            run(system, HEAD_COPY, cached, copy.len() as u64);
+            for (j, value) in head.iter().enumerate() {
+                assert_eq!(
+                    system.mem.read_u16(cached + 2 * j as u32),
+                    Ok(*value as u16)
+                );
+            }
+        }
+    }
+    let current = starts.map(|start| {
+        let physical = start & 0x1FFF_FFFF;
+        if adpcm {
+            2 * physical + 126
+        } else {
+            physical / 2 + 30
+        }
+    });
+    let end = current.map(|cursor| cursor + if adpcm { 13 } else { 11 });
+    let next = current.map(|cursor| cursor + if adpcm { 68 } else { 18 });
+    let mut images = [[0; pb::SIZE]; 3];
+    for (i, (source, dsp)) in sources.into_iter().zip(pbs).enumerate() {
+        let image = system.mem.ram(source + 0x28, pb::SIZE).unwrap().to_vec();
+        system
+            .mem
+            .ram_mut(dsp, pb::SIZE)
+            .unwrap()
+            .copy_from_slice(&image);
+        for (field, value) in [
+            (pb::CUR_ADDR, current[i]),
+            (pb::END_ADDR, next[i] + if adpcm { 61 } else { 15 }),
+            (pb::RATIO, ratio),
+        ] {
+            system.mem.write_u32(dsp + field, value).unwrap();
+        }
+        for (field, value) in [
+            (pb::SRC_TYPE, 1),
+            (pb::IS_STREAM, 1),
+            (pb::FRAC, PHASE),
+            (pb::PRED_SCALE, 0x31),
+            (pb::LOOP_PRED_SCALE, 0x13),
+            (pb::YN1, 0x2345),
+            (pb::YN2, 0x6789),
+        ] {
+            system.mem.write_u16(dsp + field, value).unwrap();
+        }
+        for (j, sample) in SEEDS[i].into_iter().enumerate() {
+            system
+                .mem
+                .write_u16(dsp + pb::LAST_SAMPLES + 2 * j as u32, sample as u16)
+                .unwrap();
+        }
+        system.mem.write_u32(source + 0x1C, 0).unwrap();
+        system
+            .mem
+            .write_u16(source + 0x28 + pb::RUNNING, 0)
+            .unwrap();
+        if adpcm {
+            let owner = system.mem.read_u32(source + 0x14).unwrap();
+            let voice = system.mem.read_u32(owner + 0x3C).unwrap();
+            let track = system.mem.read_u32(voice + 0x98).unwrap();
+            system.cpu.gpr[7] = track + 0x10;
+            system.cpu.gpr[8] = tail.player;
+            system.cpu.gpr[9] = (i % 2) as u32;
+            for (field, value) in [
+                (pb::PRED_SCALE, E1_ACTIVE_ADPCM_HEAD[i][0] as u16 - 1),
+                (pb::COEFS + 4 * (i as u32 + 1) + 2, 2048),
+                (pb::YN1, ADPCM_LIVE_YN[i][0] as u16),
+                (pb::YN2, ADPCM_LIVE_YN[i][1] as u16),
+                (pb::VOL_ENV, 0x4800),
+            ] {
+                system.mem.write_u16(dsp + field, value).unwrap();
+            }
+        }
+        system.cpu.gpr[4..7].copy_from_slice(&[starts[i], 3 * full_samples, 2 * full_samples + 10]);
+        run(system, SETTER, source, setter.len() as u64);
+        assert_eq!(
+            system.mem.read_u32(source + 0x1C),
+            Ok(if adpcm { 0x43908 } else { 0x3800 })
+        );
+        assert_eq!(
+            system.mem.read_u32(source + 0x28 + pb::LOOP_ADDR),
+            Ok(next[i])
+        );
+        assert_eq!(
+            system.mem.read_u32(source + 0x28 + pb::END_ADDR),
+            Ok(end[i])
+        );
+        let image = &mut images[i];
+        image.copy_from_slice(system.mem.ram(dsp, pb::SIZE).unwrap());
+        image[pb::LOOPING as usize..pb::FORMAT as usize].copy_from_slice(&1u16.to_be_bytes());
+        image[pb::LOOP_ADDR as usize..pb::END_ADDR as usize]
+            .copy_from_slice(&next[i].to_be_bytes());
+        image[pb::END_ADDR as usize..pb::CUR_ADDR as usize].copy_from_slice(&end[i].to_be_bytes());
+        if adpcm {
+            image[pb::IS_STREAM as usize..pb::IS_STREAM as usize + 2].fill(0);
+            image[pb::VOL_ENV as usize..pb::LOOPING as usize].copy_from_slice(&[0x80, 0, 0, 0]);
+            for (j, value) in E1_ACTIVE_ADPCM_HEAD[i].into_iter().enumerate() {
+                let offset = pb::LOOP_PRED_SCALE + 2 * j as u32;
+                assert_eq!(
+                    system.mem.read_u16(source + 0x28 + offset),
+                    Ok(value as u16)
+                );
+                let offset = offset as usize;
+                image[offset..offset + 2].copy_from_slice(&value.to_be_bytes());
+            }
+        }
+    }
+    let capture = |system: &System, successor: &[nw4r_stream::E1AxRingBatch]| {
+        if adpcm {
+            return system.capture_e1_active_adpcm_preemptive_loop_publication::<3>(
+                file, &playing, &terminal, successor, GENERATION,
+            );
+        }
+        system.capture_e1_active_pcm_preemptive_loop_publication::<3>(
+            file, &playing, &terminal, successor, GENERATION,
+        )
+    };
+    assert!(capture(system, &successor[..1]).is_none());
+    successor.swap(0, 1);
+    assert!(capture(system, &successor).is_none());
+    successor.swap(0, 1);
+    let matching = std::mem::replace(&mut successor[1], stale_singleton);
+    assert!(capture(system, &successor).is_none());
+    successor[1] = matching;
+    let ax_voice = system.mem.read_u32(sources[2] + 0x14).unwrap();
+    let track_voice = system.mem.read_u32(ax_voice + 0x3C).unwrap();
+    let track = system.mem.read_u32(track_voice + 0x98).unwrap();
+    system.mem.write_u32(track + 4, 0).unwrap();
+    assert!(capture(system, &successor).is_none());
+    assert_eq!(system.mem.read_u32(track + 4), Ok(0));
+    system.mem.write_u32(track + 4, track_voice).unwrap();
+    let last_head = tail.player + 0x844 + 2 * 0x34;
+    if adpcm {
+        let source_head = sources[2] + 0x28 + pb::LOOP_PRED_SCALE;
+        let recent = E1_ACTIVE_ADPCM_HEAD[2][1] as u16;
+        system.mem.write_u16(last_head + 2, recent ^ 1).unwrap();
+        assert!(capture(system, &successor).is_none());
+        system.mem.write_u16(source_head + 2, recent ^ 1).unwrap();
+        assert!(capture(system, &successor).is_none());
+        system.mem.write_u16(last_head + 2, recent).unwrap();
+        assert!(capture(system, &successor).is_none());
+        system.mem.write_u16(source_head + 2, recent).unwrap();
+        let coefficient = pbs[2] + pb::COEFS + 14;
+        system.mem.write_u16(coefficient, 2047).unwrap();
+        assert!(capture(system, &successor).is_none());
+        system.mem.write_u16(coefficient, 2048).unwrap();
+    }
+    let publication =
+        capture(system, &successor).expect("preemptive loop for active pair and singleton");
+    for ((source, dsp), image) in sources.into_iter().zip(pbs).zip(&images) {
+        run(
+            system,
+            SERVICE,
+            source,
+            (indexed_pb.len() + service.len()) as u64,
+        );
+        assert_eq!(system.mem.ram(dsp, pb::SIZE), Some(image.as_slice()));
+    }
+    let published = system
+        .verify_e1_ax_published(&publication, GENERATION)
+        .unwrap();
+    assert_eq!(published.parameter_blocks(), pbs);
+    let mut cpu = Snap::saver();
+    system.cpu.snap(&mut cpu);
+    let steps = system.steps;
+    let refill_receipts = resume.then(|| {
+        let refill = nw4r_stream::E1StreamRefill {
+            slot: 0,
+            offset: prior.offset,
+            ..tail
+        };
+        let save = [0x8904_0000, 0xB103_0000];
+        let publish = [
+            0xA104_0000,
+            0xB103_084A,
+            0xA104_0002,
+            0xB103_087E,
+            0xA104_0004,
+            0xB103_08B2,
+            0x3900_0001,
+            0x9903_010C,
+        ];
+        for (entry, words) in [
+            (SAVE_PREDICTOR, save.as_slice()),
+            (PUBLISH_PREDICTORS, &publish),
+        ] {
+            for (i, &word) in words.iter().enumerate() {
+                system.mem.write_u32(entry + 4 * i as u32, word).unwrap();
+            }
+        }
+        let mut receipts = [0, 2].map(|first| {
+            let batch = capture_batch(system, refill, first);
+            let count = if first == 0 { 2 } else { 1 };
+            for i in 0..count {
+                system.cpu.gpr[4] = 0x8041_2FA0 + 32 * i;
+                run(
+                    system,
+                    SAVE_PREDICTOR,
+                    PREDICTORS + 2 * (first as u32 + i),
+                    save.len() as u64,
+                );
+            }
+            assert_eq!(system.mem.read_u16(tail.player + 0x10B), Ok(0));
+            batch
+        });
+        let verify = |system: &System, receipts: &[nw4r_stream::E1AxRingBatch]| {
+            system
+                .verify_e1_active_adpcm_refill(file, receipts, GENERATION)
+                .is_some()
+        };
+        assert!(!verify(system, &receipts));
+        let rebound = system
+            .capture_e1_ax_ring_batch(file, refill, 2, GENERATION + 1, &sources[2..])
+            .unwrap();
+        system.cpu.gpr[4] = PREDICTORS;
+        run(
+            system,
+            PUBLISH_PREDICTORS,
+            tail.player,
+            publish.len() as u64,
+        );
+        assert_eq!(system.mem.read_u16(tail.player + 0x10B), Ok(1));
+        for (i, head) in E1_ACTIVE_ADPCM_HEAD[..3].iter().enumerate() {
+            assert_eq!(
+                system.mem.read_u16(tail.player + 0x84A + 0x34 * i as u32),
+                Ok(head[0] as u16 - 1)
+            );
+        }
+        assert!(!verify(system, &receipts[..1]));
+        receipts.swap(0, 1);
+        assert!(!verify(system, &receipts));
+        receipts.swap(0, 1);
+        let late = system
+            .capture_e1_ax_ring_batch(file, refill, 2, GENERATION, &sources[2..])
+            .unwrap();
+        let matching = std::mem::replace(&mut receipts[1], late);
+        assert!(!verify(system, &receipts));
+        receipts[1] = rebound;
+        assert!(!verify(system, &receipts));
+        receipts[1] = matching;
+        let third = tail.player + 0x84A + 2 * 0x34;
+        let predictor = E1_ACTIVE_ADPCM_HEAD[2][0] as u16 - 1;
+        system.mem.write_u16(third, predictor ^ 1).unwrap();
+        assert!(!verify(system, &receipts));
+        system.mem.write_u16(third, predictor).unwrap();
+        receipts
+    });
+    let refill = refill_receipts.as_ref().map(|receipts| {
+        system
+            .verify_e1_active_adpcm_refill(file, receipts, GENERATION)
+            .expect("all slot-zero copy receipts precede the pending predictors")
+    });
+    // The authored predictor has only YN2 at unity. The first two old
+    // samples and ten terminal samples use scale 1; the successor reloads
+    // HEAD and doubles the residual using its scale-2 header.
+    let decoded: [[i16; 76]; 3] = std::array::from_fn(|channel| {
+        let mut samples = [0; 76];
+        samples[..4].copy_from_slice(&SEEDS[channel]);
+        let [mut recent, mut previous] = ADPCM_LIVE_YN[channel];
+        for (i, sample) in samples.iter_mut().enumerate().skip(4) {
+            let residual = match i {
+                4..=5 => E1_ACTIVE_ADPCM_RESIDUALS[1][channel],
+                6..=15 => E1_ACTIVE_ADPCM_RESIDUALS[2][channel],
+                72.. if resume => E1_ACTIVE_ADPCM_RESIDUALS[1][channel],
+                _ => {
+                    if i == 16 {
+                        [_, recent, previous] = E1_ACTIVE_ADPCM_HEAD[channel];
+                    }
+                    2 * E1_ACTIVE_ADPCM_RESIDUALS[0][channel]
+                }
+            };
+            *sample = previous + residual;
+            previous = recent;
+            recent = *sample;
+        }
+        samples
+    });
+    let input = |channel: usize, i| match i {
+        _ if adpcm => decoded[channel][i],
+        0..=3 => SEEDS[channel][i],
+        4..=5 => E1_ACTIVE_PCM_PRIOR[channel][i % 2],
+        6..=15 => E1_ACTIVE_PCM_TERMINAL[channel][i % 2],
+        _ => E1_ACTIVE_PCM_SUCCESSOR[channel][i % 2],
+    };
+    system.hw.borrow_mut().dsp.ax.set_native_fixed_src1(true);
+    let start = system.cpu.cycles + 32;
+    start_ax_ppc_dma_at(system, start);
+    let mut played = Vec::new();
+    let resume_base = starts.map(|start| 2 * (start & 0x1FFF_FFFF) + 2);
+    let mut play_block =
+        |system: &mut System, proof: &nw4r_stream::VerifiedE1AxPublication<'_, 3>, block: usize| {
+            let deadline = start + block as u64 * AX_TEST_PERIOD;
+            if block != 0 {
+                advance_ax_test_clock(system, deadline);
+            }
+            played.extend(play_ax_ppc_dma_block_at(system, deadline));
+            assert_eq!(
+                system.hw.borrow().dsp.ax.native_fixed_src1_blocks(),
+                3 * (block + 1) as u64
+            );
+            assert!(!system.verify_e1_ax_readback(proof, GENERATION));
+            let (followed, phase) = if resume {
+                ([12, 40, 4][block], PHASE)
+            } else {
+                [(1, 0xC000), (15, PHASE)][block]
+            };
+            for (i, (source, dsp)) in sources.into_iter().zip(pbs).enumerate() {
+                run(
+                    system,
+                    READBACK,
+                    source,
+                    (indexed_pb.len() + readback.len()) as u64,
+                );
+                let cursor = if resume && block == 2 {
+                    resume_base[i] + followed
+                } else {
+                    next[i] + followed + if !resume && adpcm && block == 1 { 2 } else { 0 }
+                };
+                assert_eq!(system.mem.read_u32(source + 0xA2), Ok(cursor));
+                assert_eq!(
+                    system.mem.read_u32(dsp + pb::END_ADDR),
+                    Ok(if resume && block > 0 {
+                        next[i] + 61
+                    } else {
+                        end[i]
+                    })
+                );
+                assert_eq!(system.mem.read_u16(dsp + pb::FRAC), Ok(phase));
+                let (predictor, recent, previous) = if adpcm {
+                    let [predictor, head_recent, _] = E1_ACTIVE_ADPCM_HEAD[i];
+                    if resume {
+                        let sample = (block + 1) * 24 + 3;
+                        (
+                            predictor - i16::from(block == 2),
+                            decoded[i][sample],
+                            decoded[i][sample - 1],
+                        )
+                    } else if block == 0 {
+                        (predictor, decoded[i][16], head_recent)
+                    } else {
+                        (predictor, decoded[i][30], decoded[i][29])
+                    }
+                } else {
+                    let previous = if block == 0 {
+                        E1_ACTIVE_PCM_TERMINAL[i][1]
+                    } else {
+                        E1_ACTIVE_PCM_SUCCESSOR[i][1]
+                    };
+                    (0x13, E1_ACTIVE_PCM_SUCCESSOR[i][0], previous)
+                };
+                assert_eq!(
+                    system.mem.read_u16(dsp + pb::PRED_SCALE),
+                    Ok(predictor as u16)
+                );
+                assert_eq!(system.mem.read_u16(dsp + pb::YN1), Ok(recent as u16));
+                assert_eq!(system.mem.read_u16(dsp + pb::YN2), Ok(previous as u16));
+            }
+            assert!(system.verify_e1_ax_readback(proof, GENERATION));
+        };
+    play_block(system, &published, 0);
+    if let Some(refill) = refill {
+        let advance = [
+            0x8103_0140,
+            0x9103_013C, // File row wraps to the loop block.
+            0x8103_0138,
+            0x3908_0001,
+            0x9103_0138, // Advance to last physical slot.
+            0x8103_0110,
+            0x3908_0001,
+            0x9103_0110, // Loop count.
+        ];
+        let consume = [0x9803_010B, 0x9803_010C];
+        for (entry, words) in [
+            (ADVANCE_PLAYER, advance.as_slice()),
+            (CONSUME_PENDING, &consume),
+        ] {
+            for (i, &word) in words.iter().enumerate() {
+                system.mem.write_u32(entry + 4 * i as u32, word).unwrap();
+            }
+        }
+        system
+            .mem
+            .write_u32(tail.player + 0x138, tail.slot)
+            .unwrap();
+        system
+            .mem
+            .write_u32(tail.player + 0x13C, tail.slot)
+            .unwrap();
+        run(system, ADVANCE_PLAYER, tail.player, advance.len() as u64);
+        assert_eq!(system.mem.read_u32(tail.player + 0x138), Ok(3));
+        assert_eq!(system.mem.read_u32(tail.player + 0x13C), Ok(0));
+        assert_eq!(system.mem.read_u32(tail.player + 0x110), Ok(1));
+        for (i, source) in sources.into_iter().enumerate() {
+            let owner = system.mem.read_u32(source + 0x14).unwrap();
+            let voice = system.mem.read_u32(owner + 0x3C).unwrap();
+            let track = system.mem.read_u32(voice + 0x98).unwrap();
+            system.cpu.gpr[4..7].copy_from_slice(&[starts[i], 0, 4 * full_samples]);
+            system.cpu.gpr[7] = track + 0x10;
+            system.cpu.gpr[8] = tail.player;
+            system.cpu.gpr[9] = (i % 2) as u32;
+            run(system, RESUME_SETTER, source, resume_setter.len() as u64);
+            let pb = source + 0x28;
+            assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0x43908));
+            assert_eq!(system.mem.read_u32(pb + pb::LOOP_ADDR), Ok(resume_base[i]));
+            assert_eq!(system.mem.read_u32(pb + pb::END_ADDR), Ok(next[i] + 61));
+            assert_eq!(system.mem.read_u16(pb + pb::IS_STREAM), Ok(1));
+            assert_eq!(
+                system.mem.read_u16(pb + pb::LOOP_PRED_SCALE),
+                Ok(E1_ACTIVE_ADPCM_HEAD[i][0] as u16 - 1)
+            );
+            assert_eq!(system.mem.read_u32(pb + pb::LOOP_YN1), Ok(0));
+        }
+        run(system, CONSUME_PENDING, tail.player, consume.len() as u64);
+        assert_eq!(system.mem.read_u16(tail.player + 0x10B), Ok(0));
+        let capture = |system: &System, generation| {
+            system.capture_e1_active_adpcm_stream_resume_publication(
+                file, &published, &refill, generation,
+            )
+        };
+        assert!(capture(system, GENERATION + 1).is_none());
+        for (address, wrong) in [
+            (tail.player + 0x10B, 1),
+            (
+                tail.player + 0x84A + 2 * 0x34,
+                E1_ACTIVE_ADPCM_HEAD[2][0] as u16,
+            ),
+            (sources[2] + 0x28 + pb::LOOP_YN2, 1),
+            (
+                pbs[2] + pb::LOOP_PRED_SCALE,
+                E1_ACTIVE_ADPCM_HEAD[2][0] as u16 - 1,
+            ),
+        ] {
+            let original = system.mem.read_u16(address).unwrap();
+            system.mem.write_u16(address, wrong).unwrap();
+            assert!(capture(system, GENERATION).is_none());
+            assert_eq!(system.mem.read_u16(address), Ok(wrong));
+            system.mem.write_u16(address, original).unwrap();
+        }
+        let stale_last = starts[2] + 3 * 32 + 31;
+        let last_byte = system.mem.read_u8(stale_last).unwrap();
+        system.mem.write_u8(stale_last, last_byte ^ 1).unwrap();
+        assert!(capture(system, GENERATION).is_none());
+        system.mem.write_u8(stale_last, last_byte).unwrap();
+        let resume_publication = capture(system, GENERATION)
+            .expect("active ADPCM row resumes streaming after the file wrap");
+        for (i, (source, dsp)) in sources.into_iter().zip(pbs).enumerate() {
+            let mut expected = system.mem.ram(dsp, pb::SIZE).unwrap().to_vec();
+            for (offset, value) in [
+                (pb::IS_STREAM, 1),
+                (pb::VOL_ENV, 0x8000),
+                (pb::VOL_ENV + 2, 0),
+                (pb::LOOP_PRED_SCALE, E1_ACTIVE_ADPCM_HEAD[i][0] as u16 - 1),
+                (pb::LOOP_YN1, 0),
+                (pb::LOOP_YN2, 0),
+            ] {
+                let offset = offset as usize;
+                expected[offset..offset + 2].copy_from_slice(&value.to_be_bytes());
+            }
+            for (offset, value) in [
+                (pb::LOOP_ADDR, resume_base[i]),
+                (pb::END_ADDR, next[i] + 61),
+            ] {
+                let offset = offset as usize;
+                expected[offset..offset + 4].copy_from_slice(&value.to_be_bytes());
+            }
+            run(
+                system,
+                SERVICE,
+                source,
+                (indexed_pb.len() + service.len()) as u64,
+            );
+            assert_eq!(system.mem.ram(dsp, pb::SIZE), Some(expected.as_slice()));
+        }
+        let resumed = system
+            .verify_e1_ax_published(&resume_publication, GENERATION)
+            .unwrap();
+        assert_eq!(resumed.parameter_blocks(), pbs);
+        play_block(system, &resumed, 1);
+        play_block(system, &resumed, 2);
+        for address in [stale_last, starts[2] + 31] {
+            let byte = system.mem.read_u8(address).unwrap();
+            system.mem.write_u8(address, byte ^ 1).unwrap();
+            assert!(!system.verify_e1_ax_readback(&resumed, GENERATION));
+            system.mem.write_u8(address, byte).unwrap();
+        }
+        assert!(system.verify_e1_ax_readback(&resumed, GENERATION));
+    } else {
+        play_block(system, &published, 1);
+    }
+    assert_eq!(played.len(), if resume { 6 * FRAME } else { 4 * FRAME });
+    if !resume {
+        for slot in 1..=3 {
+            let at = starts[2] + 32 * slot + 31;
+            let original = system.mem.read_u8(at).unwrap();
+            system.mem.write_u8(at, original ^ 1).unwrap();
+            assert!(!system.verify_e1_ax_readback(&published, GENERATION));
+            system.mem.write_u8(at, original).unwrap();
+        }
+        assert!(system.verify_e1_ax_readback(&published, GENERATION));
+    }
+    if adpcm && !resume {
+        let predictor = E1_ACTIVE_ADPCM_HEAD[2][0] as u16;
+        system.mem.write_u16(last_head, predictor ^ 1).unwrap();
+        assert!(!system.verify_e1_ax_readback(&published, GENERATION));
+        system.mem.write_u16(last_head, predictor).unwrap();
+        assert!(system.verify_e1_ax_readback(&published, GENERATION));
+    }
+    for (i, frame) in played.as_chunks::<2>().0.iter().enumerate() {
+        let position = i32::from(PHASE) + (i + 1) as i32 * ratio as i32;
+        let sample = (position >> 16) as usize;
+        let frac = position & 0xFFFF;
+        let mixed_lanes: [i16; 3] = std::array::from_fn(|channel| {
+            let first = i32::from(input(channel, sample));
+            let second = i32::from(input(channel, sample + 1));
+            (first + ((second - first) * frac).div_euclid(65536)) as i16
+        });
+        assert_eq!(
+            *frame,
+            [
+                mixed_lanes[0] + mixed_lanes[2],
+                mixed_lanes[1] + mixed_lanes[2]
+            ],
+            "frame {i}"
+        );
+    }
+    (cpu.into_bytes(), steps, played)
 }
 
 fn assert_e1_loop_update(

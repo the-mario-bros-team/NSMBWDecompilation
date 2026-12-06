@@ -11,6 +11,12 @@ pub(crate) const RESERVED_CLUSTERS: u32 = 0x0300;
 pub(crate) const USABLE_CLUSTERS: u32 = 0x7ec0 - RESERVED_CLUSTERS;
 pub(crate) const TOTAL_INODES: u32 = 0x17ff;
 
+#[derive(Clone, Copy)]
+pub(crate) struct Identity {
+    pub(crate) uid: u32,
+    pub(crate) gid: u16,
+}
+
 #[derive(Default)]
 pub(crate) struct DirectoryUsage {
     pub clusters: u32,

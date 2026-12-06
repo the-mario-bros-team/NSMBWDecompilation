@@ -262,6 +262,7 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   assert.match(staleState.output, /Map checkpoint inputs differ/);
   writeFileSync(join(seed, 'save.dat'), '');
   for (const [name, bytes] of [
+    ['cert.bin', 'mounted Wii certificate chain'],
     ['disc-system.bin', 'raw disc system area'],
     ['partition-size.bin', Buffer.from([0, 0, 0, 0, 0, 0, 0x7c, 0])],
     ['bca.bin', Buffer.alloc(64, 0x6a)],

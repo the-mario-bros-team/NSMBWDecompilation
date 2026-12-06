@@ -1,18 +1,30 @@
-//! Pane motion from a big-endian version 8 RLAN resource.
+//! Pane and material animation from a big-endian version 8 RLAN resource.
 
-use super::{float_at, u16_at, u32_at, Error, Pane};
+use super::{
+    float_at, texture_srt_transform, u16_at, u32_at, Error, ModulateMaterial, Pane, Picture,
+    PictureLayout, RegisterColor, TextureTransform, RESOURCE_QUAD_CORNERS,
+};
 use crate::u8_archive;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) const PANE_NAME_BYTES: usize = 16;
+pub(super) const MATERIAL_NAME_BYTES: usize = 20;
 type PaneName = [u8; PANE_NAME_BYTES];
+type MaterialName = [u8; MATERIAL_NAME_BYTES];
+type HermiteCurve = Vec<Key<[f32; 2]>>;
+// X/Y translation, Z rotation, X/Y scale.
+const POSE_TARGETS: [u8; 5] = [0, 1, 5, 6, 7];
+const PANE_ALPHA_TARGET: u8 = 16;
 
-/// A single `pai1` clip with pane X/Y translation and visibility tracks.
+/// A single `pai1` clip with 2D pane tracks and an optional material
+/// texture transform, texture pattern, or material color track.
 /// Sampling uses the caller's absolute frame and clamps each track at its
 /// endpoints. It does not advance a playhead or wrap a looping clip.
 pub struct PictureAnimation {
     frame_count: u16,
     panes: BTreeMap<PaneName, PaneTracks>,
+    material: Option<MaterialTracks>,
+    pattern_names: Vec<Box<[u8]>>,
 }
 
 /// A clip and its absolute frame for a single full-tree submission.
@@ -29,20 +41,51 @@ struct Key<T> {
 
 #[derive(Default)]
 struct PaneTracks {
-    translation: [Option<Vec<Key<[f32; 2]>>>; 2],
+    pose: [Option<HermiteCurve>; POSE_TARGETS.len()],
+    alpha: Option<HermiteCurve>,
+    corner_colors: BTreeMap<u8, HermiteCurve>,
     visibility: Option<Vec<Key<u16>>>,
+}
+
+struct MaterialTracks {
+    name: MaterialName,
+    kind: MaterialTrack,
+}
+
+enum MaterialTrack {
+    Srt([Option<HermiteCurve>; 5]),
+    Pattern(Vec<Key<u16>>),
+    Color(BTreeMap<u8, HermiteCurve>),
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct MaterialColorSample {
+    pub material: u16,
+    pub register_color: Option<RegisterColor>,
+    pub c1: Option<[u32; 2]>,
 }
 
 #[derive(Default)]
 pub(super) struct PaneSample {
-    pub translation: [Option<f32>; 2],
+    pub pose: [Option<f32>; POSE_TARGETS.len()],
+    pub alpha: Option<u8>,
+    pub corner_colors: Option<[[Option<u8>; 4]; 4]>,
     pub visible: Option<bool>,
 }
 
 /// The SDK compares the first 16 bytes as a bounded C string for panes.
 pub(super) fn pane_name(bytes: &[u8]) -> PaneName {
-    let mut name = [0; PANE_NAME_BYTES];
-    let bytes = &bytes[..PANE_NAME_BYTES];
+    fixed_name(bytes)
+}
+
+/// The SDK uses a separate 20-byte comparison for material instances.
+pub(super) fn material_name(bytes: &[u8]) -> MaterialName {
+    fixed_name(bytes)
+}
+
+fn fixed_name<const N: usize>(bytes: &[u8]) -> [u8; N] {
+    let mut name = [0; N];
+    let bytes = &bytes[..N];
     let end = bytes
         .iter()
         .position(|&byte| byte == 0)
@@ -72,7 +115,7 @@ impl PictureAnimation {
         }
         const BLOCK: usize = 16;
         let block = &bytes[BLOCK..];
-        if u16_at(bytes, 14) != 1 || &block[..4] != b"pai1" || u16_at(block, 12) != 0 {
+        if u16_at(bytes, 14) != 1 || &block[..4] != b"pai1" {
             return Err(Error::UnsupportedAnimation { offset: BLOCK });
         }
         if u32_at(block, 4) as usize != block.len() || block[10] > 1 {
@@ -80,25 +123,47 @@ impl PictureAnimation {
         }
         let frame_count = u16_at(block, 8);
         let table = u32_at(block, 16) as usize;
+        let file_count = usize::from(u16_at(block, 12));
         let count = usize::from(u16_at(block, 14));
         let mut panes = BTreeMap::new();
+        let mut material = None;
         for (at, content) in records(block, BLOCK, 20, table, count)? {
-            if content.len() < 24 {
+            if content.len() < 24 || content[0] == 0 {
                 return Err(Error::MalformedAnimation { offset: at });
             }
-            if content[21] != 0 {
-                return Err(Error::UnsupportedAnimation { offset: at });
-            }
-            let name = pane_name(content);
-            if name[0] == 0 {
-                return Err(Error::MalformedAnimation { offset: at });
-            }
-            let tracks = PaneTracks::parse(content, at)?;
-            if panes.insert(name, tracks).is_some() {
-                return Err(Error::AmbiguousAnimationPane(name));
+            match content[21] {
+                0 => {
+                    let name = pane_name(content);
+                    let tracks = PaneTracks::parse(content, at)?;
+                    if panes.insert(name, tracks).is_some() {
+                        return Err(Error::AmbiguousAnimationPane(name));
+                    }
+                }
+                1 if material.is_none() => {
+                    material = Some(MaterialTracks::parse(content, at)?);
+                }
+                _ => return Err(Error::UnsupportedAnimation { offset: at }),
             }
         }
-        Ok(Self { frame_count, panes })
+        let pattern_names = if let Some(MaterialTrack::Pattern(keys)) =
+            material.as_ref().map(|track| &track.kind)
+        {
+            if file_count == 0 || keys.iter().any(|key| usize::from(key.value) >= file_count) {
+                return Err(Error::MalformedAnimation { offset: BLOCK });
+            }
+            pattern_names(block, table, file_count, BLOCK)?
+        } else {
+            if file_count != 0 {
+                return Err(Error::UnsupportedAnimation { offset: BLOCK });
+            }
+            Vec::new()
+        };
+        Ok(Self {
+            frame_count,
+            panes,
+            material,
+            pattern_names,
+        })
     }
 
     pub fn frame_count(&self) -> u16 {
@@ -109,26 +174,60 @@ impl PictureAnimation {
         if !frame.is_finite() {
             return Err(Error::InvalidAnimationFrame);
         }
-        let mut bound = BTreeSet::new();
         let mut samples = Vec::with_capacity(panes.len());
-        for pane in panes {
+        self.bind_panes(panes, |tracks| {
             let mut sample = PaneSample::default();
-            if let Some(tracks) = self.panes.get(&pane.name) {
+            if let Some(tracks) = tracks {
+                for (output, track) in sample.pose.iter_mut().zip(&tracks.pose) {
+                    if let Some(keys) = track {
+                        *output = Some(sample_hermite(keys, frame)?);
+                    }
+                }
+                if let Some(keys) = &tracks.alpha {
+                    sample.alpha = Some(color_byte(keys, frame)?);
+                }
+                if !tracks.corner_colors.is_empty() {
+                    let mut colors = [[None; 4]; 4];
+                    for (&target, keys) in &tracks.corner_colors {
+                        let target = usize::from(target);
+                        let corner = RESOURCE_QUAD_CORNERS[target / 4];
+                        colors[corner][target % 4] = Some(color_byte(keys, frame)?);
+                    }
+                    sample.corner_colors = Some(colors);
+                }
+                sample.visible = tracks
+                    .visibility
+                    .as_ref()
+                    .map(|keys| step(keys, frame) != 0);
+            }
+            samples.push(sample);
+            Ok(())
+        })?;
+        Ok(samples)
+    }
+
+    fn bind_panes(
+        &self,
+        panes: &[Pane],
+        mut apply: impl FnMut(Option<&PaneTracks>) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        let mut bound = BTreeSet::new();
+        for pane in panes {
+            let tracks = self.panes.get(&pane.name);
+            if let Some(tracks) = tracks {
                 if !bound.insert(pane.name) {
                     return Err(Error::AmbiguousAnimationPane(pane.name));
                 }
-                for (output, track) in sample.translation.iter_mut().zip(&tracks.translation) {
-                    if let Some(keys) = track {
-                        let value = hermite(keys, frame);
-                        if !value.is_finite() {
-                            return Err(Error::InvalidAnimationFrame);
-                        }
-                        *output = Some(value);
-                    }
+                if !tracks.corner_colors.is_empty()
+                    && !pane
+                        .picture
+                        .as_ref()
+                        .is_some_and(|picture| picture.window.is_none())
+                {
+                    return Err(Error::UnsupportedAnimationPane(pane.name));
                 }
-                sample.visible = tracks.visibility.as_ref().map(|keys| step(keys, frame));
             }
-            samples.push(sample);
+            apply(tracks)?;
         }
         if bound.len() != self.panes.len() {
             let name = *self
@@ -138,7 +237,251 @@ impl PictureAnimation {
                 .unwrap();
             return Err(Error::MissingAnimationPane(name));
         }
-        Ok(samples)
+        Ok(())
+    }
+
+    pub(super) fn sample_texture_transform(
+        &self,
+        frame: f32,
+        layout: &PictureLayout,
+    ) -> Result<Option<(u16, TextureTransform)>, Error> {
+        let Some(track) = &self.material else {
+            return Ok(None);
+        };
+        let MaterialTrack::Srt(curves) = &track.kind else {
+            return Ok(None);
+        };
+        let (index, recipe, _) = material_instance(layout, track.name)?;
+        let mut elements = recipe
+            .source
+            .texture()
+            .and_then(|texture| texture.srt)
+            .ok_or(Error::UnsupportedAnimationMaterial(track.name))?
+            .elements;
+        for (element, curve) in elements.iter_mut().zip(curves) {
+            if let Some(keys) = curve {
+                *element = sample_hermite(keys, frame)?;
+            }
+        }
+        let rows = texture_srt_transform(elements).ok_or(Error::InvalidAnimationFrame)?;
+        Ok(Some((index, rows)))
+    }
+
+    pub(super) fn sample_material_color(
+        &self,
+        frame: f32,
+        layout: &PictureLayout,
+    ) -> Result<Option<MaterialColorSample>, Error> {
+        let Some(track) = &self.material else {
+            return Ok(None);
+        };
+        let MaterialTrack::Color(curves) = &track.kind else {
+            return Ok(None);
+        };
+        let (material, recipe, _) = material_instance(layout, track.name)?;
+        let mut register_color = recipe.register_color;
+        let mut c1 = recipe.c1;
+        let unsupported = Error::UnsupportedAnimationMaterial(track.name);
+        for (&element, keys) in curves {
+            // NW4R adds half before an unscaled signed-halfword store.
+            let value = (sample_hermite(keys, frame)? + 0.5).trunc();
+            match element {
+                0..=3 if recipe.authored_register_color => {
+                    let channel = register_color
+                        .as_mut()
+                        .and_then(|color| color.channel_mut(usize::from(element)))
+                        .ok_or(unsupported)?;
+                    *channel = value as u8;
+                }
+                8..=11 => {
+                    let words = c1.as_mut().ok_or(unsupported)?;
+                    if !(-1024.0..=1023.0).contains(&value) {
+                        return Err(Error::InvalidAnimationFrame);
+                    }
+                    // GX uploads R/A and B/G in register pairs.
+                    let (word, shift) =
+                        [(0, 0), (1, 12), (1, 0), (0, 12)][usize::from(element - 8)];
+                    let bits = (value as i16 as u32) & 0x7ff;
+                    words[word] = (words[word] & !(0x7ff << shift)) | (bits << shift);
+                }
+                _ => return Err(unsupported),
+            }
+        }
+        Ok(Some(MaterialColorSample {
+            material,
+            register_color,
+            c1,
+        }))
+    }
+
+    pub(super) fn pattern_binding(
+        &self,
+        layout: &PictureLayout,
+    ) -> Result<(u16, MaterialName), Error> {
+        let Some(track) = &self.material else {
+            return Err(Error::UnboundAnimationPattern);
+        };
+        if !matches!(track.kind, MaterialTrack::Pattern(_)) {
+            return Err(Error::UnboundAnimationPattern);
+        }
+        self.bind_panes(&layout.panes, |_| Ok(()))?;
+        let (index, _, picture) = material_instance(layout, track.name)?;
+        if picture.uv.is_none() {
+            return Err(Error::MissingPictureUv(index));
+        }
+        Ok((index, track.name))
+    }
+
+    pub(super) fn pattern_names(&self) -> &[Box<[u8]>] {
+        &self.pattern_names
+    }
+
+    pub(super) fn pattern_index(&self, frame: f32) -> Option<u16> {
+        match &self.material.as_ref()?.kind {
+            MaterialTrack::Pattern(keys) => Some(step(keys, frame)),
+            MaterialTrack::Srt(_) | MaterialTrack::Color(_) => None,
+        }
+    }
+}
+
+fn material_instance(
+    layout: &PictureLayout,
+    name: MaterialName,
+) -> Result<(u16, &ModulateMaterial, &Picture), Error> {
+    let missing = Error::MissingAnimationMaterial(name);
+    let ambiguous = Error::AmbiguousAnimationMaterial(name);
+    let mut matches = layout
+        .materials
+        .iter()
+        .enumerate()
+        .filter_map(|(index, recipe)| {
+            let recipe = recipe.as_ref().ok()?;
+            (recipe.name == name).then_some((index as u16, recipe))
+        });
+    let (index, recipe) = matches.next().ok_or(missing)?;
+    if matches.next().is_some() {
+        return Err(ambiguous);
+    }
+    // NW4R binds a material instance. Pictures sharing a resource record
+    // still own separate instances, and window frame binding is distinct.
+    let mut found = None;
+    for picture in layout.panes.iter().filter_map(|pane| pane.picture.as_ref()) {
+        if let Some(window) = &picture.window {
+            if picture.material == index || window.frames.iter().any(|item| item.material == index)
+            {
+                return Err(Error::UnsupportedAnimationMaterial(name));
+            }
+        } else if picture.material == index {
+            if found.replace(picture).is_some() {
+                return Err(ambiguous);
+            }
+        }
+    }
+    Ok((index, recipe, found.ok_or(missing)?))
+}
+
+fn pattern_names(
+    block: &[u8],
+    content_table: usize,
+    count: usize,
+    base: usize,
+) -> Result<Vec<Box<[u8]>>, Error> {
+    let malformed = Error::MalformedAnimation { offset: base };
+    // NW4R GetStrTableStr offsets are relative to the string pointer table.
+    let names = block.get(20..content_table).ok_or(malformed)?;
+    let table_len = count * 4;
+    names
+        .get(..table_len)
+        .ok_or(malformed)?
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|offset| {
+            let start = u32_at(offset, 0) as usize;
+            if start < table_len {
+                return Err(malformed);
+            }
+            let tail = names.get(start..).ok_or(malformed)?;
+            let end = tail.iter().position(|&byte| byte == 0).ok_or(malformed)?;
+            if end == 0 || tail[..end].contains(&b'/') {
+                return Err(malformed);
+            }
+            Ok(tail[..end].into())
+        })
+        .collect()
+}
+
+impl MaterialTracks {
+    fn parse(bytes: &[u8], base: usize) -> Result<Self, Error> {
+        let categories = records(bytes, base, 24, 24, usize::from(bytes[20]))?;
+        let [(at, info)] = categories.as_slice() else {
+            return Err(Error::UnsupportedAnimation { offset: base });
+        };
+        if info.len() < 8 {
+            return Err(Error::MalformedAnimation { offset: *at });
+        }
+        let name = material_name(bytes);
+        if !matches!(&info[..4], b"RLTS" | b"RLTP" | b"RLMC") {
+            return Err(Error::UnsupportedAnimation { offset: *at });
+        }
+        let targets = records(info, *at, 8, 8, usize::from(info[4]))?;
+        if &info[..4] == b"RLTP" {
+            let [(at, target)] = targets.as_slice() else {
+                return Err(Error::UnsupportedAnimation { offset: *at });
+            };
+            if target.len() < 12 {
+                return Err(Error::MalformedAnimation { offset: *at });
+            }
+            if target[..3] != [0, 0, 1] {
+                return Err(Error::UnsupportedAnimation { offset: *at });
+            }
+            return Ok(Self {
+                name,
+                kind: MaterialTrack::Pattern(keys::<8, _>(target, *at, |key| {
+                    Some(u16_at(key, 4))
+                })?),
+            });
+        }
+        if &info[..4] == b"RLMC" {
+            let mut channels = BTreeMap::new();
+            for (at, target) in targets {
+                if target.len() < 12 {
+                    return Err(Error::MalformedAnimation { offset: at });
+                }
+                let element = target[1];
+                if target[2] != 2
+                    || !matches!(element, 0..=3 | 8..=11)
+                    || channels.contains_key(&element)
+                {
+                    return Err(Error::UnsupportedAnimation { offset: at });
+                }
+                // Material color is addressed by element; the target ID is unused.
+                channels.insert(element, hermite_keys(target, at)?);
+            }
+            return Ok(Self {
+                name,
+                kind: MaterialTrack::Color(channels),
+            });
+        }
+        let mut srt: [Option<HermiteCurve>; 5] = Default::default();
+        for (at, target) in targets {
+            if target.len() < 12 {
+                return Err(Error::MalformedAnimation { offset: at });
+            }
+            let (slot, element, curve) = (target[0], target[1], target[2]);
+            if slot != 0 || !matches!(element, 0 | 1 | 3 | 4) || curve != 2 {
+                return Err(Error::UnsupportedAnimation { offset: at });
+            }
+            let track = &mut srt[usize::from(element)];
+            if track.is_some() {
+                return Err(Error::UnsupportedAnimation { offset: at });
+            }
+            *track = Some(hermite_keys(target, at)?);
+        }
+        Ok(Self {
+            name,
+            kind: MaterialTrack::Srt(srt),
+        })
     }
 }
 
@@ -155,14 +498,27 @@ impl PaneTracks {
                     return Err(Error::MalformedAnimation { offset: at });
                 }
                 match (kind, target[1], target[2]) {
-                    (b"RLPA", axis @ 0..=1, 2)
-                        if tracks.translation[usize::from(axis)].is_none() =>
+                    (b"RLPA", element, 2) => {
+                        let unsupported = Error::UnsupportedAnimation { offset: at };
+                        let index = POSE_TARGETS
+                            .iter()
+                            .position(|&id| id == element)
+                            .ok_or(unsupported)?;
+                        let track = &mut tracks.pose[index];
+                        if track.is_some() {
+                            return Err(unsupported);
+                        }
+                        *track = Some(hermite_keys(target, at)?);
+                    }
+                    (b"RLVC", PANE_ALPHA_TARGET, 2) if tracks.alpha.is_none() => {
+                        tracks.alpha = Some(hermite_keys(target, at)?);
+                    }
+                    (b"RLVC", channel @ 0..=15, 2)
+                        if !tracks.corner_colors.contains_key(&channel) =>
                     {
-                        tracks.translation[usize::from(axis)] =
-                            Some(keys::<12, _>(target, at, |key| {
-                                let value = [float_at(key, 4), float_at(key, 8)];
-                                value.into_iter().all(f32::is_finite).then_some(value)
-                            })?);
+                        tracks
+                            .corner_colors
+                            .insert(channel, hermite_keys(target, at)?);
                     }
                     (b"RLVI", 0, 1) if tracks.visibility.is_none() => {
                         tracks.visibility =
@@ -174,6 +530,27 @@ impl PaneTracks {
         }
         Ok(tracks)
     }
+}
+
+fn hermite_keys(target: &[u8], at: usize) -> Result<HermiteCurve, Error> {
+    keys::<12, _>(target, at, |key| {
+        let value = [float_at(key, 4), float_at(key, 8)];
+        value.into_iter().all(f32::is_finite).then_some(value)
+    })
+}
+
+fn sample_hermite(keys: &[Key<[f32; 2]>], frame: f32) -> Result<f32, Error> {
+    let value = hermite(keys, frame);
+    value
+        .is_finite()
+        .then_some(value)
+        .ok_or(Error::InvalidAnimationFrame)
+}
+
+fn color_byte(keys: &[Key<[f32; 2]>], frame: f32) -> Result<u8, Error> {
+    // NW4R adds half, then uses an unscaled GQR2 U8 store which truncates
+    // toward zero and saturates at the byte endpoints.
+    Ok((sample_hermite(keys, frame)? + 0.5) as u8)
 }
 
 // Child offsets are relative to their containing record. Sorting offsets
@@ -269,13 +646,13 @@ fn hermite(keys: &[Key<[f32; 2]>], frame: f32) -> f32 {
         + s1 * (cube_over_span_squared - square_over_span)
 }
 
-fn step(keys: &[Key<u16>], frame: f32) -> bool {
+fn step(keys: &[Key<u16>], frame: f32) -> u16 {
     let last = keys.len() - 1;
     if frame <= keys[0].frame {
-        return keys[0].value != 0;
+        return keys[0].value;
     }
     if frame >= keys[last].frame {
-        return keys[last].value != 0;
+        return keys[last].value;
     }
     let upper = keys.partition_point(|key| key.frame <= frame);
     let selected = if near_key(frame, keys[upper].frame) {
@@ -283,7 +660,7 @@ fn step(keys: &[Key<u16>], frame: f32) -> bool {
     } else {
         upper - 1
     };
-    keys[selected].value != 0
+    keys[selected].value
 }
 
 fn near_key(frame: f32, key: f32) -> bool {
@@ -330,11 +707,11 @@ mod tests {
                 value: 3,
             },
         ];
-        assert!(step(&visibility, 1.998));
-        assert!(!step(&visibility, 1.9995));
-        assert!(!step(&visibility, 2.0));
-        assert!(step(&visibility, 3.9995));
-        assert!(step(&visibility, 5.0));
+        assert_eq!(step(&visibility, 1.998), 1);
+        assert_eq!(step(&visibility, 1.9995), 0);
+        assert_eq!(step(&visibility, 2.0), 0);
+        assert_eq!(step(&visibility, 3.9995), 3);
+        assert_eq!(step(&visibility, 5.0), 3);
     }
 
     #[test]

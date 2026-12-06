@@ -24,6 +24,8 @@ const PANE_BYTES: usize = 68;
 const SURFACE_HEADER_BYTES: usize = 20;
 const UV_BYTES: usize = 32;
 const WINDOW_HEADER_BYTES: usize = 0x68;
+// Resource order is LT, RT, LB, RB. GX quads emit winding order.
+const RESOURCE_QUAD_CORNERS: [usize; 4] = [0, 1, 3, 2];
 
 type TextureTransform = [[f32; 3]; 2];
 
@@ -70,7 +72,15 @@ pub enum Error {
     },
     MissingAnimationPane([u8; animation::PANE_NAME_BYTES]),
     AmbiguousAnimationPane([u8; animation::PANE_NAME_BYTES]),
+    UnsupportedAnimationPane([u8; animation::PANE_NAME_BYTES]),
+    MissingAnimationMaterial([u8; animation::MATERIAL_NAME_BYTES]),
+    AmbiguousAnimationMaterial([u8; animation::MATERIAL_NAME_BYTES]),
+    UnsupportedAnimationMaterial([u8; animation::MATERIAL_NAME_BYTES]),
+    MissingPatternTexture(u16),
+    UnsupportedPatternTexture(u16),
+    UnboundAnimationPattern,
     InvalidAnimationFrame,
+    UnsupportedAnimationRotation([u8; animation::PANE_NAME_BYTES]),
     TextureIdsExhausted,
     WrongGpu,
     InvalidDepth,
@@ -99,7 +109,33 @@ pub struct LoadedPictureLayout {
     pub(crate) textures: texture::HostTextureUse,
 }
 
+/// An archive layout bound to one named pattern clip and all of its TPL uploads.
+/// The base and replacement images share the layout's output-aware lease.
+pub struct LoadedPicturePattern {
+    pub(crate) layout: LoadedPictureLayout,
+    pub(crate) animation: PictureAnimation,
+    pub(crate) pattern: BoundTexturePattern,
+}
+
+pub(crate) struct BoundTexturePattern {
+    material: u16,
+    ids: Range<u32>,
+}
+
+pub(crate) struct PictureFrame<'a> {
+    pub(crate) sample: AnimationFrame<'a>,
+    pub(crate) pattern: Option<&'a BoundTexturePattern>,
+}
+
 impl TplMaterials {
+    fn lease(self, gpu: &mut Gpu, layout: PictureLayout) -> LoadedPictureLayout {
+        LoadedPictureLayout {
+            layout,
+            materials: self.materials,
+            textures: gpu.textures.track_host_textures(self.ids),
+        }
+    }
+
     pub fn materials(&self) -> &[Material] {
         &self.materials
     }
@@ -113,11 +149,13 @@ impl TplMaterials {
 
 #[derive(Clone, Copy)]
 struct ModulateMaterial {
+    name: [u8; animation::MATERIAL_NAME_BYTES],
     offset: usize,
     source: MaterialSource,
     c1: Option<[u32; 2]>,
     konst: Option<KonstModulation>,
     two_stage: bool,
+    authored_register_color: bool,
     register_color: Option<RegisterColor>,
     swap_tables: [u8; 4],
     swap_selectors: u8,
@@ -130,6 +168,17 @@ enum RegisterColor {
     Rgb([u8; 3]),
     Alpha(u8),
     Rgba([u8; 4]),
+}
+
+impl RegisterColor {
+    fn channel_mut(&mut self, index: usize) -> Option<&mut u8> {
+        match self {
+            Self::Rgb(rgb) => rgb.get_mut(index),
+            Self::Rgba(rgba) => rgba.get_mut(index),
+            Self::Alpha(alpha) if index == 3 => Some(alpha),
+            Self::Alpha(_) => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -158,7 +207,13 @@ impl MaterialSource {
 struct MaterialTexture {
     slot: u16,
     sampler: u32,
-    uv_transform: Option<TextureTransform>,
+    srt: Option<TextureSrt>,
+}
+
+#[derive(Clone, Copy)]
+struct TextureSrt {
+    elements: [f32; 5],
+    rows: TextureTransform,
 }
 
 #[derive(Default)]
@@ -179,9 +234,34 @@ struct Pane {
     name: [u8; animation::PANE_NAME_BYTES],
     parent: Option<usize>,
     local_to_parent: [[f32; 3]; 2],
+    angle: f32,
+    scale: [f32; 2],
     flags: u8,
     alpha: u8,
     picture: Option<Picture>,
+}
+
+impl Pane {
+    fn sampled_transform(&self, sample: &animation::PaneSample) -> Result<[[f32; 3]; 2], Error> {
+        let [x, y, angle, scale_x, scale_y] = sample.pose;
+        let [[a, b, authored_x], [c, d, authored_y]] = self.local_to_parent;
+        let tx = x.unwrap_or(authored_x);
+        let ty = y.map_or(authored_y, |value| -value);
+        if angle.is_none() && scale_x.is_none() && scale_y.is_none() {
+            return Ok([[a, b, tx], [c, d, ty]]);
+        }
+        let angle = angle.unwrap_or(self.angle);
+        let sx = scale_x.unwrap_or(self.scale[0]);
+        let sy = scale_y.unwrap_or(self.scale[1]);
+        if angle == 0.0 {
+            return Ok([[sx, 0.0, tx], [0.0, sy, ty]]);
+        }
+        let (sin, cos) = crate::nw4r_math::sin_cos_degrees(angle)
+            .ok_or(Error::UnsupportedAnimationRotation(self.name))?;
+        // NW4R scales in pane space before rotating. Conjugating by the
+        // Y reflection gives the same pose in the GX layout viewport.
+        Ok([[cos * sx, sin * sy, tx], [(-sin) * sx, cos * sy, ty]])
+    }
 }
 
 struct Picture {
@@ -287,7 +367,8 @@ impl WindowFrame {
             orientation: self.orientation,
             uv_transform: recipe
                 .and_then(|recipe| recipe.source.texture())
-                .and_then(|texture| texture.uv_transform),
+                .and_then(|texture| texture.srt)
+                .map(|srt| srt.rows),
         })
     }
 }
@@ -469,11 +550,7 @@ impl PictureLayout {
             .map_err(Error::Archive)?
             .ok_or(Error::MissingArchiveLayout)?;
         let layout = Self::parse(bytes)?;
-        let mut timg = resource_root.to_vec();
-        if !timg.is_empty() {
-            timg.push(b'/');
-        }
-        timg.extend_from_slice(b"timg");
+        let timg = texture_resource_directory(resource_root);
         let recipe =
             layout.tpl_recipe(|_, name| archive.file_in(&timg, name).map_err(Error::Archive))?;
         Ok((layout, recipe))
@@ -556,30 +633,62 @@ impl PictureLayout {
         scissor: Rect,
         materials: &[Material],
         depth: f32,
-        animation: Option<AnimationFrame<'_>>,
+        animation: Option<PictureFrame<'_>>,
     ) -> Result<(), Error> {
         if !(0.0..=1.0).contains(&depth) {
             return Err(Error::InvalidDepth);
         }
-        let samples = animation
+        let sample = animation.as_ref().map(|frame| frame.sample);
+        let samples = sample
             .map(|sample| sample.animation.sample(sample.frame, &self.panes))
             .transpose()?;
+        let sampled_texture = sample
+            .map(|sample| {
+                sample
+                    .animation
+                    .sample_texture_transform(sample.frame, self)
+            })
+            .transpose()?
+            .flatten();
+        let mut material_override =
+            match sample.and_then(|sample| sample.animation.pattern_index(sample.frame)) {
+                Some(index) => {
+                    let pattern = animation
+                        .and_then(|frame| frame.pattern)
+                        .ok_or(Error::UnboundAnimationPattern)?;
+                    let id = pattern.ids.start + u32::from(index);
+                    debug_assert!(pattern.ids.contains(&id));
+                    let mut material = materials[usize::from(pattern.material)];
+                    material.shading.0[sh::TEX] = id;
+                    Some((pattern.material, material))
+                }
+                None => None,
+            };
+        let sampled_color = sample
+            .map(|sample| sample.animation.sample_material_color(sample.frame, self))
+            .transpose()?
+            .flatten();
+        if let Some(color) = sampled_color {
+            let (material, _) = self.material_for_draw(materials, color.material)?;
+            let mut material = *material;
+            if let Some(c1) = color.c1 {
+                material.shading.0[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6].copy_from_slice(&c1);
+            }
+            material_override = Some((color.material, material));
+        }
         let mut samples = samples.iter().flatten();
         let mut panes = Vec::with_capacity(self.panes.len());
-        let mut descendant_opacity = Vec::<f32>::with_capacity(self.panes.len());
+        let mut descendant_opacity = Vec::<(f32, bool)>::with_capacity(self.panes.len());
         for pane in &self.panes {
             let mut local_to_parent = pane.local_to_parent;
             let mut visible = pane.flags & 1 != 0;
+            let mut animated_alpha = None;
+            let mut animated_colors = None;
             if let Some(sample) = samples.next() {
-                // Resource translations replace the original Y-up values.
-                let [x, y] = sample.translation;
-                if let Some(x) = x {
-                    local_to_parent[0][2] = x;
-                }
-                if let Some(y) = y {
-                    local_to_parent[1][2] = -y;
-                }
+                local_to_parent = pane.sampled_transform(sample)?;
                 visible = sample.visible.unwrap_or(visible);
+                animated_alpha = sample.alpha;
+                animated_colors = sample.corner_colors;
             }
             if pane.parent.is_none() {
                 local_to_parent[0][2] += self.origin[0];
@@ -587,18 +696,32 @@ impl PictureLayout {
             }
             // Ancestors that influence alpha contribute a factor. Other panes
             // pass the inherited factor through to their children.
-            let inherited = pane.parent.map_or(1.0, |parent| descendant_opacity[parent]);
-            let descendants = if pane.flags & 2 != 0 && pane.alpha != 255 {
-                inherited * f32::from(pane.alpha) * (1.0 / 255.0)
+            let (inherited, animated_ancestor) = pane
+                .parent
+                .map_or((1.0, false), |parent| descendant_opacity[parent]);
+            let inherits_to_children = pane.flags & 2 != 0;
+            let alpha = animated_alpha.unwrap_or(pane.alpha);
+            let descendants = if inherits_to_children && alpha != 255 {
+                inherited * f32::from(alpha) * (1.0 / 255.0)
             } else {
                 inherited
             };
-            descendant_opacity.push(descendants);
+            descendant_opacity.push((
+                descendants,
+                animated_ancestor || (inherits_to_children && animated_alpha.is_some()),
+            ));
             let mut frame = Vec::new();
             let (content, corners) = if let Some(picture) = &pane.picture {
                 let (material, recipe) = self.material_for_draw(materials, picture.material)?;
+                let material = match &material_override {
+                    Some((index, replacement)) if *index == picture.material => replacement,
+                    _ => material,
+                };
                 let source = recipe.map(|recipe| recipe.source);
-                let register_color = recipe.and_then(|recipe| recipe.register_color);
+                let register_color = match sampled_color {
+                    Some(color) if color.material == picture.material => color.register_color,
+                    _ => recipe.and_then(|recipe| recipe.register_color),
+                };
                 let words = &material.shading.0;
                 if picture.uv.is_none()
                     && (words[sh::GENMODE] & 15 != 0
@@ -614,17 +737,32 @@ impl PictureLayout {
                 let uv = picture.uv.unwrap_or_default();
                 let [[u0, v0], [u1, top], [right, bottom], [left, v1]] = uv;
                 let untextured = matches!(source, Some(MaterialSource::VertexOffset));
-                let uv_transform = source
-                    .and_then(MaterialSource::texture)
-                    .and_then(|texture| texture.uv_transform);
-                let color = picture.color[0];
+                let uv_transform = match sampled_texture {
+                    Some((index, rows)) if index == picture.material => Some(rows),
+                    _ => source
+                        .and_then(MaterialSource::texture)
+                        .and_then(|texture| texture.srt)
+                        .map(|srt| srt.rows),
+                };
+                let mut colors = picture.color;
+                if let Some(overrides) = animated_colors {
+                    for (corner, values) in colors.iter_mut().zip(overrides) {
+                        for (channel, value) in corner.iter_mut().zip(values) {
+                            *channel = value.unwrap_or(*channel);
+                        }
+                    }
+                }
+                let color = colors[0];
                 let rectangular = top == v0 && right == u1 && bottom == v1 && left == u0;
                 if picture.window.is_none()
+                    && animated_alpha.is_none()
+                    && animated_colors.is_none()
+                    && !animated_ancestor
                     && !untextured
                     && uv_transform.is_none()
                     && register_color.is_none()
                     && rectangular
-                    && picture.color == [color; 4]
+                    && colors == [color; 4]
                 {
                     // Uniform rectangles retain the layout adapter's float opacity.
                     (
@@ -643,15 +781,13 @@ impl PictureLayout {
                 } else {
                     // NW4R truncates inherited pane opacity to a byte, then
                     // modulates each authored color's alpha in byte space.
-                    let global_alpha = (f32::from(pane.alpha) * inherited) as u8;
+                    let global_alpha = (f32::from(alpha) * inherited) as u8;
                     let mut bounds = picture.bounds;
                     if let Some(window) = &picture.window {
                         (bounds, frame) =
                             window.quads(bounds[0], self, materials, depth, global_alpha)?;
                     }
-                    let color = picture
-                        .color
-                        .map(|rgba| scaled_color(rgba, register_color, global_alpha));
+                    let color = colors.map(|rgba| scaled_color(rgba, register_color, global_alpha));
                     (
                         None,
                         Some(CornerPaneQuad {
@@ -675,8 +811,8 @@ impl PictureLayout {
                     local_to_parent,
                     scissor: None,
                     visible,
-                    opacity: f32::from(pane.alpha) / 255.0,
-                    children_inherit_opacity: pane.flags & 2 != 0,
+                    opacity: f32::from(alpha) / 255.0,
+                    children_inherit_opacity: inherits_to_children,
                     content,
                 },
                 corners,
@@ -817,35 +953,85 @@ fn transform_texture_coords(
     }
 }
 
+fn texture_resource_directory(resource_root: &[u8]) -> Vec<u8> {
+    let mut timg = resource_root.to_vec();
+    if !timg.is_empty() {
+        timg.push(b'/');
+    }
+    timg.extend_from_slice(b"timg");
+    timg
+}
+
+pub(crate) struct PatternRecipe<Bytes> {
+    material: u16,
+    images: Vec<TplImage<Bytes>>,
+}
+
+impl PatternRecipe<&[u8]> {
+    pub(crate) fn into_owned(self) -> PatternRecipe<Vec<u8>> {
+        PatternRecipe {
+            material: self.material,
+            images: self.images.into_iter().map(TplImage::into_owned).collect(),
+        }
+    }
+}
+
 pub(crate) struct TplRecipe<Bytes> {
     images: BTreeMap<u16, TplImage<Bytes>>,
     recipes: Vec<ModulateMaterial>,
 }
 
-impl TplRecipe<&[u8]> {
+impl<'a> TplRecipe<&'a [u8]> {
     pub(crate) fn into_owned(self) -> TplRecipe<Vec<u8>> {
-        let images = self
-            .images
-            .into_iter()
-            .map(|(slot, image)| {
-                (
-                    slot,
-                    TplImage {
-                        width: image.width,
-                        height: image.height,
-                        format: image.format,
-                        level_count: image.level_count,
-                        data: image.data.to_vec(),
-                        palette: image.palette.to_vec(),
-                        palette_format: image.palette_format,
-                    },
-                )
-            })
-            .collect();
         TplRecipe {
-            images,
+            images: self
+                .images
+                .into_iter()
+                .map(|(slot, image)| (slot, image.into_owned()))
+                .collect(),
             recipes: self.recipes,
         }
+    }
+
+    pub(crate) fn prepare_pattern(
+        &self,
+        layout: &PictureLayout,
+        animation: &PictureAnimation,
+        archive: &u8_archive::Archive<'a>,
+        resource_root: &[u8],
+    ) -> Result<PatternRecipe<&'a [u8]>, Error> {
+        let (material, name) = animation.pattern_binding(layout)?;
+        let unsupported = Error::UnsupportedAnimationMaterial(name);
+        let input = self.recipes[usize::from(material)]
+            .source
+            .texture()
+            .ok_or(unsupported)?;
+        let base = &self.images[&input.slot];
+        if input.uses_mips() || base.level_count != 1 || !texture::is_direct(base.format) {
+            return Err(unsupported);
+        }
+        let timg = texture_resource_directory(resource_root);
+        let images = animation
+            .pattern_names()
+            .iter()
+            .enumerate()
+            .map(|(index, name)| {
+                let index = index as u16;
+                let bytes = archive
+                    .file_in(&timg, name)
+                    .map_err(Error::Archive)?
+                    .ok_or(Error::MissingPatternTexture(index))?;
+                let image = TplImage::parse(bytes, index)?;
+                if image.level_count != 1
+                    || !texture::is_direct(image.format)
+                    || (image.width, image.height) != (base.width, base.height)
+                {
+                    return Err(Error::UnsupportedPatternTexture(index));
+                }
+                Ok(image)
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(PatternRecipe { material, images })
     }
 }
 
@@ -856,36 +1042,57 @@ impl<Bytes: AsRef<[u8]>> TplRecipe<Bytes> {
         raster: Raster,
         layout: PictureLayout,
     ) -> Result<LoadedPictureLayout, Error> {
-        let TplMaterials { materials, ids } = self.upload(gpu, raster)?;
-        let textures = gpu.textures.track_host_textures(ids);
-        Ok(LoadedPictureLayout {
-            layout,
-            materials,
-            textures,
+        Ok(self.upload(gpu, raster)?.lease(gpu, layout))
+    }
+
+    pub(crate) fn upload_pattern_layout(
+        self,
+        gpu: &mut Gpu,
+        raster: Raster,
+        layout: PictureLayout,
+        animation: PictureAnimation,
+        pattern: PatternRecipe<Bytes>,
+    ) -> Result<LoadedPicturePattern, Error> {
+        let count = pattern.images.len() as u32;
+        let materials = self.upload_images(gpu, raster, pattern.images)?;
+        let end = materials.ids.end;
+        Ok(LoadedPicturePattern {
+            layout: materials.lease(gpu, layout),
+            animation,
+            pattern: BoundTexturePattern {
+                material: pattern.material,
+                ids: end - count..end,
+            },
         })
     }
 
     pub(crate) fn upload(self, gpu: &mut Gpu, raster: Raster) -> Result<TplMaterials, Error> {
+        self.upload_images(gpu, raster, Vec::new())
+    }
+
+    fn upload_images(
+        self,
+        gpu: &mut Gpu,
+        raster: Raster,
+        pattern_images: Vec<TplImage<Bytes>>,
+    ) -> Result<TplMaterials, Error> {
         let ids = gpu
             .textures
-            .reserve_ids(self.images.len())
+            .reserve_ids(self.images.len() + pattern_images.len())
             .ok_or(Error::TextureIdsExhausted)?;
+        let mut pending_ids = ids.clone();
         let bindings: BTreeMap<_, _> = self
             .images
             .into_iter()
-            .zip(ids.clone())
+            .zip(&mut pending_ids)
             .map(|((slot, image), id)| {
-                let binding = gpu.textures.queue_host_levels(
-                    id,
-                    [image.width, image.height],
-                    image.format,
-                    image.level_count,
-                    image.data.as_ref(),
-                    (image.palette.as_ref(), image.palette_format),
-                );
+                let binding = image.queue(gpu, id);
                 (slot, (binding, image.level_count - 1))
             })
             .collect();
+        for (image, id) in pattern_images.into_iter().zip(pending_ids) {
+            image.queue(gpu, id);
+        }
         let materials = self
             .recipes
             .into_iter()
@@ -908,7 +1115,32 @@ struct TplImage<Bytes> {
     palette_format: u32,
 }
 
+impl<Bytes: AsRef<[u8]>> TplImage<Bytes> {
+    fn queue(&self, gpu: &mut Gpu, id: u32) -> TextureBinding {
+        gpu.textures.queue_host_levels(
+            id,
+            [self.width, self.height],
+            self.format,
+            self.level_count,
+            self.data.as_ref(),
+            (self.palette.as_ref(), self.palette_format),
+        )
+    }
+}
+
 impl<'a> TplImage<&'a [u8]> {
+    fn into_owned(self) -> TplImage<Vec<u8>> {
+        TplImage {
+            width: self.width,
+            height: self.height,
+            format: self.format,
+            level_count: self.level_count,
+            data: self.data.to_vec(),
+            palette: self.palette.to_vec(),
+            palette_format: self.palette_format,
+        }
+    }
+
     fn parse(bytes: &'a [u8], slot: u16) -> Result<Self, Error> {
         let malformed = Error::MalformedTpl(slot);
         let unsupported = Error::UnsupportedTpl(slot);
@@ -1169,11 +1401,13 @@ impl ModulateMaterial {
         let blend =
             enable | (u32::from(src) << 8) | (u32::from(dst) << 5) | (u32::from(logic) << 12);
         Ok(Self {
+            name: animation::material_name(record),
             offset,
             source,
             c1,
             konst,
             two_stage,
+            authored_register_color: has_register_color,
             register_color,
             swap_tables,
             swap_selectors,
@@ -1294,17 +1528,20 @@ impl MaterialTexture {
         if settings & !0x1f07 != 0 || wrap_s == 3 || wrap_t == 3 {
             return Err(unsupported("texture sampling mode"));
         }
-        let uv_transform = match (srt_bytes, &payload[4 + srt_bytes..]) {
+        let srt = match (srt_bytes, &payload[4 + srt_bytes..]) {
             (0, [1, 4, 60, 0]) => None, // GX_MTX_2x4, TEX0, GX_IDENTITY
             (20, [1, 4, 30, 0]) => {
-                Some(parse_texture_srt(&payload[4..24]).ok_or_else(|| unsupported("texture SRT"))?)
+                let elements = std::array::from_fn(|i| float_at(payload, 4 + i * 4));
+                let rows =
+                    texture_srt_transform(elements).ok_or_else(|| unsupported("texture SRT"))?;
+                Some(TextureSrt { elements, rows })
             }
             _ => return Err(unsupported("texture coordinate generation")),
         };
         Ok(Self {
             slot: u16_at(payload, 0),
             sampler: u32::from(wrap_s | (wrap_t << 2)) | (mag_bits << 4) | (min_bits << 5),
-            uv_transform,
+            srt,
         })
     }
 
@@ -1313,8 +1550,7 @@ impl MaterialTexture {
     }
 }
 
-fn parse_texture_srt(record: &[u8]) -> Option<TextureTransform> {
-    let [tx, ty, rotation, sx, sy] = std::array::from_fn(|i| float_at(record, i * 4));
+fn texture_srt_transform([tx, ty, rotation, sx, sy]: [f32; 5]) -> Option<TextureTransform> {
     // The SDK angle-to-index conversion lands on exact table samples here.
     let (sin, cos) = match rotation {
         -360.0 | 0.0 | 360.0 => (0.0, 1.0),
@@ -1410,6 +1646,8 @@ fn parse_pane(
         name: animation::pane_name(&body[4..]),
         parent: None,
         local_to_parent,
+        angle: rz,
+        scale: [sx, sy],
         flags,
         alpha,
         picture,
@@ -1444,8 +1682,7 @@ fn parse_surface(
             if !corners.iter().flatten().all(|x| x.is_finite()) {
                 return Err(malformed);
             }
-            // Resource order is LT, RT, LB, RB. GX quads emit winding order.
-            Some([0, 1, 3, 2].map(|corner| corners[corner]))
+            Some(RESOURCE_QUAD_CORNERS.map(|corner| corners[corner]))
         }
         _ => {
             return Err(Error::UnsupportedFeature {
@@ -1458,7 +1695,7 @@ fn parse_surface(
         material,
         bounds,
         uv,
-        color: [0, 1, 3, 2].map(|corner| colors[corner]),
+        color: RESOURCE_QUAD_CORNERS.map(|corner| colors[corner]),
         window: None,
     })
 }
@@ -1635,6 +1872,51 @@ fn float_at(bytes: &[u8], at: usize) -> f32 {
 mod tests {
     use super::*;
     use crate::Cmd;
+
+    #[test]
+    fn sampled_pose_preserves_sparse_authored_components() {
+        let pane = Pane {
+            name: [0; animation::PANE_NAME_BYTES],
+            parent: None,
+            local_to_parent: [[0.0, -2.0, 5.0], [-0.5, -0.0, 7.0]],
+            angle: 90.0,
+            scale: [0.5, -2.0],
+            flags: 1,
+            alpha: 255,
+            picture: None,
+        };
+        // The rounded NW4R lookup value scaled by two.
+        let scaled_cosine = f32::from_bits(0x3fb5_04f7);
+        let cases = [
+            (
+                [None, None, Some(-45.0), None, None],
+                [
+                    [0.353_553_5, scaled_cosine, 5.0],
+                    [0.353_553_5, -scaled_cosine, 7.0],
+                ],
+            ),
+            (
+                [None, None, None, None, Some(-1.5)],
+                [[0.0, -1.5, 5.0], [-0.5, -0.0, 7.0]],
+            ),
+            (
+                [Some(6.0), Some(9.0), Some(0.0), None, None],
+                [[0.5, 0.0, 6.0], [0.0, -2.0, -9.0]],
+            ),
+        ];
+        for (pose, expected) in cases {
+            let actual = pane
+                .sampled_transform(&animation::PaneSample {
+                    pose,
+                    ..Default::default()
+                })
+                .unwrap();
+            assert_eq!(
+                actual.map(|row| row.map(f32::to_bits)),
+                expected.map(|row| row.map(f32::to_bits))
+            );
+        }
+    }
 
     fn block(tag: &[u8; 4], body: &[u8]) -> Vec<u8> {
         let mut output = tag.to_vec();

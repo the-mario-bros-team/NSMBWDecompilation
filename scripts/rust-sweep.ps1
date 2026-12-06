@@ -142,7 +142,7 @@ function Get-SweepDiscDigest($path) {
     $path = (Resolve-Path -LiteralPath $path).ProviderPath
     if (-not $discDigests.ContainsKey($path)) {
         $files = [ordered]@{}
-        foreach ($name in 'sys', 'files', 'tmd.bin', 'ticket.bin', 'disc-system.bin', 'partition-size.bin', 'bca.bin') {
+        foreach ($name in 'sys', 'files', 'tmd.bin', 'ticket.bin', 'cert.bin', 'disc-system.bin', 'partition-size.bin', 'bca.bin') {
             $part = Join-Path $path $name
             $item = Get-Item -LiteralPath $part -ErrorAction SilentlyContinue
             if ($item) {

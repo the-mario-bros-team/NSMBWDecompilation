@@ -3,7 +3,9 @@
 use crate::interrupts::InterruptMask;
 use crate::os_state::read_count;
 use crate::ram_alarm_cancel::{arithmetic, plain, reserve_span, run_interrupt, stack_frame, word};
+use crate::ram_init::{HEAP_LIST_INIT, HEAP_LIST_INIT_BLR};
 use crate::ram_thread_wake::{effective_address, ram_store, Store};
+use crate::CURRENT_THREAD;
 use guest_cpu::{Cpu, MSR_EE};
 use guest_mem::snap::{Snap, Snapshot};
 use guest_mem::Mem;
@@ -252,6 +254,7 @@ const EXP_FREE_BYTES: u32 = 124;
 const EXP_ALLOCATABLE_BYTES: u32 = 216;
 const EXP_ADJUST_BYTES: u32 = 216;
 const EXP_RESIZE_BYTES: u32 = 508;
+const EXP_FREE_CALL_ENTRY: u32 = 0x801d_4710;
 const EXP_FREE_CALL_BYTES: u32 = 196;
 const EXP_ALLOC_FRONT_BYTES: u32 = 220;
 const EXP_ALLOC_TAIL_BYTES: u32 = 200;
@@ -261,6 +264,11 @@ const FRAME_CREATE_ENTRY: u32 = 0x801d_4b80;
 const FRAME_CREATE_BYTES: u32 = 132;
 const HEAP_INIT_ENTRY: u32 = 0x801d_39c0;
 const HEAP_INIT_BYTES: u32 = 448;
+const HEAP_INIT_SAVE_BYTES: u32 = 24;
+const HEAP_FINALIZE_ENTRY: u32 = 0x801d_3b80;
+const HEAP_FINALIZE_BYTES: u32 = 364;
+const HEAP_LIST_APPEND_ENTRY: u32 = 0x801d_55e0;
+const HEAP_LIST_APPEND_BYTES: u32 = 112;
 const HEAP_LIST_REMOVE_ENTRY: u32 = 0x801d_5650;
 const HEAP_LIST_REMOVE_BYTES: u32 = 108;
 const HEAP_LIST_MAX_NODES: u16 = 128;
@@ -276,6 +284,8 @@ const FRAME_RECORD_RESTORE_GPRS: u32 = 0x802d_cdc0;
 const FRAME_RECORD_RESTORE_WORDS: u32 = 9;
 const EXP_CARVE_ENTRY: u32 = 0x801d_3e30;
 const EXP_CARVE_BYTES: u32 = 556;
+const EXP_CREATE_ENTRY: u32 = 0x801d_4380;
+const EXP_CREATE_BYTES: u32 = 176;
 const RESIZE_SAVE_GPRS: u32 = 0x802d_cd70;
 const RESIZE_RESTORE_GPRS: u32 = 0x802d_cdbc;
 const RESIZE_SAVE_WORDS: u32 = 7;
@@ -300,16 +310,26 @@ pub(super) enum HeapOperation {
     ExpAdjust,
     ExpResize,
     ExpFree,
+    ExpFreeLocked(u32),
     ExpRecycle,
     ExpAlloc(ExpAllocDirection),
+    ExpCreateTail(u32),
     FrameRestore,
     FrameAdjust,
+    FrameInitPrefix,
     FrameCreateTail(u32),
+    FrameFinalizeTail(u32),
     FrameAlloc,
     FrameFree,
     FrameCapacity,
     FrameRecord,
-    ListRemove,
+    List(HeapListOperation),
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum HeapListOperation {
+    Append,
+    Remove,
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -451,9 +471,10 @@ impl HeapCall {
                 }
             }
             HeapOperation::ExpFree => {
-                let (bounds, prefix, stores) = exp_free_prefix(mem, heap, cpu.gpr[4])?;
+                let (bounds, _, free_tail) = unlocked_exp_heap(mem, heap)?;
+                let (prefix, stores) = exp_free_prefix(mem, heap, cpu.gpr[4], &bounds, free_tail)?;
                 recycle_prefix = Some(prefix);
-                (EXP_FREE_CALL_BYTES, bounds, stores, 0, None)
+                (EXP_FREE_CALL_BYTES, bounds, stores.into(), 0, None)
             }
             HeapOperation::ExpRecycle => {
                 let (bounds, stores) = exp_recycle_stores(mem, heap, cpu.gpr[4])?;
@@ -485,7 +506,14 @@ impl HeapCall {
                 let (bounds, stores, result) = frame_adjust_stores(mem, heap, &mut metadata_reads)?;
                 (FRAME_ADJUST_BYTES, bounds, stores, result, None)
             }
-            HeapOperation::FrameCreateTail(_) | HeapOperation::ListRemove => return None,
+            HeapOperation::FrameInitPrefix
+            | HeapOperation::FrameCreateTail(_)
+            | HeapOperation::FrameFinalizeTail(_)
+            | HeapOperation::ExpCreateTail(_)
+            | HeapOperation::ExpFreeLocked(_)
+            | HeapOperation::List(_) => {
+                return None;
+            }
             HeapOperation::FrameAlloc => {
                 let (bounds, store, result) = frame_alloc_stores(
                     mem,
@@ -780,7 +808,7 @@ impl HeapCall {
                         {
                             return None;
                         }
-                        self.save_gprs(cpu, mem, end, &mut stores, first_save)?;
+                        save_gprs(&self.stack, cpu, mem, end, &mut stores, first_save)?;
                         if cpu.pc != pc + 4 {
                             return None;
                         }
@@ -1026,43 +1054,43 @@ impl HeapCall {
         }
         None
     }
+}
 
-    fn save_gprs(
-        &self,
-        cpu: &mut Cpu,
-        mem: &mut Mem,
-        end: u64,
-        stores: &mut Vec<Store>,
-        first_register: u32,
-    ) -> Option<()> {
-        // The E1 save helpers write consecutive GPRs below the caller SP.
-        let top = self.stack.end.checked_sub(8)?;
-        let first = top.checked_sub((32 - first_register) * 4)?;
-        if cpu.gpr[11] != top
-            || cpu.gpr[1] != self.stack.start
-            || first < self.stack.start + 8
-            || cpu.cycles.checked_add(u64::from(33 - first_register))? >= end
-        {
-            return None;
-        }
-        for register in first_register..32 {
-            let offset = (register as i16 - 32) * 4;
-            let instruction = 36 << 26 | register << 21 | 11 << 16 | u32::from(offset as u16);
-            if word(mem, cpu.pc)? != instruction {
-                return None;
-            }
-            stores.push(Store::Word(
-                top.wrapping_add_signed(i32::from(offset)),
-                cpu.gpr[register as usize],
-            ));
-            cpu.step(mem).ok()?;
-        }
-        if word(mem, cpu.pc)? != BLR {
-            return None;
-        }
-        cpu.step(mem).ok()?;
-        Some(())
+fn save_gprs(
+    stack: &Range<u32>,
+    cpu: &mut Cpu,
+    mem: &mut Mem,
+    end: u64,
+    stores: &mut Vec<Store>,
+    first_register: u32,
+) -> Option<()> {
+    // The E1 save helpers write consecutive GPRs below the caller SP.
+    let top = stack.end.checked_sub(8)?;
+    let first = top.checked_sub((32 - first_register) * 4)?;
+    if cpu.gpr[11] != top
+        || cpu.gpr[1] != stack.start
+        || first < stack.start + 8
+        || cpu.cycles.checked_add(u64::from(33 - first_register))? >= end
+    {
+        return None;
     }
+    for register in first_register..32 {
+        let offset = (register as i16 - 32) * 4;
+        let instruction = 36 << 26 | register << 21 | 11 << 16 | u32::from(offset as u16);
+        if word(mem, cpu.pc)? != instruction {
+            return None;
+        }
+        stores.push(Store::Word(
+            top.wrapping_add_signed(i32::from(offset)),
+            cpu.gpr[register as usize],
+        ));
+        cpu.step(mem).ok()?;
+    }
+    if word(mem, cpu.pc)? != BLR {
+        return None;
+    }
+    cpu.step(mem).ok()?;
+    Some(())
 }
 
 fn exp_free_bytes_code(mem: &Mem, entry: u32) -> bool {
@@ -1257,34 +1285,56 @@ fn exp_allocatable_size(
     Some((bounds, largest))
 }
 
-/// The E1 heap-list removal leaf, called while the guest holds the list mutex.
-pub(super) struct HeapListRemoval {
+/// E1 list mutations while the original guest caller holds the heap mutex.
+pub(super) struct HeapListCall {
+    entry: u32,
     pub(super) terminal: u32,
-    pub(super) stores: [Store; 5],
-    list: u32,
-    link: u32,
+    stores: [Store; 5],
+    reads: [Option<(u32, u32)>; 3],
+    repeated_read: Option<(usize, u32)>,
+    count_word: u32,
+    empty_append: bool,
 }
 
-impl HeapListRemoval {
-    pub(super) fn check(mem: &Mem, entry: u32, cpu: &Cpu) -> Option<Self> {
-        if entry != HEAP_LIST_REMOVE_ENTRY {
+impl HeapListCall {
+    pub(super) fn check(
+        operation: HeapListOperation,
+        mem: &Mem,
+        pc: u32,
+        cpu: &Cpu,
+    ) -> Option<Self> {
+        let (entry, bytes) = match operation {
+            HeapListOperation::Append => (HEAP_LIST_APPEND_ENTRY, HEAP_LIST_APPEND_BYTES),
+            HeapListOperation::Remove => (HEAP_LIST_REMOVE_ENTRY, HEAP_LIST_REMOVE_BYTES),
+        };
+        if pc != entry {
             return None;
         }
-        let terminal = entry + HEAP_LIST_REMOVE_BYTES - 4;
+        let terminal = entry + bytes - 4;
         let (list, target) = (cpu.gpr[3], cpu.gpr[4]);
         let return_to = cpu.lr & !3;
         if list == 0 || target == 0 || return_to == 0 || word(mem, terminal)? != BLR {
             return None;
         }
         // Heap-list link addresses are object + 4 in both root and child lists.
-        let layout = word(mem, list.checked_add(8)?)?;
+        let count_word = list.checked_add(8)?;
+        let layout = word(mem, count_word)?;
         let count = (layout >> 16) as u16;
-        if layout as u16 != 4 || !(1..=HEAP_LIST_MAX_NODES).contains(&count) {
+        let appending = matches!(operation, HeapListOperation::Append);
+        if layout as u16 != 4
+            || count > HEAP_LIST_MAX_NODES
+            || (appending && count == HEAP_LIST_MAX_NODES)
+        {
             return None;
         }
         let mut protected = Vec::new();
-        for (address, size) in [(entry, HEAP_LIST_REMOVE_BYTES), (return_to, 4), (list, 12)] {
+        for (address, size) in [(entry, bytes), (return_to, 4), (list, 12)] {
             reserve_span(mem, &mut protected, address, size)?;
+        }
+        if appending {
+            // The new link words may contain old bytes. Its physical span
+            // must be separate from every member of the selected list.
+            reserve_span(mem, &mut protected, target, 12)?;
         }
         let link = target.checked_add(4)?;
         let tail = word(mem, list + 4)?;
@@ -1301,7 +1351,7 @@ impl HeapListRemoval {
             if !same_header(mem, prev, previous) {
                 return None;
             }
-            if same_header(mem, current, target) {
+            if !appending && same_header(mem, current, target) {
                 neighbors = Some((prev, next));
             }
             previous = current;
@@ -1310,40 +1360,78 @@ impl HeapListRemoval {
         if current != 0 || !same_header(mem, previous, tail) {
             return None;
         }
-        let (prev, next) = neighbors?;
-        let prev_word = if prev == 0 {
-            list
-        } else {
-            prev.checked_add(8)?
-        };
-        let next_word = if next == 0 {
-            list + 4
-        } else {
-            next.checked_add(4)?
+        let empty_append = appending && count == 0;
+        let (stores, reads, repeated_read) = match operation {
+            HeapListOperation::Append => {
+                let (destination, third_read, replay_read) = if empty_append {
+                    (list, None, None)
+                } else {
+                    (
+                        tail.checked_add(8)?,
+                        Some((32, list + 4)),
+                        Some((2, list + 4)),
+                    )
+                };
+                (
+                    [
+                        Store::Word(link, tail),
+                        Store::Word(link + 4, 0),
+                        Store::Word(destination, target),
+                        Store::Word(list + 4, target),
+                        Store::Half(count_word, count + 1),
+                    ],
+                    [Some((40, list + 10)), Some((32, list)), third_read],
+                    replay_read,
+                )
+            }
+            HeapListOperation::Remove => {
+                let (prev, next) = neighbors?;
+                let prev_word = if prev == 0 {
+                    list
+                } else {
+                    prev.checked_add(8)?
+                };
+                let next_word = if next == 0 {
+                    list + 4
+                } else {
+                    next.checked_add(4)?
+                };
+                (
+                    [
+                        Store::Word(prev_word, next),
+                        Store::Word(next_word, prev),
+                        Store::Word(link, 0),
+                        Store::Word(link + 4, 0),
+                        Store::Half(count_word, count - 1),
+                    ],
+                    [
+                        Some((40, list + 10)),
+                        Some((32, link)),
+                        Some((32, link + 4)),
+                    ],
+                    Some((1, link + 4)),
+                )
+            }
         };
         Some(Self {
+            entry,
             terminal,
-            list,
-            link,
-            stores: [
-                Store::Word(prev_word, next),
-                Store::Word(next_word, prev),
-                Store::Word(link, 0),
-                Store::Word(link + 4, 0),
-                Store::Half(list + 8, count - 1),
-            ],
+            stores,
+            reads,
+            repeated_read,
+            count_word,
+            empty_append,
         })
     }
 
-    pub(super) fn verify(&self, cpu: &mut Cpu, mem: &mut Mem, end: u64) -> Option<()> {
+    pub(super) fn verify(&self, cpu: &mut Cpu, mem: &mut Mem, end: u64) -> Option<[Store; 5]> {
         let (gpr, lr, msr) = (cpu.gpr, cpu.lr, cpu.msr);
-        let mut initial_reads = [(40, self.list + 10), (32, self.link), (32, self.link + 4)]
-            .into_iter()
-            .peekable();
-        let mut reloaded_next = false;
+        let mut initial_reads = self.reads.into_iter().flatten().peekable();
+        let mut repeated_read = self.repeated_read;
+        let mut stores = self.stores;
         let mut read_count = false;
         let mut written = 0;
-        while (HEAP_LIST_REMOVE_ENTRY..=self.terminal).contains(&cpu.pc) && cpu.cycles < end {
+        while (self.entry..=self.terminal).contains(&cpu.pc) && cpu.cycles < end {
             let pc = cpu.pc;
             let instruction = word(mem, pc)?;
             let opcode = instruction >> 26;
@@ -1352,19 +1440,25 @@ impl HeapListRemoval {
                     let access = (opcode, effective_address(cpu, instruction));
                     match written {
                         0 if initial_reads.next() == Some(access) => {}
-                        1 if !reloaded_next && access == (32, self.link + 4) => {
-                            reloaded_next = true;
+                        _ if opcode == 32 && repeated_read == Some((written, access.1)) => {
+                            repeated_read = None;
                         }
-                        4 if !read_count && access == (40, self.list + 8) => {
+                        4 if !read_count && access == (40, self.count_word) => {
                             read_count = true;
                         }
                         _ => return None,
                     }
                 }
                 36 | 44 => {
+                    let store = ram_store(cpu, mem, instruction)??;
+                    if self.empty_append && written == 0 && store == stores[1] {
+                        // The two source witnesses clear these disjoint words
+                        // in opposite orders. Keep the loaded PPC's order.
+                        stores.swap(0, 1);
+                    }
                     if initial_reads.peek().is_some()
                         || (written == 4 && !read_count)
-                        || ram_store(cpu, mem, instruction)?? != *self.stores.get(written)?
+                        || store != *stores.get(written)?
                     {
                         return None;
                     }
@@ -1379,7 +1473,7 @@ impl HeapListRemoval {
                     && cpu.msr == msr =>
                 {
                     cpu.step(mem).ok()?;
-                    return (cpu.pc == (lr & !3) && cpu.cycles < end).then_some(());
+                    return (cpu.pc == (lr & !3) && cpu.cycles < end).then_some(stores);
                 }
                 _ if plain(instruction) || arithmetic(instruction) => {}
                 _ => return None,
@@ -1390,6 +1484,289 @@ impl HeapListRemoval {
             }
         }
         None
+    }
+}
+
+/// E1 FRMH header initialization up to the original MEMInitList call.
+pub(super) struct FrameInitPrefix {
+    pub(super) terminal: u32,
+    frame_entry: u32,
+    stack: Range<u32>,
+    save_call: u32,
+    stores: [Store; 4],
+}
+
+impl FrameInitPrefix {
+    pub(super) fn check(mem: &Mem, entry: u32, cpu: &Cpu) -> Option<Self> {
+        // E1 materializes the option word with li, rlwimi and stw r0,0x38(r27).
+        if entry != HEAP_INIT_ENTRY
+            || word(mem, entry + 0x18)? != 0x3800_0000
+            || word(mem, entry + 0x1c)? != 0x50e0_063e
+            || word(mem, entry + 0x30)? != 0x901b_0038
+        {
+            return None;
+        }
+        let code = mem.ram(entry, HEAP_INIT_BYTES as usize)?;
+        let mut callees = code
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .copied()
+            .map(u32::from_be_bytes)
+            .enumerate()
+            .filter(|&(_, word)| word & 0xfc00_0003 == 0x4800_0001)
+            .map(|(index, word)| {
+                let pc = entry + index as u32 * 4;
+                let offset = ((word << 6) as i32) >> 6;
+                (pc, pc.wrapping_add_signed(offset & !3))
+            });
+        let (save_call, saver) = callees.next()?;
+        let (terminal, callee) = callees.next()?;
+        if saver != FRAME_RECORD_SAVE_GPRS
+            || callee != HEAP_LIST_INIT
+            || save_call >= entry + 0x18
+            || terminal <= entry + 0x30
+        {
+            return None;
+        }
+        let (heap, tag, front, back, flags) =
+            (cpu.gpr[3], cpu.gpr[4], cpu.gpr[5], cpu.gpr[6], cpu.gpr[7]);
+        let return_to = cpu.lr & !3;
+        if heap == 0
+            || return_to == 0
+            || tag != u32::from_be_bytes(*b"FRMH")
+            || front != heap.checked_add(0x48)?
+            || back < front
+            || back & 3 != 0
+        {
+            return None;
+        }
+        let frame_entry = entry + 4 * u32::from(word(mem, entry)? == 0x7c08_02a6);
+        let stack = stack_frame(mem, frame_entry, cpu.gpr[1])?;
+        let mut protected = Vec::new();
+        for (address, size) in [
+            (entry, HEAP_INIT_BYTES),
+            (FRAME_RECORD_SAVE_GPRS, HEAP_INIT_SAVE_BYTES),
+            (HEAP_LIST_INIT, HEAP_LIST_INIT_BLR + 4),
+            (return_to, 4),
+            (stack.start, stack.end - stack.start),
+            (heap, back - heap),
+        ] {
+            reserve_span(mem, &mut protected, address, size)?;
+        }
+        Some(Self {
+            terminal,
+            frame_entry,
+            stack,
+            save_call,
+            stores: [
+                Store::Word(heap, tag),
+                Store::Word(heap + 0x18, front),
+                Store::Word(heap + 0x1c, back),
+                Store::Word(heap + 0x38, flags & 0xff),
+            ],
+        })
+    }
+
+    pub(super) fn verify(
+        &self,
+        cpu: &mut Cpu,
+        mem: &mut Mem,
+        end: u64,
+        observed: impl Fn(u32, u32) -> bool,
+    ) -> Option<Vec<Store>> {
+        let (gpr, lr, msr) = (cpu.gpr, cpu.lr, cpu.msr);
+        let mut pending = self.stores.into_iter();
+        let mut stores = Vec::new();
+        let mut linked = false;
+        let mut saved_lr = false;
+        let mut saved_registers = false;
+        while (HEAP_INIT_ENTRY..=self.terminal).contains(&cpu.pc) && cpu.cycles < end {
+            let pc = cpu.pc;
+            let instruction = word(mem, pc)?;
+            match instruction >> 26 {
+                36 | 37 => {
+                    let store = ram_store(cpu, mem, instruction)??;
+                    if instruction >> 26 == 37 {
+                        if linked
+                            || pc != self.frame_entry
+                            || store != Store::Word(self.stack.start, gpr[1])
+                        {
+                            return None;
+                        }
+                        linked = true;
+                    } else if store == Store::Word(gpr[1] + 4, lr) {
+                        if !linked || saved_lr {
+                            return None;
+                        }
+                        saved_lr = true;
+                    } else if !saved_registers || pending.next() != Some(store) {
+                        return None;
+                    }
+                    stores.push(store);
+                }
+                18 if instruction & 3 == 1 && pc == self.save_call => {
+                    if !linked
+                        || !saved_lr
+                        || saved_registers
+                        || cpu.gpr[27..] != gpr[27..]
+                        || observed(
+                            FRAME_RECORD_SAVE_GPRS,
+                            FRAME_RECORD_SAVE_GPRS + HEAP_INIT_SAVE_BYTES - 4,
+                        )
+                    {
+                        return None;
+                    }
+                    cpu.step(mem).ok()?;
+                    if cpu.pc != FRAME_RECORD_SAVE_GPRS {
+                        return None;
+                    }
+                    save_gprs(&self.stack, cpu, mem, end, &mut stores, 27)?;
+                    if cpu.pc != pc + 4 {
+                        return None;
+                    }
+                    saved_registers = true;
+                    continue;
+                }
+                18 if instruction & 3 == 1 && pc == self.terminal => {
+                    if !saved_registers
+                        || pending.next().is_some()
+                        || cpu.gpr[1] != self.stack.start
+                        || cpu.gpr[3..5] != [gpr[3] + 0x0c, 4]
+                        || cpu.gpr[27] != gpr[3]
+                        || cpu.msr != msr
+                    {
+                        return None;
+                    }
+                    cpu.step(mem).ok()?;
+                    return (cpu.pc == HEAP_LIST_INIT && cpu.cycles < end).then_some(stores);
+                }
+                16..=19 => return None,
+                _ if plain(instruction) || arithmetic(instruction) => {}
+                _ => return None,
+            }
+            cpu.step(mem).ok()?;
+        }
+        None
+    }
+}
+
+/// FRMH invalidation after the original shared heap mutex unlock.
+pub(super) struct FrameFinalizeTail {
+    pub(super) resume: u32,
+    pub(super) terminal: u32,
+    frame_entry: u32,
+    heap_register: usize,
+}
+
+impl FrameFinalizeTail {
+    pub(super) fn discover(mem: &Mem, entry: u32) -> Option<Self> {
+        if entry != HEAP_FINALIZE_ENTRY {
+            return None;
+        }
+        let code = mem.ram(entry, HEAP_FINALIZE_BYTES as usize)?;
+        let calls: Vec<_> = code
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .copied()
+            .map(u32::from_be_bytes)
+            .enumerate()
+            .filter(|&(_, word)| word & 0xfc00_0003 == 0x4800_0001)
+            .map(|(index, word)| {
+                let pc = entry + index as u32 * 4;
+                let offset = ((word << 6) as i32) >> 6;
+                (pc, pc.wrapping_add_signed(offset & !3))
+            })
+            .collect();
+        let [(save, FRAME_RECORD_SAVE_GPRS), (lock, HEAP_MUTEX_LOCK), .., (_, HEAP_LIST_REMOVE_ENTRY), (unlock, HEAP_MUTEX_UNLOCK)] =
+            calls.as_slice()
+        else {
+            return None;
+        };
+        let resume = unlock + 4;
+        let terminal = resume + 4;
+        let restore = resume + 12;
+        if restore >= entry + HEAP_FINALIZE_BYTES {
+            return None;
+        }
+
+        let zero = word(mem, resume)?;
+        let scratch = zero & 0x03e0_0000;
+        let store = word(mem, terminal)?;
+        let heap_register = ((store >> 16) & 31) as usize;
+        if !matches!(scratch >> 21, 0 | 3..=12)
+            || zero != (0x3800_0000 | scratch)
+            || !(27..32).contains(&heap_register)
+            || store != (0x9000_0000 | scratch | (heap_register as u32) << 16)
+        {
+            return None;
+        }
+        let keep_heap = 0x7c60_1b78 | (heap_register as u32) << 16; // mr rHeap,r3
+        if !(save + 4..*lock)
+            .step_by(4)
+            .any(|pc| word(mem, pc) == Some(keep_heap))
+        {
+            return None;
+        }
+        let frame_entry = entry + 4 * u32::from(word(mem, entry)? == 0x7c08_02a6);
+        let frame = word(mem, frame_entry)?;
+        let size = (frame as i16).checked_neg()? as u16;
+        let restore_branch =
+            0x4800_0000 | (FRAME_RECORD_RESTORE_GPRS.wrapping_sub(restore) & 0x03ff_fffc);
+        if frame >> 16 != 0x9421
+            || word(mem, terminal + 4)? != (0x3961_0000 | u32::from(size))
+            || word(mem, restore)? != restore_branch
+            || !frame_record_restore_code(mem)
+        {
+            return None;
+        }
+        Some(Self {
+            resume,
+            terminal,
+            frame_entry,
+            heap_register,
+        })
+    }
+
+    pub(super) fn plan(&self, cpu: &Cpu, mem: &Mem, end: u64) -> Option<Store> {
+        if cpu.pc != self.resume || cpu.lr != self.resume || cpu.cycles.checked_add(2)? >= end {
+            return None;
+        }
+        let heap = cpu.gpr[self.heap_register];
+        let caller_sp = word(mem, cpu.gpr[1])?;
+        let stack = stack_frame(mem, self.frame_entry, caller_sp)?;
+        let return_to = word(mem, caller_sp.checked_add(4)?)? & !3;
+        if heap == 0 || stack.start != cpu.gpr[1] || return_to == 0 {
+            return None;
+        }
+        let mut protected = Vec::new();
+        for (address, size) in [
+            (HEAP_FINALIZE_ENTRY, HEAP_FINALIZE_BYTES),
+            (FRAME_RECORD_RESTORE_GPRS, FRAME_RECORD_RESTORE_WORDS * 4),
+            (return_to, 4),
+            (stack.start, stack.end - stack.start),
+            (heap, 0x48),
+        ] {
+            reserve_span(mem, &mut protected, address, size)?;
+        }
+        // The original removal has cleared both links, and the FRMH remains live.
+        if word(mem, heap)? != u32::from_be_bytes(*b"FRMH")
+            || word(mem, heap + 4)? != 0
+            || word(mem, heap + 8)? != 0
+        {
+            return None;
+        }
+        Some(Store::Word(heap, 0))
+    }
+
+    pub(super) fn verify(&self, cpu: &mut Cpu, mem: &mut Mem, store: Store) -> Option<()> {
+        cpu.step(mem).ok()?;
+        if cpu.pc != self.terminal || ram_store(cpu, mem, word(mem, self.terminal)?)?? != store {
+            return None;
+        }
+        cpu.step(mem).ok()?;
+        (cpu.pc == self.terminal + 4).then_some(())
     }
 }
 
@@ -1519,6 +1896,161 @@ impl FrameCreateTail {
                 }
                 36 if ram_store(cpu, mem, instruction)?? == planned.next()? => {}
                 16..=19 | 36 => return None,
+                _ if plain(instruction) || arithmetic(instruction) => {}
+                _ => return None,
+            }
+            cpu.step(mem).ok()?;
+        }
+        (reads == 3
+            && planned.next().is_none()
+            && cpu.pc == self.terminal + 4
+            && cpu.gpr[self.heap_register] == heap
+            && cpu.gpr[1] == sp
+            && cpu.lr == lr
+            && cpu.msr == msr)
+            .then_some(())
+    }
+}
+
+/// E1 expandable-heap publication after the shared initializer returns.
+pub(super) struct ExpCreateTail {
+    pub(super) resume: u32,
+    pub(super) terminal: u32,
+    heap_register: usize,
+    frame_entry: u32,
+}
+
+impl ExpCreateTail {
+    pub(super) fn discover(mem: &Mem, entry: u32) -> Option<Self> {
+        if entry != EXP_CREATE_ENTRY
+            || word(mem, entry + 0x70)? != 0x3806_0010 // addi r0,r6,16
+            || word(mem, entry + 0x78)? != 0x7c00_3850 // subf r0,r0,r7
+            || word(mem, entry + 0x80)? != 0x9006_0004
+            || word(mem, entry + 0x84)? != 0x90a6_0008
+            || word(mem, entry + 0x88)? != 0x90a6_000c
+        {
+            return None;
+        }
+        let code = mem.ram(entry, EXP_CREATE_BYTES as usize)?;
+        let mut calls = code
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .copied()
+            .map(u32::from_be_bytes)
+            .enumerate()
+            .filter(|&(_, instruction)| instruction & 0xfc00_0003 == 0x4800_0001);
+        let (index, instruction) = calls.next()?;
+        let call = entry + index as u32 * 4;
+        let displacement = ((instruction << 6) as i32) >> 6;
+        if call.wrapping_add_signed(displacement & !3) != HEAP_INIT_ENTRY || calls.next().is_some()
+        {
+            return None;
+        }
+        let resume = call + 4;
+        let mut heap_register = None;
+        for address in (resume..entry + EXP_CREATE_BYTES).step_by(4) {
+            let instruction = word(mem, address)?;
+            let register = ((instruction >> 16) & 31) as usize;
+            match (instruction >> 26, instruction as u16) {
+                (32, 0x18 | 0x1c) if register >= 14 => {
+                    if heap_register
+                        .replace(register)
+                        .is_some_and(|old| old != register)
+                    {
+                        return None;
+                    }
+                }
+                (36, 0x48) if address > entry + 0x88 && heap_register == Some(register) => {
+                    let frame_entry = entry + 4 * u32::from(word(mem, entry)? == 0x7c08_02a6);
+                    return Some(Self {
+                        resume,
+                        terminal: address,
+                        heap_register: register,
+                        frame_entry,
+                    });
+                }
+                (36 | 44, _) => {}
+                (16..=19 | 32, _) => return None,
+                _ if plain(instruction) || arithmetic(instruction) => {}
+                _ => return None,
+            }
+        }
+        None
+    }
+
+    pub(super) fn plan(&self, cpu: &Cpu, mem: &Mem, end: u64) -> Option<[Store; 11]> {
+        let steps = u64::from((self.terminal - self.resume) / 4 + 1);
+        if cpu.pc != self.resume || cpu.lr != self.resume || cpu.cycles.checked_add(steps)? >= end {
+            return None;
+        }
+        let heap = cpu.gpr[self.heap_register];
+        let first_free = heap.checked_add(0x50)?;
+        let payload = first_free.checked_add(EXP_RECORD_BYTES)?;
+        let limit = word(mem, heap.checked_add(0x1c)?)?;
+        if heap == 0
+            || (heap | limit) & 3 != 0
+            || limit.checked_sub(payload)? < 4
+            || word(mem, heap)? != u32::from_be_bytes(*b"EXPH")
+            || word(mem, heap + 0x18)? != first_free
+        {
+            return None;
+        }
+        let caller_sp = word(mem, cpu.gpr[1])?;
+        let stack = stack_frame(mem, self.frame_entry, caller_sp)?;
+        let return_to = word(mem, caller_sp.checked_add(4)?)? & !3;
+        if stack.start != cpu.gpr[1] || return_to == 0 {
+            return None;
+        }
+        let mut protected = Vec::new();
+        for (address, size) in [
+            (EXP_CREATE_ENTRY, EXP_CREATE_BYTES),
+            (HEAP_INIT_ENTRY, HEAP_INIT_BYTES),
+            (return_to, 4),
+            (heap, limit - heap),
+            (stack.start, stack.end - stack.start),
+        ] {
+            reserve_span(mem, &mut protected, address, size)?;
+        }
+        Some([
+            Store::Half(heap + 0x4c, 0),
+            Store::Half(heap + 0x4e, 0),
+            Store::Half(first_free, u16::from_be_bytes(*b"FR")),
+            Store::Half(first_free + 2, 0),
+            Store::Word(first_free + 4, limit - payload),
+            Store::Word(first_free + 8, 0),
+            Store::Word(first_free + 0xc, 0),
+            Store::Word(heap + 0x3c, first_free),
+            Store::Word(heap + 0x40, first_free),
+            Store::Word(heap + 0x44, 0),
+            Store::Word(heap + 0x48, 0),
+        ])
+    }
+
+    pub(super) fn verify(&self, cpu: &mut Cpu, mem: &mut Mem, stores: [Store; 11]) -> Option<()> {
+        let heap = cpu.gpr[self.heap_register];
+        let (sp, lr, msr) = (cpu.gpr[1], cpu.lr, cpu.msr);
+        let mut reads = 0;
+        let mut planned = stores.into_iter();
+        for address in (self.resume..=self.terminal).step_by(4) {
+            if cpu.pc != address {
+                return None;
+            }
+            let instruction = word(mem, address)?;
+            match instruction >> 26 {
+                32 => {
+                    let bit = match effective_address(cpu, instruction).checked_sub(heap)? {
+                        0x18 => 1,
+                        0x1c => 2,
+                        _ => return None,
+                    };
+                    if reads & bit != 0 {
+                        return None;
+                    }
+                    reads |= bit;
+                }
+                36 | 44 if ram_store(cpu, mem, instruction)?? == planned.next()? => {}
+                16..=19 | 36 | 44 => return None,
                 _ if plain(instruction) || arithmetic(instruction) => {}
                 _ => return None,
             }
@@ -1847,9 +2379,20 @@ fn frame_record_stores(
 fn walk_exp_free_list(
     mem: &Mem,
     heap: u32,
-    mut visit: impl FnMut(u32, u32, usize) -> Option<()>,
+    visit: impl FnMut(u32, u32, usize) -> Option<()>,
 ) -> Option<Range<u32>> {
-    let (bounds, mut current, tail) = unlocked_exp_heap(mem, heap)?;
+    let (bounds, head, tail) = unlocked_exp_heap(mem, heap)?;
+    walk_exp_free_records(mem, &bounds, head, tail, visit)?;
+    Some(bounds)
+}
+
+fn walk_exp_free_records(
+    mem: &Mem,
+    bounds: &Range<u32>,
+    mut current: u32,
+    tail: u32,
+    mut visit: impl FnMut(u32, u32, usize) -> Option<()>,
+) -> Option<()> {
     let arena = mem.ram(bounds.start, (bounds.end - bounds.start) as usize)?;
     let mut previous = 0;
     let mut visited = BTreeSet::new();
@@ -1877,7 +2420,7 @@ fn walk_exp_free_list(
         previous = current;
         current = word(12);
     }
-    (current == 0 && same_header(mem, tail, previous)).then_some(bounds)
+    (current == 0 && same_header(mem, tail, previous)).then_some(())
 }
 
 /// Plans the terminal free record removal performed by MEMAdjustExpHeap.
@@ -1956,8 +2499,10 @@ fn exp_free_prefix(
     mem: &Mem,
     heap: u32,
     block: u32,
-) -> Option<(Range<u32>, RecyclePrefix, Vec<Store>)> {
-    let (bounds, allocated) = checked_exp_allocation(mem, heap, block, None)?;
+    bounds: &Range<u32>,
+    free_tail: u32,
+) -> Option<(RecyclePrefix, [Store; 2])> {
+    let allocated = checked_exp_allocation_in(mem, heap, block, None, bounds, free_tail)?;
     let before = word(mem, block - 8)?;
     let after = word(mem, block - 4)?;
     let forward = if before == 0 {
@@ -1967,13 +2512,188 @@ fn exp_free_prefix(
     };
     let backward = if after == 0 { heap + 0x48 } else { after + 8 };
     Some((
-        bounds,
         RecyclePrefix {
             list: heap + EXP_FREE_LINKS,
             region: allocated,
         },
-        vec![Store::Word(forward, after), Store::Word(backward, before)],
+        [Store::Word(forward, after), Store::Word(backward, before)],
     ))
+}
+
+/// The release of a used record inside the original heap mutex critical section.
+pub(super) struct LockedExpFree {
+    pub(super) resume: u32,
+    pub(super) terminal: u32,
+    frame_entry: u32,
+    heap_register: usize,
+    block_register: usize,
+}
+
+impl LockedExpFree {
+    pub(super) fn discover(mem: &Mem, entry: u32) -> Option<Self> {
+        if entry != EXP_FREE_CALL_ENTRY {
+            return None;
+        }
+        let code = mem.ram(entry, EXP_FREE_CALL_BYTES as usize)?;
+        let mut calls = code
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .copied()
+            .map(u32::from_be_bytes)
+            .enumerate()
+            .filter(|&(_, instruction)| instruction & 0xfc00_0003 == 0x4800_0001)
+            .map(|(index, instruction)| {
+                let pc = entry + index as u32 * 4;
+                let offset = ((instruction << 6) as i32) >> 6;
+                (pc, pc.wrapping_add_signed(offset & !3))
+            });
+        let (lock, HEAP_MUTEX_LOCK) = calls.next()? else {
+            return None;
+        };
+        let (terminal, EXP_RECYCLE_ENTRY) = calls.next()? else {
+            return None;
+        };
+        let (unlock, HEAP_MUTEX_UNLOCK) = calls.next()? else {
+            return None;
+        };
+        if terminal != entry + 0x94 || calls.next().is_some() {
+            return None;
+        }
+        let saved_argument = |from: u32| {
+            let instruction = 0x7c00_0378 | from << 21 | from << 11; // mr rN,rFrom
+            let mut registers = (entry..lock).step_by(4).filter_map(|pc| {
+                let saved = word(mem, pc)?;
+                let register = ((saved >> 16) & 31) as usize;
+                ((14..32).contains(&register) && saved & !0x001f_0000 == instruction)
+                    .then_some(register)
+            });
+            let register = registers.next()?;
+            registers.next().is_none().then_some(register)
+        };
+        let heap_register = saved_argument(3)?;
+        let block_register = saved_argument(4)?;
+        let mutex_arg = 0x3860_0020 | (heap_register as u32) << 16; // addi r3,rHeap,0x20
+        if heap_register == block_register
+            || word(mem, lock.checked_sub(4)?)? != mutex_arg
+            || word(mem, unlock.checked_sub(4)?)? != mutex_arg
+        {
+            return None;
+        }
+        Some(Self {
+            resume: lock + 4,
+            terminal,
+            frame_entry: entry + 4 * u32::from(word(mem, entry)? == 0x7c08_02a6),
+            heap_register,
+            block_register,
+        })
+    }
+
+    pub(super) fn plan(&self, cpu: &Cpu, mem: &Mem) -> Option<[Store; 4]> {
+        if cpu.pc != self.resume || cpu.lr != self.resume {
+            return None;
+        }
+        let heap = cpu.gpr[self.heap_register];
+        let block = cpu.gpr[self.block_register];
+        let (descriptor, bounds) = exp_heap_descriptor(mem, heap)?;
+        let current = word(mem, CURRENT_THREAD)?;
+        let owner = u32::from_be_bytes(descriptor[0x28..0x2c].try_into().ok()?);
+        let count = u32::from_be_bytes(descriptor[0x2c..0x30].try_into().ok()?);
+        if word(mem, heap + 0x38)? & 4 == 0
+            || current == 0
+            || current & 3 != 0
+            || owner != current
+            || !(1..=i32::MAX as u32).contains(&count)
+        {
+            return None;
+        }
+        let caller_sp = word(mem, cpu.gpr[1])?;
+        let stack = stack_frame(mem, self.frame_entry, caller_sp)?;
+        let return_to = word(mem, caller_sp.checked_add(4)?)? & !3;
+        let pair = stack.start.checked_add(8)?;
+        if stack.start != cpu.gpr[1]
+            || pair.checked_add(8)? > caller_sp.checked_sub(8)?
+            || return_to == 0
+        {
+            return None;
+        }
+        let mut protected = Vec::new();
+        for (address, size) in [
+            (EXP_FREE_CALL_ENTRY, EXP_FREE_CALL_BYTES),
+            (HEAP_MUTEX_LOCK, 4),
+            (HEAP_MUTEX_UNLOCK, 4),
+            (EXP_RECYCLE_ENTRY, EXP_RECYCLE_BYTES),
+            (return_to, 4),
+            (CURRENT_THREAD, 4),
+            (current, 4),
+            (heap, 0x50),
+            (bounds.start, bounds.end - bounds.start),
+            (stack.start, stack.end - stack.start),
+        ] {
+            reserve_span(mem, &mut protected, address, size)?;
+        }
+        let (prefix, [forward, backward]) =
+            exp_free_prefix(mem, heap, block, &bounds, word(mem, heap + 0x40)?)?;
+        Some([
+            forward,
+            backward,
+            Store::Word(pair, prefix.region.start),
+            Store::Word(pair + 4, prefix.region.end),
+        ])
+    }
+
+    pub(super) fn verify(
+        &self,
+        cpu: &mut Cpu,
+        mem: &mut Mem,
+        end: u64,
+        stores: [Store; 4],
+    ) -> Option<()> {
+        let (heap, block) = (cpu.gpr[self.heap_register], cpu.gpr[self.block_register]);
+        let (sp, msr) = (cpu.gpr[1], cpu.msr);
+        let mut reads = [
+            (40, block - 14),
+            (32, block - 12),
+            (32, block - 8),
+            (32, block - 4),
+        ]
+        .into_iter()
+        .peekable();
+        let mut pending = stores.into_iter();
+        while (self.resume..=self.terminal).contains(&cpu.pc) && cpu.cycles < end {
+            let pc = cpu.pc;
+            let instruction = word(mem, pc)?;
+            let opcode = instruction >> 26;
+            match opcode {
+                32 | 40 if reads.next() == Some((opcode, effective_address(cpu, instruction))) => {}
+                36 if reads.peek().is_none()
+                    && ram_store(cpu, mem, instruction)?? == pending.next()? => {}
+                18 if pc == self.terminal && instruction & 3 == 1 => {
+                    if pending.next().is_some()
+                        || reads.next().is_some()
+                        || cpu.gpr[3..5] != [heap + EXP_FREE_LINKS, sp + 8]
+                        || cpu.gpr[self.heap_register] != heap
+                        || cpu.gpr[self.block_register] != block
+                        || cpu.gpr[1] != sp
+                        || cpu.msr != msr
+                    {
+                        return None;
+                    }
+                    cpu.step(mem).ok()?;
+                    return (cpu.pc == EXP_RECYCLE_ENTRY && cpu.cycles < end).then_some(());
+                }
+                16 | 18 if instruction & 3 == 0 => {}
+                16..=19 | 32 | 36 | 40 => return None,
+                _ if plain(instruction) || arithmetic(instruction) => {}
+                _ => return None,
+            }
+            cpu.step(mem).ok()?;
+            if cpu.pc <= pc {
+                return None;
+            }
+        }
+        None
+    }
 }
 
 /// Verifies growth into the adjoining free record and plans any remainder.
@@ -2111,8 +2831,20 @@ fn checked_exp_allocation(
     grow_end: Option<u32>,
 ) -> Option<(Range<u32>, Range<u32>)> {
     let (bounds, _, free_tail) = unlocked_exp_heap(mem, heap)?;
+    let allocated = checked_exp_allocation_in(mem, heap, block, grow_end, &bounds, free_tail)?;
+    Some((bounds, allocated))
+}
+
+fn checked_exp_allocation_in(
+    mem: &Mem,
+    heap: u32,
+    block: u32,
+    grow_end: Option<u32>,
+    bounds: &Range<u32>,
+    free_tail: u32,
+) -> Option<Range<u32>> {
     let header = block.checked_sub(EXP_RECORD_BYTES)?;
-    let allocated = used_exp_region(mem, header, &bounds)?;
+    let allocated = used_exp_region(mem, header, bounds)?;
     let occupied_end = grow_end.unwrap_or(allocated.end);
     if occupied_end < allocated.end || occupied_end > bounds.end {
         return None;
@@ -2124,7 +2856,7 @@ fn checked_exp_allocation(
         if node == 0 {
             break;
         }
-        let region = used_exp_region(mem, node, &bounds)?;
+        let region = used_exp_region(mem, node, bounds)?;
         if word(mem, node + 8)? != previous
             || (node != header && region.start < occupied_end && allocated.start < region.end)
         {
@@ -2140,24 +2872,30 @@ fn checked_exp_allocation(
 
     let mut previous_end = bounds.start;
     let mut previous_free = 0;
-    walk_exp_free_list(mem, heap, |address, bytes, _| {
-        let end = address.checked_add(EXP_RECORD_BYTES)?.checked_add(bytes)?;
-        if word(mem, address)? != 0x4652_0000
-            || word(mem, address + 8)? != previous_free
-            || address < previous_end
-            || end > bounds.end
-            || (address < allocated.end && allocated.start < end)
-        {
-            return None;
-        }
-        previous_free = address;
-        previous_end = end;
-        Some(())
-    })?;
+    walk_exp_free_records(
+        mem,
+        bounds,
+        word(mem, heap + EXP_FREE_LINKS)?,
+        free_tail,
+        |address, bytes, _| {
+            let end = address.checked_add(EXP_RECORD_BYTES)?.checked_add(bytes)?;
+            if word(mem, address)? != 0x4652_0000
+                || word(mem, address + 8)? != previous_free
+                || address < previous_end
+                || end > bounds.end
+                || (address < allocated.end && allocated.start < end)
+            {
+                return None;
+            }
+            previous_free = address;
+            previous_end = end;
+            Some(())
+        },
+    )?;
     if previous_free != free_tail {
         return None;
     }
-    Some((bounds, allocated))
+    Some(allocated)
 }
 
 fn used_exp_region(mem: &Mem, header: u32, bounds: &Range<u32>) -> Option<Range<u32>> {

@@ -31,7 +31,7 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Codex (Jett's AI), since 2026-12-05: all of Phase 3, including PSMTX/PSVEC and C runtime helpers, OS scheduling and heaps, GX/NW4R graphics, AX/NW4R audio, and file-backed disc and NAND. The claim covers offline implementation and the Phase 3 integration gates when the Phase 2 playthrough baseline is ready.
+- Codex (Jett's AI), since 2026-12-05: all of Phase 3, including PSMTX/PSVEC and C runtime helpers, OS scheduling and heaps, GX/NW4R graphics, AX/NW4R audio, and file-backed disc and NAND. The claim covers offline implementation and the Phase 3 integration gates when the Phase 2 playthrough baseline is ready. Paused on 2026-12-05 at the verified checkpoint recorded below.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
 - Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs`), and the `# Confidence: low`/`medium` bodies in those folders. Paused on 2026-12-04 (worker usage limit) after gate `claude1203ag`: batches 170-179 are committed and `sweep-left34` is green, with no uncommitted work left in these folders; resume with the next gate tag `claude1203ah`.
@@ -40,11 +40,11 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 ## Current state (keep this true)
 
-- **Phase 3 is in progress (estimated 75%)**. Codex holds the full engine-layer
-  scope. Native math and C runtime helpers, OS operations, GX/NW4R rendering,
-  AX/NW4R audio, and file-backed disc and NAND have offline implementation and
-  verification. Live E1 routing and gameplay parity depend on the Phase 2
-  switched-playthrough baseline.
+- **Phase 3 is paused at an estimated 80% implementation**. Codex holds the
+  full engine-layer scope. Native math and C runtime helpers, OS operations,
+  GX/NW4R rendering, AX/NW4R audio, and file-backed disc and NAND have offline
+  implementation and verification. Live E1 routing and gameplay parity
+  depend on the Phase 2 switched-playthrough baseline.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
@@ -251,6 +251,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-05, Codex (Jett's AI), Phase 3 paused.** This checkpoint covers
+  BRLAN pane, texture and material animation, mounted PCM and ADPCM seek and
+  loop transitions, frame and expanded heap lifecycle operations, virtual
+  disc eject and reinsertion, and persistent NAND title UID assignment.
+  The offline gate passed 706 engine tests, 68 frontend tests, 98 Vulkan tests
+  with validation, 28 replay-tool tests, and seven focused tests each on
+  Direct3D 11 and 12. The synthetic frontend also verified Wii shutdown
+  and recording cleanup. See the [Phase 3 integration checkpoints](docs/RUST_PLAN.md#phase-3-integration-checkpoints).
+  The next offline candidates are the locked expanded-heap recycler, mounted
+  PCM16 pause and resume, and BRLAN animation of authored TEV konst channels.
 
 - **2026-12-05, Codex (Jett's AI), Phase 3 in progress:** published the
   offline engine work and retained the full Phase 3 claim. It covers native

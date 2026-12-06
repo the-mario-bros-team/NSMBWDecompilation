@@ -11,6 +11,134 @@ fn file_table(offset: u32, size: usize) -> [u8; 32] {
 }
 
 #[test]
+fn guest_di_eject_waits_for_reinsertion_across_checkpoint() {
+    const IPC: u32 = 0xcd00_0000;
+    const CODE: u32 = ACTOR + 0x300;
+    const DEVICE: u32 = 0x5100;
+    const COMMAND: u32 = 0x5200;
+    const OUTPUT: u32 = 0x5300;
+    const WAIT: u32 = 0x5400;
+    const VECTORS: u32 = 0x5500;
+    const TMD: u32 = 0x5600;
+    const ES: u32 = 0x5800;
+    let fixture = DiscFixture::new();
+    let mut system = fixture.boot("guest-di-eject");
+    system
+        .mem
+        .ram_mut(DEVICE, 8)
+        .unwrap()
+        .copy_from_slice(b"/dev/di\0");
+    let fd = guest_ipc_request(&mut system, 1, 0, &[DEVICE, 0]);
+    assert_eq!(fd, 0);
+
+    let transfer = |system: &mut System, opcode: u32, word1, word2, len| {
+        system.mem.write_u32(COMMAND, opcode << 24).unwrap();
+        system.mem.write_u32(COMMAND + 4, word1).unwrap();
+        system.mem.write_u32(COMMAND + 8, word2).unwrap();
+        let out = if len == 0 { 0 } else { OUTPUT };
+        guest_ipc_request(system, 6, fd, &[opcode, COMMAND, 0x20, out, len])
+    };
+    let query = |system: &mut System, opcode| {
+        assert_eq!(transfer(system, opcode, 0, 0, 4), 1);
+        system.mem.read_u32(OUTPUT).unwrap()
+    };
+    let open = |system: &mut System| {
+        system.mem.write_u32(COMMAND, 0x8b00_0000).unwrap();
+        system.mem.write_u32(COMMAND + 4, 0).unwrap();
+        let vectors = [(COMMAND, 0x20), (0, 0), (0, 0), (TMD, 0x18c), (ES, 4)];
+        for (i, (address, size)) in vectors.into_iter().enumerate() {
+            let at = VECTORS + 8 * i as u32;
+            system.mem.write_u32(at, address).unwrap();
+            system.mem.write_u32(at + 4, size).unwrap();
+        }
+        guest_ipc_request(system, 7, fd, &[0x8b, 3, 2, VECTORS])
+    };
+    let signal = |system: &mut System, control| {
+        system.cpu.pc = CODE;
+        system.cpu.gpr[3..6].copy_from_slice(&[WAIT, IPC, control]);
+        system.run_slice(2, |_, _, _| true).unwrap();
+        (
+            system.mem.read_u32(IPC + 4).unwrap(),
+            system.mem.read_u32(IPC + 8).unwrap(),
+        )
+    };
+
+    let legacy = system.save_state();
+    assert_eq!(transfer(&mut system, 0xe3, 1, 0, 3), 128);
+    assert_eq!(query(&mut system, 0x88), 2);
+    assert_eq!(transfer(&mut system, 0x89, 0, 0, 0), 1);
+    assert_eq!(transfer(&mut system, 0xe3, 1, 0, 4), 1);
+    assert_eq!(query(&mut system, 0x88), 1);
+    assert_eq!(query(&mut system, 0x7a), 7);
+    assert_eq!(query(&mut system, 0xe0), 0x0100_0000);
+    for (opcode, len) in [(0x70, 0x20), (0x8d, 0x20), (0xda, 0x40)] {
+        assert!(system.mem.fill_ram(OUTPUT, 0xa5, len as usize));
+        assert_eq!(transfer(&mut system, opcode, len, 0, len), 2);
+        assert!(system
+            .mem
+            .ram(OUTPUT, len as usize)
+            .unwrap()
+            .iter()
+            .all(|&b| b == 0xa5));
+        assert_eq!(query(&mut system, 0xe0), 0x0102_3a00);
+    }
+    assert_eq!(transfer(&mut system, 0x71, 0x20, 0, 0x20), 32);
+    assert!(system.mem.fill_ram(TMD, 0xa5, 0x18c));
+    system.mem.write_u32(ES, 0xabab_abab).unwrap();
+    assert_eq!(open(&mut system), 32);
+    assert_eq!(system.mem.ram(TMD, 0x18c), Some([0xa5; 0x18c].as_slice()));
+    assert_eq!(system.mem.read_u32(ES), Ok(0xabab_abab));
+
+    let malformed = [0x79, COMMAND, 0x1f, 0, 0];
+    assert_eq!(guest_ipc_request(&mut system, 6, fd, &malformed), 32);
+    system.mem.write_u32(COMMAND, 0x7900_0000).unwrap();
+    for (i, word) in [6, 0, fd, 0x79, COMMAND, 0x20, 0, 0]
+        .into_iter()
+        .enumerate()
+    {
+        system.mem.write_u32(WAIT + 4 * i as u32, word).unwrap();
+    }
+    assert_eq!(signal(&mut system, 1), (2, WAIT));
+    assert_eq!(signal(&mut system, 2), (0, WAIT));
+    assert_eq!(system.mem.read_u32(WAIT), Ok(6));
+
+    let mut restored = fixture.boot("guest-di-eject-restored");
+    restored.load_state(system.save_state()).unwrap();
+    for candidate in [&mut system, &mut restored] {
+        assert_eq!(query(candidate, 0x7a), 7);
+        assert_eq!(transfer(candidate, 0x85, 0, 0, 0), 1);
+        assert_eq!(query(candidate, 0x7a), 5);
+        assert_eq!(transfer(candidate, 0x86, 0, 0, 0), 1);
+        assert_eq!(query(candidate, 0x7a), 1);
+        assert_eq!(transfer(candidate, 0x8a, 1, 0, 0), 1);
+        assert_eq!(query(candidate, 0x88), 1);
+        assert_eq!(candidate.mem.read_u32(WAIT), Ok(6));
+
+        candidate.hw.borrow_mut().ios.set_disc_inserted(true);
+        assert_eq!(signal(candidate, 0), (4, WAIT));
+        assert_eq!(candidate.mem.read_u32(WAIT), Ok(8));
+        assert_eq!(candidate.mem.read_u32(WAIT + 4), Ok(4));
+        assert_eq!(signal(candidate, 4), (0, WAIT));
+        assert_eq!(query(candidate, 0x88), 2);
+        assert_eq!(query(candidate, 0x7a), 4);
+        assert_eq!(transfer(candidate, 0x70, 0, 0, 0x20), 2);
+        assert_eq!(query(candidate, 0xe0), 0x0206_2800);
+        assert_eq!(transfer(candidate, 0x8a, 1, 0, 0), 1);
+        assert_eq!(transfer(candidate, 0x70, 0, 0, 0x20), 1);
+        assert_eq!(transfer(candidate, 0x71, 0x20, 0, 0x20), 32);
+        assert_eq!(open(candidate), 1);
+        assert_eq!(candidate.mem.read_u32(ES), Ok(0));
+        assert_eq!(transfer(candidate, 0x71, 0x20, 0, 0x20), 1);
+        assert_eq!(candidate.mem.ram(OUTPUT, 6), Some(b"TEST00".as_slice()));
+        assert_eq!(transfer(candidate, 0xe3, 1, 1, 4), 1);
+        assert_eq!(query(candidate, 0x88), 2);
+    }
+    restored.load_state(legacy).unwrap();
+    assert_eq!(query(&mut restored, 0x7a), 0);
+    assert_eq!(transfer(&mut restored, 0x79, 0, 0, 0), 4);
+}
+
+#[test]
 fn guest_di_rereads_the_mounted_fst_and_republishes_explicit_replacements() {
     const FST_OFFSET: u32 = 0x4400;
     const ORIGINAL_OFFSET: u32 = 0x5000;

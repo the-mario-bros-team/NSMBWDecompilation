@@ -415,6 +415,7 @@ enum RegisteredBody {
     RamHeapSetCurrent,
     RamExpHeapBlockSize,
     RamUnitHeapFree,
+    RamHeapListInit,
     RamHeapCall(heap::HeapOperation),
     RamMessage(ram_message::RamMessage),
     RamMessageAdaptive(ram_message::RamMessage),
@@ -477,6 +478,7 @@ impl RegisteredBody {
             Self::RamReadTimeBase => Some(ram_alarm_cancel::TIME_BASE_RETURN_OFFSET),
             Self::RamAlarmUserData(_) => Some(ram_alarm_cancel::ALARM_USER_DATA_RETURN_OFFSET),
             Self::RamContextInstallOwner => Some(threads::CONTEXT_INSTALL_BOUND),
+            Self::RamHeapListInit => Some(ram_init::HEAP_LIST_INIT_BLR),
             Self::RamUnitHeapFree => Some(heap::UNIT_HEAP_FREE_BLR),
             Self::RamMatrixInverse(operation) => Some(operation.return_offset()),
             Self::RamQuaternion => Some(ram_affine::QUATERNION_RETURN_OFFSET),
@@ -625,6 +627,7 @@ unsafe fn run_native(
         | RegisteredBody::RamReadTimeBase
         | RegisteredBody::RamThread(_)
         | RegisteredBody::RamThreadTerminated
+        | RegisteredBody::RamHeapListInit
         | RegisteredBody::RamHeapCall(_)
         | RegisteredBody::InterruptMask(_) => return None,
         RegisteredBody::RamCurrentRecord(record) => return record.read(runtime.memory(), addr),
@@ -1231,6 +1234,12 @@ impl Slices {
     pub fn advance(&mut self, cpu: &Cpu, mem: &mut Mem) -> bool {
         let mut hw = self.hw.borrow_mut();
         hw.advance(cpu.cycles, mem);
+        if hw.ios.shutdown_requested() {
+            self.pending = None;
+            self.stop = true;
+            self.end = cpu.cycles;
+            return false;
+        }
         self.pending = if cpu.msr & MSR_EE == 0 {
             None
         } else if hw.interrupt_pending() {
@@ -1866,6 +1875,18 @@ impl System {
         );
     }
 
+    /// Registers the EXPH list splice after the original heap mutex lock.
+    pub fn register_ram_exp_heap_free_locked(&mut self, addr: u32) {
+        if let Some(join) = heap::LockedExpFree::discover(&self.mem, addr) {
+            if self.native_body(join.resume).is_none() {
+                self.register_body(
+                    join.resume,
+                    RegisteredBody::RamHeapCall(heap::HeapOperation::ExpFreeLocked(addr)),
+                );
+            }
+        }
+    }
+
     /// Registers the verified E1 expandable heap shrink and adjacent-record growth paths.
     pub fn register_ram_exp_heap_resize(&mut self, addr: u32) {
         self.register_ram_body(
@@ -1938,13 +1959,48 @@ impl System {
         );
     }
 
+    /// Registers the guarded E1 MEMInitList leaf in accounted mode.
+    pub fn register_ram_heap_list_init(&mut self, addr: u32) {
+        self.register_ram_body(addr, RegisteredBody::RamHeapListInit, true);
+    }
+
     /// Registers the checked E1 heap-list removal leaf.
     pub fn register_ram_heap_list_remove(&mut self, addr: u32) {
         self.register_ram_body(
             addr,
-            RegisteredBody::RamHeapCall(heap::HeapOperation::ListRemove),
+            RegisteredBody::RamHeapCall(heap::HeapOperation::List(heap::HeapListOperation::Remove)),
             true,
         );
+    }
+
+    /// Registers the checked E1 heap-list append leaf.
+    pub fn register_ram_heap_list_append(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::List(heap::HeapListOperation::Append)),
+            true,
+        );
+    }
+
+    /// Registers the FRMH descriptor writes before the original MEMInitList call.
+    pub fn register_ram_frame_init_prefix(&mut self, addr: u32) {
+        self.register_ram_body(
+            addr,
+            RegisteredBody::RamHeapCall(heap::HeapOperation::FrameInitPrefix),
+            true,
+        );
+    }
+
+    /// Registers expandable-heap publication after the original shared initializer.
+    pub fn register_ram_exp_heap_create(&mut self, addr: u32) {
+        if let Some(tail) = heap::ExpCreateTail::discover(&self.mem, addr) {
+            if self.native_body(tail.resume).is_none() {
+                self.register_body(
+                    tail.resume,
+                    RegisteredBody::RamHeapCall(heap::HeapOperation::ExpCreateTail(addr)),
+                );
+            }
+        }
     }
 
     /// Registers frame-heap publication after the original shared initializer.
@@ -1954,6 +2010,18 @@ impl System {
                 self.register_body(
                     tail.resume,
                     RegisteredBody::RamHeapCall(heap::HeapOperation::FrameCreateTail(addr)),
+                );
+            }
+        }
+    }
+
+    /// Registers FRMH invalidation after the original shared heap unlock.
+    pub fn register_ram_frame_finalize_tail(&mut self, addr: u32) {
+        if let Some(tail) = heap::FrameFinalizeTail::discover(&self.mem, addr) {
+            if self.native_body(tail.resume).is_none() {
+                self.register_body(
+                    tail.resume,
+                    RegisteredBody::RamHeapCall(heap::HeapOperation::FrameFinalizeTail(addr)),
                 );
             }
         }
@@ -2463,6 +2531,7 @@ impl System {
                     | RegisteredBody::RamGxTexObj(_)
                     | RegisteredBody::RamContextInstallOwner
                     | RegisteredBody::RamConditionInit
+                    | RegisteredBody::RamHeapListInit
                     | RegisteredBody::RamReadTimeBase
                     | RegisteredBody::RamAlarmUserData(_)
             )
@@ -2771,6 +2840,9 @@ impl System {
             RegisteredBody::RamConditionInit => {
                 ram_init::run_condition_init(pc, &mut self.cpu, &mut self.mem, end)
             }
+            RegisteredBody::RamHeapListInit => {
+                ram_init::run_heap_list_init(pc, &mut self.cpu, &mut self.mem, end)
+            }
             RegisteredBody::RamReadTimeBase => {
                 ram_alarm_cancel::run_raw_time_base(pc, &mut self.cpu, &mut self.mem, end)
             }
@@ -2831,6 +2903,7 @@ impl System {
                             | RegisteredBody::RamThreadTerminated
                             | RegisteredBody::RamContextInstallOwner
                             | RegisteredBody::RamConditionInit
+                            | RegisteredBody::RamHeapListInit
                             | RegisteredBody::RamReadTimeBase
                             | RegisteredBody::RamAlarmUserData(_)
                             | RegisteredBody::RamMatrixInverse(_)
@@ -3190,30 +3263,128 @@ impl System {
         self.commit_accounted_heap_stores(pc, next, stores)
     }
 
-    fn try_accounted_heap_list_remove(&mut self, pc: u32, end: u64) -> bool {
+    fn try_accounted_heap_list(
+        &mut self,
+        pc: u32,
+        end: u64,
+        operation: heap::HeapListOperation,
+    ) -> bool {
         if !self.native_accounted || self.accounted_budget(pc) == 0 || self.in_native {
             return false;
         }
-        let Some(removal) = heap::HeapListRemoval::check(&self.mem, pc, &self.cpu)
-            .filter(|removal| !self.interpreter_observes_body(pc, removal.terminal))
+        let Some(call) = heap::HeapListCall::check(operation, &self.mem, pc, &self.cpu)
+            .filter(|call| !self.interpreter_observes_body(pc, call.terminal))
         else {
             self.native_inconclusive += 1;
             self.body_stats(pc)[3] += 1;
             return false;
         };
         let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let checked = if shadow.load(&self.cpu, &self.mem) {
+            call.verify(&mut shadow.cpu, &mut shadow.mem, end)
+                .map(|stores| (shadow.cpu.clone(), stores))
+        } else {
+            None
+        };
+        self.native_shadow = Some(shadow);
+        let Some((next, stores)) = checked else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(pc, next, stores)
+    }
+
+    fn try_accounted_frame_init_prefix(&mut self, pc: u32, end: u64) -> bool {
+        if !self.native_accounted || self.accounted_budget(pc) == 0 || self.in_native {
+            return false;
+        }
+        let Some(prefix) = heap::FrameInitPrefix::check(&self.mem, pc, &self.cpu)
+            .filter(|prefix| !self.interpreter_observes_body(pc, prefix.terminal))
+        else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let checked = if shadow.load(&self.cpu, &self.mem) {
+            prefix
+                .verify(&mut shadow.cpu, &mut shadow.mem, end, |entry, terminal| {
+                    self.interpreter_observes_body(entry, terminal)
+                        || self.native_body(entry).is_some()
+                        || self.gx_trace_sites.binary_search(&entry).is_ok()
+                })
+                .map(|stores| (shadow.cpu.clone(), stores))
+        } else {
+            None
+        };
+        self.native_shadow = Some(shadow);
+        let Some((next, stores)) = checked else {
+            self.native_inconclusive += 1;
+            self.body_stats(pc)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(pc, next, stores)
+    }
+
+    fn try_accounted_exp_create_tail(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let prepared = heap::ExpCreateTail::discover(&self.mem, entry)
+            .filter(|tail| tail.resume == pc && !self.interpreter_observes_body(pc, tail.terminal))
+            .and_then(|tail| {
+                let stores = tail.plan(&self.cpu, &self.mem, end)?;
+                Some((tail, stores))
+            });
+        let Some((tail, stores)) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
         let next = (shadow.load(&self.cpu, &self.mem)
-            && removal
-                .verify(&mut shadow.cpu, &mut shadow.mem, end)
+            && tail
+                .verify(&mut shadow.cpu, &mut shadow.mem, stores)
                 .is_some())
         .then(|| shadow.cpu.clone());
         self.native_shadow = Some(shadow);
         let Some(next) = next else {
             self.native_inconclusive += 1;
-            self.body_stats(pc)[3] += 1;
+            self.body_stats(entry)[3] += 1;
             return false;
         };
-        self.commit_accounted_heap_stores(pc, next, removal.stores)
+        self.commit_accounted_heap_stores(entry, next, stores)
+    }
+
+    fn try_accounted_exp_free_locked(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let prepared = heap::LockedExpFree::discover(&self.mem, entry)
+            .filter(|join| join.resume == pc && !self.interpreter_observes_body(pc, join.terminal))
+            .and_then(|join| {
+                let stores = join.plan(&self.cpu, &self.mem)?;
+                Some((join, stores))
+            });
+        let Some((join, stores)) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let next = (shadow.load(&self.cpu, &self.mem)
+            && join
+                .verify(&mut shadow.cpu, &mut shadow.mem, end, stores)
+                .is_some())
+        .then(|| shadow.cpu.clone());
+        self.native_shadow = Some(shadow);
+        let Some(next) = next else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(entry, next, stores)
     }
 
     fn try_accounted_frame_create_tail(&mut self, pc: u32, end: u64, entry: u32) -> bool {
@@ -3244,6 +3415,36 @@ impl System {
             return false;
         };
         self.commit_accounted_heap_stores(entry, next, stores)
+    }
+
+    fn try_accounted_frame_finalize_tail(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let prepared = heap::FrameFinalizeTail::discover(&self.mem, entry)
+            .filter(|tail| tail.resume == pc && !self.interpreter_observes_body(pc, tail.terminal))
+            .and_then(|tail| {
+                let store = tail.plan(&self.cpu, &self.mem, end)?;
+                Some((tail, store))
+            });
+        let Some((tail, store)) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let next = (shadow.load(&self.cpu, &self.mem)
+            && tail
+                .verify(&mut shadow.cpu, &mut shadow.mem, store)
+                .is_some())
+        .then(|| shadow.cpu.clone());
+        self.native_shadow = Some(shadow);
+        let Some(next) = next else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(entry, next, [store])
     }
 
     fn commit_accounted_heap_stores(
@@ -3575,7 +3776,11 @@ impl System {
     /// Runs up to `n` instructions, calling `after(cpu, mem, pc)` after each
     /// one (`pc` is the instruction just executed); it returns false to stop
     /// early. Then advances the hardware and delivers a pending interrupt.
+    /// Returns false if the callback stops the slice or the guest shuts down.
     pub fn run_slice(&mut self, n: u64, mut after: impl FnMut(&mut Cpu, &mut Mem, u32) -> bool) -> Result<bool, Stop> {
+        if self.shutdown_requested() {
+            return Ok(false);
+        }
         let mut keep_going = true;
         for _ in 0..n {
             let pc = self.cpu.pc;
@@ -3594,13 +3799,21 @@ impl System {
             }
         }
         self.end_slice();
-        Ok(keep_going)
+        Ok(keep_going && !self.shutdown_requested())
+    }
+
+    /// The guest's shutdown or idle request has reached its final IPC reply.
+    pub fn shutdown_requested(&self) -> bool {
+        self.hw.borrow().ios.shutdown_requested()
     }
 
     /// Runs the guest until a VI retrace (the end of a field) or until
     /// `cpu.cycles` reaches `limit`, in slices ([`SLICE`]), through the
     /// decoded-block cache and recompiled code if registered.
     pub fn run_field(&mut self, limit: u64) -> Result<(), Stop> {
+        if self.shutdown_requested() {
+            return Ok(());
+        }
         if self.memcpy_validator.is_some() {
             self.run_field_inner::<true, false>(limit)
         } else if self.native_memcpy.is_some()
@@ -3696,11 +3909,23 @@ impl System {
                     .message_thread_operation(body)
                     .filter(|&operation| self.try_accounted_thread(pc, end, operation))
                     .map(|_| true),
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::FrameInitPrefix)) => {
+                    self.try_accounted_frame_init_prefix(pc, end).then_some(true)
+                }
                 Some(RegisteredBody::RamHeapCall(heap::HeapOperation::FrameCreateTail(entry))) => {
                     self.try_accounted_frame_create_tail(pc, end, entry).then_some(false)
                 }
-                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::ListRemove)) => {
-                    self.try_accounted_heap_list_remove(pc, end).then_some(true)
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::ExpCreateTail(entry))) => {
+                    self.try_accounted_exp_create_tail(pc, end, entry).then_some(false)
+                }
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::ExpFreeLocked(entry))) => {
+                    self.try_accounted_exp_free_locked(pc, end, entry).then_some(true)
+                }
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::FrameFinalizeTail(entry))) => {
+                    self.try_accounted_frame_finalize_tail(pc, end, entry).then_some(false)
+                }
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::List(operation))) => {
+                    self.try_accounted_heap_list(pc, end, operation).then_some(true)
                 }
                 Some(RegisteredBody::RamHeapCall(operation))
                     if self.try_accounted_heap_call(pc, end, operation) =>
@@ -3921,6 +4146,10 @@ impl System {
         let mut result = Err(format!("call to {addr:#010x} did not return"));
         for _ in 0..1000 {
             match self.run_slice(10_000, |cpu, _, _| cpu.pc != RETURN) {
+                Ok(false) if self.shutdown_requested() => {
+                    result = Err(format!("call to {addr:#010x} stopped: Wii shut down"));
+                    break;
+                }
                 Ok(_) if self.cpu.pc == RETURN => {
                     // The slice stops before `before` sees the return, so a
                     // lockstep check of the called function ends here.

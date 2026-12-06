@@ -71,6 +71,7 @@ const DI_COVER_CLOSED: i32 = 4;
 const DI_READ_TIMED_OUT: i32 = 16;
 const DI_SECURITY_ERROR: i32 = 32;
 const DI_BAD_ARGUMENT: i32 = 128;
+const DI_MEDIUM_NOT_PRESENT: u32 = 0x0002_3A00;
 const DI_UNRECOVERED_READ: u32 = 0x0003_1100;
 const DI_INVALID_COMMAND: u32 = 0x0005_2000;
 const DI_BLOCK_OUT_OF_BOUNDS: u32 = 0x0005_2100;
@@ -197,7 +198,7 @@ fn write_sized_es_data(
     }
 }
 
-// Mounted-drive states using the status byte returned by RequestError.
+// Mounted-drive states. The discriminants are also stored in checkpoints.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 #[repr(u8)]
 enum DriveState {
@@ -207,6 +208,17 @@ enum DriveState {
     DiscChanged = 2,
     MotorStopped = 4,
     DiscIdNotRead = 5,
+    CoverOpened = 6,
+}
+
+impl DriveState {
+    fn status_byte(self) -> u32 {
+        match self {
+            Self::ReadyNoReads => 0,
+            Self::CoverOpened => 1,
+            _ => self as u32,
+        }
+    }
 }
 
 impl Snapshot for DriveState {
@@ -220,6 +232,7 @@ impl Snapshot for DriveState {
                 2 => Self::DiscChanged,
                 4 => Self::MotorStopped,
                 5 => Self::DiscIdNotRead,
+                6 => Self::CoverOpened,
                 _ => return s.fail(),
             };
         }
@@ -232,6 +245,8 @@ struct DriveRegisters {
     immediate: u32,
     pending_error: u32,
     cover_irq_enabled: bool,
+    cover_irq_pending: bool,
+    cover_waiters: Vec<u32>,
     state: DriveState,
 }
 
@@ -247,6 +262,7 @@ impl DriveRegisters {
             DriveState::MotorStopped => 0x0002_0400,
             DriveState::DiscChanged => 0x0006_2800,
             DriveState::DiscIdNotRead => 0x0002_0401,
+            DriveState::CoverOpened => DI_MEDIUM_NOT_PRESENT,
         }
     }
 
@@ -279,17 +295,58 @@ impl Snapshot for StmHook {
     }
 }
 
+/// Console buttons delivered to the system-management event hook.
+#[repr(u32)]
+pub enum StmButton {
+    Reset = 0x0002_0000,
+    Power = 0x0000_0800,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum StmShutdown {
+    #[default]
+    Running,
+    PendingReply(u32),
+    Stopped,
+}
+
+impl Snapshot for StmShutdown {
+    fn snap(&mut self, s: &mut Snap) {
+        let (mut state, mut request) = match *self {
+            Self::Running => (0u8, 0),
+            Self::PendingReply(request) => (1, request),
+            Self::Stopped => (2, 0),
+        };
+        state.snap(s);
+        if state == 1 {
+            request.snap(s);
+        }
+        if s.loading() {
+            *self = match state {
+                0 => Self::Running,
+                1 => Self::PendingReply(request),
+                2 => Self::Stopped,
+                _ => return s.fail(),
+            };
+        }
+    }
+}
+
 pub struct Ios {
     nand: PathBuf,
+    nand_identity: Option<nand::Identity>,
     pub disc: Disc,
     partition_open: bool,
     drive: DriveRegisters,
     tmd: Vec<u8>,
+    disc_ticket: Option<[u8; TICKET_SIZE]>,
     disc_ticket_view: Option<[u8; TICKET_VIEW_SIZE]>,
+    disc_cert_chain: Option<Vec<u8>>,
     title_id: u64,
     fds: Vec<Option<Handle>>,
     es_contents: [Option<EsContent>; ES_MAX_OPEN_CONTENTS],
     stm_hook: Option<StmHook>,
+    stm_shutdown: StmShutdown,
     restore_legacy_stm_hook: bool,
     /// Print every request and its result.
     pub trace: bool,
@@ -319,6 +376,13 @@ fn ram_spans_overlap(a: &[u8], b: &[u8]) -> bool {
     let a_start = a.as_ptr().addr();
     let b_start = b.as_ptr().addr();
     !a.is_empty() && !b.is_empty() && a_start < b_start + b.len() && b_start < a_start + a.len()
+}
+
+fn di_command(mem: &Mem, input: Buf) -> Option<&[u8]> {
+    if input.0 == 0 || input.1 != 0x20 {
+        return None;
+    }
+    mem.ram(input.0, 0x20)
 }
 
 fn di_output(mem: &Mem, req: u32, out: Buf, len: usize, short: i32) -> Result<&[u8], i32> {
@@ -393,37 +457,56 @@ impl Ios {
         }
         let remotes: Vec<[u8; 6]> = (0..bt::REMOTES).map(bt::remote_address).collect();
         nand::register_wiimotes(&nand, &remotes).map_err(|e| format!("{}: {e}", nand.display()))?;
-        drop(metadata);
         let tmd = std::fs::read(game.join("tmd.bin")).map_err(|e| format!("tmd.bin: {e}"))?;
-        let disc_ticket_view = match std::fs::File::open(game.join("ticket.bin")) {
+        let disc = Disc::open(game)?;
+        let nand_identity = if tmd_contents(&tmd).is_some()
+            && tmd[0x18c..0x194] == title_id.to_be_bytes()
+        {
+            let gid = u16::from_be_bytes(tmd[0x198..0x19a].try_into().unwrap());
+            metadata
+                .title_identity(title_id, gid)
+                .map_err(|e| format!("sys/uid.sys: {e}"))?
+        } else {
+            None
+        };
+        drop(metadata);
+        let (disc_ticket, disc_ticket_view) = match std::fs::File::open(game.join("ticket.bin")) {
             Ok(file) => {
                 let mut ticket = Vec::with_capacity(TICKET_SIZE + 1);
                 file.take((TICKET_SIZE + 1) as u64)
                     .read_to_end(&mut ticket)
                     .ok()
-                    .and_then(|_| ticket_view(&ticket))
-                    .filter(|view| view[0x10..0x18] == title_id.to_be_bytes())
+                    .and_then(|_| {
+                        let view = ticket_view(&ticket)
+                            .filter(|view| view[0x10..0x18] == title_id.to_be_bytes())?;
+                        Some((Some(ticket.try_into().ok()?), Some(view)))
+                    })
+                    .unwrap_or_default()
             }
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
                 // Older extracted folders can boot from the title ID alone.
                 let mut view = [0; TICKET_VIEW_SIZE];
                 view[0x10..0x18].copy_from_slice(&title_id.to_be_bytes());
-                Some(view)
+                (None, Some(view))
             }
-            Err(_) => None,
+            Err(_) => (None, None),
         };
         Ok(Self {
             nand,
-            disc: Disc::open(game)?,
+            nand_identity,
+            disc,
             // The port starts after the disc apploader has opened the game partition.
             partition_open: true,
             drive: DriveRegisters::default(),
             tmd,
+            disc_ticket,
             disc_ticket_view,
+            disc_cert_chain: std::fs::read(game.join("cert.bin")).ok(),
             title_id,
             fds: Vec::new(),
             es_contents: std::array::from_fn(|_| None),
             stm_hook: None,
+            stm_shutdown: StmShutdown::Running,
             restore_legacy_stm_hook: false,
             trace: false,
             held: Vec::new(),
@@ -523,6 +606,12 @@ impl Ios {
             write_reply(mem, release, 0);
             done.extend([request, release]);
         }
+        if self.drive.state != DriveState::CoverOpened {
+            for request in self.drive.cover_waiters.drain(..) {
+                write_reply(mem, request, DI_COVER_CLOSED);
+                done.push(request);
+            }
+        }
         while self.bt.has_event() && !self.bt.intr_waiting.is_empty() {
             let (req, buf, len) = self.bt.intr_waiting.pop_front().unwrap();
             let ev = self.bt.next_event().unwrap();
@@ -541,6 +630,45 @@ impl Ios {
             self.held.retain(|h| !done.contains(&h.1));
         }
         done
+    }
+
+    /// Completes one armed STM event and returns the reply address for IPC.
+    pub fn stm_button(&mut self, mem: &mut Mem, button: StmButton) -> Option<u32> {
+        self.recover_stm_hook(mem);
+        let StmHook {
+            request,
+            event_out,
+            release: None,
+        } = self.stm_hook?
+        else {
+            return None;
+        };
+        let header = mem.ram(request, 12)?;
+        let fd = u32::from_be_bytes(header[8..12].try_into().ok()?) as usize;
+        if !matches!(self.fds.get(fd), Some(Some(Handle::StmEventHook))) {
+            return None;
+        }
+        Self::stm_event_output(mem, request, Buf(event_out, 4))?;
+        self.stm_hook = None;
+        wr32(mem, event_out, button as u32);
+        write_reply(mem, request, 0);
+        self.held.retain(|(_, held)| *held != request);
+        Some(request)
+    }
+
+    /// Ejects or reinserts the extraction mounted in this machine's drive.
+    pub fn set_disc_inserted(&mut self, inserted: bool) {
+        if inserted == (self.drive.state != DriveState::CoverOpened) {
+            return;
+        }
+        self.drive.state = if inserted {
+            DriveState::DiscChanged
+        } else {
+            DriveState::CoverOpened
+        };
+        self.partition_open = false;
+        self.drive.pending_error = 0;
+        self.drive.cover_irq_pending = true;
     }
 
     /// Older checkpoints kept the request address in the held list.
@@ -611,6 +739,40 @@ impl Ios {
         // Complete both requests in one poll, with the held hook reply first.
         hook.release = Some(req);
         None
+    }
+
+    fn stm_request_shutdown(&mut self, mem: &Mem, req: u32, input: Buf, output: Buf) -> i32 {
+        let (Some(_), Some(output_ram), Some(header)) = (
+            mem.ram(input.0, 32),
+            mem.ram(output.0, 32),
+            mem.ram(req, 32),
+        ) else {
+            return IPC_EINVAL;
+        };
+        if input.0 == 0
+            || output.0 == 0
+            || input.1 != 32
+            || output.1 != 32
+            || ram_spans_overlap(output_ram, header)
+        {
+            return IPC_EINVAL;
+        }
+        if self.stm_shutdown == StmShutdown::Running {
+            self.stm_shutdown = StmShutdown::PendingReply(req);
+        }
+        0
+    }
+
+    /// Called when Hollywood presents an IPC reply to the guest.
+    pub fn ipc_reply_posted(&mut self, request: u32) {
+        if self.stm_shutdown == StmShutdown::PendingReply(request) {
+            self.stm_shutdown = StmShutdown::Stopped;
+        }
+    }
+
+    /// The guest can observe its final STM reply and the console can stop.
+    pub fn shutdown_requested(&self) -> bool {
+        self.stm_shutdown == StmShutdown::Stopped
     }
 
     fn dispatch(&mut self, mem: &mut Mem, req: u32, cmd: u32, fd: i32, arg: [u32; 5]) -> (String, Option<i32>) {
@@ -685,9 +847,20 @@ impl Ios {
                         Some(0)
                     }
                     Handle::StmImmediate if i == 0x3002 => self.stm_release(mem, req),
+                    Handle::StmImmediate if matches!(i, 0x2003 | 0x2004) => {
+                        Some(self.stm_request_shutdown(mem, req, inb, out))
+                    }
                     Handle::StmImmediate => Some(0),
                     Handle::StmEventHook if i == 0x1000 => self.stm_arm(mem, req, out),
                     Handle::StmEventHook => Some(IPC_UNKNOWN),
+                    Handle::Di if i == 0x79 && self.drive.state == DriveState::CoverOpened => {
+                        if di_command(mem, inb).is_none() {
+                            Some(DI_SECURITY_ERROR)
+                        } else {
+                            self.drive.cover_waiters.push(req);
+                            None
+                        }
+                    }
                     Handle::Di => Some(self.di_ioctl(mem, req, i, inb, out)),
                     Handle::Bluetooth => None,
                     _ => Some(IPC_EINVAL),
@@ -860,7 +1033,10 @@ impl Ios {
                     return FS_EFDOPEN;
                 }
                 nand_metadata::Metadata::open(&self.nand)
-                    .and_then(|mut data| data.remove(&p))
+                    .and_then(|mut data| {
+                        data.require_parent_access(&p, self.nand_identity, FILE_WRITE)?;
+                        data.remove(&p)
+                    })
                     .map_or_else(fs_status, |()| 0)
             }
             // Rename: two 64-byte paths.
@@ -885,7 +1061,11 @@ impl Ios {
                     return FS_EFDOPEN;
                 }
                 nand_metadata::Metadata::open(&self.nand)
-                    .and_then(|mut data| data.rename(&a, &b))
+                    .and_then(|mut data| {
+                        data.require_parent_access(&a, self.nand_identity, FILE_WRITE)?;
+                        data.require_parent_access(&b, self.nand_identity, FILE_WRITE)?;
+                        data.rename(&a, &b)
+                    })
                     .map_or_else(fs_status, |()| 0)
             }
             // Shutdown notification. Staged file data is committed on close.
@@ -901,7 +1081,8 @@ impl Ios {
         let Some(record) = mem.ram(input.0, FS_ATTR_SIZE) else {
             return FS_EINVAL;
         };
-        let attributes = nand_metadata::Attributes::from_ipc(record, true);
+        let attributes =
+            nand_metadata::Attributes::from_ipc(record, true).with_identity(self.nand_identity);
         let Some(path) = self.nand_mutation_path(mem, input.0 + 6) else {
             return FS_EINVAL;
         };
@@ -913,7 +1094,10 @@ impl Ios {
             return FS_ENAMELEN;
         }
         nand_metadata::Metadata::open(&self.nand)
-            .and_then(|mut data| data.create(&path, attributes, directory))
+            .and_then(|mut data| {
+                data.require_parent_access(&path, self.nand_identity, FILE_WRITE)?;
+                data.create(&path, attributes, directory)
+            })
             .map_or_else(fs_status, |()| 0)
     }
 
@@ -958,6 +1142,11 @@ impl Ios {
                 Ok(previous) => previous,
                 Err(error) => return fs_status(error),
             };
+            if self.nand_identity.is_some_and(|identity| {
+                identity.uid != previous.owner() || attributes.owner() != previous.owner()
+            }) {
+                return FS_EACCES;
+            }
             if attributes.owner() != previous.owner() {
                 let metadata = match std::fs::metadata(&host) {
                     Ok(metadata) => metadata,
@@ -980,6 +1169,12 @@ impl Ios {
             }
             data.set(&host, attributes).map_or_else(fs_status, |()| 0)
         } else {
+            if host != self.nand {
+                if let Err(error) = data.require_parent_access(&host, self.nand_identity, FILE_READ)
+                {
+                    return fs_status(error);
+                }
+            }
             let mut attrs = [0; FS_ATTR_SIZE];
             attrs[6..6 + path.len()].copy_from_slice(path);
             match data.attributes(&host) {
@@ -1122,7 +1317,18 @@ impl Ios {
         if path.is_file() {
             return FS_EINVAL;
         }
-        let metadata = list.and_then(|_| nand_metadata::Metadata::open(&self.nand).ok());
+        let metadata = if self.nand_identity.is_some() {
+            let index = match nand_metadata::Metadata::open(&self.nand) {
+                Ok(index) => index,
+                Err(error) => return fs_status(error),
+            };
+            if let Err(error) = index.require_access(&path, self.nand_identity, FILE_READ) {
+                return fs_status(error);
+            }
+            Some(index)
+        } else {
+            list.and_then(|_| nand_metadata::Metadata::open(&self.nand).ok())
+        };
         let Ok(entries) = std::fs::read_dir(&path) else {
             return FS_ENOENT;
         };
@@ -1822,7 +2028,7 @@ impl Ios {
                     | 0xDD
                     | 0xE0
                     | 0xE4
-        ) && (inb.1 != 0x20 || inb.0 == 0 || mem.ram(inb.0, 0x20).is_none())
+        ) && di_command(mem, inb).is_none()
         {
             return DI_SECURITY_ERROR;
         }
@@ -1921,17 +2127,22 @@ impl Ios {
                 put(mem, out, &buf);
                 DI_OK
             }
-            // A mounted extracted disc has a closed cover.
+            // An open cover holds the request in dispatch until reinsertion.
             0x79 => DI_COVER_CLOSED,
             0x7A => {
-                let cover = u32::from(self.drive.cover_irq_enabled) << 1;
+                let cover = u32::from(self.drive.state == DriveState::CoverOpened)
+                    | (u32::from(self.drive.cover_irq_enabled) << 1)
+                    | (u32::from(self.drive.cover_irq_pending) << 2);
                 di_write(mem, req, out, &cover.to_be_bytes(), DI_SECURITY_ERROR)
             }
             0x85 | 0x89 => {
                 self.drive.cover_irq_enabled = i == 0x89;
                 DI_OK
             }
-            0x86 => DI_OK, // The mounted cover has no pending change interrupt.
+            0x86 => {
+                self.drive.cover_irq_pending = false;
+                DI_OK
+            }
             // GetLength and GetImmBuf.
             0x83 => di_write(
                 mem,
@@ -1973,6 +2184,10 @@ impl Ios {
                     return DI_BAD_ARGUMENT;
                 }
                 self.drive.begin_transfer(di::BCA_SIZE as u32);
+                if self.drive.state == DriveState::CoverOpened {
+                    self.drive.pending_error = DI_MEDIUM_NOT_PRESENT;
+                    return DI_ERROR;
+                }
                 let Some(bca) = self.disc.bca() else {
                     self.drive.pending_error = DI_UNRECOVERED_READ;
                     return DI_ERROR;
@@ -1992,10 +2207,7 @@ impl Ios {
                 }
             }
             0xE0 => {
-                let status = match self.drive.state {
-                    DriveState::ReadyNoReads => 0,
-                    state => state as u32,
-                };
+                let status = self.drive.state.status_byte();
                 let error = (status << 24) | self.drive.pending_error;
                 let result = di_write(mem, req, out, &error.to_be_bytes(), DI_BAD_ARGUMENT);
                 if result == DI_OK {
@@ -2028,31 +2240,42 @@ impl Ios {
                 }
             }
             0xE3 => {
-                let Some(input) = mem.ram(inb.0, 0x20).filter(|_| inb.1 == 0x20 && inb.0 != 0)
-                else {
+                let Some(input) = di_command(mem, inb) else {
                     return DI_SECURITY_ERROR;
                 };
-                if input[7] & 1 != 0 && input[11] & 1 == 0 {
-                    // Physical eject is outside the mounted extraction model.
-                    return DI_OK;
-                }
-                let result = di_write(
-                    mem,
-                    req,
-                    out,
-                    &self.drive.immediate.to_be_bytes(),
-                    DI_BAD_ARGUMENT,
-                );
+                let eject = input[7] & 1 != 0 && input[11] & 1 == 0;
+                let result = if eject && out.0 == 0 && out.1 == 0 {
+                    DI_OK
+                } else {
+                    di_write(
+                        mem,
+                        req,
+                        out,
+                        &self.drive.immediate.to_be_bytes(),
+                        DI_BAD_ARGUMENT,
+                    )
+                };
                 if result == DI_OK {
                     self.drive.pending_error = 0;
-                    if self.drive.state != DriveState::DiscChanged {
+                    if eject {
+                        self.set_disc_inserted(false);
+                    } else if !matches!(
+                        self.drive.state,
+                        DriveState::DiscChanged | DriveState::CoverOpened
+                    ) {
                         self.drive.state = DriveState::MotorStopped;
                     }
                 }
                 result
             }
-            // GetCoverStatus: disc present.
-            0x88 => di_write(mem, req, out, &2u32.to_be_bytes(), DI_SECURITY_ERROR),
+            0x88 => {
+                let status = if self.drive.state == DriveState::CoverOpened {
+                    1u32
+                } else {
+                    2
+                };
+                di_write(mem, req, out, &status.to_be_bytes(), DI_SECURITY_ERROR)
+            }
             0x95 => {
                 // IOS enables transfer-complete and device-error masks at init.
                 // IOS replies do not raise the separate PPC DI interrupt flags.
@@ -2067,11 +2290,13 @@ impl Ios {
                 self.drive.cover_irq_enabled = false;
                 if i == 0x8A {
                     self.drive.pending_error = 0;
-                    self.drive.state = if rd32(mem, inb.0 + 4) == 0 {
-                        DriveState::DiscChanged
-                    } else {
-                        DriveState::DiscIdNotRead
-                    };
+                    if self.drive.state != DriveState::CoverOpened {
+                        self.drive.state = if rd32(mem, inb.0 + 4) == 0 {
+                            DriveState::DiscChanged
+                        } else {
+                            DriveState::DiscIdNotRead
+                        };
+                    }
                 }
                 DI_OK
             }
@@ -2142,6 +2367,20 @@ impl Ios {
         Some(length as i32)
     }
 
+    fn di_check_certificate_chain(&self, mem: &Mem, cert: Buf) -> Result<(), i32> {
+        if cert.1 == 0 {
+            return Ok(());
+        }
+        let supplied = mem
+            .ram(cert.0, cert.1 as usize)
+            .filter(|_| cert.0 != 0)
+            .ok_or(DI_BAD_ARGUMENT)?;
+        if self.disc_cert_chain.as_deref() != Some(supplied) {
+            return Err(DI_SECURITY_ERROR);
+        }
+        Ok(())
+    }
+
     fn di_ioctlv(&mut self, mem: &mut Mem, req: u32, arg: [u32; 5]) -> i32 {
         let counts = match arg[0] {
             0x8B => (3, 2),
@@ -2151,15 +2390,16 @@ impl Ios {
         if (arg[1], arg[2]) != counts {
             return DI_BAD_ARGUMENT;
         }
-        let Some([command, ticket, input_tmd, output_tmd_or_cert, es]) = ioctl_vectors(mem, arg[3])
+        let Some([command, ticket, input_metadata, output_tmd_or_cert, es]) =
+            ioctl_vectors(mem, arg[3])
         else {
             return DI_BAD_ARGUMENT;
         };
-        let Some(command) = mem.ram(command.0, 0x20).filter(|_| command.1 == 0x20) else {
+        let Some(command) = di_command(mem, command) else {
             return DI_BAD_ARGUMENT;
         };
         let offset_words = u32::from_be_bytes(command[4..8].try_into().unwrap());
-        if !self.disc.matches_partition(offset_words) {
+        if self.drive.state == DriveState::CoverOpened || !self.disc.matches_partition(offset_words) {
             return DI_SECURITY_ERROR;
         }
         let Ok(es_out) = di_output(mem, req, es, 4, DI_BAD_ARGUMENT) else {
@@ -2168,17 +2408,16 @@ impl Ios {
         if arg[0] == 0x94 {
             // The port mounts one extracted partition. Accept the cached view
             // and TMD for that partition without replacing its metadata.
-            let cert = output_tmd_or_cert;
             let (Some(view), Some(tmd)) = (
                 mem.ram(ticket.0, ticket.1 as usize)
-                    .filter(|_| ticket.1 as usize == TICKET_VIEW_SIZE),
-                mem.ram(input_tmd.0, input_tmd.1 as usize)
-                    .filter(|tmd| !tmd.is_empty()),
+                    .filter(|_| ticket.0 != 0 && ticket.1 as usize == TICKET_VIEW_SIZE),
+                mem.ram(input_metadata.0, input_metadata.1 as usize)
+                    .filter(|tmd| input_metadata.0 != 0 && !tmd.is_empty()),
             ) else {
                 return DI_BAD_ARGUMENT;
             };
-            if cert.1 != 0 && mem.ram(cert.0, cert.1 as usize).is_none() {
-                return DI_BAD_ARGUMENT;
+            if let Err(status) = self.di_check_certificate_chain(mem, output_tmd_or_cert) {
+                return status;
             }
             if self.disc_ticket_view.as_ref().map(|view| view.as_slice()) != Some(view)
                 || self.active_disc_tmd() != Some(tmd)
@@ -2186,6 +2425,20 @@ impl Ios {
                 return DI_SECURITY_ERROR;
             }
         } else {
+            if ticket.0 != 0 || ticket.1 != 0 {
+                let Some(supplied) = mem
+                    .ram(ticket.0, TICKET_SIZE)
+                    .filter(|_| ticket.0 != 0 && ticket.1 as usize == TICKET_SIZE)
+                else {
+                    return DI_BAD_ARGUMENT;
+                };
+                if self.disc_ticket.as_ref().map(|ticket| ticket.as_slice()) != Some(supplied) {
+                    return DI_SECURITY_ERROR;
+                }
+            }
+            if let Err(status) = self.di_check_certificate_chain(mem, input_metadata) {
+                return status;
+            }
             // OpenPartition returns the extracted partition's TMD.
             let tmd = output_tmd_or_cert;
             let Ok(tmd_out) = di_output(mem, req, tmd, self.tmd.len(), DI_BAD_ARGUMENT) else {
@@ -2358,7 +2611,14 @@ use guest_mem::snap::{Snap, Snapshot};
 impl Snapshot for Ios {
     fn snap(&mut self, s: &mut Snap) {
         // Earlier formats encoded only the partition state.
-        let mut tag = if self.es_contents.iter().any(Option::is_some) {
+        let mut tag = if self.drive.state == DriveState::CoverOpened
+            || self.drive.cover_irq_pending
+            || !self.drive.cover_waiters.is_empty()
+        {
+            *b"IOS8"
+        } else if self.stm_shutdown != StmShutdown::Running {
+            *b"IOS7"
+        } else if self.es_contents.iter().any(Option::is_some) {
             *b"IOS6"
         } else if self.drive.state != DriveState::Ready {
             *b"IOS5"
@@ -2372,7 +2632,10 @@ impl Snapshot for Ios {
             *b"IOS2"
         };
         s.bytes(&mut tag);
-        if matches!(&tag, b"IOS3" | b"IOS4" | b"IOS5" | b"IOS6") {
+        if matches!(
+            &tag,
+            b"IOS3" | b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8"
+        ) {
             guest_mem::snap!(s;
                 self.partition_open, self.drive.last_length, self.drive.immediate,
                 self.drive.pending_error, self.drive.cover_irq_enabled
@@ -2385,15 +2648,26 @@ impl Snapshot for Ios {
                 _ => s.fail(),
             }
         }
-        if matches!(&tag, b"IOS5" | b"IOS6") {
+        if matches!(&tag, b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8") {
             self.drive.state.snap(s);
         } else if s.loading() {
             self.drive.state = DriveState::Ready;
         }
-        if matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6") {
+        if &tag == b"IOS8" {
+            guest_mem::snap!(s; self.drive.cover_irq_pending, self.drive.cover_waiters);
+        } else if s.loading() {
+            self.drive.cover_irq_pending = false;
+            self.drive.cover_waiters.clear();
+        }
+        if matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8") {
             self.stm_hook.snap(s);
         } else if s.loading() {
             self.stm_hook = None;
+        }
+        if matches!(&tag, b"IOS7" | b"IOS8") {
+            self.stm_shutdown.snap(s);
+        } else if s.loading() {
+            self.stm_shutdown = StmShutdown::Running;
         }
         let n = s.len(self.fds.len(), 1 << 16);
         if s.loading() {
@@ -2460,11 +2734,15 @@ impl Snapshot for Ios {
         }
         guest_mem::snap!(s; self.held, self.bt);
         if s.loading() {
-            self.restore_legacy_stm_hook = !matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6")
-                && self.held.iter().any(|(description, _)| description.starts_with("stm/eventhook#"));
+            self.restore_legacy_stm_hook =
+                !matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8")
+                    && self
+                        .held
+                        .iter()
+                        .any(|(description, _)| description.starts_with("stm/eventhook#"));
             self.es_contents.fill_with(|| None);
         }
-        if &tag == b"IOS6" {
+        if matches!(&tag, b"IOS6" | b"IOS7" | b"IOS8") {
             self.snap_es_contents(s);
         }
     }
@@ -2563,6 +2841,103 @@ mod tests {
         assert!(ios.execute(mem, req));
         assert_eq!(mem.read_u32(req).unwrap(), CMD_REPLY);
         mem.read_u32(req + 4).unwrap() as i32
+    }
+
+    fn write_test_disc_identity(disc: &Path, title: u64, group: u16) {
+        let mut tmd = [0; TMD_HEADER_SIZE];
+        tmd[..4].copy_from_slice(&0x0001_0001u32.to_be_bytes());
+        tmd[0x18c..0x194].copy_from_slice(&title.to_be_bytes());
+        tmd[0x198..0x19a].copy_from_slice(&group.to_be_bytes());
+        fs::write(disc.join("tmd.bin"), tmd).unwrap();
+    }
+
+    #[test]
+    fn imported_nand_assigns_stable_title_uids() {
+        const TITLE: u64 = 0x0001_0000_5445_5354;
+        const GROUP: u16 = 0x4242;
+        let fixture = Fixture::new();
+        let disc = fixture.disc();
+        write_test_disc_identity(&disc, TITLE, GROUP);
+        let nand = fixture.0.join("nand");
+        fs::create_dir_all(nand.join("sys")).unwrap();
+        let uid_path = nand.join("sys/uid.sys");
+        let mut uid_sys = Vec::new();
+        uid_sys.extend_from_slice(&0x0001_0000_5445_5355u64.to_be_bytes());
+        uid_sys.extend_from_slice(&0x103du32.to_be_bytes());
+        uid_sys.extend_from_slice(&0x0000_0001_0000_0002u64.to_be_bytes());
+        uid_sys.extend_from_slice(&0x1000u32.to_be_bytes());
+        fs::write(&uid_path, &uid_sys).unwrap();
+
+        uid_sys.extend_from_slice(&TITLE.to_be_bytes());
+        uid_sys.extend_from_slice(&0x103eu32.to_be_bytes());
+        for _ in 0..2 {
+            let ios = Ios::new(&disc, nand.clone(), TITLE).unwrap();
+            assert_eq!(
+                ios.nand_identity.map(|id| (id.uid, id.gid)),
+                Some((0x103e, GROUP))
+            );
+            assert_eq!(fs::read(&uid_path).unwrap(), uid_sys);
+        }
+
+        let mut partial = uid_sys.clone();
+        partial.push(0xa5);
+        let mut exhausted = 0x0000_0001_0000_0002u64.to_be_bytes().to_vec();
+        exhausted.extend_from_slice(&u32::MAX.to_be_bytes());
+        for invalid in [partial, exhausted] {
+            fs::write(&uid_path, &invalid).unwrap();
+            let ios = Ios::new(&disc, nand.clone(), TITLE).unwrap();
+            assert!(ios.nand_identity.is_none());
+            assert_eq!(fs::read(&uid_path).unwrap(), invalid);
+        }
+    }
+
+    #[test]
+    fn imported_nand_serializes_simultaneous_title_uid_assignments() {
+        const FIRST: u64 = 0x0001_0000_5445_5354;
+        const SECOND: u64 = 0x0001_0000_5445_5355;
+        const SYSTEM_MENU: u64 = 0x0000_0001_0000_0002;
+        let fixture = Fixture::new();
+        let other = Fixture::new();
+        let first_disc = fixture.disc();
+        let second_disc = other.disc();
+        write_test_disc_identity(&first_disc, FIRST, 1);
+        write_test_disc_identity(&second_disc, SECOND, 2);
+        let nand = fixture.0.join("nand");
+        fs::create_dir_all(nand.join("sys")).unwrap();
+        let uid_path = nand.join("sys/uid.sys");
+        fs::write(&uid_path, []).unwrap();
+
+        let barrier = std::sync::Barrier::new(2);
+        let mount = |disc: &Path, title, group| {
+            barrier.wait();
+            let identity = Ios::new(disc, nand.clone(), title)
+                .unwrap()
+                .nand_identity
+                .unwrap();
+            assert_eq!(identity.gid, group);
+            identity.uid
+        };
+        let (first_uid, second_uid) = std::thread::scope(|scope| {
+            let first = scope.spawn(|| mount(&first_disc, FIRST, 1));
+            let second = scope.spawn(|| mount(&second_disc, SECOND, 2));
+            (first.join().unwrap(), second.join().unwrap())
+        });
+
+        let mut assigned = [first_uid, second_uid];
+        assigned.sort();
+        assert_eq!(assigned, [0x1001, 0x1002]);
+        let saved = fs::read(&uid_path).unwrap();
+        assert_eq!(saved.len(), 36);
+        assert_eq!(saved[..8], SYSTEM_MENU.to_be_bytes());
+        assert_eq!(saved[8..12], 0x1000u32.to_be_bytes());
+        for (disc, title, uid) in [
+            (first_disc, FIRST, first_uid),
+            (second_disc, SECOND, second_uid),
+        ] {
+            let ios = Ios::new(&disc, nand.clone(), title).unwrap();
+            assert_eq!(ios.nand_identity.map(|id| id.uid), Some(uid));
+            assert_eq!(fs::read(&uid_path).unwrap(), saved);
+        }
     }
 
     #[test]
@@ -3979,6 +4354,128 @@ mod tests {
         assert_eq!(mem.ram(TMD + 0x24, 4).unwrap(), &[0x7e; 4]);
         assert_eq!(mem.read_u32(ES), Ok(0));
         assert_eq!(mem.ram(ES + 4, 4).unwrap(), &[0x7e; 4]);
+    }
+
+    #[test]
+    fn disc_open_partition_checks_supplied_ticket_and_certificate_chain() {
+        const COMMAND: u32 = 0x3000;
+        const VECTORS: u32 = 0x3100;
+        const TICKET: u32 = 0x4000;
+        const CERT: u32 = 0x5000;
+        const TMD: u32 = 0x6000;
+        const ES: u32 = 0x7000;
+        const TITLE: u64 = 0x0001_0000_5445_5354;
+        let fixture = Fixture::new();
+        let disc = fixture.disc();
+        let mut ticket = [0; TICKET_SIZE];
+        ticket[..4].copy_from_slice(&0x0001_0001u32.to_be_bytes());
+        ticket[0x1dc..0x1e4].copy_from_slice(&TITLE.to_be_bytes());
+        let view = ticket_view(&ticket).unwrap();
+        fs::write(disc.join("ticket.bin"), ticket).unwrap();
+        let cert = [0x69; 32];
+        fs::write(disc.join("cert.bin"), cert).unwrap();
+        let mut tmd = [0; TMD_HEADER_SIZE];
+        tmd[..4].copy_from_slice(&0x0001_0001u32.to_be_bytes());
+        tmd[0x18c..0x194].copy_from_slice(&TITLE.to_be_bytes());
+        fs::write(disc.join("tmd.bin"), tmd).unwrap();
+        let mut ios = Ios::new(&disc, fixture.0.join("nand"), TITLE).unwrap();
+        let mut mem = Mem::new(Box::new(NullMmio));
+        put(&mut mem, Buf(0x2000, 8), b"/dev/di\0");
+        let fd = request(&mut ios, &mut mem, CMD_OPEN, 0, &[0x2000, 0]);
+        let vectors = |mem: &mut Mem, desc: [(u32, u32); 5]| {
+            for (i, (address, size)) in desc.into_iter().enumerate() {
+                mem.write_u32(VECTORS + i as u32 * 8, address).unwrap();
+                mem.write_u32(VECTORS + i as u32 * 8 + 4, size).unwrap();
+            }
+        };
+        let close = [0x8c, COMMAND, 0x20, 0, 0];
+        assert_eq!(request(&mut ios, &mut mem, CMD_IOCTL, fd, &close), DI_OK);
+        mem.write_u32(COMMAND, 0x8b00_0000).unwrap();
+        mem.ram_mut(TICKET, TICKET_SIZE)
+            .unwrap()
+            .copy_from_slice(&ticket);
+        mem.ram_mut(CERT, cert.len())
+            .unwrap()
+            .copy_from_slice(&cert);
+        mem.ram_mut(TMD, tmd.len()).unwrap().fill(0x7e);
+        mem.ram_mut(ES, 0x20).unwrap().fill(0x7e);
+        vectors(
+            &mut mem,
+            [
+                (COMMAND, 0x20),
+                (TICKET, TICKET_SIZE as u32),
+                (CERT, cert.len() as u32),
+                (TMD, tmd.len() as u32),
+                (ES, 0x20),
+            ],
+        );
+        let open = [0x8b, 3, 2, VECTORS];
+        for (offset, bad, original) in [
+            (8, 0, TICKET),
+            (12, TICKET_SIZE as u32 - 1, TICKET_SIZE as u32),
+            (16, 0x817f_fff8, CERT),
+        ] {
+            mem.write_u32(VECTORS + offset, bad).unwrap();
+            assert_eq!(
+                request(&mut ios, &mut mem, CMD_IOCTLV, fd, &open),
+                DI_BAD_ARGUMENT
+            );
+            mem.write_u32(VECTORS + offset, original).unwrap();
+        }
+        // The ticket signature lies outside the ticket view.
+        mem.write_u8(TICKET + 0x10, 1).unwrap();
+        assert_eq!(
+            ticket_view(mem.ram(TICKET, TICKET_SIZE).unwrap()),
+            Some(view)
+        );
+        assert_eq!(
+            request(&mut ios, &mut mem, CMD_IOCTLV, fd, &open),
+            DI_SECURITY_ERROR
+        );
+        mem.write_u8(TICKET + 0x10, 0).unwrap();
+        mem.write_u8(CERT + 1, 0xff).unwrap();
+        assert_eq!(
+            request(&mut ios, &mut mem, CMD_IOCTLV, fd, &open),
+            DI_SECURITY_ERROR
+        );
+        assert!(!ios.partition_open);
+        assert_eq!(mem.ram(TMD, tmd.len()).unwrap(), &[0x7e; TMD_HEADER_SIZE]);
+        assert_eq!(mem.ram(ES, 0x20).unwrap(), &[0x7e; 0x20]);
+        mem.write_u8(CERT + 1, cert[1]).unwrap();
+        mem.write_u32(VECTORS + 16, CERT | 0xc000_0000).unwrap();
+        assert_eq!(request(&mut ios, &mut mem, CMD_IOCTLV, fd, &open), DI_OK);
+        assert!(ios.partition_open);
+        assert_eq!(mem.ram(TMD, tmd.len()).unwrap(), &tmd);
+        assert_eq!(mem.read_u32(ES), Ok(0));
+
+        assert_eq!(request(&mut ios, &mut mem, CMD_IOCTL, fd, &close), DI_OK);
+        mem.write_u32(COMMAND, 0x9400_0000).unwrap();
+        mem.ram_mut(TICKET, view.len())
+            .unwrap()
+            .copy_from_slice(&view);
+        mem.ram_mut(ES, 0x20).unwrap().fill(0x7e);
+        vectors(
+            &mut mem,
+            [
+                (COMMAND, 0x20),
+                (TICKET, view.len() as u32),
+                (TMD, tmd.len() as u32),
+                (CERT, cert.len() as u32),
+                (ES, 0x20),
+            ],
+        );
+        let reopen = [0x94, 4, 1, VECTORS];
+        mem.write_u8(CERT + 1, 0xff).unwrap();
+        assert_eq!(
+            request(&mut ios, &mut mem, CMD_IOCTLV, fd, &reopen),
+            DI_SECURITY_ERROR
+        );
+        assert!(!ios.partition_open);
+        assert_eq!(mem.ram(ES, 0x20).unwrap(), &[0x7e; 0x20]);
+        mem.write_u8(CERT + 1, cert[1]).unwrap();
+        assert_eq!(request(&mut ios, &mut mem, CMD_IOCTLV, fd, &reopen), DI_OK);
+        assert!(ios.partition_open);
+        assert_eq!(mem.read_u32(ES), Ok(0));
     }
 
     #[test]

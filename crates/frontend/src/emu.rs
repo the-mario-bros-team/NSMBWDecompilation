@@ -281,7 +281,8 @@ pub struct Totals {
 type MenuShare = (Arc<AtomicBool>, Arc<AtomicBool>, Arc<std::sync::Mutex<Option<crate::click::SaveSelect>>>);
 
 pub struct Emu {
-    pub frames: Receiver<Result<GameFrame, String>>,
+    /// `Ok(None)` signals an orderly guest shutdown.
+    pub frames: Receiver<Result<Option<GameFrame>, String>>,
     pub to_emu: Sender<ToEmu>,
     /// Set when a game menu's Settings button was picked and the menu has
     /// gone: the Settings window should open.
@@ -605,7 +606,7 @@ fn print_profile(samples: &std::collections::HashMap<u32, u64>) {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, String>>, to_emu: Receiver<ToEmu>, stop: Arc<AtomicBool>, menus: MenuShare, player: Arc<AtomicU64>) -> Totals {
+fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFrame>, String>>, to_emu: Receiver<ToEmu>, stop: Arc<AtomicBool>, menus: MenuShare, player: Arc<AtomicU64>) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
     let EmuOptions { unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
@@ -1014,16 +1015,22 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
             sys.hw.borrow_mut().begin_gx_trace_field(index, sys.cpu.cycles);
         }
         let r = run_field(&mut sys);
+        let shut_down = sys.shutdown_requested();
         let trace_result = if let Some(trace) = trace_field {
             sys.hw
                 .borrow_mut()
-                .finish_gx_trace_field(sys.cpu.cycles, r.is_ok())
+                .finish_gx_trace_field(sys.cpu.cycles, r.is_ok() && !shut_down)
                 .map_err(|e| format!("--gx-trace {}: {e}", trace.path.display()))
         } else {
             Ok(())
         };
         if let Err(e) = r.and(trace_result) {
             let _ = frames.send(Err(e));
+            break;
+        }
+        if shut_down {
+            say!("Wii shut down");
+            let _ = frames.send(Ok(None));
             break;
         }
         // Bulk writes the GX thread watches (`gx::texture::CHUNKED`) count
@@ -1222,7 +1229,7 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
             inputs,
             practice: practice.stats,
         };
-        if frames.send(Ok(frame)).is_err() {
+        if frames.send(Ok(Some(frame))).is_err() {
             break;
         }
         index += 1;
@@ -1385,7 +1392,7 @@ pub fn run_headless(
     // Ends when the game thread stops and drops its sender.
     for f in emu.frames.iter() {
         match f {
-            Ok(f) => {
+            Ok(Some(f)) => {
                 fields += 1;
                 if let Some(efb) = &mut efb {
                     match efb.draw_field(f.index, f.xfb, &f.out) {
@@ -1419,6 +1426,7 @@ pub fn run_headless(
                 }
                 let _ = emu.to_emu.send(ToEmu::Recycle(Box::new(f.out)));
             }
+            Ok(None) => break,
             Err(e) => {
                 error = Some(e);
                 break;

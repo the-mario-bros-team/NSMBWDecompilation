@@ -24,7 +24,10 @@ use crate::brres::{
     OpaqueDrawPlan, OpaqueMaterial, OpaquePose,
 };
 use crate::host_draw::{DisplayListSequence, HostInsertError};
-use crate::host_rlyt::{self, AnimationFrame, LoadedPictureLayout, PictureLayout};
+use crate::host_rlyt::{
+    self, AnimationFrame, LoadedPictureLayout, LoadedPicturePattern, PictureAnimation,
+    PictureFrame, PictureLayout,
+};
 use crate::u8_archive;
 use crate::vertex::{Cp, Layout};
 use crate::{
@@ -1011,6 +1014,39 @@ impl GpuPort {
         .map_err(HostPortError::Layout)
     }
 
+    /// Resolves a named layout and pattern clip from the same archive.
+    /// All replacement images are checked before reserving their shared lease.
+    pub fn load_rlyt_pattern_layout(
+        &mut self,
+        archive: &u8_archive::Archive<'_>,
+        layout_path: &[u8],
+        animation_path: &[u8],
+        resource_root: &[u8],
+        raster: Raster,
+    ) -> Result<LoadedPicturePattern, HostPortError> {
+        self.host_work_ready()?;
+        let (layout, recipe) = PictureLayout::prepare_from_u8(archive, layout_path, resource_root)
+            .map_err(HostPortError::Layout)?;
+        let animation =
+            PictureAnimation::from_u8(archive, animation_path).map_err(HostPortError::Layout)?;
+        let pattern = recipe
+            .prepare_pattern(&layout, &animation, archive, resource_root)
+            .map_err(HostPortError::Layout)?;
+        match self {
+            Self::Inline(gpu) => {
+                recipe.upload_pattern_layout(gpu, raster, layout, animation, pattern)
+            }
+            Self::Thread(thread) => {
+                let recipe = recipe.into_owned();
+                let pattern = pattern.into_owned();
+                thread.host(move |gpu| {
+                    recipe.upload_pattern_layout(gpu, raster, layout, animation, pattern)
+                })
+            }
+        }
+        .map_err(HostPortError::Layout)
+    }
+
     /// Inserts a layout loaded on this port at a complete FIFO command boundary.
     /// Earlier copies keep their order and later copies include the picture.
     /// Returns false when the layout contributes no draws.
@@ -1035,7 +1071,43 @@ impl GpuPort {
         scissor: Rect,
         depth: f32,
     ) -> Result<bool, HostPortError> {
-        self.submit_picture(layout, pixels, scissor, depth, None, Some(frame))
+        self.submit_picture(
+            layout,
+            pixels,
+            scissor,
+            depth,
+            None,
+            Some(PictureFrame {
+                sample: frame,
+                pattern: None,
+            }),
+        )
+    }
+
+    /// Samples a bound texture pattern at an absolute frame and inserts the
+    /// layout at a complete FIFO boundary. The material's sampler is retained.
+    pub fn submit_rlyt_pattern_layout(
+        &mut self,
+        loaded: &LoadedPicturePattern,
+        frame: f32,
+        pixels: Rect,
+        scissor: Rect,
+        depth: f32,
+    ) -> Result<bool, HostPortError> {
+        self.submit_picture(
+            &loaded.layout,
+            pixels,
+            scissor,
+            depth,
+            None,
+            Some(PictureFrame {
+                sample: AnimationFrame {
+                    animation: &loaded.animation,
+                    frame,
+                },
+                pattern: Some(&loaded.pattern),
+            }),
+        )
     }
 
     /// Replaces one VAT0 triangle list of six literal XYZ f32 / RGBA8 vertices,
@@ -1064,7 +1136,7 @@ impl GpuPort {
         scissor: Rect,
         depth: f32,
         fifo: Option<&[u8]>,
-        animation: Option<AnimationFrame<'_>>,
+        animation: Option<PictureFrame<'_>>,
     ) -> Result<bool, HostPortError> {
         self.host_work_ready()?;
         let pending = match self {

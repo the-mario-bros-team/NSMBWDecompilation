@@ -9792,6 +9792,15 @@ fn live_rlyt_layout_matches_fifo_before_and_after_xfb_copy() {
 
 #[test]
 fn authored_brlan_panes_match_fifo_and_xfb() {
+    check_authored_brlan_panes(false);
+}
+
+#[test]
+fn authored_brlan_pane_rotation_and_scale_match_fifo_and_xfb() {
+    check_authored_brlan_panes(true);
+}
+
+fn check_authored_brlan_panes(srt: bool) {
     use gx::host_rlyt::{AnimationFrame, Error, PictureAnimation};
     use gx::thread::{GpuPort, HostPortError};
     use gx::u8_archive::Archive;
@@ -9854,14 +9863,14 @@ fn authored_brlan_panes_match_fifo_and_xfb() {
         .bp(0xc0, 0x8_f8af)
         .bp(0xc1, 0x8_f2f0)
         .bp(0x41, 0xf4a9);
-    let draw_quad = |stream: &mut Stream, x: f32, y: f32| {
+    let rectangle = |x: f32, y: f32| [[x, y], [x + 24.0, y], [x + 24.0, y + 16.0], [x, y + 16.0]];
+    let draw_quad = |stream: &mut Stream, positions: [[f32; 2]; 4]| {
         stream.0.extend([0x80, 0, 4]);
-        for (x, y, s, t) in [
-            (x, y, 0.0, 0.0),
-            (x + 24.0, y, 1.0, 0.0),
-            (x + 24.0, y + 16.0, 1.0, 1.0),
-            (x, y + 16.0, 0.0, 1.0),
-        ] {
+        for ([x, y], [s, t]) in
+            positions
+                .into_iter()
+                .zip([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])
+        {
             for value in [x, y, DEPTH] {
                 stream.0.extend(value.to_be_bytes());
             }
@@ -9871,23 +9880,57 @@ fn authored_brlan_panes_match_fifo_and_xfb() {
             }
         }
     };
-    // Hermite X from 6 to 22 over four frames, with initial slope 8 and
-    // terminal slope zero, is 18 at frame 2. The parent doubles child X.
-    // Visibility is stepped off at 3 and on at 6, with NW4R's near-key rule.
-    let cases = [
-        (-1.0, Some(52.0)),
-        (2.0, Some(76.0)),
-        (2.9995, None),
-        (8.0, Some(84.0)),
-    ];
+    let cases = if srt {
+        // Independently expanded T * Rz * S, then parent X scale and translation.
+        // At frame 2 the keyed scales are (-1, 1.5), and the 45-degree
+        // SDK lookup gives 0.707107 for both sine and cosine.
+        vec![
+            (
+                -1.0,
+                Some([[80.0, 52.0], [68.0, 52.0], [68.0, 72.0], [80.0, 72.0]]),
+                [[77, 55], [70, 56], [77, 68]],
+            ),
+            (
+                2.0,
+                Some([
+                    [80.0, 52.0],
+                    [63.029434, 60.485283],
+                    [96.970566, 77.45586],
+                    [113.94113, 68.970566],
+                ]),
+                [[82, 56], [74, 61], [102, 66]],
+            ),
+            (
+                8.0,
+                Some([[80.0, 52.0], [80.0, 70.0], [136.0, 70.0], [136.0, 52.0]]),
+                [[87, 54], [89, 65], [116, 54]],
+            ),
+        ]
+    } else {
+        // Hermite X from 6 to 22 over four frames, with initial slope 8,
+        // is 18 at frame 2. Visibility steps off at 3 and back on at 6.
+        let translated = |frame, x, x_pixel: usize| {
+            (
+                frame,
+                Some(rectangle(x, 48.0)),
+                [[x_pixel + 2, 50], [x_pixel + 18, 50], [x_pixel + 2, 61]],
+            )
+        };
+        vec![
+            translated(-1.0, 52.0, 52),
+            translated(2.0, 76.0, 76),
+            (2.9995, None, [[0; 2]; 3]),
+            translated(8.0, 84.0, 84),
+        ]
+    };
     let expected: Vec<_> = cases
         .iter()
-        .map(|&(_, child_x)| {
+        .map(|&(_, child, pins)| {
             let mut triangles = Stream(Vec::new());
-            if let Some(x) = child_x {
-                draw_quad(&mut triangles, x, 48.0);
+            if let Some(positions) = child {
+                draw_quad(&mut triangles, positions);
             }
-            draw_quad(&mut triangles, 100.0, 68.0);
+            draw_quad(&mut triangles, rectangle(100.0, 68.0));
             for stream in [&prefix, &texture_setup, &triangles, &copy] {
                 fifo.gpu.feed(&stream.0, &fifo.mem, &mut Vec::new());
             }
@@ -9895,11 +9938,14 @@ fn authored_brlan_panes_match_fifo_and_xfb() {
             let (efb, xfb) = snapshot(&mut fifo, &out);
             assert_eq!(px(&efb, 102, 70), [255, 0, 0, 255]);
             assert_eq!(efb.depth[70 * 640 + 102], 0x60_0000);
-            if let Some(x) = child_x.map(|x| x as usize) {
-                assert_eq!(px(&efb, x + 2, 50), [255, 0, 0, 255]);
-                assert_eq!(px(&efb, x + 18, 50), [0, 0, 255, 255]);
-                assert_eq!(px(&efb, x + 2, 61), [0, 255, 0, 255]);
-                assert_eq!(efb.depth[50 * 640 + x + 2], 0x60_0000);
+            if child.is_some() {
+                for ([x, y], color) in
+                    pins.into_iter()
+                        .zip([[255, 0, 0, 255], [0, 0, 255, 255], [0, 255, 0, 255]])
+                {
+                    assert_eq!(px(&efb, x, y), color, "FIFO texture at ({x}, {y})");
+                    assert_eq!(efb.depth[y * 640 + x], 0x60_0000);
+                }
             } else {
                 assert_eq!(px(&efb, 78, 50), [24, 48, 72, 255]);
                 assert_eq!(efb.depth[50 * 640 + 78], 0xe0_0000);
@@ -9908,9 +9954,13 @@ fn authored_brlan_panes_match_fifo_and_xfb() {
         })
         .collect();
 
-    let bytes = brlan_picture_archive(&texels, false);
+    let bytes = brlan_picture_archive(&texels, false, srt);
     let archive = Archive::parse(&bytes).unwrap();
-    let clip = brlan_fixture();
+    let clip = if srt {
+        brlan_srt_fixture()
+    } else {
+        brlan_fixture()
+    };
     let clip_bytes = window_fixture_archive(&[("slide.brlan", clip.clone())]);
     let clip_archive = Archive::parse(&clip_bytes).unwrap();
     let animation = PictureAnimation::from_u8(&clip_archive, b"slide.brlan").unwrap();
@@ -9919,7 +9969,7 @@ fn authored_brlan_panes_match_fifo_and_xfb() {
         PictureAnimation::from_u8(&clip_archive, b"slide"),
         Err(Error::MissingArchiveAnimation)
     ));
-    let ambiguous = brlan_picture_archive(&texels, true);
+    let ambiguous = brlan_picture_archive(&texels, true, srt);
     let ambiguous_archive = Archive::parse(&ambiguous).unwrap();
     let raster = Raster {
         blend: 8,
@@ -9936,7 +9986,7 @@ fn authored_brlan_panes_match_fifo_and_xfb() {
         let layout = gpu
             .load_rlyt_layout(&archive, b"motion.brlyt", b"", raster)
             .unwrap();
-        for ((frame, _), (efb, xfb)) in cases.into_iter().zip(&expected) {
+        for (&(frame, child, _), (efb, xfb)) in cases.iter().zip(&expected) {
             gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
             assert_eq!(
                 gpu.submit_animated_rlyt_layout(
@@ -9955,6 +10005,13 @@ fn authored_brlan_panes_match_fifo_and_xfb() {
             let out = gpu.take_output();
             assert_eq!(out.new_textures.len(), usize::from(frame == -1.0));
             assert!(out.evicted.is_empty());
+            if srt {
+                for (vertex, [x, y]) in out.vertices[4..8].iter().zip(child.unwrap()) {
+                    assert!((vertex.pos[0] - (x / 320.0 - 1.0)).abs() < 1.0e-7);
+                    assert!((vertex.pos[1] - (y / 264.0 - 1.0)).abs() < 1.0e-7);
+                    assert_eq!(vertex.pos[2..], [DEPTH, 1.0]);
+                }
+            }
             let (actual, actual_xfb) = snapshot(&mut host, &out);
             assert!(
                 actual.color == efb.color && actual.depth == efb.depth,
@@ -9979,15 +10036,41 @@ fn authored_brlan_panes_match_fifo_and_xfb() {
         gpu.recycle(uploads);
         gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
 
-        // The final key in a later visibility record cannot leave valid
-        // translation tracks bound or emit any piece of the native picture.
+        // A late malformed key cannot leave earlier tracks bound or
+        // emit any piece of the native picture.
         let mut malformed = clip.clone();
-        let last_key = malformed.len() - 8;
+        let last_key = malformed.len() - if srt { 12 } else { 8 };
         malformed[last_key..last_key + 4].copy_from_slice(&f32::NAN.to_be_bytes());
         assert!(matches!(
             PictureAnimation::parse(&malformed),
             Err(Error::MalformedAnimation { offset: 160 })
         ));
+        if srt {
+            let mut unsupported_3d = clip.clone();
+            unsupported_3d[89] = 2; // Z translation uses the unsupported 3D path.
+            assert!(matches!(
+                PictureAnimation::parse(&unsupported_3d),
+                Err(Error::UnsupportedAnimation { offset: 88 })
+            ));
+            let mut outside = clip.clone();
+            outside[116..120].copy_from_slice(&100_000.0f32.to_be_bytes());
+            let outside = PictureAnimation::parse(&outside).unwrap();
+            assert_eq!(
+                gpu.submit_animated_rlyt_layout(
+                    &layout,
+                    AnimationFrame {
+                        animation: &outside,
+                        frame: 8.0
+                    },
+                    EFB,
+                    EFB,
+                    DEPTH,
+                ),
+                Err(HostPortError::Layout(Error::UnsupportedAnimationRotation(
+                    *b"Offset\xffPicture01"
+                )))
+            );
+        }
         assert_eq!(
             gpu.submit_animated_rlyt_layout(
                 &duplicate,
@@ -10066,7 +10149,35 @@ fn brlan_fixture() -> Vec<u8> {
     rlan
 }
 
-fn brlan_picture_archive(texels: &[u8], ambiguous: bool) -> Vec<u8> {
+fn brlan_srt_fixture() -> Vec<u8> {
+    let mut pai = vec![0, 8, 0, 0, 0, 0, 0, 1];
+    pai.extend(20u32.to_be_bytes());
+    pai.extend(24u32.to_be_bytes());
+    pai.extend(b"Offset\xffPicture01tail");
+    pai.extend([1, 0, 0, 0]); // one category, pane target
+    pai.extend(28u32.to_be_bytes());
+    pai.extend(b"RLPA\x03\0\0\0");
+    for offset in [20u32, 56, 92] {
+        pai.extend(offset.to_be_bytes());
+    }
+    pai.extend([0, 5, 2, 0, 0, 2, 0, 0]); // Z rotation, two Hermite keys
+    pai.extend(12u32.to_be_bytes());
+    for value in [0.0f32, 0.0, 0.0, 4.0, 90.0, 0.0] {
+        pai.extend(value.to_be_bytes());
+    }
+    for (target, start, end) in [(6, -0.5f32, -1.5), (7, 1.25, 1.75)] {
+        pai.extend([0, target, 2, 0, 0, 2, 0, 0]);
+        pai.extend(12u32.to_be_bytes());
+        for value in [0.0, start, 0.0, 4.0, end, 0.0] {
+            pai.extend(value.to_be_bytes());
+        }
+    }
+    let mut rlan = rlyt_sections([(b"pai1", pai)]);
+    rlan[..4].copy_from_slice(b"RLAN");
+    rlan
+}
+
+fn brlan_picture_archive(texels: &[u8], ambiguous: bool, srt: bool) -> Vec<u8> {
     let [canvas, mut resources, material] = modulate_picture_sections(0);
     resources.truncate(12);
     resources.extend(b"ink.tpl\0");
@@ -10089,6 +10200,11 @@ fn brlan_picture_archive(texels: &[u8], ambiguous: bool) -> Vec<u8> {
         body
     };
     let moving = b"Offset\xffPicture01";
+    let moving_pose = if srt {
+        [20.0, -12.0, 0.0, 0.0, 0.0, -90.0, 0.5, 0.75, 0.0, 0.0]
+    } else {
+        [6.0, -2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0]
+    };
     let root = pane(
         b"Root",
         [40.0, -40.0, 0.0, 0.0, 0.0, 0.0, 2.0, 1.0, 0.0, 0.0],
@@ -10099,10 +10215,7 @@ fn brlan_picture_archive(texels: &[u8], ambiguous: bool) -> Vec<u8> {
         (b"mat1", material),
         (b"pan1", root),
         (b"pas1", Vec::new()),
-        (
-            b"pan1",
-            pane(moving, [6.0, -2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0]),
-        ),
+        (b"pan1", pane(moving, moving_pose)),
         (b"pas1", Vec::new()),
         (b"pic1", picture(b"Inside", 0.0, 0.0)),
         (b"pae1", Vec::new()),
@@ -10117,6 +10230,1668 @@ fn brlan_picture_archive(texels: &[u8], ambiguous: bool) -> Vec<u8> {
     tpl[20..32].copy_from_slice(&[0, 8, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64]);
     tpl.extend(texels);
     window_fixture_archive(&[("motion.brlyt", layout), ("ink.tpl", tpl)])
+}
+
+#[test]
+fn authored_brlan_pane_alpha_matches_fifo_and_xfb() {
+    use gx::host_rlyt::{AnimationFrame, Error, PictureAnimation};
+    use gx::thread::{GpuPort, HostPortError};
+    use gx::u8_archive::Archive;
+    use gx::{texture::RGB565, Cmd, Raster, Rect};
+    use render::XfbSelection;
+
+    const EFB: Rect = Rect {
+        x: 0,
+        y: 0,
+        w: 640,
+        h: 528,
+    };
+    const XFB: u32 = 0x5000;
+    const DEPTH: f32 = 0.375;
+    const BACKGROUND: [u8; 4] = [24, 48, 72, 255];
+    let Some(mut fifo) = rig() else { return };
+    let texels = [0xff; 128]; // Opaque white RGB565.
+    fifo.mem
+        .ram_mut(0x8000_0000 + TEX0, texels.len())
+        .unwrap()
+        .copy_from_slice(&texels);
+    let mut prefix = setup();
+    prefix
+        .cp(0x60, 0)
+        .xf(0x103f, &[0])
+        .bp(0x40, 0x1f)
+        .quad(40.0, 40.0, 120.0, 64.0, 0.875, BACKGROUND);
+    let mut copy = Stream(Vec::new());
+    copy.bp(0x49, 40 | (40 << 10))
+        .bp(0x4a, 79 | (23 << 10))
+        .bp(0x4b, XFB >> 5)
+        .bp(0x52, 1 << 14);
+    let mut material = Stream(Vec::new());
+    texture(&mut material, 0, TEX0, RGB565);
+    material
+        .cp(0x60, 1)
+        .cp(0x70, 9 | (11 << 13) | (9 << 21))
+        .xf(0x103f, &[1])
+        .xf(0x1040, &[5 << 7])
+        .bp(0x00, 0x11)
+        .bp(0x28, 0x40)
+        .bp(0xc0, 0x8_f8af)
+        .bp(0xc1, 0x8_f2f0)
+        .bp(0xf3, (6 << 16) | (7 << 19) | 61);
+    let picture = |stream: &mut Stream, x: f32, rgba| {
+        stream.0.extend([0x80, 0, 4]);
+        for ([x, y], st) in [
+            ([x, 40.0], [0.0, 0.0]),
+            ([x + 24.0, 40.0], [1.0, 0.0]),
+            ([x + 24.0, 60.0], [1.0, 1.0]),
+            ([x, 60.0], [0.0, 1.0]),
+        ] {
+            stream
+                .0
+                .extend([x, y, DEPTH].into_iter().flat_map(f32::to_be_bytes));
+            stream.0.extend(rgba);
+            stream.0.extend(st.into_iter().flat_map(f32::to_be_bytes));
+        }
+    };
+    let capture = |rig: &mut Rig, output: &gx::Output| {
+        rig.r
+            .render(output, &output.vertices, true, XFB, 0, 0)
+            .unwrap();
+        (
+            rig.r.efb_snapshot().unwrap(),
+            rig.r
+                .xfb_snapshot(XfbSelection::Exact(XFB))
+                .unwrap()
+                .unwrap(),
+        )
+    };
+    // Curve values clamp to 0 and 255 at the outer frames. At the middle
+    // frames 128.25 rounds to 128 and sampled 128.5 rounds to 129.
+    // A 203 parent and 172 child yield global alpha 68 and 69. Scaling
+    // the authored corner alpha 228 in byte space emits 60 and 61.
+    let cases = [(-1.0, 0), (2.0, 60), (3.0, 61), (8.0, 121)];
+    let expected: Vec<_> = cases
+        .iter()
+        .map(|&(_, a)| {
+            let mut draws = Stream(Vec::new());
+            picture(&mut draws, 48.0, [255, 0, 0, a]);
+            picture(&mut draws, 88.0, [0, 255, 0, 179]);
+            for stream in [&prefix, &material, &draws, &copy] {
+                fifo.gpu.feed(&stream.0, &fifo.mem, &mut Vec::new());
+            }
+            let output = fifo.gpu.take_output();
+            let (efb, xfb) = capture(&mut fifo, &output);
+            let accepted = a >= 61;
+            assert_eq!(
+                px(&efb, 52, 44),
+                if accepted { [255, 0, 0, a] } else { BACKGROUND }
+            );
+            assert_eq!(
+                efb.depth[44 * 640 + 52],
+                if accepted { 0x60_0000 } else { 0xe0_0000 }
+            );
+            assert_eq!(px(&efb, 90, 44), [0, 255, 0, 179]);
+            assert_eq!(efb.depth[44 * 640 + 90], 0x60_0000);
+            (efb, xfb)
+        })
+        .collect();
+
+    let fade = [
+        [0.0, -4.0, 0.0],
+        [2.0, 128.25, 0.0],
+        [4.0, 128.75, 0.0],
+        [6.0, 280.0, 0.0],
+    ];
+    let alpha = brlan_rlvc_fixture(&[(b"Fade", &[(16, &fade)])]);
+    let packed_clip = window_fixture_archive(&[("fade.brlan", alpha)]);
+    let archive = Archive::parse(&packed_clip).unwrap();
+    let animation = PictureAnimation::from_u8(&archive, b"fade.brlan").unwrap();
+    let overflow = [[0.0, f32::MAX, f32::MAX], [8.0, f32::MAX, 0.0]];
+    let bad = brlan_rlvc_fixture(&[(b"Fade", &[(16, &fade)]), (b"Late", &[(16, &overflow)])]);
+    let invalid_sample = PictureAnimation::parse(&bad).unwrap();
+    let mut bad_track = bad;
+    let last_slope = bad_track.len() - 4;
+    bad_track[last_slope..].copy_from_slice(&f32::NAN.to_be_bytes());
+    assert!(matches!(
+        PictureAnimation::parse(&bad_track),
+        Err(Error::MalformedAnimation { .. })
+    ));
+
+    let bytes = brlan_alpha_layout(&texels);
+    let archive = Archive::parse(&bytes).unwrap();
+    for threaded in [false, true] {
+        let mut host = rig().expect("reference device is available");
+        let mut gpu = GpuPort::default();
+        if threaded {
+            gpu.start_thread(host.mem.view(), || {});
+        }
+        let layout = gpu
+            .load_rlyt_layout(
+                &archive,
+                b"alpha.brlyt",
+                b"",
+                Raster {
+                    blend: 0x18,
+                    zmode: 0x1f,
+                    cull: 0,
+                    efb_alpha: true,
+                },
+            )
+            .unwrap();
+        let submit = |gpu: &mut GpuPort, animation, frame| {
+            gpu.submit_animated_rlyt_layout(
+                &layout,
+                AnimationFrame { animation, frame },
+                EFB,
+                EFB,
+                DEPTH,
+            )
+        };
+        for ((frame, alpha), (efb, xfb)) in cases.into_iter().zip(&expected) {
+            gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
+            if frame == 3.0 {
+                assert_eq!(
+                    submit(&mut gpu, &invalid_sample, 4.0),
+                    Err(HostPortError::Layout(Error::InvalidAnimationFrame))
+                );
+            }
+            assert_eq!(submit(&mut gpu, &animation, frame), Ok(true));
+            gpu.feed(&copy.0, &host.mem, &mut Vec::new());
+            let output = gpu.take_output();
+            assert_eq!(output.draw_ops, 3);
+            assert!(matches!(
+                output.cmds.last(),
+                Some(Cmd::CopyXfb { addr: XFB, .. })
+            ));
+            assert_eq!(output.new_textures.len(), usize::from(frame == -1.0));
+            assert!(output.evicted.is_empty());
+            assert_eq!(output.vertices.len(), 12);
+            for vertex in &output.vertices[4..8] {
+                assert_eq!(vertex.color[0][3], f32::from(alpha) / 255.0);
+            }
+            for vertex in &output.vertices[8..12] {
+                assert_eq!(vertex.color[0][3], 179.0 / 255.0);
+            }
+            let (actual, actual_xfb) = capture(&mut host, &output);
+            assert!(
+                actual.color == efb.color && actual.depth == efb.depth,
+                "frame {frame}, threaded={threaded}"
+            );
+            assert_eq!(
+                (actual_xfb.width, actual_xfb.height),
+                (xfb.width, xfb.height)
+            );
+            assert!(
+                actual_xfb.rgba == xfb.rgba,
+                "frame {frame}, threaded={threaded}"
+            );
+            gpu.recycle(output);
+        }
+    }
+}
+
+type RlvcTrack<'a> = (u8, &'a [[f32; 3]]);
+
+fn brlan_rlvc_fixture(entries: &[(&[u8], &[RlvcTrack<'_>])]) -> Vec<u8> {
+    let mut block = vec![0, 8, 0, 0, 0, 0, 0, entries.len() as u8];
+    block.extend(20u32.to_be_bytes());
+    block.resize(12 + entries.len() * 4, 0);
+    for (index, &(name, tracks)) in entries.iter().enumerate() {
+        let offset = (8 + block.len()) as u32;
+        block[12 + index * 4..16 + index * 4].copy_from_slice(&offset.to_be_bytes());
+        block.extend(name);
+        block.resize(block.len() + 20 - name.len(), 0);
+        block.extend([1, 0, 0, 0]); // one category, pane target
+        block.extend(28u32.to_be_bytes());
+        let info_at = block.len();
+        block.extend(b"RLVC");
+        block.extend([tracks.len() as u8, 0, 0, 0]);
+        block.resize(block.len() + tracks.len() * 4, 0);
+        for (i, &(target, keys)) in tracks.iter().enumerate() {
+            let at = info_at + 8 + i * 4;
+            let offset = (block.len() - info_at) as u32;
+            block[at..at + 4].copy_from_slice(&offset.to_be_bytes());
+            block.extend([0, target, 2, 0]); // ColorElement target, Hermite
+            block.extend((keys.len() as u16).to_be_bytes());
+            block.extend([0, 0]);
+            block.extend(12u32.to_be_bytes());
+            block.extend(keys.iter().flatten().copied().flat_map(f32::to_be_bytes));
+        }
+    }
+    let mut rlan = rlyt_sections([(b"pai1", block)]);
+    rlan[..4].copy_from_slice(b"RLAN");
+    rlan
+}
+
+fn brlan_alpha_layout(texels: &[u8]) -> Vec<u8> {
+    let [canvas, mut textures, mut material] = modulate_picture_sections(0);
+    textures.truncate(12);
+    textures.extend(b"ink.tpl\0");
+    let config = material.len() - 8;
+    material[config..].copy_from_slice(&[0x76, 0, 61, 0, 0, 0, 0, 0]);
+    let pane = |name: &[u8], flags, alpha, x, y| {
+        let mut body = vec![0; 28];
+        body[..3].copy_from_slice(&[flags, 0, alpha]);
+        body[4..4 + name.len()].copy_from_slice(name);
+        body.extend(
+            [x, y, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 24.0, 20.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let picture = |name, x, alpha, rgba: [u8; 4]| {
+        let mut body = pane(name, 1, alpha, x, -40.0);
+        body.extend(rgba.repeat(4));
+        body.extend([0, 0, 1, 0]);
+        body.extend(
+            [0.0f32, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let layout = rlyt_sections([
+        (b"lyt1", canvas),
+        (b"txl1", textures),
+        (b"mat1", material),
+        (b"pan1", pane(b"Root", 1, 255, 0.0, 0.0)),
+        (b"pas1", Vec::new()),
+        (b"pan1", pane(b"Fixed", 3, 203, 0.0, 0.0)),
+        (b"pas1", Vec::new()),
+        (b"pan1", pane(b"Fade", 3, 240, 0.0, 0.0)),
+        (b"pas1", Vec::new()),
+        (b"pan1", pane(b"Bridge", 1, 64, 0.0, 0.0)),
+        (b"pas1", Vec::new()),
+        (b"pic1", picture(b"Inherited", 48.0, 172, [255, 0, 0, 228])),
+        (b"pae1", Vec::new()),
+        (b"pae1", Vec::new()),
+        (b"pae1", Vec::new()),
+        (b"pic1", picture(b"Sibling", 88.0, 255, [0, 255, 0, 179])),
+        (b"pan1", pane(b"Late", 1, 255, 0.0, 0.0)),
+        (b"pae1", Vec::new()),
+    ]);
+    let mut tpl = vec![0; 64];
+    tpl[..16].copy_from_slice(b"\0\x20\xaf\x30\0\0\0\x01\0\0\0\x0c\0\0\0\x14");
+    tpl[20..32].copy_from_slice(&[0, 8, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64]);
+    tpl.extend(texels);
+    window_fixture_archive(&[("alpha.brlyt", layout), ("ink.tpl", tpl)])
+}
+
+#[test]
+fn authored_brlan_picture_color_matches_fifo_and_xfb() {
+    use gx::host_rlyt::{AnimationFrame, Error, PictureAnimation};
+    use gx::thread::{GpuPort, HostPortError};
+    use gx::u8_archive::Archive;
+    use gx::{texture::RGB565, Cmd, Raster, Rect};
+    use render::XfbSelection;
+
+    const EFB: Rect = Rect {
+        x: 0,
+        y: 0,
+        w: 640,
+        h: 528,
+    };
+    const XFB: u32 = 0x5000;
+    const DEPTH: f32 = 0.375;
+    const BG: [u8; 4] = [24, 48, 72, 255];
+    const SIBLING: [u8; 4] = [0, 255, 0, 179];
+    let Some(mut fifo) = rig() else { return };
+    let white = [0xff; 128]; // Opaque white RGB565.
+    fifo.mem
+        .ram_mut(0x8000_0000 + TEX0, white.len())
+        .unwrap()
+        .copy_from_slice(&white);
+    let mut prefix = setup();
+    prefix
+        .cp(0x60, 0)
+        .xf(0x103f, &[0])
+        .bp(0x40, 0x1f)
+        .quad(40.0, 40.0, 120.0, 64.0, 0.875, BG);
+    let mut material = Stream(Vec::new());
+    texture(&mut material, 0, TEX0, RGB565);
+    material
+        .cp(0x60, 1)
+        .cp(0x70, 9 | (11 << 13) | (9 << 21))
+        .xf(0x103f, &[1])
+        .xf(0x1040, &[5 << 7])
+        .bp(0x00, 0x11)
+        .bp(0x28, 0x40)
+        .bp(0xc0, 0x8_f8af)
+        .bp(0xc1, 0x8_f2f0)
+        .bp(0xf3, (6 << 16) | (7 << 19) | 64);
+    let mut copy = Stream(Vec::new());
+    copy.bp(0x49, 40 | (40 << 10))
+        .bp(0x4a, 79 | (23 << 10))
+        .bp(0x4b, XFB >> 5)
+        .bp(0x52, 1 << 14);
+    let quad = |stream: &mut Stream, x: f32, colors| {
+        stream.0.extend([0x80, 0, 4]);
+        for (([x, y], st), rgba) in [
+            ([x, 40.0], [0.0, 0.0]),
+            ([x + 24.0, 40.0], [1.0, 0.0]),
+            ([x + 24.0, 60.0], [1.0, 1.0]),
+            ([x, 60.0], [0.0, 1.0]),
+        ]
+        .into_iter()
+        .zip(colors)
+        {
+            stream
+                .0
+                .extend([x, y, DEPTH].into_iter().flat_map(f32::to_be_bytes));
+            stream.0.extend(rgba);
+            stream.0.extend(st.into_iter().flat_map(f32::to_be_bytes));
+        }
+    };
+    let capture = |rig: &mut Rig, output: &gx::Output| {
+        rig.r
+            .render(output, &output.vertices, true, XFB, 0, 0)
+            .unwrap();
+        (
+            rig.r.efb_snapshot().unwrap(),
+            rig.r
+                .xfb_snapshot(XfbSelection::Exact(XFB))
+                .unwrap()
+                .unwrap(),
+        )
+    };
+    // GX winding is LT, RT, RB, LB. Corner alpha here already includes the
+    // inherited animated pane factor of 128, e.g. midpoint RT = 129*128/255.
+    let cases = [
+        (
+            -1.0,
+            [
+                [12, 80, 120, 105],
+                [180, 30, 60, 0],
+                [200, 10, 20, 85],
+                [50, 160, 255, 70],
+            ],
+            BG,
+        ),
+        (
+            2.0,
+            [
+                [129, 80, 120, 105],
+                [180, 30, 60, 64],
+                [200, 129, 20, 85],
+                [50, 160, 129, 70],
+            ],
+            [177, 48, 61, 71],
+        ),
+        (
+            8.0,
+            [
+                [245, 80, 120, 105],
+                [180, 30, 60, 128],
+                [200, 247, 20, 85],
+                [50, 160, 0, 70],
+            ],
+            [189, 62, 61, 120],
+        ),
+    ];
+    let expected: Vec<_> = cases
+        .iter()
+        .map(|&(frame, colors, top_right)| {
+            let mut draws = Stream(Vec::new());
+            quad(&mut draws, 48.0, colors);
+            quad(&mut draws, 88.0, [SIBLING; 4]);
+            for stream in [&prefix, &material, &draws, &copy] {
+                fifo.gpu.feed(&stream.0, &fifo.mem, &mut Vec::new());
+            }
+            let output = fifo.gpu.take_output();
+            let (efb, xfb) = capture(&mut fifo, &output);
+            assert!(
+                near(px(&efb, 69, 42), top_right),
+                "FIFO top right at frame {frame}: {:?}",
+                px(&efb, 69, 42)
+            );
+            assert_eq!(
+                efb.depth[42 * 640 + 69],
+                if frame < 0.0 { 0xe0_0000 } else { 0x60_0000 }
+            );
+            assert_eq!(px(&efb, 90, 44), SIBLING);
+            assert_eq!(efb.depth[44 * 640 + 90], 0x60_0000);
+            (efb, xfb)
+        })
+        .collect();
+
+    let fade = [[0.0, 128.0, 0.0]];
+    let red = [[0.0, 12.25, 0.0], [4.0, 244.75, 0.0]];
+    let top_alpha = [[0.0, -4.0, 0.0], [4.0, 261.0, 0.0]];
+    let bottom_blue = [[0.0, 261.0, 0.0], [4.0, -4.0, 0.0]];
+    let bottom_green = [[0.0, 10.25, 0.0], [4.0, 246.75, 0.0]];
+    let bottom_alpha = [[0.0, 170.0, 0.0]];
+    let rgba: [RlvcTrack<'_>; 5] = [
+        (0, &red),
+        (7, &top_alpha),
+        (10, &bottom_blue),
+        (13, &bottom_green),
+        (15, &bottom_alpha),
+    ];
+    let tracks: &[(&[u8], &[RlvcTrack<'_>])] = &[(b"Fade", &[(16, &fade)]), (b"Color", &rgba)];
+    let clip = brlan_rlvc_fixture(tracks);
+    let clip_bytes = window_fixture_archive(&[("color.brlan", clip)]);
+    let clip_archive = Archive::parse(&clip_bytes).unwrap();
+    let animation = PictureAnimation::from_u8(&clip_archive, b"color.brlan").unwrap();
+    let late = [(0, &red[..])];
+    let invalid_parameters = [&b"Late"[..], &b"Window"[..]].map(|name| {
+        let mut invalid = tracks.to_vec();
+        invalid.push((name, &late));
+        let clip = PictureAnimation::parse(&brlan_rlvc_fixture(&invalid)).unwrap();
+        let mut fixed_name = [0; 16];
+        fixed_name[..name.len()].copy_from_slice(name);
+        (clip, fixed_name)
+    });
+    assert!(matches!(
+        PictureAnimation::parse(&brlan_rlvc_fixture(&[(b"Color", &[(17, &red)])])),
+        Err(Error::UnsupportedAnimation { .. })
+    ));
+    let bytes = brlan_color_layout(&white);
+    let archive = Archive::parse(&bytes).unwrap();
+    let raster = Raster {
+        blend: 0x18,
+        zmode: 0x1f,
+        cull: 0,
+        efb_alpha: true,
+    };
+    for threaded in [false, true] {
+        let mut host = rig().expect("reference device is available");
+        let mut gpu = GpuPort::default();
+        if threaded {
+            gpu.start_thread(host.mem.view(), || {});
+        }
+        let layout = gpu
+            .load_rlyt_layout(&archive, b"color.brlyt", b"", raster)
+            .unwrap();
+        let submit = |gpu: &mut GpuPort, animation, frame| {
+            gpu.submit_animated_rlyt_layout(
+                &layout,
+                AnimationFrame { animation, frame },
+                EFB,
+                EFB,
+                DEPTH,
+            )
+        };
+        for ((frame, colors, _), (efb, xfb)) in cases.into_iter().zip(&expected) {
+            gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
+            if frame == 2.0 {
+                for (clip, name) in &invalid_parameters {
+                    assert_eq!(
+                        submit(&mut gpu, clip, frame),
+                        Err(HostPortError::Layout(Error::UnsupportedAnimationPane(
+                            *name
+                        )))
+                    );
+                }
+            }
+            assert_eq!(submit(&mut gpu, &animation, frame), Ok(true));
+            gpu.feed(&copy.0, &host.mem, &mut Vec::new());
+            let out = gpu.take_output();
+            assert_eq!(out.draw_ops, 3);
+            assert_eq!(out.vertices.len(), 12);
+            assert!(matches!(
+                out.cmds.last(),
+                Some(Cmd::CopyXfb { addr: XFB, .. })
+            ));
+            assert_eq!(out.new_textures.len(), usize::from(frame == -1.0));
+            assert!(out.evicted.is_empty());
+            for (vertex, rgba) in out.vertices[4..]
+                .iter()
+                .zip(colors.into_iter().chain([SIBLING; 4]))
+            {
+                assert_eq!(
+                    vertex.color[0],
+                    rgba.map(|channel| f32::from(channel) / 255.0)
+                );
+            }
+            let (actual, actual_xfb) = capture(&mut host, &out);
+            assert!(
+                actual.color == efb.color && actual.depth == efb.depth,
+                "frame {frame}, threaded={threaded}"
+            );
+            assert_eq!(
+                (actual_xfb.width, actual_xfb.height),
+                (xfb.width, xfb.height)
+            );
+            assert!(
+                actual_xfb.rgba == xfb.rgba,
+                "frame {frame}, threaded={threaded}"
+            );
+            gpu.recycle(out);
+        }
+    }
+}
+
+fn brlan_color_layout(texels: &[u8]) -> Vec<u8> {
+    let [canvas, mut textures, mut material] = modulate_picture_sections(0);
+    textures.truncate(12);
+    textures.extend(b"ink.tpl\0");
+    let config = material.len() - 8;
+    material[config..].copy_from_slice(&[0x76, 0, 64, 0, 0, 0, 0, 0]);
+    let pane = |name: &[u8], flags, alpha, x, y| {
+        let mut body = vec![0; 28];
+        body[..3].copy_from_slice(&[flags, 0, alpha]);
+        body[4..4 + name.len()].copy_from_slice(name);
+        body.extend(
+            [x, y, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 24.0, 20.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let picture = |name, x, colors: [[u8; 4]; 4]| {
+        let mut body = pane(name, 1, 255, x, -40.0);
+        body.extend(colors.into_iter().flatten());
+        body.extend([0, 0, 1, 0]);
+        body.extend(
+            [0.0f32, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let mut window = picture(b"Window", 0.0, [[255; 4]; 4]);
+    window[0] = 0; // hidden content-only window
+    window.splice(
+        68..68,
+        [0; 20]
+            .into_iter()
+            .chain(0x68u32.to_be_bytes())
+            .chain(0u32.to_be_bytes()),
+    );
+    let layout = rlyt_sections([
+        (b"lyt1", canvas),
+        (b"txl1", textures),
+        (b"mat1", material),
+        (b"pan1", pane(b"Root", 1, 255, 0.0, 0.0)),
+        (b"pas1", Vec::new()),
+        (b"pan1", pane(b"Fade", 3, 232, 0.0, 0.0)),
+        (b"pas1", Vec::new()),
+        // Resource order is LT, RT, LB, RB.
+        (
+            b"pic1",
+            picture(
+                b"Color",
+                48.0,
+                [
+                    [40, 80, 120, 210],
+                    [180, 30, 60, 190],
+                    [50, 160, 90, 140],
+                    [200, 100, 20, 170],
+                ],
+            ),
+        ),
+        (b"pae1", Vec::new()),
+        (b"pic1", picture(b"Sibling", 88.0, [[0, 255, 0, 179]; 4])),
+        (b"pan1", pane(b"Late", 1, 255, 0.0, 0.0)),
+        (b"wnd1", window),
+        (b"pae1", Vec::new()),
+    ]);
+    let mut tpl = vec![0; 64];
+    tpl[..16].copy_from_slice(b"\0\x20\xaf\x30\0\0\0\x01\0\0\0\x0c\0\0\0\x14");
+    tpl[20..32].copy_from_slice(&[0, 8, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64]);
+    tpl.extend(texels);
+    window_fixture_archive(&[("color.brlyt", layout), ("ink.tpl", tpl)])
+}
+
+const RLTS_MATERIAL_NAME: &[u8; 20] = b"same-prefix-1234\xffInk";
+
+#[test]
+fn authored_brlan_material_texture_srt_matches_xf_and_xfb() {
+    use gx::host_rlyt::{AnimationFrame, Error, PictureAnimation};
+    use gx::thread::{GpuPort, HostPortError};
+    use gx::u8_archive::Archive;
+    use gx::{texture::RGB565, Cmd, Raster, Rect};
+    use render::XfbSelection;
+
+    const XFB: u32 = 0x5000;
+    const DEPTH: f32 = 0.375;
+    const EFB: Rect = Rect {
+        x: 0,
+        y: 0,
+        w: 640,
+        h: 528,
+    };
+    const BG: [u8; 4] = [24, 48, 72, 255];
+    const RED: [u8; 4] = [255, 0, 0, 255];
+    const GREEN: [u8; 4] = [0, 255, 0, 255];
+    const YELLOW: [u8; 4] = [255, 255, 0, 255];
+    let Some(mut fifo) = rig() else { return };
+    let texels = [
+        [0xf8, 0].repeat(16),
+        [0x07, 0xe0].repeat(16),
+        [0, 0x1f].repeat(16),
+        [0xff, 0xe0].repeat(16),
+    ]
+    .concat();
+    fifo.mem
+        .ram_mut(0x8000_0000 + TEX0, texels.len())
+        .unwrap()
+        .copy_from_slice(&texels);
+    let mut prefix = setup();
+    prefix
+        .cp(0x60, 0)
+        .xf(0x103f, &[0])
+        .bp(0x40, 0x1f)
+        .quad(40.0, 40.0, 120.0, 64.0, 0.875, BG);
+    let mut material = Stream(Vec::new());
+    texture(&mut material, 0, TEX0, RGB565);
+    material
+        .bp(0x80, 5) // repeat S and T
+        .cp(0x60, 1)
+        .cp(0x70, 9 | (11 << 13) | (9 << 21))
+        .xf(0x1018, &[30 << 6])
+        .xf(0x103f, &[1])
+        .xf(0x1040, &[5 << 7])
+        .bp(0x00, 0x11)
+        .bp(0x28, 0x40)
+        .bp(0xc0, 0x8_f8af)
+        .bp(0xc1, 0x8_f2f0)
+        .bp(0x41, 0xf4a9);
+    let mut copy = Stream(Vec::new());
+    copy.bp(0x49, 40 | (40 << 10))
+        .bp(0x4a, 79 | (23 << 10))
+        .bp(0x4b, XFB >> 5)
+        .bp(0x52, 1 << 14);
+    let quad = |stream: &mut Stream, x: f32, rows: [f32; 8]| {
+        stream.xf(120, &rows.map(f32::to_bits));
+        stream.0.extend([0x80, 0, 4]);
+        for ([x, y], st) in [
+            ([x, 40.0], [0.0, 0.0]),
+            ([x + 24.0, 40.0], [1.0, 0.0]),
+            ([x + 24.0, 60.0], [1.0, 1.0]),
+            ([x, 60.0], [0.0, 1.0]),
+        ] {
+            stream
+                .0
+                .extend([x, y, DEPTH].into_iter().flat_map(f32::to_be_bytes));
+            stream.0.extend([255; 4]);
+            stream.0.extend(st.into_iter().flat_map(f32::to_be_bytes));
+        }
+    };
+    let capture = |rig: &mut Rig, output: &gx::Output| {
+        rig.r
+            .render(output, &output.vertices, true, XFB, 0, 0)
+            .unwrap();
+        (
+            rig.r.efb_snapshot().unwrap(),
+            rig.r
+                .xfb_snapshot(XfbSelection::Exact(XFB))
+                .unwrap()
+                .unwrap(),
+        )
+    };
+    // TexSRT rotates the signed scale about (0.5, 0.5) before translating.
+    // Expand the independent XF rows from the authored cardinal angle and
+    // the two sparse clips. Decoy retains all five original values.
+    let decoy = [0.0, -0.75, 0.0, 1.0, -0.5, 0.0, 0.0, 0.625];
+    let cases = [
+        (
+            -1.0,
+            false,
+            [0.0, -0.5, 0.0, 0.625, -0.5, 0.0, 0.0, 0.625],
+            [RED, GREEN],
+        ),
+        (
+            2.0,
+            false,
+            [0.0, -0.75, 0.0, 0.875, -0.5, 0.0, 0.0, 0.625],
+            [GREEN, GREEN],
+        ),
+        (
+            8.0,
+            false,
+            [0.0, -1.0, 0.0, 1.125, -0.5, 0.0, 0.0, 0.625],
+            [GREEN, RED],
+        ),
+        (
+            0.0,
+            true,
+            [0.0, -0.75, 0.0, 1.0, -1.5, 0.0, 0.0, 1.0],
+            [YELLOW, YELLOW],
+        ),
+    ];
+    let expected: Vec<_> = cases
+        .iter()
+        .map(|&(_, _, rows, colors)| {
+            let mut draws = Stream(Vec::new());
+            quad(&mut draws, 48.0, rows);
+            quad(&mut draws, 88.0, decoy);
+            for stream in [&prefix, &material, &draws, &copy] {
+                fifo.gpu.feed(&stream.0, &fifo.mem, &mut Vec::new());
+            }
+            let output = fifo.gpu.take_output();
+            let (efb, xfb) = capture(&mut fifo, &output);
+            assert_eq!(px(&efb, 55, 45), colors[0], "rows {rows:?}");
+            assert_eq!(px(&efb, 55, 41), colors[1], "rows {rows:?}");
+            assert_eq!(px(&efb, 95, 45), GREEN);
+            assert_eq!(efb.depth[45 * 640 + 55], 0x60_0000);
+            assert_eq!(efb.depth[45 * 640 + 95], 0x60_0000);
+            (efb, xfb)
+        })
+        .collect();
+
+    let slide = brlan_rlts_clip([(0, -0.125, 0.125), (4, 0.5, 1.0)]);
+    let clip_archive = window_fixture_archive(&[("scroll.brlan", slide.clone())]);
+    let clips = Archive::parse(&clip_archive).unwrap();
+    let animation = PictureAnimation::from_u8(&clips, b"scroll.brlan").unwrap();
+    let alternate = brlan_rlts_clip([(1, -0.25, 0.25), (3, -1.5, -0.5)]);
+    let alternate = PictureAnimation::parse(&alternate).unwrap();
+    for (field, value) in [(84, 1), (85, 2), (86, 1)] {
+        let mut invalid = slide.clone();
+        invalid[field] = value;
+        assert!(matches!(
+            PictureAnimation::parse(&invalid),
+            Err(Error::UnsupportedAnimation { offset: 84 })
+        ));
+    }
+    let raster = Raster {
+        blend: 8,
+        zmode: 0x1f,
+        cull: 0,
+        efb_alpha: true,
+    };
+    let bytes = brlan_rlts_layout(&texels, false, false);
+    let archive = Archive::parse(&bytes).unwrap();
+    for threaded in [false, true] {
+        let mut host = rig().expect("reference device is available");
+        let mut gpu = GpuPort::default();
+        if threaded {
+            gpu.start_thread(host.mem.view(), || {});
+        }
+        let layout = gpu
+            .load_rlyt_layout(&archive, b"scroll.brlyt", b"", raster)
+            .unwrap();
+        for ((frame, alt, rows, _), (efb, xfb)) in cases.into_iter().zip(&expected) {
+            gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
+            let sample = AnimationFrame {
+                animation: if alt { &alternate } else { &animation },
+                frame,
+            };
+            assert_eq!(
+                gpu.submit_animated_rlyt_layout(&layout, sample, EFB, EFB, DEPTH),
+                Ok(true)
+            );
+            gpu.feed(&copy.0, &host.mem, &mut Vec::new());
+            let out = gpu.take_output();
+            assert_eq!(out.new_textures.len(), usize::from(frame == -1.0));
+            assert!(out.evicted.is_empty());
+            for (verts, rows) in [(&out.vertices[4..8], rows), (&out.vertices[8..12], decoy)] {
+                let [_, ds, _, s, dt, _, _, t] = rows;
+                let expected = [
+                    [s, t, 1.0],
+                    [s, t + dt, 1.0],
+                    [s + ds, t + dt, 1.0],
+                    [s + ds, t, 1.0],
+                ];
+                assert!(verts.iter().zip(expected).all(|(v, uv)| v.tex[0] == uv));
+            }
+            let (actual, actual_xfb) = capture(&mut host, &out);
+            assert!(
+                actual.color == efb.color && actual.depth == efb.depth,
+                "frame {frame}, alt={alt}, threaded={threaded}"
+            );
+            assert_eq!(
+                (actual_xfb.width, actual_xfb.height),
+                (xfb.width, xfb.height)
+            );
+            assert!(
+                actual_xfb.rgba == xfb.rgba,
+                "frame {frame}, threaded={threaded}"
+            );
+            gpu.recycle(out);
+        }
+        for (duplicate_name, shared_record) in [(true, false), (false, true)] {
+            let bytes = brlan_rlts_layout(&texels, duplicate_name, shared_record);
+            let archive = Archive::parse(&bytes).unwrap();
+            let invalid = gpu
+                .load_rlyt_layout(&archive, b"scroll.brlyt", b"", raster)
+                .unwrap();
+            let uploads = gpu.take_output();
+            assert!(uploads.cmds.is_empty());
+            gpu.recycle(uploads);
+            gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
+            assert_eq!(
+                gpu.submit_animated_rlyt_layout(
+                    &invalid,
+                    AnimationFrame {
+                        animation: &animation,
+                        frame: 2.0
+                    },
+                    EFB,
+                    EFB,
+                    DEPTH
+                ),
+                Err(HostPortError::Layout(Error::AmbiguousAnimationMaterial(
+                    *RLTS_MATERIAL_NAME
+                )))
+            );
+            gpu.feed(&copy.0, &host.mem, &mut Vec::new());
+            let out = gpu.take_output();
+            assert!(matches!(
+                out.cmds.as_slice(),
+                [Cmd::Draw(_), Cmd::CopyXfb { addr: XFB, .. }]
+            ));
+            assert!(out.new_textures.is_empty() && out.evicted.is_empty());
+            let (actual, _) = capture(&mut host, &out);
+            assert_eq!(px(&actual, 55, 45), BG);
+            assert_eq!(actual.depth[45 * 640 + 55], 0xe0_0000);
+            gpu.recycle(out);
+        }
+    }
+}
+
+fn brlan_rlts_clip(targets: [(u8, f32, f32); 2]) -> Vec<u8> {
+    let mut pai = vec![0, 8, 0, 0, 0, 0, 0, 1];
+    pai.extend(20u32.to_be_bytes());
+    pai.extend(24u32.to_be_bytes());
+    pai.extend(RLTS_MATERIAL_NAME);
+    pai.extend([1, 1, 0, 0]); // one category, material target
+    pai.extend(28u32.to_be_bytes());
+    pai.extend(b"RLTS\x02\0\0\0");
+    for offset in [16u32, 52] {
+        pai.extend(offset.to_be_bytes());
+    }
+    for (element, from, to) in targets {
+        pai.extend([0, element, 2, 0, 0, 2, 0, 0]);
+        pai.extend(12u32.to_be_bytes());
+        pai.extend(
+            [0.0, from, 0.0, 4.0, to, 0.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+    }
+    let mut rlan = rlyt_sections([(b"pai1", pai)]);
+    rlan[..4].copy_from_slice(b"RLAN");
+    rlan
+}
+
+fn brlan_rlts_layout(texels: &[u8], duplicate_name: bool, shared_record: bool) -> Vec<u8> {
+    let [canvas, mut names, standard] = modulate_picture_sections(1);
+    names.truncate(12);
+    names.extend(b"ink.tpl\0");
+    let mut record = standard[8..].to_vec();
+    record[63] |= 0x10; // One authored texture SRT.
+    record[67] |= 1; // Repeat T as well as S.
+    record[70] = 30; // GX_TEXMTX0, selected by TEX0's matrix generator.
+    record.splice(
+        68..68,
+        [0.125f32, -0.125, 90.0, -0.5, 0.75]
+            .into_iter()
+            .flat_map(f32::to_be_bytes),
+    );
+    let mut materials = vec![0, 2, 0, 0];
+    materials.extend(20u32.to_be_bytes());
+    materials.extend((20 + record.len() as u32).to_be_bytes());
+    for name in [
+        RLTS_MATERIAL_NAME,
+        if duplicate_name {
+            RLTS_MATERIAL_NAME
+        } else {
+            b"same-prefix-1234\xfeInk"
+        },
+    ] {
+        record[..20].copy_from_slice(name);
+        materials.extend(&record);
+    }
+    let pane = |x, y| {
+        let mut body = vec![0; 28];
+        body[..3].copy_from_slice(&[1, 0, 255]);
+        body.extend(
+            [x, y, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 24.0, 20.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let pic = |x, material| {
+        let mut body = pane(x, -40.0);
+        body.extend([255; 16]);
+        body.extend([0, material, 1, 0]);
+        body.extend(
+            [0.0f32, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let layout = rlyt_sections([
+        (b"lyt1", canvas),
+        (b"txl1", names),
+        (b"mat1", materials),
+        (b"pan1", pane(0.0, 0.0)),
+        (b"pas1", Vec::new()),
+        (b"pic1", pic(48.0, 0)),
+        (b"pic1", pic(88.0, u8::from(!shared_record))),
+        (b"pae1", Vec::new()),
+    ]);
+    let mut tpl = vec![0; 64];
+    tpl[..16].copy_from_slice(b"\0\x20\xaf\x30\0\0\0\x01\0\0\0\x0c\0\0\0\x14");
+    tpl[20..32].copy_from_slice(&[0, 8, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64]);
+    tpl.extend(texels);
+    window_fixture_archive(&[("scroll.brlyt", layout), ("ink.tpl", tpl)])
+}
+
+#[test]
+fn authored_brlan_texture_pattern_preserves_sampler_and_xfb() {
+    use gx::host_rlyt::{AnimationFrame, Error, PictureAnimation};
+    use gx::thread::{GpuPort, HostPortError};
+    use gx::u8_archive::Archive;
+    use gx::{sh, texture::RGB565, Cmd, Raster, Rect};
+    use render::XfbSelection;
+
+    const XFB: u32 = 0x5000;
+    const DEPTH: f32 = 0.375;
+    const EFB: Rect = Rect {
+        x: 0,
+        y: 0,
+        w: 640,
+        h: 528,
+    };
+    const BG: [u8; 4] = [24, 48, 72, 255];
+    const RED: [u8; 4] = [255, 0, 0, 255];
+    const GREEN: [u8; 4] = [0, 255, 0, 255];
+    const BLUE: [u8; 4] = [0, 0, 255, 255];
+    const YELLOW: [u8; 4] = [255, 255, 0, 255];
+
+    let Some(mut fifo) = rig() else { return };
+    let tiles =
+        |left: [u8; 2], right: [u8; 2]| [left.repeat(16), right.repeat(16)].concat().repeat(2);
+    let base = tiles([0xf8, 0], [0x07, 0xe0]);
+    let alternative = tiles([0, 0x1f], [0xff, 0xe0]);
+    for (addr, data) in [(TEX0, &base), (TEX1, &alternative)] {
+        fifo.mem
+            .ram_mut(0x8000_0000 + addr, data.len())
+            .unwrap()
+            .copy_from_slice(data);
+    }
+    let mut prefix = setup();
+    prefix
+        .cp(0x60, 0)
+        .xf(0x103f, &[0])
+        .bp(0x40, 0x1f)
+        .quad(40.0, 40.0, 120.0, 64.0, 0.875, BG);
+    let mut material = Stream(Vec::new());
+    material
+        .xf(
+            0xf0,
+            &[1.0f32.to_bits(), 0, 0, 0, 0, 1.0f32.to_bits(), 0, 0],
+        )
+        .cp(0x60, 1)
+        .cp(0x70, 9 | (11 << 13) | (9 << 21))
+        .xf(0x1018, &[60 << 6])
+        .xf(0x103f, &[1])
+        .xf(0x1040, &[5 << 7])
+        .bp(0x00, 0x11)
+        .bp(0x28, 0x40)
+        .bp(0xc0, 0x8_f8af)
+        .bp(0xc1, 0x8_f2f0)
+        .bp(0x41, 0xf4a9);
+    let mut copy = Stream(Vec::new());
+    copy.bp(0x49, 40 | (40 << 10))
+        .bp(0x4a, 79 | (23 << 10))
+        .bp(0x4b, XFB >> 5)
+        .bp(0x52, 1 << 14);
+    let quad = |stream: &mut Stream, x: f32, addr| {
+        texture(stream, 0, addr, RGB565);
+        stream.bp(0x80, 1); // the RLYT material's nearest/repeat S sampler
+        stream.0.extend([0x80, 0, 4]);
+        for ([x, y], st) in [
+            ([x, 40.0], [0.75, 0.0]),
+            ([x + 24.0, 40.0], [1.75, 0.0]),
+            ([x + 24.0, 60.0], [1.75, 1.0]),
+            ([x, 60.0], [0.75, 1.0]),
+        ] {
+            stream
+                .0
+                .extend([x, y, DEPTH].into_iter().flat_map(f32::to_be_bytes));
+            stream.0.extend([255; 4]);
+            stream.0.extend(st.into_iter().flat_map(f32::to_be_bytes));
+        }
+    };
+    let capture = |rig: &mut Rig, output: &gx::Output| {
+        rig.r
+            .render(output, &output.vertices, true, XFB, 0, 0)
+            .unwrap();
+        (
+            rig.r.efb_snapshot().unwrap(),
+            rig.r
+                .xfb_snapshot(XfbSelection::Exact(XFB))
+                .unwrap()
+                .unwrap(),
+        )
+    };
+    // The second key snaps inside the SDK's strict 0.001-frame tolerance.
+    let cases = [
+        (-1.0, false),
+        (2.998, false),
+        (2.9995, true),
+        (3.0, true),
+        (8.0, false),
+    ];
+    let expected: Vec<_> = [false, true]
+        .into_iter()
+        .map(|alternate| {
+            let mut draws = Stream(Vec::new());
+            quad(&mut draws, 48.0, if alternate { TEX1 } else { TEX0 });
+            quad(&mut draws, 88.0, TEX0);
+            for stream in [&prefix, &material, &draws, &copy] {
+                fifo.gpu.feed(&stream.0, &fifo.mem, &mut Vec::new());
+            }
+            let output = fifo.gpu.take_output();
+            let (efb, xfb) = capture(&mut fifo, &output);
+            let [left, right] = if alternate {
+                [BLUE, YELLOW]
+            } else {
+                [RED, GREEN]
+            };
+            assert_eq!(px(&efb, 60, 48), left);
+            assert_eq!(px(&efb, 65, 48), left); // nearest, just below the repeating tile seam
+            assert_eq!(px(&efb, 68, 48), right);
+            assert_eq!(px(&efb, 100, 48), RED);
+            assert_eq!(px(&efb, 108, 48), GREEN);
+            assert_eq!(efb.depth[48 * 640 + 60], 0x60_0000);
+            assert_eq!(efb.depth[48 * 640 + 100], 0x60_0000);
+            (efb, xfb)
+        })
+        .collect();
+    let bytes = brlan_rltp_archive(&base, &alternative, false);
+    let archive = Archive::parse(&bytes).unwrap();
+    let animation = PictureAnimation::from_u8(&archive, b"timg/pattern.brlan").unwrap();
+    let clip = archive.file(b"timg/pattern.brlan").unwrap().unwrap();
+    // A filename offset into the pointer table or a u16 file index of 257.
+    for (field, value) in [(16 + 20 + 3, 0), (clip.len() - 12, 1)] {
+        let mut invalid = clip.to_vec();
+        invalid[field] = value;
+        assert!(matches!(
+            PictureAnimation::parse(&invalid),
+            Err(Error::MalformedAnimation { offset: 16 })
+        ));
+    }
+    let raster = Raster {
+        blend: 8,
+        zmode: 0x1f,
+        cull: 0,
+        efb_alpha: true,
+    };
+    let malformed = brlan_rltp_archive(&base, &alternative, true);
+    let malformed = Archive::parse(&malformed).unwrap();
+
+    for threaded in [false, true] {
+        let mut host = rig().expect("reference device is available");
+        let mut gpu = GpuPort::default();
+        if threaded {
+            gpu.start_thread(host.mem.view(), || {});
+        }
+        // Reject a valid standalone TPL whose dimensions do not match the
+        // base image, after the earlier pattern entry has been checked.
+        assert!(matches!(
+            gpu.load_rlyt_pattern_layout(
+                &malformed,
+                b"pattern.brlyt",
+                b"timg/pattern.brlan",
+                b"",
+                raster,
+            ),
+            Err(HostPortError::Layout(Error::UnsupportedPatternTexture(1)))
+        ));
+        let output = gpu.take_output();
+        assert!(output.new_textures.is_empty() && output.evicted.is_empty());
+        gpu.recycle(output);
+
+        let layout = gpu
+            .load_rlyt_pattern_layout(
+                &archive,
+                b"pattern.brlyt",
+                b"timg/pattern.brlan",
+                b"",
+                raster,
+            )
+            .unwrap();
+        for (case, (frame, alternate)) in cases.into_iter().enumerate() {
+            gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
+            assert_eq!(
+                gpu.submit_rlyt_pattern_layout(&layout, f32::NAN, EFB, EFB, DEPTH),
+                Err(HostPortError::Layout(Error::InvalidAnimationFrame))
+            );
+            assert_eq!(
+                gpu.submit_rlyt_pattern_layout(&layout, frame, EFB, EFB, DEPTH),
+                Ok(true)
+            );
+            gpu.feed(&copy.0, &host.mem, &mut Vec::new());
+            let output = gpu.take_output();
+            let ids: Vec<_> = output
+                .new_textures
+                .iter()
+                .map(|texture| texture.id)
+                .collect();
+            assert_eq!(ids.as_slice(), if case == 0 { &[1, 2, 3][..] } else { &[] });
+            assert!(output.evicted.is_empty());
+            let [Cmd::Draw(_), Cmd::Draw(animated), Cmd::Draw(sibling), Cmd::CopyXfb { addr: XFB, .. }] =
+                output.cmds.as_slice()
+            else {
+                panic!("unexpected FIFO, layout, copy order on frame {frame}");
+            };
+            assert_eq!(
+                output.shadings[animated.shading as usize].0[sh::TEX],
+                if alternate { 3 } else { 2 }
+            );
+            assert_eq!(output.shadings[sibling.shading as usize].0[sh::TEX], 1);
+            let (actual, actual_xfb) = capture(&mut host, &output);
+            let (efb, xfb) = &expected[usize::from(alternate)];
+            assert!(
+                actual.color == efb.color && actual.depth == efb.depth,
+                "frame {frame}, threaded={threaded}"
+            );
+            assert_eq!(
+                (actual_xfb.width, actual_xfb.height),
+                (xfb.width, xfb.height)
+            );
+            assert!(
+                actual_xfb.rgba == xfb.rgba,
+                "frame {frame}, threaded={threaded}"
+            );
+            gpu.recycle(output);
+        }
+
+        let static_layout = gpu
+            .load_rlyt_layout(&archive, b"pattern.brlyt", b"", raster)
+            .unwrap();
+        assert_eq!(
+            gpu.submit_animated_rlyt_layout(
+                &static_layout,
+                AnimationFrame {
+                    animation: &animation,
+                    frame: 3.0
+                },
+                EFB,
+                EFB,
+                DEPTH,
+            ),
+            Err(HostPortError::Layout(Error::UnboundAnimationPattern))
+        );
+        let output = gpu.take_output();
+        gpu.recycle(output);
+
+        gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
+        assert_eq!(
+            gpu.submit_rlyt_pattern_layout(&layout, 3.0, EFB, EFB, DEPTH),
+            Ok(true)
+        );
+        gpu.feed(&copy.0, &host.mem, &mut Vec::new());
+        drop(layout);
+        let output = gpu.take_output();
+        assert!(gpu.take_output().evicted.is_empty());
+        let (actual, actual_xfb) = capture(&mut host, &output);
+        let (efb, xfb) = &expected[1];
+        assert!(
+            actual.color == efb.color && actual.depth == efb.depth && actual_xfb.rgba == xfb.rgba
+        );
+        gpu.recycle(output);
+        let mut evicted = gpu.take_output().evicted;
+        evicted.sort_unstable();
+        assert_eq!(evicted, [1, 2, 3]);
+    }
+}
+
+fn brlan_rltp_archive(base: &[u8], alternative: &[u8], malformed: bool) -> Vec<u8> {
+    let [canvas, mut names, standard] = modulate_picture_sections(1);
+    names.truncate(12);
+    names.extend(b"ink.tpl\0");
+    let mut record = standard[8..].to_vec();
+    let mut materials = vec![0, 2, 0, 0];
+    materials.extend(20u32.to_be_bytes());
+    materials.extend((20 + record.len() as u32).to_be_bytes());
+    for name in [RLTS_MATERIAL_NAME, b"same-prefix-1234\xfeInk"] {
+        record[..20].copy_from_slice(name);
+        materials.extend(&record);
+    }
+    let pane = |x| {
+        let mut body = vec![0; 28];
+        body[..3].copy_from_slice(&[1, 0, 255]);
+        body.extend(
+            [x, -40.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 24.0, 20.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let pic = |x, material| {
+        let mut body = pane(x);
+        body.extend([255; 16]);
+        body.extend([0, material, 1, 0]);
+        body.extend(
+            [0.75f32, 0.0, 1.75, 0.0, 0.75, 1.0, 1.75, 1.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let mut root = pane(0.0);
+    root[32..36].fill(0);
+    let layout = rlyt_sections([
+        (b"lyt1", canvas),
+        (b"txl1", names),
+        (b"mat1", materials),
+        (b"pan1", root),
+        (b"pas1", Vec::new()),
+        (b"pic1", pic(48.0, 0)),
+        (b"pic1", pic(88.0, 1)),
+        (b"pae1", Vec::new()),
+    ]);
+    let mut pai = vec![0, 8, 0, 0, 0, 2, 0, 1];
+    let names = b"first.tpl\0second.tpl\0";
+    let table = (20 + 8 + names.len() as u32).next_multiple_of(4);
+    pai.extend(table.to_be_bytes());
+    pai.extend(8u32.to_be_bytes());
+    pai.extend(18u32.to_be_bytes());
+    pai.extend(names);
+    pai.resize(table as usize - 8, 0);
+    pai.extend((table + 4).to_be_bytes());
+    pai.extend(RLTS_MATERIAL_NAME);
+    pai.extend([1, 1, 0, 0]); // one category, material target
+    pai.extend(28u32.to_be_bytes());
+    pai.extend(b"RLTP\x01\0\0\0");
+    pai.extend(12u32.to_be_bytes());
+    pai.extend([0, 0, 1, 0, 0, 3, 0, 0]); // map 0, element 0, three u16 step keys
+    pai.extend(12u32.to_be_bytes());
+    for (frame, index) in [(0.0f32, 0u16), (3.0, 1), (6.0, 0)] {
+        pai.extend(frame.to_be_bytes());
+        pai.extend(index.to_be_bytes());
+        pai.extend([0, 0]);
+    }
+    let mut clip = rlyt_sections([(b"pai1", pai)]);
+    clip[..4].copy_from_slice(b"RLAN");
+    let tpl = |texels: &[u8]| {
+        let mut tpl = vec![0; 64];
+        tpl[..16].copy_from_slice(b"\0\x20\xaf\x30\0\0\0\x01\0\0\0\x0c\0\0\0\x14");
+        tpl[20..32].copy_from_slice(&[0, 8, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64]);
+        // Clamp and linear in TPL, deliberately unlike the RLYT sampler.
+        tpl[43] = 1;
+        tpl[47] = 1;
+        tpl.extend(texels);
+        tpl
+    };
+    let mut replacement = tpl(alternative);
+    if malformed {
+        replacement[21] = 4;
+    }
+    window_fixture_archive(&[
+        ("pattern.brlyt", layout),
+        ("pattern.brlan", clip),
+        ("ink.tpl", tpl(base)),
+        ("first.tpl", tpl(base)),
+        ("second.tpl", replacement),
+    ])
+}
+
+#[test]
+fn authored_brlan_material_color_matches_fifo_and_xfb() {
+    use gx::host_rlyt::{AnimationFrame, Error, PictureAnimation};
+    use gx::thread::{GpuPort, HostPortError};
+    use gx::u8_archive::Archive;
+    use gx::{sh, texture::RGB565, Cmd, Raster, Rect};
+    use render::XfbSelection;
+
+    const XFB: u32 = 0x5000;
+    const DEPTH: f32 = 0.375;
+    const EFB: Rect = Rect {
+        x: 0,
+        y: 0,
+        w: 640,
+        h: 528,
+    };
+    const BG: [u8; 4] = [24, 48, 72, 255];
+    const SIBLING: [u8; 4] = [126, 148, 222, 110];
+    const SIBLING_C1: u32 = 0x0b_1006;
+    const SIBLING_BG: u32 = 0x7f_4016; // G=-12, B=22.
+    let Some(mut fifo) = rig() else { return };
+    let texels = [[0xff, 0xff].repeat(16), [0x07, 0xff].repeat(16)]
+        .concat()
+        .repeat(2);
+    fifo.mem
+        .ram_mut(0x8000_0000 + TEX0, texels.len())
+        .unwrap()
+        .copy_from_slice(&texels);
+    let mut prefix = setup();
+    prefix
+        .cp(0x60, 0)
+        .xf(0x103f, &[0])
+        .bp(0x40, 0x1f)
+        .quad(40.0, 40.0, 120.0, 64.0, 0.875, BG);
+    let mut material = Stream(Vec::new());
+    texture(&mut material, 0, TEX0, RGB565);
+    material
+        .xf(
+            0xf0,
+            &[1.0f32.to_bits(), 0, 0, 0, 0, 1.0f32.to_bits(), 0, 0],
+        )
+        .cp(0x60, 1)
+        .cp(0x70, 9 | (11 << 13) | (9 << 21))
+        .xf(0x1018, &[60 << 6])
+        .xf(0x100e, &[0])
+        .xf(0x1010, &[0])
+        .xf(0x103f, &[1])
+        .xf(0x1040, &[5 << 7])
+        .bp(0x00, 0x11)
+        .bp(0x28, 0x40)
+        .bp(0xc0, 0x8_f8a4) // texture times MAT RGB plus signed C1
+        .bp(0xc1, 0x8_f2f0) // texture times MAT alpha
+        .bp(0xf3, 0x3e_0030) // alpha >= 48 AND always
+        .bp(0x41, 0xf4b8); // color/alpha writes, blend disabled
+    let mut copy = Stream(Vec::new());
+    copy.bp(0x49, 40 | (40 << 10))
+        .bp(0x4a, 79 | (23 << 10))
+        .bp(0x4b, XFB >> 5)
+        .bp(0x52, 1 << 14);
+    let quad = |stream: &mut Stream, x: f32, mat: [u8; 4], [ra, bg]: [u32; 2]| {
+        stream
+            .xf(0x100c, &[u32::from_be_bytes(mat)])
+            .bp(0xe4, ra)
+            .bp(0xe5, bg);
+        stream.0.extend([0x80, 0, 4]);
+        for ([x, y], st) in [
+            ([x, 40.0], [0.0f32, 0.0]),
+            ([x + 24.0, 40.0], [1.0, 0.0]),
+            ([x + 24.0, 60.0], [1.0, 1.0]),
+            ([x, 60.0], [0.0, 1.0]),
+        ] {
+            stream
+                .0
+                .extend([x, y, DEPTH].into_iter().flat_map(f32::to_be_bytes));
+            stream.0.extend([255; 4]);
+            stream.0.extend(st.into_iter().flat_map(f32::to_be_bytes));
+        }
+    };
+    let capture = |rig: &mut Rig, output: &gx::Output| {
+        rig.r
+            .render(output, &output.vertices, true, XFB, 0, 0)
+            .unwrap();
+        (
+            rig.r.efb_snapshot().unwrap(),
+            rig.r
+                .xfb_snapshot(XfbSelection::Exact(XFB))
+                .unwrap()
+                .unwrap(),
+        )
+    };
+    // MAT alpha samples to 0, 148, 255, then parent opacity 128 yields
+    // 0, 74, 128. Signed C1.R samples to -96, -39, +16, and C1.G to
+    // -12, +4, +21. The sparse tracks leave MAT.G/B and C1.B/A authored.
+    let cases = [
+        (
+            -1.0,
+            [100, 142, 184, 0],
+            [0x0b_17a0, 0x7f_4016],
+            BG,
+            BG,
+            0xe0_0000,
+        ),
+        (
+            2.0,
+            [122, 142, 184, 74],
+            [0x0b_17d9, 0x00_4016],
+            [83, 146, 206, 74],
+            [0, 146, 206, 74],
+            0x60_0000,
+        ),
+        (
+            8.0,
+            [144, 142, 184, 128],
+            [0x0b_1010, 0x01_5016],
+            [160, 163, 206, 128],
+            [16, 163, 206, 128],
+            0x60_0000,
+        ),
+    ];
+    let expected: Vec<_> = cases
+        .iter()
+        .map(|&(_, rgba, c1, left, right, depth)| {
+            let mut draws = Stream(Vec::new());
+            quad(&mut draws, 48.0, rgba, c1);
+            quad(
+                &mut draws,
+                88.0,
+                [120, 160, 200, 110],
+                [SIBLING_C1, SIBLING_BG],
+            );
+            for stream in [&prefix, &material, &draws, &copy] {
+                fifo.gpu.feed(&stream.0, &fifo.mem, &mut Vec::new());
+            }
+            let output = fifo.gpu.take_output();
+            let (efb, xfb) = capture(&mut fifo, &output);
+            assert_eq!(px(&efb, 54, 48), left);
+            assert_eq!(px(&efb, 68, 48), right);
+            assert_eq!(px(&efb, 94, 48), SIBLING);
+            assert_eq!(efb.depth[48 * 640 + 54], depth);
+            assert_eq!(efb.depth[48 * 640 + 94], 0x60_0000);
+            (efb, xfb)
+        })
+        .collect();
+
+    let animation = PictureAnimation::parse(&brlan_rlmc_clip(8, 16.25)).unwrap();
+    let out_of_range = PictureAnimation::parse(&brlan_rlmc_clip(8, -2048.0)).unwrap();
+    assert!(matches!(
+        PictureAnimation::parse(&brlan_rlmc_clip(7, 16.25)),
+        Err(Error::UnsupportedAnimation { .. })
+    ));
+    let raster = Raster {
+        blend: 0x18,
+        zmode: 0x1f,
+        cull: 0,
+        efb_alpha: true,
+    };
+    let bytes = brlan_rlmc_archive(&texels, false);
+    let archive = Archive::parse(&bytes).unwrap();
+    let ambiguous = brlan_rlmc_archive(&texels, true);
+    let ambiguous = Archive::parse(&ambiguous).unwrap();
+    for threaded in [false, true] {
+        let mut host = rig().expect("reference device is available");
+        let mut gpu = GpuPort::default();
+        if threaded {
+            gpu.start_thread(host.mem.view(), || {});
+        }
+        let layout = gpu
+            .load_rlyt_layout(&archive, b"tint.brlyt", b"", raster)
+            .unwrap();
+        for ((frame, rgba, c1, _, _, _), (efb, xfb)) in cases.into_iter().zip(&expected) {
+            gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
+            assert_eq!(
+                gpu.submit_animated_rlyt_layout(
+                    &layout,
+                    AnimationFrame {
+                        animation: &animation,
+                        frame
+                    },
+                    EFB,
+                    EFB,
+                    DEPTH,
+                ),
+                Ok(true)
+            );
+            gpu.feed(&copy.0, &host.mem, &mut Vec::new());
+            let output = gpu.take_output();
+            assert_eq!(output.new_textures.len(), usize::from(frame == -1.0));
+            let [Cmd::Draw(_), Cmd::Draw(target), Cmd::Draw(decoy), Cmd::CopyXfb { addr: XFB, .. }] =
+                output.cmds.as_slice()
+            else {
+                panic!("unexpected FIFO, layout and copy order");
+            };
+            for (draw, c1) in [(target, c1), (decoy, [SIBLING_C1, SIBLING_BG])] {
+                let words = &output.shadings[draw.shading as usize].0;
+                assert_eq!(words[sh::TEX], 1);
+                assert_eq!(words[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6], c1);
+            }
+            // Pin inherited MAT alpha at the vertex boundary as well as in the EFB.
+            for (vertices, alpha) in [
+                (&output.vertices[4..8], rgba[3]),
+                (&output.vertices[8..12], 110),
+            ] {
+                assert!(vertices
+                    .iter()
+                    .all(|v| v.color[0][3] == f32::from(alpha) / 255.0));
+            }
+            let (actual, actual_xfb) = capture(&mut host, &output);
+            assert!(
+                actual.color == efb.color && actual.depth == efb.depth,
+                "frame {frame}, threaded={threaded}"
+            );
+            assert_eq!(
+                (actual_xfb.width, actual_xfb.height),
+                (xfb.width, xfb.height)
+            );
+            assert!(
+                actual_xfb.rgba == xfb.rgba,
+                "frame {frame}, threaded={threaded}"
+            );
+            gpu.recycle(output);
+        }
+        let duplicate = gpu
+            .load_rlyt_layout(&ambiguous, b"tint.brlyt", b"", raster)
+            .unwrap();
+        let uploads = gpu.take_output();
+        assert!(uploads.cmds.is_empty());
+        gpu.recycle(uploads);
+        gpu.feed(&prefix.0, &host.mem, &mut Vec::new());
+        for (layout, animation, error) in [
+            (
+                &duplicate,
+                &animation,
+                Error::AmbiguousAnimationMaterial(*RLTS_MATERIAL_NAME),
+            ),
+            (&layout, &out_of_range, Error::InvalidAnimationFrame),
+        ] {
+            assert_eq!(
+                gpu.submit_animated_rlyt_layout(
+                    layout,
+                    AnimationFrame {
+                        animation,
+                        frame: 8.0
+                    },
+                    EFB,
+                    EFB,
+                    DEPTH,
+                ),
+                Err(HostPortError::Layout(error))
+            );
+        }
+        gpu.feed(&copy.0, &host.mem, &mut Vec::new());
+        let output = gpu.take_output();
+        assert!(output.new_textures.is_empty() && output.evicted.is_empty());
+        assert!(matches!(
+            output.cmds.as_slice(),
+            [Cmd::Draw(_), Cmd::CopyXfb { addr: XFB, .. }]
+        ));
+        let (actual, _) = capture(&mut host, &output);
+        assert_eq!(px(&actual, 54, 48), BG);
+        assert_eq!(px(&actual, 94, 48), BG);
+        assert_eq!(actual.depth[48 * 640 + 94], 0xe0_0000);
+        gpu.recycle(output);
+    }
+}
+
+fn brlan_rlmc_clip(signed_element: u8, final_red: f32) -> Vec<u8> {
+    let mut pai = vec![0, 8, 0, 0, 0, 0, 0, 1];
+    pai.extend(20u32.to_be_bytes());
+    pai.extend(24u32.to_be_bytes());
+    pai.extend(RLTS_MATERIAL_NAME);
+    pai.extend([1, 1, 0, 0]);
+    pai.extend(28u32.to_be_bytes());
+    pai.extend(b"RLMC\x04\0\0\0");
+    for offset in [24u32, 60, 96, 132] {
+        pai.extend(offset.to_be_bytes());
+    }
+    for (element, from, to) in [
+        (0, 100.0, 144.0),
+        (3, -4.5, 300.5),
+        (signed_element, -96.75, final_red),
+        (9, -12.5, 20.5),
+    ] {
+        pai.extend([0, element, 2, 0, 0, 2, 0, 0]);
+        pai.extend(12u32.to_be_bytes());
+        pai.extend(
+            [0.0, from, 0.0, 4.0, to, 0.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+    }
+    let mut clip = rlyt_sections([(b"pai1", pai)]);
+    clip[..4].copy_from_slice(b"RLAN");
+    clip
+}
+
+fn brlan_rlmc_archive(texels: &[u8], duplicate_name: bool) -> Vec<u8> {
+    let [canvas, mut names, standard] = modulate_picture_sections(0);
+    names.truncate(12);
+    names.extend(b"ink.tpl\0");
+    let mut record = standard[8..].to_vec();
+    record[60] |= 8; // Explicit MAT color.
+    record[72..76].fill(0); // Unlit RGB and alpha both come from MAT.
+    record.splice(76..76, [0; 4]); // MAT RGBA8 follows the channel control.
+    record[89] = 0x4a; // Consumes signed C1 as the TEV D input.
+    let tail = record.len() - 8;
+    record[tail..].copy_from_slice(&[0x76, 0, 48, 0, 0, 4, 5, 15]); // Alpha >=48, no blend.
+    let mut materials = vec![0, 2, 0, 0];
+    materials.extend(20u32.to_be_bytes());
+    materials.extend((20 + record.len() as u32).to_be_bytes());
+    for (name, rgba, c1r) in [
+        (RLTS_MATERIAL_NAME, [100, 142, 184, 220], 4i16),
+        (
+            if duplicate_name {
+                RLTS_MATERIAL_NAME
+            } else {
+                b"same-prefix-1234\xfeInk"
+            },
+            [120, 160, 200, 220],
+            6,
+        ),
+    ] {
+        record[..20].copy_from_slice(name);
+        record[28..36].copy_from_slice(
+            &[c1r, -12, 22, 177]
+                .into_iter()
+                .flat_map(i16::to_be_bytes)
+                .collect::<Vec<_>>(),
+        );
+        record[76..80].copy_from_slice(&rgba);
+        materials.extend(&record);
+    }
+    let pane = |flags, alpha, x, y| {
+        let mut body = vec![0; 28];
+        body[..3].copy_from_slice(&[flags, 0, alpha]);
+        body.extend(
+            [x, y, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 24.0, 20.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let pic = |x, material| {
+        let mut body = pane(1, 255, x, -40.0);
+        body.extend([255; 16]);
+        body.extend([0, material, 1, 0]);
+        body.extend(
+            [0.0f32, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+                .into_iter()
+                .flat_map(f32::to_be_bytes),
+        );
+        body
+    };
+    let layout = rlyt_sections([
+        (b"lyt1", canvas),
+        (b"txl1", names),
+        (b"mat1", materials),
+        (b"pan1", pane(3, 128, 0.0, 0.0)),
+        (b"pas1", Vec::new()),
+        (b"pic1", pic(48.0, 0)),
+        (b"pic1", pic(88.0, 1)),
+        (b"pae1", Vec::new()),
+    ]);
+    let mut tpl = vec![0; 64];
+    tpl[..16].copy_from_slice(b"\0\x20\xaf\x30\0\0\0\x01\0\0\0\x0c\0\0\0\x14");
+    tpl[20..32].copy_from_slice(&[0, 8, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64]);
+    tpl.extend(texels);
+    window_fixture_archive(&[("tint.brlyt", layout), ("ink.tpl", tpl)])
 }
 
 fn check_model_archive_texture(format: u32, authored_sampler: bool) {
