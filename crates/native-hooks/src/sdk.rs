@@ -24570,7 +24570,7 @@ mod tests {
         let mr = |dest: u32, src: u32| 0x7c00_0378 | src << 21 | dest << 16 | src << 11;
         let b = |from: u32, to: u32| 0x4800_0000 | (to.wrapping_sub(from) & 0x03ff_fffc);
         let bl = |from: u32, to: u32| b(from, to) | 1;
-        let bc = |op, from: u32, to: u32| op | ((4 * to.wrapping_sub(from)) & 0xfffc);
+        let bc = |op, from: u32, to: u32| op | (to.wrapping_sub(from).wrapping_mul(4) & 0xfffc);
         let body = [
             d(37, 1, 1, -32),
             0x7c08_02a6,
