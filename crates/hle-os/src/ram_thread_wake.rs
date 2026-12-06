@@ -88,7 +88,7 @@ const OWNED_HEAD: u32 = 0x2f4;
 const OWNED_TAIL: u32 = 0x2f8;
 const ACTIVE_NEXT: u32 = 0x2fc;
 const ACTIVE_PREV: u32 = 0x300;
-const THREAD_BYTES: u32 = 0x318;
+pub(super) const THREAD_BYTES: u32 = 0x318;
 const MUTEX_OWNER: u32 = 8;
 const MUTEX_COUNT: u32 = 12;
 const MUTEX_NEXT: u32 = 16;
@@ -3731,6 +3731,13 @@ fn queue_nodes(
         thread = word(mem, thread + NEXT)?;
     }
     (thread == 0 && previous == tail).then_some(nodes)
+}
+
+pub(super) fn is_running_thread(mem: &Mem, thread: u32) -> bool {
+    mem.ram(thread, THREAD_BYTES as usize).is_some()
+        && thread_state(mem, thread) == Some(RUNNING)
+        && word(mem, thread + SUSPEND) == Some(0)
+        && word(mem, thread + QUEUE) == Some(0)
 }
 
 fn thread_state(mem: &Mem, thread: u32) -> Option<u16> {

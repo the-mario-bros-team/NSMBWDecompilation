@@ -535,6 +535,78 @@ fn opt_in_ram_libc_calls_the_guest_only_when_the_ram_operation_declines() {
     assert_eq!(actual.into_bytes(), expected.into_bytes());
 }
 
+#[test]
+fn accounted_game_report_tracks_host_commits_and_rollbacks_separately_from_sdk() {
+    const OK: u32 = ACTOR + 0x200;
+    const FAIL: u32 = ACTOR + 0x220;
+    const SDK: u32 = ACTOR + 0x240;
+    const PENDING: RelAddress = RelAddress {
+        module: ENTRY.module + 1,
+        section: 1,
+        offset: 0x20,
+    };
+    unsafe fn succeed(
+        _: &mut (dyn GuestRuntime + 'static),
+        g: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        g[3] + 1
+    }
+    unsafe fn disagree(
+        _: &mut (dyn GuestRuntime + 'static),
+        g: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        g[3] + 2
+    }
+    let fixture = DiscFixture::new();
+    let mut system = fixture.boot("game-accounting");
+    system.set_native_accounted(true, 3);
+    system.register_ram_libc(SDK, ram_libc::RamLibc::Memset);
+    assert!(system.native_game_profile().is_none(), "SDK only");
+    system.register_native(OK, succeed);
+    system.register_native(FAIL, disagree);
+    let (_, main_only) = system.native_game_profile().unwrap();
+    system.register_native_rel(PENDING, succeed, 1);
+    let (budget, configured) = system.native_game_profile().unwrap();
+    assert_eq!(budget, 3);
+    assert_ne!(configured, main_only);
+    system.set_sdk_accounted_budget([SDK].into_iter(), 1);
+    assert_eq!(
+        system.native_game_profile().unwrap(),
+        (budget, configured.clone())
+    );
+
+    for (address, insn) in [(OK, 0x3863_0001), (FAIL, 0x3863_0001), (SDK, 0x9883_0000)] {
+        system.mem.write_u32(address, insn).unwrap();
+        system.mem.write_u32(address + 4, 0x4e80_0020).unwrap();
+    }
+    for (address, r3, result, counts) in [
+        (OK, 9, 10, (1, 0)),
+        (SDK, STATE, STATE, (1, 0)),
+        (FAIL, 41, 42, (1, 1)),
+    ] {
+        system.cpu.gpr[1] = STATE + 0x100;
+        system.cpu.gpr[3..6].copy_from_slice(&[r3, 0xaa, 1]);
+        system.cpu.pc = address;
+        system.cpu.lr = PARK;
+        system.run_field(system.cpu.cycles + SLICE).unwrap();
+        assert_eq!(system.cpu.gpr[3], result);
+        assert_eq!(system.native_game_report(), counts);
+    }
+    assert_eq!(system.mem.read_u8(STATE), Ok(0xaa));
+    assert_eq!(
+        system.native_per_body(),
+        vec![(OK, 1, 0, 0), (SDK, 1, 0, 0), (FAIL, 0, 1, 0)]
+    );
+    assert_eq!(system.native_report(), (2, 1));
+    system.set_native_lockstep(true, 10);
+    assert!(
+        system.native_game_profile().is_none(),
+        "lockstep is shadow-only"
+    );
+}
+
 fn compare_accounted_libc(
     words: &[u32],
     operation: crate::ram_libc::RamLibc,
@@ -9758,6 +9830,11 @@ fn e1_brstm_rebound_file_stream_declines_the_queued_copy() {
 }
 
 #[test]
+fn e1_brstm_stop_and_reprepare_retire_trials_for_reused_addresses() {
+    run_e1_brstm_ring_copy(E1RingFixture::ReusedPlayer);
+}
+
+#[test]
 fn e1_pcm_brstm_copy_binding_matches_guest_pcm_and_declines_an_occupied_ring() {
     for codec in [1, 0] {
         let guest = run_e1_brstm_ring_fixture(E1RingFixture::GuestRead, codec, false);
@@ -9808,6 +9885,31 @@ fn e1_pcm_ax_preemptive_loop_covers_active_pair_and_singleton() {
 #[test]
 fn e1_pcm16_ax_starts_with_a_nonzero_seek_across_the_prefilled_ring() {
     run_e1_brstm_ring_fixture(E1RingFixture::GuestPcm16Seek, 1, false);
+}
+
+#[test]
+fn e1_pcm16_ax_pause_and_resume_preserve_live_src_and_depop() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestPcm16Pause, 1, false);
+}
+
+#[test]
+fn e1_pcm16_ax_pitch_update_keeps_live_phase_and_taps() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestPcm16Pitch, 1, false);
+}
+
+#[test]
+fn e1_pcm16_ax_envelope_update_ramps_signed_pcm_without_resetting_src() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestPcm16Envelope, 1, false);
+}
+
+#[test]
+fn e1_pcm16_ax_main_mix_ramps_stereo_pan_without_resetting_src() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestPcm16MainMix, 1, false);
+}
+
+#[test]
+fn e1_pcm16_ax_aux_a_feeds_stereo_sends_through_a_guest_effect() {
+    run_e1_brstm_ring_fixture(E1RingFixture::GuestPcm16AuxA, 1, false);
 }
 
 #[test]
@@ -9891,11 +9993,17 @@ enum E1RingFixture {
     GuestActivePrefixTerminalStop,
     GuestActivePrefixPcmLoop,
     GuestPcm16Seek,
+    GuestPcm16Pause,
+    GuestPcm16Pitch,
+    GuestPcm16Envelope,
+    GuestPcm16MainMix,
+    GuestPcm16AuxA,
     GuestAdpcmSeek,
     GuestActivePrefixAdpcmLoop,
     GuestActivePrefixAdpcmResume,
     QueuedRead,
     QueuedRebound,
+    ReusedPlayer,
     GuestMono,
     QueuedMono,
     GuestLaterPair,
@@ -10136,6 +10244,140 @@ fn run_e1_ring_copy_wait(
             .unwrap();
         system.cancel_e1_ring_copy();
     }
+}
+
+fn assert_e1_stream_copy_lifetimes(
+    system: &mut System,
+    file: &[u8],
+    observed: nw4r_stream::E1StereoRefill,
+    vpbs: [u32; 2],
+    buffers: [u32; 2],
+    fd: u32,
+) {
+    const STOP: u32 = 0x8027_D160;
+    const PREPARE: u32 = 0x8027_CD20;
+    const REACQUIRE: u32 = ACTOR + 0x2E00;
+    const RELOCATED_PREPARE: u32 = ACTOR + 0x2E20;
+    const OTHER_PLAYER: u32 = 0x80F8_0000;
+    const COPY: u32 = 0x8027_DA00;
+    const STAGING: u32 = 0x8041_2FA0;
+    const DISC_EXTENT: u64 = 0x8000;
+    const STOP_OPS: [u32; 10] = [
+        0x3800_0000, // Discard the old file and release its ring and track.
+        0x9003_0808,
+        0x9003_0818,
+        0x9003_084C,
+        0x9003_0B5C,
+        0x9803_0102,
+        0x9803_0103,
+        0x9803_0101,
+        0x6000_0000,
+        0x4E80_0020,
+    ];
+    const PREPARE_OPS: [u32; 10] = [
+        0x9083_0808, // Republish the FileStream and caller position.
+        0x90A3_014C,
+        0x90C3_0150,
+        0x3800_0000,
+        0x9803_0104,
+        0x9803_0105,
+        0x9803_0106,
+        0x3800_0001,
+        0x9803_0101,
+        0x4E80_0020,
+    ];
+    const REACQUIRE_OPS: [u32; 4] = [0x90E3_0B5C, 0x9103_0818, 0x9123_084C, 0x4E80_0020];
+    system.mem.write_u32(STOP - 4, 0x6000_0000).unwrap();
+    for (pc, body) in [
+        (STOP, STOP_OPS.as_slice()),
+        (PREPARE, &PREPARE_OPS),
+        (RELOCATED_PREPARE, &PREPARE_OPS),
+        (REACQUIRE, &REACQUIRE_OPS),
+    ] {
+        for (i, &word) in body.iter().enumerate() {
+            system.mem.write_u32(pc + 4 * i as u32, word).unwrap();
+        }
+    }
+    let player = observed.player;
+    let snapshot = |system: &System| {
+        let player = system.mem.ram(player, 0xB60).unwrap();
+        let descriptor = system.mem.ram(observed.file_stream, 0x60).unwrap();
+        let vpb = vpbs.map(|address| system.mem.ram(address, 0x168).unwrap().to_vec());
+        let ports = [0x808, 0x818, 0x84C, 0xB5C]
+            .map(|at| u32::from_be_bytes(player[at..at + 4].try_into().unwrap()));
+        (ports, descriptor.to_vec(), vpb)
+    };
+    let call = |system: &mut System, pc, args: [u32; 7], steps| {
+        let mut cpu = system.cpu.clone();
+        system.cpu.pc = pc;
+        system.cpu.lr = PARK;
+        system.cpu.gpr[3..10].copy_from_slice(&args);
+        if steps == 0 {
+            system.run_field(system.cpu.cycles + 32).unwrap();
+        } else {
+            system.run_slice(steps, |_, _, _| true).unwrap();
+        }
+        assert_eq!(system.cpu.pc, PARK);
+        cpu.cycles = system.cpu.cycles;
+        system.cpu = cpu;
+    };
+    let stop =
+        |system: &mut System, address| call(system, STOP - 4, [address, 0, 0, 0, 0, 0, 0], 0);
+    let [file_stream, left, right, voice] = snapshot(system).0;
+    assert_eq!(file_stream, observed.file_stream);
+    let args = [
+        player,
+        file_stream,
+        system.mem.read_u32(player + 0x14C).unwrap(),
+        system.mem.read_u32(player + 0x150).unwrap(),
+        voice,
+        left,
+        right,
+    ];
+    run_e1_ring_copy_wait(system, file, observed, None, buffers, fd, 0);
+    // Cache a decoded fall-through block before any trial installs its stops.
+    stop(system, OTHER_PLAYER);
+    let initial = snapshot(system);
+    system
+        .queue_e1_mounted_ring_copy(DISC_EXTENT, file, observed, &vpbs)
+        .unwrap();
+    stop(system, OTHER_PLAYER);
+    assert!(system.memcpy_uses_interpreter());
+    stop(system, player);
+    assert_eq!(system.mem.read_u32(player + 0x808), Ok(0));
+    assert_eq!(system.mem.read_u32(player + 0xB5C), Ok(0));
+    assert_eq!(system.mem.read_u8(player + 0x101), Ok(0));
+    // Isolate Stop: run equivalent prepare stores away from its watched entry.
+    call(system, RELOCATED_PREPARE, args, PREPARE_OPS.len() as u64);
+    call(system, REACQUIRE, args, REACQUIRE_OPS.len() as u64);
+    assert_eq!(snapshot(system), initial);
+    run_e1_ring_copy_wait(system, file, observed, None, buffers, fd, 0);
+    assert_eq!(
+        system.e1_ring_copy_commits(),
+        (0, 0),
+        "the stopped player must not carry a queued trial"
+    );
+
+    // Arm directly at the real copy call after the preceding completed read.
+    system.cpu.pc = COPY;
+    system.cpu.gpr[3..6].copy_from_slice(&[buffers[0], STAGING, 32]);
+    system.run_slice(1, |_, _, _| true).unwrap();
+    assert!(system.arm_e1_stereo_ring_copy(file, observed, vpbs));
+    let prepared = snapshot(system);
+    let mut other_args = args;
+    other_args[0] = OTHER_PLAYER;
+    call(system, PREPARE, other_args, PREPARE_OPS.len() as u64);
+    assert!(system.memcpy_uses_interpreter());
+    call(system, PREPARE, args, PREPARE_OPS.len() as u64);
+    assert_eq!(snapshot(system), prepared);
+    run_e1_ring_copy_wait(system, file, observed, None, buffers, fd, 0);
+    assert_eq!(
+        system.e1_ring_copy_commits(),
+        (0, 0),
+        "the reprepared player must not carry an armed trial"
+    );
+    run_e1_ring_copy_wait(system, file, observed, Some((vpbs, false)), buffers, fd, 0);
+    assert_eq!(system.e1_ring_copy_commits(), (2, 64));
 }
 
 fn run_e1_brstm_ring_copy(mode: E1RingFixture) -> (Vec<u8>, u64, Vec<i16>) {
@@ -10417,7 +10659,17 @@ fn run_e1_brstm_ring_fixture(
     );
     let terminal_prefix = mode == E1RingFixture::GuestActivePrefixTerminalStop;
     let adpcm_seek = mode == E1RingFixture::GuestAdpcmSeek;
-    let startup_seek = mode == E1RingFixture::GuestPcm16Seek || adpcm_seek;
+    let pause = mode == E1RingFixture::GuestPcm16Pause;
+    let startup_seek = pause
+        || adpcm_seek
+        || matches!(
+            mode,
+            E1RingFixture::GuestPcm16Seek
+                | E1RingFixture::GuestPcm16Pitch
+                | E1RingFixture::GuestPcm16Envelope
+                | E1RingFixture::GuestPcm16MainMix
+                | E1RingFixture::GuestPcm16AuxA
+        );
     let prefix_adpcm_loop = matches!(
         mode,
         E1RingFixture::GuestActivePrefixAdpcmLoop | E1RingFixture::GuestActivePrefixAdpcmResume
@@ -10740,7 +10992,13 @@ fn run_e1_brstm_ring_fixture(
                     .iter_mut()
                     .enumerate()
                 {
-                    *sample = e1_seek_pcm_sample(row * 16 + i)[channel].to_be_bytes();
+                    let index = row * 16 + i;
+                    let frame = if pause {
+                        e1_pause_pcm_sample(index)
+                    } else {
+                        e1_seek_pcm_sample(index)
+                    };
+                    *sample = frame[channel].to_be_bytes();
                 }
             }
         }
@@ -11010,7 +11268,7 @@ fn run_e1_brstm_ring_fixture(
     }
     system.mem.write_u32(entry + 64, 0x4E80_0020).unwrap();
     if startup_seek {
-        return assert_e1_prefilled_seek(&mut system, &file, observed, fd, vpbs, pbs, adpcm_seek);
+        return assert_e1_prefilled_seek(&mut system, &file, observed, fd, vpbs, pbs, mode);
     }
     if mode == E1RingFixture::GuestMonoTerminalStop {
         return assert_e1_mounted_terminal_stop(
@@ -11061,7 +11319,9 @@ fn run_e1_brstm_ring_fixture(
         run_e1_ring_copy_wait(&mut system, &file, earlier, None, early_buffers, fd, 0);
         assert_eq!(system.e1_ring_copy_commits(), (0, 0));
     }
-    if later
+    if mode == E1RingFixture::ReusedPlayer {
+        assert_e1_stream_copy_lifetimes(&mut system, &file, observed, vpbs, ring_buffers, fd);
+    } else if later
         || mono
         || matches!(
             mode,
@@ -11135,6 +11395,11 @@ fn run_e1_brstm_ring_fixture(
             | E1RingFixture::GuestActivePrefixTerminalStop
             | E1RingFixture::GuestActivePrefixPcmLoop
             | E1RingFixture::GuestPcm16Seek
+            | E1RingFixture::GuestPcm16Pause
+            | E1RingFixture::GuestPcm16Pitch
+            | E1RingFixture::GuestPcm16Envelope
+            | E1RingFixture::GuestPcm16MainMix
+            | E1RingFixture::GuestPcm16AuxA
             | E1RingFixture::GuestAdpcmSeek
             | E1RingFixture::GuestActivePrefixAdpcmLoop
             | E1RingFixture::GuestActivePrefixAdpcmResume
@@ -11149,7 +11414,10 @@ fn run_e1_brstm_ring_fixture(
             | E1RingFixture::QueuedMono
             | E1RingFixture::QueuedLaterSingle
             | E1RingFixture::QueuedLimited => 1,
-            E1RingFixture::Manual | E1RingFixture::QueuedRead | E1RingFixture::QueuedLaterPair => 2,
+            E1RingFixture::Manual
+            | E1RingFixture::QueuedRead
+            | E1RingFixture::QueuedLaterPair
+            | E1RingFixture::ReusedPlayer => 2,
         }
     };
     assert_eq!(
@@ -12096,6 +12364,14 @@ fn e1_seek_pcm_sample(sample: usize) -> [i16; 2] {
     [-1000 + 240 * row + 8 * at, 1600 - 144 * row - 12 * at]
 }
 
+fn e1_pause_pcm_sample(sample: usize) -> [i16; 2] {
+    if (36..=37).contains(&sample) {
+        [384, -480]
+    } else {
+        e1_seek_pcm_sample(sample)
+    }
+}
+
 fn e1_seek_adpcm_yn(row: usize, channel: usize) -> [i16; 2] {
     let row = row as i16;
     if channel == 0 {
@@ -12124,7 +12400,7 @@ fn assert_e1_prefilled_seek(
     fd: u32,
     sources: [u32; 2],
     pbs: [u32; 2],
-    adpcm: bool,
+    mode: E1RingFixture,
 ) -> (Vec<u8>, u64, Vec<i16>) {
     use hw::ax::{FRAME, pb};
 
@@ -12138,10 +12414,24 @@ fn assert_e1_prefilled_seek(
     const IN_ROW: u32 = 0x8001_7900;
     const ADPC_BYTES: u32 = IN_ROW + 0x20;
     const HEAD_BYTES: u32 = IN_ROW + 0x40;
+    let adpcm = mode == E1RingFixture::GuestAdpcmSeek;
+    let pause = mode == E1RingFixture::GuestPcm16Pause;
+    let live_update = matches!(
+        mode,
+        E1RingFixture::GuestPcm16Pitch | E1RingFixture::GuestPcm16Envelope
+    );
+    let stereo_mix = matches!(mode, E1RingFixture::GuestPcm16MainMix | E1RingFixture::GuestPcm16AuxA);
+    let aux_a = mode == E1RingFixture::GuestPcm16AuxA;
     let sample = if adpcm { 56 } else { 27 };
     let full_samples = if adpcm { 56 } else { 16 };
     let in_row = if adpcm { 0 } else { 11 };
-    let ratio: u32 = if adpcm { 0xC000 } else { 0x4000 };
+    let ratio: u32 = if adpcm {
+        0xC000
+    } else if pause || live_update || stereo_mix {
+        0x2400
+    } else {
+        0x4000
+    };
     let player = first.player;
     let starts = [0, 1].map(|i| system.mem.read_u32(player + 0x818 + 0x34 * i).unwrap());
     for start in starts {
@@ -12365,6 +12655,17 @@ fn assert_e1_prefilled_seek(
         );
         assert_eq!(system.mem.read_u16(image + pb::SRC_TYPE), Ok(1));
         system.mem.write_u32(image + pb::RATIO, ratio).unwrap();
+        if pause || live_update || stereo_mix {
+            system.mem.write_u16(image + pb::FRAC, 0x4000).unwrap();
+        }
+        if stereo_mix {
+            let control = if aux_a { 0x0003_0003 } else { 3 };
+            system.mem.write_u32(image + pb::MIXER_CONTROL, control).unwrap();
+            let routes = if aux_a { 4 } else { 2 };
+            for (channel, gain) in E1_MIX_INITIAL[lane].into_iter().take(routes).enumerate() {
+                system.mem.write_u16(image + pb::MIXER + 4 * channel as u32, gain).unwrap();
+            }
+        }
         if adpcm {
             system.cpu.gpr[4..7].copy_from_slice(&[
                 HEAD_BYTES + 0x90 + 0x38 * lane as u32,
@@ -12480,6 +12781,19 @@ fn assert_e1_prefilled_seek(
         .verify_e1_ax_published(&publication, GENERATION)
         .unwrap();
     assert_eq!(published.parameter_blocks(), pbs);
+    if pause {
+        return assert_e1_pcm16_pause_resume(system, &publication, player, sources, starts, GENERATION);
+    }
+    if live_update {
+        return assert_e1_pcm16_live_update(
+            system, &publication, player, sources, starts, GENERATION, mode,
+        );
+    }
+    if stereo_mix {
+        return assert_e1_pcm16_stereo_mix(
+            system, &publication, player, sources, starts, GENERATION, aux_a,
+        );
+    }
     system.hw.borrow_mut().dsp.ax.set_native_fixed_src1(true);
     let start = system.cpu.cycles + 32;
     start_ax_ppc_dma_at(system, start);
@@ -12572,6 +12886,1197 @@ fn assert_e1_prefilled_seek(
     let mut cpu = Snap::saver();
     system.cpu.snap(&mut cpu);
     (cpu.into_bytes(), system.steps, played)
+}
+
+fn assert_e1_pcm16_pause_resume(
+    system: &mut System,
+    initial: &nw4r_stream::E1StereoAxPublication,
+    player: u32,
+    sources: [u32; 2],
+    starts: [u32; 2],
+    generation: u64,
+) -> (Vec<u8>, u64, Vec<i16>) {
+    use hw::ax::{FRAME, pb};
+
+    const BROADCAST: u32 = ACTOR + 0x2600;
+    const UPDATE: u32 = ACTOR + 0x2640;
+    const SET_STATE: u32 = ACTOR + 0x2680;
+    const SERVICE: u32 = ACTOR + 0x2700;
+    const READBACK: u32 = ACTOR + 0x2780;
+    const DEPOP: u32 = ACTOR + 0x2800;
+    const CLEAR_STUDIO: u32 = ACTOR + 0x2840;
+    const STUDIO: u32 = 0x8037_CDA0;
+    const ACCUMULATOR: u32 = 0x8001_79E0;
+    let published = system.verify_e1_ax_published(initial, generation).unwrap();
+    let pbs = published.parameter_blocks();
+    let track = player + 0xB58;
+    let voice = system.mem.read_u32(track + 4).unwrap();
+    let owners = sources.map(|source| system.mem.read_u32(source + 0x14).unwrap());
+    for owner in owners {
+        system.mem.write_u16(owner + 8, 0x8000).unwrap();
+        system.mem.write_u16(owner + 0xE, 0x8000).unwrap();
+    }
+    system
+        .mem
+        .ram_mut(voice + 0x9C, 5)
+        .unwrap()
+        .copy_from_slice(&[1, 1, 1, 0, 0]);
+    let broadcast = [
+        0x88A3_0107,
+        0x88C3_0109,
+        0x7CA5_3378, // Pause reason bytes.
+        0x88C3_0108,
+        0x7C05_3000,
+        0x4182_001C, // Only changed state.
+        0x8083_0B5C,
+        0x98A4_009F,
+        0xA0C4_00A2,
+        0x60C6_0002,
+        0xB0C4_00A2,
+        0x98A3_0108,
+    ];
+    let update = [
+        0x8903_009F,
+        0x9903_00A0,
+        0xA123_00A2,
+        0x7129_FFFD,
+        0xB123_00A2,
+    ];
+    let setter = [
+        0xA0C4_0008,
+        0xB0C3_0092,
+        0xB003_0094,
+        0xB004_000A, // Steady Sync envelope.
+        0x88A5_00A0,
+        0x38C0_0001,
+        0x7CC5_3050,
+        0xB0C3_0038,
+        0x80E3_001C,
+        0x60E7_0104,
+        0x90E3_001C,
+        0x2C06_0000,
+        0x4082_000C,
+        0x38E0_0001,
+        0x90E3_0020,
+    ];
+    let service = [
+        0xA0C3_0038,
+        0xB0C4_0010,
+        0xA0C3_0092,
+        0xB0C4_006A,
+        0xA0C3_0094,
+        0xB0C4_006C,
+        0xA0C4_007A,
+        0xB0C3_00A2,
+        0xA0C4_007C,
+        0xB0C3_00A4,
+        0x9003_001C,
+        0x9003_0020,
+    ];
+    let readback = [
+        0xA0C4_0010,
+        0xB0C3_0038,
+        0xA0C4_006A,
+        0xB0C3_0092,
+        0xA0C4_007A,
+        0xB0C3_00A2,
+        0xA0C4_007C,
+        0xB0C3_00A4,
+    ];
+    let depop = [
+        0xA8C3_0000,
+        0x80E4_0000,
+        0x7CC6_3A14, // Sign-extended DPOP plus accumulator.
+        0x3900_0060,
+        0x7CE6_43D6,
+        0x7D27_00D0, // Signed quotient and its negation.
+        0x90C5_0000,
+        0xB125_0004,
+        0x7CE7_41D6,
+        0x7CC7_3050,
+        0x90C4_0000, // Keep the remainder.
+    ];
+    let clear = [0x9003_0000, 0xB003_0004, 0x9003_0006, 0xB003_000A];
+    let indexed_service = [E1_AX_INDEXED_PB.as_slice(), &service].concat();
+    let indexed_readback = [E1_AX_INDEXED_PB.as_slice(), &readback].concat();
+    for (entry, words) in [
+        (BROADCAST, broadcast.as_slice()),
+        (UPDATE, &update),
+        (SET_STATE, &setter),
+        (SERVICE, &indexed_service),
+        (READBACK, &indexed_readback),
+        (DEPOP, &depop),
+        (CLEAR_STUDIO, &clear),
+    ] {
+        for (i, &word) in words.iter().enumerate() {
+            system.mem.write_u32(entry + 4 * i as u32, word).unwrap();
+        }
+    }
+    let run = |system: &mut System, pc, argument, count: usize| {
+        system.cpu.pc = pc;
+        system.cpu.gpr[0] = 0;
+        system.cpu.gpr[3] = argument;
+        system.run_slice(count as u64, |_, _, _| true).unwrap();
+    };
+    let poll = |system: &mut System| {
+        for source in sources {
+            run(system, READBACK, source, indexed_readback.len());
+        }
+    };
+    let request = |system: &mut System, pause: bool| {
+        system
+            .mem
+            .write_u8(player + 0x109, u8::from(pause))
+            .unwrap();
+        run(system, BROADCAST, player, broadcast.len());
+        assert_eq!(system.mem.read_u8(player + 0x108), Ok(u8::from(pause)));
+        assert_eq!(system.mem.read_u16(voice + 0xA2), Ok(2));
+        run(system, UPDATE, voice, update.len());
+        for (source, owner) in sources.into_iter().zip(owners) {
+            system.cpu.gpr[4..6].copy_from_slice(&[owner, voice]);
+            let steps = if pause {
+                setter.len()
+            } else {
+                setter.len() - 2
+            };
+            run(system, SET_STATE, source, steps);
+            assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0x104));
+            assert_eq!(system.mem.read_u32(source + 0x20), Ok(u32::from(pause)));
+        }
+        assert_eq!(system.mem.read_u8(voice + 0xA0), Ok(u8::from(pause)));
+        assert_eq!(system.mem.read_u16(voice + 0xA2), Ok(0));
+    };
+    let service = |system: &mut System| {
+        for source in sources {
+            run(system, SERVICE, source, indexed_service.len());
+            assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0));
+            assert_eq!(system.mem.read_u32(source + 0x20), Ok(0));
+        }
+    };
+    system.hw.borrow_mut().dsp.ax.set_native_fixed_src1(true);
+    let start = system.cpu.cycles + 32;
+    start_ax_ppc_dma_at(system, start);
+    let dma = |system: &mut System, period: u64| {
+        let boundary = start + period * AX_TEST_PERIOD;
+        if period != 0 {
+            advance_ax_test_clock(system, boundary);
+        }
+        play_ax_ppc_dma_block_at(system, boundary)
+    };
+    let running = dma(system, 0);
+    poll(system);
+    assert!(system.verify_e1_ax_readback(&published, generation));
+    assert_eq!(&running[running.len() - 2..], &[384, -480]);
+    for (lane, (dsp, base)) in pbs.into_iter().zip(starts).enumerate() {
+        assert_eq!(
+            system.mem.read_u32(dsp + pb::CUR_ADDR),
+            Ok((base & 0x1FFF_FFFF) / 2 + 24)
+        );
+        assert_eq!(system.mem.read_u16(dsp + pb::FRAC), Ok(0xC000));
+        assert_eq!(
+            system.mem.read_u16(dsp + pb::DPOP + 8 * lane as u32),
+            Ok([384i16, -480][lane] as u16)
+        );
+    }
+
+    let expected_state = |system: &System, running: bool| {
+        pbs.map(|dsp| {
+            let mut image = system.mem.ram(dsp, pb::SIZE).unwrap().to_vec();
+            image[pb::RUNNING as usize..pb::IS_STREAM as usize]
+                .copy_from_slice(&u16::from(running).to_be_bytes());
+            image[pb::VOL_ENV as usize..pb::LOOPING as usize].copy_from_slice(&[0x80, 0, 0, 0]);
+            image
+        })
+    };
+    let compare_dsp = |system: &System, expected: &[Vec<u8>; 2]| {
+        for (dsp, expected) in pbs.into_iter().zip(expected) {
+            assert_eq!(system.mem.ram(dsp, pb::SIZE), Some(expected.as_slice()));
+        }
+    };
+    let before = system
+        .capture_e1_stereo_pcm16_run_state(&published, generation)
+        .unwrap();
+    let frozen = expected_state(system, false);
+    request(system, true);
+    let capture_pause =
+        |system: &System| system.capture_e1_stereo_pcm16_run_publication(&before, true, generation);
+    assert!(
+        system
+            .capture_e1_stereo_pcm16_run_publication(&before, true, generation + 1)
+            .is_none()
+    );
+    for (address, wrong) in [
+        (track + 4, 0),
+        (sources[1] + 0x1C, 0x184),
+        (sources[1] + 0x20, 0),
+        (sources[1] + 0xA2, 0),
+    ] {
+        let original = system.mem.read_u32(address).unwrap();
+        system.mem.write_u32(address, wrong).unwrap();
+        assert!(capture_pause(system).is_none());
+        assert_eq!(system.mem.read_u32(address), Ok(wrong));
+        system.mem.write_u32(address, original).unwrap();
+    }
+    for address in [player + 0x108, voice + 0xA0, starts[1] + 127] {
+        let original = system.mem.read_u8(address).unwrap();
+        system.mem.write_u8(address, original ^ 1).unwrap();
+        assert!(capture_pause(system).is_none());
+        system.mem.write_u8(address, original).unwrap();
+    }
+    for (address, wrong) in [
+        (sources[1] + 0x38, 1),
+        (sources[1] + 0x92, 0x7000),
+        (pbs[1] + pb::FRAC, 0x4000),
+    ] {
+        let original = system.mem.read_u16(address).unwrap();
+        system.mem.write_u16(address, wrong).unwrap();
+        assert!(capture_pause(system).is_none());
+        system.mem.write_u16(address, original).unwrap();
+    }
+    let pause = capture_pause(system).expect("mounted PCM16 pause publication");
+    for (lane, dsp) in pbs.into_iter().enumerate() {
+        let lane = lane as u32;
+        system.cpu.gpr[4..6].copy_from_slice(&[ACCUMULATOR + 4 * lane, STUDIO + 6 * lane]);
+        run(system, DEPOP, dsp + pb::DPOP + 8 * lane, depop.len());
+        assert_eq!(system.mem.read_u32(ACCUMULATOR + 4 * lane), Ok(0));
+    }
+    service(system);
+    compare_dsp(system, &frozen);
+    let paused = system.verify_e1_ax_published(&pause, generation).unwrap();
+    system.mem.write_u32(AX_TEST_LIST + 2, STUDIO).unwrap();
+    let tail = dma(system, 1);
+    poll(system);
+    assert!(system.verify_e1_ax_readback(&paused, generation));
+    compare_dsp(system, &frozen);
+    for (i, frame) in tail.as_chunks::<2>().0.iter().enumerate() {
+        let i = i as i16;
+        assert_eq!(*frame, [384 - 4 * i, -480 + 5 * i]);
+    }
+    run(system, CLEAR_STUDIO, STUDIO, clear.len());
+    let silent = dma(system, 2);
+    assert_eq!(silent, [0; 2 * FRAME]);
+    poll(system);
+    assert!(system.verify_e1_ax_readback(&paused, generation));
+    compare_dsp(system, &frozen);
+    system.mem.write_u16(pbs[1] + pb::FRAC, 0x4000).unwrap();
+    assert!(!system.verify_e1_ax_readback(&paused, generation));
+    system.mem.write_u16(pbs[1] + pb::FRAC, 0xC000).unwrap();
+    let before = system
+        .capture_e1_stereo_pcm16_run_state(&paused, generation)
+        .unwrap();
+    let resumed_image = expected_state(system, true);
+    request(system, false);
+    let capture_resume = |system: &System| {
+        system.capture_e1_stereo_pcm16_run_publication(&before, false, generation)
+    };
+    system.mem.write_u32(sources[1] + 0x20, 1).unwrap();
+    assert!(capture_resume(system).is_none());
+    system.mem.write_u32(sources[1] + 0x20, 0).unwrap();
+    let resume = capture_resume(system).expect("mounted PCM16 resume publication");
+    service(system);
+    compare_dsp(system, &resumed_image);
+    let resumed_publication = system.verify_e1_ax_published(&resume, generation).unwrap();
+    let resumed = dma(system, 3);
+    poll(system);
+    assert!(system.verify_e1_ax_readback(&resumed_publication, generation));
+    let expected = |i| {
+        let phase = 0x4000 + (i + 1) * 0x2400;
+        let index = phase / 65536;
+        let fraction = (phase % 65536) as i32;
+        let raw = |index| {
+            if index < 4 {
+                [0; 2]
+            } else {
+                e1_pause_pcm_sample(27 + index - 4)
+            }
+        };
+        let [a, b] = [raw(index), raw(index + 1)];
+        std::array::from_fn(|lane| {
+            (i32::from(a[lane])
+                + ((i32::from(b[lane]) - i32::from(a[lane])) * fraction).div_euclid(65536))
+                as i16
+        })
+    };
+    for (i, frame) in running
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .chain(resumed.as_chunks::<2>().0)
+        .enumerate()
+    {
+        assert_eq!(*frame, expected(i), "running sample {i}");
+    }
+    for (dsp, base) in pbs.into_iter().zip(starts) {
+        assert_eq!(
+            system.mem.read_u32(dsp + pb::CUR_ADDR),
+            Ok((base & 0x1FFF_FFFF) / 2 + 38)
+        );
+        assert_eq!(system.mem.read_u16(dsp + pb::FRAC), Ok(0x4000));
+    }
+    assert_eq!(system.hw.borrow().dsp.ax.native_fixed_src1_blocks(), 4);
+    assert_eq!(system.hw.borrow().dsp.ax.voices_ended, 0);
+    let mut cpu = Snap::saver();
+    system.cpu.snap(&mut cpu);
+    (
+        cpu.into_bytes(),
+        system.steps,
+        [running, tail, silent, resumed].concat(),
+    )
+}
+
+fn assert_e1_pcm16_live_update(
+    system: &mut System,
+    initial: &nw4r_stream::E1StereoAxPublication,
+    player: u32,
+    sources: [u32; 2],
+    starts: [u32; 2],
+    generation: u64,
+    mode: E1RingFixture,
+) -> (Vec<u8>, u64, Vec<i16>) {
+    use hw::ax::{FRAME, pb};
+
+    const SET_PITCH: u32 = ACTOR + 0x2900;
+    const APPLY_PITCH: u32 = ACTOR + 0x2940;
+    const SET_SRC: u32 = ACTOR + 0x2980;
+    const SYNC: u32 = ACTOR + 0x29C0;
+    const SERVICE: u32 = ACTOR + 0x2A00;
+    const READBACK: u32 = ACTOR + 0x2A80;
+    const SET_ENV: u32 = ACTOR + 0x2B00;
+    const OLD_RATIO: u32 = 0x2400;
+    const RATIO: u32 = 0x4800;
+    const GAIN: [i32; 2] = [0x4000, 0x6000];
+    const TARGET: [i32; 2] = [0x4600, 0x5400];
+    const DELTA: [i32; 2] = [16, -32];
+    let envelope_only = mode == E1RingFixture::GuestPcm16Envelope;
+    let next_ratio = if envelope_only { OLD_RATIO } else { RATIO };
+    let gains = if envelope_only { GAIN } else { [0x8000; 2] };
+    let deltas = if envelope_only { DELTA } else { [0; 2] };
+    let published = system.verify_e1_ax_published(initial, generation).unwrap();
+    let pbs = published.parameter_blocks();
+    let voice = system.mem.read_u32(player + 0xB5C).unwrap();
+    let owners = sources.map(|source| system.mem.read_u32(source + 0x14).unwrap());
+    for (lane, owner) in owners.into_iter().enumerate() {
+        let target = if envelope_only {
+            TARGET[lane]
+        } else {
+            gains[lane]
+        };
+        system.mem.write_u16(owner + 8, gains[lane] as u16).unwrap();
+        system.mem.write_u16(owner + 0xE, target as u16).unwrap();
+    }
+    system
+        .mem
+        .ram_mut(voice + 0x9C, 5)
+        .unwrap()
+        .copy_from_slice(&[1, 1, 1, 0, 0]);
+    system
+        .mem
+        .write_u32(voice + 0xE4, 1.0f32.to_bits())
+        .unwrap();
+    let set_pitch = [
+        0xC003_00E4,
+        0xFC01_0000,
+        0x4182_0014, // Changed float pitch only.
+        0xD023_00E4,
+        0xA0C3_00A2,
+        0x60C6_0004,
+        0xB0C3_00A2,
+    ];
+    let apply_pitch = [0xA0C3_00A2, 0x70C6_FFFB, 0xB0C3_00A2];
+    let set_src = [
+        0x5486_843E,
+        0xB0C3_00CE,
+        0xB083_00D0, // Authored converted Q16 word.
+        0x80C5_0004,
+        0x64C6_0002,
+        0x90C5_0004, // Ratio-only dirty flag on AxVoice.
+    ];
+    let sync = [
+        0xA0C4_0008,
+        0xB0C3_0092,
+        0xB003_0094,
+        0xB004_000A,
+        0x80C4_0004,
+        0x60C6_0100,
+        0x90C3_001C,
+        0x9004_0004,
+    ];
+    // For these exact multiples of 96 the E1 rounding/clamp path selects
+    // the signed quotient. PPC computes it from the authored owner fields.
+    let set_envelope = [
+        0xA0A4_0008, // lhz r5,8(r4)
+        0xA0C4_000E, // lhz r6,0xe(r4)
+        0x7CE5_3050, // subf r7,r5,r6
+        0x3900_0060, // li r8,96
+        0x7CE7_43D6, // divw r7,r7,r8
+        0xB0A3_0092, // sth r5,0x92(r3)
+        0xB0E3_0094, // sth r7,0x94(r3)
+        0xB0A4_0008, // sth r5,8(r4)
+        0xB0E4_000A, // sth r7,0xa(r4)
+        0x80C4_0004, // lwz r6,4(r4)
+        0x3900_0200, // li r8,0x200
+        0x7CC6_4078, // andc r6,r6,r8
+        0x60C6_0100, // ori r6,r6,0x100
+        0x8103_001C, // lwz r8,0x1c(r3)
+        0x7CC6_4378, // or r6,r6,r8
+        0x90C3_001C, // stw r6,0x1c(r3)
+        0x9004_0004, // stw r0,4(r4)
+    ];
+    let service = [
+        0xA0C4_0010,
+        0xB0C3_0038,
+        0xA0C3_0092,
+        0xB0C4_006A,
+        0xA0C3_0094,
+        0xB0C4_006C,
+        0xA0C4_007A,
+        0xB0C3_00A2,
+        0xA0C4_007C,
+        0xB0C3_00A4,
+        0xA0C3_00CE,
+        0xB0C4_00A6,
+        0xA0C3_00D0,
+        0xB0C4_00A8,
+        0x9003_001C, // No depop request or SRC reset.
+    ];
+    let readback = [
+        0xA0C4_0010,
+        0xB0C3_0038,
+        0xA0C4_006A,
+        0xB0C3_0092,
+        0xA0C4_007A,
+        0xB0C3_00A2,
+        0xA0C4_007C,
+        0xB0C3_00A4,
+    ];
+    let indexed_service = [
+        E1_AX_INDEXED_PB.as_slice(),
+        &service[..if envelope_only { 10 } else { 14 }],
+        &service[14..],
+    ]
+    .concat();
+    let indexed_readback = [E1_AX_INDEXED_PB.as_slice(), &readback].concat();
+    for (entry, words) in [
+        (SET_PITCH, set_pitch.as_slice()),
+        (APPLY_PITCH, &apply_pitch),
+        (SET_SRC, &set_src),
+        (SYNC, &sync),
+        (SET_ENV, &set_envelope),
+        (SERVICE, &indexed_service),
+        (READBACK, &indexed_readback),
+    ] {
+        for (i, &word) in words.iter().enumerate() {
+            system.mem.write_u32(entry + 4 * i as u32, word).unwrap();
+        }
+    }
+    let run = |system: &mut System, pc, argument, count: usize| {
+        system.cpu.pc = pc;
+        system.cpu.gpr[0] = 0;
+        system.cpu.gpr[3] = argument;
+        system.run_slice(count as u64, |_, _, _| true).unwrap();
+    };
+    let poll = |system: &mut System| {
+        for source in sources {
+            run(system, READBACK, source, indexed_readback.len());
+        }
+    };
+    let input = |lane: usize, index: usize| {
+        if index < 4 {
+            0
+        } else {
+            i32::from(e1_seek_pcm_sample(27 + index - 4)[lane])
+        }
+    };
+    system.hw.borrow_mut().dsp.ax.set_native_fixed_src1(true);
+    let start = system.cpu.cycles + 32;
+    start_ax_ppc_dma_at(system, start);
+    let first = play_ax_ppc_dma_block_at(system, start);
+    poll(system);
+    assert!(system.verify_e1_ax_readback(&published, generation));
+    for (lane, (dsp, base)) in pbs.into_iter().zip(starts).enumerate() {
+        assert_eq!(
+            system.mem.read_u32(dsp + pb::CUR_ADDR),
+            Ok((base & 0x1FFF_FFFF) / 2 + 24)
+        );
+        assert_eq!(system.mem.read_u16(dsp + pb::FRAC), Ok(0xC000));
+        for j in 0..4 {
+            assert_eq!(
+                system.mem.read_u16(dsp + pb::LAST_SAMPLES + 2 * j as u32),
+                Ok(input(lane, 13 + j) as u16)
+            );
+        }
+        assert_eq!(system.mem.read_u32(dsp + pb::RATIO), Ok(0x2400));
+    }
+    let before = system
+        .capture_e1_stereo_pcm16_run_state(&published, generation)
+        .unwrap();
+    let publication = if envelope_only {
+        for (lane, (source, owner)) in sources.into_iter().zip(owners).enumerate() {
+            assert_eq!(system.mem.read_u32(owner + 4), Ok(0));
+            assert_eq!(system.mem.read_u16(owner + 8), Ok(GAIN[lane] as u16));
+            assert_eq!(system.mem.read_u16(owner + 0xE), Ok(TARGET[lane] as u16));
+            system.mem.write_u32(owner + 4, 0x200).unwrap();
+            system.cpu.gpr[4] = owner;
+            run(system, SET_ENV, source, set_envelope.len());
+            assert_eq!(system.mem.read_u32(owner + 4), Ok(0));
+            assert_eq!(system.mem.read_u16(owner + 8), Ok(GAIN[lane] as u16));
+            assert_eq!(system.mem.read_u16(owner + 0xA), Ok(DELTA[lane] as u16));
+            assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0x100));
+            assert_eq!(system.mem.read_u32(source + 0x20), Ok(0));
+            assert_eq!(
+                system.mem.read_u32(source + 0x28 + pb::RATIO),
+                Ok(OLD_RATIO)
+            );
+            assert_eq!(system.mem.read_u16(source + 0x92), Ok(GAIN[lane] as u16));
+            assert_eq!(system.mem.read_u16(source + 0x94), Ok(DELTA[lane] as u16));
+        }
+        let capture = |system: &System| {
+            system.capture_e1_stereo_pcm16_envelope_publication(&before, generation)
+        };
+        for (address, wrong) in [
+            (sources[1] + 0x1C, 0x300),
+            (sources[1] + 0x1C, 0x10100),
+            (sources[1] + 0x20, 1),
+            (owners[1] + 4, 0x100),
+        ] {
+            let original = system.mem.read_u32(address).unwrap();
+            system.mem.write_u32(address, wrong).unwrap();
+            assert!(
+                capture(system).is_none(),
+                "contradictory word at {address:#x}"
+            );
+            assert_eq!(system.mem.read_u32(address), Ok(wrong));
+            system.mem.write_u32(address, original).unwrap();
+        }
+        for (address, wrong) in [
+            (owners[0] + 8, 0x4001),
+            (owners[1] + 0xA, 0xFFFF),
+            (pbs[1] + pb::FRAC, 0),
+            (pbs[1] + pb::LAST_SAMPLES, 0),
+        ] {
+            let original = system.mem.read_u16(address).unwrap();
+            system.mem.write_u16(address, wrong).unwrap();
+            assert!(
+                capture(system).is_none(),
+                "contradictory halfword at {address:#x}"
+            );
+            system.mem.write_u16(address, original).unwrap();
+        }
+        capture(system).expect("mounted PCM16 publishes the running envelope without resetting SRC")
+    } else {
+        system.cpu.msr |= guest_cpu::MSR_FP;
+        system.cpu.fpr[1] = [2.0, 0.0];
+        run(system, SET_PITCH, voice, set_pitch.len());
+        assert_eq!(system.mem.read_u32(voice + 0xE4), Ok(2.0f32.to_bits()));
+        assert_eq!(system.mem.read_u16(voice + 0xA2), Ok(4));
+        for (source, owner) in sources.into_iter().zip(owners) {
+            assert_eq!(system.mem.read_u32(owner + 4), Ok(0));
+            system.cpu.gpr[4..6].copy_from_slice(&[RATIO, owner]);
+            run(system, SET_SRC, source, set_src.len());
+            assert_eq!(system.mem.read_u32(owner + 4), Ok(0x20000));
+            system.cpu.gpr[4] = owner;
+            run(system, SYNC, source, sync.len());
+            assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0x20100));
+            assert_eq!(system.mem.read_u32(source + 0x20), Ok(0));
+            assert_eq!(system.mem.read_u32(source + 0x28 + pb::RATIO), Ok(RATIO));
+        }
+        run(system, APPLY_PITCH, voice, apply_pitch.len());
+        assert_eq!(system.mem.read_u16(voice + 0xA2), Ok(0));
+        let capture = |system: &System| {
+            system.capture_e1_stereo_pcm16_ratio_publication(&before, RATIO, generation)
+        };
+        assert!(
+            system
+                .capture_e1_stereo_pcm16_ratio_publication(&before, RATIO + 1, generation)
+                .is_none()
+        );
+        for (address, wrong) in [
+            (sources[1] + 0x1C, 0x10100),
+            (sources[1] + 0x1C, 0x30100),
+            (sources[1] + 0x20, 1),
+            (sources[1] + 0x28 + pb::RATIO, RATIO + 1),
+        ] {
+            let original = system.mem.read_u32(address).unwrap();
+            system.mem.write_u32(address, wrong).unwrap();
+            assert!(capture(system).is_none());
+            assert_eq!(system.mem.read_u32(address), Ok(wrong));
+            system.mem.write_u32(address, original).unwrap();
+        }
+        for (address, wrong) in [
+            (voice + 0xA2, 4),
+            (pbs[1] + pb::RUNNING, 0),
+            (pbs[1] + pb::FRAC, 0),
+            (pbs[1] + pb::LAST_SAMPLES, 0),
+        ] {
+            let original = system.mem.read_u16(address).unwrap();
+            system.mem.write_u16(address, wrong).unwrap();
+            assert!(capture(system).is_none());
+            system.mem.write_u16(address, original).unwrap();
+        }
+        system.mem.write_u8(voice + 0x9E, 0).unwrap();
+        assert!(capture(system).is_none());
+        system.mem.write_u8(voice + 0x9E, 1).unwrap();
+        capture(system).expect("mounted PCM16 publishes the ratio without resetting SRC")
+    };
+    for (lane, (source, dsp)) in sources.into_iter().zip(pbs).enumerate() {
+        let mut expected = system.mem.ram(dsp, pb::SIZE).unwrap().to_vec();
+        if envelope_only {
+            let env = pb::VOL_ENV as usize;
+            expected[env..env + 2].copy_from_slice(&(GAIN[lane] as u16).to_be_bytes());
+            expected[env + 2..env + 4].copy_from_slice(&(DELTA[lane] as u16).to_be_bytes());
+        } else {
+            expected[pb::RATIO as usize..pb::FRAC as usize].copy_from_slice(&RATIO.to_be_bytes());
+        }
+        run(system, SERVICE, source, indexed_service.len());
+        assert_eq!(system.mem.ram(dsp, pb::SIZE), Some(expected.as_slice()));
+        assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0));
+        assert_eq!(system.mem.read_u32(source + 0x20), Ok(0));
+    }
+    let updated = system
+        .verify_e1_ax_published(&publication, generation)
+        .unwrap();
+    advance_ax_test_clock(system, start + AX_TEST_PERIOD);
+    let next = play_ax_ppc_dma_block_at(system, start + AX_TEST_PERIOD);
+    poll(system);
+    assert!(system.verify_e1_ax_readback(&updated, generation));
+    system
+        .mem
+        .write_u32(pbs[1] + pb::RATIO, next_ratio + 1)
+        .unwrap();
+    assert!(!system.verify_e1_ax_readback(&updated, generation));
+    system
+        .mem
+        .write_u32(pbs[1] + pb::RATIO, next_ratio)
+        .unwrap();
+    if envelope_only {
+        system.mem.write_u16(pbs[1] + pb::VOL_ENV + 2, 0).unwrap();
+        assert!(!system.verify_e1_ax_readback(&updated, generation));
+        system
+            .mem
+            .write_u16(pbs[1] + pb::VOL_ENV + 2, DELTA[1] as u16)
+            .unwrap();
+    }
+    let final_phase = 0x4000 + FRAME * (OLD_RATIO + next_ratio) as usize;
+    let fetched = final_phase / 65536;
+    for (lane, (dsp, base)) in pbs.into_iter().zip(starts).enumerate() {
+        assert_eq!(
+            system.mem.read_u32(dsp + pb::CUR_ADDR),
+            Ok((base & 0x1FFF_FFFF) / 2 + 11 + fetched as u32)
+        );
+        assert_eq!(system.mem.read_u16(dsp + pb::FRAC), Ok(final_phase as u16));
+        assert_eq!(
+            system.mem.read_u16(dsp + pb::YN1),
+            Ok(input(lane, 3 + fetched) as u16)
+        );
+        assert_eq!(
+            system.mem.read_u16(dsp + pb::YN2),
+            Ok(input(lane, 2 + fetched) as u16)
+        );
+        assert_eq!(system.mem.read_u32(dsp + pb::RATIO), Ok(next_ratio));
+        let gain = if envelope_only {
+            TARGET[lane] as u16
+        } else {
+            0x8000
+        };
+        assert_eq!(system.mem.read_u16(dsp + pb::VOL_ENV), Ok(gain));
+        assert_eq!(system.mem.read_u16(sources[lane] + 0x92), Ok(gain));
+        assert_eq!(
+            system.mem.read_u16(dsp + pb::VOL_ENV + 2),
+            Ok(deltas[lane] as u16)
+        );
+    }
+    for (i, frame) in first
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .chain(next.as_chunks::<2>().0)
+        .enumerate()
+    {
+        let phase = if i < FRAME {
+            0x4000 + (i + 1) * 0x2400
+        } else {
+            0x4000 + FRAME * 0x2400 + (i - FRAME + 1) * next_ratio as usize
+        };
+        let index = phase / 65536;
+        let fraction = (phase % 65536) as i32;
+        let expected = std::array::from_fn(|lane| {
+            let first = input(lane, index);
+            let interpolated =
+                first + ((input(lane, index + 1) - first) * fraction).div_euclid(65536);
+            let gain = if i < FRAME {
+                0x8000
+            } else {
+                gains[lane] + deltas[lane] * (i - FRAME) as i32
+            };
+            (interpolated * gain).div_euclid(32768)
+        });
+        assert_eq!(frame.map(i32::from), expected, "live update frame {i}");
+    }
+    assert_eq!(system.hw.borrow().dsp.ax.native_fixed_src1_blocks(), 4);
+    let mut cpu = Snap::saver();
+    system.cpu.snap(&mut cpu);
+    (cpu.into_bytes(), system.steps, [first, next].concat())
+}
+
+const E1_MIX_INITIAL: [[u16; 4]; 2] = [
+    [0x5000, 0x2000, 0x2800, 0x1400],
+    [0x1000, 0x6800, 0x0800, 0x3000],
+];
+
+fn assert_e1_pcm16_stereo_mix(
+    system: &mut System,
+    initial: &nw4r_stream::E1StereoAxPublication,
+    player: u32,
+    sources: [u32; 2],
+    starts: [u32; 2],
+    generation: u64,
+    aux_a: bool,
+) -> (Vec<u8>, u64, Vec<i16>) {
+    use hw::ax::{FRAME, pb};
+
+    const SET_PAN: u32 = ACTOR + 0x2900;
+    const SET_MIX: u32 = ACTOR + 0x2940;
+    const SYNC: u32 = ACTOR + 0x2B00;
+    const SERVICE: u32 = ACTOR + 0x2B40;
+    const READBACK: u32 = ACTOR + 0x2C00;
+    const INPUT: u32 = ACTOR + 0x2D00;
+    const EFFECT: u32 = ACTOR + 0x2D40;
+    // Leave the mounted player, VPBs, and ring outside every AUX plane.
+    const SENDS: [u32; 2] = [0x80F8_1000, 0x80F8_2000];
+    const RETURN: u32 = 0x80F8_3000;
+    const GUARD: u32 = 0xAABB_CCDD;
+    const PLANE_BYTES: u32 = FRAME as u32 * 4;
+    const TARGET: [[u16; 4]; 2] = [
+        [0x43F0, 0x261D, 0x2E10, 0x0DF0],
+        [0x1600, 0x6200, 0x0E00, 0x3600],
+    ];
+    // E1 truncates each signed gain difference before multiplying by 96.
+    const ENDPOINT: [[u16; 4]; 2] = [
+        [0x4400, 0x2600, 0x2E00, 0x0E00],
+        [0x1600, 0x6200, 0x0E00, 0x3600],
+    ];
+    const DELTA: [[i32; 4]; 2] = [[-32, 16, 16, -16], [16, -16, 16, 16]];
+    const OWNER_GAINS: [u32; 4] = [0x1E, 0x20, 0x24, 0x26];
+    let route_count = if aux_a { 4 } else { 2 };
+    let control = if aux_a { 0x0007_0007u32 } else { 7 };
+    let published = system.verify_e1_ax_published(initial, generation).unwrap();
+    let pbs = published.parameter_blocks();
+    let voice = system.mem.read_u32(player + 0xB5C).unwrap();
+    let owners = sources.map(|source| system.mem.read_u32(source + 0x14).unwrap());
+    system
+        .mem
+        .ram_mut(voice + 0x9C, 5)
+        .unwrap()
+        .copy_from_slice(&[1, 1, 1, 0, 0]);
+    system.mem.write_u32(voice + 0xBC, 1).unwrap();
+    for (lane, owner) in owners.into_iter().enumerate() {
+        system.mem.write_u16(owner + 8, 0x8000).unwrap();
+        for (channel, offset) in OWNER_GAINS[..route_count].iter().copied().enumerate() {
+            system
+                .mem
+                .write_u16(owner + offset, E1_MIX_INITIAL[lane][channel])
+                .unwrap();
+            system
+                .mem
+                .write_u16(
+                    INPUT + 8 * lane as u32 + 2 * channel as u32,
+                    TARGET[lane][channel],
+                )
+                .unwrap();
+        }
+    }
+    let setting = if aux_a { 0xC8 } else { 0xAC }; // FxSend(A) or Pan.
+    let set_pan = [0xD023_0000 | setting, 0xA0C3_00A2, 0x60C6_0010, 0xB0C3_00A2];
+    let mut set_mix = vec![0x38C0_0000, 0x3900_0060]; // Mixer control and divisor.
+    for (channel, offset) in OWNER_GAINS[..route_count].iter().copied().enumerate() {
+        let channel = channel as u32;
+        let [enabled, ramping] = if channel & 1 == 0 { [1, 5] } else { [2, 6] };
+        let or_bus = if channel < 2 {
+            0x60C6_0000
+        } else {
+            0x64C6_0000
+        };
+        set_mix.extend([
+            0xA124_0000 + offset,      // owner cached gain
+            0xA145_0000 + 2 * channel, // authored post-pan target
+            0x7CE9_5050,               // subf r7,r9,r10
+            0x7CE7_43D6,               // divw r7,r7,r8
+            0xB123_003C + 4 * channel,
+            0xB0E3_003E + 4 * channel,
+            0x2C09_0000,
+            0x4182_0008,
+            or_bus | enabled,
+            0x2C07_0000,
+            0x4182_0008,
+            or_bus | ramping,
+            0x7CE7_41D6,          // mullw r7,r7,r8
+            0x7D29_3A14,          // add r9,r9,r7
+            0xB124_0000 + offset, // owner endpoint
+        ]);
+    }
+    set_mix.extend([0x90C3_0034, 0x38C0_0012, 0x90C4_0004]);
+    let sync = [
+        0xB003_00FE, // EnableRemote(false) still publishes this field.
+        0x80C4_0004,
+        0x64C6_0080,
+        0x90C4_0004,
+        0xA104_0008,
+        0xB103_0092,
+        0xB003_0094,
+        0x60C6_0100,
+        0x90C3_001C,
+        0x9004_0004,
+    ];
+    let readback = [
+        0xA0C4_0010,
+        0xB0C3_0038,
+        0xA0C4_006A,
+        0xB0C3_0092,
+        0xA0C4_007A,
+        0xB0C3_00A2,
+        0xA0C4_007C,
+        0xB0C3_00A4,
+    ];
+    let mut service = E1_AX_INDEXED_PB.to_vec();
+    service.extend([0x80C3_0034, 0x90C4_000C]);
+    for offset in (0..0x30).step_by(4) {
+        service.extend([0x80C3_003C + offset, 0x90C4_0014 + offset]);
+    }
+    service.extend([
+        0xA0C3_0092,
+        0xB0C4_006A,
+        0xA0C3_0094,
+        0xB0C4_006C,
+        0xA0C3_00FE,
+        0xB0C4_00D6,
+        0xA0C4_0010,
+        0xB0C3_0038,
+        0xA0C4_007A,
+        0xB0C3_00A2,
+        0xA0C4_007C,
+        0xB0C3_00A4,
+        0x9003_001C,
+    ]);
+    let readback = [E1_AX_INDEXED_PB.as_slice(), &readback].concat();
+    let effect = [
+        0x7CA9_03A6,               // mtctr r5
+        0x80C3_0000,               // previous AUX A left
+        0x80E3_0000 | PLANE_BYTES, // previous AUX A right
+        0x7CC6_0E70,               // srawi r6,r6,1
+        0x7CE7_0E70,               // srawi r7,r7,1
+        0x90E4_0000,               // swapped and attenuated return L/R
+        0x90C4_0000 | PLANE_BYTES,
+        0x3863_0004,
+        0x3884_0004,
+        0x4200_FFE0, // bdnz to the reads
+    ];
+    for (entry, ops) in [
+        (SET_PAN, set_pan.as_slice()),
+        (SET_MIX, &set_mix),
+        (SYNC, &sync),
+        (SERVICE, &service),
+        (READBACK, &readback),
+        (EFFECT, &effect),
+    ] {
+        for (i, &op) in ops.iter().enumerate() {
+            system.mem.write_u32(entry + 4 * i as u32, op).unwrap();
+        }
+    }
+    let run = |system: &mut System, pc, argument, count: usize| {
+        system.cpu.pc = pc;
+        system.cpu.gpr[0] = 0;
+        system.cpu.gpr[3] = argument;
+        system.run_slice(count as u64, |_, _, _| true).unwrap();
+    };
+    system.hw.borrow_mut().dsp.ax.set_native_fixed_src1(true);
+    if aux_a {
+        system.hw.borrow_mut().dsp.ax.aux_return = true;
+        for send in SENDS {
+            system
+                .mem
+                .ram_mut(send, (3 * PLANE_BYTES) as usize)
+                .unwrap()
+                .fill(0xA5);
+        }
+        system
+            .mem
+            .ram_mut(RETURN, (3 * PLANE_BYTES) as usize)
+            .unwrap()
+            .fill(0);
+        for base in [SENDS[0], SENDS[1], RETURN] {
+            system.mem.write_u32(base - 4, GUARD).unwrap();
+            system.mem.write_u32(base + 3 * PLANE_BYTES, GUARD).unwrap();
+        }
+    }
+    let render = |system: &mut System, period: usize, at| {
+        if aux_a {
+            let send = SENDS[period];
+            let words = [
+                0,
+                0,
+                0,
+                4,
+                (AX_TEST_PB >> 16) as u16,
+                AX_TEST_PB as u16,
+                5,
+                0x8000,
+                (send >> 16) as u16,
+                send as u16,
+                (RETURN >> 16) as u16,
+                RETURN as u16,
+                0xB,
+                0x8000,
+                0,
+                0,
+                (AX_TEST_OUT >> 16) as u16,
+                AX_TEST_OUT as u16,
+                0xE,
+            ];
+            for (i, word) in words.into_iter().enumerate() {
+                system
+                    .mem
+                    .write_u16(AX_TEST_LIST + 2 * i as u32, word)
+                    .unwrap();
+            }
+            play_ax_ppc_dma_commands(system, at, words.len() as u16)
+        } else {
+            play_ax_ppc_dma_block_at(system, at)
+        }
+    };
+    let start = system.cpu.cycles + 32;
+    start_ax_ppc_dma_at(system, start);
+    let first = render(system, 0, start);
+    for (dsp, source) in pbs.into_iter().zip(sources) {
+        run(system, READBACK, source, readback.len());
+        assert_eq!(system.mem.read_u16(dsp + pb::FRAC), Ok(0xC000));
+        assert_ne!(system.mem.read_u32(dsp + pb::LAST_SAMPLES), Ok(0));
+    }
+    assert!(system.verify_e1_ax_readback(&published, generation));
+    let before_dsp = pbs.map(|dsp| system.mem.ram(dsp, pb::SIZE).unwrap().to_vec());
+    let before = system
+        .capture_e1_stereo_pcm16_run_state(&published, generation)
+        .unwrap();
+    system.cpu.msr |= guest_cpu::MSR_FP;
+    system.cpu.fpr[1] = [0.5, 0.0];
+    run(system, SET_PAN, voice, set_pan.len());
+    assert_eq!(system.mem.read_u32(voice + setting), Ok(0.5f32.to_bits()));
+    assert_eq!(system.mem.read_u16(voice + 0xA2), Ok(0x10));
+    for (lane, (source, owner)) in sources.into_iter().zip(owners).enumerate() {
+        system.cpu.gpr[4..6].copy_from_slice(&[owner, INPUT + 8 * lane as u32]);
+        run(system, SET_MIX, source, set_mix.len());
+        assert_eq!(system.mem.read_u32(owner + 4), Ok(0x12));
+        assert_eq!(system.mem.read_u32(source + 0x34), Ok(control));
+        for (channel, offset) in OWNER_GAINS[..route_count].iter().copied().enumerate() {
+            let gain = source + 0x3C + 4 * channel as u32;
+            assert_eq!(system.mem.read_u16(gain), Ok(E1_MIX_INITIAL[lane][channel]));
+            assert_eq!(
+                system.mem.read_u16(gain + 2),
+                Ok(DELTA[lane][channel] as u16)
+            );
+            assert_eq!(
+                system.mem.read_u16(owner + offset),
+                Ok(ENDPOINT[lane][channel])
+            );
+        }
+        system.cpu.gpr[4] = owner;
+        run(system, SYNC, source, sync.len());
+        assert_eq!(system.mem.read_u32(owner + 4), Ok(0));
+        assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0x0080_0112));
+        assert_eq!(system.mem.read_u32(source + 0x20), Ok(0));
+        assert_eq!(system.mem.read_u16(source + 0xFE), Ok(0));
+    }
+    let check = |system: &System, targets: [[u16; 4]; 2], generation| {
+        if aux_a {
+            system.capture_e1_stereo_pcm16_aux_a_mix_publication(&before, targets, generation)
+        } else {
+            let main = targets.map(|[left, right, ..]| [left, right]);
+            system.capture_e1_stereo_pcm16_main_mix_publication(&before, main, generation)
+        }
+    };
+    let capture = |system: &System| check(system, TARGET, generation);
+    let mut wrong_target = TARGET;
+    wrong_target[1][route_count - 1] += FRAME as u16;
+    assert!(check(system, wrong_target, generation).is_none());
+    assert!(check(system, TARGET, generation + 1).is_none());
+    if aux_a {
+        let main = TARGET.map(|[left, right, ..]| [left, right]);
+        assert!(
+            system
+                .capture_e1_stereo_pcm16_main_mix_publication(&before, main, generation)
+                .is_none()
+        );
+        system.mem.write_u32(voice + 0xBC, 0).unwrap();
+        assert!(capture(system).is_none());
+        system.mem.write_u32(voice + 0xBC, 1).unwrap();
+    }
+    for (address, wrong) in [
+        (sources[1] + 0x1C, 0x112),
+        (sources[1] + 0x1C, 0x0080_0312),
+        (sources[1] + 0x20, 1),
+        (sources[1] + 0x34, 3),
+        (sources[1] + 0x34, control | 0x0008_0000 | 0x0020_0000),
+        (owners[1] + 4, 0x12),
+        (voice + 0xBC, 2),
+    ] {
+        let original = system.mem.read_u32(address).unwrap();
+        system.mem.write_u32(address, wrong).unwrap();
+        assert!(
+            capture(system).is_none(),
+            "incompatible mix word at {address:#x}"
+        );
+        assert_eq!(system.mem.read_u32(address), Ok(wrong));
+        system.mem.write_u32(address, original).unwrap();
+    }
+    for (address, wrong) in [
+        (sources[1] + 0xFE, 1),
+        (sources[1] + 0x4C, 1),
+        (sources[1] + 0x3E, 0),
+        (sources[1] + 0x5C, 1),
+        (owners[1] + 0x28, 1),
+        (
+            owners[1] + OWNER_GAINS[route_count - 1],
+            ENDPOINT[1][route_count - 1] + 1,
+        ),
+        (pbs[1] + pb::FRAC, 0),
+    ] {
+        let original = system.mem.read_u16(address).unwrap();
+        system.mem.write_u16(address, wrong).unwrap();
+        assert!(
+            capture(system).is_none(),
+            "incompatible mix halfword at {address:#x}"
+        );
+        system.mem.write_u16(address, original).unwrap();
+    }
+    let mix = capture(system).expect("mounted PCM16 observes the stereo mix publication");
+    for (lane, (source, dsp)) in sources.into_iter().zip(pbs).enumerate() {
+        let mut expected = before_dsp[lane].clone();
+        expected[0xC..0x10].copy_from_slice(&control.to_be_bytes());
+        for (channel, step) in DELTA[lane].into_iter().take(route_count).enumerate() {
+            let delta = pb::MIXER as usize + 4 * channel + 2;
+            expected[delta..delta + 2].copy_from_slice(&(step as u16).to_be_bytes());
+        }
+        run(system, SERVICE, source, service.len());
+        assert_eq!(system.mem.ram(dsp, pb::SIZE), Some(expected.as_slice()));
+        assert_eq!(system.mem.read_u32(source + 0x1C), Ok(0));
+        assert_eq!(system.mem.read_u32(source + 0x20), Ok(0));
+    }
+    let mixed = system.verify_e1_ax_published(&mix, generation).unwrap();
+    if aux_a {
+        system.cpu.gpr[4..6].copy_from_slice(&[RETURN, FRAME as u32]);
+        run(system, EFFECT, SENDS[0], 1 + 9 * FRAME);
+    }
+    advance_ax_test_clock(system, start + AX_TEST_PERIOD);
+    let next = render(system, 1, start + AX_TEST_PERIOD);
+    for (lane, ((dsp, source), base)) in pbs.into_iter().zip(sources).zip(starts).enumerate() {
+        run(system, READBACK, source, readback.len());
+        assert_eq!(
+            system.mem.read_u32(dsp + pb::CUR_ADDR),
+            Ok((base & 0x1FFF_FFFF) / 2 + 38)
+        );
+        assert_eq!(system.mem.read_u16(dsp + pb::FRAC), Ok(0x4000));
+        assert_eq!(system.mem.read_u32(dsp + pb::RATIO), Ok(0x2400));
+        for (channel, target) in ENDPOINT[lane].into_iter().take(route_count).enumerate() {
+            let gain = pb::MIXER + 4 * channel as u32;
+            assert_eq!(system.mem.read_u16(dsp + gain), Ok(target));
+            assert_eq!(
+                system.mem.read_u16(source + 0x28 + gain),
+                Ok(E1_MIX_INITIAL[lane][channel])
+            );
+        }
+    }
+    let sample = |voice, index: usize| {
+        if index < 4 {
+            0
+        } else {
+            i32::from(e1_seek_pcm_sample(27 + index - 4)[voice])
+        }
+    };
+    let mix_at = |frame: usize, channel: usize| {
+        let phase = 0x4000 + (frame + 1) * 0x2400;
+        let index = phase / 65536;
+        let frac = (phase % 65536) as i32;
+        (0..2)
+            .map(|voice| {
+                let a = sample(voice, index);
+                let interpolated = a + ((sample(voice, index + 1) - a) * frac).div_euclid(65536);
+                let gain = i32::from(E1_MIX_INITIAL[voice][channel])
+                    + if frame < FRAME {
+                        0
+                    } else {
+                        DELTA[voice][channel] * (frame - FRAME) as i32
+                    };
+                (interpolated * gain).div_euclid(32768)
+            })
+            .sum::<i32>()
+    };
+    if aux_a {
+        for (period, send) in SENDS.into_iter().enumerate() {
+            for frame in 0..FRAME {
+                let i = frame as u32 * 4;
+                for channel in 0..3 {
+                    let want = if channel == 2 {
+                        0
+                    } else {
+                        mix_at(period * FRAME + frame, 2 + channel)
+                    };
+                    assert_eq!(
+                        system.mem.read_u32(send + channel as u32 * PLANE_BYTES + i),
+                        Ok(want as u32)
+                    );
+                    if period == 0 {
+                        let wet = if channel == 2 {
+                            0
+                        } else {
+                            mix_at(frame, 3 - channel).div_euclid(2)
+                        };
+                        assert_eq!(
+                            system
+                                .mem
+                                .read_u32(RETURN + channel as u32 * PLANE_BYTES + i),
+                            Ok(wet as u32)
+                        );
+                    }
+                }
+            }
+        }
+        for base in [SENDS[0], SENDS[1], RETURN] {
+            assert_eq!(system.mem.read_u32(base - 4), Ok(GUARD));
+            assert_eq!(system.mem.read_u32(base + 3 * PLANE_BYTES), Ok(GUARD));
+        }
+    }
+    for (frame, stereo) in first
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .chain(next.as_chunks::<2>().0)
+        .enumerate()
+    {
+        let expected = std::array::from_fn(|channel| {
+            let wet = if aux_a && frame >= FRAME {
+                mix_at(frame - FRAME, 3 - channel).div_euclid(2)
+            } else {
+                0
+            };
+            mix_at(frame, channel) + wet
+        });
+        assert_eq!(
+            stereo.map(i32::from),
+            expected,
+            "main stereo mix frame {frame}"
+        );
+    }
+    assert!(system.verify_e1_ax_readback(&mixed, generation));
+    let delta = pbs[1] + pb::MIXER + 4 * (route_count as u32 - 1) + 2;
+    system.mem.write_u16(delta, 0).unwrap();
+    assert!(!system.verify_e1_ax_readback(&mixed, generation));
+    system
+        .mem
+        .write_u16(delta, DELTA[1][route_count - 1] as u16)
+        .unwrap();
+    assert_eq!(system.hw.borrow().dsp.ax.native_fixed_src1_blocks(), 4);
+    let mut cpu = Snap::saver();
+    system.cpu.snap(&mut cpu);
+    (cpu.into_bytes(), system.steps, [first, next].concat())
 }
 
 fn assert_e1_active_prefix_loop(

@@ -80,9 +80,11 @@ enum Operation {
     ExpHeapAllocatableBytes,
     ExpHeapAllocFront,
     ExpHeapAllocTail,
+    ExpHeapCarveDetach,
     ExpHeapCreate,
     ExpHeapAdjust,
     ExpHeapResize,
+    ExpHeapResizeLockedShrink,
     ExpHeapFree,
     ExpHeapFreeLocked,
     ExpHeapRecycle,
@@ -101,6 +103,7 @@ enum Operation {
     UnitHeapFree,
     UnitHeapFreeCount,
     UnitHeapAlloc,
+    UnitHeapCreate,
     Message(RamMessage),
     MessageAdaptive(RamMessage),
     MessageReceiveWake,
@@ -275,9 +278,11 @@ impl HookMap {
                 "heap-exp-alloc-tail" => Operation::ExpHeapAllocTail,
                 "heap-adjust" => Operation::ExpHeapAdjust,
                 "heap-resize" => Operation::ExpHeapResize,
+                "heap-exp-resize-locked-shrink" => Operation::ExpHeapResizeLockedShrink,
                 "heap-exp-free" => Operation::ExpHeapFree,
                 "heap-exp-free-locked" => Operation::ExpHeapFreeLocked,
                 "heap-exp-recycle" => Operation::ExpHeapRecycle,
+                "heap-exp-carve-detach" => Operation::ExpHeapCarveDetach,
                 "heap-frame-restore" => Operation::FrameHeapRestore,
                 "heap-frame-adjust" => Operation::FrameHeapAdjust,
                 "heap-frame-init-prefix" => Operation::FrameHeapInitPrefix,
@@ -294,6 +299,7 @@ impl HookMap {
                 "unit-heap-free" => Operation::UnitHeapFree,
                 "unit-heap-free-count" => Operation::UnitHeapFreeCount,
                 "unit-heap-alloc" => Operation::UnitHeapAlloc,
+                "unit-heap-create" => Operation::UnitHeapCreate,
                 "message-init" => Operation::Message(RamMessage::Init),
                 "message-send" => Operation::Message(RamMessage::Send),
                 "message-receive" => Operation::Message(RamMessage::Receive),
@@ -610,9 +616,13 @@ impl HookMap {
                 }
                 Operation::ExpHeapAllocFront => system.register_ram_exp_heap_alloc_front(addr),
                 Operation::ExpHeapAllocTail => system.register_ram_exp_heap_alloc_tail(addr),
+                Operation::ExpHeapCarveDetach => system.register_ram_exp_heap_carve_detach(addr),
                 Operation::ExpHeapCreate => system.register_ram_exp_heap_create(addr),
                 Operation::ExpHeapAdjust => system.register_ram_exp_heap_adjust(addr),
                 Operation::ExpHeapResize => system.register_ram_exp_heap_resize(addr),
+                Operation::ExpHeapResizeLockedShrink => {
+                    system.register_ram_exp_heap_resize_locked_shrink(addr)
+                }
                 Operation::ExpHeapFree => system.register_ram_exp_heap_free(addr),
                 Operation::ExpHeapFreeLocked => system.register_ram_exp_heap_free_locked(addr),
                 Operation::ExpHeapRecycle => system.register_ram_exp_heap_recycle(addr),
@@ -631,6 +641,7 @@ impl HookMap {
                 Operation::UnitHeapFree => system.register_ram_unit_heap_free(addr),
                 Operation::UnitHeapFreeCount => system.register_ram_unit_heap_free_count(addr),
                 Operation::UnitHeapAlloc => system.register_ram_unit_heap_alloc(addr),
+                Operation::UnitHeapCreate => system.register_ram_unit_heap_create(addr),
                 Operation::Message(operation) => system.register_ram_message(addr, operation),
                 Operation::MessageAdaptive(operation) => {
                     system.register_ram_message_adaptive(addr, operation)
@@ -21489,6 +21500,11 @@ mod tests {
         const ALLOC: u32 = 0x801d_4460;
         const FRONT: u32 = 0x801d_4060;
         const CARVE: u32 = 0x801d_3e30;
+        const SAVE: u32 = 0x802d_cd70;
+        const RESTORE: u32 = 0x802d_cdbc;
+        const RECYCLE: u32 = 0x801d_4210;
+        const FREE: u32 = 0x801d_4710;
+        const FREE_CALL: u32 = 0x8000_9000;
         const LOCK: u32 = 0x801b_2e60;
         const UNLOCK: u32 = 0x801b_2f40;
         const HEAP: u32 = 0xd000_9000;
@@ -21611,7 +21627,7 @@ mod tests {
 
         let mut baseline = None;
         for mode in ["interpreted", "accounted", "1", "direct"] {
-            let (_fixture, mut system) = DiscFixture::boot(CALL);
+            let (fixture, mut system) = DiscFixture::boot(CALL);
             if mode != "interpreted" {
                 let mut map = candidate_e1_sdk_map();
                 map.entries.retain(|&(address, _)| address == FRONT);
@@ -21856,6 +21872,242 @@ mod tests {
             let accounted = u64::from(mode == "accounted");
             assert_eq!(system.native_report(), (3 * accounted, 0));
             assert_eq!(system.native_inconclusive(), 6 * accounted);
+
+            // This separate authored carve leaves the two original unlinks
+            // ahead of its argument witness, fill, and used-block writes.
+            let mut detach = vec![
+                d(37, 1, 1, -48),
+                0x7c08_02a6,
+                d(36, 0, 1, 52),
+                d(14, 11, 1, 48),
+                branch(CARVE + 16, SAVE, 1),
+                d(32, 8, 4, 4),
+                d(14, 8, 8, 16),
+                x(8, 4, 8, 266),
+                d(40, 0, 4, 2),
+                d(32, 9, 4, 8),
+                d(32, 10, 4, 12),
+                d(11, 0, 9, 0),
+                bc(0x4182_0000, 12, 15),
+                d(36, 10, 9, 12),
+                b(14, 16),
+                d(36, 10, 3, 0),
+                d(11, 0, 10, 0),
+                bc(0x4182_0000, 17, 20),
+                d(36, 9, 10, 8),
+                b(19, 21),
+                d(36, 9, 3, 4),
+            ];
+            detach.extend_from_slice(&carve[..5]);
+            detach.extend([
+                d(32, 0, 3, -4),
+                d(28, 0, 0, 1),
+                bc(0x4182_0000, 28, 35),
+                mr(12, 5),
+                0x7cc9_03a6, // mtctr r6
+                d(14, 0, 0, 0),
+                d(38, 0, 12, 0),
+                d(14, 12, 12, 1),
+                bc(0x4200_0000, 34, 32),
+            ]);
+            detach.extend_from_slice(&carve[20..carve.len() - 1]);
+            detach.extend([
+                d(14, 11, 1, 48),
+                branch(CARVE + (detach.len() as u32 + 1) * 4, RESTORE, 0),
+            ]);
+            let save: Vec<_> = (26..32)
+                .map(|r| d(36, r, 11, (r as i16 - 32) * 4))
+                .chain([0x4e80_0020])
+                .collect();
+            let restore: Vec<_> = (26..32)
+                .map(|r| d(32, r, 11, (r as i16 - 32) * 4))
+                .chain([d(32, 0, 11, 4), 0x7c08_03a6, mr(1, 11), 0x4e80_0020])
+                .collect();
+            let free = [
+                d(37, 1, 1, -32),
+                0x7c08_02a6,
+                d(36, 0, 1, 36),
+                d(14, 6, 4, -16),
+                d(32, 7, 6, 4),
+                x(7, 4, 7, 266),
+                d(36, 6, 1, 8),
+                d(36, 7, 1, 12),
+                d(14, 0, 0, 0),
+                d(36, 0, 3, 0x44),
+                d(36, 0, 3, 0x48),
+                d(14, 3, 3, 0x3c),
+                d(14, 4, 1, 8),
+                branch(FREE + 13 * 4, RECYCLE, 1),
+                d(32, 0, 1, 36),
+                0x7c08_03a6,
+                d(14, 1, 1, 32),
+                0x4e80_0020,
+            ];
+            for (entry, body) in [
+                (CARVE, detach.as_slice()),
+                (SAVE, save.as_slice()),
+                (RESTORE, restore.as_slice()),
+                (RECYCLE, EXP_HEAP_RECYCLE_PPC),
+                (FREE, free.as_slice()),
+                (FREE_CALL, &[branch(FREE_CALL, FREE, 1), 0x4800_0000][..]),
+            ] {
+                for (index, &word) in body.iter().enumerate() {
+                    system
+                        .mem
+                        .write_u32(entry + index as u32 * 4, word)
+                        .unwrap();
+                }
+            }
+            if mode != "interpreted" {
+                HookMap::parse("0x801d3e30 heap-exp-carve-detach\n0x801d4210 heap-exp-recycle")
+                    .unwrap()
+                    .install_with_mode(&mut system, mode, 20);
+            }
+            let receipt = |system: &System, address| {
+                system
+                    .native_per_body()
+                    .into_iter()
+                    .find_map(|(pc, ok, bad, _)| (pc == address).then_some((ok, bad)))
+                    .unwrap_or_default()
+            };
+            for (index, (sole, view, flags)) in
+                [(true, 0, 0), (false, 0, 0), (false, 0x4000_0000, 1)]
+                    .into_iter()
+                    .enumerate()
+            {
+                seed(&mut system, 24, 4, flags, true);
+                if sole {
+                    for (address, value) in
+                        [(HEAP + 0x3c, C), (HEAP + 0x40, C), (C + 8, 0), (C + 12, 0)]
+                    {
+                        system.mem.write_u32(address, value).unwrap();
+                    }
+                }
+                if view != 0 {
+                    for address in [
+                        HEAP + 0x18,
+                        HEAP + 0x1c,
+                        HEAP + 0x3c,
+                        HEAP + 0x40,
+                        A + 12,
+                        B + 8,
+                        B + 12,
+                        C + 8,
+                        C + 12,
+                        D + 8,
+                    ] {
+                        let raw = read(&system, address);
+                        system.mem.write_u32(address, raw ^ view).unwrap();
+                    }
+                    system.cpu.gpr[3] = HEAP ^ view;
+                }
+                run(&mut system);
+                let block = (C + 16) ^ view;
+                assert_eq!(system.cpu.gpr[3], block);
+                assert_eq!(read(&system, OUT + 8), C ^ view);
+                assert_eq!(read(&system, OUT + 12), block);
+                assert_eq!(read(&system, C), 0x5544_0000 | GROUP);
+                assert_eq!(read(&system, HEAP + 0x44), C ^ view);
+                assert_eq!(
+                    read(&system, C + 16),
+                    if flags == 0 { 0x5a5a_5a5a } else { 0 }
+                );
+                if sole {
+                    assert_eq!(read(&system, HEAP + 0x3c), 0);
+                    assert_eq!(read(&system, HEAP + 0x40), 0);
+                } else {
+                    assert_eq!(read(&system, B + 12), D ^ view);
+                    assert_eq!(read(&system, D + 8), B ^ view);
+                }
+                observed.push(compare(&system));
+
+                system.cpu.pc = FREE_CALL;
+                system.cpu.gpr[3] = HEAP ^ view;
+                system.cpu.gpr[4] = block;
+                run(&mut system);
+                assert_eq!((system.cpu.pc, system.cpu.gpr[3]), (FREE_CALL + 4, 1));
+                assert_eq!(read(&system, HEAP + 0x44), 0);
+                assert_eq!(read(&system, C), 0x4652_0000);
+                assert_eq!(read(&system, C + 4), 24);
+                assert_eq!(read(&system, C + 8), if sole { 0 } else { B ^ view });
+                assert_eq!(read(&system, C + 12), if sole { 0 } else { D ^ view });
+                assert_eq!(
+                    receipt(&system, RECYCLE),
+                    ((index as u64 + 1) * accounted, 0),
+                    "{mode}"
+                );
+                observed.push(compare(&system));
+            }
+            assert_eq!(receipt(&system, CARVE), (3 * accounted, 0), "{mode}");
+            assert_eq!(receipt(&system, FRONT), (6 * accounted, 0), "{mode}");
+
+            seed(&mut system, 24, 4, 0, true);
+            system.mem.write_u32(C + 8, A).unwrap();
+            run(&mut system);
+            assert_eq!(read(&system, A + 12), D);
+            assert_eq!(read(&system, B + 12), C);
+            observed.push(compare(&system));
+            assert_eq!(receipt(&system, CARVE), (3 * accounted, 0), "{mode}");
+
+            seed(&mut system, 24, 4, 0, true);
+            system
+                .mem
+                .write_u32(CARVE + 13 * 4, d(36, 10, 9, 8))
+                .unwrap();
+            run(&mut system);
+            assert_eq!(read(&system, B + 8), D);
+            assert_eq!(read(&system, B + 12), C);
+            observed.push(compare(&system));
+            assert_eq!(receipt(&system, CARVE), (3 * accounted, 0), "{mode}");
+            system.mem.write_u32(CARVE + 13 * 4, detach[13]).unwrap();
+
+            let watched = CARVE + 18 * 4;
+            let trace = fixture.0.join("exp-carve-detach-store.log");
+            system.start_gx_trace(&trace, vec![watched]).unwrap();
+            system
+                .hw
+                .borrow_mut()
+                .begin_gx_trace_field(1, system.cpu.cycles);
+            seed(&mut system, 24, 4, 0, true);
+            run(&mut system);
+            system
+                .hw
+                .borrow_mut()
+                .finish_gx_trace_field(system.cpu.cycles, true)
+                .unwrap();
+            assert_eq!(
+                fs::read_to_string(trace)
+                    .unwrap()
+                    .matches(&format!(" at={watched:08x} "))
+                    .count(),
+                1
+            );
+            assert_eq!(read(&system, D + 8), B);
+            observed.push(compare(&system));
+            assert_eq!(receipt(&system, CARVE), (3 * accounted, 0), "{mode}");
+            system
+                .start_gx_trace(&fixture.0.join("exp-carve-detach-poll.log"), vec![CALL])
+                .unwrap();
+
+            // The branch after the first splice is an actual hardware poll.
+            seed(&mut system, 24, 16, 0, false);
+            arm_decrementer(&mut system, 108);
+            let beginning = system.cpu.cycles;
+            run(&mut system);
+            assert_eq!(system.cpu.cycles - beginning, hle_os::SLICE);
+            assert_eq!(system.cpu.pc, 0x900);
+            assert_eq!(system.cpu.spr[guest_cpu::SPR_SRR0], CARVE + 16 * 4);
+            assert_eq!(system.decrementers(), 3);
+            assert_eq!(read(&system, B + 12), D);
+            assert_eq!(read(&system, D + 8), C);
+            assert_eq!(read(&system, HEAP + 0x44), 0);
+            assert_eq!(read(&system, OUT + 8), 0);
+            observed.push(compare(&system));
+            run(&mut system);
+            allocated(&system, LATE, C + 28, 28, 0, D, false);
+            observed.push(compare(&system));
+            assert_eq!(receipt(&system, CARVE), (3 * accounted, 0), "{mode}");
+
             if let Some(reference) = &baseline {
                 assert_eq!(&observed, reference, "{mode}");
             } else {
@@ -26088,6 +26340,9 @@ mod tests {
     fn exp_heap_resize_shrink_hands_off_the_freed_tail_to_guest_recycle() {
         const RESIZE: u32 = 0x801d_4510;
         const RECYCLE: u32 = 0x801d_4210;
+        const BRIDGE: u32 = 0x801d_4420;
+        const CURRENT: u32 = 0x8000_00e4;
+        const THREAD: u32 = 0x9001_1000;
         const SAVE: u32 = 0x802d_cd70;
         const RESTORE: u32 = 0x802d_cdbc;
         const LOCK: u32 = 0x801b_2e60;
@@ -26108,8 +26363,8 @@ mod tests {
         const OLD_SIZE: u32 = 0x34;
         const SIZE: u32 = 0x10;
         const START: u32 = BLOCK + SIZE;
-        const SHRINK: u32 = 0x801d_46ac;
-        const HANDOFF: u32 = SHRINK + 28;
+        const HANDOFF: u32 = 0x801d_46ac;
+        const SHRINK: u32 = HANDOFF - 28;
         let d = |op: u32, reg: u32, base: u32, off: i16| {
             op << 26 | reg << 21 | base << 16 | u32::from(off as u16)
         };
@@ -26409,6 +26664,460 @@ mod tests {
             resized(&mut system, CALLER + 8, 0);
             checkpoints.push(observe(&system));
             assert_eq!(system.native_report(), (5 * counted, 0));
+
+            let short = |system: &mut System, released, adjacent: bool| {
+                seed(system, 0, false);
+                let requested = OLD_SIZE - released;
+                system.cpu.gpr[5] = requested - 1;
+                if !adjacent {
+                    // A distinct used allocation occupies the space after
+                    // RIGHT, so this tail cannot join the next free record.
+                    for (address, value) in [
+                        (LEFT + 12, TAIL),
+                        (TAIL + 8, LEFT),
+                        (RIGHT, 0x5544_0067),
+                        (RIGHT + 4, TAIL - RIGHT - 16),
+                        (RIGHT + 8, USED),
+                        (RIGHT + 12, LATER),
+                        (USED + 12, RIGHT),
+                        (LATER + 8, RIGHT),
+                    ] {
+                        system.mem.write_u32(address, value).unwrap();
+                    }
+                }
+                requested
+            };
+            let short_finished = |system: &mut System, return_pc, requested, adjacent: bool| {
+                let result = if adjacent { requested } else { OLD_SIZE };
+                assert_eq!((system.cpu.pc, system.cpu.gpr[1]), (return_pc, STACK));
+                assert_eq!(system.cpu.gpr[3], result);
+                assert_eq!(system.mem.read_u32(OUT), Ok(result));
+                assert_eq!(system.mem.read_u32(USED + 4), Ok(result));
+                assert_eq!(system.mem.read_u32(OUT + 4), Ok(0));
+                assert_eq!(system.mem.read_u32(OUT + 8), Ok(0));
+                assert_eq!(
+                    system.mem.ram(BLOCK, requested as usize).unwrap(),
+                    &[0xa7; OLD_SIZE as usize][..requested as usize]
+                );
+            };
+            let mut receipts = Vec::new();
+            let read_receipt = |system: &System, entry| {
+                system
+                    .native_per_body()
+                    .into_iter()
+                    .find_map(|(address, ok, failed, _)| (address == entry).then_some((ok, failed)))
+                    .unwrap_or_default()
+            };
+            for released in [4, 8, 12] {
+                for adjacent in [true, false] {
+                    let requested = short(&mut system, released, adjacent);
+                    let tail = BLOCK + requested;
+                    let before_heap = system.mem.ram(HEAP, 0x190).unwrap().to_vec();
+                    run(&mut system);
+                    short_finished(&mut system, CALLER + 8, requested, adjacent);
+                    if adjacent {
+                        for (address, value) in [
+                            (HEAP + 0x3c, LEFT),
+                            (HEAP + 0x40, TAIL),
+                            (LEFT + 12, tail),
+                            (tail, 0x4652_0000),
+                            (tail + 4, released + 0x20),
+                            (tail + 8, LEFT),
+                            (tail + 12, TAIL),
+                            (TAIL + 8, tail),
+                            (USED + 8, OLDER),
+                            (USED + 12, LATER),
+                        ] {
+                            assert_eq!(system.mem.read_u32(address), Ok(value), "{address:08x}");
+                        }
+                        assert_eq!(system.mem.ram(RIGHT + 16, 0x20).unwrap(), &[0xa7; 0x20]);
+                    } else {
+                        assert_eq!(system.mem.ram(HEAP, 0x190).unwrap(), before_heap);
+                    }
+                    assert_eq!(system.mem.read_u32(STACK - 40), Ok(tail));
+                    assert_eq!(system.mem.read_u32(STACK - 36), Ok(RIGHT));
+                    checkpoints.push(observe(&system));
+                    receipts.push((
+                        read_receipt(&system, RESIZE),
+                        read_receipt(&system, RECYCLE),
+                    ));
+                }
+            }
+
+            // End the slice just after the BL, before the real recycler has
+            // copied the range. RFI must let it refuse the short tail, after
+            // which the original wrapper restores the old size.
+            let requested = short(&mut system, 8, false);
+            let before_heap = system.mem.ram(HEAP, 0x190).unwrap().to_vec();
+            system.cpu.pc = prefix;
+            let before = system.cpu.cycles;
+            let irqs = system.decrementers();
+            run(&mut system);
+            assert_eq!(system.cpu.cycles - before, hle_os::SLICE);
+            assert_eq!(system.cpu.pc, 0x900);
+            assert_eq!(system.cpu.spr[guest_cpu::SPR_SRR0], RECYCLE);
+            assert_eq!(system.decrementers(), irqs + 1);
+            assert_eq!(system.cpu.gpr[4], STACK - 40);
+            assert_eq!(system.mem.read_u32(USED + 4), Ok(requested));
+            assert_eq!(system.mem.read_u32(STACK - 40), Ok(BLOCK + requested));
+            assert_eq!(system.mem.read_u32(STACK - 36), Ok(RIGHT));
+            assert_eq!(system.mem.read_u32(LEFT + 12), Ok(TAIL));
+            assert_eq!(system.mem.read_u32(OUT), Ok(0));
+            checkpoints.push(observe(&system));
+            run(&mut system);
+            short_finished(&mut system, LATE + 8, requested, false);
+            assert_eq!(system.mem.ram(HEAP, 0x190).unwrap(), before_heap);
+            checkpoints.push(observe(&system));
+            receipts.push((
+                read_receipt(&system, RESIZE),
+                read_receipt(&system, RECYCLE),
+            ));
+
+            seed(&mut system, 0, false);
+            system.mem.write_u32(USED + 4, 8).unwrap();
+            system.cpu.gpr[5] = 0;
+            let before_heap = system.mem.ram(HEAP, 0x190).unwrap().to_vec();
+            run(&mut system);
+            assert_eq!((system.cpu.pc, system.cpu.gpr[3]), (CALLER + 8, 8));
+            assert_eq!(system.mem.read_u32(OUT), Ok(8));
+            assert_eq!(system.mem.ram(HEAP, 0x190).unwrap(), before_heap);
+            checkpoints.push(observe(&system));
+            receipts.push((
+                read_receipt(&system, RESIZE),
+                read_receipt(&system, RECYCLE),
+            ));
+
+            let expected = (1..=6)
+                .map(|n| (((4 + n) * counted, 0), ((1 + n) * counted, 0)))
+                .chain([((10 * counted, 0), (8 * counted, 0)); 2])
+                .collect::<Vec<_>>();
+            assert_eq!(receipts, expected, "{mode}");
+
+            // An owner can update the allocation while acquiring the lock.
+            // The original caller's reread must see this new value.
+            for (address, instructions) in [
+                (BRIDGE, &[b(BRIDGE, RECYCLE, 0)][..]),
+                (
+                    LOCK,
+                    &[
+                        d(36, 6, 30, -12),
+                        d(36, 9, 3, 8),
+                        d(36, 10, 3, 12),
+                        d(14, 0, 0, 1),
+                        d(36, 0, 12, 4),
+                        0x4e80_0020,
+                    ][..],
+                ),
+                (
+                    UNLOCK,
+                    &[
+                        d(14, 0, 0, 0),
+                        d(36, 0, 3, 8),
+                        d(36, 0, 3, 12),
+                        d(14, 0, 0, 1),
+                        d(36, 0, 12, 8),
+                        0x4e80_0020,
+                    ][..],
+                ),
+            ] {
+                for (index, &word) in instructions.iter().enumerate() {
+                    system
+                        .mem
+                        .write_u32(address + index as u32 * 4, word)
+                        .unwrap();
+                }
+            }
+            let locked_case = |system: &mut System, released, adjacent| {
+                let requested = short(system, released, adjacent);
+                for (address, value) in [
+                    (USED + 4, OLD_SIZE - 20),
+                    (HEAP + 0x38, 4),
+                    (HEAP + 0x28, 0),
+                    (HEAP + 0x2c, 0),
+                    (CURRENT, THREAD),
+                    (THREAD + 0x2cc, 0),
+                    (THREAD + 0x2dc, 0),
+                ] {
+                    system.mem.write_u32(address, value).unwrap();
+                }
+                system.mem.write_u16(THREAD + 0x2c8, 2).unwrap();
+                system.cpu.gpr[6] = OLD_SIZE;
+                system.cpu.gpr[9] = THREAD;
+                system.cpu.gpr[10] = 1;
+                requested
+            };
+            let locked_short = |system: &mut System, adjacent| locked_case(system, 8, adjacent);
+            let locked_finished = |system: &mut System, return_pc, requested, adjacent: bool| {
+                let view = system.mem.read_u32(HEAP + 0x18).unwrap() ^ ARENA;
+                let pointer = |address| address ^ view;
+                let released = OLD_SIZE - requested;
+                let recycled = adjacent || released >= 16;
+                let result = if recycled { requested } else { OLD_SIZE };
+                for (address, expected) in [
+                    (USED + 4, result),
+                    (OUT, result),
+                    (OUT + 4, 1),
+                    (OUT + 8, 1),
+                    (HEAP + 0x28, 0),
+                    (HEAP + 0x2c, 0),
+                    (STACK - 40, pointer(BLOCK + requested)),
+                    (STACK - 36, pointer(RIGHT)),
+                ] {
+                    assert_eq!(system.mem.read_u32(address), Ok(expected), "{address:08x}");
+                }
+                assert_eq!(
+                    (system.cpu.pc, system.cpu.gpr[1], system.cpu.gpr[3]),
+                    (return_pc, STACK, result)
+                );
+                let tail = BLOCK + requested;
+                if recycled {
+                    let free_size = if adjacent {
+                        released + 0x20
+                    } else {
+                        released - 16
+                    };
+                    for (address, value) in [
+                        (tail, 0x4652_0000),
+                        (tail + 4, free_size),
+                        (tail + 8, pointer(LEFT)),
+                        (tail + 12, pointer(TAIL)),
+                        (LEFT + 12, pointer(tail)),
+                        (TAIL + 8, pointer(tail)),
+                    ] {
+                        assert_eq!(system.mem.read_u32(address), Ok(value), "{address:08x}");
+                    }
+                } else {
+                    assert_eq!(system.mem.read_u32(LEFT + 12), Ok(pointer(TAIL)));
+                    assert_eq!(system.mem.read_u32(TAIL + 8), Ok(pointer(LEFT)));
+                    assert_eq!(system.mem.ram(tail, 8), Some(&[0xa7; 8][..]));
+                }
+                assert_eq!(
+                    system.mem.ram(BLOCK, requested as usize),
+                    Some(&[0xa7; OLD_SIZE as usize][..requested as usize])
+                );
+            };
+
+            // Exercise the stock locked resize in PPC with only the
+            // recycler eligible. Mirror the whole successful short arena.
+            let mut recycler_only = Vec::new();
+            for (released, adjacent) in [(8, true), (8, false), (16, false)] {
+                let requested = locked_case(&mut system, released, adjacent);
+                if adjacent {
+                    const MIRROR: u32 = 0x4000_0000;
+                    for slot in [
+                        HEAP + 0x18,
+                        HEAP + 0x1c,
+                        HEAP + 0x3c,
+                        HEAP + 0x40,
+                        HEAP + 0x44,
+                        HEAP + 0x48,
+                        OLDER + 12,
+                        USED + 8,
+                        USED + 12,
+                        LATER + 8,
+                        LEFT + 12,
+                        RIGHT + 8,
+                        RIGHT + 12,
+                        TAIL + 8,
+                    ] {
+                        let address = system.mem.read_u32(slot).unwrap();
+                        system.mem.write_u32(slot, address ^ MIRROR).unwrap();
+                    }
+                    system.cpu.gpr[4] ^= MIRROR;
+                }
+                run(&mut system);
+                locked_finished(&mut system, CALLER + 8, requested, adjacent);
+                assert_eq!(read_receipt(&system, RESIZE), (10 * counted, 0), "{mode}");
+                recycler_only.push(read_receipt(&system, RECYCLE));
+                checkpoints.push(observe(&system));
+            }
+            assert_eq!(
+                recycler_only,
+                [9, 10, 11].map(|n| (n * counted, 0)),
+                "{mode}"
+            );
+
+            if mode != "interpreted" {
+                let registered = system.native_count();
+                HookMap::parse("0x801d4510 heap-exp-resize-locked-shrink")
+                    .unwrap()
+                    .install_with_mode(&mut system, mode, 24);
+                assert_eq!(system.native_count(), registered + 1, "{mode}");
+            }
+            for (index, adjacent) in [true, false].into_iter().enumerate() {
+                let requested = locked_short(&mut system, adjacent);
+                run(&mut system);
+                locked_finished(&mut system, CALLER + 8, requested, adjacent);
+                checkpoints.push(observe(&system));
+                assert_eq!(
+                    read_receipt(&system, RESIZE),
+                    ((11 + index as u64) * counted, 0),
+                    "{mode}"
+                );
+                assert_eq!(
+                    read_receipt(&system, RECYCLE),
+                    ((12 + index as u64) * counted, 0),
+                    "{mode}"
+                );
+            }
+
+            for (owner, hold, state) in
+                [(THREAD ^ 0x4000_0000, 1, 2), (THREAD, 0, 2), (THREAD, 1, 4)]
+            {
+                let requested = locked_short(&mut system, false);
+                system.cpu.gpr[9] = owner;
+                system.cpu.gpr[10] = hold;
+                system.mem.write_u16(THREAD + 0x2c8, state).unwrap();
+                run(&mut system);
+                locked_finished(&mut system, CALLER + 8, requested, false);
+                checkpoints.push(observe(&system));
+                assert_eq!(read_receipt(&system, RESIZE), (12 * counted, 0), "{mode}");
+                assert_eq!(read_receipt(&system, RECYCLE), (13 * counted, 0), "{mode}");
+            }
+
+            let requested = locked_short(&mut system, false);
+            system
+                .mem
+                .write_u32(HANDOFF, b(HANDOFF, BRIDGE, 1))
+                .unwrap();
+            run(&mut system);
+            locked_finished(&mut system, CALLER + 8, requested, false);
+            assert_eq!(read_receipt(&system, RESIZE), (12 * counted, 0), "{mode}");
+            assert_eq!(read_receipt(&system, RECYCLE), (13 * counted, 0), "{mode}");
+            checkpoints.push(observe(&system));
+            system
+                .mem
+                .write_u32(HANDOFF, b(HANDOFF, RECYCLE, 1))
+                .unwrap();
+
+            let requested = locked_short(&mut system, false);
+            let watched = SHRINK + 16;
+            let trace = fixture.0.join("locked-resize-size.log");
+            system.start_gx_trace(&trace, vec![watched]).unwrap();
+            system
+                .hw
+                .borrow_mut()
+                .begin_gx_trace_field(2, system.cpu.cycles);
+            run(&mut system);
+            system
+                .hw
+                .borrow_mut()
+                .finish_gx_trace_field(system.cpu.cycles, true)
+                .unwrap();
+            assert_eq!(
+                fs::read_to_string(trace)
+                    .unwrap()
+                    .matches(&format!(" at={watched:08x} "))
+                    .count(),
+                1
+            );
+            locked_finished(&mut system, CALLER + 8, requested, false);
+            assert_eq!(read_receipt(&system, RESIZE), (12 * counted, 0), "{mode}");
+            assert_eq!(read_receipt(&system, RECYCLE), (14 * counted, 0), "{mode}");
+            checkpoints.push(observe(&system));
+            system
+                .start_gx_trace(&fixture.0.join("locked-resize-poll.log"), vec![CALLER])
+                .unwrap();
+
+            const LOCK_RETURN: u32 = RESIZE + 68;
+            for (index, (call_cycles, resume, visible_size)) in [
+                (31, LOCK_RETURN, OLD_SIZE),
+                (43, RECYCLE, OLD_SIZE - 8),
+                (52, RECYCLE + 9 * 4, OLD_SIZE - 8),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let requested = locked_short(&mut system, false);
+                let prefix = LATE - 4 * (hle_os::SLICE as u32 - call_cycles);
+                for address in (prefix..LATE).step_by(4) {
+                    system.mem.write_u32(address, 0x6000_0000).unwrap();
+                }
+                system.mem.write_u32(prefix, 0x7d16_03a6).unwrap();
+                system.cpu.pc = prefix;
+                let before = system.cpu.cycles;
+                let irqs = system.decrementers();
+                run(&mut system);
+                assert_eq!(system.cpu.cycles - before, hle_os::SLICE, "{resume:08x}");
+                assert_eq!(system.cpu.pc, 0x900);
+                assert_eq!(system.cpu.spr[guest_cpu::SPR_SRR0], resume);
+                assert_eq!(system.decrementers(), irqs + 1);
+                assert_eq!(system.mem.read_u32(HEAP + 0x28), Ok(THREAD));
+                assert_eq!(system.mem.read_u32(HEAP + 0x2c), Ok(1));
+                assert_eq!(system.mem.read_u32(OUT + 8), Ok(0));
+                assert_eq!(system.mem.read_u32(USED + 4), Ok(visible_size));
+                assert_eq!(system.mem.read_u32(LEFT + 12), Ok(TAIL));
+                if resume != LOCK_RETURN {
+                    assert_eq!(system.mem.read_u32(STACK - 40), Ok(BLOCK + requested));
+                    assert_eq!(system.mem.read_u32(STACK - 36), Ok(RIGHT));
+                }
+                if index == 2 {
+                    assert_eq!(system.mem.read_u32(STACK - 56), Ok(BLOCK + requested));
+                    assert_eq!(system.mem.read_u32(STACK - 52), Ok(RIGHT));
+                    assert_eq!(system.mem.ram(BLOCK + requested, 8), Some(&[0xa7; 8][..]));
+                }
+                checkpoints.push(observe(&system));
+                run(&mut system);
+                locked_finished(&mut system, LATE + 8, requested, false);
+                assert_eq!(
+                    read_receipt(&system, RESIZE),
+                    ([13, 13, 14][index] * counted, 0),
+                    "{mode}"
+                );
+                assert_eq!(
+                    read_receipt(&system, RECYCLE),
+                    ([15, 16, 16][index] * counted, 0),
+                    "{mode}"
+                );
+                checkpoints.push(observe(&system));
+            }
+
+            // Preserve a coherent RAM range but change its end so that it
+            // disagrees with the old size register used by rollback.
+            let requested = locked_short(&mut system, false);
+            system
+                .mem
+                .write_u32(SHRINK + 4, d(14, 5, 30, (OLD_SIZE - 4) as i16))
+                .unwrap();
+            run(&mut system);
+            assert_eq!((system.cpu.pc, system.cpu.gpr[3]), (CALLER + 8, OLD_SIZE));
+            assert_eq!(system.mem.read_u32(USED + 4), Ok(OLD_SIZE));
+            assert_eq!(system.mem.read_u32(STACK - 40), Ok(BLOCK + requested));
+            assert_eq!(system.mem.read_u32(STACK - 36), Ok(RIGHT - 4));
+            assert_eq!(system.mem.read_u32(OUT + 8), Ok(1));
+            assert_eq!(read_receipt(&system, RESIZE), (14 * counted, 0), "{mode}");
+            assert_eq!(read_receipt(&system, RECYCLE), (16 * counted, 0), "{mode}");
+            checkpoints.push(observe(&system));
+            system
+                .mem
+                .write_u32(SHRINK + 4, op(5, 30, 28, 266))
+                .unwrap();
+
+            let requested = locked_short(&mut system, true);
+            let watched = RECYCLE + 53 * 4;
+            let trace = fixture.0.join("locked-shrink-recycler-store.log");
+            system.start_gx_trace(&trace, vec![watched]).unwrap();
+            system
+                .hw
+                .borrow_mut()
+                .begin_gx_trace_field(3, system.cpu.cycles);
+            run(&mut system);
+            system
+                .hw
+                .borrow_mut()
+                .finish_gx_trace_field(system.cpu.cycles, true)
+                .unwrap();
+            assert_eq!(
+                fs::read_to_string(trace)
+                    .unwrap()
+                    .matches(&format!(" at={watched:08x} "))
+                    .count(),
+                1
+            );
+            locked_finished(&mut system, CALLER + 8, requested, true);
+            assert_eq!(read_receipt(&system, RESIZE), (15 * counted, 0), "{mode}");
+            assert_eq!(read_receipt(&system, RECYCLE), (16 * counted, 0), "{mode}");
+            checkpoints.push(observe(&system));
 
             if let Some(reference) = &baseline {
                 assert_eq!(&checkpoints, reference, "{mode}");
@@ -27176,6 +27885,10 @@ mod tests {
                 (
                     UNLOCK,
                     &[
+                        d(32, 5, 3, 8),
+                        d(36, 5, 12, 12),
+                        d(32, 5, 3, 12),
+                        d(36, 5, 12, 16),
                         d(14, 0, 0, 0),
                         d(36, 0, 3, 8),
                         d(36, 0, 3, 12),
@@ -27192,7 +27905,7 @@ mod tests {
             }
             let setup = |system: &mut System, prior, later, flags, valid| {
                 assert!(system.mem.fill_ram(HEAP, 0x47, 0x1a0));
-                assert!(system.mem.fill_ram(OUT, 0, 12));
+                assert!(system.mem.fill_ram(OUT, 0, 20));
                 let candidate = if valid { 0x5544_0401 } else { 0x7744_0401 };
                 for (address, value) in [
                     (HEAP, u32::from_be_bytes(*b"EXPH")),
@@ -27397,8 +28110,10 @@ mod tests {
             system
                 .start_gx_trace(&fixture.0.join("free-caller.log"), vec![CALL])
                 .unwrap();
-            if mode == "accounted" {
-                system.register_ram_exp_heap_recycle(RECYCLE);
+            if mode != "interpreted" {
+                HookMap::parse("0x801d4210 heap-exp-recycle")
+                    .unwrap()
+                    .install_with_mode(&mut system, mode, 20);
             }
             setup(&mut system, true, true, 0, true);
             run(&mut system);
@@ -27418,6 +28133,15 @@ mod tests {
                 assert_eq!(system.mem.read_u32(HEAP + 0x28), Ok(0));
                 assert_eq!(system.mem.read_u32(HEAP + 0x2c), Ok(0));
             };
+            let accounted = |system: &System, addr| {
+                system
+                    .native_per_body()
+                    .into_iter()
+                    .find_map(|(pc, valid, failed, _)| (pc == addr).then_some((valid, failed)))
+                    .unwrap_or_default()
+            };
+            let mut recycler = Vec::new();
+            recycler.push(accounted(&system, RECYCLE));
             for (index, (prior, later)) in
                 [(true, true), (false, false), (false, true), (true, false)]
                     .into_iter()
@@ -27429,13 +28153,16 @@ mod tests {
                 }
                 run(&mut system);
                 finished_locked(&mut system, CALL + 8, prior, later);
+                assert_eq!(system.mem.read_u32(OUT + 12), Ok(THREAD));
+                assert_eq!(system.mem.read_u32(OUT + 16), Ok(1));
                 assert_eq!(
-                    system.native_report(),
-                    ((9 + index as u64) * counted, 0),
+                    accounted(&system, FREE),
+                    ((8 + index as u64) * counted, 0),
                     "{mode} {:?}",
                     system.native_per_body()
                 );
                 checkpoints.push(observe(&system));
+                recycler.push(accounted(&system, RECYCLE));
             }
             for (owner, count) in [(THREAD ^ 0x4000_0000, 1), (THREAD, 0)] {
                 setup(&mut system, true, true, 4, true);
@@ -27443,8 +28170,9 @@ mod tests {
                 system.cpu.gpr[11] = owner;
                 run(&mut system);
                 finished_locked(&mut system, CALL + 8, true, true);
-                assert_eq!(system.native_report(), (12 * counted, 0), "{mode}");
+                assert_eq!(accounted(&system, FREE), (11 * counted, 0), "{mode}");
                 checkpoints.push(observe(&system));
+                recycler.push(accounted(&system, RECYCLE));
             }
 
             setup(&mut system, true, true, 4, true);
@@ -27455,8 +28183,9 @@ mod tests {
                 .unwrap();
             run(&mut system);
             finished_locked(&mut system, CALL + 8, true, true);
-            assert_eq!(system.native_report(), (12 * counted, 0), "{mode}");
+            assert_eq!(accounted(&system, FREE), (11 * counted, 0), "{mode}");
             checkpoints.push(observe(&system));
+            recycler.push(accounted(&system, RECYCLE));
             system
                 .mem
                 .write_u32(handoff, b(handoff, RECYCLE, 1))
@@ -27484,8 +28213,9 @@ mod tests {
                 1
             );
             finished_locked(&mut system, CALL + 8, true, true);
-            assert_eq!(system.native_report(), (12 * counted, 0), "{mode}");
+            assert_eq!(accounted(&system, FREE), (11 * counted, 0), "{mode}");
             checkpoints.push(observe(&system));
+            recycler.push(accounted(&system, RECYCLE));
             system
                 .start_gx_trace(&fixture.0.join("locked-free-poll.log"), vec![CALL])
                 .unwrap();
@@ -27521,10 +28251,158 @@ mod tests {
                 checkpoints.push(observe(&system));
                 run(&mut system);
                 finished_locked(&mut system, LATE + 8, true, true);
-                assert_eq!(system.native_report(), (13 * counted, 0), "{mode}");
+                assert_eq!(accounted(&system, FREE), (12 * counted, 0), "{mode}");
                 checkpoints.push(observe(&system));
+                recycler.push(accounted(&system, RECYCLE));
             }
 
+            setup(&mut system, false, false, 4, true);
+            system.mem.write_u32(HEAP + 0x3c, 0).unwrap();
+            system.mem.write_u32(HEAP + 0x40, 0).unwrap();
+            run(&mut system);
+            unlinked(&mut system, false, false);
+            for (address, value) in [
+                (HEAP + 0x3c, START),
+                (HEAP + 0x40, START),
+                (START, 0x4652_0000),
+                (START + 4, RIGHT - START - 16),
+                (START + 8, 0),
+                (START + 12, 0),
+                (HEAP + 0x28, 0),
+                (HEAP + 0x2c, 0),
+                (OUT + 12, THREAD),
+                (OUT + 16, 1),
+            ] {
+                assert_eq!(system.mem.read_u32(address), Ok(value), "{address:08x}");
+            }
+            assert_eq!((system.cpu.pc, system.cpu.gpr[1]), (CALL + 8, STACK));
+            checkpoints.push(observe(&system));
+            recycler.push(accounted(&system, RECYCLE));
+
+            setup(&mut system, true, true, 4, true);
+            let mirror = |address| address ^ 0x4000_0000;
+            for slot in [
+                HEAP + 0x18,
+                HEAP + 0x1c,
+                HEAP + 0x3c,
+                HEAP + 0x40,
+                HEAP + 0x44,
+                HEAP + 0x48,
+                FIRST + 12,
+                OLDER + 12,
+                LEFT + 8,
+                LEFT + 12,
+                USED + 8,
+                USED + 12,
+                RIGHT + 8,
+                RIGHT + 12,
+                TAIL + 8,
+                LATER + 8,
+            ] {
+                let address = system.mem.read_u32(slot).unwrap();
+                system.mem.write_u32(slot, mirror(address)).unwrap();
+            }
+            system.cpu.gpr[4] = mirror(BLOCK);
+            run(&mut system);
+            for (address, value) in [
+                (HEAP + 0x3c, mirror(FIRST)),
+                (HEAP + 0x40, mirror(TAIL)),
+                (OLDER + 12, mirror(LATER)),
+                (LATER + 8, mirror(OLDER)),
+                (FIRST + 12, mirror(LEFT)),
+                (LEFT, 0x4652_0000),
+                (LEFT + 4, RIGHT + 0x20 - LEFT - 16),
+                (LEFT + 8, mirror(FIRST)),
+                (LEFT + 12, mirror(TAIL)),
+                (TAIL + 8, mirror(LEFT)),
+                (STACK - 24, mirror(START)),
+                (STACK - 20, mirror(RIGHT)),
+                (HEAP + 0x28, 0),
+                (HEAP + 0x2c, 0),
+            ] {
+                assert_eq!(system.mem.read_u32(address), Ok(value), "{address:08x}");
+            }
+            assert_eq!((system.cpu.pc, system.cpu.gpr[1]), (CALL + 8, STACK));
+            checkpoints.push(observe(&system));
+            recycler.push(accounted(&system, RECYCLE));
+
+            let write = RECYCLE + 53 * 4;
+            setup(&mut system, true, true, 4, true);
+            system.mem.write_u32(write, d(36, 0, 5, 0)).unwrap();
+            run(&mut system);
+            assert_eq!(system.mem.read_u32(LEFT), Ok(0));
+            assert_eq!(system.mem.read_u32(HEAP + 0x28), Ok(0));
+            assert_eq!(system.mem.read_u32(OUT + 12), Ok(THREAD));
+            assert_eq!(system.mem.read_u32(OUT + 16), Ok(1));
+            checkpoints.push(observe(&system));
+            recycler.push(accounted(&system, RECYCLE));
+            system
+                .mem
+                .write_u32(write, EXP_HEAP_RECYCLE_PPC[53])
+                .unwrap();
+
+            setup(&mut system, true, true, 4, true);
+            let trace = fixture.0.join("locked-recycle-store.log");
+            system.start_gx_trace(&trace, vec![write]).unwrap();
+            system
+                .hw
+                .borrow_mut()
+                .begin_gx_trace_field(2, system.cpu.cycles);
+            run(&mut system);
+            system
+                .hw
+                .borrow_mut()
+                .finish_gx_trace_field(system.cpu.cycles, true)
+                .unwrap();
+            assert_eq!(
+                fs::read_to_string(trace)
+                    .unwrap()
+                    .matches(&format!(" at={write:08x} "))
+                    .count(),
+                1
+            );
+            finished_locked(&mut system, CALL + 8, true, true);
+            checkpoints.push(observe(&system));
+            recycler.push(accounted(&system, RECYCLE));
+            system
+                .start_gx_trace(&fixture.0.join("locked-recycle-poll.log"), vec![CALL])
+                .unwrap();
+
+            setup(&mut system, true, true, 4, true);
+            // The helper's initial list branch retires 51 cycles after the
+            // caller BL. DEC sees the stack copy but no free-list writes.
+            let prefix = LATE - 4 * (hle_os::SLICE as u32 - 51);
+            for address in (prefix..LATE).step_by(4) {
+                system.mem.write_u32(address, 0x6000_0000).unwrap();
+            }
+            system.mem.write_u32(prefix, 0x7d16_03a6).unwrap();
+            system.cpu.pc = prefix;
+            let before = system.cpu.cycles;
+            let irqs = system.decrementers();
+            run(&mut system);
+            assert_eq!(system.cpu.cycles - before, hle_os::SLICE);
+            assert_eq!(system.cpu.pc, 0x900);
+            assert_eq!(system.cpu.spr[guest_cpu::SPR_SRR0], RECYCLE + 9 * 4);
+            assert_eq!(system.decrementers(), irqs + 1);
+            assert_eq!(system.mem.read_u32(HEAP + 0x28), Ok(THREAD));
+            assert_eq!(system.mem.read_u32(HEAP + 0x2c), Ok(1));
+            assert_eq!(system.mem.read_u32(STACK - 40), Ok(START));
+            assert_eq!(system.mem.read_u32(STACK - 36), Ok(RIGHT));
+            assert_eq!(system.mem.read_u32(LEFT + 12), Ok(RIGHT));
+            assert_eq!(system.mem.read_u32(RIGHT + 12), Ok(TAIL));
+            unlinked(&mut system, true, true);
+            checkpoints.push(observe(&system));
+            run(&mut system);
+            finished_locked(&mut system, LATE + 8, true, true);
+            checkpoints.push(observe(&system));
+            recycler.push(accounted(&system, RECYCLE));
+
+            let expected = [1, 2, 3, 4, 5, 5, 5, 5, 6, 7, 8, 9, 10, 10, 10, 10];
+            assert_eq!(
+                recycler,
+                expected.map(|validated| (validated * counted, 0)),
+                "{mode}"
+            );
             if let Some(reference) = &baseline {
                 assert_eq!(&checkpoints, reference, "{mode}");
             } else {
@@ -27996,6 +28874,333 @@ mod tests {
             );
         }
         system.cpu.gpr[3]
+    }
+
+    #[test]
+    fn unit_heap_create_seeds_the_guest_free_chain_after_initialization() {
+        const ENTRY: u32 = 0x801d_5180;
+        const INIT: u32 = 0x801d_39c0;
+        const RESUME: u32 = ENTRY + 36 * 4;
+        const RESTORE: u32 = 0x802d_cdc0;
+        const HEAP: u32 = UNIT_DESCRIPTOR;
+        const FIRST: u32 = HEAP + 0x50;
+        const ROOT: u32 = HEAP - 0x80;
+        const CHILD: u32 = HEAP - 0x60;
+        const MIRROR: u32 = 0x4000_0000;
+        const CANARY: u32 = 0xa5a5_a5a5;
+        const MAGIC: u32 = u32::from_be_bytes(*b"UNTH");
+        const NOP: u32 = 0x6000_0000;
+        const BLR: u32 = 0x4e80_0020;
+        let d = |op: u32, r: u32, base: u32, displacement: i16| {
+            op << 26 | r << 21 | base << 16 | u32::from(displacement as u16)
+        };
+        let x = |rt: u32, ra: u32, rb: u32, xo: u32| {
+            0x7c00_0000 | rt << 21 | ra << 16 | rb << 11 | xo << 1
+        };
+        let mr = |dest, from| x(from, dest, from, 444);
+        let rotate = |dest: u32, src: u32, shift: u32, mb: u32, me: u32| {
+            21 << 26 | src << 21 | dest << 16 | shift << 11 | mb << 6 | me << 1
+        };
+        let branch = |from: u32, to: u32| 0x4800_0000 | (to.wrapping_sub(from) & 0x03ff_fffc);
+        let b = |from: u32, to: u32| branch(ENTRY + from * 4, ENTRY + to * 4);
+        let bc =
+            |test: u32, from: u32, to: u32| test | (to.wrapping_sub(from).wrapping_mul(4) & 0xfffc);
+        let mut create = [NOP; 87];
+        create[..45].copy_from_slice(&[
+            d(37, 1, 1, -48),
+            0x7c08_02a6,
+            d(36, 0, 1, 52),
+            d(36, 31, 1, 44),
+            d(36, 30, 1, 40),
+            d(14, 8, 3, 3), // E1 rounds the supplied raw header
+            d(36, 29, 1, 36),
+            d(36, 28, 1, 32),
+            x(7, 3, 4, 266),
+            rotate(7, 7, 0, 0, 29),
+            rotate(31, 8, 0, 0, 29),
+            x(0, 7, 31, 32),
+            bc(0x4180_0000, 12, 26),
+            d(14, 9, 6, -1),
+            d(14, 0, 31, 0x44),
+            x(0, 0, 9, 266),
+            x(0, 29, 9, 60),
+            x(0, 5, 9, 266),
+            x(0, 28, 9, 60),
+            x(0, 7, 29, 32),
+            bc(0x4180_0000, 20, 26),
+            x(0, 29, 7, 40),
+            x(30, 0, 28, 459),
+            d(11, 0, 30, 0),
+            bc(0x4182_0000, 24, 26),
+            b(25, 28),
+            d(14, 3, 0, 0),
+            b(27, 81),
+            x(6, 30, 28, 235),
+            x(6, 29, 6, 266),
+            mr(3, 31),
+            d(15, 4, 0, 0x554e),
+            d(24, 4, 4, 0x5448),
+            mr(5, 29),
+            d(14, 7, 0, 0),
+            branch(ENTRY + 35 * 4, INIT) | 1,
+            d(36, 29, 31, 0x3c),
+            d(36, 28, 31, 0x40),
+            d(14, 30, 30, -1),
+            mr(8, 29),
+            d(11, 0, 30, 0),
+            bc(0x4182_0000, 41, 73),
+            rotate(9, 30, 29, 3, 31),
+            d(11, 0, 9, 0),
+            bc(0x4182_0000, 44, 65),
+        ]);
+        for (index, link) in create[45..61].as_chunks_mut::<2>().0.iter_mut().enumerate() {
+            let (node, next) = if index % 2 == 0 { (8, 10) } else { (10, 8) };
+            link.copy_from_slice(&[x(next, node, 28, 266), d(36, next, node, 0)]);
+        }
+        create[61..76].copy_from_slice(&[
+            d(14, 9, 9, -1),
+            d(11, 0, 9, 0),
+            bc(0x4082_0000, 63, 45),
+            d(28, 30, 30, 7),
+            d(11, 0, 30, 0),
+            bc(0x4182_0000, 66, 73),
+            x(10, 8, 28, 266),
+            d(36, 10, 8, 0),
+            mr(8, 10),
+            d(14, 30, 30, -1),
+            b(71, 65),
+            NOP,
+            d(14, 0, 0, 0),
+            d(36, 0, 8, 0),
+            b(75, 80),
+        ]);
+        create[80..83].copy_from_slice(&[
+            mr(3, 31),
+            d(14, 11, 1, 48),
+            branch(ENTRY + 82 * 4, RESTORE),
+        ]);
+
+        let init = [
+            d(36, 4, 3, 0),
+            d(36, 5, 3, 0x18),
+            d(36, 6, 3, 0x1c),
+            d(36, 7, 3, 0x38),
+            d(32, 0, 12, 0),
+            d(36, 0, 3, 4),
+            d(36, 3, 12, 0),
+            d(14, 3, 0, 0x3456),
+            BLR,
+        ];
+        let restore = [
+            d(32, 28, 11, -16),
+            d(32, 29, 11, -12),
+            d(32, 30, 11, -8),
+            d(32, 31, 11, -4),
+            d(32, 0, 11, 4),
+            0x7c08_03a6,
+            mr(1, 11),
+            BLR,
+        ];
+        let seed = |system: &mut System, base, span, list| {
+            assert!(system.mem.fill_ram(HEAP, 0xa5, 0x180));
+            system.mem.write_u32(ROOT, CHILD).unwrap();
+            system.mem.write_u32(CHILD, 0).unwrap();
+            system
+                .mem
+                .write_u32(UNIT_CALLER, branch(UNIT_CALLER, ENTRY) | 1)
+                .unwrap();
+            system.cpu.pc = UNIT_CALLER;
+            system.cpu.gpr[1] = UNIT_STACK;
+            system.cpu.gpr[3] = base;
+            system.cpu.gpr[4] = span;
+            system.cpu.gpr[5] = 12;
+            system.cpu.gpr[6] = 16;
+            system.cpu.gpr[8] = 0;
+            system.cpu.gpr[12] = list;
+        };
+        let run = |system: &mut System| {
+            system.run_field(system.cpu.cycles + hle_os::SLICE).unwrap();
+        };
+        let read = |system: &mut System, address| system.mem.read_u32(address).unwrap();
+        let check = |system: &mut System, heap, first, count, list| {
+            assert_eq!(
+                (system.cpu.pc, system.cpu.gpr[1], system.cpu.gpr[3]),
+                (UNIT_PARK, UNIT_STACK, heap)
+            );
+            for (address, expected) in [
+                (list, heap),
+                (heap, MAGIC),
+                (heap + 0x18, first),
+                (heap + 0x1c, first + count * 16),
+                (heap + 0x3c, first),
+                (heap + 0x40, 16),
+                (first + count * 16, CANARY),
+            ] {
+                assert_eq!(read(system, address), expected, "at {address:08x}");
+            }
+            for index in 0..count {
+                let node = first + index * 16;
+                let next = if index + 1 == count { 0 } else { node + 16 };
+                assert_eq!(read(system, node), next);
+                assert_eq!(system.mem.ram(node + 4, 12), Some(&[0xa5; 12][..]));
+            }
+        };
+        let observe = |system: &System| {
+            let cpu = &system.cpu;
+            (
+                system.mem.hash(),
+                system.steps,
+                cpu.gpr,
+                (cpu.pc, cpu.lr, cpu.ctr, cpu.cr, cpu.xer, cpu.msr),
+                (
+                    cpu.cycles,
+                    cpu.exceptions,
+                    system.decrementers(),
+                    cpu.spr[guest_cpu::SPR_SRR0],
+                ),
+            )
+        };
+        let mut baseline = None;
+        for mode in ["interpreted", "accounted", "1", "direct"] {
+            let (fixture, mut system) = unit_heap_fixture();
+            for (address, words) in [
+                (ENTRY, create.as_slice()),
+                (INIT, init.as_slice()),
+                (RESTORE, restore.as_slice()),
+                (0x900, &[0x4c00_0064]),
+            ] {
+                for (index, &word) in words.iter().enumerate() {
+                    system
+                        .mem
+                        .write_u32(address + index as u32 * 4, word)
+                        .unwrap();
+                }
+            }
+            if mode != "interpreted" {
+                HookMap::parse("0x801d5180 unit-heap-create")
+                    .unwrap()
+                    .install_with_mode(&mut system, mode, 12);
+            }
+            let mut checkpoints = Vec::new();
+            for (base, span, heap, first, units, list) in [
+                (HEAP, 0x60, HEAP, FIRST, 1, ROOT),
+                (
+                    (HEAP + 1) ^ MIRROR,
+                    0xe0,
+                    (HEAP + 4) ^ MIRROR,
+                    FIRST ^ MIRROR,
+                    9,
+                    CHILD,
+                ),
+            ] {
+                seed(&mut system, base, span, list);
+                run(&mut system);
+                check(&mut system, heap, first, units, list);
+                checkpoints.push(observe(&system));
+                assert_eq!(unit_heap_call(&mut system, UNIT_POP, heap, 0), first);
+                assert_eq!(
+                    read(&mut system, heap + 0x3c),
+                    if units == 1 { 0 } else { first + 16 }
+                );
+                assert_eq!(unit_heap_call(&mut system, UNIT_FREE, heap, first), heap);
+                check(&mut system, heap, first, units, list);
+                checkpoints.push(observe(&system));
+            }
+            seed(&mut system, HEAP, 0x5f, ROOT);
+            run(&mut system);
+            assert_eq!(system.cpu.gpr[3], 0);
+            assert_eq!(read(&mut system, ROOT), CHILD);
+            assert_eq!(read(&mut system, HEAP), CANARY);
+            checkpoints.push(observe(&system));
+
+            // A modified initializer leaves an empty live span. PowerPC
+            // still follows its saved count, and the native join declines.
+            seed(&mut system, HEAP, 0x60, ROOT);
+            system.mem.write_u32(INIT + 8, d(36, 5, 3, 0x1c)).unwrap();
+            run(&mut system);
+            assert_eq!(read(&mut system, HEAP + 0x1c), FIRST);
+            assert_eq!(read(&mut system, FIRST), 0);
+            checkpoints.push(observe(&system));
+            system.mem.write_u32(INIT + 8, init[2]).unwrap();
+
+            seed(&mut system, HEAP, 0x60, ROOT);
+            let last_store = ENTRY + 74 * 4;
+            system.mem.write_u32(last_store, d(36, 8, 8, 0)).unwrap();
+            run(&mut system);
+            assert_eq!(read(&mut system, FIRST), FIRST);
+            checkpoints.push(observe(&system));
+            system.mem.write_u32(last_store, create[74]).unwrap();
+
+            let watched = ENTRY + 46 * 4;
+            let trace = fixture.0.join("unit-heap-create-store.log");
+            system.start_gx_trace(&trace, vec![watched]).unwrap();
+            system
+                .hw
+                .borrow_mut()
+                .begin_gx_trace_field(1, system.cpu.cycles);
+            seed(&mut system, HEAP, 0xe0, ROOT);
+            run(&mut system);
+            system
+                .hw
+                .borrow_mut()
+                .finish_gx_trace_field(system.cpu.cycles, true)
+                .unwrap();
+            assert_eq!(
+                fs::read_to_string(trace)
+                    .unwrap()
+                    .matches(&format!(" at={watched:08x} "))
+                    .count(),
+                1
+            );
+            check(&mut system, HEAP, FIRST, 9, ROOT);
+            checkpoints.push(observe(&system));
+            system
+                .start_gx_trace(
+                    &fixture.0.join("unit-heap-create-poll.log"),
+                    vec![UNIT_CALLER],
+                )
+                .unwrap();
+
+            for (call_cycles, resume) in [(44, RESUME), (72, ENTRY + 64 * 4)] {
+                seed(&mut system, HEAP, 0xe0, ROOT);
+                let prefix = UNIT_CALLER - 4 * (hle_os::SLICE as u32 - call_cycles);
+                for address in (prefix..UNIT_CALLER).step_by(4) {
+                    system.mem.write_u32(address, NOP).unwrap();
+                }
+                system.mem.write_u32(prefix, 0x7d16_03a6).unwrap();
+                system.cpu.pc = prefix;
+                let before = system.cpu.cycles;
+                let irqs = system.decrementers();
+                run(&mut system);
+                assert_eq!(system.cpu.cycles - before, hle_os::SLICE);
+                assert_eq!(system.cpu.pc, 0x900);
+                assert_eq!(system.cpu.spr[guest_cpu::SPR_SRR0], resume);
+                assert_eq!(system.decrementers(), irqs + 1);
+                assert_eq!(read(&mut system, ROOT), HEAP);
+                assert_eq!(read(&mut system, HEAP), MAGIC);
+                assert_eq!(read(&mut system, FIRST + 8 * 16), CANARY);
+                if resume == RESUME {
+                    assert_eq!(read(&mut system, HEAP + 0x3c), CANARY);
+                    assert_eq!(read(&mut system, FIRST), CANARY);
+                } else {
+                    assert_eq!(read(&mut system, HEAP + 0x3c), FIRST);
+                    assert_eq!(read(&mut system, FIRST), FIRST + 16);
+                    assert_eq!(read(&mut system, FIRST + 7 * 16), FIRST + 8 * 16);
+                }
+                checkpoints.push(observe(&system));
+                run(&mut system);
+                check(&mut system, HEAP, FIRST, 9, ROOT);
+                checkpoints.push(observe(&system));
+            }
+            if let Some(reference) = &baseline {
+                assert_eq!(&checkpoints, reference, "{mode}");
+            } else {
+                baseline = Some(checkpoints);
+            }
+            let counted = u64::from(mode == "accounted");
+            assert_eq!(system.native_report(), (3 * counted, 0), "{mode}");
+            assert_eq!(system.native_inconclusive(), 4 * counted, "{mode}");
+        }
     }
 
     #[test]

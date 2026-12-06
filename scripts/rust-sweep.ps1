@@ -96,7 +96,6 @@ $parity = Join-Path $Out 'parity'
 if ($CaptureParity) { [IO.Directory]::CreateDirectory($parity) | Out-Null }
 
 $fileDigests = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-$discDigests = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 function Get-SweepFileDigest($path, [switch]$Refresh) {
     $resolved = (Resolve-Path -LiteralPath $path).ProviderPath
     if ($Refresh -or -not $fileDigests.ContainsKey($resolved)) {
@@ -140,18 +139,19 @@ function Get-SweepTreeDigest($root, [switch]$Recurse, [switch]$Refresh) {
 
 function Get-SweepDiscDigest($path) {
     $path = (Resolve-Path -LiteralPath $path).ProviderPath
-    if (-not $discDigests.ContainsKey($path)) {
-        $files = [ordered]@{}
-        foreach ($name in 'sys', 'files', 'tmd.bin', 'ticket.bin', 'cert.bin', 'disc-system.bin', 'partition-size.bin', 'bca.bin') {
-            $part = Join-Path $path $name
-            $item = Get-Item -LiteralPath $part -ErrorAction SilentlyContinue
-            if ($item) {
-                $files[$name] = if ($item.PSIsContainer) { Get-SweepTreeDigest $part -Recurse } else { Get-SweepFileDigest $part }
+    $files = [ordered]@{}
+    foreach ($name in 'sys', 'files', 'tmd.bin', 'ticket.bin', 'cert.bin', 'disc-system.bin', 'partition-size.bin', 'bca.bin') {
+        $part = Join-Path $path $name
+        $item = Get-Item -LiteralPath $part -ErrorAction SilentlyContinue
+        if ($item) {
+            $files[$name] = if ($item.PSIsContainer) {
+                Get-SweepTreeDigest $part -Recurse -Refresh
+            } else {
+                Get-SweepFileDigest $part -Refresh
             }
         }
-        $discDigests[$path] = Get-ReplayDigest $files
     }
-    return $discDigests[$path]
+    return Get-ReplayDigest $files
 }
 
 function Get-GuestEnvironmentDigest {
@@ -279,7 +279,8 @@ if ($CaptureParity) {
     $setupDigest = Get-ReplayDigest $setup
     if (-not $MapState) {
         $stamp = "$state.inputs"
-        $bootstrap = Get-ReplayDigest @('map-6090', (Get-SweepDiscDigest $Game), $seedDigest, (Get-SweepFileDigest $press), $exeDigest, (Get-GuestEnvironmentDigest))
+        $bootstrapDisc = Get-SweepDiscDigest $Game
+        $bootstrap = Get-ReplayDigest @('map-6090', $bootstrapDisc, $seedDigest, (Get-SweepFileDigest $press), $exeDigest, (Get-GuestEnvironmentDigest))
         if (Test-Path -LiteralPath $state) {
             if (-not (Test-Path -LiteralPath $stamp) -or
                 (Get-Content -LiteralPath $stamp -Raw).Trim() -cne "$bootstrap $(Get-SweepFileDigest $state)") {
@@ -293,12 +294,25 @@ if ($CaptureParity) {
 if (-not $MapState -and -not (Test-Path -LiteralPath $state)) {
     $dir = Join-Path $Out $(if ($CaptureParity) { 'parity-state' } else { 'state' })
     $stateLog = "$dir.log"
+    $bootstrapState = $state
+    if ($CaptureParity) {
+        $dir = Join-Path $Out ('run-bootstrap-' + [guid]::NewGuid().ToString('N'))
+        $bootstrapState = Join-Path $dir 'bootstrap.state'
+    }
     New-Saves $dir
     Remove-Item Env:NSMBW_RUST_BODIES -ErrorAction SilentlyContinue
     if ($CaptureParity) { Remove-Item Env:NSMBW_RUST_MEMCPY -ErrorAction SilentlyContinue }
-    Start-Port $dir @('--game', $Game, '--interpreter', '--headless', '--unpaced', '--no-audio', '--press-file', $press, '--save-state', "6090:$state", '--frames', '6091') $stateLog
-    if (-not (Test-Path -LiteralPath $state)) { throw "No map state. See '$stateLog'." }
-    if ($CaptureParity) { Set-Content -LiteralPath $stamp -Value "$bootstrap $(Get-SweepFileDigest $state)" -Encoding ascii }
+    Start-Port $dir @('--game', $Game, '--interpreter', '--headless', '--unpaced', '--no-audio', '--press-file', $press, '--save-state', "6090:$bootstrapState", '--frames', '6091') $stateLog
+    if (-not (Test-Path -LiteralPath $bootstrapState)) { throw "No map state. See '$stateLog'." }
+    if ($CaptureParity) {
+        if ((Get-SweepDiscDigest $Game) -cne $bootstrapDisc) {
+            throw 'Extracted disc changed while creating the map checkpoint.'
+        }
+        $stateDigest = Get-SweepFileDigest $bootstrapState
+        [IO.File]::Move($bootstrapState, $state)
+        Set-Content -LiteralPath $stamp -Value "$bootstrap $stateDigest" -Encoding ascii
+        Remove-RunDirectory $dir
+    }
 }
 $env:NSMBW_RUST_MEMCPY = if ($Mode -eq 'off') { '0' } else { '1' }
 $env:NSMBW_RUST_BODIES = $Mode.ToLowerInvariant()
@@ -323,8 +337,9 @@ function Assert-ParityCapture($log, $wav) {
     } else {
         $null = Read-ReplayHashes $log 'GX' $ram
     }
-    $null = Read-ReplayPcm $wav
+    $pcm = Read-ReplayPcm $wav
     Assert-NativeAxReports $log
+    return $pcm
 }
 function Test-RunComplete($name, $inputDigest) {
     if ($name -notmatch '^[a-z0-9][a-z0-9._-]*$') { throw "Invalid sweep case name '$name'." }
@@ -344,7 +359,8 @@ function Test-RunComplete($name, $inputDigest) {
     if ($proof.inputs -cne $inputDigest -or $proof.setup -cne $setupDigest) {
         throw "Existing capture for '$name' has different replay inputs or setup. Use a fresh -Out."
     }
-    Assert-ParityCapture $log $wav
+    $pcm = Assert-ParityCapture $log $wav
+    Assert-ReplayPcmReceipt $log $pcm $true
     return $true
 }
 function Invoke-SweepCase($name, $argv, $sceneEnvironment = @()) {
@@ -378,7 +394,7 @@ function Invoke-SweepCase($name, $argv, $sceneEnvironment = @()) {
     Start-Port $dir $argv $log
     Get-Content -LiteralPath "$log.err" | Add-Content -LiteralPath $log
     if ($CaptureParity) {
-        Assert-ParityCapture $log $wav
+        $pcm = Assert-ParityCapture $log $wav
         if ((Get-CaseInputDigest $caseArguments $sceneEnvironment) -cne $inputDigest) {
             throw "Replay inputs changed while capturing '$name'."
         }
@@ -393,8 +409,14 @@ function Invoke-SweepCase($name, $argv, $sceneEnvironment = @()) {
             (Get-SweepFileDigest $AxMainDspCoefficients -Refresh) -cne $setup['axMainDspCoefficients']) {
             throw "The main AX coefficient image changed while capturing '$name'."
         }
-        if (Read-ReplayProof $log) { throw "Port output already contains replay proof markers in '$log'." }
-        Add-Content -LiteralPath $log -Value @("replay inputs v1: $inputDigest", "replay setup v1: $setupDigest")
+        if ((Read-ReplayProof $log) -or (Read-ReplayPcmReceipt $log)) {
+            throw "Port output already contains replay proof markers in '$log'."
+        }
+        Add-Content -LiteralPath $log -Value @(
+            "replay inputs v1: $inputDigest",
+            "replay setup v1: $setupDigest",
+            "replay pcm v1: frames=$($pcm.Frames) sha256=$($pcm.Digest)"
+        )
         $publishedLog = Join-Path $parity "$name.log"
         $publishedWav = Join-Path $parity "$name.wav"
         [IO.File]::Move($wav, $publishedWav)

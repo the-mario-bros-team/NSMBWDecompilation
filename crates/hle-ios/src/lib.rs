@@ -77,6 +77,10 @@ const DI_INVALID_COMMAND: u32 = 0x0005_2000;
 const DI_BLOCK_OUT_OF_BOUNDS: u32 = 0x0005_2100;
 const DI_INVALID_FIELD: u32 = 0x0005_2400;
 const DI_INVALID_PERIOD: u32 = 0x0005_2402;
+const DI_IOS_STATUS_MASKS: u32 = (1 << 1) | (1 << 3);
+const DI_STATUS_MASKS: u32 = DI_IOS_STATUS_MASKS | (1 << 5);
+const DI_COVER_IRQ_MASK: u32 = 1 << 1;
+const DI_COVER_IRQ_FLAG: u32 = 1 << 2;
 
 struct OpenFile {
     host: PathBuf,
@@ -239,15 +243,31 @@ impl Snapshot for DriveState {
     }
 }
 
-#[derive(Default, PartialEq, Eq)]
+#[derive(PartialEq, Eq)]
 struct DriveRegisters {
     last_length: u32,
     immediate: u32,
     pending_error: u32,
+    status_irq_masks: u32,
     cover_irq_enabled: bool,
     cover_irq_pending: bool,
     cover_waiters: Vec<u32>,
     state: DriveState,
+}
+
+impl Default for DriveRegisters {
+    fn default() -> Self {
+        Self {
+            last_length: 0,
+            immediate: 0,
+            pending_error: 0,
+            status_irq_masks: DI_IOS_STATUS_MASKS,
+            cover_irq_enabled: false,
+            cover_irq_pending: false,
+            cover_waiters: Vec::new(),
+            state: DriveState::Ready,
+        }
+    }
 }
 
 impl DriveRegisters {
@@ -669,6 +689,43 @@ impl Ios {
         self.partition_open = false;
         self.drive.pending_error = 0;
         self.drive.cover_irq_pending = true;
+    }
+
+    /// Shared value for the hardware DICVR and the IOS cover query.
+    pub fn disc_cover_register(&self) -> u32 {
+        u32::from(self.drive.state == DriveState::CoverOpened)
+            | (u32::from(self.drive.cover_irq_enabled) * DI_COVER_IRQ_MASK)
+            | (u32::from(self.drive.cover_irq_pending) * DI_COVER_IRQ_FLAG)
+    }
+
+    /// Updates the interrupt mask and acknowledges the latch on a write of one.
+    pub fn write_disc_cover_register(&mut self, value: u32) {
+        self.drive.cover_irq_enabled = value & DI_COVER_IRQ_MASK != 0;
+        if value & DI_COVER_IRQ_FLAG != 0 {
+            self.drive.cover_irq_pending = false;
+        }
+    }
+
+    pub fn disc_cover_interrupt_pending(&self) -> bool {
+        self.drive.cover_irq_enabled && self.drive.cover_irq_pending
+    }
+
+    /// IOS enables the transfer and error masks and completes transfers through IPC.
+    pub fn disc_status_register(&self) -> u32 {
+        self.drive.status_irq_masks
+    }
+
+    pub fn write_disc_status_register(&mut self, value: u32) {
+        self.drive.status_irq_masks = value & DI_STATUS_MASKS;
+    }
+
+    /// Shared value for the hardware DIIMMBUF and IOS GetImmBuf.
+    pub fn disc_immediate_register(&self) -> u32 {
+        self.drive.immediate
+    }
+
+    pub fn write_disc_immediate_register(&mut self, value: u32) {
+        self.drive.immediate = value;
     }
 
     /// Older checkpoints kept the request address in the held list.
@@ -2011,27 +2068,9 @@ impl Ios {
     }
 
     fn di_ioctl(&mut self, mem: &mut Mem, req: u32, i: u32, inb: Buf, out: Buf) -> i32 {
-        if matches!(
-            i,
-            0x12 | 0x70 | 0x71 | 0x79 | 0x7A | 0x7E | 0x83
-                ..=0x86
-                    | 0x88
-                    | 0x89
-                    | 0x8A
-                    | 0x8C
-                    | 0x8D
-                    | 0x95
-                    | 0x96
-                    | 0xA4
-                    | 0xAB
-                    | 0xDA
-                    | 0xDD
-                    | 0xE0
-                    | 0xE4
-        ) && di_command(mem, inb).is_none()
-        {
+        let Some(command) = di_command(mem, inb) else {
             return DI_SECURITY_ERROR;
-        }
+        };
         match i {
             0x12 => {
                 let mut inquiry = [0; 0x20];
@@ -2130,9 +2169,7 @@ impl Ios {
             // An open cover holds the request in dispatch until reinsertion.
             0x79 => DI_COVER_CLOSED,
             0x7A => {
-                let cover = u32::from(self.drive.state == DriveState::CoverOpened)
-                    | (u32::from(self.drive.cover_irq_enabled) << 1)
-                    | (u32::from(self.drive.cover_irq_pending) << 2);
+                let cover = self.disc_cover_register();
                 di_write(mem, req, out, &cover.to_be_bytes(), DI_SECURITY_ERROR)
             }
             0x85 | 0x89 => {
@@ -2143,6 +2180,8 @@ impl Ios {
                 self.drive.cover_irq_pending = false;
                 DI_OK
             }
+            // UnmaskStatusInterrupts is a no-op in IOS.
+            0x87 => DI_OK,
             // GetLength and GetImmBuf.
             0x83 => di_write(
                 mem,
@@ -2155,18 +2194,36 @@ impl Ios {
                 mem,
                 req,
                 out,
-                &self.drive.immediate.to_be_bytes(),
+                &self.disc_immediate_register().to_be_bytes(),
                 DI_SECURITY_ERROR,
             ),
-            0xA4 => {
-                if let Err(status) = di_output(mem, req, out, 0x20, DI_READ_TIMED_OUT) {
+            0x80 | 0x82 | 0xA4 => {
+                let dma_length = if i == 0xA4 { 0x20 } else { 0x800 };
+                if let Err(status) =
+                    di_output(mem, req, out, dma_length as usize, DI_READ_TIMED_OUT)
+                {
                     return status;
                 }
                 if out.0 & 0x1f != 0 {
                     return DI_BAD_ARGUMENT;
                 }
-                // ReportKey sets up a DMA, then the retail drive rejects the opcode.
-                self.drive.begin_transfer(0x20);
+                // IOS sets up DMA before the retail drive rejects these commands.
+                self.drive.begin_transfer(dma_length);
+                self.drive.pending_error = DI_INVALID_COMMAND;
+                DI_ERROR
+            }
+            // ReadDvdCopyright copies the previous immediate word when the drive rejects it.
+            0x81 => {
+                let result = di_write(
+                    mem,
+                    req,
+                    out,
+                    &self.disc_immediate_register().to_be_bytes(),
+                    DI_BAD_ARGUMENT,
+                );
+                if result != DI_OK {
+                    return result;
+                }
                 self.drive.pending_error = DI_INVALID_COMMAND;
                 DI_ERROR
             }
@@ -2240,10 +2297,7 @@ impl Ios {
                 }
             }
             0xE3 => {
-                let Some(input) = di_command(mem, inb) else {
-                    return DI_SECURITY_ERROR;
-                };
-                let eject = input[7] & 1 != 0 && input[11] & 1 == 0;
+                let eject = command[7] & 1 != 0 && command[11] & 1 == 0;
                 let result = if eject && out.0 == 0 && out.1 == 0 {
                     DI_OK
                 } else {
@@ -2276,18 +2330,20 @@ impl Ios {
                 };
                 di_write(mem, req, out, &status.to_be_bytes(), DI_SECURITY_ERROR)
             }
-            0x95 => {
-                // IOS enables transfer-complete and device-error masks at init.
-                // IOS replies do not raise the separate PPC DI interrupt flags.
-                const IDLE_STATUS: u32 = (1 << 3) | (1 << 1);
-                di_write(mem, req, out, &IDLE_STATUS.to_be_bytes(), DI_SECURITY_ERROR)
-            }
+            0x95 => di_write(
+                mem,
+                req,
+                out,
+                &self.disc_status_register().to_be_bytes(),
+                DI_SECURITY_ERROR,
+            ),
             // The file-backed drive completes via IOS without starting PPC DMA.
             0x96 => di_write(mem, req, out, &0u32.to_be_bytes(), DI_SECURITY_ERROR),
             // NotifyReset and Reset close the partition and mask cover interrupts.
             0x7E | 0x8A => {
                 self.partition_open = false;
                 self.drive.cover_irq_enabled = false;
+                self.drive.status_irq_masks |= DI_IOS_STATUS_MASKS;
                 if i == 0x8A {
                     self.drive.pending_error = 0;
                     if self.drive.state != DriveState::CoverOpened {
@@ -2304,7 +2360,9 @@ impl Ios {
                 self.partition_open = false;
                 DI_OK
             }
-            _ => DI_OK,
+            // The obsolete SetSpinupFlag command is recognized but invalid.
+            0x7F => DI_BAD_ARGUMENT,
+            _ => DI_SECURITY_ERROR,
         }
     }
 
@@ -2385,7 +2443,7 @@ impl Ios {
         let counts = match arg[0] {
             0x8B => (3, 2),
             0x94 => (4, 1),
-            _ => return DI_OK,
+            _ => return DI_BAD_ARGUMENT,
         };
         if (arg[1], arg[2]) != counts {
             return DI_BAD_ARGUMENT;
@@ -2611,7 +2669,9 @@ use guest_mem::snap::{Snap, Snapshot};
 impl Snapshot for Ios {
     fn snap(&mut self, s: &mut Snap) {
         // Earlier formats encoded only the partition state.
-        let mut tag = if self.drive.state == DriveState::CoverOpened
+        let mut tag = if self.drive.status_irq_masks != DI_IOS_STATUS_MASKS {
+            *b"IOS9"
+        } else if self.drive.state == DriveState::CoverOpened
             || self.drive.cover_irq_pending
             || !self.drive.cover_waiters.is_empty()
         {
@@ -2634,7 +2694,7 @@ impl Snapshot for Ios {
         s.bytes(&mut tag);
         if matches!(
             &tag,
-            b"IOS3" | b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8"
+            b"IOS3" | b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9"
         ) {
             guest_mem::snap!(s;
                 self.partition_open, self.drive.last_length, self.drive.immediate,
@@ -2648,23 +2708,31 @@ impl Snapshot for Ios {
                 _ => s.fail(),
             }
         }
-        if matches!(&tag, b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8") {
+        if matches!(&tag, b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9") {
             self.drive.state.snap(s);
         } else if s.loading() {
             self.drive.state = DriveState::Ready;
         }
-        if &tag == b"IOS8" {
+        if matches!(&tag, b"IOS8" | b"IOS9") {
             guest_mem::snap!(s; self.drive.cover_irq_pending, self.drive.cover_waiters);
         } else if s.loading() {
             self.drive.cover_irq_pending = false;
             self.drive.cover_waiters.clear();
         }
-        if matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8") {
+        if &tag == b"IOS9" {
+            self.drive.status_irq_masks.snap(s);
+            if self.drive.status_irq_masks & !DI_STATUS_MASKS != 0 {
+                return s.fail();
+            }
+        } else if s.loading() {
+            self.drive.status_irq_masks = DI_IOS_STATUS_MASKS;
+        }
+        if matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9") {
             self.stm_hook.snap(s);
         } else if s.loading() {
             self.stm_hook = None;
         }
-        if matches!(&tag, b"IOS7" | b"IOS8") {
+        if matches!(&tag, b"IOS7" | b"IOS8" | b"IOS9") {
             self.stm_shutdown.snap(s);
         } else if s.loading() {
             self.stm_shutdown = StmShutdown::Running;
@@ -2735,14 +2803,14 @@ impl Snapshot for Ios {
         guest_mem::snap!(s; self.held, self.bt);
         if s.loading() {
             self.restore_legacy_stm_hook =
-                !matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8")
+                !matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9")
                     && self
                         .held
                         .iter()
                         .any(|(description, _)| description.starts_with("stm/eventhook#"));
             self.es_contents.fill_with(|| None);
         }
-        if matches!(&tag, b"IOS6" | b"IOS7" | b"IOS8") {
+        if matches!(&tag, b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9") {
             self.snap_es_contents(s);
         }
     }

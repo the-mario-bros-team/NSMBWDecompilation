@@ -5,7 +5,7 @@
 #                         [-Mode 1|accounted] [-Budget 256] [-Out <runs folder>] [-NoBuild] [-Instructions <n>]
 #                         [-GxBaseline <reference log with GX hashes>] [-AudioBaseline <reference WAV>] [-SdkHooks <file>]
 #   scripts/rust-gate.ps1 -BaselineLog <reference log> -CandidateLog <candidate log> [-CompareGx] [-CompareEfb] [-CompareXfb]
-#                         [-BaselineWav <reference WAV> -CandidateWav <candidate WAV>]
+#                         [-BaselineWav <reference WAV> -CandidateWav <candidate WAV>] [-RequirePcmReceipt]
 #
 # -Seed is a folder holding wiimj2d.sav and banner.bin. Make it once: run the replay below with no seed
 # and no NSMBW_RUST_* variables, then copy saves\nand\title\00010000\534d4e45\data from its folder. The
@@ -34,7 +34,8 @@ param(
     [Parameter(ParameterSetName = 'Logs')][switch]$CompareEfb,
     [Parameter(ParameterSetName = 'Logs')][switch]$CompareXfb,
     [Parameter(ParameterSetName = 'Logs')][string]$BaselineWav,
-    [Parameter(ParameterSetName = 'Logs')][string]$CandidateWav
+    [Parameter(ParameterSetName = 'Logs')][string]$CandidateWav,
+    [Parameter(ParameterSetName = 'Logs')][switch]$RequirePcmReceipt
 )
 $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'replay-parity.ps1')
@@ -69,7 +70,7 @@ function Compare-ReplayPcm($Expected, $Actual) {
 
 if ($PSCmdlet.ParameterSetName -eq 'Logs') {
     try {
-        if ([bool]$BaselineWav -ne [bool]$CandidateWav) {
+        if (([bool]$BaselineWav -ne [bool]$CandidateWav) -or ($RequirePcmReceipt -and -not $BaselineWav)) {
             throw 'Specify both -BaselineWav and -CandidateWav.'
         }
         $referenceRam = Read-ReplayHashes $BaselineLog 'RAM'
@@ -96,7 +97,13 @@ if ($PSCmdlet.ParameterSetName -eq 'Logs') {
             if (-not $result.Passed) { "FAIL: $($result.Summary)"; exit 1 }
             "PASS: $($result.Summary)"
         }
-        if ($BaselineWav) { Compare-ReplayPcm (Read-ReplayPcm $BaselineWav) (Read-ReplayPcm $CandidateWav) }
+        if ($BaselineWav) {
+            $referencePcm = Read-ReplayPcm $BaselineWav
+            $candidatePcm = Read-ReplayPcm $CandidateWav
+            Assert-ReplayPcmReceipt $BaselineLog $referencePcm $RequirePcmReceipt.IsPresent
+            Assert-ReplayPcmReceipt $CandidateLog $candidatePcm $RequirePcmReceipt.IsPresent
+            Compare-ReplayPcm $referencePcm $candidatePcm
+        }
     } catch {
         "FAIL: $_"
         exit 1

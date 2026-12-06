@@ -24,6 +24,7 @@ pub use dsp::Dsp;
 pub use gx_trace::{GxRamWatch, GxTrace};
 
 // Processor-interface interrupt causes.
+pub const INT_DI: u32 = 0x4;
 pub const INT_SI: u32 = 0x8;
 pub const INT_EXI: u32 = 0x10;
 pub const INT_AI: u32 = 0x20;
@@ -36,6 +37,13 @@ pub const INT_IPC: u32 = 0x4000;
 const INT_RESET_BUTTON: u32 = 0x10000;
 /// Hollywood IRQ flag for IPC from IOS to Broadway.
 const HW_IRQ_IPC: u32 = 0x4000_0000;
+const DI_BASE: u32 = 0x0D00_6000;
+const DI_STATUS_OFFSET: u32 = 0x000;
+const DI_COVER_OFFSET: u32 = 0x004;
+const DI_IMMEDIATE_OFFSET: u32 = 0x020;
+const DI_STATUS_REGISTER: u32 = DI_BASE + DI_STATUS_OFFSET;
+const DI_COVER_REGISTER: u32 = DI_BASE + DI_COVER_OFFSET;
+const DI_IMMEDIATE_REGISTER: u32 = DI_BASE + DI_IMMEDIATE_OFFSET;
 
 /// Bus cycles (the CPU counter) per second.
 const CPU_HZ: u64 = 729_000_000;
@@ -173,6 +181,13 @@ fn normalize(addr: u32) -> u32 {
     }
 }
 
+fn is_disc_word_register(addr: u32) -> bool {
+    matches!(
+        addr & !3,
+        DI_STATUS_REGISTER | DI_COVER_REGISTER | DI_IMMEDIATE_REGISTER
+    )
+}
+
 impl Hw {
     pub fn new(ios: Ios) -> Self {
         Self {
@@ -225,6 +240,9 @@ impl Hw {
     /// Interrupt causes currently asserted (before the mask).
     pub fn cause(&self) -> u32 {
         let mut c = 0;
+        if self.ios.disc_cover_interrupt_pending() {
+            c |= INT_DI;
+        }
         if self.si.interrupt() {
             c |= INT_SI;
         }
@@ -349,6 +367,9 @@ impl Hw {
                 }
             },
             0x0D006 => match off {
+                DI_STATUS_OFFSET => self.ios.disc_status_register(),
+                DI_COVER_OFFSET => self.ios.disc_cover_register(),
+                DI_IMMEDIATE_OFFSET => self.ios.disc_immediate_register(),
                 0x400..=0x7FF => self.si.read(off - 0x400),
                 0x800..=0xBFF => self.exi.read(off - 0x800),
                 0xC00..=0xFFF => self.dsp.ai_read(off - 0xC00, self.now),
@@ -394,6 +415,9 @@ impl Hw {
                 }
             },
             0x0D006 => match off {
+                DI_STATUS_OFFSET => self.ios.write_disc_status_register(v),
+                DI_COVER_OFFSET => self.ios.write_disc_cover_register(v),
+                DI_IMMEDIATE_OFFSET => self.ios.write_disc_immediate_register(v),
                 0x400..=0x7FF => self.si.write(off - 0x400, v),
                 0x800..=0xBFF => self.exi.write(off - 0x800, v),
                 0xC00..=0xFFF => self.dsp.ai_write(off - 0xC00, v, self.now),
@@ -1018,7 +1042,9 @@ impl guest_mem::Mmio for HwPort {
             return hw.efb_peek(a);
         }
         let is16 = matches!(a >> 12, 0x0C000 | 0x0C001 | 0x0C002 | 0x0C004 | 0x0C005);
-        let v = if is16 {
+        let v = if size != 4 && is_disc_word_register(a) {
+            None
+        } else if is16 {
             match size {
                 4 => hw.read16(a).map(|h| (u32::from(h) << 16) | u32::from(hw.read16(a + 2).unwrap_or(0))),
                 2 => hw.read16(a).map(u32::from),
@@ -1054,7 +1080,10 @@ impl guest_mem::Mmio for HwPort {
             return;
         }
         let is16 = matches!(a >> 12, 0x0C000 | 0x0C001 | 0x0C002 | 0x0C004 | 0x0C005);
-        let ok = if is16 {
+        // DI registers accept word writes. A narrower read-modify-write could clear the cover latch.
+        let ok = if size != 4 && is_disc_word_register(a) {
+            false
+        } else if is16 {
             match size {
                 4 => hw.write16(a, (value >> 16) as u16) && hw.write16(a + 2, value as u16),
                 2 => hw.write16(a, value as u16),

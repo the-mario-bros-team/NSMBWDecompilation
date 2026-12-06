@@ -31,7 +31,7 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Codex (Jett's AI), since 2026-12-05: all of Phase 3, including PSMTX/PSVEC and C runtime helpers, OS scheduling and heaps, GX/NW4R graphics, AX/NW4R audio, and file-backed disc and NAND. The claim covers offline implementation and the Phase 3 integration gates when the Phase 2 playthrough baseline is ready. Paused on 2026-12-05 at the verified checkpoint recorded below.
+- Codex (Jett's AI), since 2026-12-05: all of Phase 3, including PSMTX/PSVEC and C runtime helpers, OS scheduling and heaps, GX/NW4R graphics, AX/NW4R audio, and file-backed disc and NAND. The claim covers offline implementation and the Phase 3 integration gates when the Phase 2 playthrough baseline is ready.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
 - Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs`), and the `# Confidence: low`/`medium` bodies in those folders. Paused on 2026-12-04 (worker usage limit) after gate `claude1203ag`: batches 170-179 are committed and `sweep-left34` is green, with no uncommitted work left in these folders; resume with the next gate tag `claude1203ah`.
@@ -40,11 +40,10 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 ## Current state (keep this true)
 
-- **Phase 3 is paused at an estimated 80% implementation**. Codex holds the
-  full engine-layer scope. Native math and C runtime helpers, OS operations,
-  GX/NW4R rendering, AX/NW4R audio, and file-backed disc and NAND have offline
-  implementation and verification. Live E1 routing and gameplay parity
-  depend on the Phase 2 switched-playthrough baseline.
+- **Phase 3 is paused at an estimated 85% implementation.** Codex holds
+  the full engine-layer scope, including the remaining integration checks.
+  Live E1 routing and gameplay parity depend on the Phase 2
+  switched-playthrough baseline.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
@@ -251,6 +250,82 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 pause.** The checkpoint includes
+  bounded heap, DI, GX/NW4R and audio changes with authored fixtures, plus
+  stricter sweep evidence for the Phase 2 baseline. Resume with a Phase 2
+  switched-playthrough baseline and mounted E1 traces for GX replacement,
+  stream audio and title save parity. The E1 EXPH group-load and RLVC
+  setter instructions are still needed for those two routes.
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 replay evidence.** Sweep captures
+  bind PCM frames and payload digests to their logs and check extracted disc
+  contents across capture and map bootstrap. A rejected bootstrap retries
+  with a fresh seed NAND. Strict GX and AX coverage checks require the reference
+  to leave the tested routes inactive. `-RequireSwitchedBaseline` checks matched
+  game-body profiles and actual accounted calls separately from SDK hooks.
+  Verification passed 718 engine tests, 68 frontend tests with Khronos
+  validation, and 30 replay-tool tests. Three authored frontend runs also
+  distinguished accounted game execution from SDK-only execution.
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 offline checkpoint.** The bounded
+  expanded-heap detach, mounted stream-copy lifetime, static MDL0 rotation,
+  and unsupported DI vector replies have independent guest or FIFO
+  fixtures. The combined checks passed 717 engine tests, 68 frontend tests,
+  104 Vulkan tests with validation, and three focused tests each on Direct3D
+  11 and 12. The full carve needs the original E1 group-load instruction.
+  E1 RLVC element 16 needs the original dispatch instruction and a resolved
+  setter trace. Live route selection and parity need the Phase 2 switched
+  baseline and captures of the mounted sound, layout, model and storage paths.
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 offline implementation.** The
+  retail DVD metadata error replies, unit-heap free-chain initialization,
+  mounted PCM16 AUX A send and return, and inherited RLYT byte opacity have
+  independent guest or FIFO fixtures. The combined checks passed 716 engine
+  tests, 68 frontend tests, 103 Vulkan tests with validation, and twelve
+  focused tests each on Direct3D 11 and 12. Stock AUX effects and buffer
+  cadence still need mounted evidence.
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 offline implementation.** IOS
+  rejects unknown disc IOCTLs and preserves pending drive results. The
+  locked-shrink recycler checks the held mutex and the original PowerPC
+  stack range. The mounted PCM16 stereo mix witness checks signed left and
+  right ramps, and four-strip BRLAN windows animate content corner colors.
+  The combined checks passed 712 engine tests, 68 frontend tests, 102 Vulkan
+  tests with validation and eleven focused tests each on Direct3D 11 and 12.
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 offline implementation.** Raw
+  DISR and IOS share the disc status masks across reset and checkpoints.
+  The locked EXPH shrink reads the current block size after acquiring the
+  mutex. Mounted PCM16 verification covers an envelope-only 96-sample gain
+  ramp, and BRLAN resizes authored four-strip windows around the pane anchor.
+  The combined checks passed 711 engine tests, 68 frontend tests, 101 Vulkan
+  tests with validation and ten focused tests each on Direct3D 11 and 12.
+  Live integration awaits the Phase 2 baseline.
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 offline implementation.** The
+  hardware DI immediate register shares its saved result with IOS. The E1
+  expanded-heap fixture exercises 4-, 8-, and 12-byte shrink tails through the
+  original recycler, including failure rollback. The mounted PCM16 witness
+  checks pitch changes without resetting SRC history. BRLAN picture size
+  tracks move the quad bounds around the authored anchor and preserve child
+  transforms. The combined checks passed 710 engine tests, 68 frontend
+  tests, 100 Vulkan tests with validation and nine focused tests each on
+  Direct3D 11 and 12. The [integration checkpoints](docs/RUST_PLAN.md#phase-3-integration-checkpoints)
+  describe each fixture and its scope.
+
+- **2026-12-06, Codex (Jett's AI), Phase 3 resumed.** DICVR and IOS report
+  the same virtual cover level, mask and change latch. The processor
+  delivers the restored cover interrupt. The offline E1 fixtures
+  exercise expanded-heap recycling under the guest-held mutex, mounted PCM16
+  pause and resume with retained SRC state, and BRLAN animation of the TEV
+  constant channels selected by an authored combiner. Offline verification
+  passed 709 engine tests, 68 frontend tests, 99 Vulkan tests with validation,
+  28 replay-tool tests and eight focused tests each on Direct3D 11 and 12.
+  See the [Phase 3 integration checkpoints](docs/RUST_PLAN.md#phase-3-integration-checkpoints).
+  The next offline candidates are short expanded-heap shrink tails, running
+  PCM16 pitch changes that preserve SRC history, and BRLAN picture size
+  tracks that preserve child transforms.
 
 - **2026-12-05, Codex (Jett's AI), Phase 3 paused.** This checkpoint covers
   BRLAN pane, texture and material animation, mounted PCM and ADPCM seek and

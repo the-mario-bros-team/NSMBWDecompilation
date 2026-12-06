@@ -6,6 +6,7 @@ param(
     [switch]$CompareEfb,
     [switch]$CompareXfb,
     [switch]$RequireSameInputs,
+    [switch]$RequireSwitchedBaseline,
     [string]$ExpectedCases,
     [switch]$RequireSdkCoverage,
     [string]$ExpectedSdkHooks,
@@ -144,8 +145,59 @@ function Assert-SdkCoverage($Captures, $ExpectedProfile) {
     "PASS: SDK hook coverage $($validated.Count)/$($validated.Count)"
 }
 
+function Read-SwitchedGameBodyReport($Path) {
+    $reports = @(Select-String -LiteralPath $Path -Pattern '^native game bodies')
+    if ($reports.Count -ne 1 -or
+        $reports[0].Line -cnotmatch '^native game bodies v1: mode=accounted profile=([0-9a-f]{64}) budget=([0-9]+) validated=([0-9]+) failed=([0-9]+)$') {
+        throw 'expected one accounted native game-body report.'
+    }
+    return @{
+        Profile = $Matches[1]
+        Budget = [uint32]$Matches[2]
+        Validated = [uint64]$Matches[3]
+        Failed = [uint64]$Matches[4]
+    }
+}
+
+function Assert-SwitchedBaseline($Reference, $Candidate) {
+    $sides = [ordered]@{ reference = $Reference; candidate = $Candidate }
+    $executed = @{ reference = $false; candidate = $false }
+    $profile = $null
+    $budget = 0
+    foreach ($case in ($Reference.Keys | Sort-Object)) {
+        foreach ($side in $sides.Keys) {
+            try { $report = Read-SwitchedGameBodyReport $sides[$side][$case]['.log'] }
+            catch { throw "${case}: $side $_" }
+            if ($report.Budget -eq 0) { throw "${case}: $side native game-body budget is zero." }
+            if ($report.Failed -ne 0) { throw "${case}: $side native game-body checks failed ($($report.Failed))." }
+            if ($null -eq $profile) {
+                $profile = $report.Profile
+                $budget = $report.Budget
+            } elseif ($report.Profile -cne $profile -or $report.Budget -ne $budget) {
+                throw "${case}: $side game-body profile or budget differs."
+            }
+            if ($report.Validated -gt 0) { $executed[$side] = $true }
+        }
+    }
+    foreach ($side in $sides.Keys) {
+        if (-not $executed[$side]) { throw "$side sweep contains no validated native game-body calls." }
+    }
+    'PASS: switched game bodies exercised in the reference and candidate sweeps'
+}
+
+function Read-NativeGxReplacementCount($Path, $Kind) {
+    $prefix = "^native GX ${Kind}:"
+    $reports = @(Select-String -LiteralPath $Path -Pattern $prefix)
+    $replacements = [uint64]0
+    if ($reports.Count -ne 1 -or $reports[0].Line -cnotmatch ($prefix + ' replacements=([0-9]+)$') -or
+        -not [uint64]::TryParse($Matches[1], [ref]$replacements)) {
+        throw "Expected one native GX $Kind replacement count in '$Path'."
+    }
+    return $replacements
+}
+
 function Test-SampledGxCoverage($Path, $Kind, [uint64]$Remaining) {
-    $hashes = Read-ReplayHashes $Path 'EFB'
+    $hashes = $null
     $seen = @{}
     $prefix = "^native GX $Kind at field"
     foreach ($report in (Select-String -LiteralPath $Path -Pattern $prefix)) {
@@ -156,9 +208,10 @@ function Test-SampledGxCoverage($Path, $Kind, [uint64]$Remaining) {
             -not [uint64]::TryParse($Matches[2], [ref]$count) -or $count -eq 0) {
             throw "Malformed GX $Kind replacement field report in '$Path'."
         }
-        if (-not $hashes.ContainsKey($field)) { throw "Uncompared GX $Kind replacement field $field." }
         if ($seen.ContainsKey($field)) { throw "Duplicate GX $Kind replacement field $field." }
         if ($count -gt $Remaining) { throw "GX $Kind field counts exceed the run total." }
+        if ($null -eq $hashes) { $hashes = Read-ReplayHashes $Path 'EFB' }
+        if (-not $hashes.ContainsKey($field)) { throw "Uncompared GX $Kind replacement field $field." }
         $seen[$field] = $true
         $Remaining -= $count
     }
@@ -199,6 +252,15 @@ foreach ($case in ($captures.Keys | Sort-Object)) {
 if ($hasCaseMismatch) { exit 1 }
 
 $gate = Join-Path $PSScriptRoot 'rust-gate.ps1'
+$axRoutes = @()
+if ($RequireNativeAxCoverage) { $axRoutes += 'PCM16' }
+if ($RequireNativeAxAdpcmCoverage) { $axRoutes += 'ADPCM' }
+if ($RequireNativeAxPcm8Coverage) { $axRoutes += 'PCM8' }
+if ($RequireNativeAxCubicSrcCoverage) { $axRoutes += 'cubic SRC' }
+if ($RequireNativeAxRemoteSrcCoverage) { $axRoutes += 'remote SRC' }
+if ($RequireNativeAxPolyphaseSrcCoverage) { $axRoutes += 'polyphase SRC' }
+$requireInputs = $RequireSameInputs -or $RequireSwitchedBaseline
+$requirePcmReceipt = $requireInputs -or $axRoutes.Count -gt 0
 $graphics = @{
     CompareEfb = [bool]$CompareEfb
     CompareXfb = [bool]$CompareXfb
@@ -219,8 +281,8 @@ foreach ($case in ($reference.Keys | Sort-Object)) {
         continue
     }
     try {
-        $referenceProof = Read-ReplayProof $want['.log'] $RequireSameInputs.IsPresent
-        $candidateProof = Read-ReplayProof $got['.log'] $RequireSameInputs.IsPresent
+        $referenceProof = Read-ReplayProof $want['.log'] $requireInputs
+        $candidateProof = Read-ReplayProof $got['.log'] $requireInputs
         if ($referenceProof -and $candidateProof) {
             if ($referenceProof.inputs -cne $candidateProof.inputs) { throw 'replay inputs differ.' }
             if ($referenceSetup -and $referenceSetup -cne $referenceProof.setup) { throw 'reference capture setup differs across cases.' }
@@ -233,13 +295,17 @@ foreach ($case in ($reference.Keys | Sort-Object)) {
         "${case}: FAIL: $_"
         continue
     }
-    $result = & $gate -BaselineLog $want['.log'] -CandidateLog $got['.log'] -BaselineWav $want['.wav'] -CandidateWav $got['.wav'] @graphics
+    $result = & $gate -BaselineLog $want['.log'] -CandidateLog $got['.log'] -BaselineWav $want['.wav'] -CandidateWav $got['.wav'] -RequirePcmReceipt:$requirePcmReceipt @graphics
     if ($LASTEXITCODE -eq 0) { $passed++ }
     $result | ForEach-Object { '{0}: {1}' -f $case, $_ }
 }
 $allPassed = $passed -eq $reference.Count
 "{0}: {1}/{2} cases" -f $(if ($allPassed) { 'PASS' } else { 'FAIL' }), $passed, $reference.Count
 if (-not $allPassed) { exit 1 }
+if ($RequireSwitchedBaseline) {
+    try { Assert-SwitchedBaseline $reference $captures }
+    catch { "FAIL: $_"; exit 1 }
+}
 if ($RequireSdkCoverage -or $ExpectedSdkHooks) {
     try {
         $expectedProfile = if ($ExpectedSdkHooks) { Read-ExpectedSdkProfile $ExpectedSdkHooks }
@@ -256,23 +322,26 @@ foreach ($kind in $gxKinds) {
             throw "Rendered GX $kind replacement coverage requires -CompareEfb. XFB can retain an earlier field."
         }
         $exercised = 0
-        $prefix = "^native GX ${kind}:"
         foreach ($case in ($captures.Keys | Sort-Object)) {
-            $log = $captures[$case]['.log']
-            $reports = @(Select-String -LiteralPath $log -Pattern $prefix)
-            $replacements = [uint64]0
-            if ($reports.Count -ne 1 -or $reports[0].Line -cnotmatch ($prefix + ' replacements=([0-9]+)$') -or
-                -not [uint64]::TryParse($Matches[1], [ref]$replacements)) {
-                throw "${case}: Expected one native GX $kind replacement count."
-            }
-            if ($CompareEfb) {
-                try {
-                    if (Test-SampledGxCoverage $log $kind $replacements) { $exercised++ }
-                } catch {
-                    throw "${case}: $_"
+            $referenceLog = $reference[$case]['.log']
+            try {
+                if ((Read-NativeGxReplacementCount $referenceLog $kind) -ne 0) {
+                    throw "Native GX $kind replacement count must be zero."
                 }
-            } elseif ($replacements -gt 0) {
-                $exercised++
+                $null = Test-SampledGxCoverage $referenceLog $kind 0
+            } catch {
+                throw "${case}: Reference GX coverage: $_"
+            }
+            $log = $captures[$case]['.log']
+            try {
+                $replacements = Read-NativeGxReplacementCount $log $kind
+                if ($CompareEfb) {
+                    if (Test-SampledGxCoverage $log $kind $replacements) { $exercised++ }
+                } elseif ($replacements -gt 0) {
+                    $exercised++
+                }
+            } catch {
+                throw "${case}: $_"
             }
         }
         if ($CompareEfb) {
@@ -289,17 +358,17 @@ foreach ($kind in $gxKinds) {
         exit 1
     }
 }
-$axRoutes = @()
-if ($RequireNativeAxCoverage) { $axRoutes += 'PCM16' }
-if ($RequireNativeAxAdpcmCoverage) { $axRoutes += 'ADPCM' }
-if ($RequireNativeAxPcm8Coverage) { $axRoutes += 'PCM8' }
-if ($RequireNativeAxCubicSrcCoverage) { $axRoutes += 'cubic SRC' }
-if ($RequireNativeAxRemoteSrcCoverage) { $axRoutes += 'remote SRC' }
-if ($RequireNativeAxPolyphaseSrcCoverage) { $axRoutes += 'polyphase SRC' }
 foreach ($route in $axRoutes) {
     try {
         $exercised = 0
         foreach ($case in ($captures.Keys | Sort-Object)) {
+            try {
+                if ((Read-NativeAxBlocks $reference[$case]['.log'] $route $false) -ne 0) {
+                    throw "Native AX $route must be unexercised."
+                }
+            } catch {
+                throw "${case}: Reference AX coverage: $_"
+            }
             if ((Read-NativeAxBlocks $captures[$case]['.log'] $route) -gt 0) { $exercised++ }
         }
         if ($exercised -eq 0) { throw "No candidate case exercised native AX $route." }

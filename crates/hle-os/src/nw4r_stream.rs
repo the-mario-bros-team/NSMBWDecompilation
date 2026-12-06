@@ -2,7 +2,7 @@
 
 use game_version::Version;
 use hw::{
-    ax::{FMT_ADPCM, FMT_PCM8, FMT_PCM16, pb},
+    ax::{FMT_ADPCM, FMT_PCM8, FMT_PCM16, FRAME, pb},
     brstm::{AdpcmChannel, Brstm, BrstmCodec, BrstmRing},
 };
 
@@ -15,12 +15,17 @@ const VPB_IMAGE: usize = 0x28;
 const VPB_LOOP_DIRTY: u32 = 0x3800;
 const VPB_ADPCM_LOOP_DIRTY: u32 = VPB_LOOP_DIRTY | 0x40108;
 const VPB_ADDRESS_AND_DECODER_DIRTY: u32 = 0x8400;
+const VPB_STEREO_MIX_DIRTY: u32 = 0x0080_0112;
+const AX_STEREO_MIX_OWNER_GAINS: [u32; 4] = [0x1E, 0x20, 0x24, 0x26];
 const AX_MANAGER: u32 = 0x803F_C810;
 const AX_MANAGER_READY: u32 = 0x8042_ACEC;
 const AX_ZERO_BUFFER: u32 = 0x803F_C500;
 const AX_ZERO_BYTES: usize = 0x100;
 const STREAM_MUTEX: u32 = 0x8041_6FA0;
 const LOAD_STREAM_DATA: std::ops::Range<u32> = 0x8027_D960..0x8027_DBD0;
+// Reviewed E1 StrmPlayer::Prepare and StrmPlayer::Stop. Both receive the
+// player in r3 and change its FileStream lifetime (+0x808).
+const STREAM_LIFETIME_ENTRIES: [u32; 2] = [0x8027_CD20, 0x8027_D160];
 const DVD_FILE_READ: u32 = 0x8022_A1F0;
 const LOCKED_DVD_FILE_READ: u32 = 0x8022_A750;
 
@@ -156,6 +161,16 @@ pub struct E1AxRingBatch {
 /// Ordered slot-zero copy receipts observed before and after predictor publication.
 pub struct E1AdpcmRefill<'a>(&'a [E1AxRingBatch]);
 
+/// Clean live parameter blocks before the guest updates a mounted PCM16 pair.
+pub struct E1Pcm16RunState<'a> {
+    publication: &'a E1StereoAxPublication,
+    period: u32,
+    paused: bool,
+    cpu: [[u8; pb::SIZE]; 2],
+    dsp: [[u8; pb::SIZE]; 2],
+    owner_mix: [Option<[u16; 4]>; 2],
+}
+
 impl E1AxRingBatch {
     fn same_stream_as(&self, other: &Self) -> bool {
         self.ring.same_stream_as(other.ring) && self.voices == other.voices
@@ -184,7 +199,41 @@ enum E1AxPlaybackUpdate {
     AdpcmMountedHead,
     AdpcmRefillPredictor,
     SeekPrefill(u32),
+    Pcm16RunState {
+        period: u32,
+        paused: bool,
+        mix: Option<E1StereoMixBuses>,
+    },
     TerminalStop(u32),
+}
+
+enum E1Pcm16Update {
+    RunState(bool),
+    Ratio(u32),
+    Envelope,
+    StereoMix { targets: [[u16; 4]; 2], buses: E1StereoMixBuses },
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum E1StereoMixBuses {
+    Main,
+    MainAndAuxA,
+}
+
+impl E1StereoMixBuses {
+    fn routes(self) -> usize {
+        match self {
+            Self::Main => 2,
+            Self::MainAndAuxA => 4,
+        }
+    }
+
+    fn control_mask(self) -> u32 {
+        match self {
+            Self::Main => 7,
+            Self::MainAndAuxA => 0x0007_0007,
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -236,6 +285,28 @@ pub(super) struct E1RingCopy {
 impl E1RingCopy {
     pub(super) fn active(&self) -> bool {
         self.waiting.is_some() || self.pending.is_some()
+    }
+
+    fn retire_at_lifetime_entry(&mut self, pc: u32, player: u32) {
+        if !STREAM_LIFETIME_ENTRIES.contains(&pc) {
+            return;
+        }
+        // This only revokes a trial. The loaded PPC still owns every
+        // teardown or prepare side effect, including at a patched entry.
+        if self
+            .waiting
+            .as_ref()
+            .is_some_and(|trial| trial.expected.player == player)
+        {
+            self.waiting = None;
+        }
+        if self
+            .pending
+            .as_ref()
+            .is_some_and(|trial| trial.observed.player == player)
+        {
+            self.pending = None;
+        }
     }
 }
 
@@ -562,6 +633,9 @@ impl System {
     }
 
     fn e1_ring_copy_state(&mut self) -> &mut E1RingCopy {
+        if self.e1_ring_copy.is_none() {
+            self.blocks.add_stops(&STREAM_LIFETIME_ENTRIES);
+        }
         self.e1_ring_copy.get_or_insert_with(|| E1RingCopy {
             copy: NativeCopy::new(MEMCPY.0..MEMCPY_END),
             waiting: None,
@@ -577,10 +651,17 @@ impl System {
             && !self.e1_ring_copy.as_ref().is_some_and(E1RingCopy::active)
     }
 
+    pub(super) fn observe_e1_ring_lifetime(&mut self, pc: u32) {
+        if let Some(copy) = self.e1_ring_copy.as_mut() {
+            copy.retire_at_lifetime_entry(pc, self.cpu.gpr[3]);
+        }
+    }
+
     pub(super) fn observe_e1_ring_read(&mut self, pc: u32) {
         let Some(copy) = self.e1_ring_copy.as_mut() else {
             return;
         };
+        copy.retire_at_lifetime_entry(pc, self.cpu.gpr[3]);
         let Some(waiting) = copy.waiting.as_ref() else {
             return;
         };
@@ -1904,6 +1985,279 @@ impl System {
         Some((cpu, dsp))
     }
 
+    /// Captures a flags-zero, read-back PCM16 pair before a guest update.
+    pub fn capture_e1_stereo_pcm16_run_state<'a>(
+        &self,
+        published: &VerifiedE1StereoAxPublication<'a>,
+        generation: u64,
+    ) -> Option<E1Pcm16RunState<'a>> {
+        let publication = published.0;
+        let (period, paused) = match publication.update? {
+            E1AxPlaybackUpdate::SeekPrefill(period) => (period, false),
+            E1AxPlaybackUpdate::Pcm16RunState { period, paused, .. } => (period, paused),
+            _ => return None,
+        };
+        if publication.ring.codec != BrstmCodec::Pcm16
+            || !self.e1_pcm16_pause_applied(publication, paused)
+            || !self.verify_e1_ax_readback(published, generation)
+        {
+            return None;
+        }
+        let mut cpu = [[0; pb::SIZE]; 2];
+        let mut dsp = [[0; pb::SIZE]; 2];
+        let mut owner_mix = [None; 2];
+        for (i, recorded) in publication.voices.iter().enumerate() {
+            let source = self.mem.ram(recorded.voice.source, VPB_BYTES as usize)?;
+            let live = self.mem.ram(recorded.voice.destination, pb::SIZE)?;
+            if word(source, 0x20) != 0 || half(live, pb::RUNNING) != u16::from(!paused) {
+                return None;
+            }
+            cpu[i].copy_from_slice(&source[VPB_IMAGE..]);
+            dsp[i].copy_from_slice(live);
+            let owner = self.mem.ram(recorded.voice.ax_voice, 0x36)?;
+            if word(owner, 4) == 0 && owner[0x1C] == 0 && e1_stereo_mix_owner_only(owner) {
+                owner_mix[i] = Some(AX_STEREO_MIX_OWNER_GAINS.map(|offset| half(owner, offset)));
+            }
+        }
+        Some(E1Pcm16RunState {
+            publication,
+            period,
+            paused,
+            cpu,
+            dsp,
+            owner_mix,
+        })
+    }
+
+    /// Checks the clean 0x104 state and envelope update before guest AX service.
+    /// Both preimages, the full retained ring and ownership must still match.
+    pub fn capture_e1_stereo_pcm16_run_publication(
+        &self,
+        before: &E1Pcm16RunState<'_>,
+        paused: bool,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        if paused == before.paused {
+            return None;
+        }
+        self.capture_e1_stereo_pcm16_update(before, E1Pcm16Update::RunState(paused), generation)
+    }
+
+    /// Checks the running PCM16 0x20100 ratio and envelope publication.
+    /// `ratio` is the caller-observed Q16 value after guest pitch conversion.
+    pub fn capture_e1_stereo_pcm16_ratio_publication(
+        &self,
+        before: &E1Pcm16RunState<'_>,
+        ratio: u32,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        if before.paused {
+            return None;
+        }
+        self.capture_e1_stereo_pcm16_update(before, E1Pcm16Update::Ratio(ratio), generation)
+    }
+
+    /// Checks the running PCM16 0x100 envelope update before guest AX service.
+    /// The source gain and signed delta must match the guest AxVoice owner.
+    pub fn capture_e1_stereo_pcm16_envelope_publication(
+        &self,
+        before: &E1Pcm16RunState<'_>,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        if before.paused {
+            return None;
+        }
+        self.capture_e1_stereo_pcm16_update(before, E1Pcm16Update::Envelope, generation)
+    }
+
+    /// Checks the E1 stereo main mix update with AUX, surround and remote disabled.
+    /// Targets are the guest's converted main L/R words per voice, in ring order.
+    pub fn capture_e1_stereo_pcm16_main_mix_publication(
+        &self,
+        before: &E1Pcm16RunState<'_>,
+        targets: [[u16; 2]; 2],
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        if before.paused {
+            return None;
+        }
+        self.capture_e1_stereo_pcm16_update(
+            before,
+            E1Pcm16Update::StereoMix {
+                targets: targets.map(|[left, right]| [left, right, 0, 0]),
+                buses: E1StereoMixBuses::Main,
+            },
+            generation,
+        )
+    }
+
+    /// Checks an E1 main and AUX A stereo update before guest AX service.
+    /// Each voice supplies the guest-converted main L/R and AUX A L/R targets.
+    pub fn capture_e1_stereo_pcm16_aux_a_mix_publication(
+        &self,
+        before: &E1Pcm16RunState<'_>,
+        targets: [[u16; 4]; 2],
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        if before.paused {
+            return None;
+        }
+        self.capture_e1_stereo_pcm16_update(
+            before,
+            E1Pcm16Update::StereoMix {
+                targets,
+                buses: E1StereoMixBuses::MainAndAuxA,
+            },
+            generation,
+        )
+    }
+
+    fn capture_e1_stereo_pcm16_update(
+        &self,
+        before: &E1Pcm16RunState<'_>,
+        update: E1Pcm16Update,
+        generation: u64,
+    ) -> Option<E1StereoAxPublication> {
+        let previous = before.publication;
+        let (dirty, paused, fields): (u32, bool, &[(u32, u32)]) = match update {
+            E1Pcm16Update::RunState(paused) => (0x104, paused, &[(pb::RUNNING, pb::IS_STREAM)]),
+            E1Pcm16Update::Ratio(_) => (0x20100, false, &[(pb::RATIO, pb::FRAC)]),
+            E1Pcm16Update::Envelope => (0x100, false, &[]),
+            E1Pcm16Update::StereoMix { .. } => (
+                VPB_STEREO_MIX_DIRTY,
+                false,
+                &[
+                    (pb::MIXER_CONTROL, pb::RUNNING),
+                    (pb::MIXER, pb::MIXER + 0x30),
+                    (pb::REMOTE, pb::REMOTE + 2),
+                ],
+            ),
+        };
+        if !self.e1_pcm16_pause_applied(previous, paused) {
+            return None;
+        }
+        let mut voices = Vec::with_capacity(2);
+        let envelope = pb::VOL_ENV as usize..pb::LOOPING as usize;
+        if !self.e1_ax_blocks_match(previous, generation, dirty, |recorded, source, dsp| {
+            let i = voices.len();
+            let Some(vpb) = self.mem.ram(recorded.voice.source, VPB_BYTES as usize) else {
+                return false;
+            };
+            let Some(sync) = self.mem.ram(recorded.voice.ax_voice + 4, 8) else {
+                return false;
+            };
+            if dsp != before.dsp[i]
+                || half(source, pb::RUNNING) != u16::from(!paused)
+                || word(vpb, 0x20) != u32::from(paused)
+                || source[envelope.clone()] != sync[4..]
+            {
+                return false;
+            }
+            match update {
+                E1Pcm16Update::Ratio(ratio)
+                    if word(source, pb::RATIO as usize) != ratio
+                        || recorded
+                            .voice
+                            .voice
+                            .checked_add(0xA2)
+                            .and_then(|address| self.mem.ram(address, 2))
+                            .is_none_or(|flags| half(flags, 0) & 4 != 0) =>
+                {
+                    return false;
+                }
+                E1Pcm16Update::Envelope if word(sync, 0) != 0 => return false,
+                E1Pcm16Update::StereoMix { targets, buses } => {
+                    let Some(original) = before.owner_mix[i] else {
+                        return false;
+                    };
+                    let Some(owner) = self.mem.ram(recorded.voice.ax_voice, 0x36) else {
+                        return false;
+                    };
+                    if !e1_ax_stereo_mix_only(&before.cpu[i], buses)
+                        || !e1_pcm16_stereo_mix_matches(
+                            source, dsp, owner, original, targets[i], buses,
+                        )
+                        || recorded
+                            .voice
+                            .voice
+                            .checked_add(0xBC)
+                            .and_then(|address| self.mem.ram(address, 4))
+                            .is_none_or(|mode| {
+                                let output = word(mode, 0);
+                                output >= 2
+                                    || (buses == E1StereoMixBuses::MainAndAuxA && output != 1)
+                            })
+                    {
+                        return false;
+                    }
+                }
+                _ => {}
+            }
+            let mut expected_cpu = before.cpu[i];
+            let mut expected_dsp = before.dsp[i];
+            for (start, end) in fields.iter().copied().chain([(pb::VOL_ENV, pb::LOOPING)]) {
+                let fields = start as usize..end as usize;
+                expected_cpu[fields.clone()].copy_from_slice(&source[fields.clone()]);
+                expected_dsp[fields.clone()].copy_from_slice(&source[fields]);
+            }
+            if source != expected_cpu {
+                return false;
+            }
+            voices.push(E1AxPublishedVoice {
+                voice: recorded.voice,
+                buffer: recorded.buffer,
+                data: recorded.data.clone(),
+                source_image: expected_cpu,
+                dsp_image: expected_dsp,
+                loop_windows: recorded.loop_windows.clone(),
+            });
+            true
+        }) {
+            return None;
+        }
+        Some(E1AxPublication {
+            ring: previous.ring,
+            voices: voices.try_into().ok()?,
+            retained: previous.retained.clone(),
+            update: Some(E1AxPlaybackUpdate::Pcm16RunState {
+                period: before.period,
+                paused,
+                mix: match update {
+                    E1Pcm16Update::StereoMix { buses, .. } => Some(buses),
+                    _ => None,
+                },
+            }),
+        })
+    }
+
+    fn e1_pcm16_pause_applied<const N: usize>(
+        &self,
+        publication: &E1AxPublication<N>,
+        paused: bool,
+    ) -> bool {
+        let Some(paused_flags) = publication
+            .ring
+            .player
+            .checked_add(0x107)
+            .and_then(|address| self.mem.ram(address, 3))
+        else {
+            return false;
+        };
+        let state = u8::from(paused);
+        (paused_flags[0] != 0 || paused_flags[2] != 0) == paused
+            && paused_flags[1] == state
+            && publication.voices.iter().all(|recorded| {
+                recorded
+                    .voice
+                    .voice
+                    .checked_add(0x9C)
+                    .and_then(|address| self.mem.ram(address, 8))
+                    .is_some_and(|flags| {
+                        flags[..5] == [1, 1, 1, state, state] && half(flags, 6) & 2 == 0
+                    })
+            })
+    }
+
     /// Checks all images after guest service clears the dirty flags and before
     /// submission of the associated DSP mailbox command.
     pub fn verify_e1_ax_published<'a, const N: usize>(
@@ -1911,7 +2265,7 @@ impl System {
         publication: &'a E1AxPublication<N>,
         generation: u64,
     ) -> Option<VerifiedE1AxPublication<'a, N>> {
-        self.e1_ax_blocks_match(publication, generation, |expected, source, dsp| {
+        self.e1_ax_blocks_match(publication, generation, 0, |expected, source, dsp| {
             source == expected.source_image && dsp == expected.dsp_image
         })
         .then_some(VerifiedE1AxPublication(publication))
@@ -1933,9 +2287,29 @@ impl System {
         published: &VerifiedE1AxPublication<'_, N>,
         generation: u64,
     ) -> bool {
-        self.e1_ax_blocks_match(published.0, generation, |recorded, source, dsp| {
+        self.e1_ax_blocks_match(published.0, generation, 0, |recorded, source, dsp| {
             if let Some(E1AxPlaybackUpdate::TerminalStop(stop)) = published.0.update {
                 if half(dsp, pb::RUNNING) != 0 || word(dsp, pb::CUR_ADDR as usize) != stop {
+                    return false;
+                }
+            }
+            if let Some(E1AxPlaybackUpdate::Pcm16RunState { paused, mix, .. }) = published.0.update
+            {
+                if half(dsp, pb::RUNNING) != u16::from(!paused)
+                    || word(dsp, pb::RATIO as usize)
+                        != word(&recorded.dsp_image, pb::RATIO as usize)
+                    || half(dsp, pb::VOL_ENV + 2) != half(&recorded.dsp_image, pb::VOL_ENV + 2)
+                    || (paused && dsp != recorded.dsp_image)
+                    || mix.is_some_and(|buses| {
+                        !e1_ax_stereo_mix_only(dsp, buses)
+                            || word(dsp, pb::MIXER_CONTROL as usize)
+                                != word(&recorded.dsp_image, pb::MIXER_CONTROL as usize)
+                            || (0..buses.routes()).any(|route| {
+                                let delta = pb::MIXER + 4 * route as u32 + 2;
+                                half(dsp, delta) != half(&recorded.dsp_image, delta)
+                            })
+                    })
+                {
                     return false;
                 }
             }
@@ -1986,6 +2360,7 @@ impl System {
         &self,
         publication: &E1AxPublication<N>,
         generation: u64,
+        expected_dirty: u32,
         mut compare: impl FnMut(&E1AxPublishedVoice, &[u8], &[u8]) -> bool,
     ) -> bool {
         let ring = publication.ring;
@@ -2015,17 +2390,28 @@ impl System {
             {
                 return false;
             }
-            Some(E1AxPlaybackUpdate::SeekPrefill(period))
-                if ring
-                    .player
-                    .checked_add(0x134)
-                    .and_then(|address| self.mem.ram(address, 4))
-                    .is_none_or(|bytes| word(bytes, 0) != period) =>
+            Some(
+                E1AxPlaybackUpdate::SeekPrefill(period)
+                | E1AxPlaybackUpdate::Pcm16RunState { period, .. },
+            ) if ring
+                .player
+                .checked_add(0x134)
+                .and_then(|address| self.mem.ram(address, 4))
+                .is_none_or(|bytes| word(bytes, 0) != period) =>
             {
                 return false;
             }
             _ => {}
         }
+        let run_state = match publication.update {
+            Some(E1AxPlaybackUpdate::Pcm16RunState { paused, .. }) if expected_dirty == 0 => {
+                if !self.e1_pcm16_pause_applied(publication, paused) {
+                    return false;
+                }
+                true
+            }
+            _ => false,
+        };
         let loop_history = pb::LOOP_PRED_SCALE as usize..pb::LPF as usize;
         publication
             .voices
@@ -2063,7 +2449,8 @@ impl System {
                         _ => true,
                     };
                     buffers[i] == recorded.buffer
-                        && word(source, 0x1C) == 0
+                        && word(source, 0x1C) == expected_dirty
+                        && (!run_state || word(source, 0x20) == 0)
                         && history_matches
                         && self.e1_ax_voice(ring.player, voice.source, (first + i) as u8)
                             == Some(voice)
@@ -2243,6 +2630,77 @@ fn e1_ax_format(codec: BrstmCodec) -> u16 {
         BrstmCodec::Pcm16 => FMT_PCM16,
         BrstmCodec::DspAdpcm => FMT_ADPCM,
     }
+}
+
+fn e1_ax_stereo_mix_only(pb_image: &[u8], buses: E1StereoMixBuses) -> bool {
+    word(pb_image, pb::MIXER_CONTROL as usize) & !buses.control_mask() == 0
+        && half(pb_image, pb::REMOTE) == 0
+        && pb_image[pb::MIXER as usize + 4 * buses.routes()..(pb::MIXER + 0x30) as usize]
+            .iter()
+            .all(|&v| v == 0)
+}
+
+fn e1_stereo_mix_owner_only(owner: &[u8]) -> bool {
+    half(owner, 0x22) == 0 && owner[0x28..].iter().all(|&v| v == 0)
+}
+
+fn e1_pcm16_stereo_mix_matches(
+    source: &[u8],
+    dsp: &[u8],
+    owner: &[u8],
+    original: [u16; 4],
+    targets: [u16; 4],
+    buses: E1StereoMixBuses,
+) -> bool {
+    let routes = buses.routes();
+    if !e1_ax_stereo_mix_only(source, buses)
+        || !e1_ax_stereo_mix_only(dsp, buses)
+        || word(owner, 4) != 0
+        || owner[0x1C] != 0
+        || !e1_stereo_mix_owner_only(owner)
+        || original[routes..].iter().any(|&gain| gain != 0)
+        || AX_STEREO_MIX_OWNER_GAINS[routes..]
+            .iter()
+            .any(|&offset| half(owner, offset) != 0)
+    {
+        return false;
+    }
+    let mut control = 0;
+    for (channel, (&owner_gain, (initial, target))) in AX_STEREO_MIX_OWNER_GAINS[..routes]
+        .iter()
+        .zip(original.into_iter().zip(targets))
+        .enumerate()
+    {
+        let gain = pb::MIXER + channel as u32 * 4;
+        let slope = if target == 0 {
+            0
+        } else {
+            (i32::from(target) - i32::from(initial)) / FRAME as i32
+        };
+        let endpoint = if slope == 0 {
+            target
+        } else {
+            (i32::from(initial) + slope * FRAME as i32) as u16
+        };
+        if half(dsp, gain) != initial
+            || half(source, gain) != initial
+            || half(source, gain + 2) != slope as u16
+            || half(owner, owner_gain) != endpoint
+        {
+            return false;
+        }
+        // SetVoiceMix uses one shared ramp bit for each stereo bus.
+        let enable = 1 << (channel % 2);
+        let lane = if slope != 0 {
+            enable | 4
+        } else if initial != 0 {
+            enable
+        } else {
+            0
+        };
+        control |= lane << (16 * (channel / 2));
+    }
+    word(source, pb::MIXER_CONTROL as usize) == control
 }
 
 fn e1_ax_static_fields_match(dsp: &[u8], recorded: &[u8; pb::SIZE]) -> bool {

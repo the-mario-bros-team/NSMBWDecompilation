@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,7 +17,9 @@ use std::{env, fs, path::Path, process};
 fn main() {
     let args: Vec<_> = env::args().collect();
     let flag = |name: &str| args.windows(2).rev().find(|pair| pair[0] == name).map(|pair| pair[1].as_str());
-    assert!(Path::new(flag("--game").unwrap()).is_dir());
+    let game = Path::new(flag("--game").unwrap());
+    let behavior = env::var("SWEEP_FIXTURE_BEHAVIOR").unwrap_or_default();
+    assert!(game.is_dir());
     assert!(Path::new(flag("--press-file").unwrap()).is_file());
     if let Some(save) = flag("--save-state") {
         assert!(flag("--sdk-hooks").is_none());
@@ -25,7 +28,13 @@ fn main() {
         assert!(!args.iter().any(|arg| arg == "--native-ax-pcm8"));
         assert!(!args.iter().any(|arg| arg == "--native-ax-cubic-src"));
         assert!(flag("--ax-remote-dsp-coefficients").is_none());
+        let dirty_nand = Path::new("saves/rejected-bootstrap-fixture");
+        assert!(!dirty_nand.exists(), "bootstrap reused the NAND from a rejected attempt");
         fs::write(save.split_once(':').unwrap().1, b"map fixture").unwrap();
+        if behavior == "changed-disc-during-bootstrap" {
+            fs::write(dirty_nand, b"changed NAND").unwrap();
+            fs::write(game.join("files/proof-fixture.bin"), b"modified").unwrap();
+        }
         println!("map state fixture");
         return;
     }
@@ -36,7 +45,9 @@ fn main() {
     let memcpy = env::var("NSMBW_RUST_MEMCPY").unwrap_or_default();
     assert_eq!(memcpy, if mode == "off" { "0" } else { "1" });
     let case = flag("--course").unwrap_or("scene");
-    let behavior = env::var("SWEEP_FIXTURE_BEHAVIOR").unwrap_or_default();
+    if behavior == "changed-disc-during-capture" {
+        fs::write(game.join("files/proof-fixture.bin"), b"modified").unwrap();
+    }
     println!("fixture {case} mode={mode}");
     if let Some(hooks) = flag("--sdk-hooks") {
         assert!(Path::new(hooks).is_absolute());
@@ -166,6 +177,27 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   assert.match(readFileSync(join(nativeOut, '01-02.log'), 'utf8'), /native AX PCM16: blocks=2/);
 
   const capture = ['-CaptureParity', '-HashEvery', '17', '-Mode', 'off'];
+  const discInput = join(game, 'files', 'proof-fixture.bin');
+  const changedDiscCaptureOut = join(root, 'disc changed during capture');
+  writeFileSync(discInput, 'original');
+  const changedDiscCapture = run(changedDiscCaptureOut, capture, 'changed-disc-during-capture');
+  writeFileSync(discInput, 'original');
+  const changedDiscBootstrapOut = join(root, 'disc changed during bootstrap');
+  const changedDiscBootstrap = run(changedDiscBootstrapOut, capture, 'changed-disc-during-bootstrap');
+  assert.deepEqual([changedDiscCapture.status, changedDiscBootstrap.status], [1, 1],
+    changedDiscCapture.output + changedDiscBootstrap.output);
+  assert.match(changedDiscCapture.output, /Replay inputs changed while capturing '01-02'/);
+  assert.deepEqual(readdirSync(join(changedDiscCaptureOut, 'parity')), []);
+  assert.match(changedDiscBootstrap.output, /Extracted disc changed while creating the map checkpoint/);
+  assert.equal(existsSync(join(changedDiscBootstrapOut, 'parity-map.state')), false);
+  assert.equal(existsSync(join(changedDiscBootstrapOut, 'parity-map.state.inputs')), false);
+  assert.deepEqual(readdirSync(join(changedDiscBootstrapOut, 'parity')), []);
+  writeFileSync(discInput, 'original');
+  const retriedDiscBootstrap = run(changedDiscBootstrapOut, capture);
+  rmSync(discInput);
+  assert.equal(retriedDiscBootstrap.status, 0, retriedDiscBootstrap.output);
+  assert.deepEqual(readdirSync(join(changedDiscBootstrapOut, 'parity')).sort(), ['01-02.log', '01-02.wav']);
+
   const mutableSdkHooks = join(root, 'changing SDK address map.txt');
   const changedMapOut = join(root, 'changed SDK map sweep');
   writeFileSync(mutableSdkHooks, '0x80001234 memset\n');
@@ -225,6 +257,10 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   writeFileSync(join(gxParity, '01-02.wav'), capturedWav);
   const gxCount = 'native GX model: replacements=';
   const gxCoverage = ['-RequireSameInputs', '-RequireNativeGxModelCoverage'];
+  const gxReferenceLog = join(parity, '01-02.log');
+  const modelField = field => `native GX model at field ${field}: replacements=1`;
+  const writeGxReference = lines =>
+    writeFileSync(gxReferenceLog, [capturedLog.toString('utf8').trimEnd(), ...lines, ''].join('\n'));
   function checkModelCoverage(lines, status, pattern) {
     writeFileSync(gxLog, [capturedLog.toString('utf8').trimEnd(), ...lines, ''].join('\n'));
     const checked = compare(out, gxCandidate, gxCoverage);
@@ -232,11 +268,23 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
     assert.match(checked.output, /PASS: 1\/1 cases/);
     assert.match(checked.output, pattern);
   }
+  for (const [referenceReports, result] of [
+    [[gxCount + '2'], /Reference GX coverage: Native GX model replacement count must be zero/],
+    [[], /Reference GX coverage: Expected one native GX model replacement count/],
+    [[gxCount + 'x'], /Reference GX coverage: Expected one native GX model replacement count/],
+    [[gxCount + '0', gxCount + '0'], /Reference GX coverage: Expected one native GX model replacement count/],
+    [[gxCount + '0', modelField(17)], /Reference GX coverage: GX model field counts exceed the run total/],
+  ]) {
+    writeGxReference(referenceReports);
+    checkModelCoverage([gxCount + '2'], 1, result);
+  }
+  writeGxReference([gxCount + '0']);
   checkModelCoverage([gxCount + '2'], 0, /PASS: native GX model replacement exercised in 1\/1 cases/);
   checkModelCoverage([gxCount + '0'], 1, /No candidate case exercised native GX model replacement/);
   for (const invalid of [[], [gxCount + 'x'], [gxCount + '1', gxCount + '1']]) {
     checkModelCoverage(invalid, 1, /Expected one native GX model replacement count/);
   }
+  writeFileSync(gxReferenceLog, capturedLog);
 
   writeFileSync(mainCoefficients, Buffer.alloc(4096, 0x73));
   const staleMainCoefficients = run(out, sdkCapture);
@@ -313,7 +361,8 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   assert.match(match.output, /PASS: 1\/1 cases/);
 
   const changed = join(root, 'changed scene sweep');
-  const changedCapture = run(changed, sceneArgs, 'changed-pcm');
+  const changedSceneArgs = [...sceneArgs, '-NativeAxPcm16'];
+  const changedCapture = run(changed, changedSceneArgs, 'changed-pcm');
   assert.equal(changedCapture.status, 0, changedCapture.output);
   const mismatch = compare(sceneOut, changed);
   assert.equal(mismatch.status, 1, mismatch.output);
@@ -321,6 +370,29 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   assert.match(mismatch.output, /opening: PASS: GX hashes 1\/1/);
   assert.match(mismatch.output, /opening: FAIL: PCM mismatch/);
   assert.match(mismatch.output, /FAIL: 0\/1 cases/);
+
+  const changedWavPath = join(changed, 'parity', 'opening.wav');
+  const changedLogPath = join(changed, 'parity', 'opening.log');
+  const changedWav = readFileSync(changedWavPath);
+  const changedLog = readFileSync(changedLogPath, 'utf8');
+  assert.match(changedLog, /native AX PCM16: blocks=2/);
+  writeFileSync(changedWavPath, readFileSync(join(sceneOut, 'parity', 'opening.wav')));
+  const swapped = compare(sceneOut, changed, ['-RequireSameInputs', '-RequireNativeAxCoverage']);
+  assert.equal(swapped.status, 1, swapped.output);
+  assert.match(swapped.output, /opening: FAIL: PCM receipt mismatch/);
+  assert.equal(readFileSync(changedLogPath, 'utf8'), changedLog);
+  const staleWav = run(changed, changedSceneArgs, 'exit');
+  assert.notEqual(staleWav.status, 0, staleWav.output);
+  assert.match(staleWav.output, /PCM receipt mismatch/);
+  const digest = createHash('sha256').update(changedWav.subarray(44)).digest('hex');
+  assert.match(changedLog, new RegExp(`^replay pcm v1: frames=1 sha256=${digest}$`, 'm'));
+  writeFileSync(changedLogPath, changedLog.replace(/^replay pcm v1: .*\r?\n?/m, ''));
+  const missingReceipt = compare(sceneOut, changed, ['-RequireNativeAxCoverage']);
+  assert.equal(missingReceipt.status, 1, missingReceipt.output);
+  assert.match(missingReceipt.output, /opening: FAIL: Missing PCM receipt/);
+  assert.equal(compare(sceneOut, changed).status, 0); // legacy comparison
+  writeFileSync(changedLogPath, changedLog);
+  writeFileSync(changedWavPath, changedWav);
 
   writeFileSync(press, '# different press contents\n');
   const changedInputs = join(root, 'different input script sweep');
@@ -368,13 +440,16 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   const replacementLogPath = join(renderedCandidate, 'parity', '01-02.log');
   const replacementLog = readFileSync(replacementLogPath, 'utf8');
   const renderedCoverage = ['-CompareEfb', '-CompareXfb', ...gxCoverage];
-  const fieldCount = field => `native GX model at field ${field}: replacements=1`;
+  const layoutCount = 'native GX layout: replacements=';
+  const writeRenderedReference = lines =>
+    writeFileSync(renderedLogPath, [renderedLog.trimEnd(), ...lines, ''].join('\n'));
+  writeRenderedReference([gxCount + '0', layoutCount + '0']);
   for (const [lines, status, result] of [
     [[gxCount + '1'], 1, /No candidate case exercised native GX model replacement in a compared rendered field/],
-    [[gxCount + '1', fieldCount(18)], 1, /Uncompared GX model replacement field 18/],
-    [[gxCount + '1', fieldCount(17), fieldCount(17)], 1, /Duplicate GX model replacement field 17/],
-    [[gxCount + '0', fieldCount(17)], 1, /GX model field counts exceed the run total/],
-    [[gxCount + '1', fieldCount(17)], 0, /native GX model replacement exercised in compared rendered fields in 1\/1 cases/],
+    [[gxCount + '1', modelField(18)], 1, /Uncompared GX model replacement field 18/],
+    [[gxCount + '1', modelField(17), modelField(17)], 1, /Duplicate GX model replacement field 17/],
+    [[gxCount + '0', modelField(17)], 1, /GX model field counts exceed the run total/],
+    [[gxCount + '1', modelField(17)], 0, /native GX model replacement exercised in compared rendered fields in 1\/1 cases/],
   ]) {
     writeFileSync(replacementLogPath, [replacementLog.trimEnd(), ...lines, ''].join('\n'));
     const checked = compare(rendered, renderedCandidate, renderedCoverage);
@@ -388,14 +463,13 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
   assert.match(xfbOnly.output, /PASS: XFB hashes 1\/1/);
   assert.match(xfbOnly.output, /GX model replacement coverage requires -CompareEfb/);
 
-  const layoutCount = 'native GX layout: replacements=1';
   const layoutField = field => `native GX layout at field ${field}: replacements=1`;
   const bothKinds = [...renderedCoverage, '-RequireNativeGxLayoutCoverage'];
-  const modelReport = [gxCount + '1', fieldCount(17)];
+  const modelReport = [gxCount + '1', modelField(17)];
   for (const [layoutReports, status, result] of [
-    [[layoutCount], 1, /No candidate case exercised native GX layout replacement in a compared rendered field/],
-    [[layoutCount, layoutField(18)], 1, /Uncompared GX layout replacement field 18/],
-    [[layoutCount, layoutField(17)], 0, /native GX layout replacement exercised in compared rendered fields in 1\/1 cases/],
+    [[layoutCount + '1'], 1, /No candidate case exercised native GX layout replacement in a compared rendered field/],
+    [[layoutCount + '1', layoutField(18)], 1, /Uncompared GX layout replacement field 18/],
+    [[layoutCount + '1', layoutField(17)], 0, /native GX layout replacement exercised in compared rendered fields in 1\/1 cases/],
   ]) {
     writeFileSync(replacementLogPath, [replacementLog.trimEnd(), ...modelReport, ...layoutReports, ''].join('\n'));
     const checked = compare(rendered, renderedCandidate, bothKinds);
@@ -403,6 +477,20 @@ test('sweep captures course and scene parity and rejects incomplete cases', t =>
     assert.match(checked.output, /native GX model replacement exercised in compared rendered fields in 1\/1 cases/);
     assert.match(checked.output, result);
   }
+  // The candidate still has both routes sampled; identical hashes cannot qualify a native reference.
+  for (const [referenceReports, result] of [
+    [[...modelReport, layoutCount + '1', layoutField(17)], /Reference GX coverage: Native GX model replacement count must be zero/],
+    [[gxCount + '0', layoutCount + '1', layoutField(17)], /Reference GX coverage: Native GX layout replacement count must be zero/],
+    [[gxCount + '0'], /Reference GX coverage: Expected one native GX layout replacement count/],
+    [[gxCount + '0', layoutCount + '0', layoutField(17)], /Reference GX coverage: GX layout field counts exceed the run total/],
+  ]) {
+    writeRenderedReference(referenceReports);
+    const checked = compare(rendered, renderedCandidate, bothKinds);
+    assert.equal(checked.status, 1, checked.output);
+    assert.match(checked.output, /PASS: 1\/1 cases/);
+    assert.match(checked.output, result);
+  }
+  writeFileSync(renderedLogPath, renderedLog);
   writeFileSync(replacementLogPath, replacementLog);
 
   const sharedCheckpoint = join(rendered, 'parity-map.state');

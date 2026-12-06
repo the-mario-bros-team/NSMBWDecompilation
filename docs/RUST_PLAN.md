@@ -105,6 +105,10 @@ Pass it to the replay gate as `-AudioBaseline`. The gate records a candidate
 without opening an audio device and compares the finalized stereo PCM by
 sample count and SHA-256. In saved-log mode, pass `-BaselineWav` and
 `-CandidateWav` to compare the two captures alongside the replay logs.
+Sweep captures record the finalized PCM frame count and payload SHA-256
+in each replay log. Resume, same-input verification and explicit native AX
+coverage checks require this receipt. Regenerate older sweep captures for
+these checks. Ordinary hash comparisons still accept legacy log/WAV pairs.
 
 ### Phase 3 integration checkpoints
 
@@ -145,6 +149,22 @@ restores an open cover and a waiting request, then verifies the reply, error
 words and resumed read.
 [E1 stop-motor request](../src/runtime/dvd.rs#L3510-L3542)
 [Dolphin drive eject command](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/HW/DVD/DVDInterface.cpp#L1048-L1070)
+
+The hardware DICVR and IOS cover query share the cover level, mask and
+change latch. Guest word writes can enable the masked latch or acknowledge
+it by writing bit 2. The PowerPC fixture checks the DI cause and external
+interrupt after restoring a latched edge, then acknowledges it through
+both the register and IOS.
+[Dolphin DICVR word writes](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/HW/DVD/DVDInterface.cpp#L534-L545)
+[Dolphin DI processor interrupt](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/HW/DVD/DVDInterface.cpp#L585-L594)
+
+DISR and `DVDLowGetStatusRegister` report the same transfer, device-error
+and break interrupt masks. IOS reset re-enables the transfer and device-error
+masks and preserves the break mask. File-backed transfers complete through
+the IOS reply queue. The PowerPC fixture checks mirrored word writes,
+independent cover interrupt delivery, and the older checkpoint defaults.
+[Dolphin DISR mask fields](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/HW/DVD/DVDInterface.h#L188-L201)
+[Dolphin IOS reset masks](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L778-L790)
 
 Partition reads use the same validated FST installed at boot.
 `Disc::replace` updates that mounted table, adds the replacement payload,
@@ -190,12 +210,44 @@ transfer length and immediate result. The guest fixture checks the
 request through IPC and restores a pending rotation error.
 [Wii DI rotation command observations](https://wiibrew.org/wiki//dev/di#0xDD_DVDLowSetMaximumRotation)
 
+Guest word accesses to DIIMMBUF share the immediate value returned by
+`DVDLowGetImmBuf`. After `DVDLowRequestError` publishes the rotation error,
+the guest fixture reads the register, writes through its mirror and checks
+the same value through IOS. A checkpoint restores the original result.
+[Dolphin immediate register MMIO](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/HW/DVD/DVDInterface.cpp#L578-L579)
+[Dolphin IOS immediate query](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L241-L245)
+
+IOS checks the complete 32-byte disc command before dispatch. Unknown IOCTLs
+return a security error. `DVDLowSetSpinupFlag` returns a bad-argument error,
+and a well-formed `DVDLowUnmaskStatusInterrupts` completes without changing
+the masks. The PowerPC fixture verifies untouched output bytes and reads the
+pending rotation error after trying these commands.
+[Dolphin IOS command length](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L134-L141)
+[Spinup flag rejection](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L208-L210) ·
+[Unmask status reply](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L256-L260) ·
+[Unknown command reply](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L523-L525)
+
+Unknown vectored commands return a bad-argument error. The PowerPC fixture
+verifies that the TMD and ES buffers retain their sentinels, a closed partition
+still rejects reads, and an opened partition still serves decrypted reads.
+[Dolphin default vectored result](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L679-L688) ·
+[Unknown vectored reply](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L743-L748)
+
+The retail drive rejects the three DVD metadata requests with error
+`0x052000`. The physical and disc-key requests record the 2 KiB DMA length
+and leave the validated DMA buffer intact. The copyright request copies the
+previous immediate word to a validated output buffer. The guest fixture checks
+the reply, the reported length, the copied word and the later error query.
+[Dolphin IOS DVD metadata dispatch](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L211-L236) ·
+[Dolphin retail drive rejection](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/HW/DVD/DVDInterface.cpp#L825-L844) ·
+[Dolphin immediate reply copy](https://github.com/dolphin-emu/dolphin/blob/ab643b93f698f8d5b26b491db6e408d83edf33b1/Source/Core/Core/IOS/DI/DI.cpp#L637-L644)
+
 Hardware traces are still needed for physical seek latency and the reset
 lifetime of the IOS cache for the Wii disc-ID follow-up header read.
 The optional `bca.bin` in the extracted disc directory supplies the
 64-byte record returned by `DVDLowReadDiskBca`. A missing record produces
 a drive error. Sweep capture includes the record in the disc fingerprint.
-The virtual cover stays closed. Its interrupt mask survives checkpoints,
+The virtual cover starts closed. Its interrupt mask survives checkpoints,
 and `DVDLowNotifyReset` clears the mask and closes the partition.
 
 The file-backed NAND validates packed and SDK-padded attribute IPC records
@@ -488,13 +540,19 @@ opaque survivors, rejected depth, and the before/after XFB bytes.
 Indirect stages and other coordinate mappings use the guest path. The caller
 supplies register values, raster state and pose.
 An opt-in MDL0 v11 static pose reader evaluates a single-root `NodeTree`
-in CALC order with standard or Maya scaling and zero local rotation.
-It checks parent links and matrix-slot mappings, composes authored scale and
-translation with the caller's view, and preserves the separate visibility and
-bind nodes.
+in CALC order with standard or Maya scaling and bounded XYZ rotation in degrees.
+It checks parent links and matrix-slot mappings, composes authored scale,
+rotation and translation with the caller's view, and preserves separate
+visibility and bind nodes. An authored node's rotation also applies when no
+CHR0 track is bound to that node.
 The threaded FIFO fixture checks a parented draw with reordered node and matrix
-IDs, EFB color and depth, and two XFB copies. Billboards, node mixing and
-matrix duplication need caller-resolved poses.
+IDs, EFB color and depth, and two XFB copies. A second fixture rotates the
+parent and child about different axes with nonuniform scale and pins the
+resolved matrices, varying depth, and XFB pixels. Contradictory flags and
+out-of-range angles are rejected. Billboards, node mixing and matrix
+duplication need caller-resolved poses.
+[NW4R authored node transforms](https://github.com/zeldaret/ss/blob/9c3c480b245295475919a8192e9cafd37f5d84f2/src/nw4r/g3d/res/g3d_resnode.cpp#L71-L126)
+[NW4R CALC and missing-track fallback](https://github.com/zeldaret/ss/blob/9c3c480b245295475919a8192e9cafd37f5d84f2/src/nw4r/g3d/g3d_calcworld.cpp#L54-L110)
 The opt-in CHR0 v5 reader binds named scale, XYZ rotation and translation
 tracks to this same tree. It evaluates finite constants and FVS32, FVS48 and
 FVS96 Hermite curves with power-of-two key intervals. FVS48 supports signed
@@ -576,12 +634,34 @@ local X/Y translation, Z rotation and signed X/Y scale. Untracked components
 retain their authored values. With animated rotation or scale, the pane
 scales locally, rotates with the shared NW4R sine/cosine lookup, then translates
 and inherits the parent's transform. Rotation outside the supported lookup
-range and 3D tracks decline. The `RLVI` step tracks control subtree
-visibility. The `RLVC` Hermite targets add one half and quantize to saturated
+range and 3D tracks decline. Targets 8 and 9 can replace width and height for
+an ordinary `pic1` or a `wnd1` with four strips, including the default single
+frame that expands to four strips. Each sampled dimension must be finite and
+nonnegative. Geometry moves around the authored base position while the
+pane transform and child placement retain their SRT behavior. A zero-area
+picture emits no quad and its children still draw. Resized windows apply the
+existing border minimum and content inflation checks before drawing. Size
+tracks on groups, content-only windows and eight-frame windows decline.
+The FIFO fixture checks sparse sizes, a hidden sample, independently
+textured strips and a late size narrower than the border. See the
+[E1 pane size write](../src/resource/archive.rs#L63749),
+[E1 four-strip extents](../src/resource/archive.rs#L29129),
+[NW4R pane fields](https://github.com/doldecomp/ogws/blob/e5a4d369011062fe243aa63f6c2e2853854c395d/include/nw4r/lyt/lyt_pane.h#L247-L250),
+[quad anchor calculation](https://github.com/doldecomp/ogws/blob/e5a4d369011062fe243aa63f6c2e2853854c395d/src/nw4r/lyt/lyt_pane.cpp#L397-L435),
+and [NW4R DrawFrame4](https://github.com/zeldaret/ss/blob/9c3c480b245295475919a8192e9cafd37f5d84f2/src/nw4r/lyt/lyt_window.cpp#L363-L398).
+The `RLVI` step tracks control subtree visibility. The `RLVC` Hermite targets add one half and quantize to saturated
 unsigned bytes. Target 16 supplies pane alpha through authored inheritance
-flags. Targets 0–15 patch authored picture RGBA channels in resource order
-before the GX corner reorder and byte alpha modulation. Corner targets on
-groups or windows decline. Pane binding uses NW4R's
+flags. Targets 0–15 patch authored RGBA channels in resource order before
+the GX corner reorder and byte alpha modulation. They apply to ordinary
+pictures and the content quad of a four-strip window. The border, children
+and siblings retain their own colors. Corner targets on groups, content-only
+windows and eight-frame windows decline. Two pinned NW4R implementations
+agree on the [window corner setter and content draw](https://github.com/zeldaret/ss/blob/9c3c480b245295475919a8192e9cafd37f5d84f2/src/nw4r/lyt/lyt_window.cpp#L283-L329)
+and the [content-only vertex color write](https://github.com/doldecomp/ogws/blob/e5a4d369011062fe243aa63f6c2e2853854c395d/src/nw4r/lyt/lyt_window.cpp#L350-L362).
+The [E1 window setter](../src/render/gx_band.rs#L33720) identifies the content
+byte array. The reconstructed [E1 base wrapper](../src/render/gx_band.rs#L33631)
+reverses the index-16 dispatch relative to pinned NW4R. Exact E1 parity
+still requires raw verification of that branch. Pane binding uses NW4R's
 16-byte name comparison. A clip can also bind one `RLTS` material by its
 20-byte name, provided exactly one picture uses its authored TEX0 2x4
 matrix-30 recipe. Slot 0 Hermite tracks replace S/T translation and scale
@@ -596,13 +676,17 @@ selected picture's image and retains the authored material sampler and SRT.
 This follows [NW4R pattern lookup](https://github.com/zeldaret/ss/blob/9c3c480b245295475919a8192e9cafd37f5d84f2/src/nw4r/lyt/lyt_animation.cpp#L157-L170)
 and [image replacement](https://github.com/zeldaret/ss/blob/9c3c480b245295475919a8192e9cafd37f5d84f2/src/nw4r/lyt/lyt_texMap.cpp#L112-L137).
 A named `RLMC` Hermite track can animate the selected picture's authored,
-active MAT color channels (0–3) and its signed C1 TEV register (8–11).
-The evaluator adds one half before truncating, saturates MAT channels to
-unsigned bytes, and declines signed samples outside the S11 interval.
+active MAT color channels (0–3), signed C1 TEV register (8–11), and unsigned
+K0–K3 konst channels (16–31) used by the authored one-stage combiner.
+Only channels read by its RGB vector or RGB/alpha scalar selector can
+change. The evaluator adds one half before truncating, saturates MAT and
+konst channels to bytes, and declines signed samples outside the S11 interval.
 Untracked channels retain their authored values. MAT alpha still passes
 through inherited byte opacity. This follows [NW4R material-color sampling](https://github.com/doldecomp/ogws/blob/e5a4d369011062fe243aa63f6c2e2853854c395d/src/nw4r/lyt/lyt_animation.cpp#L195-L215)
 and [material channel selection](https://github.com/doldecomp/ogws/blob/e5a4d369011062fe243aa63f6c2e2853854c395d/src/nw4r/lyt/lyt_material.cpp#L659-L728).
-C0, C2 and konst tracks remain outside this path.
+C0 and C2 tracks remain outside this path. The konst fixture varies K2 blue
+and K3 green alpha alongside signed C1, checks the separate banks at shared
+BP addresses, and verifies alpha rejection and rollback for inactive targets.
 Shared material instances and window material targets decline. The caller
 selects the absolute frame for the full tree. Curves clamp at their endpoints and
 use the near-key tolerance. Only strictly ordered keys and unambiguous pane
@@ -612,6 +696,17 @@ FIFO insertion and texture leases as static RLYT. The independently authored
 FIFO fixtures check nested motion, sparse pose components, signed scale,
 keyed rotation, subtree visibility, inherited opacity and corner colors
 through alpha tests, and sampled texture matrices against XF uploads.
+The window color fixture checks animated RGB and inherited alpha on
+different content corners, with the border, child and sibling pinned.
+The color fixture sets the inheritance flag on both the root (alpha 128)
+and window (alpha 255). When an intermediate pane has influence disabled,
+RLYT passes the incoming ancestor factor to its descendants, including
+uniform pictures. A separate FIFO fixture pins window alpha 48 and child
+vertex alpha 78 for a root at 128, a non-influencing window at 96, and
+child pane and source alpha at 201. Alpha tests at 78 and 79 distinguish
+the two byte truncations from continuous opacity multiplication.
+See [NW4R pane propagation](https://github.com/doldecomp/ogws/blob/e5a4d369011062fe243aa63f6c2e2853854c395d/src/nw4r/lyt/lyt_pane.cpp#L241-L261)
+and [vertex alpha modulation](https://github.com/doldecomp/ogws/blob/e5a4d369011062fe243aa63f6c2e2853854c395d/src/nw4r/lyt/lyt_common.cpp#L116-L128).
 The pattern fixture checks the near-key boundary, terminal clamp, a same-base
 sibling, sampler retention, and a malformed late replacement without uploads.
 The material-color fixture checks signed C1 words, animated MAT RGB and
@@ -945,6 +1040,14 @@ readback checks keep that pointer and the mounted DVD descriptor identity.
 The file cursor can move between those checks as other reads proceed. The
 PPC fixture rebinds the player to a second descriptor for the same extent
 and verifies that the old queued copies stay with the guest.
+The opt-in also retires a matching queued or armed trial when either
+interpreter runner reaches the reviewed E1 `StrmPlayer::Stop` or
+`StrmPlayer::Prepare` entry. Decoded blocks stop at those entries. The
+guest performs teardown and preparation, and another player's calls
+leave the trial intact. The authored mounted fixture reuses the same
+FileStream, VPBs and ring addresses, verifies guest copies and flushes
+with zero stale native copies, then explicitly rebinds for two accounted
+copies.
 The same binding accepts DSP ADPCM, signed PCM8, and big-endian PCM16
 BRSTM data. It checks the live NW4R format and interprets active AX cursors
 in the codec's address units when qualifying the full padded copy span.
@@ -978,6 +1081,37 @@ predictor from the first packed frame. The authored row-1/sample-56
 fixture checks inclusive nibble bounds, exact PCM and IRQs across two
 slot joins, and refusal of a wrong row, predictor, or nonzero
 within-block offset.
+The mounted stereo PCM16 pause witness captures the clean CPU and DSP
+parameter blocks from a verified prefill. It checks the E1 pause flags,
+the `0x104` run-state and envelope update, and the guest depop request
+before service. The PPC fixture checks one signed depop ramp, a silent
+period, and exact resumed PCM and IRQs from the frozen cursor, SRC phase,
+and decoder history. Changed ownership, ring bytes, or preimages invalidate
+the witness.
+The running mounted stereo PCM16 pitch witness checks the post-conversion
+Q16 ratio and steady envelope in the E1 `0x20100` update. The PPC fixture
+changes the ratio at a nonzero SRC phase, verifies that service retains the
+cursor and interpolation taps without depop, and checks exact stereo PCM
+and AI interrupts over both periods. Full SRC-reset flags, mismatched ratios,
+and stale decoder state decline this witness.
+The mounted stereo PCM16 envelope witness checks the running `0x100`
+publication against the guest AxVoice gain and signed delta. The PPC fixture
+derives opposite ramps from the owner targets, verifies that AX service
+changes only the envelope, and checks exact PCM, AI interrupts and gain
+readback over the 96-sample ramp. Pending owner flags, a mixed `0x200`
+update, depop, or stale SRC state invalidate the witness.
+The mounted stereo PCM16 main mix witness checks E1's `0x00800112`
+publication with remote output disabled. It takes the guest-converted
+main L/R targets, checks the owner endpoints and signed mixer deltas, and
+preserves the live SRC and decoder state. The authored PPC fixture checks
+exact stereo PCM, AI interrupts and separate CPU/DSP mixer state after a
+96-sample pan ramp.
+The same `0x00800112` publication witness covers main and AUX A L/R
+with surround, AUX B/C and remote disabled. An authored PPC fixture verifies
+signed AX command `0x05` send planes and their bounds, processes the first
+send in a separate guest return buffer, and checks exact dry-plus-wet
+stereo PCM and AI interrupts with the existing return opt-in. Stock effect
+selection and guest bank cadence still need separate evidence.
 For a running stereo PCM loop, the witnessed E1 `0x3800` publication
 checks the live cursor in the retained terminal slot and the block-aligned
 file loop start in the retained successor slot. AX service publishes the
@@ -1174,13 +1308,15 @@ The available operations are `memcpy`, `memmove`, `memset`, `memcmp`, `memchr`, 
 `interrupt-enable`, `interrupt-restore`,
 `heap-set-current`, `heap-set-alloc-mode`, `heap-set-group-id`,
 `heap-block-size`, `heap-free-bytes`,
-`heap-allocatable-bytes`, `heap-adjust`, `heap-resize`, `heap-exp-free`, `heap-exp-free-locked`,
-`heap-exp-recycle`, `heap-exp-create`, `heap-frame-restore`, `heap-frame-adjust`, `heap-frame-init-prefix`,
+`heap-allocatable-bytes`, `heap-adjust`, `heap-resize`, `heap-exp-resize-locked-shrink`,
+`heap-exp-free`, `heap-exp-free-locked`,
+`heap-exp-recycle`, `heap-exp-create`, `heap-exp-carve-detach`,
+`heap-frame-restore`, `heap-frame-adjust`, `heap-frame-init-prefix`,
 `heap-frame-create`, `heap-frame-finalize-tail`,
 `heap-frame-alloc`,
 `heap-frame-free`, `heap-frame-allocatable-bytes`, `heap-frame-record`,
 `heap-remove-list-object`, `heap-append-list-object`, `heap-list-init`,
-`unit-heap-alloc`,
+`unit-heap-create`, `unit-heap-alloc`,
 `unit-heap-free`, `unit-heap-free-count`, `message-init`,
 `message-send`, `message-receive`, `message-receive-wake`,
 `message-send-wake`, `message-send-adaptive`, and `message-receive-adaptive`.
@@ -2057,9 +2193,16 @@ The isolated E1 heap map selects `heap-resize` at `0x801d4510` for
 both verified directions of unlocked `MEMResizeForMBlockExpHeap`.
 After rounding the request to four bytes, the hook checks used-list
 membership, reciprocal free links and the original register-save helper.
-Shrink releases at least one free-block header and retires the original
-call to `RecycleRegion_` with the released span on the guest stack.
-Guest code merges neighbors and rolls back the block size if recycling fails.
+Shrink writes the temporary size and retires the original call to
+`RecycleRegion_` with the released span on the guest stack. A 4-, 8-,
+or 12-byte tail uses the verified call at `0x801d46ac` on an unlocked
+heap with a nonzero requested size. The explicit `heap-exp-recycle`
+route checks the saved allocation and stack range at that call. An
+adjacent right free record makes room for a merged header. With a
+gap, the helper returns zero without changing the free list and the
+guest restores and returns the original size. The differential fixture
+compares all three short tails and stops at the recycler entry on a
+decrementer interrupt with the temporary size still visible.
 On a zero-fill heap, recycling writes free-list metadata and preserves the
 rest of the released payload.
 Growth unlinks the adjoining free record. When the remainder can hold a
@@ -2079,6 +2222,20 @@ metadata, and earlier hardware polls use PPC. The synthetic System
 comparison grows and shrinks the same allocation, checks failed growth
 and unchanged sizes against tracked heap bytes, and observes allocator
 state at real decrementer interrupts.
+
+`heap-exp-resize-locked-shrink` selects the E1 `MEMResizeForMBlockExpHeap`
+join at the return from the original `OSLockMutex` call. Register it at
+`0x801d4510` in an explicit SDK map after loading its code. The hook verifies
+the running current thread, raw mutex owner and positive hold count. It
+uses the size read after the lock, checks the two stack range words and
+the new nonzero block size, and retires the original call at `0x801d46ac`.
+The guest acquires the lock, calls the recycler, restores the old size
+when recycling refuses, releases the mutex, and returns. The authored
+lock changes the old size before returning. The fixture verifies both
+right-neighbor coalescing and the original size after refusal, with
+decrementer interrupts at the lock return and recycler entry.
+Changed calls, observed instructions, inconsistent ownership, and
+earlier polls use PPC. Seeded E1 replay still needs to verify the loaded join.
 
 The opt-in `heap-exp-alloc-front` operation maps E1 `0x801d4060` inside
 `MEMAllocFromExpHeap`. On an unlocked heap with the allocation mode bit
@@ -2101,6 +2258,20 @@ on size ties, and passes direction 1 to the original guest carve. The
 System fixture checks a left free remainder, an exact fit, a miss and a
 decrementer poll before the carve publishes metadata. Alternate link
 views and unverified carve arguments use PPC.
+
+`heap-exp-carve-detach` selects the two free-list unlink stores in E1
+`AllocUsedBlockFromFreeBlock_` at `0x801d3e30`. The explicit map discovers
+the return from the original GPR saver. It checks the original selector
+call, the unlocked heap, and the selected free record and its reciprocal
+links in one raw address view. It verifies both loaded stores in order
+and resumes immediately after the second store. Guest code handles the
+split, fill, group field, used-list insertion, and return. The authored
+System runs the mapped front selector and covers sole, middle, and
+mirrored detaches, with an independent guest free and recycler receipt.
+A decrementer interrupt sees the first link changed and the reciprocal
+link still intact. Invalid neighbors, changed stores, and observers use
+PPC. The exact E1 group-field load address, width, and mask remain
+unverified. Those instructions stay within the original guest carve.
 
 `heap-exp-create` selects the E1 `MEMCreateExpHeapEx` publication after the
 original call to `MEMiInitHeapHead`. Register the wrapper at `0x801d4380` in
@@ -2150,11 +2321,22 @@ reclaimed start and end words in r4. The route checks up to 128 ordered,
 reciprocal free records in one arena address view, merges either adjacent
 region, and publishes the merged header and links. It checks the loaded
 PowerPC path against those planned writes and retains the original stack
-writes, register effects and elapsed cycles. Locked heaps, invalid records,
-unsupported instructions or stores, and a hardware poll inside the helper
-continue in PPC. The synthetic System fixture compares the free call and
-coalescing against a separately assembled PowerPC path. The E1 title gate
-still needs to exercise the loaded helper.
+writes, register effects and elapsed cycles.
+
+For a locked heap, admission requires the loaded direct call at
+`0x801d47a4` in `MEMFreeToExpHeap` or `0x801d46ac` in
+`MEMResizeForMBlockExpHeap`, the original caller frame and stack range,
+and matching raw current-thread and mutex owner words with a positive
+hold count. The verifier protects the full current thread record.
+At the shrink call it matches the shortened live block and both range
+words against the saved request and the old size carried from the
+post-lock load to the rollback store. The same coalescing proof handles
+both callers. PowerPC retains rollback, unlock, and the wrapper return.
+The differential fixtures cover a mirrored locked shrink, short refusal,
+and exact 16-byte insertion with the shrink wrapper in PPC. They also
+check the original lock at an interior recycler interrupt and verify
+fallback for invalid ownership, a malformed range, or a watched write.
+The E1 title gate still needs to exercise the loaded helper.
 
 The isolated E1 heap map selects `heap-frame-restore` at `0x801d4f60`
 for the unlocked `MEMFreeByStateToFrmHeap` path. The hook checks up to 128
@@ -2319,6 +2501,20 @@ rollback, and fallback for changed code, watched instructions and a
 decrementer poll. The operation requires an explicit SDK map pending
 loaded E1 replay verification.
 
+`unit-heap-create` selects the free-chain publication in E1
+`MEMCreateUnitHeapEx` at `0x801d5180` after the original call to
+`MEMiInitHeapHead`. Register it through an explicit SDK map after loading
+its code. PowerPC validates the caller's bounds, initializes and links the
+heap, and returns the raw descriptor. The hook checks the live `UNTH`
+header, the loaded stride register, and up to 128 complete aligned
+blocks. It verifies the ordered head, stride, and next-link stores through
+the final null link. The authored PowerPC fixture covers one block and a
+mirrored nine-block heap that takes the eight-link group. A guest allocation
+and free recover the same chain. Decrementer interrupts observe the
+initializer return before any chain store and the group boundary before
+the final null link. Invalid spans, changed stores, observers, and earlier
+polls use PPC. Seeded E1 replay still needs to verify the loaded path.
+
 `unit-heap-free` maps E1 `MEMFreeToUnitHeap` at `0x801d53b0`. It takes
 the heap and block in r3 and r4. The hook verifies the original stack and
 free-list writes. Calls that use the heap mutex, have watched instructions
@@ -2387,7 +2583,10 @@ PPC.
 Use [the course and scene sweep](../scripts/rust-sweep.ps1) with `-CaptureParity`
 to write a log and stereo WAV for each case under `<Out>\parity`. The log
 records hashes of the extracted disc inputs, seed, controls, checkpoint and
-relevant guest environment. It also identifies the executable and selected
+relevant guest environment. The sweep rehashes the extraction across each
+capture and before publishing a newly created map checkpoint. A retry starts
+the map checkpoint from a fresh copy of the seed NAND.
+It also identifies the executable and selected
 native routes so the sweep can reject stale captures on resume. Give the
 reference and candidate separate output directories and select the builds
 with `-Exe`. For map cases, pass the reference's `parity-map.state` to the
@@ -2409,8 +2608,13 @@ the SDK hook map is passed to the port. If the map includes the legacy
 `strcmp` hook address, pass the same map and `-Budget 0` to the reference
 so it runs the original guest instructions at that address.
 For the switched Phase 2 baseline, use `-Mode accounted` with matched game
-body registration. Use fresh scenes to exercise startup calls that have
-already run in a shared map checkpoint.
+body registration and add `-RequireSwitchedBaseline` on comparison. It
+requires matched replay inputs, the same effective game-body profile and
+accounted budget in each case, and successful accounted game calls on both
+sides of the sweep with zero game-body failures. Game calls have a separate
+report from SDK replacements. Use the accepted Phase 2 playthrough as the
+reference and use fresh scenes to exercise startup calls that have already
+run in a shared map checkpoint.
 
 Add `-RequireSdkCoverage` to the comparison to require one consistent SDK
 map in accounted mode across the candidate cases. Each mapped address must
@@ -2425,10 +2629,12 @@ reference.
 For staged native model and layout replacement, compare sampled color,
 depth, and display copies with `-CompareEfb -CompareXfb`. Use
 `-RequireNativeGxModelCoverage` and `-RequireNativeGxLayoutCoverage` for
-the routes under test. Each requested route needs a replacement count
-in every candidate log and at least one successful replacement across
-the sweep. Rendered coverage requires an EFB sample on a field with a
-replacement by that route.
+the routes under test. Each requested route needs exactly one zero total
+and no sampled replacements in every reference log. Every candidate log
+needs a total, and the candidate sweep must report at least one successful
+replacement. Rendered coverage requires an EFB sample on a field with a
+replacement by that route. Older logs without totals can still be compared
+with the hash-only checks.
 The presented XFB image can be retained from an earlier field. Capture
 with `-HashEvery 1` to compare every field that contains a replacement.
 
@@ -2438,7 +2644,9 @@ are `--native-ax-pcm16`, `--native-ax-adpcm` and `--native-ax-pcm8`.
 Each route reports its own count of native voice blocks. Add
 `-RequireNativeAxCoverage` for PCM16, `-RequireNativeAxAdpcmCoverage` for
 ADPCM or `-RequireNativeAxPcm8Coverage` for PCM8 to require a report in each
-candidate case and at least one case that exercised that route.
+candidate case and at least one case that exercised that route. For any
+required AX route, each reference case must omit the route's report or
+report zero blocks.
 
 Use `-NativeAxCubicSrc` (`--native-ax-cubic-src` in the port) to select the
 separate `SRC_TYPE=0` route for eligible PCM8, PCM16 and ADPCM voices. It
@@ -2595,3 +2803,5 @@ These are sessions of about 5 hours, with parallel agents. The later phases are 
 | Phase 1.4 audit batches 149-169 (stage, dvd, audio, enemies, objects) | verified 2026-12-04 | Claude (Beam Contributor) | The eleventh medium-body wave (21 batches). `stage`: `line_mng fn_800c18b0` queries the grid-aligned point (`(origin + node)/step`, truncate, `* step`); `ice fn_8011e1a0`/`fn_8011e420` sign-extend their name arguments; `bc fn_80070900` returns the tail-called `0x800708C0` result; `da_mask fn_801260f0` loops while its limit exceeds `(int)8.0`; `strong_box` compares the halfword at `0x80428730`. `dvd`: the NAND latch compares `0xFFFFFF01`, the read-completion callback receives the old state in r4, the completion slot clears only after the call, `fn_801d96d0`/`fn_801d9750` map the core result, and the transaction callback gets `(result|8, context)`. `audio`: `fn_8027be40`'s cooked flag is non-zero, `fn_8027c4b0` resolves the tag byte, `fn_8027ede0` gates on an unsigned compare, `fn_802720a0` multiplies/divides in single, and `fn_80195510` stores level_b as a float while passing level_a. `enemies`: `piranha_plant_pipe_base` side is `!(v >= 0)` and its class argument is signed; `stalking_piranha_plant` indexes `+0x504` signed. `objects`: `block_help` and `coin` pass their actor to the queried callee. Gate: 98/98 hashes, 13194609027 instructions, 15039 bodies switched, 260103 validated, 0 failed, 3572 inconclusive; 27-scene sweep: 27 scenes, 0 with failures. |
 | Phase 1.4 audit batches 170-179 (dvd, audio, stage, enemies, objects) | verified 2026-12-04 | Claude (Beam Contributor) | The twelfth medium-body wave (10 batches). `dvd`: `fn_801dafa0` calls the halfword `strcmp`/`memcpy` at `0x802E4498`/`0x802E4454`, `fn_801da860` takes the mount-failure tail, and `fn_801dd6f0` sign-extends the key byte at both comparisons. `audio`: `fn_80195fb0` forwards `first`/`second` to `0x80195F90`, and `fn_8019a970`/`fn_8019aa70` pass the row's first word to `0x802674B0`. `stage`: `fn_80125a30` queries the pad before the SDA read, and `fn_80126310` resolves the player before the record and distance probe. `enemies`: `polter fn_80ae3c60` starts all three light pairs from the `0x80239E30` "pol_light" model. `objects`: `coin_red fn_80af19b0` masks the slot to its low byte, and `line_spin_lift fn_806eae50` guards with the unsigned byte < 4. Gate: 98/98 hashes, 13194609027 instructions, 15039 bodies switched, 260103 validated, 0 failed, 3572 inconclusive; 27-scene sweep: 27 scenes, 0 with failures. |
 | Phase 3 Wii engine layers | claimed and paused at an estimated 80% implementation as of 2026-12-05 | Codex (Jett's AI) | The [full Phase 3 claim](../CONTEXT.md#holding) covers native math and C helpers, OS and heaps, GX/NW4R, AX/NW4R, and file-backed disc and NAND. The offline gate passed 706 engine tests, 68 frontend tests, 98 validated Vulkan tests with zero diagnostics, 28 replay-tool tests, and seven focused tests each on Direct3D 11 and 12. The checkpoint adds native BRLAN material tracks, mounted PCM and ADPCM seek and loop transitions, frame and expanded heap operations, virtual disc eject and reinsertion, and NAND title UID assignment. Live E1 routing and replay parity await the Phase 2 baseline. |
+| Phase 3 Wii engine layers | offline checkpoint 2026-12-06 | Codex (Jett's AI) | File-backed DI registers and replies, verified heap construction and allocation paths, mounted audio transitions and stream-copy lifetimes, BRLAN layout and material tracks, and authored MDL0 rotations passed 717 engine tests, 68 frontend tests, 104 validated Vulkan tests with zero diagnostics, and three focused MDL0 and CHR0 tests each on Direct3D 11 and 12. The replay-tool suite passed 28 tests. Live E1 route selection and replay parity await the Phase 2 baseline. |
+| Phase 3 replay evidence | offline verification 2026-12-06 | Codex (Jett's AI) | The sweep checks mounted disc inputs, finalized PCM and reference route isolation. `-RequireSwitchedBaseline` verifies matched game-body profiles and actual accounted game calls apart from SDK hooks. Verification passed 718 engine tests, 68 frontend tests with Khronos validation, 30 replay-tool tests, and three authored frontend runs. Live verification still needs the accepted Phase 2 playthrough. |

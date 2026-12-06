@@ -1367,8 +1367,8 @@ impl<'a> Archive<'a> {
     /// applies the supplied model-root-to-view transform. The eligible tree
     /// has one root in matrix slot 0, one matrix per node, and an ordered
     /// CALC for each node. Standard and Maya scaling use authored finite
-    /// scale, segment-scale compensation and zero local rotation. Visibility
-    /// comes from each node's authored flag.
+    /// scale, segment-scale compensation, translation, and bounded XYZ
+    /// Euler rotation in degrees. Visibility comes from each node's flag.
     /// Select this pose for static draws with authored state. Animation,
     /// callbacks, billboards and instance overrides need caller poses.
     pub fn mdl0_static_pose(
@@ -2121,7 +2121,8 @@ fn resolve_node_tree(
     };
     for node in nodes {
         let (parent, parent_scale) = node.parent.map_or((IDENTITY, [1.0; 3]), |id| evaluated[id]);
-        let local = transform_at(node.node).unwrap_or(node.local.transform);
+        let sampled = transform_at(node.node);
+        let local = sampled.unwrap_or(node.local.transform);
         let offset = std::array::from_fn(|axis| parent_scale[axis] * local.translation[axis]);
         let mut matrix = if local.segment_scale_compensated {
             parent
@@ -2136,7 +2137,14 @@ fn resolve_node_tree(
             } else {
                 local.translation
             };
-            let rotation_translation = chr_rotation_translation(axes, translation)?;
+            let rotation_translation =
+                chr_rotation_translation(axes, translation).map_err(|error| {
+                    if sampled.is_some() {
+                        error
+                    } else {
+                        Error::UnsupportedDraw("MDL0 NodeTree rotation angle range")
+                    }
+                })?;
             matrix = matrix.map(|row| {
                 let mut result = std::array::from_fn(|axis| {
                     let column = rotation_translation.map(|component| component[axis]);
@@ -2549,12 +2557,14 @@ fn read_static_node(bytes: &[u8]) -> Result<StaticNodePose, Error> {
     };
     let flags = word(bytes, 0x14);
     let scale = vector(0x20);
+    let rotation = vector(0x2c);
     let translation = vector(0x38);
-    if flags & 4 == 0
-        || flags & !0x37f != 0
+    let rotation_zero = flags & 4 != 0;
+    if flags & !0x37f != 0
         || word(bytes, 0x18) != 0
         || word(bytes, 0x6c) != 0
-        || vector(0x2c) != [0.0; 3]
+        || !rotation.iter().all(|value| value.is_finite())
+        || ((rotation_zero || flags & 1 != 0) && rotation != [0.0; 3])
         || !scale.iter().all(|value| value.is_finite())
         || (flags & 9 != 0 && scale != [1.0; 3])
         || (flags & 0x10 != 0 && scale != [scale[0]; 3])
@@ -2568,7 +2578,7 @@ fn read_static_node(bytes: &[u8]) -> Result<StaticNodePose, Error> {
     Ok(StaticNodePose {
         transform: LocalTransform {
             scale,
-            rotation: None,
+            rotation: (!rotation_zero).then_some(rotation),
             translation,
             segment_scale_compensated: flags & 0x20 != 0,
         },

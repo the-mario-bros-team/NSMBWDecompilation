@@ -2,7 +2,7 @@
 
 use super::{
     float_at, texture_srt_transform, u16_at, u32_at, Error, ModulateMaterial, Pane, Picture,
-    PictureLayout, RegisterColor, TextureTransform, RESOURCE_QUAD_CORNERS,
+    PictureLayout, RegisterColor, TextureTransform, RESOURCE_QUAD_CORNERS, TEV_COLOR_COMPONENTS,
 };
 use crate::u8_archive;
 use std::collections::{BTreeMap, BTreeSet};
@@ -42,6 +42,7 @@ struct Key<T> {
 #[derive(Default)]
 struct PaneTracks {
     pose: [Option<HermiteCurve>; POSE_TARGETS.len()],
+    size: [Option<HermiteCurve>; 2],
     alpha: Option<HermiteCurve>,
     corner_colors: BTreeMap<u8, HermiteCurve>,
     visibility: Option<Vec<Key<u16>>>,
@@ -63,11 +64,13 @@ pub(super) struct MaterialColorSample {
     pub material: u16,
     pub register_color: Option<RegisterColor>,
     pub c1: Option<[u32; 2]>,
+    pub konst: Option<[u32; 8]>,
 }
 
 #[derive(Default)]
 pub(super) struct PaneSample {
     pub pose: [Option<f32>; POSE_TARGETS.len()],
+    pub size: [Option<f32>; 2],
     pub alpha: Option<u8>,
     pub corner_colors: Option<[[Option<u8>; 4]; 4]>,
     pub visible: Option<bool>,
@@ -183,6 +186,15 @@ impl PictureAnimation {
                         *output = Some(sample_hermite(keys, frame)?);
                     }
                 }
+                for (output, track) in sample.size.iter_mut().zip(&tracks.size) {
+                    if let Some(keys) = track {
+                        let value = sample_hermite(keys, frame)?;
+                        if value < 0.0 {
+                            return Err(Error::InvalidAnimationFrame);
+                        }
+                        *output = Some(value);
+                    }
+                }
                 if let Some(keys) = &tracks.alpha {
                     sample.alpha = Some(color_byte(keys, frame)?);
                 }
@@ -218,11 +230,16 @@ impl PictureAnimation {
                 if !bound.insert(pane.name) {
                     return Err(Error::AmbiguousAnimationPane(pane.name));
                 }
-                if !tracks.corner_colors.is_empty()
-                    && !pane
-                        .picture
-                        .as_ref()
-                        .is_some_and(|picture| picture.window.is_none())
+                let surface_tracks =
+                    tracks.size.iter().any(Option::is_some) || !tracks.corner_colors.is_empty();
+                if surface_tracks
+                    && !pane.picture.as_ref().is_some_and(|picture| {
+                        // One-frame windows expand to the same four strips.
+                        picture
+                            .window
+                            .as_ref()
+                            .is_none_or(|window| window.frames.len() == 4)
+                    })
                 {
                     return Err(Error::UnsupportedAnimationPane(pane.name));
                 }
@@ -281,6 +298,7 @@ impl PictureAnimation {
         let (material, recipe, _) = material_instance(layout, track.name)?;
         let mut register_color = recipe.register_color;
         let mut c1 = recipe.c1;
+        let mut konst = recipe.konst;
         let unsupported = Error::UnsupportedAnimationMaterial(track.name);
         for (&element, keys) in curves {
             // NW4R adds half before an unscaled signed-halfword store.
@@ -298,11 +316,15 @@ impl PictureAnimation {
                     if !(-1024.0..=1023.0).contains(&value) {
                         return Err(Error::InvalidAnimationFrame);
                     }
-                    // GX uploads R/A and B/G in register pairs.
-                    let (word, shift) =
-                        [(0, 0), (1, 12), (1, 0), (0, 12)][usize::from(element - 8)];
+                    let (word, shift) = TEV_COLOR_COMPONENTS[usize::from(element - 8)];
                     let bits = (value as i16 as u32) & 0x7ff;
                     words[word] = (words[word] & !(0x7ff << shift)) | (bits << shift);
+                }
+                16..=31 => {
+                    let konst = konst.as_mut().ok_or(unsupported)?;
+                    if !konst.set_animated_channel(element - 16, value as u8) {
+                        return Err(unsupported);
+                    }
                 }
                 _ => return Err(unsupported),
             }
@@ -311,6 +333,7 @@ impl PictureAnimation {
             material,
             register_color,
             c1,
+            konst: konst.map(|state| state.registers),
         }))
     }
 
@@ -450,7 +473,7 @@ impl MaterialTracks {
                 }
                 let element = target[1];
                 if target[2] != 2
-                    || !matches!(element, 0..=3 | 8..=11)
+                    || !matches!(element, 0..=3 | 8..=11 | 16..=31)
                     || channels.contains_key(&element)
                 {
                     return Err(Error::UnsupportedAnimation { offset: at });
@@ -500,11 +523,15 @@ impl PaneTracks {
                 match (kind, target[1], target[2]) {
                     (b"RLPA", element, 2) => {
                         let unsupported = Error::UnsupportedAnimation { offset: at };
-                        let index = POSE_TARGETS
-                            .iter()
-                            .position(|&id| id == element)
-                            .ok_or(unsupported)?;
-                        let track = &mut tracks.pose[index];
+                        let track = if matches!(element, 8 | 9) {
+                            &mut tracks.size[usize::from(element - 8)]
+                        } else {
+                            let index = POSE_TARGETS
+                                .iter()
+                                .position(|&id| id == element)
+                                .ok_or(unsupported)?;
+                            &mut tracks.pose[index]
+                        };
                         if track.is_some() {
                             return Err(unsupported);
                         }

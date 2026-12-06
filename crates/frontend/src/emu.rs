@@ -674,6 +674,9 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
     if let Some(hooks) = &sdk_hooks {
         hooks.install(&mut sys);
     }
+    let game_profile = sys.native_game_profile().map(|(budget, profile)| {
+        (budget, port_update::install::sha256(&profile))
+    });
     // Exit Course: a net game's as its players agreed.
     sys.menu.exit_course = session.as_ref().map_or(gameplay_options.exit_course, |s| s.exit_course);    if settings_label.is_some() {
         let (pause, map, files) = sys.menu.buttons;
@@ -1265,6 +1268,11 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
     totals.texture_pack = pack_stats;
     if let Some((calls, bytes)) = sys.native_memcpy_commits() {
         say!("native memcpy: committed_calls={calls} committed_bytes={bytes}");
+    }
+    if let Some((budget, profile)) = game_profile {
+        let (validated, failed) = sys.native_game_report();
+        let profile = port_update::install::hex(&profile);
+        say!("native game bodies v1: mode=accounted profile={profile} budget={budget} validated={validated} failed={failed}");
     }
     if sys.native_count() > 0 {
         let (validated, failed) = sys.native_report();

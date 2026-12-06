@@ -1143,6 +1143,8 @@ pub struct System {
     native_validated: u64,
     /// Bodies that differed from the original on a validated call.
     native_failed: u64,
+    /// Accounted commits and rollbacks of game bodies, excluding typed SDK routes.
+    native_game_report: (u64, u64),
     /// Calls not compared because the original took an exception (an
     /// interrupt, the decrementer, FP unavailable) before returning: the
     /// handler's own writes, such as the thread's saved context, would show
@@ -1397,7 +1399,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -1875,6 +1877,18 @@ impl System {
         );
     }
 
+    /// Registers the free-list detach after the original allocation carve saver.
+    pub fn register_ram_exp_heap_carve_detach(&mut self, addr: u32) {
+        if let Some(join) = heap::ExpCarveDetach::discover(&self.mem, addr) {
+            if self.native_body(join.resume).is_none() {
+                self.register_body(
+                    join.resume,
+                    RegisteredBody::RamHeapCall(heap::HeapOperation::ExpCarveDetach(addr)),
+                );
+            }
+        }
+    }
+
     /// Registers the EXPH list splice after the original heap mutex lock.
     pub fn register_ram_exp_heap_free_locked(&mut self, addr: u32) {
         if let Some(join) = heap::LockedExpFree::discover(&self.mem, addr) {
@@ -1894,6 +1908,18 @@ impl System {
             RegisteredBody::RamHeapCall(heap::HeapOperation::ExpResize),
             false,
         );
+    }
+
+    /// Registers the EXPH shrink join after the original heap mutex lock.
+    pub fn register_ram_exp_heap_resize_locked_shrink(&mut self, addr: u32) {
+        if let Some(join) = heap::LockedExpShrink::discover(&self.mem, addr) {
+            if self.native_body(join.resume).is_none() {
+                self.register_body(
+                    join.resume,
+                    RegisteredBody::RamHeapCall(heap::HeapOperation::ExpResizeLockedShrink(addr)),
+                );
+            }
+        }
     }
 
     /// Registers the guarded unlocked lane of E1 MEMGetTotalFreeSizeForExpHeap.
@@ -2058,6 +2084,18 @@ impl System {
     /// available in accounted and lockstep modes.
     pub fn register_ram_unit_heap_free(&mut self, addr: u32) {
         self.register_ram_body(addr, RegisteredBody::RamUnitHeapFree, false);
+    }
+
+    /// Registers the new unit heap's free chain after the guest initializer.
+    pub fn register_ram_unit_heap_create(&mut self, addr: u32) {
+        if let Some(tail) = heap::UnitCreateTail::discover(&self.mem, addr) {
+            if self.native_body(tail.resume).is_none() {
+                self.register_body(
+                    tail.resume,
+                    RegisteredBody::RamHeapCall(heap::HeapOperation::UnitCreateTail(addr)),
+                );
+            }
+        }
     }
 
     /// Registers the guarded unlocked E1 MEMCountFreeBlockForUnitHeap lane.
@@ -2400,6 +2438,41 @@ impl System {
     /// (validated, failed) lockstep comparisons so far.
     pub fn native_report(&self) -> (u64, u64) {
         (self.native_validated, self.native_failed)
+    }
+
+    /// Captures the effective game-body profile and shared budget at startup,
+    /// after hook installation and before replay loads a checkpoint or runs code.
+    pub fn native_game_profile(&self) -> Option<(u32, Vec<u8>)> {
+        if !self.native_accounted {
+            return None;
+        }
+        // Use guest identities and ABI kinds for a fingerprint that survives
+        // executable changes and host/guest address relocation of pending RELs.
+        let main = self.native_bodies.iter().filter_map(|(addr, body)| {
+            if !matches!(body, RegisteredBody::Function(_)) {
+                return None;
+            }
+            let kind = u32::from(self.native_void.contains(addr))
+                | (u32::from(self.native_float.contains(addr)) << 1)
+                | (u32::from(self.native_pair.contains(addr)) << 2);
+            Some([0, 0, *addr, kind])
+        });
+        let rel = self
+            .native_rel_pending
+            .iter()
+            .map(|(at, _, kind)| [at.module, at.section, at.offset, u32::from(*kind)]);
+        let mut records: Vec<_> = main.chain(rel).collect();
+        if records.is_empty() {
+            return None;
+        }
+        records.sort_unstable();
+        let bytes = records.into_iter().flatten().flat_map(u32::to_be_bytes);
+        Some((self.native_budget, bytes.collect()))
+    }
+
+    /// Successful live accounted game calls and failed calls rolled back to PPC.
+    pub fn native_game_report(&self) -> (u64, u64) {
+        self.native_game_report
     }
 
     /// Audited calls left uncompared, including unsupported RAM operands.
@@ -3001,10 +3074,16 @@ impl System {
             }
             self.native_validated += 1;
             self.body_stats(pc)[1] += 1;
+            if matches!(body, RegisteredBody::Function(_)) {
+                self.native_game_report.0 += 1;
+            }
         } else {
             copy_all_ram(&shadow.mem, &mut self.mem);
             self.native_failed += 1;
             self.body_stats(pc)[2] += 1;
+            if matches!(body, RegisteredBody::Function(_)) {
+                self.native_game_report.1 += 1;
+            }
             if self.native_failed <= 3 {
                 eprintln!(
                     "native accounted mismatch at {pc:#010x}: first_diff={diff:?} r3 body={r3:#010x} orig={:#010x} f1 body={f1:?} orig={}",
@@ -3327,6 +3406,68 @@ impl System {
         self.commit_accounted_heap_stores(pc, next, stores)
     }
 
+    fn try_accounted_unit_create_tail(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let prepared = heap::UnitCreateTail::discover(&self.mem, entry)
+            .filter(|tail| tail.resume == pc && !self.interpreter_observes_body(pc, tail.terminal))
+            .and_then(|tail| {
+                let stores = tail.plan(&self.cpu, &self.mem)?;
+                Some((tail, stores))
+            });
+        let Some((tail, stores)) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let next = (shadow.load(&self.cpu, &self.mem)
+            && tail
+                .verify(&mut shadow.cpu, &mut shadow.mem, end, &stores)
+                .is_some())
+        .then(|| shadow.cpu.clone());
+        self.native_shadow = Some(shadow);
+        let Some(next) = next else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(entry, next, stores)
+    }
+
+    fn try_accounted_exp_carve_detach(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let prepared = heap::ExpCarveDetach::discover(&self.mem, entry)
+            .filter(|join| {
+                join.resume == pc && !self.interpreter_observes_body(pc, join.terminal_bound)
+            })
+            .and_then(|join| {
+                let stores = join.plan(&self.cpu, &self.mem)?;
+                Some((join, stores))
+            });
+        let Some((join, stores)) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let next = (shadow.load(&self.cpu, &self.mem)
+            && join
+                .verify(&mut shadow.cpu, &mut shadow.mem, end, stores)
+                .is_some())
+        .then(|| shadow.cpu.clone());
+        self.native_shadow = Some(shadow);
+        let Some(next) = next else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(entry, next, stores)
+    }
+
     fn try_accounted_exp_create_tail(&mut self, pc: u32, end: u64, entry: u32) -> bool {
         if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
             return false;
@@ -3362,6 +3503,36 @@ impl System {
             return false;
         }
         let prepared = heap::LockedExpFree::discover(&self.mem, entry)
+            .filter(|join| join.resume == pc && !self.interpreter_observes_body(pc, join.terminal))
+            .and_then(|join| {
+                let stores = join.plan(&self.cpu, &self.mem)?;
+                Some((join, stores))
+            });
+        let Some((join, stores)) = prepared else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        let mut shadow = self.native_shadow.take().unwrap_or_else(ShadowRuntime::new);
+        let next = (shadow.load(&self.cpu, &self.mem)
+            && join
+                .verify(&mut shadow.cpu, &mut shadow.mem, end, stores)
+                .is_some())
+        .then(|| shadow.cpu.clone());
+        self.native_shadow = Some(shadow);
+        let Some(next) = next else {
+            self.native_inconclusive += 1;
+            self.body_stats(entry)[3] += 1;
+            return false;
+        };
+        self.commit_accounted_heap_stores(entry, next, stores)
+    }
+
+    fn try_accounted_exp_resize_locked_shrink(&mut self, pc: u32, end: u64, entry: u32) -> bool {
+        if !self.native_accounted || self.accounted_budget(entry) == 0 || self.in_native {
+            return false;
+        }
+        let prepared = heap::LockedExpShrink::discover(&self.mem, entry)
             .filter(|join| join.resume == pc && !self.interpreter_observes_body(pc, join.terminal))
             .and_then(|join| {
                 let stores = join.plan(&self.cpu, &self.mem)?;
@@ -3781,15 +3952,22 @@ impl System {
         if self.shutdown_requested() {
             return Ok(false);
         }
+        let watch_stream_lifetime = self.e1_ring_copy.as_ref().is_some_and(nw4r_stream::E1RingCopy::active);
         let mut keep_going = true;
         for _ in 0..n {
             let pc = self.cpu.pc;
             self.trace_gx_pc(pc);
+            if watch_stream_lifetime {
+                self.observe_e1_ring_lifetime(pc);
+            }
             if self.before(pc) {
                 break;
             }
             if self.cpu.pc != pc {
                 self.trace_gx_pc(self.cpu.pc);
+                if watch_stream_lifetime {
+                    self.observe_e1_ring_lifetime(self.cpu.pc);
+                }
             }
             self.cpu.step(&mut self.mem)?;
             self.steps += 1;
@@ -3918,8 +4096,17 @@ impl System {
                 Some(RegisteredBody::RamHeapCall(heap::HeapOperation::ExpCreateTail(entry))) => {
                     self.try_accounted_exp_create_tail(pc, end, entry).then_some(false)
                 }
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::ExpCarveDetach(entry))) => {
+                    self.try_accounted_exp_carve_detach(pc, end, entry).then_some(false)
+                }
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::UnitCreateTail(entry))) => {
+                    self.try_accounted_unit_create_tail(pc, end, entry).then_some(false)
+                }
                 Some(RegisteredBody::RamHeapCall(heap::HeapOperation::ExpFreeLocked(entry))) => {
                     self.try_accounted_exp_free_locked(pc, end, entry).then_some(true)
+                }
+                Some(RegisteredBody::RamHeapCall(heap::HeapOperation::ExpResizeLockedShrink(entry))) => {
+                    self.try_accounted_exp_resize_locked_shrink(pc, end, entry).then_some(true)
                 }
                 Some(RegisteredBody::RamHeapCall(heap::HeapOperation::FrameFinalizeTail(entry))) => {
                     self.try_accounted_frame_finalize_tail(pc, end, entry).then_some(false)
@@ -4027,6 +4214,9 @@ impl System {
             }
             if self.cpu.pc != pc {
                 self.trace_gx_pc(self.cpu.pc);
+                if NATIVE_MEMCPY {
+                    self.observe_e1_ring_lifetime(self.cpu.pc);
+                }
             }
             let (n, branch) = self.cpu.run_block(&mut self.mem, &mut self.blocks)?;
             self.steps += u64::from(n);

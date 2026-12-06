@@ -30,12 +30,37 @@ function Read-ReplayProof($Path, [bool]$Required = $false) {
     return $proof
 }
 
-function Read-NativeAxBlocks($Path, [ValidateSet('PCM16', 'ADPCM', 'PCM8', 'cubic SRC', 'polyphase SRC', 'remote SRC')][string]$Route = 'PCM16') {
+function Read-ReplayPcmReceipt($Path, [bool]$Required = $false) {
+    $receipt = $null
+    foreach ($line in Get-Content -LiteralPath $Path -ErrorAction Stop) {
+        if ($line -cnotmatch '^replay pcm v1:') { continue }
+        if ($null -ne $receipt) { throw "Duplicate PCM receipt in '$Path'." }
+        $frames = [uint64]0
+        if ($line -cnotmatch '^replay pcm v1: frames=([1-9][0-9]*) sha256=([0-9a-f]{64})$' -or
+            -not [uint64]::TryParse($Matches[1], [ref]$frames)) {
+            throw "Malformed PCM receipt in '$Path'."
+        }
+        $receipt = @{ Frames = $frames; Digest = $Matches[2] }
+    }
+    if ($null -eq $receipt -and $Required) {
+        throw "Missing PCM receipt in '$Path'. Regenerate the capture for strict verification."
+    }
+    return $receipt
+}
+
+function Assert-ReplayPcmReceipt($Path, $Pcm, [bool]$Required = $false) {
+    $receipt = Read-ReplayPcmReceipt $Path $Required
+    if ($null -ne $receipt -and ($receipt.Frames -ne $Pcm.Frames -or $receipt.Digest -cne $Pcm.Digest)) {
+        throw "PCM receipt mismatch in '$Path'. Expected $($receipt.Frames) stereo frames ($($receipt.Digest)), got $($Pcm.Frames) ($($Pcm.Digest))."
+    }
+}
+
+function Read-NativeAxBlocks($Path, [ValidateSet('PCM16', 'ADPCM', 'PCM8', 'cubic SRC', 'polyphase SRC', 'remote SRC')][string]$Route = 'PCM16', [bool]$Required = $true) {
     $name = "native AX $Route"
-    $prefix = '^' + $name + ':'
-    $reports = @(Select-String -LiteralPath $Path -Pattern $prefix)
+    $reports = @(Select-String -LiteralPath $Path -Pattern ('^\s*' + $name + '\b'))
+    if (-not $Required -and $reports.Count -eq 0) { return [uint64]0 }
     $blocks = [uint64]0
-    if ($reports.Count -ne 1 -or $reports[0].Line -cnotmatch ($prefix + ' blocks=([0-9]+)$') -or
+    if ($reports.Count -ne 1 -or $reports[0].Line -cnotmatch ('^' + $name + ': blocks=([0-9]+)$') -or
         -not [uint64]::TryParse($Matches[1], [ref]$blocks)) {
         throw "Expected one $name block count in '$Path'."
     }
@@ -115,7 +140,7 @@ function Read-ReplayPcm($Path) {
         } finally {
             $sha256.Dispose()
         }
-        return @{ Frames = $pcmBytes / 4; Digest = $digest }
+        return @{ Frames = [uint64]($pcmBytes / 4); Digest = $digest }
     } finally {
         $reader.Dispose()
     }

@@ -27,6 +27,9 @@ const WINDOW_HEADER_BYTES: usize = 0x68;
 // Resource order is LT, RT, LB, RB. GX quads emit winding order.
 const RESOURCE_QUAD_CORNERS: [usize; 4] = [0, 1, 3, 2];
 
+// Paired BP TEV color words store R/A, then B/G.
+const TEV_COLOR_COMPONENTS: [(usize, u32); 4] = [(0, 0), (1, 12), (1, 0), (0, 12)];
+
 type TextureTransform = [[f32; 3]; 2];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -188,6 +191,23 @@ struct KonstModulation {
     registers: [u32; 8],
 }
 
+impl KonstModulation {
+    fn set_animated_channel(&mut self, channel: u8, value: u8) -> bool {
+        let register = channel / 4;
+        let component = channel % 4;
+        let replicated = 16 + component * 4 + register;
+        let reads_rgb =
+            self.rgb == Some(replicated) || (component < 3 && self.rgb == Some(12 + register));
+        if !reads_rgb && self.alpha != Some(replicated) {
+            return false;
+        }
+        let (word, shift) = TEV_COLOR_COMPONENTS[usize::from(component)];
+        let packed = &mut self.registers[usize::from(register) * 2 + word];
+        *packed = (*packed & !(0xff << shift)) | (u32::from(value) << shift);
+        true
+    }
+}
+
 #[derive(Clone, Copy)]
 enum MaterialSource {
     Texture(MaterialTexture),
@@ -236,6 +256,8 @@ struct Pane {
     local_to_parent: [[f32; 3]; 2],
     angle: f32,
     scale: [f32; 2],
+    authored_size: [f32; 2],
+    base_position: u8,
     flags: u8,
     alpha: u8,
     picture: Option<Picture>,
@@ -274,7 +296,6 @@ struct Picture {
 
 struct Window {
     offset: usize,
-    size: [f32; 2],
     inflation: [f32; 4],
     // Always stored in clockwise paint order starting at the top left.
     frames: Vec<WindowFrame>,
@@ -674,6 +695,9 @@ impl PictureLayout {
             if let Some(c1) = color.c1 {
                 material.shading.0[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6].copy_from_slice(&c1);
             }
+            if let Some(konst) = color.konst {
+                material.shading.0[sh::TEV_KONST..sh::TEV_KONST + 8].copy_from_slice(&konst);
+            }
             material_override = Some((color.material, material));
         }
         let mut samples = samples.iter().flatten();
@@ -684,11 +708,13 @@ impl PictureLayout {
             let mut visible = pane.flags & 1 != 0;
             let mut animated_alpha = None;
             let mut animated_colors = None;
+            let mut sampled_size = [None; 2];
             if let Some(sample) = samples.next() {
                 local_to_parent = pane.sampled_transform(sample)?;
                 visible = sample.visible.unwrap_or(visible);
                 animated_alpha = sample.alpha;
                 animated_colors = sample.corner_colors;
+                sampled_size = sample.size;
             }
             if pane.parent.is_none() {
                 local_to_parent[0][2] += self.origin[0];
@@ -696,7 +722,7 @@ impl PictureLayout {
             }
             // Ancestors that influence alpha contribute a factor. Other panes
             // pass the inherited factor through to their children.
-            let (inherited, animated_ancestor) = pane
+            let (inherited, inherited_byte_opacity) = pane
                 .parent
                 .map_or((1.0, false), |parent| descendant_opacity[parent]);
             let inherits_to_children = pane.flags & 2 != 0;
@@ -706,12 +732,26 @@ impl PictureLayout {
             } else {
                 inherited
             };
+            // A generic affine pane resets opacity when it opts out.
+            // RLYT passes the incoming ancestor factor through in that case.
             descendant_opacity.push((
                 descendants,
-                animated_ancestor || (inherits_to_children && animated_alpha.is_some()),
+                inherited_byte_opacity
+                    || (inherits_to_children && animated_alpha.is_some())
+                    || (!inherits_to_children && inherited != 1.0),
             ));
             let mut frame = Vec::new();
             let (content, corners) = if let Some(picture) = &pane.picture {
+                // NW4R recomputes the vertex anchor from Size without
+                // changing the matrix this pane passes to its children.
+                let (bounds, size) = match sampled_size {
+                    [None, None] => (picture.bounds, pane.authored_size),
+                    [width, height] => {
+                        let [w, h] = pane.authored_size;
+                        let size = [width.unwrap_or(w), height.unwrap_or(h)];
+                        (picture_bounds(pane.base_position, size), size)
+                    }
+                };
                 let (material, recipe) = self.material_for_draw(materials, picture.material)?;
                 let material = match &material_override {
                     Some((index, replacement)) if *index == picture.material => replacement,
@@ -757,7 +797,7 @@ impl PictureLayout {
                 if picture.window.is_none()
                     && animated_alpha.is_none()
                     && animated_colors.is_none()
-                    && !animated_ancestor
+                    && !inherited_byte_opacity
                     && !untextured
                     && uv_transform.is_none()
                     && register_color.is_none()
@@ -768,7 +808,7 @@ impl PictureLayout {
                     (
                         Some(PaneQuad {
                             quad: Quad {
-                                bounds: picture.bounds,
+                                bounds,
                                 uv: [[u0, v0], [u1, v1]],
                                 color: color.map(|v| f32::from(v) / 255.0),
                                 depth,
@@ -782,10 +822,10 @@ impl PictureLayout {
                     // NW4R truncates inherited pane opacity to a byte, then
                     // modulates each authored color's alpha in byte space.
                     let global_alpha = (f32::from(alpha) * inherited) as u8;
-                    let mut bounds = picture.bounds;
+                    let mut bounds = bounds;
                     if let Some(window) = &picture.window {
                         (bounds, frame) =
-                            window.quads(bounds[0], self, materials, depth, global_alpha)?;
+                            window.quads(bounds[0], size, self, materials, depth, global_alpha)?;
                     }
                     let color = colors.map(|rgba| scaled_color(rgba, register_color, global_alpha));
                     (
@@ -837,7 +877,8 @@ impl PictureLayout {
 impl Window {
     fn quads<'a>(
         &self,
-        origin: [f32; 2],
+        [x, y]: [f32; 2],
+        [width, height]: [f32; 2],
         layout: &PictureLayout,
         materials: &'a [Material],
         depth: f32,
@@ -855,8 +896,6 @@ impl Window {
             let rb = if eight_frames { 4 } else { 2 };
             [frames[0].size, frames[rb].size]
         };
-        let [x, y] = origin;
-        let [width, height] = self.size;
         let [left, right, top, bottom] = self.inflation;
         let content_origin = [x + left_w - left, y + top_h - top];
         let content_size = [
@@ -1609,8 +1648,8 @@ fn parse_pane(
     if body.len() < PANE_BYTES || (matches!(tag, b"pan1" | b"bnd1") && body.len() != PANE_BYTES) {
         return Err(malformed);
     }
-    let (flags, origin, alpha) = (body[0], body[1], body[2]);
-    if flags & !3 != 0 || origin > 8 {
+    let (flags, base_position, alpha) = (body[0], body[1], body[2]);
+    if flags & !3 != 0 || base_position > 8 {
         return Err(unsupported("pane flags or origin"));
     }
     let [tx, ty, tz, rx, ry, rz, sx, sy, w, h] =
@@ -1629,9 +1668,7 @@ fn parse_pane(
     // Conjugate the Y-up pose by a Y reflection for GX's Y-down viewport.
     let (sin, cos) = rz.to_radians().sin_cos();
     let local_to_parent = [[cos * sx, sin * sy, tx], [-sin * sx, cos * sy, -ty]];
-    let x0 = w * (-0.5 * f32::from(origin % 3));
-    let y0 = h * (-0.5 * f32::from(origin / 3));
-    let bounds = [[x0, y0], [x0 + w, y0 + h]];
+    let bounds = picture_bounds(base_position, [w, h]);
     let picture = match tag {
         b"pic1" => Some(parse_surface(
             &body[PANE_BYTES..],
@@ -1639,7 +1676,7 @@ fn parse_pane(
             offset,
             materials,
         )?),
-        b"wnd1" => Some(parse_window(section, bounds, [w, h], offset, materials)?),
+        b"wnd1" => Some(parse_window(section, bounds, offset, materials)?),
         _ => None,
     };
     Ok(Pane {
@@ -1648,10 +1685,18 @@ fn parse_pane(
         local_to_parent,
         angle: rz,
         scale: [sx, sy],
+        authored_size: [w, h],
+        base_position,
         flags,
         alpha,
         picture,
     })
+}
+
+fn picture_bounds(base_position: u8, [w, h]: [f32; 2]) -> [[f32; 2]; 2] {
+    let x0 = w * (-0.5 * f32::from(base_position % 3));
+    let y0 = h * (-0.5 * f32::from(base_position / 3));
+    [[x0, y0], [x0 + w, y0 + h]]
 }
 
 fn parse_surface(
@@ -1711,7 +1756,6 @@ fn material_index(bytes: &[u8], at: usize, offset: usize, count: usize) -> Resul
 fn parse_window(
     section: &[u8],
     bounds: [[f32; 2]; 2],
-    size: [f32; 2],
     offset: usize,
     materials: &[Result<ModulateMaterial, Error>],
 ) -> Result<Picture, Error> {
@@ -1809,7 +1853,6 @@ fn parse_window(
     let mut picture = parse_surface(&section[content], bounds, offset, materials)?;
     picture.window = Some(Window {
         offset,
-        size,
         inflation,
         frames,
     });
@@ -1881,6 +1924,8 @@ mod tests {
             local_to_parent: [[0.0, -2.0, 5.0], [-0.5, -0.0, 7.0]],
             angle: 90.0,
             scale: [0.5, -2.0],
+            authored_size: [0.0; 2],
+            base_position: 0,
             flags: 1,
             alpha: 255,
             picture: None,
@@ -2050,6 +2095,61 @@ mod tests {
                 [32.0 / 255.0, 64.0 / 255.0, 128.0 / 255.0]
             );
             assert!((vertex.color[0][3] - alpha).abs() < 1.0e-6);
+        }
+    }
+
+    #[test]
+    fn uniform_rlyt_child_keeps_inherited_opacity_through_a_noninfluencing_pane() {
+        let [canvas, table, root, begin, mut child, end] = fixture();
+        let mut intermediate = [0u8; 68];
+        intermediate[..3].copy_from_slice(&[1, 0, 96]);
+        intermediate[4..10].copy_from_slice(b"middle");
+        put_float(&mut intermediate, 52, 1.0);
+        put_float(&mut intermediate, 56, 1.0);
+        child[10] = 201; // Pane alpha, after the eight-byte block header.
+        child[76..92].copy_from_slice(&[32, 64, 128, 201].repeat(4));
+        let mut sibling = child.clone();
+        sibling[12..18].copy_from_slice(b"direct");
+        let bytes = resource(&[
+            canvas,
+            table,
+            root,
+            begin.clone(),
+            block(b"bnd1", &intermediate),
+            begin,
+            child,
+            end.clone(),
+            sibling,
+            end,
+        ]);
+        let layout = PictureLayout::parse(&bytes).unwrap();
+        let mut output = Output::default();
+        layout
+            .append_to(
+                &mut output,
+                EFB,
+                EFB,
+                &[Material {
+                    shading: Shading([0; SHADING_WORDS]),
+                    raster: MATERIAL_RASTER,
+                }],
+                0.25,
+            )
+            .unwrap();
+        assert_eq!(output.draw_ops, 2);
+        for vertex in &output.vertices[..4] {
+            // Incoming root 128, own alpha 201, source alpha 201.
+            // The intermediate alpha 96 does not affect its children.
+            assert_eq!(
+                vertex.color[0],
+                [32.0 / 255.0, 64.0 / 255.0, 128.0 / 255.0, 78.0 / 255.0]
+            );
+        }
+        for vertex in &output.vertices[4..] {
+            assert_eq!(
+                vertex.color[0][3],
+                201.0f32 / 255.0 * (201.0 / 255.0 * (128.0 / 255.0))
+            );
         }
     }
 
@@ -2536,6 +2636,48 @@ mod tests {
             ));
         }
         assert!(gpu.take_output().new_textures.is_empty());
+    }
+
+    #[test]
+    fn animated_konst_selectors_patch_only_consumed_components() {
+        for register in 0..4u8 {
+            for (component, scalar, word, packed) in [
+                (0, 16, 0, 0x80_0029),
+                (1, 20, 1, 0x82_9000),
+                (2, 24, 1, 0x80_0029),
+                (3, 28, 0, 0x82_9000),
+            ] {
+                let baseline = KonstModulation {
+                    rgb: Some(scalar + register),
+                    alpha: None,
+                    registers: [0x80_0000; 8],
+                };
+                let channel = 4 * register + component;
+                let mut expected = baseline.registers;
+                expected[2 * usize::from(register) + word] = packed;
+                for (rgb, alpha, accepted) in [
+                    (baseline.rgb, None, true),
+                    (None, baseline.rgb, true),
+                    (Some(12 + register), None, component < 3),
+                    (Some(7), Some(0), false),
+                ] {
+                    let mut konst = KonstModulation {
+                        rgb,
+                        alpha,
+                        ..baseline
+                    };
+                    assert_eq!(konst.set_animated_channel(channel, 41), accepted);
+                    assert_eq!(
+                        konst.registers,
+                        if accepted {
+                            expected
+                        } else {
+                            baseline.registers
+                        }
+                    );
+                }
+            }
+        }
     }
 
     #[test]

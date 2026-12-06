@@ -163,10 +163,13 @@ function compareSweep(t, expected, actual, args = []) {
     for (const [name, capture] of Object.entries(cases)) {
       const lines = [...(capture.log ?? complete)];
       if (capture.proof) lines.push(...capture.proof);
-      writeFileSync(join(dir, name + '.log'), lines.join('\n'));
       if (capture.audio !== null) {
-        writeFileSync(join(dir, name + '.wav'), wav(capture.audio ?? [1, -2]));
+        const audio = wav(capture.audio ?? [1, -2]);
+        const digest = createHash('sha256').update(audio.subarray(44)).digest('hex');
+        lines.push(`replay pcm v1: frames=${(audio.length - 44) / 4} sha256=${digest}`);
+        writeFileSync(join(dir, name + '.wav'), audio);
       }
+      writeFileSync(join(dir, name + '.log'), lines.join('\n'));
     }
   }
   const script = fileURLToPath(new URL('../compare-engine-sweep.ps1', import.meta.url));
@@ -238,6 +241,47 @@ const sdkMode = 'sdk hook mode: accounted';
 const sdkCopy = 'sdk hook 0x80001234: Libc(Memcpy)';
 const sdkScale = 'sdk hook 0x80001238: Vector(ScaleFpr1Ps0)';
 const sdkHit = address => `native body ${address}: validated=1 failed=0 inconclusive=0`;
+
+test('switched baseline gate requires actual game-body execution on both sides', t => {
+  const profile = 'a'.repeat(64);
+  const report = (validated, failed = 0, hash = profile, budget = 32) =>
+    `native game bodies v1: mode=accounted profile=${hash} budget=${budget} validated=${validated} failed=${failed}`;
+  const make = (side, boot, menu) => Object.fromEntries([
+    ['boot', boot],
+    ['menu', menu],
+  ].map(([name, receipts], index) => [name, {
+    log: [...complete, ...receipts, ...(side === 'candidate'
+      ? [sdkMode, sdkCopy, ...(index === 0 ? [sdkHit('0x80001234')] : [])]
+      : [])],
+    proof: [
+      `replay inputs v1: ${String(index).repeat(64)}`,
+      `replay setup v1: ${(side === 'reference' ? 'b' : 'c').repeat(64)}`,
+    ],
+  }]));
+  const reference = make('reference', [report(1)], [report(0)]);
+  const candidate = make('candidate', [report(0)], [report(2)]);
+  const isolated = make('candidate', [], []);
+  const guestOnly = make('reference', [], []);
+  expect(compareSweep(t, guestOnly, isolated, ['-RequireSameInputs', '-RequireSdkCoverage']),
+    0, /PASS: SDK hook coverage 1\/1/);
+  const strict = ['-RequireSwitchedBaseline', '-RequireSdkCoverage'];
+  expect(compareSweep(t, guestOnly, isolated, strict),
+    1, /boot:.*reference.*native game-body report/i);
+  expect(compareSweep(t, reference, candidate, strict),
+    0, /PASS: switched game bodies.*reference.*candidate/i, /PASS: SDK hook coverage 1\/1/);
+  expect(compareSweep(t, reference, make('candidate', [report(0)], [report(0)]), strict),
+    1, /candidate sweep.*no validated native game-body calls/i);
+  expect(compareSweep(t, reference, make('candidate', [report(1, 1)], [report(1)]), strict),
+    1, /boot:.*candidate.*game-body.*failed/i);
+  for (const changed of [report(1, 0, 'd'.repeat(64)), report(1, 0, profile, 33)]) {
+    expect(compareSweep(t, reference, make('candidate', [changed], [changed]), strict),
+      1, /boot:.*game-body profile or budget differs/i);
+  }
+  expect(compareSweep(t, reference, make('candidate', [report(1)], [report(1), report(1)]), strict),
+    1, /menu:.*candidate.*native game-body report/i);
+  const noInputs = { ...candidate, menu: { log: candidate.menu.log } };
+  expect(compareSweep(t, reference, noInputs, strict), 1, /menu: FAIL:.*missing replay input proof/i);
+});
 
 test('SDK sweep requires every mapped operation to validate across the candidate cases', t => {
   const reference = { course: {}, menu: {} };
@@ -351,6 +395,22 @@ test('native AX sweep requires a valid report and at least one exercised case', 
     1, /Expected one native AX PCM16 block count/);
   expect(compareSweep(t, reference, { course: course(blocks(3), blocks(3)), menu }, args),
     1, /Expected one native AX PCM16 block count/);
+});
+
+test('native AX sweep isolates the requested route from the reference', t => {
+  const candidate = { course: { log: [...complete, 'native AX PCM16: blocks=3'] } };
+  const reference = (...lines) => ({ course: { log: [...complete, ...lines] } });
+  const args = ['-RequireNativeAxCoverage'];
+  expect(compareSweep(t, reference('native AX PCM16: blocks=3'), candidate, args),
+    1, /course:.*reference.*native AX PCM16.*unexercised/i);
+  expect(compareSweep(t, reference('native AX PCM16: blocks=invalid'), candidate, args),
+    1, /course:.*reference.*native AX PCM16 block count/i);
+  expect(compareSweep(t, reference('native AX PCM16 blocks=0'), candidate, args),
+    1, /course:.*reference.*native AX PCM16 block count/i);
+  expect(compareSweep(t, reference('native AX PCM16: blocks=0', 'native AX PCM16: blocks=0'), candidate, args),
+    1, /course:.*reference.*native AX PCM16 block count/i);
+  expect(compareSweep(t, reference('native AX PCM16: blocks=0', 'native AX ADPCM: blocks=9'), candidate, args),
+    0, /native AX PCM16 exercised in 1\/1 cases/);
 });
 
 test('native AX sweep can require ADPCM independently of PCM16', t => {
