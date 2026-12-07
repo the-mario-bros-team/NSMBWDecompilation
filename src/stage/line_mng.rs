@@ -3005,23 +3005,21 @@ pub unsafe fn fn_800c6630(obj: usize) {
     );
     if w41_line_contact(obj) == 0 {
         let limit = read_f32(obj + 0x54);
-        if limit - half <= read_f32(obj + 0x44) {
-            if limit <= read_f32(obj + 0x44) {
-                let border_y = limit + half;
-                // unknown: the export prints `FUN_800c17a0()` with no operands.
-                // inferred: the border point `(+0x40, border_y)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64));
-                if kind == 0xd {
-                    write_f32(obj + 0x54, border_y);
-                    w38_transition(obj, 0x8035_9150);
-                } else if kind == 0xe {
-                    write_f32(obj + 0x54, border_y);
-                    w38_transition(obj, 0x8035_9190);
-                } else {
-                    w38_transition(obj, W41_STATE_DEFAULT);
-                }
+        let y = read_f32(obj + 0x44);
+        let border_y = limit - half;
+        if y < border_y {
+            // observed 0x800C6704..6718: the lookup point is `(+0x50, limit - 16)`.
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x50) as f64, border_y as f64));
+            if kind == 0xd {
+                write_f32(obj + 0x54, border_y);
+                w38_transition(obj, 0x8035_9150);
+            } else if kind == 0xe {
+                write_f32(obj + 0x54, border_y);
+                w38_transition(obj, 0x8035_9190);
+            } else {
+                w38_transition(obj, W41_STATE_DEFAULT);
             }
-        } else {
+        } else if y < limit {
             crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
         }
     } else {
@@ -3084,8 +3082,8 @@ pub unsafe fn fn_800c6850(obj: usize) {
             if limit <= read_f32(obj + 0x44) {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
-                // inferred: the border point `(+0x40, border_y)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64));
+                // inferred: the border point `(+0x50, border_y)` is queried.
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x50) as f64, border_y as f64));
                 if kind == 0xc {
                     write_f32(obj + 0x54, border_y);
                     w38_transition(obj, 0x8035_9110);
@@ -3159,8 +3157,8 @@ pub unsafe fn fn_800c6a70(obj: usize) {
             if limit <= read_f32(obj + 0x44) {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
-                // inferred: the border point `(+0x40, border_y)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64));
+                // inferred: the border point `(+0x50, border_y)` is queried.
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x50) as f64, border_y as f64));
                 if kind == 0xc {
                     write_f32(obj + 0x54, border_y);
                     w38_transition(obj, 0x8035_9110);
@@ -3240,8 +3238,8 @@ pub unsafe fn fn_800c6c80(obj: usize) {
         } else {
             let border_y = limit - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
-            // inferred: the border point `(+0x40, border_y)` is queried.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64));
+            // inferred: the border point `(+0x50, border_y)` is queried.
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x50) as f64, border_y as f64));
             if kind == 0xd {
                 write_f32(obj + 0x54, border_y);
                 w38_transition(obj, 0x8035_9150);

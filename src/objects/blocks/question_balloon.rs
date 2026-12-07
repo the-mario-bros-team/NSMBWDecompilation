@@ -422,7 +422,7 @@ pub unsafe fn fn_801117a0(out: usize, object: usize, player_index: i8, source: u
     platform::write_u32(out + 8, platform::read_u32(source + 8));
     write_f32(out + 4, vertical);
     if player_index != -1 {
-        let player = platform::call1(FUN_8005F900, player_index as u8 as u32) as usize;
+        let player = platform::call1(FUN_8005F900, player_index as i32 as u32) as usize;
         if player != 0 && platform::call2(FUN_80056CF0, player as u32, 0x4F) != 0 {
             write_f32(out + 4, read_f32(out + 4) + read_f32(R2_5CD4_NINE));
         }
@@ -1263,7 +1263,7 @@ pub unsafe fn fn_80113600(object: usize) {
             );
         }
         0 => {
-            write_f32(object + 0xAC, rail + read_f32(R2_5C94_32) + read_f32(scene + 0x40));
+            write_f32(object + 0xAC, rail + (read_f32(R2_5C94_32) + read_f32(scene + 0x40)));
             write_f32(
                 object + 0xB0,
                 floor

@@ -1366,7 +1366,7 @@ pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
             let mut limit = platform::read_f32(actor + slot + 0x758);
             let target_x = platform::read_f32(target + 0xAC);
             let candidate = target_x + platform::read_f32(crate::platform::rel(0x80C6_1C2C) + slot);
-            if limit < candidate {
+            if candidate <= limit {
                 limit = candidate;
             }
 

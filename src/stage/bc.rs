@@ -3050,6 +3050,9 @@ pub unsafe fn fn_800768d0(this: usize, from: usize, to: usize) {
     let mut point_y = crate::platform::GuestLocal::new( read_f32(from + 4));
     let mut point_x = crate::platform::GuestLocal::new( read_f32(from));
     loop {
+        // observed 0x800768F0/0x8007693C: every row restarts the x march at
+        // `from[0]`; the y cursor keeps advancing from `from[4]`.
+        *point_x = read_f32(from);
         loop {
             call_f64x2_u32x5(
                 W101_GRID_STEP,

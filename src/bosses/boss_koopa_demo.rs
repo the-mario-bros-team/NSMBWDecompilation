@@ -2195,9 +2195,9 @@ pub unsafe fn fn_8065dca0() -> u32 {
 /// medium - the two collector calls, the 12-byte stride and the `5.0` split are
 /// literal; `0x8065CB20` has no Rust body, so it is called by address with the
 /// same register ABI it receives here (three `f32` plus `owner`/`max_out`/`out`),
-/// using `call_f32x3_u32x4` with an unused trailing `r9`. The `bc 4,1` at
-/// `0x8065CA5C` branches on `total > 5`, so Ghidra's inverted `<=` rendering was
-/// not followed; the sound-`7` arm is only reachable from the `total <= 0` case.
+/// using `call_f32x3_u32x4` with an unused trailing `r9`. `fcmpo f0(5.0),f2(total)`
+/// plus `bc 4,1` makes sound 6 the fall-through (`total < 5.0`) and sound 7 the
+/// taken edge (`5.0 <= total`) behind the `out != 0` check at `0x8065CA80`.
 pub unsafe fn fn_8065c9a0(
     x: f32,
     y: f32,
@@ -2229,12 +2229,12 @@ pub unsafe fn fn_8065c9a0(
 
     let manager = platform::read_u32(0x8042_A008);
     if 5.0f32 > total as f32 {
-        // observed: `bc 4,1` at 0x8065CA84 skips when the total is positive.
-        if total <= 0 {
-            abi_call5!(0x800D_8C60, manager, 7, 1, 0, 0);
-        }
-    } else {
+        // observed: `bc 4,1` at 0x8065CA5C falls through to sound 6 when
+        // `5.0 > total`; the taken edge checks `out != 0` (r30 = r5) before
+        // playing sound 7.
         abi_call5!(0x800D_8C60, manager, 6, 1, 0, 0);
+    } else if out != 0 {
+        abi_call5!(0x800D_8C60, manager, 7, 1, 0, 0);
     }
 
     if total > 0 {

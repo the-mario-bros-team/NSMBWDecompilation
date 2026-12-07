@@ -29717,7 +29717,7 @@ unsafe fn wave102_arm_play_alarm(seconds: u32) {
 /// `0x801ACF80` of the saved context, so it is given the same pointer.
 /// `// unknown:` the meaning of the `sda(-0x4E60)`/`sda(-0x4E64)` flags, which
 /// are only ever cleared through `0x801B6A40`.
-pub unsafe fn fn_801bbbd0() {
+pub unsafe fn fn_801bbbd0(interrupted_context: u32) {
     let mut context = crate::platform::GuestLocal::new( [0u8; 0x2e0]);
 // The four VI interrupt words: bit `0x8000` is "asserted". The two field
 // bits are sampled before they are acknowledged because the export branches
@@ -29742,7 +29742,7 @@ pub unsafe fn fn_801bbbd0() {
             callback(line[0] as u32, mask[0] as u32);
         }
         call1(0x801a_cf80, context.as_mut_ptr() as u32);
-        call1(0x801a_cd40, context.as_mut_ptr() as u32);
+        call1(0x801a_cd40, interrupted_context);
         return;
     }
     let frame = read_u32(sda(-0x4e14)).wrapping_add(1);
@@ -29850,7 +29850,7 @@ pub unsafe fn fn_801bbbd0() {
     }
     wake_all(sda(-0x4e38));
     call1(0x801a_cf80, context.as_mut_ptr() as u32);
-    call1(0x801a_cd40, context.as_mut_ptr() as u32);
+        call1(0x801a_cd40, interrupted_context);
     if read_u32(sda(-0x4eb4)) == 1 && call3(0x801b_6a40, 0, 0, 0) == 1 {
         write_u32(sda(-0x4eb4), 0);
         write_u32(sda(-0x4ea4), 0);

@@ -678,7 +678,7 @@ pub unsafe fn fn_80a0bd20(this: usize) {
             crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             return;
         }
-        let mut offset = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut offset = crate::platform::GuestLocal::new( [0f32; 2]);
         if call2(W130_FN_80064740, this as u32, offset.as_mut_ptr() as u32) == 0 {
             return;
         }
@@ -1505,7 +1505,7 @@ pub unsafe fn fn_80a0adc0(this: usize) {
         let sub = this + 0x394;
         let vtable = platform::read_u32(sub) as usize;
         let query = call1(platform::read_u32(vtable + 0x28) as usize, sub as u32) as usize;
-        let mut matrix = crate::platform::GuestLocal::new( [0u8; 44]);
+        let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
         if object_has_name(query, crate::platform::rel(W98_STATE_80B6EC98), 0x14) != 0 {
             call3(
                 W98_FN_80168180,
@@ -1513,9 +1513,9 @@ pub unsafe fn fn_80a0adc0(this: usize) {
                 2,
                 matrix.as_mut_ptr() as u32,
             );
-            // observed: the export also writes 7250.0 into a stack slot that is
-            // never read again.
-            let _unused_height = read_f32(crate::platform::rel(W98_DAT_80B2AC44));
+            // observed 0x80A0AF50/0x80A0AF54: the actor height at `+0x6C` is
+            // stored into word 11 of the 48-byte matrix before it is copied out.
+            matrix[11] = read_f32(this + 0x6C);
         } else {
             call4_f64x3(
                 W98_FN_801C0BD0,
@@ -1636,15 +1636,16 @@ pub unsafe fn fn_80a0b080(this: usize) {
     platform::in_frame(crate::platform::rel(0x80A0_B2B0u32), || fn_80a0b2b0(this));
 
     if platform::read_u32(this + 0x750) != 0 && platform::read_u8(this + 0x390) == 0 {
-        let mut matrix = crate::platform::GuestLocal::new( [0u8; 44]);
+        let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
         call3(
             W98_FN_80168180,
             (this + 0x58C) as u32,
             0,
             matrix.as_mut_ptr() as u32,
         );
-        // observed: dead store of 7250.0, exactly as in the fly placement.
-        let _unused_height = read_f32(crate::platform::rel(W98_DAT_80B2AC44));
+        // observed 0x80A0B1CC/0x80A0B1D4: the actor height at `+0x6C` patches
+        // word 11 of the 48-byte matrix before the copy.
+        matrix[11] = read_f32(this + 0x6C);
         call2(W98_FN_8016A170, (this + 0x69C) as u32, matrix.as_ptr() as u32);
         call2(W98_FN_8016A150, (this + 0x69C) as u32, (this + 0xDC) as u32);
         call2(W98_FN_8016A1A0, (this + 0x69C) as u32, 0);

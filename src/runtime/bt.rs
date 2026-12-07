@@ -8665,7 +8665,7 @@ pub unsafe fn fn_802037cc(opcode: u32, len: u32, params: usize, callback: u32) -
 /// # Confidence
 /// medium - the clear-then-call order and the two-word header are literal; the
 /// payload length had to be modelled as a parameter.
-pub unsafe fn fn_802038c8(payload: usize, opcode: u16, flag: u16, len: usize) {
+pub unsafe fn fn_802038c8(payload: usize, opcode: u16, len: u16) {
     let callback = platform::read_u32(BTM_VENDOR_CMD_CB);
     platform::write_u8(BTM_VENDOR_BUSY, 0);
     platform::write_u32(BTM_VENDOR_CMD_CB, 0);
@@ -8678,7 +8678,7 @@ pub unsafe fn fn_802038c8(payload: usize, opcode: u16, flag: u16, len: usize) {
     let mut event = crate::platform::GuestLocal::new( [0u8; 4 + 0x110]);
     let base = event.as_mut_ptr() as usize;
     platform::write_u16(base, opcode);
-    platform::write_u16(base + 2, flag);
+    platform::write_u16(base + 2, len);
     platform::call3(MEMCPY, (base + 4) as u32, payload as u32, len as u32);
     platform::call1(callback as usize, base as u32);
 }
@@ -21893,7 +21893,7 @@ pub unsafe fn fn_8020b14c(opcode: u32, payload: u32, len: u32) {
     }
 
     if opcode & 0xFC00 == 0xFC00 {
-        platform::call3(0x8020_38C8, payload, opcode, 1);
+        platform::call3(0x8020_38C8, payload, opcode, len);
     }
 }
 
@@ -21960,7 +21960,7 @@ pub unsafe fn fn_8020b2a4(event: u32, len: u32) {
         }
     }
 
-    fn_8020b14c(opcode, event + 3, len.wrapping_sub(3));
+    fn_8020b14c(opcode, event + 3, len.wrapping_sub(3) & 0xFFFF);
     platform::in_frame(0x8020_AC78, || fn_8020ac78(0));
 }
 
