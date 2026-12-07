@@ -38,14 +38,15 @@ mod from_stage {
 /// A non-null `this` must be a live object of the `0x80310A78` class.
 ///
 /// # Confidence
-/// medium - Ghidra prints the delete call with one argument; the `size` word is
-/// forwarded because `r4` still holds it.
+/// medium - Ghidra prints the delete call with one argument; the listing shows
+/// `r4` is overwritten with the vtable and then clobbered by `0x801693A0`, so
+/// only `this` is passed.
 pub unsafe fn stage_aux_object_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
         write_u32(this, AUX_OBJECT_VTABLE as u32);
         platform::call1(AUX_BASE_DESTROY, this as u32);
         if size > 0 {
-            platform::call2(DELETE_ONE, this as u32, size as u32);
+            platform::call1(DELETE_ONE, this as u32);
         }
     }
     this

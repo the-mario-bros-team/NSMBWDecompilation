@@ -697,6 +697,7 @@ unsafe fn a292_place_part(
     model: usize,
     cosine: f32,
     sine: f32,
+    offset: f32,
     angle: u16,
 ) -> u32 {
     let x = a292_read_f32(owner + 0xAC);
@@ -704,8 +705,8 @@ unsafe fn a292_place_part(
     let z = a292_read_f32(owner + 0xB4);
 
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    position[0] = x + x * cosine;
-    position[1] = y + x * sine;
+    position[0] = x + offset * cosine;
+    position[1] = y + offset * sine;
     position[2] = z;
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
@@ -819,9 +820,10 @@ pub unsafe fn fn_80041ec0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the control flow, offsets and callees are literal. The original
-/// also computes `f29 = 16*x + [+0x554]` and `f28 = 0.5*x` and decrements
-/// `f29` by 16 per part, but both values are overwritten before any use; they
-/// are omitted here and recorded as dead arithmetic.
+/// computes `f29 = 16*kind - [+0x554]` and `f28 = 0.5 * (16*kind)`; every
+/// placement uses `f29 - f28` as its radial offset, the part chain starts with
+/// `f29 - 8.0` and steps `f29` down by 16 per part (0x80041FD8/0x80041FE0/
+/// 0x80041FE4/0x80041FE8, 0x800420BC, 0x80042178).
 pub unsafe fn fn_80041f00(actor: usize) -> u32 {
     let phase = platform::read_u16(actor + 0x104).wrapping_add(0x4000);
     let argument = phase as f32 * a292_read_f32(A292_F32_ANGLE_SCALE_8042B770);
@@ -830,21 +832,39 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
 
     let kind = (platform::read_u32(actor + OFF_PARAMS) >> 16) & 0xFF;
 
+    // observed 0x80041FA4..0x80041FE8 and 0x800420BC: the radial offset of each
+    // placement is `16*kind` minus the `+0x554` value, minus half of `16*kind`
+    // (`[0x8042B774] = 0.5f`); the part chain starts 8.0 lower and steps by 16.
+    let scaled = 16.0f32 * kind as f32;
+    let half_scaled = 0.5f32 * scaled;
+    let radius = a292_read_f32(actor + 0x554);
+    let mut radial = scaled - radius;
+
     a292_place_part(
         actor,
         actor + 0x3B4,
         cosine,
         sine,
+        radial - half_scaled,
         platform::read_u16(actor + 0x54C),
     );
 
     let run_chain = kind > 1 || platform::read_u32(actor + 0x558) == 1;
     if run_chain {
+        radial -= 8.0;
         let count = kind as i32 - 2;
         let mut index = 0i32;
         let mut part = actor + 0x3C0;
         while index < count {
-            a292_place_part(actor, part, cosine, sine, platform::read_u16(actor + 0x104));
+            a292_place_part(
+                actor,
+                part,
+                cosine,
+                sine,
+                radial - half_scaled,
+                platform::read_u16(actor + 0x104),
+            );
+            radial -= 16.0;
             part += 0x0C;
             index += 1;
         }
@@ -855,6 +875,7 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
         actor + 0x540,
         cosine,
         sine,
+        radius - half_scaled,
         platform::read_u16(actor + 0x54E),
     );
 

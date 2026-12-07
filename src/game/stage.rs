@@ -6041,12 +6041,16 @@ pub unsafe fn bg_scene_edge_snap(
     }
     if read_u32(area + 0xC8) == 1 {
         // observed: `lfs 0x58(r3)` / `lfs 0x5C(r3)`; Ghidra prints the pair as
-        // `(float)piVar10[...]` because of the surrounding psq_l code.
+        // `(float)piVar10[...]` because of the surrounding psq_l code. The
+        // four-word block also carries `lfs 0x90(r3)` (`0x80080960`,
+        // `stfs 0xCC(r1)`), which `0x802394E0`'s callee `0x80239380` reads as
+        // `lfs 0xC(r4)`.
         let mut anchor = crate::platform::GuestLocal::new( [0f32;
- 3]);
+ 4]);
         anchor[0] = read_f32(area + 0x58);
         anchor[1] = read_f32(area + 0x5C);
         anchor[2] = read_f32(point + 8);
+        anchor[3] = read_f32(area + 0x90);
         let saved = [anchor[0], anchor[1]];
         let mut t = crate::platform::GuestLocal::<f32>::new( 0.0f32);
         let mut extra = crate::platform::GuestLocal::<f32>::new( 0.0f32);
@@ -6105,7 +6109,17 @@ pub unsafe fn bg_scene_edge_snap(
     while edge < 4 {
         if mode == 0 || selected == edge || opposite == edge {
             let next = ((edge + 1) & 3) as usize;
-            let current = crate::platform::GuestLocal::new( corners[edge as usize]);
+            // observed: the block passed to `0x802390D0` in `r4` is six floats --
+            // both endpoints of the edge: the callee reads `psq_l 0xC(r4)` and
+            // `psq_l 0x14(r4)` as the following corner.
+            let current = crate::platform::GuestLocal::new([
+                corners[edge as usize][0],
+                corners[edge as usize][1],
+                corners[edge as usize][2],
+                corners[next][0],
+                corners[next][1],
+                corners[next][2],
+            ]);
             let following = corners[next];
             let mut distance = crate::platform::GuestLocal::<f32>::new( 0.0f32);
             let value = call3_ptr_f64(

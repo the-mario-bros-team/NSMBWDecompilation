@@ -8540,21 +8540,23 @@ pub(crate) unsafe fn course_ramp_mean(kind: u32, table: usize, stride: usize, va
 // (0x8064F0A0..0x8079A040 and 0x8074A330..0x8074F3C0)
 // ---------------------------------------------------------------------------
 
-/// Calls a target with four `f64` and five `u32` arguments.
+/// Calls a target with five `f64` and five `u32` arguments.
 ///
 /// # Original
 /// Host-side ABI wrapper; models `0x800DB180` as `0x806D29C0` calls it: the
-/// four floats arrive in `f1..f4` (`lfs` at `0x806D2A64`/`0x806D2A68`, `lfd`
-/// plus `fneg`/`fsub` at `0x806D2A74..0x806D2A84`) and the five words in
+/// five floats arrive in `f1..f5` (`lfs` at `0x806D2A64`/`0x806D2A68`, `lfd`
+/// plus `fneg`/`fsub`/`frsp` at `0x806D2A74..0x806D2A84` set `f5` first and
+/// `f4 = -f5`) and the five words in
 /// `r3..r7` (`addi r3,r29,0x3D0`, `mr r4,r29`, `li r5,0`, `li r6,1`,
 /// `li r7,0`). Ghidra prints the call as four doubles plus five words; it does
-/// not include the callee.
+/// not include the callee, whose `+0x5C` store at `0x800DB19C` proves the fifth
+/// float.
 ///
 /// # Safety
 /// `addr` must point to a function with this ABI.
 ///
 /// # Confidence
-/// medium - the four-plus-five split is read from the register loads at the
+/// medium - the five-plus-five split is read from the register loads at the
 /// call site, but the callee prototype itself is unexported.
 #[inline]
 pub(crate) unsafe fn call_f64x4_u32x5(
@@ -8563,14 +8565,15 @@ pub(crate) unsafe fn call_f64x4_u32x5(
     b: f64,
     c: f64,
     d: f64,
+    e2: f64,
     e: u32,
     f: u32,
     g: u32,
     h: u32,
     i: u32,
 ) -> u32 {
-    let function = crate::platform::guest_fn!(addr, fn(f64, f64, f64, f64, u32, u32, u32, u32, u32) -> u32);
-    function(a, b, c, d, e, f, g, h, i)
+    let function = crate::platform::guest_fn!(addr, fn(f64, f64, f64, f64, f64, u32, u32, u32, u32, u32) -> u32);
+    function(a, b, c, d, e2, e, f, g, h, i)
 }
 
 /// Binds the player's animation into one of the two dummy-block handles.
@@ -14839,7 +14842,7 @@ pub unsafe fn fn_807bef60(this: usize) {
         let frame = platform::read_u32(holder) as usize;
         let e = platform::read_u16(frame + 6) as f32;
         let n = (a * (d / c)) as i32;
-        let n4 = (n >> 2) as f32 * platform::read_f32(crate::platform::rel(0x807D_0AF4)); // 4.0
+        let n4 = (n / 4) as f32 * platform::read_f32(crate::platform::rel(0x807D_0AF4)); // 4.0
         let f = platform::read_f32(crate::platform::rel(0x807D_0AC0)) * (e - n4); // 0.5
         call_f32x4_u32x2(
             0x802D_1210,

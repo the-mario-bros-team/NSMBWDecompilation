@@ -6070,8 +6070,11 @@ pub unsafe fn anm_frame_ratio(this: usize, frame: i32) -> f64 {
     if object == 0 {
         return platform::read_f32(SDA2_ZERO_RATIO) as f64;
     }
-    let ratio = (((frame.wrapping_add(1) as u32) as f64)
-        / (platform::read_u32(object + 4) as f64)) as f32;
+    // observed 0x8023D298/0x8023D2A0: the original converts both words to
+    // `f64`, subtracts the 2^52 bias, then divides with `fdivs` - the ratio is
+    // a single-precision quotient, not an `f64` division narrowed afterwards.
+    let ratio = (frame.wrapping_add(1) as u32 as f32)
+        / (platform::read_u32(object + 4) as f32);
     match platform::read_i32(object + 8) {
         0 => ratio as f64,
         1 => {
@@ -9644,9 +9647,12 @@ pub unsafe fn fn_80233290(x: u32, y: u32, width: i32, height: i32) {
     let mut pixel = base + (left as usize) * 2 + stride * (top as usize) * 2;
     let rows = bottom.wrapping_sub(top);
     let mut row = 0u32;
-    while row < rows {
+    // observed 0x80233414 `cmp r11,r6` / `blt`: both loop bounds are signed,
+    // and 0x80233368 (`cmpi cr1,5,span,0` / `bc 4,5`) skips the row fill for a
+    // non-positive span. `wrapping_sub` above can produce a negative pair.
+    while (row as i32) < (rows as i32) {
         let mut column = 0u32;
-        while column < span {
+        while (column as i32) < (span as i32) {
             platform::write_u16(pixel, 0x1080);
             pixel += 2;
             column += 1;
@@ -10065,7 +10071,10 @@ pub unsafe fn fn_80234120(record: usize, text: usize) {
     let columns = platform::read_u16(record + 0x04) as usize;
     let row_stride = columns + 1;
     let mut src = text;
-    let mut pen = grid_row_start(record, row_stride);
+    // observed 0x80234164-0x80234174: the initial pen is
+    // `base + row_stride * bottom + cursor`, not just the row start.
+    let mut pen = grid_row_start(record, row_stride)
+        + platform::read_u16(record + 0x0E) as usize;
 
     loop {
         if platform::read_u8(src) == 0
@@ -10107,7 +10116,10 @@ pub unsafe fn fn_80234120(record: usize, text: usize) {
                     }
                 }
             } else {
-                let mut width = if c >= 0x80 { 2usize } else { 1 };
+                // observed 0x802342A0-0x802342B8: the `c | 0x7E` /
+                // `c - 0x81` fold yields width 2 only for `c > 0x80`; `0x80`
+                // itself is a one-byte character.
+                let mut width = if c > 0x80 { 2usize } else { 1 };
                 let cursor = platform::read_u16(record + 0x0E) as usize;
                 if columns < cursor + width {
                     width = 0;
@@ -11380,9 +11392,12 @@ unsafe fn queue_record_publish(
         mode,
     ) as usize;
     if block != 0 {
-        platform::write_u32(block + QUEUE_RECORD_OWNER, owner as u32);
-        platform::write_u32(block + QUEUE_RECORD_TAG, tag);
-        platform::write_u32(block + QUEUE_RECORD_FLAG, flag);
+        // observed 0x80236488-0x8023649C: the header is `{r4, r5, r6, r8}` -
+        // the callee's tag at +0x00, flag at +0x04, direction/refcount at
+        // +0x08 and length at +0x0C. `owner` (r3) is only the list base.
+        platform::write_u32(block + QUEUE_RECORD_OWNER, tag);
+        platform::write_u32(block + QUEUE_RECORD_TAG, flag);
+        platform::write_u32(block + QUEUE_RECORD_FLAG, direction as u32);
         platform::write_u32(block + QUEUE_RECORD_LENGTH, len);
         platform::call3(
             MEMCPY,
@@ -11551,16 +11566,24 @@ pub unsafe fn fn_802308d0(stream: usize) -> f64 {
 /// medium - the copy, the call, the copy-back and the dispose are literal; the
 /// roles of `+0x2C`/`+0x30` as the advanced cursor are `// inferred:` from the
 /// caller `0x80237610`, which stores the queued pen position there first.
-pub unsafe fn fn_80231870(stream: usize, text: usize, len: u32) {
+pub unsafe fn fn_80231870(stream: usize, text: usize, len: u32) -> f32 {
     let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
         platform::write_u8(base + offset, platform::read_u8(stream + offset));
     }
-    platform::call4(SCRIPT_EXECUTE, base as u32, text as u32, len, 0);
+    // observed 0x80231974/0x80231990: the executor's `f1` result is kept in
+    // `f31` and returned after the snapshot is disposed.
+    let result = crate::platform::guest_fn!(SCRIPT_EXECUTE, fn(u32, u32, u32, u32) -> f32)(
+        base as u32,
+        text as u32,
+        len,
+        0,
+    );
     platform::write_u32(stream + 0x2C, platform::read_u32(base + 0x2C));
     platform::write_u32(stream + 0x30, platform::read_u32(base + 0x30));
     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
+    result
 }
 
 /// Formats one console-script line and runs it.
@@ -11765,8 +11788,10 @@ pub unsafe fn fn_80233a70(mode: usize) -> u32 {
             mode = selected;
         }
         let arena = call0_word(ARENA_CURSOR);
+        // observed 0x80233B98-0x80233B9C: `addi r4,15` then
+        // `rlwinm r4,r4,0,16,27` - the width is masked with 0x0000FFF0.
         let aligned_width =
-            (platform::read_u16(mode + 4) as u32).wrapping_add(0xF) & 0xFFFF_FFF0;
+            (platform::read_u16(mode + 4) as u32).wrapping_add(0xF) & 0xFFF0;
         let bytes = aligned_width
             .wrapping_mul(platform::read_u16(mode + 8) as u32)
             .wrapping_mul(0xFFFF_FFFE);
@@ -11846,7 +11871,7 @@ pub unsafe fn fn_80233d10(
     field_20: u16,
     field_08: u16,
     field_0a: u16,
-) {
+) -> u32 {
     if platform::read_u8(CONSOLE_MUTEX_READY) == 0 {
         platform::call1(MUTEX_INIT_ONE, CONSOLE_MUTEX as u32);
         platform::write_u8(CONSOLE_MUTEX_READY, 1);
@@ -11917,6 +11942,8 @@ pub unsafe fn fn_80233d10(
         platform::write_u32(previous + 0x28, record as u32);
     }
     platform::call1(MUTEX_UNLOCK, CONSOLE_MUTEX as u32);
+    // observed 0x80233EA8: the record is returned in `r3`.
+    record as u32
 }
 
 /// `0x803DA89C` - saved back-chain frame pointer of the exception dump.
@@ -13233,7 +13260,10 @@ pub unsafe fn fn_802380d0(dst: usize, src: usize, gqr: u32) {
         let base = record * 0x10;
         lanes[record * 3] = psq_load(src + base, gqr);
         lanes[record * 3 + 1] = psq_load(src + base + 4, gqr);
-        lanes[record * 3 + 2] = psq_load(src + base + 8, gqr);
+        // observed 0x802380ec-0x802380f4: the pair at `+0x08` is stored with
+        // `W=1` (0x802380ec `f0238008`), so the lane written is the pair's
+        // second element at `+0x0C`, not `+0x08`.
+        lanes[record * 3 + 2] = psq_load(src + base + 12, gqr);
     }
     for (index, value) in lanes.iter().enumerate() {
         psq_store(dst + index * 4, *value, gqr);
@@ -14948,7 +14978,9 @@ pub unsafe fn fn_802394e0(
             if t < zero as f64 || length < t {
                 result = 0;
             } else if out_near != 0 {
-                platform::write_f32(out_near, (t / length) as f32);
+                // observed 0x80239608 `fdivs`: the fraction is a single
+                // division, not an `f64` one narrowed afterwards.
+                platform::write_f32(out_near, (t as f32) / (length as f32));
             }
         } else {
             let first = *near as f64;
@@ -14958,7 +14990,7 @@ pub unsafe fn fn_802394e0(
                     result = 0;
                 } else {
                     if out_near != 0 {
-                        platform::write_f32(out_near, (second / length) as f32);
+                        platform::write_f32(out_near, (second as f32) / (length as f32));
                     }
                     result = 1;
                 }
@@ -14967,17 +14999,19 @@ pub unsafe fn fn_802394e0(
                     result = 0;
                 } else {
                     if out_near != 0 {
-                        platform::write_f32(out_near, (first / length) as f32);
+                        platform::write_f32(out_near, (first as f32) / (length as f32));
                     }
                     result = 1;
                 }
             } else {
-                let inv = platform::read_f32(SDA2_MATH_RECIP) as f64 / length;
+                // observed 0x80239640-0x80239664: `1.0 / length` (fdivs) and
+                // both `fmuls` products stay single.
+                let inv = platform::read_f32(SDA2_MATH_RECIP) / (length as f32);
                 if out_near != 0 {
-                    platform::write_f32(out_near, (first * inv) as f32);
+                    platform::write_f32(out_near, first as f32 * inv);
                 }
                 if out_far != 0 {
-                    platform::write_f32(out_far, (*far as f64 * inv) as f32);
+                    platform::write_f32(out_far, *far * inv);
                 }
             }
         }
@@ -16039,7 +16073,8 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
         // observed: r3 = source (`lwz r3,0x48(r22)`) at the `bctrl`.
         platform::call1(platform::read_u32(slot + 0x34) as usize, source as u32)
     };
-    let extent = platform::read_f32(stream + 0x54) + (first as f32) * platform::read_f32(stream + 0x28);
+    // observed: `xoris r3,0x8000` at 0x80231DC8 - the slot result is signed.
+    let extent = platform::read_f32(stream + 0x54) + (first as i32 as f32) * platform::read_f32(stream + 0x28);
     platform::write_f32(rect + 4, if extent < 0.0 { extent } else { 0.0 });
 
     // observed: the export calls the same slot a second time for the far edge.
@@ -16050,7 +16085,7 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
         // observed: r3 = source (`lwz r3,0x48(r22)`) at the `bctrl`.
         platform::call1(platform::read_u32(slot + 0x34) as usize, source as u32)
     };
-    let extent = platform::read_f32(stream + 0x54) + (second as f32) * platform::read_f32(stream + 0x28);
+    let extent = platform::read_f32(stream + 0x54) + (second as i32 as f32) * platform::read_f32(stream + 0x28);
     platform::write_f32(rect + 12, if 0.0 < extent { extent } else { 0.0 });
 
     platform::write_u32(iterator_ptr, start);
@@ -16059,6 +16094,10 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
     let mut printable = 0_i32;
     let mut line_start = 0_u32;
     let mut result = 0_u32;
+    // observed: the layout cursor block is five words - stream, cursor, two
+    // floats the layout method may rewrite, and the "previous was printable"
+    // flag. Only word 0 is written once (0x80231D5C).
+    let mut block = crate::platform::GuestLocal::new([stream as u32, start, 0_u32, 0_u32, 0_u32]);
 
     loop {
         if start.wrapping_add((count as u32).wrapping_mul(2)) < platform::read_u32(iterator_ptr) {
@@ -16068,7 +16107,10 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
 
         let mut restart = false;
         if ch < 0x20 {
-            let saved_cursor = platform::read_u32(iterator_ptr);
+            // observed: word 1 is the cursor (`stw r3,0xD0` at 0x80231EE8) and
+            // word 4 the flag (`stw r0,0xDC` at 0x80231EEC).
+            block[1] = platform::read_u32(iterator_ptr);
+            block[4] = if printable == 0 { 1 } else { 0 };
             platform::write_f32(stream + TEXT_STREAM_PEN_X, pen as f32);
             if tall && ch != 10 && line_start != 0 {
                 let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
@@ -16076,10 +16118,11 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
                 for offset in 0..0x64 {
                     platform::write_u8(base + offset, platform::read_u8(stream + offset));
                 }
-                // unknown: the two words of the cursor block; the export passes
-                // the copy pointer and the "previous was printable" flag.
-                let mut block = crate::platform::GuestLocal::new( [base as u32, if printable == 0 { 1 } else { 0 }]);
-                let block_ptr = block.as_mut_ptr() as usize;
+                // observed: the probe block is a five-word copy of the layout
+                // cursor block with the snapshot in word 0
+                // (0x80231F0C..0x80232024).
+                let mut probe_block = crate::platform::GuestLocal::new( [base as u32, block[1], block[2], block[3], block[4]]);
+                let probe_block_ptr = probe_block.as_mut_ptr() as usize;
                 let mut probe = crate::platform::GuestLocal::new( [zero as f32; 4]);
                 let probe_ptr = probe.as_mut_ptr() as usize;
                 let slot = platform::read_u32(layout) as usize;
@@ -16089,10 +16132,13 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
                     layout as u32,
                     probe_ptr as u32,
                     ch,
-                    block_ptr as u32,
+                    probe_block_ptr as u32,
                 );
                 let advance = (probe[2] - probe[0]) as f64;
-                let pen_after = platform::read_f32(base + TEXT_STREAM_PEN_X) as f64;
+                // observed: the offset subtracted is the block's second float
+                // (`lfs f1,0xD4(r1)` / `fsubs` at 0x80232050/0x80232058).
+                let pen_after = (platform::read_f32(base + TEXT_STREAM_PEN_X)
+                    - f32::from_bits(block[2])) as f64;
                 if !(advance <= zero) && !(pen_after <= platform::read_f32(stream + 0x4C) as f64) {
                     result = 1;
                     ch = 10;
@@ -16105,10 +16151,8 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
             }
 
             if !restart {
-                // unknown: as above; the export passes the stream pointer and
-                // the "previous was printable" flag, the same pair it hands the
-                // probe path with the snapshot pointer in the first word.
-                let mut block = crate::platform::GuestLocal::new( [stream as u32, if printable == 0 { 1 } else { 0 }]);
+                // observed: the same five-word block, still holding the stream
+                // in word 0 (0x80232098 `addi r6,r1,0xCC`).
                 let block_ptr = block.as_mut_ptr() as usize;
                 let mut glyph = crate::platform::GuestLocal::new( [pen as f32, zero as f32, zero as f32, zero as f32]);
                 let glyph_ptr = glyph.as_mut_ptr() as usize;
@@ -16121,7 +16165,7 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
                     ch,
                     block_ptr as u32,
                 );
-                platform::write_u32(iterator_ptr, saved_cursor);
+                platform::write_u32(iterator_ptr, block[1]);
 
                 let left = platform::read_f32(rect) as f64;
                 let left = if (glyph[0] as f64) < left { glyph[0] as f64 } else { left };
@@ -16165,29 +16209,33 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
             continue;
         }
 
+        // observed: `fadds`/`fmuls` round every step (`f27` at 0x80232180,
+        // 0x80232194, 0x802321D0).
         let mut advance = if printable != 0 {
-            platform::read_f32(stream + 0x50) as f64
+            platform::read_f32(stream + 0x50)
         } else {
-            zero
+            zero as f32
         };
         if platform::read_u8(stream + 0x43) == 0 {
-            let scale = platform::read_f32(stream + 0x24) as f64;
+            let scale = platform::read_f32(stream + 0x24);
             let slot = platform::read_u32(source) as usize;
             let method = platform::read_u32(slot + 0x48) as usize;
+            // observed: `xoris r0,r3,0x8000` at 0x802321B8 - signed.
             let steps = platform::call2(method, source as u32, ch);
-            advance += ((steps as f32 as f64 * scale) as f32) as f64;
+            advance += (steps as i32 as f32) * scale;
         } else {
-            advance += platform::read_f32(stream + 0x44) as f64;
+            advance += platform::read_f32(stream + 0x44);
         }
 
-        if tall && line_start != 0 && (platform::read_f32(stream + 0x4C) as f64) < pen + advance {
+        let projected = (pen as f32) + advance;
+        if tall && line_start != 0 && platform::read_f32(stream + 0x4C) < projected {
             result = 1;
             ch = 10;
             platform::write_u32(iterator_ptr, line_start);
             continue;
         }
 
-        pen = ((pen + advance) as f32) as f64;
+        pen = projected as f64;
         let left = platform::read_f32(rect) as f64;
         let left = if left < pen { left } else { pen };
         platform::write_f32(rect, left as f32);
@@ -16290,16 +16338,23 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
     let mut line_start = text as u32;
     let mut last_finish = text as u32;
     let mut printable = 0_i32;
-    // unknown: the layout cursor block; the export keeps it in its `u64`
-    // scratch with the stream pointer in the low word and the cursor in the
-    // high word.
-    let mut block = crate::platform::GuestLocal::new( [stream as u32, text as u32]);
+    // observed: the layout cursor block is five words - stream, cursor,
+    // anchor X (0x74), anchor Y (0x78) and the "previous was printable" flag
+    // (0x7C). See 0x802324C0..0x802324CC, 0x80232520 and 0x80232524.
+    let mut block = crate::platform::GuestLocal::new([
+        stream as u32,
+        text as u32,
+        (*anchor_x).to_bits(),
+        (*anchor_y).to_bits(),
+        0_u32,
+    ]);
 
     loop {
-        block[0] = stream as u32;
         let index = (platform::read_u32(iterator_ptr).wrapping_sub(text as u32) as i32) / 2;
         if length < index {
-            let advance = platform::read_f32(stream + TEXT_STREAM_PEN_X) as f64 - *anchor_x as f64;
+            // observed: 0x80232B30 `lfs r0,0x74(r1)` - the block's anchor X.
+            let advance = (platform::read_f32(stream + TEXT_STREAM_PEN_X)
+                - f32::from_bits(block[2])) as f64;
             if extent < advance {
                 extent = advance;
             }
@@ -16307,15 +16362,15 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
             if anchor == 0x100 || anchor == 0x200 {
                 platform::write_f32(stream + TEXT_STREAM_PEN_Y, pen_y_before as f32);
             } else if mode == 0 {
-                let shifted = platform::read_f32(stream + TEXT_STREAM_PEN_Y) as f64 + y_shift;
-                platform::write_f32(stream + TEXT_STREAM_PEN_Y, shifted as f32);
+                let shifted = platform::read_f32(stream + TEXT_STREAM_PEN_Y) + y_shift as f32;
+                platform::write_f32(stream + TEXT_STREAM_PEN_Y, shifted);
             } else if anchor == 0 {
                 pen_y_before = platform::read_f32(stream + TEXT_STREAM_PEN_Y) as f64;
                 let height_of = crate::platform::guest_fn!(TEXT_RUN_HEIGHT, fn(u32) -> f32);
                 y_shift = height_of(stream as u32) as f64;
                 platform::write_f32(
                     stream + TEXT_STREAM_PEN_Y,
-                    (pen_y_before - y_shift) as f32,
+                    (pen_y_before as f32) - (y_shift as f32),
                 );
             }
             return extent as f32;
@@ -16324,6 +16379,7 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
         if ch < 0x20 {
             let has_previous = if printable == 0 { 1 } else { 0 };
             block[1] = platform::read_u32(iterator_ptr);
+            block[4] = has_previous;
             if tall && ch != 10 && line_start != last_finish {
                 let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
                 let base = snapshot.as_mut_ptr() as usize;
@@ -16332,7 +16388,15 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
                 }
                 let mut probe = crate::platform::GuestLocal::new( [zero as f32; 4]);
                 let probe_ptr = probe.as_mut_ptr() as usize;
-                let mut probe_block = crate::platform::GuestLocal::new( [base as u32, has_previous]);
+                // observed: five-word copy of the layout block with the snapshot
+                // in word 0 (0x80232550..0x80232560, 0x8023264C).
+                let mut probe_block = crate::platform::GuestLocal::new( [
+                    base as u32,
+                    block[1],
+                    block[2],
+                    block[3],
+                    block[4],
+                ]);
                 let probe_block_ptr = probe_block.as_mut_ptr() as usize;
                 let slot = platform::read_u32(layout) as usize;
                 let method = platform::read_u32(slot + 0x10) as usize;
@@ -16344,14 +16408,14 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
                     probe_block_ptr as u32,
                 );
                 let width = (probe[2] - probe[0]) as f64;
-                let advance =
-                    platform::read_f32(base + TEXT_STREAM_PEN_X) as f64 - *anchor_x as f64;
+                // observed: 0x80232678 `lfs r1,0x74(r1)` - block anchor X.
+                let advance = (platform::read_f32(base + TEXT_STREAM_PEN_X)
+                    - f32::from_bits(block[2])) as f64;
                 let overflow = (platform::read_f32(stream + 0x4C) as f64) < advance;
                 platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
                 if !(width <= zero) && overflow {
                     ch = 10;
                     platform::write_u32(iterator_ptr, line_start);
-                    block[1] = line_start;
                     continue;
                 }
             }
@@ -16383,9 +16447,10 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
                     let measured = (rect[2] - rect[0]) as f64;
                     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
                     let delta = (((extent - measured) as f32) as f64 * centre) as f32;
+                    // observed: 0x80232818 `lfs r0,0x74(r1)` - block anchor X.
                     platform::write_f32(
                         stream + TEXT_STREAM_PEN_X,
-                        *anchor_x + delta,
+                        f32::from_bits(block[2]) + delta,
                     );
                 } else if mode_word & 3 == 2 {
                     let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
@@ -16406,15 +16471,16 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
                     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
                     platform::write_f32(
                         stream + TEXT_STREAM_PEN_X,
-                        *anchor_x + (extent - measured) as f32,
+                        f32::from_bits(block[2]) + (extent - measured) as f32,
                     );
                 } else {
-                    let advance =
-                        platform::read_f32(stream + TEXT_STREAM_PEN_X) as f64 - *anchor_x as f64;
+                    // observed: 0x8023297C `lfs r0,0x74(r1)` - block anchor X.
+                    let advance = (platform::read_f32(stream + TEXT_STREAM_PEN_X)
+                        - f32::from_bits(block[2])) as f64;
                     if extent < advance {
                         extent = advance;
                     }
-                    platform::write_f32(stream + TEXT_STREAM_PEN_X, *anchor_x);
+                    platform::write_f32(stream + TEXT_STREAM_PEN_X, f32::from_bits(block[2]));
                 }
                 if tall {
                     last_finish = platform::read_u32(iterator_ptr);
@@ -16425,8 +16491,9 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
             } else if kind == 2 {
                 printable = 1;
             } else if kind == 4 {
-                let advance =
-                    platform::read_f32(stream + TEXT_STREAM_PEN_X) as f64 - *anchor_x as f64;
+                // observed: 0x80232B30 `lfs r0,0x74(r1)` - block anchor X.
+                let advance = (platform::read_f32(stream + TEXT_STREAM_PEN_X)
+                    - f32::from_bits(block[2])) as f64;
                 if extent < advance {
                     extent = advance;
                 }
@@ -16434,15 +16501,15 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
                 if anchor == 0x100 || anchor == 0x200 {
                     platform::write_f32(stream + TEXT_STREAM_PEN_Y, pen_y_before as f32);
                 } else if mode == 0 {
-                    let shifted = platform::read_f32(stream + TEXT_STREAM_PEN_Y) as f64 + y_shift;
-                    platform::write_f32(stream + TEXT_STREAM_PEN_Y, shifted as f32);
+                    let shifted = platform::read_f32(stream + TEXT_STREAM_PEN_Y) + y_shift as f32;
+                    platform::write_f32(stream + TEXT_STREAM_PEN_Y, shifted);
                 } else if anchor == 0 {
                     pen_y_before = platform::read_f32(stream + TEXT_STREAM_PEN_Y) as f64;
                     let height_of = crate::platform::guest_fn!(TEXT_RUN_HEIGHT, fn(u32) -> f32);
                     y_shift = height_of(stream as u32) as f64;
                     platform::write_f32(
                         stream + TEXT_STREAM_PEN_Y,
-                        (pen_y_before - y_shift) as f32,
+                        (pen_y_before as f32) - (y_shift as f32),
                     );
                 }
                 return extent as f32;
@@ -16458,29 +16525,30 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
 
         // Printable character: the page advance is only probed when the run
         // started a fresh line.
-        let saved_pen_y = platform::read_f32(stream + TEXT_STREAM_PEN_Y) as f64;
+        let saved_pen_y = platform::read_f32(stream + TEXT_STREAM_PEN_Y);
         if tall && line_start != last_finish {
-            let pen_x = platform::read_f32(stream + TEXT_STREAM_PEN_X) as f64;
+            let pen_x = platform::read_f32(stream + TEXT_STREAM_PEN_X);
             let step = if printable == 0 {
-                0.0_f64
+                0.0_f32
             } else {
-                platform::read_f32(stream + 0x50) as f64
+                platform::read_f32(stream + 0x50)
             };
             let advance = if platform::read_u8(stream + 0x43) == 0 {
-                let scale = platform::read_f32(stream + 0x24) as f64;
+                let scale = platform::read_f32(stream + 0x24);
                 let slot = platform::read_u32(source) as usize;
                 let method = platform::read_u32(slot + 0x48) as usize;
+                // observed: `xoris r0,r3,0x8000` at 0x80232A44 - signed.
                 let steps = platform::call2(method, source as u32, ch);
-                ((steps as f32 as f64 * scale) as f32) as f64
+                (steps as i32 as f32) * scale
             } else {
-                platform::read_f32(stream + 0x44) as f64
+                platform::read_f32(stream + 0x44)
             };
-            let projected = (advance as f32)
-                + ((step + ((pen_x - *anchor_x as f64) as f32) as f64) as f32);
+            // observed: 0x80232A5C `lfs r1,0x14(r1)` (the anchor scratch), then
+            // `fsubs` and two `fadds` at 0x80232A64..0x80232A6C.
+            let projected = advance + (step + (pen_x - *anchor_x));
             if !(projected <= platform::read_f32(stream + 0x4C)) {
                 ch = 10;
                 platform::write_u32(iterator_ptr, line_start);
-                block[1] = line_start;
                 continue;
             }
         }
@@ -16494,16 +16562,17 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
         }
         printable = 1;
 
-        let scale = platform::read_f32(stream + 0x28) as f64;
+        let scale = platform::read_f32(stream + 0x28);
         let slot = platform::read_u32(source) as usize;
         let method = platform::read_u32(slot + 0x1C) as usize;
         // observed: r3 = source (`lwz r3,0x48(r21)`) at the `bctrl`.
         let steps = platform::call1(method, source as u32) as i32;
-        let shift = ((-(steps as f64)) as f32 as f64 * scale) as f32;
+        // observed: `neg r0,r3` then `xoris r0,r0,0x8000` at 0x80232AB8/0x80232AC0.
+        let shift = (steps.wrapping_neg() as f32) * scale;
         let pen_y = platform::read_f32(stream + TEXT_STREAM_PEN_Y);
         platform::write_f32(stream + TEXT_STREAM_PEN_Y, pen_y + shift);
         platform::call2(TEXT_RUN_SCROLL, stream as u32, ch);
-        platform::write_f32(stream + TEXT_STREAM_PEN_Y, saved_pen_y as f32);
+        platform::write_f32(stream + TEXT_STREAM_PEN_Y, saved_pen_y);
 
         if tall {
             line_start = platform::read_u32(iterator_ptr);

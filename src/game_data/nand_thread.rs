@@ -705,8 +705,8 @@ pub unsafe fn save_build_banner_buffer(_task: usize, scratch: usize) -> u32 {
         0x1200, // icon payload size
     );
 
-    let flags = platform::read_u32(G_BANNER_HEADER_FLAGS);
-    platform::write_u32(G_BANNER_HEADER_FLAGS, (flags & 0xFFF0) | 2); // format field 2
+    let flags = platform::read_u16(G_BANNER_HEADER_FLAGS);
+    platform::write_u16(G_BANNER_HEADER_FLAGS, (flags & 0xFFF0) | 2); // format field 2
 
     let encoded = platform::call3(
         0x801D_8AE0,

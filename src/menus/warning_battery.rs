@@ -162,7 +162,7 @@ pub unsafe fn fn_80015f90(this: usize, flag: i32) -> usize {
 
         // observed: `this != -0x1A0` and `this + 0x1B8 != 0` guards. The first
         // is a Ghidra artifact of pointer arithmetic; both are preserved.
-        if p32(this) != 0xFFFF_FF60 && this.wrapping_add(0x1B8) != 0 {
+        if p32(this) != 0xFFFF_FE60 && this.wrapping_add(0x1B8) != 0 {
             platform::call2(FN_8015F9F0, p32(this + 0x1B8), 0);
         }
 

@@ -16052,7 +16052,7 @@ pub unsafe fn fn_80165c30(
     let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F8588);
     let mut cursor = platform::read_u32(this + 0x28) as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let element = platform::call2(W93_FN_802B9220, 0x38, cursor as u32) as usize;
         if element != 0 {
             // inferred: receiver - the block just taken from the slab.
@@ -20715,6 +20715,7 @@ pub unsafe fn fn_8016fa10(page: usize) {
         platform::call2(W110_FN_8022DE40, ctx as u32, 0xFFFF_FFFF);
         return;
     }
+    platform::write_u32(ctx + 0x48, platform::read_u32(page + 4));
     platform::call3(W110_FN_8022D5C0, ctx as u32, 0, 0);
 
     let scale_draw = platform::read_f32(W110_F32_SCALE_5348);
