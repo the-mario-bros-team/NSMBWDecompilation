@@ -61,15 +61,19 @@ understood.
   padding, an interior instruction or an already-translated body; see
   `closure.md`. Estimated including-untabled transcription is 22,000 / 22,709.
 - **Data-referenced sweep (2026-12-06):** re-ran `scan.mjs --all` and resolved
-  every start-shaped address. **904 bodies** were transcribed, plus n_80278ad0 into
-  `src/subsystems/r*.rs`, plus `fn_8008b520` (784 B, a framed stage-block
-  render pass) and three constant-return leaves found by the `b`-predecessor
-  review (`0x80121FA0`, `0x80242B90`, `0x802B9AA0`). The final residual is
-  **0 start-like bodyless** targets: the remaining 1,321 data targets are
-  interior jump-table arms, fall-through continuations, padding or inline data,
-  listed in `data-interior.md`. Static gates: `cargo check --lib` clean in both
-  the default and `guest-memory` configurations, doc-lint 0,
-  check-dupe-bodies 0 failing, source-integrity 0. 5,657 untabled bodies are
+  every start-shaped address. **904 bodies** were transcribed into
+  `src/subsystems/r*.rs`, plus `fn_80278ad0` (2,612 B), `fn_8008b520` (784 B, a
+  framed stage-block render pass) and three constant-return leaves found by the
+  `b`-predecessor review (`0x80121FA0`, `0x80242B90`, `0x802B9AA0`). A second
+  pass then transcribed **206 data-referenced short leaves and vtable thunks**
+  (8-24 B constant returns, `lwz` getters, `lwzu`/`bcctr` forwarders and small
+  stores); the only candidates left out were two duplicates of semantic bodies
+  (`0x8015F930`, `0x800D4660`) and eleven interior epilogues/arms. The final
+  residual is **0 start-like bodyless** targets: the remaining 1,192 data
+  targets are interior jump-table arms, fall-through continuations, padding or
+  inline data, listed in `data-interior.md`. Static gates: `cargo check --lib`
+  clean in both the default and `guest-memory` configurations, doc-lint 0,
+  check-dupe-bodies 0 failing, source-integrity 0. 5,863 untabled bodies are
   staged in total.
 - Later batches are appended here and to the `RUST_PLAN.md` progress table.
 

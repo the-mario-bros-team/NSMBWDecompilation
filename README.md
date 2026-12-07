@@ -10,11 +10,12 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 
 **Phase 1.5’s first pool is complete, and 1,601 of 1,601 candidates are accounted for.**
 1,454 untabled bodies were staged by the earlier waves; the data-referenced
-sweep of 2026-12-06 adds 904 more bodies, plus `fn_80278ad0` (2,612 B),
-`fn_8008b520` (784 B) and three constant-return leaves, and **0 start-like
-bodyless targets remain** in `main.dol` (1,321 remaining data targets are
-proved interior; see `docs/rust-plan/phase15/data-interior.md`). 5,657
-untabled bodies are staged. Runtime lockstep verification is pending.
+sweeps of 2026-12-06 add 1,110 more bodies (904 start-shaped, 206 short
+data-referenced leaves/thunks), plus `fn_80278ad0` (2,612 B), `fn_8008b520`
+(784 B) and three constant-return leaves, and **0 start-like bodyless targets
+remain** in `main.dol` (1,192 remaining data targets are proved interior or
+padding; see `docs/rust-plan/phase15/data-interior.md`). 5,863 untabled bodies
+are staged. Runtime lockstep verification is pending.
 [Phase 1.5 checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/494eba2)
 
 **Phase 4 is at an estimated 15% implementation.** Native U8, BRRES, BRLYT,
@@ -31,10 +32,10 @@ Estimated time remaining: ~69–171 planned sessions (~1.2–5.7 months at 1–2
 Last updated: 2026-12-06 (refreshed every other active day)
 
 Key Milestones
-  Functions transcribed  [████████████████████] 100.0%  (25,907 bodies: 20,250 / 20,252 tabled rows + 5,657 untabled; 0 start-like bodyless)
+  Functions transcribed  [████████████████████] 100.0%  (26,113 bodies: 20,250 / 20,252 tabled rows + 5,863 untabled; 0 start-like bodyless)
   Phase 1.5 first pool   [████████████████████] 100.0%  (560 / 560 standard-prologue candidates transcribed)
   Phase 1.5 all lists    [████████████████████]  100.0%  (1,601 / 1,601 accounted for, 1,427 with their own Rust bodies)
-  Phase 1.5 data sweep   [████████████████████] 100.0%  (0 start-like bodyless; 904 new bodies + 5, 1,321 targets proved interior)
+  Phase 1.5 data sweep   [████████████████████] 100.0%  (0 start-like bodyless; 1,110 new bodies, 1,192 targets proved interior)
   Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
 
 Per-Phase Progress

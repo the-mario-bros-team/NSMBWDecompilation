@@ -10,11 +10,11 @@ continuation after `bl`/`bc`, or inline data. No separate body is needed.
 
 | predecessor | count | meaning |
 |---|---:|---|
-| unconditional `b` (opcode 18, LK=0) | 1040 | jump-table arm; the `b` skips to the switch join |
+| unconditional `b` (opcode 18, LK=0) | 1029 | jump-table arm; the `b` skips to the switch join |
 | `bl` (opcode 18, LK=1) | 17 | continuation after a call |
 | conditional `bc` (opcode 16) | 7 | fall-through continuation |
-| other live instruction | 256 | mid-expression interior target |
-| **total** | **1321** | |
+| other live instruction | 138 | mid-expression interior target |
+| **total** | **1192** | |
 
 Remaining start-like exceptions:
 
@@ -63,7 +63,6 @@ Remaining start-like exceptions:
 801ccf08  after-other
 801cf1a4  after-other
 801cf468  after-b
-80100bf0  after-other
 801cf6cc  after-b
 8021b394  after-b
 80054a3c  after-other
@@ -107,7 +106,6 @@ Remaining start-like exceptions:
 8019b988  after-b
 801c39d4  after-other
 801c3be8  after-other
-801c3fc8  after-b
 801c4220  after-other
 801c43d8  after-other
 801c6efc  after-b
@@ -121,7 +119,6 @@ Remaining start-like exceptions:
 80010c1c  after-other
 80094124  after-b
 800c39a4  after-bc
-800cfb54  after-other
 80146498  after-b
 8015aa40  after-b
 8019b5d0  after-b
@@ -140,112 +137,10 @@ Remaining start-like exceptions:
 801fec2c  after-b
 8021ad00  after-b
 8021b44c  after-other
-80012860  after-other
-800162b0  after-other
-80016990  after-other
-800169a0  after-other
-800169b0  after-other
-800169c0  after-other
-800169d0  after-other
-800169e0  after-other
-80017430  after-other
-80018170  after-other
-80018260  after-other
-80018270  after-other
-80018280  after-other
-80018290  after-other
-80019470  after-other
-80019480  after-other
-80019490  after-other
-800194a0  after-other
-800194b0  after-other
-800194c0  after-other
-8001a190  after-other
-8001a1a0  after-other
-8001a1b0  after-other
-8001a1c0  after-other
-8001a1d0  after-other
-8001a1e0  after-other
-8001ae80  after-other
-8001ae90  after-other
-8001aea0  after-other
-8001aeb0  after-other
-8001aec0  after-other
-8001aed0  after-other
-8001cca0  after-other
-80029590  after-other
 80054910  after-b
-80059200  after-other
-80059210  after-other
-800675d0  after-other
-80067600  after-other
-80067700  after-other
-800982e0  after-other
-800982f0  after-other
-80098300  after-other
-80098310  after-other
-80098320  after-other
-80098330  after-other
-80098340  after-other
-800b2800  after-other
-800b2810  after-other
-800b2820  after-other
-800b2830  after-other
-800b2840  after-other
-800b2850  after-other
-800c74b0  after-other
-800c74c0  after-other
-800c74d0  after-other
-800c74e0  after-other
-800c74f0  after-other
-800c7500  after-other
-800c7510  after-other
-800dc980  after-other
-800dcf20  after-other
-800dcf30  after-other
-800dcf40  after-other
-800dcf60  after-other
-800dcf70  after-other
-800dcf80  after-other
-800dd140  after-other
-800dd150  after-other
-800dd160  after-other
-800dd170  after-other
-800dd180  after-other
-800de360  after-other
-800de370  after-other
-800de460  after-other
-800de470  after-other
-8010b7a0  after-other
-8010b7b0  after-other
-8010b7c0  after-other
-8010b7d0  after-other
-8010b7e0  after-other
-8010b7f0  after-other
-8010d8b0  after-other
-8010e750  after-other
-8010e760  after-other
-8010e770  after-other
-8010e780  after-other
-8010e790  after-other
 80146430  after-b
-80159e30  after-other
-80159e40  after-other
-80159e50  after-other
-80159e60  after-other
-80159e70  after-other
 8015a9a4  after-b
 8015a9ac  after-b
-8015b230  after-other
-8015b240  after-other
-8015b250  after-other
-8015b260  after-other
-8015b270  after-other
-8015b280  after-other
-8015dc20  after-other
-8015dc30  after-other
-8015dd20  after-other
-8015dd30  after-other
 801771c0  after-b
 8017a334  after-b
 8017b138  after-b
@@ -375,7 +270,6 @@ Remaining start-like exceptions:
 80085d4c  after-b
 80085d90  after-b
 80085dd4  after-b
-8008b100  after-other
 800b25d4  after-other
 800b25e0  after-b
 800b25ec  after-b
@@ -455,7 +349,6 @@ Remaining start-like exceptions:
 800c49a8  after-b
 800c4a34  after-b
 800c4aac  after-b
-800dcb50  after-other
 800e6c64  after-other
 800e6c6c  after-b
 800e6c74  after-b
@@ -551,15 +444,7 @@ Remaining start-like exceptions:
 800f95cc  after-b
 800f95d8  after-b
 800f95e4  after-b
-800f95ec  after-b
 800f95f4  after-b
-80100990  after-other
-801035a8  after-other
-8010591c  after-b
-80105ad0  after-other
-80105c68  after-other
-80105ccc  after-other
-80105d30  after-other
 80107cd4  after-other
 80107ce0  after-b
 80107cec  after-b
@@ -570,7 +455,6 @@ Remaining start-like exceptions:
 80107d28  after-b
 80107d34  after-b
 80107d40  after-b
-8010b230  after-other
 80118b24  after-other
 80118b2c  after-b
 80118b34  after-b
@@ -607,7 +491,6 @@ Remaining start-like exceptions:
 80154c68  after-b
 80154c7c  after-b
 80154c90  after-b
-80158ea0  after-other
 8015a99c  after-other
 8015aa10  after-b
 8015aa48  after-b
@@ -713,7 +596,6 @@ Remaining start-like exceptions:
 801b6ec4  after-b
 801b6ed0  after-b
 801b6f58  after-b
-801bc4a0  after-other
 801c37e0  after-other
 801c37f4  after-b
 801c3808  after-b
@@ -778,8 +660,6 @@ Remaining start-like exceptions:
 801c3f78  after-b
 801c3f88  after-b
 801c3f98  after-b
-801c3fa8  after-b
-801c3fb8  after-b
 801c40e0  after-other
 801c4134  after-b
 801c4148  after-b
@@ -873,9 +753,6 @@ Remaining start-like exceptions:
 801ca598  after-b
 801ca5c8  after-b
 801ca5f4  after-b
-801ca604  after-b
-801ca614  after-b
-801ca624  after-b
 801ccf3c  after-b
 801cde20  after-other
 801cdf6c  after-b
@@ -999,7 +876,6 @@ Remaining start-like exceptions:
 801ff404  after-b
 801ff418  after-b
 801ff550  after-bc
-801ffe3c  after-other
 8020c73c  after-other
 8020c744  after-b
 8020c74c  after-b
@@ -1035,15 +911,11 @@ Remaining start-like exceptions:
 8020cb70  after-b
 8020cb78  after-b
 8020cb80  after-b
-8020cbec  after-other
 80213268  after-b
 8021326c  after-b
 80213270  after-b
 80213274  after-b
 80213278  after-b
-8021327c  after-b
-80213280  after-b
-80213284  after-b
 80213308  after-other
 8021334c  after-b
 8021337c  after-b
@@ -1295,7 +1167,6 @@ Remaining start-like exceptions:
 8026eec8  after-b
 8026ef18  after-b
 8026ef50  after-b
-8027f3e0  after-other
 80282438  after-other
 80282440  after-b
 80282450  after-b

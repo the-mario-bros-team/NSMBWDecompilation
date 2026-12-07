@@ -11,7 +11,7 @@ not hand-edit the figures in other docs without changing this one first.
 > `fn_8008b520` and three constant leaves, and every remaining data target is
 > padding, an interior instruction or an already-translated body
 > (`docs/rust-plan/phase15/closure.md`, `data-interior.md`). The tabled
-> inventory is 20,250/20,252 (99.99%); 5,657 untabled bodies are staged and the
+> inventory is 20,250/20,252 (99.99%); 5,863 untabled bodies are staged and the
 > start-like bodyless count is **0**.
 ## Headline
 
