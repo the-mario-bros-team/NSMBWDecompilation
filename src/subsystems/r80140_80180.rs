@@ -6296,4 +6296,669 @@ pub unsafe fn fn_8015c700() {}
 // 0x80170E60 - build the scaled `+0x14` matrix from the `+0x44`/`+0x48` fields
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// 0x80160AE0 - smooth-chase a 3D vector toward a target and return distance
+// ---------------------------------------------------------------------------
+
+/// Smoothly advances the 3D vector at `dst` toward `target` by `ratio` (clamped
+/// to `[min_step, max_step]`) and returns the remaining Euclidean distance.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80160AE0`.
+/// - Address: `0x80160AE0`, extent 560 bytes, ending at `bclr 20,0` at
+///   `0x80160D0C`.
+/// - Table: none - unreferenced start in `main.dol`.
+/// - Observed: compares the three `f32` components of `dst` (`r3`) and `target`
+///   (`r4`); if any component differs, computes `diff = dst - target` in a
+///   stack `Vec3` at `0x14(r1)` and calls `0x801C14C0` (`VECMag`); if the
+///   length is below `min_step` (`f3`), snaps `dst` to `target`; otherwise
+///   scales `diff` and its length by `ratio` (`f1`), snaps if `|len * ratio|`
+///   is below `FLT_EPSILON` (`SDA2 - 0x5480`), clamps the step vector to
+///   `max_step` (`f2`) or `min_step` (`f3`), and subtracts it from `dst`;
+///   finally returns `0x802BE470` (`sqrtf`) of the squared distance between
+///   `dst` and `target`.
+///
+/// # Arguments
+/// * `dst` - pointer to the current 3D vector (`r3`), updated in place.
+/// * `target` - pointer to the target 3D vector (`r4`).
+/// * `ratio` - step scale factor (`f1`).
+/// * `max_step` - upper clamp on step length (`f2`).
+/// * `min_step` - lower clamp / snap threshold on step length (`f3`).
+///
+/// # Returns
+/// Remaining distance between `dst` and `target` (`f1`).
+///
+/// # Confidence
+/// high - every load, comparison, branch, store and callee is literal.
+pub unsafe fn fn_80160ae0(
+    dst: u32,
+    target: u32,
+    ratio: f32,
+    max_step: f32,
+    min_step: f32,
+) -> f32 {
+    let dst_x = read_f32(dst as usize);
+    let tgt_x = read_f32(target as usize);
+    let differs = if dst_x != tgt_x {
+        true
+    } else if read_f32(dst as usize + 0x04) != read_f32(target as usize + 0x04) {
+        true
+    } else {
+        read_f32(dst as usize + 0x08) != read_f32(target as usize + 0x08)
+    };
+
+    if differs {
+        let dz = platform::fsubs(
+            read_f32(dst as usize + 0x08) as f64,
+            read_f32(target as usize + 0x08) as f64,
+        );
+        let dy = platform::fsubs(
+            read_f32(dst as usize + 0x04) as f64,
+            read_f32(target as usize + 0x04) as f64,
+        );
+        let dx = platform::fsubs(
+            read_f32(dst as usize) as f64,
+            read_f32(target as usize) as f64,
+        );
+        let diff_vec = GuestLocal::at_frame(0x14, [dx, dy, dz]);
+        let diff_ptr = diff_vec.as_mut_ptr() as u32;
+        let len = platform::guest_fn!(0x801C_14C0, fn(u32) -> f32)(diff_ptr);
+
+        if len < min_step {
+            write_f32(dst as usize, read_f32(target as usize));
+            write_f32(dst as usize + 0x04, read_f32(target as usize + 0x04));
+            write_f32(dst as usize + 0x08, read_f32(target as usize + 0x08));
+        } else {
+            let scaled_len = platform::fmuls(len as f64, ratio as f64);
+            let mut vx = platform::fmuls(read_f32(diff_ptr as usize) as f64, ratio as f64);
+            let mut vy = platform::fmuls(read_f32(diff_ptr as usize + 0x04) as f64, ratio as f64);
+            let mut vz = platform::fmuls(read_f32(diff_ptr as usize + 0x08) as f64, ratio as f64);
+            write_f32(diff_ptr as usize, vx);
+            write_f32(diff_ptr as usize + 0x04, vy);
+            write_f32(diff_ptr as usize + 0x08, vz);
+
+            let abs_scaled = f32::from_bits(scaled_len.to_bits() & 0x7FFF_FFFF);
+            let eps = read_f32(crate::boot::entry::SDA2_BASE - 0x5480);
+            if abs_scaled < eps {
+                write_f32(dst as usize, read_f32(target as usize));
+                write_f32(dst as usize + 0x04, read_f32(target as usize + 0x04));
+                write_f32(dst as usize + 0x08, read_f32(target as usize + 0x08));
+            } else {
+                if scaled_len > max_step {
+                    let s = max_step / scaled_len;
+                    vx = platform::fmuls(vx as f64, s as f64);
+                    vy = platform::fmuls(vy as f64, s as f64);
+                    vz = platform::fmuls(vz as f64, s as f64);
+                    write_f32(diff_ptr as usize, vx);
+                    write_f32(diff_ptr as usize + 0x04, vy);
+                    write_f32(diff_ptr as usize + 0x08, vz);
+                } else if scaled_len < min_step {
+                    let s = min_step / scaled_len;
+                    vx = platform::fmuls(vx as f64, s as f64);
+                    vy = platform::fmuls(vy as f64, s as f64);
+                    vz = platform::fmuls(vz as f64, s as f64);
+                    write_f32(diff_ptr as usize, vx);
+                    write_f32(diff_ptr as usize + 0x04, vy);
+                    write_f32(diff_ptr as usize + 0x08, vz);
+                }
+                let nx = platform::fsubs(
+                    read_f32(dst as usize) as f64,
+                    read_f32(diff_ptr as usize) as f64,
+                );
+                write_f32(dst as usize, nx);
+                let ny = platform::fsubs(
+                    read_f32(dst as usize + 0x04) as f64,
+                    read_f32(diff_ptr as usize + 0x04) as f64,
+                );
+                write_f32(dst as usize + 0x04, ny);
+                let nz = platform::fsubs(
+                    read_f32(dst as usize + 0x08) as f64,
+                    read_f32(diff_ptr as usize + 0x08) as f64,
+                );
+                write_f32(dst as usize + 0x08, nz);
+            }
+        }
+    }
+
+    let rx = platform::fsubs(
+        read_f32(dst as usize) as f64,
+        read_f32(target as usize) as f64,
+    );
+    let ry = platform::fsubs(
+        read_f32(dst as usize + 0x04) as f64,
+        read_f32(target as usize + 0x04) as f64,
+    );
+    let rz = platform::fsubs(
+        read_f32(dst as usize + 0x08) as f64,
+        read_f32(target as usize + 0x08) as f64,
+    );
+    let sq_x = platform::fmuls(rx as f64, rx as f64);
+    let sq_y = platform::fmuls(ry as f64, ry as f64);
+    let sq_z = platform::fmuls(rz as f64, rz as f64);
+    let sum_xy = platform::fadds(sq_x as f64, sq_y as f64);
+    let sum_xyz = platform::fadds(sq_z as f64, sum_xy as f64);
+    platform::guest_fn!(0x802B_E470, fn(f32) -> f32)(sum_xyz)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80163B00 - configure orthographic 2D camera and draw layout
+// ---------------------------------------------------------------------------
+
+/// Configures a stack orthographic camera from the layout bounds (adjusting
+/// horizontal aspect when widescreen mode is active) and invokes the virtual
+/// draw method at `vtable + 0x34` on `this + 0x10`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80163B00`; reached from the
+///   data word at `0x803294CC`.
+/// - Address: `0x80163B00`, extent 368 bytes, ending at `bclr 20,0` at
+///   `0x80163C6C`.
+/// - Table: word at `0x803294CC` (single pointer site), virtual draw callback.
+/// - Observed: queries bounds into `0x18(r1)` via `0x802AD520`, initializes a
+///   stack camera at `0x28(r1)` via `0x802D0CC0`, reads screen dimensions from
+///   `0x803504E0`/`0x803504EC` and aspect flag at `SDA - 0x4778`, calls
+///   `0x802C6AE0` with the 6 ortho planes (`0.0`/`500.0` from `SDA2`), optionally
+///   writes the aspect scale to `0x50(r1)..0x58(r1)`, activates the camera via
+///   `0x802D0F40`, and calls `vtable[0x34](this + 0x10, this + 0x30)`.
+///
+/// # Arguments
+/// * `this` - 2D layout draw wrapper object (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every memory access, float conversion, stack object and virtual call
+/// is literal.
+pub unsafe fn fn_80163b00(this: u32) {
+    let bounds = GuestLocal::at_frame(0x18, [0u32; 4]);
+    let bounds_ptr = bounds.as_mut_ptr() as u32;
+    platform::call2(0x802A_D520, bounds_ptr, this.wrapping_add(0x10));
+
+    let near = read_f32(crate::boot::entry::SDA2_BASE - 0x5450);
+    let far = read_f32(crate::boot::entry::SDA2_BASE - 0x5434);
+    let camera = GuestLocal::at_frame(0x28, [0u32; 34]);
+    let camera_ptr = camera.as_mut_ptr() as u32;
+    platform::call1(0x802D_0CC0, camera_ptr);
+
+    let width_u16 = read_u16(0x8035_04E0) as u64;
+    let height_u16 = read_u16(0x8035_04EC) as u64;
+    let aspect_flag = read_u32((crate::engine::globals::SDA_BASE - 0x4778) as usize);
+    let is_wide = aspect_flag.wrapping_sub(1).leading_zeros() >> 5;
+
+    let bias_addr = crate::boot::entry::SDA2_BASE - 0x5440;
+    let bias = f64::from_bits(
+        ((read_u32(bias_addr) as u64) << 32) | (read_u32(bias_addr + 4) as u64),
+    );
+    let h_f = platform::fsubs(f64::from_bits(0x4330_0000_0000_0000 | height_u16), bias);
+    let w_f = platform::fsubs(f64::from_bits(0x4330_0000_0000_0000 | width_u16), bias);
+
+    let left = if is_wide != 0 {
+        platform::fmuls(h_f as f64, read_f32(bounds_ptr as usize) as f64) / w_f
+    } else {
+        read_f32(bounds_ptr as usize)
+    };
+    let right = if is_wide != 0 {
+        platform::fmuls(h_f as f64, read_f32(bounds_ptr as usize + 0x08) as f64) / w_f
+    } else {
+        read_f32(bounds_ptr as usize + 0x08)
+    };
+
+    write_u32(camera_ptr as usize, 0);
+    let top = read_f32(bounds_ptr as usize + 0x04);
+    let bottom = read_f32(bounds_ptr as usize + 0x0C);
+    platform::guest_fn!(0x802C_6AE0, fn(u32, f32, f32, f32, f32, f32, f32))(
+        camera_ptr, top, bottom, left, right, near, far,
+    );
+
+    if is_wide != 0 {
+        let sx = w_f / h_f;
+        let one = read_f32(crate::boot::entry::SDA2_BASE - 0x544C);
+        write_f32(camera_ptr as usize + 0x28, sx);
+        write_f32(camera_ptr as usize + 0x2C, one);
+        write_f32(camera_ptr as usize + 0x30, one);
+    }
+
+    platform::call1(0x802D_0F40, camera_ptr);
+
+    let lyt_obj = this.wrapping_add(0x10);
+    let vtable = read_u32(lyt_obj as usize);
+    let draw_fn = read_u32(vtable.wrapping_add(0x34) as usize);
+    platform::call2(draw_fn as usize, lyt_obj, this.wrapping_add(0x30));
+}
+
+// ---------------------------------------------------------------------------
+// 0x80170F40 - draw full-screen solid or textured fader quad via GX
+// ---------------------------------------------------------------------------
+
+/// Draws a full-screen orthographic quad via GX, either solid-colored (when
+/// `this + 0x44 == 0xFF`) or textured with the object's texture and matrix
+/// fields (when `0 < *(this + 0x44) < 0xFF`).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80170F40`; reached from the
+///   data words at `0x8031BA3C` and `0x80329C48`.
+/// - Address: `0x80170F40`, extent 1152 bytes, ending at `bclr 20,0` at
+///   `0x801713BC`.
+/// - Table: words at `0x8031BA3C` and `0x80329C48`, virtual fader draw method.
+/// - Observed: returns early when `*(u8*)(this + 0x44) == 0`; builds an ortho
+///   projection in `0x90(r1)` (`0x801C1350`, `0x801C9840`) and identity view
+///   matrix in `0x60(r1)` (`0x801C04D0`, `0x801C9940`, `0x801C9A60`); if
+///   `*(u8*)(this + 0x44) == 0xFF` configures solid GX state and emits 4 XYZ
+///   vertices to `0xCC008000` (`GXWGFifo`), else initializes/loads a texture
+///   at `0x10(r1)` (`0x801C6D90`, `0x801C74C0`) and texture matrix at `0x30(r1)`
+///   (`0x801C0500`, `0x801C9A80`) and emits 4 XYZ+UV vertices to `0xCC008000`.
+///
+/// # Arguments
+/// * `this` - fader object (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every GX state call, stack buffer, constant load and FIFO write is
+/// literal.
+pub unsafe fn fn_80170f40(this: u32) {
+    let half_w_base = read_f32(crate::boot::entry::SDA2_BASE - 0x52F8);
+    let alpha_state = read_u8(this as usize + 0x44);
+    let scale = read_f32(this as usize + 0x48);
+    let half_w = platform::fmuls(half_w_base as f64, scale as f64);
+    if alpha_state == 0 {
+        return;
+    }
+
+    let c_top = read_f32(crate::boot::entry::SDA2_BASE - 0x52F4);
+    let c_bot = read_f32(crate::boot::entry::SDA2_BASE - 0x52F0);
+    let c_zero = read_f32(crate::boot::entry::SDA2_BASE - 0x5310);
+    let c_one = read_f32(crate::boot::entry::SDA2_BASE - 0x531C);
+
+    let proj = GuestLocal::at_frame(0x90, [0u32; 16]);
+    let proj_ptr = proj.as_mut_ptr() as u32;
+    platform::guest_fn!(0x801C_1350, fn(u32, f32, f32, f32, f32, f32, f32))(
+        proj_ptr, c_top, c_bot, -half_w, half_w, c_zero, c_one,
+    );
+    platform::call2(0x801C_9840, proj_ptr, 1);
+
+    let view = GuestLocal::at_frame(0x60, [0u32; 12]);
+    let view_ptr = view.as_mut_ptr() as u32;
+    platform::call1(0x801C_04D0, view_ptr);
+    platform::call2(0x801C_9940, view_ptr, 0);
+    platform::call1(0x801C_9A60, 0);
+
+    let fifo = 0xCC00_8000usize;
+    if read_u8(this as usize + 0x44) >= 0xFF {
+        platform::call0(0x801C_4070);
+        platform::call0(0x801C_47C0);
+        platform::call2(0x801C_37C0, 9, 1);
+        platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+        platform::call1(0x801C_6AC0, 1);
+
+        let color = GuestLocal::at_frame(0x0C, read_u32(this as usize + 0x10));
+        platform::call2(0x801C_69E0, 4, color.as_ptr() as u32);
+        platform::call7(0x801C_6AF0, 4, 0, 0, 0, 0, 0, 2);
+        platform::call1(0x801C_4A20, 0);
+        platform::call1(0x801C_8110, 0);
+        platform::call1(0x801C_81F0, 0);
+        platform::call1(0x801C_88F0, 1);
+        platform::call2(0x801C_8250, 0, 4);
+        platform::call4(0x801C_8790, 0, 255, 255, 4);
+        platform::call4(0x801C_8DC0, 0, 1, 0, 15);
+        platform::call1(0x801C_8E10, 1);
+        platform::call1(0x801C_8E40, 1);
+        platform::call3(0x801C_8E70, 0, 0, 0);
+        platform::call1(0x801C_5860, 2);
+        platform::call3(0x801C_5570, 128, 0, 4);
+
+        let neg_hw = -half_w;
+        write_f32(fifo, neg_hw);
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x52F4));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+
+        write_f32(fifo, half_w);
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x52F4));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+
+        write_f32(fifo, half_w);
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x52F0));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+
+        write_f32(fifo, neg_hw);
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x52F0));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+    } else {
+        platform::call0(0x801C_4070);
+        platform::call0(0x801C_47C0);
+        platform::call2(0x801C_37C0, 9, 1);
+        platform::call2(0x801C_37C0, 13, 1);
+        platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+        platform::call5(0x801C_40B0, 0, 13, 1, 4, 0);
+        platform::call1(0x801C_6AC0, 0);
+
+        let color = GuestLocal::at_frame(0x08, read_u32(this as usize + 0x10));
+        platform::call2(0x801C_69E0, 4, color.as_ptr() as u32);
+        platform::call7(0x801C_6AF0, 4, 0, 0, 0, 0, 0, 2);
+
+        let tex_obj = GuestLocal::at_frame(0x10, [0u32; 8]);
+        let tex_ptr = tex_obj.as_mut_ptr() as u32;
+        let tex_data = read_u32(this as usize + 0x4C);
+        let tex_w = read_u32(this as usize + 0x50) & 0xFFFF;
+        let tex_h = read_u32(this as usize + 0x54) & 0xFFFF;
+        platform::guest_fn!(0x801C_6D90, fn(u32, u32, u32, u32, u32, u32, u32, u32))(
+            tex_ptr, tex_data, tex_w, tex_h, 0, 0, 0, 0,
+        );
+        platform::call2(0x801C_74C0, tex_ptr, 0);
+
+        let tex_mtx = GuestLocal::at_frame(0x30, [0u32; 12]);
+        let tex_mtx_ptr = tex_mtx.as_mut_ptr() as u32;
+        platform::call2(0x801C_0500, this.wrapping_add(0x14), tex_mtx_ptr);
+        platform::call3(0x801C_9A80, tex_mtx_ptr, 30, 1);
+
+        platform::call6(0x801C_47D0, 0, 1, 4, 30, 0, 125);
+        platform::call1(0x801C_4A20, 1);
+        platform::call1(0x801C_8110, 0);
+        platform::call1(0x801C_81F0, 0);
+        platform::call1(0x801C_88F0, 1);
+        platform::call5(0x801C_82F0, 0, 15, 15, 15, 15);
+        platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+        platform::call5(0x801C_8330, 0, 7, 7, 7, 4);
+        platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+        platform::call4(0x801C_8790, 0, 0, 0, 255);
+        platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+        platform::call1(0x801C_8EB0, 1);
+        platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
+        platform::call3(0x801C_8E70, 0, 0, 0);
+        platform::call1(0x801C_5860, 2);
+        platform::call3(0x801C_5570, 128, 0, 4);
+
+        let neg_hw = -half_w;
+        write_f32(fifo, neg_hw);
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x52F4));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+
+        write_f32(fifo, half_w);
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x52F4));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x531C));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+
+        write_f32(fifo, half_w);
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x52F0));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x531C));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x531C));
+
+        write_f32(fifo, neg_hw);
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x52F0));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x5310));
+        write_f32(fifo, read_f32(crate::boot::entry::SDA2_BASE - 0x531C));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8017DAE0 - nw4r::lyt::AnimTransformBasic::Animate (pane animation)
+// ---------------------------------------------------------------------------
+
+/// Applies the animation resource entry `idx` from `this` to the layout pane
+/// `pane`, handling `'RLPA'` (SRT/pane floats), `'RLVI'` (visibility bit), and
+/// `'RLVC'` (vertex color components).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8017DAE0`; reached from the
+///   data word at `0x8032B010`.
+/// - Address: `0x8017DAE0`, extent 480 bytes, ending at `bclr 20,0` at
+///   `0x8017DCBC`.
+/// - Table: word at `0x8032B010` (single pointer site), `nw4r::lyt::AnimTransformBasic::Animate`.
+/// - Observed: indexes `res = *(this + 0x0C)` via `*(res + 0x10) + idx * 4`,
+///   walks the `*(u8*)(anim + 0x14)` sub-blocks and dispatches on the FourCC
+///   (`0x524C5041` `'RLPA'` via `0x8017D520` into `pane + 0x2C + target * 4`,
+///   `0x524C5649` `'RLVI'` via `0x8017D430` into bit 0 of `pane + 0xCF`, and
+///   `0x524C5643` `'RLVC'` via `0x8017D520`, `+ 0.5` at `0x802F5E2C`, GQR2
+///   `psq_st` u8 quantization, and `vtable[0x30](pane, target, byte)`).
+///
+/// # Arguments
+/// * `this` - `AnimTransformBasic` instance (`r3`).
+/// * `idx` - animation content index (`r4`).
+/// * `pane` - target `nw4r::lyt::Pane` (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every offset, FourCC dispatch, evaluator call, and virtual call is
+/// literal; `psq_st ..., 1, 2` models standard GQR2 u8 clamping.
+pub unsafe fn fn_8017dae0(this: u32, idx: u32, pane: u32) {
+    let res = read_u32(this as usize + 0x0C);
+    let half = read_f32(0x802F_5E2C);
+    let table_off = read_u32(res as usize + 0x10);
+    let entry_off = read_u32(res.wrapping_add(table_off).wrapping_add(idx << 2) as usize);
+    let anim = res.wrapping_add(entry_off);
+
+    let mut block_ptr = anim.wrapping_add(0x18);
+    let mut block_idx = 0u32;
+    while (block_idx as i32) < (read_u8(anim as usize + 0x14) as i32) {
+        let block_off = read_u32(block_ptr as usize);
+        let block = anim.wrapping_add(block_off);
+        let kind = read_u32(block as usize);
+        let mut target_ptr = block.wrapping_add(0x08);
+
+        let tag = kind.wrapping_add(0xADB4_0000);
+        if tag == 0x5041 {
+            // 'RLPA'
+            let frame = read_f32(this as usize + 0x10);
+            let mut i = 0u32;
+            while (i as i32) < (read_u8(block as usize + 0x04) as i32) {
+                let target_off = read_u32(target_ptr as usize);
+                let target = block.wrapping_add(target_off);
+                let keys = target.wrapping_add(read_u32(target as usize + 0x08));
+                let key_num = read_u16(target as usize + 0x04) as u32;
+                let val = platform::guest_fn!(0x8017_D520, fn(u32, u32, f32) -> f32)(
+                    keys, key_num, frame,
+                );
+                let slot = read_u8(target as usize + 0x01) as u32;
+                write_f32(pane.wrapping_add(slot << 2).wrapping_add(0x2C) as usize, val);
+                target_ptr = target_ptr.wrapping_add(4);
+                i = i.wrapping_add(1);
+            }
+        } else if tag == 0x5649 {
+            // 'RLVI'
+            let frame = read_f32(this as usize + 0x10);
+            let mut i = 0u32;
+            while (i as i32) < (read_u8(block as usize + 0x04) as i32) {
+                let target_off = read_u32(target_ptr as usize);
+                let target = block.wrapping_add(target_off);
+                let keys = target.wrapping_add(read_u32(target as usize + 0x08));
+                let key_num = read_u16(target as usize + 0x04) as u32;
+                let res_val = platform::guest_fn!(0x8017_D430, fn(u32, u32, f32) -> u32)(
+                    keys, key_num, frame,
+                );
+                let bit = if (res_val & 0xFFFF) != 0 { 1u8 } else { 0u8 };
+                let old = read_u8(pane as usize + 0xCF);
+                write_u8(pane as usize + 0xCF, (old & 0xFE) | bit);
+                target_ptr = target_ptr.wrapping_add(4);
+                i = i.wrapping_add(1);
+            }
+        } else if tag == 0x5643 {
+            // 'RLVC'
+            let count = read_u8(block as usize + 0x04) as i32;
+            let frame = read_f32(this as usize + 0x10);
+            if count > 0 {
+                let mut i = 0u32;
+                while (i as i32) < (read_u8(block as usize + 0x04) as i32) {
+                    let target_off = read_u32(target_ptr as usize);
+                    let target = block.wrapping_add(target_off);
+                    let keys = target.wrapping_add(read_u32(target as usize + 0x08));
+                    let key_num = read_u16(target as usize + 0x04) as u32;
+                    let val = platform::guest_fn!(0x8017_D520, fn(u32, u32, f32) -> f32)(
+                        keys, key_num, frame,
+                    );
+                    let rounded = platform::fadds(val as f64, half as f64);
+                    let byte = if rounded <= 0.0 || rounded.is_nan() {
+                        0u32
+                    } else if rounded >= 255.0 {
+                        255u32
+                    } else {
+                        rounded as u8 as u32
+                    };
+                    let vtable = read_u32(pane as usize);
+                    let set_vtx_color = read_u32(vtable.wrapping_add(0x30) as usize);
+                    let elem = read_u8(target as usize + 0x01) as u32;
+                    platform::call3(set_vtx_color as usize, pane, elem, byte);
+                    target_ptr = target_ptr.wrapping_add(4);
+                    i = i.wrapping_add(1);
+                }
+            }
+        }
+
+        block_ptr = block_ptr.wrapping_add(4);
+        block_idx = block_idx.wrapping_add(1);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8017FAB0 - nw4r::lyt::Layout::Build
+// ---------------------------------------------------------------------------
+
+/// Parses a binary `'RLYT'` layout resource and constructs the pane hierarchy
+/// and group container in `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8017FAB0`; reached from the
+///   data word at `0x8032B244`.
+/// - Address: `0x8017FAB0`, extent 772 bytes, ending at `bclr 20,0` at
+///   `0x8017FDB0`.
+/// - Table: word at `0x8032B244` (single pointer site), `nw4r::lyt::Layout::Build`.
+/// - Observed: validates the `'RLYT'` header via `0x8017E590`, initializes a
+///   4-word `ResBlockSet` at `0x08(r1)` (`{txl1, fnl1, mat1, res_acc}`), walks
+///   `*(u16*)(buf + 0x0E)` sections starting at `buf + *(u16*)(buf + 0x0C)`,
+///   and dispatches on FourCC (`lyt1`, `txl1`, `fnl1`, `mat1`, `pan1`/`pic1`/
+///   `txt1`/`wnd1`/`bnd1` via `0x80180240` and `0x80183910`, `pas1`/`pae1`,
+///   `grp1` via `mspAllocator` at `0x80378008` + `0x801D5540`/`0x8017F450`/
+///   `0x8017F6E0`, and `grs1`/`gre1`); returns `1` on success or `0` on bad
+///   header.
+///
+/// # Arguments
+/// * `this` - `nw4r::lyt::Layout` instance (`r3`).
+/// * `buf` - pointer to the `'RLYT'` binary resource (`r4`).
+/// * `res_acc` - `nw4r::lyt::ResourceAccessor` pointer (`r5`).
+///
+/// # Returns
+/// `1` if the `'RLYT'` header was valid and parsed, `0` otherwise (`r3`).
+///
+/// # Confidence
+/// high - every FourCC branch, allocator call, linked-list init and store is
+/// literal.
+pub unsafe fn fn_8017fab0(this: u32, buf: u32, res_acc: u32) -> u32 {
+    if platform::call2(0x8017_E590, buf, 0x524C_5954) == 0 {
+        return 0;
+    }
+
+    let res_set = GuestLocal::at_frame(0x08, [0u32, 0u32, 0u32, res_acc]);
+    let res_set_ptr = res_set.as_mut_ptr() as u32;
+
+    let mut parent_pane = 0u32;
+    let mut last_pane = 0u32;
+    let mut has_root_group = false;
+    let mut group_depth = 0u32;
+    let mut sec_idx = 0u32;
+    let mut sec = buf.wrapping_add(read_u16(buf as usize + 0x0C) as u32);
+
+    while (sec_idx as i32) < (read_u16(buf as usize + 0x0E) as i32) {
+        let kind = read_u32(sec as usize);
+        match kind {
+            0x6C79_7431 => {
+                // 'lyt1'
+                let origin = if read_u8(sec as usize + 0x08) != 0 {
+                    1u8
+                } else {
+                    0u8
+                };
+                write_u8(this as usize + 0x20, origin);
+                write_f32(this as usize + 0x18, read_f32(sec as usize + 0x0C));
+                write_f32(this as usize + 0x1C, read_f32(sec as usize + 0x10));
+            }
+            0x7478_6C31 => {
+                // 'txl1'
+                write_u32(res_set_ptr as usize, sec);
+            }
+            0x666E_6C31 => {
+                // 'fnl1'
+                write_u32(res_set_ptr as usize + 0x04, sec);
+            }
+            0x6D61_7431 => {
+                // 'mat1'
+                write_u32(res_set_ptr as usize + 0x08, sec);
+            }
+            0x626E_6431 | 0x7061_6E31 | 0x7069_6331 | 0x7478_7431 | 0x776E_6431 => {
+                // 'bnd1', 'pan1', 'pic1', 'txt1', 'wnd1'
+                let pane = platform::call3(0x8018_0240, kind, sec, res_set_ptr);
+                if pane != 0 {
+                    if read_u32(this as usize + 0x10) == 0 {
+                        write_u32(this as usize + 0x10, pane);
+                    }
+                    if parent_pane != 0 {
+                        platform::call2(0x8018_3910, parent_pane, pane);
+                    }
+                    last_pane = pane;
+                }
+            }
+            0x7061_7331 => {
+                // 'pas1'
+                parent_pane = last_pane;
+            }
+            0x7061_6531 => {
+                // 'pae1'
+                last_pane = parent_pane;
+                parent_pane = read_u32(parent_pane as usize + 0x0C);
+            }
+            0x6772_7031 => {
+                // 'grp1'
+                if !has_root_group {
+                    has_root_group = true;
+                    let alloc = read_u32(0x8037_8008);
+                    let mem = platform::call2(0x801D_5540, alloc, 12);
+                    if mem != 0 {
+                        let head = mem.wrapping_add(4);
+                        write_u32(mem as usize + 0x04, 0);
+                        write_u32(mem as usize + 0x08, 0);
+                        write_u32(mem as usize, 0);
+                        write_u32(mem as usize + 0x04, head);
+                        write_u32(mem as usize + 0x08, head);
+                    }
+                    write_u32(this as usize + 0x14, mem);
+                } else if read_u32(this as usize + 0x14) != 0 && group_depth == 1 {
+                    let root_pane = read_u32(this as usize + 0x10);
+                    let alloc = read_u32(0x8037_8008);
+                    let mem = platform::call2(0x801D_5540, alloc, 44);
+                    let group = if mem != 0 {
+                        platform::call3(0x8017_F450, mem, sec, root_pane)
+                    } else {
+                        0
+                    };
+                    if group != 0 {
+                        platform::call2(0x8017_F6E0, read_u32(this as usize + 0x14), group);
+                    }
+                }
+            }
+            0x6772_7331 => {
+                // 'grs1'
+                group_depth = group_depth.wrapping_add(1);
+            }
+            0x6772_6531 => {
+                // 'gre1'
+                group_depth = group_depth.wrapping_sub(1);
+            }
+            _ => {}
+        }
+
+        sec = sec.wrapping_add(read_u32(sec as usize + 0x04));
+        sec_idx = sec_idx.wrapping_add(1);
+    }
+
+    1
+}
+
+
 

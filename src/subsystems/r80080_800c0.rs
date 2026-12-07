@@ -8919,3 +8919,266 @@ unsafe fn p119_actor_call_r4_f2(object: u32, slot: u32, a: u32, f1: f32, f2: f32
     let f = platform::guest_fn!(method as usize, fn(u32, u32, f32, f32) -> u32);
     f(object, a, f1, f2)
 }
+
+/// Calls the shared tile-placement helper `0x80085E80` and randomly remaps
+/// selected tile IDs at `arg4 + 0xC10` using `.sdata` variant tables.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80086370`.
+/// - Address: `0x80086370`, extent `0x334` bytes (820 bytes, end `0x800866A4`),
+///   ending at the `bclr 20,0` at `0x800866A0`.
+/// - Table: data-ref site `0x80310534` (preceded by a zero word at `0x8008636C`).
+/// - Observed: `stwu r1,-0x20(r1)`; `mflr r0`; saves `r29..r31`; reads
+///   `lhz r0,0xC10(r4)` masked to 10 bits (`& 0x3FF`); `bl 0x80085E80(r3,r4,r5)`;
+///   normalizes the tile ID by subtracting `0`/`256`/`512` for `r5 == 1`/`2`/`3`
+///   and setting `r30 = 0`/`256`/`512`; runs two sequential `if`/`else if`
+///   chains checking 14 tile ranges (`0x108..=0x109`, `0x118..=0x119`,
+///   `0x10A..=0x10B`, `0x11A..=0x11B`, `0x1B0..=0x1B1`, `0x1C0..=0x1C1`,
+///   `0x1B2..=0x1B3`, `0x1C2 | 0x1C3B`; then `0x1B4..=0x1B5`, `0x1C4..=0x1C5`,
+///   `0x1B6..=0x1B7`, `0x1C6..=0x1C7`, `0x128..=0x12A`, `0x13A..=0x13D`); on a
+///   match, draws a random index via `bl 0x801613A0(2|3|4)`, loads `u16` from
+///   the corresponding `.sdata` table (`0x80427978..0x804279B0`), subtracts
+///   `r30` (`subf r0,r30,r0`), and stores the result at `0xC10(r4)`.
+///
+/// # Arguments
+/// * `this` - tile-renderer / placement object (`r3`).
+/// * `arg4` - tile placement state carrying the `u16` tile ID at `+0xC10` (`r4`).
+/// * `arg5` - tileset slot selector (`1`, `2`, `3`, or other) (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every range check (including the literal `0x1C3B` compare),
+/// `.sdata` table address, RNG bound and `subf` store is exact.
+pub unsafe fn fn_80086370(this: u32, arg4: u32, arg5: u32) {
+    let mut tile = (platform::read_u16(arg4.wrapping_add(0xC10) as usize) as u32) & 0x3FF;
+    platform::call3(0x8008_5E80, this, arg4, arg5);
+
+    let offset = match arg5 {
+        1 => 0u32,
+        2 => {
+            tile = tile.wrapping_sub(256) & 0xFFFF;
+            256u32
+        }
+        3 => {
+            tile = tile.wrapping_sub(512) & 0xFFFF;
+            512u32
+        }
+        _ => arg5,
+    };
+
+    let pick_and_store = |count: u32, table_addr: u32| unsafe {
+        let idx = platform::call1(0x8016_13A0, count);
+        let picked = platform::read_u16(table_addr.wrapping_add(idx.wrapping_shl(1)) as usize);
+        platform::write_u16(
+            arg4.wrapping_add(0xC10) as usize,
+            picked.wrapping_sub(offset as u16),
+        );
+    };
+
+    if (tile.wrapping_sub(0x108) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_7978);
+    } else if (tile.wrapping_sub(0x118) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_797C);
+    } else if (tile.wrapping_sub(0x10A) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_7980);
+    } else if (tile.wrapping_sub(0x11A) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_7984);
+    } else if (tile.wrapping_sub(0x1B0) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_7988);
+    } else if (tile.wrapping_sub(0x1C0) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_798C);
+    } else if (tile.wrapping_sub(0x1B2) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_7990);
+    } else if (tile & 0xFFFF) == 0x1C2 || (tile & 0xFFFF) == 0x1C3B {
+        pick_and_store(2, 0x8042_7994);
+    }
+
+    if (tile.wrapping_sub(0x1B4) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_7998);
+    } else if (tile.wrapping_sub(0x1C4) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_799C);
+    } else if (tile.wrapping_sub(0x1B6) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_79A0);
+    } else if (tile.wrapping_sub(0x1C6) & 0xFFFF) <= 1 {
+        pick_and_store(2, 0x8042_79A4);
+    } else if (0x128..=0x12A).contains(&(tile & 0xFFFF)) {
+        pick_and_store(3, 0x8042_79A8);
+    } else if (0x13A..=0x13D).contains(&(tile & 0xFFFF)) {
+        pick_and_store(4, 0x8042_79B0);
+    }
+}
+
+/// Initializes a 4-fragment debris/shatter effect object, lazy-populating two
+/// static offset/velocity tables at `0x80356000` and `0x80356020`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8008FE30`.
+/// - Address: `0x8008FE30`, extent `0x400` bytes (1024 bytes, end `0x80090230`),
+///   ending at the `bclr 20,0` at `0x8009022C`.
+/// - Table: data-ref site `0x8031132C` (preceded by a zero word at `0x8008FE2C`).
+/// - Observed: `stwu r1,-0x140(r1)`; saves `f15..f31` and `r22..r31` via
+///   `bl 0x802DCD60`; extracts `variant = (this[+0x44] >> 24) & 0xFF`; initializes
+///   `+0x3C = -0.1875`, `+0x1C/+0x24 = 0.0`, `+0x20 = -4.0`, `+0x34/+0x36/+0x38 = 0`,
+///   `+0x48 = 240`, `+0x2D0 = 4`, `+0x2D8 = variant`, and `+0x28..+0x30 = 0.8` for
+///   variants `{2,4,7,8}` else `1.0`; calls `bl 0x80090600(this)`; sets
+///   `+0x0C = 5500.0` when `+0x2D8 != 6`; loops `i = 0..this[+0x2D0]` over
+///   `0x1C`-byte fragments at `this + 0x230`, lazy-initializing `0x80356000`
+///   (guarded by `0x80429ED0`) and `0x80356020` (guarded by `0x80429ED1`),
+///   offsetting `(x, y)` and `(vx, vy)` (adding `bl 0x800B2F10(1.0f)` to `vy`),
+///   and scaling `(vx, vy)` by `0.75` for variants `{3,7}` or `0.9` for `{2,4,8}`.
+///
+/// # Arguments
+/// * `this` - effect object base (`r3`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every `.sdata2` constant address, static guard byte, fragment stride,
+/// helper call and variant scale branch is literal.
+pub unsafe fn fn_8008fe30(this: u32) {
+    let raw_settings = platform::read_u32(this.wrapping_add(0x44) as usize);
+    let variant = (raw_settings >> 24) & 0xFF;
+
+    let f_zero = platform::read_f32(0x8042_C054);
+    let f_neg_01875 = platform::read_f32(0x8042_C050);
+    let f_neg_4 = platform::read_f32(0x8042_C058);
+
+    platform::write_f32(this.wrapping_add(0x3C) as usize, f_neg_01875);
+    platform::write_f32(this.wrapping_add(0x1C) as usize, f_zero);
+    platform::write_f32(this.wrapping_add(0x20) as usize, f_neg_4);
+    platform::write_f32(this.wrapping_add(0x24) as usize, f_zero);
+    platform::write_u16(this.wrapping_add(0x34) as usize, 0);
+    platform::write_u16(this.wrapping_add(0x36) as usize, 0);
+    platform::write_u16(this.wrapping_add(0x38) as usize, 0);
+    platform::write_u16(this.wrapping_add(0x48) as usize, 240);
+    platform::write_u32(this.wrapping_add(0x2D0) as usize, 4);
+    platform::write_u32(this.wrapping_add(0x2D8) as usize, variant);
+
+    let scale = if matches!(variant, 2 | 4 | 7 | 8) {
+        platform::read_f32(0x8042_C05C)
+    } else {
+        platform::read_f32(0x8042_C060)
+    };
+    platform::write_f32(this.wrapping_add(0x28) as usize, scale);
+    platform::write_f32(this.wrapping_add(0x2C) as usize, scale);
+    platform::write_f32(this.wrapping_add(0x30) as usize, scale);
+
+    platform::call1(0x8009_0600, this);
+
+    let post_kind = platform::read_u32(this.wrapping_add(0x2D8) as usize);
+    let pattern = platform::read_u32(this.wrapping_add(0x44) as usize) & 0x3;
+    if post_kind != 6 {
+        platform::write_f32(
+            this.wrapping_add(0x0C) as usize,
+            platform::read_f32(0x8042_C064),
+        );
+    }
+
+    let f15 = platform::read_f32(0x8042_C068);
+    let f16 = platform::read_f32(0x8042_C06C);
+    let f17 = platform::read_f32(0x8042_C070);
+    let f18 = platform::read_f32(0x8042_C074);
+    let f19 = platform::read_f32(0x8042_C078);
+    let f20 = platform::read_f32(0x8042_C07C);
+    let f21 = platform::read_f32(0x8042_C080);
+    let f22 = platform::read_f32(0x8042_C084);
+    let f23 = platform::read_f32(0x8042_C088);
+    let f24 = platform::read_f32(0x8042_C08C);
+    let f25 = platform::read_f32(0x8042_C090);
+    let f26 = platform::read_f32(0x8042_C094);
+    let f27 = platform::read_f32(0x8042_C098);
+    let f28 = platform::read_f32(0x8042_C09C);
+    let f29 = platform::read_f32(0x8042_C0A0);
+    let f30 = platform::read_f32(0x8042_C054);
+    let f31 = platform::read_f32(0x8042_C0A4);
+
+    let rand_f32 = platform::guest_fn!(0x800B_2F10, fn(f32) -> f32);
+
+    let mut elem = this.wrapping_add(0x230);
+    let mut offset_ptr = 0x8035_6000u32;
+    let mut vel_ptr = 0x8035_6020u32.wrapping_add(pattern << 5);
+    let mut i = 0i32;
+
+    while i < (platform::read_u32(this.wrapping_add(0x2D0) as usize) as i32) {
+        let base_x = platform::read_f32(this.wrapping_add(0x04) as usize);
+        let base_y = platform::read_f32(this.wrapping_add(0x08) as usize);
+        let base_z = platform::read_f32(this.wrapping_add(0x0C) as usize);
+        platform::write_f32(elem as usize, base_x);
+        platform::write_f32(elem.wrapping_add(0x08) as usize, base_z);
+        platform::write_f32(elem.wrapping_add(0x04) as usize, base_y + f15);
+
+        if (platform::read_u8(0x8042_9ED0) as i8) == 0 {
+            platform::write_f32(0x8035_6000, f16);
+            platform::write_f32(0x8035_6004, f17);
+            platform::write_f32(0x8035_6008, f16);
+            platform::write_f32(0x8035_600C, f16);
+            platform::write_f32(0x8035_6010, f17);
+            platform::write_f32(0x8035_6014, f17);
+            platform::write_f32(0x8035_6018, f17);
+            platform::write_f32(0x8035_601C, f16);
+            platform::write_u8(0x8042_9ED0, 1);
+        }
+
+        let ox = platform::read_f32(offset_ptr as usize);
+        let oy = platform::read_f32(offset_ptr.wrapping_add(4) as usize);
+        let ex = platform::read_f32(elem as usize);
+        platform::write_f32(elem as usize, ex + ox);
+        let ey = platform::read_f32(elem.wrapping_add(4) as usize);
+        platform::write_f32(elem.wrapping_add(4) as usize, ey + oy);
+
+        if (platform::read_u8(0x8042_9ED1) as i8) == 0 {
+            platform::write_f32(0x8035_6020, f18);
+            platform::write_f32(0x8035_6024, f19);
+            platform::write_f32(0x8035_6028, f20);
+            platform::write_f32(0x8035_602C, f21);
+            platform::write_f32(0x8035_6030, f22);
+            platform::write_f32(0x8035_6034, f23);
+            platform::write_f32(0x8035_6038, f24);
+            platform::write_f32(0x8035_603C, f25);
+            platform::write_f32(0x8035_6040, f26);
+            platform::write_f32(0x8035_6044, f27);
+            platform::write_f32(0x8035_6048, f18);
+            platform::write_f32(0x8035_604C, f28);
+            platform::write_f32(0x8035_6050, f29);
+            platform::write_f32(0x8035_6054, f21);
+            platform::write_f32(0x8035_6058, f24);
+            platform::write_f32(0x8035_605C, f19);
+            platform::write_u8(0x8042_9ED1, 1);
+        }
+
+        platform::write_f32(
+            elem.wrapping_add(0x0C) as usize,
+            platform::read_f32(vel_ptr as usize),
+        );
+        platform::write_f32(
+            elem.wrapping_add(0x10) as usize,
+            platform::read_f32(vel_ptr.wrapping_add(4) as usize),
+        );
+        let jitter = rand_f32(platform::read_f32(0x8042_C060));
+        let vy = platform::read_f32(elem.wrapping_add(0x10) as usize) + jitter;
+        platform::write_f32(elem.wrapping_add(0x10) as usize, vy);
+        platform::write_f32(elem.wrapping_add(0x14) as usize, f30);
+        platform::write_u8(elem.wrapping_add(0x19) as usize, i as u8);
+
+        let kind = platform::read_u32(this.wrapping_add(0x2D8) as usize);
+        if kind == 3 || kind == 7 {
+            let vx = platform::read_f32(elem.wrapping_add(0x0C) as usize) * f22;
+            platform::write_f32(elem.wrapping_add(0x0C) as usize, vx);
+            let vy2 = platform::read_f32(elem.wrapping_add(0x10) as usize) * f22;
+            platform::write_f32(elem.wrapping_add(0x10) as usize, vy2);
+        } else if kind == 2 || kind == 4 || kind == 8 {
+            let vx = platform::read_f32(elem.wrapping_add(0x0C) as usize) * f31;
+            platform::write_f32(elem.wrapping_add(0x0C) as usize, vx);
+            let vy2 = platform::read_f32(elem.wrapping_add(0x10) as usize) * f31;
+            platform::write_f32(elem.wrapping_add(0x10) as usize, vy2);
+        }
+
+        elem = elem.wrapping_add(0x1C);
+        offset_ptr = offset_ptr.wrapping_add(8);
+        vel_ptr = vel_ptr.wrapping_add(8);
+        i = i.wrapping_add(1);
+    }
+}

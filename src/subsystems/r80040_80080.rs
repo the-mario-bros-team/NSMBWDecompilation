@@ -4758,3 +4758,174 @@ pub unsafe fn fn_80043a30(this: u32, id: i8) -> u32 {
     }
     hit
 }
+
+/// Inserts or merges a 0x42-byte record into the `(group, slot)` 16-entry table
+/// at `this + 0x1078 + group * 0x2200 + slot * 0x440` according to `mode`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8007D930`.
+/// - Address: `0x8007D930`, extent `0x72C` bytes (1836 bytes, end `0x8007E05C`),
+///   ending at the `bclr 20,0` at `0x8007E058`.
+/// - Table: unreferenced in data tables (preceded by a zero word at `0x8007D92C`).
+/// - Observed: `stwu r1,-0x30(r1)`; `mflr r0`; saves `r27..r31` via `bl 0x802DCD74`;
+///   dispatches on `r6` (`0`/`3`, `1`, `2`, `4`, `5`, default returns). Modes `0`/`3`
+///   allocate a slot via `bl 0x8007D5B0(this, entry, slot, group)`, copy all 16 `f32`
+///   words (`+0x00..+0x3C`) and store `entry[+0x40] | 3`. Modes `1`/`2` scan the 16
+///   `0x44`-byte entries for one with flag bit `0x2` (mode `1`) or `0x1` (mode `2`)
+///   clear and matching `+0x14`, falling back to `bl 0x8007D5B0`; modes `4`/`5` do
+///   the same matching `+0x2C` and falling back to `bl 0x8007D770`. Modes `2`/`5`
+///   quantize `entry[+0x04]` / `entry[+0x1C]` via `(s16)(s32)(val + 16.0f)` using
+///   `0x8042BE08` (`16.0f`) and `0x8042BD30`, copy the remaining mode-specific floats,
+///   and OR the `+0x40` flags with `0x2` (modes `1`/`4`) or `0x1` (modes `2`/`5`).
+///
+/// # Arguments
+/// * `this` - table owner base (`r3`).
+/// * `entry` - source 0x42-byte record pointer (`r4`).
+/// * `group` - outer table index, stride `0x2200` (`r5`).
+/// * `mode` - insertion/merge mode `0..=5` (`r6`).
+/// * `slot` - inner table index, stride `0x440` (`r7`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every stride, mask, float conversion, copy offset and helper call is
+/// literal; the semantic domain of the 0x44-byte records is not inferred.
+pub unsafe fn fn_8007d930(this: u32, entry: u32, group: u32, mode: i32, slot: u32) {
+    let table_base = this
+        .wrapping_add(group.wrapping_mul(0x2200))
+        .wrapping_add(0x1078)
+        .wrapping_add(slot.wrapping_mul(0x440));
+
+    match mode {
+        0 | 3 => {
+            let idx = platform::call4(0x8007_D5B0, this, entry, slot, group) & 0xFF;
+            let dst = table_base.wrapping_add(idx.wrapping_mul(0x44));
+            let mut off = 0u32;
+            while off < 0x40 {
+                write_f32(
+                    dst.wrapping_add(off) as usize,
+                    read_f32(entry.wrapping_add(off) as usize),
+                );
+                off += 4;
+            }
+            let flags = read_u16(entry.wrapping_add(0x40) as usize) | 0x3;
+            write_u16(dst.wrapping_add(0x40) as usize, flags);
+        }
+        1 => {
+            let target_key = read_f32(entry.wrapping_add(0x14) as usize);
+            let mut idx = 0u32;
+            while idx < 16 {
+                let item = table_base.wrapping_add((idx & 0xFF).wrapping_mul(0x44));
+                if (read_u16(item.wrapping_add(0x40) as usize) & 0x2) == 0
+                    && read_f32(item.wrapping_add(0x14) as usize) == target_key
+                {
+                    break;
+                }
+                idx += 1;
+            }
+            if (idx & 0xFF) >= 0x10 {
+                idx = platform::call4(0x8007_D5B0, this, entry, slot, group);
+            }
+            let dst = table_base.wrapping_add((idx & 0xFF).wrapping_mul(0x44));
+            for &off in &[0x00u32, 0x08, 0x0C, 0x10, 0x14, 0x30, 0x34, 0x38, 0x3C] {
+                write_f32(
+                    dst.wrapping_add(off) as usize,
+                    read_f32(entry.wrapping_add(off) as usize),
+                );
+            }
+            let flags = read_u16(dst.wrapping_add(0x40) as usize)
+                | read_u16(entry.wrapping_add(0x40) as usize)
+                | 0x2;
+            write_u16(dst.wrapping_add(0x40) as usize, flags);
+        }
+        2 => {
+            let target_key = read_f32(entry.wrapping_add(0x14) as usize);
+            let mut idx = 0u32;
+            while idx < 16 {
+                let item = table_base.wrapping_add((idx & 0xFF).wrapping_mul(0x44));
+                if (read_u16(item.wrapping_add(0x40) as usize) & 0x1) == 0
+                    && read_f32(item.wrapping_add(0x14) as usize) == target_key
+                {
+                    break;
+                }
+                idx += 1;
+            }
+            if (idx & 0xFF) >= 0x10 {
+                idx = platform::call4(0x8007_D5B0, this, entry, slot, group);
+            }
+            let dst = table_base.wrapping_add((idx & 0xFF).wrapping_mul(0x44));
+            let biased = read_f32(0x8042_BE08) + read_f32(entry.wrapping_add(0x04) as usize);
+            let quantized = ((biased as i32) as i16) as f32;
+            write_f32(dst.wrapping_add(0x04) as usize, quantized);
+            for &off in &[0x08u32, 0x0C, 0x10, 0x14, 0x30, 0x34, 0x38, 0x3C] {
+                write_f32(
+                    dst.wrapping_add(off) as usize,
+                    read_f32(entry.wrapping_add(off) as usize),
+                );
+            }
+            let flags = read_u16(dst.wrapping_add(0x40) as usize)
+                | read_u16(entry.wrapping_add(0x40) as usize)
+                | 0x1;
+            write_u16(dst.wrapping_add(0x40) as usize, flags);
+        }
+        4 => {
+            let target_key = read_f32(entry.wrapping_add(0x2C) as usize);
+            let mut idx = 0u32;
+            while idx < 16 {
+                let item = table_base.wrapping_add((idx & 0xFF).wrapping_mul(0x44));
+                if (read_u16(item.wrapping_add(0x40) as usize) & 0x2) == 0
+                    && read_f32(item.wrapping_add(0x2C) as usize) == target_key
+                {
+                    break;
+                }
+                idx += 1;
+            }
+            if (idx & 0xFF) >= 0x10 {
+                idx = platform::call4(0x8007_D770, this, entry, slot, group);
+            }
+            let dst = table_base.wrapping_add((idx & 0xFF).wrapping_mul(0x44));
+            for &off in &[0x18u32, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C] {
+                write_f32(
+                    dst.wrapping_add(off) as usize,
+                    read_f32(entry.wrapping_add(off) as usize),
+                );
+            }
+            let flags = read_u16(dst.wrapping_add(0x40) as usize)
+                | read_u16(entry.wrapping_add(0x40) as usize)
+                | 0x2;
+            write_u16(dst.wrapping_add(0x40) as usize, flags);
+        }
+        5 => {
+            let target_key = read_f32(entry.wrapping_add(0x2C) as usize);
+            let mut idx = 0u32;
+            while idx < 16 {
+                let item = table_base.wrapping_add((idx & 0xFF).wrapping_mul(0x44));
+                if (read_u16(item.wrapping_add(0x40) as usize) & 0x1) == 0
+                    && read_f32(item.wrapping_add(0x2C) as usize) == target_key
+                {
+                    break;
+                }
+                idx += 1;
+            }
+            if (idx & 0xFF) >= 0x10 {
+                idx = platform::call4(0x8007_D770, this, entry, slot, group);
+            }
+            let dst = table_base.wrapping_add((idx & 0xFF).wrapping_mul(0x44));
+            let biased = read_f32(0x8042_BE08) + read_f32(entry.wrapping_add(0x1C) as usize);
+            let quantized = ((biased as i32) as i16) as f32;
+            write_f32(dst.wrapping_add(0x1C) as usize, quantized);
+            for &off in &[0x20u32, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C] {
+                write_f32(
+                    dst.wrapping_add(off) as usize,
+                    read_f32(entry.wrapping_add(off) as usize),
+                );
+            }
+            let flags = read_u16(dst.wrapping_add(0x40) as usize)
+                | read_u16(entry.wrapping_add(0x40) as usize)
+                | 0x1;
+            write_u16(dst.wrapping_add(0x40) as usize, flags);
+        }
+        _ => {}
+    }
+}

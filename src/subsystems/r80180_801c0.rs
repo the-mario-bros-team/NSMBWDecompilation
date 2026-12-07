@@ -3213,3 +3213,567 @@ pub unsafe fn fn_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
     }
 }
 
+// ===========================================================================
+// Phase 1.5 transcription lane - 4 bodies in `0x80180090..0x801AD8A0`
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 0x80180090 - walk pane subtree and write +0xF4 on matching RTTI nodes
+// ---------------------------------------------------------------------------
+
+/// Walks the pane tree rooted at `this+0x10` (three levels unrolled, then
+/// `0x8017F7A0` recursively) and stores `value` at `+0xF4` of every node whose
+/// runtime type chain contains `0x80378020`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80180090`.
+/// - Address: `0x80180090`, extent `424` bytes, ending at the `bclr 20,0` at
+///   `0x80180234`.
+/// - Table: data-ref site `0x8032B268`, role unknown.
+/// - Observed: loads root pane from `this+0x10`; checks `vtable+0x0C`
+///   (`GetRuntimeTypeInfo`) parent chain against `0x80378020` (`lis 0x8038` /
+///   `addi -32736`) and writes `r4` to `node+0xF4` when matched; unrolls child
+///   intrusive-list walks (`node+0x14` sentinel, link at `child+0x04`) for
+///   depths 1 and 2 and calls `0x8017F7A0(child, value)` at depth 3.
+///
+/// # Arguments
+/// * `this` - layout wrapper whose `+0x10` holds the root pane pointer (r3).
+/// * `value` - word stored at `+0xF4` of each matching pane (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every virtual slot, RTTI pointer, list sentinel offset, store and
+/// recursive call target is literal.
+pub unsafe fn fn_80180090(this: u32, value: u32) {
+    let apply_if_match = |node: u32| {
+        let vtable = read_u32(node as usize);
+        let get_rtti = read_u32(vtable as usize + 0x0C);
+        let mut rtti = platform::call1(get_rtti as usize, node);
+        let mut matched = false;
+        while rtti != 0 {
+            if rtti == 0x8037_8020 {
+                matched = true;
+                break;
+            }
+            rtti = read_u32(rtti as usize);
+        }
+        if matched && node != 0 {
+            write_u32(node as usize + 0xF4, value);
+        }
+    };
+
+    let root = read_u32(this as usize + 0x10);
+    apply_if_match(root);
+
+    let sentinel1 = root.wrapping_add(0x14);
+    let mut link1 = read_u32(sentinel1 as usize);
+    while link1 != sentinel1 {
+        let child1 = link1.wrapping_sub(4);
+        apply_if_match(child1);
+
+        let sentinel2 = child1.wrapping_add(0x14);
+        let mut link2 = read_u32(sentinel2 as usize);
+        while link2 != sentinel2 {
+            let child2 = link2.wrapping_sub(4);
+            apply_if_match(child2);
+
+            let sentinel3 = child2.wrapping_add(0x14);
+            let mut link3 = read_u32(sentinel3 as usize);
+            while link3 != sentinel3 {
+                platform::call2(0x8017_F7A0, link3.wrapping_sub(4), value);
+                link3 = read_u32(link3 as usize);
+            }
+            link2 = read_u32(link2 as usize);
+        }
+        link1 = read_u32(link1 as usize);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80198290 - allocate/steal sound handle slot and start sound with overrides
+// ---------------------------------------------------------------------------
+
+/// Selects a free or lowest-priority sound slot in `this`, starts `sound_id`
+/// via `0x8027B160`, applies optional volume/priority/pitch overrides, and
+/// returns the slot's handle pointer (or `0` on failure).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80198290`.
+/// - Address: `0x80198290`, extent `972` bytes, ending at the `bclr 20,0` at
+///   `0x80198658`.
+/// - Table: data-ref sites `0x8030F144` and `0x8032E024`, role unknown.
+/// - Observed: returns `0` if `0x8019DC90([0x8042A4A8]) != 0`; reads user
+///   params from `0x80275760` (`r31 = low nibble`, defaulting to `2` when zero;
+///   `r29 = (bits 4..7) != 0`) and sound info into `r1+0x20` via `0x80275780`;
+///   scans `this+0x54` 20-byte slots starting at `this+0x64` to count active
+///   matches, decrement their `+0x74` priority, track the lowest priority slot
+///   and first free slot; stops the victim via `0x80266250` when stealing;
+///   writes `1.0f` (`0x8042DDC8`) to `+0x70` and initial priority to `+0x74`;
+///   calls `0x8027B160`, `0x8019ECE0` with `[1.0, 0, 1.0, 0.0]` at `r1+0x10`,
+///   `0x80196660` (inverted flags gating `0x80267420`, `0x80267390` and
+///   `0x802674C0`), `0x80197400`, and if `0x80275770 == 1` configures a
+///   sequence handle at `r1+0x08` via `0x80272C40`/`0x80272A10`/`0x80272D40`.
+///
+/// # Arguments
+/// * `this` - sound actor/emitter object (r3).
+/// * `sound_id` - sound archive entry id (r4).
+/// * `arg5` - parameter passed to `0x8019ECE0` (r5).
+/// * `arg6` - parameter passed to `0x80272A10` for sequence sounds (r6).
+/// * `arg7` - parameter passed to `0x80197400` (r7).
+///
+/// # Returns
+/// Pointer to the chosen slot's sound handle (`this + slot*20 + 0x64`), or `0`
+/// if suppressed or no slot could be started.
+///
+/// # Confidence
+/// high - every global (`r13`/`r2`), stack buffer layout, flag mask, signed
+/// comparison and call sequence is literal.
+pub unsafe fn fn_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: u32) -> u32 {
+    if platform::call1(0x8019_DC90, read_u32(0x8042_A4A8)) != 0 {
+        return 0;
+    }
+
+    let archive = read_u32(read_u32(0x8042_A488) as usize + 0x100);
+    let mut max_voices = platform::call2(0x8027_5760, archive, sound_id) & 0x0F;
+
+    let archive = read_u32(read_u32(0x8042_A488) as usize + 0x100);
+    let hi_nibble = platform::call2(0x8027_5760, archive, sound_id) & 0xF0;
+    let no_steal = (hi_nibble.wrapping_neg() | hi_nibble) >> 31;
+
+    let sound_info = GuestLocal::at_frame(0x20, [0u32; 8]);
+    let sound_info_ptr = sound_info.as_ptr() as usize;
+    let archive = read_u32(read_u32(0x8042_A488) as usize + 0x100);
+    platform::call3(0x8027_5780, archive, sound_id, sound_info_ptr as u32);
+
+    if max_voices == 0 {
+        max_voices = 2;
+    }
+
+    let mut best_prio = read_u32(sound_info_ptr + 0x0C) as i32;
+    let mut slot_ptr = this;
+    let mut same_count = 0u32;
+    let mut best_slot = -1i16;
+    let mut free_slot = -1i16;
+    let mut idx = 0i16;
+
+    while (idx as i32 as u32) < read_u32(this as usize + 0x54) {
+        let handle = read_u32(slot_ptr as usize + 0x64);
+        let matched = if handle != 0 {
+            let cur_id = read_u32(handle as usize + 0x9C);
+            sound_id == cur_id
+        } else {
+            false
+        };
+        if matched {
+            let dec = read_u32(slot_ptr as usize + 0x74).wrapping_sub(1);
+            same_count = same_count.wrapping_add(1);
+            write_u32(slot_ptr as usize + 0x74, dec);
+            if best_prio > dec as i32 {
+                best_prio = dec as i32;
+                best_slot = idx;
+            }
+        } else if free_slot < 0 && handle == 0 {
+            free_slot = idx;
+        }
+        slot_ptr = slot_ptr.wrapping_add(20);
+        idx = idx.wrapping_add(1);
+    }
+
+    let mut chosen: i32 = if (same_count & 0xFFFF) < (max_voices & 0xFF) {
+        free_slot as i32
+    } else if no_steal != 0 {
+        -1
+    } else {
+        let s = best_slot as i32;
+        if s >= 0 {
+            let victim = read_u32(this.wrapping_add((s * 20) as u32) as usize + 0x64);
+            if victim != 0 {
+                platform::call2(0x8026_6250, victim, 0);
+            }
+        }
+        s
+    };
+
+    if chosen >= 0 && (chosen as u32) < read_u32(this as usize + 0x54) {
+        let slot_base = this.wrapping_add((chosen * 20) as u32);
+        write_f32(slot_base as usize + 0x70, read_f32(0x8042_DDC8));
+        write_u32(slot_base as usize + 0x74, read_u32(sound_info_ptr + 0x0C));
+    } else {
+        chosen = -1;
+    }
+
+    if chosen < 0 {
+        return 0;
+    }
+
+    let slot_offset = (chosen * 20) as u32;
+    let handle_ptr = this.wrapping_add(slot_offset).wrapping_add(0x64);
+    if handle_ptr == 0 {
+        return 0;
+    }
+
+    platform::call4(0x8027_B160, this, handle_ptr, sound_id, 0);
+    if read_u32(handle_ptr as usize) == 0 {
+        return 0;
+    }
+
+    let info = GuestLocal::at_frame(0x10, [0u32; 4]);
+    let info_ptr = info.as_ptr() as usize;
+    let one = read_f32(0x8042_DDC8);
+    let zero = read_f32(0x8042_DDCC);
+    write_f32(info_ptr, one);
+    write_u32(info_ptr + 0x04, 0);
+    write_f32(info_ptr + 0x08, one);
+    write_f32(info_ptr + 0x0C, zero);
+    platform::call4(
+        0x8019_ECE0,
+        read_u32(this as usize + 0x5C),
+        info_ptr as u32,
+        arg5,
+        0,
+    );
+
+    if chosen >= 0 {
+        let h = read_u32(handle_ptr as usize);
+        if h != 0 {
+            let mgr = read_u32(0x8042_A488);
+            let id = read_u32(h as usize + 0x9C);
+            let inv_flags = !platform::call2(0x8019_6660, mgr, id);
+
+            let apply_vol = if (inv_flags & 0x01) != 0 {
+                true
+            } else {
+                let state_obj = read_u32(0x8042_A4A8);
+                let mode = read_u32(state_obj as usize + 0x14);
+                mode == 3 || (mode == 2 && read_u32(state_obj as usize + 0x10) == 3)
+            };
+            if apply_vol {
+                let vol = read_f32(info_ptr);
+                write_f32(this.wrapping_add(slot_offset) as usize + 0x6C, vol);
+                let h2 = read_u32(handle_ptr as usize);
+                let vol2 = read_f32(info_ptr);
+                if h2 != 0 {
+                    platform::guest_fn!(0x8026_7420, fn(u32, u32, f32))(h2, 0, vol2);
+                }
+            }
+
+            if (inv_flags & 0x08) != 0 {
+                let h2 = read_u32(handle_ptr as usize);
+                let archive = read_u32(read_u32(0x8042_A488) as usize + 0x100);
+                let id2 = if h2 != 0 {
+                    read_u32(h2 as usize + 0x9C)
+                } else {
+                    0xFFFF_FFFF
+                };
+                let sound_info2 = GuestLocal::at_frame(0x40, [0u32; 8]);
+                let sound_info2_ptr = sound_info2.as_ptr() as usize;
+                platform::call3(0x8027_5780, archive, id2, sound_info2_ptr as u32);
+                let delta = read_u32(info_ptr + 0x04) as i32;
+                let h3 = read_u32(handle_ptr as usize);
+                let base_prio = read_u32(sound_info2_ptr + 0x0C);
+                if h3 != 0 {
+                    let prio = if delta < 0 {
+                        base_prio.wrapping_add(delta as u32)
+                    } else {
+                        base_prio
+                    };
+                    platform::call2(0x8026_7390, h3, prio);
+                }
+            }
+
+            if (inv_flags & 0x02) != 0 {
+                let h3 = read_u32(handle_ptr as usize);
+                let pitch = read_f32(info_ptr + 0x0C);
+                if h3 != 0 {
+                    platform::guest_fn!(0x8026_74C0, fn(u32, f32))(h3, pitch);
+                }
+            }
+        }
+    }
+
+    platform::call4(0x8019_7400, this, handle_ptr, sound_id, arg7);
+
+    let archive = read_u32(read_u32(0x8042_A488) as usize + 0x100);
+    if platform::call2(0x8027_5770, archive, sound_id) == 1 {
+        let seq_handle = GuestLocal::at_frame(0x08, 0u32);
+        let seq_ptr = seq_handle.as_ptr() as u32;
+        platform::call2(0x8027_2C40, seq_ptr, handle_ptr);
+        let seq = read_u32(seq_ptr as usize);
+        if seq != 0 {
+            platform::call3(0x8027_2A10, seq, 0, arg6);
+        }
+        platform::call1(0x8027_2D40, seq_ptr);
+    }
+
+    handle_ptr
+}
+
+// ---------------------------------------------------------------------------
+// 0x801AB760 - OSAlarm decrementer exception callback
+// ---------------------------------------------------------------------------
+
+/// Handles a decrementer exception by firing the head alarm in the global
+/// queue at `0x8042A680`, re-inserting periodic alarms, re-arming the
+/// decrementer, and running the alarm handler on a temporary stack context.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801AB760`.
+/// - Address: `0x801AB760`, extent `556` bytes, ending at the `bclr 20,0` at
+///   `0x801AB988` (followed by zero padding and the separate
+///   `DecrementerExceptionHandler` stub at `0x801AB990`).
+/// - Table: none - unreferenced by data tables (tail-branched from
+///   `0x801AB9DC`).
+/// - Observed: queries `0x801B5FB0` (`__OSGetSystemTime`) and loads head
+///   alarm from `0x8042A680` (`r13-0x5000`); if null or `now < alarm.fire`,
+///   re-arms decrementer via `0x801A9B80` (clamped to `[0, 0x7FFFFFFF]`) and
+///   calls `0x801ACE30(context)`; otherwise dequeues the alarm, re-inserts it
+///   via `0x801AB2F0` when `period > 0`, re-arms the decrementer for the new
+///   head, disables scheduling (`0x801B4B70`), sets up a 712-byte stack
+///   context at `r1+0x08` (`0x801ACF80`/`0x801ACD40`), invokes
+///   `handler(alarm, context)`, restores `context`, re-enables scheduling
+///   (`0x801B4BB0`), calls `0x801B50D0`, and loads `context` via `0x801ACE30`.
+///
+/// # Arguments
+/// * `_exception` - exception number (r3, unused).
+/// * `context` - interrupted `OSContext` pointer (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every 64-bit signed comparison, queue update, decrementer clamp and
+/// context switch call is literal; early `OSLoadContext` paths return because
+/// `0x801ACE30` never returns on hardware.
+pub unsafe fn fn_801ab760(_exception: u32, context: u32) {
+    let get_time = || platform::guest_fn!(0x801B_5FB0, fn() -> u64)() as i64;
+    let set_timer = |alarm: u32| {
+        let now = get_time();
+        let fire = ((read_u32(alarm as usize + 0x08) as i64) << 32)
+            | (read_u32(alarm as usize + 0x0C) as u64 as i64);
+        let diff = fire.wrapping_sub(now);
+        if diff < 0 {
+            platform::call1(0x801A_9B80, 0);
+        } else if diff < 0x8000_0000 {
+            platform::call1(0x801A_9B80, diff as u32);
+        } else {
+            platform::call1(0x801A_9B80, 0x7FFF_FFFF);
+        }
+    };
+
+    let now = get_time();
+    let alarm = read_u32(0x8042_A680);
+    if alarm == 0 {
+        platform::call1(0x801A_CE30, context);
+        return;
+    }
+
+    let fire = ((read_u32(alarm as usize + 0x08) as i64) << 32)
+        | (read_u32(alarm as usize + 0x0C) as u64 as i64);
+    if now < fire {
+        set_timer(alarm);
+        platform::call1(0x801A_CE30, context);
+        return;
+    }
+
+    let next = read_u32(alarm as usize + 0x14);
+    write_u32(0x8042_A680, next);
+    if next == 0 {
+        write_u32(0x8042_A684, 0);
+    } else {
+        write_u32(next as usize + 0x10, 0);
+    }
+
+    let handler = read_u32(alarm as usize);
+    write_u32(alarm as usize, 0);
+
+    let period = ((read_u32(alarm as usize + 0x18) as i64) << 32)
+        | (read_u32(alarm as usize + 0x1C) as u64 as i64);
+    if period > 0 {
+        platform::call5(0x801A_B2F0, alarm, 1, 0, 0, handler);
+    }
+
+    let head = read_u32(0x8042_A680);
+    if head != 0 {
+        set_timer(head);
+    }
+
+    platform::call0(0x801B_4B70);
+    let alarm_ctx = GuestLocal::at_frame(0x08, [0u32; 178]);
+    let alarm_ctx_ptr = alarm_ctx.as_ptr() as u32;
+    platform::call1(0x801A_CF80, alarm_ctx_ptr);
+    platform::call1(0x801A_CD40, alarm_ctx_ptr);
+    platform::call2(handler as usize, alarm, context);
+    platform::call1(0x801A_CF80, alarm_ctx_ptr);
+    platform::call1(0x801A_CD40, context);
+    platform::call0(0x801B_4BB0);
+    platform::call0(0x801B_50D0);
+    platform::call1(0x801A_CE30, context);
+}
+
+// ---------------------------------------------------------------------------
+// 0x801AD8A0 - __OSUnhandledException dispatcher and crash reporter
+// ---------------------------------------------------------------------------
+
+/// Dispatches recoverable exceptions to the error handler table at
+/// `0x8038E590` (with special handling for FPU program exceptions) and
+/// otherwise prints a diagnostic report and halts via `0x801A9BA0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x801AD8A0`.
+/// - Address: `0x801AD8A0`, extent `764` bytes, ending at the `bclr 20,0` at
+///   `0x801ADB98`.
+/// - Table: none - unreferenced by data tables.
+/// - Observed: queries `0x801B5F80` (`OSGetTime`); tests `SRR1 & 0x02`
+///   (`context+0x19C`) for recoverability; for `exception == 6` with
+///   `SRR1 & 0x00100000` and non-null `0x8038E5D0`, promotes to exception `16`,
+///   saves `__OSFPUContext` (`0x800000D8`) via `0x801ACD30`, clears FPSCR bits
+///   with `& 0x6005F8FF`, invokes slot 16 if the context matches, clears
+///   `MSR_FP` (`& 0xFFFFDFFF`) and `__OSFPUContext`, and calls `0x801ACE30`;
+///   otherwise dispatches `0x8038E590[(exception & 0xFF) * 4]` or returns on
+///   `exception == 8`; unhandled/non-recoverable paths report via `0x8015F730`
+///   and `0x801AD070`, print exception-specific details (`2`, `3`, `5`, `6`,
+///   `15` reading MMIO `0xCC005030..5032`/`0xCC005020..5022`/`0xCD006014`) and
+///   last-interrupt state at `0x8042A6C8..0x8042A6D4`, then call `0x801A9BA0`.
+///
+/// # Arguments
+/// * `exception` - exception vector index (r3).
+/// * `context` - saved `OSContext` pointer (r4).
+/// * `dsisr` - DSISR value at fault time (r5).
+/// * `dar` - DAR value at fault time (r6).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every bitmask, exception-table address, format-string pointer, MMIO
+/// load and `r13`-relative global is literal; `OSLoadContext` paths return
+/// because `0x801ACE30` never returns on hardware.
+pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
+    let time = platform::guest_fn!(0x801B_5F80, fn() -> u64)();
+    let time_hi = (time >> 32) as u32;
+    let time_lo = time as u32;
+    let srr1 = read_u32(context as usize + 0x19C);
+
+    if (srr1 & 0x02) == 0 {
+        platform::call2(0x8015_F730, 0x8033_2C64, exception);
+    } else {
+        if exception == 6 && (srr1 & 0x0010_0000) != 0 && read_u32(0x8038_E5D0) != 0 {
+            let msr = platform::guest_fn!(0x801A_9B20, fn() -> u32)();
+            platform::call1(0x801A_9B30, msr | 0x2000);
+            let fp_ctx = read_u32(0x8000_00D8);
+            if fp_ctx != 0 {
+                platform::call1(0x801A_CD30, fp_ctx);
+            }
+            let fpscr = platform::guest_fn!(0x801A_9C20, fn() -> u32)();
+            platform::call1(0x801A_9C40, fpscr & 0x6005_F8FF);
+            platform::call1(0x801A_9B30, msr);
+
+            if read_u32(0x8000_00D8) == context {
+                platform::call0(0x801B_4B70);
+                let handler = read_u32(0x8038_E5D0);
+                platform::call4(handler as usize, 16, context, dsisr, dar);
+                let srr1_now = read_u32(context as usize + 0x19C);
+                write_u32(context as usize + 0x19C, srr1_now & 0xFFFF_DFFF);
+                write_u32(0x8000_00D8, 0);
+                let ctx_fpscr = read_u32(context as usize + 0x194);
+                write_u32(context as usize + 0x194, ctx_fpscr & 0x6005_F8FF);
+                platform::call0(0x801B_4BB0);
+                platform::call0(0x801B_50D0);
+            } else {
+                let srr1_now = read_u32(context as usize + 0x19C);
+                write_u32(context as usize + 0x19C, srr1_now & 0xFFFF_DFFF);
+                write_u32(0x8000_00D8, 0);
+            }
+            platform::call1(0x801A_CE30, context);
+            return;
+        }
+
+        let handler_addr = 0x8038_E590usize + (((exception & 0xFF) << 2) as usize);
+        if read_u32(handler_addr) != 0 {
+            platform::call0(0x801B_4B70);
+            let handler = read_u32(handler_addr);
+            platform::call4(handler as usize, exception, context, dsisr, dar);
+            platform::call0(0x801B_4BB0);
+            platform::call0(0x801B_50D0);
+            platform::call1(0x801A_CE30, context);
+            return;
+        }
+
+        if exception == 8 {
+            platform::call1(0x801A_CE30, context);
+            return;
+        }
+
+        platform::call2(0x8015_F730, 0x8033_2C84, exception);
+    }
+
+    platform::call1(0x8015_F730, 0x8042_950C);
+    platform::call1(0x801A_D070, context);
+    platform::call3(0x8015_F730, 0x8033_2C9C, dsisr, dar);
+    platform::call4(0x8015_F730, 0x8033_2CD0, 0, time_hi, time_lo);
+
+    match exception {
+        2 => {
+            platform::call3(
+                0x8015_F730,
+                0x8033_2CE0,
+                read_u32(context as usize + 0x198),
+                dar,
+            );
+        }
+        3 => {
+            platform::call2(
+                0x8015_F730,
+                0x8033_2D40,
+                read_u32(context as usize + 0x198),
+            );
+        }
+        5 => {
+            platform::call3(
+                0x8015_F730,
+                0x8033_2D8C,
+                read_u32(context as usize + 0x198),
+                dar,
+            );
+        }
+        6 => {
+            platform::call3(
+                0x8015_F730,
+                0x8033_2DF0,
+                read_u32(context as usize + 0x198),
+                dar,
+            );
+        }
+        15 => {
+            platform::call1(0x8015_F730, 0x8042_950C);
+            platform::call3(
+                0x8015_F730,
+                0x8033_2E50,
+                read_u16(0xCC00_5030) as u32,
+                read_u16(0xCC00_5032) as u32,
+            );
+            platform::call3(
+                0x8015_F730,
+                0x8033_2E70,
+                read_u16(0xCC00_5020) as u32,
+                read_u16(0xCC00_5022) as u32,
+            );
+            platform::call2(0x8015_F730, 0x8033_2E90, read_u32(0xCD00_6014));
+        }
+        _ => {}
+    }
+
+    platform::call6(
+        0x8015_F730,
+        0x8033_2EAC,
+        read_u16(0x8042_A6CC) as i16 as i32 as u32,
+        read_u32(0x8042_A6C8),
+        0,
+        read_u32(0x8042_A6D0),
+        read_u32(0x8042_A6D4),
+    );
+    platform::call0(0x801A_9BA0);
+}
+

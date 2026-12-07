@@ -9952,3 +9952,1834 @@ pub unsafe fn fn_802a2310(this: u32, arg4: u32, arg5: u32) {
         current = platform::call2(advance, arg5, current);
     }
 }
+
+// ---------------------------------------------------------------------------
+// 0x8026E2B0 - NW4R MML sequence parser step
+// ---------------------------------------------------------------------------
+
+/// Parses and dispatches one MML sequence command (note or control event) from
+/// `track`'s stream cursor at `+0x20`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026E2B0`.
+/// - Address: `0x8026E2B0`, extent `1676` bytes, ending at `bclr 20,0` at
+///   `0x8026E938`; the next start is `0x8026E940`.
+/// - Table: unreferenced `.text` start (no pointer-table slot).
+/// - Observed: `stwu r1,-0x30`; reads opcode bytes through `[track+0x20]`,
+///   handles `0xA2` conditional prefix (`[track+0x24]`), `0xA3..0xA5` second
+///   argument prefixes and `0xA0..0xA1` first argument overrides; notes
+///   (`<0x80`) read velocity and length via `0x8026F2D0`, add signed
+///   `[track+0x8C]` clamped to `0..=127`, call vtable `+0x0C` when
+///   `[track+0x48]==0 && do_note_on!=0`, and update `[track+0x44]`/`+0x4A`
+///   when `[track+0x25]!=0`; control opcodes (`>=0x80`) decode `0x80`/`0x81`/
+///   `0x88`/`0x89`/`0x8A`, `0xB0..0xDF`, `0x90..0x9F`, `0xE0..0xEF`, and
+///   `0xF0..0xFF` (`0xFE` skips 2 bytes, `0xFF` returns `1`, `0xF0` decodes
+///   extended `0x8x`/`0x9x`/`0xEx` sub-commands and falls through to the
+///   vtable `+0x08` dispatch).
+///
+/// # Arguments
+/// * `this` - parser instance whose vtable provides `+0x08` (`CommandProc`)
+///   and `+0x0C` (`NoteOnCommandProc`) (`r3`).
+/// * `track` - sequence track holding the stream cursor at `+0x20` and player
+///   pointer at `+0xC4` (`r4`).
+/// * `do_note_on` - non-zero to emit note-on calls (`r5`).
+///
+/// # Returns
+/// `1` on an executed `0xFF` (end-of-track) opcode, `0` otherwise.
+///
+/// # Safety
+/// `this`, `track`, `[track+0x20]` and `[track+0xC4]` must be valid guest
+/// addresses.
+///
+/// # Confidence
+/// medium - every stream read, prefix override, branch, clamp and virtual call
+/// is literal from the disassembly.
+pub unsafe fn fn_8026e2b0(this: u32, track: u32, do_note_on: u32) -> u32 {
+    let player = read_u32(track as usize + 0xC4);
+    let mut second_arg_type = 0u32;
+    let mut use_alt_arg = false;
+    let mut alt_arg_type = 0u32;
+    let mut exec_flag = 1u32;
+
+    let ptr0 = read_u32(track as usize + 0x20);
+    write_u32(track as usize + 0x20, ptr0.wrapping_add(1));
+    let mut cmd = read_u8(ptr0 as usize) as u32;
+
+    if cmd == 0xA2 {
+        let cond = read_u8(track as usize + 0x24) as u32;
+        let ptr = read_u32(track as usize + 0x20);
+        write_u32(track as usize + 0x20, ptr.wrapping_add(1));
+        cmd = read_u8(ptr as usize) as u32;
+        exec_flag = if cond != 0 { 1 } else { 0 };
+    }
+
+    if cmd == 0xA3 {
+        let ptr = read_u32(track as usize + 0x20);
+        second_arg_type = 2;
+        write_u32(track as usize + 0x20, ptr.wrapping_add(1));
+        cmd = read_u8(ptr as usize) as u32;
+    } else if cmd == 0xA4 {
+        let ptr = read_u32(track as usize + 0x20);
+        second_arg_type = 4;
+        write_u32(track as usize + 0x20, ptr.wrapping_add(1));
+        cmd = read_u8(ptr as usize) as u32;
+    } else if cmd == 0xA5 {
+        let ptr = read_u32(track as usize + 0x20);
+        second_arg_type = 5;
+        write_u32(track as usize + 0x20, ptr.wrapping_add(1));
+        cmd = read_u8(ptr as usize) as u32;
+    }
+
+    if cmd == 0xA0 {
+        let ptr = read_u32(track as usize + 0x20);
+        alt_arg_type = 4;
+        use_alt_arg = true;
+        write_u32(track as usize + 0x20, ptr.wrapping_add(1));
+        cmd = read_u8(ptr as usize) as u32;
+    } else if cmd == 0xA1 {
+        let ptr = read_u32(track as usize + 0x20);
+        alt_arg_type = 5;
+        use_alt_arg = true;
+        write_u32(track as usize + 0x20, ptr.wrapping_add(1));
+        cmd = read_u8(ptr as usize) as u32;
+    }
+
+    if (cmd & 0x80) == 0 {
+        let ptr = read_u32(track as usize + 0x20);
+        write_u32(track as usize + 0x20, ptr.wrapping_add(1));
+        let velocity = read_u8(ptr as usize) as u32;
+        let arg_type = if use_alt_arg { alt_arg_type } else { 3 };
+        let length = platform::call5(
+            0x8026_F2D0,
+            this,
+            track.wrapping_add(0x20),
+            player,
+            track,
+            arg_type,
+        );
+        let transpose = read_u8(track as usize + 0x8C) as i8 as i32;
+        let key_sum = (cmd as i32).wrapping_add(transpose);
+        if exec_flag == 0 {
+            return 0;
+        }
+        let key = if key_sum > 127 {
+            127u32
+        } else if key_sum < 0 {
+            0u32
+        } else {
+            key_sum as u32
+        };
+        if read_u8(track as usize + 0x48) == 0 && do_note_on != 0 {
+            let note_len = if (length as i32) > 0 {
+                length
+            } else {
+                0xFFFF_FFFF
+            };
+            let vtable = read_u32(this as usize);
+            let tie_flag = read_u8(track as usize + 0x26) as u32;
+            let fn_ptr = read_u32(vtable as usize + 0x0C) as usize;
+            platform::call6(fn_ptr, this, track, key, velocity, note_len, tie_flag);
+        }
+        if read_u8(track as usize + 0x25) != 0 {
+            write_u32(track as usize + 0x44, length);
+            if length == 0 {
+                write_u8(track as usize + 0x4A, 1);
+            }
+        }
+        return 0;
+    }
+
+    let mut arg1 = 0u32;
+    let mut arg2 = 0u32;
+    let high_nibble = cmd & 0xF0;
+
+    match high_nibble {
+        0x80 => match cmd {
+            0x80 => {
+                let arg_type = if use_alt_arg { alt_arg_type } else { 3 };
+                let val = platform::call5(
+                    0x8026_F2D0,
+                    this,
+                    track.wrapping_add(0x20),
+                    player,
+                    track,
+                    arg_type,
+                );
+                if exec_flag != 0 {
+                    write_u32(track as usize + 0x44, val);
+                }
+            }
+            0x81 => {
+                let arg_type = if use_alt_arg { alt_arg_type } else { 3 };
+                let val = platform::call5(
+                    0x8026_F2D0,
+                    this,
+                    track.wrapping_add(0x20),
+                    player,
+                    track,
+                    arg_type,
+                );
+                if exec_flag != 0 {
+                    let vtable = read_u32(this as usize);
+                    let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                    platform::call5(fn_ptr, this, track, cmd, val, 0);
+                }
+            }
+            0x88 => {
+                let p0 = read_u32(track as usize + 0x20);
+                let p1 = p0.wrapping_add(1);
+                write_u32(track as usize + 0x20, p1);
+                let b0 = read_u8(p0 as usize) as u32;
+                let p2 = p1.wrapping_add(1);
+                write_u32(track as usize + 0x20, p2);
+                let b1 = read_u8(p1 as usize) as u32;
+                let p3 = p2.wrapping_add(1);
+                write_u32(track as usize + 0x20, p3);
+                let b2 = read_u8(p2 as usize) as u32;
+                let p4 = p3.wrapping_add(1);
+                write_u32(track as usize + 0x20, p4);
+                let b3 = read_u8(p3 as usize) as u32;
+                let offset24 = (b1 << 16) | (b2 << 8) | b3;
+                if exec_flag != 0 {
+                    let vtable = read_u32(this as usize);
+                    let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                    platform::call5(fn_ptr, this, track, cmd, b0, offset24);
+                }
+            }
+            0x89 | 0x8A => {
+                let p0 = read_u32(track as usize + 0x20);
+                let p1 = p0.wrapping_add(1);
+                write_u32(track as usize + 0x20, p1);
+                let b0 = read_u8(p0 as usize) as u32;
+                let p2 = p1.wrapping_add(1);
+                write_u32(track as usize + 0x20, p2);
+                let b1 = read_u8(p1 as usize) as u32;
+                let p3 = p2.wrapping_add(1);
+                write_u32(track as usize + 0x20, p3);
+                let b2 = read_u8(p2 as usize) as u32;
+                let offset24 = (b0 << 16) | (b1 << 8) | b2;
+                if exec_flag != 0 {
+                    let vtable = read_u32(this as usize);
+                    let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                    platform::call5(fn_ptr, this, track, cmd, offset24, 0);
+                }
+            }
+            _ => {}
+        },
+        0xB0 | 0xC0 | 0xD0 => {
+            let arg_type = if use_alt_arg { alt_arg_type } else { 1 };
+            let val1 = platform::call5(
+                0x8026_F2D0,
+                this,
+                track.wrapping_add(0x20),
+                player,
+                track,
+                arg_type,
+            );
+            if second_arg_type != 0 {
+                arg2 = platform::call5(
+                    0x8026_F2D0,
+                    this,
+                    track.wrapping_add(0x20),
+                    player,
+                    track,
+                    second_arg_type,
+                );
+            }
+            if exec_flag != 0 {
+                let a1 = if cmd.wrapping_sub(0xC3) <= 1 {
+                    (val1 as u8 as i8 as i32) as u32
+                } else {
+                    val1 & 0xFF
+                };
+                let vtable = read_u32(this as usize);
+                let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                platform::call5(fn_ptr, this, track, cmd, a1, arg2);
+            }
+        }
+        0x90 => {
+            if exec_flag != 0 {
+                let vtable = read_u32(this as usize);
+                let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                platform::call5(fn_ptr, this, track, cmd, 0, 0);
+            }
+        }
+        0xE0 => {
+            let arg_type = if use_alt_arg { alt_arg_type } else { 2 };
+            let val1 = platform::call5(
+                0x8026_F2D0,
+                this,
+                track.wrapping_add(0x20),
+                player,
+                track,
+                arg_type,
+            );
+            if exec_flag != 0 {
+                let vtable = read_u32(this as usize);
+                let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                platform::call5(fn_ptr, this, track, cmd, (val1 as i16 as i32) as u32, 0);
+            }
+        }
+        0xF0 => {
+            if cmd == 0xFE {
+                let ptr = read_u32(track as usize + 0x20);
+                write_u32(track as usize + 0x20, ptr.wrapping_add(2));
+            } else if cmd == 0xFF {
+                if exec_flag != 0 {
+                    return 1;
+                }
+            } else {
+                if cmd == 0xF0 {
+                    let ptr = read_u32(track as usize + 0x20);
+                    write_u32(track as usize + 0x20, ptr.wrapping_add(1));
+                    let sub = read_u8(ptr as usize) as u32;
+                    let sub_hi = sub & 0xF0;
+                    if sub_hi == 0xE0 {
+                        let arg_type = if use_alt_arg { alt_arg_type } else { 2 };
+                        let val = platform::call5(
+                            0x8026_F2D0,
+                            this,
+                            track.wrapping_add(0x20),
+                            player,
+                            track,
+                            arg_type,
+                        );
+                        arg1 = val & 0xFFFF;
+                        if exec_flag != 0 {
+                            let vtable = read_u32(this as usize);
+                            let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                            platform::call5(
+                                fn_ptr,
+                                this,
+                                track,
+                                (cmd << 8).wrapping_add(sub),
+                                arg1,
+                                0,
+                            );
+                        }
+                    } else if sub_hi == 0x80 || sub_hi == 0x90 {
+                        let p2 = read_u32(track as usize + 0x20);
+                        write_u32(track as usize + 0x20, p2.wrapping_add(1));
+                        arg1 = read_u8(p2 as usize) as u32;
+                        let arg_type = if use_alt_arg { alt_arg_type } else { 2 };
+                        let val = platform::call5(
+                            0x8026_F2D0,
+                            this,
+                            track.wrapping_add(0x20),
+                            player,
+                            track,
+                            arg_type,
+                        );
+                        arg2 = (val as i16 as i32) as u32;
+                        if exec_flag != 0 {
+                            let vtable = read_u32(this as usize);
+                            let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                            platform::call5(
+                                fn_ptr,
+                                this,
+                                track,
+                                (cmd << 8).wrapping_add(sub),
+                                arg1,
+                                arg2,
+                            );
+                        }
+                    }
+                }
+                if exec_flag != 0 {
+                    let vtable = read_u32(this as usize);
+                    let fn_ptr = read_u32(vtable as usize + 0x08) as usize;
+                    platform::call5(fn_ptr, this, track, cmd, arg1, arg2);
+                }
+            }
+        }
+        _ => {}
+    }
+
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x8026E940 - NW4R MML command processor
+// ---------------------------------------------------------------------------
+
+/// Executes a decoded MML command (standard `0x81..=0xFD` via jump table at
+/// `0x8034ECD8`, or extended `0xF0xx` variable/comparison/callback opcodes) on
+/// `track` and its owning player at `[track+0xC4]`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026E940`.
+/// - Address: `0x8026E940`, extent `2404` bytes, ending at `bclr 20,0` at
+///   `0x8026F2A0`; the next start is `0x8026F2B0`.
+/// - Table: data-ref site `0x8034EED8` (vtable slot for `CommandProc`).
+/// - Observed: `stwu r1,-0x40`; `command <= 0xFF` indexes the 125-entry jump
+///   table at `0x8034ECD8` for `command - 129` covering program/bank, track
+///   open/jump/call/return/loop stack (`+0x24` depth, 3 slots at `+0x0C`),
+///   volume/pan/pitch/surround ramps (`0xC0`/`0xC1`/`0xC4`/`0xD7`), LFO and
+///   filter/envelope parameters, `0xD6` debug `printvar` (`0x8015F730`), and
+///   tempo (`0xE1` clamped to `0..=1023`); `0x100..=0xFFFF` resolves a track
+///   or player variable (`0x80271CE0`/`0x80273DB0`) for `0x80..0x8B` arithmetic
+///   and `0x90..0x95` signed comparisons writing `[track+0x24]`, plus `0xE0`
+///   calling `0x80271910`.
+///
+/// # Arguments
+/// * `_this` - parser instance (`r3`, unused).
+/// * `track` - sequence track (`r4`; parser parameter block starts at `+0x1C`).
+/// * `command` - decoded MML opcode (`r5`).
+/// * `arg1` - first command operand (`r6`).
+/// * `arg2` - second command operand (`r7`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `track` and `[track+0xC4]` must be valid guest addresses.
+///
+/// # Confidence
+/// medium - every jump-table target, ramp calculation, `.sdata2` constant and
+/// extended variable opcode is literal from the disassembly.
+pub unsafe fn fn_8026e940(_this: u32, track: u32, command: u32, arg1: u32, arg2: u32) {
+    let player = read_u32(track as usize + 0xC4);
+    let param = track.wrapping_add(0x1C) as usize;
+
+    if command <= 0xFF {
+        match command {
+            0x81 => {
+                if (arg1 as i32) < 0x1_0000 {
+                    write_u32(param + 0x38, arg1 & 0xFFFF);
+                }
+            }
+            0x88 => {
+                let sub_track = platform::call2(0x8027_1B90, player, arg1);
+                if sub_track != 0 && sub_track != track {
+                    platform::call1(0x8027_3100, sub_track);
+                    let base = read_u32(param);
+                    platform::call3(0x8027_30D0, sub_track, base, arg2);
+                    platform::call1(0x8027_30E0, sub_track);
+                }
+            }
+            0x89 => {
+                let base = read_u32(param);
+                write_u32(param + 0x04, base.wrapping_add(arg1));
+            }
+            0x8A => {
+                let depth = read_u8(param + 0x24) as u32;
+                if depth < 3 {
+                    let slot = param.wrapping_add((depth << 3) as usize);
+                    let cur = read_u32(param + 0x04);
+                    write_u32(slot + 0x10, cur);
+                    write_u8(slot + 0x0C, 0);
+                    let d2 = read_u8(param + 0x24);
+                    let base = read_u32(param);
+                    write_u8(param + 0x24, d2.wrapping_add(1));
+                    write_u32(param + 0x04, base.wrapping_add(arg1));
+                }
+            }
+            0xB0 => write_u8(player as usize + 0xEA, arg1 as u8),
+            0xB1 => write_u16(param + 0x78, (arg1 & 0xFF) as u16),
+            0xB2 => {
+                let flag = if arg1 != 0 { 1u8 } else { 0u8 };
+                write_u8(param + 0x0B, flag);
+                if flag != 0 {
+                    platform::call2(0x8027_3430, track, 0xFFFF_FFFF);
+                    platform::call1(0x8027_3AE0, track);
+                }
+            }
+            0xB3 => write_u8(param + 0x6D, arg1 as u8),
+            0xB4 => write_u8(param + 0x7E, arg1 as u8),
+            0xB5 => {
+                let v = (arg1 as i32) as f32;
+                write_f32(param + 0x84, (v as f64 / 127.0_f32 as f64) as f32);
+            }
+            0xC0 => {
+                let dur = read_u16(param + 0x5C) as i16 as i32;
+                let cnt = read_u16(param + 0x5E) as i16 as i32;
+                let cur = if cnt < dur {
+                    let a = read_u8(param + 0x5A) as i8 as i32;
+                    let b = read_u8(param + 0x5B) as i8 as i32;
+                    a.wrapping_add(cnt.wrapping_mul(b.wrapping_sub(a)).wrapping_div(dur)) as u8
+                } else {
+                    read_u8(param + 0x5B)
+                };
+                write_u8(param + 0x5A, cur);
+                write_u8(param + 0x5B, arg1.wrapping_sub(64) as u8);
+                write_u16(param + 0x5C, arg2 as u16);
+                write_u16(param + 0x5E, 0);
+            }
+            0xC1 => {
+                let dur = read_u16(param + 0x56) as i16 as i32;
+                let cnt = read_u16(param + 0x58) as i16 as i32;
+                let cur = if cnt < dur {
+                    let a = read_u8(param + 0x54) as i32;
+                    let b = read_u8(param + 0x55) as i32;
+                    a.wrapping_add(cnt.wrapping_mul(b.wrapping_sub(a)).wrapping_div(dur)) as u8
+                } else {
+                    read_u8(param + 0x55)
+                };
+                write_u8(param + 0x54, cur);
+                write_u8(param + 0x55, arg1 as u8);
+                write_u16(param + 0x56, arg2 as u16);
+                write_u16(param + 0x58, 0);
+            }
+            0xC2 => write_u8(player as usize + 0xE8, arg1 as u8),
+            0xC3 => write_u8(param + 0x70, arg1 as u8),
+            0xC4 => {
+                let dur = read_u16(param + 0x68) as i16 as i32;
+                let cnt = read_u16(param + 0x6A) as i16 as i32;
+                let cur = if cnt < dur {
+                    let a = read_u8(param + 0x66) as i8 as i32;
+                    let b = read_u8(param + 0x67) as i8 as i32;
+                    a.wrapping_add(cnt.wrapping_mul(b.wrapping_sub(a)).wrapping_div(dur)) as u8
+                } else {
+                    read_u8(param + 0x67)
+                };
+                write_u8(param + 0x66, cur);
+                write_u8(param + 0x67, arg1 as u8);
+                write_u16(param + 0x68, arg2 as u16);
+                write_u16(param + 0x6A, 0);
+            }
+            0xC5 => write_u8(param + 0x6E, arg1 as u8),
+            0xC6 => write_u8(param + 0x71, arg1 as u8),
+            0xC7 => write_u8(param + 0x09, if arg1 != 0 { 1 } else { 0 }),
+            0xC8 => {
+                write_u8(param + 0x0A, if arg1 != 0 { 1 } else { 0 });
+                platform::call2(0x8027_3430, track, 0xFFFF_FFFF);
+                platform::call1(0x8027_3AE0, track);
+            }
+            0xC9 => {
+                let t = read_u8(param + 0x70);
+                write_u8(param + 0x2F, 1);
+                write_u8(param + 0x72, (arg1 as u8).wrapping_add(t));
+            }
+            0xCA => {
+                let v = (arg1 & 0xFF) as f32;
+                write_f32(param + 0x3C, platform::fmuls(v as f64, 0.0078125_f32 as f64));
+            }
+            0xCB => {
+                let v = (arg1 & 0xFF) as f32;
+                write_f32(param + 0x40, platform::fmuls(0.390625_f32 as f64, v as f64));
+            }
+            0xCC => write_u8(param + 0x4C, arg1 as u8),
+            0xCD => write_u8(param + 0x48, arg1 as u8),
+            0xCE => write_u8(param + 0x2F, if arg1 != 0 { 1 } else { 0 }),
+            0xCF => write_u8(param + 0x73, arg1 as u8),
+            0xD0 => write_u8(param + 0x74, arg1 as u8),
+            0xD1 => write_u8(param + 0x75, arg1 as u8),
+            0xD2 => write_u8(param + 0x76, arg1 as u8),
+            0xD3 => write_u8(param + 0x77, arg1 as u8),
+            0xD4 => {
+                let depth = read_u8(param + 0x24) as u32;
+                if depth < 3 {
+                    let slot = param.wrapping_add((depth << 3) as usize);
+                    let cur = read_u32(param + 0x04);
+                    write_u32(slot + 0x10, cur);
+                    write_u8(slot + 0x0D, arg1 as u8);
+                    write_u8(slot + 0x0C, 1);
+                    let d2 = read_u8(param + 0x24);
+                    write_u8(param + 0x24, d2.wrapping_add(1));
+                }
+            }
+            0xD5 => write_u8(param + 0x6C, arg1 as u8),
+            0xD6 => {
+                if read_u8(0x8042_AD18) != 0 {
+                    let var_ptr = if (arg1 as i32) < 32 {
+                        platform::call2(0x8027_1CE0, player, arg1)
+                    } else if (arg1 as i32) < 48 {
+                        platform::call2(0x8027_3DB0, track, arg1.wrapping_sub(32))
+                    } else {
+                        0
+                    };
+                    let local_idx = if (arg1 as i32) >= 32 {
+                        arg1.wrapping_sub(32)
+                    } else if (arg1 as i32) >= 16 {
+                        arg1.wrapping_sub(16)
+                    } else {
+                        arg1
+                    };
+                    let prefix = if (arg1 as i32) >= 32 {
+                        0x8042_9A58u32
+                    } else if (arg1 as i32) >= 16 {
+                        0x8042_9A5Cu32
+                    } else {
+                        0x8042_9A60u32
+                    };
+                    let val = read_u16(var_ptr as usize) as i16 as i32 as u32;
+                    let track_no = read_u8(track as usize + 0x04) as u32;
+                    platform::call7(
+                        0x8015_F730,
+                        0x8034_ECB0,
+                        player,
+                        track_no,
+                        prefix,
+                        local_idx,
+                        arg1,
+                        val,
+                    );
+                }
+            }
+            0xD7 => {
+                let dur = read_u16(param + 0x62) as i16 as i32;
+                let cnt = read_u16(param + 0x64) as i16 as i32;
+                let cur = if cnt < dur {
+                    let a = read_u8(param + 0x60) as i8 as i32;
+                    let b = read_u8(param + 0x61) as i8 as i32;
+                    a.wrapping_add(cnt.wrapping_mul(b.wrapping_sub(a)).wrapping_div(dur)) as u8
+                } else {
+                    read_u8(param + 0x61)
+                };
+                write_u8(param + 0x60, cur);
+                write_u8(param + 0x61, arg1 as u8);
+                write_u16(param + 0x62, arg2 as u16);
+                write_u16(param + 0x64, 0);
+            }
+            0xD8 => {
+                let v = (arg1.wrapping_sub(64) as i32) as f32;
+                write_f32(param + 0x80, platform::fmuls(v as f64, 0.015625_f32 as f64));
+            }
+            0xD9 => write_u8(param + 0x7B, arg1 as u8),
+            0xDA => write_u8(param + 0x7C, arg1 as u8),
+            0xDB => write_u8(param + 0x7A, arg1 as u8),
+            0xDC => write_u8(param + 0x6F, arg1.wrapping_sub(64) as u8),
+            0xDD => {
+                platform::call2(0x8027_3C40, track, arg1);
+            }
+            0xDE => write_u8(param + 0x7D, arg1 as u8),
+            0xDF => write_u8(param + 0x30, if (arg1 & 0xFF) >= 64 { 1 } else { 0 }),
+            0xE0 => write_u32(param + 0x44, arg1.wrapping_mul(5)),
+            0xE1 => {
+                let clamped = if (arg1 as i32) > 1023 {
+                    1023
+                } else if (arg1 as i32) < 0 {
+                    0
+                } else {
+                    arg1 as i32
+                };
+                write_u16(player as usize + 0xEC, clamped as u16);
+            }
+            0xE3 => {
+                let v = (arg1 as i32) as f32;
+                write_f32(param + 0x50, platform::fmuls(v as f64, 0.015625_f32 as f64));
+            }
+            0xFB => {
+                write_u8(param + 0x74, 255);
+                write_u8(param + 0x75, 255);
+                write_u8(param + 0x76, 255);
+                write_u8(param + 0x77, 255);
+                write_u16(param + 0x78, 255);
+            }
+            0xFC => {
+                let depth = read_u8(param + 0x24) as u32;
+                if depth != 0 {
+                    let prev = depth.wrapping_sub(1);
+                    let slot = param.wrapping_add((prev << 3) as usize);
+                    if read_u8(slot + 0x0C) != 0 {
+                        let mut count = read_u8(slot + 0x0D);
+                        if count != 0 {
+                            count = count.wrapping_sub(1);
+                            if count == 0 {
+                                write_u8(param + 0x24, prev as u8);
+                                return;
+                            }
+                        }
+                        write_u8(slot + 0x0D, count);
+                        let target = read_u32(slot + 0x10);
+                        write_u32(param + 0x04, target);
+                    }
+                }
+            }
+            0xFD => {
+                let mut found = 0usize;
+                while read_u8(param + 0x24) != 0 {
+                    let prev = read_u8(param + 0x24).wrapping_sub(1);
+                    write_u8(param + 0x24, prev);
+                    let slot = param.wrapping_add(((prev as u32) << 3) as usize);
+                    if read_u8(slot + 0x0C) == 0 {
+                        found = slot.wrapping_add(0x0C);
+                        break;
+                    }
+                }
+                if found != 0 {
+                    write_u32(param + 0x04, read_u32(found + 0x04));
+                }
+            }
+            _ => {}
+        }
+        return;
+    }
+
+    if command > 0xFFFF {
+        return;
+    }
+
+    let sub = command & 0xFF;
+    let sub_hi = command & 0xF0;
+    let mut var_ptr = 0u32;
+    if sub_hi == 0x80 || sub_hi == 0x90 {
+        var_ptr = if (arg1 as i32) < 32 {
+            platform::call2(0x8027_1CE0, player, arg1)
+        } else if (arg1 as i32) < 48 {
+            platform::call2(0x8027_3DB0, track, arg1.wrapping_sub(32))
+        } else {
+            0
+        };
+        if var_ptr == 0 {
+            return;
+        }
+    }
+
+    let vp = var_ptr as usize;
+    match sub {
+        0x80 => write_u16(vp, arg2 as u16),
+        0x81 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u16(vp, v.wrapping_add(arg2 as i32) as u16);
+        }
+        0x82 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u16(vp, v.wrapping_sub(arg2 as i32) as u16);
+        }
+        0x83 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u16(vp, v.wrapping_mul(arg2 as i32) as u16);
+        }
+        0x84 => {
+            if arg2 != 0 {
+                let v = read_u16(vp) as i16 as i32;
+                write_u16(vp, v.wrapping_div(arg2 as i32) as u16);
+            }
+        }
+        0x85 => {
+            let v = read_u16(vp) as i16 as i32;
+            let res = if (arg2 as i32) >= 0 {
+                if (arg2 & 0x20) != 0 {
+                    0
+                } else {
+                    (v as u32).wrapping_shl(arg2 & 0x1F) as i32
+                }
+            } else {
+                let sh = 0u32.wrapping_sub(arg2);
+                if (sh & 0x20) != 0 {
+                    v >> 31
+                } else {
+                    v >> (sh & 0x1F)
+                }
+            };
+            write_u16(vp, res as u16);
+        }
+        0x86 => {
+            let mut neg = false;
+            let mut bound = arg2 as i32;
+            if bound < 0 {
+                bound = (bound.wrapping_neg() as i16) as i32;
+                neg = true;
+            }
+            let rnd = platform::guest_fn!(0x8028_3A30usize, fn() -> u32)();
+            let mut val = (((rnd & 0xFFFF) as i32).wrapping_mul(bound.wrapping_add(1))) >> 16;
+            if neg {
+                val = val.wrapping_neg();
+            }
+            write_u16(vp, val as u16);
+        }
+        0x87 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u16(vp, (v & arg2 as i32) as u16);
+        }
+        0x88 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u16(vp, (v | arg2 as i32) as u16);
+        }
+        0x89 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u16(vp, (v ^ arg2 as i32) as u16);
+        }
+        0x8A => write_u16(vp, (!(arg2 & 0xFFFF)) as u16),
+        0x8B => {
+            if arg2 != 0 {
+                let v = read_u16(vp) as i16 as i32;
+                let q = v.wrapping_div(arg2 as i32);
+                write_u16(vp, v.wrapping_sub(q.wrapping_mul(arg2 as i32)) as u16);
+            }
+        }
+        0x90 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u8(param + 0x08, u8::from(v == arg2 as i32));
+        }
+        0x91 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u8(param + 0x08, u8::from(v >= arg2 as i32));
+        }
+        0x92 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u8(param + 0x08, u8::from(v > arg2 as i32));
+        }
+        0x93 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u8(param + 0x08, u8::from(v <= arg2 as i32));
+        }
+        0x94 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u8(param + 0x08, u8::from(v < arg2 as i32));
+        }
+        0x95 => {
+            let v = read_u16(vp) as i16 as i32;
+            write_u8(param + 0x08, u8::from(v != arg2 as i32));
+        }
+        0xE0 => {
+            platform::call3(0x8027_1910, player, arg1 & 0xFFFF, track);
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80297980 - NW4R ef::EmitterFormDisc::Emission
+// ---------------------------------------------------------------------------
+
+/// Emits `count` particles from a disc emitter form into `manager`, computing
+/// radial positions, velocities and per-particle scale factors.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80297980`.
+/// - Address: `0x80297980`, extent `1332` bytes, ending at `bclr 20,0` at
+///   `0x80297EB0`; the next start is `0x80297EC0`.
+/// - Table: data-ref site `0x8034F670` (vtable slot for disc emission).
+/// - Observed: `stwu r1,-0x1A0`; guards `count < 1`; clamps `params[0]` and
+///   optional `params[4]` (when `(flags & 0x02000000) == 0`) to `f32::EPSILON`;
+///   picks `angle_base` from `params[2]` (`flags & 0x00040000`) or LCG
+///   `[emitter+0xEC]` (`*0x343FD + 0x269EC3`); computes uniform angular step
+///   via `0x802E8614` (`fmod`) when `flags & 0x00020000` is set; per particle
+///   samples radius (with `0x80237BA0` inverse-sqrt when `flags & 0x01000000`),
+///   evaluates `0x802961E0` (sin/cos) and optional `0x80296160` diffusion,
+///   calls `0x80296820` and `0x80296CE0`, and dispatches `manager` vtable
+///   `[+0x1C]+0x14`.
+///
+/// # Arguments
+/// * `this` - disc emitter-form object (`r3`).
+/// * `emitter` - emitter state holding RNG seed at `+0xEC` (`r4`).
+/// * `manager` - particle manager owning vtable at `+0x1C` (`r5`).
+/// * `count` - number of particles to emit (`r6`).
+/// * `flags` - emitter-form option bitmask (`r7`).
+/// * `params` - float parameter array (`r8`).
+/// * `life` - base particle lifetime (`r9`).
+/// * `life_rnd` - lifetime randomness factor (`f1`).
+/// * `matrix` - emitter transform matrix pointer (`r10`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this`, `emitter`, `manager`, `params` and `matrix` must be valid guest
+/// pointers.
+///
+/// # Confidence
+/// medium - every flag test, LCG step, `.sdata2` constant, stack vector and
+/// callee invocation is literal from the disassembly.
+pub unsafe fn fn_80297980(
+    this: u32,
+    emitter: u32,
+    manager: u32,
+    count: i32,
+    flags: u32,
+    params: u32,
+    life: u32,
+    life_rnd: f32,
+    matrix: u32,
+) {
+    if count < 1 {
+        return;
+    }
+
+    let frame = GuestLocal::at_frame_unwritten(0x08, [0u32; 23]);
+    let frame_base = (frame.as_mut_ptr() as usize).wrapping_sub(0x08);
+
+    let mut size_x = read_f32(params as usize);
+    if !(size_x.abs() > f32::EPSILON) {
+        size_x = f32::EPSILON;
+    }
+    let size_z = if (flags & 0x0200_0000) != 0 {
+        size_x
+    } else {
+        let mut sz = read_f32(params as usize + 0x10);
+        if !(sz.abs() > f32::EPSILON) {
+            sz = f32::EPSILON;
+        }
+        sz
+    };
+
+    let mut angle_offset = 0.0_f32;
+    let mut angle_step = 0.0_f32;
+    let angle_base = if (flags & 0x0004_0000) != 0 {
+        read_f32(params as usize + 0x08)
+    } else {
+        let seed = read_u32(emitter as usize + 0xEC)
+            .wrapping_mul(0x0003_43FD)
+            .wrapping_add(0x0026_9EC3);
+        write_u32(emitter as usize + 0xEC, seed);
+        let r01 = (((seed >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+        let pi = f32::from_bits(0x4049_0FDB);
+        platform::fmuls(2.0_f32 as f64, platform::fmuls(pi as f64, r01 as f64) as f64)
+    };
+
+    let evenly_spaced = (flags & 0x0002_0000) != 0;
+    if evenly_spaced {
+        let span = platform::fsubs(
+            read_f32(params as usize + 0x0C) as f64,
+            read_f32(params as usize + 0x08) as f64,
+        );
+        let rem = platform::guest_fn!(0x802E_8614usize, fn(f64, f64) -> f64)(
+            span as f64,
+            6.2831854820251465_f64,
+        ) as f32;
+        let denom_u16 = read_u16(emitter as usize + 0x32);
+        let s = platform::fsubs(
+            read_f32(params as usize + 0x0C) as f64,
+            read_f32(params as usize + 0x08) as f64,
+        );
+        if rem < 0.0001917476038215682_f32 || rem > 6.282993793487549_f32 || denom_u16 == 1 {
+            angle_step = (s as f64 / (denom_u16 as f32) as f64) as f32;
+        } else {
+            angle_step = (s as f64 / ((denom_u16 as i32 - 1) as f32) as f64) as f32;
+        }
+    }
+
+    let fixed_density = (flags & 0x0100_0000) != 0;
+    let mut i = 0i32;
+    while i < count {
+        let seed = read_u32(emitter as usize + 0xEC)
+            .wrapping_mul(0x0003_43FD)
+            .wrapping_add(0x0026_9EC3);
+        write_u32(emitter as usize + 0xEC, seed);
+        let inner_ratio = (read_f32(params as usize + 0x04) as f64 / 100.0_f32 as f64) as f32;
+        let r_val = (((seed >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+
+        let r = if fixed_density {
+            let t = platform::fadds(
+                r_val as f64,
+                platform::fmuls(
+                    platform::fsubs(1.0_f32 as f64, r_val as f64) as f64,
+                    platform::fmuls(inner_ratio as f64, inner_ratio as f64) as f64,
+                ) as f64,
+            );
+            if t <= 0.0_f32 {
+                0.0_f32
+            } else {
+                let inv = platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32)(t);
+                let t2 = platform::fadds(
+                    r_val as f64,
+                    platform::fmuls(
+                        platform::fsubs(1.0_f32 as f64, r_val as f64) as f64,
+                        platform::fmuls(inner_ratio as f64, inner_ratio as f64) as f64,
+                    ) as f64,
+                );
+                platform::fmuls(t2 as f64, inv as f64)
+            }
+        } else {
+            platform::fadds(
+                r_val as f64,
+                platform::fmuls(
+                    inner_ratio as f64,
+                    platform::fsubs(1.0_f32 as f64, r_val as f64) as f64,
+                ) as f64,
+            )
+        };
+
+        if !evenly_spaced {
+            let seed2 = read_u32(emitter as usize + 0xEC)
+                .wrapping_mul(0x0003_43FD)
+                .wrapping_add(0x0026_9EC3);
+            write_u32(emitter as usize + 0xEC, seed2);
+            let span = platform::fsubs(
+                read_f32(params as usize + 0x0C) as f64,
+                read_f32(params as usize + 0x08) as f64,
+            );
+            let u = (((seed2 >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+            angle_offset = platform::fmuls(span as f64, u as f64);
+        }
+
+        let theta = platform::fadds(angle_base as f64, angle_offset as f64);
+        platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+            (frame_base + 0x0C) as u32,
+            (frame_base + 0x08) as u32,
+            theta,
+        );
+        let cos_t = read_f32(frame_base + 0x08);
+        let sin_t = read_f32(frame_base + 0x0C);
+        let neg_cos = -cos_t;
+
+        write_f32(frame_base + 0x40, sin_t);
+        write_f32(frame_base + 0x44, 0.0_f32);
+        write_f32(frame_base + 0x48, neg_cos);
+        write_f32(frame_base + 0x34, sin_t);
+        write_f32(frame_base + 0x38, 0.0_f32);
+        write_f32(frame_base + 0x3C, neg_cos);
+
+        write_f32(
+            frame_base + 0x58,
+            platform::fmuls(size_x as f64, platform::fmuls(sin_t as f64, r as f64) as f64),
+        );
+        write_f32(frame_base + 0x5C, 0.0_f32);
+        write_f32(
+            frame_base + 0x60,
+            platform::fmuls(size_z as f64, platform::fmuls(neg_cos as f64, r as f64) as f64),
+        );
+
+        let diffusion = read_f32(emitter as usize + 0x78);
+        if diffusion == 0.0_f32 {
+            write_f32(frame_base + 0x28, 0.0_f32);
+            write_f32(frame_base + 0x2C, 1.0_f32);
+            write_f32(frame_base + 0x30, 0.0_f32);
+        } else {
+            platform::guest_fn!(0x8029_6160usize, fn(u32, f32))(
+                (frame_base + 0x28) as u32,
+                platform::fmuls(r as f64, diffusion as f64),
+            );
+            let c = read_f32(frame_base + 0x08);
+            let d0 = read_f32(frame_base + 0x28);
+            let s = read_f32(frame_base + 0x0C);
+            write_f32(frame_base + 0x28, platform::fmuls(d0 as f64, s as f64));
+            write_f32(frame_base + 0x30, platform::fmuls((-c) as f64, d0 as f64));
+        }
+
+        platform::call7(
+            0x8029_6820,
+            this,
+            (frame_base + 0x4C) as u32,
+            emitter,
+            (frame_base + 0x58) as u32,
+            (frame_base + 0x28) as u32,
+            (frame_base + 0x34) as u32,
+            (frame_base + 0x40) as u32,
+        );
+
+        let seed3 = read_u32(emitter as usize + 0xEC)
+            .wrapping_mul(0x0003_43FD)
+            .wrapping_add(0x0026_9EC3);
+        write_u32(emitter as usize + 0xEC, seed3);
+        let scale_rnd = (((seed3 >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+
+        for word in 0..6usize {
+            let val = read_u32(frame_base + 0x4C + word * 4);
+            write_u32(frame_base + 0x10 + word * 4, val);
+        }
+
+        let part_life = platform::guest_fn!(0x8029_6CE0usize, fn(u32, u32, u32, f32) -> u32)(
+            this, life, emitter, life_rnd,
+        );
+        let scale_param = read_u8(emitter as usize + 0x67) as i8 as i32 as f32;
+        let size_factor = platform::fadds(
+            1.0_f32 as f64,
+            platform::fmuls(
+                platform::fmuls(0.01_f32 as f64, scale_param as f64) as f64,
+                scale_rnd as f64,
+            ) as f64,
+        );
+        let vtable = read_u32(manager as usize + 0x1C);
+        let emit_fn = read_u32(vtable as usize + 0x14) as usize;
+        platform::guest_fn!(
+            emit_fn,
+            fn(u32, u32, u32, u32, u32, u32, u32, u32, f32)
+        )(
+            manager,
+            part_life & 0xFFFF,
+            (frame_base + 0x1C) as u32,
+            (frame_base + 0x10) as u32,
+            matrix,
+            emitter.wrapping_add(0xFC),
+            read_u32(emitter as usize + 0xF8),
+            read_u16(emitter as usize + 0xE8) as u32,
+            size_factor,
+        );
+
+        if evenly_spaced {
+            angle_offset = platform::fadds(angle_offset as f64, angle_step as f64);
+        }
+        i = i.wrapping_add(1);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80297EC0 - NW4R ef::EmitterFormSphere::Emission
+// ---------------------------------------------------------------------------
+
+/// Emits particles from a sphere emitter form into `manager`, supporting both
+/// evenly spaced latitude-ring distribution (`4*count*count + 2` particles)
+/// and random spherical distribution (`count` particles).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80297EC0`.
+/// - Address: `0x80297EC0`, extent `2132` bytes, ending at `bclr 20,0` at
+///   `0x80298710`; the next start is `0x80298720`.
+/// - Table: data-ref site `0x8034F680` (vtable slot for sphere emission).
+/// - Observed: `stwu r1,-0x220`; guards `count < 1`; scales `params[1]/100.0`,
+///   clamps `params[0]` and optional `params[4]`/`params[5]` (when
+///   `(flags & 0x02000000) == 0`) to `f32::EPSILON`; adds random `2*pi` offset
+///   to `params[2]` when `(flags & 0x00040000) == 0`; when
+///   `flags & 0x00020000` is set, walks `4*count*count + 2` ring samples using
+///   `0x802E8614` (`fmod`), `0x802961E0`, `0x80296160`, `0x802960F0` and
+///   `0x802E7FBC` (`cos`); otherwise loops `count` random samples using two
+///   `0x802961E0` and two `0x802960F0` calls; both branches invoke
+///   `0x80296820`, `0x80296CE0`, and `manager` vtable `[+0x1C]+0x14`.
+///
+/// # Arguments
+/// * `this` - sphere emitter-form object (`r3`).
+/// * `emitter` - emitter state holding RNG seed at `+0xEC` (`r4`).
+/// * `manager` - particle manager owning vtable at `+0x1C` (`r5`).
+/// * `count` - particle count or ring density parameter (`r6`).
+/// * `flags` - emitter-form option bitmask (`r7`).
+/// * `params` - float parameter array (`r8`).
+/// * `life` - base particle lifetime (`r9`).
+/// * `life_rnd` - lifetime randomness factor (`f1`).
+/// * `matrix` - emitter transform matrix pointer (`r10`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this`, `emitter`, `manager`, `params` and `matrix` must be valid guest
+/// pointers.
+///
+/// # Confidence
+/// medium - every branch, ring counter step, LCG update, `.sdata2` constant
+/// and callee invocation is literal from the disassembly.
+pub unsafe fn fn_80297ec0(
+    this: u32,
+    emitter: u32,
+    manager: u32,
+    count: i32,
+    flags: u32,
+    params: u32,
+    life: u32,
+    life_rnd: f32,
+    matrix: u32,
+) {
+    if count < 1 {
+        return;
+    }
+
+    let frame = GuestLocal::at_frame_unwritten(0x08, [0u32; 40]);
+    let frame_base = (frame.as_mut_ptr() as usize).wrapping_sub(0x08);
+
+    let inner_ratio = (read_f32(params as usize + 0x04) as f64 / 100.0_f32 as f64) as f32;
+    let mut size_x = read_f32(params as usize);
+    if !(size_x.abs() > f32::EPSILON) {
+        size_x = f32::EPSILON;
+    }
+    let (size_y, size_z) = if (flags & 0x0200_0000) != 0 {
+        (size_x, size_x)
+    } else {
+        let mut sy = read_f32(params as usize + 0x10);
+        if !(sy.abs() > f32::EPSILON) {
+            sy = f32::EPSILON;
+        }
+        let mut sz = read_f32(params as usize + 0x14);
+        if !(sz.abs() > f32::EPSILON) {
+            sz = f32::EPSILON;
+        }
+        (sy, sz)
+    };
+
+    let pi = f32::from_bits(0x4049_0FDB);
+    let half_pi = f32::from_bits(0x3FC9_0FDB);
+
+    let mut angle_base = read_f32(params as usize + 0x08);
+    if (flags & 0x0004_0000) == 0 {
+        let seed = read_u32(emitter as usize + 0xEC)
+            .wrapping_mul(0x0003_43FD)
+            .wrapping_add(0x0026_9EC3);
+        write_u32(emitter as usize + 0xEC, seed);
+        let r01 = (((seed >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+        let rnd = platform::fmuls(2.0_f32 as f64, platform::fmuls(pi as f64, r01 as f64) as f64);
+        angle_base = platform::fadds(angle_base as f64, rnd as f64);
+    }
+
+    let fixed_density = (flags & 0x0100_0000) != 0;
+
+    if (flags & 0x0002_0000) != 0 {
+        let lat_rings = count.wrapping_mul(2).wrapping_add(1);
+        let span = platform::fsubs(
+            read_f32(params as usize + 0x0C) as f64,
+            read_f32(params as usize + 0x08) as f64,
+        );
+        let mut lat_idx = 0i32;
+        let mut ring_size = 1i32;
+        let mut ring_pos = 0i32;
+        let rem = platform::guest_fn!(0x802E_8614usize, fn(f64, f64) -> f64)(
+            span as f64,
+            6.2831854820251465_f64,
+        ) as f32;
+        let wrap_full = rem < 0.0001917476038215682_f32 || rem > 6.282993793487549_f32;
+        let total = count.wrapping_mul(count.wrapping_mul(4)).wrapping_add(2);
+        let neg_size_y = -size_y;
+        let shell_width = platform::fsubs(1.0_f32 as f64, inner_ratio as f64);
+        let lat_denom = (lat_rings - 1) as f32;
+        let mut ring_double = 0i32;
+        let mut i = 0i32;
+
+        while i < total {
+            let phi = platform::fadds(
+                half_pi as f64,
+                platform::fmuls(
+                    pi as f64,
+                    ((lat_idx as f32) as f64 / lat_denom as f64) as f32 as f64,
+                ) as f64,
+            );
+            let theta = if ring_size == 1 {
+                angle_base
+            } else if wrap_full {
+                platform::fadds(
+                    angle_base as f64,
+                    platform::fmuls(
+                        span as f64,
+                        ((ring_pos as f32) as f64 / (ring_size as f32) as f64) as f32 as f64,
+                    ) as f64,
+                )
+            } else {
+                platform::fadds(
+                    angle_base as f64,
+                    platform::fmuls(
+                        span as f64,
+                        ((ring_pos as f32) as f64 / ((ring_size - 1) as f32) as f64) as f32 as f64,
+                    ) as f64,
+                )
+            };
+
+            ring_pos = ring_pos.wrapping_add(1);
+            if ring_pos == ring_size {
+                ring_double = ring_double.wrapping_add(2);
+                ring_pos = 0;
+                lat_idx = lat_idx.wrapping_add(1);
+                if ring_double < lat_rings {
+                    ring_size = if ring_size == 1 {
+                        ring_size.wrapping_add(3)
+                    } else {
+                        ring_size.wrapping_add(4)
+                    };
+                } else {
+                    ring_size = if ring_size == 4 {
+                        1
+                    } else {
+                        ring_size.wrapping_sub(4)
+                    };
+                }
+            }
+
+            let seed = read_u32(emitter as usize + 0xEC)
+                .wrapping_mul(0x0003_43FD)
+                .wrapping_add(0x0026_9EC3);
+            write_u32(emitter as usize + 0xEC, seed);
+            let mut u = (((seed >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+            if fixed_density {
+                u = platform::fsubs(
+                    1.0_f32 as f64,
+                    platform::fmuls(u as f64, platform::fmuls(u as f64, u as f64) as f64) as f64,
+                );
+            }
+            let r = platform::fadds(
+                inner_ratio as f64,
+                platform::fmuls(u as f64, shell_width as f64) as f64,
+            );
+
+            write_f32(frame_base + 0x7C, 0.0_f32);
+            platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                (frame_base + 0x78) as u32,
+                (frame_base + 0x80) as u32,
+                theta,
+            );
+            let sin_t = platform::fmuls(read_f32(frame_base + 0x78) as f64, -1.0_f32 as f64);
+            write_f32(frame_base + 0x78, sin_t);
+            platform::guest_fn!(0x8029_6160usize, fn(u32, f32))((frame_base + 0xA0) as u32, phi);
+
+            let p_y = read_f32(frame_base + 0xA0);
+            let p_r = read_f32(frame_base + 0xA4);
+            let cos_t = read_f32(frame_base + 0x80);
+            let rx = platform::fmuls(size_x as f64, r as f64);
+            let ry = platform::fmuls(neg_size_y as f64, r as f64);
+            let rz = platform::fmuls(size_z as f64, r as f64);
+
+            write_f32(
+                frame_base + 0x9C,
+                platform::fmuls(sin_t as f64, platform::fmuls(p_r as f64, rx as f64) as f64),
+            );
+            write_f32(frame_base + 0xA0, platform::fmuls(p_y as f64, ry as f64));
+            write_f32(
+                frame_base + 0xA4,
+                platform::fmuls(p_r as f64, platform::fmuls(cos_t as f64, rz as f64) as f64),
+            );
+
+            platform::call2(
+                0x8029_60F0,
+                (frame_base + 0x84) as u32,
+                (frame_base + 0x9C) as u32,
+            );
+
+            let cos_phi =
+                platform::guest_fn!(0x802E_7FBCusize, fn(f64) -> f64)(phi as f64) as f32;
+            if cos_phi < 0.0_f32 {
+                write_f32(frame_base + 0x78, -read_f32(frame_base + 0x78));
+                write_f32(frame_base + 0x80, -read_f32(frame_base + 0x80));
+            }
+
+            platform::call7(
+                0x8029_6820,
+                this,
+                (frame_base + 0x90) as u32,
+                emitter,
+                (frame_base + 0x9C) as u32,
+                (frame_base + 0x84) as u32,
+                (frame_base + 0x84) as u32,
+                (frame_base + 0x78) as u32,
+            );
+
+            let seed2 = read_u32(emitter as usize + 0xEC)
+                .wrapping_mul(0x0003_43FD)
+                .wrapping_add(0x0026_9EC3);
+            write_u32(emitter as usize + 0xEC, seed2);
+            let scale_rnd = (((seed2 >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+
+            for word in 0..6usize {
+                let val = read_u32(frame_base + 0x90 + word * 4);
+                write_u32(frame_base + 0x30 + word * 4, val);
+            }
+
+            let part_life = platform::guest_fn!(0x8029_6CE0usize, fn(u32, u32, u32, f32) -> u32)(
+                this, life, emitter, life_rnd,
+            );
+            let scale_param = read_u8(emitter as usize + 0x67) as i8 as i32 as f32;
+            let size_factor = platform::fadds(
+                1.0_f32 as f64,
+                platform::fmuls(
+                    platform::fmuls(0.01_f32 as f64, scale_param as f64) as f64,
+                    scale_rnd as f64,
+                ) as f64,
+            );
+            let vtable = read_u32(manager as usize + 0x1C);
+            let emit_fn = read_u32(vtable as usize + 0x14) as usize;
+            platform::guest_fn!(
+                emit_fn,
+                fn(u32, u32, u32, u32, u32, u32, u32, u32, f32)
+            )(
+                manager,
+                part_life & 0xFFFF,
+                (frame_base + 0x3C) as u32,
+                (frame_base + 0x30) as u32,
+                matrix,
+                emitter.wrapping_add(0xFC),
+                read_u32(emitter as usize + 0xF8),
+                read_u16(emitter as usize + 0xE8) as u32,
+                size_factor,
+            );
+
+            i = i.wrapping_add(1);
+        }
+    } else {
+        let mut i = 0i32;
+        while i < count {
+            let seed1 = read_u32(emitter as usize + 0xEC)
+                .wrapping_mul(0x0003_43FD)
+                .wrapping_add(0x0026_9EC3);
+            write_u32(emitter as usize + 0xEC, seed1);
+            let ir = (read_f32(params as usize + 0x04) as f64 / 100.0_f32 as f64) as f32;
+            let mut u1 = (((seed1 >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+            if fixed_density {
+                u1 = platform::fsubs(
+                    1.0_f32 as f64,
+                    platform::fmuls(u1 as f64, platform::fmuls(u1 as f64, u1 as f64) as f64) as f64,
+                );
+            }
+            let r = platform::fadds(
+                u1 as f64,
+                platform::fmuls(
+                    ir as f64,
+                    platform::fsubs(1.0_f32 as f64, u1 as f64) as f64,
+                ) as f64,
+            );
+
+            let seed2 = seed1.wrapping_mul(0x0003_43FD).wrapping_add(0x0026_9EC3);
+            write_u32(emitter as usize + 0xEC, seed2);
+            let seed3 = seed2.wrapping_mul(0x0003_43FD).wrapping_add(0x0026_9EC3);
+            write_u32(emitter as usize + 0xEC, seed3);
+
+            let span = platform::fsubs(
+                read_f32(params as usize + 0x0C) as f64,
+                read_f32(params as usize + 0x08) as f64,
+            );
+            let u2 = (((seed2 >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+            let u3 = (((seed3 >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+            let theta = platform::fadds(angle_base as f64, platform::fmuls(span as f64, u2 as f64) as f64);
+            let phi = platform::fadds(half_pi as f64, platform::fmuls(pi as f64, u3 as f64) as f64);
+
+            platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                (frame_base + 0x14) as u32,
+                (frame_base + 0x10) as u32,
+                phi,
+            );
+            platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                (frame_base + 0x0C) as u32,
+                (frame_base + 0x08) as u32,
+                theta,
+            );
+
+            let cos_phi = read_f32(frame_base + 0x10);
+            let sin_phi = read_f32(frame_base + 0x14);
+            let sin_theta = read_f32(frame_base + 0x0C);
+            let cos_theta = read_f32(frame_base + 0x08);
+            let rx = platform::fmuls(size_x as f64, r as f64);
+            let ry = platform::fmuls(size_y as f64, r as f64);
+            let rz = platform::fmuls(size_z as f64, r as f64);
+
+            write_f32(
+                frame_base + 0x6C,
+                platform::fmuls(
+                    sin_theta as f64,
+                    platform::fmuls((-cos_phi) as f64, rx as f64) as f64,
+                ),
+            );
+            write_f32(frame_base + 0x70, platform::fmuls((-sin_phi) as f64, ry as f64));
+            write_f32(
+                frame_base + 0x74,
+                platform::fmuls(
+                    cos_theta as f64,
+                    platform::fmuls(cos_phi as f64, rz as f64) as f64,
+                ),
+            );
+
+            platform::call2(
+                0x8029_60F0,
+                (frame_base + 0x54) as u32,
+                (frame_base + 0x6C) as u32,
+            );
+
+            write_u32(frame_base + 0x48, read_u32(frame_base + 0x6C));
+            write_f32(frame_base + 0x4C, 0.0_f32);
+            write_u32(frame_base + 0x50, read_u32(frame_base + 0x74));
+            platform::call2(
+                0x8029_60F0,
+                (frame_base + 0x48) as u32,
+                (frame_base + 0x48) as u32,
+            );
+
+            platform::call7(
+                0x8029_6820,
+                this,
+                (frame_base + 0x60) as u32,
+                emitter,
+                (frame_base + 0x6C) as u32,
+                (frame_base + 0x54) as u32,
+                (frame_base + 0x54) as u32,
+                (frame_base + 0x48) as u32,
+            );
+
+            let seed4 = read_u32(emitter as usize + 0xEC)
+                .wrapping_mul(0x0003_43FD)
+                .wrapping_add(0x0026_9EC3);
+            write_u32(emitter as usize + 0xEC, seed4);
+            let scale_rnd = (((seed4 >> 16) as f32) as f64 / 65536.0_f32 as f64) as f32;
+
+            for word in 0..6usize {
+                let val = read_u32(frame_base + 0x60 + word * 4);
+                write_u32(frame_base + 0x18 + word * 4, val);
+            }
+
+            let part_life = platform::guest_fn!(0x8029_6CE0usize, fn(u32, u32, u32, f32) -> u32)(
+                this, life, emitter, life_rnd,
+            );
+            let scale_param = read_u8(emitter as usize + 0x67) as i8 as i32 as f32;
+            let size_factor = platform::fadds(
+                1.0_f32 as f64,
+                platform::fmuls(
+                    platform::fmuls(0.01_f32 as f64, scale_param as f64) as f64,
+                    scale_rnd as f64,
+                ) as f64,
+            );
+            let vtable = read_u32(manager as usize + 0x1C);
+            let emit_fn = read_u32(vtable as usize + 0x14) as usize;
+            platform::guest_fn!(
+                emit_fn,
+                fn(u32, u32, u32, u32, u32, u32, u32, u32, f32)
+            )(
+                manager,
+                part_life & 0xFFFF,
+                (frame_base + 0x24) as u32,
+                (frame_base + 0x18) as u32,
+                matrix,
+                emitter.wrapping_add(0xFC),
+                read_u32(emitter as usize + 0xF8),
+                read_u16(emitter as usize + 0xE8) as u32,
+                size_factor,
+            );
+
+            i = i.wrapping_add(1);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x802A1A20 - NW4R ef::DrawFreeStrategy::Draw
+// ---------------------------------------------------------------------------
+
+/// Draws free-oriented particle quads for `manager`, setting up GX vertex
+/// formats, view/emitter matrices (with optional `+0x88` Z-offset), per-node
+/// Euler rotation matrices, pivot scaling and `0x802A18E0` quad emission.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A1A20`.
+/// - Address: `0x802A1A20`, extent `2156` bytes, ending at `bclr 20,0` at
+///   `0x802A2288`; the next start is `0x802A2290`.
+/// - Table: data-ref site `0x8034F72C` (vtable slot for free-quad draw).
+/// - Observed: `stwu r1,-0x210`; calls `0x8029B340`, configures GX vertex
+///   descriptors (`0x801C5820`, `0x801C4780` with `0x80429AE0`, `0x801C4070`,
+///   `0x801C37C0`, `0x801C40B0`, `0x801C9A60`), loads emitter matrix via
+///   `0x80294440`, copies 12 words from `draw_info` to `r1+0xB8..0xE4` and
+///   applies non-zero `[draw_info+0x88]` via `0x801C9900`/`0x801C1160`/
+///   `0x802960F0`, publishes view*emitter via `0x801C0540`/`0x801C9940`, fetches
+///   first/next callbacks from vtable `+0x10`/`+0x14`, and per particle checks
+///   X/Y scale (`>= f32::EPSILON`), calls `0x8029BAB0`, builds an X/Y/Z or
+///   full Euler rotation matrix via `0x802961E0`, scales and translates with
+///   `+0xA9`/`+0xAA` pivot and `+0xAC..+0xB4` position, and emits quads via
+///   `0x802A18E0` (`0x802FCC90` and, when `[desc+0xAD]==1`, `0x802FCCC0`).
+///
+/// # Arguments
+/// * `this` - draw-strategy instance owning vtable `+0x10`/`+0x14` (`r3`).
+/// * `draw_info` - camera/view matrix and Z-offset record (`r4`).
+/// * `manager` - particle manager owning `[+0x24]+0x9C` descriptor (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this`, `draw_info`, `manager` and the iterated particle nodes must be
+/// valid guest pointers.
+///
+/// # Confidence
+/// medium - every GX setup call, matrix copy, Z-offset branch, Euler rotation
+/// formula, pivot offset and quad emission call is literal from the
+/// disassembly.
+pub unsafe fn fn_802a1a20(this: u32, draw_info: u32, manager: u32) {
+    let frame = GuestLocal::at_frame_unwritten(0x08, [0u32; 68]);
+    let frame_base = (frame.as_mut_ptr() as usize).wrapping_sub(0x08);
+
+    let desc0 = read_u32(manager as usize + 0x24).wrapping_add(0x9C);
+    platform::call4(0x8029_B340, this, manager, desc0, draw_info);
+
+    platform::call3(0x801C_5820, 0, 1, 1);
+    platform::call3(0x801C_4780, 13, 0x8042_9AE0, 2);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    if read_u8(this as usize + 0xD0) != 0 {
+        platform::call2(0x801C_37C0, 13, 2);
+    }
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 0, 0);
+    platform::call1(0x801C_9A60, 0);
+
+    let has_tex = if read_u8(this as usize + 0xD0) != 0 {
+        1u32
+    } else {
+        0u32
+    };
+    let desc = read_u32(manager as usize + 0x24).wrapping_add(0x9C);
+
+    platform::call2(0x8029_4440, manager, (frame_base + 0xE8) as u32);
+    for word in 0..12usize {
+        let val = read_u32(draw_info as usize + word * 4);
+        write_u32(frame_base + 0xB8 + word * 4, val);
+    }
+
+    if read_f32(draw_info as usize + 0x88) != 0.0_f32 {
+        platform::call1(0x801C_9900, (frame_base + 0x38) as u32);
+        let proj_type = read_f32(frame_base + 0x38) as i32;
+        if proj_type == 1 {
+            write_f32(
+                frame_base + 0xE4,
+                platform::fadds(
+                    read_f32(frame_base + 0xE4) as f64,
+                    read_f32(draw_info as usize + 0x88) as f64,
+                ),
+            );
+        } else if proj_type == 0 {
+            platform::call3(
+                0x801C_1160,
+                draw_info,
+                draw_info.wrapping_add(0x8C),
+                (frame_base + 0x2C) as u32,
+            );
+            if platform::call2(
+                0x8029_60F0,
+                (frame_base + 0x2C) as u32,
+                (frame_base + 0x2C) as u32,
+            ) != 0
+            {
+                let vz = read_f32(frame_base + 0x34);
+                let zo = read_f32(draw_info as usize + 0x88);
+                let dx = platform::fmuls(read_f32(frame_base + 0x2C) as f64, zo as f64);
+                let dy = platform::fmuls(read_f32(frame_base + 0x30) as f64, zo as f64);
+                let dz = platform::fmuls(vz as f64, zo as f64);
+                if vz >= 0.0_f32 {
+                    write_f32(
+                        frame_base + 0xC4,
+                        platform::fadds(read_f32(frame_base + 0xC4) as f64, dx as f64),
+                    );
+                    write_f32(
+                        frame_base + 0xD4,
+                        platform::fadds(read_f32(frame_base + 0xD4) as f64, dy as f64),
+                    );
+                    write_f32(
+                        frame_base + 0xE4,
+                        platform::fadds(read_f32(frame_base + 0xE4) as f64, dz as f64),
+                    );
+                } else {
+                    write_f32(
+                        frame_base + 0xC4,
+                        platform::fsubs(read_f32(frame_base + 0xC4) as f64, dx as f64),
+                    );
+                    write_f32(
+                        frame_base + 0xD4,
+                        platform::fsubs(read_f32(frame_base + 0xD4) as f64, dy as f64),
+                    );
+                    write_f32(
+                        frame_base + 0xE4,
+                        platform::fsubs(read_f32(frame_base + 0xE4) as f64, dz as f64),
+                    );
+                }
+            } else {
+                write_f32(
+                    frame_base + 0xE4,
+                    platform::fadds(
+                        read_f32(frame_base + 0xE4) as f64,
+                        read_f32(draw_info as usize + 0x88) as f64,
+                    ),
+                );
+            }
+        }
+    }
+
+    platform::call3(
+        0x801C_0540,
+        (frame_base + 0xB8) as u32,
+        (frame_base + 0xE8) as u32,
+        (frame_base + 0xB8) as u32,
+    );
+    platform::call2(0x801C_9940, (frame_base + 0xB8) as u32, 0);
+
+    let pivot_x = ((read_u8(desc as usize + 0xA9) as i8 as i32 as f32) as f64 / 100.0_f32 as f64)
+        as f32;
+    let pivot_y = ((read_u8(desc as usize + 0xAA) as i8 as i32 as f32) as f64 / 100.0_f32 as f64)
+        as f32;
+
+    let vt0 = read_u32(this as usize);
+    let mask0 = (read_u16(desc as usize) & 0x0800) as u32;
+    let get_first = platform::call2(read_u32(vt0 as usize + 0x10) as usize, this, mask0);
+    let vt1 = read_u32(this as usize);
+    let mask1 = (read_u16(desc as usize) & 0x0800) as u32;
+    let get_next = platform::call2(read_u32(vt1 as usize + 0x14) as usize, this, mask1);
+
+    let mut particle = platform::call1(get_first as usize, manager);
+    let mut first_pass = 1u32;
+
+    while particle != 0 {
+        let sx_raw = platform::fmuls(
+            read_f32(particle as usize + 0x30) as f64,
+            read_f32(particle as usize + 0x38) as f64,
+        );
+        let holder = read_u32(particle as usize + 0xC8);
+        let scale_x = platform::fmuls(sx_raw as f64, read_f32(holder as usize + 0x58) as f64);
+
+        if !(scale_x < f32::EPSILON) {
+            let obj = read_u32(holder as usize + 0x24);
+            let mode = read_u16(obj as usize + 0x9C) & 0x6000;
+            let sy_raw = match mode {
+                0x4000 => platform::fmuls(
+                    read_f32(particle as usize + 0x34) as f64,
+                    read_f32(particle as usize + 0x38) as f64,
+                ),
+                0x2000 => platform::fmuls(
+                    read_f32(particle as usize + 0x30) as f64,
+                    read_f32(particle as usize + 0x3C) as f64,
+                ),
+                0x6000 => sx_raw,
+                _ => platform::fmuls(
+                    read_f32(particle as usize + 0x34) as f64,
+                    read_f32(particle as usize + 0x3C) as f64,
+                ),
+            };
+            let holder2 = read_u32(particle as usize + 0xC8);
+            let scale_y = platform::fmuls(sy_raw as f64, read_f32(holder2 as usize + 0x5C) as f64);
+
+            if !(scale_y < f32::EPSILON) {
+                platform::call6(0x8029_BAB0, this, particle, desc, draw_info, first_pass, 0);
+                first_pass = 0;
+
+                let mut rot_x = read_f32(particle as usize + 0x40);
+                let mut rot_y = read_f32(particle as usize + 0x44);
+                let mut rot_z = read_f32(particle as usize + 0x48);
+                let rot_axis = read_u8(desc as usize + 0xAF);
+                let angle_unit = 0.02454369328916073_f32;
+
+                let bx = read_u8(particle as usize + 0x9A);
+                if bx != 0 {
+                    rot_x = platform::fadds(
+                        rot_x as f64,
+                        platform::fmuls(angle_unit as f64, (bx as f32) as f64) as f64,
+                    );
+                }
+                let by = read_u8(particle as usize + 0x9B);
+                if by != 0 {
+                    rot_y = platform::fadds(
+                        rot_y as f64,
+                        platform::fmuls(angle_unit as f64, (by as f32) as f64) as f64,
+                    );
+                }
+                let bz = read_u8(particle as usize + 0x9C);
+                if bz != 0 {
+                    rot_z = platform::fadds(
+                        rot_z as f64,
+                        platform::fmuls(angle_unit as f64, (bz as f32) as f64) as f64,
+                    );
+                }
+
+                let holder3 = read_u32(particle as usize + 0xC8);
+                rot_x = platform::fadds(rot_x as f64, read_f32(holder3 as usize + 0x60) as f64);
+                rot_y = platform::fadds(rot_y as f64, read_f32(holder3 as usize + 0x64) as f64);
+                rot_z = platform::fadds(rot_z as f64, read_f32(holder3 as usize + 0x68) as f64);
+
+                let (m00, m01, m02, m10, m11, m12, m20, m21, m22) = match rot_axis {
+                    0 => {
+                        platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                            (frame_base + 0x08) as u32,
+                            (frame_base + 0x0C) as u32,
+                            rot_x,
+                        );
+                        let sx = read_f32(frame_base + 0x08);
+                        let cx = read_f32(frame_base + 0x0C);
+                        (1.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, cx, -sx, 0.0_f32, sx, cx)
+                    }
+                    1 => {
+                        platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                            (frame_base + 0x10) as u32,
+                            (frame_base + 0x14) as u32,
+                            rot_y,
+                        );
+                        let sy = read_f32(frame_base + 0x10);
+                        let cy = read_f32(frame_base + 0x14);
+                        (cy, 0.0_f32, sy, 0.0_f32, 1.0_f32, 0.0_f32, -sy, 0.0_f32, cy)
+                    }
+                    2 => {
+                        platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                            (frame_base + 0x18) as u32,
+                            (frame_base + 0x1C) as u32,
+                            rot_z,
+                        );
+                        let sz = read_f32(frame_base + 0x18);
+                        let cz = read_f32(frame_base + 0x1C);
+                        (cz, -sz, 0.0_f32, sz, cz, 0.0_f32, 0.0_f32, 0.0_f32, 1.0_f32)
+                    }
+                    _ => {
+                        platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                            (frame_base + 0x08) as u32,
+                            (frame_base + 0x0C) as u32,
+                            rot_x,
+                        );
+                        platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                            (frame_base + 0x10) as u32,
+                            (frame_base + 0x14) as u32,
+                            rot_y,
+                        );
+                        platform::guest_fn!(0x8029_61E0usize, fn(u32, u32, f32))(
+                            (frame_base + 0x18) as u32,
+                            (frame_base + 0x1C) as u32,
+                            rot_z,
+                        );
+                        let sx = read_f32(frame_base + 0x08);
+                        let cx = read_f32(frame_base + 0x0C);
+                        let sy = read_f32(frame_base + 0x10);
+                        let cy = read_f32(frame_base + 0x14);
+                        let sz = read_f32(frame_base + 0x18);
+                        let cz = read_f32(frame_base + 0x1C);
+
+                        let cx_sy = platform::fmuls(cx as f64, sy as f64);
+                        let sx_sy = platform::fmuls(sx as f64, sy as f64);
+
+                        let r00 = platform::fmuls(cy as f64, cz as f64);
+                        let r01 = platform::fsubs(
+                            platform::fmuls(sx_sy as f64, cz as f64) as f64,
+                            platform::fmuls(cx as f64, sz as f64) as f64,
+                        );
+                        let r02 = platform::fadds(
+                            platform::fmuls(cx_sy as f64, cz as f64) as f64,
+                            platform::fmuls(sx as f64, sz as f64) as f64,
+                        );
+                        let r10 = platform::fmuls(cy as f64, sz as f64);
+                        let r11 = platform::fadds(
+                            platform::fmuls(sx_sy as f64, sz as f64) as f64,
+                            platform::fmuls(cx as f64, cz as f64) as f64,
+                        );
+                        let r12 = platform::fsubs(
+                            platform::fmuls(cx_sy as f64, sz as f64) as f64,
+                            platform::fmuls(sx as f64, cz as f64) as f64,
+                        );
+                        let r20 = -sy;
+                        let r21 = platform::fmuls(cy as f64, sx as f64);
+                        let r22 = platform::fmuls(cx as f64, cy as f64);
+                        (r00, r01, r02, r10, r11, r12, r20, r21, r22)
+                    }
+                };
+
+                let px_sx = platform::fmuls(scale_x as f64, pivot_x as f64);
+                let py_sy = platform::fmuls(scale_y as f64, pivot_y as f64);
+
+                write_f32(frame_base + 0x58, platform::fmuls(m00 as f64, scale_x as f64));
+                write_f32(frame_base + 0x5C, platform::fmuls(m01 as f64, scale_y as f64));
+                write_f32(frame_base + 0x60, platform::fmuls(m02 as f64, scale_x as f64));
+                let tx = platform::fadds(
+                    pivot_x as f64,
+                    platform::fsubs(
+                        platform::fmuls((-m00) as f64, px_sx as f64) as f64,
+                        platform::fmuls(m01 as f64, py_sy as f64) as f64,
+                    ) as f64,
+                );
+                write_f32(
+                    frame_base + 0x64,
+                    platform::fadds(tx as f64, read_f32(particle as usize + 0xAC) as f64),
+                );
+
+                write_f32(frame_base + 0x68, platform::fmuls(m10 as f64, scale_x as f64));
+                write_f32(frame_base + 0x6C, platform::fmuls(m11 as f64, scale_y as f64));
+                write_f32(frame_base + 0x70, platform::fmuls(m12 as f64, scale_x as f64));
+                let ty = platform::fadds(
+                    pivot_y as f64,
+                    platform::fsubs(
+                        platform::fmuls((-m10) as f64, px_sx as f64) as f64,
+                        platform::fmuls(m11 as f64, py_sy as f64) as f64,
+                    ) as f64,
+                );
+                write_f32(
+                    frame_base + 0x74,
+                    platform::fadds(ty as f64, read_f32(particle as usize + 0xB0) as f64),
+                );
+
+                write_f32(frame_base + 0x78, platform::fmuls(m20 as f64, scale_x as f64));
+                write_f32(frame_base + 0x7C, platform::fmuls(m21 as f64, scale_y as f64));
+                write_f32(frame_base + 0x80, platform::fmuls(m22 as f64, scale_x as f64));
+                let tz = platform::fsubs(
+                    platform::fmuls((-m20) as f64, px_sx as f64) as f64,
+                    platform::fmuls(m21 as f64, py_sy as f64) as f64,
+                );
+                write_f32(
+                    frame_base + 0x84,
+                    platform::fadds(tz as f64, read_f32(particle as usize + 0xB4) as f64),
+                );
+
+                platform::call3(0x802A_18E0, (frame_base + 0x58) as u32, 0x802F_CC90, has_tex);
+                if read_u8(desc as usize + 0xAD) == 1 {
+                    platform::call3(
+                        0x802A_18E0,
+                        (frame_base + 0x58) as u32,
+                        0x802F_CCC0,
+                        has_tex,
+                    );
+                }
+            }
+        }
+
+        particle = platform::call2(get_next as usize, manager, particle);
+    }
+}

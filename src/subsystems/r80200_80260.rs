@@ -6363,3 +6363,828 @@ pub unsafe fn fn_8024f1a0(
     };
     lane_p116_axis_matrix(dest, matrix, flag, index, vector);
 }
+
+// ---------------------------------------------------------------------------
+// 0x8021328C - L2CAP CLOSED-state event dispatcher (`l2c_csm_closed`)
+// ---------------------------------------------------------------------------
+
+/// Dispatches L2CAP channel events in the CLOSED state for `ccb`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021328C`.
+/// - Address: `0x8021328C`, extent 660 bytes, ending at the `bclr 20,0` at
+///   `0x8021351C`.
+/// - Table: none - unreferenced in data tables (tail-called via the `b` ladder
+///   in `fn_80213240`).
+/// - Observed: loads `p_rcb = [r3+0x30]`, caches `Disconnect_Ind_Cb =
+///   [p_rcb+0x18]`, `ConnectCfm_Cb = [p_rcb+0x08]` and `local_cid =
+///   [r3+0x14]`, traces through `0x801F9D30` when `[0x803D4C40] >= 4`, and
+///   switches on `r4 <= 0x1E` via the jump table at `0x8034AA10`. Arms `0`,
+///   `10` and `20` call `0x8020815C` (`btm_sec_l2cap_access_req`) with
+///   callback `0x80214AA8` and update `[ccb+4]`; arms `1`, `3`, `8` and `30`
+///   optionally trace (`0x801F9D30`/`0x801F9D50`), release the CCB via
+///   `0x80217DE4` and invoke the cached RCB callback (`bcctrl`); arm `7`
+///   calls `0x80216D94`, sets `[ccb+4] = 3` and starts timer `0x801FA320`;
+///   arms `19`/`29` free `p_data` via `0x801F7240`; arm `26` calls
+///   `0x80217DE4`.
+///
+/// # Arguments
+/// * `ccb` - L2CAP channel control block pointer (`r3`).
+/// * `event` - L2CAP state-machine event code (`r4`).
+/// * `p_data` - optional event payload pointer (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every jump-table arm, trace guard, store and indirect callback is
+/// literal; L2CAP symbol names are inferred from the format strings at
+/// `0x8034A974`/`0x8034A990`/`0x8034A9D4`.
+pub unsafe fn fn_8021328c(ccb: u32, event: u32, p_data: u32) {
+    let rcb = read_u32(ccb as usize + 0x30);
+    let disconnect_ind_cb = read_u32(rcb as usize + 0x18);
+    let connect_cfm_cb = read_u32(rcb as usize + 0x08);
+    let local_cid = read_u16(ccb as usize + 0x14) as u32;
+
+    if read_u8(0x803D_4C40) >= 4 {
+        platform::call3(0x801F_9D30, 0x0008_0003, 0x8034_A974, event);
+    }
+
+    match event {
+        0 => {
+            write_u32(ccb as usize + 0x04, 1);
+            let lcb = read_u32(ccb as usize + 0x10);
+            let rcb_cur = read_u32(ccb as usize + 0x30);
+            platform::call5(
+                0x8020_815C,
+                lcb.wrapping_add(0x2A),
+                read_u16(rcb_cur as usize + 0x02) as u32,
+                read_u16(lcb as usize + 0x28) as u32,
+                1,
+                0x8021_4AA8,
+            );
+        }
+        1 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0008_0002,
+                    0x8034_A9D4,
+                    read_u16(ccb as usize + 0x14) as u32,
+                    read_u8(p_data as usize + 0x06) as u32,
+                );
+            }
+            platform::call1(0x8021_7DE4, ccb);
+            platform::call2(
+                connect_cfm_cb as usize,
+                local_cid,
+                read_u8(p_data as usize + 0x06) as u32,
+            );
+        }
+        3 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call3(
+                    0x801F_9D30,
+                    0x0008_0002,
+                    0x8034_A990,
+                    read_u16(ccb as usize + 0x14) as u32,
+                );
+            }
+            platform::call1(0x8021_7DE4, ccb);
+            platform::call2(disconnect_ind_cb as usize, local_cid, 0);
+        }
+        7 => {
+            platform::call1(0x8021_6D94, ccb);
+            write_u32(ccb as usize + 0x04, 3);
+            platform::call3(0x801F_A320, ccb.wrapping_add(0x18), 3, 60);
+        }
+        8 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0008_0002,
+                    0x8034_A9D4,
+                    read_u16(ccb as usize + 0x14) as u32,
+                    0xEEEE,
+                );
+            }
+            platform::call1(0x8021_7DE4, ccb);
+            platform::call2(connect_cfm_cb as usize, local_cid, 3);
+        }
+        10 => {
+            write_u32(ccb as usize + 0x04, 2);
+            let lcb = read_u32(ccb as usize + 0x10);
+            let rcb_cur = read_u32(ccb as usize + 0x30);
+            platform::call5(
+                0x8020_815C,
+                lcb.wrapping_add(0x2A),
+                read_u16(rcb_cur as usize + 0x02) as u32,
+                read_u16(lcb as usize + 0x28) as u32,
+                0,
+                0x8021_4AA8,
+            );
+        }
+        19 | 29 => {
+            platform::call1(0x801F_7240, p_data);
+        }
+        20 => {
+            let lcb = read_u32(ccb as usize + 0x10);
+            let rcb_cur = read_u32(ccb as usize + 0x30);
+            let res = platform::call5(
+                0x8020_815C,
+                lcb.wrapping_add(0x2A),
+                read_u16(rcb_cur as usize + 0x02) as u32,
+                read_u16(lcb as usize + 0x28) as u32,
+                1,
+                0x8021_4AA8,
+            );
+            if (res & 0xFF) == 1 {
+                write_u32(ccb as usize + 0x04, 1);
+            }
+        }
+        26 => {
+            platform::call1(0x8021_7DE4, ccb);
+        }
+        30 => {
+            if read_u8(0x803D_4C40) >= 3 {
+                platform::call4(
+                    0x801F_9D50,
+                    0x0008_0002,
+                    0x8034_A9D4,
+                    read_u16(ccb as usize + 0x14) as u32,
+                    0xEEEE,
+                );
+            }
+            platform::call1(0x8021_7DE4, ccb);
+            platform::call2(connect_cfm_cb as usize, local_cid, 0xEEEE);
+        }
+        _ => {}
+    }
+}
+
+/// Computes the Euclidean length of column `col` (`0..=2`) of a 3x4 matrix at
+/// `base` using `0x80237BA0` (`nw4r::math::FrSqrt`).
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Safety
+/// `base + col * 4` through `base + 0x20 + col * 4` must be readable floats.
+///
+/// # Confidence
+/// medium - matches the `fmuls`/`fadds`/`fcmpo`/`cror 2,0,2`/`FrSqrt` idiom
+/// used across `0x8024F4B0`, `0x8024F8C0` and `0x8024FBC0`.
+unsafe fn g3d_billboard_col_len(base: usize, col: usize) -> f32 {
+    let off = col * 4;
+    let a = read_f32(base + off);
+    let b = read_f32(base + 0x10 + off);
+    let c = read_f32(base + 0x20 + off);
+    let sum = (a * a + b * b) + c * c;
+    let zero = read_f32(0x8042_E6C8);
+    if !(sum <= zero) {
+        let fr_sqrt = platform::guest_fn!(0x8023_7BA0, fn(f32) -> f32);
+        sum * fr_sqrt(sum)
+    } else {
+        zero
+    }
+}
+
+/// Writes three scaled basis column vectors into the 3x3 rotation part of the
+/// 3x4 matrix at `dest`, leaving the translation column untouched.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Safety
+/// `dest` must be writable at offsets `+0x00..=+0x28`.
+///
+/// # Confidence
+/// medium - exact column-major paired-single store sequence of the g3d
+/// billboard functions.
+unsafe fn g3d_billboard_store_basis(
+    dest: u32,
+    vx: [f32; 3],
+    vy: [f32; 3],
+    vz: [f32; 3],
+    sx: f32,
+    sy: f32,
+    sz: f32,
+) {
+    let d = dest as usize;
+    write_f32(d, vx[0] * sx);
+    write_f32(d + 0x04, vy[0] * sy);
+    write_f32(d + 0x08, vz[0] * sz);
+    write_f32(d + 0x10, vx[1] * sx);
+    write_f32(d + 0x14, vy[1] * sy);
+    write_f32(d + 0x18, vz[1] * sz);
+    write_f32(d + 0x20, vx[2] * sx);
+    write_f32(d + 0x24, vy[2] * sy);
+    write_f32(d + 0x28, vz[2] * sz);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8024F4B0 - perspective billboard basis from model local Y axis
+// ---------------------------------------------------------------------------
+
+/// Builds a perspective billboard 3x4 basis matrix at `dest` using the
+/// negated translation as Z and the model/parent Y axis from `object`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024F4B0`.
+/// - Address: `0x8024F4B0`, extent 1032 bytes, ending at the `bclr 20,0` at
+///   `0x8024F8B4`.
+/// - Table: data-ref site `0x802F8EE0` (g3d billboard function table).
+/// - Observed: negates `[dest+0x0C/+0x1C/+0x2C]` into `v_z`, resolves the
+///   parent node index at `[object]+0x4C + [[object]+0x70] + index*4 + 4`
+///   through `0x8023B2A0` (`ResMdl::GetResNode`) and `0x8024EAF0` (or falls
+///   back to column 1 of `matrix+index*0x30`), checks `v_z` against epsilon
+///   `0x8042E6CC`, normalises via `0x801C1470`, crosses `v_y x v_z -> v_x`
+///   (`0x801C1530`), checks and normalises `v_x`, crosses `v_z x v_x -> v_y`,
+///   and scales columns by column 0 (`flag != 0`) or columns 0/1/2
+///   (`flag == 0`) via `0x80237BA0`; degenerate vectors call `0x80238110`
+///   (`MTX34Zero`).
+///
+/// # Arguments
+/// * `dest` - destination 3x4 matrix (`r3`).
+/// * `matrix` - source 3x4 matrix array (`r4`).
+/// * `flag` - non-zero selects uniform scale from column 0 (`r5`).
+/// * `_arg6` - unused register (`r6`).
+/// * `object` - `ResMdl` handle used to resolve the parent node (`r7`).
+/// * `index` - 0x30-byte matrix index (`r8`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every branch, epsilon guard, cross product, `FrSqrt` length and
+/// store offset is literal; g3d billboard role is inferred from `0x8024F1A0`.
+pub unsafe fn fn_8024f4b0(
+    dest: u32,
+    matrix: u32,
+    flag: u32,
+    _arg6: u32,
+    object: u32,
+    index: u32,
+) {
+    let mut v_z = GuestLocal::new([
+        -read_f32(dest as usize + 0x0C),
+        -read_f32(dest as usize + 0x1C),
+        -read_f32(dest as usize + 0x2C),
+    ]);
+    let mut v_y = GuestLocal::new([0.0f32; 3]);
+
+    let mdl_hdr = read_u32(object as usize);
+    let table_entry = mdl_hdr
+        .wrapping_add(0x4C)
+        .wrapping_add(read_u32(mdl_hdr as usize + 0x70))
+        .wrapping_add(index.wrapping_mul(4));
+    let node_index = read_u32(table_entry as usize + 4) as i32;
+    let mat_off = index.wrapping_mul(0x30);
+    let base = matrix.wrapping_add(mat_off) as usize;
+
+    if node_index < 0 {
+        v_y[0] = read_f32(base + 0x04);
+        v_y[1] = read_f32(base + 0x14);
+        v_y[2] = read_f32(base + 0x24);
+    } else {
+        let node = platform::call2(0x8023_B2A0, object, node_index as u32);
+        let offset = read_u32(node as usize + 0x5C);
+        let node = if offset != 0 {
+            node.wrapping_add(offset)
+        } else {
+            0
+        };
+        if node == 0 {
+            v_y[0] = read_f32(base + 0x04);
+            v_y[1] = read_f32(base + 0x14);
+            v_y[2] = read_f32(base + 0x24);
+        } else {
+            let other = read_u32(node as usize + 0x10);
+            platform::call3(
+                0x8024_EAF0,
+                v_y.as_mut_ptr() as u32,
+                matrix.wrapping_add(mat_off),
+                matrix.wrapping_add(other.wrapping_mul(0x30)),
+            );
+        }
+    }
+
+    let eps = read_f32(0x8042_E6CC);
+    if !(v_z[0].abs() >= eps) && !(v_z[1].abs() >= eps) && !(v_z[2].abs() >= eps) {
+        platform::call1(0x8023_8110, dest);
+        return;
+    }
+
+    platform::call2(0x801C_1470, v_z.as_mut_ptr() as u32, v_z.as_ptr() as u32);
+    let mut v_x = GuestLocal::new([0.0f32; 3]);
+    platform::call3(
+        0x801C_1530,
+        v_y.as_ptr() as u32,
+        v_z.as_ptr() as u32,
+        v_x.as_mut_ptr() as u32,
+    );
+
+    let eps = read_f32(0x8042_E6CC);
+    if !(v_x[0].abs() >= eps) && !(v_x[1].abs() >= eps) && !(v_x[2].abs() >= eps) {
+        platform::call1(0x8023_8110, dest);
+        return;
+    }
+
+    platform::call2(0x801C_1470, v_x.as_mut_ptr() as u32, v_x.as_ptr() as u32);
+    platform::call3(
+        0x801C_1530,
+        v_z.as_ptr() as u32,
+        v_x.as_ptr() as u32,
+        v_y.as_mut_ptr() as u32,
+    );
+
+    let vx = [v_x[0], v_x[1], v_x[2]];
+    let vy = [v_y[0], v_y[1], v_y[2]];
+    let vz = [v_z[0], v_z[1], v_z[2]];
+    if flag != 0 {
+        let s = g3d_billboard_col_len(base, 0);
+        g3d_billboard_store_basis(dest, vx, vy, vz, s, s, s);
+    } else {
+        let s0 = g3d_billboard_col_len(base, 0);
+        let s1 = g3d_billboard_col_len(base, 1);
+        let s2 = g3d_billboard_col_len(base, 2);
+        g3d_billboard_store_basis(dest, vx, vy, vz, s0, s1, s2);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8024F8C0 - Y-axis orthographic billboard basis
+// ---------------------------------------------------------------------------
+
+/// Builds a Y-axis billboard 3x4 basis matrix at `dest` preserving column 1.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024F8C0`.
+/// - Address: `0x8024F8C0`, extent 764 bytes, ending at the `bclr 20,0` at
+///   `0x8024FBB8`.
+/// - Table: data-ref site `0x802F8EE4` (g3d billboard function table).
+/// - Observed: loads `v_y = [dest+4, dest+0x14, dest+0x24]` and `v_x =
+///   [dest+0x14, -dest+4, 0.0]`, guards `v_y` against `0x8042E6CC`, measures
+///   column 1 length `len1` of `matrix+index*0x30` via `0x80237BA0`, scales
+///   `v_y` by `1.0 / len1` (`fres` + one Newton-Raphson step), guards
+///   `v_x[0..2]` against `0x8042E6CC`, normalises `v_x` (`0x801C1470`),
+///   crosses `v_x x v_y -> v_z` (`0x801C1530`), and stores columns scaled by
+///   `len1` (`flag != 0`) or `(len0, len1, len2)` (`flag == 0`); degenerate
+///   vectors call `0x80238110` (`MTX34Zero`).
+///
+/// # Arguments
+/// * `dest` - destination 3x4 matrix (`r3`).
+/// * `matrix` - source 3x4 matrix array (`r4`).
+/// * `flag` - non-zero selects uniform scale from column 1 (`r5`).
+/// * `_arg6` - unused register (`r6`).
+/// * `_arg7` - unused register (`r7`).
+/// * `index` - 0x30-byte matrix index (`r8`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every guard, reciprocal scale, cross product and store is literal;
+/// `fres` + Newton step is represented as `1.0f32 / len1`.
+pub unsafe fn fn_8024f8c0(
+    dest: u32,
+    matrix: u32,
+    flag: u32,
+    _arg6: u32,
+    _arg7: u32,
+    index: u32,
+) {
+    let eps = read_f32(0x8042_E6CC);
+    let zero = read_f32(0x8042_E6C8);
+    let y0 = read_f32(dest as usize + 0x04);
+    let y1 = read_f32(dest as usize + 0x14);
+    let y2 = read_f32(dest as usize + 0x24);
+
+    let mut v_y = GuestLocal::new([y0, y1, y2]);
+    let mut v_x = GuestLocal::new([y1, -y0, zero]);
+
+    if !(y0.abs() >= eps) && !(y1.abs() >= eps) && !(y2.abs() >= eps) {
+        platform::call1(0x8023_8110, dest);
+        return;
+    }
+
+    let base = matrix.wrapping_add(index.wrapping_mul(0x30)) as usize;
+    let len1 = g3d_billboard_col_len(base, 1);
+    let inv_len1 = 1.0f32 / len1;
+    v_y[0] *= inv_len1;
+    v_y[1] *= inv_len1;
+    v_y[2] *= inv_len1;
+
+    let eps = read_f32(0x8042_E6CC);
+    if !(v_x[0].abs() >= eps) && !(v_x[1].abs() >= eps) {
+        platform::call1(0x8023_8110, dest);
+        return;
+    }
+
+    platform::call2(0x801C_1470, v_x.as_mut_ptr() as u32, v_x.as_ptr() as u32);
+    let mut v_z = GuestLocal::new([0.0f32; 3]);
+    platform::call3(
+        0x801C_1530,
+        v_x.as_ptr() as u32,
+        v_y.as_ptr() as u32,
+        v_z.as_mut_ptr() as u32,
+    );
+
+    let vx = [v_x[0], v_x[1], v_x[2]];
+    let vy = [v_y[0], v_y[1], v_y[2]];
+    let vz = [v_z[0], v_z[1], v_z[2]];
+    if flag != 0 {
+        g3d_billboard_store_basis(dest, vx, vy, vz, len1, len1, len1);
+    } else {
+        let len0 = g3d_billboard_col_len(base, 0);
+        let len2 = g3d_billboard_col_len(base, 2);
+        g3d_billboard_store_basis(dest, vx, vy, vz, len0, len1, len2);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8024FBC0 - Y-axis perspective billboard basis
+// ---------------------------------------------------------------------------
+
+/// Builds a perspective Y-axis billboard 3x4 basis matrix at `dest`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8024FBC0`.
+/// - Address: `0x8024FBC0`, extent 812 bytes, ending at the `bclr 20,0` at
+///   `0x8024FEE8`.
+/// - Table: data-ref site `0x802F8EE8` (g3d billboard function table).
+/// - Observed: loads `v_y = [dest+4, dest+0x14, dest+0x24]` and `v_z =
+///   [-dest+0x0C, -dest+0x1C, -dest+0x2C]`, guards `v_y` against `0x8042E6CC`,
+///   computes column 1 length `len1` of `matrix+index*0x30` via `0x80237BA0`,
+///   scales `v_y` by `1.0 / len1` (`fres` + Newton step), crosses
+///   `v_y x v_z -> v_x` (`0x801C1530`), guards `v_x` against `0x8042E6CC`,
+///   normalises `v_x` (`0x801C1470`), crosses `v_x x v_y -> v_z`, and writes
+///   the basis scaled by `len1` (`flag != 0`) or `(len0, len1, len2)`
+///   (`flag == 0`); degenerate vectors call `0x80238110` (`MTX34Zero`).
+///
+/// # Arguments
+/// * `dest` - destination 3x4 matrix (`r3`).
+/// * `matrix` - source 3x4 matrix array (`r4`).
+/// * `flag` - non-zero selects uniform scale from column 1 (`r5`).
+/// * `_arg6` - unused register (`r6`).
+/// * `_arg7` - unused register (`r7`).
+/// * `index` - 0x30-byte matrix index (`r8`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every guard, cross product, length calculation and store is
+/// literal; `fres` + Newton step is represented as `1.0f32 / len1`.
+pub unsafe fn fn_8024fbc0(
+    dest: u32,
+    matrix: u32,
+    flag: u32,
+    _arg6: u32,
+    _arg7: u32,
+    index: u32,
+) {
+    let eps = read_f32(0x8042_E6CC);
+    let y0 = read_f32(dest as usize + 0x04);
+    let y1 = read_f32(dest as usize + 0x14);
+    let y2 = read_f32(dest as usize + 0x24);
+
+    let mut v_y = GuestLocal::new([y0, y1, y2]);
+    let mut v_z = GuestLocal::new([
+        -read_f32(dest as usize + 0x0C),
+        -read_f32(dest as usize + 0x1C),
+        -read_f32(dest as usize + 0x2C),
+    ]);
+
+    if !(y0.abs() >= eps) && !(y1.abs() >= eps) && !(y2.abs() >= eps) {
+        platform::call1(0x8023_8110, dest);
+        return;
+    }
+
+    let base = matrix.wrapping_add(index.wrapping_mul(0x30)) as usize;
+    let len1 = g3d_billboard_col_len(base, 1);
+    let inv_len1 = 1.0f32 / len1;
+    v_y[0] *= inv_len1;
+    v_y[1] *= inv_len1;
+    v_y[2] *= inv_len1;
+
+    let mut v_x = GuestLocal::new([0.0f32; 3]);
+    platform::call3(
+        0x801C_1530,
+        v_y.as_ptr() as u32,
+        v_z.as_ptr() as u32,
+        v_x.as_mut_ptr() as u32,
+    );
+
+    let eps = read_f32(0x8042_E6CC);
+    if !(v_x[0].abs() >= eps) && !(v_x[1].abs() >= eps) && !(v_x[2].abs() >= eps) {
+        platform::call1(0x8023_8110, dest);
+        return;
+    }
+
+    platform::call2(0x801C_1470, v_x.as_mut_ptr() as u32, v_x.as_ptr() as u32);
+    platform::call3(
+        0x801C_1530,
+        v_x.as_ptr() as u32,
+        v_y.as_ptr() as u32,
+        v_z.as_mut_ptr() as u32,
+    );
+
+    let vx = [v_x[0], v_x[1], v_x[2]];
+    let vy = [v_y[0], v_y[1], v_y[2]];
+    let vz = [v_z[0], v_z[1], v_z[2]];
+    if flag != 0 {
+        g3d_billboard_store_basis(dest, vx, vy, vz, len1, len1, len1);
+    } else {
+        let len0 = g3d_billboard_col_len(base, 0);
+        let len2 = g3d_billboard_col_len(base, 2);
+        g3d_billboard_store_basis(dest, vx, vy, vz, len0, len1, len2);
+    }
+}
+
+/// Invokes a `ScnMdlSimple` user callback slot when the callback pointer,
+/// execution mask (`+0xDA`) and timing mask (`+0xD8`) all match.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Safety
+/// `this` and its callback vtable (when non-null) must be valid guest pointers.
+///
+/// # Confidence
+/// medium - factors the ten identical callback dispatch blocks in `0x8025AB10`.
+unsafe fn scn_mdl_simple_callback(
+    this: u32,
+    param: u32,
+    info: u32,
+    exec_mask: u16,
+    timing_mask: u8,
+    vtbl_off: usize,
+    timing_arg: u32,
+) {
+    let cb = read_u32(this as usize + 0xD4);
+    if cb != 0
+        && (read_u16(this as usize + 0xDA) & exec_mask) != 0
+        && (read_u8(this as usize + 0xD8) & timing_mask) != 0
+    {
+        let vtbl = read_u32(cb as usize);
+        let func = read_u32(vtbl as usize + vtbl_off);
+        platform::call5(func as usize, cb, timing_arg, this, param, info);
+    }
+}
+
+/// Computes the 32-byte-aligned per-buffer slice address inside a
+/// `ScnMdlSimple` matrix buffer field (`+0xF4`, `+0xF8`, or `+0xFC`).
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Safety
+/// `this` must be a readable `ScnMdlSimple` object.
+///
+/// # Confidence
+/// medium - matches the `mulli`/`addi 31`/`rlwinm 0,0,26`/`mullw`/`add`
+/// sequence repeated in `0x8025AB10`.
+unsafe fn scn_mdl_simple_buf_slice(this: u32, field_off: usize, elem_size: u32) -> u32 {
+    let base = read_u32(this as usize + field_off);
+    if base == 0 {
+        return 0;
+    }
+    let num_mtx = read_u16(this as usize + 0x102) as u32;
+    let cur_buf = read_u8(this as usize + 0x101) as u32;
+    let stride = num_mtx.wrapping_mul(elem_size).wrapping_add(31) & !31;
+    base.wrapping_add(cur_buf.wrapping_mul(stride))
+}
+
+// ---------------------------------------------------------------------------
+// 0x8025AB10 - `nw4r::g3d::ScnMdlSimple::G3dProc`
+// ---------------------------------------------------------------------------
+
+/// Executes one `G3dProc` scene-graph task on a `ScnMdlSimple` node.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8025AB10`.
+/// - Address: `0x8025AB10`, extent 2192 bytes, ending at the `bclr 20,0` at
+///   `0x8025B39C` (the next body starts at `0x8025B3A0`).
+/// - Table: data-ref site `0x8034E8B4` (`ScnMdlSimple` vtable `G3dProc` slot).
+/// - Observed: returns immediately if `1 <= task < 9` and bit `(task - 1)` of
+///   `[this+0xCC]` is set; otherwise dispatches `task` across cases `1`
+///   (`0x8025A520` + optional `0x80243000`), `2` (optional `0x8025EC70` with
+///   pre/post callbacks), `4` (rotates `[this+0x101]` modulo `[this+0x100]`,
+///   calls `0x802570E0`, then chooses `0x80250710`/`0x80250230` + `0x8022B380`
+///   or `0x8024FEF0` based on `0x8022B310` and `[this+0x104] & 1`), `5`
+///   (calls `info` vtable `+0x0C` with bits 29/30 of `[this+0xCC]` inverted),
+///   `6`/`7` (draws OPA/XLU through `0x80252710` with pre/post callbacks), `8`
+///   (updates non-null animation objects at `+0x124..=+0x134` via vtable
+///   `+0x24`), `0x10001` (`this` vtable `+0x38`), and default (`0x80257A40`).
+///
+/// # Arguments
+/// * `this` - `ScnMdlSimple` object pointer (`r3`).
+/// * `task` - `G3dProc` task identifier (`r4`).
+/// * `param` - task parameter word (`r5`).
+/// * `info` - optional task info/context pointer (`r6`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// medium - every task branch, bitmask, buffer stride calculation, callback
+/// slot and 8-argument draw/view call is literal; `ScnMdlSimple` field names
+/// are inferred from the NW4R g3d layout.
+pub unsafe fn fn_8025ab10(this: u32, task: u32, param: u32, info: u32) {
+    if task >= 1 && task < 9 {
+        let mask = 1u32 << (task - 1);
+        if (mask & read_u32(this as usize + 0xCC)) != 0 {
+            return;
+        }
+    }
+
+    match task {
+        1 => {
+            platform::call3(0x8025_A520, this, param, info);
+            let anm_shp = read_u32(this as usize + 0x128);
+            if anm_shp != 0 {
+                let mut mdl = GuestLocal::new(read_u32(this as usize + 0xE8));
+                platform::call2(0x8024_3000, mdl.as_mut_ptr() as u32, anm_shp);
+            }
+            scn_mdl_simple_callback(this, param, info, 0x01, 0x04, 0x0C, 4);
+        }
+        2 => {
+            scn_mdl_simple_callback(this, param, info, 0x02, 0x01, 0x10, 1);
+            let anm_tex_srt = read_u32(this as usize + 0x130);
+            let anm_tex_pat = read_u32(this as usize + 0x134);
+            let anm_clr = read_u32(this as usize + 0x12C);
+            if anm_tex_srt != 0 || anm_tex_pat != 0 || anm_clr != 0 {
+                let mut mdl = GuestLocal::new(read_u32(this as usize + 0xE8));
+                platform::call4(
+                    0x8025_EC70,
+                    mdl.as_mut_ptr() as u32,
+                    anm_tex_srt,
+                    anm_tex_pat,
+                    anm_clr,
+                );
+            }
+            scn_mdl_simple_callback(this, param, info, 0x02, 0x04, 0x10, 4);
+        }
+        4 => {
+            let cur = read_u8(this as usize + 0x101) as u32;
+            let count = read_u8(this as usize + 0x100) as u32;
+            write_u8(this as usize + 0x101, ((cur + 1) % count) as u8);
+
+            scn_mdl_simple_callback(this, param, info, 0x04, 0x01, 0x14, 1);
+            platform::call2(0x8025_70E0, this, info);
+            scn_mdl_simple_callback(this, param, info, 0x04, 0x02, 0x14, 2);
+
+            let use_dma = platform::guest_fn!(0x8022_B310, fn() -> u32)();
+            if use_dma != 0 {
+                if (read_u32(this as usize + 0x104) & 1) != 0 {
+                    let num_mtx = read_u16(this as usize + 0x102) as u32;
+                    platform::call2(
+                        0x801A_C4A0,
+                        read_u32(this as usize + 0xEC),
+                        num_mtx.wrapping_mul(48),
+                    );
+                    let view_nrm = scn_mdl_simple_buf_slice(this, 0xF8, 36);
+                    let view_aux = scn_mdl_simple_buf_slice(this, 0xFC, 48);
+                    let mut mdl = GuestLocal::new(read_u32(this as usize + 0xE8));
+                    let view_pos = scn_mdl_simple_buf_slice(this, 0xF4, 48);
+                    let call_view = platform::guest_fn!(
+                        0x8025_0710,
+                        fn(u32, u32, u32, u32, u32, u32, u32, u32)
+                    );
+                    call_view(
+                        view_pos,
+                        view_nrm,
+                        read_u32(this as usize + 0xEC),
+                        read_u32(this as usize + 0xF0),
+                        read_u16(this as usize + 0x102) as u32,
+                        info,
+                        mdl.as_mut_ptr() as u32,
+                        view_aux,
+                    );
+                } else {
+                    let view_nrm = scn_mdl_simple_buf_slice(this, 0xF8, 36);
+                    let view_aux = scn_mdl_simple_buf_slice(this, 0xFC, 48);
+                    let mut mdl = GuestLocal::new(read_u32(this as usize + 0xE8));
+                    let view_pos = scn_mdl_simple_buf_slice(this, 0xF4, 48);
+                    let call_view = platform::guest_fn!(
+                        0x8025_0230,
+                        fn(u32, u32, u32, u32, u32, u32, u32, u32)
+                    );
+                    call_view(
+                        view_pos,
+                        view_nrm,
+                        read_u32(this as usize + 0xEC),
+                        read_u32(this as usize + 0xF0),
+                        read_u16(this as usize + 0x102) as u32,
+                        info,
+                        mdl.as_mut_ptr() as u32,
+                        view_aux,
+                    );
+                }
+                platform::call0(0x8022_B380);
+            } else {
+                let view_nrm = scn_mdl_simple_buf_slice(this, 0xF8, 36);
+                let view_aux = scn_mdl_simple_buf_slice(this, 0xFC, 48);
+                let mut mdl = GuestLocal::new(read_u32(this as usize + 0xE8));
+                let view_pos = scn_mdl_simple_buf_slice(this, 0xF4, 48);
+                let call_view = platform::guest_fn!(
+                    0x8024_FEF0,
+                    fn(u32, u32, u32, u32, u32, u32, u32, u32)
+                );
+                call_view(
+                    view_pos,
+                    view_nrm,
+                    read_u32(this as usize + 0xEC),
+                    read_u32(this as usize + 0xF0),
+                    read_u16(this as usize + 0x102) as u32,
+                    info,
+                    mdl.as_mut_ptr() as u32,
+                    view_aux,
+                );
+            }
+
+            scn_mdl_simple_callback(this, param, info, 0x04, 0x04, 0x14, 4);
+        }
+        5 => {
+            let flags = read_u32(this as usize + 0xCC);
+            let opa = u32::from((flags & 0x2000_0000) == 0);
+            let xlu = u32::from((flags & 0x4000_0000) == 0);
+            let vtbl = read_u32(info as usize);
+            let func = read_u32(vtbl as usize + 0x0C);
+            platform::call4(func as usize, info, this, opa, xlu);
+        }
+        6 => {
+            scn_mdl_simple_callback(this, param, info, 0x10, 0x01, 0x18, 1);
+            let draw_mode = if info != 0 {
+                read_u32(info as usize)
+            } else {
+                read_u32(this as usize + 0x118)
+            };
+            let view_nrm = scn_mdl_simple_buf_slice(this, 0xF8, 36);
+            let view_aux = scn_mdl_simple_buf_slice(this, 0xFC, 48);
+            let mut mdl = GuestLocal::new(read_u32(this as usize + 0xE8));
+            let view_pos = scn_mdl_simple_buf_slice(this, 0xF4, 48);
+            let draw = platform::guest_fn!(
+                0x8025_2710,
+                fn(u32, u32, u32, u32, u32, u32, u32, u32)
+            );
+            draw(
+                mdl.as_mut_ptr() as u32,
+                view_pos,
+                view_nrm,
+                view_aux,
+                read_u32(this as usize + 0x110),
+                0,
+                0,
+                draw_mode,
+            );
+            scn_mdl_simple_callback(this, param, info, 0x10, 0x04, 0x18, 4);
+        }
+        7 => {
+            scn_mdl_simple_callback(this, param, info, 0x20, 0x01, 0x1C, 1);
+            let draw_mode = if info != 0 {
+                read_u32(info as usize)
+            } else {
+                read_u32(this as usize + 0x118)
+            };
+            let view_nrm = scn_mdl_simple_buf_slice(this, 0xF8, 36);
+            let view_aux = scn_mdl_simple_buf_slice(this, 0xFC, 48);
+            let mut mdl = GuestLocal::new(read_u32(this as usize + 0xE8));
+            let view_pos = scn_mdl_simple_buf_slice(this, 0xF4, 48);
+            let draw = platform::guest_fn!(
+                0x8025_2710,
+                fn(u32, u32, u32, u32, u32, u32, u32, u32)
+            );
+            draw(
+                mdl.as_mut_ptr() as u32,
+                view_pos,
+                view_nrm,
+                view_aux,
+                0,
+                read_u32(this as usize + 0x114),
+                0,
+                draw_mode,
+            );
+            scn_mdl_simple_callback(this, param, info, 0x20, 0x04, 0x1C, 4);
+        }
+        8 => {
+            for off in [0x124usize, 0x128, 0x12C, 0x130, 0x134] {
+                let obj = read_u32(this as usize + off);
+                if obj != 0 {
+                    let vtbl = read_u32(obj as usize);
+                    let func = read_u32(vtbl as usize + 0x24);
+                    platform::call1(func as usize, obj);
+                }
+            }
+        }
+        0x1_0001 => {
+            let vtbl = read_u32(this as usize);
+            let func = read_u32(vtbl as usize + 0x38);
+            platform::call2(func as usize, this, info);
+        }
+        _ => {
+            platform::call4(0x8025_7A40, this, task, param, info);
+        }
+    }
+}

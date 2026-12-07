@@ -3444,3 +3444,661 @@ pub unsafe fn fn_8000f3fc() {}
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
 pub unsafe fn fn_80010b30() {}
+
+// ===========================================================================
+// Phase 1.5 lane: 0x80007010, 0x8000A3D0, 0x8000D930
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 0x80007010 - orthographic projection setup and virtual draw dispatch
+// ---------------------------------------------------------------------------
+
+/// Sets up an orthographic projection (with widescreen aspect scaling when
+/// `0x800B54B0` returns `1`), optionally brackets a scissor rectangle from
+/// `+0x90..+0x9C`, and dispatches virtual slot `+0x34` on `this + 0x10`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80007010`.
+/// - Address: `0x80007010`, extent `528` bytes, ending at `bclr 20,0`
+///   (`0x8000721C`); preceded by a zero word at `0x8000700C` and followed by
+///   `0x80007220`.
+/// - Table: slot `1` of `0x802FE3E0` (word at `0x802FE3E4`) and slot `1` of
+///   `0x80317440` (word at `0x80317444`), draw slot alongside `0x80006EB0`.
+/// - Observed: `bl 0x802AD520(r1+0x28, this+0x10)` fetches four bounds;
+///   `bl 0x802D0CC0(r1+0x38)` initialises a `0x88`-byte projection object;
+///   `bl 0x800B54B0()` tests `(r3 & 0xFF) == 1`, reads halfwords at
+///   `0x803504E0` and `0x803504EC` into floats via `0x8042B090` (`2^52`),
+///   scales bounds `[0]` and `[2]` by `h / w` when widescreen, clears
+///   `[r1+0x38]`, calls `bl 0x802C6AE0(r1+0x38, f1..f6)` with `0.0f` and
+///   `500.0f` (`0x8042B080`/`0x8042B08C`), stores `(w/h, 1.0, 1.0)` at
+///   `r1+0x60..0x68` when widescreen, and calls `bl 0x802D0F40(r1+0x38)`. If
+///   `[this+0xA0]` is non-zero, saves scissor via `bl 0x801C9CD0`, converts
+///   `+0x9C..+0x90` via `bl 0x802DCC4C`, calls `bl 0x801C9C60`, invokes
+///   `[[this+0x10]+0x34](this+0x10, this+0x30)` via `bcctrl`, and restores the
+///   saved scissor; otherwise invokes `[[this+0x10]+0x34]` directly.
+///
+/// # Arguments
+/// * `this` - object holding the `+0x10` drawable sub-object, `+0x30` draw
+///   info, `+0x90..+0x9C` float scissor bounds and `+0xA0` scissor enable flag.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live object with a valid vtable pointer at `this + 0x10`
+/// and readable fields through `+0xA0`.
+///
+/// # Confidence
+/// medium - every load, store, float operation, branch and call target is
+/// literal; the projection and scissor callee names are inferred from their
+/// argument signatures.
+pub unsafe fn fn_80007010(this: u32) {
+    let mut rect = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0.0f32; 4]);
+    platform::call2(0x802A_D520, rect.as_mut_ptr() as u32, this.wrapping_add(0x10));
+
+    let f31 = platform::read_f32(0x8042_B080);
+    let mut proj = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 34]);
+    let f30 = platform::read_f32(0x8042_B08C);
+    platform::call1(0x802D_0CC0, proj.as_mut_ptr() as u32);
+
+    let get_mode = crate::platform::guest_fn!(0x800B_54B0, fn() -> u32);
+    let mode = get_mode();
+
+    let w_u16 = platform::read_u16(0x8035_04E0);
+    let h_u16 = platform::read_u16(0x8035_04EC);
+    let is_wide = (mode & 0xFF) == 1;
+
+    let bias_hi = platform::read_u32(0x8042_B090) as u64;
+    let bias_lo = platform::read_u32(0x8042_B094) as u64;
+    let bias = f64::from_bits((bias_hi << 32) | bias_lo);
+
+    let f29 = platform::fsubs(f64::from_bits(0x4330_0000_0000_0000 | (h_u16 as u64)), bias);
+    let f28 = platform::fsubs(f64::from_bits(0x4330_0000_0000_0000 | (w_u16 as u64)), bias);
+
+    let rect_addr = rect.as_ptr() as usize;
+    let f3 = if is_wide {
+        let t = platform::fmuls(f29 as f64, platform::read_f32(rect_addr) as f64);
+        (t as f64 / f28 as f64) as f32
+    } else {
+        platform::read_f32(rect_addr)
+    };
+    let f4 = if is_wide {
+        let t = platform::fmuls(f29 as f64, platform::read_f32(rect_addr + 8) as f64);
+        (t as f64 / f28 as f64) as f32
+    } else {
+        platform::read_f32(rect_addr + 8)
+    };
+
+    let proj_addr = proj.as_mut_ptr() as usize;
+    write_u32(proj_addr, 0);
+    let f1 = platform::read_f32(rect_addr + 4);
+    let f2 = platform::read_f32(rect_addr + 12);
+    let set_ortho = crate::platform::guest_fn!(
+        0x802C_6AE0,
+        fn(u32, f32, f32, f32, f32, f32, f32)
+    );
+    set_ortho(proj_addr as u32, f1, f2, f3, f4, f31, f30);
+
+    if is_wide {
+        let sx = (f28 as f64 / f29 as f64) as f32;
+        let one = platform::read_f32(0x8042_B088);
+        platform::write_f32(proj_addr + 0x2C, one);
+        platform::write_f32(proj_addr + 0x30, one);
+        platform::write_f32(proj_addr + 0x28, sx);
+    }
+
+    platform::call1(0x802D_0F40, proj_addr as u32);
+
+    if platform::read_u8(this as usize + 0xA0) != 0 {
+        let mut scissor = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 4]);
+        let s_addr = scissor.as_mut_ptr() as usize;
+        platform::call4(
+            0x801C_9CD0,
+            (s_addr + 0x0C) as u32,
+            (s_addr + 0x08) as u32,
+            (s_addr + 0x04) as u32,
+            s_addr as u32,
+        );
+        let to_u32 = crate::platform::guest_fn!(0x802D_CC4C, fn(f32) -> u32);
+        let r29 = to_u32(platform::read_f32(this as usize + 0x9C));
+        let r30 = to_u32(platform::read_f32(this as usize + 0x98));
+        let r31 = to_u32(platform::read_f32(this as usize + 0x94));
+        let r3 = to_u32(platform::read_f32(this as usize + 0x90));
+        platform::call4(0x801C_9C60, r3, r31, r30, r29);
+
+        let vtable = read_u32(this as usize + 0x10);
+        let slot = read_u32(vtable as usize + 0x34);
+        platform::call2(
+            slot as usize,
+            this.wrapping_add(0x10),
+            this.wrapping_add(0x30),
+        );
+
+        platform::call4(
+            0x801C_9C60,
+            read_u32(s_addr + 0x0C),
+            read_u32(s_addr + 0x08),
+            read_u32(s_addr + 0x04),
+            read_u32(s_addr),
+        );
+    } else {
+        let vtable = read_u32(this as usize + 0x10);
+        let slot = read_u32(vtable as usize + 0x34);
+        platform::call2(
+            slot as usize,
+            this.wrapping_add(0x10),
+            this.wrapping_add(0x30),
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8000A3D0 - 100-entry GX quad particle/billboard renderer
+// ---------------------------------------------------------------------------
+
+/// Configures GX state, builds an inverse-camera-concatenated position matrix,
+/// and draws up to 100 textured quads directly to the GX FIFO (`0xCC008000`).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000A3D0`.
+/// - Address: `0x8000A3D0`, extent `1692` bytes, ending at `bclr 20,0`
+///   (`0x8000AA68`); preceded by zero at `0x8000A3CC` and followed by zero at
+///   `0x8000AA6C`.
+/// - Table: none - unreferenced `.text` start found by prologue scan.
+/// - Observed: loads texture `this+8`, sets GX vertex/TEV/blend/Z/fog/cull/
+///   dither/TEV-color state, fetches camera matrix via `0x80164B30` and
+///   `0x802540B0`, inverts it (`0x801C07A0`), zeroes its translation column,
+///   concatenates with `0x8016A190(this, mtx_a)` via `0x801C0540` and loads
+///   position matrix `0`; then loops `i = 0..100`, indexing the global array
+///   through `0x80429DD0` (`r13 - 0x58B0`, offset `+0x8F480` when `[this+0xA8]`
+///   is `0`, `+0x8F930` otherwise), selecting texture `0..4` at `this+8+32*k`,
+///   and emitting four `GX_QUADS` (`128`) vertices either as a sheared quad
+///   (`[this+0xA8] != 2`) or a rotated quad using eight `0x80237BD0`/
+///   `0x80237C40` trig calls (`[this+0xA8] == 2`, GQR3 `u16` angle * `1/256`).
+///
+/// # Arguments
+/// * `this` - renderer object holding five `0x20`-byte `GXTexObj` headers at
+///   `+0x08..+0xA8`, mode byte at `+0xA8`, per-entry half-extents at `+0xAC`,
+///   shear/scale arrays at `+0x87C`/`+0xA0C`, positions at `+0xB9C`, halfword
+///   angles at `+0x104C`, and active flags at `+0x1114`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live renderer object, `0x80429DD0` must hold a valid base
+/// pointer when entries are active, and the GX pipeline / FIFO at `0xCC008000`
+/// must be ready for direct vertex writes.
+///
+/// # Confidence
+/// medium - every GX call, matrix op, loop bound, offset, GQR3 `u16` angle
+/// conversion, and FIFO write is literal; the `r13 - 0x58B0` global layout and
+/// callee names are inferred.
+pub unsafe fn fn_8000a3d0(this: u32) {
+    platform::call2(0x801C_74C0, this.wrapping_add(8), 0);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call2(0x801C_37C0, 13, 1);
+    platform::call5(0x801C_40B0, 0, 9, 0, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 0, 0);
+    platform::call0(0x8016_4F50);
+    platform::call1(0x801C_6AC0, 0);
+    platform::call1(0x801C_4A20, 1);
+    platform::call6(0x801C_47D0, 0, 1, 4, 60, 0, 125);
+    platform::call1(0x801C_88F0, 1);
+    platform::call1(0x801C_8110, 0);
+    platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
+    platform::call4(0x801C_8790, 0, 0, 0, 4);
+    platform::call5(0x801C_82F0, 0, 4, 2, 8, 15);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 1, 4, 7);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call1(0x801C_8EB0, 0);
+    platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+    platform::call3(0x801C_8E70, 1, 3, 0);
+    platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
+
+    let fog_z = platform::read_f32(0x8042_B0A0);
+    let mut fog_color = crate::platform::GuestLocal::at_frame(0x20, 0u32);
+    let set_fog = crate::platform::guest_fn!(0x801C_8920, fn(u32, u32, f32, f32, f32, f32));
+    set_fog(0, fog_color.as_mut_ptr() as u32, fog_z, fog_z, fog_z, fog_z);
+
+    platform::call3(0x801C_8CB0, 0, 0, 0);
+    platform::call1(0x801C_5860, 0);
+    platform::call1(0x801C_8F90, 1);
+
+    let mut color1 = crate::platform::GuestLocal::at_frame(0x1C, 0xFFFF_FFFFu32);
+    platform::call2(0x801C_8430, 1, color1.as_mut_ptr() as u32);
+    let mut color2 = crate::platform::GuestLocal::at_frame(0x18, 0x0000_00FFu32);
+    platform::call2(0x801C_8430, 2, color2.as_mut_ptr() as u32);
+
+    let get_cam = crate::platform::guest_fn!(0x8016_4B30, fn() -> u32);
+    let mut cam_ptr = crate::platform::GuestLocal::at_frame(0x24, get_cam());
+    let mut mtx_b = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0u32; 12]);
+    let mtx_b_addr = mtx_b.as_mut_ptr() as usize;
+    platform::call2(0x8025_40B0, cam_ptr.as_mut_ptr() as u32, mtx_b_addr as u32);
+    platform::call2(0x801C_07A0, mtx_b_addr as u32, mtx_b_addr as u32);
+
+    let zero_f = platform::read_f32(0x8042_B0A0);
+    platform::write_f32(mtx_b_addr + 0x0C, zero_f);
+    platform::write_f32(mtx_b_addr + 0x1C, zero_f);
+    platform::write_f32(mtx_b_addr + 0x2C, zero_f);
+
+    let mut mtx_a = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
+    let mtx_a_addr = mtx_a.as_mut_ptr() as usize;
+    platform::call2(0x8016_A190, this, mtx_a_addr as u32);
+    platform::call3(
+        0x801C_0540,
+        mtx_a_addr as u32,
+        mtx_b_addr as u32,
+        mtx_a_addr as u32,
+    );
+    platform::call2(0x801C_9940, mtx_a_addr as u32, 0);
+    platform::call1(0x801C_9A60, 0);
+
+    let f30 = platform::read_f32(0x8042_B098);
+    let f31 = platform::read_f32(0x8042_B0BC);
+    let sin_fn = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32);
+    let cos_fn = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32);
+
+    let mut r20 = this;
+    let mut r18 = this;
+    let mut r17 = this;
+    let mut r21 = this.wrapping_add(2972);
+    let mut r16: u32 = 0;
+    let mut r19: u32 = 0;
+
+    while r16 < 100 {
+        let mode = platform::read_u8(this as usize + 0xA8);
+        let f29 = platform::read_f32(r20 as usize + 0xAC);
+        let (r3, f28) = if mode == 0 {
+            let f0 = platform::read_f32(r18 as usize + 0xA0C);
+            let base = read_u32(0x8042_9DD0);
+            let f1 = f0.abs();
+            let h = platform::read_f32(r20 as usize + 0xB0);
+            let entry = base
+                .wrapping_add(0x9_0000)
+                .wrapping_add(r19)
+                .wrapping_sub(2944);
+            (entry, platform::fmuls(h as f64, f1 as f64))
+        } else if mode != 2 {
+            let base = read_u32(0x8042_9DD0);
+            let h = platform::read_f32(r20 as usize + 0xB0);
+            let entry = base
+                .wrapping_add(0x9_0000)
+                .wrapping_add(r19)
+                .wrapping_sub(1744);
+            (entry, h)
+        } else {
+            let base = read_u32(0x8042_9DD0);
+            let entry = base
+                .wrapping_add(0x9_0000)
+                .wrapping_add(r19)
+                .wrapping_sub(1744);
+            (entry, f29)
+        };
+
+        if r3 != 0 {
+            let tex_idx = platform::read_u8(r3 as usize + 8);
+            if tex_idx != 0xFF
+                && platform::read_u8(this.wrapping_add(r16) as usize + 0x1114) != 0
+            {
+                match tex_idx {
+                    0 => {
+                        platform::call2(0x801C_74C0, this.wrapping_add(8), 0);
+                    }
+                    1 => {
+                        platform::call2(0x801C_74C0, this.wrapping_add(40), 0);
+                    }
+                    2 => {
+                        platform::call2(0x801C_74C0, this.wrapping_add(72), 0);
+                    }
+                    3 => {
+                        platform::call2(0x801C_74C0, this.wrapping_add(104), 0);
+                    }
+                    4 => {
+                        platform::call2(0x801C_74C0, this.wrapping_add(136), 0);
+                    }
+                    _ => {}
+                }
+                platform::call1(0x801C_9A60, 0);
+
+                if platform::read_u8(this as usize + 0xA8) != 2 {
+                    let f1 = platform::read_f32(r18 as usize + 0x87C);
+                    let x = platform::read_f32(r21 as usize);
+                    let f2 = platform::fmuls(f30 as f64, f1 as f64).abs();
+                    let y = platform::read_f32(r21 as usize + 4);
+                    let f23 = platform::fsubs(x as f64, f29 as f64);
+                    let f22 = platform::fadds(x as f64, f29 as f64);
+                    let top_y = platform::fadds(y as f64, f28 as f64);
+                    let f24 = platform::fadds(f23 as f64, f1 as f64);
+                    let f25 = platform::fadds(f22 as f64, f1 as f64);
+                    let f26 = platform::fsubs(top_y as f64, f2 as f64);
+
+                    platform::call3(0x801C_5570, 128, 0, 4);
+                    platform::write_f32(0xCC00_8000, f24);
+                    platform::write_f32(0xCC00_8000, f26);
+                    platform::write_u8(0xCC00_8000, 0);
+                    platform::write_u8(0xCC00_8000, 0);
+
+                    platform::write_f32(0xCC00_8000, f25);
+                    platform::write_f32(0xCC00_8000, f26);
+                    platform::write_u8(0xCC00_8000, 1);
+                    platform::write_u8(0xCC00_8000, 0);
+
+                    platform::write_f32(0xCC00_8000, f22);
+                    platform::write_f32(0xCC00_8000, y);
+                    platform::write_u8(0xCC00_8000, 1);
+                    platform::write_u8(0xCC00_8000, 1);
+
+                    platform::write_f32(0xCC00_8000, f23);
+                    platform::write_f32(0xCC00_8000, y);
+                    platform::write_u8(0xCC00_8000, 0);
+                    platform::write_u8(0xCC00_8000, 1);
+                } else {
+                    // GQR3 = 0x00050005 (u16): sth + psq_l ...,1,3 converts as `u16 as f32`.
+                    let a0 = platform::read_u16(r17 as usize + 0x104C);
+                    let s0 = sin_fn(platform::fmuls(f31 as f64, (a0 as f32) as f64));
+                    let a1 = platform::read_u16(r17 as usize + 0x104C);
+                    let c0 = cos_fn(platform::fmuls(f31 as f64, (a1 as f32) as f64));
+
+                    let a2 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                        .wrapping_add(16384) as u16;
+                    let s1 = sin_fn(platform::fmuls(f31 as f64, (a2 as f32) as f64));
+                    let a3 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                        .wrapping_add(16384) as u16;
+                    let c1 = cos_fn(platform::fmuls(f31 as f64, (a3 as f32) as f64));
+
+                    let a4 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                        .wrapping_add(32768) as u16;
+                    let s2 = sin_fn(platform::fmuls(f31 as f64, (a4 as f32) as f64));
+                    let a5 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                        .wrapping_add(32768) as u16;
+                    let c2 = cos_fn(platform::fmuls(f31 as f64, (a5 as f32) as f64));
+
+                    let a6 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                        .wrapping_add(49152) as u16;
+                    let s3 = sin_fn(platform::fmuls(f31 as f64, (a6 as f32) as f64));
+                    let a7 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                        .wrapping_add(49152) as u16;
+                    let c3 = cos_fn(platform::fmuls(f31 as f64, (a7 as f32) as f64));
+
+                    let dx0 = platform::fmuls(f29 as f64, s0 as f64);
+                    let cx = platform::read_f32(r21 as usize);
+                    let dx1 = platform::fmuls(f29 as f64, s1 as f64);
+                    let cy = platform::read_f32(r21 as usize + 4);
+                    let dx3 = platform::fmuls(f29 as f64, s3 as f64);
+                    let dy0 = platform::fmuls(f28 as f64, c0 as f64);
+                    let dx2 = platform::fmuls(f29 as f64, s2 as f64);
+                    let dy1 = platform::fmuls(f28 as f64, c1 as f64);
+                    let dy2 = platform::fmuls(f28 as f64, c2 as f64);
+                    let dy3 = platform::fmuls(f28 as f64, c3 as f64);
+
+                    let vx0 = platform::fadds(cx as f64, dx0 as f64);
+                    let vx1 = platform::fadds(cx as f64, dx1 as f64);
+                    let vx3 = platform::fadds(cx as f64, dx3 as f64);
+                    let vx2 = platform::fadds(cx as f64, dx2 as f64);
+                    let vy0 = platform::fadds(cy as f64, dy0 as f64);
+                    let vy2 = platform::fadds(cy as f64, dy2 as f64);
+                    let vy1 = platform::fadds(cy as f64, dy1 as f64);
+                    let vy3 = platform::fadds(cy as f64, dy3 as f64);
+
+                    platform::call3(0x801C_5570, 128, 0, 4);
+                    platform::write_f32(0xCC00_8000, vx0);
+                    platform::write_f32(0xCC00_8000, vy0);
+                    platform::write_u8(0xCC00_8000, 0);
+                    platform::write_u8(0xCC00_8000, 0);
+
+                    platform::write_f32(0xCC00_8000, vx1);
+                    platform::write_f32(0xCC00_8000, vy1);
+                    platform::write_u8(0xCC00_8000, 1);
+                    platform::write_u8(0xCC00_8000, 0);
+
+                    platform::write_f32(0xCC00_8000, vx2);
+                    platform::write_f32(0xCC00_8000, vy2);
+                    platform::write_u8(0xCC00_8000, 1);
+                    platform::write_u8(0xCC00_8000, 1);
+
+                    platform::write_f32(0xCC00_8000, vx3);
+                    platform::write_f32(0xCC00_8000, vy3);
+                    platform::write_u8(0xCC00_8000, 0);
+                    platform::write_u8(0xCC00_8000, 1);
+                }
+            }
+        }
+
+        r16 = r16.wrapping_add(1);
+        r20 = r20.wrapping_add(8);
+        r19 = r19.wrapping_add(12);
+        r18 = r18.wrapping_add(4);
+        r17 = r17.wrapping_add(2);
+        r21 = r21.wrapping_add(12);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8000D930 - GX triangle-strip ribbon renderer
+// ---------------------------------------------------------------------------
+
+/// Configures GX state and renders a 2D polyline ribbon as a `GX_TRIANGLESTRIP`
+/// directly to the GX FIFO (`0xCC008000`), returning early when `+0xC34` is
+/// zero.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8000D930`.
+/// - Address: `0x8000D930`, extent `1332` bytes, ending at `bclr 20,0`
+///   (`0x8000DE60`); preceded by zero at `0x8000D92C` and followed by zero at
+///   `0x8000DE64`.
+/// - Table: none - unreferenced `.text` start found by prologue scan.
+/// - Observed: returns immediately if `lhz [this+0xC34] == 0`; otherwise loads
+///   texture `this+8`, sets GX vertex (`GX_POS_XY` f32, `GX_TEX_ST` u16 frac
+///   `10`), TEV, blend, Z (`1, 3, 1`), fog, cull (`2`), dither, and TEV colors
+///   from `[this+0x28]` and `[this+0x2C]`; fetches camera matrix via
+///   `0x80164B30`/`0x802540B0`, zeroes its translation column, concatenates
+///   with `0x8016A190(this, mtx_a)` and loads position matrix `0`; starts
+///   `GXBegin(152, 0, [this+0xC34])`; emits the start pair from `this+0x30`
+///   using `0x8000D870` (`vec2_sub`), `0x801611C0` (`atan2`), `+16384`, and
+///   `0x80237C40`/`0x80237BD0` scaled by `[this+0xC30]`; loops `count - 4` in
+///   steps of `2` emitting bisected-normal middle pairs; and emits the final
+///   pair using the last segment angle `+16384`.
+///
+/// # Arguments
+/// * `this` - ribbon object holding `GXTexObj` at `+0x08`, TEV colors at
+///   `+0x28`/`+0x2C`, 12-byte nodes `(x: f32, y: f32, u: u16)` starting at
+///   `+0x30`, half-width `f32` at `+0xC30`, and vertex count `u16` at `+0xC34`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a live ribbon object with at least `count / 2` valid 12-byte
+/// nodes starting at `this + 0x30` (with `count` even and `>= 4` when
+/// non-zero), and the GX FIFO at `0xCC008000` must be ready for writes.
+///
+/// # Confidence
+/// medium - every GX call, angle calculation, GQR3 `u16` conversion, loop
+/// bound, and FIFO write is literal; callee names are inferred from their
+/// signatures and sibling functions in this range.
+pub unsafe fn fn_8000d930(this: u32) {
+    if platform::read_u16(this as usize + 0xC34) == 0 {
+        return;
+    }
+
+    platform::call2(0x801C_74C0, this.wrapping_add(8), 0);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call2(0x801C_37C0, 13, 1);
+    platform::call5(0x801C_40B0, 0, 9, 0, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 2, 10);
+    platform::call0(0x8016_4F50);
+    platform::call1(0x801C_6AC0, 0);
+    platform::call1(0x801C_4A20, 1);
+    platform::call6(0x801C_47D0, 0, 1, 4, 60, 0, 125);
+    platform::call1(0x801C_88F0, 1);
+    platform::call1(0x801C_8110, 0);
+    platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
+    platform::call4(0x801C_8790, 0, 0, 0, 4);
+    platform::call5(0x801C_82F0, 0, 4, 2, 8, 15);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 1, 4, 7);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call1(0x801C_8EB0, 0);
+    platform::call4(0x801C_8DC0, 1, 4, 5, 15);
+    platform::call3(0x801C_8E70, 1, 3, 1);
+    platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
+
+    let fog_z = platform::read_f32(0x8042_B0F4);
+    let mut fog_color = crate::platform::GuestLocal::at_frame(0x1C, 0u32);
+    let set_fog = crate::platform::guest_fn!(0x801C_8920, fn(u32, u32, f32, f32, f32, f32));
+    set_fog(0, fog_color.as_mut_ptr() as u32, fog_z, fog_z, fog_z, fog_z);
+
+    platform::call3(0x801C_8CB0, 0, 0, 0);
+    platform::call1(0x801C_5860, 2);
+    platform::call1(0x801C_8F90, 1);
+
+    let mut color1 = crate::platform::GuestLocal::at_frame(0x18, read_u32(this as usize + 0x28));
+    platform::call2(0x801C_8430, 1, color1.as_mut_ptr() as u32);
+    let mut color2 = crate::platform::GuestLocal::at_frame(0x14, read_u32(this as usize + 0x2C));
+    platform::call2(0x801C_8430, 2, color2.as_mut_ptr() as u32);
+
+    let get_cam = crate::platform::guest_fn!(0x8016_4B30, fn() -> u32);
+    let mut cam_ptr = crate::platform::GuestLocal::at_frame(0x20, get_cam());
+    let mut mtx_b = crate::platform::GuestLocal::at_frame_unwritten(0xB0, [0u32; 12]);
+    let mtx_b_addr = mtx_b.as_mut_ptr() as usize;
+    platform::call2(0x8025_40B0, cam_ptr.as_mut_ptr() as u32, mtx_b_addr as u32);
+
+    let zero_f = platform::read_f32(0x8042_B0F4);
+    platform::write_f32(mtx_b_addr + 0x0C, zero_f);
+    platform::write_f32(mtx_b_addr + 0x1C, zero_f);
+    platform::write_f32(mtx_b_addr + 0x2C, zero_f);
+
+    let mut mtx_a = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0u32; 12]);
+    let mtx_a_addr = mtx_a.as_mut_ptr() as usize;
+    platform::call2(0x8016_A190, this, mtx_a_addr as u32);
+    platform::call3(
+        0x801C_0540,
+        mtx_a_addr as u32,
+        mtx_b_addr as u32,
+        mtx_a_addr as u32,
+    );
+    platform::call2(0x801C_9940, mtx_a_addr as u32, 0);
+    platform::call1(0x801C_9A60, 0);
+
+    let count = platform::read_u16(this as usize + 0xC34) as u32;
+    platform::call3(0x801C_5570, 152, 0, count);
+
+    let atan2_fn = crate::platform::guest_fn!(0x8016_11C0, fn(f32, f32) -> u32);
+    let cos_fn = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32);
+    let sin_fn = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32);
+
+    let mut ptr = this.wrapping_add(0x30);
+    let half_w = platform::read_f32(this as usize + 0xC30);
+
+    // Start cap pair
+    let mut diff0 = crate::platform::GuestLocal::at_frame_unwritten(0x78, [0.0f32; 2]);
+    let diff0_addr = diff0.as_mut_ptr() as usize;
+    platform::call3(0x8000_D870, diff0_addr as u32, ptr, ptr.wrapping_add(12));
+    let mut prev_ang = (atan2_fn(
+        platform::read_f32(diff0_addr + 4),
+        platform::read_f32(diff0_addr),
+    ) & 0xFFFF) as u16;
+    let perp0 = (prev_ang as i16 as i32).wrapping_add(16384) as u16;
+    let scale0 = platform::read_f32(0x8042_B0F8);
+    let ox0 = platform::fmuls(
+        cos_fn(platform::fmuls(scale0 as f64, (perp0 as f32) as f64)) as f64,
+        half_w as f64,
+    );
+    let scale0_b = platform::read_f32(0x8042_B0F8);
+    let oy0 = platform::fmuls(
+        sin_fn(platform::fmuls(scale0_b as f64, (perp0 as f32) as f64)) as f64,
+        half_w as f64,
+    );
+
+    let x0 = platform::read_f32(ptr as usize);
+    let y0 = platform::read_f32(ptr as usize + 4);
+    platform::write_f32(0xCC00_8000, platform::fsubs(x0 as f64, ox0 as f64));
+    platform::write_f32(0xCC00_8000, platform::fsubs(y0 as f64, oy0 as f64));
+    platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+    platform::write_u16(0xCC00_8000, 1024);
+
+    let x0_b = platform::read_f32(ptr as usize);
+    let y0_b = platform::read_f32(ptr as usize + 4);
+    platform::write_f32(0xCC00_8000, platform::fadds(x0_b as f64, ox0 as f64));
+    platform::write_f32(0xCC00_8000, platform::fadds(y0_b as f64, oy0 as f64));
+    platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+    ptr = ptr.wrapping_add(12);
+    platform::write_u16(0xCC00_8000, 0);
+
+    // Interior bisected-normal pairs
+    let mut rem = (platform::read_u16(this as usize + 0xC34) as i32).wrapping_sub(4);
+    if rem != 0 {
+        let scale_mid = platform::read_f32(0x8042_B0F8);
+        let mut diff_i = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0.0f32; 2]);
+        let diff_i_addr = diff_i.as_mut_ptr() as usize;
+        while rem != 0 {
+            platform::call3(0x8000_D870, diff_i_addr as u32, ptr, ptr.wrapping_add(12));
+            let next_ang = (atan2_fn(
+                platform::read_f32(diff_i_addr + 4),
+                platform::read_f32(diff_i_addr),
+            ) & 0xFFFF) as u16;
+            let prev_s = prev_ang as i16 as i32;
+            let delta = (next_ang as i16 as i32).wrapping_sub(prev_s);
+            let half = (delta as i16 as i32) >> 1;
+            let perp = half.wrapping_add(16384).wrapping_add(prev_s) as u16;
+
+            let ox = platform::fmuls(
+                cos_fn(platform::fmuls(scale_mid as f64, (perp as f32) as f64)) as f64,
+                half_w as f64,
+            );
+            let oy = platform::fmuls(
+                sin_fn(platform::fmuls(scale_mid as f64, (perp as f32) as f64)) as f64,
+                half_w as f64,
+            );
+
+            prev_ang = next_ang;
+            rem = rem.wrapping_sub(2);
+
+            let xi = platform::read_f32(ptr as usize);
+            let yi = platform::read_f32(ptr as usize + 4);
+            platform::write_f32(0xCC00_8000, platform::fsubs(xi as f64, ox as f64));
+            platform::write_f32(0xCC00_8000, platform::fsubs(yi as f64, oy as f64));
+            platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+            platform::write_u16(0xCC00_8000, 1024);
+
+            let xi_b = platform::read_f32(ptr as usize);
+            let yi_b = platform::read_f32(ptr as usize + 4);
+            platform::write_f32(0xCC00_8000, platform::fadds(xi_b as f64, ox as f64));
+            platform::write_f32(0xCC00_8000, platform::fadds(yi_b as f64, oy as f64));
+            platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+            ptr = ptr.wrapping_add(12);
+            platform::write_u16(0xCC00_8000, 0);
+        }
+    }
+
+    // End cap pair
+    let perp_end = (prev_ang as i16 as i32).wrapping_add(16384) as u16;
+    let scale_e0 = platform::read_f32(0x8042_B0F8);
+    let ox_e = platform::fmuls(
+        cos_fn(platform::fmuls(scale_e0 as f64, (perp_end as f32) as f64)) as f64,
+        half_w as f64,
+    );
+    let scale_e1 = platform::read_f32(0x8042_B0F8);
+    let oy_e = platform::fmuls(
+        sin_fn(platform::fmuls(scale_e1 as f64, (perp_end as f32) as f64)) as f64,
+        half_w as f64,
+    );
+
+    let xe = platform::read_f32(ptr as usize);
+    let ye = platform::read_f32(ptr as usize + 4);
+    platform::write_f32(0xCC00_8000, platform::fsubs(xe as f64, ox_e as f64));
+    platform::write_f32(0xCC00_8000, platform::fsubs(ye as f64, oy_e as f64));
+    platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+    platform::write_u16(0xCC00_8000, 1024);
+
+    let xe_b = platform::read_f32(ptr as usize);
+    let ye_b = platform::read_f32(ptr as usize + 4);
+    platform::write_f32(0xCC00_8000, platform::fadds(xe_b as f64, ox_e as f64));
+    platform::write_f32(0xCC00_8000, platform::fadds(ye_b as f64, oy_e as f64));
+    platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+    platform::write_u16(0xCC00_8000, 0);
+}
