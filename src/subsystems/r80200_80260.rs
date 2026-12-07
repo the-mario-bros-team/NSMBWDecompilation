@@ -8238,7 +8238,7 @@ pub unsafe fn fn_80242fc0(this: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four constants and the `cntlzw >> 5` idiom are literal.
-pub unsafe fn fn_80243150(class: usize) -> u32 {
+pub unsafe fn fn_80243150(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8540
         || vtable == 0x8030_8530
@@ -8264,7 +8264,7 @@ pub unsafe fn fn_80243150(class: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three constants are literal.
-pub unsafe fn fn_802431c0(class: usize) -> u32 {
+pub unsafe fn fn_802431c0(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8530 || vtable == 0x8030_8700 || vtable == 0x8030_86F0) as u32
 }
@@ -8389,7 +8389,7 @@ pub unsafe fn fn_802460a0() -> u32 {
 ///
 /// # Confidence
 /// high - the three constants are literal.
-pub unsafe fn fn_80247400(class: usize) -> u32 {
+pub unsafe fn fn_80247400(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8628 || vtable == 0x8030_8700 || vtable == 0x8030_86F0) as u32
 }
@@ -8595,7 +8595,7 @@ pub unsafe fn fn_80257f80(this: usize, index: u32, a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - both constants are literal.
-pub unsafe fn fn_80258840(class: usize) -> u32 {
+pub unsafe fn fn_80258840(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8F98 || vtable == 0x8030_86F0) as u32
 }
@@ -8617,7 +8617,7 @@ pub unsafe fn fn_80258840(class: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three constants are literal.
-pub unsafe fn fn_80258880(class: usize) -> u32 {
+pub unsafe fn fn_80258880(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8FA8 || vtable == 0x8030_8F98 || vtable == 0x8030_86F0) as u32
 }
@@ -8727,7 +8727,7 @@ pub unsafe fn fn_8025b3e0(this: usize, kind: u32, out: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four constants are literal.
-pub unsafe fn fn_8025c370(class: usize) -> u32 {
+pub unsafe fn fn_8025c370(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8FD8
         || vtable == 0x8030_8FA8
@@ -8769,7 +8769,7 @@ pub unsafe fn fn_8025c410() -> u32 {
 ///
 /// # Confidence
 /// high - the four constants are literal.
-pub unsafe fn fn_8025f1c0(class: usize) -> u32 {
+pub unsafe fn fn_8025f1c0(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_9018
         || vtable == 0x8030_8FA8

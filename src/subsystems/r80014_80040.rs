@@ -6815,7 +6815,7 @@ pub unsafe fn fn_80016770(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x800127E0`.
-pub unsafe fn fn_80016910(out: usize) {
+pub unsafe fn fn_80016910(_this: usize, out: usize) {
     write_u32(out, 0);
 }
 
@@ -6945,7 +6945,7 @@ pub unsafe fn fn_800180f0(this: usize, sda: u32) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x800127E0`.
-pub unsafe fn fn_800181e0(out: usize) {
+pub unsafe fn fn_800181e0(_this: usize, out: usize) {
     write_u32(out, 0);
 }
 
@@ -7895,11 +7895,11 @@ pub unsafe fn fn_8003edb0(this: usize) {
     crate::platform::write_f32(this + 0x114, -0.1875);
 }
 
-/// Stores `+0x884 = 0x8000` and `+0xF4 = 0.0`.
+/// Stores `+0x884 = 0x8000` and `+0xF4 = 0.0625`.
 ///
 /// # Original (untabled)
 /// - `0x8003F530`, extent 24 bytes, ending at `bclr 20,0` at `0x8003F544`.
-/// - observed: `lfs f0,0xffff8640(r2)` (`0.0`), `lis r4,1; addi r0,r4,-32768`
+/// - observed: `lfs f0,0xffff8640(r2)` (`0x3D800000` = `0.0625`), `lis r4,1; addi r0,r4,-32768`
 ///   (`0x8000`), `stw r0,0x884(r3); stfs f0,0xf4(r3)`.
 ///
 /// # Returns
@@ -7909,7 +7909,7 @@ pub unsafe fn fn_8003edb0(this: usize) {
 /// high - literal.
 pub unsafe fn fn_8003f530(this: usize) {
     crate::platform::write_u32(this + 0x884, 0x8000);
-    crate::platform::write_f32(this + 0xF4, 0.0);
+    crate::platform::write_f32(this + 0xF4, 0.0625);
 }
 
 /// Initialises the `0x77C` state record from the `+0x348` band index, unless

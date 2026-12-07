@@ -4169,7 +4169,7 @@ pub unsafe fn fn_80012560(this: usize) {
 ///
 /// # Confidence
 /// high - every compared constant is literal.
-pub unsafe fn fn_8000f7b0(tp: usize) -> u32 {
+pub unsafe fn fn_8000f7b0(_this: usize, tp: usize) -> u32 {
     let tag = crate::platform::read_u32(tp);
     (tag == 0x802f_8fb8 || tag == 0x802f_8f98 || tag == 0x802f_86f0) as u32
 }
@@ -4316,7 +4316,7 @@ pub unsafe fn fn_80006a50(a: u32, b: u32, c: u32) -> u32 {
 /// `1` when `*r4 == 0x802F86F0`, else `0`.
 /// # Confidence
 /// high - literal address compare.
-pub unsafe fn fn_8000d170(arg: usize) -> u32 {
+pub unsafe fn fn_8000d170(_this: usize, arg: usize) -> u32 {
     let base = 0x802F_86F0u32;
     let z = base.wrapping_sub(read_u32(arg)).leading_zeros();
     (z.wrapping_shl(27) | (z >> 5)) & 0x07FF_FFFF
@@ -4490,25 +4490,25 @@ pub unsafe fn fn_80011220(this: usize) {
 /// # Confidence
 /// medium - all offsets and the dispatch are literal; the
 ///   callback argument is a vtable descriptor table.
-pub unsafe fn fn_80011240(this: usize) {
+pub unsafe fn fn_80011240(this: usize) -> u32 {
     if read_u8(this + 0x448) != 0 || read_u8(this + 0x442) != 0 {
-        return;
+        return this as u32;
     }
     if read_u8(this + 0x43B) != 0 {
-        return;
+        return this as u32;
     }
     let count = read_u32(this + 0x428);
     if count > 0 {
         write_u32(this + 0x428, count - 1);
-        return;
+        return this as u32;
     }
     write_u32(this + 0x428, 0);
     if read_u8(this + 0x43A) == 0 {
-        return;
+        return this as u32;
     }
     let sub = this + 0x1DC;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_17F8);
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_17F8)
 }
 
 /// Tail-jumps `0x80010690` with the caller's registers intact.
@@ -4963,7 +4963,7 @@ pub unsafe fn fn_80012770() -> u32 {
 /// nothing.
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_800127e0(out: usize) {
+pub unsafe fn fn_800127e0(_this: usize, out: usize) {
     write_u32(out, 0);
 }
 

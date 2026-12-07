@@ -5149,11 +5149,11 @@ pub unsafe fn fn_800675f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_800676f0(this: usize) -> u32 {
+pub unsafe fn fn_800676f0(this: usize, arg: u32) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x20) as usize;
-    crate::platform::call1(f, member as u32)
+    crate::platform::call2(f, member as u32, arg)
 }
 
 /// Returns `1`.

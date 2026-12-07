@@ -886,7 +886,7 @@ pub unsafe fn fn_801feec0(this: u32, record: u32) {
 ///
 /// # Confidence
 /// high - the six instructions are literal.
-pub unsafe fn fn_801c46e4(word_a: usize, word_b: usize, byte_c: usize) {
+pub unsafe fn fn_801c46e4(_this: usize, _unused: usize, word_a: usize, word_b: usize, byte_c: usize) {
     crate::platform::write_u32(word_a, 1);
     crate::platform::write_u32(word_b, 0);
     crate::platform::write_u8(byte_c, 0);
@@ -940,7 +940,7 @@ pub unsafe fn fn_801c44f8(this: usize, _unused: u32, out1: usize, out2: usize, o
 ///
 /// # Confidence
 /// high - the two rotations and the zero byte are literal.
-pub unsafe fn fn_801c455c(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c455c(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x1C) >> 13) & 0x1);
     write_u32(second, (read_u32(this + 0x1C) >> 14) & 0x7);
     write_u8(third, (0) as u8);
@@ -958,7 +958,7 @@ pub unsafe fn fn_801c455c(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - same shape as [`fn_801c455c`].
-pub unsafe fn fn_801c4580(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c4580(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x1C) >> 17) & 0x1);
     write_u32(second, (read_u32(this + 0x1C) >> 18) & 0x7);
     write_u8(third, (0) as u8);
@@ -977,7 +977,7 @@ pub unsafe fn fn_801c4580(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c45a4(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c45a4(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x1C) >> 21) & 0x1);
     write_u32(second, (read_u32(this + 0x1C) >> 22) & 0x7);
     write_u8(third, ((read_u32(this + 0x1C) >> 25) & 0x1F) as u8);
@@ -995,7 +995,7 @@ pub unsafe fn fn_801c45a4(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - `SH=0` masks the low bit directly.
-pub unsafe fn fn_801c45cc(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c45cc(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, read_u32(this + 0x3C) & 0x1);
     write_u32(second, (read_u32(this + 0x3C) >> 1) & 0x7);
     write_u8(third, ((read_u32(this + 0x3C) >> 4) & 0x1F) as u8);
@@ -1013,7 +1013,7 @@ pub unsafe fn fn_801c45cc(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c45f4(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c45f4(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x3C) >> 9) & 0x1);
     write_u32(second, (read_u32(this + 0x3C) >> 10) & 0x7);
     write_u8(third, ((read_u32(this + 0x3C) >> 13) & 0x1F) as u8);
@@ -1031,7 +1031,7 @@ pub unsafe fn fn_801c45f4(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c461c(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c461c(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x3C) >> 18) & 0x1);
     write_u32(second, (read_u32(this + 0x3C) >> 19) & 0x7);
     write_u8(third, ((read_u32(this + 0x3C) >> 22) & 0x1F) as u8);
@@ -1050,7 +1050,7 @@ pub unsafe fn fn_801c461c(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - the field change at the third read is explicit.
-pub unsafe fn fn_801c4644(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c4644(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x3C) >> 27) & 0x1);
     write_u32(second, (read_u32(this + 0x3C) >> 28) & 0x7);
     write_u8(third, (read_u32(this + 0x5C) & 0x1F) as u8);
@@ -1068,7 +1068,7 @@ pub unsafe fn fn_801c4644(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c466c(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c466c(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x5C) >> 5) & 0x1);
     write_u32(second, (read_u32(this + 0x5C) >> 6) & 0x7);
     write_u8(third, ((read_u32(this + 0x5C) >> 9) & 0x1F) as u8);
@@ -1086,7 +1086,7 @@ pub unsafe fn fn_801c466c(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c4694(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c4694(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x5C) >> 14) & 0x1);
     write_u32(second, (read_u32(this + 0x5C) >> 15) & 0x7);
     write_u8(third, ((read_u32(this + 0x5C) >> 18) & 0x1F) as u8);
@@ -1104,7 +1104,7 @@ pub unsafe fn fn_801c4694(this: usize, first: usize, second: usize, third: usize
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c46bc(this: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn fn_801c46bc(this: usize, first: usize, second: usize, third: usize, _word_d: usize) {
     write_u32(first, (read_u32(this + 0x5C) >> 23) & 0x1);
     write_u32(second, (read_u32(this + 0x5C) >> 24) & 0x7);
     write_u8(third, ((read_u32(this + 0x5C) >> 27) & 0x1F) as u8);
@@ -1269,7 +1269,7 @@ pub unsafe fn fn_801feea4(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe44(base: u32) -> u32 {
+pub unsafe fn fn_801ffe44(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x120)
 }
 
@@ -1286,7 +1286,7 @@ pub unsafe fn fn_801ffe44(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe4c(base: u32) -> u32 {
+pub unsafe fn fn_801ffe4c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x138)
 }
 
@@ -1303,7 +1303,7 @@ pub unsafe fn fn_801ffe4c(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe54(base: u32) -> u32 {
+pub unsafe fn fn_801ffe54(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x14C)
 }
 
@@ -1320,7 +1320,7 @@ pub unsafe fn fn_801ffe54(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe5c(base: u32) -> u32 {
+pub unsafe fn fn_801ffe5c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x164)
 }
 
@@ -1337,7 +1337,7 @@ pub unsafe fn fn_801ffe5c(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe64(base: u32) -> u32 {
+pub unsafe fn fn_801ffe64(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x178)
 }
 
@@ -1354,7 +1354,7 @@ pub unsafe fn fn_801ffe64(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe6c(base: u32) -> u32 {
+pub unsafe fn fn_801ffe6c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x190)
 }
 
@@ -1371,7 +1371,7 @@ pub unsafe fn fn_801ffe6c(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe74(base: u32) -> u32 {
+pub unsafe fn fn_801ffe74(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x1A8)
 }
 
@@ -1388,7 +1388,7 @@ pub unsafe fn fn_801ffe74(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe7c(base: u32) -> u32 {
+pub unsafe fn fn_801ffe7c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x1BC)
 }
 
@@ -1405,7 +1405,7 @@ pub unsafe fn fn_801ffe7c(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe84(base: u32) -> u32 {
+pub unsafe fn fn_801ffe84(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x1D4)
 }
 
@@ -1422,7 +1422,7 @@ pub unsafe fn fn_801ffe84(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe8c(base: u32) -> u32 {
+pub unsafe fn fn_801ffe8c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x1F0)
 }
 
@@ -1439,7 +1439,7 @@ pub unsafe fn fn_801ffe8c(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe94(base: u32) -> u32 {
+pub unsafe fn fn_801ffe94(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x204)
 }
 
@@ -1456,7 +1456,7 @@ pub unsafe fn fn_801ffe94(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe9c(base: u32) -> u32 {
+pub unsafe fn fn_801ffe9c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x21C)
 }
 
@@ -1473,7 +1473,7 @@ pub unsafe fn fn_801ffe9c(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffea4(base: u32) -> u32 {
+pub unsafe fn fn_801ffea4(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x238)
 }
 
@@ -1490,7 +1490,7 @@ pub unsafe fn fn_801ffea4(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffeac(base: u32) -> u32 {
+pub unsafe fn fn_801ffeac(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x250)
 }
 
@@ -1507,6 +1507,6 @@ pub unsafe fn fn_801ffeac(base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffeb4(base: u32) -> u32 {
+pub unsafe fn fn_801ffeb4(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x268)
 }

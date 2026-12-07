@@ -9296,10 +9296,10 @@ pub unsafe fn fn_801220f0(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - registers and slot literal.
-pub unsafe fn fn_80122120(this: usize, value: u32) {
+pub unsafe fn fn_80122120(this: usize, value: u32) -> u32 {
     let object = this + 0x10;
     let slot = read_u32(read_u32(object) as usize + 0xB0) as usize;
-    call4(slot, object as u32, value, 0, (this + 4) as u32);
+    call4(slot, object as u32, value, 0, (this + 4) as u32)
 }
 
 /// Virtual tail call (`slot +0xA0`).

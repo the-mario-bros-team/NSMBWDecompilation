@@ -7642,9 +7642,9 @@ pub unsafe fn fn_8015b0b0(this: usize) {
 ///
 /// # Confidence
 /// high - all constants and offsets literal.
-pub unsafe fn fn_8015b0c0(this: usize) {
+pub unsafe fn fn_8015b0c0(this: usize) -> u32 {
     write_u8(this + 0x294, 1);
-    call3(0x800C_92F0, (this + 0x70) as u32, 2, 0);
+    call3(0x800C_92F0, (this + 0x70) as u32, 2, 0)
 }
 
 /// Field clear.

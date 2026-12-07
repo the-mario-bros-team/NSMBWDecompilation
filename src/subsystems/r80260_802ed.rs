@@ -15187,13 +15187,13 @@ pub unsafe fn fn_80274ea0(this: usize, a: u32, config: u32, c: u32) {
 ///
 /// # Confidence
 /// high - the load, the guard, the five register moves and the `bcctr` are literal.
-pub unsafe fn fn_802751f0(this: usize, a: u32, b: u32, c: u32) -> u32 {
+pub unsafe fn fn_802751f0(this: usize, a: u32, b: u32, c: u32, d: u32) -> u32 {
     let cache = platform::read_u32(this + 0x18);
     if cache == 0 {
         return this as u32;
     }
     let slot = platform::read_u32(platform::read_u32(cache as usize) as usize + 0x0C) as usize;
-    platform::call5(slot, cache, this as u32, a, b, c)
+    platform::call6(slot, cache, this as u32, a, b, c, d)
 }
 
 /// Forwards to the `+0x10` slot of the object cached at `+0x18`, or returns 0.
@@ -15722,7 +15722,7 @@ pub unsafe fn fn_80285800(_ignored: u32, object: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the seven arms and the default are literal; the slots are bss.
-pub unsafe fn fn_80297210(mode: u32) -> usize {
+pub unsafe fn fn_80297210(_this: u32, mode: u32) -> usize {
     match mode {
         0 => 0x8042_AD90,
         1 => 0x8042_AD94,
