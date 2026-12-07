@@ -10622,9 +10622,9 @@ pub unsafe fn fn_802d6ac0(pad: u32, callback: usize) {
     let result = platform::call2(0x801E_0F40, pad, probe_addr as u32) as i32;
     if result == -1 {
         let ctx = platform::call1(0x8027_0AD0, 0);
-        platform::call2(0x8027_0B70, ctx, pad);
-        // observed: zero-argument gate probe `0x80270310`.
-        let gate = platform::call1(0x8027_0310, 0) as i32;
+        let ctx = platform::call2(0x8027_0B70, ctx, pad);
+        // observed 0x802D6B00/0x802D6B04: the probe receives that object in r3.
+        let gate = platform::call1(0x8027_0310, ctx) as i32;
         if gate == 0 {
             return;
         }

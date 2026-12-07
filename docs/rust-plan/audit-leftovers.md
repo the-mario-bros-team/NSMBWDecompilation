@@ -126,7 +126,10 @@ re-checked through their caller.
     both callers, so the body returns it instead of dropping it.
   - `0x800709c0` stage/bc.rs (e15): the probe `0x80070BA0` receives the entry `r3` (`param_3`), not
     `param_4`; passing the `+0x1035` byte as the layer word faulted at `0x30303031`.
-- Still failing (not fixed):
+- Resolved: the 27-scene sweep has been at **zero failing bodies** since `d8af6a4` (2026-12-03,
+  "scene sweep to zero failures"), and `sweep-left34` re-verified 27/27 on 2026-12-04. The three
+  entries below are kept as history.
+- Still failing at the time (all three later fixed):
   - `0x80a04a90` enemies/buku.rs (e06, 18/32 calls). Measured on one call: `pos=(3401.25,
     -1408.5625)`, `vel=(0, 6, 0)`, `delta=(-111.25, 41.89, 1132)`, `scale=1.25`,
     `norm=(-0.0977, 0.0368, 0.9945)` (so `0x80170A00` does normalise to length 1), speed
@@ -386,10 +389,10 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
   passed `header[0]`. The following `0x802EACDC(*buffer, payload, header[0])` does use the
   full length (that line was already right).
 # Deferred (Not held, not fixed)
-- `engine/main_loop.rs` `fn_802e9d3c` / `fn_802e9820`: the original enters the handler through
-  the wrapper `0x802E98A0`, which sets `r3 = 0x804256D0` before `lwz r12,0xC(r3)`/`bcctr`; the
-  bodies call the slot pointer with `call0`. Equivalent while the handler ignores `r3`; needs a
-  read of the handler to settle.
+- RESOLVED 2026-12-06: `engine/main_loop.rs` `fn_802e9d3c` / `fn_802e9820` (and
+  `fn_802e9874`, `fn_802e98a0`, `fn_802e992c`, `fn_802e9940`) now pass `r3 = 0x804256D0` to the
+  handler slot with `call1`; the listing sets that base before every `bcctr`. See the
+  2026-12-06 section.
 - `engine/dsys.rs` `fn_800e69c0`: `0x800E6A78 addi r3,r30,2` returns `length+2` and the
   wrappers (`0x800E6DAC`, ...) tail-forward it, while the Rust returns `()`.
 - `world_map/dokan_route.rs` `fn_807630c0`: the case-3 ramp is
@@ -1122,11 +1125,10 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
 - Noted, not patched: `runtime/os.rs` `fn_8025eeb0` omits five `mtspr` writes (IABR/DABR and SPRs
   916-919 with 0x05070507/0x08070807) at `0x8025EEE0..0x8025EF24`; they touch SPRs only, the same
   class as the deferred SPR bodies.
-- The `psq_l ...,1,3` **GQR3 signedness** is still unresolved and is now the widest open
-  convention: the PPC type-5 quantiser is signed 16-bit, no ELF writes GQR2-GQR7 (`mtspr` only
-  for GQR0/GQR1), and bodies disagree (`n2_d_player.rs`, `floor_gyration.rs`, `clampy.rs` widen as
-  u16; `player_base.rs` widens as s16). One lockstep run with an angle past `0x8000` settles all
-  ~17 files at once.
+- The `psq_l ...,1,3` **GQR3 signedness was settled on 2026-12-04**: the boot setup writes
+  GQR2 = u8 and GQR3 = **u16 unsigned** (`mtspr` SPR 914/915 = `0x00040004`/`0x00050005` at
+  `0x8025EEE4..0x8025EF00`), so `psq_l ...,1,3` widens as `u16` and the `s16` sites are the
+  defect. The full derivation is in the 2026-12-04 note below.
 
 
 ### Batches 75-83 (same day): coins, dvd low, audio walk, bowser, runtime, stage, boss demo
@@ -1882,6 +1884,231 @@ listing. Applied (and, where the body is called by a sweep, verified by the scen
 
 - `stage/da_mask.rs` `fn_80126310`: `0x8012633C bl 0x80125F10` resolves the player before the
   record read (`0x80126348`) and distance probe; the body deferred it into the speed arm.
+### 2026-12-06 clean-worktree audit wave (p14): runtime, engine, stage, enemies, bosses
+
+First wave after the 2026-12-04 pause; run in the clean worktree `C:\NSMBW-rust\p14`
+at `9cc50ec`/`de53b75`. Every checked body is also recorded in
+`docs/rust-plan/audit-ledger.tsv`.
+
+- `runtime/input.rs` `fn_801e7960`: `0x801E7B30 fmuls f1,f2,f1` squares the
+  weight before `0x801E7B34 fmuls f0,f0,f1` applies the scale; the body's
+  `scale * weight * weight` rounded `(scale*w)` first.
+- `runtime/input.rs` `fn_801e74c0`: the same pair at `0x801E7600`/`0x801E7604`,
+  and the `& 0xFF` is `0x801E7614 rlwinm r8,r8,0,24,31`; patched the same way.
+- `runtime/input.rs` `fn_801eae90`: `0x801EAF34 fmuls f6,f8,f7` folds the gain
+  into the inner product and `0x801EAF40 fmuls f8,f8,f6` multiplies by it; the
+  body had `(w*w)*gain`.
+- `runtime/os.rs` `fn_801b4020`: `0x801B4050 lbz r3,0x13(r8)` reads the same byte
+  lane the `0x801B4064 stb 0x13` writes; the guard read `+0x12`.
+- `runtime/os.rs` `fn_801b7690`: `0x801B76B0 lbz r0,0x9(r1)` on the fill base
+  `r1+8` is `info[1]`, not `info[7]`; and `0x801B7704..0C` tests sda(-0x5048)
+  **before** the `0x801B7810` call and returns on non-zero.
+- `runtime/os.rs` `fn_801b82f0`: `0x801B8418 addi r30,r5,1` stores index+1 only
+  for a non-zero kind, so `r30` is the last non-zero index+1, not a count; the
+  body's `seen` mis-indexed the `+0x98` kind word and the `aux` subtraction.
+- `runtime/bt.rs` `fn_8022b3c0` / `fn_8022b3d0`: the four-byte thunks branch to
+  DMA setup stubs (`0x801AC710` / `0x801AC740`) that build SPR 922/923 from
+  `r3/r4/r5`; the bodies took no arguments and issued `call0`. Signatures now
+  forward `(a, b, trigger)` with `call3`.
+- `runtime/bt.rs` `fn_8022d5f0`: `0x8022D648`/`0x8022D658 extsb` sign-extend the
+  two page bytes (`info[6]`, `info[4]`) before the `xoris 0x8000` conversion;
+  the body widened them as `u8`.
+- `runtime/bt.rs` `fn_8022d2f0`: both vtable counts are converted signed
+  (`0x8022D334` / `0x8022D368 xoris`); `fn_8022d3c0` has the same signed count
+  at `0x8022D3F4`.
+- `bosses/junior_clown_car_b.rs` `fn_8069a680`: `0x8069A694 rlwinm` +
+  `0x8069A698 slw` mask the shift count to five bits; the body shifted a `u64`
+  by `(player & 0xFF) & 63`.
+- `bosses/junior_clown_car_b.rs` `fn_8069a170`: `0x8069A1D8..E4` and
+  `0x8069A1F8..FC` are two `bc 4,0` (LT==0) tests, so the band is the strict
+  `lower < dy && dy < upper` and the fall-through returns 0 unless `dy < 0`;
+  unordered lands in the 0 arm. The body's negated `>=` form returned 1 (and 2)
+  on NaN. The constants at `0x807CA0BC`/`C0` are +-pi/8 exactly.
+- `engine/main_loop.rs` `fn_802e2c8c`: `0x802E2F1C sth r7,0x2e(r1)` lands in the
+  record copied to `r1+0x18`, so the `'d'` byte is record+7; the body wrote
+  record+6 and the callee read the halfword at +6 as `0x6400`.
+- `engine/main_loop.rs` `fn_802e9874`, `fn_802e98a0`, `fn_802e992c`,
+  `fn_802e9940`, `fn_802e9820` and `fn_802e9d3c`: every listing sets
+  `r3 = 0x804256D0` before the `bcctr`; the bodies used `call0` (or
+  `call0_ret`), so the handler saw a stale `r3`. They now pass
+  `HANDLER_SLOT_804256D0` with `call1`.
+- `engine/display.rs` `fn_800de020`: `0x800DE1C4 addi r0,r5,4` advances the
+  stream cursor by **4** in the `0x00800000` (signed-halfword) arm, not 2.
+- `stage/bc.rs` `fn_80071dc0`: the grid record is the incoming `r4`
+  (`0x80071E08 lwz r0,0x8(r4)` / `0x80071E0C lwz r5,0x4(r4)`), never
+  `this+0x10`; the near offset is a single-precision `fsubs`
+  (`0x800720B8`); and the probe kind is masked to a byte
+  (`0x80071F40 rlwinm r3,r3,0,24,31`).
+- `stage/bg.rs` `fn_80078670`: `0x8007871C..24` keeps the arm when
+  `scale <= split`; the body had `split <= scale`.
+- `enemies/swoop.rs` `fn_80a0b770`: `0x80A0B7BC..D8` compares player.x with
+  this.x and returns 1 only when player.x > this.x; the body's operands were
+  swapped (1 when this.x > player.x).
+- `enemies/swoop.rs` `fn_80a0c2d0`: `0x80A0C3D4..E8` gives side 1 only for
+  `target.x - self.x > 0`; the body tested `0 <= dx`.
+- `enemies/swoop.rs` `fn_80a0a730`, `fn_80a0a8a0`, `fn_80a0aa10`: the two stack
+  pairs passed to `0x801650D0`/`0x80166830` hold the `0x80239E30` **animation**
+  and the clip/track (`0x80A0A7C4 stw r31,0x14(r1)` et al.), not the model that
+  is stored only into the actor; the bodies passed `model`.
+
+Notes and open items from the same wave:
+
+- `runtime/os.rs` `fn_8025f0c0`: `rlwinm 31,31,31` / `0,31,31` really is
+  `bits&1` / `(bits>>1)&1`; `fn_801b3e20`'s fixed `0x8038E91C` accesses are
+  reachable on every non-re-entrant path because `fn_801b4020` clears the lock.
+- `runtime/bt.rs` `fn_80247a50` reloads the vtable and slot inside the loop
+  while the body hoists them (differs only if a `vtable+0x40` method re-points
+  `table[0]`); `fn_80229e20`'s trailing signed-clamp block is unreachable as
+  emitted and matches the body.
+- `runtime/cpp.rs` / `engine/main_loop.rs`: `fn_802e29d0`'s doc labels
+  `0x802DCFFC`/`0x802DCDD8` as quotient/remainder; the listing is the reverse
+  (digit from `0x802DCFFC`, quotient from `0x802DCDD8`) and the code is right.
+- `audio/ax.rs`: the `fn_801a0e90` doc says "eight then four" DSP addresses;
+  the listing has **six** in each arm and the code already pushes six. The
+  `0xFFFF_FFFF` doc phrase is wrong: the original stores float **C** (the code
+  stores C). `fn_80195bf0`'s release call passes `r4` through, not `0`.
+- `audio/seq.rs` / `audio/ax.rs`: frame-slot scratch (`r1+8`) is modelled as a
+  `GuestLocal`; harmless for the callees read, same class as the `banzai_bill`
+  note. `fn_8027a900`, `fn_80279b70`, `fn_8027b960`, `fn_801a0e90` listed.
+- `engine/display.rs` / `engine/dsys.rs` reload nits: `fn_800d70e0` re-reads
+  `[object+0x08]` and `0x80355EF8+slot*4` per dispatch; `fn_800e65e0` reloads
+  `[stream]` before the second call; `fn_800eb410` re-reads `+0x141`;
+  `fn_800e8dc0` stores `previous+0x54` before `node+0x50`; `fn_800daa10` reads
+  its forward link after the filter calls and seeds `best_angle` from an
+  uninitialised register.
+- `enemies/remocon_cannon.rs` `fn_80af2f60`: `0x80AF2FC4 bl 0x80A00150` is the
+  REL import placeholder (`b 0x80160A10`, a lone `blr` in `main.elf`), the same
+  unresolved class as `bosses/wendy_tower.rs` `fn_80c4b230`; the loop and guards
+  are literal, only the resolved callee is missing.
+- `enemies/clampy.rs` `fn_80a01040`: the first probe is tested as a word and the
+  second as a byte (`0x80A010BC rlwinm 0,24,31`); the body tests both as words
+  (inert for a `bool` return).
+- `enemies/bramball.rs` `fn_80a7bd30`: `!(1u8 << index)` needs `index < 8`; the
+  original `slw` masks the count to five bits (shipped table is `00 01 01 00`).
+- `objects/blocks/question_balloon.rs` `fn_80112db0`: the `16.0 + projected`
+  comparison is an f64 sum while `0x80112E14 fadds` rounds to single first.
+- `stage/ice.rs` `fn_8011f630` calls `0x80162590` with `call0_u32` while the
+  listing still has `r3 = object`; explicit `call1` is the faithful form.
+- `enemies/swoop.rs` `fn_80a0a730/8a0/aa10` after the fix: the locals are named
+  `animation_and_clip`/`animation_and_track`.
+
+
+### 2026-12-06 clean-worktree wave 2 (lanes L71-L80): runtime, engine, audio, bosses
+
+- `runtime/bt.rs` `fn_8022852c`: `0x802285D0 rlwinm r0,r28,0,19,31` masks the
+  **length**; the command word used the buffer pointer instead.
+- `runtime/bt.rs` `fn_8022c600`: `0x8022C8E4/0x8022C8E8` store the same level
+  word as `+0x2C` into `+0x38`/`+0x3C`; the body wrote `1`.
+- `runtime/bt.rs` `fn_80227cc0`: `0x80227D14` re-tests `SDA_EXI_READY` **outside**
+  the first block, so the state store is a sibling, not a nested arm.
+- `runtime/bt.rs` `fn_80229990`, `fn_802293b0`, `fn_80229860`: `context+8` is a
+  float (`lfs` at `0x802299E8`/`0x80229AAC` and the two twins); six sites used
+  `read_i32(..) as f32`.
+- `runtime/dvd.rs` `fn_801da990`: the 64-bit `500 - quotient` test exits on
+  `quotient <= 500` (`0x801DAA24..38`); the body used `<`.
+- `runtime/os.rs` `fn_801b2670`: the MEM_PROT base/end pair is
+  `0xCC004000`/`0xCC004002` (`0x801B26DC/0x801B26E8`), not `+0x2E`/`+0x30`.
+- `runtime/os.rs` `fn_801b2be0`: `0x801B2C2C sth r0,0x4028(r3)` writes the
+  halfword register; the body used `write_u8`.
+- `runtime/input.rs` `fn_801e93b0`: `0x801E94C4 lha r9,0x6(r29)` is ORed back
+  after the Z field is assembled, so the low bits already in `out+6` survive.
+- `runtime/input.rs` `fn_801e83e0` (and the four siblings at `fn_801e8270`,
+  `fn_801e82d0`, `fn_801e8700`, `fn_801e8850`, `fn_801e8ee0`): `0x801E8484
+  rlwinm r0,r0,25,31,31` takes **bit 7** of the report byte; all six sites had
+  `>> 6`.
+- `runtime/input.rs` `fn_801e7380` / `fn_801e6d10`: `0x801E73DC..F0`
+  (`cntlzw` + `rlwinm 27,5,31`) selects buffer half **1 when the byte is zero**,
+  index 0 otherwise; the bodies used the byte as the index.
+- `runtime/input.rs` `fn_801e4a40`: only the first `0x801EA820` queue call sends
+  seven bytes; the other three send one (`0x801E4B40/58/70 li r5,1`).
+- `runtime/input.rs` `fn_801e0700`: `r28` starts at `-1`, keeps the first free
+  channel (`0x801E07A8..BC`) and a key match overrides it (`0x801E07A0`); the
+  body started at 0 and returned the last index when nothing matched.
+- `runtime/input.rs` `fn_801faf0c`: `0x801FAF78/0x801FAF84` index a **word**
+  table at `index*4`; the body read `u8(base+index)`.
+- `runtime/cpp.rs` `fn_802d6ac0`: the gate probe `0x80270310` receives the
+  object returned by `0x80270B70` (`0x802D6B00/04`); the body passed `0`.
+- `engine/main_loop.rs` `fn_802ec374`, `fn_802ec4c4`, `fn_802ec5bc`,
+  `fn_802ec6f8`, `fn_802ec85c`: the prelude is a single `stb` to
+  `0x8035162D` (`0x802EC51C` et al.); the bodies rewrote the whole word.
+- `engine/display.rs` `fn_800d62f0`: the limit is the zero-extended halfword at
+  `handle+0x20` (`0x800D63C8/0x800D63D8`), not the row word re-read as `f32`.
+- `engine/display.rs` `fn_800d19e0`: the listing's `r3` is the record and `r4`
+  the grid state (`0x800D1A70/0x800D1A74`, stores through `r28 = r3`, arrays
+  through `r29 = r4`); the parameter names were swapped.
+- `engine/dsys.rs` `fn_800e3ba0`: the `+0x120E` index byte is read from
+  `G_STATE_54B8` (`0x800E3E8C/0x800E3E94`), and the slot-fill loop runs eight
+  times (`0x800E3BC8 li r0,8` + `bdnz`), not nine.
+- `engine/dsys.rs` `fn_800e2de0` / `fn_800e2f10`: the three control points are
+  `start+12k`, `+12`, `+24` (resp. `+8` stride) and all advance together
+  (`0x800E2E1C/20`, `0x800E2F4C/50`); the bodies re-derived the middle point
+  from `previous`, making p0 == p1.
+- `engine/dsys.rs` `fn_800ee850`: `found` is assigned only on the match path
+  (`0x800EE8C8`); the body set it on every probe.
+- `engine/dsys.rs` `fn_800edf70`: the texture descriptor is 0x28 bytes; the
+  `0x80170808 stw r31,0x24(r30)` pointer is read back at `0x80170854` and
+  `0x80170900`, so the `[u32; 8]` local was one word short.
+- `bosses/junior_clown_car_c.rs` `fn_806a13c0`: the tail recursion receives the
+  fifth probed node (`0x806A1474 lwz r3,0x30(r31)`), i.e. `current`, not its
+  `+0x30`.
+- `bosses/obj_iggy_wanwan.rs` `fn_8070e1b0`: `0x8070E250..268` is the
+  `neg`/`or`/`rlwinm 1,31,31` **non-zero** idiom (`0x8015F470` returns 0/1),
+  and the spread is `CA3C * (CA10 * radius[0])` (`0x8070E274..280`).
+
+Open from the same wave:
+
+- `runtime/os.rs` `fn_801b2bc0` is an `rfi` leaf (`srr0 = target & ~3`,
+  `srr1 = msr & 0xFFFFFFCF`, `rfi`); the body still calls `0x801ACE30` with the
+  code address as a context. A faithful model needs an SRR/rfi harness hook, so
+  it is left for the next pass rather than half-fixed.
+- `audio/ax.rs` `fn_80195300`: the record passed to `0x8027B270` is 32 bytes
+  (words 6/7 explicitly cleared) while the body allocates three; the callee's
+  use of `+0x18/+0x1C` is unread. `fn_80195490` is a tail call whose return the
+  body drops; `fn_8019f370` enters the direct callback with `r3 = callback`.
+- `audio/seq.rs` `fn_8027a310` forwards neither hidden argument; `fn_8027e590`
+  hoists a slot word the listing reloads.
+- `runtime/cpp.rs` / `engine/main_loop.rs`: `fn_802d6e00`'s second hook is
+  reached with no register setup; `fn_802eb268` keeps its scratch in the arena
+  rather than the original frame slots.
+- `engine/dsys.rs` `fn_800f8230` re-reads `+0x6BC` after a vcall; `fn_800e2de0`
+  / `fn_800e2f10` still return `()` where the listing returns the cursor.
+- `runtime/bt.rs` `fn_8022c9c0` collapses the four-way kind table to
+  `kind < 2`; `engine/display.rs` `fn_800d3380` enters `0x80165520` with `r8`
+  unset; `fn_800df890` truncates `-limit` to a halfword in the listing only.
+- `runtime/dvd.rs` `fn_801db2b0` does not save `r5..r10` in its `va_list`;
+  `fn_801de010` was certified only through its first ~1.5 KB.
+- `runtime/input.rs` `fn_801de9d0` compares the low quotient word signed;
+  `fn_801e1630` zeroes stack bytes the original leaves uninitialised.
+- `runtime/os.rs` `fn_801b3ce0` drops a 26-bit mask on the command word;
+  `fn_801b3670` passes a different (aliasing) scratch buffer.
+- `audio/ax.rs` `fn_80195300` and `audio/seq.rs` `fn_8027a310` remain the only
+  shape-level uncertainties in those files.
+- `bosses/obj_iggy_wanwan.rs` `fn_8069ea30` still calls `rel(0x80C33C60)`
+  through the unresolved `0x80600150` stub; `enemies/remocon_cannon.rs`
+  `fn_80af2f60` has the same import shape.
+- `engine/display.rs` / `engine/dsys.rs` reload and store-order nits recorded in
+  the wave-1 section still stand.
+
+
+### 2026-12-06 follow-ups: sweep-left36 and lanes L85/L89
+
+- `engine/dsys.rs` `fn_800ee850`: the first sweep that included this body
+  (`sweep-left36`, scenes e14/e20) panicked with "guest address is wider than
+  32 bits". `FN_8023B2A0` returns a 32-bit pointer in `entry: i32` and
+  `entry as usize` sign-extended it; the read is now `(entry as u32 as usize)`.
+  This was pre-existing and only surfaced once the body entered a sweep set.
+- `stage/ice.rs` `fn_8011ea00`: the first `0x8011DCE0` argument is `partner`
+  (`[arg2+4]`, `0x8011EA14/0x8011EA50`), not the record itself.
+- `stage/ice.rs` `fn_8011f8d0`: `8.0` is added after `y + +0x5B8`
+  (`0x8011F91C..930`), not before.
+- `runtime/dvd.rs` `fn_801dc6a0`: `0x801DC6D0/0x801DC6D4` skip the lookup and
+  return false for a null destination; the body ran the lookup and copy.
+
+Still open from these lanes: `fn_8011f130`'s hint mask, `fn_8011d050`'s
+`-0x5B54`/`-0x5B10` constants (values coincidentally equal), and `fn_801d5940`
+(the varargs register-save stub).
+
+
 ## Tools
 
 - The lockstep checker does not compare writes to the GX FIFO (0xCC008000); review FIFO-writing bodies

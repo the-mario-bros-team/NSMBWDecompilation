@@ -3287,7 +3287,9 @@ pub unsafe fn fn_80078670(this: usize) -> u32 {
         let height = read_f32(player + 0x1530) as f64;
         if camera_z - high < height && scale < split {
             result = 1;
-        } else if split <= scale && camera_z - low < height {
+            // observed 0x8007871C..24: `fcmpo` + `cror 2,1,2` + `bc 4,2` keeps
+            // this arm when scale <= split.
+        } else if scale <= split && camera_z - low < height {
             result = 1;
         }
         index += 1;

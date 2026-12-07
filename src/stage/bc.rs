@@ -3205,9 +3205,10 @@ pub unsafe fn fn_800768d0(this: usize, from: usize, to: usize) {
 ///   it only restores registers.
 ///
 /// # Arguments
-/// - `this`: actor; `+4` model, `+0x10` grid record, `+0x14` position,
-///   `+0xCC` state, `+0xEC` area byte.
-/// - `scratch`: unused three-float out block (the export never writes it).
+/// - `this`: actor; `+4` model, `+0x14` position, `+0xCC` state, `+0xEC` area
+///   byte.
+/// - `record`: the caller's grid record block; the listing reads its `+4`/`+8`
+///   words from the incoming `r4` and never loads `this+0x10`.
 ///
 /// # Returns
 /// The accumulated six-bit mask.
@@ -3221,13 +3222,14 @@ pub unsafe fn fn_800768d0(this: usize, from: usize, to: usize) {
 /// # Confidence
 /// medium - all nineteen block stores, the six probes and the mask tests are
 /// literal; the 18 overlapping stack floats are reconstructed as six points.
-pub unsafe fn fn_80071dc0(this: usize, _scratch: usize) -> u32 {
+pub unsafe fn fn_80071dc0(this: usize, record: usize) -> u32 {
     let mut result = 0u32;
     let model = read_u32(this + 4) as usize;
     if model == 0 {
         return result;
     }
-    let record = crate::game::layouts::DBc::at(this as usize).unk_10() as usize;
+    // observed 0x80071E08 `lwz r0,0x8(r4)` / 0x80071E0C `lwz r5,0x4(r4)`: the
+    // grid words come from the incoming r4; the body read `this+0x10`.
     let high = read_u32(record + 8);
     let low = read_u32(record + 4);
     let near = if (low as i32) < (high as i32) {
@@ -3269,12 +3271,13 @@ pub unsafe fn fn_80071dc0(this: usize, _scratch: usize) -> u32 {
             points[index * 3 + 1] as f64,
             read_u8(model + 0x38f) as u32,
         );
-        let kind = call_f64_f64_u32(
+        // observed 0x80071F40 `rlwinm r3,r3,0,24,31`: the kind is a byte.
+        let kind = (call_f64_f64_u32(
             W101_PROBE_KIND,
             points[index * 3] as f64,
             points[index * 3 + 1] as f64,
             read_u8(model + 0x38f) as u32,
-        ) as i32;
+        ) & 0xFF) as i32;
         if probe & 0x400 != 0 {
             result |= mask_word;
             if kind == 1 {
@@ -3331,7 +3334,9 @@ pub unsafe fn fn_80071dc0(this: usize, _scratch: usize) -> u32 {
                 }
             } else {
                 let snap = ((points[1] as i32) as u32 & 0xfff0) as u16 as i16 as u32;
-                let offset = (w101_bias(snap) as f32 as f64 - near as f64) as i32;
+                // observed 0x800720B8 `fsubs f0,f0,f31` then 0x800720BC
+                // `fctiwz`: the near subtraction is single-precision.
+                let offset = (w101_bias(snap) as f32 - near) as i32;
                 let low_word = (offset as u16) as i16 as u32;
                 write_f32(position + 4, w101_bias(low_word) as f32);
             }

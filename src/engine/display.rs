@@ -16394,7 +16394,8 @@ pub unsafe fn fn_800de020(object: usize) {
     }
     if (flags & 0x0080_0000) != 0 {
         write_half(object, 0x9C, read_half(cursor, 0));
-        cursor += 2;
+        // observed 0x800DE1C4 `addi r0,r5,4`: this arm advances by four.
+        cursor += 4;
     }
     if (flags & 0x0040_0000) != 0 {
         write_word(object, 0xA4, read_word(cursor, 0));
@@ -22848,12 +22849,12 @@ pub unsafe fn fn_800d0610() {
 ///   helper only restores the saved registers and `r3` is the result word.
 ///
 /// # Arguments
-/// * `state` - grid state (incoming `r3`): `+0x10` list head, `+0x14` height,
-///   `+0x22` group byte, `+0x23` height-mode bit, `+0x28` position array,
-///   `+0x2C` width array, `+0x30` angle array, `+0x3C` row count.
-/// * `manager` - the record being placed (incoming `r4`): `+0x04` owner,
+/// * `manager` - the record being placed (incoming `r3`): `+0x04` owner,
 ///   `+0x08` next, `+0x1C` height output, `+0x20` remainder output, `+0x2B`
 ///   group byte, `+0x2C` column output, `+0x2E` row output.
+/// * `state` - grid state (incoming `r4`): `+0x10` list head, `+0x14` height,
+///   `+0x22` group byte, `+0x23` height-mode bit, `+0x28` position array,
+///   `+0x2C` width array, `+0x30` angle array, `+0x3C` row count.
 /// * `selector` - `0` uses `r2 - 0x668C` as the acceptance margin, anything
 ///   else uses `r2 - 0x6678`.
 ///
@@ -22873,7 +22874,7 @@ pub unsafe fn fn_800d0610() {
 /// are `// inferred:` from the two sibling bodies [`fn_800d27b0`] and
 /// [`fn_800d2690`], which read the same arrays. The fifteen float registers
 /// spilled at the head are dead saves and are omitted.
-pub unsafe fn fn_800d19e0(state: usize, manager: usize, selector: i32) -> u32 {
+pub unsafe fn fn_800d19e0(manager: usize, state: usize, selector: i32) -> u32 {
     let start = read_const_f32(F32_R2_668C);
     let base_scale = read_const_f32(F32_R2_6698);
     let zero = read_const_f32(F32_SDA2_6680);
@@ -25586,7 +25587,9 @@ pub unsafe fn fn_800d62f0(this: usize, payload: f32) {
         fn_800d6550(this, payload);
     } else {
         let sample = w99_call1_f32_u32(C267_FN_80168080, (this + 0x28) as u32);
-        let limit = f32::from_bits(read_global_word(row + 0x20));
+        // observed 0x800D63C8/0x800D63D8: the limit is the halfword at
+        // `handle+0x20` (zero-extended u16), not the row word.
+        let limit = read_half(handle.as_mut_ptr() as usize, 0x20) as f32;
         let clamped = if sample >= limit {
             limit - read_const_f32(C267_F32_1)
         } else {

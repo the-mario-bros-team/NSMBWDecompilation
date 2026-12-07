@@ -29,7 +29,7 @@ Key Milestones
 
 Per-Phase Progress
   Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
-  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  estimated, 124 actor layouts, 712 / 7,460 medium-confidence bodies audited
+  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  estimated, 124 actor layouts, 817 / 7,491 medium-confidence bodies audited
   Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked across 147 courses and 27 scenes
   Phase 3  Replace Wii Engine Layers  [██████████████████░░]  90%  estimated, offline save, audio, GX and SDK gates verified
   Phase 4  Native Data (No Emulator)  [███░░░░░░░░░░░░░░░░░]  15%  estimated, native asset readers verified offline

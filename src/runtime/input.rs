@@ -1709,20 +1709,22 @@ pub unsafe fn fn_801e0700(device: usize) -> i32 {
             return -1;
         }
     } else {
-        channel = 0;
-        loop {
-            let has_key = platform::call2(BT_HAS_LINK_KEY, channel as u32, key);
-            let free = platform::read_u8(SDA_WPAD_4BD0 + channel as usize) == 0;
+        // observed 0x801E0720/0x801E0778..0x801E07D0: r28 starts at -1, keeps
+        // the first free channel, and is overridden by a matching key; it is
+        // also the tail index and the return value.
+        channel = -1;
+        let mut index = 0usize;
+        while index < 4 {
+            let has_key = platform::call2(BT_HAS_LINK_KEY, index as u32, key);
+            let free = platform::read_u8(SDA_WPAD_4BD0 + index) == 0;
             if has_key != 0 && free {
+                channel = index as i32;
                 break;
             }
-            // observed: the original also tracks the first free channel in a
-            // local that is overwritten before use (no observable effect).
-            let next = channel + 1;
-            if next >= 4 {
-                break;
+            if free && channel < 0 {
+                channel = index as i32;
             }
-            channel = next;
+            index += 1;
         }
     }
 
@@ -3286,11 +3288,13 @@ pub unsafe fn fn_801e4a40(channel: u32, value: u32, callback: u32) -> i32 {
                 let capacity = platform::read_u32(ring + 8);
                 let count = kpad_ring_count(ring);
                 if count + 4 <= capacity.wrapping_sub(1) {
+                    // observed 0x801E4B40/58/70: only the first chunk is seven
+                    // bytes; the other three send one byte.
                     platform::call5(
                         KPAD_QUEUE_COMMAND,
                         channel,
                         block.as_ptr() as u32,
-                        7,
+                        1,
                         0xF1,
                         0,
                     );
@@ -3298,7 +3302,7 @@ pub unsafe fn fn_801e4a40(channel: u32, value: u32, callback: u32) -> i32 {
                         KPAD_QUEUE_COMMAND,
                         channel,
                         block.as_ptr() as u32,
-                        7,
+                        1,
                         0xF1,
                         0,
                     );
@@ -3306,7 +3310,7 @@ pub unsafe fn fn_801e4a40(channel: u32, value: u32, callback: u32) -> i32 {
                         KPAD_QUEUE_COMMAND,
                         channel,
                         block.as_ptr() as u32,
-                        7,
+                        1,
                         0xF1,
                         0,
                     );
@@ -4257,7 +4261,10 @@ pub unsafe fn fn_801e74c0(
                 );
                 let weight = (b2 & 0x0F) as f32;
                 let scale = platform::read_f32(KPAD_LOADCELL_WEIGHT_SCALE);
-                let value = ((scale * weight * weight) as i32 as u16) & 0xFF;
+                // observed 0x801E7600 `fmuls f0,f2,f0` (weight*weight) then
+                // 0x801E7604 `fmuls f0,f1,f0` (scale * that), then `& 0xFF`
+                // at 0x801E7614 `rlwinm r8,r8,0,24,31`.
+                let value = ((scale * (weight * weight)) as i32 as u16) & 0xFF;
                 platform::write_u16(out + 8 + i * 8, raw_x);
                 platform::write_u16(out + 10 + i * 8, raw_y);
                 platform::write_u16(out + 12 + i * 8, value);
@@ -6954,7 +6961,9 @@ pub unsafe fn fn_801e7960(_channel: u32, out_slot: usize, index: u32, data: usiz
     let scale = platform::read_f32(KPAD_LOADCELL_WEIGHT_SCALE);
     platform::write_u16(
         block + sample + 0x0C,
-        (scale * weight * weight) as i32 as i16 as u16,
+        // observed 0x801E7B30 `fmuls f1,f2,f1` then 0x801E7B34 `fmuls f0,f0,f1`:
+        // the weight is squared first and the scale multiplies that product.
+        (scale * (weight * weight)) as i32 as i16 as u16,
     );
 
     if platform::read_u16(block + sample + 0x0C) == 0
@@ -15747,7 +15756,9 @@ pub unsafe fn fn_801faf0c(event: usize) {
         return;
     }
     if platform::read_u8(event + 0x0F) == 0 && index < 0x18 {
-        let bit = platform::read_u8(BTM_FEATURE_BIT_TABLE + index as usize);
+        // observed 0x801FAF78/0x801FAF84: `rlwinm r0,r0,2,22,29` + `lwzx`, a
+        // word table at index*4.
+        let bit = platform::read_u32(BTM_FEATURE_BIT_TABLE + index as usize * 4);
         key[(bit >> 5) as usize] |= 1 << (bit & 0x1F);
     }
     platform::call3(BTM_REQUEST_7BB4, (event + 8) as u32, 0, key.as_ptr() as u32);
@@ -20589,7 +20600,9 @@ pub unsafe fn fn_801eae90(block: usize) {
     if platform::read_f32(SDA2_F32_4D2C) < length {
         weight = platform::read_f32(SDA2_F32_4D20) - length;
     }
-    weight = weight * weight * platform::read_f32(SDA_KPAD_5E44);
+    // observed 0x801EAF34 `fmuls f6,f8,f7` (weight*gain) then 0x801EAF40
+    // `fmuls f8,f8,f6` (weight * that), as the sibling fn_801eb030 does.
+    weight = weight * (weight * platform::read_f32(SDA_KPAD_5E44));
 
     let target_x = platform::read_f32(block + 0xD4) * unit_x
         + platform::read_f32(block + 0xD8) * unit_y;
@@ -29794,7 +29807,9 @@ pub unsafe fn fn_801e6d10(channel: u32, report: usize, out: usize) {
         platform::write_u32(control + 0x850, 0);
     }
 
-    let selector = platform::read_u8(control + 0x8C8) as usize;
+    // observed 0x801E73DC..F0: `cntlzw` + `rlwinm 27,5,31` selects index 1 when
+    // the byte is zero and index 0 otherwise (the other double-buffer half).
+    let selector = (platform::read_u8(control + 0x8C8) == 0) as usize;
     platform::call3(
         MEMCPY,
         out as u32,
@@ -29866,7 +29881,9 @@ pub unsafe fn fn_801e7380(channel: u32, report: usize, out: usize) {
     let token = disable_interrupts();
     platform::call1(OS_REPORT, MSG_RECEIVED_ACK_E228);
 
-    let selector = platform::read_u8(control + 0x8C8) as usize;
+    // observed 0x801E73DC..F0: `cntlzw` + `rlwinm 27,5,31` selects index 1 when
+    // the byte is zero and index 0 otherwise (the other double-buffer half).
+    let selector = (platform::read_u8(control + 0x8C8) == 0) as usize;
     platform::call3(
         MEMCPY,
         out as u32,
@@ -30031,7 +30048,7 @@ pub unsafe fn fn_801e82d0(channel: u32, report: usize, out: usize) {
             0xFC
         },
     );
-    platform::write_u32(control + 0x848, ((b1 >> 6) & 1) as u32);
+    platform::write_u32(control + 0x848, ((b1 >> 7) & 1) as u32);
 
     let axis = |high: u8, low: u16, centre: usize| -> u16 {
         ((((high as u16) << 2) | low) as i16)
@@ -30122,7 +30139,7 @@ pub unsafe fn fn_801e83e0(channel: u32, report: usize, out: usize) {
         },
     );
     platform::write_u8(out + 0x28, platform::read_u8(control + 0x8C1));
-    platform::write_u32(control + 0x848, ((b1 >> 6) & 1) as u32);
+    platform::write_u32(control + 0x848, ((b1 >> 7) & 1) as u32);
 
     platform::call3(
         MEMCPY,
@@ -30258,7 +30275,7 @@ pub unsafe fn fn_801e8700(channel: u32, report: usize, out: usize) {
             0
         },
     );
-    platform::write_u32(control + 0x848, ((b1 >> 6) & 1) as u32);
+    platform::write_u32(control + 0x848, ((b1 >> 7) & 1) as u32);
 
     let axis = |high: u8, low: u16, centre: usize| -> u16 {
         ((((high as u16) << 2) | low) as i16)
@@ -30347,7 +30364,7 @@ pub unsafe fn fn_801e8850(channel: u32, report: usize, out: usize) {
         },
     );
     platform::write_u8(out + 0x28, platform::read_u8(control + 0x8C1));
-    platform::write_u32(control + 0x848, ((b1 >> 6) & 1) as u32);
+    platform::write_u32(control + 0x848, ((b1 >> 7) & 1) as u32);
 
     platform::call3(
         MEMCPY,
@@ -30450,7 +30467,7 @@ pub unsafe fn fn_801e8ee0(channel: u32, report: usize, out: usize) {
         },
     );
     platform::write_u8(out + 0x28, platform::read_u8(control + 0x8C1));
-    platform::write_u32(control + 0x848, ((b1 >> 6) & 1) as u32);
+    platform::write_u32(control + 0x848, ((b1 >> 7) & 1) as u32);
 
     let axis = |high: u8, low: u16, centre: usize| -> u16 {
         ((((high as u16) << 2) | low) as i16)
@@ -30700,10 +30717,12 @@ pub unsafe fn fn_801e93b0(channel: u32, report: usize, out: usize) {
         .wrapping_sub(platform::read_u16(control + 0x874) as i16);
     platform::write_u16(out + 2, x as u16);
 
-    // observed: the Z halfword keeps only the top three bits of `report[2]`.
+    // observed 0x801E94C4/0x801E94E0: `lha r9,0x6(r29)` is ORed back in, so the
+    // low bits already accumulated in `out+6` survive.
     platform::write_u16(
         out + 6,
-        (((platform::read_u8(report + 2) & 0xE0) as u16) << 3)
+        platform::read_u16(out + 6)
+            | (((platform::read_u8(report + 2) & 0xE0) as u16) << 3)
             | ((b1 & 0x60) as u16) << 1,
     );
 

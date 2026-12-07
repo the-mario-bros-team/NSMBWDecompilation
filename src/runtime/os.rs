@@ -6903,8 +6903,10 @@ pub unsafe fn fn_801b2670(a: u32, b: u32, size: u32, mode: u32) {
         dc_flush_range((base & 0xffff_fc00) as usize, (end & 0xffff_fc00).wrapping_sub(base & 0xffff_fc00));
         let was_enabled = disable_interrupts();
         crate::platform::in_frame(0x801B_1510, || fn_801b1510(0x8000_0000 >> index));
-        write_u16((index * 4 + 0xCC00_402e) as usize, (base >> 10) as u16);
-        write_u16((index * 4 + 0xCC00_4030) as usize, (end >> 10) as u16);
+        // observed 0x801B26DC/0x801B26E8 `sth 0x4000(r4)` / `sth 0x4002(r4)`
+        // with r4 = 0xCC000000 + 4*index.
+        write_u16((index * 4 + 0xCC00_4000) as usize, (base >> 10) as u16);
+        write_u16((index * 4 + 0xCC00_4002) as usize, (end >> 10) as u16);
         let old = read_u8(WAVE38_IOS_MODE) as u32;
         let shift = index << 1;
         let field = ((old & !(3u32 << shift)) | ((mode & 3) << shift)) as u8;
@@ -6973,7 +6975,8 @@ pub unsafe fn fn_801b2be0(spin: u32) {
     let v04 = read_u32(WAVE38_MAP_3104);
     if v04 < read_u32(WAVE38_MAP_3100) && v04 == 0x1800000 {
         dc_invalidate_range(0x8180_0000, 0x1800000);
-        write_u8(WAVE38_IOS_FLAG, 2);
+        // observed 0x801B2C2C `sth r0,0x4028(r3)` with r0 = 2.
+        write_u16(WAVE38_IOS_FLAG, 2);
     }
     if v04 < 0x1800001 {
         fn_801b2bc0(0x801b_2740);
@@ -9063,7 +9066,9 @@ pub unsafe fn fn_801b7560(destination: u32) -> u32 {
 pub unsafe fn fn_801b7690() {
     let mut info = crate::platform::GuestLocal::new( [0u8; 8]);
     call1(0x801a_9e70, info.as_mut_ptr() as u32);
-    let version = info[7];
+    // observed 0x801B76B0 `lbz r0,0x9(r1)` with the fill base at r1+8: the
+    // tested byte is info[1], not info[7].
+    let version = info[1];
     if version <= 4 || version == 9 {
         return;
     }
@@ -9077,11 +9082,13 @@ pub unsafe fn fn_801b7690() {
             call2(0x8015_f730, 0x8033_fd6c, status as u32);
         }
     }
+    // observed 0x801B7704..0C: the sda(-0x5048) override is tested before the
+    // 0x801B7810 call and a non-zero value jumps straight to the epilogue.
+    if read_u32(sda(-0x5048)) != 0 {
+        return;
+    }
     let sync = call1(0x801b_7810, 0) as i32;
-// observed: sda(-0x5048) is an override that suppresses the time sync;
-//
-// unknown: which subsystem sets it.
-    if read_u32(sda(-0x5048)) == 0 && sync != 0 {
+    if sync != 0 {
         call2(0x8015_f730, 0x8033_fda0, sync as u32);
     }
 }
@@ -16236,11 +16243,11 @@ pub unsafe fn fn_801b3ce0() {
 pub unsafe fn fn_801b4020(commit: u32, length: u32) -> u32 {
     if commit != 0 {
         if length == 0 {
-            if (read_u8(SRAM_BLOCK + 0x12) & 3) > 2 {
-// unknown: Ghidra writes `DAT_8038e8f2._1_1_ = value & 0xfc`,
-// i.e. the low byte of the halfword is stored into the upper
-// byte lane. The byte store below reproduces that print.
-                write_u8(SRAM_BLOCK + 0x13, read_u8(SRAM_BLOCK + 0x12) & 0xfc);
+            // observed 0x801B4050 `lbz r3,0x13(r8)`, `rlwinm 0,30,31` (`& 3`),
+            // `cmpli 2` + `bc 4,1`, then `rlwinm 0,24,29` (`& 0xFC`) and
+            // `stb 0x13(r8)` - read and write the same byte lane.
+            if (read_u8(SRAM_BLOCK + 0x13) & 3) > 2 {
+                write_u8(SRAM_BLOCK + 0x13, read_u8(SRAM_BLOCK + 0x13) & 0xfc);
             }
             let mut sum = 0u16;
             let mut complement = 0u16;
@@ -21724,7 +21731,9 @@ pub unsafe fn fn_801b82f0(record: usize, kind_out: usize, seconds_out: usize) {
     if result != 0 {
         return;
     }
-    let mut seen = 0i32;
+    // observed 0x801B8418 `addi r30,r5,1`: r30 keeps index+1 of the last
+    // non-zero kind, not a running count.
+    let mut last_seen = 0usize;
     let mut index = 0usize;
     while index < 8 {
         let kind = read_i32(source + 0x98 + index * 8);
@@ -21744,21 +21753,21 @@ pub unsafe fn fn_801b82f0(record: usize, kind_out: usize, seconds_out: usize) {
             return;
         }
         if kind != 0 {
-            seen += 1;
+            last_seen = index + 1;
         }
         index += 1;
     }
-    if seen == 0 {
+    if last_seen == 0 {
         write_u32(kind_out, 0);
         write_u32(seconds_out, 0xffff_ffff);
         return;
     }
-    let last = (seen as usize - 1) * 8;
+    let last = (last_seen - 1) * 8;
     if read_i32(source + 0x98 + last) == 4 {
         write_u32(kind_out, 4);
         let value = read_u32(source + 0x9c + last);
         let seconds = if status[0] != 0 {
-            value.wrapping_sub(aux[1 + (seen as usize - 1) * 2])
+            value.wrapping_sub(aux[1 + (last_seen - 1) * 2])
         } else {
             value
         };

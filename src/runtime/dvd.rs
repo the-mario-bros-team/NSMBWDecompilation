@@ -16223,6 +16223,12 @@ pub unsafe fn fn_801dca70(out: usize, id: u32) -> bool {
 pub unsafe fn fn_801dc6a0(out: usize, len: u32, id: u32) -> bool {
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let token = disable_interrupts();
+    // observed 0x801DC6D0/0x801DC6D4: a null destination returns false before
+    // the record lookup or the copy.
+    if out == 0 {
+        restore_interrupts(token);
+        return false;
+    }
     let record = settings_record(id);
     let mut copied = false;
     if record != 0 && settings_descriptor(record, &mut descriptor) {
@@ -31864,7 +31870,9 @@ pub unsafe fn fn_801da990(arg0: u32, arg1: u32) -> u32 {
             0,
             period,
         );
-        if quotient < 500 {
+        // observed 0x801DAA24..34: the 64-bit `500 - quotient` test exits when
+        // the difference is zero or positive, i.e. quotient <= 500.
+        if quotient <= 500 {
             break;
         }
         if *done != 0 {

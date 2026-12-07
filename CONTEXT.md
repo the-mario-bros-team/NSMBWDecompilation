@@ -35,7 +35,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - Codex (Jett's AI), since 2026-12-06: offline Phase 4 native asset readers for U8, BRRES, BRLYT, and BRSTM with authored format fixtures.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures and the `# Confidence: low`/`medium` listing audits in `src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs` and `src/boot/` (the guest bodies, not Codex's Phase 3 native layers); not `src/player/`, `src/actors/` (Jett) or `src/subsystems/` (Gemini). Resumed 2026-12-06 in the clean worktree `C:\NSMBW-rust\p14` at `9cc50ec`; every checked body is recorded in `docs/rust-plan/audit-ledger.tsv`, and the baseline gate tag is `claude1206base`.
+- Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures and the `# Confidence: low`/`medium` listing audits in `src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs` and `src/boot/` (the guest bodies, not Codex's Phase 3 native layers); not `src/player/`, `src/actors/` (Jett) or `src/subsystems/` (Gemini). Paused 2026-12-06: waves 1-2 of the clean-worktree audit are committed with the gate still pending (`claude1206b`); static `cargo check` is green and the pass ledger is `docs/rust-plan/audit-ledger.tsv` (689 rows).
 - DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`, `src/render/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. **Exact bodies already settled, and the current lane-to-file map, are in `docs/rust-plan/audit-2026-12-03/lane-*.md` - read those before touching these folders.** The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence until a build host runs the gate.
 
 
@@ -262,6 +262,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-06, Claude (Beam Contributor), Phase 1.4 pause checkpoint.** Committed
+  audit waves 1-2 in the clean worktree (`C:\NSMBW-rust\p14`): the medium-body
+  passes L60-L90, the ledger (689 rows), both `audit-leftovers.md` wave sections,
+  and the sweep-found `fn_800ee850` zero-extension fix. `cargo check` is green and
+  `sweep-left35` was 27/27 before the wave-2 binary; the wave-2 gate `claude1206b`
+  has not run yet, so this tree is committed as an explicit pause/interim state.
+  Wave-3 findings are queued in `C:\NSMBW-rust\work\p14-wave3.md`.
 - **2026-12-06, Claude (Beam Contributor), Phase 1.5 first pool finished.** Transcribed
   the last two standard-prologue candidates, `0x802A4F70` and `0x802A9E10`, into
   `src/subsystems/r80260_802ed.rs` (pointer-table targets `0x8034F774`/`0x8034F794`,

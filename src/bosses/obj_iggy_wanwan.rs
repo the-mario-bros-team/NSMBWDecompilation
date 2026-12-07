@@ -528,10 +528,9 @@ pub unsafe fn fn_8070e1b0(owner: usize) {
     crate::game::layouts::DBaseActor::at(owner as usize).scale().set_y(radius[0]);
     crate::game::layouts::DBaseActor::at(owner as usize).scale().set_z(radius[0]);
 
-    // observed: the two globals receive the same product of three floats.
+    // observed 0x8070E274/0x8070E27C/0x8070E280: CA3C * (CA10 * radius).
     let spread = platform::read_f32(crate::platform::rel(0x807C_CA3C))
-        * platform::read_f32(crate::platform::rel(0x807C_CA10))
-        * radius[0];
+        * (platform::read_f32(crate::platform::rel(0x807C_CA10)) * radius[0]);
     platform::write_f32(crate::platform::rel(0x8080_5664), spread);
     platform::write_f32(crate::platform::rel(0x8080_5668), spread);
 
@@ -550,9 +549,9 @@ pub unsafe fn fn_8070e1b0(owner: usize) {
         crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
     }
 
-    // observed: the C's `(-value | value) < 0` test is the sign bit of the
-    // helper's result.
-    if (scaled as i32) < 0 {
+    // observed 0x8070E250..268: `neg`/`or`/`rlwinm 1,31,31` is the MWCC
+    // `!= 0` idiom (the helper returns 0 or 1), not the sign bit.
+    if scaled != 0 {
         actor_method1(owner, 0xD4, crate::platform::rel(0x8082_F5B0));
     } else {
         abi_call2!(0x8016_A1A0, owner + 0x544, 0);

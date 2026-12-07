@@ -1677,7 +1677,9 @@ pub unsafe fn fn_806a13c0(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806A_13C0u32), || fn_806a13c0(platform::read_u32(current + 0x30) as usize))
+    // observed 0x806A1474/0x806A1478: the recursion receives the last probed
+    // node (`r31`), already one link past `current`.
+    platform::in_frame(crate::platform::rel(0x806A_13C0u32), || fn_806a13c0(current))
 }
 
 /// Compares the object's name with `name` after trimming both at the first `:`.

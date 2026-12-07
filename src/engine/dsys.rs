@@ -7804,7 +7804,7 @@ pub unsafe fn fn_800edf70(param_1: usize) {
         0x80,
     );
 
-    let mut texture = crate::platform::GuestLocal::new( [0u32; 8]); // 0x20-byte texture descriptor
+    let mut texture = crate::platform::GuestLocal::new( [0u32; 10]); // 0x28-byte texture descriptor
     platform::call5(FN_80170670, texture.as_mut_ptr() as u32, 4, 4, 4, 4);
     platform::call4(
         FN_801707E0,
@@ -8303,11 +8303,14 @@ pub unsafe fn fn_800ee850(base: usize, index: u32, key: u32) {
             break;
         }
         let mut entry = platform::call2(FN_8023B2A0, handle.as_ptr() as u32, slot) as i32;
-        let link = platform::read_i32(entry as usize + 8);
+        // observed: the guest reads the raw 32-bit pointer word at entry+8;
+        // `entry as usize` would sign-extend a negative 32-bit value.
+        let link = platform::read_i32((entry as u32 as usize) + 8);
         entry = if link == 0 { 0 } else { entry + link };
         let lookup = platform::call3(FN_802E1BD0, entry as u32, key, 5);
-        found = slot;
+        // observed 0x800EE8C8: `found` is assigned only on the match path.
         if lookup == 0 {
+            found = slot;
             break;
         }
         slot += 1;
@@ -9060,12 +9063,12 @@ pub unsafe fn fn_800e2de0(
     let end = end as usize;
 
     let mut out = dst;
+    // observed 0x800E2E1C/0x800E2E20: the three control points are
+    // start+12k, +12, +24 and all three advance together.
     let mut next_start = start;
-    let mut previous = start;
-    let mut current = start + 12;
+    let mut previous = start + 12;
     let mut cursor = start + 24;
     while cursor < end {
-        current = previous + 12;
         out = platform::in_frame(0x800E_3040, || fn_800e3040(
             next_start as u32,
             previous as u32,
@@ -9075,29 +9078,29 @@ pub unsafe fn fn_800e2de0(
             step,
         )) as usize;
         next_start += 12;
-        previous = current;
+        previous += 12;
         cursor += 12;
     }
 
     if mode == 1 {
         let factor = read_f32(F_QUAD_SCALE);
-        platform::write_f32(out, factor * (read_f32(next_start) + read_f32(current)));
+        platform::write_f32(out, factor * (read_f32(next_start) + read_f32(previous)));
         platform::write_f32(
             out + 4,
-            factor * (read_f32(next_start + 4) + read_f32(previous + 16)),
+            factor * (read_f32(next_start + 4) + read_f32(previous + 4)),
         );
         out += 12;
     } else if mode == 0 {
         let first = platform::in_frame(0x800E_3040, || fn_800e3040(
             next_start as u32,
-            current as u32,
+            previous as u32,
             start,
             out,
             count,
             step,
         )) as usize;
         out = platform::in_frame(0x800E_3040, || fn_800e3040(
-            current as u32,
+            previous as u32,
             start as u32,
             start + 12,
             first,
@@ -9150,12 +9153,11 @@ pub unsafe fn fn_800e2f10(
     let end = end as usize;
 
     let mut out = dst;
+    // observed 0x800E2F4C/0x800E2F50: same three-point walk in strides of 8.
     let mut next_start = start;
-    let mut previous = start;
-    let mut current = start + 8;
+    let mut previous = start + 8;
     let mut cursor = start + 16;
     while cursor < end {
-        current = previous + 8;
         out = platform::in_frame(0x800E_3160, || fn_800e3160(
             next_start as u32,
             previous as u32,
@@ -9165,29 +9167,29 @@ pub unsafe fn fn_800e2f10(
             step,
         )) as usize;
         next_start += 8;
-        previous = current;
+        previous += 8;
         cursor += 8;
     }
 
     if mode == 1 {
         let factor = read_f32(F_QUAD_SCALE);
-        platform::write_f32(out, factor * (read_f32(next_start) + read_f32(current)));
+        platform::write_f32(out, factor * (read_f32(next_start) + read_f32(previous)));
         platform::write_f32(
             out + 4,
-            factor * (read_f32(next_start + 4) + read_f32(current + 4)),
+            factor * (read_f32(next_start + 4) + read_f32(previous + 4)),
         );
         out += 8;
     } else if mode == 0 {
         let first = platform::in_frame(0x800E_3160, || fn_800e3160(
             next_start as u32,
-            current as u32,
+            previous as u32,
             start,
             out,
             count,
             step,
         )) as usize;
         out = platform::in_frame(0x800E_3160, || fn_800e3160(
-            current as u32,
+            previous as u32,
             start as u32,
             start + 8,
             first,
@@ -9473,7 +9475,8 @@ pub unsafe fn fn_800e3ba0(param_1: u32, param_2: u32) {
             let words = base + slot * 8; // puVar2: advances 8 words per slot
             let pairs = base + slot * 16; // puVar4: advances 16 words per slot
             let bytes = slot * 8; // iVar5
-            for entry in 0..9usize {
+            // observed 0x800E3BC8 `li r0,8` + `mtspr ctr` + `bdnz` (8 entries).
+            for entry in 0..8usize {
                 platform::write_u32(words + (2 + entry) * 4, fill);
                 platform::write_u8(base + bytes + 0x208 + entry, 0);
                 platform::write_u32(pairs + (0x93 + entry * 2) * 4, 0);
@@ -9505,7 +9508,10 @@ pub unsafe fn fn_800e3ba0(param_1: u32, param_2: u32) {
     platform::write_u32(base + (0x172 + bit) * 4, 0);
 
     let stage = platform::read_u32(G_STAGE_57E8) as usize;
-    let mut entity = stage + platform::read_u8(stage + 0x120E) as usize * 0x3B0;
+    // observed 0x800E3E8C/0x800E3E94: the index byte is read from
+    // `G_STATE_54B8`, not from the stage array base.
+    let manager = platform::read_u32(G_STATE_54B8) as usize;
+    let mut entity = stage + platform::read_u8(manager + 0x120E) as usize * 0x3B0;
     if platform::read_i32(entity + 0x2C) == 0 {
         entity = 0;
     }
@@ -9515,7 +9521,8 @@ pub unsafe fn fn_800e3ba0(param_1: u32, param_2: u32) {
         platform::write_u32(base, platform::read_u32(base) | second);
     } else {
         let stage = platform::read_u32(G_STAGE_57E8) as usize;
-        let mut entity = stage + platform::read_u8(stage + 0x120E) as usize * 0x3B0;
+        let manager = platform::read_u32(G_STATE_54B8) as usize;
+        let mut entity = stage + platform::read_u8(manager + 0x120E) as usize * 0x3B0;
         if platform::read_i32(entity + 0x2C) == 0 {
             entity = 0;
         }

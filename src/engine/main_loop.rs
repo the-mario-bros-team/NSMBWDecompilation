@@ -1132,7 +1132,8 @@ pub unsafe fn fn_802e9820(_unused0: u32, _unused1: u32, context: usize) -> u32 {
     let first = platform::read_u32(HANDLER_SLOT_804256D0) as usize;
     let _ = platform::call2(first, context as u32, 0x802E_96AC);
     let second = platform::read_u32(HANDLER_SLOT_804256E8) as usize;
-    platform::call0(second);
+    // observed 0x802E984C..58: r3 = the handler table base before `bcctr`.
+    platform::call1(second, HANDLER_SLOT_804256D0 as u32);
     0
 }
 
@@ -1168,7 +1169,8 @@ pub unsafe fn fn_802e9874() {
     if handler == 0 {
         return;
     }
-    platform::call0(handler);
+    // observed 0x802E9880..98: r3 = the handler table base before `bcctr`.
+    platform::call1(handler, HANDLER_SLOT_804256D0 as u32);
 }
 
 /// Unconditional indirect call through the handler slot at `0x804256DC`.
@@ -1196,7 +1198,8 @@ pub unsafe fn fn_802e9874() {
 /// `// inferred:` (Ghidra warns "Could not recover jumptable").
 pub unsafe fn fn_802e98a0() {
     let handler = platform::read_u32(HANDLER_SLOT_804256DC) as usize;
-    platform::call0(handler);
+    // observed 0x802E98A0..B0: r3 = the handler table base before `bcctr`.
+    platform::call1(handler, HANDLER_SLOT_804256D0 as u32);
 }
 
 /// Signed poll through `0x804256E0`: return `0` when the handler returns
@@ -1287,7 +1290,8 @@ pub unsafe fn fn_802e98f0() -> i32 {
 /// `// inferred:` (Ghidra warns "Could not recover jumptable").
 pub unsafe fn fn_802e992c() {
     let handler = platform::read_u32(HANDLER_SLOT_804256F4) as usize;
-    platform::call0(handler);
+    // observed 0x802E992C..3C: r3 = the handler table base before `bcctr`.
+    platform::call1(handler, HANDLER_SLOT_804256D0 as u32);
 }
 
 /// Unconditional indirect call through the handler slot at `0x804256F0`.
@@ -1315,7 +1319,8 @@ pub unsafe fn fn_802e992c() {
 /// `// inferred:` (Ghidra warns "Could not recover jumptable").
 pub unsafe fn fn_802e9940() {
     let handler = platform::read_u32(HANDLER_SLOT_804256F0) as usize;
-    platform::call0(handler);
+    // observed 0x802E9940..4C: r3 = the handler table base before `bcctr`.
+    platform::call1(handler, HANDLER_SLOT_804256D0 as u32);
 }
 
 /// Print helper: call the two-argument print `0x8015F730` with the fixed
@@ -7191,7 +7196,9 @@ pub unsafe fn fn_802e9d3c() -> u32 {
     // observed: the export calls `FUN_802e98a0` and tests its result, but that
     // wrapper renders as `void`; the value comes from the installed handler.
     let poll = platform::read_u32(HANDLER_SLOT_804256DC) as usize;
-    if (call0_ret(poll) as i32) < 1 {
+    // observed: the wrapper 0x802E98A0 sets r3 = the handler table base before
+    // `bcctr`, so the poll receives 0x804256D0.
+    if (platform::call1(poll, HANDLER_SLOT_804256D0 as u32) as i32) < 1 {
         return *index;
     }
     let mut buffer = crate::platform::GuestLocal::<u32>::new( 0);
@@ -9150,10 +9157,9 @@ pub unsafe fn fn_802ec4c4(
     let saved24 = platform::read_u32(G_80351624);
     let saved28 = platform::read_u32(G_80351628);
     let saved2c = platform::read_u32(G_8035162C);
-    platform::write_u32(
-        G_8035162C,
-        (saved2c & 0xFF00_0000) | ((saved2c & 0x0000_FFFF) << 8),
-    );
+    // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
+    // G_8035162C+1 is cleared, not the whole word.
+    platform::write_u8(G_8035162C + 1, 0);
 
     let mut result;
     if last < 0x25 {
@@ -9224,10 +9230,9 @@ pub unsafe fn fn_802ec6f8(
     let saved24 = platform::read_u32(G_80351624);
     let saved28 = platform::read_u32(G_80351628);
     let saved2c = platform::read_u32(G_8035162C);
-    platform::write_u32(
-        G_8035162C,
-        (saved2c & 0xFF00_0000) | ((saved2c & 0x0000_FFFF) << 8),
-    );
+    // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
+    // G_8035162C+1 is cleared, not the whole word.
+    platform::write_u8(G_8035162C + 1, 0);
 
     let mut result;
     if last < 0x61 {
@@ -10032,10 +10037,9 @@ pub unsafe fn fn_802ec374(
     let saved24 = platform::read_u32(G_80351624);
     let saved28 = platform::read_u32(G_80351628);
     let saved2c = platform::read_u32(G_8035162C);
-    platform::write_u32(
-        G_8035162C,
-        (saved2c & 0xFF00_0000) | ((saved2c & 0x0000_FFFF) << 8),
-    );
+    // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
+    // G_8035162C+1 is cleared, not the whole word.
+    platform::write_u8(G_8035162C + 1, 0);
 
     let mapped = fn_802e9430(source);
     let which = (size as u32).leading_zeros() >> 5;
@@ -10989,10 +10993,9 @@ pub unsafe fn fn_802ec5bc(
         let saved24 = platform::read_u32(G_80351624);
         let saved28 = platform::read_u32(G_80351628);
         let saved2c = platform::read_u32(G_8035162C);
-        platform::write_u32(
-            G_8035162C,
-            (saved2c & 0xFF00_0000) | ((saved2c & 0x0000_FFFF) << 8),
-        );
+        // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
+        // G_8035162C+1 is cleared, not the whole word.
+        platform::write_u8(G_8035162C + 1, 0);
 
         let msr = fn_802ec1a0();
         fn_802ec1a8(msr | 0x2000);
@@ -11074,10 +11077,9 @@ pub unsafe fn fn_802ec85c(
         let saved24 = platform::read_u32(G_80351624);
         let saved28 = platform::read_u32(G_80351628);
         let saved2c = platform::read_u32(G_8035162C);
-        platform::write_u32(
-            G_8035162C,
-            (saved2c & 0xFF00_0000) | ((saved2c & 0x0000_FFFF) << 8),
-        );
+        // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
+        // G_8035162C+1 is cleared, not the whole word.
+        platform::write_u8(G_8035162C + 1, 0);
 
         let mut patch = crate::platform::GuestLocal::new( [0_u32; 10]);
         platform::in_frame(0x802E_D520, || fn_802ed520(patch.as_mut_ptr() as u32, 0x398, 1));
@@ -12755,7 +12757,9 @@ pub unsafe fn fn_802e2c8c(value: f64, buf_end: u32, spec: u32) -> u32 {
     let mut exponent_spec = crate::platform::GuestLocal::new( [0_u8; 16]);
     exponent_spec[0] = 1; // `0x01010000`: pad mode 1
     exponent_spec[1] = 1; // always show the exponent sign
-    exponent_spec[6] = b'd'; // decimal digits
+    // observed 0x802E2F1C `sth r7,0x2e(r1)` into the record copied to r1+0x18:
+    // the `'d'` byte is record+7, so the 16-bit field at +6 reads 0x0064.
+    exponent_spec[7] = b'd'; // decimal digits
     exponent_spec[15] = 1; // precision 1
     let exponent_field = ((value.to_bits() >> 52) & 0x7FF) as u32;
     // observed: `(exp - 0x3FF) & ((int)(-exp | exp) >> 31)` is the same as

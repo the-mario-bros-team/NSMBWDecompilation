@@ -1536,7 +1536,8 @@ pub unsafe fn fn_8011f8d0(object: usize) {
         ((probe_height.as_mut_ptr() as *mut f32)) as u32,
     );
     if probe == 1 {
-        if read_f32(R2_5B4C_EIGHT) + read_f32(object + 0xB0) + read_f32(object + 0x5B8)
+        // observed 0x8011F91C..930: `y + +0x5B8` is formed first, then 8.0 is added.
+        if read_f32(R2_5B4C_EIGHT) + (read_f32(object + 0xB0) + read_f32(object + 0x5B8))
             <= *probe_height
         {
             let child = platform::call1(FUN_8011DCE0, object as u32) as usize;
@@ -3599,7 +3600,8 @@ pub unsafe fn fn_8011ea00(second: usize, first: usize) {
     let partner = platform::read_u32(first + 4) as usize;
     let ordered = read_f32(object + 0xAC) <= read_f32(partner + 0xAC);
     if platform::read_u16(partner + 8) == 0x19B {
-        let a = fn_8011dce0(first);
+        // observed 0x8011EA38/0x8011EA50: the argument is `partner` ([arg2+4]).
+        let a = fn_8011dce0(partner);
         let b = fn_8011dce0(object);
         if b == a {
             return;

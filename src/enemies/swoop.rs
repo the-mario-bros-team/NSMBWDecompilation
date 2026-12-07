@@ -579,7 +579,9 @@ pub unsafe fn fn_80a0c2d0(this: usize) {
                 self_position.as_mut_ptr() as u32,
                 this as u32,
             );
-            side = if read_f32(crate::platform::rel(W98_DAT_80B2AC38)) <= target_position[0] - self_position[0] {
+            // observed 0x80A0C3D4..E8: `dx = target.x - self.x`, `cror 2,1,2`
+            // and the `cntlzw` fold give side 1 only for dx > 0.
+            side = if target_position[0] - self_position[0] <= read_f32(crate::platform::rel(W98_DAT_80B2AC38)) {
                 0
             } else {
                 1
@@ -1144,14 +1146,14 @@ pub unsafe fn fn_80a0a730(this: usize) {
     call1(W98_FN_80064BD0, (this + 0x54C) as u32);
 
     let clip = call2(W98_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W98_STR_CLIP_WAIT) as u32);
-    // observed: the export keeps model then clip in two adjacent stack slots
-    // and passes both addresses to `0x801650D0`.
-    let mut model_and_clip = crate::platform::GuestLocal::new( [model, clip]);
+    // observed 0x80A0A7C4 `stw r31,0x14(r1)` stores the 0x80239E30 animation
+    // into the first pointer's slot; the pair is animation then clip.
+    let mut animation_and_clip = crate::platform::GuestLocal::new( [animation, clip]);
     call5(
         W98_FN_801650D0,
         (this + 0x5CC) as u32,
-        model_and_clip.as_mut_ptr() as u32,
-        (model_and_clip.as_mut_ptr() as u32) + 4,
+        animation_and_clip.as_mut_ptr() as u32,
+        (animation_and_clip.as_mut_ptr() as u32) + 4,
         (this + 0x524) as u32,
         0,
     );
@@ -1162,12 +1164,12 @@ pub unsafe fn fn_80a0a730(this: usize) {
         crate::platform::rel(W98_STR_BASABASA_WAIT) as u32,
     );
     platform::write_u32(this + 0x63C, track);
-    let mut model_and_track = crate::platform::GuestLocal::new( [model, track]);
+    let mut animation_and_track = crate::platform::GuestLocal::new( [animation, track]);
     let mut track_slot = crate::platform::GuestLocal::new( [track]);
     call6(
         W98_FN_80166830,
         (this + 0x640) as u32,
-        model_and_track.as_mut_ptr() as u32,
+        animation_and_track.as_mut_ptr() as u32,
         track_slot.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0,
@@ -1261,12 +1263,12 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
     call1(W98_FN_80064BD0, (this + 0x58C) as u32);
 
     let clip = call2(W98_FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W98_STR_CLIP_FLY) as u32);
-    let mut model_and_clip = crate::platform::GuestLocal::new( [model, clip]);
+    let mut animation_and_clip = crate::platform::GuestLocal::new( [animation, clip]);
     call5(
         W98_FN_801650D0,
         (this + 0x604) as u32,
-        model_and_clip.as_mut_ptr() as u32,
-        (model_and_clip.as_mut_ptr() as u32) + 4,
+        animation_and_clip.as_mut_ptr() as u32,
+        (animation_and_clip.as_mut_ptr() as u32) + 4,
         (this + 0x524) as u32,
         0,
     );
@@ -1278,12 +1280,12 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
         crate::platform::rel(W98_STR_BASABASA_FLY) as u32,
     );
     platform::write_u32(this + 0x66C, track);
-    let mut model_and_track = crate::platform::GuestLocal::new( [model, track]);
+    let mut animation_and_track = crate::platform::GuestLocal::new( [animation, track]);
     let mut track_slot = crate::platform::GuestLocal::new( [track]);
     call6(
         W98_FN_80166830,
         (this + 0x670) as u32,
-        model_and_track.as_mut_ptr() as u32,
+        animation_and_track.as_mut_ptr() as u32,
         track_slot.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0,
@@ -1373,24 +1375,24 @@ pub unsafe fn fn_80a0aa10(this: usize) {
     call1(W98_FN_80064BD0, (this + 0x69C) as u32);
 
     let clip = call2(W98_FN_8023A0B0, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_WAIT) as u32);
-    let mut model_and_clip = crate::platform::GuestLocal::new( [model, clip]);
+    let mut animation_and_clip = crate::platform::GuestLocal::new( [animation, clip]);
     call5(
         W98_FN_801650D0,
         (this + 0x6DC) as u32,
-        model_and_clip.as_mut_ptr() as u32,
-        (model_and_clip.as_mut_ptr() as u32) + 4,
+        animation_and_clip.as_mut_ptr() as u32,
+        (animation_and_clip.as_mut_ptr() as u32) + 4,
         (this + 0x524) as u32,
         0,
     );
 
     let track = call2(W98_FN_8023A200, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_WAIT) as u32);
     platform::write_u32(this + 0x714, track);
-    let mut model_and_track = crate::platform::GuestLocal::new( [model, track]);
+    let mut animation_and_track = crate::platform::GuestLocal::new( [animation, track]);
     let mut track_slot = crate::platform::GuestLocal::new( [track]);
     call6(
         W98_FN_80166830,
         (this + 0x718) as u32,
-        model_and_track.as_mut_ptr() as u32,
+        animation_and_track.as_mut_ptr() as u32,
         track_slot.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0,
@@ -1922,7 +1924,9 @@ pub unsafe fn fn_80a0b770(this: usize) -> u32 {
     if target == 0 {
         return call2(W98_FN_80096240, this as u32, (this + 0xAC) as u32) & 0xFF;
     }
-    if read_f32(this + 0xAC) <= read_f32(target + 0xAC) {
+    // observed 0x80A0B7BC..D8: f1 = player.x, f0 = this.x, `cror 2,1,2` then
+    // the `cntlzw` fold returns 1 exactly when player.x > this.x.
+    if read_f32(target + 0xAC) <= read_f32(this + 0xAC) {
         0
     } else {
         1

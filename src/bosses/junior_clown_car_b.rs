@@ -353,7 +353,9 @@ pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
 /// medium - the mask, the shift and the query tag are literal; the meaning of
 /// tag `0x4F` is `// unknown:`.
 pub unsafe fn fn_8069a680(_owner: usize, player: u32) -> u32 {
-    if (platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((player & 0xFF) & 63)) as u32)) != 0 {
+    // observed 0x8069A694 `rlwinm r0,r4,0,24,31` then 0x8069A698 `slw r0,r3,r0`
+    // with r3 = 1: the hardware masks the shift count to 5 bits.
+    if (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << ((player & 0xFF) & 31))) != 0 {
         let object = abi_call1!(0x8005_F900, player);
         let answer = abi_call2!(0x8005_6CF0, object, 0x4F);
         if answer == 0 {
@@ -1053,14 +1055,16 @@ pub unsafe fn fn_8069a170(this: usize) -> u32 {
     let lower = call_f32_f32(0x802B_E4A0, -0.392_699_09);
     let dy = vec[1];
 
-    // observed: `bge` twice on `fcmpu` - the in-band test is the negation of
-    // both, so an unordered compare also falls through to `1`.
-    if !(lower >= dy) && !(dy >= upper) {
+    // observed 0x8069A1D8..E4 and 0x8069A1F8..FC: both `bc 4,0` branch on
+    // LT==0, so the band is the strict `lower < dy && dy < upper`, and the
+    // fall-through returns 0 unless dy is strictly negative; unordered lands
+    // in the 0 arm.
+    if lower < dy && dy < upper {
         1
-    } else if dy >= 0.0 {
-        0
-    } else {
+    } else if dy < 0.0 {
         2
+    } else {
+        0
     }
 }
 

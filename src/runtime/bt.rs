@@ -37893,8 +37893,10 @@ pub unsafe fn fn_8022c600(object: usize) {
     platform::write_u8(object + 0x16, platform::read_u8(source + 2));
     let last = platform::read_u8(source + 3);
 
-    platform::write_u32(object + 0x38, 1);
-    platform::write_u32(object + 0x3C, 1);
+    // observed 0x8022C8E4/0x8022C8E8 `stw r0,0x38/0x3c` with r0 = the same
+    // level word stored at +0x2C.
+    platform::write_u32(object + 0x38, level);
+    platform::write_u32(object + 0x3C, level);
     platform::write_u32(object + 0x24, limit);
     platform::write_u32(object + 0x28, limit);
     platform::write_u32(object + 0x2C, level);
@@ -38512,6 +38514,9 @@ pub unsafe fn fn_80227cc0(buf: usize, len: u32) -> u32 {
         if platform::in_frame(0x8022_7B70, || fn_80227b70()) == 0 {
             return 2;
         }
+    }
+    // observed 0x80227D14: the READY test is repeated outside the first block.
+    if platform::read_u32(SDA_EXI_READY) == 0 {
         // observed: `*(undefined4 *)(unaff_r13 + -0x4a94) = 1;`
         platform::write_u32(SDA_EXI_STATE, 1);
         return 2;
@@ -38919,7 +38924,8 @@ pub unsafe fn fn_8022852c(buf: usize, len: u32) {
     }
 
     let tag = platform::read_u8(SDA_XFER_TAG);
-    let mut command = crate::platform::GuestLocal::new( (tag as u32) << 16 | (buf as u32 & 0x1FFF) | 0x1F00_0000);
+    // observed 0x802285D0 `rlwinm r0,r28,0,19,31` with r28 = len.
+    let mut command = crate::platform::GuestLocal::new( (tag as u32) << 16 | (len & 0x1FFF) | 0x1F00_0000);
     loop {
         if platform::in_frame(0x8022_8B0C, || fn_80228b0c(0xB400_0100, (command.as_mut_ptr() as *mut u32) as usize, 4)) != 0 {
             break;
@@ -44788,7 +44794,7 @@ pub unsafe fn fn_802293b0(_unused: u32, kind: i32, context: usize) -> u32 {
     match kind {
         10 => {
             let object = platform::read_u32(context) as usize;
-            let offset = platform::read_i32(context + 8) as f32;
+            let offset = platform::read_f32(context + 8);
             let y = platform::read_f32(object + 0x30);
             let step = platform::in_frame(0x8022_DF30, || fn_8022df30(object));
             platform::write_f32(object + 0x2C, offset);
@@ -44805,7 +44811,7 @@ pub unsafe fn fn_802293b0(_unused: u32, kind: i32, context: usize) -> u32 {
                     platform::read_f32(object + 0x44)
                 };
                 let unit = count as f32 * step;
-                let offset = platform::read_i32(context + 8) as f32;
+                let offset = platform::read_f32(context + 8);
                 let current = platform::read_f32(object + 0x2C);
                 let steps = (current - offset) / unit;
                 let next = (steps as i32 as u32).wrapping_add(1) as f32;
@@ -44850,7 +44856,7 @@ pub unsafe fn fn_80229860(_unused: u32, kind: i32, context: usize) -> u32 {
     match kind {
         10 => {
             let object = platform::read_u32(context) as usize;
-            let offset = platform::read_i32(context + 8) as f32;
+            let offset = platform::read_f32(context + 8);
             let y = platform::read_f32(object + 0x30);
             let step = call_f64_1(0x8023_08D0, object as u32);
             platform::write_f32(object + 0x2C, offset);
@@ -44867,7 +44873,7 @@ pub unsafe fn fn_80229860(_unused: u32, kind: i32, context: usize) -> u32 {
                     platform::read_f32(object + 0x44)
                 };
                 let unit = count as f32 * step;
-                let offset = platform::read_i32(context + 8) as f32;
+                let offset = platform::read_f32(context + 8);
                 let current = platform::read_f32(object + 0x2C);
                 let steps = (current - offset) / unit;
                 let next = (steps as i32 as u32).wrapping_add(1) as f32;
@@ -45028,7 +45034,7 @@ pub unsafe fn fn_80229990(_unused: u32, out: usize, kind: i32, context: usize) {
         let object = platform::read_u32(context) as usize;
         let y = platform::read_f32(object + 0x30);
         let step = call_f64_1(0x8023_08D0, object as u32);
-        let offset = platform::read_i32(context + 8) as f32;
+        let offset = platform::read_f32(context + 8);
         platform::write_f32(object + 0x2C, offset);
         platform::write_f32(object + 0x30, (y as f64 + step) as f32);
 
@@ -45066,7 +45072,7 @@ pub unsafe fn fn_80229990(_unused: u32, out: usize, kind: i32, context: usize) {
                 platform::read_f32(object + 0x44)
             };
             let unit = count as f32 * step;
-            let offset = platform::read_i32(context + 8) as f32;
+            let offset = platform::read_f32(context + 8);
             let current = platform::read_f32(object + 0x2C);
             let steps = (current - offset) / unit;
             let next = (steps as i32 as u32).wrapping_add(1) as f32;
@@ -45266,12 +45272,14 @@ pub unsafe fn fn_8022c9c0(object: usize) {
 pub unsafe fn fn_8022d2f0(horizontal: f64, vertical: f64, object: usize) {
     let inner = platform::read_u32(object + 0x48) as usize;
     let table = platform::read_u32(inner) as usize;
+    // observed 0x8022D334 / 0x8022D368 `xoris r0,r3,0x8000` against
+    // 0x8042E430: both counts are converted as signed words.
     let height = platform::call1(platform::read_u32(table + 0x10) as usize, inner as u32);
-    platform::write_f32(object + 0x28, (vertical / (height as f32) as f64) as f32);
+    platform::write_f32(object + 0x28, (vertical / (height as i32 as f32) as f64) as f32);
 
     let table = platform::read_u32(inner) as usize;
     let width = platform::call1(platform::read_u32(table + 0x0C) as usize, inner as u32);
-    platform::write_f32(object + 0x24, (horizontal / (width as f32) as f64) as f32);
+    platform::write_f32(object + 0x24, (horizontal / (width as i32 as f32) as f64) as f32);
 }
 
 /// Sets both scale fields from one caller value.
@@ -45302,8 +45310,10 @@ pub unsafe fn fn_8022d2f0(horizontal: f64, vertical: f64, object: usize) {
 pub unsafe fn fn_8022d3c0(value: f64, object: usize) {
     let inner = platform::read_u32(object + 0x48) as usize;
     let table = platform::read_u32(inner) as usize;
+    // observed 0x8022D3F4 `xoris r3,r3,0x8000` against 0x8042E430: the count is
+    // a signed word.
     let height = platform::call1(platform::read_u32(table + 0x10) as usize, inner as u32);
-    let scale = (value / (height as f32) as f64) as f32;
+    let scale = (value / (height as i32 as f32) as f64) as f32;
     platform::write_f32(object + 0x24, scale);
     platform::write_f32(object + 0x28, scale);
 }
@@ -45353,8 +45363,10 @@ pub unsafe fn fn_8022d5f0(object: usize, page: u32) -> f64 {
     platform::call3(slot, inner as u32, info.as_mut_ptr() as u32, page);
 
     let scale = platform::read_f32(object + 0x24);
-    let high = info[6] as f32 * scale;
-    let low = info[4] as f32 * scale;
+    // observed 0x8022D648 / 0x8022D658 `extsb` on the page bytes before the
+    // 0x43300000_80000000 conversion: both extents are signed.
+    let high = (info[6] as i8 as f32) * scale;
+    let low = (info[4] as i8 as f32) * scale;
 
     let delta;
     let advance;
@@ -45779,56 +45791,64 @@ pub unsafe fn fn_80227a40(id: u32) -> i32 {
     fn_80224e60(id)
 }
 
-/// Four-byte tail branch to the empty cache stub `0x801AC710`.
+/// Four-byte tail branch to the DMA setup stub `0x801AC710`.
 ///
-/// `0x8022B3C0` only jumps; the target's export is a bare `return`, so the
-/// forwarder has no observable effect. It is kept callable because the
-/// `0x8022B2xx` table stores this address as a hook.
+/// The target builds the DMA_U/DMA_L SPRs (`mtspr 922`/`923`) from the three
+/// argument registers, so the forwarder must pass `r3..r5` through.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_801ac710` at `0x8022B3C0` (4 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8022b3c0_thunk_FUN_801ac710.c`
 ///
 /// # Arguments
-/// None.
+/// * `a` - `r3`, ORed into the DMA_L halfword.
+/// * `b` - `r4`, masked into the DMA_U base and ORed into DMA_L.
+/// * `trigger` - `r5`, supplies both shift fields.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// None; the target returns immediately.
+/// Writes SPR 922 (DMA_U) and SPR 923 (DMA_L); no memory stores.
 ///
 /// # Safety
 /// Always safe.
 ///
 /// # Confidence
-/// medium - one branch to a target whose own export is `return;`.
-pub unsafe fn fn_8022b3c0() {
-    platform::call0(0x801A_C710);
+/// medium - the branch target and its use of `r3`/`r4`/`r5` are literal
+/// (`0x801AC710..30`).
+pub unsafe fn fn_8022b3c0(a: u32, b: u32, trigger: u32) {
+    platform::call3(0x801A_C710, a, b, trigger);
 }
 
-/// Four-byte tail branch to the empty cache stub `0x801AC740`.
+/// Four-byte tail branch to the DMA setup stub `0x801AC740`.
+///
+/// The target writes the DMA_U/DMA_L SPRs (`mtspr 922`/`923`) from `r3..r5`,
+/// so the forwarder passes all three through.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_801ac740` at `0x8022B3D0` (4 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8022b3d0_thunk_FUN_801ac740.c`
 ///
 /// # Arguments
-/// None.
+/// * `a` - `r3`, masked into the DMA_U base and ORed into DMA_L.
+/// * `b` - `r4`, ORed into the DMA_L halfword.
+/// * `trigger` - `r5`, supplies both shift fields.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// None; the target returns immediately.
+/// Writes SPR 922 (DMA_U) and SPR 923 (DMA_L); no memory stores.
 ///
 /// # Safety
 /// Always safe.
 ///
 /// # Confidence
-/// medium - one branch to a target whose own export is `return;`.
-pub unsafe fn fn_8022b3d0() {
-    platform::call0(0x801A_C740);
+/// medium - the branch target and its use of `r3`/`r4`/`r5` are literal
+/// (`0x801AC740..60`).
+pub unsafe fn fn_8022b3d0(a: u32, b: u32, trigger: u32) {
+    platform::call3(0x801A_C740, a, b, trigger);
 }
 
 /// Four-byte tail branch to the cache-range walker `0x801AC770`.
