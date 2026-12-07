@@ -44,11 +44,11 @@ understood.
   (118 data-referenced + 301 unreferenced) and finally to the current residual
   sweep; the large/oblique deferrals are collected in
   `work/phase15/deferred/d00..d07`.
-- **1,452 untabled bodies** are staged in `src/audio/seq.rs` and
+- **1,455 untabled bodies** are staged in `src/audio/seq.rs` and
   `src/subsystems/r*.rs` (about 96.7% of the 22,709-row corpus when combined
   with the 20,509 already transcribed): **560 / 560** in `candidates-stwu.tsv`
   (first pool complete), **348 / 348** in `candidates-leaf.tsv`,
-  **516 / 693** in `candidates-unreferenced.tsv`, plus 31 outside those three
+  **519 / 693** in `candidates-unreferenced.tsv`, plus 31 outside those three
   lists. The unreferenced list's remaining 177 `blr` entries are accounted for:
   173 are interior return labels after tail branches or fall-through (listed in
   `unreferenced-interior.md`) and 4 are genuine leaves staged after padding;

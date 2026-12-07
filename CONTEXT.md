@@ -48,10 +48,10 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 4 is at an estimated 15% implementation.** Native U8, BRRES,
   BRLYT, and BRSTM readers have passed offline checks. Migrating live
   subsystems off guest memory depends on verifying their Rust callers.
-- **Phase 1.5 untabled corpus (unheld):** 1,450 untabled bodies are staged in
+- **Phase 1.5 untabled corpus (unheld):** 1,455 untabled bodies are staged in
   `src/subsystems/r*.rs` (`candidates-stwu.tsv` 560/560 - first pool complete,
-  `candidates-leaf.tsv` 348/348, `candidates-unreferenced.tsv` 516/693 plus 173
-  interior return labels and 1 covered label, so 1,598 of 1,601 are accounted
+  `candidates-leaf.tsv` 348/348, `candidates-unreferenced.tsv` 519/693 plus 173
+  interior return labels and 1 covered label, so 1,601 of 1,601 are accounted
   for; 31 outside those lists). The last three real bodies are the `stwu`
   starts `0x8029D340`, `0x8029DD40`, `0x8029E5B0`, plus the final leaf/blr
   rescan, `native-hooks` wiring, runtime lockstep verification and semantic
