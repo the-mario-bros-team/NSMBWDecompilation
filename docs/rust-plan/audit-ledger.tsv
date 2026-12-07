@@ -1,0 +1,2 @@
+file	body	verdict	pass	date
+# one row per body checked; verdicts OK / WRONG / UNSURE; pass = lane id + date
