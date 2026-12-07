@@ -9292,7 +9292,7 @@ pub unsafe fn fn_801220f0(this: usize, value: u32) {
 /// - Observed: four argument registers, `bcctr` last.
 ///
 /// # Returns
-/// Nothing (tail call).
+/// The tail callee's `r3`.
 ///
 /// # Confidence
 /// high - registers and slot literal.

@@ -4486,7 +4486,8 @@ pub unsafe fn fn_80011220(this: usize) {
 ///   positive, else zeroed and `+0x43A` gates `lwzu r12,0x1DC(r3)` slot `0x18`
 ///   with `r4 = 0x803517F8`.
 /// # Returns
-/// nothing.
+/// the callback's `r3` on the dispatch path; `this` (the untouched `r3`) on
+/// the early returns.
 /// # Confidence
 /// medium - all offsets and the dispatch are literal; the
 ///   callback argument is a vtable descriptor table.

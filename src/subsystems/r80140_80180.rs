@@ -7638,7 +7638,7 @@ pub unsafe fn fn_8015b0b0(this: usize) {
 /// - Observed: tail branch with the pane already rebased.
 ///
 /// # Returns
-/// Nothing.
+/// The tail callee's `r3`.
 ///
 /// # Confidence
 /// high - all constants and offsets literal.
