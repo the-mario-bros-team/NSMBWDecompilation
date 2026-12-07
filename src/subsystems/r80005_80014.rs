@@ -4102,3 +4102,50 @@ pub unsafe fn fn_8000d930(this: u32) {
     platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
     platform::write_u16(0xCC00_8000, 0);
 }
+
+/// Clears the actor's step word, resets two bytes and stamps bit 0 on three
+/// child flag bytes.
+///
+/// `+0x404` becomes `3` and `+0x448` becomes `0`. For each of the three object
+/// pointers at `+0x3A4`, `+0x3A8` and `+0x3AC` the flags byte at `+0xBB` is
+/// masked to bits 1..6 (`rlwinm 0,24,30`), bit 0 is set (`ori 1`) and the byte
+/// is stored back. Finally `+0x445` is cleared.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for 0x80012560.
+/// - Evidence: `work/dol/main.elf` at `0x80012560..0x800125B4` (84 bytes).
+///   The listed word `0x80012558` and the word at `0x8001255C` are zero
+///   padding, so the body starts at `0x80012560`.
+/// - observed: `li r0,3` / `stw r0,0x404(r3)`, `li r4,0` / `stb r4,0x448(r3)`
+///   and `stb r4,0x445(r3)`, and three identical blocks
+///   `lwz r5,0x3A4/0x3A8/0x3AC(r3)`, `lbz r0,0xBB(r5)`,
+///   `rlwinm r0,r0,0,24,30`, `ori r0,r0,1`, `stb r0,0xBB(r5)`, then the single
+///   `bclr 20,0` at `0x800125B0`.
+/// - Callers: no `bl` in `main.dol` targets it; the address comes from the
+///   padding in front of the slot recorded by
+///   `docs/UNTABLED_POINTER_TABLES.md` row 75.
+///
+/// # Arguments
+/// - `this`: actor base.
+///
+/// # Side effects
+/// Writes `+0x404`, `+0x448`, `+0x445` and the `+0xBB` byte of the three child
+/// objects behind the `+0x3A4` pointers.
+///
+/// # Safety
+/// `this` must be live and `+0x3A4..+0x3AC` must hold readable objects.
+///
+/// # Confidence
+/// high - every offset, the bit mask and the three identical flag updates are
+/// literal.
+pub unsafe fn fn_80012560(this: usize) {
+    platform::write_u32(this + 0x404, 3);
+    let first = platform::read_u32(this + 0x3a4) as usize;
+    platform::write_u8(this + 0x448, 0);
+    platform::write_u8(first + 0xbb, (platform::read_u8(first + 0xbb) & 0x7f) | 1);
+    let second = platform::read_u32(this + 0x3a8) as usize;
+    platform::write_u8(second + 0xbb, (platform::read_u8(second + 0xbb) & 0x7f) | 1);
+    let third = platform::read_u32(this + 0x3ac) as usize;
+    platform::write_u8(third + 0xbb, (platform::read_u8(third + 0xbb) & 0x7f) | 1);
+    platform::write_u8(this + 0x445, 0);
+}

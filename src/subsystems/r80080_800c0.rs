@@ -76,7 +76,9 @@
 //! `ledger/agents/r80080_800c0.csv`. The untabled bodies below have no ledger
 //! row by design.
 
-use crate::platform;
+use crate::platform::{
+    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal,
+};
 
 /// Dispatches a typed element wrapper to the shared six-word sub-object
 /// builder when the resolved type is in `0x160..=0x165`.
@@ -9204,3 +9206,298 @@ pub unsafe fn fn_8008fe30(this: u32) {
 /// high - the 4-byte body is exactly one `blr` and it follows padding or a
 /// terminator rather than a live instruction stream.
 pub unsafe fn fn_80085e64() {}
+
+/// Tail stub: reloads the object's `+0x08` word into `r4` and branches to the
+/// stack-node effect submitter `0x80092DC0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80092DA0`.
+/// - Address: `0x80092DA0`, extent `8` bytes (`lwz` + `b`), ending at the tail
+///   branch `b 0x80092DC0` at `0x80092DA4`; two zero words follow it and
+///   `0x80092DB0` is the byte-identical twin.
+/// - Table: `docs/UNTABLED_POINTER_TABLES.md` "Unreferenced entries" row 53
+///   (`gap:0x80092D94`, 1 entry, 108 bytes, entry `0x80092DC0`).
+/// - Observed: `80830008 lwz r4,0x8(r3)`; `4800001C b 0x80092DC0`. The
+///   callee's `# Original` block records exactly this branch
+///   (`b 0x80092DC0` at `0x80092DA4`) as its inbound reach.
+///
+/// # Arguments
+/// * `this` - object whose `+0x08` word becomes the callee's `mode`.
+///
+/// # Returns
+/// Whatever `0x80092DC0` returns, i.e. the address of its stack node.
+///
+/// # Safety
+/// `this + 0x08` must be readable, and the `0x80092DC0` contract applies: every
+/// container helper there must accept a fresh zeroed `0x2E4`-byte node and
+/// `mode` must be acceptable to `0x80093F10`.
+///
+/// # Confidence
+/// high - both instructions are literal and the only forward word is the
+/// branch the callee documents.
+pub unsafe fn fn_80092da0(this: usize) -> u32 {
+    let mode = read_u32(this + 8);
+    platform::call2(0x8009_2DC0, this as u32, mode)
+}
+
+/// Tail stub: the byte-identical twin of [`fn_80092da0`].
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80092DB0`.
+/// - Address: `0x80092DB0`, extent `8` bytes, ending at the tail branch
+///   `b 0x80092DC0` at `0x80092DB4`; two zero words follow it and the next
+///   body starts at `0x80092DC0` ([`crate::game::stage::fn_80092dc0`]).
+/// - Table: same gap row as [`fn_80092da0`] (row 53, `gap:0x80092D94`); the
+///   two thunks are the `0x80092DA0`/`0x80092DB0` pair that callee names.
+/// - Observed: `80830008 lwz r4,0x8(r3)`; `4800000C b 0x80092DC0`.
+///
+/// # Arguments
+/// * `this` - object whose `+0x08` word becomes the callee's `mode`.
+///
+/// # Returns
+/// Whatever `0x80092DC0` returns.
+///
+/// # Safety
+/// Same as [`fn_80092da0`].
+///
+/// # Confidence
+/// high - same two instructions and same branch target as [`fn_80092da0`].
+pub unsafe fn fn_80092db0(this: usize) -> u32 {
+    let mode = read_u32(this + 8);
+    platform::call2(0x8009_2DC0, this as u32, mode)
+}
+
+/// Steps the signed heading at `+0x102` by a table-selected halfword, then
+/// clamps it to the open band the caller supplies.
+///
+/// The step is `table[+0x348]`, where `+0x348` is an unsigned byte used as a
+/// halfword index. The new heading is written before the band test. When the
+/// result stays strictly inside `(band[0], band[1])` the function returns `0`
+/// and keeps the stepped heading; when it reaches or leaves either end the
+/// heading is overwritten with `band[+0x348]` (the matching limit) and the
+/// function returns `1`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80097B30`.
+/// - Address: `0x80097B30`, extent `84` bytes (21 words), ending at the `bclr
+///   20,0` at `0x80097B80`; a second `bclr 20,0` at `0x80097B78` serves the
+///   inner return, three zero words follow at `0x80097B84` and the next body
+///   starts at `0x80097B90` ([`crate::game::stage::fn_80097b90`]).
+/// - Table: `docs/UNTABLED_POINTER_TABLES.md` "Unreferenced entries" row 134
+///   (`gap:0x80097B28`, 1 entry, 172 bytes, entry `0x80097B90`); the row names
+///   the following body, not this leaf.
+/// - Observed: `88030348 lbz r0,0x348(r3)`; `A8E30102 lha r7,0x102(r3)`;
+///   `5406083C rlwinm r6,r0,1,0,30`; `A8040000 lha r0,0x0(r4)`;
+///   `7CA532AE lhax r5,r5,r6`; `7CA72A14 add r5,r7,r5`;
+///   `B0A30102 sth r5,0x102(r3)`; `7CA50734 extsh r5,r5`;
+///   `7C002800 cmp cr0,r0,r5`; `40810010 bc 4,1,+0x10` (bge to the clamp);
+///   `A8040002 lha r0,0x2(r4)`; `7C050000 cmp cr0,r5,r0`;
+///   `4181001C bc 12,1,+0x1C` (blt to the `0` return); then the clamp
+///   `88030348`/`5400083C`/`7C0402AE lhax r0,r4,r0`/`B0030102 sth r0,0x102(r3)`
+///   with `38600001 li r3,1`, and the `0` path `38600000 li r3,0`.
+///
+/// # Arguments
+/// * `this` - actor; `+0x348` is the band index byte and `+0x102` the signed
+///   heading.
+/// * `band` - two signed halfwords: `[0]` is the low limit, `[2]` the high
+///   limit; the same array is also the clamp source, indexed by the byte.
+/// * `table` - halfword step table, indexed by the `+0x348` byte.
+///
+/// # Returns
+/// `1` when the heading hit a band end (and was clamped), `0` when it stayed
+/// strictly inside.
+///
+/// # Safety
+/// `this + 0x102` and `+0x348` must be readable/writable; `band` must hold at
+/// least two readable halfwords and `table` at least `byte + 1` readable
+/// halfwords.
+///
+/// # Confidence
+/// high - every load, the sign extensions and both branch senses were decoded
+/// from the raw words; only the field *names* (heading, band) are inferred.
+pub unsafe fn fn_80097b30(this: usize, band: usize, table: usize) -> u32 {
+    let index = usize::from(read_u8(this + 0x348));
+    let low = i32::from(read_u16(band) as i16);
+    let step = i32::from(read_u16(table + index * 2) as i16);
+    let stepped = i32::from(read_u16(this + 0x102) as i16).wrapping_add(step);
+    write_u16(this + 0x102, stepped as u16);
+    let stepped = i32::from(stepped as i16);
+    if low < stepped {
+        let high = i32::from(read_u16(band + 2) as i16);
+        if stepped < high {
+            return 0;
+        }
+    }
+    let limit = i32::from(read_u16(band + index * 2) as i16);
+    write_u16(this + 0x102, limit as u16);
+    1
+}
+
+/// Tail getter: samples the shared transition-factor record on `r13 - 0x573C`.
+///
+/// The address operand is `0x80429F44`, the same record [`fn_800b2f60`] and
+/// `0x800B2F10` hand to the LCG samplers, so the leaf returns the current
+/// `[-0.5, 0.5)` draw without scaling it.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B2F50`.
+/// - Address: `0x800B2F50`, extent `8` bytes (`addi` + `b`), ending at the tail
+///   branch `b 0x801614E0` at `0x800B2F54`; two zero words follow and the next
+///   body starts at `0x800B2F60` ([`crate::game::stage::fn_800b2f60`]).
+/// - Table: `docs/UNTABLED_POINTER_TABLES.md` "Unreferenced entries" row 149
+///   (`gap:0x800B2F4C`, 1 entry, 68 bytes, entry `0x800B2F60`); the entry is
+///   the following body, the size is that body's.
+/// - Observed: `386DA8C4 addi r3,r13,-0x573C`; `480AE58C b 0x801614E0`. The
+///   `r13 - 0x573C` record is `W50_F_SCALE_RECORD` (`0x80429F44`) in
+///   `src/game/stage.rs`, and `0x801614E0` is
+///   [`crate::resource::registry::fn_801614e0`], which returns in `f1`.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The LCG sample in `[-0.5, 0.5)` as `f32`, passed straight through in `f1`.
+///
+/// # Side effects
+/// Advances the 32-bit LCG state stored in the transition record.
+///
+/// # Safety
+/// `0x80429F44` must be a writable `u32` LCG state; the record must be
+/// initialised before the first call.
+///
+/// # Confidence
+/// high - both words are literal and the callee's return register is fixed by
+/// the translated twin [`fn_800b2f60`].
+pub unsafe fn fn_800b2f50() -> f32 {
+    // `0x801614E0` returns its value in `f1`, not `r3`.
+    crate::resource::registry::fn_801614e0(0x8042_9F44)
+}
+
+/// Sets two flag bytes on the object reachable from the stage record, with a
+/// null guard at each hop.
+///
+/// `0x8042A1C8` (`r13 - 0x54B8`) is the stage/player-manager pointer. The body
+/// returns silently if it or the word at `+0x11E8` is null; otherwise it stores
+/// `1` into `+0x2D9` and `+0x2E0` of the resolved object.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B48F0`.
+/// - Address: `0x800B48F0`, extent `40` bytes (10 words), ending at the `bclr
+///   20,0` at `0x800B4914`; the two `bclr 12,2` early-outs are at
+///   `0x800B48F8` and `0x800B4904`, two zero words follow and the next leaf
+///   starts at `0x800B4920` (a sibling that also writes `+0x2D9`, untranslated).
+/// - Table: `docs/UNTABLED_POINTER_TABLES.md` "Unreferenced entries" row 154
+///   (`gap:0x800B48E4`, 1 entry, 200 bytes, entry `0x800B4CA0`); the row's
+///   entry is a later body in the same gap, not this leaf.
+/// - Observed: `806DAB48 lwz r3,-0x54B8(r13)`; `2C030000 cmpi cr0,3,r3,0`;
+///   `4D820020 bclr 12,2` (beqlr); `806311E8 lwz r3,0x11E8(r3)`;
+///   `2C030000 cmpi cr0,3,r3,0`; `4D820020 bclr 12,2`; `38000001 li r0,1`;
+///   `980302D9 stb r0,0x2D9(r3)`; `980302E0 stb r0,0x2E0(r3)`;
+///   `4E800020 bclr 20,0`.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `0x8042A1C8` must be null or a readable record; a non-null `+0x11E8` word
+/// must address an object writable at `+0x2D9` and `+0x2E0`.
+///
+/// # Confidence
+/// high - both guards, the two byte stores and the constant are literal; the
+/// flags' meaning is unknown.
+pub unsafe fn fn_800b48f0() {
+    let record = read_u32(0x8042_A1C8) as usize;
+    if record == 0 {
+        return;
+    }
+    let object = read_u32(record + 0x11E8) as usize;
+    if object == 0 {
+        return;
+    }
+    write_u8(object + 0x2D9, 1);
+    write_u8(object + 0x2E0, 1);
+}
+
+/// Tail thunk: calls the virtual `+0x14` method of the sub-object at `+0x08`.
+///
+/// `lwzu` loads the holder pointer and advances `r3` by the same 8 bytes, so
+/// the callee receives `this + 0x08` in `r3`; `r4` onwards are untouched and
+/// the method's `r3` is returned through the `bctr`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800B6520`.
+/// - Address: `0x800B6520`, extent `16` bytes (4 words), ending at the
+///   `bcctr 20,0` at `0x800B652C`; the next body starts at `0x800B6530`
+///   (a `stwu r1,-0xC0` body).
+/// - Table: `docs/UNTABLED_POINTER_TABLES.md` "Unreferenced entries" row 39
+///   (`gap:0x800B6514`, 2 entries, 296 bytes, entries `0x800B66F0` and
+///   `0x800B6790`); neither entry is this thunk.
+/// - Observed: `85830008 lwzu r12,0x8(r3)`; `818C0014 lwz r12,0x14(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. `4E800420` has `LK = 0`,
+///   so the word is a tail branch (`bctr`), not a return.
+///
+/// # Arguments
+/// * `this` - object holding the sub-object pointer at `+0x08`.
+/// * `arg` - forwarded unchanged in `r4`.
+///
+/// # Returns
+/// The virtual method's `r3`.
+///
+/// # Safety
+/// `this + 0x08` must hold a live object with a readable vtable whose `+0x14`
+/// slot is a valid function accepting `(this + 0x08, arg, ...)`.
+///
+/// # Confidence
+/// high - the `lwzu` write-back, the slot offset and the `LK` bit are literal;
+/// the receiver's identity and the method's remaining arguments are unknown.
+pub unsafe fn fn_800b6520(this: usize, arg: u32) -> u32 {
+    let object = this.wrapping_add(8);
+    let holder = read_u32(object) as usize;
+    let method = read_u32(holder + 0x14) as usize;
+    platform::call2(method, object as u32, arg)
+}
+
+/// Resets the lift record to its rest state: `0.0` floor, `1.0` height, the
+/// `0x2000` limit word and state byte `1`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800BFF90`; no data word holds
+///   the address and no branch targets it, so it is an unreferenced `.text`
+///   leaf.
+/// - Address: `0x800BFF90`, extent `36` bytes, ending at the `bclr 20,0` at
+///   `0x800BFFB0`. The set-3 entry `0x800BFF88` is the two zero words in front
+///   of it; the previous body ends at `0x800BFF84`.
+/// - Table: none - row 22 of `docs/UNTABLED_POINTER_TABLES.md`
+///   (`## Unreferenced entries`) starts in this padding and lists the entries
+///   `0x800C0010`, `0x800C01A0` and `0x800C0210`, all of which follow this
+///   leaf; the leaf itself is not a table word.
+/// - Observed: `lfs f1,-0x68B8(r2)` (`0.0f`) and `lfs f0,-0x68B4(r2)`
+///   (`1.0f`); `li r4,0x2000`, `li r0,1`; `stfs f1,0(r3)`, `stfs f0,4(r3)`,
+///   `sth r4,8(r3)`, `stb r0,0xA(r3)`; `bclr 20,0`.
+///
+/// # Arguments
+/// * `this` - lift record: `+0x00` float floor, `+0x04` float height, `+0x08`
+///   `u16` limit, `+0x0A` state byte.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be writable through `+0x0A`.
+///
+/// # Confidence
+/// high - both constant loads, all four stores and the return are literal; the
+/// record layout and the state-byte role come from the siblings at
+/// `0x800BFFC0` (state `3`/`0` from a float test) and `0x800BFFF0` (state `2`,
+/// `+0x00` = `1.0f`) and from the `W100` field names in `src/game/stage.rs`.
+pub unsafe fn fn_800bff90(this: usize) {
+    let rest = crate::platform::read_f32(crate::boot::entry::SDA2_BASE - 0x68B8);
+    let height = crate::platform::read_f32(crate::boot::entry::SDA2_BASE - 0x68B4);
+    crate::platform::write_f32(this, rest);
+    crate::platform::write_f32(this + 4, height);
+    crate::platform::write_u16(this + 8, 0x2000);
+    crate::platform::write_u8(this + 0x0A, 1);
+}

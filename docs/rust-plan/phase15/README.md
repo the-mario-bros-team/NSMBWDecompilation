@@ -56,6 +56,10 @@ understood.
   real bodies are the `stwu` starts `0x8029D340`, `0x8029DD40`, `0x8029E5B0`.
   Every body carries `# Original (untabled)` with address, measured extent and
   observed instructions; there are no ledger rows.
+- **Phase 1.3 closure:** the last documented untabled pointer-table bodies were
+  resolved on 2026-12-06 — 37 new leaves, every other doc address proved to be
+  padding, an interior instruction or an already-translated body; see
+  `closure.md`. Estimated including-untabled transcription is 22,000 / 22,709.
 - Later batches are appended here and to the `RUST_PLAN.md` progress table.
 
 The runtime lockstep gate cannot be built on this host (no MSVC linker/CMake),

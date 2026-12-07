@@ -4929,3 +4929,31 @@ pub unsafe fn fn_8007d930(this: u32, entry: u32, group: u32, mode: i32, slot: u3
         _ => {}
     }
 }
+
+/// Tail-branches to the layer reset with the layer object at `this + 0x3E0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for 0x80045F20.
+/// - Evidence: `work/dol/main.elf` at `0x80045F20..0x80045F28` (8 bytes).
+///   The listed word `0x80045F18` and the word at `0x80045F1C` are zero
+///   padding, so the body starts at `0x80045F20`.
+/// - observed: `addi r3,r3,0x3E0` immediately followed by `b 0x8007F900`; the
+///   sibling thunk at `0x80045F30` adds the same offset and branches to
+///   `0x8007FDA0`. No `bl` in `main.dol` targets either thunk.
+///
+/// # Arguments
+/// - `this`: owner whose layer object at `+0x3E0` is reset.
+///
+/// # Returns
+/// The value `0x8007F900` returns, passed through as a tail branch does.
+///
+/// # Safety
+/// `this` must be live and `this + 0x3E0` must be the layer object the reset
+/// expects.
+///
+/// # Confidence
+/// high - both instructions are literal and the argument is the only register
+/// the branch does not touch.
+pub unsafe fn fn_80045f20(this: usize) -> u32 {
+    platform::call1(0x8007_f900, this.wrapping_add(0x3e0) as u32)
+}

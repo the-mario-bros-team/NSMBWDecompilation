@@ -6,6 +6,12 @@ re-frozen at wave 250 after wave 249 lane D finished the machine-state revisit.
 Regenerate the underlying counts with the commands at the end of this file; do
 not hand-edit the figures in other docs without changing this one first.
 
+> **Update 2026-12-06 (Phase 1.3 closure):** the documented untabled
+> pointer-table map is closed — 37 new leaf bodies, and every remaining doc
+> address is padding, an interior instruction or an already-translated body
+> (`docs/rust-plan/phase15/closure.md`). The tabled inventory is still
+> 20,250/20,252 and the estimated including-untabled total is
+> **22,000 / 22,709**.
 ## Headline
 
 | Quantity | Count |

@@ -3777,3 +3777,163 @@ pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
     platform::call0(0x801A_9BA0);
 }
 
+
+/// Stores `value` at `+0x58` of the text-layout record.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018BD90`.
+/// - Address: `0x8018BD90`, extent `8` bytes (2 words), ending at the
+///   `bclr 20,0` at `0x8018BD94`; the two preceding words
+///   `0x8018BD88`/`0x8018BD8C` are zero (after the `+0x54` getter
+///   `fn_8018bd80`) and the two following words `0x8018BD98`/`0x8018BD9C` are
+///   zero before the `+0x58` getter `0x8018BDA0`.
+/// - Table: none - no data word and no `b`/`bl` in `main.elf` names
+///   `0x8018BD90`; it sits in the gap `0x8018BD88` of
+///   `docs/UNTABLED_POINTER_TABLES.md` (row 28), whose prologue entries are
+///   `0x8018BDE0`/`0x8018BFE0`/`0x8018C1E0`.
+/// - Observed: `9083_0058 stw r4,0x58(r3)` then `bclr 20,0` - one store, no
+///   load, no call.
+///
+/// # Arguments
+/// * `record` - text-layout record (`r3`); `+0x58` must be writable.
+/// * `value` - stored word (`r4`); it is the same `+0x58` slot that
+///   [`crate::ui::lyt::fn_8018bb40`] zeroes when it seeds `+0x4C..+0x5C` and
+///   that the still-untranslated getter `0x8018BDA0` returns.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `record + 0x58` must be writable guest memory.
+///
+/// # Confidence
+/// high - one store at an explicit offset plus one return.
+pub unsafe fn fn_8018bd90(record: usize, value: u32) {
+    crate::platform::write_u32(record + 0x58, value);
+}
+
+/// Installs a caller-supplied buffer and size as the wide-character `printf`
+/// scratch pair and returns the previous buffer pointer.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8018FD10`.
+/// - Address: `0x8018FD10`, extent `28` bytes (7 words), ending at the
+///   `bclr 20,0` at `0x8018FD28`; the preceding word `0x8018FD0C` is a `bclr`
+///   and the following word `0x8018FD2C` is zero.
+/// - Table: none - no data word and no `b`/`bl` in `main.elf` names
+///   `0x8018FD10`; it is the first of the three-function cluster
+///   `0x8018FD10`/`0x8018FD30`/`0x8018FD50` in the gap `0x8018FD10` of
+///   `docs/UNTABLED_POINTER_TABLES.md` (row 265), whose only prologue entry is
+///   `0x8018FD90`.
+/// - Observed: `3C608038 lis r6,0x8038` + `8066_8068 lwz r3,-0x7F98(r6)`
+///   (`0x80378068`, the stored buffer word) is read into `r3` **after**
+///   `7C60_1B78 mr r0,r3`, so the incoming buffer survives in `r0`;
+///   `3CA08033 lis r5,0x8033` + `9085_C93C stw r4,-0x36C4(r5)` stores the
+///   incoming size at `0x8032C93C`; `9006_8068 stw r0,-0x7F98(r6)` then
+///   stores the incoming buffer at `0x80378068`; `bclr 20,0`.
+///
+/// # Arguments
+/// * `buffer` - guest pointer stored at `0x80378068` (`r3`).
+/// * `size` - word stored at `0x8032C93C` (`r4`); the shipped value is `0x100`.
+///
+/// # Returns
+/// The buffer word that was in `0x80378068` before the call.
+///
+/// # Safety
+/// No incoming pointer is dereferenced; the two guest globals
+/// `0x80378068`/`0x8032C93C` must be writable. A returned non-null pointer is
+/// owned by whoever installed it, not by this function.
+///
+/// # Confidence
+/// high - both stores, both `lis`/negative-offset global addresses and the
+/// returned old word are literal; the "wide scratch" role is inferred from the
+/// consumers (`fn_8018f870` reads `0x80378068` and takes its size from
+/// `0x8032C93C`, the char twin `fn_8018ceb0` reads `0x80378060` and
+/// `0x8032C938`).
+pub unsafe fn fn_8018fd10(buffer: u32, size: u32) -> u32 {
+    let previous = crate::platform::read_u32(0x8037_8068);
+    crate::platform::write_u32(0x8032_C93C, size);
+    crate::platform::write_u32(0x8037_8068, buffer);
+    previous
+}
+
+/// Stores the low byte of `value` at `+0x964` of the sound system.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80196E90`.
+/// - Address: `0x80196E90`, extent `8` bytes (2 words), ending at the
+///   `bclr 20,0` at `0x80196E94`; the three preceding words
+///   `0x80196E84..0x80196E8C` are zero and the two following words
+///   `0x80196E98`/`0x80196E9C` are zero before the empty leaf `fn_80196ea0`.
+/// - Table: none - no data word and no `b`/`bl` in `main.elf` names
+///   `0x80196E90`; it sits in the gap `0x80196E84` of
+///   `docs/UNTABLED_POINTER_TABLES.md` (row 266) whose prologue entry is
+///   `0x80196EB0`.
+/// - Observed: `9883_0964 stb r4,0x964(r3)` then `bclr 20,0` - a single
+///   byte store, no load, no call, `r3` is only used as the base.
+///
+/// # Arguments
+/// * `manager` - sound system object (`r3`); `+0x964` must be writable.
+/// * `value` - stored as a byte, only the low 8 bits are used (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `manager + 0x964` must be writable guest memory.
+///
+/// # Confidence
+/// high for the body (one store, one return). medium for the role: the object
+/// is identified as the sound system by `src/audio/ax.rs::fn_8019b220`, which
+/// reads the same `+0x964` byte and, when it is set, zeroes the first pan
+/// field of a stream record.
+pub unsafe fn fn_80196e90(manager: usize, value: u32) {
+    crate::platform::write_u8(manager + 0x964, value as u8);
+}
+
+/// Computes a sign mask from `value` without a branch and returns it in bit 31.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8019BA00`.
+/// - Address: `0x8019BA00`, extent `28` bytes (7 words), ending at the
+///   `bclr 20,0` at `0x8019BA18`; the two preceding words
+///   `0x8019B9F8`/`0x8019B9FC` are zero (after the `li r3,1; blr` leaf at
+///   `0x8019B9F0`) and the following word `0x8019BA1C` is zero before
+///   `fn_8019ba20`.
+/// - Table: none - no data word names `0x8019BA00`; the only reference is the
+///   `b 0x8019BA00` tail call at `0x8006A758` (inside the body at
+///   `0x8006A750`, which loads `[0x8042AE28]` = `r13-0x51D8` into `r3` and the
+///   caller's `r3` into `r4`). It sits in the gap `0x8019B9F8` of
+///   `docs/UNTABLED_POINTER_TABLES.md` (row 268) whose prologue entry is
+///   `0x8019BA20`.
+/// - Observed: `2004_001D subfic r0,r4,29`; `3860_001D li r3,29`;
+///   `7C63_2338 orc r3,r3,r4`; `5400_F87E rlwinm r0,r0,31,1,31` (`x >> 1`);
+///   `7C00_1850 subf r0,r0,r3`; `5403_0FFE rlwinm r3,r0,1,31,31` (bit 30 of
+///   `r0` moved to bit 31); `bclr 20,0`. Incoming `r3` is overwritten by
+///   `li r3,29` before any read.
+/// - Decoder note: the three `29` constants cancel. Sampled over the low
+///   65,536 inputs and 200,000 random words, the result is exactly
+///   `0x8000_0000` when `value < 0x8000_0000` and `0` when
+///   `value >= 0x8000_0000` - the *inverse* sign bit of `value`, placed at
+///   bit 31.
+///
+/// # Arguments
+/// * `value` - the tested word (`r4`); `r3` is not part of the signature
+///   because the body overwrites it before any read.
+///
+/// # Returns
+/// `0x8000_0000` when `value` is non-negative read as `i32`, otherwise `0`.
+///
+/// # Safety
+/// None - the body reads no memory and calls nothing.
+///
+/// # Confidence
+/// high for the bit-exact body (all six instructions are literal); medium for
+/// the purpose, which is inferred from the sole caller's argument order.
+pub unsafe fn fn_8019ba00(value: u32) -> u32 {
+    let difference = 29u32.wrapping_sub(value); // subfic r0,r4,29
+    let combined = 29u32 | !value; // li r3,29 ; orc r3,r3,r4
+    let halved = difference >> 1; // rlwinm r0,r0,31,1,31
+    let gathered = combined.wrapping_sub(halved); // subf r0,r0,r3
+    (gathered << 1) & 0x8000_0000 // rlwinm r3,r0,1,31,31
+}

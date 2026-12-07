@@ -6237,3 +6237,101 @@ pub unsafe fn fn_80015860(this: u32) {
     platform::write_u32(t + 0x20C, 0);
     platform::call1(0x8001_56B0, this);
 }
+
+/// Tail-dispatches through virtual slot `+0x28` of the object at `+0x7C`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80020FF0`.
+/// - Address: `0x80020FF0`, extent `20` bytes, ending at `bcctr 20,0` at
+///   `0x80021000`; three zero words follow and the next untabled body begins at
+///   `0x80021010`. The preceding word at `0x80020FEC` is `blr` (it closes the
+///   body that restores with `addi r1,r1,32` at `0x80020FE8`).
+/// - Table: none - `docs/UNTABLED_POINTER_TABLES.md` records no pointer word for
+///   this thunk (a full-image scan for the little-endian word `0x80020FF0`
+///   finds nothing); the thunk is the first 20 bytes of the call-site-only
+///   cluster `gap:0x80020ff0` (#33), whose listed member entry is `0x80021010`
+///   (216 bytes) after the padding.
+/// - Observed: `lwz r3,0x7c(r3)` loads a child object, `lwz r12,0x0(r3)` its
+///   vtable and `lwz r12,0x28(r12)` the method word; `mtspr ctr,r12` plus
+///   `bcctr` then tail-call `slot28(child)`. No frame is built and no register
+///   other than `r3`/`r12` is written, so `r4..r10` reach the method unchanged.
+///
+/// # Arguments
+/// * `this` - owner object holding the dispatch target at `+0x7C`.
+/// * `a`, `b`, `c` - the incoming `r4..r6`, forwarded to the method untouched.
+///
+/// # Returns
+/// Whatever the method in vtable slot `+0x28` leaves in `r3`.
+///
+/// # Safety
+/// `this + 0x7C` must hold a live object pointer, and that object's first word
+/// must be a vtable whose `+0x28` slot is a valid function pointer taking the
+/// child in `r3`.
+///
+/// # Confidence
+/// high - all five instructions are literal; only the arity of the forwarded
+/// `r4..r6` is a modelling choice, since the body itself never reads them.
+pub unsafe fn fn_80020ff0(this: usize, a: u32, b: u32, c: u32) -> u32 {
+    let child = read_u32(this + 0x7c) as usize;
+    let vtable = read_u32(child) as usize;
+    platform::call4(read_u32(vtable + 0x28) as usize, child as u32, a, b, c)
+}
+
+/// Per-frame motion tail shared by the coin actors: counts down two halfword
+/// timers and retires the actor when the first reaches zero.
+///
+/// The halfword at `+0x744` is decremented when non-zero. When the result is
+/// at least `0xB4` the body returns; when it is exactly `0` the actor is handed
+/// to the recursive shutdown marker `0x80162510` by a tail branch. Otherwise
+/// the halfword at `+0x746` is decremented, or reloaded with `4` while bit 0 of
+/// the halfword at `+0x748` is toggled.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for 0x80027D70.
+/// - Evidence: `work/dol/main.elf` at `0x80027D70..0x80027DCC` (92 bytes).
+///   The listed word `0x80027D6C` is zero padding, so the body starts at
+///   `0x80027D70`.
+/// - observed: `lhz r4,0x744(r3)` / `cmpwi cr0,r4,0` / `bc 12,2` around the
+///   `addi r0,r4,-1` / `sth r0,0x744(r3)` pair; `cmplwi cr0,r0,0xB4` followed
+///   by `bclr 4,0` (return at or above `0xB4`); `cmpwi cr0,r0,0` /
+///   `bc 4,2` then the tail `b 0x80162510`; the `lhz r4,0x746(r3)` decrement
+///   with `blr`; and the `li r4,4` / `sth r4,0x746(r3)` / `xori r0,r0,1` /
+///   `sth r0,0x748(r3)` reload arm.
+///
+/// # Arguments
+/// - `this`: actor base.
+///
+/// # Side effects
+/// Updates the halfwords at `+0x744`, `+0x746` and `+0x748`; may hand the actor
+/// to `0x80162510`.
+///
+/// # Safety
+/// `this` must be live through `+0x748`. The tail call requires an actor whose
+/// `+0x0B`/`+0x0A`/`+0x60` fields are readable, as `0x80162510` expects.
+///
+/// # Confidence
+/// high - the two counters, the `0xB4` bound, the toggle and the tail branch
+/// are literal.
+pub unsafe fn fn_80027d70(this: usize) {
+    let mut timer = platform::read_u16(this + 0x744);
+    if timer != 0 {
+        timer = timer.wrapping_sub(1);
+        platform::write_u16(this + 0x744, timer);
+    }
+    let timer = platform::read_u16(this + 0x744);
+    if timer >= 0xb4 {
+        return;
+    }
+    if timer == 0 {
+        platform::call1(0x8016_2510, this as u32);
+        return;
+    }
+    let reload = platform::read_u16(this + 0x746);
+    if reload != 0 {
+        platform::write_u16(this + 0x746, reload.wrapping_sub(1));
+        return;
+    }
+    let toggle = platform::read_u16(this + 0x748);
+    platform::write_u16(this + 0x746, 4);
+    platform::write_u16(this + 0x748, toggle ^ 1);
+}

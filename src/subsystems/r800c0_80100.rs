@@ -12878,3 +12878,315 @@ pub unsafe fn fn_800fb9e0(is_secret: u32, is_super_guide: u32, world: u32, level
 
     platform::call0(0x8010_27C0);
 }
+
+/// Copies the source's two-float point pair into the line object's `+0x40` and
+/// `+0x44` fields.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800C12D0`; no data word holds
+///   the address and no branch targets it.
+/// - Address: `0x800C12D0`, extent `20` bytes, ending at the `bclr 20,0` at
+///   `0x800C12E0`. The set-3 entry `0x800C12C4` is the three zero words in
+///   front of it; the sibling leaf `0x800C12B0` copies the pair the other way
+///   (`+0x40`/`+0x44` of `r4` into `0`/`4` of `r3`).
+/// - Table: none - row 163 of `docs/UNTABLED_POINTER_TABLES.md`
+///   (`## Unreferenced entries`) starts in this padding and lists the entry
+///   `0x800C12F0`, which follows after this leaf.
+/// - Observed: `lfs f1,0(r4)`, `lfs f0,4(r4)`; `stfs f1,0x40(r3)`,
+///   `stfs f0,0x44(r3)`; `bclr 20,0`.
+///
+/// # Arguments
+/// * `this` - line object (`r3`), writable at `+0x40..+0x47`.
+/// * `source` - two-float pair (`r4`), readable through `+0x07`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `source` must be readable for eight bytes and `this` writable at
+/// `+0x40..+0x47`.
+///
+/// # Confidence
+/// high - the two loads, two stores and the return are literal; `+0x40`/`+0x44`
+/// are the point pair of this line object per `fn_800c1580` and `fn_800c12f0`.
+pub unsafe fn fn_800c12d0(this: usize, source: usize) {
+    let x = crate::platform::read_f32(source);
+    let y = crate::platform::read_f32(source + 4);
+    crate::platform::write_f32(this + 0x40, x);
+    crate::platform::write_f32(this + 0x44, y);
+}
+
+/// Returns the 16-bit heading at `+0x64` shifted by `0x4000` (a quarter turn),
+/// the direction taken from the `+0x68` flag, wrapped to 16 bits.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800C1530`; no data word holds
+///   the address and no branch targets it.
+/// - Address: `0x800C1530`, extent `36` bytes, ending at the `bclr 20,0` at
+///   `0x800C1550`, with the earlier conditional return `bclr 12,2` (`beqlr`) at
+///   `0x800C1544`. The set-3 entry `0x800C1528` is the two zero words in front
+///   of it.
+/// - Table: none - row 164 of `docs/UNTABLED_POINTER_TABLES.md`
+///   (`## Unreferenced entries`) starts in this padding and lists the entry
+///   `0x800C1580` (staged as `fn_800c1580`), which follows after the
+///   untranslated leaf at `0x800C1560`.
+/// - Observed: `lbz r0,0x68(r3)`, `lhz r4,0x64(r3)`, `cmpi cr0,0,r0,0`;
+///   `addi r0,r4,0x4000` then `rlwinm r3,r0,0,16,31`; `bclr 12,2` returns that
+///   value when the flag is zero; otherwise `addi r0,r4,-0x4000`, the same
+///   `rlwinm`, and `bclr 20,0`.
+///
+/// # Arguments
+/// * `this` - line object (`r3`), readable at `+0x64` and `+0x68`.
+///
+/// # Returns
+/// `(+0x64 + 0x4000) & 0xFFFF` when the `+0x68` byte is zero, otherwise
+/// `(+0x64 - 0x4000) & 0xFFFF`.
+///
+/// # Safety
+/// `this` must be readable through `+0x69`.
+///
+/// # Confidence
+/// high - the branch, both addends and both masks are literal; that `+0x64` is
+/// a 16-bit heading and `0x4000` a quarter turn is inferred from the
+/// `0x800C1510`/`0x800C12F0` line-angle code in `src/stage/line_mng.rs`.
+pub unsafe fn fn_800c1530(this: usize) -> u32 {
+    let flag = crate::platform::read_u8(this + 0x68);
+    let base = crate::platform::read_u16(this + 0x64) as u32;
+    if flag == 0 {
+        return base.wrapping_add(0x4000) & 0xFFFF;
+    }
+    base.wrapping_sub(0x4000) & 0xFFFF
+}
+
+/// Thunk of vtable slot `4`: tail-branches to the shared `0x800CB810` body.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800CB7E0`; reached only from
+///   the vtable word at `0x803177D4`.
+/// - Address: `0x800CB7E0`, extent `4` bytes, the single word `b 0x800CB810`
+///   (`0x48000030`); three zero words follow before the sibling thunk
+///   `0x800CB7F0` (and three more before `0x800CB800`). The set-3 entry
+///   `0x800CB7D8` is the two zero words in front of it.
+/// - Table: slot `4` of the seven-word method array at `0x803177C4` (word at
+///   `0x803177D4`), the vtable whose header is `0x803177BC` - the
+///   `W112_DAT_803177BC` overlay object of `fn_800cb490`, documented in
+///   `src/game/stage.rs`. Its sibling slots are `0x800CB7F0` (array
+///   `0x803177A0`, header `0x80317798`) and `0x800CB800` (array `0x8031777C`,
+///   header `0x80317774`); all three branch to the same body.
+///   `docs/UNTABLED_POINTER_TABLES.md` catalogues only the neighbouring
+///   `0x803177E8` run, so this slot is not in its tables.
+/// - Observed: the whole body is `b 0x800CB810`; no argument register is
+///   touched, so `r3` is forwarded unchanged.
+///
+/// # Arguments
+/// * `this` - the overlay object (`r3`), forwarded unchanged.
+///
+/// # Returns
+/// The callee's `r3`; `0x800CB810` leaves the result of its last `0x802D2F20`
+/// call there.
+///
+/// # Safety
+/// `this` must be an object whose vtable header is `0x803177BC`, and the shared
+/// body must accept it.
+///
+/// # Confidence
+/// high - a single branch word; the slot word, the header constant and the
+/// three-thunk fan-in (`0x800CB7E0`, `0x800CB7F0`, `0x800CB800` all target
+/// `0x800CB810`) are literal.
+pub unsafe fn fn_800cb7e0(this: u32) -> u32 {
+    crate::platform::call1(0x800C_B810, this)
+}
+
+/// Reads the player-mode byte at `[0x8042A1C8] + 0x120E` and tail-branches to
+/// `0x800D0030` with it as the record index.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800D0010`; no data word holds
+///   the address and no `bl`/`b` in `main.dol` targets it, so it is an
+///   unreferenced `.text` leaf in this build.
+/// - Address: `0x800D0010`, extent `24` bytes, ending at the tail
+///   `b 0x800D0030` at `0x800D0024` (there is no `blr`: the body is a pure tail
+///   branch). The set-3 entry `0x800D0004` is the three zero words in front of
+///   it.
+/// - Table: none - row 168 of `docs/UNTABLED_POINTER_TABLES.md`
+///   (`## Unreferenced entries`) starts in this padding and lists the entry
+///   `0x800D02E0` (staged as `fn_800d02e0`); the callee `0x800D0030` follows
+///   the body after two zero words, and no table word names this leaf.
+/// - Observed: `lwz r7,-0x54B8(r13)` (`[0x8042A1C8]`, the player manager);
+///   `mr r0,r4`; `mr r6,r5`; `lbz r4,0x120E(r7)`; `mr r5,r0`;
+///   `b 0x800D0030`.
+///
+/// # Arguments
+/// * `this` - first word for the callee (`r3`).
+/// * `a` - caller's second word (`r4`), moved to `r5`.
+/// * `b` - caller's third word (`r5`), moved to `r6`.
+///
+/// # Returns
+/// Nothing; the callee `0x800D0030` is void in its staging body, so the `r3`
+/// left behind is not a result.
+///
+/// # Safety
+/// `[0x8042A1C8]` must hold the live player manager (the slot is documented in
+/// `src/bosses/boss_koopa_jr_demo.rs` and read the same way by `fn_80a78350`),
+/// and `this` must be acceptable to `0x800D0030`.
+///
+/// # Confidence
+/// high - every register move and the branch target are literal; the manager
+/// identity and the `0x120E` mode byte come from the callee's own use of
+/// `index * 944` and from its callers.
+pub unsafe fn fn_800d0010(this: u32, a: u32, b: u32) {
+    let manager = crate::platform::read_u32(0x8042_A1C8);
+    let mode = crate::platform::read_u8(manager as usize + 0x120E) as u32;
+    crate::platform::call4(0x800D_0030, this, mode, a, b);
+}
+
+/// Copies `source + 0x20..+0x6C0` into a 0x3FE0-byte stack buffer, stamps the
+/// save image's `+6` byte into the copy, and hands the buffer to the
+/// `0x800CF080` consumer.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800E0C20`.
+/// - Address: `0x800E0C20`, extent `252` bytes, ending at the `bclr 20,0` at
+///   `0x800E0D18`; the word at `0x800E0D1C` is zero and the next body starts at
+///   `0x800E0D20` with the same four-word dynamic-frame prologue.
+/// - Table: none - no data word and no `b`/`bl`/`bc` in `main.dol` names it. The
+///   gap row `0x800e0c1c` of `docs/UNTABLED_POINTER_TABLES.md` (unreferenced
+///   table, row 182) names only the later entry `0x800E1690` (432 B). Its one
+///   caller is `0x8063D3B0` in a REL overlay (`src/menus/point_result_multi.rs`).
+/// - Observed: dynamic frame, not `stwu` - `rlwinm r11,r1,0,27,31` /
+///   `mr r12,r1` / `subfic r11,r11,-16352` / `stwux r1,r1,r11`, i.e. 0x3FE0
+///   bytes; `lr` is saved at `+0x04(r12)`, `r31` at `-0x04(r12)` and `r30` at
+///   `-0x08(r12)`; `r30 = r3`, then `0x800CFBB0(r3)` puts the save-image base
+///   `0x8035DCC0` in `r31`.
+/// - Observed: the copy is one contiguous `source + 0x20 .. + 0x6C0` block
+///   (0x6A0 bytes) laid down at `r1 + 0x20`: an 8-byte head at `+0x20..+0x28`
+///   (`stw`/`sth`/`stb`/`stb`), two 105-iteration `bdnz` loops of `lwzu`/`stwu`
+///   8-byte moves covering `+0x28..+0x370` and `+0x370..+0x6B8`, then
+///   `lhz`/`lhz`/`lwz` at `+0x6B8`/`+0x6BA`/`+0x6BC`.
+/// - Observed: `lbz r0,0x6(r31)` overwrites byte `+0x26` of the stack copy,
+///   then `0x800CF080(*(r13-0x56C8), r1+0x20)` runs; its result is stored with
+///   `stb r3,0x0(r30)` and returned zero-extended (`rlwinm r3,r3,0,24,31`).
+///
+/// # Arguments
+/// * `source` - the object (`r3`); copied from `+0x20` through `+0x6C0` and
+///   stamped at `+0x00`.
+///
+/// # Returns
+/// The consumer's byte, zero-extended (`result & 0xFF`). The only known caller
+/// (`0x8063D3B0`) discards it.
+///
+/// # Safety
+/// `source` must be readable `+0x20..+0x6C0` and writable at `+0x00`;
+/// `0x80429FB8` (`r13-0x56C8`) must hold the live owner word; `0x800CFBB0`
+/// must return a readable save image (its `+6` byte), and `0x800CF080` must
+/// accept 0x6A0 marshalled bytes at the buffer.
+///
+/// # Confidence
+/// high - the frame arithmetic, both loop counts, the byte patch, the calls and
+/// the zero-extended return are literal; only the record's field names are
+/// unknown.
+pub unsafe fn fn_800e0c20(source: usize) -> u32 {
+    // observed: 0x3FE0-byte dynamic frame; the marshal fills its first 0x6A0
+    // bytes (the trailing 0x3940 bytes stay uninitialised in the original).
+    let buffer = crate::platform::GuestLocal::new([0u8; 0x3FE0]);
+    core::ptr::copy_nonoverlapping(
+        (source + 0x20) as *const u8,
+        buffer.as_mut_ptr(),
+        0x6A0,
+    );
+    // observed: `bl 0x800CFBB0` with `r3` still the incoming object; the callee
+    // ignores it and returns the save-image base `0x8035DCC0`.
+    let image = platform::call1(0x800C_FBB0, source as u32) as usize;
+    platform::write_u8(
+        buffer.as_mut_ptr() as usize + 6,
+        platform::read_u8(image + 6),
+    );
+    let result = platform::call2(
+        0x800C_F080,
+        platform::read_u32(0x8042_9FB8),
+        buffer.as_mut_ptr() as u32,
+    );
+    let byte = (result & 0xFF) as u8;
+    platform::write_u8(source, byte);
+    byte as u32
+}
+
+/// Initialises an embedded 0x18-byte sub-object: four `0.0` floats, the byte at
+/// `+0x10` set to `1`, and `+0x14` cleared.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800E8130`.
+/// - Address: `0x800E8130`, extent `40` bytes, ending at the `bclr 20,0` at
+///   `0x800E8154`; the word at `0x800E812C` is the zero alignment word and the
+///   word at `0x800E8158` is zero, after which `0x800E8160` starts its
+///   `stwu r1,-0x10(r1)` body.
+/// - Table: none - the gap row `0x800e812c` of
+///   `docs/UNTABLED_POINTER_TABLES.md` (unreferenced table, row 6) counts four
+///   prologue entries from `0x800E8160` on (1900 B); this prologue-less leaf is
+///   not counted and no data word names it. It is reached only by `bl` from REL
+///   overlays - the `0x800E8130(object + off)` constructor calls staged in
+///   `src/bosses/bomb_jr_c.rs`, `castle_lemmy_ball.rs`,
+///   `castle_lemmy_throw_ball.rs`, `iggy_castle.rs` and the `*_demo.rs` files.
+/// - Observed: `lfs f0,-0x6330(r2)` = `0.0` (SDA2 `0x8042CD50`); `li r4,0`;
+///   `li r0,1`; `stfs f0` to `+0x00`, `+0x04`, `+0x08`, `+0x0C`; `stw r4` to
+///   `+0x14`; `stb r0` to `+0x10`; return.
+///
+/// # Arguments
+/// * `this` - the sub-object (`r3`), at least `0x18` writable bytes.
+///
+/// # Returns
+/// Nothing; `r3` is left equal to `this`.
+///
+/// # Safety
+/// `this` must be writable `+0x00..+0x18`.
+///
+/// # Confidence
+/// high - all ten instructions are literal and the `r2-0x6330` slot holds
+/// `0.0`.
+pub unsafe fn fn_800e8130(this: usize) {
+    // observed: f0 = *(r2-0x6330) = 0.0f, stored four times.
+    platform::write_f32(this, 0.0);
+    platform::write_f32(this + 0x04, 0.0);
+    platform::write_f32(this + 0x08, 0.0);
+    platform::write_f32(this + 0x0C, 0.0);
+    // observed: `stw r4,0x14(r3)` before `stb r0,0x10(r3)`.
+    platform::write_u32(this + 0x14, 0);
+    platform::write_u8(this + 0x10, 1);
+}
+
+/// Stores two words at `+0x7D4`/`+0x7D8` and resets three `-1` sentinels.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800EE470`.
+/// - Address: `0x800EE470`, extent `28` bytes, ending at the `bclr 20,0` at
+///   `0x800EE488`; the preceding word `0x800EE46C` is the `bclr` that ends the
+///   previous body, and the word at `0x800EE48C` is zero, after which
+///   `0x800EE490` starts another body (`lwz r4,-0x54F4(r13)`).
+/// - Table: none - the gap row `0x800ee470` of
+///   `docs/UNTABLED_POINTER_TABLES.md` (unreferenced table, row 195) names only
+///   the prologue entry `0x800EE4D0` (320 B, staged as `fn_800ee4d0`). No data
+///   word and no `b`/`bl`/`bc` in `main.dol` names this leaf.
+/// - Observed: `li r0,-1`; `stw r4,0x7D4(r3)`; `stw r5,0x7D8(r3)`; `stw r0`
+///   to `+0xBEC`, `+0xBF0`, `+0xBE8` (that order); return.
+///
+/// # Arguments
+/// * `this` - object (`r3`).
+/// * `a` - stored at `+0x7D4` (incoming `r4`).
+/// * `b` - stored at `+0x7D8` (incoming `r5`).
+///
+/// # Returns
+/// Nothing; `r3` is left equal to `this`.
+///
+/// # Safety
+/// `this` must be writable through `+0xBF4`.
+///
+/// # Confidence
+/// high - the two argument stores, the `-1` constant and all three sentinel
+/// offsets are literal.
+pub unsafe fn fn_800ee470(this: usize, a: u32, b: u32) {
+    platform::write_u32(this + 0x7D4, a);
+    platform::write_u32(this + 0x7D8, b);
+    platform::write_u32(this + 0xBEC, u32::MAX);
+    platform::write_u32(this + 0xBF0, u32::MAX);
+    platform::write_u32(this + 0xBE8, u32::MAX);
+}

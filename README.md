@@ -27,7 +27,7 @@ Estimated time remaining: ~69–171 planned sessions (~1.2–5.7 months at 1–2
 Last updated: 2026-12-06 (refreshed every other active day)
 
 Key Milestones
-  Functions transcribed  [███████████████████░]  96.7%  (estimated 21,963 / 22,709 including untabled, 99.99% of tabled)
+  Functions transcribed  [███████████████████░]  96.9%  (estimated 22,000 / 22,709 including untabled, 99.99% of tabled)
   Phase 1.5 first pool   [████████████████████] 100.0%  (560 / 560 standard-prologue candidates transcribed)
   Phase 1.5 all lists    [████████████████████]  100.0%  (1,601 / 1,601 accounted for, 1,427 with their own Rust bodies)
   Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)

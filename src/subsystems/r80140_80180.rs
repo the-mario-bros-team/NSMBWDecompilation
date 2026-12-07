@@ -6962,3 +6962,45 @@ pub unsafe fn fn_8017fab0(this: u32, buf: u32, res_acc: u32) -> u32 {
 
 
 
+
+/// Returns the word at `this + 0x04`.
+///
+/// The two instructions are the getter that pairs with the tabled setter
+/// [`crate::resource::registry::fn_8016f830`] (`stw r4,0x4(r3)` at
+/// `0x8016F830`). They belong to the same 8-byte accessor cluster: `0x8016F830`
+/// stores `+0x04`, this body loads it, `0x8016F850` stores a byte at `+0x14`
+/// and `0x8016F860` loads it, then the first `stwu` body of the block starts
+/// at `0x8016F870`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8016F840`.
+/// - Address: `0x8016F840`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x8016F844`; two zero words follow at `0x8016F848` and the next start is
+///   `0x8016F850`.
+/// - Set: candidate `0x8016F838` of `work/p13/set6.txt`. The words at
+///   `0x8016F838`/`0x8016F83C` are the zero pad after the `bclr` at
+///   `0x8016F834`, so the body starts eight bytes after the candidate; the
+///   word at the candidate itself is `0x00000000`.
+/// - Table: none - `0x8016F840` is not a slot in any table listed in
+///   `docs/UNTABLED_POINTER_TABLES.md`, and no word of any `PT_LOAD` segment
+///   equals `0x8016F840` (scanned over the whole image), so it is reachable
+///   only through a runtime-built vtable or an untabled caller.
+/// - Observed: `lwz r3,0x4(r3)` then `bclr 20,0`; no prologue, no stack frame,
+///   no save/restore and no other instruction.
+///
+/// # Arguments
+/// * `this` - object whose `+0x04` word is read (`r3` in, `r3` out).
+///
+/// # Returns
+/// The word stored at `this + 0x04`.
+///
+/// # Safety
+/// `this + 0x04` must be a readable word. A null `this` is not tested, so the
+/// caller guarantees a live object; nothing is written.
+///
+/// # Confidence
+/// high - both instructions and the 8-byte extent are literal, and the setter
+/// at `0x8016F830` fixes the field offset.
+pub unsafe fn fn_8016f840(this: usize) -> u32 {
+    read_u32(this + 4)
+}

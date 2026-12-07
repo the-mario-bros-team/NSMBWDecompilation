@@ -7210,3 +7210,315 @@ pub unsafe fn fn_8025ab10(this: u32, task: u32, param: u32, info: u32) {
 /// high - the 4-byte body is exactly one `blr` and it follows padding or a
 /// terminator rather than a live instruction stream.
 pub unsafe fn fn_8021a5dc() {}
+
+/// Appends one text run with the appender's "newline" flag set.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022F1D0`.
+/// - Address: `0x8022F1D0`, extent `8` bytes, ending at the `b 0x8022FA70` at
+///   `0x8022F1D4`; the previous body ends at the `bclr 20,0` at `0x8022F1C8`
+///   with one zero word between, and two zero words separate this leaf from
+///   the next start `0x8022F1E0` (a companion `b 0x802E15DC` thunk).
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it; it is the prologue-less start inside the unreferenced gap
+///   `0x8022F1CC` of `docs/UNTABLED_POINTER_TABLES.md` (row 277 of the
+///   `## Unreferenced entries` table, whose prologue-verified entry is the
+///   translated `0x8022F1F0`).
+/// - Observed: `li r6,1` then an unconditional tail branch to `0x8022FA70`;
+///   `r3`/`r4`/`r5` are untouched, so the wrapper only supplies the fourth
+///   argument, `newline = 1`.
+///
+/// # Arguments
+/// * `object` - live `0x64`-byte text state object (`r3`).
+/// * `buffer` - first byte of the encoded run (`r4`).
+/// * `length` - bytes available (`r5`).
+///
+/// # Returns
+/// The rendered width in `f1`, as `0x8022FA70` leaves it.
+///
+/// # Safety
+/// `object` must have a valid font at `+0x60` and inner layout object at
+/// `+0x48`; `buffer` must be readable for `length` bytes.
+///
+/// # Confidence
+/// high - both instructions and the untouched argument registers are literal;
+/// the role names come from the translated callee `fn_8022fa70`.
+pub unsafe fn fn_8022f1d0(object: usize, buffer: u32, length: u32) -> f64 {
+    // observed 0x8022F1D4: tail `b 0x8022FA70` with `r6 = 1`.
+    #[cfg(feature = "guest-memory")]
+    {
+        platform::call_registers(0x8022_FA70, &[object as u32, buffer, length, 1], &[])
+            .expect("guest call failed")
+            .f1
+    }
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        let function: extern "C" fn(u32, u32, u32, u32) -> f64 =
+            core::mem::transmute(0x8022_FA70usize);
+        function(object as u32, buffer, length, 1)
+    }
+}
+
+/// Tail-jumps to the wide-character formatter `0x802E4390`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80231B80`.
+/// - Address: `0x80231B80`, extent `4` bytes, the single `b 0x802E4390` at
+///   `0x80231B80`; the preceding 8-byte leaf `0x80231B70` ends with
+///   `b 0x802323E0` at `0x80231B74`, two zero words follow, then the next
+///   start `0x80231B90` after three more zero words.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it; it is the prologue-less start inside the unreferenced gap
+///   `0x80231B78` of `docs/UNTABLED_POINTER_TABLES.md` (row 279, whose
+///   prologue-verified entry is the translated `0x80231B90`).
+/// - Observed: an unconditional tail branch only; `r3`..`r6` pass through
+///   unchanged and no prologue or stack slot is used.
+///
+/// # Arguments
+/// * `dst` - output buffer of `count` wide characters (`r3`).
+/// * `count` - capacity in wide characters (`r4`).
+/// * `fmt`, `args` - forwarded untouched to the format driver `0x802E3998`.
+///
+/// # Returns
+/// The driver's character count when it fit, otherwise `-1`.
+///
+/// # Safety
+/// `dst..dst+count` must be writable and `count > 0`; the forwarded arguments
+/// must satisfy `0x802E3998`.
+///
+/// # Confidence
+/// high - the single branch is literal and the callee is the translated
+/// `fn_802e4390`.
+pub unsafe fn fn_80231b80(dst: usize, count: u32, fmt: u32, args: u32) -> i32 {
+    platform::call4(0x802E_4390, dst as u32, count, fmt, args) as i32
+}
+
+/// Returns the first record allocated on script queue A.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80235F40`.
+/// - Address: `0x80235F40`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x80235F44`; the previous body ends at the `bclr 20,0` at `0x80235F30`
+///   with three zero words between, and two zero words separate it from the
+///   next start `0x80235F50`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it; it is the prologue-less start inside the unreferenced gap
+///   `0x80235F34` of `docs/UNTABLED_POINTER_TABLES.md` (row 280, whose
+///   prologue-verified entry is the translated `0x80235F50`).
+/// - Observed: `lwz r3,-0x49EC(r13)` then return; no argument is read. That
+///   is the same small-data slot the queue-A creators write when they allocate
+///   their first record.
+///
+/// # Returns
+/// The queue-A record pointer, or `0` before the queue is created.
+///
+/// # Safety
+/// Reads only the small-data slot; callers that dereference the result need a
+/// live queue-A record.
+///
+/// # Confidence
+/// high - the load and return are literal; the slot is named by the translated
+/// creator `fn_80235f50` and by `SCRIPT_RECORD_A` in `resource::bres`.
+pub unsafe fn fn_80235f40() -> u32 {
+    read_u32(0x8042_F680 - 0x49EC)
+}
+
+/// Stores the first word of a `0x1C`-byte script record.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80236080`.
+/// - Address: `0x80236080`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x80236084`; the previous body ends at the `bclr 20,0` at `0x80236074`
+///   with two zero words between, and two zero words separate this setter from
+///   the paired getter `0x80236090`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it; it is the prologue-less start inside the unreferenced gap
+///   `0x80236078` of `docs/UNTABLED_POINTER_TABLES.md` (row 281, whose
+///   prologue-verified entry is the translated `0x80236120`).
+/// - Observed: `stw r4,0(r3)`. The same gap holds the rest of the record
+///   accessor set: `0x80236090` (word at `+0x00`), `0x802360A0` (four bytes to
+///   `+0x10`), `0x802360D0` (word at `+0x00` from `[r4+0x10]`),
+///   `0x802360E0`/`0x802360F0` (`f32` at `+0x14`) and
+///   `0x80236100`/`0x80236110` (byte at `+0x18`).
+///
+/// # Arguments
+/// * `this` - writable `0x1C`-byte script record (`r3`).
+/// * `value` - word stored at `+0x00`, the record's kind/tag (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a writable record of that shape.
+///
+/// # Confidence
+/// high - a single store; the record layout is the one built by the
+/// translated creator `fn_80235fe0`/`fn_80235f50`.
+pub unsafe fn fn_80236080(this: usize, value: u32) {
+    write_u32(this, value);
+}
+
+/// Appends one prepared message record to the first script queue.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802367D0`.
+/// - Address: `0x802367D0`, extent `4` bytes, the single `b 0x80236420` at
+///   `0x802367D0`; the previous body ends at the `bclr 20,0` at `0x802367C4`
+///   with two zero words between, and three zero words separate it from
+///   `0x802367E0`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it; it is the prologue-less start inside the unreferenced gap
+///   `0x802367C8` of `docs/UNTABLED_POINTER_TABLES.md` (row 283, whose
+///   prologue-verified entry is the translated `0x802367E0`).
+/// - Observed: an unconditional tail branch to `0x80236420` with all six
+///   argument registers untouched; no prologue, no stack use, no return value.
+///
+/// # Arguments
+/// * `owner` - live queue-A owner (`r3`).
+/// * `tag`, `flag`, `direction` - record header words (`r4`..`r6`).
+/// * `data`, `len` - readable payload range (`r7`, `r8`).
+///
+/// # Returns
+/// Nothing; whatever `r3` the callee leaves is passed through.
+///
+/// # Safety
+/// As `fn_80236420`: `owner` must be a live queue and `data` readable for
+/// `len` bytes.
+///
+/// # Confidence
+/// high - the branch is literal and the callee is translated.
+pub unsafe fn fn_802367d0(
+    owner: usize,
+    tag: u32,
+    flag: u32,
+    direction: i32,
+    data: usize,
+    len: u32,
+) {
+    platform::call6(
+        0x8023_6420,
+        owner as u32,
+        tag,
+        flag,
+        direction as u32,
+        data as u32,
+        len,
+    );
+}
+
+/// Frees one block back to script heap A.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80236CC0`.
+/// - Address: `0x80236CC0`, extent `12` bytes, ending at the `b 0x801D4710` at
+///   `0x80236CC8`; the previous body ends at the `bclr 20,0` at `0x80236CB0`
+///   with three zero words between, and one zero word separates it from the
+///   queue-B record getter `0x80236CD0`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it; it is the prologue-less start inside the unreferenced gap
+///   `0x80236CB4` of `docs/UNTABLED_POINTER_TABLES.md` (row 285, whose
+///   prologue-verified entry is the translated `0x80236CE0`).
+/// - Observed: `mr r4,r3` keeps the incoming block in the second argument
+///   register, `lwz r3,-0x49F0(r13)` loads script heap A, then a tail
+///   `b 0x801D4710(heap, block)`.
+///
+/// # Arguments
+/// * `block` - block to return to the heap (`r3`, moved to `r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `block` must be a block allocated from script heap A and not already freed.
+///
+/// # Confidence
+/// high - the argument shuffle, the small-data heap slot and the tail branch
+/// are literal; the slot's role is the one `fn_80235f50`/`fn_80235fe0` give it
+/// (`SCRIPT_HEAP_A` in `resource::bres`).
+pub unsafe fn fn_80236cc0(block: u32) {
+    let heap = read_u32(0x8042_F680 - 0x49F0);
+    platform::call2(0x801D_4710, heap, block);
+}
+
+/// Stores the first word of a `0x1C`-byte queue-B script record.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80236E10`.
+/// - Address: `0x80236E10`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x80236E14`; the previous body ends at the `bclr 20,0` at `0x80236E04`
+///   with two zero words between, and two zero words separate this setter from
+///   the paired getter `0x80236E20`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it; it is the prologue-less start inside the unreferenced gap
+///   `0x80236E08` of `docs/UNTABLED_POINTER_TABLES.md` (row 286, whose
+///   prologue-verified entry is the translated `0x80236EB0`).
+/// - Observed: `stw r4,0(r3)`, the queue-B twin of `fn_80236080`. The same gap
+///   holds the matching accessor set: `0x80236E20` (word at `+0x00`),
+///   `0x80236E30` (four bytes to `+0x10`), `0x80236E60` (word at `+0x00`),
+///   `0x80236E70`/`0x80236E80` (`f32` at `+0x14`) and
+///   `0x80236E90`/`0x80236EA0` (byte at `+0x18`).
+///
+/// # Arguments
+/// * `this` - writable `0x1C`-byte script record (`r3`).
+/// * `value` - word stored at `+0x00` (`r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be a writable record of that shape.
+///
+/// # Confidence
+/// high - a single store, word for word the same as `fn_80236080`; the layout
+/// is the queue-B record built by `fn_80236d70`.
+pub unsafe fn fn_80236e10(this: usize, value: u32) {
+    write_u32(this, value);
+}
+
+/// Appends one prepared message record to the second script queue.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80237560`.
+/// - Address: `0x80237560`, extent `4` bytes, the single `b 0x802371B0` at
+///   `0x80237560`; the previous body ends at the `bclr 20,0` at `0x80237554`
+///   with two zero words between, and three zero words separate it from
+///   `0x80237570`.
+/// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
+///   targets it; it is the prologue-less start inside the unreferenced gap
+///   `0x80237558` of `docs/UNTABLED_POINTER_TABLES.md` (row 288, whose
+///   prologue-verified entry is the translated `0x80237570`).
+/// - Observed: an unconditional tail branch to `0x802371B0` with all six
+///   argument registers untouched; the queue-B twin of `fn_802367d0`.
+///
+/// # Arguments
+/// * `owner` - live queue-B owner (`r3`).
+/// * `tag`, `flag`, `direction` - record header words (`r4`..`r6`).
+/// * `data`, `len` - readable payload range (`r7`, `r8`).
+///
+/// # Returns
+/// Nothing; whatever `r3` the callee leaves is passed through.
+///
+/// # Safety
+/// As `fn_802371b0`: `owner` must be a live queue and `data` readable for
+/// `len` bytes.
+///
+/// # Confidence
+/// high - the branch is literal and the callee is translated.
+pub unsafe fn fn_80237560(
+    owner: usize,
+    tag: u32,
+    flag: u32,
+    direction: i32,
+    data: usize,
+    len: u32,
+) {
+    platform::call6(
+        0x8023_71B0,
+        owner as u32,
+        tag,
+        flag,
+        direction as u32,
+        data as u32,
+        len,
+    );
+}

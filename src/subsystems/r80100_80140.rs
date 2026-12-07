@@ -5508,3 +5508,70 @@ pub unsafe fn fn_8011e720(ap_this: u32, ap_other: u32) {
         platform::read_u8(ap_this as usize + 0xA1) | 0x02,
     );
 }
+
+/// Tail stub: sign-extends the low halfword of `r5` and branches into the
+/// cue publisher `0x8019A1F0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80105F30`. The ledger's
+///   nearest `main.dol` row is `game::worldmap::wm_effect_resource_missing` at
+///   `0x80105EE0`, whose body ends at the `bclr 20,0` at `0x80105F20`; per
+///   `docs/UNTABLED_MAIN_DOL.md` the tsv set and the in-range ledger rows are
+///   identical, so an absent ledger row means an absent tsv row too.
+/// - Extent: `0x80105F30..0x80105F38` (8 bytes, two words), ending at the tail
+///   branch `b 0x8019A1F0` at `0x80105F34`; two zero words follow at
+///   `0x80105F38`/`0x80105F3C` and the next body starts at `0x80105F40`
+///   ([`crate::boot::init_tables::fn_80105f40`]). No frame is built, so the
+///   branch keeps the caller's LR and every register it does not write.
+/// - Table: the data word at `0x80321BA0` is the only reference - a full-image
+///   scan finds no `b`/`bl`/`bc` to `0x80105F30` in `main.dol`, and the word pair
+///   `7CA50734 480942BC` occurs once in the image. The word is slot 10 of the
+///   14-word world-map cue-object method run whose slot 0 is the deleting
+///   destructor `0x80104050` (its doc names it "slot 0 of the 14-word run at
+///   `0x80321B78`"), i.e. `+0x28` from `0x80321B78` and `+0x40` from the
+///   `0x80321B60` word that
+///   [`crate::game::worldmap::fn_80103e40`] installs at `+0x00` of the effect
+///   pool. Slots 1..5 of the same run are the shared forwarders
+///   `0x802755D0`/`0x80275610`/`0x80275590`/`0x802755B0`/`0x80197570`
+///   documented in `audio::seq`/`audio::ax`; slot 12 is
+///   [`crate::audio::ax::fn_8019a490`] and slot 13 is its sibling
+///   [`crate::audio::ax::fn_8019a580`].
+/// - Observed: `7CA50734 extsh r5,r5`; `480942BC b 0x8019A1F0`
+///   (`0x80105F34 + 0x942BC`). The decoder note: the first word is opcode-31
+///   `XO=922` (`extsh`), not `extsb` (`XO=954`), so only the low halfword is
+///   copied and bit 15 is replicated into bits 16..31; `r3`, `r4`, `r6` and
+///   `r7..r10` reach `0x8019A1F0` unchanged.
+/// - Evidence: `work/p13b/set6.txt` (queue) and `tools/disasm-ppc.js` over
+///   `work/main.elf`.
+///
+/// # Role
+/// `// inferred:` the world-map cue object's "publish cue with a 16-bit value"
+/// method: it narrows the incoming value word and forwards the four arguments
+/// unchanged to the first-free-row cue publisher, which runs the kind-`1` tail
+/// `0x80272A10(object, 0, value)`. The sibling slots use the same four-argument
+/// shape (`0x8019A1F0`, `0x8019A580`), so the narrowing is the only thing this
+/// override adds.
+///
+/// # Arguments
+/// * `this` - cue group (`r3`), forwarded to the publisher.
+/// * `id` - cue id (`r4`), forwarded unchanged.
+/// * `param_3` - value word (`r5`); only its low halfword survives, sign
+///   extended to 32 bits.
+/// * `param_4` - value word (`r6`), forwarded unchanged.
+///
+/// # Returns
+/// Whatever `0x8019A1F0` returns in `r3`: the published row address, or `0`
+/// when the group is full or the attach stored nothing.
+///
+/// # Safety
+/// The `0x8019A1F0` contract applies: `this` must be a live cue group whose
+/// row array and `+0x04` sub-object are readable, the publisher's helpers must
+/// be callable, and `param_4` must be acceptable to `0x80197400`.
+///
+/// # Confidence
+/// high - both instructions, the branch target and the slot word are literal;
+/// only the method name and the 16-bit narrowing's purpose are inferred.
+pub unsafe fn fn_80105f30(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
+    let narrowed = (param_3 as u16 as i16 as i32) as u32;
+    platform::call4(0x8019_A1F0, this as u32, id, narrowed, param_4)
+}

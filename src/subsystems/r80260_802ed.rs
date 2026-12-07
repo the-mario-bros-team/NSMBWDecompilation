@@ -14061,3 +14061,291 @@ pub unsafe fn fn_8029e5b0(this: usize, record: usize, descriptor: usize) {
         entry = next(descriptor as u32, entry as u32) as usize;
     }
 }
+
+/// Builds a stream-view object over the reader's word at `+0x108`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026E000`.
+/// - Address: `0x8026E000`, extent `96` bytes, ending at the `bclr 20,0` at
+///   `0x8026E05C`; the next start is the eight-byte `li r3,0`/`bclr` stub at
+///   `0x8026E060` (slot 5 of the same vtable).
+/// - Table: slot `4` of the six-word method array at `0x8034EC98` (header
+///   `0x8034EC90`, the `SIBLING_READER_VTABLE` that `0x8026DD60` installs in
+///   `src/resource/archive.rs`); slot 3 is `0x8026E070` (`li r3,0x20` +
+///   `bclr`, the `0x20` this body bounds-checks `r5` against).
+///   `docs/UNTABLED_POINTER_TABLES.md` records the address as the
+///   call-site-only gap `gap:0x8026e000` (group 7, entry `0x8026E2B0`,
+///   1,676 B), so no pointer word names the body itself.
+/// - Observed: `lwz r0,0x108(r3)` + `cmpi 0` + `bne` return `0` when the
+///   reader's `+0x108` word is null; `cmpli r5,0x20` + `bge` return `0` when
+///   `r5` is at least `0x20`; `cmpi r4,0` + `mr r3,r4` + `beqlr` return a null
+///   destination unchanged. The success path loads `0x8035EC30` with
+///   `lis`/`addi` into `r5`, `li r8,0`, computes `r0 = r6 + word(reader+0x108)`
+///   with `add r0,r6,r0`, then stores: `0x8035EC30` at `+0`, a zero byte at
+///   `+4`, zero words at `+0xC`, `+0x10` and `+0x1C`, `r0` at `+0x14` and `r7`
+///   at `+0x18`, and returns `r4`. The neighbouring leaf `0x8026E080` clears
+///   exactly `+0x14`, `+0x18` and `+0x1C` again.
+///
+/// # Arguments
+/// * `reader` - sibling archive reader (`r3`); only its word at `+0x108` is
+///   read. That word is the one `0x8026DE90` clears before `0x802756E0`, and
+///   `0x8026DD60` clears when it constructs the reader.
+/// * `object` - destination record, at least `0x20` bytes (`r4`); may be null.
+/// * `index` - must be below the `0x20` that slot 3 returns (`r5`); not stored.
+/// * `offset` - added to the `+0x108` word and stored at `+0x14` (`r6`).
+/// * `value` - stored verbatim at `+0x18` (`r7`).
+///
+/// # Returns
+/// `object`, or `0` on a null `+0x108` word, an out-of-range `index`, or a null
+/// `object`.
+///
+/// # Safety
+/// `reader` must be readable at `+0x108` and `object` writable through
+/// `+0x1F`. `// unknown:` whether the `+0x108` word is the mount-stream block
+/// base or the current stream offset; the archive notes describe it as an
+/// offset word that the reader resets, while the DVD sibling keeps its block at
+/// `+0x108`.
+///
+/// # Confidence
+/// medium - guards, the `lis`/`addi` constant, all seven stores and the
+/// `r3 = r4` return are literal; only the meaning of the `+0x108` word and of
+/// `index` is inferred.
+pub unsafe fn fn_8026e000(
+    reader: usize,
+    object: usize,
+    index: u32,
+    offset: u32,
+    value: u32,
+) -> usize {
+    let stream = read_u32(reader + 0x108);
+    if stream == 0 {
+        return 0;
+    }
+    if index >= 0x20 {
+        return 0;
+    }
+    if object == 0 {
+        return object;
+    }
+    write_u32(object, 0x8035_EC30);
+    write_u8(object + 0x04, 0);
+    write_u32(object + 0x0C, 0);
+    write_u32(object + 0x10, 0);
+    write_u32(object + 0x14, offset.wrapping_add(stream));
+    write_u32(object + 0x18, value);
+    write_u32(object + 0x1C, 0);
+    object
+}
+
+/// Returns the direction routine selected by the node state byte.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8029EE40`.
+/// - Address: `0x8029EE40`, extent `124` bytes, ending at the `bclr 20,0` at
+///   `0x8029EEB8`; a zero word at `0x8029EEBC` precedes the next start
+///   `0x8029EEC0` (`fn_8029eec0`).
+/// - Table: slot `4` of the five-word method array at `0x8034F6E8` (header
+///   `0x8034F6E0`, installed by the constructor at `0x8029D2C0`). Slot 0 is
+///   the staged deleting destructor `fn_8029f420`,
+///   slot 1 is the state dispatcher `0x8029D300` (whose `+0x149` ladder
+///   tail-branches to the three bodies of call-site-only group 1 in
+///   `docs/UNTABLED_POINTER_TABLES.md`), slots 2/3 are `0x8029CE80` and
+///   `0x8029CEA0`. The doc has no run-inventory row for this array; the
+///   neighbouring `0x8034F708` row (5 words, 1 entry, 268 B) is the same
+///   family.
+/// - Observed: `lwz r3,0x24(r4)` then `lbz r0,0x14A(r3)`; a
+///   `cmpi`/`bc 12,2` ladder of 0..4 with a final `b 0x8029EEB0`, each arm a
+///   `lis r3,0x802A` + `addi` pair: 0 -> `-4416` = `0x8029EEC0`,
+///   1 -> `-4192` = `0x8029EFA0`, 2 -> `-4000` = `0x8029F060` (untranslated),
+///   3 -> `-3968` = `0x8029F080`, 4 -> `-3680` = `0x8029F1A0`, default ->
+///   `0x8029EEC0`. The doc's unreferenced group 13 (`gap:0x8029ee40`, 4
+///   entries) lists exactly four of those five targets.
+///
+/// # Arguments
+/// * `_this` - r3; never read, because the vtable slot receives the queried
+///   object in `r4`.
+/// * `object` - r4; its word at `+0x24` names the node whose byte `+0x14A` is
+///   the state.
+///
+/// # Returns
+/// The address of the direction routine for states 0..4; every other state
+/// returns `0x8029EEC0` (the two-triple tangent).
+///
+/// # Safety
+/// `object` must be readable at `+0x24` and the word there must name a node
+/// readable at `+0x14A`; the returned pointer must only be called with the
+/// `(out, owner, points)` triple its sibling bodies expect.
+///
+/// # Confidence
+/// high - the load, the byte read, five compares and five `lis`/`addi` targets
+/// are literal; only the "state" name is inferred from the sibling dispatcher.
+pub unsafe fn fn_8029ee40(_this: usize, object: usize) -> usize {
+    let node = read_u32(object + 0x24) as usize;
+    match read_u8(node + 0x14a) {
+        0 => 0x8029_EEC0,
+        1 => 0x8029_EFA0,
+        2 => 0x8029_F060,
+        3 => 0x8029_F080,
+        4 => 0x8029_F1A0,
+        _ => 0x8029_EEC0,
+    }
+}
+
+/// Returns the direction routine selected by the node state byte.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A1790`.
+/// - Address: `0x802A1790`, extent `152` bytes, ending at the `bclr 20,0` at
+///   `0x802A1824`; one zero word at `0x802A1828` precedes the next start
+///   `0x802A1830` (`fn_802a1830`). `set9.txt` listed the padding word
+///   `0x802A178C` in front of it.
+/// - Table: slot `4` of the five-word method array at `0x8034F708` (header
+///   `0x8034F700`, installed by the constructor at `0x8029F460`).
+///   `docs/UNTABLED_POINTER_TABLES.md` "Complete run inventory" row
+///   `0x8034f708` gives 5 words / 1 entry / 268 B; slot 0 `0x802A1860` is the
+///   array's deleting destructor and slot 1 is `0x8029F7E0`.
+/// - Observed: `lwz r3,0x24(r4)` + `lbz r0,0x14A(r3)` then the same ladder as
+///   [`fn_8029ee40`] with two extra arms: `cmpi 5` and `cmpi 7` both branch to
+///   the `addi 6192` arm (`0x802A1830`, the plain triple copy), `cmpi 6`
+///   branches to `-3680` (`0x8029F1A0`), and the default arm `b 0x802A181C`
+///   returns `0x8029EEC0`. States 0..3 return `0x8029EEC0`, `0x8029EFA0`,
+///   `0x8029F060` and `0x8029F080` from the `-4416`/`-4192`/`-4000`/`-3968`
+///   pairs.
+///
+/// # Arguments
+/// * `_this` - r3; never read.
+/// * `object` - r4; its word at `+0x24` names the node whose byte `+0x14A` is
+///   the state.
+///
+/// # Returns
+/// The address of the direction routine for state 0..7; other states return
+/// `0x8029EEC0`.
+///
+/// # Safety
+/// `object` must be readable at `+0x24` and the node readable at `+0x14A`.
+///
+/// # Confidence
+/// high - the seven compares and every `lis`/`addi` target are literal; the
+/// state name and the routines' roles come from the sibling bodies.
+pub unsafe fn fn_802a1790(_this: usize, object: usize) -> usize {
+    let node = read_u32(object + 0x24) as usize;
+    match read_u8(node + 0x14a) {
+        0 => 0x8029_EEC0,
+        1 => 0x8029_EFA0,
+        2 => 0x8029_F060,
+        3 => 0x8029_F080,
+        5 | 7 => 0x802A_1830,
+        6 => 0x8029_F1A0,
+        _ => 0x8029_EEC0,
+    }
+}
+
+/// Returns the direction routine selected by the node state byte.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A5AC0`.
+/// - Address: `0x802A5AC0`, extent `204` bytes, ending at the `bclr 20,0` at
+///   `0x802A5B88`; one zero word at `0x802A5B8C` precedes the next start
+///   `0x802A5B90` (`fn_802a5b90`). `set9.txt` listed the padding word
+///   `0x802A5ABC` in front of it.
+/// - Table: slot `4` of the five-word method array at `0x8034F770` (header
+///   `0x8034F768`, installed by `0x802A2DA0`).
+///   `docs/UNTABLED_POINTER_TABLES.md` tier-3 row and inventory row
+///   `0x8034f770` give 5 words / 2 entries / 2,272 B; slot 0 `0x802A6430` is
+///   the staged deleting destructor.
+/// - Observed: `lwz r3,0x24(r4)` + `lbz r0,0x14A(r3)` feeds the same ladder;
+///   states 0/1/2 return `0x8029EEC0`/`0x8029EFA0`/`0x8029F060`, state 3
+///   branches to `addi 23440` = `0x802A5B90`, states 5 and 7 to `addi 6192` =
+///   `0x802A1830`. State 6 enters a second ladder on `lbz r0,0x14E(r3)` with
+///   `rlwinm r0,r0,0,29,31` (`& 7`): 1 -> `addi 24368` = `0x802A5F30`,
+///   2 -> `addi 25088` = `0x802A6200`, default -> `addi 23728` = `0x802A5CB0`.
+///   The outer default `b 0x802A5B80` returns `0x8029EEC0`. All four of the
+///   `0x802A` targets are the doc's unreferenced group 14 entries for
+///   `gap:0x802a5abc` (`0x802A5B90`, `0x802A5CB0`, `0x802A5F30`, `0x802A6200`).
+///
+/// # Arguments
+/// * `_this` - r3; never read.
+/// * `object` - r4; its word at `+0x24` names the node; `+0x14A` is the state
+///   and `+0x14E` (masked with `7`) the sub-mode of state 6.
+///
+/// # Returns
+/// The address of the direction routine for state 0..7.
+///
+/// # Safety
+/// `object` must be readable at `+0x24`; the node must be readable at `+0x14A`
+/// and, for state 6, at `+0x14E`.
+///
+/// # Confidence
+/// high - every compare, mask and `lis`/`addi` target is literal; the state
+/// and sub-mode names are inferred.
+pub unsafe fn fn_802a5ac0(_this: usize, object: usize) -> usize {
+    let node = read_u32(object + 0x24) as usize;
+    match read_u8(node + 0x14a) {
+        0 => 0x8029_EEC0,
+        1 => 0x8029_EFA0,
+        2 => 0x8029_F060,
+        3 => 0x802A_5B90,
+        5 | 7 => 0x802A_1830,
+        6 => match read_u8(node + 0x14e) & 0x07 {
+            1 => 0x802A_5F30,
+            2 => 0x802A_6200,
+            _ => 0x802A_5CB0,
+        },
+        _ => 0x8029_EEC0,
+    }
+}
+
+/// Returns the direction routine selected by the node state byte.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802AAAE0`.
+/// - Address: `0x802AAAE0`, extent `204` bytes, ending at the `bclr 20,0` at
+///   `0x802AABA8`; one zero word at `0x802AABAC` precedes the next start
+///   `0x802AABB0` (`fn_802aabb0`). `set9.txt` listed the padding word
+///   `0x802AAADC` in front of it.
+/// - Table: slot `4` of the five-word method array at `0x8034F790` (header
+///   `0x8034F788`, installed by `0x802A6470`).
+///   `docs/UNTABLED_POINTER_TABLES.md` tier-3 row and inventory row
+///   `0x8034f790` give 5 words / 2 entries / 2,648 B; slot 0 `0x802AB450` is
+///   the staged deleting destructor.
+/// - Observed: the same `lwz r3,0x24(r4)` + `lbz r0,0x14A(r3)` ladder; states
+///   0/1/2 return `0x8029EEC0`/`0x8029EFA0`/`0x8029F060`, state 3 branches to
+///   `lis 0x802B` + `addi -21584` = `0x802AABB0`, states 5 and 7 to `0x802A1830`
+///   (`addi 6192`). State 6 re-reads `lbz r0,0x14E(r3)`, masks with
+///   `rlwinm 0,29,31` (`& 7`) and returns 1 -> `addi -20656` = `0x802AAF50`,
+///   2 -> `addi -19936` = `0x802AB220`, default -> `addi -21296` =
+///   `0x802AACD0`. The outer default `b 0x802AABA0` returns `0x8029EEC0`, and
+///   the four `0x802A`/`0x802B` targets are the doc's unreferenced group 15
+///   entries for `gap:0x802aaadc`.
+///
+/// # Arguments
+/// * `_this` - r3; never read.
+/// * `object` - r4; its word at `+0x24` names the node; `+0x14A` is the state
+///   and `+0x14E` (masked with `7`) the sub-mode of state 6.
+///
+/// # Returns
+/// The address of the direction routine for state 0..7.
+///
+/// # Safety
+/// `object` must be readable at `+0x24`; the node must be readable at `+0x14A`
+/// and, for state 6, at `+0x14E`.
+///
+/// # Confidence
+/// high - every compare, mask and `lis`/`addi` target is literal; the state
+/// and sub-mode names are inferred.
+pub unsafe fn fn_802aaae0(_this: usize, object: usize) -> usize {
+    let node = read_u32(object + 0x24) as usize;
+    match read_u8(node + 0x14a) {
+        0 => 0x8029_EEC0,
+        1 => 0x8029_EFA0,
+        2 => 0x8029_F060,
+        3 => 0x802A_ABB0,
+        5 | 7 => 0x802A_1830,
+        6 => match read_u8(node + 0x14e) & 0x07 {
+            1 => 0x802A_AF50,
+            2 => 0x802A_B220,
+            _ => 0x802A_ACD0,
+        },
+        _ => 0x8029_EEC0,
+    }
+}
