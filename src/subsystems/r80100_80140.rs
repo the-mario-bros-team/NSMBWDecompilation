@@ -9425,3 +9425,750 @@ pub unsafe fn fn_80124d00() -> u32 {
 pub unsafe fn fn_80121fa0() -> u32 {
     0
 }
+
+
+/// Returns the constant `3`.
+///
+/// One of a run of eight-byte `li r3,N; blr` accessors indexed by case value;
+/// the neighbours answer `4, 8, 9, 6, 7, 2, 2, 5, 10`.
+///
+/// # Original (untabled)
+/// - Address: `0x80100990`
+/// - Extent: `0x80100990..0x80100998` (8 bytes: `li r3,3`; `blr`).
+/// - Terminator: `blr` at `0x80100994`.
+/// - Data-word site: `0x8031D7CC`; the case table runs from at least
+///   `0x8031D7A0`, whose every slot up to `0x8031D7C8` shares `0x801009F0`,
+///   and `0x80100990` is the first distinct entry.
+/// - Observed: `38600003` / `4e800020`; preceded by `bcctr` at `0x8010098C`.
+///
+/// # Returns
+/// `3` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_80100990() -> u32 {
+    3
+}
+
+/// Returns the constant `121` (`0x79`): the "other / unknown" answer of the
+/// `kinopio_all_root` accessor table.
+///
+/// Eight of that table's slots point here and only one (`0x80100BF8`, `16`)
+/// differs, so this is the default arm. The variant at `0x80100C00` shows the
+/// same value used as an early-out: `if (r4 == 2) return 121;`.
+///
+/// # Original (untabled)
+/// - Address: `0x80100BF0`
+/// - Extent: `0x80100BF0..0x80100BF8` (8 bytes: `li r3,121`; `blr`).
+/// - Terminator: `blr` at `0x80100BF4`.
+/// - Data-word site: `0x8031D828` (plus `0x8031D834`, `38`, `48`, `4C`, `50`,
+///   `54`, `58`), immediately after the ASCII `"kinopio_all_root"`.
+/// - Observed: `38600079` / `4e800020`; `cmpi cr0,4,r4,2` + `li r3,121` +
+///   `bclr 4,2` at `0x80100C00`, `0x80100C2C`.
+///
+/// # Returns
+/// `121` in `r3`.
+///
+/// # Confidence
+/// high - body is literal; the "default case" role is read off the table.
+pub unsafe fn fn_80100bf0() -> u32 {
+    121
+}
+
+/// Returns `base + 36` (`0x24`), the first of a 44-slot run of `addi r3,r5,N`
+/// member accessors.
+///
+/// # Original (untabled)
+/// - Address: `0x801035A8`
+/// - Extent: `0x801035A8..0x801035B0` (8 bytes: `addi r3,r5,36`; `blr`).
+/// - Terminator: `blr` at `0x801035AC`.
+/// - Data-word site: `0x803217C4`, head of the accessor table that runs to
+///   `0x8032187C` (44 entries, `0x801035A8..0x80103718`).
+/// - Observed: `38650024` / `4e800020`; preceded by `bcctr` at `0x801035A4`.
+///
+/// # Arguments
+/// - `param_3`: the object; the base is read from `r5`, and `r3`/`r4` are
+///   never touched by the original.
+///
+/// # Returns
+/// `param_3 + 0x24` in `r3`.
+///
+/// # Confidence
+/// high - single `addi` from `r5`; `r5` is the only register read.
+pub unsafe fn fn_801035a8(_param_1: usize, _param_2: usize, param_3: usize) -> usize {
+    param_3 + 0x24
+}
+
+/// Returns `base + 728` (`0x2D8`).
+///
+/// # Original (untabled)
+/// - Address: `0x80103700`
+/// - Extent: `0x80103700..0x80103708` (8 bytes: `addi r3,r5,728`; `blr`).
+/// - Terminator: `blr` at `0x80103704`.
+/// - Data-word site: `0x80321870`, first of four consecutive slots
+///   (`70, 74, 78, 7C`) covering the four accessors below.
+/// - Observed: `386502d8` / `4e800020`; preceded by `blr` at `0x801036FC`.
+///
+/// # Arguments
+/// - `param_3`: the object; read from `r5`, `r3`/`r4` unused.
+///
+/// # Returns
+/// `param_3 + 0x2D8` in `r3`.
+///
+/// # Confidence
+/// high - single `addi` from `r5`.
+pub unsafe fn fn_80103700(_param_1: usize, _param_2: usize, param_3: usize) -> usize {
+    param_3 + 0x2D8
+}
+
+/// Returns `base + 744` (`0x2E8`).
+///
+/// # Original (untabled)
+/// - Address: `0x80103708`
+/// - Extent: `0x80103708..0x80103710` (8 bytes: `addi r3,r5,744`; `blr`).
+/// - Terminator: `blr` at `0x8010370C`.
+/// - Data-word site: `0x80321874`, second of the four slots.
+/// - Observed: `386502e8` / `4e800020`.
+///
+/// # Arguments
+/// - `param_3`: the object; read from `r5`, `r3`/`r4` unused.
+///
+/// # Returns
+/// `param_3 + 0x2E8` in `r3`.
+///
+/// # Confidence
+/// high - single `addi` from `r5`.
+pub unsafe fn fn_80103708(_param_1: usize, _param_2: usize, param_3: usize) -> usize {
+    param_3 + 0x2E8
+}
+
+/// Returns `base + 760` (`0x2F8`).
+///
+/// # Original (untabled)
+/// - Address: `0x80103710`
+/// - Extent: `0x80103710..0x80103718` (8 bytes: `addi r3,r5,760`; `blr`).
+/// - Terminator: `blr` at `0x80103714`.
+/// - Data-word site: `0x80321878`, third of the four slots.
+/// - Observed: `386502f8` / `4e800020`.
+///
+/// # Arguments
+/// - `param_3`: the object; read from `r5`, `r3`/`r4` unused.
+///
+/// # Returns
+/// `param_3 + 0x2F8` in `r3`.
+///
+/// # Confidence
+/// high - single `addi` from `r5`.
+pub unsafe fn fn_80103710(_param_1: usize, _param_2: usize, param_3: usize) -> usize {
+    param_3 + 0x2F8
+}
+
+/// Returns `base + 168` (`0xA8`), the last slot of the accessor table.
+///
+/// # Original (untabled)
+/// - Address: `0x80103718`
+/// - Extent: `0x80103718..0x80103720` (8 bytes: `addi r3,r5,168`; `blr`).
+/// - Terminator: `blr` at `0x8010371C`.
+/// - Data-word site: `0x8032187C`, fourth slot; the table is terminated by two
+///   zero words at `0x80321880`.
+/// - Observed: `386500a8` / `4e800020`; the next body starts at `0x80103720`
+///   (`addi r3,r13,-26128`).
+///
+/// # Arguments
+/// - `param_3`: the object; read from `r5`, `r3`/`r4` unused.
+///
+/// # Returns
+/// `param_3 + 0xA8` in `r3`.
+///
+/// # Confidence
+/// high - single `addi` from `r5`.
+pub unsafe fn fn_80103718(_param_1: usize, _param_2: usize, param_3: usize) -> usize {
+    param_3 + 0xA8
+}
+
+/// Returns the constant `1566` (`0x61E`), head of an eight-entry accessor run.
+///
+/// # Original (untabled)
+/// - Address: `0x801056E0`
+/// - Extent: `0x801056E0..0x801056E8` (8 bytes: `li r3,1566`; `blr`).
+/// - Terminator: `blr` at `0x801056E4`.
+/// - Data-word site: `0x803218F0`, head of the table running through
+///   `0x80105718` (`1566, 1567, 1568, 1593, 1602, 1604, 1569, 1590`).
+/// - Observed: `3860061e` / `4e800020`; preceded by `bcctr` at `0x801056DC`.
+///
+/// # Returns
+/// `1566` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_801056e0() -> u32 {
+    1566
+}
+
+/// Returns the constant `1605` (`0x645`), head of an eight-entry accessor run
+/// holding `1605..1614`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010591C`
+/// - Extent: `0x8010591C..0x80105924` (8 bytes: `li r3,1605`; `blr`).
+/// - Terminator: `blr` at `0x80105920`.
+/// - Data-word site: `0x80321A44`, in the case table at `0x80321A20`; the two
+///   slots before it (`0x80321A3C`, `0x80321A40`) share `0x80105A0C`.
+/// - Observed: `38600645` / `4e800020`; the preceding word `0x80105918` is
+///   `b 0x80105C10`, a shared case tail, so this body starts its own case.
+///
+/// # Returns
+/// `1605` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_8010591c() -> u32 {
+    1605
+}
+
+/// Returns the constant `9`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105AD0`
+/// - Extent: `0x80105AD0..0x80105AD8` (8 bytes: `li r3,9`; `blr`).
+/// - Terminator: `blr` at `0x80105AD4`.
+/// - Data-word site: `0x80321ACC` in the case table that starts at
+///   `0x80321A20`; the five slots `0x80321ACC..0x80321ADC` select
+///   `0x80105AD0, 0x80105AD8, 0x80105AE0, 0x80105AE8, 0x80105AF0`, and their
+///   bodies answer `9, 11, 12, 13, 5`.
+/// - Observed: `38600009` / `4e800020`; preceded by `bcctr` at `0x80105ACC`.
+///
+/// # Returns
+/// `9` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_80105ad0() -> u32 {
+    9
+}
+
+/// Returns the constant `1108` (`0x454`), head of an eight-entry run that
+/// steps by uneven amounts (`1108, 1130, 1150, 1168, 1196, 1215, 1236, 1248`).
+///
+/// # Original (untabled)
+/// - Address: `0x80105C68`
+/// - Extent: `0x80105C68..0x80105C70` (8 bytes: `li r3,1108`; `blr`).
+/// - Terminator: `blr` at `0x80105C6C`.
+/// - Data-word site: `0x80321B40`, head of the eight-slot table that follows
+///   `0x80105D68`; `0x80105CCC`'s table sits at `0x80321B20` and
+///   `0x80105D30`'s at `0x80321B00`.
+/// - Observed: `38600454` / `4e800020`; preceded by `bcctr` at `0x80105C64`.
+///
+/// # Returns
+/// `1108` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_80105c68() -> u32 {
+    1108
+}
+
+/// Returns the constant `1109` (`0x455`), the `+1` companion of
+/// [`fn_80105c68`].
+///
+/// # Original (untabled)
+/// - Address: `0x80105CCC`
+/// - Extent: `0x80105CCC..0x80105CD4` (8 bytes: `li r3,1109`; `blr`).
+/// - Terminator: `blr` at `0x80105CD0`.
+/// - Data-word site: `0x80321B20`, head of an eight-slot table
+///   (`1109, 1131, 1151, 1169, 1197, 1216, 1237, 1249`).
+/// - Observed: `38600455` / `4e800020`; each entry is exactly one more than the
+///   parallel slot of `0x80321B40`.
+///
+/// # Returns
+/// `1109` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_80105ccc() -> u32 {
+    1109
+}
+
+/// Returns the constant `1110` (`0x456`), the `+2` companion of
+/// [`fn_80105c68`].
+///
+/// # Original (untabled)
+/// - Address: `0x80105D30`
+/// - Extent: `0x80105D30..0x80105D38` (8 bytes: `li r3,1110`; `blr`).
+/// - Terminator: `blr` at `0x80105D34`.
+/// - Data-word site: `0x80321B00`, head of an eight-slot table
+///   (`1110, 1132, 1152, 1170, 1198, 1217, 1238, 1250`).
+/// - Observed: `38600456` / `4e800020`; the eight-byte stride of every entry
+///   matches the eight `li r3,N; blr` pairs that follow this one.
+///
+/// # Returns
+/// `1110` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_80105d30() -> u32 {
+    1110
+}
+
+/// Stores `f1` at `+4`, `f2` at `+8` and `f1` again at `+0xC`.
+///
+/// The `+0xC` store repeats `f1`, not `f2`; the sibling readers at
+/// `0x801072C0` (`lfs f1,4(r3)`) and `0x801072B0` (`lfs f1,8(r3)`) only read
+/// the first two fields back, so `+0xC` is a separate field that is given a
+/// copy of the first component.
+///
+/// # Original (untabled)
+/// - Address: `0x801072D0`
+/// - Extent: `0x801072D0..0x801072E0` (16 bytes: three `stfs` and `blr`).
+/// - Terminator: `blr` at `0x801072DC`.
+/// - Data-word site: `0x80321BF0`, head of `{ 801072D0, 801072C0, 801072B0,
+///   80107170 }`; the ASCII `"New SUPER MARIO"` starts at `0x80321C00`.
+/// - Observed: `d0230004` / `d0430008` / `d023000c` / `4e800020`, i.e.
+///   `stfs f1,4(r3)`, `stfs f2,8(r3)`, `stfs f1,12(r3)`. The two preceding
+///   words (`0x801072C8`, `0x801072CC`) are zero padding after the
+///   `lfs f1,4(r3); blr` body at `0x801072C0`, so this is a fresh entry, not
+///   an interior target.
+///
+/// # Arguments
+/// - `this`: object receiving the three floats; the original only reads `r3`.
+/// - `f1`: value for `+4` and `+0xC`.
+/// - `f2`: value for `+8`.
+///
+/// # Returns
+/// Nothing (`r3` is not reloaded, so the caller sees `r3` unchanged).
+///
+/// # Side effects
+/// Writes 12 bytes at `this + 4`.
+///
+/// # Confidence
+/// high - the three store offsets and their float registers are literal.
+pub unsafe fn fn_801072d0(this: usize, f1: f32, f2: f32) {
+    platform::write_f32(this + 4, f1);
+    platform::write_f32(this + 8, f2);
+    platform::write_f32(this + 0xC, f1);
+}
+
+/// Clears the word at `this + 0xB4` and returns `1`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B1E0`
+/// - Extent: `0x8010B1E0..0x8010B1F0` (16 bytes: `li r0,0`; `stw r0,0xB4(r3)`;
+///   `li r3,1`; `blr`).
+/// - Terminator: `blr` at `0x8010B1EC`.
+/// - Data-word site: `0x803222F8`, first word of the row `{ 8010B1E0,
+///   8006C540, 8006C570 }` in the table at `0x803222F0`.
+/// - Observed: `38000000` / `900300b4` / `38600001` / `4e800020`.
+///
+/// # Arguments
+/// - `this`: object whose `+0xB4` word is zeroed; the only register read.
+///
+/// # Returns
+/// `1` in `r3`; the sibling entries `0x8010B1F0` and `0x8010B240` also end with
+/// `li r3,1`.
+///
+/// # Side effects
+/// One word store at `this + 0xB4`.
+///
+/// # Confidence
+/// high - the store offset and the return constant are literal.
+pub unsafe fn fn_8010b1e0(this: usize) -> u32 {
+    platform::write_u32(this + 0xB4, 0);
+    1
+}
+
+/// Returns the constant `1` and touches nothing else.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B230`
+/// - Extent: `0x8010B230..0x8010B238` (8 bytes: `li r3,1`; `blr`).
+/// - Terminator: `blr` at `0x8010B234`.
+/// - Data-word site: `0x8032231C`, in the table at `0x803222F0` (row
+///   `{ 8010B230, 8006C610, 8006C650 }`).
+/// - Observed: `38600001` / `4e800020`; preceded by `bcctr` at `0x8010B22C`
+///   and followed by two zero words, then `0x8010B240` repeats the same body.
+///
+/// # Returns
+/// `1` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_8010b230() -> u32 {
+    1
+}
+
+/// Stores zero to `*word` and returns nothing.
+///
+/// Only `r4` is read; `r3` is untouched, so this is the "clear an out-param"
+/// member of the table at `0x803223A8`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B720`
+/// - Extent: `0x8010B720..0x8010B72C` (12 bytes: `li r0,0`; `stw r0,0(r4)`;
+///   `blr`).
+/// - Terminator: `blr` at `0x8010B728`.
+/// - Data-word site: `0x803223B0`, third word of the row at `0x803223A8`
+///   (`{ 8010B050, 8010B6C0, 8010B720 }`); three zero words follow.
+/// - Observed: `38000000` / `90040000` / `4e800020`; the zero-word at
+///   `0x8010B72C` pads before `0x8010B730`.
+///
+/// # Arguments
+/// - `param_2`: the destination word (`r4`), the only register read.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One word store at `param_2`.
+///
+/// # Confidence
+/// high - the base register of the store is `r4`, not `r3`.
+pub unsafe fn fn_8010b720(_param_1: usize, param_2: usize) {
+    platform::write_u32(param_2, 0);
+}
+
+/// Forwards to virtual slot `+0x14` of the sub-object at `this + 0x18`.
+///
+/// The `lwzu` loads the sub-object's vtable pointer and *also* advances `r3` to
+/// `this + 0x18`, so the callee receives the sub-object as its receiver.
+/// `r4..r10` are never touched and travel through to the callee; the `bcctr`
+/// makes this a tail call, so the callee's `r3` becomes this function's result.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B7A0`
+/// - Extent: `0x8010B7A0..0x8010B7B0` (16 bytes: `lwzu`; `lwz`; `mtspr ctr`;
+///   `bcctr`).
+/// - Terminator: `bcctr 20,0` at `0x8010B7AC`.
+/// - Data-word site: `0x80322354` and its mirror `0x80322384` (two copies of
+///   the same vtable, `0x30` bytes apart).
+/// - Observed: `85830018` / `818c0014` / `7d8903a6` / `4e800420`, i.e.
+///   `lwzu r12,0x18(r3)` then `lwz r12,0x14(r12)`; the sibling thunks at
+///   `0x8010B7B0` (`+0x1C`) and `0x8010B7C0` (`+0x20`) continue the sequence,
+///   and `0x8010B220` uses `+0x10` with the same shape.
+///
+/// # Arguments
+/// - `this`: object whose `+0x18` word is the sub-object vtable pointer; the
+///   sub-object itself is `this + 0x18`.
+///
+/// # Returns
+/// Whatever slot `+0x14` returns in `r3`.
+///
+/// # Safety
+/// `this + 0x18` must hold a live vtable word and slot `+0x14` must be
+/// callable with the sub-object as its only fixed argument.
+///
+/// # Confidence
+/// high - the offset, the slot and the `lwzu` receiver adjustment are literal.
+pub unsafe fn fn_8010b7a0(this: usize) {
+    let inner = this + 0x18;
+    let vtable = platform::read_u32(inner) as usize;
+    platform::call1(platform::read_u32(vtable + 0x14) as usize, inner as u32);
+}
+
+/// Forwards to virtual slot `+0x1C` of the sub-object at `this + 0x18`.
+///
+/// Same shape as [`fn_8010b7a0`] with the next but one slot.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B7B0`
+/// - Extent: `0x8010B7B0..0x8010B7C0` (16 bytes: `lwzu`; `lwz`; `mtspr ctr`;
+///   `bcctr`).
+/// - Terminator: `bcctr 20,0` at `0x8010B7BC`.
+/// - Data-word site: `0x8032235C` and its mirror `0x8032238C`.
+/// - Observed: `85830018` / `818c001c` / `7d8903a6` / `4e800420`.
+///
+/// # Arguments
+/// - `this`: object whose `+0x18` word is the sub-object vtable pointer.
+///
+/// # Returns
+/// Whatever slot `+0x1C` returns in `r3`.
+///
+/// # Safety
+/// Same requirements as [`fn_8010b7a0`].
+///
+/// # Confidence
+/// high - the slot offset is literal.
+pub unsafe fn fn_8010b7b0(this: usize) {
+    let inner = this + 0x18;
+    let vtable = platform::read_u32(inner) as usize;
+    platform::call1(platform::read_u32(vtable + 0x1C) as usize, inner as u32);
+}
+
+/// Forwards to virtual slot `+0x20` of the sub-object at `this + 0x18`.
+///
+/// Same shape as [`fn_8010b7a0`] with the slot after `+0x1C`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B7C0`
+/// - Extent: `0x8010B7C0..0x8010B7D0` (16 bytes: `lwzu`; `lwz`; `mtspr ctr`;
+///   `bcctr`).
+/// - Terminator: `bcctr 20,0` at `0x8010B7CC`.
+/// - Data-word site: `0x80322360` and its mirror `0x80322390`.
+/// - Observed: `85830018` / `818c0020` / `7d8903a6` / `4e800420`; the run
+///   continues at `0x8010B7D0` (`+0x24`) and `0x8010B7E0` (`+0x28`).
+///
+/// # Arguments
+/// - `this`: object whose `+0x18` word is the sub-object vtable pointer.
+///
+/// # Returns
+/// Whatever slot `+0x20` returns in `r3`.
+///
+/// # Safety
+/// Same requirements as [`fn_8010b7a0`].
+///
+/// # Confidence
+/// high - the slot offset is literal.
+pub unsafe fn fn_8010b7c0(this: usize) {
+    let inner = this + 0x18;
+    let vtable = platform::read_u32(inner) as usize;
+    platform::call1(platform::read_u32(vtable + 0x20) as usize, inner as u32);
+}
+
+/// Tail-dispatches vtable entry `+0x24` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B7D0`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010B7DC`.
+/// - Data-word site: `0x80322364`, slot 7 of the table at `0x80322348`; the
+///   duplicate table at `0x80322378` holds the same value at `0x80322394`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`, so the callee's receiver is the
+///   embedded member and the other argument registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010b7d0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B7E0`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010B7EC`.
+/// - Data-word site: `0x80322368`, slot 8 of the table at `0x80322348`; the
+///   duplicate table at `0x80322378` holds the same value at `0x80322398`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010b7e0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x2C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010B7F0`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010B7FC`.
+/// - Data-word site: `0x8032236C`, slot 9 of the table at `0x80322348`; the
+///   duplicate table at `0x80322378` holds the same value at `0x8032239C`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010b7f0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x18` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010D8B0`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010D8BC`.
+/// - Data-word site: `0x80322920`, slot 4 of the table at `0x80322910`; the
+///   duplicate table at `0x80322940` holds the same value at `0x80322950`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x18(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010d8b0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x14` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010E750`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010E75C`.
+/// - Data-word site: `0x8032291C`, slot 3 of the table at `0x80322910`; the
+///   duplicate table at `0x80322940` holds the same value at `0x8032294C`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010e750(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x1C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010E760`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010E76C`.
+/// - Data-word site: `0x80322924`, slot 5 of the table at `0x80322910`; the
+///   duplicate table at `0x80322940` holds the same value at `0x80322954`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x1C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010e760(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x1C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x20` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010E770`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010E77C`.
+/// - Data-word site: `0x80322928`, slot 6 of the table at `0x80322910`; the
+///   duplicate table at `0x80322940` holds the same value at `0x80322958`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010e770(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x24` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010E780`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010E78C`.
+/// - Data-word site: `0x8032292C`, slot 7 of the table at `0x80322910`; the
+///   duplicate table at `0x80322940` holds the same value at `0x8032295C`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010e780(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x2C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010E790`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8010E79C`.
+/// - Data-word site: `0x80322934`, slot 9 of the table at `0x80322910`; the
+///   duplicate table at `0x80322940` holds the same value at `0x80322964`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8010e790(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x0C` of `this` itself (vtable at `this + 0`).
+///
+/// # Original (untabled)
+/// - Address: `0x80122140`; extent 16 bytes; no `functions.tsv` row.
+/// - Terminator: `bcctr 20,0` at `0x8012214C`.
+/// - Data-word site: `0x80324128`, the first of the pair
+///   `0x80122140`/`0x80122150`; zero words sit at `0x80324120`/`0x80324124`.
+/// - Observed: `lwz r12,0x0(r3)` / `lwz r12,0x0C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; unlike the `+0x18` thunks, the receiver is not advanced.
+///
+/// # Arguments
+/// * `this` - object whose first word is the vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_80122140(this: usize) -> u32 {
+    let vt = crate::platform::read_u32(this) as usize;
+    let f = crate::platform::read_u32(vt + 0x0C) as usize;
+    crate::platform::call1(f, this as u32)
+}

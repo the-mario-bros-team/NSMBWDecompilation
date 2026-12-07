@@ -5519,3 +5519,310 @@ pub unsafe fn fn_8007ca50(this: usize, other: usize) -> u32 {
     let b = crate::platform::read_f32(other + 0x1530);
     if a < b { 1 } else { 0 }
 }
+
+/// Reports `1`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80040DD0`.
+/// - Address: `0x80040DD0`, extent `0x8` bytes, ending at the `bclr 20,0` at
+///   `0x80040DD4`; the data-word site is `0x80040DD8..0x80040DDC` (two zero
+///   words) and the next entry starts at `0x80040DE0`.
+/// - Observed: `li r3,1` / `bclr`. No register is read, so this is the
+///   constant-true predicate of its vtable.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - the immediate and the return are literal.
+pub unsafe fn fn_80040dd0() -> u32 {
+    1
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x2C]` of the sub-object at
+/// `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80058900`.
+/// - Address: `0x80058900`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8005890C`; the next word (`0x80058910`, `stwu`) starts a real body, so
+///   there is no data-word site.
+/// - Observed: `lwzu r12,0x18(r3)` loads the sub-object's vtable word and sets
+///   the receiver to `this+0x18`; slot `+0x2C`; `bcctr`. `r4` is not read.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x18` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_80058900(this: u32) -> u32 {
+    let interface = this + 0x18;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x2C) as usize,
+        interface,
+    )
+}
+
+/// Writes zero through `out` and returns nothing.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80059180`.
+/// - Address: `0x80059180`, extent `0xC` bytes, ending at the `bclr 20,0` at
+///   `0x80059188`; the data-word site is `0x8005918C` (one zero word) and the
+///   next entry starts at `0x80059190`.
+/// - Observed: `li r0,0` / `stw r0,0x0(r4)` / `bclr`; `r3` is never touched.
+///
+/// # Arguments
+/// * `_this` - incoming `r3`, never read.
+/// * `out` - first word of the `r4` block; receives `0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - three literal instructions.
+pub unsafe fn fn_80059180(_this: u32, out: u32) {
+    crate::platform::write_u32(out as usize, 0);
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x1C]` of the sub-object at
+/// `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80059200`.
+/// - Address: `0x80059200`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8005920C`; the next word (`0x80059210`) is the sibling thunk, so there
+///   is no data-word site.
+/// - Observed: `lwzu r12,0x18(r3)`, `lwz r12,0x1c(r12)`, `mtspr ctr`, `bcctr`;
+///   the receiver is `this+0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x18` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_80059200(this: u32) -> u32 {
+    let interface = this + 0x18;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x1C) as usize,
+        interface,
+    )
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x20]` of the sub-object at
+/// `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80059210`.
+/// - Address: `0x80059210`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8005921C`; the next word (`0x80059220`) is the third sibling, so there
+///   is no data-word site.
+/// - Observed: same shape as [`fn_80059200`] with slot `+0x20`.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x18` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_80059210(this: u32) -> u32 {
+    let interface = this + 0x18;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x20) as usize,
+        interface,
+    )
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x24]` of the sub-object at
+/// `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80059220`.
+/// - Address: `0x80059220`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8005922C`; the next word (`0x80059230`, `stwu`) starts a real body, so
+///   there is no data-word site.
+/// - Observed: byte-identical to [`fn_80067700`]. The following entry
+///   (`0x80059230`) is the descriptor form of the same family (`addi
+///   r12,r5,0x24` then `bl 0x802DCBFC`), which fixes the reading of this body
+///   as a pure vtable tail call, not a dispatcher client.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x18` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions plus the neighbouring descriptor thunk.
+pub unsafe fn fn_80059220(this: u32) -> u32 {
+    let interface = this + 0x18;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x24) as usize,
+        interface,
+    )
+}
+
+/// Reports `0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800621B0`.
+/// - Address: `0x800621B0`, extent `0x8` bytes, ending at the `bclr 20,0` at
+///   `0x800621B4`; the data-word site is `0x800621B8..0x800621BC` (two zero
+///   words) and the next entry starts at `0x800621C0`.
+/// - Observed: `li r3,0` / `bclr`; the constant-false predicate twin of
+///   [`fn_80040dd0`]. No register is read.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - the immediate and the return are literal.
+pub unsafe fn fn_800621b0() -> u32 {
+    0
+}
+
+/// Tail-dispatches `vtable[0x18]` of the sub-object held at `this + 0x7C`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x800675D0`.
+/// - Address: `0x800675D0`, extent `0x14` bytes, ending at the `bcctr 20,0` at
+///   `0x800675E0`; the data-word site is `0x800675E4..0x800675EC` (three zero
+///   words) and the next entry starts at `0x800675F0`.
+/// - Observed: `lwz r3,0x7c(r3)` / `lwz r12,0x0(r3)` / `lwz r12,0x18(r12)` /
+///   `mtspr ctr` / `bcctr`; the receiver is the sub-object, `r4` is not read.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x7C` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - three literal loads and the `bcctr`.
+pub unsafe fn fn_800675d0(this: u32) -> u32 {
+    let object = crate::platform::read_u32((this + 0x7C) as usize);
+    let vtable = crate::platform::read_u32(object as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x18) as usize,
+        object,
+    )
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x14]` of the sub-object at
+/// `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80067600`.
+/// - Address: `0x80067600`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8006760C`; the next word (`0x80067610`) is the sibling thunk, so there
+///   is no data-word site.
+/// - Observed: `lwzu r12,0x18(r3)`, slot `+0x14`, `bcctr`; receiver
+///   `this+0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x18` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_80067600(this: u32) -> u32 {
+    let interface = this + 0x18;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x14) as usize,
+        interface,
+    )
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x2C]` of the sub-object at
+/// `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80067610`.
+/// - Address: `0x80067610`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8006761C`; the next word (`0x80067620`, `stwu`) starts a real body, so
+///   there is no data-word site.
+/// - Observed: `lwzu r12,0x18(r3)`, slot `+0x2C`, `bcctr`; byte-identical to
+///   [`fn_80058900`], receiver `this+0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x18` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_80067610(this: u32) -> u32 {
+    let interface = this + 0x18;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x2C) as usize,
+        interface,
+    )
+}
+
+/// Writes zero through `out` and returns nothing.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80067680`.
+/// - Address: `0x80067680`, extent `0xC` bytes, ending at the `bclr 20,0` at
+///   `0x80067688`; the data-word site is `0x8006768C` (one zero word) and the
+///   next entry starts at `0x80067690`.
+/// - Observed: `li r0,0` / `stw r0,0x0(r4)` / `bclr`, byte-identical to
+///   [`fn_80059180`]; `r3` is never touched.
+///
+/// # Arguments
+/// * `_this` - incoming `r3`, never read.
+/// * `out` - first word of the `r4` block; receives `0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - three literal instructions.
+pub unsafe fn fn_80067680(_this: u32, out: u32) {
+    crate::platform::write_u32(out as usize, 0);
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x24]` of the sub-object at
+/// `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80067700`.
+/// - Address: `0x80067700`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8006770C`; the next word (`0x80067710`, `stwu`) starts a real body, so
+///   there is no data-word site.
+/// - Observed: `lwzu r12,0x18(r3)`, slot `+0x24`, `bcctr`; byte-identical to
+///   [`fn_80059220`], receiver `this+0x18`.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x18` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_80067700(this: u32) -> u32 {
+    let interface = this + 0x18;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x24) as usize,
+        interface,
+    )
+}

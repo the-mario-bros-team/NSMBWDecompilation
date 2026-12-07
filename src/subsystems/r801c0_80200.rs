@@ -1510,3 +1510,82 @@ pub unsafe fn fn_801ffeac(_this: u32, base: u32) -> u32 {
 pub unsafe fn fn_801ffeb4(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x268)
 }
+
+/// Stores zero to the word at `param_4` and returns nothing.
+///
+/// # Original (untabled)
+/// - Address: `0x801C3FC8`, extent 12 bytes, ending at the `blr` at
+///   `0x801C3FD0`; no `functions.tsv` row.
+/// - Data word: `0x80340F74` (slots 2 to 5 of the jump table at `0x80340F6C`
+///   all hold this address: `0x80340F74`, `0x80340F78`, `0x80340F7C`,
+///   `0x80340F80`; slots 0/1 are the distinct arms `0x801C3FA8`/`0x801C3FB8`).
+/// - Observed: `li r0,0` / `stw r0,0(r4)` / `blr`; `r3` is never read.
+///
+/// # Arguments
+/// * `_param_1`, `_param_2`, `_param_3` - `r3..r5`, unused.
+/// * `param_4` - destination word (r4).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the three instructions and the four table pointers are literal.
+pub unsafe fn fn_801c3fc8(_param_1: usize, _param_2: usize, _param_3: usize, param_4: usize) {
+    crate::platform::write_u32(param_4, 0);
+}
+
+/// Sets `+0x6` of the small-data object at `r13 - 0x4DEC` to `5` and clears
+/// the halfword at `param_3 + 2`.
+///
+/// # Original (untabled)
+/// - Address: `0x801CA624`, extent 24 bytes, ending at the `blr` at
+///   `0x801CA638`; no `functions.tsv` row.
+/// - Data word: `0x803414E8` (slot 2 of the jump table at `0x803414E0`;
+///   slots 0/1 are the `3` and `4` setters `0x801CA604`/`0x801CA614`, which
+///   both branch into this body's `li r0,0` tail at `0x801CA630`).
+/// - Observed: `lwz r3,-0x4DEC(r13)` (`0x8042A894`); `li r0,5`;
+///   `sth r0,6(r3)`; `li r0,0`; `sth r0,2(r5)`; `blr`. Of the argument
+///   registers only `r5` is read.
+///
+/// # Arguments
+/// * `_param_1`, `_param_2` - `r3`/`r4`, unused.
+/// * `param_3` - object whose `+0x2` halfword is cleared (r5).
+///
+/// # Side effects
+/// Writes `5` at `0x8042A894 + 6` and `0` at `param_3 + 2`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the r13 offset, both halfword stores and the register use are
+/// literal.
+pub unsafe fn fn_801ca624(_param_1: usize, _param_2: usize, param_3: usize) {
+    let slot = (crate::engine::globals::SDA_BASE - 0x4DEC) as usize;
+    let global = crate::platform::read_u32(slot) as usize;
+    crate::platform::write_u16(global + 6, 5);
+    crate::platform::write_u16(param_3 + 2, 0);
+}
+
+/// Returns `param_4 + 0x108` (`264`).
+///
+/// # Original (untabled)
+/// - Address: `0x801FFE3C`, extent 8 bytes, ending at the `blr` at
+///   `0x801FFE40`; no `functions.tsv` row.
+/// - Data word: `0x80347F74` (slot 2 of the table at `0x80347F6C`; the
+///   neighbouring arms at `0x801FFE44` and `0x801FFE4C` add `0x120` and
+///   `0x138`).
+/// - Observed: `addi r3,r4,264` / `blr`; `r3` is never read.
+///
+/// # Arguments
+/// * `_param_1`, `_param_2`, `_param_3` - `r3..r5`, unused.
+/// * `param_4` - base object (r4).
+///
+/// # Returns
+/// `param_4 + 0x108` in `r3`.
+///
+/// # Confidence
+/// high - single literal addend.
+pub unsafe fn fn_801ffe3c(_param_1: usize, _param_2: usize, _param_3: usize, param_4: usize) -> usize {
+    param_4 + 0x108
+}

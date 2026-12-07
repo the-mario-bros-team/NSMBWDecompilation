@@ -15088,3 +15088,1302 @@ pub unsafe fn fn_800f6e10() -> u32 {
 pub unsafe fn fn_800f6e20() -> u32 {
     1
 }
+
+/// Tail-dispatches slot `+0x10` of the sub-object at `this + 0x7C`.
+///
+/// # Original (untabled)
+/// - Address: `0x800C1290`, extent `0x800C1290..0x800C12A4` (20 bytes), ending at
+///   the `bcctr 20,0` at `0x800C12A0`; the preceding word is the `blr` at
+///   `0x800C128C`.
+/// - Data word: `0x80316BA8`, the `+0x10` slot of the table at `0x80316B98` (copy at
+///   `0x80316BE8`).
+/// - Observed: `lwz r3,0x7C(r3)`; `lwz r12,0(r3)`; `lwz r12,0x10(r12)`;
+///   `mtspr ctr,r12`; `bcctr`. The receiver is the `+0x7C` pointer, not `this`;
+///   `r4` and up pass through untouched.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - five literal instructions; receiver load and slot offset explicit.
+pub unsafe fn fn_800c1290(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 0x7c) as usize;
+    let vtable = crate::platform::read_u32(object) as usize;
+    let method = crate::platform::read_u32(vtable + 0x10) as usize;
+    crate::platform::call1(method, object as u32)
+}
+
+/// Tail-dispatches slot `+0x28` of the sub-object at `this + 0x7C`.
+///
+/// # Original (untabled)
+/// - Address: `0x800C14F0`, extent `0x800C14F0..0x800C1504` (20 bytes), ending at
+///   the `bcctr 20,0` at `0x800C1500`, which is followed by three zero words; the
+///   preceding word is the `blr` at `0x800C14EC`.
+/// - Data word: `0x80316BC0`, the `+0x28` slot of the table at `0x80316B98` (copy at
+///   `0x80316C00`).
+/// - Observed: `lwz r3,0x7C(r3)`; `lwz r12,0(r3)`; `lwz r12,0x28(r12)`;
+///   `mtspr ctr,r12`; `bcctr`; only the slot offset differs from `0x800C1290`.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - five literal instructions plus the zero padding after the terminator.
+pub unsafe fn fn_800c14f0(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 0x7c) as usize;
+    let vtable = crate::platform::read_u32(object) as usize;
+    let method = crate::platform::read_u32(vtable + 0x28) as usize;
+    crate::platform::call1(method, object as u32)
+}
+
+/// Tail-dispatches slot `+0xC` of the sub-object at `this + 0x7C`.
+///
+/// # Original (untabled)
+/// - Address: `0x800C7200`, extent `0x800C7200..0x800C7214` (20 bytes), ending at
+///   the `bcctr 20,0` at `0x800C7210`; the preceding word is the zero at
+///   `0x800C71FC`, the next word the zero at `0x800C7214`.
+/// - Data word: `0x80316BA4`, the `+0xC` slot of the table at `0x80316B98` (copy at
+///   `0x80316BE4`).
+/// - Observed: `lwz r3,0x7C(r3)`; `lwz r12,0(r3)`; `lwz r12,0xC(r12)`;
+///   `mtspr ctr,r12`; `bcctr`; only the slot offset differs from `0x800C1290`.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - five literal instructions, flanked by zero padding.
+pub unsafe fn fn_800c7200(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 0x7c) as usize;
+    let vtable = crate::platform::read_u32(object) as usize;
+    let method = crate::platform::read_u32(vtable + 0xc) as usize;
+    crate::platform::call1(method, object as u32)
+}
+
+/// Stores zero through the `r4` output pointer.
+///
+/// # Original (untabled)
+/// - Address: `0x800C7390`, extent `0x800C7390..0x800C739C` (12 bytes), ending at
+///   the `bclr 20,0` at `0x800C7398`; the preceding word is the `blr` at
+///   `0x800C738C`.
+/// - Data word: `0x80316C88`, the `+0x70` slot of the table at `0x80316C18`.
+/// - Observed: `li r0,0`; `stw r0,0(r4)`; `bclr 20,0`. `r3` is never read; `r4` is
+///   the pointer written.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - three literal instructions; the store target register is explicit.
+pub unsafe fn fn_800c7390(_this: usize, out: usize) {
+    crate::platform::write_u32(out, 0);
+}
+
+/// Tail-dispatches slot `+0xC` of the member vtable at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800C7490`, extent `0x800C7490..0x800C74A0` (16 bytes), ending at
+///   the `bcctr 20,0` at `0x800C749C`; the preceding word is the `bcctr` ending the
+///   `lwzu r12,0x4(r3)` thunk at `0x800C7480`.
+/// - Data word: `0x80316C24`, the `+0xC` slot of the table at `0x80316C18` (copy at
+///   `0x80316C54`).
+/// - Observed: `lwzu r12,0x18(r3)`; `lwz r12,0xC(r12)`; `mtspr ctr,r12`;
+///   `bcctr`. The receiver is `this + 0x18`; `r4` and up pass through untouched.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions, preceded by a different-family sibling.
+pub unsafe fn fn_800c7490(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vtable = crate::platform::read_u32(member) as usize;
+    let method = crate::platform::read_u32(vtable + 0xc) as usize;
+    crate::platform::call1(method, member as u32)
+}
+
+/// Tail-dispatches slot `+0x10` of the member vtable at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800C74A0`, extent `0x800C74A0..0x800C74B0` (16 bytes), ending at
+///   the `bcctr 20,0` at `0x800C74AC`; the preceding word is the `bcctr` at
+///   `0x800C749C`.
+/// - Data word: `0x80316C28`, the `+0x10` slot of the table at `0x80316C18` (copy at
+///   `0x80316C58`).
+/// - Observed: `lwzu r12,0x18(r3)`; `lwz r12,0x10(r12)`; `mtspr ctr,r12`;
+///   `bcctr`; only the slot offset differs from `0x800C7490`.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800c74a0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vtable = crate::platform::read_u32(member) as usize;
+    let method = crate::platform::read_u32(vtable + 0x10) as usize;
+    crate::platform::call1(method, member as u32)
+}
+
+/// Tail-dispatches slot `+0x14` of the member vtable at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800C74B0`, extent `0x800C74B0..0x800C74C0` (16 bytes), ending at
+///   the `bcctr 20,0` at `0x800C74BC`; the preceding word is the `bcctr` at
+///   `0x800C74AC`.
+/// - Data word: `0x80316C2C`, the `+0x14` slot of the table at `0x80316C18` (copy at
+///   `0x80316C5C`).
+/// - Observed: `lwzu r12,0x18(r3)`; `lwz r12,0x14(r12)`; `mtspr ctr,r12`;
+///   `bcctr`; only the slot offset differs from `0x800C7490`.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800c74b0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vtable = crate::platform::read_u32(member) as usize;
+    let method = crate::platform::read_u32(vtable + 0x14) as usize;
+    crate::platform::call1(method, member as u32)
+}
+
+/// State-word `0x78` = `0` setter (`lwzu`-free leaf).
+///
+/// # Original (untabled)
+/// - Address: `0x800cfb54`, extent 12 bytes (`0x800cfb54..0x800cfb60`).
+/// - Terminator: `bclr 20,0` at `0x800cfb5c`; no `functions.tsv` row.
+/// - Data word: `0x803179fc`, `0x80317a14`, `0x80317a2c` hold this address.
+/// - Observed: `li r0,0` / `stw r0,0x78(r3)` / `blr`.
+///
+/// # Arguments
+/// - `this`: object whose `+0x78` state word is overwritten.
+///
+/// # Returns
+/// Nothing; `r3` still holds `this`.
+///
+/// # Safety
+/// `this` must point at a writable object.
+///
+/// # Confidence
+/// high - the three instructions are literal.
+pub unsafe fn fn_800cfb54(this: usize) {
+    crate::platform::write_u32(this + 0x78, 0);
+}
+
+/// Word `+0x4` = `2` setter.
+///
+/// # Original (untabled)
+/// - Address: `0x800d0bf0`, extent 12 bytes (`0x800d0bf0..0x800d0bfc`).
+/// - Terminator: `bclr 20,0` at `0x800d0bf8`; no `functions.tsv` row.
+/// - Data word: `0x802f11ac` holds this address.
+/// - Observed: `li r0,2` / `stw r0,0x4(r3)` / `blr`.
+///
+/// # Arguments
+/// - `this`: object whose `+0x4` word is overwritten.
+///
+/// # Returns
+/// Nothing; `r3` still holds `this`.
+///
+/// # Safety
+/// `this + 0x4` must be writable.
+///
+/// # Confidence
+/// high - the three instructions are literal.
+pub unsafe fn fn_800d0bf0(this: usize) {
+    crate::platform::write_u32(this + 0x4, 2);
+}
+
+/// `1.0f` small-data float getter (`lfs f1; blr` leaf).
+///
+/// # Original (untabled)
+/// - Address: `0x800d3270`, extent 8 bytes (`0x800d3270..0x800d3278`).
+/// - Terminator: `bclr 20,0` at `0x800d3274`; no `functions.tsv` row.
+/// - Data word: constant read at `0x8042ca34` (`r2 - 0x664C`), value
+///   `0x3f800000` (`1.0f`); the pointer table word `0x80317de8` holds this address.
+/// - Observed: `lfs f1,0xffff99b4(r2)` / `blr`.
+///
+/// # Returns
+/// `1.0f` in `f1`.
+///
+/// # Safety
+/// The fixed small-data word at `0x8042ca34` must be readable.
+///
+/// # Confidence
+/// high - both instructions and the constant value are literal.
+pub unsafe fn fn_800d3270() -> f32 {
+    crate::platform::read_f32(0x8042_ca34)
+}
+
+
+/// Word `+0x8` = `0` setter.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcb50`, extent 12 bytes (`0x800dcb50..0x800dcb5c`).
+/// - Terminator: `bclr 20,0` at `0x800dcb58`; no `functions.tsv` row.
+/// - Data word: `0x803190d4` holds this address.
+/// - Observed: `li r0,0` / `stw r0,0x8(r3)` / `blr`.
+///
+/// # Arguments
+/// - `this`: object whose `+0x8` word is overwritten.
+///
+/// # Returns
+/// Nothing; `r3` still holds `this`.
+///
+/// # Safety
+/// `this + 0x8` must be writable.
+///
+/// # Confidence
+/// high - the three instructions are literal.
+pub unsafe fn fn_800dcb50(this: usize) {
+    crate::platform::write_u32(this + 0x8, 0);
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800c74c0`, extent 16 bytes (`0x800c74c0..0x800c74d0`).
+/// - Terminator: `bcctr 20,0` at `0x800c74cc`; no `functions.tsv` row.
+/// - Data word: `0x80316c30` and `0x80316c60` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x18(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x18`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x18`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800c74c0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x1c`.
+///
+/// # Original (untabled)
+/// - Address: `0x800c74d0`, extent 16 bytes (`0x800c74d0..0x800c74e0`).
+/// - Terminator: `bcctr 20,0` at `0x800c74dc`; no `functions.tsv` row.
+/// - Data word: `0x80316c34` and `0x80316c64` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x1c(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x1c`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x1c`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800c74d0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x1c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x20`.
+///
+/// # Original (untabled)
+/// - Address: `0x800c74e0`, extent 16 bytes (`0x800c74e0..0x800c74f0`).
+/// - Terminator: `bcctr 20,0` at `0x800c74ec`; no `functions.tsv` row.
+/// - Data word: `0x80316c38` and `0x80316c68` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x20`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x20`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800c74e0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x24`.
+///
+/// # Original (untabled)
+/// - Address: `0x800c74f0`, extent 16 bytes (`0x800c74f0..0x800c7500`).
+/// - Terminator: `bcctr 20,0` at `0x800c74fc`; no `functions.tsv` row.
+/// - Data word: `0x80316c3c` and `0x80316c6c` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x24`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x24`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800c74f0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x28`.
+///
+/// # Original (untabled)
+/// - Address: `0x800c7500`, extent 16 bytes (`0x800c7500..0x800c7510`).
+/// - Terminator: `bcctr 20,0` at `0x800c750c`; no `functions.tsv` row.
+/// - Data word: `0x80316c40` and `0x80316c70` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x28`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x28`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800c7500(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x2c`.
+///
+/// # Original (untabled)
+/// - Address: `0x800c7510`, extent 16 bytes (`0x800c7510..0x800c7520`).
+/// - Terminator: `bcctr 20,0` at `0x800c751c`; no `functions.tsv` row.
+/// - Data word: `0x80316c44` and `0x80316c74` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2c(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x2c`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x2c`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800c7510(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x10`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dc980`, extent 16 bytes (`0x800dc980..0x800dc990`).
+/// - Terminator: `bcctr 20,0` at `0x800dc98c`; no `functions.tsv` row.
+/// - Data word: `0x80318ea8` and `0x80318ed8` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x10`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x10`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dc980(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x10`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcf10`, extent 16 bytes (`0x800dcf10..0x800dcf20`).
+/// - Terminator: `bcctr 20,0` at `0x800dcf1c`; no `functions.tsv` row.
+/// - Data word: `0x80318f48` and `0x80318f78` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x10`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x10`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dcf10(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x0c`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcf20`, extent 16 bytes (`0x800dcf20..0x800dcf30`).
+/// - Terminator: `bcctr 20,0` at `0x800dcf2c`; no `functions.tsv` row.
+/// - Data word: `0x80318ea4` and `0x80318ed4` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0xc(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x0c`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x0c`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dcf20(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x0c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x14`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcf30`, extent 16 bytes (`0x800dcf30..0x800dcf40`).
+/// - Terminator: `bcctr 20,0` at `0x800dcf3c`; no `functions.tsv` row.
+/// - Data word: `0x80318eac` and `0x80318edc` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x14`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x14`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dcf30(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x2c`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcf40`, extent 16 bytes (`0x800dcf40..0x800dcf50`).
+/// - Terminator: `bcctr 20,0` at `0x800dcf4c`; no `functions.tsv` row.
+/// - Data word: `0x80318ec4` and `0x80318ef4` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2c(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x2c`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x2c`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dcf40(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x0c`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcf50`, extent 16 bytes (`0x800dcf50..0x800dcf60`).
+/// - Terminator: `bcctr 20,0` at `0x800dcf5c`; no `functions.tsv` row.
+/// - Data word: `0x80318f44` and `0x80318f74` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0xc(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x0c`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x0c`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dcf50(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x0c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x14`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcf60`, extent 16 bytes (`0x800dcf60..0x800dcf70`).
+/// - Terminator: `bcctr 20,0` at `0x800dcf6c`; no `functions.tsv` row.
+/// - Data word: `0x80318f4c` and `0x80318f7c` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x14`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x14`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dcf60(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x28`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcf70`, extent 16 bytes (`0x800dcf70..0x800dcf80`).
+/// - Terminator: `bcctr 20,0` at `0x800dcf7c`; no `functions.tsv` row.
+/// - Data word: `0x80318f60` and `0x80318f90` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x28`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x28`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dcf70(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x2c`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dcf80`, extent 16 bytes (`0x800dcf80..0x800dcf90`).
+/// - Terminator: `bcctr 20,0` at `0x800dcf8c`; no `functions.tsv` row.
+/// - Data word: `0x80318f64` and `0x80318f94` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2c(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x2c`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x2c`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dcf80(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x20`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dd140`, extent 16 bytes (`0x800dd140..0x800dd150`).
+/// - Terminator: `bcctr 20,0` at `0x800dd14c`; no `functions.tsv` row.
+/// - Data word: `0x80318eb8` and `0x80318ee8` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x20`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x20`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dd140(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// `lwzu r12,0x18(r3)` this-adjusting thunk to vtable slot `+0x24`.
+///
+/// # Original (untabled)
+/// - Address: `0x800dd150`, extent 16 bytes (`0x800dd150..0x800dd160`).
+/// - Terminator: `bcctr 20,0` at `0x800dd15c`; no `functions.tsv` row.
+/// - Data word: `0x80318ebc` and `0x80318eec` hold this address.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Arguments
+/// - `this`: outer object; the sub-object at `this + 0x18` is the receiver.
+///
+/// # Returns
+/// The `r3` left by slot `+0x24`, forwarded untyped as `u32`.
+///
+/// # Safety
+/// `this + 0x18` must hold a readable vtable with a function at `+0x24`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800dd150(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x1C` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DD160`; extent `0x800DD160..0x800DD170` (16 B, four
+///   instructions), ending at the `bcctr 20,0` at `0x800DD16C`.
+/// - Data word `0x80318F54` = `0x800DD160`; the same slot block
+///   `0x80318F4C..0x80318F64` names `0x800DCF60`, `0x800DCB40`, `0x800DCF70`
+///   and `0x800DCF80`.
+/// - Ghidra: none - no `functions.tsv` row for `0x800DD160`.
+/// - Observed: `85830018 lwzu r12,0x18(r3)` (`r3 += 0x18`, `r12 = [r3]`);
+///   `818C001C lwz r12,0x1C(r12)`; `7D8903A6 mtspr ctr,r12`;
+///   `4E800420 bcctr 20,0` (`bctr`). No frame, nothing saved, `r4..r10`
+///   untouched.
+///
+/// # Arguments
+/// - `this`: object whose `+0x18` word is a polymorphic member's vtable.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged by the tail branch.
+///
+/// # Side effects
+/// One virtual tail call with receiver `this + 0x18`.
+///
+/// # Safety
+/// `this + 0x18` must be readable and hold a table whose `+0x1C` entry accepts
+/// the member as receiver.
+///
+/// # Confidence
+/// high - four literal instructions; the slot index is the literal `0x1C`.
+pub unsafe fn fn_800dd160(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x1C) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x20` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DD170`; extent `0x800DD170..0x800DD180` (16 B), `bcctr 20,0`
+///   at `0x800DD17C`.
+/// - Data word `0x80318F58` = `0x800DD170` (slot block `0x80318F4C..0x80318F64`).
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C0020 lwz r12,0x20(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x20` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800dd170(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x20) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x24` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DD180`; extent `0x800DD180..0x800DD190` (16 B), `bcctr 20,0`
+///   at `0x800DD18C`.
+/// - Data word `0x80318F5C` = `0x800DD180` (last of the three thunks in the
+///   `0x80318F50` run).
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C0024 lwz r12,0x24(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x24` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800dd180(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x24) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x28` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DDE70`; extent `0x800DDE70..0x800DDE80` (16 B), `bcctr 20,0`
+///   at `0x800DDE7C`; a zero word precedes it at `0x800DDE6C`.
+/// - Data word `0x80319300` = `0x800DDE70`; in the thunk run
+///   `0x803192E8..0x80319304` every entry's offset in the run equals the slot
+///   it dispatches.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C0028 lwz r12,0x28(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x28` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800dde70(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x28) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x18` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DDE80`; extent `0x800DDE80..0x800DDE90` (16 B), `bcctr 20,0`
+///   at `0x800DDE8C`.
+/// - Data word `0x803192F0` = `0x800DDE80` (offset `+0x18` in the
+///   `0x803192E8..0x80319304` run, matching the slot it dispatches).
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C0018 lwz r12,0x18(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x18` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800dde80(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x18) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x10` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DDE90`; extent `0x800DDE90..0x800DDEA0` (16 B), `bcctr 20,0`
+///   at `0x800DDE9C`.
+/// - Data word `0x803192E8` = `0x800DDE90`; first thunk of the run
+///   `0x803192E8..0x80319304` whose entries name `0x800DDE90`, `0x800DE360`,
+///   `0x800DDE80`, `0x800DE460`, `0x800DE470`, `0x800DDE70`, `0x800DE370`.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C0010 lwz r12,0x10(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x10` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800dde90(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x10) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x14` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DE360`; extent `0x800DE360..0x800DE370` (16 B), `bcctr 20,0`
+///   at `0x800DE36C`.
+/// - Data word `0x803192EC` = `0x800DE360` (offset `+0x14` in the thunk run,
+///   matching the slot it dispatches).
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C0014 lwz r12,0x14(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x14` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800de360(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x14) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x2C` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DE370`; extent `0x800DE370..0x800DE380` (16 B), `bcctr 20,0`
+///   at `0x800DE37C`.
+/// - Data word `0x80319304` = `0x800DE370`; last word of the thunk run, followed
+///   by the two zero words at `0x80319308`/`0x8031930C`.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C002C lwz r12,0x2C(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x2C` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800de370(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x2C) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Clears the word the caller passes in `r4`.
+///
+/// # Original (untabled)
+/// - Address `0x800DE3E0`; extent `0x800DE3E0..0x800DE3EC` (12 B), `bclr 20,0`
+///   at `0x800DE3E8`, then the zero word `0x800DE3EC`.
+/// - Data word `0x80319348` = `0x800DE3E0`; the run also names
+///   `0x800DE450` (`0x803192F4`) and `0x800DE3F0`/`0x800DE410`.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `38000000 li r0,0`; `90040000 stw r0,0(r4)`;
+///   `4E800020 bclr 20,0`. `r3` is neither read nor written.
+///
+/// # Arguments
+/// - `_this`: slot receiver arriving in `r3`, unused by the body.
+/// - `slot`: word cleared through `r4`.
+///
+/// # Returns
+/// Nothing; `r3` passes straight back to the caller.
+///
+/// # Safety
+/// `slot` must be a writable, word-aligned address.
+///
+/// # Confidence
+/// high - three literal instructions.
+pub unsafe fn fn_800de3e0(_this: usize, slot: usize) {
+    platform::write_u32(slot, 0);
+}
+
+/// Tail-dispatches member slot `+0x20` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DE460`; extent `0x800DE460..0x800DE470` (16 B), `bcctr 20,0`
+///   at `0x800DE46C`.
+/// - Data word `0x803192F8` = `0x800DE460` (offset `+0x20` in the thunk run,
+///   matching the slot it dispatches).
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C0020 lwz r12,0x20(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x20` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800de460(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x20) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Tail-dispatches member slot `+0x24` on the subobject at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x800DE470`; extent `0x800DE470..0x800DE480` (16 B), `bcctr 20,0`
+///   at `0x800DE47C`.
+/// - Data word `0x803192FC` = `0x800DE470` (offset `+0x24` in the thunk run,
+///   matching the slot it dispatches).
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `85830018 lwzu r12,0x18(r3)`; `818C0024 lwz r12,0x24(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x18` must hold a table pointer with a callable `+0x24` entry.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_800de470(this: usize) -> u32 {
+    let member = this + 0x18;
+    let table = platform::read_u32(member) as usize;
+    let slot = platform::read_u32(table + 0x24) as usize;
+    platform::call1(slot, member as u32)
+}
+
+/// Stores five single-precision arguments at `this + 0x14..0x24`.
+///
+/// # Original (untabled)
+/// - Address `0x800E33A0`; extent `0x800E33A0..0x800E33B8` (24 B, six
+///   instructions), ending at the `bclr 20,0` at `0x800E33B4`; two zero words
+///   follow at `0x800E33B8`/`0x800E33BC`.
+/// - Data word `0x8031B030` = `0x800E33A0`; the run `0x8031B028..0x8031B03C`
+///   names `0x800E3600`, `0x800E32F0`, `0x800E33A0`, `0x800E33C0`,
+///   `0x800E3550`, `0x800E35C0`.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `D0230014 stfs f1,0x14(r3)`; `D0430018 stfs f2,0x18(r3)`;
+///   `D063001C stfs f3,0x1C(r3)`; `D0830020 stfs f4,0x20(r3)`;
+///   `D0A30024 stfs f5,0x24(r3)`; `4E800020 bclr 20,0`. No frame.
+///
+/// # Arguments
+/// - `this`: object receiving the five floats.
+/// - `a`, `b`, `c`, `d`, `e`: values forwarded in `f1..f5`.
+///
+/// # Returns
+/// Nothing; the guest never writes `r3`.
+///
+/// # Safety
+/// `this + 0x14` through `+0x27` must be writable.
+///
+/// # Confidence
+/// high - the five stores and their displacements are literal.
+pub unsafe fn fn_800e33a0(this: usize, a: f32, b: f32, c: f32, d: f32, e: f32) {
+    platform::write_f32(this + 0x14, a);
+    platform::write_f32(this + 0x18, b);
+    platform::write_f32(this + 0x1C, c);
+    platform::write_f32(this + 0x20, d);
+    platform::write_f32(this + 0x24, e);
+}
+
+/// Constant-`1` slot: answers `1` without touching any argument.
+///
+/// # Original (untabled)
+/// - Address `0x800F6DF0`; extent `0x800F6DF0..0x800F6DF8` (8 B), `bclr 20,0`
+///   at `0x800F6DF4`; zero words at `0x800F6DEC` and `0x800F6DF8`/
+///   `0x800F6DFC` separate it from the identical trio at `0x800F6E00`,
+///   `0x800F6E10` and `0x800F6E20`.
+/// - Data word `0x8031BEB0` = `0x800F6DF0`; neighbours `0x8031BEAC`
+///   (`0x8006CA60`) and `0x8031BEB4` (`0x8001D1B0`).
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `38600001 li r3,1`; `4E800020 bclr 20,0`. No frame, no reads.
+///
+/// # Arguments
+/// None; `r3..r10` are ignored.
+///
+/// # Returns
+/// `1`.
+///
+/// # Safety
+/// None - the body touches no memory.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_800f6df0() -> u32 {
+    1
+}
+
+/// Tail-dispatches slot `+0x88` of the actor virtual base at `this + 0x60`.
+///
+/// `lwz r12,0x60(r3)` fetches the embedded base pointer, `lwz r12,0x88(r12)`
+/// its slot, and the `bcctr` jumps there with `this` (not the base) as
+/// receiver; `r4..r10` pass through untouched.
+///
+/// # Original (untabled)
+/// - Address `0x800F7AD0`; extent `0x800F7AD0..0x800F7AE0` (16 B), `bcctr 20,0`
+///   at `0x800F7ADC`; a zero word precedes it at `0x800F7ACC`.
+/// - Data word `0x802F33E0` = `0x800F7AD0`, in a handler list delimited by
+///   `0xFFFFFFFF` words (`0x802F33DC`, `0x802F33E8`) and followed by
+///   `0x800F7A50` at `0x802F33EC`; the entry is case data, not a vtable slot.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `81830060 lwz r12,0x60(r3)`; `818C0088 lwz r12,0x88(r12)`;
+///   `7D8903A6 mtspr ctr,r12`; `4E800420 bcctr 20,0`. No frame.
+///
+/// # Arguments
+/// - `this`: actor whose `+0x60` word is the virtual base pointer.
+///
+/// # Returns
+/// The slot's `r3`, forwarded unchanged.
+///
+/// # Safety
+/// `this + 0x60` must be readable and point at a table whose `+0x88` entry
+/// takes `this` as its receiver.
+///
+/// # Confidence
+/// high - four literal instructions; only the actor role of `+0x60` is
+/// inferred (the neighbouring `0x800F7AE0` body uses the same `+0x60` base).
+pub unsafe fn fn_800f7ad0(this: usize) -> u32 {
+    let table = platform::read_u32(this + 0x60) as usize;
+    let slot = platform::read_u32(table + 0x88) as usize;
+    platform::call1(slot, this as u32)
+}
+
+/// Constant-`646` slot: an entry of the id table at `0x8031C190`.
+///
+/// # Original (untabled)
+/// - Address `0x800FD1A0`; extent `0x800FD1A0..0x800FD1A8` (8 B), `bclr 20,0`
+///   at `0x800FD1A4`.
+/// - Data word `0x8031C190` = `0x800FD1A0`; the table runs `0x8031C18C`
+///   (`0x800F95EC`) then `646, 647, 650, 648, 649, 651, 652` and `653, 653,
+///   -1` at `0x8031C1A8..0x8031C1B4` - the ids are not in numeric order.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `38600286 li r3,646`; `4E800020 bclr 20,0`. No frame, no reads.
+///
+/// # Arguments
+/// None; `r3..r10` are ignored.
+///
+/// # Returns
+/// `646` (`0x286`).
+///
+/// # Safety
+/// None - the body touches no memory.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_800fd1a0() -> u32 {
+    646
+}
+
+/// Constant-`647` slot: second entry of the id table at `0x8031C190`.
+///
+/// # Original (untabled)
+/// - Address `0x800FD1A8`; extent `0x800FD1A8..0x800FD1B0` (8 B), `bclr 20,0`
+///   at `0x800FD1AC`.
+/// - Data word `0x8031C194` = `0x800FD1A8`.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `38600287 li r3,647`; `4E800020 bclr 20,0`. No frame, no reads.
+///
+/// # Arguments
+/// None; `r3..r10` are ignored.
+///
+/// # Returns
+/// `647` (`0x287`).
+///
+/// # Safety
+/// None - the body touches no memory.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_800fd1a8() -> u32 {
+    647
+}
+
+/// Constant-`650` slot: third entry of the id table at `0x8031C190`, out of
+/// numeric order.
+///
+/// # Original (untabled)
+/// - Address `0x800FD1B0`; extent `0x800FD1B0..0x800FD1B8` (8 B), `bclr 20,0`
+///   at `0x800FD1B4`.
+/// - Data word `0x8031C198` = `0x800FD1B0`; the next entry is `648`, so the
+///   order is deliberate, not an id sequence.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `3860028A li r3,650`; `4E800020 bclr 20,0`. No frame, no reads.
+///
+/// # Arguments
+/// None; `r3..r10` are ignored.
+///
+/// # Returns
+/// `650` (`0x28A`).
+///
+/// # Safety
+/// None - the body touches no memory.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_800fd1b0() -> u32 {
+    650
+}
+
+/// Constant-`648` slot: fourth entry of the id table at `0x8031C190`.
+///
+/// # Original (untabled)
+/// - Address `0x800FD1B8`; extent `0x800FD1B8..0x800FD1C0` (8 B), `bclr 20,0`
+///   at `0x800FD1BC`.
+/// - Data word `0x8031C19C` = `0x800FD1B8`.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `38600288 li r3,648`; `4E800020 bclr 20,0`. No frame, no reads.
+///
+/// # Arguments
+/// None; `r3..r10` are ignored.
+///
+/// # Returns
+/// `648` (`0x288`).
+///
+/// # Safety
+/// None - the body touches no memory.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_800fd1b8() -> u32 {
+    648
+}
+
+/// Constant-`649` slot: fifth entry of the id table at `0x8031C190`.
+///
+/// # Original (untabled)
+/// - Address `0x800FD1C0`; extent `0x800FD1C0..0x800FD1C8` (8 B), `bclr 20,0`
+///   at `0x800FD1C4`.
+/// - Data word `0x8031C1A0` = `0x800FD1C0`.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `38600289 li r3,649`; `4E800020 bclr 20,0`. No frame, no reads.
+///
+/// # Arguments
+/// None; `r3..r10` are ignored.
+///
+/// # Returns
+/// `649` (`0x289`).
+///
+/// # Safety
+/// None - the body touches no memory.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_800fd1c0() -> u32 {
+    649
+}
+
+/// Constant-`651` slot: sixth entry of the id table at `0x8031C190`.
+///
+/// # Original (untabled)
+/// - Address `0x800FD1C8`; extent `0x800FD1C8..0x800FD1D0` (8 B), `bclr 20,0`
+///   at `0x800FD1CC`.
+/// - Data word `0x8031C1A4` = `0x800FD1C8`.
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `3860028B li r3,651`; `4E800020 bclr 20,0`. No frame, no reads.
+///
+/// # Arguments
+/// None; `r3..r10` are ignored.
+///
+/// # Returns
+/// `651` (`0x28B`).
+///
+/// # Safety
+/// None - the body touches no memory.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_800fd1c8() -> u32 {
+    651
+}
+
+/// Constant-`652` slot: seventh entry of the id table at `0x8031C190`.
+///
+/// # Original (untabled)
+/// - Address `0x800FD1D0`; extent `0x800FD1D0..0x800FD1D8` (8 B), `bclr 20,0`
+///   at `0x800FD1D4`.
+/// - Data word `0x8031C1A8` = `0x800FD1D0`; the untargeted rest of the table
+///   holds `0x800FD1D8` (`653`), `0x800FD1E0` (`653`) and `0x800FD1E8` (`-1`).
+/// - Ghidra: none - no `functions.tsv` row.
+/// - Observed: `3860028C li r3,652`; `4E800020 bclr 20,0`. No frame, no reads.
+///
+/// # Arguments
+/// None; `r3..r10` are ignored.
+///
+/// # Returns
+/// `652` (`0x28C`).
+///
+/// # Safety
+/// None - the body touches no memory.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_800fd1d0() -> u32 {
+    652
+}
+
+/// Returns the constant `653` (`0x28D`).
+///
+/// Two-word stub reached through a function-pointer table; it loads `r3` and
+/// returns, so every argument register is ignored.
+///
+/// # Original (untabled)
+/// - Address: `0x800FD1D8`
+/// - Extent: `0x800FD1D8..0x800FD1E0` (8 bytes: `li r3,653`; `blr`).
+/// - Terminator: `blr` at `0x800FD1DC`.
+/// - Data-word site: `0x8031C1AC`, slot 4 of the table at `0x8031C1A0`
+///   (`800FD1C0, 800FD1C8, 800FD1D0, 800FD1D8, 800FD1E0`).
+/// - Observed: `3860028d` / `4e800020`; `0x800FD1E0` repeats this body.
+///
+/// # Returns
+/// `653` in `r3`.
+///
+/// # Confidence
+/// high - the whole body is the two words above.
+pub unsafe fn fn_800fd1d8() -> u32 {
+    653
+}
+
+/// Returns the constant `653` (`0x28D`); byte-for-byte twin of
+/// [`fn_800fd1d8`] reached from the next table slot.
+///
+/// # Original (untabled)
+/// - Address: `0x800FD1E0`
+/// - Extent: `0x800FD1E0..0x800FD1E8` (8 bytes: `li r3,653`; `blr`).
+/// - Terminator: `blr` at `0x800FD1E4`.
+/// - Data-word site: `0x8031C1B0`, slot 5 of the table at `0x8031C1A0`.
+/// - Observed: `3860028d` / `4e800020`.
+///
+/// # Returns
+/// `653` in `r3`.
+///
+/// # Confidence
+/// high - identical word pair to `0x800FD1D8`.
+pub unsafe fn fn_800fd1e0() -> u32 {
+    653
+}

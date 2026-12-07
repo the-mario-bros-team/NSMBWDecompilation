@@ -4361,3 +4361,122 @@ pub unsafe fn fn_801bc568() -> u32 {
 pub unsafe fn fn_801bc578() -> u32 {
     0x8034_022C
 }
+
+/// Returns `0` when the handle at `this + 0x10` is null, otherwise
+/// tail-dispatches that object's vtable entry `+0x1C`.
+///
+/// # Original (untabled)
+/// - Address: `0x80180000`, extent 28 bytes, ending at the `bcctr 20,0` at
+///   `0x80180018`; no `functions.tsv` row.
+/// - Data word: `0x8032B264` (third of the four entries at
+///   `0x8032B25C..0x8032B268`: `0x8017FFC0, 0x8017FFE0, 0x80180000,
+///   0x80180090`; the type name `nw4hbm::lyt::Layout` starts at
+///   `0x8032B26C`).
+/// - Observed: `lwz r3,0x10(r3)`; `cmpi cr0,3,r3,0`; `bclr 12,2` (`beqlr`,
+///   the null return); `lwz r12,0(r3)`; `lwz r12,0x1C(r12)`;
+///   `mtspr ctr,r12`; `bcctr 20,0`. The `bclr 20,0` at `0x8018001C` is
+///   unreachable from this path and is a separate four-byte leaf.
+///
+/// # Arguments
+/// * `this` - object whose `+0x10` handle is tested (r3).
+///
+/// # Returns
+/// `0`, or the callee's `r3` from the `+0x1C` virtual.
+///
+/// # Side effects
+/// At most one virtual tail call on the handle.
+///
+/// # Confidence
+/// high - the null test, the double indirection and the slot offset are
+/// literal.
+pub unsafe fn fn_80180000(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 0x10) as usize;
+    if object == 0 {
+        return 0;
+    }
+    let vt = crate::platform::read_u32(object) as usize;
+    let f = crate::platform::read_u32(vt + 0x1C) as usize;
+    crate::platform::call1(f, object as u32)
+}
+
+/// Reads the big-endian `u16` through the cursor word at `this` and advances
+/// that word by 2.
+///
+/// # Original (untabled)
+/// - Address: `0x80188960`, extent 28 bytes, ending at the `blr` at
+///   `0x80188978`; no `functions.tsv` row.
+/// - Data word: `0x8032C6F4` (pointer word `+0x8` of the 12-byte record at
+///   `0x8032C6EC`: `0, 0xFFFFFFFF, 0x80188960`); the record at `0x8032C704`
+///   holds `0x80188980` in the same slot.
+/// - Observed: `lwz r5,0(r3)` / `mr r6,r3` / `lwz r4,0(r3)` / `lhz r3,0(r5)` /
+///   `addi r0,r4,2` / `stw r0,0(r6)` / `blr`. The cursor word is loaded twice
+///   before the store, and `lhz` zero-extends.
+///
+/// # Arguments
+/// * `this` - cursor holder; `[this]` is the byte address to read (r3).
+///
+/// # Returns
+/// The zero-extended `u16` read at the old cursor in `r3`.
+///
+/// # Side effects
+/// Stores `old + 2` back to `[this]`.
+///
+/// # Confidence
+/// high - all seven instructions are literal; endianness follows `lhz`.
+pub unsafe fn fn_80188960(this: usize) -> u32 {
+    let cursor = crate::platform::read_u32(this) as usize;
+    let value = crate::platform::read_u16(cursor) as u32;
+    crate::platform::write_u32(this, cursor.wrapping_add(2) as u32);
+    value
+}
+
+/// Reads the byte through the cursor word at `this` and advances that word
+/// by 1.
+///
+/// # Original (untabled)
+/// - Address: `0x80188980`, extent 28 bytes, ending at the `blr` at
+///   `0x80188998`; no `functions.tsv` row.
+/// - Data word: `0x8032C70C` (pointer word `+0x8` of the record at
+///   `0x8032C704`) and `0x8032C7F8` (the record at `0x8032C7F0`); both records
+///   read `0, 0xFFFFFFFF, 0x80188980`.
+/// - Observed: `lwz r5,0(r3)` / `mr r6,r3` / `lwz r4,0(r3)` / `lbz r3,0(r5)` /
+///   `addi r0,r4,1` / `stw r0,0(r6)` / `blr`. Same double cursor load as the
+///   `u16` sibling `0x80188960`.
+///
+/// # Arguments
+/// * `this` - cursor holder; `[this]` is the byte address to read (r3).
+///
+/// # Returns
+/// The byte read at the old cursor in `r3`.
+///
+/// # Side effects
+/// Stores `old + 1` back to `[this]`.
+///
+/// # Confidence
+/// high - all seven instructions are literal.
+pub unsafe fn fn_80188980(this: usize) -> u32 {
+    let cursor = crate::platform::read_u32(this) as usize;
+    let value = crate::platform::read_u8(cursor) as u32;
+    crate::platform::write_u32(this, cursor.wrapping_add(1) as u32);
+    value
+}
+
+/// Returns the constant address `0x803400B0`.
+///
+/// # Original (untabled)
+/// - Address: `0x801BC4A0`, extent 12 bytes, ending at the `blr` at
+///   `0x801BC4A8`; no `functions.tsv` row.
+/// - Data word: `0x80340374` (slot 0 of the jump table at `0x80340374`; the
+///   dispatcher at `0x801BC484..0x801BC49C` builds the base with
+///   `addi r4,r4,884` and indexes it with `lwzx r4,r4,r0`).
+/// - Observed: `lis r3,0x8034` / `addi r3,r3,176` / `blr`; the returned
+///   address lands in a data run whose first word is `0x060000F0`.
+///
+/// # Returns
+/// `0x803400B0` in `r3`.
+///
+/// # Confidence
+/// high - the two address-forming instructions are literal.
+pub unsafe fn fn_801bc4a0() -> u32 {
+    0x8034_00B0
+}

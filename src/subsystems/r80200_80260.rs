@@ -8811,3 +8811,205 @@ pub unsafe fn fn_8025f260() -> u32 {
 pub unsafe fn fn_80242b90() -> u32 {
     0
 }
+
+
+/// Returns constant `0`.
+///
+/// # Original (untabled)
+/// - Address: `0x8020CBEC`, extent 8 bytes, ending at the `blr` at
+///   `0x8020CBF0`; no `functions.tsv` row.
+/// - Data word: `0x80349C4C` (slot 0 of the jump table at `0x80349C4C`, built
+///   by `lis r4,0x8035` / `addi r4,r4,-25524` at `0x8020CBD4`/`0x8020CBE0`
+///   and indexed with `lwzx r4,r4,r0`).
+/// - Observed: `li r3,0` / `blr`; the following slots return `267`, `259`,
+///   `265`, `268`, `269`, `277` and `276`.
+///
+/// # Returns
+/// `0` in `r3`.
+///
+/// # Confidence
+/// high - the two words are the whole body.
+pub unsafe fn fn_8020cbec() -> u32 {
+    0
+}
+
+/// Tail branch into the L2CAP state handler `0x8021441C`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80213284`.
+/// - Address: `0x80213284`, extent `4` bytes, the single tail `b 0x8021441C`
+///   at `0x80213284`; the `bclr 20,0` at `0x80213288` is the shared tail of
+///   the ten-arm ladder and is not reached from this arm.
+/// - Data word: `0x8034A970`, arm 9 of the ten-word table
+///   `0x8034A950..0x8034A974`, whose entries point at the one-instruction
+///   arms `0x80213264..0x80213284` (`0x8021327C`/`0x80213280` target the
+///   sibling handlers `0x80213FDC`/`0x80214238`).
+/// - Observed: `b 0x8021441C`; no GPR is read or written, so `r3`, `r4` and
+///   `r5` reach the handler unchanged.
+///
+/// # Arguments
+/// - `this`, `event`, `arg`: the handler's `r3`/`r4`/`r5`, forwarded intact.
+///
+/// # Returns
+/// Whatever `0x8021441C` returns; that body returns nothing.
+///
+/// # Confidence
+/// high - one tail branch; `0x8021441C` is already transcribed as
+/// `fn_8021441c(this, event, arg)` in `src/subsystems/r80200_80260.rs`.
+pub unsafe fn fn_80213284(this: usize, event: u32, arg: u32) {
+    platform::call3(0x8021_441C, this as u32, event, arg);
+}
+
+/// Tail branch into the port-state body `0x8021B3DC`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021AB30`.
+/// - Address: `0x8021AB30`, extent `4` bytes, the single tail `b 0x8021B3DC`
+///   at `0x8021AB30`; the `bclr 20,0` at `0x8021AB34` closes the seven-arm
+///   ladder and is not reached from this arm.
+/// - Data word: `0x8034BDB0`, arm 6 of the seven-word table
+///   `0x8034BD98..0x8034BDB0`, whose entries point at the arms
+///   `0x8021AB18..0x8021AB30`.
+/// - Observed: `b 0x8021B3DC`; no GPR is touched, so `r3`, `r4` and `r5`
+///   arrive at the callee unchanged.
+///
+/// # Arguments
+/// - `chan`, `event`, `frame`: the callee's `r3`/`r4`/`r5`, forwarded intact.
+///
+/// # Returns
+/// Whatever `0x8021B3DC` returns; that body returns nothing.
+///
+/// # Confidence
+/// high - one tail branch; `0x8021B3DC` is already transcribed as
+/// `fn_8021b3dc(chan, event, frame)` in `src/subsystems/r80200_80260.rs`.
+pub unsafe fn fn_8021ab30(chan: usize, event: u32, frame: usize) {
+    platform::call3(0x8021_B3DC, chan as u32, event, frame as u32);
+}
+
+/// Returns zero: a frameless two-word stub.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80229CC0`.
+/// - Address: `0x80229CC0`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x80229CC4`; three zero words precede (`0x80229CB4..0x80229CBC`), two
+///   follow, and the next stub starts at `0x80229CD0`.
+/// - Data word: `0x8034EC48`, slot 4 of the twenty-one-word method array
+///   `0x8034EC38..0x8034EC88`.
+/// - Observed: `li r3,0`; `bclr 20,0`; no argument register is read.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - two literal instructions, same shape as `0x80229CD0`/`0x80229CE0`
+/// which follow it.
+pub unsafe fn fn_80229cc0() -> u32 {
+    0
+}
+
+/// Returns one: a frameless two-word stub.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022A530`.
+/// - Address: `0x8022A530`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x8022A534`; the preceding body ends at the `bclr 20,0` at
+///   `0x8022A524`, two zero words separate the two, and the next body starts
+///   at `0x8022A540` (`lwz r3,0x14(r3)`).
+/// - Data word: `0x8034CC68`, slot 8 of the method array
+///   `0x8034CC48..0x8034CCA0` of the base vtable `0x8034CC40`.
+/// - Observed: `li r3,1`; `bclr 20,0`; no argument register is read.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8022a530() -> u32 {
+    1
+}
+
+/// Returns the third word of the constructor-table list chain at
+/// `0x8042AC20`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8022A570`.
+/// - Address: `0x8022A570`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x8022A574`; two zero words precede, two follow, and the next body
+///   starts at `0x8022A580` (`addi r0,r13,-0x4A68` / `stw r0,-0x4A60(r13)`).
+/// - Data word: `0x8034CC48`, slot 0 of the method array `0x8034CC48..`
+///   of the base vtable `0x8034CC40`.
+/// - Observed: `addi r3,r13,-19040`; `bclr 20,0`, i.e. `r3 = r13 - 0x4A60`;
+///   with `r13 = 0x8042F680` this is `0x8042AC20`. The body at `0x8022A580`
+///   stores `0x8042AC18` (`r13 - 0x4A68`) into that word, so this getter
+///   returns the middle word of the `0x8042AC18` / `0x8042AC20` /
+///   `0x8042AC28` chain; the derived vtable's slot 0 returns the fourth word,
+///   `0x8042AC28`.
+///
+/// # Arguments
+/// None; the address is a link-time constant.
+///
+/// # Returns
+/// `0x8042AC20`.
+///
+/// # Confidence
+/// high - `addi reg,r13,imm` is a literal address; the chain role matches
+/// the sibling getter already documented in `src/runtime/bt.rs`.
+pub unsafe fn fn_8022a570() -> usize {
+    // r13 - 0x4A60, with r13 = 0x8042F680 (engine::startup::SDA_BASE).
+    crate::engine::startup::SDA_BASE - 0x4A60
+}
+
+/// Returns its third float argument: a frameless two-word stub.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80249BE0`.
+/// - Address: `0x80249BE0`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x80249BE4`; the preceding body ends at the `bclr 20,0` at
+///   `0x80249BD8`, one zero word separates them, two follow, and the next
+///   body starts at `0x80249BF0` (the three-float easing body that uses
+///   `f1`, `f2`, `f3` as `a`, `b`, `t`).
+/// - Data word: `0x80429A00`, first of the two code words
+///   `0x80429A00`/`0x80429A04` inside the float data around the two
+///   vtables (`1e-4f` at `0x804299F8`, `1.0f` at `0x80429A08`).
+/// - Observed: `fmr f1,f3`; `bclr 20,0`; `f1` and `f2` are never read.
+///
+/// # Arguments
+/// - `a` (`f1`), `b` (`f2`): unused.
+/// - `t` (`f3`): copied to the result register.
+///
+/// # Returns
+/// `t`.
+///
+/// # Confidence
+/// high - the copy and `blr` are literal; the `a`/`b`/`t` naming follows the
+/// sibling body at `0x80249BF0`, which subtracts `f1` from `f2` and scales
+/// by `f3`.
+pub unsafe fn fn_80249be0(_a: f32, _b: f32, t: f32) -> f32 {
+    t
+}
+
+/// Returns the constant `0x802F8F98`, the head of the scene-node type
+/// records.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802589D0`.
+/// - Address: `0x802589D0`, extent `12` bytes, ending at the `bclr 20,0` at
+///   `0x802589D8`; the preceding body ends at the `bclr 20,0` at
+///   `0x802589CC`, one zero word follows, and the next body starts at
+///   `0x802589E0` (`stwu r1,-0x40(r1)`).
+/// - Data word: `0x8034E808`, single site between the code words
+///   `0x8034E804` and `0x8034E80C`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-0x7068`, i.e. `0x802F8F98`;
+///   `bclr 20,0`. The word there is `7` followed by the string `"ScnObj"`,
+///   then `8 "ScnLeaf"` and `9 "ScnGroup"`.
+///
+/// # Returns
+/// `0x802F8F98`.
+///
+/// # Confidence
+/// high - both instructions and the pointed-at record table are literal; the
+/// record semantics ("scene-node type records") are `// inferred:` from the
+/// `Scn*` names.
+pub unsafe fn fn_802589d0() -> usize {
+    0x802F_8F98
+}

@@ -17386,3 +17386,256 @@ pub unsafe fn fn_80278ad0(
 pub unsafe fn fn_802b9aa0() -> u32 {
     2
 }
+
+
+/// Returns zero: last slot of the six-word reader method array.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026E060`.
+/// - Address: `0x8026E060`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x8026E064`; the preceding body ends at the `bclr 20,0` at
+///   `0x8026E05C`, two zero words follow, and the next body starts at
+///   `0x8026E070`.
+/// - Data word: `0x8034ECAC`, slot 5 of the six-word method array at
+///   `0x8034EC98` (the reader vtable whose slot 4 is `0x8026E000`).
+/// - Observed: `li r3,0`; `bclr 20,0`; no argument register is read.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - two literal instructions; the sibling slot 3 (`0x8026E070`) is the
+/// `0x20` the reader bounds-checks.
+pub unsafe fn fn_8026e060() -> u32 {
+    0
+}
+
+/// Returns `0x20`: the reader's maximum slice length.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026E070`.
+/// - Address: `0x8026E070`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x8026E074`; two zero words precede and two follow, and the next body
+///   starts at `0x8026E080`.
+/// - Data word: `0x8034ECA4`, slot 3 of the six-word method array at
+///   `0x8034EC98`.
+/// - Observed: `li r3,0x20`; `bclr 20,0`; no argument register is read.
+///
+/// # Returns
+/// `32`.
+///
+/// # Confidence
+/// high - two literal instructions; `0x8026E000` compares its `r5` against
+/// this same `0x20` bound.
+pub unsafe fn fn_8026e070() -> u32 {
+    0x20
+}
+
+/// Clears the reader's base, end and position words.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026E080`.
+/// - Address: `0x8026E080`, extent `20` bytes, ending at the `bclr 20,0` at
+///   `0x8026E090`; two zero words precede, three follow, and the next body
+///   starts at `0x8026E0A0` (`stwu r1,-0x10(r1)`).
+/// - Data word: `0x8034EC40`, slot 2 of the twenty-one-word method array
+///   `0x8034EC38..0x8034EC88`.
+/// - Observed: `li r0,0`; `stw r0,0x14(r3)`; `stw r0,0x18(r3)`;
+///   `stw r0,0x1C(r3)`; `bclr 20,0`.
+///
+/// # Arguments
+/// - `this`: the reader whose `+0x14`, `+0x18` and `+0x1C` words are cleared.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Three word stores; `0x8026E0A0` uses `+0x14` as the base, `+0x18` as the
+/// end and `+0x1C` as the read position.
+///
+/// # Safety
+/// `this + 0x14 .. this + 0x20` must be writable.
+///
+/// # Confidence
+/// high - three stores and `blr`, all literal.
+pub unsafe fn fn_8026e080(this: usize) {
+    platform::write_u32(this + 0x14, 0);
+    platform::write_u32(this + 0x18, 0);
+    platform::write_u32(this + 0x1C, 0);
+}
+
+/// Returns the reader's `+0x18` word (its end pointer/size).
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026E150`.
+/// - Address: `0x8026E150`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x8026E154`; the preceding body ends at the `bclr 20,0` at
+///   `0x8026E144`, two zero words separate them, and the next body starts at
+///   `0x8026E160` (`lwz r3,0x1C(r3)`).
+/// - Data word: `0x8034EC70`, slot 14 of the twenty-one-word method array
+///   `0x8034EC38..0x8034EC88`.
+/// - Observed: `lwz r3,0x18(r3)`; `bclr 20,0`.
+///
+/// # Arguments
+/// - `this`: the reader object.
+///
+/// # Returns
+/// The word at `this + 0x18`.
+///
+/// # Safety
+/// `this + 0x18` must be readable.
+///
+/// # Confidence
+/// high - one load and `blr`.
+pub unsafe fn fn_8026e150(this: usize) -> u32 {
+    platform::read_u32(this + 0x18)
+}
+
+/// Returns the word at `+0x174`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8026FEC0`.
+/// - Address: `0x8026FEC0`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x8026FEC4`; the preceding body ends at the `bclr 20,0` at
+///   `0x8026FEBC`, two zero words follow, and the next body starts at
+///   `0x8026FED0` (`lwz r4,0x170(r3)` / `lwz r0,0x18(r3)` / `subf r3,r4,r0`).
+/// - Data word: `0x8034EF48`, single site inside the code-pointer run
+///   `0x8034EF28..0x8034EF5C`.
+/// - Observed: `lwz r3,0x174(r3)`; `bclr 20,0`.
+///
+/// # Arguments
+/// - `this`: the owning object.
+///
+/// # Returns
+/// The word at `this + 0x174`.
+///
+/// # Safety
+/// `this + 0x174` must be readable.
+///
+/// # Confidence
+/// high - one load and `blr`; the neighbouring getter `0x8026FED0` reads
+/// `+0x170` and `+0x18`, so `+0x174` is the next field.
+pub unsafe fn fn_8026fec0(this: usize) -> u32 {
+    platform::read_u32(this + 0x174)
+}
+
+/// Returns one: a frameless two-word stub.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80274FF0`.
+/// - Address: `0x80274FF0`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x80274FF4`; the preceding body ends at the `bclr 20,0` at
+///   `0x80274FEC`, two zero words follow, and the next body starts at
+///   `0x80275000` (`stwu r1,-0x10(r1)`).
+/// - Data word: `0x8034F074`, slot 3 of the five-pointer run
+///   `0x8034F068..0x8034F078`.
+/// - Observed: `li r3,1`; `bclr 20,0`; no argument register is read.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_80274ff0() -> u32 {
+    1
+}
+
+/// Returns the byte at `+0x107`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8027F3E0`.
+/// - Address: `0x8027F3E0`, extent `8` bytes, ending at the `bclr 20,0` at
+///   `0x8027F3E4`; the preceding word is the `bcctr 20,0` at `0x8027F3DC`,
+///   two zero words follow, and the next body starts at `0x8027F3F0`
+///   (`lbz r3,0x102(r3)`).
+/// - Data word: `0x8034F1C0`, last slot of the five-word method array
+///   `0x8034F1B0..0x8034F1C0` whose base vtable is `0x8034F1A0`.
+/// - Observed: `lbz r3,0x107(r3)`; `bclr 20,0`.
+///
+/// # Arguments
+/// - `this`: the block object.
+///
+/// # Returns
+/// The byte at `this + 0x107`.
+///
+/// # Safety
+/// `this + 0x107` must be readable.
+///
+/// # Confidence
+/// high - one byte load and `blr`; the siblings at `0x8027F3F0`/`0x8027F400`
+/// read `+0x102`/`+0x101` the same way.
+pub unsafe fn fn_8027f3e0(this: usize) -> u8 {
+    platform::read_u8(this + 0x107)
+}
+
+/// Selects one of two child-list walkers.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8029CE80`.
+/// - Address: `0x8029CE80`, extent `28` bytes, ending at the `bclr 20,0` at
+///   `0x8029CE98`; the `bclr 4,2` at `0x8029CE8C` is the early return. The
+///   preceding body ends at the `bclr 20,0` at `0x8029CE74`, two zero words
+///   separate them, one zero word follows and the sibling selector starts at
+///   `0x8029CEA0`.
+/// - Data word: `0x8034F6D8` (slot 0) plus the same slot of the seven
+///   following vtables at `0x8034F6F0`, `0x8034F710`, `0x8034F730`,
+///   `0x8034F748`, `0x8034F760`, `0x8034F778`, `0x8034F798` - eight sites.
+/// - Observed: `cmpi cr0,0,r4,0`; `lis r3,0x802A`; `addi r3,r3,-0x3140`;
+///   `bclr 4,2` (`beqlr`); `lis r3,0x802A`; `addi r3,r3,-0x3110`;
+///   `bclr 20,0`. The two results are `0x8029CEC0` (walks the list at
+///   `+0x38`, link offset from the halfword at `+0x42`, stops at
+///   `[node+0x0C] == 1`) and `0x8029CEF0` (walks the array at `+0x3C`,
+///   indexed by `r5`).
+///
+/// # Arguments
+/// - `flag`: `r4`; zero selects the `+0x38` walker, non-zero the `+0x3C`
+///   walker.
+///
+/// # Returns
+/// `0x8029CEC0` when `flag == 0`, else `0x8029CEF0`.
+///
+/// # Confidence
+/// high - both address materialisations and the `beqlr` are literal; the
+/// "two walkers" wording follows the disassembly of the two returned bodies.
+pub unsafe fn fn_8029ce80(flag: u32) -> usize {
+    if flag == 0 {
+        0x8029_CEC0
+    } else {
+        0x8029_CEF0
+    }
+}
+
+/// Selects one of two walker variants that start from a given node.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8029CEA0`.
+/// - Address: `0x8029CEA0`, extent `28` bytes, ending at the `bclr 20,0` at
+///   `0x8029CEB8`; the `bclr 4,2` at `0x8029CEAC` is the early return; the
+///   selector `0x8029CE80` precedes and the body `0x8029CEC0` follows after
+///   one zero word.
+/// - Data word: `0x8034F6DC` (slot 1) plus the same slot of the seven
+///   following vtables at `0x8034F6F4`, `0x8034F714`, `0x8034F734`,
+///   `0x8034F74C`, `0x8034F764`, `0x8034F77C`, `0x8034F79C` - eight sites.
+/// - Observed: `cmpi cr0,0,r4,0`; `lis r3,0x802A`; `addi r3,r3,-0x30C0`;
+///   `bclr 4,2` (`beqlr`); `lis r3,0x802A`; `addi r3,r3,-0x3080`;
+///   `bclr 20,0`. The two results are `0x8029CF40` (advance by the halfword
+///   at `+0x42`, then walk to `[node+0x0C] == 1`) and `0x8029CF80` (advance
+///   with `lwzx` on the same halfword, then walk the same way).
+///
+/// # Arguments
+/// - `flag`: `r4`; zero selects `0x8029CF40`, non-zero `0x8029CF80`.
+///
+/// # Returns
+/// `0x8029CF40` when `flag == 0`, else `0x8029CF80`.
+///
+/// # Confidence
+/// high - both address materialisations and the `beqlr` are literal; the
+/// "advance from a given node" wording follows the disassembly of both
+/// returned bodies, which consume `r4` as the starting node.
+pub unsafe fn fn_8029cea0(flag: u32) -> usize {
+    if flag == 0 {
+        0x8029_CF40
+    } else {
+        0x8029_CF80
+    }
+}

@@ -7969,3 +7969,1080 @@ pub unsafe fn fn_8003f7b0(this: usize) {
     crate::platform::write_f32(this + 0xD8, 0.0);
     crate::platform::write_f32(this + 0x11C, 0.0);
 }
+
+/// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
+///
+/// Immediately precedes the `batteryInfo` scene body `0x800162C0` in the image.
+///
+/// # Original (untabled)
+/// - Address: `0x800162b0`, extent `16` bytes, ending at `bcctr 20,0` at `0x800162bc`; data word at `0x802ffaf8` (twin `0x802ffb28`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_800162b0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x14` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80016990`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001699c`; data word at `0x802ffafc` (twin `0x802ffb2c`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80016990(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x1c` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800169a0`, extent `16` bytes, ending at `bcctr 20,0` at `0x800169ac`; data word at `0x802ffb04` (twin `0x802ffb34`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x1c(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_800169a0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x1c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x20` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800169b0`, extent `16` bytes, ending at `bcctr 20,0` at `0x800169bc`; data word at `0x802ffb08` (twin `0x802ffb38`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_800169b0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x24` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800169c0`, extent `16` bytes, ending at `bcctr 20,0` at `0x800169cc`; data word at `0x802ffb0c` (twin `0x802ffb3c`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_800169c0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800169d0`, extent `16` bytes, ending at `bcctr 20,0` at `0x800169dc`; data word at `0x802ffb10` (twin `0x802ffb40`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_800169d0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x2c` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800169e0`, extent `16` bytes, ending at `bcctr 20,0` at `0x800169ec`; data word at `0x802ffb14` (twin `0x802ffb44`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2c(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_800169e0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
+///
+/// Followed at `0x80017440` by the `errorInfo` close thunk `fn_80017440`.
+///
+/// # Original (untabled)
+/// - Address: `0x80017430`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001743c`; data word at `0x80300118` (twin `0x80300148`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80017430(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x14` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80018170`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001817c`; data word at `0x8030011c` (twin `0x8030014c`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80018170(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x20` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80018260`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001826c`; data word at `0x80300128` (twin `0x80300158`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80018260(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x24` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80018270`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001827c`; data word at `0x8030012c` (twin `0x8030015c`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80018270(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80018280`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001828c`; data word at `0x80300130` (twin `0x80300160`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80018280(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x2c` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80018290`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001829c`; data word at `0x80300134` (twin `0x80300164`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2c(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80018290(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x14` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80019470`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001947c`; data word at `0x80300784` (twin `0x803007b4`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80019470(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x1c` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80019480`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001948c`; data word at `0x8030078c` (twin `0x803007bc`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x1c(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80019480(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x1c) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x20` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80019490`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001949c`; data word at `0x80300790` (twin `0x803007c0`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` / `mtspr ctr,r12` / `bcctr 20,0`; receiver becomes `this+0x18`.
+///
+/// # Returns
+/// The callee's `r3`; only `r3` is read, the rest of the register window is forwarded untouched.
+///
+/// # Confidence
+/// high - the four instructions are literal and the slot offset is explicit.
+pub unsafe fn fn_80019490(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x24` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800194A0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x800194AC`; no `functions.tsv` row.
+/// - Data word: `0x80300794` (slot `+0x14` of the table at `0x80300780`);
+///   the sibling table at `0x803007B0` holds the same value at `0x803007C4`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`. `lwzu` leaves `r3 = this + 0x18`, so the callee's receiver
+///   is the embedded member; the other argument registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3` (the branch is a tail call).
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_800194a0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800194B0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x800194BC`; no `functions.tsv` row.
+/// - Data word: `0x80300798` (slot `+0x18` of the table at `0x80300780`);
+///   the sibling table at `0x803007B0` holds the same value at `0x803007C8`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_800194b0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x2C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800194C0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x800194CC`; no `functions.tsv` row.
+/// - Data word: `0x8030079C` (slot `+0x1C` of the table at `0x80300780`);
+///   the sibling table at `0x803007B0` holds the same value at `0x803007CC`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_800194c0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x14` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001A190`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001A19C`; no `functions.tsv` row.
+/// - Data word: `0x80300B54` (slot `+0x14` of the table at `0x80300B40`);
+///   the sibling table at `0x80300B70` holds the same value at `0x80300B84`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001a190(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x1C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001A1A0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001A1AC`; no `functions.tsv` row.
+/// - Data word: `0x80300B5C` (slot `+0x1C` of the table at `0x80300B40`);
+///   the sibling table at `0x80300B70` holds the same value at `0x80300B8C`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x1C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001a1a0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x1C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x20` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001A1B0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001A1BC`; no `functions.tsv` row.
+/// - Data word: `0x80300B60` (slot `+0x20` of the table at `0x80300B40`);
+///   the sibling table at `0x80300B70` holds the same value at `0x80300B90`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001a1b0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x24` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001A1C0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001A1CC`; no `functions.tsv` row.
+/// - Data word: `0x80300B64` (slot `+0x24` of the table at `0x80300B40`);
+///   the sibling table at `0x80300B70` holds the same value at `0x80300B94`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001a1c0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001A1D0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001A1DC`; no `functions.tsv` row.
+/// - Data word: `0x80300B68` (slot `+0x28` of the table at `0x80300B40`);
+///   the sibling table at `0x80300B70` holds the same value at `0x80300B98`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001a1d0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x2C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001A1E0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001A1EC`; no `functions.tsv` row.
+/// - Data word: `0x80300B6C` (slot `+0x2C` of the table at `0x80300B40`);
+///   the sibling table at `0x80300B70` holds the same value at `0x80300B9C`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001a1e0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x14` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001AE80`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001AE8C`; no `functions.tsv` row.
+/// - Data word: `0x80300F3C` (slot `+0x1C` of the table at `0x80300F20`);
+///   the sibling table at `0x80300F60` holds the same value at `0x80300F6C`
+///   (its slot `+0x0C`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001ae80(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x1C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001AE90`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001AE9C`; no `functions.tsv` row.
+/// - Data word: `0x80300F44` (slot `+0x24` of the table at `0x80300F20`);
+///   the sibling table at `0x80300F60` holds the same value at `0x80300F74`
+///   (its slot `+0x14`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x1C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001ae90(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x1C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x20` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001AEA0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001AEAC`; no `functions.tsv` row.
+/// - Data word: `0x80300F48` (slot `+0x28` of the table at `0x80300F20`);
+///   the sibling table at `0x80300F60` holds the same value at `0x80300F78`
+///   (its slot `+0x18`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001aea0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x24` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001AEB0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001AEBC`; no `functions.tsv` row.
+/// - Data word: `0x80300F4C` (slot `+0x2C` of the table at `0x80300F20`);
+///   the sibling table at `0x80300F60` holds the same value at `0x80300F7C`
+///   (its slot `+0x1C`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001aeb0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001AEC0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001AECC`; no `functions.tsv` row.
+/// - Data word: `0x80300F50` (slot `+0x30` of the table at `0x80300F20`);
+///   the sibling table at `0x80300F60` holds the same value at `0x80300F80`
+///   (its slot `+0x20`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001aec0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x2C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001AED0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001AEDC`; no `functions.tsv` row.
+/// - Data word: `0x80300F54` (slot `+0x34` of the table at `0x80300F20`);
+///   the sibling table at `0x80300F60` holds the same value at `0x80300F84`
+///   (its slot `+0x24`).
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x2C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001aed0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x2C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x18` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001CC90`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001CC9C`; no `functions.tsv` row.
+/// - Data word: `0x8030ED98` (slot `+0x18` of the table at `0x8030ED80`);
+///   the sibling table at `0x8030EDB0` holds the same value at `0x8030EDC8`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x18(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001cc90(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x1C` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001CCA0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001CCAC`; no `functions.tsv` row.
+/// - Data word: `0x8030ED9C` (slot `+0x1C` of the table at `0x8030ED80`);
+///   the sibling table at `0x8030EDB0` holds the same value at `0x8030EDCC`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x1C(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001cca0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x1C) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x10` of the member at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001CCE0`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001CCEC`; no `functions.tsv` row.
+/// - Data word: `0x8030ED90` (slot `+0x10` of the table at `0x8030ED80`);
+///   the sibling table at `0x8030EDB0` holds the same value at `0x8030EDC0`.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` / `mtspr ctr,r12` /
+///   `bcctr 20,0`; `r3` becomes `this + 0x18` and the other argument
+///   registers pass through. The four words after it up to `0x8001CD00` are
+///   padding (`li r3,1` / `blr`, then zero words), not part of this body.
+///
+/// # Arguments
+/// * `this` - outer object; `[this + 0x18]` is the member's vtable pointer.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - four instructions, every operand literal.
+pub unsafe fn fn_8001cce0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Returns constant `0`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001F890`, extent 8 bytes, ending at the `blr` at
+///   `0x8001F894`; no `functions.tsv` row.
+/// - Data word: `0x80301E78` (slot `+0x18` of the 14-slot table at
+///   `0x80301E60`, whose trailing name string `Wm_en_burst_s` starts at
+///   `0x80301E98`).
+/// - Observed: `li r3,0` / `blr`; no other register is touched.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - the two instructions are literal.
+pub unsafe fn fn_8001f890() -> u32 {
+    0
+}
+
+/// Returns constant `0`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001FE50`, extent 8 bytes, ending at the `blr` at
+///   `0x8001FE54`; no `functions.tsv` row.
+/// - Data word: `0x80301CE0` (slot `+0x10` of the table at `0x80301CD0`).
+/// - Observed: `li r3,0` / `blr`; the two zero words at `0x8001FE58` are
+///   padding before the next entry at `0x8001FE60`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - the two instructions are literal.
+pub unsafe fn fn_8001fe50() -> u32 {
+    0
+}
+
+/// Reloads the fourth argument and tail-dispatches vtable entry `+0x220`.
+///
+/// # Original (untabled)
+/// - Address: `0x8001FE60`, extent 16 bytes, ending at the `bcctr 20,0` at
+///   `0x8001FE70`; no `functions.tsv` row.
+/// - Data word: `0x80301CF0` (slot `+0x20` of the table at `0x80301CD0`).
+/// - Observed: `lwz r12,0x60(r3)` / `lwz r4,0x4(r5)` / `lwz r12,0x220(r12)` /
+///   `mtspr ctr,r12` / `bcctr 20,0`; `r3` and `r5` pass through unchanged,
+///   only `r4` is replaced by the word at `[r5 + 4]`.
+///
+/// # Arguments
+/// * `this` - object whose `+0x60` word is the vtable pointer.
+/// * `_arg4` - incoming `r4`; overwritten before the branch.
+/// * `source` - the caller's `r5`; `[source + 4]` becomes the callee's `r4`
+///   and `source` itself stays in `r5`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - five instructions, every operand literal.
+pub unsafe fn fn_8001fe60(this: usize, _arg4: u32, source: usize) -> u32 {
+    let vt = crate::platform::read_u32(this + 0x60) as usize;
+    let f = crate::platform::read_u32(vt + 0x220) as usize;
+    crate::platform::call3(
+        f,
+        this as u32,
+        crate::platform::read_u32(source + 4),
+        source as u32,
+    )
+}
+
+/// Returns the sdata2 single at `r2 - 0x7E18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800203A0`, extent 8 bytes, ending at the `blr` at
+///   `0x800203A4`; no `functions.tsv` row.
+/// - Data word: `0x80301E94` (slot `+0x34`, the last of the 14 slots of the
+///   table at `0x80301E60`).
+/// - Observed: `lfs f1,0xFFFF81E8(r2)` / `blr`. With the image's
+///   `r2 = 0x80433080` the displacement `-0x7E18` selects `0x8042B268`,
+///   whose stored word is `0x00000000`, i.e. `+0.0`.
+///
+/// # Returns
+/// `0.0f`.
+///
+/// # Confidence
+/// high - the displacement and the stored word are literal; the constant is
+/// exactly `+0.0`.
+pub unsafe fn fn_800203a0() -> f32 {
+    crate::platform::read_f32(0x8042_B268)
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x28]` of the sub-object at
+/// `this + 0x4` with that sub-object as the receiver.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80029580`.
+/// - Address: `0x80029580`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8002958C`; the next word (`0x80029590`) is the sibling thunk, so this
+///   body has no data-word site.
+/// - Observed: `lwzu r12,0x4(r3)` loads the sub-object's first word (its vtable)
+///   into `r12` and leaves `r3 = this + 4`; `lwz r12,0x28(r12)` is slot `+0x28`;
+///   `mtspr ctr,r12` / `bcctr 20,0` tail-call it. `r4` is never read.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x04` is read.
+///
+/// # Returns
+/// The dispatched slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions, no branches or immediates to interpret.
+pub unsafe fn fn_80029580(this: u32) -> u32 {
+    // observed: the `lwzu` writeback is the receiver of the call.
+    let interface = this + 4;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x28) as usize,
+        interface,
+    )
+}
+
+/// This-adjustor thunk: tail-dispatches `vtable[0x28]` of the sub-object at
+/// `this + 0x18` with that sub-object as the receiver.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80029590`.
+/// - Address: `0x80029590`, extent `0x10` bytes, ending at the `bcctr 20,0` at
+///   `0x8002959C`; the next word (`0x800295A0`, `stwu r1,0xFFFFFFF0`) starts a
+///   real body, so there is no padding word here.
+/// - Observed: identical in shape to [`fn_80029580`] with the adjustor `0x18`
+///   instead of `0x04`; the same `+0x28` slot.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x18` is read.
+///
+/// # Returns
+/// The dispatched slot's `r3`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_80029590(this: u32) -> u32 {
+    let interface = this + 0x18;
+    let vtable = crate::platform::read_u32(interface as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x28) as usize,
+        interface,
+    )
+}
+
+/// Clears the single word at `this + 0x5D0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002B500`.
+/// - Address: `0x8002B500`, extent `0xC` bytes, ending at the `bclr 20,0` at
+///   `0x8002B508`; the data-word site is `0x8002B50C` (one zero word) and the
+///   next entry starts at `0x8002B510`.
+/// - Observed: `li r0,0` then `stw r0,0x5d0(r3)`; nothing is returned, `r4` is
+///   untouched.
+///
+/// # Arguments
+/// * `this` - object whose `+0x5D0` counter/handle word is reset.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the literal store and zero immediate are unambiguous.
+pub unsafe fn fn_8002b500(this: u32) {
+    crate::platform::write_u32((this + 0x5D0) as usize, 0);
+}
+
+/// Clears `+0x5CC` and `+0x5D4`, then tail-calls `vtable[0x2B0]` with `this`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8002B740`.
+/// - Address: `0x8002B740`, extent `0x1C` bytes, ending at the `bcctr 20,0` at
+///   `0x8002B758`; the data-word site is `0x8002B75C` (one zero word) followed
+///   by the bare `blr` leaf at `0x8002B760`.
+/// - Observed: two `li r0,0` / `stw` pairs (`0x5CC`, `0x5D4`), then
+///   `lwz r12,0x60(r3)` / `lwz r12,0x2b0(r12)` / `mtspr ctr` / `bcctr 20,0`.
+///   `r3` is not rewritten, so the slot receives `this`; the slot's `r3`
+///   survives as the result.
+///
+/// # Arguments
+/// * `this` - object carrying the vtable pointer at `+0x60`.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Side effects
+/// Two stores and one indirect tail call.
+///
+/// # Confidence
+/// high - stores, slot offsets and the tail dispatch are all literal.
+pub unsafe fn fn_8002b740(this: u32) -> u32 {
+    crate::platform::write_u32((this + 0x5CC) as usize, 0);
+    crate::platform::write_u32((this + 0x5D4) as usize, 0);
+    let vtable = crate::platform::read_u32((this + 0x60) as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x2B0) as usize,
+        this,
+    )
+}
+
+/// Stores one sdata2 float into the three words at `+0x75C`, `+0x760` and
+/// `+0x764`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80034120`.
+/// - Address: `0x80034120`, extent `0x14` bytes, ending at the `bclr 20,0` at
+///   `0x80034130`; the data-word site is `0x80034134..0x8003413C` (three zero
+///   words) and the next entry starts at `0x80034140`.
+/// - Observed: `lfs f0,r2-0x7B74` with `r2 = 0x80433080` reads `0x8042B50C`,
+///   whose image word is `0x00000000` (`0.0f`); it is stored three times with
+///   `stfs`. `r4` is untouched and nothing is returned.
+///
+/// # Arguments
+/// * `this` - object whose `+0x75C..+0x768` float triple is zeroed.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the constant's image word is read at `0x8042B50C`; the three stores
+/// and the base register are literal.
+pub unsafe fn fn_80034120(this: u32) {
+    // sdata2 `0x8042B50C` = `0.0f` (`lfs f0,r2-0x7B74`, r2 = 0x80433080).
+    const ZERO: f32 = 0.0;
+    crate::platform::write_f32((this + 0x75C) as usize, ZERO);
+    crate::platform::write_f32((this + 0x760) as usize, ZERO);
+    crate::platform::write_f32((this + 0x764) as usize, ZERO);
+}
+
+/// Tail-dispatches `vtable[0x1C]` of the sub-object held at `this + 0x7C`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x80034700`.
+/// - Address: `0x80034700`, extent `0x14` bytes, ending at the `bcctr 20,0` at
+///   `0x80034710`; the data-word site is `0x80034714..0x8003471C` (three zero
+///   words) and the next entry starts at `0x80034720`.
+/// - Observed: `lwz r3,0x7c(r3)` replaces the receiver with the sub-object,
+///   `lwz r12,0x0(r3)` fetches its vtable word and `lwz r12,0x1c(r12)` the slot;
+///   `r4` is never read.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x7C` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - three literal loads and the `bcctr`.
+pub unsafe fn fn_80034700(this: u32) -> u32 {
+    let object = crate::platform::read_u32((this + 0x7C) as usize);
+    let vtable = crate::platform::read_u32(object as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x1C) as usize,
+        object,
+    )
+}
+
+/// Tail-dispatches `vtable[0x0C]` of the sub-object held at `this + 0x7C`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8003A220`.
+/// - Address: `0x8003A220`, extent `0x14` bytes, ending at the `bcctr 20,0` at
+///   `0x8003A230`; the data-word site is `0x8003A234..0x8003A23C` (three zero
+///   words) and the next entry starts at `0x8003A240`.
+/// - Observed: the same three-load shape as [`fn_80034700`] with slot `+0x0C`.
+///
+/// # Arguments
+/// * `this` - outer object; only `+0x7C` is read.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Confidence
+/// high - three literal loads and the `bcctr`.
+pub unsafe fn fn_8003a220(this: u32) -> u32 {
+    let object = crate::platform::read_u32((this + 0x7C) as usize);
+    let vtable = crate::platform::read_u32(object as usize);
+    crate::platform::call1(
+        crate::platform::read_u32(vtable as usize + 0x0C) as usize,
+        object,
+    )
+}
+
+/// Writes zero through `out` and reports `0`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8003C000`.
+/// - Address: `0x8003C000`, extent `0x10` bytes, ending at the `bclr 20,0` at
+///   `0x8003C00C`; the next word (`0x8003C010`, `stwu`) starts a real body, so
+///   there is no data-word site.
+/// - Observed: `li r0,0` / `stw r0,0x0(r4)` / `li r3,0` / `bclr`. `r3` is
+///   written but never read, so it is only the result.
+///
+/// # Arguments
+/// * `_this` - incoming `r3`, never read.
+/// * `out` - first word of the `r4` block; receives `0`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_8003c000(_this: u32, out: u32) -> u32 {
+    crate::platform::write_u32(out as usize, 0);
+    0
+}
