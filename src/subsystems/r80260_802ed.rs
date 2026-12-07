@@ -11783,3 +11783,756 @@ pub unsafe fn fn_802a1a20(this: u32, draw_info: u32, manager: u32) {
         particle = platform::call2(get_next as usize, manager, particle);
     }
 }
+// ===========================================================================
+// The final two first-pool `stwu` starts: `0x802A4F70` and `0x802A9E10`
+// ===========================================================================
+//
+// `candidates-stwu.tsv` listed these two as the last untranscribed standard
+// prologue bodies (558/560). Both are one-shot pointer-table targets
+// (`0x8034F774`, `0x8034F794`) in the particle/effect cluster. They share the
+// same shape: copy the caller's twelve-word record to the stack, adjust every
+// fourth float by a probed direction, transform it, walk the descriptor's node
+// chain writing `+0xCC..+0xD4`, then dispatch a render or a default body on
+// `descriptor+0xB2 & 7`.
+
+/// Copies twelve caller words into a stack record (the listing copies
+/// `0..0x2C` in eight pairs).
+///
+/// # Safety
+/// `src` must be readable through `+0x2C`; `dst` writable through `+0x2C`.
+unsafe fn p15_copy12(dst: usize, src: usize) {
+    for i in 0..12 {
+        write_u32(dst + i * 4, read_u32(src + i * 4));
+    }
+}
+
+/// The repeated `0x501C..0x512C` / `0x5260..0x5370` block: probe a direction,
+/// fold it into the caller record's `+0x88` scale, and add or subtract the
+/// three products from the fourth component of each of three stack vectors.
+///
+/// The listing calls `0x801C9900` on `base + probe`, truncates the first float
+/// to an int (`fctiwz`), and treats kind 0 specially: `0x801C1160(record,
+/// record+0x8C, base+tmp)` and `0x802960F0(base+tmp, base+tmp)`; a zero result
+/// adds only the `+0x88` scale to the third vector's fourth component, while a
+/// non-zero result multiplies the three `tmp` floats by `+0x88` and adds them
+/// when the third float is `<= 0.0`, subtracts otherwise. Kind 1 adds the scale
+/// directly; other kinds do nothing.
+///
+/// # Safety
+/// `record` readable through `+0x8C`; `base` has room for `probe`, `tmp` and
+/// the twelve-float record at `dst`.
+unsafe fn p15_adjust_fourth(base: usize, record: usize, probe: usize, tmp: usize, dst: usize) {
+    platform::call1(0x801C_9900, (base + probe) as u32);
+    let kind = read_f32(base + probe) as i32;
+    if kind == 0 {
+        platform::call3(
+            0x801C_1160,
+            record as u32,
+            (record + 0x8C) as u32,
+            (base + tmp) as u32,
+        );
+        let got = platform::call2(0x8029_60F0, (base + tmp) as u32, (base + tmp) as u32);
+        if got != 0 {
+            let scale = read_f32(record + 0x88);
+            let dx = platform::fmuls(read_f32(base + tmp) as f64, scale as f64);
+            let dy = platform::fmuls(read_f32(base + tmp + 4) as f64, scale as f64);
+            let dz = platform::fmuls(read_f32(base + tmp + 8) as f64, scale as f64);
+            if read_f32(base + tmp + 8) <= 0.0 {
+                write_f32(
+                    base + dst + 0x0C,
+                    platform::fadds(read_f32(base + dst + 0x0C) as f64, dx as f64),
+                );
+                write_f32(
+                    base + dst + 0x1C,
+                    platform::fadds(read_f32(base + dst + 0x1C) as f64, dy as f64),
+                );
+                write_f32(
+                    base + dst + 0x2C,
+                    platform::fadds(read_f32(base + dst + 0x2C) as f64, dz as f64),
+                );
+            } else {
+                write_f32(
+                    base + dst + 0x0C,
+                    platform::fsubs(read_f32(base + dst + 0x0C) as f64, dx as f64),
+                );
+                write_f32(
+                    base + dst + 0x1C,
+                    platform::fsubs(read_f32(base + dst + 0x1C) as f64, dy as f64),
+                );
+                write_f32(
+                    base + dst + 0x2C,
+                    platform::fsubs(read_f32(base + dst + 0x2C) as f64, dz as f64),
+                );
+            }
+            return;
+        }
+    } else if kind != 1 {
+        return;
+    }
+    write_f32(
+        base + dst + 0x2C,
+        platform::fadds(
+            read_f32(base + dst + 0x2C) as f64,
+            read_f32(record + 0x88) as f64,
+        ),
+    );
+}
+
+/// Normalises a three-float vector without a fallback: below `epsilon` the
+/// vector is left untouched (the listing branches straight past the three
+/// `ps_muls0` stores).
+///
+/// # Safety
+/// The vector lives in guest memory; `0x80237BA0` must be the reciprocal square
+/// root helper.
+unsafe fn p15_normalize_keep(v: &mut [f32; 3], epsilon: f32) {
+    let length2 = vector_square_length(v);
+    if !(length2 < epsilon) {
+        let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
+        let scale = rsqrt(length2);
+        v[0] = platform::fmuls(v[0] as f64, scale as f64);
+        v[1] = platform::fmuls(v[1] as f64, scale as f64);
+        v[2] = platform::fmuls(v[2] as f64, scale as f64);
+    }
+}
+
+/// Updates one effect record from a probed direction and dispatches its nodes.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A4F70`.
+/// - Address: `0x802A4F70`, extent `0x89C` bytes, ending at the `bclr 20,0` at
+///   `0x802A580C`; the next start is `0x802A5810`.
+/// - Table: `0x8034F774` names this address; `candidates-stwu.tsv` row
+///   `802a4f70 9421fd50 1 8034f774`.
+/// - Observed: `lhz r30,0x50(r5)` is the row count and `r31 = *(r5+0x24)+0x9C`
+///   the state block; the caller record is the twelve words at `r4+0..0x2C`
+///   plus the float at `+0x88`. The record is copied to `r1+0x170`, the probed
+///   fourth components are adjusted, `0x8029CFC0` builds the matrix at
+///   `r1+0x1A0`, `0x80238420` projects `r1+0x1C8/0x1B8/0x1A8`, and
+///   `0x802A5810` produces `r1+0x98`. The node walk starts at `*(r5+0x3C)`,
+///   steps by the `+0x42` halfword and stops at the first `+0xCC >= 0.0`.
+///   The same copy/adjust block then runs again on `r1+0x140` before
+///   `0x801C0540`. `descriptor+0xB2 & 7` and the row count choose between the
+///   vtable-worker render loop (`+0x18`/`+0x10`/`+0x14`) and the default
+///   `0x8029B340` path, which ends in `0x802A2DE0` when `+0xAD != 3` or in
+///   `0x802A47C0` when it is.
+///
+/// # Arguments
+/// * `this` - dispatch object whose vtable supplies the three workers (`r3`).
+/// * `record` - twelve-word source record plus the `+0x88` scale (`r4`).
+/// * `descriptor` - node-chain descriptor (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// All three objects must be live; the record must be readable through `+0x8C`
+/// and the descriptor's node chain null-terminated at the `+0x42` stride.
+pub unsafe fn fn_802a4f70(this: usize, record: usize, descriptor: usize) {
+    let count = read_u16(descriptor + 0x50) as u32;
+    let state = read_u32(descriptor + 0x24) as usize + 0x9C;
+    if count == 0 {
+        return;
+    }
+
+    let mut scratch = GuestLocal::new([0u8; 0x2C0]);
+    let base = scratch.as_mut_ptr() as usize;
+
+    p15_copy12(base + 0x170, record);
+    if read_f32(record + 0x88) != 0.0 {
+        p15_adjust_fourth(base, record, 0xC0, 0x38, 0x170);
+    }
+
+    platform::call3(
+        0x8029_CFC0,
+        (base + 0x1A0) as u32,
+        (base + 0x170) as u32,
+        descriptor as u32,
+    );
+    write_f32(base + 0x2C, read_f32(base + 0x1A8));
+    write_f32(base + 0x30, read_f32(base + 0x1B8));
+    write_f32(base + 0x34, read_f32(base + 0x1C8));
+    platform::call3(
+        0x8023_8420,
+        (base + 0x25C) as u32,
+        (base + 0x208) as u32,
+        (base + 0x2C) as u32,
+    );
+    platform::call4(
+        0x802A_5810,
+        (base + 0x98) as u32,
+        this as u32,
+        state as u32,
+        (base + 0x1A0) as u32,
+    );
+
+    let stride = read_u16(descriptor + 0x42) as usize;
+    let mut node = read_u32(descriptor + 0x3C) as usize;
+    while node != 0 {
+        if read_f32(node + 0xCC) >= 0.0 {
+            break;
+        }
+        write_f32(node + 0xCC, read_f32(base + 0x98));
+        write_f32(node + 0xD0, read_f32(base + 0x9C));
+        write_f32(node + 0xD4, read_f32(base + 0xA0));
+        node = read_u32(node + stride) as usize;
+    }
+
+    let word0 = read_u16(state);
+    let selector = read_u8(state + 0xAD);
+    let bit = ((word0 as u32 >> 11) & 1) as u32;
+    let mut flags = if selector == 2 { 8u32 } else { 0 };
+    if bit != 0 {
+        flags |= 0x10;
+    }
+
+    p15_copy12(base + 0x140, record);
+    if read_f32(record + 0x88) != 0.0 {
+        p15_adjust_fourth(base, record, 0xA4, 0x20, 0x140);
+    }
+    platform::call3(
+        0x801C_0540,
+        (base + 0x140) as u32,
+        (base + 0x1D8) as u32,
+        (base + 0x140) as u32,
+    );
+
+    if flags & 8 != 0 {
+        if platform::call2(0x801C_07A0, (base + 0x140) as u32, (base + 0x110) as u32) != 0 {
+            let x = read_f32(base + 0x118);
+            let y = read_f32(base + 0x128);
+            let z = read_f32(base + 0x138);
+            write_f32(base + 0x80, x);
+            write_f32(base + 0x84, y);
+            write_f32(base + 0x88, z);
+            write_f32(base + 0x268, x);
+            write_f32(base + 0x26C, y);
+            write_f32(base + 0x270, z);
+        } else {
+            write_f32(base + 0x74, 0.0);
+            write_f32(base + 0x78, 0.0);
+            write_f32(base + 0x7C, 1.0);
+            write_f32(base + 0x268, 0.0);
+            write_f32(base + 0x26C, 0.0);
+            write_f32(base + 0x270, 1.0);
+        }
+    }
+
+    let mode = read_u8(state + 0xB2) & 7;
+    let render = (mode == 1 && count < 3) || (mode == 0 && count < 2);
+
+    if render {
+        let vtable = read_u32(this) as usize;
+        let worker = platform::call2(
+            read_u32(vtable + 0x18) as usize,
+            this as u32,
+            descriptor as u32,
+        ) as usize;
+        let first = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, bit) as usize;
+        let second = platform::call2(read_u32(vtable + 0x14) as usize, this as u32, bit) as usize;
+
+        let mut node = platform::call1(first, descriptor as u32) as usize;
+        if node == 0 {
+            return;
+        }
+        loop {
+            platform::call3(
+                worker,
+                (base + 0x8C) as u32,
+                (base + 0x1A0) as u32,
+                node as u32,
+            );
+            let source = if flags & 8 != 0 {
+                node + 0xCC
+            } else {
+                base + 0x268
+            };
+            platform::call3(
+                0x801C_1530,
+                this as u32,
+                source as u32,
+                (base + 0x08) as u32,
+            );
+
+            let mut v = [
+                read_f32(base + 0x08),
+                read_f32(base + 0x0C),
+                read_f32(base + 0x10),
+            ];
+            vector_normalize3(
+                &mut v,
+                read_f32(VEC_EPSILON_62),
+                [
+                    read_f32(base + 0x25C),
+                    read_f32(base + 0x260),
+                    read_f32(base + 0x264),
+                ],
+            );
+            write_f32(base + 0x08, v[0]);
+            write_f32(base + 0x0C, v[1]);
+            write_f32(base + 0x10, v[2]);
+
+            platform::call3(
+                0x801C_1530,
+                (base + 0x08) as u32,
+                this as u32,
+                (base + 0x14) as u32,
+            );
+            let mut v2 = [
+                read_f32(base + 0x14),
+                read_f32(base + 0x18),
+                read_f32(base + 0x1C),
+            ];
+            p15_normalize_keep(&mut v2, read_f32(VEC_EPSILON_62));
+            write_f32(base + 0x14, v2[0]);
+            write_f32(base + 0x18, v2[1]);
+            write_f32(base + 0x1C, v2[2]);
+
+            write_f32(node + 0xCC, v2[0]);
+            write_f32(node + 0xD0, v2[1]);
+            write_f32(node + 0xD4, v2[2]);
+
+            let block = [
+                read_f32(base + 0x08),
+                read_f32(base + 0x8C),
+                read_f32(base + 0x14),
+                read_f32(node + 0xAC),
+                read_f32(base + 0x0C),
+                read_f32(base + 0x90),
+                read_f32(base + 0x18),
+                read_f32(node + 0xB0),
+                read_f32(base + 0x10),
+                read_f32(base + 0x94),
+                read_f32(base + 0x1C),
+                read_f32(node + 0xB4),
+            ];
+            for (index, value) in block.iter().enumerate() {
+                write_f32(base + 0xE0 + index * 4, *value);
+            }
+
+            node = platform::call2(second, descriptor as u32, node as u32) as usize;
+            if node == 0 {
+                break;
+            }
+        }
+        return;
+    }
+
+    platform::call4(
+        0x8029_B340,
+        this as u32,
+        descriptor as u32,
+        (read_u32(descriptor + 0x24) + 0x9C) as u32,
+        record as u32,
+    );
+    platform::call3(0x801C_5820, 0, 1, 1);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    if read_u8(this + 0xD0) != 0 {
+        platform::call2(0x801C_37C0, 13, 1);
+    }
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 4, 0);
+    platform::call1(0x801C_9A60, 0);
+    platform::call2(0x801C_9940, (base + 0x140) as u32, 0);
+
+    let vtable = read_u32(this) as usize;
+    let worker = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, bit) as usize;
+    if read_u8(this + 0xD0) != 0 {
+        flags |= 1;
+    }
+    let node = platform::call2(worker, descriptor as u32, bit) as usize;
+    platform::call6(
+        0x8029_BAB0,
+        this as u32,
+        node as u32,
+        state as u32,
+        record as u32,
+        1,
+        0,
+    );
+
+    let selector = read_u8(state + 0xAD);
+    if selector == 3 {
+        let word0 = read_u16(state) as u32;
+        let mut extra = 0u32;
+        if word0 & 8 == 0 {
+            let p = read_u32(this + 0xC8) as usize;
+            let p = read_u32(p + 0x20) as usize;
+            let p = read_u32(p + 0xBC) as usize;
+            let p = read_u32(p + 0x20) as usize;
+            if read_u8(p + 0x10000 - 0x3F9C) == 0 {
+                extra = 1;
+            }
+        }
+        platform::call4(
+            0x802A_47C0,
+            this as u32,
+            (base + 0x1A0) as u32,
+            flags,
+            extra,
+        );
+        return;
+    }
+
+    write_f32(base + 0x5C, -1.0);
+    write_f32(base + 0x60, 0.0);
+    write_f32(base + 0x64, 0.0);
+    write_f32(base + 0x68, 1.0);
+    write_f32(base + 0x6C, 0.0);
+    write_f32(base + 0x70, 0.0);
+    platform::call5(
+        0x802A_2DE0,
+        this as u32,
+        (base + 0x1A0) as u32,
+        flags,
+        (base + 0x68) as u32,
+        (base + 0x5C) as u32,
+    );
+
+    if selector == 1 {
+        write_f32(base + 0x44, 0.0);
+        write_f32(base + 0x48, 0.0);
+        write_f32(base + 0x4C, 1.0);
+        write_f32(base + 0x50, 0.0);
+        write_f32(base + 0x54, 0.0);
+        write_f32(base + 0x58, -1.0);
+        platform::call5(
+            0x802A_2DE0,
+            this as u32,
+            (base + 0x1A0) as u32,
+            flags,
+            (base + 0x50) as u32,
+            (base + 0x44) as u32,
+        );
+    }
+}
+
+/// Byte-level twin of [`fn_802a4f70`] for the second pointer-table entry.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x802A9E10`.
+/// - Address: `0x802A9E10`, extent `0xA14` bytes, ending at the `bclr 20,0` at
+///   `0x802AA824`; the next start is `0x802AA830`.
+/// - Table: `0x8034F794` names this address; `candidates-stwu.tsv` row
+///   `802a9e10 9421fd80 1 8034f794`.
+/// - Observed: same record/descriptor split as [`fn_802a4f70`], but one
+///   copy/adjust block (`r1+0x140`, probe `+0x90`, temporary `+0x38`), the node
+///   walk stops at `+0xCC >= 1.0` (`0x8042F02C`), and the render loop's first
+///   worker receives `record+0x5C` with the matrix at `r1+0x170`. The default
+///   path additionally initialises the four direction triples at
+///   `0x80423810/381C/3828/3834` from the `r13-0x48C8` flags, then dispatches
+///   `0x802A7CA0`/`0x802A8020`/`0x802A8440` on `*(*(r1+0x170)+0x24)+0x14E & 7`,
+///   repeating with the second triple pair when `+0xAD == 1`, and reaches
+///   `0x802A9640` when `+0xAD == 3`.
+///
+/// # Arguments
+/// * `this` - dispatch object whose vtable supplies the three workers (`r3`).
+/// * `record` - twelve-word source record plus the `+0x88` scale (`r4`).
+/// * `descriptor` - node-chain descriptor (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// Same as [`fn_802a4f70`].
+pub unsafe fn fn_802a9e10(this: usize, record: usize, descriptor: usize) {
+    let count = read_u16(descriptor + 0x50) as u32;
+    let state = read_u32(descriptor + 0x24) as usize + 0x9C;
+    if count == 0 {
+        return;
+    }
+
+    let mut scratch = GuestLocal::new([0u8; 0x2C0]);
+    let base = scratch.as_mut_ptr() as usize;
+
+    p15_copy12(base + 0x140, record);
+    if read_f32(record + 0x88) != 0.0 {
+        p15_adjust_fourth(base, record, 0x90, 0x38, 0x140);
+    }
+
+    platform::call3(
+        0x8029_CFC0,
+        (base + 0x170) as u32,
+        (base + 0x140) as u32,
+        descriptor as u32,
+    );
+    write_f32(base + 0x2C, read_f32(base + 0x178));
+    write_f32(base + 0x30, read_f32(base + 0x188));
+    write_f32(base + 0x34, read_f32(base + 0x198));
+    platform::call3(
+        0x8023_8420,
+        (base + 0x22C) as u32,
+        (base + 0x1D8) as u32,
+        (base + 0x2C) as u32,
+    );
+    platform::call4(
+        0x802A_A830,
+        (base + 0x68) as u32,
+        this as u32,
+        state as u32,
+        (base + 0x170) as u32,
+    );
+
+    let stride = read_u16(descriptor + 0x42) as usize;
+    let mut node = read_u32(descriptor + 0x3C) as usize;
+    while node != 0 {
+        if read_f32(node + 0xCC) >= 1.0 {
+            break;
+        }
+        write_f32(node + 0xCC, read_f32(base + 0x68));
+        write_f32(node + 0xD0, read_f32(base + 0x6C));
+        write_f32(node + 0xD4, read_f32(base + 0x70));
+        node = read_u32(node + stride) as usize;
+    }
+
+    let word0 = read_u16(state);
+    let selector = read_u8(state + 0xAD);
+    let bit = ((word0 as u32 >> 11) & 1) as u32;
+    let mut flags = if selector == 2 { 8u32 } else { 0 };
+    if bit != 0 {
+        flags |= 0x10;
+    }
+
+    p15_copy12(base + 0x110, record);
+    if read_f32(record + 0x88) != 0.0 {
+        p15_adjust_fourth(base, record, 0x74, 0x20, 0x110);
+    }
+    platform::call3(
+        0x801C_0540,
+        (base + 0x110) as u32,
+        (base + 0x1A8) as u32,
+        (base + 0x110) as u32,
+    );
+
+    if flags & 8 != 0 {
+        if platform::call2(0x801C_07A0, (base + 0x110) as u32, (base + 0xE0) as u32) != 0 {
+            let x = read_f32(base + 0xE8);
+            let y = read_f32(base + 0xF8);
+            let z = read_f32(base + 0x108);
+            write_f32(base + 0x50, x);
+            write_f32(base + 0x54, y);
+            write_f32(base + 0x58, z);
+            write_f32(base + 0x238, x);
+            write_f32(base + 0x23C, y);
+            write_f32(base + 0x240, z);
+        } else {
+            write_f32(base + 0x44, 0.0);
+            write_f32(base + 0x48, 0.0);
+            write_f32(base + 0x4C, 1.0);
+            write_f32(base + 0x238, 0.0);
+            write_f32(base + 0x23C, 0.0);
+            write_f32(base + 0x240, 1.0);
+        }
+    }
+
+    let mode = read_u8(state + 0xB2) & 7;
+    if (mode == 1 && count < 3) || (mode == 0 && count < 2) {
+        let vtable = read_u32(this) as usize;
+        let worker = platform::call2(
+            read_u32(vtable + 0x18) as usize,
+            this as u32,
+            descriptor as u32,
+        ) as usize;
+        let first = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, bit) as usize;
+        let second = platform::call2(read_u32(vtable + 0x14) as usize, this as u32, bit) as usize;
+
+        let mut node = platform::call1(first, descriptor as u32) as usize;
+        if node == 0 {
+            return;
+        }
+        loop {
+            platform::call3(
+                worker,
+                (base + 0x5C) as u32,
+                (base + 0x170) as u32,
+                node as u32,
+            );
+            let source = if flags & 8 != 0 {
+                node + 0xCC
+            } else {
+                base + 0x238
+            };
+            platform::call3(
+                0x801C_1530,
+                this as u32,
+                source as u32,
+                (base + 0x08) as u32,
+            );
+
+            let mut v = [
+                read_f32(base + 0x08),
+                read_f32(base + 0x0C),
+                read_f32(base + 0x10),
+            ];
+            vector_normalize3(
+                &mut v,
+                read_f32(VEC_EPSILON_AB),
+                [
+                    read_f32(base + 0x22C),
+                    read_f32(base + 0x230),
+                    read_f32(base + 0x234),
+                ],
+            );
+            write_f32(base + 0x08, v[0]);
+            write_f32(base + 0x0C, v[1]);
+            write_f32(base + 0x10, v[2]);
+
+            platform::call3(
+                0x801C_1530,
+                (base + 0x08) as u32,
+                this as u32,
+                (base + 0x14) as u32,
+            );
+            let mut v2 = [
+                read_f32(base + 0x14),
+                read_f32(base + 0x18),
+                read_f32(base + 0x1C),
+            ];
+            p15_normalize_keep(&mut v2, read_f32(VEC_EPSILON_AB));
+            write_f32(base + 0x14, v2[0]);
+            write_f32(base + 0x18, v2[1]);
+            write_f32(base + 0x1C, v2[2]);
+
+            write_f32(node + 0xCC, v2[0]);
+            write_f32(node + 0xD0, v2[1]);
+            write_f32(node + 0xD4, v2[2]);
+
+            let block = [
+                read_f32(base + 0x08),
+                read_f32(base + 0x5C),
+                read_f32(base + 0x14),
+                read_f32(node + 0xAC),
+                read_f32(base + 0x0C),
+                read_f32(base + 0x60),
+                read_f32(base + 0x18),
+                read_f32(node + 0xB0),
+                read_f32(base + 0x10),
+                read_f32(base + 0x64),
+                read_f32(base + 0x1C),
+                read_f32(node + 0xB4),
+            ];
+            for (index, value) in block.iter().enumerate() {
+                write_f32(base + 0xB0 + index * 4, *value);
+            }
+
+            node = platform::call2(second, descriptor as u32, node as u32) as usize;
+            if node == 0 {
+                break;
+            }
+        }
+        return;
+    }
+
+    platform::call4(
+        0x8029_B340,
+        this as u32,
+        descriptor as u32,
+        (read_u32(descriptor + 0x24) + 0x9C) as u32,
+        record as u32,
+    );
+    platform::call3(0x801C_5820, 0, 1, 1);
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    if read_u8(this + 0xD0) != 0 {
+        platform::call2(0x801C_37C0, 13, 1);
+    }
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+    platform::call5(0x801C_40B0, 0, 13, 1, 4, 0);
+    platform::call1(0x801C_9A60, 0);
+    platform::call2(0x801C_9940, (base + 0x110) as u32, 0);
+
+    let vtable = read_u32(this) as usize;
+    let worker = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, bit) as usize;
+    if read_u8(this + 0xD0) != 0 {
+        flags |= 1;
+    }
+    let node = platform::call2(worker, descriptor as u32, bit) as usize;
+    platform::call6(
+        0x8029_BAB0,
+        this as u32,
+        node as u32,
+        state as u32,
+        record as u32,
+        1,
+        0,
+    );
+
+    // One-time direction triples at `0x80423810/381C/3828/3834`.
+    let flags_base = 0x8042_ADB8usize;
+    let triples: [(usize, [f32; 3]); 4] = [
+        (0x8042_3810, [1.0, 0.0, 0.0]),
+        (0x8042_381C, [-1.0, 0.0, 0.0]),
+        (0x8042_3828, [0.0, 0.0, 1.0]),
+        (0x8042_3834, [0.0, 0.0, -1.0]),
+    ];
+    for (index, (address, values)) in triples.iter().enumerate() {
+        if read_u8(flags_base + index) as i8 == 0 {
+            write_f32(*address, values[0]);
+            write_f32(*address + 4, values[1]);
+            write_f32(*address + 8, values[2]);
+            write_u8(flags_base + index, 1);
+        }
+    }
+
+    let mut size = read_u8(state + 0xB1);
+    if size == 0 {
+        size = 1;
+    }
+    let selector = read_u8(state + 0xAD);
+
+    if selector != 3 {
+        let holder = read_u32(base + 0x170) as usize;
+        let object = read_u32(holder + 0x24) as usize;
+        let kind = read_u8(object + 0x14E) & 7;
+        let function = if kind == 1 {
+            0x802A_8020usize
+        } else if kind == 2 {
+            0x802A_8440usize
+        } else {
+            0x802A_7CA0usize
+        };
+        platform::call6(
+            function,
+            this as u32,
+            (base + 0x170) as u32,
+            size as u32,
+            flags,
+            0x8042_3810,
+            0x8042_381C,
+        );
+        if selector == 1 {
+            platform::call6(
+                function,
+                this as u32,
+                (base + 0x170) as u32,
+                size as u32,
+                flags,
+                0x8042_3828,
+                0x8042_3834,
+            );
+        }
+        return;
+    }
+
+    let word0 = read_u16(state) as u32;
+    let mut extra = 0u32;
+    if word0 & 8 == 0 {
+        let p = read_u32(this + 0xC8) as usize;
+        let p = read_u32(p + 0x20) as usize;
+        let p = read_u32(p + 0xBC) as usize;
+        let p = read_u32(p + 0x20) as usize;
+        if read_u8(p + 0x10000 - 0x3F9C) == 0 {
+            extra = 1;
+        }
+    }
+    platform::call5(
+        0x802A_9640,
+        this as u32,
+        (base + 0x170) as u32,
+        size as u32,
+        flags,
+        extra,
+    );
+}
+

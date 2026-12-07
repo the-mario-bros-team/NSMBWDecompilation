@@ -44,13 +44,13 @@ understood.
   (118 data-referenced + 301 unreferenced) and finally to the current residual
   sweep; the large/oblique deferrals are collected in
   `work/phase15/deferred/d00..d07`.
-- **1,448 untabled bodies** are staged in `src/subsystems/r*.rs` (about
+- **1,450 untabled bodies** are staged in `src/subsystems/r*.rs` (about
   96.7% of the 22,709-row corpus when combined with the 20,509 already
-  transcribed): **558 / 560** in `candidates-stwu.tsv`, **348 / 348** in
+  transcribed): **560 / 560** in `candidates-stwu.tsv` (first pool complete), **348 / 348** in
   `candidates-leaf.tsv`, **511 / 693** in `candidates-unreferenced.tsv`, plus
-  31 outside those three lists. Only **6** unique `stwu` bodies remain (all in
-  `r80260_802ed.rs`: `0x802A4F70`, `0x802A9E10`, `0x80278AD0`, `0x8029D340`,
-  `0x8029DD40`, `0x8029E5B0`); `0x801D9960` is covered inside `fn_801d9950` in
+  31 outside those three lists. Three `stwu` starts have no list row and remain
+  (`0x8029D340`, `0x8029DD40`, `0x8029E5B0`); `0x80278AD0` is transcribed in
+  `src/audio/seq.rs`, and `0x801D9960` is covered inside `fn_801d9950` in
   `src/runtime/dvd.rs`, and the 177 remaining `blr` entries in
   `candidates-unreferenced.tsv` are interior returns audited in lanes P101–P111.
   Every body carries `# Original (untabled)` with address, measured extent and

@@ -23,8 +23,8 @@ Last updated: 2026-12-06 (refreshed every other active day)
 
 Key Milestones
   Functions transcribed  [███████████████████░]  96.7%  (estimated 21,957 / 22,709 including untabled, 99.99% of tabled)
-  Phase 1.5 first pool   [███████████████████░]  99.6%  (558 / 560 standard-prologue candidates transcribed)
-  Phase 1.5 all lists    [██████████████████░░]  88.5%  (1,417 / 1,601 candidates across all three lists, including the first pool)
+  Phase 1.5 first pool   [███████████████████░]  100.0%  (560 / 560 standard-prologue candidates transcribed)
+  Phase 1.5 all lists    [██████████████████░░]  88.6%  (1,419 / 1,601 candidates across all three lists, including the first pool)
   Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
 
 Per-Phase Progress

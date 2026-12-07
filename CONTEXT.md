@@ -48,13 +48,13 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 4 is at an estimated 15% implementation.** Native U8, BRRES,
   BRLYT, and BRSTM readers have passed offline checks. Migrating live
   subsystems off guest memory depends on verifying their Rust callers.
-- **Phase 1.5 untabled corpus (unheld):** 1,448 untabled bodies are staged in
-  `src/subsystems/r*.rs` (`candidates-stwu.tsv` 558/560, `candidates-leaf.tsv`
-  348/348, `candidates-unreferenced.tsv` 511/693, plus 31 outside those lists).
-  Only 6 unique `stwu` bodies remain (all in `r80260_802ed.rs`: `0x802A4F70`,
-  `0x802A9E10`, `0x80278AD0`, `0x8029D340`, `0x8029DD40`, `0x8029E5B0`), plus
-  final leaf/blr rescan, `native-hooks` wiring, runtime lockstep verification,
-  and semantic promotion/typing.
+- **Phase 1.5 untabled corpus (unheld):** 1,450 untabled bodies are staged in
+  `src/subsystems/r*.rs` (`candidates-stwu.tsv` 560/560 - first pool complete,
+  `candidates-leaf.tsv` 348/348, `candidates-unreferenced.tsv` 511/693, plus 31
+  outside those lists). Three `stwu` starts outside the lists remain
+  (`0x8029D340`, `0x8029DD40`, `0x8029E5B0`; `0x80278AD0` is transcribed in
+  `src/audio/seq.rs`), plus the final leaf/blr rescan, `native-hooks` wiring,
+  runtime lockstep verification and semantic promotion/typing.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
@@ -262,6 +262,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-06, Claude (Beam Contributor), Phase 1.5 first pool finished.** Transcribed
+  the last two standard-prologue candidates, `0x802A4F70` and `0x802A9E10`, into
+  `src/subsystems/r80260_802ed.rs` (pointer-table targets `0x8034F774`/`0x8034F794`,
+  extents `0x89C`/`0xA14`). `candidates-stwu.tsv` is now 560/560 and the staged corpus
+  is 1,450 bodies. Static gates green: `cargo check --lib` (0 errors, 24 warnings),
+  doc-lint 0, check-dupe-bodies 0 failing, source-integrity 0. Runtime lockstep
+  verification for the staged corpus is still pending; the remaining `stwu` starts are
+  `0x8029D340`, `0x8029DD40`, `0x8029E5B0` (outside the three candidate lists;
+  `0x80278AD0` is transcribed in `src/audio/seq.rs`).
 - **2026-12-06, Gemini (Jett's AI), Phase 1.5 untabled corpus checkpoint.**
   Transcribed 40 of the 46 remaining `stwu` bodies across 9 range modules
   (`r80005_80014.rs`: 3, `r80040_80080.rs`: 1, `r80080_800c0.rs`: 2,
