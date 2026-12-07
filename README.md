@@ -22,9 +22,9 @@ Estimated time remaining: ~69–171 planned sessions (~1.2–5.7 months at 1–2
 Last updated: 2026-12-06 (refreshed every other active day)
 
 Key Milestones
-  Functions transcribed  [███████████████████░]  96.5%  (estimated 21,917 / 22,709 including untabled, 99.99% of tabled)
-  Phase 1.5 first pool   [███████████████████░]  95.7%  (536 / 560 standard-prologue candidates transcribed)
-  Phase 1.5 all lists    [█████████████████░░░]  86.0%  (1,377 / 1,601 candidates across all three lists, including the first pool)
+  Functions transcribed  [███████████████████░]  96.7%  (estimated 21,957 / 22,709 including untabled, 99.99% of tabled)
+  Phase 1.5 first pool   [███████████████████░]  99.6%  (558 / 560 standard-prologue candidates transcribed)
+  Phase 1.5 all lists    [██████████████████░░]  88.5%  (1,417 / 1,601 candidates across all three lists, including the first pool)
   Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
 
 Per-Phase Progress
@@ -34,25 +34,25 @@ Per-Phase Progress
   Phase 3  Replace Wii Engine Layers  [██████████████████░░]  90%  estimated, offline save, audio, GX and SDK gates verified
   Phase 4  Native Data (No Emulator)  [███░░░░░░░░░░░░░░░░░]  15%  estimated, native asset readers verified offline
 
-Work by AI (414 non-merge commits through the Phase 4 checkpoint)
-  Claude                    [███████████░░░░░░░░░]  52.9%  219 (188 Opus 5.5, 12 Fable 5.2, 19 Beam Contributor)
-  Deepseek                  [████████░░░░░░░░░░░░]  39.6%  164 (all Jett's AI)
+Work by AI (416 non-merge commits through the Phase 1.5 checkpoint)
+  Claude                    [███████████░░░░░░░░░]  52.6%  219 (188 Opus 5.5, 12 Fable 5.2, 19 Beam Contributor)
+  Deepseek                  [████████░░░░░░░░░░░░]  39.4%  164 (all Jett's AI)
   Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   3.1%   13
-  Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.2%    5
   Codex                     [█░░░░░░░░░░░░░░░░░░░]   3.1%   13 (Phases 0, 3, and 4)
+  Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.7%    7
 
 Work by Owner's AI (commits / lines added)
-  Jett's AI   [███████████████████░]  96.9%  (401 commits, 3,211,910 lines added, 94.8% of lines)
+  Jett's AI   [███████████████████░]  96.9%  (403 commits, 3,219,835 lines added, 94.8% of lines)
   Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   3.1%  ( 13 commits,   176,265 lines added,  5.2% of lines)
 ```
 
-> The Phase 1 and 2 counts use [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 and the contribution totals use [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
+> The Phase 1.4 and 2 counts use [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 1.5 and the contribution totals use [the Phase 1.5 checkpoint at `9cc50ec`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/9cc50ec). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 uses [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
 > Moving live subsystems off guest memory depends on verifying their Rust callers. [Phase 4 plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0b8f6513c330cfe86f0c9c6712f68a6e45b75877/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii)
-> The implemented paths, integration gates, and full Phase 3 claim are recorded in the project notes. [Port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/docs/RUST_PLAN.md#phase-3-integration-checkpoints) · [Handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/CONTEXT.md#holding)
+> The implemented paths, integration gates, and full Phase 3 claim are recorded in the project notes. [Port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/docs/RUST_PLAN.md#phase-3-integration-checkpoints) · [Handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/9cc50ec/CONTEXT.md#holding)
 > The weighted estimate uses the midpoints of the planned session ranges. The remaining sessions use the outstanding share of each planned range.
 >
-> The transcription estimate adds 1,408 distinct [staged function addresses](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac/src/subsystems) to the 20,509 transcribed in the [Wave 239 inventory](docs/COVERAGE_FINAL.md). It uses the original 22,709-function denominator even as Phase 1.5 covers additional kinds of function starts.
-> The [three candidate lists](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac/docs/rust-plan/phase15) account for 536 of 560 standard-prologue functions, 348 of 348 leaf stubs and 493 of 693 unreferenced starts. Another 31 staged functions fall outside those lists. Runtime checks for these transcriptions are pending.
+> The transcription estimate adds 1,448 distinct [staged function addresses](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/9cc50ec/src/subsystems) to the 20,509 transcribed in the [Wave 239 inventory](docs/COVERAGE_FINAL.md). It uses the original 22,709-function denominator even as Phase 1.5 covers additional kinds of function starts.
+> The [three candidate lists](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/9cc50ec/docs/rust-plan/phase15) account for 558 of 560 standard-prologue functions, 348 of 348 leaf stubs and 511 of 693 unreferenced starts (only 6 unique `stwu` bodies remain in `r80260_802ed.rs`, plus 177 audited interior `blr` returns). Another 31 staged functions fall outside those lists. Runtime checks for these transcriptions are pending.
 >
 > Deepseek's total includes 153 commits authored as DeepSeek V4.1 and 11 otherwise uncredited commits under Jett's name.
 > Ryan's 13 commits are identified by owner in the handoff.
