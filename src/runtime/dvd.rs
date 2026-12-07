@@ -30122,6 +30122,10 @@ const SDA_ISFS_TMP_SEQ: usize = SDA_BASE - 0x4C48;
 /// `(prefix, context)` because those are the only two words used before any
 /// call, and the mapper argument is `// unknown:` at the four sites where the
 /// export drops it (0 is passed).
+///
+/// # Covered label
+/// The `stwu` start `0x801D9960` listed in `candidates-unreferenced.tsv` is an
+/// interior label of this body, not a separate function.
 pub unsafe fn fn_801d9950(
     prefix: u32,
     context: usize,

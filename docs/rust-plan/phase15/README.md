@@ -44,15 +44,16 @@ understood.
   (118 data-referenced + 301 unreferenced) and finally to the current residual
   sweep; the large/oblique deferrals are collected in
   `work/phase15/deferred/d00..d07`.
-- **1,450 untabled bodies** are staged in `src/subsystems/r*.rs` (about
-  96.7% of the 22,709-row corpus when combined with the 20,509 already
-  transcribed): **560 / 560** in `candidates-stwu.tsv` (first pool complete), **348 / 348** in
-  `candidates-leaf.tsv`, **511 / 693** in `candidates-unreferenced.tsv`, plus
-  31 outside those three lists. Three `stwu` starts have no list row and remain
-  (`0x8029D340`, `0x8029DD40`, `0x8029E5B0`); `0x80278AD0` is transcribed in
-  `src/audio/seq.rs`, and `0x801D9960` is covered inside `fn_801d9950` in
-  `src/runtime/dvd.rs`, and the 177 remaining `blr` entries in
-  `candidates-unreferenced.tsv` are interior returns audited in lanes P101–P111.
+- **1,452 untabled bodies** are staged in `src/audio/seq.rs` and
+  `src/subsystems/r*.rs` (about 96.7% of the 22,709-row corpus when combined
+  with the 20,509 already transcribed): **560 / 560** in `candidates-stwu.tsv`
+  (first pool complete), **348 / 348** in `candidates-leaf.tsv`,
+  **516 / 693** in `candidates-unreferenced.tsv`, plus 31 outside those three
+  lists. The unreferenced list's remaining 177 `blr` entries are accounted for:
+  173 are interior return labels after tail branches or fall-through (listed in
+  `unreferenced-interior.md`) and 4 are genuine leaves staged after padding;
+  `0x801D9960` is inside `fn_801d9950` in `src/runtime/dvd.rs`. The last three
+  real bodies are the `stwu` starts `0x8029D340`, `0x8029DD40`, `0x8029E5B0`.
   Every body carries `# Original (untabled)` with address, measured extent and
   observed instructions; there are no ledger rows.
 - Later batches are appended here and to the `RUST_PLAN.md` progress table.

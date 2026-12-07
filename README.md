@@ -24,7 +24,7 @@ Last updated: 2026-12-06 (refreshed every other active day)
 Key Milestones
   Functions transcribed  [███████████████████░]  96.7%  (estimated 21,957 / 22,709 including untabled, 99.99% of tabled)
   Phase 1.5 first pool   [███████████████████░]  100.0%  (560 / 560 standard-prologue candidates transcribed)
-  Phase 1.5 all lists    [██████████████████░░]  88.6%  (1,419 / 1,601 candidates across all three lists, including the first pool)
+  Phase 1.5 all lists    [████████████████████]  99.8%  (1,598 / 1,601 accounted: 1,424 transcribed, 173 interior return labels, 1 covered label; 3 stwu bodies remain)
   Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
 
 Per-Phase Progress
@@ -52,7 +52,7 @@ Work by Owner's AI (commits / lines added)
 > The implemented paths, integration gates, and full Phase 3 claim are recorded in the project notes. [Port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/docs/RUST_PLAN.md#phase-3-integration-checkpoints) · [Handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/9cc50ec/CONTEXT.md#holding)
 > The weighted estimate uses the midpoints of the planned session ranges. The remaining sessions use the outstanding share of each planned range.
 >
-> The transcription estimate adds 1,448 distinct [staged function addresses](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/9cc50ec/src/subsystems) to the 20,509 transcribed in the [Wave 239 inventory](docs/COVERAGE_FINAL.md). It uses the original 22,709-function denominator even as Phase 1.5 covers additional kinds of function starts.
+> The transcription estimate adds 1,452 distinct [staged function addresses](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/9cc50ec/src/subsystems) to the 20,509 transcribed in the [Wave 239 inventory](docs/COVERAGE_FINAL.md). It uses the original 22,709-function denominator even as Phase 1.5 covers additional kinds of function starts.
 > The [three candidate lists](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/9cc50ec/docs/rust-plan/phase15) account for 558 of 560 standard-prologue functions, 348 of 348 leaf stubs and 511 of 693 unreferenced starts (only 6 unique `stwu` bodies remain in `r80260_802ed.rs`, plus 177 audited interior `blr` returns). Another 31 staged functions fall outside those lists. Runtime checks for these transcriptions are pending.
 >
 > Deepseek's total includes 153 commits authored as DeepSeek V4.1 and 11 otherwise uncredited commits under Jett's name.

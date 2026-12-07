@@ -7188,3 +7188,25 @@ pub unsafe fn fn_8025ab10(this: u32, task: u32, param: u32, info: u32) {
         }
     }
 }
+
+/// Empty `blr` leaf at `0x8021A5DC`.
+///
+/// # Original (untabled)
+/// - Ghidra: none - no `functions.tsv` row for `0x8021A5DC`.
+/// - Address: `0x8021A5DC`, extent `4` bytes, the single word `blr` at
+///   `0x8021A5DC`; the preceding word is a terminator or zero padding.
+/// - Table: none - no data word names this address; it is an unreferenced
+///   `.text` start in `candidates-unreferenced.tsv`.
+/// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads
+///   an argument register.
+///
+/// # Arguments
+/// None; the body reads no argument register.
+///
+/// # Returns
+/// Nothing (empty leaf).
+///
+/// # Confidence
+/// high - the 4-byte body is exactly one `blr` and it follows padding or a
+/// terminator rather than a live instruction stream.
+pub unsafe fn fn_8021a5dc() {}
