@@ -91,10 +91,7 @@
 //! `high`, the state update is `medium`, and the nine `blr` leaves are `high`;
 //! each `# Confidence` block states what is literal and what is inferred.
 
-use crate::platform::{
-    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
-    GuestLocal,
-};
+use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6};
 
 // ===========================================================================
 // Lane P50 (unreferenced `.text` slice `r16`) - four starts in
@@ -3936,4 +3933,431 @@ pub unsafe fn fn_8019ba00(value: u32) -> u32 {
     let halved = difference >> 1; // rlwinm r0,r0,31,1,31
     let gathered = combined.wrapping_sub(halved); // subf r0,r0,r3
     (gathered << 1) & 0x8000_0000 // rlwinm r3,r0,1,31,31
+}
+
+/// `li r3,0; blr` constant-return leaf.
+///
+/// # Original (untabled)
+/// - Address: `0x801bc590`, extent 8 bytes, ending at `0x801bc594`; no `functions.tsv` row.
+/// - Observed: `li r3,0` / `blr`.
+///
+/// # Returns
+/// `0` in `r3`.
+///
+/// # Confidence
+/// high - both instructions literal.
+pub unsafe fn fn_801bc590() -> u32 { 0 }
+
+/// `lwz r3,-0x4E6C(r13); blr` small-data-area load.
+///
+/// # Original (untabled)
+/// - Address: `0x801bc588`, extent 8 bytes, ending at `0x801bc58c`; no `functions.tsv` row.
+/// - Observed: `lwz r3,0xffffb194(r13)` / `blr`.
+///
+/// # Returns
+/// The word at `SDA_BASE - 0x4E6C` (`0x8042a814`) in `r3`.
+///
+/// # Confidence
+/// high - both instructions literal.
+pub unsafe fn fn_801bc588() -> u32 {
+    crate::platform::read_u32(0x8042_a814)
+}
+
+/// `lis`/`addi` sequence returning the literal `0x80340194`.
+///
+/// # Original (untabled)
+/// - Address: `0x801bc518`, extent 16 bytes, ending at `0x801bc524`; no `functions.tsv` row.
+/// - Observed: `lis r3,0x8034` / `addi r3,r3,0xb0` / `addi r3,r3,0xe4` / `blr`.
+///
+/// # Returns
+/// `0x80340194` in `r3`.
+///
+/// # Confidence
+/// high - the address arithmetic is literal.
+pub unsafe fn fn_801bc518() -> usize { 0x8034_0194 }
+
+/// Clears the first word of the object.
+///
+/// # Original (untabled)
+/// - Address: `0x80183A30`, extent 12 bytes, ending at `blr` at `0x80183A38`.
+/// - Observed: `li r0,-1`; `stw r0,0x0(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - literal store of `0xFFFFFFFF`.
+pub unsafe fn fn_80183a30(this: usize) {
+    write_u32(this, 0xFFFF_FFFF);
+}
+
+/// Returns the constant `255`.
+///
+/// # Original (untabled)
+/// - Address: `0x80183AB0`, extent 8 bytes, ending at `blr` at `0x80183AB4`.
+/// - Observed: `li r3,255`; `blr`.
+/// # Returns
+/// `255`.
+/// # Confidence
+/// high - single literal.
+pub unsafe fn fn_80183ab0() -> u32 {
+    255
+}
+
+/// Copies the `index`-th word of the record table at `+0xD4` to `out`.
+///
+/// # Original (untabled)
+/// - Extent: `0x80184A60..0x80184A74` (20 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm r0,r5,2,0,29` (index * 4) / `add r4,r4,r0` /
+///   `lwz r0,0xD4(r4)` / `stw r0,0(r3)`.
+///
+/// # Arguments
+/// - `out`: destination word (`r3`).
+/// - `table`: record base (`r4`), stride 4 from `+0xD4`.
+/// - `index`: record index (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - four instructions.
+pub unsafe fn fn_80184a60(out: usize, table: usize, index: u32) {
+    let offset = (index << 2) & !3u32;
+    let value = read_u32(table.wrapping_add(offset as usize) + 0xD4);
+    write_u32(out, value);
+}
+
+/// Copies four bytes from `src` into the `index`-th 4-byte record of the table
+/// at `+0xD4`.
+///
+/// # Original (untabled)
+/// - Extent: `0x80184A80..0x80184AAC` (44 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm r0,r4,2,0,29` / `add r4,r3,r0`, then four `lbz` from
+///   `src` interleaved with four `stb` to `+0xD4..+0xD7` - one big-endian word
+///   move.
+///
+/// # Arguments
+/// - `table`: record base (`r3`).
+/// - `index`: record index (`r4`).
+/// - `src`: four source bytes (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the eight byte accesses form one contiguous word copy.
+pub unsafe fn fn_80184a80(table: usize, index: u32, src: usize) {
+    let offset = (index << 2) & !3u32;
+    let base = table.wrapping_add(offset as usize) + 0xD4;
+    write_u32(base, read_u32(src));
+}
+
+/// Reads the `index`-th byte of the table at `+0xD4`.
+///
+/// # Original (untabled)
+/// - Extent: `0x80184AB0..0x80184AC8` (24 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm r5,r4,0,0,29` (index & ~3) / `rlwinm r0,r4,0,30,31`
+///   (index & 3) / `add` twice / `lbz r3,0xD4(r3)`. The two halves recombine to
+///   a byte index.
+///
+/// # Arguments
+/// - `table`: byte-table base (`r3`).
+/// - `index`: byte index (`r4`).
+///
+/// # Returns
+/// The byte at `table + 0xD4 + index`.
+///
+/// # Confidence
+/// high - the split index is an artefact of the original `(i & ~3) + (i & 3)`.
+pub unsafe fn fn_80184ab0(table: usize, index: u32) -> u8 {
+    let aligned = index & !3u32;
+    let low = index & 3;
+    read_u8(table.wrapping_add(aligned as usize) + low as usize + 0xD4)
+}
+
+/// Writes the `index`-th byte of the table at `+0xD4`.
+///
+/// # Original (untabled)
+/// - Extent: `0x80184AD0..0x80184AE8` (24 bytes), ends at `bclr 20,0`.
+/// - observed: the same `(index & ~3) + (index & 3)` address split as
+///   [`fn_80184ab0`], then `stb r5,0xD4(r3)`.
+///
+/// # Arguments
+/// - `table`: byte-table base (`r3`).
+/// - `index`: byte index (`r4`).
+/// - `value`: byte to store (`r5`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - only the final store differs from [`fn_80184ab0`].
+pub unsafe fn fn_80184ad0(table: usize, index: u32, value: u8) {
+    let aligned = index & !3u32;
+    let low = index & 3;
+    write_u8(
+        table.wrapping_add(aligned as usize) + low as usize + 0xD4,
+        value,
+    );
+}
+
+/// Returns the static address `0x80378018`.
+///
+/// # Original (untabled)
+/// - Extent: `0x80184BD0..0x80184BDC` (12 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8038` / `addi r3,r3,-0x7FE8`.
+///
+/// # Returns
+/// `0x80378018`.
+///
+/// # Confidence
+/// high - two address instructions.
+pub unsafe fn fn_80184bd0() -> u32 {
+    0x8037_8018
+}
+
+/// Constant leaf: returns `0`.
+///
+/// # Original (untabled)
+/// - Extent: `0x80184C50..0x80184C58` (8 bytes), ends at `bclr 20,0`.
+/// - observed: `li r3,0`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - one instruction.
+pub unsafe fn fn_80184c50() -> u32 {
+    0
+}
+
+/// Forwards an argument word to `0x801ABBF0` on the SDA1 singleton.
+///
+/// # Original (untabled)
+/// - Extent: `0x801A9AD0..0x801A9ADC` (12 bytes); ends at `b 0x801ABBF0`.
+/// - observed: `mr r4,r3` / `lwz r3,-0x6188(r13)` / `b`.
+///
+/// # Arguments
+/// - `arg`: the caller's `r3`, moved to `r4`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - three instructions.
+pub unsafe fn fn_801a9ad0(arg: u32) -> u32 {
+    let singleton = read_u32(crate::boot::entry::SDA1_BASE - 0x6188);
+    platform::call2(0x801A_BBF0, singleton, arg)
+}
+
+/// Forwards an argument word to `0x801ABCF0` on the SDA1 singleton.
+///
+/// # Original (untabled)
+/// - Extent: `0x801A9AE0..0x801A9AEC` (12 bytes); ends at `b 0x801ABCF0`.
+/// - observed: `mr r4,r3` / `lwz r3,-0x6188(r13)` / `b`.
+///
+/// # Arguments
+/// - `arg`: the caller's `r3`, moved to `r4`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - three instructions.
+pub unsafe fn fn_801a9ae0(arg: u32) -> u32 {
+    let singleton = read_u32(crate::boot::entry::SDA1_BASE - 0x6188);
+    platform::call2(0x801A_BCF0, singleton, arg)
+}
+
+/// Returns the static address `0x803400B0 + 0x26`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC4AC..0x801BC4BC` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x26`.
+///
+/// # Returns
+/// `0x803400D6`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc4ac() -> u32 {
+    0x8034_00D6
+}
+
+/// Returns the static address `0x803400B0 + 0x4C`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC4BC..0x801BC4CC` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x4C`.
+///
+/// # Returns
+/// `0x803400FC`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc4bc() -> u32 {
+    0x8034_00FC
+}
+
+/// Returns the static address `0x803400B0 + 0x72`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC4CC..0x801BC4DC` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x72`.
+///
+/// # Returns
+/// `0x80340122`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc4cc() -> u32 {
+    0x8034_0122
+}
+
+/// Returns the static address `0x803400B0`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC4DC..0x801BC4E8` (12 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0`.
+///
+/// # Returns
+/// `0x803400B0`.
+///
+/// # Confidence
+/// high - two address instructions.
+pub unsafe fn fn_801bc4dc() -> u32 {
+    0x8034_00B0
+}
+
+/// Returns the static address `0x803400B0 + 0x26` (second slot with this id).
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC4E8..0x801BC4F8` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x26`.
+///
+/// # Returns
+/// `0x803400D6`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc4e8() -> u32 {
+    0x8034_00D6
+}
+
+/// Returns the static address `0x803400B0 + 0x98`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC4F8..0x801BC508` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x98`.
+///
+/// # Returns
+/// `0x80340148`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc4f8() -> u32 {
+    0x8034_0148
+}
+
+/// Returns the static address `0x803400B0 + 0xBE`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC508..0x801BC518` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0xBE`.
+///
+/// # Returns
+/// `0x8034016E`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc508() -> u32 {
+    0x8034_016E
+}
+
+/// Returns the static address `0x803400B0 + 0x10A`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC528..0x801BC538` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x10A`.
+///
+/// # Returns
+/// `0x803401BA`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc528() -> u32 {
+    0x8034_01BA
+}
+
+/// Returns the static address `0x803400B0 + 0x4C` (second slot with this id).
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC538..0x801BC548` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x4C`.
+///
+/// # Returns
+/// `0x803400FC`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc538() -> u32 {
+    0x8034_00FC
+}
+
+/// Returns the static address `0x803400B0 + 0x72` (second slot with this id).
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC548..0x801BC558` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x72`.
+///
+/// # Returns
+/// `0x80340122`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc548() -> u32 {
+    0x8034_0122
+}
+
+/// Returns the static address `0x803400B0 + 0x130`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC558..0x801BC568` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x130`.
+///
+/// # Returns
+/// `0x803401E0`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc558() -> u32 {
+    0x8034_01E0
+}
+
+/// Returns the static address `0x803400B0 + 0x156`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC568..0x801BC578` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x156`.
+///
+/// # Returns
+/// `0x80340206`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc568() -> u32 {
+    0x8034_0206
+}
+
+/// Returns the static address `0x803400B0 + 0x17C`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801BC578..0x801BC588` (16 bytes), ends at `bclr 20,0`.
+/// - observed: `lis r3,0x8034` / `addi r3,r3,0xB0` / `addi r3,r3,0x17C`.
+///
+/// # Returns
+/// `0x8034022C`.
+///
+/// # Confidence
+/// high - three address instructions.
+pub unsafe fn fn_801bc578() -> u32 {
+    0x8034_022C
 }

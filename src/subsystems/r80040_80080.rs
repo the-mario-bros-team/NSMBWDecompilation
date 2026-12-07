@@ -65,9 +65,7 @@
 // listing to its own `bclr 20,0`.
 // ---------------------------------------------------------------------------
 
-use crate::platform::{
-    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal,
-};
+use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call1, call2, call3, call4, call5};
 
 /// Destroys a `0x42C`-embedded sub-object, then the `+0x3D0` sub-object, and
 /// optionally frees the allocation.
@@ -4956,4 +4954,568 @@ pub unsafe fn fn_8007d930(this: u32, entry: u32, group: u32, mode: i32, slot: u3
 /// the branch does not touch.
 pub unsafe fn fn_80045f20(this: usize) -> u32 {
     platform::call1(0x8007_f900, this.wrapping_add(0x3e0) as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80040bc0`, extent 16 bytes, ending at `0x80040bcc`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x28`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_80040bc0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x14` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800471e0`, extent 16 bytes, ending at `0x800471ec`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x14(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x14`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800471e0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x18` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80047430`, extent 16 bytes, ending at `0x8004743c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x18(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x18`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_80047430(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80047470`, extent 16 bytes, ending at `0x8004747c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x10`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_80047470(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8004a2b0`, extent 16 bytes, ending at `0x8004a2bc`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x28`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_8004a2b0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0xc` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800591f0`, extent 16 bytes, ending at `0x800591fc`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0xc(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0xc`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800591f0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0xc) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0xc` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800675f0`, extent 16 bytes, ending at `0x800675fc`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0xc(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0xc`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800675f0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0xc) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x20` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x800676f0`, extent 16 bytes, ending at `0x800676fc`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x20`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_800676f0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Returns `1`.
+///
+/// # Original (untabled)
+/// - `0x80040AD0`, extent 8 bytes, ending at `bclr 20,0` at `0x80040AD4`.
+/// - observed: `li r3,1`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80040ad0() -> u32 {
+    1
+}
+
+/// Returns `1`.
+///
+/// # Original (untabled)
+/// - `0x80040AE0`, extent 8 bytes, ending at `bclr 20,0` at `0x80040AE4`.
+/// - observed: `li r3,1`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80040ae0() -> u32 {
+    1
+}
+
+/// Tail-calls `0x80199FB0(this)`.
+///
+/// # Original (untabled)
+/// - `0x80057ED0`, extent 4 bytes, the single `b 0x80199FB0`.
+/// - observed: unconditional tail branch.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80057ed0(this: usize) -> u32 {
+    crate::platform::call1(0x8019_9FB0, this as u32)
+}
+
+/// Sign-extends `r5` then tail-calls `0x8019A1F0(this, arg, extsh(arg2))`.
+///
+/// # Original (untabled)
+/// - `0x80057F50`, extent 8 bytes, ending at `b 0x8019A1F0` at `0x80057F54`.
+/// - observed: `extsh r5,r5; b 0x8019A1F0`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80057f50(this: usize, arg1: u32, arg2: u32) -> u32 {
+    crate::platform::call3(0x8019_A1F0, this as u32, arg1, (arg2 as i16) as u32)
+}
+
+/// Tail-calls `0x8019A0A0(this)`.
+///
+/// # Original (untabled)
+/// - `0x80057FC0`, extent 4 bytes, the single `b 0x8019A0A0`.
+/// - observed: unconditional tail branch.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80057fc0(this: usize) -> u32 {
+    crate::platform::call1(0x8019_A0A0, this as u32)
+}
+
+/// Sign-extends `r5` then tail-calls `0x8019A310(this, arg, extsh(arg2))`.
+///
+/// # Original (untabled)
+/// - `0x80058040`, extent 8 bytes, ending at `b 0x8019A310` at `0x80058044`.
+/// - observed: `extsh r5,r5; b 0x8019A310`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80058040(this: usize, arg1: u32, arg2: u32) -> u32 {
+    crate::platform::call3(0x8019_A310, this as u32, arg1, (arg2 as i16) as u32)
+}
+
+/// Forwards to `vtable[0x28]` of the sub-object at `+0x08`.
+///
+/// # Original (untabled)
+/// - `0x80059190`, extent 28 bytes, ending at `bcctr 20,0` at `0x800591A8`.
+/// - observed: same thunk as [`fn_800181f0`].
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80059190(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 8) as usize;
+    let arg = crate::platform::read_u32(this + 4);
+    let method = crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x28) as usize;
+    crate::platform::call2(method, object as u32, arg)
+}
+
+/// Forwards to `vtable[0x2C]` of the sub-object at `+0x08`.
+///
+/// # Original (untabled)
+/// - `0x800591B0`, extent 28 bytes, ending at `bcctr 20,0` at `0x800591C8`.
+/// - observed: same thunk with slot `0x2C`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800591b0(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 8) as usize;
+    let arg = crate::platform::read_u32(this + 4);
+    let method = crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x2C) as usize;
+    crate::platform::call2(method, object as u32, arg)
+}
+
+/// Forwards to `vtable[0x30]` of the sub-object at `+0x08`.
+///
+/// # Original (untabled)
+/// - `0x800591D0`, extent 28 bytes, ending at `bcctr 20,0` at `0x800591E8`.
+/// - observed: same thunk with slot `0x30`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800591d0(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 8) as usize;
+    let arg = crate::platform::read_u32(this + 4);
+    let method = crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x30) as usize;
+    crate::platform::call2(method, object as u32, arg)
+}
+
+/// Tail-calls `0x800619C0(this)`.
+///
+/// # Original (untabled)
+/// - `0x80061AF0`, extent 4 bytes, the single `b 0x800619C0`.
+/// - observed: unconditional tail branch.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80061af0(this: usize) -> u32 {
+    crate::platform::call1(0x8006_19C0, this as u32)
+}
+
+/// Tail-calls `0x80064F50(this, 0)`.
+///
+/// # Original (untabled)
+/// - `0x80062800`, extent 8 bytes, ending at `b 0x80064F50` at `0x80062804`.
+/// - observed: `li r4,0; b 0x80064F50`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80062800(this: usize) -> u32 {
+    crate::platform::call2(0x8006_4F50, this as u32, 0)
+}
+
+/// Clamps `+0x648` to `min(16.0, *(f32*)(this + 0x64C))`.
+///
+/// # Original (untabled)
+/// - `0x80063090`, extent 28 bytes, ending at `bclr 20,0` at `0x800630A8`.
+/// - observed: `lfs f1,0xffff8a48(r2)` (`16.0`), `lfs f0,0x64c(r3)`,
+///   `stfs f1,0x648(r3)`, `fcmpo cr0,f1,f0`, `bclr 4,1` (return unless
+///   `f1 > f0`), `stfs f0,0x648(r3)`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the r2 constant `0x8042BAC8` reads `0x41800000` (16.0).
+pub unsafe fn fn_80063090(this: usize) {
+    let limit = crate::platform::read_f32(this + 0x64C);
+    crate::platform::write_f32(this + 0x648, 16.0);
+    if 16.0 > limit {
+        crate::platform::write_f32(this + 0x648, limit);
+    }
+}
+
+/// Returns `1`.
+///
+/// # Original (untabled)
+/// - `0x80063BB0`, extent 8 bytes, ending at `bclr 20,0` at `0x80063BB4`.
+/// - observed: `li r3,1`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80063bb0() -> u32 {
+    1
+}
+
+/// Tail-calls `0x80063960(this, byte@+0x3DC)`.
+///
+/// # Original (untabled)
+/// - `0x80063C00`, extent 8 bytes, ending at `b 0x80063960` at `0x80063C04`.
+/// - observed: `lbz r4,0x3dc(r3); b 0x80063960`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80063c00(this: usize) -> u32 {
+    let value = crate::platform::read_u8(this + 0x3DC) as u32;
+    crate::platform::call2(0x8006_3960, this as u32, value)
+}
+
+/// Forwards to `vtable[0xE4]` of the holder at `+0x60`.
+///
+/// # Original (untabled)
+/// - `0x80063C10`, extent 16 bytes, ending at `bcctr 20,0` at `0x80063C1C`.
+/// - observed: `lwz r12,0x60(r3); lwz r12,0xe4(r12); mtspr ctr,r12; bcctr`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80063c10(this: usize) -> u32 {
+    let holder = crate::platform::read_u32(this + 0x60) as usize;
+    let method = crate::platform::read_u32(holder + 0xE4) as usize;
+    crate::platform::call1(method, this as u32)
+}
+
+/// Empty virtual method: returns immediately.
+///
+/// # Original (untabled)
+/// - `0x80063C20`, extent 4 bytes, the single `bclr 20,0`.
+/// - observed: `bclr 20,0`.
+///
+/// # Returns
+/// `r3` passes through unchanged.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80063c20() {}
+
+/// Forwards to `vtable[0x18]` of the holder at `+0x394`, passing `this + 0x394`.
+///
+/// # Original (untabled)
+/// - `0x800675C0`, extent 16 bytes, ending at `bcctr 20,0` at `0x800675CC`.
+/// - observed: `lwzu r12,0x394(r3); lwz r12,0x18(r12); mtspr ctr,r12; bcctr`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800675c0(this: usize) -> u32 {
+    let object = this + 0x394;
+    let holder = crate::platform::read_u32(object) as usize;
+    let method = crate::platform::read_u32(holder + 0x18) as usize;
+    crate::platform::call1(method, object as u32)
+}
+
+/// Forwards to `vtable[0x28]` of the sub-object at `+0x08`.
+///
+/// # Original (untabled)
+/// - `0x80067690`, extent 28 bytes, ending at `bcctr 20,0` at `0x800676A8`.
+/// - observed: same thunk as [`fn_800181f0`].
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80067690(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 8) as usize;
+    let arg = crate::platform::read_u32(this + 4);
+    let method = crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x28) as usize;
+    crate::platform::call2(method, object as u32, arg)
+}
+
+/// Forwards to `vtable[0x2C]` of the sub-object at `+0x08`.
+///
+/// # Original (untabled)
+/// - `0x800676B0`, extent 28 bytes, ending at `bcctr 20,0` at `0x800676C8`.
+/// - observed: same thunk with slot `0x2C`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800676b0(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 8) as usize;
+    let arg = crate::platform::read_u32(this + 4);
+    let method = crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x2C) as usize;
+    crate::platform::call2(method, object as u32, arg)
+}
+
+/// Forwards to `vtable[0x30]` of the sub-object at `+0x08`.
+///
+/// # Original (untabled)
+/// - `0x800676D0`, extent 28 bytes, ending at `bcctr 20,0` at `0x800676E8`.
+/// - observed: same thunk with slot `0x30`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800676d0(this: usize) -> u32 {
+    let object = crate::platform::read_u32(this + 8) as usize;
+    let arg = crate::platform::read_u32(this + 4);
+    let method = crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x30) as usize;
+    crate::platform::call2(method, object as u32, arg)
+}
+
+/// Returns `1` when `*(f32*)(this + 0x1530) > *(f32*)(other + 0x1530)`.
+///
+/// # Original (untabled)
+/// - `0x8007CA30`, extent 24 bytes, ending at `bclr 20,0` at `0x8007CA44`.
+/// - observed: `lfs f1,0x1530(r3); lfs f0,0x1530(r4); fcmpo cr0,f1,f0;
+///   mfcr r3; rlwinm r3,r3,2,31,31` (rotate 2, mask LSB extracts CR0[GT]).
+///
+/// # Returns
+/// `1` for greater-than, else `0`.
+///
+/// # Confidence
+/// high - operand order and bit extraction are literal.
+pub unsafe fn fn_8007ca30(this: usize, other: usize) -> u32 {
+    let a = crate::platform::read_f32(this + 0x1530);
+    let b = crate::platform::read_f32(other + 0x1530);
+    if a > b { 1 } else { 0 }
+}
+
+/// Returns `1` when `*(f32*)(this + 0x1530) < *(f32*)(other + 0x1530)`.
+///
+/// # Original (untabled)
+/// - `0x8007CA50`, extent 24 bytes, ending at `bclr 20,0` at `0x8007CA64`.
+/// - observed: same loads, `mfcr r3; rlwinm r3,r3,1,31,31` (rotate 1 extracts
+///   CR0[LT]).
+///
+/// # Returns
+/// `1` for less-than, else `0`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_8007ca50(this: usize, other: usize) -> u32 {
+    let a = crate::platform::read_f32(this + 0x1530);
+    let b = crate::platform::read_f32(other + 0x1530);
+    if a < b { 1 } else { 0 }
 }

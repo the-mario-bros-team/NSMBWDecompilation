@@ -95,10 +95,7 @@
 //! P57 are not repeated; the rest are interior returns, default switch arms or
 //! alignment fillers. See `work/phase15/lane-P86.md`.
 
-use crate::platform::{
-    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
-    GuestLocal,
-};
+use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6, call7};
 
 /// Stores two words and initialises the embedded list at `+0x0C`.
 ///
@@ -14348,4 +14345,3044 @@ pub unsafe fn fn_802aaae0(_this: usize, object: usize) -> usize {
         },
         _ => 0x8029_EEC0,
     }
+}
+
+/// Tests that every bit of `mask` is clear in the word at `+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x802BE140`, extent 20 bytes, ending at `blr` at `0x802BE150`.
+/// - Observed: `and`; `cntlzw`; `rlwinm r3,r0,27,5,31` (keeps only the `32`
+///   result, i.e. the source was zero).
+/// # Returns
+/// `1` when `(word & mask) == 0`, else `0`.
+/// # Confidence
+/// high - the ops are a literal `cntlzw`-based zero test; the
+///   `rlwinm` narrowing is reproduced instruction-for-instruction.
+pub unsafe fn fn_802be140(this: usize, mask: u32) -> u32 {
+    let z = (read_u32(this + 0x18) & mask).leading_zeros();
+    (z.wrapping_shl(27) | (z >> 5)) & 0x07FF_FFFF
+}
+
+/// Tests that the word at `+0x18` covers `mask`.
+///
+/// # Original (untabled)
+/// - Address: `0x802BE160`, extent 24 bytes, ending at `blr` at `0x802BE174`.
+/// - Observed: `and`; `subf r0,r4,r0`; `cntlzw`; `rlwinm ...,27,5,31`.
+/// # Returns
+/// `1` when `(word & mask) == mask`, else `0`.
+/// # Confidence
+/// high - literal `cntlzw` zero test on the difference.
+pub unsafe fn fn_802be160(this: usize, mask: u32) -> u32 {
+    let z = (read_u32(this + 0x18) & mask).wrapping_sub(mask).leading_zeros();
+    (z.wrapping_shl(27) | (z >> 5)) & 0x07FF_FFFF
+}
+
+/// Tests whether any bit of `mask` is set in the word at `+0x20`.
+///
+/// # Original (untabled)
+/// - Address: `0x802BE180`, extent 24 bytes, ending at `blr` at `0x802BE194`.
+/// - Observed: `lwz r0,0x20(r3)`; `and r3,r4,r0`; `neg`/`or`/`rlwinm ...,1,31,31`.
+/// # Returns
+/// `1` when `(word & mask) != 0`, else `0`.
+/// # Confidence
+/// high - literal non-zero test.
+pub unsafe fn fn_802be180(this: usize, mask: u32) -> u32 {
+    let v = read_u32(this + 0x20) & mask;
+    (v | v.wrapping_neg()) >> 31
+}
+
+/// Tests whether the word at `+0x18` differs from `mask`.
+///
+/// # Original (untabled)
+/// - Address: `0x802BE1A0`, extent 28 bytes, ending at `blr` at `0x802BE1B8`.
+/// - Observed: `and`; `subf` both ways; `or`; `rlwinm ...,1,31,31`.
+/// # Returns
+/// `1` when `(word & mask) != mask`, else `0`.
+/// # Confidence
+/// high - literal inequality test.
+pub unsafe fn fn_802be1a0(this: usize, mask: u32) -> u32 {
+    let v = read_u32(this + 0x18) & mask;
+    let d = v.wrapping_sub(mask) | mask.wrapping_sub(v);
+    d >> 31
+}
+
+/// Tests whether any bit of `mask` is set in the word at `+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x802BE1C0`, extent 24 bytes, ending at `blr` at `0x802BE1D4`.
+/// - Observed: `lwz r0,0x18(r3)`; `and r3,r4,r0`; `neg`/`or`/`rlwinm ...,1,31,31`.
+/// # Returns
+/// `1` when `(word & mask) != 0`, else `0`.
+/// # Confidence
+/// high - literal non-zero test.
+pub unsafe fn fn_802be1c0(this: usize, mask: u32) -> u32 {
+    let v = read_u32(this + 0x18) & mask;
+    (v | v.wrapping_neg()) >> 31
+}
+
+/// Tail-calls `0x801EA9A0` with the word at `+0x4` as its argument.
+///
+/// # Original (untabled)
+/// - Address: `0x802BE1E0`, extent 8 bytes, ending at `b 0x801EA9A0` at `0x802BE1E4`.
+/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA9A0`.
+/// # Returns
+/// the callee's `r3`.
+/// # Confidence
+/// high - literal tail call.
+pub unsafe fn fn_802be1e0(this: usize) -> u32 {
+    platform::call1(0x801E_A9A0, read_u32(this + 4))
+}
+
+/// Tail-calls `0x801EA980` with the word at `+0x4` as its argument.
+///
+/// # Original (untabled)
+/// - Address: `0x802BE1F0`, extent 8 bytes, ending at `b 0x801EA980` at `0x802BE1F4`.
+/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA980`.
+/// # Returns
+/// the callee's `r3`.
+/// # Confidence
+/// high - literal tail call.
+pub unsafe fn fn_802be1f0(this: usize) -> u32 {
+    platform::call1(0x801E_A980, read_u32(this + 4))
+}
+
+/// Tail-calls `0x801EA960` with the word at `+0x4` as its argument.
+///
+/// # Original (untabled)
+/// - Address: `0x802BE200`, extent 8 bytes, ending at `b 0x801EA960` at `0x802BE204`.
+/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA960`.
+/// # Returns
+/// the callee's `r3`.
+/// # Confidence
+/// high - literal tail call.
+pub unsafe fn fn_802be200(this: usize) -> u32 {
+    platform::call1(0x801E_A960, read_u32(this + 4))
+}
+
+/// Returns the address of the SDA word `0x8042AD00` (`r13 - 18816`).
+///
+/// # Original (untabled)
+/// - Address `0x802677E0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x802677E4`; the preceding word `0x802677DC` is `bclr 20,0`, and the
+///   neighbour `0x802677F0` (translated) zeroes this slot.
+/// - Observed: `addi r3,r13,-18816`; `bclr 20,0`, with `r13 = 0x8042F680`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The address of the SDA word, not its value.
+///
+/// # Safety
+/// The returned address aliases mutable static storage.
+///
+/// # Confidence
+/// high - the `r13` base is documented for this module.
+pub unsafe fn fn_802677e0() -> usize {
+    0x8042_AD00
+}
+
+/// Copies the row `0x80309854 + index * 10` selected by `121 * f1 * (2 - f1)`.
+///
+/// # Original (untabled)
+/// - Address `0x80267920`, extent `0x94` bytes, ending at `bclr 20,0` at
+///   `0x802679B0`; the preceding word `0x8026791C` is zero.
+/// - Observed: the `0x4330`/`xoris`/`fctiwz` conversion of
+///   `121.0 * (f1 * (2.0 - f1))` (`2.0` is the word at `r2-0x4820` =
+///   `0x8042E860`), a signed `<= 121` test clamping the negative case through
+///   `srawi`/`andc`, then five `lhz`/`sth` pairs from `0x80309854 + index*10`
+///   to `r5`.
+/// - Ghidra: none - no `functions.tsv` row; it is a byte-for-byte twin of the
+///   translated `fn_80267800`/`fn_80267890` with a different bound and table.
+///
+/// # Returns
+/// Nothing; `r5` receives five halfwords.
+///
+/// # Safety
+/// `out` must be writable for ten bytes and the table mapped.
+///
+/// # Confidence
+/// high - the constant, the bound, the stride and the base are literal; the
+/// row's meaning is not recovered.
+pub unsafe fn fn_80267920(fraction: f32, out: usize) {
+    let product = 121.0f32 * (fraction * (2.0f32 - fraction));
+    let truncated = if product.is_nan()
+        || product >= 2_147_483_648.0
+        || product < -2_147_483_648.0
+    {
+        i32::MIN
+    } else {
+        product as i32
+    };
+    let index = if truncated <= 121 {
+        truncated.max(0)
+    } else {
+        121
+    } as usize;
+    let row = 0x8030_9854usize + index * 10;
+    for lane in 0..5 {
+        platform::write_u16(out + lane * 2, platform::read_u16(row + lane * 2));
+    }
+}
+
+/// Copies the row `0x80309D18 + index * 10` selected by `92 * f1 * (2 - f1)`.
+///
+/// # Original (untabled)
+/// - Address `0x802679C0`, extent `0x94` bytes, ending at `bclr 20,0` at
+///   `0x80267A50`; the preceding word `0x802679BC` is zero.
+/// - Observed: the same conversion as [`fn_80267920`] with the bound `92` and
+///   the table based at `0x80309D18`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing; `r5` receives five halfwords.
+///
+/// # Safety
+/// Same as [`fn_80267920`].
+///
+/// # Confidence
+/// high - the bound, the base and the copy shape are literal.
+pub unsafe fn fn_802679c0(fraction: f32, out: usize) {
+    let product = 92.0f32 * (fraction * (2.0f32 - fraction));
+    let truncated = if product.is_nan()
+        || product >= 2_147_483_648.0
+        || product < -2_147_483_648.0
+    {
+        i32::MIN
+    } else {
+        product as i32
+    };
+    let index = if truncated <= 92 {
+        truncated.max(0)
+    } else {
+        92
+    } as usize;
+    let row = 0x8030_9D18usize + index * 10;
+    for lane in 0..5 {
+        platform::write_u16(out + lane * 2, platform::read_u16(row + lane * 2));
+    }
+}
+
+/// Copies the row `0x8030A0BC + index * 10` selected by `92 * f1 * (2 - f1)`.
+///
+/// # Original (untabled)
+/// - Address `0x80267A60`, extent `0x94` bytes, ending at `bclr 20,0` at
+///   `0x80267AF0`; the preceding word `0x80267A5C` is zero.
+/// - Observed: the same conversion as [`fn_80267920`] with the bound `92` and
+///   the table based at `0x8030A0BC`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing; `r5` receives five halfwords.
+///
+/// # Safety
+/// Same as [`fn_80267920`].
+///
+/// # Confidence
+/// high - the bound, the base and the copy shape are literal.
+pub unsafe fn fn_80267a60(fraction: f32, out: usize) {
+    let product = 92.0f32 * (fraction * (2.0f32 - fraction));
+    let truncated = if product.is_nan()
+        || product >= 2_147_483_648.0
+        || product < -2_147_483_648.0
+    {
+        i32::MIN
+    } else {
+        product as i32
+    };
+    let index = if truncated <= 92 {
+        truncated.max(0)
+    } else {
+        92
+    } as usize;
+    let row = 0x8030_A0BCusize + index * 10;
+    for lane in 0..5 {
+        platform::write_u16(out + lane * 2, platform::read_u16(row + lane * 2));
+    }
+}
+
+/// Applies `value` to the cursor words `+0x18`/`+0x1C` by `mode`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E100`, extent `0x44` bytes, ending at `bclr 20,0` at
+///   `0x8026E140`; the preceding word `0x8026E0FC` is zero.
+/// - Observed: mode `0` stores `value` at `+0x1C`; mode `1` adds `value` to
+///   `+0x1C`; mode `2` stores `*[this+0x18] - value` at `+0x1C`; any other
+///   mode returns untouched.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be writable through `+0x1C`.
+///
+/// # Confidence
+/// high - the three arms and the fall-through `blr` are literal.
+pub unsafe fn fn_8026e100(this: usize, value: u32, mode: u32) {
+    match mode {
+        0 => {
+            platform::write_u32(this + 0x1C, value);
+        }
+        1 => {
+            let current = platform::read_u32(this + 0x1C);
+            platform::write_u32(this + 0x1C, current.wrapping_add(value));
+        }
+        2 => {
+            let base = platform::read_u32(this + 0x18);
+            platform::write_u32(this + 0x1C, base.wrapping_sub(value));
+        }
+        _ => {}
+    }
+}
+
+/// Returns the cursor word at `this + 0x1C`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E160`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E164`; the preceding word `0x8026E15C` is zero.
+/// - Observed: `lwz r3,0x1c(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The word.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8026e160(this: usize) -> u32 {
+    platform::read_u32(this + 0x1C)
+}
+
+/// Returns `0`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E170`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E174`; the preceding word `0x8026E16C` is zero.
+/// - Observed: `li r3,0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8026e170() -> u32 {
+    0
+}
+
+/// Returns `1`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E180`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E184`; the preceding word `0x8026E17C` is zero.
+/// - Observed: `li r3,1`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8026e180() -> u32 {
+    1
+}
+
+/// Returns `0`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E190`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E194`; the preceding word `0x8026E18C` is zero.
+/// - Observed: `li r3,0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8026e190() -> u32 {
+    0
+}
+
+/// Returns `1`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E1A0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E1A4`; the preceding word `0x8026E19C` is zero.
+/// - Observed: `li r3,1`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8026e1a0() -> u32 {
+    1
+}
+
+/// Returns `1`; last of the run before the translated `fn_8026e1c0`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E1B0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E1B4`; the preceding word `0x8026E1AC` is zero.
+/// - Observed: `li r3,1`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8026e1b0() -> u32 {
+    1
+}
+
+/// Tail-calls virtual slot `+0x10` of `this`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E210`, extent `16` bytes, ending at `bcctr 20,0` at
+///   `0x8026E21C`; the preceding word `0x8026E20C` is zero.
+/// - Observed: `lwz r12,0(r3)`; `lwz r12,0x10(r12)`; `mtspr ctr`; `bcctr`,
+///   with `r3` still the receiver.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The slot's `r3`; `r4` onward are forwarded untouched by the `bctr`.
+///
+/// # Safety
+/// `this` must carry a valid vtable whose `+0x10` slot accepts `this`.
+///
+/// # Confidence
+/// high - the three loads and the `bctr` are literal; the extra argument
+/// registers are not modelled.
+pub unsafe fn fn_8026e210(this: usize) -> u32 {
+    let vtable = platform::read_u32(this) as usize;
+    let method = platform::read_u32(vtable + 0x10) as usize;
+    platform::call1(method, this as u32)
+}
+
+/// Empty leaf; returns immediately.
+///
+/// # Original (untabled)
+/// - Address `0x8026E220`, extent `4` bytes, the single word `bclr 20,0` at
+///   `0x8026E220`; the preceding word `0x8026E21C` is `bcctr 20,0`.
+/// - Observed: the whole body is `blr`; no argument register is read. The
+///   thunk [`fn_8026e270`] tail-branches into it.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the body is literally one word.
+pub unsafe fn fn_8026e220() {}
+
+/// Returns the byte at `this + 0xCE`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E240`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E244`; the preceding word `0x8026E23C` is zero.
+/// - Observed: `lbz r3,0xce(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The zero-extended byte.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8026e240(this: usize) -> u32 {
+    platform::read_u8(this + 0xCE) as u32
+}
+
+/// Returns the byte at `this + 0xCD`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E250`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E254`; the preceding word `0x8026E24C` is zero.
+/// - Observed: `lbz r3,0xcd(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The zero-extended byte.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8026e250(this: usize) -> u32 {
+    platform::read_u8(this + 0xCD) as u32
+}
+
+/// Returns the byte at `this + 0xCC`, the low byte of the bit mask word.
+///
+/// # Original (untabled)
+/// - Address `0x8026E260`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026E264`; the preceding word `0x8026E25C` is zero.
+/// - Observed: `lbz r3,0xcc(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The zero-extended byte.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8026e260(this: usize) -> u32 {
+    platform::read_u8(this + 0xCC) as u32
+}
+
+/// Adjustor thunk: discards `this` and branches into the empty leaf.
+///
+/// # Original (untabled)
+/// - Address `0x8026E270`, extent `8` bytes, ending at the tail
+///   `b 0x8026E220` at `0x8026E274`; the preceding word `0x8026E26C` is zero.
+/// - Observed: `addi r3,r3,-180`; `b 0x8026E220`, which is a bare `blr`, so
+///   the effect is a return.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both instructions and the empty target are literal.
+pub unsafe fn fn_8026e270(this: usize) {
+    let _ = this;
+}
+
+/// Adjustor thunk: `this - 180`, then tail-branch to `0x802719D0`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E280`, extent `8` bytes, ending at the tail
+///   `b 0x802719D0` at `0x8026E284`; the preceding word `0x8026E27C` is zero.
+/// - Observed: `addi r3,r3,-180`; `b 0x802719D0` with `r4` onward forwarded
+///   untouched.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Whatever `0x802719D0` returns.
+///
+/// # Safety
+/// The adjusted receiver must be accepted by `0x802719D0`.
+///
+/// # Confidence
+/// high - the adjustment and the target are literal; the callee's argument
+/// list beyond `r3` is not recovered.
+pub unsafe fn fn_8026e280(this: usize) -> u32 {
+    platform::call1(0x8027_19D0, this.wrapping_sub(0xB4) as u32)
+}
+
+/// Adjustor thunk: `this - 192`, then tail-branch to the `+0x10` trampoline.
+///
+/// # Original (untabled)
+/// - Address `0x8026E290`, extent `8` bytes, ending at the tail
+///   `b 0x8026E210` at `0x8026E294`; the preceding word `0x8026E28C` is zero.
+/// - Observed: `addi r3,r3,-192`; `b 0x8026E210` (the slot-`+0x10`
+///   trampoline), with `r4` onward forwarded untouched.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The inner virtual method's `r3`.
+///
+/// # Safety
+/// The adjusted receiver must carry a valid vtable.
+///
+/// # Confidence
+/// high - the adjustment and the target are literal.
+pub unsafe fn fn_8026e290(this: usize) -> u32 {
+    fn_8026e210(this.wrapping_sub(0xC0))
+}
+
+/// Adjustor thunk: `this - 192`, then tail-branch to `0x80271D20`.
+///
+/// # Original (untabled)
+/// - Address `0x8026E2A0`, extent `8` bytes, ending at the tail
+///   `b 0x8026E200` at `0x8026E2A4`; the preceding word `0x8026E29C` is zero.
+/// - Observed: `addi r3,r3,-192`; `b 0x8026E200`, whose single instruction is
+///   `b 0x80271D20`, so the effective target is `0x80271D20`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Whatever `0x80271D20` returns.
+///
+/// # Safety
+/// The adjusted receiver must be accepted by `0x80271D20`.
+///
+/// # Confidence
+/// high - the adjustment and both branch hops are literal.
+pub unsafe fn fn_8026e2a0(this: usize) -> u32 {
+    platform::call1(0x8027_1D20, this.wrapping_sub(0xC0) as u32)
+}
+
+/// Returns the constant `376`.
+///
+/// # Original (untabled)
+/// - Address `0x8026FB80`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026FB84`; the preceding word `0x8026FB7C` is zero, and the next start
+///   `0x8026FB90` is already translated.
+/// - Observed: `li r3,376`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `376`, probably a structure size or work-area byte count.
+///
+/// # Confidence
+/// high - constant return; the meaning is not recovered.
+pub unsafe fn fn_8026fb80() -> u32 {
+    376
+}
+
+/// Clamps a position into `[+0x170, +0x170 + +0x174]` and tail-dispatches.
+///
+/// # Original (untabled)
+/// - Address `0x8026FE40`, extent `0x7C` bytes, ending at the tail
+///   `b 0x8022B150` at `0x8026FEB8`; the preceding word `0x8026FE3C` is zero.
+/// - Observed: mode `0` adds `*[this+0x170]` to `position`, mode `1` adds
+///   `*[this+0x18]`, mode `2` sets `(*[this+0x170] + *[this+0x174]) -
+///   position`; other modes return through the `blr` at `0x8026FE88`. The
+///   result is clamped to the lower bound first (`bge` skips the store) and
+///   then to the upper bound (`ble` skips the store), and the tail branch to
+///   `0x8022B150` passes `r5 = 0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing from the local paths; otherwise the guest result of `0x8022B150`.
+///
+/// # Safety
+/// `this` must be readable through `+0x174` and `0x8022B150` must accept
+/// `(this, position, 0)`.
+///
+/// # Confidence
+/// high - the three modes, both clamp tests and the tail branch are literal.
+pub unsafe fn fn_8026fe40(this: usize, position: u32, mode: u32) {
+    let mut pos = position;
+    match mode {
+        0 => pos = pos.wrapping_add(platform::read_u32(this + 0x170)),
+        1 => pos = pos.wrapping_add(platform::read_u32(this + 0x18)),
+        2 => {
+            pos = platform::read_u32(this + 0x170)
+                .wrapping_add(platform::read_u32(this + 0x174))
+                .wrapping_sub(pos)
+        }
+        _ => return,
+    }
+    let lower = platform::read_u32(this + 0x170);
+    if pos >= lower {
+        let upper = lower.wrapping_add(platform::read_u32(this + 0x174));
+        if pos > upper {
+            pos = upper;
+        }
+    } else {
+        pos = lower;
+    }
+    platform::call3(0x8022_B150, this as u32, pos, 0);
+}
+
+/// Returns `*[this+0x18] - *[this+0x170]`.
+///
+/// # Original (untabled)
+/// - Address `0x8026FED0`, extent `16` bytes, ending at `bclr 20,0` at
+///   `0x8026FEDC`; the preceding word `0x8026FECC` is zero.
+/// - Observed: `lwz r4,0x170(r3)`; `lwz r0,0x18(r3)`; `subf r3,r4,r0`;
+///   `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The word difference.
+///
+/// # Confidence
+/// high - four literal instructions.
+pub unsafe fn fn_8026fed0(this: usize) -> u32 {
+    platform::read_u32(this + 0x18).wrapping_sub(platform::read_u32(this + 0x170))
+}
+
+/// Returns `0`.
+///
+/// # Original (untabled)
+/// - Address `0x8026FEE0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026FEE4`; the preceding word `0x8026FEDC` is `bclr 20,0`.
+/// - Observed: `li r3,0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8026fee0() -> u32 {
+    0
+}
+
+/// Returns `0`.
+///
+/// # Original (untabled)
+/// - Address `0x8026FEF0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8026FEF4`; the preceding word `0x8026FEEC` is zero.
+/// - Observed: `li r3,0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8026fef0() -> u32 {
+    0
+}
+
+/// Bump-allocates `size` bytes and returns the old cursor.
+///
+/// # Original (untabled)
+/// - Address `0x80270030`, extent `0x2C` bytes, ending at `bclr 20,0` at
+///   `0x8027005C`; the preceding word `0x8027002C` is `bclr 20,0`.
+/// - Observed: `end = *(this+0x14) + size`; when `end <= *(this+0x10)`
+///   (unsigned `cmpl`, `ble`) the cursor is set to `(end + 31) & ~31` and the
+///   old cursor is returned; otherwise the function returns `0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The pre-alignment cursor, or `0` when the request does not fit.
+///
+/// # Safety
+/// `this` must be writable through `+0x14`.
+///
+/// # Confidence
+/// high - the compare, the align-up and the return value are literal; both
+/// fields are read as a cursor and a limit by their use.
+pub unsafe fn fn_80270030(this: usize, size: u32) -> u32 {
+    let cursor = platform::read_u32(this + 0x14);
+    let limit = platform::read_u32(this + 0x10);
+    let end = size.wrapping_add(cursor);
+    if end > limit {
+        return 0;
+    }
+    platform::write_u32(this + 0x14, end.wrapping_add(0x1F) & !0x1F);
+    cursor
+}
+
+/// Adjustor thunk: `this - 180`, then tail-branch to `0x80271000`.
+///
+/// # Original (untabled)
+/// - Address `0x80272380`, extent `8` bytes, ending at the tail
+///   `b 0x80271000` at `0x80272384`; the preceding word `0x8027237C` is zero.
+/// - Observed: `addi r3,r3,-180`; `b 0x80271000` with `r4` onward forwarded
+///   untouched.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Whatever `0x80271000` returns.
+///
+/// # Safety
+/// The adjusted receiver must be accepted by `0x80271000`.
+///
+/// # Confidence
+/// high - the adjustment and the target are literal.
+pub unsafe fn fn_80272380(this: usize) -> u32 {
+    platform::call1(0x8027_1000, this.wrapping_sub(0xB4) as u32)
+}
+
+/// Adjustor thunk: `this - 192`, then tail-branch to `0x80271000`.
+///
+/// # Original (untabled)
+/// - Address `0x80272390`, extent `8` bytes, ending at the tail
+///   `b 0x80271000` at `0x80272394`; the preceding word `0x8027238C` is zero,
+///   and the next start `0x802723A0` is already translated.
+/// - Observed: `addi r3,r3,-192`; `b 0x80271000`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Whatever `0x80271000` returns.
+///
+/// # Safety
+/// The adjusted receiver must be accepted by `0x80271000`.
+///
+/// # Confidence
+/// high - the adjustment and the target are literal.
+pub unsafe fn fn_80272390(this: usize) -> u32 {
+    platform::call1(0x8027_1000, this.wrapping_sub(0xC0) as u32)
+}
+
+/// Clears the `+0x1C` word and releases the child at `+0x10`.
+///
+/// # Original (untabled)
+/// - Address `0x80272BC0`, extent `0x28` bytes, ending at `bclr 20,0` at
+///   `0x80272BE8`; the preceding word `0x80272BBC` is zero.
+/// - Observed: `r4 = *(this+0x10)`; `*(this+0x1C) = 0`; `beqlr` when `r4` is
+///   null, otherwise `r3 = r4` and `bcctr` through vtable slot `+0x48`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The slot's `r3` when the child exists, else nothing.
+///
+/// # Safety
+/// The child must carry a valid vtable; `this` must be writable at `+0x1C`.
+///
+/// # Confidence
+/// high - the store, the null test and the virtual call are literal.
+pub unsafe fn fn_80272bc0(this: usize) {
+    let child = platform::read_u32(this + 0x10);
+    platform::write_u32(this + 0x1C, 0);
+    if child == 0 {
+        return;
+    }
+    let vtable = platform::read_u32(child as usize) as usize;
+    let method = platform::read_u32(vtable + 0x48) as usize;
+    platform::call1(method, child);
+}
+
+/// Builds a width mask from the config word and tail-calls vtable slot `+0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x80274EA0`, extent `0x64` bytes, ending at `bcctr 20,0` at
+///   `0x80274F00`; the preceding word `0x80274E9C` is zero.
+/// - Observed: `flags = *(config+0x18)`; the mask starts at `31` (`30` when
+///   bit 0 is clear), clears bits `0x02`, `0x04`, `0x08` when the matching
+///   `flags` bits are set, clears `0x10` when `*(config+0x1E) == 0`, and sets
+///   `0x20` when bit `0x10` of `flags` is set; then `bcctr` through vtable
+///   slot `+0x18` with that mask in `r7`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The slot's `r3`.
+///
+/// # Safety
+/// `config` must be readable through `+0x1E`; `this` must carry a valid
+/// vtable whose `+0x18` slot takes five integer arguments.
+///
+/// # Confidence
+/// high - every `rlwinm`/`ori` bit operation and the call shape are literal;
+/// what the mask selects is not recovered.
+pub unsafe fn fn_80274ea0(this: usize, a: u32, config: u32, c: u32) {
+    let config = config as usize;
+    let flags = platform::read_u32(config + 0x18);
+    let mut mask: u32 = 31;
+    if flags & 0x01 == 0 {
+        mask = 30;
+    }
+    if flags & 0x02 != 0 {
+        mask &= !0x02;
+    }
+    if flags & 0x04 != 0 {
+        mask &= !0x04;
+    }
+    if flags & 0x08 != 0 {
+        mask &= !0x08;
+    }
+    if platform::read_u8(config + 0x1E) == 0 {
+        mask &= !0x10;
+    }
+    if flags & 0x10 != 0 {
+        mask |= 0x20;
+    }
+    let vtable = platform::read_u32(this) as usize;
+    let method = platform::read_u32(vtable + 0x18) as usize;
+    platform::call5(method, this as u32, a, config as u32, c, mask);
+}
+
+/// Forwards `(this, a, b, c)` to the `+0x0C` slot of the object cached at `+0x18`.
+///
+/// # Original (untabled)
+/// - `0x802751F0..0x80275234` (0x48 bytes); no `functions.tsv` row.
+/// - observed: `lwz r0,0x18(r3)`, `bclr 12,2`, then `bcctr` through `+0x0C` with
+///   `r3 = cache`, `r4 = this`, `r5..r7 = a..c`; a dead `blr` follows.
+///
+/// # Returns
+/// The untouched `r3` (the self pointer) when the cache word is zero, else the
+/// slot's result.
+///
+/// # Confidence
+/// high - the load, the guard, the five register moves and the `bcctr` are literal.
+pub unsafe fn fn_802751f0(this: usize, a: u32, b: u32, c: u32) -> u32 {
+    let cache = platform::read_u32(this + 0x18);
+    if cache == 0 {
+        return this as u32;
+    }
+    let slot = platform::read_u32(platform::read_u32(cache as usize) as usize + 0x0C) as usize;
+    platform::call5(slot, cache, this as u32, a, b, c)
+}
+
+/// Forwards to the `+0x10` slot of the object cached at `+0x18`, or returns 0.
+///
+/// # Original (untabled)
+/// - `0x80275240..0x80275278` (0x3C bytes); no `functions.tsv` row.
+/// - observed: `lwz r0,0x18(r3)`, `li r3,0`, `bclr 12,2`; taken tail `bcctr`
+///   through `+0x10` with `(cache, this, a)` - the `b` argument is dropped.
+///
+/// # Returns
+/// `0` when the cache word is zero, else the slot's result.
+///
+/// # Confidence
+/// high - literal load, constant and dispatch.
+pub unsafe fn fn_80275240(this: usize, a: u32, _b: u32) -> u32 {
+    let cache = platform::read_u32(this + 0x18);
+    if cache == 0 {
+        return 0;
+    }
+    let slot = platform::read_u32(platform::read_u32(cache as usize) as usize + 0x10) as usize;
+    platform::call3(slot, cache, this as u32, a)
+}
+
+/// Forwards to the `+0x14` slot of the object cached at `+0x18`, or returns 1.
+///
+/// # Original (untabled)
+/// - `0x80275280..0x802752B8` (0x3C bytes); no `functions.tsv` row.
+/// - observed: `lwz r0,0x18(r3)`, `li r3,1`, `bclr 12,2`; taken tail `bcctr`
+///   through `+0x14` with `(cache, this, a)`.
+///
+/// # Returns
+/// `1` when the cache word is zero, else the slot's result.
+///
+/// # Confidence
+/// high - literal load, constant and dispatch.
+pub unsafe fn fn_80275280(this: usize, a: u32, _b: u32) -> u32 {
+    let cache = platform::read_u32(this + 0x18);
+    if cache == 0 {
+        return 1;
+    }
+    let slot = platform::read_u32(platform::read_u32(cache as usize) as usize + 0x14) as usize;
+    platform::call3(slot, cache, this as u32, a)
+}
+
+/// `this`-adjusting thunk: `this - 4` into `0x80275330`.
+///
+/// # Original (untabled)
+/// - `0x802753C0..0x802753C4` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-4`, `b 0x80275330`.
+///
+/// # Returns
+/// The `0x80275330` result.
+///
+/// # Confidence
+/// high - both instructions are literal; `r4` and up pass through untouched.
+pub unsafe fn fn_802753c0(this: usize) -> u32 {
+    platform::call1(0x8027_5330, this.wrapping_sub(4) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 4` into `0x802752C0`.
+///
+/// # Original (untabled)
+/// - `0x802753D0..0x802753D4` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-4`, `b 0x802752C0`.
+///
+/// # Returns
+/// The `0x802752C0` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_802753d0(this: usize) -> u32 {
+    platform::call1(0x8027_52C0, this.wrapping_sub(4) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 4` into `0x80275350`.
+///
+/// # Original (untabled)
+/// - `0x802753E0..0x802753E4` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-4`, `b 0x80275350`.
+///
+/// # Returns
+/// The `0x80275350` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_802753e0(this: usize) -> u32 {
+    platform::call1(0x8027_5350, this.wrapping_sub(4) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 12` into `0x802779D0`.
+///
+/// # Original (untabled)
+/// - `0x8027A150..0x8027A154` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-12`, `b 0x802779D0`.
+///
+/// # Returns
+/// The `0x802779D0` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_8027a150(this: usize) -> u32 {
+    platform::call1(0x8027_79D0, this.wrapping_sub(12) as u32)
+}
+
+/// Tail-forwards `this` unchanged to `0x8027DEC0`.
+///
+/// # Original (untabled)
+/// - `0x8027F3B0..0x8027F3B0` (4 bytes); no `functions.tsv` row.
+/// - observed: `b 0x8027DEC0` and nothing else.
+///
+/// # Returns
+/// The `0x8027DEC0` result.
+///
+/// # Confidence
+/// high - a single tail branch.
+pub unsafe fn fn_8027f3b0(this: usize) -> u32 {
+    platform::call1(0x8027_DEC0, this as u32)
+}
+
+/// Tail-forwards `this` unchanged to `0x8027E3B0`.
+///
+/// # Original (untabled)
+/// - `0x8027F3C0..0x8027F3C0` (4 bytes); no `functions.tsv` row.
+/// - observed: `b 0x8027E3B0` and nothing else.
+///
+/// # Returns
+/// The `0x8027E3B0` result.
+///
+/// # Confidence
+/// high - a single tail branch.
+pub unsafe fn fn_8027f3c0(this: usize) -> u32 {
+    platform::call1(0x8027_E3B0, this as u32)
+}
+
+/// Tail-dispatches through the object's `+0x10` vtable slot.
+///
+/// # Original (untabled)
+/// - `0x8027F3D0..0x8027F3DC` (0x10 bytes); no `functions.tsv` row.
+/// - observed: `lwz r12,0x0(r3)`, `lwz r12,0x10(r12)`, `mtspr ctr,r12`,
+///   `bcctr 20,0` with `r3` still the receiver.
+///
+/// # Returns
+/// The slot's result.
+///
+/// # Confidence
+/// high - the four instructions are the whole body.
+pub unsafe fn fn_8027f3d0(this: usize) -> u32 {
+    let slot = platform::read_u32(platform::read_u32(this) as usize + 0x10) as usize;
+    platform::call1(slot, this as u32)
+}
+
+/// Returns the byte at `+0x102`.
+///
+/// # Original (untabled)
+/// - `0x8027F3F0..0x8027F3F4` (8 bytes); no `functions.tsv` row.
+/// - observed: `lbz r3,0x102(r3)`, `blr`.
+///
+/// # Returns
+/// The zero-extended byte.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8027f3f0(this: usize) -> u32 {
+    platform::read_u8(this + 0x102) as u32
+}
+
+/// Returns the byte at `+0x101`.
+///
+/// # Original (untabled)
+/// - `0x8027F400..0x8027F404` (8 bytes); no `functions.tsv` row.
+/// - observed: `lbz r3,0x101(r3)`, `blr`.
+///
+/// # Returns
+/// The zero-extended byte.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8027f400(this: usize) -> u32 {
+    platform::read_u8(this + 0x101) as u32
+}
+
+/// `this`-adjusting thunk: `this - 0xB4` into `0x8027F3D0`.
+///
+/// # Original (untabled)
+/// - `0x8027F410..0x8027F414` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-180`, `b 0x8027F3D0` (the `+0x10` vtable dispatch).
+///
+/// # Returns
+/// The `0x8027F3D0` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_8027f410(this: usize) -> u32 {
+    platform::call1(0x8027_F3D0, this.wrapping_sub(0xB4) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 0xB4` into `0x8027F3C0`.
+///
+/// # Original (untabled)
+/// - `0x8027F420..0x8027F424` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-180`, `b 0x8027F3C0`.
+///
+/// # Returns
+/// The `0x8027F3C0` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_8027f420(this: usize) -> u32 {
+    platform::call1(0x8027_F3C0, this.wrapping_sub(0xB4) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 0xB4` into `0x8027F3B0`.
+///
+/// # Original (untabled)
+/// - `0x8027F430..0x8027F434` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-180`, `b 0x8027F3B0`.
+///
+/// # Returns
+/// The `0x8027F3B0` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_8027f430(this: usize) -> u32 {
+    platform::call1(0x8027_F3B0, this.wrapping_sub(0xB4) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 0xB4` into `0x8027C970`.
+///
+/// # Original (untabled)
+/// - `0x8027F440..0x8027F444` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-180`, `b 0x8027C970`.
+///
+/// # Returns
+/// The `0x8027C970` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_8027f440(this: usize) -> u32 {
+    platform::call1(0x8027_C970, this.wrapping_sub(0xB4) as u32)
+}
+
+/// Reports whether the pointer word at `+0x228` is non-zero.
+///
+/// # Original (untabled)
+/// - `0x80284150..0x80284160` (0x14 bytes); no `functions.tsv` row.
+/// - observed: `lwz r3,0x228(r3)`, `neg`, `or`, `rlwinm r3,r0,1,31,31` - the
+///   standard `!= 0` boolean.
+///
+/// # Returns
+/// `1` when `+0x228` is non-zero, else `0`.
+///
+/// # Confidence
+/// high - the four-instruction boolean is literal.
+pub unsafe fn fn_80284150(this: usize) -> u32 {
+    (platform::read_u32(this + 0x228) != 0) as u32
+}
+
+/// Loads the pointer word at `+0x228` and tail-calls `0x802841D0` with it.
+///
+/// # Original (untabled)
+/// - `0x80284170..0x80284174` (8 bytes); no `functions.tsv` row.
+/// - observed: `lwz r3,0x228(r3)`, `b 0x802841D0`.
+///
+/// # Returns
+/// The `0x802841D0` result.
+///
+/// # Confidence
+/// high - one load and one tail branch.
+pub unsafe fn fn_80284170(this: usize) -> u32 {
+    platform::call1(0x8028_41D0, platform::read_u32(this + 0x228))
+}
+
+/// Returns the address of the embedded sub-object at `+0x110`.
+///
+/// # Original (untabled)
+/// - `0x80284180..0x80284184` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,272`, `blr`.
+///
+/// # Returns
+/// `this + 0x110`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_80284180(this: usize) -> usize {
+    this + 0x110
+}
+
+/// Returns the address of the embedded sub-object at `+0x110` (second alias).
+///
+/// # Original (untabled)
+/// - `0x80284190..0x80284194` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,272`, `blr` - byte-identical to `0x80284180`.
+///
+/// # Returns
+/// `this + 0x110`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_80284190(this: usize) -> usize {
+    this + 0x110
+}
+
+/// Returns the flag byte at `+0x230`.
+///
+/// # Original (untabled)
+/// - `0x802841A0..0x802841A4` (8 bytes); no `functions.tsv` row.
+/// - observed: `lbz r3,0x230(r3)`, `blr`.
+///
+/// # Returns
+/// The zero-extended byte.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802841a0(this: usize) -> u32 {
+    platform::read_u8(this + 0x230) as u32
+}
+
+/// Returns the address of the `sdata` slot at `r13-0x4910`.
+///
+/// # Original (untabled)
+/// - `0x802841B0..0x802841B4` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r13,-18704`, `blr`; with `r13 = 0x8042F680` that is
+///   `0x8042AD70` (bss, filled at run time).
+///
+/// # Returns
+/// `0x8042AD70`.
+///
+/// # Confidence
+/// high - the `r13` displacement is literal.
+pub unsafe fn fn_802841b0() -> usize {
+    0x8042_AD70
+}
+
+/// Tail-dispatches through the object's `+0x10` vtable slot.
+///
+/// # Original (untabled)
+/// - `0x80285580..0x8028558C` (0x10 bytes); no `functions.tsv` row.
+/// - observed: `lwz r12,0x0(r3)`, `lwz r12,0x10(r12)`, `mtspr ctr,r12`,
+///   `bcctr 20,0`.
+///
+/// # Returns
+/// The slot's result.
+///
+/// # Confidence
+/// high - the four instructions are the whole body.
+pub unsafe fn fn_80285580(this: usize) -> u32 {
+    let slot = platform::read_u32(platform::read_u32(this) as usize + 0x10) as usize;
+    platform::call1(slot, this as u32)
+}
+
+/// Empty body: a bare `blr` that returns nothing and leaves `r3` alone.
+///
+/// # Original (untabled)
+/// - `0x80285590..0x80285590` (4 bytes); no `functions.tsv` row.
+/// - observed: `bclr 20,0`.
+///
+/// # Returns
+/// Nothing - `r3` is whatever the caller left there.
+///
+/// # Confidence
+/// high - the single word is `blr`.
+pub unsafe fn fn_80285590() {}
+
+/// Reports whether the byte at `+0xCE` is non-zero.
+///
+/// # Original (untabled)
+/// - `0x802855A0..0x802855B0` (0x14 bytes); no `functions.tsv` row.
+/// - observed: `lbz r3,0xce(r3)`, `neg`, `or`, `rlwinm r3,r0,1,31,31`.
+///
+/// # Returns
+/// `1` when the byte is non-zero, else `0`.
+///
+/// # Confidence
+/// high - the boolean sequence is literal.
+pub unsafe fn fn_802855a0(this: usize) -> u32 {
+    (platform::read_u8(this + 0xCE) != 0) as u32
+}
+
+/// Reports whether the byte at `+0xCD` is non-zero.
+///
+/// # Original (untabled)
+/// - `0x802855C0..0x802855D0` (0x14 bytes); no `functions.tsv` row.
+/// - observed: `lbz r3,0xcd(r3)`, `neg`, `or`, `rlwinm r3,r0,1,31,31`.
+///
+/// # Returns
+/// `1` when the byte is non-zero, else `0`.
+///
+/// # Confidence
+/// high - the boolean sequence is literal.
+pub unsafe fn fn_802855c0(this: usize) -> u32 {
+    (platform::read_u8(this + 0xCD) != 0) as u32
+}
+
+/// Reports whether the byte at `+0xCC` is non-zero.
+///
+/// # Original (untabled)
+/// - `0x802855E0..0x802855F0` (0x14 bytes); no `functions.tsv` row.
+/// - observed: `lbz r3,0xcc(r3)`, `neg`, `or`, `rlwinm r3,r0,1,31,31`.
+///
+/// # Returns
+/// `1` when the byte is non-zero, else `0`.
+///
+/// # Confidence
+/// high - the boolean sequence is literal.
+pub unsafe fn fn_802855e0(this: usize) -> u32 {
+    (platform::read_u8(this + 0xCC) != 0) as u32
+}
+
+/// `this`-adjusting thunk: `this - 0xB4` into the empty body `0x80285590`.
+///
+/// # Original (untabled)
+/// - `0x80285600..0x80285604` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-180`, `b 0x80285590` (a bare `blr`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_80285600(this: usize) {
+    platform::call1(0x8028_5590, this.wrapping_sub(0xB4) as u32);
+}
+
+/// `this`-adjusting thunk: `this - 0xB4` into `0x80284B20`.
+///
+/// # Original (untabled)
+/// - `0x80285610..0x80285614` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-180`, `b 0x80284B20`.
+///
+/// # Returns
+/// The `0x80284B20` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_80285610(this: usize) -> u32 {
+    platform::call1(0x8028_4B20, this.wrapping_sub(0xB4) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 0xB4` into `0x80283E80`.
+///
+/// # Original (untabled)
+/// - `0x80285620..0x80285624` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-180`, `b 0x80283E80`.
+///
+/// # Returns
+/// The `0x80283E80` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_80285620(this: usize) -> u32 {
+    platform::call1(0x8028_3E80, this.wrapping_sub(0xB4) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 0xC0` into the `+0x10` vtable dispatch.
+///
+/// # Original (untabled)
+/// - `0x80285630..0x80285634` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-192`, `b 0x80285580`.
+///
+/// # Returns
+/// The `0x80285580` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_80285630(this: usize) -> u32 {
+    platform::call1(0x8028_5580, this.wrapping_sub(0xC0) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 0xC0` into `0x80285570`.
+///
+/// # Original (untabled)
+/// - `0x80285640..0x80285644` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-192`, `b 0x80285570`.
+///
+/// # Returns
+/// The `0x80285570` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_80285640(this: usize) -> u32 {
+    platform::call1(0x8028_5570, this.wrapping_sub(0xC0) as u32)
+}
+
+/// `this`-adjusting thunk: `this - 0xC0` into `0x80283E80`.
+///
+/// # Original (untabled)
+/// - `0x80285650..0x80285654` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,-192`, `b 0x80283E80`.
+///
+/// # Returns
+/// The `0x80283E80` result.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_80285650(this: usize) -> u32 {
+    platform::call1(0x8028_3E80, this.wrapping_sub(0xC0) as u32)
+}
+
+/// Tail-forwards `(object + 0x90, value)` to `0x80228F80`; `r3` is discarded.
+///
+/// # Original (untabled)
+/// - `0x80285800..0x8028580C` (0x10 bytes); no `functions.tsv` row.
+/// - observed: `mr r3,r4`, `mr r4,r5`, `addi r3,r3,144`, `b 0x80228F80`.
+///
+/// # Returns
+/// The `0x80228F80` result.
+///
+/// # Confidence
+/// high - three moves and one tail branch; `r3` is never read.
+pub unsafe fn fn_80285800(_ignored: u32, object: usize, value: u32) -> u32 {
+    platform::call2(0x8022_8F80, (object + 0x90) as u32, value)
+}
+
+/// Maps a mode word to one of seven `r13`-relative descriptor slots.
+///
+/// # Original (untabled)
+/// - `0x80297210..0x80297288` (0x7C bytes); no `functions.tsv` row.
+/// - observed: seven `cmpi`/`beq` pairs against 0, 1, 7, 8, 10, 5, 9, each arm
+///   an `addi r3,r13,disp`, then `b 0x80297284` (`li r3,0`) as the default.
+///
+/// # Arguments
+/// - `mode`: the selector (`r4`); `r3` is never read.
+///
+/// # Returns
+/// `0x8042AD90 + 4*k` for the k-th known mode, else `0`.
+///
+/// # Confidence
+/// high - the seven arms and the default are literal; the slots are bss.
+pub unsafe fn fn_80297210(mode: u32) -> usize {
+    match mode {
+        0 => 0x8042_AD90,
+        1 => 0x8042_AD94,
+        7 => 0x8042_AD98,
+        8 => 0x8042_AD9C,
+        10 => 0x8042_ADA0,
+        5 => 0x8042_ADA4,
+        9 => 0x8042_ADA8,
+        _ => 0,
+    }
+}
+
+/// Copies one of the owner's `+0xD8` dwords into `*out`.
+///
+/// # Original (untabled)
+/// - `0x802ADD10..0x802ADD20` (0x14 bytes); no `functions.tsv` row.
+/// - observed: `rlwinm r0,r5,2,0,29`, `add r4,r4,r0`, `lwz r0,0xd8(r4)`,
+///   `stw r0,0x0(r3)`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the scale-4 index and the load/store are literal.
+pub unsafe fn fn_802add10(out: usize, owner: usize, index: u32) {
+    platform::write_u32(out, platform::read_u32(owner + index as usize * 4 + 0xD8));
+}
+
+/// Writes four bytes into the owner's `+0xD8 + index*4` slot.
+///
+/// # Original (untabled)
+/// - `0x802ADD30..0x802ADD58` (0x2C bytes); no `functions.tsv` row.
+/// - observed: `rlwinm r4,r4,2,0,29`, `add r3,r3,r4`, then four `lbz`/`stb`
+///   pairs from `0x0(r5)..0x3(r5)` to `0xD8(r3)..0xDB(r3)`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the four byte copies are literal.
+pub unsafe fn fn_802add30(owner: usize, index: u32, bytes: usize) {
+    let base = owner + index as usize * 4;
+    for i in 0..4 {
+        platform::write_u8(base + 0xD8 + i, platform::read_u8(bytes + i));
+    }
+}
+
+/// Reads one byte of the owner's `+0xD8` byte array.
+///
+/// # Original (untabled)
+/// - `0x802ADD60..0x802ADD74` (0x18 bytes); no `functions.tsv` row.
+/// - observed: `rlwinm r5,r4,0,0,29` + `rlwinm r0,r4,0,30,31` + two `add`s,
+///   which is just `this + index`; then `lbz r3,0xd8(r3)`.
+///
+/// # Returns
+/// The zero-extended byte at `owner + index + 0xD8`.
+///
+/// # Confidence
+/// high - the split add is the compiler's 16-bit offset handling; net is `+index`.
+pub unsafe fn fn_802add60(owner: usize, index: u32) -> u32 {
+    platform::read_u8(owner + index as usize + 0xD8) as u32
+}
+
+/// Writes one byte into the owner's `+0xD8` byte array.
+///
+/// # Original (untabled)
+/// - `0x802ADD80..0x802ADD94` (0x18 bytes); no `functions.tsv` row.
+/// - observed: the same split `add` pair, then `stb r5,0xd8(r3)`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the store and the address split are literal.
+pub unsafe fn fn_802add80(owner: usize, index: u32, value: u32) {
+    platform::write_u8(owner + index as usize + 0xD8, value as u8);
+}
+
+/// Returns the address of the `sdata` slot at `r13-0x48B0`.
+///
+/// # Original (untabled)
+/// - `0x802ADE80..0x802ADE84` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r13,-18608`, `blr`; with `r13 = 0x8042F680` that is
+///   `0x8042ADD0` (bss).
+///
+/// # Returns
+/// `0x8042ADD0`.
+///
+/// # Confidence
+/// high - the `r13` displacement is literal.
+pub unsafe fn fn_802ade80() -> usize {
+    0x8042_ADD0
+}
+
+/// Returns the address of the `sdata` slot at `r13-0x4898`.
+///
+/// # Original (untabled)
+/// - `0x802B1D40..0x802B1D44` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r13,-18584`, `blr`; with `r13 = 0x8042F680` that is
+///   `0x8042ADE8` (bss).
+///
+/// # Returns
+/// `0x8042ADE8`.
+///
+/// # Confidence
+/// high - the `r13` displacement is literal.
+pub unsafe fn fn_802b1d40() -> usize {
+    0x8042_ADE8
+}
+
+/// Constant `0` result.
+///
+/// # Original (untabled)
+/// - `0x802B6400..0x802B6404` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,0`, `blr`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802b6400() -> u32 {
+    0
+}
+
+/// Relays `(this+4, this+0x30, a, b, c)` to `0x802B64E0`.
+///
+/// # Original (untabled)
+/// - `0x802B6720..0x802B673C` (0x20 bytes); no `functions.tsv` row.
+/// - observed: `mr` shuffles that put `this+0x30` in `r4` and move `r4..r6` up to
+///   `r5..r7`, `addi r3,r3,4`, `b 0x802B64E0`.
+///
+/// # Returns
+/// The `0x802B64E0` result.
+///
+/// # Confidence
+/// high - every move and the tail branch are literal.
+pub unsafe fn fn_802b6720(this: usize, a: u32, b: u32, c: u32) -> u32 {
+    platform::call5(0x802B_64E0, (this + 4) as u32, (this + 0x30) as u32, a, b, c)
+}
+
+/// Tail-dispatches through the object's `+0x0C` vtable slot.
+///
+/// # Original (untabled)
+/// - `0x802B7D00..0x802B7D0C` (0x10 bytes); no `functions.tsv` row.
+/// - observed: `lwz r12,0x0(r3)`, `lwz r12,0xc(r12)`, `mtspr ctr,r12`,
+///   `bcctr 20,0`.
+///
+/// # Returns
+/// The slot's result.
+///
+/// # Confidence
+/// high - the four instructions are the whole body.
+pub unsafe fn fn_802b7d00(this: usize) -> u32 {
+    let slot = platform::read_u32(platform::read_u32(this) as usize + 0x0C) as usize;
+    platform::call1(slot, this as u32)
+}
+
+/// Constant `-1` result.
+///
+/// # Original (untabled)
+/// - `0x802B7E40..0x802B7E44` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,-1`, `blr`.
+///
+/// # Returns
+/// `0xFFFFFFFF`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802b7e40() -> u32 {
+    0xFFFF_FFFF
+}
+
+/// Tail-forwards the second argument to `0x802B85A0`; `r3` is discarded.
+///
+/// # Original (untabled)
+/// - `0x802B89D0..0x802B89D4` (8 bytes); no `functions.tsv` row.
+/// - observed: `mr r3,r4`, `b 0x802B85A0`.
+///
+/// # Returns
+/// The `0x802B85A0` result.
+///
+/// # Confidence
+/// high - one move and one tail branch.
+pub unsafe fn fn_802b89d0(_ignored: u32, value: usize) -> u32 {
+    platform::call1(0x802B_85A0, value as u32)
+}
+
+/// Constant `32` result.
+///
+/// # Original (untabled)
+/// - `0x802B89E0..0x802B89E4` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,32`, `blr`.
+///
+/// # Returns
+/// `32` (a record size).
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802b89e0() -> u32 {
+    32
+}
+
+/// Tail-forwards the second argument to `0x801D8150`; `r3` is discarded.
+///
+/// # Original (untabled)
+/// - `0x802B89F0..0x802B89F4` (8 bytes); no `functions.tsv` row.
+/// - observed: `mr r3,r4`, `b 0x801D8150`.
+///
+/// # Returns
+/// The `0x801D8150` result.
+///
+/// # Confidence
+/// high - one move and one tail branch.
+pub unsafe fn fn_802b89f0(_ignored: u32, value: usize) -> u32 {
+    platform::call1(0x801D_8150, value as u32)
+}
+
+/// Constant `32` result.
+///
+/// # Original (untabled)
+/// - `0x802B8A00..0x802B8A04` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,32`, `blr`.
+///
+/// # Returns
+/// `32`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802b8a00() -> u32 {
+    32
+}
+
+/// Tail-forwards the second argument to `0x801D8150`.
+///
+/// # Original (untabled)
+/// - `0x802B8A10..0x802B8A14` (8 bytes); no `functions.tsv` row.
+/// - observed: `mr r3,r4`, `b 0x801D8150`.
+///
+/// # Returns
+/// The `0x801D8150` result.
+///
+/// # Confidence
+/// high - one move and one tail branch.
+pub unsafe fn fn_802b8a10(_ignored: u32, value: usize) -> u32 {
+    platform::call1(0x801D_8150, value as u32)
+}
+
+/// Constant `32` result.
+///
+/// # Original (untabled)
+/// - `0x802B8A20..0x802B8A24` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,32`, `blr`.
+///
+/// # Returns
+/// `32`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802b8a20() -> u32 {
+    32
+}
+
+/// Tail-forwards the second argument to `0x801D8150`.
+///
+/// # Original (untabled)
+/// - `0x802B8A30..0x802B8A34` (8 bytes); no `functions.tsv` row.
+/// - observed: `mr r3,r4`, `b 0x801D8150`.
+///
+/// # Returns
+/// The `0x801D8150` result.
+///
+/// # Confidence
+/// high - one move and one tail branch.
+pub unsafe fn fn_802b8a30(_ignored: u32, value: usize) -> u32 {
+    platform::call1(0x801D_8150, value as u32)
+}
+
+/// Constant `32` result.
+///
+/// # Original (untabled)
+/// - `0x802B8A40..0x802B8A44` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,32`, `blr`.
+///
+/// # Returns
+/// `32`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802b8a40() -> u32 {
+    32
+}
+
+/// Tail-forwards the second argument to `0x801D8150`.
+///
+/// # Original (untabled)
+/// - `0x802B8A50..0x802B8A54` (8 bytes); no `functions.tsv` row.
+/// - observed: `mr r3,r4`, `b 0x801D8150`.
+///
+/// # Returns
+/// The `0x801D8150` result.
+///
+/// # Confidence
+/// high - one move and one tail branch.
+pub unsafe fn fn_802b8a50(_ignored: u32, value: usize) -> u32 {
+    platform::call1(0x801D_8150, value as u32)
+}
+
+/// Constant `32` result.
+///
+/// # Original (untabled)
+/// - `0x802B8A60..0x802B8A64` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,32`, `blr`.
+///
+/// # Returns
+/// `32`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802b8a60() -> u32 {
+    32
+}
+
+/// Relays `(a, *(this+0x18), *(this+0x14))` to `0x802B8CC0`.
+///
+/// # Original (untabled)
+/// - `0x802B8B10..0x802B8B20` (0x14 bytes); no `functions.tsv` row.
+/// - observed: `mr r5,r3`, `mr r3,r4`, two `lwz` from `+0x18`/`+0x14`,
+///   `b 0x802B8CC0`.
+///
+/// # Returns
+/// The `0x802B8CC0` result.
+///
+/// # Confidence
+/// high - the register shuffle and the tail branch are literal.
+pub unsafe fn fn_802b8b10(this: usize, value: u32) -> u32 {
+    platform::call3(
+        0x802B_8CC0,
+        value,
+        platform::read_u32(this + 0x18),
+        platform::read_u32(this + 0x14),
+    )
+}
+
+/// Relays `(a, *(this+0x14))` to `0x802B8F70`.
+///
+/// # Original (untabled)
+/// - `0x802B8B30..0x802B8B3C` (0x10 bytes); no `functions.tsv` row.
+/// - observed: `mr r5,r3`, `mr r3,r4`, `lwz r4,0x14(r5)`, `b 0x802B8F70`.
+///
+/// # Returns
+/// The `0x802B8F70` result.
+///
+/// # Confidence
+/// high - one load, two moves and the tail branch are literal.
+pub unsafe fn fn_802b8b30(this: usize, value: u32) -> u32 {
+    platform::call2(0x802B_8F70, value, platform::read_u32(this + 0x14))
+}
+
+/// Tail-forwards the owner word at `+0x10` to `0x801D4C40`.
+///
+/// # Original (untabled)
+/// - `0x802B99A0..0x802B99A4` (8 bytes); no `functions.tsv` row.
+/// - observed: `lwz r3,0x10(r3)`, `b 0x801D4C40`.
+///
+/// # Returns
+/// The `0x801D4C40` result.
+///
+/// # Confidence
+/// high - one load and one tail branch.
+pub unsafe fn fn_802b99a0(this: usize) -> u32 {
+    platform::call1(0x801D_4C40, platform::read_u32(this + 0x10))
+}
+
+/// Tail-forwards the owner word at `+0x10` to `0x801D50B0`.
+///
+/// # Original (untabled)
+/// - `0x802B99D0..0x802B99D4` (8 bytes); no `functions.tsv` row.
+/// - observed: `lwz r3,0x10(r3)`, `b 0x801D50B0`.
+///
+/// # Returns
+/// The `0x801D50B0` result.
+///
+/// # Confidence
+/// high - one load and one tail branch.
+pub unsafe fn fn_802b99d0(this: usize) -> u32 {
+    platform::call1(0x801D_50B0, platform::read_u32(this + 0x10))
+}
+
+/// Tail-dispatches `(this, 4)` through the object's `+0x28` vtable slot.
+///
+/// # Original (untabled)
+/// - `0x802B99E0..0x802B99F0` (0x14 bytes); no `functions.tsv` row.
+/// - observed: `lwz r12,0x0(r3)`, `li r4,4`, `lwz r12,0x28(r12)`, `bcctr 20,0`.
+///
+/// # Returns
+/// The slot's result.
+///
+/// # Confidence
+/// high - the four instructions are the whole body.
+pub unsafe fn fn_802b99e0(this: usize) -> u32 {
+    let slot = platform::read_u32(platform::read_u32(this) as usize + 0x28) as usize;
+    platform::call2(slot, this as u32, 4)
+}
+
+/// Tail-forwards the owner word at `+0x10` to `0x801D4E00`.
+///
+/// # Original (untabled)
+/// - `0x802B9A00..0x802B9A04` (8 bytes); no `functions.tsv` row.
+/// - observed: `lwz r3,0x10(r3)`, `b 0x801D4E00`.
+///
+/// # Returns
+/// The `0x801D4E00` result.
+///
+/// # Confidence
+/// high - one load and one tail branch.
+pub unsafe fn fn_802b9a00(this: usize) -> u32 {
+    platform::call1(0x801D_4E00, platform::read_u32(this + 0x10))
+}
+
+/// Relays `(a, *(this+0x10))` to `0x801D5580`.
+///
+/// # Original (untabled)
+/// - `0x802B9A90..0x802B9A9C` (0x10 bytes); no `functions.tsv` row.
+/// - observed: `mr r6,r3`, `mr r3,r4`, `lwz r4,0x10(r6)`, `b 0x801D5580`.
+///
+/// # Returns
+/// The `0x801D5580` result.
+///
+/// # Confidence
+/// high - one load, two moves and the tail branch are literal.
+pub unsafe fn fn_802b9a90(this: usize, value: u32) -> u32 {
+    platform::call2(0x801D_5580, value, platform::read_u32(this + 0x10))
+}
+
+/// Constant `0` result.
+///
+/// # Original (untabled)
+/// - `0x802BA180..0x802BA184` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,0`, `blr`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802ba180() -> u32 {
+    0
+}
+
+/// Constant `0` result.
+///
+/// # Original (untabled)
+/// - `0x802BA1A0..0x802BA1A4` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,0`, `blr`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802ba1a0() -> u32 {
+    0
+}
+
+/// Constant `0` result.
+///
+/// # Original (untabled)
+/// - `0x802BA1B0..0x802BA1B4` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,0`, `blr`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802ba1b0() -> u32 {
+    0
+}
+
+/// Constant `0` result.
+///
+/// # Original (untabled)
+/// - `0x802BA1C0..0x802BA1C4` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,0`, `blr`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802ba1c0() -> u32 {
+    0
+}
+
+/// Tail-dispatches `(inner, a, *(this+0x08))` through the inner object's `+0x14`.
+///
+/// # Original (untabled)
+/// - `0x802BA250..0x802BA268` (0x1C bytes); no `functions.tsv` row.
+/// - observed: `lwz r3,0x4(r3)`, `lwz r5,0x8(r5)`, then `bcctr` through
+///   `+0x14` with `r4` still the caller's `a`.
+///
+/// # Returns
+/// The slot's result.
+///
+/// # Confidence
+/// high - both loads, the slot index and the dispatch are literal.
+pub unsafe fn fn_802ba250(this: usize, a: u32) -> u32 {
+    let inner = platform::read_u32(this + 0x04) as usize;
+    let extra = platform::read_u32(this + 0x08);
+    let slot = platform::read_u32(platform::read_u32(inner) as usize + 0x14) as usize;
+    platform::call3(slot, inner as u32, a, extra)
+}
+
+/// Tail-dispatches `(inner, a)` through the inner object's `+0x18`.
+///
+/// # Original (untabled)
+/// - `0x802BA270..0x802BA280` (0x14 bytes); no `functions.tsv` row.
+/// - observed: `lwz r3,0x4(r3)`, `lwz r12,0x18(r12)`, `bcctr 20,0` with `r4`
+///   unchanged.
+///
+/// # Returns
+/// The slot's result.
+///
+/// # Confidence
+/// high - one load, the slot index and the dispatch are literal.
+pub unsafe fn fn_802ba270(this: usize, a: u32) -> u32 {
+    let inner = platform::read_u32(this + 0x04) as usize;
+    let slot = platform::read_u32(platform::read_u32(inner) as usize + 0x18) as usize;
+    platform::call2(slot, inner as u32, a)
+}
+
+/// Builds a four-word record `{leader, this, value, 0}` in `*out`.
+///
+/// # Original (untabled)
+/// - `0x802BA290..0x802BA2A8` (0x1C bytes); no `functions.tsv` row.
+/// - observed: the leader word is loaded from `0x8042F118` (it holds
+///   `0x802BA250`), then `stw r3,0x4(r4)`, `stw r5,0x8(r4)`, `stw 0,0xC(r4)`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all four stores and the loaded leader word are literal.
+pub unsafe fn fn_802ba290(this: usize, out: usize, value: u32) {
+    platform::write_u32(out, platform::read_u32(0x8042_F118));
+    platform::write_u32(out + 0x04, this as u32);
+    platform::write_u32(out + 0x08, value);
+    platform::write_u32(out + 0x0C, 0);
+}
+
+/// Constant `4` result.
+///
+/// # Original (untabled)
+/// - `0x802BA2C0..0x802BA2C4` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,4`, `blr`.
+///
+/// # Returns
+/// `4`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802ba2c0() -> u32 {
+    4
+}
+
+/// Tail-forwards `this` unchanged to `0x802BBFA0`.
+///
+/// # Original (untabled)
+/// - `0x802BACF0..0x802BACF0` (4 bytes); no `functions.tsv` row.
+/// - observed: `b 0x802BBFA0` and nothing else.
+///
+/// # Returns
+/// The `0x802BBFA0` result.
+///
+/// # Confidence
+/// high - a single tail branch.
+pub unsafe fn fn_802bacf0(this: usize) -> u32 {
+    platform::call1(0x802B_BFA0, this as u32)
+}
+
+/// Advances the `2`-state counter and recomputes the fade byte at `+0x13`.
+///
+/// # Original (untabled)
+/// - `0x802BB150..0x802BB174` (0x28 bytes); no `functions.tsv` row.
+/// - observed: `lwz r0,0x4(r3)`, `cntlzw`, `rlwinm. r5,r0,27,5,31` (a
+///   `cntlzw != 0 && != 32` test), on true `stw 2,+0x4` / `sth 0,+0xC`, then
+///   `mr r3,r5` - the caller's `r5` is the result.
+///
+/// # Returns
+/// The shifted flag `((cntlzw(+0x04) & 0x1F) << 27)`.
+///
+/// # Confidence
+/// high - the `cntlzw`/`rlwinm` pair and both stores are literal; the returned
+/// word is the flag rotated into bit 27, not `0`/`1`.
+pub unsafe fn fn_802bb150(this: usize) -> u32 {
+    let word = platform::read_u32(this + 0x04);
+    let zeros = (!word).leading_zeros();
+    if zeros != 0 && zeros != 32 {
+        platform::write_u32(this + 0x04, 2);
+        platform::write_u16(this + 0x0C, 0);
+    }
+    (zeros & 0x1F) << 27
+}
+
+/// Advances the `3`-state counter and recomputes the fade byte at `+0x13`.
+///
+/// # Original (untabled)
+/// - `0x802BB180..0x802BB1A8` (0x2C bytes); no `functions.tsv` row.
+/// - observed: as `0x802BB150` but the tested word is `+0x04 - 1` and the state
+///   written on the true arm is `3`.
+///
+/// # Returns
+/// The shifted flag `((cntlzw(+0x04 - 1) & 0x1F) << 27)`.
+///
+/// # Confidence
+/// high - the `addi -1`, the `cntlzw`/`rlwinm` pair and both stores are literal.
+pub unsafe fn fn_802bb180(this: usize) -> u32 {
+    let word = platform::read_u32(this + 0x04).wrapping_sub(1);
+    let zeros = (!word).leading_zeros();
+    if zeros != 0 && zeros != 32 {
+        platform::write_u32(this + 0x04, 3);
+        platform::write_u16(this + 0x0C, 0);
+    }
+    (zeros & 0x1F) << 27
+}
+
+/// Steps the four-state fade machine on `+0x04` and updates `+0x0C` / `+0x13`.
+///
+/// # Original (untabled)
+/// - `0x802BB1B0..0x802BB290` (0xE4 bytes); no `functions.tsv` row.
+/// - observed: a `state = *(u32*)(this+4)` switch - state 1 stores `0` and state
+///   0 stores `0xFF` into `+0x13`; states 2 and 3 bump the `u16` counter at
+///   `+0x0C`, wrap it against the `u16` span at `+0x0A`, reset the state
+///   (`2 -> 1`, `3 -> 0`), copy bit0 (state 2) or bit1 (state 3) of `+0x08` into
+///   the result, and write `255 - q` (state 2) or `q` (state 3) where
+///   `q = (((v << 8) & 0xFFFF00) - (v & 0xFFFF)) / span`; every arm joins the
+///   `mr r3,r6` / `blr` exit.
+///
+/// # Returns
+/// `0` except on the wrap of state 2 (`+0x08` bit0) or state 3 (`+0x08` bit1).
+///
+/// # Confidence
+/// high - the state compares, both interpolations and the stores are literal;
+/// the meaning of the returned bit is inferred from its callers only.
+pub unsafe fn fn_802bb1b0(this: usize) -> u32 {
+    let mut flag = 0u32;
+    match platform::read_u32(this + 0x04) {
+        1 => platform::write_u8(this + 0x13, 0x00),
+        0 => platform::write_u8(this + 0x13, 0xFF),
+        2 => {
+            let count = platform::read_u16(this + 0x0C) as u32;
+            let span = platform::read_u16(this + 0x0A) as u32;
+            platform::write_u16(this + 0x0C, (count + 1) as u16);
+            let mut value = count;
+            if count <= span {
+                flag = (platform::read_u8(this + 0x08) & 1) as u32;
+                platform::write_u32(this + 0x04, 1);
+                value = span;
+            }
+            let q = (((value << 8) & 0x00FF_FF00) - (value & 0xFFFF)) / span;
+            platform::write_u8(this + 0x13, (255 - q) as u8);
+        }
+        3 => {
+            let count = platform::read_u16(this + 0x0C) as u32;
+            let span = platform::read_u16(this + 0x0A) as u32;
+            platform::write_u16(this + 0x0C, (count + 1) as u16);
+            let value = if count > span {
+                count
+            } else {
+                flag = ((platform::read_u8(this + 0x08) >> 1) & 1) as u32;
+                platform::write_u32(this + 0x04, 0);
+                span
+            };
+            let q = (((value << 8) & 0x00FF_FF00) - (value & 0xFFFF)) / span;
+            platform::write_u8(this + 0x13, q as u8);
+        }
+        _ => {}
+    }
+    flag
+}
+
+/// Sets bit `0x20` of the flag byte at `+0x09` when it is clear.
+///
+/// # Original (untabled)
+/// - `0x802BB800..0x802BB818` (0x1C bytes); no `functions.tsv` row.
+/// - observed: `lbz r0,0x9(r3)`, `rlwinm. r0,r0,0,27,27`, `beqlr`, then
+///   `ori r0,r0,0x20` and `stb r0,0x9(r3)`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the tested bit, the OR and the store are literal.
+pub unsafe fn fn_802bb800(this: usize) {
+    let flags = platform::read_u8(this + 0x09);
+    if flags & 0x20 != 0 {
+        return;
+    }
+    platform::write_u8(this + 0x09, flags | 0x20);
+}
+
+/// Sets bit `0x40` and clears bit `0x20` of the flag byte at `+0x09`.
+///
+/// # Original (untabled)
+/// - `0x802BB820..0x802BB83C` (0x20 bytes); no `functions.tsv` row.
+/// - observed: `lbz r0,0x9(r3)`, `rlwinm. r0,r0,0,26,26`, `beqlr`, then
+///   `ori 0x40`, `andi. 0xDF` and `stb r0,0x9(r3)`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both masks and the store are literal.
+pub unsafe fn fn_802bb820(this: usize) {
+    let flags = platform::read_u8(this + 0x09);
+    if flags & 0x40 != 0 {
+        return;
+    }
+    platform::write_u8(this + 0x09, (flags | 0x40) & 0xDF);
+}
+
+/// Dispatches on `+0x98`: `1` goes to `0x802BBF40(0)`, anything else to
+/// `0x802BBFA0(this)`.
+///
+/// # Original (untabled)
+/// - `0x802BBA10..0x802BBA24` (0x18 bytes); no `functions.tsv` row.
+/// - observed: `lwz r0,0x98(r3)`, `cmpi 1`, `bne`; the equal arm is
+///   `li r3,0` + `b 0x802BBF40`, the other is `b 0x802BBFA0`.
+///
+/// # Returns
+/// The selected callee's result.
+///
+/// # Confidence
+/// high - the compare and both tail branches are literal.
+pub unsafe fn fn_802bba10(this: usize) -> u32 {
+    if platform::read_u32(this + 0x98) == 1 {
+        platform::call1(0x802B_BF40, 0)
+    } else {
+        platform::call1(0x802B_BFA0, this as u32)
+    }
+}
+
+/// Tail-dispatches through the object's `+0x14` vtable slot.
+///
+/// # Original (untabled)
+/// - `0x802BE820..0x802BE82C` (0x10 bytes); no `functions.tsv` row.
+/// - observed: `lwz r12,0x0(r3)`, `lwz r12,0x14(r12)`, `mtspr ctr,r12`,
+///   `bcctr 20,0`.
+///
+/// # Returns
+/// The slot's result.
+///
+/// # Confidence
+/// high - the four instructions are the whole body.
+pub unsafe fn fn_802be820(this: usize) -> u32 {
+    let slot = platform::read_u32(platform::read_u32(this) as usize + 0x14) as usize;
+    platform::call1(slot, this as u32)
+}
+
+/// Returns the address of the record at `this + 0x34`.
+///
+/// # Original (untabled)
+/// - `0x802BE9F0..0x802BE9F4` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,52`, `blr`.
+///
+/// # Returns
+/// `this + 0x34`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802be9f0(this: usize) -> usize {
+    this + 0x34
+}
+
+/// Copies the owner's `+0x64..0x6C` triple into a three-word vector.
+///
+/// # Original (untabled)
+/// - `0x802BECD0..0x802BECE8` (0x1C bytes); no `functions.tsv` row.
+/// - observed: `lwz r5,0x64(r4)`, `lwz r0,0x68(r4)`, `stw r0,0x4(r3)`,
+///   `stw r5,0x0(r3)`, `lwz r0,0x6C(r4)`, `stw r0,0x8(r3)`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all three word pairs are literal.
+pub unsafe fn fn_802becd0(out: usize, owner: usize) {
+    platform::write_u32(out, platform::read_u32(owner + 0x64));
+    platform::write_u32(out + 0x04, platform::read_u32(owner + 0x68));
+    platform::write_u32(out + 0x08, platform::read_u32(owner + 0x6C));
+}
+
+/// Returns the address of the sub-object at `this + 4`.
+///
+/// # Original (untabled)
+/// - `0x802BECF0..0x802BECF4` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,4`, `blr`.
+///
+/// # Returns
+/// `this + 4`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802becf0(this: usize) -> usize {
+    this + 4
+}
+
+/// Returns the address of the sub-object at `this + 4` (second alias).
+///
+/// # Original (untabled)
+/// - `0x802BED00..0x802BED04` (8 bytes); no `functions.tsv` row.
+/// - observed: `addi r3,r3,4`, `blr` - byte-identical to `0x802BECF0`.
+///
+/// # Returns
+/// `this + 4`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802bed00(this: usize) -> usize {
+    this + 4
+}
+
+/// Offset-scales a point by half the `+0x44` basis and negates the `+0x48` term.
+///
+/// # Original (untabled)
+/// - `0x802BF720..0x802BF75C` (0x40 bytes); no `functions.tsv` row.
+/// - observed: `r6 = *(src+0x44)`, `f0 = *(src+0x48)`, `f1 = *(r6+0x10)`,
+///   `f2 = 0.5f` (from `0x8042F1D0`), `fneg f4,f0`, `f0 = *(r6+0x14)`,
+///   `f3 = 0.5f*f1`, `f1 = *(point+0)`, `f2 = 0.5f*f0`, `f0 = *(point+4)`,
+///   `stfs f4,8(out)`, `f1 -= f3`, `f0 = f2 - f0`, `stfs f1,0(out)`,
+///   `stfs f0,4(out)`.
+///
+/// # Returns
+/// Nothing; `out = { p.x - 0.5*bx, 0.5*by - p.y, -s }`.
+///
+/// # Confidence
+/// high - every operand and constant is literal; the `0x44` object's role as a
+/// basis pair is inferred from the two loads.
+pub unsafe fn fn_802bf720(out: usize, src: usize, point: usize) {
+    let basis = platform::read_u32(src + 0x44) as usize;
+    let scale = platform::read_f32(src + 0x48);
+    let half = platform::read_f32(0x8042_F1D0); // 0.5f
+    let bx = half * platform::read_f32(basis + 0x10);
+    let by = half * platform::read_f32(basis + 0x14);
+    platform::write_f32(out + 0x08, -scale);
+    platform::write_f32(out, platform::read_f32(point) - bx);
+    platform::write_f32(out + 0x04, by - platform::read_f32(point + 0x04));
+}
+
+/// Normalises a point against the `+0x5C`/`+0x50` half-extents and scales it.
+///
+/// # Original (untabled)
+/// - `0x802BF760..0x802BF7D0` (0x74 bytes); no `functions.tsv` row.
+/// - observed: `f2 = *(src+0x5C)` and `f3 = *(src+0x50)` are each made positive
+///   by `fcmpo` against `0.0f` (from `0x8042F1B4`) plus `fneg` when not `> 0`;
+///   `f5 = p.x/f2`, `f6 = 0.5f*bx`, `f2 = p.y/f3`, `f0 = 0.5f*by`,
+///   `f5 *= f6`, `f2 *= f0`, `f1 = f6 + f5`, `f0 = f0 - f2`, then
+///   `stfs f1,0(out)` / `stfs f0,4(out)`.
+///
+/// # Returns
+/// Nothing; `out = { 0.5*bx*(1 + p.x/|sx|), 0.5*by*(1 - p.y/|sy|) }`.
+///
+/// # Confidence
+/// high - the two `fcmpo`/`fneg` pairs, every product and both stores are literal.
+pub unsafe fn fn_802bf760(out: usize, src: usize, point: usize) {
+    let zero = platform::read_f32(0x8042_F1B4); // 0.0f
+    let roll = platform::read_f32(src + 0x5C);
+    let pitch = platform::read_f32(src + 0x50);
+    let roll = if roll > zero { roll } else { -roll };
+    let pitch = if pitch > zero { pitch } else { -pitch };
+    let basis = platform::read_u32(src + 0x44) as usize;
+    let half = platform::read_f32(0x8042_F1D0); // 0.5f
+    let bx = half * platform::read_f32(basis + 0x10);
+    let by = half * platform::read_f32(basis + 0x14);
+    let u = platform::read_f32(point) / roll;
+    let v = platform::read_f32(point + 0x04) / pitch;
+    platform::write_f32(out, bx + u * bx);
+    platform::write_f32(out + 0x04, by - v * by);
+}
+
+/// Normalises a point to unit space and folds in the `+0x5C..0x60` extents.
+///
+/// # Original (untabled)
+/// - `0x802BFD40..0x802BFD9C` (0x60 bytes); no `functions.tsv` row.
+/// - observed: `s = *(src+0x48)`, `f8 = -s`, `f4 = 0.5f*bx` and `f5 = 0.5f*by`
+///   (basis at `*(src+0x44)`, constant `0x8042F1D0`), `f6 = (p.x - f4)/f4`,
+///   `f7 = (f5 - p.y)/f5`, `f1 = s*(*(src+0x5C))`, `f0 = *(src+0x60)*f1`,
+///   `f1 = f7*f1`, `f0 = f6*f0`, `stfs f8,8(out)`, `stfs f1,4(out)`,
+///   `stfs f0,0(out)`.
+///
+/// # Returns
+/// Nothing; `out = { u*e*f, v*f, -s }` with `f = s*extent`.
+///
+/// # Confidence
+/// high - every operand, divisor and constant is literal.
+pub unsafe fn fn_802bfd40(out: usize, src: usize, point: usize) {
+    let basis = platform::read_u32(src + 0x44) as usize;
+    let scale = platform::read_f32(src + 0x48);
+    let half = platform::read_f32(0x8042_F1D0); // 0.5f
+    let bx = half * platform::read_f32(basis + 0x10);
+    let by = half * platform::read_f32(basis + 0x14);
+    let u = (platform::read_f32(point) - bx) / bx;
+    let v = (by - platform::read_f32(point + 0x04)) / by;
+    let factor = scale * platform::read_f32(src + 0x5C);
+    platform::write_f32(out + 0x08, -scale);
+    platform::write_f32(out, u * platform::read_f32(src + 0x60) * factor);
+    platform::write_f32(out + 0x04, v * factor);
+}
+
+/// Constant `0` result.
+///
+/// # Original (untabled)
+/// - `0x802BFF00..0x802BFF04` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,0`, `blr`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802bff00() -> u32 {
+    0
+}
+
+/// Constant `1` result.
+///
+/// # Original (untabled)
+/// - `0x802BFF20..0x802BFF24` (8 bytes); no `functions.tsv` row.
+/// - observed: `li r3,1`, `blr`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_802bff20() -> u32 {
+    1
+}
+
+use crate::audio::seq::{ fn_802756b0, fn_8027a200, fn_80275780, fn_8027aec0, fn_80275770, fn_802723a0, fn_8027f450, fn_8027abb0, fn_8027b010, fn_80275790, fn_80279510, fn_802757a0, fn_80279880, fn_802757b0, fn_80279a30, fn_8027a1b0 };
+
+/// Reads the live sequence manager (`0x8027B5F0`) - local stand-in for the
+/// private `audio::seq` helper so this untabled dispatcher can live in the
+/// address-range module.
+#[cfg(feature = "guest-memory")]
+unsafe fn p13_seq_manager() -> u32 {
+    crate::platform::call_registers(0x8027_B5F0, &[], &[]).expect("seq manager").r3
+}
+
+#[cfg(not(feature = "guest-memory"))]
+unsafe fn p13_seq_manager() -> u32 {
+    let function: extern "C" fn() -> u32 = core::mem::transmute(0x8027_B5F0usize);
+    function()
+}
+
+#[inline]
+unsafe fn p13_seq_lock() {
+    let manager = p13_seq_manager();
+    platform::call1(0x801B_2E60, manager.wrapping_add(0x354));
+}
+
+#[inline]
+unsafe fn p13_seq_unlock() {
+    let manager = p13_seq_manager();
+    platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
+}
+
+#[inline]
+fn p13_clamp_priority(a: u32, b: u32) -> u32 {
+    let value = a.wrapping_add(b) as i32;
+    if value < 0x80 {
+        (value & !(value >> 31)) as u32
+    } else {
+        0x7f
+    }
+}
+
+/// Claims a sequence player for one cue id, admits it against the bank-slot and
+/// queue priorities, links it into the cost-ordered live list, then starts the
+/// sequence of the entry's type.
+///
+/// # Original (untabled)
+/// - Ghidra: none - `functions.tsv` has no row for `0x80278AD0`; the only sites
+///   that reach it are the two cue-object vtable leaves below.
+/// - Address: `0x80278AD0`, extent `0xA34` bytes (653 instructions), ending at
+///   the `bclr 20,0` at `0x80279504`. The next start is `0x80279510`; the two
+///   `OP_0` words at `0x80279508`/`0x8027950C` pad the extent.
+/// - Callers: the shared dispatcher of the cue-object vtable `0x8032E040` in
+///   `src/audio/seq.rs`. `fn_80275590` (slot 3, word `0x8032E04C`) and
+///   `fn_802755b0` (slot 4, word `0x8032E050`) *branch* here, so each keeps its
+///   own frame and passes `(archive, holder, id, record, queues, byte, cfg)`;
+///   slot 3 zeroes the `record` word, slot 4 forwards its own fourth word.
+/// - Frame: `stwu r1,-0xB0`; `addi r11,r1,0xB0` plus `0x802DCD40`
+///   (`_savegpr_14`) saves `r14`..`r31`, `0x802DCD8C` (`_restgpr_14`) restores
+///   them at `0x802794F0`; the LR sits at `r1+0xB4`.
+/// - Stack slots: the `r8` spill byte at `r1+0x08`; the three link cells at
+///   `r1+0x0C`, `+0x10` and `+0x14`; the three resolver records at `r1+0x18`
+///   (2 words), `+0x20` (3 words) and `+0x2C` (5 words), which are mutually
+///   exclusive and tile `0x18..0x40`; the eight-word entry block at `r1+0x40`
+///   (`0x40..0x60`); and the two start words at `r1+0x60`/`r1+0x64`.
+/// - Evidence: `work/p13b-d.txt` (the `LEN=680 STOP=0` dump of the extent).
+///
+/// # Observed
+/// - `0x80278AE4`: `r0 = *(this + 0x10)`; `0x80278B14` calls `0x802756B0(r0)`
+///   when it is non-zero, else the result is `0`. A zero result returns `7`.
+/// - `0x80278B38`: when `*(holder) != 0` the holder is detached first with
+///   `0x8027A200(holder)`.
+/// - `0x80278B4C`: `0x80275780(*(this + 0x10), id, r1 + 0x40)` fills the
+///   eight-word entry block; `0` returns `3`.
+/// - `0x80278B70..0x80278B84`: the defaults are `r29 = info[3]`
+///   (`*(entry + 0x15)`), `r14 = info[1]` (`*(entry + 8)`), `r17 = info[2]`
+///   (`*(entry + 0x2A)`), `r31 = r30 = 0` and `r1+0x64 = r1+0x60 = 0`.
+/// - `0x80278B8C..0x80278BD8`: when `cfg != 0`, bit `0x01` of `*cfg` loads
+///   `r31`/`r30` from `+0x04`/`+0x08`, bit `0x04` loads `r29` from `+0x10`, bit
+///   `0x02` loads `r14` from `+0x0C`, bit `0x08` loads `r17` from `+0x14` and
+///   bit `0x10` loads `r1+0x64`/`r1+0x60` from `+0x18`/`+0x1C` - tested in that
+///   order, which is not bit order.
+/// - `0x80278BDC`: the caller byte selects `r28 = r29` or `r28 = r29 - 1`.
+/// - `0x80278BFC`: `r27 = 0`, or `0x802676C0(record, id)` when the record is
+///   non-zero. The request priority is `r16 = r28 + r27`, clamped once into
+///   `r15` with the compiler's `srawi`/`andc`/`0x7F` idiom.
+/// - `0x80278C28..0x80278C64`: when `r7 != 0`, the queue index `r17` selects
+///   `r7 + r17 * 0x10 + 8`; an index outside `0..4` (leaving the word at
+///   zero) returns `10`. When `r7 == 0` no queue is used and no error is
+///   raised.
+/// - `0x80278C70`: the sequence-manager mutex (`0x8027B5F0() + 0x354`, taken by
+///   `0x801B2E60`) is held for the rest of the body, so every exit from here on
+///   runs `0x801B2F40` first. `0x8027AEC0`, `0x80269E10`, `0x8027ABB0` and
+///   `0x80269B50` take the same mutex again inside that window, so the shipped
+///   code relies on a recursive lock; the nesting is reproduced as-is.
+/// - `0x80278C80`: the bank slot is `*(this + 0x40) + r14 * 0x64`;
+///   `0x8027AEC0(slot, r15)` must admit it. `0x80278CB8`: when the queue is
+///   non-zero, `0x80269E10(queue, r15)` must admit it as well. Either refusal
+///   unlocks and returns `1`.
+/// - `0x80278CEC`: `0x80275770(*(this + 0x10), id)` yields the entry kind; `1`,
+///   `2` and `3` run one of three near-identical claim blocks, anything else
+///   unlocks and returns `3`.
+/// - Each claim block locks its own list mutex (`+0x54`, `+0x7C`, `+0xA4`),
+///   pops a pooled node with `0x8026DAA0` from `+0x44`, `+0x6C` or `+0x94`, and
+///   when the pool is empty inspects `this + 0x48`/`+0x4C`
+///   (`+0x70`/`+0x74`, `+0x98`/`+0x9C`): the head node is `*head - 0xF0` and is
+///   released through `0x80266250(node, 0)` only while the request priority is
+///   *not below* that node's `clamp(*(node + 0x98) + *(node + 0x50))` cost. Any
+///   other outcome gives up with a zero node. A popped node is constructed in
+///   place by `0x802723A0`, `0x8027F450` or `0x80283E10`, each called as
+///   `(node, this + pool, r28, r27)`.
+/// - `0x80278DFC`: the live list is walked from `*head` to the sentinel
+///   `this + 0x4C` (`+0x74`, `+0x9C`) while each link's
+///   `clamp(*(link - 0x58) + *(link - 0xA0))` stays at or below the request;
+///   the walk stops at the first dearer node and `0x80229160(list, &link,
+///   node + 0xF0)` inserts the new node before it. The first claim block
+///   compares the *unclamped* `r16`, the other two the clamped `r15` - that is
+///   literal, the first block had already overwritten `r15` with the evicted
+///   head.
+/// - `0x80278E5C`/`0x80279004`/`0x802791AC`: a non-zero node is told the cue id
+///   with `0x80267760(node, id)` and, when the record is non-zero, bound with
+///   `0x802675F0(node, record)`; a zero node unlocks the manager and returns
+///   `9`.
+/// - `0x80279214`: `0x8027ABB0(bank_slot, node)` must accept the node, else the
+///   node is released through its vtable `+0x10` slot (called with `node` only)
+///   and `0xFF` is returned. `0x80279258` then asks `0x80275770` again and the
+///   start route repeats the `1`/`2`/`3` split: `0x8027B010(bank_slot, node)`
+///   plus `0x80275790`/`0x80279510`, `0x802757A0`/`0x80279880`, or
+///   `0x802757B0`/`0x80279A30`, each start receiving
+///   `(this, node, &info, &start_record, mode, delta, sequence, name)`. A
+///   resolver miss releases the node and returns `3`; a non-zero start status
+///   releases the node and is returned unchanged.
+/// - `0x80279464`: on success the queue is drained once with
+///   `0x80269B50(queue, node)`; a refusal releases the node and returns `0xFF`.
+///   Then `0x80267340(node, queues)` when `r7 != 0`, `0x80267390(node, r29)`
+///   when the caller byte is set (the `+0x98` cost byte is pinned to the
+///   entry's base cost) and `0x8027A1B0(holder, node)` re-attaches the holder.
+///   The manager is unlocked and `0` is returned.
+///
+/// # Arguments
+/// * `this` - sound-system object (incoming `r3`): the archive wrapper at
+///   `+0x10`, the bank-slot array pointer at `+0x40`, the three player pools at
+///   `+0x44`, `+0x6C` and `+0x94` with their live lists at `+0x48`/`+0x4C`,
+///   `+0x70`/`+0x74`, `+0x98`/`+0x9C` and their mutexes at `+0x54`, `+0x7C`
+///   and `+0xA4`.
+/// * `holder` - `r4`: holder object whose `+0x00` word names the node it is
+///   attached to; detached up front and re-attached at `node + 0x08`.
+/// * `id` - `r5`: cue/entry id resolved through the archive wrapper.
+/// * `record` - `r6`: optional source record; contributes a cost through
+///   `0x802676C0(record, id)` and is bound to the node with `0x802675F0`.
+/// * `queues` - `r7`: optional base of four `0x10`-byte queue headers (the
+///   header proper starts 8 bytes in). The same word is stored on the player at
+///   `+0x14`. `// inferred:` the lane/owner record the player belongs to.
+/// * `pinned` - `r8` byte, spilled to `r1+0x08`: non-zero drops the admission
+///   cost by one and, after a successful start, forces the node's `+0x98` byte
+///   to the entry's base cost. `// inferred:` "the caller pins the cost".
+/// * `cfg` - `r9`: optional override block. `*cfg` is the presence mask and
+///   `+0x04` mode, `+0x08` delta, `+0x0C` bank index, `+0x10` base cost,
+///   `+0x14` queue index, `+0x18` sequence and `+0x1C` name.
+///
+/// # Returns
+/// `0` success; `1` the bank slot or the queue refused the priority; `3` the
+/// entry block or the per-type record could not be resolved, or the entry kind
+/// is 0 on the second query; `7` the archive wrapper reports no loaded file;
+/// `9` no player could be claimed for the kind; `10` the per-type queue header
+/// was missing; `0xFF` the player could not be inserted or the queue drain was
+/// refused. A non-zero status of the chosen start route is returned unchanged.
+///
+/// # Side effects
+/// * takes and releases the sequence-manager mutex (`0x8027B5F0() + 0x354`),
+/// * takes and releases one of the three pool mutexes, unlinks the evicted head
+///   or inserts the new node into the pool's live list,
+/// * releases the evicted head and, on failure, the claimed node through
+///   `0x80266250` or the node's vtable `+0x10` slot,
+/// * constructs a player into pooled storage (`0x802723A0`, `0x8027F450`,
+///   `0x80283E10`), then writes the node's `+0x14`, `+0x98`, the holder link at
+///   `+0x08` and the source-record binding,
+/// * starts a sequence, which opens a stream and writes its tempo, volume and
+///   callback fields.
+///
+/// # Safety
+/// `this` must be the live sound-system object with the archive wrapper at
+/// `+0x10`; `holder` must be writable for four bytes and its `+0x00` word
+/// either zero or a live node; `id` must name an id of the loaded archive;
+/// `record`, `queues` and `cfg` are optional but, when non-zero, must be live
+/// blocks of the shapes above; the sequence manager must be initialised and
+/// every pooled node must still carry the class vtable its pool expects. The
+/// manager mutex is taken through the module's `lock_seq_manager` /
+/// `unlock_seq_manager` pair, and every exit after the lock - including the
+/// three pool-mutex give-ups that unlock the pool first - must release it exactly
+/// once.
+///
+/// # Confidence
+/// high for the control flow, the guards, both clamps, the field offsets and the
+/// call order - each is a literal instruction in the extent. medium for the
+/// roles of `holder`, `record`, `queues`, `pinned` and the `cfg` fields, which
+/// are read off their destinations rather than from a symbol.
+pub unsafe fn fn_80278ad0(
+    this: usize,
+    holder: usize,
+    id: u32,
+    record: usize,
+    queues: usize,
+    pinned: u8,
+    cfg: usize,
+) -> u32 {
+    let archive = platform::read_u32(this + 0x10);
+
+    // 0x80278AE4..0x80278B28: the wrapper's loaded flag decides 7.
+    let loaded = if archive != 0 {
+        fn_802756b0(archive as usize)
+    } else {
+        0
+    };
+    if loaded == 0 {
+        return 7;
+    }
+
+    // 0x80278B2C: drop the holder from whatever node still names it.
+    if platform::read_u32(holder) != 0 {
+        fn_8027a200(holder);
+    }
+
+    // 0x80278B40..0x80278B5C: the eight-word entry block at r1+0x40; it is
+    // also the request block the start routes receive.
+    let info = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u32; 8]);
+    let info_base = info.as_ptr() as usize;
+    if fn_80275780(archive as usize, id, info_base) == 0 {
+        return 3;
+    }
+
+    // 0x80278B70..0x80278B84: defaults taken straight out of the entry, with
+    // the two start words zeroed.
+    let mut bank_index = platform::read_u32(info_base + 0x04);
+    let mut queue_index = platform::read_u32(info_base + 0x08);
+    let mut base_cost = platform::read_u32(info_base + 0x0c);
+    let mut mode = 0u32;
+    let mut delta = 0u32;
+    let mut sequence = 0u32;
+    let mut name = 0u32;
+
+    // 0x80278B8C..0x80278BD8: the override mask, tested in this order.
+    if cfg != 0 {
+        let flags = platform::read_u32(cfg);
+        if flags & 0x01 != 0 {
+            mode = platform::read_u32(cfg + 0x04);
+            delta = platform::read_u32(cfg + 0x08);
+        }
+        if flags & 0x04 != 0 {
+            base_cost = platform::read_u32(cfg + 0x10);
+        }
+        if flags & 0x02 != 0 {
+            bank_index = platform::read_u32(cfg + 0x0c);
+        }
+        if flags & 0x08 != 0 {
+            queue_index = platform::read_u32(cfg + 0x14);
+        }
+        if flags & 0x10 != 0 {
+            sequence = platform::read_u32(cfg + 0x18);
+            name = platform::read_u32(cfg + 0x1c);
+        }
+    }
+
+    // 0x80278BDC: `r28`, the cost the player is constructed with.
+    let step = if pinned != 0 {
+        base_cost.wrapping_sub(1)
+    } else {
+        base_cost
+    };
+
+    // 0x80278BF0: the source record's own cost (`r27`) and the request `r16`.
+    let mut source_cost = 0u32;
+    if record != 0 {
+        source_cost = platform::call2(0x8026_76C0, record as u32, id);
+    }
+    let priority = step.wrapping_add(source_cost) as i32;
+    let limit = p13_clamp_priority(step, source_cost);
+
+    // 0x80278C28..0x80278C64: one of four 0x10-byte queue headers, whose own
+    // header starts 8 bytes in. Only a supplied table can fail here.
+    let mut queue = 0usize;
+    if queues != 0 {
+        let index = queue_index as i32;
+        if index >= 0 && index < 4 {
+            queue = queues + queue_index as usize * 0x10 + 8;
+        }
+        if queue == 0 {
+            return 10;
+        }
+    }
+
+    // 0x80278C68: everything below runs under the sequence-manager mutex.
+    p13_seq_lock();
+
+    // 0x80278C80: admission against the bank slot the entry names. The slot
+    // array base is the pointer at `+0x40`, and the slots are 0x64 bytes each.
+    let bank_slot =
+        platform::read_u32(this + 0x40) as usize + bank_index as usize * 0x64;
+    if fn_8027aec0(bank_slot, limit as i32) == 0 {
+        p13_seq_unlock();
+        return 1;
+    }
+
+    // 0x80278CA8: and against the per-type queue, when there is one.
+    if queue != 0 && platform::call2(0x8026_9E10, queue as u32, limit) == 0 {
+        p13_seq_unlock();
+        return 1;
+    }
+
+    // 0x80278CD8: `r25`, `r24` and `r23` are all zeroed here; the claim blocks
+    // below alias that single slot.
+    let mut node: usize = 0;
+
+    match fn_80275770(archive as usize, id) {
+        // ------------------------------------------------------------------
+        // 0x80278D0C - kind 1: pool +0x44, live list +0x48/+0x4C, mutex +0x54,
+        // constructor 0x802723A0, link cell r1+0x14.
+        // ------------------------------------------------------------------
+        1 => {
+            // 0x80278D24..0x80278D2C: the live-list mutex, then an empty slot.
+            let list_mutex = this + 0x54;
+            platform::call1(0x801B_2E60, list_mutex as u32);
+
+            let claimed: usize = 'claim: {
+                let mut candidate: usize = 0;
+                loop {
+                    if candidate == 0 {
+                        candidate =
+                            platform::call1(0x8026_DAA0, (this + 0x44) as u32) as usize;
+                        if candidate == 0 {
+                            // 0x80278D68: nothing pooled - evict the head of the
+                            // live list when the request outranks it.
+                            let head = if platform::read_u32(this + 0x48) != 0 {
+                                platform::read_u32(this + 0x4c).wrapping_sub(0xf0) as usize
+                            } else {
+                                0
+                            };
+                            if head == 0 {
+                                platform::call1(0x801B_2F40, list_mutex as u32);
+                                break 'claim 0;
+                            }
+                            let head_cost = p13_clamp_priority(
+                                platform::read_u8(head + 0x98) as u32,
+                                platform::read_u32(head + 0x50),
+                            ) as i32;
+                            if priority < head_cost {
+                                platform::call1(0x801B_2F40, list_mutex as u32);
+                                break 'claim 0;
+                            }
+                            platform::call1(0x801B_2F40, list_mutex as u32);
+                            platform::call2(0x8026_6250, head as u32, 0);
+                            platform::call1(0x801B_2E60, list_mutex as u32);
+                            continue;
+                        }
+                        // 0x80278D50: construct the outer sequence player.
+                        candidate = fn_802723a0(
+                            candidate,
+                            (this + 0x44) as u32,
+                            step,
+                            source_cost,
+                        );
+                    }
+                    if candidate != 0 {
+                        break;
+                    }
+                }
+
+                // 0x80278DFC: walk the live list by descending cost and insert
+                // before the first dearer node.
+                let sentinel = this + 0x4c;
+                let mut link = platform::read_u32(this + 0x4c) as usize;
+                while link != sentinel {
+                    let node_cost = p13_clamp_priority(
+                        platform::read_u8(link.wrapping_sub(0x58)) as u32,
+                        platform::read_u32(link.wrapping_sub(0xa0)),
+                    ) as i32;
+                    if priority < node_cost {
+                        break;
+                    }
+                    link = platform::read_u32(link) as usize;
+                }
+
+                // 0x80278E40: the walk's landing link is spilled to r1+0x14 and
+                // its address is what the insert receives.
+                let link_cell = crate::platform::GuestLocal::at_frame(0x14, 0u32);
+                platform::write_u32(link_cell.as_ptr() as usize, link as u32);
+                platform::call3(
+                    0x8022_9160,
+                    (this + 0x48) as u32,
+                    link_cell.as_ptr() as u32,
+                    (candidate + 0xf0) as u32,
+                );
+                platform::call1(0x801B_2F40, list_mutex as u32);
+                candidate
+            };
+
+            if claimed == 0 {
+                p13_seq_unlock();
+                return 9;
+            }
+            // 0x80278E6C: tell the player the id, then bind the caller's source
+            // record. `// unknown:` which player fields `0x80267760` rewrites and
+            // what each of the five record words means to `0x802675F0`.
+            platform::call2(0x8026_7760, claimed as u32, id);
+            if record != 0 {
+                platform::call2(0x8026_75F0, claimed as u32, record as u32);
+            }
+            node = claimed;
+        }
+
+        // ------------------------------------------------------------------
+        // 0x80278EB0 - kind 2: pool +0x6C, live list +0x70/+0x74, mutex +0x7C,
+        // constructor 0x8027F450, link cell r1+0x10.
+        // ------------------------------------------------------------------
+        2 => {
+            // 0x80278EC8..0x80278ED4: the live-list mutex, then an empty slot.
+            let list_mutex = this + 0x7c;
+            platform::call1(0x801B_2E60, list_mutex as u32);
+
+            let claimed: usize = 'claim: {
+                let mut candidate: usize = 0;
+                loop {
+                    if candidate == 0 {
+                        candidate =
+                            platform::call1(0x8026_DAA0, (this + 0x6c) as u32) as usize;
+                        if candidate == 0 {
+                            let head = if platform::read_u32(this + 0x70) != 0 {
+                                platform::read_u32(this + 0x74).wrapping_sub(0xf0) as usize
+                            } else {
+                                0
+                            };
+                            if head == 0 {
+                                platform::call1(0x801B_2F40, list_mutex as u32);
+                                break 'claim 0;
+                            }
+                            let head_cost = p13_clamp_priority(
+                                platform::read_u8(head + 0x98) as u32,
+                                platform::read_u32(head + 0x50),
+                            ) as i32;
+                            if (limit as i32) < head_cost {
+                                platform::call1(0x801B_2F40, list_mutex as u32);
+                                break 'claim 0;
+                            }
+                            platform::call1(0x801B_2F40, list_mutex as u32);
+                            platform::call2(0x8026_6250, head as u32, 0);
+                            platform::call1(0x801B_2E60, list_mutex as u32);
+                            continue;
+                        }
+                        // 0x80278EF4: construct the large element player.
+                        candidate = fn_8027f450(
+                            candidate,
+                            (this + 0x6c) as u32,
+                            step,
+                            source_cost,
+                        ) as usize;
+                    }
+                    if candidate != 0 {
+                        break;
+                    }
+                }
+
+                let sentinel = this + 0x74;
+                let mut link = platform::read_u32(this + 0x74) as usize;
+                while link != sentinel {
+                    let node_cost = p13_clamp_priority(
+                        platform::read_u8(link.wrapping_sub(0x58)) as u32,
+                        platform::read_u32(link.wrapping_sub(0xa0)),
+                    ) as i32;
+                    if (limit as i32) < node_cost {
+                        break;
+                    }
+                    link = platform::read_u32(link) as usize;
+                }
+
+                let link_cell = crate::platform::GuestLocal::at_frame(0x10, 0u32);
+                platform::write_u32(link_cell.as_ptr() as usize, link as u32);
+                platform::call3(
+                    0x8022_9160,
+                    (this + 0x70) as u32,
+                    link_cell.as_ptr() as u32,
+                    (candidate + 0xf0) as u32,
+                );
+                platform::call1(0x801B_2F40, list_mutex as u32);
+                candidate
+            };
+
+            if claimed == 0 {
+                p13_seq_unlock();
+                return 9;
+            }
+            platform::call2(0x8026_7760, claimed as u32, id);
+            if record != 0 {
+                platform::call2(0x8026_75F0, claimed as u32, record as u32);
+            }
+            node = claimed;
+        }
+
+        // ------------------------------------------------------------------
+        // 0x80279058 - kind 3: pool +0x94, live list +0x98/+0x9C, mutex +0xA4,
+        // constructor 0x80283E10, link cell r1+0x0C.
+        // ------------------------------------------------------------------
+        3 => {
+            // 0x80279070..0x8027907C: the live-list mutex, then an empty slot.
+            let list_mutex = this + 0xa4;
+            platform::call1(0x801B_2E60, list_mutex as u32);
+
+            let claimed: usize = 'claim: {
+                let mut candidate: usize = 0;
+                loop {
+                    if candidate == 0 {
+                        candidate =
+                            platform::call1(0x8026_DAA0, (this + 0x94) as u32) as usize;
+                        if candidate == 0 {
+                            let head = if platform::read_u32(this + 0x98) != 0 {
+                                platform::read_u32(this + 0x9c).wrapping_sub(0xf0) as usize
+                            } else {
+                                0
+                            };
+                            if head == 0 {
+                                platform::call1(0x801B_2F40, list_mutex as u32);
+                                break 'claim 0;
+                            }
+                            let head_cost = p13_clamp_priority(
+                                platform::read_u8(head + 0x98) as u32,
+                                platform::read_u32(head + 0x50),
+                            ) as i32;
+                            if (limit as i32) < head_cost {
+                                platform::call1(0x801B_2F40, list_mutex as u32);
+                                break 'claim 0;
+                            }
+                            platform::call1(0x801B_2F40, list_mutex as u32);
+                            platform::call2(0x8026_6250, head as u32, 0);
+                            platform::call1(0x801B_2E60, list_mutex as u32);
+                            continue;
+                        }
+                        // 0x802790A8: `unknown:` the third player class - same
+                        // `(object, param_2, param_3, param_4)` constructor shape
+                        // as the other two, vtable `0x8034F298`.
+                        candidate = platform::call4(
+                            0x8028_3E10,
+                            candidate as u32,
+                            (this + 0x94) as u32,
+                            step,
+                            source_cost,
+                        ) as usize;
+                    }
+                    if candidate != 0 {
+                        break;
+                    }
+                }
+
+                let sentinel = this + 0x9c;
+                let mut link = platform::read_u32(this + 0x9c) as usize;
+                while link != sentinel {
+                    let node_cost = p13_clamp_priority(
+                        platform::read_u8(link.wrapping_sub(0x58)) as u32,
+                        platform::read_u32(link.wrapping_sub(0xa0)),
+                    ) as i32;
+                    if (limit as i32) < node_cost {
+                        break;
+                    }
+                    link = platform::read_u32(link) as usize;
+                }
+
+                let link_cell = crate::platform::GuestLocal::at_frame(0x0c, 0u32);
+                platform::write_u32(link_cell.as_ptr() as usize, link as u32);
+                platform::call3(
+                    0x8022_9160,
+                    (this + 0x98) as u32,
+                    link_cell.as_ptr() as u32,
+                    (candidate + 0xf0) as u32,
+                );
+                platform::call1(0x801B_2F40, list_mutex as u32);
+                candidate
+            };
+
+            if claimed == 0 {
+                p13_seq_unlock();
+                return 9;
+            }
+            platform::call2(0x8026_7760, claimed as u32, id);
+            if record != 0 {
+                platform::call2(0x8026_75F0, claimed as u32, record as u32);
+            }
+            node = claimed;
+        }
+
+        // 0x80279200: an entry kind outside 1..3.
+        _ => {
+            p13_seq_unlock();
+            return 3;
+        }
+    }
+
+    // 0x80279214: insert the node into the bank slot's ordering. Every rejected
+    // node is released through its `+0x10` slot before the unlock.
+    if fn_8027abb0(bank_slot, node) == 0 {
+        let vtable = platform::read_u32(node) as usize;
+        platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+        p13_seq_unlock();
+        return 0xff;
+    }
+
+    // 0x80279250: the second kind query picks the start route.
+    match fn_80275770(archive as usize, id) {
+        // 0x80279278: type 1 - drop the stale JAS sequence of the slot, resolve
+        // the four-word record at r1+0x2C and start by file/name or bank id.
+        1 => {
+            fn_8027b010(bank_slot, node as u32);
+
+            let start_record = crate::platform::GuestLocal::at_frame_unwritten(0x2c, [0u32; 5]);
+            let record_base = start_record.as_ptr() as usize;
+            if fn_80275790(archive as usize, id, record_base) == 0 {
+                let vtable = platform::read_u32(node) as usize;
+                platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+                p13_seq_unlock();
+                return 3;
+            }
+
+            let status = fn_80279510(
+                this,
+                node,
+                info_base,
+                record_base,
+                mode as i32,
+                delta,
+                sequence,
+                name,
+            );
+            if status != 0 {
+                let vtable = platform::read_u32(node) as usize;
+                platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+                p13_seq_unlock();
+                return status;
+            }
+        }
+
+        // 0x8027931C: type 2 - the two-word record at r1+0x18, small element.
+        2 => {
+            let start_record = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 2]);
+            let record_base = start_record.as_ptr() as usize;
+            if fn_802757a0(archive as usize, id, record_base) == 0 {
+                let vtable = platform::read_u32(node) as usize;
+                platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+                p13_seq_unlock();
+                return 3;
+            }
+
+            let status = fn_80279880(this, node, info_base, record_base, mode as i32, delta);
+            if status != 0 {
+                let vtable = platform::read_u32(node) as usize;
+                platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+                p13_seq_unlock();
+                return status;
+            }
+        }
+
+        // 0x802793AC: type 3 - the three-word record at r1+0x20, bank-group id.
+        3 => {
+            let start_record = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 3]);
+            let record_base = start_record.as_ptr() as usize;
+            if fn_802757b0(archive as usize, id, record_base) == 0 {
+                let vtable = platform::read_u32(node) as usize;
+                platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+                p13_seq_unlock();
+                return 3;
+            }
+
+            let status = fn_80279a30(this, node, info_base, record_base, mode as i32, delta);
+            if status != 0 {
+                let vtable = platform::read_u32(node) as usize;
+                platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+                p13_seq_unlock();
+                return status;
+            }
+        }
+
+        // 0x8027943C: the kind fell back to 0 between the two queries.
+        _ => {
+            let vtable = platform::read_u32(node) as usize;
+            platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+            p13_seq_unlock();
+            return 3;
+        }
+    }
+
+    // 0x80279464: drain the queue once. A refusal is reported as 0xFF.
+    if queue != 0 && platform::call2(0x8026_9B50, queue as u32, node as u32) == 0 {
+        let vtable = platform::read_u32(node) as usize;
+        platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
+        p13_seq_unlock();
+        return 0xff;
+    }
+
+    // 0x802794A8: hand the caller's two words to the player, then attach the
+    // holder. `0x80267340` stores a word at the player's `+0x14`.
+    if queues != 0 {
+        platform::call2(0x8026_7340, node as u32, queues as u32);
+    }
+    if pinned != 0 {
+        // `0x80267390(node, value)` stores the low byte at `node + 0x98`; the
+        // shipped body passes the whole `r29` word, so it is passed here too.
+        platform::call2(0x8026_7390, node as u32, base_cost);
+    }
+    fn_8027a1b0(holder, node as u32);
+
+    p13_seq_unlock();
+    0
+}
+
+
+/// Returns the constant `2`.
+///
+/// # Original (untabled)
+/// - Address: `0x802B9AA0`, extent `8` bytes, ending at the `bclr 20,0` at `0x802B9AA4`;
+///   the following two words are zero padding and the data word at `0x8034FD9C` points here.
+/// - Observed: `li r3,2`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `2`.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_802b9aa0() -> u32 {
+    2
 }

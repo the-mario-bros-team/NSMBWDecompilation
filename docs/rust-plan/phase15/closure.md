@@ -1,25 +1,30 @@
-# Phase 1.3 closure — untabled pointer-table map (2026-12-06)
+# Phase 1.3 closure - untabled pointer-table and data-referenced sweep (2026-12-06)
 
-The last documented untabled bodies were resolved by sweeping every address in
-`docs/UNTABLED_POINTER_TABLES.md` that had no body or literal in `src`:
+Two sweeps closed the untabled `main.dol` map:
 
-- **37 new leaf bodies** were transcribed (all in `src/subsystems/r*.rs`), after
-  resolving each doc address through its zero padding to the real start.
-- Every other doc address was accounted for in one of three ways: it resolves to
-  an already-translated body (`fn_<addr>` present), it is alignment padding
-  before that body, or it is an interior instruction / table literal rather
-  than a function start. The per-address evidence is in the
-  `// SKIPPED` lines of `work/p13*/out*.rs` on the working machine.
-- `docs/rust-plan/phase15/untabled-interior.md` records the addresses that are
-  interior words, with the start-test rule.
+1. **Documented pointer tables** - every address in
+   `docs/UNTABLED_POINTER_TABLES.md` without a body or literal in `src` was
+   resolved: 37 new leaf bodies, and every other address proved to be padding,
+   an interior instruction or an already-translated body.
+2. **Live data-referenced scan** - `scan.mjs --all` was re-run and every
+   start-shaped address transcribed: **904 bodies** across
+   `src/subsystems/r*.rs`, plus `fn_8008b520` (784 B) and the three
+   constant-return leaves `0x80121FA0`, `0x80242B90`, `0x802B9AA0` that the
+   `b`-predecessor review uncovered (data words at `0x803240CC`,
+   `0x8034E1DC`/`0x8034E220` and `0x8034FD9C`).
 
-The live `scan.mjs --all` / `scan-text.mjs` residual after the sweep is
-dominated by jump-table arms and data words that point into live instruction
-streams; the leaf/interior split is the same one the wave-238 accounting
-described. The tabled corpus remains complete at 20,250/20,252 (the two
-`game::bases` deferrals), and the estimated including-untabled total is now
-22,000 / 22,709.
+The final scan residual is **0 start-like bodyless targets**. The remaining
+1,321 data words still point into executable memory, but each is preceded by a
+live instruction: 1,040 jump-table arms after a forward `b` to the switch join,
+17 continuations after `bl`, 7 fall-through continuations after `bc`, and 256
+mid-expression interior targets. They are listed in `data-interior.md`;
+`0x80010138` is two zero pad words before the `stwu` start `0x80010140`.
 
-New bodies are listed by the pass ledger in `docs/RUST_PLAN.md`; static gates:
-`cargo check --lib` 0 errors, doc-lint 0, check-dupe-bodies 0 failing,
-source-integrity 0.
+Measured state: 24,787 `fn_` definitions; 20,250 / 20,252 tabled rows
+(99.99%, the two `game::bases` deferrals); 5,657 untabled bodies carrying
+`# Original (untabled)` evidence. Static gates: `cargo check --lib` clean in the
+default and `guest-memory` configurations, doc-lint 0, check-dupe-bodies 0
+failing, source-integrity 0.
+
+The runtime lockstep gate still needs a build host (`scripts/rust-gate.ps1`);
+this machine has no MSVC linker/CMake.

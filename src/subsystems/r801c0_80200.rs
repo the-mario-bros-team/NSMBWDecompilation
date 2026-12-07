@@ -24,9 +24,7 @@
 //! range owner. Per-function promotion records live in
 //! `docs/COVERAGE_r801c0_80200.md` and `ledger/agents/r801c0_80200.csv`.
 
-use crate::platform::{
-    self, read_u8, read_u16, read_u32, write_f32, write_u8, write_u32, GuestLocal,
-};
+use crate::platform::{self, read_u8, read_u16, read_u32, write_f32, write_u8, write_u32, GuestLocal, write_u16, call0, call1, call2, call3, call5, call6, call7};
 
 // ===========================================================================
 // Lane P34 (leaf slice `l11`) - 2 four-byte leaves in
@@ -867,4 +865,648 @@ pub unsafe fn fn_801feec0(this: u32, record: u32) {
         event_ptr,
         table as u32,
     );
+}
+
+/// Writes `1`, `0`, `0` to three caller pointers.
+///
+/// # Original (untabled)
+/// - Address: `0x801c46e4`, extent 24 bytes, ending at `0x801c46f8`; no `functions.tsv` row.
+/// - Observed: `li r0,1` / `stw r0,0x0(r5)` / `li r0,0` / `stw r0,0x0(r6)` /
+///   `stb r0,0x0(r7)` / `blr`.
+///
+/// # Arguments
+/// - `word_a`, `word_b`: word outputs, written `1` and `0`.
+/// - `byte_c`: byte output, written `0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// All three pointers must be writable.
+///
+/// # Confidence
+/// high - the six instructions are literal.
+pub unsafe fn fn_801c46e4(word_a: usize, word_b: usize, byte_c: usize) {
+    crate::platform::write_u32(word_a, 1);
+    crate::platform::write_u32(word_b, 0);
+    crate::platform::write_u8(byte_c, 0);
+}
+
+/// Splits the flag word at `+0x1C` into two enumerations and a small tag code.
+///
+/// # Original (untabled)
+/// - Address: `0x801C44F8`, extent 100 bytes, ending at `blr` at `0x801C4558`.
+/// - Observed: `rlwinm ...,23,31,31` (bit 8) into `r5`, promoted to `2` when bit 30
+///   is set; `rlwinm ...,22,29,31` (bits 7..9) into `r6`; that value maps
+///   `1 -> 6`, `3 -> 14`, else `0` into the byte at `r7`.
+/// # Returns
+/// nothing; all three outputs are `r5`/`r6`/`r7`.
+/// # Confidence
+/// high - every mask, store and compare is literal.
+pub unsafe fn fn_801c44f8(this: usize, _unused: u32, out1: usize, out2: usize, out3: usize) {
+    let w = read_u32(this + 0x1C);
+    let mut first = (w >> 8) & 1;
+    if first == 1 && (w >> 30) & 1 != 0 {
+        first = 2;
+    }
+    write_u32(out1, first);
+    let mode = (w >> 7) & 7;
+    write_u32(out2, mode);
+    let tag = match mode {
+        1 => 6,
+        3 => 14,
+        _ => 0,
+    };
+    write_u8(out3, tag);
+}
+
+/// Splits the `+0x1C` word into a flag (bit 13) and a 3-bit code (bits 14-16),
+/// writes them to the two word outputs and clears the byte output.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C455C..0x801C4580` (36 bytes), ends at `bclr 20,0`.
+/// - observed: `lwz r4,0x1C(r3)` / `rlwinm r4,r4,19,31,31` /
+///   `stw r4,0(r5)`; `lwz r3,0x1C(r3)` / `rlwinm r3,r3,18,29,31` /
+///   `stw r3,0(r6)`; `li r0,0` / `stb r0,0(r7)`.
+///
+/// # Arguments
+/// - `this`: object read at `+0x1C`.
+/// - `first`: word output for `(v >> 13) & 1`.
+/// - `second`: word output for `(v >> 14) & 7`.
+/// - `third`: byte output, always `0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the two rotations and the zero byte are literal.
+pub unsafe fn fn_801c455c(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x1C) >> 13) & 0x1);
+    write_u32(second, (read_u32(this + 0x1C) >> 14) & 0x7);
+    write_u8(third, (0) as u8);
+}
+
+/// Bit-field sibling of [`fn_801c455c`] shifted up by four bits: bit 17 and the
+/// 3-bit code at bits 18-20.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C4580..0x801C45A4` (36 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm r4,r4,15,31,31` / `rlwinm r3,r3,14,29,31` / `stb 0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - same shape as [`fn_801c455c`].
+pub unsafe fn fn_801c4580(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x1C) >> 17) & 0x1);
+    write_u32(second, (read_u32(this + 0x1C) >> 18) & 0x7);
+    write_u8(third, (0) as u8);
+}
+
+/// Splits the `+0x1C` word into bit 21, the 3-bit code at bits 22-24 and the
+/// 5-bit field at bits 25-29.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C45A4..0x801C45CC` (40 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm 11,31,31` / `rlwinm 10,29,31` / `rlwinm 7,27,31`, each
+///   followed by a store to `r5`, `r6` and `r7`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the three rotations are literal.
+pub unsafe fn fn_801c45a4(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x1C) >> 21) & 0x1);
+    write_u32(second, (read_u32(this + 0x1C) >> 22) & 0x7);
+    write_u8(third, ((read_u32(this + 0x1C) >> 25) & 0x1F) as u8);
+}
+
+/// Splits the `+0x3C` word into bit 31, the 3-bit code at bits 29-31 and the
+/// 5-bit field at bits 27-31.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C45CC..0x801C45F4` (40 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm r0,r0,0,31,31` / `rlwinm 31,29,31` / `rlwinm 28,27,31`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - `SH=0` masks the low bit directly.
+pub unsafe fn fn_801c45cc(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, read_u32(this + 0x3C) & 0x1);
+    write_u32(second, (read_u32(this + 0x3C) >> 1) & 0x7);
+    write_u8(third, ((read_u32(this + 0x3C) >> 4) & 0x1F) as u8);
+}
+
+/// Bit-field reader on `+0x3C`: bit 9, the 3-bit code at bits 10-12 and the
+/// 5-bit field at bits 13-17.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C45F4..0x801C461C` (40 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm 23,31,31` / `rlwinm 22,29,31` / `rlwinm 19,27,31`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the three rotations are literal.
+pub unsafe fn fn_801c45f4(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x3C) >> 9) & 0x1);
+    write_u32(second, (read_u32(this + 0x3C) >> 10) & 0x7);
+    write_u8(third, ((read_u32(this + 0x3C) >> 13) & 0x1F) as u8);
+}
+
+/// Bit-field reader on `+0x3C`: bit 18, the 3-bit code at bits 19-21 and the
+/// 5-bit field at bits 22-26.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C461C..0x801C4644` (40 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm 14,31,31` / `rlwinm 13,29,31` / `rlwinm 10,27,31`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the three rotations are literal.
+pub unsafe fn fn_801c461c(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x3C) >> 18) & 0x1);
+    write_u32(second, (read_u32(this + 0x3C) >> 19) & 0x7);
+    write_u8(third, ((read_u32(this + 0x3C) >> 22) & 0x1F) as u8);
+}
+
+/// Bit-field reader on `+0x3C` for bit 27 and bits 28-30, then on `+0x5C` for
+/// bits 27-31.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C4644..0x801C466C` (40 bytes), ends at `bclr 20,0`.
+/// - observed: `lwz r0,0x3C(r3)` twice with `rlwinm 5,31,31` and
+///   `rlwinm 4,29,31`, then `lwz r0,0x5C(r3)` with `rlwinm 0,27,31`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the field change at the third read is explicit.
+pub unsafe fn fn_801c4644(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x3C) >> 27) & 0x1);
+    write_u32(second, (read_u32(this + 0x3C) >> 28) & 0x7);
+    write_u8(third, (read_u32(this + 0x5C) & 0x1F) as u8);
+}
+
+/// Bit-field reader on `+0x5C`: bit 5, the 3-bit code at bits 6-8 and the 5-bit
+/// field at bits 9-13.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C466C..0x801C4694` (40 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm 27,31,31` / `rlwinm 26,29,31` / `rlwinm 23,27,31`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the three rotations are literal.
+pub unsafe fn fn_801c466c(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x5C) >> 5) & 0x1);
+    write_u32(second, (read_u32(this + 0x5C) >> 6) & 0x7);
+    write_u8(third, ((read_u32(this + 0x5C) >> 9) & 0x1F) as u8);
+}
+
+/// Bit-field reader on `+0x5C`: bit 14, the 3-bit code at bits 15-17 and the
+/// 5-bit field at bits 18-22.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C4694..0x801C46BC` (40 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm 18,31,31` / `rlwinm 17,29,31` / `rlwinm 14,27,31`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the three rotations are literal.
+pub unsafe fn fn_801c4694(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x5C) >> 14) & 0x1);
+    write_u32(second, (read_u32(this + 0x5C) >> 15) & 0x7);
+    write_u8(third, ((read_u32(this + 0x5C) >> 18) & 0x1F) as u8);
+}
+
+/// Bit-field reader on `+0x5C`: bit 23, the 3-bit code at bits 24-26 and the
+/// 5-bit field at bits 27-31.
+///
+/// # Original (untabled)
+/// - Extent: `0x801C46BC..0x801C46E4` (40 bytes), ends at `bclr 20,0`.
+/// - observed: `rlwinm 9,31,31` / `rlwinm 8,29,31` / `rlwinm 5,27,31`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the three rotations are literal.
+pub unsafe fn fn_801c46bc(this: usize, first: usize, second: usize, third: usize) {
+    write_u32(first, (read_u32(this + 0x5C) >> 23) & 0x1);
+    write_u32(second, (read_u32(this + 0x5C) >> 24) & 0x7);
+    write_u8(third, ((read_u32(this + 0x5C) >> 27) & 0x1F) as u8);
+}
+
+/// Tail-calls `0x802034FC` on the object embedded at `+8`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801FADB0..0x801FADB8` (8 bytes); ends at `b 0x802034FC`.
+/// - observed: `addi r3,r3,8` / `b`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - two instructions.
+pub unsafe fn fn_801fadb0(this: usize) -> u32 {
+    platform::call1(0x8020_34FC, (this + 8) as u32)
+}
+
+/// Dispatches through the global function pointer at `0x803D1798` with
+/// `r3 = 3`, `r4 = 0`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801FB834..0x801FB84C` (24 bytes), ends at `bcctr 20,0`.
+/// - observed: `lis r4,0x803D` / `li r3,3` / `lwz r12,0x1798(r4)` / `li r4,0` /
+///   `mtspr ctr,r12` / `bcctr`.
+///
+/// # Returns
+/// The dispatched function's `r3`.
+///
+/// # Confidence
+/// high - the constant pointer load and the two argument words are literal.
+pub unsafe fn fn_801fb834() -> u32 {
+    let dispatch = read_u32(0x803D_1798) as usize;
+    platform::call2(dispatch, 3, 0)
+}
+
+/// Dispatches through the global function pointer at `0x803D1798` with
+/// `r3 = 4`, `r4 = 0`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801FBB28..0x801FBB40` (24 bytes), ends at `bcctr 20,0`.
+/// - observed: same shape as [`fn_801fb834`] with `li r3,4`.
+///
+/// # Returns
+/// The dispatched function's `r3`.
+///
+/// # Confidence
+/// high - only the selector differs.
+pub unsafe fn fn_801fbb28() -> u32 {
+    let dispatch = read_u32(0x803D_1798) as usize;
+    platform::call2(dispatch, 4, 0)
+}
+
+/// Pure tail branch to `0x80204AF4` with `r3` passed through.
+///
+/// # Original (untabled)
+/// - Extent: `0x801FC038..0x801FC03C` (4 bytes); the single word is
+///   `b 0x80204AF4`.
+/// - observed: `48008ABC b 0x80204AF4`.
+///
+/// # Returns
+/// The target's `r3`.
+///
+/// # Confidence
+/// high - one branch word.
+pub unsafe fn fn_801fc038(this: usize) -> u32 {
+    platform::call1(0x8020_4AF4, this as u32)
+}
+
+/// Constant leaf: returns `11`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801FC2F4..0x801FC2FC` (8 bytes), ends at `bclr 20,0`.
+/// - observed: `li r3,11`.
+///
+/// # Returns
+/// `11`.
+///
+/// # Confidence
+/// high - one instruction.
+pub unsafe fn fn_801fc2f4() -> u32 {
+    11
+}
+
+/// Publishes the `+0x08` byte and the `+0x0A` halfword into the static boot
+/// record, or, when the `+0x0C` byte is set, tail-calls `0x801FA88C`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801FC444..0x801FC470` (44 bytes); the taken arm ends at
+///   `b 0x801FA88C`, the other at `b 0x801FC480`.
+/// - observed: `lbz r0,0xC(r3)` / `cmpi` / `bc 12,2,0x801FC470`; the publish arm
+///   uses `lis r4,0x803D` / `addi r4,r4,0x1814` with `stb r0,0x6C(r4)` and
+///   `sth r0,0x70(r4)`, then `li r3,0` / `b 0x801FC480`; the other arm loads
+///   `0x803D1814 + 0x54` into `r3` and branches to `0x801FA88C`.
+///
+/// # Arguments
+/// - `this`: source record with the byte at `+0x08` and the halfword at `+0x0A`.
+///
+/// # Returns
+/// Nothing; both paths are tail branches.
+///
+/// # Confidence
+/// medium-high - the stores and both branch targets are literal; the record's
+/// role is inferred from the `0x803D1814` block being the boot settings area.
+pub unsafe fn fn_801fc444(this: usize) {
+    if read_u8(this + 0x0C) != 0 {
+        platform::call1(0x801F_A88C, 0x803D_1868u32);
+        return;
+    }
+    let block: usize = 0x803D_1814;
+    write_u8(block + 0x6C, read_u8(this + 0x08));
+    write_u16(block + 0x70, read_u16(this + 0x0A));
+    platform::call1(0x801F_C480, 0);
+}
+
+/// Tail-calls `0x801FD83C` on the object embedded at `+8` with `r4 = 1`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801FDE4C..0x801FDE58` (12 bytes); ends at `b 0x801FD83C`.
+/// - observed: `li r4,1` / `addi r3,r3,8` / `b`.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Confidence
+/// high - three instructions.
+pub unsafe fn fn_801fde4c(this: usize) -> u32 {
+    platform::call2(0x801F_D83C, (this + 8) as u32, 1)
+}
+
+/// Dispatches through slot `+0x224` of the static object at `0x803D1948` with
+/// `r3 = 10`, `r4 = this`, `r5 = 0x803D1948`.
+///
+/// # Original (untabled)
+/// - Extent: `0x801FEEA4..0x801FEEC0` (28 bytes), ends at `bcctr 20,0`.
+/// - observed: `lis r5,0x803D` / `mr r4,r3` / `addi r5,r5,0x1948` / `li r3,10` /
+///   `lwz r12,0x224(r5)` / `mtspr ctr,r12` / `bcctr`.
+///
+/// # Returns
+/// The dispatched function's `r3`.
+///
+/// # Confidence
+/// high - the three argument words and the slot are literal.
+pub unsafe fn fn_801feea4(this: usize) -> u32 {
+    let dispatch = read_u32(0x803D_1948 + 0x224) as usize;
+    platform::call3(dispatch, 10, this as u32, 0x803D_1948)
+}
+
+/// Returns `base + 0x120`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE44`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE48`; the preceding word `0x801FFE40` is also `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x120`; `bclr 20,0` - the offset is applied to
+///   `r4`, not to `r3`.
+/// - Ghidra: none - no `functions.tsv` row for `0x801FFE44`.
+///
+/// # Returns
+/// `base + 0x120`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe44(base: u32) -> u32 {
+    base.wrapping_add(0x120)
+}
+
+/// Returns `base + 0x138`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE4C`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE50`; the preceding word `0x801FFE48` is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x138`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x138`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe4c(base: u32) -> u32 {
+    base.wrapping_add(0x138)
+}
+
+/// Returns `base + 0x14C`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE54`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE58`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x14C`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x14C`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe54(base: u32) -> u32 {
+    base.wrapping_add(0x14C)
+}
+
+/// Returns `base + 0x164`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE5C`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE60`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x164`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x164`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe5c(base: u32) -> u32 {
+    base.wrapping_add(0x164)
+}
+
+/// Returns `base + 0x178`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE64`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE68`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x178`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x178`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe64(base: u32) -> u32 {
+    base.wrapping_add(0x178)
+}
+
+/// Returns `base + 0x190`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE6C`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE70`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x190`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x190`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe6c(base: u32) -> u32 {
+    base.wrapping_add(0x190)
+}
+
+/// Returns `base + 0x1A8`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE74`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE78`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x1A8`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x1A8`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe74(base: u32) -> u32 {
+    base.wrapping_add(0x1A8)
+}
+
+/// Returns `base + 0x1BC`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE7C`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE80`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x1BC`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x1BC`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe7c(base: u32) -> u32 {
+    base.wrapping_add(0x1BC)
+}
+
+/// Returns `base + 0x1D4`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE84`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE88`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x1D4`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x1D4`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe84(base: u32) -> u32 {
+    base.wrapping_add(0x1D4)
+}
+
+/// Returns `base + 0x1F0`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE8C`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE90`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x1F0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x1F0`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe8c(base: u32) -> u32 {
+    base.wrapping_add(0x1F0)
+}
+
+/// Returns `base + 0x204`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE94`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFE98`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x204`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x204`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe94(base: u32) -> u32 {
+    base.wrapping_add(0x204)
+}
+
+/// Returns `base + 0x21C`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFE9C`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFEA0`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x21C`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x21C`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffe9c(base: u32) -> u32 {
+    base.wrapping_add(0x21C)
+}
+
+/// Returns `base + 0x238`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFEA4`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFEA8`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x238`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x238`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffea4(base: u32) -> u32 {
+    base.wrapping_add(0x238)
+}
+
+/// Returns `base + 0x250`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFEAC`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFEB0`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x250`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x250`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffeac(base: u32) -> u32 {
+    base.wrapping_add(0x250)
+}
+
+/// Returns `base + 0x268`.
+///
+/// # Original (untabled)
+/// - Address `0x801FFEB4`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x801FFEB8`; the preceding word is `bclr 20,0`.
+/// - Observed: `addi r3,r4,0x268`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `base + 0x268`.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_801ffeb4(base: u32) -> u32 {
+    base.wrapping_add(0x268)
 }

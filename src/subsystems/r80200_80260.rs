@@ -87,10 +87,7 @@
 //! `work/ghidra/main-gb/export/<addr>_<name>.c`; addresses are virtual
 //! addresses of the unrelocated `main.dol` (image base `0x80004000`).
 
-use crate::platform::{
-    self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
-    GuestLocal,
-};
+use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6, call7};
 
 // ---------------------------------------------------------------------------
 // 0x8022A3C0 - queue one buffer slice through 0x801CAA30
@@ -7521,4 +7518,1296 @@ pub unsafe fn fn_80237560(
         data as u32,
         len,
     );
+}
+
+/// Reads one byte at a stored cursor and advances the cursor by one.
+///
+/// # Original (untabled)
+/// - Address: `0x802292e0`, extent 28 bytes, ending at `0x802292f8`; no `functions.tsv` row.
+/// - Observed: `lwz r5,0x0(r3)` / `mr r6,r3` / `lwz r4,0x0(r3)` /
+///   `lbz r3,0x0(r5)` / `addi r0,r4,1` / `stw r0,0x0(r6)` / `blr`.
+///
+/// # Arguments
+/// - `cursor`: word holding the current guest address.
+///
+/// # Returns
+/// The byte at the stored address in `r3`.
+///
+/// # Safety
+/// The stored address must be readable; `cursor` writable.
+///
+/// # Confidence
+/// high - the seven instructions are literal.
+pub unsafe fn fn_802292e0(cursor: usize) -> u32 {
+    let at = crate::platform::read_u32(cursor) as usize;
+    let value = crate::platform::read_u8(at) as u32;
+    crate::platform::write_u32(cursor, at as u32 + 1);
+    value
+}
+
+/// `li r3,1; blr` constant-return leaf.
+///
+/// # Original (untabled)
+/// - Address: `0x80229d50`, extent 8 bytes, ending at `0x80229d54`; no `functions.tsv` row.
+/// - Observed: `li r3,1` / `blr`.
+///
+/// # Returns
+/// `1` in `r3`.
+///
+/// # Confidence
+/// high - both instructions literal.
+pub unsafe fn fn_80229d50() -> u32 { 1 }
+
+/// Returns the constant `265`.
+///
+/// # Original (untabled)
+/// - Address: `0x8020CC04`, extent 8 bytes, ending at `blr` at `0x8020CC08`.
+/// - Observed: `li r3,265`; `blr`.
+/// # Returns
+/// `265`.
+/// # Confidence
+/// high - single literal.
+pub unsafe fn fn_8020cc04() -> u32 {
+    265
+}
+
+/// Returns the constant `32`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B160`, extent 8 bytes, ending at `blr` at `0x8022B164`.
+/// - Observed: `li r3,32`; `blr`.
+/// # Returns
+/// `32`.
+/// # Confidence
+/// high - single literal; byte-identical twin at `0x8022B170`.
+pub unsafe fn fn_8022b160() -> u32 {
+    32
+}
+
+/// Returns the constant `32`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B170`, extent 8 bytes, ending at `blr` at `0x8022B174`.
+/// - Observed: `li r3,32`; `blr`.
+/// # Returns
+/// `32`.
+/// # Confidence
+/// high - single literal; byte-identical twin at `0x8022B160`.
+pub unsafe fn fn_8022b170() -> u32 {
+    32
+}
+
+/// Returns the constant `1`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B180`, extent 8 bytes, ending at `blr` at `0x8022B184`.
+/// - Observed: `li r3,1`; `blr`.
+/// # Returns
+/// `1`.
+/// # Confidence
+/// high - single literal.
+pub unsafe fn fn_8022b180() -> u32 {
+    1
+}
+
+/// Returns the constant `0`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B190`, extent 8 bytes, ending at `blr` at `0x8022B194`.
+/// - Observed: `li r3,0`; `blr`.
+/// # Returns
+/// `0`.
+/// # Confidence
+/// high - single literal.
+pub unsafe fn fn_8022b190() -> u32 {
+    0
+}
+
+/// Loads the byte at `+0x169`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B1A0`, extent 8 bytes, ending at `blr` at `0x8022B1A4`.
+/// - Observed: `lbz r3,0x169(r3)`; `blr`.
+/// # Returns
+/// the byte at `+0x169`, zero-extended.
+/// # Confidence
+/// high - single literal load.
+pub unsafe fn fn_8022b1a0(this: usize) -> u32 {
+    read_u8(this + 0x169) as u32
+}
+
+/// Loads the byte at `+0x168`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B1B0`, extent 8 bytes, ending at `blr` at `0x8022B1B4`.
+/// - Observed: `lbz r3,0x168(r3)`; `blr`.
+/// # Returns
+/// the byte at `+0x168`, zero-extended.
+/// # Confidence
+/// high - single literal load.
+pub unsafe fn fn_8022b1b0(this: usize) -> u32 {
+    read_u8(this + 0x168) as u32
+}
+
+/// Returns the constant `1`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B1C0`, extent 8 bytes, ending at `blr` at `0x8022B1C4`.
+/// - Observed: `li r3,1`; `blr`.
+/// # Returns
+/// `1`.
+/// # Confidence
+/// high - single literal.
+pub unsafe fn fn_8022b1c0() -> u32 {
+    1
+}
+
+/// Returns the constant `1`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B1D0`, extent 8 bytes, ending at `blr` at `0x8022B1D4`.
+/// - Observed: `li r3,1`; `blr`.
+/// # Returns
+/// `1`.
+/// # Confidence
+/// high - single literal; byte-identical to `0x8022B1C0`.
+pub unsafe fn fn_8022b1d0() -> u32 {
+    1
+}
+
+/// Loads the byte at `+0x16A`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B200`, extent 8 bytes, ending at `blr` at `0x8022B204`.
+/// - Observed: `lbz r3,0x16A(r3)`; `blr`.
+/// # Returns
+/// the byte at `+0x16A`, zero-extended.
+/// # Confidence
+/// high - single literal load.
+pub unsafe fn fn_8022b200(this: usize) -> u32 {
+    read_u8(this + 0x16A) as u32
+}
+
+/// Returns the address of the SDA word at `r13-0x4A40`.
+///
+/// # Original (untabled)
+/// - Address: `0x8022B210`, extent 8 bytes, ending at `blr` at `0x8022B214`.
+/// - Observed: `addi r3,r13,-19008` (`0xB5C0`); `blr`.
+/// # Returns
+/// `r13 + 0xFFFFB5C0`, the guest address of a small global.
+/// # Confidence
+/// high - single literal address computation; `sda` stands in for
+///   the guest `r13` SDA base, which Rust cannot read here.
+pub unsafe fn fn_8022b210(sda: u32) -> u32 {
+    sda.wrapping_add(0xFFFF_B5C0)
+}
+
+/// Returns the constant `0`.
+///
+/// # Original (untabled)
+/// - Address: `0x80242BA0`, extent 8 bytes, ending at `blr` at `0x80242BA4`.
+/// - Observed: `li r3,0`; `blr`.
+/// # Returns
+/// `0`.
+/// # Confidence
+/// high - single literal.
+pub unsafe fn fn_80242ba0() -> u32 {
+    0
+}
+
+/// Switches on the kind word in `r4` and stores a state/handle word at `+0x4`.
+///
+/// # Original (untabled)
+/// - Address: `0x80242BB0`, extent 60 bytes, ending at `blr` at `0x80242BEC`.
+/// - Observed: `cmpli cr0,4,r4,8` tail-calls `0x80249C60` with `r4=2,r5=1`;
+///   otherwise `addis r0,r4,0xffff` and `r0==3` stores `0` at `+0x4`, `r0==2`
+///   stores `r6` there, anything else falls through to the `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - the compare chain and stores are literal; the meaning
+///   of the kind values and of `r6` is inferred.
+pub unsafe fn fn_80242bb0(this: usize, kind: u32, _flag: u32, value: u32) {
+    let key = kind.wrapping_add(0xFFFF_0000);
+    if kind == 8 {
+        platform::call3(0x8024_9C60, this as u32, 2, 1);
+    } else if key == 3 {
+        write_u32(this + 4, 0);
+    } else if key == 2 {
+        write_u32(this + 4, value);
+    }
+}
+
+/// Sets or clears bits `0x60` of the flags word at `+0xCC`.
+///
+/// # Original (untabled)
+/// - Address: `0x80257870`, extent 60 bytes, ending at `blr` at `0x802578AC`.
+/// - Observed: `addis r0,r4,0xffff` selects on `r0==1`; either `ori` sets `0x60`
+///   (when `r5!=0`) or `rlwinm ...,0,27,24` clears it; otherwise tail-jumps
+///   `0x80257270`.
+/// # Returns
+/// `1` on the handled path, else the tail call's `r3`.
+/// # Confidence
+/// medium - the mask update is literal; the meaning of the kind
+///   selector and of the flag pair is inferred.
+pub unsafe fn fn_80257870(this: usize, kind: u32, on: u32) -> u32 {
+    if kind.wrapping_add(0xFFFF_0000) == 1 {
+        let flags = read_u32(this + 0xCC);
+        if on != 0 {
+            write_u32(this + 0xCC, flags | 0x60);
+        } else {
+            write_u32(this + 0xCC, flags & !0x60);
+        }
+        1
+    } else {
+        platform::call3(0x8025_7270, this as u32, kind, on)
+    }
+}
+
+/// Reports whether any of the `0x60` flag bits at `+0xCC` is set.
+///
+/// # Original (untabled)
+/// - Address: `0x802578B0`, extent 64 bytes, ending at `blr` at `0x802578F0`.
+/// - Observed: `r5==0` returns `0`; `addis r0,r4,0xffff` and `r0!=1` tail-jumps
+///   `0x80257410`; else `rlwinm ...,0,25,26` masks `0x60`, `neg`/`or`/`rlwinm`
+///   normalise it to `0`/`1` and store it through `r5`.
+/// # Returns
+/// `1` on the handled path, `0` for a null out-pointer.
+/// # Confidence
+/// medium - the bit test is literal; the selector meaning is inferred.
+pub unsafe fn fn_802578b0(this: usize, kind: u32, out: usize) -> u32 {
+    if out == 0 {
+        return 0;
+    }
+    if kind.wrapping_add(0xFFFF_0000) != 1 {
+        return platform::call3(0x8025_7410, this as u32, kind, out as u32);
+    }
+    let bits = read_u32(this + 0xCC) & 0x60;
+    write_u32(out, (bits | bits.wrapping_neg()) >> 31);
+    1
+}
+
+/// Returns the constant `267`.
+///
+/// # Original (untabled)
+/// - Address `0x8020CBF4`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8020CBF8`; the preceding word is `bclr 20,0` and the next body
+///   (`0x8020CBFC`, also listed here) follows with no gap.
+/// - Observed: `li r3,267`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `267`, probably an input-channel code.
+///
+/// # Confidence
+/// high - constant return; the meaning of the code is not recovered.
+pub unsafe fn fn_8020cbf4() -> u32 {
+    267
+}
+
+/// Returns the constant `259`.
+///
+/// # Original (untabled)
+/// - Address `0x8020CBFC`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8020CC00`; the preceding word is `bclr 20,0`.
+/// - Observed: `li r3,259`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `259`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8020cbfc() -> u32 {
+    259
+}
+
+/// Returns the constant `268`.
+///
+/// # Original (untabled)
+/// - Address `0x8020CC0C`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8020CC10`; the preceding word `0x8020CC08` is `bclr 20,0` (the entry
+///   at `0x8020CC04` is skipped only because it is not in this set).
+/// - Observed: `li r3,268`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `268`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8020cc0c() -> u32 {
+    268
+}
+
+/// Returns the constant `269`.
+///
+/// # Original (untabled)
+/// - Address `0x8020CC14`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8020CC18`; the preceding word is `bclr 20,0`.
+/// - Observed: `li r3,269`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `269`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8020cc14() -> u32 {
+    269
+}
+
+/// Returns the constant `277`.
+///
+/// # Original (untabled)
+/// - Address `0x8020CC1C`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8020CC20`; the preceding word is `bclr 20,0`.
+/// - Observed: `li r3,277`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `277`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8020cc1c() -> u32 {
+    277
+}
+
+/// Returns the constant `276`.
+///
+/// # Original (untabled)
+/// - Address `0x8020CC24`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8020CC28`; the preceding word is `bclr 20,0`, and the next start
+///   `0x8020CC2C` is the already translated `fn_8020cc2c`.
+/// - Observed: `li r3,276`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `276`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8020cc24() -> u32 {
+    276
+}
+
+/// Decodes one `u16` value from the byte stream cursor at `reader + 0`.
+///
+/// # Original (untabled)
+/// - Address `0x80229240`, extent `0x74` bytes, ending at `bclr 20,0` at
+///   `0x802292B4`; the preceding word `0x8022923C` is zero and two zero words
+///   follow at `0x802292B8`.
+/// - Observed: `r7 = *[r3]`, `r6 = byte[r7]`; if `r6 & 0x80 == 0` the cursor
+///   advances one and `r6` is returned; else if `(r6 & 0xE0) == 0xC0` the
+///   cursor advances two and the value is `((r6 & 0x1F) << 6) | (b1 & 0x3F)`;
+///   otherwise the cursor advances three and the value is
+///   `((r6 & 0x1F) << 12) | ((b1 & 0x3F) << 6) | (b2 & 0x3F)`, masked to
+///   `0xFFFF`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The decoded value; the stream cursor at `reader + 0` is advanced by the
+/// number of bytes consumed.
+///
+/// # Safety
+/// `reader` must be readable and writable for four bytes, and the cursor must
+/// point at a readable leader byte plus up to two continuation bytes.
+///
+/// # Confidence
+/// high - the mask tests and the three arms are literal; the encoding is the
+/// familiar UTF-8 shape with a 16-bit result, not a verified text decoder.
+pub unsafe fn fn_80229240(reader: usize) -> u32 {
+    let cursor = platform::read_u32(reader) as usize;
+    let first = platform::read_u8(cursor) as u32;
+    if first & 0x80 == 0 {
+        platform::write_u32(reader, cursor as u32 + 1);
+        return first;
+    }
+    if first & 0xE0 == 0xC0 {
+        let second = platform::read_u8(cursor + 1) as u32;
+        platform::write_u32(reader, platform::read_u32(reader) + 2);
+        return ((first & 0x1F) << 6) | (second & 0x3F);
+    }
+    let second = platform::read_u8(cursor + 1) as u32;
+    let third = platform::read_u8(cursor + 2) as u32;
+    platform::write_u32(reader, platform::read_u32(reader) + 3);
+    (((first & 0x1F) << 12) | ((second & 0x3F) << 6) | (third & 0x3F)) & 0xFFFF
+}
+
+/// Reads one big-endian `u16` and advances the cursor by two.
+///
+/// # Original (untabled)
+/// - Address `0x802292C0`, extent `0x18` bytes, ending at `bclr 20,0` at
+///   `0x802292D8`; the preceding word `0x802292BC` is zero.
+/// - Observed: `r5 = *[r3]`, `r4 = *[r3]`, `lhz r3,0(r5)`,
+///   `stw (r4+2),0(r6)` with `r6 = r3`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The halfword at the old cursor.
+///
+/// # Safety
+/// The cursor must be readable for two bytes and `reader` writable.
+///
+/// # Confidence
+/// high - five literal instructions.
+pub unsafe fn fn_802292c0(reader: usize) -> u32 {
+    let cursor = platform::read_u32(reader) as usize;
+    let value = platform::read_u16(cursor) as u32;
+    platform::write_u32(reader, platform::read_u32(reader) + 2);
+    value
+}
+
+/// Reads one shift-JIS style character and advances the cursor.
+///
+/// # Original (untabled)
+/// - Address `0x80229300`, extent `0x5C` bytes, ending at `bclr 20,0` at
+///   `0x8022935C`; the preceding word `0x802292FC` is zero.
+/// - Observed: a lead-byte test `0x81 <= b < 0xA0 || b >= 0xE0`; when set the
+///   result is `(b << 8) | b1` and the cursor advances two, otherwise the
+///   result is `b` and the cursor advances one.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The decoded code unit.
+///
+/// # Safety
+/// The cursor must be readable for two bytes and `reader` writable.
+///
+/// # Confidence
+/// high - the three comparisons and both arms are literal.
+pub unsafe fn fn_80229300(reader: usize) -> u32 {
+    let cursor = platform::read_u32(reader) as usize;
+    let first = platform::read_u8(cursor) as u32;
+    let lead = (0x81..0xA0).contains(&first) || first >= 0xE0;
+    if !lead {
+        platform::write_u32(reader, platform::read_u32(reader) + 1);
+        return first;
+    }
+    let second = platform::read_u8(cursor + 1) as u32;
+    platform::write_u32(reader, platform::read_u32(reader) + 2);
+    (first << 8) | second
+}
+
+/// Returns `0`.
+///
+/// # Original (untabled)
+/// - Address `0x80229CF0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x80229CF4`; the preceding word `0x80229CEC` is zero and two zero words
+///   follow.
+/// - Observed: `li r3,0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row; it sits between the translated
+///   `fn_80229ce0` and `fn_80229d00`.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_80229cf0() -> u32 {
+    0
+}
+
+/// Returns `1`.
+///
+/// # Original (untabled)
+/// - Address `0x80229D00`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x80229D04`; the preceding word `0x80229CFC` is zero.
+/// - Observed: `li r3,1`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_80229d00() -> u32 {
+    1
+}
+
+/// Returns `1`; second `true` predicate of the run.
+///
+/// # Original (untabled)
+/// - Address `0x80229D10`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x80229D14`; the preceding word `0x80229D0C` is zero.
+/// - Observed: `li r3,1`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_80229d10() -> u32 {
+    1
+}
+
+/// Returns `1`; third `true` predicate of the run.
+///
+/// # Original (untabled)
+/// - Address `0x80229D20`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x80229D24`; the preceding word `0x80229D1C` is zero, and the next start
+///   `0x80229D30` is already translated.
+/// - Observed: `li r3,1`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_80229d20() -> u32 {
+    1
+}
+
+/// Returns the SDA address `0x8042AC18` (`r13 - 19048`).
+///
+/// # Original (untabled)
+/// - Address `0x80229EB0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x80229EB4`; the preceding word `0x80229EAC` is zero.
+/// - Observed: `addi r3,r13,-19048`; `bclr 20,0`, with `r13 = 0x8042F680`.
+/// - Ghidra: none - no `functions.tsv` row; the neighbouring translated body
+///   stores `r13-19056` into this slot at boot.
+///
+/// # Returns
+/// The address of the SDA word, not its value.
+///
+/// # Safety
+/// The returned address aliases mutable static storage.
+///
+/// # Confidence
+/// high - the `r13` base is documented for this module.
+pub unsafe fn fn_80229eb0() -> usize {
+    0x8042_AC18
+}
+
+/// Returns the word at `this + 0x14`.
+///
+/// # Original (untabled)
+/// - Address `0x8022B1E0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8022B1E4`; the preceding word `0x8022B1DC` is zero.
+/// - Observed: `lwz r3,0x14(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The field word.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8022b1e0(this: usize) -> u32 {
+    platform::read_u32(this + 0x14)
+}
+
+/// Returns the word at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x8022B1F0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8022B1F4`; the preceding word `0x8022B1EC` is zero.
+/// - Observed: `lwz r3,0x18(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// The field word.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_8022b1f0(this: usize) -> u32 {
+    platform::read_u32(this + 0x18)
+}
+
+/// Returns the single-precision field at `this + 0x18`.
+///
+/// # Original (untabled)
+/// - Address `0x80242DF0`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x80242DF4`; the preceding word `0x80242DEC` is zero.
+/// - Observed: `lfs f1,0x18(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `f1`, the field value.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_80242df0(this: usize) -> f32 {
+    platform::read_f32(this + 0x18)
+}
+
+/// Writes the single-precision field at `this + 0x1C`.
+///
+/// # Original (untabled)
+/// - Address `0x80242E00`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x80242E04`; the preceding word `0x80242DFC` is zero.
+/// - Observed: `stfs f1,0x1c(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this + 0x1C` must be writable.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_80242e00(this: usize, value: f32) {
+    platform::write_f32(this + 0x1C, value);
+}
+
+/// Returns the single-precision field at `this + 0x1C`.
+///
+/// # Original (untabled)
+/// - Address `0x80242E10`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x80242E14`; the preceding word `0x80242E0C` is zero, and the next start
+///   `0x80242E20` is already translated.
+/// - Observed: `lfs f1,0x1c(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `f1`, the field value.
+///
+/// # Confidence
+/// high - two literal instructions.
+pub unsafe fn fn_80242e10(this: usize) -> f32 {
+    platform::read_f32(this + 0x1C)
+}
+
+/// Returns `1` for a "hidden" table slot, otherwise tail-dispatches it.
+///
+/// # Original (untabled)
+/// - Address `0x80242FC0`, extent `0x30` bytes, ending at the tail
+///   `b 0x8023F250` at `0x80242FEC`; the preceding word `0x80242FBC` is zero
+///   and the next start `0x80242FF0` is an empty leaf.
+/// - Observed: the table word is `u16[*(this+0x14) + index*2]`; when either
+///   bit `0x4000` or bit `0x8000` is set the function returns `1`, otherwise
+///   it sets `f1 = *(this+0x18)` and tail-branches to `0x8023F250` with
+///   `r3 = this + 0x2C`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1` when the slot is hidden or unselectable; otherwise whatever
+/// `0x8023F250` returns.
+///
+/// # Safety
+/// `this + 0x14` must hold a table base readable through `index*2 + 2`, and
+/// `0x8023F250` must accept the `(this+0x2C, f1)` pair.
+///
+/// # Confidence
+/// high - the mask tests, the float load and the tail branch are literal.
+pub unsafe fn fn_80242fc0(this: usize, index: u32) -> u32 {
+    let table = platform::read_u32(this + 0x14) as usize;
+    let slot = platform::read_u16(table + index as usize * 2) as u32;
+    if slot & 0x4000 == 0 && slot & 0x8000 == 0 {
+        let value = platform::read_f32(this + 0x18);
+        // observed 0x80242FEC: tail `b 0x8023F250` with `r3 = this + 0x2C`.
+        #[cfg(feature = "guest-memory")]
+        {
+            return platform::call_registers(
+                0x8023_F250,
+                &[this as u32 + 0x2C],
+                &[value as f64],
+            )
+            .expect("guest call failed")
+            .r3;
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        {
+            let function: extern "C" fn(u32, f64) -> u32 =
+                core::mem::transmute(0x8023_F250usize);
+            return function(this as u32 + 0x2C, value as f64);
+        }
+    }
+    1
+}
+
+/// Returns `1` when the object's vtable is one of four related tables.
+///
+/// # Original (untabled)
+/// - Address `0x80243150`, extent `0x64` bytes, ending at `bclr 20,0` at
+///   `0x802431B4`; the preceding word `0x8024314C` is zero.
+/// - Observed: three `cmpl` equality tests against `0x80308540`,
+///   `0x80308530` and `0x80308700`, each returning `1` on a hit, then
+///   `subf`/`cntlzw`/`rlwinm` for the `0x803086F0` test.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1` when `*[class]` is any of `0x80308540`, `0x80308530`, `0x80308700`,
+/// `0x803086F0`; otherwise `0`.
+///
+/// # Safety
+/// `class` must be readable for four bytes.
+///
+/// # Confidence
+/// high - the four constants and the `cntlzw >> 5` idiom are literal.
+pub unsafe fn fn_80243150(class: usize) -> u32 {
+    let vtable = platform::read_u32(class);
+    (vtable == 0x8030_8540
+        || vtable == 0x8030_8530
+        || vtable == 0x8030_8700
+        || vtable == 0x8030_86F0) as u32
+}
+
+/// Returns `1` when the object's vtable is one of three related tables.
+///
+/// # Original (untabled)
+/// - Address `0x802431C0`, extent `0x4C` bytes, ending at `bclr 20,0` at
+///   `0x8024320C`; the preceding word `0x802431BC` is zero.
+/// - Observed: `cmpl` tests against `0x80308530` and `0x80308700`, then the
+///   `subf`/`cntlzw` test against `0x803086F0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1` when `*[class]` is `0x80308530`, `0x80308700` or `0x803086F0`;
+/// otherwise `0`.
+///
+/// # Safety
+/// `class` must be readable for four bytes.
+///
+/// # Confidence
+/// high - the three constants are literal.
+pub unsafe fn fn_802431c0(class: usize) -> u32 {
+    let vtable = platform::read_u32(class);
+    (vtable == 0x8030_8530 || vtable == 0x8030_8700 || vtable == 0x8030_86F0) as u32
+}
+
+/// Returns the vtable word `0x80308540`.
+///
+/// # Original (untabled)
+/// - Address `0x80243240`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x80243248`; the preceding word `0x8024323C` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31424`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308540`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_80243240() -> u32 {
+    0x8030_8540
+}
+
+/// Returns the vtable word `0x80308530`.
+///
+/// # Original (untabled)
+/// - Address `0x802432D0`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x802432D8`; the preceding word `0x802432CC` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31440`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308530`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_802432d0() -> u32 {
+    0x8030_8530
+}
+
+/// Returns the vtable word `0x80308570`.
+///
+/// # Original (untabled)
+/// - Address `0x80244A60`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x80244A68`; the preceding word `0x80244A5C` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31376`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308570`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_80244a60() -> u32 {
+    0x8030_8570
+}
+
+/// Returns the vtable word `0x80308558`.
+///
+/// # Original (untabled)
+/// - Address `0x80244AA0`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x80244AA8`; the preceding word `0x80244A9C` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31400`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308558`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_80244aa0() -> u32 {
+    0x8030_8558
+}
+
+/// Returns the vtable word `0x803085D8`.
+///
+/// # Original (untabled)
+/// - Address `0x80246060`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x80246068`; the preceding word `0x8024605C` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31272`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x803085D8`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_80246060() -> u32 {
+    0x8030_85D8
+}
+
+/// Returns the vtable word `0x803085C0`.
+///
+/// # Original (untabled)
+/// - Address `0x802460A0`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x802460A8`; the preceding word `0x8024609C` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31296`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x803085C0`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_802460a0() -> u32 {
+    0x8030_85C0
+}
+
+/// Returns `1` when the object's vtable is one of three related tables.
+///
+/// # Original (untabled)
+/// - Address `0x80247400`, extent `0x4C` bytes, ending at `bclr 20,0` at
+///   `0x8024744C`; the preceding word `0x802473FC` is zero.
+/// - Observed: `cmpl` tests against `0x80308628` and `0x80308700`, then the
+///   `subf`/`cntlzw` test against `0x803086F0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1` when `*[class]` is `0x80308628`, `0x80308700` or `0x803086F0`;
+/// otherwise `0`.
+///
+/// # Safety
+/// `class` must be readable for four bytes.
+///
+/// # Confidence
+/// high - the three constants are literal.
+pub unsafe fn fn_80247400(class: usize) -> u32 {
+    let vtable = platform::read_u32(class);
+    (vtable == 0x8030_8628 || vtable == 0x8030_8700 || vtable == 0x8030_86F0) as u32
+}
+
+/// Returns the vtable word `0x80308640`.
+///
+/// # Original (untabled)
+/// - Address `0x802476B0`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x802476B8`; the preceding word `0x802476AC` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31168`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308640`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_802476b0() -> u32 {
+    0x8030_8640
+}
+
+/// Returns the vtable word `0x80308628`.
+///
+/// # Original (untabled)
+/// - Address `0x802476F0`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x802476F8`; the preceding word `0x802476EC` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31192`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308628`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_802476f0() -> u32 {
+    0x8030_8628
+}
+
+/// Returns the vtable word `0x803086A0`.
+///
+/// # Original (untabled)
+/// - Address `0x802496D0`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x802496D8`; the preceding word `0x802496CC` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31072`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x803086A0`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_802496d0() -> u32 {
+    0x8030_86A0
+}
+
+/// Returns the vtable word `0x80308690`.
+///
+/// # Original (untabled)
+/// - Address `0x80249710`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x80249718`; the preceding word `0x8024970C` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-31088`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308690`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_80249710() -> u32 {
+    0x8030_8690
+}
+
+/// Returns the shared base vtable word `0x803086F0`.
+///
+/// # Original (untabled)
+/// - Address `0x80249BD0`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x80249BD8`; the preceding word `0x80249BCC` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-30992`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x803086F0`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_80249bd0() -> u32 {
+    0x8030_86F0
+}
+
+/// Copies three flag-gated blocks of twelve words from `source` to `dest`.
+///
+/// # Original (untabled)
+/// - Address `0x8024D900`, extent `0x16C` bytes, ending at `bclr 20,0` at
+///   `0x8024DA68`; the preceding word `0x8024D8FC` is `bclr 20,0`.
+/// - Observed: for the byte flag at `source+4` copy the twelve words
+///   `source+0x08..0x34` to `dest+0x04..0x30` and set bit 0 of `*[dest]`;
+///   for `source+5` copy `source+0x38..0x64` to `dest+0x34..0x60` and set
+///   bit 1; for `source+6` copy `source+0x68..0x94` to `dest+0x64..0x90`
+///   and set bit 2, returning immediately through `beqlr` when that third
+///   flag is zero.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing; `dest+0` accumulates the block-membership bits.
+///
+/// # Safety
+/// `source` must be readable through `+0x98` and `dest` writable through
+/// `+0x94`.
+///
+/// # Confidence
+/// high - the three flags, the `+4` destination shift and the twelve-word
+/// strides are literal; the record layout is not otherwise interpreted.
+pub unsafe fn fn_8024d900(source: usize, dest: usize) {
+    if platform::read_u8(source + 0x04) != 0 {
+        let mut block = 0;
+        while block < 12 {
+            platform::write_u32(
+                dest + 0x04 + block * 4,
+                platform::read_u32(source + 0x08 + block * 4),
+            );
+            block += 1;
+        }
+        let flags = platform::read_u32(dest) | 1;
+        platform::write_u32(dest, flags);
+    }
+    if platform::read_u8(source + 0x05) != 0 {
+        let mut block = 0;
+        while block < 12 {
+            platform::write_u32(
+                dest + 0x34 + block * 4,
+                platform::read_u32(source + 0x38 + block * 4),
+            );
+            block += 1;
+        }
+        let flags = platform::read_u32(dest) | 2;
+        platform::write_u32(dest, flags);
+    }
+    if platform::read_u8(source + 0x06) == 0 {
+        // observed 0x8024D9F8: `bclr 12,2` (beqlr).
+        return;
+    }
+    let mut block = 0;
+    while block < 12 {
+        platform::write_u32(
+            dest + 0x64 + block * 4,
+            platform::read_u32(source + 0x68 + block * 4),
+        );
+        block += 1;
+    }
+    let flags = platform::read_u32(dest) | 4;
+    platform::write_u32(dest, flags);
+}
+
+/// Tail-dispatches unless bit `index - 1` is set in the object's `+0xCC` mask.
+///
+/// # Original (untabled)
+/// - Address `0x80257F80`, extent `0x38` bytes, ending at `bclr 20,0` at
+///   `0x80257FB8`; the word before it is the tail `b 0x80257FC0`, and the
+///   preceding word `0x80257F7C` is zero.
+/// - Observed: `flag = 0`; when `index < 9` (unsigned) `flag` is
+///   `1 << (index-1)` masked against `*[this+0xCC] != 0`; then `bnelr`
+///   returns while `flag != 0`, otherwise the function tail-branches to the
+///   already translated `0x80257FC0` with `r3..r6` untouched.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing when the bit is set; otherwise whatever `0x80257FC0` returns.
+///
+/// # Safety
+/// `this + 0xCC` must be readable and `0x80257FC0` must accept the same
+/// argument registers.
+///
+/// # Confidence
+/// high - the `slw`/`and` test, the `bnelr` and the tail branch are literal.
+pub unsafe fn fn_80257f80(this: usize, index: u32, a: u32, b: u32) {
+    let mut flag = 0u32;
+    if index < 9 {
+        let bit = 1u32.wrapping_shl(index.wrapping_sub(1));
+        if platform::read_u32(this + 0xCC) & bit != 0 {
+            flag = 1;
+        }
+    }
+    if flag != 0 {
+        return;
+    }
+    platform::call4(0x8025_7FC0, this as u32, index, a, b);
+}
+
+/// Returns `1` when the object's vtable is `0x80308F98` or `0x803086F0`.
+///
+/// # Original (untabled)
+/// - Address `0x80258840`, extent `0x34` bytes, ending at `bclr 20,0` at
+///   `0x80258874`; the preceding word `0x8025883C` is zero.
+/// - Observed: `cmpl` against `0x80308F98` returning `1`, then
+///   `subf`/`cntlzw` against `0x803086F0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1` on either match, otherwise `0`.
+///
+/// # Safety
+/// `class` must be readable for four bytes.
+///
+/// # Confidence
+/// high - both constants are literal.
+pub unsafe fn fn_80258840(class: usize) -> u32 {
+    let vtable = platform::read_u32(class);
+    (vtable == 0x8030_8F98 || vtable == 0x8030_86F0) as u32
+}
+
+/// Returns `1` when the object's vtable is one of three related tables.
+///
+/// # Original (untabled)
+/// - Address `0x80258880`, extent `0x4C` bytes, ending at `bclr 20,0` at
+///   `0x802588CC`; the preceding word `0x8025887C` is zero.
+/// - Observed: `cmpl` tests against `0x80308FA8` and `0x80308F98`, then the
+///   `subf`/`cntlzw` test against `0x803086F0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1` on any of the three matches, otherwise `0`.
+///
+/// # Safety
+/// `class` must be readable for four bytes.
+///
+/// # Confidence
+/// high - the three constants are literal.
+pub unsafe fn fn_80258880(class: usize) -> u32 {
+    let vtable = platform::read_u32(class);
+    (vtable == 0x8030_8FA8 || vtable == 0x8030_8F98 || vtable == 0x8030_86F0) as u32
+}
+
+/// Returns the vtable word `0x80308FA8`.
+///
+/// # Original (untabled)
+/// - Address `0x80258900`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x80258908`; the preceding word `0x802588FC` is `bclr 20,0`, and the
+///   next start `0x80258910` is already translated.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-28760`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308FA8`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_80258900() -> u32 {
+    0x8030_8FA8
+}
+
+/// Returns `0`.
+///
+/// # Original (untabled)
+/// - Address `0x8025A270`, extent `8` bytes, ending at `bclr 20,0` at
+///   `0x8025A274`; the preceding word `0x8025A26C` is zero.
+/// - Observed: `li r3,0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - constant return.
+pub unsafe fn fn_8025a270() -> u32 {
+    0
+}
+
+/// Clears the two cursor words at `this + 0x10` and `this + 0x14`.
+///
+/// # Original (untabled)
+/// - Address `0x8025A280`, extent `16` bytes, ending at `bclr 20,0` at
+///   `0x8025A28C`; the preceding word `0x8025A27C` is zero, and the next start
+///   `0x8025A290` is already translated.
+/// - Observed: `li r0,0`; `stw r0,0x14(r3)`; `stw r0,0x10(r3)`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be writable through `+0x14`.
+///
+/// # Confidence
+/// high - three literal instructions.
+pub unsafe fn fn_8025a280(this: usize) {
+    platform::write_u32(this + 0x14, 0);
+    platform::write_u32(this + 0x10, 0);
+}
+
+/// Stores bit 8 of `this+0xCC` into `out`, or tail-dispatches one kind.
+///
+/// # Original (untabled)
+/// - Address `0x8025B3E0`, extent `0x38` bytes, ending at `bclr 20,0` at
+///   `0x8025B414`; the preceding word `0x8025B3DC` is `bclr 20,0`.
+/// - Observed: `0` when `out == 0`; when `kind + 0xFFFE0000 != 1` the body is
+///   the tail `b 0x802578B0` with the arguments untouched; otherwise
+///   `*[out] = (*[this+0xCC] >> 8) & 1` and the function returns `1`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0` without `out`, `1` after the store, or the guest result of
+/// `0x802578B0`.
+///
+/// # Safety
+/// `out` must be writable and `this+0xCC` readable.
+///
+/// # Confidence
+/// high - the `addis`/`cmpli` kind test and the `rlwinm` bit extraction are
+/// literal.
+pub unsafe fn fn_8025b3e0(this: usize, kind: u32, out: u32) -> u32 {
+    if out == 0 {
+        return 0;
+    }
+    if kind.wrapping_add(0xFFFE_0000) != 1 {
+        return platform::call3(0x8025_78B0, this as u32, kind, out);
+    }
+    platform::write_u32(out as usize, (platform::read_u32(this + 0xCC) >> 8) & 1);
+    1
+}
+
+/// Returns `1` when the object's vtable is one of four related tables.
+///
+/// # Original (untabled)
+/// - Address `0x8025C370`, extent `0x64` bytes, ending at `bclr 20,0` at
+///   `0x8025C3D4`; the preceding word `0x8025C36C` is `bclr 20,0`.
+/// - Observed: `cmpl` tests against `0x80308FD8`, `0x80308FA8` and
+///   `0x80308F98`, then the `subf`/`cntlzw` test against `0x803086F0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1` on any of the four matches, otherwise `0`.
+///
+/// # Safety
+/// `class` must be readable for four bytes.
+///
+/// # Confidence
+/// high - the four constants are literal.
+pub unsafe fn fn_8025c370(class: usize) -> u32 {
+    let vtable = platform::read_u32(class);
+    (vtable == 0x8030_8FD8
+        || vtable == 0x8030_8FA8
+        || vtable == 0x8030_8F98
+        || vtable == 0x8030_86F0) as u32
+}
+
+/// Returns the vtable word `0x80308FD8`.
+///
+/// # Original (untabled)
+/// - Address `0x8025C410`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x8025C418`; the preceding word `0x8025C40C` is `bclr 20,0`.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-28712`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80308FD8`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_8025c410() -> u32 {
+    0x8030_8FD8
+}
+
+/// Returns `1` when the object's vtable is one of four related tables.
+///
+/// # Original (untabled)
+/// - Address `0x8025F1C0`, extent `0x64` bytes, ending at `bclr 20,0` at
+///   `0x8025F224`; the preceding word `0x8025F1BC` is `bclr 20,0`.
+/// - Observed: `cmpl` tests against `0x80309018`, `0x80308FA8` and
+///   `0x80308F98`, then the `subf`/`cntlzw` test against `0x803086F0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `1` on any of the four matches, otherwise `0`.
+///
+/// # Safety
+/// `class` must be readable for four bytes.
+///
+/// # Confidence
+/// high - the four constants are literal.
+pub unsafe fn fn_8025f1c0(class: usize) -> u32 {
+    let vtable = platform::read_u32(class);
+    (vtable == 0x8030_9018
+        || vtable == 0x8030_8FA8
+        || vtable == 0x8030_8F98
+        || vtable == 0x8030_86F0) as u32
+}
+
+/// Returns the vtable word `0x80309018`.
+///
+/// # Original (untabled)
+/// - Address `0x8025F260`, extent `12` bytes, ending at `bclr 20,0` at
+///   `0x8025F268`; the preceding word `0x8025F25C` is `bclr 20,0`, and the
+///   next start `0x8025F270` is already translated.
+/// - Observed: `lis r3,0x8030`; `addi r3,r3,-28648`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0x80309018`.
+///
+/// # Confidence
+/// high - literal address materialisation.
+pub unsafe fn fn_8025f260() -> u32 {
+    0x8030_9018
+}
+
+/// Returns the constant `0`.
+///
+/// # Original (untabled)
+/// - Address: `0x80242B90`, extent `8` bytes, ending at the `bclr 20,0` at `0x80242B94`;
+///   the following two words are zero padding and the data word at `0x8034E1DC` points here.
+/// - Observed: `li r3,0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_80242b90() -> u32 {
+    0
 }

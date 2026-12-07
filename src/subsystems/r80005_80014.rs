@@ -64,7 +64,7 @@
 //! so they keep the `# Original (untabled)` evidence block and their
 //! `fn_<address>` names. They have no ledger row and no generated adapter.
 
-use crate::platform::{self, read_u32, write_u32};
+use crate::platform::{self, read_u32, write_u32, read_u8, read_u16, read_f32, write_u8, write_u16, write_f32, call0, call1, call2, call3, call4, call5, call6, call7};
 
 /// Destroys the warning-window sub-object at `+0x24`, the object itself and its
 /// allocation.
@@ -4148,4 +4148,872 @@ pub unsafe fn fn_80012560(this: usize) {
     let third = platform::read_u32(this + 0x3ac) as usize;
     platform::write_u8(third + 0xbb, (platform::read_u8(third + 0xbb) & 0x7f) | 1);
     platform::write_u8(this + 0x445, 0);
+}
+
+/// Tests the word at `tp` against three literal type tags.
+///
+/// # Original (untabled)
+/// - Address: `0x8000f7b0`, extent 80 bytes, ending at `0x8000f7fc`; no `functions.tsv` row.
+/// - Observed: `cmpl`/`bne` against `0x802f8fb8`, the same against `0x802f8f98`
+///   (each returning `1`), then `subf`/`cntlzw`/`rlwinm r3,r0,27,5,31` against
+///   `0x802f86f0`.
+///
+/// # Arguments
+/// - `tp`: pointer to the candidate tag word.
+///
+/// # Returns
+/// `1` when `*tp` equals one of the three tags, else `0`.
+///
+/// # Safety
+/// `tp` must be readable.
+///
+/// # Confidence
+/// high - every compared constant is literal.
+pub unsafe fn fn_8000f7b0(tp: usize) -> u32 {
+    let tag = crate::platform::read_u32(tp);
+    (tag == 0x802f_8fb8 || tag == 0x802f_8f98 || tag == 0x802f_86f0) as u32
+}
+
+/// `lis`/`addi` sequence returning the literal `0x802f8fb8`.
+///
+/// # Original (untabled)
+/// - Address: `0x8000f830`, extent 12 bytes, ending at `0x8000f838`; no `functions.tsv` row.
+/// - Observed: `lis r3,0x8030` / `addi r3,r3,-28744` / `blr`.
+///
+/// # Returns
+/// `0x802f8fb8` in `r3`.
+///
+/// # Confidence
+/// high - the address arithmetic is literal.
+pub unsafe fn fn_8000f830() -> usize { 0x802f_8fb8 }
+
+/// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80010b00`, extent 16 bytes, ending at `0x80010b0c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x10`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_80010b00(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x18` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80010fe0`, extent 16 bytes, ending at `0x80010fec`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x18(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x18`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_80010fe0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0xc` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012850`, extent 16 bytes, ending at `0x8001285c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0xc(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0xc`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_80012850(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0xc) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x20` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012890`, extent 16 bytes, ending at `0x8001289c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x20(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x20`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_80012890(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Dispatches on a `0x9991xxxx` tag, forwarding to a two-argument entry point.
+///
+/// # Original (untabled)
+/// - Address: `0x80006A50`, extent 24 bytes, ending at `b 0x802B6720` at `0x80006A64`.
+/// - Observed: `addis r0,r4,0x9991`; `cmpli cr0,0,r0,0x6E74`; on match
+///   `mr r3,r5` then `b 0x800B12D0`, else `b 0x802B6720`.
+/// # Returns
+/// the tail callee's `r3`.
+/// # Confidence
+/// medium - both targets and the tag compare are literal; the tag
+///   means "different rel module" by shape only.
+pub unsafe fn fn_80006a50(a: u32, b: u32, c: u32) -> u32 {
+    if b.wrapping_add(0x9991_0000) == 0x6E74 {
+        platform::call1(0x800B_12D0, c)
+    } else {
+        platform::call3(0x802B_6720, a, b, c)
+    }
+}
+
+/// Compares the caller's vtable word against `0x802F86F0`.
+///
+/// # Original (untabled)
+/// - Address: `0x8000D170`, extent 28 bytes, ending at `blr` at `0x8000D188`.
+/// - Observed: `lis r3,0x8030` / `addi r3,r3,-30992`; `subf r0,r0,r3` on the
+///   word at `r4`; `cntlzw`; `rlwinm ...,27,5,31`.
+/// # Returns
+/// `1` when `*r4 == 0x802F86F0`, else `0`.
+/// # Confidence
+/// high - literal address compare.
+pub unsafe fn fn_8000d170(arg: usize) -> u32 {
+    let base = 0x802F_86F0u32;
+    let z = base.wrapping_sub(read_u32(arg)).leading_zeros();
+    (z.wrapping_shl(27) | (z >> 5)) & 0x07FF_FFFF
+}
+
+/// Virtual-slot trampoline: dispatches slot `+0x1C` of the object at `+0x24`.
+///
+/// # Original (untabled)
+/// - Address: `0x8000F300`, extent 20 bytes, ending at `bcctr 20,0` at `0x8000F310`.
+/// - Observed: `lwz r3,0x24(r3)`; `lwz r12,0x0(r3)`; `lwz r12,0x1C(r12)`; `bcctr 20,0`.
+/// # Returns
+/// the slot's `r3`.
+/// # Confidence
+/// high - literal trampoline.
+pub unsafe fn fn_8000f300(this: usize) -> u32 {
+    let obj = read_u32(this + 0x24) as usize;
+    let vt = read_u32(obj) as usize;
+    platform::call1(read_u32(vt + 0x1C) as usize, obj as u32)
+}
+
+/// Tail-calls `0x8000F570(obj, 6, 0, 0)` when the object at `+0x24` exists.
+///
+/// # Original (untabled)
+/// - Address: `0x8000F3E0`, extent 28 bytes, ending at `b 0x8000F570` at `0x8000F3F8`.
+/// - Observed: `lwz r3,0x24(r3)`; `cmpi cr0,3,r3,0`; `bclr 12,2` on null;
+///   `li r4,6`; `li r5,0`; `li r6,0`; `b 0x8000F570`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal guard and constant arguments.
+pub unsafe fn fn_8000f3e0(this: usize) {
+    let obj = read_u32(this + 0x24);
+    if obj != 0 {
+        platform::call4(0x8000_F570, obj, 6, 0, 0);
+    }
+}
+
+/// Ticks the counter at `+0x424` and fires the `+0x1A0` callback when it expires.
+///
+/// # Original (untabled)
+/// - Address: `0x80010F70`, extent 108 bytes, ending at `bcctr 20,0` at `0x80010FD8`.
+/// - Observed: `lbz`/`cmpi`/`bclr 4,2` guards on `+0x448`, `+0x442`, `+0x437`;
+///   `lwz r4,0x424(r3)` with `cmpi cr0,4,r4,0` / `bc 4,1` decrementing it, else
+///   it is zeroed and `lbz r0,0x436(r3)` may `bclr 12,2`; finally
+///   `lwzu r12,0x1A0(r3)` and `lwz r12,0x18(r12)` + `bcctr` with `r4 = 0x803516F8`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - all guards, offsets and the slot-`0x18` dispatch are
+///   literal; the callback argument is a vtable descriptor table.
+pub unsafe fn fn_80010f70(this: usize) {
+    if read_u8(this + 0x448) != 0 || read_u8(this + 0x442) != 0 || read_u8(this + 0x437) != 0 {
+        return;
+    }
+    let count = read_u32(this + 0x424);
+    if count > 0 {
+        write_u32(this + 0x424, count - 1);
+        return;
+    }
+    write_u32(this + 0x424, 0);
+    if read_u8(this + 0x436) == 0 {
+        return;
+    }
+    let sub = this + 0x1A0;
+    let vt = read_u32(sub) as usize;
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_16F8);
+}
+
+/// Empty stub.
+///
+/// # Original (untabled)
+/// - Address: `0x80010FF0`, extent 4 bytes, ending at `blr` at `0x80010FF0`.
+/// - Observed: `blr` only.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - the body is one instruction.
+pub unsafe fn fn_80010ff0() {}
+
+/// Resets the `+0x436` flag and re-arms channel `2` with the `+0x439` value.
+///
+/// # Original (untabled)
+/// - Address: `0x80011000`, extent 32 bytes, ending at `b 0x800C92F0` at `0x8001101C`.
+/// - Observed: `li r4,1`; `stb r4,0x449(r3)`; `li r4,2`; `lbz r5,0x439(r3)`;
+///   `stb r0,0x436(r3)`; `addi r3,r3,8`; `b 0x800C92F0`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal stores and constant arguments.
+pub unsafe fn fn_80011000(this: usize) {
+    write_u8(this + 0x449, 1);
+    let value = read_u8(this + 0x439) as u32;
+    write_u8(this + 0x436, 0);
+    platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 2, value);
+}
+
+/// Clears the byte at `+0x449`.
+///
+/// # Original (untabled)
+/// - Address: `0x800110B0`, extent 12 bytes, ending at `blr` at `0x800110B8`.
+/// - Observed: `li r0,0`; `stb r0,0x449(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store.
+pub unsafe fn fn_800110b0(this: usize) {
+    write_u8(this + 0x449, 0);
+}
+
+/// Tail-calls channel `5` on the `+0x8` sub-object.
+///
+/// # Original (untabled)
+/// - Address: `0x800110C0`, extent 12 bytes, ending at `b 0x800C9380` at `0x800110C8`.
+/// - Observed: `li r4,5`; `addi r3,r3,8`; `b 0x800C9380`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800110c0(this: usize) {
+    platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 5);
+}
+
+/// Clears the `+0x436` flag and fires the `+0x1A0` callback.
+///
+/// # Original (untabled)
+/// - Address: `0x800110D0`, extent 56 bytes, ending at `bcctr 20,0` at `0x80011104`.
+/// - Observed: `lbz`/`cmpi`/`bclr 4,2` guard on `+0x442`; `stb r4,0x436(r3)`;
+///   `lbz r0,0x437(r3)` with `bclr 12,2`; `lwzu r12,0x1A0(r3)` slot `0x18`
+///   with `r4 = 0x80351778`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - literal guards and dispatch; the argument is a
+///   vtable descriptor table.
+pub unsafe fn fn_800110d0(this: usize) {
+    if read_u8(this + 0x442) != 0 {
+        return;
+    }
+    write_u8(this + 0x436, 0);
+    if read_u8(this + 0x437) == 0 {
+        return;
+    }
+    let sub = this + 0x1A0;
+    let vt = read_u32(sub) as usize;
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1778);
+}
+
+/// Clears the byte at `+0x449`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011220`, extent 12 bytes, ending at `blr` at `0x80011228`.
+/// - Observed: `li r0,0`; `stb r0,0x449(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x800110B0`.
+pub unsafe fn fn_80011220(this: usize) {
+    write_u8(this + 0x449, 0);
+}
+
+/// Ticks the counter at `+0x428` and fires the `+0x1DC` callback when it expires.
+///
+/// # Original (untabled)
+/// - Address: `0x80011240`, extent 108 bytes, ending at `bcctr 20,0` at `0x800112A8`.
+/// - Observed: `lbz`/`cmpi`/`bclr 4,2` guards on `+0x448` and `+0x442`;
+///   `lbz r0,0x43B(r3)` with `bc 12,2`; `lwz r4,0x428(r3)` decremented while
+///   positive, else zeroed and `+0x43A` gates `lwzu r12,0x1DC(r3)` slot `0x18`
+///   with `r4 = 0x803517F8`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - all offsets and the dispatch are literal; the
+///   callback argument is a vtable descriptor table.
+pub unsafe fn fn_80011240(this: usize) {
+    if read_u8(this + 0x448) != 0 || read_u8(this + 0x442) != 0 {
+        return;
+    }
+    if read_u8(this + 0x43B) != 0 {
+        return;
+    }
+    let count = read_u32(this + 0x428);
+    if count > 0 {
+        write_u32(this + 0x428, count - 1);
+        return;
+    }
+    write_u32(this + 0x428, 0);
+    if read_u8(this + 0x43A) == 0 {
+        return;
+    }
+    let sub = this + 0x1DC;
+    let vt = read_u32(sub) as usize;
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_17F8);
+}
+
+/// Tail-jumps `0x80010690` with the caller's registers intact.
+///
+/// # Original (untabled)
+/// - Address: `0x800112B0`, extent 4 bytes, ending at `b 0x80010690` at `0x800112B0`.
+/// - Observed: `b 0x80010690`.
+/// # Returns
+/// the callee's `r3`.
+/// # Confidence
+/// high - single unconditional branch.
+pub unsafe fn fn_800112b0(this: usize) -> u32 {
+    platform::call1(0x8001_0690, this as u32)
+}
+
+/// Clears the `+0x43A` flag and fires the `+0x1DC` callback.
+///
+/// # Original (untabled)
+/// - Address: `0x80011420`, extent 56 bytes, ending at `bcctr 20,0` at `0x80011454`.
+/// - Observed: `lbz`/`cmpi`/`bclr 4,2` guard on `+0x442`; `stb r4,0x43A(r3)`;
+///   `lbz r0,0x43B(r3)` with `bclr 12,2`; `lwzu r12,0x1DC(r3)` slot `0x18`
+///   with `r4 = 0x80351878`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - literal guards and dispatch.
+pub unsafe fn fn_80011420(this: usize) {
+    if read_u8(this + 0x442) != 0 {
+        return;
+    }
+    write_u8(this + 0x43A, 0);
+    if read_u8(this + 0x43B) == 0 {
+        return;
+    }
+    let sub = this + 0x1DC;
+    let vt = read_u32(sub) as usize;
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1878);
+}
+
+/// Sets the `+0x44A` flag and re-arms channel `11`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011640`, extent 24 bytes, ending at `b 0x800C92F0` at `0x80011654`.
+/// - Observed: `li r0,1`; `stb r0,0x44A(r3)`; `li r4,11`; `li r5,0`;
+///   `addi r3,r3,8`; `b 0x800C92F0`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80011640(this: usize) {
+    write_u8(this + 0x44A, 1);
+    platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 11, 0);
+}
+
+/// Clears the byte at `+0x44A`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011720`, extent 12 bytes, ending at `blr` at `0x80011728`.
+/// - Observed: `li r0,0`; `stb r0,0x44A(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x80011890`.
+pub unsafe fn fn_80011720(this: usize) {
+    write_u8(this + 0x44A, 0);
+}
+
+/// Tail-calls channel `15` on the `+0x8` sub-object.
+///
+/// # Original (untabled)
+/// - Address: `0x80011730`, extent 12 bytes, ending at `b 0x800C9380` at `0x80011738`.
+/// - Observed: `li r4,15`; `addi r3,r3,8`; `b 0x800C9380`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80011730(this: usize) {
+    platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 15);
+}
+
+/// Clears the byte at `+0x44A`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011890`, extent 12 bytes, ending at `blr` at `0x80011898`.
+/// - Observed: `li r0,0`; `stb r0,0x44A(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x80011720`.
+pub unsafe fn fn_80011890(this: usize) {
+    write_u8(this + 0x44A, 0);
+}
+
+/// Sets the `+0x44B` flag and re-arms channel `12`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011930`, extent 24 bytes, ending at `b 0x800C92F0` at `0x80011944`.
+/// - Observed: `li r0,1`; `stb r0,0x44B(r3)`; `li r4,12`; `li r5,0`;
+///   `addi r3,r3,8`; `b 0x800C92F0`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80011930(this: usize) {
+    write_u8(this + 0x44B, 1);
+    platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 12, 0);
+}
+
+/// Clears the byte at `+0x44B`.
+///
+/// # Original (untabled)
+/// - Address: `0x800119F0`, extent 12 bytes, ending at `blr` at `0x800119F8`.
+/// - Observed: `li r0,0`; `stb r0,0x44B(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x80011B60`.
+pub unsafe fn fn_800119f0(this: usize) {
+    write_u8(this + 0x44B, 0);
+}
+
+/// Tail-calls channel `16` on the `+0x8` sub-object.
+///
+/// # Original (untabled)
+/// - Address: `0x80011A00`, extent 12 bytes, ending at `b 0x800C9380` at `0x80011A08`.
+/// - Observed: `li r4,16`; `addi r3,r3,8`; `b 0x800C9380`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80011a00(this: usize) {
+    platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 16);
+}
+
+/// Clears the byte at `+0x44B`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011B60`, extent 12 bytes, ending at `blr` at `0x80011B68`.
+/// - Observed: `li r0,0`; `stb r0,0x44B(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x800119F0`.
+pub unsafe fn fn_80011b60(this: usize) {
+    write_u8(this + 0x44B, 0);
+}
+
+/// Sets the `+0x44C` flag and re-arms channel `10`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011C00`, extent 24 bytes, ending at `b 0x800C92F0` at `0x80011C14`.
+/// - Observed: `li r0,1`; `stb r0,0x44C(r3)`; `li r4,10`; `li r5,0`;
+///   `addi r3,r3,8`; `b 0x800C92F0`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80011c00(this: usize) {
+    write_u8(this + 0x44C, 1);
+    platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 10, 0);
+}
+
+/// Clears the byte at `+0x44C`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011CC0`, extent 12 bytes, ending at `blr` at `0x80011CC8`.
+/// - Observed: `li r0,0`; `stb r0,0x44C(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x80011E30`.
+pub unsafe fn fn_80011cc0(this: usize) {
+    write_u8(this + 0x44C, 0);
+}
+
+/// Tail-calls channel `14` on the `+0x8` sub-object.
+///
+/// # Original (untabled)
+/// - Address: `0x80011CD0`, extent 12 bytes, ending at `b 0x800C9380` at `0x80011CD8`.
+/// - Observed: `li r4,14`; `addi r3,r3,8`; `b 0x800C9380`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80011cd0(this: usize) {
+    platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 14);
+}
+
+/// Clears the byte at `+0x44C`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011E30`, extent 12 bytes, ending at `blr` at `0x80011E38`.
+/// - Observed: `li r0,0`; `stb r0,0x44C(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x80011CC0`.
+pub unsafe fn fn_80011e30(this: usize) {
+    write_u8(this + 0x44C, 0);
+}
+
+/// Sets the `+0x44D` flag and re-arms channel `9`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011ED0`, extent 24 bytes, ending at `b 0x800C92F0` at `0x80011EE4`.
+/// - Observed: `li r0,1`; `stb r0,0x44D(r3)`; `li r4,9`; `li r5,0`;
+///   `addi r3,r3,8`; `b 0x800C92F0`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80011ed0(this: usize) {
+    write_u8(this + 0x44D, 1);
+    platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 9, 0);
+}
+
+/// Clears the byte at `+0x44D`.
+///
+/// # Original (untabled)
+/// - Address: `0x80011F90`, extent 12 bytes, ending at `blr` at `0x80011F98`.
+/// - Observed: `li r0,0`; `stb r0,0x44D(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x80012100`.
+pub unsafe fn fn_80011f90(this: usize) {
+    write_u8(this + 0x44D, 0);
+}
+
+/// Tail-calls channel `13` on the `+0x8` sub-object.
+///
+/// # Original (untabled)
+/// - Address: `0x80011FA0`, extent 12 bytes, ending at `b 0x800C9380` at `0x80011FA8`.
+/// - Observed: `li r4,13`; `addi r3,r3,8`; `b 0x800C9380`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80011fa0(this: usize) {
+    platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 13);
+}
+
+/// Clears the byte at `+0x44D`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012100`, extent 12 bytes, ending at `blr` at `0x80012108`.
+/// - Observed: `li r0,0`; `stb r0,0x44D(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store; byte-identical to `0x80011F90`.
+pub unsafe fn fn_80012100(this: usize) {
+    write_u8(this + 0x44D, 0);
+}
+
+/// Fires the `+0x308` callback when the `+0x443` flag is set.
+///
+/// # Original (untabled)
+/// - Address: `0x80012120`, extent 36 bytes, ending at `bcctr 20,0` at `0x80012140`.
+/// - Observed: `lbz r0,0x443(r3)`; `cmpi`; `bclr 12,2`; `lwzu r12,0x308(r3)`
+///   slot `0x18` with `r4 = 0x80351CF8`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - literal; the slot argument is a vtable descriptor table.
+pub unsafe fn fn_80012120(this: usize) {
+    if read_u8(this + 0x443) == 0 {
+        return;
+    }
+    let sub = this + 0x308;
+    let vt = read_u32(sub) as usize;
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1CF8);
+}
+
+/// Clears the byte at `+0x443`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012150`, extent 12 bytes, ending at `blr` at `0x80012158`.
+/// - Observed: `li r0,0`; `stb r0,0x443(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store.
+pub unsafe fn fn_80012150(this: usize) {
+    write_u8(this + 0x443, 0);
+}
+
+/// Tail-calls channel `21` on the `+0x8` sub-object.
+///
+/// # Original (untabled)
+/// - Address: `0x80012160`, extent 16 bytes, ending at `b 0x800C92F0` at `0x8001216C`.
+/// - Observed: `li r4,21`; `li r5,0`; `addi r3,r3,8`; `b 0x800C92F0`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80012160(this: usize) {
+    platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 21, 0);
+}
+
+/// Fires the `+0x308` callback when the `+0x444` flag is set.
+///
+/// # Original (untabled)
+/// - Address: `0x800121F0`, extent 36 bytes, ending at `bcctr 20,0` at `0x80012210`.
+/// - Observed: `lbz r0,0x444(r3)`; `cmpi`; `bclr 12,2`; `lwzu r12,0x308(r3)`
+///   slot `0x18` with `r4 = 0x80351D78`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - literal; the slot argument is a vtable descriptor table.
+pub unsafe fn fn_800121f0(this: usize) {
+    if read_u8(this + 0x444) == 0 {
+        return;
+    }
+    let sub = this + 0x308;
+    let vt = read_u32(sub) as usize;
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1D78);
+}
+
+/// Clears the byte at `+0x444`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012220`, extent 12 bytes, ending at `blr` at `0x80012228`.
+/// - Observed: `li r0,0`; `stb r0,0x444(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store.
+pub unsafe fn fn_80012220(this: usize) {
+    write_u8(this + 0x444, 0);
+}
+
+/// Tail-calls channel `22` on the `+0x8` sub-object.
+///
+/// # Original (untabled)
+/// - Address: `0x80012230`, extent 16 bytes, ending at `b 0x800C92F0` at `0x8001223C`.
+/// - Observed: `li r4,22`; `li r5,0`; `addi r3,r3,8`; `b 0x800C92F0`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80012230(this: usize) {
+    platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 22, 0);
+}
+
+/// Clears the byte at `+0x448`.
+///
+/// # Original (untabled)
+/// - Address: `0x800122B0`, extent 12 bytes, ending at `blr` at `0x800122B8`.
+/// - Observed: `li r0,0`; `stb r0,0x448(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store.
+pub unsafe fn fn_800122b0(this: usize) {
+    write_u8(this + 0x448, 0);
+}
+
+/// Drops four state flags, or fires the `+0x344` callback while they are clear.
+///
+/// # Original (untabled)
+/// - Address: `0x800122C0`, extent 80 bytes, ending at `bcctr 20,0` at `0x80012310`.
+/// - Observed: `lbz r0,0x447(r3)` and `+0x43C` with `bc 4,2` into a four-`stb`
+///   clear of `+0x447`/`+0x448`/`+0x43C`/`+0x445`; otherwise `lbz r0,0x446(r3)`
+///   with `bclr 12,2`, then `lwzu r12,0x344(r3)` slot `0x18` with
+///   `r4 = 0x80351DF8`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - literal; the callback argument is a vtable descriptor
+///   table and the flag meanings are inferred.
+pub unsafe fn fn_800122c0(this: usize) {
+    if read_u8(this + 0x447) != 0 || read_u8(this + 0x43C) != 0 {
+        write_u8(this + 0x447, 0);
+        write_u8(this + 0x448, 0);
+        write_u8(this + 0x43C, 0);
+        write_u8(this + 0x445, 0);
+        return;
+    }
+    if read_u8(this + 0x446) == 0 {
+        return;
+    }
+    let sub = this + 0x344;
+    let vt = read_u32(sub) as usize;
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1DF8);
+}
+
+/// Clears the byte at `+0x446`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012320`, extent 12 bytes, ending at `blr` at `0x80012328`.
+/// - Observed: `li r0,0`; `stb r0,0x446(r3)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store.
+pub unsafe fn fn_80012320(this: usize) {
+    write_u8(this + 0x446, 0);
+}
+
+/// Tail-calls channel `3` on the `+0x8` sub-object.
+///
+/// # Original (untabled)
+/// - Address: `0x80012460`, extent 12 bytes, ending at `b 0x800C9380` at `0x80012468`.
+/// - Observed: `li r4,3`; `addi r3,r3,8`; `b 0x800C9380`.
+/// # Returns
+/// nothing (tail call).
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80012460(this: usize) {
+    platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 3);
+}
+
+/// Fires the `+0x344` callback when the `+0x447` flag is set.
+///
+/// # Original (untabled)
+/// - Address: `0x80012470`, extent 36 bytes, ending at `bcctr 20,0` at `0x80012490`.
+/// - Observed: `lbz r0,0x447(r3)`; `cmpi`; `bclr 12,2`; `lwzu r12,0x344(r3)`
+///   slot `0x18` with `r4 = 0x80351E78`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// medium - literal; the slot argument is a vtable descriptor table.
+pub unsafe fn fn_80012470(this: usize) {
+    if read_u8(this + 0x447) == 0 {
+        return;
+    }
+    let sub = this + 0x344;
+    let vt = read_u32(sub) as usize;
+    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1E78);
+}
+
+/// Returns the constant `1`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012770`, extent 8 bytes, ending at `blr` at `0x80012774`.
+/// - Observed: `li r3,1`; `blr`.
+/// # Returns
+/// `1`.
+/// # Confidence
+/// high - single literal.
+pub unsafe fn fn_80012770() -> u32 {
+    1
+}
+
+/// Stores zero through the out-pointer.
+///
+/// # Original (untabled)
+/// - Address: `0x800127E0`, extent 12 bytes, ending at `blr` at `0x800127E8`.
+/// - Observed: `li r0,0`; `stw r0,0x0(r4)`; `blr`.
+/// # Returns
+/// nothing.
+/// # Confidence
+/// high - one literal store.
+pub unsafe fn fn_800127e0(out: usize) {
+    write_u32(out, 0);
+}
+
+/// Virtual-slot trampoline: dispatches slot `+0x28` of `[this+8]` with `[this+4]`.
+///
+/// # Original (untabled)
+/// - Address: `0x800127F0`, extent 28 bytes, ending at `bcctr 20,0` at `0x80012808`.
+/// - Observed: `mr r4,r3`; `lwz r3,0x8(r3)`; `lwz r4,0x4(r4)`; `lwz r12,0x0(r3)`;
+///   `lwz r12,0x28(r12)`; `bcctr 20,0`.
+/// # Returns
+/// the slot's `r3`.
+/// # Confidence
+/// high - literal trampoline.
+pub unsafe fn fn_800127f0(this: usize) -> u32 {
+    let arg = read_u32(this + 4);
+    let obj = read_u32(this + 8) as usize;
+    let vt = read_u32(obj) as usize;
+    platform::call2(read_u32(vt + 0x28) as usize, obj as u32, arg)
+}
+
+/// Virtual-slot trampoline: dispatches slot `+0x2C` of `[this+8]` with `[this+4]`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012810`, extent 28 bytes, ending at `bcctr 20,0` at `0x80012828`.
+/// - Observed: `mr r4,r3`; `lwz r3,0x8(r3)`; `lwz r4,0x4(r4)`; `lwz r12,0x0(r3)`;
+///   `lwz r12,0x2C(r12)`; `bcctr 20,0`.
+/// # Returns
+/// the slot's `r3`.
+/// # Confidence
+/// high - literal trampoline.
+pub unsafe fn fn_80012810(this: usize) -> u32 {
+    let arg = read_u32(this + 4);
+    let obj = read_u32(this + 8) as usize;
+    let vt = read_u32(obj) as usize;
+    platform::call2(read_u32(vt + 0x2C) as usize, obj as u32, arg)
+}
+
+/// Virtual-slot trampoline: dispatches slot `+0x30` of `[this+8]` with `[this+4]`.
+///
+/// # Original (untabled)
+/// - Address: `0x80012830`, extent 28 bytes, ending at `bcctr 20,0` at `0x80012848`.
+/// - Observed: `mr r4,r3`; `lwz r3,0x8(r3)`; `lwz r4,0x4(r4)`; `lwz r12,0x0(r3)`;
+///   `lwz r12,0x30(r12)`; `bcctr 20,0`.
+/// # Returns
+/// the slot's `r3`.
+/// # Confidence
+/// high - literal trampoline.
+pub unsafe fn fn_80012830(this: usize) -> u32 {
+    let arg = read_u32(this + 4);
+    let obj = read_u32(this + 8) as usize;
+    let vt = read_u32(obj) as usize;
+    platform::call2(read_u32(vt + 0x30) as usize, obj as u32, arg)
 }

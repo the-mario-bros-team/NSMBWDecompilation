@@ -38,7 +38,7 @@
 //! `0x80102DB0` and `0x80103B40` were never translated, so they are not
 //! promoted; they remain future targets in the coverage doc.
 
-use crate::platform::{self, read_u32};
+use crate::platform::{self, read_u32, read_u8, read_u16, read_f32, write_u8, write_u16, write_u32, write_f32, call0, call1, call2, call3, call4, call5, call6};
 use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
 
 // ---------------------------------------------------------------------------
@@ -5574,4 +5574,3854 @@ pub unsafe fn fn_8011e720(ap_this: u32, ap_other: u32) {
 pub unsafe fn fn_80105f30(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
     let narrowed = (param_3 as u16 as i16 as i32) as u32;
     platform::call4(0x8019_A1F0, this as u32, id, narrowed, param_4)
+}
+
+/// `li r3,0; blr` constant-return leaf.
+///
+/// # Original (untabled)
+/// - Address: `0x80105a0c`, extent 8 bytes, ending at `0x80105a10`; no `functions.tsv` row.
+/// - Observed: `li r3,0` / `blr`.
+///
+/// # Returns
+/// `0` in `r3`.
+///
+/// # Confidence
+/// high - both instructions literal.
+pub unsafe fn fn_80105a0c() -> u32 { 0 }
+
+/// `li r3,47; blr` constant-return leaf.
+///
+/// # Original (untabled)
+/// - Address: `0x801009f0`, extent 8 bytes, ending at `0x801009f4`; no `functions.tsv` row.
+/// - Observed: `li r3,47` / `blr`.
+///
+/// # Returns
+/// `47` in `r3`.
+///
+/// # Confidence
+/// high - both instructions literal.
+pub unsafe fn fn_801009f0() -> u32 { 47 }
+
+/// Tail branch to `0x80105c10` with the incoming registers unchanged.
+///
+/// # Original (untabled)
+/// - Address: `0x80105918`, extent 4 bytes, ending at `0x80105918`; no `functions.tsv` row.
+/// - Observed: `b 0x80105c10`.
+///
+/// # Arguments
+/// - `this`: forwarded in `r3` as received.
+///
+/// # Returns
+/// Whatever the target returns.
+///
+/// # Safety
+/// The target must accept the caller's argument registers.
+///
+/// # Confidence
+/// high - single literal branch.
+pub unsafe fn fn_80105918(this: usize) -> u32 {
+    crate::platform::call1(0x8010_5c10, this as u32)
+}
+
+/// `li r3,26; blr` constant-return leaf.
+///
+/// # Original (untabled)
+/// - Address: `0x80100c6c`, extent 8 bytes, ending at `0x80100c70`; no `functions.tsv` row.
+/// - Observed: `li r3,26` / `blr`.
+///
+/// # Returns
+/// `26` in `r3`.
+///
+/// # Confidence
+/// high - both instructions literal.
+pub unsafe fn fn_80100c6c() -> u32 { 26 }
+
+/// `li r3,16; blr` constant-return leaf.
+///
+/// # Original (untabled)
+/// - Address: `0x80100bf8`, extent 8 bytes, ending at `0x80100bfc`; no `functions.tsv` row.
+/// - Observed: `li r3,16` / `blr`.
+///
+/// # Returns
+/// `16` in `r3`.
+///
+/// # Confidence
+/// high - both instructions literal.
+pub unsafe fn fn_80100bf8() -> u32 { 16 }
+
+/// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010b220`, extent 16 bytes, ending at `0x8010b22c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x10`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_8010b220(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x18` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010b290`, extent 16 bytes, ending at `0x8010b29c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x18(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x18`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_8010b290(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0xc` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010b790`, extent 16 bytes, ending at `0x8010b79c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0xc(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0xc`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_8010b790(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0xc) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010d660`, extent 16 bytes, ending at `0x8010d66c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x10(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x10`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_8010d660(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0x28` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010d8a0`, extent 16 bytes, ending at `0x8010d8ac`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0x28(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0x28`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_8010d8a0(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Tail-dispatches vtable entry `+0xc` of the member at `this+0x18`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010e740`, extent 16 bytes, ending at `0x8010e74c`; no `functions.tsv` row.
+/// - Observed: `lwzu r12,0x18(r3)` / `lwz r12,0xc(r12)` /
+///   `mtspr ctr,r12` / `bcctr`; receiver becomes `this+0x18`.
+///
+/// # Arguments
+/// - `this`: outer object.
+///
+/// # Returns
+/// The callee's `r3`.
+///
+/// # Safety
+/// `this+0x18` must hold a readable vtable with `+0xc`.
+///
+/// # Confidence
+/// high - the four instructions are literal.
+pub unsafe fn fn_8010e740(this: usize) -> u32 {
+    let member = this + 0x18;
+    let vt = crate::platform::read_u32(member) as usize;
+    let f = crate::platform::read_u32(vt + 0xc) as usize;
+    crate::platform::call1(f, member as u32)
+}
+
+/// Returns the constant `4`.
+///
+/// # Original (untabled)
+/// - Address: `0x80100998`, extent `0x80100998..0x801009A0` (8 bytes), ending at
+///   the `bclr 20,0` at `0x8010099C`; the preceding word is the `blr` at
+///   `0x80100994`.
+/// - Observed: `li r3,4`; `blr`.
+///
+/// # Returns
+/// `4`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_80100998() -> u32 {
+    4
+}
+
+/// Returns the constant `8`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009A0`, extent `0x801009A0..0x801009A8` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009A4`; the preceding word is the `blr` at
+///   `0x8010099C`.
+/// - Observed: `li r3,8`; `blr`.
+///
+/// # Returns
+/// `8`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009a0() -> u32 {
+    8
+}
+
+/// Returns the constant `9`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009A8`, extent `0x801009A8..0x801009B0` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009AC`; the preceding word is the `blr` at
+///   `0x801009A4`.
+/// - Observed: `li r3,9`; `blr`.
+///
+/// # Returns
+/// `9`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009a8() -> u32 {
+    9
+}
+
+/// Returns the constant `6`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009B0`, extent `0x801009B0..0x801009B8` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009B4`; the preceding word is the `blr` at
+///   `0x801009AC`.
+/// - Observed: `li r3,6`; `blr`.
+///
+/// # Returns
+/// `6`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009b0() -> u32 {
+    6
+}
+
+/// Returns the constant `7`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009B8`, extent `0x801009B8..0x801009C0` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009BC`; the preceding word is the `blr` at
+///   `0x801009B4`.
+/// - Observed: `li r3,7`; `blr`.
+///
+/// # Returns
+/// `7`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009b8() -> u32 {
+    7
+}
+
+/// Returns the constant `2`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009C0`, extent `0x801009C0..0x801009C8` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009C4`; the preceding word is the `blr` at
+///   `0x801009BC`.
+/// - Observed: `li r3,2`; `blr`.
+///
+/// # Returns
+/// `2`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009c0() -> u32 {
+    2
+}
+
+/// Returns the constant `2`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009C8`, extent `0x801009C8..0x801009D0` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009CC`; the preceding word is the `blr` at
+///   `0x801009C4`.
+/// - Observed: `li r3,2`; `blr`.
+///
+/// # Returns
+/// `2`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009c8() -> u32 {
+    2
+}
+
+/// Returns the constant `5`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009D0`, extent `0x801009D0..0x801009D8` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009D4`; the preceding word is the `blr` at
+///   `0x801009CC`.
+/// - Observed: `li r3,5`; `blr`.
+///
+/// # Returns
+/// `5`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009d0() -> u32 {
+    5
+}
+
+/// Returns the constant `10`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009D8`, extent `0x801009D8..0x801009E0` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009DC`; the preceding word is the `blr` at
+///   `0x801009D4`.
+/// - Observed: `li r3,10`; `blr`.
+///
+/// # Returns
+/// `10`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009d8() -> u32 {
+    10
+}
+
+/// Returns the constant `2`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009E0`, extent `0x801009E0..0x801009E8` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009E4`; the preceding word is the `blr` at
+///   `0x801009DC`.
+/// - Observed: `li r3,2`; `blr`.
+///
+/// # Returns
+/// `2`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009e0() -> u32 {
+    2
+}
+
+/// Returns the constant `8`.
+///
+/// # Original (untabled)
+/// - Address: `0x801009E8`, extent `0x801009E8..0x801009F0` (8 bytes), ending at
+///   the `bclr 20,0` at `0x801009EC`; the preceding word is the `blr` at
+///   `0x801009E4`.
+/// - Observed: `li r3,8`; `blr`.
+///
+/// # Returns
+/// `8`.
+///
+/// # Confidence
+/// high - one immediate load.
+pub unsafe fn fn_801009e8() -> u32 {
+    8
+}
+
+/// # Original (untabled)
+/// - `0x80100C00..0x80100C14` (20 bytes), previous word `blr`.
+/// - observed: `cmpwi r4,2; li r3,121; beqlr; li r3,18; blr`.
+/// - note: first leaf of the getter run.
+/// # Returns
+/// `121` when `r4 == 2`, else `18`.
+/// # Confidence
+/// high - literal compare and immediates.
+pub unsafe fn fn_80100c00(_this: u32, selector: u32) -> u32 {
+    if selector == 2 { 121 } else { 18 }
+}
+
+/// # Original (untabled)
+/// - `0x80100C14..0x80100C1C` (8 bytes), previous word `blr`.
+/// - observed: `li r3,19; blr`.
+/// # Returns
+/// `19` (`0x13`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c14() -> u32 {
+    19
+}
+
+/// # Original (untabled)
+/// - `0x80100C1C..0x80100C24` (8 bytes), previous word `blr`.
+/// - observed: `li r3,20; blr`.
+/// # Returns
+/// `20` (`0x14`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c1c() -> u32 {
+    20
+}
+
+/// # Original (untabled)
+/// - `0x80100C24..0x80100C2C` (8 bytes), previous word `blr`.
+/// - observed: `li r3,21; blr`.
+/// # Returns
+/// `21` (`0x15`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c24() -> u32 {
+    21
+}
+
+/// # Original (untabled)
+/// - `0x80100C2C..0x80100C40` (20 bytes), previous word `blr`.
+/// - observed: `cmpwi r4,2; li r3,121; beqlr; li r3,18; blr`.
+/// # Returns
+/// `121` when `r4 == 2`, else `18`.
+/// # Confidence
+/// high - literal compare and immediates.
+pub unsafe fn fn_80100c2c(_this: u32, selector: u32) -> u32 {
+    if selector == 2 { 121 } else { 18 }
+}
+
+/// # Original (untabled)
+/// - `0x80100C40..0x80100C54` (20 bytes), previous word `blr`.
+/// - observed: `cmpwi r4,2; li r3,121; beqlr; li r3,21; blr`.
+/// # Returns
+/// `121` when `r4 == 2`, else `21`.
+/// # Confidence
+/// high - literal compare and immediates.
+pub unsafe fn fn_80100c40(_this: u32, selector: u32) -> u32 {
+    if selector == 2 { 121 } else { 21 }
+}
+
+/// # Original (untabled)
+/// - `0x80100C54..0x80100C5C` (8 bytes), previous word `blr`.
+/// - observed: `li r3,18; blr`.
+/// # Returns
+/// `18` (`0x12`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c54() -> u32 {
+    18
+}
+
+/// # Original (untabled)
+/// - `0x80100C5C..0x80100C64` (8 bytes), previous word `blr`.
+/// - observed: `li r3,23; blr`.
+/// # Returns
+/// `23` (`0x17`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c5c() -> u32 {
+    23
+}
+
+/// # Original (untabled)
+/// - `0x80100C64..0x80100C6C` (8 bytes), previous word `blr`.
+/// - observed: `li r3,22; blr`.
+/// # Returns
+/// `22` (`0x16`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c64() -> u32 {
+    22
+}
+
+/// # Original (untabled)
+/// - `0x80100C74..0x80100C7C` (8 bytes), previous word `blr`.
+/// - observed: `li r3,27; blr`.
+/// # Returns
+/// `27` (`0x1B`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c74() -> u32 {
+    27
+}
+
+/// # Original (untabled)
+/// - `0x80100C7C..0x80100C84` (8 bytes), previous word `blr`.
+/// - observed: `li r3,25; blr`.
+/// # Returns
+/// `25` (`0x19`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c7c() -> u32 {
+    25
+}
+
+/// # Original (untabled)
+/// - `0x80100C84..0x80100C8C` (8 bytes), previous word `blr`.
+/// - observed: `li r3,9; blr`.
+/// # Returns
+/// `9` (`0x9`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c84() -> u32 {
+    9
+}
+
+/// # Original (untabled)
+/// - `0x80100C8C..0x80100C94` (8 bytes), previous word `blr`.
+/// - observed: `li r3,17; blr`.
+/// # Returns
+/// `17` (`0x11`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c8c() -> u32 {
+    17
+}
+
+/// # Original (untabled)
+/// - `0x80100C94..0x80100C9C` (8 bytes), previous word `blr`.
+/// - observed: `li r3,121; blr`.
+/// - note: followed by a zero word at `0x80100C9C`.
+/// # Returns
+/// `121` (`0x79`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80100c94() -> u32 {
+    121
+}
+
+/// # Original (untabled)
+/// - `0x801035B0..0x801035B8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,56; blr`.
+/// # Returns
+/// `r5 + 0x38`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035b0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x38)
+}
+
+/// # Original (untabled)
+/// - `0x801035B8..0x801035C0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,80; blr`.
+/// # Returns
+/// `r5 + 0x50`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035b8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x50)
+}
+
+/// # Original (untabled)
+/// - `0x801035C0..0x801035C8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,96; blr`.
+/// # Returns
+/// `r5 + 0x60`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035c0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x60)
+}
+
+/// # Original (untabled)
+/// - `0x801035C8..0x801035D0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,116; blr`.
+/// # Returns
+/// `r5 + 0x74`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035c8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x74)
+}
+
+/// # Original (untabled)
+/// - `0x801035D0..0x801035D8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,80; blr`.
+/// # Returns
+/// `r5 + 0x50`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035d0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x50)
+}
+
+/// # Original (untabled)
+/// - `0x801035D8..0x801035E0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,80; blr`.
+/// # Returns
+/// `r5 + 0x50`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035d8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x50)
+}
+
+/// # Original (untabled)
+/// - `0x801035E0..0x801035E8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,80; blr`.
+/// # Returns
+/// `r5 + 0x50`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035e0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x50)
+}
+
+/// # Original (untabled)
+/// - `0x801035E8..0x801035F0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,136; blr`.
+/// # Returns
+/// `r5 + 0x88`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035e8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x88)
+}
+
+/// # Original (untabled)
+/// - `0x801035F0..0x801035F8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,152; blr`.
+/// # Returns
+/// `r5 + 0x98`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035f0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x98)
+}
+
+/// # Original (untabled)
+/// - `0x801035F8..0x80103600` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,168; blr`.
+/// # Returns
+/// `r5 + 0xA8`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801035f8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0xa8)
+}
+
+/// # Original (untabled)
+/// - `0x80103600..0x80103608` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,180; blr`.
+/// # Returns
+/// `r5 + 0xB4`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103600(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0xb4)
+}
+
+/// # Original (untabled)
+/// - `0x80103608..0x80103610` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,36; blr`.
+/// # Returns
+/// `r5 + 0x24`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103608(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x24)
+}
+
+/// # Original (untabled)
+/// - `0x80103610..0x80103618` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,200; blr`.
+/// # Returns
+/// `r5 + 0xC8`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103610(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0xc8)
+}
+
+/// # Original (untabled)
+/// - `0x80103618..0x80103620` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,216; blr`.
+/// # Returns
+/// `r5 + 0xD8`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103618(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0xd8)
+}
+
+/// # Original (untabled)
+/// - `0x80103620..0x80103628` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,240; blr`.
+/// # Returns
+/// `r5 + 0xF0`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103620(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0xf0)
+}
+
+/// # Original (untabled)
+/// - `0x80103628..0x80103630` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,256; blr`.
+/// # Returns
+/// `r5 + 0x100`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103628(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x100)
+}
+
+/// # Original (untabled)
+/// - `0x80103630..0x80103638` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,272; blr`.
+/// # Returns
+/// `r5 + 0x110`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103630(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x110)
+}
+
+/// # Original (untabled)
+/// - `0x80103638..0x80103640` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,296; blr`.
+/// # Returns
+/// `r5 + 0x128`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103638(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x128)
+}
+
+/// # Original (untabled)
+/// - `0x80103640..0x80103648` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,312; blr`.
+/// # Returns
+/// `r5 + 0x138`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103640(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x138)
+}
+
+/// # Original (untabled)
+/// - `0x80103648..0x80103650` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,332; blr`.
+/// # Returns
+/// `r5 + 0x14C`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103648(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x14c)
+}
+
+/// # Original (untabled)
+/// - `0x80103650..0x80103658` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,352; blr`.
+/// # Returns
+/// `r5 + 0x160`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103650(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x160)
+}
+
+/// # Original (untabled)
+/// - `0x80103658..0x80103660` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,368; blr`.
+/// # Returns
+/// `r5 + 0x170`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103658(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x170)
+}
+
+/// # Original (untabled)
+/// - `0x80103660..0x80103668` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,36; blr`.
+/// # Returns
+/// `r5 + 0x24`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103660(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x24)
+}
+
+/// # Original (untabled)
+/// - `0x80103668..0x80103670` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,36; blr`.
+/// # Returns
+/// `r5 + 0x24`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103668(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x24)
+}
+
+/// # Original (untabled)
+/// - `0x80103670..0x80103678` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,396; blr`.
+/// # Returns
+/// `r5 + 0x18C`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103670(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x18c)
+}
+
+/// # Original (untabled)
+/// - `0x80103678..0x80103680` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,416; blr`.
+/// # Returns
+/// `r5 + 0x1A0`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103678(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x1a0)
+}
+
+/// # Original (untabled)
+/// - `0x80103680..0x80103688` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,432; blr`.
+/// # Returns
+/// `r5 + 0x1B0`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103680(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x1b0)
+}
+
+/// # Original (untabled)
+/// - `0x80103688..0x80103690` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,448; blr`.
+/// # Returns
+/// `r5 + 0x1C0`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103688(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x1c0)
+}
+
+/// # Original (untabled)
+/// - `0x80103690..0x80103698` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,464; blr`.
+/// # Returns
+/// `r5 + 0x1D0`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103690(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x1d0)
+}
+
+/// # Original (untabled)
+/// - `0x80103698..0x801036A0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,480; blr`.
+/// # Returns
+/// `r5 + 0x1E0`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_80103698(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x1e0)
+}
+
+/// # Original (untabled)
+/// - `0x801036A0..0x801036A8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,500; blr`.
+/// # Returns
+/// `r5 + 0x1F4`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036a0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x1f4)
+}
+
+/// # Original (untabled)
+/// - `0x801036A8..0x801036B0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,520; blr`.
+/// # Returns
+/// `r5 + 0x208`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036a8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x208)
+}
+
+/// # Original (untabled)
+/// - `0x801036B0..0x801036B8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,540; blr`.
+/// # Returns
+/// `r5 + 0x21C`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036b0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x21c)
+}
+
+/// # Original (untabled)
+/// - `0x801036B8..0x801036C0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,560; blr`.
+/// # Returns
+/// `r5 + 0x230`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036b8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x230)
+}
+
+/// # Original (untabled)
+/// - `0x801036C0..0x801036C8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,580; blr`.
+/// # Returns
+/// `r5 + 0x244`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036c0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x244)
+}
+
+/// # Original (untabled)
+/// - `0x801036C8..0x801036D0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,600; blr`.
+/// # Returns
+/// `r5 + 0x258`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036c8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x258)
+}
+
+/// # Original (untabled)
+/// - `0x801036D0..0x801036D8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,616; blr`.
+/// # Returns
+/// `r5 + 0x268`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036d0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x268)
+}
+
+/// # Original (untabled)
+/// - `0x801036D8..0x801036E0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,636; blr`.
+/// # Returns
+/// `r5 + 0x27C`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036d8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x27c)
+}
+
+/// # Original (untabled)
+/// - `0x801036E0..0x801036E8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,656; blr`.
+/// # Returns
+/// `r5 + 0x290`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036e0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x290)
+}
+
+/// # Original (untabled)
+/// - `0x801036E8..0x801036F0` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,676; blr`.
+/// # Returns
+/// `r5 + 0x2A4`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036e8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x2a4)
+}
+
+/// # Original (untabled)
+/// - `0x801036F0..0x801036F8` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,696; blr`.
+/// # Returns
+/// `r5 + 0x2B8`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036f0(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x2b8)
+}
+
+/// # Original (untabled)
+/// - `0x801036F8..0x80103700` (8 bytes), previous word `blr`.
+/// - observed: `addi r3,r5,716; blr`.
+/// # Returns
+/// `r5 + 0x2CC`.
+/// # Confidence
+/// high - the addend is the whole body.
+pub unsafe fn fn_801036f8(_this: u32, _param: u32, base: usize) -> usize {
+    base.wrapping_add(0x2cc)
+}
+
+/// # Original (untabled)
+/// - `0x80104FB0..0x80104FB8` (8 bytes), previous word `0x00000000`.
+/// - observed: `extsh r5,r5; b 0x8019A310`.
+/// # Returns
+/// whatever 0x8019A310 returns.
+/// # Confidence
+/// high - one extend and one branch; only `r3`..`r5` are forwarded because
+/// the callee is not reconstructed.
+pub unsafe fn fn_80104fb0(a: u32, b: u32, c: u32) -> u32 {
+    crate::platform::call3(0x8019_A310, a, b, c as i16 as u32)
+}
+
+/// # Original (untabled)
+/// - `0x80104FC0..0x80104FC4` (4 bytes), previous word `0x00000000`.
+/// - observed: `b 0x8019A0A0`.
+/// # Returns
+/// whatever 0x8019A0A0 returns.
+/// # Confidence
+/// high - branch only; only `r3`..`r5` are forwarded because the callee
+/// is not reconstructed.
+pub unsafe fn fn_80104fc0(a: u32, b: u32, c: u32) -> u32 {
+    crate::platform::call3(0x8019_A0A0, a, b, c)
+}
+
+/// # Original (untabled)
+/// - `0x801051B0..0x801051B4` (4 bytes), previous word `blr`.
+/// - observed: `b 0x80199FB0`.
+/// # Returns
+/// whatever 0x80199FB0 returns.
+/// # Confidence
+/// high - branch only; only `r3`..`r5` are forwarded because the callee
+/// is not reconstructed.
+pub unsafe fn fn_801051b0(a: u32, b: u32, c: u32) -> u32 {
+    crate::platform::call3(0x8019_9FB0, a, b, c)
+}
+
+/// # Original (untabled)
+/// - `0x801056E8..0x801056F0` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1567; blr`.
+/// # Returns
+/// `1567` (`0x61F`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801056e8() -> u32 {
+    1567
+}
+
+/// # Original (untabled)
+/// - `0x801056F0..0x801056F8` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1568; blr`.
+/// # Returns
+/// `1568` (`0x620`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801056f0() -> u32 {
+    1568
+}
+
+/// # Original (untabled)
+/// - `0x801056F8..0x80105700` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1590; blr`.
+/// # Returns
+/// `1590` (`0x636`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801056f8() -> u32 {
+    1590
+}
+
+/// # Original (untabled)
+/// - `0x80105700..0x80105708` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1593; blr`.
+/// # Returns
+/// `1593` (`0x639`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105700() -> u32 {
+    1593
+}
+
+/// # Original (untabled)
+/// - `0x80105708..0x80105710` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1602; blr`.
+/// # Returns
+/// `1602` (`0x642`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105708() -> u32 {
+    1602
+}
+
+/// # Original (untabled)
+/// - `0x80105710..0x80105718` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1604; blr`.
+/// # Returns
+/// `1604` (`0x644`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105710() -> u32 {
+    1604
+}
+
+/// # Original (untabled)
+/// - `0x80105718..0x80105720` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1569; blr`.
+/// # Returns
+/// `1569` (`0x621`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105718() -> u32 {
+    1569
+}
+
+/// # Original (untabled)
+/// - `0x80105720..0x80105728` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1572; blr`.
+/// # Returns
+/// `1572` (`0x624`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105720() -> u32 {
+    1572
+}
+
+/// # Original (untabled)
+/// - `0x80105728..0x80105730` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1570; blr`.
+/// # Returns
+/// `1570` (`0x622`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105728() -> u32 {
+    1570
+}
+
+/// # Original (untabled)
+/// - `0x80105730..0x80105738` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1571; blr`.
+/// # Returns
+/// `1571` (`0x623`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105730() -> u32 {
+    1571
+}
+
+/// # Original (untabled)
+/// - `0x80105738..0x80105740` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1647; blr`.
+/// # Returns
+/// `1647` (`0x66F`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105738() -> u32 {
+    1647
+}
+
+/// # Original (untabled)
+/// - `0x80105740..0x80105748` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1591; blr`.
+/// # Returns
+/// `1591` (`0x637`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105740() -> u32 {
+    1591
+}
+
+/// # Original (untabled)
+/// - `0x80105748..0x80105750` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1540; blr`.
+/// # Returns
+/// `1540` (`0x604`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105748() -> u32 {
+    1540
+}
+
+/// # Original (untabled)
+/// - `0x80105750..0x80105758` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1542; blr`.
+/// # Returns
+/// `1542` (`0x606`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105750() -> u32 {
+    1542
+}
+
+/// # Original (untabled)
+/// - `0x80105758..0x80105760` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1546; blr`.
+/// # Returns
+/// `1546` (`0x60A`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105758() -> u32 {
+    1546
+}
+
+/// # Original (untabled)
+/// - `0x80105760..0x80105768` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1546; blr`.
+/// - note: same value as the leaf before it.
+/// # Returns
+/// `1546` (`0x60A`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105760() -> u32 {
+    1546
+}
+
+/// # Original (untabled)
+/// - `0x80105768..0x80105770` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1548; blr`.
+/// # Returns
+/// `1548` (`0x60C`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105768() -> u32 {
+    1548
+}
+
+/// # Original (untabled)
+/// - `0x80105770..0x80105778` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1550; blr`.
+/// # Returns
+/// `1550` (`0x60E`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105770() -> u32 {
+    1550
+}
+
+/// # Original (untabled)
+/// - `0x80105778..0x80105780` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1552; blr`.
+/// # Returns
+/// `1552` (`0x610`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105778() -> u32 {
+    1552
+}
+
+/// # Original (untabled)
+/// - `0x80105780..0x80105788` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1558; blr`.
+/// # Returns
+/// `1558` (`0x616`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105780() -> u32 {
+    1558
+}
+
+/// # Original (untabled)
+/// - `0x80105788..0x80105790` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1562; blr`.
+/// # Returns
+/// `1562` (`0x61A`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105788() -> u32 {
+    1562
+}
+
+/// # Original (untabled)
+/// - `0x80105790..0x80105798` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1564; blr`.
+/// # Returns
+/// `1564` (`0x61C`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105790() -> u32 {
+    1564
+}
+
+/// # Original (untabled)
+/// - `0x80105798..0x801057A0` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1544; blr`.
+/// # Returns
+/// `1544` (`0x608`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_80105798() -> u32 {
+    1544
+}
+
+/// # Original (untabled)
+/// - `0x801057A0..0x801057A8` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1556; blr`.
+/// # Returns
+/// `1556` (`0x614`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057a0() -> u32 {
+    1556
+}
+
+/// # Original (untabled)
+/// - `0x801057A8..0x801057B0` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1536; blr`.
+/// # Returns
+/// `1536` (`0x600`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057a8() -> u32 {
+    1536
+}
+
+/// # Original (untabled)
+/// - `0x801057B0..0x801057B8` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1539; blr`.
+/// # Returns
+/// `1539` (`0x603`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057b0() -> u32 {
+    1539
+}
+
+/// # Original (untabled)
+/// - `0x801057B8..0x801057C0` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1574; blr`.
+/// # Returns
+/// `1574` (`0x626`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057b8() -> u32 {
+    1574
+}
+
+/// # Original (untabled)
+/// - `0x801057C0..0x801057C8` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1575; blr`.
+/// # Returns
+/// `1575` (`0x627`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057c0() -> u32 {
+    1575
+}
+
+/// # Original (untabled)
+/// - `0x801057C8..0x801057D0` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1576; blr`.
+/// # Returns
+/// `1576` (`0x628`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057c8() -> u32 {
+    1576
+}
+
+/// # Original (untabled)
+/// - `0x801057D0..0x801057D8` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1592; blr`.
+/// # Returns
+/// `1592` (`0x638`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057d0() -> u32 {
+    1592
+}
+
+/// # Original (untabled)
+/// - `0x801057D8..0x801057E0` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1573; blr`.
+/// # Returns
+/// `1573` (`0x625`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057d8() -> u32 {
+    1573
+}
+
+/// # Original (untabled)
+/// - `0x801057E0..0x801057E8` (8 bytes), previous word `blr`.
+/// - observed: `li r3,1594; blr`.
+/// - note: the leaf after it (`0x801057E8`, returns 1595) is outside this set.
+/// # Returns
+/// `1594` (`0x63A`).
+/// # Confidence
+/// high - the immediate is the whole body.
+pub unsafe fn fn_801057e0() -> u32 {
+    1594
+}
+
+/// Leaf constant answer: returns `1595`.
+///
+/// # Original (untabled)
+/// - Address: `0x801057E8`, extent 8 bytes (`li r3,1595` + `blr`); no frame, no padding.
+/// - Observed: `3860063b li r3,1595`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1595`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801057e8() -> i32 {
+    1595
+}
+
+/// Leaf constant answer: returns `1577`.
+///
+/// # Original (untabled)
+/// - Address: `0x801057F0`, extent 8 bytes (`li r3,1577` + `blr`); no frame, no padding.
+/// - Observed: `38600629 li r3,1577`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1577`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801057f0() -> i32 {
+    1577
+}
+
+/// Leaf constant answer: returns `1578`.
+///
+/// # Original (untabled)
+/// - Address: `0x801057F8`, extent 8 bytes (`li r3,1578` + `blr`); no frame, no padding.
+/// - Observed: `3860062a li r3,1578`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1578`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801057f8() -> i32 {
+    1578
+}
+
+/// Leaf constant answer: returns `1579`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105800`, extent 8 bytes (`li r3,1579` + `blr`); no frame, no padding.
+/// - Observed: `3860062b li r3,1579`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1579`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105800() -> i32 {
+    1579
+}
+
+/// Leaf constant answer: returns `1618`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105808`, extent 8 bytes (`li r3,1618` + `blr`); no frame, no padding.
+/// - Observed: `38600652 li r3,1618`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1618`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105808() -> i32 {
+    1618
+}
+
+/// Leaf constant answer: returns `1619`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105810`, extent 8 bytes (`li r3,1619` + `blr`); no frame, no padding.
+/// - Observed: `38600653 li r3,1619`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1619`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105810() -> i32 {
+    1619
+}
+
+/// Leaf constant answer: returns `1620`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105818`, extent 8 bytes (`li r3,1620` + `blr`); no frame, no padding.
+/// - Observed: `38600654 li r3,1620`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1620`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105818() -> i32 {
+    1620
+}
+
+/// Leaf constant answer: returns `1623`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105820`, extent 8 bytes (`li r3,1623` + `blr`); no frame, no padding.
+/// - Observed: `38600657 li r3,1623`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1623`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105820() -> i32 {
+    1623
+}
+
+/// Leaf constant answer: returns `1580`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105828`, extent 8 bytes (`li r3,1580` + `blr`); no frame, no padding.
+/// - Observed: `3860062c li r3,1580`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1580`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105828() -> i32 {
+    1580
+}
+
+/// Leaf constant answer: returns `1581`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105830`, extent 8 bytes (`li r3,1581` + `blr`); no frame, no padding.
+/// - Observed: `3860062d li r3,1581`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1581`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105830() -> i32 {
+    1581
+}
+
+/// Leaf constant answer: returns `1582`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105838`, extent 8 bytes (`li r3,1582` + `blr`); no frame, no padding.
+/// - Observed: `3860062e li r3,1582`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1582`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105838() -> i32 {
+    1582
+}
+
+/// Leaf constant answer: returns `1583`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105840`, extent 8 bytes (`li r3,1583` + `blr`); no frame, no padding.
+/// - Observed: `3860062f li r3,1583`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1583`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105840() -> i32 {
+    1583
+}
+
+/// Leaf constant answer: returns `1584`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105848`, extent 8 bytes (`li r3,1584` + `blr`); no frame, no padding.
+/// - Observed: `38600630 li r3,1584`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1584`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105848() -> i32 {
+    1584
+}
+
+/// Leaf constant answer: returns `1585`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105850`, extent 8 bytes (`li r3,1585` + `blr`); no frame, no padding.
+/// - Observed: `38600631 li r3,1585`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1585`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105850() -> i32 {
+    1585
+}
+
+/// Leaf constant answer: returns `1586`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105858`, extent 8 bytes (`li r3,1586` + `blr`); no frame, no padding.
+/// - Observed: `38600632 li r3,1586`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1586`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105858() -> i32 {
+    1586
+}
+
+/// Leaf constant answer: returns `1086`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105860`, extent 8 bytes (`li r3,1086` + `blr`); no frame, no padding.
+/// - Observed: `3860043e li r3,1086`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1086`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105860() -> i32 {
+    1086
+}
+
+/// Leaf constant answer: returns `1633`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105868`, extent 8 bytes (`li r3,1633` + `blr`); no frame, no padding.
+/// - Observed: `38600661 li r3,1633`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1633`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105868() -> i32 {
+    1633
+}
+
+/// Leaf constant answer: returns `1088`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105870`, extent 8 bytes (`li r3,1088` + `blr`); no frame, no padding.
+/// - Observed: `38600440 li r3,1088`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1088`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105870() -> i32 {
+    1088
+}
+
+/// Leaf constant answer: returns `1265`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105878`, extent 8 bytes (`li r3,1265` + `blr`); no frame, no padding.
+/// - Observed: `386004f1 li r3,1265`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1265`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105878() -> i32 {
+    1265
+}
+
+/// Leaf constant answer: returns `1637`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105880`, extent 8 bytes (`li r3,1637` + `blr`); no frame, no padding.
+/// - Observed: `38600665 li r3,1637`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1637`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105880() -> i32 {
+    1637
+}
+
+/// Leaf constant answer: returns `1638`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105888`, extent 8 bytes (`li r3,1638` + `blr`); no frame, no padding.
+/// - Observed: `38600666 li r3,1638`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1638`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105888() -> i32 {
+    1638
+}
+
+/// Leaf constant answer: returns `1635`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105890`, extent 8 bytes (`li r3,1635` + `blr`); no frame, no padding.
+/// - Observed: `38600663 li r3,1635`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1635`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105890() -> i32 {
+    1635
+}
+
+/// Leaf constant answer: returns `1266`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105898`, extent 8 bytes (`li r3,1266` + `blr`); no frame, no padding.
+/// - Observed: `386004f2 li r3,1266`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1266`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105898() -> i32 {
+    1266
+}
+
+/// Leaf constant answer: returns `1636`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058A0`, extent 8 bytes (`li r3,1636` + `blr`); no frame, no padding.
+/// - Observed: `38600664 li r3,1636`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1636`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058a0() -> i32 {
+    1636
+}
+
+/// Leaf constant answer: returns `1267`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058A8`, extent 8 bytes (`li r3,1267` + `blr`); no frame, no padding.
+/// - Observed: `386004f3 li r3,1267`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1267`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058a8() -> i32 {
+    1267
+}
+
+/// Leaf constant answer: returns `1629`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058B0`, extent 8 bytes (`li r3,1629` + `blr`); no frame, no padding.
+/// - Observed: `3860065d li r3,1629`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1629`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058b0() -> i32 {
+    1629
+}
+
+/// Leaf constant answer: returns `1630`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058B8`, extent 8 bytes (`li r3,1630` + `blr`); no frame, no padding.
+/// - Observed: `3860065e li r3,1630`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1630`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058b8() -> i32 {
+    1630
+}
+
+/// Leaf constant answer: returns `1627`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058C0`, extent 8 bytes (`li r3,1627` + `blr`); no frame, no padding.
+/// - Observed: `3860065b li r3,1627`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1627`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058c0() -> i32 {
+    1627
+}
+
+/// Leaf constant answer: returns `1628`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058C8`, extent 8 bytes (`li r3,1628` + `blr`); no frame, no padding.
+/// - Observed: `3860065c li r3,1628`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1628`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058c8() -> i32 {
+    1628
+}
+
+/// Leaf constant answer: returns `1588`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058D0`, extent 8 bytes (`li r3,1588` + `blr`); no frame, no padding.
+/// - Observed: `38600634 li r3,1588`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1588`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058d0() -> i32 {
+    1588
+}
+
+/// Leaf constant answer: returns `1537`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058D8`, extent 8 bytes (`li r3,1537` + `blr`); no frame, no padding.
+/// - Observed: `38600601 li r3,1537`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1537`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058d8() -> i32 {
+    1537
+}
+
+/// Leaf constant answer: returns `1538`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058E0`, extent 8 bytes (`li r3,1538` + `blr`); no frame, no padding.
+/// - Observed: `38600602 li r3,1538`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1538`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058e0() -> i32 {
+    1538
+}
+
+/// Leaf constant answer: returns `1587`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058E8`, extent 8 bytes (`li r3,1587` + `blr`); no frame, no padding.
+/// - Observed: `38600633 li r3,1587`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1587`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058e8() -> i32 {
+    1587
+}
+
+/// Leaf constant answer: returns `1588`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058F0`, extent 8 bytes (`li r3,1588` + `blr`); no frame, no padding.
+/// - Observed: `38600634 li r3,1588`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1588`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058f0() -> i32 {
+    1588
+}
+
+/// Leaf constant answer: returns `1589`.
+///
+/// # Original (untabled)
+/// - Address: `0x801058F8`, extent 8 bytes (`li r3,1589` + `blr`); no frame, no padding.
+/// - Observed: `38600635 li r3,1589`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1589`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801058f8() -> i32 {
+    1589
+}
+
+/// Leaf constant answer: returns `1624`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105900`, extent 8 bytes (`li r3,1624` + `blr`); no frame, no padding.
+/// - Observed: `38600658 li r3,1624`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1624`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105900() -> i32 {
+    1624
+}
+
+/// Leaf constant answer: returns `1625`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105908`, extent 8 bytes (`li r3,1625` + `blr`); no frame, no padding.
+/// - Observed: `38600659 li r3,1625`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1625`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105908() -> i32 {
+    1625
+}
+
+/// Leaf constant answer: returns `1626`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105910`, extent 8 bytes (`li r3,1626` + `blr`); no frame, no padding.
+/// - Observed: `3860065a li r3,1626`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1626`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105910() -> i32 {
+    1626
+}
+
+/// Leaf constant answer: returns `1606`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105924`, extent 8 bytes (`li r3,1606` + `blr`); no frame, no padding.
+/// - Observed: `38600646 li r3,1606`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1606`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105924() -> i32 {
+    1606
+}
+
+/// Leaf constant answer: returns `1607`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010592C`, extent 8 bytes (`li r3,1607` + `blr`); no frame, no padding.
+/// - Observed: `38600647 li r3,1607`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1607`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_8010592c() -> i32 {
+    1607
+}
+
+/// Leaf constant answer: returns `1608`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105934`, extent 8 bytes (`li r3,1608` + `blr`); no frame, no padding.
+/// - Observed: `38600648 li r3,1608`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1608`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105934() -> i32 {
+    1608
+}
+
+/// Leaf constant answer: returns `1609`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010593C`, extent 8 bytes (`li r3,1609` + `blr`); no frame, no padding.
+/// - Observed: `38600649 li r3,1609`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1609`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_8010593c() -> i32 {
+    1609
+}
+
+/// Leaf constant answer: returns `1610`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105944`, extent 8 bytes (`li r3,1610` + `blr`); no frame, no padding.
+/// - Observed: `3860064a li r3,1610`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1610`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105944() -> i32 {
+    1610
+}
+
+/// Leaf constant answer: returns `1611`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010594C`, extent 8 bytes (`li r3,1611` + `blr`); no frame, no padding.
+/// - Observed: `3860064b li r3,1611`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1611`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_8010594c() -> i32 {
+    1611
+}
+
+/// Leaf constant answer: returns `1612`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105954`, extent 8 bytes (`li r3,1612` + `blr`); no frame, no padding.
+/// - Observed: `3860064c li r3,1612`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1612`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105954() -> i32 {
+    1612
+}
+
+/// Leaf constant answer: returns `1613`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010595C`, extent 8 bytes (`li r3,1613` + `blr`); no frame, no padding.
+/// - Observed: `3860064d li r3,1613`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1613`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_8010595c() -> i32 {
+    1613
+}
+
+/// Leaf constant answer: returns `1614`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105964`, extent 8 bytes (`li r3,1614` + `blr`); no frame, no padding.
+/// - Observed: `3860064e li r3,1614`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1614`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105964() -> i32 {
+    1614
+}
+
+/// Leaf constant answer: returns `1622`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010596C`, extent 8 bytes (`li r3,1622` + `blr`); no frame, no padding.
+/// - Observed: `38600656 li r3,1622`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1622`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_8010596c() -> i32 {
+    1622
+}
+
+/// Leaf constant answer: returns `1639`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105974`, extent 8 bytes (`li r3,1639` + `blr`); no frame, no padding.
+/// - Observed: `38600667 li r3,1639`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1639`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105974() -> i32 {
+    1639
+}
+
+/// Leaf constant answer: returns `1640`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010597C`, extent 8 bytes (`li r3,1640` + `blr`); no frame, no padding.
+/// - Observed: `38600668 li r3,1640`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1640`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_8010597c() -> i32 {
+    1640
+}
+
+/// Leaf constant answer: returns `1275`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105984`, extent 8 bytes (`li r3,1275` + `blr`); no frame, no padding.
+/// - Observed: `386004fb li r3,1275`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1275`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105984() -> i32 {
+    1275
+}
+
+/// Leaf constant answer: returns `1603`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010598C`, extent 8 bytes (`li r3,1603` + `blr`); no frame, no padding.
+/// - Observed: `38600643 li r3,1603`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1603`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_8010598c() -> i32 {
+    1603
+}
+
+/// Leaf constant answer: returns `1598`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105994`, extent 8 bytes (`li r3,1598` + `blr`); no frame, no padding.
+/// - Observed: `3860063e li r3,1598`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1598`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105994() -> i32 {
+    1598
+}
+
+/// Leaf constant answer: returns `1599`.
+///
+/// # Original (untabled)
+/// - Address: `0x8010599C`, extent 8 bytes (`li r3,1599` + `blr`); no frame, no padding.
+/// - Observed: `3860063f li r3,1599`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1599`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_8010599c() -> i32 {
+    1599
+}
+
+/// Leaf constant answer: returns `1600`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059A4`, extent 8 bytes (`li r3,1600` + `blr`); no frame, no padding.
+/// - Observed: `38600640 li r3,1600`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1600`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059a4() -> i32 {
+    1600
+}
+
+/// Leaf constant answer: returns `1601`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059AC`, extent 8 bytes (`li r3,1601` + `blr`); no frame, no padding.
+/// - Observed: `38600641 li r3,1601`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1601`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059ac() -> i32 {
+    1601
+}
+
+/// Leaf constant answer: returns `1615`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059B4`, extent 8 bytes (`li r3,1615` + `blr`); no frame, no padding.
+/// - Observed: `3860064f li r3,1615`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1615`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059b4() -> i32 {
+    1615
+}
+
+/// Leaf constant answer: returns `1616`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059BC`, extent 8 bytes (`li r3,1616` + `blr`); no frame, no padding.
+/// - Observed: `38600650 li r3,1616`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1616`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059bc() -> i32 {
+    1616
+}
+
+/// Leaf constant answer: returns `1617`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059C4`, extent 8 bytes (`li r3,1617` + `blr`); no frame, no padding.
+/// - Observed: `38600651 li r3,1617`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1617`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059c4() -> i32 {
+    1617
+}
+
+/// Leaf constant answer: returns `1621`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059CC`, extent 8 bytes (`li r3,1621` + `blr`); no frame, no padding.
+/// - Observed: `38600655 li r3,1621`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1621`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059cc() -> i32 {
+    1621
+}
+
+/// Leaf constant answer: returns `1596`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059D4`, extent 8 bytes (`li r3,1596` + `blr`); no frame, no padding.
+/// - Observed: `3860063c li r3,1596`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1596`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059d4() -> i32 {
+    1596
+}
+
+/// Leaf constant answer: returns `1597`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059DC`, extent 8 bytes (`li r3,1597` + `blr`); no frame, no padding.
+/// - Observed: `3860063d li r3,1597`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1597`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059dc() -> i32 {
+    1597
+}
+
+/// Leaf constant answer: returns `1087`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059E4`, extent 8 bytes (`li r3,1087` + `blr`); no frame, no padding.
+/// - Observed: `3860043f li r3,1087`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1087`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059e4() -> i32 {
+    1087
+}
+
+/// Leaf constant answer: returns `1899`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059EC`, extent 8 bytes (`li r3,1899` + `blr`); no frame, no padding.
+/// - Observed: `3860076b li r3,1899`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1899`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059ec() -> i32 {
+    1899
+}
+
+/// Leaf constant answer: returns `1921`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059F4`, extent 8 bytes (`li r3,1921` + `blr`); no frame, no padding.
+/// - Observed: `38600781 li r3,1921`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1921`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059f4() -> i32 {
+    1921
+}
+
+/// Leaf constant answer: returns `1920`.
+///
+/// # Original (untabled)
+/// - Address: `0x801059FC`, extent 8 bytes (`li r3,1920` + `blr`); no frame, no padding.
+/// - Observed: `38600780 li r3,1920`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1920`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_801059fc() -> i32 {
+    1920
+}
+
+/// Leaf constant answer: returns `1922`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105A04`, extent 8 bytes (`li r3,1922` + `blr`); no frame, no padding.
+/// - Observed: `38600782 li r3,1922`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1922`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105a04() -> i32 {
+    1922
+}
+
+/// Leaf constant answer: returns `11`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105AD8`, extent 8 bytes (`li r3,11` + `blr`); no frame, no padding.
+/// - Observed: `3860000b li r3,11`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `11`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105ad8() -> i32 {
+    11
+}
+
+/// Leaf constant answer: returns `12`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105AE0`, extent 8 bytes (`li r3,12` + `blr`); no frame, no padding.
+/// - Observed: `3860000c li r3,12`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `12`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105ae0() -> i32 {
+    12
+}
+
+/// Leaf constant answer: returns `13`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105AE8`, extent 8 bytes (`li r3,13` + `blr`); no frame, no padding.
+/// - Observed: `3860000d li r3,13`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `13`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105ae8() -> i32 {
+    13
+}
+
+/// Leaf constant answer: returns `5`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105AF0`, extent 8 bytes (`li r3,5` + `blr`); no frame, no padding.
+/// - Observed: `38600005 li r3,5`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `5`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105af0() -> i32 {
+    5
+}
+
+/// Leaf constant answer: returns `6`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105AF8`, extent 8 bytes (`li r3,6` + `blr`); no frame, no padding.
+/// - Observed: `38600006 li r3,6`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `6`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105af8() -> i32 {
+    6
+}
+
+/// Leaf constant answer: returns `7`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105B00`, extent 8 bytes (`li r3,7` + `blr`); no frame, no padding.
+/// - Observed: `38600007 li r3,7`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `7`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105b00() -> i32 {
+    7
+}
+
+/// Leaf constant answer: returns `25`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105B08`, extent 8 bytes (`li r3,25` + `blr`); no frame, no padding.
+/// - Observed: `38600019 li r3,25`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `25`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105b08() -> i32 {
+    25
+}
+
+/// Leaf constant answer: returns `4`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105B10`, extent 8 bytes (`li r3,4` + `blr`); no frame, no padding.
+/// - Observed: `38600004 li r3,4`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `4`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105b10() -> i32 {
+    4
+}
+
+/// Leaf constant answer: returns `10`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105B18`, extent 8 bytes (`li r3,10` + `blr`); no frame, no padding.
+/// - Observed: `3860000a li r3,10`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `10`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105b18() -> i32 {
+    10
+}
+
+/// Leaf constant answer: returns `8`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105B20`, extent 8 bytes (`li r3,8` + `blr`); no frame, no padding.
+/// - Observed: `38600008 li r3,8`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `8`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105b20() -> i32 {
+    8
+}
+
+/// Leaf constant answer: returns `14`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105B28`, extent 8 bytes (`li r3,14` + `blr`); no frame, no padding.
+/// - Observed: `3860000e li r3,14`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `14`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105b28() -> i32 {
+    14
+}
+
+/// Leaf constant answer: returns `64`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105B30`, extent 8 bytes (`li r3,64` + `blr`); no frame, no padding.
+/// - Observed: `38600040 li r3,64`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `64`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105b30() -> i32 {
+    64
+}
+
+/// Leaf constant answer: returns `1130`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105C70`, extent 8 bytes (`li r3,1130` + `blr`); no frame, no padding.
+/// - Observed: `3860046a li r3,1130`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1130`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105c70() -> i32 {
+    1130
+}
+
+/// Leaf constant answer: returns `1150`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105C78`, extent 8 bytes (`li r3,1150` + `blr`); no frame, no padding.
+/// - Observed: `3860047e li r3,1150`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1150`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105c78() -> i32 {
+    1150
+}
+
+/// Leaf constant answer: returns `1168`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105C80`, extent 8 bytes (`li r3,1168` + `blr`); no frame, no padding.
+/// - Observed: `38600490 li r3,1168`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1168`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105c80() -> i32 {
+    1168
+}
+
+/// Leaf constant answer: returns `1196`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105C88`, extent 8 bytes (`li r3,1196` + `blr`); no frame, no padding.
+/// - Observed: `386004ac li r3,1196`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1196`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105c88() -> i32 {
+    1196
+}
+
+/// Leaf constant answer: returns `1215`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105C90`, extent 8 bytes (`li r3,1215` + `blr`); no frame, no padding.
+/// - Observed: `386004bf li r3,1215`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1215`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105c90() -> i32 {
+    1215
+}
+
+/// Leaf constant answer: returns `1236`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105C98`, extent 8 bytes (`li r3,1236` + `blr`); no frame, no padding.
+/// - Observed: `386004d4 li r3,1236`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1236`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105c98() -> i32 {
+    1236
+}
+
+/// Leaf constant answer: returns `1248`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105CA0`, extent 8 bytes (`li r3,1248` + `blr`); no frame, no padding.
+/// - Observed: `386004e0 li r3,1248`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1248`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105ca0() -> i32 {
+    1248
+}
+
+/// Leaf constant answer: returns `1131`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105CD4`, extent 8 bytes (`li r3,1131` + `blr`); no frame, no padding.
+/// - Observed: `3860046b li r3,1131`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1131`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105cd4() -> i32 {
+    1131
+}
+
+/// Leaf constant answer: returns `1151`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105CDC`, extent 8 bytes (`li r3,1151` + `blr`); no frame, no padding.
+/// - Observed: `3860047f li r3,1151`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1151`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105cdc() -> i32 {
+    1151
+}
+
+/// Leaf constant answer: returns `1169`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105CE4`, extent 8 bytes (`li r3,1169` + `blr`); no frame, no padding.
+/// - Observed: `38600491 li r3,1169`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1169`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105ce4() -> i32 {
+    1169
+}
+
+/// Leaf constant answer: returns `1197`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105CEC`, extent 8 bytes (`li r3,1197` + `blr`); no frame, no padding.
+/// - Observed: `386004ad li r3,1197`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1197`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105cec() -> i32 {
+    1197
+}
+
+/// Leaf constant answer: returns `1216`.
+///
+/// # Original (untabled)
+/// - Address: `0x80105CF4`, extent 8 bytes (`li r3,1216` + `blr`); no frame, no padding.
+/// - Observed: `386004c0 li r3,1216`; `4e800020 bclr 20,0`.
+/// # Returns
+/// `1216`.
+/// # Confidence
+/// high - immediate and return are literal.
+pub unsafe fn fn_80105cf4() -> i32 {
+    1216
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105CFC..0x80105D04` (8 bytes): `li r3,1237`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1237`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105cfc() -> u32 {
+    1237
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105D04..0x80105D0C` (8 bytes): `li r3,1249`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1249`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105d04() -> u32 {
+    1249
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105D38..0x80105D40` (8 bytes): `li r3,1132`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1132`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105d38() -> u32 {
+    1132
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105D40..0x80105D48` (8 bytes): `li r3,1152`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1152`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105d40() -> u32 {
+    1152
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105D48..0x80105D50` (8 bytes): `li r3,1170`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1170`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105d48() -> u32 {
+    1170
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105D50..0x80105D58` (8 bytes): `li r3,1198`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1198`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105d50() -> u32 {
+    1198
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105D58..0x80105D60` (8 bytes): `li r3,1217`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1217`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105d58() -> u32 {
+    1217
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105D60..0x80105D68` (8 bytes): `li r3,1238`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1238`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105d60() -> u32 {
+    1238
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x80105D68..0x80105D70` (8 bytes): `li r3,1250`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1250`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80105d68() -> u32 {
+    1250
+}
+
+/// Field getter.
+///
+/// # Original (untabled)
+/// - `0x801072B0..0x801072B8` (8 bytes): `lfs f1,0x8(r3)`; `blr`.
+/// - Observed: one single-precision load, returned in `f1`.
+///
+/// # Returns
+/// `*(f32*)(this + 0x8)`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_801072b0(this: usize) -> f32 {
+    read_f32(this + 0x8)
+}
+
+/// Field getter.
+///
+/// # Original (untabled)
+/// - `0x801072C0..0x801072C8` (8 bytes): `lfs f1,0x4(r3)`; `blr`.
+/// - Observed: one single-precision load, returned in `f1`.
+///
+/// # Returns
+/// `*(f32*)(this + 0x4)`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_801072c0(this: usize) -> f32 {
+    read_f32(this + 0x4)
+}
+
+/// Field getter.
+///
+/// # Original (untabled)
+/// - `0x80108370..0x80108378` (8 bytes): `lwz r3,0x4(r3)`; `blr`.
+/// - Observed: one word load, returned in `r3`.
+///
+/// # Returns
+/// `*(u32*)(this + 0x4)`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80108370(this: usize) -> u32 {
+    read_u32(this + 0x4)
+}
+
+/// Pick a mode from three flag bytes and tail-branch to the mode setter.
+///
+/// # Original (untabled)
+/// - `0x80108730..0x80108768` (0x38 bytes): checks `+0x1B`, `+0x1C`, `+0x1A`
+///   in that order; forwards `mode` 4 or 3 to `0x80108670`, or re-enters
+///   `0x80108470`, or `beqlr`s when all three are clear.
+/// - Observed: `lbz/cmpi/bc` x3, `li r4,4` / `li r4,3`, two tail `b`s and a
+///   final tail `b 0x80108470`; no frame.
+///
+/// # Returns
+/// Nothing (all callees are void).
+///
+/// # Confidence
+/// high - branch ladder and both targets literal.
+pub unsafe fn fn_80108730(this: usize) {
+    if read_u8(this + 0x1B) != 0 {
+        call2(0x8010_8670, this as u32, 4);
+    } else if read_u8(this + 0x1C) != 0 {
+        call2(0x8010_8670, this as u32, 3);
+    } else if read_u8(this + 0x1A) != 0 {
+        call1(0x8010_8470, this as u32);
+    }
+}
+
+/// Reset trampoline: loads the `0x8032220C` descriptor into `r4` and tail-calls
+/// the empty hook `0x801084D0`.
+///
+/// # Original (untabled)
+/// - `0x80108A00..0x80108A0C` (0xC bytes): `lis r4,0x8032`; `addi r4,r4,0x220C`;
+///   `b 0x801084D0`.
+/// - Observed: the target is a 4-byte `blr`, so the descriptor is not consumed
+///   in this image; `r3` is forwarded untouched.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all three words literal.
+pub unsafe fn fn_80108a00(this: u32) {
+    call2(0x8010_84D0, this, 0x8032_220C);
+}
+
+/// Constant-return thunk.
+///
+/// # Original (untabled)
+/// - `0x8010B240..0x8010B248` (8 bytes): `li r3,1`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_8010b240() -> u32 {
+    1
+}
+
+/// Conditional virtual publish.
+///
+/// # Original (untabled)
+/// - `0x8010B260..0x8010B288` (0x28 bytes): loads `*(r13-0x59EC)`, tests bit 3
+///   of `+0x10`, `beqlr`s when clear; otherwise `lwzu r12,0x74(r3)` and
+///   tail-calls slot `+0x18` with `(this+0x74, 0x80374D10)`.
+/// - Observed: `rlwinm. r0,r0,0,28,28` + `bclr 12,2` is `beqlr`; the following
+///   `bcctr` is the tail call and ends the extent.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - gate mask, both constants and both terminators literal.
+pub unsafe fn fn_8010b260(this: usize) {
+    let flags = read_u32(read_u32(crate::engine::globals::SDA_BASE - 0x59EC) as usize + 0x10);
+    if flags & 0x8 == 0 {
+        return;
+    }
+    let object = this + 0x74;
+    let slot = read_u32(read_u32(object) as usize + 0x18) as usize;
+    call2(slot, object as u32, 0x8037_4D10);
+}
+
+/// Empty leaf.
+///
+/// # Original (untabled)
+/// - `0x8010B2A0..0x8010B2A4` (4 bytes): a single `bclr 20,0` (`blr`).
+/// - Observed: the preceding word is a tail `bcctr` (end of the `0x8010B290`
+///   thunk), not an interior; three zero words follow.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - the body is one word and the neighbours are a terminator and zeros.
+pub unsafe fn fn_8010b2a0() {}
+
+/// Virtual tail call.
+///
+/// # Original (untabled)
+/// - `0x8010B4E0..0x8010B4F8` (0x18 bytes): `lwzu r12,0x74(r3)`; `r4 =
+///   0x80374E10`; `lwz r12,0x18(r12)`; `mtspr ctr`; `bcctr`.
+/// - Observed: `r3` is advanced to `this+0x74` before the call.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both constants and the slot offset literal.
+pub unsafe fn fn_8010b4e0(this: usize) {
+    let object = this + 0x74;
+    let slot = read_u32(read_u32(object) as usize + 0x18) as usize;
+    call2(slot, object as u32, 0x8037_4E10);
+}
+
+/// Global-handle forwarder.
+///
+/// # Original (untabled)
+/// - `0x8010B500..0x8010B508` (8 bytes): `lwz r3,(r13-0x56D0)`;
+///   `b 0x800CEB80`.
+/// - Observed: one global load then a tail branch; `r4`+ are forwarded from the
+///   caller.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_8010b500() {
+    call1(0x800C_EB80, read_u32(crate::engine::globals::SDA_BASE - 0x56D0));
+}
+
+/// Field clear.
+///
+/// # Original (untabled)
+/// - `0x8010B510..0x8010B51C` (0xC bytes): `li r0,0`; `stw r0,0xB4(r3)`; `blr`.
+/// - Observed: one word store.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all three words literal.
+pub unsafe fn fn_8010b510(this: usize) {
+    write_u32(this + 0xB4, 0);
+}
+
+/// Timer tick.
+///
+/// # Original (untabled)
+/// - `0x8010B520..0x8010B54C` (0x2C bytes): increments `+0xB4`; `cmpi 30` +
+///   `bclr 12,0` (`bltlr`) returns below 30; otherwise tail-calls slot `+0x18`
+///   on `this+0x74` with `0x80374E10`.
+/// - Observed: `lwzu r12,0x74(r3)` advances `r3` before the `bcctr`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - counter, limit and tail target literal.
+pub unsafe fn fn_8010b520(this: usize) {
+    let count = read_u32(this + 0xB4).wrapping_add(1);
+    write_u32(this + 0xB4, count);
+    if count < 30 {
+        return;
+    }
+    let object = this + 0x74;
+    let slot = read_u32(read_u32(object) as usize + 0x18) as usize;
+    call2(slot, object as u32, 0x8037_4E10);
+}
+
+/// Sub-object flag set.
+///
+/// # Original (untabled)
+/// - `0x8010B560..0x8010B570` (0x10 bytes): `lwz r3,0xB0(r3)`; `li r0,1`;
+///   `stb r0,0x376(r3)`; `blr`.
+/// - Observed: no frame, one load and one byte store.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all four words literal.
+pub unsafe fn fn_8010b560(this: usize) {
+    let object = read_u32(this + 0xB0) as usize;
+    write_u8(object + 0x376, 1);
+}
+
+/// Virtual tail call.
+///
+/// # Original (untabled)
+/// - `0x8010B730..0x8010B74C` (0x1C bytes): `mr r4,r3`; `lwz r3,0x8(r3)`;
+///   `lwz r4,0x4(r4)`; load slot `+0x28` from `*r3`; `bcctr`.
+/// - Observed: forwards the two child words as the call arguments.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all loads and the slot literal.
+pub unsafe fn fn_8010b730(this: usize) {
+    let object = read_u32(this + 0x8) as usize;
+    let arg = read_u32(this + 0x4);
+    call2(read_u32(read_u32(object) as usize + 0x28) as usize, object as u32, arg);
+}
+
+/// Virtual tail call.
+///
+/// # Original (untabled)
+/// - `0x8010B750..0x8010B76C` (0x1C bytes): same shape as `0x8010B730` but slot
+///   `+0x2C`.
+/// - Observed: `bcctr` last word.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all loads and the slot literal.
+pub unsafe fn fn_8010b750(this: usize) {
+    let object = read_u32(this + 0x8) as usize;
+    let arg = read_u32(this + 0x4);
+    call2(read_u32(read_u32(object) as usize + 0x2C) as usize, object as u32, arg);
+}
+
+/// Virtual tail call.
+///
+/// # Original (untabled)
+/// - `0x8010B770..0x8010B78C` (0x1C bytes): same shape as `0x8010B730` but slot
+///   `+0x30`.
+/// - Observed: `bcctr` last word.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all loads and the slot literal.
+pub unsafe fn fn_8010b770(this: usize) {
+    let object = read_u32(this + 0x8) as usize;
+    let arg = read_u32(this + 0x4);
+    call2(read_u32(read_u32(object) as usize + 0x30) as usize, object as u32, arg);
+}
+
+/// Out-parameter clear.
+///
+/// # Original (untabled)
+/// - `0x8010E6D0..0x8010E6DC` (0xC bytes): `li r0,0`; `stw r0,0(r4)`; `blr`.
+/// - Observed: `r3` is unread.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_8010e6d0(_this: usize, target: usize) {
+    write_u32(target, 0);
+}
+
+/// Virtual tail call (duplicate of `0x8010B730`).
+///
+/// # Original (untabled)
+/// - `0x8010E6E0..0x8010E6FC` (0x1C bytes): `mr r4,r3`; `lwz r3,0x8(r3)`;
+///   `lwz r4,0x4(r4)`; slot `+0x28`; `bcctr`.
+/// - Observed: forwards `(this[8], this[4])`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all loads and the slot literal.
+pub unsafe fn fn_8010e6e0(this: usize) {
+    let object = read_u32(this + 0x8) as usize;
+    let arg = read_u32(this + 0x4);
+    call2(read_u32(read_u32(object) as usize + 0x28) as usize, object as u32, arg);
+}
+
+/// Virtual tail call.
+///
+/// # Original (untabled)
+/// - `0x8010E700..0x8010E71C` (0x1C bytes): slot `+0x2C` of `*(this[8])`,
+///   arguments `(this[8], this[4])`.
+/// - Observed: `bcctr` last word.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all loads and the slot literal.
+pub unsafe fn fn_8010e700(this: usize) {
+    let object = read_u32(this + 0x8) as usize;
+    let arg = read_u32(this + 0x4);
+    call2(read_u32(read_u32(object) as usize + 0x2C) as usize, object as u32, arg);
+}
+
+/// Virtual tail call.
+///
+/// # Original (untabled)
+/// - `0x8010E720..0x8010E73C` (0x1C bytes): slot `+0x30` of `*(this[8])`,
+///   arguments `(this[8], this[4])`.
+/// - Observed: `bcctr` last word.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all loads and the slot literal.
+pub unsafe fn fn_8010e720(this: usize) {
+    let object = read_u32(this + 0x8) as usize;
+    let arg = read_u32(this + 0x4);
+    call2(read_u32(read_u32(object) as usize + 0x30) as usize, object as u32, arg);
+}
+
+/// Gated field tick.
+///
+/// # Original (untabled)
+/// - `0x80113AB0..0x80113AC8` (0x18 bytes): `lwz r0,0x7EC(r3)`; `cmpi 0`;
+///   `bclr 4,2` (`bnelr`) returns when non-zero; else `lwz r3,0x810(r3)`;
+///   `li r4,20`; `b 0x800B3600`.
+/// - Observed: `bcctr`-free leaf; `r3` is replaced by the `+0x810` object.
+///
+/// # Returns
+/// Nothing (tail call result dropped).
+///
+/// # Confidence
+/// high - gate, constant and tail target literal.
+pub unsafe fn fn_80113ab0(this: usize) {
+    if read_u32(this + 0x7EC) != 0 {
+        return;
+    }
+    call2(0x800B_3600, read_u32(this + 0x810), 20);
+}
+
+/// State reset.
+///
+/// # Original (untabled)
+/// - `0x80113C80..0x80113CAC` (0x2C bytes): zeroes `+0x500`, sets `+0x502=50`,
+///   negates `*(r13-0x6400)` into `+0x7CC`, zeroes `+0x820`, sets `+0x81E=1`.
+/// - Observed: 11 words, one `fneg`, one `blr`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - constants and offsets literal; the negated word is `-0.0`-style state.
+pub unsafe fn fn_80113c80(this: usize) {
+    write_u16(this + 0x500, 0);
+    write_u16(this + 0x502, 50);
+    let value = -read_f32(0x8042_9280);
+    write_u8(this + 0x820, 0);
+    write_f32(this + 0x7CC, value);
+    write_u8(this + 0x81E, 1);
+}
+
+/// Field init.
+///
+/// # Original (untabled)
+/// - `0x80114000..0x80114014` (0x14 bytes): `+0x7E0=30`, `+0x804=0`, `blr`.
+/// - Observed: two word stores.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all five words literal.
+pub unsafe fn fn_80114000(this: usize) {
+    write_u32(this + 0x7E0, 30);
+    write_u32(this + 0x804, 0);
+}
+
+/// Position init.
+///
+/// # Original (untabled)
+/// - `0x80114020..0x80114044` (0x24 bytes): loads `+0x890`, `+0x894` and
+///   `*(r2-0x5D10)`, zeroes `+0x881`, stores the three floats at
+///   `+0xE8..+0xF0`.
+/// - Observed: three `lfs`, one `stb`, three `stfs`, `blr`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - offsets and the r2 constant literal.
+pub unsafe fn fn_80114020(this: usize) {
+    let x = read_f32(this + 0x890);
+    let y = read_f32(this + 0x894);
+    let z = read_f32(0x8042_D370);
+    write_u8(this + 0x881, 0);
+    write_f32(this + 0xE8, x);
+    write_f32(this + 0xEC, y);
+    write_f32(this + 0xF0, z);
+}
+
+/// Forwarder.
+///
+/// # Original (untabled)
+/// - `0x80115230..0x80115234` (4 bytes): `b 0x801151E0`.
+/// - Observed: single unconditional tail branch; the target reads no argument.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - one word literal.
+pub unsafe fn fn_80115230() {
+    call0(0x8011_51E0);
+}
+
+/// Destructor forwarder.
+///
+/// # Original (untabled)
+/// - `0x801152F0..0x801152F4` (4 bytes): `b 0x80162510`.
+/// - Observed: `r3` is forwarded untouched.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - one word literal.
+pub unsafe fn fn_801152f0(this: u32) {
+    call1(0x8016_2510, this);
+}
+
+/// Destructor forwarder (sibling of `0x801152F0`).
+///
+/// # Original (untabled)
+/// - `0x80115430..0x80115434` (4 bytes): `b 0x80162510`.
+/// - Observed: `r3` is forwarded untouched.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - one word literal.
+pub unsafe fn fn_80115430(this: u32) {
+    call1(0x8016_2510, this);
+}
+
+/// Sub-object forwarder.
+///
+/// # Original (untabled)
+/// - `0x8011F5A0..0x8011F5A8` (8 bytes): `addi r3,r3,0x148`; `b 0x8008C330`.
+/// - Observed: adjusts the receiver, then tail-calls.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_8011f5a0(this: usize) {
+    call1(0x8008_C330, (this + 0x148) as u32);
+}
+
+/// Snapshot the `+0x590` triple into `+0x59C` and re-enter `0x8011D8C0`.
+///
+/// # Original (untabled)
+/// - `0x8011F5B0..0x8011F5CC` (0x1C bytes): three `lfs` / three `stfs`, then
+///   `b 0x8011D8C0`.
+/// - Observed: same receiver forwarded.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - all offsets and the target literal.
+pub unsafe fn fn_8011f5b0(this: usize) {
+    write_f32(this + 0x59C, read_f32(this + 0x590));
+    write_f32(this + 0x5A0, read_f32(this + 0x594));
+    write_f32(this + 0x5A4, read_f32(this + 0x598));
+    call1(0x8011_D8C0, this as u32);
+}
+
+/// Flag clear.
+///
+/// # Original (untabled)
+/// - `0x8011F6D0..0x8011F6FC` (0x2C bytes): `li r6,-69` (0xFFFFFFBB); three
+///   `lwz`/`and`/`stw` triples on `+0x554`, `+0x564`, `+0x574`.
+/// - Observed: clears bits 2 and 6 only.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - mask and offsets literal.
+pub unsafe fn fn_8011f6d0(this: usize) {
+    let mask = 0xFFFF_FFBB;
+    write_u32(this + 0x554, read_u32(this + 0x554) & mask);
+    write_u32(this + 0x564, read_u32(this + 0x564) & mask);
+    write_u32(this + 0x574, read_u32(this + 0x574) & mask);
+}
+
+/// Flag raise + position seed.
+///
+/// # Original (untabled)
+/// - `0x8011F870..0x8011F8A8` (0x38 bytes): ORs `0x40000000` into `+0x574`,
+///   `0x80000000` into `+0x564`, `0x800` into `+0x530`; stores
+///   `*(r2-0x5B54)` into `+0xE8`, `+0xEC`, `+0xF0`.
+/// - Observed: three `oris`/`ori`, three `stfs`, `blr`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - masks, offsets and the r2 constant literal.
+pub unsafe fn fn_8011f870(this: usize) {
+    let value = read_f32(0x8042_D52C);
+    let flags574 = read_u32(this + 0x574) | 0x4000_0000;
+    let flags564 = read_u32(this + 0x564) | 0x8000_0000;
+    let flags530 = read_u32(this + 0x530) | 0x800;
+    write_f32(this + 0xE8, value);
+    write_f32(this + 0xEC, value);
+    write_f32(this + 0xF0, value);
+    write_u32(this + 0x574, flags574);
+    write_u32(this + 0x564, flags564);
+    write_u32(this + 0x530, flags530);
+}
+
+/// Flag clear.
+///
+/// # Original (untabled)
+/// - `0x8011F8B0..0x8011F8CC` (0x1C bytes): `rlwinm r4,r4,0,2,0` clears
+///   `0x40000000` in `+0x574`; `rlwinm r0,r0,0,1,31` clears `0x80000000` in
+///   `+0x564`.
+/// - Observed: two read/clear/write pairs, `blr`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - masks and offsets literal.
+pub unsafe fn fn_8011f8b0(this: usize) {
+    write_u32(this + 0x574, read_u32(this + 0x574) & 0xBFFF_FFFF);
+    write_u32(this + 0x564, read_u32(this + 0x564) & 0x7FFF_FFFF);
+}
+
+/// Position/velocity init.
+///
+/// # Original (untabled)
+/// - `0x8011FCA0..0x8011FCD8` (0x38 bytes): `f3=*(r2-0x5B50)`, `fabs f4,f3`,
+///   `frsp`, `f3/f0` where `f0=*(r2-0x5AAC)`; stores `f3` at `+0x10C`, `f2`
+///   (`*(r2-0x5AB0)`) at `+0x11C`, `f1` (`*(r2-0x5B54)`) at `+0x5C8`, the
+///   quotient at `+0x5CC`, zero halfword at `+0x104`.
+/// - Observed: 14 words, `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every source address and offset literal.
+pub unsafe fn fn_8011fca0(this: usize) {
+    let f3 = read_f32(0x8042_D530);
+    let f2 = read_f32(0x8042_D5D0);
+    let abs = f3.abs();
+    write_f32(this + 0x10C, f3);
+    let f1 = read_f32(0x8042_D52C);
+    let f0 = read_f32(0x8042_D5D4);
+    write_f32(this + 0x11C, f2);
+    write_u16(this + 0x104, 0);
+    write_f32(this + 0x5C8, f1);
+    write_f32(this + 0x5CC, abs / f0);
+}
+
+/// State reset.
+///
+/// # Original (untabled)
+/// - `0x8011FE90..0x8011FEB8` (0x28 bytes): `+0x5C8=*(r2-0x5AD8)`,
+///   `+0x5CC=+0x10C=*(r2-0x5B54)`, `+0x5D0=0`, `+0x360=1`.
+/// - Observed: 10 words, `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - sources and offsets literal.
+pub unsafe fn fn_8011fe90(this: usize) {
+    let zero = read_f32(0x8042_D52C);
+    let rate = read_f32(0x8042_D5A8);
+    write_f32(this + 0x5C8, rate);
+    write_f32(this + 0x5CC, zero);
+    write_f32(this + 0x10C, zero);
+    write_u16(this + 0x5D0, 0);
+    write_u32(this + 0x360, 1);
+}
+
+/// State reset (sibling of `0x8011FE90`).
+///
+/// # Original (untabled)
+/// - `0x80120080..0x801200A8` (0x28 bytes): identical shape, but `+0x5C8` gets
+///   `*(r2-0x5B5C)` instead of `*(r2-0x5AD8)`.
+/// - Observed: 10 words, `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - sources and offsets literal.
+pub unsafe fn fn_80120080(this: usize) {
+    let zero = read_f32(0x8042_D52C);
+    let rate = read_f32(0x8042_D524);
+    write_f32(this + 0x5C8, rate);
+    write_f32(this + 0x5CC, zero);
+    write_f32(this + 0x10C, zero);
+    write_u16(this + 0x5D0, 0);
+    write_u32(this + 0x360, 1);
+}
+
+/// Flag clear.
+///
+/// # Original (untabled)
+/// - `0x80120300..0x80120310` (0x10 bytes): `rlwinm r0,r0,0,25,23` clears
+///   bit 24 (`0x80`) of `+0x564`.
+/// - Observed: load/mask/store, `blr`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - mask and offset literal.
+pub unsafe fn fn_80120300(this: usize) {
+    write_u32(this + 0x564, read_u32(this + 0x564) & 0xFFFF_FF7F);
+}
+
+/// Table-driven position init.
+///
+/// # Original (untabled)
+/// - `0x801204E0..0x80120510` (0x30 bytes): index `*(this+0x5C0)<<2` into
+///   `0x802F4CF0`; stores the entry at `+0xEC`, `*(r2-0x5B54)` at `+0xE8` and
+///   `+0xF0`, zeroes `+0x104`.
+/// - Observed: 12 words, `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - table base, index shift and offsets literal.
+pub unsafe fn fn_801204e0(this: usize) {
+    let index = read_u32(this + 0x5C0).wrapping_shl(2) as usize;
+    let zero = read_f32(0x8042_D52C);
+    let entry = read_f32(0x802F_4CF0 + index);
+    write_f32(this + 0xE8, zero);
+    write_f32(this + 0xEC, entry);
+    write_f32(this + 0xF0, zero);
+    write_u16(this + 0x104, 0);
+}
+
+/// Field init.
+///
+/// # Original (untabled)
+/// - `0x80120910..0x80120934` (0x24 bytes): `+0x5E4=768`, `+0x5E0=1536`,
+///   `+0x5E2=0`, `+0x360=1`.
+/// - Observed: three `sth`, one `stw`, `blr`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - constants and offsets literal.
+pub unsafe fn fn_80120910(this: usize) {
+    write_u16(this + 0x5E4, 768);
+    write_u16(this + 0x5E0, 1536);
+    write_u16(this + 0x5E2, 0);
+    write_u32(this + 0x360, 1);
+}
+
+/// Flag clear.
+///
+/// # Original (untabled)
+/// - `0x80120B20..0x80120B38` (0x18 bytes): `+0x5DC=0`; `rlwinm r0,r4,0,1,31`
+///   clears `0x80000000` in `+0x554`.
+/// - Observed: six words, `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - mask and offsets literal.
+pub unsafe fn fn_80120b20(this: usize) {
+    let flags = read_u32(this + 0x554);
+    write_u32(this + 0x5DC, 0);
+    write_u32(this + 0x554, flags & 0x7FFF_FFFF);
+}
+
+/// Flag clear.
+///
+/// # Original (untabled)
+/// - `0x80121060..0x80121084` (0x24 bytes): `li r4,-177` (0xFFFFFF4F); ANDs it
+///   into `+0x178`, zeroes `+0x175`, sets byte `+0x38D=0xFF`.
+/// - Observed: nine words, `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - mask, constants and offsets literal.
+pub unsafe fn fn_80121060(this: usize) {
+    let flags = read_u32(this + 0x178) & 0xFFFF_FF4F;
+    write_u8(this + 0x175, 0);
+    write_u32(this + 0x178, flags);
+    write_u8(this + 0x38D, 0xFF);
+}
+
+/// Mode-driven position seed.
+///
+/// # Original (untabled)
+/// - `0x80121700..0x80121754` (0x54 bytes): indexes `0x8042D648` by byte
+///   `+0x348`; sets `+0xE8/+0xEC/+0xF0`, ORs `0x1000` into `+0x530`, zeroes
+///   `+0x498`; if the old `+0xB4` value is greater than `*(r2-0x5A30)` it is
+///   replaced by that constant; finally `+0x114=*(r2-0x5AC0)`.
+/// - Observed: `fcmpo cr0,f1,f0` + `bc 4,1` skips the clamp store; `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - table base, constants, offsets and the branch predicate literal.
+pub unsafe fn fn_80121700(this: usize) {
+    let mode = read_u8(this + 0x348) as usize;
+    let speed = read_f32(this + 0xB4);
+    let limit = read_f32(0x8042_D650);
+    let fall = read_f32(0x8042_D52C);
+    write_u32(this + 0x498, 0);
+    write_u32(this + 0x530, read_u32(this + 0x530) | 0x1000);
+    write_f32(this + 0xE8, read_f32(0x8042_D648 + mode * 4));
+    write_f32(this + 0xEC, fall);
+    write_f32(this + 0xF0, fall);
+    if speed > limit {
+        write_f32(this + 0xB4, limit);
+    }
+    write_f32(this + 0x114, read_f32(0x8042_D5C0));
+}
+
+/// Bulk flag reset.
+///
+/// # Original (untabled)
+/// - `0x80121AC0..0x80121B00` (0x40 bytes): `r5=0xFF64FFFF`; ANDs it into
+///   `+0x564` and `+0x574`, `rlwinm r6,r4,0,14,11` clears `0x000C0000` in
+///   `+0x554`; sets byte `+0x284=0xFF` and word `+0x498=0`.
+/// - Observed: 16 words, `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - masks, constants and offsets literal.
+pub unsafe fn fn_80121ac0(this: usize) {
+    let mask = 0xFF64_FFFF;
+    let flags554 = read_u32(this + 0x554) & 0xFFF3_FFFF;
+    let flags564 = read_u32(this + 0x564) & mask;
+    let flags574 = read_u32(this + 0x574) & mask;
+    write_u32(this + 0x564, flags564);
+    write_u32(this + 0x554, flags554);
+    write_u32(this + 0x574, flags574);
+    write_u8(this + 0x284, 0xFF);
+    write_u32(this + 0x498, 0);
+}
+
+/// Destructor forwarder.
+///
+/// # Original (untabled)
+/// - `0x80121DA0..0x80121DA4` (4 bytes): `b 0x80162510`.
+/// - Observed: `r3` forwarded untouched.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - one word literal.
+pub unsafe fn fn_80121da0(this: u32) {
+    call1(0x8016_2510, this);
+}
+
+/// Virtual tail call (`slot +0xA0`).
+///
+/// # Original (untabled)
+/// - `0x80121FB0..0x80121FDC` (0x2C bytes): loads `*(this+0x10)` and its
+///   `+0xA0` slot; sets `r4=0x803246E8`, `r5=0`, `r6=incoming r4`, `r7=0`,
+///   `r8=this+4`, `r3=this+0x10`, then `bcctr`.
+/// - Observed: six live argument registers.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and constants literal.
+pub unsafe fn fn_80121fb0(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xA0) as usize;
+    call6(slot, object as u32, 0x8032_46E8, 0, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xB0`).
+///
+/// # Original (untabled)
+/// - `0x80121FE0..0x80121FFC` (0x1C bytes): loads `*(this+0x10)` and its
+///   `+0xB0` slot; sets `r5=0`, `r6=this+4`, `r3=this+0x10`; `r4` is forwarded
+///   from the caller; then `bcctr`.
+/// - Observed: four live argument registers.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and slot literal.
+pub unsafe fn fn_80121fe0(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xB0) as usize;
+    call4(slot, object as u32, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xA0`).
+///
+/// # Original (untabled)
+/// - `0x80122000..0x8012202C` (0x2C bytes): as `0x80121FB0` with
+///   `r4=0x803246F8`.
+/// - Observed: six argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and constants literal.
+pub unsafe fn fn_80122000(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xA0) as usize;
+    call6(slot, object as u32, 0x8032_46F8, 0, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xB0`).
+///
+/// # Original (untabled)
+/// - `0x80122030..0x8012204C` (0x1C bytes): same shape as `0x80121FE0`.
+/// - Observed: four argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and slot literal.
+pub unsafe fn fn_80122030(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xB0) as usize;
+    call4(slot, object as u32, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xA0`).
+///
+/// # Original (untabled)
+/// - `0x80122050..0x8012207C` (0x2C bytes): as `0x80121FB0` with
+///   `r4=0x8032470C`.
+/// - Observed: six argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and constants literal.
+pub unsafe fn fn_80122050(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xA0) as usize;
+    call6(slot, object as u32, 0x8032_470C, 0, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xB0`).
+///
+/// # Original (untabled)
+/// - `0x80122080..0x8012209C` (0x1C bytes): same shape as `0x80121FE0`.
+/// - Observed: four argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and slot literal.
+pub unsafe fn fn_80122080(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xB0) as usize;
+    call4(slot, object as u32, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xA0`).
+///
+/// # Original (untabled)
+/// - `0x801220A0..0x801220CC` (0x2C bytes): as `0x80121FB0` with
+///   `r4=0x8032471C`.
+/// - Observed: six argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and constants literal.
+pub unsafe fn fn_801220a0(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xA0) as usize;
+    call6(slot, object as u32, 0x8032_471C, 0, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xB0`).
+///
+/// # Original (untabled)
+/// - `0x801220D0..0x801220EC` (0x1C bytes): same shape as `0x80121FE0`.
+/// - Observed: four argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and slot literal.
+pub unsafe fn fn_801220d0(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xB0) as usize;
+    call4(slot, object as u32, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xA0`).
+///
+/// # Original (untabled)
+/// - `0x801220F0..0x8012211C` (0x2C bytes): as `0x80121FB0` with
+///   `r4=0x8032472C`.
+/// - Observed: six argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and constants literal.
+pub unsafe fn fn_801220f0(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xA0) as usize;
+    call6(slot, object as u32, 0x8032_472C, 0, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xB0`).
+///
+/// # Original (untabled)
+/// - `0x80122120..0x8012213C` (0x1C bytes): same shape as `0x80121FE0`.
+/// - Observed: four argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and slot literal.
+pub unsafe fn fn_80122120(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xB0) as usize;
+    call4(slot, object as u32, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xA0`).
+///
+/// # Original (untabled)
+/// - `0x801221A0..0x801221CC` (0x2C bytes): as `0x80121FB0` with
+///   `r4=0x80324750`.
+/// - Observed: six argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and constants literal.
+pub unsafe fn fn_801221a0(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xA0) as usize;
+    call6(slot, object as u32, 0x8032_4750, 0, value, 0, (this + 4) as u32);
+}
+
+/// Virtual tail call (`slot +0xB0`).
+///
+/// # Original (untabled)
+/// - `0x801221D0..0x801221EC` (0x1C bytes): same shape as `0x80121FE0`.
+/// - Observed: four argument registers, `bcctr` last.
+///
+/// # Returns
+/// Nothing (tail call).
+///
+/// # Confidence
+/// high - registers and slot literal.
+pub unsafe fn fn_801221d0(this: usize, value: u32) {
+    let object = this + 0x10;
+    let slot = read_u32(read_u32(object) as usize + 0xB0) as usize;
+    call4(slot, object as u32, value, 0, (this + 4) as u32);
+}
+
+/// Position/velocity init.
+///
+/// # Original (untabled)
+/// - `0x801240B0..0x801240E8` (0x38 bytes): index `0x8042D6A8` by byte `+0x348`;
+///   stores `+0x114` and `+0x118` from `*(r2-0x59D0)`/`*(r2-0x59CC)` and
+///   `+0xE8..+0xF0` from the indexed entry, `*(r2-0x59C8)`, `*(r2-0x5A10)`.
+/// - Observed: 14 words, `blr` last.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Confidence
+/// high - every source address and offset literal.
+pub unsafe fn fn_801240b0(this: usize) {
+    let mode = read_u8(this + 0x348) as usize;
+    let a = read_f32(0x8042_D6B0);
+    let b = read_f32(0x8042_D6B4);
+    let c = read_f32(0x8042_D6A8 + mode * 4);
+    let d = read_f32(0x8042_D6B8);
+    let e = read_f32(0x8042_D670);
+    write_f32(this + 0x114, a);
+    write_f32(this + 0x118, b);
+    write_f32(this + 0xE8, c);
+    write_f32(this + 0xEC, d);
+    write_f32(this + 0xF0, e);
+}
+
+/// Constant-return predicate.
+///
+/// # Original (untabled)
+/// - `0x80124C50..0x80124C58` (8 bytes): `li r3,1`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80124c50() -> u32 {
+    1
+}
+
+/// Constant-return predicate.
+///
+/// # Original (untabled)
+/// - `0x80124C60..0x80124C68` (8 bytes): `li r3,1`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80124c60() -> u32 {
+    1
+}
+
+/// Constant-return predicate.
+///
+/// # Original (untabled)
+/// - `0x80124D00..0x80124D08` (8 bytes): `li r3,1`; `blr`.
+/// - Observed: frameless; no argument register is read.
+///
+/// # Returns
+/// `1`.
+///
+/// # Confidence
+/// high - both words literal.
+pub unsafe fn fn_80124d00() -> u32 {
+    1
+}
+
+/// Returns the constant `0`.
+///
+/// # Original (untabled)
+/// - Address: `0x80121FA0`, extent `8` bytes, ending at the `bclr 20,0` at `0x80121FA4`;
+///   the following two words are zero padding and the data word at `0x803240CC` points here.
+/// - Observed: `li r3,0`; `bclr 20,0`.
+/// - Ghidra: none - no `functions.tsv` row.
+///
+/// # Returns
+/// `0`.
+///
+/// # Confidence
+/// high - both instructions are literal.
+pub unsafe fn fn_80121fa0() -> u32 {
+    0
 }
