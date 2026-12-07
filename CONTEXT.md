@@ -31,7 +31,6 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Gemini (Jett's AI), since 2026-12-06: Phase 1.5 untabled `main.dol` corpus (`src/subsystems/r*.rs`, `docs/rust-plan/phase15/`, remaining 46 `stwu` bodies, leaf/blr rescan, `native-hooks` wiring & lockstep verification, and promotion/typing).
 - Codex (Jett's AI), since 2026-12-05: all of Phase 3, including PSMTX/PSVEC and C runtime helpers, OS scheduling and heaps, GX/NW4R graphics, AX/NW4R audio, and file-backed disc and NAND. The claim covers offline implementation and the Phase 3 integration gates when the Phase 2 playthrough baseline is ready.
 - Codex (Jett's AI), since 2026-12-06: offline Phase 4 native asset readers for U8, BRRES, BRLYT, and BRSTM with authored format fixtures.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
@@ -49,6 +48,13 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 4 is at an estimated 15% implementation.** Native U8, BRRES,
   BRLYT, and BRSTM readers have passed offline checks. Migrating live
   subsystems off guest memory depends on verifying their Rust callers.
+- **Phase 1.5 untabled corpus (unheld):** 1,448 untabled bodies are staged in
+  `src/subsystems/r*.rs` (`candidates-stwu.tsv` 558/560, `candidates-leaf.tsv`
+  348/348, `candidates-unreferenced.tsv` 511/693, plus 31 outside those lists).
+  Only 6 unique `stwu` bodies remain (all in `r80260_802ed.rs`: `0x802A4F70`,
+  `0x802A9E10`, `0x80278AD0`, `0x8029D340`, `0x8029DD40`, `0x8029E5B0`), plus
+  final leaf/blr rescan, `native-hooks` wiring, runtime lockstep verification,
+  and semantic promotion/typing.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
@@ -255,6 +261,24 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-06, Gemini (Jett's AI), Phase 1.5 untabled corpus checkpoint.**
+  Transcribed 40 of the 46 remaining `stwu` bodies across 9 range modules
+  (`r80005_80014.rs`: 3, `r80040_80080.rs`: 1, `r80080_800c0.rs`: 2,
+  `r800c0_80100.rs`: 11, `r80100_80140.rs`: 4, `r80140_80180.rs`: 5,
+  `r80180_801c0.rs`: 4, `r80200_80260.rs`: 5, `r80260_802ed.rs`: 5), bringing
+  staged untabled bodies from 1,408 to **1,448** (`candidates-stwu.tsv`
+  558/560, `candidates-leaf.tsv` 348/348, `candidates-unreferenced.tsv`
+  511/693). Static gates green: `cargo check --lib` and
+  `cargo check --lib --features guest-memory` (0 errors, 24 warnings),
+  `doc-lint` 0 violations, `check-dupe-bodies` 0 failing, `source-integrity`
+  0 findings. Runtime lockstep verification is still pending for all 1,448
+  staged bodies. Next: transcribe the final 6 `stwu` bodies in
+  `r80260_802ed.rs` (`0x802A4F70`, `0x802A9E10`, `0x80278AD0`, `0x8029D340`,
+  `0x8029DD40`, `0x8029E5B0`), run a fresh `scan.mjs`/`scan-text.mjs` audit of
+  remaining frameless leaves and the 177 interior `blr` hits, wire adapters in
+  `crates/native-hooks`, run `scripts/rust-gate.ps1` / `rust-sweep.ps1`, and
+  promote/type verified bodies out of `src/subsystems/`.
 
 - **2026-12-06, Codex (Jett's AI), Phase 4 native asset readers.**
   The frontend and launcher share the checked U8 and Nintendo LZ
