@@ -48,14 +48,12 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 4 is at an estimated 15% implementation.** Native U8, BRRES,
   BRLYT, and BRSTM readers have passed offline checks. Migrating live
   subsystems off guest memory depends on verifying their Rust callers.
-- **Phase 1.5 untabled corpus (unheld):** 1,455 untabled bodies are staged in
-  `src/subsystems/r*.rs` (`candidates-stwu.tsv` 560/560 - first pool complete,
-  `candidates-leaf.tsv` 348/348, `candidates-unreferenced.tsv` 519/693 plus 173
-  interior return labels and 1 covered label, so 1,601 of 1,601 are accounted
-  for; 31 outside those lists). The last three real bodies are the `stwu`
-  starts `0x8029D340`, `0x8029DD40`, `0x8029E5B0`, plus the final leaf/blr
-  rescan, `native-hooks` wiring, runtime lockstep verification and semantic
-  promotion/typing.
+- **Phase 1.5 untabled corpus (unheld):** All 1,601 entries across the three
+  candidate lists are accounted for (1,427 Rust bodies, 173 interior returns,
+  and one label covered by its enclosing body). The `main.dol` data sweep
+  reports zero start-like targets without a body. The checkpoint at `85f1e21`
+  adds 1,155 untabled Rust function addresses since `494eba2`. Native hook
+  wiring, runtime lockstep verification, and semantic promotion/typing remain.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
@@ -263,6 +261,10 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-06, Codex (Jett's AI), progress README.** Published the Phase 1.5
+  list closure and data-sweep checkpoint at `85f1e21`. Source comparison with
+  `494eba2` found 1,155 added Rust function addresses, including 1,115 from the
+  two data sweeps. The next runtime gate remains pending.
 - **2026-12-06, Claude (Beam Contributor), Phase 1.4 pause checkpoint.** Committed
   audit waves 1-2 in the clean worktree (`C:\NSMBW-rust\p14`): the medium-body
   passes L60-L90, the ledger (689 rows), both `audit-leftovers.md` wave sections,
