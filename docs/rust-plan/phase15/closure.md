@@ -28,3 +28,10 @@ failing, source-integrity 0.
 
 The runtime lockstep gate still needs a build host (`scripts/rust-gate.ps1`);
 this machine has no MSVC linker/CMake.
+
+Known pre-existing residual outside this sweep: `tools/check-helper-calls.mjs`
+reports six live `_savegpr` references (band `0x802DCD40..0x802DCDD4`) in
+`src/subsystems/r80005_80014.rs` (`fn_80008c50`, `fn_80009400`, `fn_80009bd0`,
+`fn_8000b530`, `fn_8000ba70`, `fn_8000c020`). Those bodies predate commit
+`eed305a` and are a Phase 1.4 re-transcription item; none of the 909 bodies in
+this sweep introduced a helper reference.
