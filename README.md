@@ -10,11 +10,11 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 
 **Phase 1.5’s first pool is complete, and 1,601 of 1,601 candidates are accounted for.**
 1,454 untabled bodies were staged by the earlier waves; the data-referenced
-sweep of 2026-12-06 adds 904 more bodies (plus `fn_8008b520` and three
-constant-return leaves), and **0 start-like bodyless targets remain** in
-`main.dol` (1,321 remaining data targets are proved interior; see
-`docs/rust-plan/phase15/data-interior.md`). 5,657 untabled bodies are staged.
-Runtime lockstep verification is pending.
+sweep of 2026-12-06 adds 904 more bodies, plus `fn_80278ad0` (2,612 B),
+`fn_8008b520` (784 B) and three constant-return leaves, and **0 start-like
+bodyless targets remain** in `main.dol` (1,321 remaining data targets are
+proved interior; see `docs/rust-plan/phase15/data-interior.md`). 5,657
+untabled bodies are staged. Runtime lockstep verification is pending.
 [Phase 1.5 checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/494eba2)
 
 **Phase 4 is at an estimated 15% implementation.** Native U8, BRRES, BRLYT,
@@ -34,7 +34,7 @@ Key Milestones
   Functions transcribed  [████████████████████] 100.0%  (25,907 bodies: 20,250 / 20,252 tabled rows + 5,657 untabled; 0 start-like bodyless)
   Phase 1.5 first pool   [████████████████████] 100.0%  (560 / 560 standard-prologue candidates transcribed)
   Phase 1.5 all lists    [████████████████████]  100.0%  (1,601 / 1,601 accounted for, 1,427 with their own Rust bodies)
-  Phase 1.5 data sweep   [████████████████████] 100.0%  (0 start-like bodyless; 904 new bodies + 4, 1,321 targets proved interior)
+  Phase 1.5 data sweep   [████████████████████] 100.0%  (0 start-like bodyless; 904 new bodies + 5, 1,321 targets proved interior)
   Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
 
 Per-Phase Progress

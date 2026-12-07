@@ -8,10 +8,10 @@ Two sweeps closed the untabled `main.dol` map:
    an interior instruction or an already-translated body.
 2. **Live data-referenced scan** - `scan.mjs --all` was re-run and every
    start-shaped address transcribed: **904 bodies** across
-   `src/subsystems/r*.rs`, plus `fn_8008b520` (784 B) and the three
-   constant-return leaves `0x80121FA0`, `0x80242B90`, `0x802B9AA0` that the
-   `b`-predecessor review uncovered (data words at `0x803240CC`,
-   `0x8034E1DC`/`0x8034E220` and `0x8034FD9C`).
+   `src/subsystems/r*.rs`, plus `fn_80278ad0` (2,612 B), `fn_8008b520` (784 B)
+   and the three constant-return leaves `0x80121FA0`, `0x80242B90`,
+   `0x802B9AA0` that the `b`-predecessor review uncovered (data words at
+   `0x803240CC`, `0x8034E1DC`/`0x8034E220` and `0x8034FD9C`).
 
 The final scan residual is **0 start-like bodyless targets**. The remaining
 1,321 data words still point into executable memory, but each is preceded by a
