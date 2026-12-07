@@ -17588,17 +17588,17 @@ pub unsafe fn fn_8027f3e0(this: usize) -> u8 {
 ///   indexed by `r5`).
 ///
 /// # Arguments
-/// - `flag`: `r4`; zero selects the `+0x38` walker, non-zero the `+0x3C`
+/// - `flag`: `r4`; non-zero selects the `+0x3C` walker, zero the `+0x38`
 ///   walker.
 ///
 /// # Returns
-/// `0x8029CEC0` when `flag == 0`, else `0x8029CEF0`.
+/// `0x8029CEC0` when `flag != 0`, else `0x8029CEF0`.
 ///
 /// # Confidence
-/// high - both address materialisations and the `beqlr` are literal; the
+/// high - both address materialisations and the `bnelr` are literal; the
 /// "two walkers" wording follows the disassembly of the two returned bodies.
 pub unsafe fn fn_8029ce80(flag: u32) -> usize {
-    if flag == 0 {
+    if flag != 0 {
         0x8029_CEC0
     } else {
         0x8029_CEF0
@@ -17623,17 +17623,17 @@ pub unsafe fn fn_8029ce80(flag: u32) -> usize {
 ///   with `lwzx` on the same halfword, then walk the same way).
 ///
 /// # Arguments
-/// - `flag`: `r4`; zero selects `0x8029CF40`, non-zero `0x8029CF80`.
+/// - `flag`: `r4`; non-zero selects `0x8029CF40`, zero `0x8029CF80`.
 ///
 /// # Returns
-/// `0x8029CF40` when `flag == 0`, else `0x8029CF80`.
+/// `0x8029CF40` when `flag != 0`, else `0x8029CF80`.
 ///
 /// # Confidence
-/// high - both address materialisations and the `beqlr` are literal; the
+/// high - both address materialisations and the `bnelr` are literal; the
 /// "advance from a given node" wording follows the disassembly of both
 /// returned bodies, which consume `r4` as the starting node.
 pub unsafe fn fn_8029cea0(flag: u32) -> usize {
-    if flag == 0 {
+    if flag != 0 {
         0x8029_CF40
     } else {
         0x8029_CF80

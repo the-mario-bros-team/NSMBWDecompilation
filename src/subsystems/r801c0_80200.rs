@@ -1522,16 +1522,16 @@ pub unsafe fn fn_801ffeb4(_this: u32, base: u32) -> u32 {
 /// - Observed: `li r0,0` / `stw r0,0(r4)` / `blr`; `r3` is never read.
 ///
 /// # Arguments
-/// * `_param_1`, `_param_2`, `_param_3` - `r3..r5`, unused.
-/// * `param_4` - destination word (r4).
+/// * `_this` - `r3`, unused.
+/// * `out` - destination word (`r4`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Confidence
 /// high - the three instructions and the four table pointers are literal.
-pub unsafe fn fn_801c3fc8(_param_1: usize, _param_2: usize, _param_3: usize, param_4: usize) {
-    crate::platform::write_u32(param_4, 0);
+pub unsafe fn fn_801c3fc8(_this: usize, out: usize) {
+    crate::platform::write_u32(out, 0);
 }
 
 /// Sets `+0x6` of the small-data object at `r13 - 0x4DEC` to `5` and clears
@@ -1567,7 +1567,7 @@ pub unsafe fn fn_801ca624(_param_1: usize, _param_2: usize, param_3: usize) {
     crate::platform::write_u16(param_3 + 2, 0);
 }
 
-/// Returns `param_4 + 0x108` (`264`).
+/// Returns `param_2.wrapping_add(0x108)` (`264`).
 ///
 /// # Original (untabled)
 /// - Address: `0x801FFE3C`, extent 8 bytes, ending at the `blr` at
@@ -1578,14 +1578,14 @@ pub unsafe fn fn_801ca624(_param_1: usize, _param_2: usize, param_3: usize) {
 /// - Observed: `addi r3,r4,264` / `blr`; `r3` is never read.
 ///
 /// # Arguments
-/// * `_param_1`, `_param_2`, `_param_3` - `r3..r5`, unused.
-/// * `param_4` - base object (r4).
+/// * `_this` - `r3`, unused.
+/// * `param_2` - base object (`r4`).
 ///
 /// # Returns
-/// `param_4 + 0x108` in `r3`.
+/// `param_2 + 0x108` in `r3`.
 ///
 /// # Confidence
 /// high - single literal addend.
-pub unsafe fn fn_801ffe3c(_param_1: usize, _param_2: usize, _param_3: usize, param_4: usize) -> usize {
-    param_4 + 0x108
+pub unsafe fn fn_801ffe3c(_this: usize, param_2: usize) -> usize {
+    param_2.wrapping_add(0x108)
 }
