@@ -1738,7 +1738,6 @@ pub unsafe fn fn_80a36670(a: u32, b: u32, record: usize) {
 pub unsafe fn fn_80a37cb0(this: usize) -> i32 {
     let mut best = -1i32;
     let mut nearest = read_f32(crate::platform::rel(0x80B2_C1F4));
-    let mask = platform::read_u8(0x8042_9CA8) as u32;
     let right_side = platform::read_u8(this + 0x348) == 0;
 
     for slot in 0..4u32 {
@@ -1746,6 +1745,8 @@ pub unsafe fn fn_80a37cb0(this: usize) -> i32 {
         if player == 0 {
             continue;
         }
+        // 0x80A37D0C: `lbz` of the mask on every pass, not hoisted.
+        let mask = platform::read_u8(0x8042_9CA8) as u32;
         if mask & ((1u64 << ((slot & 0xFF) & 63)) as u32) == 0 {
             continue;
         }

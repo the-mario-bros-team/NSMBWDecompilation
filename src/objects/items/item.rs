@@ -2739,7 +2739,10 @@ pub unsafe fn fn_80a88a20(actor: usize) {
 /// # Confidence
 /// medium - the `0x800B1100` argument roles are inferred from the call shape.
 pub unsafe fn fn_80a88d50(actor: usize) {
-    let owner = call0_ret_u32(FN_80162590) as usize;
+    // observed: `0x80A88D64 bl 0x80162590` runs with r3 still holding the actor
+    // (the prologue only does `mr r31,r3`), and the callee's first instruction
+    // is `lwz r3,0x10(r3)`; the query therefore takes `this`.
+    let owner = call1(FN_80162590, actor as u32) as usize;
     if owner != 0 {
         platform::write_u32(actor + 0xAC, platform::read_u32(owner + 0x8E0));
         platform::write_u32(actor + 0xB0, platform::read_u32(owner + 0x8E4));

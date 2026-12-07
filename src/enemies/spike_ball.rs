@@ -870,8 +870,8 @@ pub unsafe fn fn_8068c940(this: usize) {
     if owner != 0 && platform::read_u8(owner + 0x390) == 0 {
         let view = vmethod0(owner + 0x394, 0x28) as usize;
         let status = vmethod1(view, 0x14, 0x8035_8004);
-        // observed: bit 30 of `(-status | status)` is clear for `0`.
-        if (status.wrapping_neg() | status) & 0x4000_0000 == 0
+        // observed: the sign bit of `(-status | status)` is clear for `0`.
+        if (status.wrapping_neg() | status) >> 0x1F == 0
             && platform::read_u8(owner + 0x36C) != 1
         {
             if platform::read_f32(crate::platform::rel(0x807C_9A70)) <= crate::game::layouts::DaGabonRock::at(this as usize).unk_4a8() {
@@ -1173,7 +1173,7 @@ pub unsafe fn fn_8068c140(actor: usize, arg: u32) {
             platform::read_u32(0x8042_9D60),
             0x2D8,
             sample.as_ptr() as u32,
-            volume,
+            volume as i16,
             0
         );
         platform::write_u32(actor + 0x484, arg);
@@ -1662,7 +1662,8 @@ pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
         0
     );
 
-    let slot = actor_method0(other, 0x3E8);
+    // observed: `extsb` truncates the virtual result to its low byte.
+    let slot = (actor_method0(other, 0x3E8) as u8 as i8) as u32;
     abi_call3!(0x8006_5B80, other, slot, 0);
 
     let index = abi_call1!(0x8009_F630, other) as i32;

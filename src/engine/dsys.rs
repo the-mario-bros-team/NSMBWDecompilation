@@ -7643,7 +7643,10 @@ pub unsafe fn fn_800eb6e0(
         );
     }
 
-    let angle = platform::in_frame(0x800E_B6B0, || fn_800eb6b0(base as u32, dx.as_ptr() as usize));
+    // observed 0x800EB8D0: the angle helper reads a two-float point, and the
+    // original passes `r1 + 8`, where the `dx`/`dy` pair is contiguous.
+    let point = crate::platform::GuestLocal::new( [*dx, dy]);
+    let angle = platform::in_frame(0x800E_B6B0, || fn_800eb6b0(base as u32, point.as_ptr() as usize));
     platform::write_u16(param_6, angle as u16);
     // observed 0x800EB8E0 `extsb r3,r0`: the returned type byte is sign-extended.
     platform::read_u8(record + 0x18) as i8 as i32
@@ -28432,10 +28435,13 @@ const FN_800FF740_W218E: usize = 0x800F_F740;
 const FN_800FFC40_W218E: usize = 0x800F_FC40;
 
 /// `r2 - 0x6024` = `0x8042D05C`: `f32` used as the identity of the two
-/// transforms in [`fn_800fe1d0`], as the first argument of `0x801C0BD0` in
-/// [`fn_800fe760`] and as the speed of the two `0x801656C0` binds in
-/// [`fn_800fe560`].
+/// transforms in [`fn_800fe1d0`] and as the first argument of `0x801C0BD0` in
+/// [`fn_800fe760`].
 const F_6024_W218E: usize = R2_BASE - 0x6024; // 0x8042D05C
+
+/// `r2 - 0x6020` = `0x8042D060`: `1.0f`, the speed of the two `0x801656C0`
+/// binds in [`fn_800fe560`].
+const F_6020_W218E: usize = R2_BASE - 0x6020; // 0x8042D060
 
 /// `r2 - 0x6014` = `0x8042D06C`: second argument of `0x801C0BD0` in
 /// [`fn_800fe760`].
@@ -28869,7 +28875,7 @@ pub unsafe fn fn_800fe560(param_1: u32) {
     stack[4] = model;
     platform::call5(FN_80165520, param_1 + 0x98, sp + 0x10, 2, param_1 + 4, 0);
 
-    let speed = read_f32(F_6024_W218E);
+    let speed = read_f32(F_6020_W218E);
     // observed: r5 = param_1 + 0x28 / + 0x60 for the two calls.
     crate::platform::guest_fn!(FN_801656C0, fn(f32, u32, u32, u32))(speed, param_1 + 0x98, 0, param_1 + 0x28);
     crate::platform::guest_fn!(FN_801656C0, fn(f32, u32, u32, u32))(speed, param_1 + 0x98, 1, param_1 + 0x60);

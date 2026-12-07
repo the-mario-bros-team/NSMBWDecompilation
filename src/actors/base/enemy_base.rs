@@ -278,9 +278,9 @@ pub unsafe fn fn_80095240(this: usize) -> u32 {
         let owner = platform::call1(read_u32(interface_vtable + 0x28) as usize, (this + 0x394) as u32);
         let owner_vtable = read_u32(owner as usize) as usize;
         let status = platform::call2(read_u32(owner_vtable + 0x14) as usize, owner, 0x8035_8004);
-        // observed: `if (-1 < (int)(-uVar2 | uVar2))` - a sign test on a word
-        // whose meaning is unknown: kept as printed rather than simplified.
-        if (status.wrapping_neg() | status) as i32 >= 0 {
+        // `neg`/`or`/`rlwinm. r0,r0,1,31,31` is the `status != 0` test
+        // (`0x800952A0`-`0x800952AC`), not a sign test on the word.
+        if status != 0 {
             let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
             if platform::call1(read_u32(vtable + 0x150) as usize, this as u32) != 0 {
                 let word = read_u32(read_u32(W69_G_INPUT_STATE) as usize + 0x30);
@@ -750,7 +750,9 @@ pub unsafe fn fn_800967f0(this: usize, other: usize) {
     let owner = read_u32(W69_G_NOTICE_OWNER);
     let vtable = read_u32(other + 0x60) as usize;
     let kind = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
-    let kind = read_u8(kind) as u32;
+    // `0x80096880` / `0x800968B8` load the byte with `lwz`+`extsb`, so the
+    // argument is a sign-extended `s8`.
+    let kind = read_u8(kind) as i8 as i32 as u32;
     match read_u32(this + 0x510) {
         1 => {
             platform::call5(
@@ -1696,13 +1698,13 @@ pub unsafe fn fn_800955f0(this: usize) {
         } else {
             // `death_info`'s byte at +0x1E (0x432), and `dActor_c`'s +0x390.
             let busy = enemy.death_pending() != 0 || actor.unk_390();
-            if !busy && speed.y() <= zero {
+            if !busy && speed.y() > zero {
                 x_step += push.x();
             }
         }
-        pos.set_x(pos.x() + x_step + offset.x());
-        pos.set_y(pos.y() + y_step + offset.y());
-        pos.set_z(pos.z() + z_step + offset.z());
+        pos.set_x(pos.x() + (x_step + offset.x()));
+        pos.set_y(pos.y() + (y_step + offset.y()));
+        pos.set_z(pos.z() + (z_step + offset.z()));
     } else {
         pos.set_x(pos.x() + zero + offset.x());
         pos.set_y(pos.y() + zero + offset.y());
@@ -2874,8 +2876,8 @@ pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
     point[0] = read_u32(other + 0x90);
     point[1] = read_u32(other + 0x94);
     point[2] = read_u32(F_POINT_Z_6DA0_D);
-    platform::call2(0x8009_54D0, other as u32, point.as_mut_ptr() as u32);
-    let mode = (read_u32(other + 0x510) == 2) as u32;
+    platform::call2(0x8009_54D0, this as u32, point.as_mut_ptr() as u32);
+    let mode = (read_u32(this + 0x510) == 2) as u32;
     platform::call3(
         0x8006_5B80,
         actor as u32,
@@ -3025,7 +3027,7 @@ pub unsafe fn fn_800a0c70(this: usize, mode: u32) {
         read_u32(owner + 0x154),
         (this + 0xAC) as u32,
     );
-    platform::call1(0x800A_7C00, owner as u32);
+    platform::call2(0x800A_7C00, owner as u32, 0);
     let frame = platform::call2(0x8009_F6F0, (this + 0x510) as u32, read_u32(owner + 0x154));
     DEn::at(this as usize).set_death_pending(1);
     DEn::at(this as usize).set_death_speed_x(read_f32(REC_B_802F06C0_D));

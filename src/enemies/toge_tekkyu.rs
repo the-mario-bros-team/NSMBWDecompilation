@@ -479,8 +479,8 @@ pub unsafe fn fn_80b13040(actor: usize) -> u32 {
     platform::write_u8(actor + 0x554, (second == 0) as u8);
 
     let flags = platform::read_u32(actor + 4);
-    if (flags >> 0x1C) & 1 == 0 {
-        if (flags >> 0x1D) & 1 == 0 {
+    if (flags >> 0x1B) & 1 == 0 {
+        if (flags >> 0x1C) & 1 == 0 {
             let variant = ((flags >> 0x10) & 0xF) as u8;
             write_f32(actor + 0xB4, read_f32(crate::platform::rel(DAT_80B3212C)));
             platform::write_u8(actor + 0x555, variant);
@@ -543,7 +543,7 @@ pub unsafe fn fn_80b13220(actor: usize) -> u32 {
         return 0;
     }
 
-    if (platform::read_u32(actor + 4) >> 8) & 1 != 0 {
+    if (platform::read_u32(actor + 4) >> 7) & 1 != 0 {
         // observed: clz( (0.0 <= x) ) >> 5 is 1 exactly when x < 0.0.
         let below = (probe[0] < read_f32(crate::platform::rel(DAT_80B32120))) as u8;
         if below != platform::read_u8(actor + 0x348) {
@@ -556,7 +556,7 @@ pub unsafe fn fn_80b13220(actor: usize) -> u32 {
 
 /// Sets the side byte at `+0x348` from the spawn flags.
 ///
-/// Flags `(flags >> 4) & 3` read `1`, `0`, or fall back to the spatial query
+/// Flags `(flags >> 2) & 3` read `1`, `0`, or fall back to the spatial query
 /// `0x80096240(actor, actor+0xAC)`.
 ///
 /// # Original
@@ -577,7 +577,7 @@ pub unsafe fn fn_80b13220(actor: usize) -> u32 {
 /// medium - the mask and the three arms are literal; the returned value's
 /// exact side encoding is inferred from its use as a byte.
 pub unsafe fn fn_80b13300(actor: usize) {
-    let variant = (platform::read_u32(actor + 4) >> 4) & 3;
+    let variant = (platform::read_u32(actor + 4) >> 2) & 3;
     if variant == 0 {
         platform::write_u8(actor + 0x348, 1);
     } else if variant == 1 {
@@ -780,7 +780,7 @@ pub unsafe fn fn_80b13620(actor: usize) {
 /// table's role is inferred from the bit test.
 pub unsafe fn fn_80b137a0(actor: usize) {
     let flags = platform::read_u32(actor + 4);
-    let factor = read_f32(crate::platform::rel(DAT_80B32158) + ((flags >> 10) & 4) as usize);
+    let factor = read_f32(crate::platform::rel(DAT_80B32158) + (((flags >> 7) & 1) * 4) as usize);
 
     write_f32(actor + 0xF4, -read_f32(actor + 0xF4));
     write_f32(actor + 0xE8, -read_f32(actor + 0xE8) * factor);

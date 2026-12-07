@@ -1605,18 +1605,18 @@ pub unsafe fn fn_80aa7680(first: usize, second: usize) {
     write_f32(
         first + 0x9AC,
         if first_x < second_x {
-            first_x + half * distance_x
-        } else {
             second_x + half * distance_x
+        } else {
+            first_x + half * distance_x
         },
     );
     let distance_y = (first_y - second_y).abs();
     write_f32(
         first + 0x9B0,
         if first_y < second_y {
-            first_y + half * distance_y
-        } else {
             second_y + half * distance_y
+        } else {
+            first_y + half * distance_y
         },
     );
 }
@@ -1778,7 +1778,7 @@ pub unsafe fn fn_80aa7d30(this: usize, other: usize, node: usize) {
     platform::write_u8(this + 0x432, 1);
     platform::write_u32(
         this + 0x414,
-        platform::read_u32(W90_SIDE_WORDS + (side as usize & 3) * 4),
+        platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4),
     );
     platform::write_u32(this + 0x418, platform::read_u32(W90_GLOBAL_TRIPLE + 4));
     platform::write_u32(this + 0x41C, platform::read_u32(W90_GLOBAL_TRIPLE + 8));
@@ -1844,7 +1844,7 @@ pub unsafe fn fn_80aa8170(this: usize, player: usize) {
     platform::write_u8(this + 0x432, 1);
     platform::write_u32(
         this + 0x414,
-        platform::read_u32(W90_SIDE_WORDS + (side as usize & 3) * 4),
+        platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4),
     );
     platform::write_u32(this + 0x418, platform::read_u32(W90_GLOBAL_TRIPLE + 4));
     platform::write_u32(this + 0x41C, platform::read_u32(W90_GLOBAL_TRIPLE + 8));
@@ -1908,7 +1908,7 @@ pub unsafe fn fn_80aa82f0(this: usize, player: usize) {
     platform::write_u8(this + 0x432, 1);
     platform::write_u32(
         this + 0x414,
-        platform::read_u32(W90_SIDE_WORDS + (side as usize & 3) * 4),
+        platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4),
     );
     platform::write_u32(this + 0x418, platform::read_u32(W90_GLOBAL_TRIPLE + 4));
     platform::write_u32(this + 0x41C, platform::read_u32(W90_GLOBAL_TRIPLE + 8));
@@ -2563,10 +2563,10 @@ pub unsafe fn fn_80aa8df0(this: usize) {
             );
         }
     } else {
-        let mut scale = read_f32(crate::platform::rel(0x80B2_F838)); // 0.06
+        let mut scale = read_f32(crate::platform::rel(0x80B2_F6F0)); // 0.1
         // `lwz r3,0x80429F10` then `lhz r0,0x148(r3)`: a field of the object.
         if platform::read_u16(platform::read_u32(W90_PLAYER_COUNTERS) as usize + 0x148) < 8 {
-            scale = read_f32(crate::platform::rel(0x80B2_F6F0)); // 0.1
+            scale = read_f32(crate::platform::rel(0x80B2_F838)); // 0.06
         }
         w90_call1_f64(W90_FN_80094420, scale as f64, point.as_mut_ptr() as u32);
         if platform::read_u32(this + 0x9EC) == 1 {
@@ -2648,7 +2648,7 @@ pub unsafe fn fn_80aa8fe0(this: usize) -> u32 {
         left_y = y;
         mask |= 1;
         platform::write_u8(this + 0x45D, 1);
-        if (platform::read_u8(this + 0x348) & 1) == 0 {
+        if (platform::read_u8(this + 0x348) & 1) != 0 {
             side_flag = 1;
         }
     }
@@ -2656,7 +2656,7 @@ pub unsafe fn fn_80aa8fe0(this: usize) -> u32 {
         right_y = y;
         mask |= 2;
         platform::write_u8(this + 0x45D, 1);
-        if (platform::read_u8(this + 0x348) & 1) != 0 {
+        if (platform::read_u8(this + 0x348) & 1) == 0 {
             side_flag = 1;
         }
     }
@@ -2949,8 +2949,8 @@ pub unsafe fn fn_80aa9630(this: usize) -> u32 {
         return 0;
     }
 
-    let side = if read_f32(player + 0xAC)
-        <= read_f32(this + 0xAC) - read_f32(crate::platform::rel(W107_SEARCH_DISTANCE))
+    let side = if read_f32(this + 0xAC) - read_f32(crate::platform::rel(W107_SEARCH_DISTANCE))
+        < read_f32(player + 0xAC)
     {
         1u8
     } else {

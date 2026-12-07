@@ -1657,6 +1657,7 @@ pub unsafe fn fn_80116430(
         ((id.as_mut_ptr() as *mut u32)) as u32,
         archive.as_mut_ptr() as u32,
     );
+    let mut model_list = crate::platform::GuestLocal::new( model_id);
     if platform::call3(W106_FUN_80081BE0, 1, 0x2A, 1) != 0 {
         let index = platform::read_i32(controller + 0x4E4) as usize;
         let mut value = crate::platform::GuestLocal::new( model_id);
@@ -1699,14 +1700,14 @@ pub unsafe fn fn_80116430(
     loop {
         let count = platform::call1(
             W94_FUN_8023B360,
-            ((id.as_mut_ptr() as *mut u32)) as u32,
+            ((model_list.as_mut_ptr() as *mut u32)) as u32,
         ) as usize;
         if count <= index {
             break;
         }
         let node = platform::call2(
             W94_FUN_8023B2A0,
-            ((id.as_mut_ptr() as *mut u32)) as u32,
+            ((model_list.as_mut_ptr() as *mut u32)) as u32,
             index as u32,
         ) as usize;
         let node = if platform::read_u32(node + 8) == 0 {
@@ -1726,7 +1727,7 @@ pub unsafe fn fn_80116430(
         }
         index += 1;
     }
-    let cell = platform::call2(FUN_8023A0B0, ((id.as_mut_ptr() as *mut u32)) as u32, model.as_mut_ptr() as u32);
+    let cell = platform::call2(FUN_8023A0B0, ((id.as_mut_ptr() as *mut u32)) as u32, archive.as_mut_ptr() as u32);
     if cell != 0 {
         let effect = platform::call1(FUN_802B9210, 0x38) as usize;
         if effect != 0 {
@@ -1763,14 +1764,14 @@ pub unsafe fn fn_80116430(
             loop {
                 let count = platform::call1(
                     W106_FUN_8023B8C0,
-                    ((id.as_mut_ptr() as *mut u32)) as u32,
+                    ((model_list.as_mut_ptr() as *mut u32)) as u32,
                 ) as usize;
                 if entry >= count {
                     break;
                 }
                 let node = platform::call2(
                     W94_FUN_8023B300,
-                    ((id.as_mut_ptr() as *mut u32)) as u32,
+                    ((model_list.as_mut_ptr() as *mut u32)) as u32,
                     entry as u32,
                 ) as usize;
                 let node = if platform::read_u32(node + 8) == 0 {
@@ -1811,7 +1812,7 @@ pub unsafe fn fn_80116430(
         let third = platform::call2(
             W94_FUN_8023A270,
             ((id.as_mut_ptr() as *mut u32)) as u32,
-            model.as_mut_ptr() as u32,
+            archive.as_mut_ptr() as u32,
         );
         if third != 0 {
             let object = platform::call1(FUN_802B9210, 0x2C) as usize;
@@ -1853,7 +1854,7 @@ pub unsafe fn fn_80116430(
         let second = platform::call2(
             W106_FUN_8023A190,
             ((id.as_mut_ptr() as *mut u32)) as u32,
-            model.as_mut_ptr() as u32,
+            archive.as_mut_ptr() as u32,
         );
         if second != 0 {
             let object = platform::call1(FUN_802B9210, 0x2C) as usize;

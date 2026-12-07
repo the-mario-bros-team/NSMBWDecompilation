@@ -295,7 +295,7 @@ pub unsafe fn fn_8065f910(this: usize) {
                     abi_call1!(ptr_at(ptr_at(p101 + 0x394) + 0x28), p101 + 0x394) as usize;
                 let action =
                     abi_call2!(ptr_at(ptr_at(controller) + 0x14), controller, crate::platform::rel(0x80C6_EE4Cu32));
-                active_low = action != 0 && platform::read_f32(p101 + 0x778) < 1.0;
+                active_low = action != 0 && platform::read_i32(p101 + 0x778) < 1;
             }
             // observed: `hold` keeps the state alive; the trailing byte forces
             // the teardown, which is the `skip` arm of both paths.
@@ -1268,7 +1268,7 @@ pub unsafe fn fn_80661070(this: usize) {
                 platform::write_f32(this + 0x9C44, f32_of_obj(0x800E_80D0, moving));
                 platform::write_f32(
                     this + 0x9C48,
-                    -144.0 + crate::game::layouts::DBaseActor::at(this as usize).pos().y() + span, // observed: 0x807E73E0
+                    -144.0 + (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + span), // observed: 0x807E73E0; `fadds` y+span then const
                 );
 
                 abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
@@ -1454,7 +1454,7 @@ pub unsafe fn fn_80661070(this: usize) {
                             abi_call1!(0x8005_1FD0, player);
                         }
                         let facing = if offset >= 0.0 { 1u32 } else { 0u32 };
-                        if facing != platform::read_u32(player + 0x348) {
+                        if facing != platform::read_u8(player + 0x348) as u32 {
                             abi_call2!(0x8005_1F30, player, facing);
                         }
                     } else {
@@ -2195,9 +2195,9 @@ pub unsafe fn fn_8065dca0() -> u32 {
 /// medium - the two collector calls, the 12-byte stride and the `5.0` split are
 /// literal; `0x8065CB20` has no Rust body, so it is called by address with the
 /// same register ABI it receives here (three `f32` plus `owner`/`max_out`/`out`),
-/// using `call_f32x3_u32x4` with an unused trailing `r9`. `fcmpo f0(5.0),f2(total)`
-/// plus `bc 4,1` makes sound 6 the fall-through (`total < 5.0`) and sound 7 the
-/// taken edge (`5.0 <= total`) behind the `out != 0` check at `0x8065CA80`.
+/// using `call_f32x3_u32x4` with an unused trailing `r9`. `fcmpo total,5.0`
+/// plus `bc 4,1` makes sound 6 the fall-through (`total > 5.0`) and sound 7 the
+/// taken edge (`0 < total <= 5.0`) behind the `total > 0` check at `0x8065CA80`.
 pub unsafe fn fn_8065c9a0(
     x: f32,
     y: f32,
@@ -2228,12 +2228,12 @@ pub unsafe fn fn_8065c9a0(
     let total = taken + copied;
 
     let manager = platform::read_u32(0x8042_A008);
-    if 5.0f32 > total as f32 {
-        // observed: `bc 4,1` at 0x8065CA5C falls through to sound 6 when
-        // `5.0 > total`; the taken edge checks `out != 0` (r30 = r5) before
-        // playing sound 7.
+    // observed: `fcmpo total,5.0` + `bc 4,1` at 0x8065CA5C falls through to
+    // sound 6 when `total > 5.0`; the taken edge checks `total > 0` before
+    // playing sound 7.
+    if total as f32 > 5.0f32 {
         abi_call5!(0x800D_8C60, manager, 6, 1, 0, 0);
-    } else if out != 0 {
+    } else if total > 0 {
         abi_call5!(0x800D_8C60, manager, 7, 1, 0, 0);
     }
 

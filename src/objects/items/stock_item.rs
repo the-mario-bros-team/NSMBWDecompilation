@@ -1590,7 +1590,9 @@ pub unsafe fn fn_80642a20(this: usize) {
                 ]);
                 let sub = ptr_at(ptr_at(obj + 0x128) + 4);
                 vmethod1(sub, 0x40, obj as u32);
-                vmethod1(sub, 0x48, obj as u32);
+                // observed: `r4` is not reloaded before this call, so slot
+                // `+0x48` takes no argument.
+                vmethod0(sub, 0x48);
                 platform::write_u32(this + 0x890 + 4 * player, id as u32);
                 wrote_any = true;
                 abi_call4!(

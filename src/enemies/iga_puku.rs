@@ -538,7 +538,7 @@ pub unsafe fn fn_80a824c0(this: usize) {
         0x1DF,
         platform::read_u32(this),
         position.as_mut_ptr() as u32,
-        volume as u16 as u32,
+        volume as i16 as u32,
         0,
     );
 

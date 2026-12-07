@@ -1245,17 +1245,16 @@ pub unsafe fn pausewindow_wait_close_animation(pausewindow: usize) {
 /// Fills the 15-word effect transform used by the `Wm_2d_*` spawn calls.
 ///
 /// The source object holds a 3x4 matrix at `+0x84..+0xB0`. The original
-/// copies twelve of those words, one SDA2 constant, and two duplicates of the
-/// first two words into a 15-word stack block. The exact offsets are repeated
-/// in both effect functions, so they are factored here without changing any
-/// store.
+/// copies three position words (two matrix words plus one SDA2 constant) and
+/// the twelve matrix words into a 16-word stack block, leaving the pad word
+/// between them unwritten.
 ///
 /// # Original
 /// Host-side factoring of the stack stores in `0x801590B0` and `0x80159960`;
 /// no binary address of its own.
 ///
 /// # Safety
-/// `dst` must point to 15 writable words and `src` to the matrix at `+0x84`.
+/// `dst` must point to 16 writable words and `src` to the matrix at `+0x84`.
 ///
 /// # Confidence
 /// high - every word index is copied from the observed stack layout.
@@ -1263,22 +1262,23 @@ pub unsafe fn pausewindow_wait_close_animation(pausewindow: usize) {
 unsafe fn fill_effect_transform(dst: *mut u32, src: usize) {
     let m = |off: usize| read_word(src, off);
 
-    // observed word order from 0x801590B0 / 0x80159960.
+    // observed word order from 0x801590B0 / 0x80159960: the three position
+    // floats, an unwritten pad word, then the twelve-word matrix.
     platform::write_u32(dst as usize, m(0x90));
     platform::write_u32(dst as usize + (1) * 4, m(0xA0));
     platform::write_u32(dst as usize + (2) * 4, platform::read_u32(F32_SDA2_54C0));
-    platform::write_u32(dst as usize + (3) * 4, m(0x84));
-    platform::write_u32(dst as usize + (4) * 4, m(0x88));
-    platform::write_u32(dst as usize + (5) * 4, m(0x8C));
-    platform::write_u32(dst as usize + (6) * 4, m(0x90));
-    platform::write_u32(dst as usize + (7) * 4, m(0x94));
-    platform::write_u32(dst as usize + (8) * 4, m(0x98));
-    platform::write_u32(dst as usize + (9) * 4, m(0x9C));
-    platform::write_u32(dst as usize + (10) * 4, m(0xA0));
-    platform::write_u32(dst as usize + (11) * 4, m(0xA4));
-    platform::write_u32(dst as usize + (12) * 4, m(0xA8));
-    platform::write_u32(dst as usize + (13) * 4, m(0xAC));
-    platform::write_u32(dst as usize + (14) * 4, m(0xB0));
+    platform::write_u32(dst as usize + (4) * 4, m(0x84));
+    platform::write_u32(dst as usize + (5) * 4, m(0x88));
+    platform::write_u32(dst as usize + (6) * 4, m(0x8C));
+    platform::write_u32(dst as usize + (7) * 4, m(0x90));
+    platform::write_u32(dst as usize + (8) * 4, m(0x94));
+    platform::write_u32(dst as usize + (9) * 4, m(0x98));
+    platform::write_u32(dst as usize + (10) * 4, m(0x9C));
+    platform::write_u32(dst as usize + (11) * 4, m(0xA0));
+    platform::write_u32(dst as usize + (12) * 4, m(0xA4));
+    platform::write_u32(dst as usize + (13) * 4, m(0xA8));
+    platform::write_u32(dst as usize + (14) * 4, m(0xAC));
+    platform::write_u32(dst as usize + (15) * 4, m(0xB0));
 }
 
 /// Spawns the two `Wm_2d_1up01` / `Wm_2d_1up02` effects for one player.
@@ -1322,7 +1322,7 @@ pub unsafe fn wm_spawn_1up_effects(wm: usize, player: u32) {
             write_word(slot, 0x424, 0xF);
 
             let source = read_word(wm, (player as usize + 9) * 4 + 0x4E8) as usize;
-            let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
+            let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);
             fill_effect_transform(transform.as_mut_ptr(), source);
 
             // observed: FUN_800b37e0(&local_48, 0)
@@ -1339,11 +1339,6 @@ pub unsafe fn wm_spawn_1up_effects(wm: usize, player: u32) {
                 0,
                 0,
             );
-
-            // observed: local_48 = local_2c; local_44 = local_1c;
-            transform[0] = transform[6];
-            transform[1] = transform[10];
-            transform[2] = platform::read_u32(F32_SDA2_54C0);
 
             // observed: FUN_800b37e0(&local_48, 1)
             let _ = platform::call2(
@@ -1411,7 +1406,7 @@ pub unsafe fn wm_set_coin100_display(wm: usize, player: u32) {
                 && read_global_word(G_SCENE_MODE_80315B98).wrapping_sub(2) > 1
             {
                 let source = read_word(wm, 0x51C) as usize;
-                let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
+                let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);
                 fill_effect_transform(transform.as_mut_ptr(), source);
 
                 let _ = platform::call2(
@@ -3780,9 +3775,9 @@ pub unsafe fn gamescene_hud_show_panes(hud: usize, player: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Builds the same 15-word transform as [`wm_spawn_1up_effects`] from the pane
-/// matrix, overwrites entries `6`/`10` with `0`/`1`, scales it with `0x800B37E0`
-/// and spawns `"Wm_2d_starcoinget"` through `0x8016C890`.
+/// Builds the same 16-word transform as [`wm_spawn_1up_effects`] from the pane
+/// matrix, scales it with `0x800B37E0` and spawns `"Wm_2d_starcoinget"` through
+/// `0x8016C890`.
 ///
 /// # Safety
 /// The pane handle and its matrix must be readable.
@@ -3792,10 +3787,8 @@ pub unsafe fn gamescene_hud_show_panes(hud: usize, player: u32) {
 /// unresolved SDA2 constant, read from its address.
 pub unsafe fn gamescene_hud_spawn_star_coin(hud: usize, player: u32) {
     let pane = read_word(hud, (player as usize + 0x11) * 4 + 0x4E8) as usize;
-    let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
+    let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);
     fill_effect_transform(transform.as_mut_ptr(), pane);
-    transform[6] = transform[0];
-    transform[10] = transform[1];
 
     let _ = platform::call2(FN_800B37E0, transform.as_mut_ptr() as u32, 0);
     let _ = platform::call5(
@@ -5277,8 +5270,8 @@ pub unsafe fn cursor_target_value(cursor: usize) -> i32 {
         let current = read_half(halfwords, index as usize * 2) as i16 as i32;
         let scale = read_float(cursor, 0x20)
             / platform::read_f32(table + index as usize * 4);
-        let delta = (current - previous) as f64 * scale as f64;
-        return (delta as f32 + previous as f32) as i16 as i32;
+        let delta = (current - previous) as f32 * scale;
+        return (delta as i32).wrapping_add(previous) as i16 as i32;
     }
 
     if mode == 0 {
@@ -5449,7 +5442,7 @@ pub unsafe fn water_effect_update(element: usize) {
     let found = call_f64_f64_u32_usize(
         FN_80075270,
         read_float(element, 0x118) as f64,
-        read_float(element, 0x11C) as f64 - read_const_f32(F32_SDA2_6658) as f64,
+        (read_float(element, 0x11C) - read_const_f32(F32_SDA2_6658)) as f64,
         read_byte(element, 0x130) as u32,
         out.as_mut_ptr() as usize,
     );
@@ -6727,14 +6720,15 @@ pub unsafe fn fn_800dbd80(triple: usize, pad: u32, selected: u32) {
                 let _ = platform::call3(FN_800B3720, pad, 0xB, 0);
                 write_byte(triple, 0, 0);
                 write_byte(triple, 1, 0);
+                return;
             }
-        } else if pad == selected {
+        }
+        if pad == selected {
             platform::in_frame(0x800D_BCC0, || fn_800dbcc0(triple, pad));
-            write_byte(triple, 1, 0);
         } else {
             platform::in_frame(0x800D_BD10, || fn_800dbd10(triple, pad));
-            write_byte(triple, 1, 0);
         }
+        write_byte(triple, 1, 0);
     } else {
         write_byte(triple, 1, 0);
     }
@@ -8125,8 +8119,8 @@ pub unsafe fn fn_800d5790(object: usize, out: usize) {
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 48]);
     let base = buffer.as_mut_ptr() as usize;
     let _ = vcall1(object, 0x50, base as u32);
-    write_word(out, 8, read_word(base, 0xC));
-    write_word(out, 0, read_word(base, 0x2C));
+    write_word(out, 8, read_word(base, 0x2C));
+    write_word(out, 0, read_word(base, 0xC));
     write_word(out, 4, read_word(base, 0x1C));
 }
 
@@ -17068,12 +17062,12 @@ pub unsafe fn fn_801501b0(scene: usize) {
 /// `scene` must be a live scene object.
 ///
 /// # Confidence
-/// medium - the predicate, the name and the three ids are literal; the export
-/// prints `FUN_80150650()` without an operand, so its receiver is inferred to
-/// be `scene`.
+/// medium - the predicate, the name and the three ids are literal; the call at
+/// `0x801504E4` targets the wrapper `0x80150540` (which itself tests
+/// `0x80150650`), not the inner predicate.
 pub unsafe fn fn_801504d0(scene: usize) {
-    // observed: FUN_80150650() with no printed operand; receiver inferred.
-    if platform::call1(W95_FN_80150650, scene as u32) != 0 {
+    // observed 0x801504E4: `bl 0x80150540`, not the inner 0x80150650.
+    if platform::call1(0x8015_0540, scene as u32) != 0 {
         let _ = platform::call2(W95_FN_8014ED00, scene as u32, W95_G_80376E88 as u32);
         let _ = platform::call2(W95_FN_80056CB0, scene as u32, 0xB3);
         let _ = platform::call2(W95_FN_80056CB0, scene as u32, 3);
@@ -20135,9 +20129,10 @@ pub unsafe fn fn_800dfbe0(this: usize) {
     let mut object = read_word(this, 0x04) as usize;
     let mut found = false;
     if object != 0 {
+        let mut tag = crate::platform::GuestLocal::new( W93_TAG_802F86C8 as u32);
         let vtable = read_word(object, 0) as usize;
         let entry = read_word(vtable, 0x08) as usize;
-        if platform::call2(entry, object as u32, W93_TAG_802F86C8 as u32) != 0 {
+        if platform::call2(entry, object as u32, ((tag.as_mut_ptr() as *mut u32)) as u32) != 0 {
             found = true;
         }
     }

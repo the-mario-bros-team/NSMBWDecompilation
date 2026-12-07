@@ -3985,7 +3985,9 @@ pub unsafe fn fn_8021e44c(len: i16, src: usize) -> u32 {
     let mut state: u8 = 0xFF;
 
     loop {
-        if remaining == 0 {
+        // observed: `rlwinm rc r0,r3,0,16,31; addi r3,r3,-1` - the zero test is
+        // on the low 16 bits of the counter, not the sign-extended value.
+        if (remaining as u16) == 0 {
             break;
         }
         remaining = remaining.wrapping_sub(1);
@@ -5200,7 +5202,10 @@ pub unsafe fn fn_8020074c(_param_1: u32, _param_2: u32, param_3: u32) {
 
             if status & 0xFF == 0 {
                 let mut accepted = true;
-                if qos[0].wrapping_sub(2) < 2 {
+                // observed: `addi r0,r3,254; rlwinm r0,r0,0,24,31; cmpli cr0,0,r0,1;
+                // bc 12,1` at 8020087C-80200888 - the record path is taken only
+                // when `(qos[0] - 2) & 0xff == 0`, i.e. `qos[0] == 2`.
+                if qos[0] != 2 {
                     // observed: `local_1c = 0; cVar4 = FUN_80205cec(0x80,
                     // puVar5 + 4, auStack_24); if (cVar4 != '\x01') uVar2 = 6;`
                     let mut out = crate::platform::GuestLocal::new( [0u8; 9]);

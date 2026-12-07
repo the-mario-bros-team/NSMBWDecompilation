@@ -14344,8 +14344,11 @@ unsafe fn build_effect_slot(
     platform::write_u32(node + 0xC, 0);
 
     let mut engine = 0usize;
-    if platform::call3(0x802B_9240, object_size, count, 4) != 0 {
-        engine = call0_word(constructor) as usize;
+    // observed: `bl <constructor>` runs with `r3` still holding the block the
+    // second allocator returned, and the constructor stores through `r3`.
+    let object = platform::call3(0x802B_9240, object_size, count, 4) as usize;
+    if object != 0 {
+        engine = platform::call1(constructor, object as u32) as usize;
     }
     if engine == 0 {
         platform::call1(0x802B_9280, node as u32);
@@ -14756,7 +14759,9 @@ pub unsafe fn fn_802d0ae0(primary: usize, secondary: usize, record: usize) {
     // inferred: scale factors for the two panels against the outer size.
     platform::write_f32(LAYOUT_TABLE + 4, max_x_f / primary_width as f32);
     platform::write_f32(LAYOUT_TABLE + 8, max_y_f / secondary_width as f32);
-    platform::write_f32(LAYOUT_TABLE + 0x10, max_x_f / primary_height as f32);
+    // observed 0x802D0B84/B8: `fsubs f3,f3,f8` on the primary-height
+    // conversion and the numerator `f4` is the max_y conversion (0x802D0B7C).
+    platform::write_f32(LAYOUT_TABLE + 0x10, max_y_f / primary_height as f32);
     platform::write_f32(LAYOUT_TABLE + 0x14, max_y_f / secondary_height as f32);
     platform::write_u32(LAYOUT_TABLE + 0x20, 0x3F80_0000);
 
@@ -16956,13 +16961,12 @@ pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
             platform::write_u8(handle + 0x1B, 0);
             platform::write_u8(handle + 0x1C, 0);
         }
-        // observed: the two clamps run on f31/f30, which only the slot-0/1 arm
-        // loads from PANEL_RECT; on the other arms the compiled code reads the
-        // caller's copies. Hoisting the two loads reads the same published
-        // rectangle and is what the export prints.
+        // observed 0x802D1E88/1E8C: the two clamped values are the panel words
+        // at `panel + 0` / `panel + 4` (loaded into f31/f30 before the branch),
+        // not the published rectangle.
         let floor = platform::read_f32(SDA2_EDGE_MIN);
-        let mut x = platform::read_f32(PANEL_RECT);
-        let mut y = platform::read_f32(PANEL_RECT + 4);
+        let mut x = platform::read_f32(panel);
+        let mut y = platform::read_f32(panel + 4);
         if x < floor {
             x = floor;
         }

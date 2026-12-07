@@ -252,7 +252,7 @@ pub unsafe fn fn_80075270(x: f64, mut y: f64, param_3: u32, out: usize) -> u8 {
         let scene = read_u32(G_BG_SCENE) as usize;
         let camera = read_u32(G_CAMERA_OWNER) as usize;
         // `fctiwz` + `lwz` then `cmpli`: signed conversion, unsigned compare.
-        let index = ((x - read_f32(scene + 0x38) as f64) as f32 * read_f32(W33_F_CELL_INV)) as i32 as u32;
+        let index = ((x as f32 - read_f32(scene + 0x38)) * read_f32(W33_F_CELL_INV)) as i32 as u32;
         if index > 0x4f {
             return 0;
         }
@@ -284,10 +284,10 @@ pub unsafe fn fn_80075270(x: f64, mut y: f64, param_3: u32, out: usize) -> u8 {
             param_3,
         ) as u8 as i8 as i32;
         if code != -1 {
-            let step = read_f32(W33_F_PROBE_STEP) as f64;
-            let mut next = step + height[0] as f64;
+            let step = read_f32(W33_F_PROBE_STEP);
+            let mut next = step + height[0];
             loop {
-                point[1] = next as f32;
+                point[1] = next;
                 let repeat = platform::call6(
                     W33_GROUND_PROBE,
                     owner,
@@ -300,7 +300,7 @@ pub unsafe fn fn_80075270(x: f64, mut y: f64, param_3: u32, out: usize) -> u8 {
                 if code != repeat {
                     break;
                 }
-                next = step + height[0] as f64;
+                next = step + height[0];
             }
             if out != 0 {
                 write_f32(out, height[0]);
@@ -333,13 +333,13 @@ pub unsafe fn fn_80075270(x: f64, mut y: f64, param_3: u32, out: usize) -> u8 {
                 if floor <= y {
                     break;
                 }
-                y = (y + step) as f32 as f64;
+                y = (y as f32 + step as f32) as f64;
                 let again = w33_call2_f64_u32_arg(W33_GROUND_SCAN, x, y, param_3);
                 if (again & 0x200) == 0 {
                     break;
                 }
             }
-            let masked = ((y - step) as i32 as u32) & 0xfff0;
+            let masked = ((y as f32 - step as f32) as i32 as u32) & 0xfff0;
             // observed: the CONCAT44/0x80000000 pair below is the signed
             // int → f64 conversion, so the stored value is `-(masked)`.
             write_f32(out, 0u32.wrapping_sub(masked) as i32 as f32);
@@ -2419,7 +2419,7 @@ pub unsafe fn fn_80075560(x: f32, mut y: f32, param_3: u32, out: usize) -> u8 {
             (height.as_mut_ptr() as *mut f32) as u32,
             halfwords.as_mut_ptr() as u32,
             param_3,
-        );
+        ) as u8 as i8 as u32;
         if status != 0xffff_ffff {
             if status.wrapping_sub(3) < 3 || status < 3 {
                 result = 2;
@@ -2575,11 +2575,11 @@ pub unsafe fn fn_80072bc0(this: usize) -> u32 {
         crate::game::layouts::DBc::at(this as usize).set_unk_88(crate::game::layouts::DBc::at(this as usize).unk_88() | 0x8000);
         let kind = fn_80070720(this);
         let owner = read_u32(this + 4) as usize;
-        if kind == 0xc && previous & 0x8000 == 0 && owner != 0 {
+        if (kind & 0xffff) == 0xc && previous & 0x8000 == 0 && owner != 0 {
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
             position[0] = read_u32(owner + 0xac);
             position[1] = read_u32(owner + 0xb0);
-            position[2] = read_u32(W91_F_ZERO);
+            position[2] = read_u32(SDA2_BASE - 0x73a4);
             platform::call5(
                 0x8016_C890,
                 0x8030_F354,
@@ -2934,7 +2934,7 @@ pub unsafe fn fn_800717a0(this: usize, out: usize, param_3: u32) -> u32 {
     };
     let position = crate::game::layouts::DBc::at(this as usize).unk_14() as usize;
     let mut result = 0u32;
-    if !(((far as f64 - near as f64) as f32).abs() <= read_f32(W101_F_73B4)) {
+    if (far - near).abs() > read_f32(W101_F_73B4) {
         return result;
     }
     // observed 0x80071888 `fadds f4,f2,f3` then 0x80071898 `fctiwz`: the sum is
@@ -2955,7 +2955,7 @@ pub unsafe fn fn_800717a0(this: usize, out: usize, param_3: u32) -> u32 {
             cell_x & 0xffff,
             cell_y & 0xffff,
             crate::game::layouts::DBc::at(this as usize).unk_ec() as u32,
-        ) as i8;
+        ) as u32 & 0xff;
         cell_x &= 0xfff0;
         let mut proceed = true;
         if kind == 2 {
@@ -2972,7 +2972,7 @@ pub unsafe fn fn_800717a0(this: usize, out: usize, param_3: u32) -> u32 {
         }
         if proceed {
             cell_x &= 0xffff;
-            let probed_x = ((read_f32(position) as f64 + far as f64) as i32 as u32) & 0xffff;
+            let probed_x = ((read_f32(position) + far) as i32 as u32) & 0xffff;
             if probed_x < cell_x {
                 let snapped_x = if kind == 0x12 {
                     w101_bias(cell_x.wrapping_sub(8))
@@ -3047,7 +3047,6 @@ pub unsafe fn fn_800717a0(this: usize, out: usize, param_3: u32) -> u32 {
 /// are literal; the overlapping stack block is reconstructed as one 12-float
 /// quad and one 24-float destination.
 pub unsafe fn fn_800768d0(this: usize, from: usize, to: usize) {
-    let mut point_y = crate::platform::GuestLocal::new( read_f32(from + 4));
     let mut point_x = crate::platform::GuestLocal::new( read_f32(from));
     loop {
         // observed 0x800768F0/0x8007693C: every row restarts the x march at
@@ -3057,7 +3056,7 @@ pub unsafe fn fn_800768d0(this: usize, from: usize, to: usize) {
             call_f64x2_u32x5(
                 W101_GRID_STEP,
                 *point_x as f64,
-                *point_y as f64,
+                read_f32(from + 4) as f64,
                 0x900_0000,
                 2,
                 crate::game::layouts::DBc::at(this as usize).unk_ec() as u32,
@@ -3076,7 +3075,7 @@ pub unsafe fn fn_800768d0(this: usize, from: usize, to: usize) {
         let reached = call1_f64_ptr(
             W101_GRID_MARCH,
             read_f32(to + 4) as f64,
-            (point_y.as_mut_ptr() as *mut f32) as u32,
+            (from + 4) as u32,
         );
         if reached != 0 {
             break;
@@ -3423,8 +3422,7 @@ pub unsafe fn fn_80072440(this: usize, from: usize, to: usize, out: usize) -> u3
     let target_x = snapped[3];
     let mut slope_y = from_y as f64;
     let mut sample = crate::platform::GuestLocal::new( from_x);
-    let slope = (((snapped[4] as f64 - slope_y) / (target_x as f64 - from_x as f64)) as f32).abs()
-        as f64;
+    let slope = ((snapped[4] - from_y) / (target_x - from_x)).abs() as f64;
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     let mut cell_x = call1_f32(W101_CAMERA_X, camera as u32) as i32;
     let mut last_x = read_f32(camera + 0x8fe70) as i32;
@@ -3483,7 +3481,7 @@ pub unsafe fn fn_80072440(this: usize, from: usize, to: usize, out: usize) -> u3
                 }
             }
         }
-        slope_y = (slope_y + slope) as f32 as f64;
+        slope_y = (slope_y as f32 + slope as f32) as f64;
     }
     let result = if hit {
         if out != 0 {
@@ -4340,13 +4338,15 @@ pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u3
     let pad = read_f32(W96_F_CEILING_PAD);
     let mut probe = crate::platform::GuestLocal::new( [pos_x, pos_y, 0.0f32, pos_x, pos_y + pad, 0.0f32]);
     let mut floor = pos_y + pad;
+    // 0x80072990: a successful 0x80072790 probe already counts as "found".
+    let mut result = 0u32;
     if crate::platform::in_frame(0x8007_2790, || fn_80072790(owner, probe.as_mut_ptr() as usize)) != 0 {
         floor = probe[4];
+        result = 1;
     }
     let step = read_f32(W96_F_STEP_TIER);
     let scale = read_f32(W91_F_FIXED_ONE);
     let mut y = pos_y;
-    let mut result = 0u32;
     loop {
         if floor < y {
             break;
@@ -4530,6 +4530,11 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
                                 bits |= 0x100;
                                 write_u32(entry + 0xd8, read_u32(entry + 0xd8) | 8);
                             }
+                        }
+                        // 0x80074260: `token & 0x10000000` drops the 0x04000000
+                        // answer bit again (rlwinm r27,r27,0,6,4).
+                        if token & 0x1000_0000 != 0 && bits & 0x4000_0000 != 0 {
+                            bits &= 0xfbff_ffff;
                         }
                         if platform::call2(W107_CALL_80081030, entry as u32, token) != 0 {
                             top = normal[1] - decoded[2];
@@ -4720,13 +4725,13 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
                             }
                             if platform::call2(W107_CALL_80081030, item as u32, token) != 0 {
                                 if lane == 0 {
-                                    let delta = point_x - (push + out[0]);
-                                    if 0.0f32 <= delta {
+                                    let delta = point_x - (out[0] - one);
+                                    if delta <= 0.0f32 {
                                         x -= delta;
                                     }
                                 } else {
-                                    let delta = point_x - (out[0] - one);
-                                    if delta <= 0.0f32 {
+                                    let delta = point_x - (push + out[0]);
+                                    if 0.0f32 <= delta {
                                         x -= delta;
                                     }
                                 }
@@ -4912,11 +4917,9 @@ pub unsafe fn fn_80075ca0(
                 break;
             }
         }
-        // observed 0x80075F3C: found ends the search; otherwise it steps up
-        // (`fadds f27,f27,f31`, +8).
-        if result != 0 {
-            break;
-        }
+        // observed 0x80075F3C: the found flag ends the search only on the
+        // `0x4899` arm (0x80075EC4 jumps straight to the step for the rest);
+        // otherwise it steps up (`fadds f27,f27,f31`, +8).
         y += step;
     }
     if result != 0 {
@@ -5996,7 +5999,9 @@ pub unsafe fn fn_8006d460(node: usize, index: u32, x: f64, y: f64) -> u32 {
                     accepted = true;
                 } else if kind == 1 && height < zero {
                     accepted = true;
-                } else if kind == 0 && zero < height {
+                // 0x8006D504/D508: `fcmpo height,0` then `bgt` to the reject
+                // path, so kind 0 accepts a height that is not above zero.
+                } else if kind == 0 && height <= zero {
                     accepted = true;
                 }
             }

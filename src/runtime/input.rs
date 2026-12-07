@@ -14075,14 +14075,14 @@ pub unsafe fn fn_801f4880(device: usize) {
         let node = platform::read_u32(slot);
         if platform::call3(BTA_MEMCMP, (node + 0x40) as u32, (device + 0x40) as u32, 6) == 0 {
             let head = platform::read_u32(WUD_HEAD_A) as usize;
-            if platform::call3(BTA_MEMCMP, (head + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
+            if platform::call3(BTA_MEMCMP, (platform::read_u32(head) + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
                 // Join the two neighbours around the slot.
                 platform::write_u32(
                     platform::read_u32(slot + 4) as usize + 8,
                     platform::read_u32(slot + 8),
                 );
                 let tail = platform::read_u32(WUD_TAIL_A);
-                if platform::call3(BTA_MEMCMP, (tail + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
+                if platform::call3(BTA_MEMCMP, (platform::read_u32(tail as usize) + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
                     platform::write_u32(WUD_TAIL_A, platform::read_u32(slot + 4));
                 } else {
                     platform::write_u32(
@@ -14139,13 +14139,13 @@ pub unsafe fn fn_801f49a0(device: usize) {
         let node = platform::read_u32(slot);
         if platform::call3(BTA_MEMCMP, (node + 0x40) as u32, (device + 0x40) as u32, 6) == 0 {
             let tail = platform::read_u32(WUD_TAIL_A);
-            if platform::call3(BTA_MEMCMP, (tail + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
+            if platform::call3(BTA_MEMCMP, (platform::read_u32(tail as usize) + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
                 platform::write_u32(
                     platform::read_u32(slot + 8) as usize + 4,
                     platform::read_u32(slot + 4),
                 );
                 let head = platform::read_u32(WUD_HEAD_A) as usize;
-                if platform::call3(BTA_MEMCMP, (head + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
+                if platform::call3(BTA_MEMCMP, (platform::read_u32(head) + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
                     platform::write_u32(WUD_HEAD_A, platform::read_u32(slot + 8));
                 } else {
                     platform::write_u32(
@@ -14299,13 +14299,13 @@ pub unsafe fn fn_801f4c30(device: usize) {
         let node = platform::read_u32(slot);
         if platform::call3(BTA_MEMCMP, (node + 0x40) as u32, (device + 0x40) as u32, 6) == 0 {
             let head = platform::read_u32(WUD_HEAD_B) as usize;
-            if platform::call3(BTA_MEMCMP, (head + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
+            if platform::call3(BTA_MEMCMP, (platform::read_u32(head) + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
                 platform::write_u32(
                     platform::read_u32(slot + 4) as usize + 8,
                     platform::read_u32(slot + 8),
                 );
                 let tail = platform::read_u32(WUD_TAIL_B);
-                if platform::call3(BTA_MEMCMP, (tail + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
+                if platform::call3(BTA_MEMCMP, (platform::read_u32(tail as usize) + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
                     platform::write_u32(WUD_TAIL_B, platform::read_u32(slot + 4));
                 } else {
                     platform::write_u32(
@@ -14357,13 +14357,13 @@ pub unsafe fn fn_801f4d50(device: usize) {
         let node = platform::read_u32(slot);
         if platform::call3(BTA_MEMCMP, (node + 0x40) as u32, (device + 0x40) as u32, 6) == 0 {
             let tail = platform::read_u32(WUD_TAIL_B);
-            if platform::call3(BTA_MEMCMP, (tail + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
+            if platform::call3(BTA_MEMCMP, (platform::read_u32(tail as usize) + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
                 platform::write_u32(
                     platform::read_u32(slot + 8) as usize + 4,
                     platform::read_u32(slot + 4),
                 );
                 let head = platform::read_u32(WUD_HEAD_B) as usize;
-                if platform::call3(BTA_MEMCMP, (head + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
+                if platform::call3(BTA_MEMCMP, (platform::read_u32(head) + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
                     platform::write_u32(WUD_HEAD_B, platform::read_u32(slot + 8));
                 } else {
                     platform::write_u32(
@@ -16530,10 +16530,12 @@ pub unsafe fn fn_801fbb40(bd_addr: usize) {
                     BTA_DM_PENDING_MASK,
                     platform::read_u32(BTA_DM_PENDING_MASK) & !(1u32 << index),
                 );
-                // observed: a four-byte parameter whose first halfword is `2`.
-                let mut parameter = crate::platform::GuestLocal::new( [0u8; 4]);
+                // observed: an eight-byte parameter whose first halfword is `2`
+                // and whose halfword at `+4` is the clock offset.
+                let mut parameter = crate::platform::GuestLocal::new( [0u8; 8]);
                 let parameter_base = parameter.as_mut_ptr() as usize;
                 platform::write_u16(parameter_base, 2);
+                platform::write_u16(parameter_base + 4, clock as u16);
                 let kind = if clock == 0x1200 { 2 } else { 1 };
                 platform::call6(
                     HCI_CONNECT_DESCRIPTOR,
@@ -16798,7 +16800,7 @@ pub unsafe fn fn_801fc1c4(addr: u32, code: usize, name: usize) -> u32 {
     platform::write_u8(base + 0xFF, platform::read_u8(code + 1));
     platform::write_u8(base + 0x100, platform::read_u8(code + 2));
     platform::call3(BTA_STRNCPY, (base + 6) as u32, name as u32, 0x20);
-    platform::write_u8(base + 0x16, 0);
+    platform::write_u8(base + 0x26, 0);
     platform::call2(
         platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize,
         2,
@@ -17549,7 +17551,7 @@ pub unsafe fn fn_801f1720() -> u32 {
             offset += 2;
         }
     }
-    platform::write_u32(WUD_CHECKSUM, (sum.wrapping_mul(0x1_0000)) | folded);
+    platform::write_u32(WUD_CHECKSUM, ((sum & 0xFFFF).wrapping_mul(0x1_0000)) | folded);
     100
 }
 
@@ -18103,11 +18105,10 @@ const HID_REPORT_DISPATCH: usize = 0x801F_8820;
 const HID_LENGTH_BIAS: usize = 0x803C_DDBA;
 /// `0x801F9C50`: variadic trace forwarder behind the seven 20-byte guards.
 const HID_TRACE_FORWARD: usize = 0x801F_9C50;
-/// `0x801F9D50` / `0x801F9D90` / `0x801F9D30`: the guarded variadic trace
-/// entries, called with four, six and three formatted arguments.
+/// `0x801F9D50` / `0x801F9D90`: the guarded variadic trace entries, called
+/// with four and six formatted arguments.
 const HID_TRACE_4: usize = 0x801F_9D50;
 const HID_TRACE_6: usize = 0x801F_9D90;
-const HID_TRACE_3: usize = 0x801F_9D30;
 /// `0x801F87B0`: pool error reporter `(code, message)`.
 const GKI_POOL_ERROR: usize = 0x801F_87B0;
 
@@ -18286,17 +18287,19 @@ pub unsafe fn fn_801f0180() -> u32 {
         if found != 0 {
             // observed: "Found the registered WBC in database".
             fn_801f6a70();
-            if platform::read_u8(found + 0x59) < 2
-                && platform::call3(
-                    BT_NAME_MATCH,
-                    WUD_SEARCH_RESULT as u32,
-                    (found + 0x40) as u32,
-                    6,
-                ) != 0
+            if platform::read_u8(found + 0x59) >= 2 {
+                return result;
+            }
+            if platform::call3(
+                BT_NAME_MATCH,
+                WUD_SEARCH_RESULT as u32,
+                (found + 0x40) as u32,
+                6,
+            ) != 0
             {
                 // observed: "Removed WBC data".
                 fn_801f6a70();
-    platform::in_frame(0x801F_4D50, || fn_801f4d50(found));
+                platform::in_frame(0x801F_4D50, || fn_801f4d50(found));
                 platform::in_frame(0x801F_4620, || fn_801f4620((found + 0x40) as u32));
             }
         }
@@ -18621,7 +18624,7 @@ pub unsafe fn fn_801f02f0() -> u32 {
                     offset += 2;
                 }
             }
-            platform::write_u32(WUD_CHECKSUM, (sum.wrapping_mul(0x1_0000)) | folded);
+            platform::write_u32(WUD_CHECKSUM, ((sum & 0xFFFF).wrapping_mul(0x1_0000)) | folded);
         }
 
         result = 7;
@@ -19685,7 +19688,13 @@ pub unsafe fn fn_801ffec4(address: usize) -> u32 {
             }
         }
         if trace_level > 4 {
-            platform::call3(HID_TRACE_3, 0x504, MSG_FIND_RESULT as u32, index);
+            platform::call4(
+                HID_TRACE_4,
+                0x504,
+                MSG_FIND_RESULT as u32,
+                index,
+                0x10,
+            );
         }
     }
 
@@ -22858,7 +22867,7 @@ pub unsafe fn fn_801f8bc0(_arg0: u32, packet: usize) {
         && platform::read_u16(HID_ACL_THRESHOLD) < platform::read_u16(packet + 2)
     {
         let first = platform::read_u8(payload);
-        payload += 1;
+        payload += 2;
         let remaining = (first as u32
             + platform::read_u8(packet + offset + 9) as u32 * 0x100)
             & 0xCFFF;
@@ -23296,7 +23305,7 @@ pub unsafe fn fn_801fd16c(arg0: u32, arg1: u32, mask: u32, flag: u32) -> u32 {
             if remaining & (1u32 << bit) != 0 {
                 remaining &= !(1u32 << bit);
                 let channel =
-                    platform::read_u16(BTM_FEATURE_BIT_TABLE + bit as usize * 2) as u32;
+                    platform::read_u32(BTM_FEATURE_BIT_TABLE + bit as usize * 4);
                 let offset = ((channel >> 3) & 0x3FC) as usize;
                 let word = u32::from_be_bytes([
                     map[offset],
@@ -28942,29 +28951,29 @@ pub unsafe fn fn_801e39c0(channel: u32, mode: u32, callback: u32) {
 
                 kpad_ring_push(control, &kpad_single_byte_block(0x13, 0x04, 0));
                 kpad_ring_push(control, &kpad_single_byte_block(0x1A, 0x04, 0));
-                kpad_ring_push(control, &kpad_register_write(0x4B00_0030, &[0x01], 0));
+                kpad_ring_push(control, &kpad_register_write(0x04B0_0030, &[0x01], 0));
 
                 let mut nine = [0u8; 9];
                 for (offset, byte) in nine.iter_mut().enumerate() {
                     *byte = platform::read_u8(KPAD_WBC_TABLE_802F6CD8 + row * 9 + offset);
                 }
-                // unknown: the `0x4B000xx` register bank has no name in the
+                // unknown: the `0x04B000xx` register bank has no name in the
                 // export; only the addresses and the payload strides are literal.
-                kpad_ring_push(control, &kpad_register_write(0x4B00_0000, &nine, 0));
+                kpad_ring_push(control, &kpad_register_write(0x04B0_0000, &nine, 0));
 
                 let mut two = [0u8; 2];
                 for (offset, byte) in two.iter_mut().enumerate() {
                     *byte = platform::read_u8(KPAD_WBC_TABLE_802F6D08 + row * 2 + offset);
                 }
-                kpad_ring_push(control, &kpad_register_write(0x4B00_001A, &two, 0));
+                kpad_ring_push(control, &kpad_register_write(0x04B0_001A, &two, 0));
 
                 kpad_ring_push(
                     control,
-                    &kpad_register_write(0x4B00_0033, &[mode as u8], 0),
+                    &kpad_register_write(0x04B0_0033, &[mode as u8], 0),
                 );
                 kpad_ring_push(
                     control,
-                    &kpad_register_write(0x4B00_0030, &[0x08], KPAD_WBC_STEP_801E3980),
+                    &kpad_register_write(0x04B0_0030, &[0x08], KPAD_WBC_STEP_801E3980),
                 );
                 kpad_ring_push(
                     control,

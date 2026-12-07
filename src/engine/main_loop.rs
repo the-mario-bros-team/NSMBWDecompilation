@@ -6359,10 +6359,11 @@ pub unsafe fn fn_802e1cf4(
                 if (d as i32) < (base as i32) {
                     digit = d;
                 } else {
-                    // observed: decimal class but `digit >= base`. The export
-                    // sets 0x20 here and then maps every non-0x10 state to
-                    // 0x40, so this ends the scan without a value.
-                    state = 0x40;
+                    // observed 0x802E1F8C..0x802E1F98: decimal class but
+                    // `digit >= base`. The export keeps 0x20 when a digit was
+                    // already seen (state 0x10) and 0x40 otherwise, so the value
+                    // survives for e.g. "19" with base 8.
+                    state = if state == 0x10 { 0x20 } else { 0x40 };
                     continue;
                 }
             } else {
@@ -7813,7 +7814,9 @@ pub unsafe fn fn_802e7e44(x: f64) -> f64 {
         if exponent < 0x14 {
             if exponent < 0 {
                 if edge < bias + x {
-                    if x < 0.0 {
+                    // observed 0x802E7E98: the test is the sign bit of the high
+                    // word (`cmpi r5,0`), so -0.0 also takes the `-0.0` arm.
+                    if (hi as i32) < 0 {
                         hi = 0x8000_0000;
                         lo = 0;
                     } else if bits != 0 {
@@ -7899,8 +7902,11 @@ pub unsafe fn fn_802e8084(x: f64) -> f64 {
         if exponent < 0x14 {
             if exponent < 0 {
                 if edge < bias + x {
-                    if x < 0.0 {
-                        if bits != 0 {
+                    // observed 0x802E80D8..0x802E80F0: the tests are the sign
+                    // bit of the high word and then `(|hi| | lo) != 0`, so -0.0
+                    // is kept verbatim.
+                    if (hi as i32) < 0 {
+                        if ((hi & 0x7FFF_FFFF) | lo) != 0 {
                             hi = 0xBFF0_0000;
                             lo = 0;
                         }
@@ -8377,13 +8383,13 @@ pub unsafe fn fn_802e51dc(x: f64) -> f64 {
             let t4 = t2 * t2;
             let scaled = signed_to_f64_bits(power) - read_f64(sda2(-0x37F0));
             let poly = t2
-                * (read_f64(sda2(-0x3828))
-                    + t4 * (read_f64(sda2(-0x3820))
-                        + t4 * (read_f64(sda2(-0x3818)) + read_f64(sda2(-0x3810)) * t4)))
+                * (read_f64(sda2(-0x3810))
+                    + t4 * (read_f64(sda2(-0x3808))
+                        + t4 * (read_f64(sda2(-0x3800)) + read_f64(sda2(-0x37F8)) * t4)))
                 + t4
-                    * (read_f64(sda2(-0x3808))
-                        + t4 * (read_f64(sda2(-0x3800))
-                            + read_f64(sda2(-0x37F8)) * t4));
+                    * (read_f64(sda2(-0x3828))
+                        + t4 * (read_f64(sda2(-0x3820))
+                            + read_f64(sda2(-0x3818)) * t4));
             if (((mantissa.wrapping_sub(0x0006_147A)) | 0x0006_B851_u32.wrapping_sub(mantissa))
                 as i32)
                 < 1
@@ -8547,7 +8553,7 @@ pub unsafe fn fn_802e79c4(y: f64, x: f64, quadrant: u32) -> f64 {
                                                         * (read_f64(0x802F_E250)
                                                             + fourth * read_f64(0x802F_E260)))))
                             + sq
-                                * ((read_f64(0x802F_E258) + fourth * read_f64(0x802F_E268))
+                                * (read_f64(0x802F_E218)
                                     + fourth
                                         * (read_f64(0x802F_E228)
                                             + fourth
@@ -8556,8 +8562,7 @@ pub unsafe fn fn_802e79c4(y: f64, x: f64, quadrant: u32) -> f64 {
                                                         * (read_f64(0x802F_E248)
                                                             + fourth
                                                                 * (read_f64(0x802F_E258)
-                                                                    + fourth
-                                                                        * read_f64(0x802F_E268))))))))
+                                                                    + fourth * read_f64(0x802F_E268))))))))
             + read_f64(0x802F_E208) * sq * reduced;
 
         let angle = reduced + poly;
@@ -8792,7 +8797,9 @@ pub unsafe fn fn_802e8620(x: f64) -> f64 {
             remainder -= trial;
             exponent_bits = exponent_bits.wrapping_add(bit);
         }
-        remainder = (((lo & 0x7FFF_FFFF) >> 30) as i32).wrapping_add(remainder.wrapping_mul(2));
+        // observed 0x802E873C: `rlwinm r5,r0,1,31,31` extracts bit 31 of `lo`,
+        // the next dividend bit the recurrence shifts in.
+        remainder = ((lo >> 31) as i32).wrapping_add(remainder.wrapping_mul(2));
         lo = shifted;
         bit >>= 1;
     }
@@ -8978,7 +8985,9 @@ pub unsafe fn fn_802ec0f4(
         param_2,
     );
     platform::write_u32(param_3, *word);
-    match result {
+    // observed 0x802EC150: `rlwinm. r0,r3,0,24,31` truncates the stub result to
+    // its low byte before the three-way map.
+    match result & 0xFF {
         0 => 0,
         2 => 2,
         _ => 1,
@@ -9101,7 +9110,9 @@ pub unsafe fn fn_802ece28(channel: usize) -> i32 {
     if result == 0 {
         let mut payload = crate::platform::GuestLocal::new( [0_u32; 0x100]);
         let mut length = crate::platform::GuestLocal::<u32>::new( 0x400_u32);
-        platform::call5(
+        // observed 0x802ECFF4: `mr r30,r3` keeps the read-back status, which is
+        // what the epilogue returns when the final send is skipped.
+        result = platform::call5(
             FN_802EC374,
             payload.as_mut_ptr() as u32,
             platform::read_u32(G_804272C0) & 0xFFFF_FC00,
@@ -10348,7 +10359,9 @@ pub unsafe fn fn_802e4c04(y: f64, x: f64) -> f64 {
         }
         let mut result;
         if abs_x == 0 && x_lo == 0 {
-            result = if y < 0.0 {
+            // observed 0x802E4CCC..0x802E4CDC: `cmpi r5,0` tests the sign bit of
+            // y's high word, so -0.0 takes the `-pi/2` arm.
+            result = if (y_hi as i32) < 0 {
                 read_f64(sda2(-0x38B0))
             } else {
                 read_f64(sda2(-0x38A8))

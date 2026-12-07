@@ -656,8 +656,8 @@ pub unsafe fn fn_80a33970(this: usize, direction: usize, blend: u32) {
 /// the `f64` constant, so the sign values are reconstructed from the bit
 /// pattern rather than read from prose.
 pub unsafe fn fn_80a339f0(this: usize) {
-    let step = call0_ret_f64(FN_800B30C0);
-    let distance = (read_f32(this + 0xAC) as f64 - step) as f32;
+    let step = call0_ret_f32(FN_800B30C0);
+    let distance = read_f32(this + 0xAC) - step;
     // observed: `fmuls` then `fadds`, each rounded to single.
     let reach = read_f32(crate::platform::rel(W99_F32_80B2BFD0))
         + read_f32(crate::platform::rel(W99_F32_80B2C014)) * read_f32(platform::read_u32(W99_DAT_80429E00) as usize + 0x40);

@@ -2032,17 +2032,24 @@ pub unsafe fn fn_80702520(
     trigger: u32,
 ) {
     if platform::read_u8(record + 1) < 2 {
+        let mut handled = false;
         if player as i32 == selected && trigger != 0 {
             let count = platform::read_u8(record + 1) + 1;
             platform::write_u8(record + 1, count);
             if count > 1 {
                 abi_call3!(0x800B_3720, player, 0x15, 0);
                 platform::write_u8(record, 0);
+                handled = true;
             }
-        } else if enabled == 0 || player as i32 != selected {
-            crate::platform::in_frame(crate::platform::rel(0x8070_24C0u32), || fn_807024c0(record, player));
-        } else {
-            crate::platform::in_frame(crate::platform::rel(0x8070_2470u32), || fn_80702470(record, player));
+        }
+        // observed 0x8070255C: a first increment (`count < 2`) still falls
+        // through to the 0x80702580 dispatch.
+        if !handled {
+            if enabled == 0 || player as i32 != selected {
+                crate::platform::in_frame(crate::platform::rel(0x8070_24C0u32), || fn_807024c0(record, player));
+            } else {
+                crate::platform::in_frame(crate::platform::rel(0x8070_2470u32), || fn_80702470(record, player));
+            }
         }
     }
 }

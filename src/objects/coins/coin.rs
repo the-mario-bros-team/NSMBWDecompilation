@@ -2527,7 +2527,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
         platform::write_u32(this + 0xA78, 0xFFF);
         write_f32(this + 0xA68, read_f32(crate::platform::rel(W157_F32_80B2C54C)));
         write_f32(this + 0xA64, read_f32(crate::platform::rel(W157_F32_80B2C53C)));
-        w157_set_state(this, crate::platform::rel(W157_DESC_80B70768));
+        w157_set_state(this, crate::platform::rel(0x80B7_0768));
     }
 
     /// Copies the home position (`+0x6E8..+0x6F0`) back into `+0xAC..+0xB4`.
@@ -2568,7 +2568,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
                 if platform::read_u32(this + 0x71C) == 0 {
                     call2_f64(W157_FN_80021690, read_f32(this + 0xB0) as f64, this as u32);
                     if platform::read_u32(this + 0xA7C) == 0xD {
-                        w157_set_state(this, crate::platform::rel(W157_DESC_80B706E8));
+                        w157_set_state(this, crate::platform::rel(0x80B7_06E8));
                     } else {
                         w157_set_state(this, W157_STATE_80353930);
                     }
@@ -2603,7 +2603,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
             fn_80a3de90(this);
             let side = call2(FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
             platform::write_u8(this + 0x348, side);
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B70828));
+            w157_set_state(this, crate::platform::rel(0x80B7_0828));
         }
         2 => {
             fn_80a3de90(this);
@@ -2611,7 +2611,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
             platform::write_u8(this + 0x348, side);
             platform::write_u8(this + 0xA95, 2);
             platform::write_u8(this + 0xA94, 2);
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B70828));
+            w157_set_state(this, crate::platform::rel(0x80B7_0828));
         }
         4 => {
             // observed: `rlwinm r6,r29,30,26,29` - a 4-byte index into three
@@ -2623,7 +2623,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
             );
             write_f32(this + 0xA68, read_f32(crate::platform::rel(W157_F32_80B2C4FC) + index));
             write_f32(this + 0xA64, read_f32(crate::platform::rel(W157_F32_80B2C508) + index));
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B707A8));
+            w157_set_state(this, crate::platform::rel(0x80B7_07A8));
         }
         5 | 0xB => {
             write_f32(
@@ -2634,7 +2634,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
         }
         6 => {
             restore_home(this);
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B709A8));
+            w157_set_state(this, crate::platform::rel(0x80B7_09A8));
         }
         7 => {
             fn_80a3de90(this);
@@ -2645,7 +2645,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
             platform::write_u8(this + 0x124, 0);
             platform::write_u8(this + 0x45D, 0);
             platform::write_u8(this + 0x45C, 1);
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B70868));
+            w157_set_state(this, crate::platform::rel(0x80B7_0868));
         }
         8 => {
             if platform::read_u32(this + 0x718) == 0 {
@@ -2665,7 +2665,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
         9 => {
             // observed: `rlwinm r0,r29,20,28,31` stored at `+0xA99`.
             platform::write_u8(this + 0xA99, ((kind >> 12) & 0xF) as u8);
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B708E8));
+            w157_set_state(this, crate::platform::rel(0x80B7_08E8));
             // observed: `lbz` / `extsh` / `bl 0x80069530` - the sound variant.
             let variant_id = call1(
                 W157_FN_80069530,
@@ -2684,15 +2684,15 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
             let _ = platform::in_frame(crate::platform::rel(0x80A3_F280u32), || fn_80a3f280(this));
         }
         0xA => {
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B70928));
+            w157_set_state(this, crate::platform::rel(0x80B7_0928));
             let _ = platform::in_frame(crate::platform::rel(0x80A3_F280u32), || fn_80a3f280(this));
         }
         0xC => {
             restore_home(this);
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B70968));
+            w157_set_state(this, crate::platform::rel(0x80B7_0968));
         }
         0xE => {
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B709E8));
+            w157_set_state(this, crate::platform::rel(0x80B7_09E8));
             return 1;
         }
         0xF => {
@@ -2740,12 +2740,12 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
                 write_f32(this + 0xDC, read_f32(crate::platform::rel(W157_F32_80B2C550)));
                 write_f32(this + 0xE0, read_f32(crate::platform::rel(W157_F32_80B2C550)));
                 write_f32(this + 0xE4, read_f32(crate::platform::rel(W157_F32_80B2C550)));
-                w157_set_state(this, crate::platform::rel(W157_DESC_80B70A28));
+                w157_set_state(this, crate::platform::rel(0x80B7_0A28));
                 return 1;
             }
             w157_rebind_stage(this);
             platform::write_u32(this + 0xA7C, 0);
-            w157_set_state(this, crate::platform::rel(W157_DESC_80B706E8));
+            w157_set_state(this, crate::platform::rel(0x80B7_06E8));
             return 1;
         }
         _ => neutral_arm(this),

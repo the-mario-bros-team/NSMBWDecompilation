@@ -1513,9 +1513,10 @@ pub unsafe fn fn_80a0adc0(this: usize) {
                 2,
                 matrix.as_mut_ptr() as u32,
             );
-            // observed 0x80A0AF50/0x80A0AF54: the actor height at `+0x6C` is
-            // stored into word 11 of the 48-byte matrix before it is copied out.
-            matrix[11] = read_f32(this + 0x6C);
+            // observed 0x80A0AF50/0x80A0AF54: the module constant at
+            // `0x80B2AC44` (`0x6C` off the `0x80B2ABD8` base) is stored into
+            // word 11 of the 48-byte matrix before it is copied out.
+            matrix[11] = read_f32(crate::platform::rel(W98_DAT_80B2AC44));
         } else {
             call4_f64x3(
                 W98_FN_801C0BD0,
@@ -1643,9 +1644,10 @@ pub unsafe fn fn_80a0b080(this: usize) {
             0,
             matrix.as_mut_ptr() as u32,
         );
-        // observed 0x80A0B1CC/0x80A0B1D4: the actor height at `+0x6C` patches
-        // word 11 of the 48-byte matrix before the copy.
-        matrix[11] = read_f32(this + 0x6C);
+        // observed 0x80A0B1CC/0x80A0B1D4: the module constant at `0x80B2AC44`
+        // (`0x6C` off the `0x80B2ABD8` base) patches word 11 of the 48-byte
+        // matrix before the copy.
+        matrix[11] = read_f32(crate::platform::rel(W98_DAT_80B2AC44));
         call2(W98_FN_8016A170, (this + 0x69C) as u32, matrix.as_ptr() as u32);
         call2(W98_FN_8016A150, (this + 0x69C) as u32, (this + 0xDC) as u32);
         call2(W98_FN_8016A1A0, (this + 0x69C) as u32, 0);

@@ -278,7 +278,7 @@ pub unsafe fn fn_800774a0(this: usize, index: u32) -> u32 {
         cell as u32,
         index,
     );
-    if (index & 0x3ff) > 0x100 && (flags & 0x400) != 0 && (index >> 10) & 0x3f != 0 {
+    if (index & 0x3ff) > 0x100 && (flags & 0x400) != 0 && (index >> 4) & 0x3f != 0 {
         flags &= !0x400;
     }
     flags
@@ -2584,7 +2584,11 @@ pub unsafe fn fn_8007bef0(this: usize) {
     crate::game::layouts::DBg::at(this as usize).set_unk_90024(0);
     crate::game::layouts::DBg::at(this as usize).set_unk_90025(0);
     let frame = call0_ret(0x8005_FD20);
-    if frame.wrapping_sub(1).leading_zeros() < 32 {
+    // observed 0x8007C0D4..0x8007C0E0: `addi r0,r3,-1` / `cntlzw` /
+    // `rlwinm. 27,5,31` / `bne` - the store runs when the masked count is 0,
+    // i.e. for `frame == 1` (or `frame - 1 >= 0x80000000`).
+    let age = frame.wrapping_sub(1);
+    if age.leading_zeros() == 0 || age == 0 {
         crate::game::layouts::DBg::at(this as usize).set_unk_900a4(f32::from_bits(crate::game::layouts::DBg::at(this as usize).unk_8fe8c().to_bits()));
     }
     let one = read_u32(W91_F_ONE_ALT);
@@ -2676,7 +2680,9 @@ pub unsafe fn fn_8007bef0(this: usize) {
     crate::game::layouts::DBg::at(this as usize).set_unk_9012c(zero);
     for pair in 0..2usize {
         let base = this + pair * 0x28;
-        for off in 0..8usize {
+        // observed 0x8007C620..0x8007C6C0: four halves of five `stfs`, so ten
+        // words per `0x28` pair.
+        for off in 0..10usize {
             write_u32(base + 0x90130 + off * 4, zero);
         }
         for off in 0..5usize {
@@ -4521,7 +4527,7 @@ pub unsafe fn fn_800777b0(_this: u32, token: u32, x: u32, layer: u32) {
         W115_CALL_80082140,
         read_u32(G_BG_SCENE),
         read_u8(read_u32(G_STAGE_INFO) as usize + 0x120e) as u32,
-        outputs[2] as i16 as u32,
+        outputs[2] as u32,
         layer,
         value as u32,
     );

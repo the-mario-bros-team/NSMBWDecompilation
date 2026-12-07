@@ -1359,7 +1359,9 @@ pub unsafe fn fn_8019f1f0(callback_arg: u32) {
     write_u32(AI_VOLUME, 0);
     write_u32(AI_INTR_TIMING, 0);
 
-    let mut control = (read_u32(AI_CONTROL) & 0xFFFF_FFCA) | 0x20;
+    write_u32(AI_CONTROL, (read_u32(AI_CONTROL) & 0xFFFF_FFCA) | 0x20);
+    // 0x8019F2EC `rlwinm r0,r0,26,31,31` extracts bit 6 (0x40); the branch at
+    // 0x8019F2F8 skips the block when it is set.
     if (read_u32(AI_CONTROL) >> 6) & 1 != 1 {
         // observed 0x8019F300 `rlwinm r0,r0,0,26,24` (mask 0xFFFFFFBF) clears bit 6
         // only; bit 5 was set two stores earlier at 0x8019F2E0.
@@ -1368,9 +1370,7 @@ pub unsafe fn fn_8019f1f0(callback_arg: u32) {
         platform::in_frame(0x8019_F490, || fn_8019f490());
         write_u32(AI_CONTROL, read_u32(AI_CONTROL) | 0x40);
         platform::call1(FN_801B1180, state);
-        control = read_u32(AI_CONTROL);
     }
-    write_u32(AI_CONTROL, control);
 
     write_u32(SDA_IRQ_CALLBACK, 0);
     write_u32(SDA_IRQ_CALLBACK_ARG, callback_arg);
@@ -13351,8 +13351,8 @@ pub unsafe fn fn_801a08f0() {
         let base = JAS_DSP_BLOCK_C + fill_bank * 0x480;
         let mut blocks = crate::platform::GuestLocal::new( [
             base as u32,
-            (base + 0x120) as u32,
-            (base + 0x240) as u32,
+            (base + 0x180) as u32,
+            (base + 0x300) as u32,
         ]);
         platform::call2(FN_801AC440, base as u32, 0x480);
         platform::call2(
@@ -13753,9 +13753,11 @@ pub unsafe fn fn_801a3290(position: u32, out_a: u32, out_b: u32) {
     let scale = read_f32(SDA2_PAN_SCALE);
     let divisor = read_f32(SDA2_PAN_DIVISOR);
 
-    // observed: `0x43300000` above `position` (`lfd`) minus the 2^52 double.
-    let position = f64::from_bits(0x4330_0000_0000_0000 | position as u64) - offset;
-    let angle = (scale as f64 * position) / divisor as f64;
+    // observed: `0x43300000` above `position` (`lfd`) minus the 2^52 double,
+    // rounded to single by `0x801A32BC fsubs`; `0x801A32C4 fmuls` and
+    // `0x801A32D8 fdivs` then round each step.
+    let position = (f64::from_bits(0x4330_0000_0000_0000 | position as u64) - offset) as f32;
+    let angle = ((scale * position) / divisor) as f64;
     let curve = wave90_call_f64(FN_802E7FBC, angle) as f32;
 
     let ceiling = read_f32(SDA2_PAN_CEILING);
@@ -13767,7 +13769,9 @@ pub unsafe fn fn_801a3290(position: u32, out_a: u32, out_b: u32) {
     let value = gain as i32 as u16;
 
     write_u16(out_b as usize, value);
-    write_u16(out_a as usize, 0x7FFF - value);
+    // 0x801A3324 `subfic r0,r0,32767` after `rlwinm ...,16,16,31` is a
+    // wrapping 16-bit subtraction.
+    write_u16(out_a as usize, 0x7FFFu16.wrapping_sub(value));
 }
 
 /// Mixes 96 frames of three 8-bit sample streams.
@@ -16285,6 +16289,8 @@ pub unsafe fn fn_801ac810() -> u32 {
 /// # Confidence
 /// medium - the comparison loop is literal; the field role is inferred.
 pub unsafe fn fn_801ac820(target: i32) {
+    // 0x801AC828 `cmp cr0,r4,r3` / `0x801AC82C bc 12,1` (CR0.GT) loops while
+    // the register field is above the target.
     while target < (((crate::runtime::os::get_hid2() >> 24) & 0xF) as i32) {
         core::hint::spin_loop();
     }
@@ -17192,7 +17198,9 @@ pub unsafe fn fn_80197300(this: u32, table: u32, index: u32) -> u32 {
     write_u32(t + 0x60, table);
     let allocated = platform::call1(FN_802B9210, 1);
     let created = if allocated != 0 {
-        call0_u32(FN_8019EC90)
+        // `0x8019EC90` is a bare `blr`; `0x80197354 bl` leaves r3 = the
+        // allocation, which `0x80197358 stw r3,0x5C(r30)` stores.
+        allocated
     } else {
         0
     };
@@ -22504,12 +22512,11 @@ pub unsafe fn fn_801acf50(_callback: usize, _stack: usize) {
 pub unsafe fn fn_801ae050(target: usize) {
     // observed: 0x4BFFE53D = bl 0x801AC5A0; 0x7C0004AC = sync;
     // 0x4C00012C = isync; 0x7FE903A6 = mtspr 9,r31; 0x4E800420 = bctr.
-    platform::call0(FN_801AC5A0);
+    // 0x801AE070 `mtspr ctr,r31` / `bcctr 20,0`: the jump forward keeps r3 as
+    // the `HID0 | 0x800` result that `0x801AC5A0` returned.
+    let hid0 = call0_u32(FN_801AC5A0);
     core::arch::asm!("sync", "isync", options(nostack));
-    // observed: the jump target starts with whatever `0x801AC5A0` left in r3
-    // (its `HID0 | 0x800` result); a Rust `call0` cannot forward that value, so
-    // the target is entered with the no-argument convention the export shows.
-    platform::call0(target);
+    platform::call1(target, hid0);
 }
 
 /// Host entry for the PowerPC-only routine.

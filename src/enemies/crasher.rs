@@ -170,9 +170,11 @@ pub unsafe fn fn_80a48e40(actor: usize) {
             w109_set_state(actor, crate::platform::rel(W109_STATE_WALK));
         }
     } else {
+        // observed 0x80A48E94: `lbz r0,0x6A2(r31)` - the side byte saved before
+        // the flip at `0x80A48E00`, not the live `+0x348`.
         platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
             actor,
-            read_i16(W109_MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
+            read_i16(W109_MAIN_SIDE_ANGLES + platform::read_u8(actor + 0x6A2) as usize * 2) as i32,
             0x800,
         ));
     }

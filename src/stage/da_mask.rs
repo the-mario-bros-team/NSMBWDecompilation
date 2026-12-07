@@ -36,7 +36,7 @@ pub unsafe fn fn_80125cc0(object: usize) -> u32 {
         // observed 0x80125CE4/0x80125CE8: the query runs on the player that
         // `0x80125F10` returns (0x80057CD0 is an actor-state query).
         let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
-        if platform::call1(FUN_80057CD0, player) != 0 {
+        if platform::call1(FUN_80057CD0, player) == 0 {
             return 1;
         }
     }
@@ -161,11 +161,11 @@ pub unsafe fn fn_80125ff0(object: usize, probe_a: u32, probe_b: u32) -> u32 {
 /// medium - the range test and call are literal; the pad-mode role is
 /// inferred from the shared `r13 - 0x56E0` global.
 pub unsafe fn fn_801250d0(object: usize) {
-    // observed 0x80125A44 `bl 0x800CD240` runs before 0x80125A4C `lwz
-    // r13-0x56E0` / 0x80125A50 `lbz 0x20`: the callee can re-point the slot.
-    let pad = call0_u32(W91_FUN_800CD240) as u8;
+    // observed 0x801250E8/0x801250EC: the pad mode is read before the
+    // 0x800CD240 call, so the callee's update is not seen here.
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = platform::read_u8(input + 0x20) as u32;
+    let pad = call0_u32(W91_FUN_800CD240) as u8;
     if pad == 0 && (mode.wrapping_sub(0x10) < 3 || mode == 0x30) {
         let _ = vcall0(object + 0x460, 0x10);
     }
@@ -242,9 +242,9 @@ pub unsafe fn fn_80125140(object: usize) {
 /// medium - every store and call is literal; the `+0x394` triple is inferred
 /// to be a cached target position.
 pub unsafe fn fn_80125450(object: usize) {
+    let pad = call0_u32(W91_FUN_800CD240) as u8;
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = platform::read_u8(input + 0x20);
-    let pad = call0_u32(W91_FUN_800CD240) as u8;
     if pad != 1 && (pad != 0 || mode != 0) {
         let target = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object)) as usize;
         if target != 0 {
@@ -331,9 +331,11 @@ pub unsafe fn fn_80125450(object: usize) {
 /// medium - the guard and call are literal; the callee's jump table is not
 /// recovered, so it is invoked by raw address.
 pub unsafe fn fn_80125a30(object: usize) {
+    // observed 0x80125A44 `bl 0x800CD240` runs before 0x80125A4C `lwz
+    // r13-0x56E0` / 0x80125A50 `lbz 0x20`: the callee can re-point the slot.
+    let pad = call0_u32(W91_FUN_800CD240) as u8;
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = platform::read_u8(input + 0x20) as u32;
-    let pad = call0_u32(W91_FUN_800CD240) as u8;
     if pad == 0 && (mode.wrapping_sub(0x10) < 3 || mode == 0x30) {
         let _ = call_f64_u32(
             W91_FUN_80125210,
@@ -367,9 +369,9 @@ pub unsafe fn fn_80125a30(object: usize) {
 /// low - every constant and call is literal, but four callees have
 /// unrecovered jump tables and the pad-mode grouping is inferred.
 pub unsafe fn fn_80125a90(object: usize) {
+    let pad = call0_u32(W91_FUN_800CD240) as u8;
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = platform::read_u8(input + 0x20);
-    let pad = call0_u32(W91_FUN_800CD240) as u8;
     let _ = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
     if pad == 0 {
         match mode {
@@ -467,12 +469,12 @@ pub unsafe fn fn_80125b80(object: usize) -> u32 {
     // observed 0x80125C3C..0x80125C48: `mr r3,r29` (object) feeds 0x80125F10, then
     // `mr r29,r3` and `bl 0x80057cd0` receive the returned player.
     let pad = platform::call1(FUN_80057CD0, player as u32);
-    let active = platform::call1(FUN_800CD2C0, 0);
+    let active = platform::call1(FUN_800CD2C0, pad);
     if active != 0 {
         if platform::call2(FUN_80056CF0, player, 4) != 0 {
             return 0;
         }
-        if found && pad != 0 {
+        if found && pad == 0 {
             return 1;
         }
     }
@@ -833,7 +835,7 @@ pub unsafe fn fn_80125830(object: usize) {
 pub unsafe fn fn_80125f70(object: usize) -> u32 {
     let slot = (platform::read_u8(object + 0x392) as u32).wrapping_add(0xFC) & 0xFF;
     let value = (!slot | 3).wrapping_sub((3u32.wrapping_sub(slot)) >> 1);
-    value >> 31
+    (value >> 30) & 1
 }
 
 /// Snapshots the player's `+0x3C4` heading into the four-word pose record at
@@ -886,7 +888,7 @@ pub unsafe fn fn_801252d0(object: usize) {
     let second_word = platform::read_u32(W108_R2_5990);
     let table = platform::read_u32(W92_SDA_5730) as usize;
     let player = platform::call1(W108_FUN_80125F10, object as u32) as usize;
-    platform::call1(
+    let pose = platform::call1(
         W108_FUN_800B5C50,
         platform::read_u32(table + platform::read_u8(object + 0x392) as usize * 4 + 4),
     );
@@ -895,7 +897,7 @@ pub unsafe fn fn_801252d0(object: usize) {
     } else {
         0xFFFF_8001
     };
-    let remaining = platform::call5(
+    platform::call5(
         W102_FUN_8015F200,
         (object + 0x3C4) as u32,
         target,
@@ -911,9 +913,9 @@ pub unsafe fn fn_801252d0(object: usize) {
     platform::write_u32(object + 0x490, high_word);
     platform::write_u32(object + 0x494, high_word);
     platform::write_u16(object + 0x498, platform::read_u16(object + 0x3C4));
-    // observed 0x8012538C `rlwinm r3,r3,16,16,31` - the pose halfword is the high
-    // half of the 0x800B5C50 result.
-    platform::write_u16(object + 0x49A, (remaining >> 16) as u16);
+    // observed 0x8012538C `rlwinm r3,r3,16,16,31` + 0x80125390 `extsh`: the
+    // pose halfword is the high half of the 0x800B5C50 result.
+    platform::write_u16(object + 0x49A, (pose >> 16) as u16);
     platform::write_u32(object + 0x49C, tail_word);
     platform::write_u32(object + 0x4A0, tail_word);
     vcall0(object + 0x47C, 0xC);
@@ -984,7 +986,7 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
     // `fctiwz` + `lwz`: a signed 32-bit conversion, then the low half.
     let x_cell = (x as i32 as u32) & 0xFFFF;
     let y_cell = (-(y as i32)) as u32 & 0xFFFF;
-    let first = platform::call4(W108_FUN_80077650, world, x_cell, y_cell, 2);
+    let first = platform::call4(0x8007_76F0, world, x_cell, y_cell, 2);
     let kind = platform::call4(W108_FUN_80077700, world, x_cell, y_cell, 2);
     let x_fixed = ((x as i32) >> 4) + ((x as i32) < 0 && ((x as i32) & 0xF) != 0) as i32;
     let y_fixed = ((y as i32) >> 4) + ((y as i32) < 0 && ((y as i32) & 0xF) != 0) as i32;
@@ -996,17 +998,17 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
     if first == 0 {
         match kind {
             0x38 => {
-                if min <= snapped_x || x <= snapped_x {
+                if min > snapped_x || x > snapped_x {
                     return 1;
                 }
             }
             0x39 => {
-                if snapped_x <= min || snapped_x <= x {
+                if min < snapped_x || x < snapped_x {
                     return 1;
                 }
             }
             0x3B => {
-                if read_f32(bounds + 4) <= snapped_y || y <= snapped_y {
+                if read_f32(bounds + 4) > snapped_y || y > snapped_y {
                     return 1;
                 }
             }
@@ -1022,7 +1024,7 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
         // decrementing r26 by 16 and advancing the cell cursor by 16.
         let stop = read_f32(W108_R2_5940) as i32;
         while limit > stop {
-            let probe = platform::call4(W108_FUN_80077650, world, x_cell, cell_y & 0xFFFF, 2);
+            let probe = platform::call4(0x8007_76F0, world, x_cell, cell_y & 0xFFFF, 2);
             let probe_kind = platform::call4(W108_FUN_80077700, world, x_cell, cell_y & 0xFFFF, 2);
             if probe == 0 && probe_kind == 0x3B {
                 return 1;
@@ -1078,9 +1080,9 @@ pub unsafe fn fn_80126310(actor: usize, pose: usize, out_x: usize, out_z: usize)
     if distance.abs() <= read_f32(W102_R2_599C) {
         if platform::read_i32(actor + 0x3C8) > 0 {
             let factor = if platform::read_i32(actor + 0x3CC) < 1 {
-                w102_call_f64_0(W108_FUN_800CD360)
-            } else {
                 w102_call_f64_0(W108_FUN_800CD370)
+            } else {
+                w102_call_f64_0(W108_FUN_800CD360)
             };
             write_f32(
                 actor + 0x3BC,

@@ -160,10 +160,10 @@ pub unsafe fn fn_80739080(actor: usize) {
 /// `actor` must be live and the character object resolvable.
 ///
 /// # Confidence
-/// medium - every store and table index is literal; the `fVar1 < fVar2 &&
-/// fVar2 < fVar1` clamp cannot be taken (it is dead in the C, reproduced here
-/// for fidelity), and the pitch/yaw roles are `// inferred:` from the angle
-/// stores.
+/// medium - every store and table index is literal; the `fcmpo` clamp at
+/// `0x80739360..0x8073937C` only rewrites the dead `f3` copy (`fmr f3,f4` /
+/// `fmr f4,f3`), so `+0xE8` keeps `pitch + 0.75 * character[+0xE8]`, and the
+/// pitch/yaw roles are `// inferred:` from the angle stores.
 pub unsafe fn fn_80739300(actor: usize) {
     let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     let direction = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
@@ -176,13 +176,6 @@ pub unsafe fn fn_80739300(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).set_accel(0.0625f32);
     pitch += lift;
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(yaw);
-    // observed 0x80739360..0x8073937C: `fcmpo` + `bc 4,0`/`bc 4,1` settle both
-    // arms, i.e. `pitch != yaw` (the value is dead afterwards either way).
-    if pitch != yaw {
-        // observed: both comparisons cannot hold at once, so this branch is
-        // unreachable; it is kept because the export prints it.
-        pitch = yaw;
-    }
 
     let half_y = 0.5f32 * platform::read_f32(actor + 0x468);
     let half_x = 0.5f32 * platform::read_f32(actor + 0x464);

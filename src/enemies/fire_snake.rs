@@ -1137,7 +1137,9 @@ pub unsafe fn fn_80a58d70(this: usize) {
     call1(0x8006_CDE0, this as u32);
     call1(0x8009_55F0, this as u32);
     let grounded = call1(0x8007_2BC0, (this + 0x1EC) as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B2_CF08)));
+    if grounded != 0 {
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B2_CF08)));
+    }
 
     if grounded == 0 || crate::game::layouts::DEn::at(this as usize).timer_0() != 0 {
         let mut step = (crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1146() as i16).wrapping_add(0x200);

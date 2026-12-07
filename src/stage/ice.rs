@@ -842,7 +842,8 @@ pub unsafe fn fn_8011e1a0(object: usize, other: usize) {
         let own_name = vcall60_0(object, 0x6C) as usize;
         name = platform::read_u8(own_name);
     }
-    platform::call3(FUN_8011EB00, object as u32, side, name as u32);
+    // observed 0x8011E3D0/0x8011E400 `extsb r5,r0` before 0x8011EB00.
+    platform::call3(FUN_8011EB00, object as u32, side, name as i8 as i32 as u32);
 }
 
 /// Dispatches the third contact response, branching on actor kinds `1` and `2`.
@@ -2743,7 +2744,8 @@ pub unsafe fn fn_801217c0(object: usize) {
 /// medium - the branch structure and every call are literal; the `r13`
 /// globals are resolved as the sound manager and scene pointer.
 pub unsafe fn fn_80121b00(object: usize) {
-    platform::call0(FUN_8006CD90);
+    // observed 0x80121B20: `r3` is still the object for 0x8006CD90.
+    platform::call1(FUN_8006CD90, object as u32);
     platform::call1(FUN_8006CDE0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
     let player = platform::call1(FUN_80162590, object as u32);
@@ -3007,7 +3009,7 @@ pub unsafe fn fn_8011b9f0(object: usize) {
         0xFFFF_FFFF,
         platform::read_u32(W89_DATA_80377C48 as usize),
         0,
-        0x24,
+        0x20,
     );
     let loader = platform::read_u32(W89_SDA_5648) as usize;
     let archive = platform::call3(
@@ -3267,9 +3269,11 @@ pub unsafe fn fn_8011ceb0(object: usize) -> u32 {
         }
     }
     let component = vcall0(object + 0x394, 0x28) as usize;
-    if vcall1(component, 0x14, DATA_803758F8 as u32) != 0 {
+    // observed 0x8011CFD8/0x8011D010: only when both name queries answer zero
+    // does the tile reject; either present name reaches 0x8011D014.
+    if vcall1(component, 0x14, DATA_803758F8 as u32) == 0 {
         let component = vcall0(object + 0x394, 0x28) as usize;
-        if vcall1(component, 0x14, DATA_80375678 as u32) != 0 {
+        if vcall1(component, 0x14, DATA_80375678 as u32) == 0 {
             return 0;
         }
     }
@@ -3541,7 +3545,8 @@ pub unsafe fn fn_8011d380(owner: u32, low: u32, event: usize) {
     let player = platform::call1(FUN_80162590, owner) as usize;
     let slot = platform::call1(W94_FUN_8009F630, event as u32);
     let channel = platform::call2(FUN_8009F710, (player + 0x510) as u32, slot);
-    if channel > 7 {
+    // observed 0x8011D3BC: `cmpi cr0,3,r3,8` is a signed compare.
+    if (channel as i32) > 7 {
         platform::call1(W94_FUN_800CE8C0, platform::read_u32(W94_SDA_56D0));
     }
     let bank = platform::read_u32(SDA_5630_SOUND_BANK);
@@ -4057,19 +4062,19 @@ pub unsafe fn fn_80120b40(object: usize) {
         ((record.as_mut_ptr() as *mut u32)) as u32,
     ) == 0
     {
-        // observed: the two-word table at `r2 - 0x5A68` is indexed by the
-        // `+0xAC < +0x238` test, then its complement.
+        // observed 0x80120BFC/0x80120C04: the pair is loaded from `r2 - 0x5A68`
+        // (0x8042D618: 1.0f, -1.0f); the `SDA_BASE` constant pointed elsewhere.
         let leading = (read_f32(object + 0xAC) - read_f32(object + 0x238)
             < read_f32(R2_5B54_ZERO)) as u32;
         platform::call2(
             W102_FUN_80072CB0,
             (object + 0x1EC) as u32,
-            W102_TBL_SDA_5A60 as u32 + leading * 4,
+            W102_R2_5A68 as u32 + leading * 4,
         );
         platform::call2(
             W102_FUN_80072CB0,
             (object + 0x1EC) as u32,
-            W102_TBL_SDA_5A60 as u32 + (leading ^ 1) * 4,
+            W102_R2_5A68 as u32 + (leading ^ 1) * 4,
         );
         let height = read_f32(object + 0xB0);
         platform::call1(W102_FUN_8006DB30, (object + 0x1EC) as u32);
@@ -4119,15 +4124,17 @@ pub unsafe fn fn_80120d30(object: usize) {
     platform::call1(W102_FUN_8011DCE0, object as u32);
     let leading = (read_f32(object + 0xAC) - read_f32(object + 0x238) < read_f32(R2_5B54_ZERO))
         as u32;
+    // observed 0x80120D94/0x80120D9C: the pair is loaded from `r2 - 0x5A60`
+    // (0x8042D620: 1.0f, -1.0f); the `SDA_BASE` constant pointed elsewhere.
     platform::call2(
         W102_FUN_80072CB0,
         (object + 0x1EC) as u32,
-        W102_TBL_SDA_5A60 as u32 + leading * 4,
+        W102_R2_5A60 as u32 + leading * 4,
     );
     platform::call2(
         W102_FUN_80072CB0,
         (object + 0x1EC) as u32,
-        W102_TBL_SDA_5A60 as u32 + (leading ^ 1) * 4,
+        W102_R2_5A60 as u32 + (leading ^ 1) * 4,
     );
     if platform::call1(W102_FUN_80072BC0, (object + 0x1EC) as u32) == 0 {
         let mut ground = crate::platform::GuestLocal::new( read_f32(R2_5B54_ZERO));

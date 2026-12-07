@@ -1808,19 +1808,19 @@ pub unsafe fn fn_80b1dcf0(actor: usize) -> i32 {
 
     let mut mode = 0i32;
     let dy = read_f32(other + 0xB0) - read_f32(actor + 0x620);
-    if dy <= read_f32(crate::platform::rel(EN113_DAT_80B32698)) || read_f32(crate::platform::rel(EN113_DAT_80B3269C)) < dy {
-        if read_f32(crate::platform::rel(EN113_DAT_80B3269C)) < dy {
+    if dy > read_f32(crate::platform::rel(EN113_DAT_80B32698)) || dy <= read_f32(crate::platform::rel(EN113_DAT_80B3269C)) {
+        if dy <= read_f32(crate::platform::rel(EN113_DAT_80B3269C)) {
             mode = 2;
             let count = platform::read_i32(actor + 0x660) + 1;
             platform::write_i32(actor + 0x660, count);
-            if count > 0 {
+            if count <= 0 {
                 mode = 1;
             }
         }
     } else {
         mode = 1;
     }
-    if read_f32(other + 0xAC) < read_f32(actor + 0x61C) {
+    if read_f32(other + 0xAC) >= read_f32(actor + 0x61C) {
         mode = 5 - mode;
     }
     mode

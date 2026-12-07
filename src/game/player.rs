@@ -5966,11 +5966,11 @@ pub unsafe fn fn_80055d00(player: usize) {
     let inner = ((base + read_f32(scene + 0x40) as f64) as f32 as f64 - own) as f32;
     let right = ACTOR_ONE + inner;
 
-    if x < left {
+    if x >= left {
         platform::write_u8(player + 0x140D, 1);
         write_f32(player + 0x1414, x - left);
     }
-    if right < x {
+    if x <= right {
         platform::write_u8(player + 0x140C, 1);
         write_f32(player + 0x1410, DBaseActor::at(player as usize).prev_pos().x() - right);
     }
@@ -9533,7 +9533,7 @@ pub unsafe fn fn_80068850(player: usize, block: *const i32, mode: i32) {
                             FN_80068070_E,
                             player as u32,
                             y_max as u32,
-                            actor_y_min as u32,
+                            actor_y_max as u32,
                             x_min as u32,
                             x_max as u32,
                             actor_x_min as u32,
@@ -9544,7 +9544,7 @@ pub unsafe fn fn_80068850(player: usize, block: *const i32, mode: i32) {
                             FN_80068070_E,
                             player as u32,
                             y_min as u32,
-                            actor_y_max as u32,
+                            actor_y_min as u32,
                             x_min as u32,
                             x_max as u32,
                             actor_x_min as u32,
@@ -19891,7 +19891,7 @@ pub(crate) unsafe fn d274_call_f32_2(addr: usize, value: f32, first: u32, second
 /// # Confidence
 /// medium-high - every guard, bit test, call and store is literal. The `r29`
 /// hidden argument and the `+0x68` bias role are inferred.
-pub unsafe fn fn_80046e00(this: usize, levels: usize, flags: u32) {
+pub unsafe fn fn_80046e00(this: usize, levels: usize, _flags: u32) {
     write_f32(this + 0xA4, read_f32(levels));
     write_f32(this + 0xA8, read_f32(levels + 4));
 
@@ -19917,7 +19917,9 @@ pub unsafe fn fn_80046e00(this: usize, levels: usize, flags: u32) {
             let slot = this + index as usize * 8 + 0x74;
             let handle = platform::read_u32(slot);
             if handle != 0 {
-                platform::call2(
+                // `nor r29,r3,r3` at 0x80046E8C: the cue-kind bitmask enters the
+                // body negated; every `flags & N` test below reads a bit of it.
+                let mask = !platform::call2(
                     D274_CUE_KIND_80196660,
                     system as u32,
                     platform::read_u32(handle as usize + 0x9C),
@@ -19927,7 +19929,7 @@ pub unsafe fn fn_80046e00(this: usize, levels: usize, flags: u32) {
                 let state = platform::read_i32(sound + 0x14);
                 let in_audible_state =
                     state == 3 || (state == 2 && platform::read_i32(sound + 0x10) == 3);
-                if flags & 1 != 0 || in_audible_state {
+                if mask & 1 != 0 || in_audible_state {
                     d274_call_f32_2(
                         D274_VOICE_LEVEL_80267420,
                         read_f32(this + 0x64),
@@ -19936,7 +19938,7 @@ pub unsafe fn fn_80046e00(this: usize, levels: usize, flags: u32) {
                     );
                 }
 
-                if flags & 8 != 0 {
+                if mask & 8 != 0 {
                     let owner = platform::read_u32(system + 0x100);
                     let mut record = crate::platform::GuestLocal::new( [0u32; 8]);
                     platform::call3(
@@ -19954,7 +19956,7 @@ pub unsafe fn fn_80046e00(this: usize, levels: usize, flags: u32) {
                     platform::call2(D274_VOICE_WORD_80267390, handle, value as u32);
                 }
 
-                if flags & 2 != 0 {
+                if mask & 2 != 0 {
                     d274_call_f32_1(D274_VOICE_PAN_802674C0, read_f32(this + 0x70), handle);
                 }
             }
@@ -20405,8 +20407,8 @@ pub unsafe fn fn_80058a00(this: usize, id: u32, param_3: u32, param_4: u32) -> u
         param_4,
     );
 
-    let owner = platform::read_u32(W18_UI_8042A488) as usize + 0x100;
-    if platform::call2(D275_CUE_KIND_80275770, owner as u32, id) == 1 {
+    let owner = platform::read_u32(platform::read_u32(W18_UI_8042A488) as usize + 0x100);
+    if platform::call2(D275_CUE_KIND_80275770, owner, id) == 1 {
         let mut object = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call2(
             D275_WRAP_80272C40,
@@ -20505,8 +20507,8 @@ pub unsafe fn fn_80058d60(this: usize, id: u32, param_3: u32, param_4: u32) -> u
         param_4,
     );
 
-    let owner = platform::read_u32(W18_UI_8042A488) as usize + 0x100;
-    if platform::call2(D275_CUE_KIND_80275770, owner as u32, id) == 1 {
+    let owner = platform::read_u32(platform::read_u32(W18_UI_8042A488) as usize + 0x100);
+    if platform::call2(D275_CUE_KIND_80275770, owner, id) == 1 {
         let mut object = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call2(
             D275_WRAP_80272C40,

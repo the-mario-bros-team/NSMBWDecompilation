@@ -1268,8 +1268,8 @@ pub unsafe fn fn_80ac84d0(this: usize) {
 /// Spawns the fifteen-word effect block at `+0x484` and schedules its
 /// callback.
 ///
-/// The block is `{1, z, y, x, 1.15, 1.0, 1.0, 0, ...}`; the export emits the
-/// three coordinates in `z, y, x` order. `0x800B8700` starts the effect and
+/// The block is `{1, x, y, z, 1.15, 1.0, 1.0, 0, ...}`; the listing stores the
+/// three coordinates in `x, y, z` order. `0x800B8700` starts the effect and
 /// `0x802DCA98` attaches `0x80A0B5A0` with lifetime `0x3C`.
 ///
 /// # Original
@@ -1295,10 +1295,12 @@ pub unsafe fn fn_80ac84d0(this: usize) {
 pub unsafe fn fn_80ac8640(this: usize) -> u32 {
     let mut block = crate::platform::GuestLocal::new( [0u32; 15]);
     block[0] = 1;
-    // observed: the export fills z, y, x in that order.
-    block[1] = read_f32(this + 0xB4).to_bits();
+    // observed 0x80AC8670/0x80AC8674/0x80AC8678 load f5/f4/f3 from +0xB4/+0xB0/+0xAC
+    // and 0x80AC86CC/0x80AC86D0/0x80AC86D4 store f3/f4/f5 to the record at
+    // +0x4/+0x8/+0xC, i.e. x, y, z.
+    block[1] = read_f32(this + 0xAC).to_bits();
     block[2] = read_f32(this + 0xB0).to_bits();
-    block[3] = read_f32(this + 0xAC).to_bits();
+    block[3] = read_f32(this + 0xB4).to_bits();
     block[4] = platform::read_u32(crate::platform::rel(W102_DAT_80B30554));
     block[5] = platform::read_u32(crate::platform::rel(W102_DAT_80B30550));
     block[6] = platform::read_u32(crate::platform::rel(W102_DAT_80B30550));

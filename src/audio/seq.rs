@@ -7584,18 +7584,21 @@ pub unsafe fn fn_80276be0(this: usize, id: u32, out: usize) -> u32 {
 pub unsafe fn fn_80275850(this: usize, id: u32, arg3: u32, arg4: u32) -> u32 {
     let mut header = crate::platform::GuestLocal::new( [0u32; 4]);
     let mut result: u32 = 0;
+    // observed 0x80275868/0x8027592C/0x80275950/0x80275970: the archive info
+    // block is `lwz r3,0x4(r3)`, not the handle itself.
+    let info = platform::read_u32(this + 4);
 
-    if platform::call3(FUN_80276BE0, this as u32, id, header.as_mut_ptr() as u32) != 0 {
+    if platform::call3(FUN_80276BE0, info, id, header.as_mut_ptr() as u32) != 0 {
         if header[2] == 0 {
             let mut pair = crate::platform::GuestLocal::new( [0u32; 2]);
-            if platform::call4(FUN_80276CE0, this as u32, id, 0, pair.as_mut_ptr() as u32) != 0 {
+            if platform::call4(FUN_80276CE0, info, id, 0, pair.as_mut_ptr() as u32) != 0 {
                 let mut six = crate::platform::GuestLocal::new( [0u32; 6]);
-                if platform::call3(FUN_80276660, this as u32, pair[0], six.as_mut_ptr() as u32) != 0
+                if platform::call3(FUN_80276660, info, pair[0], six.as_mut_ptr() as u32) != 0
                 {
                     let mut five = crate::platform::GuestLocal::new( [0u32; 5]);
                     if platform::call4(
                         FUN_80276770,
-                        this as u32,
+                        info,
                         pair[0],
                         pair[1],
                         five.as_mut_ptr() as u32,
@@ -7740,7 +7743,7 @@ pub unsafe fn fn_80276ce0(this: usize, id: u32, sub_id: u32, out: usize) -> u32 
 /// Each 20-byte node holds a flag word (`+0x08`), a key word (`+0x0A`), two
 /// child indices (`+0x0C`/`+0x10`), a name index (`+0x14`) and the id value
 /// (`+0x18`). The walk starts at node `*tree` and follows the right child until
-/// a node whose flag has bit `0x10000` set. At that node the key word selects
+/// a node whose flag has bit 0 set. At that node the key word selects
 /// one bit of the caller's name: bit `7 - (key & 7)` of byte `key >> 3`;
 /// a set bit follows `+0x10`, a clear or out-of-range bit follows `+0x0C`.
 /// Leaf names live in the table at `this + 0x30` (`this + 0x2C` is its base
@@ -7769,7 +7772,7 @@ pub unsafe fn fn_80276ce0(this: usize, id: u32, sub_id: u32, out: usize) -> u32 
 /// original assumes; `name` must be NUL-terminated.
 ///
 /// # Confidence
-/// medium - the control flow and bit test are literal; the flag bit `0x10000`
+/// medium - the control flow and bit test are literal; the flag bit 0
 /// and the id meaning of `+0x18` are inferred from the result's users.
 pub unsafe fn fn_80276e00(this: usize, tree: usize, name: usize) -> u32 {
     if tree == 0 {
@@ -7783,7 +7786,9 @@ pub unsafe fn fn_80276e00(this: usize, tree: usize, name: usize) -> u32 {
     let name_len = platform::call1(STRLEN, name as u32) as i32;
     loop {
         let slot = tree + index as usize * 0x14;
-        if platform::read_u32(slot + 8) & 0x1_0000 != 0 {
+        // observed 0x80276EB4/0x80276EB8: `lhz r0,0(r31)` then
+        // `rlwinm r0,r0,0,31,31` - bit 0 of the halfword at node+8.
+        if platform::read_u16(slot + 8) & 1 != 0 {
             break;
         }
         let key = platform::read_u16(slot + 0x0a) as u32;
@@ -12698,16 +12703,25 @@ pub unsafe fn fn_8027b1c0(object: usize, holder: usize, id: u32, extra: u32) -> 
 ///
 /// # Arguments
 /// - `object`: source object whose vtable is used.
+/// - `first`, `second`, `third`: the caller's `r4`/`r5`/`r6`, forwarded to the
+///   slot as `r4`/`r5`/`r7` with `r6` zeroed (`mr r7,r6` + `li r6,0`).
 ///
 /// # Safety
 /// `object` must have a readable vtable whose `+0x0C` slot is callable.
 ///
 /// # Confidence
-/// low - the dispatch offset is literal; neither the arguments nor the return
-/// value are visible, so none are claimed.
-pub unsafe fn fn_8027b270(object: usize) {
+/// medium - the dispatch offset and the register shuffle are literal; the
+/// return value is not visible, so none is claimed.
+pub unsafe fn fn_8027b270(object: usize, first: u32, second: u32, third: u32) {
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x0c) as usize, (object) as u32);
+    platform::call5(
+        platform::read_u32(vtable + 0x0c) as usize,
+        object as u32,
+        first,
+        second,
+        0,
+        third,
+    );
 }
 
 // ===========================================================================
@@ -13650,6 +13664,9 @@ pub unsafe fn fn_8027ddd0(this: usize, context: u32) -> u32 {
                     }
                     release += 1;
                 }
+                // observed 0x8027DE6C: `mr r3,r31; bl 0x801b1180` - the state
+                // lock is released before the failure return.
+                platform::call1(FUN_801B1180, token);
                 return 0;
             }
 
@@ -14241,7 +14258,10 @@ unsafe fn rebuild_priority_bucket(
             platform::read_u8(*node as usize - 0x58) as u32,
             platform::read_u32(*node as usize - 0xa0),
         );
-        let mut bucket_ref = crate::platform::GuestLocal::new( base.wrapping_add(priority.wrapping_mul(0x0c)));
+        // observed 0x8027848C-90: the insert anchor is `bucket + 4`, not the
+        // bucket head itself.
+        let mut bucket_ref =
+            crate::platform::GuestLocal::new( base.wrapping_add(priority.wrapping_mul(0x0c)).wrapping_add(4));
         platform::call3(
             FUN_80229160,
             base.wrapping_add(priority.wrapping_mul(0x0c)),
@@ -14839,8 +14859,10 @@ pub unsafe fn fn_80279510(
         }
         if platform::read_i32(source + 0x48) == 1 {
             if stream != 0 {
-                platform::call0(
+                // observed 0x80279670: r3 = stream at the `bctrl`.
+                platform::call1(
                     platform::read_u32(platform::read_u32(stream) as usize + 0x10) as usize,
+                    stream as u32,
                 );
             }
             return 9;
@@ -14852,8 +14874,10 @@ pub unsafe fn fn_80279510(
         };
         if this as i32 == next {
             if stream != 0 {
-                platform::call0(
+                // observed 0x80279704: r3 = stream at the `bctrl`.
+                platform::call1(
                     platform::read_u32(platform::read_u32(stream) as usize + 0x10) as usize,
+                    stream as u32,
                 );
             }
             return 9;
@@ -14870,8 +14894,10 @@ pub unsafe fn fn_80279510(
 
     call_f64_u32(
         FUN_80267400,
-        ((platform::read_u32(param_3 + 0x10) ^ 0x8000_0000) as i32 as f64)
-            / platform::read_f32(SDA2_PLAY_SCALE) as f64,
+        // observed 0x80279754-78: `xoris 0x8000` + `lfd 2^52+2^31` + `fsubs`
+        // is `word as i32 as f32`, then `fdivs` by the single scale.
+        ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+            / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
         this as u32,
     );
     platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
@@ -14986,8 +15012,10 @@ pub unsafe fn fn_80279880(
             }
             call_f64_u32(
                 FUN_80267400,
-                ((platform::read_u32(param_3 + 0x10) ^ 0x8000_0000) as i32 as f64)
-                    / platform::read_f32(SDA2_PLAY_SCALE) as f64,
+                // observed `xoris 0x8000` + `fsubs` 2^52+2^31 + `fdivs`:
+                // the tempo is `word as i32 as f32 / scale` in single.
+                ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+                    / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
                 this as u32,
             );
             platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
@@ -15097,8 +15125,10 @@ pub unsafe fn fn_80279a30(
         } else {
             call_f64_u32(
                 FUN_80267400,
-                ((platform::read_u32(param_3 + 0x10) ^ 0x8000_0000) as i32 as f64)
-                    / platform::read_f32(SDA2_PLAY_SCALE) as f64,
+                // observed `xoris 0x8000` + `fsubs` 2^52+2^31 + `fdivs`:
+                // the tempo is `word as i32 as f32 / scale` in single.
+                ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+                    / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
                 this as u32,
             );
             platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
@@ -16483,12 +16513,11 @@ pub unsafe fn fn_8027f7b0(this: usize) {
             let value = if (position as i32) < (length as i32) {
                 let start = platform::read_f32(record + 0xe30);
                 let end = platform::read_f32(record + 0xe34);
-                // observed: the original evaluates the lerp in **double**
-                // (`fsub`/`fmul`/`fdiv`/`fadd`, Rc=0) and rounds once at the
-                // `stfs`; the two integer sides use the signed `2^52+2^31` bias.
-                (start as f64
-                    + ((position as i32 as f64) * (end as f64 - start as f64))
-                        / (length as i32 as f64)) as f32
+                // observed 0x8027F840-58: `fsubs`/`fmuls`/`fdivs`/`fadds` - the
+                // whole lerp is single precision, the ints converted with the
+                // signed `2^52+2^31` bias.
+                start
+                    + ((position as i32 as f32) * (end - start)) / (length as i32 as f32)
             } else {
                 platform::read_f32(record + 0xe34)
             };
@@ -16556,11 +16585,9 @@ pub unsafe fn fn_8027f890(this: usize, mask: u32, level: f32, duration: u32) {
             let start = platform::read_f32(record + 0xe30);
             let end = platform::read_f32(record + 0xe34);
             let current = if (position as i32) < (length as i32) {
-                // observed: double-precision lerp, rounded once by the `stfs`
-                // (`fsub`/`fmul`/`fdiv`/`fadd` at 0x8027F950..0x8027F96C).
-                (start as f64
-                    + ((position as i32 as f64) * (end as f64 - start as f64))
-                        / (length as i32 as f64)) as f32
+                // observed 0x8027F950-6C: `fsubs`/`fmuls`/`fdivs`/`fadds`, i.e.
+                // the lerp is single precision.
+                start + ((position as i32 as f32) * (end - start)) / (length as i32 as f32)
             } else {
                 end
             };
@@ -17253,7 +17280,8 @@ pub unsafe fn fn_80274b90(
         let mut triple = crate::platform::GuestLocal::new( [px, seed, pz]);
         let mut magnitude = call_ptr_f64(FUN_801C14C0, triple.as_mut_ptr() as u32);
         if max_length < magnitude {
-            let scale = (max_length / magnitude) as f32;
+            // observed 0x80274C0C: `fdivs f2,f31,f1` - a single-precision scale.
+            let scale = (max_length as f32) / (magnitude as f32);
             px *= scale;
             pz *= scale;
         }
@@ -17262,8 +17290,9 @@ pub unsafe fn fn_80274b90(
         magnitude = call_ptr_f64(FUN_801C14C0, triple.as_mut_ptr() as u32);
 
         y = seed;
-        x = (((x0 as f64) * magnitude) as f32 as f64 / length) as f32;
-        z = (((z0 as f64) * magnitude) as f32 as f64 / length) as f32;
+        // observed 0x80274C38-50: `fmuls` then `fdivs`, both single.
+        x = (x0 * magnitude as f32) / length as f32;
+        z = (z0 * magnitude as f32) / length as f32;
     }
 
     let angle = call_f64_f64(FUN_802E4C04, x as f64, -(z as f64));
@@ -17271,7 +17300,8 @@ pub unsafe fn fn_80274b90(
 
     let triple = crate::platform::GuestLocal::new( [x, y, z]);
     let magnitude = call_ptr_f64(FUN_801C14C0, triple.as_ptr() as u32);
-    platform::write_f32(ratio_out, (magnitude / max_length) as f32);
+    // observed 0x80274C78: `fdivs f0,f1,f31`.
+    platform::write_f32(ratio_out, (magnitude as f32) / (max_length as f32));
 }
 
 // ===========================================================================
@@ -17319,9 +17349,10 @@ pub unsafe fn fn_80274630(_this: usize, node: usize, vector: u32, out: usize) {
     let mut level = platform::read_f32(SDA2_EA40);
 
     if (platform::read_f32(node + 0x4c) as f64) < distance {
-        let t = ((distance - platform::read_f32(node + 0x4c) as f64) as f32
-            / platform::read_f32(node + 0x50)) as f64;
-        level = (t as f32 * platform::read_f32(node + 0x5c)) as f32;
+        // observed 0x80274688-9C: `fsubs` / `fdivs` / `fmuls` - single precision.
+        let t = (distance as f32 - platform::read_f32(node + 0x4c))
+            / platform::read_f32(node + 0x50);
+        level = t * platform::read_f32(node + 0x5c);
         if platform::read_f32(node + 0x60) < level {
             level = platform::read_f32(node + 0x60);
         }
@@ -18388,6 +18419,8 @@ pub unsafe fn fn_8027b520() {
     let start = call0_r(FUN_801B5FA0);
     loop {
         let manager = call0_r(FUN_80260860) as usize;
+        // observed 0x8027B56C-78: `cntlzw` + `rlwinm r0,r0,27,5,31` is the
+        // `word == 0` predicate; the `bc 12,2` leaves the loop only then.
         if platform::read_u32(manager + 0x50) == 0 {
             return;
         }

@@ -83,7 +83,8 @@ pub unsafe fn fn_80a14e80(this: usize) {
                 platform::read_u32(DAT_80429D60),
                 0x2D6,
                 position.as_mut_ptr() as u32,
-                volume as u32,
+                // observed: `extsh r6,r30` at 0x80A14F7C - the volume is a `s16` argument.
+                (volume as i16) as i32 as u32,
                 0,
             );
             platform::in_frame(crate::platform::rel(0x80A1_5260u32), || fn_80a15260(this));
@@ -132,7 +133,8 @@ pub unsafe fn fn_80a14e80(this: usize) {
             0x2D5,
             platform::read_u32(this),
             position.as_mut_ptr() as u32,
-            volume as u32,
+            // observed: `extsh r7,r30` at 0x80A1508C - the volume is a `s16` argument.
+            (volume as i16) as i32 as u32,
             0,
         );
     }
@@ -494,7 +496,8 @@ pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
                     platform::read_u32(DAT_80429D60),
                     0x2D6,
                     position.as_mut_ptr() as u32,
-                    volume as u32,
+                    // observed: `extsh r6,r31` at 0x80A14BF4 - the volume is a `s16` argument.
+                    (volume as i16) as i32 as u32,
                     0,
                 );
                 platform::write_u32(this + 0x568, 1);

@@ -1,10 +1,15 @@
 #!/usr/bin/env node
-// Phase 1.4 audit coverage: medium/low-confidence bodies in the unheld folders
-// versus the bodies recorded in docs/rust-plan/audit-ledger.tsv.
+// Phase 1.4 audit coverage. Usage:
+//   node tools/audit-coverage.mjs          unheld folders (2,026)
+//   node tools/audit-coverage.mjs --held   held folders (enemies/bosses/objects/
+//                                          stage/engine/audio/runtime/boot +
+//                                          game/player.rs + actors/base)
+//   node tools/audit-coverage.mjs --all    both
 import fs from 'node:fs';
 
-const folders = ['src/world_map', 'src/ui', 'src/resource', 'src/game', 'src/menus', 'src/hud', 'src/framework', 'src/game_data', 'src/scenes', 'src/render', 'src/boot'];
-const exclude = new Set(['src/game/player.rs']);
+const mode = process.argv.includes('--all') ? 'all' : process.argv.includes('--held') ? 'held' : 'unheld';
+const unheld = ['src/world_map', 'src/ui', 'src/resource', 'src/game', 'src/menus', 'src/hud', 'src/framework', 'src/game_data', 'src/scenes', 'src/render', 'src/boot'];
+const held = ['src/enemies', 'src/bosses', 'src/objects', 'src/stage', 'src/engine', 'src/audio', 'src/runtime', 'src/boot'];
 
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -15,10 +20,19 @@ function walk(dir, out) {
   return out;
 }
 
+function inScope(file) {
+  if (file === 'src/game/player.rs' || file === 'src/actors/base/enemy_base.rs') return mode !== 'unheld';
+  if (unheld.some((f) => file.startsWith(f + '/'))) {
+    if (file === 'src/game/player.rs') return mode !== 'unheld';
+    return mode !== 'held';
+  }
+  if (held.some((f) => file.startsWith(f + '/'))) return mode !== 'unheld';
+  return false;
+}
+
 const bodies = [];
 for (const file of walk('src', [])) {
-  if (!folders.some((f) => file.startsWith(f + '/'))) continue;
-  if (exclude.has(file)) continue;
+  if (!inScope(file)) continue;
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const fm = lines[i].match(/^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?(?:unsafe\s+)?(?:extern\s+"[^"]*"\s+)?(?:async\s+)?fn\s+([A-Za-z0-9_]+)/);
@@ -49,8 +63,6 @@ for (const r of ledger) {
   const p = r.split('\t');
   if (p[0] && p[1]) settled.add(p[0] + '|' + p[1]);
 }
-// Bodies already settled by the 2026-12-03 lane reports (each `fn_<addr>` is a
-// body explicitly decoded and verdicted in a lane report).
 const laneDir = 'docs/rust-plan/audit-2026-12-03';
 const laneNames = new Set();
 for (const f of fs.readdirSync(laneDir).filter((x) => /^lane-.*\.md$/.test(x))) {
@@ -67,6 +79,7 @@ for (const b of bodies) {
   if (settled.has(b.file + '|' + b.name) || laneNames.has(b.name)) byFolder[f].settled++;
 }
 console.log(JSON.stringify({
+  mode,
   inventory: bodies.length,
   settled: bodies.length - remaining.length,
   remaining: remaining.length,

@@ -1848,7 +1848,7 @@ pub unsafe fn fn_80af3850(this: usize) -> i32 {
 /// step helper's verdict.
 ///
 /// `r4` is sign-extended from its low half with `extsh`, `r5` is the literal
-/// `0x400` (`1024`, the step bound) and `r3` is the address of the angle, then
+/// `400` (the step bound) and `r3` is the address of the angle, then
 /// the 16-byte body tail-branches to `0x8015F4F0`.
 ///
 /// # Original
@@ -1871,13 +1871,13 @@ pub unsafe fn fn_80af3850(this: usize) -> i32 {
 /// medium - the four instructions are literal; the callee's argument roles are
 /// inferred from the `(s16*, s16, size)` shape and its callers.
 pub unsafe fn fn_80af3840(this: usize, angle: i32) -> u32 {
-    // observed: `extsh r4,r4` / `li r5,0x400` / `addi r3,r3,0x7A4`.
+    // observed: `extsh r4,r4` / `li r5,400` / `addi r3,r3,0x7A4`.
     let halfword = (angle as u16) as i16;
     call3(
         FN_8015F4F0,
         (this + 0x7A4) as u32,
         (halfword as i32) as u32,
-        0x400,
+        400,
     )
 }
 

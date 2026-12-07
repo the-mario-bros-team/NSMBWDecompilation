@@ -1012,7 +1012,9 @@ pub unsafe fn fn_80afd060(actor: usize) {
 /// medium - the subtraction is literal; the two stored words have no proven
 /// meaning and are `// unknown:` beyond being a direction pair.
 pub unsafe fn fn_80afd210(actor: usize) {
-    let player = call0_ret_u32(W119_FN_80162590) as usize;
+    // observed 0x80AFD224: `r3` still holds the actor when `0x80162590` runs,
+    // and that body reads `+0x10(r3)`.
+    let player = call1(W119_FN_80162590, actor as u32) as usize;
     if player != 0 {
         let player_x = read_f32(player + 0xAC);
         write_f32(actor + 0x168, read_f32(actor + 0xB0) - read_f32(player + 0xB0));

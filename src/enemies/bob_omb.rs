@@ -2612,7 +2612,9 @@ pub unsafe fn fn_80a27d90(this: usize, _unused: u32, record: usize) -> bool {
 /// medium - the guard, the type window and the timer value are literal; the
 /// `0x80096060` gate and the two record shapes are named from their use.
 pub unsafe fn fn_80a28030(_unused: u32, record: usize, other_record: usize) -> u32 {
-    if call0_ret_u32(W105_FN_80096060) != 0 {
+    // observed: 0x80A28050 `bl 0x80096060` runs with the caller's own
+    // `r3`/`r4`/`r5` untouched; the callee reads `r4+4` and `r5+0x2D`.
+    if call3(W105_FN_80096060, _unused, record as u32, other_record as u32) != 0 {
         return 1;
     }
 

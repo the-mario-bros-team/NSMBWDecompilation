@@ -576,9 +576,9 @@ pub unsafe fn fn_80a0f220() -> usize {
         call1(EN83_FN_80169CD0, (object + 0x54C) as u32);
         call1(EN83_FN_80168D10, (object + 0x58C) as u32);
         platform::write_u32(object + 0x58C, crate::platform::rel(EN83_VT_80B330E0));
-        platform::write_u32(object + 0x5C4, z);
+        platform::write_u32(object + 0x5C4, x);
         platform::write_u32(object + 0x5C8, y);
-        platform::write_u32(object + 0x5CC, x);
+        platform::write_u32(object + 0x5CC, z);
         platform::write_u16(object + 0x5D0, 0);
         platform::write_u16(object + 0x5D2, 0);
         platform::write_u16(object + 0x5D4, 0);
