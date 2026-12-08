@@ -150,11 +150,12 @@ pub unsafe fn fn_80b201e0(actor: usize) {
 /// its address.
 pub unsafe fn fn_80b20300(actor: usize, other: usize) {
     let mode = platform::read_u8(other + 0x38C);
-    let probe = call2(FN_80056CF0, other as u32, 0x1C) != 0;
+    // observed 0x80B2031C/0x80B203B4: the `0x80056CF0` probe only runs in the
+    // mode-1 and mode-2 arms; every other mode leaves through 0x80B20434.
     let retract = if mode == 1 {
-        probe && call1(FN_80056BD0, other as u32) == 0
+        call2(FN_80056CF0, other as u32, 0x1C) != 0 && call1(FN_80056BD0, other as u32) == 0
     } else if mode == 2 {
-        probe
+        call2(FN_80056CF0, other as u32, 0x1C) != 0
     } else {
         false
     };
@@ -235,7 +236,9 @@ pub unsafe fn fn_80b204a0(actor: usize) {
     ]);
     call4(
         FN_80092AD0,
-        platform::read_u32(DAT_80429D60),
+        // observed 0x80B204CC: `lis r7,0x8043` + `lwz r3,-0x6118(r7)` =
+        // 0x80429EE8, not the 0x80429D60 word used by the sound calls.
+        platform::read_u32(DAT_80429EE8),
         position.as_ptr() as u32,
         0,
         0xFFFF_FFFF,

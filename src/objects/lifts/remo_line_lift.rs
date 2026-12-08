@@ -633,7 +633,7 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
         if platform::read_u8(actor + 0x38C) as i8 == 1 {
             // observed: the vtable slot returns a pointer whose first byte is
             // the player index.
-            let player = platform::read_u8(vmethod0(actor, 0x6C) as usize) as i8 as i32;
+            let player = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8 as i32;
             if (player as u32) < 4 {
                 let bit = 1u32 << (player as u32);
                 if mask & bit == 0 {

@@ -350,9 +350,12 @@ pub unsafe fn fn_80ae4f10(actor: usize) {
     let contact_x = read_f32(contact + 0xAC);
     let contact_z = read_f32(contact + 0xB0);
 
-    let mut relative = crate::platform::GuestLocal::new( [0f32; 2]);
+    let mut relative = crate::platform::GuestLocal::new( [0f32; 3]);
     relative[0] = contact_x - crate::game::layouts::DBaseActor::at(actor as usize).pos().x();
     relative[1] = contact_z - crate::game::layouts::DBaseActor::at(actor as usize).pos().y();
+    // observed: `0x80AE4F88 stfs f0,0x18(r1)` - the vector's third word is the
+    // constant, and `0x80170A00` reads all three (`0x80170A54 lfs 0x8(r31)`).
+    relative[2] = read_f32(crate::platform::rel(0x80B3_0E84));
 
     write_f32(actor + 0x690, contact_x);
     write_f32(actor + 0x694, contact_z);

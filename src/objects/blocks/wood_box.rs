@@ -402,7 +402,8 @@ pub unsafe fn fn_80b29450(this: usize) {
 
     platform::write_u8(this + 0x694, 0xFF);
     let mut attached = false;
-    let mode = call1(W137_FN_800212C0, this as u32);
+    // observed 0x80B294A8: `rlwinm r0,r3,0,24,31` keeps only the low byte.
+    let mode = call1(W137_FN_800212C0, this as u32) as u8;
     if mode == 2 || mode == 3 {
         attached = true;
     }

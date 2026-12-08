@@ -377,15 +377,17 @@ pub unsafe fn fn_806f0140(actor: usize) -> u32 {
         let extent = platform::read_f32(crate::platform::rel(0x807C_C090));
         let size = platform::read_f32(crate::platform::rel(0x807C_C088));
         let spawn = platform::read_u32(crate::platform::rel(0x807C_C004));
-        let zero = platform::read_u32(crate::platform::rel(0x807C_C000));
+        // observed 0x806F02A8: `lfs f6,0x9C(r31)` -> 0x807CC08C (0.1f), the
+        // only value stored at +0x114.
+        let zero = platform::read_u32(crate::platform::rel(0x807C_C08C));
         let plane = platform::read_u32(0x8042_BB0C);
         let plane_offset = platform::read_f32(crate::platform::rel(0x807C_C090)) + platform::read_f32(0x8042_BB08);
         let angle = platform::read_u16(crate::platform::rel(0x807C_C064) + ((flags >> 7) & 2) as usize);
 
         platform::write_u32(actor + 0xDC, spawn);
         // observed 0x806F0270..0x806F0278: stfs f5 (1.0, 0x807CC004)
-        // lands in all three of +0xDC/+0xE0/+0xE4; zero (-0.002) is only
-        // the +0x114 store.
+        // lands in all three of +0xDC/+0xE0/+0xE4; 0.1 (0x807CC08C) is the
+        // +0x114 store.
         platform::write_u32(actor + 0xE0, spawn);
         platform::write_u32(actor + 0xE4, spawn);
         // observed: 800 decimal is the C's `+ 800`, i.e. `+0x320`.

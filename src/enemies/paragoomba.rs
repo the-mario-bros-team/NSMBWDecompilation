@@ -72,17 +72,22 @@ pub unsafe fn fn_80adf4b0(this: usize) {
     );
     call3_f64(
         FN_80169F80,
-        0.0,
+        f64::from(read_f32(crate::platform::rel(W111_WING_ONE))),
         (this + 0x860) as u32,
         (this + 0x8A0) as u32,
     );
     call3_f64(
         FN_80169F80,
-        f64::from(read_f32(crate::platform::rel(W111_WING_HALF))),
+        f64::from(read_f32(crate::platform::rel(W111_WING_ZERO))),
         (this + 0x544) as u32,
         (this + 0x5C0) as u32,
     );
-    call3_f64(FN_80166F10, 0.0, (this + 0x5C0) as u32, 0);
+    call3_f64(
+        FN_80166F10,
+        f64::from(read_f32(crate::platform::rel(W111_WING_ONE))),
+        (this + 0x5C0) as u32,
+        0,
+    );
     call3(FN_80166F40, (this + 0x5C0) as u32, 0, 0);
 
     let frames = call1(FN_800B2EE0, 0xB4);

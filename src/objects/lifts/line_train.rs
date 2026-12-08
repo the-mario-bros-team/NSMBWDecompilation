@@ -227,7 +227,7 @@ pub unsafe fn fn_806edd80(this: usize) {
         let vtable = platform::read_u32(target) as usize;
         let state =
             abi_call2!(platform::read_u32(vtable + 0x14) as usize, target, crate::platform::rel(0x8082_E7A8u32));
-        if (state as i32) > 0 {
+        if state != 0 {
             let own_interface = platform::read_u32(this + 0x394) as usize;
             abi_call2!(
                 platform::read_u32(own_interface + 0x18) as usize,

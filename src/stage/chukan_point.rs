@@ -1038,10 +1038,10 @@ pub unsafe fn fn_80674e50(this: usize) {
         position[2],
         (this + 0x7C) as u32,
     );
-    let pitch = crate::platform::GuestLocal::new( [rotation[0]]);
-    abi_call2!(0x8016_ECB0, this + 0x7C, pitch.as_ptr() as usize);
     let yaw = crate::platform::GuestLocal::new( [rotation[1]]);
     abi_call2!(0x8016_EDD0, this + 0x7C, yaw.as_ptr() as usize);
+    let pitch = crate::platform::GuestLocal::new( [rotation[0]]);
+    abi_call2!(0x8016_ECB0, this + 0x7C, pitch.as_ptr() as usize);
     let roll = crate::platform::GuestLocal::new( [rotation[2]]);
     abi_call2!(0x8016_EEF0, this + 0x7C, roll.as_ptr() as usize);
     abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);

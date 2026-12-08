@@ -132,7 +132,7 @@ pub unsafe fn fn_80b27c10(this: usize) {
 /// medium - the loop bounds and the tile read are literal; the callee's grid
 /// semantics and the `+0x8AC` table roles are inferred from this cluster.
 pub unsafe fn fn_80b27ce0(this: usize, variation: i32) {
-    let mut x = crate::game::layouts::DaEnWrturn::at(this as usize).unk_72c() as i32;
+    let start_x = crate::game::layouts::DaEnWrturn::at(this as usize).unk_72c() as i32;
     let mut y = crate::game::layouts::DaEnWrturn::at(this as usize).unk_730() as i32;
     let variant = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac() as usize;
     let rows = platform::read_u32(crate::platform::rel(W137_TABLE_80B32C48) + variant * 4) as i32;
@@ -145,6 +145,9 @@ pub unsafe fn fn_80b27ce0(this: usize, variation: i32) {
 
     let mut row = 0;
     while row < rows {
+        // observed 0x80B27D34/0x80B27D84: `mr r29,r31` once before the loop and
+        // `mr r31,r29` after every row, so each row restarts at the same x.
+        let mut x = start_x;
         // observed: the row start negates the low half of `y` once and reuses it
         // for every cell.
         let neg_y = ((y as u32) & 0xFFFF).wrapping_neg();

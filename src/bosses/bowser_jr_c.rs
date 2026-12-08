@@ -985,7 +985,9 @@ pub unsafe fn fn_80c33880(point: usize, actor: usize) {
 /// medium - the `0x80663290` thunk's meaning is unknown, and the export drops
 /// the receiver argument of slot `+0x314`.
 pub unsafe fn fn_80c32680(actor: usize) {
-    if call0_ret(crate::platform::rel(0x8066_3290)) == 0 {
+    // observed: `mr r30,r3` at 0x80C3269C, then `bl 0x80C336F0`, the bare
+    // `b 0x80663290` thunk; the predicate receives the actor in `r3`.
+    if platform::call1(crate::platform::rel(0x8066_3290), actor as u32) == 0 {
         // `addi r5,r1,0x14`: 0x80064610 keeps this slot's address in
         // `0x80429D98`. The listing fills it only on this path.
         let mut point = crate::platform::GuestLocal::at_frame(0x14, [0u32; 3]);
@@ -999,11 +1001,12 @@ pub unsafe fn fn_80c32680(actor: usize) {
             guard + 0xAC,
             platform::read_f32(crate::platform::rel(0x80C5_81E8)) + platform::read_f32(actor + 0x788),
         );
-        let value = vcall_f32_arg1(guard + 0x60, 0x314, guard as u32) as f64;
-        let scale = platform::read_f32(crate::platform::rel(0x80C5_81EC)) as f64;
+        let value = vcall_f32_arg1(guard + 0x60, 0x314, guard as u32);
+        // observed: `fmuls f1,f2,f1` at 0x80C32714 - single precision.
+        let scale = platform::read_f32(crate::platform::rel(0x80C5_81EC));
         platform::write_f32(
             guard + 0xB0,
-            platform::read_f32(actor + 0x7A0) + (scale * value) as f32,
+            platform::read_f32(actor + 0x7A0) + scale * value,
         );
     }
 
@@ -1023,11 +1026,12 @@ pub unsafe fn fn_80c32680(actor: usize) {
     );
 
     let owner = class_call1(actor, 0x3F0, actor as u32) as usize;
-    let value = vcall_f32_arg1(owner + 0x60, 0x314, owner as u32) as f64;
-    let scale = platform::read_f32(crate::platform::rel(0x80C5_81F4)) as f64;
+    let value = vcall_f32_arg1(owner + 0x60, 0x314, owner as u32);
+    // observed: `fmuls f1,f2,f1` at 0x80C3279C - single precision.
+    let scale = platform::read_f32(crate::platform::rel(0x80C5_81F4));
     platform::write_f32(
         partner + 0xB0,
-        platform::read_f32(actor + 0x7A0) + (scale * value) as f32,
+        platform::read_f32(actor + 0x7A0) + scale * value,
     );
 }
 

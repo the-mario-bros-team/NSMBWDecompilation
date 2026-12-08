@@ -508,10 +508,11 @@ pub unsafe fn fn_807108b0(this: usize) {
     let timer = crate::game::layouts::DaObjKameck::at(this as usize).unk_1614();
     if timer < *cap {
         if timer % 3 == 0 {
-            // observed: two independent random draws scaled by 4.0.
+            // observed: two independent random draws scaled by 4.0; the first
+            // draw lands in `+0x6A8` and the second in `+0x6A4`.
             let first = call_f32_0(0x800B_2F50) * platform::read_f32(crate::platform::rel(0x8080_63C4));
-            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_6a4(first);
-            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_6a8(call_f32_0(0x800B_2F50) * platform::read_f32(crate::platform::rel(0x8080_63C4)));
+            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_6a8(first);
+            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_6a4(call_f32_0(0x800B_2F50) * platform::read_f32(crate::platform::rel(0x8080_63C4)));
             crate::game::layouts::DaObjKameck::at(this as usize).set_unk_6ac(platform::read_f32(crate::platform::rel(0x807C_CA7C)));
         }
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DaObjKameck::at(this as usize).unk_6a4());
@@ -544,7 +545,11 @@ pub unsafe fn fn_807108b0(this: usize) {
     let mut row = 0usize;
     if mode < 3 && mode >= 0 {
         let row_count = platform::read_i32(crate::platform::rel(0x8080_63EC) + mode as usize * 0x90);
-        let draw = call_f32_0(0x800B_2EF0);
+        // observed: the draw takes the mode's table base in `r3`.
+        let draw = call_f32_1(
+            0x800B_2EF0,
+            crate::platform::rel(0x8080_5EA0u32) + mode as u32 * 0x90,
+        );
         let mut accumulated = 0.0f32;
         let mut offset = 0usize;
         let limit = if row_count < 7 { row_count } else { 7 };

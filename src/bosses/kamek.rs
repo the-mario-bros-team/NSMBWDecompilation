@@ -618,7 +618,7 @@ pub unsafe fn fn_80c1d430(actor: usize, point: usize) -> u32 {
             && platform::read_f32(point)
                 <= platform::read_f32(slot + 0xAC)
                     + platform::read_f32(crate::platform::rel(0x80C5_7BFC))
-                        * platform::call1(crate::platform::rel(0x8071_00C0), slot as u32) as f32
+                        * platform::call1(crate::platform::rel(0x8071_00C0), slot as u32) as i32 as f32
         {
             result = 0;
             break;
@@ -686,10 +686,10 @@ pub unsafe fn fn_80c1d550(actor: usize, point: usize) -> u32 {
             && low_x
                 < platform::read_f32(slot + 0xAC)
                     + platform::read_f32(crate::platform::rel(0x80C5_7BFC))
-                        * platform::call1(crate::platform::rel(0x8071_00C0), slot as u32) as f32
+                        * platform::call1(crate::platform::rel(0x8071_00C0), slot as u32) as i32 as f32
             && platform::read_f32(slot + 0xB0)
                 - (platform::read_f32(crate::platform::rel(0x80C5_7BFC))
-                    * platform::call1(crate::platform::rel(0x8071_00F0), slot as u32) as f32)
+                    * platform::call1(crate::platform::rel(0x8071_00F0), slot as u32) as i32 as f32)
                 < high_y
             && low_y < platform::read_f32(slot + 0xB0)
         {
