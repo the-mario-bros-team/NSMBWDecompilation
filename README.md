@@ -11,7 +11,9 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 **Phase 1.5’s candidate lists are complete at 1,601 of 1,601.** The latest
 checkpoint adds 1,155 untabled Rust function addresses across the candidate lists,
 pointer tables, and data-referenced sweeps. The `main.dol` data sweep reports
-zero start-like targets without a body. Runtime lockstep verification is pending.
+zero start-like targets without a body. Runtime lockstep verification has now run:
+the seeded 1-1 replay matches the interpreter-only baseline on all 98 RAM hashes
+with 15,039 bodies switched in and 0 failed validations.
 [Phase 1.5 checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c)
 
 **Phase 4 is at an estimated 15% implementation.** Native U8, BRRES, BRLYT,
@@ -32,7 +34,7 @@ Key Milestones
   Phase 1.5 first pool   [████████████████████] 100.0%  (560 / 560 standard-prologue candidates transcribed)
   Phase 1.5 all lists    [████████████████████] 100.0%  (1,601 / 1,601 accounted for, 1,427 with their own Rust bodies)
   Phase 1.5 data sweep   [████████████████████] 100.0%  (1,115 Rust bodies added, 0 start-like targets without a body)
-  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
+  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes, 12,664 lockstep validations, 0 failed)
 
 Per-Phase Progress
   Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete

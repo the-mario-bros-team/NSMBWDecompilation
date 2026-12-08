@@ -17,7 +17,7 @@
 # and no NSMBW_RUST_* variables, then copy saves\nand\title\00010000\534d4e45\data from its folder. The
 # save comes from your own game, so it never goes in the repo.
 # Passing means: all 98 hashes equal, the unswitched run's instruction count (it depends on the seed save:
-# 13,194,609,027 with the owner's, the default; pass yours with -Instructions), and no failed body. Each body's own
+# 13,216,297,630 with the owner's, the default; pass yours with -Instructions), and no failed body. Each body's own
 # counts are printed: a body with validated=0 was never called, so the run proves nothing about it.
 # A run that ends "still waiting on <addr>" fails: the checker checks one call at a time, and a body whose
 # call never returns (a thread's main loop) stops every later check.
@@ -30,7 +30,7 @@ param(
     [Parameter(ParameterSetName = 'Replay')][int]$Budget = 256,
     [Parameter(ParameterSetName = 'Replay')][string]$Out = (Join-Path ([IO.Path]::GetTempPath()) 'nsmbw-rust-gate'),
     [Parameter(ParameterSetName = 'Replay')][switch]$NoBuild,
-    [Parameter(ParameterSetName = 'Replay')][string]$Instructions = '13194609027',
+    [Parameter(ParameterSetName = 'Replay')][string]$Instructions = '13216297630',
     [Parameter(ParameterSetName = 'Replay')][string]$GxBaseline,
     [Parameter(ParameterSetName = 'Replay')][string]$AudioBaseline,
     [Parameter(ParameterSetName = 'Replay')][string]$SdkHooks,

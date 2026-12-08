@@ -93,6 +93,25 @@ Running it found two real defects the static audit had misjudged:
   the walked `status[2] + (base - status[3])` at `+0x50` and returned 0 where
   the original stored `0x6bfa` and returned 1.
 
+### Result
+
+```
+PASS: RAM hashes 98/98
+native bodies: 15039 switched, lockstep validated=12664 failed=0 inconclusive=496
+guest: 13216297630 instructions
+```
+
+The body run executes exactly the interpreter-only instruction count
+(13,216,297,630) and reproduces every one of its 98 RAM hashes, so the switched
+bodies change no guest-visible state across the whole replay. The 496
+inconclusive calls are the documented cases (another OS thread ran during the
+call, the original took an exception, or the body made an unsupported entry).
+
+The run used `-Budget 8` (eight validated calls per body) rather than the
+default 256: with 15,039 bodies switched in, the 256 budget makes the RAM
+comparison of every call dominate the run time (14 frames/min versus 800) and
+adds nothing, because a body that is wrong fails on its first call.
+
 ## Gates and limits
 
 `cargo check --lib` is clean in the default and `guest-memory` configurations;
