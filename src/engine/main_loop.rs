@@ -10963,10 +10963,14 @@ pub const FN_802E14F4: usize = 0x802E_14F4;
 /// None.
 ///
 /// # Confidence
-/// medium - both byte stores are literal and the twin of the same pair in
-/// [`fn_802eccb4`]; `// partial:` the export attributes only these two stores
-/// to the function although `functions.tsv` gives it a 356-byte extent, so the
-/// remaining bytes are not covered by any instruction in the decompilation.
+/// high - the listing is `0x802EA6BC..0x802EA81C`: the two `lbz`/`stb` pairs at
+/// `0x802EA6CC..0x802EA6DC` are the only memory writes, followed by a restore of
+/// privileged state (conditional `mtspr tb/tbu` at `0x802EA6F0/F4`, then `lmw`
+/// from the save area at `0x80427240` into HID0/1, IABR, DABR, 916-919, HID2,
+/// 922/923, 1013/953-955/SPRG4-6/MMCR2/1019/1017, `mtsr` 0-15, 1008/1009,
+/// SRR1, PVR, 528-543, SDR1/DAR/DSISR/SPRG0-3, 1010 and EAR). None of that is
+/// guest memory and the port models no SPRs, so the two stores are the whole
+/// expressible body.
 pub unsafe fn fn_802ea6bc() {
     platform::write_u8(G_804270C8, 0);
     platform::write_u8(G_804270C9, 0);
@@ -12390,7 +12394,7 @@ pub unsafe fn fn_802e0bf0(
                 len = (scratch_end - 1 - produced) as i32;
             }
             b'X' | b'o' | b'u' | b'x' => {
-                let value = fetch_integer(ap, type_code);
+                let value = fetch_integer(ap, type_code, false);
                 let copy = crate::platform::GuestLocal::new(*spec);
                 let (produced, _wide) = convert_integer(
                     value,
@@ -12410,7 +12414,7 @@ pub unsafe fn fn_802e0bf0(
                 len = (scratch_end - 1 - produced) as i32;
             }
             b'd' | b'i' => {
-                let value = fetch_integer(ap, type_code);
+                let value = fetch_integer(ap, type_code, true);
                 let copy = crate::platform::GuestLocal::new(*spec);
                 let (produced, _wide) = convert_integer(
                     value,
@@ -12587,7 +12591,9 @@ pub unsafe fn fn_802e0bf0(
 /// Returns the two words the radix converters take: for the `ll` / `j` type
 /// codes both words are read from the argument slot, for everything else the
 /// high word is zero and the low word carries the type-code truncation the
-/// export applies (`(short)` for `h`, `(char)` for `hh`, sign-extended).
+/// export applies (`(short)` for `h`, `(char)` for `hh`; `extsh`/`extsb` for
+/// `%d` / `%i` at `0x802E0DA8` / `0x802E0DB4`, `rlwinm` zero-extension for
+/// `%o` / `%u` / `%x` / `%X` at `0x802E0F04` / `0x802E0F10`).
 ///
 /// # Original
 /// Host-side helper for [`fn_802e0bf0`] / [`fn_802e3998`]; models the
@@ -12595,7 +12601,7 @@ pub unsafe fn fn_802e0bf0(
 ///
 /// # Safety
 /// `ap` must be a valid `va_list` cursor.
-unsafe fn fetch_integer(ap: u32, type_code: u8) -> (u32, u32) {
+unsafe fn fetch_integer(ap: u32, type_code: u8, signed: bool) -> (u32, u32) {
     match type_code {
         4 | 6 => {
             let slot = platform::call2(FN_802DC6B8, ap, 2) as usize;
@@ -12605,8 +12611,10 @@ unsafe fn fetch_integer(ap: u32, type_code: u8) -> (u32, u32) {
             let slot = platform::call2(FN_802DC6B8, ap, 1) as usize;
             let raw = platform::read_u32(slot);
             let value = match type_code {
-                2 => (raw as u16 as i16 as i32) as u32,
-                1 => (raw as u8 as i8 as i32) as u32,
+                2 if signed => (raw as u16 as i16 as i32) as u32,
+                1 if signed => (raw as u8 as i8 as i32) as u32,
+                2 => raw & 0x0000_FFFF,
+                1 => raw & 0x0000_00FF,
                 _ => raw,
             };
             (value, 0)

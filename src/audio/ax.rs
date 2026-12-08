@@ -12205,7 +12205,9 @@ pub unsafe fn fn_80195300(manager: u32, first: u32, second: u32, mode: u32) -> u
     if mode == 0 {
         let vtable = read_u32(manager as usize);
         let dispatch = read_u32(vtable as usize + 0xC8);
-        return platform::call3(dispatch as usize, manager, first, second);
+        // observed 0x80195314..0x80195320: the slot is entered with r3/r4/r5
+        // unchanged and r6 still holding the zero mode word.
+        return platform::call4(dispatch as usize, manager, first, second, mode);
     }
 
     let mut selector = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -21877,9 +21879,9 @@ pub unsafe fn fn_801ac180() {
 /// `context` must be a live, writable context block.
 ///
 /// # Confidence
-/// medium - the two patches and the returned pair are literal; the `rfi` and
-/// the MSR composition are not expressible here and are omitted, so this body
-/// is `partial`.
+/// medium - the two patches and the returned pair are literal. The closing
+/// register restore and `rfi` (`0x801ACE58..0x801ACF04`) are machine state with
+/// no Rust form, so the body is `partial` at that named boundary.
 pub unsafe fn fn_801ace30(context: u32) -> u64 {
     let c = context as usize;
     let saved_lr = read_u32(c + 0x198);
@@ -21891,8 +21893,14 @@ pub unsafe fn fn_801ace30(context: u32) -> u64 {
         write_u16(c + 0x1A2, read_u16(c + 0x1A2) & 0xFFFD);
     }
 
-    // partial: the original finishes with `returnFromInterrupt(MSR & 0x9000,
-    // ctx[0x19C])`, which has no Rust form. The saved result pair is returned.
+    // partial: 0x801ACE58..0x801ACF04 is machine state with no Rust form. It
+    // reloads r0/r1/r2 from +0x00/+0x04/+0x08, takes `lmw r5,0x14` when bit 1
+    // of +0x1A2 was set and `lmw r13,0x34` otherwise (0x801ACE78/0x801ACE80),
+    // restores the seven GQRs (SPR 913..919) from +0x1A8..+0x1C0,
+    // CR/LR/CTR/XER from +0x80..+0x8C, clears MSR bits 0x8000 and 0x2
+    // (0x801ACEDC..E8), sets SRR0/SRR1 from +0x198/+0x19C, moves +0x0C/+0x10
+    // into r3/r4 and leaves through `rfi` (0x801ACF04). The saved result pair
+    // is returned instead.
     ((read_u32(c + 0x0C) as u64) << 32) | read_u32(c + 0x10) as u64
 }
 
@@ -22699,7 +22707,10 @@ unsafe fn call_u64_4(addr: usize, a: u32, b: u32, c: u32, d: u32) -> u64 {
 /// - `duration`: written to `+0x91C`; a negative value skips the rewrite.
 ///
 /// # Returns
-/// Nothing.
+/// Nothing. The original leaves the vtable's accept flag in `r3`
+/// (`0x801955C0`); all six guest call sites (`0x8019BFB8`, `0x8019BFF0`,
+/// `0x8019C03C`, `0x8019C078`, `0x8019C0EC`, `0x8019E914`) discard it, so the
+/// flag is inert here and the signature stays `()`.
 ///
 /// # Side effects
 /// May release the old `+0x900` object, run one virtual call, and write the
@@ -24124,6 +24135,10 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
     let mut limit = read_u32(p + 0x50).wrapping_add(step);
     let mut matched = 0i32;
 
+    // observed: every window store is a full word, never a halfword -
+    // 0x8019EAD8 `stw r5,0x50(r31)`, 0x8019EAE0 `stw r3,0x4c(r31)`,
+    // 0x8019EB88 / 0x8019EBEC / 0x8019EC4C `stw ...,0x4c(r31)` and
+    // 0x8019EC44 / 0x8019EC60 `stw ...,0x50(r31)`. There is no `sth` in the body.
     if cursor == base {
         write_u32(p + 0x50, cursor);
         write_u32(p + 0x4C, current_id);
@@ -24147,10 +24162,19 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
     let mut low_end = base;
     let mut high_end = current_id;
 
-    // observed 0x8019EB40 `bc 4,1` (bgt): the loop block is the `limit <=
-    // status[3]` arm; 0x8019EB98 `bc 4,1` again skips the wrap arm unless
-    // `limit <= status[3] - step` (reachable through the subtraction wrap).
-    if limit <= status[3] {
+    // observed 0x8019EB38 `cmpl cr0,r10,r6` (`limit` vs `status[3]`) followed by
+    // 0x8019EB40 `40810050` = `bc 4,1` = BO 4 (branch when CR0[GT] is clear),
+    // BI 1 (GT): the branch to 0x8019EB90 is taken when `limit <= status[3]`,
+    // so the base-walk loop at 0x8019EB44 is the `limit > status[3]` arm.
+    // In that arm 0x8019EB44 `lwz r7,0x18(r1)` is `status[2]`, 0x8019EB48
+    // `mr r4,r0` seeds the walk from `base`, 0x8019EB58 `bc 12,1` exits when
+    // `r4 + step > status[2]`, 0x8019EB64 `bc 12,0` loops while `r4 <
+    // status[2]`, and 0x8019EB6C `add r10,r4,r9` leaves `limit = r4 + step`.
+    // 0x8019EB68 `bc 12,2` skips the `+0x4C` wrap store when `r11 == 0`;
+    // the wrap value is `status[2] - (status[3] - cursor)`, masked to zero
+    // unless `status[3] - cursor < status[2]` (0x8019EB78 `subfc` /
+    // 0x8019EB7C `subfe`, 0x8019EB88 `stw r4,0x4c(r31)`).
+    if limit > status[3] {
         loop {
             limit = low_end;
             if status[2] <= limit {
@@ -24170,10 +24194,15 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
                 status[2].wrapping_sub(delta) & if delta < status[2] { 0xFFFF_FFFF } else { 0 },
             );
         }
-    } else if limit <= status[3].wrapping_sub(step) && (sign as i32) < 0 {
+    } else if limit > status[3].wrapping_sub(step) && (sign as i32) < 0 {
+        // 0x8019EB90 is the `limit <= status[3]` arm: 0x8019EB90 `subf r4,r9,r6`
+        // forms `status[3] - step` and 0x8019EB94/0x8019EB98 `bc 4,1` again
+        // branch when GT is clear, so this 0x8019EBA4 `subf/add` high_end
+        // adjustment runs only when `limit > status[3] - step` (unsigned,
+        // through the wrap). 0x8019EBA0 `bc 12,2` leaves
+        // `high_end = current_id` (0x8019EBB4 `mr r8,r3`) when `r11 == 0`.
         high_end = status[3].wrapping_add(current_id.wrapping_sub(status[2]));
     }
-
     let stored = read_u32(p + 0x4C);
     if stored < limit && limit <= high_end {
         matched = 1;

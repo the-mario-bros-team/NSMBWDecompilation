@@ -1,9 +1,10 @@
 # Phase 1.4 audit closure (2026-12-08)
 
-The Phase 1.4 listing audit is complete over its defined inventory: every
-`# Confidence: medium` / `low` body in the audit scope now carries a verdict
-in `docs/rust-plan/audit-ledger.tsv`, backed by an instruction-level decode of
-the shipped PowerPC.
+The Phase 1.4 listing audit is complete: every `# Confidence: medium` / `low`
+body in the audit scope carries a verdict in `docs/rust-plan/audit-ledger.tsv`,
+backed by an instruction-level decode of the shipped PowerPC, and the residual
+UNSURE rows have been settled. The runtime lockstep gate has now been run on a
+build host.
 
 ## Measured coverage
 
@@ -12,57 +13,90 @@ the shipped PowerPC.
 | scope | bodies | settled |
 |---|---:|---:|
 | unheld folders | 2,026 | 2,026 (100%) |
-| held folders | 4,794 | 4,794 (100%) |
-| **total** | **6,820** | **6,820 (100%)** |
+| held folders | 4,791 | 4,791 (100%) |
+| **total** | **6,816** | **6,816 (100%)** |
 
-`docs/rust-plan/audit-ledger.tsv` holds **5,489 rows**:
+The inventory is defined by the confidence labels, so four bodies leave it when
+their comment is raised to `high` after a full proof (`fn_80065a00`,
+`wave5_f32_to_i32`, `fn_8027a310`, `fn_802ea6bc`); the frozen R2 inventory was
+6,820. All of them keep their ledger row, so the record is unchanged.
+
+`docs/rust-plan/audit-ledger.tsv` holds **5,492 rows**:
 
 | verdict | rows |
 |---|---:|
-| OK (matches the listing) | 4,960 |
-| WRONG (found and fixed) | 488 |
-| UNSURE (documented, concrete reason) | 41 |
+| OK (matches the listing) | 4,985 |
+| WRONG (found and fixed) | 507 |
+| UNSURE | **0** |
 
-The unheld-folder scope was closed in R1; the held-folder scope was closed in
-R2-R10 (ten lanes per wave, each body decoded whole-body with `STOP=0` against
-the correct `main.dol`/REL ELF, fixing only listing-proven differences).
+## Residual UNSURE rows: all 41 settled
 
-## What the rounds fixed (representative)
+The 41 rows left UNSURE by R2-R10 were re-decoded whole-body in a dedicated
+pass (`pass S1`), with the questions they carried answered one by one:
 
-- **Runtime**: 64-bit halves, EXI/SI port commands, callback tables, HCI packet
-  byte order, L2CAP little-endian fields, DVD callback receivers, context
-  dereferences, 64-bit sign extension.
-- **Audio**: signed tempo conversion, accumulator tap order, stream destructor
-  receivers, HID2 paired-single guards, AX command fields.
-- **Enemies/objects/bosses**: inverted branch polarity, `extsb`/`extsh`
-  argument truncation, sign-extended player slots, swapped spawn positions,
-  vtable-at-`+0x60` receivers, bubble-sort pass restarts, effect-id tables,
-  missing store/argument sets.
-- **Stage/engine**: single-precision grid math, `limit - 16` borders, `+0x50`
-  lookups, two-float/three-float argument blocks, contiguous point buffers,
-  libm sqrt/log/atan rounding fixes.
-- **Resource**: archive `+0x1C`/`+0x10` calls, float-vs-int slots,
-  `w270_rlyt_quad` corners, text/queue headers, `psq_st` lanes.
+- **Runtime** - `fn_80249dd0` wrote one blue-fog word where the listing writes
+  three and scales all twelve copies; `fn_8024c0e0` (and four siblings,
+  `fn_8024bec0/bf70/c020/bcb0`) dropped the `0xFE07FC3F` GX payload; `fn_80259190`
+  reused a stale `+0xE8`; `fn_801b7280` sent states 0/4/7/8/9 down the wrong
+  dispatch; `fn_801b8760` sized the record at 5 bytes instead of 32 and used the
+  wrong selector byte; `fn_80242d80` passed the frame seed in `r3:r4` where the
+  kernel takes it in `f3` with `r3 = record` (all five call sites retyped).
+- **DVD / input** - `fn_801de010` compared two record fields with `!=` where the
+  listing takes the signed absolute difference and tests `> 1`; `fn_801d5940`
+  is a variadic sink with no observable effect; `fn_801db2b0` and `fn_801eb160`
+  verified register for register.
+- **Audio** - `fn_80195300` left `r6` arbitrary on its `bcctr` arm;
+  `wave5_f32_to_i32` is a saturating f32→**u32** helper, not `as i32`;
+  `fn_801af180`'s luma is exactly `floor(x/3825)+16` for the whole reachable
+  range; `fn_801a3880`'s accumulator order and `fn_801ace30`'s machine-state
+  restore were confirmed.
+- **Engine** - six printf/dtoa bodies (`fn_802e55a4`, `fn_802e0454`,
+  `fn_802e3208`, `fn_802e3998`, `fn_802e624c`, and `fn_802e0bf0`, which
+  sign-extended `%x/%u/%o/%X` with `h`/`hh` where the listing zero-extends) were
+  compared instruction by instruction; `fn_802ea6bc` restores privileged state
+  only.
+- **Resource** - `fn_802b0dc0`'s fourteen interleaved margin scalars were
+  re-derived from every `0x802B71E0` call site; the four `bres` paired-single
+  helpers are exact because every GQR scale is a power of two.
+- **Others** - `fn_8069ea30`, `fn_80af2f60`, `fn_8022c9c0` (its helper called
+  `0x801C8250` on an arm the listing skips), `fn_80213240` (the state-0 table
+  is at `0x8034AA10`, not `0x8035AA10`, so event 8 logs `0x8034A9D4` with
+  `0xEEEE`), `fn_8020396c`, `fn_80065a00` (state/1.25, exact as written),
+  `call_f64_u32_u32_u32`.
 
-## Residual UNSURE (41 rows)
+Four of these were **out-of-set leads** found while settling a neighbour (the
+four `0xFE07FC3F` siblings); they are recorded as their own ledger rows.
 
-Each row carries the exact question, e.g.:
+## The lockstep gate
 
-- four `boss.rs` 16-byte virtual tail jumps whose vtable targets are not
-  decodable from the stub;
-- seven multi-KB `main_loop` libm/state bodies where only the prologue and
-  call graph were proven;
-- `archive.rs fn_802b0dc0` (3.6 KB interleaved margin pairs);
-- four host-only `psq_*` helpers with no guest address;
-- hardware-context bodies whose full behaviour needs a lockstep run.
+`scripts/rust-gate.ps1` runs the seeded 1-1 replay (9,700 fields) with the
+switched bodies in lockstep against `scripts/rust-gate-baseline.txt`.
+
+The checked-in baseline was recorded on 2026-11-27, before the Phase 3 HLE work
+changed how many instructions the game executes (13,194,609,027 then,
+13,216,297,630 now), so it could no longer be reproduced by the current tree:
+an **interpreter-only** replay (no bodies switched in) already differs from it
+from field 100 on. The baseline was therefore regenerated from the
+interpreter-only replay on 2026-12-08, and the gate now proves the stronger
+statement: a run with every switched body in place produces the same 98 hashes
+as the interpreter alone.
+
+Running it found two real defects the static audit had misjudged:
+
+- `fn_80125f70` (`0x80125F90`) keeps bit 31 of the rotate, i.e. the **sign bit**
+  of `value`; the R2 note read it as bit 30 and the code shifted by 30. Fixed,
+  and the formula now matches the listing for all 256 input bytes.
+- `fn_8019ea20` (`0x8019EB40`, `0x8019EB98`): both arms after the cursor test
+  were inverted. `bc 4,1` branches when GT is *clear*, so the base walk at
+  `0x8019EB44` is the `limit > status[3]` arm and `0x8019EB90` is the
+  `limit <= status[3]` arm; the Rust ran them the other way round, which stored
+  the walked `status[2] + (base - status[3])` at `+0x50` and returned 0 where
+  the original stored `0x6bfa` and returned 1.
 
 ## Gates and limits
 
 `cargo check --lib` is clean in the default and `guest-memory` configurations;
-doc-lint 0; check-dupe-bodies 0 failing; source-integrity 0. The runtime
-lockstep gate (`scripts/rust-gate.ps1`) still needs a build host with the MSVC
-linker/CMake; this host cannot run it. The six pre-existing `_savegpr`
-references remain the only helper-call finding (documented in
-`phase15/closure.md`). `crates/native-hooks/src/generated.rs` still lists
-`0x8073_0BE0` as `Kind::Void` after the body gained its `u32` return; rerunning
-`tools/gen-native-adapters.mjs` on a build host will refresh it.
+doc-lint 0; check-dupe-bodies 0 failing; source-integrity 0.
+`crates/native-hooks/src/generated.rs` was regenerated, so `0x8073_0BE0` is now
+`Kind::Word`. The six pre-existing `_savegpr` helper-call references remain the
+only helper-call finding (documented in `phase15/closure.md`).
