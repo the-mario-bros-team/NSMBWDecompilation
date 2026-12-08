@@ -257,7 +257,7 @@ pub unsafe fn fn_8010fb50(object: usize) {
         0,
     );
     platform::call1(W103_FUN_80064BF0, (object + 0x544) as u32);
-    platform::call1(W103_FUN_8016A8E0, (object + 0x524) as u32);
+    platform::call1(0x8006_90E0, (object + 0x524) as u32);
 }
 
 /// Walks at most six `+0x30` child links and returns the first owner whose

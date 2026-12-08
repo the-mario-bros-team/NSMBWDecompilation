@@ -599,7 +599,14 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
     platform::write_f32(owner + 0x6E0, step);
     platform::write_f32(owner + 0x6DC, platform::read_f32(owner + 0x6DC) + step);
 
-    let angle = vmethod0_f32(owner + 0x6AC, 0x1C);
+    // observed: slot `+0x1C` (`0x800E35C0`) wraps its `f1` argument into
+    // `[0, *(this + 0x24))` and returns it, so the advanced angle is an
+    // argument as well as the result.
+    let normalise = crate::platform::guest_fn!(
+        ptr_at(ptr_at(owner + 0x6AC) + 0x1C),
+        fn(f32) -> f32
+    );
+    let angle = normalise(platform::read_f32(owner + 0x6DC));
     platform::write_f32(owner + 0x6DC, angle);
 
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);

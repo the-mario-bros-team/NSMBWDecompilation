@@ -629,7 +629,7 @@ pub unsafe fn fn_800668f0(mut record: usize, point: usize) -> u32 {
 /// `count + 1` is read, matching the two `addi r31/r30,4` at `0x80066B80`) and
 /// is either queued (`count < 8`) or, once the queue is full, flushed and
 /// settled. The far branch differs by whether exactly one player is present:
-/// `0x80060690(amount, -1)` for one player, `0x80060690(amount, 0)` otherwise.
+/// `0x80060690(amount, 0)` for one player, `0x80060690(amount, -1)` otherwise.
 ///
 /// # Original
 /// - Ghidra: `FUN_80066A40` at `0x80066A40` (540 bytes)
@@ -723,7 +723,9 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
         );
 
         let players = fn_8005fef0() as u32;
-        let single = players.wrapping_sub(1).leading_zeros() & 31 == 0;
+        // observed 0x80066B9C: `rlwinm r0,r0,27,5,31` on the `cntlzw` word keeps
+        // `clz >> 5`, so the flag is 1 only for `players == 1`.
+        let single = players.wrapping_sub(1).leading_zeros() >> 5 == 1;
 
         if single {
             if spawned < 8 {
@@ -734,10 +736,10 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
                     0xFFFF_FFFF,
                     0,
                 );
-                fn_80060690(platform::read_u32(arg_cursor) as i32, 0xFFFF_FFFF);
+                fn_80060690(platform::read_u32(arg_cursor) as i32, 0);
             } else {
                 platform::call1(FN_800B35B0_A, position.as_ptr() as u32);
-                fn_80060590(1);
+                fn_80060460(0, 1, 1);
             }
         } else if spawned < 8 {
             platform::call4(
@@ -747,10 +749,10 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
                 0xFFFF_FFFF,
                 0,
             );
-            fn_80060690(platform::read_u32(arg_cursor) as i32, 0);
+            fn_80060690(platform::read_u32(arg_cursor) as i32, 0xFFFF_FFFF);
         } else {
             platform::call1(FN_800B35B0_A, position.as_ptr() as u32);
-            fn_80060460(0, 1, 1);
+            fn_80060590(1);
         }
     }
 

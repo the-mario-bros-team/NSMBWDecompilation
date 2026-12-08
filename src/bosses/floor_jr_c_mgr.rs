@@ -442,11 +442,13 @@ pub unsafe fn fn_80686550(this: usize) {
                 if ceiling < scaled {
                     scaled = ceiling;
                 }
-                let quantised = scaled as u32;
+                let quantised = scaled as i32 as u32;
                 let low = quantised & 0xFF;
                 let byte0 = quantised;
-                let byte1 = (low * 0x14) as f32 / ceiling;
-                let byte2 = (low * 0x50) as f32 / ceiling;
+                // observed 0x80686BC0..0x80686BDC: `mulli r3,r5,80` is scaled into
+                // byte `+0x09` and `mulli r3,r5,20` into byte `+0x0A`.
+                let byte1 = (low * 0x50) as f32 / ceiling;
+                let byte2 = (low * 0x14) as f32 / ceiling;
                 let byte3 = ((low * 0x100 - low) as f32) / ceiling;
                 let packed = (byte0 & 0xFF)
                     | ((byte1 as i32 as u32 & 0xFF) << 8)

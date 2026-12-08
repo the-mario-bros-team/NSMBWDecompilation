@@ -322,7 +322,7 @@ pub unsafe fn fn_8000d720() {
 /// at `0x803014E0`, registers the block's header node, then builds the four
 /// descriptors. Each descriptor takes a straight nine-word payload from a
 /// `0x24`-byte source record, installs vtable `0x80301754`, stores the shared
-/// type word at `+0x30` and registers itself with `0x8002D710`.
+/// type word at `+0x30` and registers itself with `0x8001D710`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - `functions.tsv` has no row for `0x8001D2C0`.
@@ -348,15 +348,16 @@ pub unsafe fn fn_8000d720() {
 ///
 /// # Confidence
 /// medium-high - every call, base and copy is literal. The release word
-/// `0x8002D710` is observed but lands mid-body in the untabled region around
-/// `0x8002D5E0` (no `functions.tsv` row starts there), so its role is recorded
-/// only as "the word the registry stores", not as a verified callback.
+/// `0x8001D710` is the `lis r31,0x8002` / `addi r4,r31,-0x28F0` pair at
+/// `0x8001D3C0` (re-loaded before each of the four registry calls), a
+/// function entry; its role is still recorded only as "the word the registry
+/// stores", not as a verified callback.
 pub unsafe fn fn_8001d2c0() {
     const SRC: usize = 0x8030_14E0;
     const REG: usize = 0x8035_2658;
     const STATE_BASE: usize = 0x8035_2670;
     const VTABLE: u32 = 0x8030_1754;
-    const RELEASE: u32 = 0x8002_D710;
+    const RELEASE: u32 = 0x8001_D710;
 
     // observed: preamble copies one SDA word and three SDA floats into the
     // source header at 0x803014E0 (`lfs`/`stfs` pairs at 0x8001D2D8..0x8001D320).

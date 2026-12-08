@@ -184,7 +184,9 @@ pub unsafe fn fn_80b0b610(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || fn_80b0b610(object))
+    // observed 0x80B0B6C4/0x80B0B6C8: after the five unrolled tests the tail
+    // recurses on the sixth `+0x30` link (`lwz r3,0x30(r31); bl self`).
+    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || fn_80b0b610(platform::read_u32(object + 0x30) as usize))
 }
 
 /// `:`-suffix name predicate of the `0x528` family.

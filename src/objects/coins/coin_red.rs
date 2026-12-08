@@ -65,7 +65,7 @@ pub unsafe fn fn_80af15b0(owner: usize) {
             7
         } else {
             platform::read_u32(
-                crate::platform::rel(0x80B3_1328) + platform::read_u32(owner + 0x66C) as usize * 16,
+                crate::platform::rel(0x80B3_1328) + platform::read_u32(owner + 0x66C) as usize * 4,
             )
         };
         platform::write_u32(owner + 0x68C + index * 4, item);

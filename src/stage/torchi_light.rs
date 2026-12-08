@@ -441,15 +441,15 @@ pub unsafe fn fn_807436c0(this: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x8074_3790u32), || fn_80743790(this));
     fn_80743920(this, (this + 0x48C) as u32);
 
-    // observed 0x80743700..0x80743720: `[r31+0xC]` = 0x807CE2FC = 96.0 goes to
-    // +0x318/+0x31C; +0x338 gets 0x807CE304 (128.0) + 0x8042BB0C (256.0) and
+    // observed 0x80743700..0x80743720: `[r31+0xC]` = 0x807CE2FC = 96.0 is added
+    // to 0x8042BB0C for +0x338/+0x33C; +0x318/+0x31C get 0x807CE304 (128.0) and
     // +0x340 gets 0x807CE300 (160.0) + 0x8042BB08 (80.0).
-    let extent_a = 128.0f32 + platform::read_f32(0x8042_BB0C);
+    let extent_a = 96.0f32 + platform::read_f32(0x8042_BB0C);
     let extent_b = 160.0f32 + platform::read_f32(0x8042_BB08);
 
     platform::write_f32(this + 0xB4, 500.0); // 0x807CE2F8
-    platform::write_f32(this + 0x318, 96.0); // 0x807CE2FC
-    platform::write_f32(this + 0x31C, 96.0);
+    platform::write_f32(this + 0x318, 128.0); // 0x807CE304
+    platform::write_f32(this + 0x31C, 128.0);
     platform::write_f32(this + 0x338, extent_a);
     platform::write_f32(this + 0x33C, extent_a);
     platform::write_f32(this + 0x340, extent_b);

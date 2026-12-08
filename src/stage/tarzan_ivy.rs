@@ -505,17 +505,18 @@ pub unsafe fn fn_80741510(this: usize) {
     platform::write_i32(this + 0x3E4, offset as i32);
     let crossed = (previous > 0 && offset <= 0) || (previous < 0 && offset >= 0);
 
-    // observed: the volume is computed before the crossover test, as `divw` runs
-    // unconditionally; the divisor is the record's `0x200` field.
+    // observed: `divw` runs unconditionally before the crossover test; the
+    // divisor is the record's `0x200` field. The volume call at `0x802D_E514`
+    // sits after the test, so it only runs when a crossing was detected.
     let divisor = platform::read_u16(record + 4) as i16;
     // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
     let negated = (hit as i32).wrapping_neg();
     let quotient = negated
         .checked_div(divisor as i32)
         .unwrap_or(if negated < 0 { -1 } else { 0 });
-    let volume = abi_call1!(0x802D_E514, quotient as u32) as u16 as i16;
 
     if crossed {
+        let volume = abi_call1!(0x802D_E514, quotient as u32) as u16 as i16;
         let id = if platform::read_u32(this + 4) & 1 == 0 {
             0x12Au32
         } else {

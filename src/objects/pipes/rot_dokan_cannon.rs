@@ -498,7 +498,7 @@ pub unsafe fn fn_80731610(actor: usize) {
 ///   binder state `+0x4D8`, height `+0xB0`, angle table `+0x9D4`.
 ///
 /// # Returns
-/// Nothing.
+/// `1` (`li r3,1` at `0x80730DEC`, kept across the `0x802DCDAC` restore thunk).
 ///
 /// # Side effects
 /// Writes sixteen actor fields, calls the two translated model loaders
@@ -513,7 +513,7 @@ pub unsafe fn fn_80731610(actor: usize) {
 /// medium - every offset, table address and store is literal; the receive of
 /// the `0x802DCD60` save thunk (this is `r3`) and the arm-record roles are
 /// inferred from the `0xE4` stride and the `+0x688` store.
-pub unsafe fn fn_80730be0(actor: usize) {
+pub unsafe fn fn_80730be0(actor: usize) -> u32 {
     // observed: 0x802DCD60/0x802DCDAC are compiler save/restore thunks. The
     // thunk leaves r3 intact, so Ghidra prints the incoming actor as its
     // "return value"; the parameter is restored here.
@@ -617,6 +617,7 @@ pub unsafe fn fn_80730be0(actor: usize) {
     }
 
     vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0C60));
+    1
 }
 
 /// Resets the six scale words and the countdown of the `0xA08` actor.

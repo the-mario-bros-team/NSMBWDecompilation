@@ -61,14 +61,16 @@ pub unsafe fn fn_80754740(actor: usize) {
 /// `actor` must be live and the world pointer valid.
 ///
 /// # Confidence
-/// medium - the sequence is literal; `0x80754620` is a paired-single body that
-/// is only called here by address, so its internals are not reconstructed.
+/// medium - the sequence is literal; `0x80754620` leaves its delta as a single
+/// in `f1` (`fmuls` at `0x8075465C`/`0x80754660`), so its modelled body is
+/// called directly.
 pub unsafe fn fn_807547d0(actor: usize) {
     if !crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || fn_807546c0(actor)) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_20D0));
     }
-    // unknown: 0x80754620 is the GQR-damaged height-delta body.
-    let delta = call_u32_f64(crate::platform::rel(0x8075_4620), actor as u32) as f32;
+    // observed: 0x80754620 leaves its single-precision delta in `f1`.
+    let delta =
+        crate::platform::in_frame(crate::platform::rel(0x8075_4620u32), || fn_80754620(actor));
     fn_807545c0(platform::read_f32(actor + 0x1A4AC) + delta, actor);
     let phase = platform::read_u16(actor + 0x1A4B8).wrapping_add(1) & 0x7F;
     platform::write_u16(actor + 0x1A4B8, phase);
@@ -96,9 +98,10 @@ pub unsafe fn fn_807547d0(actor: usize) {
 ///
 /// # Confidence
 /// medium - same shape as [`fn_807547d0`] without the owner check; the delta
-/// callee is called by address only.
+/// is the single that `0x80754620` leaves in `f1`.
 pub unsafe fn fn_80754870(actor: usize) {
-    let delta = call_u32_f64(crate::platform::rel(0x8075_4620), actor as u32) as f32;
+    let delta =
+        crate::platform::in_frame(crate::platform::rel(0x8075_4620u32), || fn_80754620(actor));
     fn_807545c0(platform::read_f32(actor + 0x1A498) + delta, actor);
     let phase = platform::read_u16(actor + 0x1A4B8).wrapping_add(1) & 0x7F;
     platform::write_u16(actor + 0x1A4B8, phase);

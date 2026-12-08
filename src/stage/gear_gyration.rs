@@ -400,13 +400,14 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
     if count > 1 {
         let mut step = 1usize;
         while (step as u32) < count {
-            // observed: `local_b8`/`local_b4` = {-24.0, 0.0 + spread} and
-            // `local_c0`/`local_bc` = {24.0, spread - 8.0}; the first pair sits
-            // at the lower address, so the vector order is the reverse of the
-            // literal assignment order.
+            // observed 0x8068E2F0: `lfs f1,0x38(r31)` reads `0x807C9C20`
+            // (`32.0`) and `fadds f2,f1,f28` makes the pair {-24.0, 32.0 +
+            // spread}; `local_c0`/`local_bc` = {24.0, spread - 8.0}; the first
+            // pair sits at the lower address, so the vector order is the reverse
+            // of the literal assignment order.
             let lower = crate::platform::GuestLocal::new( [
                 platform::read_f32(crate::platform::rel(0x807C_9C34)),
-                zero + spread,
+                thirty_two + spread,
             ]);
             let upper = crate::platform::GuestLocal::new( [
                 platform::read_f32(crate::platform::rel(0x807C_9C38)),

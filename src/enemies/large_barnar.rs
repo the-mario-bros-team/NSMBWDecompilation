@@ -355,7 +355,11 @@ pub unsafe fn fn_80ab7730(this: usize) -> usize {
         }
         node = child;
     }
-    platform::in_frame(crate::platform::rel(0x80AB_7730u32), || fn_80ab7730(node))
+    // observed 0x80AB77E4/0x80AB77E8: the recursive call is entered with
+    // `lwz r3,0x30(r31)`, i.e. the sixth link, not the fifth.
+    platform::in_frame(crate::platform::rel(0x80AB_7730u32), || {
+        fn_80ab7730(platform::read_u32(node + 0x30) as usize)
+    })
 }
 
 /// Reports whether the object's virtual name ends with the same

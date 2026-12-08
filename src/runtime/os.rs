@@ -22977,12 +22977,12 @@ pub unsafe fn fn_801bb3c0(_arg0: u32, _arg1: u32) {
                 }
                 call2(0x801b_44c0, channel, 0);
             } else if port & 0x00cf_ff00 != state_word & 0x00cf_ff00 {
-                let mut value = state_word & 0x00cf_ff00;
+                let mut value = port;
                 if port & 0x0010_0000 == 0 {
                     value |= 0x0010_0000;
                     call2(0x801b_44c0, channel, value >> 8);
                 }
-                finish(value | 0x0010_0000 | 0x4e00_0000);
+                finish(value | 0x4e00_0000);
                 return;
             }
         } else {
@@ -27915,10 +27915,12 @@ pub unsafe fn fn_801bc5a0(mode: u32) {
     let format = mode >> 2;
     write_u32(W102_BOOT_FORMAT, format);
     let record = fn_801bc480(mode) as usize;
+    write_u16(W102_VI_BASE + 0x02, 2);
     let mut settle = 0u32;
     while settle < 1000 {
         settle += 1;
     }
+    write_u16(W102_VI_BASE + 0x02, 0);
     let height = read_u16(record + 0x1a);
     write_u16(W102_VI_BASE + 0x06, height);
     write_u16(W102_VI_BASE + 0x04, read_u16(record + 0x1d));
