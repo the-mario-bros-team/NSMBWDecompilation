@@ -52,7 +52,7 @@ pub unsafe fn fn_80662d30(actor: usize) {
     // observed: six comparisons in a bubble sort; the swap keeps the larger
     // `+0xAC` first, so the slots end up in descending x order.
     for start in 0..3usize {
-        let mut cursor = actor + start * 4;
+        let mut cursor = actor;
         for _ in 0..(3 - start) {
             let next = platform::read_u32(cursor + 0x40C) as usize;
             let current = platform::read_u32(cursor + 0x408) as usize;

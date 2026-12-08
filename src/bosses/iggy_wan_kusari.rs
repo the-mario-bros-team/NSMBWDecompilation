@@ -751,9 +751,13 @@ pub unsafe fn fn_800b95e0(this: usize) -> f32 {
 /// callee's own body never reads it.
 pub unsafe fn fn_800b9fc0(this: usize) {
     let source_record = read_u32(this + 0x24) as usize;
-    let source_x = read_f32(source_record + 0x638);
-    let source_y = read_f32(source_record + 0x63c);
-    let source_z = read_f32(source_record + 0x640);
+    // observed: the reference point starts at the record's `+0x638` triple but
+    // is reloaded from the `+0xBC`/`+0xC0`/`+0xC4` frame slots at the top of
+    // every iteration, and those are rewritten with this node's end point
+    // (0x800B9D9C..0x800B9DD4), so it walks along the chain.
+    let mut source_x = read_f32(source_record + 0x638);
+    let mut source_y = read_f32(source_record + 0x63c);
+    let mut source_z = read_f32(source_record + 0x640);
     let pull = read_f32(W100_F_69C8);
     let target = read_f32(W100_F_69B8);
     let count = read_i32(this + 0x1c);
@@ -779,6 +783,9 @@ pub unsafe fn fn_800b9fc0(this: usize) {
         write_f32(node + 0x78, source_y + delta[1] * scale);
         write_f32(node + 0x7c, source_z + delta[2] * scale);
         platform::in_frame(0x800B_AE60u32, || fn_800bae60(node));
+        source_x = source_x + delta[0] * scale;
+        source_y = source_y + delta[1] * scale;
+        source_z = source_z + delta[2] * scale;
         node = read_u32(node + 0x88) as usize;
         index += 1;
     }
@@ -836,8 +843,9 @@ pub unsafe fn fn_800b9a90(this: usize) {
     let ratio = platform::in_frame(0x800B_95E0u32, || fn_800b95e0(this)) as f64;
     let ceiling = read_f32(W100_F_69E8);
     // observed: the `CONCAT44(0x43300000,count^0x80000000) - [r2-0x69f0]`
-    // chain is the unsigned-int-to-double idiom; the product is truncated.
-    let steps = (((count as u32) as f32 as f64) * ratio) as u32;
+    // chain is the int-to-float idiom; `fmuls f0,f0,f1` (0x800B9B78) rounds the
+    // product to single before `fctiwz` (0x800B9B88).
+    let steps = (((count as u32) as f32) * (ratio as f32)) as u32;
     // observed: `dVar6 = (float)(ceiling / (float)steps)`.
     let step = (ceiling as f64 / (steps as f32 as f64)) as f32 as f64;
     let mut weight = read_f32(W100_F_69F4) as f64;

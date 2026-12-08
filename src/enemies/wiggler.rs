@@ -1679,8 +1679,9 @@ pub unsafe fn fn_80a70e20(point: usize) -> bool {
         return false;
     }
     // observed: the export folds the upper test into a `countLeadingZeros`
-    // idiom that yields "not (origin + extent < x)".
-    x <= origin + extent
+    // idiom that yields "not (origin + extent < x)", i.e. the unordered case
+    // also passes.
+    !(x > origin + extent)
 }
 
 /// Rebuilds the two horizontal speed fields from the heading angle.
@@ -1709,21 +1710,22 @@ pub unsafe fn fn_80a70e20(point: usize) -> bool {
 /// medium - both stores and the `1/256` unit are literal; `0x80237C40` is
 /// the cosine and `0x80237BD0` the sine (interleaved table at `0x802F74A0`).
 pub unsafe fn fn_80a70f40(actor: usize) {
-    // observed: the export multiplies in double precision, rounds the argument
-    // to `f32` before the call, and widens both results again.
-    // observed: `lha` / `sth` to r1+0xA / `psq_l f1,0(r4),1,qr3`; GQR3 is
-    // 0x00050005 (u16), so the halfword converts unsigned.
-    let scaled = read_f32(crate::platform::rel(W121_DAT_80B2DB80)) as f64 * platform::read_u16(actor + 0x102) as f64;
-    let angle = scaled as f32 as f64;
-    let speed = f64::from(read_f32(actor + 0x10C));
+    // observed: `lfs 0x80B2DB80` / `psq_l f1,0(r4),1,qr3` / `fmuls` keep the
+    // whole chain in single precision; GQR3 is 0x00050005 (u16), so the
+    // halfword converts unsigned.
+    let scaled = read_f32(crate::platform::rel(W121_DAT_80B2DB80))
+        * platform::read_u16(actor + 0x102) as f32;
+    let speed = read_f32(actor + 0x10C);
 
     // observed: `0x80237C40` reads the interleaved table's odd entries (1.0 at
     // index 1), i.e. it is the cosine; `0x80237BD0` reads entry 0 (0.0), the sine.
-    let cosine = call1_f64_ret_f64(W96_FN_80237C40, angle);
-    let sine = call1_f64_ret_f64(FN_80237BD0, angle);
+    // Both take `f1` and return `f1` as single precision (`fabs`/`fmuls`/`fadds`
+    // in their own bodies), and the results feed two `fmuls 0x10C` stores.
+    let cosine = w141_cos16(scaled);
+    let sine = w141_sin16(scaled);
 
-    write_f32(actor + 0xF0, (speed * cosine) as f32);
-    write_f32(actor + 0xE8, (speed * sine) as f32);
+    write_f32(actor + 0xF0, speed * cosine);
+    write_f32(actor + 0xE8, speed * sine);
 }
 
 /// Starts the `walk_normal` clip on every chain segment.

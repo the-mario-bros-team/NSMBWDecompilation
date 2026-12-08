@@ -704,7 +704,7 @@ pub unsafe fn fn_806cf880(actor: usize) {
         actor + 0x5AC,
         box_pair.as_mut_ptr() as u32,
         box_record.as_mut_ptr() as u32,
-        actor + 0x460,
+        actor + 0x468,
         0,
         1
     );

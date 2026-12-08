@@ -578,7 +578,10 @@ pub unsafe fn fn_8067e640(this: usize) {
             if platform::read_u8(this + 0x3EF) < 7 {
                 let vtable = platform::read_u32(probe + 0x60) as usize;
                 let info = abi_call1!(ptr_at(vtable + 0x6C), probe) as usize;
-                if wanted == platform::read_u8(info)
+                // observed 0x8067E844/0x8067E84C: `lbz` + `extsb` + `cmp`, so the
+                // byte is compared as a signed char against the zero-extended
+                // `+0x3F1 - 1`.
+                if wanted as i32 == platform::read_u8(info) as i8 as i32
                     && platform::read_u16(
                         crate::platform::rel(0x807C_9610)
                             + (platform::read_u8(this + 0x3EF) as usize - 1) * 2,
@@ -599,7 +602,8 @@ pub unsafe fn fn_8067e640(this: usize) {
                 if player != 0 {
                     let vtable = platform::read_u32(player as usize + 0x60) as usize;
                     let info = abi_call1!(ptr_at(vtable + 0x6C), player) as usize;
-                    if wanted == platform::read_u8(info)
+                    // observed 0x8067E7BC/0x8067E7C0: `lbz` + `extsb` + `cmp`.
+                    if wanted as i32 == platform::read_u8(info) as i8 as i32
                         && platform::read_u16(
                             crate::platform::rel(0x807C_960E)
                                 + platform::read_u8(this + 0x3EF) as usize * 2,

@@ -1062,8 +1062,10 @@ pub unsafe fn fn_806da120(this: usize) -> u32 {
     // observed: Ghidra folds "first < second" into the sign of
     // `((first ^ second) >> 1) - (first & second)`.
     let difference = first ^ second;
-    let sign = ((difference as i32) >> 1).wrapping_sub((difference & first) as i32) >> 31;
-    (1 - sign) as u32
+    let folded = ((difference as i32) >> 1).wrapping_sub((difference & first) as i32);
+    // observed 0x806DA1C0: `rlwinm r3,r0,1,31,31` keeps bit 30, and
+    // 0x806DA1C4: `addi r30,r3,1` adds one to it.
+    1 + (((folded as u32) >> 30) & 1)
 }
 
 /// Releases one lift actor of the first copy and optionally frees it.

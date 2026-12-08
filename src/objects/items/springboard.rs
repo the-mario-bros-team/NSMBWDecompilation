@@ -1183,7 +1183,8 @@ pub unsafe fn fn_80a97180(this: usize) {
 
     if timer != 0 {
         for i in 0..4usize {
-            let slot = read_i16(this + 0x61C + i * 2);
+            // observed: `lhz r4,0x61c(r29)` — zero-extended, not `lha`.
+            let slot = platform::read_u16(this + 0x61C + i * 2);
             if slot != 0 {
                 crate::platform::in_frame(crate::platform::rel(0x80A9_6DC0u32), || fn_80a96dc0(this, slot as i32 as u32, i as i32));
             }

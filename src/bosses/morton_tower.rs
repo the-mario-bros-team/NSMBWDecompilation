@@ -1049,7 +1049,7 @@ pub unsafe fn fn_80c43b20(target: f32, actor: usize) {
     let low_code = call_ff_u(0x8007_0BA0, low, ground, mask);
     let high_code = call_ff_u(0x8007_0BA0, high, ground, mask);
     if low_code != high_code {
-        let ratio = (((1.0f32 + target) as f64) / target as f64) as f32;
+        let ratio = (1.0f32 + target) / target;
         platform::write_f32(
             actor + 0xE8,
             platform::read_f32(actor + 0xE8) * ratio,

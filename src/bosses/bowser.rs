@@ -188,9 +188,14 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                 let dist = call_f64_ret(0x802E_8868, (dx * dx + dy * dy) as f64);
                 if (dist as f32) as f64 <= radius64 {
                     let kind = read_i16(other + 0x08);
+                    // observed 0x80C2300C/0x80C23058/0x80C23080/0x80C230CC/
+                    // 0x80C230F4/0x80C23140/0x80C23168: every slot-0x14/0x18
+                    // argument is `addi r4,r28|r29|r30|r31,0` on a register the
+                    // prologue cleared with `lis rX,0` (0x80C22D48..0x80C22D54),
+                    // i.e. a null tag, not a data pointer.
                     if kind == 0x113 {
                         if table_scalar as f64 == platform::read_f32(other + 0xB4) as f64 {
-                            vcall2(other + 0x394, 0x18, (other + 0x394) as u32, crate::platform::rel(0x8082_90F4));
+                            vcall2(other + 0x394, 0x18, (other + 0x394) as u32, 0);
                         }
                     } else if kind == 0x105 {
                         if platform::read_f32(other + 0xAC)
@@ -199,13 +204,13 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                         {
                             let list = vcall1(other + 0x394, 0x28, (other + 0x394) as u32)
                                 as usize;
-                            let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_C83C));
+                            let tag = vcall2(list, 0x14, list as u32, 0);
                             if tag == 0 {
                                 vcall2(
                                     other + 0x394,
                                     0x18,
                                     (other + 0x394) as u32,
-                                    crate::platform::rel(0x8082_C83C),
+                                    0,
                                 );
                             }
                         }
@@ -216,13 +221,13 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                         {
                             let list = vcall1(other + 0x394, 0x28, (other + 0x394) as u32)
                                 as usize;
-                            let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_D8E8));
+                            let tag = vcall2(list, 0x14, list as u32, 0);
                             if tag == 0 {
                                 vcall2(
                                     other + 0x394,
                                     0x18,
                                     (other + 0x394) as u32,
-                                    crate::platform::rel(0x8082_D8E8),
+                                    0,
                                 );
                             }
                         }
@@ -233,9 +238,9 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                     {
                         let list =
                             vcall1(other + 0x394, 0x28, (other + 0x394) as u32) as usize;
-                        let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_D710));
+                        let tag = vcall2(list, 0x14, list as u32, 0);
                         if tag == 0 {
-                            vcall2(other + 0x394, 0x18, (other + 0x394) as u32, crate::platform::rel(0x8082_D710));
+                            vcall2(other + 0x394, 0x18, (other + 0x394) as u32, 0);
                         }
                     }
                 }
@@ -254,7 +259,9 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
     // counter; the counter test consumes the constant at 0x80C61DA4.
     let max_index = platform::read_i32(crate::platform::rel(0x80C6_1DA4));
     let count_minus_offset = hit_count as i32 - trail_offset;
-    let bias = read_f64(crate::platform::rel(0x80C5_7CF0));
+    // observed 0x80C2329C: `lfd r31,0x10(r3)` with r3 = 0x80C57CE8, i.e. the
+    // 2^52 + 2^31 bias at 0x80C57CF8 (0x80C57CF0 is the f32 4096.0).
+    let bias = read_f64(crate::platform::rel(0x80C5_7CF8));
     let table_z = platform::read_f32(crate::platform::rel(0x80C5_7CE8));
     let decay_scale = platform::read_f32(crate::platform::rel(0x80C5_7CE8) + 0x18) as f64;
     let delta_scale =
