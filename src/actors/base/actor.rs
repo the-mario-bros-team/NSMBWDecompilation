@@ -1681,13 +1681,18 @@ pub unsafe fn fn_80065480(player: usize, arg: u32, chosen: i32) {
 /// `player + 0x1530` must be readable.
 ///
 /// # Confidence
-/// medium - the `xoris`/`lis 0x4330` pair with the double at `0x8042BB78`
-/// (`0x43300000_80000000` = `2^52 + 2^31`) is the compiler's unsigned-int to
-/// double conversion, and the C subtracts that constant then divides by the
-/// `1.25f` at `0x8042BB74`; the machine does the last two steps with `fsubs` /
-/// `fdivs`, which read only the double's high word, so the literal register
-/// semantics collapse to `0.0`. The wrapper keeps the conversion the export
-/// spells out, which is the only reading under which the `0.8` step exists.
+/// high - `0x80065A14..0x80065A30` is the compiler's signed-int-to-float
+/// conversion (`as i32 as f32`). `xoris r3,r0,0x8000` swaps the sign bit of the
+/// counter and `lis 0x4330` + `stw` build the double `2^52 + 2^31 + state`,
+/// which stays positive for every `state`; `fsubs` against the
+/// `0x43300000_80000000` double at `0x8042BB78` therefore returns the signed
+/// counter exactly. Single-precision ops keep the full double value held in the
+/// FPR and round only the result, so a counter of `1` converts to `1.0f` and
+/// `fdivs` by the `1.25f` (`0x3FA00000`) at `0x8042BB74` yields `0.8f`
+/// (`0x3F4CCCCD`), not `0.0f`. The same idiom at `0x8022F428..0x8022F450`
+/// scales a converted counter by a per-object rate, so the conversion cannot be
+/// degenerate. `cmpwi` + `bgt` is a signed test, so the `1.0f`
+/// (`0x3F800000`) at `0x8042BB28` is returned only for `state as i32 >= 2`.
 pub unsafe fn fn_80065a00(_unused: u32, player: usize) -> f32 {
     let state = platform::read_u32(player + 0x1530);
     if (state as i32) < 2 {

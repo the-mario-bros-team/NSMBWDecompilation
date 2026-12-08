@@ -14226,6 +14226,11 @@ pub unsafe fn fn_8025eeb0(mode: i32) {
     } else {
         call0(0x8022_b230);
     }
+// observed 0x8025EEE8..0x8025EF24: the body also writes the debug address
+// breakpoints (IABR/DABR) and the paired-single quantisers GQR4..GQR7
+// (SPR 916..919). The port has no SPR file, so those six moves are the
+// platform boundary: they carry no guest memory state and nothing below reads
+// them back.
     let format = crate::platform::in_frame(0x801B_E010, || fn_801be010());
     let table: u32 = match format {
         1 => 0x8034_115c, 2 => 0x8034_1120, 5 => 0x8034_1198, _ => 0x8034_10a8,
@@ -14880,10 +14885,11 @@ pub unsafe fn fn_80249d60(index: i32, span: u32, row: u32, column: u32, span2: u
 /// six values are multiplied by `sda2(-0x4A18)` and the exponent is incremented
 /// (at most `0x2D` times); when all of them are below the same bound they are
 /// multiplied by `sda2(-0x4A14)` and the exponent decremented (to at least
-/// `-0x10`). The final word is
-/// `(command + 8) << 24 | ((exponent + 0x11) << 18) & 0xC00000 |
-/// (scale * m02) & 0x7FF | ((scale * m12) & 0x7FF) << 11`,
-/// with `scale = sda2(-0x4A10)`.
+/// `-0x10`). The body then pushes three command words, for `command + 6`,
+/// `command + 7` and `command + 8`: each carries two bits of
+/// `exponent + 0x11` (shifted by 22, 20 and 18) in bits 22..23 and one
+/// fixed-point pair — `m00`/`m10`, `m01`/`m11`, `m02`/`m12` — in bits 0..10
+/// and 11..21, scaled by `scale = sda2(-0x4A10)`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80249dd0` at `0x80249dd0` (668 bytes)
@@ -14898,8 +14904,9 @@ pub unsafe fn fn_80249d60(index: i32, span: u32, row: u32, column: u32, span2: u
 /// Nothing.
 ///
 /// # Side effects
-/// One FIFO store. Only local copies of the magnitudes are updated; the matrix
-/// itself is not written.
+/// Three FIFO word stores (each preceded by an unmodelled `0x61` opcode byte).
+/// Only local copies of the values are updated; the matrix itself is not
+/// written.
 ///
 /// # Safety
 /// `matrix` must be readable for `0x1C` bytes.
@@ -14909,13 +14916,17 @@ pub unsafe fn fn_80249d60(index: i32, span: u32, row: u32, column: u32, span2: u
 /// layout are literal; the constant values and the exact BP register are
 /// `// unknown:`.
 pub unsafe fn fn_80249dd0(command: i32, matrix: usize) {
-    let mut abs_00 = read_f32(matrix).abs();
+    let mut component_00 = read_f32(matrix);
+    let mut component_01 = read_f32(matrix + 0x04);
     let mut component_02 = read_f32(matrix + 0x08);
-    let mut abs_01 = read_f32(matrix + 0x04).abs();
+    let mut component_10 = read_f32(matrix + 0x10);
+    let mut component_11 = read_f32(matrix + 0x14);
     let mut component_12 = read_f32(matrix + 0x18);
+    let mut abs_00 = component_00.abs();
+    let mut abs_01 = component_01.abs();
     let mut abs_02 = component_02.abs();
-    let mut abs_10 = read_f32(matrix + 0x10).abs();
-    let mut abs_11 = read_f32(matrix + 0x14).abs();
+    let mut abs_10 = component_10.abs();
+    let mut abs_11 = component_11.abs();
     let mut abs_12 = component_12.abs();
     let limit = read_f32(sda2(WAVE92_MATRIX_LIMIT));
     let mut exponent = 0i32;
@@ -14925,9 +14936,13 @@ pub unsafe fn fn_80249dd0(command: i32, matrix: usize) {
             if exponent > 0x2d {
                 break;
             }
-            abs_00 *= step;
+            component_00 *= step;
+            component_01 *= step;
             component_02 *= step;
+            component_10 *= step;
+            component_11 *= step;
             component_12 *= step;
+            abs_00 *= step;
             abs_01 *= step;
             abs_02 *= step;
             abs_10 *= step;
@@ -14943,9 +14958,13 @@ pub unsafe fn fn_80249dd0(command: i32, matrix: usize) {
         if abs_00 < threshold && abs_01 < threshold && abs_02 < threshold && abs_10 < threshold && abs_11 < threshold && abs_12 < threshold {
             let step = read_f32(sda2(WAVE92_MATRIX_STEP_DOWN));
             loop {
+                component_00 *= step;
                 abs_00 *= step;
                 exponent -= 1;
+                component_01 *= step;
                 component_02 *= step;
+                component_10 *= step;
+                component_11 *= step;
                 component_12 *= step;
                 abs_01 *= step;
                 abs_02 *= step;
@@ -14962,7 +14981,13 @@ pub unsafe fn fn_80249dd0(command: i32, matrix: usize) {
         }
     }
     let scale = read_f32(sda2(WAVE92_MATRIX_FIXED_SCALE));
-    let word = (((command + 8) as u32) << 24) | ((((exponent + 0x11) as u32) * 0x0004_0000) & 0x00c0_0000) | ((((scale * component_02) as i32) as u32) & 0x7ff) | (((((scale * component_12) as i32) as u32) & 0x7ff) << 11);
+    let exponent = (exponent + 0x11) as u32;
+    let command = command as u32;
+    let word = ((command + 6) << 24) | ((exponent << 22) & 0x00c0_0000) | ((((scale * component_00) as i32) as u32) & 0x7ff) | (((((scale * component_10) as i32) as u32) & 0x7ff) << 11);
+    write_u32(WAVE92_GX_FIFO, word);
+    let word = ((command + 7) << 24) | ((exponent << 20) & 0x00c0_0000) | ((((scale * component_01) as i32) as u32) & 0x7ff) | (((((scale * component_11) as i32) as u32) & 0x7ff) << 11);
+    write_u32(WAVE92_GX_FIFO, word);
+    let word = ((command + 8) << 24) | ((exponent << 18) & 0x00c0_0000) | ((((scale * component_02) as i32) as u32) & 0x7ff) | (((((scale * component_12) as i32) as u32) & 0x7ff) << 11);
     write_u32(WAVE92_GX_FIFO, word);
 }
 
@@ -15304,7 +15329,7 @@ pub unsafe fn fn_8024b6b0(record: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When the latch has bit 2 set and its low two bits equal `2`, one FIFO store
+/// When the latch has bit 2 set and its low two bits equal `2`, two FIFO words
 /// and a `|= 1` on the latch. Then the dirty byte `sda(-0x49D0)` is consumed
 /// (read and cleared) and passed to `0x8023CB00(record, dirty)`.
 ///
@@ -15319,6 +15344,8 @@ pub unsafe fn fn_8024bec0(record: usize) {
     }
     let latch = read_u32(WAVE92_STATE_LATCH);
     if latch & 0x04 != 0 && latch & 0x03 == 0x02 {
+// observed 0x8024BF08: the constant BP payload is pushed before the state word.
+        write_u32(WAVE92_GX_FIFO, 0xfe07_fc3f);
         write_u32(WAVE92_GX_FIFO, wave92_state_word());
         write_u32(WAVE92_STATE_LATCH, latch | 0x01);
     }
@@ -15353,6 +15380,8 @@ pub unsafe fn fn_8024bf70(record: usize) {
     }
     let latch = read_u32(WAVE92_STATE_LATCH);
     if latch & 0x04 != 0 && latch & 0x03 == 0x02 {
+// observed 0x8024BFB8: the constant BP payload is pushed before the state word.
+        write_u32(WAVE92_GX_FIFO, 0xfe07_fc3f);
         write_u32(WAVE92_GX_FIFO, wave92_state_word());
         write_u32(WAVE92_STATE_LATCH, latch | 0x01);
     }
@@ -15389,6 +15418,8 @@ pub unsafe fn fn_8024c020(record: usize) {
     }
     let latch = read_u32(WAVE92_STATE_LATCH);
     if latch & 0x04 != 0 && latch & 0x03 == 0x02 {
+// observed 0x8024C068: the constant BP payload is pushed before the state word.
+        write_u32(WAVE92_GX_FIFO, 0xfe07_fc3f);
         write_u32(WAVE92_GX_FIFO, wave92_state_word());
         write_u32(WAVE92_STATE_LATCH, latch | 0x01);
     }
@@ -17400,14 +17431,18 @@ const WAVE96_ANGLE_NEG_90: isize = -0x4ac0;
     }
 }
 
-/// Models `double f(f32 a, f32 b, seed)` - the per-record width kernel reached
-/// through a record's `+0x28` slot.
+/// Models `double f(f32 a, f32 b, f32 frame, void *this)` - the per-record width
+/// kernel reached through a record's `+0x28` slot.
+///
+/// # Original
+/// `0x80242D88` is `fmr f3,f1`: the record's own float argument arrives in `f1`
+/// and is passed on as the kernel's third float, while `r3` stays the record.
 ///
 /// # Safety
 /// `entry` must be a function of that shape.
-#[inline]unsafe fn wave96_width_kernel(entry: usize, a: f32, b: f32, seed: u64) -> f64 {
-    let f = crate::platform::guest_fn!(entry, fn(f32, f32, u64) -> f64);
-    f(a, b, seed)
+#[inline]unsafe fn wave96_width_kernel(entry: usize, a: f32, b: f32, frame: f32, record: usize) -> f64 {
+    let f = crate::platform::guest_fn!(entry, fn(f32, f32, f32, usize) -> f64);
+    f(a, b, frame, record)
 }
 
 /// Models `void f(double width, const void *matrix, void *entry)` - the
@@ -17692,7 +17727,8 @@ pub unsafe fn fn_80242c30(heap: u32, size_out: usize, src: usize, curve: usize) 
 /// Recomputes one record's width and then every visible entry that uses it.
 ///
 /// The width comes from the kernel at `+0x28` with the two scale floats at
-/// `+0x20`/`+0x24` and the caller's seed, and is stored at `+0x18`. When the
+/// `+0x20`/`+0x24` and the record's own float argument in `f3`, and is stored
+/// at `+0x18`. When the
 /// entry array at `+0x30` exists, every entry whose first halfword has bit 15
 /// clear is forwarded to `0x8023F370` as
 /// `(width, record + 0x2C, array + (index & 0x3FFF) * 0x5C)`.
@@ -17702,7 +17738,7 @@ pub unsafe fn fn_80242c30(heap: u32, size_out: usize, src: usize, curve: usize) 
 /// - Evidence: `work/ghidra/main-gb/export/80243f10_FUN_80243f10.c`
 ///
 /// # Arguments
-/// - `seed`: third argument of the width kernel (`undefined8` in the export).
+/// - `frame`: the record's own float argument, forwarded to the kernel as `f3`.
 /// - `record`: the `0x30`-byte record to refresh.
 ///
 /// # Returns
@@ -17717,9 +17753,9 @@ pub unsafe fn fn_80242c30(heap: u32, size_out: usize, src: usize, curve: usize) 
 /// # Confidence
 /// medium - the stride, the mask and the call shape are literal; the width role
 /// of `+0x18` is `// inferred:` from the neighbouring flush wrappers.
-pub unsafe fn fn_80243f10(seed: u64, record: usize) {
+pub unsafe fn fn_80243f10(frame: f32, record: usize) {
     let width = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
-        read_f32(record + 0x24), seed, );
+        read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, width as f32);
     let array = read_u32(record + 0x30) as usize;
     if array == 0 {
@@ -17745,7 +17781,7 @@ pub unsafe fn fn_80243f10(seed: u64, record: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/802456f0_FUN_802456f0.c`
 ///
 /// # Arguments
-/// - `seed`: third argument of the width kernel.
+/// - `frame`: the record's own float argument, forwarded to the kernel as `f3`.
 /// - `record`: the `0x30`-byte record to refresh.
 ///
 /// # Returns
@@ -17760,9 +17796,9 @@ pub unsafe fn fn_80243f10(seed: u64, record: usize) {
 /// # Confidence
 /// medium - identical to `0x80243F10` except for the stride and the callee, both
 /// literal.
-pub unsafe fn fn_802456f0(seed: u64, record: usize) {
+pub unsafe fn fn_802456f0(frame: f32, record: usize) {
     let width = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
-        read_f32(record + 0x24), seed, );
+        read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, width as f32);
     let array = read_u32(record + 0x30) as usize;
     if array == 0 {
@@ -17788,7 +17824,7 @@ pub unsafe fn fn_802456f0(seed: u64, record: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80246cf0_FUN_80246cf0.c`
 ///
 /// # Arguments
-/// - `seed`: third argument of the width kernel.
+/// - `frame`: the record's own float argument, forwarded to the kernel as `f3`.
 /// - `record`: the `0x30`-byte record to refresh.
 ///
 /// # Returns
@@ -17803,9 +17839,9 @@ pub unsafe fn fn_802456f0(seed: u64, record: usize) {
 /// # Confidence
 /// medium - identical to `0x80243F10` except for the stride and the callee, both
 /// literal.
-pub unsafe fn fn_80246cf0(seed: u64, record: usize) {
+pub unsafe fn fn_80246cf0(frame: f32, record: usize) {
     let width = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
-        read_f32(record + 0x24), seed, );
+        read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, width as f32);
     let array = read_u32(record + 0x30) as usize;
     if array == 0 {
@@ -17832,7 +17868,7 @@ pub unsafe fn fn_80246cf0(seed: u64, record: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80248b80_FUN_80248b80.c`
 ///
 /// # Arguments
-/// - `seed`: third argument of the width kernel.
+/// - `frame`: the record's own float argument, forwarded to the kernel as `f3`.
 /// - `record`: the `0x30`-byte record to refresh.
 ///
 /// # Returns
@@ -17847,9 +17883,9 @@ pub unsafe fn fn_80246cf0(seed: u64, record: usize) {
 /// # Confidence
 /// medium - identical to `0x80243F10` except for the stride and the callee, both
 /// literal.
-pub unsafe fn fn_80248b80(seed: u64, record: usize) {
+pub unsafe fn fn_80248b80(frame: f32, record: usize) {
     let width = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
-        read_f32(record + 0x24), seed, );
+        read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, width as f32);
     let array = read_u32(record + 0x30) as usize;
     if array == 0 {
@@ -17879,8 +17915,9 @@ pub unsafe fn fn_80248b80(seed: u64, record: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80242d80_FUN_80242d80.c`
 ///
 /// # Arguments
-/// - `seed`: third argument of the kernel (`undefined8` in the export).
-/// - `record`: the record to evaluate.
+/// - `frame`: the `SetFrame(float)` argument, forwarded to the kernel as `f3`
+///   (`0x80242D88`).
+/// - `record`: the record to evaluate; it stays in `r3` for the kernel.
 ///
 /// # Returns
 /// Nothing.
@@ -17894,9 +17931,9 @@ pub unsafe fn fn_80248b80(seed: u64, record: usize) {
 /// # Confidence
 /// medium - the store, the call shape and the vtable offset are literal; the
 /// `8` argument is `// unknown:`.
-pub unsafe fn fn_80242d80(seed: u64, record: usize) {
+pub unsafe fn fn_80242d80(frame: f32, record: usize) {
     let value = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
-        read_f32(record + 0x24), seed, );
+        read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, value as f32);
     let vtable = read_u32(record) as usize;
     let notify = crate::platform::guest_fn!(read_u32(vtable + 0x0c) as usize, fn(usize, u32, u32, u32));
@@ -18680,7 +18717,7 @@ pub unsafe fn fn_8024b1e0(_param_1: u32, _param_2: u32, mask_a: usize, mask_b: u
 /// Nothing.
 ///
 /// # Side effects
-/// One FIFO word, one dirty-byte clear, one `0x8023C950` call, up to two index
+/// Two FIFO words, one dirty-byte clear, one `0x8023C950` call, up to two index
 /// words, and up to eight `0x80249D60` calls.
 ///
 /// # Safety
@@ -18699,6 +18736,8 @@ pub unsafe fn fn_8024bcb0(slot: usize) {
     write_u32(sda(WAVE96_LAST_RECORD), record as u32);
     let latch = read_u32(WAVE92_STATE_LATCH);
     if latch & 0x04 != 0 && latch & 0x03 == 0x02 {
+// observed 0x8024BD38: the constant BP payload is pushed before the state word.
+        write_u32(WAVE92_GX_FIFO, 0xfe07_fc3f);
         write_u32(WAVE92_GX_FIFO, wave92_state_word());
         write_u32(WAVE92_STATE_LATCH, latch | 0x01);
     }
@@ -18752,7 +18791,7 @@ pub unsafe fn fn_8024bcb0(slot: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// One FIFO word, one dirty-byte clear, three matrix lookups, one virtual call
+/// Two FIFO words, one dirty-byte clear, three matrix lookups, one virtual call
 /// and up to three `0x80249DD0` calls.
 ///
 /// # Safety
@@ -18770,6 +18809,8 @@ pub unsafe fn fn_8024c0e0(slot: usize, sink: usize) {
     }
     let latch = read_u32(WAVE92_STATE_LATCH);
     if latch & 0x04 != 0 && latch & 0x03 == 0x02 {
+// observed 0x8024C14C: the constant BP payload is pushed before the state word.
+        write_u32(WAVE92_GX_FIFO, 0xfe07_fc3f);
         write_u32(WAVE92_GX_FIFO, wave92_state_word());
         write_u32(WAVE92_STATE_LATCH, latch | 0x01);
     }
@@ -21102,10 +21143,12 @@ pub unsafe fn fn_8025a380(_param_1: u32, _param_2: u32, record: u32, instances: 
 /// `this` must be a live object and the selected slot resolvable.
 ///
 /// # Confidence
-/// low - the slot arithmetic, the flag test and the cursor publish are literal,
-/// but the export's first virtual call prints no arguments at all and the six
-/// doubles of `0x802389F0` are a decompiler promotion, so the two call shapes
-/// are only `// inferred:`.
+/// medium - the slot arithmetic, the flag test, the cursor publish and both
+/// orientation calls are literal: `0x802389F0`/`0x80238930` take the output
+/// buffer in `r3` and the matrix in `r4` (0x80238A60 copies `r4` into `r3`),
+/// the six-angle arm passes `+0xBC`, `+0xC0`, `+0xC4`, `+0xC8` as `f1..f4` and
+/// `+0xB4`, `+0xB8` as `f5`, `f6`, and the four-angle arm passes
+/// `+0xAC`..`+0xB8`.
 pub unsafe fn fn_80259190(this: usize) {
     let child = read_u32(this + 0xe8);
     let child_vtable = read_u32(child as usize);
@@ -21129,7 +21172,9 @@ pub unsafe fn fn_80259190(this: usize) {
     }
     write_u32(sda(WAVE97_MATRIX_CURSOR), transformed.as_mut_ptr() as u32);
     let vtable = read_u32(this);
-    call4(read_u32(vtable as usize + 0x0c) as usize, this as u32, 5, 0, child, );
+// observed 0x80259250: the fourth argument is re-loaded from `this + 0xE8` after
+// the two orientation calls.
+    call4(read_u32(vtable as usize + 0x0c) as usize, this as u32, 5, 0, read_u32(this + 0xe8), );
     write_u32(sda(WAVE97_MATRIX_CURSOR), 0);
 }
 
@@ -21433,10 +21478,15 @@ pub unsafe fn fn_801b7280() {
     let mask = call0_ret(0x801b_1140);
     let state = read_i32(sda(-0x6140));
     write_u32(sda(-0x4f38), 1);
-    let mut finished = false;
+// observed 0x801B72D8 and 0x801B7344: the four settled states and state 4 jump
+// straight to the 0x801B744C tail, so they skip the second dispatch entirely;
+// 0x801B73D8 (the timed-out wait) returns before the tail and leaves state 8.
     if state == 7 || state == 0 || state == 9 || state == 8 {
         call1(0x801b_1180, mask);
-    } else if state == 4 {
+        write_u32(sda(-0x6140), 9);
+        return;
+    }
+    if state == 4 {
         call1(0x801a_b640, 0x8038_f480);
         call1(0x801b_1180, mask);
         let now = get_time();
@@ -21453,44 +21503,41 @@ pub unsafe fn fn_801b7280() {
         write_u32(0x8038_f400, sum);
         call3(0x801d_8ae0, 0x8038_f4b0, 0x8038_f400, 0x80);
         call1(0x801d_9850, 0x8038_f4b0);
-    } else if read_u32(sda(-0x4f30)) == 0 {
+        write_u32(sda(-0x6140), 9);
+        return;
+    }
+    if read_u32(sda(-0x4f30)) == 0 {
 // observed: the export prints `FUN_801b1180()` without the saved mask.
         call1(0x801b_1180, mask);
         let start = get_time();
         let limit = (read_u32(W98_BUS_CLOCK) / 4000 * 500) as u64;
-        loop {
-            if read_u32(sda(-0x4f34)) != 0 {
-                break;
-            }
+        while read_u32(sda(-0x4f34)) == 0 {
             let now = get_time();
             if now.wrapping_sub(start) >= limit {
-                break;
+                write_u32(sda(-0x6140), 8);
+                return;
             }
         }
-        write_u32(sda(-0x6140), 8);
-        finished = true;
     } else {
         call1(0x801a_b640, 0x8038_f480);
         call1(0x801b_1180, mask);
     }
-    if !finished {
-        let state = read_i32(sda(-0x6140));
-        if state != 4 {
-            if state < 4 {
-                if state == 1 {
-                    if read_u32(sda(-0x4f2c)) == 0 && read_u32(sda(-0x4f30)) == 0 {
-                        call1(0x801d_9850, 0x8038_f4b0);
-                    }
-                } else if state > 0 {
+    let state = read_i32(sda(-0x6140));
+    if state != 4 {
+        if state < 4 {
+            if state == 1 {
+                if read_u32(sda(-0x4f2c)) == 0 && read_u32(sda(-0x4f30)) == 0 {
                     call1(0x801d_9850, 0x8038_f4b0);
                 }
-            } else if state == 6 {
-                if read_u32(sda(-0x4f30)) != 0 {
-                    call1(0x801d_9850, 0x8038_f4b0);
-                }
-            } else if state < 6 {
+            } else if state > 0 {
                 call1(0x801d_9850, 0x8038_f4b0);
             }
+        } else if state == 6 {
+            if read_u32(sda(-0x4f30)) != 0 {
+                call1(0x801d_9850, 0x8038_f4b0);
+            }
+        } else if state < 6 {
+            call1(0x801d_9850, 0x8038_f4b0);
         }
     }
     write_u32(sda(-0x6140), 9);
@@ -21874,9 +21921,10 @@ pub unsafe fn fn_801b8760(param_1: u32) {
     write_u32(arena as usize + 0xfec, param_1 | 0x8000_0000);
     call0(0x801b_7c30);
     crate::platform::in_frame(0x801B_7CE0, || fn_801b7ce0(arena as usize + 0xfe0));
-    let mut record = crate::platform::GuestLocal::new( [0u8; 5]);
+    let mut record = crate::platform::GuestLocal::new( [0u8; 0x20]);
     call1(0x801b_7560, record.as_mut_ptr() as u32);
-    record[4] = 3;
+// observed 0x801B8934: `stb 3,0x65(r1)` with the record based at `r1 + 0x60`.
+    record[5] = 3;
     call1(0x801b_7470, record.as_mut_ptr() as u32);
     if call3(0x801d_62e0, key[0], key[1], block) != 0 {
         call0(0x801b_3b80);

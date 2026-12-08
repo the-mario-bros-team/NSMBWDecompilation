@@ -1,6 +1,12 @@
 # The Rust-body gate (docs/RUST_PLAN.md): the seeded 1-1 replay, interpreted and headless (9700 fields), with
 # the switched Rust bodies running in lockstep, compared hash by hash with scripts/rust-gate-baseline.txt.
 #
+# The baseline is the interpreter-only replay (no bodies switched in) of the same seed and press file:
+# `NSMBW_RUST_BODIES_SET=0xdeadbeef` with 9700 frames. It was regenerated on 2026-12-08 because the
+# 2026-11-27 file was recorded before the Phase 3 HLE work changed how many instructions the game executes
+# (13,194,609,027 then, 13,216,297,630 now). A body run that matches it proves the Rust bodies change no
+# guest-visible state over the whole replay.
+#
 #   scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <save folder> [-Set 0x800643F0,...]
 #                         [-Mode 1|accounted] [-Budget 256] [-Out <runs folder>] [-NoBuild] [-Instructions <n>]
 #                         [-GxBaseline <reference log with GX hashes>] [-AudioBaseline <reference WAV>] [-SdkHooks <file>]

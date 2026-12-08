@@ -3479,22 +3479,34 @@ const DAT_80331598: usize = 0x8033_1598;
 /// `0x8033159C` - word copied to voice `+0xF4`.
 const DAT_8033159C: usize = 0x8033_159C;
 
-/// Truncating `f32` to `i32`, the role of the compiler helper `0x802DCC4C`.
+/// Saturating `f32` to `u32` conversion, the role of the helper `0x802DCC4C`.
 ///
 /// # Original
-/// Host-side helper; models the CodeWarrior float-to-integer conversion called
-/// from [`fn_801a34f0`], [`fn_801a55f0`], [`fn_801a5e90`], [`fn_801a60c0`] and
-/// [`fn_801a67a0`].
+/// Host-side helper; models the CodeWarrior float-to-unsigned conversion at
+/// `0x802DCC4C` called from [`fn_801a34f0`], [`fn_801a55f0`],
+/// [`fn_801a5e90`], [`fn_801a60c0`] and [`fn_801a67a0`]. The listing compares
+/// the value against `0.0` and `2^32`, converts with `fctiwz` (subtracting
+/// `2^31` first when the value reaches `2^31`), then adds `0x80000000`
+/// (`0x802DCC68..0x802DCC9C`). Below zero it yields `0`; at or above `2^32`,
+/// and for NaN, `0xFFFFFFFF`; otherwise the truncation toward zero. Every
+/// caller stores the word and uses it as an unsigned sample/byte count, so the
+/// same bit pattern is returned in an `i32`.
 ///
 /// # Safety
 /// Plain arithmetic; no pointer access.
 ///
 /// # Confidence
-/// medium - Rust truncates toward zero like the observed conversion; NaN and
-/// out-of-range saturation are not bit-exact with the PowerPC helper.
+/// high - every compare, constant and `fctiwz` step of `0x802DCC4C` is literal,
+/// and the three doubles at `0x802FD338` are `0.0`, `2^32` and `2^31`.
 #[inline]
 fn wave5_f32_to_i32(value: f32) -> i32 {
-    value as i32
+    if value.is_nan() || value >= 4_294_967_296.0 {
+        -1
+    } else if value < 0.0 {
+        0
+    } else {
+        value as u32 as i32
+    }
 }
 
 /// Calls the JAS heap allocator hook with a byte count.

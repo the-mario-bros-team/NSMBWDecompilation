@@ -32382,10 +32382,18 @@ pub unsafe fn fn_801de010(context: usize, first: usize, second: usize) -> u32 {
                 DE010_PERIOD_STATE,
                 d0 > 0xC || d1 > 0xC || d2 > 0xC,
             );
-            if platform::read_u8(first + 0x30) != platform::read_u8(second + 0x30) {
+            // observed: `lbz`/`extsb` then the same `xori 1` idiom as the six above, so
+            // these two are `1 < |first - second|`, not `first != second`.
+            if de010_abs(
+                platform::read_u8(first + 0x30) as i8 as i32,
+                platform::read_u8(second + 0x30) as i8 as i32,
+            ) > 1 {
                 flag |= 1;
             }
-            if platform::read_u8(first + 0x31) != platform::read_u8(second + 0x31) {
+            if de010_abs(
+                platform::read_u8(first + 0x31) as i8 as i32,
+                platform::read_u8(second + 0x31) as i8 as i32,
+            ) > 1 {
                 flag |= 1;
             }
         }

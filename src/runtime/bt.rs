@@ -45262,8 +45262,9 @@ unsafe fn gx_default_state(extra_layers: bool) {
         platform::call5(0x801C_8330, 0, 7, 4, 5, 7);
         platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
         platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    } else {
+        platform::call2(0x801C_8250, 0, 0);
     }
-    platform::call2(0x801C_8250, 0, 0);
     platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
     platform::call5(0x801C_40B0, 0, 0xB, 1, 5, 0);
     platform::call5(0x801C_40B0, 0, 0xD, 1, 2, 0xF);
@@ -51300,9 +51301,9 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                         platform::call4(
                             LOG_3,
                             0x0008_0002,
-                            S_L2CAP_CALLING_CONNECT_CFM_5,
+                            S_L2CAP_CALLING_CONNECT_CFM,
                             local_cid,
-                            3,
+                            0xEEEE,
                         );
                     }
                     platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
@@ -51341,7 +51342,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                         platform::call4(
                             LOG_3,
                             0x0008_0002,
-                            S_L2CAP_CALLING_CONNECT_CFM_EEEE,
+                            S_L2CAP_CALLING_CONNECT_CFM,
                             local_cid,
                             0xEEEE,
                         );

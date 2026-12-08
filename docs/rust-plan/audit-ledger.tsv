@@ -48,7 +48,7 @@ src/bosses/junior_clown_car_b.rs	fn_8069a7d0	OK	L70	2026-12-06
 src/bosses/junior_clown_car_b.rs	fn_8069a8f0	OK	L70	2026-12-06
 src/bosses/junior_clown_car_b.rs	fn_8069a6e0	OK	L70	2026-12-06
 src/runtime/input.rs	fn_801e74c0	WRONG	L63b	2026-12-06
-src/runtime/input.rs	fn_801eb160	UNSURE	L63b	2026-12-06
+src/runtime/input.rs	fn_801eb160	OK	S1	2026-12-08
 src/runtime/os.rs	fn_801b3010	OK	L62	2026-12-06
 src/runtime/os.rs	fn_801b3e20	OK	L62	2026-12-06
 src/runtime/os.rs	fn_801b4020	WRONG	L62	2026-12-06
@@ -278,7 +278,7 @@ src/enemies/monty_mole_manhole.rs	fn_80abdcc0	OK	L69	2026-12-06
 src/enemies/monty_mole_manhole.rs	fn_80abdef0	OK	L69	2026-12-06
 src/enemies/monty_mole_manhole.rs	fn_80abe130	OK	L69	2026-12-06
 src/enemies/monty_mole_manhole.rs	fn_80abe990	OK	L69	2026-12-06
-src/enemies/remocon_cannon.rs	fn_80af2f60	UNSURE	L69	2026-12-06
+src/enemies/remocon_cannon.rs	fn_80af2f60	OK	S1	2026-12-08
 src/enemies/remocon_cannon.rs	fn_80af2ff0	OK	L69	2026-12-06
 src/enemies/remocon_cannon.rs	fn_80af3400	OK	L69	2026-12-06
 src/enemies/remocon_cannon.rs	fn_80af3690	OK	L69	2026-12-06
@@ -306,7 +306,7 @@ src/runtime/bt.rs	fn_80229990	WRONG	L71-L75	2026-12-06
 src/runtime/bt.rs	fn_802293b0	WRONG	L71-L75	2026-12-06
 src/runtime/bt.rs	fn_80229860	WRONG	L71-L75	2026-12-06
 src/runtime/bt.rs	fn_80229b80	OK	L71-L75	2026-12-06
-src/runtime/bt.rs	fn_8022c9c0	UNSURE	L71-L75	2026-12-06
+src/runtime/bt.rs	fn_8022c9c0	WRONG	S1	2026-12-08
 src/runtime/dvd.rs	fn_801d6850	OK	L71-L75	2026-12-06
 src/runtime/dvd.rs	fn_801d6880	OK	L71-L75	2026-12-06
 src/runtime/dvd.rs	fn_801d6f20	OK	L71-L75	2026-12-06
@@ -326,8 +326,8 @@ src/runtime/dvd.rs	fn_801da990	WRONG	L71-L75	2026-12-06
 src/runtime/dvd.rs	fn_801daa70	OK	L71-L75	2026-12-06
 src/runtime/dvd.rs	fn_801daaf0	OK	L71-L75	2026-12-06
 src/runtime/dvd.rs	fn_801dab90	OK	L71-L75	2026-12-06
-src/runtime/dvd.rs	fn_801db2b0	UNSURE	L71-L75	2026-12-06
-src/runtime/dvd.rs	fn_801de010	UNSURE	L71-L75	2026-12-06
+src/runtime/dvd.rs	fn_801db2b0	OK	S1	2026-12-08
+src/runtime/dvd.rs	fn_801de010	WRONG	S1	2026-12-08
 src/runtime/os.rs	fn_801b1610	OK	L71-L75	2026-12-06
 src/runtime/os.rs	fn_801b2670	WRONG	L71-L75	2026-12-06
 src/runtime/os.rs	fn_801b2bc0	WRONG	L71-L75	2026-12-06
@@ -439,13 +439,13 @@ src/audio/seq.rs	fn_802734c0	OK	L76-L80	2026-12-06
 src/audio/seq.rs	fn_80277cf0	OK	L76-L80	2026-12-06
 src/audio/seq.rs	fn_80277e40	OK	L76-L80	2026-12-06
 src/audio/seq.rs	fn_80278920	OK	L76-L80	2026-12-06
-src/audio/seq.rs	fn_8027a310	UNSURE	L76-L80	2026-12-06
+src/audio/seq.rs	fn_8027a310	WRONG	S1	2026-12-08
 src/audio/seq.rs	fn_8027b160	OK	L76-L80	2026-12-06
 src/audio/seq.rs	fn_8027b1c0	OK	L76-L80	2026-12-06
 src/audio/seq.rs	fn_8027b290	OK	L76-L80	2026-12-06
 src/audio/seq.rs	fn_8027cc90	OK	L76-L80	2026-12-06
 src/audio/seq.rs	fn_8027dbd0	OK	L76-L80	2026-12-06
-src/audio/seq.rs	fn_8027e590	UNSURE	L76-L80	2026-12-06
+src/audio/seq.rs	fn_8027e590	WRONG	S1	2026-12-08
 src/audio/seq.rs	fn_8027ea00	OK	L76-L80	2026-12-06
 src/runtime/cpp.rs	fn_802dcdd8	OK	L76-L80	2026-12-06
 src/runtime/cpp.rs	fn_802d1b50	OK	L76-L80	2026-12-06
@@ -483,7 +483,7 @@ src/bosses/junior_clown_car_c.rs	fn_8069e3d0	OK	L76-L80	2026-12-06
 src/bosses/junior_clown_car_c.rs	fn_8069e6c0	OK	L76-L80	2026-12-06
 src/bosses/junior_clown_car_c.rs	fn_8069e880	OK	L76-L80	2026-12-06
 src/bosses/junior_clown_car_c.rs	fn_8069e9b0	OK	L76-L80	2026-12-06
-src/bosses/junior_clown_car_c.rs	fn_8069ea30	UNSURE	L76-L80	2026-12-06
+src/bosses/junior_clown_car_c.rs	fn_8069ea30	OK	S1	2026-12-08
 src/bosses/junior_clown_car_c.rs	fn_8069eae0	OK	L76-L80	2026-12-06
 src/bosses/junior_clown_car_c.rs	fn_8069f080	OK	L76-L80	2026-12-06
 src/bosses/junior_clown_car_c.rs	fn_8069feb0	OK	L76-L80	2026-12-06
@@ -524,7 +524,7 @@ src/runtime/dvd.rs	fn_801d5700	OK	L89	2026-12-06
 src/runtime/dvd.rs	fn_801d5720	OK	L89	2026-12-06
 src/runtime/dvd.rs	fn_801d5810	OK	L89	2026-12-06
 src/runtime/dvd.rs	fn_801d5880	OK	L89	2026-12-06
-src/runtime/dvd.rs	fn_801d5940	UNSURE	L89	2026-12-06
+src/runtime/dvd.rs	fn_801d5940	OK	S1	2026-12-08
 src/runtime/dvd.rs	fn_801d8ae0	OK	L89	2026-12-06
 src/runtime/dvd.rs	fn_801d8bd0	OK	L89	2026-12-06
 src/runtime/dvd.rs	fn_801da370	OK	L89	2026-12-06
@@ -798,7 +798,7 @@ src/resource/archive.rs	fn_802c9f40	OK	R1b	2026-12-07
 src/resource/archive.rs	fn_802cda80	OK	R1b	2026-12-07
 src/resource/archive.rs	fn_802cf1e0	WRONG	R1b	2026-12-07
 src/resource/archive.rs	fn_802b0070	WRONG	R1b	2026-12-07
-src/resource/archive.rs	fn_802b0dc0	UNSURE	R1	2026-12-07
+src/resource/archive.rs	fn_802b0dc0	WRONG	S1	2026-12-08
 src/resource/archive.rs	fn_802b3b00	WRONG	R1b	2026-12-07
 src/resource/bres.rs	fn_800df640	OK	R1	2026-12-07
 src/resource/bres.rs	fn_802b7380	OK	R1	2026-12-07
@@ -883,8 +883,8 @@ src/resource/bres.rs	fn_802370e0	WRONG	R1	2026-12-07
 src/resource/bres.rs	fn_802371b0	WRONG	R1	2026-12-07
 src/resource/bres.rs	fn_80237490	WRONG	R1	2026-12-07
 src/resource/bres.rs	fn_80237610	OK	R1	2026-12-07
-src/resource/bres.rs	psq_store	UNSURE	R1	2026-12-07
-src/resource/bres.rs	psq_load	UNSURE	R1	2026-12-07
+src/resource/bres.rs	psq_store	OK	S1	2026-12-08
+src/resource/bres.rs	psq_load	OK	S1	2026-12-08
 src/resource/bres.rs	fn_80230f50	OK	R1	2026-12-07
 src/resource/bres.rs	fn_802310d0	OK	R1	2026-12-07
 src/resource/bres.rs	fn_80233480	OK	R1	2026-12-07
@@ -894,8 +894,8 @@ src/resource/bres.rs	fn_802380d0	WRONG	R1	2026-12-07
 src/resource/bres.rs	fn_80238110	OK	R1	2026-12-07
 src/resource/bres.rs	fn_802384b0	OK	R1	2026-12-07
 src/resource/bres.rs	fn_802384f0	OK	R1	2026-12-07
-src/resource/bres.rs	psq_round	UNSURE	R1	2026-12-07
-src/resource/bres.rs	psq_load_i16	UNSURE	R1	2026-12-07
+src/resource/bres.rs	psq_round	OK	S1	2026-12-08
+src/resource/bres.rs	psq_load_i16	OK	S1	2026-12-08
 src/resource/bres.rs	fn_802337b0	OK	R1	2026-12-07
 src/resource/bres.rs	fn_80234a80	OK	R1	2026-12-07
 src/resource/bres.rs	fn_802394e0	WRONG	R1	2026-12-07
@@ -1156,7 +1156,7 @@ src/resource/course.rs	section4b_entry_by_id	OK	R1	2026-12-07
 src/resource/course.rs	section4b_entry_at_point	OK	R1	2026-12-07
 src/resource/course.rs	section4b_entry_overlapping	OK	R1	2026-12-07
 src/game/worldmap.rs	wm_set_sound_by_mode	OK	R1	2026-12-07
-src/game/worldmap.rs	call_f64_u32_u32_u32	UNSURE	R1	2026-12-07
+src/game/worldmap.rs	call_f64_u32_u32_u32	OK	S1	2026-12-08
 src/game/worldmap.rs	wm_effect_resource_missing	OK	R1	2026-12-07
 src/game/worldmap.rs	fn_80108f70	OK	R1	2026-12-07
 src/game/worldmap.rs	b244_element_slot_f32	OK	R1	2026-12-07
@@ -1304,7 +1304,7 @@ src/runtime/bt.rs	fn_8020286c	OK	R2	2026-12-07
 src/runtime/bt.rs	fn_80202e7c	OK	R2	2026-12-07
 src/runtime/bt.rs	fn_802037cc	OK	R2	2026-12-07
 src/runtime/bt.rs	fn_802038c8	OK	R2	2026-12-07
-src/runtime/bt.rs	fn_8020396c	UNSURE	R2	2026-12-07
+src/runtime/bt.rs	fn_8020396c	OK	S1	2026-12-08
 src/stage/bc.rs	fn_80075270	WRONG	R2	2026-12-07
 src/stage/bc.rs	fn_80070760	OK	R2	2026-12-07
 src/stage/bc.rs	fn_800708c0	OK	R2	2026-12-07
@@ -1701,17 +1701,17 @@ src/runtime/os.rs	lc_enable	WRONG	R2	2026-12-07
 src/runtime/os.rs	lc_disable	WRONG	R2	2026-12-07
 src/runtime/os.rs	hot_reset_panic_path	WRONG	R2	2026-12-07
 src/runtime/os.rs	fn_801be2f0	WRONG	R2	2026-12-07
-src/runtime/os.rs	fn_8025c960	UNSURE	R2	2026-12-07
-src/runtime/os.rs	fn_8025eeb0	UNSURE	R2	2026-12-07
+src/runtime/os.rs	fn_8025c960	OK	S1	2026-12-08
+src/runtime/os.rs	fn_8025eeb0	OK	S1	2026-12-08
 src/runtime/os.rs	fn_80249d60	WRONG	R2	2026-12-07
-src/runtime/os.rs	fn_80249dd0	UNSURE	R2	2026-12-07
+src/runtime/os.rs	fn_80249dd0	WRONG	S1	2026-12-08
 src/runtime/os.rs	fn_801b9ba0	WRONG	R2	2026-12-07
-src/runtime/os.rs	fn_8024c0e0	UNSURE	R2	2026-12-07
+src/runtime/os.rs	fn_8024c0e0	WRONG	S1	2026-12-08
 src/runtime/os.rs	fn_80254a70	WRONG	R2	2026-12-07
-src/runtime/os.rs	fn_80259190	UNSURE	R2	2026-12-07
-src/runtime/os.rs	fn_801b7280	UNSURE	R2	2026-12-07
-src/runtime/os.rs	fn_801b8760	UNSURE	R2	2026-12-07
-src/runtime/os.rs	fn_801b9260	UNSURE	R2	2026-12-07
+src/runtime/os.rs	fn_80259190	WRONG	S1	2026-12-08
+src/runtime/os.rs	fn_801b7280	WRONG	S1	2026-12-08
+src/runtime/os.rs	fn_801b8760	WRONG	S1	2026-12-08
+src/runtime/os.rs	fn_801b9260	OK	S1	2026-12-08
 src/engine/display.rs	fn_800dae00	OK	R2	2026-12-07
 src/engine/display.rs	fn_800d3a30	OK	R2	2026-12-07
 src/engine/display.rs	fn_8015fc90	OK	R2	2026-12-07
@@ -2361,7 +2361,7 @@ src/enemies/mouse.rs	fn_80acb4b0	OK	R2	2026-12-07
 src/enemies/mouse.rs	fn_80acb5d0	OK	R2	2026-12-07
 src/runtime/os.rs	fn_8024b6b0	OK	R2	2026-12-07
 src/runtime/os.rs	fn_80247140	OK	R2	2026-12-07
-src/runtime/os.rs	fn_80242d80	UNSURE	R2	2026-12-07
+src/runtime/os.rs	fn_80242d80	WRONG	S1	2026-12-08
 src/runtime/os.rs	fn_802588d0	OK	R2	2026-12-07
 src/runtime/os.rs	fn_802590a0	OK	R2	2026-12-07
 src/runtime/os.rs	fn_802422a0	OK	R2	2026-12-07
@@ -2931,7 +2931,7 @@ src/runtime/os.rs	fn_80248990	OK	R2	2026-12-07
 src/runtime/os.rs	fn_8024b720	OK	R2	2026-12-07
 src/runtime/os.rs	fn_8024b990	OK	R2	2026-12-07
 src/runtime/os.rs	fn_8024b1e0	OK	R2	2026-12-07
-src/runtime/os.rs	fn_8024bcb0	OK	R2	2026-12-07
+src/runtime/os.rs	fn_8024bcb0	WRONG	S1	2026-12-08
 src/runtime/os.rs	fn_8024c2b0	OK	R2	2026-12-07
 src/runtime/os.rs	fn_8024c960	OK	R2	2026-12-07
 src/runtime/os.rs	fn_8024cc10	OK	R2	2026-12-07
@@ -3017,7 +3017,7 @@ src/actors/base/actor.rs	fn_800647a0	OK	R2	2026-12-07
 src/actors/base/actor.rs	fn_80064a10	OK	R2	2026-12-07
 src/actors/base/actor.rs	fn_80064a30	OK	R2	2026-12-07
 src/actors/base/actor.rs	fn_80064a50	OK	R2	2026-12-07
-src/actors/base/actor.rs	fn_80065a00	UNSURE	R2	2026-12-07
+src/actors/base/actor.rs	fn_80065a00	OK	S1	2026-12-08
 src/bosses/jr_clown_for_player.rs	fn_806a3100	OK	R2	2026-12-07
 src/bosses/jr_clown_for_player.rs	fn_806a33e0	OK	R2	2026-12-07
 src/bosses/jr_clown_for_player.rs	fn_806a3700	OK	R2	2026-12-07
@@ -3851,7 +3851,7 @@ src/runtime/bt.rs	fn_8021b738	WRONG	R2	2026-12-07
 src/runtime/bt.rs	fn_8021aaf4	WRONG	R2	2026-12-07
 src/runtime/bt.rs	fn_8021de28	WRONG	R2	2026-12-07
 src/runtime/bt.rs	fn_8022d720	OK	R2	2026-12-07
-src/runtime/bt.rs	fn_80213240	UNSURE	R2	2026-12-07
+src/runtime/bt.rs	fn_80213240	WRONG	S1	2026-12-08
 src/runtime/bt.rs	fn_80215cec	WRONG	R2	2026-12-07
 src/objects/lifts/lift_scales.rs	fn_806da2e0	OK	R2	2026-12-08
 src/objects/lifts/lift_scales.rs	fn_806da410	OK	R2	2026-12-08
@@ -5489,3 +5489,7 @@ src/stage/battle_kinopio.rs	fn_8064c620	OK	R2	2026-12-08
 src/stage/belt_needle.rs	fn_8064dcc0	OK	R2	2026-12-08
 src/stage/bg_parameter.rs	create_bg_scene	OK	R2	2026-12-08
 src/stage/boat_log.rs	stage_aux_object_animate	OK	R2	2026-12-08
+
+src/runtime/os.rs	fn_8024bec0	WRONG	S1	2026-12-08
+src/runtime/os.rs	fn_8024bf70	WRONG	S1	2026-12-08
+src/runtime/os.rs	fn_8024c020	WRONG	S1	2026-12-08

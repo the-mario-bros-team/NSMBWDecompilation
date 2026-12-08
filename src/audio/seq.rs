@@ -9776,21 +9776,23 @@ pub unsafe fn fn_8027a2a0(this: usize, flag: i32) -> u32 {
 /// # Original
 /// - Ghidra: `FUN_8027a310` at `0x8027A310` (8 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8027a310_FUN_8027a310.c`
-/// - observed: `FUN_8026a010(param_1 + 0x1c);`.
-/// - `// unknown:` `0x8026A010` takes two further words (`r4`/`r5`) that the
-///   export does not show, so only the visible argument is forwarded.
+/// - observed: `addi r3,r3,28; b 0x8026a010` - a tail branch, so the incoming
+///   `r4`/`r5` reach `0x8026A010` unchanged. The caller at `0x802D6158..6164`
+///   sets `r4` (its lookup result) and `r5` (its third argument).
 ///
 /// # Arguments
 /// - `this`: pool object.
+/// - `first`: first forwarded word (incoming `r4`).
+/// - `second`: second forwarded word (incoming `r5`).
 ///
 /// # Safety
 /// `this + 0x1C` must be a live list header.
 ///
 /// # Confidence
-/// medium - the address and the visible argument are literal; the callee's
-/// hidden arguments are not observable in this export.
-pub unsafe fn fn_8027a310(this: usize) {
-    platform::call1(FUN_8026A010, (this + 0x1c) as u32);
+/// high - an 8-byte tail branch; `r3` is biased by `0x1C` and `r4`/`r5` pass
+/// through untouched.
+pub unsafe fn fn_8027a310(this: usize, first: u32, second: u32) {
+    platform::call3(FUN_8026A010, (this + 0x1c) as u32, first, second);
 }
 
 // ===========================================================================
@@ -13753,11 +13755,13 @@ pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
                     slot_data,
                     context,
                 );
+                // observed: `0x8027E630 lwz r5,0(r30)` reloads the slot word
+                // after `0x802819F0`; the first load is not reused.
                 platform::call4(
                     FUN_80281A70,
                     slot_word as u32,
                     voice as u32,
-                    slot_data,
+                    platform::read_u32(slot),
                     value,
                 );
                 voice += 1;

@@ -62092,10 +62092,16 @@ pub unsafe fn fn_802b0070(
 /// face must have a live vtable and readable `+0x3C`.
 ///
 /// # Confidence
-/// medium - the eight descriptor/byte offsets, ordering, guard, scale reads and
-/// templates are raw-verified; the per-facet position pairs are read from the
-/// per-block stores, with the `first`/`second` pair construction following the
-/// same register pattern as [`fn_802b0680`].
+/// high - the eight descriptor/byte offsets, ordering, guard, scale reads,
+/// templates and corner orders are raw-verified, and every `first`/`second`
+/// pair is read off its own `0x802B71E0` call site (the `r3`/`r4` stores run
+/// `0x802B0F90`/`0x802B0FB0`, `0x802B1138`/`0x802B1164`, `0x802B12E0`/
+/// `0x802B1314`, `0x802B14A0`/`0x802B14DC`, `0x802B1658`/`0x802B169C`,
+/// `0x802B1828`/`0x802B1864`, `0x802B19E0`/`0x802B1A14`, `0x802B1BA0`/
+/// `0x802B1BCC`). The remaining difference is call order inside
+/// [`w270_rlyt_facet`]: here `0x802B4AE0` already ran when `0x802B6B90` is
+/// applied, the reverse of [`fn_802b0070`]; the two calls touch unrelated
+/// state.
 pub unsafe fn fn_802b0dc0(
     base: usize,
     anchor: usize,
@@ -62132,8 +62138,8 @@ pub unsafe fn fn_802b0dc0(
         mode,
         alpha,
         0,
-        [2.0 * off_0, anchor_y],
-        [0.0, off_2],
+        [anchor_x + off_0, anchor_y],
+        [ref_low - off_0 - off_1, off_2],
     );
 
     // Facet 2: descriptor +0x0C, pane byte +0x08, orientation 1.
@@ -62143,7 +62149,7 @@ pub unsafe fn fn_802b0dc0(
         mode,
         alpha,
         1,
-        [2.0 * ref_low, anchor_y],
+        [anchor_x + ref_low - off_1, anchor_y],
         [off_1, off_2],
     );
 
@@ -62154,8 +62160,8 @@ pub unsafe fn fn_802b0dc0(
         mode,
         alpha,
         1,
-        [0.0, off_2 - off_1],
-        [off_1, 0.0],
+        [anchor_x + ref_low - off_1, anchor_y - off_2],
+        [off_1, ref_high - off_2 - off_3],
     );
 
     // Facet 4: descriptor +0x1C, pane byte +0x18, orientation 3.
@@ -62165,7 +62171,7 @@ pub unsafe fn fn_802b0dc0(
         mode,
         alpha,
         3,
-        [0.0, (ref_high - ref_low) + off_1],
+        [anchor_x + ref_low - off_1, off_3 + (anchor_y - ref_high)],
         [off_1, off_3],
     );
 
@@ -62176,8 +62182,8 @@ pub unsafe fn fn_802b0dc0(
         mode,
         alpha,
         3,
-        [2.0 * off_0, ref_high + off_0],
-        [0.0, off_3],
+        [anchor_x + off_0, off_3 + (anchor_y - ref_high)],
+        [ref_low - off_0 - off_1, off_3],
     );
 
     // Facet 6: descriptor +0x14, pane byte +0x10, orientation 2.
@@ -62187,7 +62193,7 @@ pub unsafe fn fn_802b0dc0(
         mode,
         alpha,
         2,
-        [anchor_x, ref_high + off_3],
+        [anchor_x, off_3 + (anchor_y - ref_high)],
         [off_0, off_3],
     );
 
@@ -62198,8 +62204,8 @@ pub unsafe fn fn_802b0dc0(
         mode,
         alpha,
         2,
-        [anchor_x, 0.0],
-        [off_0, 0.0],
+        [anchor_x, anchor_y - off_2],
+        [off_0, ref_high - off_2 - off_3],
     );
 }
 

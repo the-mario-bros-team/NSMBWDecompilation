@@ -835,7 +835,9 @@ pub unsafe fn fn_80125830(object: usize) {
 pub unsafe fn fn_80125f70(object: usize) -> u32 {
     let slot = (platform::read_u8(object + 0x392) as u32).wrapping_add(0xFC) & 0xFF;
     let value = (!slot | 3).wrapping_sub((3u32.wrapping_sub(slot)) >> 1);
-    (value >> 30) & 1
+    // observed 0x80125F90: `rlwinm r3,r0,1,31,31` keeps only bit 31 of the
+    // rotate, i.e. bit 0 (the sign bit) of `value`, not bit 30.
+    (value >> 31) & 1
 }
 
 /// Snapshots the player's `+0x3C4` heading into the four-word pose record at
