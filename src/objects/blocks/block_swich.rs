@@ -212,6 +212,12 @@ pub unsafe fn fn_80a238b0(actor: usize, tag: u32) {
     let saved_358 = platform::read_u32(actor + 0x358);
     let saved_35c = platform::read_u32(actor + 0x35C);
 
+    // observed 0x80A238D4/0x80A238F4/0x80A23904: the three words also go into
+    // the shared spawn latch that 0x80064610 reads before it builds the actor.
+    platform::write_u16(0x8042_9D18, saved_354);
+    platform::write_u32(0x8042_9D24, saved_35c);
+    platform::write_u32(0x8042_9D20, saved_358);
+
     let variant = platform::read_u32(actor + 0x6F8) as usize;
     let effect_id = platform::read_u16(crate::platform::rel(W76_TBL_80B2B7F0) + variant * 2) as u32;
     let effect = call5(

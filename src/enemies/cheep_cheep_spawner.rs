@@ -401,8 +401,8 @@ pub unsafe fn fn_8074c350(actor: usize) -> i32 {
 /// * `player` - the player record: assigned byte `+0x348`, timer `+0x10C`.
 ///
 /// # Returns
-/// `0` when the mode-6 arm suppressed the draw; otherwise the leftover `r3` of
-/// `0x80064610`.
+/// The leftover `r3` at the epilogue: the pre-decrement `+0x420` state, or the
+/// old `+0x42C` frame counter when the state reached zero.
 ///
 /// # Side effects
 /// Writes the three masks, `+0x420`, `+0x424` and `+0x42C`, and draws sprite
@@ -480,10 +480,10 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
         x = (platform::read_f32(screen + 0x38) - 16.0) - 16.0 * slot_a as f32;
     }
     if use_base {
-        x = 16.0 * slot_a as f32
-            + 8.0
-            + platform::read_f32(screen + 0x38)
-            + platform::read_f32(screen + 0x40);
+        // observed: `0x8074C770` adds `+0x38 + +0x40` first, then `8.0`
+        // (`0x8074C780`), then `16 * slot` (`0x8074C788`).
+        x = (platform::read_f32(screen + 0x38) + platform::read_f32(screen + 0x40) + 8.0)
+            + 16.0 * slot_a as f32;
     }
 
     // observed: the nine-slot LCG is read before the draw check, so it advances
@@ -529,7 +529,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     // observed: (mode << 12) | (use_base << 31) | mode byte.
     let draw_arg =
         (mode << 12) | ((use_base as u32) << 31) | platform::read_u8(this + 0x431) as u32;
-    let result = abi_call5!(
+    abi_call5!(
         0x8006_4610,
         159u32,
         draw_arg,
@@ -542,16 +542,22 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     if state != 0 {
         platform::write_u16(this + 0x420, state - 1);
     }
+    // observed: `r3` is overwritten at `0x8074C924` (the pre-decrement `+0x420`
+    // halfword) and, on the zero arm, at `0x8074C948` (the old `+0x42C`); that
+    // is what the epilogue returns, not `0x80064610`'s result.
+    let mut tail = state as u32;
     if platform::read_u16(this + 0x420) == 0 {
+        let frame = platform::read_u16(this + 0x42C);
         let toggle = (platform::read_u16(this + 0x424) + 1) & 1;
-        platform::write_u16(this + 0x42C, platform::read_u16(this + 0x42C) + 1);
+        platform::write_u16(this + 0x42C, frame.wrapping_add(1));
         platform::write_u16(this + 0x424, toggle);
         if toggle == 0 {
             platform::write_u16(this + 0x422, 0);
         }
+        tail = frame as u32;
     }
 
-    result
+    tail
 }
 
 /// Twin of [`fn_8074bf30`] (separate REL entry).

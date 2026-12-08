@@ -707,8 +707,8 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                 // (z), `lfs r0,0x20(r30)` = 16.0.
                 let mut x = read_f32(this + 0xAC);
                 let mut y = read_f32(this + 0xB0)
-                    + read_f32(crate::platform::rel(W156_F32_80B2EFFC))
-                    + read_f32(crate::platform::rel(W156_F32_80B2EFF8)) * (slot as f32);
+                    + (read_f32(crate::platform::rel(W156_F32_80B2EFFC))
+                        + read_f32(crate::platform::rel(W156_F32_80B2EFF8)) * (slot as f32));
                 // observed: the shot arm first stores `0.0f` at the point's z
                 // (0x80A9B660) and then overwrites it with `z - 16.0`
                 // (0x80A9B74C) before the factory call; only the second store

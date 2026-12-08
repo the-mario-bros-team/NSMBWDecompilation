@@ -348,19 +348,23 @@ pub unsafe fn fn_80a6cab0(actor: usize) {
     );
 
     let mut contact = 0u32;
-    if status == 3 && platform::read_u8(actor + 0x485) == 0 {
+    // observed 0x80A6CAFC..0x80A6CB10: the latch is armed on every frame whose
+    // probe reports `3`; the previous `+0x485` value only gates the landing call.
+    if status == 3 {
         contact = 1;
-        let pitch = read_i16(actor + 0x104) as f64;
-        let pitch_offset =
-            read_f32(crate::platform::rel(0x80B2_D910)) * ((pitch / read_f32(crate::platform::rel(0x80B2_D914)) as f64) as f32);
-        let mut target = crate::platform::GuestLocal::new( [x + pitch_offset, *surface, read_f32(crate::platform::rel(0x80B2_D918))]);
-        let vtable = platform::read_u32(actor + 0x60) as usize;
-        call3_f64(
-            platform::read_u32(vtable + 0xCC) as usize,
-            read_f32(crate::platform::rel(0x80B2_D91C)) as f64,
-            actor as u32,
-            target.as_mut_ptr() as u32,
-        );
+        if platform::read_u8(actor + 0x485) == 0 {
+            let pitch = read_i16(actor + 0x104) as f64;
+            let pitch_offset =
+                read_f32(crate::platform::rel(0x80B2_D910)) * ((pitch / read_f32(crate::platform::rel(0x80B2_D914)) as f64) as f32);
+            let mut target = crate::platform::GuestLocal::new( [x + pitch_offset, *surface, read_f32(crate::platform::rel(0x80B2_D918))]);
+            let vtable = platform::read_u32(actor + 0x60) as usize;
+            call3_f64(
+                platform::read_u32(vtable + 0xCC) as usize,
+                read_f32(crate::platform::rel(0x80B2_D91C)) as f64,
+                actor as u32,
+                target.as_mut_ptr() as u32,
+            );
+        }
     }
     platform::write_u8(actor + 0x485, contact as u8);
 }

@@ -238,8 +238,7 @@ pub unsafe fn fn_80b19e30(this: usize) {
 
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     position[0] = (read_f32(crate::platform::rel(EN81_DAT_80B3243C))
-        + read_f32(scene + 0x38)
-        + read_f32(scene + 0x40))
+        + (read_f32(scene + 0x38) + read_f32(scene + 0x40)))
     .to_bits();
     position[1] = platform::read_u32(this + 0xB0);
     position[2] = height.to_bits();
