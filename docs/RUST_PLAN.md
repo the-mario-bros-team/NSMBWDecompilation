@@ -2774,6 +2774,11 @@ These are sessions of about 5 hours, with parallel agents. The later phases are 
 
 ## Progress (keep this true)
 
+The Phase 1.4 report for `a3bc0ebc` records 6,816 of 6,816 bodies settled in
+the current audit inventory. Four bodies from the original 6,820-body inventory
+were promoted to high confidence and retain their verdicts.
+[Phase 1.4 audit and seeded replay results](rust-plan/audit-final.md)
+
 | Step | State | Who | Notes |
 |---|---|---|---|
 | Plan | written 2026-11-25 | Claude | |

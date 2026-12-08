@@ -54,24 +54,14 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   reports zero start-like targets without a body. The checkpoint at `85f1e21`
   adds 1,155 untabled Rust function addresses since `494eba2`. Native hook
   wiring, runtime lockstep verification, and semantic promotion/typing remain.
-- **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
-  lockstep checker and fixing their Rust bodies until they match the
-  original.
-- **Gate:** 98/98 hashes, 15,039 bodies switched (main and all 4 REL
-  modules; 1,314 called in 1-1), 260,103 validated, 0 failed,
-  3,572 inconclusive (see the newest Progress row for the counts).
-- **2026-12-03 unheld-folder audit (DeepSeek, in progress):** ten parallel
-  lanes over `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (not
-  `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`,
-  `src/scenes/` and `src/render/`. About 750 `medium`/`low` bodies decoded and
-  ~100 listing-proven fixes so far. The exact settled bodies and current
-  assignments are in `docs/rust-plan/audit-2026-12-03/lane-*.md`; the proofs are in
-  `docs/rust-plan/audit-leftovers.md` under "2026-12-03 second audit wave".
-  Static gate green (`cargo check` 0 errors / 24 warnings, doc-lint 0,
-  duplicate bodies 0 failing, page-offsets report-only, helper-calls and
-  source-integrity clean). **Runtime lockstep gate not run on this host** (no
-  MSVC linker or CMake), so these fixes need a gate run on a build host before
-  they count as verified.
+- **Phase 0 is complete.**
+- **Phase 1.4 listing audit complete:** The unheld and held folders account for
+  6,816 of 6,816 bodies in the current inventory. All 41 previously unresolved
+  ledger rows are settled. Four bodies from the original 6,820-body inventory
+  were promoted to high confidence and retain their verdicts.
+- **Latest seeded 1-1 gate (`a3bc0ebc`):** 98/98 RAM hashes, 15,039 bodies
+  switched, 12,664 successful validations, zero failures, and 496 inconclusive
+  calls. See [audit and replay results](docs/rust-plan/audit-final.md).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
   and so has every `dBaseActor_c` one (the last three, `postDelete`,
@@ -261,6 +251,10 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-08, Codex (Jett's AI), progress README.** Published the
+  `a3bc0ebc` audit and seeded replay results. The audit coverage tool confirms
+  6,816 of 6,816 bodies settled in the current inventory. The replay details
+  are in `docs/rust-plan/audit-final.md`.
 - **2026-12-06, Codex (Jett's AI), progress README.** Published the Phase 1.5
   list closure and data-sweep checkpoint at `85f1e21`. Source comparison with
   `494eba2` found 1,155 added Rust function addresses, including 1,115 from the
