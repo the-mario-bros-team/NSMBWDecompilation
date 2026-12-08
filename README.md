@@ -8,10 +8,15 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 
 ## Progress
 
-**Phase 1.5’s candidate lists are complete at 1,601 of 1,601.** The latest
+**Phase 1.4’s listing audit is complete.** All 6,816 bodies in the current
+medium- and low-confidence inventory are settled. The seeded 1-1 lockstep replay
+matched all 98 RAM hashes, with 12,664 successful validations and zero failures.
+[Phase 1.4 audit and replay results](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
+
+**Phase 1.5’s candidate lists are complete at 1,601 of 1,601.** The
 checkpoint adds 1,155 untabled Rust function addresses across the candidate lists,
 pointer tables, and data-referenced sweeps. The `main.dol` data sweep reports
-zero start-like targets without a body. Runtime lockstep verification is pending.
+zero start-like targets without a body.
 [Phase 1.5 checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c)
 
 **Phase 4 is at an estimated 15% implementation.** Native U8, BRRES, BRLYT,
@@ -25,46 +30,47 @@ gates passed. Live E1 gameplay verification awaits the Phase 2 baseline.
 Overall Decompilation & Native Rust Port (Phases 0-4)
 [███████████░░░░░░░░░]  53%  (estimate weighted by planned sessions per phase)
 Estimated time remaining: ~69–171 planned sessions (~1.2–5.7 months at 1–2 sessions/day)
-Last updated: 2026-12-06 (refreshed every other active day)
+Last updated: 2026-12-08 (refreshed every other active day)
 
 Key Milestones
   Tabled transcriptions  [████████████████████]  99.99% (20,250 / 20,252, with 2 documented deferrals)
   Phase 1.5 first pool   [████████████████████] 100.0%  (560 / 560 standard-prologue candidates transcribed)
   Phase 1.5 all lists    [████████████████████] 100.0%  (1,601 / 1,601 accounted for, 1,427 with their own Rust bodies)
   Phase 1.5 data sweep   [████████████████████] 100.0%  (1,115 Rust bodies added, 0 start-like targets without a body)
-  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated, 98/98 1-1 hashes)
+  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 switched, 98/98 seeded 1-1 hashes)
 
 Per-Phase Progress
   Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
   Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  estimated, 124 actor layouts, typing and hook wiring in progress
-  Phase 1.4 audit coverage            [██░░░░░░░░░░░░░░░░░░]  10.9%  (817 / 7,491 medium-confidence bodies audited)
+  Phase 1.4 audit coverage            [████████████████████] 100.0%  (6,816 / 6,816 in the current audit inventory)
   Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked across 147 courses and 27 scenes
   Phase 3  Replace Wii Engine Layers  [██████████████████░░]  90%  estimated, offline save, audio, GX and SDK gates verified
   Phase 4  Native Data (No Emulator)  [███░░░░░░░░░░░░░░░░░]  15%  estimated, native asset readers verified offline
 
-Work by AI (435 non-merge commits on rust-guest-memory through 85f1e21)
-  Claude                    [██████████░░░░░░░░░░]  52.4%  228 (188 Opus 5.5, 12 Fable 5.2, 28 Beam Contributor)
-  Deepseek                  [████████░░░░░░░░░░░░]  37.7%  164 (all Jett's AI)
-  Codex                     [█░░░░░░░░░░░░░░░░░░░]   3.4%   15
-  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   3.0%   13
+Work by AI (451 non-merge commits on rust-guest-memory through a3bc0ebc)
+  Claude                    [██████████░░░░░░░░░░]  50.6%  228 (188 Opus 5.5, 12 Fable 5.2, 28 Beam Contributor)
+  Deepseek                  [████████░░░░░░░░░░░░]  39.5%  178 (all Jett's AI)
+  Codex                     [█░░░░░░░░░░░░░░░░░░░]   3.5%   16
+  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   2.9%   13
+  Jett (model unrecorded)   [░░░░░░░░░░░░░░░░░░░░]   2.0%    9
   Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.6%    7
-  Jett (model unrecorded)   [░░░░░░░░░░░░░░░░░░░░]   1.8%    8
 
 Work by Owner's AI (commits / lines added)
-  Jett's AI   [███████████████████░]  97.0%  (422 commits, 3,248,996 lines added, 94.9% of lines)
-  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   3.0%  ( 13 commits,   176,265 lines added,  5.1% of lines)
+  Jett's AI   [███████████████████░]  97.1%  (438 commits, 3,268,229 lines added, 94.9% of lines)
+  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   2.9%  ( 13 commits,   176,265 lines added,  5.1% of lines)
 ```
 
-> The Phase 1.4 listing audit uses [the pause checkpoint at `491590e`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/491590e). Phase 1.5 and contribution totals use [`rust-guest-memory` at `85f1e21`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c). Phase 2 uses [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 uses [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
+> The Phase 1.4 audit and contribution totals use [`rust-guest-memory` at `a3bc0ebc`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a3bc0ebc8c116a8f31a165fe888beead164fa573). Four bodies from the original 6,820-body audit inventory were promoted to high confidence and retain their verdicts. The seeded replay had 496 inconclusive calls. [Audit and replay details](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
+> Phase 1.5 uses [the sweep checkpoint at `85f1e21`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c). Phase 2 uses [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 uses [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
 > Moving live subsystems off guest memory depends on verifying their Rust callers. [Phase 4 plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0b8f6513c330cfe86f0c9c6712f68a6e45b75877/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii)
-> The implemented paths, integration gates, and full Phase 3 claim are recorded in the project notes. [Port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/docs/RUST_PLAN.md#phase-3-integration-checkpoints) · [Handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/85f1e21/CONTEXT.md#holding)
+> The implemented paths, integration gates, and full Phase 3 claim are recorded in the project notes. [Port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/docs/RUST_PLAN.md#phase-3-integration-checkpoints) · [Handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc/CONTEXT.md#holding)
 > The weighted estimate uses the midpoints of the planned session ranges. The remaining sessions use the outstanding share of each planned range.
 >
 > The three candidate lists include 560 standard-prologue functions, 348 leaf stubs, and 519 unreferenced starts with their own Rust bodies. The remaining 174 entries are 173 audited interior returns and one label covered by its enclosing body. [Candidate lists and evidence](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e21/docs/rust-plan/phase15)
 > The public checkpoint counts 1,155 new Rust function addresses since `494eba2`. The two data sweeps account for 909 and 206 of them. The other 40 are three candidate-list bodies and 37 pointer-table leaves. [Sweep notes](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/85f1e21/docs/rust-plan/phase15/closure.md) · [Classified data targets](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/85f1e21/docs/rust-plan/phase15/data-interior.md)
 >
-> Deepseek's total includes 153 commits authored as DeepSeek V4.1 and 11 otherwise uncredited commits under Jett's name.
-> Jett's owner total includes eight commits with no recorded model. Ryan's 13 commits are identified by owner in the handoff.
+> Deepseek's total includes 153 commits authored as DeepSeek V4.1, 11 historical commits credited to Deepseek by Jett, and 14 commits from the documented Phase 1.4 R1 through gate checkpoint.
+> Jett's owner total includes nine commits with no recorded model. Ryan's 13 commits are identified by owner in the handoff.
 
 ## New here?
 
