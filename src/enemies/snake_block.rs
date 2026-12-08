@@ -1976,14 +1976,15 @@ pub unsafe fn fn_80b04a90(this: usize) {
     let word = platform::read_u32(this + 4);
     let section = call1(0x800D_90C0, (word >> 4) & 0xF) as usize;
 
-    let area = platform::read_u32(DAT_80429E98) as usize
+    let mut area = platform::read_u32(DAT_80429E98) as usize
         + platform::read_u8(
             (platform::read_u32(DAT_8042A1C8) as usize).wrapping_add(0x120E),
         ) as usize
             * 0x3B0;
     if platform::read_u32(area + 0x2C) == 0 {
-        // observed: the stream then reads `*(u32 *)0x3C`; the port refuses.
-        return;
+        // observed 0x80B04B00/0x80B04B08: the record is cleared to null and the
+        // stream then still reads its `+0x3C` word, i.e. `*(u32 *)0x3C`.
+        area = 0;
     }
 
     let segments = platform::read_u16(section + 2) as usize;
@@ -1996,7 +1997,8 @@ pub unsafe fn fn_80b04a90(this: usize) {
     let count = platform::read_i32(this + 0x2B18);
     // observed: the raw `mode = (word >> 20) & 1` in r6 is overwritten by the
     // callee before `0x8007FA40`, so `0x80B04270` takes only three arguments.
-    let mut x = read_f32(crate::platform::rel(0x80B3_1A60)) + a as f32 + read_f32(crate::platform::rel(0x80B3_1A74)) * count as f32;
+    let mut x = read_f32(crate::platform::rel(0x80B3_1A60))
+        + (a as f32 + read_f32(crate::platform::rel(0x80B3_1A74)) * count as f32);
     let y = -(b as f32) - read_f32(crate::platform::rel(0x80B3_1A60));
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);

@@ -533,7 +533,7 @@ pub unsafe fn fn_80a94b70(actor: usize) {
 /// function act: with `+0x81C == 0` a `0x8006CF10(actor, 0x39)` probe below
 /// `4` switches immediately, otherwise `+0x81C != 0` arms `0x2D` and
 /// switches. When no switch happens the retry word `+0x820` becomes `0x8C`
-/// or `0x118` (selected by bit 24 of the flags at `+0x4`), or is decremented
+/// or `0x118` (selected by bit 23 of the flags at `+0x4`), or is decremented
 /// when already armed.
 ///
 /// # Original
@@ -591,7 +591,7 @@ pub unsafe fn fn_80a94bf0(actor: usize) -> u32 {
                 }
 
                 if platform::read_i32(actor + 0x81C) == 0 {
-                    if (platform::read_u32(actor + 4) >> 24) & 1 == 0 {
+                    if (platform::read_u32(actor + 4) >> 23) & 1 == 0 {
                         platform::write_u32(actor + 0x820, 0x8C);
                     } else {
                         platform::write_u32(actor + 0x820, 0x118);

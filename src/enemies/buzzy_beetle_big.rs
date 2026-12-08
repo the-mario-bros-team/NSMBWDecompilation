@@ -307,7 +307,9 @@ pub unsafe fn fn_80a13e60(this: usize) {
     call1(FN_80064BD0, (this + 0x544) as u32);
 
     let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(STR_80B35C78) as u32);
-    let mut model_slot = crate::platform::GuestLocal::new( [model]);
+    // observed: `0x80A13F10 stw r30,0xC(r1)` passes the `0x80239E30` node, not the
+    // `0x800DF180` archive word stored at `+0x540`.
+    let mut model_slot = crate::platform::GuestLocal::new( [body]);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call5(
         FN_801650D0,

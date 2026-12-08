@@ -922,10 +922,12 @@ pub unsafe fn fn_8072e520(this: usize) {
         };
 
         if !skip {
+            // observed 0x8072E680/0x8072E68C: `lwz 0(r30)` / `lwz 0(r29)` with
+            // `r30`/`r29` advanced by 4 each pass - the id table is indexed.
             let id = if quarter {
-                platform::read_u32(crate::platform::rel(0x807C_D5F8))
+                platform::read_u32(crate::platform::rel(0x807C_D5F8) + index * 4)
             } else {
-                platform::read_u32(crate::platform::rel(0x807C_D5E8))
+                platform::read_u32(crate::platform::rel(0x807C_D5E8) + index * 4)
             };
             let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call5!(

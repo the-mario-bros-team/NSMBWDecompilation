@@ -515,7 +515,9 @@ pub unsafe fn fn_80ad42e0(this: usize) {
     let y = read_f32(this + 0xB0);
     platform::write_u32(base + 8, platform::read_u32(this + 0xB4));
     platform::write_u8(base + 0x0C, platform::read_u8(this + 0x694));
-    platform::write_u32(base + 0x10, raised_state);
+    // observed 0x80AD4348: the record's `+0x10` word is the pad state at
+    // `+0x854` (re-read after `0x80022390`), not the `+0x858` gate word.
+    platform::write_u32(base + 0x10, platform::read_u32(this + 0x854));
     platform::write_u8(base + 0x14, 0);
 
     let mut reported_y = y;

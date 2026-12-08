@@ -168,7 +168,9 @@ pub unsafe fn fn_806b7b70(this: usize, value: f32) {
         platform::read_u32(0x8042_9D60),
         0x282,
         line.as_ptr() as usize,
-        (crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() as i8) as i32 as u32,
+        // observed 0x806B7C78..0x806B7C94: `lbz` then `extsh r6,r30`, so the
+        // byte reaches the callee zero-extended, not sign-extended as `i8`.
+        crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() as u32,
         0
     );
 }

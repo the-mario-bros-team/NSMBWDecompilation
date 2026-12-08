@@ -1098,8 +1098,7 @@ pub unsafe fn fn_80aad010(actor: usize) -> u32 {
 
     let mut x = read_f32(actor + 0xAC);
     let mut y = read_f32(actor + 0xB0)
-        + read_f32(crate::platform::rel(W125_F32_80B2F8E8) + mode as usize * 4)
-        + (read_f32(actor + 0xE04) - read_f32(crate::platform::rel(W125_F32_80B2F89C)));
+        + read_f32(crate::platform::rel(W125_F32_80B2F8E8) + mode as usize * 4);
     // observed 0x80AAD0F8: `lwz r5,0xe0c` / `stw r5,0xe1c` re-arms the delay
     // after the shot position has been computed.
     platform::write_u32(actor + 0xE1C, platform::read_u32(actor + 0xE0C));

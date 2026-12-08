@@ -406,7 +406,7 @@ pub unsafe fn fn_8002d0c0(this: usize) {
 /// Contact/damage body of the burst scene.
 ///
 /// `+0x6AC` is the one-shot latch: a non-zero value returns `1` immediately.
-/// Bit 16 of the `+0x04` flags word selects the sound arm `0x80097E50` (also
+/// Bit 15 of the `+0x04` flags word selects the sound arm `0x80097E50` (also
 /// returning `1`). Otherwise, with the contact's player object at
 /// `*(contact + 4)`:
 /// * the stack vector `{+0xAC + +0xD0, +0xB0 + +0xD4, +0xB4}` is built (and
@@ -452,7 +452,7 @@ pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
     if crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_6ac() != 0 {
         return 1;
     }
-    if (crate::game::layouts::FBase::at(this as usize).params() >> 16) & 1 != 0 {
+    if (crate::game::layouts::FBase::at(this as usize).params() >> 15) & 1 != 0 {
         // observed: `r3..r5` still hold `this`, the unused word and `contact`.
         platform::call3(FN_80097E50_D, p32(this), _unused, p32(contact));
         return 1;

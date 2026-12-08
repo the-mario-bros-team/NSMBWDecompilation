@@ -88,8 +88,8 @@ pub unsafe fn fn_806fd510(manager: usize) {
     abi_call5!(
         set_alpha,
         cursor as u32,
-        inner & 0xFF,
         outer & 0xFF,
+        inner & 0xFF,
         0,
         3
     );

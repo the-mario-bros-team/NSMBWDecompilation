@@ -1104,7 +1104,7 @@ pub unsafe fn fn_80a98950(actor: usize, contact: usize, event: usize) -> u32 {
 
     let vtable = platform::read_u32(attacker + 0x60) as usize;
     let name = call1(platform::read_u32(vtable + 0x6C) as usize, attacker as u32) as usize;
-    let class = platform::read_u8(name) as u32;
+    let class = platform::read_u8(name) as i8 as u32;
     let variant = call1(W118_FN_8009F5F0, attacker as u32);
 
     call6_f64x2(
