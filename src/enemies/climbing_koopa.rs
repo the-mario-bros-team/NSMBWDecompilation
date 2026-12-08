@@ -258,7 +258,7 @@ pub unsafe fn fn_80035820(this: usize) {
 /// `0x80166F40`/`0x80166F10` come from the neighbouring track setters
 /// already documented in `crate::engine::dsys`.
 pub unsafe fn fn_80035b10(this: usize) {
-    let rate = crate::game::layouts::DaEnNetNoko::at(this as usize).unk_5f0() as f32;
+    let rate = crate::game::layouts::DaEnNetNoko::at(this as usize).unk_5f0() as i32 as f32;
 
     platform::call3(FN_80166F40_F, p32(this + 0x5C4), 1, 0);
     call_f32_2u(

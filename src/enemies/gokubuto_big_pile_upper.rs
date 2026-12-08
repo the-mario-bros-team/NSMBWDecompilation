@@ -219,7 +219,7 @@ pub unsafe fn fn_80a6a9c0(actor: usize) -> u32 {
     if x < centre - margin {
         return 0;
     }
-    if margin + centre + read_f32(scene + 0x40) < x {
+    if centre + read_f32(scene + 0x40) + margin < x {
         return 0;
     }
     1

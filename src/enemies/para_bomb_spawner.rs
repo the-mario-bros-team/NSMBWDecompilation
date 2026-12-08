@@ -168,7 +168,7 @@ pub unsafe fn fn_8074b770(actor: usize) -> u32 {
             let y = platform::read_f32(player + 0xB0);
             if rect[0] <= x
                 && x < rect[0] + rect[2]
-                && rect[1] <= y
+                && y <= rect[1]
                 && rect[1] - rect[3] < y
             {
                 return 1;

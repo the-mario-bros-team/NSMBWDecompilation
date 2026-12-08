@@ -73,7 +73,7 @@ pub unsafe fn fn_806ee630() -> usize {
         platform::write_u8(actor + 0x6CD, 0);
         platform::write_u32(actor + 0x6D0, 0);
         platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_E8B8));
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_E8B8));
     }
     actor
 }

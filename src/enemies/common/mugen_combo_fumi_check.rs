@@ -41,7 +41,9 @@ use crate::game::stage::*;
 /// the sibling release bodies.
 pub unsafe fn fn_800b09e0(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
-        platform::call1(0x802B_9280, this as u32);
+        // observed 0x800B0A04: the body never writes `r4`, so the release
+        // helper is entered with `r4` = `release`.
+        platform::call2(0x802B_9280, this as u32, release as u32);
     }
     this
 }

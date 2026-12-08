@@ -112,11 +112,12 @@ pub unsafe fn fn_80a7d760(actor: usize) {
         }
 
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() <= read_f32(crate::platform::rel(DAT_80B2E1C4)) {
-            // inferred: the export prints this call with one argument; the
-            // adjacent rate resets pass 0x80B2E198, so it is forwarded here.
+            // observed 0x80A7D808: the call does not reload `f1`, so it still
+            // holds the `1.0` loaded at 0x80A7D7F4 (`lfs f1,0x44(r31)` =
+            // 0x80B2E1C4); only the reset below uses 0x80B2E198.
             call2_f64(
                 FN_801680E0,
-                read_f32(crate::platform::rel(DAT_80B2E198)) as f64,
+                read_f32(crate::platform::rel(DAT_80B2E1C4)) as f64,
                 (actor + 0x584) as u32,
             );
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2E198)));

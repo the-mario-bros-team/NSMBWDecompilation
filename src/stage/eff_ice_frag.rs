@@ -77,7 +77,7 @@ pub unsafe fn ice_piece_models_load(this: usize) {
             break;
         }
     }
-    platform::call1(J3D_FINALIZE, (this + 0x60) as u32);
+    platform::call1(FN_800690E0_A223, (this + 0x60) as u32);
 }
 
 // ---------------------------------------------------------------------------

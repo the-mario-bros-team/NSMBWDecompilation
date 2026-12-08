@@ -152,9 +152,9 @@ pub unsafe fn fn_806c91b0(actor: usize) {
     let scale = platform::read_u8(crate::platform::rel(0x807C_B18C) + variant as usize * 8) as f64;
 
     platform::write_f32(actor + 0x320, 96.0);
-    platform::write_f32(actor + 0x324, -96.0);
+    platform::write_f32(actor + 0x324, -56.0);
     platform::write_f32(actor + 0x318, 192.0);
-    platform::write_f32(actor + 0x31C, -192.0);
+    platform::write_f32(actor + 0x31C, 176.0);
     platform::write_f32(actor + 0xD0, (8.0 * scale) as f32);
     platform::write_f32(actor + 0xD4, -72.0);
     platform::write_f32(actor + 0xD8, 0.0);

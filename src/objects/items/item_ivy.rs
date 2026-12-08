@@ -649,12 +649,14 @@ pub unsafe fn fn_80a8b130(dy: f64, actor: usize) -> u32 {
     let x = f32::from_bits(probe[0]) as f64;
     let y = f32::from_bits(probe[1]) as f64;
     let blocked = call3_f64_f64(FN_80070BA0, x, y, 0);
+    // observed: `rlwinm r0,r3,0,24,31` at 0x80A8B1E8 keeps only the low byte of
+    // the 0x80070BF0 result before both tests.
     let surface = call3_f64_f64(
         FN_80070BF0,
         x,
         y,
         platform::read_u8(actor + 0x38F) as u32,
-    );
+    ) & 0xFF;
     if blocked != 0 {
         return 1;
     }
@@ -863,9 +865,9 @@ pub unsafe fn fn_80a8b8d0(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the guards are literal, but the export renders the two `bclr`
-/// forms as inverted `<=` tests; the bits are `bclr 4,0` (return on `f1 < f0`)
-/// and `bclr 4,1` (return on `f1 > f0`), and the callee's role is inferred from
-/// its disassembly.
+/// forms as inverted `<=` tests; the bits are `bclr 4,0` (return unless
+/// `f1 < f0`) and `bclr 4,1` (return unless `f1 > f0`), and the callee's role
+/// is inferred from its disassembly.
 pub unsafe fn fn_80a8b0c0(this: usize) {
     if platform::read_u32(this + 0x6E8) != 0 {
         return;
@@ -878,13 +880,13 @@ pub unsafe fn fn_80a8b0c0(this: usize) {
     // observed: `bclr 4,0` (0x80A8B0F0) and `bclr 4,1` (0x80A8B118) branch when
     // the CR bit is CLEAR, i.e. they return on `diff >= limit` / `diff <= limit`.
     let delta = if platform::read_u32(this + 0x6EC) == 3 {
-        if diff >= limit {
+        if !(diff < limit) {
             return;
         }
         // observed: `fneg f1,f1` at 0x80A8B0F4, before the tail branch.
         -diff
     } else {
-        if diff <= limit {
+        if !(diff > limit) {
             return;
         }
         diff

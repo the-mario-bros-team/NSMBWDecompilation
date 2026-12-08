@@ -47,29 +47,30 @@ pub unsafe fn fn_8071d500(this: usize) {
     let state = platform::read_i32(this + 0x1A59C);
     match state {
         0 => {
-            if platform::read_i32(this + 0x1A488) == 0 {
-                if skip {
-                    vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0000));
-                } else {
-                    if platform::read_u8(this + 0x1ACCC) == 0 {
-                        // observed: the easing helper takes the sub-state word
-                        // itself and a pointer to the integer bound 150.
-                        let bound = crate::platform::GuestLocal::<u32>::new( 150);
-                        let value = call_u32x3_f32(
-                            crate::platform::rel(0x8066_01B0),
-                            (this + 0x1A488) as u32,
-                            crate::platform::rel(0x8080_95C8),
-                            (bound.as_ptr() as *const u32) as u32,
-                        );
-                        let current = platform::read_f32(this + 0x1AC90);
-                        if current < value {
-                            platform::write_f32(this + 0x1AC90, value);
-                        }
+            // observed 0x8071D550: state 0 falls straight through to the
+            // `0x8082FFEC == 3` test; `+0x1A488` is only passed to the easing
+            // helper, never tested here.
+            if skip {
+                vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0000));
+            } else {
+                if platform::read_u8(this + 0x1ACCC) == 0 {
+                    // observed: the easing helper takes the sub-state word
+                    // itself and a pointer to the integer bound 150.
+                    let bound = crate::platform::GuestLocal::<u32>::new( 150);
+                    let value = call_u32x3_f32(
+                        crate::platform::rel(0x8066_01B0),
+                        (this + 0x1A488) as u32,
+                        crate::platform::rel(0x8080_95C8),
+                        (bound.as_ptr() as *const u32) as u32,
+                    );
+                    let current = platform::read_f32(this + 0x1AC90);
+                    if current < value {
+                        platform::write_f32(this + 0x1AC90, value);
                     }
-                    if platform::read_f32(this + 0x1AC90) >= 1.0 {
-                        platform::write_i32(this + 0x1A488, -1);
-                        platform::write_i32(this + 0x1A59C, 1);
-                    }
+                }
+                if platform::read_f32(this + 0x1AC90) >= 1.0 {
+                    platform::write_i32(this + 0x1A488, -1);
+                    platform::write_i32(this + 0x1A59C, 1);
                 }
             }
         }

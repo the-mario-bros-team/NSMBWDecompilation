@@ -340,12 +340,14 @@ pub unsafe fn fn_80698a20(this: usize) -> i32 {
 pub unsafe fn fn_80697d00(this: usize) -> u32 {
     let mut actor = abi_call2!(0x8016_2D50, 299, 0) as usize;
     while actor != 0 {
+        // observed 0x80697D2C..0x80697D44: all three position words are read
+        // and stored before the `+0x314` virtual call; only y is re-read and
+        // reduced by the returned radius afterwards.
+        let x = platform::read_f32(actor + 0xAC);
+        let y = platform::read_f32(actor + 0xB0);
+        let z = platform::read_f32(actor + 0xB4);
         let radius = actor_method0_f32(actor, 0x314);
-        let point = crate::platform::GuestLocal::new( [
-            platform::read_f32(actor + 0xAC),
-            platform::read_f32(actor + 0xB0) - radius,
-            platform::read_f32(actor + 0xB4),
-        ]);
+        let point = crate::platform::GuestLocal::new( [x, y - radius, z]);
         if abi_call3!(crate::platform::rel(0x8069_7DC0), this, point.as_ptr() as usize, actor + 0xE8) != 0 {
             return 1;
         }
