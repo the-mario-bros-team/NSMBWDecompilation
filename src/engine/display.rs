@@ -19580,8 +19580,10 @@ pub unsafe fn fn_800d9760() {
     let _ = platform::call3(W99_FN_800046B4, base, 0, 0x80);
 
     let header = w99_call0_u64(W99_FN_801B5F80);
-    write_word(base as usize, 0x00, header as u32);
-    write_word(base as usize, 0x04, (header >> 32) as u32);
+    // observed 0x800D9788/0x800D9790: `stw r3,0x30(r1)` then `stw r4,0x34(r1)`,
+    // so the high half of the `r3:r4` pair is stored first.
+    write_word(base as usize, 0x00, (header >> 32) as u32);
+    write_word(base as usize, 0x04, header as u32);
     let _ = platform::call1(W99_FN_801DD6E0, base + 0x08);
 
     let mut index = 0;
@@ -24502,11 +24504,11 @@ pub unsafe fn fn_80156930(
         slot += 1;
     }
 
-    let flags = read_word(region, 0x40);
+    let flags = read_half(region, 0x40) as u32;
     let mut result = 0u32;
-    if flags & 0x1000_0000 == 0 {
-        if flags & 0x2000_0000 == 0 {
-            if flags & 0x4000_0000 != 0 && inside == connected {
+    if flags & 0x1000 == 0 {
+        if flags & 0x2000 == 0 {
+            if flags & 0x4000 != 0 && inside == connected {
                 // observed: (int)(((int)(value ^ 1) >> 1) - ((value ^ 1) & value)) < 0
                 let value = platform::in_frame(0x8005_FD20, || crate::game::player::fn_8005fd20()) as u32;
                 let flipped = value ^ 1;
@@ -24595,11 +24597,15 @@ pub unsafe fn fn_80156ab0(
         slot += 1;
     }
 
-    let flags = read_word(region, 0x40);
+    // observed 0x80156B78: `lhz r3,0x40(r25)` loads the halfword itself and the
+    // three tests are `rlwinm ...,0,19,19` / `0,18,18` / `0,17,17`, i.e. bits
+    // `0x1000`/`0x2000`/`0x4000` of that halfword (big-endian: the high half of
+    // the word at `+0x40`, so the word's low bits 12..14).
+    let flags = read_half(region, 0x40) as u32;
     let mut result = 0u32;
-    if flags & 0x1000_0000 == 0 {
-        if flags & 0x2000_0000 == 0 {
-            if flags & 0x4000_0000 != 0 && inside == connected {
+    if flags & 0x1000 == 0 {
+        if flags & 0x2000 == 0 {
+            if flags & 0x4000 != 0 && inside == connected {
                 let value = platform::in_frame(0x8005_FD20, || crate::game::player::fn_8005fd20()) as u32;
                 let flipped = value ^ 1;
                 if ((flipped as i32) >> 1) - ((flipped & value) as i32) < 0 {

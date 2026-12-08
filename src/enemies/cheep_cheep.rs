@@ -325,13 +325,16 @@ pub unsafe fn fn_80ae8b80(actor: usize) {
         let value = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + read_f32(crate::platform::rel(0x80B3_10C0) + index * 4);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(value);
         let limit = read_f32(crate::platform::rel(0x80B3_10C8) + index * 4);
+        // observed: the turn-around stores `f1` (the stepped value) again, not
+        // the limit - `0x80AE8BE8`/`0x80AE8C0C` are `stfs f1,+0xEC` after the
+        // value was already committed at `0x80AE8BC8`; only the phase advances.
         if phase & 1 == 0 {
             if value <= limit {
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(limit);
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(value);
                 platform::write_u8(actor + 0xEAF, phase.wrapping_add(1));
             }
         } else if limit <= value {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(limit);
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(value);
             platform::write_u8(actor + 0xEAF, phase.wrapping_add(1));
         }
     }
@@ -1855,7 +1858,7 @@ pub unsafe fn fn_80ae7810(actor: usize, vector: usize, step: u32) -> u32 {
 /// query's two output slots are assigned as x and y by their compared fields.
 pub unsafe fn fn_80ae78a0(
     actor: usize,
-    _contact: u32,
+    contact: u32,
     half: usize,
     offsets: usize,
 ) -> u32 {
@@ -1865,7 +1868,9 @@ pub unsafe fn fn_80ae78a0(
     }
 
     let mut world = crate::platform::GuestLocal::new( [0f32; 3]);
-    call2(0x8006_CED0, world.as_mut_ptr() as u32, actor as u32);
+    // observed: `0x80AE78DC` calls `0x8006CED0` with the incoming `r4`
+    // (the contact pointer), not with the actor.
+    call2(0x8006_CED0, world.as_mut_ptr() as u32, contact);
 
     let x = read_f32(actor + 0xAC);
     let side = platform::read_u8(actor + 0x348) as usize;

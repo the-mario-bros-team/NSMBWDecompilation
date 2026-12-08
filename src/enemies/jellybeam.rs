@@ -1127,7 +1127,7 @@ pub unsafe fn fn_80a8e190(actor: usize) {
     if read_f32(actor + 0x618) < read_f32(crate::platform::rel(DAT_80B2E780)) {
         call3_f64(
             FN_80166F10,
-            read_f32(crate::platform::rel(DAT_80B2E768)) as f64,
+            read_f32(crate::platform::rel(DAT_80B2E780)) as f64,
             (actor + 0x5EC) as u32,
             0,
         );

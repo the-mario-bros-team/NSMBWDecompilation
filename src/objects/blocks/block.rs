@@ -951,8 +951,8 @@ pub unsafe fn fn_80a1c7a0(this: usize) -> u32 {
             }
         }
         // observed: 0x80A1CB70 takes the 16-bit sign-extended player slot.
-        if crate::platform::in_frame(crate::platform::rel(0x80A1_CB70u32), || fn_80a1cb70(this, player as i32)) == 0 {
-            let colour = call1(EN116_FN_80069530, player as u32);
+        if crate::platform::in_frame(crate::platform::rel(0x80A1_CB70u32), || fn_80a1cb70(this, player as i8 as i32)) == 0 {
+            let colour = call1(EN116_FN_80069530, player as i8 as i32 as u32);
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
             call4(

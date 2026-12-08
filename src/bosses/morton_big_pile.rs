@@ -373,7 +373,7 @@ pub unsafe fn fn_80a181c0() -> u32 {
 /// The parameter object at `+0x524` is constructed by `0x800690C0`, the model
 /// manager is opened by `0x800DF180` and the model/clip lookups are
 /// `0x80239E30`/`0x8023A200`/`0x8023A270`. The spawn flag word at `+0x04`
-/// (bit 25) selects one of the two blend rates (`0x80B2B494`/`0x80B2B498`)
+/// (bit 24) selects one of the two blend rates (`0x80B2B494`/`0x80B2B498`)
 /// for the `+0x5B8` holder.
 ///
 /// # Original
@@ -466,8 +466,8 @@ pub unsafe fn fn_80a18280(this: usize) {
         1,
     );
 
-    // observed: spawn flag bit 25 selects the alternate blend rate.
-    let alternate = (platform::read_u32(this + 4) >> 0x19) & 1 == 1;
+    // observed: spawn flag bit 24 selects the alternate blend rate.
+    let alternate = (platform::read_u32(this + 4) >> 0x18) & 1 == 1;
     let rate = if alternate {
         crate::platform::rel(EN85_FLOAT_80B2B494)
     } else {
@@ -608,8 +608,8 @@ pub unsafe fn fn_80a18560(this: usize) {
 
 /// Advances the pitch angle from the actor's height above the ground line.
 ///
-/// The difference `(+0xB0 - +0xBC)` is scaled by `0x80B2B4A0`, truncated to
-/// `i16` and clamped to `0xA00` before it is added to `+0x102`.
+/// The difference `(+0xB0 - +0xBC)` is scaled by `0x80B2B4A0`, sign-extended to
+/// `i16` only for the clamp test, clamped to `0xA00` and added to `+0x102`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a18650` at `0x80A18650` (76 bytes)
@@ -630,9 +630,10 @@ pub unsafe fn fn_80a18560(this: usize) {
 /// is only known to be a pitch-per-height scale from its use.
 pub unsafe fn fn_80a18650(this: usize) {
     let scaled = (read_f32(this + 0xB0) - read_f32(this + 0xBC)) * read_f32(crate::platform::rel(EN85_FLOAT_80B2B4A0));
-    // observed: the export truncates through `i32` into `i16`.
-    let mut step = scaled as i32 as i16;
-    if 0x0A00i16 < step {
+    // observed: the export sign-extends the word only for the clamp test
+    // (`extsh`); the `add` into `+0x102` uses the full `fctiwz` result.
+    let mut step = scaled as i32;
+    if 0x0A00i16 < step as i16 {
         step = 0x0A00;
     }
     let pitch = platform::read_u16(this + 0x102);

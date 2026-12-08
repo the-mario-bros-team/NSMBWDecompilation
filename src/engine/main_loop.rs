@@ -7508,7 +7508,7 @@ pub unsafe fn fn_802ea1bc(request: u32, reg: u32, out: usize, status_out: usize)
         platform::write_u32(status_out, 0);
         let mut reply = crate::platform::GuestLocal::new( [0_u32; 2]);
         rc = platform::in_frame(0x802E_A094, || fn_802ea094(*channel as usize, reply.as_mut_ptr() as usize));
-        let mut reply_buf: usize = 0;
+        let mut reply_buf: usize = reg as usize;
         if rc == 0 {
             reply_buf = fn_802ea940(reply[0]);
         }
@@ -8364,9 +8364,12 @@ pub unsafe fn fn_802e51dc(x: f64) -> f64 {
                         + read_f64(sda2(-0x3848)) * scaled;
                 }
             } else {
+                // observed 0x802E52FC..0x802E5310: `fmul f1,f0,f0` forms
+                // local*local first, then `fmul f5,f2,f1` multiplies the
+                // difference by that square - round it that way, not
+                // ((A*local)*local).
                 result = (read_f64(sda2(-0x3840)) - read_f64(sda2(-0x3838)) * local)
-                    * local
-                    * local;
+                    * (local * local);
                 if power == 0 {
                     result = local - result;
                 } else {
@@ -8628,7 +8631,9 @@ pub unsafe fn fn_802e7c14(x: f64) -> f64 {
         let mut octant;
         let mut reduced = x;
         if abs < 0x3FDC_0000 {
-            if abs < 0x3E20_0000 && read_f64(sda2(-0x3558)) < read_f64(sda2(-0x3550)) + x {
+            // observed 0x802E7CB8..0x802E7CCC: `fadd f2,f2,f1` (huge + x) then
+            // `fcmpo f2,f0` against one; return x when huge+x > one.
+            if abs < 0x3E20_0000 && read_f64(sda2(-0x3550)) < read_f64(sda2(-0x3558)) + x {
                 return x;
             }
             octant = -1;
@@ -8782,6 +8787,10 @@ pub unsafe fn fn_802e8620(x: f64) -> f64 {
     }
 
     let mut remainder = significand.wrapping_mul(2) as i32 - ((lo as i32) >> 31);
+    // observed 0x802E8708: the second, unconditional doubling also doubles the
+    // low word (`add r0,r0,r0` right after `add r6,r5,r4`), which the first
+    // square-root recurrence below consumes one bit at a time.
+    lo = lo.wrapping_mul(2);
     let mut quotient_hi = 0_u32;
     let mut root_hi = 0_i32;
     let mut quotient_lo = 0_u32;
@@ -8805,7 +8814,10 @@ pub unsafe fn fn_802e8620(x: f64) -> f64 {
     }
 
     let mut bit = 0x8000_0000_u32;
-    let mut fraction = lo.wrapping_mul(2);
+    // observed 0x802E8758..0x802E875C: the second phase reads the low word left
+    // by the first phase's tail `add r0,r0,r0` (0x802E8748); there is no extra
+    // doubling here.
+    let mut fraction = lo;
     while bit != 0 {
         let trial = quotient_hi.wrapping_add(bit);
         let mut next_root = root_hi;

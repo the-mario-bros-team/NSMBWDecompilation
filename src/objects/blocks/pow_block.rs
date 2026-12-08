@@ -370,7 +370,7 @@ pub unsafe fn fn_80725270(actor: usize) {
                 0x8009_29F0,
                 platform::read_u32(0x8042_9EE8),
                 centre.as_mut_ptr() as u32,
-                ((variation < 3) as u32) | (player << 16),
+                (((variation as i32) < 3) as u32) | (player << 16),
                 0xFFFF_FFFF,
                 extra.as_mut_ptr() as u32
             );
@@ -1314,11 +1314,11 @@ pub unsafe fn fn_807245f0(owner: usize, event: usize) {
     let first_query = platform::read_u32(first_vtable + 0x14) as usize;
 
     let mut matched = true;
-    if abi_call2!(first_query, first as u32, crate::platform::rel(0x8083_0518u32)) != 0 {
+    if abi_call2!(first_query, first as u32, crate::platform::rel(0x8083_0518u32)) == 0 {
         let second = abi_call1!(getter, iface) as usize;
         let second_vtable = platform::read_u32(second) as usize;
         let second_query = platform::read_u32(second_vtable + 0x14) as usize;
-        if abi_call2!(second_query, second as u32, crate::platform::rel(0x8083_0558u32)) != 0 {
+        if abi_call2!(second_query, second as u32, crate::platform::rel(0x8083_0558u32)) == 0 {
             matched = false;
         }
     }
@@ -1363,11 +1363,11 @@ pub unsafe fn fn_807246d0(owner: usize, event: usize) {
     let first_query = platform::read_u32(first_vtable + 0x14) as usize;
 
     let mut matched = true;
-    if abi_call2!(first_query, first as u32, crate::platform::rel(0x8083_0518u32)) != 0 {
+    if abi_call2!(first_query, first as u32, crate::platform::rel(0x8083_0518u32)) == 0 {
         let second = abi_call1!(getter, iface) as usize;
         let second_vtable = platform::read_u32(second) as usize;
         let second_query = platform::read_u32(second_vtable + 0x14) as usize;
-        if abi_call2!(second_query, second as u32, crate::platform::rel(0x8083_0558u32)) != 0 {
+        if abi_call2!(second_query, second as u32, crate::platform::rel(0x8083_0558u32)) == 0 {
             matched = false;
         }
     }

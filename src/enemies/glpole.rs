@@ -566,7 +566,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
         if slot == 0 {
             platform::write_u8(actor + slot * 0x10 + 0xA45, 1);
         } else {
-            fn_80a67d50(actor);
+            platform::in_frame(crate::platform::rel(0x80A6_7D50u32), || fn_80a67d50(actor));
         }
         x -= read_f32(crate::platform::rel(W124_F32_80B2D628));
         let y = read_f32(actor + 0xA80) + read_f32(crate::platform::rel(W124_TBL_80B2D618) + slot * 4);

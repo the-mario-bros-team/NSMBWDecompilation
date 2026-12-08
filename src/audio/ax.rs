@@ -13262,7 +13262,7 @@ pub unsafe fn fn_801a08f0() {
     let callback = read_u32(SDA_DSP_CALLBACK_A) as usize;
     if callback == 0 {
         if read_u8(SDA_DSP_DIRTY_A + fill_bank) != 0 {
-            let block = (JAS_DSP_BLOCK_A + fill_bank * 0x180) as u32;
+            let block = (JAS_DSP_BLOCK_A + fill_bank * 0x600) as u32;
             platform::call3(FN_800046B4, block, 0, 0x600);
             platform::call2(FN_801AC470, block, 0x600);
             write_u8(SDA_DSP_DIRTY_A + fill_bank, 0);
@@ -13302,7 +13302,7 @@ pub unsafe fn fn_801a08f0() {
     let callback = read_u32(SDA_DSP_CALLBACK_B) as usize;
     if callback == 0 {
         if read_u8(SDA_DSP_DIRTY_B + fill_bank) != 0 {
-            let block = (JAS_DSP_BLOCK_B + fill_bank * 0x180) as u32;
+            let block = (JAS_DSP_BLOCK_B + fill_bank * 0x600) as u32;
             platform::call3(FN_800046B4, block, 0, 0x600);
             platform::call2(FN_801AC470, block, 0x600);
             write_u8(SDA_DSP_DIRTY_B + fill_bank, 0);
@@ -16861,10 +16861,11 @@ pub unsafe fn fn_80195190(key: u32, object: u32, id: u32, value: u32) -> u32 {
 /// medium - the flag store is literal; the export lists no operands for
 /// `0x80195820`, so only the manager receiver is restored and the other three
 /// argument words stay `// unknown:`.
-pub unsafe fn fn_80195490(manager: u32, first: u32, second: u32) {
+pub unsafe fn fn_80195490(manager: u32, first: u32, second: u32) -> u32 {
     write_u8(manager as usize + 0x8F4, 1);
-    // observed: a tail call (`b`) with `r4`/`r5` passed through and `li r6,0`.
-    platform::call4(FN_80195820, manager, first, second, 0);
+    // observed: a tail call (`b`) with `r4`/`r5` passed through and `li r6,0`;
+    // its `r3` is what the caller at 0x8019E40C keeps.
+    platform::call4(FN_80195820, manager, first, second, 0)
 }
 
 /// Releases the stage handle at `+0x900` and clears the stage block.
@@ -18465,16 +18466,16 @@ pub unsafe fn fn_801aa550() {
     let packed = read_u32(RTC_COUNTER_B);
     report4(
         STR_FIRMWARE,
-        (date >> 16) & 0xFF,
         (date >> 8) & 0xFF,
+        (date >> 16) & 0xFF,
         date & 0xFF,
     );
     // observed: the packed BCD word is decoded nibble by nibble; the third
     // field adds the 2000 epoch.
     report4(
         STR_FIRMWARE_DATE,
-        (((packed >> 16) & 0xF).wrapping_add(((packed >> 20) & 0xF).wrapping_mul(10))) & 0xFF,
-        (((packed >> 8) & 0xF).wrapping_add(((packed >> 12) & 0xF).wrapping_mul(10))) & 0xFF,
+        (((packed >> 12) & 0xF).wrapping_add(((packed >> 8) & 0xF).wrapping_mul(10))) & 0xFF,
+        (((packed >> 20) & 0xF).wrapping_add(((packed >> 16) & 0xF).wrapping_mul(10))) & 0xFF,
         (packed & 0xF)
             .wrapping_add(((packed >> 4) & 0xF).wrapping_mul(10))
             .wrapping_add(2000),
@@ -20749,8 +20750,10 @@ pub unsafe fn fn_8019e2e0(param_1: u32) -> u32 {
         2 => {
             started = fn_80195960(manager as u32);
             if started == 0 {
-                // observed: `lwz r4,0x14(r31)` / `lwz r5,0x18(r31)`.
-                fn_80195490(manager as u32, read_u32(p + 0x14), read_u32(p + 0x18));
+                // observed: `lwz r4,0x14(r31)` / `lwz r5,0x18(r31)`; the
+                // return value is moved to r30 at 0x8019E40C, so the fallback
+                // call's result is the one the body returns.
+                started = fn_80195490(manager as u32, read_u32(p + 0x14), read_u32(p + 0x18));
             }
             write_u32(p + 0x58, read_u32(p + 0x14));
             write_u32(p + 0x38, read_u32(p + 0x14));
@@ -21434,11 +21437,11 @@ pub unsafe fn fn_801a3880(planes: u32, state: u32) {
                 write_u32(s + 0xD4 + channel * 4, next as u32);
             }
 
-            // observed: the exported sum order is tap2, tap0, tap1.
-            acc[channel] = (out_previous - out_value * feedback) * mix * direct_gain
-                + gain_2 * tap_2
-                + gain_0 * tap_0
-                + gain_1 * tap_1;
+            // observed: the exported sum order is tap2, tap0, tap1, then the
+            // out term, and `mix * direct_gain` is pre-multiplied once
+            // (0x801A392C) before the single multiply at 0x801A3B50.
+            acc[channel] = gain_2 * tap_2 + (gain_0 * tap_0 + gain_1 * tap_1)
+                + (out_previous - out_value * feedback) * (mix * direct_gain);
         }
 
         let mono = acc[0] + (acc[1] + acc[2]) * cross;
@@ -21647,16 +21650,14 @@ pub unsafe fn fn_801a48f0(planes: u32, state: u32) {
                 write_u32(s + 0xF4 + channel * 4, next as u32);
             }
 
-            acc[channel] = (out_previous - out_value * feedback) * mix * direct_gain
-                + gain_2 * tap_2
-                + gain_0 * tap_0
-                + gain_1 * tap_1;
+            acc[channel] = gain_2 * tap_2 + (gain_0 * tap_0 + gain_1 * tap_1)
+                + (out_previous - out_value * feedback) * (mix * direct_gain);
         }
 
-        let mono = acc[0] + (acc[3] + acc[1] + acc[2]) * cross;
-        let mid = acc[1] + (acc[3] + acc[0] + acc[2]) * cross;
-        let lower = acc[2] + (acc[3] + acc[0] + acc[1]) * cross;
-        let fourth = acc[3] + (acc[2] + acc[0] + acc[1]) * cross;
+        let mono = acc[0] + (acc[3] + (acc[1] + acc[2])) * cross;
+        let mid = acc[1] + (acc[3] + (acc[0] + acc[2])) * cross;
+        let lower = acc[2] + (acc[3] + (acc[0] + acc[1])) * cross;
+        let fourth = acc[3] + (acc[2] + (acc[0] + acc[1])) * cross;
 
         let out_0 = input[0];
         let out_1 = input[1];
@@ -24134,7 +24135,10 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
     let mut low_end = base;
     let mut high_end = current_id;
 
-    if status[3] < limit {
+    // observed 0x8019EB40 `bc 4,1` (bgt): the loop block is the `limit <=
+    // status[3]` arm; 0x8019EB98 `bc 4,1` again skips the wrap arm unless
+    // `limit <= status[3] - step` (reachable through the subtraction wrap).
+    if limit <= status[3] {
         loop {
             limit = low_end;
             if status[2] <= limit {
@@ -24154,7 +24158,7 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
                 status[2].wrapping_sub(delta) & if delta < status[2] { 0xFFFF_FFFF } else { 0 },
             );
         }
-    } else if status[3].wrapping_sub(step) < limit && (sign as i32) < 0 {
+    } else if limit <= status[3].wrapping_sub(step) && (sign as i32) < 0 {
         high_end = status[3].wrapping_add(current_id.wrapping_sub(status[2]));
     }
 
@@ -24240,10 +24244,10 @@ pub unsafe fn fn_8019edb0(
 
     if state > 7 && state < 0x11 {
         if state < 0xE {
-            if (read_f32(SDA2_CLAMP_FALLBACK_5198) as f64) < pan {
+            if pan <= (read_f32(SDA2_CLAMP_FALLBACK_5198) as f64) {
                 attenuated = (((read_f32(SDA2_PAN_ATTEN_519C) as f64) * attenuated) as f32) as f64;
             }
-        } else if (read_f32(SDA2_CLAMP_FALLBACK_5198) as f64) < pan {
+        } else if pan <= (read_f32(SDA2_CLAMP_FALLBACK_5198) as f64) {
             attenuated = (((read_f32(SDA2_PAN_ATTEN_5194) as f64) * attenuated) as f32) as f64;
         }
     }
@@ -24252,7 +24256,7 @@ pub unsafe fn fn_8019edb0(
     let high = read_f32(SDA2_CLAMP_HIGH_518C) as f64;
     if floor <= level || high <= attenuated {
         let mut value = if level < attenuated { attenuated } else { level };
-        if high <= value {
+        if value < high {
             value = if state < 0x11 {
                 fn_8019f010(
                     value,
@@ -24281,9 +24285,9 @@ pub unsafe fn fn_8019edb0(
         }
 
         let clamp_high = read_f32(SDA2_CLAMP_HIGH_518C) as f64;
-        let out = if value <= clamp_high {
+        let out = if value > clamp_high {
             let low = read_f32(SDA2_CLAMP_FALLBACK_5198) as f64;
-            if value < low { low } else { value }
+            if value < low { value } else { low }
         } else {
             clamp_high
         };
@@ -25022,6 +25026,14 @@ pub unsafe fn fn_801acad0(context: usize) {
     core::arch::asm!(
         "lfd 0, 0x190({ctx})",
         "mtfsf 255, 0",
+        ctx = in(reg) context,
+        options(nostack),
+    );
+    // observed 0x801ACAE4..0x801ACAEC: `mfspr r5,hid2` plus
+    // `rlwinm r5,r5,3,31,31` skip the whole paired-single block when
+    // HID2[PS] is clear.
+    if (crate::runtime::os::get_hid2() >> 29) & 1 != 0 {
+        core::arch::asm!(
         "psq_l 0, 0x1c8({ctx}), 0, 0",
         "psq_l 1, 0x1d0({ctx}), 0, 0",
         "psq_l 2, 0x1d8({ctx}), 0, 0",
@@ -25054,6 +25066,11 @@ pub unsafe fn fn_801acad0(context: usize) {
         "psq_l 29, 0x2b0({ctx}), 0, 0",
         "psq_l 30, 0x2b8({ctx}), 0, 0",
         "psq_l 31, 0x2c0({ctx}), 0, 0",
+        ctx = in(reg) context,
+        options(nostack),
+        );
+    }
+    core::arch::asm!(
         "lfd 0, 0x90({ctx})",
         "lfd 1, 0x98({ctx})",
         "lfd 2, 0xa0({ctx})",
@@ -25173,6 +25190,13 @@ pub unsafe fn fn_801acc00(context: usize) {
         "mffs 0",
         "stfd 0, 0x190({ctx})",
         "lfd 0, 0x90({ctx})",
+        ctx = in(reg) context,
+        options(nostack),
+    );
+    // observed (`mfspr rX,hid2` + `rlwinm rX,rX,3,31,31` at 0x801ACC98 and
+    // 0x801AD44C): the paired-single block is skipped when HID2[PS] is clear.
+    if (crate::runtime::os::get_hid2() >> 29) & 1 != 0 {
+        core::arch::asm!(
         "psq_st 0, 0x1c8({ctx}), 0, 0",
         "psq_st 1, 0x1d0({ctx}), 0, 0",
         "psq_st 2, 0x1d8({ctx}), 0, 0",
@@ -25207,7 +25231,8 @@ pub unsafe fn fn_801acc00(context: usize) {
         "psq_st 31, 0x2c0({ctx}), 0, 0",
         ctx = in(reg) context,
         options(nostack),
-    );
+        );
+    }
 }
 
 /// Host entry for the PowerPC-only routine.
@@ -25296,6 +25321,13 @@ pub unsafe fn fn_801ad3b0(context: usize) {
         "mffs 0",
         "stfd 0, 0x190({ctx})",
         "lfd 0, 0x90({ctx})",
+        ctx = in(reg) context,
+        options(nostack),
+    );
+    // observed (`mfspr rX,hid2` + `rlwinm rX,rX,3,31,31` at 0x801ACC98 and
+    // 0x801AD44C): the paired-single block is skipped when HID2[PS] is clear.
+    if (crate::runtime::os::get_hid2() >> 29) & 1 != 0 {
+        core::arch::asm!(
         "psq_st 0, 0x1c8({ctx}), 0, 0",
         "psq_st 1, 0x1d0({ctx}), 0, 0",
         "psq_st 2, 0x1d8({ctx}), 0, 0",
@@ -25330,7 +25362,8 @@ pub unsafe fn fn_801ad3b0(context: usize) {
         "psq_st 31, 0x2c0({ctx}), 0, 0",
         ctx = in(reg) context,
         options(nostack),
-    );
+        );
+    }
 }
 
 /// Host entry for the PowerPC-only routine.
@@ -25717,11 +25750,17 @@ pub unsafe fn fn_801ae840(
         } else if call0_u32(FN_801D6290) != 0 {
             skip = true;
         } else {
-            platform::call3(
+            // observed 0x801AE9B8/0x801AE9BC: r7/r8 come from the two words of
+            // the 0x801D66E0 boot-info block; the image leaves r6 as whatever
+            // the preceding call left (nothing sets it), so the model passes 0.
+            platform::call6(
                 FN_802E16E8,
                 read_u32(record + 0x18).wrapping_add(read_u32(param_7 as usize + 4)),
                 0x11,
                 OS_EXEC_BANNER_BUF as u32,
+                0,
+                read_u32(boot_info.as_ptr() as usize),
+                read_u32(boot_info.as_ptr() as usize + 4),
             );
         }
     }

@@ -497,14 +497,16 @@ pub unsafe fn fn_806a3960(this: usize, other: usize) {
 ///
 /// # Side effects
 /// Reads the runtime basis block `0x80424594..0x804245B4`, asks `0x800A42B0`
-/// for a 4x4 matrix, normalises the fourth column with `0x80170980`, offsets it
-/// by half of the `0x80424594` vector, normalises again, writes nine words at
+/// for a matrix in the `0x3C`-byte slot at `r1+0x50`, normalises its second
+/// column (words 1, 5 and 9) with `0x80170980`, offsets it by half of the
+/// `0x80424594` vector, normalises again, writes nine words at
 /// `+0xE5C..+0xE84` and hands the block to the mounted actor's `+0x3B8`
 /// virtual.
 ///
 /// # Safety
-/// `this` must be live with a mounted actor; `0x800A42B0` must fill the whole
-/// 16-word buffer.
+/// `this` must be live with a mounted actor; `0x800A42B0` must fill at least
+/// the ten words it is read back for (the frame leaves `0x3C` bytes at
+/// `r1+0x50`).
 ///
 /// # Confidence
 /// medium - every load, product and store is literal; the `0x80424594` block
@@ -517,14 +519,15 @@ pub unsafe fn fn_806a3a50(this: usize) {
         platform::read_f32(0x8042_45B4),
     ];
 
-    // 64-byte matrix (`auStack_40`); the three used lanes sit at word 7, 11
-    // and 15 of the buffer.
+    // 64-byte matrix (`auStack_40`); the three used lanes sit at word 1, 5
+    // and 9 of the buffer (`lfs` at `r1+0x54`, `r1+0x64`, `r1+0x74` off the
+    // `r1+0x50` buffer at `0x806A3A90..0x806A3A9C`).
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 16]);
     abi_call2!(0x800A_42B0, matrix.as_mut_ptr() as u32, this);
     let mut axis = crate::platform::GuestLocal::new( [
-        f32::from_bits(matrix[7]),
-        f32::from_bits(matrix[11]),
-        f32::from_bits(matrix[15]),
+        f32::from_bits(matrix[1]),
+        f32::from_bits(matrix[5]),
+        f32::from_bits(matrix[9]),
     ]);
 
     // unknown: 0x80170980 normalises a three-float vector in place.

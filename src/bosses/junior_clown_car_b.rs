@@ -1727,9 +1727,11 @@ pub unsafe fn fn_80699fe0(this: usize) -> u32 {
     }
     let roll = platform::call1(0x800B_2EE0, 100);
     if roll < limit && abi_call2!(crate::platform::rel(0x8069_9940), this, state) != 0 {
-        if platform::read_f32(crate::platform::rel(0x807C_A08C))
-            <= crate::game::layouts::DBaseActor::at(this as usize).pos().y() - platform::read_f32(state as usize + 0xB0)
-        {
+        // observed 0x8069A100/0x8069A104: `bc 4,0` sends LT==0 (and unordered)
+        // to the 0 arm, so the test is `!(rise < 0.0)`, not `0.0 <= rise`.
+        let rise = crate::game::layouts::DBaseActor::at(this as usize).pos().y()
+            - platform::read_f32(state as usize + 0xB0);
+        if !(rise < platform::read_f32(crate::platform::rel(0x807C_A08C))) {
             return 0;
         }
         return 2;
@@ -2226,7 +2228,9 @@ pub unsafe fn fn_80699940(this: usize, other: usize) -> u32 {
 
     let upper = call_f32_f32(0x802B_E4A0, platform::in_frame(crate::platform::rel(0x8069_A300u32), || fn_8069a300(this)));
     let lower = call_f32_f32(0x802B_E4A0, -platform::in_frame(crate::platform::rel(0x8069_A300u32), || fn_8069a300(this)));
-    if dy <= lower || upper <= dy {
+    // observed 0x806999F4/0x80699A00: both `bc 4,0` branch on LT==0, so the band is
+    // the strict `lower < dy && dy < upper` and unordered lands in the 0 arm.
+    if !(lower < dy) || !(dy < upper) {
         0
     } else {
         1

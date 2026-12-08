@@ -278,7 +278,7 @@ pub unsafe fn fn_800774a0(this: usize, index: u32) -> u32 {
         cell as u32,
         index,
     );
-    if (index & 0x3ff) > 0x100 && (flags & 0x400) != 0 && (index >> 4) & 0x3f != 0 {
+    if (index & 0x3ff) > 0x100 && (flags & 0x400) != 0 && (index >> 10) & 0x3f != 0 {
         flags &= !0x400;
     }
     flags
@@ -1027,8 +1027,8 @@ pub unsafe fn fn_80078780(param_1: u32) -> u16 {
         stage = 0;
     }
     let first = platform::call2(W83_CALL_8008E4D0, stage as u32, param_1);
-    let second = platform::call2(W83_CALL_8008E500, stage as u32, first);
-    let record = platform::call2(W83_CALL_8008E310, stage as u32, second) as usize;
+    let second = platform::call2(W83_CALL_8008E500, stage as u32, first & 0xff);
+    let record = platform::call2(W83_CALL_8008E310, stage as u32, second & 0xff) as usize;
     read_u16(record + 0x12)
 }
 
@@ -1496,8 +1496,9 @@ pub unsafe fn fn_80077520(
 /// exact rounding is not visible in the export.
 pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) {
     // observed: `CONCAT44(0x43300000, index) - 2^52` at `0x8042BD20` is the
-    // unsigned-int-to-double bias, i.e. just `index as f64`.
-    let widened = call1_f64(W91_WRAP_HELPER, index as f64);
+    // unsigned-int-to-double bias, and `fsubs f1,f0,f1` at `0x80077688` then
+    // rounds it to a single before the wrap helper sees it.
+    let widened = call1_f64(W91_WRAP_HELPER, (index as f32) as f64);
     let cell_index = (widened as i32 as u32) & 0xffff;
     let cell = crate::platform::in_frame(0x8007_7520, || fn_80077520(this as u32, cell_index, param_3, param_4, 0, 0));
     let tile = read_u16(cell);
@@ -2585,10 +2586,10 @@ pub unsafe fn fn_8007bef0(this: usize) {
     crate::game::layouts::DBg::at(this as usize).set_unk_90025(0);
     let frame = call0_ret(0x8005_FD20);
     // observed 0x8007C0D4..0x8007C0E0: `addi r0,r3,-1` / `cntlzw` /
-    // `rlwinm. 27,5,31` / `bne` - the store runs when the masked count is 0,
-    // i.e. for `frame == 1` (or `frame - 1 >= 0x80000000`).
+    // `rlwinm. 27,5,31` leaves `1` only for `frame == 1` (cntlzw(0) == 32) and
+    // the `bne` skips the store for it, so the store runs for `frame != 1`.
     let age = frame.wrapping_sub(1);
-    if age.leading_zeros() == 0 || age == 0 {
+    if age != 0 {
         crate::game::layouts::DBg::at(this as usize).set_unk_900a4(f32::from_bits(crate::game::layouts::DBg::at(this as usize).unk_8fe8c().to_bits()));
     }
     let one = read_u32(W91_F_ONE_ALT);
@@ -3427,11 +3428,13 @@ pub unsafe fn fn_80077860(this: usize, token: u32, param_3: u32, param_4: u32, k
 pub unsafe fn fn_80077b40(this: usize) {
     platform::call2(W101_SUB_RESET, (this + 0x90a50) as u32, read_u32(W101_DAT_80377C50));
     let top = crate::game::layouts::DBg::at(this as usize).unk_8fe6c();
+    // observed: `fctiwz` feeds both span words, so the conversion is signed
+    // before the `rlwinm` rounding below.
     let mut span_x =
-        (crate::game::layouts::DBg::at(this as usize).unk_8fe68() - crate::game::layouts::DBg::at(this as usize).unk_8fe64()) as u32;
+        (crate::game::layouts::DBg::at(this as usize).unk_8fe68() - crate::game::layouts::DBg::at(this as usize).unk_8fe64()) as i32 as u32;
     // `fctiwz` + `lwz`: a signed 32-bit conversion.
     let origin_x = (crate::game::layouts::DBg::at(this as usize).unk_8fe64() * read_f32(W101_F_7358)) as i32 as u32;
-    let mut span_z = (top - crate::game::layouts::DBg::at(this as usize).unk_8fe70()) as u32;
+    let mut span_z = (top - crate::game::layouts::DBg::at(this as usize).unk_8fe70()) as i32 as u32;
     if span_x & 0xf == 0 {
         span_x = (span_x >> 4) & 0xfff;
     } else {
@@ -4899,6 +4902,10 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
             if ((back - cache_x) as f32 as f64) < z {
                 final_z = (back - cache_x) as f32 as f64;
             }
+        } else {
+            // observed 0x8007B438..0x8007B43C: `bc 4,0` skips the `fmr f23,f20`
+            // when `z >= front`, so `z < front` clamps the result up to `front`.
+            final_z = front;
         }
     }
     if !held && read_u32(G_GAME_MODE) != 1 {

@@ -7572,6 +7572,12 @@ const S_BTM_WRITE_STORED_KEY: u32 = 0x8034_885C;
 /// `"BTM: BTM_DeleteStoredLinkKey: de ..."` trace string.
 const S_BTM_DELETE_STORED_KEY: u32 = 0x8034_8888;
 
+/// `r13 - 0x5D4C` -> `0x80429934`: stored-key trace selector for one address.
+const S_BTM_STORED_KEY_ONE: u32 = 0x8042_9934;
+
+/// `r13 - 0x5D54` -> `0x8042992C`: stored-key trace selector for all devices.
+const S_BTM_STORED_KEY_ALL: u32 = 0x8042_992C;
+
 /// Reads a little-endian `u16` from two bytes.
 ///
 /// The stored-link-key replies hold their 16-bit counts in HCI (little-endian)
@@ -8839,8 +8845,8 @@ pub unsafe fn fn_80203a04(timeout: i32) -> u32 {
 /// `bd_addr` must be readable for six bytes when non-zero.
 ///
 /// # Confidence
-/// medium - the guard, the read-all flag and the call are literal; one log
-/// argument is a small-data pointer that is not recoverable.
+/// medium - the guard, the read-all flag and the call are literal; the log
+/// selector comes from the `r13` small-data area.
 pub unsafe fn fn_80203aa4(bd_addr: usize, callback: u32) -> u32 {
     if platform::read_u32(BTM_STORED_KEY_CB) != 0 {
         return 2;
@@ -8855,10 +8861,14 @@ pub unsafe fn fn_80203aa4(bd_addr: usize, callback: u32) -> u32 {
     };
 
     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
-        // unknown: the two trace strings sit at `r13 - 0x5D4C` / `r13 - 0x5D54`
-        // in the small-data area; the SDA base is not recovered, so the
-        // selector is passed as 0.
-        platform::call3(LOG_2, 0xD0003, S_BTM_READ_STORED_KEY, 0);
+        // the third log argument is `r13 - 0x5D4C` for one address and
+        // `r13 - 0x5D54` for the read-all request.
+        let selector = if read_all {
+            S_BTM_STORED_KEY_ALL
+        } else {
+            S_BTM_STORED_KEY_ONE
+        };
+        platform::call3(LOG_2, 0xD0003, S_BTM_READ_STORED_KEY, selector);
     }
 
     let packet = platform::call1(HEAP_ALLOC, HCI_ALLOC_CLASS);
@@ -8967,9 +8977,13 @@ pub unsafe fn fn_80203c4c(bd_addr: usize, callback: u32) -> u32 {
     };
 
     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
-        // unknown: `r13 - 0x5D4C` / `r13 - 0x5D54` trace strings; see
-        // fn_80203aa4.
-        platform::call3(LOG_2, 0xD0003, S_BTM_DELETE_STORED_KEY, 0);
+        // same two `r13` trace selectors as [`fn_80203aa4`].
+        let selector = if delete_all {
+            S_BTM_STORED_KEY_ALL
+        } else {
+            S_BTM_STORED_KEY_ONE
+        };
+        platform::call3(LOG_2, 0xD0003, S_BTM_DELETE_STORED_KEY, selector);
     }
 
     platform::write_u32(BTM_STORED_KEY_CB, callback);
@@ -12166,6 +12180,8 @@ pub unsafe fn fn_8020b994() -> u32 {
         // observed: sVar1 = FUN_8021f260(&local_10a, &local_110); if (sVar1) return 0;
         status = platform::call2(0x8021_F260, (base + 0x0E) as u32, (base + 0x08) as u32) as u16;
         if status != 0 {
+            // observed: `local_110 = 0;` before the early return.
+            platform::write_u32(base + 0x08, 0);
             return 0;
         }
     }
@@ -13314,8 +13330,9 @@ pub unsafe fn fn_8021d460(_channel: u32, _arg2: u32, flag: u32, src: usize) {
         platform::write_u16(buf + 4, 0x0C);
         platform::write_u8(buf + 0x14, 0xE1 | if flag != 0 { 0x02 } else { 0 });
 
-        // observed: `iVar4 = 2 - ((int)-(uint)bVar2 >> 0x1f);`
-        let size = if second != 0 { 1u8 } else { 2u8 };
+        // observed: `iVar4 = 2 - ((int)-(uint)bVar2 >> 0x1f);` -> 3 when the
+        // second descriptor byte is non-zero, 2 otherwise.
+        let size = if second != 0 { 3u8 } else { 2u8 };
         platform::write_u8(buf + 0x15, (size * 2) | 1);
         platform::write_u8(buf + 0x16, (_arg2 << 2) as u8 | 3);
 
@@ -13514,7 +13531,9 @@ pub unsafe fn fn_8021e484(len: i16, data: usize, last: u32) -> u32 {
     let mut state: u8 = 0xFF;
 
     loop {
-        if remaining == 0 {
+        // observed: `rlwinm rc r0,r3,0,16,31; addi r3,r3,-1` - a 16-bit
+        // counter, tested before each decrement.
+        if (remaining as u16) == 0 {
             break;
         }
         remaining = remaining.wrapping_sub(1);
@@ -13841,7 +13860,9 @@ pub unsafe fn fn_8021eb00(port: usize, delta: i16) {
     platform::write_u16(port + RF_PORT_CREDITS, credits);
 
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
-        platform::call3(LOG_2, 0x90003, S_RFCOMM_INC_CREDIT, delta as i32 as u32);
+        // observed: the log argument is the updated counter (`r6 & 0xffff`),
+        // not the delta.
+        platform::call3(LOG_2, 0x90003, S_RFCOMM_INC_CREDIT, credits as u32);
     }
 
     if platform::read_u8(port + 0x24) == 1 {
@@ -15165,6 +15186,7 @@ pub unsafe fn fn_802219d8() {
     platform::write_u32(SDP_CALLBACK_TABLE + 0x18, 0x8022_2400usize as u32);
     platform::write_u32(SDP_CALLBACK_TABLE + 0x1C, 0);
     platform::write_u32(SDP_CALLBACK_TABLE + 0x20, 0x8022_217Cusize as u32);
+    platform::write_u32(SDP_CALLBACK_TABLE + 0x24, 0);
 
     let registered = platform::call2(L2CAP_PSM_REGISTER, 1, SDP_CALLBACK_TABLE as u32);
     if registered == 0 && platform::read_u8(SDP_TRACE_LEVEL) != 0 {
@@ -16502,7 +16524,7 @@ pub unsafe fn fn_8020712c(handle: u32, value: u16) {
 
     loop {
         let state = platform::read_u16(record + CONN_SLOT_IN_USE);
-        if state > 1 && platform::read_u16(record + 0x0A) == handle as u16 {
+        if state > 1 && platform::read_u16(record + 0x0A) as u32 == handle {
             platform::write_u16(record + CONN_SLOT_IN_USE, 0);
             platform::write_u16(record + 0x0A, 0xFFFF);
             platform::write_u8(record + CONN_SLOT_CONNECTED, 0);
@@ -18265,7 +18287,8 @@ pub unsafe fn fn_8021a1c0() {
     platform::write_u32(RF_LCID_CALLBACKS + 0x14, 0x8021_A5E0); // disconnect ind
     platform::write_u32(RF_LCID_CALLBACKS + 0x18, 0); // unused
     platform::write_u32(RF_LCID_CALLBACKS + 0x1C, RF_8021A5DC); // disconnect cnf
-    platform::write_u32(RF_LCID_CALLBACKS + 0x20, 0x8021_A9A4); // congestion
+    platform::write_u32(RF_LCID_CALLBACKS + 0x20, 0x8021_A704); // command
+    platform::write_u32(RF_LCID_CALLBACKS + 0x24, 0x8021_A9A4); // congestion
 
     // observed: `FUN_80212674(3);` - the registration block argument is dropped
     // by the decompiler; see the confidence note.
@@ -21137,7 +21160,8 @@ pub unsafe fn fn_80201cd8(bd_addr: u32) -> u32 {
         index += 1;
     }
 
-    if platform::call2(HCI_DISCONNECT_8020CED4, handle, 0x13) == 0 {
+    // observed: `rlwinm rc r0,r3,0,24,31` - only the low byte is tested.
+    if (platform::call2(HCI_DISCONNECT_8020CED4, handle, 0x13) as u8) == 0 {
         3
     } else {
         0
@@ -21589,7 +21613,8 @@ pub unsafe fn fn_8020ae04(payload: u32) {
 pub unsafe fn fn_8020aee0(payload: u32) {
     let base = payload as usize;
 
-    let mut block = crate::platform::GuestLocal::new( [0u8; 9]);
+    // The original writes ten bytes at `r1 + 8`: offset 3 is never stored.
+    let mut block = crate::platform::GuestLocal::new( [0u8; 10]);
     block[0] = platform::read_u8(base + 8);
     block[1] = platform::read_u8(base + 7);
     block[2] = platform::read_u8(base + 6);
@@ -22211,7 +22236,7 @@ pub unsafe fn fn_8020b6e4() {
 
     let queued = platform::call1(QUEUE_POP, HCI_QUEUE_OUT as u32) as usize;
     if queued == 0 {
-        platform::call2(LOG_2, 0x0007_0001, MSG_HCI_NO_CMD as u32);
+        platform::call2(LOG_1, 0x0007_0001, MSG_HCI_NO_CMD as u32);
         return;
     }
 
@@ -24131,7 +24156,14 @@ pub unsafe fn fn_80223560(out: usize, descriptor: usize) -> usize {
 pub unsafe fn fn_802236b4(ccb: usize, transaction: u16, info: u32, message: usize) {
     // observed: level 2 logs "SDP - sdpu_build_n_send_error_co...".
     if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
-        platform::call2(LOG_3, 0xA0001, S_SDP_BUILD_ERROR);
+        // r6 is the CCB CID (0x802236f4); r5 still holds `info`.
+        platform::call4(
+            LOG_3,
+            0xA0001,
+            S_SDP_BUILD_ERROR,
+            info,
+            platform::read_u16(ccb + SDP_CCB_CID) as u32,
+        );
     }
 
     // observed: `iVar3 = FUN_801f7150(2);` - one "class 2" buffer.
@@ -24150,11 +24182,10 @@ pub unsafe fn fn_802236b4(ccb: usize, transaction: u16, info: u32, message: usiz
     platform::write_u8(buffer + 0x12, (transaction >> 8) as u8);
     platform::write_u8(buffer + 0x13, transaction as u8);
 
-    // observed: `uVar5 = (undefined2)((uint)param_3 >> 8)` and a big-endian
-    // store of it, i.e. bits 8..23 of the argument.
-    let info_bytes = ((info >> 8) & 0xFFFF) as u16;
-    platform::write_u8(buffer + 0x16, (info_bytes >> 8) as u8);
-    platform::write_u8(buffer + 0x17, info_bytes as u8);
+    // observed: the two bytes at +0x16/+0x17 are the low 16 bits of `info`
+    // in big-endian order (`rlwinm 24` then `stb r25`, 0x80223760/774/778).
+    platform::write_u8(buffer + 0x16, (info >> 8) as u8);
+    platform::write_u8(buffer + 0x17, info as u8);
 
     // observed: `FUN_802dc69c(param_4)`; the export re-evaluates it in the loop
     // condition, but the string cannot change, so the length is hoisted.
@@ -24766,8 +24797,12 @@ const SDA_IPC_PENDING: usize = 0x8042_9968;
 /// awaited.
 const SDA_IPC_DONE_REQUEST: usize = 0x8042_ABB8;
 
-/// `r13 - 0x4AC0` -> `0x8042_ABBC`: the block that reply belongs to.
+/// `r13 - 0x4AC4` -> `0x8042ABBC`: the block that reply belongs to.
 const SDA_IPC_DONE_BLOCK: usize = 0x8042_ABBC;
+
+/// `r13 - 0x4AC0` -> `0x8042ABC0`: block compared by the completion path
+/// (0x80224554).
+const SDA_IPC_COMPLETION_BLOCK: usize = 0x8042_ABC0;
 
 /// `r13 - 0x4AA8` -> `0x8042ABD8`: word cleared by [`fn_802265c0`].
 ///
@@ -24942,7 +24977,7 @@ pub unsafe fn fn_802243c0(frame: u32, restore: u32) {
 
     // observed: wake the synchronous waiter if it is waiting for this block.
     if platform::read_u32(SDA_IPC_DONE_REQUEST) != 0
-        && platform::read_u32(SDA_IPC_DONE_BLOCK) == block as u32
+        && platform::read_u32(SDA_IPC_COMPLETION_BLOCK) == block as u32
     {
         platform::write_u32(SDA_IPC_DONE_REQUEST, 0);
         if platform::read_i32(SDA_IPC_PENDING) < 1 {
@@ -25037,8 +25072,10 @@ pub unsafe fn fn_80224620(frame: u32, restore: u32) {
 
             let enqueued = platform::read_u32(IPC_ENQUEUED);
             let dequeued = platform::read_u32(IPC_DEQUEUED);
-            // observed: `countLeadingZeros(diff) >> 5` - non-zero iff empty.
-            let empty = (enqueued == dequeued) as u32;
+            // observed: unsigned compare; the `cntlzw(diff) >> 5` idiom only
+            // treats `enqueued >= dequeued` as empty, and a "dequeued past
+            // enqueued" diff skips the body too - i.e. `enqueued <= dequeued`.
+            let empty = (enqueued <= dequeued) as u32;
             if empty == 0 {
                 let pop = platform::read_u32(IPC_RING_POP) as usize;
                 let queued = platform::read_u32(IPC_RING + pop * 4);
@@ -25136,10 +25173,11 @@ pub unsafe fn fn_80224910(request: u32, asynchronous: u32) -> i32 {
 
     if rc == 0 {
         if platform::read_i32(SDA_IPC_PENDING) > 0 {
-            let diff =
-                platform::read_u32(IPC_ENQUEUED).wrapping_sub(platform::read_u32(IPC_DEQUEUED));
-            // observed: `countLeadingZeros(diff) >> 5` - non-zero iff empty.
-            let empty = (diff == 0) as u32;
+            // observed: same unsigned compare as fn_80224620 - `enqueued <=
+            // dequeued` is treated as empty.
+            let enqueued = platform::read_u32(IPC_ENQUEUED);
+            let dequeued = platform::read_u32(IPC_DEQUEUED);
+            let empty = (enqueued <= dequeued) as u32;
             if empty == 0 {
                 let pop = platform::read_u32(IPC_RING_POP) as usize;
                 let queued = platform::read_u32(IPC_RING + pop * 4);
@@ -26292,6 +26330,13 @@ pub unsafe fn fn_802265c0(status: i32, block: usize) -> i32 {
 /// written by [`fn_8020074c`], advanced by [`fn_80201320`].
 const SLOT_ROLE_STATE: usize = 0x11B;
 
+/// Role-switch copy of the remote address at `slot + 0x3C`.
+///
+/// `// observed:` the role-switch command builder [`fn_8020df6c`] and the
+/// device lookup [`fn_80202460`] are both handed this copy (0x80200a3c,
+/// 0x80206808), not the HID `bd_addr` at `+8`.
+const SLOT_ROLE_BDADDR: usize = 0x03C;
+
 /// `0x803D34EC`: monotonically increasing id stored at device record `+0xC`.
 const BTM_DEV_NEXT_ID: usize = 0x803D_34EC;
 
@@ -26491,7 +26536,7 @@ pub unsafe fn fn_80200968(handle: u32, _unused: u32, cancel: u32) {
 
         // observed: the second 0x080B argument is `(callback_byte == 0)`.
         let quiet = platform::read_u8(slot + SLOT_CALLBACK_BYTE) == 0;
-        if !platform::in_frame(0x8020_DF6C, || fn_8020df6c(slot + SLOT_BDADDR, quiet as u8)) {
+        if !platform::in_frame(0x8020_DF6C, || fn_8020df6c(slot + SLOT_ROLE_BDADDR, quiet as u8)) {
             platform::write_u8(slot + SLOT_ROLE_STATE, 0);
             let callback = platform::read_u32(G_ROLE_RESULT);
             if callback != 0 {
@@ -26614,11 +26659,13 @@ pub unsafe fn fn_80201320(role: u32, bd_addr: u32, tag: u32) {
             platform::write_u32(G_ROLE_RESULT, 0);
         }
         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
-            platform::call3(
+            // observed: r5 = tag, r6 = state (0x802014e8/e f0).
+            platform::call4(
                 LOG_3,
                 0x000D_0003,
                 MSG_ROLE_SWITCH,
                 platform::read_u8(G_ROLE_TAG) as u32,
+                platform::read_u8(G_ROLE_STATE) as u32,
             );
         }
     }
@@ -27721,8 +27768,8 @@ pub unsafe fn fn_802072f8(index: u32, params: u32) -> u32 {
                 LOG_4,
                 0x000D_0002,
                 MSG_ESCO_BANDWIDTH,
-                platform::read_u16(slot + CONN_SLOT_TXBW) as u32,
-                platform::read_u16(slot + CONN_SLOT_RXBW) as u32,
+                platform::read_u32(slot + CONN_SLOT_TXBW),
+                platform::read_u32(slot + CONN_SLOT_RXBW),
                 platform::read_u16(params as usize) as u32,
                 platform::read_u16(slot + CONN_SLOT_LATENCY) as u32,
                 platform::read_u8(params as usize + 4) as u32,
@@ -27730,12 +27777,13 @@ pub unsafe fn fn_802072f8(index: u32, params: u32) -> u32 {
             );
         }
         // observed: seven arguments; 0x8020D9EC is not translated in this
-        // module, so the call keeps its literal address.
+        // module, so the call keeps its literal address. Both bandwidths are
+        // full words (`lwz 0(r29)` / `lwz 4(r29)`, 0x8020742c/80207458).
         let accepted = platform::call7(
             HCI_CMD_ESCO_PARAMS,
             platform::read_u16(slot + 0x0A) as u32,
-            platform::read_u16(slot + CONN_SLOT_TXBW) as u32,
-            platform::read_u16(slot + CONN_SLOT_RXBW) as u32,
+            platform::read_u32(slot + CONN_SLOT_TXBW),
+            platform::read_u32(slot + CONN_SLOT_RXBW),
             platform::read_u16(params as usize) as u32,
             platform::read_u16(slot + CONN_SLOT_LATENCY) as u32,
             platform::read_u8(params as usize + 4) as u32,
@@ -28746,7 +28794,8 @@ pub unsafe fn fn_80210830(_tag: u32, record: usize, status: u32) {
 /// recovered as `bd_addr`/`cid`, and the setup byte's role is unknown.
 pub unsafe fn fn_80210960(bd_addr: u32, cid: u32, psm: u32, setup: u32) {
     if platform::read_u8(BTM_POOL_FLAG) > 3 {
-        platform::call2(LOG_3, 0x001E_0003, S_HID_CONN_IND);
+        // observed: r5 still holds `psm`, r6 is the cid (0x802109a4..b4).
+        platform::call4(LOG_3, 0x001E_0003, S_HID_CONN_IND, psm, cid);
     }
 
     // observed: sixteen-record scan, in-use flag then six-byte compare.
@@ -28776,7 +28825,9 @@ pub unsafe fn fn_80210960(bd_addr: u32, cid: u32, psm: u32, setup: u32) {
 
     let mut accept = true;
     if psm == HID_PSM_INTERRUPT {
-        if platform::read_u16(record + HID_REC_INTR_CID) == 0 {
+        // observed: the gate reads the control-channel cid at +0x14
+        // (0x80210a34), not the interrupt cid at +0x16.
+        if platform::read_u16(record + HID_REC_CTRL_CID) == 0 {
             if platform::read_u8(BTM_POOL_FLAG) > 1 {
                 platform::call2(LOG_1, 0x001E_0001, S_HID_INTR_NO_CHANNEL);
             }
@@ -28829,7 +28880,8 @@ pub unsafe fn fn_80210960(bd_addr: u32, cid: u32, psm: u32, setup: u32) {
             platform::call5(L2CAP_CONNECT_ACCEPT, bd_addr, setup, cid, 0, 0);
             platform::in_frame(0x8021_2C64, || fn_80212c64(cid, HID_L2CAP_CONFIG_BLOCK));
             if platform::read_u8(BTM_POOL_FLAG) > 3 {
-                platform::call4(LOG_2, 0x001E_0003, S_HID_INTR_SENT_CFM, psm, cid);
+                // observed: 0x80210b9c calls 0x801f9d50 (LOG_3).
+                platform::call4(LOG_3, 0x001E_0003, S_HID_INTR_SENT_CFM, psm, cid);
             }
         }
     } else {
@@ -31508,10 +31560,13 @@ pub unsafe fn fn_80228cf0(address: u32, src: usize, length: i32) -> u32 {
 /// # Safety
 /// `table` must be readable for the format's table size.
 ///
+/// The original ignores `r3`: the table arrives in `r4` and the index in `r5`
+/// (`lhz r0,0x4(r4)` at 0x8022C120).
+///
 /// # Confidence
 /// medium - all three formats and the midpoint arithmetic are literal; the
 /// meaning of the resolved value is not proven.
-pub unsafe fn fn_8022c120(table: usize, index: u32) -> u32 {
+pub unsafe fn fn_8022c120(_unused: u32, table: usize, index: u32) -> u32 {
     let format = platform::read_u16(table + 4);
 
     if format == 0 {
@@ -33002,6 +33057,10 @@ const BTM_SEC_TIMER_RECORD: usize = 0x803D_34B0;
 /// `0x803D34B4`: timer object armed with [`TIMER_ARM`].
 const BTM_SEC_TIMER: usize = 0x803D_34B4;
 
+/// `0x803D34D4`: second timer object armed for the status-`0x23` collision
+/// path of [`fn_802091c0`] (0x80209248 arms `r13 + 0x195C`).
+const BTM_SEC_COLLISION_TIMER: usize = 0x803D_34D4;
+
 /// `0x803D34C4`: non-zero while the security timer is armed.
 const BTM_SEC_TIMER_ACTIVE: usize = 0x803D_34C4;
 
@@ -33311,7 +33370,8 @@ pub unsafe fn fn_80208a98(bd_addr: usize, name: usize, status: u8) {
                 let result = platform::call1(BTM_SEC_EXECUTE_8020A0B0, record as u32) as u32;
                 let pending = platform::read_u32(record + 4);
                 if result != 1 && pending != 0 {
-                    clear_owner(record);
+                    // observed: this body has no owner-clear block here
+                    // (0x80208d48 loads `record + 4` straight away).
                     platform::call2(
                         pending as usize,
                         (record + BTM_DEV_BDADDR) as u32,
@@ -33322,7 +33382,7 @@ pub unsafe fn fn_80208a98(bd_addr: usize, name: usize, status: u8) {
             } else {
                 let pending = platform::read_u32(record + 4);
                 if pending != 0 {
-                    clear_owner(record);
+                    // observed: no owner-clear block at 0x80208d0c..0x80208d2c.
                     platform::call3(
                         pending as usize,
                         (record + BTM_DEV_BDADDR) as u32,
@@ -33525,7 +33585,9 @@ pub unsafe fn fn_80208d80(handle: u32, status: u32) {
                         pending as usize,
                         (record + BTM_DEV_BDADDR) as u32,
                         platform::read_u32(record + 8),
-                        next,
+                        // observed: only the low byte is forwarded
+                        // (`rlwinm r5,r4,0,24,31`, 0x80209090).
+                        next & 0xFF,
                     );
                     platform::write_u32(record + 4, 0);
                 }
@@ -33614,7 +33676,9 @@ pub unsafe fn fn_802091c0(handle: u32, status: u32) {
             fn_8020a5ac as unsafe fn() as usize as u32,
         );
         platform::write_u32(BTM_SEC_TIMER_RECORD, record as u32);
-        platform::call3(TIMER_ARM, BTM_SEC_TIMER as u32, 0x16, 1);
+        // observed: 0x80209248 arms `r13 + 0x195C` (0x803D34D4), not the main
+        // security timer at 0x803D34B4.
+        platform::call3(TIMER_ARM, BTM_SEC_COLLISION_TIMER as u32, 0x16, 1);
     } else if status == 0 {
         platform::write_u8(
             record + BTM_DEV_FLAGS,
@@ -33691,8 +33755,8 @@ pub unsafe fn fn_802092fc(handle: u32) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8020933c_FUN_8020933c.c`
 ///
 /// # Arguments
-/// - `handle`: connection handle assigned by the controller.
-/// - `bd_addr`: six-byte peer address.
+/// - `bd_addr`: six-byte peer address (arrives in `r3`).
+/// - `handle`: connection handle assigned by the controller (`r4`).
 /// - `status`: HCI connect result (`0` = success).
 /// - `authenticated`: non-zero when the controller already authenticated the
 ///   link (sets flag bits `2` and `4`).
@@ -33709,9 +33773,9 @@ pub unsafe fn fn_802092fc(handle: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - every branch and store is literal; the two folded prologue values
-/// are recovered from their uses (`bd_addr` feeds [`fn_80202288`], the other is
-/// stored as the `u16` handle).
-pub unsafe fn fn_8020933c(handle: u32, bd_addr: usize, status: u32, authenticated: u32) {
+/// are recovered from their uses (`r3` feeds [`fn_80202460`]/[`fn_80202288`],
+/// `r4` is stored as the `u16` handle).
+pub unsafe fn fn_8020933c(bd_addr: usize, handle: u32, status: u32, authenticated: u32) {
     let mut record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
     let mut result = status;
 
@@ -33800,7 +33864,8 @@ pub unsafe fn fn_8020933c(handle: u32, bd_addr: usize, status: u32, authenticate
                         pending as usize,
                         (record + BTM_DEV_BDADDR) as u32,
                         platform::read_u32(record + 8),
-                        next,
+                        // observed: `rlwinm r5,r4,0,24,31` at 0x80209788.
+                        next & 0xFF,
                     );
                     platform::write_u32(record + 4, 0);
                 }
@@ -34397,7 +34462,7 @@ pub unsafe fn fn_80209d04(bd_addr: usize) {
                         3,
                     );
                     platform::write_u32(
-                        BTM_SEC_TIMER_CALLBACK,
+                        BTM_SEC_TIMER_ACTIVE,
                         fn_80209c90 as unsafe fn() as usize as u32,
                     );
                     platform::call3(TIMER_ARM, BTM_SEC_TIMER as u32, 0x16, 0x3C);
@@ -35530,8 +35595,9 @@ pub unsafe fn fn_80218b98(chan: usize, index: u32, mtu: u32, flow_mask: u8, cred
     let port = fn_80219e40(chan, index) as usize;
 
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
+        // observed: 0x80218bfc calls 0x801f9d90 (LOG_6) with six arguments.
         platform::call6(
-            LOG_5,
+            LOG_6,
             0x0009_0003,
             S_RFCOMM_PAR_NEG_CNF,
             index,
@@ -40257,10 +40323,12 @@ pub unsafe fn fn_80205350(status: usize) {
             };
             platform::write_u8(BTM_INQ_REQUEST_LIMIT, limit);
 
+            // observed: `rlwinm r0,r3,0,31,31` set -> `r2-0x4C88`
+            // (0x8042E3F8), clear -> `r2-0x4C84` (0x8042E3FC).
             let lap = if platform::read_u8(BTM_INQ_STATE) & 1 != 0 {
-                BTM_INQ_LAP_LIMITED
-            } else {
                 BTM_INQ_LAP_GENERAL
+            } else {
+                BTM_INQ_LAP_LIMITED
             };
 
             if platform::read_u8(BTM_INQ_STATE) & 4 == 0 {
@@ -40396,7 +40464,7 @@ pub unsafe fn fn_80205f74() {
         );
     }
 
-    platform::write_u32(
+    platform::write_u8(
         SCO_SERVICE_TABLE + SCO_SERVICE_FLAGS,
         0,
     );
@@ -40796,10 +40864,11 @@ pub unsafe fn fn_8020669c(extra: u32, handle: u32, mode: u32, interval: u32) {
     let record = SCO_POOL_803D2044 + index as usize * SCO_POOL_STRIDE;
 
     if mode == 0
-        && platform::read_u8(slot + SLOT_ZERO_04) != 0
+        && platform::read_u16(slot + SLOT_ZERO_04) != 0
         && fn_80207614() == 0
     {
-        platform::write_u8(slot + SLOT_ZERO_04, 0);
+        // observed: `sth r0,0x38(r31)` clears the halfword at `slot + 4`.
+        platform::write_u16(slot + SLOT_ZERO_04, 0);
         if platform::read_u8(G_BTM_LOG_LEVEL) > 4 {
             platform::call4(
                 LOG_3,
@@ -40852,13 +40921,13 @@ pub unsafe fn fn_8020669c(extra: u32, handle: u32, mode: u32, interval: u32) {
     }
 
     if platform::read_u8(slot + SLOT_ROLE_STATE) == 1 {
-        let device = platform::in_frame(0x8020_2460, || fn_80202460((slot + SLOT_BDADDR) as usize));
+        let device = platform::in_frame(0x8020_2460, || fn_80202460((slot + SLOT_ROLE_BDADDR) as usize));
         if device == 0 || platform::read_u8(device + BTM_DEV_FLAGS) & 4 == 0 {
             // observed: `countLeadingZeros(byte) >> 5` is `1` when the byte is
             // zero, else `0`.
             let mode_byte = platform::read_u8(slot + SLOT_CALLBACK_BYTE);
             let selector = if mode_byte == 0 { 1u32 } else { 0u32 };
-            if platform::in_frame(0x8020_DF6C, || fn_8020df6c((slot + SLOT_BDADDR) as usize, selector as u8)) {
+            if platform::in_frame(0x8020_DF6C, || fn_8020df6c((slot + SLOT_ROLE_BDADDR) as usize, selector as u8)) {
                 platform::write_u8(slot + SLOT_ROLE_STATE, 0);
                 return;
             }
@@ -41038,7 +41107,7 @@ pub unsafe fn fn_80206ae4(flag: u32, handle: u32, arg3: u32) {
                 if platform::read_u8(G_AFH_AVAILABLE) == 0 {
                     accepted = platform::in_frame(0x8020_CF5C, || fn_8020cf5c(
                         handle as u16,
-                        platform::read_u16(slot + CONN_SLOT_POLICY) & 7 << 5,
+                        (platform::read_u16(slot + CONN_SLOT_POLICY) & 7) << 5,
                     ));
                 } else {
                     let stored_mask = platform::read_u16(slot + CONN_SLOT_POLICY);
@@ -42699,7 +42768,7 @@ pub unsafe fn fn_802159bc(packet: usize) {
 
     if (cid >> 12) & 3 != 2 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
-            platform::call2(LOG_1, 0x0008_0001, S_L2CAP_EXPECTED_START);
+            platform::call2(LOG_2, 0x0008_0001, S_L2CAP_EXPECTED_START);
         }
         platform::call1(HEAP_FREE, packet as u32);
         return;
@@ -42798,6 +42867,8 @@ pub unsafe fn fn_802159bc(packet: usize) {
                     | (platform::read_u8(header + 0x11) as u32) << 8,
             );
         }
+        platform::write_u16(packet + 4, platform::read_u16(packet + 4).wrapping_add(2));
+        platform::write_u16(packet + 2, platform::read_u16(packet + 2).wrapping_sub(2));
         platform::call1(HEAP_FREE, packet as u32);
     } else if ccb == 0 {
         platform::call1(HEAP_FREE, packet as u32);
@@ -43524,7 +43595,9 @@ pub unsafe fn fn_8021d270(
     platform::write_u8(
         buf + 0x18,
         if flag == 0 {
-            platform::read_u8(RFCOMM_DEFAULT_803D5430)
+            // observed 0x8021D2F8..0x8021D304: `0x803D5428 + 0x0B`, not the
+            // context base itself.
+            platform::read_u8(RFCOMM_DEFAULT_803D5430 + 3)
         } else {
             0
         },
@@ -43697,7 +43770,7 @@ pub unsafe fn fn_8021d8b4(mcb: usize, out: usize, packet: usize) -> u32 {
                 2
             } else {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-                    platform::call2(LOG_1, 0x0009_0000, S_R13_5D28);
+                    platform::call2(LOG_1, 0x0009_0000, S_R13_5D20);
                 }
                 0x32
             }
@@ -43730,7 +43803,7 @@ pub unsafe fn fn_8021d8b4(mcb: usize, out: usize, packet: usize) -> u32 {
                 1
             } else {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-                    platform::call2(LOG_1, 0x0009_0000, S_R13_5D20);
+                    platform::call2(LOG_1, 0x0009_0000, S_R13_5D28);
                 }
                 0x32
             }
@@ -44207,6 +44280,7 @@ pub unsafe fn fn_80221440(
                     == 4;
             if !continuation_ok {
                 sdp_store_integer(node, payload, *payload_len);
+                result = payload + *payload_len as usize;
             } else {
                 // observed: the "value 4" form is a nested element: the 0x0C
                 // header is charged here and the child starts two bytes in.
@@ -44236,6 +44310,7 @@ pub unsafe fn fn_80221440(
         // signed integer
         2 => {
             sdp_store_integer(node, payload, *payload_len);
+            result = payload + *payload_len as usize;
         }
         // UUID
         3 => {
@@ -44256,12 +44331,14 @@ pub unsafe fn fn_80221440(
                 {
                     let at = node + 6;
                     let old = platform::read_u16(at);
-                    platform::write_u16(at, (old & 0xF000) | 2);
+                    // observed: the mask is the 32-bit `& 0xFFFF0000`, so the
+                    // halfword's type nibble is cleared, not preserved.
+                    platform::write_u16(at, (old as u32 & 0xFFFF_0000) as u16 | 2);
                     platform::write_u16(node + 8, sdp_read_be16(payload + 2));
                 } else {
                     let at = node + 6;
                     let old = platform::read_u16(at);
-                    platform::write_u16(at, (old & 0xF000) | 4);
+                    platform::write_u16(at, (old as u32 & 0xFFFF_0000) as u16 | 4);
                     platform::write_u32(node + 8, sdp_read_be32(payload));
                 }
             } else {
@@ -44275,10 +44352,12 @@ pub unsafe fn fn_80221440(
                 }
                 return payload + *payload_len as usize;
             }
+            result = payload + *payload_len as usize;
         }
         // text (0x20) and URL (0x40)
         4 | 8 => {
             sdp_copy_bytes(node + 8, payload, *payload_len);
+            result = payload + *payload_len as usize;
         }
         // boolean
         5 => {
@@ -44294,6 +44373,7 @@ pub unsafe fn fn_80221440(
                 return payload + *payload_len as usize;
             }
             platform::write_u8(node + 8, platform::read_u8(payload));
+            result = payload + 1;
         }
         // sequences of type 6 and 7
         6 | 7 => {
@@ -44303,24 +44383,28 @@ pub unsafe fn fn_80221440(
                 (platform::read_u32(database + 0x68)).wrapping_add(0x0C),
             );
             platform::write_u32(database + 4, platform::read_u32(database + 4) - 0x0C);
-            if (depth & 0x7F) < 5 {
-                let mut flags = depth;
-                if (depth & 0x80) != 0 || tag == 0xD {
-                    flags |= 0x80;
+            if (depth & 0x7F) >= 5 {
+                // observed: the too-deep path returns the payload end and never
+                // links the node, even when tracing is off.
+                if platform::read_u8(SDP_TRACE_LEVEL) != 0 {
+                    platform::call2(LOG_1, 0x000A_0000, S_SDP_ATTR_NESTING);
                 }
-                let mut child = payload;
-                while child < value_end {
-                    let next = platform::in_frame(0x8022_1440, || fn_80221440(child, database, record, 0, node, (flags + 1) & 0xFF));
-                    if next == 0 {
-                        break;
-                    }
-                    child = next;
-                }
-                result = child;
-            } else if platform::read_u8(SDP_TRACE_LEVEL) != 0 {
-                platform::call2(LOG_1, 0x000A_0000, S_SDP_ATTR_NESTING);
                 return value_end;
             }
+            let mut flags = depth & 0x7F;
+            if (depth & 0x80) != 0 || tag == 0xD {
+                flags |= 0x80;
+            }
+            let mut child = payload;
+            while child < value_end {
+                let next = platform::in_frame(0x8022_1440, || fn_80221440(child, database, record, 0, node, (flags + 1) & 0xFF));
+                if next == 0 {
+                    // observed: a failed child aborts the whole element.
+                    return 0;
+                }
+                child = next;
+            }
+            result = child;
         }
         _ => {}
     }
@@ -46150,6 +46234,12 @@ pub unsafe fn fn_80204138() {}
 /// from their opcode bytes, and the feature-bit rewrite is reproduced as the
 /// printed arithmetic.
 pub unsafe fn fn_8020413c(mode: u32, interval: u32, window: u32) -> u32 {
+    // observed 0x80204150..0x80204178: only modes 0, 1 and 2 are accepted, and
+    // this test runs before the device-state guard.
+    if mode > 2 {
+        return 5;
+    }
+
     if platform::read_u8(BTM_DEV_STATE) < 3 {
         return 0x0C;
     }
@@ -46371,14 +46461,33 @@ pub unsafe fn fn_80205570(results: usize, flag: u32) {
             continue;
         }
 
-        let mut record = platform::in_frame(0x8020_5168, || fn_80205168(bd_addr.as_ptr() as u32)) as usize;
-        let mut fresh = true;
-        if record != 0 && platform::read_u32(record + 4) == platform::read_u32(BTM_INQ_COUNT_3238) {
-            fresh = false;
+        // observed 0x80205684..0x802056C4: the database is searched for the
+        // address (twelve 0x1c-byte records, in-use byte at +0x1a, address at
+        // +0x0a) before the allocator runs.
+        let mut record = 0usize;
+        let mut slot = BTM_INQ_DB;
+        let mut scanned = 0u32;
+        while scanned < BTM_INQ_DB_COUNT {
+            if platform::read_u8(slot + BTM_INQ_DB_IN_USE) != 0
+                && platform::call3(
+                    COMPARE_BYTES,
+                    (slot + BTM_INQ_DB_BDADDR) as u32,
+                    bd_addr.as_ptr() as u32,
+                    6,
+                ) == 0
+            {
+                record = slot;
+                break;
+            }
+            scanned += 1;
+            slot += BTM_INQ_DB_STRIDE;
         }
+
+        let mut fresh = true;
         if record == 0 {
             record = platform::in_frame(0x8020_5168, || fn_80205168(bd_addr.as_ptr() as u32)) as usize;
-            fresh = true;
+        } else if platform::read_u32(record + 4) == platform::read_u32(BTM_INQ_COUNT_3238) {
+            fresh = false;
         }
 
         if fresh {
@@ -46544,7 +46653,7 @@ pub unsafe fn fn_80205cec(slot_hint: u32, bd_addr: usize, range: usize) -> u32 {
         if platform::read_u8(record + SLOT_IN_USE) != 0
             && platform::call3(
                 COMPARE_BYTES,
-                (record + 0x04) as u32,
+                (record + SLOT_BDADDR) as u32,
                 bd_addr as u32,
                 6,
             ) == 0
@@ -46584,7 +46693,7 @@ pub unsafe fn fn_80205cec(slot_hint: u32, bd_addr: usize, range: usize) -> u32 {
 
     // observed: guarded by `uVar8 != 0x80`; `(&DAT_803d20d0)[uVar8 * 8]`.
     if slot_flag != 0x80
-        && platform::read_u32(SCO_SLOT_FLAGS_20D0 + slot_flag as usize * 0x20) & 1 != 0
+        && platform::read_u8(SCO_SLOT_FLAGS_20D0 + slot_flag as usize * 8) & 1 != 0
     {
         let mut index = 0usize;
         while index < 5 {
@@ -46594,7 +46703,7 @@ pub unsafe fn fn_80205cec(slot_hint: u32, bd_addr: usize, range: usize) -> u32 {
             );
             index += 1;
         }
-        platform::write_u8(pool + SCO_POOL_ARMED_12 + 3, 1);
+        platform::write_u8(pool + SCO_POOL_FLAG, 1);
     }
 
     if platform::read_u8(pool + SCO_POOL_STATE) == 1
@@ -46774,7 +46883,7 @@ pub unsafe fn fn_802078c8(
     }
     if platform::read_u8(G_BTM_LOG_LEVEL) > 2 {
         platform::call5(
-            LOG_4,
+            LOG_5,
             0x000D_0002,
             S_BTM_SEC_REG_SECURITY,
             platform::read_u8(record + BTM_SEC_SVC_FLAGS) as u32,
@@ -47132,7 +47241,7 @@ pub unsafe fn fn_8020815c(
 
     if service == 0 {
         if platform::read_u8(G_BTM_LOG_LEVEL) > 1 {
-            platform::call3(LOG_2, 0x000D_0001, S_BTM_SEC_L2CAP_NO_SVC, bd_addr as u32);
+            platform::call3(LOG_2, 0x000D_0001, S_BTM_SEC_L2CAP_NO_SVC, psm as u32);
         }
         if callback != 0 {
             platform::call3(callback, bd_addr as u32, 0, 4);
@@ -47170,7 +47279,7 @@ pub unsafe fn fn_8020815c(
 
     if duplicate != 0 {
         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
-            platform::call3(LOG_2, 0x000D_0003, S_BTM_SEC_L2CAP_DUP, bd_addr as u32);
+            platform::call3(LOG_2, 0x000D_0003, S_BTM_SEC_L2CAP_DUP, psm as u32);
         }
         if callback != 0 {
             platform::call3(callback, bd_addr as u32, 0, 0);
@@ -47185,10 +47294,10 @@ pub unsafe fn fn_8020815c(
 
     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
         call8(
-            LOG_4,
+            LOG_7,
             0x000D_0003,
             S_BTM_SEC_L2CAP_GRANT,
-            bd_addr as u32,
+            psm as u32,
             handle as u32,
             platform::read_u8(record + BTM_SEC_STATE) as u32,
             platform::read_u8(record + BTM_DEV_FLAGS) as u32,
@@ -47313,7 +47422,7 @@ pub unsafe fn fn_802085c0(
                 LOG_5,
                 0x000D_0000,
                 S_BTM_SEC_MX_NO_SVC,
-                bd_addr as u32,
+                psm as u32,
                 service_id,
                 handle,
             );
@@ -47335,7 +47444,7 @@ pub unsafe fn fn_802085c0(
     );
 
     let status = platform::in_frame(0x8020_A0B0, || fn_8020a0b0(record));
-    if status != 1 && callback != 0 {
+    if status & 0xFF != 1 && callback != 0 {
         // observed: `if (record[0x80] != 0) { owner = *(int**)record;
         // if (owner != 0 && owner[0] == 3) owner[1] = 0; }`
         if platform::read_u8(record + BTM_DEV_ORIGIN) != 0 {
@@ -47344,8 +47453,9 @@ pub unsafe fn fn_802085c0(
                 platform::write_u32(owner + 4, 0);
             }
         }
-        platform::call3(callback, bd_addr as u32, context, status);
+        let result = platform::call3(callback, bd_addr as u32, context, status & 0xFF);
         platform::write_u32(record + BTM_DEV_CALLBACK, 0);
+        return result;
     }
     status
 }
@@ -47566,14 +47676,6 @@ unsafe fn event_u8(payload: usize, offset: usize) -> u8 {
     platform::read_u8(payload + offset)
 }
 
-/// Reads one big-endian `u16` of an HCI event payload.
-///
-/// # Safety
-/// `payload + offset` must be readable for two bytes.
-unsafe fn event_u16(payload: usize, offset: usize) -> u16 {
-    platform::read_u16(payload + offset)
-}
-
 /// Reads one little-endian `u16` of an HCI event payload.
 ///
 /// `// observed:` every connection handle in an HCI event is byte-swapped
@@ -47642,7 +47744,7 @@ pub unsafe fn fn_8020a6c0(packet: usize) {
             }
             platform::in_frame(0x8020_9878, || fn_80209878(handle, reason as u32));
         }
-        0x06 => platform::in_frame(0x8020_8D80, || fn_80208d80(event_le16(payload, 1) & 0xFFF, event_u8(payload, 0) as u32)),
+        0x06 => platform::in_frame(0x8020_8D80, || fn_80208d80(event_le16(payload, 1) & 0xFFFF, event_u8(payload, 0) as u32)),
         0x07 => {
             copy_bd_addr(address.as_mut_ptr() as usize, payload + 1);
             let status = event_u8(payload, 0);
@@ -47652,7 +47754,7 @@ pub unsafe fn fn_8020a6c0(packet: usize) {
             platform::in_frame(0x8020_8A98, || fn_80208a98(address.as_ptr() as usize, payload + 7, status));
         }
         0x08 => {
-            let handle = event_le16(payload, 1) & 0xFFF;
+            let handle = event_le16(payload, 1) & 0xFFFF;
             let status = event_u8(payload, 0);
             let enabled = event_u8(payload, 3);
             platform::in_frame(0x8020_0968, || fn_80200968(handle, status as u32, enabled as u32));
@@ -47660,7 +47762,7 @@ pub unsafe fn fn_8020a6c0(packet: usize) {
             // translated callee takes two arguments.
             platform::in_frame(0x8020_91C0, || fn_802091c0(handle, status as u32));
         }
-        0x0A => platform::in_frame(0x8020_90C4, || fn_802090c4(event_le16(payload, 1) & 0xFFF, event_u8(payload, 0) as u32, event_u8(payload, 3) as u32)),
+        0x0A => platform::in_frame(0x8020_90C4, || fn_802090c4(event_le16(payload, 1) & 0xFFFF, event_u8(payload, 0) as u32, event_u8(payload, 3) as u32)),
         0x0B => platform::in_frame(0x8020_0E68, || fn_80200e68(payload)),
         0x0C => fn_80200ddc(payload),
         0x0D => platform::in_frame(0x8020_AF6C, || fn_8020af6c(payload as u32)),
@@ -47714,7 +47816,7 @@ pub unsafe fn fn_8020a6c0(packet: usize) {
         0x1C => {
             if event_u8(payload, 0) == 0 {
                 let handle = event_le16(payload, 1) & 0xFFF;
-                let value = event_u16(payload, 3);
+                let value = event_le16(payload, 3) as u16;
                 fn_80201284(handle, value);
                 platform::in_frame(0x8020_A060, || fn_8020a060(handle, value));
             }
@@ -47729,8 +47831,8 @@ pub unsafe fn fn_8020a6c0(packet: usize) {
             event_le16(payload, 1),
             event_u8(payload, 3),
             event_u8(payload, 4),
-            event_u16(payload, 5),
-            event_u16(payload, 7),
+            event_le16(payload, 5) as u16,
+            event_le16(payload, 7) as u16,
         )),
         0xEF | 0xFF => platform::in_frame(0x8020_396C, || fn_8020396c(payload as u32, 0)),
         _ => {}
@@ -48509,8 +48611,8 @@ pub unsafe fn fn_802122b0(
                 chunk,
             );
             platform::write_u16(
-                packet + 4,
-                platform::read_u16(packet + 4).wrapping_add(amount),
+                buffer as usize + 4,
+                platform::read_u16(buffer as usize + 4).wrapping_add(amount),
             );
             platform::write_u16(
                 buffer as usize + 2,
@@ -49266,7 +49368,7 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
             9 | 0x0B => {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
                     platform::call3(
-                        LOG_2,
+                        LOG_3,
                         0x0009_0000,
                         S_RFC_PORT_ERROR_STATE,
                         state as u32,
@@ -49454,7 +49556,7 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
             }
 
             if event == 9 {
-                let status = platform::read_u8(frame);
+                let status = platform::read_u16(frame);
                 if status != 0 {
                     platform::write_u8(chan + RF_MCB_STATE, 0);
                     platform::in_frame(0x8021_87EC, || fn_802187ec(chan, status as i32));
@@ -49605,7 +49707,7 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
             }
 
             if event == 7 {
-                if platform::read_u8(frame) == 0 {
+                if platform::read_u16(frame) == 0 {
                     platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, 0));
                     platform::write_u8(chan + RF_MCB_STATE, 5);
                     platform::write_u8(chan + RF_MCB_RUNNING, 1);
@@ -49726,11 +49828,11 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
 
 // --- Mux frame parser, `0x8021DE28` -----------------------------------------
 
-/// `0x803D5428` byte `+1`: address-field EA bit of the received frame.
-const RF_CTX_EA: usize = 0x01;
+/// `0x803D5428` byte `+3`: address-field EA bit of the received frame.
+const RF_CTX_EA: usize = 0x03;
 
-/// `0x803D5428` byte `+3`: control byte with the two role bits masked off.
-const RF_CTX_CONTROL: usize = 0x03;
+/// `0x803D5428` byte `+1`: control byte with the two role bits masked off.
+const RF_CTX_CONTROL: usize = 0x01;
 
 /// `0x803D5428` bytes `+8..`: parameter-negotiation/response sub-block.
 ///
@@ -50009,9 +50111,9 @@ pub unsafe fn fn_8021de28(mcb: usize, packet: usize) {
                 let p1 = platform::read_u8(data + 1);
                 let p2 = platform::read_u8(data + 2);
                 // observed: `CONCAT31(CONCAT21(CONCAT11(old0, p1), p2), p2 >> 4)
-                // & 0xffff02ff` - byte 1 keeps bit 1 of p1, byte 2 keeps bit 1
-                // of p2, byte 3 is p2 >> 4; byte 0 is unchanged.
-                platform::write_u8(params + 1, p1 & 0x02);
+                // & 0xffff02ff` - byte 1 is p1, byte 2 keeps bit 1 of p2, byte 3
+                // is p2 >> 4; byte 0 is unchanged.
+                platform::write_u8(params + 1, p1);
                 platform::write_u8(params + 2, p2 & 0x02);
                 platform::write_u8(params + 3, p2 >> 4);
             } else {
@@ -50168,17 +50270,27 @@ pub unsafe fn fn_80222e38(
     }
 
     if platform::read_u8(attribute) == 0 {
-        // observed: `puVar18 = (undefined1 *)(iVar10 + 0x29);` - the header
-        // cursor starts three bytes before the first attribute byte.
-        let mut header = ccb + SDP_CCB_RX_BUFFER + 3;
-        let mut out = header;
+        // observed: a pristine copy of the id buffer is refilled at the top of
+        // every record iteration (the id bump below is per record).
+        let mut pristine = [0u16; 0x22];
+        let mut copy = 0usize;
+        while copy < 0x22 {
+            pristine[copy] = ids[copy];
+            copy += 1;
+        }
+
+        // observed: `puVar18 = (undefined1 *)(iVar10 + 0x29);` - the record
+        // header slot sits three bytes before the first attribute byte.
+        let mut out = ccb + SDP_CCB_RX_BUFFER + 3;
         platform::write_u16(ccb + SDP_CCB_CONTINUATION, 0);
 
         let mut split = false;
         let mut record = platform::in_frame(0x8021_FA94, || fn_8021fa94(0, pattern.as_mut_ptr() as usize));
         while record != 0 {
             // observed: `for (iVar19 = ...; puVar17 = puVar18, iVar19 != 0; ...)`
-            out = header;
+            let mut ids = pristine;
+            let record_header = out;
+            out += 3;
             let mut slot = 0u16;
             while slot < ids[0] {
                 let lo = ids[1 + slot as usize * 2];
@@ -50208,13 +50320,14 @@ pub unsafe fn fn_80222e38(
             }
 
             // observed: `uVar5 = puVar17 - 3 - puVar18; if (uVar5 != 0) {
-            // *puVar18 = 0x36; ...; puVar18 = puVar17; }`
-            let written = out.wrapping_sub(header).wrapping_sub(3) as u32 & 0xFFFF;
+            // *puVar18 = 0x36; ... } else { puVar17 = puVar18; }`
+            let written = out.wrapping_sub(record_header).wrapping_sub(3) as u32 & 0xFFFF;
             if written != 0 {
-                platform::write_u8(header, 0x36);
-                platform::write_u8(header + 1, (written >> 8) as u8);
-                platform::write_u8(header + 2, written as u8);
-                header = out;
+                platform::write_u8(record_header, 0x36);
+                platform::write_u8(record_header + 1, (written >> 8) as u8);
+                platform::write_u8(record_header + 2, written as u8);
+            } else {
+                out = record_header;
             }
 
             record = platform::in_frame(0x8021_FA94, || fn_8021fa94(record, pattern.as_mut_ptr() as usize));
@@ -50739,7 +50852,7 @@ pub unsafe fn fn_8022f350(
             inner as u32,
         )
     };
-    let first = platform::read_f32(object + 0x54) + (top as f32) * platform::read_f32(object + 0x28);
+    let first = platform::read_f32(object + 0x54) + (top as i32 as f32) * platform::read_f32(object + 0x28);
     platform::write_f32(out + 4, sentinel.min(first));
 
     let bottom = if inner == 0 {
@@ -50751,7 +50864,7 @@ pub unsafe fn fn_8022f350(
         )
     };
     let second =
-        platform::read_f32(object + 0x54) + (bottom as f32) * platform::read_f32(object + 0x28);
+        platform::read_f32(object + 0x54) + (bottom as i32 as f32) * platform::read_f32(object + 0x28);
     platform::write_f32(out + 0x0C, sentinel.max(second));
 
     let zero = 0.0f32;
@@ -50781,31 +50894,33 @@ pub unsafe fn fn_8022f350(
             let rect_ptr = rect.as_mut_ptr() as usize;
             // observed 0x8022F550 / 0x8022F554: `stfs r31,0x88(r1)` and
             // `stfs r31,0x2c(r22)` run *before* the trial state copy, so the
-            // trial measures from this glyph's step and the object's own
-            // `+0x2C` is updated too.
+            // object's own `+0x2C` is updated too.
             rect[0] = step;
             platform::write_f32(object + 0x2C, step);
 
             if limited && code != 10 && saved != 0 {
                 // observed: run the glyph once into a copy of the state to
-                // learn whether it still fits on this line.
+                // learn whether it still fits on this line. The trial has its
+                // own all-sentinel rectangle (`r1+0x78`) and a copy of the
+                // five-word context at `r1+0xB8`.
                 let mut state = crate::platform::GuestLocal::new( [0u32; 0x19]);
                 let state_ptr = state.as_mut_ptr() as usize;
                 copy_text_state(state_ptr, object);
+                let mut trial_rect = crate::platform::GuestLocal::new( [sentinel; 4]);
+                let trial_ptr = trial_rect.as_mut_ptr() as usize;
                 let mut context = crate::platform::GuestLocal::new( [0u32; 5]);
-                // unknown: words 1..3 are never written by the export; they are
-                // zeroed here instead of left undefined.
                 context[0] = state_ptr as u32;
+                context[1] = platform::read_u32(record.as_mut_ptr() as usize);
                 context[4] = first_pass;
                 let font = platform::read_u32(object + 0x60) as usize;
                 platform::call4(
                     platform::read_u32(platform::read_u32(font) as usize + 0x10) as usize,
                     font as u32,
-                    rect_ptr as u32,
+                    trial_ptr as u32,
                     code as u32,
                     context.as_mut_ptr() as u32,
                 );
-                let wide = platform::read_f32(rect_ptr + 8) - platform::read_f32(rect_ptr)
+                let wide = platform::read_f32(trial_ptr + 8) - platform::read_f32(trial_ptr)
                     > sentinel;
                 let moved = platform::read_f32(state_ptr + 0x2C) - zero;
                 if !wide || moved <= limit {
@@ -50871,31 +50986,34 @@ pub unsafe fn fn_8022f350(
                 return retry;
             }
         } else {
-            let mut advance = sentinel as f64;
+            // observed 0x8022F7D0..0x8022F830: the whole advance is single
+            // precision (`fadds`/`fmuls`) and the glyph count is converted with
+            // the signed `xoris 0x8000` + `2^52 + 2^31` idiom.
+            let mut advance = sentinel;
             if wrapped != 0 {
-                advance += platform::read_f32(object + 0x50) as f64;
+                advance += platform::read_f32(object + 0x50);
             }
             if platform::read_u8(object + 0x43) == 0 {
-                let scale = platform::read_f32(object + 0x24) as f64;
+                let scale = platform::read_f32(object + 0x24);
                 let count = platform::call2(
                     platform::read_u32(platform::read_u32(inner) as usize + 0x48) as usize,
                     inner as u32,
                     code as u32,
                 );
-                advance += (count as f32) as f64 * scale;
+                advance += (count as i32 as f32) * scale;
             } else {
-                advance += platform::read_f32(object + 0x44) as f64;
+                advance += platform::read_f32(object + 0x44);
             }
 
-            // observed: `(float)(dVar19 + (double)(float)dVar15)`.
-            if limited && saved != 0 && limit < (step as f64 + advance) as f32 {
+            // observed: `fadds f1,f31,f27` followed by `fcmpo f1,limit`.
+            if limited && saved != 0 && limit < step + advance {
                 retry = 1;
                 code = 10;
                 platform::write_u32(record.as_mut_ptr() as usize, saved);
                 continue;
             }
 
-            step = (step as f64 + advance) as f32;
+            step += advance;
             platform::write_f32(out, platform::read_f32(out).min(step));
             platform::write_f32(out + 8, platform::read_f32(out + 8).max(step));
             wrapped = 1;
@@ -51931,6 +52049,12 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
 /// scratch field roles are inferred from the event dispatcher, and the `9` /
 /// `0x0A` roles are inferred from their callees.
 pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
+    // observed: every L2CAP command field is little-endian (`byte + byte * 0x100`
+    // in the export), unlike the big-endian HCI header around it.
+    unsafe fn le16(base: usize, offset: usize) -> u16 {
+        platform::read_u8(base + offset) as u16
+            | ((platform::read_u8(base + offset + 1) as u16) << 8)
+    }
     // Stack scratch: scratch + 0x10 is `&local_88` in the export, scratch
     // itself is `auStack_98`. Offsets are the printed local variable addresses.
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x4A]);
@@ -51944,7 +52068,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
             return;
         }
 
-        let cmd_len = platform::read_u16(cur + 2) as u32;
+        let cmd_len = le16(cur, 2) as u32;
         let ident = platform::read_u8(cur + 1);
         let next = cur + cmd_len as usize + 4;
         if end < next {
@@ -51958,7 +52082,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
             1 => {
                 // observed: reject reason at +4; reason 1 logs the MTU request,
                 // reason 2 carries the two channel ids.
-                let reason = platform::read_u16(cur + 4) as u32;
+                let reason = le16(cur, 4) as u32;
                 if reason == 1 {
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
                         platform::call4(
@@ -51966,13 +52090,13 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                             0x0008_0001,
                             S_L2CAP_MTU_REJ,
                             platform::read_u16(conn + L2CAP_CH_HANDLE) as u32,
-                            platform::read_u16(cur + 6) as u32,
+                            le16(cur, 6) as u32,
                         );
                     }
                 }
                 if reason == 2 {
-                    let local_cid = platform::read_u16(cur + 6);
-                    let remote_cid = platform::read_u16(cur + 8);
+                    let local_cid = le16(cur, 6);
+                    let remote_cid = le16(cur, 8);
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
                         platform::call4(
                             LOG_3,
@@ -51991,8 +52115,8 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 }
             }
             2 => {
-                let psm = platform::read_u16(cur + 4);
-                let source_cid = platform::read_u16(cur + 6);
+                let psm = le16(cur, 4);
+                let source_cid = le16(cur, 6);
                 let psm_block = fn_80218040(psm as u32);
                 if psm_block == 0 {
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
@@ -52026,10 +52150,10 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
             3 => {
                 // observed: destination CID +4, source CID +6, result +8,
                 // flags +0x0A; the event dispatcher reads +0x0A and +0x0E.
-                platform::write_u16(s + 0x0E, platform::read_u16(cur + 4));
-                platform::write_u16(s + 0x0A, platform::read_u16(cur + 8));
-                let remote_cid = platform::read_u16(cur + 6);
-                platform::write_u16(s + 0x0C, platform::read_u16(cur + 0x0A));
+                platform::write_u16(s + 0x0E, le16(cur, 4));
+                platform::write_u16(s + 0x0A, le16(cur, 8));
+                let remote_cid = le16(cur, 6);
+                platform::write_u16(s + 0x0C, le16(cur, 0x0A));
                 let ccb = fn_80217f88(conn as u32, remote_cid as u32);
                 if ccb == 0 {
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
@@ -52065,7 +52189,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 let cmd_len_u16 = cmd_len as u16;
                 let mut reject = false;
                 let mut reject_len = 0u32;
-                platform::write_u16(s + 0x48, platform::read_u16(cur + 6));
+                platform::write_u16(s + 0x48, le16(cur, 6));
                 platform::write_u8(s + 0x34, 0);
                 platform::write_u8(s + 0x16, 0);
                 platform::write_u8(s + 0x12, 0);
@@ -52131,7 +52255,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                     }
                 }
 
-                let ccb = fn_80217f88(conn as u32, platform::read_u16(cur + 4) as u32);
+                let ccb = fn_80217f88(conn as u32, le16(cur, 4) as u32);
                 if ccb == 0 {
                     platform::in_frame(0x8021_6C98, || fn_80216c98(conn, 2, ident, 0, 0));
                 } else {
@@ -52151,8 +52275,8 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
             5 => {
                 // observed: configuration-response option list starts at +0xA;
                 // the result `u16` at +8 is copied to the struct at scratch +0x10.
-                platform::write_u16(s + 0x48, platform::read_u16(cur + 6));
-                platform::write_u16(s + 0x10, platform::read_u16(cur + 8));
+                platform::write_u16(s + 0x48, le16(cur, 6));
+                platform::write_u16(s + 0x10, le16(cur, 8));
                 platform::write_u8(s + 0x16, 0);
                 platform::write_u8(s + 0x12, 0);
                 platform::write_u8(s + 0x30, 0);
@@ -52199,7 +52323,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 }
 
                 // observed: `local_88` (scratch + 0x10) is the result word.
-                let local_cid = platform::read_u16(cur + 4);
+                let local_cid = le16(cur, 4);
                 let ccb = fn_80217f88(conn as u32, local_cid as u32);
                 if ccb == 0 {
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
@@ -52227,8 +52351,8 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 }
             }
             6 => {
-                let destination_cid = platform::read_u16(cur + 4);
-                let source_cid = platform::read_u16(cur + 6);
+                let destination_cid = le16(cur, 4);
+                let source_cid = le16(cur, 6);
                 let ccb = fn_80217f88(conn as u32, destination_cid as u32);
                 if ccb == 0 {
                     platform::in_frame(0x8021_7868, || fn_80217868(conn, ident as u32, destination_cid as u32, source_cid as u32));
@@ -52238,8 +52362,8 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 }
             }
             7 => {
-                let destination_cid = platform::read_u16(cur + 4);
-                let ccb = fn_80217f88(conn as u32, platform::read_u16(cur + 6) as u32);
+                let destination_cid = le16(cur, 4);
+                let ccb = fn_80217f88(conn as u32, le16(cur, 6) as u32);
                 if ccb != 0
                     && platform::read_u16(ccb + L2CAP_CH_REMOTE_CID) == destination_cid
                     && platform::read_u8(ccb + L2CAP_CH_IDENT) == ident
@@ -52265,7 +52389,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 }
             }
             0x0A => {
-                platform::in_frame(0x8021_7C34, || fn_80217c34(conn, ident as u32, platform::read_u16(cur + 4) as u32));
+                platform::in_frame(0x8021_7C34, || fn_80217c34(conn, ident as u32, le16(cur, 4) as u32));
             }
             0x0B => {}
             _ => {
@@ -52388,9 +52512,14 @@ pub unsafe fn fn_8022fa70(object: usize, buffer: u32, length: u32, newline: u32)
     record[0] = buffer;
     let start = buffer;
 
-    // observed: `local_224` is the `{object, cursor}` pair handed to the draw
-    // slot; the slot may advance its second word.
-    let mut pair = crate::platform::GuestLocal::new( [object as u32, buffer]);
+    // observed: `local_224` is the five-word `{object, cursor, pen_x, pen_y,
+    // first_pass}` context handed to the draw slot; the slot may advance its
+    // second word.
+    let mut pair = crate::platform::GuestLocal::new( [0u32; 5]);
+    pair[0] = object as u32;
+    pair[1] = buffer;
+    platform::write_f32(pair.as_mut_ptr() as usize + 8, *pen_x);
+    platform::write_f32(pair.as_mut_ptr() as usize + 0x0C, *pen_y);
     let mut code = interface_call_desc(
         Descriptor::new(record.as_ptr().add(1) as usize),
         record.as_mut_ptr() as u32,
@@ -52415,6 +52544,7 @@ pub unsafe fn fn_8022fa70(object: usize, buffer: u32, length: u32, newline: u32)
             // pass and 0 after a wrap.
             let first_pass = if retry == 0 { 1u32 } else { 0u32 };
             pair[1] = record[0];
+            pair[4] = first_pass;
 
             if limited && code != 10 && saved != previous {
                 // observed: run the glyph once into a copy of the state to see
@@ -52528,23 +52658,23 @@ pub unsafe fn fn_8022fa70(object: usize, buffer: u32, length: u32, newline: u32)
                 };
 
                 let advance = if platform::read_u8(object + 0x43) == 0 {
-                    let scale = platform::read_f32(object + 0x24) as f64;
+                    let scale = platform::read_f32(object + 0x24);
                     let inner = platform::read_u32(object + 0x48) as usize;
                     let count = platform::call2(
                         platform::read_u32(platform::read_u32(inner) as usize + 0x48) as usize,
                         inner as u32,
                         code as u32,
                     ) as i32;
-                    // observed: `(double)(float)(count) * scale`.
-                    (count as f32) as f64 * scale
+                    // observed: the signed `xoris 0x8000` + `2^52 + 2^31`
+                    // conversion, multiplied with `fmuls`.
+                    (count as f32) * scale
                 } else {
-                    platform::read_f32(object + 0x44) as f64
+                    platform::read_f32(object + 0x44)
                 };
 
                 // observed: `advance + (float)(extra + (float)(step - x)) <= limit`.
-                let span = ((step - *x as f64) as f32) as f64;
-                fits = (advance as f32) + ((extra as f64 + span) as f32)
-                    <= platform::read_f32(object + 0x4C);
+                let span = (step - *x as f64) as f32;
+                fits = advance + (extra + span) <= platform::read_f32(object + 0x4C);
             }
 
             if !fits {
@@ -54731,7 +54861,7 @@ unsafe fn b289_select(object: usize, value: u32) -> u16 {
         let high = platform::read_u16(node + 2) as u32;
         if low <= value && value <= high {
             // observed: `mr r4,r6` / `mr r5,value` before `bl 0x8022C120`.
-            let index = fn_8022c120(node, value) as u16;
+            let index = fn_8022c120(object as u32, node, value) as u16;
             platform::write_u16(object + B289_SELECTOR + 2, index);
             return index;
         }

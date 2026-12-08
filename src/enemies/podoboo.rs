@@ -583,7 +583,9 @@ pub unsafe fn fn_80a2dc30(id: u32, _context: u32, holder: usize) {
 /// medium - every call, string and store is literal; `0x80097EA0`'s dropped
 /// argument and the slot `+0x6C`'s zero-argument shape are inferred.
 pub unsafe fn fn_80a2dcc0(this: usize, _context: u32, holder: usize) -> u32 {
-    call0(W92_FN_80097EA0);
+    // observed 0x80A2DCDC: r3 = this, r4 = context and r5 = holder are still
+    // live at the `bl 0x80097EA0`, and that callee reads `0x4(r5)`.
+    call3(W92_FN_80097EA0, this as u32, _context, holder as u32);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
@@ -625,7 +627,7 @@ pub unsafe fn fn_80a2dcc0(this: usize, _context: u32, holder: usize) -> u32 {
         platform::read_u32(DAT_8042A050),
         this as u32,
         1,
-        platform::read_u8(name) as u32,
+        platform::read_u8(name) as i8 as i32 as u32,
     );
 
     call2(FN_80064D10, this as u32, 1);
