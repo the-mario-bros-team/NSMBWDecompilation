@@ -21399,7 +21399,10 @@ pub unsafe fn fn_802057e8(status: i32) {
 /// # Confidence
 /// high - the fill address, the `0x22` length and both stores are literal.
 pub unsafe fn fn_80205fec(index: i32) {
-    let record = SCO_POOL_803D2044 + index as usize * SCO_POOL_STRIDE;
+    // observed 0x80206000: `mulli r0,r3,34` then 0x80206010 `add r3,r3,r0`
+    // keep the index a 32-bit word; `index as usize` would sign-extend a
+    // negative index into a 64-bit guest address.
+    let record = SCO_POOL_803D2044 + (index as u32 as usize) * SCO_POOL_STRIDE;
     platform::call3(MEMSET_WRAPPER, record as u32, 0, SCO_POOL_STRIDE as u32);
     platform::write_u8(record + SCO_POOL_STATE, 0);
 }

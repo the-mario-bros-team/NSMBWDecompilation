@@ -13442,7 +13442,9 @@ pub unsafe fn fn_80193e40(text: usize) {
 /// # Confidence
 /// high - every branch, offset and callee is literal.
 pub unsafe fn fn_80193f00(index: i32) {
-    let record = read_u32(WND_MESSAGE_TABLE) as usize + index as usize * 0x4C;
+    // observed 0x80193F10: `mulli r0,r3,76; add r30,r3,r0` - the index is a
+    // 32-bit word, so it must not sign-extend into the record address.
+    let record = read_u32(WND_MESSAGE_TABLE) as usize + index as u32 as usize * 0x4C;
     let message = read_u32(record + 0x08) as usize;
     if message == 0 {
         return;

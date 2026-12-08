@@ -14710,8 +14710,10 @@ pub unsafe fn fn_802337b0(x: i32, y: i32, code: i32) {
         glyph -= 100;
     }
     let table = if code < 100 { GLYPH_LOW } else { GLYPH_HIGH };
-    let cell = (glyph / 5) as usize;
-    let mut record = table + cell * 0x1C;
+    // observed 0x80233814: `rlwinm r0,r0,2,0,29` finishes the cell stride as a
+    // 32-bit `*28` (`rlwinm r0,r5,3,0,28` / `subf` / `rlwinm ...,2,0,29`).
+    let cell = (glyph / 5) as u32;
+    let mut record = table + cell.wrapping_mul(0x1C) as usize;
     // observed: the `+0x08` word gates the vertical scale and the `+0x0A`
     // word the horizontal one; the existing console constants name them the
     // other way round, so the roles are spelled out here.
@@ -14724,8 +14726,13 @@ pub unsafe fn fn_802337b0(x: i32, y: i32, code: i32) {
     }
     // observed: the stride and the four colours are `lhz` (zero-extended halfwords).
     let stride = platform::read_u16(CONSOLE_STRIDE) as i32;
-    let base = platform::read_u32(CONSOLE_PIXELS) as i32;
-    let mut ptr = (x * y_scale * 2 + base + y * x_scale * stride * 2) as usize;
+    // observed 0x80233858: `lwz r12,0xffffa120(r12)` (CONSOLE_PIXELS), then
+    // 0x8023386C..0x80233884 `mullw` / `rlwinm ...,1,0,30` / `add r8,r12,r8` /
+    // `add r11,r11,r8` -- the base word is added unsigned and the sum is 32-bit.
+    let base = platform::read_u32(CONSOLE_PIXELS);
+    let mut ptr = base
+        .wrapping_add((x * y_scale * 2) as u32)
+        .wrapping_add((y * x_scale * stride * 2) as u32) as usize;
     let background = platform::read_u16(CONSOLE_COLOUR_BG) as i32;
     let colour_0 = platform::read_u16(CONSOLE_COLOUR_0) as i32;
     let colour_1 = platform::read_u16(CONSOLE_COLOUR_1) as i32;
@@ -14767,7 +14774,10 @@ pub unsafe fn fn_802337b0(x: i32, y: i32, code: i32) {
             word = word.wrapping_shl(2);
             ptr += 4;
         }
-        ptr = (ptr as i32 + (stride * x_scale - 6 * y_scale) * 2) as usize;
+        // observed 0x80233A38..0x80233A50: `mullw r8,r8,r6` / `subf r8,r7,r8`
+        // / `rlwinm r8,r8,1,0,30` / `add r11,r11,r8` -- 32-bit, unsigned.
+        ptr = (ptr as u32)
+            .wrapping_add(((stride * x_scale - 6 * y_scale) * 2) as u32) as usize;
         record += 4;
     }
 }
@@ -15340,7 +15350,10 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
     let first_offset = platform::read_u32(root + 0x10) as usize;
     let mut node = if first_offset == 0 { 0 } else { root + first_offset };
     if node != 0 {
-        let second_offset = platform::read_u32(node + (index as usize + 1) * 0x10 + 0x14) as usize;
+        // observed 0x8023FA88: `addi r5,r5,1` / `rlwinm r5,r5,4,0,27` /
+        // `add r5,r0,r5` -- `(index + 1) * 0x10` in 32 bits.
+        let offset = (index as u32).wrapping_add(1).wrapping_shl(4) as usize;
+        let second_offset = platform::read_u32(node + offset + 0x14) as usize;
         node = if second_offset == 0 { 0 } else { node + second_offset };
     }
     let mask_a = platform::read_u32(node + 4);

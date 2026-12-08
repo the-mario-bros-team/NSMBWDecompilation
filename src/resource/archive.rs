@@ -5467,7 +5467,9 @@ pub unsafe fn fn_802690d0(this: usize, path: usize) -> u32 {
     platform::call2(SOUND_BLOCK_INSTALL, this as u32, (this + ARCHIVE_BLOCK) as u32);
     let mut remaining = platform::call1(FN_STRLEN, path as u32) as i32;
     let mut index = remaining - 1;
-    let mut cursor = (path as i32).wrapping_add(index) as usize;
+    // observed 0x80269194: `add r3,r30,r31` is a 32-bit add of the path and the
+    // index, so the wrapped sum is zero-extended, not sign-extended.
+    let mut cursor = (path as i32).wrapping_add(index) as u32 as usize;
     if index >= 0 {
         loop {
             let byte = platform::read_u8(cursor);
@@ -20363,7 +20365,9 @@ pub unsafe fn fn_802bc120(out: usize, first: u32, second: u32, heap: i32) {
     if heap == 0 {
         heap = platform::read_i32(SDA_CURRENT_HEAP);
     }
-    let block = fn_802b9270(size, heap as usize, 0x20);
+    // observed: the heap handle is a 32-bit word in `r6`, so a negative value is
+    // a guest address with its top bit set, not a sign-extended usize.
+    let block = fn_802b9270(size, heap as u32 as usize, 0x20);
     platform::write_u32(out + 0x04, block);
     platform::write_u32(out + 0x10, 0);
     platform::write_u32(out + 0x0C, 0);

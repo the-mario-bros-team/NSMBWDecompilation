@@ -15635,7 +15635,9 @@ pub unsafe fn fn_802838a0(value: f32, curve: usize) -> f32 {
         }
     }
 
-    let mode = platform::read_i32(curve) as usize;
+    // observed 0x802838E0: `rlwinm r0,r0,2,0,29` scales the mode word in 32 bits,
+    // so a mode with bit 31 set is a wrapped index, not a 64-bit address delta.
+    let mode = platform::read_i32(curve) as u32 as usize;
     let table = platform::read_u32(0x8034_F288 + mode * 4) as usize;
     let index = (0.5f32 + 256.0 * (x * 0.5)) as usize;
     let sampled = read_f32(table + index * 4);
@@ -15692,7 +15694,9 @@ pub unsafe fn fn_802837c0(value: f32, curve: usize) -> f32 {
         }
     }
 
-    let mode = platform::read_i32(curve) as usize;
+    // observed 0x80283800: `rlwinm r5,r0,2,0,29` scales the mode word in 32 bits,
+    // so a mode with bit 31 set is a wrapped index, not a 64-bit address delta.
+    let mode = platform::read_i32(curve) as u32 as usize;
     let table = platform::read_u32(0x8034_F288 + mode * 4) as usize;
     let index = (0.5f32 + 256.0 * ((1.0 + x) * 0.5)) as usize;
     let mut sampled = read_f32(table + index * 4);
@@ -20381,7 +20385,9 @@ pub unsafe fn fn_802946f0(fog: usize, instance: usize, near_rgba: usize, far_rgb
 /// `vectors+4*count+4` and of array 1 at `vectors+8*count+8+4*extra`, after the
 /// corresponding pointer store.
 pub unsafe fn fn_80294b30(header: usize) {
-    let table = header + platform::read_i32(header) as usize;
+    // observed 0x80294B3C: `lwz r0,0x0(r3)` then `add r6,r3,r0`; the header word
+    // joins the address as a 32-bit value, so it must not sign-extend.
+    let table = header + platform::read_i32(header) as u32 as usize;
     let node_count = platform::read_u16(table + 0x04) as i32;
 
     let mut node = table;

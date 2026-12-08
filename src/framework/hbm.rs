@@ -333,7 +333,9 @@ pub unsafe fn fn_80109950(object: usize) {
     platform::write_u32(object + 0xC4, 0);
     platform::write_u32(object + 0xC8, 0);
     platform::write_u32(object + 0xD0, one);
-    let region = platform::read_i32(SDA_4778_REGION) as usize;
+    // observed 0x801099F4: `mulli r5,r6,12` + `lhzx r0,r3,r5` - the region
+    // index is scaled in 32 bits, so truncate before widening.
+    let region = platform::read_i32(SDA_4778_REGION) as u32 as usize;
     let total = platform::read_u16(G_803504E0_REGION_TABLE) as u32;
     let current = platform::read_u16(G_803504E0_REGION_TABLE + region * 12) as u32;
     platform::write_u32(object + 0xD8, one);

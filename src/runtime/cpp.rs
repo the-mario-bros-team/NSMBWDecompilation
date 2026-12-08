@@ -3119,9 +3119,12 @@ pub unsafe fn fn_802d2e50() {
 /// # Confidence
 /// high
 pub unsafe fn fn_802d2f20(param_1: u8) -> u8 {
-    let u_var1 = unsafe { *(0x8042_48CC as *const u8) };
+    // observed 0x802D2F48 `lbz r30,0xC(r31)` and 0x802D2F50 `stb r29,0xC(r31)`
+    // with `r31 = 0x8042_48C0`: a guest data byte, so it is read and written
+    // through the platform instead of being dereferenced as a host pointer.
+    let u_var1 = platform::read_u8(0x8042_48CC);
     platform::call1(0x801C_8E10, param_1 as u32);
-    unsafe { *(0x8042_48CC as *mut u8) = param_1; }
+    platform::write_u8(0x8042_48CC, param_1);
     u_var1
 }
 
@@ -3138,9 +3141,11 @@ pub unsafe fn fn_802d2f20(param_1: u8) -> u8 {
 /// # Confidence
 /// high
 pub unsafe fn fn_802d2f80(param_1: u8) -> u8 {
-    let u_var1 = unsafe { *(0x8042_48CD as *const u8) };
+    // observed 0x802D2FA8 `lbz r30,0xD(r31)` / 0x802D2FB0 `stb r29,0xD(r31)`
+    // with `r31 = 0x8042_48C0`: a guest data byte, so it goes through the platform.
+    let u_var1 = platform::read_u8(0x8042_48CD);
     platform::call1(0x801C_8E40, param_1 as u32);
-    unsafe { *(0x8042_48CD as *mut u8) = param_1; }
+    platform::write_u8(0x8042_48CD, param_1);
     u_var1
 }
 
@@ -3157,9 +3162,11 @@ pub unsafe fn fn_802d2f80(param_1: u8) -> u8 {
 /// # Confidence
 /// high
 pub unsafe fn fn_802d2fe0(param_1: u8) -> u8 {
-    let u_var1 = unsafe { *(0x8042_48CE as *const u8) };
+    // observed 0x802D3008 `lbz r30,0xE(r31)` / 0x802D3010 `stb r29,0xE(r31)`
+    // with `r31 = 0x8042_48C0`: a guest data byte, so it goes through the platform.
+    let u_var1 = platform::read_u8(0x8042_48CE);
     platform::call1(0x801C_8F90, param_1 as u32);
-    unsafe { *(0x8042_48CE as *mut u8) = param_1; }
+    platform::write_u8(0x8042_48CE, param_1);
     u_var1
 }
 
@@ -3177,8 +3184,10 @@ pub unsafe fn fn_802d2fe0(param_1: u8) -> u8 {
 /// high
 pub unsafe fn fn_802d3040(param_1: u8, param_2: u8) {
     platform::call1(0x801C_8FC0, param_1 as u32);
-    unsafe { *(0x8042_48CF as *mut u8) = param_1; }
-    unsafe { *(0x8042_48D0 as *mut u8) = param_2; }
+    // observed 0x802D306C `stb r30,0xF(r3)` / 0x802D3070 `stb r31,0x10(r3)` with
+    // `r3 = 0x8042_48C0`: guest data bytes, so they go through the platform.
+    platform::write_u8(0x8042_48CF, param_1);
+    platform::write_u8(0x8042_48D0, param_2);
 }
 
 // ---------------------------------------------------------------------------
@@ -3760,7 +3769,9 @@ pub unsafe fn fn_802d74b0(value: u32) {
 /// high - one indexed store.
 pub unsafe fn fn_802d94d0(object: usize, value: u32, index: i32) {
     let array = platform::read_u32(object + 0x2C) as usize;
-    platform::write_u32((array as i32).wrapping_add(index.wrapping_mul(4)) as usize, value);
+    // observed 0x802D94D4 `rlwinm r0,r5,2,0,29` + 0x802D94D8 `stwx r4,r3,r0`: the
+    // scale and the add are 32-bit, so the address must not be sign-extended.
+    platform::write_u32(array.wrapping_add(index.wrapping_mul(4) as u32 as usize), value);
 }
 
 /// Calls `0x80228DD0` with the table at `0x80424CD8` and size `0x28`.
@@ -3851,7 +3862,9 @@ pub unsafe fn fn_802de524(value: u32) -> i32 {
 /// high - one indexed zero store.
 pub unsafe fn fn_802d94e0(object: usize, index: i32) {
     let array = platform::read_u32(object + 0x2C) as usize;
-    platform::write_u32((array as i32).wrapping_add(index.wrapping_mul(4)) as usize, 0);
+    // observed 0x802D94E4 `rlwinm r0,r4,2,0,29` + 0x802D94E8 `stwx r4,r3,r0`: the
+    // scale and the add are 32-bit, so the address must not be sign-extended.
+    platform::write_u32(array.wrapping_add(index.wrapping_mul(4) as u32 as usize), 0);
 }
 
 /// Calls `0x80228DD0` with the table at `0x80424CE8` and size `0x18`.
@@ -4032,9 +4045,12 @@ pub unsafe fn fn_802dc6b8(arguments: usize, kind: u32) -> usize {
         let save_area = platform::read_i32(arguments + 8);
         let slot = index.wrapping_add(align);
         platform::write_u8(index_slot, (slot as u8).wrapping_add(char_bias as u8));
-        result = (save_area as isize
-            + (slot as isize).wrapping_mul(slot_stride as isize)
-            + save_offset as isize) as usize;
+        // observed 0x802DC728..0x802DC73C: `lwz r0,0x8(r3)` then `mullw r5,r7,r11`
+        // and two `add`s - the slot address is a 32-bit wrap of the saved word,
+        // so it must stay unsigned here (the word is a stack address >= 0x8000_0000).
+        result = (save_area as u32)
+            .wrapping_add((slot as u32).wrapping_mul(slot_stride as u32))
+            .wrapping_add(save_offset as u32) as usize;
     } else {
         // observed: `index = 8` marks "spilled"; the overflow cursor is
         // rounded up to the 4- or 8-byte stack slot.
@@ -4044,7 +4060,11 @@ pub unsafe fn fn_802dc6b8(arguments: usize, kind: u32) -> usize {
             .wrapping_add(stack_stride)
             .wrapping_sub(1)
             & !(stack_stride - 1);
-        result = candidate as usize;
+        // observed 0x802DC74C..0x802DC760: `addi`/`nor`/`and` round the cursor in
+        // 32 bits; it becomes the guest address of the next stack slot, so the
+        // word at `arguments + 4` is an address >= 0x8000_0000 and must not be
+        // sign-extended into `usize`.
+        result = candidate as u32 as usize;
         platform::write_i32(arguments + 4, candidate.wrapping_add(stack_stride));
     }
     if kind == 0 {

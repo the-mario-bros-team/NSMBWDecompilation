@@ -2066,9 +2066,11 @@ pub unsafe fn fn_80271910(this: usize, arg: u32, track: usize) {
 /// # Confidence
 /// high - one load, one sign extension.
 pub unsafe fn fn_802719b0(this: usize, index: i32) -> i32 {
-    let addr = (this as isize)
-        .wrapping_add((index as isize).wrapping_mul(2))
-        .wrapping_add(0x140) as usize;
+    // observed 0x802719B0: `rlwinm r0,r4,1,0,30; add r3,r3,r0` - the index
+    // scales as a 32-bit word, so it must not sign-extend into the address.
+    let addr = this
+        .wrapping_add((index as u32 as usize).wrapping_mul(2))
+        .wrapping_add(0x140);
     platform::read_u16(addr) as i16 as i32
 }
 
@@ -2093,9 +2095,10 @@ pub unsafe fn fn_802719b0(this: usize, index: i32) -> i32 {
 /// # Confidence
 /// high - one store.
 pub unsafe fn fn_802719c0(this: usize, index: i32, value: u16) {
-    let addr = (this as isize)
-        .wrapping_add((index as isize).wrapping_mul(2))
-        .wrapping_add(0x140) as usize;
+    // observed 0x802719C0: `rlwinm r0,r4,1,0,30; add r3,r3,r0` - 32-bit scale.
+    let addr = this
+        .wrapping_add((index as u32 as usize).wrapping_mul(2))
+        .wrapping_add(0x140);
     platform::write_u16(addr, value);
 }
 
@@ -2237,9 +2240,10 @@ pub unsafe fn fn_80271b90(this: usize, index: i32) -> u32 {
     if index > 0xf {
         return 0;
     }
-    let addr = (this as isize)
-        .wrapping_add((index as isize).wrapping_mul(4))
-        .wrapping_add(0x100) as usize;
+    // observed 0x80271BA0: `rlwinm r0,r4,2,0,29; add r3,r3,r0` - 32-bit scale.
+    let addr = this
+        .wrapping_add((index as u32 as usize).wrapping_mul(4))
+        .wrapping_add(0x100);
     platform::read_u32(addr)
 }
 
@@ -2272,15 +2276,17 @@ pub unsafe fn fn_80271b90(this: usize, index: i32) -> u32 {
 /// # Confidence
 /// high - both ranges and the global fallback are explicit.
 pub unsafe fn fn_80271ce0(this: usize, index: i32) -> usize {
+    // observed 0x80271CE8: `rlwinm r0,r4,1,0,30; add r3,r3,r0` and
+    // 0x80271D0C: `addi r0,r4,-16; rlwinm r0,r0,1,0,30` - 32-bit scales.
     if index < 0x10 {
-        return (this as isize)
-            .wrapping_add((index as isize).wrapping_mul(2))
-            .wrapping_add(0x140) as usize;
+        return this
+            .wrapping_add((index as u32 as usize).wrapping_mul(2))
+            .wrapping_add(0x140);
     }
     if index > 0x1f {
         return 0;
     }
-    (SEQ_GLOBAL_TRACK_VALUES as isize).wrapping_add((index as isize - 0x10).wrapping_mul(2)) as usize
+    SEQ_GLOBAL_TRACK_VALUES.wrapping_add((index as u32 as usize).wrapping_sub(0x10).wrapping_mul(2))
 }
 
 // ===========================================================================
@@ -4552,10 +4558,11 @@ pub unsafe fn fn_80273c40(this: usize, mode: i32) {
 /// # Confidence
 /// high - the bound and scaled address are explicit.
 pub unsafe fn fn_80273db0(this: usize, index: i32) -> usize {
+    // observed 0x80273DB8: `rlwinm r0,r4,1,0,30; add r3,r3,r0` - 32-bit scale.
     if index < 0x10 {
-        return (this as isize)
-            .wrapping_add((index as isize).wrapping_mul(2))
-            .wrapping_add(0xa4) as usize;
+        return this
+            .wrapping_add((index as u32 as usize).wrapping_mul(2))
+            .wrapping_add(0xa4);
     }
     0
 }
@@ -4979,7 +4986,8 @@ pub unsafe fn fn_802754b0(this: usize, destroy: i32) -> usize {
 /// # Confidence
 /// high - one scaled load.
 pub unsafe fn fn_80275560(this: usize, index: i32) -> u32 {
-    platform::read_u32(this.wrapping_add((index as usize).wrapping_mul(0x10)) + 8)
+    // observed 0x80275560: `rlwinm r0,r4,4,0,27; add r3,r3,r0` - 32-bit scale.
+    platform::read_u32(this.wrapping_add((index as u32 as usize).wrapping_mul(0x10)) + 8)
 }
 
 // ===========================================================================
@@ -10327,7 +10335,8 @@ pub unsafe fn fn_8027a850(this: usize, first: u32, second: u32) {
 /// # Confidence
 /// high - one load and one widening conversion.
 pub unsafe fn fn_8027a8e0(this: usize, index: i32) -> f64 {
-    platform::read_f32(this + 0x44 + index as usize * 4) as f64
+    // observed 0x8027A8E0: `rlwinm r0,r4,2,0,29; add r3,r3,r0` - 32-bit scale.
+    platform::read_f32(this + 0x44 + index as u32 as usize * 4) as f64
 }
 
 // ===========================================================================
@@ -10357,7 +10366,8 @@ pub unsafe fn fn_8027a8e0(this: usize, index: i32) -> f64 {
 /// high - one narrowing conversion and one store; the split between `f1` and
 /// `r4`/`r5` follows the export's parameter numbering.
 pub unsafe fn fn_8027a8f0(value: f64, this: usize, index: i32) {
-    platform::write_f32(this + 0x58 + index as usize * 4, value as f32);
+    // observed 0x8027A8F0: `rlwinm r0,r4,2,0,29; add r3,r3,r0` - 32-bit scale.
+    platform::write_f32(this + 0x58 + index as u32 as usize * 4, value as f32);
 }
 
 // ===========================================================================
@@ -11197,7 +11207,8 @@ pub unsafe fn fn_8027bf50(this: usize, out: usize, index: i32) -> u32 {
         return 0;
     }
 
-    let slot = table + index as usize * 8;
+    // observed 0x8027BFB4: `rlwinm r0,r30,3,0,28; add r6,r3,r0` - 32-bit scale.
+    let slot = table + index as u32 as usize * 8;
     let layout = platform::read_u8(table + 1);
 
     if layout == 0 {
@@ -12975,7 +12986,8 @@ pub unsafe fn fn_8027c4b0(handle: usize, out: usize, tail: usize, index: i32) ->
 
         let count = platform::read_u8(table) as i32;
         if index < count {
-            let entry_offset = (index as usize) * 8;
+            // observed 0x8027C52C: `rlwinm r0,r29,3,0,28; add r6,r3,r0`.
+            let entry_offset = (index as u32 as usize) * 8;
             let entry = platform::call3(
                 FUN_80283A60,
                 platform::read_u8(table + entry_offset + 4) as u32,

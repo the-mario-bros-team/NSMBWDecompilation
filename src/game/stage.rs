@@ -9431,7 +9431,12 @@ pub unsafe fn fn_80073ac0(this: usize, owner: usize, point: usize) {
 /// high - the arithmetic, the unrolled scan, the copy and the zero fill are all
 /// literal; only the meaning of the per-cell floats is inferred.
 pub unsafe fn fn_8007d5b0(this: usize, key: usize, column: i32, row: i32) -> u32 {
-    let base = this + row as usize * 0x2200 + 0x1078 + column as usize * 0x440;
+    // observed 0x8007D5B0: `mulli r6,r6,0x2200` / `mulli r5,r5,0x1088` /
+    // `add` -- the grid offsets are 32-bit multiplies of signed ints.
+    let base = (this as u32)
+        .wrapping_add((row as u32).wrapping_mul(0x2200))
+        .wrapping_add(0x1078)
+        .wrapping_add((column as u32).wrapping_mul(0x440)) as usize;
     let threshold = read_f32(key + 0x14);
     let mut index = 0u32;
     let mut slot;
@@ -9518,7 +9523,12 @@ pub unsafe fn fn_8007d5b0(this: usize, key: usize, column: i32, row: i32) -> u32
 /// high - every operation matches the horizontal twin except the two literal
 /// offsets.
 pub unsafe fn fn_8007d770(this: usize, key: usize, column: i32, row: i32) -> u32 {
-    let base = this + row as usize * 0x2200 + 0x1078 + column as usize * 0x440;
+    // observed 0x8007D770: `mulli r6,r6,0x2200` / `mulli r5,r5,0x1088` /
+    // `add` -- the grid offsets are 32-bit multiplies of signed ints.
+    let base = (this as u32)
+        .wrapping_add((row as u32).wrapping_mul(0x2200))
+        .wrapping_add(0x1078)
+        .wrapping_add((column as u32).wrapping_mul(0x440)) as usize;
     let threshold = read_f32(key + 0x2c);
     let mut index = 0u32;
     let mut slot;
@@ -15897,7 +15907,9 @@ pub(crate) unsafe fn call2_f64_3u32(addr: usize, a: f64, b: f64, c: u32, d: u32,
 /// the packed halfword is inferred from [`fn_800b5c50`].
 pub unsafe fn fn_800b39c0(scale: f64, index: i32, count: u32) {
     let table = read_u32(W104_G_SAMPLE_TABLE) as usize;
-    let slot = read_u32(table + index as usize * 4 + 4);
+    // observed 0x800B39CC: `rlwinm r0,r3,2,0,29` -- the index is shifted as a
+    // 32-bit word, so a signed `index as usize * 4` would sign-extend.
+    let slot = read_u32(table + (index as u32).wrapping_mul(4) as usize + 4);
     let sample = fn_800b5c50(slot as usize) as i32;
     crate::platform::in_frame(0x800B_38D0, || fn_800b38d0(scale, sample, count));
 }
@@ -16110,7 +16122,9 @@ pub unsafe fn fn_800bea00(
     variant: i32,
     height: f64,) {
     let archive = read_u32(G_ARC_MANAGER) as usize;
-    let index = variant as usize;
+    // observed 0x800BEA18: `mulli r0,r7,88` -- the variant offset is a 32-bit
+    // multiply, so a signed `variant as usize` would sign-extend.
+    let index = variant as u32 as usize;
     let mut handle = crate::platform::GuestLocal::new( [0u32; 18]);
     handle[0] = platform::call3(
         0x800D_F180,
@@ -19552,7 +19566,10 @@ pub unsafe fn fn_800bef00(this: usize, rows: i32, columns: i32, variant: i32) {
     let word_b = read_u32(W100_CELL_WORD_B);
     let word_c = read_u32(W100_CELL_WORD_C);
     let tail = read_u32(W100_F_68F0);
-    let mirror = W104_LIFT_MIRROR + variant as usize * 0x58;
+    // observed 0x800BEF58: `mulli r0,r6,88` / `add r6,r9,r0` -- the mirror
+    // offset is a 32-bit multiply, so a signed `variant as usize` would
+    // sign-extend.
+    let mirror = W104_LIFT_MIRROR + (variant as u32).wrapping_mul(0x58) as usize;
     let mirror_first = read_u8(mirror) != 0;
     let mirror_second = read_u8(mirror + 1) != 0;
 

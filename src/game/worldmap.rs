@@ -1899,7 +1899,9 @@ pub unsafe fn wm_set_sound_by_mode(actor: usize, mode: u32) {
         mode = 0;
     }
     let player = platform::read_u32(actor + PLAYER_INDEX);
-    let index = platform::read_i32(actor + 0x1564) as isize;
+    // observed 0x80145F90: `lwz r0,0x1564(r29)` + `rlwinm r0,r0,2,0,29`, i.e. the
+    // index is scaled as an unsigned word and never sign-extends.
+    let index = platform::read_i32(actor + 0x1564) as u32 as usize;
     if mode == 1 {
         let table = if player == 0 {
             SOUND_TABLE_P0
@@ -1908,7 +1910,7 @@ pub unsafe fn wm_set_sound_by_mode(actor: usize, mode: u32) {
         } else {
             SOUND_TABLE_OTHER
         };
-        let id = platform::read_u32((table as isize + index * 4) as usize);
+        let id = platform::read_u32(table + index * 4);
         platform::call3(FUN_80057E70, actor as u32, id, 1);
     } else if mode == 2 {
         let id = if player == 0 {

@@ -4,12 +4,13 @@
 // signature. Output: crates/native-hooks/src/generated.rs (do not edit by hand).
 //
 //   node tools/gen-native-adapters.mjs dActor_c dEn_c ... [module:<rel> ...] [not:<class> ...]
-//                                      [addr:<hex> ...]
+//                                      [addr:<hex> ...] [addrs:<file> ...]
 //
 // `module:<rel>` (d_profileNP, d_basesNP, d_enemiesNP, d_en_bossNP) adds every
 // function of that REL with a Rust body, except those of the `not:` classes.
 // `addr:<hex>` adds one main-program function with no class (OS/SDK code such
-// as `addr:801ed3c0`).
+// as `addr:801ed3c0`). `addrs:<file>` reads one `addr:<hex>` (or bare hex) per
+// line, so a long list does not overflow the command line.
 // They go to REL_BODIES by their location in the module's text section, and
 // native-hooks switches them in when the module links.
 //
@@ -30,6 +31,12 @@ const OUT = path.join(ROOT, 'crates', 'native-hooks', 'src', 'generated.rs');
 const argv = process.argv.slice(2);
 const classes = new Set(argv.filter((a) => !/^(module|not|addr):/.test(a)));
 const addrs = new Set(argv.filter((a) => a.startsWith('addr:')).map((a) => a.slice(5).toLowerCase().replace(/^0x/, '')));
+for (const f of argv.filter((a) => a.startsWith('addrs:')).map((a) => a.slice(6))) {
+  for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+    const a = line.trim().replace(/^addr:/, '').replace(/^0x/, '').toLowerCase();
+    if (a) addrs.add(a);
+  }
+}
 const modules = new Set(argv.filter((a) => a.startsWith('module:')).map((a) => a.slice(7)));
 const except = new Set(argv.filter((a) => a.startsWith('not:')).map((a) => a.slice(4)));
 // Each REL's text section (index 1) at its placeholder address: module id, start.

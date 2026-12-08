@@ -9188,7 +9188,9 @@ pub unsafe fn fn_802ec4c4(
     if last < 0x25 {
         let count = (last as i32).wrapping_sub(first).wrapping_add(1);
         platform::write_u32(out_len, (count as u32).wrapping_mul(4));
-        let address = TRK_GPR_CONTEXT.wrapping_add((first as usize).wrapping_mul(4));
+        // observed 0x802EC518: `rlwinm r3,r3,2,0,29` + `add r4,r8,r3` - the
+        // register index is shifted in 32 bits, so truncate before widening.
+        let address = TRK_GPR_CONTEXT.wrapping_add((first as u32 as usize).wrapping_mul(4));
         result = if direction == 0 {
             platform::in_frame(0x802E_AFA8, || fn_802eafa8(buffer as usize, address, count as u32)) as u32
         } else {
@@ -14337,7 +14339,9 @@ pub unsafe fn fn_802e624c(
     let half = read_f64(sda2(-0x35E0));
 
     // observed: `lwz r3, (0x802fe1b8 + prec*4)` - MSL `init_jk[prec]`.
-    let jk = platform::read_u32(0x802F_E1B8 + prec as usize * 4) as i32;
+    // observed 0x802E6278: `rlwinm r11,r7,2,0,29` + `lwzx r21,r10,r11` - the
+    // index is scaled in 32 bits, so truncate before widening.
+    let jk = platform::read_u32(0x802F_E1B8 + (prec as u32 as usize) * 4) as i32;
     let jx = nx - 1;
 
     // observed: `jv = (e0-3)/24` clamped at zero, then `q0 = e0 - 24*(jv+1)`.

@@ -468,7 +468,9 @@ pub unsafe fn set_msr(msr: u32) {
 pub unsafe fn disable_interrupts() -> u32 {
     let msr = get_msr();
     set_msr(msr & !MSR_EE);
-    msr & MSR_EE
+    // observed 0x801B114C: `rlwinm r3,r3,17,31,31` rotates the old MSR left by
+    // 17 and keeps bit 31, i.e. it returns MSR[EE] as 0 or 1, not the 0x8000 mask.
+    u32::from(msr & MSR_EE != 0)
 }
 
 /// Restores interrupt state captured by [`disable_interrupts`].
@@ -482,7 +484,7 @@ pub unsafe fn disable_interrupts() -> u32 {
 /// - `was_enabled`: the value returned by [`disable_interrupts`].
 ///
 /// # Returns
-/// Nothing.
+/// `MSR[EE]` as it was before the write, as 0 or 1.
 ///
 /// # Side effects
 /// Sets `MSR[EE]` when `was_enabled != 0`, clears it otherwise.
@@ -493,13 +495,16 @@ pub unsafe fn disable_interrupts() -> u32 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn restore_interrupts(was_enabled: u32) {
+pub unsafe fn restore_interrupts(was_enabled: u32) -> u32 {
     let msr = get_msr();
     if was_enabled != 0 {
         set_msr(msr | MSR_EE);
     } else {
         set_msr(msr & !MSR_EE);
     }
+    // observed 0x801B119C: `rlwinm r3,r4,17,31,31` returns the MSR[EE] read at
+    // 0x801B1184 (before the `mtmsr`) as 0 or 1, not the 0x8000 mask.
+    u32::from(msr & MSR_EE != 0)
 }
 
 /// Unconditionally enables external interrupts.
@@ -513,7 +518,7 @@ pub unsafe fn restore_interrupts(was_enabled: u32) {
 /// None.
 ///
 /// # Returns
-/// Nothing.
+/// `MSR[EE]` as it was before the write, as 0 or 1.
 ///
 /// # Side effects
 /// Sets `MSR[EE]`. `os_init` calls this once, near the end, after the
@@ -525,8 +530,12 @@ pub unsafe fn restore_interrupts(was_enabled: u32) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn enable_interrupts() {
-    set_msr(get_msr() | MSR_EE);
+pub unsafe fn enable_interrupts() -> u32 {
+    let msr = get_msr();
+    set_msr(msr | MSR_EE);
+    // observed 0x801B116C: `rlwinm r3,r3,17,31,31` returns the old MSR[EE] as
+    // 0 or 1, not the 0x8000 mask that was written.
+    u32::from(msr & MSR_EE != 0)
 }
 
 // ---------------------------------------------------------------------------
@@ -34072,7 +34081,10 @@ pub unsafe fn fn_801b0860(source: usize, dest: usize, x_base: u32, dest_stride: 
     let grid_h = read_u16(font + 0x1c) as i32;
     let data_offset = read_u32(font + 0x24) as i32;
     let block_stride = ((read_u16(font + 0x1e) & 0xfff8) as i32).wrapping_mul(2);
-    let image_base = font.wrapping_add(data_offset as usize);
+    // observed 0x801B090C/0x801B091C: `lwz r6,0x24(r4)` + `add r22,r4,r6` - the
+    // data offset is a plain 32-bit word, so it must not be sign-extended into
+    // a 64-bit address.
+    let image_base = font.wrapping_add(data_offset as u32 as usize);
     let per_page = grid_w.wrapping_mul(grid_h);
     // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
     let divw = |a: i32, b: i32| a.checked_div(b).unwrap_or(if a < 0 { -1 } else { 0 });
@@ -34987,10 +34999,15 @@ pub unsafe fn fn_8024e180(_param_1: u32, _param_2: u32, param_3: u32, param_4: u
 
                     let records = read_u32(p6 + 0x2c);
                     if records != 0 {
+                        // observed 0x8024E8F0: `lha r0,0x48(r4)` then
+                        // `rlwinm r0,r0,2,0,29` + `lwzx` - the index is a
+                        // 32-bit sign-extended halfword, so a negative one
+                        // wraps below `records` instead of forming a 64-bit
+                        // address.
                         let index = (read_u16(drawable_ptr + 0x48) as i16 as i32)
                             .wrapping_mul(4);
                         write_u32(at(0x1c),
-                            read_u32(records as usize + index as usize));
+                            read_u32(records as usize + index as u32 as usize));
                         call1(0x8023_e6c0, at(0x1c) as u32);
                     }
                     let records = read_u32(p6 + 0x30);
@@ -34998,7 +35015,7 @@ pub unsafe fn fn_8024e180(_param_1: u32, _param_2: u32, param_3: u32, param_4: u
                         let index = (read_u16(drawable_ptr + 0x4a) as i16 as i32)
                             .wrapping_mul(4);
                         write_u32(at(0x18),
-                            read_u32(records as usize + index as usize));
+                            read_u32(records as usize + index as u32 as usize));
                         call1(0x8023_e7a0, at(0x18) as u32);
                     }
                     let records = read_u32(p6 + 0x34);
@@ -35007,14 +35024,14 @@ pub unsafe fn fn_8024e180(_param_1: u32, _param_2: u32, param_3: u32, param_4: u
                             let index = (read_u16(drawable_ptr + 0x4c) as i16 as i32)
                                 .wrapping_mul(4);
                             write_u32(at(0x14),
-                                read_u32(records as usize + index as usize));
+                                read_u32(records as usize + index as u32 as usize));
                             call2(0x8023_e880, at(0x14) as u32, 0x0b);
                         }
                         if read_u16(drawable_ptr + 0x4e) as i16 >= 0 {
                             let index = (read_u16(drawable_ptr + 0x4e) as i16 as i32)
                                 .wrapping_mul(4);
                             write_u32(at(0x10),
-                                read_u32(records as usize + index as usize));
+                                read_u32(records as usize + index as u32 as usize));
                             call2(0x8023_e880, at(0x10) as u32, 0x0c);
                         }
                     }

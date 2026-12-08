@@ -6771,7 +6771,7 @@ pub(crate) unsafe fn w109_step_angle(value: *mut i16, target: i16, max_step: i16
 ///
 /// # Arguments
 /// - `base`: descriptor. `+0x00` is the vtable, `+0x0C..+0x2C` the nine
-///   payload words and `+0x30` the factory.
+///   payload words and `+0x30` the result of calling the factory.
 /// - `name`: `"daPlBase_c::StateID_..."` rodata string.
 /// - `data`: that state's nine-word payload block.
 /// - `constructor`: the state's factory function.
@@ -6788,6 +6788,11 @@ pub(crate) unsafe fn w109_step_angle(value: *mut i16, target: i16, max_step: i16
 /// high - the call order, the rotated payload copy and the registration node
 /// are literal.
 pub(crate) unsafe fn w109_state_descriptor(base: usize, name: usize, data: usize, constructor: usize) {
+    // observed 0x800593b4: `stw r26,0x30(r3)` stores the *result* of the
+    // `bl 0x80047270` at 0x8005933c, not the factory's own address. Every
+    // factory in `0x80047270..0x80047380` and `0x8004D6F0..0x8004D810` is
+    // `lis r3,0x8037; addi r3,r3,0x7A04; blr`, i.e. it returns `0x80377A04`.
+    let instance = call0_u32(constructor);
     platform::call2(W109_STRING_INIT_8015F7C0, base as u32, name as u32);
     // observed: the compiler copies the nine payload words in this rotated
     // order - D[6..9], D[3..6], D[0..3] - not in address order.
@@ -6801,7 +6806,7 @@ pub(crate) unsafe fn w109_state_descriptor(base: usize, name: usize, data: usize
     platform::write_u32(base + 0x28, platform::read_u32(data + 0x04));
     platform::write_u32(base + 0x2C, platform::read_u32(data + 0x08));
     platform::write_u32(base, W109_DESCRIPTOR_VTABLE_803095A0);
-    platform::write_u32(base + 0x30, constructor as u32);
+    platform::write_u32(base + 0x30, instance);
     crate::runtime::cpp::fn_802dc780(base, W109_STATE_DTOR_8005B0F0, base - 0x0C);
 }
 
@@ -6809,7 +6814,7 @@ pub(crate) unsafe fn w109_state_descriptor(base: usize, name: usize, data: usize
 ///
 /// Each descriptor is a `0x34`-byte object: the shared vtable at `+0x00`, a
 /// name string initialised through `0x8015F7C0`, nine payload words at
-/// `+0x0C..+0x2C` and a factory at `+0x30`; its registration node starts `0x0C`
+/// `+0x0C..+0x2C` and the factory result at `+0x30`; its registration node starts `0x0C`
 /// bytes earlier and is handed to `0x802DC780` together with the shared
 /// destructor `0x8005B0F0`.
 ///
@@ -8808,8 +8813,9 @@ pub(crate) const W212C_CALLBACK_80067B40: usize = 0x8006_7B40;
 ///    call, so the snapshot is taken once;
 /// 2. calls the factory getter (`0x80066FB0` / `0x80067260`, both return
 ///    `0x80377A04`);
-/// 3. calls `0x8015F7C0(descriptor + 0x0C, tag)` to install the class pointer,
-///    the tag word and a monotonically increasing serial number;
+/// 3. calls `0x8015F7C0(descriptor, tag)` to install the class pointer, the tag
+///    word and a monotonically increasing serial number in `+0x00/+0x04/+0x08`
+///    (the class pointer is then overwritten by the vtable in step 4);
 /// 4. writes the nine snapshot words into `descriptor + 0x0C .. +0x2C` in
 ///    **reversed row order** - source rows `2`, `1`, `0`, i.e. indices
 ///    `[6,7,8]`, `[3,4,5]`, `[0,1,2]` - covers the vtable pointer with
@@ -8873,9 +8879,12 @@ pub unsafe fn fn_80067830() {
         platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x20),
     ];
     let first_factory = call0_u32(W212C_FACTORY_80066FB0);
+    // observed 0x800678b8: `addi r3,r30,12` with `r30 = 0x80355E68`, i.e. the
+    // descriptor base `0x80355E74` itself - `0x8015F7C0` writes `+0x00/+0x04/
+    // +0x08` of that pointer, so `+0x04` must end up holding the tag word.
     platform::call2(
         W212C_INIT_8015F7C0,
-        (W212C_DESCRIPTOR_80355E74 + 0x0C) as u32,
+        W212C_DESCRIPTOR_80355E74 as u32,
         W212C_TAG_8030EED8 as u32,
     );
     platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x0C, first[6]);
@@ -8909,9 +8918,11 @@ pub unsafe fn fn_80067830() {
         platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x20),
     ];
     let second_factory = call0_u32(W212C_FACTORY_80067260);
+    // observed 0x80067990: `addi r3,r30,76` with `r30 = 0x80355E68`, i.e. the
+    // second descriptor base `0x80355EB4` itself, not `+0x0C`.
     platform::call2(
         W212C_INIT_8015F7C0,
-        (W212C_DESCRIPTOR_80355EB4 + 0x0C) as u32,
+        W212C_DESCRIPTOR_80355EB4 as u32,
         W212C_TAG_8030EEF8 as u32,
     );
     platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x0C, second[6]);

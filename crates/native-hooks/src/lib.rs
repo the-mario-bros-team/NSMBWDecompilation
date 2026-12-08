@@ -15650,8 +15650,17 @@ pub fn install(system: &mut System) {
     let skipped = |addr: u32| {
         skip.split(',').any(|s| u32::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok() == Some(addr))
     };
+    // Bisecting a run: `NSMBW_RUST_BODIES_MIN`/`_MAX` (hex) keep only the bodies
+    // in that address range. Short enough for the environment, unlike a set.
+    let bound = |name: &str| {
+        std::env::var(name)
+            .ok()
+            .and_then(|s| u32::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok())
+    };
+    let (min, max) = (bound("NSMBW_RUST_BODIES_MIN"), bound("NSMBW_RUST_BODIES_MAX"));
+    let in_range = |addr: u32| min.is_none_or(|m| addr >= m) && max.is_none_or(|m| addr <= m);
     for &(addr, body, kind) in generated::BODIES {
-        if (all || GATED.contains(&addr)) && !skipped(addr) {
+        if (all || GATED.contains(&addr)) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
             match kind {
                 generated::Kind::Word => system.register_native(addr, body),
                 generated::Kind::Void => system.register_native_void(addr, body),
@@ -15681,7 +15690,7 @@ pub fn install(system: &mut System) {
     // REL bodies, by placeholder address in GATED/SET/SKIP: switched in
     // when their module links (see `System::register_native_rel`).
     for &(placeholder, module, offset, body, kind) in generated::REL_BODIES {
-        if (all || GATED.contains(&placeholder)) && !skipped(placeholder) && wanted(placeholder) {
+        if (all || GATED.contains(&placeholder)) && !skipped(placeholder) && wanted(placeholder) && (GATED.contains(&placeholder) || in_range(placeholder)) {
             let kind = match kind {
                 generated::Kind::Word => 0,
                 generated::Kind::Void => 1,

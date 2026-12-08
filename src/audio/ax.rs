@@ -2793,8 +2793,10 @@ pub unsafe fn fn_801a2050(voice: u32, dst: u32, count: i32) -> i32 {
     let mut remaining = actual;
     let mut out = dst as usize;
     while remaining > 0 {
+        // observed 0x801A20B8: `rlwinm r6,r7,1,0,30` then `lhax r0,r6,r5` -
+        // the read cursor is a 32-bit offset, so truncate before widening.
         let sample_addr =
-            JAS_RING_A + voice as usize * 0x168 + cursor as usize * 2;
+            JAS_RING_A + voice as usize * 0x168 + cursor as u32 as usize * 2;
         write_u16(out, read_u16(sample_addr));
         out += 2;
         cursor += 1;
