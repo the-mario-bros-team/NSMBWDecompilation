@@ -34,7 +34,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806b98c0(actor: usize) {
     // observed: the C drops the `this` argument of 0x806B96F0; it stays in r3.
     fn_806b96f0(actor);
-    if platform::read_u32(actor + 0x460) != 0 {
+    if crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).unk_460() != 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_C680));
         platform::in_frame(crate::platform::rel(0x806B_92C0u32), || fn_806b92c0(actor));
         vmethod0(actor + 0x394, 0x1C);
@@ -72,25 +72,25 @@ pub unsafe fn fn_806b9930(actor: usize) {
 
     abi_call1!(0x8008_C330, actor + 0x148);
     crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
-    platform::write_u32(actor + 0x470, 0x10);
+    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_470(0x10);
 
-    platform::write_u32(actor + 0x484, platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(actor)));
+    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(actor)));
 
     // unknown: 0x806B9800 is GQR-rejected; it returns a `s16` angle in r3.
     let angle = abi_call1!(crate::platform::rel(0x806B_9800), actor) as u16 as i16;
-    platform::write_u16(actor + 0x47C, angle as u16);
-    platform::write_u16(actor + 0x47E, angle as u16);
+    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_47c(angle as u16);
+    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_47e(angle as u16);
 
     let variant = platform::read_u8(player + 0x348);
     if variant == 0 {
         if (angle as u16).wrapping_add(0xD000) < 0x1001 {
-            platform::write_u16(actor + 0x47E, 0x3000);
+            crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_47e(0x3000);
         }
     } else if (angle as u16).wrapping_add(0xC000) < 0x1001 {
-        platform::write_u16(actor + 0x47E, 0x5000);
+        crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_47e(0x5000);
     }
 
-    platform::write_u32(actor + 0x480, abi_call1!(crate::platform::rel(0x80C3_DFD0), player as u32));
+    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_480(abi_call1!(crate::platform::rel(0x80C3_DFD0), player as u32));
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
@@ -957,13 +957,13 @@ pub unsafe fn fn_806b9720(actor: usize) -> u32 {
 /// are literal; the position-vector roles follow the established
 /// `0x8006CED0` usage in [`fn_806c9b70`].
 pub unsafe fn fn_806b9800(this: usize) -> u32 {
-    let target = abi_call1!(0x8005_F900, platform::read_u32(this + 0x484));
+    let target = abi_call1!(0x8005_F900, crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_484());
     let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, first.as_mut_ptr(), target);
     abi_call2!(0x8006_CED0, second.as_mut_ptr(), target);
-    let dy = second[1] - platform::read_f32(this + 0xB0);
-    let dx = first[0] - platform::read_f32(this + 0xAC);
+    let dy = second[1] - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+    let dx = first[0] - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     call_f32x2(0x8016_11C0, dy, dx)
 }
 

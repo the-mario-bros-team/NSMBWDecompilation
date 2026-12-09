@@ -208,9 +208,9 @@ pub unsafe fn fn_80b222e0(actor: usize) {
 /// writes.
 pub unsafe fn fn_80b22540(actor: usize) -> u32 {
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
-    record[1] = platform::read_u32(actor + 0xAC);
-    record[2] = (read_f32(actor + 0xB0) - 10.0f32).to_bits();
-    record[3] = platform::read_u32(actor + 0xB4);
+    record[1] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
+    record[2] = (crate::game::layouts::DBaseActor::at(actor as usize).pos().y() - 10.0f32).to_bits();
+    record[3] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
     record[4] = read_f32(crate::platform::rel(W94_F32_80B3285C)).to_bits();
     record[5] = read_f32(crate::platform::rel(W94_F32_80B3285C)).to_bits();
     record[6] = read_f32(crate::platform::rel(W94_F32_80B3285C)).to_bits();

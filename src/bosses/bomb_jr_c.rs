@@ -577,7 +577,7 @@ pub unsafe fn fn_80658280(actor: usize) {
     vmethod0(actor + 0x544, 0x1C);
 
     // observed: -1.0f is `0x807C899C`, 1.0f `0x807C8998`, 0.0f `0x807C8988`.
-    let direction = if platform::read_f32(crate::platform::rel(0x807C_8988)) < platform::read_f32(actor + 0xE8) {
+    let direction = if platform::read_f32(crate::platform::rel(0x807C_8988)) < crate::game::layouts::DBaseActor::at(actor as usize).speed().x() {
         1.0f32
     } else {
         -1.0f32
@@ -585,16 +585,16 @@ pub unsafe fn fn_80658280(actor: usize) {
     // The export keeps `(longlong)(int)fVar1` but only the `(short)(int)` form
     // reaches the fuse word.
     let step = direction as i32 as i16;
-    let fuse = (platform::read_u16(actor + 0x104) as i16)
-        .wrapping_sub((platform::read_u16(actor + 0x5F4) as i16).wrapping_mul(step));
-    platform::write_u16(actor + 0x104, fuse as u16);
+    let fuse = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16)
+        .wrapping_sub((crate::game::layouts::DaBombJrC::at(actor as usize).unk_5f4() as i16).wrapping_mul(step));
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((fuse as u16) as i16);
 
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
 
-    if platform::read_u16(actor + 0x500) == 0 {
-        let class_vtable = platform::read_u32(actor + 0x60) as usize;
+    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
+        let class_vtable = platform::read_u32(actor + crate::game::layouts::DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
             platform::read_u32(class_vtable + 0xD4) as usize,
             actor as u32,
@@ -605,11 +605,11 @@ pub unsafe fn fn_80658280(actor: usize) {
     let contact = abi_call1!(0x8007_2BC0, actor + 0x1EC);
     if contact != 0 {
         // observed: 0.0f is `0x807C895C`.
-        platform::write_f32(actor + 0xEC, platform::read_f32(crate::platform::rel(0x807C_895C)));
-        if platform::read_u8(actor + 0x5F9) != 0 {
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_895C)));
+        if crate::game::layouts::DaBombJrC::at(actor as usize).unk_5f9() != 0 {
             let hit = abi_call2!(0x8009_6240, actor, actor + 0xAC);
-            platform::write_u8(actor + 0x348, (hit as u8) ^ 1);
-            platform::write_u8(actor + 0x5F9, 0);
+            crate::game::layouts::DActor::at(actor as usize).set_facing((hit as u8) ^ 1);
+            crate::game::layouts::DaBombJrC::at(actor as usize).set_unk_5f9(0);
         }
         platform::in_frame(crate::platform::rel(0x8065_7BB0u32), || fn_80657bb0(actor));
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -621,7 +621,7 @@ pub unsafe fn fn_80658280(actor: usize) {
             position.as_ptr() as u32,
             0
         );
-        let class_vtable = platform::read_u32(actor + 0x60) as usize;
+        let class_vtable = platform::read_u32(actor + crate::game::layouts::DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
             platform::read_u32(class_vtable + 0xD4) as usize,
             actor as u32,
@@ -669,19 +669,19 @@ pub unsafe fn fn_806584b0(actor: usize) {
     abi_call3!(
         0x8015_F4F0,
         actor + 0x5F4,
-        (platform::read_u16(actor + 0x5F6) as i16) as i32 as u32,
+        (crate::game::layouts::DaBombJrC::at(actor as usize).unk_5f6() as i16) as i32 as u32,
         0x30
     );
 
-    let direction = if platform::read_f32(crate::platform::rel(0x807C_8988)) < platform::read_f32(actor + 0xE8) {
+    let direction = if platform::read_f32(crate::platform::rel(0x807C_8988)) < crate::game::layouts::DBaseActor::at(actor as usize).speed().x() {
         1.0f32
     } else {
         -1.0f32
     };
     let step = direction as i32 as i16;
-    let fuse = (platform::read_u16(actor + 0x104) as i16)
-        .wrapping_sub((platform::read_u16(actor + 0x5F4) as i16).wrapping_mul(step));
-    platform::write_u16(actor + 0x104, fuse as u16);
+    let fuse = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16)
+        .wrapping_sub((crate::game::layouts::DaBombJrC::at(actor as usize).unk_5f4() as i16).wrapping_mul(step));
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((fuse as u16) as i16);
 
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -700,14 +700,14 @@ pub unsafe fn fn_806584b0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
 
     let contact = abi_call1!(0x8007_2BC0, actor + 0x1EC);
-    if contact != 0 && platform::read_f32(actor + 0xEC) < platform::read_f32(crate::platform::rel(0x807C_89C0)) {
-        platform::write_f32(actor + 0xEC, platform::read_f32(crate::platform::rel(0x807C_8988)));
+    if contact != 0 && crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_89C0)) {
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_8988)));
     }
     abi_call2!(0x8006_EF40, actor + 0x1EC, 0);
     platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || fn_80657ea0(actor));
 
-    if platform::read_u16(actor + 0x500) == 0 {
-        let class_vtable = platform::read_u32(actor + 0x60) as usize;
+    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
+        let class_vtable = platform::read_u32(actor + crate::game::layouts::DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
             platform::read_u32(class_vtable + 0xD4) as usize,
             actor as u32,
@@ -873,7 +873,7 @@ pub unsafe fn fn_80658610(actor: usize) {
         position.as_ptr() as u32,
         0
     );
-    platform::write_f32(actor + 0xEC, platform::read_f32(crate::platform::rel(0x807C_8954)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_8954)));
 }
 
 /// Binds the `launch_bomb` clip and resets the actor's velocity stores.

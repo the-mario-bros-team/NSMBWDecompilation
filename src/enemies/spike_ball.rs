@@ -88,9 +88,9 @@ pub unsafe fn fn_8068c820(actor: usize) {
 /// high - every store and call is explicit; only the callee roles are unknown.
 pub unsafe fn fn_8068c8b0(actor: usize) {
     abi_call2!(0x8016_8520, actor + 0x3F0, 0);
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x478)));
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x47C)));
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x480)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::game::layouts::DaGabonRock::at(actor as usize).unk_478()));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(crate::game::layouts::DaGabonRock::at(actor as usize).unk_47c()));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(crate::game::layouts::DaGabonRock::at(actor as usize).unk_480()));
     abi_call2!(0x8016_F050, actor + 0x7C, actor + 0x100);
     abi_call3!(0x8008_C3E0, actor + 0x148, actor, crate::platform::rel(0x807C_9AB0u32));
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_9e(1);
@@ -125,12 +125,12 @@ pub unsafe fn fn_8068c8b0(actor: usize) {
 /// helper `0x8068C5A0` is recovered with `f32::from_bits`, and `+0x175` is
 /// `// inferred:` as an animation id.
 pub unsafe fn fn_8068ca80(actor: usize) {
-    let owner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x468)) as usize;
-    platform::write_u8(actor + 0x348, platform::read_u8(owner + 0x348));
-    platform::write_f32(actor + 0xE8, platform::read_f32(crate::platform::rel(0x807C_9A70)));
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_9AFC)));
-    platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(0x807C_9AFC)));
-    platform::write_f32(actor + 0xF4, platform::read_f32(crate::platform::rel(0x807C_9A70)));
+    let owner = abi_call1!(0x8016_2D00, crate::game::layouts::DaGabonRock::at(actor as usize).unk_468()) as usize;
+    crate::game::layouts::DActor::at(actor as usize).set_facing(platform::read_u8(owner + 0x348));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_9A70)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9AFC))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9AFC))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(platform::read_f32(crate::platform::rel(0x807C_9A70)));
     abi_call5!(
         0x8006_D090,
         actor + 0x1EC,
@@ -145,14 +145,14 @@ pub unsafe fn fn_8068ca80(actor: usize) {
     // (`stfs f1,0x4A8` after the call: the result is read from f1, not r3.)
     let height = call_f32_ret_u32(
         crate::platform::rel(0x8068_C5A0),
-        platform::read_f32(actor + 0x4A8),
+        crate::game::layouts::DaGabonRock::at(actor as usize).unk_4a8(),
         actor as u32,
     );
-    platform::write_f32(actor + 0x4A8, height);
+    crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_4a8(height);
 
-    platform::write_u8(actor + 0x175, 9);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_2d(9);
     if (platform::read_u32(actor + 4) >> 0x1C) & 1 != 0 {
-        platform::write_f32(actor + 0xB4, platform::read_f32(crate::platform::rel(0x807C_9B88)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9B88)));
     }
 }
 
@@ -251,19 +251,19 @@ pub unsafe fn fn_8068cd70(actor: usize) {
     );
     abi_call1!(0x8006_CD40, actor);
 
-    let top = platform::read_f32(crate::platform::rel(0x807C_9B40)) + platform::read_f32(actor + 0x4A8);
+    let top = platform::read_f32(crate::platform::rel(0x807C_9B40)) + crate::game::layouts::DaGabonRock::at(actor as usize).unk_4a8();
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(0x100)) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_add(0x40)) as i16);
 
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= top {
-        let drop = platform::read_f32(actor + 0x4A8) - platform::read_f32(crate::platform::rel(0x807C_9B80));
+        let drop = crate::game::layouts::DaGabonRock::at(actor as usize).unk_4a8() - platform::read_f32(crate::platform::rel(0x807C_9B80));
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(top);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_9AF4)));
         crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(platform::read_f32(crate::platform::rel(0x807C_9AF8)));
 
         // observed: the result is in f1 (`stfs f1,0x4A8`), not r3.
         let height = call_f32_ret_u32(crate::platform::rel(0x8068_C5A0), drop, actor as u32);
-        platform::write_f32(actor + 0x4A8, height);
+        crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_4a8(height);
 
         let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
@@ -397,22 +397,22 @@ pub unsafe fn fn_8068cf30(actor: usize) {
 /// medium - the indexing and every store are literal; the two tables are
 /// `// inferred:` as per-player spin speeds from their `2.0`/`-2.0` entries.
 pub unsafe fn fn_8068cf90(actor: usize) {
-    let owner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x468)) as usize;
+    let owner = abi_call1!(0x8016_2D00, crate::game::layouts::DaGabonRock::at(actor as usize).unk_468()) as usize;
     let slot = platform::read_u8(owner + 0x348);
     let index = slot as usize * 4;
 
-    platform::write_u8(actor + 0x348, slot);
-    platform::write_u32(actor + 0x484, slot as u32);
-    platform::write_f32(actor + 0xE8, platform::read_f32(crate::platform::rel(0x807C_9B98) + index));
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_9B34)));
-    platform::write_f32(actor + 0xF0, platform::read_f32(crate::platform::rel(0x807C_9A70)));
-    platform::write_f32(actor + 0xF4, platform::read_f32(crate::platform::rel(0x807C_9AE0) + index));
-    platform::write_f32(actor + 0x11C, platform::read_f32(crate::platform::rel(0x807C_9B58)));
-    platform::write_u32(actor + 0x488, platform::read_u32(actor + 0xB0));
-    platform::write_f32(actor + 0xDC, platform::read_f32(crate::platform::rel(0x807C_9BA0)));
-    platform::write_f32(actor + 0xE0, platform::read_f32(crate::platform::rel(0x807C_9BA0)));
-    platform::write_f32(actor + 0xE4, platform::read_f32(crate::platform::rel(0x807C_9BA0)));
-    platform::write_u8(actor + 0x175, 9);
+    crate::game::layouts::DActor::at(actor as usize).set_facing(slot);
+    crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_484(slot as u32);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_9B98) + index));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9B34))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_9A70)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(platform::read_f32(crate::platform::rel(0x807C_9AE0) + index));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(platform::read_f32(crate::platform::rel(0x807C_9B58)));
+    crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_488(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits()));
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(platform::read_f32(crate::platform::rel(0x807C_9BA0)));
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(platform::read_f32(crate::platform::rel(0x807C_9BA0)));
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(platform::read_f32(crate::platform::rel(0x807C_9BA0)));
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_2d(9);
 
     abi_call5!(
         0x8006_D090,
@@ -503,18 +503,12 @@ pub unsafe fn fn_8068d450(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
 
-    let step = (platform::read_f32(crate::platform::rel(0x807C_9BA8)) * platform::read_f32(actor + 0xE8).abs())
+    let step = (platform::read_f32(crate::platform::rel(0x807C_9BA8)) * crate::game::layouts::DBaseActor::at(actor as usize).speed().x().abs())
         as i32 as i16;
-    if platform::read_u8(actor + 0x348) as u32 == platform::read_u32(actor + 0x484) {
-        platform::write_u16(
-            actor + 0x100,
-            platform::read_u16(actor + 0x100).wrapping_add(step as u16),
-        );
+    if crate::game::layouts::DActor::at(actor as usize).facing() as u32 == crate::game::layouts::DaGabonRock::at(actor as usize).unk_484() {
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(step as u16)) as i16);
     } else {
-        platform::write_u16(
-            actor + 0x100,
-            platform::read_u16(actor + 0x100).wrapping_sub(step as u16),
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_sub(step as u16)) as i16);
     }
 }
 
@@ -597,9 +591,9 @@ pub unsafe fn fn_8068d060(actor: usize) {
     // observed: 0x807C9A70 is 0.0f; a zero speed leaves the direction alone.
     let speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().x();
     if speed > 0.0 {
-        platform::write_u32(actor + 0x484, 0);
+        crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_484(0);
     } else if speed < 0.0 {
-        platform::write_u32(actor + 0x484, 1);
+        crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_484(1);
     }
 
     // observed: 0x807C9BA4 is `s16[2] = {0x4000, 0xC000}`.
@@ -615,7 +609,7 @@ pub unsafe fn fn_8068d060(actor: usize) {
     }
 
     let angle = crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16;
-    if side as u32 == platform::read_u32(actor + 0x484) {
+    if side as u32 == crate::game::layouts::DaGabonRock::at(actor as usize).unk_484() {
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((angle.wrapping_add(step as u16)) as i16);
     } else {
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((angle.wrapping_sub(step as u16)) as i16);
@@ -626,7 +620,7 @@ pub unsafe fn fn_8068d060(actor: usize) {
     if status == 0 {
         if contact != 0 {
             // A plain copy of the ground height, not a delta.
-            platform::write_f32(actor + 0x488, crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
+            crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_488(crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
         }
     } else {
         if contact == 0 {
@@ -665,13 +659,13 @@ pub unsafe fn fn_8068d060(actor: usize) {
         }
 
         let band = abi_call1!(0x8007_0760, actor + 0x1EC);
-        platform::write_u32(actor + 0x490, band);
+        crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_490(band);
         if band == 0 {
-            platform::write_u32(actor + 0x494, 2);
+            crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_494(2);
         } else {
             // observed: `lwz r0,0x484` masked to its low byte, not the facing byte.
-            let mode = abi_call2!(0x8007_0820, actor + 0x1EC, platform::read_u32(actor + 0x484) & 0xFF);
-            platform::write_u32(actor + 0x494, mode);
+            let mode = abi_call2!(0x8007_0820, actor + 0x1EC, crate::game::layouts::DaGabonRock::at(actor as usize).unk_484() & 0xFF);
+            crate::game::layouts::DaGabonRock::at(actor as usize).set_unk_494(mode);
         }
 
         if platform::in_frame(crate::platform::rel(0x8068_BB70u32), || fn_8068bb70(actor)) != 0 {
@@ -682,7 +676,7 @@ pub unsafe fn fn_8068d060(actor: usize) {
     }
 
     if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
-        platform::in_frame(crate::platform::rel(0x8068_C140u32), || fn_8068c140(actor, platform::read_u32(actor + 0x484) ^ 1));
+        platform::in_frame(crate::platform::rel(0x8068_C140u32), || fn_8068c140(actor, crate::game::layouts::DaGabonRock::at(actor as usize).unk_484() ^ 1));
     }
 }
 
@@ -1856,9 +1850,9 @@ pub unsafe fn fn_8068c5a0(height: f32, this: usize) -> f32 {
     loop {
         let hit = (call_f32x2_u32(
             0x8007_0BA0,
-            platform::read_f32(this + 0xAC),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             probe,
-            platform::read_u8(this + 0x38F) as u32,
+            crate::game::layouts::DActor::at(this as usize).layer() as u32,
         ) & 0x0008_8001)
             == 0;
 

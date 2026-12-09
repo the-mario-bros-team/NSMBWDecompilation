@@ -182,7 +182,7 @@ pub unsafe fn fn_80adb720(this: usize) {
     let word = platform::read_u32(this + 4);
     if (word >> 3) & 1 == 0 {
         if (word >> 4) & 0xF == 0 {
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + crate::game::layouts::DaEnPairObjParent::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this as u32,
@@ -194,9 +194,9 @@ pub unsafe fn fn_80adb720(this: usize) {
             } else {
                 call1(W95_FN_800D7980, (this + 0x52C) as u32);
             }
-            platform::write_u32(this + 0x524, platform::read_u32(this + 0x588));
-            platform::write_u32(this + 0x528, platform::read_u32(this + 0x58C));
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            platform::write_u32(this + 0x524, crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
+            crate::game::layouts::DaEnPairObjParent::at(this as usize).set_unk_528(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_58c());
+            let vtable = platform::read_u32(this + crate::game::layouts::DaEnPairObjParent::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this as u32,
@@ -204,7 +204,7 @@ pub unsafe fn fn_80adb720(this: usize) {
             );
         }
     } else {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DaEnPairObjParent::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -249,8 +249,8 @@ pub unsafe fn fn_80adb7e0(this: usize) -> u32 {
         (word >> 0xC) & 0xF,
         word & 3,
     );
-    platform::write_u32(this + 0x524, platform::read_u32(this + 0x588));
-    platform::write_u32(this + 0x528, platform::read_u32(this + 0x58C));
+    platform::write_u32(this + 0x524, crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
+    crate::game::layouts::DaEnPairObjParent::at(this as usize).set_unk_528(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_58c());
     1
 }
 

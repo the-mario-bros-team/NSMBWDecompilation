@@ -650,7 +650,7 @@ pub unsafe fn fn_8066d590() -> usize {
 pub unsafe fn fn_8066d800(actor: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     let variant = platform::read_u32(actor + 4) & 0xF;
-    platform::write_u32(actor + 0x3E0, variant);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3e0(variant);
 
     let table = crate::platform::rel(0x807E_97D8) + variant as usize * 0x1C;
     let step = platform::read_f32(crate::platform::rel(0x807C_8F8C));
@@ -664,28 +664,28 @@ pub unsafe fn fn_8066d800(actor: usize) {
     let extra = platform::read_f32(crate::platform::rel(0x807C_8FAC));
     let pad = platform::read_u32(crate::platform::rel(0x807C_8FB0));
 
-    let base_x = platform::read_f32(actor + 0xAC);
-    let base_y = platform::read_f32(actor + 0xB0);
+    let base_x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x();
+    let base_y = crate::game::layouts::DBaseActor::at(actor as usize).pos().y();
 
     let center = base_x + step * (bias + platform::read_f32(table)) * scale;
-    platform::write_f32(actor + 0x3E8, center);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3e8(center);
 
     let depth = platform::read_f32(table + 0x0C);
-    platform::write_u32(actor + 0x3F0, three);
-    platform::write_u32(actor + 0x3F4, three);
-    platform::write_u32(actor + 0x3F8, three);
-    platform::write_f32(actor + 0x3EC, center + step * depth);
-    platform::write_u32(actor + 0x3FC, three);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f0(three);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f4(three);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f8(three);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3ec(center + step * depth);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3fc(three);
 
     let ceiling = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x40);
-    platform::write_f32(actor + 0x400, above + center);
-    platform::write_u8(actor + 0x404, 0);
-    platform::write_u32(actor + 0x43C, three);
-    platform::write_f32(actor + 0x440, center - ceiling * scale);
-    platform::write_u32(actor + 0x454, 0);
-    platform::write_u32(actor + 0x458, 0);
-    platform::write_u32(actor + 0x45C, 0);
-    platform::write_u32(actor + 0x3E4, 0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_400(above + center);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_404(0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_43c(three);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_440(center - ceiling * scale);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_454(0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_458(0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_45c(0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3e4(0);
 
     let lane_a = base_y + step * platform::read_f32(table + 0x14);
     let half_gap = step * (near + platform::read_f32(table) * scale);
@@ -704,7 +704,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
         0,
         0
     ) as usize;
-    platform::write_u32(actor + 0x448, first as u32);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_448(first as u32);
 
     let mut right = crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_a.to_bits(), plane]);
     let second = abi_call6!(
@@ -716,7 +716,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
         0,
         0
     ) as usize;
-    platform::write_u32(actor + 0x44C, second as u32);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_44c(second as u32);
 
     if first != 0 {
         platform::write_f32(first + 0xAC, left_x);
@@ -726,7 +726,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
 
     let offset = fn_8066e350(actor);
     let mut middle = crate::platform::GuestLocal::at_frame(0x14, [
-        platform::read_u32(actor + 0x3E8),
+        crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).unk_3e8().to_bits(),
         (base_y + step * (extra + offset)).to_bits(),
         three,
     ]);
@@ -739,7 +739,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
         0,
         0
     ) as usize;
-    platform::write_u32(actor + 0x450, third as u32);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_450(third as u32);
     if third != 0 {
         // observed: the class vtable at +0x60 supplies slot +0xD4.
         let function = ptr_at(ptr_at(third + 0x60) + 0xD4);
@@ -748,7 +748,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
     }
 
     let mut low = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_u32(actor + 0x3E8),
+        crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).unk_3e8().to_bits(),
         (base_y + step * platform::read_f32(table + 0x10)).to_bits(),
         pad,
     ]);
@@ -761,21 +761,21 @@ pub unsafe fn fn_8066d800(actor: usize) {
         0,
         0
     ) as usize;
-    platform::write_u32(actor + 0x444, fourth as u32);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_444(fourth as u32);
 
-    platform::write_u32(actor + 0x40C, 1);
-    platform::write_u32(actor + 0x410, 1);
-    platform::write_u32(actor + 0x414, 1);
-    platform::write_u32(actor + 0x418, 1);
-    platform::write_u32(actor + 0x41C, 1);
-    platform::write_u32(actor + 0x420, 1);
-    platform::write_u32(actor + 0x424, 1);
-    platform::write_u32(actor + 0x428, 1);
-    platform::write_u32(actor + 0x42C, 0);
-    platform::write_u32(actor + 0x430, 0);
-    platform::write_u32(actor + 0x434, 0);
-    platform::write_u32(actor + 0x438, 0);
-    platform::write_u32(actor + 0x408, 1);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_40c(1);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_410((1) as i32);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_414(1);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_418(1);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_41c(1);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_420(1);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_424(1);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_428(1);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_42c(0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_430(0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_434(0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_438(0);
+    crate::game::layouts::DaCastleKokoopaDemo1st::at(actor as usize).set_unk_408(1);
 }
 
 /// Gate that keeps the key-gate actor active while a player is present.

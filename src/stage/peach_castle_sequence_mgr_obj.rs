@@ -396,7 +396,7 @@ pub unsafe fn fn_80720600() -> usize {
 /// `0x80162B00` is `// observed:` from this store and the wave-30 note.
 pub unsafe fn fn_80720630(this: usize) -> usize {
     platform::call1(0x8006_4110, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_9F38));
+    platform::write_u32(this + crate::game::layouts::DaPeachCastleSequenceMgrObj::OFFSET_VPTR, crate::platform::rel(0x8080_9F38));
     platform::write_u32(crate::platform::rel(0x8083_01F8), abi_call4!(0x8016_2B00, 0x168, this, 0, 0));
     this
 }

@@ -338,19 +338,19 @@ pub unsafe fn fn_80734b00(this: usize) -> u32 {
     vmethod0(this + 0x394, 0x10);
     crate::platform::in_frame(crate::platform::rel(0x8073_4E30u32), || fn_80734e30(this));
 
-    if platform::read_u8(this + 0x348) == 0 {
-        let angle = platform::read_u16(this + 0x104) as i16 as i32
-            + platform::read_u16(this + 0x51C) as i16 as i32;
-        platform::write_u16(this + 0x104, angle as u16);
+    if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
+        let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32
+            + crate::game::layouts::DaShipGear::at(this as usize).unk_51c() as i16 as i32;
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle as u16) as i16);
     } else {
-        let angle = platform::read_u16(this + 0x104) as i16 as i32
-            - platform::read_u16(this + 0x51C) as i16 as i32;
-        platform::write_u16(this + 0x104, angle as u16);
+        let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32
+            - crate::game::layouts::DaShipGear::at(this as usize).unk_51c() as i16 as i32;
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle as u16) as i16);
     }
 
     abi_call1!(0x8007_FDA0, this + 0x430);
 
-    if platform::read_i32(this + 0x518) != 0 {
+    if (crate::game::layouts::DaShipGear::at(this as usize).unk_518() as i32) != 0 {
         let zero = platform::read_f32(crate::platform::rel(0x807C_D8D0));
         for slot in 0..4usize {
             let value = platform::read_f32(this + 0x524 + slot * 4);

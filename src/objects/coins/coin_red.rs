@@ -104,8 +104,8 @@ pub unsafe fn fn_80af18b0(actor: usize) {
         if (platform::read_u32(mask_table + 4) & platform::read_u32(actor + 0x35C)) == 0
             && (platform::read_u32(mask_table) & platform::read_u32(actor + 0x358)) == 0
         {
-            platform::write_u8(actor + 0x69C, 4);
-            platform::write_u16(actor + 0x674, 0);
+            crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_69c(4);
+            crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_674(0);
             let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(class_vtable + 0xD4) as usize,
@@ -150,22 +150,22 @@ pub unsafe fn fn_80af18b0(actor: usize) {
 /// be reconstructed, and the mask helper `0x802DD1EC` returns a 64-bit clear
 /// mask whose two halves clear the two table words.
 pub unsafe fn fn_80af19b0(actor: usize) {
-    let phase = platform::read_u16(actor + 0x670);
+    let phase = crate::game::layouts::DaEnRedcoin::at(actor as usize).unk_670();
     if phase == 0 {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() <= read_f32(crate::platform::rel(0x80B3_1348)) {
-            platform::write_u16(actor + 0x672, 8);
-            platform::write_u16(actor + 0x670, 1);
+            crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_672(8);
+            crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_670(1);
         }
     } else if phase == 1 {
-        let mut countdown = platform::read_u16(actor + 0x672);
+        let mut countdown = crate::game::layouts::DaEnRedcoin::at(actor as usize).unk_672();
         if countdown != 0 {
             countdown -= 1;
-            platform::write_u16(actor + 0x672, countdown);
+            crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_672(countdown);
         }
         if countdown == 0 {
-            if platform::read_u16(actor + 0x676) == 8 {
+            if crate::game::layouts::DaEnRedcoin::at(actor as usize).unk_676() == 8 {
                 let mask_table = platform::read_u32(DAT_8042A078) as usize;
                 if (platform::read_u32(mask_table + 4) & platform::read_u32(actor + 0x35C)) != 0
                     || (platform::read_u32(mask_table) & platform::read_u32(actor + 0x358)) != 0
@@ -193,17 +193,17 @@ pub unsafe fn fn_80af19b0(actor: usize) {
                         platform::write_u32(mask_table + ((slot & 0xFF) as usize + 0x122) * 4, 0);
                     }
                 }
-                platform::write_u16(actor + 0x670, 2);
-                platform::write_u16(actor + 0x672, 0x14);
+                crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_670(2);
+                crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_672(0x14);
             } else {
                 call1(FN_80162510, actor as u32);
             }
         }
     } else {
-        let mut countdown = platform::read_u16(actor + 0x672);
+        let mut countdown = crate::game::layouts::DaEnRedcoin::at(actor as usize).unk_672();
         if countdown != 0 {
             countdown -= 1;
-            platform::write_u16(actor + 0x672, countdown);
+            crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_672(countdown);
         }
         if countdown == 0 {
             call3(FN_80195380, platform::read_u32(DAT_8042A488), 0xBA, 1);
@@ -430,7 +430,7 @@ pub unsafe fn fn_80af0ef0(actor: usize) -> u32 {
     call1(FN_8007F950, (actor + 0x584) as u32);
     invoke_slot(actor + 0x394, 0x10);
     call2(FN_80064F50, actor as u32, 0);
-    if platform::read_u16(actor + 0x674) != 0 {
+    if crate::game::layouts::DaEnRedcoin::at(actor as usize).unk_674() != 0 {
         call1(FN_8007FDA0, (actor + 0x584) as u32);
     }
     1

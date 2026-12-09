@@ -217,14 +217,14 @@ pub unsafe fn fn_80b0eef0() -> usize {
 /// high - every call, offset and component is literal.
 pub unsafe fn fn_80b0f4a0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
     let mut facing = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     call3(
         FN_80064AF0,
@@ -247,9 +247,9 @@ pub unsafe fn fn_80b0f4a0(this: usize) {
     call2(FN_8016EEF0, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
     call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
     let mut offset = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x464),
-        platform::read_u32(this + 0x468),
-        platform::read_u32(this + 0x46C),
+        crate::game::layouts::DEn::at(this as usize).boyo_scale().x().to_bits(),
+        crate::game::layouts::DEn::at(this as usize).boyo_scale().y().to_bits(),
+        crate::game::layouts::DEn::at(this as usize).boyo_scale().z().to_bits(),
     ]);
     call2(
         FN_8016A150,
@@ -432,7 +432,7 @@ pub unsafe fn fn_80b0f5a0(this: usize) {
         crate::platform::rel(W131_STR_PUKUPUKU),
         crate::platform::rel(W131_STR_G3D_PUKUPUKU),
     );
-    platform::write_u32(this + 0x540, model_record);
+    crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_540(model_record);
 
     let model = call2(W131_FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W131_STR_PUKUPUKU));
     let mut node = crate::platform::GuestLocal::new( [model]);
@@ -479,7 +479,7 @@ pub unsafe fn fn_80b0f5a0(this: usize) {
     );
 
     let damage = call2(W131_FN_8023A200, (this + 0x540) as u32, crate::platform::rel(W131_STR_PUKUPUKU));
-    platform::write_u32(this + 0x5BC, damage);
+    crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5bc(damage);
 
     let mut damage_model = crate::platform::GuestLocal::new( [model]);
     let mut damage_handle = crate::platform::GuestLocal::new( [damage]);
@@ -492,7 +492,7 @@ pub unsafe fn fn_80b0f5a0(this: usize) {
         0,
         1,
     );
-    let mut damage_attach = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5BC)]);
+    let mut damage_attach = crate::platform::GuestLocal::new( [crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5bc()]);
     call5(
         W131_FN_80166BD0,
         (this + 0x5C0) as u32,

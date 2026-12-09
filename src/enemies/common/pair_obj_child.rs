@@ -377,7 +377,7 @@ pub unsafe fn alloc_oneway_gate_actor() -> usize {
 /// # Confidence
 /// high - the loop, the shift and the comparison are literal.
 pub unsafe fn fn_80ada570(this: usize) -> usize {
-    let wanted = platform::read_u8(this + 0x4B98) as u32;
+    let wanted = crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_4b98() as u32;
     let mut record = 0u32;
     loop {
         record = call2(W95_FN_80162D50, 0x1C0, record);
@@ -417,8 +417,8 @@ pub unsafe fn fn_80ada570(this: usize) -> usize {
 /// high - every offset and the shift mask are literal.
 pub unsafe fn fn_80ada5d0(this: usize, record: usize, out_index: usize) {
     platform::write_u32(this + 0x524, platform::read_u32(record));
-    platform::write_u32(this + 0x544, platform::read_u32(record + 0x528));
-    platform::write_u8(this + 0x4B99, platform::read_u8(record + 0x5A1));
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_544(platform::read_u32(record + 0x528));
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_4b99(platform::read_u8(record + 0x5A1));
     platform::write_u32(
         out_index,
         (platform::read_u32(record + 4) >> 4) & 0xF,
@@ -452,11 +452,11 @@ pub unsafe fn fn_80ada5d0(this: usize, record: usize, out_index: usize) {
 /// medium - the stores are literal; the receiver of the virtual call is
 /// `// inferred:` because the export prints no arguments for it.
 pub unsafe fn fn_80ada600(first: f64, second: f64, this: usize) {
-    platform::write_u32(this + 0x534, W95_ZERO_80B30A48);
-    platform::write_u32(this + 0x538, W95_ZERO_80B30A48);
-    write_f32(this + 0x53C, first as f32);
-    write_f32(this + 0x540, -second as f32);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_534(f32::from_bits(W95_ZERO_80B30A48));
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_538(f32::from_bits(W95_ZERO_80B30A48));
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_53c(first as f32);
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_540(-second as f32);
+    let vtable = platform::read_u32(this + crate::game::layouts::DaEnPairObjChild::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x280) as usize, this as u32);
 }
 
@@ -488,10 +488,10 @@ pub unsafe fn fn_80ada600(first: f64, second: f64, this: usize) {
 pub unsafe fn fn_80ada640(this: usize) {
     call12_f64x4(
         W95_FN_8007FA40,
-        read_f32(this + 0x534) as f64,
-        read_f32(this + 0x538) as f64,
-        read_f32(this + 0x53C) as f64,
-        read_f32(this + 0x540) as f64,
+        crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_534() as f64,
+        crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_538() as f64,
+        crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_53c() as f64,
+        crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_540() as f64,
         (this + 0x548) as u32,
         this as u32,
         crate::platform::rel(W95_DESC_80ADA350),
@@ -501,10 +501,10 @@ pub unsafe fn fn_80ada640(this: usize) {
         0,
         0,
     );
-    platform::write_u32(this + 0x594, crate::platform::rel(W95_DESC_80ADA4B0));
-    platform::write_u32(this + 0x598, crate::platform::rel(W95_DESC_80ADA4E0));
-    platform::write_u32(this + 0x59C, crate::platform::rel(W95_DESC_80ADA510));
-    platform::write_u32(this + 0x618, 1);
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_594(crate::platform::rel(W95_DESC_80ADA4B0));
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_598(crate::platform::rel(W95_DESC_80ADA4E0));
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_59c(crate::platform::rel(W95_DESC_80ADA510));
+    crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_618(1);
     call1(W95_FN_8007F900, (this + 0x548) as u32);
 }
 
@@ -545,19 +545,19 @@ pub unsafe fn fn_80ada6f0(first: f64, second: f64, this: usize, index: u32) {
     write_f32(this + 0x638, (second * half) as f32);
 
     let stepped = W95_ANGLE_BASE + W95_ANGLE_STEP * index as f32;
-    platform::write_u32(this + 0x320, W95_WORD_80B30A50);
-    platform::write_u32(this + 0x324, W95_WORD_80B30A54);
-    if platform::read_u8(this + 0x4B99) == 0 {
-        write_f32(this + 0x31C, W95_ANGLE_BASE);
-        write_f32(this + 0x318, stepped);
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(f32::from_bits(W95_WORD_80B30A50));
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(f32::from_bits(W95_WORD_80B30A54));
+    if crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_4b99() == 0 {
+        crate::game::layouts::DActor::at(this as usize).visible_size().set_y(W95_ANGLE_BASE);
+        crate::game::layouts::DActor::at(this as usize).visible_size().set_x(stepped);
     } else {
-        write_f32(this + 0x318, W95_ANGLE_BASE);
-        write_f32(this + 0x31C, stepped);
+        crate::game::layouts::DActor::at(this as usize).visible_size().set_x(W95_ANGLE_BASE);
+        crate::game::layouts::DActor::at(this as usize).visible_size().set_y(stepped);
     }
 
-    platform::write_u32(this + 0xD8, W95_ZERO_80B30A48);
-    write_f32(this + 0xD0, (first * half) as f32);
-    write_f32(this + 0xD4, (-second * half) as f32);
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(f32::from_bits(W95_ZERO_80B30A48));
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x((first * half) as f32);
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y((-second * half) as f32);
 }
 
 /// Second deleting destructor of the gate class, identical to [`fn_80ada1a0`].

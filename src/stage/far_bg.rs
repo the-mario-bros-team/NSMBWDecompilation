@@ -100,7 +100,7 @@ pub unsafe fn fn_80115d10(object: usize) -> u32 {
     platform::call1(W89_FUN_8016A9B0, (object + 0x39C) as u32);
     platform::call1(W89_FUN_801183B0, object as u32);
     platform::call1(W89_FUN_80118450, object as u32);
-    platform::write_u8(object + 0x38E, 0);
+    crate::game::layouts::DActor::at(object as usize).set_exec_stop_mask(0);
     1
 }
 
@@ -283,9 +283,9 @@ pub unsafe fn fn_80116930(_object: usize, a: i32, b: i32, c: i32) -> u32 {
 /// high - the two calls, the arguments and the stores are literal.
 pub unsafe fn fn_80116a30(object: usize) {
     let first = platform::call1(W89_FUN_80081C40, 0);
-    platform::write_u32(object + 0x3BC, first);
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_3bc(first);
     let second = platform::call1(W89_FUN_80081C40, 1);
-    platform::write_u32(object + 0x3C0, second);
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_3c0(second);
 }
 
 /// Returns the float selected by the halfword at `grid + 2`.
@@ -699,7 +699,7 @@ pub unsafe fn fn_8011a1a0(object: usize) -> f64 {
 /// argument, so `object` is passed explicitly, and the `0x80119060` return is
 /// read although Ghidra declares that callee `void`.
 pub unsafe fn fn_80116110(object: usize) -> u32 {
-    platform::write_u32(object + 0x4E4, platform::read_u32(object + 4) & 0xF);
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_4e4(platform::read_u32(object + 4) & 0xF);
     platform::call1(W94_FUN_80116A30, object as u32);
     // observed: the export repeats the same getter three times; it is pure.
     let grid = fn_80118d80(object);
@@ -710,7 +710,7 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
         platform::read_u16(grid as usize + 0xC) as u32,
         platform::read_u16(grid as usize + 0xE) as u32,
     );
-    platform::write_u32(object + 0x4E0, class);
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_4e0(class);
     if class == 0 {
         return 0;
     }
@@ -723,49 +723,43 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
         platform::read_u16(other as usize + 0xE) as u32,
     );
     if second == 0 {
-        if platform::read_u32(object + 0x4E4) == 0 {
-            platform::write_u32(object + 0x3C0, 0);
+        if crate::game::layouts::DaFarBG::at(object as usize).unk_4e4() == 0 {
+            crate::game::layouts::DaFarBG::at(object as usize).set_unk_3c0(0);
         } else {
-            platform::write_u32(object + 0x3BC, 0);
+            crate::game::layouts::DaFarBG::at(object as usize).set_unk_3bc(0);
         }
     }
     let grid = fn_80118d80(object) as usize;
-    write_f32(
-        object + 0x480,
-        signed_to_double(read_i16(grid + 8) as i32, W89_R2_5C08_BIAS) as f32,
-    );
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_480(signed_to_double(read_i16(grid + 8) as i32, W89_R2_5C08_BIAS) as f32);
     let grid = fn_80118d80(object) as usize;
-    write_f32(
-        object + 0x484,
-        signed_to_double(read_i16(grid + 6) as i32, W89_R2_5C08_BIAS) as f32,
-    );
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_484(signed_to_double(read_i16(grid + 6) as i32, W89_R2_5C08_BIAS) as f32);
     let event = platform::call2(W94_FUN_80162D50, 0xD3, 0) as usize;
     if event == 0 {
-        platform::write_u32(object + 0x5F0, 2);
-        platform::write_u32(object + 0x5EC, platform::read_u32(W89_R2_5C1C_ZERO));
+        crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f0(2);
+        crate::game::layouts::DaFarBG::at(object as usize).set_unk_5ec(f32::from_bits(platform::read_u32(W89_R2_5C1C_ZERO)));
     } else {
-        platform::write_u32(object + 0x5EC, platform::read_u32(event + 0xAC));
+        crate::game::layouts::DaFarBG::at(object as usize).set_unk_5ec(f32::from_bits(platform::read_u32(event + 0xAC)));
         let variant = platform::read_u32(event + 4) & 0xF;
         if variant == 0 {
-            platform::write_u32(object + 0x5F0, 0);
+            crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f0(0);
         } else if variant == 1 {
-            platform::write_u32(object + 0x5F0, 1);
+            crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f0(1);
         } else if variant == 2 {
-            platform::write_u32(object + 0x5F0, 2);
+            crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f0(2);
         }
     }
     if crate::platform::in_frame(0x8011_9060, || fn_80119060(object)) == 0 {
         return 0;
     }
-    platform::write_u32(object + 0xDC, platform::read_u32(W89_R2_5C20_ONE));
-    platform::write_u32(object + 0xE0, platform::read_u32(W89_R2_5C20_ONE));
-    platform::write_u32(object + 0xE4, platform::read_u32(W89_R2_5C20_ONE));
-    platform::write_u32(object + 0x4E8, platform::read_u32(W89_R2_5C1C_ZERO));
-    platform::write_u32(object + 0x4EC, platform::read_u32(W89_R2_5C1C_ZERO));
-    platform::write_u32(object + 0x4F0, platform::read_u32(W89_R2_5C1C_ZERO));
-    platform::write_u8(object + 0x62C, 0);
-    platform::write_u16(object + 0x5F4, 0xFFFF);
-    platform::write_u16(object + 0x5F6, 0xFFFF);
+    crate::game::layouts::DBaseActor::at(object as usize).scale().set_x(f32::from_bits(platform::read_u32(W89_R2_5C20_ONE)));
+    crate::game::layouts::DBaseActor::at(object as usize).scale().set_y(f32::from_bits(platform::read_u32(W89_R2_5C20_ONE)));
+    crate::game::layouts::DBaseActor::at(object as usize).scale().set_z(f32::from_bits(platform::read_u32(W89_R2_5C20_ONE)));
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_4e8(f32::from_bits(platform::read_u32(W89_R2_5C1C_ZERO)));
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_4ec(platform::read_u32(W89_R2_5C1C_ZERO));
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_4f0(platform::read_u32(W89_R2_5C1C_ZERO));
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_62c(0);
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f4(0xFFFF);
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f6(0xFFFF);
     for index in 0..100usize {
         let value = platform::call1(W94_FUN_801613A0, 0x1_0000) as u16;
         platform::write_u16(object + 0x658 + index * 2, value);

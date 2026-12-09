@@ -1269,12 +1269,12 @@ pub unsafe fn fn_80a39020(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the save/compare/restore sequence and the state word are literal.
 pub unsafe fn fn_80a36a70(this: usize) {
-    platform::write_u8(this + 0x86C, platform::read_u8(this + 0x348));
+    crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_86c(crate::game::layouts::DActor::at(this as usize).facing());
     let side = call2(W117_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
-    platform::write_u8(this + 0x348, side);
-    if side != platform::read_u8(this + 0x86C) {
+    crate::game::layouts::DActor::at(this as usize).set_facing(side);
+    if side != crate::game::layouts::DaEnChoropu::at(this as usize).unk_86c() {
         let target = call1(crate::platform::rel(W117_FN_80A37CB0), this as u32);
-        platform::write_u32(this + 0x834, target);
+        crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_834(target);
         switch_state(this, crate::platform::rel(W117_STATE_80B70558));
     }
 }
@@ -1302,7 +1302,7 @@ pub unsafe fn fn_80a36a70(this: usize) {
 /// # Confidence
 /// high - the signed guard, the lookup and the three stores are literal.
 pub unsafe fn fn_80a37de0(this: usize) -> usize {
-    let slot = platform::read_i32(this + 0x834);
+    let slot = crate::game::layouts::DaEnChoropu::at(this as usize).unk_834() as i32;
     if slot >= 0 {
         let actor = call1(W117_FN_8005F900, slot as u32) as usize;
         if actor != 0 {
@@ -1312,9 +1312,9 @@ pub unsafe fn fn_80a37de0(this: usize) -> usize {
                 position.as_mut_ptr() as u32,
                 actor as u32,
             );
-            platform::write_u32(this + 0x838, position[0]);
-            platform::write_u32(this + 0x83C, position[1]);
-            platform::write_u32(this + 0x840, position[2]);
+            crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_838(position[0]);
+            crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_83c(position[1]);
+            crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_840(position[2]);
         }
     }
     this + 0x838
@@ -1343,8 +1343,8 @@ pub unsafe fn fn_80a37de0(this: usize) -> usize {
 pub unsafe fn fn_80a38050(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
-    platform::write_u32(base, platform::read_u32(this + 0xAC));
-    write_f32(base + 4, read_f32(crate::platform::rel(W117_DAT_80B2C1FC)) + read_f32(this + 0xB0));
+    platform::write_u32(base, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
+    write_f32(base + 4, read_f32(crate::platform::rel(W117_DAT_80B2C1FC)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y());
     platform::write_u32(base + 8, platform::read_u32(crate::platform::rel(W117_DAT_80B2C1AC)));
 
     let object = this + 0x70C;
@@ -1397,11 +1397,11 @@ pub unsafe fn fn_80a368b0(this: usize) -> u32 {
         if (mask & (1u8 << slot)) == 0 {
             continue;
         }
-        let dx = (read_f32(player + 0xAC) - read_f32(this + 0xAC)).abs();
+        let dx = (read_f32(player + 0xAC) - crate::game::layouts::DBaseActor::at(this as usize).pos().x()).abs();
         if !(dx < threshold_x) {
             continue;
         }
-        let dy = (read_f32(player + 0xB0) - read_f32(this + 0xB0)).abs();
+        let dy = (read_f32(player + 0xB0) - crate::game::layouts::DBaseActor::at(this as usize).pos().y()).abs();
         if !(dy < threshold_y) {
             continue;
         }
@@ -1450,7 +1450,7 @@ pub unsafe fn fn_80a360d0(this: usize) {
         crate::platform::rel(W134_STR_CHOROPOO),
         crate::platform::rel(W134_STR_G3D_CHOROPOO),
     );
-    platform::write_u32(this + 0x540, model);
+    crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_540(model);
 
     // observed: the node word is also the first word of the record bound below.
     let mut node = crate::platform::GuestLocal::new( call2(W134_FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W134_STR_CHOROPOO)));
@@ -1507,14 +1507,14 @@ pub unsafe fn fn_80a369b0(this: usize) -> u32 {
     let step = platform::read_u16(W135_TABLE_8042C1A8 + 2 * side as usize) as i16;
     let limit = platform::read_u16(W135_TABLE_8042C1A4 + 2 * side as usize) as i16;
 
-    platform::write_u8(this + 0x348, side);
-    let current = (platform::read_u16(this + 0x102) as i16).wrapping_add(step);
-    platform::write_u16(this + 0x102, current as u16);
+    crate::game::layouts::DActor::at(this as usize).set_facing(side);
+    let current = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16).wrapping_add(step);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((current as u16) as i16);
 
     let limit_abs = call1(W135_FN_802DE514, limit as i32 as u32) as i32;
     let current_abs = call1(W135_FN_802DE514, current as i32 as u32) as i32;
     if current_abs >= limit_abs {
-        platform::write_u16(this + 0x102, limit as u16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((limit as u16) as i16);
         return 1;
     }
     0
@@ -1545,7 +1545,7 @@ pub unsafe fn fn_80a369b0(this: usize) -> u32 {
 /// high - `lhax` (`XO 343`, word `0x7C8402AE`) is a signed halfword load, the
 /// table pair and the `0x600` step are literal, and the callee is ledgered.
 pub unsafe fn fn_80a36a50(this: usize) -> u32 {
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // observed: `rlwinm r0,r0,1,0,30` doubles the side byte for the i16 table.
     let target = read_i16(W139_TABLE_8042C1A4 + side * 2) as i32;
     call3(
@@ -1738,7 +1738,7 @@ pub unsafe fn fn_80a36670(a: u32, b: u32, record: usize) {
 pub unsafe fn fn_80a37cb0(this: usize) -> i32 {
     let mut best = -1i32;
     let mut nearest = read_f32(crate::platform::rel(0x80B2_C1F4));
-    let right_side = platform::read_u8(this + 0x348) == 0;
+    let right_side = crate::game::layouts::DActor::at(this as usize).facing() == 0;
 
     for slot in 0..4u32 {
         let player = call1(FN_8005F900, slot) as usize;
@@ -1751,7 +1751,7 @@ pub unsafe fn fn_80a37cb0(this: usize) -> i32 {
             continue;
         }
 
-        let dx = read_f32(player + 0xAC) - read_f32(this + 0xAC);
+        let dx = read_f32(player + 0xAC) - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
         let eligible = if right_side { dx >= 0.0 } else { dx <= 0.0 };
         if !eligible {
             continue;

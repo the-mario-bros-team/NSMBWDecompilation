@@ -11,10 +11,28 @@
       "name": "vtable"
     },
     {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
       "offset": 1464,
       "size": 1,
       "type": "u8",
       "name": "unk_5b8"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4"
     }
   ]
 }

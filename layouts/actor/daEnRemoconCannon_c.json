@@ -23,6 +23,12 @@
       "name": "unk_544"
     },
     {
+      "offset": 1912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_778"
+    },
+    {
       "offset": 1916,
       "size": 4,
       "type": "u32",

@@ -432,7 +432,7 @@ pub unsafe fn fn_8070a680(owner: usize) {
 /// # Confidence
 /// high - both unsigned range tests and the mode comparison are literal.
 pub unsafe fn fn_8070a6e0(owner: usize) -> u32 {
-    let source = platform::read_u32(owner + 0x6D8) as usize;
+    let source = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6d8() as usize;
     let mode = platform::read_i32(source + 0x6DC);
     let phase = platform::read_u32(source + 0x6E0);
 
@@ -476,15 +476,15 @@ pub unsafe fn fn_8070a740(owner: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     call_f32x2_u32x2(
         ptr_at(ptr_at(owner + 0x6AC) + 0x18),
-        platform::read_f32(owner + 0x6DC),
+        crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6dc(),
         platform::read_f32(crate::platform::rel(0x807C_C8D4)),
         point.as_mut_ptr() as u32,
         (owner + 0x6AC) as u32,
     );
 
-    platform::write_u32(owner + 0x6E4, point[0]);
-    platform::write_u32(owner + 0x6E8, point[1]);
-    platform::write_u32(owner + 0x6EC, point[2]);
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e4(point[0]);
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e8(point[1]);
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6ec(point[2]);
 }
 
 /// Steps the sled along its rail while the brake lever is held.
@@ -524,10 +524,10 @@ pub unsafe fn fn_8070a740(owner: usize) {
 pub unsafe fn fn_8070a7c0(owner: usize) {
     vmethod0(owner + 0x544, 0x1C);
 
-    let source = platform::read_u32(owner + 0x6D8) as usize;
+    let source = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6d8() as usize;
     let engaged = platform::read_u8(source + 0x790);
     if engaged == 0 {
-        platform::write_u8(owner + 0x6FC, 0);
+        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6fc(0);
         return;
     }
 
@@ -540,30 +540,30 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
     // observed: they sit at `r1+0x30` and `lfsx f1,r5,r0` reads
     // `r1 + 0x30 + (+0x6F0) * 4` with no bounds check.
     let mut samples = crate::platform::GuestLocal::at_frame(0x30, [0f32; 6]);
-    samples[0] = platform::read_f32(owner + 0x6C0);
+    samples[0] = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c0();
     samples[1] =
-        (platform::read_f32(owner + 0x6C0) + platform::read_f32(owner + 0x6C4)) * sample_scale;
-    samples[2] = platform::read_f32(owner + 0x6C4);
-    samples[3] = platform::read_f32(owner + 0x6C8);
+        (crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c0() + crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c4()) * sample_scale;
+    samples[2] = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c4();
+    samples[3] = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c8();
     samples[4] =
-        (platform::read_f32(owner + 0x6C8) + platform::read_f32(owner + 0x6CC)) * sample_scale;
-    samples[5] = platform::read_f32(owner + 0x6CC);
+        (crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c8() + crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6cc()) * sample_scale;
+    samples[5] = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6cc();
 
     let slot = (platform::read_i32(source + 0x6E0) - (mode * -2 + -5)) % 6;
     let mut switched = false;
-    let current_slot = platform::read_i32(owner + 0x6F0);
+    let current_slot = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6f0() as i32;
 
     if mode == 0 && (slot == current_slot + 1 || slot == current_slot - 5) {
-        platform::write_i32(owner + 0x6F0, slot);
+        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f0((slot) as u32);
         switched = true;
-        platform::write_u32(owner + 0x6F4, 0);
+        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f4(0);
     } else if mode == 1 && (slot == current_slot - 1 || slot == current_slot + 5) {
-        platform::write_i32(owner + 0x6F0, slot);
+        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f0((slot) as u32);
         switched = true;
-        platform::write_u32(owner + 0x6F4, 1);
+        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f4(1);
     }
 
-    let index = platform::read_u32(owner + 0x6F0);
+    let index = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6f0();
     let sample = platform::read_f32((samples.as_ptr() as u32).wrapping_add(index << 2) as usize);
     let mut target = crate::platform::GuestLocal::new( [0f32; 3]);
     call_f32x2_u32x2(
@@ -590,14 +590,14 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
     // `0x807CC8F0` is the compiler's signed-integer-to-float conversion.
     let converted = f64::from_bits(
         0x4330_0000_0000_0000
-            | ((platform::read_u32(owner + 0x6F4) ^ 0x8000_0000) as u64),
+            | ((crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6f4() ^ 0x8000_0000) as u64),
     ) - read_f64(crate::platform::rel(0x807C_C8F0));
     let bias = read_f64(crate::platform::rel(0x807C_C8E0))
         - (platform::read_f32(crate::platform::rel(0x807C_C8E8)) * (converted as f32)) as f64;
 
     let step = (length as f64 * bias) as f32;
-    platform::write_f32(owner + 0x6E0, step);
-    platform::write_f32(owner + 0x6DC, platform::read_f32(owner + 0x6DC) + step);
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e0(step);
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6dc(crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6dc() + step);
 
     // observed: slot `+0x1C` (`0x800E35C0`) wraps its `f1` argument into
     // `[0, *(this + 0x24))` and returns it, so the advanced angle is an
@@ -606,8 +606,8 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
         ptr_at(ptr_at(owner + 0x6AC) + 0x1C),
         fn(f32) -> f32
     );
-    let angle = normalise(platform::read_f32(owner + 0x6DC));
-    platform::write_f32(owner + 0x6DC, angle);
+    let angle = normalise(crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6dc());
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6dc(angle);
 
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
     call_f32x2_u32x2(
@@ -617,22 +617,22 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
         anchor.as_mut_ptr() as u32,
         (owner + 0x6AC) as u32,
     );
-    platform::write_u32(owner + 0x6E4, anchor[0].to_bits());
-    platform::write_u32(owner + 0x6E8, anchor[1].to_bits());
-    platform::write_u32(owner + 0x6EC, anchor[2].to_bits());
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e4(anchor[0].to_bits());
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e8(anchor[1].to_bits());
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6ec(anchor[2].to_bits());
 
     let just_engaged =
-        platform::read_u8(owner + 0x6FC) == 0 && engaged != 0 && switched;
-    platform::write_u8(owner + 0x6F8, just_engaged as u8);
+        crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6fc() == 0 && engaged != 0 && switched;
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f8(just_engaged as u8);
     if just_engaged {
         platform::in_frame(crate::platform::rel(0x8070_A570u32), || fn_8070a570(owner));
     }
 
     let signed_limit = platform::read_f32(crate::platform::rel(0x807C_C88C));
     let scale = platform::read_f32(crate::platform::rel(0x807C_C888));
-    platform::write_u8(owner + 0x6FC, engaged);
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6fc(engaged);
 
-    let slope = -platform::read_f32(owner + 0x6E0) * scale;
+    let slope = -crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6e0() * scale;
     let mut delta = -signed_limit;
     if -signed_limit <= slope {
         delta = slope;
@@ -640,7 +640,7 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
             delta = signed_limit;
         }
     }
-    platform::write_f32(owner + 0x700, platform::read_f32(owner + 0x700) + delta);
+    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_700(crate::game::layouts::DaObjIggySled::at(owner as usize).unk_700() + delta);
 }
 
 /// Releases the sled animation and clears the transient state words.

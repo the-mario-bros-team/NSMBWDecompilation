@@ -34,13 +34,13 @@ use crate::game::bases::*;
 /// literal; the attach callee's role is inferred from its three arguments.
 pub unsafe fn fn_806d8860(actor: usize) -> u32 {
     let mut attached = 0u32;
-    let mut node = platform::read_u32(actor + 0x518) as usize;
+    let mut node = crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_518() as usize;
 
     while node != 0 {
         let rider = platform::read_u32(node + 4) as usize;
         let state = platform::read_u8(rider + 0x38C);
         if state == 1 || state == 2 {
-            if platform::read_u32(actor + 0x58C) == 0 {
+            if crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_58c() == 0 {
                 abi_call3!(0x8005_6370, rider, actor, 1);
                 attached = 1;
             }
@@ -82,9 +82,9 @@ pub unsafe fn fn_806d8860(actor: usize) -> u32 {
 /// only the role of `+0x568..+0x570` stays `// unknown:`.
 pub unsafe fn fn_806d89d0(actor: usize) {
     abi_call1!(0x800D_AE80, actor + 0x508);
-    platform::write_u32(actor + 0x568, platform::read_u32(crate::platform::rel(0x807F_B530)));
-    platform::write_u32(actor + 0x56C, platform::read_u32(crate::platform::rel(0x807F_B534)));
-    platform::write_u32(actor + 0x570, platform::read_u32(crate::platform::rel(0x807F_B538)));
+    crate::game::layouts::DaLiftRideMove::at(actor as usize).set_unk_568(platform::read_u32(crate::platform::rel(0x807F_B530)));
+    crate::game::layouts::DaLiftRideMove::at(actor as usize).set_unk_56c(platform::read_u32(crate::platform::rel(0x807F_B534)));
+    crate::game::layouts::DaLiftRideMove::at(actor as usize).set_unk_570(platform::read_u32(crate::platform::rel(0x807F_B538)));
     let value = platform::read_u32(crate::platform::rel(0x807C_B768));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(value));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(value));
@@ -122,7 +122,7 @@ pub unsafe fn fn_806d8a40(actor: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
     let input_a = platform::read_u32(masks + 4);
     let input_b = platform::read_u32(masks);
-    if platform::read_u32(actor + 0x588) != 0
+    if crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_588() != 0
         && (input_a & platform::read_u32(actor + 0x35C)) == 0
         && (input_b & platform::read_u32(actor + 0x358)) == 0
     {

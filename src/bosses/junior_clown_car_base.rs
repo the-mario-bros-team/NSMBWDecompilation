@@ -1065,7 +1065,7 @@ pub unsafe fn fn_800a4990(this: usize) {
     let mut meta = crate::platform::GuestLocal::new( [0u16; 3]);
     meta[0] = 0;
     meta[1] = 0;
-    meta[2] = platform::read_u16(this + 0x104);
+    meta[2] = crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16;
 
     let refresh = crate::platform::guest_fn!(W223C_SPIN_REFRESH, fn(u32));
     refresh(this as u32);

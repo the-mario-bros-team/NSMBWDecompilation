@@ -1016,14 +1016,14 @@ pub unsafe fn fn_80674e00(this: usize) -> u32 {
 /// taken from its other call sites in this file.
 pub unsafe fn fn_80674e50(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
     let rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -1111,7 +1111,7 @@ pub unsafe fn fn_80674f90(this: usize) {
     if cap < scale {
         scale = cap;
     }
-    platform::write_f32(this + 0x4D8, scale);
+    crate::game::layouts::DaChukanPoint::at(this as usize).set_unk_4d8(scale);
 }
 
 /// Returns the absolute forward speed of player `0x79`, or a fallback constant.
@@ -1211,11 +1211,11 @@ pub unsafe fn fn_806760a0(object: usize, count: i32) -> usize {
 /// arguments are `lfs` loads, so the two-float/four-integer helper is used
 /// rather than the `f64` form of [`fn_8066cb40`].
 pub unsafe fn fn_80675040(this: usize) {
-    if platform::read_i32(this + 0x4D4) <= 0 {
+    if (crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d4() as i32) <= 0 {
         return;
     }
-    let count = platform::read_i32(this + 0x4D4) - 1;
-    platform::write_i32(this + 0x4D4, count);
+    let count = (crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d4() as i32) - 1;
+    crate::game::layouts::DaChukanPoint::at(this as usize).set_unk_4d4((count) as u32);
     if count != 0 {
         return;
     }
@@ -1226,7 +1226,7 @@ pub unsafe fn fn_80675040(this: usize) {
         platform::read_u32(0x8042_A050),
         this as u32,
         5,
-        platform::read_u8(this + 0x38D) as i8 as i32 as u32,
+        (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32,
     );
 }
 

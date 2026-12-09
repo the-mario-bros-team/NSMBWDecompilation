@@ -74,7 +74,7 @@ pub unsafe fn fn_80a601a0(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(DAT_80B47D8C) as u32);
 
-    let index = platform::read_u8(actor + 0x348) as usize;
+    let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     call4(
         FN_801651F0,
         (actor + 0x584) as u32,
@@ -90,9 +90,9 @@ pub unsafe fn fn_80a601a0(actor: usize) {
     );
 
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
-    write_f32(actor + 0xEC, speed);
-    platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(DAT_80B2D228) + index * 4));
-    write_f32(actor + 0xF0, speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2D228) + index * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
 }
 
 /// Gabon `Move` per-frame handler.
@@ -125,17 +125,17 @@ pub unsafe fn fn_80a60250(actor: usize) {
     }
 
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
-    let vtable = platform::read_u32(actor + 0x544) as usize;
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
     call1(FN_800955F0, actor as u32);
 
-    let index = platform::read_u8(actor + 0x348) as usize;
+    let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
     position[0] = platform::read_u32(crate::platform::rel(DAT_80B71EB0) + index * 8);
     position[1] = platform::read_u32(crate::platform::rel(DAT_80B71EB4) + index * 8);
 
     if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, position.as_mut_ptr() as usize, position.as_mut_ptr() as usize + 4)) == 0 {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71DA0) as u32);
     }
@@ -160,13 +160,13 @@ pub unsafe fn fn_80a60250(actor: usize) {
 /// # Confidence
 /// high - the loop and switch are explicit.
 pub unsafe fn fn_80a60360(actor: usize) {
-    let vtable = platform::read_u32(actor + 0x544) as usize;
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
 
-    let timer = platform::read_i32(actor + 0x5F0) - 1;
-    platform::write_u32(actor + 0x5F0, timer as u32);
+    let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) - 1;
+    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(timer as u32);
     if timer < 1 {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71D60) as u32);
     }
@@ -198,11 +198,11 @@ pub unsafe fn fn_80a603d0(actor: usize) {
     );
 
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
-    write_f32(actor + 0xE8, speed);
-    write_f32(actor + 0xEC, speed);
-    write_f32(actor + 0xF0, speed);
-    platform::write_u32(actor + 0x5F0, 0x1E);
-    platform::write_u32(actor + 0x360, 1);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
+    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(0x1E);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Gabon two-phase attack handler.
@@ -226,31 +226,31 @@ pub unsafe fn fn_80a603d0(actor: usize) {
 /// high - both phases are explicit.
 pub unsafe fn fn_80a60440(actor: usize) {
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
-    let vtable = platform::read_u32(actor + 0x544) as usize;
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
     call1(FN_800955F0, actor as u32);
 
-    let phase = platform::read_i32(actor + 0x360);
+    let phase = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
     if phase == 1 {
-        let timer = platform::read_i32(actor + 0x5F0) - 1;
-        platform::write_u32(actor + 0x5F0, timer as u32);
+        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) - 1;
+        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(timer as u32);
         if timer < 1 {
             call2_f64(
                 FN_801680E0,
                 read_f32(crate::platform::rel(DAT_80B2D268)) as f64,
                 (actor + 0x584) as u32,
             );
-            write_f32(actor + 0xE8, read_f32(crate::platform::rel(DAT_80B2D238)));
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(DAT_80B2D28C)));
-            write_f32(actor + 0xF0, read_f32(crate::platform::rel(DAT_80B2D238)));
-            platform::write_u32(actor + 0x5F0, 0x3C);
-            platform::write_u32(actor + 0x360, 2);
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(DAT_80B2D238)));
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2D28C)));
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(read_f32(crate::platform::rel(DAT_80B2D238)));
+            crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(0x3C);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
     } else if phase == 2 {
-        let timer = platform::read_i32(actor + 0x5F0) - 1;
-        platform::write_u32(actor + 0x5F0, timer as u32);
+        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) - 1;
+        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(timer as u32);
         if timer < 1 {
-            let vtable = platform::read_u32(actor + 0x60) as usize;
+            let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
             let switch_state = platform::read_u32(vtable + 0xD4) as usize;
             call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71DA0) as u32);
         }
@@ -277,9 +277,9 @@ pub unsafe fn fn_80a60440(actor: usize) {
 /// high - every store and call is explicit.
 pub unsafe fn fn_80a60520(actor: usize) {
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
-    write_f32(actor + 0xE8, speed);
-    write_f32(actor + 0xEC, speed);
-    write_f32(actor + 0xF0, speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
     call2_f64(
         FN_80168FE0,
         read_f32(crate::platform::rel(DAT_80B2D290)) as f64,
@@ -313,17 +313,17 @@ pub unsafe fn fn_80a60520(actor: usize) {
 /// high - the sound call arguments and state switch are explicit.
 pub unsafe fn fn_80a60590(actor: usize) {
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
-    let vtable = platform::read_u32(actor + 0x544) as usize;
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(actor + 0xAC);
-    position[1] = (read_f32(crate::platform::rel(DAT_80B2D27C)) + read_f32(actor + 0xB0)).to_bits();
-    position[2] = platform::read_u32(actor + 0xB4);
+    position[0] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
+    position[1] = (read_f32(crate::platform::rel(DAT_80B2D27C)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y()).to_bits();
+    position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
-    let sound = platform::read_u32(actor + 0x5F4) as usize;
+    let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f4() as usize;
     let emit = platform::read_u32(sound + 0xA0) as usize;
     call6(
         emit,
@@ -336,7 +336,7 @@ pub unsafe fn fn_80a60590(actor: usize) {
     );
 
     if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, crate::platform::rel(DAT_80B47D98), crate::platform::rel(DAT_80B47D98) + 4)) != 0 {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71E20) as u32);
     }
@@ -362,15 +362,15 @@ pub unsafe fn fn_80a60590(actor: usize) {
 /// high - every store and call is explicit.
 pub unsafe fn fn_80a60670(actor: usize) {
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
-    write_f32(actor + 0xE8, speed);
-    write_f32(actor + 0xEC, speed);
-    write_f32(actor + 0xF0, speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
     call2_f64(
         FN_801680E0,
         read_f32(crate::platform::rel(DAT_80B2D268)) as f64,
         (actor + 0x584) as u32,
     );
-    platform::write_u32(actor + 0x5F0, 0x19);
+    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(0x19);
 }
 
 /// Gabon delayed attack handler.
@@ -396,12 +396,12 @@ pub unsafe fn fn_80a60670(actor: usize) {
 /// high - the branch structure and call arguments are explicit.
 pub unsafe fn fn_80a606e0(actor: usize) {
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
-    let vtable = platform::read_u32(actor + 0x544) as usize;
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
-    if platform::read_i32(actor + 0x5F0) < 1 {
+    if (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) < 1 {
         call2_f64(
             FN_80168FE0,
             read_f32(crate::platform::rel(DAT_80B2D290)) as f64,
@@ -414,11 +414,11 @@ pub unsafe fn fn_80a606e0(actor: usize) {
         );
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        position[0] = platform::read_u32(actor + 0xAC);
-        position[1] = (read_f32(crate::platform::rel(DAT_80B2D27C)) + read_f32(actor + 0xB0)).to_bits();
-        position[2] = platform::read_u32(actor + 0xB4);
+        position[0] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
+        position[1] = (read_f32(crate::platform::rel(DAT_80B2D27C)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y()).to_bits();
+        position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
-        let sound = platform::read_u32(actor + 0x5F4) as usize;
+        let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f4() as usize;
         let emit = platform::read_u32(sound + 0xA0) as usize;
         call6(
             emit,
@@ -430,12 +430,12 @@ pub unsafe fn fn_80a606e0(actor: usize) {
             0,
         );
     } else {
-        let timer = platform::read_i32(actor + 0x5F0) - 1;
-        platform::write_u32(actor + 0x5F0, timer as u32);
+        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) - 1;
+        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(timer as u32);
     }
 
     if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, crate::platform::rel(DAT_80B47DB4), crate::platform::rel(DAT_80B47DB4) + 4)) != 0 {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71E20) as u32);
     }
@@ -464,7 +464,7 @@ pub unsafe fn fn_80a60800(actor: usize) {
         read_f32(crate::platform::rel(DAT_80B2D288)) as f64,
         (actor + 0x584) as u32,
     );
-    platform::write_u32(actor + 0x5F0, 0x3C);
+    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(0x3C);
 }
 
 /// Flips the actor's side and lateral speed when the lateral probe misses.

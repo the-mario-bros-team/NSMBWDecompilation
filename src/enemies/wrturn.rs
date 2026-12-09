@@ -985,15 +985,15 @@ pub unsafe fn fn_80b27980(this: usize, player: u8) {
     let slot = index as i32 as isize;
     write_f32(
         (this as isize + 0x744 + 4 * slot) as usize,
-        read_f32(object + 0xAC) - read_f32(this + 0xAC),
+        read_f32(object + 0xAC) - crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
     );
     write_f32(
         (this as isize + 0x754 + 4 * slot) as usize,
-        read_f32(object + 0xB0) - read_f32(this + 0xB0),
+        read_f32(object + 0xB0) - crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
     );
     write_f32(
         (this as isize + 0x764 + 4 * slot) as usize,
-        read_f32(object + 0xB4) - read_f32(this + 0xB4),
+        read_f32(object + 0xB4) - crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     );
     platform::write_u8(
         (this as isize + 0x8C0 + slot) as usize,

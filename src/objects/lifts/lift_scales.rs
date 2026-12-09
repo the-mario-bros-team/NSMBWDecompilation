@@ -625,15 +625,15 @@ pub unsafe fn fn_806d9810(this: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_B88C));
     let bias = platform::read_f32(crate::platform::rel(0x807C_B890));
     let ratio = platform::read_f32(crate::platform::rel(0x807C_B894));
-    let near = platform::read_f32(this + 0x5A8);
-    let far = platform::read_f32(this + 0x5AC);
+    let near = crate::game::layouts::DaLiftScales::at(this as usize).unk_5a8();
+    let far = crate::game::layouts::DaLiftScales::at(this as usize).unk_5ac();
     let span = near - far;
-    let base = platform::read_f32(this + 0xB0);
+    let base = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
 
-    platform::write_f32(this + 0x540, base - scale * far);
-    platform::write_f32(this + 0x54C, base - scale * span);
-    platform::write_f32(this + 0x564, scale * (bias + far) * ratio);
-    platform::write_f32(this + 0x570, scale * ((bias + span) * ratio));
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_540(base - scale * far);
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_54c(base - scale * span);
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_564(scale * (bias + far) * ratio);
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_570(scale * ((bias + span) * ratio));
 }
 
 /// Positions one player's model on the lift and shows it.
@@ -760,14 +760,14 @@ pub unsafe fn fn_806d9990(this: usize) {
 /// `0x80064AF0(position, angles, 1)` is unresolved and its effect on the two
 /// records is `// unknown:`.
 pub unsafe fn fn_806d99d0(this: usize) {
-    let heading_x = platform::read_u16(this + 0x100);
-    let heading_y = platform::read_u16(this + 0x102);
-    let heading_z = platform::read_u16(this + 0x5BA);
+    let heading_x = crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16;
+    let heading_y = crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16;
+    let heading_z = crate::game::layouts::DaLiftScales::at(this as usize).unk_5ba();
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(crate::platform::rel(0x807C_B890)) + platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_B890)),
-        (platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x807C_B8B4)))
+        platform::read_f32(crate::platform::rel(0x807C_B890)) + crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807C_B890)),
+        (crate::game::layouts::DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807C_B8B4)))
             - platform::read_f32(0x8042_BB90) * platform::read_f32(crate::platform::rel(0x807C_B8B8)),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [heading_x, heading_y, heading_z]);
@@ -793,10 +793,10 @@ pub unsafe fn fn_806d99d0(this: usize) {
     vmethod0(this + 0x3F0, 0x14);
 
     // Second pass: the same matrix shifted by the rider offset `+0x5A4`.
-    position[0] = (platform::read_f32(this + 0xAC) + platform::read_f32(this + 0x5A4))
+    position[0] = (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DaLiftScales::at(this as usize).unk_5a4())
         - platform::read_f32(crate::platform::rel(0x807C_B890));
-    position[1] = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_B890));
-    position[2] = (platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x807C_B8B4)))
+    position[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807C_B890));
+    position[2] = (crate::game::layouts::DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807C_B8B4)))
         - platform::read_f32(0x8042_BB90) * platform::read_f32(crate::platform::rel(0x807C_B8B8));
     let mut angles_second = crate::platform::GuestLocal::new( [heading_x, heading_y, heading_z]);
     abi_call3!(
@@ -916,30 +916,30 @@ pub unsafe fn fn_806d9bf0(this: usize) {
 pub unsafe fn fn_806d9e80(this: usize) {
     // observed: `r1 + 8`, whose address 0x80064680 keeps in `0x80429D98`.
     let mut point = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_f32(this + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_B89C)),
-        (platform::read_f32(this + 0xB0) - platform::read_f32(this + 0x5AC))
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() - platform::read_f32(crate::platform::rel(0x807C_B89C)),
+        (crate::game::layouts::DBaseActor::at(this as usize).pos().y() - crate::game::layouts::DaLiftScales::at(this as usize).unk_5ac())
             + platform::read_f32(crate::platform::rel(0x807C_B884)),
-        platform::read_f32(this + 0xB4) - platform::read_f32(crate::platform::rel(0x807C_B890)),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z() - platform::read_f32(crate::platform::rel(0x807C_B890)),
     ]);
     abi_call6!(
         0x8006_4680,
         0x1FB,
         this,
-        (platform::read_u16(this + 0x5B8) | 0x10) as u32,
+        (crate::game::layouts::DaLiftScales::at(this as usize).unk_5b8() | 0x10) as u32,
         point.as_mut_ptr() as u32,
         0,
         0
     );
 
-    point[0] = platform::read_f32(this + 0xAC) + platform::read_f32(this + 0x5A4);
-    point[1] = platform::read_f32(this + 0x5AC)
-        + (platform::read_f32(this + 0xB0) - platform::read_f32(this + 0x5A8))
+    point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DaLiftScales::at(this as usize).unk_5a4();
+    point[1] = crate::game::layouts::DaLiftScales::at(this as usize).unk_5ac()
+        + (crate::game::layouts::DBaseActor::at(this as usize).pos().y() - crate::game::layouts::DaLiftScales::at(this as usize).unk_5a8())
         + platform::read_f32(crate::platform::rel(0x807C_B884));
     abi_call6!(
         0x8006_4680,
         0x1FB,
         this,
-        platform::read_u16(this + 0x5B8) as u32,
+        crate::game::layouts::DaLiftScales::at(this as usize).unk_5b8() as u32,
         point.as_mut_ptr() as u32,
         0,
         0
@@ -1038,8 +1038,8 @@ pub unsafe fn fn_806da050(this: usize) {
 /// medium - the stores, the shift register and the difference test are literal;
 /// the two counters are `// inferred:` to be rider counts per slot.
 pub unsafe fn fn_806da120(this: usize) -> u32 {
-    platform::write_u32(this + 0x590, 0);
-    platform::write_u32(this + 0x594, 0);
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_590(0);
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_594(0);
 
     let mut mask = 0u32;
     let mut slot = 0usize;
@@ -1054,8 +1054,8 @@ pub unsafe fn fn_806da120(this: usize) -> u32 {
     if mask == 0 {
         return 0;
     }
-    let first = platform::read_u32(this + 0x590);
-    let second = platform::read_u32(this + 0x594);
+    let first = crate::game::layouts::DaLiftScales::at(this as usize).unk_590();
+    let second = crate::game::layouts::DaLiftScales::at(this as usize).unk_594();
     if first == second {
         return 3;
     }

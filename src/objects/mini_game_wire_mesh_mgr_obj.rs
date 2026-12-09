@@ -1849,15 +1849,15 @@ pub unsafe fn fn_806fd440(manager: usize, mode: u32) {
 /// raw draw at `+0x208`); the return type and the `rand(1000)` loop's purpose
 /// are inferred, so they stay commented.
 pub unsafe fn fn_806fcdf0(this: usize) -> u32 {
-    platform::write_u8(this + 0x1D4, 0);
-    platform::write_u8(this + 0x1D5, 0);
-    platform::write_u8(this + 0x1D6, 0);
-    platform::write_u32(this + 0x1D8, 0);
-    platform::write_u32(this + 0x1E0, 0);
-    platform::write_u32(this + 0x1E4, 0);
-    platform::write_u32(this + 0x1DC, 0);
-    platform::write_u32(this + 0x1E8, 0);
-    platform::write_u8(this + 0x6A0, 0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d5(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d6(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d8(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1e0(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1e4(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1dc(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1e8((0) as i32);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_6a0(0);
 
     // unknown: the warm-up loop burns `rand_mod(1000)` draws for an unrecorded
     // reason; the count itself comes from the same generator.
@@ -1868,34 +1868,34 @@ pub unsafe fn fn_806fcdf0(this: usize) -> u32 {
         draw += 1;
     }
 
-    platform::write_u32(this + 0x1D0, abi_call1!(0x800B_2ED0, 6u32));
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d0(abi_call1!(0x800B_2ED0, 6u32));
     let count = call0_ret(0x8005_FEF0);
-    platform::write_u32(this + 0x210, count);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_210((count) as i32);
     let index = abi_call1!(0x800B_2ED0, count);
     // observed: the raw draw is stored before the probe; the probe receives
     // `this`, so the interim value is observable.
-    platform::write_u32(this + 0x208, index);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_208(index);
     let resolved = abi_call2!(crate::platform::rel(0x806F_E290), this, index);
-    platform::write_u32(this + 0x208, resolved);
-    platform::write_u32(this + 0x20C, resolved);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_208(resolved);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_20c((resolved) as i32);
 
-    platform::write_u8(this + 0x220, 0);
-    platform::write_u8(this + 0x460, 0);
-    platform::write_u8(this + 0x6A1, 0);
-    platform::write_u8(this + 0x6A2, 0xFF);
-    platform::write_u32(this + 0x214, 0);
-    platform::write_u32(this + 0x218, 0);
-    platform::write_u32(this + 0x21C, 7);
-    platform::write_u32(this + 0x700, 0);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u8(this + 0x704, 0);
-    platform::write_u32(this + 0x1EC, 0);
-    platform::write_u32(this + 0x1F0, 0);
-    platform::write_u32(this + 0x1F4, 0);
-    platform::write_u32(this + 0x1F8, 0);
-    platform::write_u32(this + 0x1FC, 0);
-    platform::write_u32(this + 0x200, 0);
-    platform::write_u32(this + 0x204, 0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_220(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_460(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_6a1(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_6a2(0xFF);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214((0) as i32);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c(7);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_700(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_70(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_704(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1ec((0) as i32);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1f0(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1f4(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1f8(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1fc(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_200(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_204(0);
     1
 }
 
@@ -2067,7 +2067,7 @@ pub unsafe fn fn_806fcdb0(this: usize, free: i32) -> usize {
 pub unsafe fn fn_806fca20(this: usize) -> usize {
     // observed: the raw words still hold `this` in r3 at the `bl 0x8006_4110`.
     abi_call1!(0x8006_4110, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_3330));
+    platform::write_u32(this + crate::game::layouts::DaMiniGameWireMeshMgrObj::OFFSET_VPTR, crate::platform::rel(0x8080_3330));
     platform::write_u32(
         crate::platform::rel(0x8082_F078),
         abi_call4!(0x8016_2B00, 0x166, this as u32, 0, 0),

@@ -29,7 +29,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - one index computation and two loads, both explicit.
 pub unsafe fn bg_unit_cell_pair(owner: usize, index: u32) -> u64 {
-    let cell = read_u32(owner + 0x70) as usize + (index & 0xffff) as usize * 8;
+    let cell = crate::game::layouts::DBg::at(owner as usize).unk_70() as usize + (index & 0xffff) as usize * 8;
     let first = read_u32(cell) as u64;
     let second = read_u32(cell + 4) as u64;
     (first << 32) | second

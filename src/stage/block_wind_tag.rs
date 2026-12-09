@@ -42,7 +42,7 @@ use crate::game::bases::*;
 /// record layout (a height/nozzle pair) is inferred from the two compared
 /// floats, and `0x806564A0` is called address-only.
 pub unsafe fn fn_806566f0(actor: usize) {
-    let record = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x3D0)) as usize;
+    let record = abi_call1!(0x8016_2D00, crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3d0()) as usize;
     // observed: 0.0f is `0x807C8910`, 0.1f `0x807C8918`, 0.2f `0x807C891C`.
     let zero = platform::read_f32(crate::platform::rel(0x807C_8910));
     if record == 0 {
@@ -50,38 +50,38 @@ pub unsafe fn fn_806566f0(actor: usize) {
     }
 
     let sample = platform::read_f32(record + 0x394);
-    platform::write_f32(actor + 0x3EC, sample);
-    if sample != zero && platform::read_f32(actor + 0x3F0) == zero {
-        platform::write_u32(actor + 0x3E0, 0);
-        let phase = (platform::read_i32(actor + 0x3F4) + 1) as u32 & 3;
-        platform::write_u32(actor + 0x3F4, phase);
-        platform::write_u32(actor + 0x3F8, 0);
-        if platform::read_i32(actor + 0x400) == 0 {
-            platform::write_u32(actor + 0x3FC, 0);
+    crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3ec(sample);
+    if sample != zero && crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3f0() == zero {
+        crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3e0(0);
+        let phase = ((crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3f4() as i32) + 1) as u32 & 3;
+        crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3f4(phase);
+        crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3f8(0);
+        if crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_400() == 0 {
+            crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3fc(0);
         }
     }
-    platform::write_f32(actor + 0x3F0, platform::read_f32(actor + 0x3EC));
+    crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3f0(crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec());
 
     let limit = platform::read_f32(record + 0x398);
-    if platform::read_f32(actor + 0x3EC) == limit {
-        platform::write_u32(actor + 0x3F8, 1);
+    if crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec() == limit {
+        crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3f8(1);
     }
-    if platform::read_u32(actor + 0x3F4) & 1 == 0 {
+    if crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3f4() & 1 == 0 {
         return;
     }
 
     let mut trigger = false;
-    if platform::read_i32(actor + 0x3F8) == 0 {
-        if platform::read_f32(crate::platform::rel(0x807C_8918)) <= platform::read_f32(actor + 0x3EC) {
+    if (crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3f8() as i32) == 0 {
+        if platform::read_f32(crate::platform::rel(0x807C_8918)) <= crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec() {
             trigger = true;
         }
-    } else if platform::read_i32(actor + 0x3FC) != 0 {
-        if platform::read_i32(actor + 0x400) != 0 {
-            let counter = platform::read_i32(actor + 0x400) - 1;
-            platform::write_i32(actor + 0x400, counter);
+    } else if (crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3fc() as i32) != 0 {
+        if crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_400() != 0 {
+            let counter = crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_400() - 1;
+            crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_400(counter);
         }
-        if platform::read_i32(actor + 0x400) != 0
-            && platform::read_f32(actor + 0x3EC) == limit
+        if crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_400() != 0
+            && crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec() == limit
         {
             trigger = true;
         }
@@ -90,18 +90,18 @@ pub unsafe fn fn_806566f0(actor: usize) {
         return;
     }
 
-    let falling = platform::read_f32(actor + 0x3EC) <= zero;
-    if platform::read_i32(actor + 0x3E0) != 0 {
-        let timer = platform::read_i32(actor + 0x3E0) - 1;
-        platform::write_i32(actor + 0x3E0, timer);
+    let falling = crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec() <= zero;
+    if (crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3e0() as i32) != 0 {
+        let timer = (crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3e0() as i32) - 1;
+        crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3e0((timer) as u32);
     }
-    if platform::read_i32(actor + 0x3E0) == 0 {
-        let wait = if platform::read_f32(actor + 0x3EC) < platform::read_f32(crate::platform::rel(0x807C_891C)) {
+    if (crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3e0() as i32) == 0 {
+        let wait = if crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec() < platform::read_f32(crate::platform::rel(0x807C_891C)) {
             0x20
         } else {
             8
         };
-        platform::write_i32(actor + 0x3E0, wait);
+        crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3e0((wait) as u32);
         // unknown: 0x806564A0 advances the explosion effect; its own export
         // ends in the out-of-range call 0x80A46F60, so it stays address-only.
         abi_call2!(crate::platform::rel(0x8065_64A0), actor, falling as u32);
@@ -336,7 +336,7 @@ pub unsafe fn fn_80656310(this: usize, kind: u32) {
     // is built in its tail once the sample has been read.
     let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]); // unknown: 0x8008E890 sample layout
     let mut fallback = false;
-    let sel = platform::read_u32(this + 0x3D8) & 0xFF;
+    let sel = crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3d8() & 0xFF;
     if sel == 0 {
         fallback = true;
     } else {
@@ -369,8 +369,8 @@ pub unsafe fn fn_80656310(this: usize, kind: u32) {
     }
     let cue = call_u32x2_f32(crate::platform::rel(0x8065_6210), this as u32, kind);
     let vector = crate::platform::GuestLocal::at_frame(0x18, [cue, value, 0.0]);
-    let player = platform::read_u8(this + 0x38F) as u32;
-    if platform::read_u32(this + 0x3DC) == 0 {
+    let player = crate::game::layouts::DActor::at(this as usize).layer() as u32;
+    if crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3dc() == 0 {
         abi_call5!(
             0x8006_4610,
             0x202,
@@ -467,7 +467,7 @@ pub unsafe fn fn_80656260(this: usize) -> f32 {
 /// high - the mask shift, the four inclusive window comparisons and the
 /// `0x3B0` record stride are literal.
 pub unsafe fn fn_80656080(this: usize) -> u32 {
-    let mask = platform::read_u32(this + 0x3D4) as u8;
+    let mask = crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3d4() as u8;
     if mask == 0 {
         return 0;
     }
@@ -614,7 +614,7 @@ pub unsafe fn fn_80656500(this: usize) -> bool {
         return false;
     }
 
-    platform::write_u32(this + 0x3D0, platform::read_u32(record as usize));
+    crate::game::layouts::DaBlockWindTag::at(this as usize).set_unk_3d0(platform::read_u32(record as usize));
     true
 }
 

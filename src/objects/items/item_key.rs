@@ -269,12 +269,12 @@ pub unsafe fn fn_80696e00(this: usize) {
     let hit = abi_call4!(0x800D_9940, this + 0x2DC, probe, 0, 0);
 
     if hit != 0 {
-        platform::write_u8(this + 0x443, 1);
-        let flags = platform::read_u32(this + 0x274);
-        platform::write_u32(this + 0x274, flags | 0x8000);
+        crate::game::layouts::DaItemKey::at(this as usize).set_unk_443(1);
+        let flags = crate::game::layouts::DActor::at(this as usize).bc().unk_88();
+        crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(flags | 0x8000);
     }
     if probe != 0 {
-        platform::write_u8(this + 0x443, 1);
+        crate::game::layouts::DaItemKey::at(this as usize).set_unk_443(1);
     }
 }
 

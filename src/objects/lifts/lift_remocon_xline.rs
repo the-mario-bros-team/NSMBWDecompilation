@@ -157,7 +157,7 @@ pub unsafe fn fn_806d31b0(actor: usize) {
         crate::platform::rel(0x807F_ABF8u32),
         crate::platform::rel(0x807F_ABDCu32)
     );
-    platform::write_u32(actor + 0x47C, resource);
+    crate::game::layouts::DaLiftRemoconXline::at(actor as usize).set_unk_47c(resource);
 
     let model = abi_call2!(0x8023_9E30, actor + 0x47C, crate::platform::rel(0x807F_ABF8u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
@@ -201,7 +201,7 @@ pub unsafe fn fn_806d31b0(actor: usize) {
     );
 
     let animated = abi_call2!(0x8023_A200, actor + 0x47C, crate::platform::rel(0x807F_ABF8u32));
-    platform::write_u32(actor + 0x4F8, animated);
+    crate::game::layouts::DaLiftRemoconXline::at(actor as usize).set_unk_4f8(animated);
     let mut animated_pair = crate::platform::GuestLocal::new( [model, mark]);
     let mut animated_record = crate::platform::GuestLocal::new( [animated, model, mark]);
     abi_call6!(
@@ -213,7 +213,7 @@ pub unsafe fn fn_806d31b0(actor: usize) {
         0,
         1
     );
-    let mut animated_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x4F8)]);
+    let mut animated_slot = crate::platform::GuestLocal::new( [crate::game::layouts::DaLiftRemoconXline::at(actor as usize).unk_4f8()]);
     abi_call5!(
         0x8016_6BD0,
         actor + 0x4FC,
@@ -484,11 +484,11 @@ pub unsafe fn fn_806d3b60(actor: usize) {
     let count = abi_call1!(crate::platform::rel(0x806D_3680), actor) as i32;
     let slot = report[0] as i8;
     if slot < 0 {
-        platform::write_u8(actor + 0x430, 0xFF);
-    } else if (platform::read_u8(actor + 0x430) as i8) < 0 {
-        platform::write_u8(actor + 0x430, slot as u8);
+        crate::game::layouts::DaLiftRemoconXline::at(actor as usize).set_unk_430(0xFF);
+    } else if (crate::game::layouts::DaLiftRemoconXline::at(actor as usize).unk_430() as i8) < 0 {
+        crate::game::layouts::DaLiftRemoconXline::at(actor as usize).set_unk_430(slot as u8);
     }
-    if platform::read_u8(actor + 0x76A) as i32 <= count {
+    if crate::game::layouts::DaLiftRemoconXline::at(actor as usize).unk_76a() as i32 <= count {
         crate::platform::in_frame(crate::platform::rel(0x806D_39E0u32), || fn_806d39e0(actor));
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D610));
     }

@@ -196,14 +196,14 @@ pub unsafe fn fn_80a13950() -> usize {
 /// convention of `0x80064AF0` is inferred from the three-angle call sequence.
 pub unsafe fn fn_80a13cf0(this: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     call3(
         FN_80064AF0,
@@ -230,9 +230,9 @@ pub unsafe fn fn_80a13cf0(this: usize) -> u32 {
     call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
 
     let mut translation = crate::platform::GuestLocal::new( [
-        read_f32(this + 0x464),
-        read_f32(this + 0x468),
-        read_f32(this + 0x46C),
+        crate::game::layouts::DEn::at(this as usize).boyo_scale().x(),
+        crate::game::layouts::DEn::at(this as usize).boyo_scale().y(),
+        crate::game::layouts::DEn::at(this as usize).boyo_scale().z(),
     ]);
     call2(
         FN_8016A150,
@@ -291,7 +291,7 @@ pub unsafe fn fn_80a13e60(this: usize) {
         crate::platform::rel(STR_80B35C74) as u32,
         crate::platform::rel(STR_80B35C64) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    crate::game::layouts::DaEnBigMet::at(this as usize).set_unk_540(model);
 
     let body = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(STR_80B35C74) as u32);
     let mut body_slot = crate::platform::GuestLocal::new( [body]);
@@ -329,7 +329,7 @@ pub unsafe fn fn_80a13e60(this: usize) {
 
     call2_f64(
         FN_801680E0,
-        read_f32(this + 0x790).abs() as f64,
+        crate::game::layouts::DaEnBigMet::at(this as usize).unk_790().abs() as f64,
         (this + 0x584) as u32,
     );
     call3_f64(

@@ -53,7 +53,7 @@ pub unsafe fn fn_8070cda0(owner: usize) {
     );
 
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A270, owner + 0x540, crate::platform::rel(0x8080_56B8u32))]); // "magic_body"
-    platform::write_u32(owner + 0x5EC, model[0]);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_5ec(model[0]);
     abi_call5!(
         0x8016_7800,
         owner + 0x5F0,
@@ -76,7 +76,7 @@ pub unsafe fn fn_8070cda0(owner: usize) {
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_z(zero);
     crate::game::layouts::DBaseActor::at(owner as usize).set_accel(zero);
     crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C968)));
-    platform::write_u32(owner + 0x628, 0);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(0);
 }
 
 /// Steps the sled's two holders and toggles the `+0x628` flip under the ground
@@ -112,14 +112,14 @@ pub unsafe fn fn_8070ceb0(owner: usize) {
     abi_call3!(
         0x8015_F4F0,
         owner + 0x104,
-        platform::read_u16(crate::platform::rel(0x807C_C910) + platform::read_u32(owner + 0x628) as usize * 2)
+        platform::read_u16(crate::platform::rel(0x807C_C910) + crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_628() as usize * 2)
             as i16 as i32 as u32,
         0x200
     );
     if crate::game::layouts::DBaseActor::at(owner as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
         && platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner))
     {
-        platform::write_u32(owner + 0x628, platform::read_u32(owner + 0x628) ^ 1);
+        crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_628() ^ 1);
         crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
     }
 }
@@ -155,7 +155,7 @@ pub unsafe fn fn_8070cf90(owner: usize) {
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_z(zero);
     crate::game::layouts::DBaseActor::at(owner as usize).set_accel(zero);
     crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C968)));
-    platform::write_u32(owner + 0x628, 0);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(0);
 }
 
 /// Runs the sled's ground/effect helpers and toggles the animation index.
@@ -190,14 +190,14 @@ pub unsafe fn fn_8070d000(owner: usize) {
     abi_call3!(
         0x8015_F4F0,
         owner + 0x104,
-        platform::read_u16(crate::platform::rel(0x807C_C910) + platform::read_u32(owner + 0x628) as usize * 2)
+        platform::read_u16(crate::platform::rel(0x807C_C910) + crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_628() as usize * 2)
             as i16 as i32 as u32,
         0x200
     );
     if crate::game::layouts::DBaseActor::at(owner as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
         && platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner))
     {
-        platform::write_u32(owner + 0x628, platform::read_u32(owner + 0x628) ^ 1);
+        crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_628() ^ 1);
         crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
     }
 }
@@ -228,17 +228,11 @@ pub unsafe fn fn_8070d000(owner: usize) {
 /// offsets and constants are literal.
 pub unsafe fn fn_8070d0d0(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_C880u32), || fn_8070c880(owner));
-    if platform::read_u8(owner + 0x6ED) == 0 {
-        platform::write_u16(
-            owner + 0x794,
-            platform::read_f32(crate::platform::rel(0x807C_C938)) as i32 as u16,
-        );
+    if crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_6ed() == 0 {
+        crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_794(platform::read_f32(crate::platform::rel(0x807C_C938)) as i32 as u16);
         crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C968)));
     } else {
-        platform::write_u16(
-            owner + 0x794,
-            (platform::read_f32(crate::platform::rel(0x807C_C938)) / platform::read_f32(crate::platform::rel(0x807C_C924))) as i32 as u16,
-        );
+        crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_794((platform::read_f32(crate::platform::rel(0x807C_C938)) / platform::read_f32(crate::platform::rel(0x807C_C924))) as i32 as u16);
         crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C968)) * platform::read_f32(crate::platform::rel(0x807C_C924)));
     }
 
@@ -248,14 +242,11 @@ pub unsafe fn fn_8070d0d0(owner: usize) {
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_z(zero);
     crate::game::layouts::DBaseActor::at(owner as usize).set_accel(zero);
-    platform::write_u32(owner + 0x628, 0);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(0);
 
-    if platform::read_u8(owner + 0x791) != 0 {
-        platform::write_u8(owner + 0x791, platform::read_u8(owner + 0x791) - 1);
-        platform::write_u16(
-            owner + 0x794,
-            (platform::read_f32(crate::platform::rel(0x807C_C938)) / platform::read_f32(crate::platform::rel(0x807C_C97C))) as i32 as u16,
-        );
+    if crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_791() != 0 {
+        crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_791(crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_791() - 1);
+        crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_794((platform::read_f32(crate::platform::rel(0x807C_C938)) / platform::read_f32(crate::platform::rel(0x807C_C97C))) as i32 as u16);
         crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C968)) * platform::read_f32(crate::platform::rel(0x807C_C97C)));
     }
 }
@@ -286,20 +277,20 @@ pub unsafe fn fn_8070d0d0(owner: usize) {
 pub unsafe fn fn_8070d6a0(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_C970u32), || fn_8070c970(owner));
     let zero = platform::read_u32(crate::platform::rel(0x807C_C900));
-    platform::write_u32(owner + 0x628, 0);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(0);
     crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(owner as usize).set_accel(f32::from_bits(zero));
-    platform::write_u32(owner + 0x6E4, zero);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_6e4(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_z(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(owner as usize).speed_target().set_x(f32::from_bits(zero));
-    platform::write_u8(owner + 0x790, 0);
-    platform::write_u16(owner + 0x794, 8);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_790(0);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_794(8);
 
     let manager = platform::read_u32(0x8042_9D5C);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    if platform::read_u8(owner + 0x791) == 0 && platform::read_u8(owner + 0x6ED) == 0 {
+    if crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_791() == 0 && crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_6ed() == 0 {
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + 0xAC);
         abi_call4!(0x8019_7F00, manager, 0x562, position.as_mut_ptr() as u32, 0);
     } else {
@@ -333,9 +324,9 @@ pub unsafe fn fn_8070d6a0(owner: usize) {
 /// medium - `FUN_8070cb50()` prints no argument and is forwarded the actor.
 pub unsafe fn fn_8070d9e0(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_CB50u32), || fn_8070cb50(owner));
-    platform::write_u32(owner + 0x6E4, platform::read_u32(crate::platform::rel(0x807C_C900)));
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     fn_8070cd30(owner);
-    platform::write_u16(owner + 0x794, 0);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_794(0);
     crate::game::layouts::DActor::at(owner as usize).set_action_state(1);
 }
 
@@ -372,16 +363,16 @@ pub unsafe fn fn_8070da40(owner: usize) {
 
     let state = crate::game::layouts::DActor::at(owner as usize).action_state() as i32;
     if state == 1 {
-        if platform::read_u16(owner + 0x794) == 0 {
+        if crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_794() == 0 {
             platform::in_frame(crate::platform::rel(0x8070_CC40u32), || fn_8070cc40(owner));
-            platform::write_u16(owner + 0x794, 0);
+            crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_794(0);
             crate::game::layouts::DActor::at(owner as usize).set_action_state(2);
         }
     } else if state == 2 {
-        if platform::read_u16(owner + 0x794) == 0 {
+        if crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_794() == 0 {
             let mut speed = platform::read_f32(crate::platform::rel(0x807C_CA38));
             if platform::read_f32(crate::platform::rel(0x807C_C900))
-                < platform::read_f32(owner + 0x638) - crate::game::layouts::DBaseActor::at(owner as usize).pos().x()
+                < crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_638() - crate::game::layouts::DBaseActor::at(owner as usize).pos().x()
             {
                 speed = platform::read_f32(crate::platform::rel(0x807C_C9A8));
             }
@@ -395,7 +386,7 @@ pub unsafe fn fn_8070da40(owner: usize) {
         abi_call1!(0x8006_CDE0, owner);
         abi_call1!(0x8009_55F0, owner);
         if platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner)) {
-            if platform::read_u8(owner + 0x6EC) == 0 {
+            if crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_6ec() == 0 {
                 actor_method1(owner, 0xD4, crate::platform::rel(0x8082_F5F0));
             } else {
                 actor_method1(owner, 0xD4, crate::platform::rel(0x8082_F6B0));
@@ -430,16 +421,13 @@ pub unsafe fn fn_8070da40(owner: usize) {
 pub unsafe fn fn_8070dbd0(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_CA60u32), || fn_8070ca60(owner));
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
-    platform::write_u16(
-        owner + 0x794,
-        platform::read_f32(crate::platform::rel(0x807C_C944)) as i32 as u16,
-    );
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_794(platform::read_f32(crate::platform::rel(0x807C_C944)) as i32 as u16);
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     crate::game::layouts::DBaseActor::at(owner as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C968)) * platform::read_f32(crate::platform::rel(0x807C_C97C)));
-    platform::write_u32(owner + 0x628, 0);
-    platform::write_u8(owner + 0x791, 3);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(0);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_791(3);
 }
 
 /// Clears the sled's motion pair and reports sound `0x56E`.
@@ -471,7 +459,7 @@ pub unsafe fn fn_8070e120(owner: usize) {
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_z(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(owner as usize).set_accel(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C968)));
-    platform::write_u32(owner + 0x628, 0);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(0);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + 0xAC);
@@ -538,14 +526,14 @@ pub unsafe fn fn_8070e1b0(owner: usize) {
     abi_call3!(
         0x8015_F4F0,
         owner + 0x104,
-        platform::read_u16(crate::platform::rel(0x807C_C910) + platform::read_u32(owner + 0x628) as usize * 2)
+        platform::read_u16(crate::platform::rel(0x807C_C910) + crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_628() as usize * 2)
             as i16 as i32 as u32,
         0x200
     );
     if crate::game::layouts::DBaseActor::at(owner as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
         && platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner))
     {
-        platform::write_u32(owner + 0x628, platform::read_u32(owner + 0x628) ^ 1);
+        crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_628(crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_628() ^ 1);
         crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
     }
 
@@ -1455,7 +1443,7 @@ pub unsafe fn fn_8070b3a0(object: usize, free: i32) -> usize {
 /// meaning of the patched byte is `// inferred:` from the alpha-copy shape.
 pub unsafe fn fn_8070bad0(owner: usize) -> u32 {
     abi_call1!(0x800B_91D0, owner + 0x674);
-    if platform::read_u8(owner + 0x36C) != 2 {
+    if crate::game::layouts::DActor::at(owner as usize).unk_36c() != 2 {
         vmethod0(owner + 0x544, 0x14);
     }
 
@@ -1470,7 +1458,7 @@ pub unsafe fn fn_8070bad0(owner: usize) -> u32 {
             3
         );
         // observed: CONCAT13 patches the first byte of the big-endian word.
-        colour[0] = platform::read_u8(owner + 0x792);
+        colour[0] = crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_792();
         abi_call5!(
             0x8016_8880,
             owner + 0x544,
@@ -1485,7 +1473,7 @@ pub unsafe fn fn_8070bad0(owner: usize) -> u32 {
     let mut record = crate::platform::GuestLocal::new( [0u8; 4]);
     abi_call4!(0x8000_D5B0, record.as_mut_ptr() as u32, owner + 0x544, 0, 2);
     // observed: CONCAT31 patches the last byte of the big-endian word.
-    record[3] = platform::read_u8(owner + 0x61C);
+    record[3] = crate::game::layouts::DaObjIggyWanwan::at(owner as usize).unk_61c();
     abi_call5!(
         0x8016_8880,
         owner + 0x544,
@@ -1740,7 +1728,7 @@ pub unsafe fn fn_8070c060(owner: usize) {
     );
 
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
-    platform::write_u32(owner + 0x5BC, model[0]);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_5bc(model[0]);
     abi_call5!(
         0x8016_6BD0,
         owner + 0x5C0,
@@ -2155,7 +2143,7 @@ pub unsafe fn fn_8070c7a0(owner: usize) {
     );
 
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
-    platform::write_u32(owner + 0x5BC, model[0]);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_5bc(model[0]);
     abi_call5!(
         0x8016_6BD0,
         owner + 0x5C0,
@@ -2219,7 +2207,7 @@ pub unsafe fn fn_8070c880(owner: usize) {
     );
 
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
-    platform::write_u32(owner + 0x5BC, model[0]);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_5bc(model[0]);
     abi_call5!(
         0x8016_6BD0,
         owner + 0x5C0,
@@ -2286,7 +2274,7 @@ pub unsafe fn fn_8070c970(owner: usize) {
     );
 
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
-    platform::write_u32(owner + 0x5BC, model[0]);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_5bc(model[0]);
     abi_call5!(
         0x8016_6BD0,
         owner + 0x5C0,
@@ -2352,7 +2340,7 @@ pub unsafe fn fn_8070ca60(owner: usize) {
     );
 
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
-    platform::write_u32(owner + 0x5BC, model[0]);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_5bc(model[0]);
     abi_call5!(
         0x8016_6BD0,
         owner + 0x5C0,
@@ -2418,7 +2406,7 @@ pub unsafe fn fn_8070cb50(owner: usize) {
     );
 
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
-    platform::write_u32(owner + 0x5BC, model[0]);
+    crate::game::layouts::DaObjIggyWanwan::at(owner as usize).set_unk_5bc(model[0]);
     abi_call5!(
         0x8016_6BD0,
         owner + 0x5C0,
@@ -2589,8 +2577,8 @@ pub unsafe fn fn_8070cd30(owner: usize) {
 /// 36 floats (`r1+0x08..r1+0x94`) are dead - no path reads them - and are the
 /// by-value struct copy the compiler emitted, so they are omitted here.
 pub unsafe fn fn_8070b550(this: usize) {
-    let x = platform::read_f32(this + 0x668);
-    let y = platform::read_f32(this + 0x66C);
+    let x = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_668();
+    let y = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_66c();
 
     // observed: each letter is one float register from the export; `h` is the
     // compiler's average `(a + b) * 0.5`, not a reuse of `x`.
@@ -2611,8 +2599,8 @@ pub unsafe fn fn_8070b550(this: usize) {
     let p = h - 10.0;
     let q = g - 20.0;
 
-    platform::write_f32(this + 0x6F0, d);
-    platform::write_f32(this + 0x6F4, e);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6f0(d);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6f4(e);
 
     let z = 1500.0f32;
     // observed: points 9..11 repeat points 3..5 in the shipped data.
@@ -2637,32 +2625,32 @@ pub unsafe fn fn_8070b550(this: usize) {
         platform::write_f32(v + 8, z);
         v += 12;
     }
-    platform::write_f32(this + 0x788, e);
-    platform::write_f32(this + 0x78C, e);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_788(e);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_78c(e);
 
     abi_call2!(0x800B_9050, this + 0x674, 0x30);
 
-    platform::write_u32(this + 0x6DC, 0);
-    platform::write_u32(this + 0x6E0, 3);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6dc(0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6e0(3);
     // observed: `r6 = this + 3 * 12` then read at `+0x6F8`, i.e. vertex index 3.
     let v3 = this + 0x6F8 + 3 * 12;
-    platform::write_f32(this + 0xAC, platform::read_f32(v3));
-    platform::write_f32(this + 0xB0, platform::read_f32(v3 + 4));
-    platform::write_f32(this + 0xB4, platform::read_f32(v3 + 8));
-    platform::write_f32(this + 0xAC, platform::read_f32(v3) - 16.0);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(v3));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(v3 + 4));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(v3 + 8));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(v3) - 16.0);
 
-    let y1 = platform::read_f32(this + 0x6F4);
-    platform::write_f32(this + 0x788, y1);
-    platform::write_f32(this + 0x78C, y1);
-    platform::write_f32(this + 0x6E4, 0.0);
-    platform::write_f32(this + 0x6E8, 0.0);
-    platform::write_u32(this + 0xB10, 0);
-    platform::write_u8(this + 0x6EC, 0);
-    platform::write_u8(this + 0x6ED, 0);
-    platform::write_u8(this + 0x790, 0);
-    platform::write_u8(this + 0x791, 0);
-    platform::write_u8(this + 0x792, 0);
-    platform::write_u8(this + 0x61C, 0);
+    let y1 = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6f4();
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_788(y1);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_78c(y1);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6e4(0.0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6e8(0.0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_b10(0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6ec(0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6ed(0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_790(0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_791(0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_792(0);
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_61c(0);
 
     // observed: 0x8080565C is real REL data (segment 4), not BSS; the two radius
     // words at +8/+0xC are overwritten in place.
@@ -2670,7 +2658,7 @@ pub unsafe fn fn_8070b550(this: usize) {
     platform::write_f32(descriptor + 8, 12.15);
     platform::write_f32(descriptor + 0xC, 12.15);
     abi_call3!(0x8008_C3E0, this + 0x148, this, descriptor);
-    platform::write_u8(this + 0x1E6, 1);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9e(1);
     abi_call1!(0x8008_C330, this + 0x148);
 }
 

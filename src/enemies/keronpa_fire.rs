@@ -38,17 +38,17 @@ pub unsafe fn fn_806b2df0(actor: usize) {
     fn_806b29c0(actor);
 
     let speed = crate::game::layouts::DBaseActor::at(actor as usize).forward_speed();
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + speed * platform::read_f32(actor + 0x3D0));
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + speed * platform::read_f32(actor + 0x3D4));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + speed * crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_3d0());
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + speed * crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_3d4());
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_A9F8));
-    if platform::read_u8(actor + 0x50C) != 0 {
-        let growth = platform::read_f32(actor + 0x3D8) + platform::read_f32(crate::platform::rel(0x807C_AA10));
-        platform::write_f32(actor + 0x3D8, growth);
+    if crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_50c() != 0 {
+        let growth = crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_3d8() + platform::read_f32(crate::platform::rel(0x807C_AA10));
+        crate::game::layouts::DaKeronpaFire::at(actor as usize).set_unk_3d8(growth);
         let limit = platform::read_f32(crate::platform::rel(0x807C_A9F4));
         let mut scale = crate::game::layouts::DBaseActor::at(actor as usize).scale().x() + growth;
         if growth <= zero && scale <= limit {
-            platform::write_u8(actor + 0x50C, 0);
+            crate::game::layouts::DaKeronpaFire::at(actor as usize).set_unk_50c(0);
             scale = limit;
         }
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(scale);
@@ -372,10 +372,10 @@ pub unsafe fn fn_806b2930(actor: usize, position: usize) {
 /// high - the single update and the clamp are explicit.
 pub unsafe fn fn_806b29c0(actor: usize) {
     let floor = platform::read_f32(crate::platform::rel(0x807C_A9F4));
-    let speed = platform::read_f32(actor + 0x10C) - platform::read_f32(crate::platform::rel(0x807C_A9F0));
-    platform::write_f32(actor + 0x10C, speed);
+    let speed = crate::game::layouts::DBaseActor::at(actor as usize).forward_speed() - platform::read_f32(crate::platform::rel(0x807C_A9F0));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(speed);
     if speed < floor {
-        platform::write_f32(actor + 0x10C, floor);
+        crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(floor);
     }
 }
 
@@ -416,7 +416,7 @@ pub unsafe fn fn_806b2ab0(actor: usize) -> u32 {
     }
 
     if platform::read_u8(actor + 0xB) == 0 {
-        let vtable = platform::read_u32(actor + 0x3DC) as usize;
+        let vtable = crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_3dc() as usize;
         let function = platform::read_u32(vtable + 0xA0) as usize;
         abi_call6!(
             function,

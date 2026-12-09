@@ -29,10 +29,10 @@ use crate::game::enemies::*;
 /// high - the three receivers, the rail-buffer argument and the landing test
 /// are explicit.
 pub unsafe fn fn_80b05df0(actor: usize) {
-    let rail = platform::read_u32(actor + 0x2B1C) as usize;
+    let rail = crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_2b1c() as usize;
     platform::in_frame(crate::platform::rel(0x80B0_43F0u32), || fn_80b043f0(actor + 0x540, rail));
     platform::in_frame(crate::platform::rel(0x80B0_43F0u32), || fn_80b043f0(actor + 0x6FC, rail));
-    let count = platform::read_i32(actor + 0x2B18);
+    let count = crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_2b18() as i32;
     let mut element = actor + 0x8B8;
     let mut index = 0;
     while index < count {
@@ -74,44 +74,44 @@ pub unsafe fn fn_80b05df0(actor: usize) {
 /// high - the guards, the two clamps and every float add are literal; the
 /// duplicated `0x8007F950` call in the trailing loop is reproduced as printed.
 pub unsafe fn fn_80b05f00(actor: usize) {
-    if platform::read_u8(actor + 0x6E4) != 0 {
+    if crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_6e4() != 0 {
         call1(FN_8007F950, (actor + 0x608) as u32);
     }
     fn_80b043c0(actor + 0x540);
     write_f32(
         actor + 0x5E4,
-        read_f32(actor + 0x5E4) + read_f32(actor + 0x5F0),
+        read_f32(actor + 0x5E4) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_5f0(),
     );
     write_f32(
         actor + 0x5E8,
-        read_f32(actor + 0x5E8) + read_f32(actor + 0x5F4),
+        read_f32(actor + 0x5E8) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_5f4(),
     );
     write_f32(
         actor + 0x5EC,
-        read_f32(actor + 0x5EC) + read_f32(actor + 0x5F8),
+        read_f32(actor + 0x5EC) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_5f8(),
     );
 
-    if (platform::read_i32(actor + 0x2B18) << 3) < platform::read_i32(actor + 0x2B30) {
-        if platform::read_u8(actor + 0x8A0) != 0 {
+    if ((crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_2b18() as i32) << 3) < crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_2b30() {
+        if crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_8a0() != 0 {
             call1(FN_8007F950, (actor + 0x7C4) as u32);
         }
         fn_80b043c0(actor + 0x6FC);
         write_f32(
             actor + 0x7A0,
-            read_f32(actor + 0x7A0) + read_f32(actor + 0x7AC),
+            read_f32(actor + 0x7A0) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_7ac(),
         );
         write_f32(
             actor + 0x7A4,
-            read_f32(actor + 0x7A4) + read_f32(actor + 0x7B0),
+            read_f32(actor + 0x7A4) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_7b0(),
         );
         write_f32(
             actor + 0x7A8,
-            read_f32(actor + 0x7A8) + read_f32(actor + 0x7B4),
+            read_f32(actor + 0x7A8) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_7b4(),
         );
     }
 
-    let mut limit = platform::read_i32(actor + 0x2B30) >> 3;
-    let last = platform::read_i32(actor + 0x2B18) - 1;
+    let mut limit = crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_2b30() >> 3;
+    let last = (crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_2b18() as i32) - 1;
     if last < limit {
         limit = last;
     }
@@ -140,10 +140,7 @@ pub unsafe fn fn_80b05f00(actor: usize) {
         index += 1;
     }
 
-    platform::write_i32(
-        actor + 0x2B30,
-        platform::read_i32(actor + 0x2B30) + 1,
-    );
+    crate::game::layouts::DaEnSnakeBlock::at(actor as usize).set_unk_2b30(crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_2b30() + 1);
 
     if fn_80b05620(actor) {
         call2(FN_80064D10, actor as u32, 1);
@@ -174,41 +171,41 @@ pub unsafe fn fn_80b05f00(actor: usize) {
 /// high - identical arithmetic to the sibling with the growth guards removed,
 /// which is exactly the difference between the two exports.
 pub unsafe fn fn_80b06120(actor: usize) {
-    if platform::read_u8(actor + 0x6E4) != 0 {
+    if crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_6e4() != 0 {
         call1(FN_8007F950, (actor + 0x608) as u32);
     }
     fn_80b043c0(actor + 0x540);
     write_f32(
         actor + 0x5E4,
-        read_f32(actor + 0x5E4) + read_f32(actor + 0x5F0),
+        read_f32(actor + 0x5E4) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_5f0(),
     );
     write_f32(
         actor + 0x5E8,
-        read_f32(actor + 0x5E8) + read_f32(actor + 0x5F4),
+        read_f32(actor + 0x5E8) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_5f4(),
     );
     write_f32(
         actor + 0x5EC,
-        read_f32(actor + 0x5EC) + read_f32(actor + 0x5F8),
+        read_f32(actor + 0x5EC) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_5f8(),
     );
 
-    if platform::read_u8(actor + 0x8A0) != 0 {
+    if crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_8a0() != 0 {
         call1(FN_8007F950, (actor + 0x7C4) as u32);
     }
     fn_80b043c0(actor + 0x6FC);
     write_f32(
         actor + 0x7A0,
-        read_f32(actor + 0x7A0) + read_f32(actor + 0x7AC),
+        read_f32(actor + 0x7A0) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_7ac(),
     );
     write_f32(
         actor + 0x7A4,
-        read_f32(actor + 0x7A4) + read_f32(actor + 0x7B0),
+        read_f32(actor + 0x7A4) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_7b0(),
     );
     write_f32(
         actor + 0x7A8,
-        read_f32(actor + 0x7A8) + read_f32(actor + 0x7B4),
+        read_f32(actor + 0x7A8) + crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_7b4(),
     );
 
-    let count = platform::read_i32(actor + 0x2B18);
+    let count = crate::game::layouts::DaEnSnakeBlock::at(actor as usize).unk_2b18() as i32;
     let mut element = actor + 0x8B8;
     let mut index = 0;
     while index < count {
@@ -1994,7 +1991,7 @@ pub unsafe fn fn_80b04a90(this: usize) {
     let a = read_i16(table);
     let b = read_i16(table + 2);
 
-    let count = platform::read_i32(this + 0x2B18);
+    let count = crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() as i32;
     // observed: the raw `mode = (word >> 20) & 1` in r6 is overwritten by the
     // callee before `0x8007FA40`, so `0x80B04270` takes only three arguments.
     let mut x = read_f32(crate::platform::rel(0x80B3_1A60))
@@ -2019,11 +2016,11 @@ pub unsafe fn fn_80b04a90(this: usize) {
     write_f32(base + 8, read_f32(crate::platform::rel(0x80B3_1A98)));
     platform::in_frame(crate::platform::rel(0x80B0_4270u32), || fn_80b04270(this + 0x6FC, this, base));
 
-    platform::write_u32(this + 0x6EC, (count + 1) as u32);
-    platform::write_u32(this + 0x8A8, 1);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_6ec((count + 1) as u32);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_8a8(1);
     let variant = (word >> 8) & 3;
-    platform::write_u32(this + 0x6F8, variant);
-    platform::write_u32(this + 0x8B4, variant);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_6f8(variant);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_8b4(variant);
 }
 
 /// Builds the per-unit direction byte buffer of one stage-section polyline.
@@ -2106,10 +2103,10 @@ pub unsafe fn fn_80b04e90(this: usize) {
             .wrapping_add(ay);
         point += 0x10;
     }
-    platform::write_u32(this + 0x2B20, total as u32);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b20(total as u32);
     // observed: `addi r3,r16,2` / `bl 0x802B9250` / `stw r3,0x2B1C(r30)`.
     let buffer = call1(W156_FN_802B9250, total.wrapping_add(2) as u32) as usize;
-    platform::write_u32(this + 0x2B1C, buffer as u32);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b1c(buffer as u32);
 
     // observed: `li r8,1` (out offset) then the same run again; the doubled
     // stores of the export are the compiler's unrolled fill of the two

@@ -11,10 +11,40 @@
       "name": "vtable"
     },
     {
+      "offset": 1000,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e8"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3f0"
+    },
+    {
       "offset": 1020,
       "size": 4,
       "type": "u32",
       "name": "unk_3fc"
+    },
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1028,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_404"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_408"
     },
     {
       "offset": 1036,

@@ -4,6 +4,10 @@
 #    or: python tools/type-views.py <file> <Class> --first-param <doc-regex>
 #        (in each function, its first parameter, when that parameter's
 #        `# Arguments` line matches the regex and the body never rebinds it)
+#    or: python tools/type-views.py <file> <Class> --fns <list-file>
+#        (the first parameter of each function named in the list, one name
+#        per line, when the body never rebinds it: for receivers proven
+#        another way, e.g. from the binary's call sites)
 # then:  python tools/type-views-owner.py <file>...   (each field through its owning class)
 # Only same-width, same-type accesses change (float fields copied as words go
 # through to_bits/from_bits; bool fields are written only for literal 0/1 and
@@ -20,7 +24,8 @@ import os
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 path, cls = sys.argv[1], sys.argv[2]
 first_param = sys.argv[4] if sys.argv[3:4] == ['--first-param'] else None
-names = [] if first_param else (sys.argv[3:] or ['this'])
+fn_list = set(open(sys.argv[4], encoding='utf-8').read().split()) if sys.argv[3:4] == ['--fns'] else None
+names = [] if first_param or fn_list is not None else (sys.argv[3:] or ['this'])
 layouts = {}
 for fn in sorted(os.listdir(root + 'layouts/actor')):
     if fn.endswith('.json'):
@@ -192,9 +197,9 @@ def rewrite(text, names):
     return vp.sub(vp_sub, text)
 
 
-def by_first_param(text, doc_regex):
-    doc_ok = re.compile(doc_regex, re.I)
-    fn_re = re.compile(r'^(?:pub(?:\([a-z]+\))? )?(?:unsafe )?(?:extern "C" )?fn \w+\(\s*(\w+)\s*:', re.M)
+def by_first_param(text, doc_regex, fns=None):
+    doc_ok = re.compile(doc_regex, re.I) if doc_regex else None
+    fn_re = re.compile(r'^(?:pub(?:\([a-z]+\))? )?(?:unsafe )?(?:extern "C" )?fn (\w+)\(\s*(\w+)\s*:', re.M)
     starts = []
     for m in fn_re.finditer(text):
         s = m.start()  # back up over the doc comment and attributes
@@ -204,21 +209,25 @@ def by_first_param(text, doc_regex):
             if not (line.startswith('///') or line.startswith('#[')):
                 break
             s = p
-        starts.append((s, m.start(), m.group(1)))
+        starts.append((s, m.start(), m.group(2), m.group(1)))
     pieces, last = [], 0
-    for n, (s, f, param) in enumerate(starts):
+    for n, (s, f, param, name) in enumerate(starts):
         end = starts[n + 1][0] if n + 1 < len(starts) else len(text)
         doc, body = text[s:f], text[f:end]
         d = re.search(r'^\s*///\s*[-*]\s*`' + param + r'`\s*[:-]\s*(.*)$', doc, re.M)
         rebound = re.search(r'\blet\s+(?:mut\s+)?' + param + r'\b|\|\s*' + param + r'\b', body)
         pieces.append(text[last:f])
-        pieces.append(rewrite(body, [param]) if d and doc_ok.search(d.group(1)) and not rebound else body)
+        want = name in fns if fns is not None else bool(d and doc_ok.search(d.group(1)))
+        pieces.append(rewrite(body, [param]) if want and not rebound else body)
         last = end
     pieces.append(text[last:])
     return ''.join(pieces)
 
 
 text = open(root + path, encoding='utf-8').read()
-text = by_first_param(text, first_param) if first_param else rewrite(text, names)
+if fn_list is not None:
+    text = by_first_param(text, None, fn_list)
+else:
+    text = by_first_param(text, first_param) if first_param else rewrite(text, names)
 open(root + path, 'w', encoding='utf-8', newline='').write(text)
 print(path, 'reads', count[0], 'writes', count[1])

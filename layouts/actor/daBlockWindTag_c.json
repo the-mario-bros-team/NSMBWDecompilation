@@ -11,6 +11,30 @@
       "name": "vtable"
     },
     {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d8"
+    },
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3dc"
+    },
+    {
       "offset": 992,
       "size": 4,
       "type": "u32",
@@ -21,6 +45,42 @@
       "size": 4,
       "type": "i32",
       "name": "unk_3e8"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1016,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f8"
+    },
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    },
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_400"
     }
   ]
 }

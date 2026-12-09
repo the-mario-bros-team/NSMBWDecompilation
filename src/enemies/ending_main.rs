@@ -33,16 +33,13 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - both timer comparisons and the dispatch descriptor are explicit.
 pub unsafe fn fn_807a5b20(actor: usize) {
-    if platform::read_u32(actor + 0x3FC) != 0 {
-        platform::write_u32(
-            actor + 0x3FC,
-            platform::read_u32(actor + 0x3FC) - 1,
-        );
+    if crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() != 0 {
+        crate::game::layouts::DaEndingMain::at(actor as usize).set_unk_3fc(crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() - 1);
     }
-    if platform::read_u32(actor + 0x3FC) == 8 {
+    if crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() == 8 {
         platform::call0(0x800B_5150);
     }
-    if platform::read_u32(actor + 0x3FC) == 0 {
+    if crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_32A0));
     }
 }
@@ -80,21 +77,21 @@ pub unsafe fn fn_807a5b20(actor: usize) {
 /// the Rust passes `actor`.
 pub unsafe fn fn_807a5bc0(actor: usize) {
     let full_turn = platform::read_f32(crate::platform::rel(0x807D_0540));
-    let mut angle = platform::read_f32(actor + 0x3F0)
-        + platform::read_f32(actor + 0xEC);
-    platform::write_f32(actor + 0x3F0, angle);
+    let mut angle = crate::game::layouts::DaEndingMain::at(actor as usize).unk_3f0()
+        + crate::game::layouts::DBaseActor::at(actor as usize).speed().y();
+    crate::game::layouts::DaEndingMain::at(actor as usize).set_unk_3f0(angle);
 
     if full_turn <= angle {
         angle -= full_turn;
-        platform::write_f32(actor + 0x3F0, angle);
+        crate::game::layouts::DaEndingMain::at(actor as usize).set_unk_3f0(angle);
 
         // unknown: 0x807A58E0 is the untranslated spawn-record tick; Ghidra
         // drops its `this` argument.
         abi_call1!(crate::platform::rel(0x807A_58E0), actor);
 
-        let count = platform::read_i32(actor + 0x404) + 1;
-        platform::write_u32(actor + 0x404, count as u32);
-        if platform::read_i32(actor + 0x400) <= count {
+        let count = (crate::game::layouts::DaEndingMain::at(actor as usize).unk_404() as i32) + 1;
+        crate::game::layouts::DaEndingMain::at(actor as usize).set_unk_404(count as u32);
+        if crate::game::layouts::DaEndingMain::at(actor as usize).unk_400() <= count {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_32E0));
         }
     }
@@ -214,7 +211,7 @@ pub unsafe fn fn_807a55e0() -> usize {
 /// `position + 4`, and the spawn-word category is inferred from the nibble
 /// test.
 pub unsafe fn fn_807a5830(actor: usize, position: usize) {
-    let spawn_record = platform::read_u32(actor + 0x3E8) as usize;
+    let spawn_record = crate::game::layouts::DaEndingMain::at(actor as usize).unk_3e8() as usize;
     let spawn_word = platform::read_u32(spawn_record);
 
     if spawn_word >> 28 == 2 {
@@ -247,7 +244,7 @@ pub unsafe fn fn_807a5830(actor: usize, position: usize) {
         if spawned != 0 {
             platform::write_u32(
                 spawned + 0x804,
-                platform::read_u32(actor + 0x404),
+                crate::game::layouts::DaEndingMain::at(actor as usize).unk_404(),
             );
         }
     }
@@ -370,7 +367,7 @@ pub unsafe fn fn_807a61e0(state: usize, free: i32) -> usize {
 pub unsafe fn fn_807a57f0(this: usize) -> u32 {
     // observed: the early `blr`s leave `r3` as it was (`this`, then the
     // record's `+4` word).
-    if platform::read_u32(this + 0x408) == 0 {
+    if crate::game::layouts::DaEndingMain::at(this as usize).unk_408() == 0 {
         return this as u32;
     }
     let record = platform::read_u32(0x8042_9F50) as usize;
@@ -424,16 +421,16 @@ pub unsafe fn fn_807a57f0(this: usize) -> u32 {
 /// opcode at `0x807A5988`/`0x807A598C` is `fsubs`/`fmuls`; the value is the
 /// unsigned header word scaled by `16.0`.
 pub unsafe fn fn_807a58e0(this: usize) {
-    let mut cursor = platform::read_u32(this + 0x3E8) as usize;
+    let mut cursor = crate::game::layouts::DaEndingMain::at(this as usize).unk_3e8() as usize;
     let header = platform::read_u32(cursor);
 
     if header == 0xFFFF_FFFF {
-        platform::write_u32(this + 0x3E8, (cursor + 4) as u32);
+        crate::game::layouts::DaEndingMain::at(this as usize).set_unk_3e8((cursor + 4) as u32);
         return;
     }
 
     let mut position = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
-    let angle = platform::read_f32(this + 0x3F0);
+    let angle = crate::game::layouts::DaEndingMain::at(this as usize).unk_3f0();
     let scene = platform::read_u32(0x8042_9E00) as usize;
     position[0] = 8.0
         + header as f32 * platform::read_f32(crate::platform::rel(0x807D_0540))
@@ -444,15 +441,15 @@ pub unsafe fn fn_807a58e0(this: usize) {
     position[2] = platform::read_f32(crate::platform::rel(0x807D_0558));
 
     let count = platform::read_u32(cursor + 4) as i32;
-    platform::write_u32(this + 0x3E8, (cursor + 8) as u32);
+    crate::game::layouts::DaEndingMain::at(this as usize).set_unk_3e8((cursor + 8) as u32);
 
     let mut index = 0i32;
     while index < count {
         let position_ptr = position.as_mut_ptr() as usize;
         platform::in_frame(crate::platform::rel(0x807A_5830u32), || fn_807a5830(this, position_ptr));
         position[0] += platform::read_f32(crate::platform::rel(0x807D_0540));
-        let cursor = platform::read_u32(this + 0x3E8);
-        platform::write_u32(this + 0x3E8, cursor + 4);
+        let cursor = crate::game::layouts::DaEndingMain::at(this as usize).unk_3e8();
+        crate::game::layouts::DaEndingMain::at(this as usize).set_unk_3e8(cursor + 4);
         index += 1;
     }
 }

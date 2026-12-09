@@ -427,7 +427,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     // Slot A: random index into the 4-bit mask at +0x426, walked down to the
     // lowest set bit with a wrap to 3.
     let mut slot_a = abi_call1!(0x800B_2EE0, 4u32) as u8;
-    let mask_a = platform::read_u16(this + 0x426);
+    let mask_a = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_426();
     if (mask_a & (1u16 << slot_a)) != 0 {
         for _ in 0..5 {
             slot_a = slot_a.wrapping_sub(1);
@@ -444,7 +444,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     let screen = platform::read_u32(0x8042_9E00) as usize;
     let count = (platform::read_f32(screen + 0x44) * platform::read_f32(crate::platform::rel(0x807C_E648))) as i32;
     let mut slot_b = abi_call1!(0x800B_2EE0, count) as u8;
-    let mask_b = platform::read_u16(this + 0x428);
+    let mask_b = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_428();
     if (mask_b & (1u16 << slot_b)) != 0 {
         slot_b = slot_b.wrapping_sub(1);
         if (slot_b as i8) < 0 {
@@ -468,7 +468,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
         }
     }
 
-    let mode_byte = platform::read_u8(this + 0x431);
+    let mode_byte = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_431();
     let mut use_base = false;
     let mut draw = false;
     if mode_byte == 6 {
@@ -494,7 +494,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     let mut mode = 0u32;
     if !draw {
         mode = 1;
-        let state = platform::read_u16(this + 0x420);
+        let state = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_420();
         if state == 1 {
             mode = 0;
         } else if state == 2 {
@@ -503,7 +503,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     }
 
     // Walk the nine-bit confirmed mask down from two below the random index.
-    let confirmed = platform::read_u16(this + 0x422);
+    let confirmed = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_422();
     if !draw && (confirmed & (1u16 << slot_c)) != 0 {
         slot_c = slot_c.wrapping_sub(2);
         if (slot_c as i8) < 0 {
@@ -520,15 +520,15 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
         }
     }
 
-    platform::write_u16(this + 0x426, mask_a | (1u16 << slot_a));
-    platform::write_u16(this + 0x428, mask_b | (1u16 << slot_b));
-    platform::write_u16(this + 0x422, confirmed | (1u16 << slot_c));
+    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_426(mask_a | (1u16 << slot_a));
+    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_428(mask_b | (1u16 << slot_b));
+    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_422(confirmed | (1u16 << slot_c));
 
     let y = (platform::read_f32(screen + 0x3C) - 16.0 * slot_b as f32) - 32.0;
     let position = crate::platform::GuestLocal::at_frame(8, [x, y, depth]);
     // observed: (mode << 12) | (use_base << 31) | mode byte.
     let draw_arg =
-        (mode << 12) | ((use_base as u32) << 31) | platform::read_u8(this + 0x431) as u32;
+        (mode << 12) | ((use_base as u32) << 31) | crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_431() as u32;
     abi_call5!(
         0x8006_4610,
         159u32,
@@ -538,21 +538,21 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
         0u32
     );
 
-    let state = platform::read_u16(this + 0x420);
+    let state = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_420();
     if state != 0 {
-        platform::write_u16(this + 0x420, state - 1);
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_420(state - 1);
     }
     // observed: `r3` is overwritten at `0x8074C924` (the pre-decrement `+0x420`
     // halfword) and, on the zero arm, at `0x8074C948` (the old `+0x42C`); that
     // is what the epilogue returns, not `0x80064610`'s result.
     let mut tail = state as u32;
-    if platform::read_u16(this + 0x420) == 0 {
-        let frame = platform::read_u16(this + 0x42C);
-        let toggle = (platform::read_u16(this + 0x424) + 1) & 1;
-        platform::write_u16(this + 0x42C, frame.wrapping_add(1));
-        platform::write_u16(this + 0x424, toggle);
+    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_420() == 0 {
+        let frame = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42c();
+        let toggle = (crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_424() + 1) & 1;
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42c(frame.wrapping_add(1));
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_424(toggle);
         if toggle == 0 {
-            platform::write_u16(this + 0x422, 0);
+            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_422(0);
         }
         tail = frame as u32;
     }

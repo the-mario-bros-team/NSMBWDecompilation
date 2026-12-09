@@ -39,6 +39,12 @@
       "size": 1,
       "type": "u8",
       "name": "unk_138d"
+    },
+    {
+      "offset": 5011,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1393"
     }
   ]
 }

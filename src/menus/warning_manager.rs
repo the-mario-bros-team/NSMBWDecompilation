@@ -1132,7 +1132,7 @@ pub unsafe fn fn_8010de30(object: usize) {
     let leading = result.wrapping_sub(1).leading_zeros();
     if (leading >> 5) == 0
         || platform::read_i32(W103_SDA_53A0) != 0
-        || platform::read_u8(object + 0xB90) != 0
+        || crate::game::layouts::DWarningManager::at(object as usize).unk_b90() != 0
     {
         return;
     }
@@ -1149,8 +1149,8 @@ pub unsafe fn fn_8010de30(object: usize) {
         if platform::read_i32(slot) == 3 {
             platform::write_i32(slot, value);
         } else if (value != platform::read_i32(slot) || value == 2) && value < 3 {
-            platform::write_u8(object + 0xB8C, 1);
-            platform::write_i32(object + 0xB64, index as i32);
+            crate::game::layouts::DWarningManager::at(object as usize).set_unk_b8c(1);
+            crate::game::layouts::DWarningManager::at(object as usize).set_unk_b64((index as i32) as u32);
             if platform::read_u8(W103_SDA_53A4) != 0 {
                 platform::call3(
                     W103_FUN_80195380,
@@ -1164,18 +1164,18 @@ pub unsafe fn fn_8010de30(object: usize) {
                 0 => {
                     platform::write_i32(slot, 0);
                     platform::call2(W103_FUN_8010D970, object as u32, index as u32);
-                    platform::write_i32(object + 0xB68, 2);
+                    crate::game::layouts::DWarningManager::at(object as usize).set_unk_b68((2) as u32);
                     handled = true;
                 }
                 1 => {
                     platform::write_i32(slot, 1);
                     platform::call2(W103_FUN_8010D8C0, object as u32, index as u32);
-                    platform::write_i32(object + 0xB68, 1);
+                    crate::game::layouts::DWarningManager::at(object as usize).set_unk_b68((1) as u32);
                     handled = true;
                 }
                 2 => {
                     platform::call2(W103_FUN_8010DA20, object as u32, index as u32);
-                    platform::write_i32(object + 0xB68, 0);
+                    crate::game::layouts::DWarningManager::at(object as usize).set_unk_b68((0) as u32);
                     handled = true;
                 }
                 _ => {}

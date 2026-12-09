@@ -325,11 +325,11 @@ pub unsafe fn fn_80a39560(this: usize) {
     if platform::read_u32(DAT_8042A200) & 2 == 0 {
         return;
     }
-    let flag = platform::read_u32(this + 0x61C) ^ 1;
-    platform::write_u32(this + 0x61C, flag);
+    let flag = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_61c() ^ 1;
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(flag);
     // unknown: 0x80B2C288 is a two-entry halfword table indexed by the flag.
     let value = platform::read_u16(crate::platform::rel(0x80B2_C288) + (flag as usize) * 2);
-    platform::write_u16(this + 0x628, value);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_628(value);
 }
 
 /// Reports whether any child linked from `+0x5C0` is in a "hit" substate.
@@ -361,7 +361,7 @@ pub unsafe fn fn_80a39560(this: usize) {
 /// meaning of the class bytes is inferred from their constant comparisons.
 pub unsafe fn fn_80a395a0(this: usize) -> u32 {
     let mut result = 0;
-    let mut node = platform::read_u32(this + 0x5C0) as usize;
+    let mut node = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_5c0() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
         if child != 0 {
@@ -504,7 +504,7 @@ pub unsafe fn fn_80a39410(this: usize) {
         crate::platform::rel(W132_STR_LIFT_RAKKA_ASHIBA),
         crate::platform::rel(W132_STR_G3D_LIFT_RAKKA_ASHIBA),
     );
-    platform::write_u32(this + 0x540, model);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_540(model);
 
     let mut node = crate::platform::GuestLocal::new( call2(
         W132_FN_80239E30,
@@ -597,20 +597,20 @@ pub unsafe fn fn_80a39410(this: usize) {
 pub unsafe fn fn_80a390f0(this: usize) -> u32 {
     platform::in_frame(crate::platform::rel(0x80A3_9410u32), || fn_80a39410(this));
 
-    let x = platform::read_u32(this + 0xAC);
-    let y = platform::read_u32(this + 0xB0);
-    let z = platform::read_u32(this + 0xB4);
-    platform::write_u32(this + 0xB8, x);
-    platform::write_u32(this + 0xBC, y);
-    platform::write_u32(this + 0xC0, z);
-    platform::write_u32(this + 0x610, x);
-    platform::write_u32(this + 0x614, y);
-    platform::write_u32(this + 0x618, z);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
+    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
+    crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_x(f32::from_bits(x));
+    crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_y(f32::from_bits(y));
+    crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_z(f32::from_bits(z));
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_610(x);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_614(y);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_618(z);
 
     let scale = read_f32(crate::platform::rel(0x80B2_C268));
-    write_f32(this + 0xDC, scale);
-    write_f32(this + 0xE0, scale);
-    write_f32(this + 0xE4, scale);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(scale);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(scale);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(scale);
 
     w101_call10_f64x5(
         W101_FN_800DB180,
@@ -626,23 +626,23 @@ pub unsafe fn fn_80a390f0(this: usize) -> u32 {
         0,
     );
 
-    platform::write_u8(this + 0x5F2, 0);
-    platform::write_u8(this + 0x5FA, platform::read_u8(0x8042_9D28));
-    platform::write_u8(this + 0x5F7, 8);
-    let flags = platform::read_u32(this + 0x5EC) | 0x4000;
-    platform::write_u32(this + 0x5EC, flags);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_5f2(0);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_5fa(platform::read_u8(0x8042_9D28));
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_5f7(8);
+    let flags = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_5ec() | 0x4000;
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_5ec(flags);
     call1(W90_FN_800DAE80, (this + 0x5B0) as u32);
 
-    platform::write_u8(this + 0x62C, 0xFF);
-    platform::write_u8(this + 0x62D, 0xFF);
-    platform::write_u8(this + 0x62E, 0xFF);
-    platform::write_u8(this + 0x62F, 0xFF);
-    platform::write_u16(this + 0x62A, 4);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62c(0xFF);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62d(0xFF);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62e(0xFF);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62f(0xFF);
+    crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62a(4);
 
-    write_f32(this + 0x320, read_f32(crate::platform::rel(0x80B2_C258)));
-    write_f32(this + 0x324, read_f32(crate::platform::rel(0x80B2_C25C)));
-    write_f32(this + 0x318, read_f32(crate::platform::rel(0x80B2_C260)));
-    write_f32(this + 0x31C, read_f32(crate::platform::rel(0x80B2_C264)));
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(read_f32(crate::platform::rel(0x80B2_C258)));
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(read_f32(crate::platform::rel(0x80B2_C25C)));
+    crate::game::layouts::DActor::at(this as usize).visible_size().set_x(read_f32(crate::platform::rel(0x80B2_C260)));
+    crate::game::layouts::DActor::at(this as usize).visible_size().set_y(read_f32(crate::platform::rel(0x80B2_C264)));
 
     w130_state_call(this, crate::platform::rel(0x80B7_0618));
     1

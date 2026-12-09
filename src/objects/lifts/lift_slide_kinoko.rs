@@ -35,15 +35,15 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the countdown, the wrap, the sound id and the two calls are literal.
 pub unsafe fn fn_806ddf50(actor: usize) {
-    let remaining = platform::read_u8(actor + 0x724).wrapping_sub(1);
-    platform::write_u8(actor + 0x724, remaining);
+    let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_724().wrapping_sub(1);
+    crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_724(remaining);
     if remaining == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DD28));
     } else {
-        let phase = platform::read_u16(actor + 0x720).wrapping_add(0x2C8);
-        platform::write_u16(actor + 0x720, phase);
+        let phase = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720().wrapping_add(0x2C8);
+        crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(phase);
         if (phase as i16) < 0 {
-            platform::write_u16(actor + 0x720, 0x8000);
+            crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(0x8000);
         }
         let sound = platform::read_u32(0x8042_9D60);
         let id = platform::read_u32(actor);
@@ -58,8 +58,8 @@ pub unsafe fn fn_806ddf50(actor: usize) {
             0
         );
     }
-    let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, platform::read_u16(actor + 0x720) as u32);
-    platform::write_f32(actor + 0x710, height);
+    let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720() as u32);
+    crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_710(height);
     crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || fn_806ddaf0(actor));
 }
 
@@ -89,15 +89,15 @@ pub unsafe fn fn_806ddf50(actor: usize) {
 /// high - the clamp direction, the state pointer and the sound id are literal and
 /// differ from [`fn_806ddf50`] exactly as the export shows.
 pub unsafe fn fn_806de1c0(actor: usize) {
-    let remaining = platform::read_u8(actor + 0x724).wrapping_sub(1);
-    platform::write_u8(actor + 0x724, remaining);
+    let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_724().wrapping_sub(1);
+    crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_724(remaining);
     if remaining == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DE28));
     } else {
-        let phase = platform::read_u16(actor + 0x720).wrapping_add(0x2C8);
-        platform::write_u16(actor + 0x720, phase);
+        let phase = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720().wrapping_add(0x2C8);
+        crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(phase);
         if (phase as i16) >= 0 {
-            platform::write_u16(actor + 0x720, 0);
+            crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(0);
         }
         let sound = platform::read_u32(0x8042_9D60);
         let id = platform::read_u32(actor);
@@ -112,8 +112,8 @@ pub unsafe fn fn_806de1c0(actor: usize) {
             0
         );
     }
-    let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, platform::read_u16(actor + 0x720) as u32);
-    platform::write_f32(actor + 0x710, height);
+    let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720() as u32);
+    crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_710(height);
     crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || fn_806ddaf0(actor));
 }
 
@@ -305,7 +305,7 @@ pub unsafe fn fn_806dce40() -> usize {
     let this = abi_call1!(0x8016_28C0, 0x728) as usize;
     if this != 0 {
         abi_call1!(0x8006_6FC0, this);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x807F_C010));
+        platform::write_u32(this + crate::game::layouts::DaLiftSlideKinoko::OFFSET_VPTR, crate::platform::rel(0x807F_C010));
         abi_call1!(0x8006_9020, this + 0x3D4);
         platform::write_u32(this + 0x3F0, 0);
         abi_call1!(0x8016_9CD0, this + 0x3F4);
@@ -779,16 +779,16 @@ pub unsafe fn fn_806dd730(this: usize) {
         offset_720 = (((step - 302) * 712) - 0x8000) as u16;
     }
 
-    platform::write_u16(this + 0x720, offset_720);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_720(offset_720);
     if let Some(half) = angle {
-        platform::write_u16(this + 0x722, half);
+        crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_722(half);
         // observed: the qr3 conversion and the sine call whose result no later
         // word reads - only the halfword store above survives.
         // `sth` then `psq_l ..,1,3`: widened unsigned.
         let radians = half as f32 * platform::read_f32(crate::platform::rel(0x807C_B9E0));
         let _discarded_sine = f32_of_f32(0x8023_7BD0, radians);
     }
-    platform::write_u8(this + 0x724, (boundary - step) as u8);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_724((boundary - step) as u8);
 
     // observed: the shared tail advances r3 to `this+0x394` with `lwzu` (or the
     // explicit `addi`/`lwz` pair in the two middle cases) and passes the case
@@ -797,9 +797,9 @@ pub unsafe fn fn_806dd730(this: usize) {
 
     // observed: `lhz r4,0x720` then `fn_806DDA10(this, half)`, whose f32 result
     // lands in `+0x710`. 0x806DDA10 is still untranslated, hence `abi`-style.
-    let half = platform::read_u16(this + 0x720) as u32;
+    let half = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_720() as u32;
     let value = call_u32x2_f32(crate::platform::rel(0x806D_DA10), this as u32, half);
-    platform::write_f32(this + 0x710, value);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_710(value);
 }
 
 /// Damped height term `amp * (1 - cos(angle))`.
@@ -826,7 +826,7 @@ pub unsafe fn fn_806dd730(this: usize) {
 /// high - `fneg`/`fmuls`/`fadds` after one cosine; Ghidra renders `double`
 /// only because of the `psq_st` prologue, and the call sites read `f1`.
 pub unsafe fn fn_806dda10(this: usize, angle: i16) -> f32 {
-    let amplitude = platform::read_f32(this + 0x70C);
+    let amplitude = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_70c();
     let cosine = f32_of_f32(
         0x8023_7C40,
         (angle as u16) as f32 * platform::read_f32(crate::platform::rel(0x807C_B9E0)),
@@ -877,27 +877,27 @@ pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
     vmethod0(this + 0x61C, 0xC);
     vmethod0(this + 0x67C, 0xC);
 
-    platform::write_u16(this + 0x5B6, 0x80);
-    platform::write_u16(this + 0x5AC, 0x10);
-    platform::write_u16(this + 0x5AE, 1);
-    platform::write_u16(this + 0x5B2, 0x20);
-    platform::write_u16(this + 0x5B4, 0x10);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_5b6(0x80);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_5ac(0x10);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_5ae(1);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_5b2(0x20);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_5b4(0x10);
 
     let state = platform::call1(0x800D_F890, (this + 0x5A8) as u32);
-    let radius = platform::read_f32(this + 0x710);
+    let radius = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_710();
     let raised = platform::read_f32(crate::platform::rel(0x807C_B9C8)) + radius;
     let scaled = radius * platform::read_f32(crate::platform::rel(0x807C_B9CC));
 
-    platform::write_u16(this + 0x590, state as u16);
-    platform::write_u16(this + 0x592, 0);
-    platform::write_u16(this + 0x594, 0);
-    platform::write_f32(this + 0x598, scaled);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_590(state as u16);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_592(0);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_594(0);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_598(scaled);
 
     // observed: the seat is `r1 + 0x10`.
     let mut seat = crate::platform::GuestLocal::at_frame(0x10, [
-        platform::read_f32(this + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_B9D8)) * raised,
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() - platform::read_f32(crate::platform::rel(0x807C_B9D8)) * raised,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
     // observed: 0x800C0750 also stores `f1` (still `raised`, from
     // `fadds f1,f0,f3`) at `r3 + 0x128`.
@@ -938,7 +938,7 @@ pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
 /// twin; only the render-chain roles are `// unknown:`.
 pub unsafe fn fn_806dd550(this: usize) {
     let mut descriptor = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);
-    let mut target = platform::read_u32(this + 0x3F8) as usize;
+    let mut target = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_3f8() as usize;
     if target == 0 || vmethod1(target, 0x08, descriptor.as_mut_ptr() as u32) == 0 {
         target = 0;
     }
@@ -956,7 +956,7 @@ pub unsafe fn fn_806dd550(this: usize) {
     call_f32x3_u32(
         0x801C_0C60,
         platform::read_f32(crate::platform::rel(0x807C_B9B0)),
-        platform::read_f32(this + 0x6EC),
+        crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_6ec(),
         platform::read_f32(crate::platform::rel(0x807C_B9B0)),
         vector.as_mut_ptr() as u32,
     );

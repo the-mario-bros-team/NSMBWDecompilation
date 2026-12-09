@@ -82,7 +82,7 @@ pub unsafe fn fn_80651990(actor: usize) {
     // [`crate::game::stage::fn_800a7640`]: stores the actor at `owner + 0x168`
     // after arming the previously cached one.
     abi_call2!(0x800A_7640, owner, actor);
-    abi_call1!(0x800D_90C0, platform::read_u32(actor + 0x3D0) & 0xFF);
+    abi_call1!(0x800D_90C0, crate::game::layouts::DaBigHanaMgr::at(actor as usize).unk_3d0() & 0xFF);
 }
 
 /// Consumes the head of the 40-entry pending-effect queue and spawns the actor
@@ -266,7 +266,7 @@ pub unsafe fn fn_806513f0(actor: usize) -> bool {
         <= platform::read_f32(scene + 0x38) - platform::read_f32(camera + 0x8FEA8);
 
     if expired {
-        platform::write_u32(actor + 0x3D0, platform::read_u32(actor + 4) & 0xF);
+        crate::game::layouts::DaBigHanaMgr::at(actor as usize).set_unk_3d0(platform::read_u32(actor + 4) & 0xF);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_8620));
     } else {
         // observed: the C shows `func_0x80162510();`; the teardown body needs
@@ -419,7 +419,7 @@ pub unsafe fn fn_806515b0(actor: usize, out: usize) -> bool {
 
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let limit = platform::read_f32(scene + 0x38) + platform::read_f32(scene + 0x40);
-    platform::read_f32(actor + 0x3D4) <= limit - platform::read_f32(probe + 0xAC)
+    crate::game::layouts::DaBigHanaMgr::at(actor as usize).unk_3d4() <= limit - platform::read_f32(probe + 0xAC)
 }
 
 /// Returns whether any of the four players is above `actor` on the `+0xAC` axis.
@@ -455,7 +455,7 @@ pub unsafe fn fn_806517c0(actor: usize) -> u32 {
         // 0x80162D00; the export types it void but the caller uses r3.
         let other = abi_call1!(0x8005_F900, index);
         if other != 0
-            && platform::read_f32(other as usize + 0xAC) > platform::read_f32(actor + 0xAC)
+            && platform::read_f32(other as usize + 0xAC) > crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
         {
             return 1;
         }
@@ -586,7 +586,7 @@ pub unsafe fn fn_80651f60(object: usize, free: i32) -> usize {
 /// high - `lwz`/`cmpi`/`bc` and the `li r3,0` return are literal, and the
 /// fall-through is a tail branch to `0x80162D00`.
 pub unsafe fn fn_80651590(this: usize) -> u32 {
-    let value = platform::read_u32(this + 0x3D8);
+    let value = crate::game::layouts::DaBigHanaMgr::at(this as usize).unk_3d8();
     if value == 0 {
         0
     } else {
@@ -647,7 +647,7 @@ pub unsafe fn fn_80651640(this: usize, out: usize) -> u32 {
     abi_call3!(
         0x8008_E410,
         scene,
-        platform::read_u8(this + 0x349),
+        crate::game::layouts::DActor::at(this as usize).unk_349(),
         probe.as_mut_ptr() as u32
     );
 
@@ -662,14 +662,14 @@ pub unsafe fn fn_80651640(this: usize, out: usize) -> u32 {
         let mut countdown = -1i32;
         for _col in 0..20 {
             let ground =
-                call_f32x2_u32(0x8007_0BA0, x, z, platform::read_u8(this + 0x38F) as u32);
+                call_f32x2_u32(0x8007_0BA0, x, z, crate::game::layouts::DActor::at(this as usize).layer() as u32);
             if ground == 0 || ground == 2 {
                 if countdown > 0 {
                     countdown -= 1;
                     if countdown == 0 {
                         platform::write_f32(out, x);
                         platform::write_f32(out + 4, z - drop);
-                        platform::write_f32(out + 8, platform::read_f32(this + 0xB4));
+                        platform::write_f32(out + 8, crate::game::layouts::DBaseActor::at(this as usize).pos().z());
                         return 1;
                     }
                 }

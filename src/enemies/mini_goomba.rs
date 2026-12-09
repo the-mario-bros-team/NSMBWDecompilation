@@ -39,9 +39,9 @@ pub unsafe fn fn_80a0e190(actor: usize) {
         read_f32(crate::platform::rel(EN112_DAT_80B2AD58)) as f64,
         (actor + 0x584) as u32,
     );
-    platform::write_u32(actor + 0x5F0, 0);
-    platform::write_u32(actor + 0x60C, 0);
-    platform::write_u16(actor + 0x500, 0);
+    crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_5f0(0);
+    crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_60c(0);
+    crate::game::layouts::DEn::at(actor as usize).set_timer_0(0);
 }
 
 /// Walk step: counts three ground contacts before the long pause.
@@ -75,24 +75,24 @@ pub unsafe fn fn_80a0e220(actor: usize) {
 
     if call1(EN112_FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B2AD18) as usize));
-        if platform::read_u32(actor + 0x60C) != 0 {
+        if crate::game::layouts::DaEnBeansKuribo::at(actor as usize).unk_60c() != 0 {
             let side = call2(EN112_FN_80096240, actor as u32, (actor + 0xAC) as u32);
-            platform::write_u32(actor + 0x60C, 0);
+            crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_60c(0);
             if crate::game::layouts::DActor::at(actor as usize).facing() as u32 != side {
                 switch_state(actor, crate::platform::rel(EN112_STATE_80B6EE58));
                 return;
             }
         }
-        if platform::read_u16(actor + 0x500) == 0 && platform::read_u8(actor + 0x45D) == 0 {
-            let count = platform::read_i32(actor + 0x5F0) + 1;
-            platform::write_i32(actor + 0x5F0, count);
+        if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 && platform::read_u8(actor + 0x45D) == 0 {
+            let count = (crate::game::layouts::DaEnBeansKuribo::at(actor as usize).unk_5f0() as i32) + 1;
+            crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_5f0((count) as u32);
             if count < 3 {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B34DC4) as usize));
             } else {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B34DC8) as usize));
-                platform::write_u32(actor + 0x5F0, 0);
-                platform::write_u16(actor + 0x500, 0x3C);
-                platform::write_u32(actor + 0x60C, 1);
+                crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_5f0(0);
+                crate::game::layouts::DEn::at(actor as usize).set_timer_0(0x3C);
+                crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_60c(1);
             }
         }
     }
@@ -758,14 +758,14 @@ pub unsafe fn fn_80a0f1f0(first: u32, second: u32) {
 /// high - every call, argument and store is literal.
 pub unsafe fn fn_80a0d5b0(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(actor + 0xAC);
-    position[1] = platform::read_u32(actor + 0xB0);
-    position[2] = platform::read_u32(actor + 0xB4);
+    position[0] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
+    position[1] = crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits();
+    position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = platform::read_u16(actor + 0x100);
-    angles[1] = platform::read_u16(actor + 0x102);
-    angles[2] = platform::read_u16(actor + 0x104);
+    angles[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16;
+    angles[1] = crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16;
+    angles[2] = crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16;
     call3(
         EN112_FN_80064AF0,
         position.as_mut_ptr() as u32,
@@ -804,9 +804,9 @@ pub unsafe fn fn_80a0d5b0(actor: usize) -> u32 {
     call2(EN112_FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
 
     let mut scale = crate::platform::GuestLocal::new( [0u32; 3]);
-    scale[0] = platform::read_u32(actor + 0x464);
-    scale[1] = platform::read_u32(actor + 0x468);
-    scale[2] = platform::read_u32(actor + 0x46C);
+    scale[0] = crate::game::layouts::DEn::at(actor as usize).boyo_scale().x().to_bits();
+    scale[1] = crate::game::layouts::DEn::at(actor as usize).boyo_scale().y().to_bits();
+    scale[2] = crate::game::layouts::DEn::at(actor as usize).boyo_scale().z().to_bits();
     call2(
         EN112_FN_8016A150,
         (actor + 0x544) as u32,
@@ -814,7 +814,7 @@ pub unsafe fn fn_80a0d5b0(actor: usize) -> u32 {
     );
     call2(EN112_FN_8016A1A0, (actor + 0x544) as u32, 0);
 
-    let holder = platform::read_u32(actor + 0x544) as usize;
+    let holder = crate::game::layouts::DaEnBeansKuribo::at(actor as usize).unk_544() as usize;
     call1(platform::read_u32(holder + 0x14) as usize, (actor + 0x544) as u32);
     1
 }
@@ -1402,7 +1402,7 @@ pub unsafe fn fn_80a0e0f0(actor: usize) -> u32 {
 /// `halt_baddata`); `li r5,7` is a literal row and `extsb` is the signed form
 /// the ledgered callee re-narrows to `u8`.
 pub unsafe fn fn_80a0e160(this: usize) {
-    let player = platform::read_u8(this + 0x614) as i8 as i32 as u32;
+    let player = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_614() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);
     let _ = call6(W139_FN_800D8B00, object, player, 7, 2, 0, 0);
 }

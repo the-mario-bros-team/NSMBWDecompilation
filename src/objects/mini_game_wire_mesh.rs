@@ -280,12 +280,12 @@ pub unsafe fn fn_806fb910(actor: usize) {
 /// # Confidence
 /// high - every store, the cue id and the manager writes are literal.
 pub unsafe fn fn_806fb9d0(actor: usize) {
-    platform::write_u16(actor + 0x8B4, 0);
-    platform::write_u32(actor + 0x8B0, 0);
-    platform::write_u8(actor + 0x8BC, 0);
-    platform::write_u8(actor + 0x8BD, 0);
-    platform::write_u8(actor + 0x8BE, 0);
-    platform::write_u8(actor + 0x8BF, 0);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b4(0);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b0(0);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bc(0);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bd(0);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8be(0);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bf(0);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, (actor + 0xAC) as u32);
@@ -299,7 +299,7 @@ pub unsafe fn fn_806fb9d0(actor: usize) {
 
     let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
     if manager != 0 {
-        platform::write_u8(actor + 0x8FC, 1);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fc(1);
         let slot = manager + (platform::read_u32(actor + 4) & 0xFF) as usize * 0x10;
         platform::write_u8(slot + 0x7D, 1);
         crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || fn_806fd440(manager, 0));
@@ -351,27 +351,27 @@ pub unsafe fn fn_806fb9d0(actor: usize) {
 /// bodies are not reconstructed in this pass.
 pub unsafe fn fn_806fba90(actor: usize) {
     let step = platform::read_u16(
-        crate::platform::rel(0x807C_C3F4) + platform::read_u16(actor + 0x8B8) as usize * 2,
+        crate::platform::rel(0x807C_C3F4) + crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b8() as usize * 2,
     ) as i16;
 
-    let angle = (platform::read_u16(actor + 0x8B4) as i16).wrapping_add(step);
-    platform::write_u16(actor + 0x8B4, angle as u16);
-    let heading = (platform::read_u16(actor + 0x102) as i16).wrapping_add(step);
-    platform::write_u16(actor + 0x102, heading as u16);
+    let angle = (crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b4() as i16).wrapping_add(step);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b4(angle as u16);
+    let heading = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16).wrapping_add(step);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((heading as u16) as i16);
 
     // unknown: 0x802DE514 converts the signed step; the C adds its result to
     // the u32 timer at +0x8B0.
     let delta = abi_call1!(0x802D_E514, step as i32 as u32) as i32;
-    let timer = (platform::read_u32(actor + 0x8B0) as i32).wrapping_add(delta) as u32;
-    platform::write_u32(actor + 0x8B0, timer);
+    let timer = (crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b0() as i32).wrapping_add(delta) as u32;
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b0(timer);
 
     let mut stage = u8::from(0x71B < timer);
     if 0x1FFF < timer {
         stage = 2;
     }
 
-    if 0x3FFF < timer && platform::read_u8(actor + 0x8FD) == 0 {
-        platform::write_u8(actor + 0x8FD, 1);
+    if 0x3FFF < timer && crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8fd() == 0 {
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fd(1);
         crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || fn_806fbcc0(actor));
     }
 
@@ -397,28 +397,28 @@ pub unsafe fn fn_806fba90(actor: usize) {
     // unknown: 0x806FB740 (120 bytes) walks the 0x11 slot pointers and calls
     // 0x806FB610 per slot; it is not reconstructed in this pass, so the two
     // arguments of the call site are passed by address.
-    abi_call2!(crate::platform::rel(0x806F_B740), actor as u32, platform::read_u16(actor + 0x8B4) as i16 as i32 as u32);
+    abi_call2!(crate::platform::rel(0x806F_B740), actor as u32, crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b4() as i16 as i32 as u32);
 
-    if 0xFFFE < platform::read_u32(actor + 0x8B0) {
-        platform::write_u16(actor + 0x8B4, 0);
-        platform::write_u32(actor + 0x8B0, 0);
+    if 0xFFFE < crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b0() {
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b4(0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b0(0);
         crate::platform::in_frame(crate::platform::rel(0x806F_B910u32), || fn_806fb910(actor));
         // unknown: 0x806FB7C0 (272 bytes) also opens with the register-save
         // helper and its receiver cannot be recovered; call it by address.
         abi_call2!(
             crate::platform::rel(0x806F_B7C0),
             actor as u32,
-            platform::read_u16(actor + 0x8B4) as i16 as i32 as u32
+            crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b4() as i16 as i32 as u32
         );
-        platform::write_u8(actor + 0x8BC, 0);
-        platform::write_u8(actor + 0x8BD, 0);
-        platform::write_u8(actor + 0x8BE, 0);
-        platform::write_u8(actor + 0x8BF, 0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bc(0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bd(0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8be(0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bf(0);
 
         // observed 0x806FBBF8: the heading passes through the branchless
         // abs at 0x802DE514 before the 0x4000 test.
-        let heading = abi_call1!(0x802D_E514, platform::read_u16(actor + 0x102) as i16 as i32 as u32) as i32;
-        platform::write_u16(actor + 0x102, if heading < 0x4000 { 0 } else { 0x8000 });
+        let heading = abi_call1!(0x802D_E514, (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16 as i32 as u32) as i32;
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((if heading < 0x4000 { 0 } else { 0x8000 }) as i16);
 
         let mut resolved = 0u32;
         let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
@@ -431,8 +431,8 @@ pub unsafe fn fn_806fba90(actor: usize) {
 
         if resolved == 0 {
             let position = crate::platform::GuestLocal::new( [
-                platform::read_u32(actor + 0xAC),
-                platform::read_u32(actor + 0xB0),
+                crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
+                crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits(),
                 platform::read_u32(crate::platform::rel(0x807C_C3F8)),
             ]);
             abi_call5!(
@@ -698,20 +698,20 @@ pub unsafe fn fn_806fbf90(actor: usize, stage: u32) {
 /// `// unknown:` conversion role from [`fn_806fba90`].
 pub unsafe fn fn_806fc020(actor: usize) {
     let step = platform::read_u16(
-        crate::platform::rel(0x807C_C3FC) + platform::read_u16(actor + 0x8B8) as usize * 2,
+        crate::platform::rel(0x807C_C3FC) + crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b8() as usize * 2,
     ) as i16;
 
-    let angle = (platform::read_u16(actor + 0x8B4) as i16).wrapping_add(step);
-    platform::write_u16(actor + 0x8B4, angle as u16);
-    let heading = (platform::read_u16(actor + 0x102) as i16).wrapping_add(step);
-    platform::write_u16(actor + 0x102, heading as u16);
+    let angle = (crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b4() as i16).wrapping_add(step);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b4(angle as u16);
+    let heading = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16).wrapping_add(step);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((heading as u16) as i16);
 
     let delta = abi_call1!(0x802D_E514, step as i32 as u32) as i32;
-    let timer = (platform::read_u32(actor + 0x8B0) as i32).wrapping_add(delta) as u32;
-    platform::write_u32(actor + 0x8B0, timer);
+    let timer = (crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b0() as i32).wrapping_add(delta) as u32;
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b0(timer);
 
-    if 0x3FFF < timer && platform::read_u8(actor + 0x8FD) == 0 {
-        platform::write_u8(actor + 0x8FD, 1);
+    if 0x3FFF < timer && crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8fd() == 0 {
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fd(1);
         crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || fn_806fbcc0(actor));
     }
 
@@ -719,31 +719,31 @@ pub unsafe fn fn_806fc020(actor: usize) {
     // unknown: 0x806FB740 (120 bytes) walks the 0x11 slot pointers and calls
     // 0x806FB610 per slot; it is not reconstructed in this pass, so the two
     // arguments of the call site are passed by address.
-    abi_call2!(crate::platform::rel(0x806F_B740), actor as u32, platform::read_u16(actor + 0x8B4) as i16 as i32 as u32);
+    abi_call2!(crate::platform::rel(0x806F_B740), actor as u32, crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b4() as i16 as i32 as u32);
 
-    if 0xFFFE < platform::read_u32(actor + 0x8B0) {
-        platform::write_u16(actor + 0x8B4, 0);
-        platform::write_u32(actor + 0x8B0, 0);
+    if 0xFFFE < crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b0() {
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b4(0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b0(0);
         crate::platform::in_frame(crate::platform::rel(0x806F_B910u32), || fn_806fb910(actor));
         // unknown: 0x806FB7C0 keeps its address call; see fn_806fba90.
         abi_call2!(
             crate::platform::rel(0x806F_B7C0),
             actor as u32,
-            platform::read_u16(actor + 0x8B4) as i16 as i32 as u32
+            crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b4() as i16 as i32 as u32
         );
-        platform::write_u8(actor + 0x8BC, 0);
-        platform::write_u8(actor + 0x8BD, 0);
-        platform::write_u8(actor + 0x8BE, 0);
-        platform::write_u8(actor + 0x8BF, 0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bc(0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bd(0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8be(0);
+        crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bf(0);
 
         // observed 0x806FBBF8: the heading passes through the branchless
         // abs at 0x802DE514 before the 0x4000 test.
-        let heading = abi_call1!(0x802D_E514, platform::read_u16(actor + 0x102) as i16 as i32 as u32) as i32;
-        platform::write_u16(actor + 0x102, if heading < 0x4000 { 0 } else { 0x8000 });
+        let heading = abi_call1!(0x802D_E514, (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16 as i32 as u32) as i32;
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((if heading < 0x4000 { 0 } else { 0x8000 }) as i16);
 
         let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
         if manager != 0 {
-            platform::write_u8(actor + 0x8FC, 1);
+            crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fc(1);
             let slot = manager + (platform::read_u32(actor + 4) & 0xFF) as usize * 0x10;
             platform::write_u8(slot + 0x7D, 1);
         }
@@ -783,14 +783,14 @@ pub unsafe fn fn_806fc020(actor: usize) {
 /// `+0x1D4` is `// unknown:` beyond being a completion flag.
 pub unsafe fn fn_806fc1a0(actor: usize) {
     let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
-    if platform::read_u32(actor + 0x360) == 1 {
+    if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         if manager != 0 {
             let player = platform::read_u32(actor + 4) & 0xFF;
             let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
             abi_call4!(crate::platform::rel(0x806F_CF90), manager, actor, player, variant);
-            platform::write_u32(actor + 0x360, 2);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
-    } else if platform::read_u32(actor + 0x360) == 2
+    } else if crate::game::layouts::DActor::at(actor as usize).action_state() == 2
         && platform::read_u8(manager + 0x1D4) != 0
     {
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
@@ -1120,10 +1120,10 @@ pub unsafe fn fn_806fad30(actor: usize) -> u32 {
         return 0;
     }
 
-    platform::write_u16(actor + 0x8B6, 0);
-    let pending = platform::read_u8(actor + 0x8FF);
-    platform::write_u8(actor + 0x8FE, if pending == 0 { 0 } else { 1 });
-    platform::write_u8(actor + 0x8FF, 0);
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b6(0);
+    let pending = crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8ff();
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fe(if pending == 0 { 0 } else { 1 });
+    crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8ff(0);
     1
 }
 
@@ -1161,17 +1161,17 @@ pub unsafe fn fn_806fad30(actor: usize) -> u32 {
 pub unsafe fn fn_806fae40(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
         (actor + 0x7C) as u32,
     );
 
-    let mut value = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
+    let mut value = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16)]);
     abi_call2!(0x8016_ECB0, actor + 0x7C, value.as_mut_ptr() as u32);
-    value[0] = platform::read_u16(actor + 0x102);
+    value[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16;
     abi_call2!(0x8016_EDD0, actor + 0x7C, value.as_mut_ptr() as u32);
-    value[0] = platform::read_u16(actor + 0x104);
+    value[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16;
     abi_call2!(0x8016_EEF0, actor + 0x7C, value.as_mut_ptr() as u32);
 
     abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);

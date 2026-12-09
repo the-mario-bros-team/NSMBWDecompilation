@@ -11,10 +11,28 @@
       "name": "vtable"
     },
     {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_634"
+    },
+    {
       "offset": 1648,
       "size": 4,
       "type": "f32",
       "name": "unk_670"
+    },
+    {
+      "offset": 1664,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_680"
+    },
+    {
+      "offset": 1680,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_690"
     },
     {
       "offset": 1988,

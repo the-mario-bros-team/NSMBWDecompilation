@@ -11,6 +11,24 @@
       "name": "vtable"
     },
     {
+      "offset": 1324,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_52c"
+    },
+    {
+      "offset": 1328,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_530"
+    },
+    {
+      "offset": 1332,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_534"
+    },
+    {
       "offset": 1384,
       "size": 4,
       "type": "u32",
@@ -75,6 +93,12 @@
       "size": 4,
       "type": "f32",
       "name": "unk_588"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ac"
     }
   ]
 }

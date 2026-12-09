@@ -289,9 +289,9 @@ pub unsafe fn fn_80ad9130(this: usize) {
         crate::platform::rel(EN80_STR_80B5DE38),
         crate::platform::rel(EN80_STR_80B5DE28),
     );
-    platform::write_u32(this + 0x540, archive);
+    crate::game::layouts::DaEnOnewayGate::at(this as usize).set_unk_540(archive);
 
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let clip_name = platform::read_u32(crate::platform::rel(EN80_PTR_80B5DE20) + side * 4);
     let clip = call2(EN80_FN_80239E30, (this + 0x540) as u32, clip_name);
 
@@ -348,11 +348,11 @@ pub unsafe fn fn_80ad93c0(this: usize) {
         platform::write_u8(crate::platform::rel(EN80_BSS_80B76938), 1);
     }
 
-    let index = platform::read_i32(this + 0x550) as usize;
+    let index = (crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_550() as i32) as usize;
     let dx = read_f32(crate::platform::rel(EN80_BSS_80B76940) + index * 8);
     let dy = read_f32(crate::platform::rel(EN80_BSS_80B76940) + 0x04 + index * 8);
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + dx);
-    write_f32(this + 0xB0, read_f32(this + 0xB0) + dy);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + dx);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + dy);
 }
 
 /// Snaps the facing angle to the per-direction centre.
@@ -377,8 +377,8 @@ pub unsafe fn fn_80ad93c0(this: usize) {
 /// # Confidence
 /// high - one indexed halfword load and one store.
 pub unsafe fn fn_80ad9450(this: usize) {
-    let index = platform::read_i32(this + 0x550) as usize;
-    platform::write_u16(this + 0x104, platform::read_u16(crate::platform::rel(EN80_DAT_80B30A18) + index * 2));
+    let index = (crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_550() as i32) as usize;
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((platform::read_u16(crate::platform::rel(EN80_DAT_80B30A18) + index * 2)) as i16);
 }
 
 /// Installs the three-callback animator on the `+0x558` object.
@@ -493,10 +493,10 @@ pub unsafe fn fn_80ad9580(this: usize, other: usize) {
         return;
     }
 
-    let direction = platform::read_i32(this + 0x550);
-    let side = platform::read_u8(this + 0x348);
+    let direction = crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_550() as i32;
+    let side = crate::game::layouts::DActor::at(this as usize).facing();
     if (direction == 2 && side == 1) || (direction == 3 && side == 0) {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DaEnOnewayGate::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -547,10 +547,10 @@ pub unsafe fn fn_80ad9660(this: usize, other: usize) {
         return;
     }
 
-    let direction = platform::read_i32(this + 0x550);
-    let side = platform::read_u8(this + 0x348);
+    let direction = crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_550() as i32;
+    let side = crate::game::layouts::DActor::at(this as usize).facing();
     if (direction == 2 && side == 0) || (direction == 3 && side == 1) {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DaEnOnewayGate::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -602,9 +602,9 @@ pub unsafe fn fn_80ad9740(this: usize, other: usize) {
         return;
     }
 
-    let direction = platform::read_i32(this + 0x550);
-    let side = platform::read_u8(this + 0x348);
-    let own_x = read_f32(this + 0xAC);
+    let direction = crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_550() as i32;
+    let side = crate::game::layouts::DActor::at(this as usize).facing();
+    let own_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let other_x = read_f32(other + 0xAC);
 
     let touching = if direction == 0 {
@@ -624,7 +624,7 @@ pub unsafe fn fn_80ad9740(this: usize, other: usize) {
     };
 
     if touching {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DaEnOnewayGate::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -765,11 +765,11 @@ pub unsafe fn fn_80ad98b0(this: usize) -> u32 {
         platform::write_u8(crate::platform::rel(0x80B7_69F8), 1);
     }
 
-    let side = platform::read_u8(this + 0x348) as usize;
-    let slot = platform::read_u32(this + 0x550) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
+    let slot = crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_550() as usize;
     let index = side * 8 + slot * 2;
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     let x0 = x + read_f32(crate::platform::rel(0x80B7_69B8) + index * 4);
     let x1 = x + read_f32(crate::platform::rel(0x80B7_6A00) + index * 4);
     let y0 = y + read_f32(crate::platform::rel(0x80B7_69B8) + (index + 1) * 4);

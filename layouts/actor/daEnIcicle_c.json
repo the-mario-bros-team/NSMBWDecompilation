@@ -17,10 +17,22 @@
       "name": "unk_548"
     },
     {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
+    },
+    {
       "offset": 1552,
       "size": 4,
       "type": "u32",
       "name": "unk_610"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_618"
     },
     {
       "offset": 1564,

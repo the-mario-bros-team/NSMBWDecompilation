@@ -32,12 +32,12 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the two branches, the timer and the named descriptor are explicit.
 pub unsafe fn fn_80a7e8e0(actor: usize) {
-    if platform::read_u32(actor + 0x5EC) == 0 {
-        platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, platform::read_u32(actor + 0x618) as i32));
-    } else if platform::read_u16(actor + 0x500) == 0
+    if crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec() == 0 {
+        platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, crate::game::layouts::DaEnIcicle::at(actor as usize).unk_618() as i32));
+    } else if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0
         && call1(crate::platform::rel(FN_80A7E640), actor as u32) != 0
     {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnIcicle::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,
@@ -68,7 +68,7 @@ pub unsafe fn fn_80a7e8e0(actor: usize) {
 /// # Confidence
 /// high - the lookup guard and store are explicit.
 pub unsafe fn fn_80a7e960(actor: usize) {
-    let effect = call1(FN_80162D00, platform::read_u32(actor + 0x5EC)) as usize;
+    let effect = call1(FN_80162D00, crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec()) as usize;
     if effect != 0 {
         platform::write_u32(effect + 0x61C, 1);
     }
@@ -96,9 +96,9 @@ pub unsafe fn fn_80a7e960(actor: usize) {
 /// # Confidence
 /// high - the guard, slot clear and named descriptor are explicit.
 pub unsafe fn fn_80a7e9b0(actor: usize) {
-    let effect = platform::read_u32(actor + 0x5EC);
+    let effect = crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec();
     if effect != 0 && call1(FN_80162D00, effect) == 0 {
-        platform::write_u32(actor + 0x5EC, 0);
+        crate::game::layouts::DaEnIcicle::at(actor as usize).set_unk_5ec(0);
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -131,10 +131,10 @@ pub unsafe fn fn_80a7e9b0(actor: usize) {
 /// # Confidence
 /// high - the guard and every store are explicit.
 pub unsafe fn fn_80a7ea40(actor: usize) {
-    if platform::read_u16(actor + 0x500) == 0 {
-        platform::write_u32(actor + 0x618, 1);
+    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
+        crate::game::layouts::DaEnIcicle::at(actor as usize).set_unk_618(1);
         platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, 1));
-        platform::write_u16(actor + 0x500, 0xF0);
+        crate::game::layouts::DEn::at(actor as usize).set_timer_0(0xF0);
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -851,7 +851,7 @@ pub unsafe fn fn_80a7e640(this: usize) -> u32 {
         if (mask & bit) != 0 {
             let player = call1(W134_FN_8005F900, i) as usize;
             if player != 0 {
-                let dx = read_f32(player + 0xAC) - read_f32(this + 0xAC);
+                let dx = read_f32(player + 0xAC) - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
                 // observed: `fcmpo` + `cror` + `bne` is "greater than", so an
                 // unordered difference continues the scan.
                 if dx.abs() <= limit {

@@ -322,7 +322,7 @@ pub unsafe fn fn_80b06a50() -> usize {
 /// medium - the loop and both byte reads are literal; the role of the iterator
 /// and of the key byte are inferred from the call shape.
 pub unsafe fn fn_80b071e0(this: usize) -> usize {
-    let wanted = platform::read_u8(this + 0x6D8);
+    let wanted = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6d8();
     let mut found = 0u32;
     loop {
         found = call2(EN82_FN_80162D50, 0x23C, found);
@@ -355,7 +355,7 @@ pub unsafe fn fn_80b071e0(this: usize) -> usize {
 /// # Confidence
 /// high - the single load and store are literal.
 pub unsafe fn fn_80b07240(this: usize, source: usize) {
-    platform::write_u32(this + 0x6C8, platform::read_u32(source));
+    crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6c8(platform::read_u32(source));
 }
 
 /// Places the actor beside the object stored at `+0x6C8`.
@@ -382,15 +382,15 @@ pub unsafe fn fn_80b07240(this: usize, source: usize) {
 /// # Confidence
 /// high - the resolve call, the scale and all four stores are literal.
 pub unsafe fn fn_80b07250(this: usize) {
-    let target = call1(EN82_FN_80162D00, platform::read_u32(this + 0x6C8)) as usize;
+    let target = call1(EN82_FN_80162D00, crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c8()) as usize;
     if target != 0 {
-        let spread = read_f32(target + 0x434) * read_f32(this + 0x6CC);
-        let origin = read_f32(this + 0x6D0);
-        match platform::read_i32(this + 0x6D4) {
-            0 => write_f32(this + 0xAC, origin + spread),
-            1 => write_f32(this + 0xAC, origin - spread),
-            2 => write_f32(this + 0xB0, origin + spread),
-            _ => write_f32(this + 0xB0, origin - spread),
+        let spread = read_f32(target + 0x434) * crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6cc();
+        let origin = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6d0();
+        match crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6d4() {
+            0 => crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(origin + spread),
+            1 => crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(origin - spread),
+            2 => crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(origin + spread),
+            _ => crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(origin - spread),
         }
     }
 }
@@ -416,11 +416,11 @@ pub unsafe fn fn_80b07250(this: usize) {
 /// high - both calls and both position words are explicit.
 pub unsafe fn fn_80b072f0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    position[0] = platform::read_u32(this + 0xAC);
-    position[1] = platform::read_u32(this + 0xB0);
+    position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    position[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
     call5_f64(
         EN82_FN_800C10F0,
-        read_f32(this + 0x69C) as f64,
+        crate::game::layouts::DaEnStarCoin::at(this as usize).unk_69c() as f64,
         (this + 0x528) as u32,
         position.as_mut_ptr() as u32,
         0,
@@ -455,8 +455,8 @@ pub unsafe fn fn_80b07350(this: usize) {
         position.as_mut_ptr() as u32,
         (this + 0x528) as u32,
     );
-    platform::write_u32(this + 0xAC, position[0]);
-    platform::write_u32(this + 0xB0, position[1]);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(position[0]));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(position[1]));
 }
 
 /// Reports whether one player slot holds a record.
@@ -577,9 +577,9 @@ pub unsafe fn fn_80b07470(this: usize) {
         crate::platform::rel(EN82_STR_80B669AC),
         crate::platform::rel(EN82_STR_80B66998),
     );
-    platform::write_u32(this + 0x630, model);
+    crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_630(model);
 
-    let variant = platform::read_i32(this + 0x6A8) as usize;
+    let variant = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a8() as usize;
     let mut clip = crate::platform::GuestLocal::new( [call2(
         EN82_FN_80239E30,
         (this + 0x630) as u32,
@@ -720,8 +720,8 @@ pub unsafe fn fn_80b07580(actor: usize) -> u32 {
 /// medium - every call and store is literal, but the callee `0x80B07C90`
 /// cannot be decoded, so its effect is unknown.
 pub unsafe fn fn_80b07650(this: usize) {
-    if platform::read_i32(this + 0x6A8) == 0 {
-        platform::write_u16(this + 0x6BE, 1);
+    if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a8() == 0 {
+        crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6be(1);
     }
 
     call6_f64x2(
@@ -731,20 +731,20 @@ pub unsafe fn fn_80b07650(this: usize) {
         platform::read_u32(EN82_DAT_8042A050),
         this as u32,
         6,
-        platform::read_u8(this + 0x6C2) as i8 as i32 as u32,
+        crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c2() as i8 as i32 as u32,
     );
 
-    let slot = platform::read_u8(this + 0x6C2) as i8 as i32 as u32;
+    let slot = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c2() as i8 as i32 as u32;
     let player = call1(EN82_FN_8005F900, slot) as usize;
     call2(
         EN82_FN_80101FD0,
-        platform::read_u32(this + 0x6AC),
+        crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6ac(),
         platform::read_u32(player + 0x14D4),
     );
     call5_f64x2(
         EN82_FN_800B1100,
-        read_f32(this + 0x680) as f64,
-        read_f32(this + 0x684) as f64,
+        crate::game::layouts::DaEnStarCoin::at(this as usize).unk_680() as f64,
+        crate::game::layouts::DaEnStarCoin::at(this as usize).unk_684() as f64,
         platform::read_u32(EN82_DAT_80429F30),
         platform::read_u8(platform::read_u32(EN82_DAT_8042A1C8) as usize + 0x120E) as u32,
         1,
@@ -791,23 +791,23 @@ pub unsafe fn fn_80b07650(this: usize) {
     // unknown: `0x80B07C90` is a `halt_baddata()` body; only the call is known.
     call1(crate::platform::rel(0x80B0_7C90), this as u32);
 
-    if platform::read_u16(this + 0x6BC) != 0 {
+    if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6bc() != 0 {
         platform::call7(
             EN82_FN_800E41C0,
             platform::read_u32(EN82_DAT_8042A078),
-            (platform::read_u16(this + 0x6BC).wrapping_sub(1) & 0xFF) as u32,
-            platform::read_u8(this + 0x6C4) as u32,
+            (crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6bc().wrapping_sub(1) & 0xFF) as u32,
+            crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c4() as u32,
             1,
             0,
-            u32::from(platform::read_i32(this + 0x6A4) == 0),
+            u32::from(crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a4() == 0),
             0,
         );
     }
 
     let mut effect_position = crate::platform::GuestLocal::new( [0u32; 4]);
-    effect_position[0] = platform::read_u32(this + 0xAC);
-    effect_position[1] = platform::read_u32(this + 0xB0);
-    effect_position[2] = platform::read_u32(this + 0xB4);
+    effect_position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    effect_position[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
+    effect_position[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
     call5(
         EN82_FN_8016C890,
         crate::platform::rel(EN82_STR_80B669B8),
@@ -818,8 +818,8 @@ pub unsafe fn fn_80b07650(this: usize) {
     );
     call1(EN82_FN_8008C380, (this + 0x148) as u32);
 
-    if platform::read_i32(this + 0x6A8) == 0 {
-        let class = platform::read_u32(this + 0x60) as usize;
+    if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a8() == 0 {
+        let class = platform::read_u32(this + crate::game::layouts::DaEnStarCoin::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(class + 0xD4) as usize,
             this as u32,
@@ -854,7 +854,7 @@ pub unsafe fn fn_80b07650(this: usize) {
 /// export prints the callee without arguments and the caller's actor is passed
 /// here instead.
 pub unsafe fn fn_80b07880(this: usize) -> bool {
-    let attached = platform::read_u8(this + 0x6C2) as i8 != -1;
+    let attached = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c2() as i8 != -1;
     if attached {
         crate::platform::in_frame(crate::platform::rel(0x80B0_7650u32), || fn_80b07650(this));
     }
@@ -1051,7 +1051,7 @@ pub unsafe fn fn_80b08700(first: u32, second: u32) {
 /// high - instruction-for-instruction identical to [`fn_80a0e160`] except the
 /// byte offset, and both are decoded from the ELF.
 pub unsafe fn fn_80b07c90(this: usize) {
-    let player = platform::read_u8(this + 0x6C2) as i8 as i32 as u32;
+    let player = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c2() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);
     let _ = call6(W139_FN_800D8B00, object, player, 7, 2, 0, 0);
 }

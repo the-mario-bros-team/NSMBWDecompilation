@@ -302,9 +302,9 @@ pub unsafe fn fn_8066c7f0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(-platform::read_f32(crate::platform::rel(0x807C_8EB0)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
-    platform::write_u8(actor + 0x5A0, 0);
+    crate::game::layouts::DaCastleBossKey::at(actor as usize).set_unk_5a0(0);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
-    platform::write_u32(actor + 0x5A4, 0);
+    crate::game::layouts::DaCastleBossKey::at(actor as usize).set_unk_5a4(0);
     abi_call1!(0x8008_C330, actor + 0x148);
     crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(true);
 }
@@ -388,7 +388,7 @@ pub unsafe fn fn_8066c870(actor: usize) {
 /// high - the clamp and the angle step are literal.
 pub unsafe fn fn_8066cae0(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
-    let limit = platform::read_f32(crate::platform::rel(0x807C_8F30)) + platform::read_f32(actor + 0x594);
+    let limit = platform::read_f32(crate::platform::rel(0x807C_8F30)) + crate::game::layouts::DaCastleBossKey::at(actor as usize).unk_594();
     if limit < crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(limit);
     }
@@ -423,23 +423,20 @@ pub unsafe fn fn_8066cae0(actor: usize) {
 /// arguments and the holder's class vtable role are `// inferred:` from the
 /// matching `0x8066C870` sequence.
 pub unsafe fn fn_8066cb40(actor: usize) {
-    platform::write_u16(actor + 0x102, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     abi_call1!(0x8008_C380, actor + 0x148);
 
-    platform::write_f32(actor + 0x114, -platform::read_f32(crate::platform::rel(0x807C_8EDC)));
-    platform::write_u32(actor + 0x59C, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(0x807C_8F10)));
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_8ED8)));
-    platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(0x807C_8F10)));
-    platform::write_u32(actor + 0xF4, platform::read_u32(crate::platform::rel(0x807C_8F10)));
-    platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_8F34)));
-    platform::write_u32(actor + 0xFC, platform::read_u32(crate::platform::rel(0x807C_8F10)));
-    platform::write_u32(
-        actor + 0x120,
-        platform::read_u32(actor + 0x120) & 0xFFFF_FFF7,
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_8EDC)));
+    crate::game::layouts::DaCastleBossKey::at(actor as usize).set_unk_59c(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits()));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8ED8))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F34))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_flags_120(crate::game::layouts::DBaseActor::at(actor as usize).flags_120() & 0xFFFF_FFF7);
 
-    let holder = platform::read_u32(actor + 0x5AC) as usize;
+    let holder = crate::game::layouts::DaCastleBossKey::at(actor as usize).unk_5ac() as usize;
     let descriptor_ptr = actor_method0(holder, 0x6C) as usize;
     let descriptor = platform::read_u8(descriptor_ptr);
 
@@ -454,7 +451,7 @@ pub unsafe fn fn_8066cb40(actor: usize) {
         descriptor as i8 as u32,
     );
 
-    platform::write_u32(actor + 0x360, 1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     fn_8066c720(point.as_mut_ptr() as usize, actor);
@@ -514,7 +511,7 @@ pub unsafe fn fn_8066cc90(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) + 7000) as i16);
 
-    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < platform::read_f32(actor + 0x59C)
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < crate::game::layouts::DaCastleBossKey::at(actor as usize).unk_59c()
         && crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_8F10))
     {
         crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(false);
@@ -549,7 +546,7 @@ pub unsafe fn fn_8066cc90(actor: usize) {
 /// high - every guard, store and call is literal; the two float constants are
 /// read from `0x807C8F3C`/`0x807C8EE0`.
 pub unsafe fn fn_8066cd70(actor: usize) {
-    if platform::read_u8(actor + 0x5F2) != 0 {
+    if crate::game::layouts::DaCastleBossKey::at(actor as usize).unk_5f2() != 0 {
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
         fn_8066c720(point.as_mut_ptr() as usize, actor);
 
@@ -568,8 +565,8 @@ pub unsafe fn fn_8066cd70(actor: usize) {
 
     match crate::game::layouts::DActor::at(actor as usize).action_state() as i32 {
         1 => {
-            let timer = platform::read_u16(actor + 0x5A8) as i16 - 1;
-            platform::write_u16(actor + 0x5A8, timer as u16);
+            let timer = crate::game::layouts::DaCastleBossKey::at(actor as usize).unk_5a8() as i16 - 1;
+            crate::game::layouts::DaCastleBossKey::at(actor as usize).set_unk_5a8(timer as u16);
             if timer < 0 {
                 crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(true);
                 crate::game::layouts::DActor::at(actor as usize).set_action_state((2) as u32);

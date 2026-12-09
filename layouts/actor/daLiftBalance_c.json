@@ -11,6 +11,12 @@
       "name": "vtable"
     },
     {
+      "offset": 1088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_440"
+    },
+    {
       "offset": 1172,
       "size": 2,
       "type": "u16",
@@ -29,6 +35,12 @@
       "name": "unk_498"
     },
     {
+      "offset": 1177,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_499"
+    },
+    {
       "offset": 1178,
       "size": 1,
       "type": "u8",
@@ -39,6 +51,12 @@
       "size": 1,
       "type": "u8",
       "name": "unk_49b"
+    },
+    {
+      "offset": 1180,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_49c"
     },
     {
       "offset": 1182,

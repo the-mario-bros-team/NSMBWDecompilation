@@ -41,6 +41,18 @@
       "name": "unk_43c"
     },
     {
+      "offset": 1148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_47c"
+    },
+    {
+      "offset": 1272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4f8"
+    },
+    {
       "offset": 1864,
       "size": 4,
       "type": "u32",

@@ -11,6 +11,24 @@
       "name": "vtable"
     },
     {
+      "offset": 1584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_630"
+    },
+    {
+      "offset": 1664,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_680"
+    },
+    {
+      "offset": 1668,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_684"
+    },
+    {
       "offset": 1680,
       "size": 4,
       "type": "u32",
@@ -21,6 +39,30 @@
       "size": 4,
       "type": "i32",
       "name": "unk_694"
+    },
+    {
+      "offset": 1692,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_69c"
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6a4"
+    },
+    {
+      "offset": 1704,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6a8"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6ac"
     },
     {
       "offset": 1716,
@@ -41,6 +83,12 @@
       "name": "unk_6ba"
     },
     {
+      "offset": 1724,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6bc"
+    },
+    {
       "offset": 1726,
       "size": 2,
       "type": "u16",
@@ -53,10 +101,52 @@
       "name": "unk_6c0"
     },
     {
+      "offset": 1730,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c2"
+    },
+    {
       "offset": 1731,
       "size": 1,
       "type": "u8",
       "name": "unk_6c3"
+    },
+    {
+      "offset": 1732,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c4"
+    },
+    {
+      "offset": 1736,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c8"
+    },
+    {
+      "offset": 1740,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6cc"
+    },
+    {
+      "offset": 1744,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6d0"
+    },
+    {
+      "offset": 1748,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6d4"
+    },
+    {
+      "offset": 1752,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6d8"
     }
   ]
 }

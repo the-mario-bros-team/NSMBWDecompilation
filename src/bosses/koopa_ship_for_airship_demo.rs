@@ -148,7 +148,7 @@ pub unsafe fn fn_806bf2c0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     call_f32_u32x2(0x800E_81C0, value, (actor + 0x5B0) as u32, 2);
     call_f32_u32x2(0x800E_81C0, value, (actor + 0x614) as u32, 2);
-    platform::write_u32(actor + 0x614, platform::read_u32(crate::platform::rel(0x807C_AE4C)));
+    crate::game::layouts::DaKoopaShipForAirshipDemo::at(actor as usize).set_unk_614(platform::read_u32(crate::platform::rel(0x807C_AE4C)));
 }
 
 /// Advances the `KoopaShip` transform and applies its vertical offset.
@@ -182,13 +182,10 @@ pub unsafe fn fn_806bf340(actor: usize) {
     abi_call1!(0x800E_81E0, actor + 0x5B0);
     let offset = call_f64_u32(
         0x800E_85A0,
-        platform::read_f32(actor + 0x5B0) as f64,
+        crate::game::layouts::DaKoopaShipForAirshipDemo::at(actor as usize).unk_5b0() as f64,
         (actor + 0x564) as u32,
     );
-    platform::write_f32(
-        actor + 0xB0,
-        (platform::read_f32(actor + 0x478) as f64 + offset) as f32,
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y((crate::game::layouts::DaKoopaShipForAirshipDemo::at(actor as usize).unk_478() as f64 + offset) as f32);
 }
 
 /// Drops the ring's resources, switches the effect block off and leaves the

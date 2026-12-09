@@ -11,16 +11,100 @@
       "name": "vtable"
     },
     {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1480,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1481,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5c9"
+    },
+    {
       "offset": 1482,
       "size": 1,
       "type": "u8",
       "name": "unk_5ca"
     },
     {
+      "offset": 1483,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5cb"
+    },
+    {
       "offset": 1484,
       "size": 2,
       "type": "u16",
       "name": "unk_5cc"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5d4"
+    },
+    {
+      "offset": 1496,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d8"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5dc"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e0"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
     },
     {
       "offset": 1772,
@@ -33,6 +117,18 @@
       "size": 4,
       "type": "f32",
       "name": "unk_6f0"
+    },
+    {
+      "offset": 2020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7e4"
+    },
+    {
+      "offset": 2024,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7e8"
     },
     {
       "offset": 2028,

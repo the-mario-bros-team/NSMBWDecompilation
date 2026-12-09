@@ -910,7 +910,7 @@ pub unsafe fn fn_80acace0(this: usize) {
         crate::platform::rel(EN114_STR_80B5A318) as u32,
         crate::platform::rel(EN114_STR_80B5A308) as u32,
     );
-    platform::write_u32(this + 0x544, model);
+    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_544(model);
 
     let node = call2(EN114_FN_80239E30, (this + 0x544) as u32, crate::platform::rel(EN114_STR_80B5A318) as u32);
     let mut node_word = crate::platform::GuestLocal::new( [node]);
@@ -924,7 +924,7 @@ pub unsafe fn fn_80acace0(this: usize) {
         0,
     );
     call1(EN114_FN_80064BD0, (this + 0x548) as u32);
-    platform::write_u8(this + 0x5D7, 0);
+    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d7(0);
 
     let clip = call2(
         W102_FN_8023A0B0,
@@ -974,7 +974,7 @@ pub unsafe fn fn_80acace0(this: usize) {
 /// # Confidence
 /// high - the table index, the cache byte and both rate calls are literal.
 pub unsafe fn fn_80acadd0(rate: f64, blend: f64, this: usize, clip_index: usize, flags: u32) {
-    platform::write_u8(this + 0x5D7, clip_index as u8);
+    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d7(clip_index as u8);
     let name = platform::read_u32(crate::platform::rel(EN114_PTR_80B30628) + clip_index * 4);
     let mut clip_word = crate::platform::GuestLocal::new( [call2(W102_FN_8023A0B0, (this + 0x544) as u32, name)]);
     call4(
@@ -1020,7 +1020,7 @@ pub unsafe fn fn_80acae70(this: usize, enabled: i32) {
         let tilt = call2(
             EN114_FN_800708C0,
             (this + 0x1EC) as u32,
-            platform::read_u8(this + 0x348) as u32,
+            crate::game::layouts::DActor::at(this as usize).facing() as u32,
         ) as i16 as i32;
         ((-tilt) >> 1) as i16 as i32
     };
@@ -1089,7 +1089,7 @@ pub unsafe fn fn_80acaed0(this: usize) -> u32 {
 /// # Confidence
 /// high - the mask, the walk and the byte test are literal.
 pub unsafe fn fn_80acb430(this: usize, slot: usize) -> u32 {
-    if (platform::read_u32(this + 0x274) & ((0x15u64 << ((slot as u32 & 0xFF) & 63)) as u32)) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & ((0x15u64 << ((slot as u32 & 0xFF) & 63)) as u32)) != 0 {
         return 1;
     }
     let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
@@ -1167,8 +1167,8 @@ pub unsafe fn fn_80acb540(this: usize) {
 /// high - every source word and destination offset is literal.
 pub unsafe fn fn_80acb690(this: usize) {
     let point = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC) + read_f32(this + 0xD0),
-        read_f32(this + 0xB0) + read_f32(this + 0xD4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().y(),
         read_f32(crate::platform::rel(EN114_DAT_80B306E8)),
     ]);
     call2(EN114_FN_800954D0, this as u32, point.as_ptr() as u32);
@@ -1187,23 +1187,17 @@ pub unsafe fn fn_80acb690(this: usize) {
         0,
     );
 
-    let side = platform::read_u8(this + 0x348) as usize;
-    platform::write_u8(this + 0x432, 1);
-    platform::write_u32(
-        this + 0x414,
-        platform::read_u32(EN114_DAT_8042C1B0 + side * 4),
-    );
-    platform::write_u32(this + 0x418, platform::read_u32(EN114_DAT_8042C2D4));
-    platform::write_u32(this + 0x41C, platform::read_u32(EN114_DAT_8042C2D8));
-    platform::write_u32(this + 0x420, platform::read_u32(EN114_DAT_8042C2D0));
-    platform::write_u32(this + 0x424, platform::read_u32(crate::platform::rel(EN114_DAT_80B306D8)));
-    platform::write_u32(this + 0x428, platform::read_u32(crate::platform::rel(EN114_DAT_80B306DC)));
-    platform::write_u32(this + 0x42C, platform::read_u32(crate::platform::rel(EN114_DAT_80B306E0)));
-    platform::write_u8(this + 0x430, side as u8);
-    platform::write_u8(
-        this + 0x431,
-        (platform::read_u32(crate::platform::rel(EN114_DAT_80B306E4)) >> 16) as u8,
-    );
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(EN114_DAT_8042C1B0 + side * 4)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D4)));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D0)));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(EN114_DAT_80B306D8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(platform::read_u32(crate::platform::rel(EN114_DAT_80B306DC)));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(crate::platform::rel(EN114_DAT_80B306E0)));
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot((platform::read_u32(crate::platform::rel(EN114_DAT_80B306E4)) >> 16) as u8);
 }
 
 /// Main step of the mouse chain actor: name test, release, then re-seed.
@@ -1249,19 +1243,19 @@ pub unsafe fn fn_80acb990(this: usize) -> u32 {
         }
     }
 
-    platform::write_u16(this + 0x5D0, 0x4000);
+    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d0(0x4000);
     let speed = platform::read_u32(crate::platform::rel(EN114_DAT_80B3069C));
-    platform::write_u32(this + 0xDC, speed);
-    platform::write_u32(this + 0xE0, platform::read_u32(crate::platform::rel(EN114_DAT_80B306A0)));
-    platform::write_u32(this + 0xE4, speed);
-    platform::write_u16(this + 0x5D2, 0xC000);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(speed));
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN114_DAT_80B306A0))));
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(f32::from_bits(speed));
+    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d2(0xC000);
 
     let owner = this + 0x394;
     let vtable = platform::read_u32(owner) as usize;
     call1(platform::read_u32(vtable + 0x10) as usize, owner as u32);
 
     if call1(EN114_FN_80065110, this as u32) == 0 {
-        platform::write_u32(this + 0x5CC, 0);
+        crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5cc(0);
     } else {
         platform::in_frame(crate::platform::rel(0x80AC_B690u32), || fn_80acb690(this));
     }
@@ -1301,8 +1295,8 @@ pub unsafe fn fn_80acc150(this: usize, arg: u32, record: usize) {
         call3(EN114_FN_80095C20, this as u32, arg, record as u32);
     } else if kind == 1 || kind == 3 {
         let velocity = crate::platform::GuestLocal::new( [
-            platform::read_u32(this + 0xE8),
-            platform::read_u32(this + 0xEC),
+            crate::game::layouts::DBaseActor::at(this as usize).speed().x().to_bits(),
+            crate::game::layouts::DBaseActor::at(this as usize).speed().y().to_bits(),
         ]);
         call5(
             EN114_FN_800A0EA0,
@@ -1418,11 +1412,11 @@ pub unsafe fn fn_80acb0c0(this: usize, side: u32) -> u32 {
 /// high - the null test, the side byte, the walk and the flipped side argument
 /// are literal; the callee that does the splice is untranslated.
 pub unsafe fn fn_80acb200(this: usize) -> u32 {
-    let head = platform::read_u32(this + 0x5CC);
+    let head = crate::game::layouts::DaEnMouse::at(this as usize).unk_5cc();
     if head == 0 {
         return 0;
     }
-    let side = platform::read_u8(this + 0x348);
+    let side = crate::game::layouts::DActor::at(this as usize).facing();
     let found = call2(crate::platform::rel(W134_FN_80ACB0C0), head, side as u32);
     if found == 0 {
         return 0;
@@ -1558,7 +1552,7 @@ pub unsafe fn fn_80acb000(id: usize) -> u32 {
 /// one-shot insert guard and the vtable chain are literal; the payload's meaning
 /// is inferred from the `0x80B760F8` BSS slot.
 pub unsafe fn fn_80acb130(this: usize, object: u32, slot: u32) {
-    let head = platform::read_u32(this + 0x5C0);
+    let head = crate::game::layouts::DaEnMouse::at(this as usize).unk_5c0();
     let mut node = platform::read_u32(this + 0x5C4 + slot as usize * 4);
     let other = (slot ^ 1) as usize;
     let mut other_prev = head;
@@ -1616,7 +1610,7 @@ pub unsafe fn fn_80acb330(this: usize) {
     for slot in 0..2usize {
         let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
         let step = steps[slot];
-        let mut anchor = read_f32(this + 0xAC);
+        let mut anchor = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
         loop {
             let hit = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(node as usize));
             if hit == 0 {
@@ -1669,8 +1663,8 @@ pub unsafe fn fn_80acb330(this: usize) {
 /// and the head advance are literal; the `+0x5C0` role is inferred from
 /// [`fn_80acb130`].
 pub unsafe fn fn_80acb4b0(this: usize, count: u32) {
-    let mut head = platform::read_u32(this + 0x5C0);
-    let side = platform::read_u8(this + 0x348);
+    let mut head = crate::game::layouts::DaEnMouse::at(this as usize).unk_5c0();
+    let side = crate::game::layouts::DActor::at(this as usize).facing();
     let spawn_side = (side & 1) as u32;
     let other = (side ^ 1) as u32;
     let mut i = 0u32;

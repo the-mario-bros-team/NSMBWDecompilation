@@ -311,9 +311,9 @@ pub unsafe fn fn_80715da0(actor: usize) {
 /// high - the name pointer and the argument list are literal.
 pub unsafe fn fn_80715ed0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits(),
     ]);
     abi_call5!(
         0x8016_C890,
@@ -533,11 +533,8 @@ pub unsafe fn fn_80715e20(actor: usize) -> u32 {
 /// # Confidence
 /// high - the handle, the height constant and the call order are literal.
 pub unsafe fn fn_80716240(actor: usize) {
-    let mut handle = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x634)]);
-    platform::write_f32(
-        actor + 0xB0,
-        platform::read_f32(actor + 0x670) + platform::read_f32(crate::platform::rel(0x807C_CD0C)),
-    );
+    let mut handle = crate::platform::GuestLocal::new( [crate::game::layouts::DaObjMorton::at(actor as usize).unk_634()]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DaObjMorton::at(actor as usize).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CD0C)));
     abi_call5!(
         0x8016_7800,
         actor + 0x638,
@@ -612,22 +609,22 @@ pub unsafe fn fn_807162e0(actor: usize) {
 pub unsafe fn fn_807164b0(actor: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_CD30));
     let span = platform::read_f32(crate::platform::rel(0x807C_CCB8));
-    let height = platform::read_u16(actor + 0x7C4) as i32 as f32;
+    let height = crate::game::layouts::DaObjMorton::at(actor as usize).unk_7c4() as i32 as f32;
     let mut scale = (span - height) * (span - height) * platform::read_f32(crate::platform::rel(0x807C_CCA8))
         / (span * span);
     let limit = platform::read_f32(crate::platform::rel(0x807C_CD54));
     if limit < scale {
         scale = limit;
     }
-    platform::write_f32(actor + 0xE8, zero);
-    platform::write_f32(actor + 0xEC, scale);
-    platform::write_f32(actor + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scale);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
 
     abi_call1!(0x8009_55F0, actor);
 
-    let floor = platform::read_f32(actor + 0x670) + platform::read_f32(crate::platform::rel(0x807C_CCB4));
-    if floor < platform::read_f32(actor + 0xB0) {
-        platform::write_f32(actor + 0xB0, floor);
+    let floor = crate::game::layouts::DaObjMorton::at(actor as usize).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CCB4));
+    if floor < crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(floor);
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FC60u32));
     }
@@ -660,8 +657,8 @@ pub unsafe fn fn_807166b0(actor: usize) {
     // observed: Ghidra prints `func_0x800955f0();`; the update body operates on
     // the same actor whose height is tested next.
     abi_call1!(0x8009_55F0, actor);
-    if platform::read_f32(actor + 0xB0) < platform::read_f32(actor + 0x670) {
-        platform::write_f32(actor + 0xB0, platform::read_f32(actor + 0x670));
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < crate::game::layouts::DaObjMorton::at(actor as usize).unk_670() {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DaObjMorton::at(actor as usize).unk_670());
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FAE0u32));
     }
@@ -692,9 +689,9 @@ pub unsafe fn fn_807166b0(actor: usize) {
 /// receiver of `0x800955F0` is supplied from the surrounding fields.
 pub unsafe fn fn_80716750(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
-    let ceiling = platform::read_f32(actor + 0x670) + platform::read_f32(crate::platform::rel(0x807C_CCC8));
-    if platform::read_f32(actor + 0xB0) < ceiling {
-        platform::write_f32(actor + 0xB0, ceiling);
+    let ceiling = crate::game::layouts::DaObjMorton::at(actor as usize).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CCC8));
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < ceiling {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(ceiling);
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FD20u32));
     }
@@ -727,8 +724,8 @@ pub unsafe fn fn_80716750(actor: usize) {
 /// lost receiver of `0x800955F0` is supplied from the surrounding fields.
 pub unsafe fn fn_80716860(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
-    if platform::read_f32(actor + 0x670) < platform::read_f32(actor + 0xB0) {
-        platform::write_f32(actor + 0xB0, platform::read_f32(actor + 0x670));
+    if crate::game::layouts::DaObjMorton::at(actor as usize).unk_670() < crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DaObjMorton::at(actor as usize).unk_670());
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FAE0u32));
     }
@@ -760,8 +757,8 @@ pub unsafe fn fn_80716860(actor: usize) {
 /// of `0x800955F0` is supplied from the surrounding fields.
 pub unsafe fn fn_807168f0(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
-    if platform::read_f32(actor + 0xB0) < platform::read_f32(actor + 0x680) {
-        platform::write_f32(actor + 0xB0, platform::read_f32(actor + 0x680));
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < crate::game::layouts::DaObjMorton::at(actor as usize).unk_680() {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DaObjMorton::at(actor as usize).unk_680());
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FDE0u32));
     }
@@ -851,8 +848,8 @@ pub unsafe fn fn_807169e0(actor: usize) {
     // observed: Ghidra prints `func_0x800955f0();`; the raw words leave r3
     // holding the actor that is tested on the next instruction pair.
     abi_call1!(0x8009_55F0, actor);
-    if platform::read_f32(actor + 0x670) < platform::read_f32(actor + 0xB0) {
-        platform::write_f32(actor + 0xB0, platform::read_f32(actor + 0x670));
+    if crate::game::layouts::DaObjMorton::at(actor as usize).unk_670() < crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DaObjMorton::at(actor as usize).unk_670());
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FAE0u32));
     }
@@ -890,8 +887,8 @@ pub unsafe fn fn_807169e0(actor: usize) {
 pub unsafe fn fn_80716a70(actor: usize) {
     // observed: same lost `this` as fn_807169e0.
     abi_call1!(0x8009_55F0, actor);
-    if platform::read_f32(actor + 0x690) < platform::read_f32(actor + 0xB0) {
-        platform::write_f32(actor + 0xB0, platform::read_f32(actor + 0x690));
+    if crate::game::layouts::DaObjMorton::at(actor as usize).unk_690() < crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DaObjMorton::at(actor as usize).unk_690());
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FEA0u32));
     }

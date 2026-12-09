@@ -1126,7 +1126,7 @@ pub unsafe fn fn_80a0a730(this: usize) {
         crate::platform::rel(W98_STR_BASABASA) as u32,
         crate::platform::rel(W98_STR_BASABASA_BRRES) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    crate::game::layouts::DaEnBasa::at(this as usize).set_unk_540(model);
 
     let animation = call2(
         W98_FN_80239E30,
@@ -1163,7 +1163,7 @@ pub unsafe fn fn_80a0a730(this: usize) {
         (this + 0x540) as u32,
         crate::platform::rel(W98_STR_BASABASA_WAIT) as u32,
     );
-    platform::write_u32(this + 0x63C, track);
+    crate::game::layouts::DaEnBasa::at(this as usize).set_unk_63c(track);
     let mut animation_and_track = crate::platform::GuestLocal::new( [animation, track]);
     let mut track_slot = crate::platform::GuestLocal::new( [track]);
     call6(
@@ -1189,7 +1189,7 @@ pub unsafe fn fn_80a0a730(this: usize) {
         (this + 0x54C) as u32,
         (this + 0x640) as u32,
     );
-    if platform::read_u32(this + 0x750) == 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() == 0 {
         call3_f64(
             W98_FN_80166EF0,
             read_f32(crate::platform::rel(W98_DAT_80B2AC38)) as f64,
@@ -1243,7 +1243,7 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
         crate::platform::rel(W98_STR_BASABASA) as u32,
         crate::platform::rel(W98_STR_BASABASA_BRRES) as u32,
     );
-    platform::write_u32(this + 0x544, model);
+    crate::game::layouts::DaEnBasa::at(this as usize).set_unk_544(model);
 
     let animation = call2(
         W98_FN_80239E30,
@@ -1279,7 +1279,7 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
         (this + 0x540) as u32,
         crate::platform::rel(W98_STR_BASABASA_FLY) as u32,
     );
-    platform::write_u32(this + 0x66C, track);
+    crate::game::layouts::DaEnBasa::at(this as usize).set_unk_66c(track);
     let mut animation_and_track = crate::platform::GuestLocal::new( [animation, track]);
     let mut track_slot = crate::platform::GuestLocal::new( [track]);
     call6(
@@ -1305,7 +1305,7 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
         (this + 0x58C) as u32,
         (this + 0x670) as u32,
     );
-    if platform::read_u32(this + 0x750) == 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() == 0 {
         call3_f64(
             W98_FN_80166EF0,
             read_f32(crate::platform::rel(W98_DAT_80B2AC38)) as f64,
@@ -1359,7 +1359,7 @@ pub unsafe fn fn_80a0aa10(this: usize) {
         crate::platform::rel(W98_STR_BASABASA) as u32,
         crate::platform::rel(W98_STR_BASABASA_BRRES) as u32,
     );
-    platform::write_u32(this + 0x548, model);
+    crate::game::layouts::DaEnBasa::at(this as usize).set_unk_548(model);
 
     let animation = call2(W98_FN_80239E30, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_MODEL) as u32);
     let mut animation_slot = crate::platform::GuestLocal::new( [animation]);
@@ -1386,7 +1386,7 @@ pub unsafe fn fn_80a0aa10(this: usize) {
     );
 
     let track = call2(W98_FN_8023A200, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_WAIT) as u32);
-    platform::write_u32(this + 0x714, track);
+    crate::game::layouts::DaEnBasa::at(this as usize).set_unk_714(track);
     let mut animation_and_track = crate::platform::GuestLocal::new( [animation, track]);
     let mut track_slot = crate::platform::GuestLocal::new( [track]);
     call6(
@@ -1432,14 +1432,14 @@ pub unsafe fn fn_80a0aa10(this: usize) {
 /// `+0x394` sub-object slot `+0x28` and the state test are identified by shape
 /// only.
 pub unsafe fn fn_80a0adc0(this: usize) {
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
-    let z = read_f32(this + 0xB4);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z();
     let mut position = crate::platform::GuestLocal::new( [x, y, z]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     // observed: convert the world position + rotation into a matrix.
     call3(
@@ -1501,7 +1501,7 @@ pub unsafe fn fn_80a0adc0(this: usize) {
     platform::in_frame(crate::platform::rel(0x80A0_B210u32), || fn_80a0b210(this));
     platform::in_frame(crate::platform::rel(0x80A0_B260u32), || fn_80a0b260(this));
 
-    if platform::read_u32(this + 0x750) != 0 && platform::read_u8(this + 0x390) == 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 && platform::read_u8(this + 0x390) == 0 {
         let sub = this + 0x394;
         let vtable = platform::read_u32(sub) as usize;
         let query = call1(platform::read_u32(vtable + 0x28) as usize, sub as u32) as usize;
@@ -1569,14 +1569,14 @@ pub unsafe fn fn_80a0adc0(this: usize) {
 /// medium - the sequence is literal; the reason the eye branch has no state
 /// test here (unlike [`fn_80a0adc0`]) is not established.
 pub unsafe fn fn_80a0b080(this: usize) {
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
-    let z = read_f32(this + 0xB4);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z();
     let mut position = crate::platform::GuestLocal::new( [x, y, z]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     call3(
         W98_FN_80064AF0,
@@ -1636,7 +1636,7 @@ pub unsafe fn fn_80a0b080(this: usize) {
 
     platform::in_frame(crate::platform::rel(0x80A0_B2B0u32), || fn_80a0b2b0(this));
 
-    if platform::read_u32(this + 0x750) != 0 && platform::read_u8(this + 0x390) == 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 && platform::read_u8(this + 0x390) == 0 {
         let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
         call3(
             W98_FN_80168180,
@@ -1836,12 +1836,9 @@ pub unsafe fn fn_80a0b5e0(this: usize) {
         read_f32(crate::platform::rel(W98_DAT_80B2AC64)) as f64,
         (this + 0x604) as u32,
     );
-    platform::write_u16(this + 0x100, 0);
-    let side = platform::read_u8(this + 0x348) as usize;
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(crate::platform::rel(W98_DAT_80B2AC08) + side * 2),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(W98_DAT_80B2AC08) + side * 2)) as i16);
 }
 
 /// Installs the default hit record at `+0x414` and marks it active.
@@ -1872,22 +1869,16 @@ pub unsafe fn fn_80a0b5e0(this: usize) {
 pub unsafe fn fn_80a0b690(this: usize) {
     let index = call2(W98_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
 
-    platform::write_u8(this + 0x432, 1);
-    platform::write_u32(
-        this + 0x414,
-        platform::read_u32(W98_TBL_8042C1B0 + index as usize * 4),
-    );
-    platform::write_u32(this + 0x418, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC6C)));
-    platform::write_u32(this + 0x41C, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC70)));
-    platform::write_u32(this + 0x420, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC74)));
-    platform::write_u32(this + 0x424, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC78)));
-    platform::write_u32(this + 0x428, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC7C)));
-    platform::write_u32(this + 0x42C, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC80)));
-    platform::write_u8(this + 0x430, index);
-    platform::write_u8(
-        this + 0x431,
-        (platform::read_u32(crate::platform::rel(W98_DAT_80B2AC84)) >> 16) as u8,
-    );
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(W98_TBL_8042C1B0 + index as usize * 4)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC6C))));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC70))));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC74))));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC78)));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC7C)));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC80)));
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(index);
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot((platform::read_u32(crate::platform::rel(W98_DAT_80B2AC84)) >> 16) as u8);
 }
 
 /// Classifies which side of the latched player the actor is on.
@@ -1919,7 +1910,7 @@ pub unsafe fn fn_80a0b690(this: usize) {
 /// as left/right follows [`fn_80a0c160`], which stores `1.0`/`-1.0` from the
 /// same index.
 pub unsafe fn fn_80a0b770(this: usize) -> u32 {
-    let slot = platform::read_u8(this + 0x74C) as i8;
+    let slot = crate::game::layouts::DaEnBasa::at(this as usize).unk_74c() as i8;
     if slot < 0 {
         return call2(W98_FN_80096240, this as u32, (this + 0xAC) as u32) & 0xFF;
     }
@@ -1929,7 +1920,7 @@ pub unsafe fn fn_80a0b770(this: usize) -> u32 {
     }
     // observed 0x80A0B7BC..D8: f1 = player.x, f0 = this.x, `cror 2,1,2` then
     // the `cntlzw` fold returns 1 exactly when player.x > this.x.
-    if read_f32(target + 0xAC) <= read_f32(this + 0xAC) {
+    if read_f32(target + 0xAC) <= crate::game::layouts::DBaseActor::at(this as usize).pos().x() {
         0
     } else {
         1
@@ -1966,7 +1957,7 @@ pub unsafe fn fn_80a0b770(this: usize) -> u32 {
 /// `+0x28` virtual call is inferred from the identical call in
 /// [`fn_80a0adc0`].
 pub unsafe fn fn_80a0b7f0(this: usize) -> u32 {
-    let handle = platform::read_u32(this + 0x75C);
+    let handle = crate::game::layouts::DaEnBasa::at(this as usize).unk_75c();
     if handle != 0 {
         let target = call1(W98_FN_80162D00, handle) as usize;
         if target != 0 {
@@ -1974,7 +1965,7 @@ pub unsafe fn fn_80a0b7f0(this: usize) -> u32 {
             let vtable = platform::read_u32(sub) as usize;
             let query = call1(platform::read_u32(vtable + 0x28) as usize, sub as u32) as usize;
             if object_has_name(query, crate::platform::rel(W98_STATE_80B6EC58), 0x14) == 0 {
-                platform::write_u8(this + 0x74C, platform::read_u8(target + 0x74C));
+                crate::game::layouts::DaEnBasa::at(this as usize).set_unk_74c(platform::read_u8(target + 0x74C));
                 return 1;
             }
         }
@@ -2012,7 +2003,7 @@ pub unsafe fn fn_80a0b8a0(this: usize, cursor: usize) -> usize {
     if found == 0 {
         return 0;
     }
-    if platform::read_u32(this + 0x754) == platform::read_u32(found + 0x754)
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_754() == platform::read_u32(found + 0x754)
         && platform::read_u32(found + 0x758) != 0
     {
         return found;

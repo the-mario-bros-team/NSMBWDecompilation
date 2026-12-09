@@ -488,7 +488,7 @@ pub unsafe fn fn_80a19a70(this: usize) {
         crate::platform::rel(EN116_STR_80B378F8) as u32,
         crate::platform::rel(EN116_STR_80B378E4) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_540(model);
     let node = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(EN116_STR_80B378F8) as u32);
     let mut node_word = crate::platform::GuestLocal::new( [node]);
     call6(
@@ -525,7 +525,7 @@ pub unsafe fn fn_80a19a70(this: usize) {
         0,
         1,
     );
-    let hold_vtable = platform::read_u32(this + 0x544) as usize;
+    let hold_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_544() as usize;
     call2(
         platform::read_u32(hold_vtable + 0x18) as usize,
         (this + 0x544) as u32,
@@ -604,7 +604,7 @@ pub unsafe fn fn_80a19bd0(this: usize) -> u32 {
                 point.as_ptr() as u32,
                 0,
             );
-            let hold_vtable = platform::read_u32(this + 0x5BC) as usize;
+            let hold_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_5bc() as usize;
             call1(
                 platform::read_u32(hold_vtable + 0x14) as usize,
                 (this + 0x5BC) as u32,
@@ -647,16 +647,16 @@ pub unsafe fn fn_80a19bd0(this: usize) -> u32 {
 /// calls are literal; `0x80064AF0` is the same rotation helper used by
 /// [`fn_80a00940`].
 pub unsafe fn fn_80a19df0(this: usize) {
-    let y = read_f32(this + 0xB0) + read_f32(this + 0x724);
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DaEnBirikyu::at(this as usize).unk_724();
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
         y.to_bits(),
-        platform::read_u32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
     ]);
     let angles = [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ];
     let mut rotated = crate::platform::GuestLocal::new( angles);
     call3(
@@ -726,14 +726,14 @@ pub unsafe fn fn_80a19df0(this: usize) {
 /// # Confidence
 /// high - the counter, the `0x20` mask and both branches are literal.
 pub unsafe fn fn_80a19ee0(this: usize) {
-    let count = platform::read_u32(this + 0x720).wrapping_add(1);
-    platform::write_u32(this + 0x720, count);
+    let count = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_720().wrapping_add(1);
+    crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_720(count);
     let step = read_f32(crate::platform::rel(EN116_DAT_80B2B500));
-    let offset = read_f32(this + 0x724);
+    let offset = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_724();
     if count & 0x20 != 0 {
-        write_f32(this + 0x724, offset - step);
+        crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_724(offset - step);
     } else {
-        write_f32(this + 0x724, offset + step);
+        crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_724(offset + step);
     }
 }
 
@@ -816,7 +816,7 @@ pub unsafe fn fn_80a1a150(this: usize, _value: u32, record: usize) {
             9,
         );
         if hit != 0 {
-            let own = platform::read_u32(this + 0x60) as usize;
+            let own = platform::read_u32(this + crate::game::layouts::DaEnBirikyu::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(own + 0xD4) as usize,
                 this as u32,

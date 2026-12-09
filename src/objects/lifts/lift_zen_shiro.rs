@@ -544,7 +544,7 @@ pub unsafe fn fn_806e5f30(this: usize) {
         position[2],
         (this + 0x7C) as u32,
     );
-    let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x590)]);
+    let mut angle = crate::platform::GuestLocal::new( [crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_590()]);
     abi_call2!(0x8016_EEF0, this + 0x7C, angle.as_mut_ptr() as u32);
     abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
     abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
@@ -578,10 +578,10 @@ pub unsafe fn fn_806e5f30(this: usize) {
 /// precision even though the unprototyped callee prints `double`.
 pub unsafe fn fn_806e5fc0(forward: f32, lateral: f32, this: usize) {
     let zero = platform::read_u32(crate::platform::rel(0x807C_BD20));
-    platform::write_u32(this + 0x56C, zero);
-    platform::write_u32(this + 0x570, zero);
-    platform::write_f32(this + 0x574, forward);
-    platform::write_f32(this + 0x578, -lateral);
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_56c(f32::from_bits(zero));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_570(f32::from_bits(zero));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_574(forward);
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_578(-lateral);
 }
 
 /// Places the four corner positions of the `0x598`-byte lift for one index.
@@ -627,19 +627,19 @@ pub unsafe fn fn_806e5fe0(forward: f32, lateral: f32, this: usize, index: u32) {
 
     let edge_z = platform::read_f32(crate::platform::rel(0x807C_BD34));
     let edge_x = platform::read_f32(crate::platform::rel(0x807C_BD3C));
-    platform::write_u32(this + 0x320, platform::read_u32(crate::platform::rel(0x807C_BD2C)));
-    platform::write_u32(this + 0x324, platform::read_u32(crate::platform::rel(0x807C_BD30)));
-    if platform::read_u8(this + 0x593) == 0 {
-        platform::write_f32(this + 0x31C, edge_x);
-        platform::write_f32(this + 0x318, edge_z + step);
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BD2C))));
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BD30))));
+    if crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_593() == 0 {
+        crate::game::layouts::DActor::at(this as usize).visible_size().set_y(edge_x);
+        crate::game::layouts::DActor::at(this as usize).visible_size().set_x(edge_z + step);
     } else {
-        platform::write_f32(this + 0x318, edge_z);
-        platform::write_f32(this + 0x31C, edge_x + step);
+        crate::game::layouts::DActor::at(this as usize).visible_size().set_x(edge_z);
+        crate::game::layouts::DActor::at(this as usize).visible_size().set_y(edge_x + step);
     }
 
-    platform::write_u32(this + 0xD8, platform::read_u32(crate::platform::rel(0x807C_BD20)));
-    platform::write_f32(this + 0xD0, scale * forward);
-    platform::write_f32(this + 0xD4, scale * -lateral);
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BD20))));
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(scale * forward);
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y(scale * -lateral);
 }
 
 /// Registers the three-phase collision range of the `0x598`-byte lift.
@@ -672,10 +672,10 @@ pub unsafe fn fn_806e5fe0(forward: f32, lateral: f32, this: usize, index: u32) {
 pub unsafe fn fn_806e60d0(this: usize) {
     call_f64x4_u32x8(
         0x8007_FA40,
-        platform::read_f32(this + 0x56C) as f64,
-        platform::read_f32(this + 0x570) as f64,
-        platform::read_f32(this + 0x574) as f64,
-        platform::read_f32(this + 0x578) as f64,
+        crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_56c() as f64,
+        crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_570() as f64,
+        crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_574() as f64,
+        crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_578() as f64,
         (this + 0x46C) as u32,
         this as u32,
         crate::platform::rel(0x806E_5B50),
@@ -685,10 +685,10 @@ pub unsafe fn fn_806e60d0(this: usize) {
         0,
         0,
     );
-    platform::write_u32(this + 0x4B8, crate::platform::rel(0x806E_5CA0));
-    platform::write_u32(this + 0x4BC, crate::platform::rel(0x806E_5CD0));
-    platform::write_u32(this + 0x4C0, crate::platform::rel(0x806E_5D00));
-    platform::write_u32(this + 0x53C, 1);
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_4b8(crate::platform::rel(0x806E_5CA0));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_4bc(crate::platform::rel(0x806E_5CD0));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_4c0(crate::platform::rel(0x806E_5D00));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_53c(1);
     abi_call1!(0x8007_F900, this + 0x46C);
 }
 

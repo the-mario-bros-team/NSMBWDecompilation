@@ -422,7 +422,7 @@ pub unsafe fn fn_80a34c40(this: usize) {
         crate::platform::rel(W99_STR_80B3D988) as u32,
         crate::platform::rel(W99_STR_80B3D974) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_540(model);
 
     let mut node = crate::platform::GuestLocal::new( call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W99_STR_80B3D988) as u32));
     call6(
@@ -475,7 +475,7 @@ pub unsafe fn fn_80a34c40(this: usize) {
 /// identified only as a global accessor.
 pub unsafe fn fn_80a34f00(this: usize) -> u32 {
     let current = call0_ret_u32(W99_FN_8016A5D0);
-    if platform::read_u32(this + 0x538) != current {
+    if crate::game::layouts::DaEnChorobon::at(this as usize).unk_538() != current {
         invoke_slot(this + 0x584, 0x10);
         invoke_slot(this + 0x544, 0x10);
     }
@@ -509,8 +509,8 @@ pub unsafe fn fn_80a34f00(this: usize) -> u32 {
 /// of `0x800C10F0` is read as the table entry printed at the call site.
 pub unsafe fn fn_80a350e0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        platform::read_u32(this + 0xB0),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
     ]);
     let word = platform::read_u32(this + 4);
     let entry = ((word >> 2) & 0x1C) as usize + (word as usize & 1) * 0x20;
@@ -525,10 +525,10 @@ pub unsafe fn fn_80a350e0(this: usize) {
     );
     call1(FN_800C1580, (this + 0x5BC) as u32);
 
-    platform::write_u8(this + 0x6A8, 0);
-    platform::write_u32(this + 0x6B0, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x6AC, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x6B8, 0);
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6a8(0);
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b0(0xFFFF_FFFF);
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6ac(0xFFFF_FFFF);
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b8(0);
 }
 
 /// Runs the class `+0x3FC` slot on the actor behind a contact record.
@@ -610,31 +610,31 @@ pub unsafe fn fn_80a35170(this: usize) {
     // 0x80A3519C: two dead stack copies of the sample (no observable effect).
     let px = f32::from_bits(sample[0]);
     let py = f32::from_bits(sample[1]);
-    write_f32(this + 0xAC, px);
-    write_f32(this + 0xB0, py);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(px);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(py);
 
     if (platform::read_u32(this + 0x488) as i32) > 0 {
         return;
     }
 
     // 0x80A351C0: remember the previous query result, then refresh it.
-    platform::write_u32(this + 0x6B0, platform::read_u32(this + 0x6AC));
-    let holder = platform::read_u32(this + 0x628) as usize;
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b0(crate::game::layouts::DaEnChorobon::at(this as usize).unk_6ac());
+    let holder = crate::game::layouts::DaEnChorobon::at(this as usize).unk_628() as usize;
     let owner = call1(platform::read_u32(holder + 0x28) as usize, (this + 0x628) as u32) as usize;
     let now = call2(
         platform::read_u32(platform::read_u32(owner) as usize + 0x10) as usize,
         owner as u32,
         W130_TOKEN_EXT_80358E50,
     );
-    let previous = platform::read_u32(this + 0x6B0);
-    platform::write_u32(this + 0x6AC, now);
+    let previous = crate::game::layouts::DaEnChorobon::at(this as usize).unk_6b0();
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6ac(now);
     if previous == 0 && now == 1 {
-        platform::write_u32(this + 0x6B8, platform::read_u32(this + 0x6B8) + 1);
+        crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b8(crate::game::layouts::DaEnChorobon::at(this as usize).unk_6b8() + 1);
     }
 
     // 0x80A35218: the first trigger of a slide picks the ramp direction.
-    if (platform::read_u32(this + 0x6B8) as i32) > 0 && platform::read_u8(this + 0x6A8) == 0 {
-        platform::write_u8(this + 0x6A8, 1);
+    if (crate::game::layouts::DaEnChorobon::at(this as usize).unk_6b8() as i32) > 0 && crate::game::layouts::DaEnChorobon::at(this as usize).unk_6a8() == 0 {
+        crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6a8(1);
         let sound = platform::read_u32(W130_PTR_80429D5C);
         let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
         if (platform::read_u32(this + 4) >> 8) & 1 == 0 {
@@ -653,33 +653,33 @@ pub unsafe fn fn_80a35170(this: usize) {
             call4(W130_FN_80197F00, sound, 0x21E, record.as_ptr() as u32, 0);
         }
 
-        let speed = read_f32(this + 0x5F4);
+        let speed = crate::game::layouts::DaEnChorobon::at(this as usize).unk_5f4();
         if speed > read_f32(crate::platform::rel(W130_DAT_80B2C094)) {
-            platform::write_u32(this + 0x6B4, 0);
+            crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b4(0);
         } else if speed < read_f32(crate::platform::rel(W130_DAT_80B2C094)) {
-            platform::write_u32(this + 0x6B4, 1);
+            crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b4(1);
         } else {
-            platform::write_u32(this + 0x6B4, call1(W130_FN_800B2ED0, 2));
+            crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b4(call1(W130_FN_800B2ED0, 2));
         }
     }
 
-    if platform::read_u8(this + 0x6A8) == 0 {
+    if crate::game::layouts::DaEnChorobon::at(this as usize).unk_6a8() == 0 {
         return;
     }
 
     // 0x80A352E8: ramp `+0x104` by 0x800 until it wraps to zero.
     let step: u16 = 0x800;
-    let angle = platform::read_u16(this + 0x104);
-    if platform::read_u32(this + 0x6B4) == 0 {
-        platform::write_u16(this + 0x104, angle.wrapping_sub(step));
+    let angle = crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16;
+    if crate::game::layouts::DaEnChorobon::at(this as usize).unk_6b4() == 0 {
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle.wrapping_sub(step)) as i16);
     } else {
-        platform::write_u16(this + 0x104, angle.wrapping_add(step));
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle.wrapping_add(step)) as i16);
     }
-    if platform::read_u16(this + 0x104) != 0 {
+    if (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) != 0 {
         return;
     }
-    platform::write_u8(this + 0x6A8, 0);
-    platform::write_u32(this + 0x6B8, platform::read_u32(this + 0x6B8) - 1);
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6a8(0);
+    crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b8(crate::game::layouts::DaEnChorobon::at(this as usize).unk_6b8() - 1);
 }
 
 /// Emits the 60-byte bubble billboard record with the small or large scale arm.
@@ -709,8 +709,8 @@ pub unsafe fn fn_80a35170(this: usize) {
 pub unsafe fn fn_80a34f80(this: usize) -> u32 {
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[0] = 0x1003;
-    record[1] = platform::read_u32(this + 0xAC);
-    record[3] = platform::read_u32(this + 0xB4);
+    record[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    record[3] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
 
     let base_scale = read_f32(crate::platform::rel(W132_DAT_80B2C0A4));
     let base_drop = read_f32(crate::platform::rel(W132_DAT_80B2C0A0));
@@ -720,7 +720,7 @@ pub unsafe fn fn_80a34f80(this: usize) -> u32 {
         let grow = read_f32(crate::platform::rel(W132_DAT_80B2C08C));
         (base_scale * grow, base_drop * grow)
     };
-    let y = read_f32(this + 0xB0) - drop;
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - drop;
     record[2] = y.to_bits();
     record[4] = scale.to_bits();
     record[5] = scale.to_bits();

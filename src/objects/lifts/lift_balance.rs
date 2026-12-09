@@ -43,7 +43,7 @@ pub unsafe fn fn_806c7ba0(actor: usize) {
         base.add(0x0C) as u32,
         base.add(0x08) as u32
     );
-    if (platform::read_u8(actor + 0x499) as i32) <= count as i32 {
+    if (crate::game::layouts::DaLiftBalance::at(actor as usize).unk_499() as i32) <= count as i32 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D0C8));
     }
 }
@@ -220,8 +220,8 @@ pub unsafe fn fn_806c7c20(this: usize) {
 /// # Confidence
 /// high - the gate and the matrix/model sequence are explicit.
 pub unsafe fn fn_806c76a0(actor: usize) -> u32 {
-    let state = platform::read_u8(actor + 0x49A);
-    let timer = platform::read_u16(actor + 0x496);
+    let state = crate::game::layouts::DaLiftBalance::at(actor as usize).unk_49a();
+    let timer = crate::game::layouts::DaLiftBalance::at(actor as usize).unk_496();
     if state == 0
         || timer as i16 > 0x7F
         || ((timer as i16 as i32 as u32) >> 2) & 1 == 0
@@ -229,12 +229,12 @@ pub unsafe fn fn_806c76a0(actor: usize) -> u32 {
         let matrix = actor + 0x7C;
         call_f32x3_u32(
             0x801C_0BD0,
-            platform::read_f32(actor + 0xAC),
-            platform::read_f32(actor + 0xB0),
-            platform::read_f32(actor + 0xB4),
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
             matrix as u32,
         );
-        let mut yaw = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
+        let mut yaw = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
         abi_call2!(0x8016_EEF0, matrix, (yaw.as_mut_ptr() as *mut u16) as u32);
         abi_call2!(0x8016_A170, actor + 0x3F0, matrix);
         abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
@@ -476,9 +476,9 @@ pub unsafe fn fn_806c7890(
     platform::write_f32(total as usize, platform::read_f32(crate::platform::rel(0x807C_B104))); // 0.0
     platform::write_u32(flags as usize, 0);
 
-    let mut timer = platform::read_u8(this + 0x49C);
+    let mut timer = crate::game::layouts::DaLiftBalance::at(this as usize).unk_49c();
     let bias = platform::read_f32(crate::platform::rel(0x807C_B100)); // -60.0
-    let mut node = platform::read_u32(this + 0x440) as usize;
+    let mut node = crate::game::layouts::DaLiftBalance::at(this as usize).unk_440() as usize;
 
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
@@ -490,7 +490,7 @@ pub unsafe fn fn_806c7890(
             platform::write_f32(total as usize, platform::read_f32(total as usize) + distance);
 
             let state = platform::read_u32(object + 0x10D4);
-            if (platform::read_u8(this + 0x49F) as i8) >= 0 && (state & 2) != 0 {
+            if (crate::game::layouts::DaLiftBalance::at(this as usize).unk_49f() as i8) >= 0 && (state & 2) != 0 {
                 timer = 30;
                 platform::write_u32(flags as usize, platform::read_u32(flags as usize) | 1);
             }
@@ -516,7 +516,7 @@ pub unsafe fn fn_806c7890(
     }
 
     if timer != 0 {
-        platform::write_u8(this + 0x49C, timer - 1);
+        crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_49c(timer - 1);
     }
     count
 }

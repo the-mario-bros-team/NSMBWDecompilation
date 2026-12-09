@@ -70,9 +70,9 @@ pub unsafe fn fn_806d4b50(actor: usize) {
     {
         abi_call1!(0x800B_FF90, actor + 0x57C);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D6D0));
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x588)));
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x58C)));
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x590)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_588()));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_58c().to_bits()));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_590()));
         abi_call1!(crate::platform::rel(0x806D_4A20), actor);
     }
 }
@@ -108,9 +108,9 @@ pub unsafe fn fn_806d4b50(actor: usize) {
 /// index arithmetic.
 pub unsafe fn fn_806d4c10(actor: usize) {
     let mut command = crate::platform::GuestLocal::new( [0u32; 4]);
-    let index = platform::read_u8(actor + 0x348) & 1;
+    let index = crate::game::layouts::DActor::at(actor as usize).facing() & 1;
     command[0] = index as u32;
-    command[1] = platform::read_u32(actor + 0x5B8);
+    command[1] = crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_5b8();
     command[2] = platform::read_u32(actor + 0x5A4 + index as usize * 4);
     let next = index + 1;
     command[3] = platform::read_u32(actor + 0x5A4 + ((next as usize * 4) & 4));
@@ -121,10 +121,10 @@ pub unsafe fn fn_806d4c10(actor: usize) {
         actor + 0x5A0
     ) != 0
     {
-        platform::write_u8(actor + 0x348, next & 1);
+        crate::game::layouts::DActor::at(actor as usize).set_facing(next & 1);
     }
 
-    if platform::read_u32(actor + 0x5B4) != 0 {
+    if crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_5b4() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
@@ -302,12 +302,12 @@ pub unsafe fn fn_806d44b0() -> usize {
 /// the count scale `0x807CB660` = 0.0625 were read from the ELF; the descriptor
 /// string at `0x807FAE84` is `"Wm_en_burst_ss"`.
 pub unsafe fn fn_806d4a20(this: usize) {
-    let count = (platform::read_f32(this + 0x5AC) * platform::read_f32(crate::platform::rel(0x807C_B660))) as i32;
+    let count = (crate::game::layouts::DaLiftRideHMove::at(this as usize).unk_5ac() * platform::read_f32(crate::platform::rel(0x807C_B660))) as i32;
     let step = platform::read_f32(crate::platform::rel(0x807C_B66C)); // 16.0
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_B664)), // +8.0
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x807C_B668)), // +32.0
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + platform::read_f32(crate::platform::rel(0x807C_B664)), // +8.0
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807C_B668)), // +32.0
     ]);
 
     let mut index = 0i32;

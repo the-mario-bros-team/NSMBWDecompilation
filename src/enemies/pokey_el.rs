@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 /// high - the call and the store are literal.
 pub unsafe fn fn_80afdca0(actor: usize) {
     call1(W119_FN_8008C380, (actor + 0x148) as u32);
-    platform::write_u32(actor + 0x5D0, 0);
+    crate::game::layouts::DaEnSanboEl::at(actor as usize).set_unk_5d0(0);
 }
 
 /// Runs the yaw decay and the slot-angle add in one step.
@@ -87,7 +87,7 @@ pub unsafe fn fn_80afde80(actor: usize) {
     } else {
         0
     };
-    platform::write_u8(actor + 0x459, landing);
+    crate::game::layouts::DEn::at(actor as usize).set_unk_459(landing);
 }
 
 /// Second copy of the side/landing byte update.
@@ -121,7 +121,7 @@ pub unsafe fn fn_80afdf20(actor: usize) {
     } else {
         0
     };
-    platform::write_u8(actor + 0x459, landing);
+    crate::game::layouts::DEn::at(actor as usize).set_unk_459(landing);
 }
 
 /// Applies the per-side roll step and integrates the actor position.
@@ -145,19 +145,19 @@ pub unsafe fn fn_80afdf20(actor: usize) {
 /// medium - the four step combinations are literal; the `0x80B317FC` table is
 /// read as a signed halfword and its physical meaning is not established.
 pub unsafe fn fn_80afdfb0(actor: usize) {
-    let landing = platform::read_u8(actor + 0x459) as usize;
+    let landing = crate::game::layouts::DEn::at(actor as usize).unk_459() as usize;
     let same_side = crate::game::layouts::DActor::at(actor as usize).facing() as usize == landing;
     let table = platform::read_u16(crate::platform::rel(W119_DAT_80B317FC) + landing * 2) as i16;
     let (yaw_step, roll_step);
     if same_side {
-        if platform::read_i32(actor + 0x604) == 0 {
+        if (crate::game::layouts::DaEnSanboEl::at(actor as usize).unk_604() as i32) == 0 {
             yaw_step = -0x40i16;
             roll_step = table.wrapping_neg();
         } else {
             yaw_step = 0x700i16;
             roll_step = table.wrapping_neg();
         }
-    } else if platform::read_i32(actor + 0x604) == 0 {
+    } else if (crate::game::layouts::DaEnSanboEl::at(actor as usize).unk_604() as i32) == 0 {
         yaw_step = -0x40i16;
         roll_step = table;
     } else {
@@ -209,7 +209,7 @@ pub unsafe fn fn_80afe1d0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W119_DAT_80B317A8))));
 
     let player_index = crate::game::layouts::DActor::at(actor as usize).owner_player() as u8;
-    if platform::read_i32(actor + 0x604) == 0 && player_index < 4 {
+    if (crate::game::layouts::DaEnSanboEl::at(actor as usize).unk_604() as i32) == 0 && player_index < 4 {
         call6_f64x2(
             W119_FN_800E20A0,
             read_f32(W119_DAT_8042CC88) as f64,
@@ -246,7 +246,7 @@ pub unsafe fn fn_80afe1d0(actor: usize) {
 /// medium - the two adds are literal; the export drops the argument of
 /// `0x8006CDE0` even though the sibling body passes `param_1`.
 pub unsafe fn fn_80afe2c0(actor: usize) {
-    let landing = platform::read_u8(actor + 0x459) as usize;
+    let landing = crate::game::layouts::DEn::at(actor as usize).unk_459() as usize;
     let roll = platform::read_u16(crate::platform::rel(W119_DAT_80B31820) + landing * 2) as i16;
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16) as i16).wrapping_add(0x700) as u16) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16).wrapping_sub(roll) as u16) as i16);
@@ -742,16 +742,16 @@ pub unsafe fn fn_80afcc50(actor: usize) -> u32 {
     call1(platform::read_u32(sub_vtable + 0x10) as usize, sub as u32);
     platform::in_frame(crate::platform::rel(0x80AF_D210u32), || fn_80afd210(actor));
     let rest = platform::read_u32(crate::platform::rel(W119_DAT_80B317A8));
-    if platform::read_i32(actor + 0x60C) < 1 {
-        platform::write_u32(actor + 0x5E0, rest);
-        platform::write_u32(actor + 0x5E4, rest);
-        platform::write_u32(actor + 0x5E8, rest);
+    if crate::game::layouts::DaEnSanboEl::at(actor as usize).unk_60c() < 1 {
+        crate::game::layouts::DaEnSanboEl::at(actor as usize).set_unk_5e0(rest);
+        crate::game::layouts::DaEnSanboEl::at(actor as usize).set_unk_5e4(rest);
+        crate::game::layouts::DaEnSanboEl::at(actor as usize).set_unk_5e8(rest);
     } else {
-        platform::write_i32(actor + 0x60C, platform::read_i32(actor + 0x60C) - 1);
+        crate::game::layouts::DaEnSanboEl::at(actor as usize).set_unk_60c(crate::game::layouts::DaEnSanboEl::at(actor as usize).unk_60c() - 1);
         fn_80afcdd0(actor);
     }
     call1(W119_FN_8008C2C0, (actor + 0x148) as u32);
-    if platform::read_i32(actor + 0x5D0) == 0 {
+    if (crate::game::layouts::DaEnSanboEl::at(actor as usize).unk_5d0() as i32) == 0 {
         call2(W119_FN_80064F50, actor as u32, 0);
     }
     1
@@ -1297,10 +1297,10 @@ pub unsafe fn fn_80afd720(actor: usize) {
 /// # Confidence
 /// high - one subtract and three stores are the whole body.
 pub unsafe fn fn_80afd860(actor: usize) {
-    let value = read_f32(actor + 0xDC) - read_f32(crate::platform::rel(W119_DAT_80B317EC));
-    write_f32(actor + 0xDC, value);
-    write_f32(actor + 0xE0, value);
-    write_f32(actor + 0xE4, value);
+    let value = crate::game::layouts::DBaseActor::at(actor as usize).scale().x() - read_f32(crate::platform::rel(W119_DAT_80B317EC));
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(value);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(value);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(value);
 }
 
 /// Adds the sanbo slot angle offset to the two angle words.
@@ -1608,20 +1608,20 @@ pub unsafe fn fn_80afefa0(param_1: u32, param_2: u32) {
 /// high - the `lhax` with its `rlwinm` mask, both amplitude words, the `0x600`
 /// default and the return path are literal.
 pub unsafe fn fn_80afd170(this: usize) -> f32 {
-    let mode = platform::read_u32(this + 0x604);
+    let mode = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_604();
     let step = if mode == 0 {
         0x600
     } else {
         read_i16(crate::platform::rel(W144_TABLE_80B31778) + ((mode.wrapping_sub(1) << 1) & 6) as usize) as i32
     };
 
-    let amplitude = if platform::read_u32(this + 0x608) == 0 {
+    let amplitude = if crate::game::layouts::DaEnSanboEl::at(this as usize).unk_608() == 0 {
         read_f32(crate::platform::rel(W144_F32_80B317C0))
     } else {
         read_f32(crate::platform::rel(W144_F32_80B317C4))
     };
 
-    let phase = (read_i16(this + 0x5C8) as i32).wrapping_add(step);
-    platform::write_u16(this + 0x5C8, phase as u16);
+    let phase = ((crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5c8() as i16) as i32).wrapping_add(step);
+    crate::game::layouts::DaEnSanboEl::at(this as usize).set_unk_5c8(phase as u16);
     amplitude * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B317C8)))
 }

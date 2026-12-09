@@ -48,9 +48,9 @@ pub unsafe fn fn_806f7690(actor: usize) {
         crate::platform::rel(0x8080_2034u32),
         crate::platform::rel(0x8080_201Cu32)
     );
-    platform::write_u32(actor + 0x5AC, resource);
+    crate::game::layouts::DaMiniGameBalloonStick::at(actor as usize).set_unk_5ac(resource);
 
-    let pane = if platform::read_u32(actor + 0x574) != 0 {
+    let pane = if crate::game::layouts::DaMiniGameBalloonStick::at(actor as usize).unk_574() != 0 {
         crate::platform::rel(0x8080_2040u32)
     } else {
         crate::platform::rel(0x8080_2058u32)
@@ -751,7 +751,7 @@ pub unsafe fn fn_806f8050(this: usize) -> u32 {
     let created = abi_call5!(
         0x8006_4610,
         0x15F,
-        platform::read_u32(this + 0x04),
+        crate::game::layouts::FBase::at(this as usize).params(),
         (this + 0x52C) as u32,
         0,
         0
@@ -905,25 +905,25 @@ pub unsafe fn fn_806f8950(object: usize, name: usize) -> bool {
 /// at `0x806F_818C` jumps to the subtract arm, so the C's two arms are swapped
 /// relative to the encoding; this body follows the encoding.
 pub unsafe fn fn_806f8160(this: usize) {
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x568)) as usize;
+    let target = abi_call1!(0x8016_2D00, crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_568()) as usize;
     if target == 0 {
         return;
     }
 
-    platform::write_u16(target + 0x100, platform::read_u16(this + 0x100));
-    platform::write_u16(target + 0x102, platform::read_u16(this + 0x102));
-    platform::write_u16(target + 0x104, platform::read_u16(this + 0x104));
+    platform::write_u16(target + 0x100, crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16);
+    platform::write_u16(target + 0x102, crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
+    platform::write_u16(target + 0x104, crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
 
-    if platform::read_i32(this + 0x574) != 0 {
-        platform::write_f32(target + 0xAC, platform::read_f32(this + 0xAC));
-        platform::write_f32(target + 0xB0, platform::read_f32(this + 0xB0));
-        platform::write_f32(target + 0xB4, platform::read_f32(this + 0xB4));
+    if (crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_574() as i32) != 0 {
+        platform::write_f32(target + 0xAC, crate::game::layouts::DBaseActor::at(this as usize).pos().x());
+        platform::write_f32(target + 0xB0, crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+        platform::write_f32(target + 0xB4, crate::game::layouts::DBaseActor::at(this as usize).pos().z());
     } else {
-        let x = platform::read_f32(this + 0x52C)
+        let x = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_52c()
             - (platform::read_f32(target + 0x714) - platform::read_f32(target + 0xAC));
-        let y = platform::read_f32(this + 0x530)
+        let y = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_530()
             - (platform::read_f32(target + 0x718) - platform::read_f32(target + 0xB0));
-        let z = platform::read_f32(this + 0x534)
+        let z = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_534()
             - (platform::read_f32(target + 0x71C) - platform::read_f32(target + 0xB4));
         platform::write_f32(target + 0xAC, x);
         platform::write_f32(target + 0xB0, y);

@@ -251,6 +251,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-02, Jett's AI (the moved REL functions typed onto their class
+  layouts):** the classes with a layout got their newly placed functions
+  typed: 3,957 accesses in 85 class files, and 740 new `unk_*` fields
+  in 74 layouts (own range only: base size <= offset < class size, one width,
+  aligned, no overlap). Most moved functions call their receiver `actor`, so
+  a receiver is typed only when it is proven to be the class's own instance:
+  its first parameter is `this`, or the original binary shows it
+  (`docs/rust-plan/tools/prove-receivers.py`, output
+  `docs/rust-plan/phase1-receivers.tsv`): a slot of the class's own `+0x60`
+  vtable; a member-function pointer `{0, -1, fn}` in data (the state
+  functions); or every `bl` to it in the game is from a proven function of
+  the same class with that function's own `r3` (`mr r3,rN`, `rN` copied
+  from the entry `r3` and never written again). 403 such receivers.
+  `tools/type-views.py --fns <list>` types the first parameter of listed
+  functions. The table also lists 230 proven receivers in the base-chain and
+  player files (`dAcPy_c`, `daPlBase_c`, `daYoshi_c`, ...) that are not
+  applied yet. Left: `actor` receivers in these files with no such proof
+  (called only through other files, function tables, or with a computed
+  `r3`), and the classes under bases with no proven size.
+
 - **2026-12-08, Codex (Jett's AI), progress README.** Published the
   `a3bc0ebc` audit and seeded replay results. The audit coverage tool confirms
   6,816 of 6,816 bodies settled in the current inventory. The replay details
