@@ -21948,26 +21948,26 @@ pub unsafe fn fn_80130f40(ride: usize, variant: u32) {
             steer = 0x2000;
         }
         if platform::call1(W98_FUN_8005E500, (ride + 0xEA4) as u32) != 0 {
-            // observed: `neg r29,r0` / `extsb r29,r0` at 0x8013100C. `r0` still
-            // holds `+0x2070` there, so the step assigned above is replaced by
-            // the negated, 8-bit-narrowed counter.
-            steer = (platform::read_u32(ride + 0x2070).wrapping_neg() as i8) as i32;
+            // observed 0x8013100C: `neg r0,r29` / `extsh r29,r0`, the step itself
+            // negated and narrowed to 16 bits.
+            steer = (steer.wrapping_neg() as i16) as i32;
         }
     }
 
     let facing = platform::read_u8(ride + 0x348);
+    // observed 0x80131034/0x80131050: `extsh r4,r0` (16-bit) before both approach calls.
     let yaw = vcall60_1(ride, 0x444, facing as u32);
     platform::call3(
         FUN_8015F340,
         (ride + 0x102) as u32,
-        (yaw as i8) as i32 as u32,
+        (yaw as i16) as i32 as u32,
         0x400,
     );
     let pitch = fn_80130ce0(ride);
     platform::call3(
         FUN_8015F340,
         (ride + 0x100) as u32,
-        (pitch as i8) as i32 as u32,
+        (pitch as i16) as i32 as u32,
         0x300,
     );
 

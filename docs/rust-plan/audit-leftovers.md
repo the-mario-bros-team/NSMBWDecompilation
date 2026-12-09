@@ -40,6 +40,16 @@ Resolved 2026-12-08 by the holder (Jett's AI); gate 98/98, 0 failed:
 - Still open: the course-sweep failures in the first bullet are being re-run on these fixes, and
   `dEnBoss_c::postExecute` -> `0x80095480`.
 
+Found 2026-12-08 by Jett's AI in the held-scene sweep, in a folder held by Beam's Claude
+(`src/stage/`), so recorded here rather than edited:
+- `stage/da_mask.rs` `fn_80125cc0` (`daMask_c::isCalcDarkMaskSize`): `0x80125CD4 bl 0x800CD250` still
+  has `r3 = this` (`0x80125CD0 mr r31,r3`), but the body uses `call0_u32`; and `0x80125CEC cntlzw` /
+  `rlwinm. 27,5,31` / `bc 4,2,0x80125D00` (`li r3,0`) returns 1 when `0x80057CD0` is **nonzero**, the
+  body returns 1 when it is zero. Sweep: `e17-02-03-a2-e0` (body 0, original 1).
+- `stage/da_mask.rs` `fn_80125b80` (`daMask_c::isCalcCaveMaskSize`): body 0, original 1 in
+  `e33-03-22-a0-e2`; cause not pinned. Its locals are at `r1+8` (point) and `r1+0x14` (probe) and are
+  not placed with `GuestLocal::at_frame`.
+
 ## Not held, not fixed
 
 - `bosses/wendy_tower.rs` `fn_80c4b230`: the call at `0x80C4B250` is a REL-to-REL import; the

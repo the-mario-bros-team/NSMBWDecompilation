@@ -3307,23 +3307,32 @@ pub unsafe fn fn_800a16a0(this: usize) {
     }
     let seed_index = DActor::at(this as usize).facing() as usize;
     DBaseActor::at(this as usize).angle().set_y((read_u16(W223_ANGLE_SEEDS + seed_index * 2)) as i16);
-    if (DEn::at(this as usize).death_unk_428() as i32) >= 0 {
+    let score = DEn::at(this as usize).death_unk_428();
+    if (score as i32) >= 0 {
         let kind = DEn::at(this as usize).death_killer_slot();
+        // observed 0x800A1780/0x800A179C: `r5` keeps `+0x428` and `r6` the `extsb` of
+        // `+0x431` into both calls; `0x800E20A0` indexes with `r5` and keeps `r6`,
+        // `0x800E2340` (under `0x800E23C0`) tests `r5`.
+        let killer = (kind as i8) as i32 as u32;
         if kind < 4 {
-            w223_call2_f64_ptr2_F(
-                FN_800E20A0_F,
+            let f = crate::platform::guest_fn!(FN_800E20A0_F, fn(f64, f64, u32, u32, u32, u32));
+            f(
                 read_f32(W92_F_SAMPLE_X) as f64,
                 read_f32(W69_F_SAMPLE_Y) as f64,
                 read_u32(W69_G_NOTICE_OWNER),
                 this as u32,
+                score,
+                killer,
             );
         } else if kind == 0x32 {
-            w223_call2_f64_ptr2_F(
-                FN_800E23C0_F,
+            let f = crate::platform::guest_fn!(FN_800E23C0_F, fn(f64, f64, u32, u32, u32, u32));
+            f(
                 read_f32(W223_F_ZERO_B) as f64,
                 read_f32(W223_F_24) as f64,
                 read_u32(W69_G_NOTICE_OWNER),
                 this as u32,
+                score,
+                killer,
             );
         }
     }

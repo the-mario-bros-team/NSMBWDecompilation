@@ -1543,7 +1543,8 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
         // observed: `bl 0x8005F900` with `r3 = [player+0x128]`.
         let other = platform::call1(0x8005_F900, slot) as usize;
         if other != 0 {
-            let root = call0_u32(0x8014_7B60);
+            // observed 0x8006528C/0x8006538C: `r3` still holds `other` (`dAcPy_c::isDrawingCarryFukidashi`, `mr r31,r3`).
+            let root = platform::call1(0x8014_7B60, other as u32);
             let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
             platform::call2(0x8014_1F70, other as u32, rect.as_mut_ptr() as u32);
 
@@ -1574,7 +1575,8 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
         // observed: `bl 0x80065520` with `r3 = player`, `r4 = index`.
         let other = platform::call2(0x8006_5520, player as u32, index) as usize;
         if other != 0 {
-            let root = call0_u32(0x8014_7B60);
+            // observed 0x8006528C/0x8006538C: `r3` still holds `other` (`dAcPy_c::isDrawingCarryFukidashi`, `mr r31,r3`).
+            let root = platform::call1(0x8014_7B60, other as u32);
             let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
             platform::call2(0x8014_1F70, other as u32, rect.as_mut_ptr() as u32);
 

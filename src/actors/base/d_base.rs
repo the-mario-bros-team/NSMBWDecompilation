@@ -530,7 +530,8 @@ pub unsafe fn fn_8006c6b0(id: u32, owner: u32, arg_c: u32, flag: u32) -> u32 {
     if owner == 0 {
         return 0;
     }
-    crate::resource::registry::fn_80162a70(id, owner.wrapping_add(0x10), arg_c, flag)
+    // `b 0x80162B00` / `b 0x80162A70`: the factory's 0x10 frame sits right under the caller's.
+    platform::in_frame(0x8016_2A70, || crate::resource::registry::fn_80162a70(id, owner.wrapping_add(0x10), arg_c, flag))
 }
 
 /// Forwards to the bank factory with a zero second argument.
@@ -561,5 +562,5 @@ pub unsafe fn fn_8006c6b0(id: u32, owner: u32, arg_c: u32, flag: u32) -> u32 {
 /// high - a single `b`, and the register permutation is read directly from the
 /// five-word target body.
 pub unsafe fn fn_8006c6c0(id: u32, arg_b: u32, flag: u32) -> u32 {
-    crate::resource::registry::fn_80162a70(id, 0, arg_b, flag)
+    platform::in_frame(0x8016_2A70, || crate::resource::registry::fn_80162a70(id, 0, arg_b, flag))
 }

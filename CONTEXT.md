@@ -251,6 +251,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-08, Jett's AI (held-file sweep failures, second batch):** the
+  held-scene sweep (14 scenes, every body in) pointed at four more bodies,
+  fixed from the listings: `dBase_c::createBase`'s factory call
+  (`d_base.rs`, `0x8006C6B0` -> `b 0x80162B00` -> `b 0x80162A70`) now runs in
+  `platform::in_frame(0x8016_2A70, ..)`, so the factory's 0x10 frame is
+  under the caller and nested `construct` callers publish the original stack
+  addresses (this was the `0x8006CA80`/`0x8006CBA0` failure, diff
+  `0x8043FA10` vs `0x8043FA00` at `0x80429D98`); `carryFukidashiCheck`
+  (`0x800651C0`) passes `other` to `dAcPy_c::isDrawingCarryFukidashi`
+  (`0x80147B60`, `mr r31,r3`), which was a `call0` that jumped to 0;
+  `0x80130F40` narrows with `extsh` (16-bit) at `0x80131010`/`0x80131034`/
+  `0x80131050` and negates the step, not `+0x2070`; `dEn_c::initializeState_
+  DieFall` (`0x800A16A0`) passes `r5` = `+0x428` (the score index) and `r6` =
+  `extsb +0x431` to `0x800E20A0`/`0x800E23C0`. Re-sweep: the construct
+  failures are gone from e03, e27, e17 and pu-penguin, and `0x80047C40` from
+  e33. Left in Beam's `src/stage/da_mask.rs`, recorded in
+  `docs/rust-plan/audit-leftovers.md`: `isCalcDarkMaskSize` (inverted test,
+  missing `this`) and `isCalcCaveMaskSize`. Gate: 98/98, 15,039 bodies,
+  260,125 validated, 0 failed, 3,548 inconclusive.
+
 - **2026-12-08, Jett's AI (held-file audit leftovers fixed):** the items
   `docs/rust-plan/audit-leftovers.md` listed for the `src/player/` and
   `src/actors/base/` holder are fixed (evidence is in that file under
