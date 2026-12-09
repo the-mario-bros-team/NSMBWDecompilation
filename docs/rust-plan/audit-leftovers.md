@@ -49,6 +49,11 @@ Found 2026-12-08 by Jett's AI in the held-scene sweep, in a folder held by Beam'
 - `stage/da_mask.rs` `fn_80125b80` (`daMask_c::isCalcCaveMaskSize`): body 0, original 1 in
   `e33-03-22-a0-e2`; cause not pinned. Its locals are at `r1+8` (point) and `r1+0x14` (probe) and are
   not placed with `GuestLocal::at_frame`.
+- `engine/display.rs` lines 2439 and 2607 (`pause_menu_end` is `PauseManager_c::ProcMainPauseOffInit`,
+  `0x800D0E90`): `globals::fn_80101960()` returns `i32`, and `as usize` sign-extends any pointer
+  `>= 0x80000000` to 64 bits, so `write_word(display, 0x440, 1)` panics "guest address is wider than
+  32 bits" (sweep `pause-1-1`). Patch: `as u32 as usize` at both sites (the body otherwise matches the
+  listing at `0x800D0E90..0x800D0F1C`).
 
 ## Not held, not fixed
 
