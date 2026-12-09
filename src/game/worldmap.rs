@@ -6207,8 +6207,9 @@ pub unsafe fn fn_801432f0(object: usize, second: u32, layout: usize) {
     let partner = platform::call1(FUN_8012DBE0, object as u32) as usize;
     if partner != 0 {
         let vtable = platform::read_u32(partner + 0x60) as usize;
-        let get_char = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn() -> usize);
-        let face = platform::read_u8(get_char()) as u8;
+        // observed 0x8014335C: `r3` still holds `partner`, the virtual call's `this`.
+        let get_char = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(u32) -> usize);
+        let face = platform::read_u8(get_char(partner as u32)) as u8;
         platform::write_u8(object + 0x285, face);
         if platform::call2(FUN_80056CF0, object as u32, 10) == 0
             || platform::call2(FUN_80056CF0, object as u32, 0x48) != 0
@@ -9132,13 +9133,16 @@ pub(crate) unsafe fn w101_release_record_plain(record: usize) {
 /// # Confidence
 /// high - the size, the allocation and the conditional constructor call are
 /// literal.
-pub unsafe fn fn_80144280() {
+pub unsafe fn fn_80144280() -> u32 {
     let object = platform::call1(FUN_801628C0, 0x2D08);
     if object != 0 {
         // observed: the allocation result is still in `r3`, which is the
         // constructor's implicit `this`.
         fn_801442b0(object as usize);
     }
+    // observed 0x80144680: the constructor returns `this` in `r3`, so the
+    // classInit returns the new actor (or the null allocation).
+    object
 }
 
 /// Returns the per-map data block at `0x80354B2C`.
@@ -12575,8 +12579,16 @@ pub(crate) const E230_TBL_80354E80: usize = 0x8035_4E80;
 pub unsafe fn fn_80144d60(this: usize) -> u32 {
     let item = platform::read_u32(this + 0x1090);
 
-    // observed: `addi r3,r3,0x2A60` before the release; `r4`/`r5` are dead.
-    platform::call1(E230_FN_800D6DF0, (this + 0x2A60) as u32);
+    // observed 0x80144D68..88: r4 = `+0x38D` byte, r5 = low byte of `+0x1090`,
+    // r6 = 0; 0x800D6DF0 tails into 0x800D5580, which stores r4 at `+0x150`,
+    // r6 at `+0x180` and passes r5 to its `+0x30` virtual call.
+    platform::call4(
+        E230_FN_800D6DF0,
+        (this + 0x2A60) as u32,
+        platform::read_u8(this + 0x38D) as u32,
+        item & 0xFF,
+        0,
+    );
 
     platform::write_u32(this + 0x14E0, item);
     platform::write_u32(this + 0x14DC, item);
@@ -14284,8 +14296,8 @@ pub unsafe fn wm_player_enter(this: usize) -> u32 {
         return 2;
     }
 
-    // observed: the list clear receives the low nibble of the actor word in
-    // `r4`, but `0x800D6DF0` only reads its first argument.
+    // observed: `0x800D6DF0` gets the low nibble of the actor word in `r4` and
+    // `r5` = `r6` = 0 (its tail `0x800D5580` reads all three).
     let lanes = platform::read_u32(this + 0x04) & 0xF;
     write_f32(this + 0x320, read_f32(R2_5664_TWENTY));
     write_f32(this + 0x324, read_f32(A232_SDA2_565C_31));

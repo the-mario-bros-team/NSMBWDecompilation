@@ -32205,7 +32205,7 @@ pub(crate) unsafe fn c243_class_index(other: usize, offset: usize) -> u32 {
 /// `0x800967A0`; its argument mapping was corrected to the raw register image.
 pub(crate) unsafe fn c243_shared_tail(other: usize, value: f32) {
     // canonical: crate::game::stage::fn_800967a0 owns 0x800967A0.
-    crate::game::stage::fn_800967a0(other, value);
+    crate::game::stage::fn_800967a0(0, other, value);
 }
 
 // ---------------------------------------------------------------------------

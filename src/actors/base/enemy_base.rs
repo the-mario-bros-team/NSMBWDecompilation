@@ -660,7 +660,9 @@ pub unsafe fn fn_80096330(this: usize, other: usize) -> bool {
 ///
 /// # Confidence
 /// high - every register move, both offsets and the flag store are literal.
-pub unsafe fn fn_800967a0(other: usize, value: f32) {
+/// `_this` is the incoming `r3`, overwritten at once (`mr r3,r4`); it is a
+/// parameter so the adapter takes `other` from `r4`.
+pub unsafe fn fn_800967a0(_this: usize, other: usize, value: f32) {
     let vtable = read_u32(other + 0x60) as usize;
     let slot = read_u32(vtable + 0x3FC) as usize;
     let call = crate::platform::guest_fn!(slot, fn(u32, u32, u32, u32, f32, f32) -> u32);

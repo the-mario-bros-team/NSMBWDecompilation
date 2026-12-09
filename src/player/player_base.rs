@@ -6656,6 +6656,7 @@ pub unsafe fn fn_80052500(
         let mut height = 0.0f32;
         let hit = w18_height_query(
             probe[0],
+            probe[1],
             platform::read_u8(player + 0x38F) as u32,
             &mut height,
         );

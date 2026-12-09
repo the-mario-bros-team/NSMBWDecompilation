@@ -251,6 +251,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-08, Jett's AI (held-file audit leftovers fixed):** the items
+  `docs/rust-plan/audit-leftovers.md` listed for the `src/player/` and
+  `src/actors/base/` holder are fixed (evidence is in that file under
+  "Resolved 2026-12-08"): five callers of `dBaseActor_c::construct` now put
+  their stack locals at the original `r1` offsets (`0x8006CA70` saves those
+  addresses), the missing `r3`/`r4`/`f2`/`r4..r6` arguments are passed,
+  `dAcPy_c` classInit returns the actor, the `0x801432F0` getter gets its
+  `this`, and the three 2026-12-03 player findings are applied. Edits outside
+  my folders, kept to signature follow-through: `src/game/enemies.rs` and
+  `src/ui/hud.rs` (callers of `fn_800967a0`), `src/game/player.rs`
+  (`w18_height_query`), `src/game/worldmap.rs` (`dAcPy_c` bodies). Adapters
+  for `0x800967A0`, `0x800BCB80`, `0x800CA060`, `0x80144280` were edited by
+  hand in the generator's format (the addrs file the generator header names
+  is only on TRI-BEAST); regenerating there should reproduce them. Gate:
+  98/98, 13,216,297,630 instructions, 15,039 bodies, 260,125 validated,
+  0 failed, 3,548 inconclusive. Next: re-sweep the held-file course failures
+  on these fixes, then switch the 5,495 adapter-ready main bodies into the
+  gate by range.
+
 - **2026-12-02, Jett's AI (the moved REL functions typed onto their class
   layouts):** the classes with a layout got their newly placed functions
   typed: 3,957 accesses in 85 class files, and 740 new `unk_*` fields

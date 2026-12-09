@@ -445,13 +445,15 @@ pub unsafe fn fn_80123d70(object: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the calls and stores are literal; the meaning of the `1`/`2` flag
-/// and of the `8` argument is inferred. The export also initialises an unused
-/// stack word to `6500.0f`, which has no observable effect and is not kept.
+/// and of the `8` argument is inferred. The source vector's `z` is `6500.0f`.
 pub unsafe fn fn_80123e60(height: f64, object: usize) {
     let height_f = height as f32;
-    let mut source = crate::platform::GuestLocal::new( [0u32; 2]);
+    // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
+    // 0x800929F0 reads all three.
+    let mut source = crate::platform::GuestLocal::new( [0u32; 3]);
     source[0] = platform::read_u32(object + 0xAC);
     source[1] = height_f.to_bits();
+    source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::call2(
         FUN_8006A4B0,
@@ -515,9 +517,12 @@ pub unsafe fn fn_80123e60(height: f64, object: usize) {
 /// inferred.
 pub unsafe fn fn_80123f30(height: f64, object: usize) {
     let height_f = height as f32;
-    let mut source = crate::platform::GuestLocal::new( [0u32; 2]);
+    // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
+    // 0x800929F0 reads all three.
+    let mut source = crate::platform::GuestLocal::new( [0u32; 3]);
     source[0] = platform::read_u32(object + 0xAC);
     source[1] = height_f.to_bits();
+    source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::call2(
         FUN_8006A4B0,
@@ -576,9 +581,12 @@ pub unsafe fn fn_80123f30(height: f64, object: usize) {
 /// inferred.
 pub unsafe fn fn_80123ff0(height: f64, object: usize) {
     let height_f = height as f32;
-    let mut source = crate::platform::GuestLocal::new( [0u32; 2]);
+    // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
+    // 0x800929F0 reads all three.
+    let mut source = crate::platform::GuestLocal::new( [0u32; 3]);
     source[0] = platform::read_u32(object + 0xAC);
     source[1] = height_f.to_bits();
+    source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::call2(
         FUN_8006A4B0,

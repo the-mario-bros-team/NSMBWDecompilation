@@ -152,7 +152,8 @@ pub unsafe fn fn_807a3f90(actor: usize) {
 /// high - the restored `this` argument and both callees are explicit.
 pub unsafe fn fn_807a4000(actor: usize) {
     fn_807a3f90(actor);
-    let position = crate::platform::GuestLocal::new( [
+    // observed 0x807A402C `addi r3,r1,8`: the original's `r1+8` slot.
+    let position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_f32(actor + 0xAC),
         platform::read_f32(actor + 0xB0),
         platform::read_f32(actor + 0xB4),
@@ -259,7 +260,9 @@ pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
 /// # Confidence
 /// high - the category, mask and call shape are literal.
 pub unsafe fn fn_807a4190(actor: usize) {
-    let position = crate::platform::GuestLocal::new( [
+    // observed 0x807A41A4 `addi r5,r1,8`: the original's `r1+8` slot;
+    // 0x8006CA70 keeps its address in 0x80429D98.
+    let position = crate::platform::GuestLocal::at_frame(8, [
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),

@@ -86,8 +86,10 @@ pub unsafe fn fn_800bd1e0(this: usize) -> usize {
 /// # Confidence
 /// medium - every store is literal, but the base constructor is printed with no
 /// explicit argument and is recovered from `r3`.
-pub unsafe fn fn_800bcb80(this: usize) -> usize {
-    platform::call0(W88_BASE_CTOR);
+/// `player` is the incoming `r4`, live into the base constructor `0x800D2DD0`
+/// (its `0x800D5330` keeps it: `mr r30,r4`).
+pub unsafe fn fn_800bcb80(this: usize, player: u32) -> usize {
+    platform::call2(W88_BASE_CTOR, this as u32, player);
     write_u32(this + 0x828, 0);
     write_u32(this, W88_VT_80315EE8 as u32);
     write_u32(this + 0x824, W88_VT_803295D8 as u32);

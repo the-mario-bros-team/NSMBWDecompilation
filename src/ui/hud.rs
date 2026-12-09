@@ -15144,7 +15144,7 @@ pub unsafe fn fn_8002a150(this: usize) {
 /// `r4` receiver is the documented shape of the ledgered callee.
 pub unsafe fn fn_8002daa0(_this: usize, other: usize) {
     let value = read_f32(D262_F32_0P2815_7C4C) + read_f32(D262_G_SDA_5370);
-    crate::game::stage::fn_800967a0(other, value);
+    crate::game::stage::fn_800967a0(_this, other, value);
 }
 
 /// Reports a constant `1`.
@@ -30318,7 +30318,7 @@ pub unsafe fn fn_8002f5f0(this: usize) {
 /// entry `or r3,r4,r4` is the documented `r4` receiver, the same calling shape
 /// as `fn_8002daa0`.
 pub unsafe fn fn_80030000(_this: usize, other: usize) {
-    crate::game::stage::fn_800967a0(other, read_f32(F32_SDA2_7BE0_A269));
+    crate::game::stage::fn_800967a0(_this, other, read_f32(F32_SDA2_7BE0_A269));
 }
 
 // ===========================================================================

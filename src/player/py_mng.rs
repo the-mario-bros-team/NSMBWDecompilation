@@ -1395,7 +1395,8 @@ pub unsafe fn fn_8005ef50() {
         fn_8005f920();
 
         if platform::read_u8(W22_MODE_8042A21F) == 0 {
-            let mut base = crate::platform::GuestLocal::new( [0f32; 3]);
+            // observed 0x8005F09C: the original's `r1+0x38`.
+            let mut base = crate::platform::GuestLocal::at_frame(0x38, [0f32; 3]);
             fn_8005ed90(base.as_mut_ptr() as usize, index as u32, selector as u32);
             let record = fn_8005ee70(index as usize);
             let mut facing =
@@ -1483,14 +1484,16 @@ pub unsafe fn fn_8005ef50() {
                 i += 1;
             }
         } else {
-            let mut base = crate::platform::GuestLocal::new( [0f32; 3]);
+            // observed 0x8005F010: the original's `r1+0x50`.
+            let mut base = crate::platform::GuestLocal::at_frame(0x50, [0f32; 3]);
             fn_8005ed90(base.as_mut_ptr() as usize, index as u32, selector as u32);
             base[0] = W109_GRID_X_8042BA78;
             let mut i = 0usize;
             while i < 4 {
                 let x_offset = read_f32(W109_GRID_X_802EF2D8 + i * 4);
                 let y_offset = read_f32(W109_GRID_Y_802EF2E8 + i * 4);
-                let point = crate::platform::GuestLocal::new( [base[0] + x_offset, base[1] + y_offset, base[2]]);
+                // observed 0x8005F058: the original's `r1+0x44`.
+                let point = crate::platform::GuestLocal::at_frame(0x44, [base[0] + x_offset, base[1] + y_offset, base[2]]);
                 // observed: the fourth argument is `x_offset >= 0`, produced by
                 // `fcmp` + `cntlzw` in the export.
                 let flag = (x_offset >= 0.0) as u32;
@@ -1500,7 +1503,8 @@ pub unsafe fn fn_8005ef50() {
         }
     } else {
         fn_8005d280(manager);
-        let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+        // observed 0x8005EFA0: the original's `r1+0x5C`.
+        let mut point = crate::platform::GuestLocal::at_frame(0x5C, [0f32; 3]);
         fn_8005ed90(point.as_mut_ptr() as usize, index as u32, selector as u32);
         let gate = crate::game::stage::fn_800b30c0();
         let mut i = 0u32;

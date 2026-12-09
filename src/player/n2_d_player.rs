@@ -1329,8 +1329,9 @@ pub unsafe fn fn_80758880(this: usize) {
     );
 
     // observed: `psq_l ...,1,3` dequantises the u16 angle (GQR3 = 0x00050005,
-    // unsigned 16-bit samples) before the `1/256` scale.
-    let radians = angle as u16 as f32 * platform::read_f32(crate::platform::rel(0x807C_EAC8));
+    // unsigned 16-bit samples) before the `1/256` scale. observed 0x80758994:
+    // the sample is `r28`, the clamped aim, not the swept angle.
+    let radians = aim as u16 as f32 *platform::read_f32(crate::platform::rel(0x807C_EAC8));
     // inferred: 0x80237BD0 / 0x80237C40 are the paired sine/cosine helpers.
     let first = f32_of_f32(0x8023_7BD0, radians);
     let second = f32_of_f32(0x8023_7C40, radians);

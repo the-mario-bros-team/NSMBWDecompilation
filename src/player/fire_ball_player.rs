@@ -571,7 +571,8 @@ pub unsafe fn fn_8011aa50(object: usize, event: usize) {
 /// `main.elf` bytes and their semantic role is unknown.
 pub unsafe fn fn_8011ae90(object: usize, param_2: u32, param_3: u32) {
     let selector = platform::read_u8(object + 0x348);
-    let value = unsigned_to_double(platform::read_u8(W94_TBL_8042C1A0 + selector as usize) as u32)
+    // observed 0x8011AEC8: `extsb` before the `xoris` idiom, so the table byte is signed.
+    let value = unsigned_to_double(platform::read_u8(W94_TBL_8042C1A0 + selector as usize) as i8 as i32 as u32)
         - read_f64(W94_R2_5B70_BIAS);
     let stride = if selector as u32 == param_3 { 4 } else { 0 } + (param_2 & 0xFF) as usize * 8;
     let word = platform::read_u32(W94_TBL_802F4C58 + stride);

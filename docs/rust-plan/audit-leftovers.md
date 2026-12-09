@@ -24,6 +24,22 @@ otherwise.
 - `0x801432F0` (`dAcPy_c` range, worldmap.rs): its `0x6C` getter is a virtual call with no `this`.
 - `dEnBoss_c::postExecute` -> `0x80095480` may need `platform::in_frame`.
 
+Resolved 2026-12-08 by the holder (Jett's AI); gate 98/98, 0 failed:
+- Stack slots: all five callers now place the local with `GuestLocal::at_frame` at the original's
+  `r1+offset` (`0x80066630` r1+8, `0x8013BB90` r1+0x2C, `0x807A4000`/`0x807A4190` r1+8, `0x8005EF50`
+  r1+0x38 main / r1+0x50 and r1+0x44 grid / r1+0x5C fallback).
+- Argument registers: `0x800967A0` takes the incoming `r3` (overwritten at once, `mr r3,r4`), `r4`
+  and `f1`; `0x800BCB80`/`0x800CA060` pass `r4` to `0x800D2DD0` (`0x800D5330 mr r30,r4`); `0x80144D60`
+  passes `r4`..`r6` to `0x800D6DF0` (`0x800D5580` stores r4 at `+0x150`, r6 at `+0x180`, r5 to the
+  `+0x30` virtual); `w18_height_query` passes `f2` = probe y (`fmr f29,f2`). `0x8005B5D0` needs no
+  change: `0x80051EF0` does `li r4,114` before any read of `r4`.
+- `0x80144280` returns the new actor (`0x80144680` returns `this`); adapter is `Kind::Word`.
+- `0x801432F0`: the `+0x6C` getter is called with the partner as `this`.
+- The 2026-12-03 `src/player/` findings below (`fn_8011ae90`, the three ice-ball bodies,
+  `fn_80758880`) are applied. `fn_8079b160` now lives in `src/world_map/player.rs` (not held by Jett).
+- Still open: the course-sweep failures in the first bullet are being re-run on these fixes, and
+  `dEnBoss_c::postExecute` -> `0x80095480`.
+
 ## Not held, not fixed
 
 - `bosses/wendy_tower.rs` `fn_80c4b230`: the call at `0x80C4B250` is a REL-to-REL import; the

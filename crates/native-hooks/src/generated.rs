@@ -164973,7 +164973,7 @@ unsafe fn n_800967a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::actors::base::enemy_base::fn_800967a0(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::actors::base::enemy_base::fn_800967a0(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -170710,7 +170710,7 @@ unsafe fn n_800bcb80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::player::toad_model::fn_800bcb80(gprs[3] as usize) as u32
+        nsmbw::player::toad_model::fn_800bcb80(gprs[3] as usize, gprs[4]) as u32
     })
 }
 
@@ -172830,7 +172830,7 @@ unsafe fn n_800ca060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::player::mario_model::fn_800ca060(gprs[3] as usize) as u32
+        nsmbw::player::mario_model::fn_800ca060(gprs[3] as usize, gprs[4]) as u32
     })
 }
 
@@ -185724,8 +185724,7 @@ unsafe fn n_80144280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80144280();
-        0
+        nsmbw::game::worldmap::fn_80144280() as u32
     })
 }
 
@@ -262678,7 +262677,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8014_3880, n_80143880, Kind::Word),
     (0x8014_4030, n_80144030, Kind::Void),
     (0x8014_4110, n_80144110, Kind::Word),
-    (0x8014_4280, n_80144280, Kind::Void),
+    (0x8014_4280, n_80144280, Kind::Word),
     (0x8014_42B0, n_801442b0, Kind::Void),
     (0x8014_46E0, n_801446e0, Kind::Word),
     (0x8014_4B20, n_80144b20, Kind::Void),

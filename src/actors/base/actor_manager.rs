@@ -377,7 +377,9 @@ pub unsafe fn fn_800665d0(source: usize, mode: u32) -> f32 {
 /// the "transform" reading rests on `crate::game::bases`'s call site.
 pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kind: u32) {
     let _ = owner;
-    let mut block = crate::platform::GuestLocal::new( [
+    // observed 0x800666B8 `addi r5,r1,8`: the block is the original's `r1+8`;
+    // 0x8006CA70 keeps its address in 0x80429D98.
+    let mut block = crate::platform::GuestLocal::at_frame(8, [
         read_f32(pos),
         read_f32(pos + 0x04),
         read_f32(pos + 0x08),

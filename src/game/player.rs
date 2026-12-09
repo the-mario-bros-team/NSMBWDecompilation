@@ -2102,9 +2102,10 @@ pub(crate) unsafe fn w18_ground_probe(
 
 /// Calls `0x80075270`, the single-axis height query with signature
 /// `(f32 x, u32 terrain, f32 *height) -> u32`.
-pub(crate) unsafe fn w18_height_query(x: f32, terrain: u32, height: *mut f32) -> u32 {
-    let function = crate::platform::guest_fn!(0x8007_5270usize, fn(f32, u32, u32) -> u32);
-    function(x, terrain, height as u32)
+// observed 0x800525C4/0x80075298: `f2` is the probe y, read by the callee.
+pub(crate) unsafe fn w18_height_query(x: f32, y: f32, terrain: u32, height: *mut f32) -> u32 {
+    let function = crate::platform::guest_fn!(0x8007_5270usize, fn(f32, f32, u32, u32) -> u32);
+    function(x, y, terrain, height as u32)
 }
 
 /// Calls `0x80071A60`, the animation-result query with signature

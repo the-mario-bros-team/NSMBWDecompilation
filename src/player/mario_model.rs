@@ -92,8 +92,10 @@ pub unsafe fn fn_800caa10(this: usize, state: i32) {
 /// # Confidence
 /// high - the vtable, the array-builder arguments and every word store are
 /// literal; only the two pivot tables' roles are unknown.
-pub unsafe fn fn_800ca060(this: usize) -> usize {
-    platform::call0(0x800D_2DD0);
+/// `player` is the incoming `r4`, live into the base constructor `0x800D2DD0`
+/// (its `0x800D5330` keeps it: `mr r30,r4`).
+pub unsafe fn fn_800ca060(this: usize, player: u32) -> usize {
+    platform::call2(0x800D_2DD0, this as u32, player);
     write_u32(this, 0x8031_75E0);
     write_u32(this + 0x824, 0);
     platform::call5(

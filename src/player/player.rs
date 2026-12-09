@@ -19830,7 +19830,9 @@ pub unsafe fn fn_8013bb90(object: usize, variant: u32) {
             + (read_f32(WM_FACING_SCALE_TABLE + slot * 4) * distance as f32) as f64,
     ) as f32;
     // inferred: the effect record is (wrapped x, first.y, object z).
-    let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+    // observed 0x8013BCD8/0x8013BD58 `addi r5,r1,44`: the record is the
+    // original's `r1+0x2C`; 0x8006CA70 keeps its address in 0x80429D98.
+    let mut point = crate::platform::GuestLocal::at_frame(0x2C, [0f32; 3]);
     point[0] = wrapped;
     point[1] = first[1];
     point[2] = crate::game::layouts::DBaseActor::at(object as usize).pos().z();
