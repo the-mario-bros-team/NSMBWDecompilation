@@ -1,0 +1,441 @@
+address	reason	name	file
+0x80004050	system	__start	src/boot/entry.rs
+0x800041C0	waiting	__init_registers	src/boot/entry.rs
+0x80004250	system	__init_data	src/boot/init_tables.rs
+0x80004300	system	__init_hardware	src/boot/entry.rs
+0x80004330	system	__flush_cache	src/boot/cache.rs
+0x80068DE0	mismatch	hash_3DDD5EC1_77AA6DB8	src/game/player.rs
+0x800C9F90	waiting	main	src/engine/startup.rs
+0x8015F4F0	host-crash	sLib::chaseAngle( short*, short, short )	src/framework/s_lib.rs
+0x8015F7B0	system	OSVReport	src/engine/display.rs
+0x8015FE50	system	DynamicModuleControlBase::__dt( void )	src/engine/display.rs
+0x8015FEF0	system	DynamicModuleControlBase::__ct( void )	src/engine/display.rs
+0x8015FF40	system	DynamicModuleControlBase::link( void )	src/engine/display.rs
+0x80160020	system	DynamicModuleControlBase::load_async( void )	src/resource/registry.rs
+0x80160080	system	DynamicModuleControl::__ct( const char*, EGG::ExpHeap* )	src/resource/registry.rs
+0x80160110	system	DynamicModuleControl::__dt( void )	src/resource/registry.rs
+0x80160190	system	DynamicModuleControl::initialize( EGG::ExpHeap* )	src/resource/registry.rs
+0x80160240	system	DynamicModuleControl::checkHeapStatus( void )	src/resource/registry.rs
+0x80160800	system	DynamicModuleControl::do_unlink( void )	src/resource/registry.rs
+0x8019F1A0	mismatch	AIGetDMABytesLeft	src/audio/ax.rs
+0x8019F370	system	__AIDHandler	src/audio/ax.rs
+0x8019F420	system	__AICallbackStackSwitch	src/audio/ax.rs
+0x8019F490	system	__AI_SRC_INIT	src/audio/ax.rs
+0x801A00C0	system	__AXGetStackHead	src/audio/ax.rs
+0x801A00E0	system	__AXServiceCallbackStack	src/audio/ax.rs
+0x801A0190	system	__AXAllocInit	src/audio/ax.rs
+0x801A0240	system	__AXPushFreeStack	src/audio/ax.rs
+0x801A0260	system	__AXPushCallbackStack	src/audio/ax.rs
+0x801A0270	system	__AXRemoveFromStack	src/audio/ax.rs
+0x801A05B0	system	__AXAuxInit	src/audio/ax.rs
+0x801A06D0	system	__AXGetAuxAInput	src/audio/ax.rs
+0x801A0710	system	__AXGetAuxAOutput	src/audio/ax.rs
+0x801A0730	system	__AXGetAuxAInputDpl2	src/audio/ax.rs
+0x801A0750	system	__AXGetAuxAOutputDpl2R	src/audio/ax.rs
+0x801A0770	system	__AXGetAuxAOutputDpl2Ls	src/audio/ax.rs
+0x801A0790	system	__AXGetAuxAOutputDpl2Rs	src/audio/ax.rs
+0x801A07B0	system	__AXGetAuxBInput	src/audio/ax.rs
+0x801A07F0	system	__AXGetAuxBOutput	src/audio/ax.rs
+0x801A0810	system	__AXGetAuxBInputDpl2	src/audio/ax.rs
+0x801A0830	system	__AXGetAuxBOutputDpl2R	src/audio/ax.rs
+0x801A0850	system	__AXGetAuxBOutputDpl2Ls	src/audio/ax.rs
+0x801A0870	system	__AXGetAuxBOutputDpl2Rs	src/audio/ax.rs
+0x801A0890	system	__AXGetAuxCInput	src/audio/ax.rs
+0x801A08D0	system	__AXGetAuxCOutput	src/audio/ax.rs
+0x801A08F0	system	__AXProcessAux	src/audio/ax.rs
+0x801A0E50	system	__AXGetCommandListCycles	src/audio/ax.rs
+0x801A0E60	system	__AXGetCommandListAddress	src/audio/ax.rs
+0x801A0E90	system	__AXNextFrame	src/audio/ax.rs
+0x801A1850	system	__AXClInit	src/audio/ax.rs
+0x801A1940	system	__AXOutNewFrame	src/audio/ax.rs
+0x801A1BA0	system	__AXOutAiCallback	src/audio/ax.rs
+0x801A1C60	system	__AXDSPResumeCallback	src/audio/ax.rs
+0x801A1CE0	system	__AXOutInitDSP	src/audio/ax.rs
+0x801A1DD0	system	__AXOutInit	src/audio/ax.rs
+0x801A2180	system	__AXGetStudio	src/audio/ax.rs
+0x801A2190	system	__AXDepopFadeMain	src/audio/ax.rs
+0x801A2200	system	__AXDepopFadeRmt	src/audio/ax.rs
+0x801A2270	system	__AXPrintStudio	src/audio/ax.rs
+0x801A23F0	system	__AXSPBInit	src/audio/ax.rs
+0x801A2450	system	__AXDepopVoice	src/audio/ax.rs
+0x801A25B0	system	__AXGetNumVoices	src/audio/ax.rs
+0x801A25C0	system	__AXServiceVPB	src/audio/ax.rs
+0x801A2B10	system	__AXSyncPBs	src/audio/ax.rs
+0x801A2E20	system	__AXGetPBs	src/audio/ax.rs
+0x801A2E30	system	__AXSetPBDefault	src/audio/ax.rs
+0x801A2E70	system	__AXVPBInit	src/audio/ax.rs
+0x801A3370	system	__AXGetCurrentProfile	src/audio/ax.rs
+0x801A9AA0	system	__AXFXGetLfoSinTable	src/audio/ax.rs
+0x801A9AB0	system	__AXFXGetSrcCoef	src/audio/ax.rs
+0x801A9B20	system	PPCMfmsr	src/runtime/os.rs
+0x801A9B30	system	PPCMtmsr	src/runtime/os.rs
+0x801A9B40	system	PPCMfhid0	src/runtime/os.rs
+0x801A9B50	system	PPCMthid0	src/runtime/os.rs
+0x801A9B60	system	PPCMfl2cr	src/runtime/os.rs
+0x801A9B70	system	PPCMtl2cr	src/runtime/os.rs
+0x801A9B80	system	PPCMtdec	src/audio/ax.rs
+0x801A9B90	system	PPCSync	src/runtime/os.rs
+0x801A9BC0	system	PPCMtmmcr0	src/audio/ax.rs
+0x801A9BD0	system	PPCMtmmcr1	src/audio/ax.rs
+0x801A9BE0	system	PPCMtpmc1	src/audio/ax.rs
+0x801A9BF0	system	PPCMtpmc2	src/audio/ax.rs
+0x801A9C00	system	PPCMtpmc3	src/audio/ax.rs
+0x801A9C10	system	PPCMtpmc4	src/audio/ax.rs
+0x801A9C20	system	PPCMffpscr	src/audio/ax.rs
+0x801A9C40	system	PPCMtfpscr	src/audio/ax.rs
+0x801A9C70	system	PPCMfhid2	src/runtime/os.rs
+0x801A9C80	system	PPCMthid2	src/runtime/os.rs
+0x801A9C90	system	PPCMfwpar	src/audio/ax.rs
+0x801A9CA0	system	PPCMtwpar	src/audio/ax.rs
+0x801A9CB0	system	PPCDisableSpeculation	src/runtime/os.rs
+0x801A9CE0	system	PPCSetFpNonIEEEMode	src/audio/ax.rs
+0x801A9CF0	system	PPCMthid4	src/runtime/os.rs
+0x801A9D40	system	__OSFPRInit	src/runtime/init.rs
+0x801A9E70	system	__OSGetIOSRev	src/audio/ax.rs
+0x801AB020	system	__OSSetExceptionHandler	src/audio/ax.rs
+0x801AB040	system	__OSGetExceptionHandler	src/audio/ax.rs
+0x801AB150	system	__OSPSInit	src/runtime/init.rs
+0x801AB1B0	system	__OSGetDIConfig	src/audio/ax.rs
+0x801AB280	system	__OSInitAlarm	src/audio/ax.rs
+0x801AB2E0	system	OSCreateAlarm	src/audio/ax.rs
+0x801AB5B0	system	OSSetPeriodicAlarm	src/audio/ax.rs
+0x801AB640	system	OSCancelAlarm	src/runtime/os.rs
+0x801ABA70	system	OSSetAlarmUserData	src/audio/ax.rs
+0x801ABA80	system	OSGetAlarmUserData	src/audio/ax.rs
+0x801ABA90	system	__OSCancelInternalAlarms	src/audio/ax.rs
+0x801ABF60	system	__AIClockInit	src/audio/ax.rs
+0x801AC180	system	__OSInitAudioSystem	src/audio/ax.rs
+0x801AC350	system	__OSStopAudioSystem	src/audio/ax.rs
+0x801AC420	system	DCEnable	src/runtime/os.rs
+0x801AC440	waiting	DCInvalidateRange	src/runtime/os.rs
+0x801AC470	system	DCFlushRange	src/runtime/os.rs
+0x801AC4A0	system	DCStoreRange	src/runtime/os.rs
+0x801AC4D0	system	DCFlushRangeNoSync	src/runtime/os.rs
+0x801AC500	system	DCStoreRangeNoSync	src/runtime/os.rs
+0x801AC530	system	DCZeroRange	src/runtime/os.rs
+0x801AC560	system	ICInvalidateRange	src/runtime/os.rs
+0x801AC5A0	system	ICFlashInvalidate	src/runtime/os.rs
+0x801AC5B0	system	ICEnable	src/runtime/os.rs
+0x801AC6A0	system	LCEnable	src/runtime/os.rs
+0x801AC710	system	LCLoadBlocks	src/audio/ax.rs
+0x801AC740	system	LCStoreBlocks	src/audio/ax.rs
+0x801AC770	system	LCStoreData	src/audio/ax.rs
+0x801AC810	system	LCQueueLength	src/audio/ax.rs
+0x801AC820	system	LCQueueWait	src/audio/ax.rs
+0x801AC990	system	__OSCacheInit	src/runtime/init.rs
+0x801ACAD0	system	__OSLoadFPUContext	src/audio/ax.rs
+0x801ACC00	system	__OSSaveFPUContext	src/audio/ax.rs
+0x801ACD30	system	OSSaveFPUContext	src/audio/ax.rs
+0x801ACD40	system	OSSetCurrentContext	src/runtime/os.rs
+0x801ACDA0	system	OSGetCurrentContext	src/audio/ax.rs
+0x801ACDB0	system	OSSaveContext	src/audio/ax.rs
+0x801ACF50	panic	OSSwitchFiberEx	src/audio/ax.rs
+0x801ACF80	system	OSClearContext	src/runtime/os.rs
+0x801ACFB0	system	OSInitContext	src/runtime/os.rs
+0x801AD070	system	OSDumpContext	src/audio/ax.rs
+0x801AD360	system	__OSContextInit	src/runtime/os.rs
+0x801AD3B0	system	OSFillFPUContext	src/audio/ax.rs
+0x801AE0A0	system	__OSGetExecParams	src/runtime/init.rs
+0x801AE0E0	system	__OSLaunchNextFirmware	src/audio/ax.rs
+0x801AE770	system	__OSLaunchMenu	src/audio/ax.rs
+0x801AE840	system	__OSBootDolSimple	src/audio/ax.rs
+0x801AEFA0	system	__OSBootDol	src/audio/ax.rs
+0x801B1140	system	OSDisableInterrupts	src/runtime/os.rs
+0x801B1160	system	OSEnableInterrupts	src/runtime/os.rs
+0x801B1180	system	OSRestoreInterrupts	src/runtime/os.rs
+0x801B11B0	system	__OSSetInterruptHandler	src/runtime/os.rs
+0x801B11D0	system	__OSGetInterruptHandler	src/runtime/os.rs
+0x801B11E0	system	__OSInterruptInit	src/runtime/os.rs
+0x801B1510	system	__OSMaskInterrupts	src/runtime/os.rs
+0x801B1590	system	__OSUnmaskInterrupts	src/runtime/os.rs
+0x801B1610	waiting	__OSDispatchInterrupt	src/runtime/os.rs
+0x801B2370	system	__OSModuleInit	src/runtime/link.rs
+0x801B2390	system	OSInitMessageQueue	src/runtime/os.rs
+0x801B23F0	system	OSSendMessage	src/runtime/os.rs
+0x801B24C0	system	OSReceiveMessage	src/runtime/os.rs
+0x801B2D00	system	__OSRestoreCodeExecOnMEM1	src/runtime/os.rs
+0x801B2D50	system	__OSInitMemoryProtection	src/runtime/os.rs
+0x801B2E20	system	OSInitMutex	src/runtime/os.rs
+0x801B2E60	system	OSLockMutex	src/runtime/os.rs
+0x801B2F40	system	OSUnlockMutex	src/runtime/os.rs
+0x801B3010	system	__OSUnlockAllMutex	src/runtime/os.rs
+0x801B3080	system	OSTryLockMutex	src/runtime/os.rs
+0x801B3140	system	OSInitCond	src/runtime/os.rs
+0x801B3150	system	OSWaitCond	src/runtime/os.rs
+0x801B3230	system	OSSignalCond	src/runtime/os.rs
+0x801B3240	system	__OSReboot	src/runtime/os.rs
+0x801B32D0	system	OSRegisterShutdownFunction	src/runtime/os.rs
+0x801B3360	system	__OSCallShutdownFunctions	src/runtime/os.rs
+0x801B3410	system	__OSShutdownDevices	src/runtime/os.rs
+0x801B3670	system	OSShutdownSystem	src/runtime/os.rs
+0x801B3790	system	OSRestart	src/runtime/os.rs
+0x801B3870	system	__OSReturnToMenu	src/runtime/os.rs
+0x801B3B80	system	__OSReturnToMenuForError	src/runtime/os.rs
+0x801B3C30	system	__OSHotResetForError	src/runtime/os.rs
+0x801B3C90	system	OSGetResetCode	src/runtime/os.rs
+0x801B3CC0	system	OSResetSystem	src/runtime/os.rs
+0x801B3E20	system	__OSInitSram	src/runtime/os.rs
+0x801B4300	system	__OSSyncSram	src/runtime/os.rs
+0x801B4310	system	__OSReadROM	src/runtime/os.rs
+0x801B4560	system	__OSGetRTCFlags	src/runtime/os.rs
+0x801B4680	system	__OSClearRTCFlags	src/runtime/os.rs
+0x801B47B0	system	__OSInitSystemCall	src/runtime/os.rs
+0x801B4820	system	OSSetSwitchThreadCallback	src/runtime/os.rs
+0x801B4890	system	__OSThreadInit	src/runtime/os.rs
+0x801B4B20	system	OSInitThreadQueue	src/runtime/os.rs
+0x801B4B30	system	OSGetCurrentThread	src/runtime/os.rs
+0x801B4B40	system	OSIsThreadTerminated	src/runtime/os.rs
+0x801B4B70	system	OSDisableScheduler	src/runtime/os.rs
+0x801B4BB0	system	OSEnableScheduler	src/runtime/os.rs
+0x801B4C60	system	__OSGetEffectivePriority	src/runtime/os.rs
+0x801B4E50	system	__OSPromoteThread	src/runtime/os.rs
+0x801B4EA0	waiting	SelectThread	src/runtime/os.rs
+0x801B50D0	system	__OSReschedule	src/runtime/os.rs
+0x801B50F0	system	OSYieldThread	src/runtime/os.rs
+0x801B5130	system	OSCreateThread	src/runtime/os.rs
+0x801B53A0	system	OSExitThread	src/runtime/os.rs
+0x801B5490	system	OSCancelThread	src/runtime/os.rs
+0x801B5670	system	OSJoinThread	src/runtime/os.rs
+0x801B57C0	system	OSDetachThread	src/runtime/os.rs
+0x801B5860	system	OSResumeThread	src/runtime/os.rs
+0x801B5B00	waiting	OSSuspendThread	src/runtime/os.rs
+0x801B5C90	system	OSSleepThread	src/runtime/os.rs
+0x801B5D80	system	OSWakeupThread	src/runtime/os.rs
+0x801B5E80	system	OSSetThreadPriority	src/runtime/os.rs
+0x801B5F70	system	OSGetThreadPriority	src/runtime/os.rs
+0x801B6600	system	__OSGetIPCBufferHi	src/runtime/os.rs
+0x801B6610	system	__OSGetIPCBufferLo	src/runtime/os.rs
+0x801B6620	system	__OSInitIPCBuffer	src/runtime/os.rs
+0x801B6640	system	OSSetResetCallback	src/runtime/os.rs
+0x801B6820	system	__OSInitSTM	src/runtime/os.rs
+0x801B6A40	system	__OSSetVIForceDimming	src/runtime/os.rs
+0x801B6B40	system	__OSUnRegisterStateEvent	src/runtime/os.rs
+0x801B6BF0	system	__OSStateEventHandler	src/runtime/os.rs
+0x801B7220	system	__OSStartPlayRecord	src/runtime/os.rs
+0x801B7280	system	__OSStopPlayRecord	src/runtime/os.rs
+0x801B7470	system	__OSWriteStateFlags	src/runtime/os.rs
+0x801B7560	system	__OSReadStateFlags	src/runtime/os.rs
+0x801B7690	system	__OSInitNet	src/runtime/os.rs
+0x801B7C30	system	__OSCreateNandbootInfo	src/runtime/os.rs
+0x801B7CE0	system	__OSWriteNandbootInfo	src/runtime/os.rs
+0x801B7E60	system	__OSPlayTimeFadeLastAIDCallback	src/runtime/os.rs
+0x801B8020	system	__OSWriteExpiredFlag	src/runtime/os.rs
+0x801B8140	system	__OSWriteExpiredFlagIfSet	src/runtime/os.rs
+0x801B8250	system	__OSPlayTimeAlarmExpired	src/runtime/os.rs
+0x801B82F0	system	__OSGetPlayTime	src/runtime/os.rs
+0x801B84C0	system	__OSInitPlayTime	src/runtime/os.rs
+0x801B8760	system	__OSRelaunchTitle	src/runtime/os.rs
+0x801B8970	system	__init_user	src/runtime/os.rs
+0x801B8990	system	__init_cpp	src/runtime/os.rs
+0x801B8B20	mismatch	EXIImm	src/runtime/os.rs
+0x801B8DA0	system	EXIImmEx	src/runtime/os.rs
+0x801B8E50	system	EXIDma	src/runtime/os.rs
+0x801B8F50	mismatch	EXISync	src/runtime/os.rs
+0x801B91D0	system	EXISetExiCallback	src/runtime/os.rs
+0x801B9260	system	__EXIProbe	src/runtime/os.rs
+0x801B93E0	system	EXIAttach	src/runtime/os.rs
+0x801B9500	system	EXIDetach	src/runtime/os.rs
+0x801B95C0	system	EXISelect	src/runtime/os.rs
+0x801B96F0	system	EXIDeselect	src/runtime/os.rs
+0x801B97F0	system	EXIIntrruptHandler	src/runtime/os.rs
+0x801B9BA0	mismatch	EXIInit	src/runtime/os.rs
+0x801B9D70	system	EXILock	src/runtime/os.rs
+0x801B9E70	system	EXIUnlock	src/runtime/os.rs
+0x801B9F80	mismatch	EXIGetID	src/runtime/os.rs
+0x801BA4B0	system	__OSEnableBarnacle	src/runtime/os.rs
+0x801BA670	system	EXIWriteReg	src/runtime/os.rs
+0x801BAFB0	system	__SITransfer	src/runtime/os.rs
+0x801BBBD0	system	__VIRetraceHandler	src/runtime/os.rs
+0x801BC5A0	system	__VIInit	src/runtime/os.rs
+0x801BE0B0	system	__VIDisplayPositionToXY	src/runtime/os.rs
+0x801BE470	system	__VIResetRFIdle	src/runtime/os.rs
+0x801BE860	system	__VISendI2CData	src/runtime/os.rs
+0x801BEDA0	system	__VISetYUVSEL	src/runtime/os.rs
+0x801BEE40	system	__VISetFilter4EURGB60	src/runtime/os.rs
+0x801BEE80	system	__VISetCGMS	src/runtime/os.rs
+0x801BEEE0	system	__VISetWSS	src/runtime/os.rs
+0x801BEF50	system	__VISetClosedCaption	src/runtime/os.rs
+0x801BEFC0	system	__VISetMacrovision	src/runtime/os.rs
+0x801BFD40	system	__VISetGammaImm	src/runtime/os.rs
+0x801BFEA0	system	__VISetGamma1_0	src/runtime/os.rs
+0x801BFEB0	system	__VISetGamma	src/runtime/os.rs
+0x801BFED0	system	__VISetTrapFilter	src/runtime/os.rs
+0x801BFF30	system	__VISetRGBOverDrive	src/runtime/os.rs
+0x801BFFD0	system	__VISetRGBModeImm	src/runtime/os.rs
+0x801C0020	system	__VISetRevolutionModeSimple	src/runtime/dvd.rs
+0x801C47D0	mismatch	GXSetTexCoordGen2	src/runtime/dvd.rs
+0x801CA650	system	__DVDFSInit	src/runtime/dvd.rs
+0x801CF4B0	system	__DVDGetCoverStatus	src/runtime/dvd.rs
+0x801CF7C0	system	__DVDPrepareResetAsync	src/runtime/dvd.rs
+0x801CF8F0	system	__DVDPrepareReset	src/runtime/dvd.rs
+0x801CFA30	system	__DVDTestAlarm	src/runtime/dvd.rs
+0x801CFA50	system	__DVDStopMotorAsync	src/runtime/dvd.rs
+0x801CFA60	system	__DVDRestartMotor	src/runtime/dvd.rs
+0x801CFA70	system	__DVDClearWaitingQueue	src/runtime/dvd.rs
+0x801CFAB0	system	__DVDPushWaitingQueue	src/runtime/dvd.rs
+0x801CFB20	system	__DVDPopWaitingQueue	src/runtime/dvd.rs
+0x801CFBC0	system	__DVDCheckWaitingQueue	src/runtime/dvd.rs
+0x801CFC20	system	__DVDGetNextWaitingQueue	src/runtime/dvd.rs
+0x801CFC90	system	__DVDDequeueWaitingQueue	src/runtime/dvd.rs
+0x801D06A0	system	__DVDStoreErrorCode	src/runtime/dvd.rs
+0x801D0800	system	__DVDShowFatalMessage	src/runtime/dvd.rs
+0x801D0930	system	__DVDGetAutoFatalMessaging	src/runtime/dvd.rs
+0x801D0950	system	__DVDPrintFatalMessage	src/runtime/dvd.rs
+0x801D0980	system	__DVDCheckDevice	src/runtime/dvd.rs
+0x801D1060	mismatch	doTransactionCallback	src/runtime/dvd.rs
+0x801D11E0	system	DVDLowFinalize	src/runtime/dvd.rs
+0x801D1230	system	DVDLowInit	src/runtime/dvd.rs
+0x801D14A0	system	DVDLowReadDiskID	src/runtime/dvd.rs
+0x801D1630	system	DVDLowOpenPartition	src/runtime/dvd.rs
+0x801D18A0	system	DVDLowOpenPartitionWithTmdAndTicketView	src/runtime/dvd.rs
+0x801D1B10	system	DVDLowGetNoDiscBufferSizes	src/runtime/dvd.rs
+0x801D1FC0	system	DVDLowClosePartition	src/runtime/dvd.rs
+0x801D2130	system	DVDLowUnencryptedRead	src/runtime/dvd.rs
+0x801D22D0	system	DVDLowStopMotor	src/runtime/dvd.rs
+0x801D2470	system	DVDLowInquiry	src/runtime/dvd.rs
+0x801D25E0	system	DVDLowRequestError	src/runtime/dvd.rs
+0x801D2750	system	DVDLowSetSpinupFlag	src/runtime/dvd.rs
+0x801D2760	system	DVDLowReset	src/runtime/dvd.rs
+0x801D28E0	system	DVDLowAudioBufferConfig	src/runtime/dvd.rs
+0x801D2A80	system	DVDLowReportKey	src/runtime/dvd.rs
+0x801D2C20	system	DVDLowReadDiskBca	src/runtime/dvd.rs
+0x801D2D90	system	DVDLowSetMaximumRotation	src/runtime/dvd.rs
+0x801D2F20	slow	DVDLowRead	src/runtime/dvd.rs
+0x801D30D0	system	DVDLowSeek	src/runtime/dvd.rs
+0x801D3250	system	DVDLowGetCoverRegister	src/runtime/dvd.rs
+0x801D3260	system	DVDLowGetStatusRegister	src/runtime/dvd.rs
+0x801D3270	system	DVDLowGetControlRegister	src/runtime/dvd.rs
+0x801D3280	system	DVDLowPrepareCoverRegister	src/runtime/dvd.rs
+0x801D33F0	system	DVDLowPrepareStatusRegister	src/runtime/dvd.rs
+0x801D3560	system	DVDLowPrepareControlRegister	src/runtime/dvd.rs
+0x801D36D0	system	DVDLowGetImmBufferReg	src/runtime/dvd.rs
+0x801D36E0	system	DVDLowUnmaskStatusInterrupts	src/runtime/dvd.rs
+0x801D36F0	system	DVDLowMaskCoverInterrupt	src/runtime/dvd.rs
+0x801D3700	slow	DVDLowClearCoverInterrupt	src/runtime/dvd.rs
+0x801D3870	system	__DVDLowTestAlarm	src/runtime/dvd.rs
+0x801D3E30	mismatch	AllocUsedBlockFromFreeBlock_	src/runtime/dvd.rs
+0x801D4060	mismatch	AllocFromHead_	src/runtime/dvd.rs
+0x801D4140	mismatch	AllocFromTail_	src/runtime/dvd.rs
+0x801D4460	mismatch	MEMAllocFromExpHeapEx	src/runtime/dvd.rs
+0x801D56F0	mismatch	DSPCheckMailFromDSP	src/runtime/dvd.rs
+0x801D5700	mismatch	DSPReadMailFromDSP	src/runtime/dvd.rs
+0x801D5940	system	__DSP_debug_printf	src/runtime/dvd.rs
+0x801D5990	panic	__DSPHandler	src/runtime/dvd.rs
+0x801D5DC0	system	__DSP_exec_task	src/runtime/dvd.rs
+0x801D5F70	system	__DSP_boot_task	src/runtime/dvd.rs
+0x801D6100	system	__DSP_insert_task	src/runtime/dvd.rs
+0x801D61A0	system	__DSP_remove_task	src/runtime/dvd.rs
+0x801E12C0	mismatch	WPADGetInfoAsync	src/runtime/input.rs
+0x801E4C50	failed	WPADiSendSetReportType	src/runtime/input.rs
+0x801EEC10	failed	_intrBlkCtrlIsoCb	src/runtime/input.rs
+0x801F3C50	failed	WUDSetVisibility	src/runtime/input.rs
+0x801F7400	failed	GKI_send_msg	src/runtime/input.rs
+0x801F8670	failed	GKI_send_event	src/runtime/input.rs
+0x801F8F70	failed	uusb_ReadIntrDataCB	src/runtime/input.rs
+0x801F9120	failed	uusb_ReadBulkDataCB	src/runtime/input.rs
+0x801FA730	panic	bta_sys_event	src/runtime/input.rs
+0x801FA850	failed	bta_sys_sendmsg	src/runtime/input.rs
+0x801FCFCC	failed	BTA_DmSetVisibility	src/runtime/input.rs
+0x801FF778	failed	BTA_HhSendData	src/runtime/input.rs
+0x801FF91C	failed	BTA_HhGetAclQueueInfo	src/runtime/input.rs
+0x802242A0	system	IPCInit	src/runtime/bt.rs
+0x802242F0	system	IPCReInit	src/runtime/bt.rs
+0x80224340	failed	IPCReadReg	src/runtime/bt.rs
+0x80224350	system	IPCWriteReg	src/runtime/bt.rs
+0x80224360	system	IPCGetBufferHi	src/runtime/bt.rs
+0x80224370	system	IPCGetBufferLo	src/runtime/bt.rs
+0x80224380	system	IPCSetBufferLo	src/runtime/bt.rs
+0x802243C0	failed	IpcReplyHandler	src/runtime/bt.rs
+0x80224620	failed	IPCInterruptHandler	src/runtime/bt.rs
+0x802247D0	system	IPCCltInit	src/runtime/bt.rs
+0x80224890	system	IPCCltReInit	src/runtime/bt.rs
+0x80224910	system	__ios_Ipc2	src/runtime/bt.rs
+0x80224B50	system	IOS_OpenAsync	src/runtime/bt.rs
+0x80224C70	system	IOS_Open	src/runtime/bt.rs
+0x80224DA0	system	IOS_CloseAsync	src/runtime/bt.rs
+0x80224E60	system	IOS_Close	src/runtime/bt.rs
+0x80224F10	system	IOS_ReadAsync	src/runtime/bt.rs
+0x80225010	system	IOS_Read	src/runtime/bt.rs
+0x80225120	system	IOS_WriteAsync	src/runtime/bt.rs
+0x80225220	system	IOS_Write	src/runtime/bt.rs
+0x80225330	system	IOS_SeekAsync	src/runtime/bt.rs
+0x80225410	system	IOS_Seek	src/runtime/bt.rs
+0x80225500	system	IOS_IoctlAsync	src/runtime/bt.rs
+0x80225640	system	IOS_Ioctl	src/runtime/bt.rs
+0x80225770	system	__ios_Ioctlv	src/runtime/bt.rs
+0x802258B0	system	IOS_IoctlvAsync	src/runtime/bt.rs
+0x802259A0	system	IOS_Ioctlv	src/runtime/bt.rs
+0x80225A80	system	IOS_IoctlvReboot	src/runtime/bt.rs
+0x80225EB0	system	__iosAlloc	src/runtime/bt.rs
+0x802262B0	system	IPCiProfInit	src/runtime/bt.rs
+0x80226370	system	IPCiProfQueueReq	src/runtime/bt.rs
+0x80226400	system	IPCiProfAck	src/runtime/bt.rs
+0x80226410	system	IPCiProfReply	src/runtime/bt.rs
+0x80228644	system	__EXI2Imm	src/runtime/bt.rs
+0x8022A440	failed	nw4r::ut::DvdFileStream::Seek( long, unsigned long )	src/runtime/bt.rs
+0x80237D10	panic	nw4r::math::Atan2FIdx( float, float )	src/resource/bres.rs
+0x802380D0	failed	nw4r::math::MTX34ToMTX33( nw4r::math::MTX33*, const nw4r::math::MTX34* )	src/resource/bres.rs
+0x802381A0	failed	nw4r::math::MTX34Scale( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::VEC3* )	src/resource/bres.rs
+0x80238200	failed	nw4r::math::MTX34Trans( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::VEC3* )	src/resource/bres.rs
+0x8023F000	panic	nw4r::g3d::detail::GetResKeyFrameAnmResult( const nw4r::g3d::ResKeyFrameAnmData*, float )	src/resource/bres.rs
+0x8023F370	panic	nw4r::g3d::ResAnmClr::GetAnmResult( nw4r::g3d::ClrAnmResult*, unsigned long, float ) const	src/resource/bres.rs
+0x8023F4E0	panic	nw4r::g3d::@unnamed@g3d_resanmtexpat_cpp@::SearchFrame( const nw4r::g3d::ResAnmTexPatAnmData*, float )	src/resource/bres.rs
+0x8023F5A0	failed	nw4r::g3d::ResAnmTexPat::GetAnmResult( nw4r::g3d::TexPatAnmResult*, unsigned long, float ) const	src/resource/bres.rs
+0x8023FA30	panic	nw4r::g3d::ResAnmTexSrt::GetAnmResult( nw4r::g3d::TexSrtAnmResult*, unsigned long, float ) const	src/resource/bres.rs
+0x80248990	failed	nw4r::g3d::AnmObjChrRes::Construct( MEMAllocator*, unsigned long*, nw4r::g3d::ResAnmChr, nw4r::g3d::ResMdl, bool )	src/runtime/os.rs
+0x8024DCE0	failed	nw4r::g3d::detail::LoadMaterial( nw4r::g3d::ResMat, unsigned long, nw4r::g3d::Draw1Mat1ShpSwap*, nw4r::g3d::G3DState::IndMtxOp*, bool )	src/runtime/os.rs
+0x80250E70	failed	nw4r::g3d::CalcWorld( nw4r::math::MTX34*, unsigned long*, const unsigned char*, const nw4r::math::MTX34*, nw4r::g3d::ResMdl, nw4r::g3d::AnmObjChr*, nw4r::g3d::FuncObjCalcWorld*, unsigned long )	src/runtime/os.rs
+0x80253D40	panic	nw4r::g3d::Camera::SetScissorBoxOffset( long, long )	src/runtime/os.rs
+0x80257E60	failed	nw4r::g3d::ScnGroup::ScnGroup_G3DPROC_GATHER_SCNOBJ( unsigned long, nw4r::g3d::IScnObjGather* )	src/runtime/os.rs
+0x80259E60	failed	void std::__sort132<bool (*)( const nw4r::g3d::ScnObj*, const nw4r::g3d::ScnObj* )&, nw4r::g3d::ScnObj**>( nw4r::g3d::ScnObj**, nw4r::g3d::ScnObj**, nw4r::g3d::ScnObj**, bool (*)( const nw4r::g3d::ScnObj*, const nw4r::g3d::ScnObj* )& )	src/runtime/os.rs
+0x8025C250	failed	nw4r::g3d::ScnMdlSimple::__dt( void )	src/runtime/os.rs
+0x8025D5B0	failed	nw4r::g3d::ScnMdl::ScnMdl_G3DPROC_CALC_MAT( unsigned long, void* )	src/runtime/os.rs
+0x8025E400	failed	nw4r::g3d::ScnMdl::CleanMatBuffer( unsigned long, unsigned long )	src/runtime/os.rs
+0x802629F0	failed	nw4r::snd::detail::AxVoice::SetAddr( bool, const void*, unsigned long, unsigned long, unsigned long )	src/resource/archive.rs
+0x80263B90	failed	nw4r::snd::detail::AxVoice::SetLpf( unsigned short )	src/resource/archive.rs
+0x802654F0	failed	nw4r::snd::detail::Bank::NoteOn( const nw4r::snd::detail::NoteOnInfo& ) const	src/resource/archive.rs
+0x80267E30	failed	nw4r::snd::detail::Channel::InitParam( void (*)( nw4r::snd::detail::Channel*, nw4r::snd::detail::Channel::ChannelCallbackStatus, unsigned long ), unsigned long )	src/resource/archive.rs
+0x80267F40	failed	nw4r::snd::detail::Channel::Update( bool )	src/resource/archive.rs
+0x80268A50	failed	nw4r::snd::detail::Channel::AllocChannel( int, int, int, void (*)( nw4r::snd::detail::Channel*, nw4r::snd::detail::Channel::ChannelCallbackStatus, unsigned long ), unsigned long )	src/resource/archive.rs
+0x80269740	failed	nw4r::snd::detail::EnvGenerator::Update( int )	src/resource/archive.rs
+0x802723A0	failed	nw4r::snd::detail::SeqSound::__ct( nw4r::snd::detail::SoundInstanceManager<nw4r::snd::detail::SeqSound>*, int, int )	src/audio/seq.rs
+0x802724E0	failed	nw4r::snd::detail::SeqSound::Setup( nw4r::snd::detail::SeqTrackAllocator*, unsigned long, nw4r::snd::detail::NoteOnCallback* )	src/audio/seq.rs
+0x8027E590	mismatch	nw4r::snd::detail::StrmPlayer::UpdateLoopAddress( unsigned long, unsigned long )	src/audio/seq.rs
+0x8027E6A0	mismatch	nw4r::snd::detail::StrmPlayer::UpdatePlayingBlockIndex( void )	src/audio/seq.rs
+0x8027E8A0	mismatch	nw4r::snd::detail::StrmPlayer::UpdateDataLoopAddress( long )	src/audio/seq.rs
+0x8027EA00	mismatch	nw4r::snd::detail::StrmPlayer::SetLoopEndToZeroBuffer( int )	src/audio/seq.rs
+0x80280910	mismatch	nw4r::snd::detail::Voice::Calc( void )	src/render/gx_band.rs
+0x80286B70	panic	nw4r::ef::EffectSystem::Calc( unsigned long, nw4r::ef::CalcOption )	src/render/gx_band.rs
+0x80292C90	mismatch	nw4r::ef::ParticleManager::Calc( void )	src/render/gx_band.rs
+0x802970D0	panic	nw4r::ef::CreationQueue::Execute( void )	src/render/gx_band.rs
+0x8029B340	mismatch	nw4r::ef::DrawStrategyImpl::Initialize( nw4r::ef::ParticleManager*, const nw4r::ef::EmitterDrawSetting&, const nw4r::ef::DrawInfo& )	src/render/gx_band.rs
+0x802A3120	mismatch	nw4r::ef::DrawStrategyImpl::GetNumDrawParticle( nw4r::ef::ParticleManager* )	src/render/gx_band.rs
+0x802AB550	mismatch	nw4r::lyt::Pane::__ct( const nw4r::lyt::res::Pane* )	src/render/gx_band.rs
+0x802AD720	mismatch	nw4r::lyt::Layout::BuildPaneObj( long, const void*, const nw4r::lyt::ResBlockSet& )	src/render/gx_band.rs
+0x802AD920	mismatch	nw4r::lyt::Picture::__ct( const nw4r::lyt::res::Picture*, const nw4r::lyt::ResBlockSet& )	src/render/gx_band.rs
+0x802ADEA0	mismatch	nw4r::lyt::TextBox::__ct( const nw4r::lyt::res::TextBox*, const nw4r::lyt::ResBlockSet& )	src/render/gx_band.rs
+0x802AF6F0	panic	nw4r::lyt::Window::__ct( const nw4r::lyt::res::Window*, const nw4r::lyt::ResBlockSet& )	src/render/gx_band.rs
+0x802C7560	mismatch	hash_8955FBFF_57E14837	src/resource/archive.rs
+0x802C8150	mismatch	EGG::IScnProc::drawProcFunc( nw4r::g3d::ScnProc*, bool )	src/resource/archive.rs
+0x802CDA80	mismatch	EGG::LightTextureManager::setupEnvmap( nw4r::g3d::ResMat, _GXTexCoordID )	src/resource/archive.rs
+0x802D2E50	failed	EGG::StateGX::resetGXCache( void )	src/runtime/cpp.rs
+0x802DD2E0	system	__init_cpp_exceptions	src/runtime/cpp.rs
+0x802E1AB4	ram-diverge	strcmp	src/engine/main_loop.rs
+0x802E46A0	mismatch	__ieee754_acos	src/engine/main_loop.rs
+0x802E8608	mismatch	acos	src/engine/main_loop.rs
+0x802E8620	waiting	__ieee754_sqrt	src/engine/main_loop.rs
+0x802E8868	waiting	sqrt	src/engine/main_loop.rs
+0x80273560	mismatch	nw4r::snd::detail::SeqTrack::UpdateChannelParam( void )	src/audio/seq.rs
+0x80264220	mismatch	nw4r::snd::detail::AxVoiceParamBlock::Sync( void )	src/resource/archive.rs
+0x80068850	mismatch	hash_C924485F_049A9795	src/game/player.rs
+0x80237BD0	gqr-adapter	nw4r::math::SinFIdx( float )	src/resource/bres.rs
+0x80237C40	gqr-adapter	nw4r::math::CosFIdx( float )	src/resource/bres.rs
+0x80237CA0	gqr-adapter	nw4r::math::SinCosFIdx( float*, float*, float )	src/resource/bres.rs
+0x80237ED0	gqr-adapter	nw4r::math::Atan2Idx( float, float )	src/resource/bres.rs
+0x802380A0	gqr-adapter	nw4r::math::MTX33Identity( nw4r::math::MTX33* )	src/resource/bres.rs
+0x80238110	gqr-adapter	nw4r::math::MTX34Zero( nw4r::math::MTX34* )	src/resource/bres.rs
+0x80238130	gqr-adapter	nw4r::math::MTX34Add( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::MTX34* )	src/resource/bres.rs
+0x802384B0	gqr-adapter	nw4r::math::MTX44Identity( nw4r::math::MTX44* )	src/resource/bres.rs
+0x802384F0	gqr-adapter	nw4r::math::MTX44Copy( nw4r::math::MTX44*, const nw4r::math::MTX44* )	src/resource/bres.rs
+0x802385D0	gqr-adapter	nw4r::math::PLANE::Set( const nw4r::math::VEC3*, const nw4r::math::VEC3*, const nw4r::math::VEC3* )	src/resource/bres.rs
+0x8023F140	gqr-adapter	nw4r::g3d::detail::GetResColorAnmResult( const nw4r::g3d::ResColorAnmFramesData*, float )	src/resource/bres.rs

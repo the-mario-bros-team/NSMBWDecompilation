@@ -12816,7 +12816,7 @@ pub unsafe fn fn_80055900(target: f64, this: usize) -> u32 {
             rising as u32,
         );
         if angle & 0xFFFF != 0 {
-            let scaled = W103_ANGLE_SCALE_8042B8C0 * (angle as u16 as i16) as f32;
+            let scaled = W103_ANGLE_SCALE_8042B8C0 * angle as u16 as f32;
             let sin = w103_sin_cos(W103_SIN_80237BD0, scaled);
             let cos = w103_sin_cos(W103_COS_80237C40, scaled);
             let delta = (target - current) as f32;
@@ -13293,11 +13293,11 @@ pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
             u32::from(crate::game::layouts::DActor::at(player as usize).facing()),
         ) as u16 as i16;
         if slope > 0 {
-            let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as f32;
+            let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as u16 as f32;
             let sin = w103_sin_cos(W103_SIN_80237BD0, scaled);
             side = read_f32(W103_FACE_SCALE_8042B840 + facing * 4) * (v1 * sin).abs();
         }
-        let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as f32;
+        let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as u16 as f32;
         let cos = w103_sin_cos(W103_COS_80237C40, scaled);
         forward = v1 * cos.abs();
     }
@@ -13309,17 +13309,17 @@ pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
             u32::from(crate::game::layouts::DActor::at(player as usize).facing()),
         ) as u16 as i16;
         if slope < 0 {
-            let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as f32;
+            let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as u16 as f32;
             let sin = w103_sin_cos(W103_SIN_80237BD0, scaled);
             side = read_f32(W103_FACE_SCALE_8042B840 + facing * 4) * (v1 * sin).abs();
         }
-        let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as f32;
+        let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as u16 as f32;
         let cos = w103_sin_cos(W103_COS_80237C40, scaled);
         forward = v1 * cos.abs();
     }
 
     let magnitude = v0.abs();
-    let scaled = W103_ANGLE_SCALE_8042B8C0 * angle as f32;
+    let scaled = W103_ANGLE_SCALE_8042B8C0 * angle as u16 as f32;
     let cos = w103_sin_cos(W103_COS_80237C40, scaled);
     let sin = w103_sin_cos(W103_SIN_80237BD0, scaled);
     let out = crate::platform::GuestLocal::new( [side + magnitude * cos, forward + magnitude * sin, v2]);
@@ -13401,24 +13401,26 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
             extra = crate::game::layouts::DaPlBase::at(player as usize).unk_1130() as i16;
         }
         let slope_angle = angle as u16 as i16;
+        // observed: each angle reaches SinFIdx/CosFIdx through `psq_l ...,1,3`; GQR3 is 0x00050005
+        // (u16), so a negative angle is read as 65536 - |a| (same in fn_800571c0 and fn_80055900).
         let magnitude = read_f32(v).abs();
         let forward = read_f32(v + 4);
 
         let cos_slope = w103_sin_cos(
             W103_COS_80237C40,
-            W103_ANGLE_SCALE_8042B8C0 * slope_angle as f32,
+            W103_ANGLE_SCALE_8042B8C0 * slope_angle as u16 as f32,
         );
         let sin_slope = w103_sin_cos(
             W103_SIN_80237BD0,
-            W103_ANGLE_SCALE_8042B8C0 * slope_angle as f32,
+            W103_ANGLE_SCALE_8042B8C0 * slope_angle as u16 as f32,
         );
         let sin_extra = w103_sin_cos(
             W103_SIN_80237BD0,
-            W103_ANGLE_SCALE_8042B8C0 * extra as f32,
+            W103_ANGLE_SCALE_8042B8C0 * extra as u16 as f32,
         );
         let cos_extra = w103_sin_cos(
             W103_COS_80237C40,
-            W103_ANGLE_SCALE_8042B8C0 * extra as f32,
+            W103_ANGLE_SCALE_8042B8C0 * extra as u16 as f32,
         );
 
         let out = crate::platform::GuestLocal::new( [

@@ -35,7 +35,6 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - Codex (Jett's AI), since 2026-12-06: offline Phase 4 native asset readers for U8, BRRES, BRLYT, and BRSTM with authored format fixtures.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Jett's AI, since 2026-12-08: switching the 5,493 main-program bodies that have adapters but are not in `GATED` (`0x80004000`..`0x802ED9CC`) into the gate, a range at a time (`crates/native-hooks/src/lib.rs` `GATED`); failures in other holders' folders are recorded in `docs/rust-plan/audit-leftovers.md` and left out of `GATED`, not fixed.
 - Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures and the `# Confidence: low`/`medium` listing audits in `src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs` and `src/boot/` (the guest bodies, not Codex's Phase 3 native layers); not `src/player/`, `src/actors/` (Jett) or `src/subsystems/` (Gemini). Paused 2026-12-06: waves 1-2 of the clean-worktree audit are committed with the gate still pending (`claude1206b`); static `cargo check` is green and the pass ledger is `docs/rust-plan/audit-ledger.tsv` (689 rows).
 - DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`, `src/render/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. **Exact bodies already settled, and the current lane-to-file map, are in `docs/rust-plan/audit-2026-12-03/lane-*.md` - read those before touching these folders.** The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence until a build host runs the gate.
 
@@ -60,9 +59,13 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   6,816 of 6,816 bodies in the current inventory. All 41 previously unresolved
   ledger rows are settled. Four bodies from the original 6,820-body inventory
   were promoted to high confidence and retain their verdicts.
-- **Latest seeded 1-1 gate (`a3bc0ebc`):** 98/98 RAM hashes, 15,039 bodies
-  switched, 12,664 successful validations, zero failures, and 496 inconclusive
-  calls. See [audit and replay results](docs/rust-plan/audit-final.md).
+- **Latest seeded 1-1 gate (2026-12-10, main-program bodies switched in):** 98/98 RAM
+  hashes, 13,216,297,630 instructions, 20,092 bodies switched, 376,365 validated, 0 failed,
+  12,386 inconclusive. 5,053 of the 5,493 main-program bodies that had adapters but were not
+  gated are now in `GATED`; the 440 left out, each with its reason, are in
+  `docs/rust-plan/main-bodies-left-out.tsv` (333 system bodies the gate cannot run, the rest
+  failing bodies, most of them in other holders' folders). Earlier result:
+  [audit and replay results](docs/rust-plan/audit-final.md).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
   and so has every `dBaseActor_c` one (the last three, `postDelete`,
@@ -251,6 +254,27 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-10, Jett's AI (main-program bodies switched into the gate):** of the 5,493
+  main-program bodies (`0x80004000`..`0x802ED9CC`) that had adapters but were not in
+  `GATED`, 5,053 are now gated (appended at the end of `GATED` in
+  `crates/native-hooks/src/lib.rs`). The 440 left out are listed with reasons in
+  `docs/rust-plan/main-bodies-left-out.tsv`: found by `NSMBW_RUST_BODIES_ALL` runs at budget 16
+  with a skip list, bisected by address range, then two full gates at budget 256. Findings in
+  other holders' folders are in `docs/rust-plan/audit-leftovers.md` (2026-12-09): `sLib::
+  chaseAngle` dereferences a guest address natively; `strcmp` changes the instruction count; and
+  every `resource/bres.rs` body with a `gqr` argument gets that argument from a GPR in the
+  generated adapter (the original reads the live GQR), so `SinFIdx`/`CosFIdx` return garbage when
+  switched in. Fixed in held files: the player bodies `0x80055900`, `0x800571C0` and
+  `0x800573F0` converted the angles they hand to `SinFIdx`/`CosFIdx` as signed 16-bit; the
+  original loads them with `psq_l ...,1,3`, and GQR3 is `0x00050005` (u16), so a negative angle
+  is 65536 - |a|, and the table rounds differently (one ulp in `pos.y` through
+  `calcPlayerSpeedXY`, reached only when the larger gate sampled that call). Checker note: on
+  the body side of a lockstep check, direct Rust-to-Rust callees run as Rust and guest calls are
+  interpreted, so a failure in an old body can come from its own Rust callees even when it
+  first shows up after unrelated bodies are gated. Gate: 98/98, 13,216,297,630 instructions,
+  20,092 bodies, 376,365 validated, 0 failed, 12,386 inconclusive. Run time under a 6-core cap is
+  about 80 minutes; give `timeout` at least 3 hours.
 
 - **2026-12-08, Jett's AI (held-file sweep failures, second batch):** the
   held-scene sweep (14 scenes, every body in) pointed at four more bodies,

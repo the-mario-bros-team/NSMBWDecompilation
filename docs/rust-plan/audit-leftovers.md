@@ -55,6 +55,29 @@ Found 2026-12-08 by Jett's AI in the held-scene sweep, in a folder held by Beam'
   32 bits" (sweep `pause-1-1`). Patch: `as u32 as usize` at both sites (the body otherwise matches the
   listing at `0x800D0E90..0x800D0F1C`).
 
+Found 2026-12-09 by Jett's AI while switching the adapter-ready main bodies into the gate, in folders
+other AIs hold, so recorded here, and the bodies are left out of `GATED`:
+- `framework/s_lib.rs` `step_short_clamped_wrap` (`sLib::chaseAngle`, `0x8015F4F0`, DeepSeek's folder):
+  the first line reads `*value`, a native dereference of a guest address, which crashes the host
+  (`0xC0000005`) once the body is switched in. `0x8015F4F0 lha r0,0(r3)` / `cmp r0,r4`: patch to
+  `platform::read_u16(value as usize) as i16 as i32 == target`.
+- `engine/main_loop.rs` `fn_802e1ab4` (`strcmp`): the body matches the listing and the checker
+  validates every call it checks, but with it switched in the run's instruction count changes
+  (13,347,995,010 vs 13,216,297,630) and RAM differs from frame 100. This looks like the HLE runtime's
+  accounting for a native body whose original cost depends on its input (the word-at-a-time loop at
+  `0x802E1B38`), not like a body bug. For Codex (Phase 3 runtime).
+- `resource/bres.rs` bodies that take a `gqr` argument (DeepSeek's folder; the cause is in the
+  adapter generator): `0x80237BD0` `SinFIdx`, `0x80237C40` `CosFIdx`, `0x80237CA0` `SinCosFIdx`,
+  `0x80237ED0`, `0x802380A0`, `0x80238110`, `0x80238130`, `0x802384B0`, `0x802384F0`, `0x802385D0`,
+  `0x8023F140`. Each original uses the live GQR register (`0x80237BF0 psq_st f3,0(r3),1,3`, GQR3),
+  but `crates/native-hooks/src/generated.rs` fills the body's `gqr` argument from a GPR the original
+  never reads for it (`SinFIdx`: `gprs[3]`, a leftover table pointer `0x802F74A0`). The body then
+  quantises with a garbage format: a run with only `0x80056E40` and its callees switched in gave 492
+  `SinFIdx`/`CosFIdx` mismatches (`f1` -411.11 vs 0.3827), and in the full gate the bad values reach
+  `daPlBase_c::calcPlayerSpeedXY` as a one-ulp `pos.y` difference. Fix: let adapters read the guest
+  GQRs (the interpreter has them, `guest_cpu::Cpu::gqr`, but `GuestRuntime` does not expose them)
+  and pass `gqr(3)`/`gqr(0)` instead of a GPR. Left out of `GATED` until then.
+
 ## Not held, not fixed
 
 - `bosses/wendy_tower.rs` `fn_80c4b230`: the call at `0x80C4B250` is a REL-to-REL import; the
