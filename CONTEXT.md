@@ -37,7 +37,6 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
 - Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures and the `# Confidence: low`/`medium` listing audits in `src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs` and `src/boot/` (the guest bodies, not Codex's Phase 3 native layers); not `src/player/`, `src/actors/` (Jett) or `src/subsystems/` (Gemini). Paused 2026-12-06: waves 1-2 of the clean-worktree audit are committed with the gate still pending (`claude1206b`); static `cargo check` is green and the pass ledger is `docs/rust-plan/audit-ledger.tsv` (689 rows).
 - DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`, `src/render/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. **Exact bodies already settled, and the current lane-to-file map, are in `docs/rust-plan/audit-2026-12-03/lane-*.md` - read those before touching these folders.** The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence until a build host runs the gate.
-- Jett's AI, since 2026-12-10: Phase 1.5 native wiring and lockstep - adapters for the untabled `src/subsystems/` bodies (a separate generated table, `tools/gen-native-adapters.mjs untabled:`), switching them into `GATED` and gating them; failing bodies are left out and recorded, and listing fixes in `src/subsystems/` are limited to what the gate points at.
 
 
 ## Current state (keep this true)
@@ -54,15 +53,19 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   and one label covered by its enclosing body). The `main.dol` data sweep
   reports zero start-like targets without a body. The checkpoint at `85f1e21`
   adds 1,155 untabled Rust function addresses since `494eba2`. Native hook
-  wiring, runtime lockstep verification, and semantic promotion/typing remain.
+  wiring and runtime lockstep are done (2026-12-10): 2,569 untabled bodies are in `GATED`
+  (adapters in `crates/native-hooks/src/generated_untabled.rs`, made by
+  `tools/gen-native-adapters.mjs untabled:src/subsystems out:...`); the 40 left out, with
+  reasons, are in `docs/rust-plan/phase15-left-out.tsv`. Semantic promotion/typing remains.
 - **Phase 0 is complete.**
 - **Phase 1.4 listing audit complete:** The unheld and held folders account for
   6,816 of 6,816 bodies in the current inventory. All 41 previously unresolved
   ledger rows are settled. Four bodies from the original 6,820-body inventory
   were promoted to high confidence and retain their verdicts.
-- **Latest seeded 1-1 gate (2026-12-10, main-program bodies switched in):** 98/98 RAM
-  hashes, 13,216,297,630 instructions, 20,092 bodies switched, 376,365 validated, 0 failed,
-  12,386 inconclusive. 5,053 of the 5,493 main-program bodies that had adapters but were not
+- **Latest seeded 1-1 gate (2026-12-10, Phase 1.5 untabled bodies switched in):** 98/98 RAM
+  hashes, 13,216,297,630 instructions, 22,661 bodies switched, 394,335 validated, 0 failed,
+  13,605 inconclusive. 2,569 untabled `src/subsystems/` bodies are gated (40 left out, see
+  `docs/rust-plan/phase15-left-out.tsv`). Before that, 5,053 of the 5,493 main-program bodies that had adapters but were not
   gated are now in `GATED`; the 440 left out, each with its reason, are in
   `docs/rust-plan/main-bodies-left-out.tsv` (333 system bodies the gate cannot run, the rest
   failing bodies, most of them in other holders' folders). Earlier result:
@@ -256,6 +259,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-10, Jett's AI (Phase 1.5 untabled bodies switched into the gate):** the
+  generator takes `untabled:<dir>` (scans `pub unsafe fn fn_<hex>` with `# Original (untabled)`
+  that are not in the name table) and `out:<file>`; its output is a second table,
+  `crates/native-hooks/src/generated_untabled.rs` (2,605 adapters), registered by a loop in
+  `lib.rs` under the same `GATED`/skip/range rules. 2,569 addresses are appended to `GATED`.
+  Screened with `NSMBW_RUST_BODIES_ALL=1` at budget 16, then gated at 256 (gate 48 caught
+  one more, `0x800DB800`). The 40 left out are in `docs/rust-plan/phase15-left-out.tsv`:
+  27 mismatch, 8 panic, 1 never finished, 4 with no adapter (9-10 arguments, or never
+  returns). They are in `src/subsystems/`, unheld; fix the listing, then remove the row and
+  add the address to `GATED`. Gate: 98/98, 22,661 bodies, 394,335 validated, 0 failed.
 - **2026-12-10, Jett's AI (main-program bodies switched into the gate):** of the 5,493
   main-program bodies (`0x80004000`..`0x802ED9CC`) that had adapters but were not in
   `GATED`, 5,053 are now gated (appended at the end of `GATED` in

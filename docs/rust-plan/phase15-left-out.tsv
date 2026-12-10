@@ -1,0 +1,41 @@
+address	reason	file
+0x80009400	panic	src/subsystems/r80005_80014.rs
+0x80012780	mismatch	src/subsystems/r80005_80014.rs
+0x80015860	mismatch	src/subsystems/r80014_80040.rs
+0x80095950	mismatch	src/subsystems/r80080_800c0.rs
+0x800C8A10	mismatch	src/subsystems/r80080_800c0.rs
+0x800E3930	mismatch	src/subsystems/r800c0_80100.rs
+0x800EE2B0	panic	src/subsystems/r800c0_80100.rs
+0x800F3500	mismatch	src/subsystems/r800c0_80100.rs
+0x8010B6C0	mismatch	src/subsystems/r80100_80140.rs
+0x80115EC0	mismatch	src/subsystems/r80100_80140.rs
+0x80163300	panic	src/subsystems/r80140_80180.rs
+0x80163390	mismatch	src/subsystems/r80140_80180.rs
+0x80165780	panic	src/subsystems/r80140_80180.rs
+0x801661D0	panic	src/subsystems/r80140_80180.rs
+0x80166DD0	panic	src/subsystems/r80140_80180.rs
+0x80168DE0	mismatch	src/subsystems/r80140_80180.rs
+0x801995A0	mismatch	src/subsystems/r80180_801c0.rs
+0x801AB760	waiting (never returns)	src/subsystems/r80180_801c0.rs
+0x8023F250	mismatch	src/subsystems/r80200_80260.rs
+0x80267890	mismatch	src/subsystems/r80200_80260.rs
+0x80278AD0	panic	src/subsystems/r80260_802ed.rs
+0x8027CE00	panic	src/subsystems/r80260_802ed.rs
+0x8027DEC0	mismatch	src/subsystems/r80260_802ed.rs
+0x80285780	mismatch	src/subsystems/r80260_802ed.rs
+0x802972F0	mismatch	src/subsystems/r80260_802ed.rs
+0x80297640	mismatch	src/subsystems/r80260_802ed.rs
+0x8029CE80	mismatch	src/subsystems/r80260_802ed.rs
+0x8029CEA0	mismatch	src/subsystems/r80260_802ed.rs
+0x8029D340	mismatch	src/subsystems/r80260_802ed.rs
+0x802A9E10	mismatch	src/subsystems/r80260_802ed.rs
+0x802B64E0	mismatch	src/subsystems/r80260_802ed.rs
+0x802BB800	mismatch	src/subsystems/r80260_802ed.rs
+0x802BB820	mismatch	src/subsystems/r80260_802ed.rs
+0x802BCDE0	mismatch	src/subsystems/r80260_802ed.rs
+0x802CD4B0	mismatch	src/subsystems/r80260_802ed.rs
+0x8000A0C0	no adapter: 9 arguments	src/subsystems/r80005_80014.rs
+0x8016F870	no adapter: 10 arguments	src/subsystems/r80140_80180.rs
+0x80170000	no adapter: 10 arguments	src/subsystems/r80140_80180.rs
+0x802BA9F0	no adapter: never returns (returns !)	src/subsystems/r80260_802ed.rs
+0x800DB800	mismatch (budget 256: 31 of 256 calls, r3 and f32 at +0x18)	src/subsystems/r800c0_80100.rs

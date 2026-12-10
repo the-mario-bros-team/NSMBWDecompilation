@@ -11,6 +11,11 @@
 // `addr:<hex>` adds one main-program function with no class (OS/SDK code such
 // as `addr:801ed3c0`). `addrs:<file>` reads one `addr:<hex>` (or bare hex) per
 // line, so a long list does not overflow the command line.
+// `untabled:<dir>` adds every `pub unsafe fn fn_<hex>` in that folder whose
+// doc block is `# Original (untabled)` (Phase 1.5 bodies, no name-table row).
+// `out:<file>` writes to that file instead of generated.rs, so the untabled
+// table is generated on its own:
+//   node tools/gen-native-adapters.mjs untabled:src/subsystems out:crates/native-hooks/src/generated_untabled.rs
 // They go to REL_BODIES by their location in the module's text section, and
 // native-hooks switches them in when the module links.
 //
@@ -27,9 +32,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'crates', 'native-hooks', 'src', 'generated.rs');
 const argv = process.argv.slice(2);
-const classes = new Set(argv.filter((a) => !/^(module|not|addr):/.test(a)));
+const outArg = argv.find((a) => a.startsWith('out:'));
+const OUT = outArg ? path.resolve(ROOT, outArg.slice(4)) : path.join(ROOT, 'crates', 'native-hooks', 'src', 'generated.rs');
+const classes = new Set(argv.filter((a) => !/^(module|not|addr|addrs|untabled|out):/.test(a)));
 const addrs = new Set(argv.filter((a) => a.startsWith('addr:')).map((a) => a.slice(5).toLowerCase().replace(/^0x/, '')));
 for (const f of argv.filter((a) => a.startsWith('addrs:')).map((a) => a.slice(6))) {
   for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
@@ -46,7 +52,8 @@ const REL_TEXT = {
   d_enemiesNP: [3, 0x80a000f0],
   d_en_bossNP: [4, 0x80c000f0],
 };
-if (!classes.size && !modules.size && !addrs.size) {
+const untabledDirs = argv.filter((a) => a.startsWith('untabled:')).map((a) => a.slice(9));
+if (!classes.size && !modules.size && !addrs.size && !untabledDirs.length) {
   console.error('usage: node tools/gen-native-adapters.mjs <class>... [module:<rel>...] [not:<class>...] [addr:<hex>...]');
   process.exit(1);
 }
@@ -72,6 +79,21 @@ const INT = new Set(['u32', 'i32', 'usize', 'isize', 'u16', 'i16', 'u8', 'i8', '
 const FLOAT = new Set(['f32', 'f64']);
 const rows = fs.readFileSync(path.join(ROOT, 'docs', 'rust-plan', 'phase1-name-table.tsv'), 'utf8')
   .trim().split('\n').slice(1).map((l) => l.split('\t'));
+// Untabled bodies get a row of the same shape: [, module, address, , file, name, , display, owner].
+const tabled = new Set(rows.map((r) => (r[2] || '').replace(/^0x/, '').toLowerCase()));
+for (const dir of untabledDirs) {
+  const base = dir.replace(/\\/g, '/').replace(/\/$/, '');
+  for (const f of fs.readdirSync(path.join(ROOT, base)).filter((n) => n.endsWith('.rs')).sort()) {
+    const rustFile = `${base}/${f}`;
+    const src = fs.readFileSync(path.join(ROOT, rustFile), 'utf8');
+    for (const m of src.matchAll(/((?:^[ \t]*(?:\/\/\/|#\[).*\r?\n)+)[ \t]*pub unsafe fn (fn_([0-9a-f]{8}))\s*\(/gm)) {
+      const [, doc, name, addr] = m;
+      if (!/# Original \(untabled\)/.test(doc) || tabled.has(addr)) continue;
+      addrs.add(addr);
+      rows.push(['', 'main', `0x${addr}`, '', rustFile, name, '', `untabled ${name}`, '']);
+    }
+  }
+}
 
 const out = [];
 const regs = [];
