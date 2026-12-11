@@ -35,21 +35,22 @@ gates passed. Live E1 gameplay verification awaits the Phase 2 baseline.
 
 ```text
 Overall Decompilation & Native Rust Port (Phases 0-4)
-[███████████░░░░░░░░░]  53%  (estimate weighted by planned sessions per phase)
-Estimated time remaining: ~69–171 planned sessions (~1.2–5.7 months at 1–2 sessions/day)
-Last updated: 2026-12-08 (refreshed every other active day)
+[███████████░░░░░░░░░]  55%  (estimate weighted by planned sessions per phase)
+Estimated time remaining: ~66–165 planned sessions (~1.1–5.5 months at 1–2 sessions/day)
+Last updated: 2026-12-10 (refreshed every other active day)
 
 Key Milestones
   Tabled transcriptions  [████████████████████]  99.99% (20,250 / 20,252, with 2 documented deferrals)
   Phase 1.5 first pool   [████████████████████] 100.0%  (560 / 560 standard-prologue candidates transcribed)
   Phase 1.5 all lists    [████████████████████] 100.0%  (1,601 / 1,601 accounted for, 1,427 with their own Rust bodies)
   Phase 1.5 data sweep   [████████████████████] 100.0%  (1,115 Rust bodies added, 0 start-like targets without a body)
-  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 switched, 98/98 seeded 1-1 hashes)
+  Switched & lockstep    [████████████████████]  99.2%  (20,092 / 20,250 switched, 98/98 seeded 1-1 hashes, 0 failed)
+  Phase 1.5 switched     [████████████████████]  98.5%  (2,569 / 2,609 untabled bodies switched, 40 left out with reasons)
   Switch-ready adapters  [████████████████████] 100.0%  (5,495 / 5,495 tabled bodies have native adapters)
 
 Per-Phase Progress
   Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
-  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  estimated, 124 actor layouts, typing and hook wiring in progress
+  Phase 1  Names, Types & Rust Bodies [█████████████░░░░░░░]  65%  estimated, 124 actor layouts, hook wiring done (22,661 bodies gated), typing in progress
   Phase 1.4 audit coverage            [████████████████████] 100.0%  (6,816 / 6,816 in the current audit inventory)
   Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked across 147 courses and 27 scenes
   Phase 3  Replace Wii Engine Layers  [██████████████████░░]  90%  estimated, offline save, audio, GX and SDK gates verified
@@ -69,7 +70,8 @@ Work by Owner's AI (commits / lines added)
 ```
 
 > The Phase 1.4 audit and contribution totals use [`rust-guest-memory` at `a3bc0ebc`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a3bc0ebc8c116a8f31a165fe888beead164fa573). Four bodies from the original 6,820-body audit inventory were promoted to high confidence and retain their verdicts. The seeded replay had 496 inconclusive calls. [Audit and replay details](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
-> Switch-ready adapters counts the 5,495 tabled `main.dol` bodies that had a Rust body but no adapter at `a3bc0ebc`; `crates/native-hooks/src/generated.rs` now carries 10,527 main and 9,972 REL adapters. The all-bodies lockstep run still crashes at one body, so those adapters are not in the default gate set and the switched count stays at 15,039. [Switch commit](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/a2c5356fc45d1d195cc4a139383db371a1cefbdc)
+> Switch-ready adapters counts the 5,495 tabled `main.dol` bodies that had a Rust body but no adapter at `a3bc0ebc`; `crates/native-hooks/src/generated.rs` now carries 10,527 main and 9,972 REL adapters. [Switch commit](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/a2c5356fc45d1d195cc4a139383db371a1cefbdc)
+> Switched & lockstep and Phase 1.5 switched use the seeded 1-1 gate at `5c3c665`: 98/98 RAM hashes, 13,216,297,630 instructions, 22,661 bodies switched, 394,335 calls validated, 0 failed, 13,605 inconclusive. Bodies left out, with reasons: [Main left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/main-bodies-left-out.tsv) · [Phase 1.5 left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/phase15-left-out.tsv)
 > Phase 1.5 uses [the sweep checkpoint at `85f1e21`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c). Phase 2 uses [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 uses [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
 > Moving live subsystems off guest memory depends on verifying their Rust callers. [Phase 4 plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0b8f6513c330cfe86f0c9c6712f68a6e45b75877/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii)
 > The implemented paths, integration gates, and full Phase 3 claim are recorded in the project notes. [Port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/docs/RUST_PLAN.md#phase-3-integration-checkpoints) · [Handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc/CONTEXT.md#holding)
