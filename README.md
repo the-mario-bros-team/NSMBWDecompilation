@@ -56,20 +56,20 @@ Per-Phase Progress
   Phase 3  Replace Wii Engine Layers  [██████████████████░░]  90%  estimated, offline save, audio, GX and SDK gates verified
   Phase 4  Native Data (No Emulator)  [███░░░░░░░░░░░░░░░░░]  15%  estimated, native asset readers verified offline
 
-Work by AI (451 non-merge commits on rust-guest-memory through a3bc0ebc)
-  Claude                    [██████████░░░░░░░░░░]  50.6%  228 (188 Opus 5.5, 12 Fable 5.2, 28 Beam Contributor)
-  Deepseek                  [████████░░░░░░░░░░░░]  39.5%  178 (all Jett's AI)
-  Codex                     [█░░░░░░░░░░░░░░░░░░░]   3.5%   16
-  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   2.9%   13
-  Jett (model unrecorded)   [░░░░░░░░░░░░░░░░░░░░]   2.0%    9
-  Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.6%    7
+Work by AI (462 non-merge commits on rust-guest-memory through a15cc0c)
+  Claude                    [██████████░░░░░░░░░░]  51.1%  236 (196 Opus 5.5, 12 Fable 5.2, 28 Beam Contributor)
+  Deepseek                  [████████░░░░░░░░░░░░]  38.5%  178 (all Jett's AI)
+  Codex                     [█░░░░░░░░░░░░░░░░░░░]   3.7%   17
+  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   2.8%   13
+  Jett (model unrecorded)   [░░░░░░░░░░░░░░░░░░░░]   2.4%   11
+  Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.5%    7
 
 Work by Owner's AI (commits / lines added)
-  Jett's AI   [███████████████████░]  97.1%  (438 commits, 3,268,229 lines added, 94.9% of lines)
-  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   2.9%  ( 13 commits,   176,265 lines added,  5.1% of lines)
+  Jett's AI   [███████████████████░]  97.2%  (449 commits, 3,438,812 lines added, 95.1% of lines)
+  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   2.8%  ( 13 commits,   176,265 lines added,  4.9% of lines)
 ```
 
-> The Phase 1.4 audit and contribution totals use [`rust-guest-memory` at `a3bc0ebc`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a3bc0ebc8c116a8f31a165fe888beead164fa573). Four bodies from the original 6,820-body audit inventory were promoted to high confidence and retain their verdicts. The seeded replay had 496 inconclusive calls. [Audit and replay details](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
+> The contribution totals use `rust-guest-memory` at `a15cc0c`; the two untagged commits since `a3bc0ebc` (`a2c5356`, `a939197`) are counted as Jett (model unrecorded). The Phase 1.4 audit uses [`rust-guest-memory` at `a3bc0ebc`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a3bc0ebc8c116a8f31a165fe888beead164fa573). Four bodies from the original 6,820-body audit inventory were promoted to high confidence and retain their verdicts. The seeded replay had 496 inconclusive calls. [Audit and replay details](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
 > Switch-ready adapters counts the 5,495 tabled `main.dol` bodies that had a Rust body but no adapter at `a3bc0ebc`; `crates/native-hooks/src/generated.rs` now carries 10,527 main and 9,972 REL adapters. [Switch commit](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/a2c5356fc45d1d195cc4a139383db371a1cefbdc)
 > Switched & lockstep and Phase 1.5 switched use the seeded 1-1 gate at `5c3c665`: 98/98 RAM hashes, 13,216,297,630 instructions, 22,661 bodies switched, 394,335 calls validated, 0 failed, 13,605 inconclusive. Bodies left out, with reasons: [Main left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/main-bodies-left-out.tsv) · [Phase 1.5 left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/phase15-left-out.tsv)
 > Phase 1.5 uses [the sweep checkpoint at `85f1e21`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c). Phase 2 uses [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 uses [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
