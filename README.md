@@ -13,12 +13,13 @@ medium- and low-confidence inventory are settled. The seeded 1-1 lockstep replay
 matched all 98 RAM hashes, with 12,664 successful validations and zero failures.
 [Phase 1.4 audit and replay results](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
 
-**The remaining tabled bodies are adapter-complete.** All 5,495 `main.dol`
-bodies that had a Rust body but no native adapter now have one. The switch
-audit settled each against its shipped listing, fixing the sign-extension and
-host-pointer defects it found and leaving the bodies that never return
-skipped. They are not in the default gate set yet: the all-bodies run is still
-being probed, so the switched count below is unchanged.
+**Hook wiring is done: 22,661 Rust bodies run in the seeded 1-1 gate with zero
+lockstep failures.** 5,053 of the 5,493 adapter-ready `main.dol` bodies and
+2,569 untabled Phase 1.5 bodies were switched in. The ones left out, mostly
+system bodies the gate cannot run and bodies whose results still differ, are
+listed with their reasons. The gate matched all 98 RAM hashes and validated
+394,335 calls.
+[Gate checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/5c3c665)
 
 **Phase 1.5’s candidate lists are complete at 1,601 of 1,601.** The
 checkpoint adds 1,155 untabled Rust function addresses across the candidate lists,
