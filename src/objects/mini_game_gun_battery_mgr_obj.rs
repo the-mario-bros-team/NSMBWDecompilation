@@ -701,38 +701,6 @@ pub unsafe fn fn_806f8aa0() -> usize {
     object // r3: the new actor (the constructor returns it), or 0
 }
 
-/// Constructs the `0x398`-byte object in place and registers its global
-/// manager.
-///
-/// # Original
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Ghidra: `FUN_806f8ad0` at `0x806F8AD0` (88 bytes)
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8ad0_FUN_806f8ad0.c`
-///
-/// # Arguments
-/// - `this`: zeroed `0x398`-byte object.
-///
-/// # Returns
-/// `this`.
-///
-/// # Side effects
-/// Calls the base constructor `0x80064110`, installs vtable `0x80802530` at
-/// `+0x60`, and stores `0x80162B00(0x164, this, 0, 0)` in the global
-/// `0x8082ED60`.
-///
-/// # Safety
-/// `this` must be a zeroed object of at least `0x398` bytes.
-///
-/// # Confidence
-/// high - the vtable, the size and the global are literal; the same idiom is
-/// recorded for [`fn_80720630`].
-pub unsafe fn fn_806f8ad0(this: usize) -> usize {
-    platform::call1(0x8006_4110, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_2530));
-    platform::write_u32(crate::platform::rel(0x8082_ED60), abi_call4!(0x8016_2B00, 0x164, this, 0, 0));
-    this
-}
-
 
 /// Registers the three `daMiniGameGunBatteryMgrObj_c` states.
 ///

@@ -37,6 +37,7 @@ pub mod freefall;
 pub mod group_id;
 pub mod hana_mountain;
 pub mod iwao_rock;
+pub mod jr_floor_fire;
 pub mod jr_floor_fire_mgr;
 pub mod kanban_arrow;
 pub mod katamukiyuka;

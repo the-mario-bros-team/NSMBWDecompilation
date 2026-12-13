@@ -48303,7 +48303,7 @@ unsafe fn n_806a8590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::jr_floor_fire_mgr::fn_806a8590() as u32
+        nsmbw::objects::jr_floor_fire::fn_806a8590() as u32
     })
 }
 
@@ -48378,7 +48378,7 @@ unsafe fn n_806a8dd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::jr_floor_fire_mgr::fn_806a8dd0(gprs[3] as usize);
+        nsmbw::objects::jr_floor_fire::fn_806a8dd0(gprs[3] as usize);
         0
     })
 }
@@ -48391,7 +48391,7 @@ unsafe fn n_806a8ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::jr_floor_fire_mgr::fn_806a8ee0(gprs[3] as usize);
+        nsmbw::objects::jr_floor_fire::fn_806a8ee0(gprs[3] as usize);
         0
     })
 }
@@ -48416,7 +48416,7 @@ unsafe fn n_806a9430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::jr_floor_fire_mgr::fn_806a9430(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::jr_floor_fire::fn_806a9430(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48428,7 +48428,7 @@ unsafe fn n_806a9550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::jr_floor_fire_mgr::fn_806a9550(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::objects::jr_floor_fire::fn_806a9550(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -48440,7 +48440,7 @@ unsafe fn n_806a9580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::jr_floor_fire_mgr::fn_806a9580(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::objects::jr_floor_fire::fn_806a9580(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -52681,7 +52681,7 @@ unsafe fn n_806c62d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::bosses::lemmy_foothold_main::fn_806c62d0(gprs[3] as usize) as u32
+        nsmbw::bosses::lemmy_foothold::fn_806c62d0(gprs[3] as usize) as u32
     })
 }
 
@@ -52742,7 +52742,7 @@ unsafe fn n_806c6f00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::bosses::lemmy_foothold_main::fn_806c6f00(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::lemmy_foothold::fn_806c6f00(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -52754,7 +52754,7 @@ unsafe fn n_806c7040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::bosses::lemmy_foothold_main::fn_806c7040(gprs[3] as usize) as u32
+        nsmbw::bosses::lemmy_foothold::fn_806c7040(gprs[3] as usize) as u32
     })
 }
 
@@ -52766,7 +52766,7 @@ unsafe fn n_806c7120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::bosses::lemmy_foothold_main::fn_806c7120(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::bosses::lemmy_foothold::fn_806c7120(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -52778,7 +52778,7 @@ unsafe fn n_806c71e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::bosses::lemmy_foothold_main::fn_806c71e0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::bosses::lemmy_foothold::fn_806c71e0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -52790,7 +52790,7 @@ unsafe fn n_806c7210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::bosses::lemmy_foothold_main::fn_806c7210(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::bosses::lemmy_foothold::fn_806c7210(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -60627,7 +60627,7 @@ unsafe fn n_806f52b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::bottom_bg_for_castle_ludwig::fn_806f52b0(gprs[3] as usize) as u32
+        nsmbw::objects::middle_bg_for_castle_ludwig::fn_806f52b0(gprs[3] as usize) as u32
     })
 }
 
@@ -61110,7 +61110,7 @@ unsafe fn n_806f8ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::mini_game_gun_battery_mgr_obj::fn_806f8ad0(gprs[3] as usize) as u32
+        nsmbw::objects::mini_game_gun_battery_mgr::fn_806f8ad0(gprs[3] as usize) as u32
     })
 }
 
@@ -61804,7 +61804,7 @@ unsafe fn n_806fca20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::mini_game_wire_mesh_mgr_obj::fn_806fca20(gprs[3] as usize) as u32
+        nsmbw::objects::mini_game_wire_mesh_mgr::fn_806fca20(gprs[3] as usize) as u32
     })
 }
 
@@ -67062,7 +67062,7 @@ unsafe fn n_80720630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::peach_castle_sequence_mgr_obj::fn_80720630(gprs[3] as usize) as u32
+        nsmbw::stage::peach_castle_sequence_mgr::fn_80720630(gprs[3] as usize) as u32
     })
 }
 

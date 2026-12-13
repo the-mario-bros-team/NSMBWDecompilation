@@ -16092,6 +16092,7 @@ pub use crate::objects::hana_mountain::*;
 #[allow(unused_imports)]
 pub use crate::objects::iwao_rock::*;
 #[allow(unused_imports)]
+pub use crate::objects::jr_floor_fire::*;
 pub use crate::objects::jr_floor_fire_mgr::*;
 #[allow(unused_imports)]
 pub use crate::objects::kanban_arrow::*;

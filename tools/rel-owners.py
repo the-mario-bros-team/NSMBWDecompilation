@@ -65,6 +65,18 @@ Rules, in order (each only for functions still unplaced):
                    both by the __sinit's states and by the piece's class. The tail twin of
                    this rule stays out: past the last anchor an alien inline can sit there
                    (dInfo_c::clearGameFlag), which is file-inner's one historical wrong.
+  span-pmf       - a listed function whose span holds >=2 state-function pointers (PMF
+                   sub-starts) of one class, all in its piece: the span is that class's
+                   code. (Unguarded, one sub-start is the clearGameFlag alien's shape.)
+  handler-slot   - in a multi-class __sinit segmented into registration blocks, a slot of
+                   a handler vtable stored by one block takes the block's class.
+  ci-elim        - consecutive classInit stubs whose file's __sinit names exactly as many
+                   classes as there are stubs, all but one known: the rest is the last stub.
+  ci-ctor        - a classInit's own constructor takes the singleton evidence class of the
+                   classInit's piece, when every such vote for it agrees.
+  The tail rule also abstains when the candidate's span holds PMF sub-starts unanimous
+  for another class, or when the next piece's __sinit calls/registers it (that piece's
+  global ctor/dtor pair, tailed wrongly from the piece before).
 `between` repeats until nothing changes. Tried and left out, as checked against the symbols:
   - by callers: 8 of 102 wrong (constructors of member objects, called by the class holding them);
   - by the data a function references (a source file's constants sit together): 125 of 299 wrong
@@ -649,6 +661,106 @@ def main():
                 for f in targets:
                     ptmf[f] = (next(iter(names)), s)
 
+    # Multi-class __sinits (JR_FLOOR_FIRE, LemmyFoothold in the corpus): segment
+    # into registration blocks at calls to the module registrator; each block's
+    # StateID strings name its class. PMF targets and handler vtables stored per
+    # block take the block's class, so a mixed piece's state functions land on
+    # the right class instead of the whole piece tailing to one of them.
+    REGISTRATOR = {'d_profileNP': 0x80500160, 'd_basesNP': 0x80600160,
+                   'd_enemiesNP': 0x80a00160, 'd_en_bossNP': 0x80c00160}
+
+    def sinit_events(elf, s):
+        """refs [(pc, ea)], stores [(pc, ea, const-src-or-None)], calls [(pc, target, regs)]
+        over a __sinit body, const-prop like refs_of but keeping positions."""
+        reg, refs, stores, calls, pc = {}, [], [], [], s
+        for _ in range(4000):
+            w = elf.word(pc)
+            if w is None or w == 0x4e800020:
+                break
+            op, d, a, imm = w >> 26, (w >> 21) & 31, (w >> 16) & 31, w & 0xffff
+            if op == 15:
+                if a == 0 or a in reg:
+                    reg[d] = ((imm << 16) + (reg[a] if a else 0)) & 0xffffffff
+                else:
+                    reg.pop(d, None)
+            elif op == 14:
+                if a == 0:
+                    reg[d] = sext16(imm) & 0xffffffff
+                elif a in reg:
+                    reg[d] = (reg[a] + sext16(imm)) & 0xffffffff
+                    refs.append((pc, reg[d]))
+                else:
+                    reg.pop(d, None)
+            elif op == 24:
+                if d in reg:
+                    reg[a] = reg[d] | imm
+                    refs.append((pc, reg[a]))
+                else:
+                    reg.pop(a, None)
+            elif 32 <= op <= 55:
+                if a in reg:
+                    ea = (reg[a] + sext16(imm)) & 0xffffffff
+                    refs.append((pc, ea))
+                    if op in (36, 37, 38, 39, 44, 45, 47):
+                        stores.append((pc, ea, reg.get(d)))
+                    if op & 1 and a:
+                        reg[a] = (reg[a] + sext16(imm)) & 0xffffffff
+                if op in (32, 33, 34, 35, 40, 41, 42, 43, 46):
+                    reg.pop(d, None)
+            elif op == 18:
+                li = w & 0x03fffffc
+                if li & 0x02000000:
+                    li -= 0x04000000
+                if w & 1:
+                    calls.append((pc, (pc + li) & 0xffffffff, dict(reg)))
+                    for r in [0] + list(range(3, 13)):
+                        reg.pop(r, None)
+            elif op == 31:
+                xo, b = (w >> 1) & 0x3ff, (w >> 11) & 31
+                if xo == 444 and d == b:
+                    if d in reg:
+                        reg[a] = reg[d]
+                    else:
+                        reg.pop(a, None)
+                elif xo not in (151, 215, 407, 183, 247, 439, 663, 695, 727, 759, 983, 662, 918):
+                    reg.pop(d, None)
+                    reg.pop(a, None)
+            elif op not in (16, 19, 11, 10, 46, 47, 62, 58):
+                reg.pop(d, None)
+                reg.pop(a, None)
+            pc += 4
+        return refs, stores, calls
+
+    handler_vt = {}   # vtable -> (class, __sinit), from multi-__sinit blocks
+    for m, e in elfs.items():
+        for s in sinits[m]:
+            if len(sinit_names[s]) <= 1:
+                continue
+            refs, stores, calls = sinit_events(e, s)
+            cuts = [pc for pc, t, _r in calls if t == REGISTRATOR[m]] + [1 << 32]
+            prev = s
+            for rpc in cuts:
+                block_refs = [ea for pc, ea in refs if prev <= pc < rpc]
+                block_stores = [v for pc, _ea, v in stores if prev <= pc < rpc and v is not None]
+                names = set()
+                for ea in block_refs + block_stores:
+                    st = e.cstr(ea)
+                    mm = STATE.match(st) if st else None
+                    if mm:
+                        names.add(mm.group(1))
+                if len(names) == 1:
+                    c = next(iter(names))
+                    for r in set(block_refs):
+                        for b in (r, r - 4, r - 8):
+                            w2 = e.word(b + 8)
+                            if e.word(b) == 0 and e.word(b + 4) == 0xffffffff and w2 is not None and e.is_code(w2):
+                                if w2 not in ptmf or ptmf[w2][0] == c:
+                                    ptmf[w2] = (c, s)
+                    for v in block_stores:
+                        if v not in handler_vt and vtable_slots(e, v, main_elf):
+                            handler_vt[v] = (c, s)
+                prev = rpc + 4
+
     # Files: pieces from one classInit to the next.
     pieces = []
     for m, e in elfs.items():
@@ -842,6 +954,106 @@ def main():
             for f in sinit_vtable_slots(p, s):
                 if f < bound:
                     place(f, c, 'sinit-vtable', f'after the __sinit at 0x{s:08x} ({c} states), a slot of a vtable it stores')
+
+    # Mixed-piece corrections (lane Q): exact per-block signals ahead of the
+    # file/between/tail stages, which otherwise sweep a mixed piece's later
+    # class to the earlier class wholesale.
+    piece_of_addr = {}
+    for p in pieces:
+        for a in p['fs']:
+            piece_of_addr[a] = p
+
+    def piece_at(m, a):
+        for p in pieces:
+            if p['m'] == m and p['lo'] <= a < p['hi']:
+                return p
+        return None
+
+    for vt, (c, s) in handler_vt.items():
+        sm = next((m for m, e in elfs.items() if e.is_code(s)), None)
+        sp = piece_at(sm, s) if sm else None
+        if not sp:
+            continue
+        for w in vtable_slots(elfs[sm], vt, main_elf):
+            if s < w < sp['hi'] and piece_of_addr.get(w) is sp:
+                place(w, c, 'handler-slot',
+                      f'a slot of handler vtable 0x{vt:08x} stored by the {c} block of the __sinit at 0x{s:08x}')
+
+    for m, l in funcs.items():
+        for i, a in enumerate(l):
+            end = l[i + 1] if i + 1 < len(l) else elfs[m].text[-1][1]
+            subs = [t for t in ptmf if a < t < end]
+            if len(subs) < 2:
+                continue
+            classes = {ptmf[t][0] for t in subs}
+            pa = piece_of_addr.get(a)
+            if len(classes) != 1 or pa is None or any(piece_at(m, t) is not pa for t in subs):
+                continue
+            c = next(iter(classes))
+            place(a, c, 'span-pmf',
+                  f'span holds {len(subs)} PMF sub-starts of {c} ({", ".join(hex(t) for t in subs[:4])}), all in its piece')
+
+    for i, p in enumerate(pieces):
+        if not p['start']:
+            continue
+        run = run_before(i)
+        cis = [pieces[j]['start'] for j in run if pieces[j]['start']]
+        if len(cis) < 2:
+            continue
+        names = set()
+        for j in run:
+            for s in pieces[j]['ends']:
+                names |= sinit_names[s]
+        if len(names) != len(cis):
+            continue
+        for a in cis:
+            others = {class_init.get(x) or known.get(x) for x in cis if x != a}
+            if None in others or len(others) != len(cis) - 1:
+                continue
+            rest = names - others
+            if len(rest) == 1:
+                c = next(iter(rest))
+                place(a, c, 'ci-elim',
+                      f'classInit run of {len(cis)} stubs; its __sinit names {sorted(names)}, the others are {sorted(others)}')
+
+    def ci_own_ctor(elf, ci):
+        # The constructor a classInit calls with r3 == this (or its tail call),
+        # mirroring own_vtable; None when the ctor is inlined in the classInit.
+        all_elfs = list(elfs.values()) + ([main_elf] if main_elf else [])
+        scan = scan_this(elf, all_elfs, ci, func_starts_all, mark_alloc=True)
+        for _pc, src in reversed(scan['stores60']):
+            if src and src[0] == 'c':
+                return None
+        own = None
+        for c in scan['calls']:
+            if c['idx'] <= scan['alloc_idx']:
+                continue
+            if c['r3'] == ('t', 0):
+                own = c
+                break
+        if own is None and scan['alloc_idx'] >= 0 and len(scan['calls']) > scan['alloc_idx'] + 1:
+            own = scan['calls'][scan['alloc_idx'] + 1]
+        if own is not None:
+            return own['target']
+        return scan['tail']
+
+    ctor_votes = collections.defaultdict(set)
+    for ci, d in cinit.items():
+        ctor = ci_own_ctor(elfs[d['m']], ci)
+        if ctor is None:
+            continue
+        pi = piece_of.get(ci)
+        if pi is None:
+            continue
+        ev = evidence(pieces[pi], ctor)
+        if len(ev) == 1:
+            ctor_votes[ctor].add(next(iter(ev)))
+    for ctor, cs in ctor_votes.items():
+        if len(cs) == 1:
+            c = next(iter(cs))
+            place(ctor, c, 'ci-ctor',
+                  f'constructor called by a classInit whose piece evidence is {c} alone')
+
     # Inside a file.
     for p in pieces:
         if p['multi'] or len(p['ends']) > 1:
@@ -1012,6 +1224,25 @@ def main():
     while fill():
         pass
 
+    # Tail vetoes (lane Q): span PMF sub-starts unanimous for another class, or
+    # the next piece's __sinit calls/registers the candidate (its global
+    # ctor/dtor pair, which sits in the previous piece).
+    sinit_regrefs = collections.defaultdict(list)   # addr -> [(__sinit, 'bl'|'r4')]
+    for m, e in elfs.items():
+        for s in sinits[m]:
+            _refs, scalls, _end = refs_of(e, s)
+            for t, regs in scalls:
+                if e.is_code(t):
+                    sinit_regrefs[t].append((s, 'bl'))
+                if t == REGISTRATOR[m] and regs.get(4) is not None:
+                    sinit_regrefs[regs[4]].append((s, 'r4'))
+
+    def next_piece_sinit_ref(a, m):
+        nxt = next((p for p in pieces if p['m'] == m and p['lo'] > a), None)
+        if nxt is None:
+            return False
+        return any(piece_at(m, s) is nxt for s, _k in sinit_regrefs.get(a, ()))
+
     # Tail rule: A's file runs until the next file-opening classInit.
     for c in set(starts_of.values()):
         mine = [x for x in known if known[x] == c] + [x for x in starts_of if starts_of[x] == c]
@@ -1028,6 +1259,14 @@ def main():
             while n < len(l) and not cur(l[n]):
                 n += 1
             nxt = l[n] if n < len(l) else 0xffffffff
+            if p >= 0 and cur(l[p]):
+                tc = cur(l[p])
+                end_a = l[i + 1] if i + 1 < len(l) else elfs[m].text[-1][1]
+                sclasses = {ptmf[t][0] for t in ptmf if a < t < end_a}
+                if len(sclasses) == 1 and tc not in sclasses:
+                    continue
+                if next_piece_sinit_ref(a, m):
+                    continue
             if p >= 0 and not opens_between(m, l[p], a + 1) and (n == len(l) or cur(l[n]) != cur(l[p])):
                 s = next((s for s in leaders[m] if a < s <= nxt), None)
                 if s is not None:

@@ -67,43 +67,6 @@ pub unsafe fn fn_806f52a0() -> u32 {
     0x8037_7A04
 }
 
-/// Constructs the `0x768`-byte screen in place.
-///
-/// Installs the base vtable `0x8080183C` at `+0x60`, starts the embedded
-/// controller/owner objects at `+0x524` and `+0x544`, and arms the 16-record
-/// state machine at `+0x584` with the pair `0x8007F7A0`/`0x8007F810`.
-///
-/// # Original
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Ghidra: `FUN_806f52b0` at `0x806F52B0` (116 bytes)
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f52b0_FUN_806f52b0.c`
-///
-/// # Arguments
-/// - `this`: zeroed `0x768`-byte object.
-///
-/// # Returns
-/// `this`.
-///
-/// # Side effects
-/// Calls the base constructor `0x80094E80`, `0x80069020`, `0x80169CD0` and
-/// `0x802DC9A0`; the latter gets `0xE4`-byte records in two slots.
-///
-/// # Safety
-/// `this` must be a zeroed object of at least `0x768` bytes.
-///
-/// # Confidence
-/// high - the vtable, the sub-object offsets and the state-machine parameters
-/// are literal.
-pub unsafe fn fn_806f52b0(this: usize) -> usize {
-    platform::call1(0x8009_4E80, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_183C));
-    abi_call1!(0x8006_9020, this + 0x524);
-    platform::write_u32(this + 0x540, 0);
-    abi_call1!(0x8016_9CD0, this + 0x544);
-    abi_call5!(0x802D_C9A0, this + 0x584, 0x8007_F7A0, 0x8007_F810, 0xE4, 2);
-    this
-}
-
 /// Destroys the `0x768`-byte screen and optionally frees it.
 ///
 /// # Original

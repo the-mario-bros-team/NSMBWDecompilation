@@ -108,61 +108,6 @@ pub unsafe fn fn_806a8560() -> usize {
     actor
 }
 
-/// Allocates `0x790` bytes and constructs an unnamed actor with two
-/// transform blocks.
-///
-/// # Original
-/// `FUN_806A8590`, `0x806a8590`, 176 bytes,
-/// `work/ghidra/rel-d_basesNP/export/806a8590_FUN_806a8590.c`.
-/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// The new object, or zero when `0x801628C0` fails. The C prototype is `void`;
-/// the pointer is returned for the factory chain.
-///
-/// # Side effects
-/// Calls the actor base constructor `0x80094E80`, writes the vtable
-/// `0x807F3288` at `+0x60`, builds the transform blocks at `+0x524` and
-/// `+0x64C` (vtable `0x80310ED8`), and clears their `+0x638..+0x648` and
-/// `+0x760..+0x770` fields.
-///
-/// # Safety
-/// The allocator, base constructor and transform helper must be initialised.
-///
-/// # Confidence
-/// high - every field offset and both transform blocks are explicit; the
-/// class name is `// unknown:`.
-pub unsafe fn fn_806a8590() -> usize {
-    let actor = abi_call1!(0x8016_28C0, 0x790) as usize;
-    if actor != 0 {
-        // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
-        // observed: Ghidra drops the `this` argument of 0x80094E80.
-        abi_call1!(0x8009_4E80, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_3288));
-        abi_call1!(0x802D_7AA0, actor + 0x524);
-        platform::write_u32(actor + 0x638, 0);
-        platform::write_u32(actor + 0x63C, 0);
-        platform::write_u8(actor + 0x640, 0);
-        platform::write_u8(actor + 0x641, 0);
-        platform::write_u32(actor + 0x644, 0);
-        platform::write_u32(actor + 0x648, 0);
-        platform::write_u32(actor + 0x524, 0x8031_0ED8);
-        abi_call1!(0x802D_7AA0, actor + 0x64C);
-        platform::write_u32(actor + 0x760, 0);
-        platform::write_u32(actor + 0x764, 0);
-        platform::write_u8(actor + 0x768, 0);
-        platform::write_u8(actor + 0x769, 0);
-        platform::write_u32(actor + 0x76C, 0);
-        platform::write_u32(actor + 0x770, 0);
-        platform::write_u32(actor + 0x64C, 0x8031_0ED8);
-    }
-    // observed: 0x802DCDC0 is the matching save/restore epilogue; omitted.
-    actor
-}
-
 /// Spawns or refreshes the child in one of the owner's 56 slot handles.
 ///
 /// The owner arrives in `r3` and the source record in `r4`.
@@ -331,155 +276,6 @@ pub unsafe fn fn_806a8b90(record: usize, event: usize) {
     }
 }
 
-/// Ends the fireplace actor with its burst effects and death sound.
-///
-/// The `+0xDC..+0xE4` velocity is scaled by `DAT_807CA4DC` into a 12-byte vector,
-/// then two effects (`Wm_en_burst_m` at `0x807F3230` and
-/// `Wm_en_firesnk_icehitsmk_h` at `0x807F3240`) spawn at `+0xAC` with that
-/// vector, sound `0x51F` plays, and the actor is killed through `0x80162510`.
-///
-/// # Original
-/// - Ghidra: `FUN_806a8dd0` at `0x806A8DD0` (196 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8dd0_FUN_806a8dd0.c`
-///
-/// # Arguments
-/// * `actor` - live fireplace actor.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Two effect spawns, one sound, one 8-byte position record and the actor's
-/// removal.
-///
-/// # Safety
-/// `actor` must be live; the two effect systems must be initialised.
-///
-/// # Confidence
-/// high - both resource names, the scale constant, the sound id and every call
-/// argument are literal (the first name is the export's `s__Wm_en_burst_m + 1`).
-pub unsafe fn fn_806a8dd0(actor: usize) {
-    let scale = platform::read_f32(crate::platform::rel(0x807C_A4DC));
-    let mut offset = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xDC) * scale,
-        platform::read_f32(actor + 0xE0) * scale,
-        platform::read_f32(actor + 0xE4) * scale,
-    ]);
-
-    abi_call5!(
-        0x8016_C890,
-        crate::platform::rel(0x807F_3230u32), // "Wm_en_burst_m"
-        0,
-        actor + 0xAC,
-        0,
-        offset.as_mut_ptr() as u32
-    );
-    abi_call5!(
-        0x8016_C890,
-        crate::platform::rel(0x807F_3240u32), // "Wm_en_firesnk_icehitsmk_h"
-        0,
-        actor + 0xAC,
-        0,
-        offset.as_mut_ptr() as u32
-    );
-
-    let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
-    abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor + 0xAC);
-    abi_call4!(
-        0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
-        0x51F,
-        record.as_mut_ptr() as u32,
-        0
-    );
-    abi_call1!(0x8016_2510, actor);
-}
-
-/// Per-frame step of the fireplace actor.
-///
-/// When the `+0x04` flags have bit `0` set, the actor is advanced through
-/// `0x8006CDE0` and `0x800955F0` and its `+0xEC` speed is floored at
-/// `DAT_807CA4E0`. The two model panes at `+0x524` and `+0x64C` then receive
-/// `Wm_jr_fireplace` / `Wm_jr_fireplace_ind` at the position with the `+0xDC`
-/// offset. The `+0x778` and `+0x774` timers count down; the first firing runs
-/// `0x8008C330(+0x148)` and the second hitting zero releases the `+0x524` pane
-/// and kills the actor.
-///
-/// # Original
-/// - Ghidra: `FUN_806a8ee0` at `0x806A8EE0` (316 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8ee0_FUN_806a8ee0.c`
-///
-/// # Arguments
-/// * `actor` - live fireplace actor.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Two pane animations, two timer updates and, on expiry, one release and the
-/// actor's removal.
-///
-/// # Safety
-/// The two panes and the `+0x1EC` status block must be live.
-///
-/// # Confidence
-/// high - both resource names, the two timers, the paragraph constants and every
-/// call argument are literal.
-pub unsafe fn fn_806a8ee0(actor: usize) {
-    if platform::read_u32(actor + 4) & 1 != 0 {
-        abi_call1!(0x8006_CDE0, actor);
-        abi_call1!(0x8009_55F0, actor);
-        if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0
-            && platform::read_f32(actor + 0xEC) < platform::read_f32(crate::platform::rel(0x807C_A4E0))
-        {
-            platform::write_f32(actor + 0xEC, platform::read_f32(crate::platform::rel(0x807C_A4E0)));
-        }
-    }
-
-    // observed: the 12-byte point is the position with the Y adjusted upward.
-    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = platform::read_u32(actor + 0xAC);
-    point[1] = (platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_A4A4))).to_bits();
-    point[2] = platform::read_u32(actor + 0xB4);
-
-    let model = platform::read_u32(actor + 0x524) as usize;
-    abi_call6!(
-        platform::read_u32(model + 0xA0) as usize,
-        actor + 0x524,
-        crate::platform::rel(0x807F_3260u32), // "Wm_jr_fireplace"
-        0,
-        point.as_mut_ptr() as u32,
-        0,
-        actor + 0xDC
-    );
-    let other = platform::read_u32(actor + 0x64C) as usize;
-    abi_call6!(
-        platform::read_u32(other + 0xA0) as usize,
-        actor + 0x64C,
-        crate::platform::rel(0x807F_3270u32), // "Wm_jr_fireplace_ind"
-        0,
-        point.as_mut_ptr() as u32,
-        0,
-        actor + 0xDC
-    );
-
-    if platform::read_i32(actor + 0x778) != 0 {
-        platform::write_i32(actor + 0x778, platform::read_i32(actor + 0x778) - 1);
-    }
-    if platform::read_i32(actor + 0x778) == 0 {
-        abi_call1!(0x8008_C330, actor + 0x148);
-    }
-
-    let remaining = platform::read_i32(actor + 0x774) - 1;
-    platform::write_i32(actor + 0x774, remaining);
-    if remaining < 0 {
-        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + 0x524);
-        abi_call1!(0x8016_2510, actor);
-    }
-}
-
 /// Builds an aim point 224 units above an actor plus a counted forward advance.
 ///
 /// Computes `0.5 * owner[+0x424] + (owner[+0x414] - 224)`, adds
@@ -561,41 +357,6 @@ pub unsafe fn fn_806a93d0(state: usize, free: i32) -> usize {
     state
 }
 
-/// Destroys one registered `daJrFloorFire_c` state object of vtable `0x807F388C`.
-///
-/// # Original
-/// - Ghidra: `FUN_806a9430` at `0x806A9430` (88 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a9430_FUN_806a9430.c`
-///
-/// # Arguments
-/// * `state` - registered state object, or 0.
-/// * `free` - free flag; only a positive value releases the storage.
-///
-/// # Returns
-/// `state` unchanged.
-///
-/// # Side effects
-/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
-///
-/// # Safety
-/// `state` must be null or a live state object; `free` must describe the
-/// allocator that owns it.
-///
-/// # Confidence
-/// high - identical shape to [`fn_806a93d0`]; second state vtable of the same
-/// class cluster. Which of the two vtable slots belongs to `StateID_Burn` and
-/// which to `StateID_Vanish` is not proven, so no state name is claimed.
-pub unsafe fn fn_806a9430(state: usize, free: i32) -> usize {
-    if state != 0 {
-        abi_call2!(0x8015_F800, state, 0);
-        if free > 0 {
-            abi_call1!(0x802B_9280, state);
-        }
-    }
-    state
-}
-
 /// Compares the part of two names after the first `:` separator.
 ///
 /// # Original
@@ -660,34 +421,6 @@ pub unsafe fn fn_806a95b0(object: usize, name: usize) -> bool {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806a9550` at `0x806A9550` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a9550_FUN_806a9550.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a9550(interface: usize, object: u32) -> u32 {
-    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
-}
-
-/// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
 ///
 /// # Original
@@ -711,34 +444,6 @@ pub unsafe fn fn_806a9550(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806a9580` at `0x806A9580` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a9580_FUN_806a9580.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a9580(interface: usize, object: u32) -> u32 {
-    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
-}
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.

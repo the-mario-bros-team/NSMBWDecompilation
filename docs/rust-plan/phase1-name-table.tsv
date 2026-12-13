@@ -3860,18 +3860,18 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3860	d_basesNP	0x806a8500	0x80815b80	src/bosses/jr_fire.rs	fn_806a8500				free		noName			
 3861	d_basesNP	0x806a8530	0x80815bb0	src/bosses/jr_fire.rs	fn_806a8530				free		noName			
 3862	d_basesNP	0x806a8560	0x80815be0	src/objects/jr_floor_fire_mgr.rs	fn_806a8560	daJrFloorFireMgr_c_classInit	daJrFloorFireMgr_c_classInit()		free	daJrFloorFireMgr_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_jr_floor_fire.h#L8 | reviewedE1:34306
-3863	d_basesNP	0x806a8590	0x80815c10	src/objects/jr_floor_fire_mgr.rs	fn_806a8590				free		noName			
+3863	d_basesNP	0x806a8590	0x80815c10	src/objects/jr_floor_fire.rs	fn_806a8590				free		noName			
 3864	d_basesNP	0x806a8640	0x80815cc0	src/objects/jr_floor_fire_mgr.rs	fn_806a8640				free		noName			
 3865	d_basesNP	0x806a8980	0x80816000	src/objects/jr_floor_fire_mgr.rs	fn_806a8980				free		noName			
 3866	d_basesNP	0x806a8a40	0x808160c0	src/objects/jr_floor_fire_mgr.rs	fn_806a8a40				free		noName			
 3867	d_basesNP	0x806a8aa0	0x80816120	src/objects/jr_floor_fire_mgr.rs	fn_806a8aa0				free		noName			
 3868	d_basesNP	0x806a8b90	0x80816210	src/objects/jr_floor_fire_mgr.rs	fn_806a8b90				free		noName			
-3869	d_basesNP	0x806a8dd0	0x80816450	src/objects/jr_floor_fire_mgr.rs	fn_806a8dd0				free		noName			
-3870	d_basesNP	0x806a8ee0	0x80816560	src/objects/jr_floor_fire_mgr.rs	fn_806a8ee0				free		noName			
+3869	d_basesNP	0x806a8dd0	0x80816450	src/objects/jr_floor_fire.rs	fn_806a8dd0				free		noName			
+3870	d_basesNP	0x806a8ee0	0x80816560	src/objects/jr_floor_fire.rs	fn_806a8ee0				free		noName			
 3871	d_basesNP	0x806a93d0	0x80816a50	src/objects/jr_floor_fire_mgr.rs	fn_806a93d0				free		noName			
-3872	d_basesNP	0x806a9430	0x80816ab0	src/objects/jr_floor_fire_mgr.rs	fn_806a9430				free		noName			
-3873	d_basesNP	0x806a9550	0x80816bd0	src/objects/jr_floor_fire_mgr.rs	fn_806a9550				free		noName			
-3874	d_basesNP	0x806a9580	0x80816c00	src/objects/jr_floor_fire_mgr.rs	fn_806a9580				free		noName			
+3872	d_basesNP	0x806a9430	0x80816ab0	src/objects/jr_floor_fire.rs	fn_806a9430				free		noName			
+3873	d_basesNP	0x806a9550	0x80816bd0	src/objects/jr_floor_fire.rs	fn_806a9550				free		noName			
+3874	d_basesNP	0x806a9580	0x80816c00	src/objects/jr_floor_fire.rs	fn_806a9580				free		noName			
 3875	d_basesNP	0x806a95b0	0x80816c30	src/objects/jr_floor_fire_mgr.rs	fn_806a95b0				free		noName			
 3876	d_basesNP	0x806a9670	0x80816cf0	src/objects/jr_floor_fire_mgr.rs	fn_806a9670				free		noName			
 3877	d_basesNP	0x806a96a0	0x80816d20	src/objects/jr_floor_fire_mgr.rs	fn_806a96a0				free		noName			
@@ -4213,16 +4213,16 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4213	d_basesNP	0x806c62a0	0x80833920	src/bosses/lemmy_foothold_main.rs	fn_806c62a0				free		noName			
 4214	d_basesNP	0x806c62b0	0x80833930	src/bosses/lemmy_foothold_main.rs	fn_806c62b0				free		noName			
 4215	d_basesNP	0x806c62c0	0x80833940	src/bosses/lemmy_foothold_main.rs	fn_806c62c0				free		noName			
-4216	d_basesNP	0x806c62d0	0x80833950	src/bosses/lemmy_foothold_main.rs	fn_806c62d0				free		noName			
+4216	d_basesNP	0x806c62d0	0x80833950	src/bosses/lemmy_foothold.rs	fn_806c62d0				free		noName			
 4217	d_basesNP	0x806c6480	0x80833b00	src/bosses/lemmy_foothold_main.rs	fn_806c6480				free		noName			
 4218	d_basesNP	0x806c6680	0x80833d00	src/bosses/lemmy_foothold_main.rs	fn_806c6680				free		noName			
 4219	d_basesNP	0x806c6770	0x80833df0	src/bosses/lemmy_foothold_main.rs	fn_806c6770				free		noName			
 4220	d_basesNP	0x806c6e40	0x808344c0	src/bosses/lemmy_foothold_main.rs	fn_806c6e40				free		noName			
-4221	d_basesNP	0x806c6f00	0x80834580	src/bosses/lemmy_foothold_main.rs	fn_806c6f00				free		noName			
-4222	d_basesNP	0x806c7040	0x808346c0	src/bosses/lemmy_foothold_main.rs	fn_806c7040				free		noName			
-4223	d_basesNP	0x806c7120	0x808347a0	src/bosses/lemmy_foothold_main.rs	fn_806c7120				free		noName			
-4224	d_basesNP	0x806c71e0	0x80834860	src/bosses/lemmy_foothold_main.rs	fn_806c71e0				free		noName			
-4225	d_basesNP	0x806c7210	0x80834890	src/bosses/lemmy_foothold_main.rs	fn_806c7210				free		noName			
+4221	d_basesNP	0x806c6f00	0x80834580	src/bosses/lemmy_foothold.rs	fn_806c6f00				free		noName			
+4222	d_basesNP	0x806c7040	0x808346c0	src/bosses/lemmy_foothold.rs	fn_806c7040				free		noName			
+4223	d_basesNP	0x806c7120	0x808347a0	src/bosses/lemmy_foothold.rs	fn_806c7120				free		noName			
+4224	d_basesNP	0x806c71e0	0x80834860	src/bosses/lemmy_foothold.rs	fn_806c71e0				free		noName			
+4225	d_basesNP	0x806c7210	0x80834890	src/bosses/lemmy_foothold.rs	fn_806c7210				free		noName			
 4226	d_basesNP	0x806c7240	0x808348c0	src/bosses/lemmy_foothold_main.rs	fn_806c7240				free		noName			
 4227	d_basesNP	0x806c7300	0x80834980	src/bosses/lemmy_foothold_main.rs	fn_806c7300				free		noName			
 4228	d_basesNP	0x806c7330	0x808349b0	src/bosses/lemmy_foothold_main.rs	fn_806c7330				free		noName			
@@ -4848,7 +4848,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4848	d_basesNP	0x806f5220	0x808628a0	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f5220	daMiddleBGForCastleLudwig_c_classInit	daMiddleBGForCastleLudwig_c_classInit()		free	daMiddleBGForCastleLudwig_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_middle_bg_for_castle_ludwig.h#L10 | reviewedE1:34933
 4849	d_basesNP	0x806f5250	0x808628d0	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f5250	daBottomBGForCastleLudwig_c_classInit	daBottomBGForCastleLudwig_c_classInit()		free	daBottomBGForCastleLudwig_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_middle_bg_for_castle_ludwig.h#L41 | reviewedE1:34934
 4850	d_basesNP	0x806f52a0	0x80862920	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f52a0				free		noName			
-4851	d_basesNP	0x806f52b0	0x80862930	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f52b0				free		noName			
+4851	d_basesNP	0x806f52b0	0x80862930	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f52b0				free		noName			
 4852	d_basesNP	0x806f5330	0x808629b0	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f5330				free		noName			
 4853	d_basesNP	0x806f5640	0x80862cc0	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f5640				free		noName			
 4854	d_basesNP	0x806f5a30	0x808630b0	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f5a30				free		noName			
@@ -4887,7 +4887,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4887	d_basesNP	0x806f8a40	0x808660c0	src/objects/mini_game_balloon_stick.rs	fn_806f8a40				free		noName			
 4888	d_basesNP	0x806f8a70	0x808660f0	src/objects/mini_game_gun_battery_mgr.rs	fn_806f8a70	daMiniGameGunBatteryMgr_c_classInit	daMiniGameGunBatteryMgr_c_classInit()		free	daMiniGameGunBatteryMgr_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_mini_game_gun_battery_mgr.h#L12 | reviewedE1:34963
 4889	d_basesNP	0x806f8aa0	0x80866120	src/objects/mini_game_gun_battery_mgr_obj.rs	fn_806f8aa0	daMiniGameGunBatteryMgrObj_c_classInit	daMiniGameGunBatteryMgrObj_c_classInit()		free	daMiniGameGunBatteryMgrObj_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_mini_game_gun_battery_mgr.h#L32 | reviewedE1:34964
-4890	d_basesNP	0x806f8ad0	0x80866150	src/objects/mini_game_gun_battery_mgr_obj.rs	fn_806f8ad0				free		noName			
+4890	d_basesNP	0x806f8ad0	0x80866150	src/objects/mini_game_gun_battery_mgr.rs	fn_806f8ad0				free		noName			
 4891	d_basesNP	0x806f8b90	0x80866210	src/objects/mini_game_gun_battery_mgr_obj.rs	fn_806f8b90	daMiniGameGunBatteryMgrObj_c::daMiniGameGunBatteryMgrObj_c	daMiniGameGunBatteryMgrObj_c::daMiniGameGunBatteryMgrObj_c() : mStateMgr(*this, StateID_ShowRule)	daMiniGameGunBatteryMgrObj_c	class	daMiniGameGunBatteryMgrObj_c	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_actors\d_a_mini_game_gun_battery_mgr.cpp | reviewedE1:34965
 4892	d_basesNP	0x806f8d50	0x808663d0	src/objects/mini_game_gun_battery_mgr_obj.rs	fn_806f8d50				free		noName			
 4893	d_basesNP	0x806f8d90	0x80866410	src/objects/mini_game_gun_battery_mgr_obj.rs	fn_806f8d90				free		noName			
@@ -4942,7 +4942,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4942	d_basesNP	0x806fc990	0x8086a010	src/objects/mini_game_wire_mesh.rs	fn_806fc990				free		noName			
 4943	d_basesNP	0x806fc9c0	0x8086a040	src/objects/mini_game_wire_mesh_mgr.rs	fn_806fc9c0	daMiniGameWireMeshMgr_c_classInit	daMiniGameWireMeshMgr_c_classInit()		free	daMiniGameWireMeshMgr_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_mini_game_wire_mesh_mgr.h#L12 | reviewedE1:35014
 4944	d_basesNP	0x806fc9f0	0x8086a070	src/objects/mini_game_wire_mesh_mgr_obj.rs	fn_806fc9f0	daMiniGameWireMeshMgrObj_c_classInit	daMiniGameWireMeshMgrObj_c_classInit()		free	daMiniGameWireMeshMgrObj_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_mini_game_wire_mesh_mgr.h#L32 | reviewedE1:35015
-4945	d_basesNP	0x806fca20	0x8086a0a0	src/objects/mini_game_wire_mesh_mgr_obj.rs	fn_806fca20				free		noName			
+4945	d_basesNP	0x806fca20	0x8086a0a0	src/objects/mini_game_wire_mesh_mgr.rs	fn_806fca20				free		noName			
 4946	d_basesNP	0x806fcae0	0x8086a160	src/objects/mini_game_wire_mesh_mgr_obj.rs	fn_806fcae0				free		noName			
 4947	d_basesNP	0x806fcc60	0x8086a2e0	src/objects/mini_game_wire_mesh_mgr_obj.rs	fn_806fcc60				free		noName			
 4948	d_basesNP	0x806fcca0	0x8086a320	src/objects/mini_game_wire_mesh_mgr_obj.rs	fn_806fcca0				free		noName			
@@ -5360,7 +5360,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5360	d_basesNP	0x807205a0	0x8088dc20	src/stage/peach_castle_block.rs	fn_807205a0				free		noName			
 5361	d_basesNP	0x807205d0	0x8088dc50	src/stage/peach_castle_sequence_mgr.rs	fn_807205d0	daPeachCastleSequenceMgr_c_classInit	daPeachCastleSequenceMgr_c_classInit()		free	daPeachCastleSequenceMgr_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_peach_castle_sequence_mgr.h#L9 | reviewedE1:35296
 5362	d_basesNP	0x80720600	0x8088dc80	src/stage/peach_castle_sequence_mgr_obj.rs	fn_80720600	daPeachCastleSequenceMgrObj_c_classInit	daPeachCastleSequenceMgrObj_c_classInit()		free	daPeachCastleSequenceMgrObj_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_peach_castle_sequence_mgr.h#L29 | reviewedE1:35297
-5363	d_basesNP	0x80720630	0x8088dcb0	src/stage/peach_castle_sequence_mgr_obj.rs	fn_80720630				free		noName			
+5363	d_basesNP	0x80720630	0x8088dcb0	src/stage/peach_castle_sequence_mgr.rs	fn_80720630				free		noName			
 5364	d_basesNP	0x80720720	0x8088dda0	src/stage/peach_castle_sequence_mgr_obj.rs	fn_80720720	daPeachCastleSequenceMgrObj_c::daPeachCastleSequenceMgrObj_c	daPeachCastleSequenceMgrObj_c::daPeachCastleSequenceMgrObj_c()	daPeachCastleSequenceMgrObj_c	class	daPeachCastleSequenceMgrObj_c	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_peach_castle_sequence_mgr.h#L35 | reviewedE1:35298
 5365	d_basesNP	0x80720890	0x8088df10	src/stage/peach_castle_sequence_mgr_obj.rs	fn_80720890				free		noName			
 5366	d_basesNP	0x807208d0	0x8088df50	src/stage/peach_castle_sequence_mgr_obj.rs	fn_807208d0				free		noName			

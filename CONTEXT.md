@@ -104,8 +104,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL owners: `tools/rel-owners.py` places 7,376 of 7,649 ownerless REL
-    functions and the move has run (`38acf57`): 273 are still unowned
+  - REL owners: `tools/rel-owners.py` places 7,366 of 7,649 ownerless REL
+    functions and the move has run (`38acf57`): 283 are still unowned
     (`docs/LAYOUT.md`, "Still to do"). The 15 player-owned functions have now
     moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
     `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
@@ -340,6 +340,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   whole-body __sinit scans recover no new names (422/422 agreement,
   0/83 empty sinits gain one); lane J mapped Wendy TU3-TU5 structurally
   (world-map demo/camera classes) but no naming signal votes there.
+  Fifth follow-up: lane Q mixed-piece corrections integrated - per-block
+  PMF/handler segmentation of the 2 multi-class __sinits (`span-pmf`
+  >=2-subs guard 573/0 in lane Q, `handler-slot`, `ci-elim`, `ci-ctor`
+  158/0 in-tree) plus two tail vetoes (span-PMF unanimous-other,
+  next-piece __sinit bl/r4 reference). Fixed 16 wrong owners the tail
+  sweep had produced (JR_FLOOR_FIRE plain vs Mgr x6, LemmyFoothold vs
+  Main x6, CastleLudwig/MiniGame/PeachSeq ci-ctor flips x4) and unowned
+  10 rows whose chains broke at the corrected anchors (MD_CAMERA
+  global pair correctly out of dCsSeqMng_c; JR 0x806a8b90 manual-plain
+  verdict has no rule and stays unowned): owners 7,376 -> 7,366, 283
+  unowned. Lane S terminal audit: 240 of the then-273 are unplaceable in
+  principle (24 CRT glue, 50 Wendy TU, 166 unnamed-absent); lanes R/T
+  closed the CAMERA BSS-vtable and whole-body sinit-vtable routes.
 - **2026-12-13, Claude on PLEXPC (Phase 1 switch complete + player typing):**
   every tabled body is switched in by default except the 108 documented
   `EXCLUDED` in `crates/native-hooks/src/lib.rs` (never-returns, `asm!` stubs,
