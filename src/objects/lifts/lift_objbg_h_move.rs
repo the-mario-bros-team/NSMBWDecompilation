@@ -328,3 +328,56 @@ pub unsafe fn fn_806cde00(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_806cde30(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
+
+/// Tests the actor against a height probe and reports whether it is inside it.
+///
+/// # Original
+/// `FUN_806CD760`, `0x806CD760`, 136 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806cd760_FUN_806cd760.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - `remo_lift_up` actor; probe origin `+0x9AF0`, extra height
+///   `+0x9B10`, collision byte `+0x349`.
+///
+/// # Returns
+/// `1` when `0x800B56E0` reports an intersection, `0` otherwise. The C computes
+/// `(-u | u) >> 31`, which is the usual "nonzero to one" idiom.
+///
+/// # Side effects
+/// Passes a three-float position (x plus `+0x9B10`, y, z) and a four-float
+/// extent pair built from `0x807CB374`/`0x807CB370` to `0x800B56E0`.
+/// `// unknown:` the exact probe semantics.
+///
+/// # Safety
+/// `actor` must be live and the collision system initialised.
+///
+/// # Confidence
+/// high - the probe inputs and the nonzero normalisation are explicit.
+pub unsafe fn fn_806cd760(actor: usize) -> u32 {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0x9B10),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let mut extents = crate::platform::GuestLocal::new( [
+        platform::read_f32(crate::platform::rel(0x807C_B374)),
+        platform::read_f32(crate::platform::rel(0x807C_B374)),
+        platform::read_f32(crate::platform::rel(0x807C_B370)),
+        platform::read_f32(crate::platform::rel(0x807C_B370)),
+    ]);
+    // unknown: 0x800B56E0 performs the actual shape test; the four-word extent
+    // block is inferred from the two repeated constants.
+    let hit = abi_call4!(
+        0x800B_56E0,
+        position.as_mut_ptr() as u32,
+        actor + 0x9AF0,
+        extents.as_mut_ptr() as u32,
+        platform::read_u8(actor + 0x349)
+    );
+    if hit != 0 {
+        1
+    } else {
+        0
+    }
+}

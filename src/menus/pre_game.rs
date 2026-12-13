@@ -560,3 +560,113 @@ pub unsafe fn fn_80c4fde0(actor: usize) {
     // observed: li r3,0 ; b 0x8016F640 - the actor pointer is discarded.
     platform::call1(0x8016_F640, 0);
 }
+
+/// Initializes the three-entry `+0x2E4` phase timer when the actor has no
+/// active animation.
+///
+/// The phase is `3` in the normal scene (`0x80315B98 == 0` and the byte at
+/// `0x80315B9D` is not `')'`), otherwise `6`.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c50460`, address `0x80C50460`, size 128 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c50460_FUN_80c50460.c`.
+///
+/// # Arguments
+/// * `actor` - actor with the four `+0x2F4..+0x300` words and the phase at
+///   `+0x2E4`.
+///
+/// # Side effects
+/// When `0x800C9610(actor, 0)` returns zero, writes four `-1` words and the
+/// selected phase.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the guard, the scene test and all five stores are literal.
+pub unsafe fn fn_80c50460(actor: usize) {
+    if platform::call2(0x800C_9610, actor as u32, 0) == 0 {
+        platform::write_u32(actor + 0x2F4, 0xFFFF_FFFF);
+        platform::write_u32(actor + 0x2F8, 0xFFFF_FFFF);
+        platform::write_u32(actor + 0x2FC, 0xFFFF_FFFF);
+        platform::write_u32(actor + 0x300, 0xFFFF_FFFF);
+        if platform::read_u32(0x8031_5B98) == 0 && platform::read_u8(0x8031_5B9D) != 0x29 {
+            platform::write_u32(actor + 0x2E4, 3);
+        } else {
+            platform::write_u32(actor + 0x2E4, 6);
+        }
+    }
+}
+
+/// Reads the four controller slot counts and selects the next phase.
+///
+/// When neither top bit of `0x80429F80` is set and `+0x304` is non-zero, each
+/// enabled controller (`0x80354E50..0x80354E5C`) contributes the signed value
+/// at its object's `+0x50`. A negative value returns immediately; otherwise it
+/// is stored to `+0x2F4/+0x2F8/+0x2FC/+0x300` and a value below two sets the
+/// "ready" flag. Ready runs `0x800C92F0(actor, 3, 0)`, [`fn_80c4fdf0`],
+/// `0x800C9560(actor)`, class slot `+0x10` and stores phase 4; not ready runs
+/// `0x80C4FDE0(actor)` and stores phase 7. The same not-ready path is taken
+/// when either top bit of `0x80429F80` is set.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c504e0`, address `0x80C504E0`, size 388 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c504e0_FUN_80c504e0.c`.
+///
+/// # Arguments
+/// * `actor` - `+0x2E4` phase actor with the counts, the slot table and the
+///   phase word.
+///
+/// # Side effects
+/// Up to four count writes, the flash update, one class call and the phase
+/// write.
+///
+/// # Safety
+/// Every enabled controller object must be readable at `+0x50`; the class
+/// vtable at `+0x08` must be valid on the ready path.
+///
+/// # Confidence
+/// high - the guard bits, the early return, the four controller reads and both
+/// phase values are literal.
+pub unsafe fn fn_80c504e0(actor: usize) {
+    let input = platform::read_u32(0x8042_9F80);
+    if (input & 0x8000_0000) != 0 || (input & 0x4000_0000) != 0 {
+        platform::call1(crate::platform::rel(0x80C4_FDE0), actor as u32);
+        platform::write_u32(actor + 0x2E4, 7);
+        return;
+    }
+
+    let mut ready = false;
+    if platform::read_u32(actor + 0x304) != 0 {
+        let controllers = platform::read_u32(0x8042_A028) as usize;
+        for index in 0..4 {
+            if platform::read_u32(0x8035_4E50 + index * 4) == 0 {
+                continue;
+            }
+            let controller = platform::read_u32(controllers + 4 + index * 4) as usize;
+            let value = platform::read_i32(controller + 0x50);
+            if value < 0 {
+                return;
+            }
+            platform::write_i32(actor + 0x2F4 + index * 4, value);
+            if value < 2 {
+                ready = true;
+            }
+        }
+    }
+
+    if ready {
+        platform::call3(0x800C_92F0, actor as u32, 3, 0);
+        fn_80c4fdf0(actor);
+        platform::call1(0x800C_9560, actor as u32);
+        let vtable = platform::read_u32(actor + 0x08) as usize;
+        let function = platform::read_u32(vtable + 0x10) as usize;
+        platform::call1(function, actor as u32);
+        platform::write_u32(actor + 0x2E4, 4);
+    } else {
+        platform::call1(crate::platform::rel(0x80C4_FDE0), actor as u32);
+        platform::write_u32(actor + 0x2E4, 7);
+    }
+}

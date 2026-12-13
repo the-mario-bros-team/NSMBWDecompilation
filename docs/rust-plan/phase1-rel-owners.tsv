@@ -1721,6 +1721,7 @@ d_basesNP	0x806cd050	daLiftObjbgHMove_c	classInit	daLiftObjbgHMove_c_classInit (
 d_basesNP	0x806cd120	daLiftObjbgHMove_c	tail	after 0x806cd050, before the file opened at 0x806cd210 (classInit of AC_LIFT_OBJBG_HMOVE_BIG)
 d_basesNP	0x806cd190	daLiftObjbgHMove_c	tail	after 0x806cd120, before the file opened at 0x806cd210 (classInit of AC_LIFT_OBJBG_HMOVE_BIG)
 d_basesNP	0x806cd210	daLiftObjbgHMoveBig_c	classInit	daLiftObjbgHMoveBig_c_classInit (phase1-class-bases.tsv)
+d_basesNP	0x806cd760	daLiftObjbgHMove_c	data-pure	data refs shared only with daLiftObjbgHMove_c functions; piece evidence agrees; callers none known
 d_basesNP	0x806cdce0	daLiftObjbgHMove_c	sinit-vtable	after the __sinit at 0x806cdb20 (daLiftObjbgHMove_c states), a slot of a vtable it stores
 d_basesNP	0x806cde00	daLiftObjbgHMove_c	sinit-vtable	after the __sinit at 0x806cdb20 (daLiftObjbgHMove_c states), a slot of a vtable it stores
 d_basesNP	0x806cde30	daLiftObjbgHMove_c	sinit-vtable	after the __sinit at 0x806cdb20 (daLiftObjbgHMove_c states), a slot of a vtable it stores
@@ -5466,6 +5467,16 @@ d_enemiesNP	0x80a9f080	daEnBigKanon_c	between	0x80a9efe0 and 0x80a9f770
 d_enemiesNP	0x80a9f460	daEnBigKanon_c	between	0x80a9f080 and 0x80a9f770
 d_enemiesNP	0x80a9f750	daEnBigKanon_c	between	0x80a9f460 and 0x80a9f770
 d_enemiesNP	0x80a9f770	daEnBigKanon_c	vtable	slot of daEnBigKanon_c
+d_enemiesNP	0x80a9fd50	daEnKanon_c	data-pure	data refs shared only with daEnKanon_c functions; piece evidence agrees; callers ['daEnBigKanon_c', 'daEnKanon_c']
+d_enemiesNP	0x80a9fe70	daEnKanon_c	data-pure	data refs shared only with daEnKanon_c functions; piece evidence agrees; callers none known
+d_enemiesNP	0x80a9ff20	daEnKanon_c	data-pure	data refs shared only with daEnKanon_c functions; piece evidence agrees; callers ['daEnKanon_c']
+d_enemiesNP	0x80aa0080	daEnKanon_c	between	0x80a9ff20 and 0x80aa00a0
+d_enemiesNP	0x80aa00a0	daEnKanon_c	data-pure	data refs shared only with daEnKanon_c functions; piece evidence agrees; callers ['daEnKanon_c']
+d_enemiesNP	0x80aa01d0	daEnKanon_c	between	0x80aa00a0 and 0x80aa04c0
+d_enemiesNP	0x80aa0270	daEnKanon_c	between	0x80aa01d0 and 0x80aa04c0
+d_enemiesNP	0x80aa02d0	daEnKanon_c	between	0x80aa0270 and 0x80aa04c0
+d_enemiesNP	0x80aa0300	daEnKanon_c	between	0x80aa02d0 and 0x80aa04c0
+d_enemiesNP	0x80aa0340	daEnKanon_c	between	0x80aa0300 and 0x80aa04c0
 d_enemiesNP	0x80aa14e0	daEnKanon_c	sinit-states	the __sinit that builds daEnKanon_c::StateID_*
 d_enemiesNP	0x80aa1bf0	daEnKanon_c	sinit-vtable	after the __sinit at 0x80aa14e0 (daEnKanon_c states), a slot of a vtable it stores
 d_enemiesNP	0x80aa1c50	daEnKanon_c	sinit-vtable	after the __sinit at 0x80aa14e0 (daEnKanon_c states), a slot of a vtable it stores
@@ -7344,3 +7355,5 @@ d_en_bossNP	0x80c4f4b0	dPreGame_c	between	0x80c4f3a0 and 0x80c4ff10
 d_en_bossNP	0x80c4fc70	dPreGame_c	between	0x80c4f4b0 and 0x80c4ff10
 d_en_bossNP	0x80c4fde0	dPreGame_c	between	0x80c4fc70 and 0x80c4ff10
 d_en_bossNP	0x80c4fdf0	dPreGame_c	between	0x80c4fde0 and 0x80c4ff10
+d_en_bossNP	0x80c50460	dPreGame_c	between	0x80c4ff10 and 0x80c504e0
+d_en_bossNP	0x80c504e0	dPreGame_c	data-pure	data refs shared only with dPreGame_c functions; piece evidence agrees; callers none known

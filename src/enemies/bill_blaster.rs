@@ -1045,3 +1045,522 @@ pub unsafe fn fn_80aa1f80(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
+
+/// `daEnKanon_c` clip selector: binds clip `index` and records it at `+0x84C`.
+///
+/// The clip name comes from the `0x80B528F0` pointer table and the flag word
+/// from `0x80B2F340 + index * 4`. The clip is attached with that flag and the
+/// `0x80B2F2E0` blend is applied to the `+0x54C`/`+0x70C` pair.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9fd50` at `0x80A9FD50` (140 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9fd50_FUN_80a9fd50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: `daEnKanon_c` actor.
+/// - `index`: clip index into both tables.
+///
+/// # Side effects
+/// Rebinds the `+0x70C` clip and writes `+0x84C`.
+///
+/// # Safety
+/// `index` must be inside both tables.
+///
+/// # Confidence
+/// high - both table reads, the flag argument, the blend and the store are
+/// literal.
+pub unsafe fn fn_80a9fd50(actor: usize, index: usize) {
+    let mut clip = crate::platform::GuestLocal::new( [call2(
+        W118_FN_8023A0B0,
+        (actor + 0x548) as u32,
+        platform::read_u32(crate::platform::rel(W118_PTR_80B528F0) + index * 4),
+    )]);
+    call4(
+        W118_FN_801651F0,
+        (actor + 0x70C) as u32,
+        (actor + 0x54C) as u32,
+        clip.as_mut_ptr() as u32,
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F340) + index * 4),
+    );
+    call3_f64(
+        W118_FN_80169F80,
+        read_f32(crate::platform::rel(W118_DAT_80B2F2E0)) as f64,
+        (actor + 0x54C) as u32,
+        (actor + 0x70C) as u32,
+    );
+    platform::write_u32(actor + 0x84C, index as u32);
+}
+
+/// `daEnKanon_c` box-vs-point test with the two per-side dimension pairs.
+///
+/// The first box is `(0x80B2F2F4, 0x80B2F2F4, 0x80B2F2E0, 0x80B2F2E0)` and
+/// the second `(0x80B2F354, 0x80B2F354, 0x80B2F2FC, 0x80B2F2FC)`. A hit from
+/// `0x800B56E0` or, failing that, from `0x80064DA0` reports `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9fe70` at `0x80A9FE70` (176 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9fe70_FUN_80a9fe70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: `daEnKanon_c` actor.
+/// - `position`: point to test.
+///
+/// # Returns
+/// `1` on either hit, `0` otherwise.
+///
+/// # Side effects
+/// None; both calls are tests.
+///
+/// # Safety
+/// `position` must be readable for the shape the callees expect.
+///
+/// # Confidence
+/// high - both boxes, the side byte and the two calls are literal.
+pub unsafe fn fn_80a9fe70(actor: usize, position: usize) -> u32 {
+    let mut dimensions = crate::platform::GuestLocal::new( [
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2F4)),
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2F4)),
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2E0)),
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2E0)),
+    ]);
+    let mut offsets = crate::platform::GuestLocal::new( [
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F354)),
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F354)),
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2FC)),
+        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2FC)),
+    ]);
+    let side = platform::read_u8(actor + 0x349) as u32;
+
+    if call4(
+        W118_FN_800B56E0,
+        position as u32,
+        dimensions.as_mut_ptr() as u32,
+        offsets.as_mut_ptr() as u32,
+        side,
+    ) != 0
+    {
+        return 1;
+    }
+    if call4(
+        W118_FN_80064DA0,
+        actor as u32,
+        position as u32,
+        dimensions.as_mut_ptr() as u32,
+        side,
+    ) != 0
+    {
+        return 1;
+    }
+    0
+}
+
+/// `daEnKanon_c` contact flags and frame tail.
+///
+/// The `+0x1EC` block drives the flag byte: a contact sets bit `1`, the
+/// `0x80072CB0` overlap tests set bit `4`, and the two results are or-ed into
+/// the `+0x274` mask word. The side is chosen by comparing `+0xAC - +0x238`
+/// against the zero word; the table at `0x8042C1A0` supplies the two signed
+/// probe offsets. `0x80AA0080` closes the step with the `0x80B2F2E0` wide
+/// blend.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9ff20` at `0x80A9FF20` (348 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9ff20_FUN_80a9ff20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: `daEnKanon_c` actor.
+///
+/// # Returns
+/// The flag byte (bit `0` contact, bit `1` animation, bit `2` overlap).
+///
+/// # Side effects
+/// Writes `+0xEC`, or-s `+0x274` and runs the frame tail.
+///
+/// # Safety
+/// The `+0x1EC` block and the `0x8042C1A0` table must be readable.
+///
+/// # Confidence
+/// medium - the flag bits, the table index and the frame tail are literal; the
+/// `2^52 + 2^31` magic constant at `0x80B2F338` is modelled as the signed-byte
+/// conversion it performs.
+pub unsafe fn fn_80a9ff20(actor: usize) -> u8 {
+    call1(W118_FN_80096F60, actor as u32);
+    let mut flags = if call1(W118_FN_80070CB0, (actor + 0x1EC) as u32) != 0 {
+        1u8
+    } else {
+        0u8
+    };
+    if flags != 0 {
+        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(W118_DAT_80B2F2F4)));
+    }
+    if call2(W118_FN_8006EF40, (actor + 0x1EC) as u32, 0) != 0 {
+        flags |= 2;
+    }
+
+    let side = if read_f32(actor + 0xAC) - read_f32(actor + 0x238)
+        < read_f32(crate::platform::rel(W118_DAT_80B2F2F4))
+    {
+        1usize
+    } else {
+        0usize
+    };
+
+    // observed: `(double)CONCAT44(0x43300000, c ^ 0x80000000) - 0x80B2F338`
+    // is the Metrowerks signed-byte-to-double idiom, i.e. the signed byte at
+    // `0x8042C1A0 + side` widened to `f32`.
+    let mut offset = crate::platform::GuestLocal::new( [(platform::read_u8(DAT_8042C1A0 + side) as i8 as f32).to_bits()]);
+    let first = call2(
+        W118_FN_80072CB0,
+        (actor + 0x1EC) as u32,
+        offset.as_mut_ptr() as u32,
+    );
+    if first != 0 {
+        flags |= 4;
+    }
+
+    let other_side = side ^ 1;
+    let mut offset = crate::platform::GuestLocal::new( [(platform::read_u8(DAT_8042C1A0 + other_side) as i8 as f32).to_bits()]);
+    let second = call2(
+        W118_FN_80072CB0,
+        (actor + 0x1EC) as u32,
+        offset.as_mut_ptr() as u32,
+    );
+
+    platform::write_u32(
+        actor + 0x274,
+        platform::read_u32(actor + 0x274) | first | second,
+    );
+    call3_f64(
+        crate::platform::rel(W118_FN_80AA0080),
+        read_f32(crate::platform::rel(W118_DAT_80B2F2E0)) as f64,
+        actor as u32,
+        (actor + 0xAC) as u32,
+    );
+    flags
+}
+
+/// Dispatches to the notice trigger or the ground probe on bit 0 of `+4`.
+///
+/// `r3`, `r4` and `f1` are forwarded unchanged to the selected tail callee.
+/// The `cmpli 1` / `bnelr` pair between the two branches is dead for a one-bit
+/// value, so the port keeps the two-way select.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa0080` at `0x80AA0080` (28 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa0080_FUN_80aa0080.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor (`r3`), `+0x004` bit 0 is the selector.
+/// - `point`: the point record (`r4`).
+/// - `scale`: the scale passed in `f1`.
+///
+/// # Returns
+/// The selected callee's result.
+///
+/// # Side effects
+/// Tail-branches to `0x80097170` (bit clear) or `0x80097250` (bit set), both as
+/// `(f1 scale, r3 this, r4 point)`.
+///
+/// # Safety
+/// Both `this` and `point` must be live for the selected probe.
+///
+/// # Confidence
+/// high - both tail targets are module-0 import addends and the selector mask
+/// is literal; the `bnelr` is retained as the `bit != 1` early return.
+pub unsafe fn fn_80aa0080(this: usize, point: usize, scale: f32) -> u32 {
+    let bit = platform::read_u32(this + 4) & 1;
+    if bit == 0 {
+        return call3_f64(W140_FN_80097170, scale as f64, this as u32, point as u32);
+    }
+    // observed: `cmpli cr0,0,1` / `bnelr` - dead for a one-bit value.
+    if bit != 1 {
+        return 0;
+    }
+    call3_f64(W140_FN_80097250, scale as f64, this as u32, point as u32)
+}
+
+/// Emits the landing smoke for a `daEnKanon_c` animation frame.
+///
+/// Only the airborne variant (`+0x872 == 1`) is handled. The body compares
+/// the `+0x70C` clip frame with `15.0`/`48.0` (first snapshot at `+0x750`) and
+/// then with `0.0`/`31.0` (second snapshot at `+0x744`). The resulting point
+/// is offered to `0x80A9FE70`; when that returns `0`, the
+/// `Wm_en_landsmoke_s` effect is spawned with a uniform `1.3` scale.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa00a0` at `0x80AA00A0` (292 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa00a0_FUN_80aa00a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanon_c` actor.
+///
+/// # Side effects
+/// May spawn one `Wm_en_landsmoke_s` effect.
+///
+/// # Safety
+/// The animation holder and the effect helper must be valid.
+///
+/// # Confidence
+/// high - the four frame values, both snapshots and the effect call are
+/// explicit.
+pub unsafe fn fn_80aa00a0(actor: usize) {
+    if platform::read_u16(actor + 0x872) != 1 {
+        return;
+    }
+
+    let mut found = false;
+    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+
+    let first = call1_ret_f32(FN_80168080, (actor + 0x70C) as u32);
+    if first == read_f32(crate::platform::rel(0x80B2_F358)) {
+        *position = [
+            platform::read_u32(actor + 0x750),
+            platform::read_u32(actor + 0x754),
+            platform::read_u32(actor + 0x758),
+        ];
+        found = true;
+    } else {
+        let second = call1_ret_f32(FN_80168080, (actor + 0x70C) as u32);
+        if second == read_f32(crate::platform::rel(0x80B2_F35C)) {
+            *position = [
+                platform::read_u32(actor + 0x750),
+                platform::read_u32(actor + 0x754),
+                platform::read_u32(actor + 0x758),
+            ];
+            found = true;
+        } else {
+            let third = call1_ret_f32(FN_80168080, (actor + 0x70C) as u32);
+            if third == read_f32(crate::platform::rel(0x80B2_F2F4)) {
+                *position = [
+                    platform::read_u32(actor + 0x744),
+                    platform::read_u32(actor + 0x748),
+                    platform::read_u32(actor + 0x74C),
+                ];
+                found = true;
+            } else {
+                let fourth = call1_ret_f32(FN_80168080, (actor + 0x70C) as u32);
+                if fourth == read_f32(crate::platform::rel(0x80B2_F360)) {
+                    *position = [
+                        platform::read_u32(actor + 0x744),
+                        platform::read_u32(actor + 0x748),
+                        platform::read_u32(actor + 0x74C),
+                    ];
+                    found = true;
+                }
+            }
+        }
+    }
+
+    if call2(
+        crate::platform::rel(0x80A9_FE70),
+        actor as u32,
+        position.as_mut_ptr() as u32,
+    ) == 0
+        && found
+    {
+        let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x80B2_F324)); 3]);
+        call5(
+            FN_8016C890,
+            crate::platform::rel(0x80B5_2900), // "Wm_en_landsmoke_s"
+            0,
+            position.as_ptr() as u32,
+            0,
+            scale.as_ptr() as u32,
+        );
+    }
+}
+
+/// Emits the landing smoke at the actor's current position.
+///
+/// The point is `(x, y, 5500.0)`. When `+0x872 == 1` the effect receives a
+/// uniform `1.6` scale; otherwise it is spawned with the default scale.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa01d0` at `0x80AA01D0` (148 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa01d0_FUN_80aa01d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanon_c` actor.
+///
+/// # Side effects
+/// Spawns one `Wm_en_landsmoke_s` effect.
+///
+/// # Safety
+/// The effect helper must accept the three-word point.
+///
+/// # Confidence
+/// high - the point, the height sentinel and both scale arms are explicit.
+pub unsafe fn fn_80aa01d0(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0xAC),
+        platform::read_u32(actor + 0xB0),
+        platform::read_u32(crate::platform::rel(0x80B2_F300)), // 5500.0, effect height sentinel
+    ]);
+
+    if platform::read_u16(actor + 0x872) == 1 {
+        let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x80B2_F364)); 3]);
+        call5(
+            FN_8016C890,
+            crate::platform::rel(0x80B5_2900), // "Wm_en_landsmoke_s"
+            0,
+            position.as_mut_ptr() as u32,
+            0,
+            scale.as_ptr() as u32,
+        );
+    } else {
+        call5(
+            FN_8016C890,
+            crate::platform::rel(0x80B5_2900), // "Wm_en_landsmoke_s"
+            0,
+            position.as_mut_ptr() as u32,
+            0,
+            0,
+        );
+    }
+}
+
+/// Steps one `daEnKanon_c` joint towards its target with a maximum delta.
+///
+/// `+0x81C[index]` is the target and `+0x7B0 + index*0xC` the current value.
+/// The body adds or subtracts `+0x83C` and clamps the result to the target.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa0270` at `0x80AA0270` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa0270_FUN_80aa0270.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanon_c` actor.
+/// * `index` - joint index (`0..5`).
+///
+/// # Side effects
+/// Writes one `f32` into the per-joint block.
+///
+/// # Safety
+/// `index` must address an initialised joint.
+///
+/// # Confidence
+/// high - the three-way clamp is explicit.
+pub unsafe fn fn_80aa0270(actor: usize, index: usize) {
+    let joint = actor + index * 0xC;
+    let target = read_f32(actor + index * 4 + 0x81C);
+    let mut value = read_f32(joint + 0x7B0);
+
+    if target <= value {
+        if target < value {
+            let stepped = value - read_f32(actor + 0x83C);
+            value = if stepped < target { target } else { stepped };
+        }
+    } else {
+        let stepped = value + read_f32(actor + 0x83C);
+        value = if target < stepped { target } else { stepped };
+    }
+
+    write_f32(joint + 0x7B0, value);
+}
+
+/// Integrates one `daEnKanon_c` vertical joint and clamps it to `+0x118`.
+///
+/// The body adds `+0x840` to `+0x7B4 + index*0xC` and raises the result to the
+/// actor's floor at `+0x118`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa02d0` at `0x80AA02D0` (44 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa02d0_FUN_80aa02d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanon_c` actor.
+/// * `index` - joint index.
+///
+/// # Side effects
+/// Writes one `f32`.
+///
+/// # Safety
+/// `index` must address an initialised joint.
+///
+/// # Confidence
+/// high - the addition and the clamp are explicit.
+pub unsafe fn fn_80aa02d0(actor: usize, index: usize) {
+    let joint = actor + index * 0xC;
+    let mut value = read_f32(actor + 0x840) + read_f32(joint + 0x7B4);
+    if value < read_f32(actor + 0x118) {
+        value = read_f32(actor + 0x118);
+    }
+    write_f32(joint + 0x7B4, value);
+}
+
+/// Spawn thunk: `0x80064680(0xA5, actor, flags, actor + 0x75C, 0, 0)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa0300` at `0x80AA0300` (52 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa0300_FUN_80aa0300.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the per-frame actor whose `+0x348`, `+0x872` and `+0x876` words
+///   form the flag word.
+///
+/// # Side effects
+/// Tail-branches to `0x80064680` with `r3 = 0xA5`, `r4 = actor`,
+/// `r5 = u16[+0x872] | ((u8[+0x348] << 4) & 0xFFFFFFF0) |
+/// ((u8[+0x876] << 8) & 0xFFFFFF00)`, `r6 = actor + 0x75C`, `r7 = 0`, `r8 = 0`.
+///
+/// # Safety
+/// `actor` must be a live actor of the spawning class; the `main.dol` callee
+/// must be mapped.
+///
+/// # Confidence
+/// high - the thirteen words are decoded from the ELF (the Ghidra export is
+/// `halt_baddata`), and the tail branch resolves to `0x80064680`, whose
+/// six-argument shape is documented in `docs/COVERAGE_REL_d_basesNP.md`.
+pub unsafe fn fn_80aa0300(actor: usize) {
+    let low = platform::read_u16(actor + 0x872) as u32;
+    let shift4 = (platform::read_u8(actor + 0x348) as u32) << 4;
+    let shift8 = (platform::read_u8(actor + 0x876) as u32) << 8;
+
+    // observed: the two ORs keep the overlapping nibble/byte ranges unchanged.
+    let flags = low | (shift4 & 0xFFFF_FFF0) | (shift8 & 0xFFFF_FF00);
+
+    call6(
+        W138_FN_80064680,
+        0xA5,
+        actor as u32,
+        flags,
+        (actor + 0x75C) as u32,
+        0,
+        0,
+    );
+}
+
+/// Returns the current `0x801625B0` query result.
+///
+/// The export contains a redundant `if (result == 0) result = 0`, so the body
+/// is a direct pass-through.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa0340` at `0x80AA0340` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa0340_FUN_80aa0340.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The word returned by `0x801625B0`.
+///
+/// # Side effects
+/// One call.
+///
+/// # Safety
+/// The callee must be callable without arguments.
+///
+/// # Confidence
+/// high - the single call and the no-op guard are explicit.
+pub unsafe fn fn_80aa0340(this: usize) -> u32 {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    call1(FN_801625B0, this as u32)
+}

@@ -52,6 +52,9 @@ Rules, in order (each only for functions still unplaced):
   sinits-string  - before a piece's only __sinit (whose states name one class C), a function whose
                    own whole-body StateID references all name C. (file-inner's after-test cannot
                    fire there: no owned function of C sits between it and the __sinit.)
+  data-pure      - in a mixed-evidence piece, a function whose whole-body data references are
+                   shared only with known functions of one class that the piece evidence also
+                   names, with no sole caller contradicting it.
 `between` repeats until nothing changes. Tried and left out, as checked against the symbols:
   - by callers: 8 of 102 wrong (constructors of member objects, called by the class holding them);
   - by the data a function references (a source file's constants sit together): 125 of 299 wrong
@@ -919,7 +922,7 @@ def main():
     def opens_between(m, lo, hi):
         return any(lo < s < hi for s in leaders[m])
 
-    def fill():
+    def fill(guard_callers=False):
         changed = 0
         for m, l in funcs.items():
             for i, a in enumerate(l):
@@ -932,6 +935,14 @@ def main():
                 while n < len(l) and not cur(l[n]):
                     n += 1
                 if p >= 0 and n < len(l) and cur(l[p]) == cur(l[n]) and not opens_between(m, l[p], l[n]):
+                    if guard_callers:
+                        # After data-pure seeds a mixed piece, a sole caller
+                        # of another class (e.g. the BigKanon classInit calling
+                        # its own helpers between Kanon placements) vetoes the
+                        # neighbour fill for that function.
+                        co = {cur(x) for x in callers.get(a, ()) if cur(x)}
+                        if len(co) == 1 and cur(l[p]) not in co:
+                            continue
                     place(a, cur(l[p]), 'between', f'0x{l[p]:08x} and 0x{l[n]:08x}')
                     changed += 1
         return changed
@@ -1014,6 +1025,52 @@ def main():
                 elif n < len(l) and l[n] in starts_of:
                     place(a, cur(l[p]), 'tail', f'after 0x{l[p]:08x}, before {starts_of[l[n]]} opens its code at 0x{l[n]:08x}')
     while fill():
+        pass
+
+    # data-pure: in a mixed-evidence piece, a function whose whole-body data
+    # references are shared only with known functions of one class, that
+    # class is in the piece's (leave-self-out) evidence, and no sole caller
+    # contradicts it. Referrers are built from the symbol owners only.
+    data_referrers = collections.defaultdict(set)
+    for a, c in known.items():
+        m = module_of.get(a)
+        if not m:
+            continue
+        li = funcs[m]
+        j = li.index(a)
+        nxt = li[j + 1] if j + 1 < len(li) else a
+        for r in set(refs_range(elfs[m], a, nxt)):
+            data_referrers[r].add(c)
+    piece_of_addr = {}
+    for p in pieces:
+        for a in p['fs']:
+            piece_of_addr[a] = p
+    for m, l in funcs.items():
+        el = elfs[m]
+        for i, a in enumerate(l):
+            p = piece_of_addr.get(a)
+            if p is None:
+                continue
+            ev = evidence(p, a)
+            if len(ev) < 2:
+                continue
+            nxt = l[i + 1] if i + 1 < len(l) else p['hi']
+            votes = set()
+            for r in set(refs_range(el, a, nxt)):
+                rc = data_referrers.get(r)
+                if rc and len(rc) == 1:
+                    votes |= rc
+            cand = votes & ev
+            if len(cand) != 1:
+                continue
+            c = next(iter(cand))
+            caller_owners = {cur(x) for x in callers.get(a, ()) if cur(x)}
+            if len(caller_owners) == 1 and c not in caller_owners:
+                continue
+            place(a, c, 'data-pure',
+                  f'data refs shared only with {c} functions; piece evidence agrees; callers {sorted(caller_owners) or "none known"}')
+
+    while fill(guard_callers=True):
         pass
 
     with open(OUT, 'w', encoding='utf-8', newline='\n') as o:

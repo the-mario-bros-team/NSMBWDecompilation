@@ -53880,7 +53880,7 @@ unsafe fn n_806cd760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_806cd760(gprs[3] as usize) as u32
+        nsmbw::objects::lifts::lift_objbg_h_move::fn_806cd760(gprs[3] as usize) as u32
     })
 }
 
@@ -101864,7 +101864,7 @@ unsafe fn n_80c50460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c50460(gprs[3] as usize);
+        nsmbw::menus::pre_game::fn_80c50460(gprs[3] as usize);
         0
     })
 }
@@ -101877,7 +101877,7 @@ unsafe fn n_80c504e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c504e0(gprs[3] as usize);
+        nsmbw::menus::pre_game::fn_80c504e0(gprs[3] as usize);
         0
     })
 }
@@ -126345,7 +126345,7 @@ unsafe fn n_80a9fd50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80a9fd50(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::bill_blaster::fn_80a9fd50(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -126370,7 +126370,7 @@ unsafe fn n_80a9fe70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80a9fe70(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::enemies::bill_blaster::fn_80a9fe70(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -126382,7 +126382,7 @@ unsafe fn n_80a9ff20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80a9ff20(gprs[3] as usize) as u32
+        nsmbw::enemies::bill_blaster::fn_80a9ff20(gprs[3] as usize) as u32
     })
 }
 
@@ -126394,7 +126394,7 @@ unsafe fn n_80aa0080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80aa0080(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32) as u32
+        nsmbw::enemies::bill_blaster::fn_80aa0080(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32) as u32
     })
 }
 
@@ -126406,7 +126406,7 @@ unsafe fn n_80aa00a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80aa00a0(gprs[3] as usize);
+        nsmbw::enemies::bill_blaster::fn_80aa00a0(gprs[3] as usize);
         0
     })
 }
@@ -126419,7 +126419,7 @@ unsafe fn n_80aa01d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80aa01d0(gprs[3] as usize);
+        nsmbw::enemies::bill_blaster::fn_80aa01d0(gprs[3] as usize);
         0
     })
 }
@@ -126432,7 +126432,7 @@ unsafe fn n_80aa0270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80aa0270(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::bill_blaster::fn_80aa0270(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -126445,7 +126445,7 @@ unsafe fn n_80aa02d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80aa02d0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::bill_blaster::fn_80aa02d0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -126458,7 +126458,7 @@ unsafe fn n_80aa0300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80aa0300(gprs[3] as usize);
+        nsmbw::enemies::bill_blaster::fn_80aa0300(gprs[3] as usize);
         0
     })
 }
@@ -126471,7 +126471,7 @@ unsafe fn n_80aa0340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80aa0340(gprs[3] as usize) as u32
+        nsmbw::enemies::bill_blaster::fn_80aa0340(gprs[3] as usize) as u32
     })
 }
 

@@ -4310,7 +4310,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4310	d_basesNP	0x806cd210	0x8083a890	src/objects/lifts/lift_objbg_h_move_big.rs	fn_806cd210	daLiftObjbgHMoveBig_c_classInit	daLiftObjbgHMoveBig_c_classInit()		free	daLiftObjbgHMoveBig_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_objbg_hmove.h#L47 | reviewedE1:34626
 4311	d_basesNP	0x806cd6e0	0x8083ad60	src/game/bases.rs	fn_806cd6e0				free		noName			
 4312	d_basesNP	0x806cd720	0x8083ada0	src/game/bases.rs	fn_806cd720				free		noName			
-4313	d_basesNP	0x806cd760	0x8083ade0	src/game/bases.rs	fn_806cd760				free		noName			
+4313	d_basesNP	0x806cd760	0x8083ade0	src/objects/lifts/lift_objbg_h_move.rs	fn_806cd760				free		noName			
 4314	d_basesNP	0x806cd950	0x8083afd0	src/objects/lifts/lift_objbg_h_move.rs	fn_806cd950	daLiftObjbgHMove_c::executeState_Move	daLiftObjbgHMove_c::executeState_Move()	daLiftObjbgHMove_c	class	executeState_Move	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_objbg_hmove.h#L38 | reviewedE1:34632
 4315	d_basesNP	0x806cdce0	0x8083b360	src/objects/lifts/lift_objbg_h_move.rs	fn_806cdce0				free		noName			
 4316	d_basesNP	0x806cde00	0x8083b480	src/objects/lifts/lift_objbg_h_move.rs	fn_806cde00				free		noName			
@@ -8139,8 +8139,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8139	d_en_bossNP	0x80c4fde0	0x80b6c720	src/menus/pre_game.rs	fn_80c4fde0				free		noName			
 8140	d_en_bossNP	0x80c4fdf0	0x80b6c730	src/menus/pre_game.rs	fn_80c4fdf0				free		noName			
 8141	d_en_bossNP	0x80c4ff10	0x80b6c850	src/menus/pre_game.rs	fn_80c4ff10	dPreGame_c::Phase0_Init	dPreGame_c::Phase0_Init()	dPreGame_c	class	Phase0_Init	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_layouts\d_preGame.cpp | reviewedE1:40599
-8142	d_en_bossNP	0x80c50460	0x80b6cda0	src/game/bosses.rs	fn_80c50460				free		noName			
-8143	d_en_bossNP	0x80c504e0	0x80b6ce20	src/game/bosses.rs	fn_80c504e0				free		noName			
+8142	d_en_bossNP	0x80c50460	0x80b6cda0	src/menus/pre_game.rs	fn_80c50460				free		noName			
+8143	d_en_bossNP	0x80c504e0	0x80b6ce20	src/menus/pre_game.rs	fn_80c504e0				free		noName			
 8144	d_en_bossNP	0x80c508a0	0x80b6d1e0	src/game/bosses.rs	fn_80c508a0				free		noName			
 8145	d_en_bossNP	0x80c508f0	0x80b6d230	src/game/bosses.rs	fn_80c508f0				free		noName			
 8146	d_en_bossNP	0x80c509b0	0x80b6d2f0	src/game/bosses.rs	fn_80c509b0				free		noName			
@@ -10075,17 +10075,17 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 10075	d_enemiesNP	0x80a9f750	0x80a42410	src/enemies/big_kanon.rs	fn_80a9f750				free		noName			
 10076	d_enemiesNP	0x80a9f770	0x80a42430	src/enemies/big_kanon.rs	fn_80a9f770				free		noName			
 10077	d_enemiesNP	0x80a9faf0	0x80a427b0	src/game/enemies.rs	fn_80a9faf0				free		noName			
-10078	d_enemiesNP	0x80a9fd50	0x80a42a10	src/game/enemies.rs	fn_80a9fd50				free		noName			
+10078	d_enemiesNP	0x80a9fd50	0x80a42a10	src/enemies/bill_blaster.rs	fn_80a9fd50				free		noName			
 10079	d_enemiesNP	0x80a9fde0	0x80a42aa0	src/game/enemies.rs	fn_80a9fde0				free		noName			
-10080	d_enemiesNP	0x80a9fe70	0x80a42b30	src/game/enemies.rs	fn_80a9fe70				free		noName			
-10081	d_enemiesNP	0x80a9ff20	0x80a42be0	src/game/enemies.rs	fn_80a9ff20				free		noName			
-10082	d_enemiesNP	0x80aa0080	0x80a42d40	src/game/enemies.rs	fn_80aa0080				free		noName			
-10083	d_enemiesNP	0x80aa00a0	0x80a42d60	src/game/enemies.rs	fn_80aa00a0				free		noName			
-10084	d_enemiesNP	0x80aa01d0	0x80a42e90	src/game/enemies.rs	fn_80aa01d0				free		noName			
-10085	d_enemiesNP	0x80aa0270	0x80a42f30	src/game/enemies.rs	fn_80aa0270				free		noName			
-10086	d_enemiesNP	0x80aa02d0	0x80a42f90	src/game/enemies.rs	fn_80aa02d0				free		noName			
-10087	d_enemiesNP	0x80aa0300	0x80a42fc0	src/game/enemies.rs	fn_80aa0300				free		noName			
-10088	d_enemiesNP	0x80aa0340	0x80a43000	src/game/enemies.rs	fn_80aa0340				free		noName			
+10080	d_enemiesNP	0x80a9fe70	0x80a42b30	src/enemies/bill_blaster.rs	fn_80a9fe70				free		noName			
+10081	d_enemiesNP	0x80a9ff20	0x80a42be0	src/enemies/bill_blaster.rs	fn_80a9ff20				free		noName			
+10082	d_enemiesNP	0x80aa0080	0x80a42d40	src/enemies/bill_blaster.rs	fn_80aa0080				free		noName			
+10083	d_enemiesNP	0x80aa00a0	0x80a42d60	src/enemies/bill_blaster.rs	fn_80aa00a0				free		noName			
+10084	d_enemiesNP	0x80aa01d0	0x80a42e90	src/enemies/bill_blaster.rs	fn_80aa01d0				free		noName			
+10085	d_enemiesNP	0x80aa0270	0x80a42f30	src/enemies/bill_blaster.rs	fn_80aa0270				free		noName			
+10086	d_enemiesNP	0x80aa02d0	0x80a42f90	src/enemies/bill_blaster.rs	fn_80aa02d0				free		noName			
+10087	d_enemiesNP	0x80aa0300	0x80a42fc0	src/enemies/bill_blaster.rs	fn_80aa0300				free		noName			
+10088	d_enemiesNP	0x80aa0340	0x80a43000	src/enemies/bill_blaster.rs	fn_80aa0340				free		noName			
 10089	d_enemiesNP	0x80aa0370	0x80a43030	src/game/enemies.rs	fn_80aa0370				free		noName			
 10090	d_enemiesNP	0x80aa0450	0x80a43110	src/game/enemies.rs	fn_80aa0450				free		noName			
 10091	d_enemiesNP	0x80aa04c0	0x80a43180	src/enemies/bill_blaster.rs	fn_80aa04c0	daEnKanon_c::initializeState_Walk	daEnKanon_c::initializeState_Walk()	daEnKanon_c	class	initializeState_Walk	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_karon.h#L29 | reviewedE1:38320

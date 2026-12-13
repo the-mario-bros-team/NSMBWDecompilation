@@ -112,7 +112,7 @@ node tools/reorganize.mjs --from src/game/bases.rs,src/game/enemies.rs,src/game/
 The second command then moves 840 functions out of the game files into 99
 class files. Both accept `--dry`.
 
-Still to do: 304 REL functions have no owner (`bases.rs`, `enemies.rs`,
+Still to do: 291 REL functions have no owner (`bases.rs`, `enemies.rs`,
 `bosses.rs`, `profile.rs`):
 - the code of profiles whose class nothing names (`WORLD_CAMERA`, `CAMERA`,
   `RIVER_*`, `TAG_*`, the `WM_BOSS_*` subclasses...);

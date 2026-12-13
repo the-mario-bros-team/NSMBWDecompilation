@@ -13323,3 +13323,16 @@ address	function	from	to
 0x80c4f0b0	fn_80c4f0b0	src/game/bosses.rs	src/bosses/wendy_tower.rs
 0x80c4f340	fn_80c4f340	src/game/bosses.rs	src/bosses/wendy_tower.rs
 0x80c4f370	fn_80c4f370	src/game/bosses.rs	src/bosses/wendy_tower.rs
+0x806cd760	fn_806cd760	src/game/bases.rs	src/objects/lifts/lift_objbg_h_move.rs
+0x80a9fd50	fn_80a9fd50	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80a9fe70	fn_80a9fe70	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80a9ff20	fn_80a9ff20	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80aa0080	fn_80aa0080	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80aa00a0	fn_80aa00a0	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80aa01d0	fn_80aa01d0	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80aa0270	fn_80aa0270	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80aa02d0	fn_80aa02d0	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80aa0300	fn_80aa0300	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80aa0340	fn_80aa0340	src/game/enemies.rs	src/enemies/bill_blaster.rs
+0x80c50460	fn_80c50460	src/game/bosses.rs	src/menus/pre_game.rs
+0x80c504e0	fn_80c504e0	src/game/bosses.rs	src/menus/pre_game.rs
