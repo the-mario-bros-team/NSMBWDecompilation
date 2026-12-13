@@ -5282,7 +5282,9 @@ pub unsafe fn fn_802ac670(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         let sentinel = this.wrapping_add(0x10);
         let mut node = platform::read_u32(sentinel as usize);
-        platform::write_u32(this as usize, 0x8035_F868);
+        // observed 0x802AC694: `lis r4,0x8035` + `addi r4,r4,-1944` =
+        // 0x8034F868 (not 0x8035F868).
+        platform::write_u32(this as usize, 0x8034_F868);
 
         while node != sentinel {
             let current = node;

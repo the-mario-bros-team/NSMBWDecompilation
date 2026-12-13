@@ -147,6 +147,10 @@ leftover-register artefacts of the checker. The full gate at budget 8:
 PASS: RAM hashes 98/98, instructions 13216297630, native bodies: 20426 switched, lockstep validated=24065 failed=0 inconclusive=938
 ```
 
+Merged with the parallel untabled wiring (`generated_untabled.rs`, 2,569
+gated bodies), the same gate passes on the combined tree: 22,995 bodies
+switched, 25,749 validated at budget 8, 0 failed, 1,027 inconclusive.
+
 ## Gates and limits
 
 `cargo check --lib` is clean in the default and `guest-memory` configurations;

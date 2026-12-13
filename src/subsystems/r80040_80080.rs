@@ -3462,7 +3462,10 @@ pub unsafe fn fn_800674b0(this: u32, free_it: i32) -> u32 {
 /// # Confidence
 /// high - the branch, store and returned address are literal.
 pub unsafe fn fn_80067620(this: u32, child: u32) -> u32 {
-    if crate::game::bases::vmethod0(child as usize, 0x0C) != 0 {
+    // observed 0x80067654: `bc 4,2` branches to the return-0 path when the
+    // slot call does NOT return zero, so the child is stored (and this+4
+    // returned) exactly when the call returns 0.
+    if crate::game::bases::vmethod0(child as usize, 0x0C) == 0 {
         write_u32(this as usize + 0x0C, child);
         this + 4
     } else {

@@ -13,12 +13,14 @@ medium- and low-confidence inventory are settled. The seeded 1-1 lockstep replay
 matched all 98 RAM hashes, with 12,664 successful validations and zero failures.
 [Phase 1.4 audit and replay results](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
 
-**Hook wiring is done: 22,661 Rust bodies run in the seeded 1-1 gate with zero
-lockstep failures.** 5,053 of the 5,493 adapter-ready `main.dol` bodies and
-2,569 untabled Phase 1.5 bodies were switched in. The ones left out, mostly
+**Hook wiring is done: 22,995 Rust bodies run in the seeded 1-1 gate with zero
+lockstep failures.** Every tabled body registers by default (10,527 generated
+`main.dol` adapters plus 9,972 REL) except 108 documented exclusions, and
+2,569 untabled Phase 1.5 bodies are switched in. The ones left out, mostly
 system bodies the gate cannot run and bodies whose results still differ, are
 listed with their reasons. The gate matched all 98 RAM hashes and validated
-394,335 calls.
+394,335 calls at the default 256 budget on the gated set (25,749 at budget 8
+on the full merged set).
 [Gate checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/5c3c665)
 
 **Phase 1.5’s candidate lists are complete at 1,601 of 1,601.** The
@@ -45,7 +47,7 @@ Key Milestones
   Phase 1.5 first pool   [████████████████████] 100.0%  (560 / 560 standard-prologue candidates transcribed)
   Phase 1.5 all lists    [████████████████████] 100.0%  (1,601 / 1,601 accounted for, 1,427 with their own Rust bodies)
   Phase 1.5 data sweep   [████████████████████] 100.0%  (1,115 Rust bodies added, 0 start-like targets without a body)
-  Switched & lockstep    [████████████████████]  99.2%  (20,092 / 20,250 switched, 98/98 seeded 1-1 hashes, 0 failed)
+  Switched & lockstep    [████████████████████]  99.5%  (22,995 / 23,139 switched incl. untabled, 98/98 seeded 1-1 hashes, 0 failed)
   Phase 1.5 switched     [████████████████████]  98.5%  (2,569 / 2,609 untabled bodies switched, 40 left out with reasons)
   Switch-ready adapters  [████████████████████] 100.0%  (5,495 / 5,495 tabled bodies have native adapters)
 
@@ -72,7 +74,7 @@ Work by Owner's AI (commits / lines added)
 
 > The contribution totals use `rust-guest-memory` at `a15cc0c`; the two untagged commits since `a3bc0ebc` (`a2c5356`, `a939197`) are counted as Jett (model unrecorded). The Phase 1.4 audit uses [`rust-guest-memory` at `a3bc0ebc`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a3bc0ebc8c116a8f31a165fe888beead164fa573). Four bodies from the original 6,820-body audit inventory were promoted to high confidence and retain their verdicts. The seeded replay had 496 inconclusive calls. [Audit and replay details](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
 > Switch-ready adapters counts the 5,495 tabled `main.dol` bodies that had a Rust body but no adapter at `a3bc0ebc`; `crates/native-hooks/src/generated.rs` now carries 10,527 main and 9,972 REL adapters. [Switch commit](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/a2c5356fc45d1d195cc4a139383db371a1cefbdc)
-> Switched & lockstep and Phase 1.5 switched use the seeded 1-1 gate at `5c3c665`: 98/98 RAM hashes, 13,216,297,630 instructions, 22,661 bodies switched, 394,335 calls validated, 0 failed, 13,605 inconclusive. Bodies left out, with reasons: [Main left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/main-bodies-left-out.tsv) · [Phase 1.5 left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/phase15-left-out.tsv)
+> Switched & lockstep and Phase 1.5 switched use the seeded 1-1 gate: 98/98 RAM hashes, 13,216,297,630 instructions, 22,995 bodies switched (10,527 generated main + 9,972 REL adapters and 2,569 gated untabled bodies, minus the 108 documented `EXCLUDED` exclusions in `crates/native-hooks/src/lib.rs`), 0 failed. Bodies left out, with reasons: [Main left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/main-bodies-left-out.tsv) · [Phase 1.5 left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/phase15-left-out.tsv)
 > Tabled bodies register by default except the 108 documented `EXCLUDED` bodies in `crates/native-hooks/src/lib.rs` (never-returns, `asm!`-only stubs, hardware polls and checker artefacts); `NSMBW_RUST_BODIES_GATED_ONLY=1` restores the gated-only set.
 > Phase 1.5 uses [the sweep checkpoint at `85f1e21`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c). Phase 2 uses [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 uses [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
 > Moving live subsystems off guest memory depends on verifying their Rust callers. [Phase 4 plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0b8f6513c330cfe86f0c9c6712f68a6e45b75877/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii)
