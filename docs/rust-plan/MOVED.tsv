@@ -13302,3 +13302,7 @@ address	function	from	to
 0x807a4f60	fn_807a4f60	src/game/bases.rs	src/player/yoshi/yoshi_fire.rs
 0x807a5230	fn_807a5230	src/game/bases.rs	src/player/yoshi/yoshi_fire.rs
 0x807a5410	fn_807a5410	src/game/bases.rs	src/player/yoshi/yoshi_fire.rs
+0x80646cd0	fn_80646cd0	src/game/bases.rs	src/stage/b_gpolygon.rs
+0x80652c70	fn_80652c70	src/game/bases.rs	src/objects/block_light.rs
+0x80adfdd0	alloc_pata_kuribo_actor	src/game/enemies.rs	src/enemies/para_beetle.rs
+0x80a313c0	fn_80a313c0	src/game/enemies.rs	src/enemies/cannon_bullet.rs

@@ -2258,54 +2258,6 @@ pub(crate) const DAT_80B2C8A4: usize = 0x80B2_C8A4; // double constant, blend ti
 pub(crate) const DAT_80B2C8C4: usize = 0x80B2_C8C4; // double constant, blend time
 pub(crate) const PTR_S_DAMAGE_80B2DFA0: usize = 0x80B2_DFA0; // damage clip-name table
 
-/// Allocates and constructs one `daEnPataKuribo_c` actor (size `0x838`).
-///
-/// Observed layout: class vtable `0x80B5FB48` at `+0x060`, a model at
-/// `+0x528`, an owner at `+0x548`, a `0x80B330E0` holder at `+0x588`, three
-/// `0x800DB450` animation holders at `+0x5C0`, `+0x61C`, `+0x678`, and a
-/// `0x80329958` helper at `+0x6D4`.
-///
-/// # Original
-/// - Ghidra: `FUN_80adfdd0` at `0x80ADFDD0` (212 bytes)
-/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adfdd0_FUN_80adfdd0.c`
-/// - Synthetic base: `0x80A00000`; this is not a runtime address.
-///
-/// # Returns
-/// The new actor address, or 0 on allocation failure.
-///
-/// # Side effects
-/// Allocates heap memory and runs the base constructors.
-///
-/// # Safety
-/// Same requirements as [`alloc_crasher_actor`].
-///
-/// # Confidence
-/// high - allocation size and every field are explicit.
-pub unsafe fn alloc_pata_kuribo_actor() -> usize {
-    let base = call1(FN_801628C0, 0x838) as usize;
-    if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_FB48));
-        call1(FN_80069020, (base + 0x528) as u32);
-        platform::write_u32(base + 0x544, 0);
-        call1(FN_80169CD0, (base + 0x548) as u32);
-        call1(FN_80168D10, (base + 0x588) as u32);
-        platform::write_u32(base + 0x588, crate::platform::rel(0x80B3_30E0));
-        call1(FN_800DB450, (base + 0x5C0) as u32);
-        call1(FN_800DB450, (base + 0x61C) as u32);
-        call1(FN_800DB450, (base + 0x678) as u32);
-        call1(FN_802D7AA0, (base + 0x6D4) as u32);
-        platform::write_u32(base + 0x6D4, 0x8032_9958);
-        platform::write_u32(base + 0x7E8, 0);
-        platform::write_u32(base + 0x7EC, 0);
-        platform::write_u8(base + 0x7F0, 0);
-        platform::write_u8(base + 0x7F1, 0);
-        platform::write_u32(base + 0x7F4, 0);
-        platform::write_u32(base + 0x7F8, 0);
-    }
-    base
-}
-
 // ===========================================================================
 // 8. Wave 5: the final six state tables, constructors and Gabon handlers
 //
@@ -46304,59 +46256,6 @@ pub unsafe fn fn_80a31190(this: usize) {
     call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
     call2(FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
     call2(FN_8016A1A0, (this + 0x544) as u32, 0);
-}
-
-/// Binds the `houdai_ball` model and clip to the actor's holder chain.
-///
-/// # Original
-/// - Ghidra: `FUN_80a313c0` at `0x80A313C0` (172 bytes)
-/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a313c0_FUN_80a313c0.c`
-/// - Synthetic base: `0x80A00000`; this is not a runtime address.
-///
-/// # Arguments
-/// - `this`: actor base; model holder `+0x524`, resource `+0x540`, animation
-///   holder `+0x544`.
-///
-/// # Side effects
-/// Resets the model holder, loads `g3d/houdai_ball.brres` under the name
-/// `houdai_ball`, installs the model, binds its `0x20`-byte record and
-/// finishes both holder setups.
-///
-/// # Safety
-/// `this` and the resource manager at `0x8042A038` must be valid.
-///
-/// # Confidence
-/// high - every string, size and call argument is literal; the class that owns
-/// the binder is not printed, so it is named by its model only.
-pub unsafe fn fn_80a313c0(this: usize) {
-    call5(
-        FN_800690C0,
-        (this + 0x524) as u32,
-        0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48),
-        0,
-        0x20,
-    );
-    let resource = call3(
-        FN_800DF180,
-        platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(EN87_STR_80B3CB3C) as u32,
-        crate::platform::rel(EN87_STR_80B3CB24) as u32,
-    );
-    platform::write_u32(this + 0x540, resource);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
-    record[0] = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(EN87_STR_80B3CB3C) as u32);
-    call6(
-        FN_80169D90,
-        (this + 0x544) as u32,
-        record.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
-        0x20,
-        1,
-        0,
-    );
-    call1(FN_80064BF0, (this + 0x544) as u32);
-    call1(FN_800690E0, (this + 0x524) as u32);
 }
 
 // --- 136c.8 `0x80AED170` sized free helper of the `0x80AE0000` bucket --------

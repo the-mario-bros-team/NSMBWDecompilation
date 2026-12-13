@@ -1,4 +1,4 @@
-//! `daBGpolygon_c`: 25 functions.
+//! `daBGpolygon_c`: 26 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1537,4 +1537,47 @@ pub unsafe fn fn_80648470(value: f32, this: usize) {
             platform::read_u32(this + 0x1A4D4),
         );
     }
+}
+
+
+/// Destroys a screen object that owns a large inline array at `+0x48`.
+///
+/// Runs the `0x802DCA98` array destructor over `0x1130` records of `0x0C`
+/// bytes with the shared element destructor `0x80601CD0`, then runs the
+/// `0x8016A030` object teardown and optionally frees the storage. The owning
+/// class is not identified: no static caller or descriptor survives in the
+/// exports.
+///
+/// # Original
+/// - Ghidra: `FUN_80646CD0` at `0x80646CD0` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80646cd0_FUN_80646cd0.c`
+///
+/// # Arguments
+/// * `this` - screen storage; may be null.
+/// * `free` - when positive the storage is released through `0x802B9280`.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Destroys `0x1130` records at `+0x48`, runs the object teardown and frees.
+///
+/// # Safety
+/// `this` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - the array shape, both calls and the free gate are literal; only the
+/// class name is unknown.
+pub unsafe fn fn_80646cd0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        // unknown: 0x802DCA98 is the inline-array destructor; 0x80601CD0 is the
+        // 0x0C-byte element destructor, also used at 0x806B6DE0 / 0x8070F270.
+        abi_call4!(0x802D_CA98, this + 0x48, crate::platform::rel(0x8060_1CD0u32), 0x0C, 0x1130);
+        abi_call2!(0x8016_A030, this, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
 }

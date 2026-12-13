@@ -1,4 +1,4 @@
-//! `daEnPataMet_c`: 11 functions.
+//! `daEnPataMet_c`: 12 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -700,4 +700,53 @@ pub unsafe fn fn_80ae0780() {
             0,
         );
     }
+}
+
+
+/// Allocates and constructs one `daEnPataKuribo_c` actor (size `0x838`).
+///
+/// Observed layout: class vtable `0x80B5FB48` at `+0x060`, a model at
+/// `+0x528`, an owner at `+0x548`, a `0x80B330E0` holder at `+0x588`, three
+/// `0x800DB450` animation holders at `+0x5C0`, `+0x61C`, `+0x678`, and a
+/// `0x80329958` helper at `+0x6D4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80adfdd0` at `0x80ADFDD0` (212 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adfdd0_FUN_80adfdd0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor address, or 0 on allocation failure.
+///
+/// # Side effects
+/// Allocates heap memory and runs the base constructors.
+///
+/// # Safety
+/// Same requirements as [`alloc_crasher_actor`].
+///
+/// # Confidence
+/// high - allocation size and every field are explicit.
+pub unsafe fn alloc_pata_kuribo_actor() -> usize {
+    let base = call1(FN_801628C0, 0x838) as usize;
+    if base != 0 {
+        call1(FN_80094E80, base as u32);
+        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_FB48));
+        call1(FN_80069020, (base + 0x528) as u32);
+        platform::write_u32(base + 0x544, 0);
+        call1(FN_80169CD0, (base + 0x548) as u32);
+        call1(FN_80168D10, (base + 0x588) as u32);
+        platform::write_u32(base + 0x588, crate::platform::rel(0x80B3_30E0));
+        call1(FN_800DB450, (base + 0x5C0) as u32);
+        call1(FN_800DB450, (base + 0x61C) as u32);
+        call1(FN_800DB450, (base + 0x678) as u32);
+        call1(FN_802D7AA0, (base + 0x6D4) as u32);
+        platform::write_u32(base + 0x6D4, 0x8032_9958);
+        platform::write_u32(base + 0x7E8, 0);
+        platform::write_u32(base + 0x7EC, 0);
+        platform::write_u8(base + 0x7F0, 0);
+        platform::write_u8(base + 0x7F1, 0);
+        platform::write_u32(base + 0x7F4, 0);
+        platform::write_u32(base + 0x7F8, 0);
+    }
+    base
 }

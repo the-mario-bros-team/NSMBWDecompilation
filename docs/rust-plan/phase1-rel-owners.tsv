@@ -491,6 +491,7 @@ d_basesNP	0x80646590	dTimeUp_c	between	0x806463b0 and 0x806465f0
 d_basesNP	0x806465c0	dTimeUp_c	between	0x80646590 and 0x806465f0
 d_basesNP	0x806465f0	dTimeUp_c	sinit-states	the __sinit that builds dTimeUp_c::StateID_*
 d_basesNP	0x80646930	dTimeUp_c	sinit-vtable	after the __sinit at 0x806465f0 (dTimeUp_c states), a slot of a vtable it stores
+d_basesNP	0x80646cd0	daBGpolygon_c	file-vtable	file from 0x80646a20 (classInit of AC_BG_WATER): a slot of the vtable its classInit stores; every owner there is daBGpolygon_c
 d_basesNP	0x80647b50	daBGpolygon_c	file-vtable	file from 0x806474e0 (classInit of AC_BG_MOYA): a slot of the vtable its classInit stores; every owner there is daBGpolygon_c
 d_basesNP	0x80647e60	daBGpolygon_c	file-inner	file from 0x806474e0 (classInit of AC_BG_MOYA): every owner there is daBGpolygon_c; 0x806488e0 (daBGpolygon_c) follows before its __sinit
 d_basesNP	0x80648060	daBGpolygon_c	file-inner	file from 0x806474e0 (classInit of AC_BG_MOYA): every owner there is daBGpolygon_c; 0x806488e0 (daBGpolygon_c) follows before its __sinit
@@ -599,6 +600,7 @@ d_basesNP	0x80652700	daCopyRight_c	sinit-vtable	after the __sinit at 0x806524d0 
 d_basesNP	0x80652730	daCopyRight_c	sinit-vtable	after the __sinit at 0x806524d0 (daCopyRight_c states), a slot of a vtable it stores
 d_basesNP	0x80652760	daBlockCoin_c	classInit	daBlockCoin_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x806529c0	daBlockCoin_c	file-vtable	file from 0x80652760 (classInit of AC_BLOCK_COIN): a slot of the vtable its classInit stores; every owner there is daBlockCoin_c
+d_basesNP	0x80652c70	daBlockLight_c	sinits-string	before the __sinit at 0x80653300: references daBlockLight_c::StateID_* only
 d_basesNP	0x80653490	daBlockLight_c	sinit-vtable	after the __sinit at 0x80653300 (daBlockLight_c states), a slot of a vtable it stores
 d_basesNP	0x806534f0	daBlockLight_c	between	0x80653490 and 0x806536c0
 d_basesNP	0x806535e0	daBlockLight_c	between	0x806534f0 and 0x806536c0
@@ -798,7 +800,7 @@ d_basesNP	0x8066b000	daCastleBossDoor_c	file-inner	file from 0x8066afb0 (classIn
 d_basesNP	0x8066b0f0	daCastleBossDoor_c	file-vtable	file from 0x8066afb0 (classInit of CASTLE_BOSS_DOOR): a slot of the vtable its classInit stores; every owner there is daCastleBossDoor_c
 d_basesNP	0x8066b170	daCastleBossDoor_c	file-vtable	file from 0x8066afb0 (classInit of CASTLE_BOSS_DOOR): a slot of the vtable its classInit stores; every owner there is daCastleBossDoor_c
 d_basesNP	0x8066b440	daCastleBossDoor_c	file-vtable	file from 0x8066afb0 (classInit of CASTLE_BOSS_DOOR): a slot of the vtable its classInit stores; every owner there is daCastleBossDoor_c
-d_basesNP	0x8066b470	daCastleBossDoor_c	between	0x8066b440 and 0x8066bb30
+d_basesNP	0x8066b470	daCastleBossDoor_c	sinits-string	before the __sinit at 0x8066b820: references daCastleBossDoor_c::StateID_* only
 d_basesNP	0x8066bb30	daCastleBossDoor_c	sinit-vtable	after the __sinit at 0x8066b820 (daCastleBossDoor_c states), a slot of a vtable it stores
 d_basesNP	0x8066bc70	daCastleBossDoor_c	between	0x8066bb30 and 0x8066bd50
 d_basesNP	0x8066bd50	daCastleBossDoor_c	sinit-vtable	after the __sinit at 0x8066b820 (daCastleBossDoor_c states), a slot of a vtable it stores
@@ -834,8 +836,8 @@ d_basesNP	0x8066f700	daCastleKokoopaDemo2nd_c	classInit	daCastleKokoopaDemo2nd_c
 d_basesNP	0x8066f760	daCastleKokoopaDemo2nd_c	file-inner	file from 0x8066f700 (classInit of CASTLE_KOKOOPA_DEMO_2ND): every owner there is daCastleKokoopaDemo2nd_c; 0x8066fc10 (daCastleKokoopaDemo2nd_c) follows before its __sinit
 d_basesNP	0x8066f9d0	daCastleKokoopaDemo2nd_c	file-vtable	file from 0x8066f700 (classInit of CASTLE_KOKOOPA_DEMO_2ND): a slot of the vtable its classInit stores; every owner there is daCastleKokoopaDemo2nd_c
 d_basesNP	0x8066fa10	daCastleKokoopaDemo2nd_c	file-inner	file from 0x8066f700 (classInit of CASTLE_KOKOOPA_DEMO_2ND): every owner there is daCastleKokoopaDemo2nd_c; 0x8066fc10 (daCastleKokoopaDemo2nd_c) follows before its __sinit
-d_basesNP	0x8066fd60	daCastleKokoopaDemo2nd_c	between	0x8066fc10 and 0x80670300
-d_basesNP	0x80670030	daCastleKokoopaDemo2nd_c	between	0x8066fd60 and 0x80670300
+d_basesNP	0x8066fd60	daCastleKokoopaDemo2nd_c	between	0x8066fc10 and 0x80670030
+d_basesNP	0x80670030	daCastleKokoopaDemo2nd_c	sinits-string	before the __sinit at 0x80670170: references daCastleKokoopaDemo2nd_c::StateID_* only
 d_basesNP	0x80670300	daCastleKokoopaDemo2nd_c	sinit-vtable	after the __sinit at 0x80670170 (daCastleKokoopaDemo2nd_c states), a slot of a vtable it stores
 d_basesNP	0x80670440	daCastleKokoopaDemo2nd_c	between	0x80670300 and 0x80670520
 d_basesNP	0x80670520	daCastleKokoopaDemo2nd_c	sinit-vtable	after the __sinit at 0x80670170 (daCastleKokoopaDemo2nd_c states), a slot of a vtable it stores
@@ -878,7 +880,7 @@ d_basesNP	0x80673f50	daChengeBlock_c	tail	after 0x80673da0, before the file open
 d_basesNP	0x806741e0	daChengeBlock_c	tail	after 0x80673f50, before the file opened at 0x80674380 (classInit of CHOROPOO_SHADOW)
 d_basesNP	0x80674470	daChoropooShadow_c	file-vtable	file from 0x80674380 (classInit of CHOROPOO_SHADOW): a slot of the vtable its classInit stores; every owner there is daChoropooShadow_c
 d_basesNP	0x806744c0	daChoropooShadow_c	file-vtable	file from 0x80674380 (classInit of CHOROPOO_SHADOW): a slot of the vtable its classInit stores; every owner there is daChoropooShadow_c
-d_basesNP	0x806744f0	daChoropooShadow_c	between	0x806744c0 and 0x80674840
+d_basesNP	0x806744f0	daChoropooShadow_c	sinits-string	before the __sinit at 0x80674730: references daChoropooShadow_c::StateID_* only
 d_basesNP	0x80674840	daChoropooShadow_c	sinit-vtable	after the __sinit at 0x80674730 (daChoropooShadow_c states), a slot of a vtable it stores
 d_basesNP	0x80674960	daChoropooShadow_c	sinit-vtable	after the __sinit at 0x80674730 (daChoropooShadow_c states), a slot of a vtable it stores
 d_basesNP	0x80674990	daChoropooShadow_c	sinit-vtable	after the __sinit at 0x80674730 (daChoropooShadow_c states), a slot of a vtable it stores
@@ -957,8 +959,8 @@ d_basesNP	0x8067b8f0	daFireBlitz_c	sinit-vtable	after the __sinit at 0x8067b5b0 
 d_basesNP	0x8067ba10	daFireBlitz_c	sinit-vtable	after the __sinit at 0x8067b5b0 (daFireBlitz_c states), a slot of a vtable it stores
 d_basesNP	0x8067ba40	daFireBlitz_c	sinit-vtable	after the __sinit at 0x8067b5b0 (daFireBlitz_c states), a slot of a vtable it stores
 d_basesNP	0x8067ba70	daFireBall_Bros_c	classInit	daFireBall_Bros_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x8067bc30	daFireBall_Bros_c	between	0x8067ba70 and 0x8067c340
-d_basesNP	0x8067bd00	daFireBall_Bros_c	between	0x8067bc30 and 0x8067c340
+d_basesNP	0x8067bc30	daFireBall_Bros_c	between	0x8067ba70 and 0x8067bd00
+d_basesNP	0x8067bd00	daFireBall_Bros_c	sinits-string	before the __sinit at 0x8067c1b0: references daFireBall_Bros_c::StateID_* only
 d_basesNP	0x8067c340	daFireBall_Bros_c	sinit-vtable	after the __sinit at 0x8067c1b0 (daFireBall_Bros_c states), a slot of a vtable it stores
 d_basesNP	0x8067c3a0	daFireBall_Bros_c	between	0x8067c340 and 0x8067c570
 d_basesNP	0x8067c490	daFireBall_Bros_c	between	0x8067c3a0 and 0x8067c570
@@ -968,8 +970,8 @@ d_basesNP	0x8067c660	daFireBall_Bros_c	sinit-vtable	after the __sinit at 0x8067c
 d_basesNP	0x8067c690	daFireBall_Pakkun_c	classInit	daFireBall_Pakkun_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x8067c9c0	daFireBall_Pakkun_c	file-vtable	file from 0x8067c690 (classInit of PAKKUN_FIREBALL): a slot of the vtable its classInit stores; every owner there is daFireBall_Pakkun_c
 d_basesNP	0x8067caa0	daFireBall_Pakkun_c	file-vtable	file from 0x8067c690 (classInit of PAKKUN_FIREBALL): a slot of the vtable its classInit stores; every owner there is daFireBall_Pakkun_c
-d_basesNP	0x8067cd10	daFireBall_Pakkun_c	between	0x8067caa0 and 0x8067d1a0
-d_basesNP	0x8067cd60	daFireBall_Pakkun_c	between	0x8067cd10 and 0x8067d1a0
+d_basesNP	0x8067cd10	daFireBall_Pakkun_c	between	0x8067caa0 and 0x8067cd60
+d_basesNP	0x8067cd60	daFireBall_Pakkun_c	sinits-string	before the __sinit at 0x8067cf70: references daFireBall_Pakkun_c::StateID_* only
 d_basesNP	0x8067d140	daFireBall_Pakkun_c	between	0x8067cd60 and 0x8067d1a0
 d_basesNP	0x8067d1a0	daFireBall_Pakkun_c	sinit-vtable	after the __sinit at 0x8067cf70 (daFireBall_Pakkun_c states), a slot of a vtable it stores
 d_basesNP	0x8067d200	daFireBall_Pakkun_c	between	0x8067d1a0 and 0x8067d3d0
@@ -982,7 +984,7 @@ d_basesNP	0x8067dc50	daFlagObj_c	file-inner	file from 0x8067d6d0 (classInit of A
 d_basesNP	0x8067dcf0	daFlagObj_c	file-inner	file from 0x8067d6d0 (classInit of AC_RNSWICH): every owner there is daFlagObj_c; 0x8067de40 (daFlagObj_c) follows before its __sinit
 d_basesNP	0x8067dd60	daFlagObj_c	file-inner	file from 0x8067d6d0 (classInit of AC_RNSWICH): every owner there is daFlagObj_c; 0x8067de40 (daFlagObj_c) follows before its __sinit
 d_basesNP	0x8067e500	daFlagObj_c	file-inner	file from 0x8067d6d0 (classInit of AC_RNSWICH): every owner there is daFlagObj_c; 0x8067e640 (daFlagObj_c) follows before its __sinit
-d_basesNP	0x8067ecc0	daFlagObj_c	between	0x8067eaf0 and 0x8067f350
+d_basesNP	0x8067ecc0	daFlagObj_c	sinits-string	before the __sinit at 0x8067ede0: references daFlagObj_c::StateID_* only
 d_basesNP	0x8067f350	daFlagObj_c	sinit-vtable	after the __sinit at 0x8067ede0 (daFlagObj_c states), a slot of a vtable it stores
 d_basesNP	0x8067f470	daFlagObj_c	sinit-vtable	after the __sinit at 0x8067ede0 (daFlagObj_c states), a slot of a vtable it stores
 d_basesNP	0x8067f4a0	daFlagObj_c	sinit-vtable	after the __sinit at 0x8067ede0 (daFlagObj_c states), a slot of a vtable it stores
@@ -1001,8 +1003,8 @@ d_basesNP	0x80681480	daFloorDokanEight_c	sinit-vtable	after the __sinit at 0x806
 d_basesNP	0x806815a0	daFloorDokanEight_c	sinit-vtable	after the __sinit at 0x80681370 (daFloorDokanEight_c states), a slot of a vtable it stores
 d_basesNP	0x806815d0	daFloorDokanEight_c	sinit-vtable	after the __sinit at 0x80681370 (daFloorDokanEight_c states), a slot of a vtable it stores
 d_basesNP	0x80681600	daFloorGyration_c	classInit	daFloorGyration_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x80681b90	daFloorGyration_c	between	0x80681600 and 0x80681fa0
-d_basesNP	0x80681c50	daFloorGyration_c	between	0x80681b90 and 0x80681fa0
+d_basesNP	0x80681b90	daFloorGyration_c	between	0x80681600 and 0x80681c50
+d_basesNP	0x80681c50	daFloorGyration_c	sinits-string	before the __sinit at 0x80681e90: references daFloorGyration_c::StateID_* only
 d_basesNP	0x80681fa0	daFloorGyration_c	sinit-vtable	after the __sinit at 0x80681e90 (daFloorGyration_c states), a slot of a vtable it stores
 d_basesNP	0x806820c0	daFloorGyration_c	sinit-vtable	after the __sinit at 0x80681e90 (daFloorGyration_c states), a slot of a vtable it stores
 d_basesNP	0x806820f0	daFloorGyration_c	sinit-vtable	after the __sinit at 0x80681e90 (daFloorGyration_c states), a slot of a vtable it stores
@@ -1045,7 +1047,7 @@ d_basesNP	0x80685050	daFloorJrC_c	file-inner	file from 0x80684380 (classInit of 
 d_basesNP	0x80685090	daFloorJrC_c	file-inner	file from 0x80684380 (classInit of FLOOR_JR_C): every owner there is daFloorJrC_c; 0x80685260 (daFloorJrC_c) follows before its __sinit
 d_basesNP	0x80685140	daFloorJrC_c	file-inner	file from 0x80684380 (classInit of FLOOR_JR_C): every owner there is daFloorJrC_c; 0x80685260 (daFloorJrC_c) follows before its __sinit
 d_basesNP	0x80685150	daFloorJrC_c	file-inner	file from 0x80684380 (classInit of FLOOR_JR_C): every owner there is daFloorJrC_c; 0x80685260 (daFloorJrC_c) follows before its __sinit
-d_basesNP	0x806852f0	daFloorJrC_c	between	0x806852c0 and 0x80685530
+d_basesNP	0x806852f0	daFloorJrC_c	sinits-string	before the __sinit at 0x80685370: references daFloorJrC_c::StateID_* only
 d_basesNP	0x80685530	daFloorJrC_c	sinit-vtable	after the __sinit at 0x80685370 (daFloorJrC_c states), a slot of a vtable it stores
 d_basesNP	0x80685650	daFloorJrC_c	sinit-vtable	after the __sinit at 0x80685370 (daFloorJrC_c states), a slot of a vtable it stores
 d_basesNP	0x80685680	daFloorJrC_c	sinit-vtable	after the __sinit at 0x80685370 (daFloorJrC_c states), a slot of a vtable it stores
@@ -1284,7 +1286,7 @@ d_basesNP	0x806a14a0	daJrClownC_c	sinit-vtable	after the __sinit at 0x806a0b30 (
 d_basesNP	0x806a1560	daJrClownC_c	sinit-vtable	after the __sinit at 0x806a0b30 (daJrClownC_c states), a slot of a vtable it stores
 d_basesNP	0x806a1590	daJrClownC_c	sinit-vtable	after the __sinit at 0x806a0b30 (daJrClownC_c states), a slot of a vtable it stores
 d_basesNP	0x806a15c0	daJrClownForJrCDemo_c	classInit	daJrClownForJrCDemo_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x806a1850	daJrClownForJrCDemo_c	between	0x806a15f0 and 0x806a1f40
+d_basesNP	0x806a1850	daJrClownForJrCDemo_c	sinits-string	before the __sinit at 0x806a1d40: references daJrClownForJrCDemo_c::StateID_* only
 d_basesNP	0x806a1f40	daJrClownForJrCDemo_c	sinit-vtable	after the __sinit at 0x806a1d40 (daJrClownForJrCDemo_c states), a slot of a vtable it stores
 d_basesNP	0x806a1fa0	daJrClownForJrCDemo_c	between	0x806a1f40 and 0x806a2170
 d_basesNP	0x806a2090	daJrClownForJrCDemo_c	between	0x806a1fa0 and 0x806a2170
@@ -1380,8 +1382,8 @@ d_basesNP	0x806ab6d0	daKameckForCastleDemo_c	file-inner	file from 0x806ab680 (cl
 d_basesNP	0x806ab8e0	daKameckForCastleDemo_c	between	0x806ab6e0 and 0x806abcd0
 d_basesNP	0x806abbc0	daKameckForCastleDemo_c	between	0x806ab8e0 and 0x806abcd0
 d_basesNP	0x806abcd0	daKameckForCastleDemo_c	file-vtable	file from 0x806ab680 (classInit of KAMECK_FOR_CASTLE_DEMO): a slot of the vtable its classInit stores; every owner there is daKameckForCastleDemo_c
-d_basesNP	0x806ac260	daKameckForCastleDemo_c	between	0x806abcd0 and 0x806addf0
-d_basesNP	0x806ac430	daKameckForCastleDemo_c	between	0x806ac260 and 0x806addf0
+d_basesNP	0x806ac260	daKameckForCastleDemo_c	between	0x806abcd0 and 0x806ac430
+d_basesNP	0x806ac430	daKameckForCastleDemo_c	sinits-string	before the __sinit at 0x806adae0: references daKameckForCastleDemo_c::StateID_* only
 d_basesNP	0x806addf0	daKameckForCastleDemo_c	sinit-vtable	after the __sinit at 0x806adae0 (daKameckForCastleDemo_c states), a slot of a vtable it stores
 d_basesNP	0x806adf30	daKameckForCastleDemo_c	between	0x806addf0 and 0x806ae010
 d_basesNP	0x806ae010	daKameckForCastleDemo_c	sinit-vtable	after the __sinit at 0x806adae0 (daKameckForCastleDemo_c states), a slot of a vtable it stores
@@ -1398,7 +1400,7 @@ d_basesNP	0x806af090	daKameckMagic_c	sinit-vtable	after the __sinit at 0x806aec1
 d_basesNP	0x806af150	daKameckMagic_c	sinit-vtable	after the __sinit at 0x806aec10 (daKameckMagic_c states), a slot of a vtable it stores
 d_basesNP	0x806af180	daKameckMagic_c	sinit-vtable	after the __sinit at 0x806aec10 (daKameckMagic_c states), a slot of a vtable it stores
 d_basesNP	0x806af1b0	daKanbanArrow_c	classInit	daKanbanArrow_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x806af450	daKanbanArrow_c	between	0x806af1b0 and 0x806af740
+d_basesNP	0x806af450	daKanbanArrow_c	sinits-string	before the __sinit at 0x806af630: references daKanbanArrow_c::StateID_* only
 d_basesNP	0x806af740	daKanbanArrow_c	sinit-vtable	after the __sinit at 0x806af630 (daKanbanArrow_c states), a slot of a vtable it stores
 d_basesNP	0x806af860	daKanbanArrow_c	sinit-vtable	after the __sinit at 0x806af630 (daKanbanArrow_c states), a slot of a vtable it stores
 d_basesNP	0x806af890	daKanbanArrow_c	sinit-vtable	after the __sinit at 0x806af630 (daKanbanArrow_c states), a slot of a vtable it stores
@@ -1570,11 +1572,11 @@ d_basesNP	0x806bf630	daKoopaShipForCastleDemo_c	classInit	daKoopaShipForCastleDe
 d_basesNP	0x806bf660	daKoopaShipForCastleDemo_c	file-inner	file from 0x806bf630 (classInit of KOOPA_SHIP_FOR_CASTLE_DEMO): every owner there is daKoopaShipForCastleDemo_c; 0x806bf680 (daKoopaShipForCastleDemo_c) follows before its __sinit
 d_basesNP	0x806bf670	daKoopaShipForCastleDemo_c	file-inner	file from 0x806bf630 (classInit of KOOPA_SHIP_FOR_CASTLE_DEMO): every owner there is daKoopaShipForCastleDemo_c; 0x806bf680 (daKoopaShipForCastleDemo_c) follows before its __sinit
 d_basesNP	0x806bfb80	daKoopaShipForCastleDemo_c	file-vtable	file from 0x806bf630 (classInit of KOOPA_SHIP_FOR_CASTLE_DEMO): a slot of the vtable its classInit stores; every owner there is daKoopaShipForCastleDemo_c
-d_basesNP	0x806bfd50	daKoopaShipForCastleDemo_c	between	0x806bfb80 and 0x806c0830
-d_basesNP	0x806bfdf0	daKoopaShipForCastleDemo_c	between	0x806bfd50 and 0x806c0830
-d_basesNP	0x806bfe60	daKoopaShipForCastleDemo_c	between	0x806bfdf0 and 0x806c0830
-d_basesNP	0x806bff00	daKoopaShipForCastleDemo_c	between	0x806bfe60 and 0x806c0830
-d_basesNP	0x806c0010	daKoopaShipForCastleDemo_c	between	0x806bff00 and 0x806c0830
+d_basesNP	0x806bfd50	daKoopaShipForCastleDemo_c	between	0x806bfb80 and 0x806c0010
+d_basesNP	0x806bfdf0	daKoopaShipForCastleDemo_c	between	0x806bfd50 and 0x806c0010
+d_basesNP	0x806bfe60	daKoopaShipForCastleDemo_c	between	0x806bfdf0 and 0x806c0010
+d_basesNP	0x806bff00	daKoopaShipForCastleDemo_c	between	0x806bfe60 and 0x806c0010
+d_basesNP	0x806c0010	daKoopaShipForCastleDemo_c	sinits-string	before the __sinit at 0x806c05f0: references daKoopaShipForCastleDemo_c::StateID_* only
 d_basesNP	0x806c07d0	daKoopaShipForCastleDemo_c	between	0x806c0010 and 0x806c0830
 d_basesNP	0x806c0830	daKoopaShipForCastleDemo_c	sinit-vtable	after the __sinit at 0x806c05f0 (daKoopaShipForCastleDemo_c states), a slot of a vtable it stores
 d_basesNP	0x806c0970	daKoopaShipForCastleDemo_c	between	0x806c0830 and 0x806c0a50
@@ -1686,21 +1688,21 @@ d_basesNP	0x806ca820	daLiftFall_c	sinit-vtable	after the __sinit at 0x806ca560 (
 d_basesNP	0x806ca940	daLiftFall_c	sinit-vtable	after the __sinit at 0x806ca560 (daLiftFall_c states), a slot of a vtable it stores
 d_basesNP	0x806ca970	daLiftFall_c	sinit-vtable	after the __sinit at 0x806ca560 (daLiftFall_c states), a slot of a vtable it stores
 d_basesNP	0x806ca9a0	daLiftHuriko_c	classInit	daLiftHuriko_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x806caa40	daLiftHuriko_c	between	0x806ca9a0 and 0x806cbaf0
-d_basesNP	0x806caa70	daLiftHuriko_c	between	0x806caa40 and 0x806cbaf0
-d_basesNP	0x806caad0	daLiftHuriko_c	between	0x806caa70 and 0x806cbaf0
-d_basesNP	0x806cabd0	daLiftHuriko_c	between	0x806caad0 and 0x806cbaf0
-d_basesNP	0x806cac40	daLiftHuriko_c	between	0x806cabd0 and 0x806cbaf0
-d_basesNP	0x806cad10	daLiftHuriko_c	between	0x806cac40 and 0x806cbaf0
-d_basesNP	0x806cae40	daLiftHuriko_c	between	0x806cad10 and 0x806cbaf0
-d_basesNP	0x806caf50	daLiftHuriko_c	between	0x806cae40 and 0x806cbaf0
-d_basesNP	0x806cafb0	daLiftHuriko_c	between	0x806caf50 and 0x806cbaf0
-d_basesNP	0x806cb010	daLiftHuriko_c	between	0x806cafb0 and 0x806cbaf0
-d_basesNP	0x806cb050	daLiftHuriko_c	between	0x806cb010 and 0x806cbaf0
-d_basesNP	0x806cb140	daLiftHuriko_c	between	0x806cb050 and 0x806cbaf0
-d_basesNP	0x806cb210	daLiftHuriko_c	between	0x806cb140 and 0x806cbaf0
-d_basesNP	0x806cb270	daLiftHuriko_c	between	0x806cb210 and 0x806cbaf0
-d_basesNP	0x806cb2f0	daLiftHuriko_c	between	0x806cb270 and 0x806cbaf0
+d_basesNP	0x806caa40	daLiftHuriko_c	between	0x806ca9a0 and 0x806cb2f0
+d_basesNP	0x806caa70	daLiftHuriko_c	between	0x806caa40 and 0x806cb2f0
+d_basesNP	0x806caad0	daLiftHuriko_c	between	0x806caa70 and 0x806cb2f0
+d_basesNP	0x806cabd0	daLiftHuriko_c	between	0x806caad0 and 0x806cb2f0
+d_basesNP	0x806cac40	daLiftHuriko_c	between	0x806cabd0 and 0x806cb2f0
+d_basesNP	0x806cad10	daLiftHuriko_c	between	0x806cac40 and 0x806cb2f0
+d_basesNP	0x806cae40	daLiftHuriko_c	between	0x806cad10 and 0x806cb2f0
+d_basesNP	0x806caf50	daLiftHuriko_c	between	0x806cae40 and 0x806cb2f0
+d_basesNP	0x806cafb0	daLiftHuriko_c	between	0x806caf50 and 0x806cb2f0
+d_basesNP	0x806cb010	daLiftHuriko_c	between	0x806cafb0 and 0x806cb2f0
+d_basesNP	0x806cb050	daLiftHuriko_c	between	0x806cb010 and 0x806cb2f0
+d_basesNP	0x806cb140	daLiftHuriko_c	between	0x806cb050 and 0x806cb2f0
+d_basesNP	0x806cb210	daLiftHuriko_c	between	0x806cb140 and 0x806cb2f0
+d_basesNP	0x806cb270	daLiftHuriko_c	between	0x806cb210 and 0x806cb2f0
+d_basesNP	0x806cb2f0	daLiftHuriko_c	sinits-string	before the __sinit at 0x806cb930: references daLiftHuriko_c::StateID_* only
 d_basesNP	0x806cbaf0	daLiftHuriko_c	sinit-vtable	after the __sinit at 0x806cb930 (daLiftHuriko_c states), a slot of a vtable it stores
 d_basesNP	0x806cbc10	daLiftHuriko_c	sinit-vtable	after the __sinit at 0x806cb930 (daLiftHuriko_c states), a slot of a vtable it stores
 d_basesNP	0x806cbc40	daLiftHuriko_c	sinit-vtable	after the __sinit at 0x806cb930 (daLiftHuriko_c states), a slot of a vtable it stores
@@ -1893,7 +1895,7 @@ d_basesNP	0x806dbed0	daLiftScalesStep_c	sinit-states	the __sinit that builds daL
 d_basesNP	0x806dc210	daLiftScalesStep_c	sinit-vtable	after the __sinit at 0x806dbed0 (daLiftScalesStep_c states), a slot of a vtable it stores
 d_basesNP	0x806dc5b0	daLiftSeesaw_c	file-inner	file from 0x806dc300 (classInit of AC_LIFT_SEESAW): every owner there is daLiftSeesaw_c; 0x806dc7e0 (daLiftSeesaw_c) follows before its __sinit
 d_basesNP	0x806dc660	daLiftSeesaw_c	file-inner	file from 0x806dc300 (classInit of AC_LIFT_SEESAW): every owner there is daLiftSeesaw_c; 0x806dc7e0 (daLiftSeesaw_c) follows before its __sinit
-d_basesNP	0x806dc9e0	daLiftSeesaw_c	between	0x806dc850 and 0x806dccc0
+d_basesNP	0x806dc9e0	daLiftSeesaw_c	sinits-string	before the __sinit at 0x806dcb00: references daLiftSeesaw_c::StateID_* only
 d_basesNP	0x806dccc0	daLiftSeesaw_c	sinit-vtable	after the __sinit at 0x806dcb00 (daLiftSeesaw_c states), a slot of a vtable it stores
 d_basesNP	0x806dcde0	daLiftSeesaw_c	sinit-vtable	after the __sinit at 0x806dcb00 (daLiftSeesaw_c states), a slot of a vtable it stores
 d_basesNP	0x806dce10	daLiftSeesaw_c	sinit-vtable	after the __sinit at 0x806dcb00 (daLiftSeesaw_c states), a slot of a vtable it stores
@@ -1937,7 +1939,7 @@ d_basesNP	0x806e10c0	daLiftSpinRotationSync_c	sinit-vtable	after the __sinit at 
 d_basesNP	0x806e11e0	daLiftSpinRotationSync_c	sinit-vtable	after the __sinit at 0x806e0fb0 (daLiftSpinRotationSync_c states), a slot of a vtable it stores
 d_basesNP	0x806e1210	daLiftSpinRotationSync_c	sinit-vtable	after the __sinit at 0x806e0fb0 (daLiftSpinRotationSync_c states), a slot of a vtable it stores
 d_basesNP	0x806e1240	daLiftTorideRoll_c	classInit	daLiftTorideRoll_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x806e12b0	daLiftTorideRoll_c	between	0x806e1240 and 0x806e1600
+d_basesNP	0x806e12b0	daLiftTorideRoll_c	sinits-string	before the __sinit at 0x806e1440: references daLiftTorideRoll_c::StateID_* only
 d_basesNP	0x806e1600	daLiftTorideRoll_c	sinit-vtable	after the __sinit at 0x806e1440 (daLiftTorideRoll_c states), a slot of a vtable it stores
 d_basesNP	0x806e1720	daLiftTorideRoll_c	sinit-vtable	after the __sinit at 0x806e1440 (daLiftTorideRoll_c states), a slot of a vtable it stores
 d_basesNP	0x806e1750	daLiftTorideRoll_c	sinit-vtable	after the __sinit at 0x806e1440 (daLiftTorideRoll_c states), a slot of a vtable it stores
@@ -1975,11 +1977,11 @@ d_basesNP	0x806e3910	daLiftWaterWheel_c	sinit-vtable	after the __sinit at 0x806e
 d_basesNP	0x806e3940	daLiftWaterWheel_c	sinit-vtable	after the __sinit at 0x806e3630 (daLiftWaterWheel_c states), a slot of a vtable it stores
 d_basesNP	0x806e3970	daEnLw_c	classInit	daEnLw_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x806e3be0	daEnLw_c	file-vtable	file from 0x806e3970 (classInit of EN_LIFT_WHEEL): a slot of the vtable its classInit stores; every owner there is daEnLw_c
-d_basesNP	0x806e3c50	daEnLw_c	between	0x806e3be0 and 0x806e4330
-d_basesNP	0x806e3ce0	daEnLw_c	between	0x806e3c50 and 0x806e4330
-d_basesNP	0x806e3d80	daEnLw_c	between	0x806e3ce0 and 0x806e4330
-d_basesNP	0x806e3eb0	daEnLw_c	between	0x806e3d80 and 0x806e4330
-d_basesNP	0x806e3fc0	daEnLw_c	between	0x806e3eb0 and 0x806e4330
+d_basesNP	0x806e3c50	daEnLw_c	between	0x806e3be0 and 0x806e3fc0
+d_basesNP	0x806e3ce0	daEnLw_c	between	0x806e3c50 and 0x806e3fc0
+d_basesNP	0x806e3d80	daEnLw_c	between	0x806e3ce0 and 0x806e3fc0
+d_basesNP	0x806e3eb0	daEnLw_c	between	0x806e3d80 and 0x806e3fc0
+d_basesNP	0x806e3fc0	daEnLw_c	sinits-string	before the __sinit at 0x806e4220: references daEnLw_c::StateID_* only
 d_basesNP	0x806e4330	daEnLw_c	sinit-vtable	after the __sinit at 0x806e4220 (daEnLw_c states), a slot of a vtable it stores
 d_basesNP	0x806e4450	daEnLw_c	sinit-vtable	after the __sinit at 0x806e4220 (daEnLw_c states), a slot of a vtable it stores
 d_basesNP	0x806e4480	daEnLw_c	sinit-vtable	after the __sinit at 0x806e4220 (daEnLw_c states), a slot of a vtable it stores
@@ -2176,7 +2178,7 @@ d_basesNP	0x806f6210	daMiddleBGForCastleLudwig_c	sinit-vtable	after the __sinit 
 d_basesNP	0x806f6240	daMiniGameBalloon_c	classInit	daMiniGameBalloon_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x806f64b0	daMiniGameBalloon_c	file-inner	file from 0x806f6240 (classInit of MINI_GAME_BALLOON): every owner there is daMiniGameBalloon_c; 0x806f68f0 (daMiniGameBalloon_c) follows before its __sinit
 d_basesNP	0x806f6700	daMiniGameBalloon_c	file-inner	file from 0x806f6240 (classInit of MINI_GAME_BALLOON): every owner there is daMiniGameBalloon_c; 0x806f68f0 (daMiniGameBalloon_c) follows before its __sinit
-d_basesNP	0x806f6a50	daMiniGameBalloon_c	between	0x806f6990 and 0x806f7280
+d_basesNP	0x806f6a50	daMiniGameBalloon_c	sinits-string	before the __sinit at 0x806f7000: references daMiniGameBalloon_c::StateID_* only
 d_basesNP	0x806f7280	daMiniGameBalloon_c	sinit-vtable	after the __sinit at 0x806f7000 (daMiniGameBalloon_c states), a slot of a vtable it stores
 d_basesNP	0x806f73a0	daMiniGameBalloon_c	sinit-vtable	after the __sinit at 0x806f7000 (daMiniGameBalloon_c states), a slot of a vtable it stores
 d_basesNP	0x806f73d0	daMiniGameBalloon_c	sinit-vtable	after the __sinit at 0x806f7000 (daMiniGameBalloon_c states), a slot of a vtable it stores
@@ -2187,9 +2189,9 @@ d_basesNP	0x806f7830	daMiniGameBalloonStick_c	file-inner	file from 0x806f7400 (c
 d_basesNP	0x806f7940	daMiniGameBalloonStick_c	file-vtable	file from 0x806f7400 (classInit of MINI_GAME_BALLOON_STICK): a slot of the vtable its classInit stores; every owner there is daMiniGameBalloonStick_c
 d_basesNP	0x806f7a40	daMiniGameBalloonStick_c	file-inner	file from 0x806f7400 (classInit of MINI_GAME_BALLOON_STICK): every owner there is daMiniGameBalloonStick_c; 0x806f7bb0 (daMiniGameBalloonStick_c) follows before its __sinit
 d_basesNP	0x806f7ab0	daMiniGameBalloonStick_c	file-inner	file from 0x806f7400 (classInit of MINI_GAME_BALLOON_STICK): every owner there is daMiniGameBalloonStick_c; 0x806f7bb0 (daMiniGameBalloonStick_c) follows before its __sinit
-d_basesNP	0x806f8050	daMiniGameBalloonStick_c	between	0x806f7bb0 and 0x806f86c0
-d_basesNP	0x806f80d0	daMiniGameBalloonStick_c	between	0x806f8050 and 0x806f86c0
-d_basesNP	0x806f8160	daMiniGameBalloonStick_c	between	0x806f80d0 and 0x806f86c0
+d_basesNP	0x806f8050	daMiniGameBalloonStick_c	between	0x806f7bb0 and 0x806f8160
+d_basesNP	0x806f80d0	daMiniGameBalloonStick_c	between	0x806f8050 and 0x806f8160
+d_basesNP	0x806f8160	daMiniGameBalloonStick_c	sinits-string	before the __sinit at 0x806f8360: references daMiniGameBalloonStick_c::StateID_* only
 d_basesNP	0x806f86c0	daMiniGameBalloonStick_c	sinit-vtable	after the __sinit at 0x806f8360 (daMiniGameBalloonStick_c states), a slot of a vtable it stores
 d_basesNP	0x806f8720	daMiniGameBalloonStick_c	sinit-vtable	after the __sinit at 0x806f8360 (daMiniGameBalloonStick_c states), a slot of a vtable it stores
 d_basesNP	0x806f8780	daMiniGameBalloonStick_c	between	0x806f8720 and 0x806f8950
@@ -2861,7 +2863,7 @@ d_basesNP	0x80743dd0	daTorchiLight_c	sinit-vtable	after the __sinit at 0x80743cc
 d_basesNP	0x80743ef0	daTorchiLight_c	sinit-vtable	after the __sinit at 0x80743cc0 (daTorchiLight_c states), a slot of a vtable it stores
 d_basesNP	0x80743f20	daTorchiLight_c	sinit-vtable	after the __sinit at 0x80743cc0 (daTorchiLight_c states), a slot of a vtable it stores
 d_basesNP	0x80743f50	daTorideKokoopaDemo_c	classInit	daTorideKokoopaDemo_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x80744010	daTorideKokoopaDemo_c	between	0x80743f50 and 0x807447b0
+d_basesNP	0x80744010	daTorideKokoopaDemo_c	sinits-string	before the __sinit at 0x80744570: references daTorideKokoopaDemo_c::StateID_* only
 d_basesNP	0x80744750	daTorideKokoopaDemo_c	between	0x80744010 and 0x807447b0
 d_basesNP	0x807447b0	daTorideKokoopaDemo_c	sinit-vtable	after the __sinit at 0x80744570 (daTorideKokoopaDemo_c states), a slot of a vtable it stores
 d_basesNP	0x80744810	daTorideKokoopaDemo_c	between	0x807447b0 and 0x807449f0
@@ -2932,9 +2934,9 @@ d_basesNP	0x8074a1b0	daWakiKokoopaFire_c	sinit-vtable	after the __sinit at 0x807
 d_basesNP	0x8074a2d0	daWakiKokoopaFire_c	sinit-vtable	after the __sinit at 0x8074a0a0 (daWakiKokoopaFire_c states), a slot of a vtable it stores
 d_basesNP	0x8074a300	daWakiKokoopaFire_c	sinit-vtable	after the __sinit at 0x8074a0a0 (daWakiKokoopaFire_c states), a slot of a vtable it stores
 d_basesNP	0x8074a330	daWakiKoopaFire_c	classInit	daWakiKoopaFire_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x8074a380	daWakiKoopaFire_c	between	0x8074a330 and 0x8074b250
-d_basesNP	0x8074a390	daWakiKoopaFire_c	between	0x8074a380 and 0x8074b250
-d_basesNP	0x8074a4f0	daWakiKoopaFire_c	between	0x8074a390 and 0x8074b250
+d_basesNP	0x8074a380	daWakiKoopaFire_c	between	0x8074a330 and 0x8074a4f0
+d_basesNP	0x8074a390	daWakiKoopaFire_c	between	0x8074a380 and 0x8074a4f0
+d_basesNP	0x8074a4f0	daWakiKoopaFire_c	sinits-string	before the __sinit at 0x8074b010: references daWakiKoopaFire_c::StateID_* only
 d_basesNP	0x8074b1f0	daWakiKoopaFire_c	between	0x8074a4f0 and 0x8074b250
 d_basesNP	0x8074b250	daWakiKoopaFire_c	sinit-vtable	after the __sinit at 0x8074b010 (daWakiKoopaFire_c states), a slot of a vtable it stores
 d_basesNP	0x8074b390	daWakiKoopaFire_c	between	0x8074b250 and 0x8074b470
@@ -4140,11 +4142,11 @@ d_enemiesNP	0x80a07600	daEnBarnar_c	between	0x80a07580 and 0x80a077d0
 d_enemiesNP	0x80a076e0	daEnBarnar_c	between	0x80a07600 and 0x80a077d0
 d_enemiesNP	0x80a077d0	daEnBarnar_c	file-vtable	file from 0x80a07280 (classInit of EN_BARNAR): a slot of the vtable its classInit stores; every owner there is daEnBarnar_c
 d_enemiesNP	0x80a07900	daEnBarnar_c	file-vtable	file from 0x80a07280 (classInit of EN_BARNAR): a slot of the vtable its classInit stores; every owner there is daEnBarnar_c
-d_enemiesNP	0x80a079a0	daEnBarnar_c	between	0x80a07900 and 0x80a08120
-d_enemiesNP	0x80a07a30	daEnBarnar_c	between	0x80a079a0 and 0x80a08120
-d_enemiesNP	0x80a07ab0	daEnBarnar_c	between	0x80a07a30 and 0x80a08120
-d_enemiesNP	0x80a07ba0	daEnBarnar_c	between	0x80a07ab0 and 0x80a08120
-d_enemiesNP	0x80a07c80	daEnBarnar_c	between	0x80a07ba0 and 0x80a08120
+d_enemiesNP	0x80a079a0	daEnBarnar_c	between	0x80a07900 and 0x80a07c80
+d_enemiesNP	0x80a07a30	daEnBarnar_c	between	0x80a079a0 and 0x80a07c80
+d_enemiesNP	0x80a07ab0	daEnBarnar_c	between	0x80a07a30 and 0x80a07c80
+d_enemiesNP	0x80a07ba0	daEnBarnar_c	between	0x80a07ab0 and 0x80a07c80
+d_enemiesNP	0x80a07c80	daEnBarnar_c	sinits-string	before the __sinit at 0x80a07ea0: references daEnBarnar_c::StateID_* only
 d_enemiesNP	0x80a08120	daEnBarnar_c	sinit-vtable	after the __sinit at 0x80a07ea0 (daEnBarnar_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a08260	daEnBarnar_c	between	0x80a08120 and 0x80a08340
 d_enemiesNP	0x80a08340	daEnBarnar_c	sinit-vtable	after the __sinit at 0x80a07ea0 (daEnBarnar_c states), a slot of a vtable it stores
@@ -4263,12 +4265,12 @@ d_enemiesNP	0x80a14a60	daEnBigTogetekkyu_c	file-inner	file from 0x80a14700 (clas
 d_enemiesNP	0x80a14b30	daEnBigTogetekkyu_c	file-vtable	file from 0x80a14700 (classInit of EN_BIG_TOGETEKKYU): a slot of the vtable its classInit stores; every owner there is daEnBigTogetekkyu_c
 d_enemiesNP	0x80a14c90	daEnBigTogetekkyu_c	file-vtable	file from 0x80a14700 (classInit of EN_BIG_TOGETEKKYU): a slot of the vtable its classInit stores; every owner there is daEnBigTogetekkyu_c
 d_enemiesNP	0x80a14de0	daEnBigTogetekkyu_c	file-inner	file from 0x80a14700 (classInit of EN_BIG_TOGETEKKYU): every owner there is daEnBigTogetekkyu_c; 0x80a14e80 (daEnBigTogetekkyu_c) follows before its __sinit
-d_enemiesNP	0x80a151e0	daEnBigTogetekkyu_c	between	0x80a14e80 and 0x80a15870
-d_enemiesNP	0x80a151f0	daEnBigTogetekkyu_c	between	0x80a151e0 and 0x80a15870
-d_enemiesNP	0x80a15260	daEnBigTogetekkyu_c	between	0x80a151f0 and 0x80a15870
-d_enemiesNP	0x80a15310	daEnBigTogetekkyu_c	between	0x80a15260 and 0x80a15870
-d_enemiesNP	0x80a153e0	daEnBigTogetekkyu_c	between	0x80a15310 and 0x80a15870
-d_enemiesNP	0x80a15490	daEnBigTogetekkyu_c	between	0x80a153e0 and 0x80a15870
+d_enemiesNP	0x80a151e0	daEnBigTogetekkyu_c	between	0x80a14e80 and 0x80a15490
+d_enemiesNP	0x80a151f0	daEnBigTogetekkyu_c	between	0x80a151e0 and 0x80a15490
+d_enemiesNP	0x80a15260	daEnBigTogetekkyu_c	between	0x80a151f0 and 0x80a15490
+d_enemiesNP	0x80a15310	daEnBigTogetekkyu_c	between	0x80a15260 and 0x80a15490
+d_enemiesNP	0x80a153e0	daEnBigTogetekkyu_c	between	0x80a15310 and 0x80a15490
+d_enemiesNP	0x80a15490	daEnBigTogetekkyu_c	sinits-string	before the __sinit at 0x80a15680: references daEnBigTogetekkyu_c::StateID_* only
 d_enemiesNP	0x80a15870	daEnBigTogetekkyu_c	sinit-vtable	after the __sinit at 0x80a15680 (daEnBigTogetekkyu_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a158d0	daEnBigTogetekkyu_c	sinit-vtable	after the __sinit at 0x80a15680 (daEnBigTogetekkyu_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a15930	daEnBigTogetekkyu_c	between	0x80a158d0 and 0x80a15b00
@@ -4402,39 +4404,39 @@ d_enemiesNP	0x80a213a0	daEnBlockSoroban_c	classInit	daEnBlockSoroban_c_classInit
 d_enemiesNP	0x80a21470	daEnBlockSoroban_c	file-vtable	file from 0x80a213a0 (classInit of EN_BLOCK_SOROBAN): a slot of the vtable its classInit stores; every owner there is daEnBlockSoroban_c
 d_enemiesNP	0x80a21640	daEnBlockSoroban_c	file-vtable	file from 0x80a213a0 (classInit of EN_BLOCK_SOROBAN): a slot of the vtable its classInit stores; every owner there is daEnBlockSoroban_c
 d_enemiesNP	0x80a21670	daEnBlockSoroban_c	file-vtable	file from 0x80a213a0 (classInit of EN_BLOCK_SOROBAN): a slot of the vtable its classInit stores; every owner there is daEnBlockSoroban_c
-d_enemiesNP	0x80a216a0	daEnBlockSoroban_c	between	0x80a21670 and 0x80a21f90
-d_enemiesNP	0x80a217b0	daEnBlockSoroban_c	between	0x80a216a0 and 0x80a21f90
-d_enemiesNP	0x80a21960	daEnBlockSoroban_c	between	0x80a217b0 and 0x80a21f90
-d_enemiesNP	0x80a21a30	daEnBlockSoroban_c	between	0x80a21960 and 0x80a21f90
+d_enemiesNP	0x80a216a0	daEnBlockSoroban_c	between	0x80a21670 and 0x80a21a30
+d_enemiesNP	0x80a217b0	daEnBlockSoroban_c	between	0x80a216a0 and 0x80a21a30
+d_enemiesNP	0x80a21960	daEnBlockSoroban_c	between	0x80a217b0 and 0x80a21a30
+d_enemiesNP	0x80a21a30	daEnBlockSoroban_c	sinits-string	before the __sinit at 0x80a21e80: references daEnBlockSoroban_c::StateID_* only
 d_enemiesNP	0x80a21f90	daEnBlockSoroban_c	sinit-vtable	after the __sinit at 0x80a21e80 (daEnBlockSoroban_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a220b0	daEnBlockSoroban_c	sinit-vtable	after the __sinit at 0x80a21e80 (daEnBlockSoroban_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a220e0	daEnBlockSoroban_c	sinit-vtable	after the __sinit at 0x80a21e80 (daEnBlockSoroban_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a22110	daEnBlockStaffRoll_c	classInit	daEnBlockStaffRoll_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80a223f0	daEnBlockStaffRoll_c	file-vtable	file from 0x80a22110 (classInit of EN_BLOCK_STAFFROLL): a slot of the vtable its classInit stores; every owner there is daEnBlockStaffRoll_c
 d_enemiesNP	0x80a224c0	daEnBlockStaffRoll_c	file-vtable	file from 0x80a22110 (classInit of EN_BLOCK_STAFFROLL): a slot of the vtable its classInit stores; every owner there is daEnBlockStaffRoll_c
-d_enemiesNP	0x80a225a0	daEnBlockStaffRoll_c	between	0x80a224c0 and 0x80a23180
-d_enemiesNP	0x80a22710	daEnBlockStaffRoll_c	between	0x80a225a0 and 0x80a23180
-d_enemiesNP	0x80a22820	daEnBlockStaffRoll_c	between	0x80a22710 and 0x80a23180
-d_enemiesNP	0x80a22ae0	daEnBlockStaffRoll_c	between	0x80a22820 and 0x80a23180
-d_enemiesNP	0x80a22b20	daEnBlockStaffRoll_c	between	0x80a22ae0 and 0x80a23180
-d_enemiesNP	0x80a22b50	daEnBlockStaffRoll_c	between	0x80a22b20 and 0x80a23180
+d_enemiesNP	0x80a225a0	daEnBlockStaffRoll_c	between	0x80a224c0 and 0x80a22b50
+d_enemiesNP	0x80a22710	daEnBlockStaffRoll_c	between	0x80a225a0 and 0x80a22b50
+d_enemiesNP	0x80a22820	daEnBlockStaffRoll_c	between	0x80a22710 and 0x80a22b50
+d_enemiesNP	0x80a22ae0	daEnBlockStaffRoll_c	between	0x80a22820 and 0x80a22b50
+d_enemiesNP	0x80a22b20	daEnBlockStaffRoll_c	between	0x80a22ae0 and 0x80a22b50
+d_enemiesNP	0x80a22b50	daEnBlockStaffRoll_c	sinits-string	before the __sinit at 0x80a22fc0: references daEnBlockStaffRoll_c::StateID_* only
 d_enemiesNP	0x80a23180	daEnBlockStaffRoll_c	sinit-vtable	after the __sinit at 0x80a22fc0 (daEnBlockStaffRoll_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a232a0	daEnBlockStaffRoll_c	sinit-vtable	after the __sinit at 0x80a22fc0 (daEnBlockStaffRoll_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a232d0	daEnBlockStaffRoll_c	sinit-vtable	after the __sinit at 0x80a22fc0 (daEnBlockStaffRoll_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a23300	daEnBlockSwich_c	classInit	daEnBlockSwich_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80a23740	daEnBlockSwich_c	file-vtable	file from 0x80a23400 (classInit of EN_BLQSWICH): a slot of the vtable its classInit stores; every owner there is daEnBlockSwich_c
 d_enemiesNP	0x80a23850	daEnBlockSwich_c	file-vtable	file from 0x80a23400 (classInit of EN_BLQSWICH): a slot of the vtable its classInit stores; every owner there is daEnBlockSwich_c
-d_enemiesNP	0x80a238b0	daEnBlockSwich_c	between	0x80a23850 and 0x80a23ec0
+d_enemiesNP	0x80a238b0	daEnBlockSwich_c	sinits-string	before the __sinit at 0x80a23d00: references daEnBlockSwich_c::StateID_* only
 d_enemiesNP	0x80a23ec0	daEnBlockSwich_c	sinit-vtable	after the __sinit at 0x80a23d00 (daEnBlockSwich_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a23fe0	daEnBlockSwich_c	sinit-vtable	after the __sinit at 0x80a23d00 (daEnBlockSwich_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a24010	daEnBlockSwich_c	sinit-vtable	after the __sinit at 0x80a23d00 (daEnBlockSwich_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a24040	daEnBlockWater_c	classInit	daEnBlockWater_c_classInit (phase1-class-bases.tsv)
-d_enemiesNP	0x80a24490	daEnBlockWater_c	between	0x80a24040 and 0x80a24f20
-d_enemiesNP	0x80a24500	daEnBlockWater_c	between	0x80a24490 and 0x80a24f20
-d_enemiesNP	0x80a24580	daEnBlockWater_c	between	0x80a24500 and 0x80a24f20
-d_enemiesNP	0x80a24600	daEnBlockWater_c	between	0x80a24580 and 0x80a24f20
-d_enemiesNP	0x80a248e0	daEnBlockWater_c	between	0x80a24600 and 0x80a24f20
-d_enemiesNP	0x80a24ad0	daEnBlockWater_c	between	0x80a248e0 and 0x80a24f20
+d_enemiesNP	0x80a24490	daEnBlockWater_c	between	0x80a24040 and 0x80a24ad0
+d_enemiesNP	0x80a24500	daEnBlockWater_c	between	0x80a24490 and 0x80a24ad0
+d_enemiesNP	0x80a24580	daEnBlockWater_c	between	0x80a24500 and 0x80a24ad0
+d_enemiesNP	0x80a24600	daEnBlockWater_c	between	0x80a24580 and 0x80a24ad0
+d_enemiesNP	0x80a248e0	daEnBlockWater_c	between	0x80a24600 and 0x80a24ad0
+d_enemiesNP	0x80a24ad0	daEnBlockWater_c	sinits-string	before the __sinit at 0x80a24d60: references daEnBlockWater_c::StateID_* only
 d_enemiesNP	0x80a24f20	daEnBlockWater_c	sinit-vtable	after the __sinit at 0x80a24d60 (daEnBlockWater_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a25040	daEnBlockWater_c	sinit-vtable	after the __sinit at 0x80a24d60 (daEnBlockWater_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a25070	daEnBlockWater_c	sinit-vtable	after the __sinit at 0x80a24d60 (daEnBlockWater_c states), a slot of a vtable it stores
@@ -4520,6 +4522,7 @@ d_enemiesNP	0x80a2f830	daEnBubble_c	between	0x80a2f740 and 0x80a2f910
 d_enemiesNP	0x80a2f910	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a2f9d0	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a2fa00	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
+d_enemiesNP	0x80a313c0	daEnCannonBullet_c	sinits-string	before the __sinit at 0x80a316f0: references daEnCannonBullet_c::StateID_* only
 d_enemiesNP	0x80a31800	daEnCannonBullet_c	sinit-vtable	after the __sinit at 0x80a316f0 (daEnCannonBullet_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a31920	daEnCannonBullet_c	sinit-vtable	after the __sinit at 0x80a316f0 (daEnCannonBullet_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a31950	daEnCannonBullet_c	sinit-vtable	after the __sinit at 0x80a316f0 (daEnCannonBullet_c states), a slot of a vtable it stores
@@ -4554,8 +4557,8 @@ d_enemiesNP	0x80a33920	daEnChochinAnkoh_c	file-inner	file from 0x80a32f10 (class
 d_enemiesNP	0x80a33970	daEnChochinAnkoh_c	file-inner	file from 0x80a32f10 (classInit of EN_CHOCHIN_ANKOH): every owner there is daEnChochinAnkoh_c; 0x80a33b20 (daEnChochinAnkoh_c) follows before its __sinit
 d_enemiesNP	0x80a339f0	daEnChochinAnkoh_c	file-inner	file from 0x80a32f10 (classInit of EN_CHOCHIN_ANKOH): every owner there is daEnChochinAnkoh_c; 0x80a33b20 (daEnChochinAnkoh_c) follows before its __sinit
 d_enemiesNP	0x80a33ab0	daEnChochinAnkoh_c	file-inner	file from 0x80a32f10 (classInit of EN_CHOCHIN_ANKOH): every owner there is daEnChochinAnkoh_c; 0x80a33b20 (daEnChochinAnkoh_c) follows before its __sinit
-d_enemiesNP	0x80a34240	daEnChochinAnkoh_c	between	0x80a34000 and 0x80a348c0
-d_enemiesNP	0x80a343b0	daEnChochinAnkoh_c	between	0x80a34240 and 0x80a348c0
+d_enemiesNP	0x80a34240	daEnChochinAnkoh_c	between	0x80a34000 and 0x80a343b0
+d_enemiesNP	0x80a343b0	daEnChochinAnkoh_c	sinits-string	before the __sinit at 0x80a34570: references daEnChochinAnkoh_c::StateID_* only
 d_enemiesNP	0x80a348c0	daEnChochinAnkoh_c	sinit-vtable	after the __sinit at 0x80a34570 (daEnChochinAnkoh_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a349e0	daEnChochinAnkoh_c	sinit-vtable	after the __sinit at 0x80a34570 (daEnChochinAnkoh_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a34a10	daEnChochinAnkoh_c	sinit-vtable	after the __sinit at 0x80a34570 (daEnChochinAnkoh_c states), a slot of a vtable it stores
@@ -4583,9 +4586,9 @@ d_enemiesNP	0x80a368b0	daEnChoropu_c	file-inner	file from 0x80a35ed0 (classInit 
 d_enemiesNP	0x80a369b0	daEnChoropu_c	file-inner	file from 0x80a35ed0 (classInit of EN_CHOROPU): every owner there is daEnChoropu_c; 0x80a36b10 (daEnChoropu_c) follows before its __sinit
 d_enemiesNP	0x80a36a50	daEnChoropu_c	file-inner	file from 0x80a35ed0 (classInit of EN_CHOROPU): every owner there is daEnChoropu_c; 0x80a36b10 (daEnChoropu_c) follows before its __sinit
 d_enemiesNP	0x80a36a70	daEnChoropu_c	file-inner	file from 0x80a35ed0 (classInit of EN_CHOROPU): every owner there is daEnChoropu_c; 0x80a36b10 (daEnChoropu_c) follows before its __sinit
-d_enemiesNP	0x80a37cb0	daEnChoropu_c	between	0x80a37830 and 0x80a38c90
-d_enemiesNP	0x80a37de0	daEnChoropu_c	between	0x80a37cb0 and 0x80a38c90
-d_enemiesNP	0x80a38050	daEnChoropu_c	between	0x80a37de0 and 0x80a38c90
+d_enemiesNP	0x80a37cb0	daEnChoropu_c	between	0x80a37830 and 0x80a38050
+d_enemiesNP	0x80a37de0	daEnChoropu_c	between	0x80a37cb0 and 0x80a38050
+d_enemiesNP	0x80a38050	daEnChoropu_c	sinits-string	before the __sinit at 0x80a384c0: references daEnChoropu_c::StateID_* only
 d_enemiesNP	0x80a38c90	daEnChoropu_c	sinit-vtable	after the __sinit at 0x80a384c0 (daEnChoropu_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a38cf0	daEnChoropu_c	sinit-vtable	after the __sinit at 0x80a384c0 (daEnChoropu_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a38d50	daEnChoropu_c	between	0x80a38cf0 and 0x80a38f30
@@ -4679,10 +4682,10 @@ d_enemiesNP	0x80a45bd0	daEnCoinVolt_c	sinit-vtable	after the __sinit at 0x80a459
 d_enemiesNP	0x80a45c00	daEnCoinVolt_c	sinit-vtable	after the __sinit at 0x80a459a0 (daEnCoinVolt_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a45c30	daEnCoinWater_c	classInit	daEnCoinWater_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80a45db0	daEnCoinWater_c	file-vtable	file from 0x80a45c30 (classInit of EN_COIN_WATER): a slot of the vtable its classInit stores; every owner there is daEnCoinWater_c
-d_enemiesNP	0x80a46090	daEnCoinWater_c	between	0x80a45db0 and 0x80a466f0
-d_enemiesNP	0x80a46100	daEnCoinWater_c	between	0x80a46090 and 0x80a466f0
-d_enemiesNP	0x80a46180	daEnCoinWater_c	between	0x80a46100 and 0x80a466f0
-d_enemiesNP	0x80a46200	daEnCoinWater_c	between	0x80a46180 and 0x80a466f0
+d_enemiesNP	0x80a46090	daEnCoinWater_c	between	0x80a45db0 and 0x80a46200
+d_enemiesNP	0x80a46100	daEnCoinWater_c	between	0x80a46090 and 0x80a46200
+d_enemiesNP	0x80a46180	daEnCoinWater_c	between	0x80a46100 and 0x80a46200
+d_enemiesNP	0x80a46200	daEnCoinWater_c	sinits-string	before the __sinit at 0x80a465a0: references daEnCoinWater_c::StateID_* only
 d_enemiesNP	0x80a466f0	daEnCoinWater_c	sinit-vtable	after the __sinit at 0x80a465a0 (daEnCoinWater_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a46810	daEnCoinWater_c	sinit-vtable	after the __sinit at 0x80a465a0 (daEnCoinWater_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a46840	daEnCoinWater_c	sinit-vtable	after the __sinit at 0x80a465a0 (daEnCoinWater_c states), a slot of a vtable it stores
@@ -4808,7 +4811,7 @@ d_enemiesNP	0x80a54f60	daEnDosun_c	sinit-vtable	after the __sinit at 0x80a544f0 
 d_enemiesNP	0x80a54f90	daEnDosun_c	sinit-vtable	after the __sinit at 0x80a544f0 (daEnDosun_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a54fc0	daEnEatJugem_c	classInit	daEnEatJugem_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80a550f0	daEnEatJugem_c	file-vtable	file from 0x80a54fc0 (classInit of EN_EATJUGEM): a slot of the vtable its classInit stores; every owner there is daEnEatJugem_c
-d_enemiesNP	0x80a55220	daEnEatJugem_c	between	0x80a550f0 and 0x80a55550
+d_enemiesNP	0x80a55220	daEnEatJugem_c	sinits-string	before the __sinit at 0x80a553c0: references daEnEatJugem_c::StateID_* only
 d_enemiesNP	0x80a55550	daEnEatJugem_c	sinit-vtable	after the __sinit at 0x80a553c0 (daEnEatJugem_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a555b0	daEnEatJugem_c	between	0x80a55550 and 0x80a55780
 d_enemiesNP	0x80a556a0	daEnEatJugem_c	between	0x80a555b0 and 0x80a55780
@@ -4820,9 +4823,9 @@ d_enemiesNP	0x80a56470	daEnFireBar_c	file-inner	file from 0x80a55f00 (classInit 
 d_enemiesNP	0x80a564a0	daEnFireBar_c	file-inner	file from 0x80a55f00 (classInit of EN_FIREBAR): every owner there is daEnFireBar_c; 0x80a56920 (daEnFireBar_c) follows before its __sinit
 d_enemiesNP	0x80a56560	daEnFireBar_c	file-inner	file from 0x80a55f00 (classInit of EN_FIREBAR): every owner there is daEnFireBar_c; 0x80a56920 (daEnFireBar_c) follows before its __sinit
 d_enemiesNP	0x80a56620	daEnFireBar_c	file-inner	file from 0x80a55f00 (classInit of EN_FIREBAR): every owner there is daEnFireBar_c; 0x80a56920 (daEnFireBar_c) follows before its __sinit
-d_enemiesNP	0x80a56b00	daEnFireBar_c	between	0x80a56920 and 0x80a570a0
-d_enemiesNP	0x80a56b10	daEnFireBar_c	between	0x80a56b00 and 0x80a570a0
-d_enemiesNP	0x80a56db0	daEnFireBar_c	between	0x80a56b10 and 0x80a570a0
+d_enemiesNP	0x80a56b00	daEnFireBar_c	between	0x80a56920 and 0x80a56db0
+d_enemiesNP	0x80a56b10	daEnFireBar_c	between	0x80a56b00 and 0x80a56db0
+d_enemiesNP	0x80a56db0	daEnFireBar_c	sinits-string	before the __sinit at 0x80a56f90: references daEnFireBar_c::StateID_* only
 d_enemiesNP	0x80a570a0	daEnFireBar_c	sinit-vtable	after the __sinit at 0x80a56f90 (daEnFireBar_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a571c0	daEnFireBar_c	sinit-vtable	after the __sinit at 0x80a56f90 (daEnFireBar_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a571f0	daEnFireBar_c	sinit-vtable	after the __sinit at 0x80a56f90 (daEnFireBar_c states), a slot of a vtable it stores
@@ -4964,11 +4967,11 @@ d_enemiesNP	0x80a69130	daEnGlpole_c	sinit-vtable	after the __sinit at 0x80a68ca0
 d_enemiesNP	0x80a69160	daEnGlpole_c	sinit-vtable	after the __sinit at 0x80a68ca0 (daEnGlpole_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a69190	daEnGokubutoBigPileUnder_c	classInit	daEnGokubutoBigPileUnder_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80a69270	daEnGokubutoBigPileUnder_c	file-vtable	file from 0x80a69190 (classInit of EN_GOKUBUTO_BIGPILE_UNDER): a slot of the vtable its classInit stores; every owner there is daEnGokubutoBigPileUnder_c
-d_enemiesNP	0x80a695a0	daEnGokubutoBigPileUnder_c	between	0x80a69270 and 0x80a6a2f0
-d_enemiesNP	0x80a69600	daEnGokubutoBigPileUnder_c	between	0x80a695a0 and 0x80a6a2f0
-d_enemiesNP	0x80a69670	daEnGokubutoBigPileUnder_c	between	0x80a69600 and 0x80a6a2f0
-d_enemiesNP	0x80a697a0	daEnGokubutoBigPileUnder_c	between	0x80a69670 and 0x80a6a2f0
-d_enemiesNP	0x80a69a00	daEnGokubutoBigPileUnder_c	between	0x80a697a0 and 0x80a6a2f0
+d_enemiesNP	0x80a695a0	daEnGokubutoBigPileUnder_c	between	0x80a69270 and 0x80a69a00
+d_enemiesNP	0x80a69600	daEnGokubutoBigPileUnder_c	between	0x80a695a0 and 0x80a69a00
+d_enemiesNP	0x80a69670	daEnGokubutoBigPileUnder_c	between	0x80a69600 and 0x80a69a00
+d_enemiesNP	0x80a697a0	daEnGokubutoBigPileUnder_c	between	0x80a69670 and 0x80a69a00
+d_enemiesNP	0x80a69a00	daEnGokubutoBigPileUnder_c	sinits-string	before the __sinit at 0x80a6a0b0: references daEnGokubutoBigPileUnder_c::StateID_* only
 d_enemiesNP	0x80a6a290	daEnGokubutoBigPileUnder_c	between	0x80a69a00 and 0x80a6a2f0
 d_enemiesNP	0x80a6a2f0	daEnGokubutoBigPileUnder_c	sinit-vtable	after the __sinit at 0x80a6a0b0 (daEnGokubutoBigPileUnder_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a6a350	daEnGokubutoBigPileUnder_c	between	0x80a6a2f0 and 0x80a6a530
@@ -5028,7 +5031,7 @@ d_enemiesNP	0x80a6e470	daEnGuraYuka_c	sinit-vtable	after the __sinit at 0x80a6e2
 d_enemiesNP	0x80a6e4a0	daEnGuraYuka_c	sinit-vtable	after the __sinit at 0x80a6e240 (daEnGuraYuka_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a6e4d0	daEnGuru_c	classInit	daEnGuru_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80a6e680	daEnGuru_c	file-inner	file from 0x80a6e4d0 (classInit of EN_GURUGURU): every owner there is daEnGuru_c; 0x80a6e930 (daEnGuru_c) follows before its __sinit
-d_enemiesNP	0x80a6ea20	daEnGuru_c	between	0x80a6e9c0 and 0x80a6ed10
+d_enemiesNP	0x80a6ea20	daEnGuru_c	sinits-string	before the __sinit at 0x80a6ec00: references daEnGuru_c::StateID_* only
 d_enemiesNP	0x80a6ed10	daEnGuru_c	sinit-vtable	after the __sinit at 0x80a6ec00 (daEnGuru_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a6ee30	daEnGuru_c	sinit-vtable	after the __sinit at 0x80a6ec00 (daEnGuru_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a6ee60	daEnGuru_c	sinit-vtable	after the __sinit at 0x80a6ec00 (daEnGuru_c states), a slot of a vtable it stores
@@ -5257,11 +5260,11 @@ d_enemiesNP	0x80a86600	daEnItem_c	file-inner	file from 0x80a83de0 (classInit of 
 d_enemiesNP	0x80a86610	daEnItem_c	file-inner	file from 0x80a83de0 (classInit of EN_ITEM): every owner there is daEnItem_c; 0x80a869f0 (daEnItem_c) follows before its __sinit
 d_enemiesNP	0x80a86680	daEnItem_c	file-inner	file from 0x80a83de0 (classInit of EN_ITEM): every owner there is daEnItem_c; 0x80a869f0 (daEnItem_c) follows before its __sinit
 d_enemiesNP	0x80a86750	daEnItem_c	file-inner	file from 0x80a83de0 (classInit of EN_ITEM): every owner there is daEnItem_c; 0x80a869f0 (daEnItem_c) follows before its __sinit
-d_enemiesNP	0x80a891c0	daEnItem_c	between	0x80a88d50 and 0x80a8a5c0
-d_enemiesNP	0x80a89240	daEnItem_c	between	0x80a891c0 and 0x80a8a5c0
-d_enemiesNP	0x80a89390	daEnItem_c	between	0x80a89240 and 0x80a8a5c0
-d_enemiesNP	0x80a89430	daEnItem_c	between	0x80a89390 and 0x80a8a5c0
-d_enemiesNP	0x80a89460	daEnItem_c	between	0x80a89430 and 0x80a8a5c0
+d_enemiesNP	0x80a891c0	daEnItem_c	between	0x80a88d50 and 0x80a89460
+d_enemiesNP	0x80a89240	daEnItem_c	between	0x80a891c0 and 0x80a89460
+d_enemiesNP	0x80a89390	daEnItem_c	between	0x80a89240 and 0x80a89460
+d_enemiesNP	0x80a89430	daEnItem_c	between	0x80a89390 and 0x80a89460
+d_enemiesNP	0x80a89460	daEnItem_c	sinits-string	before the __sinit at 0x80a895f0: references daEnItem_c::StateID_* only
 d_enemiesNP	0x80a8a5c0	daEnItem_c	sinit-vtable	after the __sinit at 0x80a895f0 (daEnItem_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a8a620	daEnItem_c	sinit-vtable	after the __sinit at 0x80a895f0 (daEnItem_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a8a680	daEnItem_c	between	0x80a8a620 and 0x80a8a850
@@ -5295,16 +5298,16 @@ d_enemiesNP	0x80a8c3b0	daEnJellyFish_c	file-inner	file from 0x80a8bb70 (classIni
 d_enemiesNP	0x80a8c3c0	daEnJellyFish_c	file-vtable	file from 0x80a8bb70 (classInit of EN_JELLY_FISH): a slot of the vtable its classInit stores; every owner there is daEnJellyFish_c
 d_enemiesNP	0x80a8c550	daEnJellyFish_c	file-inner	file from 0x80a8bb70 (classInit of EN_JELLY_FISH): every owner there is daEnJellyFish_c; 0x80a8cc20 (daEnJellyFish_c) follows before its __sinit
 d_enemiesNP	0x80a8ca50	daEnJellyFish_c	file-vtable	file from 0x80a8bb70 (classInit of EN_JELLY_FISH): a slot of the vtable its classInit stores; every owner there is daEnJellyFish_c
-d_enemiesNP	0x80a8d970	daEnJellyFish_c	between	0x80a8d580 and 0x80a8e810
-d_enemiesNP	0x80a8dae0	daEnJellyFish_c	between	0x80a8d970 and 0x80a8e810
-d_enemiesNP	0x80a8db70	daEnJellyFish_c	between	0x80a8dae0 and 0x80a8e810
-d_enemiesNP	0x80a8dd20	daEnJellyFish_c	between	0x80a8db70 and 0x80a8e810
-d_enemiesNP	0x80a8dd80	daEnJellyFish_c	between	0x80a8dd20 and 0x80a8e810
-d_enemiesNP	0x80a8de20	daEnJellyFish_c	between	0x80a8dd80 and 0x80a8e810
-d_enemiesNP	0x80a8def0	daEnJellyFish_c	between	0x80a8de20 and 0x80a8e810
-d_enemiesNP	0x80a8e0a0	daEnJellyFish_c	between	0x80a8def0 and 0x80a8e810
-d_enemiesNP	0x80a8e190	daEnJellyFish_c	between	0x80a8e0a0 and 0x80a8e810
-d_enemiesNP	0x80a8e240	daEnJellyFish_c	between	0x80a8e190 and 0x80a8e810
+d_enemiesNP	0x80a8d970	daEnJellyFish_c	between	0x80a8d580 and 0x80a8e240
+d_enemiesNP	0x80a8dae0	daEnJellyFish_c	between	0x80a8d970 and 0x80a8e240
+d_enemiesNP	0x80a8db70	daEnJellyFish_c	between	0x80a8dae0 and 0x80a8e240
+d_enemiesNP	0x80a8dd20	daEnJellyFish_c	between	0x80a8db70 and 0x80a8e240
+d_enemiesNP	0x80a8dd80	daEnJellyFish_c	between	0x80a8dd20 and 0x80a8e240
+d_enemiesNP	0x80a8de20	daEnJellyFish_c	between	0x80a8dd80 and 0x80a8e240
+d_enemiesNP	0x80a8def0	daEnJellyFish_c	between	0x80a8de20 and 0x80a8e240
+d_enemiesNP	0x80a8e0a0	daEnJellyFish_c	between	0x80a8def0 and 0x80a8e240
+d_enemiesNP	0x80a8e190	daEnJellyFish_c	between	0x80a8e0a0 and 0x80a8e240
+d_enemiesNP	0x80a8e240	daEnJellyFish_c	sinits-string	before the __sinit at 0x80a8e3f0: references daEnJellyFish_c::StateID_* only
 d_enemiesNP	0x80a8e810	daEnJellyFish_c	sinit-vtable	after the __sinit at 0x80a8e3f0 (daEnJellyFish_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a8e870	daEnJellyFish_c	sinit-vtable	after the __sinit at 0x80a8e3f0 (daEnJellyFish_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a8e8d0	daEnJellyFish_c	between	0x80a8e870 and 0x80a8eab0
@@ -5328,7 +5331,7 @@ d_enemiesNP	0x80a909c0	daEnJimenFPakkun_c	sinit-vtable	after the __sinit at 0x80
 d_enemiesNP	0x80a90ae0	daEnJimenFPakkun_c	sinit-vtable	after the __sinit at 0x80a90740 (daEnJimenFPakkun_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a90b10	daEnJimenFPakkun_c	sinit-vtable	after the __sinit at 0x80a90740 (daEnJimenFPakkun_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a90b40	daEnJimenPakkun_c	classInit	daEnJimenPakkun_c_classInit (phase1-class-bases.tsv)
-d_enemiesNP	0x80a90c20	daEnJimenPakkun_c	between	0x80a90b40 and 0x80a912e0
+d_enemiesNP	0x80a90c20	daEnJimenPakkun_c	sinits-string	before the __sinit at 0x80a910a0: references daEnJimenPakkun_c::StateID_* only
 d_enemiesNP	0x80a91280	daEnJimenPakkun_c	between	0x80a90c20 and 0x80a912e0
 d_enemiesNP	0x80a912e0	daEnJimenPakkun_c	sinit-vtable	after the __sinit at 0x80a910a0 (daEnJimenPakkun_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a91340	daEnJimenPakkun_c	between	0x80a912e0 and 0x80a91520
@@ -5353,7 +5356,7 @@ d_enemiesNP	0x80a921f0	daEnJugem_c	file-inner	file from 0x80a91710 (classInit of
 d_enemiesNP	0x80a922c0	daEnJugem_c	file-inner	file from 0x80a91710 (classInit of EN_JUGEM_COIN): every owner there is daEnJugem_c; 0x80a92450 (daEnJugem_c) follows before its __sinit
 d_enemiesNP	0x80a92320	daEnJugem_c	file-inner	file from 0x80a91710 (classInit of EN_JUGEM_COIN): every owner there is daEnJugem_c; 0x80a92450 (daEnJugem_c) follows before its __sinit
 d_enemiesNP	0x80a923b0	daEnJugem_c	file-inner	file from 0x80a91710 (classInit of EN_JUGEM_COIN): every owner there is daEnJugem_c; 0x80a92450 (daEnJugem_c) follows before its __sinit
-d_enemiesNP	0x80a933e0	daEnJugem_c	between	0x80a92f40 and 0x80a93990
+d_enemiesNP	0x80a933e0	daEnJugem_c	sinits-string	before the __sinit at 0x80a934e0: references daEnJugem_c::StateID_* only
 d_enemiesNP	0x80a93990	daEnJugem_c	sinit-vtable	after the __sinit at 0x80a934e0 (daEnJugem_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a93ab0	daEnJugem_c	sinit-vtable	after the __sinit at 0x80a934e0 (daEnJugem_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a93ae0	daEnJugem_c	sinit-vtable	after the __sinit at 0x80a934e0 (daEnJugem_c states), a slot of a vtable it stores
@@ -6018,6 +6021,7 @@ d_enemiesNP	0x80adfa90	daEnPataKuribo_c	sinit-states	the __sinit that builds daE
 d_enemiesNP	0x80adfc50	daEnPataKuribo_c	sinit-vtable	after the __sinit at 0x80adfa90 (daEnPataKuribo_c states), a slot of a vtable it stores
 d_enemiesNP	0x80adfd70	daEnPataKuribo_c	sinit-vtable	after the __sinit at 0x80adfa90 (daEnPataKuribo_c states), a slot of a vtable it stores
 d_enemiesNP	0x80adfda0	daEnPataKuribo_c	sinit-vtable	after the __sinit at 0x80adfa90 (daEnPataKuribo_c states), a slot of a vtable it stores
+d_enemiesNP	0x80adfdd0	daEnPataMet_c	profile-vtable	constructor vtable 0x80b5fb48 (pure named vote, alloc 2104)
 d_enemiesNP	0x80ae0560	daEnPataMet_c	file-inner	file from 0x80adfeb0 (classInit of EN_BIG_PATAMET): every owner there is daEnPataMet_c; 0x80ae1080 (daEnPataMet_c) follows before its __sinit
 d_enemiesNP	0x80ae06d0	daEnPataMet_c	file-inner	file from 0x80adfeb0 (classInit of EN_BIG_PATAMET): every owner there is daEnPataMet_c; 0x80ae1080 (daEnPataMet_c) follows before its __sinit
 d_enemiesNP	0x80ae0780	daEnPataMet_c	file-inner	file from 0x80adfeb0 (classInit of EN_BIG_PATAMET): every owner there is daEnPataMet_c; 0x80ae1080 (daEnPataMet_c) follows before its __sinit
@@ -6169,7 +6173,7 @@ d_enemiesNP	0x80af3690	daEnRemoconCannon_c	file-inner	file from 0x80af20f0 (clas
 d_enemiesNP	0x80af3850	daEnRemoconCannon_c	file-inner	file from 0x80af20f0 (classInit of EN_REMOCON_CANNON): every owner there is daEnRemoconCannon_c; 0x80af3a90 (daEnRemoconCannon_c) follows before its __sinit
 d_enemiesNP	0x80af38b0	daEnRemoconCannon_c	file-inner	file from 0x80af20f0 (classInit of EN_REMOCON_CANNON): every owner there is daEnRemoconCannon_c; 0x80af3a90 (daEnRemoconCannon_c) follows before its __sinit
 d_enemiesNP	0x80af3950	daEnRemoconCannon_c	file-inner	file from 0x80af20f0 (classInit of EN_REMOCON_CANNON): every owner there is daEnRemoconCannon_c; 0x80af3a90 (daEnRemoconCannon_c) follows before its __sinit
-d_enemiesNP	0x80af45b0	daEnRemoconCannon_c	between	0x80af43c0 and 0x80af4bf0
+d_enemiesNP	0x80af45b0	daEnRemoconCannon_c	sinits-string	before the __sinit at 0x80af4740: references daEnRemoconCannon_c::StateID_* only
 d_enemiesNP	0x80af4bf0	daEnRemoconCannon_c	sinit-vtable	after the __sinit at 0x80af4740 (daEnRemoconCannon_c states), a slot of a vtable it stores
 d_enemiesNP	0x80af4d10	daEnRemoconCannon_c	sinit-vtable	after the __sinit at 0x80af4740 (daEnRemoconCannon_c states), a slot of a vtable it stores
 d_enemiesNP	0x80af4d40	daEnRemoconCannon_c	sinit-vtable	after the __sinit at 0x80af4740 (daEnRemoconCannon_c states), a slot of a vtable it stores
@@ -6201,13 +6205,13 @@ d_enemiesNP	0x80af77b0	daEnRouletBlock_c	classInit	daEnRouletBlock_c_classInit (
 d_enemiesNP	0x80af78a0	daEnRouletBlock_c	between	0x80af77b0 and 0x80af7b20
 d_enemiesNP	0x80af7b20	daEnRouletBlock_c	file-vtable	file from 0x80af77b0 (classInit of EN_RULETBLOCK): a slot of the vtable its classInit stores; every owner there is daEnRouletBlock_c
 d_enemiesNP	0x80af7b70	daEnRouletBlock_c	file-vtable	file from 0x80af77b0 (classInit of EN_RULETBLOCK): a slot of the vtable its classInit stores; every owner there is daEnRouletBlock_c
-d_enemiesNP	0x80af7ba0	daEnRouletBlock_c	between	0x80af7b70 and 0x80af8660
-d_enemiesNP	0x80af7ca0	daEnRouletBlock_c	between	0x80af7ba0 and 0x80af8660
-d_enemiesNP	0x80af7e80	daEnRouletBlock_c	between	0x80af7ca0 and 0x80af8660
-d_enemiesNP	0x80af8000	daEnRouletBlock_c	between	0x80af7e80 and 0x80af8660
-d_enemiesNP	0x80af8050	daEnRouletBlock_c	between	0x80af8000 and 0x80af8660
-d_enemiesNP	0x80af8150	daEnRouletBlock_c	between	0x80af8050 and 0x80af8660
-d_enemiesNP	0x80af8200	daEnRouletBlock_c	between	0x80af8150 and 0x80af8660
+d_enemiesNP	0x80af7ba0	daEnRouletBlock_c	between	0x80af7b70 and 0x80af8200
+d_enemiesNP	0x80af7ca0	daEnRouletBlock_c	between	0x80af7ba0 and 0x80af8200
+d_enemiesNP	0x80af7e80	daEnRouletBlock_c	between	0x80af7ca0 and 0x80af8200
+d_enemiesNP	0x80af8000	daEnRouletBlock_c	between	0x80af7e80 and 0x80af8200
+d_enemiesNP	0x80af8050	daEnRouletBlock_c	between	0x80af8000 and 0x80af8200
+d_enemiesNP	0x80af8150	daEnRouletBlock_c	between	0x80af8050 and 0x80af8200
+d_enemiesNP	0x80af8200	daEnRouletBlock_c	sinits-string	before the __sinit at 0x80af8480: references daEnRouletBlock_c::StateID_* only
 d_enemiesNP	0x80af8660	daEnRouletBlock_c	sinit-vtable	after the __sinit at 0x80af8480 (daEnRouletBlock_c states), a slot of a vtable it stores
 d_enemiesNP	0x80af86c0	daEnRouletBlock_c	sinit-vtable	after the __sinit at 0x80af8480 (daEnRouletBlock_c states), a slot of a vtable it stores
 d_enemiesNP	0x80af8800	daEnRouletBlock_c	between	0x80af86c0 and 0x80af88e0
@@ -6383,9 +6387,9 @@ d_enemiesNP	0x80b086d0	daEnStarCoin_c	sinit-vtable	after the __sinit at 0x80b082
 d_enemiesNP	0x80b08700	daEnStarCoin_c	sinit-vtable	after the __sinit at 0x80b08270 (daEnStarCoin_c states), a slot of a vtable it stores
 d_enemiesNP	0x80b08730	daEnSuperBigPileLeft_c	classInit	daEnSuperBigPileLeft_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80b08810	daEnSuperBigPileLeft_c	file-vtable	file from 0x80b08730 (classInit of EN_SUPER_BIGPILE_LEFT): a slot of the vtable its classInit stores; every owner there is daEnSuperBigPileLeft_c
-d_enemiesNP	0x80b08950	daEnSuperBigPileLeft_c	between	0x80b08810 and 0x80b09250
-d_enemiesNP	0x80b089f0	daEnSuperBigPileLeft_c	between	0x80b08950 and 0x80b09250
-d_enemiesNP	0x80b08b40	daEnSuperBigPileLeft_c	between	0x80b089f0 and 0x80b09250
+d_enemiesNP	0x80b08950	daEnSuperBigPileLeft_c	between	0x80b08810 and 0x80b08b40
+d_enemiesNP	0x80b089f0	daEnSuperBigPileLeft_c	between	0x80b08950 and 0x80b08b40
+d_enemiesNP	0x80b08b40	daEnSuperBigPileLeft_c	sinits-string	before the __sinit at 0x80b09010: references daEnSuperBigPileLeft_c::StateID_* only
 d_enemiesNP	0x80b091f0	daEnSuperBigPileLeft_c	between	0x80b08b40 and 0x80b09250
 d_enemiesNP	0x80b09250	daEnSuperBigPileLeft_c	sinit-vtable	after the __sinit at 0x80b09010 (daEnSuperBigPileLeft_c states), a slot of a vtable it stores
 d_enemiesNP	0x80b092b0	daEnSuperBigPileLeft_c	between	0x80b09250 and 0x80b09490
@@ -7051,12 +7055,12 @@ d_en_bossNP	0x80c2a270	daEnBossKoopaDemoCage_c	sinit-vtable	after the __sinit at
 d_en_bossNP	0x80c2a330	daEnBossKoopaDemoCage_c	sinit-vtable	after the __sinit at 0x80c29cc0 (daEnBossKoopaDemoCage_c states), a slot of a vtable it stores
 d_en_bossNP	0x80c2a360	daEnBossKoopaDemoCage_c	sinit-vtable	after the __sinit at 0x80c29cc0 (daEnBossKoopaDemoCage_c states), a slot of a vtable it stores
 d_en_bossNP	0x80c2a390	daEnBossKoopaDemoKameck_c	classInit	daEnBossKoopaDemoKameck_c_classInit (phase1-class-bases.tsv)
-d_en_bossNP	0x80c2a460	daEnBossKoopaDemoKameck_c	between	0x80c2a390 and 0x80c2c010
-d_en_bossNP	0x80c2a4a0	daEnBossKoopaDemoKameck_c	between	0x80c2a460 and 0x80c2c010
-d_en_bossNP	0x80c2a4b0	daEnBossKoopaDemoKameck_c	between	0x80c2a4a0 and 0x80c2c010
-d_en_bossNP	0x80c2a4c0	daEnBossKoopaDemoKameck_c	between	0x80c2a4b0 and 0x80c2c010
-d_en_bossNP	0x80c2a4d0	daEnBossKoopaDemoKameck_c	between	0x80c2a4c0 and 0x80c2c010
-d_en_bossNP	0x80c2a600	daEnBossKoopaDemoKameck_c	between	0x80c2a4d0 and 0x80c2c010
+d_en_bossNP	0x80c2a460	daEnBossKoopaDemoKameck_c	between	0x80c2a390 and 0x80c2a600
+d_en_bossNP	0x80c2a4a0	daEnBossKoopaDemoKameck_c	between	0x80c2a460 and 0x80c2a600
+d_en_bossNP	0x80c2a4b0	daEnBossKoopaDemoKameck_c	between	0x80c2a4a0 and 0x80c2a600
+d_en_bossNP	0x80c2a4c0	daEnBossKoopaDemoKameck_c	between	0x80c2a4b0 and 0x80c2a600
+d_en_bossNP	0x80c2a4d0	daEnBossKoopaDemoKameck_c	between	0x80c2a4c0 and 0x80c2a600
+d_en_bossNP	0x80c2a600	daEnBossKoopaDemoKameck_c	sinits-string	before the __sinit at 0x80c2bb70: references daEnBossKoopaDemoKameck_c::StateID_* only
 d_en_bossNP	0x80c2c010	daEnBossKoopaDemoKameck_c	sinit-vtable	after the __sinit at 0x80c2bb70 (daEnBossKoopaDemoKameck_c states), a slot of a vtable it stores
 d_en_bossNP	0x80c2c150	daEnBossKoopaDemoKameck_c	between	0x80c2c010 and 0x80c2c230
 d_en_bossNP	0x80c2c230	daEnBossKoopaDemoKameck_c	sinit-vtable	after the __sinit at 0x80c2bb70 (daEnBossKoopaDemoKameck_c states), a slot of a vtable it stores

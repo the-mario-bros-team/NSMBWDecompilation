@@ -1,4 +1,4 @@
-//! `daEnCannonBullet_c`: 3 functions.
+//! `daEnCannonBullet_c`: 4 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -90,4 +90,58 @@ pub unsafe fn fn_80a31920(param_1: u32, param_2: u32) {
 /// modelled.
 pub unsafe fn fn_80a31950(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
+}
+
+
+/// Binds the `houdai_ball` model and clip to the actor's holder chain.
+///
+/// # Original
+/// - Ghidra: `FUN_80a313c0` at `0x80A313C0` (172 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a313c0_FUN_80a313c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor base; model holder `+0x524`, resource `+0x540`, animation
+///   holder `+0x544`.
+///
+/// # Side effects
+/// Resets the model holder, loads `g3d/houdai_ball.brres` under the name
+/// `houdai_ball`, installs the model, binds its `0x20`-byte record and
+/// finishes both holder setups.
+///
+/// # Safety
+/// `this` and the resource manager at `0x8042A038` must be valid.
+///
+/// # Confidence
+/// high - every string, size and call argument is literal; the class that owns
+/// the binder is not printed, so it is named by its model only.
+pub unsafe fn fn_80a313c0(this: usize) {
+    call5(
+        FN_800690C0,
+        (this + 0x524) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(DAT_80377C48),
+        0,
+        0x20,
+    );
+    let resource = call3(
+        FN_800DF180,
+        platform::read_u32(DAT_8042A038) + 4,
+        crate::platform::rel(EN87_STR_80B3CB3C) as u32,
+        crate::platform::rel(EN87_STR_80B3CB24) as u32,
+    );
+    platform::write_u32(this + 0x540, resource);
+    let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
+    record[0] = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(EN87_STR_80B3CB3C) as u32);
+    call6(
+        FN_80169D90,
+        (this + 0x544) as u32,
+        record.as_mut_ptr() as u32,
+        (this + 0x524) as u32,
+        0x20,
+        1,
+        0,
+    );
+    call1(FN_80064BF0, (this + 0x544) as u32);
+    call1(FN_800690E0, (this + 0x524) as u32);
 }

@@ -104,15 +104,18 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL owners: `tools/rel-owners.py` places 7,324 of 7,649 ownerless REL
-    functions and the move has run (`38acf57`): 325 are still unowned
+  - REL owners: `tools/rel-owners.py` places 7,328 of 7,649 ownerless REL
+    functions and the move has run (`38acf57`): 321 are still unowned
     (`docs/LAYOUT.md`, "Still to do"). The 15 player-owned functions have now
     moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
     `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
-    `src/player/yoshi/yoshi_fire.rs`). A ctor-vtable profile-naming rule was
-    scored leave-one-out against the named profiles on 2026-12-13 and
-    rejected: 55/100 correct (sibling classes share a base-ctor vtable), so
-    the 325 stay unowned until a signal clears the ~100% bar.
+    `src/player/yoshi/yoshi_fire.rs`). Two rules landed 2026-12-13:
+    `profile-vtable` (ctor's own vtable + pure vote + alloc size; LOO 15/0
+    under the guard) naming WM_TEST/AC_BG_WATER/EN_KARON, and
+    `sinits-string` (168/0). Still open: 84 unnamed profiles with unique
+    vtables, the EN_BIGKARON mixed piece, the terminal Wendy piece
+    (segmentation), head-of-module glue - each needs a signal that clears
+    the ~100% bar.
   - Coverage: `scripts/rust-sweep.ps1 -Scenes <file>` runs scene lists
     (`scripts/scenes/`: `check.txt`, `a.txt`, `b.txt` ran on 2026-12-01;
     `c.txt` has untested multiplayer and world-map press scripts) and
@@ -273,6 +276,24 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-13, Claude on PLEXPC (REL owner rules: profile-vtable, sinits-string):**
+  two evidence-backed rules added to `tools/rel-owners.py`. `profile-vtable` names a
+  piece by its constructor's own vtable (last constant `+0x60` store, symbolic-`this`
+  scan; extraction agrees 727/727 with the lane-A research scanner and 387/0 and 182/0
+  against `phase1-class-bases.tsv` evidence): placed only on a pure named vote with
+  alloc-size match - leave-one-out 15/0 under that guard (the 6 raw disagreements are
+  the known shared-vtable sibling pairs, which the guard abstains on). It names
+  WM_TEST -> daWmTest2_c, AC_BG_WATER -> daBGpolygon_c and EN_KARON -> daEnBigKanon_c
+  (single-vote; the last is the tentative one) and places 1 function directly.
+  `sinits-string` places a function before its piece's only __sinit when its whole-body
+  StateID references name only that __sinit's class (168/0 against the symbols): net
+  +2 owners after preempting `between`/`tail` on 132 rows (owners unchanged on those).
+  Owners 7,324 -> 7,328 (321 unowned left); the 4 newly placed functions were moved by
+  a scoped reorganize run (1 each to b_gpolygon.rs, block_light.rs, cannon_bullet.rs,
+  para_beetle.rs). Rejected on evidence, do not retry blindly: naive ctor-vtable
+  (55/100), vtable-holder root, `+0x60`-store ownership, callers, neighbour rules.
+  Still open: 84 unnamed profiles with unique vtables, the EN_BIGKARON mixed piece,
+  the terminal Wendy piece (segmentation), head-of-module glue.
 - **2026-12-13, Claude on PLEXPC (Phase 1 switch complete + player typing):**
   every tabled body is switched in by default except the 108 documented
   `EXCLUDED` in `crates/native-hooks/src/lib.rs` (never-returns, `asm!` stubs,

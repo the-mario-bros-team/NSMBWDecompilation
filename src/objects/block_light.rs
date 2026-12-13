@@ -1,4 +1,4 @@
-//! `daBlockLight_c`: 6 functions.
+//! `daBlockLight_c`: 7 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -244,4 +244,118 @@ pub unsafe fn fn_80653780(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806537b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
+}
+
+
+
+/// Loads the `light_block` model, its loop animation and one more clip.
+///
+/// # Original
+/// `FUN_80652C70`, `0x80652C70`, 424 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80652c70_FUN_80652c70.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - owner actor; the resource block starts at `+0x420`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Loads `s_light_block_807e5894` from `s_g3d_light_block_brres_807e587c`,
+/// starts animation `0x128`, binds a second clip, and writes `+0x43C..+0x484`.
+///
+/// # Safety
+/// `actor` must be a live actor and the main.dol resource manager at
+/// `0x8042A038` must be initialised.
+///
+/// # Confidence
+/// high - both resource strings, the two bindings and every call are explicit.
+pub unsafe fn fn_80652c70(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x420,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807E_5894u32),
+        crate::platform::rel(0x807E_587Cu32)
+    );
+    platform::write_u32(actor + 0x43C, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
+    binding[0] = model;
+    abi_call6!(
+        0x8016_A3A0,
+        actor + 0x440,
+        binding.as_mut_ptr() as u32,
+        actor + 0x420,
+        0x128,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x440);
+
+    let clip = abi_call2!(0x8023_A0B0, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let mut first = crate::platform::GuestLocal::new( [model; 1]);
+    let mut second = crate::platform::GuestLocal::new( [clip; 1]);
+    abi_call5!(
+        0x8016_50D0,
+        actor + 0x44C,
+        first.as_mut_ptr() as u32,
+        second.as_mut_ptr() as u32,
+        actor + 0x420,
+        0
+    );
+    let mut clip_slot = crate::platform::GuestLocal::new( [0u32; 4]);
+    clip_slot[0] = clip;
+    abi_call4!(
+        0x8016_51F0,
+        actor + 0x44C,
+        actor + 0x440,
+        clip_slot.as_mut_ptr() as u32,
+        1
+    );
+    vmethod1(actor + 0x440, 0x18, (actor + 0x44C) as u32);
+    // unknown: 0x80168FE0 applies the speed at 0x807C87A8.
+    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_87A8)), (actor + 0x44C) as u32);
+
+    let other = abi_call2!(0x8023_A190, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let mut third = crate::platform::GuestLocal::new( [other; 1]);
+    let mut fourth = crate::platform::GuestLocal::new( [model; 1]);
+    abi_call6!(
+        0x8016_5C30,
+        actor + 0x484,
+        fourth.as_mut_ptr() as u32,
+        third.as_mut_ptr() as u32,
+        actor + 0x420,
+        0,
+        1
+    );
+    let mut other_slot = crate::platform::GuestLocal::new( [other; 1]);
+    abi_call5!(
+        0x8016_5FD0,
+        actor + 0x484,
+        actor + 0x440,
+        other_slot.as_mut_ptr() as u32,
+        0,
+        1
+    );
+    vmethod1(actor + 0x440, 0x18, (actor + 0x484) as u32);
+    // unknown: 0x801662F0 applies the speed at 0x807C87A8.
+    call_f32_u32x2(
+        0x8016_62F0,
+        platform::read_f32(crate::platform::rel(0x807C_87A8)),
+        (actor + 0x484) as u32,
+        0
+    );
+    abi_call1!(0x8006_90E0, actor + 0x420);
 }

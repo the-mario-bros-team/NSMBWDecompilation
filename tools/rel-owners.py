@@ -44,6 +44,14 @@ Rules, in order (each only for functions still unplaced):
                    named or not, or that function is B's named constructor or classInit: the tail of
                    A's file, or of A's code (until 2026-12-01 it also crossed classInits the symbols
                    don't name, into other files: 191 rows were wrong).
+  profile-vtable - a piece whose classInit is no symbol's names its class by the constructor's own
+                   vtable (the last constant +0x60 store in the classInit body or in the ctor it
+                   calls): every named profile storing that vtable must agree on one class and
+                   the allocation sizes must match, or the piece abstains (sibling classes that
+                   share a vtable are exactly the abstentions).
+  sinits-string  - before a piece's only __sinit (whose states name one class C), a function whose
+                   own whole-body StateID references all name C. (file-inner's after-test cannot
+                   fire there: no owned function of C sits between it and the __sinit.)
 `between` repeats until nothing changes. Tried and left out, as checked against the symbols:
   - by callers: 8 of 102 wrong (constructors of member objects, called by the class holding them);
   - by the data a function references (a source file's constants sit together): 125 of 299 wrong
@@ -198,6 +206,301 @@ def refs_of(elf, start, limit=4000):
     return refs, calls, pc
 
 
+def refs_range(elf, start, end):
+    """Constant-propagated data references over [start, end), continuing past
+    nested blrs (unlike refs_of, which stops at the first blr): the whole-body
+    scan the sinits-string rule needs."""
+    reg, refs, pc = {}, [], start
+    while pc < end:
+        w = elf.word(pc)
+        if w is None:
+            break
+        op, d, a, imm = w >> 26, (w >> 21) & 31, (w >> 16) & 31, w & 0xffff
+        if op == 15:
+            if a == 0 or a in reg:
+                reg[d] = ((imm << 16) + (reg[a] if a else 0)) & 0xffffffff
+            else:
+                reg.pop(d, None)
+        elif op == 14:
+            if a == 0:
+                reg[d] = sext16(imm) & 0xffffffff
+            elif a in reg:
+                reg[d] = (reg[a] + sext16(imm)) & 0xffffffff
+                refs.append(reg[d])
+            else:
+                reg.pop(d, None)
+        elif op == 24:
+            if d in reg:
+                reg[a] = reg[d] | imm
+                refs.append(reg[a])
+            else:
+                reg.pop(a, None)
+        elif 32 <= op <= 55:
+            if a in reg:
+                refs.append((reg[a] + sext16(imm)) & 0xffffffff)
+                if op & 1 and a:
+                    reg[a] = (reg[a] + sext16(imm)) & 0xffffffff
+            if op in (32, 33, 34, 35, 40, 41, 42, 43, 46):
+                reg.pop(d, None)
+        elif op == 18:
+            if w & 1:
+                for r in [0] + list(range(3, 13)):
+                    reg.pop(r, None)
+        elif op == 31:
+            xo, b = (w >> 1) & 0x3ff, (w >> 11) & 31
+            if xo == 444 and d == b:
+                if d in reg:
+                    reg[a] = reg[d]
+                else:
+                    reg.pop(a, None)
+            elif xo not in (151, 215, 407, 183, 247, 439, 663, 695, 727, 759, 983, 662, 918):
+                reg.pop(d, None)
+                reg.pop(a, None)
+        elif op not in (16, 19, 11, 10, 46, 47, 62, 58):
+            reg.pop(d, None)
+            reg.pop(a, None)
+        pc += 4
+    return refs
+
+
+def scan_this(elf, all_elfs, start, func_starts, this_at_entry=False, mark_alloc=False, limit=8000):
+    """Const-prop scan with a symbolic `this` (the fresh allocation), in the
+    shape of the lane-A research scanner: registers hold ('c', value) or
+    ('t', offset-from-this) or None. Records stw/stwx stores at this+0x60
+    with a constant source, the calls (with r3's symbolic value before the
+    call), and the allocation call/size when mark_alloc is set (first call
+    made with a constant size in r3 - _save_gpr pre-calls have r3 unknown).
+    A bctrl with LK=1 is a call, not a terminator; a blr (or a tail `b` to
+    another function) stops the scan. Returns a dict like refs_of's."""
+    THIS0 = ('t', 0)
+    reg = [None] * 32
+    if this_at_entry:
+        reg[3] = THIS0
+    res = {'stores60': [], 'calls': [], 'alloc_idx': -1, 'alloc_size': None, 'tail': None, 'end': None}
+    pc = start
+    def word_any(a):
+        for e in all_elfs:
+            w = e.word(a)
+            if w is not None:
+                return w
+        return None
+    for _ in range(limit):
+        w = elf.word(pc)
+        if w is None:
+            break
+        if w == 0x4e800020:
+            res['end'] = pc + 4
+            break
+        op, d, a, b = w >> 26, (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31
+        imm = w & 0xffff
+        def pop(r):
+            if r:
+                reg[r] = None
+        if op == 15:  # lis/addis
+            if a == 0:
+                reg[d] = ('c', (imm << 16) & 0xffffffff)
+            elif reg[a] and reg[a][0] == 'c':
+                reg[d] = ('c', (reg[a][1] + (imm << 16)) & 0xffffffff)
+            else:
+                pop(d)
+        elif op in (14, 12, 13):  # addi/addic/addic.
+            if a == 0:
+                reg[d] = ('c', sext16(imm) & 0xffffffff)
+            elif reg[a] and reg[a][0] == 'c':
+                reg[d] = ('c', (reg[a][1] + sext16(imm)) & 0xffffffff)
+            elif reg[a] and reg[a][0] == 't':
+                reg[d] = ('t', reg[a][1] + sext16(imm))
+            else:
+                pop(d)
+        elif op == 24:  # ori rA,rS,imm (rt=d src, ra=a dst)
+            if reg[d] and reg[d][0] == 'c':
+                reg[a] = ('c', reg[d][1] | imm)
+            else:
+                pop(a)
+        elif op == 25:  # oris
+            if reg[d] and reg[d][0] == 'c':
+                reg[a] = ('c', reg[d][1] | (imm << 16))
+            else:
+                pop(a)
+        elif op in (32, 33):  # lwz/lwzu
+            ea_c = ea_t = None
+            if a == 0:
+                ea_c = sext16(imm) & 0xffffffff
+            elif reg[a] and reg[a][0] == 'c':
+                ea_c = (reg[a][1] + sext16(imm)) & 0xffffffff
+            elif reg[a] and reg[a][0] == 't':
+                ea_t = reg[a][1] + sext16(imm)
+            if ea_c is not None:
+                v = word_any(ea_c)
+                reg[d] = ('c', v) if v is not None else None
+            else:
+                reg[d] = None
+            if op == 33 and a:
+                reg[a] = ('c', ea_c) if ea_c is not None else (('t', ea_t) if ea_t is not None else None)
+        elif op == 36 or op == 37:  # stw/stwu
+            total = ea_c = None
+            if a == 0:
+                total, ea_c = sext16(imm), sext16(imm) & 0xffffffff
+            elif reg[a] and reg[a][0] == 't':
+                total = reg[a][1] + sext16(imm)
+            elif reg[a] and reg[a][0] == 'c':
+                ea_c = (reg[a][1] + sext16(imm)) & 0xffffffff
+            if total == 0x60:
+                res['stores60'].append((pc, reg[d]))
+            if op == 37 and a:
+                reg[a] = ('c', ea_c) if ea_c is not None else (('t', total) if total is not None else None)
+        elif op == 18:  # b/bl
+            li = w & 0x03fffffc
+            if li & 0x02000000:
+                li -= 0x04000000
+            aa, lk = (w >> 1) & 1, w & 1
+            tgt = (((0 if aa else pc) + li) & 0xffffffff)
+            if lk:
+                r3b = reg[3]
+                res['calls'].append({'pc': pc, 'target': tgt, 'r3': r3b, 'idx': len(res['calls'])})
+                reg[0] = None
+                for r in range(3, 13):
+                    reg[r] = None
+                if mark_alloc and res['alloc_idx'] < 0 and r3b and r3b[0] == 'c':
+                    reg[3] = THIS0
+                    res['alloc_idx'] = len(res['calls']) - 1
+                    res['alloc_size'] = r3b[1]
+                elif r3b and r3b[0] == 't':
+                    reg[3] = r3b
+            else:
+                if tgt in func_starts and tgt != start:
+                    res['tail'] = tgt
+                    res['end'] = pc + 4
+                    break
+        elif op == 16:
+            pass  # bc: fall through linearly (as refs_of does)
+        elif op == 19:
+            xo, lk = (w >> 1) & 0x3ff, w & 1
+            if xo in (528, 16):
+                if lk:  # bctrl/bclrl: indirect call, keep scanning
+                    r3b = reg[3]
+                    res['calls'].append({'pc': pc, 'target': None, 'r3': r3b, 'idx': len(res['calls'])})
+                    reg[0] = None
+                    for r in range(3, 13):
+                        reg[r] = None
+                    if r3b and r3b[0] == 't':
+                        reg[3] = r3b
+                else:
+                    res['end'] = pc + 4
+                    break
+        elif op == 31:
+            xo = (w >> 1) & 0x3ff
+            if xo == 444:  # or / mr
+                if d == b:
+                    reg[a] = reg[d]
+                elif reg[d] and reg[d][0] == 'c' and reg[b] and reg[b][0] == 'c':
+                    reg[a] = ('c', reg[d][1] | reg[b][1])
+                elif reg[d] and reg[d][0] == 't' and reg[b] and reg[b][0] == 'c' and reg[b][1] == 0:
+                    reg[a] = reg[d]
+                elif reg[b] and reg[b][0] == 't' and reg[d] and reg[d][0] == 'c' and reg[d][1] == 0:
+                    reg[a] = reg[b]
+                else:
+                    pop(a)
+            elif xo == 151:  # stwx rS,rA,rB
+                total = None
+                if reg[a] and reg[a][0] == 't' and reg[b] and reg[b][0] == 'c':
+                    total = reg[a][1] + (reg[b][1] | 0)
+                elif reg[b] and reg[b][0] == 't' and reg[a] and reg[a][0] == 'c':
+                    total = reg[b][1] + (reg[a][1] | 0)
+                if total == 0x60:
+                    res['stores60'].append((pc, reg[d]))
+            elif xo == 23:  # lwzx
+                if reg[a] and reg[a][0] == 'c' and reg[b] and reg[b][0] == 'c':
+                    v = word_any((reg[a][1] + reg[b][1]) & 0xffffffff)
+                    reg[d] = ('c', v) if v is not None else None
+                else:
+                    pop(d)
+            elif xo == 266:  # add
+                if reg[a] and reg[a][0] == 'c' and reg[b] and reg[b][0] == 'c':
+                    reg[d] = ('c', (reg[a][1] + reg[b][1]) & 0xffffffff)
+                elif reg[a] and reg[a][0] == 't' and reg[b] and reg[b][0] == 'c':
+                    reg[d] = ('t', reg[a][1] + (reg[b][1] | 0))
+                elif reg[b] and reg[b][0] == 't' and reg[a] and reg[a][0] == 'c':
+                    reg[d] = ('t', reg[b][1] + (reg[a][1] | 0))
+                else:
+                    pop(d)
+            elif xo in (28, 60, 316, 284):
+                if reg[d] and reg[d][0] == 'c' and reg[b] and reg[b][0] == 'c':
+                    v = (reg[d][1] & reg[b][1]) if xo == 28 else (reg[d][1] & ~reg[b][1]) if xo == 60 else (reg[d][1] ^ reg[b][1]) if xo == 316 else ~(reg[d][1] ^ reg[b][1])
+                    reg[a] = ('c', v & 0xffffffff)
+                else:
+                    pop(a)
+            elif xo in (0, 32):
+                pass  # cmp/cmpl
+            elif xo in (20, 55, 87, 119):
+                pop(d)
+            elif xo in (24, 536, 792, 26, 824):
+                pop(a)
+            else:
+                pop(d); pop(a)
+        elif op == 7:  # mulli
+            if reg[a] and reg[a][0] == 'c':
+                reg[d] = ('c', (reg[a][1] * sext16(imm)) & 0xffffffff)
+            else:
+                pop(d)
+        elif op == 8:  # subfic
+            if reg[a] and reg[a][0] == 'c':
+                reg[d] = ('c', (sext16(imm) - reg[a][1]) & 0xffffffff)
+            else:
+                pop(d)
+        elif op in (10, 11):
+            pass  # cmpi/cmpli
+        elif op in (20, 21, 23):
+            pop(a)
+        elif op == 46:  # lmw
+            for r in range(d, 32):
+                reg[r] = None
+        elif op == 47:
+            pass  # stmw
+        elif op == 17:
+            break  # sc
+        else:
+            pop(d)
+        pc += 4
+    return res
+
+
+def own_vtable(elfs_all, elf, ci, func_starts):
+    """The class's own vtable from its classInit: the last constant +0x60
+    store in the classInit body (ctor inlined), else in the first
+    post-alloc constructor it calls with r3 == this. Returns (vtable,
+    alloc_size) or (None, size)."""
+    def last_const(stores):
+        for _pc, src in reversed(stores):
+            if src and src[0] == 'c':
+                return src[1]
+        return None
+    scan = scan_this(elf, elfs_all, ci, func_starts, mark_alloc=True)
+    v = last_const(scan['stores60'])
+    if v is not None:
+        return v, scan['alloc_size']
+    own = None
+    for c in scan['calls']:
+        if c['idx'] <= scan['alloc_idx']:
+            continue
+        if c['r3'] == ('t', 0):
+            own = c
+            break
+    if own is None and scan['alloc_idx'] >= 0 and len(scan['calls']) > scan['alloc_idx'] + 1:
+        own = scan['calls'][scan['alloc_idx'] + 1]
+    if own is None and scan['tail'] is not None:
+        v = last_const(scan_this(elf, elfs_all, scan['tail'], func_starts, this_at_entry=True)['stores60'])
+        return v, scan['alloc_size']
+    if own is None or own['target'] is None:
+        return None, scan['alloc_size']
+    tgt = own['target']
+    telf = next((e for e in elfs_all if e.is_code(tgt)), None)
+    if telf is None:
+        return None, scan['alloc_size']
+    v = last_const(scan_this(telf, elfs_all, tgt, func_starts, this_at_entry=True)['stores60'])
+    return v, scan['alloc_size']
+
+
 def vtable_slots(elf, r, other=None):
     """Code words of the vtable at `r` ({0, 0, slots...}), stopping at the first word that is not code."""
     if elf.word(r) != 0 or elf.word(r + 4) != 0:
@@ -231,6 +534,7 @@ def main():
             known[a] = base_class(p[8])
     for m in funcs:
         funcs[m].sort()
+    func_starts_all = {a for l in funcs.values() for a in l}
     starts_of = {}   # address -> class whose source file it opens (constructor or classInit)
     for a, c in known.items():
         bare = re.escape(c.split('<')[0])
@@ -307,6 +611,10 @@ def main():
             data = tuple(sorted({x for x in refs if e.is_data(x)}))
             cinit[ci] = {'m': m, 'profiles': [], 'ctor': ctors[0] if ctors else None,
                          'sig': (size, ctors, data), 'len': end - ci}
+            all_elfs = list(elfs.values()) + ([main_elf] if main_elf else [])
+            vt, asz = own_vtable(all_elfs, e, ci, func_starts_all)
+            cinit[ci]['vtable'] = vt
+            cinit[ci]['alloc_size'] = size if size is not None else asz
         cinit[ci]['profiles'].append(pnames[i] or f'#{i}')
     sinit_names, ptmf = {}, {}   # __sinit -> classes of its states; state function -> (class, __sinit)
     sinits = collections.defaultdict(list)
@@ -372,6 +680,10 @@ def main():
         if p['leader']:
             leaders[p['m']].append(p['start'])
 
+    # profile-vtable: name a piece by its constructor's own vtable when every
+    # named profile storing that vtable agrees on one class and the
+    # allocation sizes match. Sibling classes that share a vtable (the
+    # confusions in the leave-one-out score below) abstain by the purity guard.
     def evidence(p, skip=None):
         ev = set()
         for a in p['fs']:
@@ -408,6 +720,70 @@ def main():
                 out.update(w for w in vtable_slots(e, r, main_elf) if s < w < p['hi'])
         return out
 
+    # Profiles: the class each classInit builds.
+    piece_of = {p['start']: i for i, p in enumerate(pieces) if p['start']}
+
+    def built(ci):
+        i = piece_of.get(ci)
+        if i is None:
+            return '', ''
+        p = pieces[i]
+        if p.get('vt_pred'):
+            return p['cls'], 'ctor vtable (profile-vtable rule)'
+        if p['cls'] and not p['alias']:
+            return p['cls'], 'symbols (classInit or constructor)'
+        # identical classInits run on to the piece that holds the code
+        j = i
+        while only_classinit(j) and j + 1 < len(pieces) and pieces[j + 1]['m'] == p['m'] and pieces[j + 1]['start'] \
+                and cinit[pieces[j + 1]['start']]['sig'] == cinit[ci]['sig']:
+            j += 1
+        q = pieces[j]
+        if (j == i or cinit[q['start']]['sig'] == cinit[ci]['sig']) and not q['multi'] and len(q['ends']) <= 1:
+            ev = evidence(q)
+            if len(ev) == 1:
+                c = next(iter(ev))
+                if j != i:
+                    return c, f'same code as the classInit at 0x{q["start"]:08x}, whose file is {c}'
+                return c, ('its file\'s __sinit builds its states' if any(c in sinit_names[s] for s in q['ends']) else 'the symbols in its file')
+        return (p['cls'] or ''), ('symbols (classInit or constructor)' if p['cls'] else '')
+
+    def named_cls(p):
+        # The class built() names this piece by, before any profile-vtable
+        # prediction: symbols, stub ctor, or a singleton evidence set.
+        if p['start']:
+            c, _w = built(p['start'])
+            if c:
+                return c
+        return p['cls']
+
+    vt_votes = collections.defaultdict(list)
+    for p in pieces:
+        c = named_cls(p)
+        if c and p['start'] and cinit[p['start']].get('vtable') is not None:
+            d = cinit[p['start']]
+            vt_votes[d['vtable']].append((p['start'], c, d.get('alloc_size')))
+
+    def vt_predict(p, exclude_ci=None):
+        d = cinit.get(p['start']) if p['start'] else None
+        vt = d.get('vtable') if d else None
+        if vt is None or d.get('alloc_size') is None:
+            return None
+        vs = [(c, s) for ci_, c, s in vt_votes.get(vt, []) if ci_ != exclude_ci]
+        if not vs or len({c for c, _s in vs}) != 1:
+            return None
+        if any(s != d['alloc_size'] for _c, s in vs):
+            return None
+        return vs[0][0]
+
+    vt_named_pieces = []
+    for p in pieces:
+        if not p['cls'] and p['start']:
+            pred = vt_predict(p)
+            if pred is not None:
+                p['cls'] = pred
+                p['vt_pred'] = True
+                vt_named_pieces.append(p)
+
     owner, how, evidence_of = {}, {}, {}
     score = collections.defaultdict(lambda: [0, 0])  # rule -> [agrees, disagrees] on known owners
 
@@ -421,6 +797,10 @@ def main():
     for a, c in class_init.items():
         if a in module_of:
             place(a, c, 'classInit', f'{c}_classInit (phase1-class-bases.tsv)')
+    for p in vt_named_pieces:
+        d = cinit[p['start']]
+        place(p['start'], p['cls'], 'profile-vtable',
+              f"constructor vtable 0x{d['vtable']:08x} (pure named vote, alloc {d.get('alloc_size')})")
     known_or_init = lambda x: known.get(x) or (owner.get(x) if how.get(x) == 'classInit' else None)
     cur = lambda a: known.get(a) or owner.get(a)
 
@@ -465,6 +845,27 @@ def main():
                 place(x, c, 'file-inner', f'{where}: every owner there is {c}; 0x{after:08x} ({c}) follows before its __sinit')
             elif x in known:
                 score['file past the last owned function (not used)'][0 if known[x] == c else 1] += 1
+        # sinits-string: before the __sinit, a function whose own whole-body
+        # StateID references all name the piece's __sinit class. (The
+        # file-inner after-test cannot fire here: no owned function of the
+        # class sits between x and the __sinit; the references are the
+        # function's own evidence.) Scored on known owners by place().
+        if len(p['ends']) == 1 and len(sinit_names[p['ends'][0]]) == 1:
+            c = next(iter(sinit_names[p['ends'][0]]))
+            s = p['ends'][0]
+            el = elfs[p['m']]
+            for x in p['fs']:
+                if x >= s:
+                    continue
+                names = set()
+                for r in refs_range(el, x, next((a for a in funcs[p['m']] if a > x), p['hi'])):
+                    st = el.cstr(r)
+                    mm = STATE.match(st) if st else None
+                    if mm:
+                        names.add(mm.group(1))
+                if names and names <= {c}:
+                    place(x, c, 'sinits-string',
+                          f'before the __sinit at 0x{s:08x}: references {c}::StateID_* only')
 
     pending_vtable = []
     for a, cs in in_vtable.items():
@@ -528,6 +929,16 @@ def main():
         return changed
 
     # Score `between`, `callers` and `tail` against known owners (leave-one-out on the symbols).
+    for p in pieces:
+        c0 = named_cls(p)
+        if c0 and p['start'] and not p.get('vt_pred'):
+            vt = cinit[p['start']].get('vtable')
+            full = vt_votes.get(vt, []) if vt is not None else []
+            if len({c for _ci, c, _s in full}) != 1:
+                continue  # impure group: application abstains, LOO mirrors it
+            pred = vt_predict(p, exclude_ci=p['start'])
+            if pred is not None:
+                score['profile-vtable (leave-one-out)'][0 if pred == c0 else 1] += 1
     for m, l in funcs.items():
         for i, a in enumerate(l):
             if a not in known:
@@ -601,31 +1012,6 @@ def main():
         o.write('module\taddress\towner\thow\tevidence\n')
         for a in sorted(owner):
             o.write(f'{module_of[a]}\t0x{a:08x}\t{owner[a]}\t{how[a]}\t{evidence_of[a]}\n')
-
-    # Profiles: the class each classInit builds.
-    piece_of = {p['start']: i for i, p in enumerate(pieces) if p['start']}
-
-    def built(ci):
-        i = piece_of.get(ci)
-        if i is None:
-            return '', ''
-        p = pieces[i]
-        if p['cls'] and not p['alias']:
-            return p['cls'], 'symbols (classInit or constructor)'
-        # identical classInits run on to the piece that holds the code
-        j = i
-        while only_classinit(j) and j + 1 < len(pieces) and pieces[j + 1]['m'] == p['m'] and pieces[j + 1]['start'] \
-                and cinit[pieces[j + 1]['start']]['sig'] == cinit[ci]['sig']:
-            j += 1
-        q = pieces[j]
-        if (j == i or cinit[q['start']]['sig'] == cinit[ci]['sig']) and not q['multi'] and len(q['ends']) <= 1:
-            ev = evidence(q)
-            if len(ev) == 1:
-                c = next(iter(ev))
-                if j != i:
-                    return c, f'same code as the classInit at 0x{q["start"]:08x}, whose file is {c}'
-                return c, ('its file\'s __sinit builds its states' if any(c in sinit_names[s] for s in q['ends']) else 'the symbols in its file')
-        return (p['cls'] or ''), ('symbols (classInit or constructor)' if p['cls'] else '')
 
     named_new = 0
     with open(PROFILES_OUT, 'w', encoding='utf-8', newline='\n') as o:

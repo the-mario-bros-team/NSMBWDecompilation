@@ -34897,7 +34897,7 @@ unsafe fn n_80646cd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_80646cd0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::b_gpolygon::fn_80646cd0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -36671,7 +36671,7 @@ unsafe fn n_80652c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_80652c70(gprs[3] as usize);
+        nsmbw::objects::block_light::fn_80652c70(gprs[3] as usize);
         0
     })
 }
@@ -110026,7 +110026,7 @@ unsafe fn n_80a313c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80a313c0(gprs[3] as usize);
+        nsmbw::enemies::cannon_bullet::fn_80a313c0(gprs[3] as usize);
         0
     })
 }
@@ -135782,7 +135782,7 @@ unsafe fn n_80adfdd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::alloc_pata_kuribo_actor() as u32
+        nsmbw::enemies::para_beetle::alloc_pata_kuribo_actor() as u32
     })
 }
 

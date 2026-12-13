@@ -2784,7 +2784,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 2784	d_basesNP	0x806465f0	0x807b3c70	src/hud/time_up.rs	fn_806465f0				free		noName			
 2785	d_basesNP	0x80646930	0x807b3fb0	src/hud/time_up.rs	fn_80646930				free		noName			
 2786	d_basesNP	0x80646c90	0x807b4310	src/game/bases.rs	fn_80646c90				free		noName			
-2787	d_basesNP	0x80646cd0	0x807b4350	src/game/bases.rs	fn_80646cd0				free		noName			
+2787	d_basesNP	0x80646cd0	0x807b4350	src/stage/b_gpolygon.rs	fn_80646cd0				free		noName			
 2788	d_basesNP	0x80647b50	0x807b51d0	src/stage/b_gpolygon.rs	fn_80647b50				free		noName			
 2789	d_basesNP	0x80647e60	0x807b54e0	src/stage/b_gpolygon.rs	fn_80647e60				free		noName			
 2790	d_basesNP	0x80648060	0x807b56e0	src/stage/b_gpolygon.rs	fn_80648060				free		noName			
@@ -2926,7 +2926,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 2926	d_basesNP	0x80652730	0x807bfdb0	src/menus/copy_right.rs	fn_80652730				free		noName			
 2927	d_basesNP	0x80652760	0x807bfde0	src/objects/block_coin.rs	fn_80652760	daBlockCoin_c_classInit	daBlockCoin_c_classInit()		free	daBlockCoin_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_block_coin.h#L9 | reviewedE1:33641
 2928	d_basesNP	0x806529c0	0x807c0040	src/objects/block_coin.rs	fn_806529c0				free		noName			
-2929	d_basesNP	0x80652c70	0x807c02f0	src/game/bases.rs	fn_80652c70				free		noName			
+2929	d_basesNP	0x80652c70	0x807c02f0	src/objects/block_light.rs	fn_80652c70				free		noName			
 2930	d_basesNP	0x80653490	0x807c0b10	src/objects/block_light.rs	fn_80653490				free		noName			
 2931	d_basesNP	0x806534f0	0x807c0b70	src/objects/block_light.rs	fn_806534f0				free		noName			
 2932	d_basesNP	0x806535e0	0x807c0c60	src/objects/block_light.rs	fn_806535e0				free		noName			
@@ -8786,7 +8786,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8786	d_enemiesNP	0x80a30cb0	0x809d3970	src/game/enemies.rs	fn_80a30cb0				free		noName			
 8787	d_enemiesNP	0x80a30ce0	0x809d39a0	src/game/enemies.rs	fn_80a30ce0				free		noName			
 8788	d_enemiesNP	0x80a31190	0x809d3e50	src/game/enemies.rs	fn_80a31190				free		noName			
-8789	d_enemiesNP	0x80a313c0	0x809d4080	src/game/enemies.rs	fn_80a313c0				free		noName			
+8789	d_enemiesNP	0x80a313c0	0x809d4080	src/enemies/cannon_bullet.rs	fn_80a313c0				free		noName			
 8790	d_enemiesNP	0x80a31800	0x809d44c0	src/enemies/cannon_bullet.rs	fn_80a31800				free		noName			
 8791	d_enemiesNP	0x80a31920	0x809d45e0	src/enemies/cannon_bullet.rs	fn_80a31920				free		noName			
 8792	d_enemiesNP	0x80a31950	0x809d4610	src/enemies/cannon_bullet.rs	fn_80a31950				free		noName			
@@ -10820,7 +10820,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 10820	d_enemiesNP	0x80adfc50	0x80a82910	src/enemies/paragoomba.rs	fn_80adfc50				free		noName			
 10821	d_enemiesNP	0x80adfd70	0x80a82a30	src/enemies/paragoomba.rs	fn_80adfd70				free		noName			
 10822	d_enemiesNP	0x80adfda0	0x80a82a60	src/enemies/paragoomba.rs	fn_80adfda0				free		noName			
-10823	d_enemiesNP	0x80adfdd0	0x80a82a90	src/game/enemies.rs	alloc_pata_kuribo_actor				free		noName			
+10823	d_enemiesNP	0x80adfdd0	0x80a82a90	src/enemies/para_beetle.rs	alloc_pata_kuribo_actor				free		noName			
 10824	d_enemiesNP	0x80ae0560	0x80a83220	src/enemies/para_beetle.rs	fn_80ae0560				free		noName			
 10825	d_enemiesNP	0x80ae06d0	0x80a83390	src/enemies/para_beetle.rs	fn_80ae06d0				free		noName			
 10826	d_enemiesNP	0x80ae0780	0x80a83440	src/enemies/para_beetle.rs	fn_80ae0780				free		noName			
