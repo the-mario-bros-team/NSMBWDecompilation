@@ -13336,3 +13336,13 @@ address	function	from	to
 0x80aa0340	fn_80aa0340	src/game/enemies.rs	src/enemies/bill_blaster.rs
 0x80c50460	fn_80c50460	src/game/bosses.rs	src/menus/pre_game.rs
 0x80c504e0	fn_80c504e0	src/game/bosses.rs	src/menus/pre_game.rs
+0x80690570	fn_80690570	src/game/bases.rs	src/objects/hand_light.rs
+0x806905c0	fn_806905c0	src/game/bases.rs	src/objects/hand_light.rs
+0x80690780	fn_80690780	src/game/bases.rs	src/objects/hand_light.rs
+0x8071f940	fn_8071f940	src/game/bases.rs	src/stage/peach_castle_block.rs
+0x80772180	fn_80772180	src/game/bases.rs	src/world_map/connect.rs
+0x807c5ea0	fn_807c5ea0	src/game/bases.rs	src/world_map/test2.rs
+0x80a9faf0	fn_80a9faf0	src/game/enemies.rs	src/enemies/big_kanon.rs
+0x80a9fde0	fn_80a9fde0	src/game/enemies.rs	src/enemies/big_kanon.rs
+0x80aa0370	fn_80aa0370	src/game/enemies.rs	src/enemies/big_kanon.rs
+0x80aa0450	fn_80aa0450	src/game/enemies.rs	src/enemies/big_kanon.rs

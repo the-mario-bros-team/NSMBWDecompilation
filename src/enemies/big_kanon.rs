@@ -629,3 +629,278 @@ pub unsafe fn fn_80a9f750(_self: usize, other: usize) {
     let sound = platform::read_u32(W140_PTR_80429FB0);
     let _ = call1(W140_FN_800CE8C0, sound);
 }
+
+/// Binds `g3d/karon.brres`, the `karon` model and its `karon_partsA` family.
+///
+/// The `+0x52C` holder is reset, the archive loaded, the model bound to the
+/// `+0x54C` body holder with id `0x20`, attached to `+0x524`, and the `karon`
+/// clip is bound to `+0x70C`. A six-entry loop then binds the six
+/// `karon_partsA..` names to the `+0x58C + n * 0x40` holders.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9faf0` at `0x80A9FAF0` (380 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9faf0_FUN_80a9faf0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: `daEnKanon_c` actor.
+///
+/// # Side effects
+/// Loads the model and initialises seven holders.
+///
+/// # Safety
+/// The actor and the resource manager at `0x8042A038` must be valid.
+///
+/// # Confidence
+/// high - the asset strings, the six-entry table and every call are literal.
+pub unsafe fn fn_80a9faf0(actor: usize) {
+    call5(
+        W118_FN_800690C0,
+        (actor + 0x52C) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(DAT_80377C48),
+        0,
+        0x20,
+    );
+    let resource = call3(
+        W118_FN_800DF180,
+        platform::read_u32(DAT_8042A038) + 4,
+        crate::platform::rel(W118_STR_80B528B0) as u32,
+        crate::platform::rel(W118_STR_80B528A0) as u32,
+    );
+    platform::write_u32(actor + 0x548, resource);
+
+    let model = call2(
+        W118_FN_80239E30,
+        (actor + 0x548) as u32,
+        crate::platform::rel(W118_STR_80B528B0) as u32,
+    );
+    let mut model_word = crate::platform::GuestLocal::new( [model]);
+    call6(
+        W118_FN_80169D90,
+        (actor + 0x54C) as u32,
+        model_word.as_mut_ptr() as u32,
+        (actor + 0x52C) as u32,
+        0x20,
+        1,
+        0,
+    );
+    call1(W118_FN_80064BD0, (actor + 0x54C) as u32);
+    call2(
+        W118_FN_8016A000,
+        (actor + 0x54C) as u32,
+        (actor + 0x524) as u32,
+    );
+
+    let clip = call2(
+        W118_FN_8023A0B0,
+        (actor + 0x548) as u32,
+        crate::platform::rel(W118_DAT_80B528B8) as u32,
+    );
+    // unknown: adjacent stack slots; the callee may read more than one word
+    // from each pointer.
+    let mut body_word = crate::platform::GuestLocal::new( [model]);
+    let mut clip_word = crate::platform::GuestLocal::new( [clip]);
+    call5(
+        W118_FN_801650D0,
+        (actor + 0x70C) as u32,
+        body_word.as_mut_ptr() as u32,
+        clip_word.as_mut_ptr() as u32,
+        (actor + 0x52C) as u32,
+        0,
+    );
+    call4(
+        W118_FN_801651F0,
+        (actor + 0x70C) as u32,
+        (actor + 0x54C) as u32,
+        clip_word.as_mut_ptr() as u32,
+        0,
+    );
+    call3_f64(
+        W118_FN_80169F80,
+        read_f32(crate::platform::rel(W118_DAT_80B2F2E0)) as f64,
+        (actor + 0x54C) as u32,
+        (actor + 0x70C) as u32,
+    );
+
+    let mut index = 0usize;
+    let mut holder = actor + 0x58C;
+    while index < 6 {
+        let part = call2(
+            W118_FN_80239E30,
+            (actor + 0x548) as u32,
+            platform::read_u32(crate::platform::rel(W118_PTR_80B52888) + index * 4),
+        );
+        let mut word = crate::platform::GuestLocal::new( [part]);
+        call6(
+            W118_FN_80169D90,
+            holder as u32,
+            word.as_mut_ptr() as u32,
+            (actor + 0x52C) as u32,
+            0x20,
+            1,
+            0,
+        );
+        call1(W118_FN_80064BD0, holder as u32);
+        holder += 0x40;
+        index += 1;
+    }
+    call1(W118_FN_800690E0, (actor + 0x52C) as u32);
+}
+
+/// `daEnKanon_c` hit-box test at the actor position.
+///
+/// The four-word box is built from `+0x320`, `+0x324`, `+0x318 * 0x80B2F350`
+/// and `+0x31C * 0x80B2F350`, then `0x80064DA0` is asked about the actor
+/// position and the side byte `+0x349`. A hit retires the actor through
+/// `0x80064D10(actor, +0x390)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9fde0` at `0x80A9FDE0` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9fde0_FUN_80a9fde0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: `daEnKanon_c` actor.
+///
+/// # Returns
+/// `true` when the box hit.
+///
+/// # Side effects
+/// May retire the actor.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// medium - the box words, the scale and the two calls are literal; the role
+/// of the `0x80064DA0`/`0x80064D10` pair is inferred from the retire call.
+pub unsafe fn fn_80a9fde0(actor: usize) -> bool {
+    let mut box_ = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0x320),
+        platform::read_u32(actor + 0x324),
+        (read_f32(crate::platform::rel(W118_DAT_80B2F350)) * read_f32(actor + 0x318)).to_bits(),
+        (read_f32(crate::platform::rel(W118_DAT_80B2F350)) * read_f32(actor + 0x31C)).to_bits(),
+    ]);
+    let hit = call4(
+        W118_FN_80064DA0,
+        actor as u32,
+        (actor + 0xAC) as u32,
+        box_.as_mut_ptr() as u32,
+        platform::read_u8(actor + 0x349) as u32,
+    );
+    if hit != 0 {
+        call2(
+            W118_FN_80064D10,
+            actor as u32,
+            platform::read_u8(actor + 0x390) as u32,
+        );
+    }
+    hit != 0
+}
+
+/// Starts the `daEnKanon_c` contact reaction when the actor is in Walk/Turn.
+///
+/// The body queries `0x800665A0` with `0x80429D40`; when that returns non-zero
+/// and `+0x85E` is clear, it asks the `+0x394` owner for its state object. If
+/// neither `Walk` (`0x80B74648`) nor `Turn` (`0x80B74688`) is active, the
+/// body returns without changing anything. Otherwise it sets `+0x85E = 1`,
+/// `+0x860 = 0`, and `+0x864 = 0x800`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa0370` at `0x80AA0370` (216 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa0370_FUN_80aa0370.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanon_c` actor.
+///
+/// # Side effects
+/// Queries the owner vtable and may write the three reaction fields.
+///
+/// # Safety
+/// The owner at `+0x394` and both vtables must be valid.
+///
+/// # Confidence
+/// high - both state probes and the three stores are explicit.
+pub unsafe fn fn_80aa0370(actor: usize) {
+    let active = call1(FN_800665A0, platform::read_u32(0x8042_9D40));
+    if active == 0 || platform::read_u16(actor + 0x85E) != 0 {
+        return;
+    }
+
+    let owner = call1(
+        platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x28) as usize,
+        (actor + 0x394) as u32,
+    ) as usize;
+    let walk = call2(
+        platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize,
+        owner as u32,
+        crate::platform::rel(0x80B7_4648),
+    );
+
+    if walk == 0 {
+        let owner_again = call1(
+            platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x28) as usize,
+            (actor + 0x394) as u32,
+        ) as usize;
+        let turn = call2(
+            platform::read_u32(platform::read_u32(owner_again) as usize + 0x14) as usize,
+            owner_again as u32,
+            crate::platform::rel(0x80B7_4688),
+        );
+        if turn == 0 {
+            return;
+        }
+    }
+
+    platform::write_u16(actor + 0x85E, 1);
+    platform::write_u32(actor + 0x860, 0);
+    platform::write_u32(actor + 0x864, 0x800);
+}
+
+/// Advances the `daEnKanon_c` reaction timer.
+///
+/// With `+0x85E` set, the body subtracts `0x20` from `+0x864` (floor `0x80`),
+/// adds the step to `+0x860`, adds it to the signed angle at `+0x85C`, and
+/// clears all three fields once `+0x860` reaches `0x10000`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aa0450` at `0x80AA0450` (104 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aa0450_FUN_80aa0450.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanon_c` actor.
+///
+/// # Side effects
+/// Writes `+0x85C`/`+0x85E`/`+0x860`/`+0x864`.
+///
+/// # Safety
+/// `actor` must be writable through `+0x866`.
+///
+/// # Confidence
+/// high - the floor, the accumulator and the wrap point are explicit.
+pub unsafe fn fn_80aa0450(actor: usize) {
+    if platform::read_u16(actor + 0x85E) == 0 {
+        return;
+    }
+
+    let mut step = platform::read_u32(actor + 0x864).wrapping_sub(0x20);
+    if step < 0x81 {
+        step = 0x80;
+    }
+    platform::write_u32(actor + 0x864, step);
+
+    let accumulated = platform::read_u32(actor + 0x860).wrapping_add(step);
+    platform::write_u32(actor + 0x860, accumulated);
+    let angle = platform::read_u16(actor + 0x85C).wrapping_add(step as u16);
+    platform::write_u16(actor + 0x85C, angle);
+
+    if accumulated < 0x10000 {
+        return;
+    }
+    platform::write_u32(actor + 0x860, 0);
+    platform::write_u16(actor + 0x85C, 0);
+    platform::write_u16(actor + 0x85E, 0);
+}

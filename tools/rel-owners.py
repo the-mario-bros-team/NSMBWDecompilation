@@ -55,6 +55,10 @@ Rules, in order (each only for functions still unplaced):
   data-pure      - in a mixed-evidence piece, a function whose whole-body data references are
                    shared only with known functions of one class that the piece evidence also
                    names, with no sole caller contradicting it.
+  sole-caller    - every BL caller (excluding self) already has one owner C, and C is in the
+                   piece's leave-self-out evidence or is the piece's named class. The strict
+                   form (every caller owned) is what keeps member-object constructors out:
+                   the ungated callers rule is 8/102 wrong on the symbols.
 `between` repeats until nothing changes. Tried and left out, as checked against the symbols:
   - by callers: 8 of 102 wrong (constructors of member objects, called by the class holding them);
   - by the data a function references (a source file's constants sit together): 125 of 299 wrong
@@ -1072,6 +1076,32 @@ def main():
 
     while fill(guard_callers=True):
         pass
+
+    # sole-caller: every BL caller (excluding self) already has one owner C,
+    # and C is in the piece's leave-self-out evidence or is the piece's named
+    # class. Strict form over a snapshot of the owners placed so far, so new
+    # sole-caller placements cannot chain into each other; scored against the
+    # symbols by place() (213/0 in lane K: the gate filters all 140 ungated
+    # wrongs, the member-object-constructor calls). This is what places the
+    # four BIGKARON helpers only the BigKanon classInit calls.
+    owner_snapshot = {a: cur(a) for a in module_of}
+    for m, l in funcs.items():
+        for a in l:
+            p = piece_of_addr.get(a)
+            if p is None:
+                continue
+            cs = [x for x in callers.get(a, ()) if x != a]
+            if not cs:
+                continue
+            owners = {owner_snapshot.get(x) for x in cs}
+            if None in owners or len(owners) != 1:
+                continue
+            c = next(iter(owners))
+            if c not in evidence(p, a) and c != named_cls(p):
+                continue
+            place(a, c, 'sole-caller',
+                  f'every BL caller is {c} (strict sole-caller); piece evidence/named class agrees; '
+                  f'callers {[hex(x) for x in sorted(set(cs))]}')
 
     with open(OUT, 'w', encoding='utf-8', newline='\n') as o:
         o.write('module\taddress\towner\thow\tevidence\n')

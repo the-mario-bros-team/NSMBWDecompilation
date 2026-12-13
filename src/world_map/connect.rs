@@ -99,3 +99,54 @@ pub unsafe fn fn_807718b0(this: usize, free: i32) -> usize {
     }
     this
 }
+
+/// Decides whether the current player may enter the forest-object trigger.
+///
+/// # Original
+/// - Ghidra: `FUN_80772180` at `0x80772180` (248 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80772180_FUN_80772180.c`
+///
+/// # Arguments
+/// * `this` - manager; `+0x3388` is a mode/course word.
+///
+/// # Returns
+/// `1` when the player passes every gate, `0` otherwise (unknown slot, a
+/// rejected character kind, a course mismatch or both accessor probes failing).
+///
+/// # Side effects
+/// Reads the player manager `0x80429F7C` (`+0x54` player id, `+0x44` a
+/// per-player object) and calls the character/type predicates `0x800F9840`,
+/// `0x800FD310`, `0x800FAE80` and `0x800FAF70`. No writes.
+///
+/// # Safety
+/// Both the global manager and `this` must be live.
+///
+/// # Confidence
+/// medium - every branch and call is literal; the callee roles are inferred
+/// from their argument shapes.
+pub unsafe fn fn_80772180(this: usize) -> u32 {
+    let manager = platform::read_u32(0x8042_9F7C) as usize;
+    let player = platform::read_u32(manager + 0x54) & 0xFF;
+    if player == 0xFF {
+        return 0;
+    }
+    // unknown: 0x800F9840 maps a player id to a character/type kind.
+    let kind = abi_call1!(0x800F_9840, player);
+    if kind == 5 || kind == 7 || kind == 9 {
+        return 0;
+    }
+    let mode = platform::read_u32(this + 0x3388);
+    if abi_call2!(0x800F_D310, mode, player) != 0 {
+        return 0;
+    }
+    if mode == 7 && player == 0x25 {
+        return 0;
+    }
+    let player_object = platform::read_u32(manager + 0x44);
+    let first = abi_call3!(0x800F_AE80, mode, player, player_object);
+    if first == 0 && abi_call3!(0x800F_AF70, mode, player, player_object) == 0 {
+        return 0;
+    }
+    1
+}

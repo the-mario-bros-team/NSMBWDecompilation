@@ -104,19 +104,21 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL owners: `tools/rel-owners.py` places 7,358 of 7,649 ownerless REL
-    functions and the move has run (`38acf57`): 291 are still unowned
+  - REL owners: `tools/rel-owners.py` places 7,368 of 7,649 ownerless REL
+    functions and the move has run (`38acf57`): 281 are still unowned
     (`docs/LAYOUT.md`, "Still to do"). The 15 player-owned functions have now
     moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
     `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
-    `src/player/yoshi/yoshi_fire.rs`). Three rules landed 2026-12-13:
+    `src/player/yoshi/yoshi_fire.rs`). Rules landed 2026-12-13:
     `profile-vtable` (ctor's own vtable + pure vote + alloc size; LOO 15/0
     under the guard) naming WM_TEST/AC_BG_WATER/EN_KARON, `sinits-string`
-    (168/0), and `data-pure` (whole-body data refs shared only with one
+    (168/0), `data-pure` (whole-body data refs shared only with one
     known class, intersected with piece evidence, sole-caller veto; 27/0),
-    plus the per-__sinit `sinit-vtable` extension that placed the 17 Wendy
-    template functions. Still open: 84 unnamed profiles, the EN_BIGKARON
-    Big-side helpers, Wendy TU2-TU5 segments, and head-of-module CRT glue
+    the per-__sinit `sinit-vtable` extension that placed the 17 Wendy
+    template functions, and `sole-caller` (every BL caller already owned by
+    one class in the piece evidence; strict snapshot form, 213/0) placing
+    the 4 BIGKARON helpers and 6 others. Still open: 84 unnamed profiles,
+    Wendy TU2-TU5 segments, and head-of-module CRT glue
     (24, deliberately ownerless) - each needs a signal that clears the
     ~100% bar.
   - Coverage: `scripts/rust-sweep.ps1 -Scenes <file>` runs scene lists
@@ -316,6 +318,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   reorganize (bill_blaster x10, pre_game x2, lift_objbg_h_move x1); a plain
   reorganize run would also sweep the 3 abstained Big helpers into Kanon's
   file by its neighbour rule - do not run it unscoped.
+  Third follow-up: `sole-caller` (strict: every BL caller already owned by
+  the same class C, C in leave-self-out piece evidence or the piece's named
+  class; 213/0 on knowns, snapshot owners so placements cannot chain)
+  placed 10: the 4 BIGKARON helpers only the BigKanon classInit calls
+  (-> daEnBigKanon_c, big_kanon.rs), 3 daHandLight_c helpers, 1
+  daPeachCastleBlock_c, 1 dWmConnect_c, 1 daWmTest2_c: owners -> 7,368,
+  281 unowned left. Lane K's data-pure relaxation (no evidence gate) was
+  rejected: 25 wrongs on knowns.
 - **2026-12-13, Claude on PLEXPC (Phase 1 switch complete + player typing):**
   every tabled body is switched in by default except the 108 documented
   `EXCLUDED` in `crates/native-hooks/src/lib.rs` (never-returns, `asm!` stubs,

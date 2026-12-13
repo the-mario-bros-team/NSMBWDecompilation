@@ -557,3 +557,21 @@ pub unsafe fn fn_80720570(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_807205a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
+
+/// Returns the shared object at `0x8037_7A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_8071f940` at `0x8071F940` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8071f940_FUN_8071f940.c`
+///
+/// # Returns
+/// `0x8037_7A04`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Confidence
+/// high - `lis`/`addi`/`blr`; no loads or branches.
+pub unsafe fn fn_8071f940() -> u32 {
+    0x8037_7A04
+}

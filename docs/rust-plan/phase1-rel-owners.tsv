@@ -1136,6 +1136,9 @@ d_basesNP	0x80690030	daHammer_c	sinit-vtable	after the __sinit at 0x8068fe70 (da
 d_basesNP	0x80690150	daHammer_c	sinit-vtable	after the __sinit at 0x8068fe70 (daHammer_c states), a slot of a vtable it stores
 d_basesNP	0x80690180	daHammer_c	sinit-vtable	after the __sinit at 0x8068fe70 (daHammer_c states), a slot of a vtable it stores
 d_basesNP	0x806901b0	daHanaMountain_c	classInit	daHanaMountain_c_classInit (phase1-class-bases.tsv)
+d_basesNP	0x80690570	daHandLight_c	sole-caller	every BL caller is daHandLight_c (strict sole-caller); piece evidence/named class agrees; callers ['0x806909e0']
+d_basesNP	0x806905c0	daHandLight_c	sole-caller	every BL caller is daHandLight_c (strict sole-caller); piece evidence/named class agrees; callers ['0x806909e0']
+d_basesNP	0x80690780	daHandLight_c	sole-caller	every BL caller is daHandLight_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80690c50']
 d_basesNP	0x806907d0	daHandLight_c	file-vtable	file from 0x806902b0 (classInit of HAND_RIGHT): a slot of the vtable its classInit stores; every owner there is daHandLight_c
 d_basesNP	0x80690850	daHandLight_c	between	0x806907d0 and 0x80690c50
 d_basesNP	0x806909e0	daHandLight_c	between	0x80690850 and 0x80690c50
@@ -2525,6 +2528,7 @@ d_basesNP	0x8071f340	daPalmTree_c	between	0x8071f2e0 and 0x8071f780
 d_basesNP	0x8071f390	daPalmTree_c	between	0x8071f340 and 0x8071f780
 d_basesNP	0x8071f780	daPalmTree_c	file-vtable	file from 0x8071ec20 (classInit of PALM_TREE): a slot of the vtable its classInit stores; every owner there is daPalmTree_c
 d_basesNP	0x8071f7b0	daPalmTree_c	file-vtable	file from 0x8071ec20 (classInit of PALM_TREE): a slot of the vtable its classInit stores; every owner there is daPalmTree_c
+d_basesNP	0x8071f940	daPeachCastleBlock_c	sole-caller	every BL caller is daPeachCastleBlock_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80720050']
 d_basesNP	0x8071faa0	daPeachCastleBlock_c	file-vtable	file from 0x8071f880 (classInit of PEACH_CASTLE_BLOCK): a slot of the vtable its classInit stores; every owner there is daPeachCastleBlock_c
 d_basesNP	0x8071fb10	daPeachCastleBlock_c	file-vtable	file from 0x8071f880 (classInit of PEACH_CASTLE_BLOCK): a slot of the vtable its classInit stores; every owner there is daPeachCastleBlock_c
 d_basesNP	0x8071fb40	daPeachCastleBlock_c	file-vtable	file from 0x8071f880 (classInit of PEACH_CASTLE_BLOCK): a slot of the vtable its classInit stores; every owner there is daPeachCastleBlock_c
@@ -3371,6 +3375,7 @@ d_basesNP	0x807715f0	daWmMap_c	tail	after 0x80771540, before dWmConnect_c opens 
 d_basesNP	0x807716f0	daWmMap_c	tail	after 0x807715f0, before dWmConnect_c opens its code at 0x80771800
 d_basesNP	0x80771740	daWmMap_c	tail	after 0x807716f0, before dWmConnect_c opens its code at 0x80771800
 d_basesNP	0x807717a0	daWmMap_c	tail	after 0x80771740, before dWmConnect_c opens its code at 0x80771800
+d_basesNP	0x80772180	dWmConnect_c	sole-caller	every BL caller is dWmConnect_c (strict sole-caller); piece evidence/named class agrees; callers ['0x807718b0']
 d_basesNP	0x80772ad0	daWmMap_c	between	0x807727d0 and 0x807740d0
 d_basesNP	0x80772bd0	daWmMap_c	between	0x80772ad0 and 0x807740d0
 d_basesNP	0x80772d90	daWmMap_c	between	0x80772bd0 and 0x807740d0
@@ -4054,6 +4059,7 @@ d_basesNP	0x807c3d70	dCourseSelectManager_c	sinit-states	the __sinit that builds
 d_basesNP	0x807c57f0	dCourseSelectManager_c	sinit-vtable	after the __sinit at 0x807c3d70 (dCourseSelectManager_c states), a slot of a vtable it stores
 d_basesNP	0x807c5e00	daWmTest2_c	classInit	daWmTest2_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x807c5e60	daWmTest2_c	vtable	slot of daWmTest2_c
+d_basesNP	0x807c5ea0	daWmTest2_c	sole-caller	every BL caller is daWmTest2_c (strict sole-caller); piece evidence/named class agrees; callers ['0x807c5e60']
 d_enemiesNP	0x80a00280	daEnAkoya_c	classInit	daEnAkoya_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80a00360	daEnAkoya_c	file-vtable	file from 0x80a00280 (classInit of EN_AKOYA): a slot of the vtable its classInit stores; every owner there is daEnAkoya_c
 d_enemiesNP	0x80a00690	daEnAkoya_c	file-vtable	file from 0x80a00280 (classInit of EN_AKOYA): a slot of the vtable its classInit stores; every owner there is daEnAkoya_c
@@ -5467,7 +5473,9 @@ d_enemiesNP	0x80a9f080	daEnBigKanon_c	between	0x80a9efe0 and 0x80a9f770
 d_enemiesNP	0x80a9f460	daEnBigKanon_c	between	0x80a9f080 and 0x80a9f770
 d_enemiesNP	0x80a9f750	daEnBigKanon_c	between	0x80a9f460 and 0x80a9f770
 d_enemiesNP	0x80a9f770	daEnBigKanon_c	vtable	slot of daEnBigKanon_c
+d_enemiesNP	0x80a9faf0	daEnBigKanon_c	sole-caller	every BL caller is daEnBigKanon_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80a9e5b0']
 d_enemiesNP	0x80a9fd50	daEnKanon_c	data-pure	data refs shared only with daEnKanon_c functions; piece evidence agrees; callers ['daEnBigKanon_c', 'daEnKanon_c']
+d_enemiesNP	0x80a9fde0	daEnBigKanon_c	sole-caller	every BL caller is daEnBigKanon_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80a9e5b0']
 d_enemiesNP	0x80a9fe70	daEnKanon_c	data-pure	data refs shared only with daEnKanon_c functions; piece evidence agrees; callers none known
 d_enemiesNP	0x80a9ff20	daEnKanon_c	data-pure	data refs shared only with daEnKanon_c functions; piece evidence agrees; callers ['daEnKanon_c']
 d_enemiesNP	0x80aa0080	daEnKanon_c	between	0x80a9ff20 and 0x80aa00a0
@@ -5477,6 +5485,8 @@ d_enemiesNP	0x80aa0270	daEnKanon_c	between	0x80aa01d0 and 0x80aa04c0
 d_enemiesNP	0x80aa02d0	daEnKanon_c	between	0x80aa0270 and 0x80aa04c0
 d_enemiesNP	0x80aa0300	daEnKanon_c	between	0x80aa02d0 and 0x80aa04c0
 d_enemiesNP	0x80aa0340	daEnKanon_c	between	0x80aa0300 and 0x80aa04c0
+d_enemiesNP	0x80aa0370	daEnBigKanon_c	sole-caller	every BL caller is daEnBigKanon_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80a9e5b0']
+d_enemiesNP	0x80aa0450	daEnBigKanon_c	sole-caller	every BL caller is daEnBigKanon_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80a9e5b0']
 d_enemiesNP	0x80aa14e0	daEnKanon_c	sinit-states	the __sinit that builds daEnKanon_c::StateID_*
 d_enemiesNP	0x80aa1bf0	daEnKanon_c	sinit-vtable	after the __sinit at 0x80aa14e0 (daEnKanon_c states), a slot of a vtable it stores
 d_enemiesNP	0x80aa1c50	daEnKanon_c	sinit-vtable	after the __sinit at 0x80aa14e0 (daEnKanon_c states), a slot of a vtable it stores

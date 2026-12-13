@@ -3599,9 +3599,9 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3599	d_basesNP	0x80690180	0x807fd800	src/enemies/hammer.rs	fn_80690180				free		noName			
 3600	d_basesNP	0x806901b0	0x807fd830	src/objects/hana_mountain.rs	fn_806901b0	daHanaMountain_c_classInit	daHanaMountain_c_classInit()		free	daHanaMountain_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_hana_mountain.h#L9 | reviewedE1:34139
 3601	d_basesNP	0x80690430	0x807fdab0	src/game/bases.rs	fn_80690430				free		noName			
-3602	d_basesNP	0x80690570	0x807fdbf0	src/game/bases.rs	fn_80690570				free		noName			
-3603	d_basesNP	0x806905c0	0x807fdc40	src/game/bases.rs	fn_806905c0				free		noName			
-3604	d_basesNP	0x80690780	0x807fde00	src/game/bases.rs	fn_80690780				free		noName			
+3602	d_basesNP	0x80690570	0x807fdbf0	src/objects/hand_light.rs	fn_80690570				free		noName			
+3603	d_basesNP	0x806905c0	0x807fdc40	src/objects/hand_light.rs	fn_806905c0				free		noName			
+3604	d_basesNP	0x80690780	0x807fde00	src/objects/hand_light.rs	fn_80690780				free		noName			
 3605	d_basesNP	0x806907d0	0x807fde50	src/objects/hand_light.rs	fn_806907d0				free		noName			
 3606	d_basesNP	0x80690850	0x807fded0	src/objects/hand_light.rs	fn_80690850				free		noName			
 3607	d_basesNP	0x806909e0	0x807fe060	src/objects/hand_light.rs	fn_806909e0				free		noName			
@@ -5345,7 +5345,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5345	d_basesNP	0x8071f390	0x8088ca10	src/objects/palm_tree.rs	fn_8071f390				free		noName			
 5346	d_basesNP	0x8071f780	0x8088ce00	src/objects/palm_tree.rs	fn_8071f780				free		noName			
 5347	d_basesNP	0x8071f7b0	0x8088ce30	src/objects/palm_tree.rs	fn_8071f7b0				free		noName			
-5348	d_basesNP	0x8071f940	0x8088cfc0	src/game/bases.rs	fn_8071f940				free		noName			
+5348	d_basesNP	0x8071f940	0x8088cfc0	src/stage/peach_castle_block.rs	fn_8071f940				free		noName			
 5349	d_basesNP	0x8071faa0	0x8088d120	src/stage/peach_castle_block.rs	fn_8071faa0				free		noName			
 5350	d_basesNP	0x8071fb10	0x8088d190	src/stage/peach_castle_block.rs	fn_8071fb10				free		noName			
 5351	d_basesNP	0x8071fb40	0x8088d1c0	src/stage/peach_castle_block.rs	fn_8071fb40				free		noName			
@@ -6426,7 +6426,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 6426	d_basesNP	0x80771800	0x808dee80	src/world_map/connect.rs	fn_80771800	dWmConnect_c::dWmConnect_c	dWmConnect_c::dWmConnect_c()	dWmConnect_c	class	dWmConnect_c	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_static/d_wm/d_wm_connect.h#L82 | reviewedE1:35889
 6427	d_basesNP	0x80771870	0x808deef0	src/world_map/connect.rs	fn_80771870	dWmConnect_c::dPnt_c::~dPnt_c	dWmConnect_c::dPnt_c::~dPnt_c()	dWmConnect_c::dPnt_c	class	~dPnt_c	singleSource	explicit-header-name-and-relocated-vtable-pointer	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_static/d_wm/d_wm_connect.h#L42 | reviewedE1:35891
 6428	d_basesNP	0x807718b0	0x808def30	src/world_map/connect.rs	fn_807718b0	dWmConnect_c::~dWmConnect_c	dWmConnect_c::~dWmConnect_c()	dWmConnect_c	class	~dWmConnect_c	singleSource	explicit-header-name-and-relocated-vtable-pointer	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_static/d_wm/d_wm_connect.h#L85 | reviewedE1:35892
-6429	d_basesNP	0x80772180	0x808df800	src/game/bases.rs	fn_80772180				free		noName			
+6429	d_basesNP	0x80772180	0x808df800	src/world_map/connect.rs	fn_80772180				free		noName			
 6430	d_basesNP	0x80772280	0x808df900	src/game/bases.rs	fn_80772280				free		noName			
 6431	d_basesNP	0x80772300	0x808df980	src/game/bases.rs	fn_80772300				free		noName			
 6432	d_basesNP	0x80772370	0x808df9f0	src/game/bases.rs	fn_80772370				free		noName			
@@ -7408,7 +7408,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 7408	d_basesNP	0x807c5b10	0x80933190	src/game/bases.rs	fn_807c5b10				free		noName			
 7409	d_basesNP	0x807c5e00	0x80933480	src/world_map/test2.rs	fn_807c5e00	daWmTest2_c_classInit	daWmTest2_c_classInit()		free	daWmTest2_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_static/d_actor/d_a_wm_test2.h#L9 | reviewedE1:36504
 7410	d_basesNP	0x807c5e60	0x809334e0	src/world_map/test2.rs	fn_807c5e60				free		noName			
-7411	d_basesNP	0x807c5ea0	0x80933520	src/game/bases.rs	fn_807c5ea0				free		noName			
+7411	d_basesNP	0x807c5ea0	0x80933520	src/world_map/test2.rs	fn_807c5ea0				free		noName			
 7412	main	0x8015bb60		src/game/boot_scene.rs	fn_8015bb60	myDylinkInitPhase_2e__22@unnamed@d_s_boot_cpp@FPv	@unnamed@d_s_boot_cpp@::myDylinkInitPhase_2e( void* )	@unnamed@d_s_boot_cpp@	namespace	myDylinkInitPhase_2e	agreement	community-named	agreement:reviewedE1+normalizedE1+recomp	RootCubed/NSMBW-Maps release v1.0 symbols_E1_dolphin.map | reviewedE1:8854
 7413	main	0x8015bc40		src/game/boot_scene.rs	fn_8015bc40		hash_EE3E2974_17BB32AB		free	hash_EE3E2974_17BB32AB	noName			
 7414	main	0x8015bdd0		src/game/boot_scene.rs	fn_8015bdd0	myReadArc_resSndWait__FPv	myReadArc_resSndWait( void* )		free	myReadArc_resSndWait	agreement	community-named	agreement:reviewedE1+normalizedE1+recomp	RootCubed/NSMBW-Maps release v1.0 symbols_E1_dolphin.map | reviewedE1:8866
@@ -10074,9 +10074,9 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 10074	d_enemiesNP	0x80a9f460	0x80a42120	src/enemies/big_kanon.rs	fn_80a9f460				free		noName			
 10075	d_enemiesNP	0x80a9f750	0x80a42410	src/enemies/big_kanon.rs	fn_80a9f750				free		noName			
 10076	d_enemiesNP	0x80a9f770	0x80a42430	src/enemies/big_kanon.rs	fn_80a9f770				free		noName			
-10077	d_enemiesNP	0x80a9faf0	0x80a427b0	src/game/enemies.rs	fn_80a9faf0				free		noName			
+10077	d_enemiesNP	0x80a9faf0	0x80a427b0	src/enemies/big_kanon.rs	fn_80a9faf0				free		noName			
 10078	d_enemiesNP	0x80a9fd50	0x80a42a10	src/enemies/bill_blaster.rs	fn_80a9fd50				free		noName			
-10079	d_enemiesNP	0x80a9fde0	0x80a42aa0	src/game/enemies.rs	fn_80a9fde0				free		noName			
+10079	d_enemiesNP	0x80a9fde0	0x80a42aa0	src/enemies/big_kanon.rs	fn_80a9fde0				free		noName			
 10080	d_enemiesNP	0x80a9fe70	0x80a42b30	src/enemies/bill_blaster.rs	fn_80a9fe70				free		noName			
 10081	d_enemiesNP	0x80a9ff20	0x80a42be0	src/enemies/bill_blaster.rs	fn_80a9ff20				free		noName			
 10082	d_enemiesNP	0x80aa0080	0x80a42d40	src/enemies/bill_blaster.rs	fn_80aa0080				free		noName			
@@ -10086,8 +10086,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 10086	d_enemiesNP	0x80aa02d0	0x80a42f90	src/enemies/bill_blaster.rs	fn_80aa02d0				free		noName			
 10087	d_enemiesNP	0x80aa0300	0x80a42fc0	src/enemies/bill_blaster.rs	fn_80aa0300				free		noName			
 10088	d_enemiesNP	0x80aa0340	0x80a43000	src/enemies/bill_blaster.rs	fn_80aa0340				free		noName			
-10089	d_enemiesNP	0x80aa0370	0x80a43030	src/game/enemies.rs	fn_80aa0370				free		noName			
-10090	d_enemiesNP	0x80aa0450	0x80a43110	src/game/enemies.rs	fn_80aa0450				free		noName			
+10089	d_enemiesNP	0x80aa0370	0x80a43030	src/enemies/big_kanon.rs	fn_80aa0370				free		noName			
+10090	d_enemiesNP	0x80aa0450	0x80a43110	src/enemies/big_kanon.rs	fn_80aa0450				free		noName			
 10091	d_enemiesNP	0x80aa04c0	0x80a43180	src/enemies/bill_blaster.rs	fn_80aa04c0	daEnKanon_c::initializeState_Walk	daEnKanon_c::initializeState_Walk()	daEnKanon_c	class	initializeState_Walk	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_karon.h#L29 | reviewedE1:38320
 10092	d_enemiesNP	0x80aa0530	0x80a431f0	src/enemies/bill_blaster.rs	fn_80aa0530	daEnKanon_c::executeState_Walk	daEnKanon_c::executeState_Walk()	daEnKanon_c	class	executeState_Walk	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_karon.h#L30 | reviewedE1:38322
 10093	d_enemiesNP	0x80aa0700	0x80a433c0	src/enemies/bill_blaster.rs	fn_80aa0700	daEnKanon_c::executeState_Turn	daEnKanon_c::executeState_Turn()	daEnKanon_c	class	executeState_Turn	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_karon.h#L37 | reviewedE1:38325

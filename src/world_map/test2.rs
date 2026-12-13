@@ -84,3 +84,51 @@ pub unsafe fn fn_807c5e00() -> usize {
     }
     object
 }
+
+/// Binds the `+0x154` model holder from the slot-0 character table and plays
+/// model frame `0xA9` with the `1.2`/`10.0`/`0.0` pose triple.
+///
+/// # Original
+/// - Ghidra: `FUN_807c5ea0` at `0x807C5EA0` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807c5ea0_FUN_807c5ea0.c`
+///
+/// # Arguments
+/// * `this` - object with the `+0x154` model holder and the `+0x158` model
+///   pointer.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800D6DF0(this + 0x154, 0, byte, 0)`, where the byte is the low
+/// 8 bits of `0x80354E70[*(0x80354E60)]` (the character of slot 0), then runs
+/// the model's virtual slot `+0x5C` with `f1 = 0x807D0BDC` (`1.2`),
+/// `f2 = 0x807D0BE0` (`10.0`), `f3 = 0x807D0BD8` (`0.0`), `r3 = model` and
+/// `r4 = 0xA9`.
+///
+/// # Safety
+/// `this` must be live, `*(this + 0x158)` must be a valid model, and the
+/// `0x80354E60`/`0x80354E70` `main.dol` player tables must be initialised.
+///
+/// # Confidence
+/// high - the table index chain, the `rlwinm ... 0,24,31` byte mask, the
+/// `0x800D6DF0` argument order and the three `lfs` loads feeding
+/// `f1/f2/f3` are literal; the pose-call shape matches the translated
+/// `0x807C5E60` caller and `fn_8077e5e0`.
+pub unsafe fn fn_807c5ea0(this: usize) {
+    let slot0_character = platform::read_u32(0x8035_4E60) as usize;
+    let model_id = platform::read_u32(0x8035_4E70 + slot0_character * 4) & 0xFF;
+    abi_call4!(0x800D_6DF0, this + 0x154, 0, model_id, 0);
+
+    let model = platform::read_u32(this + 0x158) as usize;
+    let set_pose = platform::read_u32(platform::read_u32(model) as usize + 0x5C) as usize;
+    call_f32x3_u32x2(
+        set_pose,
+        platform::read_f32(crate::platform::rel(0x807D_0BDC)),
+        platform::read_f32(crate::platform::rel(0x807D_0BE0)),
+        platform::read_f32(crate::platform::rel(0x807D_0BD8)),
+        model as u32,
+        0xA9,
+    );
+}

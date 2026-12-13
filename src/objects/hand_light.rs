@@ -616,3 +616,171 @@ pub unsafe fn fn_806913f0(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_80691420(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
+
+/// Resets the actor's model state and reloads its flashlight model.
+///
+/// # Original
+/// - Ghidra: `FUN_80690570` at `0x80690570` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80690570_FUN_80690570.c`
+///
+/// # Arguments
+/// - `actor`: `Mask_flashlight_obake` actor built by [`fn_806901b0`]; model
+///   interface `+0x1C`, model block `+0x74`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs the interface slot `+0x8` with `(this, actor, 7)`, then re-runs the
+/// loader [`fn_80690430`].
+///
+/// # Safety
+/// `actor` must be live and its model interface constructed.
+///
+/// # Confidence
+/// high - the vtable offset, both extra arguments and the tail call are
+/// literal.
+pub unsafe fn fn_80690570(actor: usize) {
+    let vtable = ptr_at(actor + 0x1C);
+    let reset = platform::read_u32(vtable + 8) as usize;
+    abi_call3!(reset, actor + 0x1C, actor, 7);
+    crate::platform::in_frame(crate::platform::rel(0x8069_0430u32), || fn_80690430(actor));
+}
+
+/// Stores a spawn record and rebuilds the effect transform from it.
+///
+/// # Original
+/// - Ghidra: `FUN_806905C0` at `0x806905C0` (444 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806905c0_FUN_806905c0.c`
+///
+/// # Arguments
+/// - `actor`: effect actor; record `+0x20..+0x40`, scale source `+0xE0`,
+///   model block `+0x74`.
+/// - `position`: three `f32` world coordinates.
+/// - `angle`: Z angle in the game's 16-bit angle unit.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the whole record, resets the interface at `+0x1C` and the model at
+/// `+0x74`, lazily initialises the shared scale block `0x8082AF20`, composes
+/// two matrices, applies the shared scale and publishes two node values
+/// through `0x801685E0`.
+///
+/// # Safety
+/// `actor` and `position` must be valid; `position` must hold three floats.
+///
+/// # Confidence
+/// medium - the record stores and both matrix calls are literal, but the
+/// purpose of the second matrix (an X offset of `+0xE0 + +0xE4`) and of the
+/// shared three-float block are inferred.
+pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
+    let scale = platform::read_f32(actor + 0xE0);
+    platform::write_f32(actor + 0x20, platform::read_f32(position));
+    platform::write_f32(actor + 0x24, platform::read_f32(position + 4));
+    platform::write_f32(actor + 0x28, platform::read_f32(position + 8));
+    platform::write_f32(actor + 0x2C, scale);
+    platform::write_f32(actor + 0x30, 0.0);
+    platform::write_f32(actor + 0x34, 0.0);
+    platform::write_u16(actor + 0x38, 0);
+    platform::write_u16(actor + 0x3A, angle as u16);
+    platform::write_f32(actor + 0x3C, 1.0);
+    platform::write_f32(actor + 0x40, 1.0);
+
+    // observed: Ghidra prints the interface call without an argument list;
+    // `+0x1C` is the same object the vtable is read from, so `this` is enough.
+    let update = platform::read_u32(ptr_at(actor + 0x1C) + 0xC) as usize;
+    abi_call1!(update, actor + 0x1C);
+    vmethod0(actor + 0xB4, 0x14);
+
+    // Lazily initialised scale triple shared by every effect of this class.
+    if platform::read_u8(crate::platform::rel(0x8082_AF20)) == 0 {
+        platform::write_f32(crate::platform::rel(0x8082_AF24), 1.5);
+        platform::write_f32(crate::platform::rel(0x8082_AF28), 1.5);
+        platform::write_f32(crate::platform::rel(0x8082_AF2C), 1.0);
+        platform::write_u8(crate::platform::rel(0x8082_AF20), 1);
+    }
+
+    // First matrix: unit angles with Z set to the negative spawn angle.
+    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut offset = crate::platform::GuestLocal::new( [0u32; 12]);
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(position),
+        platform::read_f32(position + 4),
+        7750.0, // observed: `0x807C9D20` in the REL float pool.
+        matrix.as_mut_ptr() as u32,
+    );
+    let mut turn = crate::platform::GuestLocal::new( [angle.wrapping_neg() as u16]);
+    abi_call2!(
+        0x8016_EEF0,
+        matrix.as_mut_ptr() as u32,
+        turn.as_mut_ptr() as u32
+    );
+
+    // Second matrix: pure translation along local X.
+    call_f32x3_u32(
+        0x801C_0BD0,
+        scale + platform::read_f32(actor + 0xE4),
+        0.0,
+        0.0,
+        offset.as_mut_ptr() as u32,
+    );
+    abi_call3!(
+        0x801C_0540,
+        matrix.as_mut_ptr() as u32,
+        offset.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32
+    );
+    abi_call2!(0x8016_A170, actor + 0x74, matrix.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A150, actor + 0x74, crate::platform::rel(0x8082_AF24u32));
+
+    // observed: `0x8000D500` fills two node words; only the low byte of the
+    // first word is replaced before it is published.
+    let mut node = crate::platform::GuestLocal::new( [0u32; 2]);
+    abi_call4!(
+        0x8000_D500,
+        node.as_mut_ptr() as u32,
+        actor + 0x74,
+        0,
+        2
+    );
+    let mut payload = crate::platform::GuestLocal::new( [(node[0] & 0xFFFF_FF00) | platform::read_u8(actor + 0xE8) as u32]);
+    abi_call5!(
+        0x8016_85E0,
+        actor + 0x74,
+        0,
+        2,
+        payload.as_mut_ptr() as u32,
+        0
+    );
+}
+
+/// Releases both model interfaces of the effect actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80690780` at `0x80690780` (80 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80690780_FUN_80690780.c`
+///
+/// # Arguments
+/// - `actor`: effect actor; interface `+0x1C`, model block `+0x74`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls vtable slot `+0x10` of `+0x1C` and slot `+0x14` of `+0x74`.
+///
+/// # Safety
+/// Both sub-objects must be constructed.
+///
+/// # Confidence
+/// high - the two vtable offsets are literal.
+pub unsafe fn fn_80690780(actor: usize) {
+    vmethod0(actor + 0x1C, 0x10);
+    vmethod0(actor + 0x74, 0x14);
+}
