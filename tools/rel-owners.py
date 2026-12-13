@@ -59,6 +59,12 @@ Rules, in order (each only for functions still unplaced):
                    piece's leave-self-out evidence or is the piece's named class. The strict
                    form (every caller owned) is what keeps member-object constructors out:
                    the ungated callers rule is 8/102 wrong on the symbols.
+  head-gap       - in a piece whose evidence is a single class C, a function after the piece
+                   start and before the __sinit (or anywhere if it has none) that sits before
+                   the first pre-__sinit C anchor; or, with no such anchor, when C is named
+                   both by the __sinit's states and by the piece's class. The tail twin of
+                   this rule stays out: past the last anchor an alien inline can sit there
+                   (dInfo_c::clearGameFlag), which is file-inner's one historical wrong.
 `between` repeats until nothing changes. Tried and left out, as checked against the symbols:
   - by callers: 8 of 102 wrong (constructors of member objects, called by the class holding them);
   - by the data a function references (a source file's constants sit together): 125 of 299 wrong
@@ -1102,6 +1108,39 @@ def main():
             place(a, c, 'sole-caller',
                   f'every BL caller is {c} (strict sole-caller); piece evidence/named class agrees; '
                   f'callers {[hex(x) for x in sorted(set(cs))]}')
+
+    # head-gap: singleton-evidence piece, function after the piece start and
+    # before the __sinit, ahead of the first pre-__sinit anchor of the
+    # evidence class (tier A; 104/0 on the symbols, 53/0 with no known
+    # anchors at all), or with no such anchor when the class is named by
+    # both the __sinit's states and the piece's class (tier B; 61/0 broader
+    # pattern). Anchors are a snapshot so placements cannot chain.
+    head_snapshot = {a: cur(a) for a in module_of}
+    for m, l in funcs.items():
+        for a in l:
+            p = piece_of_addr.get(a)
+            if p is None or p['multi'] or p['alias'] or len(p['ends']) > 1:
+                continue
+            ev = evidence(p, a)
+            if len(ev) != 1:
+                continue
+            c = next(iter(ev))
+            lo = p['start'] if p['start'] else p['lo']
+            if a <= lo:
+                continue
+            first_end = p['ends'][0] if p['ends'] else None
+            if first_end is not None and a >= first_end:
+                continue
+            anchors = [b for b in p['fs'] if b != a and head_snapshot.get(b) == c
+                       and (first_end is None or b < first_end)]
+            if anchors and min(anchors) > a:
+                place(a, c, 'head-gap',
+                      f'singleton-evidence piece; before the first pre-__sinit {c} anchor at '
+                      f'0x{min(anchors):08x}; piece {p["lo"]:#x}..{p["hi"]:#x}')
+            elif not anchors and named_cls(p) == c and any(sinit_names[s] == {c} for s in p['ends']):
+                place(a, c, 'head-gap',
+                      f'singleton-evidence piece named {c} by both its __sinit states and its class; '
+                      f'before the __sinit at 0x{first_end:08x}; piece {p["lo"]:#x}..{p["hi"]:#x}')
 
     with open(OUT, 'w', encoding='utf-8', newline='\n') as o:
         o.write('module\taddress\towner\thow\tevidence\n')

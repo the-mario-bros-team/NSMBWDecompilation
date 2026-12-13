@@ -491,6 +491,7 @@ d_basesNP	0x80646590	dTimeUp_c	between	0x806463b0 and 0x806465f0
 d_basesNP	0x806465c0	dTimeUp_c	between	0x80646590 and 0x806465f0
 d_basesNP	0x806465f0	dTimeUp_c	sinit-states	the __sinit that builds dTimeUp_c::StateID_*
 d_basesNP	0x80646930	dTimeUp_c	sinit-vtable	after the __sinit at 0x806465f0 (dTimeUp_c states), a slot of a vtable it stores
+d_basesNP	0x80646c90	daBGpolygon_c	head-gap	singleton-evidence piece; before the first pre-__sinit daBGpolygon_c anchor at 0x80646cd0; piece 0x80646a20..0x80646e20
 d_basesNP	0x80646cd0	daBGpolygon_c	file-vtable	file from 0x80646a20 (classInit of AC_BG_WATER): a slot of the vtable its classInit stores; every owner there is daBGpolygon_c
 d_basesNP	0x80647b50	daBGpolygon_c	file-vtable	file from 0x806474e0 (classInit of AC_BG_MOYA): a slot of the vtable its classInit stores; every owner there is daBGpolygon_c
 d_basesNP	0x80647e60	daBGpolygon_c	file-inner	file from 0x806474e0 (classInit of AC_BG_MOYA): every owner there is daBGpolygon_c; 0x806488e0 (daBGpolygon_c) follows before its __sinit
@@ -573,6 +574,9 @@ d_basesNP	0x80650810	daBgmInterlockingDummyBlockMgr_c	between	0x80650600 and 0x8
 d_basesNP	0x80650840	daBgmInterlockingDummyBlockMgr_c	between	0x80650810 and 0x80650870
 d_basesNP	0x80650870	daBgmInterlockingDummyBlockMgr_c	sinit-states	the __sinit that builds daBgmInterlockingDummyBlockMgr_c::StateID_*
 d_basesNP	0x80650980	daBgmInterlockingDummyBlockMgr_c	sinit-vtable	after the __sinit at 0x80650870 (daBgmInterlockingDummyBlockMgr_c states), a slot of a vtable it stores
+d_basesNP	0x80650b00	daBigShell_c	head-gap	singleton-evidence piece named daBigShell_c by both its __sinit states and its class; before the __sinit at 0x806510c0; piece 0x80650a70..0x80651390
+d_basesNP	0x80650d40	daBigShell_c	head-gap	singleton-evidence piece named daBigShell_c by both its __sinit states and its class; before the __sinit at 0x806510c0; piece 0x80650a70..0x80651390
+d_basesNP	0x80650e60	daBigShell_c	head-gap	singleton-evidence piece named daBigShell_c by both its __sinit states and its class; before the __sinit at 0x806510c0; piece 0x80650a70..0x80651390
 d_basesNP	0x806510c0	daBigShell_c	sinit-states	the __sinit that builds daBigShell_c::StateID_*
 d_basesNP	0x806511d0	daBigShell_c	sinit-vtable	after the __sinit at 0x806510c0 (daBigShell_c states), a slot of a vtable it stores
 d_basesNP	0x806512f0	daBigShell_c	sinit-vtable	after the __sinit at 0x806510c0 (daBigShell_c states), a slot of a vtable it stores
@@ -1136,6 +1140,7 @@ d_basesNP	0x80690030	daHammer_c	sinit-vtable	after the __sinit at 0x8068fe70 (da
 d_basesNP	0x80690150	daHammer_c	sinit-vtable	after the __sinit at 0x8068fe70 (daHammer_c states), a slot of a vtable it stores
 d_basesNP	0x80690180	daHammer_c	sinit-vtable	after the __sinit at 0x8068fe70 (daHammer_c states), a slot of a vtable it stores
 d_basesNP	0x806901b0	daHanaMountain_c	classInit	daHanaMountain_c_classInit (phase1-class-bases.tsv)
+d_basesNP	0x80690430	daHandLight_c	head-gap	singleton-evidence piece; before the first pre-__sinit daHandLight_c anchor at 0x80690570; piece 0x806902b0..0x80691450
 d_basesNP	0x80690570	daHandLight_c	sole-caller	every BL caller is daHandLight_c (strict sole-caller); piece evidence/named class agrees; callers ['0x806909e0']
 d_basesNP	0x806905c0	daHandLight_c	sole-caller	every BL caller is daHandLight_c (strict sole-caller); piece evidence/named class agrees; callers ['0x806909e0']
 d_basesNP	0x80690780	daHandLight_c	sole-caller	every BL caller is daHandLight_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80690c50']
@@ -2671,6 +2676,8 @@ d_basesNP	0x8072d1c0	daRotBlockFullKinoko_c	classInit	daRotBlockFullKinoko_c_cla
 d_basesNP	0x8072d270	daRotBlockFullKinoko_c	between	0x8072d1c0 and 0x8072d3b0
 d_basesNP	0x8072d3b0	daRotBlockFullKinoko_c	file-vtable	file from 0x8072d1c0 (classInit of LIFT_ROTATION_FULL_KINOKO): a slot of the vtable its classInit stores; every owner there is daRotBlockFullKinoko_c
 d_basesNP	0x8072d450	daRotBlockFullKinoko_c	file-vtable	file from 0x8072d1c0 (classInit of LIFT_ROTATION_FULL_KINOKO): a slot of the vtable its classInit stores; every owner there is daRotBlockFullKinoko_c
+d_basesNP	0x8072d6c0	daHouseLight_c	head-gap	singleton-evidence piece; before the first pre-__sinit daHouseLight_c anchor at 0x8072d8f0; piece 0x8072d510..0x8072dc00
+d_basesNP	0x8072d7a0	daHouseLight_c	head-gap	singleton-evidence piece; before the first pre-__sinit daHouseLight_c anchor at 0x8072d8f0; piece 0x8072d510..0x8072dc00
 d_basesNP	0x8072d8f0	daHouseLight_c	file-vtable	file from 0x8072d510 (classInit of AC_HOUSE_LIGHT): a slot of the vtable its classInit stores; every owner there is daHouseLight_c
 d_basesNP	0x8072d970	daHouseLight_c	sinit-states	the __sinit that builds daHouseLight_c::StateID_*
 d_basesNP	0x8072da80	daHouseLight_c	sinit-vtable	after the __sinit at 0x8072d970 (daHouseLight_c states), a slot of a vtable it stores
@@ -4529,6 +4536,7 @@ d_enemiesNP	0x80a2f830	daEnBubble_c	between	0x80a2f740 and 0x80a2f910
 d_enemiesNP	0x80a2f910	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a2f9d0	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a2fa00	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
+d_enemiesNP	0x80a31190	daEnCannonBullet_c	head-gap	singleton-evidence piece; before the first pre-__sinit daEnCannonBullet_c anchor at 0x80a313c0; piece 0x80a30ea0..0x80a31980
 d_enemiesNP	0x80a313c0	daEnCannonBullet_c	sinits-string	before the __sinit at 0x80a316f0: references daEnCannonBullet_c::StateID_* only
 d_enemiesNP	0x80a31800	daEnCannonBullet_c	sinit-vtable	after the __sinit at 0x80a316f0 (daEnCannonBullet_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a31920	daEnCannonBullet_c	sinit-vtable	after the __sinit at 0x80a316f0 (daEnCannonBullet_c states), a slot of a vtable it stores

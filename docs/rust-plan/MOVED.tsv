@@ -13346,3 +13346,11 @@ address	function	from	to
 0x80a9fde0	fn_80a9fde0	src/game/enemies.rs	src/enemies/big_kanon.rs
 0x80aa0370	fn_80aa0370	src/game/enemies.rs	src/enemies/big_kanon.rs
 0x80aa0450	fn_80aa0450	src/game/enemies.rs	src/enemies/big_kanon.rs
+0x80646c90	fn_80646c90	src/game/bases.rs	src/stage/b_gpolygon.rs
+0x80650b00	fn_80650b00	src/game/bases.rs	src/objects/big_shell.rs
+0x80650d40	fn_80650d40	src/game/bases.rs	src/objects/big_shell.rs
+0x80650e60	fn_80650e60	src/game/bases.rs	src/objects/big_shell.rs
+0x80690430	fn_80690430	src/game/bases.rs	src/objects/hand_light.rs
+0x8072d6c0	fn_8072d6c0	src/game/bases.rs	src/objects/house_light.rs
+0x8072d7a0	fn_8072d7a0	src/game/bases.rs	src/objects/house_light.rs
+0x80a31190	fn_80a31190	src/game/enemies.rs	src/enemies/cannon_bullet.rs

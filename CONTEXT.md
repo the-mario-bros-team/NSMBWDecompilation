@@ -104,8 +104,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL owners: `tools/rel-owners.py` places 7,368 of 7,649 ownerless REL
-    functions and the move has run (`38acf57`): 281 are still unowned
+  - REL owners: `tools/rel-owners.py` places 7,376 of 7,649 ownerless REL
+    functions and the move has run (`38acf57`): 273 are still unowned
     (`docs/LAYOUT.md`, "Still to do"). The 15 player-owned functions have now
     moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
     `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
@@ -120,7 +120,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     the 4 BIGKARON helpers and 6 others. Still open: 84 unnamed profiles,
     Wendy TU2-TU5 segments, and head-of-module CRT glue
     (24, deliberately ownerless) - each needs a signal that clears the
-    ~100% bar.
+    ~100% bar. `head-gap` (singleton-evidence piece heads before the first
+    pre-__sinit anchor, or dual-named pieces with no anchor; 101/0) placed
+    the last 8 such functions.
   - Coverage: `scripts/rust-sweep.ps1 -Scenes <file>` runs scene lists
     (`scripts/scenes/`: `check.txt`, `a.txt`, `b.txt` ran on 2026-12-01;
     `c.txt` has untested multiplayer and world-map press scripts) and
@@ -326,6 +328,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   daPeachCastleBlock_c, 1 dWmConnect_c, 1 daWmTest2_c: owners -> 7,368,
   281 unowned left. Lane K's data-pure relaxation (no evidence gate) was
   rejected: 25 wrongs on knowns.
+  Fourth follow-up: `head-gap` (lane M: in a singleton-evidence piece, a
+  function after the piece start and before the __sinit that precedes the
+  first pre-__sinit anchor of the evidence class, or - with no anchor -
+  when the class is named by both the __sinit states and the piece class;
+  101/0 in-tree, lane M 104/0 + 61/0) placed the last 8 singleton-piece
+  gaps (BGpolygon, BigShell x3, HandLight head, HouseLight x2,
+  CannonBullet head): owners -> 7,376, 273 unowned left (216 in
+  evidence-empty unnamed-profile pieces, 57 in mixed-evidence pieces).
+  The tail twin stays rejected raw (clearGameFlag alien). Lane L proved
+  whole-body __sinit scans recover no new names (422/422 agreement,
+  0/83 empty sinits gain one); lane J mapped Wendy TU3-TU5 structurally
+  (world-map demo/camera classes) but no naming signal votes there.
 - **2026-12-13, Claude on PLEXPC (Phase 1 switch complete + player typing):**
   every tabled body is switched in by default except the 108 documented
   `EXCLUDED` in `crates/native-hooks/src/lib.rs` (never-returns, `asm!` stubs,

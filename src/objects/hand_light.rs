@@ -784,3 +784,88 @@ pub unsafe fn fn_80690780(actor: usize) {
     vmethod0(actor + 0x1C, 0x10);
     vmethod0(actor + 0x74, 0x14);
 }
+
+/// Loads the `Mask_flashlight_obake` BRRES and binds its flashlight pane.
+///
+/// # Original
+/// `FUN_80690430`, `0x80690430`, 308 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80690430_FUN_80690430.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - owner actor; the resource block starts at `+0x54`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Loads `s_Mask_flashlight_obake_807efaa8` from
+/// `s_g3d_Mask_flashlight_obake_brres_807efa88`, binds
+/// `s_flashlight_obake_807efac0` at `+0x74`, builds the clip at `+0xB4`,
+/// calls the model vtable slot `+0x18`, and releases `+0x54`.
+///
+/// # Safety
+/// `actor` must be a live actor and the main.dol resource manager at
+/// `0x8042A038` must be initialised.
+///
+/// # Confidence
+/// high - all strings and both builder chains are explicit.
+pub unsafe fn fn_80690430(actor: usize) {
+    abi_call6!(
+        0x8016_A7F0,
+        actor + 0x54,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20,
+        0
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807E_FAA8u32),
+        crate::platform::rel(0x807E_FA88u32)
+    );
+    platform::write_u32(actor + 0x70, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x70, crate::platform::rel(0x807E_FAC0u32));
+    let mut binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x74,
+        binding.as_mut_ptr() as u32,
+        actor + 0x54,
+        0x324,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x74);
+    abi_call3!(0x8016_A2A0, actor + 0x74, 0x7F, 0x86);
+
+    let pane = abi_call2!(0x8023_A270, actor + 0x70, crate::platform::rel(0x807E_FAC0u32));
+    let mut pane_model = crate::platform::GuestLocal::new( model);
+    let mut pane_value = crate::platform::GuestLocal::new( pane);
+    abi_call6!(
+        0x8016_7420,
+        actor + 0xB4,
+        (pane_model.as_mut_ptr() as *mut u32) as u32,
+        (pane_value.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x54,
+        0,
+        1
+    );
+    let mut pane_clip = crate::platform::GuestLocal::new( [pane]);
+    abi_call5!(
+        0x8016_7800,
+        actor + 0xB4,
+        actor + 0x74,
+        pane_clip.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    // observed: the C calls the vtable slot at +0x18 with (model, clip).
+    vmethod1(actor + 0x74, 0x18, (actor + 0xB4) as u32);
+    abi_call1!(0x8016_A8E0, actor + 0x54);
+}

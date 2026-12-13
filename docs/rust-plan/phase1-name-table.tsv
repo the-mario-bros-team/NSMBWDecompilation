@@ -2783,7 +2783,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 2783	d_basesNP	0x806465c0	0x807b3c40	src/hud/time_up.rs	fn_806465c0				free		noName			
 2784	d_basesNP	0x806465f0	0x807b3c70	src/hud/time_up.rs	fn_806465f0				free		noName			
 2785	d_basesNP	0x80646930	0x807b3fb0	src/hud/time_up.rs	fn_80646930				free		noName			
-2786	d_basesNP	0x80646c90	0x807b4310	src/game/bases.rs	fn_80646c90				free		noName			
+2786	d_basesNP	0x80646c90	0x807b4310	src/stage/b_gpolygon.rs	fn_80646c90				free		noName			
 2787	d_basesNP	0x80646cd0	0x807b4350	src/stage/b_gpolygon.rs	fn_80646cd0				free		noName			
 2788	d_basesNP	0x80647b50	0x807b51d0	src/stage/b_gpolygon.rs	fn_80647b50				free		noName			
 2789	d_basesNP	0x80647e60	0x807b54e0	src/stage/b_gpolygon.rs	fn_80647e60				free		noName			
@@ -2892,9 +2892,9 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 2892	d_basesNP	0x80650840	0x807bdec0	src/objects/blocks/bgm_interlocking_dummy_block_mgr.rs	fn_80650840				free		noName			
 2893	d_basesNP	0x80650870	0x807bdef0	src/objects/blocks/bgm_interlocking_dummy_block_mgr.rs	fn_80650870				free		noName			
 2894	d_basesNP	0x80650980	0x807be000	src/objects/blocks/bgm_interlocking_dummy_block_mgr.rs	fn_80650980				free		noName			
-2895	d_basesNP	0x80650b00	0x807be180	src/game/bases.rs	fn_80650b00				free		noName			
-2896	d_basesNP	0x80650d40	0x807be3c0	src/game/bases.rs	fn_80650d40				free		noName			
-2897	d_basesNP	0x80650e60	0x807be4e0	src/game/bases.rs	fn_80650e60				free		noName			
+2895	d_basesNP	0x80650b00	0x807be180	src/objects/big_shell.rs	fn_80650b00				free		noName			
+2896	d_basesNP	0x80650d40	0x807be3c0	src/objects/big_shell.rs	fn_80650d40				free		noName			
+2897	d_basesNP	0x80650e60	0x807be4e0	src/objects/big_shell.rs	fn_80650e60				free		noName			
 2898	d_basesNP	0x806510c0	0x807be740	src/objects/big_shell.rs	fn_806510c0				free		noName			
 2899	d_basesNP	0x806511d0	0x807be850	src/objects/big_shell.rs	fn_806511d0				free		noName			
 2900	d_basesNP	0x806512f0	0x807be970	src/objects/big_shell.rs	fn_806512f0				free		noName			
@@ -3598,7 +3598,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3598	d_basesNP	0x80690150	0x807fd7d0	src/enemies/hammer.rs	fn_80690150				free		noName			
 3599	d_basesNP	0x80690180	0x807fd800	src/enemies/hammer.rs	fn_80690180				free		noName			
 3600	d_basesNP	0x806901b0	0x807fd830	src/objects/hana_mountain.rs	fn_806901b0	daHanaMountain_c_classInit	daHanaMountain_c_classInit()		free	daHanaMountain_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_hana_mountain.h#L9 | reviewedE1:34139
-3601	d_basesNP	0x80690430	0x807fdab0	src/game/bases.rs	fn_80690430				free		noName			
+3601	d_basesNP	0x80690430	0x807fdab0	src/objects/hand_light.rs	fn_80690430				free		noName			
 3602	d_basesNP	0x80690570	0x807fdbf0	src/objects/hand_light.rs	fn_80690570				free		noName			
 3603	d_basesNP	0x806905c0	0x807fdc40	src/objects/hand_light.rs	fn_806905c0				free		noName			
 3604	d_basesNP	0x80690780	0x807fde00	src/objects/hand_light.rs	fn_80690780				free		noName			
@@ -5534,8 +5534,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5534	d_basesNP	0x8072d270	0x8089a8f0	src/objects/blocks/rot_block_full_kinoko.rs	fn_8072d270				free		noName			
 5535	d_basesNP	0x8072d3b0	0x8089aa30	src/objects/blocks/rot_block_full_kinoko.rs	fn_8072d3b0				free		noName			
 5536	d_basesNP	0x8072d450	0x8089aad0	src/objects/blocks/rot_block_full_kinoko.rs	fn_8072d450				free		noName			
-5537	d_basesNP	0x8072d6c0	0x8089ad40	src/game/bases.rs	fn_8072d6c0				free		noName			
-5538	d_basesNP	0x8072d7a0	0x8089ae20	src/game/bases.rs	fn_8072d7a0				free		noName			
+5537	d_basesNP	0x8072d6c0	0x8089ad40	src/objects/house_light.rs	fn_8072d6c0				free		noName			
+5538	d_basesNP	0x8072d7a0	0x8089ae20	src/objects/house_light.rs	fn_8072d7a0				free		noName			
 5539	d_basesNP	0x8072d8f0	0x8089af70	src/objects/house_light.rs	fn_8072d8f0				free		noName			
 5540	d_basesNP	0x8072d970	0x8089aff0	src/objects/house_light.rs	fn_8072d970				free		noName			
 5541	d_basesNP	0x8072da80	0x8089b100	src/objects/house_light.rs	fn_8072da80				free		noName			
@@ -8785,7 +8785,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8785	d_enemiesNP	0x80a2fd40	0x809d2a00	src/game/enemies.rs	fn_80a2fd40				free		noName			
 8786	d_enemiesNP	0x80a30cb0	0x809d3970	src/game/enemies.rs	fn_80a30cb0				free		noName			
 8787	d_enemiesNP	0x80a30ce0	0x809d39a0	src/game/enemies.rs	fn_80a30ce0				free		noName			
-8788	d_enemiesNP	0x80a31190	0x809d3e50	src/game/enemies.rs	fn_80a31190				free		noName			
+8788	d_enemiesNP	0x80a31190	0x809d3e50	src/enemies/cannon_bullet.rs	fn_80a31190				free		noName			
 8789	d_enemiesNP	0x80a313c0	0x809d4080	src/enemies/cannon_bullet.rs	fn_80a313c0				free		noName			
 8790	d_enemiesNP	0x80a31800	0x809d44c0	src/enemies/cannon_bullet.rs	fn_80a31800				free		noName			
 8791	d_enemiesNP	0x80a31920	0x809d45e0	src/enemies/cannon_bullet.rs	fn_80a31920				free		noName			

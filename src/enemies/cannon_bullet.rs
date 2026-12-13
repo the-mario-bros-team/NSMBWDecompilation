@@ -145,3 +145,82 @@ pub unsafe fn fn_80a313c0(this: usize) {
     call1(FN_80064BF0, (this + 0x544) as u32);
     call1(FN_800690E0, (this + 0x524) as u32);
 }
+
+/// Rebuilds the `+0x7C` matrix from the actor position and rotation, then
+/// hands it to the `+0x544` holder.
+///
+/// # Original
+/// - Ghidra: `FUN_80a31190` at `0x80A31190` (220 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a31190_FUN_80a31190.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor base; position `+0xAC..+0xB4`, rotation `+0x100..+0x104`,
+///   matrix at `+0x7C`, holder at `+0x544`.
+///
+/// # Side effects
+/// Builds a 3-float position and 3-halfword rotation block, calls the
+/// `0x80064AF0` transform builder and `0x801C0BD0`, feeds the three angles
+/// through `0x8016EDD0`/`0x8016ECB0`/`0x8016EEF0`, then applies the matrix and
+/// the `+0xDC` offset to the holder.
+///
+/// # Safety
+/// `this` and the holder at `+0x544` must be live.
+///
+/// # Confidence
+/// high - the six loads, the transform call, the three angle setters and the
+/// three holder calls are literal; the `+0x7C` block is named a matrix from
+/// its address shape and the `0x801C0BD0` use.
+pub unsafe fn fn_80a31190(this: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        read_f32(this + 0xAC),
+        read_f32(this + 0xB0),
+        read_f32(this + 0xB4),
+    ]);
+    let mut rotation = crate::platform::GuestLocal::new( [
+        platform::read_u16(this + 0x100),
+        platform::read_u16(this + 0x102),
+        platform::read_u16(this + 0x104),
+    ]);
+    // observed: the three angles are copied to separate stack slots before
+    // `0x80064AF0` runs, so the builder cannot clobber them here.
+    let heading = rotation[0];
+    let pitch = rotation[1];
+    let roll = rotation[2];
+    call3(
+        FN_80064AF0,
+        position.as_mut_ptr() as u32,
+        rotation.as_mut_ptr() as u32,
+        1,
+    );
+    call4_f64_f64_f64(
+        FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        position[2] as f64,
+        (this + 0x7C) as u32,
+    );
+
+    let mut pitch_block = crate::platform::GuestLocal::new( [pitch]);
+    call2(
+        FN_8016EDD0,
+        (this + 0x7C) as u32,
+        pitch_block.as_mut_ptr() as u32,
+    );
+    let mut heading_block = crate::platform::GuestLocal::new( [heading]);
+    call2(
+        FN_8016ECB0,
+        (this + 0x7C) as u32,
+        heading_block.as_mut_ptr() as u32,
+    );
+    let mut roll_block = crate::platform::GuestLocal::new( [roll]);
+    call2(
+        FN_8016EEF0,
+        (this + 0x7C) as u32,
+        roll_block.as_mut_ptr() as u32,
+    );
+
+    call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
+    call2(FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
+    call2(FN_8016A1A0, (this + 0x544) as u32, 0);
+}

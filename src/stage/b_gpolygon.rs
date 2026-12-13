@@ -1581,3 +1581,37 @@ pub unsafe fn fn_80646cd0(this: usize, free: i32) -> usize {
     }
     this
 }
+
+/// A-type destructor: releases `this` through `0x802B9280` when both
+/// `this` and `count` are non-zero, then returns `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_80646c90` at `0x80646C90` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80646c90_FUN_80646c90.c`
+///
+/// # Arguments
+/// * `this` - candidate object pointer.
+/// * `count` - release count; the call is skipped when it is `0`.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+///
+/// # Safety
+/// `this` must be null or a live allocation owned by the `0x802B9280`
+/// allocator.
+///
+/// # Confidence
+/// high - the body is byte-identical to the other twenty members of this
+/// family: the two `cmpi` guards, the frame save/restore, the single
+/// `bl 0x802B9280` and the `mr r3,r31` return.
+pub unsafe fn fn_80646c90(this: usize, count: u32) -> usize {
+    // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
+    if this != 0 && (count as i32) > 0 {
+        abi_call2!(0x802B_9280, this, count);
+    }
+    this
+}

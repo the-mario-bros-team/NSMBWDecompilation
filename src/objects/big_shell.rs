@@ -237,3 +237,226 @@ pub unsafe fn fn_80651350(state: usize, free: i32) -> usize {
     }
     state
 }
+
+/// Destroys one render-helper object and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_80650B00` at `0x80650B00` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80650b00_FUN_80650b00.c`
+///
+/// # Arguments
+/// * `object` - object pointer; may be null.
+/// * `free` - when positive the storage is released.
+///
+/// # Returns
+/// `object`.
+///
+/// # Side effects
+/// Calls `0x800DAE00` (helper teardown) and, when `free > 0`, `0x802B9280`.
+///
+/// # Safety
+/// `object` must be a live object or null.
+///
+/// # Confidence
+/// high - both calls, their arguments and the signed test are literal.
+pub unsafe fn fn_80650b00(object: usize, free: i32) -> usize {
+    if object != 0 {
+        abi_call2!(0x800D_AE00, object, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, object);
+        }
+    }
+    object
+}
+
+/// Sets one of the five `daBigShell` model-part transforms.
+///
+/// # Original
+/// `FUN_80650D40`, `0x80650D40`, 288 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80650d40_FUN_80650d40.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daBigShell` actor.
+/// * `position` - three `f32` values (stored as raw `u32` words) passed to
+///   `0x801C0BD0` as the transform position.
+/// * `angles` - three `u16` values installed with `0x8016ECB0`,
+///   `0x8016EDD0`, and `0x8016EEF0`.
+/// * `part` - model-part index 0..4; selects `actor + 0x3F4 + part * 0x40`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Initialises the transform at `+0x7C` from `position`, copies it to the part
+/// object, installs the parent transform from `+0xDC`, sets the draw mode, and
+/// calls the part's virtual update `+0x14`.
+///
+/// # Safety
+/// `actor` must be live; `position`/`angles` must point to at least 3 elements;
+/// `part` must be 0..4.
+///
+/// # Confidence
+/// high - all math and calls are explicit. Ghidra prints only the matrix
+/// argument of `0x801C0BD0`; the three position words it keeps in stack
+/// temporaries are that call's lost `f32` arguments (the same prototype is
+/// visible in `8064c620_FUN_8064c620.c`).
+pub unsafe fn fn_80650d40(
+    actor: usize,
+    position: *const u32,
+    angles: *const u16,
+    part: i32,
+) {
+    // observed: the three position words are the x/y/z arguments of
+    // 0x801C0BD0; Ghidra loses them and prints only the matrix pointer.
+    // observed 0x80650D64: r4/r5 are guest addresses (`lfs`/`lha` through them).
+    let position_x = f32::from_bits(platform::read_u32(position as usize));
+    let position_y = f32::from_bits(platform::read_u32(position as usize + 4));
+    let position_z = f32::from_bits(platform::read_u32(position as usize + 8));
+    let angle_x = platform::read_u16(angles as usize);
+    let angle_y = platform::read_u16(angles as usize + 2);
+    let angle_z = platform::read_u16(angles as usize + 4);
+
+    // unknown: 0x801C0BD0 builds an NW4R transform from the position and
+    // matrix pointer. The list of position words above is the lost argument
+    // list, not a dead copy.
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position_x,
+        position_y,
+        position_z,
+        (actor + 0x7C) as u32,
+    );
+
+    let mut local = crate::platform::GuestLocal::new( angle_x);
+    // unknown: 0x8016ECB0/0x8016EDD0/0x8016EEF0 set one Euler angle each.
+    abi_call2!(0x8016_ECB0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+    *local = angle_y;
+    abi_call2!(0x8016_EDD0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+    *local = angle_z;
+    abi_call2!(0x8016_EEF0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+
+    let part_object = actor + part as usize * 0x40 + 0x3F4;
+    // unknown: 0x8016A170/0x8016A150/0x8016A1A0 copy transforms and enable a
+    // draw adapter.
+    abi_call2!(0x8016_A170, part_object as u32, (actor + 0x7C) as u32);
+    abi_call2!(0x8016_A150, part_object as u32, (actor + 0xDC) as u32);
+    abi_call2!(0x8016_A1A0, part_object as u32, 0);
+
+    if platform::read_u32(actor + 0x5DC) != 0 && (part == 0 || part == 3) {
+        // unknown: 0x8000D660 sets a render callback/mode 2.
+        abi_call3!(0x8000_D660, part_object as u32, 2, 0);
+    }
+
+    vmethod0(part_object, 0x14);
+}
+
+/// Loads the five `big_shell` BRRES model parts and their transform adapters.
+///
+/// # Original
+/// `FUN_80650E60`, `0x80650E60`, 404 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80650e60_FUN_80650e60.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daBigShell` actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Creates the resource accessor at `+0x3D4`, loads `g3d/big_shell.brres`
+/// (strings `0x807E5154`/`0x807E5168`), builds the five parts from the
+/// `big_shell_A_*` models, and installs draw modes 2 and 7 on the first two.
+///
+/// # Safety
+/// `actor` must be live and the arc/resource system initialised.
+///
+/// # Confidence
+/// high - model names, part offsets, and call sequence are explicit.
+pub unsafe fn fn_80650e60(actor: usize) {
+    // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is a
+    // main.dol allocator/arena handle, 0x20 the alignment.
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x3D4,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20,
+    );
+
+    // unknown: 0x800DF180 loads a BRRES from the current stage archive.
+    let model_holder = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807E_5168u32),
+        crate::platform::rel(0x807E_5154u32),
+    );
+    platform::write_u32(actor + 0x3F0, model_holder);
+
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5174u32)));
+    // unknown: 0x80169D90 constructs one model-part adapter (0x60 = animation
+    // slot, 1 = initial visible).
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x3F4,
+        (model.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x3D4,
+        0x60,
+        1,
+        0,
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x3F4);
+    abi_call3!(0x8016_A2A0, actor + 0x3F4, 2, 0xFFFF_FFFF);
+
+    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5174u32));
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x4B4,
+        (model.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x3D4,
+        0x60,
+        1,
+        0,
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x4B4);
+    abi_call3!(0x8016_A2A0, actor + 0x4B4, 7, 0xFFFF_FFFF);
+
+    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5188u32));
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x434,
+        (model.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x3D4,
+        0x20,
+        1,
+        0,
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x434);
+
+    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5198u32));
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x4F4,
+        (model.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x3D4,
+        0x20,
+        1,
+        0,
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x4F4);
+
+    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_51ACu32));
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x474,
+        (model.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x3D4,
+        0x20,
+        1,
+        0,
+    );
+    abi_call1!(0x8006_90E0, actor + 0x3D4);
+}

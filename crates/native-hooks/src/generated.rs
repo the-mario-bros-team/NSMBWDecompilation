@@ -34885,7 +34885,7 @@ unsafe fn n_80646c90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_80646c90(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::b_gpolygon::fn_80646c90(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -36250,7 +36250,7 @@ unsafe fn n_80650b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_80650b00(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::big_shell::fn_80650b00(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -36262,7 +36262,7 @@ unsafe fn n_80650d40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_80650d40(gprs[3] as usize, gprs[4] as usize as *const u32, gprs[5] as usize as *const u16, gprs[6] as i32);
+        nsmbw::objects::big_shell::fn_80650d40(gprs[3] as usize, gprs[4] as usize as *const u32, gprs[5] as usize as *const u16, gprs[6] as i32);
         0
     })
 }
@@ -36275,7 +36275,7 @@ unsafe fn n_80650e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_80650e60(gprs[3] as usize);
+        nsmbw::objects::big_shell::fn_80650e60(gprs[3] as usize);
         0
     })
 }
@@ -45044,7 +45044,7 @@ unsafe fn n_80690430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_80690430(gprs[3] as usize);
+        nsmbw::objects::hand_light::fn_80690430(gprs[3] as usize);
         0
     })
 }
@@ -69244,7 +69244,7 @@ unsafe fn n_8072d6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_8072d6c0(gprs[3] as usize);
+        nsmbw::objects::house_light::fn_8072d6c0(gprs[3] as usize);
         0
     })
 }
@@ -69257,7 +69257,7 @@ unsafe fn n_8072d7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bases::fn_8072d7a0(gprs[3] as usize);
+        nsmbw::objects::house_light::fn_8072d7a0(gprs[3] as usize);
         0
     })
 }
@@ -110013,7 +110013,7 @@ unsafe fn n_80a31190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80a31190(gprs[3] as usize);
+        nsmbw::enemies::cannon_bullet::fn_80a31190(gprs[3] as usize);
         0
     })
 }
