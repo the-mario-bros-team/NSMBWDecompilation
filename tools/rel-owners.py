@@ -816,11 +816,19 @@ def main():
             if len(sinit_names[s]) == 1:
                 c = next(iter(sinit_names[s]))
                 place(s, c, 'sinit-states', f'the __sinit that builds {c}::StateID_*')
-        if len(p['ends']) == 1 and len(sinit_names[p['ends'][0]]) == 1:
-            s = p['ends'][0]
+        # Per-__sinit template slots, bounded by the next __sinit in the piece
+        # (multi-__sinit pieces: each __sinit's template code trails it until
+        # the next __sinit's TU begins - the Wendy piece's first template zone
+        # ends well before its second __sinit).
+        ends_sorted = sorted(p['ends'])
+        for i, s in enumerate(ends_sorted):
+            if len(sinit_names[s]) != 1:
+                continue
             c = next(iter(sinit_names[s]))
+            bound = ends_sorted[i + 1] if i + 1 < len(ends_sorted) else p['hi']
             for f in sinit_vtable_slots(p, s):
-                place(f, c, 'sinit-vtable', f'after the __sinit at 0x{s:08x} ({c} states), a slot of a vtable it stores')
+                if f < bound:
+                    place(f, c, 'sinit-vtable', f'after the __sinit at 0x{s:08x} ({c} states), a slot of a vtable it stores')
     # Inside a file.
     for p in pieces:
         if p['multi'] or len(p['ends']) > 1:

@@ -8116,23 +8116,23 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8116	d_en_bossNP	0x80c4d1c0	0x80b69b00	src/bosses/wendy_tower.rs	fn_80c4d1c0	daEnBossWendy_c::initializeState_DieFumi	daEnBossWendy_c::initializeState_DieFumi()	daEnBossWendy_c	class	initializeState_DieFumi	singleSource	explicit-header-name-and-relocated-vtable-pointer	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_en_boss/d_a_en_boss_wendy.h#L30 | reviewedE1:40578
 8117	d_en_bossNP	0x80c4d570	0x80b69eb0	src/bosses/wendy_tower.rs	fn_80c4d570	daEnBossWendy_c::initializeState_DemoFallEd	daEnBossWendy_c::initializeState_DemoFallEd()	daEnBossWendy_c	class	initializeState_DemoFallEd	singleSource	explicit-header-name-and-relocated-vtable-pointer	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_en_boss/d_a_en_boss_wendy.h#L100 | reviewedE1:40584
 8118	d_en_bossNP	0x80c4e010	0x80b6a950	src/bosses/wendy_tower.rs	fn_80c4e010				free		noName			
-8119	d_en_bossNP	0x80c4efa0	0x80b6b8e0	src/game/bosses.rs	fn_80c4efa0				free		noName			
-8120	d_en_bossNP	0x80c4f000	0x80b6b940	src/game/bosses.rs	fn_80c4f000				free		noName			
-8121	d_en_bossNP	0x80c4f010	0x80b6b950	src/game/bosses.rs	fn_80c4f010				free		noName			
-8122	d_en_bossNP	0x80c4f020	0x80b6b960	src/game/bosses.rs	fn_80c4f020				free		noName			
-8123	d_en_bossNP	0x80c4f030	0x80b6b970	src/game/bosses.rs	fn_80c4f030				free		noName			
-8124	d_en_bossNP	0x80c4f040	0x80b6b980	src/game/bosses.rs	fn_80c4f040				free		noName			
-8125	d_en_bossNP	0x80c4f050	0x80b6b990	src/game/bosses.rs	fn_80c4f050				free		noName			
-8126	d_en_bossNP	0x80c4f060	0x80b6b9a0	src/game/bosses.rs	fn_80c4f060				free		noName			
-8127	d_en_bossNP	0x80c4f070	0x80b6b9b0	src/game/bosses.rs	fn_80c4f070				free		noName			
-8128	d_en_bossNP	0x80c4f080	0x80b6b9c0	src/game/bosses.rs	fn_80c4f080				free		noName			
-8129	d_en_bossNP	0x80c4f090	0x80b6b9d0	src/game/bosses.rs	fn_80c4f090				free		noName			
-8130	d_en_bossNP	0x80c4f0a0	0x80b6b9e0	src/game/bosses.rs	fn_80c4f0a0				free		noName			
-8131	d_en_bossNP	0x80c4f0b0	0x80b6b9f0	src/game/bosses.rs	fn_80c4f0b0				free		noName			
-8132	d_en_bossNP	0x80c4f1a0	0x80b6bae0	src/game/bosses.rs	fn_80c4f1a0				free		noName			
-8133	d_en_bossNP	0x80c4f280	0x80b6bbc0	src/game/bosses.rs	fn_80c4f280				free		noName			
-8134	d_en_bossNP	0x80c4f340	0x80b6bc80	src/game/bosses.rs	fn_80c4f340				free		noName			
-8135	d_en_bossNP	0x80c4f370	0x80b6bcb0	src/game/bosses.rs	fn_80c4f370				free		noName			
+8119	d_en_bossNP	0x80c4efa0	0x80b6b8e0	src/bosses/wendy_tower.rs	fn_80c4efa0				free		noName			
+8120	d_en_bossNP	0x80c4f000	0x80b6b940	src/bosses/wendy_tower.rs	fn_80c4f000				free		noName			
+8121	d_en_bossNP	0x80c4f010	0x80b6b950	src/bosses/wendy_tower.rs	fn_80c4f010				free		noName			
+8122	d_en_bossNP	0x80c4f020	0x80b6b960	src/bosses/wendy_tower.rs	fn_80c4f020				free		noName			
+8123	d_en_bossNP	0x80c4f030	0x80b6b970	src/bosses/wendy_tower.rs	fn_80c4f030				free		noName			
+8124	d_en_bossNP	0x80c4f040	0x80b6b980	src/bosses/wendy_tower.rs	fn_80c4f040				free		noName			
+8125	d_en_bossNP	0x80c4f050	0x80b6b990	src/bosses/wendy_tower.rs	fn_80c4f050				free		noName			
+8126	d_en_bossNP	0x80c4f060	0x80b6b9a0	src/bosses/wendy_tower.rs	fn_80c4f060				free		noName			
+8127	d_en_bossNP	0x80c4f070	0x80b6b9b0	src/bosses/wendy_tower.rs	fn_80c4f070				free		noName			
+8128	d_en_bossNP	0x80c4f080	0x80b6b9c0	src/bosses/wendy_tower.rs	fn_80c4f080				free		noName			
+8129	d_en_bossNP	0x80c4f090	0x80b6b9d0	src/bosses/wendy_tower.rs	fn_80c4f090				free		noName			
+8130	d_en_bossNP	0x80c4f0a0	0x80b6b9e0	src/bosses/wendy_tower.rs	fn_80c4f0a0				free		noName			
+8131	d_en_bossNP	0x80c4f0b0	0x80b6b9f0	src/bosses/wendy_tower.rs	fn_80c4f0b0				free		noName			
+8132	d_en_bossNP	0x80c4f1a0	0x80b6bae0	src/bosses/wendy_tower.rs	fn_80c4f1a0				free		noName			
+8133	d_en_bossNP	0x80c4f280	0x80b6bbc0	src/bosses/wendy_tower.rs	fn_80c4f280				free		noName			
+8134	d_en_bossNP	0x80c4f340	0x80b6bc80	src/bosses/wendy_tower.rs	fn_80c4f340				free		noName			
+8135	d_en_bossNP	0x80c4f370	0x80b6bcb0	src/bosses/wendy_tower.rs	fn_80c4f370				free		noName			
 8136	d_en_bossNP	0x80c4f3a0	0x80b6bce0	src/menus/pre_game.rs	fn_80c4f3a0	dPreGame_c::setPlayerRest	dPreGame_c::setPlayerRest()	dPreGame_c	class	setPlayerRest	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_layouts\d_preGame.cpp | reviewedE1:40596
 8137	d_en_bossNP	0x80c4f4b0	0x80b6bdf0	src/menus/pre_game.rs	fn_80c4f4b0				free		noName			
 8138	d_en_bossNP	0x80c4fc70	0x80b6c5b0	src/menus/pre_game.rs	fn_80c4fc70				free		noName			

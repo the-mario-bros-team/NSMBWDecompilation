@@ -7323,6 +7323,23 @@ d_en_bossNP	0x80c4b5b0	daEnBossWendy_c	vtable	slot of daEnBossCastleWendy_c, daE
 d_en_bossNP	0x80c4b700	daEnBossWendy_c	vtable	slot of daEnBossCastleWendy_c, daEnBossWendy_c
 d_en_bossNP	0x80c4b870	daEnBossWendy_c	between	0x80c4b700 and 0x80c4b9f0
 d_en_bossNP	0x80c4e010	daEnBossWendy_c	sinit-states	the __sinit that builds daEnBossWendy_c::StateID_*
+d_en_bossNP	0x80c4efa0	daEnBossWendy_c	sinit-vtable	after the __sinit at 0x80c4e010 (daEnBossWendy_c states), a slot of a vtable it stores
+d_en_bossNP	0x80c4f000	daEnBossWendy_c	between	0x80c4efa0 and 0x80c4f280
+d_en_bossNP	0x80c4f010	daEnBossWendy_c	between	0x80c4f000 and 0x80c4f280
+d_en_bossNP	0x80c4f020	daEnBossWendy_c	between	0x80c4f010 and 0x80c4f280
+d_en_bossNP	0x80c4f030	daEnBossWendy_c	between	0x80c4f020 and 0x80c4f280
+d_en_bossNP	0x80c4f040	daEnBossWendy_c	between	0x80c4f030 and 0x80c4f280
+d_en_bossNP	0x80c4f050	daEnBossWendy_c	between	0x80c4f040 and 0x80c4f280
+d_en_bossNP	0x80c4f060	daEnBossWendy_c	between	0x80c4f050 and 0x80c4f280
+d_en_bossNP	0x80c4f070	daEnBossWendy_c	between	0x80c4f060 and 0x80c4f280
+d_en_bossNP	0x80c4f080	daEnBossWendy_c	between	0x80c4f070 and 0x80c4f280
+d_en_bossNP	0x80c4f090	daEnBossWendy_c	between	0x80c4f080 and 0x80c4f280
+d_en_bossNP	0x80c4f0a0	daEnBossWendy_c	between	0x80c4f090 and 0x80c4f280
+d_en_bossNP	0x80c4f0b0	daEnBossWendy_c	between	0x80c4f0a0 and 0x80c4f280
+d_en_bossNP	0x80c4f1a0	daEnBossWendy_c	between	0x80c4f0b0 and 0x80c4f280
+d_en_bossNP	0x80c4f280	daEnBossWendy_c	sinit-vtable	after the __sinit at 0x80c4e010 (daEnBossWendy_c states), a slot of a vtable it stores
+d_en_bossNP	0x80c4f340	daEnBossWendy_c	sinit-vtable	after the __sinit at 0x80c4e010 (daEnBossWendy_c states), a slot of a vtable it stores
+d_en_bossNP	0x80c4f370	daEnBossWendy_c	sinit-vtable	after the __sinit at 0x80c4e010 (daEnBossWendy_c states), a slot of a vtable it stores
 d_en_bossNP	0x80c4f4b0	dPreGame_c	between	0x80c4f3a0 and 0x80c4ff10
 d_en_bossNP	0x80c4fc70	dPreGame_c	between	0x80c4f4b0 and 0x80c4ff10
 d_en_bossNP	0x80c4fde0	dPreGame_c	between	0x80c4fc70 and 0x80c4ff10

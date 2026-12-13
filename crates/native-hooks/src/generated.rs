@@ -101581,7 +101581,7 @@ unsafe fn n_80c4efa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4efa0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::wendy_tower::fn_80c4efa0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -101593,7 +101593,7 @@ unsafe fn n_80c4f000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f000() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f000() as u32
     })
 }
 
@@ -101605,7 +101605,7 @@ unsafe fn n_80c4f010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f010() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f010() as u32
     })
 }
 
@@ -101617,7 +101617,7 @@ unsafe fn n_80c4f020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f020() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f020() as u32
     })
 }
 
@@ -101629,7 +101629,7 @@ unsafe fn n_80c4f030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f030() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f030() as u32
     })
 }
 
@@ -101641,7 +101641,7 @@ unsafe fn n_80c4f040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f040() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f040() as u32
     })
 }
 
@@ -101653,7 +101653,7 @@ unsafe fn n_80c4f050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f050() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f050() as u32
     })
 }
 
@@ -101665,7 +101665,7 @@ unsafe fn n_80c4f060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f060() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f060() as u32
     })
 }
 
@@ -101677,7 +101677,7 @@ unsafe fn n_80c4f070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f070() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f070() as u32
     })
 }
 
@@ -101689,7 +101689,7 @@ unsafe fn n_80c4f080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f080() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f080() as u32
     })
 }
 
@@ -101701,7 +101701,7 @@ unsafe fn n_80c4f090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f090() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f090() as u32
     })
 }
 
@@ -101713,7 +101713,7 @@ unsafe fn n_80c4f0a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f0a0() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f0a0() as u32
     })
 }
 
@@ -101725,7 +101725,7 @@ unsafe fn n_80c4f0b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f0b0() as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f0b0() as u32
     })
 }
 
@@ -101737,7 +101737,7 @@ unsafe fn n_80c4f1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f1a0(gprs[3] as usize) as u32
+        nsmbw::bosses::wendy_tower::fn_80c4f1a0(gprs[3] as usize) as u32
     })
 }
 
@@ -101749,7 +101749,7 @@ unsafe fn n_80c4f280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::bosses::fn_80c4f280(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::bosses::wendy_tower::fn_80c4f280(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -101761,7 +101761,7 @@ unsafe fn n_80c4f340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f340(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::wendy_tower::fn_80c4f340(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -101774,7 +101774,7 @@ unsafe fn n_80c4f370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::bosses::fn_80c4f370(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::wendy_tower::fn_80c4f370(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
