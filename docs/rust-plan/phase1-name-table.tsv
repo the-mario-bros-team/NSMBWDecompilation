@@ -6102,7 +6102,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 6102	d_basesNP	0x80757900	0x808c4f80	src/stage/wire_remocon.rs	fn_80757900				free		noName			
 6103	d_basesNP	0x80757a20	0x808c50a0	src/stage/wire_remocon.rs	fn_80757a20				free		noName			
 6104	d_basesNP	0x80757a50	0x808c50d0	src/stage/wire_remocon.rs	fn_80757a50				free		noName			
-6105	d_basesNP	0x80757a80	0x808c5100	src/game/bases.rs	fn_80757a80	da2DPlayer_c_classInit	da2DPlayer_c_classInit()		free	da2DPlayer_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_wm_actors/d_a_wm_2DPlayer.h#L13 | reviewedE1:35776
+6105	d_basesNP	0x80757a80	0x808c5100	src/player/n2_d_player.rs	fn_80757a80	da2DPlayer_c_classInit	da2DPlayer_c_classInit()		free	da2DPlayer_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_wm_actors/d_a_wm_2DPlayer.h#L13 | reviewedE1:35776
 6106	d_basesNP	0x80757ab0	0x808c5130	src/player/n2_d_player.rs	fn_80757ab0	da2DPlayer_c::da2DPlayer_c	da2DPlayer_c::da2DPlayer_c()	da2DPlayer_c	class	da2DPlayer_c	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_wm_actors/d_a_wm_2DPlayer.h#L19 | reviewedE1:35777
 6107	d_basesNP	0x80757d30	0x808c53b0	src/player/n2_d_player.rs	fn_80757d30				free		noName			
 6108	d_basesNP	0x80757d70	0x808c53f0	src/player/n2_d_player.rs	fn_80757d70				free		noName			
@@ -6126,11 +6126,11 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 6126	d_basesNP	0x80759770	0x808c6df0	src/player/n2_d_player.rs	fn_80759770				free		noName			
 6127	d_basesNP	0x80759790	0x808c6e10	src/player/n2_d_player.rs	fn_80759790				free		noName			
 6128	d_basesNP	0x80759860	0x808c6ee0	src/player/n2_d_player.rs	fn_80759860	da2DPlayer_c::FUN_808C6EE0	da2DPlayer_c::FUN_808C6EE0(int)	da2DPlayer_c	class	FUN_808C6EE0	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_wm_actors\d_a_wm_2DPlayer.cpp | reviewedE1:35814
-6129	d_basesNP	0x80759a20	0x808c70a0	src/game/bases.rs	fn_80759a20				free		noName			
-6130	d_basesNP	0x80759c00	0x808c7280	src/game/bases.rs	fn_80759c00				free		noName			
-6131	d_basesNP	0x80759c30	0x808c72b0	src/game/bases.rs	fn_80759c30				free		noName			
-6132	d_basesNP	0x80759c60	0x808c72e0	src/game/bases.rs	fn_80759c60				free		noName			
-6133	d_basesNP	0x8075a5a0	0x808c7c20	src/game/bases.rs	fn_8075a5a0				free		noName			
+6129	d_basesNP	0x80759a20	0x808c70a0	src/player/n2_d_player.rs	fn_80759a20				free		noName			
+6130	d_basesNP	0x80759c00	0x808c7280	src/player/n2_d_player.rs	fn_80759c00				free		noName			
+6131	d_basesNP	0x80759c30	0x808c72b0	src/player/n2_d_player.rs	fn_80759c30				free		noName			
+6132	d_basesNP	0x80759c60	0x808c72e0	src/player/n2_d_player.rs	fn_80759c60				free		noName			
+6133	d_basesNP	0x8075a5a0	0x808c7c20	src/player/n2_d_player.rs	fn_8075a5a0				free		noName			
 6134	d_basesNP	0x8075a6c0	0x808c7d40	src/world_map/anchor.rs	fn_8075a6c0	daWmAnchor_c::daWmAnchor_c	daWmAnchor_c::daWmAnchor_c()	daWmAnchor_c	class	daWmAnchor_c	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_wm_actors/d_a_wm_Anchor.h#L15 | reviewedE1:35818
 6135	d_basesNP	0x8075a7f0	0x808c7e70	src/world_map/anchor.rs	fn_8075a7f0				free		noName			
 6136	d_basesNP	0x8075a9a0	0x808c8020	src/world_map/anchor.rs	fn_8075a9a0				free		noName			
@@ -7002,8 +7002,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 7002	d_basesNP	0x807a3700	0x80910d80	src/stage/yogan_intermittent.rs	fn_807a3700				free		noName			
 7003	d_basesNP	0x807a3820	0x80910ea0	src/stage/yogan_intermittent.rs	fn_807a3820				free		noName			
 7004	d_basesNP	0x807a3850	0x80910ed0	src/stage/yogan_intermittent.rs	fn_807a3850				free		noName			
-7005	d_basesNP	0x807a3880	0x80910f00	src/game/bases.rs	fn_807a3880	daYoshiEgg_c_classInit	daYoshiEgg_c_classInit()		free	daYoshiEgg_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_yoshi_egg.h#L10 | reviewedE1:36085
-7006	d_basesNP	0x807a3c00	0x80911280	src/game/bases.rs	fn_807a3c00				free		noName			
+7005	d_basesNP	0x807a3880	0x80910f00	src/player/yoshi/yoshi_egg.rs	fn_807a3880	daYoshiEgg_c_classInit	daYoshiEgg_c_classInit()		free	daYoshiEgg_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_yoshi_egg.h#L10 | reviewedE1:36085
+7006	d_basesNP	0x807a3c00	0x80911280	src/player/yoshi/yoshi_egg.rs	fn_807a3c00				free		noName			
 7007	d_basesNP	0x807a3d00	0x80911380	src/player/yoshi/yoshi_egg.rs	fn_807a3d00	daYoshiEgg_c::loadModel	daYoshiEgg_c::loadModel()	daYoshiEgg_c	class	loadModel	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_actors\d_a_yoshi_egg.cpp | reviewedE1:36086
 7008	d_basesNP	0x807a3ec0	0x80911540	src/player/yoshi/yoshi_egg.rs	fn_807a3ec0	daYoshiEgg_c::playAnimation	daYoshiEgg_c::playAnimation(int)	daYoshiEgg_c	class	playAnimation	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_actors\d_a_yoshi_egg.cpp | reviewedE1:36087
 7009	d_basesNP	0x807a3f60	0x809115e0	src/player/yoshi/yoshi_egg.rs	fn_807a3f60				free		noName			
@@ -7020,13 +7020,13 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 7020	d_basesNP	0x807a4680	0x80911d00	src/player/yoshi/yoshi_egg.rs	fn_807a4680	daYoshiEgg_c::executeState_ItemMove	daYoshiEgg_c::executeState_ItemMove()	daYoshiEgg_c	class	executeState_ItemMove	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_yoshi_egg.h#L78 | reviewedE1:36104
 7021	d_basesNP	0x807a4740	0x80911dc0	src/player/yoshi/yoshi_egg.rs	fn_807a4740	daYoshiEgg_c::initializeState_ItemCreate	daYoshiEgg_c::initializeState_ItemCreate()	daYoshiEgg_c	class	initializeState_ItemCreate	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_yoshi_egg.h#L84 | reviewedE1:36105
 7022	d_basesNP	0x807a47a0	0x80911e20	src/player/yoshi/yoshi_egg.rs	fn_807a47a0	daYoshiEgg_c::executeState_ItemCreate	daYoshiEgg_c::executeState_ItemCreate()	daYoshiEgg_c	class	executeState_ItemCreate	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_yoshi_egg.h#L85 | reviewedE1:36107
-7023	d_basesNP	0x807a4930	0x80911fb0	src/game/bases.rs	fn_807a4930				free		noName			
-7024	d_basesNP	0x807a4de0	0x80912460	src/game/bases.rs	fn_807a4de0				free		noName			
-7025	d_basesNP	0x807a4f00	0x80912580	src/game/bases.rs	fn_807a4f00				free		noName			
-7026	d_basesNP	0x807a4f30	0x809125b0	src/game/bases.rs	fn_807a4f30				free		noName			
-7027	d_basesNP	0x807a4f60	0x809125e0	src/game/bases.rs	fn_807a4f60	daYoshiFire_c_classInit	daYoshiFire_c_classInit()		free	daYoshiFire_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_yoshi_fire.h#L9 | reviewedE1:36108
-7028	d_basesNP	0x807a5230	0x809128b0	src/game/bases.rs	fn_807a5230				free		noName			
-7029	d_basesNP	0x807a5410	0x80912a90	src/game/bases.rs	fn_807a5410				free		noName			
+7023	d_basesNP	0x807a4930	0x80911fb0	src/player/yoshi/yoshi_egg.rs	fn_807a4930				free		noName			
+7024	d_basesNP	0x807a4de0	0x80912460	src/player/yoshi/yoshi_egg.rs	fn_807a4de0				free		noName			
+7025	d_basesNP	0x807a4f00	0x80912580	src/player/yoshi/yoshi_egg.rs	fn_807a4f00				free		noName			
+7026	d_basesNP	0x807a4f30	0x809125b0	src/player/yoshi/yoshi_egg.rs	fn_807a4f30				free		noName			
+7027	d_basesNP	0x807a4f60	0x809125e0	src/player/yoshi/yoshi_fire.rs	fn_807a4f60	daYoshiFire_c_classInit	daYoshiFire_c_classInit()		free	daYoshiFire_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_yoshi_fire.h#L9 | reviewedE1:36108
+7028	d_basesNP	0x807a5230	0x809128b0	src/player/yoshi/yoshi_fire.rs	fn_807a5230				free		noName			
+7029	d_basesNP	0x807a5410	0x80912a90	src/player/yoshi/yoshi_fire.rs	fn_807a5410				free		noName			
 7030	d_basesNP	0x807a55e0	0x80912c60	src/enemies/ending_main.rs	fn_807a55e0	daEndingMain_c_classInit	daEndingMain_c_classInit()		free	daEndingMain_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_yu_ending_main.h#L10 | reviewedE1:36109
 7031	d_basesNP	0x807a57f0	0x80912e70	src/enemies/ending_main.rs	fn_807a57f0				free		noName			
 7032	d_basesNP	0x807a5830	0x80912eb0	src/enemies/ending_main.rs	fn_807a5830				free		noName			

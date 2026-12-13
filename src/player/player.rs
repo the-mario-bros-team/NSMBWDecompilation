@@ -6,7 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
-use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase, FBase};
 
 
 // ===========================================================================
@@ -200,8 +200,8 @@ pub unsafe fn wm_update_held_item(wm: usize) {
         if actor != 0 {
             // observed: type id 0x97 at +8, and bits 0x10/0x20 at +0x120,
             // mark the held object as active.
-            active = platform::read_u16(actor + 0x8) == 0x97;
-            let flags = platform::read_u32(actor + 0x120);
+            active = FBase::at(actor as usize).profile_name() == 0x97;
+            let flags = DBaseActor::at(actor as usize).flags_120();
             if flags & 0x10 != 0 || flags & 0x20 != 0 {
                 active = true;
             }
@@ -271,7 +271,7 @@ pub unsafe fn wm_actor_reset_effects(actor: usize) {
     if (crate::game::layouts::DAcPy::at(actor as usize).unk_2a88() as i16) != 0
         && (platform::call1(FUN_8012CAD0, (actor + 0x2A88) as u32) as u16 as i16) == 0
     {
-        platform::call1(FUN_8005E790, (actor + 0xEA4) as u32);
+        platform::call1(FUN_8005E790, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32);
     }
 }
 
@@ -548,7 +548,7 @@ pub unsafe fn wm_set_mode_byte(actor: usize, mode: u8) {
 pub unsafe fn wm_set_action_and_sound(actor: usize, a: u32, b: u32) {
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_27f4(a);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_27ec(b);
-    platform::call2(FUN_8005E3B0, (actor + 0xEA4) as u32, 1);
+    platform::call2(FUN_8005E3B0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
 }
 
 /// Scales the actor's three axis values by `+0x1544` into `out`.
@@ -578,10 +578,10 @@ pub unsafe fn wm_set_action_and_sound(actor: usize, a: u32, b: u32) {
 /// high - five loads, three multiplies and three stores in fixed order; the
 /// axis/scale roles are inferred from the arithmetic.
 pub unsafe fn wm_actor_scaled_vector(out: usize, actor: usize) {
-    let scale = read_f32(actor + 0x1544);
-    let y = read_f32(actor + 0xE0);
-    let z = read_f32(actor + 0xDC);
-    let scaled_z = read_f32(actor + 0xE4) * scale;
+    let scale = DAcPy::at(actor as usize).unk_1544();
+    let y = DBaseActor::at(actor as usize).scale().y();
+    let z = DBaseActor::at(actor as usize).scale().x();
+    let scaled_z = DBaseActor::at(actor as usize).scale().z() * scale;
     write_f32(out + 8, scaled_z);
     write_f32(out, z * scale);
     write_f32(out + 4, y * scale);
@@ -823,7 +823,7 @@ pub unsafe fn wm_wallslip_effect(actor: usize) {
             platform::call7(
                 FUN_8008FBA0,
                 (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-                (actor + 0x6F8) as u32,
+                (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_6F8) as u32,
                 name as u32,
                 0,
                 position.as_ptr() as u32,
@@ -935,7 +935,7 @@ pub unsafe fn wm_wallkick_effect(actor: usize) {
             );
         }
     }
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 3);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_2a88(0x23);
 }
 
@@ -985,7 +985,7 @@ pub unsafe fn wm_halfspin_effect(actor: usize, force: i32) {
                 platform::call7(
                     FUN_8008FBF0,
                     (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-                    (actor + 0x264C) as u32,
+                    (actor + crate::game::layouts::DAcPy::OFFSET_UNK_264C) as u32,
                     WM_NAME_HALFSPIN as u32,
                     0,
                     transform.as_ptr() as u32,
@@ -995,7 +995,7 @@ pub unsafe fn wm_halfspin_effect(actor: usize, force: i32) {
                 crate::game::layouts::DAcPy::at(actor as usize).set_unk_2764(1);
             } else if crate::game::layouts::DAcPy::at(actor as usize).unk_2764() != 0
                 && vcall4(
-                    actor + 0x264C,
+                    actor + crate::game::layouts::DAcPy::OFFSET_UNK_264C,
                     0xB0,
                     transform.as_ptr() as u32,
                     0,
@@ -1065,7 +1065,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
         platform::call7(
             FUN_8008FBA0,
             (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-            (actor + 0x1B50) as u32,
+            (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1B50) as u32,
             WM_NAME_EN_CMNWATER02 as u32,
             0,
             position.as_ptr() as u32,
@@ -1096,7 +1096,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
             platform::call7(
                 FUN_8008FBA0,
                 (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-                (actor + 0x1B50) as u32,
+                (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1B50) as u32,
                 WM_NAME_P_SNOWSLIP as u32,
                 0,
                 position.as_ptr() as u32,
@@ -1107,7 +1107,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
             platform::call7(
                 FUN_8008FBA0,
                 (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-                (actor + 0x1B50) as u32,
+                (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1B50) as u32,
                 WM_NAME_P_ICESLIP as u32,
                 0,
                 position.as_ptr() as u32,
@@ -1253,7 +1253,7 @@ pub unsafe fn wm_swimpaddle_effects(actor: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-        (actor + 0x2074) as u32,
+        (actor + crate::game::layouts::DAcPy::OFFSET_UNK_2074) as u32,
         WM_NAME_SWIMPADDLE as u32,
         0,
         position.as_ptr() as u32,
@@ -1269,7 +1269,7 @@ pub unsafe fn wm_swimpaddle_effects(actor: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-        (actor + 0x219C) as u32,
+        (actor + crate::game::layouts::DAcPy::OFFSET_UNK_219C) as u32,
         WM_NAME_SWIMPADDLE as u32,
         0,
         position.as_ptr() as u32,
@@ -1377,7 +1377,7 @@ pub unsafe fn wm_flutterkick_effects(actor: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-        (actor + 0x2074) as u32,
+        (actor + crate::game::layouts::DAcPy::OFFSET_UNK_2074) as u32,
         WM_NAME_FLUTTERKICK as u32,
         0,
         position.as_ptr() as u32,
@@ -1393,7 +1393,7 @@ pub unsafe fn wm_flutterkick_effects(actor: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-        (actor + 0x219C) as u32,
+        (actor + crate::game::layouts::DAcPy::OFFSET_UNK_219C) as u32,
         WM_NAME_FLUTTERKICK as u32,
         0,
         position.as_ptr() as u32,
@@ -1475,7 +1475,7 @@ pub unsafe fn wm_movecliff_effect_a(actor: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-        (actor + 0x1DF8) as u32,
+        (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8) as u32,
         WM_NAME_MOVECLIFF as u32,
         0,
         position.as_ptr() as u32,
@@ -1491,7 +1491,7 @@ pub unsafe fn wm_movecliff_effect_a(actor: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-        (actor + 0x1DF8) as u32,
+        (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8) as u32,
         WM_NAME_MOVECLIFF as u32,
         0,
         position.as_ptr() as u32,
@@ -1537,7 +1537,7 @@ pub unsafe fn wm_movecliff_effect_b(actor: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-        (actor + 0x1DF8) as u32,
+        (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8) as u32,
         WM_NAME_MOVECLIFF as u32,
         0,
         position.as_ptr() as u32,
@@ -1553,7 +1553,7 @@ pub unsafe fn wm_movecliff_effect_b(actor: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-        (actor + 0x1DF8) as u32,
+        (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8) as u32,
         WM_NAME_MOVECLIFF as u32,
         0,
         position.as_ptr() as u32,
@@ -1730,7 +1730,7 @@ pub unsafe fn wm_spinjump_effect(actor: usize) -> u32 {
                 platform::call7(
                     FUN_8008FBF0,
                     (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-                    (actor + 0x18FC) as u32,
+                    (actor + crate::game::layouts::DAcPy::OFFSET_UNK_18FC) as u32,
                     WM_NAME_SPINJUMP as u32,
                     0,
                     transform.as_ptr() as u32,
@@ -1746,7 +1746,7 @@ pub unsafe fn wm_spinjump_effect(actor: usize) -> u32 {
                 return 0;
             }
             if vcall4(
-                actor + 0x18FC,
+                actor + crate::game::layouts::DAcPy::OFFSET_UNK_18FC,
                 0xB0,
                 transform.as_ptr() as u32,
                 0,
@@ -1803,11 +1803,11 @@ pub unsafe fn wm_magmawave_transition(actor: usize) {
         position[4..8].copy_from_slice(&crate::game::layouts::DaPlBase::at(actor as usize).unk_1138().to_bits().to_be_bytes());
         position[8..12].copy_from_slice(&platform::read_u32(R2_570C_6500).to_be_bytes());
         if player != 0 {
-            let special = (platform::read_u8(player + 0x120C) == 7
-                && platform::read_u8(player + 0x120D) == 2)
-                || (platform::read_u8(player + 0x120C) == 7
-                    && platform::read_u8(player + 0x120D) == 0x17
-                    && platform::read_u8(player + 0x120E) == 3);
+            let special = (DaPlBase::at(player as usize).unk_120c() == 7
+                && DaPlBase::at(player as usize).unk_120d() == 2)
+                || (DaPlBase::at(player as usize).unk_120c() == 7
+                    && DaPlBase::at(player as usize).unk_120d() == 0x17
+                    && DaPlBase::at(player as usize).unk_120e() == 3);
             let name = if special {
                 WM_NAME_EN_CMNMAGMAWAVE_A
             } else {
@@ -1934,7 +1934,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
         platform::call7(
             FUN_8008FBA0,
             (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
-            (actor + 0x6F8) as u32,
+            (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_6F8) as u32,
             WM_NAME_ATITISMOKE as u32,
             0,
             (actor + 0xAC) as u32,
@@ -2166,8 +2166,8 @@ pub unsafe fn wm_clamp_slide_speed(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 0x88);
     platform::call2(FUN_80056CB0, actor as u32, 0x8E);
     platform::call2(FUN_80056CB0, actor as u32, 0x7A);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 1);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 4);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 4);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((0) as i16);
 }
 
@@ -2196,7 +2196,7 @@ pub unsafe fn wm_clamp_slide_speed(actor: usize) {
 pub unsafe fn wm_clear_idle_bits(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 0x7F);
     platform::call2(FUN_80056CB0, actor as u32, 0x7A);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 3);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
 }
 
 /// Cancels status bits `0x9F`/`0xA2` and stops the `+0x494` sub-object.
@@ -2552,7 +2552,7 @@ pub unsafe fn wm_spin_enter(actor: usize) {
 /// # Confidence
 /// high - the inline object, slot and stores are explicit.
 pub unsafe fn wm_spin_release(actor: usize) {
-    let sub_object = actor + 0x18FC;
+    let sub_object = actor + crate::game::layouts::DAcPy::OFFSET_UNK_18FC;
     let vtable = platform::read_u32(sub_object) as usize;
     let entry = platform::read_u32(vtable + 0x18) as usize;
     platform::call1(entry, sub_object as u32);
@@ -2820,7 +2820,7 @@ pub unsafe fn wm_slide_begin(actor: usize) {
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_27cc(crate::game::layouts::DActor::at(actor as usize).facing());
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(0.0);
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_14a8(0x1E);
-    platform::call2(FUN_8005E3B0, (actor + 0xEA4) as u32, 4);
+    platform::call2(FUN_8005E3B0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 4);
     let angle = vcall60_1(actor, 0x444, crate::game::layouts::DActor::at(actor as usize).facing() as u32);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((angle as u16) as i16);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
@@ -2874,8 +2874,8 @@ pub unsafe fn wm_slide_cancel(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 0x10);
     platform::call2(FUN_80056CB0, actor as u32, 0x97);
     platform::call2(FUN_80056CB0, actor as u32, 0xA1);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 3);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 4);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 4);
 }
 
 /// Per-frame slide/skid update.
@@ -2954,8 +2954,8 @@ pub unsafe fn wm_swim_cancel(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 0xA0);
     platform::call2(FUN_80056CB0, actor as u32, 0xA1);
     platform::call2(FUN_80056CB0, actor as u32, 0xAA);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 3);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 4);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 4);
 }
 
 /// Starts the second movement action (swim/dive family).
@@ -3139,7 +3139,7 @@ pub unsafe fn wm_water_begin(actor: usize) {
     platform::call2(FUN_80056C70, actor as u32, 0x88);
     platform::call2(FUN_80056C70, actor as u32, 0x4D);
     platform::call2(FUN_80056C70, actor as u32, 0xA1);
-    platform::call2(FUN_8005E3B0, (actor + 0xEA4) as u32, 3);
+    platform::call2(FUN_8005E3B0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
 }
 
 /// Cancels the water-entry action.
@@ -3176,7 +3176,7 @@ pub unsafe fn wm_water_cancel(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 0xA1);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_2a84(0);
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_43c(0);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 3);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
     if read_f32(R2_58FC_ONE) < crate::game::layouts::DBaseActor::at(actor as usize).forward_speed().abs() {
         let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
         crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(read_f32(G_SIDE_TABLE_8042B840 + side * 4));
@@ -3938,7 +3938,7 @@ pub unsafe fn wm_landing_gate_passed(actor: usize) -> u32 {
     if vcall60_0(actor, 0x128) == 0 {
         return 0;
     }
-    if platform::call1(FUN_8005E890, (actor + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E890, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     let sub = actor + 0x1418;
@@ -4366,7 +4366,7 @@ pub unsafe fn fn_8013b3d0(actor: usize) {
     if timer != 0 {
         crate::game::layouts::DaPlBase::at(actor as usize).set_unk_14ac(timer.wrapping_sub(1));
     }
-    if platform::call1(FUN_8005E780, (actor + 0xEA4) as u32) != 0 {
+    if platform::call1(FUN_8005E780, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         if platform::call2(FUN_8014EEF0, target, actor as u32) != 0 {
             crate::game::layouts::DAcPy::at(actor as usize).set_unk_2770(1);
         }
@@ -4708,7 +4708,7 @@ pub unsafe fn fn_8013b980(actor: usize) {
 /// # Confidence
 /// high - both variant branches and the unsigned range check are explicit.
 pub unsafe fn fn_8013b9c0(actor: usize) -> u32 {
-    if platform::call1(FUN_8005E690, (actor + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E690, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     if vcall60_0(actor, 0x3C8) != 0 {
@@ -4791,7 +4791,7 @@ pub unsafe fn fn_8013bb00(actor: usize) -> u32 {
     if crate::game::layouts::DaPlBase::at(actor as usize).flags_10d4() & 1 == 0 {
         return 0;
     }
-    if platform::call1(FUN_8005E6F0, (actor + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E6F0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     if crate::game::layouts::DaPlBase::at(actor as usize).flags_10d4() & 0x4000 == 0 {
@@ -5639,7 +5639,7 @@ pub unsafe fn fn_80135f50(actor: usize) {
 /// # Confidence
 /// high - the call and store are literal.
 pub unsafe fn fn_80135fc0(actor: usize) {
-    platform::call1(FUN_800D2200, (actor + 0x14FC) as u32);
+    platform::call1(FUN_800D2200, (actor + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1529(0);
 }
 
@@ -5671,7 +5671,7 @@ pub unsafe fn fn_80136000(actor: usize) -> u32 {
         return 0;
     }
     if platform::call2(FUN_80056CF0, actor as u32, 0x9C) != 0
-        && platform::call2(FUN_800D1510, (actor + 0x14FC) as u32, 0) != 0
+        && platform::call2(FUN_800D1510, (actor + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32, 0) != 0
     {
         let object = crate::game::layouts::DAcPy::at(actor as usize).unk_1508() as usize;
         if platform::read_u8(object + 0x20) != 3 {
@@ -5686,8 +5686,8 @@ pub unsafe fn fn_80136000(actor: usize) -> u32 {
         fn_80135fc0(actor);
     }
     if platform::call2(FUN_80056CF0, actor as u32, 0xA3) != 0
-        && platform::call1(FUN_8005E500, (actor + 0xEA4) as u32) != 0
-        && platform::call2(FUN_800D1510, (actor + 0x14FC) as u32, 0) != 0
+        && platform::call1(FUN_8005E500, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
+        && platform::call2(FUN_800D1510, (actor + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32, 0) != 0
     {
         let object = crate::game::layouts::DAcPy::at(actor as usize).unk_1508() as usize;
         if platform::read_u8(object + 0x20) == 3 {
@@ -5813,7 +5813,7 @@ pub unsafe fn fn_80136340(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 0x97);
     platform::call2(FUN_80056CB0, actor as u32, 0x7F);
     platform::call2(FUN_80056CB0, actor as u32, 0x36);
-    platform::call1(FUN_800D2200, (actor + 0x14FC) as u32);
+    platform::call1(FUN_800D2200, (actor + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32);
     let zero = read_f32(R2_5928_ZERO);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_2a6c(zero);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_2a70(zero);
@@ -5849,7 +5849,7 @@ pub unsafe fn fn_80136340(actor: usize) {
 /// inferred from the same kind byte used by [`fn_80136000`].
 pub unsafe fn fn_80136650(actor: usize) -> u32 {
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1dde(crate::game::layouts::DAcPy::at(actor as usize).unk_1ddc());
-    let sample = platform::call1(FUN_800D2270, (actor + 0x14FC) as u32) as u16;
+    let sample = platform::call1(FUN_800D2270, (actor + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32) as u16;
     let target = crate::game::layouts::DAcPy::at(actor as usize).unk_1508() as usize;
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1ddc(sample);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1dda(crate::game::layouts::DAcPy::at(actor as usize).unk_1dd8());
@@ -5890,7 +5890,7 @@ pub unsafe fn fn_80136650(actor: usize) -> u32 {
 /// medium - Ghidra reports an unrecovered jump table for the virtual call, but
 /// the store and the five call arguments are literal.
 pub unsafe fn fn_801366e0(a: f64, b: f64, actor: usize) {
-    let controller = platform::read_u32(actor + 0x2A64) as usize;
+    let controller = DAcPy::at(actor as usize).unk_2a64() as usize;
     platform::write_u32(controller + 0x154, 1);
     vcall_f64_f64_f64_u32(
         controller,
@@ -5993,7 +5993,7 @@ pub unsafe fn fn_801367e0(actor: usize) -> u32 {
             if scaled <= read_f32(R2_5928_ZERO) {
                 let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
                 let mut opposite = false;
-                if platform::call2(FUN_8005E7A0, (actor + 0xEA4) as u32, record.as_mut_ptr() as u32)
+                if platform::call2(FUN_8005E7A0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, record.as_mut_ptr() as u32)
                     != 0
                     && record[0] != facing as u32
                 {
@@ -6441,10 +6441,10 @@ pub unsafe fn fn_80137230(actor: usize) {
 /// high - every store and call is literal; only the `r2 - 0x7824` word role is
 /// marked unknown.
 pub unsafe fn fn_80130bc0(actor: usize) {
-    platform::write_u32(actor + 0xEC, platform::read_u32(R2_7824_WORD));
+    DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(R2_7824_WORD)));
     platform::call2(FUN_80130500, actor as u32, 1);
     platform::call3(FUN_80057E70, actor as u32, 0x13E, 0);
-    platform::write_u8(actor + 0x2060, 0x14);
+    DAcPy::at(actor as usize).set_unk_2060(0x14);
 }
 
 /// Per-frame dispatch for the `+0x1090 == 5` variant of the same object.
@@ -6476,14 +6476,14 @@ pub unsafe fn fn_80130bc0(actor: usize) {
 /// medium - the branch tree is literal, but `0x80131990` is printed without
 /// its argument and the callees are identified only by address.
 pub unsafe fn fn_80130c10(actor: usize) {
-    if platform::read_u32(actor + 0x1090) == 5 {
+    if DaPlBase::at(actor as usize).terrain_kind() == 5 {
         fn_80130da0(actor, 1);
         return;
     }
     platform::call1(FUN_80131990, actor as u32);
     let _ = vcall60_0(actor, 0x448);
-    if platform::call1(FUN_8005E6F0, (actor + 0xEA4) as u32) == 0 {
-        if platform::read_u32(actor + 0x10D4) & 1 == 0 {
+    if platform::call1(FUN_8005E6F0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
+        if DaPlBase::at(actor as usize).flags_10d4() & 1 == 0 {
             platform::call2(FUN_80130500, actor as u32, 1);
         } else if vcall60_0(actor, 0x390) == 0 {
             platform::call1(FUN_80130A70, actor as u32);
@@ -6530,21 +6530,21 @@ pub unsafe fn fn_80130c10(actor: usize) {
 /// medium - the control flow is literal; the `+0x1464` child role and the
 /// `+0x2061` byte meaning are inferred from the call shape.
 pub unsafe fn fn_80130da0(actor: usize, flag: u32) {
-    platform::write_u32(actor + 0x14A4, 2);
-    platform::write_u8(actor + 0x2060, 0);
+    DaPlBase::at(actor as usize).set_unk_14a4(2);
+    DAcPy::at(actor as usize).set_unk_2060(0);
     if platform::read_u32(actor + 0x2058) == 0 {
         // observed 0x80130DD8: `lwzu r12,0x1464(r3)` - the object is embedded at
         // `actor+0x1464` (r3 becomes the receiver, r12 its vtable word).
         let child = vcall0(actor + 0x1464, 0x2C) as usize;
         if vcall1(child, 0x14, DATA_80375E2C as u32) == 0 {
             let limit = read_f32(R2_5920_0_1);
-            if read_f32(actor + 0x10C) > limit || read_f32(actor + 0xEC) > limit {
-                platform::write_u32(actor + 0x2064, platform::read_u32(R2_58FC_ONE));
+            if DBaseActor::at(actor as usize).forward_speed() > limit || DBaseActor::at(actor as usize).speed().y() > limit {
+                DAcPy::at(actor as usize).set_unk_2064(f32::from_bits(platform::read_u32(R2_58FC_ONE)));
             } else {
-                platform::write_u32(actor + 0x2064, platform::read_u32(R2_5928_ZERO));
+                DAcPy::at(actor as usize).set_unk_2064(f32::from_bits(platform::read_u32(R2_5928_ZERO)));
             }
-            platform::write_u8(actor + 0x2061, 1);
-            let controller = platform::read_u32(actor + 0x2A64) as usize;
+            DAcPy::at(actor as usize).set_unk_2061(1);
+            let controller = DAcPy::at(actor as usize).unk_2a64() as usize;
             let third = if flag == 1 {
                 read_f32(G_80370F68)
             } else {
@@ -6562,7 +6562,7 @@ pub unsafe fn fn_80130da0(actor: usize, flag: u32) {
         }
     }
     platform::write_u32(actor + 0x2058, 0);
-    let controller = platform::read_u32(actor + 0x2A64) as usize;
+    let controller = DAcPy::at(actor as usize).unk_2a64() as usize;
     let third = if flag == 1 {
         read_f32(G_80370F68)
     } else {
@@ -6576,8 +6576,8 @@ pub unsafe fn fn_80130da0(actor: usize, flag: u32) {
         read_f32(R2_5928_ZERO) as f64,
         0x22,
     );
-    platform::write_u32(actor + 0x14A8, 0xF);
-    platform::write_u8(actor + 0x2061, 0);
+    DaPlBase::at(actor as usize).set_unk_14a8(0xF);
+    DAcPy::at(actor as usize).set_unk_2061(0);
 }
 
 /// Clears `+0x2A70`, resets the mode byte and runs the exit hook.
@@ -6663,7 +6663,7 @@ pub unsafe fn fn_801380d0(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 0x9C);
     platform::call2(FUN_80056CB0, actor as u32, 0x9D);
     platform::call2(FUN_80056CB0, actor as u32, 0xA1);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 1);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
     platform::call2(FUN_80056CB0, actor as u32, 0x3F);
 }
 
@@ -6725,7 +6725,7 @@ pub unsafe fn fn_80139180(actor: usize) -> bool {
 /// `0x8014AC10`, which passes the double in `f1` and the actor in `r3`.
 pub unsafe fn fn_801393d0(value: f64, actor: usize) {
     if platform::call2(FUN_80056CF0, actor as u32, 7) != 0 {
-        write_f32(actor + 0x2A6C, value as f32);
+        DAcPy::at(actor as usize).set_unk_2a6c(value as f32);
     }
 }
 
@@ -6755,7 +6755,7 @@ pub unsafe fn fn_801393d0(value: f64, actor: usize) {
 /// high - the sequence is literal; `0x80060830` takes no argument.
 pub unsafe fn fn_80139a10(actor: usize) {
     platform::call0(FUN_80060830);
-    platform::call2(FUN_8005E3B0, (actor + 0xEA4) as u32, 1);
+    platform::call2(FUN_8005E3B0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
     platform::call2(FUN_80056C70, actor as u32, 0x7A);
     platform::call2(FUN_80056C70, actor as u32, 0x7E);
     platform::call2(FUN_80056C70, actor as u32, 0x93);
@@ -6834,7 +6834,7 @@ pub unsafe fn fn_8013c3f0(actor: usize) {
     let mut probe = crate::platform::GuestLocal::new( [0u8; 4]);
     let probed = platform::call2(
         FUN_8005E7A0,
-        (actor + 0xEA4) as u32,
+        (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
         probe.as_mut_ptr() as u32,
     ) as u8;
     if probed != 0 {
@@ -7647,7 +7647,7 @@ pub unsafe fn fn_801266b0(object: usize) -> u32 {
     if crate::game::layouts::DaPlBase::at(object as usize).flags_10d8() & 0x40 != 0 {
         return 0;
     }
-    if platform::call1(FUN_8005E300, (object + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E300, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     if platform::call2(FUN_8004DB40, object as u32, 6) != 0 {
@@ -7691,7 +7691,7 @@ pub unsafe fn fn_80126e90(object: usize) {
     for input in [0x2B, 0x1F, 0x20, 0x21, 0xA8, 0xAA, 0x9F, 0x22, 0x8F] {
         platform::call2(FUN_80056CB0, object as u32, input);
     }
-    platform::call2(FUN_8005E460, (object + 0xEA4) as u32, 4);
+    platform::call2(FUN_8005E460, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 4);
     platform::call2(FUN_80147250, object as u32, 0);
 }
 
@@ -7931,7 +7931,7 @@ pub unsafe fn fn_80129790(object: usize) {
         platform::call2(FUN_80056CB0, object as u32, input);
     }
     for state in [3, 4, 1, 0, 5] {
-        platform::call2(FUN_8005E460, (object + 0xEA4) as u32, state);
+        platform::call2(FUN_8005E460, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, state);
     }
     let heading = vcall60_1(object, 0x444, crate::game::layouts::DActor::at(object as usize).facing() as u32) as u16;
     crate::game::layouts::DBaseActor::at(object as usize).angle().set_y((heading) as i16);
@@ -8043,7 +8043,7 @@ pub unsafe fn fn_8012c5e0(object: usize) -> u32 {
     if crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 0x0080_0000 == 0 {
         return 0;
     }
-    if platform::call2(FUN_8005E7A0, (object + 0xEA4) as u32, 0) != 0 {
+    if platform::call2(FUN_8005E7A0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0) != 0 {
         return 0;
     }
     if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 5 {
@@ -8090,7 +8090,7 @@ pub unsafe fn fn_8012d490(object: usize) -> u32 {
     if vcall60_0(object, 0x3C8) != 0 {
         return 0;
     }
-    if platform::call1(FUN_8005E830, (object + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E830, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 5
@@ -8219,7 +8219,7 @@ pub unsafe fn fn_8012e6e0(object: usize) -> u32 {
         platform::call2(FUN_8012E510, object as u32, 0);
         return 0;
     }
-    let flag = platform::call1(FUN_8005E680, (object + 0xEA4) as u32);
+    let flag = platform::call1(FUN_8005E680, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32);
     (flag == 0) as u32
 }
 
@@ -8428,8 +8428,8 @@ pub unsafe fn fn_8012fa00(object: usize) -> u32 {
 /// # Confidence
 /// high - both receivers, slots and arguments are literal.
 pub unsafe fn fn_8012fef0(object: usize) {
-    vcall1(object + 0x2074, 0x10, (object + 0x2074) as u32);
-    vcall1(object + 0x219C, 0x10, (object + 0x219C) as u32);
+    vcall1(object + crate::game::layouts::DAcPy::OFFSET_UNK_2074, 0x10, (object + crate::game::layouts::DAcPy::OFFSET_UNK_2074) as u32);
+    vcall1(object + crate::game::layouts::DAcPy::OFFSET_UNK_219C, 0x10, (object + crate::game::layouts::DAcPy::OFFSET_UNK_219C) as u32);
 }
 /// Resets the sea-land actor to action state `0` and re-arms the controller.
 ///
@@ -8821,14 +8821,11 @@ pub unsafe fn fn_80133a60(actor: usize) {
 /// medium - the bias pair and the `4096.0` divisor were read from `main.elf`;
 /// the field names are inferred from the height arithmetic.
 pub unsafe fn fn_80133ae0(value: f64, actor: usize) {
-    platform::write_u32(
-        actor + 0x10D8,
-        platform::read_u32(actor + 0x10D8) | 4,
-    );
-    let timer = unsigned_to_double(platform::read_u32(actor + 0x10A0))
+    DaPlBase::at(actor as usize).set_flags_10d8(DaPlBase::at(actor as usize).flags_10d8() | 4);
+    let timer = unsigned_to_double(DaPlBase::at(actor as usize).unk_10a0())
         - read_f64(R2_58E0_BIAS);
     let fraction = (timer / read_f32(R2_58E8_4096) as f64) as f32;
-    write_f32(actor + 0xB0, (value - fraction as f64) as f32);
+    DBaseActor::at(actor as usize).pos().set_y((value - fraction as f64) as f32);
     vcall60_2(actor, 0x294, DATA_80376030 as u32, 0);
 }
 
@@ -8911,7 +8908,7 @@ pub unsafe fn fn_80133f50(actor: usize) {
     let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let sign = read_f32(WM_FACING_SCALE_TABLE + facing * 4);
     let controller = crate::game::layouts::DAcPy::at(actor as usize).unk_2a64() as usize;
-    if platform::call1(FUN_8005E610, (actor + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E610, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(read_f32(R2_57BC_0_875) * sign);
         vcall_f64(controller, 0x8C, read_f32(R2_58FC_ONE) as f64);
     } else {
@@ -8919,8 +8916,8 @@ pub unsafe fn fn_80133f50(actor: usize) {
         vcall_f64(controller, 0x8C, read_f32(R2_58A4_1_5) as f64);
     }
     if platform::call1(FUN_80169020, (controller + 0x28) as u32) != 0 {
-        let busy = platform::call1(FUN_8005E520, (actor + 0xEA4) as u32) != 0
-            || platform::call1(FUN_8005E510, (actor + 0xEA4) as u32) != 0;
+        let busy = platform::call1(FUN_8005E520, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
+            || platform::call1(FUN_8005E510, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0;
         if busy {
             // unknown: the tail arguments of 0x80133EC0 are lost to an
             // unrecovered jump table; the state argument is not visible.
@@ -8958,7 +8955,7 @@ pub unsafe fn fn_80133f50(actor: usize) {
 /// high - both branches and all four calls are literal.
 pub unsafe fn fn_80134050(actor: usize) {
     if crate::game::layouts::DaPlBase::at(actor as usize).flags_10d8() & 4 == 0
-        || platform::call1(FUN_8005E500, (actor + 0xEA4) as u32) != 0
+        || platform::call1(FUN_8005E500, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
     {
         vcall60_2(actor, 0x294, G_80375CAC as u32, 0);
         vcall60_2(actor, 0x434, 0x1D, 0);
@@ -9007,7 +9004,7 @@ pub unsafe fn fn_801341b0(actor: usize) -> u32 {
     if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() > read_f32(R2_5904_THREE) {
         return 0;
     }
-    if platform::call1(FUN_8005E4F0, (actor + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E4F0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     if crate::game::layouts::DaPlBase::at(actor as usize).flags_10d8() & 0x800 == 0 {
@@ -9296,7 +9293,7 @@ pub unsafe fn fn_80134990(actor: usize) {
         if crate::game::layouts::DaPlBase::at(actor as usize).flags_10d4() & 0x180000 == 0 {
             if !fn_801348f0(actor) {
                 if crate::game::layouts::DaPlBase::at(actor as usize).unk_14a4() != 0
-                    && platform::call1(FUN_8005E6F0, (actor + 0xEA4) as u32) != 0
+                    && platform::call1(FUN_8005E6F0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
                 {
                     fn_80134850(actor);
                     return;
@@ -9453,7 +9450,7 @@ pub unsafe fn fn_801376d0(actor: usize) {
         0x52,
     );
     platform::call2(FUN_80056C70, actor as u32, 8);
-    platform::call2(FUN_8005E3B0, (actor + 0xEA4) as u32, 0);
+    platform::call2(FUN_8005E3B0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0);
     vcall60_2(actor, 0x434, 0x33, 0);
     vcall60_1(actor, 0x43C, 6);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_2518(8);
@@ -9484,7 +9481,7 @@ pub unsafe fn fn_801376d0(actor: usize) {
 /// # Confidence
 /// high - the call order and arguments are literal.
 pub unsafe fn fn_801377a0(actor: usize) {
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 0);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0);
     let facing = crate::game::layouts::DActor::at(actor as usize).facing() as u32;
     let heading = vcall60_1(actor, 0x444, facing);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((heading as u16) as i16);
@@ -9555,7 +9552,7 @@ pub unsafe fn fn_80137800(actor: usize) {
 /// high - two literal calls.
 pub unsafe fn fn_801379b0(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 6);
-    platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, 0);
+    platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0);
 }
 
 /// Posts the countdown event when the `+0x14A8` timer has run out.
@@ -9765,7 +9762,7 @@ pub unsafe fn fn_80140af0(object: usize, mode: i32) -> u32 {
     }
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 3]);
     if mode == 1 {
-        if platform::call1(FUN_8005E500, (object + 0xEA4) as u32) != 0
+        if platform::call1(FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
             && platform::call3(
                 W90_FUN_800714D0,
                 (object + 0x1EC) as u32,
@@ -9777,7 +9774,7 @@ pub unsafe fn fn_80140af0(object: usize, mode: i32) -> u32 {
             return 1;
         }
     } else if mode == 0
-        && platform::call1(FUN_8005E4F0, (partner + 0xEA4) as u32) != 0
+        && platform::call1(FUN_8005E4F0, (partner + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
         && platform::call3(
             W90_FUN_800717A0,
             (object + 0x1EC) as u32,
@@ -10197,8 +10194,8 @@ pub unsafe fn fn_801416f0(second: usize, first: usize) -> u32 {
             if platform::read_u16(partner + 0x2A84) != 0 {
                 break 'done 0;
             }
-            if platform::read_u8(object + 0x38C) as i8 == 1 {
-                if platform::read_u16(object + 0x2A84) != 0 {
+            if DActor::at(object as usize).kind() as i8 == 1 {
+                if DAcPy::at(object as usize).unk_2a84() != 0 {
                     break 'done 0;
                 }
                 if platform::call2(W90_FUN_80047580, partner as u32, object as u32) != 0 {
@@ -10207,7 +10204,7 @@ pub unsafe fn fn_801416f0(second: usize, first: usize) -> u32 {
             }
         }
         if platform::read_u8(first + 0x2D) == 0x0B {
-            if platform::read_u8(object + 0x38C) as i8 == 1 {
+            if DActor::at(object as usize).kind() as i8 == 1 {
                 if platform::call2(W90_FUN_8013A150, object as u32, partner as u32) == 0 {
                     platform::call2(W90_FUN_8013A150, partner as u32, object as u32);
                 }
@@ -10220,7 +10217,7 @@ pub unsafe fn fn_801416f0(second: usize, first: usize) -> u32 {
         }
         let move_id = platform::read_u8(first + 0x2D) as u32;
         if move_id.wrapping_sub(0x13) < 3 {
-            let object_vtable = platform::read_u32(object + 0x60) as usize;
+            let object_vtable = platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
             let get_object_char = crate::platform::guest_fn!(platform::read_u32(object_vtable + 0x6C) as usize, fn(usize) -> usize);
             let object_char = platform::read_u8(get_object_char(object)) as i8;
             let partner_vtable = platform::read_u32(partner + 0x60) as usize;
@@ -10238,7 +10235,7 @@ pub unsafe fn fn_801416f0(second: usize, first: usize) -> u32 {
                         break 'done 0;
                     }
                 } else {
-                    let side = platform::read_u8(object + 0x348) as usize;
+                    let side = DActor::at(object as usize).facing() as usize;
                     platform::write_u32(
                         partner + 0x10C,
                         platform::read_u32(G_SIDE_TABLE_8042B840 + side * 4),
@@ -10253,7 +10250,7 @@ pub unsafe fn fn_801416f0(second: usize, first: usize) -> u32 {
             break 'done 1;
         }
         if move_id.wrapping_sub(1) < 2 {
-            let object_vtable = platform::read_u32(object + 0x60) as usize;
+            let object_vtable = platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
             let get_object_char = crate::platform::guest_fn!(platform::read_u32(object_vtable + 0x6C) as usize, fn(usize) -> usize);
             let object_char = platform::read_u8(get_object_char(object)) as i8;
             let partner_vtable = platform::read_u32(partner + 0x60) as usize;
@@ -10334,7 +10331,7 @@ pub unsafe fn fn_80141bf0(second: usize, first: usize) -> u32 {
         let partner_vtable = platform::read_u32(partner + 0x60) as usize;
         let partner_slot = crate::platform::guest_fn!(platform::read_u32(partner_vtable + 0xE8) as usize, fn(usize, u32) -> u32);
         let partner_side = partner_slot(partner, (-1i32) as u32);
-        let object_vtable = platform::read_u32(object + 0x60) as usize;
+        let object_vtable = platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
         let object_slot = crate::platform::guest_fn!(platform::read_u32(object_vtable + 0xE8) as usize, fn(usize, u32) -> u32);
         let object_side = object_slot(object, (-1i32) as u32);
         let height = read_f32(
@@ -11016,10 +11013,10 @@ pub unsafe fn fn_801278e0(object: usize) -> u32 {
         return 1;
     }
     if (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 0x60) != 0 {
-        platform::call2(FUN_8005E460, (object + 0xEA4) as u32, 1);
+        platform::call2(FUN_8005E460, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
     }
     if crate::game::layouts::DBaseActor::at(object as usize).speed().y() <= read_f32(R2_5928_ZERO) {
-        platform::call2(FUN_8005E460, (object + 0xEA4) as u32, 3);
+        platform::call2(FUN_8005E460, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
     }
     // observed: a member-function-pointer call: `r12` = the `+0x14A4` row of
     // the table, `r3` = this, `r4` = the table; resolved like `0x802DCBFC`.
@@ -11157,7 +11154,7 @@ pub unsafe fn fn_801285d0(object: usize) -> u32 {
     let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
     if platform::call2(
         FUN_8005E7A0,
-        (object + 0xEA4) as u32,
+        (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
         record.as_mut_ptr() as u32,
     ) != 0
         && (crate::game::layouts::DaPlBase::at(object as usize).flags_10d8() & 0x40) == 0
@@ -11169,7 +11166,7 @@ pub unsafe fn fn_801285d0(object: usize) -> u32 {
             vcall60_2(object, 0x294, W91_DATA_803761F0 as u32, 0);
             return 1;
         }
-        if platform::call1(FUN_8005E6F0, (object + 0xEA4) as u32) != 0 {
+        if platform::call1(FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
             vcall60_2(object, 0x294, W91_DATA_803761B0 as u32, 0);
             return 1;
         }
@@ -11251,7 +11248,7 @@ pub unsafe fn fn_801378b0(this: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32,
-        (this + 0x6F8) as u32,
+        (this + crate::game::layouts::DaPlBase::OFFSET_UNK_6F8) as u32,
         cue,
         0,
         frame.as_ptr() as u32,
@@ -11291,7 +11288,7 @@ pub unsafe fn fn_80137950(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
     platform::call2(FUN_80056C70, this as u32, 6);
-    platform::call2(FUN_8005E3B0, (this + 0xEA4) as u32, 0);
+    platform::call2(FUN_8005E3B0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0);
 }
 
 /// Emits the per-player frame with the colour selected by the model byte.
@@ -11334,7 +11331,7 @@ pub unsafe fn fn_80137b60(this: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32,
-        (this + 0x6F8) as u32,
+        (this + crate::game::layouts::DaPlBase::OFFSET_UNK_6F8) as u32,
         platform::read_u32(W93_SDA_62F8_TABLE + slot * 4),
         0,
         frame.as_ptr() as u32,
@@ -11448,7 +11445,7 @@ pub unsafe fn fn_80138140(this: usize) {
     if (crate::game::layouts::DaPlBase::at(this as usize).unk_14a4() as i32) == 5
         && platform::call2(
             FUN_8005E7A0,
-            (this + 0xEA4) as u32,
+            (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
             record.as_mut_ptr() as u32,
         ) != 0
         && crate::game::layouts::DBaseActor::at(this as usize).forward_speed()
@@ -11546,7 +11543,7 @@ pub unsafe fn fn_80138140(this: usize) {
                     if platform::call1(W93_FUN_80057AD0, this as u32) != 0 {
                         return;
                     }
-                    if platform::call2(FUN_8005E7A0, (this + 0xEA4) as u32, 0) != 0 {
+                    if platform::call2(FUN_8005E7A0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0) != 0 {
                         let _ = vcall60_2(this, 0x294, G_80375C2C as u32, 1);
                         return;
                     }
@@ -11720,7 +11717,7 @@ pub unsafe fn fn_80138790(this: usize) {
     let _ = vcall60_f64(this, 0x428, read_f32(W93_R2_5734_8000) as f64);
     platform::call2(
         W93_FUN_800D70C0,
-        (this + 0x2CE8) as u32,
+        (this + crate::game::layouts::DAcPy::OFFSET_UNK_2CE8) as u32,
         (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32,
     );
 }
@@ -11860,7 +11857,7 @@ pub unsafe fn fn_80138a90(this: usize) {
             platform::call2(FUN_80056CB0, this as u32, 0x54);
         }
     } else if state == 4 {
-        platform::call1(W93_FUN_800D70E0, (this + 0x2CE8) as u32);
+        platform::call1(W93_FUN_800D70E0, (this + crate::game::layouts::DAcPy::OFFSET_UNK_2CE8) as u32);
         let bit = 1u32 << (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as u32;
         platform::write_u32(
             W93_SDA_59B0_WORD,
@@ -12010,7 +12007,7 @@ pub unsafe fn fn_80138e60(this: usize) -> u32 {
 /// medium - every guard and call is literal; the four global roles are
 /// inferred.
 pub unsafe fn fn_80138f40(this: usize) -> u32 {
-    if platform::call1(W93_FUN_8005E4C0, (this + 0xEA4) as u32) == 0 {
+    if platform::call1(W93_FUN_8005E4C0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     let global = platform::read_u32(W93_SDA_56C0_OBJECT) as usize;
@@ -12308,7 +12305,7 @@ pub unsafe fn fn_801397d0(this: usize, other: usize) -> u32 {
     if platform::call1(W93_FUN_8014E9D0, other as u32) == 0 {
         return 0;
     }
-    if platform::call1(FUN_8005E780, (this + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E780, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     if platform::call1(FUN_8004DD00, this as u32) != 0 {
@@ -12344,7 +12341,7 @@ pub unsafe fn fn_801397d0(this: usize, other: usize) -> u32 {
         crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(f32::from_bits(speed));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(base - offset);
         let _ = vcall60_2(this, 0x294, DATA_80375F30 as u32, 0);
-        platform::call2(FUN_8005E3B0, (this + 0xEA4) as u32, 3);
+        platform::call2(FUN_8005E3B0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
     }
     platform::call1(FUN_80055D00, this as u32);
     1
@@ -12442,7 +12439,7 @@ pub unsafe fn fn_80139a90(this: usize) {
         crate::game::layouts::DaPlBase::at(this as usize).set_unk_1080(platform::read_u8(partner + 0x1080));
     }
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_1008(0);
-    platform::call2(FUN_8005E460, (this + 0xEA4) as u32, 1);
+    platform::call2(FUN_8005E460, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
     for id in [0x4Bu32, 0x7A, 0x7E, 0x93, 0x81] {
         platform::call2(FUN_80056CB0, this as u32, id);
     }
@@ -12729,12 +12726,12 @@ pub unsafe fn fn_80146fa0(param_1: usize) -> u32 {
 /// medium - every guard and call is literal; the two `0x8014xxxx` callees are
 /// only identified by address.
 pub unsafe fn fn_80147040(param_1: usize) -> u32 {
-    platform::call2(FUN_8005E460, (param_1 + 0xEA4) as u32, 2);
+    platform::call2(FUN_8005E460, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 2);
     if crate::game::layouts::DaPlBase::at(param_1 as usize).terrain_kind() == 4 {
-        platform::call2(FUN_8005E3B0, (param_1 + 0xEA4) as u32, 2);
+        platform::call2(FUN_8005E3B0, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 2);
     }
     if crate::game::layouts::DAcPy::at(param_1 as usize).unk_27c8() == 0
-        && platform::call1(FUN_8005E780, (param_1 + 0xEA4) as u32) != 0
+        && platform::call1(FUN_8005E780, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
         && (crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 0x4000) == 0
         && platform::call2(FUN_80056CF0, param_1 as u32, 0x9F) != 0
     {
@@ -12857,9 +12854,9 @@ pub unsafe fn fn_801474b0(param_1: usize) {
 /// taken from the export, which prints no arguments.
 pub unsafe fn fn_801474f0(param_1: usize) {
     if crate::game::layouts::DAcPy::at(param_1 as usize).unk_27fc() != 0 {
-        let _ = vcall0(param_1 + 0x2804, 0x10);
+        let _ = vcall0(param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_2804, 0x10);
         if crate::game::layouts::DAcPy::at(param_1 as usize).unk_2800() == 0 {
-            let _ = vcall1(param_1 + 0x292C, 0x10, (param_1 + 0x292C) as u32);
+            let _ = vcall1(param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_292C, 0x10, (param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_292C) as u32);
         }
     }
     crate::game::layouts::DAcPy::at(param_1 as usize).set_unk_27fc(0);
@@ -12909,7 +12906,7 @@ pub unsafe fn fn_80147560(param_1: usize) {
     }
     let mut colour_record = crate::platform::GuestLocal::new( [colour; 3]);
     vcall6(
-        param_1 + 0x2804,
+        param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_2804,
         0xA0,
         W95_NAME_80325400 as u32,
         0,
@@ -12923,7 +12920,7 @@ pub unsafe fn fn_80147560(param_1: usize) {
             alpha = 0xFF;
         }
         vcall6(
-            param_1 + 0x2804,
+            param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_2804,
             0x58,
             0xFF,
             0xFF,
@@ -12931,9 +12928,9 @@ pub unsafe fn fn_80147560(param_1: usize) {
             alpha & 0xFF,
             3,
         );
-        platform::call1(W95_FUN_8016CFD0, (param_1 + 0x2804) as u32);
+        platform::call1(W95_FUN_8016CFD0, (param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_2804) as u32);
         vcall6(
-            param_1 + 0x292C,
+            param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_292C,
             0xA0,
             W95_NAME_80325410 as u32,
             0,
@@ -13114,7 +13111,7 @@ pub unsafe fn fn_80147a80(param_1: usize) -> u32 {
         return 0;
     }
     let player = platform::read_u32(SDA_54B8_OBJECT) as usize;
-    let value = (platform::read_u8(player + 0x120D) as u32).wrapping_sub(0x27);
+    let value = (DaPlBase::at(player as usize).unk_120d() as u32).wrapping_sub(0x27);
     let shift = (value ^ 2).leading_zeros();
     (value.wrapping_shl(shift)) >> 31
 }
@@ -13200,7 +13197,7 @@ pub unsafe fn fn_80126970(object: usize) {
     platform::call2(FUN_80056C70, object as u32, 0xA8);
     platform::call2(FUN_80056C70, object as u32, 0x8F);
     platform::call2(FUN_80056C70, object as u32, 0x2B);
-    platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 4);
+    platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 4);
     let zero = platform::read_u32(R2_5928_ZERO);
     crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed_target(f32::from_bits(zero));
@@ -13404,7 +13401,7 @@ pub unsafe fn fn_80128ea0(object: usize, first: f32, second: f32) -> u32 {
     }
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(second);
     crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(first);
-    platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 0);
+    platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0);
     crate::game::layouts::DAcPy::at(object as usize).set_unk_2a86(0x1E);
     crate::game::layouts::DAcPy::at(object as usize).set_unk_251c(0x1E);
     crate::game::layouts::DAcPy::at(object as usize).set_unk_2520(0x2000);
@@ -13448,7 +13445,7 @@ pub unsafe fn fn_801291f0(object: usize) {
         return;
     }
     crate::game::layouts::DAcPy::at(object as usize).set_unk_2760(0);
-    let _ = vcall0(object + 0x2538, 0x18);
+    let _ = vcall0(object + crate::game::layouts::DAcPy::OFFSET_UNK_2538, 0x18);
 }
 
 /// Starts the thrown/held action and seeds the `+0x251C` pose timer.
@@ -13500,7 +13497,7 @@ pub unsafe fn fn_80129330(object: usize) {
         platform::call3(FUN_80057E70, object as u32, 0x10F, 1);
     }
     if platform::call2(FUN_80056CF0, object as u32, 0x2C) == 0 {
-        platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 3);
+        platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
         let base = read_f32(R2_7838_3_628);
         let mut height = crate::game::layouts::DBaseActor::at(object as usize).speed().y();
         if variant == 0 {
@@ -13611,8 +13608,8 @@ pub unsafe fn fn_80129500(object: usize) {
             vcall60_2(object, 0x294, W96_DATA_80375CEC as u32, 0);
         }
     } else {
-        platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 5);
-        if platform::call1(FUN_8005E780, (object + 0xEA4) as u32) != 0
+        platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 5);
+        if platform::call1(FUN_8005E780, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
             && crate::game::layouts::DAcPy::at(object as usize).unk_251c() < 10
         {
             crate::game::layouts::DAcPy::at(object as usize).set_unk_251c(0x1E);
@@ -13630,10 +13627,10 @@ pub unsafe fn fn_80129500(object: usize) {
             (object + 0xAC) as u32,
         );
         if platform::call1(W96_FUN_80057AD0, object as u32) == 0 {
-            let mode = platform::call2(FUN_8005E7A0, (object + 0xEA4) as u32, 0);
+            let mode = platform::call2(FUN_8005E7A0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0);
             if mode == 0
-                || (platform::call1(W96_FUN_8005E560, (object + 0xEA4) as u32) == 0
-                    && platform::call1(W96_FUN_8005E550, (object + 0xEA4) as u32) == 0)
+                || (platform::call1(W96_FUN_8005E560, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0
+                    && platform::call1(W96_FUN_8005E550, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0)
             {
                 if crate::game::layouts::DAcPy::at(object as usize).unk_251c() == 0 {
                     let stream = crate::game::layouts::DAcPy::at(object as usize).unk_2a64() as usize;
@@ -13695,7 +13692,7 @@ pub unsafe fn fn_8012a800(object: usize) {
         crate::game::layouts::DaPlBase::at(object as usize).set_unk_14a8(10);
     }
     crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(f32::from_bits(platform::read_u32(R2_591C_HALF)));
-    platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 3);
+    platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
     if vcall60_0(object, 0xE0) != 0 {
         platform::call3(FUN_80057E70, object as u32, 0x43C, 0);
     }
@@ -13839,7 +13836,7 @@ pub unsafe fn fn_8012cf30(object: usize) {
     platform::call7(
         FUN_8008FBA0,
         (crate::game::layouts::DActor::at(object as usize).owner_player() as u8) as i8 as i32 as u32,
-        (object + 0x6F8) as u32,
+        (object + crate::game::layouts::DaPlBase::OFFSET_UNK_6F8) as u32,
         group,
         0,
         (object + 0xAC) as u32,
@@ -14248,7 +14245,7 @@ pub unsafe fn fn_8012ee20(object: usize) {
             }
         } else {
             if (bits & 1) != 0
-                && platform::call1(FUN_8005E6F0, (object + 0xEA4) as u32) != 0
+                && platform::call1(FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
             {
                 wm_set_sound_by_mode(object, 1);
                 platform::call1(FUN_801275B0, object as u32);
@@ -14316,7 +14313,7 @@ pub unsafe fn fn_8012ee20(object: usize) {
 pub unsafe fn fn_8012f0f0(object: usize) {
     let bits = crate::game::layouts::DaPlBase::at(object as usize).flags_10d4();
     if (bits & 1) == 0
-        && platform::call1(FUN_8005E740, (object + 0xEA4) as u32) != 0
+        && platform::call1(FUN_8005E740, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
     {
         crate::game::layouts::DBaseActor::at(object as usize).set_gravity(f32::from_bits(platform::read_u32(G_802F5728)));
         crate::game::layouts::DBaseActor::at(object as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(G_802F5720)));
@@ -14473,7 +14470,7 @@ pub unsafe fn fn_8012f4c0(object: usize) {
             let mut slot = crate::platform::GuestLocal::new( [0u32; 2]);
             if platform::call2(
                 FUN_8005E7A0,
-                (object + 0xEA4) as u32,
+                (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
                 slot.as_mut_ptr() as u32,
             ) == 0
             {
@@ -14599,8 +14596,8 @@ pub unsafe fn fn_80130ce0(this: usize) -> i32 {
     if magnitude < floor {
         magnitude = floor;
     }
-    platform::call1(W98_FUN_8005E4F0, (this + 0xEA4) as u32);
-    platform::call1(W98_FUN_8005E500, (this + 0xEA4) as u32);
+    platform::call1(W98_FUN_8005E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32);
+    platform::call1(W98_FUN_8005E500, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32);
     let angle = w98_call_f64_f64_i16(
         W98_FUN_801611C0,
         magnitude as f64,
@@ -14639,7 +14636,7 @@ pub unsafe fn fn_80130ce0(this: usize) -> i32 {
 /// high - the guard, the store, the five-argument virtual call and both helper
 /// ids are literal.
 pub unsafe fn fn_801313d0(this: usize) -> bool {
-    let active = platform::call1(W98_FUN_8005E6F0, (this + 0xEA4) as u32) != 0;
+    let active = platform::call1(W98_FUN_8005E6F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0;
     if active {
         crate::game::layouts::DAcPy::at(this as usize).set_unk_2061(2);
         let ride = crate::game::layouts::DAcPy::at(this as usize).unk_2a64() as usize;
@@ -14738,7 +14735,7 @@ pub unsafe fn fn_80132440(this: usize) -> u32 {
         return 0;
     }
     if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= read_f32(W98_R2_5928_ZERO)
-        && platform::call1(W98_FUN_8005E4F0, (this + 0xEA4) as u32) != 0
+        && platform::call1(W98_FUN_8005E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
         && crate::game::layouts::DaPlBase::at(this as usize).flags_10d8() & 0x4000 != 0
     {
         let argument = if crate::game::layouts::DActor::at(this as usize).bc().unk_cc() == 1 { 2 } else { 0 };
@@ -14772,8 +14769,8 @@ pub unsafe fn fn_80132440(this: usize) -> u32 {
 /// # Confidence
 /// high - both table bases, the index scale and the selector test are literal.
 pub unsafe fn fn_80132530(this: usize) -> f64 {
-    let selector = platform::read_u32(this + 0x14D4);
-    let index = platform::read_u32(this + 0x1090) as usize;
+    let selector = DaPlBase::at(this as usize).unk_14d4();
+    let index = DaPlBase::at(this as usize).terrain_kind() as usize;
     let table = if selector == 0 || selector == 1 {
         W98_TABLE_802F4E64
     } else {
@@ -14812,7 +14809,7 @@ pub unsafe fn fn_80132530(this: usize) -> f64 {
 /// the export prints the integer-to-double temporaries as dead stack slots; the
 /// body keeps only the values that reach the calls.
 pub unsafe fn fn_801326b0(this: usize) -> u32 {
-    if platform::call1(W98_FUN_8005E4F0, (this + 0xEA4) as u32) == 0 {
+    if platform::call1(W98_FUN_8005E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     // observed: the query record is the four words at `+0x14EC..+0x14F8`, with
@@ -14979,7 +14976,7 @@ pub unsafe fn fn_80132c70(this: usize) -> u32 {
         if crate::game::layouts::DaPlBase::at(this as usize).flags_10d4() & 1 == 0 {
             return 0;
         }
-        if platform::call1(W98_FUN_8005E4F0, (this + 0xEA4) as u32) != 0 {
+        if platform::call1(W98_FUN_8005E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
             return 0;
         }
     }
@@ -15113,7 +15110,7 @@ pub unsafe fn fn_80132df0(this: usize) {
         w98_apply_ride_vector(ride, W98_VEC58_80371084, 0x3A);
         crate::game::layouts::DAcPy::at(this as usize).set_unk_1c9c(3);
     } else {
-        let magnitude = if platform::call1(W98_FUN_8005E610, (this + 0xEA4) as u32) == 0 {
+        let magnitude = if platform::call1(W98_FUN_8005E610, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             read_f32(W98_R2_58A4_1_5)
         } else {
             read_f32(W98_R2_57B8_1_875)
@@ -15209,7 +15206,7 @@ pub unsafe fn fn_80133ec0(this: usize) {
 /// high - the two guards, the vector id and the state store are literal; the
 /// export reaches `0x8005E500` through its `thunk_` alias.
 pub unsafe fn fn_80139de0(this: usize) -> u32 {
-    if platform::call1(W98_FUN_8005E500, (this + 0xEA4) as u32) == 0 {
+    if platform::call1(W98_FUN_8005E500, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     if vcall60_0(this, 0x3C8) != 0 {
@@ -15516,7 +15513,7 @@ pub unsafe fn fn_8013a540(this: usize) {
         6,
     );
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_1008(0);
-    platform::call2(W98_FUN_8005E460, (this + 0xEA4) as u32, 1);
+    platform::call2(W98_FUN_8005E460, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
     platform::call1(W98_FUN_80055D00, this as u32);
 }
 
@@ -15887,9 +15884,9 @@ pub unsafe fn fn_8013ee00(this: usize) {
             crate::game::layouts::DaPlBase::at(this as usize).set_unk_145c(0x5F);
             crate::game::layouts::DaPlBase::at(this as usize).set_unk_1458(phase + 1);
             let player = platform::read_u32(SDA_54B8_OBJECT) as usize;
-            let mode = platform::read_u8(player + 0x120C) as i8;
+            let mode = DaPlBase::at(player as usize).unk_120c() as i8;
             if (mode == 3 || mode == 5 || mode == 7)
-                && platform::read_u8(player + 0x120D) == 0x25
+                && DaPlBase::at(player as usize).unk_120d() == 0x25
             {
                 vcall60_2(this, 0x434, 0x18, 0);
             }
@@ -15996,7 +15993,7 @@ pub unsafe fn fn_8013f1c0(this: usize, param_2: usize) -> u32 {
         contact_x as f64,
         (read_f32(W98_R2_58FC_ONE) + snapped) as f64,
         platform::read_u32(W93_SDA_56C0_OBJECT),
-        platform::read_u8(player + 0x120E) as u32,
+        DaPlBase::at(player as usize).unk_120e() as u32,
         ((entry.as_mut_ptr() as *mut u32)) as u32,
     ) == 0
     {
@@ -16006,7 +16003,7 @@ pub unsafe fn fn_8013f1c0(this: usize, param_2: usize) -> u32 {
     if platform::call3(
         W98_FUN_800CFDE0,
         platform::read_u32(W93_SDA_56C0_OBJECT),
-        platform::read_u8(player + 0x120E) as u32,
+        DaPlBase::at(player as usize).unk_120e() as u32,
         *entry & 0xFF,
     ) != 0
     {
@@ -16019,7 +16016,7 @@ pub unsafe fn fn_8013f1c0(this: usize, param_2: usize) -> u32 {
     platform::call4(
         W98_FUN_800CFCA0,
         platform::read_u32(W93_SDA_56C0_OBJECT),
-        platform::read_u8(player + 0x120E) as u32,
+        DaPlBase::at(player as usize).unk_120e() as u32,
         *entry & 0xFF,
         5,
     );
@@ -16363,61 +16360,55 @@ pub unsafe fn fn_80144110(object: usize, arg2: u32, arg3: u32) -> u32 {
 pub unsafe fn fn_801442b0(this: usize) {
     let object = this;
     platform::call0(FUN_800460D0);
-    platform::write_u32(object + 0x60, W101_VTABLE_80325420 as u32);
-    platform::write_u32(object + 0x14FC, W101_VTABLE_80325878 as u32);
-    platform::write_u32(object + 0x1508, 0);
+    platform::write_u32(object + crate::game::layouts::DAcPy::OFFSET_VPTR, W101_VTABLE_80325420 as u32);
+    DAcPy::at(object as usize).set_unk_14fc(W101_VTABLE_80325878 as u32);
+    DAcPy::at(object as usize).set_unk_1508(0);
     w101_init_record(object + 0x1570, VTABLE_80329958);
     w101_init_record(object + 0x1698, VTABLE_80329958);
     w101_init_record(object + 0x17D4, VTABLE_80329958);
-    w101_init_record_plain(object + 0x18FC, W94_DATA_80308A80);
+    w101_init_record_plain(object + crate::game::layouts::DAcPy::OFFSET_UNK_18FC, W94_DATA_80308A80);
     w101_init_record(object + 0x1A28, VTABLE_80329958);
-    w101_init_record(object + 0x1B50, VTABLE_80329958);
+    w101_init_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_1B50, VTABLE_80329958);
     w101_init_record(object + 0x1CA0, VTABLE_80329958);
-    w101_init_record(object + 0x1DF8, VTABLE_80329958);
+    w101_init_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8, VTABLE_80329958);
     w101_init_record(object + 0x1F20, VTABLE_80329958);
-    w101_init_record(object + 0x2074, VTABLE_80329958);
-    w101_init_record(object + 0x219C, VTABLE_80329958);
+    w101_init_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_2074, VTABLE_80329958);
+    w101_init_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_219C, VTABLE_80329958);
     w101_init_record(object + 0x22C4, VTABLE_80329958);
     w101_init_record(object + 0x23EC, VTABLE_80329958);
-    w101_init_record_plain(object + 0x2538, W94_DATA_80308A80);
-    w101_init_record_plain(object + 0x264C, W94_DATA_80308A80);
-    w101_init_record(object + 0x2804, W101_VTABLE_80310ED8);
-    w101_init_record(object + 0x292C, W101_VTABLE_80310ED8);
+    w101_init_record_plain(object + crate::game::layouts::DAcPy::OFFSET_UNK_2538, W94_DATA_80308A80);
+    w101_init_record_plain(object + crate::game::layouts::DAcPy::OFFSET_UNK_264C, W94_DATA_80308A80);
+    w101_init_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_2804, W101_VTABLE_80310ED8);
+    w101_init_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_292C, W101_VTABLE_80310ED8);
     let variant = platform::read_u32(object + 4) & 0xF;
     let handle = platform::call1(W101_FUN_8005FBE0, variant);
-    platform::call2(W101_FUN_800D6CC0, (object + 0x2A60) as u32, handle);
+    platform::call2(W101_FUN_800D6CC0, (object + crate::game::layouts::DAcPy::OFFSET_UNK_2A60) as u32, handle);
     w101_init_record_plain(object + 0x2A94, W94_DATA_80308A80);
     platform::call1(W101_FUN_800D81E0, (object + 0x2BA8) as u32);
-    platform::call1(W101_FUN_800D70A0, (object + 0x2CE8) as u32);
+    platform::call1(W101_FUN_800D70A0, (object + crate::game::layouts::DAcPy::OFFSET_UNK_2CE8) as u32);
     platform::call2(W101_FUN_800646E0, object as u32, 1);
-    platform::write_u8(object + 0x38E, 2);
-    platform::write_u32(object + 0xDE8, (object + 0x2A60) as u32);
+    DActor::at(object as usize).set_exec_stop_mask(2);
+    DaPlBase::at(object as usize).set_terrain_query_ptr((object + crate::game::layouts::DAcPy::OFFSET_UNK_2A60) as u32);
     platform::write_u32(
-        platform::read_u32(object + 0x2A64) as usize + 0x20,
+        DAcPy::at(object as usize).unk_2a64() as usize + 0x20,
         object as u32,
     );
-    platform::write_u8(object + 0x38D, variant as u8);
+    DActor::at(object as usize).set_owner_player((variant as u8) as i8);
     // observed: `0x80354E50..0x80354E8F` are word tables (`lwzx`/`stwx` with
     // `index << 2`).
     let slot = platform::read_u32(W101_TBL_80354E60 + variant as usize * 4) as usize;
-    platform::write_u32(
-        object + 0x14D4,
-        platform::read_u32(W101_TBL_80354E60 + variant as usize * 4),
-    );
-    platform::write_u32(
-        object + 0x1090,
-        platform::read_u32(W101_TBL_80354E70 + slot * 4),
-    );
-    platform::write_u32(object + 0x14D8, 0);
+    DaPlBase::at(object as usize).set_unk_14d4(platform::read_u32(W101_TBL_80354E60 + variant as usize * 4));
+    DaPlBase::at(object as usize).set_terrain_kind(platform::read_u32(W101_TBL_80354E70 + slot * 4));
+    DAcPy::at(object as usize).set_unk_14d8(0);
     if platform::read_u32(W101_TBL_80354E80 + slot * 4) & 8 != 0 {
-        platform::write_u32(object + 0x14D8, 1);
+        DAcPy::at(object as usize).set_unk_14d8(1);
         platform::write_u8(
             platform::read_u32(W101_SDA_5704) as usize + 0x6C,
             1,
         );
-        platform::write_u32(object + 0x14D4, 3);
-        let player = platform::read_u8(object + 0x38D) as i8 as i32 as usize;
-        platform::write_u32(object + 0x1090, platform::read_u32(W101_SDA_59BC));
+        DaPlBase::at(object as usize).set_unk_14d4(3);
+        let player = (DActor::at(object as usize).owner_player() as u8) as i8 as i32 as usize;
+        DaPlBase::at(object as usize).set_terrain_kind(platform::read_u32(W101_SDA_59BC));
         platform::write_u32(W101_TBL_80354E50 + player * 4, 0);
         let special = platform::read_u32(W101_TBL_80354E60 + player * 4) as usize;
         let flags = platform::read_u32(W101_TBL_80354E80 + special * 4) & !8;
@@ -16425,10 +16416,10 @@ pub unsafe fn fn_801442b0(this: usize) {
     }
     platform::call2(
         W101_FUN_8005F8C0,
-        platform::read_u8(object + 0x38D) as i8 as i32 as u32,
+        (DActor::at(object as usize).owner_player() as u8) as i8 as i32 as u32,
         object as u32,
     );
-    platform::write_u8(object + 0x1036, platform::read_u8(object + 0x38D));
+    platform::write_u8(object + 0x1036, (DActor::at(object as usize).owner_player() as u8));
 }
 
 /// Destroys the `0x2D08`-byte WorldMap map object.
@@ -16459,29 +16450,29 @@ pub unsafe fn fn_801442b0(this: usize) {
 /// computed address; they are always true for a live object.
 pub unsafe fn fn_801446e0(object: usize, free_object: i32) -> usize {
     if object != 0 {
-        platform::write_u32(object + 0x60, W101_VTABLE_80325420 as u32);
+        platform::write_u32(object + crate::game::layouts::DAcPy::OFFSET_VPTR, W101_VTABLE_80325420 as u32);
         platform::call2(
             W101_FUN_8005F8C0,
-            platform::read_u8(object + 0x38D) as u32,
+            (DActor::at(object as usize).owner_player() as u8) as u32,
             0,
         );
         w101_release_record(object + 0x2BBC);
         w101_release_record_plain(object + 0x2A94);
-        platform::call2(W101_FUN_800D6E00, (object + 0x2A60) as u32, 0xFFFF_FFFF);
-        w101_release_record(object + 0x292C);
-        w101_release_record(object + 0x2804);
-        w101_release_record_plain(object + 0x264C);
-        w101_release_record_plain(object + 0x2538);
+        platform::call2(W101_FUN_800D6E00, (object + crate::game::layouts::DAcPy::OFFSET_UNK_2A60) as u32, 0xFFFF_FFFF);
+        w101_release_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_292C);
+        w101_release_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_2804);
+        w101_release_record_plain(object + crate::game::layouts::DAcPy::OFFSET_UNK_264C);
+        w101_release_record_plain(object + crate::game::layouts::DAcPy::OFFSET_UNK_2538);
         w101_release_record(object + 0x23EC);
         w101_release_record(object + 0x22C4);
-        w101_release_record(object + 0x219C);
-        w101_release_record(object + 0x2074);
+        w101_release_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_219C);
+        w101_release_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_2074);
         w101_release_record(object + 0x1F20);
-        w101_release_record(object + 0x1DF8);
+        w101_release_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8);
         w101_release_record(object + 0x1CA0);
-        w101_release_record(object + 0x1B50);
+        w101_release_record(object + crate::game::layouts::DAcPy::OFFSET_UNK_1B50);
         w101_release_record(object + 0x1A28);
-        w101_release_record_plain(object + 0x18FC);
+        w101_release_record_plain(object + crate::game::layouts::DAcPy::OFFSET_UNK_18FC);
         w101_release_record(object + 0x17D4);
         w101_release_record(object + 0x1698);
         w101_release_record(object + 0x1570);
@@ -16807,7 +16798,7 @@ pub unsafe fn fn_80126a80(object: usize) {
             platform::call2(FUN_80056C70, object as u32, 0x21);
             return;
         }
-        if platform::call1(W102_FUN_8005E500, (object + 0xEA4) as u32) == 0
+        if platform::call1(W102_FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0
             && (crate::game::layouts::DaPlBase::at(object as usize).unk_14a8() as i32) == 0
         {
             if (crate::game::layouts::DaPlBase::at(object as usize).unk_14ac() as i32) == 0 {
@@ -17017,7 +17008,7 @@ pub unsafe fn fn_80127b30(object: usize) {
             }
             if (platform::call2(FUN_80056CF0, object as u32, 0x10) != 0
                 || (crate::game::layouts::DAcPy::at(object as usize).unk_1564() as i32) == 2)
-                && platform::call2(W102_FUN_8005E7A0, (object + 0xEA4) as u32, 0) == 0
+                && platform::call2(W102_FUN_8005E7A0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0) == 0
             {
                 crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(read_f32(R2_5928_ZERO));
             }
@@ -17097,7 +17088,7 @@ pub unsafe fn fn_80127b30(object: usize) {
 /// medium - the ladder, the counter and the table reads are literal.
 pub unsafe fn fn_80128980(object: usize) {
     if (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 1) == 0 {
-        if platform::call1(W102_FUN_8005E6F0, (object + 0xEA4) as u32) != 0 {
+        if platform::call1(W102_FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
             vcall60_2(object, 0x294, W102_DAT_803761B0 as u32, 0);
             return;
         }
@@ -17107,7 +17098,7 @@ pub unsafe fn fn_80128980(object: usize) {
         let mut record = crate::platform::GuestLocal::new( [0xFFFF_FFFFu32; 5]);
         let found = platform::call2(
             W102_FUN_8005E7A0,
-            (object + 0xEA4) as u32,
+            (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
             record.as_mut_ptr() as u32,
         );
         if found == 0 || record[0] == crate::game::layouts::DActor::at(object as usize).facing() as u32 {
@@ -17250,7 +17241,7 @@ pub unsafe fn fn_80129050(object: usize, arg: u32) {
             platform::call7(
                 W102_FUN_8008FBF0,
                 (crate::game::layouts::DActor::at(object as usize).owner_player() as u8) as i8 as u32,
-                (object + 0x2538) as u32,
+                (object + crate::game::layouts::DAcPy::OFFSET_UNK_2538) as u32,
                 platform::read_u32(
                     W102_TBL_SDA_6318
                         + ((crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 5) as usize * 4,
@@ -17264,7 +17255,7 @@ pub unsafe fn fn_80129050(object: usize, arg: u32) {
         }
     } else if (crate::game::layouts::DAcPy::at(object as usize).unk_2760() as i32) != 0
         && vcall4(
-            object + 0x2538,
+            object + crate::game::layouts::DAcPy::OFFSET_UNK_2538,
             0xB0,
             position.as_mut_ptr() as u32,
             0,
@@ -17331,8 +17322,8 @@ pub unsafe fn fn_8012a210(object: usize) {
         read_f32(R2_5928_ZERO) as f64,
         0x7F,
     );
-    platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 1);
-    platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 4);
+    platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
+    platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 4);
     let heading = vcall60_1(object, 0x444, crate::game::layouts::DActor::at(object as usize).facing() as u32);
     crate::game::layouts::DBaseActor::at(object as usize).angle().set_y((heading as u16) as i16);
     let pitch = w102_call_f64_f64_i16(
@@ -17575,7 +17566,7 @@ pub unsafe fn fn_8012ae60(object: usize) {
     vcall60_0(object, 0x448);
     let model = crate::game::layouts::DAcPy::at(object as usize).unk_2a64() as usize;
     let busy = (crate::game::layouts::DaPlBase::at(object as usize).unk_14ac() as i32) != 0
-        && platform::call1(W102_FUN_8005E6F0, (object + 0xEA4) as u32) != 0;
+        && platform::call1(W102_FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0;
     if !busy {
         let state = crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32;
         if state == 0 {
@@ -17609,7 +17600,7 @@ pub unsafe fn fn_8012ae60(object: usize) {
             } else if armed == 1 {
                 vcall_f64(model, 0x8C, read_f32(R2_591C_HALF) as f64);
                 if (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 1) != 0 {
-                    if platform::call1(W102_FUN_8005E500, (object + 0xEA4) as u32) == 0 {
+                    if platform::call1(W102_FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
                         platform::call1(W102_FUN_800484B0, object as u32);
                     } else {
                         platform::call1(W102_FUN_80048410, object as u32);
@@ -17638,7 +17629,7 @@ pub unsafe fn fn_8012ae60(object: usize) {
                 }
                 vcall_f64(model, 0x8C, step);
                 if crate::game::layouts::DBaseActor::at(object as usize).forward_speed().abs() < read_f32(W102_R2_58A0) {
-                    if platform::call1(W102_FUN_8005E500, (object + 0xEA4) as u32) == 0 {
+                    if platform::call1(W102_FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
                         platform::call1(W102_FUN_800484B0, object as u32);
                     } else {
                         platform::call1(W102_FUN_80048410, object as u32);
@@ -17788,15 +17779,15 @@ pub unsafe fn fn_8012b1d0(object: usize) {
 /// medium - the guard ladder and the clamp are literal.
 pub unsafe fn fn_8012b440(object: usize) -> u32 {
     if (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 1) == 0
-        || platform::call1(W102_FUN_8005E6F0, (object + 0xEA4) as u32) == 0
+        || platform::call1(W102_FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0
     {
         return 0;
     }
     let mut slot = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
-    let free = platform::call1(W102_FUN_8005E500, (object + 0xEA4) as u32) == 0
+    let free = platform::call1(W102_FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0
         && (platform::call2(
             W102_FUN_8005E7A0,
-            (object + 0xEA4) as u32,
+            (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
             ((slot.as_mut_ptr() as *mut u32)) as u32,
         ) == 0
             || *slot != crate::game::layouts::DActor::at(object as usize).facing() as u32);
@@ -17955,10 +17946,10 @@ pub unsafe fn fn_8012b5b0(object: usize) {
                     || crate::game::layouts::DBaseActor::at(object as usize).speed().y() < read_f32(R2_5928_ZERO))
             {
                 let mut slot = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
-                if platform::call1(W102_FUN_8005E500, (object + 0xEA4) as u32) == 0
+                if platform::call1(W102_FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0
                     && (platform::call2(
                         W102_FUN_8005E7A0,
-                        (object + 0xEA4) as u32,
+                        (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
                         ((slot.as_mut_ptr() as *mut u32)) as u32,
                     ) == 0
                         || *slot != crate::game::layouts::DActor::at(object as usize).facing() as u32)
@@ -18415,10 +18406,10 @@ pub unsafe fn fn_8012fb10(object: usize) {
 /// the export prints them and the `0x803089B0` record is inferred from the
 /// four-word stack frame.
 pub unsafe fn fn_80130340(object: usize) -> u32 {
-    let mut handled = platform::call1(W102_FUN_8005E6F0, (object + 0xEA4) as u32) as i32;
+    let mut handled = platform::call1(W102_FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) as i32;
     if handled != 0 {
         if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) == 2 {
-            handled = platform::call1(W98_FUN_8005E4F0, (object + 0xEA4) as u32) as i32;
+            handled = platform::call1(W98_FUN_8005E4F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) as i32;
             if handled != 0 {
                 crate::game::layouts::DAcPy::at(object as usize).set_unk_2060(0x14);
             }
@@ -18459,7 +18450,7 @@ pub unsafe fn fn_80130340(object: usize) -> u32 {
         record[2] = 1;
         record[3] = ((crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) != 2) as u32;
         vcall60_2(object, 0x294, W102_DAT_80375C6C as u32, record.as_ptr() as u32);
-        platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 3);
+        platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
         platform::call2(W98_FUN_80056C70, object as u32, 0xA8);
         return 1;
     }
@@ -18501,7 +18492,7 @@ pub unsafe fn fn_80131990(object: usize) {
     if vcall60_0(object, 0x3C8) == 0 {
         if crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 0x4000 != 0 {
             if platform::call2(W103_FUN_80056CF0, object as u32, 0x39) == 0 {
-                vertical = if platform::call1(FUN_8005E740, (object + 0xEA4) as u32) == 0 {
+                vertical = if platform::call1(FUN_8005E740, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
                     read_f32(W104_R2_5834) as f64
                 } else {
                     read_f32(R2_58B4_NEG0_5) as f64
@@ -18561,7 +18552,7 @@ pub unsafe fn fn_80131990(object: usize) {
     let turn = crate::game::layouts::DBaseActor::at(object as usize).forward_speed();
     let magnitude = turn.abs();
     let mut target = zero as f64;
-    if platform::call2(W102_FUN_8005E7A0, (object + 0xEA4) as u32, 0) != 0 {
+    if platform::call2(W102_FUN_8005E7A0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0) != 0 {
         let facing = read_f32(
             WM_FACING_SCALE_TABLE + crate::game::layouts::DActor::at(object as usize).facing() as usize * 4,
         );
@@ -18609,7 +18600,7 @@ pub unsafe fn fn_80131990(object: usize) {
     } else {
         crate::game::layouts::DBaseActor::at(object as usize).set_accel(f32::from_bits(platform::read_u32(W104_R2_57D8)));
     }
-    if platform::call2(W102_FUN_8005E7A0, (object + 0xEA4) as u32, 0) != 0 {
+    if platform::call2(W102_FUN_8005E7A0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0) != 0 {
         let facing = read_f32(
             WM_FACING_SCALE_TABLE + crate::game::layouts::DActor::at(object as usize).facing() as usize * 4,
         );
@@ -18880,7 +18871,7 @@ pub unsafe fn fn_80132340(object: usize) {
 /// medium - the two probes, the unsigned-to-double conversion and the commit
 /// are literal; the `0x400` bit is the export's literal mask.
 pub unsafe fn fn_80132580(object: usize) -> u32 {
-    if platform::call1(W98_FUN_8005E500, (object + 0xEA4) as u32) == 0 {
+    if platform::call1(W98_FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     let raw = crate::game::layouts::DAcPy::at(object as usize).unk_14f8();
@@ -18934,13 +18925,13 @@ pub unsafe fn fn_80132580(object: usize) -> u32 {
 pub unsafe fn fn_80132a80(object: usize) {
     let mut variant = crate::game::layouts::DActor::at(object as usize).bc().unk_cc() as i32;
     let speed: f64 = if variant == 0 || variant == 2 {
-        if platform::call1(W98_FUN_8005E610, (object + 0xEA4) as u32) == 0 {
+        if platform::call1(W98_FUN_8005E610, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             read_f32(W98_R2_58FC_ONE) as f64
         } else {
             read_f32(W98_R2_58A4_1_5) as f64
         }
     } else if variant == 1 {
-        if platform::call1(W98_FUN_8005E610, (object + 0xEA4) as u32) == 0 {
+        if platform::call1(W98_FUN_8005E610, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             read_f32(W104_DAT_803253A0) as f64
         } else {
             read_f32(W104_DAT_803253A4) as f64
@@ -18949,8 +18940,8 @@ pub unsafe fn fn_80132a80(object: usize) {
         read_f32(W98_R2_58FC_ONE) as f64
     };
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(f32::from_bits(platform::read_u32(W98_R2_5928_ZERO)));
-    if platform::call1(W98_FUN_8005E4F0, (object + 0xEA4) as u32) == 0 {
-        if platform::call1(W98_FUN_8005E500, (object + 0xEA4) as u32) != 0 {
+    if platform::call1(W98_FUN_8005E4F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
+        if platform::call1(W98_FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
             crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(-speed as f32);
         }
     } else {
@@ -18963,32 +18954,32 @@ pub unsafe fn fn_80132a80(object: usize) {
     let mut rate = read_f32(W98_R2_5928_ZERO) as f64;
     crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(read_f32(W98_R2_5928_ZERO));
     if variant == 0 {
-        let factor = if platform::call1(W98_FUN_8005E610, (object + 0xEA4) as u32) == 0 {
+        let factor = if platform::call1(W98_FUN_8005E610, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             read_f32(W98_R2_591C_HALF)
         } else {
             read_f32(R2_58C0_0_7)
         };
         rate = factor as f64;
-        if platform::call1(W98_FUN_8005E4F0, (object + 0xEA4) as u32) != 0
-            || platform::call1(W98_FUN_8005E500, (object + 0xEA4) as u32) != 0
+        if platform::call1(W98_FUN_8005E4F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
+            || platform::call1(W98_FUN_8005E500, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
         {
             rate = read_f32(W98_R2_5928_ZERO) as f64;
         }
     } else if variant == 1 {
-        rate = if platform::call1(W98_FUN_8005E610, (object + 0xEA4) as u32) == 0 {
+        rate = if platform::call1(W98_FUN_8005E610, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             read_f32(W104_DAT_803253A8) as f64
         } else {
             read_f32(W104_DAT_803253AC) as f64
         };
     } else if variant == 2 {
-        rate = if platform::call1(W98_FUN_8005E610, (object + 0xEA4) as u32) == 0 {
+        rate = if platform::call1(W98_FUN_8005E610, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             read_f32(R2_57BC_0_875) as f64
         } else {
             read_f32(W104_R2_57C0) as f64
         };
     }
-    if platform::call1(FUN_8005E510, (object + 0xEA4) as u32) == 0 {
-        if platform::call1(FUN_8005E520, (object + 0xEA4) as u32) != 0
+    if platform::call1(FUN_8005E510, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
+        if platform::call1(FUN_8005E520, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
             && crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 0x40 == 0
         {
             crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(rate as f32);
@@ -19028,14 +19019,11 @@ pub unsafe fn fn_80133950(value: f64, object: usize, angle: i16, position: *cons
     if fn_801337e0(object) == 0 {
         return;
     }
-    platform::write_u16(
-        object + 0x102,
-        (platform::read_u16(object + 0x1C90) as i16).wrapping_add(angle) as u16,
-    );
-    platform::write_u32(object + 0xAC, platform::read_u32(position as usize));
-    platform::write_u32(object + 0xB0, platform::read_u32(position as usize + 4));
-    platform::write_u32(object + 0xB4, platform::read_u32(position as usize + 8));
-    write_f32(object + 0x1544, value as f32);
+    DBaseActor::at(object as usize).angle().set_y(((DAcPy::at(object as usize).unk_1c90() as i16).wrapping_add(angle) as u16) as i16);
+    DBaseActor::at(object as usize).pos().set_x(f32::from_bits(platform::read_u32(position as usize)));
+    DBaseActor::at(object as usize).pos().set_y(f32::from_bits(platform::read_u32(position as usize + 4)));
+    DBaseActor::at(object as usize).pos().set_z(f32::from_bits(platform::read_u32(position as usize + 8)));
+    DAcPy::at(object as usize).set_unk_1544(value as f32);
 }
 
 /// Slides the ride toward a partner actor when input bit `4` is set.
@@ -19114,12 +19102,12 @@ pub unsafe fn fn_80133b60(object: usize) -> u32 {
 /// folds an indirect branch into the slot call, so the printed body may be
 /// missing a dispatch arm; the store and the vector read are literal.
 pub unsafe fn fn_80133e10(object: usize) {
-    platform::write_u32(object + 0x14A4, 1);
+    DaPlBase::at(object as usize).set_unk_14a4(1);
     let index = (platform::read_u32(
-        R2_5798_TABLE + platform::read_u8(object + 0x1DC8) as usize * 4,
+        R2_5798_TABLE + DAcPy::at(object as usize).unk_1dc8() as usize * 4,
     ) & 0xFF) as usize;
     let base = WM_VECTOR_TABLE + index * 12;
-    let controller = platform::read_u32(object + 0x2A64) as usize;
+    let controller = DAcPy::at(object as usize).unk_2a64() as usize;
     let slot = platform::read_u32(platform::read_u32(controller) as usize + 0x5C) as usize;
     // inferred: the printed operand list carries no receiver, so the controller
     // is forwarded in `r3`.
@@ -19161,17 +19149,17 @@ pub unsafe fn fn_80135070(object: usize, mode: i32) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
     if platform::call2(
         W102_FUN_8005E7A0,
-        (object + 0xEA4) as u32,
+        (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
         record.as_mut_ptr() as u32,
     ) != 0
     {
         let factor = if vcall60_0(object, 0x3D4) == 0 {
-            if platform::call1(W98_FUN_8005E610, (object + 0xEA4) as u32) == 0 {
+            if platform::call1(W98_FUN_8005E610, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
                 read_f32(W104_DAT_803253B0)
             } else {
                 read_f32(W104_DAT_803253B4)
             }
-        } else if platform::call1(W98_FUN_8005E610, (object + 0xEA4) as u32) == 0 {
+        } else if platform::call1(W98_FUN_8005E610, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             read_f32(W104_R2_5908)
         } else {
             read_f32(W104_R2_5780)
@@ -19400,10 +19388,10 @@ pub unsafe fn fn_801359c0(object: usize) {
     }
     if crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 2 == 0 {
         let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
-        if platform::call1(W98_FUN_8005E4F0, (object + 0xEA4) as u32) != 0
+        if platform::call1(W98_FUN_8005E4F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
             || (platform::call2(
                 W102_FUN_8005E7A0,
-                (object + 0xEA4) as u32,
+                (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
                 record.as_mut_ptr() as u32,
             ) != 0
                 && platform::call2(
@@ -19441,8 +19429,8 @@ pub unsafe fn fn_801359c0(object: usize) {
 /// medium - the height ladder and every constant are literal; the three SDA
 /// values are kept as raw reads because their roles are not proven.
 pub unsafe fn fn_801363c0(object: usize) -> u32 {
-    if platform::call1(FUN_8005E780, (object + 0xEA4) as u32) == 0
-        && platform::call1(W102_FUN_8005E6F0, (object + 0xEA4) as u32) == 0
+    if platform::call1(FUN_8005E780, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0
+        && platform::call1(W102_FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0
     {
         return 0;
     }
@@ -19452,8 +19440,8 @@ pub unsafe fn fn_801363c0(object: usize) -> u32 {
     let mut speed = zero as f64;
     if crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 2 == 0 {
         let mut target = crate::game::layouts::DAcPy::at(object as usize).unk_1510() as f64;
-        if platform::call1(FUN_8005E510, (object + 0xEA4) as u32) == 0 {
-            if platform::call1(FUN_8005E520, (object + 0xEA4) as u32) != 0 {
+        if platform::call1(FUN_8005E510, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
+            if platform::call1(FUN_8005E520, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
                 target = (target + read_f32(W98_R2_58A4_1_5) as f64) as f32 as f64;
             }
         } else {
@@ -19489,7 +19477,7 @@ pub unsafe fn fn_801363c0(object: usize) -> u32 {
     let facing =
         read_f32(WM_FACING_SCALE_TABLE + crate::game::layouts::DActor::at(object as usize).facing() as usize * 4);
     if fn_801396c0(height as f64, speed, object as u32) == 0 {
-        if platform::call1(W102_FUN_8005E6F0, (object + 0xEA4) as u32) == 0 {
+        if platform::call1(W102_FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             return 0;
         }
         vcall60_2(object, 0x434, 0x1D, 0);
@@ -19604,7 +19592,7 @@ pub unsafe fn fn_80137e20(object: usize) {
         crate::game::layouts::DaPlBase::at(object as usize).set_unk_14a4(5);
         crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(mirror * turn);
     } else {
-        platform::call2(FUN_8005E3B0, (object + 0xEA4) as u32, 1);
+        platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
         crate::game::layouts::DaPlBase::at(object as usize).set_unk_14a4(0);
         let speed = (facing * mirror) as f64;
         if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 3 {
@@ -19681,34 +19669,34 @@ pub unsafe fn fn_80137e20(object: usize) {
 /// call result directly.
 pub unsafe fn fn_801396c0(height: f64, speed: f64, object: u32) -> u32 {
     let object = object as usize;
-    if platform::call1(FUN_8005E780, (object + 0xEA4) as u32) == 0 {
+    if platform::call1(FUN_8005E780, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
     let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
-    record[0] = platform::read_u32(object + 0xAC);
-    record[1] = (read_f32(W98_R2_58FC_ONE) + read_f32(object + 0xB0)).to_bits();
-    record[2] = platform::read_u32(object + 0xB4);
+    record[0] = DBaseActor::at(object as usize).pos().x().to_bits();
+    record[1] = (read_f32(W98_R2_58FC_ONE) + DBaseActor::at(object as usize).pos().y()).to_bits();
+    record[2] = DBaseActor::at(object as usize).pos().z().to_bits();
     let mut surface = crate::platform::GuestLocal::<f32>::new( 0f32);
     let mut value = height;
     if platform::call4(
         W102_FUN_80075CA0,
         record.as_ptr() as u32,
         ((surface.as_mut_ptr() as *mut f32)) as u32,
-        platform::read_u8(object + 0x38F) as u32,
+        DActor::at(object as usize).layer() as u32,
         1,
     ) != 0
     {
-        let vtable = platform::read_u32(object + 0x60) as usize;
+        let vtable = platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
         let entry = platform::read_u32(vtable + 0xF8) as usize;
         let height_of = crate::platform::guest_fn!(entry, fn(usize) -> f64);
         let drop = height_of(object);
         *surface -= (read_f32(W98_R2_58FC_ONE) as f64 + drop) as f32;
-        if *surface < read_f32(object + 0xB0) {
-            write_f32(object + 0xB0, *surface);
+        if *surface < DBaseActor::at(object as usize).pos().y() {
+            DBaseActor::at(object as usize).pos().set_y(*surface);
             value = read_f32(W98_R2_5928_ZERO) as f64;
-            platform::write_u32(object + 0xB8, platform::read_u32(object + 0xAC));
-            write_f32(object + 0xBC, *surface);
-            platform::write_u32(object + 0xC0, platform::read_u32(object + 0xB4));
+            DBaseActor::at(object as usize).prev_pos().set_x(f32::from_bits(DBaseActor::at(object as usize).pos().x().to_bits()));
+            DBaseActor::at(object as usize).prev_pos().set_y(*surface);
+            DBaseActor::at(object as usize).prev_pos().set_z(f32::from_bits(DBaseActor::at(object as usize).pos().z().to_bits()));
         }
     }
     platform::call1(W102_FUN_80055D00, object as u32);
@@ -19742,7 +19730,7 @@ pub unsafe fn fn_801396c0(height: f64, speed: f64, object: u32) -> u32 {
 /// medium - every store and call is literal; the controller receiver is printed
 /// as the fourth operand and is transcribed in that order.
 pub unsafe fn fn_8013a880(value: f64, object: usize) {
-    let controller = platform::read_u32(object + 0x2A64) as usize;
+    let controller = DAcPy::at(object as usize).unk_2a64() as usize;
     let flags = platform::read_u32(controller + 0x17C);
     platform::write_u32(controller + 0x17C, flags & !0x80);
     vcall_f64_f64_f64_u32(
@@ -19753,7 +19741,7 @@ pub unsafe fn fn_8013a880(value: f64, object: usize) {
         read_f32(W98_R2_5928_ZERO) as f64,
         0,
     );
-    platform::write_u32(object + 0x14A4, 0);
+    DaPlBase::at(object as usize).set_unk_14a4(0);
     let link = fn_8013aaa0(object);
     if link != 0 {
         let child = platform::read_u32(link as usize + 0xDE8) as usize;
@@ -20105,7 +20093,7 @@ pub unsafe fn fn_801472f0(actor: usize) {
             }
             platform::call1(FUN_80052ED0, (actor + 0x27F0 + slot * 4) as u32);
             if platform::read_u32(base + 0x27F0) == 0 {
-                platform::call2(FUN_8005E460, (actor + 0xEA4) as u32, slot as u32);
+                platform::call2(FUN_8005E460, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, slot as u32);
             }
         }
     }
@@ -20276,7 +20264,7 @@ pub unsafe fn fn_80140ff0(this: usize) -> i32 {
 pub unsafe fn fn_80141a60(first: usize, second: usize) -> u32 {
     let object = platform::read_u32(first + 4) as usize;
     let partner = platform::read_u32(second + 4) as usize;
-    if read_f32(object + 0xEC) > read_f32(R2_5928_ZERO) {
+    if DBaseActor::at(object as usize).speed().y() > read_f32(R2_5928_ZERO) {
         return 0;
     }
     if platform::call2(FUN_80056CF0, object as u32, 0x4D) != 0 {
@@ -20293,7 +20281,7 @@ pub unsafe fn fn_80141a60(first: usize, second: usize) -> u32 {
         let lower = call_u32_f64(W107_FUN_8008C4F0, second as u32);
         let upper = call_u32_f64(W107_FUN_8008C510, first as u32);
         if lower < upper {
-            let flags = platform::read_u32(object + 0x10D4);
+            let flags = DaPlBase::at(object as usize).flags_10d4();
             if (flags & 1 == 0 || flags & 0x1800_0000 != 0)
                 && platform::read_u32(partner + 0x1524) == 0
             {
@@ -20773,7 +20761,7 @@ pub unsafe fn fn_80145650(this: usize) {
             fn_801459b0(transform.as_mut_ptr() as usize, this);
             platform::call4(
                 W107_FUN_800D6F40,
-                (this + 0x2A60) as u32,
+                (this + crate::game::layouts::DAcPy::OFFSET_UNK_2A60) as u32,
                 position.as_ptr() as u32,
                 angles.as_ptr() as u32,
                 transform.as_mut_ptr() as u32,
@@ -20781,7 +20769,7 @@ pub unsafe fn fn_80145650(this: usize) {
         } else {
             platform::call2(
                 W107_FUN_800D6EB0,
-                (this + 0x2A60) as u32,
+                (this + crate::game::layouts::DAcPy::OFFSET_UNK_2A60) as u32,
                 (this + 0x2798) as u32,
             );
         }
@@ -20893,7 +20881,7 @@ pub unsafe fn fn_80145650(this: usize) {
     concat_matrix(&mut matrix, &mut offset);
     platform::call2(
         W107_FUN_800D6EB0,
-        (this + 0x2A60) as u32,
+        (this + crate::game::layouts::DAcPy::OFFSET_UNK_2A60) as u32,
         matrix.as_mut_ptr() as u32,
     );
 }
@@ -21226,10 +21214,10 @@ pub unsafe fn fn_80142660(this: usize, immediate: u32) {
 /// object is `object` and its result is stored back into `object+0xEC`.
 pub unsafe fn fn_801275b0(object: usize) {
     let mut value = fn_80127470(object);
-    if platform::read_i32(object + 0x1564) == 2 {
+    if (DAcPy::at(object as usize).unk_1564() as i32) == 2 {
         value = (value * read_f32(W104_R2_5908) as f64) as f32 as f64;
     }
-    write_f32(object + 0xEC, value as f32);
+    DBaseActor::at(object as usize).speed().set_y(value as f32);
 }
 
 /// Starts or refreshes the pose selected by `+0x1564` when the actor is
@@ -21365,15 +21353,15 @@ pub unsafe fn fn_80127990(object: usize) {
 /// the same family's five-operand calls; the `unaff_GQR0` blocks are
 /// discarded.
 pub unsafe fn fn_8012c640(value: f64, object: usize, use_second: u32) {
-    let controller = platform::read_u32(object + 0x2A64) as usize;
+    let controller = DAcPy::at(object as usize).unk_2a64() as usize;
     let mut use_second = use_second;
     if fn_8012c5e0(object) == 0 {
         platform::write_u32(object + 0x484, 0);
         flag_set(object, 0x62);
         let mode = if vcall60_0(object, 0x3C8) == 0 {
-            let speed = read_f32(object + 0x10C);
+            let speed = DBaseActor::at(object as usize).forward_speed();
             let zero = read_f32(R2_5928_ZERO);
-            let flags = platform::read_u32(object + 0x10D4);
+            let flags = DaPlBase::at(object as usize).flags_10d4();
             if ((flags & 0x4000_0000) != 0 && zero < speed)
                 || ((flags & 0x8000_0000) != 0 && speed < zero)
             {
@@ -21421,13 +21409,13 @@ pub unsafe fn fn_8012c640(value: f64, object: usize, use_second: u32) {
     } else {
         let state = platform::read_i32(object + 0x484);
         if state == 0 {
-            let flags = platform::read_u32(object + 0x10D8);
+            let flags = DaPlBase::at(object as usize).flags_10d8();
             if (flags & 2) != 0
                 && read_f32(R2_58FC_ONE) < read_f32(object + 0x2C8).abs()
-                || read_f32(W102_R2_585C) < read_f32(object + 0x10C).abs()
+                || read_f32(W102_R2_585C) < DBaseActor::at(object as usize).forward_speed().abs()
             {
-                let side = read_f32(object + 0x10C)
-                    * read_f32(WM_FACING_SCALE_TABLE + platform::read_u8(object + 0x348) as usize * 4);
+                let side = DBaseActor::at(object as usize).forward_speed()
+                    * read_f32(WM_FACING_SCALE_TABLE + DActor::at(object as usize).facing() as usize * 4);
                 let (first, second, id) = if read_f32(R2_5928_ZERO) <= side {
                     (W102_DAT_8037139C, W108_DAT_803713A0, 0x7C)
                 } else {
@@ -21460,7 +21448,7 @@ pub unsafe fn fn_8012c640(value: f64, object: usize, use_second: u32) {
             W102_FUN_80057FD0,
             object as u32,
             0xE6,
-            (read_f32(object + 0x10C).abs() as i16) as u32,
+            (DBaseActor::at(object as usize).forward_speed().abs() as i16) as u32,
             0,
         );
     }
@@ -21548,12 +21536,12 @@ pub unsafe fn fn_8012dfb0(out: usize, object: usize) {
     write_f32(out + 8, (first[2] + second[2]) * half);
     let wrapped = fn_80101aa0(read_f32(out) as f64);
     write_f32(out, wrapped as f32);
-    let controller = platform::read_u32(object + 0x2A64) as usize;
+    let controller = DAcPy::at(object as usize).unk_2a64() as usize;
     if platform::read_u32(controller + 0x17C) & 4 != 0 {
         let lift = wm_scale_by_id_table(object);
-        let y = (read_f32(object + 0xB0) as f64 + lift) as f32;
+        let y = (DBaseActor::at(object as usize).pos().y() as f64 + lift) as f32;
         write_f32(out + 4, y);
-        let floor = read_f32(W98_R2_5918_TWO) + read_f32(object + 0xB0);
+        let floor = read_f32(W98_R2_5918_TWO) + DBaseActor::at(object as usize).pos().y();
         if y < floor {
             write_f32(out + 4, floor);
         }
@@ -21596,7 +21584,7 @@ pub unsafe fn fn_8012dfb0(out: usize, object: usize) {
 /// same value the sibling [`fn_8012dfb0`] wraps. The animation selectors stay
 /// `// inferred:` labels for the record kind.
 pub unsafe fn fn_8012de80(out: usize, object: usize) {
-    let model = platform::read_u32(object + 0x2A64) as usize;
+    let model = DAcPy::at(object as usize).unk_2a64() as usize;
     let mut entry_b = crate::platform::GuestLocal::new( [0f32; 4]);
     let mut entry_e = crate::platform::GuestLocal::new( [0f32; 4]);
     platform::call3(
@@ -21623,10 +21611,10 @@ pub unsafe fn fn_8012de80(out: usize, object: usize) {
     let mut y = (entry_b[1] + entry_e[1]) * half;
     let z = (entry_b[2] + entry_e[2]) * half;
     let wrapped = fn_80101aa0(x as f64);
-    let controller = platform::read_u32(object + 0x2A64) as usize;
+    let controller = DAcPy::at(object as usize).unk_2a64() as usize;
     if platform::read_u32(controller + 0x17C) & 4 != 0 {
         let lift = wm_scale_by_id_table(object);
-        y = (read_f32(object + 0xB0) as f64 + lift) as f32;
+        y = (DBaseActor::at(object as usize).pos().y() as f64 + lift) as f32;
     }
     write_f32(out, wrapped as f32);
     write_f32(out + 4, y);
@@ -21837,12 +21825,12 @@ pub unsafe fn fn_80137320(this: usize) {
         vcall60_2(this, 0x294, G_80375CAC as u32, 0);
         return;
     }
-    let mut angle = platform::call1(FUN_800D2270, (this + 0x14FC) as u32) as i16;
+    let mut angle = platform::call1(FUN_800D2270, (this + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32) as i16;
     if crate::game::layouts::DAcPy::at(this as usize).unk_1dec() < 2 {
         if crate::game::layouts::DActor::at(this as usize).facing() == 1 {
             // observed 0x801373E4/0x801373E8: `neg r0,r3` / `extsh r30,r0` (XO 922),
             // so the resampled angle is negated and narrowed to 16 bits.
-            angle = (-(platform::call1(FUN_800D2270, (this + 0x14FC) as u32) as i32)) as i16;
+            angle = (-(platform::call1(FUN_800D2270, (this + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32) as i32)) as i16;
         }
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
         let mut gain = read_f32(W90_R2_5754_NEG2_5);
@@ -21878,7 +21866,7 @@ pub unsafe fn fn_80137320(this: usize) {
         W113_DATA_80324FF0 as u32,
     );
     let height = crate::game::layouts::DAcPy::at(this as usize).unk_1df0() + crate::game::layouts::DaPlBase::at(this as usize).unk_13fc();
-    call_f64_u32(W113_FUN_800D1F10, height as f64, (this + 0x14FC) as u32);
+    call_f64_u32(W113_FUN_800D1F10, height as f64, (this + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32);
     if crate::game::layouts::DAcPy::at(this as usize).unk_1526() & 1 != 0 {
         vcall60_2(this, 0x294, G_80375CAC as u32, 0);
     }
@@ -21931,15 +21919,15 @@ pub unsafe fn fn_80137320(this: usize) {
 /// the `+0x2070 == 0` guard.
 pub unsafe fn fn_80130f40(ride: usize, variant: u32) {
     if platform::read_u32(ride + 0x2070) != 0
-        && platform::call1(W113_FUN_8005E540, (ride + 0xEA4) as u32) != 0
+        && platform::call1(W113_FUN_8005E540, (ride + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
     {
         platform::write_u32(ride + 0x2070, 0);
     }
 
-    let busy = platform::call1(W98_FUN_8005E4F0, (ride + 0xEA4) as u32) != 0
+    let busy = platform::call1(W98_FUN_8005E4F0, (ride + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
         || (platform::read_u32(ride + 0x2070) == 0
-            && platform::call1(W98_FUN_8005E500, (ride + 0xEA4) as u32) != 0);
-    let riding = platform::call2(W102_FUN_8005E7A0, (ride + 0xEA4) as u32, 0) != 0;
+            && platform::call1(W98_FUN_8005E500, (ride + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0);
+    let riding = platform::call2(W102_FUN_8005E7A0, (ride + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0) != 0;
 
     let mut steer: i32 = 0;
     if busy {
@@ -21947,7 +21935,7 @@ pub unsafe fn fn_80130f40(ride: usize, variant: u32) {
         if riding {
             steer = 0x2000;
         }
-        if platform::call1(W98_FUN_8005E500, (ride + 0xEA4) as u32) != 0 {
+        if platform::call1(W98_FUN_8005E500, (ride + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
             // observed 0x8013100C: `neg r0,r29` / `extsh r29,r0`, the step itself
             // negated and narrowed to 16 bits.
             steer = (steer.wrapping_neg() as i16) as i32;
@@ -22133,7 +22121,7 @@ unsafe fn acpy_a_k64(off: usize) -> f64 {
 /// high - `lwz r12,0x60(r3); lwz r12,slot(r12); bctrl`.
 #[inline]
 unsafe fn acpy_a_vcall60(this: usize, slot: usize) -> u32 {
-    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let vtable = crate::platform::read_u32(this + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
     let entry = crate::platform::read_u32(vtable + slot) as usize;
     crate::platform::call1(entry, this as u32)
 }
@@ -22147,7 +22135,7 @@ unsafe fn acpy_a_vcall60(this: usize, slot: usize) -> u32 {
 /// high - mechanical.
 #[inline]
 unsafe fn acpy_a_vcall60_1(this: usize, slot: usize, a: u32) -> u32 {
-    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let vtable = crate::platform::read_u32(this + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
     let entry = crate::platform::read_u32(vtable + slot) as usize;
     crate::platform::call2(entry, this as u32, a)
 }
@@ -22161,7 +22149,7 @@ unsafe fn acpy_a_vcall60_1(this: usize, slot: usize, a: u32) -> u32 {
 /// high - mechanical.
 #[inline]
 unsafe fn acpy_a_vcall60_2(this: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let vtable = crate::platform::read_u32(this + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
     let entry = crate::platform::read_u32(vtable + slot) as usize;
     crate::platform::call3(entry, this as u32, a, b)
 }
@@ -22177,7 +22165,7 @@ unsafe fn acpy_a_vcall60_2(this: usize, slot: usize, a: u32, b: u32) -> u32 {
 /// is not an argument.
 #[inline]
 unsafe fn acpy_a_anim(this: usize, id: u32, f1: f32, f2: f32, f3: f32) {
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let vtable = crate::platform::read_u32(model) as usize;
     let entry = crate::platform::read_u32(vtable + 0x5C) as usize;
     let call = crate::platform::guest_fn!(entry, fn(usize, u32, f32, f32, f32) -> u32);
@@ -22212,7 +22200,7 @@ unsafe fn acpy_a_anim_row(this: usize, id: u32, row: usize) {
 /// high - mechanical.
 #[inline]
 unsafe fn acpy_a_model_f(this: usize, slot: usize, f1: f32) {
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let vtable = crate::platform::read_u32(model) as usize;
     let entry = crate::platform::read_u32(vtable + slot) as usize;
     let call = crate::platform::guest_fn!(entry, fn(usize, f32) -> u32);
@@ -22228,7 +22216,7 @@ unsafe fn acpy_a_model_f(this: usize, slot: usize, f1: f32) {
 /// high - mechanical.
 #[inline]
 unsafe fn acpy_a_frame(this: usize) -> f64 {
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let call = crate::platform::guest_fn!(0x8016_8080usize, fn(usize) -> f64);
     call(model + 0x28)
 }
@@ -22242,7 +22230,7 @@ unsafe fn acpy_a_frame(this: usize) -> f64 {
 /// high - mechanical.
 #[inline]
 unsafe fn acpy_a_is_end(this: usize) -> u32 {
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     crate::platform::call1(0x8016_9020, (model + 0x28) as u32)
 }
 
@@ -22255,7 +22243,7 @@ unsafe fn acpy_a_is_end(this: usize) -> u32 {
 /// high - mechanical.
 #[inline]
 unsafe fn acpy_a_check_frame(this: usize, frame: f32) -> u32 {
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let call = crate::platform::guest_fn!(0x8016_90E0usize, fn(usize, f32) -> u32);
     call(model + 0x28, frame)
 }
@@ -22286,7 +22274,7 @@ fn acpy_a_fctiwz(value: f64) -> i32 {
 /// high - every branch, call and register read from the listing.
 pub unsafe fn fn_8012d850(this: usize) {
     // observed: `+0x10D4 & 0x18000000` gates the slot-0x394 call.
-    if crate::platform::read_u32(this + 0x10D4) & 0x1800_0000 != 0 && acpy_a_vcall60(this, 0x394) != 0 {
+    if DaPlBase::at(this as usize).flags_10d4() & 0x1800_0000 != 0 && acpy_a_vcall60(this, 0x394) != 0 {
         return;
     }
     if crate::platform::call1(0x8004_7B70, this as u32) != 0 {
@@ -22295,13 +22283,13 @@ pub unsafe fn fn_8012d850(this: usize) {
     if crate::platform::call1(0x8004_B2F0, this as u32) != 0 {
         return;
     }
-    if crate::platform::read_u32(this + 0x10D4) & 1 == 0 {
-        crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
+    if DaPlBase::at(this as usize).flags_10d4() & 1 == 0 {
+        DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x5928));
         let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5D6C, 1);
         return;
     }
     crate::platform::call1(0x8012_D5B0, this as u32);
-    if crate::platform::call1(0x8005_E830, (this + 0xEA4) as u32) == 0 && acpy_a_vcall60(this, 0x394) != 0 {
+    if crate::platform::call1(0x8005_E830, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 && acpy_a_vcall60(this, 0x394) != 0 {
         return;
     }
     crate::platform::call2(0x8005_6CB0, this as u32, 0xC1);
@@ -22316,8 +22304,8 @@ pub unsafe fn fn_8012d850(this: usize) {
 /// # Confidence
 /// high - every branch, call and register read from the listing.
 pub unsafe fn fn_8012d940(this: usize) {
-    if crate::platform::call1(0x8005_E6F0, (this + 0xEA4) as u32) != 0 {
-        if crate::platform::read_u32(this + 0x10D4) & 0x1_0000 == 0 {
+    if crate::platform::call1(0x8005_E6F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
+        if DaPlBase::at(this as usize).flags_10d4() & 0x1_0000 == 0 {
             // observed: the return of `0x80047B70` is not tested here.
             crate::platform::call1(0x8004_7B70, this as u32);
             crate::platform::call2(0x8005_6C70, this as u32, 0xAA);
@@ -22330,11 +22318,11 @@ pub unsafe fn fn_8012d940(this: usize) {
         crate::platform::call1(0x8013_0BC0, this as u32);
         return;
     }
-    if crate::platform::read_u32(this + 0x10D4) & 1 == 0 {
+    if DaPlBase::at(this as usize).flags_10d4() & 1 == 0 {
         let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5E6C, 0);
         return;
     }
-    if crate::platform::call1(0x8005_E830, (this + 0xEA4) as u32) != 0 {
+    if crate::platform::call1(0x8005_E830, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         return;
     }
     if acpy_a_vcall60(this, 0x394) == 0 {
@@ -22356,15 +22344,15 @@ pub unsafe fn fn_8012f810(this: usize, speed: f32) {
     let limit = acpy_a_k(0x5918);
     // observed: `stfs f1,8(r1)` and `addi r4,r1,8` -> `0x8012F6D0`.
     let local = crate::platform::GuestLocal::at_frame(8, speed);
-    let size = crate::platform::read_f32(this + 0xEC).abs();
+    let size = DBaseActor::at(this as usize).speed().y().abs();
     if !(size < limit) {
         return;
     }
     if speed > acpy_a_k(0x5928) {
-        if crate::platform::read_u32(this + 0x10D4) & 1 != 0 {
+        if DaPlBase::at(this as usize).flags_10d4() & 1 != 0 {
             crate::platform::call1(0x8012_F970, this as u32);
         }
-        if crate::platform::read_u32(this + 0x10D4) & 2 != 0 {
+        if DaPlBase::at(this as usize).flags_10d4() & 2 != 0 {
             return;
         }
     }
@@ -22372,22 +22360,22 @@ pub unsafe fn fn_8012f810(this: usize, speed: f32) {
     adjust(
         this,
         local.as_mut_ptr() as usize,
-        crate::platform::read_f32(this + 0x206C),
-        crate::platform::read_f32(this + 0xEC),
+        DAcPy::at(this as usize).unk_206c(),
+        DBaseActor::at(this as usize).speed().y(),
     );
     if *local > acpy_a_k(0x5928) {
-        crate::platform::write_u8(this + 0x2060, 20);
+        DAcPy::at(this as usize).set_unk_2060(20);
     }
     // observed: `fmuls f1,f2,f1` with f2 = local, f1 = `+0x206C`.
-    let product = crate::platform::fmuls(f64::from(*local), f64::from(crate::platform::read_f32(this + 0x206C)));
+    let product = crate::platform::fmuls(f64::from(*local), f64::from(DAcPy::at(this as usize).unk_206c()));
     if product < acpy_a_k(0x5928) {
         crate::platform::call2(0x8005_6C70, this as u32, 0x42);
     }
     let sum = crate::platform::fadds(
-        f64::from(crate::platform::read_f32(this + 0xEC)),
+        f64::from(DBaseActor::at(this as usize).speed().y()),
         f64::from(*local),
     );
-    crate::platform::write_f32(this + 0xEC, sum);
+    DBaseActor::at(this as usize).speed().set_y(sum);
 }
 
 /// Swimming: the per-frame swim state machine on `+0x2061`.
@@ -22401,8 +22389,8 @@ pub unsafe fn fn_8012f810(this: usize, speed: f32) {
 /// `0x5C` calls take `(id, f1, f2, f3)` (see [`acpy_a_anim`]).
 pub unsafe fn fn_801305b0(this: usize) {
     let t = this as u32;
-    let ea4 = (this + 0xEA4) as u32;
-    if crate::platform::read_u32(this + 0x1090) == 5 && acpy_a_vcall60(this, 0x3C8) == 0 {
+    let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
+    if DaPlBase::at(this as usize).terrain_kind() == 5 && acpy_a_vcall60(this, 0x3C8) == 0 {
         crate::platform::call2(0x8013_0DA0, t, 1);
         return;
     }
@@ -22416,35 +22404,35 @@ pub unsafe fn fn_801305b0(this: usize) {
     if crate::platform::call1(0x8013_0340, t) != 0 {
         return;
     }
-    if crate::platform::read_u32(this + 0x10D4) & 1 != 0 && crate::platform::read_u32(this + 0x1090) != 5 {
+    if DaPlBase::at(this as usize).flags_10d4() & 1 != 0 && DaPlBase::at(this as usize).terrain_kind() != 5 {
         crate::platform::call2(0x8013_0B20, t, 1);
         return;
     }
     crate::platform::call1(0x8012_FF40, t);
-    if crate::platform::read_u32(this + 0x10D4) & 0x4000 != 0 {
+    if DaPlBase::at(this as usize).flags_10d4() & 0x4000 != 0 {
         if crate::platform::call1(0x8005_E6F0, ea4) != 0 {
             crate::platform::call3(0x8005_7E70, t, 0x13E, 0);
             let speed = crate::platform::fadds(
-                f64::from(crate::platform::read_f32(this + 0xEC)),
+                f64::from(DBaseActor::at(this as usize).speed().y()),
                 f64::from(acpy_a_k(0x58FC)),
             );
-            crate::platform::write_f32(this + 0xEC, speed);
+            DBaseActor::at(this as usize).speed().set_y(speed);
             if speed > acpy_a_k(0x582C) {
-                crate::platform::write_f32(this + 0xEC, acpy_a_k(0x582C));
+                DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x582C));
             }
         }
-        if crate::platform::read_u32(this + 0x10D8) & 0x20_0000 != 0 {
-            crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5828));
+        if DaPlBase::at(this as usize).flags_10d8() & 0x20_0000 != 0 {
+            DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x5828));
         }
     }
-    match crate::platform::read_u8(this + 0x2061) {
+    match DAcPy::at(this as usize).unk_2061() {
         0 => {
             if crate::platform::call1(0x8005_E6F0, ea4) != 0 {
-                crate::platform::write_u8(this + 0x2061, 1);
+                DAcPy::at(this as usize).set_unk_2061(1);
                 acpy_a_anim_row(this, 40, 0x20C);
                 crate::platform::call2(0x8005_6C70, t, 0x40);
             } else if crate::platform::call1(0x8005_E740, ea4) != 0 {
-                crate::platform::write_u8(this + 0x2061, 3);
+                DAcPy::at(this as usize).set_unk_2061(3);
                 acpy_a_anim_row(this, 35, 0x1D0);
             }
         }
@@ -22461,10 +22449,10 @@ pub unsafe fn fn_801305b0(this: usize) {
                 return;
             }
             if crate::platform::call1(0x8005_E740, ea4) != 0 {
-                crate::platform::write_u8(this + 0x2061, 3);
+                DAcPy::at(this as usize).set_unk_2061(3);
                 acpy_a_anim_row(this, 35, 0x1D0);
             } else {
-                crate::platform::write_u8(this + 0x2061, 2);
+                DAcPy::at(this as usize).set_unk_2061(2);
                 acpy_a_anim_row(this, 41, 0x218);
             }
         }
@@ -22475,19 +22463,19 @@ pub unsafe fn fn_801305b0(this: usize) {
             }
             crate::platform::call1(0x8013_0040, t);
             if crate::platform::call1(0x8005_E740, ea4) == 0 {
-                crate::platform::write_u8(this + 0x2061, 2);
+                DAcPy::at(this as usize).set_unk_2061(2);
                 acpy_a_anim_row(this, 41, 0x218);
             }
         }
         2 => {
             if acpy_a_is_end(this) != 0 {
-                crate::platform::write_u8(this + 0x2061, 0);
+                DAcPy::at(this as usize).set_unk_2061(0);
                 acpy_a_anim_row(this, 36, 0x1DC);
             }
         }
         4 => {
             if acpy_a_vcall60(this, 0x3C8) == 0 {
-                crate::platform::write_u8(this + 0x2061, 0);
+                DAcPy::at(this as usize).set_unk_2061(0);
                 acpy_a_anim_row(this, 36, 0x1DC);
             }
         }
@@ -22506,7 +22494,7 @@ pub unsafe fn fn_801305b0(this: usize) {
 /// original's slot, handed to `0x8015F470` and read back.
 pub unsafe fn fn_80131470(this: usize) {
     let t = this as u32;
-    if crate::platform::read_u32(this + 0x1090) != 5 || acpy_a_vcall60(this, 0x3C8) != 0 {
+    if DaPlBase::at(this as usize).terrain_kind() != 5 || acpy_a_vcall60(this, 0x3C8) != 0 {
         crate::platform::call2(0x8013_0500, t, 1);
         return;
     }
@@ -22515,11 +22503,11 @@ pub unsafe fn fn_80131470(this: usize) {
     }
     crate::platform::call1(0x8012_FF40, t);
     let mut flag: u32 = 0;
-    match crate::platform::read_u8(this + 0x2061) {
+    match DAcPy::at(this as usize).unk_2061() {
         0 => {
-            if crate::platform::read_u32(this + 0x14A8) == 0 {
-                crate::platform::write_f32(this + 0x2064, acpy_a_k(0x58FC));
-                crate::platform::write_u8(this + 0x2061, 1);
+            if DaPlBase::at(this as usize).unk_14a8() == 0 {
+                DAcPy::at(this as usize).set_unk_2064(acpy_a_k(0x58FC));
+                DAcPy::at(this as usize).set_unk_2061(1);
                 acpy_a_anim_row(this, 34, 0x1C4);
             }
         }
@@ -22527,23 +22515,23 @@ pub unsafe fn fn_80131470(this: usize) {
             if acpy_a_check_frame(this, acpy_a_k(0x58FC)) != 0 || acpy_a_check_frame(this, acpy_a_k(0x5824)) != 0 {
                 crate::platform::call3(0x8005_7E70, t, 0x140, 0);
             }
-            let model = crate::platform::read_u32(this + 0x2A64) as usize;
+            let model = DAcPy::at(this as usize).unk_2a64() as usize;
             let rate = crate::platform::guest_fn!(0x8016_80C0usize, fn(usize) -> f64);
             // observed: `stfs f1,8(r1)`; `addi r3,r1,8` -> `0x8015F470`.
             let local = crate::platform::GuestLocal::at_frame(8, rate(model + 0x28) as f32);
             let chase = crate::platform::guest_fn!(0x8015_F470usize, fn(usize, f32, f32) -> u32);
-            if acpy_a_k(0x58FC) == crate::platform::read_f32(this + 0x2064) {
+            if acpy_a_k(0x58FC) == DAcPy::at(this as usize).unk_2064() {
                 crate::platform::call1(0x8013_0040, t);
                 let _ = chase(
                     local.as_mut_ptr() as usize,
-                    crate::platform::read_f32(this + 0x2064),
+                    DAcPy::at(this as usize).unk_2064(),
                     acpy_a_k(0x5920),
                 );
             } else {
                 // observed: f1 still holds the `+0x2064` load of the compare.
                 let _ = chase(
                     local.as_mut_ptr() as usize,
-                    crate::platform::read_f32(this + 0x2064),
+                    DAcPy::at(this as usize).unk_2064(),
                     acpy_a_k(0x58B0),
                 );
             }
@@ -22558,7 +22546,7 @@ pub unsafe fn fn_80131470(this: usize) {
                 flag = 1;
             }
             if acpy_a_is_end(this) != 0 {
-                crate::platform::write_u8(this + 0x2061, 3);
+                DAcPy::at(this as usize).set_unk_2061(3);
                 acpy_a_anim_row(this, 0xA1, 0x7B8);
             }
         }
@@ -22567,8 +22555,8 @@ pub unsafe fn fn_80131470(this: usize) {
                 return;
             }
             if acpy_a_is_end(this) != 0 {
-                crate::platform::write_f32(this + 0x2064, acpy_a_k(0x58FC));
-                crate::platform::write_u8(this + 0x2061, 1);
+                DAcPy::at(this as usize).set_unk_2064(acpy_a_k(0x58FC));
+                DAcPy::at(this as usize).set_unk_2061(1);
                 acpy_a_anim_row(this, 34, 0x1C4);
             }
         }
@@ -22591,17 +22579,17 @@ pub unsafe fn fn_80131870(this: usize) {
     if crate::platform::call1(0x8013_0340, t) != 0 {
         return;
     }
-    if crate::platform::read_u32(this + 0x1090) != 5 {
+    if DaPlBase::at(this as usize).terrain_kind() != 5 {
         crate::platform::call1(0x8013_1990, t);
     } else {
         crate::platform::call2(0x8005_6C70, t, 0x3B);
         crate::platform::call2(0x8013_0F40, t, 0);
     }
-    match crate::platform::read_u8(this + 0x2061) {
+    match DAcPy::at(this as usize).unk_2061() {
         0 => {
             if acpy_a_check_frame(this, acpy_a_k(0x660C)) != 0 {
                 crate::platform::call2(0x8013_BB90, t, 0);
-                crate::platform::write_u8(this + 0x2061, 1);
+                DAcPy::at(this as usize).set_unk_2061(1);
             }
         }
         1 => {
@@ -22612,9 +22600,9 @@ pub unsafe fn fn_80131870(this: usize) {
             if acpy_a_is_end(this) == 0 {
                 return;
             }
-            if crate::platform::read_u32(this + 0x1090) == 5 {
+            if DaPlBase::at(this as usize).terrain_kind() == 5 {
                 crate::platform::call2(0x8013_0DA0, t, 1);
-            } else if crate::platform::read_u32(this + 0x10D4) & 1 != 0 {
+            } else if DaPlBase::at(this as usize).flags_10d4() & 1 != 0 {
                 crate::platform::call2(0x8013_0B20, t, 1);
             } else {
                 crate::platform::call2(0x8013_0500, t, 1);
@@ -22636,32 +22624,32 @@ pub unsafe fn fn_80131870(this: usize) {
 /// value is used, as elsewhere in the port).
 pub unsafe fn fn_80132f60(this: usize) {
     let t = this as u32;
-    let ea4 = (this + 0xEA4) as u32;
+    let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
     if crate::platform::call1(0x8013_2C70, t) != 0 {
         return;
     }
-    if crate::platform::read_u32(this + 0x2B8) != 1 {
+    if DActor::at(this as usize).bc().unk_cc() != 1 {
         let probe = crate::platform::guest_fn!(0x8013_96C0usize, fn(usize, f32, f32) -> u32);
         if probe(this, acpy_a_k(0x7838), acpy_a_k(0x5928)) != 0
             || crate::platform::call3(0x8005_79C0, t, 0, 0) != 0
         {
-            let id = match crate::platform::read_u32(this + 0x1090) {
+            let id = match DaPlBase::at(this as usize).terrain_kind() {
                 0 => 0x137,
                 3 => 0x138,
                 _ => 0x136,
             };
             crate::platform::call3(0x8005_7E70, t, id, 0);
-            let facing = u32::from(crate::platform::read_u8(this + 0x348));
+            let facing = u32::from(DActor::at(this as usize).facing());
             let angle = acpy_a_vcall60_1(this, 0x444, facing);
-            crate::platform::write_u16(this + 0x102, angle as u16);
+            DBaseActor::at(this as usize).angle().set_y((angle as u16) as i16);
             return;
         }
         if crate::platform::call1(0x8005_E620, ea4) != 0 {
-            crate::platform::write_u32(this + 0x14A4, 2);
-            crate::platform::write_u32(this + 0x14AC, 0);
+            DaPlBase::at(this as usize).set_unk_14a4(2);
+            DaPlBase::at(this as usize).set_unk_14ac(0);
             acpy_a_anim_row(this, 55, 0x2C0);
-            crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
-            crate::platform::write_f32(this + 0x10C, acpy_a_k(0x5928));
+            DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x5928));
+            DBaseActor::at(this as usize).set_forward_speed(acpy_a_k(0x5928));
             crate::platform::call2(0x8005_6C70, t, 0x4A);
             return;
         }
@@ -22670,7 +22658,7 @@ pub unsafe fn fn_80132f60(this: usize) {
     }
     crate::platform::call1(0x8013_2A80, t);
     let mut rate = acpy_a_k(0x58FC);
-    let other = crate::platform::read_u32(this + 0x2BC) as usize;
+    let other = DActor::at(this as usize).bc().unk_d0() as usize;
     if other != 0 {
         // observed: `lha r3,0xC2(r3)`, `bl 0x802DE514`, `extsh`, capped at 128.
         let half = crate::platform::read_u16(other + 0xC2) as i16 as i32 as u32;
@@ -22685,26 +22673,26 @@ pub unsafe fn fn_80132f60(this: usize) {
         rate = crate::platform::fadds(f64::from(acpy_a_k(0x58FC)), f64::from(product));
     }
     if crate::platform::call1(0x8005_E4F0, ea4) == 0 {
-        crate::platform::write_u32(this + 0x1C9C, 0);
+        DAcPy::at(this as usize).set_unk_1c9c(0);
     }
     let zero = acpy_a_k(0x5928);
-    if !(crate::platform::read_f32(this + 0xEC) == zero) {
+    if !(DBaseActor::at(this as usize).speed().y() == zero) {
         let scale = if crate::platform::call1(0x8005_E610, ea4) != 0 {
             acpy_a_k(0x57B8)
         } else {
             acpy_a_k(0x58A4)
         };
         let mut speed = crate::platform::fmuls(f64::from(scale), f64::from(rate));
-        if crate::platform::read_f32(this + 0xEC) < acpy_a_k(0x5928) {
+        if DBaseActor::at(this as usize).speed().y() < acpy_a_k(0x5928) {
             speed = -speed;
         }
         acpy_a_anim(this, 53, speed, acpy_a_k(0x5928), acpy_a_k(0x5928));
-        crate::platform::write_u32(this + 0x1C9C, 5);
+        DAcPy::at(this as usize).set_unk_1c9c(5);
         crate::platform::call1(0x8013_2D40, t);
         return;
     }
-    if !(crate::platform::read_f32(this + 0xE8) == zero) {
-        if crate::platform::read_u32(this + 0x1C9C) == 0 {
+    if !(DBaseActor::at(this as usize).speed().x() == zero) {
+        if DAcPy::at(this as usize).unk_1c9c() == 0 {
             let scale = if crate::platform::call1(0x8005_E610, ea4) != 0 {
                 acpy_a_k(0x57B8)
             } else {
@@ -22742,7 +22730,7 @@ pub unsafe fn fn_80132f60(this: usize) {
 /// `fctiwz`/`0x43300000` scratch words at `r1+0x78`/`r1+0x7C` are not written.
 pub unsafe fn fn_801332d0(this: usize) {
     let t = this as u32;
-    let ea4 = (this + 0xEA4) as u32;
+    let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
     if crate::platform::call1(0x8013_2C70, t) != 0 {
         return;
     }
@@ -22756,7 +22744,7 @@ pub unsafe fn fn_801332d0(this: usize) {
         let joint_at = joint.as_mut_ptr() as usize as u32;
         let scale_at = scale.as_mut_ptr() as usize as u32;
         let point_at = point.as_mut_ptr() as usize as u32;
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         let vtable = crate::platform::read_u32(model) as usize;
         let entry = crate::platform::read_u32(vtable + 0x50) as usize;
         crate::platform::call3(entry, model as u32, joint_at, 14);
@@ -22765,7 +22753,7 @@ pub unsafe fn fn_801332d0(this: usize) {
         crate::platform::call3(0x801C_0540, joint_at, scale_at, joint_at);
         crate::platform::call2(0x8016_F130, joint_at, point_at);
         // observed: `extsb` of `+0x38D`, r4 = 0x80324E9C, r6 = the vector.
-        let player = crate::platform::read_u8(this + 0x38D) as i8 as i32 as u32;
+        let player = (DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32;
         crate::platform::call6(0x8008_FC40, player, 0x8032_4E9C, 0, point_at, 0, 0);
         crate::platform::call3(0x8005_7E70, t, 0x13A, 0);
     }
@@ -22774,16 +22762,16 @@ pub unsafe fn fn_801332d0(this: usize) {
         let value = crate::platform::fsubs(low, acpy_a_k64(0x57A8));
         let done = value >= acpy_a_k(0x5848) && crate::platform::call1(0x8005_E4D0, ea4) != 0;
         if done || acpy_a_is_end(this) != 0 {
-            crate::platform::write_u32(this + 0x14A4, 1);
+            DaPlBase::at(this as usize).set_unk_14a4(1);
             return;
         }
         if crate::platform::call1(0x8005_E620, ea4) != 0 {
-            crate::platform::write_u32(this + 0x14AC, 1);
+            DaPlBase::at(this as usize).set_unk_14ac(1);
         }
         let value = crate::platform::fsubs(low, acpy_a_k64(0x57A8));
-        if value >= acpy_a_k(0x57B0) && crate::platform::read_u32(this + 0x14AC) != 0 {
+        if value >= acpy_a_k(0x57B0) && DaPlBase::at(this as usize).unk_14ac() != 0 {
             acpy_a_model_f(this, 0x84, acpy_a_k(0x5928));
-            crate::platform::write_u32(this + 0x14AC, 0);
+            DaPlBase::at(this as usize).set_unk_14ac(0);
         }
     }
     let value = crate::platform::fsubs(low, acpy_a_k64(0x57A8));
@@ -22804,17 +22792,17 @@ pub unsafe fn fn_801332d0(this: usize) {
 pub unsafe fn fn_801334f0(this: usize) {
     let t = this as u32;
     crate::platform::call2(0x8005_6C70, t, 0x7A);
-    match crate::platform::read_u32(this + 0x1C94) {
+    match DAcPy::at(this as usize).unk_1c94() {
         0 => {
             if acpy_a_is_end(this) != 0 {
-                crate::platform::write_u32(this + 0x1C94, 1);
+                DAcPy::at(this as usize).set_unk_1c94(1);
                 acpy_a_anim_row(this, 52, 0x29C);
             }
         }
         2 => {
             crate::platform::call2(0x8005_6CB0, t, 0x7A);
             acpy_a_anim_row(this, 52, 0x29C);
-            crate::platform::write_u32(this + 0x14A4, 1);
+            DaPlBase::at(this as usize).set_unk_14a4(1);
         }
         _ => {}
     }
@@ -22838,23 +22826,23 @@ pub unsafe fn fn_80133860(this: usize, angle: u32, f1: f32) {
     let c = cos(crate::platform::fmuls(f64::from(acpy_a_k(0x5820)), index));
     let sin = crate::platform::guest_fn!(0x8023_7BD0usize, fn(f32) -> f64);
     let s = sin(crate::platform::fmuls(f64::from(acpy_a_k(0x5820)), index));
-    let z_size = f64::from(crate::platform::read_f32(this + 0x1C8C));
-    let x_size = f64::from(crate::platform::read_f32(this + 0x1C88));
+    let z_size = f64::from(DAcPy::at(this as usize).unk_1c8c());
+    let x_size = f64::from(DAcPy::at(this as usize).unk_1c88());
     let x = crate::platform::fadds(
         f64::from(crate::platform::fadds(
-            f64::from(crate::platform::read_f32(this + 0x1C7C)),
+            f64::from(DAcPy::at(this as usize).unk_1c7c()),
             f64::from(crate::platform::fmuls(c, x_size)),
         )),
         f64::from(crate::platform::fmuls(s, z_size)),
     );
     let z = crate::platform::fsubs(
         f64::from(crate::platform::fadds(
-            f64::from(crate::platform::read_f32(this + 0x1C84)),
+            f64::from(DAcPy::at(this as usize).unk_1c84()),
             f64::from(crate::platform::fmuls(c, z_size)),
         )),
         f64::from(crate::platform::fmuls(s, x_size)),
     );
-    let y = crate::platform::read_f32(this + 0xB0);
+    let y = DBaseActor::at(this as usize).pos().y();
     let point = crate::platform::GuestLocal::at_frame(0xC, [x, y, z]);
     let set = crate::platform::guest_fn!(0x8013_3950usize, fn(usize, u32, usize, f32));
     set(this, angle, point.as_mut_ptr() as usize, f1);
@@ -22873,16 +22861,16 @@ pub unsafe fn fn_801339e0(this: usize, step: u32) {
     if crate::platform::call2(0x8013_37E0, this as u32, step) == 0 {
         return;
     }
-    let angle = u32::from(crate::platform::read_u16(this + 0x1C98)).wrapping_add(step);
-    crate::platform::write_u16(this + 0x1C98, angle as u16);
-    crate::platform::write_u16(this + 0x102, angle as u16);
+    let angle = u32::from(DAcPy::at(this as usize).unk_1c98()).wrapping_add(step);
+    DAcPy::at(this as usize).set_unk_1c98(angle as u16);
+    DBaseActor::at(this as usize).angle().set_y((angle as u16) as i16);
     if angle & 0xFFFF == 0x8000 {
-        crate::platform::write_u8(this + 0x1035, 1);
+        DaPlBase::at(this as usize).set_unk_1035(1);
     } else {
-        crate::platform::write_u8(this + 0x1035, 2);
+        DaPlBase::at(this as usize).set_unk_1035(2);
     }
-    crate::platform::write_f32(this + 0x1544, acpy_a_k(0x58FC));
-    crate::platform::write_u32(this + 0x1C94, 2);
+    DAcPy::at(this as usize).set_unk_1544(acpy_a_k(0x58FC));
+    DAcPy::at(this as usize).set_unk_1c94(2);
 }
 
 /// Starting to hang: zeroes the speed, then waits or moves on.
@@ -22895,9 +22883,9 @@ pub unsafe fn fn_801339e0(this: usize, step: u32) {
 /// high - every branch and call from the listing.
 pub unsafe fn fn_80133d90(this: usize) {
     let t = this as u32;
-    let ea4 = (this + 0xEA4) as u32;
-    crate::platform::write_f32(this + 0x10C, acpy_a_k(0x5928));
-    crate::platform::write_u8(this + 0x1DC8, 0);
+    let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
+    DBaseActor::at(this as usize).set_forward_speed(acpy_a_k(0x5928));
+    DAcPy::at(this as usize).set_unk_1dc8(0);
     if acpy_a_is_end(this) != 0 {
         crate::platform::call1(0x8013_3E10, t);
         return;
@@ -22918,22 +22906,22 @@ pub unsafe fn fn_80133d90(this: usize) {
 /// original's slot, filled by `0x8005E7A0` and stored as a byte.
 pub unsafe fn fn_80134410(this: usize) {
     let t = this as u32;
-    let ea4 = (this + 0xEA4) as u32;
+    let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
     if crate::platform::call1(0x8005_E6F0, ea4) != 0 {
-        crate::platform::write_u32(this + 0x14AC, 1);
+        DaPlBase::at(this as usize).set_unk_14ac(1);
     }
-    if acpy_a_frame(this) >= f64::from(acpy_a_k(0x5868)) && crate::platform::read_u32(this + 0x14AC) != 0 {
+    if acpy_a_frame(this) >= f64::from(acpy_a_k(0x5868)) && DaPlBase::at(this as usize).unk_14ac() != 0 {
         let direction = crate::platform::GuestLocal::at_frame_unwritten(8, 0u32);
         if crate::platform::call2(0x8005_E7A0, ea4, direction.as_mut_ptr() as usize as u32) != 0 {
-            crate::platform::write_u8(this + 0x348, *direction as u8);
+            DActor::at(this as usize).set_facing(*direction as u8);
         }
         crate::platform::call1(0x8013_4850, t);
         return;
     }
     if acpy_a_is_end(this) != 0 {
         crate::platform::call1(0x8013_44E0, t);
-        let facing = crate::platform::read_u8(this + 0x348) ^ 1;
-        crate::platform::write_u8(this + 0x348, facing);
+        let facing = DActor::at(this as usize).facing() ^ 1;
+        DActor::at(this as usize).set_facing(facing);
         crate::platform::call2(0x8005_6CB0, t, 0x97);
     }
 }
@@ -22948,15 +22936,15 @@ pub unsafe fn fn_80134410(this: usize) {
 /// high - every branch and call from the listing.
 pub unsafe fn fn_80134520(this: usize) {
     let t = this as u32;
-    let ea4 = (this + 0xEA4) as u32;
-    if crate::platform::read_u32(this + 0x10D8) & 0x800 == 0 {
-        let facing = crate::platform::read_u8(this + 0x348) ^ 1;
-        crate::platform::write_u8(this + 0x348, facing);
+    let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
+    if DaPlBase::at(this as usize).flags_10d8() & 0x800 == 0 {
+        let facing = DActor::at(this as usize).facing() ^ 1;
+        DActor::at(this as usize).set_facing(facing);
         let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5CAC, 0);
         return;
     }
     crate::platform::call1(0x8013_4160, t);
-    crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
+    DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x5928));
     if crate::platform::call1(0x8005_E500, ea4) != 0 {
         crate::platform::call1(0x8013_4700, t);
     } else if crate::platform::call1(0x8005_E4F0, ea4) != 0 {
@@ -22974,14 +22962,14 @@ pub unsafe fn fn_80134520(this: usize) {
 /// high - every branch and call from the listing.
 pub unsafe fn fn_80134600(this: usize) {
     let t = this as u32;
-    let ea4 = (this + 0xEA4) as u32;
+    let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
     crate::platform::call1(0x8013_4160, t);
     if acpy_a_check_frame(this, acpy_a_k(0x5928)) != 0 {
         crate::platform::call3(0x8005_7E70, t, 0x125, 0);
     }
-    crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
-    if crate::platform::read_u32(this + 0x10D8) & 0x800 == 0 {
-        crate::platform::write_f32(this + 0xB0, crate::platform::read_f32(this + 0x1DD0));
+    DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x5928));
+    if DaPlBase::at(this as usize).flags_10d8() & 0x800 == 0 {
+        DBaseActor::at(this as usize).pos().set_y(crate::platform::read_f32(this + 0x1DD0));
     }
     if crate::platform::call1(0x8005_E500, ea4) != 0 {
         crate::platform::call1(0x8013_4700, t);
@@ -22993,10 +22981,10 @@ pub unsafe fn fn_80134600(this: usize) {
     }
     if crate::platform::call1(0x8005_E610, ea4) != 0 {
         acpy_a_model_f(this, 0x8C, acpy_a_k(0x57B8));
-        crate::platform::write_f32(this + 0xEC, acpy_a_k(0x58A4));
+        DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x58A4));
     } else {
         acpy_a_model_f(this, 0x8C, acpy_a_k(0x58A4));
-        crate::platform::write_f32(this + 0xEC, acpy_a_k(0x58FC));
+        DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x58FC));
     }
 }
 
@@ -23010,15 +22998,15 @@ pub unsafe fn fn_80134600(this: usize) {
 /// high - every branch and call from the listing.
 pub unsafe fn fn_80134740(this: usize) {
     let t = this as u32;
-    let ea4 = (this + 0xEA4) as u32;
-    if crate::platform::read_u32(this + 0x10D8) & 0x800 == 0 {
-        let facing = crate::platform::read_u8(this + 0x348) ^ 1;
-        crate::platform::write_u8(this + 0x348, facing);
+    let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
+    if DaPlBase::at(this as usize).flags_10d8() & 0x800 == 0 {
+        let facing = DActor::at(this as usize).facing() ^ 1;
+        DActor::at(this as usize).set_facing(facing);
         let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5CAC, 0);
         return;
     }
     crate::platform::call1(0x8013_4160, t);
-    crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
+    DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x5928));
     if crate::platform::call1(0x8005_E4F0, ea4) != 0 {
         crate::platform::call1(0x8013_45C0, t);
         return;
@@ -23030,10 +23018,10 @@ pub unsafe fn fn_80134740(this: usize) {
     if crate::platform::call1(0x8005_E610, ea4) != 0 {
         // observed: `fmuls f0,f0,f1` with f0 = r2-0x58D4, f1 = r2-0x5784.
         let speed = crate::platform::fmuls(f64::from(acpy_a_k(0x58D4)), f64::from(acpy_a_k(0x5784)));
-        crate::platform::write_f32(this + 0xEC, speed);
+        DBaseActor::at(this as usize).speed().set_y(speed);
         acpy_a_model_f(this, 0x8C, acpy_a_k(0x5784));
     } else {
-        crate::platform::write_f32(this + 0xEC, acpy_a_k(0x58D4));
+        DBaseActor::at(this as usize).speed().set_y(acpy_a_k(0x58D4));
         acpy_a_model_f(this, 0x8C, acpy_a_k(0x58FC));
     }
     crate::platform::call3(0x8005_7F60, t, 0x126, 0);
@@ -23074,7 +23062,7 @@ const fn acpy_b_r13(off: u16) -> usize {
 /// # Confidence
 /// high - literal loads.
 unsafe fn acpy_b_actor_method(actor: usize, slot: usize) -> usize {
-    let vtable = crate::platform::read_u32(actor + 0x60) as usize;
+    let vtable = crate::platform::read_u32(actor + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
     crate::platform::read_u32(vtable + slot) as usize
 }
 
@@ -23154,37 +23142,37 @@ unsafe fn acpy_b_chase(value: usize, target: f32, step: f32) {
 pub unsafe fn fn_80135530(this: usize) {
     crate::platform::call2(0x8005_6C70, this as u32, 25);
     crate::platform::call2(0x8005_6C70, this as u32, 155);
-    if crate::platform::read_u32(this + 0x10D8) & 0x100 == 0 {
+    if DaPlBase::at(this as usize).flags_10d8() & 0x100 == 0 {
         // vtable +0x294 with (this, state 0x80375C2C, 0).
         let method = acpy_b_actor_method(this, 0x294);
         crate::platform::call3(method, this as u32, 0x8037_5C2C, 0);
         return;
     }
-    if crate::platform::call1(0x8005_E540, (this + 0xEA4) as u32) != 0 {
+    if crate::platform::call1(0x8005_E540, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         crate::platform::call1(0x8013_5220, this as u32);
         return;
     }
-    if crate::platform::call1(0x8005_E6F0, (this + 0xEA4) as u32) != 0 {
+    if crate::platform::call1(0x8005_E6F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         let method = acpy_b_actor_method(this, 0x294);
         crate::platform::call3(method, this as u32, 0x8037_6370, 0);
         return;
     }
     crate::platform::call2(0x8013_5070, this as u32, 1);
-    let speed = crate::platform::read_f32(this + 0x10C);
+    let speed = DBaseActor::at(this as usize).forward_speed();
     let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
     if speed == zero {
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         if crate::platform::read_u32(model + 0x154) == 59 {
             return;
         }
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x2F0);
         let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x2F4);
         acpy_b_model_anim(model, 59, f1, f2, zero);
         return;
     }
     crate::platform::call1(0x8013_4C80, this as u32);
-    let speed = crate::platform::read_f32(this + 0x10C);
+    let speed = DBaseActor::at(this as usize).forward_speed();
     let base = crate::platform::read_f32(acpy_b_r2(0xA6E4));
     let magnitude = speed.abs(); // fabs + frsp
     let low = crate::platform::read_f32(acpy_b_r2(0xA6D8));
@@ -23198,22 +23186,22 @@ pub unsafe fn fn_80135530(this: usize) {
     }
     let scale = crate::platform::read_f32(acpy_b_r2(0xA6E8));
     // r4 = word table at r2-0x5778, indexed by the byte at +0x348.
-    let index = (crate::platform::read_u8(this + 0x348) as u32) << 2;
+    let index = (DActor::at(this as usize).facing() as u32) << 2;
     let rate = crate::platform::fmuls(scale as f64, rate as f64);
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let one = crate::platform::read_f32(acpy_b_r2(0xA704));
     let anim = crate::platform::read_u32((acpy_b_r2(0xA888) as u32).wrapping_add(index) as usize);
     let current = crate::platform::read_u32(model + 0x154);
     let rate = crate::platform::fadds(one as f64, rate as f64);
     if current != anim {
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         let f2 = crate::platform::read_f32(acpy_b_r2(0xA700));
         let f3 = crate::platform::read_f32(acpy_b_r2(0xA6D8));
         acpy_b_model_anim(model, anim, rate, f2, f3);
     }
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     acpy_b_model_rate(model, rate);
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let frame = crate::platform::read_f32(acpy_b_r2(0xA704));
     if acpy_b_check_frame(model + 0x28, frame) != 0 {
         crate::platform::call3(0x8005_7E70, this as u32, 0x130, 0);
@@ -23245,14 +23233,14 @@ pub unsafe fn fn_80135d20(this: usize) {
 pub unsafe fn fn_80136c10(this: usize) {
     crate::platform::call1(0x8004_7530, this as u32);
     crate::platform::call1(0x8013_68F0, this as u32);
-    if crate::platform::read_u8(this + 0x1526) & 0x4 == 0
-        && crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) != 0
+    if DAcPy::at(this as usize).unk_1526() & 0x4 == 0
+        && crate::platform::call1(0x8005_E500, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
     {
         crate::platform::call1(0x8013_6DD0, this as u32);
         return;
     }
-    if crate::platform::read_u8(this + 0x1526) & 0x2 == 0
-        && crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) != 0
+    if DAcPy::at(this as usize).unk_1526() & 0x2 == 0
+        && crate::platform::call1(0x8005_E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
     {
         crate::platform::call1(0x8013_6C90, this as u32);
     }
@@ -23268,29 +23256,29 @@ pub unsafe fn fn_80136c10(this: usize) {
 /// high - literal branches and constant stores.
 pub unsafe fn fn_80136cd0(this: usize) {
     crate::platform::call1(0x8004_7530, this as u32);
-    if crate::platform::read_u32(this + 0x1DEC) == 0 {
+    if DAcPy::at(this as usize).unk_1dec() == 0 {
         crate::platform::call1(0x8013_2340, this as u32);
     }
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     if acpy_b_check_frame(model + 0x28, crate::platform::read_f32(acpy_b_r2(0xA704))) != 0 {
         crate::platform::call1(0x8013_5EF0, this as u32);
     }
-    if crate::platform::call1(0x8005_E610, (this + 0xEA4) as u32) != 0 {
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    if crate::platform::call1(0x8005_E610, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         acpy_b_model_rate(model, crate::platform::read_f32(acpy_b_r2(0xA848)));
-        crate::platform::write_f32(this + 0x1DF0, crate::platform::read_f32(acpy_b_r2(0xA75C)));
+        DAcPy::at(this as usize).set_unk_1df0(crate::platform::read_f32(acpy_b_r2(0xA75C)));
     } else {
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         acpy_b_model_rate(model, crate::platform::read_f32(acpy_b_r2(0xA75C)));
-        crate::platform::write_f32(this + 0x1DF0, crate::platform::read_f32(acpy_b_r2(0xA704)));
+        DAcPy::at(this as usize).set_unk_1df0(crate::platform::read_f32(acpy_b_r2(0xA704)));
     }
-    if crate::platform::read_u8(this + 0x1526) & 0x4 == 0
-        && crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) != 0
+    if DAcPy::at(this as usize).unk_1526() & 0x4 == 0
+        && crate::platform::call1(0x8005_E500, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
     {
         crate::platform::call1(0x8013_6DD0, this as u32);
         return;
     }
-    if crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) == 0 {
+    if crate::platform::call1(0x8005_E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         crate::platform::call1(0x8013_6BB0, this as u32);
     }
 }
@@ -23306,17 +23294,17 @@ pub unsafe fn fn_80136cd0(this: usize) {
 /// byte read, as in the listing.
 pub unsafe fn fn_80136e10(this: usize) {
     crate::platform::call1(0x8004_7530, this as u32);
-    if crate::platform::read_u32(this + 0x1DEC) == 0 {
+    if DAcPy::at(this as usize).unk_1dec() == 0 {
         crate::platform::call1(0x8013_2340, this as u32);
     }
     crate::platform::call1(0x8013_5F20, this as u32);
-    let flags = crate::platform::read_u8(this + 0x1526);
-    crate::platform::write_f32(this + 0x1DF0, crate::platform::read_f32(acpy_b_r2(0xA72C)));
-    if flags & 0x2 == 0 && crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) != 0 {
+    let flags = DAcPy::at(this as usize).unk_1526();
+    DAcPy::at(this as usize).set_unk_1df0(crate::platform::read_f32(acpy_b_r2(0xA72C)));
+    if flags & 0x2 == 0 && crate::platform::call1(0x8005_E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         crate::platform::call1(0x8013_6C90, this as u32);
         return;
     }
-    if crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) == 0 {
+    if crate::platform::call1(0x8005_E500, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         crate::platform::call1(0x8013_6BB0, this as u32);
     }
 }
@@ -23331,45 +23319,45 @@ pub unsafe fn fn_80136e10(this: usize) {
 /// # Confidence
 /// high - literal branches; `fneg` is Rust's `-` (sign flip).
 pub unsafe fn fn_80136eb0(this: usize) {
-    if crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) != 0
-        && crate::platform::read_u8(this + 0x1526) & 0x2 != 0
+    if crate::platform::call1(0x8005_E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
+        && DAcPy::at(this as usize).unk_1526() & 0x2 != 0
     {
         crate::platform::call1(0x8013_7130, this as u32);
         return;
     }
-    let speed = if crate::platform::call1(0x8005_E610, (this + 0xEA4) as u32) != 0 {
+    let speed = if crate::platform::call1(0x8005_E610, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         crate::platform::read_f32(acpy_b_r2(0xA75C))
     } else {
         crate::platform::read_f32(acpy_b_r2(0xA704))
     };
-    let rate = if crate::platform::call1(0x8005_E610, (this + 0xEA4) as u32) != 0 {
+    let rate = if crate::platform::call1(0x8005_E610, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         crate::platform::read_f32(acpy_b_r2(0xA848))
     } else {
         crate::platform::read_f32(acpy_b_r2(0xA75C))
     };
-    if crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) != 0
-        && crate::platform::read_u8(this + 0x1526) & 0x2 == 0
+    if crate::platform::call1(0x8005_E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
+        && DAcPy::at(this as usize).unk_1526() & 0x2 == 0
     {
-        crate::platform::write_f32(this + 0x1DF0, speed);
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        DAcPy::at(this as usize).set_unk_1df0(speed);
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
         acpy_b_model_anim(model, 53, rate, zero, zero);
         crate::platform::call1(0x8013_5F50, this as u32);
         return;
     }
-    if crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) != 0
-        && crate::platform::read_u8(this + 0x1526) & 0x4 == 0
+    if crate::platform::call1(0x8005_E500, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
+        && DAcPy::at(this as usize).unk_1526() & 0x4 == 0
     {
         let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
-        crate::platform::write_f32(this + 0x1DF0, -speed);
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
+        DAcPy::at(this as usize).set_unk_1df0(-speed);
         acpy_b_model_anim(model, 53, -rate, zero, zero);
         crate::platform::call1(0x8013_5F50, this as u32);
         return;
     }
     let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
-    crate::platform::write_f32(this + 0x1DF0, zero);
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    DAcPy::at(this as usize).set_unk_1df0(zero);
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x29C);
     let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x2A0);
     acpy_b_model_anim(model, 52, f1, f2, zero);
@@ -23386,26 +23374,26 @@ pub unsafe fn fn_80136eb0(this: usize) {
 /// high - `0x80132530` returns `f1` (a table getter), subtracted from `+0xB0`
 /// with `fsubs`.
 pub unsafe fn fn_80137030(this: usize) {
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     if crate::platform::call1(0x8016_9020, (model + 0x28) as u32) == 0 {
         return;
     }
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
     let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x29C);
     acpy_b_model_anim(model, 52, f1, zero, zero);
     let getter = crate::platform::guest_fn!(0x8013_2530usize, fn(u32) -> f32);
     let offset = getter(this as u32);
-    let y = crate::platform::read_f32(this + 0xB0);
-    crate::platform::write_u32(this + 0x1538, 10);
-    crate::platform::write_f32(this + 0xB0, crate::platform::fsubs(y as f64, offset as f64));
+    let y = DBaseActor::at(this as usize).pos().y();
+    DAcPy::at(this as usize).set_unk_1538(10);
+    DBaseActor::at(this as usize).pos().set_y(crate::platform::fsubs(y as f64, offset as f64));
     crate::platform::call2(0x8005_6C70, this as u32, 54);
     crate::platform::call1(0x8013_6EA0, this as u32);
-    if crate::platform::call2(0x800D_1510, (this + 0x14FC) as u32, 1) != 0 {
+    if crate::platform::call2(0x800D_1510, (this + crate::game::layouts::DAcPy::OFFSET_UNK_14FC) as u32, 1) != 0 {
         return;
     }
-    crate::platform::write_u32(this + 0x1DE8, 30);
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    DAcPy::at(this as usize).set_unk_1de8(30);
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
     let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x74);
     acpy_b_model_anim(model, 6, f1, zero, zero);
@@ -23465,7 +23453,7 @@ pub unsafe fn fn_80139210(this: usize, kind: u32, flag: u32) -> u32 {
     if kind == 2 || kind == 0 {
         let method = acpy_b_actor_method(this, 0x434);
         crate::platform::call3(method, this as u32, 44, 0);
-        let player = crate::platform::read_u8(this + 0x38D) as i8 as i32 as u32; // extsb
+        let player = (DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32; // extsb
         let manager = crate::platform::read_u32(acpy_b_r13(0xA988));
         crate::platform::call5(0x800D_8BB0, manager, player, 4, 0, 0);
     }
@@ -23484,16 +23472,16 @@ pub unsafe fn fn_80139210(this: usize, kind: u32, flag: u32) -> u32 {
 pub unsafe fn fn_8013c6c0(this: usize) {
     crate::platform::call1(0x8014_1EE0, this as u32);
     crate::platform::call1(0x8013_D060, this as u32);
-    if (crate::platform::read_u16(this + 0x17CE) as i16) < 3000 {
-        crate::platform::write_u16(this + 0x17CE, 3000);
+    if (DAcPy::at(this as usize).unk_17ce() as i16) < 3000 {
+        DAcPy::at(this as usize).set_unk_17ce(3000);
     }
-    if crate::platform::read_u32(this + 0x10D4) & 0x2 != 0 {
-        crate::platform::write_f32(this + 0xEC, crate::platform::read_f32(0x802F_570C + 0x10));
+    if DaPlBase::at(this as usize).flags_10d4() & 0x2 != 0 {
+        DBaseActor::at(this as usize).speed().set_y(crate::platform::read_f32(0x802F_570C + 0x10));
     }
-    if crate::platform::read_u32(this + 0x10D4) & 0x1 != 0 {
-        crate::platform::write_u32(this + 0x17C4, 0);
+    if DaPlBase::at(this as usize).flags_10d4() & 0x1 != 0 {
+        DAcPy::at(this as usize).set_unk_17c4(0);
     }
-    if crate::platform::read_u32(this + 0x14A4) == 0 {
+    if DaPlBase::at(this as usize).unk_14a4() == 0 {
         let target = crate::platform::read_f32(acpy_b_r2(0xA6FC));
         let step = crate::platform::read_f32(acpy_b_r2(0xA740));
         acpy_b_chase(this + 0xEC, target, step);
@@ -23502,16 +23490,16 @@ pub unsafe fn fn_8013c6c0(this: usize) {
         let step = crate::platform::read_f32(0x802F_570C + 0x30);
         acpy_b_chase(this + 0xEC, target, step);
     }
-    let timer = crate::platform::read_u32(this + 0x17C4);
+    let timer = DAcPy::at(this as usize).unk_17c4();
     if timer != 0 {
-        crate::platform::write_u32(this + 0x17C4, timer.wrapping_sub(1));
+        DAcPy::at(this as usize).set_unk_17c4(timer.wrapping_sub(1));
     }
-    if crate::platform::read_u32(this + 0x17C4) == 0 {
+    if DAcPy::at(this as usize).unk_17c4() == 0 {
         crate::platform::call1(0x8013_C7C0, this as u32);
-        if crate::platform::read_u32(this + 0x14A4) == 0 {
-            crate::platform::write_u32(this + 0x14A8, 30);
+        if DaPlBase::at(this as usize).unk_14a4() == 0 {
+            DaPlBase::at(this as usize).set_unk_14a8(30);
         } else {
-            crate::platform::write_u32(this + 0x14A8, 10);
+            DaPlBase::at(this as usize).set_unk_14a8(10);
         }
     }
 }
@@ -23527,21 +23515,21 @@ pub unsafe fn fn_8013c6c0(this: usize) {
 /// high - literal branches; `+0x17CE` compares are signed (`lha`).
 pub unsafe fn fn_8013c850(this: usize) {
     let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
-    if crate::platform::read_f32(this + 0xEC) < zero {
+    if DBaseActor::at(this as usize).speed().y() < zero {
         crate::platform::call2(0x8005_6CB0, this as u32, 39);
     }
     if crate::platform::call2(0x8005_6CF0, this as u32, 41) != 0 {
-        crate::platform::write_f32(this + 0x118, crate::platform::read_f32(0x802F_570C + 0x18));
+        DBaseActor::at(this as usize).set_fall_speed_limit(crate::platform::read_f32(0x802F_570C + 0x18));
     } else {
-        crate::platform::write_f32(this + 0x118, crate::platform::read_f32(0x802F_570C + 0x14));
+        DBaseActor::at(this as usize).set_fall_speed_limit(crate::platform::read_f32(0x802F_570C + 0x14));
     }
     crate::platform::call2(0x8005_6CB0, this as u32, 168);
     crate::platform::call2(0x8005_6C70, this as u32, 169);
     crate::platform::call2(0x8005_6C70, this as u32, 146);
-    if crate::platform::read_u32(this + 0x10D4) & 0x1 != 0 {
+    if DaPlBase::at(this as usize).flags_10d4() & 0x1 != 0 {
         let method = acpy_b_actor_method(this, 0x414);
         crate::platform::call1(method, this as u32);
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x80);
         let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x84);
         let f3 = crate::platform::read_f32(acpy_b_r2(0xA6D8));
@@ -23550,37 +23538,37 @@ pub unsafe fn fn_8013c850(this: usize) {
         crate::platform::call3(method, this as u32, 0x8037_5CEC, 0);
         return;
     }
-    if (crate::platform::read_u16(this + 0x17CE) as i16) < 2000 {
+    if (DAcPy::at(this as usize).unk_17ce() as i16) < 2000 {
         crate::platform::call2(0x8005_6CB0, this as u32, 41);
     } else {
         crate::platform::call2(0x8005_6C70, this as u32, 41);
     }
     crate::platform::call1(0x8013_D230, this as u32);
-    if (crate::platform::read_u16(this + 0x17CE) as i16) < 1000 {
-        crate::platform::write_u16(this + 0x17CE, 1000);
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    if (DAcPy::at(this as usize).unk_17ce() as i16) < 1000 {
+        DAcPy::at(this as usize).set_unk_17ce(1000);
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
         if crate::platform::read_u32(model + 0x154) != 158 {
-            let model = crate::platform::read_u32(this + 0x2A64) as usize;
+            let model = DAcPy::at(this as usize).unk_2a64() as usize;
             let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x794);
             let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x798);
             let f3 = crate::platform::read_f32(acpy_b_r2(0xA6D8));
             acpy_b_model_anim(model, 158, f1, f2, f3);
         }
     }
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     if crate::platform::read_u32(model + 0x154) == 158 {
         let hit = acpy_b_check_frame(model + 0x28, crate::platform::read_f32(acpy_b_r2(0xA730))) != 0 || {
-            let model = crate::platform::read_u32(this + 0x2A64) as usize;
+            let model = DAcPy::at(this as usize).unk_2a64() as usize;
             acpy_b_check_frame(model + 0x28, crate::platform::read_f32(acpy_b_r2(0xA8D4))) != 0
         };
         if hit {
             crate::platform::call3(0x8005_7E70, this as u32, 284, 0);
         }
     }
-    if crate::platform::call1(0x8005_E780, (this + 0xEA4) as u32) != 0 {
-        crate::platform::write_u16(this + 0x17CE, 5000);
-        let model = crate::platform::read_u32(this + 0x2A64) as usize;
-        crate::platform::write_u16(this + 0x17D0, 1);
+    if crate::platform::call1(0x8005_E780, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
+        DAcPy::at(this as usize).set_unk_17ce(5000);
+        let model = DAcPy::at(this as usize).unk_2a64() as usize;
+        DAcPy::at(this as usize).set_unk_17d0(1);
         let f3 = crate::platform::read_f32(acpy_b_r2(0xA6D8));
         let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x674);
         let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x678);
@@ -23603,13 +23591,13 @@ pub unsafe fn fn_8013ddd0(this: usize) {
         return;
     }
     let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
-    crate::platform::write_f32(this + 0x114, zero);
-    crate::platform::write_f32(this + 0x10C, zero);
-    crate::platform::write_f32(this + 0x10C4, zero);
-    crate::platform::write_f32(this + 0x10C8, zero);
-    crate::platform::write_f32(this + 0x10CC, zero);
-    crate::platform::write_f32(this + 0x10D0, zero);
-    crate::platform::write_f32(this + 0xEC, zero);
+    DBaseActor::at(this as usize).set_gravity(zero);
+    DBaseActor::at(this as usize).set_forward_speed(zero);
+    DaPlBase::at(this as usize).set_unk_10c4(zero);
+    DaPlBase::at(this as usize).set_unk_10c8(zero);
+    DaPlBase::at(this as usize).set_unk_10cc(zero);
+    DaPlBase::at(this as usize).set_unk_10d0(zero);
+    DBaseActor::at(this as usize).speed().set_y(zero);
     crate::platform::call3(0x8004_E290, this as u32, 0x8037_6770, 0);
 }
 
@@ -23632,11 +23620,11 @@ pub unsafe fn fn_8013e630(this: usize) -> u32 {
     if crate::platform::call2(method, state as u32, 0x8037_67F0) == 0 {
         return 0;
     }
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let method = acpy_b_object_method(model, 0x4C);
     crate::platform::call1(method, model as u32);
     crate::platform::call2(0x8005_6C70, this as u32, 187);
-    crate::platform::write_u32(this + 0x1458, 1);
+    DaPlBase::at(this as usize).set_unk_1458(1);
     1
 }
 
@@ -23673,7 +23661,7 @@ pub unsafe fn fn_8013e750(this: usize) -> u32 {
 /// `r2-0x56F8` is read with `lfsx` (4-byte floats).
 pub unsafe fn fn_8013f4d0(this: usize) {
     crate::platform::call3(0x8004_74E0, this as u32, 0xFFFF_8000, 2);
-    let door = crate::platform::read_u32(this + 0x100C);
+    let door = DaPlBase::at(this as usize).unk_100c();
     if door == 0 {
         return;
     }
@@ -23684,9 +23672,9 @@ pub unsafe fn fn_8013f4d0(this: usize) {
     if crate::platform::read_u32(actor + 0x5D0) == 0 {
         return;
     }
-    let x = crate::platform::read_f32(this + 0xAC);
-    let centre = crate::platform::read_f32(this + 0x3FC);
-    let index = crate::platform::read_u32(this + 0x1548) << 2;
+    let x = DBaseActor::at(this as usize).pos().x();
+    let centre = DaPlBase::at(this as usize).unk_3fc();
+    let index = DAcPy::at(this as usize).unk_1548() << 2;
     let distance = crate::platform::fsubs(x as f64, centre as f64);
     let limit = crate::platform::read_f32((acpy_b_r2(0xA908) as u32).wrapping_add(index) as usize);
     let distance = distance.abs(); // fabs + frsp
@@ -23708,8 +23696,8 @@ pub unsafe fn fn_8013f4d0(this: usize) {
 /// (`extsh r4,r0`) for `0x800474E0`.
 pub unsafe fn fn_8013f620(this: usize) {
     let near = crate::platform::read_f32(acpy_b_r2(0xA704));
-    let x = crate::platform::read_f32(this + 0xAC);
-    let centre = crate::platform::read_f32(this + 0x3FC);
+    let x = DBaseActor::at(this as usize).pos().x();
+    let centre = DaPlBase::at(this as usize).unk_3fc();
     let distance = crate::platform::fsubs(x as f64, centre as f64).abs();
     if distance < near {
         crate::platform::call1(0x8013_F6E0, this as u32);
@@ -23722,8 +23710,8 @@ pub unsafe fn fn_8013f620(this: usize) {
         crate::platform::call2(method, this as u32, 1)
     };
     crate::platform::call3(0x8004_74E0, this as u32, angle as u16 as i16 as i32 as u32, 2);
-    let target = crate::platform::read_f32(this + 0x3FC);
-    let step = crate::platform::read_f32(this + 0x10C);
+    let target = DaPlBase::at(this as usize).unk_3fc();
+    let step = DBaseActor::at(this as usize).forward_speed();
     acpy_b_chase(this + 0xAC, target, step);
 }
 
@@ -23743,12 +23731,12 @@ pub unsafe fn fn_8013f750(this: usize) {
     let step = crate::platform::read_f32(acpy_b_r2(0xA764));
     acpy_b_chase(this + 0x2A70, target, step);
     crate::platform::call3(0x8015_F3B0, (this + 0x154C) as u32, 255, 15);
-    if crate::platform::read_u32(this + 0x1548) == 0 {
-        let target = crate::platform::read_f32(this + 0x3FC);
+    if DAcPy::at(this as usize).unk_1548() == 0 {
+        let target = DaPlBase::at(this as usize).unk_3fc();
         let step = crate::platform::read_f32(acpy_b_r2(0xA73C));
         acpy_b_chase(this + 0xAC, target, step);
     }
-    if crate::platform::read_u32(this + 0x145C) != 0 {
+    if DaPlBase::at(this as usize).unk_145c() != 0 {
         return;
     }
     let mut still_out: u32 = 0; // r30
@@ -23772,23 +23760,23 @@ pub unsafe fn fn_8013f750(this: usize) {
         }
     }
     if still_out == 0 && entering == 0 {
-        let door = crate::platform::read_u32(this + 0x100C);
+        let door = DaPlBase::at(this as usize).unk_100c();
         if door != 0 {
             let actor = crate::platform::call1(0x8016_2D00, door) as usize;
             if actor != 0 {
-                let state = crate::platform::read_u32(actor + 0x5CC);
+                let state = DaPlBase::at(actor as usize).unk_5cc();
                 if state.wrapping_sub(1) <= 1 {
-                    crate::platform::write_u32(actor + 0x5CC, 3);
+                    DaPlBase::at(actor as usize).set_unk_5cc(3);
                 }
-                crate::platform::write_u32(this + 0x1458, 3);
+                DaPlBase::at(this as usize).set_unk_1458(3);
             }
         }
     } else {
-        crate::platform::write_u32(this + 0x1458, 4);
+        DaPlBase::at(this as usize).set_unk_1458(4);
     }
-    crate::platform::write_f32(this + 0x2A70, crate::platform::read_f32(acpy_b_r2(0xA6D8)));
+    DAcPy::at(this as usize).set_unk_2a70(crate::platform::read_f32(acpy_b_r2(0xA6D8)));
     crate::platform::call2(0x8005_6C70, this as u32, 187);
-    crate::platform::write_u32(this + 0x145C, 20);
+    DaPlBase::at(this as usize).set_unk_145c(20);
 }
 
 /// Exit-door demo, wait for the door to close, then finish the demo.
@@ -23801,10 +23789,10 @@ pub unsafe fn fn_8013f750(this: usize) {
 /// high - the door actor's vtable `+0x280` is the "closed" check.
 pub unsafe fn fn_8013f8c0(this: usize) {
     crate::platform::call3(0x8004_74E0, this as u32, 0xFFFF_8000, 2);
-    if crate::platform::read_u32(this + 0x145C) != 0 {
+    if DaPlBase::at(this as usize).unk_145c() != 0 {
         return;
     }
-    let door = crate::platform::read_u32(this + 0x100C);
+    let door = DaPlBase::at(this as usize).unk_100c();
     if door == 0 {
         return;
     }
@@ -23818,7 +23806,7 @@ pub unsafe fn fn_8013f8c0(this: usize) {
     }
     let method = acpy_b_actor_method(this, 0x124);
     crate::platform::call2(method, this as u32, 1);
-    crate::platform::write_u32(this + 0x1458, 5);
+    DaPlBase::at(this as usize).set_unk_1458(5);
 }
 
 /// Ends the pipe-cannon demo: moves the player to `position` and changes the
@@ -23832,8 +23820,8 @@ pub unsafe fn fn_8013f8c0(this: usize) {
 /// high - the two `lfs`/`stfs` pairs are copied as bits; the tail call
 /// passes `r6` = `0x80350000` as the listing leaves it.
 pub unsafe fn fn_8013faa0(this: usize, position: usize) {
-    crate::platform::write_u32(this + 0xAC, crate::platform::read_u32(position));
-    crate::platform::write_u32(this + 0xB0, crate::platform::read_u32(position + 4));
+    DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::platform::read_u32(position)));
+    DBaseActor::at(this as usize).pos().set_y(f32::from_bits(crate::platform::read_u32(position + 4)));
     crate::platform::call4(0x8004_E290, this as u32, 0x8035_476C, 0, 0x8035_0000);
 }
 
@@ -23848,22 +23836,22 @@ pub unsafe fn fn_8013faa0(this: usize, position: usize) {
 /// high - the last call's `r3` (`0x8004E040`) is the return value, as the
 /// listing falls into the epilogue; `0x80127470` returns `f1`.
 pub unsafe fn fn_80140f40(this: usize) -> u32 {
-    let current = crate::platform::read_u32(this + 0x1090);
-    let next = crate::platform::read_u32(this + 0x14E0);
+    let current = DaPlBase::at(this as usize).terrain_kind();
+    let next = DAcPy::at(this as usize).unk_14e0();
     if current == next {
         return 0;
     }
     let method = acpy_b_actor_method(this, 0xE4);
     crate::platform::call3(method, this as u32, next, 0);
     crate::platform::call1(0x8004_E050, this as u32);
-    let player = crate::platform::read_u8(this + 0x38D) as i8 as i32 as u32; // extsb
+    let player = (DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32; // extsb
     crate::platform::call1(0x8006_A7D0, player);
     crate::platform::call2(0x8014_1460, this as u32, 1);
-    if crate::platform::read_u32(this + 0x1090) == 3 {
+    if DaPlBase::at(this as usize).terrain_kind() == 3 {
         let limit_fn = crate::platform::guest_fn!(0x8012_7470usize, fn(u32) -> f32);
         let limit = limit_fn(this as u32);
-        if crate::platform::read_f32(this + 0xEC) > limit {
-            crate::platform::write_f32(this + 0xEC, limit);
+        if DBaseActor::at(this as usize).speed().y() > limit {
+            DBaseActor::at(this as usize).speed().set_y(limit);
         }
         crate::platform::call1(0x8012_E5A0, this as u32);
     }
@@ -23882,17 +23870,17 @@ pub unsafe fn fn_80140f40(this: usize) -> u32 {
 /// result picks `+0x14DC`; the last call's `r3` falls through as the return.
 pub unsafe fn fn_80141320(this: usize) -> u32 {
     let tick = crate::platform::call1(0x8014_0FF0, this as u32);
-    let changing = crate::platform::read_u8(this + 0x153E) as i8;
-    let mut kind = crate::platform::read_u32(this + 0x1090);
+    let changing = DAcPy::at(this as usize).unk_153e() as i8;
+    let mut kind = DaPlBase::at(this as usize).terrain_kind();
     if changing != 0 {
         if tick & 1 != 0 {
-            kind = crate::platform::read_u32(this + 0x14DC);
+            kind = DAcPy::at(this as usize).unk_14dc();
         }
         if kind == 0 || kind == 3 {
-            let current = crate::platform::read_u32(this + 0x1090);
-            kind = if current == 0 && crate::platform::read_u32(this + 0x14DC) == 3 {
+            let current = DaPlBase::at(this as usize).terrain_kind();
+            kind = if current == 0 && DAcPy::at(this as usize).unk_14dc() == 3 {
                 0
-            } else if current == 3 && crate::platform::read_u32(this + 0x14DC) == 0 {
+            } else if current == 3 && DAcPy::at(this as usize).unk_14dc() == 0 {
                 0
             } else {
                 1
@@ -23900,9 +23888,9 @@ pub unsafe fn fn_80141320(this: usize) -> u32 {
         }
     } else {
         crate::platform::call2(0x8014_1460, this as u32, 0);
-        crate::platform::write_u32(this + 0x1078, 8);
+        DaPlBase::at(this as usize).set_unk_1078(8);
     }
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let method = acpy_b_object_method(model, 0x30);
     crate::platform::call2(method, model as u32, kind);
     let variant = match kind {
@@ -23910,7 +23898,7 @@ pub unsafe fn fn_80141320(this: usize) -> u32 {
         6 => 2,
         _ => 0,
     };
-    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let model = DAcPy::at(this as usize).unk_2a64() as usize;
     let method = acpy_b_object_method(model, 0x34);
     crate::platform::call2(method, model as u32, variant);
     crate::platform::call1(0x8004_E040, this as u32)
@@ -24039,7 +24027,7 @@ pub unsafe fn fn_80142430(cc: usize, other: usize) {
 pub unsafe fn fn_801472b0(this: usize, timer: u32, mode: u32) {
     crate::platform::write_u32(this + 0x27F0, timer);
     crate::platform::write_u32(this + 0x27E8, mode);
-    crate::platform::call3(0x8005_E3B0, (this + 0xEA4) as u32, 0, mode);
+    crate::platform::call3(0x8005_E3B0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0, mode);
 }
 
 /// Starts the midway-flag power-up effect: 90 frames, flag set.
@@ -24051,6 +24039,6 @@ pub unsafe fn fn_801472b0(this: usize, timer: u32, mode: u32) {
 /// # Confidence
 /// high - two literal stores.
 pub unsafe fn fn_801474d0(this: usize) {
-    crate::platform::write_u32(this + 0x27FC, 90);
-    crate::platform::write_u32(this + 0x2800, 1);
+    DAcPy::at(this as usize).set_unk_27fc(90);
+    DAcPy::at(this as usize).set_unk_2800(1);
 }

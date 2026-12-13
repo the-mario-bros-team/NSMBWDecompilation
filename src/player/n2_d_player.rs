@@ -1,4 +1,4 @@
-//! `da2DPlayer_c`: 23 functions.
+//! `da2DPlayer_c`: 29 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1458,4 +1458,303 @@ pub unsafe fn fn_80758310(this: usize) {
         inner as u32,
         0u32,
     );
+}
+
+/// Allocates `0x384` bytes and runs the constructor at `0x80757AB0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80757a80` at `0x80757A80` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80757a80_FUN_80757a80.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the allocated object is not returned.
+///
+/// # Side effects
+/// Calls `0x801628C0(0x384)` and, when the result is non-null, calls
+/// `0x80757AB0` with the new object in `r3`.
+///
+/// # Safety
+/// Must run on the target allocator, and `0x80757AB0` must accept the
+/// `0x384`-byte layout.
+///
+/// # Confidence
+/// high - the size literal, the allocator call, the null test and the
+/// constructor call are literal; the constructor itself stays address-only.
+pub unsafe fn fn_80757a80() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x384) as usize;
+    if object != 0 {
+        abi_call1!(crate::platform::rel(0x8075_7AB0), object);
+    }
+    object // r3: the new actor (the constructor returns it), or 0
+}
+
+/// Clears `+0x380` and dispatches slot `+0x18` of the `+0x26C` interface.
+///
+/// # Original
+/// - Ghidra: `FUN_80759a20` at `0x80759A20` (36 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80759a20_FUN_80759a20.c`
+///
+/// # Arguments
+/// * `this` - object with the latch at `+0x380` and interface at `+0x26C`.
+///
+/// # Returns
+/// The slot's return value, or `this` on the early return.
+///
+/// # Side effects
+/// When `+0x380` is non-zero: writes `0` and dispatches slot `+0x18`.
+///
+/// # Safety
+/// The `+0x26C` vtable must be live when the latch is set.
+///
+/// # Confidence
+/// high - `lwz`/`cmpi`/`bclr 12,2`, the zero store and the `lwzu`/`bctr` are
+/// literal.
+pub unsafe fn fn_80759a20(this: usize) -> u32 {
+    if platform::read_u32(this + 0x380) == 0 {
+        return this as u32;
+    }
+    platform::write_u32(this + 0x380, 0);
+    vmethod0(this + 0x26C, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80759c00` at `0x80759C00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80759c00_FUN_80759c00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80759c00(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80759c30` at `0x80759C30` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80759c30_FUN_80759c30.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80759c30(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
+}
+
+/// Registers the eleven `da2DPlayer_c` state descriptors.
+///
+/// Before the descriptors the function initialises a shared data block at
+/// `0x80813BC0` from REL constants `0x807CEA10..0x807CEA4C`, guarded by the
+/// byte at `0x808325B9`. Each descriptor uses vtable `0x80814260`, nine
+/// parameter words from a 0x24-byte block, callback [`fn_8075a5a0`], and a node
+/// at `descriptor-0x10`.
+///
+/// # Original
+/// `FUN_80759C60`, `0x80759C60`, 2,364 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80759c60_FUN_80759c60.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the shared block at `0x80813BC0..0x80813C0A`, eleven descriptors and
+/// eleven registry nodes, and the guard byte `0x808325B9`.
+///
+/// # Safety
+/// The REL data and BSS descriptors must be readable/writable; run once.
+///
+/// # Confidence
+/// high - all eleven state strings and descriptor fields are explicit. Ghidra
+/// prints `unaff_GQR0`/`ldexpf` lines at the entry and exit because it misreads
+/// the paired-single `psq_st` save/restore of `f30`/`f31`; those are compiler
+/// save/restore only (`// observed:` 0x8075A578/0x8075A580 are inside the save
+/// area) and have no Rust-visible effect.
+pub unsafe fn fn_80759c60() {
+    if platform::read_u8(crate::platform::rel(0x8083_25B9)) == 0 {
+        // observed: fifteen words, with 0x80813BDC deliberately skipped.
+        platform::write_u32(crate::platform::rel(0x8081_3BC0), platform::read_u32(crate::platform::rel(0x807C_EA10)));
+        platform::write_u32(crate::platform::rel(0x8081_3BC4), platform::read_u32(crate::platform::rel(0x807C_EA14)));
+        platform::write_u32(crate::platform::rel(0x8081_3BC8), platform::read_u32(crate::platform::rel(0x807C_EA18)));
+        platform::write_u32(crate::platform::rel(0x8081_3BCC), platform::read_u32(crate::platform::rel(0x807C_EA1C)));
+        platform::write_u32(crate::platform::rel(0x8081_3BD0), platform::read_u32(crate::platform::rel(0x807C_EA20)));
+        platform::write_u32(crate::platform::rel(0x8081_3BD4), platform::read_u32(crate::platform::rel(0x807C_EA24)));
+        platform::write_u32(crate::platform::rel(0x8081_3BD8), platform::read_u32(crate::platform::rel(0x807C_EA28)));
+        platform::write_u32(crate::platform::rel(0x8081_3BE0), platform::read_u32(crate::platform::rel(0x807C_EA2C)));
+        platform::write_u32(crate::platform::rel(0x8081_3BE4), platform::read_u32(crate::platform::rel(0x807C_EA30)));
+        platform::write_u32(crate::platform::rel(0x8081_3BE8), platform::read_u32(crate::platform::rel(0x807C_EA34)));
+        platform::write_u32(crate::platform::rel(0x8081_3BEC), platform::read_u32(crate::platform::rel(0x807C_EA38)));
+        platform::write_u32(crate::platform::rel(0x8081_3BF0), platform::read_u32(crate::platform::rel(0x807C_EA3C)));
+        platform::write_u32(crate::platform::rel(0x8081_3BF4), platform::read_u32(crate::platform::rel(0x807C_EA40)));
+        platform::write_u32(crate::platform::rel(0x8081_3BF8), platform::read_u32(crate::platform::rel(0x807C_EA44)));
+        platform::write_u32(crate::platform::rel(0x8081_3BFC), platform::read_u32(crate::platform::rel(0x807C_EA48)));
+        // observed: four bytes copied from the literal at 0x807CEA4C.
+        platform::write_u32(crate::platform::rel(0x8081_3C00), platform::read_u32(crate::platform::rel(0x807C_EA4C)));
+        platform::write_u16(crate::platform::rel(0x8081_3C04), 0x3000);
+        platform::write_u16(crate::platform::rel(0x8081_3C06), 0x7FFF);
+        platform::write_u16(crate::platform::rel(0x8081_3C08), 1000);
+        platform::write_u16(crate::platform::rel(0x8081_3C0A), 0x2000);
+        platform::write_u8(crate::platform::rel(0x8083_25B9), 1);
+    }
+
+    register_state_desc(
+        crate::platform::rel(0x8083_22C0),
+        crate::platform::rel(0x8081_40D4),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_3F48),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_22B0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2300),
+        crate::platform::rel(0x8081_40F8),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_3F6C),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_22F0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2340),
+        crate::platform::rel(0x8081_411C),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_3F90),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_2330),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2380),
+        crate::platform::rel(0x8081_4140),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_3FB4),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_2370),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_23C0),
+        crate::platform::rel(0x8081_4168),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_3FD8),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_23B0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2400),
+        crate::platform::rel(0x8081_418C),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_3FFC),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_23F0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2440),
+        crate::platform::rel(0x8081_41AC),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_4020),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_2430),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2480),
+        crate::platform::rel(0x8081_41D8),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_4044),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_2470),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_24C0),
+        crate::platform::rel(0x8081_4200),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_4068),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_24B0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2500),
+        crate::platform::rel(0x8081_4220),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_408C),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_24F0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2540),
+        crate::platform::rel(0x8081_4240),
+        crate::platform::rel(0x8081_4260),
+        crate::platform::rel(0x8081_40B0),
+        crate::platform::rel(0x8075_A5A0),
+        crate::platform::rel(0x8083_2530),
+    );
+}
+
+/// Destroys a registered `da2DPlayer_c` state object.
+///
+/// # Original
+/// `FUN_8075A5A0`, `0x8075A5A0`, 88 bytes,
+/// `work/ghidra/rel-d-basesNP/export/8075a5a0_FUN_8075a5a0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - state object, or null.
+/// * `free` - positive when the caller owns the storage.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and optionally `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live state object.
+///
+/// # Confidence
+/// high - standard registered destructor shape.
+pub unsafe fn fn_8075a5a0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
 }

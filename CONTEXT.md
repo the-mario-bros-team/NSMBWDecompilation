@@ -70,6 +70,10 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   `docs/rust-plan/main-bodies-left-out.tsv` (333 system bodies the gate cannot run, the rest
   failing bodies, most of them in other holders' folders). Earlier result:
   [audit and replay results](docs/rust-plan/audit-final.md).
+- **Merged full-set gate (2026-12-13):** tabled bodies register by default except the 108
+  documented `EXCLUDED` in `crates/native-hooks/src/lib.rs`; with the untabled set the gate
+  passes at 22,995 switched, 25,749 validated at budget 8, 0 failed, 1,027 inconclusive
+  (identical counts before/after the player typing pass below).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
   and so has every `dBaseActor_c` one (the last three, `postDelete`,
@@ -102,8 +106,13 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
   - REL owners: `tools/rel-owners.py` places 7,324 of 7,649 ownerless REL
     functions and the move has run (`38acf57`): 325 are still unowned
-    (`docs/LAYOUT.md`, "Still to do"); 15 functions owned by `src/player/`
-    classes stay in `bases.rs` for that folder's holder.
+    (`docs/LAYOUT.md`, "Still to do"). The 15 player-owned functions have now
+    moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
+    `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
+    `src/player/yoshi/yoshi_fire.rs`). A ctor-vtable profile-naming rule was
+    scored leave-one-out against the named profiles on 2026-12-13 and
+    rejected: 55/100 correct (sibling classes share a base-ctor vtable), so
+    the 325 stay unowned until a signal clears the ~100% bar.
   - Coverage: `scripts/rust-sweep.ps1 -Scenes <file>` runs scene lists
     (`scripts/scenes/`: `check.txt`, `a.txt`, `b.txt` ran on 2026-12-01;
     `c.txt` has untested multiplayer and world-map press scripts) and
@@ -121,8 +130,13 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   - `dBaseActor_c::construct` (`0x8006CA80`, `0x8006CBA0`, base-chain holder's
     files) differs on courses past 1-1: the stack address it leaves in
     `0x80429D98` is 0x20 off (a callee one frame too high: `platform::in_frame`).
-  - The player's own fields (`daPlBase_c`/`dAcPy_c` past `0x394`) have no
-    layout yet; the player files use the base-chain views only.
+  - The player's own fields (`daPlBase_c` `0x394..0x14D8`, `dAcPy_c`
+    `0x14D8..0x2D08`) have layouts and views; what remains is converting the
+    ~281 raw `>=0x394` accesses left in the core player files (mixed-width,
+    array and other-object sites the typing tool leaves raw) and naming
+    `unk_*` fields as bodies get typed. Classes under an intermediate base
+    with no proven size of its own (`daEnKuriboBase_c`, `daEnShell_c`,
+    `dEnBoss_c`, ...) are still unlaid.
 
 ## Running the gate
 
@@ -258,6 +272,36 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-13, Claude on PLEXPC (Phase 1 switch complete + player typing):**
+  every tabled body is switched in by default except the 108 documented
+  `EXCLUDED` in `crates/native-hooks/src/lib.rs` (never-returns, `asm!` stubs,
+  hardware polls, thread/context blockers, mapped `strcmp`, allocator-address
+  artefacts); `NSMBW_RUST_BODIES_GATED_ONLY=1` restores the gated-only set and
+  untabled bodies keep their gated-only rule. Merged with the 2026-12-10
+  wiring the gate passes at 22,995 switched / 25,749 validated (budget 8) /
+  0 failed. Fixes landed along the way include the `format`-keyed case table
+  in `fn_801c47d0`, `fn_802d3040`'s dropped second argument, the `0xFEEBDAED`
+  DVD magic, the `owner*2` BTA event stride, GQR0/GQR3/GQR5 constants in the
+  bres paired-single family (the adapter GPR is caller garbage), first/second
+  argument swaps in `fn_8023f370`/`f5a0`/`fa30`, the `fn_802696b0` receiver,
+  six zero stores in `fn_802ab550`, and two host dereferences of guest
+  addresses (`step_short_clamped_wrap`, `w270_read_f64`); plain platform
+  writes now bump the guest epoch so `GuestLocal` copies re-read after a
+  callee writes through their guest address. Player typing: 23 fields added
+  to `daPlBase_c`/`dAcPy_c` layouts (hottest `unk_ea4`, 182 raw sites),
+  `layouts.rs` regenerated, `type-views.py` + owner pass converted ~690
+  accesses in `player.rs`/`player_base.rs`/`game/player.rs` plus 32 in
+  `yoshi.rs`, and 286 address-of sites now use `OFFSET_UNK_*` constants;
+  raw `>=0x394` accesses in the core player files fell from ~947 to ~281
+  (mixed-width/array/other-object sites the tool leaves raw). The 15
+  player-owned REL functions moved out of `bases.rs` (`da2DPlayer_c` x6,
+  `daYoshiEgg_c` x6, `daYoshiFire_c` x3 into new `yoshi_fire.rs`); name table,
+  `MOVED.tsv` and both adapter tables updated. A ctor-vtable profile-naming
+  rule for the 325 unowned REL functions was scored leave-one-out (55/100
+  correct - sibling classes share a base-ctor vtable) and rejected; it needs
+  a signal that clears the ~100% bar like the existing rules. Gate identical
+  before/after the typing pass (22,995 / 25,749 / 0 failed).
 
 - **2026-12-10, Jett's AI (Phase 1.5 untabled bodies switched into the gate):** the
   generator takes `untabled:<dir>` (scans `pub unsafe fn fn_<hex>` with `# Original (untabled)`

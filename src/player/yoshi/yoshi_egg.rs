@@ -1,4 +1,4 @@
-//! `daYoshiEgg_c`: 16 functions.
+//! `daYoshiEgg_c`: 22 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -776,4 +776,299 @@ pub unsafe fn fn_807a4450(actor: usize) {
     platform::write_u8(actor + 0x60E, 1);
     platform::write_u16(actor + 0x60C, 0xD);
     fn_807a3ec0(actor, 1);
+}
+
+/// Constructs the egg actor and its model/effect holders.
+///
+/// # Original
+/// - Ghidra: `FUN_807a3880` at `0x807A3880` (188 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3880_FUN_807a3880.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new actor, or 0 when allocation fails.
+///
+/// # Side effects
+/// Allocates `0x610` bytes, runs the base constructor `0x80094E80`, installs
+/// vtable `0x8081C740`, initialises the `+0x524` model accessor, the
+/// `+0x544` model, the `+0x584` clip and the `+0x5CC` effect controller, and
+/// writes the two interface vtables `0x803295D8`/`0x80329548`.
+///
+/// # Safety
+/// The allocator, the base constructor and the NW4R sub-object constructors
+/// must be initialised.
+///
+/// # Confidence
+/// high - the size, the vtables and every offset are literal.
+pub unsafe fn fn_807a3880() -> usize {
+    let actor = abi_call1!(0x8016_28C0, 0x610) as usize;
+    if actor != 0 {
+        // observed: Ghidra drops the `this` argument of 0x80094E80.
+        abi_call1!(0x8009_4E80, actor);
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_C740));
+        abi_call1!(0x8006_9020, actor + 0x524);
+        platform::write_u32(actor + 0x540, 0);
+        abi_call1!(0x8016_9CD0, actor + 0x544);
+        abi_call1!(0x8016_8D10, actor + 0x584);
+        platform::write_u32(actor + 0x584, crate::platform::rel(0x807E_3E98));
+        platform::write_u32(actor + 0x5BC, 0);
+        platform::write_u32(actor + 0x5C0, 0x8032_95D8);
+        platform::write_u32(actor + 0x5C4, 0);
+        platform::write_u32(actor + 0x5C8, 0);
+        abi_call1!(0x8016_A5E0, actor + 0x5CC);
+        platform::write_u32(actor + 0x5C0, 0x8032_9548);
+        platform::write_u32(actor + 0x5E8, 0);
+    }
+    actor
+}
+
+/// Copies the egg actor transform into its model.
+///
+/// # Original
+/// - Ghidra: `FUN_807a3c00` at `0x807A3C00` (244 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3c00_FUN_807a3c00.c`
+///
+/// # Arguments
+/// * `actor` - egg actor; position `+0xAC`, rotation `+0x100..+0x104`,
+///   matrix `+0x7C`, scale `+0xDC`, model `+0x544`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Applies `0x80064AF0`, rebuilds `+0x7C`, composes the scale block through
+/// `0x801C0C60`/`0x801C0540`, writes the three rotation angles and binds the
+/// matrix to the model.
+///
+/// # Safety
+/// `actor` must be live and the `+0x544` model initialised.
+///
+/// # Confidence
+/// high - the rotation/position copies and all four matrix calls are explicit.
+pub unsafe fn fn_807a3c00(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let mut rotation = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        rotation.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (actor + 0x7C) as u32,
+    );
+
+    let mut scale = crate::platform::GuestLocal::new( [0u32; 13]);
+    call_f32x3_u32(
+        0x801C_0C60,
+        platform::read_f32(actor + 0xDC),
+        platform::read_f32(actor + 0xE0),
+        platform::read_f32(actor + 0xE4),
+        scale.as_mut_ptr() as u32,
+    );
+    abi_call3!(
+        0x801C_0540,
+        actor + 0x7C,
+        scale.as_mut_ptr() as u32,
+        actor + 0x7C
+    );
+
+    let mut rot_y = crate::platform::GuestLocal::new( rotation[1]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, (rot_y.as_mut_ptr() as *mut u16) as u32);
+    let mut rot_x = crate::platform::GuestLocal::new( rotation[0]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, (rot_x.as_mut_ptr() as *mut u16) as u32);
+    let mut rot_z = crate::platform::GuestLocal::new( rotation[2]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, (rot_z.as_mut_ptr() as *mut u16) as u32);
+
+    abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);
+    abi_call2!(0x8016_A1A0, actor + 0x544, 0);
+}
+
+/// Registers the six `daYoshiEgg_c` state descriptors.
+///
+/// Each descriptor uses vtable `0x8081CB7C`, nine parameter words from a
+/// 0x24-byte block, callback [`fn_807a4de0`], and a node at
+/// `descriptor - 0x10`.
+///
+/// # Original
+/// `FUN_807A4930`, `0x807A4930`, 1,200 bytes,
+/// `work/ghidra/rel-d_basesNP/export/807a4930_FUN_807a4930.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds six 0x30-byte descriptors and six registry nodes. The
+/// `0x802DCD74` / `0x802DCDC0` calls in the C are compiler save/restore
+/// fragments and are omitted.
+///
+/// # Safety
+/// The REL state data and the BSS descriptors must be readable/writable; run
+/// once during boot.
+///
+/// # Confidence
+/// high - all six state strings and every descriptor field are explicit.
+pub unsafe fn fn_807a4930() {
+    // observed: StateID_UpMove.
+    register_state_desc(
+        crate::platform::rel(0x8083_30E0),
+        crate::platform::rel(0x8081_CAB0),
+        crate::platform::rel(0x8081_CB7C),
+        crate::platform::rel(0x8081_C9D8),
+        crate::platform::rel(0x807A_4DE0),
+        crate::platform::rel(0x8083_30D0),
+    );
+    // observed: StateID_DownMove.
+    register_state_desc(
+        crate::platform::rel(0x8083_3120),
+        crate::platform::rel(0x8081_CAD0),
+        crate::platform::rel(0x8081_CB7C),
+        crate::platform::rel(0x8081_C9FC),
+        crate::platform::rel(0x807A_4DE0),
+        crate::platform::rel(0x8083_3110),
+    );
+    // observed: StateID_MultiJumpUp.
+    register_state_desc(
+        crate::platform::rel(0x8083_3160),
+        crate::platform::rel(0x8081_CAF0),
+        crate::platform::rel(0x8081_CB7C),
+        crate::platform::rel(0x8081_CA20),
+        crate::platform::rel(0x807A_4DE0),
+        crate::platform::rel(0x8083_3150),
+    );
+    // observed: StateID_MultiJumpDown.
+    register_state_desc(
+        crate::platform::rel(0x8083_31A0),
+        crate::platform::rel(0x8081_CB14),
+        crate::platform::rel(0x8081_CB7C),
+        crate::platform::rel(0x8081_CA44),
+        crate::platform::rel(0x807A_4DE0),
+        crate::platform::rel(0x8083_3190),
+    );
+    // observed: StateID_ItemMove.
+    register_state_desc(
+        crate::platform::rel(0x8083_31E0),
+        crate::platform::rel(0x8081_CB38),
+        crate::platform::rel(0x8081_CB7C),
+        crate::platform::rel(0x8081_CA68),
+        crate::platform::rel(0x807A_4DE0),
+        crate::platform::rel(0x8083_31D0),
+    );
+    // observed: StateID_ItemCreate.
+    register_state_desc(
+        crate::platform::rel(0x8083_3220),
+        crate::platform::rel(0x8081_CB58),
+        crate::platform::rel(0x8081_CB7C),
+        crate::platform::rel(0x8081_CA8C),
+        crate::platform::rel(0x807A_4DE0),
+        crate::platform::rel(0x8083_3210),
+    );
+}
+
+/// Destroys one registered `daYoshiEgg_c` state descriptor.
+///
+/// # Original
+/// `FUN_807A4DE0`, `0x807A4DE0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/807a4de0_FUN_807a4de0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or null.
+/// * `free` - positive when the caller owns the descriptor storage.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-destructor shape.
+pub unsafe fn fn_807a4de0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a4f00` at `0x807A4F00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4f00_FUN_807a4f00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807a4f00(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a4f30` at `0x807A4F30` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4f30_FUN_807a4f30.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807a4f30(interface: usize, object: u32) -> u32 {
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
