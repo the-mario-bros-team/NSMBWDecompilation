@@ -9101,7 +9101,11 @@ pub unsafe fn fn_8023e390(
 ///
 /// # Confidence
 /// medium - the loop and masks are literal; the track roles are inferred.
-pub unsafe fn fn_8023f370(out: usize, context: usize, index: u32, time: f64) {
+pub unsafe fn fn_8023f370(context: usize, out: usize, index: u32, time: f64) {
+    // observed 0x8023F38C: `lwz r6,0x0(r3)` loads the model through the FIRST
+    // argument, and the output array is the SECOND argument (`stw r0,0x0(r4)`
+    // at 0x8023F3F4, r30=r4 preserved through the loop) - the two parameters
+    // were swapped.
     let model = platform::read_u32(context) as usize;
     let mut entry = section_or_zero(model, 0x10);
     if entry != 0 {
@@ -9172,7 +9176,9 @@ pub unsafe fn fn_8023f370(out: usize, context: usize, index: u32, time: f64) {
 ///
 /// # Confidence
 /// medium - the masks and strides are literal; the table roles are inferred.
-pub unsafe fn fn_8023f5a0(out: usize, context: usize, index: u32, time: f64) {
+pub unsafe fn fn_8023f5a0(context: usize, out: usize, index: u32, time: f64) {
+    // observed 0x8023F5B8: `lwz r6,0x0(r3)` loads the model through the FIRST
+    // argument; the output array is the second (r24=r4 at 0x8023F5C0).
     let model = platform::read_u32(context) as usize;
     let mut entry = section_or_zero(model, 0x10);
     if entry != 0 {
@@ -13217,7 +13223,10 @@ pub unsafe fn fn_802344e0(mask: u32, console: usize, fmt: u32, args: u32) {
 /// # Confidence
 /// medium - every lane value and store offset is literal; only the GQR word is
 /// an added argument, and the two broadcast floats are known by address only.
-pub unsafe fn fn_802380a0(vector: usize, gqr: u32) {
+pub unsafe fn fn_802380a0(vector: usize, _gqr: u32) {
+    // observed: every psq_l/psq_st here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     let a = platform::read_f32(SDA2_VEC_FILL_A);
     let b = platform::read_f32(SDA2_VEC_FILL_B);
     psq_store_pair(vector + 0x08, a, a, gqr);
@@ -13254,16 +13263,19 @@ pub unsafe fn fn_802380a0(vector: usize, gqr: u32) {
 /// # Confidence
 /// medium - the nine loads and nine stores are literal; the "three 16-byte
 /// records" reading is `// inferred:` from the constant stride.
-pub unsafe fn fn_802380d0(dst: usize, src: usize, gqr: u32) {
+pub unsafe fn fn_802380d0(dst: usize, src: usize, _gqr: u32) {
+    // observed: every psq_l/psq_st here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     let mut lanes = [0.0_f32; 9];
     for record in 0..3 {
         let base = record * 0x10;
         lanes[record * 3] = psq_load(src + base, gqr);
         lanes[record * 3 + 1] = psq_load(src + base + 4, gqr);
-        // observed 0x802380ec-0x802380f4: the pair at `+0x08` is stored with
-        // `W=1` (0x802380ec `f0238008`), so the lane written is the pair's
-        // second element at `+0x0C`, not `+0x08`.
-        lanes[record * 3 + 2] = psq_load(src + base + 12, gqr);
+        // observed 0x802380ec: the pair at `+0x08` is stored with `W=1`, and
+        // a single store writes the pair's FIRST lane (ps0, at `+0x08`) -
+        // the interpreter's quantized_store stores v[0] when single.
+        lanes[record * 3 + 2] = psq_load(src + base + 8, gqr);
     }
     for (index, value) in lanes.iter().enumerate() {
         psq_store(dst + index * 4, *value, gqr);
@@ -13291,7 +13303,10 @@ pub unsafe fn fn_802380d0(dst: usize, src: usize, gqr: u32) {
 /// # Confidence
 /// medium - the six stores and their source are literal; the source value is
 /// known by address only.
-pub unsafe fn fn_80238110(vector: usize, gqr: u32) {
+pub unsafe fn fn_80238110(vector: usize, _gqr: u32) {
+    // observed: every psq_l/psq_st here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     let fill = platform::read_f32(SDA2_VEC_FILL_A);
     for offset in (0..0x30).step_by(8) {
         psq_store_pair(vector + offset, fill, fill, gqr);
@@ -13321,7 +13336,10 @@ pub unsafe fn fn_80238110(vector: usize, gqr: u32) {
 /// # Confidence
 /// medium - all eighteen operations are literal; the `f32`/`f64` truncation
 /// note of [`psq_store`] applies.
-pub unsafe fn fn_80238130(dst: usize, a: usize, b: usize, gqr: u32) {
+pub unsafe fn fn_80238130(dst: usize, a: usize, b: usize, _gqr: u32) {
+    // observed: every psq_l/psq_st here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     for lane in 0..12 {
         let offset = lane * 4;
         let sum = psq_load(a + offset, gqr) + psq_load(b + offset, gqr);
@@ -13359,7 +13377,10 @@ pub unsafe fn fn_80238130(dst: usize, a: usize, b: usize, gqr: u32) {
 /// # Confidence
 /// medium - every product and store is literal; the "3x4 columns" wording is
 /// `// inferred:` from the 16-byte grouping the stores fall into.
-pub unsafe fn fn_802381a0(dst: usize, matrix: usize, scale: usize, gqr: u32) {
+pub unsafe fn fn_802381a0(dst: usize, matrix: usize, scale: usize, _gqr: u32) {
+    // observed: every `psq_l`/`psq_st` here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     let sx = psq_load(scale, gqr);
     let sy = psq_load(scale + 4, gqr);
     let sz = psq_load(scale + 8, gqr);
@@ -13399,7 +13420,10 @@ pub unsafe fn fn_802381a0(dst: usize, matrix: usize, scale: usize, gqr: u32) {
 /// # Confidence
 /// medium - the eight pairs and their order are literal; the two source values
 /// are known by address only.
-pub unsafe fn fn_802384b0(matrix: usize, gqr: u32) {
+pub unsafe fn fn_802384b0(matrix: usize, _gqr: u32) {
+    // observed: every psq_l/psq_st here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     let a = platform::read_f32(SDA2_VEC_FILL_A);
     let b = platform::read_f32(SDA2_VEC_FILL_B);
     psq_store_pair(matrix + 0x08, a, a, gqr);
@@ -13435,7 +13459,10 @@ pub unsafe fn fn_802384b0(matrix: usize, gqr: u32) {
 ///
 /// # Confidence
 /// medium - the sixteen loads and sixteen stores are literal.
-pub unsafe fn fn_802384f0(dst: usize, src: usize, gqr: u32) {
+pub unsafe fn fn_802384f0(dst: usize, src: usize, _gqr: u32) {
+    // observed: every psq_l/psq_st here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     let mut lanes = [0.0_f32; 16];
     for (lane, slot) in lanes.iter_mut().enumerate() {
         *slot = psq_load(src + lane * 4, gqr);
@@ -13716,7 +13743,10 @@ pub unsafe fn fn_80237ba0(x: f64) -> f64 {
 /// medium - the reduction, index mask, table bases and sign test are literal.
 /// The export's 8-bit scratch read is incoherent; this model uses the lane the
 /// store actually wrote.
-pub unsafe fn fn_80237bd0(x: f64, gqr: u32) -> f64 {
+pub unsafe fn fn_80237bd0(x: f64, _gqr: u32) -> f64 {
+    // observed: the `psq_l`/`psq_st ...,1,3` pair quantises through GQR3 =
+    // 0x00050005 (see fn_80237d10); the adapter register is caller garbage.
+    let gqr = 0x0005_0005u32;
     let period = platform::read_f32(SDA2_TRIG_PERIOD) as f64;
     let sign_zero = platform::read_f32(SDA2_TRIG_SIGN_ZERO) as f64;
     let mut v = x.abs();
@@ -13762,7 +13792,10 @@ pub unsafe fn fn_80237bd0(x: f64, gqr: u32) -> f64 {
 /// # Confidence
 /// medium - literal except for the same 8-bit scratch note as
 /// [`fn_80237bd0`].
-pub unsafe fn fn_80237c40(x: f64, gqr: u32) -> f64 {
+pub unsafe fn fn_80237c40(x: f64, _gqr: u32) -> f64 {
+    // observed: `psq_l`/`psq_st ...,1,3` through GQR3 = 0x00050005, as in
+    // fn_80237d10.
+    let gqr = 0x0005_0005u32;
     let period = platform::read_f32(SDA2_TRIG_PERIOD) as f64;
     let mut v = x.abs();
     while period < v {
@@ -13806,7 +13839,11 @@ pub unsafe fn fn_80237c40(x: f64, gqr: u32) -> f64 {
 /// # Confidence
 /// medium - every store, table read and branch is literal; the 8-bit lane note
 /// of [`fn_80237bd0`] applies to the index read.
-pub unsafe fn fn_80237ca0(angle: f64, out_a: usize, out_b: usize, gqr3: u32, gqr0: u32) {
+pub unsafe fn fn_80237ca0(angle: f64, out_a: usize, out_b: usize, _gqr3: u32, _gqr0: u32) {
+    // observed: the two quantiser words are the init-programmed GQR3
+    // (0x00050005) and GQR0 (plain float, 0), not the argument registers.
+    let gqr3 = 0x0005_0005u32;
+    let gqr0 = 0u32;
     let period = platform::read_f32(SDA2_TRIG_PERIOD) as f64;
     let mut v = angle.abs();
     psq_store(out_a, v as f32, gqr3);
@@ -13866,7 +13903,11 @@ pub unsafe fn fn_80237ca0(angle: f64, out_a: usize, out_b: usize, gqr3: u32, gqr
 /// medium - the fold, the constants, the table and the sign are literal; the
 /// only inference is that the two arguments are `(y, x)` rather than `(x, y)`,
 /// which the fold order implies.
-pub unsafe fn fn_80237d10(y: f64, x: f64, gqr: u32) -> f64 {
+pub unsafe fn fn_80237d10(y: f64, x: f64, _gqr: u32) -> f64 {
+    // observed: `psq_st`/`psq_l ...,1,3` quantise through GQR3 = 0x00050005
+    // (as in fn_8023f000); the register the adapter reads it from is caller
+    // garbage, which made the table index run away.
+    let gqr = 0x0005_0005u32;
     let zero = platform::read_f32(SDA2_TRIG_SIGN_ZERO) as f64;
     if zero == x && zero == y {
         return zero;
@@ -13967,7 +14008,10 @@ pub unsafe fn fn_80237d10(y: f64, x: f64, gqr: u32) -> f64 {
 /// # Confidence
 /// medium - the fold, constants, scale and store are literal; the returned lane
 /// follows the same 8-bit note as [`fn_80237bd0`].
-pub unsafe fn fn_80237ed0(y: f64, x: f64, gqr: u32) -> u16 {
+pub unsafe fn fn_80237ed0(y: f64, x: f64, _gqr: u32) -> u16 {
+    // observed: the closing `psq_st ...,1,3` quantises through GQR3 =
+    // 0x00050005, as in fn_80237d10.
+    let gqr = 0x0005_0005u32;
     let zero = platform::read_f32(SDA2_TRIG_SIGN_ZERO) as f64;
     if zero == x && zero == y {
         return 0;
@@ -14073,7 +14117,11 @@ pub unsafe fn fn_80237ed0(y: f64, x: f64, gqr: u32) -> u16 {
 /// medium - the bit split, table and weights are literal; the exponent lane is
 /// dequantised from an integer the original stores by hand, modelled by
 /// [`psq_load_i16`].
-pub unsafe fn fn_80237b00(x: f64, gqr5: u32, gqr3: u32) -> f64 {
+pub unsafe fn fn_80237b00(x: f64, _gqr5: u32, _gqr3: u32) -> f64 {
+    // observed: the quantisers are the init-programmed GQR5 (0x00070007)
+    // and GQR3 (0x00050005), not the argument registers.
+    let gqr5 = 0x0007_0007u32;
+    let gqr3 = 0x0005_0005u32;
     let bits = (x as f32).to_bits();
     let exponent = (((bits >> 23) & 0xFF) as i32 - 0x7F) as i16;
     let exponent_value = psq_load_i16(exponent, gqr5) as f64;
@@ -14116,7 +14164,10 @@ pub unsafe fn fn_80237b00(x: f64, gqr5: u32, gqr3: u32) -> f64 {
 /// # Confidence
 /// medium - the lane order, the dot products and the double stores are literal;
 /// the row-major interpretation is inferred from the offsets.
-pub unsafe fn fn_80238200(dst: usize, src: usize, vec: usize, gqr: u32) {
+pub unsafe fn fn_80238200(dst: usize, src: usize, vec: usize, _gqr: u32) {
+    // observed: every `psq_l`/`psq_st` here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     let s0 = psq_load(src + 0x00, gqr);
     let s1 = psq_load(src + 0x04, gqr);
     let v0 = psq_load(vec + 0x00, gqr);
@@ -14193,7 +14244,10 @@ pub unsafe fn fn_80238200(dst: usize, src: usize, vec: usize, gqr: u32) {
 /// medium - the two differences, both calls, the normalized normal and the
 /// plane-distance formula are literal; the point roles are inferred from the
 /// call order.
-pub unsafe fn fn_802385d0(out: usize, a: usize, b: usize, c: usize, gqr: u32) {
+pub unsafe fn fn_802385d0(out: usize, a: usize, b: usize, c: usize, _gqr: u32) {
+    // observed: every psq_l/psq_st here carries U=0 (GQR0 = plain
+    // float, word 0); the adapter register holds caller garbage.
+    let gqr = 0u32;
     let cx = psq_load(c, gqr);
     let cy = psq_load(c + 4, gqr);
     let ax = psq_load(a, gqr);
@@ -14352,7 +14406,12 @@ const SDA2_ANM_ZERO: usize = SDA2_BASE - 0x4AE8;
 /// # Confidence
 /// medium - the layout, the search and the Hermite expression are literal; the
 /// key tangent role is inferred from the two tangent terms.
-pub unsafe fn fn_8023f000(time: f64, track: usize, gqr: u32) -> f64 {
+pub unsafe fn fn_8023f000(time: f64, track: usize, _gqr: u32) -> f64 {
+    // observed: the `psq_l`/`psq_st ...,1,3` pair at 0x8023F050/0x8023F064
+    // quantises through GQR3, which the game programs to 0x00050005 (see
+    // the `mtspr 915` in `fn_802c2700`); the register the adapter would
+    // read the quantiser from carries caller garbage, not the GQR word.
+    let gqr = 0x0005_0005u32;
     let count = platform::read_u16(track) as u32;
     let start = platform::read_f32(track + 8) as f64;
     let last_key = track + count.wrapping_sub(1) as usize * 12 + 8;
@@ -14438,7 +14497,10 @@ pub unsafe fn fn_8023f000(time: f64, track: usize, gqr: u32) -> f64 {
 ///
 /// # Confidence
 /// medium - the layout, hint and two search loops are literal.
-pub unsafe fn fn_8023f4e0(time: f64, track: usize, gqr: u32) -> usize {
+pub unsafe fn fn_8023f4e0(time: f64, track: usize, _gqr: u32) -> usize {
+    // observed: `psq_l`/`psq_st ...,1,3` through GQR3 = 0x00050005, as in
+    // fn_8023f000 - not the incidental argument register.
+    let gqr = 0x0005_0005u32;
     let count = platform::read_u16(track) as u32;
     let start = platform::read_f32(track + 8) as f64;
     let last_key = track + count.wrapping_sub(1) as usize * 8 + 8;
@@ -14507,7 +14569,10 @@ pub unsafe fn fn_8023f4e0(time: f64, track: usize, gqr: u32) -> usize {
 /// are literal; `0x802E83C8(r1+24)` is called through
 /// [`call_f64_out_f64`], which supplies the `f1` result and the `f64` index
 /// out-parameter the export describes.
-pub unsafe fn fn_8023f140(table: usize, gqr: u32, frame: f32) -> u32 {
+pub unsafe fn fn_8023f140(table: usize, _gqr: u32, frame: f32) -> u32 {
+    // observed 0x8023F1B4: `psq_st f0,0x0(r4),1,5` quantises through GQR5,
+    // programmed to 0x00070007 by the `mtspr 917` in `fn_802c2700`.
+    let gqr = 0x0007_0007u32;
     // observed 0x8023F154..0x8023F15C: `modf(frame, r1+24)`; f1 is still the
     // entry `frame` (`GetResColorAnmResult(data, float)`).
     let split = crate::platform::GuestLocal::at_frame(24, 0.0f64);
@@ -15291,7 +15356,11 @@ const SINE_OFFSET_TABLE: usize = 0x8034_D538;
 /// # Confidence
 /// low - every operation is literal, including the `lane * 0x800000` integer
 /// term that the export produces; its purpose is not explained by the body.
-pub unsafe fn fn_80237a60(x: f64, gqr5: u32, gqr3: u32) -> f64 {
+pub unsafe fn fn_80237a60(x: f64, _gqr5: u32, _gqr3: u32) -> f64 {
+    // observed: the quantisers are the init-programmed GQR5 (0x00070007)
+    // and GQR3 (0x00050005), not the argument registers.
+    let gqr5 = 0x0007_0007u32;
+    let gqr3 = 0x0005_0005u32;
     let first = (platform::read_f32(SDA2_BASE - 0x4C00) as f64 * x) as f32;
     let (bits5, back5) = psq_round(first, gqr5);
     let lane5 = psq_lane(bits5, gqr5) as i32;
@@ -15343,7 +15412,9 @@ pub unsafe fn fn_80237a60(x: f64, gqr5: u32, gqr3: u32) -> f64 {
 /// medium - both loops, the masks, the offset table and the per-component
 /// choices are literal; the two prologue results are modelled as explicit
 /// `out`/`resource` arguments.
-pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gqr: u32) {
+pub unsafe fn fn_8023fa30(time: f64, resource: usize, out: usize, index: i32, gqr: u32) {
+    // observed 0x8023FA5C: `lwz r6,0x0(r3)` loads the root through the FIRST
+    // integer argument (r3); the output array is the second (r22=r4).
     let zero = platform::read_f32(SDA2_BASE - 0x4AF0);
     let one = platform::read_f32(SDA2_BASE - 0x4AEC);
     let root = platform::read_u32(resource) as usize;

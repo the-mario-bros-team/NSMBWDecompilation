@@ -5605,12 +5605,14 @@ pub unsafe fn fn_80275cc0(this: usize, name: u32) {
     let len = platform::call1(STRLEN, name) as i32;
     let mut total = len;
 
-    let last = (name as i32).wrapping_add(len).wrapping_sub(1) as usize;
+    // observed 0x80275CE4: `add r4,r31,r3` is a 32-bit add of the name pointer
+    // and the length, so the sum must not sign-extend through i32 into usize.
+    let last = name.wrapping_add(len as u32).wrapping_sub(1) as usize;
     if platform::read_u8(last) != b'/' {
-        platform::write_u8(this.wrapping_add(len as usize).wrapping_add(8), b'/');
+        platform::write_u8(this.wrapping_add(len as u32 as usize).wrapping_add(8), b'/');
         total = len + 1;
     }
-    platform::write_u8(this.wrapping_add(total as usize).wrapping_add(8), 0);
+    platform::write_u8(this.wrapping_add(total as u32 as usize).wrapping_add(8), 0);
 
     platform::call3(FUN_802E19F8, (this + 8) as u32, name, len as u32);
 }
@@ -8744,10 +8746,14 @@ pub unsafe fn fn_80277bc0(this: usize) {
 ///   `FUN_80275710(param_2) * 8 + 4`, the `FUN_802757d0` guard and the
 ///   `local_30 * 0x4b4 + local_28 * 0x10b4 + local_1c * 0x234 +
 ///   local_2c * 0xd0` sum, then `FUN_80275820(param_2) * 8 + 4`.
+/// - observed `0x80277D04`: `mr r30,r4` and `0x80277D08` `mr r3,r30` - every
+///   lookup runs on `r4`, the player `this` in `r3` is never read (the caller
+///   at `0x802D3A88` loads `r3 = +0x4C4` and `r4 = +0x08`), so the handle is
+///   the second argument, exactly as in [`fn_80277e40`].
 ///
 /// # Arguments
-/// - `archive`: archive handle.
-/// - `_unused`: unused by the original body.
+/// - `_unused`: the player `this` in `r3`, never read by the original body.
+/// - `archive`: archive handle (`r4`).
 ///
 /// # Returns
 /// Required table bytes (`i32` in the export).
@@ -8759,8 +8765,11 @@ pub unsafe fn fn_80277bc0(this: usize) {
 /// # Confidence
 /// medium - every term is literal; the block meanings are inferred from
 /// [`fn_80277e90`], which allocates exactly these blocks.
-pub unsafe fn fn_80277cf0(archive: usize, _unused: u32) -> i32 {
-    let count = platform::call1(FN_80275700, archive as u32);
+pub unsafe fn fn_80277cf0(_this: usize, archive: u32) -> i32 {
+    // observed 0x80277d04: the handle is `param_2` (`mr r30,r4`, then
+    // `mr r3,r30` into 0x80275700/0x802757C0/0x802757D0/0x80275710/0x80275820);
+    // `r3` (the player `this`) is never read.
+    let count = platform::call1(FN_80275700, archive);
     let mut total = count.wrapping_mul(100) as i32;
 
     let mut index = 0u32;
@@ -13748,10 +13757,14 @@ pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
             let voices = platform::read_u32(element + 0xb64) as i32;
             let mut voice = 0i32;
             while voice < voices {
+                // observed 0x8027E610: the slot address is
+                // `this + slot_index*0x34 + 0x818` itself; `lwz r5,0(r30)`
+                // reads the word there ONCE (it is the slot data, not a
+                // pointer to it). The second call reloads the same word.
                 let slot = if voice < 2 {
                     let slot_index = platform::read_u8(element + 0xb68 + voice as usize) as usize;
                     if slot_index < 0x10 {
-                        platform::read_u32(this + slot_index * 0x34 + 0x818) as usize
+                        this + slot_index * 0x34 + 0x818
                     } else {
                         0
                     }
@@ -13759,7 +13772,11 @@ pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
                     0
                 };
 
-                let slot_data = platform::read_u32(slot);
+                let slot_data = if slot == 0 {
+                    0
+                } else {
+                    platform::read_u32(slot)
+                };
                 platform::call4(
                     FUN_802819F0,
                     slot_word as u32,
@@ -13773,7 +13790,11 @@ pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
                     FUN_80281A70,
                     slot_word as u32,
                     voice as u32,
-                    platform::read_u32(slot),
+                    if slot == 0 {
+                        0
+                    } else {
+                        platform::read_u32(slot)
+                    },
                     value,
                 );
                 voice += 1;

@@ -5835,19 +5835,22 @@ pub unsafe fn fn_802a88e0(object: usize) -> usize {
 /// # Confidence
 /// high for the raw store list; medium for the descriptor field meanings.
 pub unsafe fn fn_802ab550(object: usize, descriptor: usize) -> usize {
-    platform::write_u32(object + 0x04, (object + 0x14) as u32);
-    platform::write_u32(object + 0x08, (object + 0x14) as u32);
+    // observed 0x802AB58C..0x802AB5BC: the words at +0x04/+0x08/+0x10/+0x1C/
+    // +0x0C/+0x28 are stored from r31 (= 0), not from the object+0x14 pointer
+    // in r0 (that one only lands at +0x14/+0x18).
+    platform::write_u32(object + 0x04, 0);
+    platform::write_u32(object + 0x08, 0);
     platform::write_u32(object, 0x8034_F7F0);
-    platform::write_u32(object + 0x10, (object + 0x14) as u32);
+    platform::write_u32(object + 0x10, 0);
     platform::write_u32(object + 0x14, (object + 0x14) as u32);
     platform::write_u32(object + 0x18, (object + 0x14) as u32);
-    platform::write_u32(object + 0x1c, (object + 0x14) as u32);
+    platform::write_u32(object + 0x1c, 0);
     platform::write_u32(object + 0x20, (object + 0x20) as u32);
     platform::write_u32(object + 0x24, (object + 0x20) as u32);
     write_f32(object + 0x4c, 0.0);
     write_f32(object + 0x50, 0.0);
-    platform::write_u32(object + 0x0c, (object + 0x14) as u32);
-    platform::write_u32(object + 0x28, (object + 0x14) as u32);
+    platform::write_u32(object + 0x0c, 0);
+    platform::write_u32(object + 0x28, 0);
     platform::write_u8(object + 0xd6, 0);
     platform::write_u32(object + 0xb4, 0);
     platform::write_u8(object + 0xba, platform::read_u8(descriptor + 9));
@@ -11617,7 +11620,9 @@ pub unsafe fn fn_802864a0(this: usize, holder: usize, param_3: u32, credit: i16)
 /// medium - offsets and slots are literal; the bucket layout is inferred from
 /// the `0x1C` stride and the `+8` count word.
 pub unsafe fn fn_80286b70(this: usize, index: u32, arg: u32) {
-    let bucket = platform::read_u32(this + 0xc018).wrapping_add(index.wrapping_mul(0x1c)) as usize;
+    // observed 0x80286B88: `addis r6,r3,0x1` then `lwz r5,0xC018(r6)` - the
+    // bucket array word is at this+0x1C018, not this+0xC018.
+    let bucket = platform::read_u32(this + 0x1_c018).wrapping_add(index.wrapping_mul(0x1c)) as usize;
     let mut entries = crate::platform::GuestLocal::new( [0u32; 1030]);
     let count = platform::in_frame(0x8029_57D0, || fn_802957d0(
         bucket,
@@ -11632,7 +11637,9 @@ pub unsafe fn fn_80286b70(this: usize, index: u32, arg: u32) {
         i += 1;
     }
 
-    let receiver = platform::read_u32(platform::read_u32(this) as usize) as usize;
+    // observed 0x80286BE4: `lwz r3,0x0(r27)` - the object whose vtable slot
+    // +0xC runs is *this (single deref), passed to call_vtable0 as-is.
+    let receiver = platform::read_u32(this) as usize;
     call_vtable0(receiver, 0x0c);
 }
 
@@ -22107,9 +22114,17 @@ pub unsafe fn fn_80298720(
             offset = (read_f32(params + 0x0c) - read_f32(params + 0x08)) * fraction;
         }
 
-        let mut sin_angle = 0.0f32;
-        let mut cos_angle = 0.0f32;
-        trig((base_angle + offset) as f64, &mut sin_angle, &mut cos_angle);
+        // The sin/cos outputs are guest stack slots in the original; host
+        // locals passed to the guest call trip the host-pointer guard.
+        let mut sin_angle = crate::platform::GuestLocal::new(0.0f32);
+        let mut cos_angle = crate::platform::GuestLocal::new(0.0f32);
+        trig(
+            (base_angle + offset) as f64,
+            sin_angle.as_mut_ptr(),
+            cos_angle.as_mut_ptr(),
+        );
+        let sin_angle = *sin_angle;
+        let cos_angle = *cos_angle;
 
         // observed: the axis record is (sin, 0, -cos) and the ring vector is
         // (radial*sin, 0, radial_z*-cos), both scaled by the distance factor.
@@ -22473,12 +22488,16 @@ pub unsafe fn fn_80298ed0(
             ring_angle = two * (pi * ((particle_lcg(node) >> 16) as f32 / divisor));
         }
 
-        let mut sin_arc = 0.0f32;
-        let mut cos_arc = 0.0f32;
-        trig((start + arc) as f64, &mut sin_arc, &mut cos_arc);
-        let mut sin_ring = 0.0f32;
-        let mut cos_ring = 0.0f32;
-        trig(ring_angle as f64, &mut sin_ring, &mut cos_ring);
+        let mut sin_arc = crate::platform::GuestLocal::new(0.0f32);
+        let mut cos_arc = crate::platform::GuestLocal::new(0.0f32);
+        trig((start + arc) as f64, sin_arc.as_mut_ptr(), cos_arc.as_mut_ptr());
+        let sin_arc = *sin_arc;
+        let cos_arc = *cos_arc;
+        let mut sin_ring = crate::platform::GuestLocal::new(0.0f32);
+        let mut cos_ring = crate::platform::GuestLocal::new(0.0f32);
+        trig(ring_angle as f64, sin_ring.as_mut_ptr(), cos_ring.as_mut_ptr());
+        let sin_ring = *sin_ring;
+        let cos_ring = *cos_ring;
 
         // observed: v1 is the ellipse term, v2 the offset term and v3 the
         // pre-normalised copy of v1's x/z pair with a zero y.
@@ -22825,9 +22844,11 @@ pub unsafe fn fn_8029c820(
                 if zero != angle {
                     let dx = scale_x - half;
                     let dy = scale_y - half;
-                    let mut sin_angle = 0.0f32;
-                    let mut cos_angle = 0.0f32;
-                    trig(angle as f64, &mut sin_angle, &mut cos_angle);
+                    let mut sin_angle = crate::platform::GuestLocal::new(0.0f32);
+                    let mut cos_angle = crate::platform::GuestLocal::new(0.0f32);
+                    trig(angle as f64, sin_angle.as_mut_ptr(), cos_angle.as_mut_ptr());
+                    let sin_angle = *sin_angle;
+                    let cos_angle = *cos_angle;
                     // observed: (cos, -sin) column 0 and (sin, cos) column 1.
                     matrix[0] = cos_angle;
                     matrix[1] = -sin_angle;
@@ -24370,15 +24391,17 @@ pub unsafe fn fn_80296820(
         // `0x802961E0` writes its signed value through `r3` and its cosine term
         // through `r4`; both are single `f32` stores (W = 1).
         let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
-        let mut sin1 = zero;
-        let mut cos1 = zero;
-        trig((two * (pi * r1)) as f64, &mut sin1, &mut cos1);
-        let mut sin2 = zero;
-        let mut cos2 = zero;
-        trig((two * (pi * r2)) as f64, &mut sin2, &mut cos2);
-        let mut sin3 = zero;
-        let mut cos3 = zero;
-        trig((two * (pi * r3)) as f64, &mut sin3, &mut cos3);
+        let mut sin1 = crate::platform::GuestLocal::new(zero);
+        let mut cos1 = crate::platform::GuestLocal::new(zero);
+        trig((two * (pi * r1)) as f64, sin1.as_mut_ptr(), cos1.as_mut_ptr());
+        let mut sin2 = crate::platform::GuestLocal::new(zero);
+        let mut cos2 = crate::platform::GuestLocal::new(zero);
+        trig((two * (pi * r2)) as f64, sin2.as_mut_ptr(), cos2.as_mut_ptr());
+        let mut sin3 = crate::platform::GuestLocal::new(zero);
+        let mut cos3 = crate::platform::GuestLocal::new(zero);
+        trig((two * (pi * r3)) as f64, sin3.as_mut_ptr(), cos3.as_mut_ptr());
+        let (sin1, cos1, sin2, cos2, sin3, cos3) =
+            (*sin1, *cos1, *sin2, *cos2, *sin3, *cos3);
 
         let cross = cos1 * sin2;
         write_f32(
@@ -32563,7 +32586,11 @@ const W270_F64_2P52: usize = 0x8042_F0A8;
 /// `addr` must be an 8-byte readable address.
 #[inline]
 unsafe fn w270_read_f64(addr: usize) -> f64 {
-    core::ptr::read_unaligned(addr as *const f64)
+    // The address is a guest (SDA2) address: read it big-endian through the
+    // platform instead of dereferencing it as a host pointer.
+    f64::from_bits(
+        ((platform::read_u32(addr) as u64) << 32) | platform::read_u32(addr + 4) as u64,
+    )
 }
 
 /// Calls `0x801C0970(angle, out, axis)`.

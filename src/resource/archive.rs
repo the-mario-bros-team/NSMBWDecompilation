@@ -19139,7 +19139,11 @@ pub unsafe fn fn_80267e30(this: usize, a: u32, b: u32) {
     platform::write_f32(this + 0x84, lower);
     platform::write_u32(this + 0x8C, 0);
     platform::write_u32(this + 0x88, 0);
-    fn_802696b0(factor, this + 0x1C);
+    // observed 0x80267F0C: `bl 0x802696B0` runs with r3 = this (the record
+    // itself, still live in r3 from the stores above); only the following
+    // `bl 0x8026DB50` gets `addi r3,r30,28`. Passing this+0x1C here wrote
+    // the 0x7F byte and float words 0x1C too high.
+    fn_802696b0(factor, this);
     fn_8026db50(this + 0x1C);
     platform::write_u8(this + 0x34, 0);
     platform::write_u32(this + 0xB4, 0);

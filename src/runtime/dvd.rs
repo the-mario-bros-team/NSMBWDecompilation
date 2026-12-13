@@ -1514,9 +1514,10 @@ const DVD_LOW_CONTEXT: usize = 0x8039_5BE0;
 /// Stride of one [`DVD_LOW_CONTEXT`] record in bytes.
 const DVD_LOW_CONTEXT_STRIDE: usize = 0x20;
 /// `0xFEEBDAED`: sentinel that marks an initialised context record.
-// observed 0x801D1370 `lis r3,0xfeec` + 0x801D1380 `addi r3,r3,-9491` = 0xFEECDAED,
-// and the check at 0x801D2FB0/2FB4 (`addis 0x115` + `cmpli 0xDAED`) matches.
-const DVD_LOW_CONTEXT_MAGIC: u32 = 0xFEEC_DAED;
+// observed 0x801D1370 `lis r3,0xfeec` + 0x801D1380 `addi r3,r3,-9491`:
+// 0xFEEC0000 - 0x2513 borrows from the high half, giving 0xFEEBDAED, and the
+// check at 0x801D2FB0/2FB4 (`addis 0x115` + `cmpli 0xDAED`) matches that value.
+const DVD_LOW_CONTEXT_MAGIC: u32 = 0xFEEB_DAED;
 /// Number of contexts and command buffers in the low-level ring.
 const DVD_LOW_RING_LEN: u32 = 4;
 /// Size of one low-level command buffer in bytes.
@@ -18217,7 +18218,12 @@ pub unsafe fn fn_801c47d0(
     clamp: u32,
     scale: u32,
 ) {
-    let (code, flag) = match kind {
+    // observed 0x801C47E8: the case table at 0x80341054 is indexed by r5
+    // (`rlwinm r0,r5,2,0,29; lwzx r9,r9,r0; bcctr`), i.e. by `format`, not by
+    // `kind` (r4, dispatched on at 0x801C4878 below). Formats 12..=18 jump
+    // straight to 0x801C4878 and >0x14 skip the table, both keeping the
+    // entry defaults code=5, flag=0 (`li r11,5; li r12,0` at 0x801C47D8/DC).
+    let (code, flag) = match format {
         0 => (0u32, 1u32),
         1 => (1, 1),
         2 => (3, 1),

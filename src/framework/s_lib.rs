@@ -165,7 +165,9 @@ pub unsafe fn step_short_clamped(value: *mut i16, target: i16, step: i16) -> u32
 /// # Confidence
 /// high - all four truncations are visible in the C.
 pub unsafe fn step_short_clamped_wrap(value: *mut i16, target: i32, step: i32) -> u32 {
-    if *value as i32 == target {
+    // observed 0x8015F4F0: `lha r0,0x0(r3)` - a guest halfword load through
+    // the platform, not a host dereference of the guest address.
+    if platform::read_u16(value as usize) as i16 as i32 == target {
         return 1;
     }
 

@@ -3183,7 +3183,11 @@ pub unsafe fn fn_802d2fe0(param_1: u8) -> u8 {
 /// # Confidence
 /// high
 pub unsafe fn fn_802d3040(param_1: u8, param_2: u8) {
-    platform::call1(0x801C_8FC0, param_1 as u32);
+    // observed 0x802D3060: `bl 0x801C8FC0` with r3 = param_1 (masked by the
+    // `rlwinm r3,r3,0,24,31` at 0x802D305C) and r4 = param_2 still live -
+    // 0x801C8FC0 inserts r4's low byte at word +0x224 (`rlwimi r7,r4,0,24,31`
+    // at 0x801C8FD4), so both arguments must be passed.
+    platform::call2(0x801C_8FC0, param_1 as u32, param_2 as u32);
     // observed 0x802D306C `stb r30,0xF(r3)` / 0x802D3070 `stb r31,0x10(r3)` with
     // `r3 = 0x8042_48C0`: guest data bytes, so they go through the platform.
     platform::write_u8(0x8042_48CF, param_1);
@@ -14779,9 +14783,10 @@ pub unsafe fn fn_802d0ae0(primary: usize, secondary: usize, record: usize) {
     // inferred: scale factors for the two panels against the outer size.
     platform::write_f32(LAYOUT_TABLE + 4, max_x_f / primary_width as f32);
     platform::write_f32(LAYOUT_TABLE + 8, max_y_f / secondary_width as f32);
-    // observed 0x802D0B84/B8: `fsubs f3,f3,f8` on the primary-height
-    // conversion and the numerator `f4` is the max_y conversion (0x802D0B7C).
-    platform::write_f32(LAYOUT_TABLE + 0x10, max_y_f / primary_height as f32);
+    // observed 0x802D0BA8: `fdivs f3,f4,f3` where f4 is the max_x conversion
+    // (f1 loaded from slot 0x10(r1) at 0x802D0B70, whose low word holds max_x
+    // from 0x802D0B5C) and f3 is the primary-height conversion (0x802D0B84).
+    platform::write_f32(LAYOUT_TABLE + 0x10, max_x_f / primary_height as f32);
     platform::write_f32(LAYOUT_TABLE + 0x14, max_y_f / secondary_height as f32);
     platform::write_u32(LAYOUT_TABLE + 0x20, 0x3F80_0000);
 

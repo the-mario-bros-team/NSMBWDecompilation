@@ -278,7 +278,7 @@ fn access_guest_memory<T>(
     let addr = u32::try_from(addr).expect("guest address is wider than 32 bits");
     count_access();
     flush_guest_locals();
-    GUEST_CONTEXT.with(|slot| {
+    let result = GUEST_CONTEXT.with(|slot| {
         let mut active = slot.borrow_mut();
         let context = active.as_mut().expect("guest memory is not in scope");
         // SAFETY: the scope keeps the original exclusive reference alive.
@@ -290,7 +290,12 @@ fn access_guest_memory<T>(
             }
         };
         access(mem, addr).unwrap_or_else(|fault| panic!("guest memory fault: {fault:?}"))
-    })
+    });
+    // A plain platform write can land in a GuestLocal's guest slot (a Rust
+    // callee writing through the pointer it was handed); without an epoch
+    // bump the local's next deref would keep serving its stale host copy.
+    bump_guest_epoch();
+    result
 }
 
 /// Calls a guest address with r3–r10 and f1–f8 register arguments.

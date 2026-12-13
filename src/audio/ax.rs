@@ -6938,11 +6938,15 @@ pub unsafe fn fn_801a2b10(voice_base: u32) -> u32 {
             }
 
             if read_u16(n + 0x38) == 1 {
+                // observed 0x801A2BD4 `bc 4,2` skips the +309 at 0x801A2BD8
+                // when [node+0xE2] != 0, and 0x801A2BE4 `bc 4,2` skips the
+                // +0x400 at 0x801A2BE8 when [node+0xEA] != 0: both adds fire
+                // on a zero field, not a non-zero one.
                 let mut extra = cost.wrapping_add(0x183);
-                if read_u16(n + 0xE2) != 0 {
-                    extra = cost.wrapping_add(0x2B8);
+                if read_u16(n + 0xE2) == 0 {
+                    extra = extra.wrapping_add(0x135);
                 }
-                if read_u16(n + 0xEA) != 0 {
+                if read_u16(n + 0xEA) == 0 {
                     extra = extra.wrapping_add(0x400);
                 }
                 if read_u16(n + 0x6C) == 1 {
@@ -7046,14 +7050,21 @@ pub unsafe fn fn_801a2b10(voice_base: u32) -> u32 {
         node = read_u32(n);
     }
 
+    // observed 0x801A2DE8/0x801A2DF8: both flush sizes re-read the voice
+    // count (`lwz r0,-0x506C(r13)`) instead of reusing the entry value -
+    // callees above may have changed it (to 0, in the failing lockstep call).
+    let count = read_i32(SDA_VOICE_COUNT) as u32;
+    let table = read_u32(SDA_VOICE_PARAM_TABLE);
     platform::call2(FN_801AC470, table, count.wrapping_mul(0x140));
+    // observed 0x801A2E04: the epilogue at 0x801A2E08 returns r3 as the last
+    // `bl 0x801AC470` left it - 0x801AC470 advances r3 by 32 per cache line
+    // (and leaves it untouched for a zero size) - not the accumulated cost,
+    // which was already stored to SDA_VOICE_COST_TOTAL above.
     platform::call2(
         FN_801AC470,
         read_u32(SDA_VOICE_AUX_TABLE),
         count << 6,
-    );
-
-    cost
+    )
 }
 
 /// Allocates the base 3-voice sample buffers.

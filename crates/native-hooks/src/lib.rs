@@ -18,11 +18,13 @@ mod generated;
 mod generated_untabled;
 pub mod sdk;
 
-/// Generated bodies (`generated.rs`) the gate runs: each passed it, or 1-1
-/// never calls it. `NSMBW_RUST_BODIES_ALL=1` registers every generated body
-/// instead, to find out which ones a run calls and which ones differ.
-/// Left out: `dMain::main01` (0x800C9F60), which never returns,
-/// and `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked.
+/// Generated bodies (`generated.rs`) the gate originally ran: each passed
+/// it, or 1-1 never calls it. Every tabled generated body is now registered
+/// by default except [`EXCLUDED`]; this list only bounds
+/// `NSMBW_RUST_BODIES_MIN`/`_MAX` bisection probes, the
+/// `NSMBW_RUST_BODIES_GATED_ONLY=1` rollback, and the Phase 1.5 untabled
+/// bodies (`generated_untabled.rs`), which register only when gated (or
+/// under an explicit `NSMBW_RUST_BODIES_ALL=1`).
 const GATED: &[u32] = &[
     0x8007_3BC0, 0x8007_4470, // the object hit tests _checkObjHead/_checkObjWall use
     // Player platforming (Claude, 2026-11-30): bodies newly written from the listings
@@ -16882,6 +16884,82 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
     (0x802C_0E30, m_texture_make_linear_gradient, HandKind::Void),
 ];
 
+/// Bodies never switched in, with the listing/run evidence for each group:
+///
+/// - Never returns: `dMain::main01` (0x800C9F60, the main loop),
+///   `mDvd_param_c::waitForKick` (0x8016B5A0, sleeps until kicked), the
+///   `rfi`/context-switch handlers (0x801B2BC0, 0x802EC9CC, 0x802ECCB4),
+///   self-branch/OSPanic paths in `os.rs` (0x801B3240..0x801B3CC0,
+///   0x801B8760), the ax self-branch 0x801AE770, and the boot entry pair
+///   0x800041C0/0x80004300 whose lockstep call never completes.
+/// - Host bodies are `panic!` stubs (the real body is `asm!` under
+///   `cfg(target_arch="powerpc")`): 0x801A9B80..0x801A9CE0, 0x801AC710,
+///   0x801AC740, 0x801ACAD0, 0x801ACC00, 0x801ACDB0, 0x801ACF10, 0x801ACF20,
+///   0x801ACF50, 0x801AD3B0, 0x801AE050, 0x802C2700.
+/// - Hardware state the shadow machine does not copy (MMIO reads return 0):
+///   DSP mailbox polls/reads (0x801D56F0, 0x801D5700, 0x801D5990), audio DMA
+///   register reads (0x8019F1A0), and the IPC register table at 0xCD000000
+///   (0x80224340 and its callers 0x802243C0/0x80224620). 0x8020A6C0's bt
+///   callee likewise waits on hardware completion that never arrives on the
+///   shadow ("shadow call did not return").
+/// - Cache-range helpers whose lockstep call never completes in-run:
+///   0x801AC440 (caller-sized `dcbi` loop), 0x801AC470/0x801AC4A0 (end in
+///   `sc`). The software sqrt pair 0x802E8620/0x802E8868 stalls the checker
+///   the same way (pending call on the audio thread in `--no-audio` runs).
+/// - OS thread/context primitives that block or switch the thread:
+///   0x801B1610, 0x801B3150 (`wait_condition`), 0x801B4EA0, 0x801B5B00; and
+///   the IOS async completion trampoline callers 0x801F8F70/0x801F9120
+///   (stack switch via 0x801ACF50).
+/// - The mapped `strcmp` 0x802E1AB4: registering it flips live execution
+///   from the first hundred fields (the dispatcher special-cases its
+///   address) even though its own checks are inconclusive.
+/// - Shadow/live divergence with no transcription defect found (each has
+///   a recorded lockstep mismatch at the 9,700-frame gate): heap/list
+///   allocator addresses (0x80106DF0, 0x80245300, 0x80248990, 0x8024DCE0,
+///   0x80250E70, 0x80257E60, 0x80259E60, 0x8025CA20, 0x8025D5B0, 0x8025E400,
+///   0x8025E060, 0x802A3120, 0x802AF6F0, and 0x80286B70 whose list walk faults
+///   on a stale shadow node), MEM2/heap struct fields (0x8022A440, 0x802629F0,
+///   0x80263B90, 0x80267F40, 0x80269740, 0x802723A0, 0x802724E0, 0x8027E8A0,
+///   0x8027EA00, 0x80280910, 0x80292C90, 0x8029B340), HID/WPAD state
+///   (0x801E12C0, 0x801EEC10), GX parameter blocks (0x802C7560, 0x802C8150,
+///   0x802CDA80), one player burst field (0x80068DE0), and the software
+///   sqrt/acos float leftovers in r3 (0x802E8608, 0x802E46A0, whose f1 also
+///   differs in the last bit).
+/// - Allocation-address divergence: the arena creators 0x802D3490,
+///   0x801D4140, 0x801D4460 store allocator-chosen pointers that differ
+///   between the live run and the shadow.
+/// - Leftover-register artefacts: 0x801A2B10 (RAM identical; r3 is the
+///   final cache-flush call's clobbered register), 0x801E4C50 (copies a
+///   partially uninitialised stack block into the ring; unwritten fields
+///   are caller leftovers), 0x801EE230 (accelerometer scale sample reads
+///   differ live vs shadow), and the HID parser chain 0x801E0CE0 ->
+///   0x801E6BE0 -> 0x801FE7EC / 0x801FF970 / 0x801F6A00 (flag word at
+///   0x8039F548 diverges through the runtime-selected entry handler).
+const EXCLUDED: &[u32] = &[
+    0x8000_41C0, 0x8000_4300, 0x8006_8DE0, 0x800C_9F60, 0x800C_9F90,
+    0x8010_6DF0, 0x8016_B5A0, 0x8019_F1A0, 0x801A_2B10, 0x801A_9B80,
+    0x801A_9BC0, 0x801A_9BD0, 0x801A_9BE0, 0x801A_9BF0, 0x801A_9C00,
+    0x801A_9C10, 0x801A_9C20, 0x801A_9C40, 0x801A_9C90, 0x801A_9CA0,
+    0x801A_9CE0, 0x801A_C440, 0x801A_C470, 0x801A_C4A0, 0x801A_C710,
+    0x801A_C740, 0x801A_CAD0, 0x801A_CC00, 0x801A_CDB0, 0x801A_CF10,
+    0x801A_CF20, 0x801A_CF50, 0x801A_D3B0, 0x801A_E050, 0x801A_E770,
+    0x801B_1610, 0x801B_2BC0, 0x801B_3150, 0x801B_3240, 0x801B_3590,
+    0x801B_3670, 0x801B_3790, 0x801B_3870, 0x801B_3B00, 0x801B_3B40,
+    0x801B_3B80, 0x801B_3C30, 0x801B_3CC0, 0x801B_4EA0, 0x801B_5B00,
+    0x801B_8760, 0x801D_4140, 0x801D_4460, 0x801D_56F0, 0x801D_5700,
+    0x801D_5990, 0x801E_0CE0, 0x801E_12C0, 0x801E_4C50, 0x801E_6BE0,
+    0x801E_E230, 0x801E_EC10, 0x801F_6A00, 0x801F_8F70, 0x801F_9120,
+    0x801F_E7EC, 0x801F_F970, 0x8020_A6C0, 0x8022_4340, 0x8022_43C0,
+    0x8022_4620, 0x8022_A440, 0x8024_5300, 0x8024_8990, 0x8024_DCE0,
+    0x8025_0E70, 0x8025_7E60, 0x8025_9E60, 0x8025_CA20, 0x8025_D5B0,
+    0x8025_E060, 0x8025_E400, 0x8026_29F0, 0x8026_3B90, 0x8026_7F40,
+    0x8026_9740, 0x8027_23A0, 0x8027_24E0, 0x8027_E8A0, 0x8027_EA00,
+    0x8028_0910, 0x8028_6B70, 0x8029_2C90, 0x8029_B340, 0x802A_3120,
+    0x802A_F6F0, 0x802C_2700, 0x802C_7560, 0x802C_8150, 0x802C_DA80,
+    0x802D_3490, 0x802E_1AB4, 0x802E_46A0, 0x802E_8608, 0x802E_8620,
+    0x802E_8868, 0x802E_C9CC, 0x802E_CCB4,
+];
+
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
 /// the original runs, the body is validated against it), `accounted` (the body
 /// runs, cycles come from the shadow original) or `direct` (the body runs with
@@ -16923,7 +17001,11 @@ pub fn install(system: &mut System) {
     system.register_native_void(0x8006_CE10, d_base_actor_calc_speed_f);
     system.register_native_void(0x8006_CE70, d_base_actor_calc_fall_speed);
     system.register_native_void(0x8006_CED0, d_base_actor_get_center_pos);
-    let all = std::env::var_os("NSMBW_RUST_BODIES_ALL").is_some();
+    // Every generated body is registered by default; `EXCLUDED` above lists
+    // the ones the lockstep checker cannot prove. `NSMBW_RUST_BODIES_ALL=1`
+    // is accepted for compatibility, and `NSMBW_RUST_BODIES_GATED_ONLY=1`
+    // restores the pre-switch behaviour (only the `GATED` list).
+    let all = std::env::var_os("NSMBW_RUST_BODIES_GATED_ONLY").is_none();
     // Addresses to leave out (hex, comma-separated), e.g. one that hangs.
     let skip = std::env::var("NSMBW_RUST_BODIES_SKIP").unwrap_or_default();
     let skipped = |addr: u32| {
@@ -16939,7 +17021,7 @@ pub fn install(system: &mut System) {
     let (min, max) = (bound("NSMBW_RUST_BODIES_MIN"), bound("NSMBW_RUST_BODIES_MAX"));
     let in_range = |addr: u32| min.is_none_or(|m| addr >= m) && max.is_none_or(|m| addr <= m);
     for &(addr, body, kind) in generated::BODIES {
-        if (all || GATED.contains(&addr)) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
+        if (all || GATED.contains(&addr)) && !EXCLUDED.contains(&addr) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
             match kind {
                 generated::Kind::Word => system.register_native(addr, body),
                 generated::Kind::Void => system.register_native_void(addr, body),
@@ -16947,9 +17029,12 @@ pub fn install(system: &mut System) {
             }
         }
     }
-    // Phase 1.5 untabled bodies (`src/subsystems/`), same rules as the table above.
+    // Phase 1.5 untabled bodies (`src/subsystems/`). Unlike the tabled
+    // bodies above they are NOT registered by default: only the `GATED`
+    // ones (plus any in an explicit `NSMBW_RUST_BODIES_ALL=1` run), minus
+    // `EXCLUDED`.
     for &(addr, body, kind) in generated_untabled::BODIES {
-        if (all || GATED.contains(&addr)) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
+        if (std::env::var_os("NSMBW_RUST_BODIES_ALL").is_some() || GATED.contains(&addr)) && !EXCLUDED.contains(&addr) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
             match kind {
                 generated_untabled::Kind::Word => system.register_native(addr, body),
                 generated_untabled::Kind::Void => system.register_native_void(addr, body),
@@ -16958,7 +17043,7 @@ pub fn install(system: &mut System) {
         }
     }
     for &(addr, body, kind) in HAND_GATED {
-        if (all || GATED.contains(&addr)) && !skipped(addr) {
+        if (all || GATED.contains(&addr)) && !EXCLUDED.contains(&addr) && !skipped(addr) {
             match kind {
                 HandKind::Void => system.register_native_void(addr, body),
                 HandKind::Word => system.register_native(addr, body),
@@ -16979,7 +17064,7 @@ pub fn install(system: &mut System) {
     // REL bodies, by placeholder address in GATED/SET/SKIP: switched in
     // when their module links (see `System::register_native_rel`).
     for &(placeholder, module, offset, body, kind) in generated::REL_BODIES {
-        if (all || GATED.contains(&placeholder)) && !skipped(placeholder) && wanted(placeholder) && (GATED.contains(&placeholder) || in_range(placeholder)) {
+        if (all || GATED.contains(&placeholder)) && !EXCLUDED.contains(&placeholder) && !skipped(placeholder) && wanted(placeholder) && (GATED.contains(&placeholder) || in_range(placeholder)) {
             let kind = match kind {
                 generated::Kind::Word => 0,
                 generated::Kind::Void => 1,

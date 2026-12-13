@@ -112,6 +112,41 @@ default 256: with 15,039 bodies switched in, the 256 budget makes the RAM
 comparison of every call dominate the run time (14 frames/min versus 800) and
 adds nothing, because a body that is wrong fails on its first call.
 
+## Follow-up: every tabled body switched (2026-12-13)
+
+Adapters were then generated for the remaining 5,495 `main.dol` bodies
+(10,527 main + 9,972 REL adapters in `crates/native-hooks/src/generated.rs`),
+each audited against its listing in ten lanes (sign-extension into guest
+addresses, host pointers, never-returns, bit-extract returns). The gate
+probe then bisected the resulting crashes and mismatches body by body.
+Notable defects found and fixed along the way: `0x801C47D0` dispatched its
+case table on `format` (`r5`), not `kind`; `fn_802d3040` dropped its second
+argument to `0x801C8FC0`; `fn_802d0ae0` used the wrong numerator for the
+`+0x10` layout scale; the DVD context magic is `0xFEEBDAED`, not
+`0xFEECDAED`; the BTA event-mask stride is `owner*2`, not `owner*4`;
+`fn_801fa730` must call through `[handler+0]`; `fn_8023f370`/`fn_8023f5a0`/
+`fn_8023fa30` had their first two integer arguments swapped; the bres
+paired-single helpers quantise through the init-programmed GQR words
+(GQR0 = 0, GQR3 = `0x50005`, GQR5 = `0x70007`), not the incidental argument
+register; `fn_8027e590` dereferenced its slot pointer twice;
+`fn_802696b0` is called with the record, not `record+0x1C`; six stores in
+`fn_802ab550` write 0, not `object+0x14`; `step_short_clamped_wrap` and the
+GX-band `w270_read_f64` dereferenced guest addresses as host pointers
+(the former crashed the gate at field ~6,400); plain platform writes now
+bump the guest epoch so `GuestLocal` copies re-read after a callee writes
+through their guest address; and registering the mapped `strcmp`
+(`0x802E1AB4`) flips live execution, so it stays unswitched.
+
+`install()` now registers every generated body by default except the 108
+documented in `EXCLUDED` (`crates/native-hooks/src/lib.rs`): bodies that
+never return, `asm!`-only panic stubs, hardware polls/registers the shadow
+cannot supply, thread/context blockers, and allocator-address or
+leftover-register artefacts of the checker. The full gate at budget 8:
+
+```
+PASS: RAM hashes 98/98, instructions 13216297630, native bodies: 20426 switched, lockstep validated=24065 failed=0 inconclusive=938
+```
+
 ## Gates and limits
 
 `cargo check --lib` is clean in the default and `guest-memory` configurations;

@@ -8861,7 +8861,10 @@ pub unsafe fn fn_801f8670(owner: u32, mask: u16) -> bool {
         platform::write_u32(GKI_CRITICAL_STACK + depth as usize * 4, saved);
         platform::write_u8(GKI_CRITICAL_DEPTH, depth.wrapping_add(1));
 
-        let slot = GKI_QUEUE_EVENTS + (owner & 0xFF) as usize * 4;
+        // observed 0x801F86A4: `rlwinm r0,r30,1,23,30` scales the owner by
+        // two - the event mask is one halfword per owner at
+        // GKI_QUEUE_EVENTS + owner*2, not owner*4.
+        let slot = GKI_QUEUE_EVENTS + (owner & 0xFF) as usize * 2;
         platform::write_u16(slot, platform::read_u16(slot) | mask);
 
         let depth = platform::read_u8(GKI_CRITICAL_DEPTH);
@@ -9774,7 +9777,11 @@ pub unsafe fn fn_801fa730(msg: usize) {
                 0
             };
         if handler != 0 {
-            consumed = platform::call1(handler as usize, msg as u32) != 0;
+            // observed 0x801FA7BC: `lwz r12,0x0(r3)` then `bcctr` - the queue
+            // slot holds a pointer to a record whose first word is the
+            // function pointer, not the function itself.
+            let func = platform::read_u32(handler as usize);
+            consumed = platform::call1(func as usize, msg as u32) != 0;
         } else if trace > 1 {
             platform::call3(BTA_TRACE_1, 0x501, BTA_TRACE_UNREG_MSG, event);
         }
@@ -19854,7 +19861,9 @@ pub unsafe fn fn_801f8040(_arg0: u32, _arg1: u32, flag: u32) {
 /// # Confidence
 /// medium - the id test and both call sites are literal; `app_id` is recovered
 /// from `in_r8` only, which is why this body takes it as a parameter.
-pub unsafe fn fn_801f6a00(app_id: u32) {
+pub unsafe fn fn_801f6a00(_r3: u32, _r4: u32, _r5: u32, _r6: u32, _r7: u32, app_id: u32) {
+    // observed 0x801F6A00: `cmpli cr0,8,r8,0x3` - the app id arrives in r8
+    // (the sixth argument register), not r3.
     if app_id != 3 {
         // observed: "Invalid app_id = %d".
         fn_801f6a70();

@@ -5582,7 +5582,9 @@ pub unsafe fn fn_80253d20(a: u32, b: u32, c: u32, d: u32, holder: usize) {
 ///
 /// # Confidence
 /// high - two stores and a null guard.
-pub unsafe fn fn_80253d40(a: u32, b: u32, holder: usize) {
+pub unsafe fn fn_80253d40(holder: usize, a: u32, b: u32) {
+    // observed 0x80253D40: `lwz r3,0x0(r3)` loads the object through the
+    // FIRST argument, then stores r4/r5 at +0x104/+0x108.
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
