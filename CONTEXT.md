@@ -110,8 +110,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
     `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
     `src/player/yoshi/yoshi_fire.rs`). Rules landed 2026-12-13:
-    `profile-vtable` (ctor's own vtable + pure vote + alloc size; LOO 15/0
-    under the guard) naming WM_TEST/AC_BG_WATER/EN_KARON, `sinits-string`
+    `profile-vtable` (ctor's own vtable + pure vote + alloc size; LOO 15/1
+    under the guard, the one disagreement being EN_KARON itself, since
+    relabeled external `daEnKanon_c`) naming WM_TEST/AC_BG_WATER, `sinits-string`
     (168/0), `data-pure` (whole-body data refs shared only with one
     known class, intersected with piece evidence, sole-caller veto; 29/0),
     the per-__sinit `sinit-vtable` extension that placed the 17 Wendy
