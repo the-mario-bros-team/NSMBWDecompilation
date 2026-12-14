@@ -894,9 +894,13 @@ impl ShadowRuntime {
         }
         self.cpu.lr = RETURN;
         self.cpu.pc = addr;
-        self.cpu.msr |= guest_cpu::MSR_FP;
         let mut steps = 0u64;
         while self.cpu.pc != RETURN {
+            // FP override without touching the guest-visible MSR: guest code
+            // reading MSR (mfmsr, e.g. OSDisableInterrupts) must see the true
+            // value, not a forced MSR_FP (lane DA). Re-asserted per block
+            // because guest mtmsr/rfi may clear it.
+            self.cpu.msr |= guest_cpu::MSR_FP_FORCE;
             let (n, _) = self
                 .cpu
                 .run_block(&mut self.mem, &mut self.blocks)

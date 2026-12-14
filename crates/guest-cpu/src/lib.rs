@@ -102,6 +102,12 @@ pub const MSR_EE: u32 = 0x8000;
 /// instruction takes the FP-unavailable exception (0x800), which the OS
 /// uses to switch FPU state between threads lazily.
 pub const MSR_FP: u32 = 0x2000;
+/// Shadow-only FP-availability override (lane DA): when set, FP instructions
+/// execute even with `MSR_FP` clear, without changing the guest-visible MSR -
+/// `mfmsr` masks this bit out (interp), and the SRR1/RFI masks exclude it, so
+/// guest code that reads MSR (e.g. `OSDisableInterrupts` 0x801B1140) sees the
+/// true MSR in shadow guest calls. The live machine never sets it.
+pub const MSR_FP_FORCE: u32 = 0x0001_0000;
 
 /// Whether `w` is a floating-point instruction (loads and stores included),
 /// i.e. one that needs MSR[FP].
@@ -315,7 +321,7 @@ impl Cpu {
         self.cia = pc;
         self.pc = pc.wrapping_add(4);
         self.cycles += 1;
-        if self.msr & MSR_FP == 0 && is_fp(word) {
+        if self.msr & (MSR_FP | MSR_FP_FORCE) == 0 && is_fp(word) {
             self.exception(0x800, pc);
             return Ok(());
         }

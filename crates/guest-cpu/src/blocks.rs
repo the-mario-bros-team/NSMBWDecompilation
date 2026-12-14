@@ -142,7 +142,7 @@ impl Cpu {
         };
         // FPU off (after a thread switch): a block with an FP instruction
         // runs one step at a time so the instruction traps where it is.
-        if self.msr & crate::MSR_FP == 0 && blocks.ops[first..first + len].iter().any(|&(_, w)| crate::is_fp(w)) {
+        if self.msr & (crate::MSR_FP | crate::MSR_FP_FORCE) == 0 && blocks.ops[first..first + len].iter().any(|&(_, w)| crate::is_fp(w)) {
             let branch = crate::is_branch(blocks.ops[first].1);
             self.step(mem)?;
             return Ok((1, branch));

@@ -17021,12 +17021,15 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
 /// - Allocation-address divergence: the arena creators 0x802D3490,
 ///   0x801D4140, 0x801D4460 store allocator-chosen pointers that differ
 ///   between the live run and the shadow.
-/// - Leftover-register artefacts: 0x801E4C50 (copies a partially
-///   uninitialised stack block into the ring; unwritten fields
-///   are caller leftovers), and the HID parser tail 0x801FF970 ->
+/// - Leftover-register artefacts: the HID parser tail 0x801FF970 ->
 ///   0x801F6A00 (flag word at 0x8039F548 diverges through the
-///   runtime-selected entry handler; lane CN permanent). 0x801A2B10 is
-///   registered void since CM 006 (RAM-only compare).
+///   runtime-selected entry handler; lane CN permanent). The chain
+///   bodies 801FE7EC/801F6A00/801E0CE0/801E6BE0/801FF970 are registered
+///   since the DA MSR_FP shadow-bit checker patch (gate-proven);
+///   begun-801E7050 (Rust payload variant) stays excluded, as does
+///   801E12C0 (full-window failure). 0x801A2B10 is registered void
+///   since CM 006 (RAM-only compare). 801DFE00/801E4C50 are registered
+///   since the DB stale-template body fix (gate-proven).
 /// - Checker-limit bodies unmasked by CM002 (lane CV): dcbi step-limit
 ///   shadows 0x801AA140/0x801AA320, context-load shadow 0x801B2D50, VI MMIO
 ///   handler 0x801BBBD0 (ack-clearing makes delegation unsound), allocator
@@ -17045,9 +17048,9 @@ const EXCLUDED: &[u32] = &[
     0x801B_3670, 0x801B_3790, 0x801B_3870, 0x801B_3B00, 0x801B_3B40,
     0x801B_3B80, 0x801B_3C30, 0x801B_3CC0, 0x801B_4EA0, 0x801B_5B00, 0x801B_BBD0,
     0x801B_8760, 0x801D_4140, 0x801D_4460, 0x801D_5700,
-    0x801D_5990, 0x801D_FE00, 0x801E_0CE0, 0x801E_12C0, 0x801E_4C50, 0x801E_6BE0, 0x801E_7050,
-    0x801F_6A00, 0x801F_8F70, 0x801F_9120,
-    0x801F_E7EC, 0x801F_F970, 0x8020_A6C0, 0x8022_43C0,
+    0x801D_5990, 0x801E_12C0, 0x801E_7050,
+    0x801F_8F70, 0x801F_9120,
+    0x8020_A6C0, 0x8022_43C0,
     0x8022_4620, 0x8024_5300, 0x8024_5500, 0x8024_8990, 0x8024_DCE0,
     0x8025_0E70, 0x8025_7E60, 0x8025_9E60, 0x8025_CA20, 0x8025_D5B0,
     0x8025_E400, 0x8026_29F0, 0x8026_3B90, 0x8026_7F40,

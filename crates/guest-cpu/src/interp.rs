@@ -8,7 +8,7 @@
 //! handler.
 
 use crate::fp;
-use crate::{Cpu, Stop, SPR_CTR, SPR_DEC, SPR_LR, SPR_SRR0, SPR_SRR1, SPR_XER};
+use crate::{Cpu, Stop, MSR_FP_FORCE, SPR_CTR, SPR_DEC, SPR_LR, SPR_SRR0, SPR_SRR1, SPR_XER};
 use guest_mem::{Fault, Mem};
 
 type R = Result<(), Stop>;
@@ -561,7 +561,7 @@ pub fn op31(cpu: &mut Cpu, mem: &mut Mem, w: u32) -> R {
                 cpu.update_cr0(r);
             }
         }
-        83 => cpu.gpr[rd] = cpu.msr,
+        83 => cpu.gpr[rd] = cpu.msr & !MSR_FP_FORCE,
         146 => cpu.msr = rs,
         210 => cpu.sr[ra & 15] = rs,
         242 => cpu.sr[(cpu.gpr[rb] >> 28) as usize] = rs,

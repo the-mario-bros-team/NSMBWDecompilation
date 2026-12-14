@@ -72,11 +72,11 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   1-1, 48 pending set-gate, 71 checker-limit EXCLUDED, 3 registered-inconclusive).
   Earlier result:
   [audit and replay results](docs/rust-plan/audit-final.md).
-- **Merged full-set gate (2026-12-14):** tabled bodies register by default except the 103
+- **Merged full-set gate (2026-12-14):** tabled bodies register by default except the 96
   documented `EXCLUDED` in `crates/native-hooks/src/lib.rs`; with the untabled set the gate
-  passes at 23,003 switched, 28,054 validated at budget 8, 0 failed, 1,335 inconclusive
+  passes at 23,010 switched, 28,068 validated at budget 8, 0 failed, 1,359 inconclusive
   (CM002 pending-abandon un-wedged the checker: +592 bodies now begun, +2,305 validated
-  vs the 2026-12-13 run).
+  vs the 2026-12-13 run; DA MSR_FP shadow bit then re-enabled the HID chain).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
   and so has every `dBaseActor_c` one (the last three, `postDelete`,
@@ -321,8 +321,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   2 registered-never-called, 1 checker-limit, 1 never-returns remain). Main left-out
   440 -> 417 documented (23 gate-proven removals; reasons rewritten per lane CP spec).
   Full gate: PASS 23,003 switched, 28,054 validated, 0 failed, 1,335 inconclusive.
-  Remaining exclusion work: DA's MSR_FP shadow-bit checker patch (re-trials HID chain
-  801FE7EC/801F6A00/801E0CE0/801E6BE0) and 801DFE00 body template fix are specced, not landed.
+  Remaining specced DA work landed same day: MSR_FP shadow bit re-enabled the HID chain
+  (801FE7EC/801F6A00/801E0CE0/801E6BE0/801FF970 gate-proven; begun-801E7050 Rust payload
+  variant and 801E12C0 stay excluded), and the 801DFE00+801E4C50 stale-template body fix
+  (at_frame_unwritten templates; DA's P5 length formula refuted by capstone, current
+  select kept) registered both. EXCLUDED 108 -> 96 net. Full gate: PASS 23,010 switched,
+  28,068 validated, 0 failed, 1,359 inconclusive.
 - **2026-12-13, Claude on PLEXPC (REL owner rules: profile-vtable, sinits-string):**
   two evidence-backed rules added to `tools/rel-owners.py`. `profile-vtable` names a
   piece by its constructor's own vtable (last constant `+0x60` store, symbolic-`this`

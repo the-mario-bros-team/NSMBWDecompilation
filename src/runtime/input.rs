@@ -2597,14 +2597,24 @@ pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
     ));
 
     // observed: kind 0x1A, u16 +0x1A = 1, completion callback at +0x2C.
-    let mut block = kpad_cmd_block(0x1A);
+    // The rest is the stale stack template at r1+0x200 the original loads
+    // word by word (801DFEE0..801DFF04): adopt the frame slot via
+    // `at_frame_unwritten` (the `as_mut_ptr` adopts it before the patches
+    // pull the slot bytes) instead of zeroing it.
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x200, [0u8; 0x30]);
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x1A);
+    block[4] = 0;
     block[0x1A] = 0;
     block[0x1B] = 1;
     kpad_block_set_u32(&mut block, 0x2C, FN_801DFD10);
     let _ = kpad_ring_push(control, &block);
 
     // observed: kind 0x11 with the channel mask shifted into byte +4.
-    let mut block = kpad_cmd_block(0x11);
+    // Template at r1+0x1A0 (801E001C..801E0040), as above.
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x1A0, [0u8; 0x30]);
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x11);
     block[4] = (mask.wrapping_shl(4) & 0xFF) as u8;
     block[0x1A] = 0;
     block[0x1B] = 1;
@@ -2612,7 +2622,10 @@ pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
     let _ = kpad_ring_push(control, &block);
 
     // observed: kind 0x17 read of register 0x2A into control+0x934.
-    let mut block = kpad_cmd_block(0x17);
+    // Template at r1+0x140 (801E0198..801E01BC), as above.
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x140, [0u8; 0x30]);
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x17);
     kpad_block_set_u32(&mut block, 4, 0x2A);
     kpad_block_set_u16(&mut block, 8, 0x38);
     block[0x1A] = 0;
@@ -2624,7 +2637,10 @@ pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
     let _ = kpad_ring_push(control, &block);
 
     // observed: the same read for register 0x62.
-    let mut block = kpad_cmd_block(0x17);
+    // Template at r1+0xE0 (801E0314..801E0338), as above.
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0xE0, [0u8; 0x30]);
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x17);
     kpad_block_set_u32(&mut block, 4, 0x62);
     kpad_block_set_u16(&mut block, 8, 0x38);
     block[0x1A] = 0;
@@ -2635,11 +2651,15 @@ pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
     kpad_block_set_u32(&mut block, 0x2C, FN_801DFD10);
     let _ = kpad_ring_push(control, &block);
 
-    // observed: link/version handshake. `result == 0` selects register 0
-    // with a 0x14-byte read, otherwise register 0x176C with 0x2A bytes.
+    // observed: link/version handshake. `result == 0` selects register
+    // 0x176C with a 0x14-byte read, otherwise register 0 with 0x2A bytes
+    // (801DFE50..7C: `bne` keeps 0x2A, the `cntlzw`/`andi` picks 0x176C).
+    // Template at r1+0x80 (801E0488..801E04AC), as above.
     let register = if result == 0 { 0x176Cu32 } else { 0 };
     let length = if result == 0 { 0x14u32 } else { 0x2A };
-    let mut block = kpad_cmd_block(0x17);
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0u8; 0x30]);
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x17);
     kpad_block_set_u32(&mut block, 4, register);
     kpad_block_set_u16(&mut block, 8, length as u16);
     block[0x1A] = 0;
@@ -2651,9 +2671,16 @@ pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
     let _ = kpad_ring_push(control, &block);
 
     // observed: kind 0x15 extension-report request with no completion.
-    let mut block = kpad_cmd_block(0x15);
+    // Template at r1+0x20 (801E05BC..801E05DC); the +0x28/+0x2C words are
+    // zeroed in the dest template (801E0614/618), not loaded.
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x30]);
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x15);
+    block[4] = 0;
     block[0x1A] = 0;
     block[0x1B] = 1;
+    kpad_block_set_u32(&mut block, 0x28, 0);
+    kpad_block_set_u32(&mut block, 0x2C, 0);
     let _ = kpad_ring_push(control, &block);
 }
 
@@ -3181,9 +3208,16 @@ pub unsafe fn fn_801e3920(channel: u32) -> u8 {
 /// # Confidence
 /// high - the count test, slot clear/copy and wrap are exact.
 pub unsafe fn fn_801e4c50(ring: usize, command: u32, flag: u32, callback: u32) -> bool {
-    let mut block = crate::platform::GuestLocal::new( kpad_cmd_block(0x12));
+    // The original builds this block at r1+0x38 in its frame and copies
+    // all 0x30 bytes to the slot (801E4D74..801E4DD0), stale words
+    // included: adopt the frame slot via `at_frame_unwritten` (the
+    // `as_mut_ptr` adopts it before the patches pull the slot bytes)
+    // instead of zeroing it.
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u8; 0x30]);
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x12);
     block[4] = if flag == 0 { 0x04 } else { 0 };
-    block[5] = match command {
+    let subcommand = match command {
         0 => 0x30,
         1 => 0x31,
         2 => 0x33,
@@ -3200,10 +3234,11 @@ pub unsafe fn fn_801e4c50(ring: usize, command: u32, flag: u32, callback: u32) -
         13 => 0x35,
         14 => 0x3D,
         15 => 0x37,
-        // unknown: the original leaves byte +5 as stale stack data for other
-        // selectors; zero is used here so the block is deterministic.
-        _ => 0,
+        // Unknown selectors (>0xF): the original branches past the
+        // sub-command store (801E4C9C `bgt`), leaving byte +5 stale.
+        _ => block[5],
     };
+    block[5] = subcommand;
     block[0x1A] = 0;
     block[0x1B] = 2;
     kpad_block_set_u32(&mut block, 0x2C, callback);
