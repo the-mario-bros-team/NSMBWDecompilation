@@ -61,3 +61,7 @@ pub mod lift_toride_roll;
 pub mod lift_zen_hammer;
 pub mod lift_zen_suisya;
 pub mod remocon_balance_clinch;
+pub mod lift_zen_kaihei_kanaami;
+pub mod rail_poly_ice;
+pub mod ice_ashiba_rail;
+pub mod lift_buranko;

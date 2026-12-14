@@ -104,8 +104,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL owners: `tools/rel-owners.py` places 7,376 of 7,649 ownerless REL
-    functions and the move has run (`38acf57`): 273 are still unowned
+  - REL owners: `tools/rel-owners.py` places 7,572 of 7,649 ownerless REL
+    functions and the move has run (`38acf57`): 77 are still unowned
     (`docs/LAYOUT.md`, "Still to do"). The 15 player-owned functions have now
     moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
     `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
@@ -124,12 +124,19 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     (`span-pmf`, `handler-slot`, `ci-elim`, `ci-ctor`, `descriptor-ref`,
     `vt-slot-aug`, any-position `sinit-vtable`, `sinit-stub`) fixed the
     mixed-piece wrong owners and placed the last chain-break rows.
-    Terminal state: the 273 unowned are unplaceable in principle, not
-    merely unplaced - 194 in unnamed-profile pieces whose classes are in
-    no owner vocabulary or collide as siblings (lanes D/I/S/X/AE), 50 in
-    the Wendy TU3-TU5 segments (lanes J/N/S), 24 head-of-module CRT glue
-    (lanes G/Z), and 5 bases-mixed functions (Lift twin-vtable pair,
-    WmMap trio; lanes P/T/Y). See `docs/LAYOUT.md` "Still to do".
+    An external source then named most of the rest: the mkwcat/nsmbw-project
+    reconstruction (ci deltas unanimous over 642 named controls) verifies
+    81 unnamed profiles ci-exactly (`ext-profile`), WORLD_CAMERA by TU
+    containment (`dWCamera_c`), and the TU5 segment (`dWmPyCamBase_c`,
+    `ext-tu5`), with an `ext-head` tier placing anchorless heads of
+    ext-named pieces. Terminal state: the 77 unowned are unplaceable in
+    principle on every source checked (in-binary, raw .rel/disc files,
+    mkwcat, same-version Decomp, RootCubed maps): 24 head-of-module CRT
+    glue (lanes G/Z), 32 Wendy TU3/TU4 (lanes J/N/S, no TU subclass names
+    exist in any source), 16 CAMERA/MD_CAMERA-piece functions (their TU
+    files are absent/commented-out in every external source; lanes AR/AX/AY),
+    and 5 bases-mixed (Lift twin-vtable pair, WmMap trio; lanes P/T/Y).
+    See `docs/LAYOUT.md` "Still to do".
   - Coverage: `scripts/rust-sweep.ps1 -Scenes <file>` runs scene lists
     (`scripts/scenes/`: `check.txt`, `a.txt`, `b.txt` ran on 2026-12-01;
     `c.txt` has untested multiplayer and world-map press scripts) and
@@ -381,6 +388,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   function has been through every signal family (~35 lanes, A-AK) and
   either placed at ~100%-of-predictions precision or documented above as
   bearing no class signal in any vocabulary the assigner may use.
+  Seventh follow-up (external naming source, lane AR): the public
+  mkwcat/nsmbw-project reconstruction names classes absent from every
+  in-repo vocabulary. Independently re-derived (lanes AW/BC): per-module
+  ci deltas are unanimous over 642 named controls (no exceptions),
+  spellings agree modulo shared-base/subclass splits. Adopted as
+  `ext-profile` (81 Tier-A ci-exact + alloc-equal, guard = ci equality;
+  +129 cascade, 0 flips), WORLD_CAMERA Tier B by TU containment
+  (`dWCamera_c`, +41), TU5 as `dWmPyCamBase_c` (`ext-tu5`, +18; daWmPlayer
+  mPyCamera corroborates), EN_KARON profile label flipped to
+  `daEnKanon_c` (0 owner rows, lane BB), and `ext-head` tier C (+8).
+  Raw .rel/disc/Ghidra avenues closed negative (lanes AQ/AS/AT/AV);
+  same-version Decomp corroborates calibration but carries no
+  CAMERA/MD_CAMERA/TU names (lanes AY/AX). Owners 7,376 -> 7,572, 77
+  unowned; 196 bodies homed by two scoped reorganize runs (0 neighbour
+  sweeps, lane BD dry-run verified). The 46 shared-base/subclass spelling
+  mismatches keep in-build names (lane BB: sinit/vt/knowns veto flips;
+  307 rows would change). Remaining 77 have no name in any source on
+  disk or public: TU3/TU4 subclass names were never declared in sources
+  searched, CAMERA/MD_CAMERA TU files are absent/commented-out upstream.
 - **2026-12-13, Claude on PLEXPC (Phase 1 switch complete + player typing):**
   every tabled body is switched in by default except the 108 documented
   `EXCLUDED` in `crates/native-hooks/src/lib.rs` (never-returns, `asm!` stubs,

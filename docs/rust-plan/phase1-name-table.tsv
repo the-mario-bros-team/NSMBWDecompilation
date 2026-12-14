@@ -2829,8 +2829,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 2829	d_basesNP	0x8064b370	0x807b89f0	src/objects/awa.rs	fn_8064b370				free		noName			
 2830	d_basesNP	0x8064b5e0	0x807b8c60	src/objects/awa.rs	fn_8064b5e0				free		noName			
 2831	d_basesNP	0x8064b660	0x807b8ce0	src/objects/awa.rs	fn_8064b660				free		noName			
-2832	d_basesNP	0x8064b910	0x807b8f90	src/game/bases.rs	fn_8064b910				free		noName			
-2833	d_basesNP	0x8064baa0	0x807b9120	src/game/bases.rs	fn_8064baa0				free		noName			
+2832	d_basesNP	0x8064b910	0x807b8f90	src/objects/barnar_mgr.rs	fn_8064b910				free		noName			
+2833	d_basesNP	0x8064baa0	0x807b9120	src/objects/barnar_mgr.rs	fn_8064baa0				free		noName			
 2834	d_basesNP	0x8064bc60	0x807b92e0	src/stage/battle_game.rs	fn_8064bc60				free		noName			
 2835	d_basesNP	0x8064bcd0	0x807b9350	src/stage/battle_game.rs	fn_8064bcd0	daBattleGame_c::executeState_DemoStart_Wait	daBattleGame_c::executeState_DemoStart_Wait()	daBattleGame_c	class	executeState_DemoStart_Wait	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_battle_game.h#L31 | reviewedE1:33573
 2836	d_basesNP	0x8064bd80	0x807b9400	src/stage/battle_game.rs	fn_8064bd80	daBattleGame_c::executeState_DemoStart_SoundStartWait	daBattleGame_c::executeState_DemoStart_SoundStartWait()	daBattleGame_c	class	executeState_DemoStart_SoundStartWait	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_battle_game.h#L38 | reviewedE1:33576
@@ -3134,11 +3134,11 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3134	d_basesNP	0x80668420	0x807d5aa0	src/enemies/bros_iceball.rs	fn_80668420				free		noName			
 3135	d_basesNP	0x80668450	0x807d5ad0	src/enemies/bros_iceball.rs	fn_80668450				free		noName			
 3136	d_basesNP	0x80668480	0x807d5b00	src/objects/bubble.rs	fn_80668480	daBubble_c_classInit	daBubble_c_classInit()		free	daBubble_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_bubble.h#L9 | reviewedE1:33785
-3137	d_basesNP	0x80668670	0x807d5cf0	src/game/bases.rs	fn_80668670				free		noName			
-3138	d_basesNP	0x80668720	0x807d5da0	src/game/bases.rs	fn_80668720				free		noName			
-3139	d_basesNP	0x806687a0	0x807d5e20	src/game/bases.rs	fn_806687a0				free		noName			
-3140	d_basesNP	0x80668840	0x807d5ec0	src/game/bases.rs	fn_80668840				free		noName			
-3141	d_basesNP	0x80668ca0	0x807d6320	src/game/bases.rs	fn_80668ca0				free		noName			
+3137	d_basesNP	0x80668670	0x807d5cf0	src/objects/cage_block.rs	fn_80668670				free		noName			
+3138	d_basesNP	0x80668720	0x807d5da0	src/objects/cage_block.rs	fn_80668720				free		noName			
+3139	d_basesNP	0x806687a0	0x807d5e20	src/objects/cage_block.rs	fn_806687a0				free		noName			
+3140	d_basesNP	0x80668840	0x807d5ec0	src/objects/cage_block.rs	fn_80668840				free		noName			
+3141	d_basesNP	0x80668ca0	0x807d6320	src/objects/cage_block.rs	fn_80668ca0				free		noName			
 3142	d_basesNP	0x80668f60	0x807d65e0	src/objects/pipes/cannon_pipe.rs	fn_80668f60				free		noName			
 3143	d_basesNP	0x80668fa0	0x807d6620	src/objects/pipes/cannon_pipe.rs	fn_80668fa0				free		noName			
 3144	d_basesNP	0x80668fe0	0x807d6660	src/objects/pipes/cannon_pipe.rs	fn_80668fe0				free		noName			
@@ -3317,9 +3317,9 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3317	d_basesNP	0x806776d0	0x807e4d50	src/objects/pipes/dokan_cannon.rs	fn_806776d0				free		noName			
 3318	d_basesNP	0x80677700	0x807e4d80	src/objects/pipes/dokan_cannon.rs	fn_80677700				free		noName			
 3319	d_basesNP	0x80677730	0x807e4db0	src/objects/dummy_actor.rs	fn_80677730	daDummyActor_c_classInit	daDummyActor_c_classInit()		free	daDummyActor_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_dummy_actor.h#L9 | reviewedE1:33916
-3320	d_basesNP	0x80677870	0x807e4ef0	src/game/bases.rs	fn_80677870				free		noName			
-3321	d_basesNP	0x80677970	0x807e4ff0	src/game/bases.rs	fn_80677970				free		noName			
-3322	d_basesNP	0x80677a00	0x807e5080	src/game/bases.rs	fn_80677a00				free		noName			
+3320	d_basesNP	0x80677870	0x807e4ef0	src/objects/dummy_door.rs	fn_80677870				free		noName			
+3321	d_basesNP	0x80677970	0x807e4ff0	src/objects/dummy_door.rs	fn_80677970				free		noName			
+3322	d_basesNP	0x80677a00	0x807e5080	src/objects/dummy_door.rs	fn_80677a00				free		noName			
 3323	d_basesNP	0x80677dd0	0x807e5450	src/objects/lifts/elastic_kinoko.rs	fn_80677dd0				free		noName			
 3324	d_basesNP	0x80677eb0	0x807e5530	src/objects/lifts/elastic_kinoko.rs	fn_80677eb0				free		noName			
 3325	d_basesNP	0x80677f10	0x807e5590	src/objects/lifts/elastic_kinoko.rs	fn_80677f10				free		noName			
@@ -3616,7 +3616,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3616	d_basesNP	0x80691420	0x807feaa0	src/objects/hand_light.rs	fn_80691420				free		noName			
 3617	d_basesNP	0x80691450	0x807fead0	src/objects/lifts/ice_ashiba.rs	fn_80691450	daIceAshiba_c_classInit	daIceAshiba_c_classInit()		free	daIceAshiba_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_ice_ashiba.h#L9 | reviewedE1:34144
 3618	d_basesNP	0x806914d0	0x807feb50	src/objects/lifts/ice_ashiba.rs	fn_806914d0				free		noName			
-3619	d_basesNP	0x80691860	0x807feee0	src/game/bases.rs	fn_80691860				free		noName			
+3619	d_basesNP	0x80691860	0x807feee0	src/objects/lifts/ice_ashiba_rail.rs	fn_80691860				free		noName			
 3620	d_basesNP	0x80691c30	0x807ff2b0	src/objects/lifts/ice_ashiba_water.rs	fn_80691c30				free		noName			
 3621	d_basesNP	0x80691ca0	0x807ff320	src/objects/lifts/ice_ashiba_water.rs	fn_80691ca0				free		noName			
 3622	d_basesNP	0x80691d20	0x807ff3a0	src/objects/lifts/ice_ashiba_water.rs	fn_80691d20				free		noName			
@@ -4631,8 +4631,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4631	d_basesNP	0x806e4540	0x80851bc0	src/objects/lifts/lift_zen_hammer.rs	fn_806e4540				free		noName			
 4632	d_basesNP	0x806e4670	0x80851cf0	src/objects/lifts/lift_zen_hammer.rs	fn_806e4670				free		noName			
 4633	d_basesNP	0x806e46e0	0x80851d60	src/objects/lifts/lift_zen_hammer.rs	fn_806e46e0				free		noName			
-4634	d_basesNP	0x806e48d0	0x80851f50	src/game/bases.rs	fn_806e48d0				free		noName			
-4635	d_basesNP	0x806e4a00	0x80852080	src/game/bases.rs	fn_806e4a00				free		noName			
+4634	d_basesNP	0x806e48d0	0x80851f50	src/objects/lifts/lift_zen_kaihei_kanaami.rs	fn_806e48d0				free		noName			
+4635	d_basesNP	0x806e4a00	0x80852080	src/objects/lifts/lift_zen_kaihei_kanaami.rs	fn_806e4a00				free		noName			
 4636	d_basesNP	0x806e4da0	0x80852420	src/objects/lifts/lift_zen_kaihei.rs	fn_806e4da0				free		noName			
 4637	d_basesNP	0x806e4e90	0x80852510	src/objects/lifts/lift_zen_kaihei.rs	fn_806e4e90				free		noName			
 4638	d_basesNP	0x806e4f10	0x80852590	src/objects/lifts/lift_zen_kaihei.rs	fn_806e4f10				free		noName			
@@ -4979,10 +4979,10 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4979	d_basesNP	0x806fed50	0x8086c3d0	src/objects/mini_game_wire_mesh_mgr_obj.rs	fn_806fed50				free		noName			
 4980	d_basesNP	0x806fed80	0x8086c400	src/objects/mini_game_wire_mesh_mgr_obj.rs	fn_806fed80				free		noName			
 4981	d_basesNP	0x806ff180	0x8086c800	src/objects/mini_game_wire_mesh_mgr_obj.rs	fn_806ff180				free		noName			
-4982	d_basesNP	0x806ff390	0x8086ca10	src/game/bases.rs	fn_806ff390				free		noName			
-4983	d_basesNP	0x806ff3f0	0x8086ca70	src/game/bases.rs	fn_806ff3f0				free		noName			
-4984	d_basesNP	0x806ff4c0	0x8086cb40	src/game/bases.rs	fn_806ff4c0				free		noName			
-4985	d_basesNP	0x806ff700	0x8086cd80	src/game/bases.rs	fn_806ff700				free		noName			
+4982	d_basesNP	0x806ff390	0x8086ca10	src/objects/mist_intermittent.rs	fn_806ff390				free		noName			
+4983	d_basesNP	0x806ff3f0	0x8086ca70	src/objects/mist_intermittent.rs	fn_806ff3f0				free		noName			
+4984	d_basesNP	0x806ff4c0	0x8086cb40	src/objects/mouse_hole.rs	fn_806ff4c0				free		noName			
+4985	d_basesNP	0x806ff700	0x8086cd80	src/objects/mouse_hole.rs	fn_806ff700				free		noName			
 4986	d_basesNP	0x806ff7b0	0x8086ce30	src/objects/mt_hanachan.rs	fn_806ff7b0	daMtHanachan_c_classInit	daMtHanachan_c_classInit()		free	daMtHanachan_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_mt_hanachan.h#L9 | reviewedE1:35036
 4987	d_basesNP	0x806ff900	0x8086cf80	src/bosses/needle_for_koopa_jr_b.rs	fn_806ff900				free		noName			
 4988	d_basesNP	0x806ffb50	0x8086d1d0	src/bosses/needle_for_koopa_jr_b.rs	fn_806ffb50	daNeedleForKoopaJrB_c::daNeedleForKoopaJrB_c	daNeedleForKoopaJrB_c::daNeedleForKoopaJrB_c()	daNeedleForKoopaJrB_c	class	daNeedleForKoopaJrB_c	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_needle_for_koopa_jr_b.h#L16 | reviewedE1:35038
@@ -5280,12 +5280,12 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5280	d_basesNP	0x80717c80	0x80885300	src/objects/obj_move_on_ghost.rs	fn_80717c80				free		noName			
 5281	d_basesNP	0x80717cf0	0x80885370	src/objects/obj_move_on_ghost.rs	fn_80717cf0				free		noName			
 5282	d_basesNP	0x80717ef0	0x80885570	src/objects/obj_move_on_ghost.rs	fn_80717ef0				free		noName			
-5283	d_basesNP	0x80718120	0x808857a0	src/game/bases.rs	fn_80718120				free		noName			
-5284	d_basesNP	0x80718330	0x808859b0	src/game/bases.rs	fn_80718330				free		noName			
-5285	d_basesNP	0x80718540	0x80885bc0	src/game/bases.rs	fn_80718540				free		noName			
-5286	d_basesNP	0x80718750	0x80885dd0	src/game/bases.rs	fn_80718750				free		noName			
-5287	d_basesNP	0x80718960	0x80885fe0	src/game/bases.rs	fn_80718960				free		noName			
-5288	d_basesNP	0x807189d0	0x80886050	src/game/bases.rs	fn_807189d0				free		noName			
+5283	d_basesNP	0x80718120	0x808857a0	src/objects/pipes/obj_pipe_down.rs	fn_80718120				free		noName			
+5284	d_basesNP	0x80718330	0x808859b0	src/objects/pipes/obj_pipe_left.rs	fn_80718330				free		noName			
+5285	d_basesNP	0x80718540	0x80885bc0	src/objects/pipes/obj_pipe_right.rs	fn_80718540				free		noName			
+5286	d_basesNP	0x80718750	0x80885dd0	src/objects/pipes/obj_pipe_up.rs	fn_80718750				free		noName			
+5287	d_basesNP	0x80718960	0x80885fe0	src/objects/pipes/obj_pipe_up_ng.rs	fn_80718960				free		noName			
+5288	d_basesNP	0x807189d0	0x80886050	src/objects/pipes/obj_pipe_up_ng.rs	fn_807189d0				free		noName			
 5289	d_basesNP	0x80718cf0	0x80886370	src/bosses/obj_roy.rs	fn_80718cf0				free		noName			
 5290	d_basesNP	0x80718e80	0x80886500	src/bosses/obj_roy.rs	fn_80718e80				free		noName			
 5291	d_basesNP	0x80719250	0x808868d0	src/bosses/obj_roy.rs	fn_80719250				free		noName			
@@ -5297,28 +5297,28 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5297	d_basesNP	0x80719cd0	0x80887350	src/bosses/obj_roy.rs	fn_80719cd0				free		noName			
 5298	d_basesNP	0x80719d00	0x80887380	src/objects/obj_seaweed.rs	fn_80719d00	daObjSeaweed_c_classInit	daObjSeaweed_c_classInit()		free	daObjSeaweed_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_obj_seaweed.h#L9 | reviewedE1:35262
 5299	d_basesNP	0x8071a230	0x808878b0	src/objects/obj_seaweed.rs	fn_8071a230				free		noName			
-5300	d_basesNP	0x8071a400	0x80887a80	src/game/bases.rs	fn_8071a400				free		noName			
-5301	d_basesNP	0x8071ad90	0x80888410	src/game/bases.rs	fn_8071ad90				free		noName			
-5302	d_basesNP	0x8071aff0	0x80888670	src/game/bases.rs	fn_8071aff0				free		noName			
-5303	d_basesNP	0x8071b700	0x80888d80	src/game/bases.rs	fn_8071b700				free		noName			
-5304	d_basesNP	0x8071b730	0x80888db0	src/game/bases.rs	fn_8071b730				free		noName			
-5305	d_basesNP	0x8071b8e0	0x80888f60	src/game/bases.rs	fn_8071b8e0				free		noName			
-5306	d_basesNP	0x8071b990	0x80889010	src/game/bases.rs	fn_8071b990				free		noName			
-5307	d_basesNP	0x8071ba20	0x808890a0	src/game/bases.rs	fn_8071ba20				free		noName			
+5300	d_basesNP	0x8071a400	0x80887a80	src/objects/obj_snow.rs	fn_8071a400				free		noName			
+5301	d_basesNP	0x8071ad90	0x80888410	src/objects/obj_snow.rs	fn_8071ad90				free		noName			
+5302	d_basesNP	0x8071aff0	0x80888670	src/objects/obj_sparks.rs	fn_8071aff0				free		noName			
+5303	d_basesNP	0x8071b700	0x80888d80	src/objects/obj_sparks.rs	fn_8071b700				free		noName			
+5304	d_basesNP	0x8071b730	0x80888db0	src/objects/obj_sparks.rs	fn_8071b730				free		noName			
+5305	d_basesNP	0x8071b8e0	0x80888f60	src/objects/obj_spin_ashiba.rs	fn_8071b8e0				free		noName			
+5306	d_basesNP	0x8071b990	0x80889010	src/objects/obj_spin_ashiba.rs	fn_8071b990				free		noName			
+5307	d_basesNP	0x8071ba20	0x808890a0	src/objects/obj_spin_ashiba.rs	fn_8071ba20				free		noName			
 5308	d_basesNP	0x8071bbb0	0x80889230	src/objects/obj_spin_child.rs	fn_8071bbb0	daObjSpinChild_c_classInit	daObjSpinChild_c_classInit()		free	daObjSpinChild_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_obj_spin_child.h#L9 | reviewedE1:35270
 5309	d_basesNP	0x8071bc50	0x808892d0	src/objects/obj_spin_child.rs	fn_8071bc50				free		noName			
 5310	d_basesNP	0x8071bd20	0x808893a0	src/objects/obj_spin_child.rs	fn_8071bd20				free		noName			
-5311	d_basesNP	0x8071bf20	0x808895a0	src/game/bases.rs	fn_8071bf20				free		noName			
-5312	d_basesNP	0x8071bf70	0x808895f0	src/game/bases.rs	fn_8071bf70				free		noName			
-5313	d_basesNP	0x8071bfc0	0x80889640	src/game/bases.rs	fn_8071bfc0				free		noName			
-5314	d_basesNP	0x8071bfe0	0x80889660	src/game/bases.rs	fn_8071bfe0				free		noName			
-5315	d_basesNP	0x8071c0d0	0x80889750	src/game/bases.rs	fn_8071c0d0				free		noName			
-5316	d_basesNP	0x8071c180	0x80889800	src/game/bases.rs	fn_8071c180				free		noName			
-5317	d_basesNP	0x8071c2b0	0x80889930	src/game/bases.rs	fn_8071c2b0				free		noName			
-5318	d_basesNP	0x8071c300	0x80889980	src/game/bases.rs	fn_8071c300				free		noName			
-5319	d_basesNP	0x8071c380	0x80889a00	src/game/bases.rs	fn_8071c380				free		noName			
-5320	d_basesNP	0x8071c620	0x80889ca0	src/game/bases.rs	fn_8071c620				free		noName			
-5321	d_basesNP	0x8071c6a0	0x80889d20	src/game/bases.rs	fn_8071c6a0				free		noName			
+5311	d_basesNP	0x8071bf20	0x808895a0	src/objects/obj_spin_parent.rs	fn_8071bf20				free		noName			
+5312	d_basesNP	0x8071bf70	0x808895f0	src/objects/obj_spin_parent.rs	fn_8071bf70				free		noName			
+5313	d_basesNP	0x8071bfc0	0x80889640	src/objects/obj_spin_parent.rs	fn_8071bfc0				free		noName			
+5314	d_basesNP	0x8071bfe0	0x80889660	src/objects/obj_spin_parent.rs	fn_8071bfe0				free		noName			
+5315	d_basesNP	0x8071c0d0	0x80889750	src/objects/obj_spin_parent.rs	fn_8071c0d0				free		noName			
+5316	d_basesNP	0x8071c180	0x80889800	src/objects/obj_spin_parent.rs	fn_8071c180				free		noName			
+5317	d_basesNP	0x8071c2b0	0x80889930	src/objects/obj_spin_parent.rs	fn_8071c2b0				free		noName			
+5318	d_basesNP	0x8071c300	0x80889980	src/objects/obj_spin_parent.rs	fn_8071c300				free		noName			
+5319	d_basesNP	0x8071c380	0x80889a00	src/objects/obj_spin_parent.rs	fn_8071c380				free		noName			
+5320	d_basesNP	0x8071c620	0x80889ca0	src/objects/obj_spin_parent.rs	fn_8071c620				free		noName			
+5321	d_basesNP	0x8071c6a0	0x80889d20	src/objects/obj_spin_parent.rs	fn_8071c6a0				free		noName			
 5322	d_basesNP	0x8071cc00	0x8088a280	src/bosses/obj_wendy.rs	fn_8071cc00				free		noName			
 5323	d_basesNP	0x8071d120	0x8088a7a0	src/bosses/obj_wendy.rs	fn_8071d120				free		noName			
 5324	d_basesNP	0x8071d1a0	0x8088a820	src/bosses/obj_wendy.rs	fn_8071d1a0				free		noName			
@@ -5644,9 +5644,9 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5644	d_basesNP	0x80735260	0x808a28e0	src/stage/ship_gear.rs	fn_80735260				free		noName			
 5645	d_basesNP	0x80735290	0x808a2910	src/stage/ship_gear.rs	fn_80735290				free		noName			
 5646	d_basesNP	0x807352c0	0x808a2940	src/stage/ship_window.rs	fn_807352c0	daShipWindow_c_classInit	daShipWindow_c_classInit()		free	daShipWindow_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_ship_window.h#L9 | reviewedE1:35485
-5647	d_basesNP	0x80736890	0x808a3f10	src/game/bases.rs	fn_80736890				free		noName			
-5648	d_basesNP	0x80737270	0x808a48f0	src/game/bases.rs	fn_80737270				free		noName			
-5649	d_basesNP	0x807373b0	0x808a4a30	src/game/bases.rs	fn_807373b0				free		noName			
+5647	d_basesNP	0x80736890	0x808a3f10	src/objects/pipes/sink_dokan_right.rs	fn_80736890				free		noName			
+5648	d_basesNP	0x80737270	0x808a48f0	src/objects/pipes/sink_dokan_up.rs	fn_80737270				free		noName			
+5649	d_basesNP	0x807373b0	0x808a4a30	src/objects/pipes/sink_dokan_up.rs	fn_807373b0				free		noName			
 5650	d_basesNP	0x80737f30	0x808a55b0	src/objects/blocks/slide_block.rs	fn_80737f30				free		noName			
 5651	d_basesNP	0x80738050	0x808a56d0	src/objects/blocks/slide_block.rs	fn_80738050				free		noName			
 5652	d_basesNP	0x807380c0	0x808a5740	src/objects/blocks/slide_block.rs	fn_807380c0				free		noName			
@@ -5740,28 +5740,28 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5740	d_basesNP	0x8073ecb0	0x808ac330	src/stage/strong_box.rs	fn_8073ecb0				free		noName			
 5741	d_basesNP	0x8073ece0	0x808ac360	src/stage/strong_box.rs	fn_8073ece0				free		noName			
 5742	d_basesNP	0x8073ed10	0x808ac390	src/objects/tag_env_sound.rs	fn_8073ed10	daTagEnvSound_c_classInit	daTagEnvSound_c_classInit()		free	daTagEnvSound_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_tag_envsound.h#L9 | reviewedE1:35564
-5743	d_basesNP	0x8073f000	0x808ac680	src/game/bases.rs	fn_8073f000				free		noName			
-5744	d_basesNP	0x8073f440	0x808acac0	src/game/bases.rs	fn_8073f440				free		noName			
-5745	d_basesNP	0x8073f7d0	0x808ace50	src/game/bases.rs	fn_8073f7d0				free		noName			
-5746	d_basesNP	0x8073f810	0x808ace90	src/game/bases.rs	fn_8073f810				free		noName			
-5747	d_basesNP	0x8073f8e0	0x808acf60	src/game/bases.rs	fn_8073f8e0				free		noName			
-5748	d_basesNP	0x8073f990	0x808ad010	src/game/bases.rs	fn_8073f990				free		noName			
-5749	d_basesNP	0x8073f9b0	0x808ad030	src/game/bases.rs	fn_8073f9b0				free		noName			
-5750	d_basesNP	0x8073f9e0	0x808ad060	src/game/bases.rs	fn_8073f9e0				free		noName			
-5751	d_basesNP	0x8073faa0	0x808ad120	src/game/bases.rs	fn_8073faa0				free		noName			
-5752	d_basesNP	0x8073fb40	0x808ad1c0	src/game/bases.rs	fn_8073fb40				free		noName			
-5753	d_basesNP	0x8073fb90	0x808ad210	src/game/bases.rs	fn_8073fb90				free		noName			
-5754	d_basesNP	0x8073fcc0	0x808ad340	src/game/bases.rs	fn_8073fcc0				free		noName			
-5755	d_basesNP	0x8073fce0	0x808ad360	src/game/bases.rs	fn_8073fce0				free		noName			
-5756	d_basesNP	0x8073fdd0	0x808ad450	src/game/bases.rs	fn_8073fdd0				free		noName			
-5757	d_basesNP	0x8073ff60	0x808ad5e0	src/game/bases.rs	fn_8073ff60				free		noName			
-5758	d_basesNP	0x80740160	0x808ad7e0	src/game/bases.rs	fn_80740160				free		noName			
-5759	d_basesNP	0x807401c0	0x808ad840	src/game/bases.rs	fn_807401c0				free		noName			
-5760	d_basesNP	0x80740250	0x808ad8d0	src/game/bases.rs	fn_80740250				free		noName			
-5761	d_basesNP	0x80740290	0x808ad910	src/game/bases.rs	fn_80740290				free		noName			
-5762	d_basesNP	0x807402f0	0x808ad970	src/game/bases.rs	fn_807402f0				free		noName			
-5763	d_basesNP	0x80740370	0x808ad9f0	src/game/bases.rs	fn_80740370				free		noName			
-5764	d_basesNP	0x807405a0	0x808adc20	src/game/bases.rs	fn_807405a0				free		noName			
+5743	d_basesNP	0x8073f000	0x808ac680	src/objects/tag_scroll.rs	fn_8073f000				free		noName			
+5744	d_basesNP	0x8073f440	0x808acac0	src/objects/tag_wind.rs	fn_8073f440				free		noName			
+5745	d_basesNP	0x8073f7d0	0x808ace50	src/objects/tarzan_tsuta.rs	fn_8073f7d0				free		noName			
+5746	d_basesNP	0x8073f810	0x808ace90	src/objects/tarzan_tsuta.rs	fn_8073f810				free		noName			
+5747	d_basesNP	0x8073f8e0	0x808acf60	src/objects/tarzan_tsuta.rs	fn_8073f8e0				free		noName			
+5748	d_basesNP	0x8073f990	0x808ad010	src/objects/tarzan_tsuta.rs	fn_8073f990				free		noName			
+5749	d_basesNP	0x8073f9b0	0x808ad030	src/objects/tarzan_tsuta.rs	fn_8073f9b0				free		noName			
+5750	d_basesNP	0x8073f9e0	0x808ad060	src/objects/tarzan_tsuta.rs	fn_8073f9e0				free		noName			
+5751	d_basesNP	0x8073faa0	0x808ad120	src/objects/tarzan_tsuta.rs	fn_8073faa0				free		noName			
+5752	d_basesNP	0x8073fb40	0x808ad1c0	src/objects/tarzan_tsuta.rs	fn_8073fb40				free		noName			
+5753	d_basesNP	0x8073fb90	0x808ad210	src/objects/tarzan_tsuta.rs	fn_8073fb90				free		noName			
+5754	d_basesNP	0x8073fcc0	0x808ad340	src/objects/tarzan_tsuta.rs	fn_8073fcc0				free		noName			
+5755	d_basesNP	0x8073fce0	0x808ad360	src/objects/tarzan_tsuta.rs	fn_8073fce0				free		noName			
+5756	d_basesNP	0x8073fdd0	0x808ad450	src/objects/tarzan_tsuta.rs	fn_8073fdd0				free		noName			
+5757	d_basesNP	0x8073ff60	0x808ad5e0	src/objects/tarzan_tsuta.rs	fn_8073ff60				free		noName			
+5758	d_basesNP	0x80740160	0x808ad7e0	src/objects/tarzan_tsuta.rs	fn_80740160				free		noName			
+5759	d_basesNP	0x807401c0	0x808ad840	src/objects/tarzan_tsuta.rs	fn_807401c0				free		noName			
+5760	d_basesNP	0x80740250	0x808ad8d0	src/objects/tarzan_tsuta.rs	fn_80740250				free		noName			
+5761	d_basesNP	0x80740290	0x808ad910	src/objects/tarzan_tsuta.rs	fn_80740290				free		noName			
+5762	d_basesNP	0x807402f0	0x808ad970	src/objects/tarzan_tsuta.rs	fn_807402f0				free		noName			
+5763	d_basesNP	0x80740370	0x808ad9f0	src/objects/tarzan_tsuta.rs	fn_80740370				free		noName			
+5764	d_basesNP	0x807405a0	0x808adc20	src/objects/tarzan_tsuta.rs	fn_807405a0				free		noName			
 5765	d_basesNP	0x80740a60	0x808ae0e0	src/stage/tarzan_ivy.rs	fn_80740a60	daTarzanIvy_c::nodeCallback_c::timingB	daTarzanIvy_c::nodeCallback_c::timingB(u32, nw4r::g3d::WorldMtxManip*, nw4r::g3d::ResMdl)	daTarzanIvy_c::nodeCallback_c	class	timingB	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_actors\d_a_tarzanivy.cpp | reviewedE1:35573
 5766	d_basesNP	0x80740c70	0x808ae2f0	src/stage/tarzan_ivy.rs	fn_80740c70	daTarzanIvy_c::initPlrInfo2	daTarzanIvy_c::initPlrInfo2( plrInfo2_s* pi2 )	daTarzanIvy_c	class	initPlrInfo2	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_actors\d_a_tarzanivy.cpp | reviewedE1:35574
 5767	d_basesNP	0x80740c90	0x808ae310	src/stage/tarzan_ivy.rs	fn_80740c90	daTarzanIvy_c::executePlrInfo	daTarzanIvy_c::executePlrInfo( plrInfo2_s* pi2 )	daTarzanIvy_c	class	executePlrInfo	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_actors\d_a_tarzanivy.cpp | reviewedE1:35575
@@ -5826,13 +5826,13 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5826	d_basesNP	0x80744cc0	0x808b2340	src/objects/unit_chikuwa.rs	fn_80744cc0				free		noName			
 5827	d_basesNP	0x80744cf0	0x808b2370	src/objects/unit_chikuwa.rs	fn_80744cf0				free		noName			
 5828	d_basesNP	0x80744dc0	0x808b2440	src/objects/unit_chikuwa.rs	fn_80744dc0				free		noName			
-5829	d_basesNP	0x80745270	0x808b28f0	src/game/bases.rs	fn_80745270				free		noName			
-5830	d_basesNP	0x807452a0	0x808b2920	src/game/bases.rs	fn_807452a0				free		noName			
-5831	d_basesNP	0x80745380	0x808b2a00	src/game/bases.rs	fn_80745380				free		noName			
-5832	d_basesNP	0x80745410	0x808b2a90	src/game/bases.rs	fn_80745410				free		noName			
-5833	d_basesNP	0x80745490	0x808b2b10	src/game/bases.rs	fn_80745490				free		noName			
-5834	d_basesNP	0x80745550	0x808b2bd0	src/game/bases.rs	fn_80745550				free		noName			
-5835	d_basesNP	0x80745610	0x808b2c90	src/game/bases.rs	fn_80745610				free		noName			
+5829	d_basesNP	0x80745270	0x808b28f0	src/objects/unit_rail.rs	fn_80745270				free		noName			
+5830	d_basesNP	0x807452a0	0x808b2920	src/objects/unit_rail.rs	fn_807452a0				free		noName			
+5831	d_basesNP	0x80745380	0x808b2a00	src/objects/unit_rail.rs	fn_80745380				free		noName			
+5832	d_basesNP	0x80745410	0x808b2a90	src/objects/unit_rail.rs	fn_80745410				free		noName			
+5833	d_basesNP	0x80745490	0x808b2b10	src/objects/unit_rail.rs	fn_80745490				free		noName			
+5834	d_basesNP	0x80745550	0x808b2bd0	src/objects/unit_rail.rs	fn_80745550				free		noName			
+5835	d_basesNP	0x80745610	0x808b2c90	src/objects/unit_rail.rs	fn_80745610				free		noName			
 5836	d_basesNP	0x80745a80	0x808b3100	src/objects/untei_rope.rs	fn_80745a80	daUnteiRope_c_classInit	daUnteiRope_c_classInit()		free	daUnteiRope_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_untei_rope.h#L9 | reviewedE1:35609
 5837	d_basesNP	0x80745b30	0x808b31b0	src/objects/untei_rope.rs	fn_80745b30				free		noName			
 5838	d_basesNP	0x80745c40	0x808b32c0	src/objects/untei_rope.rs	fn_80745c40				free		noName			
@@ -5865,14 +5865,14 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 5865	d_basesNP	0x80747f40	0x808b55c0	src/enemies/waki_fire.rs	fn_80747f40				free		noName			
 5866	d_basesNP	0x80747f70	0x808b55f0	src/enemies/waki_fire.rs	fn_80747f70				free		noName			
 5867	d_basesNP	0x80747fa0	0x808b5620	src/enemies/waki_ice_ashiba.rs	fn_80747fa0	daWakiIceAshiba_c_classInit	daWakiIceAshiba_c_classInit()		free	daWakiIceAshiba_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_waki_ice_ashiba.h#L9 | reviewedE1:35624
-5868	d_basesNP	0x807481b0	0x808b5830	src/game/bases.rs	fn_807481b0				free		noName			
-5869	d_basesNP	0x807482c0	0x808b5940	src/game/bases.rs	fn_807482c0				free		noName			
-5870	d_basesNP	0x807484c0	0x808b5b40	src/game/bases.rs	fn_807484c0				free		noName			
-5871	d_basesNP	0x80748510	0x808b5b90	src/game/bases.rs	fn_80748510				free		noName			
-5872	d_basesNP	0x807485d0	0x808b5c50	src/game/bases.rs	fn_807485d0				free		noName			
-5873	d_basesNP	0x807486e0	0x808b5d60	src/game/bases.rs	fn_807486e0				free		noName			
-5874	d_basesNP	0x80748750	0x808b5dd0	src/game/bases.rs	fn_80748750				free		noName			
-5875	d_basesNP	0x80748840	0x808b5ec0	src/game/bases.rs	fn_80748840				free		noName			
+5868	d_basesNP	0x807481b0	0x808b5830	src/enemies/waki_ice_ashiba_water.rs	fn_807481b0				free		noName			
+5869	d_basesNP	0x807482c0	0x808b5940	src/enemies/waki_ice_ashiba_water.rs	fn_807482c0				free		noName			
+5870	d_basesNP	0x807484c0	0x808b5b40	src/enemies/waki_keronpa.rs	fn_807484c0				free		noName			
+5871	d_basesNP	0x80748510	0x808b5b90	src/enemies/waki_keronpa.rs	fn_80748510				free		noName			
+5872	d_basesNP	0x807485d0	0x808b5c50	src/enemies/waki_keronpa.rs	fn_807485d0				free		noName			
+5873	d_basesNP	0x807486e0	0x808b5d60	src/enemies/waki_keronpa.rs	fn_807486e0				free		noName			
+5874	d_basesNP	0x80748750	0x808b5dd0	src/enemies/waki_keronpa.rs	fn_80748750				free		noName			
+5875	d_basesNP	0x80748840	0x808b5ec0	src/enemies/waki_keronpa.rs	fn_80748840				free		noName			
 5876	d_basesNP	0x807489c0	0x808b6040	src/enemies/bullet_bill_spawner.rs	fn_807489c0				free		noName			
 5877	d_basesNP	0x80748a50	0x808b60d0	src/enemies/bullet_bill_spawner.rs	fn_80748a50				free		noName			
 5878	d_basesNP	0x80748b20	0x808b61a0	src/enemies/bullet_bill_spawner.rs	fn_80748b20				free		noName			
@@ -6714,26 +6714,26 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 6714	d_basesNP	0x8078a170	0x808f77f0	src/world_map/boss_base.rs	fn_8078a170				free		noName			
 6715	d_basesNP	0x8078a270	0x808f78f0	src/world_map/boss_base.rs	fn_8078a270				free		noName			
 6716	d_basesNP	0x8078a280	0x808f7900	src/world_map/boss_base.rs	fn_8078a280				free		noName			
-6717	d_basesNP	0x8078a3a0	0x808f7a20	src/game/bases.rs	fn_8078a3a0				free		noName			
-6718	d_basesNP	0x8078a410	0x808f7a90	src/game/bases.rs	fn_8078a410				free		noName			
-6719	d_basesNP	0x8078a740	0x808f7dc0	src/game/bases.rs	fn_8078a740				free		noName			
-6720	d_basesNP	0x8078a8f0	0x808f7f70	src/game/bases.rs	fn_8078a8f0				free		noName			
-6721	d_basesNP	0x8078af50	0x808f85d0	src/game/bases.rs	fn_8078af50				free		noName			
-6722	d_basesNP	0x8078b120	0x808f87a0	src/game/bases.rs	fn_8078b120				free		noName			
-6723	d_basesNP	0x8078b1d0	0x808f8850	src/game/bases.rs	fn_8078b1d0				free		noName			
-6724	d_basesNP	0x8078b460	0x808f8ae0	src/game/bases.rs	fn_8078b460				free		noName			
-6725	d_basesNP	0x8078b5b0	0x808f8c30	src/game/bases.rs	fn_8078b5b0				free		noName			
-6726	d_basesNP	0x8078b620	0x808f8ca0	src/game/bases.rs	fn_8078b620				free		noName			
-6727	d_basesNP	0x8078b7d0	0x808f8e50	src/game/bases.rs	fn_8078b7d0				free		noName			
-6728	d_basesNP	0x8078b840	0x808f8ec0	src/game/bases.rs	fn_8078b840				free		noName			
-6729	d_basesNP	0x8078b9f0	0x808f9070	src/game/bases.rs	fn_8078b9f0				free		noName			
-6730	d_basesNP	0x8078ba60	0x808f90e0	src/game/bases.rs	fn_8078ba60				free		noName			
-6731	d_basesNP	0x8078bc10	0x808f9290	src/game/bases.rs	fn_8078bc10				free		noName			
-6732	d_basesNP	0x8078bc80	0x808f9300	src/game/bases.rs	fn_8078bc80				free		noName			
-6733	d_basesNP	0x8078be30	0x808f94b0	src/game/bases.rs	fn_8078be30				free		noName			
-6734	d_basesNP	0x8078beb0	0x808f9530	src/game/bases.rs	fn_8078beb0				free		noName			
-6735	d_basesNP	0x8078c060	0x808f96e0	src/game/bases.rs	fn_8078c060				free		noName			
-6736	d_basesNP	0x8078c0d0	0x808f9750	src/game/bases.rs	fn_8078c0d0				free		noName			
+6717	d_basesNP	0x8078a3a0	0x808f7a20	src/world_map/boss_iggy.rs	fn_8078a3a0				free		noName			
+6718	d_basesNP	0x8078a410	0x808f7a90	src/world_map/boss_iggy.rs	fn_8078a410				free		noName			
+6719	d_basesNP	0x8078a740	0x808f7dc0	src/world_map/boss_kameck.rs	fn_8078a740				free		noName			
+6720	d_basesNP	0x8078a8f0	0x808f7f70	src/world_map/boss_kameck.rs	fn_8078a8f0				free		noName			
+6721	d_basesNP	0x8078af50	0x808f85d0	src/world_map/boss_kameck.rs	fn_8078af50				free		noName			
+6722	d_basesNP	0x8078b120	0x808f87a0	src/world_map/boss_kameck.rs	fn_8078b120				free		noName			
+6723	d_basesNP	0x8078b1d0	0x808f8850	src/world_map/boss_kameck.rs	fn_8078b1d0				free		noName			
+6724	d_basesNP	0x8078b460	0x808f8ae0	src/world_map/boss_kameck.rs	fn_8078b460				free		noName			
+6725	d_basesNP	0x8078b5b0	0x808f8c30	src/world_map/boss_larry.rs	fn_8078b5b0				free		noName			
+6726	d_basesNP	0x8078b620	0x808f8ca0	src/world_map/boss_larry.rs	fn_8078b620				free		noName			
+6727	d_basesNP	0x8078b7d0	0x808f8e50	src/world_map/boss_lemmy.rs	fn_8078b7d0				free		noName			
+6728	d_basesNP	0x8078b840	0x808f8ec0	src/world_map/boss_lemmy.rs	fn_8078b840				free		noName			
+6729	d_basesNP	0x8078b9f0	0x808f9070	src/world_map/boss_ludwig.rs	fn_8078b9f0				free		noName			
+6730	d_basesNP	0x8078ba60	0x808f90e0	src/world_map/boss_ludwig.rs	fn_8078ba60				free		noName			
+6731	d_basesNP	0x8078bc10	0x808f9290	src/world_map/boss_morton.rs	fn_8078bc10				free		noName			
+6732	d_basesNP	0x8078bc80	0x808f9300	src/world_map/boss_morton.rs	fn_8078bc80				free		noName			
+6733	d_basesNP	0x8078be30	0x808f94b0	src/world_map/boss_roy.rs	fn_8078be30				free		noName			
+6734	d_basesNP	0x8078beb0	0x808f9530	src/world_map/boss_roy.rs	fn_8078beb0				free		noName			
+6735	d_basesNP	0x8078c060	0x808f96e0	src/world_map/boss_wendy.rs	fn_8078c060				free		noName			
+6736	d_basesNP	0x8078c0d0	0x808f9750	src/world_map/boss_wendy.rs	fn_8078c0d0				free		noName			
 6737	d_basesNP	0x8078c260	0x808f98e0	src/world_map/bros.rs	fn_8078c260	daWmBros_c::daWmBros_c	daWmBros_c::daWmBros_c()	daWmBros_c	class	daWmBros_c	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_wm_actors/d_a_wm_bros.h#L15 | reviewedE1:35994
 6738	d_basesNP	0x8078c500	0x808f9b80	src/world_map/bros.rs	fn_8078c500				free		noName			
 6739	d_basesNP	0x8078c6d0	0x808f9d50	src/world_map/bros.rs	fn_8078c6d0				free		noName			
@@ -7040,7 +7040,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 7040	d_basesNP	0x807a6330	0x809139b0	src/enemies/ending_main.rs	fn_807a6330				free		noName			
 7041	d_basesNP	0x807a6360	0x809139e0	src/objects/pipes/zoom_pipe.rs	fn_807a6360	daZoomPipe_c_classInit	daZoomPipe_c_classInit()		free	daZoomPipe_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_zoom_pipe.h#L9 | reviewedE1:36125
 7042	d_basesNP	0x807a6430	0x80913ab0	src/objects/pipes/zoom_pipe.rs	fn_807a6430				free		noName			
-7043	d_basesNP	0x807a6640	0x80913cc0	src/game/bases.rs	fn_807a6640				free		noName			
+7043	d_basesNP	0x807a6640	0x80913cc0	src/objects/pipes/zoom_pipe_down.rs	fn_807a6640				free		noName			
 7044	d_basesNP	0x807a6780	0x80913e00	src/game/bases.rs	fn_807a6780				free		noName			
 7045	d_basesNP	0x807a6790	0x80913e10	src/game/bases.rs	fn_807a6790				free		noName			
 7046	d_basesNP	0x807a67d0	0x80913e50	src/game/bases.rs	fn_807a67d0				free		noName			
@@ -7321,47 +7321,47 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 7321	d_basesNP	0x807be160	0x8092b7e0	src/world_map/world_select_guide.rs	fn_807be160				free		noName			
 7322	d_basesNP	0x807be230	0x8092b8b0	src/world_map/world_select_guide.rs	fn_807be230				free		noName			
 7323	d_basesNP	0x807be3d0	0x8092ba50	src/world_map/world_select_guide.rs	fn_807be3d0				free		noName			
-7324	d_basesNP	0x807be4c0	0x8092bb40	src/game/bases.rs	fn_807be4c0				free		noName			
-7325	d_basesNP	0x807be6b0	0x8092bd30	src/game/bases.rs	fn_807be6b0				free		noName			
-7326	d_basesNP	0x807be750	0x8092bdd0	src/game/bases.rs	fn_807be750				free		noName			
-7327	d_basesNP	0x807bea40	0x8092c0c0	src/game/bases.rs	fn_807bea40				free		noName			
-7328	d_basesNP	0x807beaf0	0x8092c170	src/game/bases.rs	fn_807beaf0				free		noName			
-7329	d_basesNP	0x807bec10	0x8092c290	src/game/bases.rs	fn_807bec10				free		noName			
-7330	d_basesNP	0x807bef60	0x8092c5e0	src/game/bases.rs	fn_807bef60				free		noName			
-7331	d_basesNP	0x807bf560	0x8092cbe0	src/game/bases.rs	fn_807bf560				free		noName			
-7332	d_basesNP	0x807bf5a0	0x8092cc20	src/game/bases.rs	fn_807bf5a0				free		noName			
-7333	d_basesNP	0x807bf6b0	0x8092cd30	src/game/bases.rs	fn_807bf6b0				free		noName			
-7334	d_basesNP	0x807bf760	0x8092cde0	src/game/bases.rs	fn_807bf760				free		noName			
-7335	d_basesNP	0x807bf860	0x8092cee0	src/game/bases.rs	fn_807bf860				free		noName			
-7336	d_basesNP	0x807bf930	0x8092cfb0	src/game/bases.rs	fn_807bf930				free		noName			
-7337	d_basesNP	0x807bfb20	0x8092d1a0	src/game/bases.rs	fn_807bfb20				free		noName			
-7338	d_basesNP	0x807bfbe0	0x8092d260	src/game/bases.rs	fn_807bfbe0				free		noName			
-7339	d_basesNP	0x807bfc20	0x8092d2a0	src/game/bases.rs	fn_807bfc20				free		noName			
-7340	d_basesNP	0x807bfd00	0x8092d380	src/game/bases.rs	fn_807bfd00				free		noName			
-7341	d_basesNP	0x807bfe20	0x8092d4a0	src/game/bases.rs	fn_807bfe20				free		noName			
-7342	d_basesNP	0x807bffa0	0x8092d620	src/game/bases.rs	fn_807bffa0				free		noName			
-7343	d_basesNP	0x807c0330	0x8092d9b0	src/game/bases.rs	fn_807c0330				free		noName			
-7344	d_basesNP	0x807c0400	0x8092da80	src/game/bases.rs	fn_807c0400				free		noName			
-7345	d_basesNP	0x807c0600	0x8092dc80	src/game/bases.rs	fn_807c0600				free		noName			
-7346	d_basesNP	0x807c07a0	0x8092de20	src/game/bases.rs	fn_807c07a0				free		noName			
-7347	d_basesNP	0x807c08b0	0x8092df30	src/game/bases.rs	fn_807c08b0				free		noName			
-7348	d_basesNP	0x807c09b0	0x8092e030	src/game/bases.rs	fn_807c09b0				free		noName			
-7349	d_basesNP	0x807c0a80	0x8092e100	src/game/bases.rs	fn_807c0a80				free		noName			
-7350	d_basesNP	0x807c0b20	0x8092e1a0	src/game/bases.rs	fn_807c0b20				free		noName			
-7351	d_basesNP	0x807c0c10	0x8092e290	src/game/bases.rs	fn_807c0c10				free		noName			
-7352	d_basesNP	0x807c0d30	0x8092e3b0	src/game/bases.rs	fn_807c0d30				free		noName			
-7353	d_basesNP	0x807c0eb0	0x8092e530	src/game/bases.rs	fn_807c0eb0				free		noName			
-7354	d_basesNP	0x807c0fd0	0x8092e650	src/game/bases.rs	fn_807c0fd0				free		noName			
-7355	d_basesNP	0x807c10a0	0x8092e720	src/game/bases.rs	fn_807c10a0				free		noName			
-7356	d_basesNP	0x807c1130	0x8092e7b0	src/game/bases.rs	fn_807c1130				free		noName			
-7357	d_basesNP	0x807c1190	0x8092e810	src/game/bases.rs	fn_807c1190				free		noName			
-7358	d_basesNP	0x807c1200	0x8092e880	src/game/bases.rs	fn_807c1200				free		noName			
-7359	d_basesNP	0x807c1220	0x8092e8a0	src/game/bases.rs	fn_807c1220				free		noName			
-7360	d_basesNP	0x807c1330	0x8092e9b0	src/game/bases.rs	fn_807c1330				free		noName			
-7361	d_basesNP	0x807c1380	0x8092ea00	src/game/bases.rs	fn_807c1380				free		noName			
-7362	d_basesNP	0x807c13a0	0x8092ea20	src/game/bases.rs	fn_807c13a0				free		noName			
-7363	d_basesNP	0x807c1410	0x8092ea90	src/game/bases.rs	fn_807c1410				free		noName			
-7364	d_basesNP	0x807c1470	0x8092eaf0	src/game/bases.rs	fn_807c1470				free		noName			
+7324	d_basesNP	0x807be4c0	0x8092bb40	src/world_map/w_camera.rs	fn_807be4c0				free		noName			
+7325	d_basesNP	0x807be6b0	0x8092bd30	src/world_map/w_camera.rs	fn_807be6b0				free		noName			
+7326	d_basesNP	0x807be750	0x8092bdd0	src/world_map/w_camera.rs	fn_807be750				free		noName			
+7327	d_basesNP	0x807bea40	0x8092c0c0	src/world_map/w_camera.rs	fn_807bea40				free		noName			
+7328	d_basesNP	0x807beaf0	0x8092c170	src/world_map/w_camera.rs	fn_807beaf0				free		noName			
+7329	d_basesNP	0x807bec10	0x8092c290	src/world_map/w_camera.rs	fn_807bec10				free		noName			
+7330	d_basesNP	0x807bef60	0x8092c5e0	src/world_map/w_camera.rs	fn_807bef60				free		noName			
+7331	d_basesNP	0x807bf560	0x8092cbe0	src/world_map/w_camera.rs	fn_807bf560				free		noName			
+7332	d_basesNP	0x807bf5a0	0x8092cc20	src/world_map/w_camera.rs	fn_807bf5a0				free		noName			
+7333	d_basesNP	0x807bf6b0	0x8092cd30	src/world_map/w_camera.rs	fn_807bf6b0				free		noName			
+7334	d_basesNP	0x807bf760	0x8092cde0	src/world_map/w_camera.rs	fn_807bf760				free		noName			
+7335	d_basesNP	0x807bf860	0x8092cee0	src/world_map/w_camera.rs	fn_807bf860				free		noName			
+7336	d_basesNP	0x807bf930	0x8092cfb0	src/world_map/w_camera.rs	fn_807bf930				free		noName			
+7337	d_basesNP	0x807bfb20	0x8092d1a0	src/world_map/w_camera.rs	fn_807bfb20				free		noName			
+7338	d_basesNP	0x807bfbe0	0x8092d260	src/world_map/w_camera.rs	fn_807bfbe0				free		noName			
+7339	d_basesNP	0x807bfc20	0x8092d2a0	src/world_map/w_camera.rs	fn_807bfc20				free		noName			
+7340	d_basesNP	0x807bfd00	0x8092d380	src/world_map/w_camera.rs	fn_807bfd00				free		noName			
+7341	d_basesNP	0x807bfe20	0x8092d4a0	src/world_map/w_camera.rs	fn_807bfe20				free		noName			
+7342	d_basesNP	0x807bffa0	0x8092d620	src/world_map/w_camera.rs	fn_807bffa0				free		noName			
+7343	d_basesNP	0x807c0330	0x8092d9b0	src/world_map/w_camera.rs	fn_807c0330				free		noName			
+7344	d_basesNP	0x807c0400	0x8092da80	src/world_map/w_camera.rs	fn_807c0400				free		noName			
+7345	d_basesNP	0x807c0600	0x8092dc80	src/world_map/w_camera.rs	fn_807c0600				free		noName			
+7346	d_basesNP	0x807c07a0	0x8092de20	src/world_map/w_camera.rs	fn_807c07a0				free		noName			
+7347	d_basesNP	0x807c08b0	0x8092df30	src/world_map/w_camera.rs	fn_807c08b0				free		noName			
+7348	d_basesNP	0x807c09b0	0x8092e030	src/world_map/w_camera.rs	fn_807c09b0				free		noName			
+7349	d_basesNP	0x807c0a80	0x8092e100	src/world_map/w_camera.rs	fn_807c0a80				free		noName			
+7350	d_basesNP	0x807c0b20	0x8092e1a0	src/world_map/w_camera.rs	fn_807c0b20				free		noName			
+7351	d_basesNP	0x807c0c10	0x8092e290	src/world_map/w_camera.rs	fn_807c0c10				free		noName			
+7352	d_basesNP	0x807c0d30	0x8092e3b0	src/world_map/w_camera.rs	fn_807c0d30				free		noName			
+7353	d_basesNP	0x807c0eb0	0x8092e530	src/world_map/w_camera.rs	fn_807c0eb0				free		noName			
+7354	d_basesNP	0x807c0fd0	0x8092e650	src/world_map/w_camera.rs	fn_807c0fd0				free		noName			
+7355	d_basesNP	0x807c10a0	0x8092e720	src/world_map/w_camera.rs	fn_807c10a0				free		noName			
+7356	d_basesNP	0x807c1130	0x8092e7b0	src/world_map/w_camera.rs	fn_807c1130				free		noName			
+7357	d_basesNP	0x807c1190	0x8092e810	src/world_map/w_camera.rs	fn_807c1190				free		noName			
+7358	d_basesNP	0x807c1200	0x8092e880	src/world_map/w_camera.rs	fn_807c1200				free		noName			
+7359	d_basesNP	0x807c1220	0x8092e8a0	src/world_map/w_camera.rs	fn_807c1220				free		noName			
+7360	d_basesNP	0x807c1330	0x8092e9b0	src/world_map/w_camera.rs	fn_807c1330				free		noName			
+7361	d_basesNP	0x807c1380	0x8092ea00	src/world_map/w_camera.rs	fn_807c1380				free		noName			
+7362	d_basesNP	0x807c13a0	0x8092ea20	src/world_map/w_camera.rs	fn_807c13a0				free		noName			
+7363	d_basesNP	0x807c1410	0x8092ea90	src/world_map/w_camera.rs	fn_807c1410				free		noName			
+7364	d_basesNP	0x807c1470	0x8092eaf0	src/world_map/w_camera.rs	fn_807c1470				free		noName			
 7365	d_basesNP	0x807c19d0	0x8092f050	src/world_map/course_select_manager.rs	fn_807c19d0	dCourseSelectManager_c::dCourseSelectManager_c	dCourseSelectManager_c::dCourseSelectManager_c()	dCourseSelectManager_c	class	dCourseSelectManager_c	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_static\d_lyt\d_CourseSelectManager.cpp | reviewedE1:36393
 7366	d_basesNP	0x807c1ae0	0x8092f160	src/world_map/course_select_manager.rs	fn_807c1ae0				free		noName			
 7367	d_basesNP	0x807c1b20	0x8092f1a0	src/world_map/course_select_manager.rs	fn_807c1b20				free		noName			
@@ -7404,8 +7404,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 7404	d_basesNP	0x807c3d40	0x809313c0	src/world_map/course_select_manager.rs	fn_807c3d40				free		noName			
 7405	d_basesNP	0x807c3d70	0x809313f0	src/world_map/course_select_manager.rs	fn_807c3d70				free		noName			
 7406	d_basesNP	0x807c57f0	0x80932e70	src/world_map/course_select_manager.rs	fn_807c57f0				free		noName			
-7407	d_basesNP	0x807c5b00	0x80933180	src/game/bases.rs	fn_807c5b00				free		noName			
-7408	d_basesNP	0x807c5b10	0x80933190	src/game/bases.rs	fn_807c5b10				free		noName			
+7407	d_basesNP	0x807c5b00	0x80933180	src/objects/d_test.rs	fn_807c5b00				free		noName			
+7408	d_basesNP	0x807c5b10	0x80933190	src/objects/d_test.rs	fn_807c5b10				free		noName			
 7409	d_basesNP	0x807c5e00	0x80933480	src/world_map/test2.rs	fn_807c5e00	daWmTest2_c_classInit	daWmTest2_c_classInit()		free	daWmTest2_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_static/d_actor/d_a_wm_test2.h#L9 | reviewedE1:36504
 7410	d_basesNP	0x807c5e60	0x809334e0	src/world_map/test2.rs	fn_807c5e60				free		noName			
 7411	d_basesNP	0x807c5ea0	0x80933520	src/world_map/test2.rs	fn_807c5ea0				free		noName			
@@ -8173,24 +8173,24 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8173	d_en_bossNP	0x80c55330	0x80b71c70	src/game/bosses.rs	fn_80c55330				free		noName			
 8174	d_en_bossNP	0x80c55490	0x80b71dd0	src/game/bosses.rs	fn_80c55490				free		noName			
 8175	d_en_bossNP	0x80c554d0	0x80b71e10	src/game/bosses.rs	fn_80c554d0				free		noName			
-8176	d_en_bossNP	0x80c55a90	0x80b723d0	src/game/bosses.rs	fn_80c55a90				free		noName			
-8177	d_en_bossNP	0x80c55db0	0x80b726f0	src/game/bosses.rs	fn_80c55db0				free		noName			
-8178	d_en_bossNP	0x80c55f30	0x80b72870	src/game/bosses.rs	fn_80c55f30				free		noName			
-8179	d_en_bossNP	0x80c560b0	0x80b729f0	src/game/bosses.rs	fn_80c560b0				free		noName			
-8180	d_en_bossNP	0x80c561e0	0x80b72b20	src/game/bosses.rs	fn_80c561e0				free		noName			
-8181	d_en_bossNP	0x80c56240	0x80b72b80	src/game/bosses.rs	fn_80c56240				free		noName			
-8182	d_en_bossNP	0x80c56270	0x80b72bb0	src/game/bosses.rs	fn_80c56270				free		noName			
-8183	d_en_bossNP	0x80c562a0	0x80b72be0	src/game/bosses.rs	fn_80c562a0				free		noName			
-8184	d_en_bossNP	0x80c56390	0x80b72cd0	src/game/bosses.rs	fn_80c56390				free		noName			
-8185	d_en_bossNP	0x80c566f0	0x80b73030	src/game/bosses.rs	fn_80c566f0				free		noName			
-8186	d_en_bossNP	0x80c56720	0x80b73060	src/game/bosses.rs	fn_80c56720				free		noName			
-8187	d_en_bossNP	0x80c56870	0x80b731b0	src/game/bosses.rs	fn_80c56870				free		noName			
-8188	d_en_bossNP	0x80c56910	0x80b73250	src/game/bosses.rs	fn_80c56910				free		noName			
-8189	d_en_bossNP	0x80c56950	0x80b73290	src/game/bosses.rs	fn_80c56950				free		noName			
-8190	d_en_bossNP	0x80c56b20	0x80b73460	src/game/bosses.rs	fn_80c56b20				free		noName			
-8191	d_en_bossNP	0x80c56b90	0x80b734d0	src/game/bosses.rs	fn_80c56b90				free		noName			
-8192	d_en_bossNP	0x80c56e00	0x80b73740	src/game/bosses.rs	fn_80c56e00				free		noName			
-8193	d_en_bossNP	0x80c56ec0	0x80b73800	src/game/bosses.rs	fn_80c56ec0				free		noName			
+8176	d_en_bossNP	0x80c55a90	0x80b723d0	src/world_map/py_cam_base.rs	fn_80c55a90				free		noName			
+8177	d_en_bossNP	0x80c55db0	0x80b726f0	src/world_map/py_cam_base.rs	fn_80c55db0				free		noName			
+8178	d_en_bossNP	0x80c55f30	0x80b72870	src/world_map/py_cam_base.rs	fn_80c55f30				free		noName			
+8179	d_en_bossNP	0x80c560b0	0x80b729f0	src/world_map/py_cam_base.rs	fn_80c560b0				free		noName			
+8180	d_en_bossNP	0x80c561e0	0x80b72b20	src/world_map/py_cam_base.rs	fn_80c561e0				free		noName			
+8181	d_en_bossNP	0x80c56240	0x80b72b80	src/world_map/py_cam_base.rs	fn_80c56240				free		noName			
+8182	d_en_bossNP	0x80c56270	0x80b72bb0	src/world_map/py_cam_base.rs	fn_80c56270				free		noName			
+8183	d_en_bossNP	0x80c562a0	0x80b72be0	src/world_map/py_cam_base.rs	fn_80c562a0				free		noName			
+8184	d_en_bossNP	0x80c56390	0x80b72cd0	src/world_map/py_cam_base.rs	fn_80c56390				free		noName			
+8185	d_en_bossNP	0x80c566f0	0x80b73030	src/world_map/py_cam_base.rs	fn_80c566f0				free		noName			
+8186	d_en_bossNP	0x80c56720	0x80b73060	src/world_map/py_cam_base.rs	fn_80c56720				free		noName			
+8187	d_en_bossNP	0x80c56870	0x80b731b0	src/world_map/py_cam_base.rs	fn_80c56870				free		noName			
+8188	d_en_bossNP	0x80c56910	0x80b73250	src/world_map/py_cam_base.rs	fn_80c56910				free		noName			
+8189	d_en_bossNP	0x80c56950	0x80b73290	src/world_map/py_cam_base.rs	fn_80c56950				free		noName			
+8190	d_en_bossNP	0x80c56b20	0x80b73460	src/world_map/py_cam_base.rs	fn_80c56b20				free		noName			
+8191	d_en_bossNP	0x80c56b90	0x80b734d0	src/world_map/py_cam_base.rs	fn_80c56b90				free		noName			
+8192	d_en_bossNP	0x80c56e00	0x80b73740	src/world_map/py_cam_base.rs	fn_80c56e00				free		noName			
+8193	d_en_bossNP	0x80c56ec0	0x80b73800	src/world_map/py_cam_base.rs	fn_80c56ec0				free		noName			
 8194	d_enemiesNP	0x80a000f0	0x809a2db0	src/game/enemies.rs	entry				free		singleSource			
 8195	d_enemiesNP	0x80a00160	0x809a2e20	src/game/enemies.rs	fn_80a00160						singleSource	community-named	withheld: only an unlicensed or unknown-license source	
 8196	d_enemiesNP	0x80a00180	0x809a2e40	src/game/enemies.rs	fn_80a00180				free		noName			
@@ -8498,12 +8498,12 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8498	d_enemiesNP	0x80a17150	0x809b9e10	src/enemies/big_pile_left.rs	fn_80a17150	daEnBigPileLeft_c_classInit	daEnBigPileLeft_c_classInit()		free	daEnBigPileLeft_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_bigpile_left.h#L9 | reviewedE1:37186
 8499	d_enemiesNP	0x80a17230	0x809b9ef0	src/enemies/big_pile_left.rs	fn_80a17230				free		noName			
 8500	d_enemiesNP	0x80a17550	0x809ba210	src/enemies/big_pile_left.rs	fn_80a17550				free		noName			
-8501	d_enemiesNP	0x80a176d0	0x809ba390	src/game/enemies.rs	fn_80a176d0				free		noName			
-8502	d_enemiesNP	0x80a17950	0x809ba610	src/game/enemies.rs	fn_80a17950				free		noName			
-8503	d_enemiesNP	0x80a17ad0	0x809ba790	src/game/enemies.rs	fn_80a17ad0				free		noName			
-8504	d_enemiesNP	0x80a17ca0	0x809ba960	src/game/enemies.rs	fn_80a17ca0				free		noName			
-8505	d_enemiesNP	0x80a17e20	0x809baae0	src/game/enemies.rs	fn_80a17e20				free		noName			
-8506	d_enemiesNP	0x80a17ff0	0x809bacb0	src/game/enemies.rs	fn_80a17ff0				free		noName			
+8501	d_enemiesNP	0x80a176d0	0x809ba390	src/enemies/big_pile_right.rs	fn_80a176d0				free		noName			
+8502	d_enemiesNP	0x80a17950	0x809ba610	src/enemies/big_pile_right.rs	fn_80a17950				free		noName			
+8503	d_enemiesNP	0x80a17ad0	0x809ba790	src/enemies/big_pile_under.rs	fn_80a17ad0				free		noName			
+8504	d_enemiesNP	0x80a17ca0	0x809ba960	src/enemies/big_pile_under.rs	fn_80a17ca0				free		noName			
+8505	d_enemiesNP	0x80a17e20	0x809baae0	src/enemies/big_pile_upper.rs	fn_80a17e20				free		noName			
+8506	d_enemiesNP	0x80a17ff0	0x809bacb0	src/enemies/big_pile_upper.rs	fn_80a17ff0				free		noName			
 8507	d_enemiesNP	0x80a18170	0x809bae30	src/bosses/morton_big_pile.rs	fn_80a18170				free		noName			
 8508	d_enemiesNP	0x80a18180	0x809bae40	src/bosses/morton_big_pile.rs	fn_80a18180				free		noName			
 8509	d_enemiesNP	0x80a18190	0x809bae50	src/bosses/morton_big_pile.rs	fn_80a18190				free		noName			
@@ -8753,8 +8753,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8753	d_enemiesNP	0x80a2d270	0x809cff30	src/enemies/bounce_ball.rs	fn_80a2d270				free		noName			
 8754	d_enemiesNP	0x80a2d2a0	0x809cff60	src/enemies/bounce_ball.rs	fn_80a2d2a0				free		noName			
 8755	d_enemiesNP	0x80a2d2d0	0x809cff90	src/enemies/boyon.rs	alloc_bounce_ball_actor	daEnBoyon_c_classInit	daEnBoyon_c_classInit()		free	daEnBoyon_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_boyon.h#L9 | reviewedE1:37349
-8756	d_enemiesNP	0x80a2d460	0x809d0120	src/game/enemies.rs	fn_80a2d460				free		noName			
-8757	d_enemiesNP	0x80a2d660	0x809d0320	src/game/enemies.rs	fn_80a2d660				free		noName			
+8756	d_enemiesNP	0x80a2d460	0x809d0120	src/enemies/brick_block.rs	fn_80a2d460				free		noName			
+8757	d_enemiesNP	0x80a2d660	0x809d0320	src/enemies/brick_block.rs	fn_80a2d660				free		noName			
 8758	d_enemiesNP	0x80a2d940	0x809d0600	src/enemies/podoboo.rs	fn_80a2d940				free		noName			
 8759	d_enemiesNP	0x80a2d9b0	0x809d0670	src/enemies/podoboo.rs	fn_80a2d9b0				free		noName			
 8760	d_enemiesNP	0x80a2dc00	0x809d08c0	src/enemies/podoboo.rs	fn_80a2dc00				free		noName			
@@ -8781,10 +8781,10 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8781	d_enemiesNP	0x80a2f910	0x809d25d0	src/enemies/podoboo.rs	fn_80a2f910				free		noName			
 8782	d_enemiesNP	0x80a2f9d0	0x809d2690	src/enemies/podoboo.rs	fn_80a2f9d0				free		noName			
 8783	d_enemiesNP	0x80a2fa00	0x809d26c0	src/enemies/podoboo.rs	fn_80a2fa00				free		noName			
-8784	d_enemiesNP	0x80a2fa30	0x809d26f0	src/game/enemies.rs	fn_80a2fa30				free		noName			
-8785	d_enemiesNP	0x80a2fd40	0x809d2a00	src/game/enemies.rs	fn_80a2fd40				free		noName			
-8786	d_enemiesNP	0x80a30cb0	0x809d3970	src/game/enemies.rs	fn_80a30cb0				free		noName			
-8787	d_enemiesNP	0x80a30ce0	0x809d39a0	src/game/enemies.rs	fn_80a30ce0				free		noName			
+8784	d_enemiesNP	0x80a2fa30	0x809d26f0	src/enemies/bubble_ctrl.rs	fn_80a2fa30				free		noName			
+8785	d_enemiesNP	0x80a2fd40	0x809d2a00	src/enemies/bubble_ctrl.rs	fn_80a2fd40				free		noName			
+8786	d_enemiesNP	0x80a30cb0	0x809d3970	src/enemies/bubble_ctrl.rs	fn_80a30cb0				free		noName			
+8787	d_enemiesNP	0x80a30ce0	0x809d39a0	src/enemies/bubble_ctrl.rs	fn_80a30ce0				free		noName			
 8788	d_enemiesNP	0x80a31190	0x809d3e50	src/enemies/cannon_bullet.rs	fn_80a31190				free		noName			
 8789	d_enemiesNP	0x80a313c0	0x809d4080	src/enemies/cannon_bullet.rs	fn_80a313c0				free		noName			
 8790	d_enemiesNP	0x80a31800	0x809d44c0	src/enemies/cannon_bullet.rs	fn_80a31800				free		noName			
@@ -8904,10 +8904,10 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8904	d_enemiesNP	0x80a3a4a0	0x809dd160	src/enemies/cloud.rs	fn_80a3a4a0				free		noName			
 8905	d_enemiesNP	0x80a3ca30	0x809df6f0	src/enemies/cloud.rs	fn_80a3ca30				free		noName			
 8906	d_enemiesNP	0x80a3ca80	0x809df740	src/enemies/cloud.rs	fn_80a3ca80				free		noName			
-8907	d_enemiesNP	0x80a3cdd0	0x809dfa90	src/game/enemies.rs	fn_80a3cdd0				free		noName			
-8908	d_enemiesNP	0x80a3ce70	0x809dfb30	src/game/enemies.rs	fn_80a3ce70				free		noName			
-8909	d_enemiesNP	0x80a3db90	0x809e0850	src/game/enemies.rs	fn_80a3db90				free		noName			
-8910	d_enemiesNP	0x80a3dbe0	0x809e08a0	src/game/enemies.rs	fn_80a3dbe0				free		noName			
+8907	d_enemiesNP	0x80a3cdd0	0x809dfa90	src/enemies/cloud_light.rs	fn_80a3cdd0				free		noName			
+8908	d_enemiesNP	0x80a3ce70	0x809dfb30	src/enemies/cloud_light.rs	fn_80a3ce70				free		noName			
+8909	d_enemiesNP	0x80a3db90	0x809e0850	src/enemies/cloud_light.rs	fn_80a3db90				free		noName			
+8910	d_enemiesNP	0x80a3dbe0	0x809e08a0	src/enemies/cloud_light.rs	fn_80a3dbe0				free		noName			
 8911	d_enemiesNP	0x80a3de90	0x809e0b50	src/objects/coins/coin.rs	fn_80a3de90				free		noName			
 8912	d_enemiesNP	0x80a3dea0	0x809e0b60	src/objects/coins/coin.rs	fn_80a3dea0				free		noName			
 8913	d_enemiesNP	0x80a3f280	0x809e1f40	src/objects/coins/coin.rs	fn_80a3f280				free		noName			
@@ -9184,8 +9184,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 9184	d_enemiesNP	0x80a55840	0x809f8500	src/enemies/eat_jugem.rs	fn_80a55840				free		noName			
 9185	d_enemiesNP	0x80a55870	0x809f8530	src/enemies/eat_jugem.rs	fn_80a55870				free		noName			
 9186	d_enemiesNP	0x80a558a0	0x809f8560	src/enemies/env.rs	fn_80a558a0	daEnEnv_c_classInit	daEnEnv_c_classInit()		free	daEnEnv_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_env.h#L9 | reviewedE1:37680
-9187	d_enemiesNP	0x80a55cb0	0x809f8970	src/game/enemies.rs	fn_80a55cb0				free		noName			
-9188	d_enemiesNP	0x80a55de0	0x809f8aa0	src/game/enemies.rs	fn_80a55de0				free		noName			
+9187	d_enemiesNP	0x80a55cb0	0x809f8970	src/enemies/fire_bros.rs	fn_80a55cb0				free		noName			
+9188	d_enemiesNP	0x80a55de0	0x809f8aa0	src/enemies/fire_bros.rs	fn_80a55de0				free		noName			
 9189	d_enemiesNP	0x80a56470	0x809f9130	src/enemies/fire_bar.rs	fn_80a56470				free		noName			
 9190	d_enemiesNP	0x80a564a0	0x809f9160	src/enemies/fire_bar.rs	fn_80a564a0				free		noName			
 9191	d_enemiesNP	0x80a56560	0x809f9220	src/enemies/fire_bar.rs	fn_80a56560				free		noName			
@@ -10362,7 +10362,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 10362	d_enemiesNP	0x80ab7f40	0x80a5ac00	src/enemies/large_kuribo.rs	fn_80ab7f40				free		noName			
 10363	d_enemiesNP	0x80ab8240	0x80a5af00	src/enemies/large_kuribo.rs	fn_80ab8240				free		noName			
 10364	d_enemiesNP	0x80ab8290	0x80a5af50	src/enemies/large_kuribo.rs	fn_80ab8290				free		noName			
-10365	d_enemiesNP	0x80ab85d0	0x80a5b290	src/game/enemies.rs	fn_80ab85d0				free		noName			
+10365	d_enemiesNP	0x80ab85d0	0x80a5b290	src/objects/lifts/lift_buranko.rs	fn_80ab85d0				free		noName			
 10366	d_enemiesNP	0x80ab8a60	0x80a5b720	src/objects/lifts/hammer_bro_lift.rs	fn_80ab8a60				free		noName			
 10367	d_enemiesNP	0x80ab8d50	0x80a5ba10	src/objects/lifts/hammer_bro_lift.rs	fn_80ab8d50				free		noName			
 10368	d_enemiesNP	0x80ab8e30	0x80a5baf0	src/objects/lifts/hammer_bro_lift.rs	fn_80ab8e30				free		noName			
@@ -10963,12 +10963,12 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 10963	d_enemiesNP	0x80aecd10	0x80a8f9d0	src/objects/lifts/rail_poly_child.rs	fn_80aecd10				free		noName			
 10964	d_enemiesNP	0x80aecd40	0x80a8fa00	src/objects/lifts/rail_poly_child.rs	register_rail_poly_child_states				free		noName			
 10965	d_enemiesNP	0x80aecf00	0x80a8fbc0	src/objects/lifts/rail_poly_child.rs	fn_80aecf00				free		noName			
-10966	d_enemiesNP	0x80aed170	0x80a8fe30	src/game/enemies.rs	fn_80aed170				free		noName			
-10967	d_enemiesNP	0x80aed1b0	0x80a8fe70	src/game/enemies.rs	fn_80aed1b0				free		noName			
-10968	d_enemiesNP	0x80aed210	0x80a8fed0	src/game/enemies.rs	fn_80aed210				free		noName			
-10969	d_enemiesNP	0x80aeda60	0x80a90720	src/game/enemies.rs	fn_80aeda60				free		noName			
-10970	d_enemiesNP	0x80aeda90	0x80a90750	src/game/enemies.rs	fn_80aeda90				free		noName			
-10971	d_enemiesNP	0x80aedac0	0x80a90780	src/game/enemies.rs	fn_80aedac0				free		noName			
+10966	d_enemiesNP	0x80aed170	0x80a8fe30	src/objects/lifts/rail_poly_ice.rs	fn_80aed170				free		noName			
+10967	d_enemiesNP	0x80aed1b0	0x80a8fe70	src/objects/lifts/rail_poly_ice.rs	fn_80aed1b0				free		noName			
+10968	d_enemiesNP	0x80aed210	0x80a8fed0	src/objects/lifts/rail_poly_ice.rs	fn_80aed210				free		noName			
+10969	d_enemiesNP	0x80aeda60	0x80a90720	src/objects/lifts/rail_poly_ice.rs	fn_80aeda60				free		noName			
+10970	d_enemiesNP	0x80aeda90	0x80a90750	src/objects/lifts/rail_poly_ice.rs	fn_80aeda90				free		noName			
+10971	d_enemiesNP	0x80aedac0	0x80a90780	src/objects/lifts/rail_poly_ice.rs	fn_80aedac0				free		noName			
 10972	d_enemiesNP	0x80aedb90	0x80a90850	src/objects/lifts/rail_poly_parent.rs	fn_80aedb90	daEnRailPolyParent_c_classInit	daEnRailPolyParent_c_classInit()		free	daEnRailPolyParent_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_rail_poly_parent.h#L10 | reviewedE1:38962
 10973	d_enemiesNP	0x80aedc90	0x80a90950	src/objects/lifts/rail_poly_parent.rs	fn_80aedc90				free		noName			
 10974	d_enemiesNP	0x80aedd40	0x80a90a00	src/objects/lifts/rail_poly_parent.rs	fn_80aedd40	daEnRailPolyParent_c::executeState_RailMove	daEnRailPolyParent_c::executeState_RailMove()	daEnRailPolyParent_c	class	executeState_RailMove	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_rail_poly_parent.h#L38 | reviewedE1:38965
@@ -11049,9 +11049,9 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 11049	d_enemiesNP	0x80af4d10	0x80a979d0	src/enemies/remocon_cannon.rs	fn_80af4d10				free		noName			
 11050	d_enemiesNP	0x80af4d40	0x80a97a00	src/enemies/remocon_cannon.rs	fn_80af4d40				free		noName			
 11051	d_enemiesNP	0x80af4d70	0x80a97a30	src/enemies/remocon_torimochi.rs	fn_80af4d70	daEnRemoconTorimochi_c_classInit	daEnRemoconTorimochi_c_classInit()		free	daEnRemoconTorimochi_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_remocon_torimochi.h#L9 | reviewedE1:39039
-11052	d_enemiesNP	0x80af4f90	0x80a97c50	src/game/enemies.rs	fn_80af4f90				free		noName			
-11053	d_enemiesNP	0x80af5040	0x80a97d00	src/game/enemies.rs	fn_80af5040				free		noName			
-11054	d_enemiesNP	0x80af5280	0x80a97f40	src/game/enemies.rs	fn_80af5280				free		noName			
+11052	d_enemiesNP	0x80af4f90	0x80a97c50	src/enemies/reverse.rs	fn_80af4f90				free		noName			
+11053	d_enemiesNP	0x80af5040	0x80a97d00	src/enemies/reverse.rs	fn_80af5040				free		noName			
+11054	d_enemiesNP	0x80af5280	0x80a97f40	src/enemies/reverse.rs	fn_80af5280				free		noName			
 11055	d_enemiesNP	0x80af57a0	0x80a98460	src/objects/blocks/da_en_rot_block.rs	fn_80af57a0	daEnRotBlock_c::daEnRotBlock_c	daEnRotBlock_c::daEnRotBlock_c()	daEnRotBlock_c	class	daEnRotBlock_c	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_rot_block_full.h#L16 | reviewedE1:39046
 11056	d_enemiesNP	0x80af5be0	0x80a988a0	src/objects/blocks/da_en_rot_block.rs	fn_80af5be0	daEnRotBlock_c::executeState_Search	daEnRotBlock_c::executeState_Search()	daEnRotBlock_c	class	executeState_Search	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_rot_block_full.h#L31 | reviewedE1:39049
 11057	d_enemiesNP	0x80af5c60	0x80a98920	src/objects/blocks/da_en_rot_block.rs	fn_80af5c60	daEnRotBlock_c::executeState_Move	daEnRotBlock_c::executeState_Move()	daEnRotBlock_c	class	executeState_Move	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_rot_block_full.h#L38 | reviewedE1:39052
@@ -11469,9 +11469,9 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 11469	d_enemiesNP	0x80b15730	0x80ab83f0	src/enemies/toride_door.rs	fn_80b15730				free		noName			
 11470	d_enemiesNP	0x80b15780	0x80ab8440	src/enemies/toride_door.rs	fn_80b15780				free		noName			
 11471	d_enemiesNP	0x80b157d0	0x80ab8490	src/enemies/toride_door.rs	fn_80b157d0				free		noName			
-11472	d_enemiesNP	0x80b159a0	0x80ab8660	src/game/enemies.rs	fn_80b159a0				free		noName			
-11473	d_enemiesNP	0x80b15a50	0x80ab8710	src/game/enemies.rs	fn_80b15a50				free		noName			
-11474	d_enemiesNP	0x80b15c60	0x80ab8920	src/game/enemies.rs	fn_80b15c60				free		noName			
+11472	d_enemiesNP	0x80b159a0	0x80ab8660	src/enemies/trpln_wall.rs	fn_80b159a0				free		noName			
+11473	d_enemiesNP	0x80b15a50	0x80ab8710	src/enemies/trpln_wall.rs	fn_80b15a50				free		noName			
+11474	d_enemiesNP	0x80b15c60	0x80ab8920	src/enemies/trpln_wall.rs	fn_80b15c60				free		noName			
 11475	d_enemiesNP	0x80b15de0	0x80ab8aa0	src/enemies/urchin.rs	fn_80b15de0	daEnUnizoo_c_classInit	daEnUnizoo_c_classInit()		free	daEnUnizoo_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_unizoo.h#L10 | reviewedE1:39275
 11476	d_enemiesNP	0x80b15ef0	0x80ab8bb0	src/enemies/unira.rs	fn_80b15ef0	daEnUnira_c_classInit	daEnUnira_c_classInit()		free	daEnUnira_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_unizoo.h#L80 | reviewedE1:39276
 11477	d_enemiesNP	0x80b16060	0x80ab8d20	src/enemies/urchin.rs	fn_80b16060				free		noName			
@@ -11745,7 +11745,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 11745	d_enemiesNP	0x80b29dd0	0x80acca90	src/enemies/yajirushi.rs	fn_80b29dd0	daEnYajirushi_c_classInit	daEnYajirushi_c_classInit()		free	daEnYajirushi_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_yajirushi.h#L9 | reviewedE1:39429
 11746	d_enemiesNP	0x80b29ee0	0x80accba0	src/enemies/yajirushi.rs	fn_80b29ee0				free		noName			
 11747	d_enemiesNP	0x80b2a070	0x80accd30	src/enemies/yajirushi.rs	fn_80b2a070				free		noName			
-11748	d_enemiesNP	0x80b2a360	0x80acd020	src/game/enemies.rs	fn_80b2a360				free		noName			
+11748	d_enemiesNP	0x80b2a360	0x80acd020	src/enemies/zoom.rs	fn_80b2a360				free		noName			
 11749	main	0x8014e700		src/player/yoshi/yoshi.rs	fn_8014e700	finalizeState_Cloud__9daYoshi_cFv	daYoshi_c::finalizeState_Cloud( void )	daYoshi_c	class	finalizeState_Cloud	agreement	community-named	agreement:reviewedE1+normalizedE1+recomp	RootCubed/NSMBW-Maps release v1.0 symbols_E1_dolphin.map | reviewedE1:8538
 11750	main	0x8014e760		src/player/yoshi/yoshi.rs	fn_8014e760	setCloudStateMove__9daYoshi_cFv	daYoshi_c::setCloudStateMove( void )	daYoshi_c	class	setCloudStateMove	agreement	community-named	agreement:reviewedE1+normalizedE1+recomp	RootCubed/NSMBW-Maps release v1.0 symbols_E1_dolphin.map | reviewedE1:8540
 11751	main	0x8014e9b0		src/player/yoshi/yoshi.rs	wm_secondary_target	getPlayerRideOn__9daYoshi_cCFv	daYoshi_c::getPlayerRideOn( void ) const	daYoshi_c	class	getPlayerRideOn	agreement	community-named	agreement:reviewedE1+normalizedE1+recomp	RootCubed/NSMBW-Maps release v1.0 symbols_E1_dolphin.map | reviewedE1:8547

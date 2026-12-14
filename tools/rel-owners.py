@@ -83,6 +83,14 @@ Rules, in order (each only for functions still unplaced):
   sinit-stub     - a tiny const-return stub (lis/addi r3 ... blr) whose only BL sites
                    all lie in __sinit registration blocks of one class takes that
                    class: its return value is stored into those blocks' descriptors.
+  ext-profile    - a piece whose classInit is in EXT_PROFILE: named by the external
+                   mkwcat/nsmbw-project header, verified in-build by ci address
+                   (per-module delta exact over 642 named controls) and alloc size.
+  ext-tu5        - the TU5 segment of the Wendy piece (external TU range converting
+                   exactly onto [ctor, segment end), vt slots' containing spans):
+                   dWmPyCamBase_c, daWmPlayer's mPyCamera member type.
+  ext-head       - head-gap tier C: anchorless head of an ext-named singleton-evidence
+                   piece, vetoed when the next piece's __sinit references the function.
   sinit-vtable also places before-__sinit slots of a stored vtable when the same
   vtable has a slot trailing the __sinit (the adaptor block sits just before it).
   BL callers are attributed to the nearest canonical start (listed function,
@@ -120,6 +128,100 @@ PROFILE_LIST = 0x80502288   # d_profileNP: one profile pointer per profile id
 PROFILE_NAMES = 0x80320840  # main: one name pointer per profile id
 PROFILES = 750
 STATE = re.compile(r'^([A-Za-z_]\w*)::StateID_\w+$')
+
+# EXT_PROFILE: unnamed profiles named by the external mkwcat/nsmbw-project
+# source (lane AR/AW/BC). Calibration: per-module ci deltas are unanimous
+# over 642 named controls (bases +0x16d680, enemies -0x5d360, boss
+# -0xe36e0, profile +0x2684c0); every entry below is ci-exact after its
+# module delta and alloc-equal. WORLD_CAMERA is tier B (TU-range
+# containment only, no ci annotation). Keyed by profile name; the runtime
+# guard is ci-address equality via EXT_BY_CI.
+EXT_PROFILE = {
+    'AUTO_SELECT': ('dScAutoSelect_c', 'd_basesNP', 2155549920, 'source\\wiimj2d\\d_bases\\d_scenes\\d_s_auto_select.h:5'),
+    'SELECT': ('dScSelect_c', 'd_basesNP', 2155570400, 'source\\wiimj2d\\d_bases\\d_scenes\\d_s_select.h:5'),
+    'RIVER_PAIPO': ('daRiverPaipo_c', 'd_basesNP', 2155000368, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_river_paipo.h:5'),
+    'RIVER_ITEM': ('daRiverItem_c', 'd_basesNP', 2154999728, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_river_item.h:5'),
+    'RIVER_COIN': ('daRiverCoin_c', 'd_basesNP', 2154999552, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_river_coin.h:5'),
+    'RIVER_STARCOIN': ('daRiverStarCoin_c', 'd_basesNP', 2155000896, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_river_starcoin.h:5'),
+    'RIVER_LIFT': ('daRiverLift_c', 'd_basesNP', 2154999904, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_river_lift.h:5'),
+    'RIVER_PUKU': ('daRiverPuku_c', 'd_basesNP', 2155000720, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_river_puku.h:5'),
+    'RIVER_PAKKUN': ('daRiverPakkun_c', 'd_basesNP', 2155000544, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_river_pakkun.h:5'),
+    'RIVER_MGR': ('daRiverMgr_c', 'd_basesNP', 2155000080, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_river_mgr.h:5'),
+    'EN_MAME_KURIBO': ('daEnMameKuribo_c', 'd_enemiesNP', 2158743840, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_mame_kuribo.h:5'),
+    'EN_BKBLOCK': ('daEnBrickBlock_c', 'd_enemiesNP', 2158154736, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_brick_block.h:5'),
+    'EN_FIREBROS': ('daEnFireBros_c', 'd_enemiesNP', 2158320144, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_fire_bros.h:5'),
+    'TAG_WIND': ('daTagWind_c', 'd_basesNP', 2155082528, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_tag_wind.h:5'),
+    'TAG_THUNDER': ('daTagThunder_c', 'd_basesNP', 2155081968, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_tag_thunder.h:5'),
+    'TAG_WATER': ('daTagWater_c', 'd_basesNP', 2155082224, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_tag_water.h:5'),
+    'OBJ_GRASS': ('daObjGrass_c', 'd_basesNP', 2154859104, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_grass.h:6'),
+    'BARNAR_MGR': ('daBarnarMgr_c', 'd_basesNP', 2154084384, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_barnar_mgr.h:5'),
+    'EN_REVERSE': ('daEnReverse_c', 'd_enemiesNP', 2158972560, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_reverse.h:5'),
+    'EN_BIGPILE_UNDER': ('daEnBigPileUnder_c', 'd_enemiesNP', 2158066160, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_bigpile_under.h:5'),
+    'EN_BIGPILE_UPPER': ('daEnBigPileUpper_c', 'd_enemiesNP', 2158067008, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_bigpile_upper.h:5'),
+    'EN_BIGPILE_RIGHT': ('daEnBigPileRight_c', 'd_enemiesNP', 2158065136, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_bigpile_right.h:5'),
+    'DUMMY_DOOR_PARENT': ('daDummyDoorParent_c', 'd_basesNP', 2154265744, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_dummy_door_parent.h:5'),
+    'DUMMY_DOOR_CHILD': ('daDummyDoorChild_c', 'd_basesNP', 2154265568, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_dummy_door_child.h:5'),
+    'DUMMY_DOOR': ('daDummyDoor_c', 'd_basesNP', 2154264576, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_dummy_door.h:5'),
+    'SINKDOKAN_UP': ('daSinkDokan_Up_c', 'd_basesNP', 2155049360, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_sinkdokan_up.h:5'),
+    'SINKDOKAN_DOWN': ('daSinkDokan_Down_c', 'd_basesNP', 2155041760, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_sinkdokan_down.h:5'),
+    'SINKDOKAN_LEFT': ('daSinkDokan_Left_c', 'd_basesNP', 2155044320, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_sinkdokan_left.h:5'),
+    'SINKDOKAN_RIGHT': ('daSinkDokan_Right_c', 'd_basesNP', 2155046832, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_sinkdokan_right.h:5'),
+    'FLYDOKAN_UP': ('daFlyDokan_Up_c', 'd_basesNP', 2154331952, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_flydokan_up.h:5'),
+    'FLYDOKAN_LEFT': ('daFlyDokan_Left_c', 'd_basesNP', 2154330704, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_flydokan_left.h:5'),
+    'FLYDOKAN_RIGHT': ('daFlyDokan_Right_c', 'd_basesNP', 2154331424, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_flydokan_right.h:5'),
+    'EN_MAX_UE_LEFT': ('daEnMaxUELeft_c', 'd_enemiesNP', 2158759872, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_max_ue.h:23'),
+    'EN_MAX_UE_RIGHT': ('daEnMaxUERight_c', 'd_enemiesNP', 2158759952, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_max_ue.h:36'),
+    'EN_MAX_UE2_LEFT': ('daEnMaxUE2Left_c', 'd_enemiesNP', 2158760032, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_max_ue.h:49'),
+    'EN_MAX_UE2_RIGHT': ('daEnMaxUE2Right_c', 'd_enemiesNP', 2158760112, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_max_ue.h:62'),
+    'EN_ZOOM': ('daEnZoom_c', 'd_enemiesNP', 2159190480, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_zoom.h:5'),
+    'JR_FLOOR_FIRE': ('daJrFloorFire_c', 'd_basesNP', 2154464656, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_jr_floor_fire.h:35'),
+    'WAKI_KERONPA': ('daWakiKeronpa_c', 'd_basesNP', 2155119520, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_waki_keronpa.h:5'),
+    'MIST_INTERMITTENT': ('daMistIntermittent_c', 'd_basesNP', 2154820208, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_mist_intermittent.h:5'),
+    'EN_LR_STOP_UP': ('daEnLRStopUp_c', 'd_enemiesNP', 2158973840, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_rl_stop.h:35'),
+    'EN_LR_STOP_DW': ('daEnLRStopDw_c', 'd_enemiesNP', 2158973920, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_rl_stop.h:22'),
+    'EN_BUBBLE_CONTROL': ('daEnBubbleCtrl_c', 'd_enemiesNP', 2158164528, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_bubble_control.h:5'),
+    'OBJ_SPARKS': ('daObjSparks_c', 'd_basesNP', 2154933936, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_sparks.h:5'),
+    'OBJ_SNOW': ('daObjSnow_c', 'd_basesNP', 2154930880, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_snow.h:5'),
+    'TAG_SCROLL': ('daTagScroll_c', 'd_basesNP', 2155081632, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_tag_scroll.h:5'),
+    'AC_BLOCK_GROUP': ('daBlockGroup_c', 'd_basesNP', 2154113568, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_block_group.h:5'),
+    'EN_CLOUDLT': ('daEnCloudLight_c', 'd_enemiesNP', 2158218176, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_cloudlight.h:5'),
+    'UNIT_RAIL': ('daUnitRail_c', 'd_basesNP', 2155106288, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_unit_rail.h:5'),
+    'CAGE_BLOCK': ('daCageBlock_c', 'd_basesNP', 2154202592, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_cage_block.h:5'),
+    'LIFT_ZEN_KAITEN_KANAAMI': ('daLiftZenKaiheiKanaami_c', 'd_basesNP', 2154711104, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_lift_zen_kaiten_kanaami.h:5'),
+    'MOUSE_HOLE': ('daMouseHole_c', 'd_basesNP', 2154820688, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_mouse_hole.h:5'),
+    'EN_OBJ_POL_NEEDLE_R': ('daEnOPNeedleR_c', 'd_enemiesNP', 2158847152, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_obj_pol_needle.h:25'),
+    'EN_OBJ_POL_NEEDLE_LR': ('daEnOPNeedleLR_c', 'd_enemiesNP', 2158847456, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_obj_pol_needle.h:45'),
+    'EN_OBJ_POL_NEEDLE_U': ('daEnOPNeedleU_c', 'd_enemiesNP', 2158847840, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_obj_pol_needle.h:65'),
+    'WAKI_ICE_ASHIBA_WATER': ('daWakiIceAshibaWater_c', 'd_basesNP', 2155118944, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_waki_ice_ashiba_water.h:5'),
+    'ICE_ASHIBA_RAIL': ('daIceAshibaRail_c', 'd_basesNP', 2154371008, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_ice_ashiba_rail.h:5'),
+    'EN_TRPLN_WALL': ('daEnTrplnWall_c', 'd_enemiesNP', 2159106144, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_trpln_wall.h:5'),
+    'AC_WAKILIFT_STEP': ('daWakiLiftStep_c', 'd_basesNP', 2154699552, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_lift_wakilift_step.h:5'),
+    'TARZAN_TSUTA': ('daTarzanTsuta_c', 'd_basesNP', 2155083536, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_tarzan_tsuta.h:5'),
+    'EN_LIFT_BURANKO': ('daEnLiftBuranko_c', 'd_enemiesNP', 2158724032, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_lift_buranko.h:5'),
+    'EN_RAIL_POLY_ICE': ('daEnRailPolyIce_c', 'd_enemiesNP', 2158940144, 'source\\wiimj2d\\d_bases\\d_enemies\\d_a_en_rail_poly_ice.h:5'),
+    'AC_LIFT_ICE_SPRING': ('daLiftIceSpring_c', 'd_basesNP', 2154610496, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_lift_ice_spring.h:5'),
+    'TARZAN_ROPE': ('daTarzanRope_c', 'd_basesNP', 2155083344, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_tarzan_rope.h:5'),
+    'OBJ_SPIN_PARENT': ('daObjSpinParent_c', 'd_basesNP', 2154938032, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_spin_parent.h:5'),
+    'OBJ_SPIN_ASHIBA': ('daObjSpinAshiba_c', 'd_basesNP', 2154936400, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_spin_ashiba.h:5'),
+    'ZOOM_PIPE_DOWN': ('daZoomPipeDown_c', 'd_basesNP', 2155505008, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_zoom_pipe_down.h:5'),
+    'OBJ_PIPE_UP': ('daObjPipeUp_c', 'd_basesNP', 2154923648, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_pipe_up.h:5'),
+    'OBJ_PIPE_UP_NG': ('daObjPipeUpNg_c', 'd_basesNP', 2154924176, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_pipe_up_ng.h:5'),
+    'OBJ_PIPE_DOWN': ('daObjPipeDown_c', 'd_basesNP', 2154922064, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_pipe_down.h:5'),
+    'OBJ_PIPE_RIGHT': ('daObjPipeRight_c', 'd_basesNP', 2154923120, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_pipe_right.h:5'),
+    'OBJ_PIPE_LEFT': ('daObjPipeLeft_c', 'd_basesNP', 2154922592, 'source\\wiimj2d\\d_bases\\d_actors\\d_a_obj_pipe_left.h:5'),
+    'DTEST': ('daDTest_c', 'd_basesNP', 2155632864, 'source\\wiimj2d\\d_static\\d_actor\\d_a_dtest.h:5'),
+    'EN_KARON': ('daEnKanon_c', 'd_enemiesNP', 2158617712, 'mkwcat header decl (lane AW/BB: ci-exact; vt/sinit/knowns corroborate Kanon)'),
+    'WM_BOSS_LARRY': ('daWmBossLarry_c', 'd_basesNP', 2155394400, 'source\\wiimj2d\\d_bases\\d_wm_actors\\d_a_wm_boss_larry.h:5'),
+    'WM_BOSS_ROY': ('daWmBossRoy_c', 'd_basesNP', 2155396576, 'source\\wiimj2d\\d_bases\\d_wm_actors\\d_a_wm_boss_roy.h:5'),
+    'WM_BOSS_WENDY': ('daWmBossWendy_c', 'd_basesNP', 2155397136, 'source\\wiimj2d\\d_bases\\d_wm_actors\\d_a_wm_boss_wendy.h:5'),
+    'WM_BOSS_IGGY': ('daWmBossIggy_c', 'd_basesNP', 2155389776, 'source\\wiimj2d\\d_bases\\d_wm_actors\\d_a_wm_boss_iggy.h:5'),
+    'WM_BOSS_LEMMY': ('daWmBossLemmy_c', 'd_basesNP', 2155394944, 'source\\wiimj2d\\d_bases\\d_wm_actors\\d_a_wm_boss_lemmy.h:5'),
+    'WM_BOSS_MORTON': ('daWmBossMorton_c', 'd_basesNP', 2155396032, 'source\\wiimj2d\\d_bases\\d_wm_actors\\d_a_wm_boss_morton.h:5'),
+    'WM_BOSS_LUDWIG': ('daWmBossLudwig_c', 'd_basesNP', 2155395488, 'source\\wiimj2d\\d_bases\\d_wm_actors\\d_a_wm_boss_ludwig.h:5'),
+    'WM_BOSS_KAMECK': ('daWmBossKameck_c', 'd_basesNP', 2155390320, 'source\\wiimj2d\\d_bases\\d_wm_actors\\d_a_wm_boss_kameck.h:5'),
+    'WORLD_CAMERA': ('dWCamera_c', 'd_basesNP', 2155603088, 'source\\wiimj2d\\d_bases\\d_world_camera.h:5 (TU-range containment, tier B)'),
+}
+EXT_BY_CI = {ci: (pname, cls, mod, decl) for pname, (cls, mod, ci, decl) in EXT_PROFILE.items()}
 
 
 def base_class(owner):
@@ -861,6 +963,8 @@ def main():
         p = pieces[i]
         if p.get('vt_pred'):
             return p['cls'], 'ctor vtable (profile-vtable rule)'
+        if p.get('ext_pred'):
+            return p['cls'], 'external profile table (ci-verified)'
         if p['cls'] and not p['alias']:
             return p['cls'], 'symbols (classInit or constructor)'
         # identical classInits run on to the piece that holds the code
@@ -910,8 +1014,15 @@ def main():
         p['cls0'] = p['cls']   # pre-prediction naming, for holder credit below
 
     vt_named_pieces = []
+    ext_named_pieces = []
     for p in pieces:
         if not p['cls'] and p['start']:
+            ext = EXT_BY_CI.get(p['start'])
+            if ext is not None and ext[2] == p['m']:
+                p['cls'] = ext[1]
+                p['ext_pred'] = True
+                ext_named_pieces.append(p)
+                continue
             pred = vt_predict(p)
             if pred is not None:
                 p['cls'] = pred
@@ -958,6 +1069,10 @@ def main():
         d = cinit[p['start']]
         place(p['start'], p['cls'], 'profile-vtable',
               f"constructor vtable 0x{d['vtable']:08x} (pure named vote, alloc {d.get('alloc_size')})")
+    for p in ext_named_pieces:
+        _pname, _cls, _mod, _decl = EXT_BY_CI[p['start']]
+        place(p['start'], p['cls'], 'ext-profile',
+              f'external mkwcat/nsmbw-project header {_decl}' if _decl else 'external nsmbw-project header (ci-verified)')
     known_or_init = lambda x: known.get(x) or (owner.get(x) if how.get(x) == 'classInit' else None)
     cur = lambda a: known.get(a) or owner.get(a)
 
@@ -1160,6 +1275,26 @@ def main():
             c = next(iter(cand))
             place(w, c, 'vt-slot-aug',
                   f'a slot of {c}\'s own vtable (class-bases + classInit-extracted holders); piece evidence agrees')
+
+    # ext-tu5: the TU5 segment of the Wendy piece is dWmPyCamBase_c in the
+    # external source (mkwcat TU range converts exactly onto
+    # [0x80c55db0, 0x80c5711c); the ctor at the range start stores vt
+    # 0x80c6c820 at +4, and daWmPlayer stores the object at +0x29c, its
+    # mPyCamera member). TU4's derived classes stay unnamed there.
+    tu5_spans = set()
+    for w in vtable_slots(elfs['d_en_bossNP'], 0x80c6c820, main_elf):
+        prev = None
+        for a in funcs['d_en_bossNP']:
+            if a <= w:
+                prev = a
+            else:
+                break
+        if prev is not None:
+            tu5_spans.add(prev)
+    for a in funcs['d_en_bossNP']:
+        if a == 0x80c55db0 or 0x80c55db0 <= a < 0x80c5711c or a in tu5_spans:
+            place(a, 'dWmPyCamBase_c', 'ext-tu5',
+                  'TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)')
 
     # Inside a file.
     for p in pieces:
@@ -1581,6 +1716,14 @@ def main():
                 place(a, c, 'head-gap',
                       f'singleton-evidence piece named {c} by both its __sinit states and its class; '
                       f'before the __sinit at 0x{first_end:08x}; piece {p["lo"]:#x}..{p["hi"]:#x}')
+            elif not anchors and named_cls(p) == c and p.get('ext_pred') and not next_piece_sinit_ref(a, m):
+                # Tier C: the ext naming is the witness tier B gets from the
+                # __sinit states; anchorless head of an ext-named piece, unless
+                # the next piece's __sinit references the function (then it is
+                # that piece's global, cf. the CAMERA pair in ZOOM_PIPE_DOWN).
+                place(a, c, 'ext-head',
+                      f'ext-named singleton-evidence piece; head before any {c} anchor; '
+                      f'next piece __sinit does not reference it; piece {p["lo"]:#x}..{p["hi"]:#x}')
 
     with open(OUT, 'w', encoding='utf-8', newline='\n') as o:
         o.write('module\taddress\towner\thow\tevidence\n')

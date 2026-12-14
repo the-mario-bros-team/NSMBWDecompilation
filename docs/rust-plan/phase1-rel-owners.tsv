@@ -528,6 +528,8 @@ d_basesNP	0x8064b270	daAwa_c	file-vtable	file from 0x8064b1c0 (classInit of AWA)
 d_basesNP	0x8064b370	daAwa_c	tail	after 0x8064b270, before the file opened at 0x8064b820 (classInit of BARNAR_MGR)
 d_basesNP	0x8064b5e0	daAwa_c	tail	after 0x8064b370, before the file opened at 0x8064b820 (classInit of BARNAR_MGR)
 d_basesNP	0x8064b660	daAwa_c	tail	after 0x8064b5e0, before the file opened at 0x8064b820 (classInit of BARNAR_MGR)
+d_basesNP	0x8064b910	daBarnarMgr_c	ext-head	ext-named singleton-evidence piece; head before any daBarnarMgr_c anchor; next piece __sinit does not reference it; piece 0x8064b820..0x8064bb30
+d_basesNP	0x8064baa0	daBarnarMgr_c	ext-head	ext-named singleton-evidence piece; head before any daBarnarMgr_c anchor; next piece __sinit does not reference it; piece 0x8064b820..0x8064bb30
 d_basesNP	0x8064bc60	daBattleGame_c	span-pmf	span holds 2 PMF sub-starts of daBattleGame_c (0x8064bcc0, 0x8064bcb0), all in its piece
 d_basesNP	0x8064c220	daBattleGame_c	sinit-vtable	after the __sinit at 0x8064bee0 (daBattleGame_c states), a slot of a vtable it stores
 d_basesNP	0x8064c340	daBattleGame_c	sinit-vtable	after the __sinit at 0x8064bee0 (daBattleGame_c states), a slot of a vtable it stores
@@ -782,6 +784,11 @@ d_basesNP	0x80668300	daBrosIceball_c	sinit-vtable	after the __sinit at 0x8066808
 d_basesNP	0x80668420	daBrosIceball_c	sinit-vtable	after the __sinit at 0x80668080 (daBrosIceball_c states), a slot of a vtable it stores
 d_basesNP	0x80668450	daBrosIceball_c	sinit-vtable	after the __sinit at 0x80668080 (daBrosIceball_c states), a slot of a vtable it stores
 d_basesNP	0x80668480	daBubble_c	classInit	daBubble_c_classInit (phase1-class-bases.tsv)
+d_basesNP	0x80668670	daCageBlock_c	sole-caller	every BL caller is daCageBlock_c (strict sole-caller); piece evidence/named class agrees; callers ['0x806687a0']
+d_basesNP	0x80668720	daCageBlock_c	file-vtable	file from 0x806685e0 (classInit of CAGE_BLOCK): a slot of the vtable its classInit stores; every owner there is daCageBlock_c
+d_basesNP	0x806687a0	daCageBlock_c	file-vtable	file from 0x806685e0 (classInit of CAGE_BLOCK): a slot of the vtable its classInit stores; every owner there is daCageBlock_c
+d_basesNP	0x80668840	daCageBlock_c	file-vtable	file from 0x806685e0 (classInit of CAGE_BLOCK): a slot of the vtable its classInit stores; every owner there is daCageBlock_c
+d_basesNP	0x80668ca0	daCageBlock_c	tail	after 0x80668840, before the file opened at 0x80668d60 (classInit of CANNON_PIPE)
 d_basesNP	0x80668f60	daCannonPipe_c	file-vtable	file from 0x80668d60 (classInit of CANNON_PIPE): a slot of the vtable its classInit stores; every owner there is daCannonPipe_c
 d_basesNP	0x80668fa0	daCannonPipe_c	file-vtable	file from 0x80668d60 (classInit of CANNON_PIPE): a slot of the vtable its classInit stores; every owner there is daCannonPipe_c
 d_basesNP	0x80668fe0	daCannonPipe_c	file-vtable	file from 0x80668d60 (classInit of CANNON_PIPE): a slot of the vtable its classInit stores; every owner there is daCannonPipe_c
@@ -922,6 +929,9 @@ d_basesNP	0x806775b0	daDokanCannon_c	sinit-vtable	after the __sinit at 0x806774a
 d_basesNP	0x806776d0	daDokanCannon_c	sinit-vtable	after the __sinit at 0x806774a0 (daDokanCannon_c states), a slot of a vtable it stores
 d_basesNP	0x80677700	daDokanCannon_c	sinit-vtable	after the __sinit at 0x806774a0 (daDokanCannon_c states), a slot of a vtable it stores
 d_basesNP	0x80677730	daDummyActor_c	classInit	daDummyActor_c_classInit (phase1-class-bases.tsv)
+d_basesNP	0x80677870	daDummyDoor_c	sole-caller	every BL caller is daDummyDoor_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80677970']
+d_basesNP	0x80677970	daDummyDoor_c	file-vtable	file from 0x80677800 (classInit of DUMMY_DOOR): a slot of the vtable its classInit stores; every owner there is daDummyDoor_c
+d_basesNP	0x80677a00	daDummyDoor_c	file-vtable	file from 0x80677800 (classInit of DUMMY_DOOR): a slot of the vtable its classInit stores; every owner there is daDummyDoor_c
 d_basesNP	0x80677dd0	daElasticKinoko_c	file-inner	file from 0x80677d40 (classInit of ELASTIC_KINOKO): every owner there is daElasticKinoko_c; 0x80678a10 (daElasticKinoko_c) follows before its __sinit
 d_basesNP	0x80677eb0	daElasticKinoko_c	file-inner	file from 0x80677d40 (classInit of ELASTIC_KINOKO): every owner there is daElasticKinoko_c; 0x80678a10 (daElasticKinoko_c) follows before its __sinit
 d_basesNP	0x80677f10	daElasticKinoko_c	file-inner	file from 0x80677d40 (classInit of ELASTIC_KINOKO): every owner there is daElasticKinoko_c; 0x80678a10 (daElasticKinoko_c) follows before its __sinit
@@ -1160,6 +1170,7 @@ d_basesNP	0x806913f0	daHandLight_c	sinit-vtable	after the __sinit at 0x80690f70 
 d_basesNP	0x80691420	daHandLight_c	sinit-vtable	after the __sinit at 0x80690f70 (daHandLight_c states), a slot of a vtable it stores
 d_basesNP	0x80691450	daIceAshiba_c	classInit	daIceAshiba_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x806914d0	daIceAshiba_c	tail	after 0x80691450, before the file opened at 0x806917c0 (classInit of ICE_ASHIBA_RAIL)
+d_basesNP	0x80691860	daIceAshibaRail_c	ext-head	ext-named singleton-evidence piece; head before any daIceAshibaRail_c anchor; next piece __sinit does not reference it; piece 0x806917c0..0x80691bb0
 d_basesNP	0x80691c30	daIceAshibaWater_c	file-inner	file from 0x80691bb0 (classInit of ICE_ASHIBA_WATER): every owner there is daIceAshibaWater_c; 0x80692030 (daIceAshibaWater_c) follows before its __sinit
 d_basesNP	0x80691ca0	daIceAshibaWater_c	file-inner	file from 0x80691bb0 (classInit of ICE_ASHIBA_WATER): every owner there is daIceAshibaWater_c; 0x80692030 (daIceAshibaWater_c) follows before its __sinit
 d_basesNP	0x80691d20	daIceAshibaWater_c	file-inner	file from 0x80691bb0 (classInit of ICE_ASHIBA_WATER): every owner there is daIceAshibaWater_c; 0x80692030 (daIceAshibaWater_c) follows before its __sinit
@@ -1353,7 +1364,7 @@ d_basesNP	0x806a8440	daJrFire_c	sinit-vtable	after the __sinit at 0x806a7fc0 (da
 d_basesNP	0x806a8500	daJrFire_c	sinit-vtable	after the __sinit at 0x806a7fc0 (daJrFire_c states), a slot of a vtable it stores
 d_basesNP	0x806a8530	daJrFire_c	sinit-vtable	after the __sinit at 0x806a7fc0 (daJrFire_c states), a slot of a vtable it stores
 d_basesNP	0x806a8560	daJrFloorFireMgr_c	classInit	daJrFloorFireMgr_c_classInit (phase1-class-bases.tsv)
-d_basesNP	0x806a8590	daJrFloorFire_c	ci-elim	classInit run of 2 stubs; its __sinit names ['daJrFloorFireMgr_c', 'daJrFloorFire_c'], the others are ['daJrFloorFireMgr_c']
+d_basesNP	0x806a8590	daJrFloorFire_c	ext-profile	external mkwcat/nsmbw-project header source\wiimj2d\d_bases\d_actors\d_a_jr_floor_fire.h:35
 d_basesNP	0x806a8640	daJrFloorFireMgr_c	ci-ctor	constructor called by a classInit whose piece evidence is daJrFloorFireMgr_c alone
 d_basesNP	0x806a8980	daJrFloorFireMgr_c	between	0x806a8640 and 0x806a8aa0
 d_basesNP	0x806a8a40	daJrFloorFireMgr_c	between	0x806a8980 and 0x806a8aa0
@@ -2000,6 +2011,8 @@ d_basesNP	0x806e44b0	daLiftZenHammer_c	classInit	daLiftZenHammer_c_classInit (ph
 d_basesNP	0x806e4540	daLiftZenHammer_c	between	0x806e44b0 and 0x806e4670
 d_basesNP	0x806e4670	daLiftZenHammer_c	vt-slot-aug	a slot of daLiftZenHammer_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
 d_basesNP	0x806e46e0	daLiftZenHammer_c	vt-slot-aug	a slot of daLiftZenHammer_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_basesNP	0x806e48d0	daLiftZenKaiheiKanaami_c	sole-caller	every BL caller is daLiftZenKaiheiKanaami_c (strict sole-caller); piece evidence/named class agrees; callers ['0x806e4a00']
+d_basesNP	0x806e4a00	daLiftZenKaiheiKanaami_c	file-vtable	file from 0x806e4840 (classInit of LIFT_ZEN_KAITEN_KANAAMI): a slot of the vtable its classInit stores; every owner there is daLiftZenKaiheiKanaami_c
 d_basesNP	0x806e4da0	daLiftZenKaihei_c	file-inner	file from 0x806e4bb0 (classInit of LIFT_ZEN_KAIHEI): every owner there is daLiftZenKaihei_c; 0x806e5680 (daLiftZenKaihei_c) follows before its __sinit
 d_basesNP	0x806e4e90	daLiftZenKaihei_c	file-inner	file from 0x806e4bb0 (classInit of LIFT_ZEN_KAIHEI): every owner there is daLiftZenKaihei_c; 0x806e5680 (daLiftZenKaihei_c) follows before its __sinit
 d_basesNP	0x806e4f10	daLiftZenKaihei_c	file-inner	file from 0x806e4bb0 (classInit of LIFT_ZEN_KAIHEI): every owner there is daLiftZenKaihei_c; 0x806e5680 (daLiftZenKaihei_c) follows before its __sinit
@@ -2270,6 +2283,10 @@ d_basesNP	0x806fed20	daMiniGameWireMeshMgrObj_c	sinit-vtable	before the __sinit 
 d_basesNP	0x806fed50	daMiniGameWireMeshMgrObj_c	sinit-vtable	before the __sinit at 0x806fed80 (daMiniGameWireMeshMgrObj_c states), a slot of a vtable it stores whose slots also trail that __sinit
 d_basesNP	0x806fed80	daMiniGameWireMeshMgrObj_c	sinit-states	the __sinit that builds daMiniGameWireMeshMgrObj_c::StateID_*
 d_basesNP	0x806ff180	daMiniGameWireMeshMgrObj_c	sinit-vtable	after the __sinit at 0x806fed80 (daMiniGameWireMeshMgrObj_c states), a slot of a vtable it stores
+d_basesNP	0x806ff390	daMistIntermittent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daMistIntermittent_c anchor at 0x806ff3f0; piece 0x806ff270..0x806ff450
+d_basesNP	0x806ff3f0	daMistIntermittent_c	file-vtable	file from 0x806ff270 (classInit of MIST_INTERMITTENT): a slot of the vtable its classInit stores; every owner there is daMistIntermittent_c
+d_basesNP	0x806ff4c0	daMouseHole_c	head-gap	singleton-evidence piece; before the first pre-__sinit daMouseHole_c anchor at 0x806ff700; piece 0x806ff450..0x806ff7b0
+d_basesNP	0x806ff700	daMouseHole_c	file-vtable	file from 0x806ff450 (classInit of MOUSE_HOLE): a slot of the vtable its classInit stores; every owner there is daMouseHole_c
 d_basesNP	0x806ff7b0	daMtHanachan_c	classInit	daMtHanachan_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x806ff900	daNeedleForKoopaJrB_c	file-inner	file from 0x806ff8d0 (classInit of NEEDLE_FOR_KOOPA_JR_B): every owner there is daNeedleForKoopaJrB_c; 0x806ffb50 (daNeedleForKoopaJrB_c) follows before its __sinit
 d_basesNP	0x806ffc50	daNeedleForKoopaJrB_c	vt-slot-aug	a slot of daNeedleForKoopaJrB_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
@@ -2502,6 +2519,12 @@ d_basesNP	0x80717c10	daObjMoveOnGhost_c	between	0x80717b80 and 0x80717ef0
 d_basesNP	0x80717c80	daObjMoveOnGhost_c	between	0x80717c10 and 0x80717ef0
 d_basesNP	0x80717cf0	daObjMoveOnGhost_c	between	0x80717c80 and 0x80717ef0
 d_basesNP	0x80717ef0	daObjMoveOnGhost_c	vt-slot-aug	a slot of daObjMoveOnGhost_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_basesNP	0x80718120	daObjPipeDown_c	file-vtable	file from 0x80718050 (classInit of OBJ_PIPE_DOWN): a slot of the vtable its classInit stores; every owner there is daObjPipeDown_c
+d_basesNP	0x80718330	daObjPipeLeft_c	file-vtable	file from 0x80718260 (classInit of OBJ_PIPE_LEFT): a slot of the vtable its classInit stores; every owner there is daObjPipeLeft_c
+d_basesNP	0x80718540	daObjPipeRight_c	file-vtable	file from 0x80718470 (classInit of OBJ_PIPE_RIGHT): a slot of the vtable its classInit stores; every owner there is daObjPipeRight_c
+d_basesNP	0x80718750	daObjPipeUp_c	file-vtable	file from 0x80718680 (classInit of OBJ_PIPE_UP): a slot of the vtable its classInit stores; every owner there is daObjPipeUp_c
+d_basesNP	0x80718960	daObjPipeUpNg_c	ext-head	ext-named singleton-evidence piece; head before any daObjPipeUpNg_c anchor; next piece __sinit does not reference it; piece 0x80718890..0x80718c10
+d_basesNP	0x807189d0	daObjPipeUpNg_c	ext-head	ext-named singleton-evidence piece; head before any daObjPipeUpNg_c anchor; next piece __sinit does not reference it; piece 0x80718890..0x80718c10
 d_basesNP	0x80718cf0	daObjRoy_c	file-vtable	file from 0x80718c10 (classInit of OBJ_ROY): a slot of the vtable its classInit stores; every owner there is daObjRoy_c
 d_basesNP	0x80718e80	daObjRoy_c	file-inner	file from 0x80718c10 (classInit of OBJ_ROY): every owner there is daObjRoy_c; 0x80719460 (daObjRoy_c) follows before its __sinit
 d_basesNP	0x80719250	daObjRoy_c	file-inner	file from 0x80718c10 (classInit of OBJ_ROY): every owner there is daObjRoy_c; 0x80719460 (daObjRoy_c) follows before its __sinit
@@ -2511,9 +2534,28 @@ d_basesNP	0x80719ca0	daObjRoy_c	sinit-vtable	after the __sinit at 0x807198a0 (da
 d_basesNP	0x80719cd0	daObjRoy_c	sinit-vtable	after the __sinit at 0x807198a0 (daObjRoy_c states), a slot of a vtable it stores
 d_basesNP	0x80719d00	daObjSeaweed_c	classInit	daObjSeaweed_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x8071a230	daObjSeaweed_c	vt-slot-aug	a slot of daObjSeaweed_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_basesNP	0x8071a400	daObjSnow_c	file-vtable	file from 0x8071a2c0 (classInit of OBJ_SNOW): a slot of the vtable its classInit stores; every owner there is daObjSnow_c
+d_basesNP	0x8071ad90	daObjSnow_c	file-vtable	file from 0x8071a2c0 (classInit of OBJ_SNOW): a slot of the vtable its classInit stores; every owner there is daObjSnow_c
+d_basesNP	0x8071aff0	daObjSparks_c	file-vtable	file from 0x8071aeb0 (classInit of OBJ_SPARKS): a slot of the vtable its classInit stores; every owner there is daObjSparks_c
+d_basesNP	0x8071b700	daObjSparks_c	file-vtable	file from 0x8071aeb0 (classInit of OBJ_SPARKS): a slot of the vtable its classInit stores; every owner there is daObjSparks_c
+d_basesNP	0x8071b730	daObjSparks_c	file-vtable	file from 0x8071aeb0 (classInit of OBJ_SPARKS): a slot of the vtable its classInit stores; every owner there is daObjSparks_c
+d_basesNP	0x8071b8e0	daObjSpinAshiba_c	sole-caller	every BL caller is daObjSpinAshiba_c (strict sole-caller); piece evidence/named class agrees; callers ['0x8071ba20']
+d_basesNP	0x8071b990	daObjSpinAshiba_c	sole-caller	every BL caller is daObjSpinAshiba_c (strict sole-caller); piece evidence/named class agrees; callers ['0x8071ba20']
+d_basesNP	0x8071ba20	daObjSpinAshiba_c	file-vtable	file from 0x8071b850 (classInit of OBJ_SPIN_ASHIBA): a slot of the vtable its classInit stores; every owner there is daObjSpinAshiba_c
 d_basesNP	0x8071bbb0	daObjSpinChild_c	classInit	daObjSpinChild_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x8071bc50	daObjSpinChild_c	between	0x8071bbb0 and 0x8071bd20
 d_basesNP	0x8071bd20	daObjSpinChild_c	vt-slot-aug	a slot of daObjSpinChild_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_basesNP	0x8071bf20	daObjSpinParent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daObjSpinParent_c anchor at 0x8071c380; piece 0x8071beb0..0x8071c770
+d_basesNP	0x8071bf70	daObjSpinParent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daObjSpinParent_c anchor at 0x8071c380; piece 0x8071beb0..0x8071c770
+d_basesNP	0x8071bfc0	daObjSpinParent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daObjSpinParent_c anchor at 0x8071c380; piece 0x8071beb0..0x8071c770
+d_basesNP	0x8071bfe0	daObjSpinParent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daObjSpinParent_c anchor at 0x8071c380; piece 0x8071beb0..0x8071c770
+d_basesNP	0x8071c0d0	daObjSpinParent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daObjSpinParent_c anchor at 0x8071c380; piece 0x8071beb0..0x8071c770
+d_basesNP	0x8071c180	daObjSpinParent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daObjSpinParent_c anchor at 0x8071c380; piece 0x8071beb0..0x8071c770
+d_basesNP	0x8071c2b0	daObjSpinParent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daObjSpinParent_c anchor at 0x8071c380; piece 0x8071beb0..0x8071c770
+d_basesNP	0x8071c300	daObjSpinParent_c	head-gap	singleton-evidence piece; before the first pre-__sinit daObjSpinParent_c anchor at 0x8071c380; piece 0x8071beb0..0x8071c770
+d_basesNP	0x8071c380	daObjSpinParent_c	sole-caller	every BL caller is daObjSpinParent_c (strict sole-caller); piece evidence/named class agrees; callers ['0x8071c6a0']
+d_basesNP	0x8071c620	daObjSpinParent_c	file-vtable	file from 0x8071beb0 (classInit of OBJ_SPIN_PARENT): a slot of the vtable its classInit stores; every owner there is daObjSpinParent_c
+d_basesNP	0x8071c6a0	daObjSpinParent_c	file-vtable	file from 0x8071beb0 (classInit of OBJ_SPIN_PARENT): a slot of the vtable its classInit stores; every owner there is daObjSpinParent_c
 d_basesNP	0x8071cc00	daObjWendy_c	file-inner	file from 0x8071c770 (classInit of OBJ_WENDY): every owner there is daObjWendy_c; 0x8071d500 (daObjWendy_c) follows before its __sinit
 d_basesNP	0x8071d120	daObjWendy_c	file-inner	file from 0x8071c770 (classInit of OBJ_WENDY): every owner there is daObjWendy_c; 0x8071d500 (daObjWendy_c) follows before its __sinit
 d_basesNP	0x8071d1a0	daObjWendy_c	file-inner	file from 0x8071c770 (classInit of OBJ_WENDY): every owner there is daObjWendy_c; 0x8071d500 (daObjWendy_c) follows before its __sinit
@@ -2769,6 +2811,9 @@ d_basesNP	0x80735140	daShipGear_c	sinit-vtable	after the __sinit at 0x80735030 (
 d_basesNP	0x80735260	daShipGear_c	sinit-vtable	after the __sinit at 0x80735030 (daShipGear_c states), a slot of a vtable it stores
 d_basesNP	0x80735290	daShipGear_c	sinit-vtable	after the __sinit at 0x80735030 (daShipGear_c states), a slot of a vtable it stores
 d_basesNP	0x807352c0	daShipWindow_c	classInit	daShipWindow_c_classInit (phase1-class-bases.tsv)
+d_basesNP	0x80736890	daSinkDokan_Right_c	file-vtable	file from 0x807367b0 (classInit of SINKDOKAN_RIGHT): a slot of the vtable its classInit stores; every owner there is daSinkDokan_Right_c
+d_basesNP	0x80737270	daSinkDokan_Up_c	file-vtable	file from 0x80737190 (classInit of SINKDOKAN_UP): a slot of the vtable its classInit stores; every owner there is daSinkDokan_Up_c
+d_basesNP	0x807373b0	daSinkDokan_Up_c	file-vtable	file from 0x80737190 (classInit of SINKDOKAN_UP): a slot of the vtable its classInit stores; every owner there is daSinkDokan_Up_c
 d_basesNP	0x80737f30	daSlideBlock_c	file-inner	file from 0x80737b70 (classInit of SLIDE_BLOCK): every owner there is daSlideBlock_c; 0x80738f00 (daSlideBlock_c) follows before its __sinit
 d_basesNP	0x80738050	daSlideBlock_c	file-vtable	file from 0x80737b70 (classInit of SLIDE_BLOCK): a slot of the vtable its classInit stores; every owner there is daSlideBlock_c
 d_basesNP	0x807380c0	daSlideBlock_c	file-vtable	file from 0x80737b70 (classInit of SLIDE_BLOCK): a slot of the vtable its classInit stores; every owner there is daSlideBlock_c
@@ -2836,6 +2881,28 @@ d_basesNP	0x8073eb90	daStrongBox_c	sinit-vtable	after the __sinit at 0x8073e560 
 d_basesNP	0x8073ecb0	daStrongBox_c	sinit-vtable	after the __sinit at 0x8073e560 (daStrongBox_c states), a slot of a vtable it stores
 d_basesNP	0x8073ece0	daStrongBox_c	sinit-vtable	after the __sinit at 0x8073e560 (daStrongBox_c states), a slot of a vtable it stores
 d_basesNP	0x8073ed10	daTagEnvSound_c	classInit	daTagEnvSound_c_classInit (phase1-class-bases.tsv)
+d_basesNP	0x8073f000	daTagScroll_c	file-vtable	file from 0x8073efa0 (classInit of TAG_SCROLL): a slot of the vtable its classInit stores; every owner there is daTagScroll_c
+d_basesNP	0x8073f440	daTagWind_c	file-vtable	file from 0x8073f320 (classInit of TAG_WIND): a slot of the vtable its classInit stores; every owner there is daTagWind_c
+d_basesNP	0x8073f7d0	daTarzanTsuta_c	file-vtable	file from 0x8073f710 (classInit of TARZAN_TSUTA): a slot of the vtable its classInit stores; every owner there is daTarzanTsuta_c
+d_basesNP	0x8073f810	daTarzanTsuta_c	file-vtable	file from 0x8073f710 (classInit of TARZAN_TSUTA): a slot of the vtable its classInit stores; every owner there is daTarzanTsuta_c
+d_basesNP	0x8073f8e0	daTarzanTsuta_c	tail	after 0x8073f810, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073f990	daTarzanTsuta_c	tail	after 0x8073f8e0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073f9b0	daTarzanTsuta_c	tail	after 0x8073f990, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073f9e0	daTarzanTsuta_c	tail	after 0x8073f9b0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073faa0	daTarzanTsuta_c	tail	after 0x8073f9e0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073fb40	daTarzanTsuta_c	tail	after 0x8073faa0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073fb90	daTarzanTsuta_c	tail	after 0x8073fb40, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073fcc0	daTarzanTsuta_c	tail	after 0x8073fb90, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073fce0	daTarzanTsuta_c	tail	after 0x8073fcc0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073fdd0	daTarzanTsuta_c	tail	after 0x8073fce0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x8073ff60	daTarzanTsuta_c	tail	after 0x8073fdd0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x80740160	daTarzanTsuta_c	tail	after 0x8073ff60, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x807401c0	daTarzanTsuta_c	tail	after 0x80740160, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x80740250	daTarzanTsuta_c	tail	after 0x807401c0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x80740290	daTarzanTsuta_c	tail	after 0x80740250, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x807402f0	daTarzanTsuta_c	tail	after 0x80740290, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x80740370	daTarzanTsuta_c	tail	after 0x807402f0, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
+d_basesNP	0x807405a0	daTarzanTsuta_c	tail	after 0x80740370, before the file opened at 0x80740940 (classInit of TARZAN_IVY)
 d_basesNP	0x80740e20	daTarzanIvy_c	file-inner	file from 0x80740940 (classInit of TARZAN_IVY): every owner there is daTarzanIvy_c; 0x80740f20 (daTarzanIvy_c) follows before its __sinit
 d_basesNP	0x80740ed0	daTarzanIvy_c	file-inner	file from 0x80740940 (classInit of TARZAN_IVY): every owner there is daTarzanIvy_c; 0x80740f20 (daTarzanIvy_c) follows before its __sinit
 d_basesNP	0x80741280	daTarzanIvy_c	file-inner	file from 0x80740940 (classInit of TARZAN_IVY): every owner there is daTarzanIvy_c; 0x80741910 (daTarzanIvy_c) follows before its __sinit
@@ -2891,6 +2958,13 @@ d_basesNP	0x80744c50	daUnitChikuwa_c	vt-slot-aug	a slot of daUnitChikuwa_c's own
 d_basesNP	0x80744cc0	daUnitChikuwa_c	tail	after 0x80744c50, before the file opened at 0x80744ff0 (classInit of UNIT_RAIL)
 d_basesNP	0x80744cf0	daUnitChikuwa_c	tail	after 0x80744cc0, before the file opened at 0x80744ff0 (classInit of UNIT_RAIL)
 d_basesNP	0x80744dc0	daUnitChikuwa_c	tail	after 0x80744cf0, before the file opened at 0x80744ff0 (classInit of UNIT_RAIL)
+d_basesNP	0x80745270	daUnitRail_c	head-gap	singleton-evidence piece; before the first pre-__sinit daUnitRail_c anchor at 0x80745610; piece 0x80744ff0..0x80745a80
+d_basesNP	0x807452a0	daUnitRail_c	head-gap	singleton-evidence piece; before the first pre-__sinit daUnitRail_c anchor at 0x80745610; piece 0x80744ff0..0x80745a80
+d_basesNP	0x80745380	daUnitRail_c	head-gap	singleton-evidence piece; before the first pre-__sinit daUnitRail_c anchor at 0x80745610; piece 0x80744ff0..0x80745a80
+d_basesNP	0x80745410	daUnitRail_c	head-gap	singleton-evidence piece; before the first pre-__sinit daUnitRail_c anchor at 0x80745610; piece 0x80744ff0..0x80745a80
+d_basesNP	0x80745490	daUnitRail_c	head-gap	singleton-evidence piece; before the first pre-__sinit daUnitRail_c anchor at 0x80745610; piece 0x80744ff0..0x80745a80
+d_basesNP	0x80745550	daUnitRail_c	head-gap	singleton-evidence piece; before the first pre-__sinit daUnitRail_c anchor at 0x80745610; piece 0x80744ff0..0x80745a80
+d_basesNP	0x80745610	daUnitRail_c	file-vtable	file from 0x80744ff0 (classInit of UNIT_RAIL): a slot of the vtable its classInit stores; every owner there is daUnitRail_c
 d_basesNP	0x80745a80	daUnteiRope_c	classInit	daUnteiRope_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x80745b30	daUnteiRope_c	between	0x80745a80 and 0x80745dc0
 d_basesNP	0x80745c40	daUnteiRope_c	between	0x80745b30 and 0x80745dc0
@@ -2920,6 +2994,14 @@ d_basesNP	0x80747e20	daWakiFire_c	sinit-vtable	after the __sinit at 0x80747d10 (
 d_basesNP	0x80747f40	daWakiFire_c	sinit-vtable	after the __sinit at 0x80747d10 (daWakiFire_c states), a slot of a vtable it stores
 d_basesNP	0x80747f70	daWakiFire_c	sinit-vtable	after the __sinit at 0x80747d10 (daWakiFire_c states), a slot of a vtable it stores
 d_basesNP	0x80747fa0	daWakiIceAshiba_c	classInit	daWakiIceAshiba_c_classInit (phase1-class-bases.tsv)
+d_basesNP	0x807481b0	daWakiIceAshibaWater_c	sole-caller	every BL caller is daWakiIceAshibaWater_c (strict sole-caller); piece evidence/named class agrees; callers ['0x807482c0']
+d_basesNP	0x807482c0	daWakiIceAshibaWater_c	file-vtable	file from 0x80748160 (classInit of WAKI_ICE_ASHIBA_WATER): a slot of the vtable its classInit stores; every owner there is daWakiIceAshibaWater_c
+d_basesNP	0x807484c0	daWakiKeronpa_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWakiKeronpa_c anchor at 0x80748840; piece 0x807483a0..0x807488a0
+d_basesNP	0x80748510	daWakiKeronpa_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWakiKeronpa_c anchor at 0x80748840; piece 0x807483a0..0x807488a0
+d_basesNP	0x807485d0	daWakiKeronpa_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWakiKeronpa_c anchor at 0x80748840; piece 0x807483a0..0x807488a0
+d_basesNP	0x807486e0	daWakiKeronpa_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWakiKeronpa_c anchor at 0x80748840; piece 0x807483a0..0x807488a0
+d_basesNP	0x80748750	daWakiKeronpa_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWakiKeronpa_c anchor at 0x80748840; piece 0x807483a0..0x807488a0
+d_basesNP	0x80748840	daWakiKeronpa_c	file-vtable	file from 0x807483a0 (classInit of WAKI_KERONPA): a slot of the vtable its classInit stores; every owner there is daWakiKeronpa_c
 d_basesNP	0x807489c0	daWakiKiller_c	file-inner	file from 0x807488a0 (classInit of AC_WAKI_KILLER): every owner there is daWakiKiller_c; 0x80748d50 (daWakiKiller_c) follows before its __sinit
 d_basesNP	0x80748a50	daWakiKiller_c	file-inner	file from 0x807488a0 (classInit of AC_WAKI_KILLER): every owner there is daWakiKiller_c; 0x80748d50 (daWakiKiller_c) follows before its __sinit
 d_basesNP	0x80748b20	daWakiKiller_c	span-pmf	span holds 2 PMF sub-starts of daWakiKiller_c (0x80748d40, 0x80748d30), all in its piece
@@ -3620,6 +3702,26 @@ d_basesNP	0x80789e60	daWmBossBase_c	tail	after 0x80789d90, before the file opene
 d_basesNP	0x8078a170	daWmBossBase_c	tail	after 0x80789e60, before the file opened at 0x8078a350 (classInit of WM_BOSS_IGGY)
 d_basesNP	0x8078a270	daWmBossBase_c	tail	after 0x8078a170, before the file opened at 0x8078a350 (classInit of WM_BOSS_IGGY)
 d_basesNP	0x8078a280	daWmBossBase_c	tail	after 0x8078a270, before the file opened at 0x8078a350 (classInit of WM_BOSS_IGGY)
+d_basesNP	0x8078a3a0	daWmBossIggy_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWmBossIggy_c anchor at 0x8078a410; piece 0x8078a350..0x8078a570
+d_basesNP	0x8078a410	daWmBossIggy_c	file-vtable	file from 0x8078a350 (classInit of WM_BOSS_IGGY): a slot of the vtable its classInit stores; every owner there is daWmBossIggy_c
+d_basesNP	0x8078a740	daWmBossKameck_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWmBossKameck_c anchor at 0x8078a8f0; piece 0x8078a570..0x8078b560
+d_basesNP	0x8078a8f0	daWmBossKameck_c	file-vtable	file from 0x8078a570 (classInit of WM_BOSS_KAMECK): a slot of the vtable its classInit stores; every owner there is daWmBossKameck_c
+d_basesNP	0x8078af50	daWmBossKameck_c	file-vtable	file from 0x8078a570 (classInit of WM_BOSS_KAMECK): a slot of the vtable its classInit stores; every owner there is daWmBossKameck_c
+d_basesNP	0x8078b120	daWmBossKameck_c	tail	after 0x8078af50, before the file opened at 0x8078b560 (classInit of WM_BOSS_LARRY)
+d_basesNP	0x8078b1d0	daWmBossKameck_c	tail	after 0x8078b120, before the file opened at 0x8078b560 (classInit of WM_BOSS_LARRY)
+d_basesNP	0x8078b460	daWmBossKameck_c	tail	after 0x8078b1d0, before the file opened at 0x8078b560 (classInit of WM_BOSS_LARRY)
+d_basesNP	0x8078b5b0	daWmBossLarry_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWmBossLarry_c anchor at 0x8078b620; piece 0x8078b560..0x8078b780
+d_basesNP	0x8078b620	daWmBossLarry_c	file-vtable	file from 0x8078b560 (classInit of WM_BOSS_LARRY): a slot of the vtable its classInit stores; every owner there is daWmBossLarry_c
+d_basesNP	0x8078b7d0	daWmBossLemmy_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWmBossLemmy_c anchor at 0x8078b840; piece 0x8078b780..0x8078b9a0
+d_basesNP	0x8078b840	daWmBossLemmy_c	file-vtable	file from 0x8078b780 (classInit of WM_BOSS_LEMMY): a slot of the vtable its classInit stores; every owner there is daWmBossLemmy_c
+d_basesNP	0x8078b9f0	daWmBossLudwig_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWmBossLudwig_c anchor at 0x8078ba60; piece 0x8078b9a0..0x8078bbc0
+d_basesNP	0x8078ba60	daWmBossLudwig_c	file-vtable	file from 0x8078b9a0 (classInit of WM_BOSS_LUDWIG): a slot of the vtable its classInit stores; every owner there is daWmBossLudwig_c
+d_basesNP	0x8078bc10	daWmBossMorton_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWmBossMorton_c anchor at 0x8078bc80; piece 0x8078bbc0..0x8078bde0
+d_basesNP	0x8078bc80	daWmBossMorton_c	file-vtable	file from 0x8078bbc0 (classInit of WM_BOSS_MORTON): a slot of the vtable its classInit stores; every owner there is daWmBossMorton_c
+d_basesNP	0x8078be30	daWmBossRoy_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWmBossRoy_c anchor at 0x8078beb0; piece 0x8078bde0..0x8078c010
+d_basesNP	0x8078beb0	daWmBossRoy_c	file-vtable	file from 0x8078bde0 (classInit of WM_BOSS_ROY): a slot of the vtable its classInit stores; every owner there is daWmBossRoy_c
+d_basesNP	0x8078c060	daWmBossWendy_c	head-gap	singleton-evidence piece; before the first pre-__sinit daWmBossWendy_c anchor at 0x8078c0d0; piece 0x8078c010..0x8078c230
+d_basesNP	0x8078c0d0	daWmBossWendy_c	file-vtable	file from 0x8078c010 (classInit of WM_BOSS_WENDY): a slot of the vtable its classInit stores; every owner there is daWmBossWendy_c
 d_basesNP	0x8078c500	daWmBros_c	between	0x8078c260 and 0x8078c790
 d_basesNP	0x8078c6d0	daWmBros_c	between	0x8078c500 and 0x8078c790
 d_basesNP	0x8078c790	daWmBros_c	vt-slot-aug	a slot of daWmBros_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
@@ -3868,6 +3970,7 @@ d_basesNP	0x807a6300	daEndingMain_c	sinit-vtable	after the __sinit at 0x807a5de0
 d_basesNP	0x807a6330	daEndingMain_c	sinit-vtable	after the __sinit at 0x807a5de0 (daEndingMain_c states), a slot of a vtable it stores
 d_basesNP	0x807a6360	daZoomPipe_c	classInit	daZoomPipe_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x807a6430	daZoomPipe_c	vt-slot-aug	a slot of daZoomPipe_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_basesNP	0x807a6640	daZoomPipeDown_c	file-vtable	file from 0x807a6570 (classInit of ZOOM_PIPE_DOWN): a slot of the vtable its classInit stores; every owner there is daZoomPipeDown_c
 d_basesNP	0x807a7170	dCsSeqMng_c	vt-slot-aug	a slot of dCsSeqMng_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
 d_basesNP	0x807a71c0	dCsSeqMng_c	file-inner	file from 0x807a7000 (classInit of WM_CS_SEQ_MNG): every owner there is dCsSeqMng_c; 0x807a7f80 (dCsSeqMng_c) follows before its __sinit
 d_basesNP	0x807a7220	dCsSeqMng_c	file-inner	file from 0x807a7000 (classInit of WM_CS_SEQ_MNG): every owner there is dCsSeqMng_c; 0x807a7f80 (dCsSeqMng_c) follows before its __sinit
@@ -4044,6 +4147,47 @@ d_basesNP	0x807be130	dWorldSelectGuide_c	tail	after 0x807be070, before the file 
 d_basesNP	0x807be160	dWorldSelectGuide_c	tail	after 0x807be130, before the file opened at 0x807be490 (classInit of WORLD_CAMERA)
 d_basesNP	0x807be230	dWorldSelectGuide_c	tail	after 0x807be160, before the file opened at 0x807be490 (classInit of WORLD_CAMERA)
 d_basesNP	0x807be3d0	dWorldSelectGuide_c	tail	after 0x807be230, before the file opened at 0x807be490 (classInit of WORLD_CAMERA)
+d_basesNP	0x807be4c0	dWCamera_c	ci-ctor	constructor called by a classInit whose piece evidence is dWCamera_c alone
+d_basesNP	0x807be6b0	dWCamera_c	file-vtable	file from 0x807be490 (classInit of WORLD_CAMERA): a slot of the vtable its classInit stores; every owner there is dWCamera_c
+d_basesNP	0x807be750	dWCamera_c	file-vtable	file from 0x807be490 (classInit of WORLD_CAMERA): a slot of the vtable its classInit stores; every owner there is dWCamera_c
+d_basesNP	0x807bea40	dWCamera_c	file-vtable	file from 0x807be490 (classInit of WORLD_CAMERA): a slot of the vtable its classInit stores; every owner there is dWCamera_c
+d_basesNP	0x807beaf0	dWCamera_c	tail	after 0x807bea40, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bec10	dWCamera_c	tail	after 0x807beaf0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bef60	dWCamera_c	tail	after 0x807bec10, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bf560	dWCamera_c	tail	after 0x807bef60, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bf5a0	dWCamera_c	tail	after 0x807bf560, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bf6b0	dWCamera_c	tail	after 0x807bf5a0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bf760	dWCamera_c	tail	after 0x807bf6b0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bf860	dWCamera_c	tail	after 0x807bf760, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bf930	dWCamera_c	tail	after 0x807bf860, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bfb20	dWCamera_c	tail	after 0x807bf930, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bfbe0	dWCamera_c	tail	after 0x807bfb20, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bfc20	dWCamera_c	tail	after 0x807bfbe0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bfd00	dWCamera_c	tail	after 0x807bfc20, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bfe20	dWCamera_c	tail	after 0x807bfd00, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807bffa0	dWCamera_c	tail	after 0x807bfe20, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0330	dWCamera_c	tail	after 0x807bffa0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0400	dWCamera_c	tail	after 0x807c0330, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0600	dWCamera_c	tail	after 0x807c0400, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c07a0	dWCamera_c	tail	after 0x807c0600, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c08b0	dWCamera_c	tail	after 0x807c07a0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c09b0	dWCamera_c	tail	after 0x807c08b0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0a80	dWCamera_c	tail	after 0x807c09b0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0b20	dWCamera_c	tail	after 0x807c0a80, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0c10	dWCamera_c	tail	after 0x807c0b20, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0d30	dWCamera_c	tail	after 0x807c0c10, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0eb0	dWCamera_c	tail	after 0x807c0d30, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c0fd0	dWCamera_c	tail	after 0x807c0eb0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c10a0	dWCamera_c	tail	after 0x807c0fd0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c1130	dWCamera_c	tail	after 0x807c10a0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c1190	dWCamera_c	tail	after 0x807c1130, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c1200	dWCamera_c	tail	after 0x807c1190, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c1220	dWCamera_c	tail	after 0x807c1200, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c1330	dWCamera_c	tail	after 0x807c1220, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c1380	dWCamera_c	tail	after 0x807c1330, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c13a0	dWCamera_c	tail	after 0x807c1380, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c1410	dWCamera_c	tail	after 0x807c13a0, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
+d_basesNP	0x807c1470	dWCamera_c	tail	after 0x807c1410, before the file opened at 0x807c19a0 (classInit of COURSE_SELECT_MANAGER)
 d_basesNP	0x807c1ae0	dCourseSelectManager_c	file-vtable	file from 0x807c19a0 (classInit of COURSE_SELECT_MANAGER): a slot of the vtable its classInit stores; every owner there is dCourseSelectManager_c
 d_basesNP	0x807c1b20	dCourseSelectManager_c	file-vtable	file from 0x807c19a0 (classInit of COURSE_SELECT_MANAGER): a slot of the vtable its classInit stores; every owner there is dCourseSelectManager_c
 d_basesNP	0x807c1b80	dCourseSelectManager_c	file-vtable	file from 0x807c19a0 (classInit of COURSE_SELECT_MANAGER): a slot of the vtable its classInit stores; every owner there is dCourseSelectManager_c
@@ -4064,6 +4208,8 @@ d_basesNP	0x807c3d10	dCourseSelectManager_c	sinit-vtable	before the __sinit at 0
 d_basesNP	0x807c3d40	dCourseSelectManager_c	sinit-vtable	before the __sinit at 0x807c3d70 (dCourseSelectManager_c states), a slot of a vtable it stores whose slots also trail that __sinit
 d_basesNP	0x807c3d70	dCourseSelectManager_c	sinit-states	the __sinit that builds dCourseSelectManager_c::StateID_*
 d_basesNP	0x807c57f0	dCourseSelectManager_c	sinit-vtable	after the __sinit at 0x807c3d70 (dCourseSelectManager_c states), a slot of a vtable it stores
+d_basesNP	0x807c5b00	daDTest_c	ext-head	ext-named singleton-evidence piece; head before any daDTest_c anchor; next piece __sinit does not reference it; piece 0x807c58e0..0x807c5da0
+d_basesNP	0x807c5b10	daDTest_c	ext-head	ext-named singleton-evidence piece; head before any daDTest_c anchor; next piece __sinit does not reference it; piece 0x807c58e0..0x807c5da0
 d_basesNP	0x807c5e00	daWmTest2_c	classInit	daWmTest2_c_classInit (phase1-class-bases.tsv)
 d_basesNP	0x807c5e60	daWmTest2_c	vtable	slot of daWmTest2_c
 d_basesNP	0x807c5ea0	daWmTest2_c	sole-caller	every BL caller is daWmTest2_c (strict sole-caller); piece evidence/named class agrees; callers ['0x807c5e60']
@@ -4307,6 +4453,12 @@ d_enemiesNP	0x80a17120	daEnBigBlock_c	sinit-vtable	after the __sinit at 0x80a169
 d_enemiesNP	0x80a17150	daEnBigPileLeft_c	classInit	daEnBigPileLeft_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80a17230	daEnBigPileLeft_c	vt-slot-aug	a slot of daEnBigPileLeft_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
 d_enemiesNP	0x80a17550	daEnBigPileLeft_c	vt-slot-aug	a slot of daEnBigPileLeft_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_enemiesNP	0x80a176d0	daEnBigPileRight_c	file-vtable	file from 0x80a175f0 (classInit of EN_BIGPILE_RIGHT): a slot of the vtable its classInit stores; every owner there is daEnBigPileRight_c
+d_enemiesNP	0x80a17950	daEnBigPileRight_c	file-vtable	file from 0x80a175f0 (classInit of EN_BIGPILE_RIGHT): a slot of the vtable its classInit stores; every owner there is daEnBigPileRight_c
+d_enemiesNP	0x80a17ad0	daEnBigPileUnder_c	file-vtable	file from 0x80a179f0 (classInit of EN_BIGPILE_UNDER): a slot of the vtable its classInit stores; every owner there is daEnBigPileUnder_c
+d_enemiesNP	0x80a17ca0	daEnBigPileUnder_c	file-vtable	file from 0x80a179f0 (classInit of EN_BIGPILE_UNDER): a slot of the vtable its classInit stores; every owner there is daEnBigPileUnder_c
+d_enemiesNP	0x80a17e20	daEnBigPileUpper_c	file-vtable	file from 0x80a17d40 (classInit of EN_BIGPILE_UPPER): a slot of the vtable its classInit stores; every owner there is daEnBigPileUpper_c
+d_enemiesNP	0x80a17ff0	daEnBigPileUpper_c	file-vtable	file from 0x80a17d40 (classInit of EN_BIGPILE_UPPER): a slot of the vtable its classInit stores; every owner there is daEnBigPileUpper_c
 d_enemiesNP	0x80a18170	daEnMortonBigPile_c	file-inner	file from 0x80a18090 (classInit of EN_MORTON_BIGPILE): every owner there is daEnMortonBigPile_c; 0x80a18e30 (daEnMortonBigPile_c) follows before its __sinit
 d_enemiesNP	0x80a18180	daEnMortonBigPile_c	file-inner	file from 0x80a18090 (classInit of EN_MORTON_BIGPILE): every owner there is daEnMortonBigPile_c; 0x80a18e30 (daEnMortonBigPile_c) follows before its __sinit
 d_enemiesNP	0x80a18190	daEnMortonBigPile_c	file-inner	file from 0x80a18090 (classInit of EN_MORTON_BIGPILE): every owner there is daEnMortonBigPile_c; 0x80a18e30 (daEnMortonBigPile_c) follows before its __sinit
@@ -4512,6 +4664,8 @@ d_enemiesNP	0x80a2d1b0	daEnBounceBall_c	sinit-vtable	after the __sinit at 0x80a2
 d_enemiesNP	0x80a2d270	daEnBounceBall_c	sinit-vtable	after the __sinit at 0x80a2cc40 (daEnBounceBall_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a2d2a0	daEnBounceBall_c	sinit-vtable	after the __sinit at 0x80a2cc40 (daEnBounceBall_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a2d2d0	daEnBoyon_c	classInit	daEnBoyon_c_classInit (phase1-class-bases.tsv)
+d_enemiesNP	0x80a2d460	daEnBrickBlock_c	sole-caller	every BL caller is daEnBrickBlock_c (strict sole-caller); piece evidence/named class agrees; callers ['0x80a2d660']
+d_enemiesNP	0x80a2d660	daEnBrickBlock_c	file-vtable	file from 0x80a2d3f0 (classInit of EN_BKBLOCK): a slot of the vtable its classInit stores; every owner there is daEnBrickBlock_c
 d_enemiesNP	0x80a2d940	daEnBubble_c	file-inner	file from 0x80a2d7b0 (classInit of EN_BUBBLE): every owner there is daEnBubble_c; 0x80a2ef70 (daEnBubble_c) follows before its __sinit
 d_enemiesNP	0x80a2d9b0	daEnBubble_c	file-inner	file from 0x80a2d7b0 (classInit of EN_BUBBLE): every owner there is daEnBubble_c; 0x80a2ef70 (daEnBubble_c) follows before its __sinit
 d_enemiesNP	0x80a2dc00	daEnBubble_c	file-vtable	file from 0x80a2d7b0 (classInit of EN_BUBBLE): a slot of the vtable its classInit stores; every owner there is daEnBubble_c
@@ -4536,6 +4690,10 @@ d_enemiesNP	0x80a2f830	daEnBubble_c	between	0x80a2f740 and 0x80a2f910
 d_enemiesNP	0x80a2f910	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a2f9d0	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a2fa00	daEnBubble_c	sinit-vtable	after the __sinit at 0x80a2f3c0 (daEnBubble_c states), a slot of a vtable it stores
+d_enemiesNP	0x80a2fa30	daEnBubbleCtrl_c	ext-profile	external mkwcat/nsmbw-project header source\wiimj2d\d_bases\d_enemies\d_a_en_bubble_control.h:5
+d_enemiesNP	0x80a2fd40	daEnBubbleCtrl_c	file-vtable	file from 0x80a2fa30 (classInit of EN_BUBBLE_CONTROL): a slot of the vtable its classInit stores; every owner there is daEnBubbleCtrl_c
+d_enemiesNP	0x80a30cb0	daEnBubbleCtrl_c	file-vtable	file from 0x80a2fa30 (classInit of EN_BUBBLE_CONTROL): a slot of the vtable its classInit stores; every owner there is daEnBubbleCtrl_c
+d_enemiesNP	0x80a30ce0	daEnBubbleCtrl_c	file-vtable	file from 0x80a2fa30 (classInit of EN_BUBBLE_CONTROL): a slot of the vtable its classInit stores; every owner there is daEnBubbleCtrl_c
 d_enemiesNP	0x80a31190	daEnCannonBullet_c	head-gap	singleton-evidence piece; before the first pre-__sinit daEnCannonBullet_c anchor at 0x80a313c0; piece 0x80a30ea0..0x80a31980
 d_enemiesNP	0x80a313c0	daEnCannonBullet_c	span-pmf	span holds 3 PMF sub-starts of daEnCannonBullet_c (0x80a314e0, 0x80a31470, 0x80a314f0), all in its piece
 d_enemiesNP	0x80a31800	daEnCannonBullet_c	sinit-vtable	after the __sinit at 0x80a316f0 (daEnCannonBullet_c states), a slot of a vtable it stores
@@ -4627,6 +4785,10 @@ d_enemiesNP	0x80a3a0a0	daEnCloud_c	between	0x80a3a000 and 0x80a3ca30
 d_enemiesNP	0x80a3a4a0	daEnCloud_c	between	0x80a3a0a0 and 0x80a3ca30
 d_enemiesNP	0x80a3ca30	daEnCloud_c	vt-slot-aug	a slot of daEnCloud_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
 d_enemiesNP	0x80a3ca80	daEnCloud_c	vt-slot-aug	a slot of daEnCloud_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_enemiesNP	0x80a3cdd0	daEnCloudLight_c	head-gap	singleton-evidence piece; before the first pre-__sinit daEnCloudLight_c anchor at 0x80a3db90; piece 0x80a3cbc0..0x80a3dd20
+d_enemiesNP	0x80a3ce70	daEnCloudLight_c	head-gap	singleton-evidence piece; before the first pre-__sinit daEnCloudLight_c anchor at 0x80a3db90; piece 0x80a3cbc0..0x80a3dd20
+d_enemiesNP	0x80a3db90	daEnCloudLight_c	file-vtable	file from 0x80a3cbc0 (classInit of EN_CLOUDLT): a slot of the vtable its classInit stores; every owner there is daEnCloudLight_c
+d_enemiesNP	0x80a3dbe0	daEnCloudLight_c	file-vtable	file from 0x80a3cbc0 (classInit of EN_CLOUDLT): a slot of the vtable its classInit stores; every owner there is daEnCloudLight_c
 d_enemiesNP	0x80a3de90	daEnCoin_c	file-inner	file from 0x80a3dd20 (classInit of EN_COIN): every owner there is daEnCoin_c; 0x80a3fb80 (daEnCoin_c) follows before its __sinit
 d_enemiesNP	0x80a3dea0	daEnCoin_c	file-vtable	file from 0x80a3dd20 (classInit of EN_COIN): a slot of the vtable its classInit stores; every owner there is daEnCoin_c
 d_enemiesNP	0x80a3f280	daEnCoin_c	file-vtable	file from 0x80a3dd20 (classInit of EN_COIN): a slot of the vtable its classInit stores; every owner there is daEnCoin_c
@@ -4834,6 +4996,8 @@ d_enemiesNP	0x80a55780	daEnEatJugem_c	sinit-vtable	after the __sinit at 0x80a553
 d_enemiesNP	0x80a55840	daEnEatJugem_c	sinit-vtable	after the __sinit at 0x80a553c0 (daEnEatJugem_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a55870	daEnEatJugem_c	sinit-vtable	after the __sinit at 0x80a553c0 (daEnEatJugem_c states), a slot of a vtable it stores
 d_enemiesNP	0x80a558a0	daEnEnv_c	classInit	daEnEnv_c_classInit (phase1-class-bases.tsv)
+d_enemiesNP	0x80a55cb0	daEnFireBros_c	head-gap	singleton-evidence piece; before the first pre-__sinit daEnFireBros_c anchor at 0x80a55de0; piece 0x80a55a10..0x80a55f00
+d_enemiesNP	0x80a55de0	daEnFireBros_c	file-vtable	file from 0x80a55a10 (classInit of EN_FIREBROS): a slot of the vtable its classInit stores; every owner there is daEnFireBros_c
 d_enemiesNP	0x80a56470	daEnFireBar_c	file-inner	file from 0x80a55f00 (classInit of EN_FIREBAR): every owner there is daEnFireBar_c; 0x80a56920 (daEnFireBar_c) follows before its __sinit
 d_enemiesNP	0x80a564a0	daEnFireBar_c	file-inner	file from 0x80a55f00 (classInit of EN_FIREBAR): every owner there is daEnFireBar_c; 0x80a56920 (daEnFireBar_c) follows before its __sinit
 d_enemiesNP	0x80a56560	daEnFireBar_c	file-inner	file from 0x80a55f00 (classInit of EN_FIREBAR): every owner there is daEnFireBar_c; 0x80a56920 (daEnFireBar_c) follows before its __sinit
@@ -5703,6 +5867,7 @@ d_enemiesNP	0x80ab7e50	daEnLargeKuribo_c	vt-slot-aug	a slot of daEnLargeKuribo_c
 d_enemiesNP	0x80ab7f40	daEnLargeKuribo_c	vt-slot-aug	a slot of daEnLargeKuribo_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
 d_enemiesNP	0x80ab8240	daEnLargeKuribo_c	vt-slot-aug	a slot of daEnLargeKuribo_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
 d_enemiesNP	0x80ab8290	daEnLargeKuribo_c	vt-slot-aug	a slot of daEnLargeKuribo_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_enemiesNP	0x80ab85d0	daEnLiftBuranko_c	ext-head	ext-named singleton-evidence piece; head before any daEnLiftBuranko_c anchor; next piece __sinit does not reference it; piece 0x80ab83c0..0x80ab8940
 d_enemiesNP	0x80ab8a60	daEnLiftHammerBros_c	file-inner	file from 0x80ab8940 (classInit of EN_LIFT_HAMMERBROS): every owner there is daEnLiftHammerBros_c; 0x80ab9030 (daEnLiftHammerBros_c) follows before its __sinit
 d_enemiesNP	0x80ab8d50	daEnLiftHammerBros_c	file-inner	file from 0x80ab8940 (classInit of EN_LIFT_HAMMERBROS): every owner there is daEnLiftHammerBros_c; 0x80ab9030 (daEnLiftHammerBros_c) follows before its __sinit
 d_enemiesNP	0x80ab8e30	daEnLiftHammerBros_c	file-inner	file from 0x80ab8940 (classInit of EN_LIFT_HAMMERBROS): every owner there is daEnLiftHammerBros_c; 0x80ab9030 (daEnLiftHammerBros_c) follows before its __sinit
@@ -6156,6 +6321,12 @@ d_enemiesNP	0x80aecce0	daEnRailPolyChild_c	sinit-vtable	before the __sinit at 0x
 d_enemiesNP	0x80aecd10	daEnRailPolyChild_c	sinit-vtable	before the __sinit at 0x80aecd40 (daEnRailPolyChild_c states), a slot of a vtable it stores whose slots also trail that __sinit
 d_enemiesNP	0x80aecd40	daEnRailPolyChild_c	sinit-states	the __sinit that builds daEnRailPolyChild_c::StateID_*
 d_enemiesNP	0x80aecf00	daEnRailPolyChild_c	sinit-vtable	after the __sinit at 0x80aecd40 (daEnRailPolyChild_c states), a slot of a vtable it stores
+d_enemiesNP	0x80aed170	daEnRailPolyIce_c	file-vtable	file from 0x80aecff0 (classInit of EN_RAIL_POLY_ICE): a slot of the vtable its classInit stores; every owner there is daEnRailPolyIce_c
+d_enemiesNP	0x80aed1b0	daEnRailPolyIce_c	file-vtable	file from 0x80aecff0 (classInit of EN_RAIL_POLY_ICE): a slot of the vtable its classInit stores; every owner there is daEnRailPolyIce_c
+d_enemiesNP	0x80aed210	daEnRailPolyIce_c	file-vtable	file from 0x80aecff0 (classInit of EN_RAIL_POLY_ICE): a slot of the vtable its classInit stores; every owner there is daEnRailPolyIce_c
+d_enemiesNP	0x80aeda60	daEnRailPolyIce_c	between	0x80aed210 and 0x80aedac0
+d_enemiesNP	0x80aeda90	daEnRailPolyIce_c	between	0x80aeda60 and 0x80aedac0
+d_enemiesNP	0x80aedac0	daEnRailPolyIce_c	file-vtable	file from 0x80aecff0 (classInit of EN_RAIL_POLY_ICE): a slot of the vtable its classInit stores; every owner there is daEnRailPolyIce_c
 d_enemiesNP	0x80aedb90	daEnRailPolyParent_c	classInit	daEnRailPolyParent_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80aedc90	daEnRailPolyParent_c	span-pmf	span holds 2 PMF sub-starts of daEnRailPolyParent_c (0x80aedce0, 0x80aedd30), all in its piece
 d_enemiesNP	0x80aee6d0	daEnRailPolyParent_c	sinit-vtable	after the __sinit at 0x80aee390 (daEnRailPolyParent_c states), a slot of a vtable it stores
@@ -6207,6 +6378,9 @@ d_enemiesNP	0x80af4bf0	daEnRemoconCannon_c	sinit-vtable	after the __sinit at 0x8
 d_enemiesNP	0x80af4d10	daEnRemoconCannon_c	sinit-vtable	after the __sinit at 0x80af4740 (daEnRemoconCannon_c states), a slot of a vtable it stores
 d_enemiesNP	0x80af4d40	daEnRemoconCannon_c	sinit-vtable	after the __sinit at 0x80af4740 (daEnRemoconCannon_c states), a slot of a vtable it stores
 d_enemiesNP	0x80af4d70	daEnRemoconTorimochi_c	classInit	daEnRemoconTorimochi_c_classInit (phase1-class-bases.tsv)
+d_enemiesNP	0x80af4f90	daEnReverse_c	file-vtable	file from 0x80af4e90 (classInit of EN_REVERSE): a slot of the vtable its classInit stores; every owner there is daEnReverse_c
+d_enemiesNP	0x80af5040	daEnReverse_c	between	0x80af4f90 and 0x80af5280
+d_enemiesNP	0x80af5280	daEnReverse_c	file-vtable	file from 0x80af4e90 (classInit of EN_REVERSE): a slot of the vtable its classInit stores; every owner there is daEnReverse_c
 d_enemiesNP	0x80af5d70	daEnRotBlock_c	between	0x80af5c60 and 0x80af5fd0
 d_enemiesNP	0x80af5d80	daEnRotBlock_c	between	0x80af5d70 and 0x80af5fd0
 d_enemiesNP	0x80af5d90	daEnRotBlock_c	between	0x80af5d80 and 0x80af5fd0
@@ -6553,6 +6727,9 @@ d_enemiesNP	0x80b156e0	daEnTorideDoor_c	vt-slot-aug	a slot of daEnTorideDoor_c's
 d_enemiesNP	0x80b15730	daEnTorideDoor_c	vt-slot-aug	a slot of daEnTorideDoor_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
 d_enemiesNP	0x80b15780	daEnTorideDoor_c	vt-slot-aug	a slot of daEnTorideDoor_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
 d_enemiesNP	0x80b157d0	daEnTorideDoor_c	vt-slot-aug	a slot of daEnTorideDoor_c's own vtable (class-bases + classInit-extracted holders); piece evidence agrees
+d_enemiesNP	0x80b159a0	daEnTrplnWall_c	head-gap	singleton-evidence piece; before the first pre-__sinit daEnTrplnWall_c anchor at 0x80b15c60; piece 0x80b15860..0x80b15de0
+d_enemiesNP	0x80b15a50	daEnTrplnWall_c	head-gap	singleton-evidence piece; before the first pre-__sinit daEnTrplnWall_c anchor at 0x80b15c60; piece 0x80b15860..0x80b15de0
+d_enemiesNP	0x80b15c60	daEnTrplnWall_c	file-vtable	file from 0x80b15860 (classInit of EN_TRPLN_WALL): a slot of the vtable its classInit stores; every owner there is daEnTrplnWall_c
 d_enemiesNP	0x80b15de0	daEnUnizoo_c	classInit	daEnUnizoo_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80b15ef0	daEnUnira_c	classInit	daEnUnira_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80b16060	daEnUnizoo_c	vtable	slot of daEnUnira_c, daEnUnizoo_c
@@ -6773,6 +6950,7 @@ d_enemiesNP	0x80b29da0	daEnWoodBox_c	sinit-vtable	after the __sinit at 0x80b29ae
 d_enemiesNP	0x80b29dd0	daEnYajirushi_c	classInit	daEnYajirushi_c_classInit (phase1-class-bases.tsv)
 d_enemiesNP	0x80b29ee0	daEnYajirushi_c	tail	after 0x80b29dd0, before the file opened at 0x80b2a1d0 (classInit of EN_ZOOM)
 d_enemiesNP	0x80b2a070	daEnYajirushi_c	tail	after 0x80b29ee0, before the file opened at 0x80b2a1d0 (classInit of EN_ZOOM)
+d_enemiesNP	0x80b2a360	daEnZoom_c	file-vtable	file from 0x80b2a1d0 (classInit of EN_ZOOM): a slot of the vtable its classInit stores; every owner there is daEnZoom_c
 d_en_bossNP	0x80c00240	daEnBossCastleIggy_c	classInit	daEnBossCastleIggy_c_classInit (phase1-class-bases.tsv)
 d_en_bossNP	0x80c00380	daEnBossCastleIggy_c	file-vtable	file from 0x80c00240 (classInit of EN_BOSS_CASTLE_IGGY): a slot of the vtable its classInit stores; every owner there is daEnBossCastleIggy_c
 d_en_bossNP	0x80c003c0	daEnBossCastleIggy_c	file-inner	file from 0x80c00240 (classInit of EN_BOSS_CASTLE_IGGY): every owner there is daEnBossCastleIggy_c; 0x80c00b30 (daEnBossCastleIggy_c) follows before its __sinit
@@ -7375,3 +7553,21 @@ d_en_bossNP	0x80c4fde0	dPreGame_c	between	0x80c4fc70 and 0x80c4ff10
 d_en_bossNP	0x80c4fdf0	dPreGame_c	between	0x80c4fde0 and 0x80c4ff10
 d_en_bossNP	0x80c50460	dPreGame_c	between	0x80c4ff10 and 0x80c504e0
 d_en_bossNP	0x80c504e0	dPreGame_c	data-pure	data refs shared only with dPreGame_c functions; piece evidence agrees; callers none known
+d_en_bossNP	0x80c55a90	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c55db0	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c55f30	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c560b0	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c561e0	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56240	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56270	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c562a0	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56390	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c566f0	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56720	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56870	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56910	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56950	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56b20	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56b90	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56e00	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)
+d_en_bossNP	0x80c56ec0	dWmPyCamBase_c	ext-tu5	TU5 segment of the external mkwcat TU range (range start == ctor 0x80c55db0 storing vt 0x80c6c820; daWmPlayer mPyCamera at +0x29c)

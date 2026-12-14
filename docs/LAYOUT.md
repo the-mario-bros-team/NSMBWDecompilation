@@ -112,32 +112,30 @@ node tools/reorganize.mjs --from src/game/bases.rs,src/game/enemies.rs,src/game/
 The second command then moves 840 functions out of the game files into 99
 class files. Both accept `--dry`.
 
-Still to do: 273 REL functions have no owner (`bases.rs`, `enemies.rs`,
-`bosses.rs`, `profile.rs`). Every signal family has been scored against
-the symbols; the remainder bear no class signal at ~100% precision:
-- 194 functions of profiles whose class nothing names (`WORLD_CAMERA` 41,
-  `TARZAN_TSUTA` 20, `OBJ_SPIN_PARENT` 11, `CAMERA`, `MD_CAMERA`,
-  `WM_BOSS_*`, `TAG_*`, `EN_BIGPILE_*` among 49 profiles): their pieces
-  carry no named evidence (whole-body __sinit scans recover no names,
-  lane L), signature matches are sibling collisions - aliases share the
-  exact vtable object, these do not (lanes D/I/S/X) - or the class is in
-  no owner vocabulary at all (lane S), and every residual feature family
-  fires 0 on them or is rejected (lane AE). The MD_CAMERA pair
-  `0x807a80c0`/`0x807a80d0` sits physically in the `dCsSeqMng_c` piece;
-  bodies in `src/game/bases.rs` (160), `src/game/enemies.rs` (32) and
-  `src/world_map/cs_seq_mng.rs` (2);
-- 50 Wendy functions in the TU3-TU5 segments of the `daEnBossWendy_c`
-  piece (`0x80c508a0`..`0x80c56ec0`: TU3 13, TU4 20, TU5 17): the segments
-  form internal vtable groups (world-map demo/camera classes) whose
-  vtables no named profile holds, TU4/TU5 have no strings and TU3's only
-  string has no known voter, and alloc/caller construction keys either
-  never fire or are impure (lanes J/N/S); bodies in `src/game/bosses.rs`;
+Still to do: 77 REL functions have no owner (`bases.rs`, `enemies.rs`,
+`bosses.rs`, `profile.rs`). Every in-binary signal family and every
+external source found (mkwcat/nsmbw-project, same-version NSMBW-Decomp,
+RootCubed maps, disc files, raw .rel data) has been checked; the
+remainder bear no name or class signal at ~100% precision:
 - 24 head-of-module glue functions (6 profile, 5 bases, 7 enemies,
   6 boss): word-identical CRT/state-registry templates at the head of
   each REL, before the first classInit and __sinit, shared by every
   module so no class signal can name them - deliberately ownerless, as
   are their main-module equivalents (lanes G/Z); bodies in `profile.rs`,
   `bases.rs`, `enemies.rs` and `bosses.rs` by module;
+- 32 Wendy TU3/TU4 functions in the `daEnBossWendy_c` piece
+  (`0x80c508a0`..`0x80c55d00`: TU3 13, TU4 19): internal vtable groups
+  (world-map demo/camera classes) whose subclass names are declared in
+  no source searched - TU5's base `dWmPyCamBase_c` is placed, TU3/TU4
+  TU files are absent/commented-out upstream (lanes J/N/S/AR/AX/AW);
+  bodies in `src/game/bosses.rs`;
+- 16 CAMERA/MD_CAMERA-piece functions (`CAMERA` 6 + its global pair in
+  the ZOOM_PIPE_DOWN piece 2, `MD_CAMERA` 6 + its global pair in the
+  `dCsSeqMng_c` piece 2): the only unnamed profiles left; their TU
+  files (`d_camera.cpp`, `d_md_camera.cpp`) are absent or
+  commented-out in both external reconstructions and no class token
+  exists at their addresses anywhere (lanes AR/AX/AY); bodies in
+  `src/game/bases.rs` (14) and `src/world_map/cs_seq_mng.rs` (2);
 - 5 functions in mixed-evidence bases pieces: the Lift pair
   `0x806cd6e0`/`0x806cd720`, where both classInits store the same shared
   vtable head so membership cannot separate `daLiftObjbgHMove_c` from

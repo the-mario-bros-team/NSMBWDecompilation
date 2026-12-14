@@ -1,7 +1,7 @@
 id	profile	module	profileAddress	classInit	class	how
 0	BOOT	main	0x804293f0	0x8015b930	dScBoot_c	symbols (classInit)
-1	AUTO_SELECT	d_basesNP	0x8081ebc0	0x807b14e0		
-2	SELECT	d_basesNP	0x8081fdc8	0x807b64e0		
+1	AUTO_SELECT	d_basesNP	0x8081ebc0	0x807b14e0	dScAutoSelect_c	external profile table (ci-verified)
+2	SELECT	d_basesNP	0x8081fdc8	0x807b64e0	dScSelect_c	external profile table (ci-verified)
 3	WORLD_MAP	d_basesNP	0x80820690	0x807b90c0	dScWMap_c	symbols (classInit or constructor)
 4	WORLD_9_DEMO	d_basesNP	0x8081e658	0x807af4f0	dScWorld9DeMo_c	symbols (classInit or constructor)
 5	STAGE	d_basesNP	0x8081fe58	0x807b6590	dScStage_c	symbols (classInit or constructor)
@@ -41,18 +41,18 @@ id	profile	module	profileAddress	classInit	class	how
 39	AC_BLOCK_WIND_TAG	d_basesNP	0x807e5e80	0x80655f20	daBlockWindTag_c	symbols (classInit or constructor)
 40	AC_GROUPID	d_basesNP	0x807ef658	0x8068f0d0	daGroupID_c	symbols (classInit or constructor)
 41	KAWANAGARE	d_basesNP	0x807f4c78	0x806b0270	daKawangare_c	symbols (classInit or constructor)
-42	RIVER_PAIPO	d_basesNP	0x8080bfc8	0x8072b230		
-43	RIVER_ITEM	d_basesNP	0x8080bcf8	0x8072afb0		
-44	RIVER_COIN	d_basesNP	0x8080bc08	0x8072af00		
-45	RIVER_STARCOIN	d_basesNP	0x8080c298	0x8072b440		
-46	RIVER_LIFT	d_basesNP	0x8080bde8	0x8072b060		
+42	RIVER_PAIPO	d_basesNP	0x8080bfc8	0x8072b230	daRiverPaipo_c	external profile table (ci-verified)
+43	RIVER_ITEM	d_basesNP	0x8080bcf8	0x8072afb0	daRiverItem_c	external profile table (ci-verified)
+44	RIVER_COIN	d_basesNP	0x8080bc08	0x8072af00	daRiverCoin_c	external profile table (ci-verified)
+45	RIVER_STARCOIN	d_basesNP	0x8080c298	0x8072b440	daRiverStarCoin_c	external profile table (ci-verified)
+46	RIVER_LIFT	d_basesNP	0x8080bde8	0x8072b060	daRiverLift_c	external profile table (ci-verified)
 47	RIVER_BARREL	d_basesNP	0x8080bb18	0x8072ae50	daRiverBarrel_c	symbols (classInit or constructor)
-48	RIVER_PUKU	d_basesNP	0x8080c1a8	0x8072b390		
-49	RIVER_PAKKUN	d_basesNP	0x8080c0b8	0x8072b2e0		
-50	RIVER_MGR	d_basesNP	0x8080bed8	0x8072b110		
+48	RIVER_PUKU	d_basesNP	0x8080c1a8	0x8072b390	daRiverPuku_c	external profile table (ci-verified)
+49	RIVER_PAKKUN	d_basesNP	0x8080c0b8	0x8072b2e0	daRiverPakkun_c	external profile table (ci-verified)
+50	RIVER_MGR	d_basesNP	0x8080bed8	0x8072b110	daRiverMgr_c	external profile table (ci-verified)
 51	EN_KURIBO	d_enemiesNP	0x80b55130	0x80ab3280	daEnKuribo_c	symbols (classInit or constructor)
 52	EN_PATA_KURIBO	d_enemiesNP	0x80b5f678	0x80adeaf0	daEnPataKuribo_c	symbols (classInit or constructor)
-53	EN_MAME_KURIBO	d_enemiesNP	0x80b57d28	0x80abd120		
+53	EN_MAME_KURIBO	d_enemiesNP	0x80b57d28	0x80abd120	daEnMameKuribo_c	external profile table (ci-verified)
 54	EN_NOKONOKO	d_enemiesNP	0x80b5b010	0x80acf800	daEnNoko_c	symbols (classInit or constructor)
 55	EN_PATAPATA	d_enemiesNP	0x80b5fe58	0x80ae15b0	daEnPata_c	symbols (classInit or constructor)
 56	EN_MET	d_enemiesNP	0x80b59260	0x80ac47d0	daEnMet_c	symbols (classInit or constructor)
@@ -70,7 +70,7 @@ id	profile	module	profileAddress	classInit	class	how
 68	AC_CHNGESWICH	d_basesNP	0x807ec808	0x8067d630	daFlagObj_c	same code as the classInit at 0x8067d6d0, whose file is daFlagObj_c
 69	AC_IFSWICH	d_basesNP	0x807ec814	0x8067d680	daFlagObj_c	same code as the classInit at 0x8067d6d0, whose file is daFlagObj_c
 70	AC_RNSWICH	d_basesNP	0x807ec820	0x8067d6d0	daFlagObj_c	its file's __sinit builds its states
-71	EN_BKBLOCK	d_enemiesNP	0x80b3bff0	0x80a2d3f0		
+71	EN_BKBLOCK	d_enemiesNP	0x80b3bff0	0x80a2d3f0	daEnBrickBlock_c	external profile table (ci-verified)
 72	EN_HNSWICH	d_enemiesNP	0x80b4be88	0x80a76450	daEnHnswich_c	symbols (classInit or constructor)
 73	EN_PSWICH	d_enemiesNP	0x80b4be94	0x80a765c0	daEnHnswich_c	ctor vtable (profile-vtable rule)
 74	EN_QSWICH	d_enemiesNP	0x80b4bea0	0x80a766d0	daEnHnswich_c	ctor vtable (profile-vtable rule)
@@ -109,7 +109,7 @@ id	profile	module	profileAddress	classInit	class	how
 107	BROS_FIREBALL	d_basesNP	0x807ec390	0x8067ba70	daFireBall_Bros_c	symbols (classInit or constructor)
 108	BOOMERANG	d_basesNP	0x807e6660	0x80659460	daBoomerang_c	symbols (classInit or constructor)
 109	EN_HELPOS	d_enemiesNP	0x80b4b4d8	0x80a73260	daEnHelpos_c	symbols (classInit or constructor)
-110	EN_FIREBROS	d_enemiesNP	0x80b46108	0x80a55a10		
+110	EN_FIREBROS	d_enemiesNP	0x80b46108	0x80a55a10	daEnFireBros_c	external profile table (ci-verified)
 111	EN_BOOMERANGBROS	d_enemiesNP	0x80b3b5f8	0x80a2b1d0	daEnBoomerangbros_c	symbols (classInit or constructor)
 112	EN_HAMMERBROS	d_enemiesNP	0x80b4ab80	0x80a6ee90	daEnHammerBros_c	symbols (classInit or constructor)
 113	EN_ICEBROS	d_enemiesNP	0x80b4cd50	0x80a7d330	daEnIceBros_c	symbols (classInit or constructor)
@@ -120,11 +120,11 @@ id	profile	module	profileAddress	classInit	class	how
 118	BROS_ICEBALL	d_basesNP	0x807e83d8	0x806678a0	daBrosIceball_c	ctor vtable (profile-vtable rule)
 119	EN_BOYON	d_enemiesNP	0x80b3bd60	0x80a2d2d0	daEnBoyon_c	symbols (classInit or constructor)
 120	EN_REMOCON_TORIMOCHI	d_enemiesNP	0x80b63170	0x80af4d70	daEnRemoconTorimochi_c	symbols (classInit or constructor)
-121	TAG_WIND	d_basesNP	0x8080f868	0x8073f320		
-122	TAG_THUNDER	d_basesNP	0x8080f6a8	0x8073f0f0		
-123	TAG_WATER	d_basesNP	0x8080f788	0x8073f1f0		
+121	TAG_WIND	d_basesNP	0x8080f868	0x8073f320	daTagWind_c	external profile table (ci-verified)
+122	TAG_THUNDER	d_basesNP	0x8080f6a8	0x8073f0f0	daTagThunder_c	external profile table (ci-verified)
+123	TAG_WATER	d_basesNP	0x8080f788	0x8073f1f0	daTagWater_c	external profile table (ci-verified)
 124	EN_AUTOSCR	d_enemiesNP	0x80b333d8	0x80a032d0	daEnAutoscr_c	symbols (classInit or constructor)
-125	OBJ_GRASS	d_basesNP	0x80804fe0	0x80708a60		
+125	OBJ_GRASS	d_basesNP	0x80804fe0	0x80708a60	daObjGrass_c	external profile table (ci-verified)
 126	EN_ENV	d_enemiesNP	0x80b45e68	0x80a558a0	daEnEnv_c	symbols (classInit or constructor)
 127	EN_KILLER	d_enemiesNP	0x80b53930	0x80aa62a0	daEnKiller_c	symbols (classInit or constructor)
 128	EN_SEARCH_KILLER	d_enemiesNP	0x80b5393c	0x80aa63e0	daEnKiller_c	same code as the classInit at 0x80aa6660, whose file is daEnKiller_c
@@ -152,7 +152,7 @@ id	profile	module	profileAddress	classInit	class	how
 150	EN_BARAMAKI_GESSO	d_enemiesNP	0x80b33b08	0x80a05cc0	daEnBaramakiGesso_c	symbols (classInit or constructor)
 151	EN_GOALPOLE	d_enemiesNP	0x80b49390	0x80a66a40	daEnGlpole_c	symbols (classInit or constructor)
 152	EN_GESSO_CHILD	d_enemiesNP	0x80b48c48	0x80a65700	daEnGessoChild_c	symbols (classInit or constructor)
-153	BARNAR_MGR	d_basesNP	0x807e3eb0	0x8064b820		
+153	BARNAR_MGR	d_basesNP	0x807e3eb0	0x8064b820	daBarnarMgr_c	external profile table (ci-verified)
 154	EN_SYNCRO_BARNAR	d_enemiesNP	0x80b67860	0x80b0a6a0	daEnSyncroBarnar_c	ctor vtable (profile-vtable rule)
 155	EN_BARNAR	d_enemiesNP	0x80b33e98	0x80a07280	daEnBarnar_c	symbols (classInit or constructor)
 156	EN_LARGE_BARNAR	d_enemiesNP	0x80b55a78	0x80ab6bd0	daEnLargeBarnar_c	symbols (classInit or constructor)
@@ -162,10 +162,10 @@ id	profile	module	profileAddress	classInit	class	how
 160	EN_TOGEPUKU	d_enemiesNP	0x80b60984	0x80ae5bc0	daEnPuku_c	ctor vtable (profile-vtable rule)
 161	EN_MIDDLE_PUKU	d_enemiesNP	0x80b6096c	0x80ae5a40	daEnPuku_c	ctor vtable (profile-vtable rule)
 162	EN_PUKUCOIN	d_enemiesNP	0x80b60978	0x80ae5b00	daEnPuku_c	ctor vtable (profile-vtable rule)
-163	EN_KARON	d_enemiesNP	0x80b52800	0x80a9e470	daEnBigKanon_c	ctor vtable (profile-vtable rule)
+163	EN_KARON	d_enemiesNP	0x80b52800	0x80a9e470	daEnKanon_c	external profile table (ci-verified)
 164	EN_BIGKARON	d_enemiesNP	0x80b5280c	0x80a9e5b0	daEnBigKanon_c	symbols (classInit or constructor)
 165	EN_KARON_HEAD	d_enemiesNP	0x80b52e98	0x80aa1fb0	daEnKanonHead_c	symbols (classInit or constructor)
-166	EN_REVERSE	d_enemiesNP	0x80b63400	0x80af4e90		
+166	EN_REVERSE	d_enemiesNP	0x80b63400	0x80af4e90	daEnReverse_c	external profile table (ci-verified)
 167	EN_WAKI_JUGEM	d_enemiesNP	0x80b6aaa8	0x80b19ba0	daEnWakiJugem_c	symbols (classInit or constructor)
 168	EN_WIRE_TURN	d_enemiesNP	0x80b6d6a0	0x80b27290	daEnWrturn_c	symbols (classInit or constructor)
 169	EN_BIG_WIRE_TURN	d_enemiesNP	0x80b6d6ac	0x80b27370	daEnWrturn_c	ctor vtable (profile-vtable rule)
@@ -178,9 +178,9 @@ id	profile	module	profileAddress	classInit	class	how
 176	EN_TERESA	d_enemiesNP	0x80b67f30	0x80b0b8d0	daEnTeresa_c	ctor vtable (profile-vtable rule)
 177	EN_BIG_TERESA	d_enemiesNP	0x80b67f3c	0x80b0ba60	daEnTeresa_c	ctor vtable (profile-vtable rule)
 178	EN_CROW	d_enemiesNP	0x80b42dd0	0x80a4a730	daEnCrow_c	symbols (classInit or constructor)
-179	EN_BIGPILE_UNDER	d_enemiesNP	0x80b36e48	0x80a179f0		
-180	EN_BIGPILE_UPPER	d_enemiesNP	0x80b370f8	0x80a17d40		
-181	EN_BIGPILE_RIGHT	d_enemiesNP	0x80b36b98	0x80a175f0		
+179	EN_BIGPILE_UNDER	d_enemiesNP	0x80b36e48	0x80a179f0	daEnBigPileUnder_c	external profile table (ci-verified)
+180	EN_BIGPILE_UPPER	d_enemiesNP	0x80b370f8	0x80a17d40	daEnBigPileUpper_c	external profile table (ci-verified)
+181	EN_BIGPILE_RIGHT	d_enemiesNP	0x80b36b98	0x80a175f0	daEnBigPileRight_c	external profile table (ci-verified)
 182	EN_BIGPILE_LEFT	d_enemiesNP	0x80b368e8	0x80a17150	daEnBigPileLeft_c	symbols (classInit or constructor)
 183	EN_SUPER_BIGPILE_RIGHT	d_enemiesNP	0x80b671a0	0x80b095b0	daEnSuperBigPileRight_c	symbols (classInit or constructor)
 184	EN_SUPER_BIGPILE_LEFT	d_enemiesNP	0x80b66da8	0x80b08730	daEnSuperBigPileLeft_c	symbols (classInit or constructor)
@@ -202,9 +202,9 @@ id	profile	module	profileAddress	classInit	class	how
 200	EN_IGA_KURIBO	d_enemiesNP	0x80b4d730	0x80a7f6f0	daEnIgaKuribo_c	symbols (classInit or constructor)
 201	EN_WATERSTREAM	d_enemiesNP	0x80b6cf20	0x80b24b60	daEnWaterStream_c	symbols (classInit or constructor)
 202	AWA	d_basesNP	0x807e3d90	0x8064b1c0	daAwa_c	symbols (classInit or constructor)
-203	DUMMY_DOOR_PARENT	d_basesNP	0x807eb6e8	0x80677c90		
-204	DUMMY_DOOR_CHILD	d_basesNP	0x807eb608	0x80677be0		
-205	DUMMY_DOOR	d_basesNP	0x807eb4d8	0x80677800		
+203	DUMMY_DOOR_PARENT	d_basesNP	0x807eb6e8	0x80677c90	daDummyDoorParent_c	external profile table (ci-verified)
+204	DUMMY_DOOR_CHILD	d_basesNP	0x807eb608	0x80677be0	daDummyDoorChild_c	external profile table (ci-verified)
+205	DUMMY_DOOR	d_basesNP	0x807eb4d8	0x80677800	daDummyDoor_c	external profile table (ci-verified)
 206	NOBORIBOU_OBAKE	d_basesNP	0x80804530	0x80705540	daNoboribouObake_c	symbols (classInit or constructor)
 207	UNTEI_ROPE	d_basesNP	0x80810ab8	0x80745a80	daUnteiRope_c	symbols (classInit or constructor)
 208	REMO_DOOR	d_basesNP	0x8080b348	0x80728260	daRemoDoor_c	symbols (classInit or constructor)
@@ -212,14 +212,14 @@ id	profile	module	profileAddress	classInit	class	how
 210	BRANCH	d_basesNP	0x807e82f8	0x806677e0	daBranch_c	symbols (classInit or constructor)
 211	BG_CENTER	d_basesNP	0x807e4830	0x8064e5f0	daBgCenter_c	symbols (classInit or constructor)
 212	KAMECK_MAGIC	d_basesNP	0x807f4580	0x806ae130	daKameckMagic_c	symbols (classInit or constructor)
-213	SINKDOKAN_UP	d_basesNP	0x8080de58	0x80737190		
-214	SINKDOKAN_DOWN	d_basesNP	0x8080db40	0x807353e0		
-215	SINKDOKAN_LEFT	d_basesNP	0x8080dc48	0x80735de0		
-216	SINKDOKAN_RIGHT	d_basesNP	0x8080dd50	0x807367b0		
-217	FLYDOKAN_UP	d_basesNP	0x807ee4a8	0x80687f30		
+213	SINKDOKAN_UP	d_basesNP	0x8080de58	0x80737190	daSinkDokan_Up_c	external profile table (ci-verified)
+214	SINKDOKAN_DOWN	d_basesNP	0x8080db40	0x807353e0	daSinkDokan_Down_c	external profile table (ci-verified)
+215	SINKDOKAN_LEFT	d_basesNP	0x8080dc48	0x80735de0	daSinkDokan_Left_c	external profile table (ci-verified)
+216	SINKDOKAN_RIGHT	d_basesNP	0x8080dd50	0x807367b0	daSinkDokan_Right_c	external profile table (ci-verified)
+217	FLYDOKAN_UP	d_basesNP	0x807ee4a8	0x80687f30	daFlyDokan_Up_c	external profile table (ci-verified)
 218	FLYDOKAN_DOWN	d_basesNP	0x807ee1d8	0x80687850	daFlyDokan_Down_c	symbols (classInit or constructor)
-219	FLYDOKAN_LEFT	d_basesNP	0x807ee2c8	0x80687a50		
-220	FLYDOKAN_RIGHT	d_basesNP	0x807ee3b8	0x80687d20		
+219	FLYDOKAN_LEFT	d_basesNP	0x807ee2c8	0x80687a50	daFlyDokan_Left_c	external profile table (ci-verified)
+220	FLYDOKAN_RIGHT	d_basesNP	0x807ee3b8	0x80687d20	daFlyDokan_Right_c	external profile table (ci-verified)
 221	EN_HATENA_BALLOON	main	0x803232d8	0x80110170	daEnHatenaBalloon_c	symbols (classInit)
 222	EN_ONEWAY_GATE	d_enemiesNP	0x80b5ddf8	0x80ad9010	daEnOnewayGate_c	symbols (classInit or constructor)
 223	EN_PATABLOCK	d_enemiesNP	0x80b5f1c8	0x80add260	daEnPataBlock_c	symbols (classInit or constructor)
@@ -235,11 +235,11 @@ id	profile	module	profileAddress	classInit	class	how
 233	EN_KOOPADOOR	d_enemiesNP	0x80b54888	0x80aafd10	daEnKoopaDoor_c	symbols (classInit or constructor)
 234	AC_REVERSEBLOCK	d_basesNP	0x8080ba38	0x8072a8e0	daReverseBlock_c	symbols (classInit or constructor)
 235	CHUKAN_POINT	d_basesNP	0x807eae38	0x806749c0	daChukanPoint_c	symbols (classInit or constructor)
-236	EN_MAX_UE_LEFT	d_enemiesNP	0x80b589a0	0x80ac0fc0		
-237	EN_MAX_UE_RIGHT	d_enemiesNP	0x80b589ac	0x80ac1010		
-238	EN_MAX_UE2_LEFT	d_enemiesNP	0x80b589b8	0x80ac1060		
-239	EN_MAX_UE2_RIGHT	d_enemiesNP	0x80b589c4	0x80ac10b0		
-240	EN_ZOOM	d_enemiesNP	0x80b6e1a8	0x80b2a1d0		
+236	EN_MAX_UE_LEFT	d_enemiesNP	0x80b589a0	0x80ac0fc0	daEnMaxUELeft_c	external profile table (ci-verified)
+237	EN_MAX_UE_RIGHT	d_enemiesNP	0x80b589ac	0x80ac1010	daEnMaxUERight_c	external profile table (ci-verified)
+238	EN_MAX_UE2_LEFT	d_enemiesNP	0x80b589b8	0x80ac1060	daEnMaxUE2Left_c	external profile table (ci-verified)
+239	EN_MAX_UE2_RIGHT	d_enemiesNP	0x80b589c4	0x80ac10b0	daEnMaxUE2Right_c	external profile table (ci-verified)
+240	EN_ZOOM	d_enemiesNP	0x80b6e1a8	0x80b2a1d0	daEnZoom_c	external profile table (ci-verified)
 241	EN_BOSS_LARRY	d_en_bossNP	0x80c65060	0x80c34cd0	daEnBossLarry_c	symbols (classInit or constructor)
 242	EN_BOSS_WENDY	d_en_bossNP	0x80c6a700	0x80c4a870	daEnBossWendy_c	symbols (classInit or constructor)
 243	EN_BOSS_IGGY	d_en_bossNP	0x80c5edc8	0x80c18590	daEnBossIggy_c	symbols (classInit or constructor)
@@ -308,7 +308,7 @@ id	profile	module	profileAddress	classInit	class	how
 306	EN_BOSS_KOOPA_JR_B	d_en_bossNP	0x80c64118	0x80c300b0	daEnBossKoopaJrB_c	symbols (classInit or constructor)
 307	EN_BOSS_KOOPA_JR_C	d_en_bossNP	0x80c64958	0x80c32350	daEnBossKoopaJrC_c	symbols (classInit or constructor)
 308	JR_FIRE	d_basesNP	0x807f2ee8	0x806a60e0	daJrFire_c	symbols (classInit or constructor)
-309	JR_FLOOR_FIRE	d_basesNP	0x807f3224	0x806a8590		
+309	JR_FLOOR_FIRE	d_basesNP	0x807f3224	0x806a8590	daJrFloorFire_c	external profile table (ci-verified)
 310	JR_FLOOR_FIRE_MGR	d_basesNP	0x807f3218	0x806a8560	daJrFloorFireMgr_c	symbols (classInit or constructor)
 311	JR_CLOWN_FOR_JR_C_DEMO	d_basesNP	0x807f22a4	0x806a15c0	daJrClownForJrCDemo_c	symbols (classInit or constructor)
 312	KAMECK_FOR_AIRSHIP_DEMO	d_basesNP	0x807f38b8	0x806a96d0	daKameckForAirshipDemo_c	symbols (classInit or constructor)
@@ -316,11 +316,11 @@ id	profile	module	profileAddress	classInit	class	how
 314	KOOPA_SHIP_FOR_AIRSHIP_DEMO	d_basesNP	0x807f70e8	0x806beb30	daKoopaShipForAirshipDemo_c	symbols (classInit or constructor)
 315	EN_EATCOIN	main	0x80322f40	0x8010f860	daEnEatCoin_c	symbols (classInit)
 316	AC_WAKI_KILLER	d_basesNP	0x808111c0	0x807488a0	daWakiKiller_c	ctor vtable (profile-vtable rule)
-317	WAKI_KERONPA	d_basesNP	0x808110e0	0x807483a0		
+317	WAKI_KERONPA	d_basesNP	0x808110e0	0x807483a0	daWakiKeronpa_c	external profile table (ci-verified)
 318	AC_WAKI_PUKUPUKU	d_basesNP	0x808118a0	0x8074c0b0	daWakiPukuPuku_c	symbols (classInit or constructor)
 319	BELT_NEEDLE	d_basesNP	0x807e4698	0x8064d5e0	daBeltNeedle_c	symbols (classInit or constructor)
 320	INTERMITTENT	d_basesNP	0x807f0740	0x80694640	daIntermittent_c	symbols (classInit or constructor)
-321	MIST_INTERMITTENT	d_basesNP	0x80803738	0x806ff270		
+321	MIST_INTERMITTENT	d_basesNP	0x80803738	0x806ff270	daMistIntermittent_c	external profile table (ci-verified)
 322	YOGAN_INTERMITTENT	d_basesNP	0x8081c280	0x807a1d00	daYoganIntermittent_c	ctor vtable (profile-vtable rule)
 323	EN_IBARAMUSHI	d_enemiesNP	0x80b4c630	0x80a79460	daEnIbaramushi_c	symbols (classInit or constructor)
 324	WAKI_ANKOH	d_basesNP	0x80810bd0	0x80746200	daWakiAnkoh_c	ctor vtable (profile-vtable rule)
@@ -334,8 +334,8 @@ id	profile	module	profileAddress	classInit	class	how
 332	EN_WATERPAKKUN	d_enemiesNP	0x80b6c9e8	0x80b22ba0	daEnWaterPakkun_c	symbols (classInit or constructor)
 333	FOO_BALL	d_basesNP	0x807ee598	0x80688110	daFooBall_c	ctor vtable (profile-vtable rule)
 334	MT_HANACHAN	d_basesNP	0x80803920	0x806ff7b0	daMtHanachan_c	symbols (classInit or constructor)
-335	EN_LR_STOP_UP	d_enemiesNP	0x80b636c0	0x80af5390		
-336	EN_LR_STOP_DW	d_enemiesNP	0x80b636cc	0x80af53e0		
+335	EN_LR_STOP_UP	d_enemiesNP	0x80b636c0	0x80af5390	daEnLRStopUp_c	external profile table (ci-verified)
+336	EN_LR_STOP_DW	d_enemiesNP	0x80b636cc	0x80af53e0	daEnLRStopDw_c	external profile table (ci-verified)
 337	EN_ROT_PAKKUN	d_enemiesNP	0x80b63cc8	0x80af6310	daEnRotPakkun_c	symbols (classInit or constructor)
 338	EN_POLTER	d_enemiesNP	0x80b603b0	0x80ae3540	daEnPolter_c	symbols (classInit or constructor)
 339	EN_ICICLE	d_enemiesNP	0x80b4d138	0x80a7dcf0	daEnIcicle_c	symbols (classInit or constructor)
@@ -364,7 +364,7 @@ id	profile	module	profileAddress	classInit	class	how
 362	MINI_GAME_KINOPIO	d_basesNP	0x808028cc	0x806f9c30	daMiniGameKinopio_c	ctor vtable (profile-vtable rule)
 363	AC_KANBAN_ARROW	d_basesNP	0x807f48c0	0x806af1b0	daKanbanArrow_c	symbols (classInit or constructor)
 364	AC_WATER_BUBBLE	d_basesNP	0x807e85d0	0x80668480	daBubble_c	symbols (classInit or constructor)
-365	EN_BUBBLE_CONTROL	d_enemiesNP	0x80b3c788	0x80a2fa30		
+365	EN_BUBBLE_CONTROL	d_enemiesNP	0x80b3c788	0x80a2fa30	daEnBubbleCtrl_c	external profile table (ci-verified)
 366	AC_WAKI_WOODBOX	d_basesNP	0x80811f18	0x8074e5f0	daWakiWoodBox_c	ctor vtable (profile-vtable rule)
 367	AC_AUTOSCROOL_SWICH	d_basesNP	0x807e3970	0x8064a150	daAutoScroolSwich_c	symbols (classInit or constructor)
 368	AC_ROTATION_GHOST_PARENT	d_basesNP	0x8080d330	0x807327d0	daRotarionGhostParent_c	symbols (classInit or constructor)
@@ -380,10 +380,10 @@ id	profile	module	profileAddress	classInit	class	how
 378	EN_KING_KILLER	d_enemiesNP	0x80b544a8	0x80aae3c0	daEnKingKiller_c	symbols (classInit or constructor)
 379	EN_WATER_BUBBLE_BULLET	d_enemiesNP	0x80b6c338	0x80b21660	daEnWaterBubbleBullet_c	symbols (classInit or constructor)
 380	EN_FRUIT	d_enemiesNP	0x80b47418	0x80a5bb90	daEnFruit_c	symbols (classInit or constructor)
-381	OBJ_SPARKS	d_basesNP	0x80808eb8	0x8071aeb0		
-382	OBJ_SNOW	d_basesNP	0x80808b48	0x8071a2c0		
-383	TAG_SCROLL	d_basesNP	0x8080f5c8	0x8073efa0		
-384	AC_BLOCK_GROUP	d_basesNP	0x807e5790	0x80652a20		
+381	OBJ_SPARKS	d_basesNP	0x80808eb8	0x8071aeb0	daObjSparks_c	external profile table (ci-verified)
+382	OBJ_SNOW	d_basesNP	0x80808b48	0x8071a2c0	daObjSnow_c	external profile table (ci-verified)
+383	TAG_SCROLL	d_basesNP	0x8080f5c8	0x8073efa0	daTagScroll_c	external profile table (ci-verified)
+384	AC_BLOCK_GROUP	d_basesNP	0x807e5790	0x80652a20	daBlockGroup_c	external profile table (ci-verified)
 385	AC_BLOCK_ONEUP	d_basesNP	0x807e5a70	0x806537e0	daBlockOneUp_c	symbols (classInit or constructor)
 386	AC_BLOCK_COIN	d_basesNP	0x807e56b0	0x80652760	daBlockCoin_c	symbols (classInit or constructor)
 387	AC_WAKI_SEARCH_MAGKILLER	d_basesNP	0x80811a60	0x8074d1c0	daWakiSearchMagKiller_c	symbols (classInit or constructor)
@@ -395,8 +395,8 @@ id	profile	module	profileAddress	classInit	class	how
 393	BOTTOM_BG_FOR_CASTLE_LUDWIG	d_basesNP	0x80801504	0x806f5250	daBottomBGForCastleLudwig_c	symbols (classInit or constructor)
 394	MD_ACTOR	d_basesNP	0x807ff348	0x806f2e50	daMdActor_c	symbols (classInit or constructor)
 395	MD_CAMERA	d_basesNP	0x8081d3c0	0x807a8110		
-396	EN_CLOUDLT	d_enemiesNP	0x80b3eb58	0x80a3cbc0		
-397	UNIT_RAIL	d_basesNP	0x808107b8	0x80744ff0		
+396	EN_CLOUDLT	d_enemiesNP	0x80b3eb58	0x80a3cbc0	daEnCloudLight_c	external profile table (ci-verified)
+397	UNIT_RAIL	d_basesNP	0x808107b8	0x80744ff0	daUnitRail_c	external profile table (ci-verified)
 398	UNIT_CHIKUWA	d_basesNP	0x808106f8	0x80744b10	daUnitChikuwa_c	symbols (classInit or constructor)
 399	OBJ_SEAWEED	d_basesNP	0x80808870	0x80719d00	daObjSeaweed_c	symbols (classInit or constructor)
 400	TAG_ENVSOUND	d_basesNP	0x8080f338	0x8073ed10	daTagEnvSound_c	symbols (classInit or constructor)
@@ -424,11 +424,11 @@ id	profile	module	profileAddress	classInit	class	how
 422	LIFT_ROTATION_FULL_CHIKA	d_basesNP	0x8080c5f8	0x8072c9b0	daRotBlockFullChika_c	symbols (classInit or constructor)
 423	LIFT_ROTATION_FULL_KINOKO	d_basesNP	0x8080c898	0x8072d1c0	daRotBlockFullKinoko_c	symbols (classInit or constructor)
 424	LIFT_ROTATION_FULL_COLOR	d_basesNP	0x8080c788	0x8072cdb0	daRotBlockFullColor_c	symbols (classInit or constructor)
-425	CAGE_BLOCK	d_basesNP	0x807e86c0	0x806685e0		
+425	CAGE_BLOCK	d_basesNP	0x807e86c0	0x806685e0	daCageBlock_c	external profile table (ci-verified)
 426	LIFT_ZEN_HAMMER	d_basesNP	0x807fcf50	0x806e44b0	daLiftZenHammer_c	symbols (classInit or constructor)
 427	LIFT_ZEN_SUISYA	d_basesNP	0x807fda90	0x806e7870	daLiftZenSuisya_c	symbols (classInit or constructor)
-428	LIFT_ZEN_KAITEN_KANAAMI	d_basesNP	0x807fd090	0x806e4840		
-429	MOUSE_HOLE	d_basesNP	0x80803818	0x806ff450		
+428	LIFT_ZEN_KAITEN_KANAAMI	d_basesNP	0x807fd090	0x806e4840	daLiftZenKaiheiKanaami_c	external profile table (ci-verified)
+429	MOUSE_HOLE	d_basesNP	0x80803818	0x806ff450	daMouseHole_c	external profile table (ci-verified)
 430	KATAMUKIYUKA	d_basesNP	0x807f4a70	0x806af8c0	daKatamukiyuka_c	symbols (classInit or constructor)
 431	LIFT_TORIDE_ROLL	d_basesNP	0x807fc7f8	0x806e1240	daLiftTorideRoll_c	symbols (classInit or constructor)
 432	AC_LIFT_RIDE_HMOVE	d_basesNP	0x807fae78	0x806d44b0	daLiftRideHMove_c	symbols (classInit or constructor)
@@ -438,9 +438,9 @@ id	profile	module	profileAddress	classInit	class	how
 436	EN_OBJ_POL	d_enemiesNP	0x80b5c220	0x80ad4f40	daEnOP_c	symbols (classInit or constructor)
 437	EN_OBJ_POL_TORIDE	d_enemiesNP	0x80b5d740	0x80ad7ea0	daEnObjPolToride_c	symbols (classInit or constructor)
 438	EN_OBJ_POL_NEEDLE_L	d_enemiesNP	0x80b5c6f0	0x80ad6380	daEnOPNeedleL_c	symbols (classInit or constructor)
-439	EN_OBJ_POL_NEEDLE_R	d_enemiesNP	0x80b5c6fc	0x80ad64b0		
-440	EN_OBJ_POL_NEEDLE_LR	d_enemiesNP	0x80b5c708	0x80ad65e0		
-441	EN_OBJ_POL_NEEDLE_U	d_enemiesNP	0x80b5c714	0x80ad6760		
+439	EN_OBJ_POL_NEEDLE_R	d_enemiesNP	0x80b5c6fc	0x80ad64b0	daEnOPNeedleR_c	external profile table (ci-verified)
+440	EN_OBJ_POL_NEEDLE_LR	d_enemiesNP	0x80b5c708	0x80ad65e0	daEnOPNeedleLR_c	external profile table (ci-verified)
+441	EN_OBJ_POL_NEEDLE_U	d_enemiesNP	0x80b5c714	0x80ad6760	daEnOPNeedleU_c	external profile table (ci-verified)
 442	EN_OBJ_POL_NEEDLE_D	d_enemiesNP	0x80b5c720	0x80ad6880	daEnOPNeedleD_c	symbols (classInit or constructor)
 443	EN_OBJ_POL_NEEDLE_UD	d_enemiesNP	0x80b5c72c	0x80ad69a0	daEnOPNeedleUD_c	symbols (classInit or constructor)
 444	LIFT_ZEN_TOGE	d_enemiesNP	0x80b56f60	0x80abb4c0	daEnLiftZenToge_c	ctor vtable (profile-vtable rule)
@@ -452,10 +452,10 @@ id	profile	module	profileAddress	classInit	class	how
 450	LIFT_ZEN_SHIRO	d_basesNP	0x807fd4d0	0x806e5ac0	daLiftZenShiro_c	symbols (classInit or constructor)
 451	EN_PAIR_OBJ_CHILD_TORIDE	d_enemiesNP	0x80b5e5f0	0x80adb550	daEnPairObjChildToride_c	symbols (classInit or constructor)
 452	WAKI_ICE_ASHIBA	d_basesNP	0x80810f20	0x80747fa0	daWakiIceAshiba_c	symbols (classInit or constructor)
-453	WAKI_ICE_ASHIBA_WATER	d_basesNP	0x80811000	0x80748160		
+453	WAKI_ICE_ASHIBA_WATER	d_basesNP	0x80811000	0x80748160	daWakiIceAshibaWater_c	external profile table (ci-verified)
 454	ICE_ASHIBA	d_basesNP	0x807efcf0	0x80691450	daIceAshiba_c	symbols (classInit or constructor)
 455	ICE_ASHIBA_WATER	d_basesNP	0x807efee0	0x80691bb0	daIceAshibaWater_c	ctor vtable (profile-vtable rule)
-456	ICE_ASHIBA_RAIL	d_basesNP	0x807efde8	0x806917c0		
+456	ICE_ASHIBA_RAIL	d_basesNP	0x807efde8	0x806917c0	daIceAshibaRail_c	external profile table (ci-verified)
 457	AC_LIFT_RIDE_VMOVE	d_basesNP	0x807fb310	0x806d7570	daLiftRideVMove_c	symbols (classInit or constructor)
 458	AC_LIFT_SEESAW	d_basesNP	0x807fbdb8	0x806dc300	daLiftSeesaw_c	ctor vtable (profile-vtable rule)
 459	AC_LIFT_FALL	d_basesNP	0x807f9960	0x806c9cf0	daLiftFall_c	ctor vtable (profile-vtable rule)
@@ -466,28 +466,28 @@ id	profile	module	profileAddress	classInit	class	how
 464	AC_LIFT_REMOCON_BALANCE	d_basesNP	0x807fa5d0	0x806ce9a0	daRemoconBalance_c	symbols (classInit or constructor)
 465	AC_LIFT_REMOCON_XLINE	d_basesNP	0x807fabc0	0x806d2840	daLiftRemoconXline_c	symbols (classInit or constructor)
 466	EN_LIFT_REMOCON_TRPLN	d_enemiesNP	0x80b56908	0x80ab9a30	daEnLiftRemoconTrpln_c	symbols (classInit or constructor)
-467	EN_TRPLN_WALL	d_enemiesNP	0x80b69b68	0x80b15860		
+467	EN_TRPLN_WALL	d_enemiesNP	0x80b69b68	0x80b15860	daEnTrplnWall_c	external profile table (ci-verified)
 468	EN_CHIKUWA_BLOCK	d_enemiesNP	0x80b3d140	0x80a31ee0	daEnChikuwa_c	ctor vtable (profile-vtable rule)
 469	EN_CLIFF_CHIKUWA_BLOCK	d_enemiesNP	0x80b3e3e8	0x80a39050	daEnCliffChikuwa_c	symbols (classInit or constructor)
 470	EN_KILLER_HOUDAI	d_enemiesNP	0x80b5403c	0x80aab3c0	daEnKild_c	same code as the classInit at 0x80aab570, whose file is daEnKild_c
 471	EN_MAGNUM_KILLER_HOUDAI	d_enemiesNP	0x80b54030	0x80aab210	daEnMagnumKild_c	symbols (classInit or constructor)
-472	AC_WAKILIFT_STEP	d_basesNP	0x807fcab8	0x806e1b20		
+472	AC_WAKILIFT_STEP	d_basesNP	0x807fcab8	0x806e1b20	daWakiLiftStep_c	external profile table (ci-verified)
 473	AC_LINE_LIFT	d_basesNP	0x807f9fa8	0x806cc000	daLiftLine_c	ctor vtable (profile-vtable rule)
 474	LINE_SPIN_LIFT	d_basesNP	0x807fe2a8	0x806eab20	daLineSpinLift_c	symbols (classInit or constructor)
 475	PALM_TREE	d_basesNP	0x80809988	0x8071ec20	daPalmTree_c	symbols (classInit or constructor)
 476	NICE_BOAT	d_basesNP	0x80804068	0x80701820	daNiceBoat_c	symbols (classInit or constructor)
 477	LINE_KINOKO_BLOCK	d_basesNP	0x807fe078	0x806e9e10	daLineKinokoBlock_c	symbols (classInit or constructor)
 478	LADDER	d_basesNP	0x807f78b0	0x806c0b70	daLadder_c	symbols (classInit or constructor)
-479	TARZAN_TSUTA	d_basesNP	0x8080fa28	0x8073f710		
+479	TARZAN_TSUTA	d_basesNP	0x8080fa28	0x8073f710	daTarzanTsuta_c	external profile table (ci-verified)
 480	TARZAN_IVY	d_basesNP	0x8080fbc8	0x80740940	daTarzanIvy_c	ctor vtable (profile-vtable rule)
 481	EN_LIFT_ROTATION_HALF	d_enemiesNP	0x80b56a58	0x80aba260	daEnLiftRotHalf_c	symbols (classInit or constructor)
 482	LIFT_HURIKO_CENTER	d_basesNP	0x807f9db0	0x806cbc70	daLiftHurikoCenter_c	symbols (classInit or constructor)
 483	LIFT_HURIKO	d_basesNP	0x807f9b60	0x806ca9a0	daLiftHuriko_c	symbols (classInit or constructor)
 484	AC_LIFT_RIDEMOVE	d_basesNP	0x807fb518	0x806d82c0	daLiftRideMove_c	symbols (classInit or constructor)
-485	EN_LIFT_BURANKO	d_enemiesNP	0x80b561a0	0x80ab83c0		
+485	EN_LIFT_BURANKO	d_enemiesNP	0x80b561a0	0x80ab83c0	daEnLiftBuranko_c	external profile table (ci-verified)
 486	AC_LIFT_WATERWHEEL	d_basesNP	0x807fcba8	0x806e2020	daLiftWaterWheel_c	ctor vtable (profile-vtable rule)
 487	EN_RAIL_POLYGON	d_enemiesNP	0x80b61df0	0x80aee850	daEnRailPoly_c	symbols (classInit or constructor)
-488	EN_RAIL_POLY_ICE	d_enemiesNP	0x80b61750	0x80aecff0		
+488	EN_RAIL_POLY_ICE	d_enemiesNP	0x80b61750	0x80aecff0	daEnRailPolyIce_c	external profile table (ci-verified)
 489	EN_RAIL_POLY_PARENT	d_enemiesNP	0x80b61b98	0x80aedb90	daEnRailPolyParent_c	symbols (classInit or constructor)
 490	EN_RAIL_POLY_CHILD	d_enemiesNP	0x80b61240	0x80aeba00	daEnRailPolyChild_c	symbols (classInit or constructor)
 491	FREEFALL	d_basesNP	0x807eea78	0x80689a40	daFreefall_c	symbols (classInit or constructor)
@@ -535,7 +535,7 @@ id	profile	module	profileAddress	classInit	class	how
 533	EN_BLOCK_RENGA_ANGLE	d_enemiesNP	0x80b387ac	0x80a1db50	daEnBlockAngle_c	its file's __sinit builds its states
 534	AC_WIRE_CIRCLE	d_basesNP	0x808134b8	0x80754e30	daWireCircle_c	symbols (classInit or constructor)
 535	AC_WIRE_REMOCON	d_basesNP	0x808139b8	0x80756700	daWireRemocon_c	symbols (classInit or constructor)
-536	AC_LIFT_ICE_SPRING	d_basesNP	0x807f9ec8	0x806cbf40		
+536	AC_LIFT_ICE_SPRING	d_basesNP	0x807f9ec8	0x806cbf40	daLiftIceSpring_c	external profile table (ci-verified)
 537	ICELUMP	d_basesNP	0x807f0540	0x806936b0	daIceLump_c	symbols (classInit or constructor)
 538	ICECUBE	d_basesNP	0x807f01a8	0x80692920	daIceCube_c	symbols (classInit or constructor)
 539	EN_WOODBOX	d_enemiesNP	0x80b6da38	0x80b28b20	daEnWoodBox_c	symbols (classInit or constructor)
@@ -567,23 +567,23 @@ id	profile	module	profileAddress	classInit	class	how
 565	AC_FREEZER	d_basesNP	0x807eec48	0x8068a410	daFreezer_c	symbols (classInit or constructor)
 566	AC_WIRE_FOOTHOLD	d_basesNP	0x80813648	0x80755520	daWireFoothold_c	symbols (classInit or constructor)
 567	EN_ITEM_IVY	d_enemiesNP	0x80b4eec8	0x80a8a970	daEnItemIvy_c	symbols (classInit or constructor)
-568	TARZAN_ROPE	d_basesNP	0x8080f948	0x8073f650		
+568	TARZAN_ROPE	d_basesNP	0x8080f948	0x8073f650	daTarzanRope_c	external profile table (ci-verified)
 569	CANNON_PIPE	d_basesNP	0x807e8868	0x80668d60	daCannonPipe_c	ctor vtable (profile-vtable rule)
 570	KINOKO_LIFT_PARENT	d_basesNP	0x807f5738	0x806b4870	daKinokoLiftParent_c	symbols (classInit or constructor)
 571	KINOKO_LIFT	d_basesNP	0x807f54a0	0x806b33c0	daKinokoLift_c	symbols (classInit or constructor)
-572	OBJ_SPIN_PARENT	d_basesNP	0x80809440	0x8071beb0		
+572	OBJ_SPIN_PARENT	d_basesNP	0x80809440	0x8071beb0	daObjSpinParent_c	external profile table (ci-verified)
 573	OBJ_SPIN_CHILD	d_basesNP	0x80809348	0x8071bbb0	daObjSpinChild_c	symbols (classInit or constructor)
-574	OBJ_SPIN_ASHIBA	d_basesNP	0x808091e0	0x8071b850		
+574	OBJ_SPIN_ASHIBA	d_basesNP	0x808091e0	0x8071b850	daObjSpinAshiba_c	external profile table (ci-verified)
 575	SPIN_WIRE	d_basesNP	0x8080eb28	0x8073c2a0	daSpinWire_c	symbols (classInit or constructor)
 576	WARP_CANNON	d_basesNP	0x80812340	0x8074eed0	daWarpCannon_c	ctor vtable (profile-vtable rule)
 577	OBJ_KINOKO	d_basesNP	0x80806ae8	0x80711e90	daObjKinoko_c	symbols (classInit or constructor)
 578	ZOOM_PIPE	d_basesNP	0x8081d0c8	0x807a6360	daZoomPipe_c	symbols (classInit or constructor)
-579	ZOOM_PIPE_DOWN	d_basesNP	0x8081d1a8	0x807a6570		
-580	OBJ_PIPE_UP	d_basesNP	0x80808188	0x80718680		
-581	OBJ_PIPE_UP_NG	d_basesNP	0x80808268	0x80718890		
-582	OBJ_PIPE_DOWN	d_basesNP	0x80807ee8	0x80718050		
-583	OBJ_PIPE_RIGHT	d_basesNP	0x808080a8	0x80718470		
-584	OBJ_PIPE_LEFT	d_basesNP	0x80807fc8	0x80718260		
+579	ZOOM_PIPE_DOWN	d_basesNP	0x8081d1a8	0x807a6570	daZoomPipeDown_c	external profile table (ci-verified)
+580	OBJ_PIPE_UP	d_basesNP	0x80808188	0x80718680	daObjPipeUp_c	external profile table (ci-verified)
+581	OBJ_PIPE_UP_NG	d_basesNP	0x80808268	0x80718890	daObjPipeUpNg_c	external profile table (ci-verified)
+582	OBJ_PIPE_DOWN	d_basesNP	0x80807ee8	0x80718050	daObjPipeDown_c	external profile table (ci-verified)
+583	OBJ_PIPE_RIGHT	d_basesNP	0x808080a8	0x80718470	daObjPipeRight_c	external profile table (ci-verified)
+584	OBJ_PIPE_LEFT	d_basesNP	0x80807fc8	0x80718260	daObjPipeLeft_c	external profile table (ci-verified)
 585	LIFT_DOWN_ON	d_basesNP	0x807f9678	0x806c9080	daLiftDownOn_c	symbols (classInit or constructor)
 586	OBJ_MOVE_ON_GHOST	d_basesNP	0x80807db0	0x80717ae0	daObjMoveOnGhost_c	symbols (classInit or constructor)
 587	LIFT_DOWN_ON_NORMAL	d_basesNP	0x807f9828	0x806c94a0	daLiftDownOnNormal_c	symbols (classInit or constructor)
@@ -604,7 +604,7 @@ id	profile	module	profileAddress	classInit	class	how
 602	AC_WATERALL_RAIL	d_basesNP	0x80813230	0x807540e0	daWaterAllRail_c	symbols (classInit or constructor)
 603	EN_BLUR	d_enemiesNP	0x80b3abf0	0x80a25f30	daEnBlur_c	symbols (classInit or constructor)
 604	MASK	main	0x80324a30	0x80124d70	daMask_c	symbols (classInit)
-605	DTEST	d_basesNP	0x80822748	0x807c58e0		
+605	DTEST	d_basesNP	0x80822748	0x807c58e0	daDTest_c	external profile table (ci-verified)
 606	AC_WATER_MOVE	d_basesNP	0x80812d28	0x80752100	daWaterMove_c	symbols (classInit or constructor)
 607	AC_WATER_MOVE_REGULAR	d_basesNP	0x80812d34	0x807521a0	daWaterMove_c	ctor vtable (profile-vtable rule)
 608	AC_WATER_XINFINITE_MOVE	d_basesNP	0x80812fa0	0x807531d0	daWaterXinfinitMove_c	symbols (classInit or constructor)
@@ -621,7 +621,7 @@ id	profile	module	profileAddress	classInit	class	how
 619	AC_COPYRIGHT	d_basesNP	0x807e5518	0x806520e0	daCopyRight_c	symbols (classInit or constructor)
 620	WII_STRAP	main	0x80429230	0x8010ef70	dLogoScreen_c	symbols (classInit)
 621	WM_CS_SEQ_MNG	d_basesNP	0x8081d32c	0x807a7000	dCsSeqMng_c	symbols (classInit or constructor)
-622	WORLD_CAMERA	d_basesNP	0x80821868	0x807be490		
+622	WORLD_CAMERA	d_basesNP	0x80821868	0x807be490	dWCamera_c	external profile table (ci-verified)
 623	WM_MAP	d_basesNP	0x80817090	0x80771500	daWmMap_c	symbols (classInit or constructor)
 624	WM_IBARA	d_basesNP	0x8081a8dc	0x8078f4d0	daWmIbara_c	symbols (classInit or constructor)
 625	WM_ANTLION_MNG	d_basesNP	0x80814554	0x8075b680	daWmAntlionMng_c	symbols (classInit or constructor)
@@ -645,14 +645,14 @@ id	profile	module	profileAddress	classInit	class	how
 643	WM_CANNON	d_basesNP	0x80814b2c	0x8075e8d0	daWmCannon_c	symbols (classInit or constructor)
 644	WM_KOOPASHIP	d_basesNP	0x80816bd8	0x8076e630	daWmKoopaShip_c	symbols (classInit or constructor)
 645	WM_BOSS_BASE	d_basesNP	0x808191fc	0x80787960	daWmBossBase_c	symbols (classInit or constructor)
-646	WM_BOSS_LARRY	d_basesNP	0x808198d8	0x8078b560		
-647	WM_BOSS_ROY	d_basesNP	0x80819ec4	0x8078bde0		
-648	WM_BOSS_WENDY	d_basesNP	0x8081a040	0x8078c010		
-649	WM_BOSS_IGGY	d_basesNP	0x808194c8	0x8078a350		
-650	WM_BOSS_LEMMY	d_basesNP	0x80819a58	0x8078b780		
-651	WM_BOSS_MORTON	d_basesNP	0x80819d50	0x8078bbc0		
-652	WM_BOSS_LUDWIG	d_basesNP	0x80819bd8	0x8078b9a0		
-653	WM_BOSS_KAMECK	d_basesNP	0x808196e4	0x8078a570		
+646	WM_BOSS_LARRY	d_basesNP	0x808198d8	0x8078b560	daWmBossLarry_c	external profile table (ci-verified)
+647	WM_BOSS_ROY	d_basesNP	0x80819ec4	0x8078bde0	daWmBossRoy_c	external profile table (ci-verified)
+648	WM_BOSS_WENDY	d_basesNP	0x8081a040	0x8078c010	daWmBossWendy_c	external profile table (ci-verified)
+649	WM_BOSS_IGGY	d_basesNP	0x808194c8	0x8078a350	daWmBossIggy_c	external profile table (ci-verified)
+650	WM_BOSS_LEMMY	d_basesNP	0x80819a58	0x8078b780	daWmBossLemmy_c	external profile table (ci-verified)
+651	WM_BOSS_MORTON	d_basesNP	0x80819d50	0x8078bbc0	daWmBossMorton_c	external profile table (ci-verified)
+652	WM_BOSS_LUDWIG	d_basesNP	0x80819bd8	0x8078b9a0	daWmBossLudwig_c	external profile table (ci-verified)
+653	WM_BOSS_KAMECK	d_basesNP	0x808196e4	0x8078a570	daWmBossKameck_c	external profile table (ci-verified)
 654	WM_ANTLION	d_basesNP	0x808143bc	0x8075ad70	daWmAntlion_c	symbols (classInit or constructor)
 655	WM_KURIBO	d_basesNP	0x8081b0ac	0x80791e30	daWmKuribo_c	symbols (classInit or constructor)
 656	WM_PUKU	d_basesNP	0x8081be34	0x8079fba0	daWmPuku_c	symbols (classInit or constructor)
