@@ -113,7 +113,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     `profile-vtable` (ctor's own vtable + pure vote + alloc size; LOO 15/0
     under the guard) naming WM_TEST/AC_BG_WATER/EN_KARON, `sinits-string`
     (168/0), `data-pure` (whole-body data refs shared only with one
-    known class, intersected with piece evidence, sole-caller veto; 27/0),
+    known class, intersected with piece evidence, sole-caller veto; 29/0),
     the per-__sinit `sinit-vtable` extension that placed the 17 Wendy
     template functions, and `sole-caller` (every BL caller already owned by
     one class in the piece evidence; strict snapshot form, 212/0 under
@@ -364,8 +364,9 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   descriptors; placed JR 0x806a8b90 plain), `vt-slot-aug` (class-bases +
   classInit own-vtable holders; 104/0; placed Lemmy Foothold slots x3 +
   MiddleBG f5640, flipped 5330 Bottom->Middle), `sinit-vtable` any-position
-  with same-head witness (placed the dEvent adaptor pair; 120 agree / 0
-  disagree placed-consistency, LOO vacuous by construction), `sinit-stub`
+  with same-head witness (placed the dEvent adaptor pair; the witness set
+  is 115 rows - 113 agree / 0 disagree placed-consistency, LOO vacuous by
+  construction), `sinit-stub`
   (const-return stubs called only from one class's __sinit blocks; placed
   the Lemmy trio Foothold, flipped f52a0 Bottom->Middle), and canonical
   BL attribution (listed ∪ __sinit ∪ classInit starts; sole-caller
