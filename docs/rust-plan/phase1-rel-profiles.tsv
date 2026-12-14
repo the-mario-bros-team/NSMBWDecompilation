@@ -17,7 +17,7 @@ id	profile	module	profileAddress	classInit	class	how
 15	WM_TEST	d_basesNP	0x80822840	0x807c5da0	daWmTest2_c	ctor vtable (profile-vtable rule)
 16	WM_TEST2	d_basesNP	0x8082284c	0x807c5e00	daWmTest2_c	symbols (classInit or constructor)
 17	BG_GM	main	0x804293a8	0x801546c0	dBgGm_c	symbols (classInit)
-18	CAMERA	d_basesNP	0x8081d288	0x807a67d0		
+18	CAMERA	d_basesNP	0x8081d288	0x807a67d0	dCamera_c	invented name (user-authorized)
 19	YOSHI_FIRE	d_basesNP	0x8081cbb0	0x807a4f60	daYoshiFire_c	symbols (classInit or constructor)
 20	SLOW_QUICK_TAG	d_basesNP	0x8080e640	0x8073ab90	daSlowQuickTag_c	symbols (classInit or constructor)
 21	TORIDE_KOKOOPA_DEMO	d_basesNP	0x80810480	0x80743f50	daTorideKokoopaDemo_c	symbols (classInit or constructor)
@@ -394,7 +394,7 @@ id	profile	module	profileAddress	classInit	class	how
 392	MIDDLE_BG_FOR_CASTLE_LUDWIG	d_basesNP	0x808014f8	0x806f5220	daMiddleBGForCastleLudwig_c	symbols (classInit or constructor)
 393	BOTTOM_BG_FOR_CASTLE_LUDWIG	d_basesNP	0x80801504	0x806f5250	daBottomBGForCastleLudwig_c	symbols (classInit or constructor)
 394	MD_ACTOR	d_basesNP	0x807ff348	0x806f2e50	daMdActor_c	symbols (classInit or constructor)
-395	MD_CAMERA	d_basesNP	0x8081d3c0	0x807a8110		
+395	MD_CAMERA	d_basesNP	0x8081d3c0	0x807a8110	dMdCamera_c	invented name (user-authorized)
 396	EN_CLOUDLT	d_enemiesNP	0x80b3eb58	0x80a3cbc0	daEnCloudLight_c	external profile table (ci-verified)
 397	UNIT_RAIL	d_basesNP	0x808107b8	0x80744ff0	daUnitRail_c	external profile table (ci-verified)
 398	UNIT_CHIKUWA	d_basesNP	0x808106f8	0x80744b10	daUnitChikuwa_c	symbols (classInit or constructor)

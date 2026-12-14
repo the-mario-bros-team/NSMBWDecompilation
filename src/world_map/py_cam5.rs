@@ -1,0 +1,60 @@
+//! `dWmPyCam5_c`: 2 functions.
+//!
+//! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bosses::*;
+
+
+/// Constructs the `owner == 5` effect object.
+///
+/// Runs the shared initializer [`fn_80c55db0`] with owner `5`, then replaces the
+/// sub-object vtable at `+0x04` with `0x80C6C540`.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c55490`, address `0x80C55490`, size 64 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c55490_FUN_80c55490.c`.
+///
+/// # Arguments
+/// * `this` - object to initialize; also the return value.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Writes the whole initializer block and the vtable at `+0x04`.
+///
+/// # Safety
+/// `this` must cover every field written by [`fn_80c55db0`].
+///
+/// # Confidence
+/// high - the owner constant and the vtable word are literal.
+pub unsafe fn fn_80c55490(this: usize) -> usize {
+    platform::in_frame(crate::platform::rel(0x80C5_5DB0u32), || fn_80c55db0(this, 5));
+    platform::write_u32(this + 0x04, crate::platform::rel(0x80C6_C540));
+    this
+}
+
+/// Destroys an object through [`fn_80c55f30`], then releases it if asked.
+///
+/// Same shape as [`fn_80c53800`].
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c554d0`, address `0x80C554D0`, size 88 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c554d0_FUN_80c554d0.c`.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80c53800`] after relocation.
+pub unsafe fn fn_80c554d0(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || fn_80c55f30(this, 0));
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}

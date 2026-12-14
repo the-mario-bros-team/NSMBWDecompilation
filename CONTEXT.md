@@ -104,9 +104,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL owners: `tools/rel-owners.py` places 7,572 of 7,649 ownerless REL
-    functions and the move has run (`38acf57`): 77 are still unowned
-    (`docs/LAYOUT.md`, "Still to do"). The 15 player-owned functions have now
+  - REL owners: `tools/rel-owners.py` places 7,620 of 7,649 ownerless REL
+    functions: 29 are still unowned (`docs/LAYOUT.md`, "Still to do").
+    The 15 player-owned functions have now
     moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
     `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
     `src/player/yoshi/yoshi_fire.rs`). Rules landed 2026-12-13:
@@ -130,13 +130,19 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     81 unnamed profiles ci-exactly (`ext-profile`), WORLD_CAMERA by TU
     containment (`dWCamera_c`), and the TU5 segment (`dWmPyCamBase_c`,
     `ext-tu5`), with an `ext-head` tier placing anchorless heads of
-    ext-named pieces. Terminal state: the 77 unowned are unplaceable in
-    principle on every source checked (in-binary, raw .rel/disc files,
-    mkwcat, same-version Decomp, RootCubed maps): 24 head-of-module CRT
-    glue (lanes G/Z), 32 Wendy TU3/TU4 (lanes J/N/S, no TU subclass names
-    exist in any source), 16 CAMERA/MD_CAMERA-piece functions (their TU
-    files are absent/commented-out in every external source; lanes AR/AX/AY),
-    and 5 bases-mixed (Lift twin-vtable pair, WmMap trio; lanes P/T/Y).
+    ext-named pieces. Terminal state: the 29 unowned are the deliberately
+    ownerless 24 head-of-module CRT glue functions (6 profile, 5 bases,
+    7 enemies, 6 boss; lanes G/Z) and 5 bases-mixed functions (lanes
+    P/T/Y): the Lift twin-vtable pair `0x806cd6e0`/`0x806cd720`, where
+    both classInits store the same shared vtable head so membership
+    cannot separate `daLiftObjbgHMove_c` from `daLiftObjbgHMoveBig_c`,
+    and the WmMap trio `0x80772280`/`0x80772300`/`0x80772370`, in no
+    vtable/PMF/StateID signal at all. The other 48 functions left at 77
+    are now owned: 45 under user-authorized invented names (2026-12-14,
+    `invented-*` rows, no source evidence - TU3 demo
+    `dWmKameckDemoCamera_c` x10, TU4 `dWmPyCam0_c`/`1_c`/`2_c`/`3_c`/`5_c`
+    x19, CAMERA `dCamera_c` x8, MD_CAMERA `dMdCamera_c` x8) and 3
+    source-named as `dWmCameraMove_c` (`ext-tu`, lane BZ), not invented.
     See `docs/LAYOUT.md` "Still to do".
   - Coverage: `scripts/rust-sweep.ps1 -Scenes <file>` runs scene lists
     (`scripts/scenes/`: `check.txt`, `a.txt`, `b.txt` ran on 2026-12-01;
@@ -408,6 +414,38 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   307 rows would change). Remaining 77 have no name in any source on
   disk or public: TU3/TU4 subclass names were never declared in sources
   searched, CAMERA/MD_CAMERA TU files are absent/commented-out upstream.
+  Eighth follow-up (invented names, lanes BX/BY/CA/CB/BZ): on
+  2026-12-14 the owner authorized invented class names for the
+  segments every source leaves unnamed, placed last in
+  `tools/rel-owners.py` (after `ext-head`/`head-gap`, first-wins, so
+  no evidence placement changes). Conventions: hows are
+  `invented-tu3`, `invented-tu4`, `invented-camera` and
+  `invented-mdcamera` only; every such evidence string starts
+  `INVENTED name (user-authorized 2026-12-14; no source evidence): `;
+  never add invented names to `EXT_PROFILE` (`ext-*` means ci-verified
+  external naming) - `INVENTED_PROFILE` mirrors it ci-keyed for
+  `phase1-rel-profiles.tsv` naming only (CAMERA id18, ci
+  `0x807a67d0` -> `dCamera_c`; MD_CAMERA id395, ci `0x807a8110` ->
+  `dMdCamera_c`). Placements (+48 over `fb792dd`, 0 flips, on top of
+  the +196 ext placements homed earlier, owners 7,376 -> 7,572): TU3
+  demo segment `dWmKameckDemoCamera_c` x10 (`invented-tu3`), TU4
+  `dWmPyCam0_c` x1/`1_c` x5/`2_c` x10/`3_c` x1/`5_c` x2 (`invented-tu4`;
+  type4 `dWmPyCam4_c` has 0 listed functions - no owners/profile/layout
+  row or src file, dormant, not preseeded), CAMERA piece 6 + global
+  pair 2 as `dCamera_c` x8 and MD_CAMERA piece 6 + pair 2 as
+  `dMdCamera_c` x8 (pairs via their piece __sinit's bl+r4 refs,
+  invented-only guard, lane BX). The TU3 head `[0x80c508a0,0x80c50aa0)`
+  x3 is NOT invented: it is source-named `dWmCameraMove_c` (`ext-tu`,
+  lane BZ: the mkwcat `d_wm_camera_move` TU range converts exactly
+  onto the segment, header `d_wm_camera_move.h:5`). `dCamera_c`
+  caveat, flagged in all 8 evidence strings: the spelling is attested
+  only as a main-DOL param type (`dScStage_c::setCamera(int,
+  dCamera_c*)`, RootCubed symbols, lane AX); its linkage to profile
+  18 is unproven. Owners 7,572 -> 7,620, 29 unowned (24 glue + Lift
+  pair + WmMap trio). Homed by two scoped reorganize runs (46) plus
+  the MD-pair manual move with a cs_seq_mng shim (2): 48 bodies into
+  9 new files (world_map x7, stage x2), 0 neighbour sweeps (lane CB
+  dry-run verified, lane CD audit clean).
 - **2026-12-13, Claude on PLEXPC (Phase 1 switch complete + player typing):**
   every tabled body is switched in by default except the 108 documented
   `EXCLUDED` in `crates/native-hooks/src/lib.rs` (never-returns, `asm!` stubs,

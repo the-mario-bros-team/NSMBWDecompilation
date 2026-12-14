@@ -89,8 +89,20 @@ Rules, in order (each only for functions still unplaced):
   ext-tu5        - the TU5 segment of the Wendy piece (external TU range converting
                    exactly onto [ctor, segment end), vt slots' containing spans):
                    dWmPyCamBase_c, daWmPlayer's mPyCamera member type.
+  ext-tu         - the TU3 VecHelper segment [0x80c508a0,0x80c50aa0): own TU
+                   d_wm_camera_move in the external source, range converting
+                   exactly onto the segment (dWmCameraMove_c, lane BZ).
   ext-head       - head-gap tier C: anchorless head of an ext-named singleton-evidence
                    piece, vetoed when the next piece's __sinit references the function.
+  invented-*     - NO evidence: user-authorized invented names (2026-12-14) for
+                   the segments every source leaves unnamed (TU3 demo segment,
+                   TU4 Wendy subclasses, CAMERA/MD_CAMERA pieces + their global
+                   pairs). Placed LAST, just before the OUT write, after
+                   ext-head, so first-wins protects every evidence placement;
+                   unowned only. Every such row's evidence starts "INVENTED
+                   name (user-authorized 2026-12-14; no source evidence)".
+                   Never add invented names to EXT_PROFILE: ext-* means
+                   ci-verified external naming.
   sinit-vtable also places before-__sinit slots of a stored vtable when the same
   vtable has a slot trailing the __sinit (the adaptor block sits just before it).
   BL callers are attributed to the nearest canonical start (listed function,
@@ -222,6 +234,18 @@ EXT_PROFILE = {
     'WORLD_CAMERA': ('dWCamera_c', 'd_basesNP', 2155603088, 'source\\wiimj2d\\d_bases\\d_world_camera.h:5 (TU-range containment, tier B)'),
 }
 EXT_BY_CI = {ci: (pname, cls, mod, decl) for pname, (cls, mod, ci, decl) in EXT_PROFILE.items()}
+
+# INVENTED_PROFILE (lane CA fork): user-authorized invented names (2026-12-14),
+# keyed by ci, mirroring EXT_PROFILE for profiles.tsv naming only. Owner rows
+# for these classes are NOT placed beside ext-profile (no cascade): they are
+# placed last, just before the OUT write (see the lane CA block at the end of
+# main()), with how='invented-camera'/'invented-mdcamera'.
+INVENTED_PROFILE = {
+    'CAMERA': ('dCamera_c', 'd_basesNP', 0x807a67d0, 'user-authorized invented name'),
+    'MD_CAMERA': ('dMdCamera_c', 'd_basesNP', 0x807a8110, 'user-authorized invented name'),
+}
+INVENTED_BY_CI = {ci: (pname, cls, mod, decl) for pname, (cls, mod, ci, decl) in INVENTED_PROFILE.items()}
+
 
 
 def base_class(owner):
@@ -965,6 +989,8 @@ def main():
             return p['cls'], 'ctor vtable (profile-vtable rule)'
         if p.get('ext_pred'):
             return p['cls'], 'external profile table (ci-verified)'
+        if p.get('invented_pred'):
+            return p['cls'], 'invented name (user-authorized)'
         if p['cls'] and not p['alias']:
             return p['cls'], 'symbols (classInit or constructor)'
         # identical classInits run on to the piece that holds the code
@@ -1724,6 +1750,106 @@ def main():
                 place(a, c, 'ext-head',
                       f'ext-named singleton-evidence piece; head before any {c} anchor; '
                       f'next piece __sinit does not reference it; piece {p["lo"]:#x}..{p["hi"]:#x}')
+
+    # lane CA fork (invented names, user-authorized 2026-12-14): placed LAST,
+    # just before the OUT write and after ext-head/head-gap, so place()
+    # first-wins protects every evidence placement above (ext-tu5 included).
+    # Unowned only: every tier skips symbol-known addresses, so the invented
+    # rules stay unscored (place() scores knowns only) and the ext-head /
+    # head-gap snapshots above are unchanged. VecHelper funcs are placed
+    # source-named by the ext-tu tier below (lane BZ), not invented.
+    _INV_PREFIX = 'INVENTED name (user-authorized 2026-12-14; no source evidence): '
+    # CAMERA/MD_CAMERA (lane BX signal, BY how/evidence): ci-keyed naming
+    # mirroring EXT_PROFILE for profiles.tsv (built() above); owner rows for
+    # the piece's listed funcs, plus the __sinit's prev-piece global pair
+    # (bl + registrator r4 via sinit_regrefs). Invented-only guard, as BX B1:
+    # generalised sinit-global swept module-head glue (BX B2, rejected).
+    _inv_piece_ev = {
+        'dCamera_c': 'CAMERA profile 18 piece (ci 0x807a67d0) named dCamera_c; spelling attested only as main-DOL param type dScStage_c::setCamera(int, dCamera_c*) (RootCubed symbols; linkage to profile 18 unproven, laneAX)',
+        'dMdCamera_c': 'MD_CAMERA profile 395 piece (ci 0x807a8110) named dMdCamera_c; no token for this spelling in any source searched (lanes AR/AX/AY)',
+    }
+    _inv_pair_ev = {
+        'dCamera_c': 'CAMERA global pair in ZOOM_PIPE_DOWN piece 0x807a6570..0x807a67d0, referenced by CAMERA sinit 0x807a6fb0 -> dCamera_c',
+        'dMdCamera_c': 'MD_CAMERA global pair at tail of WM_CS_SEQ_MNG piece 0x807a7000..0x807a8110, referenced by MD sinit 0x807a8a10 -> dMdCamera_c',
+    }
+    _inv_how = {'dCamera_c': 'invented-camera', 'dMdCamera_c': 'invented-mdcamera'}
+    _sinit_targets = collections.defaultdict(list)
+    for _t, _lst in sinit_regrefs.items():
+        for _s, _kind in _lst:
+            _sinit_targets[_s].append((_t, _kind))
+    for _p in pieces:
+        if not _p['cls'] and _p['start']:
+            _inv = INVENTED_BY_CI.get(_p['start'])
+            if _inv is not None and _inv[2] == _p['m']:
+                _p['cls'] = _inv[1]
+                _p['invented_pred'] = True
+    for _idxp, _p in enumerate(pieces):
+        if not _p.get('invented_pred'):
+            continue
+        _c = _p['cls']
+        for _a in _p['fs']:
+            if _a not in known:
+                place(_a, _c, _inv_how[_c], _INV_PREFIX + _inv_piece_ev[_c])
+        if not _p['ends'] or _idxp == 0 or pieces[_idxp - 1]['m'] != _p['m']:
+            continue
+        _prev = pieces[_idxp - 1]
+        for _s in _p['ends']:
+            for _t, _kind in _sinit_targets.get(_s, ()):
+                if piece_at(_p['m'], _t) is _prev and _t not in known:
+                    _pair_extra = '; RootCubed-token caveat as CAMERA piece rows' if _c == 'dCamera_c' else ''
+                    place(_t, _c, _inv_how[_c],
+                          _INV_PREFIX + _inv_pair_ev[_c] + f' ({_kind} reference from __sinit 0x{_s:08x} via sinit_regrefs{_pair_extra})')
+    # TU4 (lane BW tiers, ctor-address order; t2 ctor before t4 ctor resolves
+    # inherited t2/t4 exact slots; an unlisted ctor never claims its containing
+    # span -- only a ctor whose own address is listed is placed, tier 2).
+    # ext-tu5 already placed above, so shared/base slots (0x80c55a90 et al.)
+    # and the shared TU5 slots stay dWmPyCamBase_c by first-wins.
+    _boss = elfs['d_en_bossNP']
+    _boss_funcs = set(funcs['d_en_bossNP'])
+    _tu4_types = [(0x80c51ce0, 0x80c6c760, 0), (0x80c51e80, 0x80c6c6d8, 1),
+                  (0x80c537c0, 0x80c6c650, 2), (0x80c552f0, 0x80c6c5c8, 3),
+                  (0x80c55490, 0x80c6c540, 5), (0x80c555c0, 0x80c6c4b8, 4)]
+    for _ctor, _vt, _typ in _tu4_types:
+        for _i, _slot in enumerate(vtable_slots(_boss, _vt, main_elf)):
+            if _slot in _boss_funcs and _slot not in known:
+                place(_slot, f'dWmPyCam{_typ}_c', 'invented-tu4',
+                      _INV_PREFIX + f'TU4 type{_typ} (vt 0x{_vt:08x}, ctor 0x{_ctor:08x}) -> dWmPyCam{_typ}_c; derived from dWmPyCamBase_c (ext-tu5); exact slot {_i} of vt 0x{_vt:08x} (ctor-address order resolves inherited slots)')
+    for _ctor, _vt, _typ in _tu4_types:
+        if _ctor in _boss_funcs and _ctor not in known:
+            place(_ctor, f'dWmPyCam{_typ}_c', 'invented-tu4',
+                  _INV_PREFIX + f'TU4 type{_typ} (vt 0x{_vt:08x}, ctor 0x{_ctor:08x}) -> dWmPyCam{_typ}_c; derived from dWmPyCamBase_c (ext-tu5); listed ctor storing vt 0x{_vt:08x} at +4 (type{_typ}); ctor addr itself listed')
+    # ext-tu (lane BZ, source-named, not invented): the TU3 VecHelper segment
+    # is its own TU d_wm_camera_move in the external source; the converted
+    # TU range [0x80c508a0, 0x80c50aa0) tiles exactly with the demo TU start.
+    for _a in funcs['d_en_bossNP']:
+        if 0x80c508a0 <= _a < 0x80c50aa0 and _a not in known:
+            place(_a, 'dWmCameraMove_c', 'ext-tu',
+                  'external mkwcat TU range [0x80c508a0,0x80c50aa0) converts exactly (d_wm_camera_move); header d_wm_camera_move.h:5 class dWmCameraMove_c; layout fingerprint mPrevChange/mIsMove (lane BZ)')
+
+    # TU3 demo (lane BW): vt-exact slot, then segment [demo ctor, first TU4
+    # ctor). VecHelper addrs < demo ctor are excluded -- the unlisted demo
+    # ctor's containing span (0x80c509b0) is NOT claimed.
+    for _i, _slot in enumerate(vtable_slots(_boss, 0x80c6c474, main_elf)):
+        if _slot in _boss_funcs and _slot not in known:
+            place(_slot, 'dWmKameckDemoCamera_c', 'invented-tu3',
+                  _INV_PREFIX + 'TU3 segment of the Wendy piece (laneJ/N segmentation: VecHelper head + WmDemoClass vt 0x80c6c474) named dWmKameckDemoCamera_c; TU5 base is dWmPyCamBase_c (ext-tu5); vt-exact slot 0 of vt 0x80c6c474 (ctor 0x80c50aa0 stores vt at +0)')
+    for _a in funcs['d_en_bossNP']:
+        if 0x80c50aa0 <= _a < 0x80c51ce0 and _a not in known:
+            place(_a, 'dWmKameckDemoCamera_c', 'invented-tu3',
+                  _INV_PREFIX + 'TU3 segment of the Wendy piece (laneJ/N segmentation: VecHelper head + WmDemoClass vt 0x80c6c474) named dWmKameckDemoCamera_c; TU5 base is dWmPyCamBase_c (ext-tu5); segment [0x80c50aa0,0x80c51ce0): >= demo ctor (vt 0x80c6c474 store), < first TU4 ctor')
+    # TU4 segment fallback (lane BW tier 5; adds 0 after tiers 1-2 here):
+    # still-unowned listed funcs in (first TU4 ctor, TU5 ctor) by nearest
+    # preceding ctor in address order, inclusive.
+    for _a in funcs['d_en_bossNP']:
+        if not (0x80c51ce0 < _a < 0x80c55db0) or _a in known or _a in owner:
+            continue
+        _seg = None
+        for _ctor, _vt, _typ in _tu4_types:
+            if _ctor <= _a:
+                _seg = (_ctor, _vt, _typ)
+        if _seg is not None:
+            place(_a, f'dWmPyCam{_seg[2]}_c', 'invented-tu4',
+                  _INV_PREFIX + f'TU4 type{_seg[2]} (vt 0x{_seg[1]:08x}, ctor 0x{_seg[0]:08x}) -> dWmPyCam{_seg[2]}_c; derived from dWmPyCamBase_c (ext-tu5); segment fallback: nearest preceding ctor 0x{_seg[0]:08x} type{_seg[2]} (address order, inclusive)')
 
     with open(OUT, 'w', encoding='utf-8', newline='\n') as o:
         o.write('module\taddress\towner\thow\tevidence\n')

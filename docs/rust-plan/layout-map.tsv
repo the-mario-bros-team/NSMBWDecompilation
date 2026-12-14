@@ -731,6 +731,7 @@ BigPileMng_c	stage/big_pile_mng
 daBlockWindTag_c	stage/block_wind_tag
 dBoatLog_c	stage/boat_log
 dCamData_c	stage/cam_data
+dCamera_c	stage/camera
 dCaveMask_c	stage/cave_mask
 dCc_c	stage/cc
 daChukanPoint_c	stage/chukan_point
@@ -775,6 +776,7 @@ dMakeShadowTex_c	stage/make_shadow_tex
 daManhole_c	stage/manhole
 dMaskMng	stage/mask_mng
 dMaskMng_c	stage/mask_mng
+dMdCamera_c	stage/md_camera
 dMultiMng_c	stage/multi_mng
 daNiceBoat_c	stage/nice_boat
 daObjCenter2_c	stage/obj_center2
@@ -833,6 +835,7 @@ daWmBossRoy_c	world_map/boss_roy
 daWmBossWendy_c	world_map/boss_wendy
 daWmBros_c	world_map/bros
 daWmBubble_c	world_map/bubble
+dWmCameraMove_c	world_map/camera_move
 daWmCannon_c	world_map/cannon
 daWmCastle_c	world_map/castle
 daWmCloud_c	world_map/cloud
@@ -855,6 +858,7 @@ daWmIbara_c	world_map/ibara
 daWmIsland_c	world_map/island
 daWmItem_c	world_map/item
 daWmJugem_c	world_map/jugem
+dWmKameckDemoCamera_c	world_map/kameck_demo_camera
 daWmKiller_c	world_map/killer
 daWmKillerBullet_c	world_map/killer_bullet
 daWmKinoBalloon_c	world_map/kino_balloon
@@ -880,6 +884,11 @@ daWmPeachCastle_c	world_map/peach_castle
 daWmPlayer_c	world_map/player
 daWmPuku_c	world_map/puku
 dWmPyCamBase_c	world_map/py_cam_base
+dWmPyCam0_c	world_map/py_cam0
+dWmPyCam1_c	world_map/py_cam1
+dWmPyCam2_c	world_map/py_cam2
+dWmPyCam3_c	world_map/py_cam3
+dWmPyCam5_c	world_map/py_cam5
 dWmRotater_c	world_map/rotater
 dWmRouteManager_c	world_map/route_manager
 daWmSandPillar_c	world_map/sand_pillar

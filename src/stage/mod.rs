@@ -106,3 +106,5 @@ pub mod water_bubble_parent;
 pub mod wire_circle;
 pub mod wire_foothold;
 pub mod peach_castle_block;
+pub mod camera;
+pub mod md_camera;

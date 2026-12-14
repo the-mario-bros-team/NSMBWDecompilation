@@ -112,30 +112,22 @@ node tools/reorganize.mjs --from src/game/bases.rs,src/game/enemies.rs,src/game/
 The second command then moves 840 functions out of the game files into 99
 class files. Both accept `--dry`.
 
-Still to do: 77 REL functions have no owner (`bases.rs`, `enemies.rs`,
-`bosses.rs`, `profile.rs`). Every in-binary signal family and every
-external source found (mkwcat/nsmbw-project, same-version NSMBW-Decomp,
-RootCubed maps, disc files, raw .rel data) has been checked; the
-remainder bear no name or class signal at ~100% precision:
+Still to do: 29 REL functions have no owner (`bases.rs`, `enemies.rs`,
+`bosses.rs`, `profile.rs`). The 48 TU3/TU4 and CAMERA/MD_CAMERA
+functions that were here at 77 are now owned - 45 by user-authorized
+invented names (2026-12-14, `invented-*` rows with
+`INVENTED name (user-authorized 2026-12-14; no source evidence)`
+evidence; see `CONTEXT.md` eighth follow-up) and the TU3 head x3
+source-named `dWmCameraMove_c` (`ext-tu`) - of the remainder, the
+24 head-of-module glue is deliberately ownerless and only the
+5 bases-mixed functions still lack a nameable class signal:
 - 24 head-of-module glue functions (6 profile, 5 bases, 7 enemies,
   6 boss): word-identical CRT/state-registry templates at the head of
   each REL, before the first classInit and __sinit, shared by every
   module so no class signal can name them - deliberately ownerless, as
-  are their main-module equivalents (lanes G/Z); bodies in `profile.rs`,
-  `bases.rs`, `enemies.rs` and `bosses.rs` by module;
-- 32 Wendy TU3/TU4 functions in the `daEnBossWendy_c` piece
-  (`0x80c508a0`..`0x80c55d00`: TU3 13, TU4 19): internal vtable groups
-  (world-map demo/camera classes) whose subclass names are declared in
-  no source searched - TU5's base `dWmPyCamBase_c` is placed, TU3/TU4
-  TU files are absent/commented-out upstream (lanes J/N/S/AR/AX/AW);
-  bodies in `src/game/bosses.rs`;
-- 16 CAMERA/MD_CAMERA-piece functions (`CAMERA` 6 + its global pair in
-  the ZOOM_PIPE_DOWN piece 2, `MD_CAMERA` 6 + its global pair in the
-  `dCsSeqMng_c` piece 2): the only unnamed profiles left; their TU
-  files (`d_camera.cpp`, `d_md_camera.cpp`) are absent or
-  commented-out in both external reconstructions and no class token
-  exists at their addresses anywhere (lanes AR/AX/AY); bodies in
-  `src/game/bases.rs` (14) and `src/world_map/cs_seq_mng.rs` (2);
+  are their main-module equivalents (lanes G/Z); bodies in
+  `src/game/profile.rs`, `src/game/bases.rs`, `src/game/enemies.rs`
+  and `src/game/bosses.rs` by module;
 - 5 functions in mixed-evidence bases pieces: the Lift pair
   `0x806cd6e0`/`0x806cd720`, where both classInits store the same shared
   vtable head so membership cannot separate `daLiftObjbgHMove_c` from

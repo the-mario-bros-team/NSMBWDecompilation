@@ -1,4 +1,4 @@
-//! `dCsSeqMng_c`: 19 functions.
+//! `dCsSeqMng_c`: 17 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -701,57 +701,4 @@ pub unsafe fn fn_807a7c40(this: usize) {
     platform::write_u32(camera + 0x608, 0);
 }
 
-/// Installs the class table at `0x8081D3C8` in an object's first word.
-///
-/// # Original
-/// - Ghidra: `FUN_807a80c0` at `0x807a80c0` (16 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a80c0_FUN_807a80c0.c`
-///
-/// # Arguments
-/// * `object` - writable object; its first word becomes a vtable/table pointer.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Stores `0x8081D3C8` at `+0x00`.
-///
-/// # Safety
-/// `object` must be a writable, aligned word.
-///
-/// # Confidence
-/// high - a single store, literal in the export.
-pub unsafe fn fn_807a80c0(object: usize) {
-    platform::write_u32(object, crate::platform::rel(0x8081_D3C8));
-}
-
-/// Releases an object through `0x802B9280` when a positive free flag is given.
-///
-/// # Original
-/// - Ghidra: `FUN_807a80d0` at `0x807a80d0` (64 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a80d0_FUN_807a80d0.c`
-///
-/// # Arguments
-/// * `object` - object to release, or `0`.
-/// * `free` - free flag.
-///
-/// # Returns
-/// `object`, unchanged.
-///
-/// # Side effects
-/// Calls `0x802B9280(object)` when `object != 0` and `free > 0`.
-///
-/// # Safety
-/// `object` must be null or a live heap object.
-///
-/// # Confidence
-/// high - the guard and the release call are literal; the callee's argument is
-/// supplied by r3.
-pub unsafe fn fn_807a80d0(object: usize, free: i32) -> usize {
-    if object != 0 && free > 0 {
-        abi_call1!(0x802B_9280, object);
-    }
-    object
-}
+pub use crate::stage::md_camera::{fn_807a80c0, fn_807a80d0};
