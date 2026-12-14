@@ -112,15 +112,39 @@ node tools/reorganize.mjs --from src/game/bases.rs,src/game/enemies.rs,src/game/
 The second command then moves 840 functions out of the game files into 99
 class files. Both accept `--dry`.
 
-Still to do: 283 REL functions have no owner (`bases.rs`, `enemies.rs`,
-`bosses.rs`, `profile.rs`):
-- the code of profiles whose class nothing names (`WORLD_CAMERA`, `CAMERA`,
-  `RIVER_*`, `TAG_*`, the `WM_BOSS_*` subclasses...);
-- what sits between a class's last owned function and its `__sinit`, where
-  the compiler also puts other classes' out-of-line inlines;
-- files holding several classes;
-- `dPreGame_c` after `daEnBossWendy_c`;
-- module glue.
+Still to do: 273 REL functions have no owner (`bases.rs`, `enemies.rs`,
+`bosses.rs`, `profile.rs`). Every signal family has been scored against
+the symbols; the remainder bear no class signal at ~100% precision:
+- 194 functions of profiles whose class nothing names (`WORLD_CAMERA` 41,
+  `TARZAN_TSUTA` 20, `OBJ_SPIN_PARENT` 11, `CAMERA`, `MD_CAMERA`,
+  `WM_BOSS_*`, `TAG_*`, `EN_BIGPILE_*` among 49 profiles): their pieces
+  carry no named evidence (whole-body __sinit scans recover no names,
+  lane L), signature matches are sibling collisions - aliases share the
+  exact vtable object, these do not (lanes D/I/S/X) - or the class is in
+  no owner vocabulary at all (lane S), and every residual feature family
+  fires 0 on them or is rejected (lane AE). The MD_CAMERA pair
+  `0x807a80c0`/`0x807a80d0` sits physically in the `dCsSeqMng_c` piece;
+  bodies in `src/game/bases.rs` (160), `src/game/enemies.rs` (32) and
+  `src/world_map/cs_seq_mng.rs` (2);
+- 50 Wendy functions in the TU3-TU5 segments of the `daEnBossWendy_c`
+  piece (`0x80c508a0`..`0x80c56ec0`: TU3 13, TU4 20, TU5 17): the segments
+  form internal vtable groups (world-map demo/camera classes) whose
+  vtables no named profile holds, TU4/TU5 have no strings and TU3's only
+  string has no known voter, and alloc/caller construction keys either
+  never fire or are impure (lanes J/N/S); bodies in `src/game/bosses.rs`;
+- 24 head-of-module glue functions (6 profile, 5 bases, 7 enemies,
+  6 boss): word-identical CRT/state-registry templates at the head of
+  each REL, before the first classInit and __sinit, shared by every
+  module so no class signal can name them - deliberately ownerless, as
+  are their main-module equivalents (lanes G/Z); bodies in `profile.rs`,
+  `bases.rs`, `enemies.rs` and `bosses.rs` by module;
+- 5 functions in mixed-evidence bases pieces: the Lift pair
+  `0x806cd6e0`/`0x806cd720`, where both classInits store the same shared
+  vtable head so membership cannot separate `daLiftObjbgHMove_c` from
+  `daLiftObjbgHMoveBig_c` and the __sinit never references that head
+  (lanes Y/T), and the WmMap trio `0x80772280`/`0x80772300`/`0x80772370`,
+  in no extracted vtable, PMF or StateID signal at all (lanes P/Y);
+  bodies in `src/game/bases.rs`.
 
 The shared constants move next to their only user, and the old files shrink to
 what is really shared.

@@ -74,6 +74,20 @@ Rules, in order (each only for functions still unplaced):
                    classes as there are stubs, all but one known: the rest is the last stub.
   ci-ctor        - a classInit's own constructor takes the singleton evidence class of the
                    classInit's piece, when every such vote for it agrees.
+  descriptor-ref - in a multi-class __sinit piece, a function whose whole-body references
+                   hit only descriptors stored by one registration block takes that
+                   block's class (same-piece only; globally it has 2 wrongs).
+  vt-slot-aug    - a slot of a class's own vtable (holders from the class-bases table
+                   union classInit-extracted own vtables, vt_pred namings excluded)
+                   whose holder class is the piece evidence's singleton.
+  sinit-stub     - a tiny const-return stub (lis/addi r3 ... blr) whose only BL sites
+                   all lie in __sinit registration blocks of one class takes that
+                   class: its return value is stored into those blocks' descriptors.
+  sinit-vtable also places before-__sinit slots of a stored vtable when the same
+  vtable has a slot trailing the __sinit (the adaptor block sits just before it).
+  BL callers are attributed to the nearest canonical start (listed function,
+  __sinit or classInit), not just the previous listed function: a site inside a
+  __sinit/classInit body between listed functions is that body's call.
   The tail rule also abstains when the candidate's span holds PMF sub-starts unanimous
   for another class, or when the next piece's __sinit calls/registers it (that piece's
   global ctor/dtor pair, tailed wrongly from the piece before).
@@ -837,14 +851,6 @@ def main():
                 out.update(w for w in vtable_slots(e, r, main_elf) if p['lo'] <= w < p['hi'])
         return out
 
-    def sinit_vtable_slots(p, s):
-        e = elfs[p['m']]
-        out = set()
-        for r in set(refs_of(e, s)[0]):
-            if e.is_data(r):
-                out.update(w for w in vtable_slots(e, r, main_elf) if s < w < p['hi'])
-        return out
-
     # Profiles: the class each classInit builds.
     piece_of = {p['start']: i for i, p in enumerate(pieces) if p['start']}
 
@@ -900,6 +906,9 @@ def main():
             return None
         return vs[0][0]
 
+    for p in pieces:
+        p['cls0'] = p['cls']   # pre-prediction naming, for holder credit below
+
     vt_named_pieces = []
     for p in pieces:
         if not p['cls'] and p['start']:
@@ -908,6 +917,29 @@ def main():
                 p['cls'] = pred
                 p['vt_pred'] = True
                 vt_named_pieces.append(p)
+
+    # vt-slot-aug holders: class-bases in_vtable holders union own-vtable slot
+    # holders extracted from each classInit, credited to the classInit's
+    # pre-prediction naming (vt_pred pieces excluded: their holder class would
+    # be the very prediction being tested).
+    holders_aug = collections.defaultdict(set)
+    for w, cs in in_vtable.items():
+        holders_aug[w] |= {c for c in cs if re.match(r'^[A-Za-z_]\w*$', c)}
+    for ci, d in cinit.items():
+        vt = d.get('vtable')
+        if vt is None:
+            continue
+        pi = piece_of.get(ci)
+        if pi is None or pieces[pi].get('vt_pred'):
+            continue
+        holder = pieces[pi].get('cls0')
+        if not holder or not re.match(r'^[A-Za-z_]\w*$', holder):
+            continue
+        e = elfs[d['m']]
+        if e.word(vt) is None:
+            e = next((x for x in elfs.values() if x.word(vt) is not None), e)
+        for w in vtable_slots(e, vt, main_elf):
+            holders_aug[w].add(holder)
 
     owner, how, evidence_of = {}, {}, {}
     score = collections.defaultdict(lambda: [0, 0])  # rule -> [agrees, disagrees] on known owners
@@ -946,14 +978,30 @@ def main():
         # the next __sinit's TU begins - the Wendy piece's first template zone
         # ends well before its second __sinit).
         ends_sorted = sorted(p['ends'])
+        fs_set = set(p['fs'])
+        e = elfs[p['m']]
         for i, s in enumerate(ends_sorted):
             if len(sinit_names[s]) != 1:
                 continue
             c = next(iter(sinit_names[s]))
             bound = ends_sorted[i + 1] if i + 1 < len(ends_sorted) else p['hi']
-            for f in sinit_vtable_slots(p, s):
-                if f < bound:
+            prev_bound = ends_sorted[i - 1] if i else p['lo']
+            for r in set(refs_of(e, s)[0]):
+                if not e.is_data(r):
+                    continue
+                slots = [w for w in vtable_slots(e, r, main_elf) if w in fs_set]
+                after = [w for w in slots if s < w < bound]
+                for f in after:
                     place(f, c, 'sinit-vtable', f'after the __sinit at 0x{s:08x} ({c} states), a slot of a vtable it stores')
+                # Before the __sinit, template adaptors of the same vtable sit
+                # just ahead of it; the trailing slot is the witness that this
+                # head is the __sinit's own template vtable (lane AB: the
+                # witness set is 120 agree / 0 disagree on placed rows).
+                if after:
+                    for f in slots:
+                        if prev_bound <= f < s:
+                            place(f, c, 'sinit-vtable',
+                                  f'before the __sinit at 0x{s:08x} ({c} states), a slot of a vtable it stores whose slots also trail that __sinit')
 
     # Mixed-piece corrections (lane Q): exact per-block signals ahead of the
     # file/between/tail stages, which otherwise sweep a mixed piece's later
@@ -1054,6 +1102,65 @@ def main():
             place(ctor, c, 'ci-ctor',
                   f'constructor called by a classInit whose piece evidence is {c} alone')
 
+    # descriptor-ref: descriptors (registrator r3 / block store targets) of a
+    # multi-class __sinit's blocks; a same-piece function referencing only
+    # one block class's descriptors takes that class.
+    descriptor_class = {}
+    for m, e in elfs.items():
+        for s in sinits[m]:
+            if len(sinit_names[s]) <= 1:
+                continue
+            refs, stores, calls = sinit_events(e, s)
+            cuts = [pc for pc, t, _r in calls if t == REGISTRATOR[m]] + [1 << 32]
+            prev = s
+            for rpc in cuts:
+                names = set()
+                for pc, ea in refs:
+                    if prev <= pc < rpc:
+                        st = e.cstr(ea)
+                        mm = STATE.match(st) if st else None
+                        if mm:
+                            names.add(mm.group(1))
+                for pc, ea, v in stores:
+                    if prev <= pc < rpc and v is not None:
+                        st = e.cstr(v)
+                        mm = STATE.match(st) if st else None
+                        if mm:
+                            names.add(mm.group(1))
+                if len(names) == 1:
+                    c = next(iter(names))
+                    eas = {ea for pc, ea, _v in stores if prev <= pc < rpc}
+                    eas |= {regs.get(3) for pc, t, regs in calls
+                            if pc == rpc and t == REGISTRATOR[m] and regs.get(3) is not None}
+                    for ea in eas:
+                        if descriptor_class.get(ea) in (None, c):
+                            descriptor_class[ea] = c
+                        else:
+                            descriptor_class[ea] = None
+                prev = rpc + 4
+    for p in pieces:
+        if not any(len(sinit_names[s]) > 1 for s in p['ends']):
+            continue
+        el = elfs[p['m']]
+        for a in p['fs']:
+            nxt = next((x for x in funcs[p['m']] if x > a), p['hi'])
+            hits = {descriptor_class[r] for r in refs_range(el, a, nxt) if descriptor_class.get(r)}
+            if len(hits) == 1:
+                c = next(iter(hits))
+                place(a, c, 'descriptor-ref',
+                      f'references only {c} registration descriptors of its piece\'s multi-class __sinit')
+
+    # vt-slot-aug: own-vtable slot whose holder class is the piece evidence.
+    for w, hs in holders_aug.items():
+        p = piece_of_addr.get(w)
+        if p is None:
+            continue
+        cand = hs & evidence(p, w)
+        if len(cand) == 1:
+            c = next(iter(cand))
+            place(w, c, 'vt-slot-aug',
+                  f'a slot of {c}\'s own vtable (class-bases + classInit-extracted holders); piece evidence agrees')
+
     # Inside a file.
     for p in pieces:
         if p['multi'] or len(p['ends']) > 1:
@@ -1107,10 +1214,16 @@ def main():
         if len(roots) == 1:
             pending_vtable.append((a, roots[0], 'slot of ' + ', '.join(sorted(cs))))
 
-    # Callers: bl targets by calling function.
+    # Callers: bl targets by calling function. Sites attribute to the nearest
+    # preceding canonical start (listed function, __sinit or classInit): a
+    # site inside a __sinit/classInit body between listed functions is that
+    # body's call, not the previous listed function's (lane AF).
+    union_starts = {m: sorted(set(funcs[m]) | set(sinits[m]) |
+                              {a for a, d in cinit.items() if d['m'] == m})
+                    for m in MODULES}
     callers = collections.defaultdict(set)
     for m, elf in elfs.items():
-        starts = funcs[m]
+        starts = union_starts[m]
         for s, e in elf.text:
             idx = 0
             for pc in range(s, e, 4):
@@ -1321,6 +1434,94 @@ def main():
 
     while fill(guard_callers=True):
         pass
+
+    # sinit-stub: a tiny const-return stub whose only BL sites (corpus-wide
+    # in its module, raw scan) all lie in __sinit registration blocks of one
+    # class takes that class; the block stores its return into the block's
+    # descriptor at +0x30. Staged before sole-caller, whose span/canonical
+    # attribution of those sites is exactly what misleads it.
+    stub_ranges = []   # (lo, hi, class, module)
+    for m, e in elfs.items():
+        for s in sinits[m]:
+            send = refs_of(e, s)[2]
+            if len(sinit_names[s]) == 1:
+                stub_ranges.append((s, send, next(iter(sinit_names[s])), m))
+            elif len(sinit_names[s]) > 1:
+                ev_refs, ev_stores, ev_calls = sinit_events(e, s)
+                cuts = [pc for pc, t, _r in ev_calls if t == REGISTRATOR[m]] + [1 << 32]
+                prev = s
+                for rpc in cuts:
+                    bnames = set()
+                    for pc, ea in ev_refs:
+                        if prev <= pc < rpc:
+                            st = e.cstr(ea)
+                            mm = STATE.match(st) if st else None
+                            if mm:
+                                bnames.add(mm.group(1))
+                    for pc, ea, v in ev_stores:
+                        if prev <= pc < rpc and v is not None:
+                            st = e.cstr(v)
+                            mm = STATE.match(st) if st else None
+                            if mm:
+                                bnames.add(mm.group(1))
+                    if len(bnames) == 1:
+                        stub_ranges.append((prev, rpc if rpc < (1 << 32) else send,
+                                            next(iter(bnames)), m))
+                    prev = rpc + 4
+
+    def stub_shaped(elf, a):
+        words = []
+        for k in range(5):
+            w = elf.word(a + 4 * k)
+            if w is None:
+                return False
+            words.append(w)
+            if w == 0x4e800020:
+                break
+        else:
+            return False
+        if len(words) < 3 or words[-1] != 0x4e800020:
+            return False
+        for j, w in enumerate(words[:-1]):
+            op, d, aa = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+            if j == 0 and not (op == 15 and d == 3):
+                return False
+            if j == 1 and not (op == 14 and d == 3 and aa == 3):
+                return False
+            if j >= 2 and not (d == 3 and aa in (0, 3) and op in (14, 15, 24)):
+                return False
+        return True
+
+    stub_targets = {a for m, l in funcs.items() for a in l if stub_shaped(elfs[m], a)}
+    stub_sites = collections.defaultdict(list)
+    for m, elf in elfs.items():
+        for s0, e0 in elf.text:
+            for pc in range(s0, e0, 4):
+                w = elf.word(pc)
+                if w is None or w >> 26 != 18 or w & 3 != 1:
+                    continue
+                li = w & 0x03fffffc
+                if li & 0x02000000:
+                    li -= 0x04000000
+                t = (pc + li) & 0xFFFFFFFF
+                if t in stub_targets and module_of.get(t) == m:
+                    stub_sites[t].append(pc)
+    for a in sorted(stub_targets):
+        m = module_of[a]
+        sites = stub_sites.get(a, [])
+        if not sites:
+            continue
+        classes = set()
+        for pc in sites:
+            hit = [c for lo, hi, c, mm in stub_ranges if mm == m and lo <= pc < hi]
+            if len(hit) != 1:
+                classes = set()
+                break
+            classes.add(hit[0])
+        if len(classes) == 1:
+            c = next(iter(classes))
+            place(a, c, 'sinit-stub',
+                  f'const-return stub called only from {c} __sinit blocks (return stored into their descriptors)')
 
     # sole-caller: every BL caller (excluding self) already has one owner C,
     # and C is in the piece's leave-self-out evidence or is the piece's named

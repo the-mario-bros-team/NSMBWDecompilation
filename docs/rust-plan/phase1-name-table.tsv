@@ -2116,8 +2116,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 2116	d_basesNP	0x80614c50	0x807822d0	src/menus/event_opening_title.rs	fn_80614c50	dEventOpeningTitle_c::initializeState_PressButtonExitAnimeEndWait	dEventOpeningTitle_c::initializeState_PressButtonExitAnimeEndWait()	dEventOpeningTitle_c	class	initializeState_PressButtonExitAnimeEndWait	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_layouts/d_EventOpeningTitle.h#L86 | reviewedE1:32623
 2117	d_basesNP	0x80614cc0	0x80782340	src/menus/event_opening_title.rs	fn_80614cc0	dEventOpeningTitle_c::executeState_PressButtonExitAnimeEndWait	dEventOpeningTitle_c::executeState_PressButtonExitAnimeEndWait()	dEventOpeningTitle_c	class	executeState_PressButtonExitAnimeEndWait	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_layouts\d_EventOpeningTitle.cpp | reviewedE1:32624
 2118	d_basesNP	0x80614d40	0x807823c0	src/game_data/info.rs	fn_80614d40	dInfo_c::clearGameFlag	dInfo_c::clearGameFlag( GameFlag_e flag )	dInfo_c	class	clearGameFlag	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_static/d_info.h#L189 | reviewedE1:32625
-2119	d_basesNP	0x80614ee0	0x80782560	src/game/bases.rs	fn_80614ee0				free		noName			
-2120	d_basesNP	0x80614f10	0x80782590	src/game/bases.rs	fn_80614f10				free		noName			
+2119	d_basesNP	0x80614ee0	0x80782560	src/menus/event_opening_title.rs	fn_80614ee0				free		noName			
+2120	d_basesNP	0x80614f10	0x80782590	src/menus/event_opening_title.rs	fn_80614f10				free		noName			
 2121	d_basesNP	0x80614f40	0x807825c0	src/menus/event_opening_title.rs	fn_80614f40				free		noName			
 2122	d_basesNP	0x80615340	0x807829c0	src/menus/event_opening_title.rs	fn_80615340				free		noName			
 2123	d_basesNP	0x80615460	0x80782ae0	src/menus/file_select.rs	fn_80615460	dFileSelect_c::dFileSelect_c	dFileSelect_c::dFileSelect_c()	dFileSelect_c	class	dFileSelect_c	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_layouts/d_FileSelect.h#L20 | reviewedE1:32628
@@ -3865,7 +3865,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3865	d_basesNP	0x806a8980	0x80816000	src/objects/jr_floor_fire_mgr.rs	fn_806a8980				free		noName			
 3866	d_basesNP	0x806a8a40	0x808160c0	src/objects/jr_floor_fire_mgr.rs	fn_806a8a40				free		noName			
 3867	d_basesNP	0x806a8aa0	0x80816120	src/objects/jr_floor_fire_mgr.rs	fn_806a8aa0				free		noName			
-3868	d_basesNP	0x806a8b90	0x80816210	src/objects/jr_floor_fire_mgr.rs	fn_806a8b90				free		noName			
+3868	d_basesNP	0x806a8b90	0x80816210	src/objects/jr_floor_fire.rs	fn_806a8b90				free		noName			
 3869	d_basesNP	0x806a8dd0	0x80816450	src/objects/jr_floor_fire.rs	fn_806a8dd0				free		noName			
 3870	d_basesNP	0x806a8ee0	0x80816560	src/objects/jr_floor_fire.rs	fn_806a8ee0				free		noName			
 3871	d_basesNP	0x806a93d0	0x80816a50	src/objects/jr_floor_fire_mgr.rs	fn_806a93d0				free		noName			
@@ -4210,13 +4210,13 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4210	d_basesNP	0x806c5ee0	0x80833560	src/bosses/lemmy_foothold_main.rs	fn_806c5ee0				free		noName			
 4211	d_basesNP	0x806c61e0	0x80833860	src/bosses/lemmy_foothold_main.rs	fn_806c61e0				free		noName			
 4212	d_basesNP	0x806c6210	0x80833890	src/bosses/lemmy_foothold_main.rs	fn_806c6210				free		noName			
-4213	d_basesNP	0x806c62a0	0x80833920	src/bosses/lemmy_foothold_main.rs	fn_806c62a0				free		noName			
-4214	d_basesNP	0x806c62b0	0x80833930	src/bosses/lemmy_foothold_main.rs	fn_806c62b0				free		noName			
-4215	d_basesNP	0x806c62c0	0x80833940	src/bosses/lemmy_foothold_main.rs	fn_806c62c0				free		noName			
+4213	d_basesNP	0x806c62a0	0x80833920	src/bosses/lemmy_foothold.rs	fn_806c62a0				free		noName			
+4214	d_basesNP	0x806c62b0	0x80833930	src/bosses/lemmy_foothold.rs	fn_806c62b0				free		noName			
+4215	d_basesNP	0x806c62c0	0x80833940	src/bosses/lemmy_foothold.rs	fn_806c62c0				free		noName			
 4216	d_basesNP	0x806c62d0	0x80833950	src/bosses/lemmy_foothold.rs	fn_806c62d0				free		noName			
-4217	d_basesNP	0x806c6480	0x80833b00	src/bosses/lemmy_foothold_main.rs	fn_806c6480				free		noName			
-4218	d_basesNP	0x806c6680	0x80833d00	src/bosses/lemmy_foothold_main.rs	fn_806c6680				free		noName			
-4219	d_basesNP	0x806c6770	0x80833df0	src/bosses/lemmy_foothold_main.rs	fn_806c6770				free		noName			
+4217	d_basesNP	0x806c6480	0x80833b00	src/bosses/lemmy_foothold.rs	fn_806c6480				free		noName			
+4218	d_basesNP	0x806c6680	0x80833d00	src/bosses/lemmy_foothold.rs	fn_806c6680				free		noName			
+4219	d_basesNP	0x806c6770	0x80833df0	src/bosses/lemmy_foothold.rs	fn_806c6770				free		noName			
 4220	d_basesNP	0x806c6e40	0x808344c0	src/bosses/lemmy_foothold_main.rs	fn_806c6e40				free		noName			
 4221	d_basesNP	0x806c6f00	0x80834580	src/bosses/lemmy_foothold.rs	fn_806c6f00				free		noName			
 4222	d_basesNP	0x806c7040	0x808346c0	src/bosses/lemmy_foothold.rs	fn_806c7040				free		noName			
@@ -4847,10 +4847,10 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4847	d_basesNP	0x806f51f0	0x80862870	src/enemies/mega_hammer.rs	fn_806f51f0				free		noName			
 4848	d_basesNP	0x806f5220	0x808628a0	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f5220	daMiddleBGForCastleLudwig_c_classInit	daMiddleBGForCastleLudwig_c_classInit()		free	daMiddleBGForCastleLudwig_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_middle_bg_for_castle_ludwig.h#L10 | reviewedE1:34933
 4849	d_basesNP	0x806f5250	0x808628d0	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f5250	daBottomBGForCastleLudwig_c_classInit	daBottomBGForCastleLudwig_c_classInit()		free	daBottomBGForCastleLudwig_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_middle_bg_for_castle_ludwig.h#L41 | reviewedE1:34934
-4850	d_basesNP	0x806f52a0	0x80862920	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f52a0				free		noName			
+4850	d_basesNP	0x806f52a0	0x80862920	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f52a0				free		noName			
 4851	d_basesNP	0x806f52b0	0x80862930	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f52b0				free		noName			
-4852	d_basesNP	0x806f5330	0x808629b0	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f5330				free		noName			
-4853	d_basesNP	0x806f5640	0x80862cc0	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f5640				free		noName			
+4852	d_basesNP	0x806f5330	0x808629b0	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f5330				free		noName			
+4853	d_basesNP	0x806f5640	0x80862cc0	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f5640				free		noName			
 4854	d_basesNP	0x806f5a30	0x808630b0	src/objects/bottom_bg_for_castle_ludwig.rs	fn_806f5a30				free		noName			
 4855	d_basesNP	0x806f5f00	0x80863580	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f5f00				free		noName			
 4856	d_basesNP	0x806f6040	0x808636c0	src/objects/middle_bg_for_castle_ludwig.rs	fn_806f6040				free		noName			

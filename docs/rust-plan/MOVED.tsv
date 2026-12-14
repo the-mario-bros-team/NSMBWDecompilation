@@ -13370,3 +13370,15 @@ address	function	from	to
 0x806f8ad0	fn_806f8ad0	src/objects/mini_game_gun_battery_mgr_obj.rs	src/objects/mini_game_gun_battery_mgr.rs
 0x806fca20	fn_806fca20	src/objects/mini_game_wire_mesh_mgr_obj.rs	src/objects/mini_game_wire_mesh_mgr.rs
 0x80720630	fn_80720630	src/stage/peach_castle_sequence_mgr_obj.rs	src/stage/peach_castle_sequence_mgr.rs
+0x80614ee0	fn_80614ee0	src/game/bases.rs	src/menus/event_opening_title.rs
+0x80614f10	fn_80614f10	src/game/bases.rs	src/menus/event_opening_title.rs
+0x806a8b90	fn_806a8b90	src/objects/jr_floor_fire_mgr.rs	src/objects/jr_floor_fire.rs
+0x806c62a0	fn_806c62a0	src/bosses/lemmy_foothold_main.rs	src/bosses/lemmy_foothold.rs
+0x806c62b0	fn_806c62b0	src/bosses/lemmy_foothold_main.rs	src/bosses/lemmy_foothold.rs
+0x806c62c0	fn_806c62c0	src/bosses/lemmy_foothold_main.rs	src/bosses/lemmy_foothold.rs
+0x806c6480	fn_806c6480	src/bosses/lemmy_foothold_main.rs	src/bosses/lemmy_foothold.rs
+0x806c6680	fn_806c6680	src/bosses/lemmy_foothold_main.rs	src/bosses/lemmy_foothold.rs
+0x806c6770	fn_806c6770	src/bosses/lemmy_foothold_main.rs	src/bosses/lemmy_foothold.rs
+0x806f5640	fn_806f5640	src/objects/bottom_bg_for_castle_ludwig.rs	src/objects/middle_bg_for_castle_ludwig.rs
+0x806f52a0	fn_806f52a0	src/objects/bottom_bg_for_castle_ludwig.rs	src/objects/middle_bg_for_castle_ludwig.rs
+0x806f5330	fn_806f5330	src/objects/bottom_bg_for_castle_ludwig.rs	src/objects/middle_bg_for_castle_ludwig.rs

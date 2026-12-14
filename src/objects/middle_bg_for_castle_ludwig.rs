@@ -291,3 +291,144 @@ pub unsafe fn fn_806f52b0(this: usize) -> usize {
     abi_call5!(0x802D_C9A0, this + 0x584, 0x8007_F7A0, 0x8007_F810, 0xE4, 2);
     this
 }
+
+/// Binds the `W7_shiroboss_bg_M` background pane and pushes the burst flag.
+///
+/// # Original
+/// - Ghidra: `FUN_806f5640` at `0x806F_5640` (292 bytes)
+/// - Synthetic base: `0x8060_0000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f5640_FUN_806f5640.c`
+///
+/// # Arguments
+/// * `this` - live actor; pane factory `+0x524`, resource `+0x540`, binding
+///   `+0x544`, interface `+0x548`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Creates the `+0x524` pane block (`0x20` bytes, priority `-1`,
+/// `[0x8037_7C48]`), loads `g3d/W7_shiroboss_bg_M.brres` into `+0x540` and
+/// binds it through `0x8023_9E30`/`0x8016_9D90`, verifies the `+0x548`
+/// interface against the `0x802F_8FF0` token, calls interface slot `0x20` with
+/// `0x30001`, then releases `+0x544` and `+0x524`.
+///
+/// # Safety
+/// `this` must be live, `0x8042_A038` and `0x8037_7C48` initialised, and the
+/// `+0x548` object valid; the last virtual call uses the verified pointer and
+/// reproduces the original's null dereference when verification fails.
+///
+/// # Confidence
+/// high - both strings, the `-1`/`0x20` arguments, the `0x802F_8FF0` token,
+/// the `0x30001` command and the `+8`/`+0x20` slots are literal. The Ghidra
+/// `func_0x801c0500`-style `addic.` idiom does not occur here; every call
+/// argument is explicit in the raw words, including the `bclr`-paired
+/// `chosen == 0` path.
+pub unsafe fn fn_806f5640(this: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        this + 0x524,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_1554u32),
+        crate::platform::rel(0x8080_1538u32)
+    );
+    platform::write_u32(this + 0x540, resource);
+
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + 0x540, crate::platform::rel(0x8080_1554u32))]);
+    abi_call6!(
+        0x8016_9D90,
+        this + 0x544,
+        binding.as_mut_ptr() as u32,
+        this + 0x524,
+        0x60,
+        1,
+        0
+    );
+
+    let object = platform::read_u32(this + 0x548) as usize;
+    let mut verified = false;
+    if object != 0 {
+        let mut token = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);
+        let function = platform::read_u32(platform::read_u32(object) as usize + 8) as usize;
+        if abi_call2!(function, object, token.as_mut_ptr() as u32) != 0 {
+            verified = true;
+        }
+    }
+    let chosen = if verified { object } else { 0 };
+    let function = platform::read_u32(platform::read_u32(chosen) as usize + 0x20) as usize;
+    abi_call3!(function, chosen, 0x30_0001, 0);
+
+    abi_call1!(0x8006_4BE0, this + 0x544);
+    abi_call1!(0x8006_90E0, this + 0x524);
+}
+
+/// Returns the static class record `0x80377A04`.
+///
+/// # Original
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Ghidra: `FUN_806f52a0` at `0x806F52A0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f52a0_FUN_806f52a0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The main.dol address `0x80377A04`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None; the value is a constant.
+///
+/// # Confidence
+/// medium - the returned constant is literal, but the record's role (class
+/// name/type info) is `// unknown:`.
+pub unsafe fn fn_806f52a0() -> u32 {
+    0x8037_7A04
+}
+
+/// Destroys the `0x768`-byte screen and optionally frees it.
+///
+/// # Original
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Ghidra: `FUN_806f5330` at `0x806F5330` (140 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f5330_FUN_806f5330.c`
+///
+/// # Arguments
+/// - `this`: object built by [`fn_806f52b0`], or `0`.
+/// - `free`: when greater than zero, the storage is released too.
+///
+/// # Returns
+/// `this`, as the C does.
+///
+/// # Side effects
+/// Tears down the state machine at `+0x584` (`0x802DCA98`), then the objects at
+/// `+0x544` and `+0x524`, calls `0x80095130(this, 0)` and optionally
+/// `0x80162920` (operator delete).
+///
+/// # Safety
+/// `this` must be a live object or `0`; `free` must match the allocation state.
+///
+/// # Confidence
+/// high - every teardown call and the conditional delete are literal.
+pub unsafe fn fn_806f5330(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call4!(0x802D_CA98, this + 0x584, 0x8007_F810, 0xE4, 2);
+        abi_call2!(0x8016_9D20, this + 0x544, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + 0x524, 0xFFFF_FFFF);
+        abi_call2!(0x8009_5130, this, 0);
+        if free > 0 {
+            abi_call1!(0x8016_2920, this);
+        }
+    }
+    this
+}

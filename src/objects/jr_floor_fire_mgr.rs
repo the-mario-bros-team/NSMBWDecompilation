@@ -223,59 +223,6 @@ pub unsafe fn fn_806a8a40(owner: usize, position: usize) -> i32 {
     }
 }
 
-/// Handles one collision for the fireplace actor.
-///
-/// When the other actor's `+0x38C` byte is `1`, its vtable slot `+0x3F4` runs
-/// with `(other, owner, 0)` and the owner switches to the state descriptor
-/// `0x8082BBC8` through class slot `+0xD4`. Otherwise a `+0x2D` event byte of
-/// `2` sets bit `1` of `+0xA1` and runs [`fn_806a8dd0`].
-///
-/// # Original
-/// - Ghidra: `FUN_806a8b90` at `0x806A8B90` (148 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8b90_FUN_806a8b90.c`
-///
-/// # Arguments
-/// * `record` - the owner's collision record; `+0x04` owner, `+0xA1` flags.
-/// * `event` - the event; `+0x04` the other actor, `+0x2D` the event kind.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Two virtual calls in the hit branch; the burst body plus a flag write in the
-/// fire branch.
-///
-/// # Safety
-/// Both records must be live; the owner's class vtable must be valid.
-///
-/// # Confidence
-/// medium - every offset and call slot is literal; that `+0x38C == 1` means
-/// "hit by a player" is inferred from the identical test in [`fn_806a6450`].
-pub unsafe fn fn_806a8b90(record: usize, event: usize) {
-    let other = platform::read_u32(event + 4) as usize;
-    let owner = platform::read_u32(record + 4) as usize;
-
-    if platform::read_u8(other + 0x38C) == 1 {
-        let other_vtable = platform::read_u32(other + 0x60) as usize;
-        abi_call3!(
-            platform::read_u32(other_vtable + 0x3F4) as usize,
-            other,
-            owner,
-            0
-        );
-        let owner_vtable = platform::read_u32(owner + 0x60) as usize;
-        abi_call2!(
-            platform::read_u32(owner_vtable + 0xD4) as usize,
-            owner,
-            crate::platform::rel(0x8082_BBC8u32)
-        );
-    } else if platform::read_u8(event + 0x2D) == 2 {
-        platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
-        crate::platform::in_frame(crate::platform::rel(0x806A_8DD0u32), || fn_806a8dd0(owner));
-    }
-}
-
 /// Builds an aim point 224 units above an actor plus a counted forward advance.
 ///
 /// Computes `0.5 * owner[+0x424] + (owner[+0x414] - 224)`, adds

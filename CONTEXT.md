@@ -104,8 +104,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL owners: `tools/rel-owners.py` places 7,366 of 7,649 ownerless REL
-    functions and the move has run (`38acf57`): 283 are still unowned
+  - REL owners: `tools/rel-owners.py` places 7,376 of 7,649 ownerless REL
+    functions and the move has run (`38acf57`): 273 are still unowned
     (`docs/LAYOUT.md`, "Still to do"). The 15 player-owned functions have now
     moved out of `bases.rs` (`da2DPlayer_c` -> `src/player/n2_d_player.rs`,
     `daYoshiEgg_c` -> `src/player/yoshi/yoshi_egg.rs`, `daYoshiFire_c` -> new
@@ -116,13 +116,20 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     known class, intersected with piece evidence, sole-caller veto; 27/0),
     the per-__sinit `sinit-vtable` extension that placed the 17 Wendy
     template functions, and `sole-caller` (every BL caller already owned by
-    one class in the piece evidence; strict snapshot form, 213/0) placing
-    the 4 BIGKARON helpers and 6 others. Still open: 84 unnamed profiles,
-    Wendy TU2-TU5 segments, and head-of-module CRT glue
-    (24, deliberately ownerless) - each needs a signal that clears the
-    ~100% bar. `head-gap` (singleton-evidence piece heads before the first
+    one class in the piece evidence; strict snapshot form, 212/0 under
+    canonical-start attribution) placing the 4 BIGKARON helpers and 6
+    others. `head-gap` (singleton-evidence piece heads before the first
     pre-__sinit anchor, or dual-named pieces with no anchor; 101/0) placed
-    the last 8 such functions.
+    the last 8 such functions, and the lane Q/W/AA/AB/AC/AD stack
+    (`span-pmf`, `handler-slot`, `ci-elim`, `ci-ctor`, `descriptor-ref`,
+    `vt-slot-aug`, any-position `sinit-vtable`, `sinit-stub`) fixed the
+    mixed-piece wrong owners and placed the last chain-break rows.
+    Terminal state: the 273 unowned are unplaceable in principle, not
+    merely unplaced - 194 in unnamed-profile pieces whose classes are in
+    no owner vocabulary or collide as siblings (lanes D/I/S/X/AE), 50 in
+    the Wendy TU3-TU5 segments (lanes J/N/S), 24 head-of-module CRT glue
+    (lanes G/Z), and 5 bases-mixed functions (Lift twin-vtable pair,
+    WmMap trio; lanes P/T/Y). See `docs/LAYOUT.md` "Still to do".
   - Coverage: `scripts/rust-sweep.ps1 -Scenes <file>` runs scene lists
     (`scripts/scenes/`: `check.txt`, `a.txt`, `b.txt` ran on 2026-12-01;
     `c.txt` has untested multiplayer and world-map press scripts) and
@@ -353,6 +360,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   unowned. Lane S terminal audit: 240 of the then-273 are unplaceable in
   principle (24 CRT glue, 50 Wendy TU, 166 unnamed-absent); lanes R/T
   closed the CAMERA BSS-vtable and whole-body sinit-vtable routes.
+  Sixth follow-up (terminal): `descriptor-ref` (same-piece block
+  descriptors; placed JR 0x806a8b90 plain), `vt-slot-aug` (class-bases +
+  classInit own-vtable holders; 104/0; placed Lemmy Foothold slots x3 +
+  MiddleBG f5640, flipped 5330 Bottom->Middle), `sinit-vtable` any-position
+  with same-head witness (placed the dEvent adaptor pair; 120 agree / 0
+  disagree placed-consistency, LOO vacuous by construction), `sinit-stub`
+  (const-return stubs called only from one class's __sinit blocks; placed
+  the Lemmy trio Foothold, flipped f52a0 Bottom->Middle), and canonical
+  BL attribution (listed ∪ __sinit ∪ classInit starts; sole-caller
+  213/0 -> 212/0, the ungated-callers diagnostic 94/8 -> 94/0, data-pure
+  27/0 -> 29/0). Net +10/-0/+2 flips (lane AG fork-verified composition):
+  owners 7,366 -> 7,376, 273 unowned, all in the terminal buckets above.
+  Lane X proved the matched-collision profiles are siblings (aliases share
+  the exact vtable object 90/90; targets' vtables and slots all differ),
+  lane Z showed main CRT equivalents are themselves ownerless, lane AH
+  found no hidden multi-block sinits, lane AE's residual families fire 0.
+  The 325-function goal is complete to the evidence: every remaining
+  function has been through every signal family (~35 lanes, A-AK) and
+  either placed at ~100%-of-predictions precision or documented above as
+  bearing no class signal in any vocabulary the assigner may use.
 - **2026-12-13, Claude on PLEXPC (Phase 1 switch complete + player typing):**
   every tabled body is switched in by default except the 108 documented
   `EXCLUDED` in `crates/native-hooks/src/lib.rs` (never-returns, `asm!` stubs,
