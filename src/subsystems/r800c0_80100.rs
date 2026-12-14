@@ -964,17 +964,16 @@ pub unsafe fn fn_800ee250(this: u32, deleting: i32) -> u32 {
 pub unsafe fn fn_800ee2b0(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         let base = this as usize;
-        write_u32(base, 0x8032_BBB8);
+        write_u32(base, 0x8031_BBB8);
         let items = read_u32(base + 0xB64);
         if items != 0 {
-            let count = read_u32(base + 0xB68);
             let mut i = 0u32;
-            while i < count {
-                let entry = read_u32(items as usize + i as usize * 4);
+            while i < read_u32(base + 0xB68) {
+                let entry = read_u32(read_u32(base + 0xB64) as usize + i as usize * 4);
                 platform::call1(0x800F_1AA0, entry);
                 i += 1;
             }
-            platform::call1(0x802B_9280, items);
+            platform::call1(0x802B_9280, read_u32(base + 0xB64));
         }
         let child = read_u32(base + 0xBF4);
         if child != 0 {
@@ -983,7 +982,7 @@ pub unsafe fn fn_800ee2b0(this: u32, deleting: i32) -> u32 {
         platform::call4(
             0x802D_CA98,
             this.wrapping_add(0xC8),
-            0x800F_E3D0,
+            0x800E_E3D0,
             0x48,
             0x10,
         );
@@ -3480,7 +3479,7 @@ pub unsafe fn fn_800ea5a0(this: u32, text: u32) -> u32 {
 /// vtable install and the per-record call.
 pub unsafe fn fn_800f3500(this: u32, deleting: i32) -> u32 {
     if this != 0 {
-        write_u32(this as usize, 0x8032_BE20);
+        write_u32(this as usize, 0x8031_BE20);
         let mut index = 0u32;
         while index < 64 {
             let entry = this
@@ -6131,7 +6130,7 @@ pub unsafe fn fn_800f6710(this: u32, a: u32, b: u32, c: u32) {
     );
     let node = platform::call1(0x802B_9210, 12);
     if node != 0 {
-        platform::call0(0x8016_A010);
+        platform::call1(0x8016_A010, node);
         platform::write_u32(node as usize, 0x8031_BC14);
     }
     platform::write_u32((this + 0x164) as usize, node);
@@ -6634,33 +6633,29 @@ pub unsafe fn fn_800e3930(this: u32) {
         return;
     }
     let object = read_u32(0x8042_A440);
-    if crate::game::bases::vmethod0(object as usize, 0x10) != 1 {
-        return;
-    }
-    if platform::call1(0x800B_3B50, 0xFFFF_FFFF) != 0
-        || platform::read_u8(this as usize + 0xC) != 0
+    // 0x800E3990: the cntlzw idiom continues only when the result is 1;
+    // every other exit below goes to the tail at 0x800E3A28, not epilogue.
+    if crate::game::bases::vmethod0(object as usize, 0x10) == 1
+        && platform::call1(0x800B_3B50, 0xFFFF_FFFF) == 0
+        && platform::read_u8(this as usize + 0xC) == 0
     {
-        return;
+        let mut timer = read_u32(this as usize + 4);
+        if timer != 0 {
+            timer = timer.wrapping_sub(92);
+            write_u32(this as usize + 4, timer);
+            if (timer as i32) < 0 {
+                write_u32(this as usize + 4, 0);
+                platform::call1(0x800E_3A60, this);
+            }
+            if platform::read_u8(this as usize + 0xA) == 0 {
+                let quotient = ((read_u32(this as usize + 4) as i32).wrapping_add(4095) >> 12) as i16;
+                if quotient <= 100 && platform::read_u8(this as usize + 0xB) == 0 {
+                    write_u8(this as usize + 0xB, 1);
+                    platform::call2(0x8019_BC50, read_u32(0x8042_A4A8), 16);
+                }
+            }
+        }
     }
-    let mut timer = read_u32(this as usize + 4);
-    if timer == 0 {
-        return;
-    }
-    timer = timer.wrapping_sub(92);
-    write_u32(this as usize + 4, timer);
-    if (timer as i32) < 0 {
-        write_u32(this as usize + 4, 0);
-        platform::call1(0x800E_3A60, this);
-    }
-    if platform::read_u8(this as usize + 0xA) != 0 {
-        return;
-    }
-    let quotient = ((read_u32(this as usize + 4) as i32).wrapping_add(4095) >> 12) as i16;
-    if quotient > 100 || platform::read_u8(this as usize + 0xB) != 0 {
-        return;
-    }
-    write_u8(this as usize + 0xB, 1);
-    platform::call2(0x8019_BC50, read_u32(0x8042_A4A8), 16);
     let player = platform::guest_fn!(0x8010_1960usize, fn() -> u32)();
     if player != 0 {
         let count = ((read_u32(this as usize + 4) as i32).wrapping_add(4095) >> 12) as i16;
@@ -10019,7 +10014,7 @@ pub unsafe fn fn_800db800(this: u32) {
     platform::write_f32(base + 0x30, center_y);
 
     let angle0 = platform::fmuls(
-        platform::read_u16(base + 0x40) as i16 as f32 as f64,
+        platform::read_u16(base + 0x40) as f32 as f64,
         unit as f64,
     );
     let sine0 = sin_of(angle0);
@@ -10057,7 +10052,7 @@ pub unsafe fn fn_800db800(this: u32) {
     let angle1_raw = (platform::read_u16(base + 0x40) as i16 as i32)
         .wrapping_sub(platform::read_u32(base + 0x68) as i32)
         as i16;
-    let angle1 = platform::fmuls(angle1_raw as f32 as f64, unit as f64);
+    let angle1 = platform::fmuls(angle1_raw as u16 as f32 as f64, unit as f64);
     let sine1 = sin_of(angle1);
     let cosine1 = cos_of(angle1);
     let left_x = platform::fadds(
@@ -10073,7 +10068,7 @@ pub unsafe fn fn_800db800(this: u32) {
 
     let angle2 = (angle1_raw as u16)
         .wrapping_add(platform::read_u32(base + 0x6C) as u16) as i16;
-    let angle2 = platform::fmuls(angle2 as f32 as f64, unit as f64);
+    let angle2 = platform::fmuls(angle2 as u16 as f32 as f64, unit as f64);
     let sine2 = sin_of(angle2);
     let cosine2 = cos_of(angle2);
     let right_x = platform::fadds(

@@ -2691,21 +2691,21 @@ pub unsafe fn bg_unit_tile_write_cell(owner: usize, model: usize) {
         let selector = read_u32(owner + 0xc10) as i32;
         if selector >= 0 {
             layer_index = 1;
-            let base = TILE_METHOD_TABLE_LOW + selector as usize * 0xc;
+            let base = (TILE_METHOD_TABLE_LOW as u32).wrapping_add((selector as u32).wrapping_mul(12)) as usize;
             *record = [read_u32(base), read_u32(base + 4), read_u32(base + 8)];
         }
     } else if id >= 0x200 && id < 0x300 {
         let selector = read_u32(owner + 0xc14) as i32;
         if selector >= 0 {
             layer_index = 2;
-            let base = TILE_METHOD_TABLE_MID + selector as usize * 0xc;
+            let base = (TILE_METHOD_TABLE_MID as u32).wrapping_add((selector as u32).wrapping_mul(12)) as usize;
             *record = [read_u32(base), read_u32(base + 4), read_u32(base + 8)];
         }
     } else if id >= 0x300 && id < 0x400 {
         let selector = read_u32(owner + 0xc18) as i32;
         if selector >= 0 {
             layer_index = 3;
-            let base = TILE_METHOD_TABLE_HIGH + selector as usize * 0xc;
+            let base = (TILE_METHOD_TABLE_HIGH as u32).wrapping_add((selector as u32).wrapping_mul(12)) as usize;
             *record = [read_u32(base), read_u32(base + 4), read_u32(base + 8)];
         }
     }
@@ -2722,10 +2722,14 @@ pub unsafe fn bg_unit_tile_write_cell(owner: usize, model: usize) {
             layer_index,
         );
     }
-    let mut cursor: u16 = 0;
-    if crate::resource::course::object_id_in_list(read_u16(model + 0xc10) as u32, &mut cursor) != 0
+    let mut cursor = crate::platform::GuestLocal::at_frame(0x08, 0u16);
+    if platform::call2(
+        0x8008_1900,
+        read_u16(model + 0xc10) as u32,
+        cursor.as_ptr() as u32,
+    ) != 0
     {
-        bg_unit_tile_collision(owner, model, cursor as u32);
+        bg_unit_tile_collision(owner, model, read_u16(cursor.as_ptr() as usize) as u32);
     }
     let cell_table =
         read_u32(owner + read_u16(model + 0xc0a) as usize * 4 + 4) as usize;

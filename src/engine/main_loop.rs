@@ -8757,7 +8757,7 @@ pub unsafe fn fn_802e8620(x: f64) -> f64 {
         }
         if x < 0.0 {
             platform::write_u32(G_ERRNO, 0x21);
-            return platform::read_f32(D_8042_9BB8) as f64;
+            return f64::from_bits(0x7FFF_FFFF_0000_0000);
         }
     }
 

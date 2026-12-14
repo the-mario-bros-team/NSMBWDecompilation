@@ -13158,7 +13158,7 @@ pub unsafe fn fn_801f3aa0(channel: u8) -> u32 {
 /// - String: `"WUDSetHidRecvCallback()"` at `0x80346804`.
 ///
 /// # Arguments
-/// * `callback` - new callback word, called with no arguments by `0x801F6A00`.
+/// * `callback` - new callback word, called by `0x801F6A00` with the forwarded r3..r8.
 ///
 /// # Returns
 /// The previous callback installed at `0x803A380C`.
@@ -19836,8 +19836,8 @@ pub unsafe fn fn_801f8040(_arg0: u32, _arg1: u32, flag: u32) {
 /// Dispatches the WUD receive callback for application id `3`.
 ///
 /// Any other application id is reported as `"Invalid app_id %d"`. With id `3`
-/// the callback pointer at `0x803A380C` is invoked with no arguments when it is
-/// installed.
+/// the callback pointer at `0x803A380C` is invoked with the original r3..r8
+/// when it is installed.
 ///
 /// # Original
 /// - Ghidra: `FUN_801f6a00` at `0x801F6A00` (56 bytes)
@@ -19856,7 +19856,7 @@ pub unsafe fn fn_801f8040(_arg0: u32, _arg1: u32, flag: u32) {
 /// One trace, or one callback invocation.
 ///
 /// # Safety
-/// The callback, when installed, must be callable with no arguments.
+/// The callback, when installed, must accept the forwarded r3..r8 arguments.
 ///
 /// # Confidence
 /// medium - the id test and both call sites are literal; `app_id` is recovered
@@ -19871,7 +19871,9 @@ pub unsafe fn fn_801f6a00(_r3: u32, _r4: u32, _r5: u32, _r6: u32, _r7: u32, app_
     }
     let callback = platform::read_u32(WUD_HID_RECV_CALLBACK);
     if callback != 0 {
-        platform::call0(callback as usize);
+        // observed: `bcctr` with r3..r8 intact - forward them
+        // (r3 = channel, r4 = payload for __wpadReceiveCallback).
+        platform::call6(callback as usize, _r3, _r4, _r5, _r6, _r7, app_id);
     }
 }
 
@@ -27750,6 +27752,9 @@ const KPAD_PROBE_801DDAA0: usize = 0x801D_DAA0;
 /// `r2-0x4CD8`: word copied into the three accelerometer scale slots when one
 /// of the three deltas is zero (the zero-g placeholder).
 const SDA2_ACCEL_ZERO_WORD: usize = SDA2_BASE - 0x4CD8;
+/// `r2-0x4CD4`: the same zero-delta placeholder for the second sample pair
+/// (the original loads a different SDA2 word for the `+0x10` batch).
+const SDA2_ACCEL_ZERO_WORD_2: usize = SDA2_BASE - 0x4CD4;
 /// `r2-0x4CD0` / `r2-0x4CCC`: the two accelerometer offset candidates picked by
 /// the classic-controller link state.
 const SDA2_F32_4CD0: usize = SDA2_BASE - 0x4CD0;
@@ -27789,12 +27794,12 @@ unsafe fn write_f64(addr: usize, value: f64) {
 ///
 /// # Safety
 /// `dst` must be twelve writable bytes inside a KPAD channel block.
-unsafe fn kpad_accel_scale(dst: usize, sample: &[u16; 3]) {
+unsafe fn kpad_accel_scale(dst: usize, sample: &[u16; 3], zero_word_addr: usize) {
     let x = sample[0] as u32;
     let y = sample[1] as u32;
     let z = sample[2] as u32;
     if z.wrapping_mul(x).wrapping_mul(y) == 0 {
-        let placeholder = platform::read_u32(SDA2_ACCEL_ZERO_WORD);
+        let placeholder = platform::read_u32(zero_word_addr);
         platform::write_u32(dst, placeholder);
         platform::write_u32(dst + 4, placeholder);
         platform::write_u32(dst + 8, placeholder);
@@ -27906,9 +27911,9 @@ pub unsafe fn fn_801ee230(channel: u32) {
         if platform::read_u8(block + 0x68) != 0 {
             let mut sample = crate::platform::GuestLocal::new( [0u16; 3]);
             platform::in_frame(0x801E_0D30, || fn_801e0d30(channel, 0, sample.as_mut_ptr() as usize));
-            kpad_accel_scale(block + 0x04, &sample);
+            kpad_accel_scale(block + 0x04, &sample, SDA2_ACCEL_ZERO_WORD);
             platform::in_frame(0x801E_0D30, || fn_801e0d30(channel, 1, sample.as_mut_ptr() as usize));
-            kpad_accel_scale(block + 0x10, &sample);
+            kpad_accel_scale(block + 0x10, &sample, SDA2_ACCEL_ZERO_WORD_2);
             platform::write_u8(block + 0x68, 0);
         }
 

@@ -55,8 +55,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   adds 1,155 untabled Rust function addresses since `494eba2`. Native hook
   wiring and runtime lockstep are done (2026-12-10): 2,569 untabled bodies are in `GATED`
   (adapters in `crates/native-hooks/src/generated_untabled.rs`, made by
-  `tools/gen-native-adapters.mjs untabled:src/subsystems out:...`); the 40 left out, with
-  reasons, are in `docs/rust-plan/phase15-left-out.tsv`. Semantic promotion/typing remains.
+  `tools/gen-native-adapters.mjs untabled:src/subsystems out:...`); only 4 are left out
+  (2 registered but never called in 1-1, 1 checker-limit in EXCLUDED, 1 never-returns),
+  with reasons in `docs/rust-plan/phase15-left-out.tsv`. Semantic promotion/typing remains.
 - **Phase 0 is complete.**
 - **Phase 1.4 listing audit complete:** The unheld and held folders account for
   6,816 of 6,816 bodies in the current inventory. All 41 previously unresolved
@@ -64,16 +65,18 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   were promoted to high confidence and retain their verdicts.
 - **Latest seeded 1-1 gate (2026-12-10, Phase 1.5 untabled bodies switched in):** 98/98 RAM
   hashes, 13,216,297,630 instructions, 22,661 bodies switched, 394,335 validated, 0 failed,
-  13,605 inconclusive. 2,569 untabled `src/subsystems/` bodies are gated (40 left out, see
+  13,605 inconclusive. 2,569 untabled `src/subsystems/` bodies are gated (4 left out, see
   `docs/rust-plan/phase15-left-out.tsv`). Before that, 5,053 of the 5,493 main-program bodies that had adapters but were not
-  gated are now in `GATED`; the 440 left out, each with its reason, are in
-  `docs/rust-plan/main-bodies-left-out.tsv` (333 system bodies the gate cannot run, the rest
-  failing bodies, most of them in other holders' folders). Earlier result:
+  gated are now in `GATED`; the 417 still documented in
+  `docs/rust-plan/main-bodies-left-out.tsv` (273 system + 22 leaf-pure bodies uncalled in
+  1-1, 48 pending set-gate, 71 checker-limit EXCLUDED, 3 registered-inconclusive).
+  Earlier result:
   [audit and replay results](docs/rust-plan/audit-final.md).
-- **Merged full-set gate (2026-12-13):** tabled bodies register by default except the 108
+- **Merged full-set gate (2026-12-14):** tabled bodies register by default except the 103
   documented `EXCLUDED` in `crates/native-hooks/src/lib.rs`; with the untabled set the gate
-  passes at 22,995 switched, 25,749 validated at budget 8, 0 failed, 1,027 inconclusive
-  (identical counts before/after the player typing pass below).
+  passes at 23,003 switched, 28,054 validated at budget 8, 0 failed, 1,335 inconclusive
+  (CM002 pending-abandon un-wedged the checker: +592 bodies now begun, +2,305 validated
+  vs the 2026-12-13 run).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
   and so has every `dBaseActor_c` one (the last three, `postDelete`,
@@ -304,6 +307,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-14, Claude on PLEXPC (gate exclusions worked down):** the three documented
+  exclusion sets (EXCLUDED 108, main left-out 440, phase15 left-out 40) triaged body by
+  body against the listings (lanes CJ/CK/CL/CN/CR/CS/CV/CW/CX/CY/DA): 15 EXCLUDED tokens
+  removed on gate proof (CJ body fixes x5 incl. CN's pointer-store correction, CM 004 MMIO
+  delegate x3, CM 006 void registration, CM 007 HID trials x5 - 801E12C0/801FF970 restored
+  on full-gate failure), 10 added as checker-limit (CV/DA dispositions incl. the HID
+  flag-divergence chain), EXCLUDED now 103. Checker landings: CM001 strcmp replace-live
+  (CO narrowed guard for accounted mode), CM002 pending-abandon on thread switch (un-wedged
+  the checker: +592 bodies begun, exposing 12 pre-existing body defects + 1 CL patch defect,
+  all fixed), CM004 MMIO read delegate, CM005 GuestLocal stack-twins, sqrt S2 (helper bits).
+  Untabled left-out 40 -> 4 (32 CL patches + 3 hand adapters + 3 CS panic fixes gate-proven;
+  2 registered-never-called, 1 checker-limit, 1 never-returns remain). Main left-out
+  440 -> 417 documented (23 gate-proven removals; reasons rewritten per lane CP spec).
+  Full gate: PASS 23,003 switched, 28,054 validated, 0 failed, 1,335 inconclusive.
+  Remaining exclusion work: DA's MSR_FP shadow-bit checker patch (re-trials HID chain
+  801FE7EC/801F6A00/801E0CE0/801E6BE0) and 801DFE00 body template fix are specced, not landed.
 - **2026-12-13, Claude on PLEXPC (REL owner rules: profile-vtable, sinits-string):**
   two evidence-backed rules added to `tools/rel-owners.py`. `profile-vtable` names a
   piece by its constructor's own vtable (last constant `+0x60` store, symbolic-`this`

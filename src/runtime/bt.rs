@@ -9998,33 +9998,35 @@ pub unsafe fn fn_8022a380(object: usize, source: u32, len: u32) {
     );
 }
 
-/// Rewinds the embedded range to zero.
+/// Forwards a seek to the embedded range.
 ///
-/// A one-line destructor-side helper: it forwards to [`fn_80229e20`] with a zero
-/// delta and the rewind mode.
+/// A one-line helper: it tail-forwards to [`fn_80229e20`], passing the caller's
+/// delta and mode in r4/r5 unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_8022A440` at `0x8022A440` (8 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8022a440_FUN_8022a440.c`
 ///
 /// # Arguments
-/// - `object`: object whose range at `+0x14` is rewound.
+/// - `object`: stream object whose embedded range at `+0x14` is sought.
+/// - `delta`: forwarded to [`fn_80229e20`] unchanged.
+/// - `mode`: forwarded to [`fn_80229e20`] unchanged.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the cursor at `object + 0x18` to `0`.
+/// Writes the cursor at `object + 0x18` per the forwarded mode/delta.
 ///
 /// # Safety
 /// `object` must be readable for `0x70` bytes.
 ///
 /// # Confidence
 /// high - the export is one tail call to the function translated above.
-pub unsafe fn fn_8022a440(object: usize) {
-    // observed: `FUN_80229e20(param_1 + 0x14);` - the two missing arguments are
-    // the ones this wrapper always passes.
-    fn_80229e20(object + RANGE_OWNER_OFFSET, 0, 0);
+pub unsafe fn fn_8022a440(object: usize, delta: u32, mode: u32) {
+    // observed: `addi r3,r3,20; b 0x80229e20` - tail branch, so r4 (delta)
+    // and r5 (mode) reach the callee unchanged.
+    fn_80229e20(object + RANGE_OWNER_OFFSET, delta, mode);
 }
 
 /// Releases the byte array owned by the second embedded object at `+0x28`.

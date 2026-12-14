@@ -191454,7 +191454,7 @@ unsafe fn n_802a3120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::fn_802a3120(gprs[3] as usize) as u32
+        nsmbw::render::gx_band::fn_802a3120(gprs[4] as usize) as u32
     })
 }
 
@@ -218028,7 +218028,7 @@ unsafe fn n_8022a440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::bt::fn_8022a440(gprs[3] as usize);
+        nsmbw::runtime::bt::fn_8022a440(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }

@@ -21909,8 +21909,9 @@ pub unsafe fn fn_80261bf0() {
 ///   `-1`/`+1`/rounded direction in units of `0x60`, clamps the direction so
 ///   `base + direction * 0x60` stays inside `0..0xFFFF`, then publishes
 ///   `+0x08`/`+0x0A` and the `0x100` flag.
-/// - the `quotient / 0x60 + (quotient >> 31)` pair is the export's floor
-///   division; it is reproduced literally.
+/// - the `mulhw`/`srawi` sequence with the `0x2AAAAAAB` magic plus its
+///   sign adjustment is truncating division by `0x60` (verified against the
+///   instruction sequence for negative dividends); reproduced as `/ 0x60`.
 ///
 /// # Arguments
 /// - `this`: sound record; `+0x00` is the mixer handle, `+0x08`/`+0x0A` are
@@ -21940,7 +21941,7 @@ pub unsafe fn fn_80264220(this: usize) {
     let target = platform::read_u16(this + 0x0E) as i32;
     let base = platform::read_u16(this + 0x08) as i32;
     let difference = target.wrapping_sub(base);
-    let steps = difference / 0x60 + (difference >> 31);
+    let steps = difference / 0x60;
     let rounded = (steps as i16) as i32;
     let mut direction: i32 = -1;
     if rounded != 0 {
@@ -21970,11 +21971,11 @@ pub unsafe fn fn_80264220(this: usize) {
     let next = base.wrapping_add(platform::read_u16(handle + 0x94) as i16 as i32 * 0x60);
     if next < 0 {
         let negated = base.wrapping_neg();
-        let quotient = negated / 0x60 + (negated >> 31);
+        let quotient = negated / 0x60;
         platform::write_u16(handle + 0x94, quotient as u16);
     } else if next > 0xFFFF {
         let above = 0xFFFFi32.wrapping_sub(base);
-        let quotient = above / 0x60 + (above >> 31);
+        let quotient = above / 0x60;
         platform::write_u16(handle + 0x94, quotient as u16);
     }
     if platform::read_u16(handle + 0x94) == 0 && platform::read_u16(this + 0x0A) == 0 {

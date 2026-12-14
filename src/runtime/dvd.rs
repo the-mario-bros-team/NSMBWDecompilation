@@ -9223,13 +9223,15 @@ pub unsafe fn fn_801d4060(heap: usize, size: u32, align: u32) -> usize {
         let aligned = !(align.wrapping_sub(1)) & (align.wrapping_add(node as u32 + 0x10)).wrapping_sub(1);
         if size.wrapping_add(aligned.wrapping_sub(node as u32 + 0x10)) <= want && want < best {
             found = node;
+            saved = aligned;
+            // observed 0x801D40D8: `cmpi r11,0` / `bc 4,2,0x801D4100` -- when
+            // the flags bit is clear (fast), the first fit wins at once;
+            // otherwise keep the smallest fit, breaking only on exact size.
             if fast {
-                saved = aligned;
-                best = want;
-                if want == size {
-                    break;
-                }
-            } else {
+                break;
+            }
+            best = want;
+            if want == size {
                 break;
             }
         }
@@ -9280,13 +9282,15 @@ pub unsafe fn fn_801d4140(heap: usize, size: u32, align: u32) -> usize {
         let aligned = !(align.wrapping_sub(1)) & (want.wrapping_add(node as u32 + 0x10)).wrapping_sub(size);
         if aligned.wrapping_sub(node as u32 + 0x10) as i32 > -1 && want < best {
             found = node;
+            saved = aligned;
+            // observed 0x801D41AC: `cmpi r10,0` / `bc 4,2,0x801D41D4` -- when
+            // the flags bit is clear (fast), the first fit wins at once;
+            // otherwise keep the smallest fit, breaking only on exact size.
             if fast {
-                saved = aligned;
-                best = want;
-                if want == size {
-                    break;
-                }
-            } else {
+                break;
+            }
+            best = want;
+            if want == size {
                 break;
             }
         }

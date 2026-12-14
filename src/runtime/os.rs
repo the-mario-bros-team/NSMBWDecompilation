@@ -20853,9 +20853,12 @@ pub unsafe fn fn_8025c250(this: usize) -> usize {
         }
     }
     for offset in [0x124usize, 0x128, 0x12c, 0x130, 0x134] {
-        if read_u32(this + offset) != 0 {
+        let slot = read_u32(this + offset);
+        if slot != 0 {
             let vtable = read_u32(this);
-            call1(read_u32(vtable as usize + 0x38) as usize, this as u32);
+            // observed 0x8025C2A4: `lwz r4,0x124(r31)` stays live into the
+            // `bcctr`, so the slot pointer is the second argument register.
+            call2(read_u32(vtable as usize + 0x38) as usize, this as u32, slot);
         }
     }
     call2(0x8025_71f0, this as u32, 0);
@@ -22006,11 +22009,13 @@ pub unsafe fn fn_801b8b20(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u3
             write_u32(exi_reg(channel, EXI_DATA), word);
         }
         write_u32(exi_control(channel, EXI_PENDING_BUF), buffer as u32);
-        let pending = if direction != 0 {
-            length
-        } else {
-            0
-        };
+        // observed 0x801B8D38..0x801B8D4C: pending = ((direction-1) |
+        // (1-direction)) >> 31 (arithmetic) & length -- i.e. length for
+        // direction 0 (read), 0 for direction 1 (write). The pack above
+        // runs for direction != 0 (`bc 12,2` at 0x801B8BD4 skips it when
+        // direction == 0).
+        let pending_mask = (((direction.wrapping_sub(1) | 1u32.wrapping_sub(direction)) as i32) >> 31) as u32;
+        let pending = pending_mask & length;
         write_u32(exi_control(channel, EXI_PENDING_LEN), pending);
         write_u32(exi_reg(channel, EXI_CR), (direction << 2) | 1 | (length.wrapping_sub(1) << 4),
             );
@@ -23958,25 +23963,14 @@ pub unsafe fn fn_802430c0(raw_0x0: u32, raw_0x4: u32, table: usize) {
 pub unsafe fn fn_80243b30(raw_0x0: u32, raw_0x4: u32, table: usize, extra: u32) {
     let (size, size_out) = (raw_0x0, raw_0x4);
     if read_u32(table) != 0 {
-        let section ={
-            let offset = read_u32(read_u32(table) as usize + 0x30);
-            if offset == 0 {
-                0
-            } else {
-                read_u32(table) as usize + offset as usize
-            }
-        };
-        let count = if section == 0 {
-            0
-        } else {
-            read_u32(section + 4)
-        };
+        let count = call1(0x8023_B8C0, table as u32);
         let payload = (count * 2 + 0x23) & 0xffff_fffc;
+        let total = (payload + extra * 4 + 3) & 0xffff_fffc;
         if size_out != 0 {
-            write_u32(size_out as usize, payload + extra * 4);
+            write_u32(size_out as usize, total);
         }
         if size != 0 {
-            let block = wave100_call1_ret(0x801d_5540, size) as usize;
+            let block = wave100_call2_ret(0x801d_5540, size, total) as usize;
             if block != 0 {
                 write_u32(block + 4, 0);
                 write_u32(block + 8, size);
@@ -26031,7 +26025,7 @@ pub unsafe fn fn_8025e400(this: usize, index: u32, flags: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// The `+0x140` flag words, the `+0x148` visibility array and every selected
+/// The flag words at `*(this + 0x140)`, the `+0x148` visibility array and every
 /// table, followed by `0x802DCD94`.
 ///
 /// # Safety
@@ -26053,6 +26047,8 @@ pub unsafe fn fn_8025e060(this: usize) {
         while index < total {
             let mut key = crate::platform::GuestLocal::new( read_u32(this + 0xe8));
             let entry = call2(0x8023_b300, (key.as_mut_ptr() as *mut u32) as u32, index) as usize;
+            // observed 0x8025E0D4: `rlwinm r0,r0,24,31,31` rotates left 24 and
+            // keeps PPC bit 31 (mask 0x00000001), i.e. integer bit 8.
             let visible = if entry == 0 {
                 0
             } else {
@@ -26073,7 +26069,10 @@ pub unsafe fn fn_8025e060(this: usize) {
     while index < active {
         let mut key = crate::platform::GuestLocal::new( read_u32(this + 0xe8));
         let entry = call2(0x8023_b860, (key.as_mut_ptr() as *mut u32) as u32, index) as usize;
-        write_u32(this + 0x140 + index as usize * 4, 0);
+        // observed 0x8025E154/0x8025E158: `lwz r3,0x140(r16)` loads the flag-word
+        // array pointer held at +0x140, then `stwx r31,r3,r29` stores r31 (= 0
+        // here, r29 = 4*index) through it; the +0x140 field itself is unwritten.
+        write_u32(read_u32(this + 0x140) as usize + index as usize * 4, 0);
         for (position, (offset, stride, function)) in TABLES.iter().enumerate() {
             let base = read_u32(this + offset);
             if base != 0 {

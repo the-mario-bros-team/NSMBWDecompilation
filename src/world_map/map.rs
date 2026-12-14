@@ -1377,7 +1377,7 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
         let name = platform::read_u32(crate::platform::rel(0x807C_F3C0) + index * 8) as usize;
         length = abi_call1!(0x802D_C69C, name);
         let record = platform::read_u32(record_slot) as usize;
-        let offset = platform::read_u32(record + 8);
+        let offset = platform::read_u32((record + 8) & 0xFFFF_FFFF);
         let text = if offset != 0 {
             record + offset as usize
         } else {
@@ -1393,14 +1393,14 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     }
 
     let record = platform::read_u32(record_slot) as usize;
-    let committed_offset = platform::read_u32(record + 0x5C);
+    let committed_offset = platform::read_u32((record + 0x5C) & 0xFFFF_FFFF);
     let committed = if committed_offset != 0 {
-        record + committed_offset as usize
+        (record + committed_offset as usize) & 0xFFFF_FFFF
     } else {
         0
     };
     let id_word = if record != 0 {
-        platform::read_u32(record + 0xC)
+        platform::read_u32((record + 0xC) & 0xFFFF_FFFF)
     } else {
         0
     };
@@ -1411,7 +1411,7 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     abi_call3!(0x8010_06C0, this, id_word, position.as_mut_ptr() as u32);
 
-    let committed_name_offset = platform::read_u32(committed + 8);
+    let committed_name_offset = platform::read_u32((committed + 8) & 0xFFFF_FFFF);
     let committed_name = if committed_name_offset != 0 {
         committed + committed_name_offset as usize
     } else {
@@ -1435,18 +1435,18 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     if spawn != 0 {
         let record = platform::read_u32(record_slot) as usize;
         let id_word = if record != 0 {
-            platform::read_u32(record + 0xC)
+            platform::read_u32((record + 0xC) & 0xFFFF_FFFF)
         } else {
             0
         };
-        platform::write_u32(spawn as usize + 0x184, id_word);
+        platform::write_u32((spawn as usize + 0x184) & 0xFFFF_FFFF, id_word);
     }
 
     let record = platform::read_u32(record_slot) as usize;
     if record != 0 {
         platform::write_u32(
-            record + 0x14,
-            platform::read_u32(record + 0x14) & 0xFFFF_FEFF,
+            (record + 0x14) & 0xFFFF_FFFF,
+            platform::read_u32((record + 0x14) & 0xFFFF_FFFF) & 0xFFFF_FEFF,
         );
     }
 

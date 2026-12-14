@@ -222,7 +222,7 @@ pub unsafe fn fn_80777150(this: usize) {
             this + 0x188,
             0
         );
-        platform::write_u8(record + 0x34, platform::read_u8(crate::platform::rel(0x807C_F4D4) + index));
+        platform::write_u8(record + 0x34, platform::read_u32(crate::platform::rel(0x807C_F4D4) + index * 4) as u8);
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_F4E0)),

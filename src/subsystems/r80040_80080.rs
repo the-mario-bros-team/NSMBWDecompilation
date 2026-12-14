@@ -2076,7 +2076,7 @@ pub unsafe fn fn_80069e50() {
         if obj != 0 {
             let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8) as usize;
             platform::call3(0x8019_7300, obj, 1, read_u32(manager + 0x5BC));
-            write_u32(obj as usize, 0x8031_F188);
+            write_u32(obj as usize, 0x8030_F188);
             platform::call5(
                 0x802D_C9A0,
                 obj + 0x64,
@@ -2088,7 +2088,7 @@ pub unsafe fn fn_80069e50() {
             platform::call3(0x8027_5570, obj, 0, 1);
             write_u32(obj as usize + 0x54, 3);
             write_u32(obj as usize + 0x58, 1);
-            write_u32(obj as usize, 0x8031_F088);
+            write_u32(obj as usize, 0x8030_F088);
         }
         write_u32(slot, obj);
         slot += 4;

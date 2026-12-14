@@ -1014,8 +1014,8 @@ pub unsafe fn fn_80267800(scale: f32, destination: usize) {
 /// # Confidence
 /// medium - the body is literal and matches the `111` sibling apart from the
 /// constant and table; the table's meaning is inferred.
-pub unsafe fn fn_80267890(scale: f32, destination: usize) {
-    write_table_row(0x8030_9488, 96, scale, destination);
+pub unsafe fn fn_80267890(_this: u32, _unused: u32, destination: usize, scale: f32) {
+    write_table_row(0x802F_9488, 96, scale, destination);
 }
 
 /// Converts `bound * scale` to a clamped row index and copies the row.
@@ -3068,19 +3068,19 @@ pub unsafe fn fn_8023f250(this: u32, arg4: u32, f1: f32) -> u32 {
     if flags & 2 != 0 {
         return flags & 1;
     }
-    let clamped = if f1 > 0.0 {
-        0.0
+    let clamped = if f1 <= 0.0 {
+        f1
     } else {
         let limit = read_u16(base as usize + 0x20) as f32;
         if limit <= f1 {
-            f1
-        } else {
             limit
+        } else {
+            f1
         }
     };
     let floor = platform::guest_fn!(0x802E_8084, fn(f64) -> f64);
     let index = floor(clamped as f64) as f32 as i32;
-    let offset = (index as u32).rotate_left(29) & 0x3FFF_FFF8;
+    let offset = (index as u32).rotate_left(29) & 0x1FFF_FFFC;
     let bits = read_u32(record.wrapping_add(offset).wrapping_add(8) as usize);
     let mask = 0x8000_0000u32 >> ((index as u32) & 0x1F);
     ((bits & mask) != 0) as u32

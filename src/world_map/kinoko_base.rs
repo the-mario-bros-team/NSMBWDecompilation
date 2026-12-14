@@ -123,8 +123,8 @@ pub unsafe fn fn_8076b4a0(actor: usize, free: i32) -> usize {
 /// Nothing (`r3` is left as the `0x800690E0` result and is not read).
 ///
 /// # Side effects
-/// Writes `+0x1A4`, `+0x280`, `+0x1A8`, the two clip entries, the per-entry bytes
-/// `+0x480`/`+0x4B8`, and the group at `+0x258`.
+/// Writes `+0x1A4`, `+0x280`, `+0x1A8`, the two clip entries,
+/// and the group at `+0x258`.
 ///
 /// # Safety
 /// `this` must be a live `cobKinoko` actor with a readable `+0x288` id pair.
@@ -205,7 +205,6 @@ pub unsafe fn fn_8076b710(this: usize) {
             (clip.as_mut_ptr() as *mut u32) as u32,
             1,
         );
-        platform::write_u8(this + 0x480 + i * 0x38, 1);
         // Current frame 0.0 (0x807CF0D8), end frame +0x210 - 1.0 (0x807CF0DC).
         call_f32_u32(0x8016_80E0, 0.0, entry as u32);
         call_f32_u32(
@@ -226,7 +225,6 @@ pub unsafe fn fn_8076b710(this: usize) {
         this + 0x188,
         0,
     );
-    call_f32_u32x2(0x8016_9F80, 0.0, (this + 0x1A8) as u32, (this + 0x258) as u32);
 
     // 9. Attach both clips to the group.
     call_f32_u32x3(0x8016_56C0, 1.0, (this + 0x258) as u32, 0, (this + 0x1E8) as u32);

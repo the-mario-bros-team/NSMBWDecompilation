@@ -6180,21 +6180,22 @@ pub unsafe fn fn_80015860(this: u32) {
     let t = this as usize;
     let state = platform::read_u32(t + 0x1FC);
     platform::write_u32(t + 0x210, platform::read_u32(t + 0x208));
+    let index = platform::read_u32(t + 0x208);
 
     let selector;
     let pointer;
     if state < 21 {
         if state <= 3 {
-            platform::call1(0x8001_53B0, this);
+            platform::call2(0x8001_53B0, this, index);
             selector = 0u32;
         } else if state <= 7 {
-            platform::call1(0x8001_5210, this);
+            platform::call2(0x8001_5210, this, index);
             selector = 1;
         } else if state <= 15 {
-            platform::call1(0x8001_5580, this);
+            platform::call2(0x8001_5580, this, index);
             selector = 2;
         } else {
-            platform::call1(0x8001_5200, this);
+            platform::call2(0x8001_5200, this, index);
             selector = 3;
         }
         pointer = platform::read_u32(t + 0x1D8 + selector as usize * 4);
@@ -6209,7 +6210,7 @@ pub unsafe fn fn_80015860(this: u32) {
 
     let drawn = platform::call1(0x800C_DC60, pointer);
     let target = platform::read_u32(t + 0x1D8 + selector as usize * 4);
-    let table = platform::read_u32(0x802E_DDD0usize.wrapping_add(state.wrapping_mul(4) as usize));
+    let table = platform::read_u32(0x802E_DDD0usize.wrapping_add(platform::read_u32(t + 0x1FC).wrapping_mul(4) as usize));
     platform::call5(0x800C_9A60, target, drawn, 103, table, 0);
     platform::write_f32(target as usize + 0x44, platform::read_f32(t + 0x1BC));
     platform::write_f32(target as usize + 0x48, platform::read_f32(t + 0x1C0));
@@ -6233,7 +6234,7 @@ pub unsafe fn fn_80015860(this: u32) {
         platform::write_u32(t + 0x1F8, 1);
     }
 
-    platform::write_u8(t + 0x21E, u8::from(state == 20));
+    platform::write_u8(t + 0x21E, u8::from(platform::read_u32(t + 0x1FC) == 20));
     platform::write_u32(t + 0x20C, 0);
     platform::call1(0x8001_56B0, this);
 }

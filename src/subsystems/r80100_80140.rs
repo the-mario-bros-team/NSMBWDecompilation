@@ -795,7 +795,7 @@ pub unsafe fn fn_8010b160(this: u32, deleting: i32) -> u32 {
 /// high - the virtual slot, the store and both return values are literal.
 pub unsafe fn fn_8010b6c0(this: u32, child: u32) -> u32 {
     let vtable = platform::read_u32(child as usize) as usize;
-    if platform::call1(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+    if platform::call1(platform::read_u32(vtable + 0x0C) as usize, child) == 0 {
         platform::write_u32(this as usize + 0x0C, child);
         this.wrapping_add(4)
     } else {
@@ -3949,7 +3949,10 @@ pub unsafe fn fn_80115ec0(this: u32) -> u32 {
                 let table = platform::read_u32(base + 0x430) as usize;
                 let object = platform::read_u32(table + index * 4);
                 if object == 0 {
-                    break;
+                    if index == 0 {
+                        break;
+                    }
+                    continue;
                 }
                 let vtable = platform::read_u32(object as usize) as usize;
                 platform::call1(platform::read_u32(vtable + 0x10) as usize, object);

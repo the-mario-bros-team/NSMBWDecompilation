@@ -160,8 +160,8 @@ pub unsafe fn fn_80784c70(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_8B20u32), // observed: "g3d/model.brres"
-        crate::platform::rel(0x8081_8B30u32)  // observed: "cobToride"
+        crate::platform::rel(0x8081_8B30u32), // observed: "cobToride"
+        crate::platform::rel(0x8081_8B20u32)  // observed: "g3d/model.brres"
     );
     platform::write_u32(actor + 0x1A4, resource);
     let root_pane = abi_call2!(0x8023_9E30, actor + 0x1A4, crate::platform::rel(0x8081_8B30u32));
@@ -202,7 +202,7 @@ pub unsafe fn fn_80784c70(actor: usize) {
         );
         platform::write_u8(
             actor + 0x1E8 + index * 0x38,
-            platform::read_u8(crate::platform::rel(0x807C_F8F8) + index),
+            platform::read_u32(crate::platform::rel(0x807C_F8F8) + index * 4) as u8,
         );
         call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F908)), slot as u32);
         call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F908)), slot as u32);
@@ -210,7 +210,7 @@ pub unsafe fn fn_80784c70(actor: usize) {
     abi_call1!(0x800D_FBE0, actor + 0x25C);
     abi_call4!(0x800D_F990, actor + 0x1A8, actor + 0x25C, crate::platform::rel(0x8081_8B30u32), 0);
     for index in 0..3usize {
-        let node = actor + 0x294 + index * 0x38;
+        let node = actor + 0x1B4 + index * 0x38;
         abi_call1!(0x800D_FBE0, node);
         abi_call4!(0x800D_F990, actor + 0x1A8, node, crate::platform::rel(0x8081_8B3Cu32), 0);
         abi_call4!(0x800D_F990, actor + 0x1A8, node, crate::platform::rel(0x8081_8B48u32), 0);

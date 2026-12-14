@@ -2161,9 +2161,9 @@ pub unsafe fn fn_8029b340(object: usize, param_2: u32, flags: usize, param_4: u3
     let mut count: u8 = 0;
 
     if flag_word & 0x10 != 0 {
-        // observed 0x8029B390: addi r0,r0,1 after the 0x10 mask -> 0x11.
+        // observed 0x8029B390: `li r0,1` - the count is 1, not 0x10+1.
         platform::write_u32(object + 0xd4, 0);
-        count = ((flag_word & 0x10) as u8).wrapping_add(1);
+        count = 1;
         platform::write_u8(object + 0xd0, count);
     }
     if flag_word & 0x20 != 0 {
@@ -9389,7 +9389,9 @@ pub unsafe fn fn_802970d0(buffer: usize) {
         } else if kind == 1 {
             let chain = platform::read_u32(owner + 0xc8) as usize;
             let first = platform::read_u32(chain + 0x20) as usize;
-            let vtable = platform::read_u32(first) as usize;
+            // observed 0x8029718C: `lwz r12,0x1c(r3)` -- the vtable pointer
+            // is the word at first+0x1C, not at first+0 (cf. owner release).
+            let vtable = platform::read_u32(first + 0x1c) as usize;
             call5(
                 platform::read_u32(vtable + 0x14) as usize,
                 first as u32,
@@ -12813,7 +12815,7 @@ pub unsafe fn fn_802a0e50(
 /// - Evidence: `work/ghidra/main-gb/export/802a3120_FUN_802a3120.c`
 ///
 /// # Arguments
-/// * `object` - source object (`r3`); the first Ghidra parameter is unused.
+/// * `object` - source object (`r4`, the ParticleManager/descriptor); `r3` is unused.
 ///
 /// # Returns
 /// The `u16` at `+0x50`. `// inferred:` a per-object count used by the
@@ -14820,13 +14822,13 @@ pub unsafe fn fn_80294b20() -> usize {
 /// are literal; the slot layout is `// inferred:` to be 4-byte aligned even
 /// though the export's `ushort *` arithmetic overlaps it.
 pub unsafe fn fn_802951e0(header: usize, object: usize, _record: usize) -> u32 {
-    let table = header
-        + platform::read_u32(header + 0x0c) as usize
-        + platform::read_u32(header + 0x10) as usize
-        + platform::read_u32(header + 0x14) as usize
+    let table = object
+        + platform::read_u32(object + 0x0c) as usize
+        + platform::read_u32(object + 0x10) as usize
+        + platform::read_u32(object + 0x14) as usize
         + 0x20;
 
-    if platform::read_u32(header + 0x18) == 0 {
+    if platform::read_u32(object + 0x18) == 0 {
         return 0;
     }
 
@@ -14839,13 +14841,13 @@ pub unsafe fn fn_802951e0(header: usize, object: usize, _record: usize) -> u32 {
         let name = entry + 2;
         let mut resource = 0u32;
         if platform::read_u8(name) != 0 {
-            let mut node = call2(FN_80229010, (object + 0x10) as u32, 0);
+            let mut node = call2(FN_80229010, (header + 0x10) as u32, 0);
             while node != 0 {
                 resource = call2(FN_80294E90, node, name as u32);
                 if resource != 0 {
                     break;
                 }
-                node = call2(FN_80229010, (object + 0x10) as u32, node);
+                node = call2(FN_80229010, (header + 0x10) as u32, node);
             }
         }
         platform::write_u32(table + 4 + 4 * i, resource);
@@ -14888,13 +14890,13 @@ pub unsafe fn fn_802951e0(header: usize, object: usize, _record: usize) -> u32 {
 /// medium - the walk and the missing counter are literal; the table offsets are
 /// the same self-relative shape as its sibling.
 pub unsafe fn fn_80295300(header: usize, object: usize, _record: usize) -> u32 {
-    let table = header
-        + platform::read_u32(header + 0x0c) as usize
-        + platform::read_u32(header + 0x10) as usize
-        + platform::read_u32(header + 0x14) as usize
+    let table = object
+        + platform::read_u32(object + 0x0c) as usize
+        + platform::read_u32(object + 0x10) as usize
+        + platform::read_u32(object + 0x14) as usize
         + 0x20;
 
-    if platform::read_u32(header + 0x18) == 0 {
+    if platform::read_u32(object + 0x18) == 0 {
         return 0;
     }
 
@@ -14906,13 +14908,13 @@ pub unsafe fn fn_80295300(header: usize, object: usize, _record: usize) -> u32 {
         let length = platform::read_u16(entry) as usize;
         let name = entry + 2;
         let mut resource = 0u32;
-        let mut node = call2(FN_80229010, object as u32, 0);
+        let mut node = call2(FN_80229010, header as u32, 0);
         while node != 0 {
             resource = call2(FN_80294CA0, node, name as u32);
             if resource != 0 {
                 break;
             }
-            node = call2(FN_80229010, object as u32, node);
+            node = call2(FN_80229010, header as u32, node);
         }
         platform::write_u32(table + 4 + 4 * i, resource);
         if resource == 0 {

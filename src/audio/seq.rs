@@ -1621,7 +1621,9 @@ pub unsafe fn fn_80270e60() {
 /// high - every store and both small-data loads are explicit; only the meaning
 /// of the two default words is unknown.
 pub unsafe fn fn_80270eb0(this: usize) -> usize {
-    platform::call0(FUN_80265E80);
+    // The original keeps `r3 = this` into the call (`mr r31,r3` at
+    // 0x80270EC0, `bl 0x80265E80` at 0x80270EC4); `call0` passed no `r3`.
+    platform::call1(FUN_80265E80, this as u32);
 
     let default_a = platform::read_u32(SDA2_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_DEFAULT_B);
@@ -13150,7 +13152,9 @@ pub unsafe fn fn_8027c600(
 /// "element block" naming is inferred from [`fn_8027ca70`]'s use of the same
 /// fields.
 pub unsafe fn fn_8027c7c0(this: usize) -> u32 {
-    platform::call0(FUN_80265E80);
+    // The original keeps `r3 = this` into the call (`mr r30,r3` at
+    // 0x8027C7D4, `bl 0x80265E80` at 0x8027C7D8); `call0` passed no `r3`.
+    platform::call1(FUN_80265E80, this as u32);
 
     platform::write_u32(this, VT_SND_ELEMENT_BLOCK);
     platform::write_u32(this + 0xb4, 0);
@@ -13861,10 +13865,12 @@ pub unsafe fn fn_8027ea00(this: usize, step: u32) {
             );
             let mut voice = 0i32;
             while voice < voices {
+                // observed 0x8027EA78..0x8027EA98: slot address this+idx*0x34+0x818,
+                // dereferenced once (`lwz r5,0(r5)`) at the call below.
                 let slot = if voice < 2 {
                     let slot_index = platform::read_u8(element + 0xb68 + voice as usize) as usize;
                     if slot_index < 0x10 {
-                        platform::read_u32(this + slot_index * 0x34 + 0x818) as usize
+                        this + slot_index * 0x34 + 0x818
                     } else {
                         0
                     }

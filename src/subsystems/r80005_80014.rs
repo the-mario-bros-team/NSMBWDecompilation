@@ -334,7 +334,7 @@ pub unsafe fn fn_80012780(this: usize, object: u32) -> u32 {
     let vtable = read_u32(object as usize) as usize;
     let target = read_u32(vtable + 0x0C) as usize;
     let admitted = platform::call1(target, object);
-    if admitted != 0 {
+    if admitted == 0 {
         write_u32(this + 0x0C, object);
         this.wrapping_add(4) as u32
     } else {
@@ -1596,14 +1596,14 @@ pub unsafe fn fn_80009220(
         platform::write_f32(this + 0x8A0 + i * 4, zero);
         platform::write_u32(this + 0x648 + i * 4, 0);
         platform::write_u32(this + 0x2C4 + i * 4, 0);
-        platform::write_u8(this + 0x3F0 + i, bytes[0]);
-        platform::write_u8(this + 0x3F1 + i, bytes[1]);
-        platform::write_u8(this + 0x3F2 + i, bytes[2]);
-        platform::write_u8(this + 0x3F3 + i, bytes[3]);
-        platform::write_u8(this + 0x51C + i, bytes[0]);
-        platform::write_u8(this + 0x51D + i, bytes[1]);
-        platform::write_u8(this + 0x51E + i, bytes[2]);
-        platform::write_u8(this + 0x51F + i, bytes[3]);
+        platform::write_u8(this + 0x3F0 + i * 4, bytes[0]);
+        platform::write_u8(this + 0x3F1 + i * 4, bytes[1]);
+        platform::write_u8(this + 0x3F2 + i * 4, bytes[2]);
+        platform::write_u8(this + 0x3F3 + i * 4, bytes[3]);
+        platform::write_u8(this + 0x51C + i * 4, bytes[0]);
+        platform::write_u8(this + 0x51D + i * 4, bytes[1]);
+        platform::write_u8(this + 0x51E + i * 4, bytes[2]);
+        platform::write_u8(this + 0x51F + i * 4, bytes[3]);
         platform::write_u16(this + 0x10D4 + i * 2, 0);
         platform::write_u16(this + 0x116A + i * 2, 0);
         platform::write_f32(this + 0x6C + i * 8, zero);
@@ -2457,8 +2457,7 @@ unsafe fn p70_gx_state_block(blend: u32) {
     platform::call5(0x801C_86C0, 4, 0, 1, 4, 0);
 }
 
-/// Initialises the 75-entry two-layer scene band on the global at
-/// `0x802DCD40` and draws it.
+/// Initialises the 75-entry two-layer scene band on `this` and draws it.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80009400`.
@@ -2466,28 +2465,31 @@ unsafe fn p70_gx_state_block(blend: u32) {
 ///   the `bclr 20,0` at `0x800099CC`.
 /// - Table: none - no data word points at `0x80009400` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: the same `0x802DCD40`/`0x801C74C0`/GX-state/colour/model
-///   sequence as [`fn_80008c50`], except the block's `0x801C8DC0` third
-///   argument is `3`; the loop draws `Vec3(g+0x9CC+i*12)` and
+/// - Observed: the prologue's `bl 0x802DCD40` at `0x80009458` is
+///   `_savegpr_14` (`addi r11,r1,0xE0` at `0x8000940C` sets its save area);
+///   it preserves `r3`, so `mr r15,r3` at `0x8000945C` copies the incoming
+///   `this`, not a return value. Then the same `0x801C74C0`/GX-state/
+///   colour/model sequence as [`fn_80008c50`], except the block's
+///   `0x801C8DC0` third argument is `3`; the loop draws `Vec3(g+0x9CC+i*12)` and
 ///   `Vec3(g+0xD50+i*12)`, takes radii from `g+0x6C+i*8` plus `g+0x70+i*8`,
 ///   attribute words from `g+0x3F0+i*4`/`g+0x51C+i*4`, flag byte
 ///   `g+0x3F3+i*4` and the signed halfword angle from `g+0x116A+i*2`.
 ///
 /// # Arguments
-/// * `this` - object forwarded to `0x802DCD40` (`r3`).
+/// * `this` - band object (`r3`, preserved by `_savegpr_14`).
 ///
 /// # Returns
 /// Nothing; the original leaves `r3 = 0`.
 ///
 /// # Safety
-/// `0x802DCD40` must return a live band object whose arrays hold
-/// `*(g+8)` entries.
+/// `this` must be a live band object whose arrays hold `*(g+8)` entries.
 ///
 /// # Confidence
 /// medium - every call, stride and offset is observed; the 75-entry bound comes
 /// from the sibling `fn_80009220` and is read from `g+8` here.
 pub unsafe fn fn_80009400(this: usize) {
-    let g = platform::call1(0x802D_CD40, this as u32) as usize;
+    // `0x802DCD40` is `_savegpr_14`, not a getter: it preserves `r3`.
+    let g = this;
     platform::call2(0x801C_74C0, (g + 0x0C) as u32, 0);
     platform::call2(0x801C_74C0, (g + 0x2C) as u32, 1);
     platform::call2(0x801C_74C0, (g + 0x4C) as u32, 2);

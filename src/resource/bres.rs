@@ -7803,7 +7803,7 @@ const PACKED_MTX_ENCODE_SCALE: f32 = 1024.0;
 /// `0x8023C280` - build one polygon's texture and palette display lists.
 ///
 /// The incoming `r3` is the address of the 0x30-byte polygon entry. The body
-/// resolves the polygon's material (`+0x48`) and palette (`+0x4A`), the two
+/// resolves the polygon's material (`+0x48`) and shader (`+0x4A`), the two
 /// texture slots at `+0x4C` and the eight texture slots at `+0x50`, then
 /// rewrites the matching 6-byte command records in the polygon's display-list
 /// block (`model + 0x18 + *(model + 0x20)`). It publishes the block and the
@@ -7812,7 +7812,7 @@ const PACKED_MTX_ENCODE_SCALE: f32 = 1024.0;
 /// # Original
 /// - Ghidra: `FUN_8023c280` at `0x8023C280` (908 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8023c280_FUN_8023c280.c`
-/// - `// observed:` `+0x48` selects the material, `+0x4A` the palette, `+0x4C`
+/// - `// observed:` `+0x48` selects the material, `+0x4A` the shader, `+0x4C`
 ///   two texture slots and `+0x50` eight texture slots; tags are `0xA0`/`0xB0`
 ///   plus the slot number.
 ///
@@ -7870,33 +7870,34 @@ pub unsafe fn fn_8023c280(this: usize) {
         flag_byte as u32,
     );
 
-    // One palette slot at +0x4A.
-    let palette_index = platform::read_u16(model + 0x4A);
-    if palette_index != 0xFFFF {
-        let mut palette_section = crate::platform::GuestLocal::new( section_or_zero(model, 0x04) as u32);
-        let mut palette = crate::platform::GuestLocal::new( mdl_palette_by_index(
-            (palette_section.as_mut_ptr() as *mut u32) as usize,
-            palette_index as u32,
+    // One shader slot at +0x4A (0x8023B4A0, the +0x1C dictionary; the
+    // +0x50 loop below is the palette dictionary at +0x24).
+    let shader_index = platform::read_u16(model + 0x4A);
+    if shader_index != 0xFFFF {
+        let mut shader_section = crate::platform::GuestLocal::new( section_or_zero(model, 0x04) as u32);
+        let mut shader = crate::platform::GuestLocal::new( mdl_shader_by_index(
+            (shader_section.as_mut_ptr() as *mut u32) as usize,
+            shader_index as u32,
         ));
-        if *palette != 0 {
-            let mut palette_data = crate::platform::GuestLocal::new( [0u32; 9]);
-            let mut palette_flag = crate::platform::GuestLocal::new( [0u8; 4]);
+        if *shader != 0 {
+            let mut shader_data = crate::platform::GuestLocal::new( [0u32; 9]);
+            let mut shader_flag = crate::platform::GuestLocal::new( [0u8; 4]);
             mdl_material_get_texture_10(
-                (palette.as_mut_ptr() as *mut u32) as usize,
-                palette_data.as_mut_ptr() as usize,
-                palette_flag.as_mut_ptr() as usize,
+                (shader.as_mut_ptr() as *mut u32) as usize,
+                shader_data.as_mut_ptr() as usize,
+                shader_flag.as_mut_ptr() as usize,
             );
             platform::call3(
                 TAG_RECORD_WRITE_08,
                 (display_list + 0x3E) as u32,
                 0xA1,
-                palette_data[0].wrapping_sub(0x8000_0000),
+                shader_data[0].wrapping_sub(0x8000_0000),
             );
             platform::call3(
                 TAG_RECORD_WRITE_08,
                 (display_list + 0x44) as u32,
                 0xB1,
-                palette_flag[0] as u32,
+                shader_flag[0] as u32,
             );
         }
     }
@@ -8920,7 +8921,7 @@ pub unsafe fn fn_8023e390(
     texture_bits: usize,
     palette_bits: usize,
 ) -> u32 {
-    let root = platform::read_u32(context) as usize;
+    let root = platform::read_u32(this) as usize;
     let mut result = 1u32;
 
     let mut key = crate::platform::GuestLocal::new( if platform::read_u32(root) == 0 {
@@ -8932,7 +8933,7 @@ pub unsafe fn fn_8023e390(
     let texture = if platform::read_u32(root + 8) != 0 {
         0
     } else {
-        brres_get_texture_record(this, (key.as_mut_ptr() as *mut u32) as usize)
+        brres_get_texture_record(context, (key.as_mut_ptr() as *mut u32) as usize)
     };
     if platform::read_u32(root + 8) == 0 {
         if texture == 0 {

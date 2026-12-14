@@ -787,18 +787,41 @@ fn original_frame(mem: &Mem, addr: u32) -> Option<u32> {
 }
 
 /// Records shadow hardware accesses so RAM-only calls can decline them.
-struct ShadowMmio(Rc<Cell<bool>>);
+///
+/// For the pure-read bodies in [`MMIO_READ_DELEGATE`] reads are delegated
+/// to the live hardware while their check runs (see `finish_lockstep`):
+/// the original has just read the same registers live within the same
+/// slice, so the values match. Writes are never delegated (a delegated
+/// write would reach the device twice, on top of the original's), and no
+/// other body delegates: a destructive read (the DSP mailbox low half
+/// pops the queue) or a poll loop would disagree with, or steal from,
+/// the live original that already consumed the value.
+struct ShadowMmio {
+    accessed: Rc<Cell<bool>>,
+    hw: Rc<RefCell<Option<Rc<RefCell<Hw>>>>>,
+}
 
 impl guest_mem::Mmio for ShadowMmio {
-    fn read(&mut self, _: u32, _: u32) -> u32 {
-        self.0.set(true);
-        0
+    fn read(&mut self, addr: u32, size: u32) -> u32 {
+        self.accessed.set(true);
+        match self.hw.borrow().as_ref() {
+            Some(hw) => guest_mem::Mmio::read(&mut HwPort(hw.clone()), addr, size),
+            None => 0,
+        }
     }
 
     fn write(&mut self, _: u32, _: u32, _: u32) {
-        self.0.set(true);
+        self.accessed.set(true);
     }
 }
+
+/// Pure-read MMIO bodies whose lockstep check delegates shadow reads to
+/// the live hardware (see [`ShadowMmio`]): `DSPCheckMailFromDSP` (a
+/// non-destructive mailbox peek), `AIGetDMABytesLeft` (a pure counter
+/// read) and `IPCReadReg` (the IPC register table). The DSP mailbox
+/// reader `0x801D5700` is not listed: its low-halfword read pops the
+/// mailbox queue, so a delegated read would take the next message.
+const MMIO_READ_DELEGATE: &[u32] = &[0x801D_56F0, 0x8019_F1A0, 0x8022_4340];
 
 /// A CPU and RAM that run the body for validation without touching the live
 /// machine. Guest calls the body makes run here too.
@@ -807,6 +830,9 @@ struct ShadowRuntime {
     mem: Mem,
     blocks: Blocks,
     mmio_accessed: Rc<Cell<bool>>,
+    /// Live hardware for delegated MMIO reads; set only for the duration
+    /// of a [`MMIO_READ_DELEGATE`] check and cleared by every `load`.
+    mmio_hw: Rc<RefCell<Option<Rc<RefCell<Hw>>>>>,
     /// Where the body's guest calls start their stack. Set per check to the
     /// original's own frame (entry `sp` minus its `stwu` size), so callees
     /// that read stack bytes nobody wrote see the same leftovers as in the
@@ -817,11 +843,16 @@ struct ShadowRuntime {
 impl ShadowRuntime {
     fn new() -> Self {
         let mmio_accessed = Rc::new(Cell::new(false));
+        let mmio_hw = Rc::new(RefCell::new(None));
         Self {
             cpu: Cpu::new(),
-            mem: Mem::new(Box::new(ShadowMmio(mmio_accessed.clone()))),
+            mem: Mem::new(Box::new(ShadowMmio {
+                accessed: mmio_accessed.clone(),
+                hw: mmio_hw.clone(),
+            })),
             blocks: Blocks::new(&[]),
             mmio_accessed,
+            mmio_hw,
             stack_top: SHADOW_STACK_TOP,
         }
     }
@@ -829,6 +860,7 @@ impl ShadowRuntime {
     /// Copies live RAM into the shadow and restores the entry CPU.
     fn load(&mut self, cpu: &Cpu, live: &Mem) -> bool {
         self.mmio_accessed.set(false);
+        self.mmio_hw.borrow_mut().take();
         for (base, len) in RAM_REGIONS {
             let (Some(src), Some(dst)) = (live.ram(base, len), self.mem.ram_mut(base, len)) else {
                 return false;
@@ -1026,10 +1058,16 @@ const RAM_REGIONS: [(u32, usize); 3] = [
 fn first_ram_difference(a: &Mem, b: &Mem, ignore: &[(u32, u32)], entry_sp: Option<u32>) -> Option<u32> {
     let ignored = |addr: u32| ignore.iter().any(|&(lo, hi)| addr >= lo && addr < hi);
     let call_stack = |w: u32| (CALL_STACK_TOP.saturating_sub(0x10000)..=CALL_STACK_TOP + 0x10).contains(&w);
+    // A body hands guest callees the address of a `GuestLocal` where the
+    // original used its own stack slot; a callee that stores that address
+    // leaves a guest-locals pointer on one side and a stack pointer on
+    // the other. They are the same local, as with the call stack above.
+    let guest_local = |w: u32| (GUEST_LOCALS.0..GUEST_LOCALS.1).contains(&w);
     let stack_twins = |wa: u32, wb: u32| {
         entry_sp.is_some_and(|sp| {
             let near = |w: u32| (sp.saturating_sub(0x10000)..sp.saturating_add(0x1000)).contains(&w);
-            (call_stack(wa) && near(wb)) || (call_stack(wb) && near(wa))
+            let local = |w: u32| call_stack(w) || guest_local(w);
+            (local(wa) && near(wb)) || (local(wb) && near(wa))
         })
     };
     for (base, len) in RAM_REGIONS {
@@ -2572,13 +2610,31 @@ impl System {
         if self.native_lockstep {
             // The original always runs; the body is checked on a shadow.
             let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
-            if let Some(pending) = self.native_pending.as_mut() {
-                pending.switched |= thread != pending.thread;
-                if pending.return_to == pc && self.cpu.gpr[1] == pending.sp {
+            if self.native_pending.is_some() {
+                let (switched, at_return) = {
+                    let pending = self.native_pending.as_mut().unwrap();
+                    pending.switched |= thread != pending.thread;
+                    (
+                        pending.switched,
+                        pending.return_to == pc && self.cpu.gpr[1] == pending.sp,
+                    )
+                };
+                if at_return {
                     self.finish_lockstep();
                     return true;
                 }
-                return false;
+                if !switched {
+                    return false;
+                }
+                // The call switched threads, so `finish_lockstep` would
+                // count it inconclusive whenever it eventually returned
+                // here. Count it now and free the checker: a call whose
+                // thread never comes back (suspended, or idle in a
+                // --no-audio run) otherwise wedges every later check
+                // behind this one pending call.
+                let pending = self.native_pending.take().unwrap();
+                self.native_inconclusive += 1;
+                self.body_stats(pending.addr)[3] += 1;
             }
             let Some(body) = self.native_body(pc) else { return false };
             if self.message_thread_operation(body).is_some()
@@ -2714,6 +2770,9 @@ impl System {
         // its frame on the same (copied) stack.
         shadow.stack_top = original_frame(&shadow.mem, pending.addr)
             .map_or(SHADOW_STACK_TOP, |size| pending.sp.wrapping_sub(size));
+        if MMIO_READ_DELEGATE.contains(&pending.addr) {
+            *shadow.mmio_hw.borrow_mut() = Some(self.hw.clone());
+        }
         // A panicking body fails the call (builds that unwind; release aborts).
         let run = if body.supports_entry(&pending.cpu) {
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
@@ -2738,6 +2797,7 @@ impl System {
                 return;
             }
         };
+        shadow.mmio_hw.borrow_mut().take();
         let ignore = [
             (pending.sp.saturating_sub(0x4000), pending.sp.saturating_add(0x1000)),
             (self.cpu.gpr[1].saturating_sub(0x4000), self.cpu.gpr[1].saturating_add(0x1000)),
@@ -3015,7 +3075,10 @@ impl System {
             self.native_shadow = Some(shadow);
             return false;
         };
-        if (leaf_offset.is_some() || wide_copy || checked_code.is_some())
+        if (leaf_offset.is_some()
+            || wide_copy
+            || checked_code.is_some()
+            || MMIO_READ_DELEGATE.contains(&pc))
             && shadow.mmio_accessed.get()
         {
             self.native_shadow = Some(shadow);
@@ -3791,8 +3854,13 @@ impl System {
             return false;
         }
         let a = &self.addrs;
-        // A mapped strcmp must reach the PPC body during validation or fallback.
-        if pc == a.strcmp && self.native_body(pc).is_some() {
+        // A registered strcmp body is validated in lockstep against this
+        // same native shortcut running live (the shadow runs the body), so
+        // in lockstep the shortcut must still fire live: letting the PPC
+        // strcmp run instead would change volatile registers and cycles
+        // versus the baseline replay that defines the gate. In accounted
+        // mode the exact-steps contract needs the PPC body (lane CO fix).
+        if pc == a.strcmp && !self.native_lockstep && self.native_body(pc).is_some() {
             return false;
         }
         if replace(&mut self.cpu, &mut self.mem, a, pc, self.aux_effects) || pc == a.strcmp {

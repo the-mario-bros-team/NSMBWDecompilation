@@ -596,7 +596,7 @@ pub unsafe fn fn_800948f0(this: u32, deleting: i32) -> u32 {
 /// - Address: `0x80081E90`, extent 164 bytes (end `0x80081F34`), ending at the
 ///   `blr` at `0x80081F30`.
 /// - Table: word at `0x8030FE1C`, slot 0 of the `0x8030FE1C` run.
-/// - Observed: `stwu r1,-0x10`; null gate on `r3`; `stw 0x8031FE14` at `+0`;
+/// - Observed: `stwu r1,-0x10`; null gate on `r3`; `stw 0x8030FE14` at `+0`;
 ///   `bl 0x80082050(this)`; load `G_BG_MANAGER` (`r13-0x5890`) and, when
 ///   non-zero, call its `+0x08` virtual slot with `r4 = 1` (two identical
 ///   null tests); load `*(this+0x94)`, call its `+0x1C` virtual slot, then
@@ -625,7 +625,7 @@ pub unsafe fn fn_800948f0(this: u32, deleting: i32) -> u32 {
 pub unsafe fn fn_80081e90(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         let base = this as usize;
-        platform::write_u32(base, 0x8031_FE14);
+        platform::write_u32(base, 0x8030_FE14);
         platform::call2(0x8008_2050, this, deleting as u32);
 
         let manager = platform::read_u32(crate::game::stage::G_BG_MANAGER) as usize;
@@ -1743,7 +1743,7 @@ pub unsafe fn fn_800c8a10(this: u32) -> u32 {
     if result != 0 {
         let value = platform::call1(0x8000_7220, this);
         platform::call2(0x800C_8AA0, this, value);
-        vcall1(this.wrapping_add(0x10), 0x3C, 0x8036_9470);
+        vcall1(this.wrapping_add(0x10), 0x3C, 0x8035_9470);
     }
     result
 }
@@ -1935,7 +1935,7 @@ pub unsafe fn fn_800cc8e0(this: u32, arg4: u32, arg5: u32) -> u32 {
     platform::call6(0x8016_A960, arg4, 0x800, heap, 0x8031_7818, 0x20, 0);
     let mut child18 = platform::call1(0x802B_9210, 0x34);
     if child18 != 0 {
-        child18 = platform::call2(0x800C_AFD0, child18, 0x8036_9C50);
+        child18 = platform::call2(0x800C_AFD0, child18, 0x8035_9C50);
     }
     platform::write_u32(this as usize + 0x18, child18);
     let mut child14 = platform::call1(0x802B_9210, 0x0C);
@@ -2005,7 +2005,7 @@ pub unsafe fn fn_800cca80(this: u32, arg4: u32, arg5: u32) -> u32 {
     platform::call6(0x8016_A960, arg4, 0x800, heap, 0x8031_7818, 0x20, 0);
     let mut child18 = platform::call1(0x802B_9210, 0x34);
     if child18 != 0 {
-        child18 = platform::call2(0x800C_AFD0, child18, 0x8036_9C50);
+        child18 = platform::call2(0x800C_AFD0, child18, 0x8035_9C50);
     }
     platform::write_u32(this as usize + 0x18, child18);
     let mut child14 = platform::call1(0x802B_9210, 0x0C);
@@ -8617,7 +8617,7 @@ pub unsafe fn fn_80095950(first: u32, second: u32) {
                     (first + 0xA1) as usize,
                     platform::read_u8((first + 0xA1) as usize) | 2,
                 );
-            } else if platform::read_u8((second + 0x2C) as usize) == 1 {
+            } else if platform::read_u8((second + 0x2C) as usize) != 1 {
                 let object = p119_actor_vcall0(other, 0x6C);
                 let byte = platform::read_u8(object as usize);
                 if byte <= 3 {

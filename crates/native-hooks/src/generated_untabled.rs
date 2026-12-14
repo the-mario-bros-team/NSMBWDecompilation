@@ -24954,7 +24954,7 @@ unsafe fn n_8019ba00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_8019ba00(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::fn_8019ba00(gprs[4] as u32) as u32
     })
 }
 
@@ -26297,7 +26297,7 @@ unsafe fn n_80267890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80267890(fprs[1][0] as f32, gprs[3] as usize);
+        nsmbw::subsystems::r80200_80260::fn_80267890(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -30583,7 +30583,7 @@ unsafe fn n_802972f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802972f0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, fprs[1][0] as f32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::subsystems::r80260_802ed::fn_802972f0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, fprs[1][0] as f32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32, gprs[10] as u32);
         0
     })
 }
@@ -32480,7 +32480,7 @@ unsafe fn n_8029ce80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8029ce80(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::fn_8029ce80(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -32492,7 +32492,7 @@ unsafe fn n_8029cea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8029cea0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::fn_8029cea0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 

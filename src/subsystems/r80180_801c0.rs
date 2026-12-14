@@ -2318,7 +2318,7 @@ unsafe fn lane_p99_sound_slot_event(
     new_record_value: usize,
 ) -> u32 {
     let sound_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
-    if platform::call1(0x8019_DC90, sound_object) == 0 {
+    if platform::call1(0x8019_DC90, sound_object) != 0 {
         return 0;
     }
 
@@ -3905,21 +3905,18 @@ pub unsafe fn fn_80196e90(manager: usize, value: u32) {
 ///   `0x8019BA20`.
 /// - Observed: `2004_001D subfic r0,r4,29`; `3860_001D li r3,29`;
 ///   `7C63_2338 orc r3,r3,r4`; `5400_F87E rlwinm r0,r0,31,1,31` (`x >> 1`);
-///   `7C00_1850 subf r0,r0,r3`; `5403_0FFE rlwinm r3,r0,1,31,31` (bit 30 of
-///   `r0` moved to bit 31); `bclr 20,0`. Incoming `r3` is overwritten by
+///   `7C00_1850 subf r0,r0,r3`; `5403_0FFE rlwinm r3,r0,1,31,31` (bit 31 of
+///   `r0` moved to bit 0); `bclr 20,0`. Incoming `r3` is overwritten by
 ///   `li r3,29` before any read.
-/// - Decoder note: the three `29` constants cancel. Sampled over the low
-///   65,536 inputs and 200,000 random words, the result is exactly
-///   `0x8000_0000` when `value < 0x8000_0000` and `0` when
-///   `value >= 0x8000_0000` - the *inverse* sign bit of `value`, placed at
-///   bit 31.
+/// - Decoder note: the result is bit 31 of
+///   `(29 | !value) - ((29 - value) >> 1)`, i.e. `0` or `1`.
 ///
 /// # Arguments
 /// * `value` - the tested word (`r4`); `r3` is not part of the signature
 ///   because the body overwrites it before any read.
 ///
 /// # Returns
-/// `0x8000_0000` when `value` is non-negative read as `i32`, otherwise `0`.
+/// Bit 31 of `(29 | !value) - ((29 - value) >> 1)` (`0` or `1`).
 ///
 /// # Safety
 /// None - the body reads no memory and calls nothing.
@@ -3932,7 +3929,7 @@ pub unsafe fn fn_8019ba00(value: u32) -> u32 {
     let combined = 29u32 | !value; // li r3,29 ; orc r3,r3,r4
     let halved = difference >> 1; // rlwinm r0,r0,31,1,31
     let gathered = combined.wrapping_sub(halved); // subf r0,r0,r3
-    (gathered << 1) & 0x8000_0000 // rlwinm r3,r0,1,31,31
+    gathered >> 31 // rlwinm r3,r0,1,31,31
 }
 
 /// `li r3,0; blr` constant-return leaf.

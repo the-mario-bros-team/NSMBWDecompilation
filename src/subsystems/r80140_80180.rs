@@ -2943,7 +2943,7 @@ pub unsafe fn fn_80171ab0() {}
 // 0x8017E0C0 - five-argument text/record lookup with a 4-byte code buffer
 // ---------------------------------------------------------------------------
 
-/// Looks up two keys, appends either a 32-bit code or the `0x8033B07C`
+/// Looks up two keys, appends either a 32-bit code or the `0x8032B07C`
 /// separator, then returns the matched record index and optionally its value.
 ///
 /// # Original (untabled)
@@ -2957,8 +2957,8 @@ pub unsafe fn fn_80171ab0() {}
 ///   `0x8017DFE0(this,arg6)`; otherwise it builds the bytes
 ///   `[arg5>>16, arg5>>8, arg5, arg5>>24, 0]` at `r1+8`, repeats the
 ///   `0x8019FA00`/`0x8019FEA0` pair on that buffer, calls
-///   `0x8019FA00(this,arg6)` and `0x8019FEA0(this,0x8033B07C)`; the common
-///   tail calls `0x8019FEA0(this,0x8033B07C)`, then for a non-`-1` index
+///   `0x8019FA00(this,arg6)` and `0x8019FEA0(this,0x8032B07C)`; the common
+///   tail calls `0x8019FEA0(this,0x8032B07C)`, then for a non-`-1` index
 ///   `0x8019F9B0(this,index,r1+0x10)`, `0x8019FE50(r1+0x10)`,
 ///   `0x8019FE80(r1+0x10)` (stored through `arg7` when non-zero) and
 ///   `0x8019FE90(r1+0x10)`; the `-1` path returns `0`.
@@ -2979,7 +2979,7 @@ pub unsafe fn fn_80171ab0() {}
 ///
 /// # Confidence
 /// medium - every branch, byte extraction, call and stack offset is literal;
-/// the meaning of the two keys and of the `0x8033B07C` separator is inferred.
+/// the meaning of the two keys and of the `0x8032B07C` separator is inferred.
 pub unsafe fn fn_8017e0c0(
     this: u32,
     arg4: u32,
@@ -2997,10 +2997,10 @@ pub unsafe fn fn_8017e0c0(
             let text = GuestLocal::at_frame(
                 8,
                 [
+                    (arg5 >> 24) as u8,
                     (arg5 >> 16) as u8,
                     (arg5 >> 8) as u8,
                     arg5 as u8,
-                    (arg5 >> 24) as u8,
                     0,
                 ],
             );
@@ -3009,10 +3009,10 @@ pub unsafe fn fn_8017e0c0(
                 && platform::call2(0x8019_FEA0, this, text_ptr) != 0
             {
                 found = platform::call2(0x8019_FA00, this, arg6);
-                platform::call2(0x8019_FEA0, this, 0x8033_B07C);
+                platform::call2(0x8019_FEA0, this, 0x8032_B07C);
             }
         }
-        platform::call2(0x8019_FEA0, this, 0x8033_B07C);
+        platform::call2(0x8019_FEA0, this, 0x8032_B07C);
     }
     if found == u32::MAX {
         return 0;
@@ -4072,7 +4072,7 @@ pub unsafe fn fn_80163390(key: u32) {
     let list = 0x8037_7AB0usize;
     let mut node = platform::call2(0x8022_8FF0, list as u32, 0);
     while node != 0 {
-        if (read_u8(node as usize + 0x0C) as u32) <= key {
+        if (read_u8(node as usize + 0x0C) as u32) > key {
             let vtable = read_u32(node as usize + 0x08);
             let method = read_u32(vtable as usize + 0x0C);
             platform::call2(method as usize, node, 0);
@@ -4939,7 +4939,7 @@ pub unsafe fn fn_80163300(key: u32) {
         if read_u8(node as usize + 0x0C) as u32 >= key {
             break;
         }
-        let vtable = read_u32(node as usize);
+        let vtable = read_u32(node as usize + 0x08);
         platform::call1(read_u32(vtable as usize + 0x0C) as usize, node);
         node = platform::call2(0x8022_8FF0, 0x8037_7AB0, node);
     }
@@ -5221,7 +5221,7 @@ pub unsafe fn fn_80165780(this: u32, message: u32) -> u32 {
     let target = read_u32(this as usize + 4);
     let mut supported = 0u32;
     if target != 0 {
-        let descriptor = GuestLocal::new([0x8030_86B4u32]);
+        let descriptor = GuestLocal::at_frame(0x08, [0x802F_86B4u32]);
         let vtable = read_u32(target as usize);
         if platform::call2(
             read_u32(vtable as usize + 0x08) as usize,
@@ -5270,7 +5270,7 @@ pub unsafe fn fn_801661d0(this: u32) {
     let target = read_u32(this as usize + 4);
     let mut supported = 0u32;
     if target != 0 {
-        let descriptor = GuestLocal::new([0x8030_8588u32]);
+        let descriptor = GuestLocal::at_frame(0x08, [0x802F_8588u32]);
         let vtable = read_u32(target as usize);
         if platform::call2(
             read_u32(vtable as usize + 0x08) as usize,
@@ -5321,7 +5321,7 @@ pub unsafe fn fn_80166dd0(this: u32) {
     let target = read_u32(this as usize + 4);
     let mut supported = 0u32;
     if target != 0 {
-        let descriptor = GuestLocal::new([0x8030_85F0u32]);
+        let descriptor = GuestLocal::at_frame(0x08, [0x802F_85F0u32]);
         let vtable = read_u32(target as usize);
         if platform::call2(
             read_u32(vtable as usize + 0x08) as usize,
@@ -5793,11 +5793,14 @@ pub unsafe fn fn_80167a00(this: u32) {
 ///   pointer sites in slice w02).
 /// - Observed: `[this+4]`'s vtable slots `+0x20` and `+0x2C` are called with
 ///   no extra arguments; the second result is multiplied by `r2-0x53CC`
-///   whenever it differs from `r2-0x53D0` (the pre-multiply less-than bit is
-///   kept). The first result is stored at `+0x30`. With `+0x34` bit 1 the
-///   value is `primary-secondary`, `primary+(max-secondary)` (bit 0 set) or
-///   `[this+0x2C]`; with bit 1 clear it becomes `primary+secondary`, then
-///   either wraps above `+0x28` (bit 0 set) or clamps to `+0x28-(r2-0x53C8)`.
+///   only when it is below `r2-0x53D0` (the `mfcr`/`rlwinm` less-than bit at
+///   `0x80168E34` is kept for the later test; `c002ac30`/`c002ac34` are
+///   `0.0`/`-1.0`, so this is `abs`). The first result is stored at `+0x30`.
+///   With `+0x34` bit 1 (or the below-threshold bit) the value is
+///   `primary-secondary`, `[this+0x2C]` (bit 0 set) or
+///   `primary+(max-secondary)` (bit 0 clear); otherwise it is
+///   `primary+secondary`, then either clamps to `+0x28-(r2-0x53C8)`
+///   (`1.0`, bit 0 set) or wraps above `+0x28` (bit 0 clear).
 ///   The final value is forwarded to `[this+4]`'s `+0x1C` slot in `f1`.
 ///
 /// # Arguments
@@ -5825,7 +5828,7 @@ pub unsafe fn fn_80168de0(this: u32) {
     let mut secondary = secondary_fn(target);
     let threshold = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x53D0);
     let below = secondary < threshold;
-    if secondary != threshold {
+    if below {
         secondary *= platform::read_f32(crate::boot::entry::SDA2_BASE - 0x53CC);
     }
     platform::write_f32((this + 0x30) as usize, primary);
@@ -5835,25 +5838,23 @@ pub unsafe fn fn_80168de0(this: u32) {
         if primary >= secondary {
             primary - secondary
         } else if flags & 0x01 != 0 {
-            primary + (max - secondary)
-        } else {
             platform::read_f32((this + 0x2C) as usize)
+        } else {
+            primary + (max - secondary)
         }
     } else {
         let combined = primary + secondary;
         if flags & 0x01 != 0 {
-            if combined >= max {
-                combined - max
-            } else {
-                combined
-            }
-        } else {
             let bound = max - platform::read_f32(crate::boot::entry::SDA2_BASE - 0x53C8);
             if combined >= bound {
                 bound
             } else {
                 combined
             }
+        } else if combined >= max {
+            combined - max
+        } else {
+            combined
         }
     };
     let target = platform::read_u32((this + 4) as usize);

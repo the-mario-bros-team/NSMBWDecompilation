@@ -10037,7 +10037,7 @@ pub unsafe fn fn_8019f090(divisor: i32) -> i32 {
 /// Writes DSP buffer bank A with the enable gate, or zero when disabled.
 ///
 /// The gate is the JAS callback slot A word at `r13 - 0x5140`. When it is
-/// non-zero the buffer is `0x80378D20 + index * 0x180`, with `index` taken
+/// non-zero the buffer is `0x80378D20 + index * 0x600`, with `index` taken
 /// from `r13 - 0x5170`; otherwise `out` receives zero.
 ///
 /// `// inferred:` the banks are the JAS pool backing stores cleared by
@@ -10061,14 +10061,14 @@ pub unsafe fn fn_8019f090(divisor: i32) -> i32 {
 /// `out` must be writable; the SDA words must be readable.
 ///
 /// # Confidence
-/// high - the gate, index and 0x180 stride are explicit.
+/// high - the gate, index and 0x600 stride are explicit.
 pub unsafe fn fn_801a06d0(out: u32) {
     let p = out as usize;
     if read_u32(SDA_JAS_CB_A) != 0 {
         let index = read_i32(SDA_JAS_WORD_5170) as u32;
         write_u32(
             p,
-            (JAS_POOL_STORE_A as u32).wrapping_add(index.wrapping_mul(0x180)),
+            (JAS_POOL_STORE_A as u32).wrapping_add(index.wrapping_mul(0x600)),
         );
     } else {
         write_u32(p, 0);
@@ -10077,7 +10077,7 @@ pub unsafe fn fn_801a06d0(out: u32) {
 
 /// Writes DSP buffer bank A using the second index.
 ///
-/// Always writes `0x80378D20 + r13[-0x5174] * 0x180`; there is no enable gate
+/// Always writes `0x80378D20 + r13[-0x5174] * 0x600`; there is no enable gate
 /// on this variant.
 ///
 /// # Original
@@ -10102,14 +10102,14 @@ pub unsafe fn fn_801a0710(out: u32) {
     let index = read_i32(SDA_JAS_WORD_5174) as u32;
     write_u32(
         out as usize,
-        (JAS_POOL_STORE_A as u32).wrapping_add(index.wrapping_mul(0x180)),
+        (JAS_POOL_STORE_A as u32).wrapping_add(index.wrapping_mul(0x600)),
     );
 }
 
 /// Writes DSP buffer bank B with the enable gate, or zero when disabled.
 ///
 /// The gate is the JAS callback slot B word at `r13 - 0x5144`. When it is
-/// non-zero the buffer is `0x80379F20 + index * 0x180`, with `index` taken
+/// non-zero the buffer is `0x80379F20 + index * 0x600`, with `index` taken
 /// from `r13 - 0x5170`; otherwise `out` receives zero.
 ///
 /// # Original
@@ -10129,14 +10129,14 @@ pub unsafe fn fn_801a0710(out: u32) {
 /// `out` must be writable; the SDA words must be readable.
 ///
 /// # Confidence
-/// high - the gate, index and 0x180 stride are explicit.
+/// high - the gate, index and 0x600 stride are explicit.
 pub unsafe fn fn_801a07b0(out: u32) {
     let p = out as usize;
     if read_u32(SDA_JAS_CB_B) != 0 {
         let index = read_i32(SDA_JAS_WORD_5170) as u32;
         write_u32(
             p,
-            (JAS_POOL_STORE_B as u32).wrapping_add(index.wrapping_mul(0x180)),
+            (JAS_POOL_STORE_B as u32).wrapping_add(index.wrapping_mul(0x600)),
         );
     } else {
         write_u32(p, 0);
@@ -10145,7 +10145,7 @@ pub unsafe fn fn_801a07b0(out: u32) {
 
 /// Writes DSP buffer bank B using the second index.
 ///
-/// Always writes `0x80379F20 + r13[-0x5174] * 0x180`; there is no enable gate
+/// Always writes `0x80379F20 + r13[-0x5174] * 0x600`; there is no enable gate
 /// on this variant.
 ///
 /// # Original
@@ -10170,14 +10170,14 @@ pub unsafe fn fn_801a07f0(out: u32) {
     let index = read_i32(SDA_JAS_WORD_5174) as u32;
     write_u32(
         out as usize,
-        (JAS_POOL_STORE_B as u32).wrapping_add(index.wrapping_mul(0x180)),
+        (JAS_POOL_STORE_B as u32).wrapping_add(index.wrapping_mul(0x600)),
     );
 }
 
 /// Writes DSP buffer bank C with the enable gate, or zero when disabled.
 ///
 /// The gate is the JAS callback slot C word at `r13 - 0x5148`. When it is
-/// non-zero the buffer is `0x8037B120 + index * 0x120`, with `index` taken
+/// non-zero the buffer is `0x8037B120 + index * 0x480`, with `index` taken
 /// from `r13 - 0x5170`; otherwise `out` receives zero.
 ///
 /// # Original
@@ -10197,14 +10197,14 @@ pub unsafe fn fn_801a07f0(out: u32) {
 /// `out` must be writable; the SDA words must be readable.
 ///
 /// # Confidence
-/// high - the gate, index and 0x120 stride are explicit.
+/// high - the gate, index and 0x480 stride are explicit.
 pub unsafe fn fn_801a0890(out: u32) {
     let p = out as usize;
     if read_u32(SDA_JAS_CB_C) != 0 {
         let index = read_i32(SDA_JAS_WORD_5170) as u32;
         write_u32(
             p,
-            (JAS_POOL_STORE_C as u32).wrapping_add(index.wrapping_mul(0x120)),
+            (JAS_POOL_STORE_C as u32).wrapping_add(index.wrapping_mul(0x480)),
         );
     } else {
         write_u32(p, 0);
@@ -10213,7 +10213,7 @@ pub unsafe fn fn_801a0890(out: u32) {
 
 /// Writes DSP buffer bank C using the second index.
 ///
-/// Always writes `0x8037B120 + r13[-0x5174] * 0x120`; there is no enable gate
+/// Always writes `0x8037B120 + r13[-0x5174] * 0x480`; there is no enable gate
 /// on this variant.
 ///
 /// # Original
@@ -10238,7 +10238,7 @@ pub unsafe fn fn_801a08d0(out: u32) {
     let index = read_i32(SDA_JAS_WORD_5174) as u32;
     write_u32(
         out as usize,
-        (JAS_POOL_STORE_C as u32).wrapping_add(index.wrapping_mul(0x120)),
+        (JAS_POOL_STORE_C as u32).wrapping_add(index.wrapping_mul(0x480)),
     );
 }
 
