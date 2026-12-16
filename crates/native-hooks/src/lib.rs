@@ -17036,8 +17036,9 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
 ///   delegation unsound). (The dcbi step-limit pair 0x801AA140/0x801AA320
 ///   and allocator 0x80245500 registered since lanes DD/DC.)
 /// - EXI device-state bodies 0x801B9BA0/0x801B9F80/0x801B8F50 (lanes DI/DP
-///   trials): live EXI register state (channel ready bits) vs shadow zero
-///   reads diverge; never begun in the 1-1 gate (nested in os_init's
+///   trials) and 0x801B3E20 __OSInitSram (lane EC): live EXI register state
+///   (channel ready bits, SRAM DMA fill) vs shadow zero reads/dropped
+///   writes diverge; never begun in the 1-1 gate (nested in os_init's
 ///   HLE-bypassed check), so exclusion only documents the subset-forced
 ///   divergence.
 /// - Untailled 0x801AB760 (lane CL): timebase + context-switch asm stubs;
@@ -17052,7 +17053,7 @@ const EXCLUDED: &[u32] = &[
     0x801A_CF20, 0x801A_CF50, 0x801A_D3B0, 0x801A_E050, 0x801A_E770,
     0x801B_1610, 0x801B_2BC0, 0x801B_2BE0, 0x801B_2D50, 0x801B_3150, 0x801B_3240, 0x801B_3590,
     0x801B_3670, 0x801B_3790, 0x801B_3870, 0x801B_3B00, 0x801B_3B40,
-    0x801B_3B80, 0x801B_3C30, 0x801B_3CC0, 0x801B_4EA0, 0x801B_5B00, 0x801B_8F50, 0x801B_9BA0, 0x801B_9F80, 0x801B_BBD0,
+    0x801B_3B80, 0x801B_3C30, 0x801B_3CC0, 0x801B_3E20, 0x801B_4EA0, 0x801B_5B00, 0x801B_8F50, 0x801B_9BA0, 0x801B_9F80, 0x801B_BBD0,
     0x801B_8760, 
     0x801E_12C0, 0x801E_7050,
     0x801F_8F70, 0x801F_9120,

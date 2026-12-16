@@ -67,18 +67,18 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   hashes, 13,216,297,630 instructions, 22,661 bodies switched, 394,335 validated, 0 failed,
   13,605 inconclusive. 2,569 untabled `src/subsystems/` bodies are gated (4 left out, see
   `docs/rust-plan/phase15-left-out.tsv`). Before that, 5,053 of the 5,493 main-program bodies that had adapters but were not
-  gated are now in `GATED`; the 262 still documented in
-  `docs/rust-plan/main-bodies-left-out.tsv` (199 system + 13 leaf-pure bodies uncalled in
-  1-1, 3 pending set-gate, 44 checker-limit EXCLUDED, 3 registered-inconclusive).
+  gated are now in `GATED`; the 217 still documented in
+  `docs/rust-plan/main-bodies-left-out.tsv` (152 system + 13 leaf-pure bodies uncalled in
+  1-1, 2 pending set-gate, 47 checker-limit EXCLUDED, 3 registered-inconclusive).
   Earlier result:
   [audit and replay results](docs/rust-plan/audit-final.md).
-- **Merged full-set gate (2026-12-15):** tabled bodies register by default except the 63
+- **Merged full-set gate (2026-12-15):** tabled bodies register by default except the 64
   documented `EXCLUDED` in `crates/native-hooks/src/lib.rs`; with the untabled set the gate
-  passes at 23,043 switched, 28,236 validated at budget 8, 0 failed, 1,391 inconclusive
+  passes at 23,042 switched, 28,236 validated at budget 8, 0 failed, 1,391 inconclusive
   (CM002 pending-abandon un-wedged the checker: +592 bodies now begun, +2,305 validated
   vs the 2026-12-13 run; DA MSR_FP shadow bit then re-enabled the HID chain; lanes
   DE/DD/DC/DG/DK/DN mailbox/DC/allocator body fixes registered 36 more, the EXI trio
-  joined EXCLUDED as an EXI-MMIO checker limit).
+  + 801B3E20 joined EXCLUDED as EXI-MMIO checker limits).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
   and so has every `dBaseActor_c` one (the last three, `postDelete`,
@@ -309,6 +309,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-15, Claude on PLEXPC (gate exclusions batch 4: never-called trials):** a
+  mega-subset over all 212 uncalled-in-1-1 rows (budget 8) began 75: 43 validated
+  (rows pruned, incl. load_async 80160020), 30 inconclusive-only, 2 failed. EC: 801AB280
+  __OSInitAlarm fixed (dropped second arg to 801AB020 was the idle-slot constant
+  0x801AB990; subset PASS, row pruned) and 801B3E20 __OSInitSram classified EXI-DMA
+  checker-limit (shadow EXI writes dropped, buffer stays zero) -> EXCLUDED + row reason
+  excluded-exi-mmio-state. Sweep trials (DZ): Atan2Idx 80237ED0 validated=16 via wm-3
+  world-map scene (rust-sweep, row pruned; e16 course 0-begun); MTX34Add 80238130
+  0-begun in all egg-course -Only lines and both authored Yoshi presses ->
+  documentation-final pending row kept; MTX44Identity confirmed boot-ctor-only,
+  doc-final. EA classified all 212 by MMIO risk (124 pure / 29 MMIO-risk / 59 other):
+  predicted sync-poll failures manifested inconclusive-only in the mega run, only
+  801B3E20 RAM-failed. Stale TSV reasons fixed for already-excluded 801B2D50/801BBBD0.
+  EXCLUDED 63 -> 64; main left-out 262 -> 217 (152 system + 13 leaf-pure uncalled,
+  2 pending-set-gate, 47 excluded-*, 3 registered-inconclusive); phase15 unchanged 4.
+  Full gate: PASS 23,042 switched, 28,236 validated, 0 failed, 1,391 inconclusive.
 - **2026-12-15, Claude on PLEXPC (gate exclusions batch 3, closing):** checker landings
   DE (MMIO snapshot peek APIs for DSP mailbox/IPC: 801D5700/801D5990/802243C0/80224620
   registered; writes snapshot-local, 801D5990 empty-queue hang guard) and DD (shadow

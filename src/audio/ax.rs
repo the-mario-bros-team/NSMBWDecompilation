@@ -12901,7 +12901,7 @@ pub unsafe fn fn_801ab040(index: u32) -> u32 {
 ///
 /// The function reads slot 8 through [`fn_801ab040`]. If it is not the idle
 /// sentinel `0x801AB990`, the queue head and tail are cleared, slot 8 is
-/// exchanged with zero, and the timer record `0x80332760` is inserted back
+/// exchanged with that sentinel, and the timer record `0x80332760` is inserted back
 /// into the sorted timer queue.
 ///
 /// # Original
@@ -12921,8 +12921,8 @@ pub unsafe fn fn_801ab040(index: u32) -> u32 {
 /// The JAI slot table and timer queue must be live.
 ///
 /// # Confidence
-/// medium - the sentinel test and the queue clears are explicit; the dropped
-/// second argument of `0x801AB020` is modelled as zero.
+/// high - the sentinel test, the queue clears and the sentinel exchange
+/// are explicit in the instruction stream.
 pub unsafe fn fn_801ab280() {
     if fn_801ab040(8) == JAI_TIMER_SLOT_8_IDLE {
         return;
@@ -12930,7 +12930,7 @@ pub unsafe fn fn_801ab280() {
 
     write_u32(SDA_JAI_TIMER_HEAD, 0);
     write_u32(SDA_JAI_TIMER_TAIL, 0);
-    let _previous = fn_801ab020(8, 0);
+    let _previous = fn_801ab020(8, JAI_TIMER_SLOT_8_IDLE);
     platform::call1(FN_801B32D0, JAI_TIMER_RECORD_8);
 }
 
