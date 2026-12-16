@@ -1709,7 +1709,7 @@ pub unsafe fn fn_80270eb0(this: usize) -> usize {
 /// routine clears `+0xCD`/`+0xCE` but **not** `+0xCC`; that asymmetry is in the
 /// C and is preserved.
 pub unsafe fn fn_80271190(this: usize, param_2: u32, param_3: u32) {
-    platform::call0(FUN_80265F40);
+    platform::call1(FUN_80265F40, this as u32);
 
     let default_a = platform::read_u32(SDA2_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_DEFAULT_B);
@@ -13574,7 +13574,7 @@ pub unsafe fn fn_8027d440(this: usize) -> i32 {
 /// high - every store is literal; only the small-data words' roles are
 /// inferred.
 pub unsafe fn fn_8027d520(this: usize) {
-    platform::call0(FUN_80265F40);
+    platform::call1(FUN_80265F40, this as u32);
 
     let default_a = platform::read_u32(SDA2_BLOCK_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_BLOCK_DEFAULT_B);

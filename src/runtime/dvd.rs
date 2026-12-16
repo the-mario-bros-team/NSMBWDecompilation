@@ -9095,7 +9095,7 @@ pub unsafe fn fn_801d3e30(list: usize, node: usize, base: u32, size: u32, flag: 
     }
 
     if left_end.wrapping_sub(left) > 0x13
-        && (flag != 0 || (platform::read_u16(list + 0x12) >> 1 & 1) != 0)
+        && (flag != 0 || (platform::read_u16(list + 0x12) & 1) != 0)
     {
         platform::write_u16(left, 0x4652);
         platform::write_u16(left + 2, 0);
@@ -9114,9 +9114,9 @@ pub unsafe fn fn_801d3e30(list: usize, node: usize, base: u32, size: u32, flag: 
         right = left;
         left = left_end;
         if tail == 0 {
-            platform::write_u32(list + 4, left as u32);
+            platform::write_u32(list + 4, right as u32);
         } else {
-            platform::write_u32(tail + 8, left as u32);
+            platform::write_u32(tail + 8, right as u32);
         }
     }
 
@@ -9125,7 +9125,7 @@ pub unsafe fn fn_801d3e30(list: usize, node: usize, base: u32, size: u32, flag: 
     // subrecord, not `size - 0x10`.
     let mut right_edge = (base as usize).wrapping_add(size as usize);
     if (right_end.wrapping_sub(right_edge) > 0x13)
-        && (flag != 1 || (platform::read_u16(list + 0x12) >> 1 & 1) != 0)
+        && (flag != 1 || (platform::read_u16(list + 0x12) & 1) != 0)
     {
         platform::write_u16(right_edge, 0x4652);
         platform::write_u16(right_edge + 2, 0);
@@ -11190,7 +11190,7 @@ pub unsafe fn fn_801d5990(_a: u32, arg: u32) {
         }
     }
     let mut code = fn_801d5700() as i32;
-    let current = platform::read_u32(SDA_DSP_CURRENT) as usize;
+    let mut current = platform::read_u32(SDA_DSP_CURRENT) as usize;
     if (platform::read_u32(current + 8) & 2) != 0 && code == -0x232E_FFFE {
         code = -0x232E_FFFD;
     }
@@ -11283,6 +11283,8 @@ pub unsafe fn fn_801d5990(_a: u32, arg: u32) {
                 if cb != 0 {
                     platform::call1(cb, current as u32);
                 }
+                // observed: `lwz r3,SDA_DSP_CURRENT` at 0x801D5C34.
+                current = platform::read_u32(SDA_DSP_CURRENT) as usize;
                 fn_801d5720(0xCDD1_0001);
                 loop {
                     if fn_801d56e0() == 0 {
@@ -11308,6 +11310,8 @@ pub unsafe fn fn_801d5990(_a: u32, arg: u32) {
                     if cb != 0 {
                         platform::call1(cb, current as u32);
                     }
+                    // observed: `lwz r3,SDA_DSP_CURRENT` at 0x801D5CA8.
+                    current = platform::read_u32(SDA_DSP_CURRENT) as usize;
                     fn_801d5720(0xCDD1_0002);
                     loop {
                         if fn_801d56e0() == 0 {
@@ -11321,6 +11325,8 @@ pub unsafe fn fn_801d5990(_a: u32, arg: u32) {
                     if cb != 0 {
                         platform::call1(cb, current as u32);
                     }
+                    // observed: `lwz r4,SDA_DSP_CURRENT` at 0x801D5CF0.
+                    current = platform::read_u32(SDA_DSP_CURRENT) as usize;
                     fn_801d5720(0xCDD1_0001);
                     loop {
                         if fn_801d56e0() == 0 {
@@ -11338,6 +11344,8 @@ pub unsafe fn fn_801d5990(_a: u32, arg: u32) {
                 if cb != 0 {
                     platform::call1(cb, current as u32);
                 }
+                // observed: `lwz r4,SDA_DSP_CURRENT` at 0x801D5D4C.
+                current = platform::read_u32(SDA_DSP_CURRENT) as usize;
                 fn_801d5720(0xCDD1_0001);
                 loop {
                     if fn_801d56e0() == 0 {

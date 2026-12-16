@@ -3257,7 +3257,7 @@ pub unsafe fn fn_802d3090(param_1: *const f32, param_2: *mut i32) {
 /// # Confidence
 /// medium
 pub unsafe fn fn_802d32a0(param_1: *mut u32) -> *mut u32 {
-    platform::call0(0x802C_0A30);
+    platform::call1(0x802C_0A30, param_1 as usize as u32);
     platform::write_u32(param_1 as usize, 0x8035_0528);
     platform::write_u32(param_1 as usize + (0xb) * 4, 0);
     platform::write_u32(param_1 as usize + (0xc) * 4, 0);

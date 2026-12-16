@@ -67,16 +67,18 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   hashes, 13,216,297,630 instructions, 22,661 bodies switched, 394,335 validated, 0 failed,
   13,605 inconclusive. 2,569 untabled `src/subsystems/` bodies are gated (4 left out, see
   `docs/rust-plan/phase15-left-out.tsv`). Before that, 5,053 of the 5,493 main-program bodies that had adapters but were not
-  gated are now in `GATED`; the 417 still documented in
-  `docs/rust-plan/main-bodies-left-out.tsv` (273 system + 22 leaf-pure bodies uncalled in
-  1-1, 48 pending set-gate, 71 checker-limit EXCLUDED, 3 registered-inconclusive).
+  gated are now in `GATED`; the 262 still documented in
+  `docs/rust-plan/main-bodies-left-out.tsv` (199 system + 13 leaf-pure bodies uncalled in
+  1-1, 3 pending set-gate, 44 checker-limit EXCLUDED, 3 registered-inconclusive).
   Earlier result:
   [audit and replay results](docs/rust-plan/audit-final.md).
-- **Merged full-set gate (2026-12-14):** tabled bodies register by default except the 96
+- **Merged full-set gate (2026-12-15):** tabled bodies register by default except the 63
   documented `EXCLUDED` in `crates/native-hooks/src/lib.rs`; with the untabled set the gate
-  passes at 23,010 switched, 28,068 validated at budget 8, 0 failed, 1,359 inconclusive
+  passes at 23,043 switched, 28,236 validated at budget 8, 0 failed, 1,391 inconclusive
   (CM002 pending-abandon un-wedged the checker: +592 bodies now begun, +2,305 validated
-  vs the 2026-12-13 run; DA MSR_FP shadow bit then re-enabled the HID chain).
+  vs the 2026-12-13 run; DA MSR_FP shadow bit then re-enabled the HID chain; lanes
+  DE/DD/DC/DG/DK/DN mailbox/DC/allocator body fixes registered 36 more, the EXI trio
+  joined EXCLUDED as an EXI-MMIO checker limit).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
   and so has every `dBaseActor_c` one (the last three, `postDelete`,
@@ -307,6 +309,37 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-15, Claude on PLEXPC (gate exclusions batch 3, closing):** checker landings
+  DE (MMIO snapshot peek APIs for DSP mailbox/IPC: 801D5700/801D5990/802243C0/80224620
+  registered; writes snapshot-local, 801D5990 empty-queue hang guard) and DD (shadow
+  closed-form DC cache leaves + void selves: 801AA140/801AA320/801AC440/801AC470/
+  801AC4A0 registered); DF mailbox body fixes (802243C0 sync-waiter gating, 801D5990
+  SDA reloads). Lane DC refuted the allocator-divergence framing: 13 body defects
+  (Pattern A dropped allocator size at 9 sites incl. 80245300/80245500/80248990/
+  8025CA20, 802629F0 flag->first variable, 80269740 float stores, GX match-counter/
+  SDA-reload/template fixes); DG/DK/DN rounds fixed the rest (80245500 record+0x30
+  samples, 80259E60 Z-form swap guards, 80257E60 visitor-bit polarity, 802724E0/
+  802D3490 dropped r3 callee args, 80106DF0 in_frame bind, 801D4140 FR writes +
+  bit0 tests, 802AF6F0 delegate offset 0xF8, 80068DE0 counters arg to all legs,
+  8025E400 flag_words deref, 80286B70 hoisted entries + 0xC018 bucket offset,
+  80280910 stack-spill reproduction via at_frame slot, 8024DCE0 slot handoff,
+  80263B90 at_frame_unwritten export adoption, 802CDA80 header-address store).
+  Watchpoint diagnostics (lanes DM/DQ/DO/DR/DV, instrumentation reverted before this
+  commit) settled the last three: 8025CA20 off_matrices embedded-bias align
+  (0x1BF already includes +0x1F) + pointer_named from off_20 slot; 80292C90
+  negated_z lane0/lane1 merge01 polarity in fn_80296260; 80280910 unwritten-stack
+  spill residue. DI pending-set-gate 42 subset-PASS (incl. DL 80268A50
+  link-before-return fix) pruned; DP never-called audit: 103 rows validated in the
+  final gate pruned, IPC subset pass pruned 3 more; EXI trio (801B9BA0/801B9F80/
+  801B8F50) subset-forced divergence on EXI MMIO state -> EXCLUDED checker-limit.
+  EXCLUDED 96 -> 63 net (36 gate-proven removals, +3 EXI); main left-out 417 -> 262
+  (199 system + 13 leaf-pure uncalled, 3 pending-set-gate never-called, 44
+  excluded-*, 3 registered-inconclusive); phase15 left-out unchanged at 4 (2
+  registered-never-called, 1 checker-limit, 1 never-returns). The remaining 262 are
+  documentation-final: uncalled in the 1-1 replay (scene/asset-gated), permanent
+  checker limits (never-returns, asm! stubs, thread/context switches, unsnapshotted
+  device state), or inconclusive-by-construction. Full gate: PASS 23,043 switched,
+  28,236 validated, 0 failed, 1,391 inconclusive (gate-excl-full8.log).
 - **2026-12-14, Claude on PLEXPC (gate exclusions worked down):** the three documented
   exclusion sets (EXCLUDED 108, main left-out 440, phase15 left-out 40) triaged body by
   body against the listings (lanes CJ/CK/CL/CN/CR/CS/CV/CW/CX/CY/DA): 15 EXCLUDED tokens

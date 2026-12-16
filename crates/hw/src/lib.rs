@@ -20,7 +20,7 @@ use std::collections::{HashMap, VecDeque};
 use guest_mem::Mem;
 use hle_ios::{Ios, StmButton};
 
-pub use dsp::Dsp;
+pub use dsp::{Dsp, MailboxSnapshot};
 pub use gx_trace::{GxRamWatch, GxTrace};
 
 // Processor-interface interrupt causes.
@@ -69,6 +69,25 @@ impl Ipc {
     fn ctrl(&self) -> u32 {
         (self.iy2 as u32) << 5 | (self.iy1 as u32) << 4 | (self.x2 as u32) << 3 | (self.y1 as u32) << 2 | (self.y2 as u32) << 1 | self.x1 as u32
     }
+}
+
+/// Non-destructive copy of the Hollywood IPC registers for the lockstep
+/// checker (lane DE): the message/control words, the IRQ flag/mask and
+/// the generic register map behind the remaining words. Reads of these
+/// words in [`Hw::read32`] do not pop anything; it is the paired writes
+/// (the control word pushes a request) that must stay shadow-local.
+pub struct IpcSnapshot {
+    pub ppcmsg: u32,
+    pub armmsg: u32,
+    pub x1: bool,
+    pub x2: bool,
+    pub y1: bool,
+    pub y2: bool,
+    pub iy1: bool,
+    pub iy2: bool,
+    pub hw_irq_flag: u32,
+    pub hw_irq_mask: u32,
+    pub hollywood: HashMap<u32, u32>,
 }
 
 /// An access to a register this model does not know, kept for the boot report.
@@ -453,6 +472,28 @@ impl Hw {
                     }
                 }
             }
+        }
+    }
+
+    /// Copies the DSP mailbox state without popping it (lane DE snapshot).
+    pub fn mailbox_snapshot(&self) -> MailboxSnapshot {
+        self.dsp.mailbox_snapshot()
+    }
+
+    /// Copies the Hollywood IPC registers (lane DE snapshot).
+    pub fn ipc_snapshot(&self) -> IpcSnapshot {
+        IpcSnapshot {
+            ppcmsg: self.ipc.ppcmsg,
+            armmsg: self.ipc.armmsg,
+            x1: self.ipc.x1,
+            x2: self.ipc.x2,
+            y1: self.ipc.y1,
+            y2: self.ipc.y2,
+            iy1: self.ipc.iy1,
+            iy2: self.ipc.iy2,
+            hw_irq_flag: self.hw_irq_flag,
+            hw_irq_mask: self.hw_irq_mask,
+            hollywood: self.hollywood.clone(),
         }
     }
 

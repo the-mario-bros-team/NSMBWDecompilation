@@ -16987,17 +16987,23 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
 ///   0x801AC740, 0x801ACAD0, 0x801ACC00, 0x801ACDB0, 0x801ACF10, 0x801ACF20,
 ///   0x801ACF50, 0x801AD3B0, 0x801AE050, 0x802C2700.
 /// - Hardware state the shadow machine does not copy (MMIO reads return 0):
-///   destructive DSP mailbox reads (0x801D5700 pops the queue, 0x801D5990)
-///   and the IPC register table callers at 0xCD000000 (0x802243C0/0x80224620).
-///   The pure-read bodies 0x801D56F0/0x8019F1A0/0x80224340 are registered via
-///   MMIO_READ_DELEGATE (lane CM 004, gate-proven 2026-12-14). 0x8020A6C0's bt
-///   callee likewise waits on hardware completion that never arrives on the
-///   shadow ("shadow call did not return").
-/// - Cache-range helpers whose lockstep call never completes in-run:
-///   0x801AC440 (caller-sized `dcbi` loop), 0x801AC470/0x801AC4A0 (end in
-///   `sc`). The software sqrt pair 0x802E8620/0x802E8868 is registered
-///   since CM 002/003: their calls land inconclusive via thread-switched
-///   pending abandonment (bodies return helper bits, lane CR S2).
+///   0x8020A6C0's bt callee waits on hardware completion that never arrives
+///   on the shadow ("shadow call did not return"); a register snapshot
+///   cannot supply a completion, so it stays out (lane DE). The pure-read
+///   bodies 0x801D56F0/0x8019F1A0/0x80224340 are registered via
+///   MMIO_READ_DELEGATE (lane CM 004, gate-proven 2026-12-14), and the
+///   destructive DSP mailbox bodies (0x801D5700 pops the queue, 0x801D5990)
+///   and the IPC register table callers at 0xCD000000 (0x802243C0/0x80224620)
+///   are registered since lane DE via MMIO_SNAPSHOT: the checker serves
+///   the mailbox/IPC windows from a begin-of-call snapshot, so the live
+///   queue and request queue are never touched by the check.
+/// - Cache-range helpers 0x801AC440/0x801AC470/0x801AC4A0 and their callers
+///   0x801AA140/0x801AA320 are registered since lane DD: the shadow answers
+///   the DC leaves in closed form (the `sc` forms trap when stepped) and
+///   the selves are void-registered (RAM-only compare). The software sqrt
+///   pair 0x802E8620/0x802E8868 is registered since CM 002/003: their calls
+///   land inconclusive via thread-switched pending abandonment (bodies
+///   return helper bits, lane CR S2).
 /// - OS thread/context primitives that block or switch the thread:
 ///   0x801B1610, 0x801B3150 (`wait_condition`), 0x801B4EA0, 0x801B5B00; and
 ///   the IOS async completion trampoline callers 0x801F8F70/0x801F9120
@@ -17007,57 +17013,57 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
 ///   checks land inconclusive-by-construction with hashes/instructions
 ///   exact; accounted mode keeps the PPC-body guard.
 /// - Shadow/live divergence with no transcription defect found (each has
-///   a recorded lockstep mismatch at the 9,700-frame gate): heap/list
-///   allocator addresses (0x80106DF0, 0x80245300, 0x80248990, 0x8024DCE0,
-///   0x80250E70, 0x80257E60, 0x80259E60, 0x8025CA20, 0x8025D5B0, 0x8025E400,
-///   0x802AF6F0, and 0x80286B70 whose list walk faults
-///   on a stale shadow node), MEM2/heap struct fields (0x802629F0,
-///   0x80263B90, 0x80267F40, 0x80269740, 0x802724E0, 0x8027E8A0,
-///   0x80280910, 0x80292C90), HID/WPAD state
-///   (0x801E12C0), GX parameter blocks (0x802C7560, 0x802C8150,
-///   0x802CDA80), one player burst field (0x80068DE0), and the software
-///   sqrt/acos float leftovers in r3 (0x802E8608, 0x802E46A0, whose f1 also
-///   differs in the last bit).
-/// - Allocation-address divergence: the arena creators 0x802D3490,
-///   0x801D4140, 0x801D4460 store allocator-chosen pointers that differ
-///   between the live run and the shadow.
-/// - Leftover-register artefacts: the HID parser tail 0x801FF970 ->
-///   0x801F6A00 (flag word at 0x8039F548 diverges through the
-///   runtime-selected entry handler; lane CN permanent). The chain
+///   a recorded lockstep mismatch at the 9,700-frame gate): stage builder
+///   0x8025D5B0 (inherits the 8025E400 builders plus stage unwritten-slot
+///   reads; lane DG predicted fail), HID/WPAD state (0x801E12C0), and the
+///   software sqrt/acos float leftovers in r3 (0x802E8608, 0x802E46A0,
+///   whose f1 also differs in the last bit). The allocator/MEM2/GX/player
+///   divergences formerly here (0x80106DF0..0x80292C90, 0x802D3490,
+///   0x801D4140/0x801D4460) were body defects - dropped allocator size
+///   arguments and callee-argument drops chief among them - and are
+///   registered since lanes DC/DG/DK/DN (gate-proven subset passes).
+/// - Leftover-register artefacts: the HID parser tail flag word at
+///   0x8039F548 still diverges through the runtime-selected entry handler
+///   for begun-801E7050 (lane CN permanent). The chain
 ///   bodies 801FE7EC/801F6A00/801E0CE0/801E6BE0/801FF970 are registered
 ///   since the DA MSR_FP shadow-bit checker patch (gate-proven);
 ///   begun-801E7050 (Rust payload variant) stays excluded, as does
 ///   801E12C0 (full-window failure). 0x801A2B10 is registered void
 ///   since CM 006 (RAM-only compare). 801DFE00/801E4C50 are registered
 ///   since the DB stale-template body fix (gate-proven).
-/// - Checker-limit bodies unmasked by CM002 (lane CV): dcbi step-limit
-///   shadows 0x801AA140/0x801AA320, context-load shadow 0x801B2D50, VI MMIO
-///   handler 0x801BBBD0 (ack-clearing makes delegation unsound), allocator
-///   divergence 0x80245500.
+/// - Checker-limit bodies unmasked by CM002 (lane CV): context-load
+///   shadow 0x801B2D50, VI MMIO handler 0x801BBBD0 (ack-clearing makes
+///   delegation unsound). (The dcbi step-limit pair 0x801AA140/0x801AA320
+///   and allocator 0x80245500 registered since lanes DD/DC.)
+/// - EXI device-state bodies 0x801B9BA0/0x801B9F80/0x801B8F50 (lanes DI/DP
+///   trials): live EXI register state (channel ready bits) vs shadow zero
+///   reads diverge; never begun in the 1-1 gate (nested in os_init's
+///   HLE-bypassed check), so exclusion only documents the subset-forced
+///   divergence.
 /// - Untailled 0x801AB760 (lane CL): timebase + context-switch asm stubs;
 ///   lockstep call never completes in-run.
 const EXCLUDED: &[u32] = &[
-    0x8000_41C0, 0x8000_4300, 0x8006_8DE0, 0x800C_9F60, 0x800C_9F90, 0x800F_6710,
-    0x8010_6DF0, 0x8016_B5A0, 0x801A_9B80,
+    0x8000_41C0, 0x8000_4300, 0x800C_9F60, 0x800C_9F90, 0x800F_6710,
+    0x8016_B5A0, 0x801A_9B80,
     0x801A_9BC0, 0x801A_9BD0, 0x801A_9BE0, 0x801A_9BF0, 0x801A_9C00,
     0x801A_9C10, 0x801A_9C20, 0x801A_9C40, 0x801A_9C90, 0x801A_9CA0,
-    0x801A_9CE0, 0x801A_A140, 0x801A_A320, 0x801A_C440, 0x801A_C470, 0x801A_C4A0, 0x801A_C710,
+    0x801A_9CE0, 0x801A_C710,
     0x801A_C740, 0x801A_CAD0, 0x801A_CC00, 0x801A_CDB0, 0x801A_CF10,
     0x801A_CF20, 0x801A_CF50, 0x801A_D3B0, 0x801A_E050, 0x801A_E770,
     0x801B_1610, 0x801B_2BC0, 0x801B_2BE0, 0x801B_2D50, 0x801B_3150, 0x801B_3240, 0x801B_3590,
     0x801B_3670, 0x801B_3790, 0x801B_3870, 0x801B_3B00, 0x801B_3B40,
-    0x801B_3B80, 0x801B_3C30, 0x801B_3CC0, 0x801B_4EA0, 0x801B_5B00, 0x801B_BBD0,
-    0x801B_8760, 0x801D_4140, 0x801D_4460, 0x801D_5700,
-    0x801D_5990, 0x801E_12C0, 0x801E_7050,
+    0x801B_3B80, 0x801B_3C30, 0x801B_3CC0, 0x801B_4EA0, 0x801B_5B00, 0x801B_8F50, 0x801B_9BA0, 0x801B_9F80, 0x801B_BBD0,
+    0x801B_8760, 
+    0x801E_12C0, 0x801E_7050,
     0x801F_8F70, 0x801F_9120,
-    0x8020_A6C0, 0x8022_43C0,
-    0x8022_4620, 0x8024_5300, 0x8024_5500, 0x8024_8990, 0x8024_DCE0,
-    0x8025_0E70, 0x8025_7E60, 0x8025_9E60, 0x8025_CA20, 0x8025_D5B0,
-    0x8025_E400, 0x8026_29F0, 0x8026_3B90, 0x8026_7F40,
-    0x8026_9740, 0x8027_24E0, 0x8027_E8A0,
-    0x8028_0910, 0x8028_6B70, 0x8029_2C90, 
-    0x802A_F6F0, 0x802C_2700, 0x802C_7560, 0x802C_8150, 0x802C_DA80,
-    0x802D_3490, 0x802E_46A0, 0x802E_8608,
+    0x8020_A6C0,
+    
+    0x8025_D5B0,
+    
+    
+    
+    0x802C_2700, 
+    0x802E_46A0, 0x802E_8608,
     0x802E_C9CC, 0x802E_CCB4,
     // Lane CL: decrementer exception handler (timebase reads plus the
     // 0x801A9B80..0x801ACF50 context-switch asm stubs); its lockstep call
@@ -17133,8 +17139,17 @@ pub fn install(system: &mut System) {
                 // that call is the return-at-once shortcut, so r3 is
                 // its start pointer there and the end pointer in the
                 // body. No caller reads it: compare RAM only (see
-                // `register_native_void`).
-                generated::Kind::Word if addr == 0x801A_2B10 => system.register_native_void(addr, body),
+                // `register_native_void`). The DC helpers themselves
+                // (0x801AC440/0x801AC470/0x801AC4A0, lane DD) are the
+                // same artefact one level down: live, the shortcut
+                // leaves r3 = start; the bodies return the end pointer
+                // the listing computes. RAM is their whole contract.
+                generated::Kind::Word
+                    if addr == 0x801A_2B10
+                        || matches!(addr, 0x801A_C440 | 0x801A_C470 | 0x801A_C4A0) =>
+                {
+                    system.register_native_void(addr, body)
+                }
                 generated::Kind::Word => system.register_native(addr, body),
                 generated::Kind::Void => system.register_native_void(addr, body),
                 generated::Kind::Float => system.register_native_float(addr, body),

@@ -48,7 +48,7 @@ pub unsafe fn wm_anim_transform_create(source: usize) {
         platform::write_u8(object + 0x20, 0);
     }
     platform::write_u32(ANIM_TRANSFORM_CURRENT, object as u32);
-    wm_anim_transform_bind(object, source);
+    crate::platform::in_frame(0x8010_6E60, || wm_anim_transform_bind(object, source));
 }
 
 /// Binds a source object into an allocated anim-transform object.

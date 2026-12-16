@@ -786,6 +786,199 @@ fn original_frame(mem: &Mem, addr: u32) -> Option<u32> {
     Some(0)
 }
 
+/// Begin-of-call copy of the DSP mailbox and the Hollywood IPC registers
+/// (lane DE), served to the shadow body of an [`MMIO_SNAPSHOT`] check in
+/// place of the live hardware.
+///
+/// Delegation (below) is unsound for these bodies: the DSP mailbox low
+/// half (`0xCC005006`) pops the live queue, which the original has
+/// already consumed from by the time the shadow runs, and the IPC
+/// doorbell write (`0xCD000004` bit 0) enqueues a second request on the
+/// live device. The snapshot is taken in `begin_lockstep`, before the
+/// original runs, by peeking [`hw::MailboxSnapshot`]/[`hw::IpcSnapshot`]
+/// -- no live register is read destructively to build it. Shadow reads
+/// then replay the live read semantics against the copy (a mailbox pop
+/// advances only the copy's queue; an IPC control read recomputes the
+/// control word from the copied bits), and shadow writes update only
+/// the copy, with the same bit updates [`Hw`] applies. Two live side
+/// effects are deliberately not replicated, because no snapshot body
+/// reads their result back within the call: `mail_from_cpu` queueing a
+/// reply mail after a `0xCC005000`/`0xCC005002` write pair, and the IPC
+/// request queue push on a control write with bit 0 set. (The CSR
+/// write's reset/bootstrap queue effects are likewise not replicated;
+/// see `dsp_write16`.) Queue deadlines are dropped: mails are served
+/// in queue order, so a poll that the live original exits once its mail
+/// becomes visible exits at once here -- the loop has no RAM effect in
+/// these bodies, and the message it then reads is the same one.
+struct MmioSnapshot {
+    dsp: hw::MailboxSnapshot,
+    ipc: hw::IpcSnapshot,
+}
+
+impl MmioSnapshot {
+    fn capture(hw: &Hw) -> Self {
+        Self { dsp: hw.mailbox_snapshot(), ipc: hw.ipc_snapshot() }
+    }
+
+    /// `Dsp::read16` against the copy (see the struct doc for the
+    /// deadline rule). Offset `0x06` pops the copy's queue.
+    fn dsp_read16(&mut self, off: u32) -> u16 {
+        let d = &mut self.dsp;
+        match off & 0x7F {
+            0x00 => d.regs[0] & 0x7FFF,
+            0x04 => {
+                let mail = d.queue.front().map_or(d.consumed_mail, |m| m | 0x8000_0000);
+                (mail >> 16) as u16
+            }
+            0x06 => {
+                if let Some(m) = d.queue.pop_front() {
+                    d.consumed_mail = m & 0x7FFF_FFFF;
+                }
+                d.consumed_mail as u16
+            }
+            // CSR bit 10 (init code busy), as in Dsp::read16.
+            0x0A => d.csr | if d.init_code_until.is_some_and(|end| d.now < end) { 0x0400 } else { 0 },
+            other => d.regs[((other / 2) as usize) & 0x3F],
+        }
+    }
+
+    /// `Dsp::write16` against the copy: the register store, plus the
+    /// CSR interrupt-clear update. `mail_from_cpu` (offset `0x02`) and
+    /// the reset/bootstrap queue effects of a CSR write are not
+    /// replicated (see the struct doc).
+    fn dsp_write16(&mut self, off: u32, v: u16) {
+        let d = &mut self.dsp;
+        let off = off & 0x7F;
+        d.regs[((off / 2) as usize) & 0x3F] = v;
+        if off == 0x0A {
+            // CSR_INTS (AIDINT|ARINT|DSPINT), CSR_RES, CSR_ARAM_BUSY and
+            // CSR_INITCODE bits, as in Dsp::write16.
+            const CSR_INTS: u16 = 0x0008 | 0x0020 | 0x0080;
+            let ints = (d.csr & CSR_INTS) & !(v & CSR_INTS);
+            let aram_busy = d.csr & 0x0200;
+            d.csr = (v & !(CSR_INTS | 0x0001 | 0x0200 | 0x0400)) | ints | aram_busy;
+        }
+    }
+
+    /// `Hw::read32` for the `0x0D000` window against the copy.
+    fn ipc_read32(&self, a: u32) -> u32 {
+        let i = &self.ipc;
+        match a & 0xFFF {
+            0x00 => i.ppcmsg,
+            0x04 => (i.iy2 as u32) << 5 | (i.iy1 as u32) << 4 | (i.x2 as u32) << 3 | (i.y1 as u32) << 2 | (i.y2 as u32) << 1 | i.x1 as u32,
+            0x08 => i.armmsg,
+            0x30 => i.hw_irq_flag,
+            0x34 => i.hw_irq_mask,
+            _ => *i.hollywood.get(&a).unwrap_or(&0),
+        }
+    }
+
+    /// `Hw::write32` for the `0x0D000` window against the copy, minus
+    /// the request-queue push on control bit 0 (see the struct doc).
+    /// `0x4000_0000` is Hw's IPC IRQ flag bit.
+    fn ipc_write32(&mut self, a: u32, v: u32) {
+        match a & 0xFFF {
+            0x00 => self.ipc.ppcmsg = v,
+            0x04 => {
+                let i = &mut self.ipc;
+                if v & 1 != 0 {
+                    i.x1 = true;
+                }
+                if v & 2 != 0 {
+                    i.y2 = false;
+                }
+                if v & 4 != 0 {
+                    i.y1 = false;
+                }
+                i.x2 = v & 8 != 0;
+                i.iy1 = v & 0x10 != 0;
+                i.iy2 = v & 0x20 != 0;
+                if (i.y1 && i.iy1) || (i.y2 && i.iy2) {
+                    i.hw_irq_flag |= 0x4000_0000;
+                }
+            }
+            0x30 => self.ipc.hw_irq_flag &= !v,
+            0x34 => self.ipc.hw_irq_mask = v,
+            _ => {
+                self.ipc.hollywood.insert(a, v);
+            }
+        }
+    }
+
+    /// Serves a read inside the snapshot windows, with the size
+    /// handling of `HwPort` (a word read at `0xCC005004` is the high
+    /// peek then the low pop). `None` outside the windows. Addresses
+    /// are folded as `HwPort::normalize` folds them.
+    fn read(&mut self, addr: u32, size: u32) -> Option<u32> {
+        let a = addr & 0x0FFF_FFFF;
+        if (0x0C005_000..0x0C005_080).contains(&a) {
+            let off = a & 0x7F;
+            return Some(match size {
+                4 => {
+                    let hi = self.dsp_read16(off);
+                    let lo = self.dsp_read16(off + 2);
+                    (u32::from(hi) << 16) | u32::from(lo)
+                }
+                2 => u32::from(self.dsp_read16(off)),
+                _ => {
+                    let h = self.dsp_read16(off & !1);
+                    u32::from(if off & 1 == 0 { h >> 8 } else { h & 0xFF })
+                }
+            });
+        }
+        if (0x0D000_000..0x0D000_100).contains(&a) {
+            let w = self.ipc_read32(a & !3);
+            return Some(match size {
+                4 => w,
+                2 => (w >> (16 - 8 * (a & 2))) & 0xFFFF,
+                _ => (w >> (24 - 8 * (a & 3))) & 0xFF,
+            });
+        }
+        None
+    }
+
+    /// Serves a write inside the snapshot windows. Returns whether the
+    /// write was consumed.
+    fn write(&mut self, addr: u32, size: u32, value: u32) -> bool {
+        let a = addr & 0x0FFF_FFFF;
+        if (0x0C005_000..0x0C005_080).contains(&a) {
+            let off = a & 0x7F;
+            match size {
+                4 => {
+                    self.dsp_write16(off, (value >> 16) as u16);
+                    self.dsp_write16(off + 2, value as u16);
+                }
+                2 => self.dsp_write16(off, value as u16),
+                _ => {
+                    let old = self.dsp_read16(off & !1);
+                    let v = if off & 1 == 0 { (old & 0xFF) | (value as u16) << 8 } else { (old & 0xFF00) | (value as u16 & 0xFF) };
+                    self.dsp_write16(off & !1, v);
+                }
+            }
+            return true;
+        }
+        if (0x0D000_000..0x0D000_100).contains(&a) {
+            match size {
+                4 => self.ipc_write32(a, value),
+                2 => {
+                    let old = self.ipc_read32(a & !3);
+                    let shift = 16 - 8 * (a & 2);
+                    let mask = 0xFFFFu32 << shift;
+                    self.ipc_write32(a & !3, (old & !mask) | ((value << shift) & mask));
+                }
+                _ => {
+                    let old = self.ipc_read32(a & !3);
+                    let shift = 24 - 8 * (a & 3);
+                    let mask = 0xFFu32 << shift;
+                    self.ipc_write32(a & !3, (old & !mask) | ((value << shift) & mask));
+                }
+            }
+            return true;
+        }
+        false
+    }
+}
+
 /// Records shadow hardware accesses so RAM-only calls can decline them.
 ///
 /// For the pure-read bodies in [`MMIO_READ_DELEGATE`] reads are delegated
@@ -795,23 +988,38 @@ fn original_frame(mem: &Mem, addr: u32) -> Option<u32> {
 /// write would reach the device twice, on top of the original's), and no
 /// other body delegates: a destructive read (the DSP mailbox low half
 /// pops the queue) or a poll loop would disagree with, or steal from,
-/// the live original that already consumed the value.
+/// the live original that already consumed the value. The bodies in
+/// [`MMIO_SNAPSHOT`] instead serve their DSP/IPC window from the
+/// begin-of-call snapshot above; every other window still reads 0.
 struct ShadowMmio {
     accessed: Rc<Cell<bool>>,
     hw: Rc<RefCell<Option<Rc<RefCell<Hw>>>>>,
+    /// Live only for the duration of an [`MMIO_SNAPSHOT`] check; set in
+    /// `begin_lockstep` and cleared by every `load`.
+    snapshot: Rc<RefCell<Option<MmioSnapshot>>>,
 }
 
 impl guest_mem::Mmio for ShadowMmio {
     fn read(&mut self, addr: u32, size: u32) -> u32 {
         self.accessed.set(true);
+        if let Some(snap) = self.snapshot.borrow_mut().as_mut() {
+            if let Some(v) = snap.read(addr, size) {
+                return v;
+            }
+        }
         match self.hw.borrow().as_ref() {
             Some(hw) => guest_mem::Mmio::read(&mut HwPort(hw.clone()), addr, size),
             None => 0,
         }
     }
 
-    fn write(&mut self, _: u32, _: u32, _: u32) {
+    fn write(&mut self, addr: u32, size: u32, value: u32) {
         self.accessed.set(true);
+        if let Some(snap) = self.snapshot.borrow_mut().as_mut() {
+            if snap.write(addr, size, value) {
+                return;
+            }
+        }
     }
 }
 
@@ -819,9 +1027,23 @@ impl guest_mem::Mmio for ShadowMmio {
 /// the live hardware (see [`ShadowMmio`]): `DSPCheckMailFromDSP` (a
 /// non-destructive mailbox peek), `AIGetDMABytesLeft` (a pure counter
 /// read) and `IPCReadReg` (the IPC register table). The DSP mailbox
-/// reader `0x801D5700` is not listed: its low-halfword read pops the
-/// mailbox queue, so a delegated read would take the next message.
+/// reader `0x801D5700` is not listed here: its low-halfword read pops
+/// the mailbox queue, so a delegated read would take the next message;
+/// it and the other destructive/poll bodies below are checked against
+/// a begin-of-call snapshot instead (lane DE).
 const MMIO_READ_DELEGATE: &[u32] = &[0x801D_56F0, 0x8019_F1A0, 0x8022_4340];
+
+/// Destructive/poll MMIO bodies whose lockstep check serves the DSP
+/// mailbox and Hollywood IPC windows from a begin-of-call snapshot
+/// (see [`MmioSnapshot`]): `DSPReadMailFromDSP` (the low-halfword read
+/// pops the queue), the DSP IRQ dispatcher `0x801D5990` (polls the
+/// ready bit, reads -- popping -- one mail, then writes commands back
+/// through the mailbox), and the IPC reply/interrupt handlers
+/// `0x802243C0`/`0x80224620` (read the arm message and control words,
+/// write the control/IRQ words and the doorbell). Writes stay
+/// shadow-local in all four: a delegated IPC control write with bit 0
+/// set would enqueue a duplicate request on the live device.
+const MMIO_SNAPSHOT: &[u32] = &[0x801D_5700, 0x801D_5990, 0x8022_43C0, 0x8022_4620];
 
 /// A CPU and RAM that run the body for validation without touching the live
 /// machine. Guest calls the body makes run here too.
@@ -833,6 +1055,10 @@ struct ShadowRuntime {
     /// Live hardware for delegated MMIO reads; set only for the duration
     /// of a [`MMIO_READ_DELEGATE`] check and cleared by every `load`.
     mmio_hw: Rc<RefCell<Option<Rc<RefCell<Hw>>>>>,
+    /// Begin-of-call DSP/IPC snapshot for an [`MMIO_SNAPSHOT`] check;
+    /// set in `begin_lockstep` for the duration of the shadow run and
+    /// cleared by every `load`.
+    mmio_snapshot: Rc<RefCell<Option<MmioSnapshot>>>,
     /// Where the body's guest calls start their stack. Set per check to the
     /// original's own frame (entry `sp` minus its `stwu` size), so callees
     /// that read stack bytes nobody wrote see the same leftovers as in the
@@ -844,15 +1070,18 @@ impl ShadowRuntime {
     fn new() -> Self {
         let mmio_accessed = Rc::new(Cell::new(false));
         let mmio_hw = Rc::new(RefCell::new(None));
+        let mmio_snapshot = Rc::new(RefCell::new(None));
         Self {
             cpu: Cpu::new(),
             mem: Mem::new(Box::new(ShadowMmio {
                 accessed: mmio_accessed.clone(),
                 hw: mmio_hw.clone(),
+                snapshot: mmio_snapshot.clone(),
             })),
             blocks: Blocks::new(&[]),
             mmio_accessed,
             mmio_hw,
+            mmio_snapshot,
             stack_top: SHADOW_STACK_TOP,
         }
     }
@@ -861,6 +1090,7 @@ impl ShadowRuntime {
     fn load(&mut self, cpu: &Cpu, live: &Mem) -> bool {
         self.mmio_accessed.set(false);
         self.mmio_hw.borrow_mut().take();
+        self.mmio_snapshot.borrow_mut().take();
         for (base, len) in RAM_REGIONS {
             let (Some(src), Some(dst)) = (live.ram(base, len), self.mem.ram_mut(base, len)) else {
                 return false;
@@ -885,6 +1115,54 @@ impl ShadowRuntime {
         const RETURN: u32 = 0x8000_1800; // never executed: the call stops here
         if gprs.len() > 8 || fprs.len() > 8 {
             return Err("shadow call exceeds the argument registers".into());
+        }
+        // The DC range helpers are answered in closed form instead of
+        // stepped (lane DD): DCInvalidateRange (0x801AC440, `dcbi`),
+        // DCFlushRange (0x801AC470, `dcbf` + `sc`), DCStoreRange
+        // (0x801AC4A0, `dcbst` + `sc`) and DCZeroRange (0x801AC530, `dcbz`)
+        // are 11-12 instruction leaves with no callees and no RAM stores
+        // except DCZeroRange's `dcbz` zero-fill. Stepped on the shadow they
+        // cannot finish: the `sc` forms trap to the system-call exception
+        // vector (interp opcode 17) and never reach RETURN, burning the
+        // 1M-step limit below, and the loops are caller-sized (3 steps per
+        // 32-byte line: a >10.6 MiB range exceeds the limit by itself).
+        // The exit registers are the listing's: size 0 returns `start`
+        // unchanged, otherwise r3 = start + 32*blocks and r4 = blocks with
+        // blocks = (size + (start & 31) + 31) >> 5 (wrapping adds, as the
+        // `rlwinm`s compute it); f1 is untouched. `dcbi`/`dcbf`/`dcbst`/`sc`
+        // change no RAM in this emulator (interp cache hints are no-ops,
+        // and live execution already returns at once from the first three
+        // via `RETURN_AT_ONCE`), while `dcbz` zero-fills the aligned lines
+        // it covers, first line included, so DCZeroRange fills here. A
+        // range leaving RAM errors without the stepped loop's partial
+        // zero-fill; the calling body faults either way. Shadow only: this
+        // is `ShadowRuntime`, never the live `System::call_guest`.
+        if matches!(addr, 0x801A_C440 | 0x801A_C470 | 0x801A_C4A0 | 0x801A_C530) {
+            let start = gprs.first().copied().unwrap_or(self.cpu.gpr[3]);
+            let size = gprs.get(1).copied().unwrap_or(self.cpu.gpr[4]);
+            let f1 = fprs.first().copied().unwrap_or(self.cpu.fpr[1][0]);
+            if size == 0 {
+                return Ok(GuestCallResult { r3: start, r4: size, f1 });
+            }
+            let blocks = size.wrapping_add(start & 0x1f).wrapping_add(0x1f) >> 5;
+            if blocks == 0 {
+                // Wrapping size: ctr underflows to ~2^32 lines in the
+                // listing's loop, which the stepped path reports with
+                // the same step-limit error.
+                return Err("shadow call did not return".into());
+            }
+            if addr == 0x801A_C530 {
+                let total = (blocks as usize) * 32;
+                let Some(range) = self.mem.ram_mut(start & !31, total) else {
+                    return Err("shadow call fault: dcbz outside RAM".into());
+                };
+                range.fill(0);
+            }
+            return Ok(GuestCallResult {
+                r3: start.wrapping_add(blocks << 5),
+                r4: blocks,
+                f1,
+            });
         }
         let saved = self.cpu.clone();
         self.cpu.gpr[1] = stack_top;
@@ -2736,9 +3014,33 @@ impl System {
             stats[3] += 1;
             return;
         }
+        // Lane DE: snapshot the DSP mailbox/IPC registers before the
+        // original runs (the peek pops nothing). `0x801D5990` opens with
+        // a native poll loop on the mailbox ready bit: with an empty
+        // queue at entry the message it waits for can only arrive by a
+        // later hardware advance, which the frozen snapshot cannot
+        // supply, and the shadow loop would never end -- decline the
+        // check instead. (A mail already queued with a future deadline
+        // is in the snapshot and polls ready at once; see MmioSnapshot.)
+        // `load` copies RAM only, so capturing before it is equivalent.
+        let snapshot = MMIO_SNAPSHOT
+            .contains(&pc)
+            .then(|| MmioSnapshot::capture(&self.hw.borrow()));
+        if pc == 0x801D_5990
+            && snapshot.as_ref().is_some_and(|s| s.dsp.queue.is_empty())
+        {
+            self.native_inconclusive += 1;
+            let stats = self.body_stats(pc);
+            stats[0] += 1;
+            stats[3] += 1;
+            return;
+        }
         let shadow = self.native_shadow.get_or_insert_with(ShadowRuntime::new);
         if !shadow.load(&self.cpu, &self.mem) {
             return;
+        }
+        if let Some(snap) = snapshot {
+            *shadow.mmio_snapshot.borrow_mut() = Some(snap);
         }
         self.native_pending = Some(PendingNative {
             addr: pc,
@@ -2802,6 +3104,7 @@ impl System {
             }
         };
         shadow.mmio_hw.borrow_mut().take();
+        shadow.mmio_snapshot.borrow_mut().take();
         let ignore = [
             (pending.sp.saturating_sub(0x4000), pending.sp.saturating_add(0x1000)),
             (self.cpu.gpr[1].saturating_sub(0x4000), self.cpu.gpr[1].saturating_add(0x1000)),
@@ -3082,7 +3385,13 @@ impl System {
         if (leaf_offset.is_some()
             || wide_copy
             || checked_code.is_some()
-            || MMIO_READ_DELEGATE.contains(&pc))
+            || MMIO_READ_DELEGATE.contains(&pc)
+            // Accounted mode runs the body live (its pop/doorbell then
+            // happen once, on the live device, as they should) and the
+            // original on the shadow, where no snapshot is taken: the
+            // shadow original would read the mailbox/IPC windows as 0.
+            // Decline exactly as for a delegated body.
+            || MMIO_SNAPSHOT.contains(&pc))
             && shadow.mmio_accessed.get()
         {
             self.native_shadow = Some(shadow);

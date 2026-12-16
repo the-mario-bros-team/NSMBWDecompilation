@@ -9751,7 +9751,8 @@ pub(crate) unsafe fn call_actor_pos_F(actor: usize, out: *mut f32) {
 ///    actor for this record": return `0` without touching anything.
 /// 2. pick the z leg of the four-step ramp: frame bit `0x24 & 8` selects the
 ///    `+0x08`/`+0x0C` pair, `record[0x0D] != 0` selects the second leg of that
-///    pair. All four are called with the record itself.
+///    pair. All four are called with `counters` in `r3` (still live at each
+///    `bl`; `r4` still holds the record, which the legs ignore).
 /// 3. build the three-float position block the spawner reads:
 ///    `x = record[1] + frame[+4]`, `y = -(record[2] - frame[+8])`,
 ///    `z = <ramp leg>`; the two integer conversions are signed (`xoris` against
@@ -9788,7 +9789,8 @@ pub(crate) unsafe fn call_actor_pos_F(actor: usize, out: *mut f32) {
 ///   **signed**.
 ///
 /// # Arguments
-/// - `_unused`: `r3`, never read by the body.
+/// - `counters`: `r3`, the ramp-counter block whose
+///   `+0x00`/`+0x04`/`+0x08`/`+0x0C` words the four legs read and advance.
 /// - `record`: the fourteen-byte placement record.
 /// - `frame`: request block; `+0x04`, `+0x08`, `+0x14`, `+0x18` are read and
 ///   `+0x24` supplies both the ramp select bit and the spawned `+0x364`.
@@ -9813,7 +9815,7 @@ pub(crate) unsafe fn call_actor_pos_F(actor: usize, out: *mut f32) {
 /// words have no other reader in this lane, and `0x80064610`'s return value is
 /// taken from this module's own note that all of its callers test `r3`.
 pub unsafe fn fn_80068de0(
-    _unused: u32,
+    counters: u32,
     record: usize,
     frame: usize,
     flags: usize,
@@ -9830,14 +9832,14 @@ pub unsafe fn fn_80068de0(
     let phase = if (platform::read_u16(frame + 0x24) & 8) != 0 {
         if record_tag != 0 {
             // Translated above; the other three legs are dispatched by address.
-            fn_80068d70(record)
+            call_f32_1_F(0x80068D70, counters)
         } else {
-            call_f32_1_F(FN_80068CE0_F, record as u32)
+            call_f32_1_F(FN_80068CE0_F, counters)
         }
     } else if record_tag != 0 {
-        call_f32_1_F(FN_80068C50_F, record as u32)
+        call_f32_1_F(FN_80068C50_F, counters)
     } else {
-        call_f32_1_F(FN_80068BC0_F, record as u32)
+        call_f32_1_F(FN_80068BC0_F, counters)
     };
 
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.

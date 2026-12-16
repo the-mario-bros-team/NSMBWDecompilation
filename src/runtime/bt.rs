@@ -24955,13 +24955,19 @@ pub unsafe fn fn_802243c0(frame: u32, restore: u32) {
                 platform::read_u32(block + 0x18).wrapping_sub(0x8000_0000)
             };
             platform::write_u32(block + 0x18, entries);
-            let count =
-                platform::read_u32(block + 0x10) + platform::read_u32(block + 0x14);
-            platform::call2(DC_INVALIDATE_801AC440, entries, count * 8);
+            let count = platform::read_u32(block + 0x10)
+                .wrapping_add(platform::read_u32(block + 0x14));
+            // observed: `rlwinm r4,r0,3,0,28` at 0x802244E0 keeps bits 3..31.
+            platform::call2(
+                DC_INVALIDATE_801AC440,
+                entries,
+                count.wrapping_mul(8) & 0xFFFF_FFF8,
+            );
 
             let mut i = 0u32;
             while i < count {
-                let entry = entries as usize + i as usize * 8;
+                // observed: 32-bit `entries + r29` address arithmetic.
+                let entry = entries.wrapping_add(i.wrapping_mul(8)) as usize;
                 let value = platform::read_u32(entry);
                 let adjusted = if value == 0 {
                     0
@@ -24980,8 +24986,11 @@ pub unsafe fn fn_802243c0(frame: u32, restore: u32) {
         _ => {}
     }
 
-    // observed: wake the synchronous waiter if it is waiting for this block.
-    if platform::read_u32(SDA_IPC_DONE_REQUEST) != 0
+    // observed: wake the synchronous waiter if it is waiting for this
+    // block. Only the kind-7 path falls through to it at 0x80224548;
+    // kinds 3/6/other branch straight to the callback at 0x8022457C.
+    if kind == 7
+        && platform::read_u32(SDA_IPC_DONE_REQUEST) != 0
         && platform::read_u32(SDA_IPC_COMPLETION_BLOCK) == block as u32
     {
         platform::write_u32(SDA_IPC_DONE_REQUEST, 0);
@@ -25012,7 +25021,9 @@ pub unsafe fn fn_802243c0(frame: u32, restore: u32) {
 
     let status = fn_80224340(1);
     fn_80224350(1, (status & 0x30) | 8);
-    fn_80226410(block as u32, kind as u32);
+    // observed: `lwz r4,0x8(r31)` at 0x802245EC re-reads the kind after
+    // the callback/free above; the cached `kind` predates them.
+    fn_80226410(block as u32, platform::read_u32(block + 8));
 }
 
 /// Services the IPC controller interrupt.

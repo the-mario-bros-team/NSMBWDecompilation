@@ -1,13 +1,9 @@
 address	reason	name	file
 0x80004050	uncalled-in-1-1-system	__start	src/boot/entry.rs
 0x800041C0	excluded-never-returns	__init_registers	src/boot/entry.rs
-0x80004250	uncalled-in-1-1-system	__init_data	src/boot/init_tables.rs
 0x80004300	excluded-never-returns	__init_hardware	src/boot/entry.rs
 0x80004330	uncalled-in-1-1-system	__flush_cache	src/boot/cache.rs
-0x80068DE0	excluded-diverge-player	hash_3DDD5EC1_77AA6DB8	src/game/player.rs
 0x800C9F90	excluded-never-returns	main	src/engine/startup.rs
-0x8015F4F0	stale-fixed-e42-pending-set-gate	sLib::chaseAngle( short*, short, short )	src/framework/s_lib.rs
-0x8015F7B0	uncalled-in-1-1-leaf-pure-pending-set-gate	OSVReport	src/engine/display.rs
 0x8015FE50	uncalled-in-1-1-system	DynamicModuleControlBase::__dt( void )	src/engine/display.rs
 0x8015FEF0	uncalled-in-1-1-system	DynamicModuleControlBase::__ct( void )	src/engine/display.rs
 0x8015FF40	uncalled-in-1-1-system	DynamicModuleControlBase::link( void )	src/engine/display.rs
@@ -15,17 +11,13 @@ address	reason	name	file
 0x80160080	uncalled-in-1-1-system	DynamicModuleControl::__ct( const char*, EGG::ExpHeap* )	src/resource/registry.rs
 0x80160110	uncalled-in-1-1-system	DynamicModuleControl::__dt( void )	src/resource/registry.rs
 0x80160190	uncalled-in-1-1-system	DynamicModuleControl::initialize( EGG::ExpHeap* )	src/resource/registry.rs
-0x80160240	uncalled-in-1-1-system	DynamicModuleControl::checkHeapStatus( void )	src/resource/registry.rs
 0x80160800	uncalled-in-1-1-system	DynamicModuleControl::do_unlink( void )	src/resource/registry.rs
 0x8019F370	uncalled-in-1-1-system	__AIDHandler	src/audio/ax.rs
 0x8019F420	uncalled-in-1-1-system	__AICallbackStackSwitch	src/audio/ax.rs
 0x8019F490	uncalled-in-1-1-system	__AI_SRC_INIT	src/audio/ax.rs
-0x801A00C0	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetStackHead	src/audio/ax.rs
-0x801A00E0	uncalled-in-1-1-system	__AXServiceCallbackStack	src/audio/ax.rs
 0x801A0190	uncalled-in-1-1-system	__AXAllocInit	src/audio/ax.rs
 0x801A0240	uncalled-in-1-1-system	__AXPushFreeStack	src/audio/ax.rs
 0x801A0260	uncalled-in-1-1-system	__AXPushCallbackStack	src/audio/ax.rs
-0x801A0270	uncalled-in-1-1-system	__AXRemoveFromStack	src/audio/ax.rs
 0x801A05B0	uncalled-in-1-1-system	__AXAuxInit	src/audio/ax.rs
 0x801A0730	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetAuxAInputDpl2	src/audio/ax.rs
 0x801A0750	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetAuxAOutputDpl2R	src/audio/ax.rs
@@ -35,28 +27,13 @@ address	reason	name	file
 0x801A0830	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetAuxBOutputDpl2R	src/audio/ax.rs
 0x801A0850	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetAuxBOutputDpl2Ls	src/audio/ax.rs
 0x801A0870	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetAuxBOutputDpl2Rs	src/audio/ax.rs
-0x801A08F0	uncalled-in-1-1-system	__AXProcessAux	src/audio/ax.rs
-0x801A0E50	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetCommandListCycles	src/audio/ax.rs
-0x801A0E60	uncalled-in-1-1-system	__AXGetCommandListAddress	src/audio/ax.rs
-0x801A0E90	uncalled-in-1-1-system	__AXNextFrame	src/audio/ax.rs
 0x801A1850	uncalled-in-1-1-system	__AXClInit	src/audio/ax.rs
 0x801A1940	uncalled-in-1-1-system	__AXOutNewFrame	src/audio/ax.rs
 0x801A1BA0	uncalled-in-1-1-system	__AXOutAiCallback	src/audio/ax.rs
-0x801A1C60	uncalled-in-1-1-system	__AXDSPResumeCallback	src/audio/ax.rs
 0x801A1CE0	uncalled-in-1-1-system	__AXOutInitDSP	src/audio/ax.rs
 0x801A1DD0	uncalled-in-1-1-system	__AXOutInit	src/audio/ax.rs
-0x801A2180	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetStudio	src/audio/ax.rs
-0x801A2190	uncalled-in-1-1-system	__AXDepopFadeMain	src/audio/ax.rs
-0x801A2200	uncalled-in-1-1-system	__AXDepopFadeRmt	src/audio/ax.rs
-0x801A2270	uncalled-in-1-1-system	__AXPrintStudio	src/audio/ax.rs
 0x801A23F0	uncalled-in-1-1-system	__AXSPBInit	src/audio/ax.rs
-0x801A2450	uncalled-in-1-1-system	__AXDepopVoice	src/audio/ax.rs
-0x801A25B0	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetNumVoices	src/audio/ax.rs
-0x801A25C0	uncalled-in-1-1-system	__AXServiceVPB	src/audio/ax.rs
-0x801A2E20	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetPBs	src/audio/ax.rs
-0x801A2E30	uncalled-in-1-1-system	__AXSetPBDefault	src/audio/ax.rs
 0x801A2E70	uncalled-in-1-1-system	__AXVPBInit	src/audio/ax.rs
-0x801A3370	uncalled-in-1-1-system	__AXGetCurrentProfile	src/audio/ax.rs
 0x801A9AA0	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXFXGetLfoSinTable	src/audio/ax.rs
 0x801A9AB0	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXFXGetSrcCoef	src/audio/ax.rs
 0x801A9B20	uncalled-in-1-1-system	PPCMfmsr	src/runtime/os.rs
@@ -75,23 +52,17 @@ address	reason	name	file
 0x801A9C10	excluded-panic-stub-asm	PPCMtpmc4	src/audio/ax.rs
 0x801A9C20	excluded-panic-stub-asm	PPCMffpscr	src/audio/ax.rs
 0x801A9C40	excluded-panic-stub-asm	PPCMtfpscr	src/audio/ax.rs
-0x801A9C70	uncalled-in-1-1-system	PPCMfhid2	src/runtime/os.rs
-0x801A9C80	uncalled-in-1-1-system	PPCMthid2	src/runtime/os.rs
 0x801A9C90	excluded-panic-stub-asm	PPCMfwpar	src/audio/ax.rs
 0x801A9CA0	excluded-panic-stub-asm	PPCMtwpar	src/audio/ax.rs
 0x801A9CB0	uncalled-in-1-1-system	PPCDisableSpeculation	src/runtime/os.rs
 0x801A9CE0	excluded-panic-stub-asm	PPCSetFpNonIEEEMode	src/audio/ax.rs
 0x801A9CF0	uncalled-in-1-1-system	PPCMthid4	src/runtime/os.rs
-0x801A9D40	uncalled-in-1-1-system	__OSFPRInit	src/runtime/init.rs
 0x801A9E70	uncalled-in-1-1-system	__OSGetIOSRev	src/audio/ax.rs
 0x801AB020	uncalled-in-1-1-system	__OSSetExceptionHandler	src/audio/ax.rs
 0x801AB040	uncalled-in-1-1-system	__OSGetExceptionHandler	src/audio/ax.rs
-0x801AB150	uncalled-in-1-1-system	__OSPSInit	src/runtime/init.rs
 0x801AB1B0	uncalled-in-1-1-system	__OSGetDIConfig	src/audio/ax.rs
 0x801AB280	uncalled-in-1-1-system	__OSInitAlarm	src/audio/ax.rs
-0x801AB2E0	uncalled-in-1-1-system	OSCreateAlarm	src/audio/ax.rs
 0x801AB5B0	uncalled-in-1-1-system	OSSetPeriodicAlarm	src/audio/ax.rs
-0x801AB640	uncalled-in-1-1-system	OSCancelAlarm	src/runtime/os.rs
 0x801ABA70	uncalled-in-1-1-system	OSSetAlarmUserData	src/audio/ax.rs
 0x801ABA80	uncalled-in-1-1-system	OSGetAlarmUserData	src/audio/ax.rs
 0x801ABA90	uncalled-in-1-1-system	__OSCancelInternalAlarms	src/audio/ax.rs
@@ -99,30 +70,17 @@ address	reason	name	file
 0x801AC180	uncalled-in-1-1-system	__OSInitAudioSystem	src/audio/ax.rs
 0x801AC350	uncalled-in-1-1-system	__OSStopAudioSystem	src/audio/ax.rs
 0x801AC420	uncalled-in-1-1-system	DCEnable	src/runtime/os.rs
-0x801AC440	excluded-cache-sc-sqrt-stall	DCInvalidateRange	src/runtime/os.rs
-0x801AC470	excluded-cache-sc-sqrt-stall	DCFlushRange	src/runtime/os.rs
-0x801AC4A0	excluded-cache-sc-sqrt-stall	DCStoreRange	src/runtime/os.rs
-0x801AC4D0	uncalled-in-1-1-system	DCFlushRangeNoSync	src/runtime/os.rs
-0x801AC500	uncalled-in-1-1-system	DCStoreRangeNoSync	src/runtime/os.rs
 0x801AC530	uncalled-in-1-1-system	DCZeroRange	src/runtime/os.rs
-0x801AC560	uncalled-in-1-1-system	ICInvalidateRange	src/runtime/os.rs
 0x801AC5A0	uncalled-in-1-1-system	ICFlashInvalidate	src/runtime/os.rs
 0x801AC5B0	uncalled-in-1-1-system	ICEnable	src/runtime/os.rs
 0x801AC6A0	uncalled-in-1-1-system	LCEnable	src/runtime/os.rs
 0x801AC710	excluded-panic-stub-asm	LCLoadBlocks	src/audio/ax.rs
 0x801AC740	excluded-panic-stub-asm	LCStoreBlocks	src/audio/ax.rs
-0x801AC770	uncalled-in-1-1-system	LCStoreData	src/audio/ax.rs
-0x801AC810	uncalled-in-1-1-system	LCQueueLength	src/audio/ax.rs
-0x801AC820	uncalled-in-1-1-system	LCQueueWait	src/audio/ax.rs
-0x801AC990	uncalled-in-1-1-system	__OSCacheInit	src/runtime/init.rs
 0x801ACAD0	excluded-panic-stub-asm	__OSLoadFPUContext	src/audio/ax.rs
 0x801ACC00	excluded-panic-stub-asm	__OSSaveFPUContext	src/audio/ax.rs
 0x801ACD30	uncalled-in-1-1-system	OSSaveFPUContext	src/audio/ax.rs
-0x801ACD40	uncalled-in-1-1-system	OSSetCurrentContext	src/runtime/os.rs
-0x801ACDA0	uncalled-in-1-1-system	OSGetCurrentContext	src/audio/ax.rs
 0x801ACDB0	excluded-panic-stub-asm	OSSaveContext	src/audio/ax.rs
 0x801ACF50	excluded-panic-stub-asm	OSSwitchFiberEx	src/audio/ax.rs
-0x801ACF80	uncalled-in-1-1-system	OSClearContext	src/runtime/os.rs
 0x801ACFB0	uncalled-in-1-1-system	OSInitContext	src/runtime/os.rs
 0x801AD070	uncalled-in-1-1-system	OSDumpContext	src/audio/ax.rs
 0x801AD360	uncalled-in-1-1-system	__OSContextInit	src/runtime/os.rs
@@ -132,31 +90,18 @@ address	reason	name	file
 0x801AE770	excluded-never-returns	__OSLaunchMenu	src/audio/ax.rs
 0x801AE840	uncalled-in-1-1-system	__OSBootDolSimple	src/audio/ax.rs
 0x801AEFA0	uncalled-in-1-1-system	__OSBootDol	src/audio/ax.rs
-0x801B1140	uncalled-in-1-1-system	OSDisableInterrupts	src/runtime/os.rs
-0x801B1160	uncalled-in-1-1-system	OSEnableInterrupts	src/runtime/os.rs
-0x801B1180	uncalled-in-1-1-system	OSRestoreInterrupts	src/runtime/os.rs
-0x801B11B0	uncalled-in-1-1-system	__OSSetInterruptHandler	src/runtime/os.rs
 0x801B11D0	uncalled-in-1-1-system	__OSGetInterruptHandler	src/runtime/os.rs
 0x801B11E0	uncalled-in-1-1-system	__OSInterruptInit	src/runtime/os.rs
-0x801B1510	uncalled-in-1-1-system	__OSMaskInterrupts	src/runtime/os.rs
-0x801B1590	uncalled-in-1-1-system	__OSUnmaskInterrupts	src/runtime/os.rs
 0x801B1610	excluded-os-thread-context	__OSDispatchInterrupt	src/runtime/os.rs
 0x801B2370	uncalled-in-1-1-system	__OSModuleInit	src/runtime/link.rs
-0x801B2390	uncalled-in-1-1-system	OSInitMessageQueue	src/runtime/os.rs
-0x801B23F0	uncalled-in-1-1-system	OSSendMessage	src/runtime/os.rs
 0x801B24C0	uncalled-in-1-1-system	OSReceiveMessage	src/runtime/os.rs
 0x801B2D00	uncalled-in-1-1-system	__OSRestoreCodeExecOnMEM1	src/runtime/os.rs
 0x801B2D50	uncalled-in-1-1-system	__OSInitMemoryProtection	src/runtime/os.rs
-0x801B2E20	uncalled-in-1-1-system	OSInitMutex	src/runtime/os.rs
-0x801B2E60	uncalled-in-1-1-system	OSLockMutex	src/runtime/os.rs
-0x801B2F40	uncalled-in-1-1-system	OSUnlockMutex	src/runtime/os.rs
 0x801B3010	uncalled-in-1-1-system	__OSUnlockAllMutex	src/runtime/os.rs
-0x801B3080	uncalled-in-1-1-system	OSTryLockMutex	src/runtime/os.rs
 0x801B3140	uncalled-in-1-1-system	OSInitCond	src/runtime/os.rs
 0x801B3150	excluded-os-thread-context	OSWaitCond	src/runtime/os.rs
 0x801B3230	uncalled-in-1-1-system	OSSignalCond	src/runtime/os.rs
 0x801B3240	excluded-never-returns	__OSReboot	src/runtime/os.rs
-0x801B32D0	uncalled-in-1-1-system	OSRegisterShutdownFunction	src/runtime/os.rs
 0x801B3360	uncalled-in-1-1-system	__OSCallShutdownFunctions	src/runtime/os.rs
 0x801B3410	uncalled-in-1-1-system	__OSShutdownDevices	src/runtime/os.rs
 0x801B3670	excluded-never-returns	OSShutdownSystem	src/runtime/os.rs
@@ -174,27 +119,16 @@ address	reason	name	file
 0x801B47B0	uncalled-in-1-1-system	__OSInitSystemCall	src/runtime/os.rs
 0x801B4820	uncalled-in-1-1-system	OSSetSwitchThreadCallback	src/runtime/os.rs
 0x801B4890	uncalled-in-1-1-system	__OSThreadInit	src/runtime/os.rs
-0x801B4B20	uncalled-in-1-1-system	OSInitThreadQueue	src/runtime/os.rs
-0x801B4B30	uncalled-in-1-1-leaf-pure-pending-set-gate	OSGetCurrentThread	src/runtime/os.rs
 0x801B4B40	uncalled-in-1-1-system	OSIsThreadTerminated	src/runtime/os.rs
-0x801B4B70	uncalled-in-1-1-system	OSDisableScheduler	src/runtime/os.rs
-0x801B4BB0	uncalled-in-1-1-system	OSEnableScheduler	src/runtime/os.rs
-0x801B4C60	uncalled-in-1-1-system	__OSGetEffectivePriority	src/runtime/os.rs
-0x801B4E50	uncalled-in-1-1-system	__OSPromoteThread	src/runtime/os.rs
 0x801B4EA0	excluded-os-thread-context	SelectThread	src/runtime/os.rs
-0x801B50D0	uncalled-in-1-1-system	__OSReschedule	src/runtime/os.rs
 0x801B50F0	uncalled-in-1-1-system	OSYieldThread	src/runtime/os.rs
-0x801B5130	uncalled-in-1-1-system	OSCreateThread	src/runtime/os.rs
 0x801B53A0	uncalled-in-1-1-system	OSExitThread	src/runtime/os.rs
 0x801B5490	uncalled-in-1-1-system	OSCancelThread	src/runtime/os.rs
 0x801B5670	uncalled-in-1-1-system	OSJoinThread	src/runtime/os.rs
 0x801B57C0	uncalled-in-1-1-system	OSDetachThread	src/runtime/os.rs
-0x801B5860	uncalled-in-1-1-system	OSResumeThread	src/runtime/os.rs
 0x801B5B00	excluded-os-thread-context	OSSuspendThread	src/runtime/os.rs
 0x801B5C90	uncalled-in-1-1-system	OSSleepThread	src/runtime/os.rs
-0x801B5D80	uncalled-in-1-1-system	OSWakeupThread	src/runtime/os.rs
 0x801B5E80	uncalled-in-1-1-system	OSSetThreadPriority	src/runtime/os.rs
-0x801B5F70	uncalled-in-1-1-system	OSGetThreadPriority	src/runtime/os.rs
 0x801B6600	uncalled-in-1-1-leaf-pure-pending-set-gate	__OSGetIPCBufferHi	src/runtime/os.rs
 0x801B6610	uncalled-in-1-1-leaf-pure-pending-set-gate	__OSGetIPCBufferLo	src/runtime/os.rs
 0x801B6620	uncalled-in-1-1-system	__OSInitIPCBuffer	src/runtime/os.rs
@@ -203,7 +137,6 @@ address	reason	name	file
 0x801B6A40	uncalled-in-1-1-system	__OSSetVIForceDimming	src/runtime/os.rs
 0x801B6B40	uncalled-in-1-1-system	__OSUnRegisterStateEvent	src/runtime/os.rs
 0x801B6BF0	uncalled-in-1-1-system	__OSStateEventHandler	src/runtime/os.rs
-0x801B7220	uncalled-in-1-1-system	__OSStartPlayRecord	src/runtime/os.rs
 0x801B7280	uncalled-in-1-1-system	__OSStopPlayRecord	src/runtime/os.rs
 0x801B7470	uncalled-in-1-1-system	__OSWriteStateFlags	src/runtime/os.rs
 0x801B7560	uncalled-in-1-1-system	__OSReadStateFlags	src/runtime/os.rs
@@ -221,7 +154,7 @@ address	reason	name	file
 0x801B8990	uncalled-in-1-1-system	__init_cpp	src/runtime/os.rs
 0x801B8DA0	uncalled-in-1-1-system	EXIImmEx	src/runtime/os.rs
 0x801B8E50	uncalled-in-1-1-system	EXIDma	src/runtime/os.rs
-0x801B8F50	faithful-no-defect-pending-set-gate	EXISync	src/runtime/os.rs
+0x801B8F50	excluded-exi-mmio-state	EXISync	src/runtime/os.rs
 0x801B91D0	uncalled-in-1-1-system	EXISetExiCallback	src/runtime/os.rs
 0x801B9260	uncalled-in-1-1-system	__EXIProbe	src/runtime/os.rs
 0x801B93E0	uncalled-in-1-1-system	EXIAttach	src/runtime/os.rs
@@ -229,17 +162,16 @@ address	reason	name	file
 0x801B95C0	uncalled-in-1-1-system	EXISelect	src/runtime/os.rs
 0x801B96F0	uncalled-in-1-1-system	EXIDeselect	src/runtime/os.rs
 0x801B97F0	uncalled-in-1-1-system	EXIIntrruptHandler	src/runtime/os.rs
-0x801B9BA0	faithful-no-defect-pending-set-gate	EXIInit	src/runtime/os.rs
+0x801B9BA0	excluded-exi-mmio-state	EXIInit	src/runtime/os.rs
 0x801B9D70	uncalled-in-1-1-system	EXILock	src/runtime/os.rs
 0x801B9E70	uncalled-in-1-1-system	EXIUnlock	src/runtime/os.rs
-0x801B9F80	faithful-no-defect-pending-set-gate	EXIGetID	src/runtime/os.rs
+0x801B9F80	excluded-exi-mmio-state	EXIGetID	src/runtime/os.rs
 0x801BA4B0	uncalled-in-1-1-system	__OSEnableBarnacle	src/runtime/os.rs
 0x801BA670	uncalled-in-1-1-system	EXIWriteReg	src/runtime/os.rs
 0x801BAFB0	uncalled-in-1-1-system	__SITransfer	src/runtime/os.rs
 0x801BBBD0	uncalled-in-1-1-system	__VIRetraceHandler	src/runtime/os.rs
 0x801BC5A0	uncalled-in-1-1-system	__VIInit	src/runtime/os.rs
 0x801BE0B0	uncalled-in-1-1-leaf-pure-pending-set-gate	__VIDisplayPositionToXY	src/runtime/os.rs
-0x801BE470	uncalled-in-1-1-system	__VIResetRFIdle	src/runtime/os.rs
 0x801BE860	uncalled-in-1-1-system	__VISendI2CData	src/runtime/os.rs
 0x801BEDA0	uncalled-in-1-1-system	__VISetYUVSEL	src/runtime/os.rs
 0x801BEE40	uncalled-in-1-1-system	__VISetFilter4EURGB60	src/runtime/os.rs
@@ -254,18 +186,12 @@ address	reason	name	file
 0x801BFF30	uncalled-in-1-1-system	__VISetRGBOverDrive	src/runtime/os.rs
 0x801BFFD0	uncalled-in-1-1-system	__VISetRGBModeImm	src/runtime/os.rs
 0x801C0020	uncalled-in-1-1-system	__VISetRevolutionModeSimple	src/runtime/dvd.rs
-0x801C47D0	stale-fixed-e42-pending-set-gate	GXSetTexCoordGen2	src/runtime/dvd.rs
-0x801CA650	uncalled-in-1-1-system	__DVDFSInit	src/runtime/dvd.rs
 0x801CF4B0	uncalled-in-1-1-system	__DVDGetCoverStatus	src/runtime/dvd.rs
 0x801CF7C0	uncalled-in-1-1-system	__DVDPrepareResetAsync	src/runtime/dvd.rs
 0x801CF8F0	uncalled-in-1-1-system	__DVDPrepareReset	src/runtime/dvd.rs
 0x801CFA30	uncalled-in-1-1-system	__DVDTestAlarm	src/runtime/dvd.rs
 0x801CFA50	uncalled-in-1-1-system	__DVDStopMotorAsync	src/runtime/dvd.rs
 0x801CFA60	uncalled-in-1-1-system	__DVDRestartMotor	src/runtime/dvd.rs
-0x801CFA70	uncalled-in-1-1-system	__DVDClearWaitingQueue	src/runtime/dvd.rs
-0x801CFAB0	uncalled-in-1-1-system	__DVDPushWaitingQueue	src/runtime/dvd.rs
-0x801CFB20	uncalled-in-1-1-system	__DVDPopWaitingQueue	src/runtime/dvd.rs
-0x801CFBC0	uncalled-in-1-1-system	__DVDCheckWaitingQueue	src/runtime/dvd.rs
 0x801CFC20	uncalled-in-1-1-system	__DVDGetNextWaitingQueue	src/runtime/dvd.rs
 0x801CFC90	uncalled-in-1-1-system	__DVDDequeueWaitingQueue	src/runtime/dvd.rs
 0x801D06A0	uncalled-in-1-1-system	__DVDStoreErrorCode	src/runtime/dvd.rs
@@ -273,7 +199,6 @@ address	reason	name	file
 0x801D0930	uncalled-in-1-1-system	__DVDGetAutoFatalMessaging	src/runtime/dvd.rs
 0x801D0950	uncalled-in-1-1-system	__DVDPrintFatalMessage	src/runtime/dvd.rs
 0x801D0980	uncalled-in-1-1-system	__DVDCheckDevice	src/runtime/dvd.rs
-0x801D1060	faithful-no-defect-pending-set-gate	doTransactionCallback	src/runtime/dvd.rs
 0x801D11E0	uncalled-in-1-1-system	DVDLowFinalize	src/runtime/dvd.rs
 0x801D1230	uncalled-in-1-1-system	DVDLowInit	src/runtime/dvd.rs
 0x801D14A0	uncalled-in-1-1-system	DVDLowReadDiskID	src/runtime/dvd.rs
@@ -299,42 +224,18 @@ address	reason	name	file
 0x801D33F0	uncalled-in-1-1-system	DVDLowPrepareStatusRegister	src/runtime/dvd.rs
 0x801D3560	uncalled-in-1-1-system	DVDLowPrepareControlRegister	src/runtime/dvd.rs
 0x801D36D0	uncalled-in-1-1-system	DVDLowGetImmBufferReg	src/runtime/dvd.rs
-0x801D36E0	uncalled-in-1-1-system	DVDLowUnmaskStatusInterrupts	src/runtime/dvd.rs
-0x801D36F0	uncalled-in-1-1-system	DVDLowMaskCoverInterrupt	src/runtime/dvd.rs
 0x801D3870	uncalled-in-1-1-system	__DVDLowTestAlarm	src/runtime/dvd.rs
-0x801D3E30	faithful-no-defect-pending-set-gate	AllocUsedBlockFromFreeBlock_	src/runtime/dvd.rs
-0x801D4140	excluded-alloc-address-divergence	AllocFromTail_	src/runtime/dvd.rs
-0x801D4460	excluded-alloc-address-divergence	MEMAllocFromExpHeapEx	src/runtime/dvd.rs
-0x801D5700	excluded-hw-mmio-shadow0	DSPReadMailFromDSP	src/runtime/dvd.rs
 0x801D5940	uncalled-in-1-1-system	__DSP_debug_printf	src/runtime/dvd.rs
-0x801D5990	excluded-hw-mmio-shadow0	__DSPHandler	src/runtime/dvd.rs
 0x801D5DC0	uncalled-in-1-1-system	__DSP_exec_task	src/runtime/dvd.rs
 0x801D5F70	uncalled-in-1-1-system	__DSP_boot_task	src/runtime/dvd.rs
 0x801D6100	uncalled-in-1-1-system	__DSP_insert_task	src/runtime/dvd.rs
 0x801D61A0	uncalled-in-1-1-system	__DSP_remove_task	src/runtime/dvd.rs
 0x801E12C0	excluded-diverge-hid-wpad	WPADGetInfoAsync	src/runtime/input.rs
-0x801E4C50	excluded-leftover-register	WPADiSendSetReportType	src/runtime/input.rs
-0x801F3C50	faithful-no-defect-pending-set-gate	WUDSetVisibility	src/runtime/input.rs
-0x801F7400	faithful-no-defect-pending-set-gate	GKI_send_msg	src/runtime/input.rs
-0x801F8670	stale-fixed-e42-pending-set-gate	GKI_send_event	src/runtime/input.rs
 0x801F8F70	excluded-os-thread-context	uusb_ReadIntrDataCB	src/runtime/input.rs
 0x801F9120	excluded-os-thread-context	uusb_ReadBulkDataCB	src/runtime/input.rs
-0x801FA730	stale-fixed-e42-pending-set-gate	bta_sys_event	src/runtime/input.rs
-0x801FA850	faithful-no-defect-pending-set-gate	bta_sys_sendmsg	src/runtime/input.rs
-0x801FCFCC	faithful-no-defect-pending-set-gate	BTA_DmSetVisibility	src/runtime/input.rs
-0x801FF778	faithful-no-defect-pending-set-gate	BTA_HhSendData	src/runtime/input.rs
-0x801FF91C	faithful-no-defect-pending-set-gate	BTA_HhGetAclQueueInfo	src/runtime/input.rs
-0x802242A0	uncalled-in-1-1-system	IPCInit	src/runtime/bt.rs
 0x802242F0	uncalled-in-1-1-system	IPCReInit	src/runtime/bt.rs
-0x80224350	uncalled-in-1-1-system	IPCWriteReg	src/runtime/bt.rs
-0x80224360	uncalled-in-1-1-leaf-pure-pending-set-gate	IPCGetBufferHi	src/runtime/bt.rs
-0x80224370	uncalled-in-1-1-leaf-pure-pending-set-gate	IPCGetBufferLo	src/runtime/bt.rs
-0x80224380	uncalled-in-1-1-system	IPCSetBufferLo	src/runtime/bt.rs
-0x802243C0	excluded-hw-mmio-shadow0	IpcReplyHandler	src/runtime/bt.rs
-0x80224620	excluded-hw-mmio-shadow0	IPCInterruptHandler	src/runtime/bt.rs
 0x802247D0	uncalled-in-1-1-system	IPCCltInit	src/runtime/bt.rs
 0x80224890	uncalled-in-1-1-system	IPCCltReInit	src/runtime/bt.rs
-0x80224910	uncalled-in-1-1-system	__ios_Ipc2	src/runtime/bt.rs
 0x80224B50	uncalled-in-1-1-system	IOS_OpenAsync	src/runtime/bt.rs
 0x80224C70	uncalled-in-1-1-system	IOS_Open	src/runtime/bt.rs
 0x80224DA0	uncalled-in-1-1-system	IOS_CloseAsync	src/runtime/bt.rs
@@ -345,74 +246,18 @@ address	reason	name	file
 0x80225220	uncalled-in-1-1-system	IOS_Write	src/runtime/bt.rs
 0x80225330	uncalled-in-1-1-system	IOS_SeekAsync	src/runtime/bt.rs
 0x80225410	uncalled-in-1-1-system	IOS_Seek	src/runtime/bt.rs
-0x80225500	uncalled-in-1-1-system	IOS_IoctlAsync	src/runtime/bt.rs
 0x80225640	uncalled-in-1-1-system	IOS_Ioctl	src/runtime/bt.rs
-0x80225770	uncalled-in-1-1-system	__ios_Ioctlv	src/runtime/bt.rs
-0x802258B0	uncalled-in-1-1-system	IOS_IoctlvAsync	src/runtime/bt.rs
 0x802259A0	uncalled-in-1-1-system	IOS_Ioctlv	src/runtime/bt.rs
 0x80225A80	uncalled-in-1-1-system	IOS_IoctlvReboot	src/runtime/bt.rs
-0x80225EB0	uncalled-in-1-1-system	__iosAlloc	src/runtime/bt.rs
 0x802262B0	uncalled-in-1-1-system	IPCiProfInit	src/runtime/bt.rs
-0x80226370	uncalled-in-1-1-system	IPCiProfQueueReq	src/runtime/bt.rs
-0x80226400	uncalled-in-1-1-system	IPCiProfAck	src/runtime/bt.rs
-0x80226410	uncalled-in-1-1-system	IPCiProfReply	src/runtime/bt.rs
 0x80228644	uncalled-in-1-1-system	__EXI2Imm	src/runtime/bt.rs
-0x80237D10	stale-fixed-e42-pending-set-gate	nw4r::math::Atan2FIdx( float, float )	src/resource/bres.rs
-0x802380D0	stale-fixed-e42-pending-set-gate	nw4r::math::MTX34ToMTX33( nw4r::math::MTX33*, const nw4r::math::MTX34* )	src/resource/bres.rs
-0x802381A0	stale-fixed-e42-pending-set-gate	nw4r::math::MTX34Scale( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::VEC3* )	src/resource/bres.rs
-0x80238200	stale-fixed-e42-pending-set-gate	nw4r::math::MTX34Trans( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::VEC3* )	src/resource/bres.rs
-0x8023F000	stale-fixed-e42-pending-set-gate	nw4r::g3d::detail::GetResKeyFrameAnmResult( const nw4r::g3d::ResKeyFrameAnmData*, float )	src/resource/bres.rs
-0x8023F370	stale-fixed-e42-pending-set-gate	nw4r::g3d::ResAnmClr::GetAnmResult( nw4r::g3d::ClrAnmResult*, unsigned long, float ) const	src/resource/bres.rs
-0x8023F4E0	stale-fixed-e42-pending-set-gate	nw4r::g3d::@unnamed@g3d_resanmtexpat_cpp@::SearchFrame( const nw4r::g3d::ResAnmTexPatAnmData*, float )	src/resource/bres.rs
-0x8023F5A0	stale-fixed-e42-pending-set-gate	nw4r::g3d::ResAnmTexPat::GetAnmResult( nw4r::g3d::TexPatAnmResult*, unsigned long, float ) const	src/resource/bres.rs
-0x8023FA30	stale-fixed-e42-pending-set-gate	nw4r::g3d::ResAnmTexSrt::GetAnmResult( nw4r::g3d::TexSrtAnmResult*, unsigned long, float ) const	src/resource/bres.rs
-0x80248990	excluded-diverge-alloc-list	nw4r::g3d::AnmObjChrRes::Construct( MEMAllocator*, unsigned long*, nw4r::g3d::ResAnmChr, nw4r::g3d::ResMdl, bool )	src/runtime/os.rs
-0x8024DCE0	excluded-diverge-alloc-list	nw4r::g3d::detail::LoadMaterial( nw4r::g3d::ResMat, unsigned long, nw4r::g3d::Draw1Mat1ShpSwap*, nw4r::g3d::G3DState::IndMtxOp*, bool )	src/runtime/os.rs
-0x80250E70	excluded-diverge-alloc-list	nw4r::g3d::CalcWorld( nw4r::math::MTX34*, unsigned long*, const unsigned char*, const nw4r::math::MTX34*, nw4r::g3d::ResMdl, nw4r::g3d::AnmObjChr*, nw4r::g3d::FuncObjCalcWorld*, unsigned long )	src/runtime/os.rs
-0x80253D40	stale-fixed-e42-pending-set-gate	nw4r::g3d::Camera::SetScissorBoxOffset( long, long )	src/runtime/os.rs
-0x80257E60	excluded-diverge-alloc-list	nw4r::g3d::ScnGroup::ScnGroup_G3DPROC_GATHER_SCNOBJ( unsigned long, nw4r::g3d::IScnObjGather* )	src/runtime/os.rs
-0x80259E60	excluded-diverge-alloc-list	void std::__sort132<bool (*)( const nw4r::g3d::ScnObj*, const nw4r::g3d::ScnObj* )&, nw4r::g3d::ScnObj**>( nw4r::g3d::ScnObj**, nw4r::g3d::ScnObj**, nw4r::g3d::ScnObj**, bool (*)( const nw4r::g3d::ScnObj*, const nw4r::g3d::ScnObj* )& )	src/runtime/os.rs
 0x8025D5B0	excluded-diverge-alloc-list	nw4r::g3d::ScnMdl::ScnMdl_G3DPROC_CALC_MAT( unsigned long, void* )	src/runtime/os.rs
-0x8025E400	excluded-diverge-alloc-list	nw4r::g3d::ScnMdl::CleanMatBuffer( unsigned long, unsigned long )	src/runtime/os.rs
-0x802629F0	excluded-diverge-mem2-heap	nw4r::snd::detail::AxVoice::SetAddr( bool, const void*, unsigned long, unsigned long, unsigned long )	src/resource/archive.rs
-0x80263B90	excluded-diverge-mem2-heap	nw4r::snd::detail::AxVoice::SetLpf( unsigned short )	src/resource/archive.rs
-0x802654F0	faithful-no-defect-pending-set-gate	nw4r::snd::detail::Bank::NoteOn( const nw4r::snd::detail::NoteOnInfo& ) const	src/resource/archive.rs
-0x80267E30	stale-fixed-e42-pending-set-gate	nw4r::snd::detail::Channel::InitParam( void (*)( nw4r::snd::detail::Channel*, nw4r::snd::detail::Channel::ChannelCallbackStatus, unsigned long ), unsigned long )	src/resource/archive.rs
-0x80267F40	excluded-diverge-mem2-heap	nw4r::snd::detail::Channel::Update( bool )	src/resource/archive.rs
-0x80268A50	faithful-no-defect-pending-set-gate	nw4r::snd::detail::Channel::AllocChannel( int, int, int, void (*)( nw4r::snd::detail::Channel*, nw4r::snd::detail::Channel::ChannelCallbackStatus, unsigned long ), unsigned long )	src/resource/archive.rs
-0x80269740	excluded-diverge-mem2-heap	nw4r::snd::detail::EnvGenerator::Update( int )	src/resource/archive.rs
-0x802724E0	excluded-diverge-mem2-heap	nw4r::snd::detail::SeqSound::Setup( nw4r::snd::detail::SeqTrackAllocator*, unsigned long, nw4r::snd::detail::NoteOnCallback* )	src/audio/seq.rs
-0x8027E590	stale-fixed-e42-pending-set-gate	nw4r::snd::detail::StrmPlayer::UpdateLoopAddress( unsigned long, unsigned long )	src/audio/seq.rs
-0x8027E6A0	faithful-no-defect-pending-set-gate	nw4r::snd::detail::StrmPlayer::UpdatePlayingBlockIndex( void )	src/audio/seq.rs
-0x8027E8A0	excluded-diverge-mem2-heap	nw4r::snd::detail::StrmPlayer::UpdateDataLoopAddress( long )	src/audio/seq.rs
-0x80280910	excluded-diverge-mem2-heap	nw4r::snd::detail::Voice::Calc( void )	src/render/gx_band.rs
-0x80286B70	excluded-diverge-alloc-list	nw4r::ef::EffectSystem::Calc( unsigned long, nw4r::ef::CalcOption )	src/render/gx_band.rs
-0x80292C90	excluded-diverge-mem2-heap	nw4r::ef::ParticleManager::Calc( void )	src/render/gx_band.rs
-0x802AB550	stale-fixed-e42-pending-set-gate	nw4r::lyt::Pane::__ct( const nw4r::lyt::res::Pane* )	src/render/gx_band.rs
-0x802AD720	faithful-no-defect-pending-set-gate	nw4r::lyt::Layout::BuildPaneObj( long, const void*, const nw4r::lyt::ResBlockSet& )	src/render/gx_band.rs
-0x802AD920	faithful-no-defect-pending-set-gate	nw4r::lyt::Picture::__ct( const nw4r::lyt::res::Picture*, const nw4r::lyt::ResBlockSet& )	src/render/gx_band.rs
-0x802ADEA0	faithful-no-defect-pending-set-gate	nw4r::lyt::TextBox::__ct( const nw4r::lyt::res::TextBox*, const nw4r::lyt::ResBlockSet& )	src/render/gx_band.rs
-0x802AF6F0	excluded-diverge-alloc-list	nw4r::lyt::Window::__ct( const nw4r::lyt::res::Window*, const nw4r::lyt::ResBlockSet& )	src/render/gx_band.rs
-0x802C7560	excluded-diverge-gx	hash_8955FBFF_57E14837	src/resource/archive.rs
-0x802C8150	excluded-diverge-gx	EGG::IScnProc::drawProcFunc( nw4r::g3d::ScnProc*, bool )	src/resource/archive.rs
-0x802CDA80	excluded-diverge-gx	EGG::LightTextureManager::setupEnvmap( nw4r::g3d::ResMat, _GXTexCoordID )	src/resource/archive.rs
-0x802D2E50	faithful-no-defect-pending-set-gate	EGG::StateGX::resetGXCache( void )	src/runtime/cpp.rs
 0x802DD2E0	uncalled-in-1-1-system	__init_cpp_exceptions	src/runtime/cpp.rs
 0x802E1AB4	registered-inconclusive-helper-oracle	strcmp	src/engine/main_loop.rs
 0x802E46A0	excluded-diverge-float	__ieee754_acos	src/engine/main_loop.rs
 0x802E8608	excluded-diverge-float	acos	src/engine/main_loop.rs
 0x802E8620	registered-inconclusive-thread-switched	__ieee754_sqrt	src/engine/main_loop.rs
 0x802E8868	registered-inconclusive-thread-switched	sqrt	src/engine/main_loop.rs
-0x80273560	faithful-no-defect-pending-set-gate	nw4r::snd::detail::SeqTrack::UpdateChannelParam( void )	src/audio/seq.rs
-0x80068850	faithful-no-defect-pending-set-gate	hash_C924485F_049A9795	src/game/player.rs
-0x80237BD0	gqr-body-fixed-e42-pending-set-gate	nw4r::math::SinFIdx( float )	src/resource/bres.rs
-0x80237C40	gqr-body-fixed-e42-pending-set-gate	nw4r::math::CosFIdx( float )	src/resource/bres.rs
-0x80237CA0	gqr-body-fixed-e42-pending-set-gate	nw4r::math::SinCosFIdx( float*, float*, float )	src/resource/bres.rs
 0x80237ED0	gqr-body-fixed-e42-pending-set-gate	nw4r::math::Atan2Idx( float, float )	src/resource/bres.rs
-0x802380A0	gqr-body-fixed-e42-pending-set-gate	nw4r::math::MTX33Identity( nw4r::math::MTX33* )	src/resource/bres.rs
-0x80238110	gqr-body-fixed-e42-pending-set-gate	nw4r::math::MTX34Zero( nw4r::math::MTX34* )	src/resource/bres.rs
 0x80238130	gqr-body-fixed-e42-pending-set-gate	nw4r::math::MTX34Add( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::MTX34* )	src/resource/bres.rs
 0x802384B0	gqr-body-fixed-e42-pending-set-gate	nw4r::math::MTX44Identity( nw4r::math::MTX44* )	src/resource/bres.rs
-0x802384F0	gqr-body-fixed-e42-pending-set-gate	nw4r::math::MTX44Copy( nw4r::math::MTX44*, const nw4r::math::MTX44* )	src/resource/bres.rs
-0x802385D0	gqr-body-fixed-e42-pending-set-gate	nw4r::math::PLANE::Set( const nw4r::math::VEC3*, const nw4r::math::VEC3*, const nw4r::math::VEC3* )	src/resource/bres.rs
-0x8023F140	gqr-body-fixed-e42-pending-set-gate	nw4r::g3d::detail::GetResColorAnmResult( const nw4r::g3d::ResColorAnmFramesData*, float )	src/resource/bres.rs

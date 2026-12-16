@@ -18424,7 +18424,10 @@ pub unsafe fn fn_80263b90(this: usize, value: u32) {
             }
         }
     } else {
-        let block = crate::platform::GuestLocal::new( [0u16; 4]);
+        let mut block = crate::platform::GuestLocal::at_frame_unwritten(24, [0u16; 4]);
+        let _ = block.as_mut_ptr();
+        block[0] = 0;
+        block[1] = 0;
         let mask2 = call0_u32(IRQ_DISABLE);
         let child2 = platform::read_u32(this) as usize;
         if child2 == 0 {
@@ -22597,7 +22600,7 @@ pub unsafe fn fn_80269740(this: usize, count: u32) {
         if (count as i32) > 0 {
             loop {
                 let scaled = platform::read_f32(this + 0x04) * platform::read_f32(this + 0x10);
-                platform::write_u32(this + 0x04, scaled as i32 as u32);
+                platform::write_f32(this + 0x04, scaled);
                 if limit < scaled {
                     platform::write_u32(this + 0x04, platform::read_u32(SDA2_SOUND_HIGH_47E4));
                     platform::write_u32(this, 1);
@@ -22630,7 +22633,7 @@ pub unsafe fn fn_80269740(this: usize, count: u32) {
         }
         let value = platform::read_f32(this + 0x04)
             - platform::read_f32(this + 0x0C) * ((count as i32) as f32);
-        platform::write_u32(this + 0x04, value as i32 as u32);
+        platform::write_f32(this + 0x04, value);
         return;
     }
     let value = platform::read_f32(this + 0x04)
@@ -22638,9 +22641,9 @@ pub unsafe fn fn_80269740(this: usize, count: u32) {
     let floor = platform::read_u16(
         SOUND_CURVE_TABLE_802FA460 + platform::read_u8(this + 0x14) as usize * 2,
     ) as i16 as f32;
-    platform::write_u32(this + 0x04, value as i32 as u32);
+    platform::write_f32(this + 0x04, value);
     if value < floor {
-        platform::write_u32(this + 0x04, floor as i32 as u32);
+        platform::write_f32(this + 0x04, floor);
         platform::write_u32(this, 3);
     }
 }
@@ -25725,7 +25728,7 @@ pub unsafe fn fn_802629f0(
             let base = signed_word_102(fn_80260ec0(platform::in_frame(0x8026_0860, || fn_80260860())));
             high = channel_scale_102(base, mode);
         } else {
-            high = note_slot_102(signed_word_102(flag), third, mode);
+            high = note_slot_102(signed_word_102(first), third, mode);
         }
         low = note_slot_102(signed_word_102(first), second, mode);
         span = note_slot_102(
@@ -27063,8 +27066,9 @@ pub unsafe fn fn_80267f40(this: usize, active: u32) {
 /// - Ghidra: `FUN_80268a50` at `0x80268A50` (492 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80268a50_FUN_80268a50.c`
 /// - observed: `lazy two-list init at 0x803FC958; record = 0x8026DAA0(list);
-///   if (record == 0) 0; else { FUN_80269660(); FUN_8026DB50(record + 0x1c);
-///   clear +0x2c..+0xdc defaults; link record + 0xd8; +0x37 = 1;
+///   if (record != 0) { FUN_80269660(); FUN_8026DB50(record + 0x1c);
+///   clear +0x2c..+0xdc defaults; } link record + 0xd8;
+///   if (record == 0) 0; else { +0x37 = 1;
 ///   bound = 0x802830A0(sound, a, b, c, FUN_80268910, record); if (bound == 0)
 ///   { re-init; unlink; 0x8026DB00(record); 0; } else { record[0x34] = bound;
 ///   FUN_80267E30(record, d, e); record; } }`
@@ -27090,23 +27094,24 @@ pub unsafe fn fn_80267f40(this: usize, active: u32) {
 pub unsafe fn fn_80268a50(a: u32, b: u32, c: u32, d: u32, e: u32) -> usize {
     ensure_stream_list_102();
     let record = platform::in_frame(0x8026_DAA0, || fn_8026daa0(STREAM_LIST_HEAD_80260000)) as usize;
-    if record == 0 {
-        return 0;
+    if record != 0 {
+        fn_80269660(record);
+        fn_8026db50(record + 0x1C);
+        platform::write_u32(record + 0x2C, 0);
+        platform::write_u32(record + 0x30, platform::read_u32(SDA2_102_F32_4818));
+        platform::write_u8(record + 0x35, 0);
+        platform::write_u8(record + 0x36, 0);
+        platform::write_u8(record + 0x37, 0);
+        platform::write_u8(record + 0xA0, 0);
+        platform::write_u8(record + 0xA1, 0);
+        platform::write_u16(record + 0xA2, 0);
+        platform::write_u16(record + 0xA4, 0);
+        platform::write_u32(record + 0xD0, 0);
+        platform::write_u32(record + 0xD8, 0);
+        platform::write_u32(record + 0xDC, 0);
     }
-    fn_80269660(record);
-    fn_8026db50(record + 0x1C);
-    platform::write_u32(record + 0x2C, 0);
-    platform::write_u32(record + 0x30, platform::read_u32(SDA2_102_F32_4818));
-    platform::write_u8(record + 0x35, 0);
-    platform::write_u8(record + 0x36, 0);
-    platform::write_u8(record + 0x37, 0);
-    platform::write_u8(record + 0xA0, 0);
-    platform::write_u8(record + 0xA1, 0);
-    platform::write_u16(record + 0xA2, 0);
-    platform::write_u16(record + 0xA4, 0);
-    platform::write_u32(record + 0xD0, 0);
-    platform::write_u32(record + 0xD8, 0);
-    platform::write_u32(record + 0xDC, 0);
+    // observed: both arms converge on the link at 0x80268B34; the
+    // record == 0 return is only taken after it (0x80268B50).
     let link = crate::platform::GuestLocal::new( [STREAM_LIST_TAIL_80260000 as u32]);
     platform::call3(
         FN_80229160,
@@ -27114,6 +27119,9 @@ pub unsafe fn fn_80268a50(a: u32, b: u32, c: u32, d: u32, e: u32) -> usize {
         link.as_ptr() as u32,
         (record + 0xD8) as u32,
     );
+    if record == 0 {
+        return 0;
+    }
     platform::write_u8(record + 0x37, 1);
     let sound = call0_u32(FN_80282EF0);
     let bound = platform::call6(
@@ -35819,8 +35827,8 @@ pub unsafe fn fn_802c7560(
                     entry += 1;
                 }
             }
+            written += 1;
         }
-        written += 1;
         index += 1;
     }
     written
@@ -38019,7 +38027,7 @@ pub unsafe fn fn_802c8150(object: usize, sink: u32) {
     fn_802c81d0(object);
     platform::call0(FN_802D2E50_E);
 
-    let pending = (flags & 0x000F) != 0;
+    let pending = (platform::read_u16(SDA_802C8150_FLAGS_E) & 0x000F) != 0;
     platform::call2(FN_802C7A90_E, sink, pending as u32);
 }
 
@@ -44678,10 +44686,10 @@ pub unsafe fn fn_802cda80(this: usize, arg: usize) {
     // Words of one block: `+0x00`/`+0x04` are two `0x8023DEA0` outputs,
     // `+0x08`/`+0x0C` the other two, `+0x10` the shared in/out word and
     // `+0x14` the `0x8023D020` local.
-    let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
     let base = block.as_mut_ptr();
 
-    block[5] = platform::read_u32(platform::read_u32(this) as usize + 0x1A8);
+    block[5] = (platform::read_u32(this) as usize + 0x1A8) as u32;
     call_ptr_w4_F(FN_8023D020_F, base.add(5), arg as u32, 1, 0xFFFF_FFFF, 0xFFFF_FFFF);
 
     let offset = platform::read_i32(platform::read_u32(this) as usize + 0x3C);

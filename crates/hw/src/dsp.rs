@@ -78,6 +78,20 @@ impl guest_mem::snap::Snapshot for AramDma {
     }
 }
 
+/// Non-destructive copy of the CPU-facing mailbox for the lockstep
+/// checker (lane DE): queued mail words in order (deadlines/`now`
+/// carried so the checker can apply its own visibility rule), the
+/// consumed-mail latch the low-half read falls back to, the register
+/// file and the CSR state the control read is computed from.
+pub struct MailboxSnapshot {
+    pub queue: VecDeque<u32>,
+    pub consumed_mail: u32,
+    pub regs: [u16; 0x40],
+    pub csr: u16,
+    pub init_code_until: Option<u64>,
+    pub now: u64,
+}
+
 pub struct Dsp {
     regs: [u16; 0x40],
     csr: u16,
@@ -178,6 +192,20 @@ const AI_STREAM_IRQ: u32 = 0x8;
 const AI_STREAM_IRQ_HOLD: u32 = 0x10;
 
 impl Dsp {
+    /// Copies the mailbox state without popping it (lane DE snapshot):
+    /// the peek [`Dsp::read16`] at `0x04` cannot supply the low half, so
+    /// the checker needs the queue itself.
+    pub fn mailbox_snapshot(&self) -> MailboxSnapshot {
+        MailboxSnapshot {
+            queue: self.to_cpu.iter().map(|m| m.0).collect(),
+            consumed_mail: self.consumed_mail,
+            regs: self.regs,
+            csr: self.csr,
+            init_code_until: self.init_code_until,
+            now: self.now,
+        }
+    }
+
     pub fn read16(&mut self, off: u32) -> u16 {
         match off {
             0x00 => self.regs[0] & 0x7FFF,

@@ -11623,14 +11623,17 @@ pub unsafe fn fn_802864a0(this: usize, holder: usize, param_3: u32, credit: i16)
 /// the `0x1C` stride and the `+8` count word.
 pub unsafe fn fn_80286b70(this: usize, index: u32, arg: u32) {
     // observed 0x80286B88: `addis r6,r3,0x1` then `lwz r5,0xC018(r6)` - the
-    // bucket array word is at this+0x1C018, not this+0xC018.
-    let bucket = platform::read_u32(this + 0x1_c018).wrapping_add(index.wrapping_mul(0x1c)) as usize;
-    let mut entries = crate::platform::GuestLocal::new( [0u32; 1030]);
-    let count = platform::in_frame(0x8029_57D0, || fn_802957d0(
-        bucket,
-        entries.as_mut_ptr() as usize,
-        platform::read_u16(bucket + 0x08) as i32,
-    ));
+    // lwz displacement sign-extends (-0x3FE8), so the bucket array word is
+    // at this+0x10000-0x3FE8 = this+0xC018 (the disassembly prints
+    // `0xffffc018(r6)`), not this+0x1C018.
+    let bucket = platform::read_u32(this + 0xc018).wrapping_add(index.wrapping_mul(0x1c)) as usize;
+    let mut entries = crate::platform::GuestLocal::at_frame(8, [0u32; 1030]);
+    // Export the buffer before `in_frame` lowers the shadow frame: inside
+    // the closure `frame_base` is already the callee's, which would place
+    // the buffer 0x20 below its listing slot at `r1+8`, inside callee frames.
+    let entries_ptr = entries.as_mut_ptr() as usize;
+    let max_count = platform::read_u16(bucket + 0x08) as i32;
+    let count = platform::in_frame(0x8029_57D0, || fn_802957d0(bucket, entries_ptr, max_count));
 
     let mut i = 0u16;
     while i < count as u16 {
@@ -13986,8 +13989,8 @@ pub unsafe fn fn_802af6f0(object: usize, resource: usize, descriptor: usize) {
     platform::write_u32(object + 0xf0, platform::read_u32(block + 0x08));
     platform::write_u32(object + 0xf4, platform::read_u32(block + 0x0c));
 
-    if slot_count != 0 && platform::read_u8(object + 0xe8) != 0 {
-        call3(FN_802B6A40, (object + 0xe8) as u32, (block + 0x14) as u32, slot_count & 0xff);
+    if slot_count != 0 && platform::read_u8(object + 0xf8) != 0 {
+        call3(FN_802B6A40, (object + 0xf8) as u32, (block + 0x14) as u32, slot_count & 0xff);
     }
 
     let mut quad = crate::platform::GuestLocal::new( [
@@ -15954,6 +15957,17 @@ pub unsafe fn fn_80280910(this: usize) {
         return;
     }
 
+    // Lane DS: the 0x020 pass's callee copies eight bytes from a stack
+    // slot whose top half fn_80263b90 never writes, so the bytes there
+    // are whatever an earlier pass spilled at body-frame-0x14. Track
+    // the original's last such spill (below) and reproduce it before
+    // the 0x020 pass: shadow guest calls spill the entry registers,
+    // which the original body had already overwritten.
+    let mut spill_r27: Option<u32> = None;
+    let mut called_004 = false;
+    let mut ran_008 = false;
+    let mut ran_010 = false;
+
     if platform::read_u16(this + 0xa2) & 0x004 != 0 {
         let mut row = 0u32;
         let mut row_ctx = this;
@@ -15968,11 +15982,13 @@ pub unsafe fn fn_80280910(this: usize) {
             while col < platform::read_u32(this + 0x8c) {
                 let handle = platform::read_u32(cell + 0x0c);
                 if handle != 0 {
+                    called_004 = true;
                     call_f32_2(FN_802638A0, scale, handle, 0);
                 }
                 cell += 0x10;
                 col += 1;
             }
+            spill_r27 = Some(cell as u32);
             row_ctx += 0x18;
             cell_base += 4;
             row += 1;
@@ -15982,14 +15998,40 @@ pub unsafe fn fn_80280910(this: usize) {
     }
 
     if platform::read_u16(this + 0xa2) & 0x008 != 0 {
-        platform::in_frame(0x8028_1C90, || fn_80281c90(this));
+        ran_008 = true;
+        platform::call1(0x80281C90, this as u32);
         let mask = platform::read_u16(this + 0xa2) & !0x008u16;
         platform::write_u16(this + 0xa2, mask);
     }
 
-    if platform::read_u16(this + 0xa2) & 0x010 != 0 && platform::in_frame(0x8028_1D80, || fn_80281d80(this)) == 0 {
-        let mask = platform::read_u16(this + 0xa2) & !0x010u16;
-        platform::write_u16(this + 0xa2, mask);
+    if platform::read_u16(this + 0xa2) & 0x010 != 0 {
+        ran_010 = true;
+        if platform::call1(0x80281D80, this as u32) == 0 {
+            let mask = platform::read_u16(this + 0xa2) & !0x010u16;
+            platform::write_u16(this + 0xa2, mask);
+        }
+    }
+
+    // Lane DS: last orig spill at body-frame-0x14 before the 0x020
+    // pass. With the 0x010 pass it is fn_80281d80's save helper
+    // spilling r27 (this+4*(rows-1)+16*cols here, None when the 0x004
+    // loop never ran and r27 is still the entry register, which the
+    // shadow spill already matches); with the 0x008 pass it is that
+    // callee's f30 save (entry f30 both sides, no write needed);
+    // with only the 0x004 pass it is fn_802638a0's r31 save (this).
+    let spill_value = if ran_010 {
+        spill_r27
+    } else if ran_008 {
+        None
+    } else if called_004 {
+        Some(this as u32)
+    } else {
+        None
+    };
+    if let Some(value) = spill_value {
+        let mut spill = crate::platform::GuestLocal::at_frame(0xFFFF_FFEC, 0u32);
+        *spill = value;
+        let _ = spill.as_ptr();
     }
 
     if platform::read_u16(this + 0xa2) & 0x020 != 0 {
@@ -15997,13 +16039,17 @@ pub unsafe fn fn_80280910(this: usize) {
         let mut row_ctx = this;
         let mut cell_base = this;
         while row < platform::read_u32(this + 0x90) {
-            let value = fn_80283940(read_f32(this + 0xb4) + read_f32(row_ctx + 0x40));
+            // Guest-called like every other callee in this body: the Rust
+            // `fn_80283940` reproduces no stack/FP side effects of the original.
+            let value = crate::platform::guest_fn!(0x80283940, fn(f32) -> u32)(
+                read_f32(this + 0xb4) + read_f32(row_ctx + 0x40),
+            );
             let mut cell = cell_base;
             let mut col = 0u32;
             while col < platform::read_u32(this + 0x8c) {
                 let handle = platform::read_u32(cell + 0x0c);
                 if handle != 0 {
-                    call2(FN_80263B90, handle, value as u32);
+                    call2(FN_80263B90, handle, value);
                 }
                 cell += 0x10;
                 col += 1;
@@ -28190,8 +28236,9 @@ pub unsafe fn fn_80296260(angles: usize, out: usize) -> usize {
     let scaled_y_pair = (sin_y * sin_x, cos_y * sin_x);
     // `ps_merge10 f2, f2, f2` swaps the pair to (cos_z, sin_z).
     let merged_z = (cos_z, sin_z);
-    // `ps_neg f0, f3` then `ps_merge01 f3, f0, f3`: (t3.0, -t3.1).
-    let negated_z = (scaled_z_pair.0, -scaled_z_pair.1);
+    // `ps_neg f0, f3` then `ps_merge01 f3, f0, f3`: merge01 takes lane 0
+    // from the negated copy and lane 1 from f3, i.e. (-t3.0, t3.1).
+    let negated_z = (-scaled_z_pair.0, scaled_z_pair.1);
     // `ps_madds0 f2, merged_z, scaled_y_pair, negated_z`.
     // Fused, one rounding per lane.
     let first = platform::fmadds(merged_z.0 as f64, scaled_y_pair.0 as f64, negated_z.0 as f64);
