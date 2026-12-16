@@ -3053,9 +3053,8 @@ const FOOT_EFFECT_TABLE: usize = 0x8030_8248;
 /// Pointer table at `0x803082B4`: `Wm_mr_sanddive`, `..._m`, `..._s`.
 const SAND_DIVE_TABLE: usize = 0x8030_82B4;
 
-/// `f32` table in BSS at `0x80370DA8`; indexed by a terrain byte from the
-/// actor sub-object. The original reads it without a bounds check.
-const TERRAIN_SCALE_TABLE: usize = 0x8037_0DA8;
+/// Uniform scales at `0x80370DA8`, indexed by the model's power-up size byte.
+const MODEL_SIZE_SCALE_TABLE: usize = 0x8037_0DA8;
 
 /// Descriptor word at `0x803089B0`, passed as the first word of the small
 /// parameter block used by the actor's `+0x294` virtual slot.
@@ -3809,13 +3808,13 @@ pub unsafe fn fn_8004cb30(player: usize, param_2: u32) {
 // 0x8004CC10 - landing-smoke effect with terrain scale
 // ---------------------------------------------------------------------------
 
-/// Spawns `Wm_mr_cmnlandsmoke` (or the sound-only variant) at the actor
-/// position, using a terrain-dependent scale.
+/// Spawns landing smoke at the actor position, using the sand variant
+/// when the state and surface flags select `Wm_mr_cmnsndlandsmk`.
 ///
 /// The position is `(+0xAC, +0xB0, +0xB4)`; when the scene query
 /// `0x800CD2C0(player)` is non-zero, `+0x38F` is zero and `+0x1035 == 1`, the
 /// Z coordinate is replaced by `3700.0`. The scale is one word from the BSS
-/// table `0x80370DA8`, indexed by a terrain byte reached through
+/// table `0x80370DA8`, indexed by the model size byte reached through
 /// `+0xDE8 -> +0x04 -> +0x152`.
 ///
 /// If flag `0x04000000` of `+0x10D4` is clear, `Wm_mr_cmnlandsmoke` is spawned.
@@ -3837,12 +3836,12 @@ pub unsafe fn fn_8004cb30(player: usize, param_2: u32) {
 /// (`0x8008FB60`, six arguments); may call [`fn_8004cd20`].
 ///
 /// # Safety
-/// `player + 0xDE8` and its `+0x04` object must be readable; the terrain index
-/// is unchecked against the table size.
+/// `player + 0xDE8` and its `+0x04` object must be readable. The model size
+/// index must select a valid scale.
 ///
 /// # Confidence
-/// medium - the branches, flags and string names are observed; the terrain
-/// table's exact length is unknown.
+/// medium - the branches, flags and effect names are observed. The model
+/// size role is inferred from the same lookup at `0x800D6EB0`.
 pub unsafe fn fn_8004cc10(player: usize) {
     let mut position = [0u32; 3];
     position[0] = platform::read_u32(player + ACTOR_POS);
@@ -3858,9 +3857,9 @@ pub unsafe fn fn_8004cc10(player: usize) {
     }
 
     let sub = platform::read_u32(player + ACTOR_SUB) as usize;
-    let terrain_object = platform::read_u32(sub + 4) as usize;
-    let terrain = platform::read_u8(terrain_object + 0x152) as usize;
-    let scale = platform::read_u32(TERRAIN_SCALE_TABLE + terrain * 4);
+    let model = platform::read_u32(sub + 4) as usize;
+    let size = platform::read_u8(model + 0x152) as usize;
+    let scale = platform::read_u32(MODEL_SIZE_SCALE_TABLE + size * 4);
     let scale3 = [scale; 3];
     let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
 
@@ -3958,8 +3957,8 @@ pub unsafe fn fn_8004cf20(player: usize) {
 ///
 /// While `+0x10C` is non-zero the function lazily fills the 13-byte sound-id
 /// table at `0x803546F8` and calls `0x80057F60(player, table[state], 0)`.
-/// It then asks `0x800D5790` for the scene position. Unless state is `5` and
-/// the actor is still above `+0x1138 - 4.0`, it either reuses the active
+/// It then asks `0x800D5790` for the scene position. In state `5`, smoke fades
+/// below water height (`+0x1138`) minus four. Otherwise it reuses the active
 /// interface at `+0x494` (when `+0x5AC == 1` and `+0x5A8 == state`) or spawns
 /// the `Wm_mr_turn_*` effect and records that state.
 ///
@@ -7162,8 +7161,8 @@ const UI_80429FC0: usize = 0x8042_9FC0;
 /// [`fn_8004e050`] and [`fn_8004e100`].
 const BYTE_FLAGS_80429CF8: usize = 0x8042_9CF8;
 
-/// SDA pointer at `0x8042A070` (`r13 - 0x5610`): an object whose `+4` word is
-/// shifted right by 12 in [`fn_8004e220`].
+/// Stage timer pointer at `0x8042A070` (`r13 - 0x5610`). The timer at `+4`
+/// has 12 fractional bits. See [`fn_8004e220`] and [`fn_8005c830`].
 const PAGE_OBJECT_8042A070: usize = 0x8042_A070;
 
 /// SDA pointer at `0x8042A440` (`r13 - 0x5240`): object queried through slot
@@ -9362,7 +9361,7 @@ pub unsafe fn fn_80051490(player: usize) {
 // 0x80051930 - landing reaction dispatcher
 // ---------------------------------------------------------------------------
 
-/// Dispatches the landing reaction for the current `+0x3F0` state.
+/// Runs the player’s goal pose for the current `+0x3F0` state.
 ///
 /// When `+0x3F0` is set and the effect probe `0x801690E0(107.0, ...)` and the
 /// owning actor both succeed, the owning actor's `+0xE0` slot decides between
@@ -19676,8 +19675,8 @@ pub unsafe fn fn_8005fb90(index: usize) -> usize {
 // 0x8005FBE0 - per-character mode from the slot's character id
 // ---------------------------------------------------------------------------
 
-/// Returns `4` when the character's flag word has bit `8`, else the mode word
-/// from the character table.
+/// Selects the course-entry player model. Bit `8` in the create-item word
+/// selects model `4`. Otherwise map the player type through `0x802EF308`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FBE0` at `0x8005FBE0` (64 bytes)
@@ -19693,7 +19692,7 @@ pub unsafe fn fn_8005fb90(index: usize) -> usize {
 /// None.
 ///
 /// # Safety
-/// The two BSS tables and the mode table must be readable.
+/// Both player arrays and the model type table must be readable.
 ///
 /// # Confidence
 /// high - the flag test, the `4` and the table expression are literal.
@@ -26417,20 +26416,20 @@ pub unsafe fn fn_8005ee90() -> u8 {
 }
 
 // ---------------------------------------------------------------------------
-// 0x8005F4D0 - hand a free slot to the spawn helper
+// 0x8005F4D0 - spawn a rescue Toad in a free player slot
 // ---------------------------------------------------------------------------
 
-/// Scans the four slots for a free one; on the first free slot it marks it with
-/// [`fn_8005f570`], inserts the caller's object through [`fn_8005eee0`] using
-/// the parameter word for `selector`, and reports success.
+/// Reserves the first free player slot for the rescue Toad.
+/// [`fn_8005f570`] records the power-up and [`fn_8005eee0`] receives the
+/// position and direction parameter. See the caller at `0x800220E4`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005F4D0` at `0x8005F4D0` (156 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8005f4d0_FUN_8005f4d0.c`
 ///
 /// # Arguments
-/// - `object`: word forwarded to [`fn_8005eee0`] as its second argument.
-/// - `handle`: word stored by [`fn_8005f570`].
+/// - `object`: position pointer forwarded to [`fn_8005eee0`].
+/// - `handle`: power-up value stored by [`fn_8005f570`].
 /// - `selector`: index into the four-word table at
 ///   [`W98_SLOT_PARAM_8042BA90`].
 ///
@@ -28051,25 +28050,24 @@ pub unsafe fn fn_8005bfd0(this: usize) {
 }
 
 // ---------------------------------------------------------------------------
-// 0x8005C830 - repeated-digit check on the 12-bit page counter
+// 0x8005C830 - check the last two stage timer digits at the goal
 // ---------------------------------------------------------------------------
 
-/// Fills the three-byte display record at `+0x40..+0x42` from the page counter.
+/// Records the goal bonus and its digit in the player demo manager.
 ///
-/// The counter is the `+0x4` word of the object at [`PAGE_OBJECT_8042A070`],
-/// rounded up by `0xFFF` and shifted down 12 bits; its units and tens digits are
-/// compared. When the second flag word at `+0x8000` is not set, a match is
-/// reported only for a non-zero repeated digit; when it is set, the digit is
-/// latched unconditionally and a zero becomes `1`. The `0x10` bit of
-/// [`W18_FLAGS_80429F80`] suppresses the whole test.
+/// Bit `0x10` of [`W18_FLAGS_80429F80`] suppresses the check after the clears.
+/// Otherwise the stage timer at [`PAGE_OBJECT_8042A070`] + 4 rounds up to
+/// whole units. [`fn_8005ffb0`] counts players. With one player, the rescue
+/// flag enables the units digit, with zero promoted to one. All other counts
+/// require equal nonzero tens and units digits.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C830` at `0x8005C830` (256 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8005c830_FUN_8005c830.c`
 ///
 /// # Arguments
-/// - `record`: three-byte display record; `+0x40` is the "shown" flag, `+0x41`
-///   the digit and `+0x42` the "force" byte.
+/// - `record`: demo manager. `+0x40` is the result flag, `+0x41` the digit
+///   and `+0x42` the rescue Toad flag (input only).
 ///
 /// # Returns
 /// Nothing.
@@ -28078,14 +28076,14 @@ pub unsafe fn fn_8005bfd0(this: usize) {
 /// Two initial clears and up to three byte writes.
 ///
 /// # Safety
-/// `record + 0x40` must be writable for three bytes and the page object at
-/// [`PAGE_OBJECT_8042A070`] must be live.
+/// Bytes `+0x40` and `+0x41` must be writable, `+0x42` readable and the stage
+/// timer must be live.
 ///
 /// # Confidence
 /// medium - the shift, the mask and the digit comparison are literal; the
 /// export renders the two digit extractions through Ghidra's signed-division
 /// rewrite (`x / 10 + (x >> 31)` and a compensating `* -10`), which is a plain
-/// `x % 10` / `(x / 10) % 10` pair for the non-negative page value.
+/// `x % 10` / `(x / 10) % 10` pair for a non-negative timer value.
 pub unsafe fn fn_8005c830(record: usize) {
     platform::write_u8(record + 0x40, 0);
     platform::write_u8(record + 0x41, 0);
@@ -35684,7 +35682,7 @@ pub unsafe fn fn_80064540(this: usize) -> u32 {
 //
 // `r13 = 0x8042F680` and `r2 = 0x80433080` are the module's documented bases,
 // so `r13 - 0x5970`/`- 0x5984`/`- 0x5980` are `0x80429D10`/`0x80429CFC`/
-// `0x80429D00` and `r2 - 0x8AB8` is `0x8042A5C8`. The three SDA words sit in
+// `0x80429D00`. The three SDA words sit in
 // the same record as the already-defined flag byte `0x80429CF8`
 // ([`BYTE_FLAGS_80429CF8`]): byte at `+0`, word at `+4`, word at `+8`.
 // ===========================================================================
@@ -35717,13 +35715,6 @@ const FIND_POLICY_TABLE_802EF328: usize = 0x802E_F328;
 /// Three-entry pointer table at `0x802EF334`, read by [`fn_80064a10`]:
 /// `0x80064A40`, `0x80064A50`, `0x80064A50`.
 const COMPARE_POLICY_TABLE_802EF334: usize = 0x802E_F334;
-
-/// `f32` in BSS at `0x8042A5C8` (`r2 - 0x8AB8`): read once by
-/// [`fn_800647a0`] as the seed for its nearest-actor search.
-///
-/// It is zero at boot (BSS), so the caller that wants a hit must arm it first;
-/// the finder only ever lowers it. `// inferred:` a search radius.
-const SEARCH_RADIUS_8042A5C8: usize = 0x8042_A5C8;
 
 /// `0x8006CA80(arg1..arg4) -> actor` - the four-argument spawn. Its export is
 /// `0x8006CA70(arg3, arg4)`, `0x8006C500(sda u16, 0)`, then
@@ -36035,10 +36026,10 @@ pub unsafe fn fn_80064790(out: *mut f32, origin: *const f32) -> u32 {
 ///
 /// For each slot `0..4` that is both resolvable ([`fn_8005f900`]) and set in the
 /// per-slot presence mask [`SDA_SLOT_MASK_80429CA8`], the body forms the actor
-/// centre `(x + 0xAC = 0xAC + 0xD0)`, `(y = 0xB0 + 0xD4)`, subtracts `origin`,
+/// centre (position at `+0xAC/+0xB0` plus offset at `+0xD0/+0xD4`), subtracts `origin`,
 /// and keeps the winner when `dx*dx + dy*dy` is strictly below the running best.
-/// The running best starts from [`SEARCH_RADIUS_8042A5C8`], so the search can
-/// also fail (returning `0`) when nothing is closer than the armed radius.
+/// The initial squared-distance limit is `1.0e9`. At `0x800647BC` the signed
+/// displacement `0x8AB8` means `r2 - 0x7548`, which reads `0x8042BB38`.
 /// Only X and Y participate, in `f32` (the `fadds`/`fmuls` sequence is single
 /// precision; Ghidra's `double` locals are a decompiler artefact).
 ///
@@ -36070,11 +36061,10 @@ pub unsafe fn fn_80064790(out: *mut f32, origin: *const f32) -> u32 {
 /// two reads and `out` two writes.
 ///
 /// # Confidence
-/// medium - the loop, both guards, the strict comparison and the two stores are
-/// literal; the seed float's role ("armed search radius") is inferred from the
-/// fact that it is BSS-zero and only ever lowered here.
+/// medium - the image supplies the initial limit. The loop, both guards,
+/// strict comparison and two stores are literal.
 pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
-    let mut best = platform::read_f32(SEARCH_RADIUS_8042A5C8);
+    let mut best = platform::read_f32(F32_ONE_E9_8042BB38_A);
     let mut winner = 0u32;
     let mut index = 0u32;
     while index < 4 {
@@ -38287,7 +38277,7 @@ const TYPE_TABLE_802EF340_A: usize = 0x802E_F340;
 const ARG_TABLE_802EF368_A: usize = 0x802E_F368;
 
 /// `0x8042BB38` (`r2 - 0x7548`) - image `1.0e9`, the "no candidate yet"
-/// squared-distance seed of [`fn_80065520`].
+/// squared-distance seed of [`fn_800647a0`] and [`fn_80065520`].
 const F32_ONE_E9_8042BB38_A: usize = 0x8042_BB38;
 
 /// `0x8042BBB8` (`r2 - 0x74C8`) - image `0.0f`; the rectangle lower bound of
@@ -43698,7 +43688,7 @@ unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32 {
     let owner = platform::read_u32(sound_system as usize + 0x100);
     let mut limit = platform::call2(W282_CUE_STATUS_80275760, owner, id) & 0x0F;
     let veto = (platform::call2(W282_CUE_STATUS_80275760, owner, id) & 0xF0) != 0;
-    let mut query = [0u32; 7];
+    let mut query = [0u32; 8];
     platform::call3(
         W282_CUE_QUERY_80275780,
         owner,
@@ -43814,7 +43804,7 @@ unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32 {
             } else {
                 0xFFFF_FFFF
             };
-            let mut extra = [0u32; 7];
+            let mut extra = [0u32; 8];
             platform::call3(
                 W282_CUE_QUERY_80275780,
                 owner,
@@ -44920,7 +44910,7 @@ pub unsafe fn fn_8006a320() {
 // 0x8006A3F0 - world point -> normalised scene-rectangle coordinates
 // ---------------------------------------------------------------------------
 
-/// Projects one world point into the scene rectangle's normalised space.
+/// Projects a world point into normalised scene space for positional audio.
 ///
 /// With `scene` = `*(u32 *)0x80429E00` and `edge = 0x80082240(x, scene)` (the
 /// left edge, including the callee's wrap adjustment):
@@ -45256,7 +45246,7 @@ pub unsafe fn fn_8006a4b0(dst: usize, src: usize) {
 // 0x8006A5E0 - build the swapped two-float pair and install it
 // ---------------------------------------------------------------------------
 
-/// Builds `(a, b)` and its swap `(b, a)` from the two SDA floats at
+/// For world-map audio, builds `(a, b)` and `(b, a)` from the two SDA floats at
 /// `0x8042BC10` and `0x8042BBF8`, then passes both records to `0x800F9EA0`.
 ///
 /// # Original
@@ -57934,7 +57924,7 @@ const E269_STUB_800412C0: usize = 0x8004_12C0;
 // ---------------------------------------------------------------------------
 
 /// Hands the actor's `+0xAC` position pair to the effect registrar
-/// `0x800944F0`, which enters the object under the two fireball hit names
+/// `0x800944F0` for the two trail effects (impact is handled at `0x80040EC0`),
 /// `Wm_mr_fireball_b` and `Wm_mr_fireball_a`.
 ///
 /// # Original (untabled)

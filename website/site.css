@@ -202,6 +202,8 @@ button:disabled { opacity: .5; cursor: default; }
 .symbols th:nth-child(2) { width: 36%; }
 .symbols td, .docs td:last-child { font: 15px/1.55 ui-monospace, Consolas, monospace; }
 .symbols small { display: block; font-size: .94em; color: var(--muted); margin-top: 3px; }
+form[data-index="findings.json"] ~ #results td:nth-child(2) { font: 600 18px/1.35 Outfit, system-ui, sans-serif; }
+form[data-index="findings.json"] ~ #results td:nth-child(2) small { font-weight: 400; line-height: 1.5; }
 .docs tr:hover, .symbols tr:hover { background: #f7faff; }
 #pager { justify-content: center; margin-top: 20px; }
 footer { border-top: 1px solid var(--line); flex-wrap: wrap; gap: 16px 30px; padding-block: 26px; }

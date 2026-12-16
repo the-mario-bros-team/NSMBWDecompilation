@@ -106,7 +106,25 @@ def progress():
                 replay=replay, next=next_step, history=history(overall), sources=REFS)
 
 
-def symbols():
+def findings():
+    """Read proposed names separately so untabled addresses never inflate coverage."""
+    reports = {}
+    with (ROOT / "docs/findings/functions.csv").open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            address = f'0x{int(row["address"], 16):08x}'
+            if address in reports or row["confidence"] not in {"high", "medium", "low"}:
+                raise ValueError(f"Invalid or duplicate finding at {address}")
+            reports[address] = dict(
+                address=address, p1_address=f'0x{int(row["p1_address"], 16):08x}',
+                module=row["module"], name=row["name"], description=row["what_it_does"],
+                confidence=row["confidence"], rust=row["repo_name"], file=row["repo_file"],
+                also_named_in_nsmbw_decomp=row["also_named_in_nsmbw_decomp"] == "yes",
+                in_ledger=False,
+            )
+    return reports
+
+
+def symbols(reports):
     table = git("show", f"{SNAPSHOT}:docs/rust-plan/phase1-name-table.tsv")
     names = {row["address"].lower(): row for row in csv.DictReader(io.StringIO(table), delimiter="\t")}
     entries = []
@@ -117,6 +135,11 @@ def symbols():
             entries.append(dict(address=address, module=row["module"], rust=row["name"],
                                 candidate=name.get("chosenDisplay", ""), file=row["rust_file"],
                                 assessment=name.get("assessment", "noName")))
+            if address in reports:
+                report = reports[address]
+                report.update(in_ledger=True, rust=row["name"], file=row["rust_file"])
+                entries[-1].update(mod_name=report["name"], mod_confidence=report["confidence"],
+                                   p1_address=report["p1_address"])
     return sorted(entries, key=lambda row: row["address"])
 
 
@@ -160,6 +183,8 @@ def page(slug, title, description, content):
     links = []
     for path, label in [("", "Overview"), ("progress/", "Progress"), ("docs/", "Docs"), ("symbols/", "Symbols")]:
         current = ' aria-current="page"' if path == slug else ""
+        if path == "symbols/" and slug == "findings/":
+            current = ' aria-current="location"'
         links.append(f'<a href="{base}{path}"{current}>{label}</a>')
     write(slug + "index.html", f"""<!doctype html>
 <html lang="en">
@@ -288,6 +313,7 @@ A replay may only call some of them.</p>
 
 def finder(kind, catalog):
     docs = kind == "docs"
+    research = kind == "findings"
     heading = "Documentation" if docs else "Symbol list"
     title = "Search documentation" if docs else "Search by Rust name, candidate name or address"
     data = kind + ".json"
@@ -300,17 +326,28 @@ def finder(kind, catalog):
         fallback = '<ul>' + ''.join(f'<li><a href="{escape(d["url"])}">{escape(d["title"])}</a></li>'
                                     for d in catalog[:15]) + '</ul>'
         headers = '<th>Document</th><th>Repository path</th>'
+    elif research:
+        heading = "Modding findings"
+        title = "Search names, roles or addresses"
+        description = "Search contributed function names and observations by US, REL or European address."
+        intro = (f'<a href="{REPO}/tree/main/docs/findings">{len(catalog)} contributor reports</a> '
+                 'with provisional names and confidence ratings. The second address is European revision 1. '
+                 '<a href="../symbols/">Back to the symbol list</a>.')
+        fallback = f'<p><a href="{REPO}/blob/main/docs/findings/functions.csv">Read all reports</a></p>'
+        headers = '<th>Address / P1</th><th>Proposed name and role</th><th>Module / confidence</th><th>Rust source</th>'
     else:
         named = sum(bool(row["candidate"]) for row in catalog)
         description = "Look up Rust functions by address, module or candidate name."
         intro = (f'<a href="{REPO}/blob/main/ledger/functions.csv">{len(catalog):,} translated functions</a> '
                  f'with {named:,} <a href="{REFS["snapshot"].replace("/tree/", "/blob/")}/docs/rust-plan/phase1-name-table.tsv">'
-                 'candidate names</a>. Names are provisional. REL addresses use the analysis map.')
+                 'candidate names</a>. Names are provisional. REL addresses use the analysis map. '
+                 '<a href="../findings/">Browse modding findings</a>, including addresses outside the ledger.')
+        fallback = f'<p><a href="{REPO}/blob/main/docs/FUNCTION_INDEX.md">Read the function index</a></p>'
+        headers = '<th>Address</th><th>Rust function / candidate</th><th>Module</th><th>Source file</th>'
+    if not docs:
         modules = sorted({row["module"] for row in catalog})
         choices = ('<select name="module" aria-label="Module"><option value="">All modules</option>'
                    + ''.join(f'<option>{escape(m)}</option>' for m in modules) + '</select>')
-        fallback = f'<p><a href="{REPO}/blob/main/docs/FUNCTION_INDEX.md">Read the function index</a></p>'
-        headers = '<th>Address</th><th>Rust function / candidate</th><th>Module</th><th>Source file</th>'
     page(kind + "/", heading, description, f"""
 <div class="wrap inner">
 <h1>{heading}</h1><p class="intro">{intro}</p>
@@ -320,19 +357,22 @@ def finder(kind, catalog):
 <div class="results"><span role="status" id="status">{len(catalog):,} entries</span>
 <a href="../{data}">Download JSON</a></div>
 <div id="fallback">{fallback}</div>
-<div class="frame" id="results" hidden><table class="{kind}"><thead><tr>{headers}</tr></thead><tbody></tbody></table></div>
+<div class="frame" id="results" hidden><table class="{'docs' if docs else 'symbols'}"><thead><tr>{headers}</tr></thead><tbody></tbody></table></div>
 <div id="pager" hidden><button id="prev">Previous</button><span id="number"></span><button id="next">Next</button></div>
 </div>""")
 
 
 def build():
-    info, docs, entries = progress(), documents(), symbols()
+    reports = findings()
+    info, docs, entries = progress(), documents(), symbols(reports)
     if len(entries) != info["hook_totals"]["translated"]:
         raise ValueError("Refresh README hook coverage to match the ledger before publishing")
     home(info)
     progress_page(info)
     finder("docs", docs)
     finder("symbols", entries)
+    finder("findings", list(reports.values()))
+    write_json("findings", list(reports.values()))
     for asset in ["site.css", "site.js", "logo.svg", "landscape.png", "Outfit.ttf", "OFL.txt"]:
         shutil.copyfile(HERE / asset, OUT / asset)
     for name, data in [("progress", info), ("docs", docs), ("symbols", entries)]:
@@ -353,11 +393,13 @@ def build():
 - [Documentation]({BASE}docs/): searchable guide and report index
 - [Reading guide]({docs[0]['url']})
 - [Symbol list]({BASE}symbols/): lookup by analysis address, Rust name or module
+- [Modding findings]({BASE}findings/): contributor observations and proposed names
 
 ## Data
 - [Progress JSON]({BASE}progress.json): percentages use 0–100. Hook availability does not imply gameplay verification.
 - [History CSV]({BASE}progress.csv): date, estimated percent and source URL
 - [Symbols JSON]({BASE}symbols.json): {len(entries)} translated functions. Candidate names are provisional. Paths are relative to {REPO}/blob/main/.
+- [Findings JSON]({BASE}findings.json): {len(reports)} reports. Join on address. Use in_ledger to distinguish translated entries. Confidence is contributor-supplied.
 - [Documents JSON]({BASE}docs.json): titles, repository paths and source URLs
 """)
     print(f"Built {OUT} with {len(docs)} documents, {len(entries)} symbols and {len(info['history'])} checkpoints")

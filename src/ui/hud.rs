@@ -49347,7 +49347,7 @@ pub unsafe fn fn_8003bd10() -> u32 {
     0
 }
 
-/// Spawns the `Wm_mr_kickhit` effect at the caller-supplied position.
+/// Spawns the shell kick effect `Wm_mr_kickhit` at the supplied position.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no row/export for `0x80039790`.
@@ -61322,7 +61322,7 @@ pub unsafe fn fn_8001bf90(this: usize) {
 }
 
 // ===========================================================================
-// Wave 292 lane E (`_E292`) - the vertical-offset effect slot registration
+// Wave 292 lane E (`_E292`) - rescue Toad spawn position and power-up
 // ===========================================================================
 //
 // Re-picked by `work/wave292/e_pick.mjs` from `work/wave266/e_candidates.tsv`
@@ -61331,20 +61331,19 @@ pub unsafe fn fn_8001bf90(this: usize) {
 // (`stwu r1,-N(r1)`), reproduces its extent with `bad = 0`, ends on exactly one
 // `blr`, does not overlap an extent and is not a pointer-run interior.
 
-/// `0x802FE2F0`: four-word parameter table indexed by the second argument;
-/// the selected word becomes the slot handle passed to `0x8005F4D0`.
-const W292_TABLE_802FE2F0: usize = 0x802F_E2F0;
+/// Rescue Toad power-ups indexed by the second argument.
+/// The four words in the SMNE01 image are `[0, 0, 1, 4]`.
+const W292_TABLE_802EE2F0: usize = 0x802E_E2F0;
 
-/// `0x8005F4D0(object, handle, selector)` - finds a free player effect slot and
-/// inserts the object with the table-selected selector.
+/// `0x8005F4D0(position, power_up, selector)` reserves a free player slot.
 const W292_FN_8005F4D0: usize = 0x8005_F4D0;
 
-/// Registers a positional effect slot with a `±16.0` vertical offset.
+/// Spawns the rescue Toad with a `±16.0` vertical offset.
 ///
 /// The position triple is copied from `+0xAC/+0xB0/+0xB4`; the y word then
 /// gets `+16.0` when `front == 0` (selector `0`) or `-16.0` when it is
-/// non-zero (selector `1`). The handle is `0x802FE2F0[index]`, and
-/// `0x8005F4D0(&position, handle, selector)` consumes the triple.
+/// non-zero (selector `1`). The spawn helper receives the position, the
+/// selected power-up and the direction selector.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x80022080`.
@@ -61352,7 +61351,7 @@ const W292_FN_8005F4D0: usize = 0x8005_F4D0;
 ///   `blr` at `0x800220F4`; the next body starts immediately at
 ///   `0x80022100`.
 /// - Reach: no `b` and no data word; `d_enemiesNP` calls it from `0x80A20D48`.
-/// - Table: the `0x802FE2F0` parameter words, indexed by `r4`.
+/// - Table: the `0x802EE2F0` parameter words, indexed by `r4`.
 /// - Observed: `9421FFE0 stwu r1,-0x20(r1)`; `mflr r0`;
 ///   `cmpi cr0,r5,0`; `li r5,0`; `stw r0,0x24(r1)`;
 ///   `lfs f0,0xB4(r3)`; `lfs f1,0xB0(r3)`; `lfs f2,0xAC(r3)`;
@@ -61367,13 +61366,13 @@ const W292_FN_8005F4D0: usize = 0x8005_F4D0;
 /// - Polarity: `40820014` is `bc 4,2` (`bf cr0.eq`), so the **non-zero**
 ///   third argument takes the subtract arm and sets selector `1`; a zero
 ///   argument adds and leaves selector `0`.
-/// - Decoder note: `addi r3,r3,-7440` is `0x802FE2F0`; the
+/// - Decoder note: `0x802F0000 - 0x1D10 = 0x802EE2F0` at `0x800220D8`. The
 ///   `rlwinm r0,r4,2,0,29` word index is preserved. `r2 - 0x7D9C` is
 ///   [`W203_F32_RAISE`] (`16.0`).
 ///
 /// # Arguments
 /// * `this` - actor whose `+0xAC/+0xB0/+0xB4` word holds the position triple.
-/// * `index` - word index into `0x802FE2F0`; no bounds check.
+/// * `index` - word index into `0x802EE2F0`, without a bounds check.
 /// * `front` - zero selects `+16.0` and selector `0`, non-zero selects
 ///   `-16.0` and selector `1`.
 ///
@@ -61404,11 +61403,11 @@ pub unsafe fn fn_80022080(this: usize, index: u32, front: u32) {
         position[1] -= offset;
         1
     };
-    let handle = platform::read_u32(W292_TABLE_802FE2F0 + index as usize * 4);
+    let power_up = platform::read_u32(W292_TABLE_802EE2F0 + index as usize * 4);
     platform::call3(
         W292_FN_8005F4D0,
         p32(position.as_mut_ptr() as usize),
-        handle,
+        power_up,
         selector,
     );
 }

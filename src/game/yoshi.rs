@@ -340,8 +340,8 @@ pub unsafe fn fn_80152750(this: usize, param_2: u32) -> u32 {
 /// Spawns the `Wm_mr_ystonguehit` effect once and plays sound `0x159`.
 ///
 /// The latch at `+0x17BC` is set on the first call; later calls do nothing.
-/// The effect position is three zero halfwords, except that the middle
-/// component is `0x8000` when the player/variant byte at `+0x348` is `1`.
+/// The three halfwords encode rotation. Only Y changes, to `0x8000` when
+/// the facing byte at `+0x348` is `1`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80152880` at `0x80152880` (152 bytes)
@@ -349,14 +349,14 @@ pub unsafe fn fn_80152750(this: usize, param_2: u32) -> u32 {
 ///
 /// # Arguments
 /// * `this` - Yoshi actor.
-/// * `param_2` - position/owner operand forwarded to `0x8016C890`.
+/// * `param_2` - effect position forwarded to `0x8016C890`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
 /// Sets `+0x17BC`, calls `0x8016C890("Wm_mr_ystonguehit", 0, param_2,
-/// &position, 0)`, and plays sound id `0x159` through the `+0xDEC` interface.
+/// &rotation, 0)`, and plays sound ID `0x159` through the `+0xDEC` interface.
 ///
 /// # Safety
 /// `this` must be live; `+0xDEC` must hold a sound interface with a vtable.
@@ -373,9 +373,9 @@ pub unsafe fn fn_80152880(this: usize, param_2: u32) {
     // observed: three `u16` on the stack, all zero except the middle one.
     // The original passes big-endian halfwords; keep byte-level stores so the
     // host endianness cannot change the payload.
-    let mut position = [0u8; 6];
+    let mut rotation = [0u8; 6];
     if read_byte(this, 0x348) == 1 {
-        platform::write_u16(position.as_mut_ptr() as usize + 2, 0x8000);
+        platform::write_u16(rotation.as_mut_ptr() as usize + 2, 0x8000);
     }
 
     let _ = call5(
@@ -383,7 +383,7 @@ pub unsafe fn fn_80152880(this: usize, param_2: u32) {
         S_WM_MR_YSTONGUEHIT as u32,
         0,
         param_2,
-        position.as_mut_ptr() as u32,
+        rotation.as_mut_ptr() as u32,
         0,
     );
 

@@ -35044,7 +35044,7 @@ pub unsafe fn fn_802af6d0() -> u32 {
 // 0x802AE430 - text draw-self, slot 4
 // ---------------------------------------------------------------------------
 
-/// Draws the text record's current string run and accumulates its bounds.
+/// Draws an `nw4r::lyt::TextBox` string run and accumulates its bounds.
 ///
 /// The body returns immediately unless `+0xD8` (the wide-char buffer), `+0xE4`
 /// (the font/glyph object) and `+0x28` (the material) are all non-null. It then
@@ -35053,7 +35053,7 @@ pub unsafe fn fn_802af6d0() -> u32 {
 /// out with [`fn_802af240`], converts the two colours at `+0xDC`/`+0xE0`
 /// through `0x802B6B50` with the `+0xB9` alpha byte, selects the record's
 /// `+0x20` mismatch code, applies both colours through `0x8022D9A0`, clamps
-/// eight signed 16-bit channels from the material at `+0x10`/`+0x18` into the
+/// eight signed TEV colour channels from the material at `+0x10`/`+0x18` into the
 /// record's first eight bytes, applies them through `0x8022C9C0`, and sets the
 /// GX blend state with `0x801C86C0(7, 0, 0, 7, 0)`.
 ///
@@ -35595,8 +35595,7 @@ pub unsafe fn fn_802ac440(this: usize, param_2: u32) -> u32 {
 // 0x802AF1B0 - negated draw matrix, slot 26
 // ---------------------------------------------------------------------------
 
-/// Builds the draw matrix from `receiver+0x84`, negates three components and
-/// submits it.
+/// Loads the `nw4r::lyt::TextBox` draw matrix, negating three components.
 ///
 /// When bit 7 of `descriptor+0x50` is set the body concatenates
 /// `descriptor+4` with `receiver+0x84` into a 56-byte stack matrix through

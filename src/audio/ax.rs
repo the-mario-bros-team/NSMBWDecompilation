@@ -3400,10 +3400,9 @@ const SDA_JAS_ALLOC_HOOK: usize = SDA1_BASE - 0x61C0;
 /// `// unknown:` the concrete free function is not named in the image.
 const SDA_JAS_FREE_HOOK: usize = SDA1_BASE - 0x61BC;
 
-/// `r13 - 0x5000` - head of the sorted JAI timer list.
-const SDA_JAI_TIMER_HEAD: usize = SDA1_BASE - 0x5000;
-/// `r13 - 0x4FFC` - tail of the sorted JAI timer list.
-const SDA_JAI_TIMER_TAIL: usize = SDA1_BASE - 0x4FFC;
+/// Head and tail of the OS alarm queue.
+const SDA_OS_ALARM_HEAD: usize = SDA1_BASE - 0x5000;
+const SDA_OS_ALARM_TAIL: usize = SDA1_BASE - 0x4FFC;
 
 /// `r2 - 0x5150` - word copied to voice `+0x130` and `+0x144`.
 /// `// unknown:` the producer of this value is outside the selected band.
@@ -4880,7 +4879,7 @@ pub unsafe fn fn_801a72f0(ctx: u32) {
 /// high - the traversal and removal condition are explicit.
 pub unsafe fn fn_801ab9e0(enabled: u32) -> u32 {
     if enabled != 0 {
-        let mut current = read_u32(SDA_JAI_TIMER_HEAD);
+        let mut current = read_u32(SDA_OS_ALARM_HEAD);
         let mut next = if current != 0 {
             read_u32(current as usize + 0x14)
         } else {
@@ -4929,7 +4928,7 @@ pub unsafe fn fn_801ab9e0(enabled: u32) -> u32 {
 /// high - both match tests and the removal loop are explicit.
 pub unsafe fn fn_801aba90(owner: u32) {
     let state = call0_u32(FN_801B1140);
-    let mut current = read_u32(SDA_JAI_TIMER_HEAD);
+    let mut current = read_u32(SDA_OS_ALARM_HEAD);
     let mut next = if current != 0 {
         read_u32(current as usize + 0x14)
     } else {
@@ -9215,7 +9214,8 @@ const FN_8019E2E0: usize = 0x8019_E2E0;
 const FN_801963B0: usize = 0x8019_63B0;
 /// `0x80266250` - release one collected JAS object.
 const FN_80266250: usize = 0x8026_6250;
-/// `0x80275780` - fill the cue query record from sound-system `+0x100`.
+/// `0x80275780` - ReadSoundInfo forwards to `0x80275FD0`, which writes
+/// eight words through `out + 0x1C` even when the caller reads only one.
 const FN_80275780: usize = 0x8027_5780;
 
 /// Clears the two companion game-sound words at `r13 - 0x51E0`/`-0x51DC`.
@@ -9593,7 +9593,7 @@ pub unsafe fn fn_8019d420(sound: u32) -> u32 {
 ///
 /// The pre-test requires state `0x11` and cue-mask bit 0 clear; it then
 /// returns 1 when the `+0x3C` mode byte is zero. When that pre-test passes,
-/// `0x80275780` fills a seven-word record from sound-system `+0x100`; result
+/// `0x80275780` fills an eight-word record from sound-system `+0x100`. Result
 /// codes 1, 4, 6 and 9 clear the answer. Finally a non-zero `+0x3D` forces
 /// the answer to 1.
 ///
@@ -9616,7 +9616,7 @@ pub unsafe fn fn_8019d420(sound: u32) -> u32 {
 ///
 /// # Safety
 /// The sound object, sound-system `+0x100` and the record lookup must be
-/// readable/callable. The lookup may fill seven words of the local record.
+/// readable/callable. The lookup can write all eight words of the local record.
 ///
 /// # Confidence
 /// medium - the guard and result-code tests are observed; the record layout
@@ -9635,7 +9635,7 @@ pub unsafe fn fn_8019dc90(sound: u32, query: u32) -> u32 {
 
     if result != 0 {
         let system = read_u32(SDA_SOUND_SYSTEM) as usize;
-        let mut record = [0u32; 7];
+        let mut record = [0u32; 8];
         platform::call3(
             FN_80275780,
             read_u32(system + 0x100),
@@ -10261,11 +10261,6 @@ const JAS_BANK_B_EXTRA_1: usize = 0x8037_A0A0;
 const JAS_BANK_B_EXTRA_2: usize = 0x8037_A220;
 /// `0x8037A3A0` - third extra 0x600-byte block of DSP bank B.
 const JAS_BANK_B_EXTRA_3: usize = 0x8037_A3A0;
-
-/// `r13 - 0x5038` - base pointer of the 256-entry JAI voice-slot table
-/// exchanged by [`fn_801ab020`].
-/// `// inferred:` the table size comes from the eight-bit index mask.
-const SDA_JAI_SLOT_TABLE: usize = SDA1_BASE - 0x5038;
 
 /// `0x802B9280` - release one object through the shared deallocator.
 const FN_802B9280: usize = 0x802B_9280;
@@ -10932,7 +10927,7 @@ pub unsafe fn fn_801a3360() -> u32 {
     read_u32(SDA_VOICE_COUNT)
 }
 
-/// Exchanges one word in the JAI voice-slot table.
+/// Exchanges an OS exception handler (`__OSSetExceptionHandler`).
 ///
 /// The table pointer lives at `r13 - 0x5038`; the byte index selects a word.
 /// The old word is returned and `value` is stored in its place. The index is
@@ -10959,17 +10954,17 @@ pub unsafe fn fn_801a3360() -> u32 {
 /// # Confidence
 /// high - the mask, 4-byte stride and exchange are explicit.
 pub unsafe fn fn_801ab020(index: u32, value: u32) -> u32 {
-    let table = read_u32(SDA_JAI_SLOT_TABLE) as usize;
+    let table = read_u32(SDA_OS_EXCEPTION_TABLE) as usize;
     let slot = table + (index & 0xFF) as usize * 4;
     let previous = read_u32(slot);
     write_u32(slot, value);
     previous
 }
 
-/// Arms a periodic JAI timer.
+/// Arms a periodic OS alarm (`OSSetPeriodicAlarm`).
 ///
 /// The timer pointer is the incoming `r3` behind the `0x802DCD70` save thunk.
-/// The function stores `period` at `+0x1C` and `zero` at `+0x18`, converts the
+/// The function stores the 64-bit period at `+0x18..+0x20`, converts the
 /// `base_hi:base_lo` pair through `0x801B6020`, stores the 64-bit result at
 /// `+0x20`, and inserts the record through
 /// `0x801AB2F0(timer, deadline_low, 0, 0, callback)` with interrupts disabled.
@@ -10985,8 +10980,8 @@ pub unsafe fn fn_801ab020(index: u32, value: u32) -> u32 {
 /// - `_ticks`: unused caller word kept for the original ABI.
 /// - `base_hi`: high 32 bits added to the boot-time base.
 /// - `base_lo`: low 32 bits added to the boot-time base.
-/// - `zero`: word stored at `+0x18`; callers pass 0.
-/// - `period`: word stored at `+0x1C`.
+/// - `period_hi`: upper word of the interval (`r7`, offset `+0x18`).
+/// - `period_lo`: lower word of the interval (`r8`, offset `+0x1C`).
 /// - `callback`: handler stored by the timer insert.
 ///
 /// # Returns
@@ -11007,14 +11002,14 @@ pub unsafe fn fn_801ab5b0(
     _ticks: u32,
     base_hi: u32,
     base_lo: u32,
-    zero: u32,
-    period: u32,
+    period_hi: u32,
+    period_lo: u32,
     callback: u32,
 ) {
     let t = timer as usize;
     let state = call0_u32(FN_801B1140);
-    write_u32(t + 0x1C, period);
-    write_u32(t + 0x18, zero);
+    write_u32(t + 0x1C, period_lo);
+    write_u32(t + 0x18, period_hi);
     let deadline = call2_u64(FN_801B6020, base_hi, base_lo);
     write_u64(t + 0x20, deadline);
     platform::call5(
@@ -12108,12 +12103,11 @@ pub unsafe fn fn_80196830(manager: u32) -> u32 {
 //   (`0x801969B0..0x80196B90`);
 // * the JAS sequence-table and DSP-descriptor selectors
 //   (`0x801A9AA0`, `0x801A9AB0`);
-// * the JAI voice-slot read and the timer-record helpers
+// * the OS exception handler lookup and alarm helpers
 //   (`0x801AB040..0x801ABA80`).
 //
-// The 0x801ABxxx band is the shared JAI timer queue; its head/tail live at
-// `r13 - 0x5000`/`r13 - 0x4FFC` and its records are inserted in deadline
-// order by `0x801B32D0`.
+// The 0x801ABxxx band manages OS alarms. The queue head and tail live at
+// `r13 - 0x5000` and `r13 - 0x4FFC`. Slot 8 handles the decrementer.
 // ===========================================================================
 
 /// `0x8027B270` - look up one BRSAR group entry with a selector record.
@@ -12134,7 +12128,7 @@ const FN_8027FC50: usize = 0x8027_FC50;
 const FN_8027FD50: usize = 0x8027_FD50;
 /// `0x8027D440` - read the current playback position of a stream record.
 const FN_8027D440: usize = 0x8027_D440;
-/// `0x801B32D0` - insert a timer record into the sorted JAI timer queue.
+/// `0x801B32D0` - OSRegisterShutdownFunction.
 const FN_801B32D0: usize = 0x801B_32D0;
 
 
@@ -12143,10 +12137,9 @@ const JAS_SEQUENCE_TABLE_BASE: u32 = 0x8033_1880;
 /// `0x80331A80` - base of the 0x10-byte-stride DSP descriptor table.
 const JAS_DSP_DESCRIPTOR_BASE: u32 = 0x8033_1A80;
 
-/// `0x801AB990` - sentinel that marks JAI timer slot 8 as idle.
-const JAI_TIMER_SLOT_8_IDLE: u32 = 0x801A_B990;
-/// `0x80332760` - timer record installed in JAI slot 8 by the timer setup.
-const JAI_TIMER_RECORD_8: u32 = 0x8033_2760;
+/// Decrementer exception handler and OS alarm shutdown record.
+const OS_ALARM_HANDLER: u32 = 0x801A_B990;
+const OS_ALARM_SHUTDOWN: u32 = 0x8033_2760;
 
 /// Dispatches one sequence operation against the sound manager.
 ///
@@ -12830,7 +12823,7 @@ pub unsafe fn fn_801a9ab0(index: u32) -> u32 {
         .wrapping_add(JAS_DSP_DESCRIPTOR_BASE)
 }
 
-/// Reads one word from the JAI voice-slot table.
+/// Reads an OS exception handler (`__OSGetExceptionHandler`).
 ///
 /// The table base is the pointer at `r13 - 0x5038`. The index is masked to
 /// eight bits and scaled by four, matching the table used by
@@ -12855,16 +12848,15 @@ pub unsafe fn fn_801a9ab0(index: u32) -> u32 {
 /// # Confidence
 /// high - one masked load.
 pub unsafe fn fn_801ab040(index: u32) -> u32 {
-    let table = read_u32(SDA_JAI_SLOT_TABLE);
+    let table = read_u32(SDA_OS_EXCEPTION_TABLE);
     read_u32(table as usize + (index & 0xFF) as usize * 4)
 }
 
-/// Resets JAI timer slot 8 and empties the timer queue.
+/// Initialises the OS alarm queue once (`__OSInitAlarm`).
 ///
-/// The function reads slot 8 through [`fn_801ab040`]. If it is not the idle
-/// sentinel `0x801AB990`, the queue head and tail are cleared, slot 8 is
-/// exchanged with zero, and the timer record `0x80332760` is inserted back
-/// into the sorted timer queue.
+/// If the decrementer handler is already installed, preserve queued alarms.
+/// Otherwise clear both links, install the handler and register the shutdown
+/// callback record.
 ///
 /// # Original
 /// - Ghidra: `FUN_801AB280` at `0x801AB280` (88 bytes)
@@ -12877,26 +12869,26 @@ pub unsafe fn fn_801ab040(index: u32) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears `r13 - 0x4FFC`/`-0x5000`, writes slot 8, and inserts a timer record.
+/// Clears the queue, updates exception slot 8 and registers a shutdown record.
 ///
 /// # Safety
-/// The JAI slot table and timer queue must be live.
+/// The OS exception table and alarm queue must be live.
 ///
 /// # Confidence
-/// medium - the sentinel test and the queue clears are explicit; the dropped
-/// second argument of `0x801AB020` is modelled as zero.
+/// medium - `0x801AB294..0x801AB298` load `0x801AB990` into `r4`.
+/// The call at `0x801AB2B8` still has that value in `r4`.
 pub unsafe fn fn_801ab280() {
-    if fn_801ab040(8) == JAI_TIMER_SLOT_8_IDLE {
+    if fn_801ab040(8) == OS_ALARM_HANDLER {
         return;
     }
 
-    write_u32(SDA_JAI_TIMER_HEAD, 0);
-    write_u32(SDA_JAI_TIMER_TAIL, 0);
-    let _previous = fn_801ab020(8, 0);
-    platform::call1(FN_801B32D0, JAI_TIMER_RECORD_8);
+    write_u32(SDA_OS_ALARM_TAIL, 0);
+    write_u32(SDA_OS_ALARM_HEAD, 0);
+    let _previous = fn_801ab020(8, OS_ALARM_HANDLER);
+    platform::call1(FN_801B32D0, OS_ALARM_SHUTDOWN);
 }
 
-/// Clears a two-word JAI timer record.
+/// Clears the first two words of an OS alarm (`OSCreateAlarm`).
 ///
 /// Both the first two words of the record are set to zero; the remaining
 /// fields (deadline, links and callback) are left untouched.
@@ -17490,11 +17482,11 @@ pub unsafe fn fn_8019e9a0(value: f32, object: u32, param: u32) {
 /// high - the export is a single `return;` and the address range is 4 bytes.
 pub unsafe fn fn_8019ec90() {}
 
-/// Clamps the level at `value` for the two BGM stream slots.
+/// Clamps the left/right pan for `Snd2DCalc::calcPan`.
 ///
 /// Reads a mode word from `0x802610B0`. Below 3 the input float is clamped to
 /// `[r2 - 0x517C, r2 - 0x518C]`; otherwise the output is the fixed fallback
-/// level `r2 - 0x5198`.
+/// pan `r2 - 0x5198`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8019ef90` at `0x8019EF90` (124 bytes)
@@ -17502,8 +17494,8 @@ pub unsafe fn fn_8019ec90() {}
 ///
 /// # Arguments
 /// - `_mode`: first word, unused in the exported body.
-/// - `out`: destination for the clamped level.
-/// - `value`: source level.
+/// - `out`: destination for the clamped pan.
+/// - `value`: input pan.
 ///
 /// # Returns
 /// Nothing.
@@ -19228,7 +19220,7 @@ const FN_80196110: usize = 0x8019_6110;
 const FN_80196150: usize = 0x8019_6150;
 /// `0x8019EDB0` - level/pan ramp helper called by [`fn_8019ece0`].
 const FN_8019EDB0: usize = 0x8019_EDB0;
-/// `0x802674B0` - apply one single-precision stream level.
+/// `0x802674B0` - BasicSound::SetPitch writes the pitch at sound + 0xBC.
 const FN_802674B0: usize = 0x8026_74B0;
 /// `0x802674C0` - apply the second single-precision stream level.
 const FN_802674C0: usize = 0x8026_74C0;
@@ -20074,13 +20066,12 @@ pub unsafe fn fn_8019a310(param_1: u32, param_2: u32, param_3: u32, param_4: u32
     }
 }
 
-/// Looks up a cue row and starts it through the row vtable.
+/// Starts a player voice and sets the pitch of its attached sound.
 ///
 /// `0x80275560(table, 1)` counts the busy rows; when that is non-zero the
 /// table's vtable slot `+0x1C` is asked whether the row may be reused. If not,
-/// the slot `+0x24` starts a new row with the caller's word. The level pushed
-/// to the started stream is `r2 - 0x529C` for mode `3`, otherwise
-/// `r2 - 0x52A8`.
+/// the slot `+0x24` starts a new voice with the caller's word. The pitch is
+/// `r2 - 0x529C` for mode `3`, otherwise `r2 - 0x52A8`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8019a970` at `0x8019A970` (256 bytes)
@@ -20092,10 +20083,10 @@ pub unsafe fn fn_8019a310(param_1: u32, param_2: u32, param_3: u32, param_4: u32
 /// - `param_3`: start argument forwarded to vtable `+0x24`.
 ///
 /// # Returns
-/// The started row pointer, or 0 when the request was rejected.
+/// The returned sound handle, or zero when the request was rejected.
 ///
 /// # Side effects
-/// Two virtual calls and one conditional stream level write.
+/// Up to two virtual calls and a pitch write if the handle has a sound.
 ///
 /// # Safety
 /// The table must expose a readable vtable with callable `+0x1C`/`+0x24`
@@ -20103,7 +20094,7 @@ pub unsafe fn fn_8019a310(param_1: u32, param_2: u32, param_3: u32, param_4: u32
 ///
 /// # Confidence
 /// medium - the bounds, table stride and two vtable slots are explicit; the
-/// row/level roles are inferred.
+/// player voice role is inferred.
 pub unsafe fn fn_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
     let p = param_1 as usize;
     let bank = read_u32(p + 0xAC) as usize;
@@ -20122,22 +20113,24 @@ pub unsafe fn fn_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
     if accepted {
         return 0;
     }
-    let row = start_row(param_1, arg, param_3);
-    let level = if read_u32(p + 0xB0) == 3 {
+    let handle = start_row(param_1, arg, param_3);
+    let pitch = if read_u32(p + 0xB0) == 3 {
         read_f32(SDA2_LEVEL_529C)
     } else {
         read_f32(SDA2_LEVEL_52A8)
     };
-    if row != 0 && read_u32(row as usize) != 0 {
-        call_f32_1(FN_802674B0, level, row);
+    if handle != 0 {
+        // observed: `lwz r3,0(r3)` at `0x8019AA40` loads the sound from its handle.
+        let sound = read_u32(handle as usize);
+        if sound != 0 {
+            call_f32_1(FN_802674B0, pitch, sound);
+        }
     }
-    row
+    handle
 }
 
-/// Starts one cue row through vtable slot `+0x28`.
-///
-/// Same table selection and level handling as [`fn_8019a970`] but the row is
-/// created by the two-argument slot `+0x28`.
+/// Starts a voice through the two-argument vtable slot `+0x28`.
+/// Uses the same pitch selection and handle checks as [`fn_8019a970`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8019aa70` at `0x8019AA70` (164 bytes)
@@ -20148,17 +20141,16 @@ pub unsafe fn fn_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
 /// - `param_2`: cue row index, valid below `0x47`.
 ///
 /// # Returns
-/// The started row pointer, or 0 when out of range.
+/// The returned sound handle, or zero when out of range.
 ///
 /// # Side effects
-/// One virtual call and one conditional stream level write.
+/// One virtual call and a pitch write if the handle has a sound.
 ///
 /// # Safety
 /// The table must expose a readable vtable with a callable `+0x28` slot.
 ///
 /// # Confidence
-/// medium - the bounds, stride and slot are explicit; the row/level roles are
-/// inferred.
+/// medium - the bounds, stride and slot are explicit. The voice role is inferred.
 pub unsafe fn fn_8019aa70(param_1: u32, param_2: u32) -> u32 {
     let p = param_1 as usize;
     let bank = read_u32(p + 0xAC) as usize;
@@ -20169,22 +20161,26 @@ pub unsafe fn fn_8019aa70(param_1: u32, param_2: u32) -> u32 {
     let vtable = read_u32(p) as usize;
     let start_row: extern "C" fn(u32, u32) -> u32 =
         core::mem::transmute(read_u32(vtable + 0x28) as usize);
-    let row = start_row(param_1, arg);
-    let level = if read_u32(p + 0xB0) == 3 {
+    let handle = start_row(param_1, arg);
+    let pitch = if read_u32(p + 0xB0) == 3 {
         read_f32(SDA2_LEVEL_529C)
     } else {
         read_f32(SDA2_LEVEL_52A8)
     };
-    if row != 0 && read_u32(row as usize) != 0 {
-        call_f32_1(FN_802674B0, level, row);
+    if handle != 0 {
+        // observed: `lwz r3,0(r3)` at `0x8019AAEC` loads the sound from its handle.
+        let sound = read_u32(handle as usize);
+        if sound != 0 {
+            call_f32_1(FN_802674B0, pitch, sound);
+        }
     }
-    row
+    handle
 }
 
 /// Releases the player jump cue when it is still the current row.
 ///
 /// The row's object id (`handle + 0x9C`, or `-1` for a null row) is used to
-/// fill a two-word status record. When the second status word equals the id
+/// fill an eight-word SoundInfo record. When the second word equals the id
 /// returned for `"PLAYER_SE_PLY_JUMP"`, the object is released with mode `7`.
 ///
 /// # Original
@@ -20215,7 +20211,7 @@ pub unsafe fn fn_8019ab20(holder: u32) {
         read_u32(handle as usize + 0x9C)
     };
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
-    let mut status = [0u32; 2];
+    let mut status = [0u32; 8];
     platform::call3(
         FN_80275780,
         owner,
@@ -22630,7 +22626,7 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
     call_f32_1(FN_802674C0, record[3], stream);
 
     if record[1] < 0.0 {
-        let mut status = [0u32; 4];
+        let mut status = [0u32; 8];
         platform::call3(
             FN_80275780,
             read_u32(p + 0x100),
@@ -22674,7 +22670,7 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
 pub unsafe fn fn_80196600(param_1: u32, param_2: u32) -> u8 {
     let p = param_1 as usize;
     let mut context = [param_2, 0u32];
-    let mut status = [0u32; 4];
+    let mut status = [0u32; 8];
     platform::call3(
         FN_80275780,
         read_u32(p + 0x100),
@@ -22882,13 +22878,12 @@ pub unsafe fn fn_80196bd0(param_1: u32) -> u32 {
     result
 }
 
-/// Advances a sort counter when two cue ids agree.
+/// Counts a sound when its player priority matches the requested sound's.
 ///
-/// The body takes two four-word status records. The first is keyed by the id of
-/// the object at `*param_2`; the second by the word at `param_1 + 4`. When the
-/// third word of both records match (and, for a non-negative `+0xC`, when the
-/// second word matches that field too), the byte pointed at by the word at
-/// `param_1 + 8` is incremented.
+/// The two IDs select SoundInfo records at `r1 + 0x28` and `r1 + 8`.
+/// Compare priorities at `+0x0C` and, for a nonnegative filter, require the
+/// current sound's actor player ID at `+8` to match. Increment the byte
+/// addressed by `param_1 + 8` on success.
 ///
 /// # Original
 /// - Ghidra: `FUN_801974a0` at `0x801974A0` (196 bytes)
@@ -22920,14 +22915,14 @@ pub unsafe fn fn_801974a0(param_1: u32, param_2: *mut u32) {
         return;
     }
     let p = param_1 as usize;
-    let mut first = [0u32; 4];
+    let mut first = [0u32; 8];
     platform::call3(
         FN_80275780,
         read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
         read_u32(object as usize + 0x9C),
         first.as_mut_ptr() as u32,
     );
-    let mut second = [0u32; 4];
+    let mut second = [0u32; 8];
     platform::call3(
         FN_80275780,
         read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
@@ -22978,7 +22973,7 @@ unsafe fn wave104_spawn_player_se(
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     let raw = platform::call2(FN_80275760, owner, id);
     let mut limit = raw & 0xF;
-    let mut status = [0u32; 4];
+    let mut status = [0u32; 8];
     platform::call3(FN_80275780, owner, id, status.as_mut_ptr() as u32);
     if limit == 0 {
         limit = 2;
@@ -23071,7 +23066,7 @@ unsafe fn wave104_spawn_player_se(
                 } else {
                     read_u32(handle as usize + 0x9C)
                 };
-                let mut stream_status = [0u32; 4];
+                let mut stream_status = [0u32; 8];
                 platform::call3(
                     FN_80275780,
                     read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
@@ -26168,8 +26163,8 @@ unsafe fn d274_find_slot_by_id(this: usize, id: u32) -> usize {
     0
 }
 
-/// Counts, across the four voice-list groups, the cues whose `+0x9C` identity
-/// matches `id`.
+/// Counts sounds of the requested player priority across four voice lists.
+/// The optional filter restricts the count to one actor player.
 ///
 /// The four list heads sit at `this + 0x0C + 0x10 * i` and use the same address
 /// as their sentinel. A node's record starts `0x108` bytes before the link word.
@@ -26188,9 +26183,9 @@ unsafe fn d274_find_slot_by_id(this: usize, id: u32) -> usize {
 ///
 /// # Arguments
 /// - `this`: cue group whose four lists are walked.
-/// - `id`: cue identity compared against each record's object `+0x9C`.
-/// - `filter`: status word; negative means "any", otherwise compared with the
-///   record's `+0x08` word. Values above `3` are replaced by `-1`.
+/// - `id`: sound ID used for the reference priority lookup.
+/// - `filter`: actor player ID, compared to SoundInfo `+0x08`. Negative
+///   values accept any player. Values above `3` are replaced by `-1`.
 ///
 /// # Returns
 /// The number of matching records, as a byte.
@@ -26212,7 +26207,7 @@ pub unsafe fn fn_80197570(this: usize, id: u32, filter: i32) -> u8 {
         0x8032_DFF0u32,
         id,
         (&mut counter as *mut u8) as u32,
-        filter as u32,
+        if filter > 3 { u32::MAX } else { filter as u32 },
     ];
 
     let mut group = 0usize;

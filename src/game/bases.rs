@@ -60710,7 +60710,7 @@ pub unsafe fn fn_80610290(screen: usize) {
     }
 }
 
-/// Renders the pressed controller button and its digit into the date-file panes.
+/// Formats two values and updates the five visibility flags on the file screen.
 ///
 /// # Original
 /// - Ghidra: `FUN_80610320` at `0x80610320` (488 bytes)
@@ -60720,23 +60720,22 @@ pub unsafe fn fn_80610290(screen: usize) {
 /// # Arguments
 /// * `screen` - `dDateFile_c` screen; text objects `+0xDF8`/`+0xDFC` and
 ///   `+0xE00`/`+0xE04`, pane pointers `+0xE18..+0xE28`.
-/// * `pad` - controller input object passed to `0x800CE350`/`0x800CE0B0`.
+/// * `pad` - record queried through `0x800CE350`/`0x800CE0B0`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Scans buttons `8..0` for the first pressed one, formats that index into the
-/// `+0xDFC` text object and the masked face byte into `+0xE04`, then clears the
-/// visible bit of five panes and re-sets it for the pads whose byte `+2` has
-/// bits `0x02/0x04/0x08/0x10/0x20`.
+/// Scans indices `8..0` and displays the highest matching index plus one,
+/// or zero if no query succeeds. The second field uses a masked byte.
+/// Bits `0x02..0x20` of byte `+2` control the five panes.
 ///
 /// # Safety
 /// `screen` and `pad` must be live; the five pane pointers must be non-null.
 ///
 /// # Confidence
-/// high - the scan, both format calls and the five bit branches are literal;
-/// the button index meaning is `// inferred:` from the `8..0` loop.
+/// high - the scan, both format calls and the five bit branches are literal.
+/// The proposed rank-star interpretation of the panes remains unverified.
 pub unsafe fn fn_80610320(screen: usize, pad: usize) {
     let text_token = call0_ret(0x800C_DC60);
 
@@ -66644,7 +66643,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
     );
 }
 
-/// Runs the flag-capture sequence when a player touches the flag pole.
+/// Captures the midway checkpoint flag when a player touches it.
 ///
 /// Checks the player state (`+0x38C` must be `1` or `2`) and whether the actor
 /// already owns the `0x80829ED8`/`0x80829F58` tags. It then spawns the capture
@@ -97591,12 +97590,12 @@ pub unsafe fn fn_80643560(this: usize) {
     }
 }
 
-/// Moves the highlight onto the selected slot and starts its idle animation.
+/// Moves the inventory highlight and starts the selected button’s On animation.
 ///
 /// When a previous slot is still recorded at `+0x8A4`, its close animation
 /// `+0x16` is started, sound cue `0x78` is played, the `0x8010C780` object is
-/// reset, and slot `0` also arms the `0x16` timer. The new slot is then opened
-/// with animation `+0x16` and its idle animation `+1`.
+/// reset, and slot `0` also arms the `0x16` timer. End group `+0x16` for the
+/// new button and start `itemOnButton` (group `+1`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80643710` at `0x80643710` (160 bytes)
@@ -136605,7 +136604,7 @@ pub unsafe fn fn_80643ea0(this: usize) {
     }
 }
 
-/// Counts down the post-confirmation cooldown and fires its final message.
+/// Counts down the stock item window’s close wait and sends its final message.
 ///
 /// # Original
 /// - Ghidra: `FUN_80643f30` at `0x80643F30` (208 bytes)
@@ -136613,7 +136612,7 @@ pub unsafe fn fn_80643ea0(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643f30_FUN_80643f30.c`
 ///
 /// # Arguments
-/// * `this` - score screen; `+0x8A8` is the cooldown word.
+/// * `this` - stock item window. `+0x8A8` is its close-wait timer.
 ///
 /// # Returns
 /// Nothing.
@@ -267890,7 +267889,7 @@ pub unsafe fn fn_8079bc10(kind: u32) {
     }
 }
 
-/// Initialises a ghost-house child from its pair and selects state `0x12`.
+/// Starts world-map course entry (state `0x12`) and plays the player voice.
 ///
 /// # Original
 /// - Ghidra: `FUN_8079c150` at `0x8079C150` (224 bytes)
@@ -267900,10 +267899,10 @@ pub unsafe fn fn_8079bc10(kind: u32) {
 ///   `lfs`/`stfs` copies from the peer's `+0xAC/+0xB0/+0xB4` into
 ///   `+0x1FC/+0x200/+0x204`; three self-copies into `+0x264/+0x268/+0x26C`;
 ///   `li r0,18` + `stw r0,0x2E0(r3)`; `bl 0x80100B40` on `+0x22C` and the
-///   `0x80104FD0`/`0x80105060` effect pair with kind `4`.
+///   `0x80104FD0`/`0x80105060` sound pair with kind `4`.
 ///
 /// # Arguments
-/// * `this` - child being initialised.
+/// * `this` - world-map player.
 /// * `peer` - object copied from; only `+0xAC`, `+0xB0`, `+0xB4` are read.
 ///
 /// # Returns
@@ -267911,14 +267910,14 @@ pub unsafe fn fn_8079bc10(kind: u32) {
 ///
 /// # Side effects
 /// Clears the six halfword angle slots, copies both positions, sets state
-/// `0x12`, and posts one effect through the two `0x8042A27C` managers.
+/// `0x12`, and posts audio through the two `0x8042A27C` managers.
 ///
 /// # Safety
 /// Both objects must be live; `this` writable.
 ///
 /// # Confidence
 /// high - the six halfword stores, the six float moves, the `0x12` state and
-/// both effect calls are literal; `0x80100B40` is an unknown handle producer.
+/// both calls are literal. `0x80100B40` selects the course entry voice ID.
 pub unsafe fn fn_8079c150(this: usize, peer: usize) {
     platform::write_u16(this + 0x100, 0);
     platform::write_u16(this + 0x102, 0x7FFF);

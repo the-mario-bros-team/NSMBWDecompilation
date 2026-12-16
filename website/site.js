@@ -8,6 +8,7 @@ async function loadIndex(form) {
   const response = await fetch("../" + form.dataset.index);
   if (!response.ok) throw new Error(response.statusText);
   const entries = await response.json();
+  const findings = form.dataset.index === "findings.json";
   const query = form.elements.q;
   const moduleFilter = form.elements.module;
   const body = document.querySelector("#results tbody");
@@ -32,6 +33,13 @@ async function loadIndex(form) {
     cell.append(anchor);
   }
 
+  function detail(cell, text) {
+    const note = document.createElement("small");
+    note.textContent = text;
+    cell.append(note);
+    return note;
+  }
+
   function render() {
     const terms = query.value.trim().toLowerCase().split(/\s+/);
     const selected = moduleFilter?.value;
@@ -46,23 +54,37 @@ async function loadIndex(form) {
     for (const item of visible) {
       const row = body.insertRow();
       if (moduleFilter) {
-        row.insertCell().textContent = item.address;
+        const address = row.insertCell();
+        address.textContent = item.address;
         const name = row.insertCell();
-        name.textContent = item.rust;
-        if (item.candidate) {
-          const detail = document.createElement("small");
-          detail.textContent = item.candidate;
-          name.append(detail);
+        const module = row.insertCell();
+        module.textContent = item.module;
+        const source = row.insertCell();
+        if (item.file) {
+          const path = item.file.split("/").map(encodeURIComponent).join("/");
+          link(source, item.file, "https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/main/" + path);
         }
-        row.insertCell().textContent = item.module;
-        const path = item.file.split("/").map(encodeURIComponent).join("/");
-        link(row.insertCell(), item.file, "https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/main/" + path);
+        if (findings) {
+          detail(address, "P1 " + item.p1_address);
+          name.textContent = item.name;
+          detail(name, item.description);
+          detail(module, item.confidence + " confidence");
+          if (item.rust) detail(source, item.rust);
+          if (!item.in_ledger) detail(source, item.file ? "Outside the ledger" : "No source identified");
+        } else {
+          name.textContent = item.rust;
+          if (item.candidate) detail(name, item.candidate);
+          if (item.mod_name) {
+            link(detail(name, ""), item.mod_name + " · " + item.mod_confidence + " confidence",
+              "../findings/?q=" + encodeURIComponent(item.address));
+          }
+        }
       } else {
         link(row.insertCell(), item.title, item.url);
         row.insertCell().textContent = item.file;
       }
     }
-    const noun = moduleFilter ? "function" : "document";
+    const noun = findings ? "finding" : moduleFilter ? "function" : "document";
     const total = matches.length.toLocaleString("en-US") + " " + noun + (matches.length === 1 ? "" : "s");
     const range = (start + 1).toLocaleString("en-US") + "–" + (start + visible.length).toLocaleString("en-US");
     status.textContent = pages > 1 ? range + " of " + total : total;

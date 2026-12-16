@@ -89,7 +89,8 @@ Body block: `work/wave211/laneC_block.rs`. Ledger rows:
   presence mask `0x80429CA8`, it forms
   `(actor[+0xAC] + actor[+0xD0], actor[+0xB0] + actor[+0xD4])`, subtracts the
   origin and keeps the winner while `dx*dx + dy*dy` is strictly below the
-  running best, which is seeded from the BSS float `0x8042A5C8`. Everything is
+  running best. The load at `0x800647BC` uses `r2 - 0x7548`, so the initial
+  limit is `1.0e9` from `0x8042BB38`. The arithmetic is
   `f32` (`fadds`/`fmuls`); Ghidra's `double` locals and its two `ldexpf` blocks
   are artefacts of the save stub and of a `GQR0` reading. The export's
   "removing unreachable block at `0x80064850`" warning is a mis-read of the loop

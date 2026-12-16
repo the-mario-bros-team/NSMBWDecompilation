@@ -1,0 +1,377 @@
+module,address,p1_address,name,what_it_does,confidence,in_repo,repo_name,repo_file,repo_line,correction,also_named_in_nsmbw_decomp
+main.dol,8005c4f0,8005c4f0,daPyDemoMng_c: store timer digits,Copies demo manager +0x41 / +0x42 into dInfo_c: the matching-digits value (+0x64) and the fireworks kind (+0x68).,medium,missing,,,,,no
+main.dol,8005c830,8005c830,daPyDemoMng_c::checkZoromeTime,"Goal check of the last two timer digits. Two equal digits (not 00) in multiplayer earn a Toad House and fireworks. With one player it uses the rescue Toad flag (+0x42, set when he reaches the goal).",high,no name yet,fn_8005c830,src/game/player.rs,28089,"The ""page counter"" is the stage timer (dStageTimer_c::m_timer), PAGE_OBJECT_8042A070 is dStageTimer_c::m_instance and W18_FLAGS_80429F80 is dInfo_c::mGameFlag (0x10 = multiplayer). Reading +0x8000 as a second flag word is wrong.",no
+main.dol,8005e9a0,8005e9a0,daPyMng_c::createYoshi,"Spawns a Yoshi. Parameter: colour in the low 4 bits, direction in bit 24 (from the player's own parameter), bit 16 = BeginType when no player is given.",high,no name yet,fn_8005e9a0,src/game/player.rs,14956,,no
+main.dol,8005f4d0,8005f4d0,daPyMng_c::createItemKinopio,"Spawns the rescue Toad from a ? block in the first free player slot. Arguments: position, power-up, direction type (index into the pair {25, 26} of goto kinds).",high,no name yet,fn_8005f4d0,src/game/player.rs,26448,"Described as a free player effect slot. ""object"" is the position, ""handle"" the rescue Toad's power-up, ""selector"" the direction type.",no
+main.dol,8005f570,8005f570,daPyMng_c::initKinopioPlayer,"Prepares a player slot for the rescue Toad: mCreateItem[type of the slot] = 8 (RESCUE_TOAD), power-up and slot. US 0x80429CC4 = mKinopioMode.",high,no name yet,fn_8005f570,src/game/player.rs,26496,,no
+main.dol,8005fbe0,8005fbe0,daPyMng_c::getCourseInPlayerModelType,Returns the model type for a player slot. Returns 4 (red rescue Toad model) while that slot's create-item flag 8 is set.,high,no name yet,fn_8005fbe0,src/game/player.rs,19700,"Described as a per-character mode. The arrays it reads (US): 0x80354E60 = mPlayerType, 0x80354E80 = mCreateItem, 0x80354E90 = mRest, 0x80354E50 = mPlayerEntry, 0x802EF308 = player type to model type table.",no
+main.dol,8005ffb0,8005ffb0,daPyMng_c::getEntryNum,Counts the active players (the four entry flags at US 0x80354E50).,high,no name yet,fn_8005ffb0,src/game/player.rs,21259,,no
+main.dol,80060010,80060010,daPyMng_c::getItemKinopioNum,Number of player actors that are a rescue Toad.,high,no name yet,fn_80060010,src/game/player.rs,38333,,no
+main.dol,80060090,80060090,daPyMng_c::getItemKinopio,"Returns the rescue Toad's player actor, or null.",high,no name yet,fn_80060090,src/game/player.rs,61208,,no
+main.dol,800647a0,800647a0,dActor_c::searchNearPlayerNormal,"Nearest active player by squared distance between centres (position +0xAC/+0xB0 plus offset +0xD0/+0xD4). Only slots set in the active-player byte (US 0x80429CA8, P1 0x80429F88) count.",high,no name yet,fn_800647a0,src/game/player.rs,36076,"The starting ""best"" value is the constant 1.0e9 at US 0x8042BB38 (.sdata2, lfs f31,-0x7548(r2)), not a zeroed BSS value SEARCH_RADIUS_8042A5C8. The search never fails for lack of an armed radius: it returns 0 only when no player bit is set.",no
+main.dol,80051420,80051420,daPlBase_c::getDemoGoalLandPos,Where a player lands after the goal pole.,medium,no name yet,fn_80051420,src/game/player.rs,9282,,no
+main.dol,80051930,80051930,daPlBase_c::executeDemoGoal_KimePose,Goal sequence step in which the players strike their pose. The rescue Toad's reward check is inside it at P1 0x800519AC.,high,no name yet,fn_80051930,src/game/player.rs,9390,Described as a landing reaction dispatcher.,no
+main.dol,80052170,80052170,daPlBase_c: start a cutscene animation,"Starts a given player animation as a cutscene pose; the boss key demo calls it with 0x93 (147, waitL3). Exact name unknown.",low,no name yet,fn_80052170,src/game/player.rs,9655,,no
+main.dol,80052290,80052290,daPlBase_c::setControlDemoCutscene,"Puts the player in a cutscene action: 2 = glad (boss beaten), 4 = boss key get.",high,no name yet,fn_80052290,src/game/player.rs,6959,,no
+main.dol,80058170,80058170,daPlBase_c::setItemCompleteVoice,"Plays the ""item complete"" voice; called by the red coin and Star Coin code.",medium,missing,,,,,no
+main.dol,8004cb30,8004cb30,daPlBase_c::setLandSmokeEffect,"Landing dust. The size index picks Wm_mr_landsmoke_ss / _s / plain; sand, beach and water use their own names.",high,no name yet,fn_8004cb30,src/game/player.rs,3761,,no
+main.dol,8004cc10,8004cc10,daPlBase_c::setLandSmokeEffectLight,Light landing dust. The scale comes from dPyMdlMng_c::m_hio.m_08[model +0x152].,high,no name yet,fn_8004cc10,src/game/player.rs,3846,"Wm_mr_cmnsndlandsmk is the SAND version (""snd"" = sand), not a sound-only variant. Model +0x152 is the power-up size index, not a terrain byte, and 0x80370DA8 is dPyMdlMng_c::m_hio.m_08 = {1, 1, 1, 0.6, 1, 1, 1}, not a terrain table.",no
+main.dol,8004d040,8004d040,daPlBase_c: turn smoke effect,Dust when turning. In water the effect moves to the water surface.,medium,no name yet,fn_8004d040,src/game/player.rs,3987,The comment has the water condition the wrong way round: the effect fades when the player is BELOW water height - 4; otherwise it is moved to the surface.,no
+main.dol,80040ec0,80040ec0,fireball / iceball hit effect,Spawns the hit effect of a fireball or iceball.,medium,no name yet,fn_80040ec0,src/game/player.rs,21872,,no
+main.dol,80040d80,80040d80,fireball / iceball trail effect,Per-frame trail Wm_mr_fireball_a / _b (iceball: Wm_mr_iceball_a / _b) behind the ball.,high,no name yet,fn_80040d80,src/game/player.rs,57961,"Described as registering the object under the fireball ""hit"" names. These are the trail effects; the hit effect is 0x80040EC0.",no
+main.dol,800944f0,800944f0,fireball trail effect (second caller),Same per-frame fireball trail as 0x80040D80.,medium,no name yet,fn_800944f0,src/game/stage.rs,31213,"Described as using the ""hit"" names; they are trail effects.",no
+main.dol,80039790,80039790,daEnShell_c::kickEffect,Wm_mr_kickhit at the contact point when a shell is kicked.,high,no name yet,fn_80039790,src/ui/hud.rs,49383,Filed under ui::hud; it belongs to the Koopa shell actor.,no
+main.dol,80097a20,80097a20,dEn_c::calcCarryPos,"Position of a carried enemy: the carrier's getCarryPos plus the enemy's own offset turned by the player's angle. The shell's offset is (0, -5, 6).",high,no name yet,fn_80097a20,src/game/stage.rs,61670,,no
+main.dol,8008c6e0,8008c6e0,dCc_c::checkCollision,"Tests two collision boxes against each other (static, three arguments).",high,other name,collision_area_overlap,src/game/stage.rs,,,no
+main.dol,80015200,80015200,dSmallScore_c::setPlayer1upColor,Loads the T_1UP_00 text box (+0x1E4) and jumps to dGameCom::Player1upColor.,high,no name yet,fn_80015200,src/ui/hud.rs,3088,,no
+main.dol,80022080,80022080,daEnBlockMain_c: spawn the rescue Toad,Calls createItemKinopio at position +-16; the power-up comes from the table at US 0x802EE2F0.,high,no name yet,fn_80022080,src/ui/hud.rs,61393,"Described as registering a positional effect slot. The table address in the comment is also wrong: the code reads 0x802EE2F0 (lis 0x802F, addi -0x1D10), not 0x802FE2F0.",no
+main.dol,80126630,80126770,dAcPy_c::setHipAttackEffect,Ground pound effects. The sea-land smoke is chosen by the player's size.,high,no name yet,fn_80126630,src/game/worldmap.rs,24556,"Described as a world map actor; it is the in-level player. The sea-land smoke has all three sizes (_ss / _s / normal), not only _ss.",no
+main.dol,80129220,80129360,dAcPy_c::setMissSpinJumpEffect,"Mid-air shake twirl, Wm_mr_halfspin.",high,other name,wm_halfspin_effect,src/game/worldmap.rs,,,no
+main.dol,8012bba0,8012bce0,dAcPy_c::setPenguinSlideEffect,Effects of the penguin belly slide.,medium,other name,wm_water_effect,src/game/worldmap.rs,,,no
+main.dol,8012d200,8012d340,dAcPy_c::setTurnSmokeEffect,Brake smoke at joint 7 (right ankle) plus the turn smoke.,high,other name,wm_copy_controller_transform,src/game/worldmap.rs,,,no
+main.dol,8012de80,8012dfc0,dAcPy_c::getCarryPos,Middle point between joints 11 and 14 (the wrists).,high,no name yet,fn_8012de80,src/game/worldmap.rs,59860,,no
+main.dol,8012fe50,8012ff90,dAcPy_c::setPaddleSwimEffect,Effects of a swim stroke.,medium,other name,wm_swimpaddle_effects,src/game/worldmap.rs,,,no
+main.dol,8012ff40,80130080,dAcPy_c::setWaterSurfaceSwimEffect,Effects of swimming at the surface.,medium,other name,wm_waterswim_effect,src/game/worldmap.rs,,,no
+main.dol,80130040,80130180,dAcPy_c::setFlutterKickEffect,Effects of the swimming flutter kick.,medium,other name,wm_flutterkick_effects,src/game/worldmap.rs,,,no
+main.dol,80130a00,80130b40,dAcPy_c::setSeaLandSmokeEffect,Effects of landing in shallow water.,medium,other name,wm_sealand_smoke_effect,src/game/worldmap.rs,,,no
+main.dol,801386b0,801387f0,dAcPy_c::setDrawBalloonInPlayer,"Places the player model inside the rescue bubble: scale 0.9 and a Y offset per power-up from the table at P1 0x802F51D0 = {0, -4, -4, 4, -6, -2, -4}.",high,no name yet,fn_801386b0,src/game/worldmap.rs,34692,,no
+main.dol,8013fd70,8013feb0,dAcPy_c::setOffYoshiInGoal,"At the goal: RideOffJump, then DemoGoal, taking over the Yoshi's goal data.",high,no name yet,fn_8013fd70,src/game/worldmap.rs,22594,,no
+main.dol,80140300,80140440,dAcPy_c::updateDemoKimePose,Course-clear pose. +0x3F0 = pose mode; +0x2A64 -> +0x151 = character of the model; US 0x800CAA10 is dMarioMdl_c::setHeadID.,high,no name yet,fn_80140300,src/game/worldmap.rs,72211,"Filed as a world map actor. The block around it (""Wave 90"", US 0x80140590 onwards, fn_80144110 and others) lies inside dAcPy_c, the in-level player.",no
+main.dol,80140e10,80140f50,dAcPy_c::setCreateAction,First action of a newly created player (virtual +0x270).,high,no name yet,fn_80140e10,src/game/worldmap.rs,29771,,no
+main.dol,80145520,80145660,dAcPy_c::executeLastAll,Last per-frame step of the player (virtual +0xDC).,medium,no name yet,fn_80145520,src/game/worldmap.rs,65121,,no
+main.dol,80145a60,80145ba0,dAcPy_c::draw,Draws the player.,high,no name yet,fn_80145a60,src/game/worldmap.rs,61812,,no
+main.dol,80046e00,80046e00,NMSndObject<4>::calc(const VEC2&),"Stores the position, runs Snd2DCalc, then applies volume, priority and pan (+0x70) to the sounds that are playing.",high,no name yet,fn_80046e00,src/game/player.rs,58994,,no
+main.dol,8014c240,8014c380,daYoshi_c: run-away update (DamageRun),Execute part of the DamageRun state: calls the sweat effect US 0x8014C330.,medium,other name,wm_player_turn,src/game/worldmap.rs,,,no
+main.dol,8014c330,8014c470,daYoshi_c: run-away sweat effect,Wm_mr_yssweatrun at joint 15 while Yoshi runs away.,high,other name,wm_player_sweat_effect,src/game/worldmap.rs,,,no
+main.dol,8014cfd0,8014d110,daYoshi_c: flutter sweat effect,Wm_mr_yssweat while Yoshi flutters.,high,no name yet,fn_8014cfd0,src/game/worldmap.rs,38661,Described as a WorldMap player actor; it is the in-level Yoshi.,no
+main.dol,8014d070,8014d1b0,daYoshi_c: flutter / hover steps,Three-step state machine of the flutter; the last step spawns Wm_mr_yssweat.,medium,no name yet,fn_8014d070,src/game/worldmap.rs,38716,Described as a slide / skid pose of a WorldMap actor; it is the in-level Yoshi.,no
+main.dol,80152880,801529c0,daYoshi_c: tongue hit effect,"Wm_mr_ystonguehit, once, with sound 0x159. The second parameter is the position; the function builds the rotation.",medium,no name yet,fn_80152880,src/game/yoshi.rs,367,"The ""three zero halfwords"" are not the effect position, they are the rotation (y = 0x8000 when facing left). The second parameter is the position.",no
+main.dol,8014e9b0,8014eaf0,daYoshi_c::getPlayerRideOn,Returns the rider: looks up the actor whose unique ID is stored at +0x1524.,high,other name,wm_secondary_target,src/game/interaction.rs,,,yes
+main.dol,8014e9d0,8014eb10,daYoshi_c::checkRideOffAble,"False while status 0x91 is set, while (+0x10D4 & 0x10000000) is set, or when P1 0x80150790 says no.",high,no name yet,fn_8014e9d0,src/game/interaction.rs,839,,yes
+main.dol,8014ea30,8014eb70,daYoshi_c::setRideOnPlayer,"Puts a player on the Yoshi. Fails if the player already rides something (mRideActorID). Releases what he carries, setPlrNo, model +0x24 = player model, +0x1524 = player ID, status 0x4C, state StartRideOn, copies the direction. Type 0 = jumped on (status 0xC1 and rumble), type 1 = angle from getMukiAngle. Then calls player->setRideOnYoshi(this).",high,other name,wm_attach_complete,src/game/worldmap.rs,,,yes
+main.dol,8014eb80,8014ecc0,daYoshi_c::setRideOffPlayer,"Takes the player off. Outside demos Yoshi spits out what he has in his mouth and goes to AloneWait. Then setPlrNo(-1), status 0x4C off, +0x1524 = 0.",high,other name,wm_attach_cancel,src/game/worldmap.rs,,,yes
+main.dol,8014ec40,8014ed80,daYoshi_c::setPlrNo,"Sets the player number (+0x38D), also for the model and the sound / Wii Remote routing.",high,other name,wm_set_attach_variant,src/game/worldmap.rs,,,no
+main.dol,80151270,801513b0,daYoshi_c::isNoDamage,"Virtual +0x3F0. True without a rider, in a demo, with status 0xB9 or 0x84, or while the rider is invincible (rider +0x1074 or +0x1078).",high,no name yet,fn_80151270,src/game/worldmap.rs,76825,,no
+main.dol,80151320,80151460,daYoshi_c::setDamage,"Virtual +0x3F4. isNoDamage, then setDamage2 and rumble; always returns 0.",high,no name yet,fn_80151320,src/engine/display.rs,17292,,no
+main.dol,80151470,801515b0,daYoshi_c::setDamage2,"Virtual +0x450. Nothing if status 4 or 6. Types 3..6 go to rider->setDamage; type 17 is setReductionScale; everything else gives the rider 127 frames of invincibility and makes him jump off (setJump), and Yoshi goes to DamageRun.",high,no name yet,fn_80151470,src/game/worldmap.rs,81923,,no
+main.dol,80152a00,80152b40,daYoshi_c::setTimeOverDemo,Passes the time-up demo on to the rider.,high,no name yet,fn_80152a00,src/game/worldmap.rs,72925,,no
+main.dol,80152ad0,80152c10,daYoshi_c::setFallDownDemo,Passes the fall demo on to the rider.,high,no name yet,fn_80152ad0,src/game/worldmap.rs,72975,,no
+main.dol,801108d0,80110a10,daEnHatenaBalloon_c::draw,"Draws the back disc, then the player, then the dome.",high,no name yet,fn_801108d0,src/game/worldmap.rs,84617,,no
+main.dol,80111850,80111990,daEnHatenaBalloon_c::createModel,Builds the bubble model from balloon.brres.,high,no name yet,fn_80111850,src/game/worldmap.rs,54757,,no
+main.dol,80112b30,80112c70,daEnHatenaBalloon_c: screen clamp (height),Keeps the bubble inside the dBgParameter screen box and bounces it.,high,no name yet,fn_80112b30,src/game/worldmap.rs,23744,Described as part of a course controller; it is the rescue bubble.,no
+main.dol,80112c10,80112d50,daEnHatenaBalloon_c: screen clamp (sideways),"Same job as US 0x80112B30, left and right.",high,no name yet,fn_80112c10,src/game/worldmap.rs,44935,Described as part of a course controller; it is the rescue bubble.,no
+main.dol,80112f50,80113090,daEnHatenaBalloon_c::remocon_speed_set,"Shake homing: target = searchNearPlayer; x direction is -1 if target.x <= bubble.x, else +1; y direction is -1 if target.y <= bubble.y + 16, else +1. Adds 0.45 / 1.8 in x and 0.3 / 0.9 in y (0.63 / 2.52 and 0.42 / 1.26 when the small-data flag bit 0x40 is set). No target: no push.",high,no name yet,fn_80112f50,src/game/worldmap.rs,45134,"The arithmetic is right, but this is not a course-background controller with ""lanes"": it is the rescue bubble.",no
+main.dol,801133b0,801134f0,daEnHatenaBalloon_c::remocon_shake_check,Calls remocon_speed_set after a shake (dAcPyKey_c::triggerShakeJump).,high,no name yet,fn_801133b0,src/game/worldmap.rs,23917,"Not a course-entry controller. US 0x8005E780 on player +0xEA4 is dAcPyKey_c::triggerShakeJump, not a contact record.",no
+main.dol,80113490,801135d0,daEnHatenaBalloon_c: burst,Spawns Wm_mr_balloonburst at +0x78C and deletes the bubble.,high,other name,wm_balloon_burst_effect,src/game/worldmap.rs,,,no
+main.dol,80113ae0,80113c20,daEnHatenaBalloon_c::executeState_DispFlyWait,State function.,high,no name yet,fn_80113ae0,src/game/worldmap.rs,45395,Described as a course-background / course-entry controller.,no
+main.dol,80113cc0,80113e00,daEnHatenaBalloon_c::executeState_DispFlyMove,State function.,high,no name yet,fn_80113cc0,src/game/worldmap.rs,24130,Described as a course-background / course-entry controller.,no
+main.dol,80113d90,80113ed0,daEnHatenaBalloon_c::initializeState_Fly,State function.,high,no name yet,fn_80113d90,src/game/worldmap.rs,45470,Described as a course-background / course-entry controller.,no
+main.dol,80113e40,80113f80,daEnHatenaBalloon_c::executeState_Fly,State function.,high,no name yet,fn_80113e40,src/game/worldmap.rs,24188,Described as a course-background / course-entry controller.,no
+main.dol,8005db00,8005db00,dPyMdlBase_HIO_c constructor,"Sets the model scale table m_08 = {1, 1, 1, 0.6, 1, 1, 1}, indexed by the power-up size index (3 = Mini Mario). Also starts the player animation table setup.",high,no name yet,fn_8005db00,src/game/player.rs,26147,,no
+main.dol,8005dca0,8005dca0,player animation table loader,Fills the animation manager from the 177-entry table at US 0x802F1350.,medium,no name yet,fn_8005dca0,src/game/player.rs,13446,,no
+main.dol,8005dd30,8005dd30,player animation manager setup,Called by the constructor at 0x8005DB00; calls 0x8005DCA0.,medium,no name yet,fn_8005dd30,src/game/player.rs,13516,,no
+main.dol,800bcee0,800bcf30,dKinopioMdl_c::setColorType,"Sets the Toad model's material frames. +0x151 = character, +0x770 = model index; type 0 / 1 / 2 = normal / fire / ice; frames of KH_switch / KB_switch: +3 for the second Toad, 6 = rescue Toad.",high,no name yet,fn_800bcee0,src/game/stage.rs,89097,"Described as a ""panel object"".",no
+main.dol,800bd210,800bd260,dKinopioMdl_c: penguin animation names,"Toad's override for penguin wait, star roll and course clear (IDs 0, 0x75, 0x5C).",medium,no name yet,fn_800bd210,src/game/stage.rs,89205,,no
+main.dol,800d2dd0,800d2ec0,dPlayerMdl_c constructor,Stores the two node callbacks at +0x794 / +0x79C with their owner at +0x798 / +0x7A0.,high,other name,water_actor_construct,src/engine/display.rs,,,no
+main.dol,800d3280,800d3370,dPlayerMdl_c::initialize,"setCallback on all four bodies (this +0x794) and on the propeller head mModels[2].mHead (+0x5A8, this +0x79C), then US 0x800D3AD0.",high,other name,water_actor_update,src/engine/display.rs,,,no
+main.dol,800d3380,800d3470,dPlayerMdl_c::createPlayerModel,"Builds the body and head models with mdl_c::create (US 0x80169D90), names from the ModelData table.",high,no name yet,fn_800d3380,src/engine/display.rs,23213,Described as a four-player star-colour layout with widget builders.,no
+main.dol,800d36e0,800d37d0,dPlayerMdl_c::_calc,"Body: setLocalMtx(+0xD8) and calc. Head: joint matrix of mFaceJointIdx times scale (+0x138), setLocalMtx, calc(false). Then two results of US 0x8016F130 at +0xCC and +0xC0.",high,no name yet,fn_800d36e0,src/engine/display.rs,14697,,no
+main.dol,800d3bf0,800d3ce0,dPlayerMdl_c::setTexAnmType,Changes the face animation; restarts it only when the face mode changes.,high,other name,water_actor_set_state,src/engine/display.rs,,,no
+main.dol,800d3ef0,800d3fe0,dPlayerMdl_c: penguin animation name lookup,Picks the penguin name of an animation; the propeller IDs 0x82 / 0x83 are special.,medium,no name yet,fn_800d3ef0,src/engine/display.rs,14894,,no
+main.dol,800d4e90,800d4f80,"body model node callback, timing A",Entry of the callback vtable at US 0x80317E08.,high,missing,,,,,no
+main.dol,800d4ef0,800d4fe0,"body model node callback, timing B",Entry of the callback vtable at US 0x80317E08.,high,missing,,,,,no
+main.dol,800d5060,800d5150,"propeller head node callback, timing A",Empty (one blr). Vtable US 0x80317DF0.,high,missing,,,,,no
+main.dol,800d5070,800d5160,"propeller head node callback, timing B","Works on node 1 (player_plp, the propeller). Vtable US 0x80317DF0.",high,missing,,,,,no
+main.dol,800d5170,800d5260,dPyMdlBase_c: star power effect,Wm_mr_starkira(_s) at the model root and Wm_mr_startail at the spin joint.,high,no name yet,fn_800d5170,src/engine/display.rs,18781,"Described as a marker star-sprite. +0x152 is the power-up size index, not a route byte, and +0x144 is mScale, not a colour triple.",no
+main.dol,800d5580,800d5670,dPyMdlBase_c::create,Creates the model in a 0xC000-byte frame heap from game heap 0. A failed allocation is not handled.,high,no name yet,fn_800d5580,src/engine/display.rs,7992,,no
+main.dol,800d5790,800d5880,dPyMdlBase_c::getJointPos,"World position of a joint: virtual getJointMtx(index), then its translation.",high,no name yet,fn_800d5790,src/engine/display.rs,8113,,yes
+main.dol,800d57f0,800d58e0,dPyMdlBase_c: model matrix,mMtx (+0x108) = rotation and scale; world matrix (+0xD8) = translation(pos) * mMtx.,high,no name yet,fn_800d57f0,src/engine/display.rs,18907,,no
+main.dol,800d5dd0,800d5ec0,dPlayerMdl_c::setAnm,Starts a body animation; the face mode comes from the animation table.,high,no name yet,fn_800d5dd0,src/engine/display.rs,19118,,no
+main.dol,800d6eb0,800d6fa0,dPyMdlMng_c: scale by size index,Uses m_hio.m_08[model +0x152].,medium,no name yet,fn_800d6eb0,src/engine/display.rs,8199,"""+0x152 = player index"" is wrong: it is the power-up size index.",yes
+main.dol,800d6f40,800d7030,dPyMdlMng_c::calc,Model calc with the scale m_hio.m_08[model +0x152].,high,no name yet,fn_800d6f40,src/engine/display.rs,8241,"""+0x152 = player index"" is wrong: it is the power-up size index.",yes
+main.dol,800d8420,800d8510,dPropelParts_c: held propeller effect,Effect while the propeller suit spins.,high,no name yet,fn_800d8420,src/engine/display.rs,10057,"The block US 0x800D7480..0x800D8510, described as a Wm_mr_spinjump display object, is dPropelParts_c, the propeller on the suit's helmet.",no
+main.dol,80168080,801681c0,m3d::banm_c::getFrame,Current frame of an animation object.,high,no name yet,fn_80168080,src/resource/registry.rs,6739,,no
+main.dol,801680c0,80168200,m3d::banm_c::getRate,Playback rate of an animation object.,high,no name yet,fn_801680c0,src/resource/registry.rs,6789,,no
+main.dol,80168480,801685c0,m3d::bmdl_c::getResMdl,Reads ScnMdlSimple::mResMdl at +0xE8.,high,no name yet,fn_80168480,src/resource/registry.rs,14333,,no
+main.dol,8016a000,8016a140,m3d::mdl_c::setCallback,"stw r4,0x38(r3)",high,no name yet,fn_8016a000,src/resource/registry.rs,8467,,no
+main.dol,8016efd0,8016f110,mMtx_c::ZYXrotM,"Multiplies a matrix by a Z, Y, X rotation.",high,no name yet,fn_8016efd0,src/ui/lyt.rs,19494,,no
+main.dol,8008f920,8008f920,dEf: multiplayer name builder,"For the _change spawners: with 2 / 3 / 4 active players ""Wm_xx"" becomes Wm_01_ / Wm_02_ / Wm_03_ + name[3:], the lighter effects of effect_wnmario_vs.breff. One player: name unchanged.",high,other name,ddyl_path_build,src/game/stage.rs,,,no
+main.dol,8008f9f0,8008f9f0,dEf::createEffect_change,createEffect with the multiplayer name.,high,other name,ddyl_path_invoke,src/game/stage.rs,,,yes
+main.dol,8008fb60,8008fb60,dEf::createPlayerEffect (one-shot),"Stores the player number at r13-0x7C48 during the call, calls mEf::createEffect, sets it back to -1.",high,other name,ddyl_loader_call,src/game/stage.rs,,,yes
+main.dol,8008fba0,8008fba0,dEf::createPlayerEffect (levelEffect),"Held emitter: create if not alive, else move. Called every frame while the action lasts.",high,other name,ddyl_loader_vtable_call,src/game/stage.rs,,,yes
+main.dol,8008fbf0,8008fbf0,dEf::createPlayerEffect (followEffect),Created once; the caller moves it with follow().,high,other name,ddyl_loader_vtable_call_b,src/game/stage.rs,,,yes
+main.dol,8008fc40,8008fc40,dEf::createPlayerEffect_change (one-shot),"As US 0x8008FB60, with the multiplayer name.",high,other name,ddyl_loader_path_call,src/game/stage.rs,,,yes
+main.dol,8008fc80,8008fc80,dEf::createPlayerEffect_change (levelEffect),"As US 0x8008FBA0, with the multiplayer name.",high,other name,ddyl_loader_path_vtable_call,src/game/stage.rs,,,yes
+main.dol,8008fcd0,8008fcd0,dEf::createPlayerEffect_change (followEffect),"As US 0x8008FBF0, with the multiplayer name.",high,other name,ddyl_loader_path_vtable_call_b,src/game/stage.rs,,,yes
+main.dol,80092f10,80092f10,effect creator: group for an emitter,"Virtual (vtable US 0x80311B7C +0xC). base = US 0x802D89E0. If dInfo +0xAFC: player -1 gives 7, else base 1 gives player + 11, other player + 7. Otherwise flag 0x4000 = group 6, 0x0800 = 5, 0x1000 = 4; else with a player: base 0 = player + 7, base 1 = player + 11; else base.",high,missing,,,,,no
+main.dol,800931f0,800931f0,EffectManager_c::create,"Pool sizes 150 effects, 250 emitters, 300 particle managers, 1500 particles; 1 creator, 15 groups.",high,other name,stage_effect_pool_init,src/game/stage.rs,,,yes
+main.dol,80093a50,80093a50,EffectManager_c: calc all groups,"Sets the camera per group, then Calc: groups 3, 2, 1*, 11-14, 0*, 7-10, 4 (* skipped while dInfo +0x394 is set).",high,no name yet,fn_80093a50,src/game/stage.rs,61219,,yes
+main.dol,80093f10,80093f10,EffectManager_c: draw one group,"Jump table US 0x80311A74: groups 0, 4, 5, 7-10 normal; 1, 11-14 indirect; 2, 3, 6 are 2D.",high,no name yet,fn_80093f10,src/game/stage.rs,69711,,no
+main.dol,802d89e0,802d8cd0,EGG effect creator: base group,(flags & 1) + (flags & 0x8000 ? 2 : 0); flags = EmitterDesc user data bytes 2-3.,high,no name yet,fn_802d89e0,src/runtime/cpp.rs,8756,,no
+main.dol,802d8e70,802d9160,EGG effect MemoryManager setup,"Object of 0x3C bytes (vtable US 0x80350890), four pools at +8 / +10 / +18 / +20 with their counts. Details in notes/effects.md.",high,no name yet,fn_802d8e70,src/runtime/cpp.rs,8882,,no
+main.dol,802d9380,802d9670,EGG effect MemoryManager::AllocHeap,Vtable +0x60.,high,no name yet,fn_802d9380,src/runtime/cpp.rs,5746,,no
+main.dol,802d9e20,802da110,EGG effect MemoryManager::AllocEmitter,Vtable +0x24. Slot size 0x158.,high,no name yet,fn_802d9e20,src/runtime/cpp.rs,6084,,no
+main.dol,802d9f90,802da280,EGG effect MemoryManager::AllocEffect,Vtable +0x10. Slot size 0x138.,high,no name yet,fn_802d9f90,src/runtime/cpp.rs,6121,,no
+main.dol,802daa20,802dad10,EGG emitter Initialize wrapper,Calls the nw4r Emitter::Initialize.,medium,no name yet,fn_802daa20,src/resource/archive.rs,58789,,no
+main.dol,802858e0,80285a20,nw4r::ef::Effect::Initialize,"Allocates the first emitter and calls its Initialize (virtual +0x10, call at US 0x802859A4).",high,no name yet,fn_802858e0,src/render/gx_band.rs,11367,,no
+main.dol,80286630,80286770,nw4r::ef::EffectSystem::GetInstance,The instance is at US 0x804170D4 (P1 0x804173D4).,high,no name yet,fn_80286630,src/render/gx_band.rs,12472,,no
+main.dol,80286640,80286780,nw4r::ef::EffectSystem init,"Sets up ActivityList[16], 0x1C bytes each, link offset 0x14.",high,no name yet,fn_80286640,src/render/gx_band.rs,9704,,no
+main.dol,80286810,80286950,nw4r::ef::EffectSystem::CreateEffect,"Arguments: resource, group, and so on.",high,no name yet,fn_80286810,src/render/gx_band.rs,9785,,no
+main.dol,80286a30,80286b70,nw4r::ef::EffectSystem: retire effects of a group,Name inferred.,medium,no name yet,fn_80286a30,src/render/gx_band.rs,8424,,no
+main.dol,80286ac0,80286c00,nw4r::ef::EffectSystem: retire emitters of a group,Name inferred.,medium,no name yet,fn_80286ac0,src/render/gx_band.rs,8469,,no
+main.dol,80286b70,80286cb0,nw4r::ef::EffectSystem::Calc,Calculates one group.,high,no name yet,fn_80286b70,src/render/gx_band.rs,11620,,no
+main.dol,800b1760,800b1760,dfukidashiInfo_c: create,"Binds its panes in this order: P_afterImageUD1, P_UpDownImage_01, P_afterImageK1, P_katamuki_Hand, P_arrow_00, P_UpDownImage_00.",high,no name yet,fn_800b1760,src/game/stage.rs,23281,,no
+main.dol,800b1fd0,800b1fd0,dfukidashiInfo_c::executeState_StartWait,"Calls ColorSet, then changes to the OnStage state.",high,no name yet,fn_800b1fd0,src/game/stage.rs,23769,"""Sends the StartWait state event"" is wrong: this IS StartWait's execute function, and the state it changes to is OnStage.",no
+main.dol,800b3600,800b3600,dGameCom::showFukidashi,"Shows a player's speech bubble, unless one with the same action is already shown (tests every player's info).",high,no name yet,fn_800b3600,src/game/stage.rs,29475,,yes
+main.dol,800b32e0,800b32e0,dGameCom::ScalePosForAspectRatio,"x' = W/2 + x * W / 608 (W = render width, times 4/3 in widescreen); y' = H/2 + y.",high,missing,,,,,no
+main.dol,800b4aa0,800b4af0,dGameCom: wire minigame start,"dMiniGameWire_c +0x379 / +0x37A, mode (+0x354) = 1.",medium,missing,,,,,no
+main.dol,800b4ad0,800b4b20,dGameCom::MiniGameWireResult,Mode 2; copies 7 ints to +0x358..+0x370.,high,missing,,,,,no
+main.dol,800b4c30,800b4c80,dGameCom::MiniGameWireTurnOver,Mode 4; mCurrentTurn (+0x350) = the character (dAcPy_c +0x14D4).,high,missing,,,,,no
+main.dol,800b4c70,800b4cc0,dGameCom: wire minigame face change,mCurrentTurn and the flag at +0x37E.,medium,missing,,,,,no
+main.dol,800b4de0,800b4e30,dGameCom::isNowCourseClear,Tested while a course is being cleared.,medium,no name yet,fn_800b4de0,src/game/stage.rs,41563,,yes
+main.dol,8015a340,8015a480,Pausewindow_c class init,Creates the pause window (instance at P1 0x8042A61C).,high,no name yet,fn_8015a340,src/engine/display.rs,26112,,no
+main.dol,8015a610,8015a750,Pausewindow_c::create,Loads the layout.,high,missing,,,,,no
+main.dol,8015ab20,8015ac60,Pausewindow_c::TitleDispChkWrite,Writes the title texts of the pause window.,medium,other name,pausewindow_update_button_slots,src/engine/display.rs,,,no
+main.dol,8015ac30,8015ad70,Pausewindow_c::SelectCursorSetup,Puts the cursor on the selected button.,high,other name,pausewindow_play_selected_button,src/engine/display.rs,,,no
+main.dol,800d0b60,800d0c50,PauseManager_c::executeState0,First state of the pause manager. m_Pause is at P1 0x8042A2C0.,low,other name,pause_menu_begin,src/engine/display.rs,,,no
+main.dol,800d0c00,800d0cf0,PauseManager_c: set the selected button,Changes the selected pause menu button.,medium,other name,pause_menu_select_button,src/engine/display.rs,,,no
+main.dol,800d0cb0,800d0da0,PauseManager_c: pause window input,Reads the buttons while the window is open; does nothing while dGameCom::isGameStop(0xFFFFFFFA).,medium,other name,pause_menu_update,src/engine/display.rs,,,no
+main.dol,800d0e90,800d0f80,PauseManager_c: close the pause window,Starts closing the window.,medium,other name,pause_menu_end,src/engine/display.rs,,,no
+main.dol,800d0f20,800d1010,PauseManager_c::executeState3,Waits until the window is no longer active.,medium,missing,,,,,no
+main.dol,801636a0,801637e0,m2d::ResAccIf_c::getResource,"mpResAccessor->GetResource(type, name, nullptr), a tail call through vtable +0xC.",high,no name yet,fn_801636a0,src/resource/registry.rs,8563,,no
+main.dol,802ae430,802ae570,nw4r::lyt::TextBox::DrawSelf,"Material TEV colours 0 / 1 (+0x10 / +0x18, clamped to 8 bits) become the TextWriter colour mapping; mTextColors (+0xDC / +0xE0) times mGlbAlpha the vertical gradient (only when they differ); then LoadMtx through vtable +0x70.",high,no name yet,fn_802ae430,src/render/gx_band.rs,35113,"This is the game's own nw4r::lyt::TextBox (vtable US 0x8034F930), not nw4hbm::lyt::TextBox; the HOME Menu has its own copy (US 0x8032B43C). The ""clamped channels"" are the material TEV colours.",no
+main.dol,802af1b0,802af2f0,nw4r::lyt::TextBox::LoadMtx,"mGlbMtx (times the view matrix when the draw info flag is set) with the Y column negated, loaded to GX_PNMTX0.",high,no name yet,fn_802af1b0,src/render/gx_band.rs,35638,Described only as a negated draw matrix.,no
+main.dol,802af080,802af1c0,nw4r::lyt::TextBox::SetFont,"Clears the ""own font"" bit (+0x101, 0x80).",high,no name yet,fn_802af080,src/render/gx_band.rs,13696,,yes
+main.dol,800f9730,800f9840,dWmLib::GetKinokoHouseCourseNo,Course number of a Toad House kind.,high,no name yet,fn_800f9730,src/engine/dsys.rs,22743,,no
+main.dol,800fae40,800faf50,dWmLib::IsCourseClear,True if a course has been cleared.,high,no name yet,fn_800fae40,src/engine/dsys.rs,24835,,yes
+main.dol,800fad60,800fae70,dWmLib::IsCourseOmoteClear,Normal exit cleared.,high,no name yet,fn_800fad60,src/engine/dsys.rs,24632,,yes
+main.dol,800fadb0,800faec0,dWmLib::IsCourseUraClear,Secret exit cleared.,high,no name yet,fn_800fadb0,src/engine/dsys.rs,24749,,yes
+main.dol,800fa330,800fa440,dWmLib::GetOpenStatus,Open / cleared state of a course.,high,no name yet,fn_800fa330,src/engine/dsys.rs,23763,,yes
+main.dol,800fb330,800fb440,dWmLib::getZoromeTime,Reads the matching-digits value.,high,missing,,,,,yes
+main.dol,800fb340,800fb450,dWmLib::clearZoromeTime,Clears it.,high,missing,,,,,no
+main.dol,800fb350,800fb460,dWmLib::getStartPointKinokoHouseKindNum,Kind of Toad House at the world's start node.,high,no name yet,fn_800fb350,src/engine/dsys.rs,25344,,yes
+main.dol,800fb380,800fb490,dWmLib::setStartPointKinokoHouseKindNum,Sets it.,high,no name yet,fn_800fb380,src/engine/dsys.rs,25380,,yes
+main.dol,800fb3c0,800fb4d0,dWmLib::isStartPointKinokoHouseStar,Yellow house at the start node.,high,no name yet,fn_800fb3c0,src/engine/dsys.rs,25425,,yes
+main.dol,800fb410,800fb520,dWmLib::isStartPointKinokoHouse1up,Green house at the start node.,high,no name yet,fn_800fb410,src/engine/dsys.rs,25457,,yes
+main.dol,800fb460,800fb570,dWmLib::isStartPointKinokoHouseRed,Red house at the start node.,high,no name yet,fn_800fb460,src/engine/dsys.rs,25489,,yes
+main.dol,800fb9e0,800fbaf0,dWmLib::procCourseClear,"World map work after a course clear. Also puts an earned Toad House (course 0x26) on the start node, around US 0x800FBC90.",high,missing,,,,,no
+main.dol,800fbd30,800fbe40,dWmLib::procCourseGameOver,World map work after a Game Over.,high,no name yet,fn_800fbd30,src/engine/dsys.rs,26012,,no
+main.dol,800fbda0,800fbeb0,dWmLib::procRestoreAllKinokoHouse,"Opens all used Toad Houses again (Game Over, first clear of 8-Castle).",high,no name yet,fn_800fbda0,src/engine/dsys.rs,25940,,no
+main.dol,800fbde0,800fbef0,dWmLib::isKinopioHouseUsed,True if that house was already used.,high,no name yet,fn_800fbde0,src/engine/dsys.rs,36719,,no
+main.dol,800fbe60,800fbf70,dWmLib::procRestoreKinokoHouse,Opens one Toad House again.,high,no name yet,fn_800fbe60,src/engine/dsys.rs,26160,,no
+main.dol,800fc470,800fc580,dWmLib::isSpecialWorldCourseOpen,Whether a world's World 9 course is open.,high,no name yet,fn_800fc470,src/engine/dsys.rs,26715,,no
+main.dol,800fc9c0,800fcad0,dWmLib::IsSingleEntry,True with exactly one player.,high,no name yet,fn_800fc9c0,src/engine/dsys.rs,27074,,yes
+main.dol,800fca20,800fcb30,dWmLib: castle of this world not cleared,"!IsCourseClear(world, 38).",high,no name yet,fn_800fca20,src/engine/dsys.rs,27104,,no
+main.dol,800fca50,800fcb60,dWmLib::IsKinopioHelpStart,"Whether Toad rescues are on in this world: combines IsCourseClear, the castle check US 0x800FCA20, IsSingleEntry and IsKinopioOpenCourseClear.",high,no name yet,fn_800fca50,src/engine/dsys.rs,27142,,no
+main.dol,800fcaf0,800fcc00,dWmLib::IsKinopioOpenCourseClear,The course that unlocks rescues is cleared.,high,no name yet,fn_800fcaf0,src/engine/dsys.rs,27189,,no
+main.dol,800fcb50,800fcc60,dWmLib::IsKinopioOpenCourseFirstClear,It was cleared for the first time just now.,high,no name yet,fn_800fcb50,src/engine/dsys.rs,27244,,no
+main.dol,800fca00,800fcb10,dWmLib::InitKinopioCourse,"course[0] = 0 (1-1), previous[0] = 42 (none), invalid[0] = 0.",high,missing,,,,,no
+main.dol,800fcbb0,800fccc0,dWmLib::UpdateKinopioGame,Updates the rescue game when the map loads. Returns whether a new rescue course was picked.,high,missing,,,,,no
+main.dol,800fcca0,800fcdb0,dWmLib::SelectKinopioGameCourse,"Does nothing unless this world's rescue course is 42 (none). Draws random allowed courses, again while the result is the previous rescue course (+0x39F) or the course just played (+0x54) and there is more than one. If it is still the course just played, course and previous become 42; else previous = old one, course = new. Invalid flag (+0x3A9) = 0, ClearKinopioChukan. Returns 1 if picked.",high,no name yet,fn_800fcca0,src/engine/dsys.rs,27303,"Described as re-rolling the ""style byte"" of a slot marked '*'. That '*' is the number 42 = ""no course"".",no
+main.dol,800fcdb0,800fcec0,dWmLib::ClearKinopioChukan,Clears the checkpoint of the rescue course.,medium,no name yet,fn_800fcdb0,src/engine/dsys.rs,27401,,no
+main.dol,800fce60,800fcf70,dWmLib::GetKinopioGameAllowedNum,Number of courses a rescue can be in now.,high,no name yet,fn_800fce60,src/engine/dsys.rs,27577,,no
+main.dol,800fcf30,800fd040,dWmLib::GetKinopioGameAllowedCourse,The n-th of those courses.,high,no name yet,fn_800fcf30,src/engine/dsys.rs,27640,,no
+main.dol,800fd7e0,800fd8f0,dWmLib::GetNodeOpenStatus,Open state of a map node.,high,missing,,,,,no
+main.dol,800f9db0,800f9ec0,dWmLib::GetNormalizedScreenPos,World position to normalized screen position (2D vector).,medium,no name yet,fn_800f9db0,src/engine/dsys.rs,23380,,no
+main.dol,800f9ea0,800f9fb0,dWmLib::GetNormalizedProjectScreenPos,Projected world position to a normalized 2D vector.,medium,no name yet,fn_800f9ea0,src/engine/dsys.rs,23441,,no
+main.dol,800f6390,800f64a0,dWmDemoActor_c::procJumpBase,One frame of a world map jump.,high,no name yet,fn_800f6390,src/engine/dsys.rs,18213,,no
+main.dol,80100b40,80100c50,daWmPlayer_c::getCourseInVoiceId,"COURSE_IN, COURSE_IN_HARD (ghost house, tower, castle, airship) or COURSE_IN_MULTI.",high,missing,,,,,no
+main.dol,80117c50,80117d90,course background: collect Scroll groups,"Scans MDL0 node names that start with ""Scroll"" (string US 0x80429314) and sets one bit per letter A..F (+0x5E8 / +0x5EB).",medium,no name yet,fn_80117c50,src/game/worldmap.rs,36231,"Probably the in-level course background model (Object/bgA_*.arc and bgB_*.arc have ScrollA..F and Rotate* bones), not a world map object.",no
+main.dol,801189e0,80118b20,course background: scroll group offset,"Offset of scroll group N from group A (vec3 array at +0x498, 0xC bytes each).",medium,no name yet,fn_801189e0,src/game/worldmap.rs,36413,"Same: probably the course background, not the world map.",no
+main.dol,80118a20,80118b60,course background: move Scroll / Rotate nodes,"Per-frame work on the ""Rotate"" (US 0x8042931C) and ""Scroll"" nodes.",medium,missing,,,,,no
+main.dol,800bb780,800bb7d0,dInfo_c::startGame,Maps course 38 to 27 / 26 / 25 through the table at US 0x802F0D28 and starts the course.,high,other name,course_manager_set_course,src/game/stage.rs,,,yes
+main.dol,8006a3f0,8006a3f0,dAudio::cvtSndObjctPos (level),World position to normalized screen position: 2 * (x - camera centre) / width.,high,no name yet,fn_8006a3f0,src/game/player.rs,44967,Filed under game::player; it is the sound position helper.,yes
+main.dol,8006a5e0,8006a5e0,dAudio::cvtSndObjctPos (world map),"The same for the world map, through GetNormalizedProjectScreenPos.",high,no name yet,fn_8006a5e0,src/game/player.rs,45282,Filed under game::player; it is the sound position helper.,no
+main.dol,801045a0,801046b0,dWmSeManager_c::execute,"Every frame: the pan of the world map player sound objects, from each walking player's projected position.",high,missing,,,,,no
+main.dol,80104fd0,801050e0,dWmSeManager_c::playPlyVoice,"(WmPlyVoice_e, ModelType_e, PLAYER_MODE_e): sets the play mode and starts the voice.",high,other name,wm_effect_record_play,src/game/worldmap.rs,,Called wm_effect_record_play; it plays a player voice.,no
+main.dol,80105060,80105170,dWmSeManager_c::playPlySound,"(WmSound_e, ModelType_e, PLAYER_MODE_e, f32).",high,other name,wm_effect_record_play_position,src/game/worldmap.rs,,Called wm_effect_record_play_position; it plays a player sound.,no
+main.dol,80105240,80105350,dWmSeManager_c::playSound,"(WmSound_e, const mVec3_c*, int); chooses how to play it by getSoundType (P1 0x80105B30).",high,other name,wm_effect_record_submit,src/game/worldmap.rs,,,yes
+main.dol,80105a20,80105b30,dWmSeManager_c::getSoundType,Kind of a world map sound ID.,high,other name,wm_effect_kind,src/game/worldmap.rs,,,no
+main.dol,80196f40,80197080,SoundHeap::SaveState thunk,Reached only through a vtable slot that nothing calls.,medium,no name yet,fn_80196f40,src/resource/archive.rs,53678,,no
+main.dol,80196fd0,80197110,SoundHeap::LoadState thunk,Reached only through a vtable slot that nothing calls.,medium,no name yet,fn_80196fd0,src/resource/archive.rs,54597,,no
+main.dol,80197400,80197540,NMSndObjectBase: Wii Remote routing,"GetSoundUserParam, then US 0x8019B220 with the given mask or mRemotePlayer (+0x58).",high,no name yet,fn_80197400,src/audio/ax.rs,17214,,yes
+main.dol,80197570,801976b0,NMSndObjectBase: count sounds in the way,Virtual +0x1C. Counts the sounds on one actor player whose playerPriority equals the new sound's (functor US 0x801974A0).,high,no name yet,fn_80197570,src/audio/ax.rs,26209,Described as counting cues by their +0x9C identity. +0x9C is the sound ID; the test (US 0x801974A0) reads the SoundInfo of both sounds and compares their player priority.,yes
+main.dol,801995a0,801996e0,SndObjctCmnMap::holdSound,"Virtual +0x30. (id, unique ID, position, parameter, remote mask).",high,missing,,,,,no
+main.dol,80199fb0,8019a0f0,SndObjctPly::startSound,Virtual +0x24.,high,no name yet,fn_80199fb0,src/audio/ax.rs,26612,,yes
+main.dol,8019a970,8019aab0,SndObjctPly::startVoiceSound,Starts a player voice and sets its pitch.,high,no name yet,fn_8019a970,src/audio/ax.rs,20107,"The handle is not passed to 0x802674B0: US 0x8019AA40 loads handle->mpSound first, and 0x802674B0 is BasicSound::SetPitch.",yes
+main.dol,8019b220,8019b360,Wii Remote speaker setup,"Not pan. userParam >> 24 & 0x7F = remote volume, >> 16 = TV volume with a remote, >> 8 = TV volume without; mask 1 = TV only.",high,no name yet,fn_8019b220,src/audio/ax.rs,23358,,no
+main.dol,8019bba0,8019bce0,SndAudioMgr: load GROUP_BOOT,"Virtual +0x94 (0, 0, 0), then SoundHeap::SaveState; the level goes to r13-0x61E8, which nothing reads.",high,no name yet,fn_8019bba0,src/audio/ax.rs,8179,,no
+main.dol,80195380,801954c0,SndAudioMgr::startSystemSe,"Plays a system sound (2D, no position).",high,no name yet,fn_80195380,src/audio/ax.rs,12261,,yes
+main.dol,8019ece0,8019ee20,Snd2DCalc::calc,"(f32* params, VEC2* position, u32 flags): volume, priority and pan of a 2D sound.",high,no name yet,fn_8019ece0,src/audio/ax.rs,20960,,yes
+main.dol,8019ef90,8019f0d0,Snd2DCalc: pan,"pan = clamp(x, -1, 1), or 0 when the console is set to mono.",high,no name yet,fn_8019ef90,src/audio/ax.rs,17521,"Described as the level of ""the two BGM stream slots"". It is the left / right pan.",no
+main.dol,80266250,80266390,nw4r::snd::detail::BasicSound::Stop,(fade frames).,high,no name yet,fn_80266250,src/resource/archive.rs,22011,,no
+main.dol,802674b0,802675f0,nw4r::snd::detail::BasicSound::SetPitch,Sets the pitch.,high,no name yet,fn_802674b0,src/resource/archive.rs,9832,,no
+main.dol,802674c0,80267600,nw4r::snd::detail::BasicSound::SetPan,Sets the pan.,high,no name yet,fn_802674c0,src/resource/archive.rs,9855,,yes
+main.dol,80275760,802758a0,nw4r::snd::SoundArchive::GetSoundUserParam,Wrapper around US 0x80276AE0.,high,no name yet,fn_80275760,src/audio/seq.rs,6015,,no
+main.dol,802757c0,80275900,nw4r::snd::SoundArchive::ReadPlayerInfo,Wrapper around US 0x802765A0.,high,no name yet,fn_802757c0,src/audio/seq.rs,6211,,no
+main.dol,80275850,80275990,nw4r::snd::SoundArchive::OpenFileStream,Opens a file of the archive as a DVD stream.,high,no name yet,fn_80275850,src/audio/seq.rs,7571,,no
+main.dol,80275fd0,80276110,nw4r::snd::SoundArchiveFileReader::ReadSoundInfo,"SoundInfo is 0x20 bytes: file ID, player ID, actor player ID (+8), player priority (+0xC), volume (+0x10), remote filter, pan mode, pan curve.",high,no name yet,fn_80275fd0,src/audio/seq.rs,5889,,no
+main.dol,80276210,80276350,nw4r::snd::SoundArchiveFileReader::ReadSeqSoundInfo,"Data offset, bank ID and so on of a sequence sound.",high,no name yet,fn_80276210,src/audio/seq.rs,6592,,no
+main.dol,802764f0,80276630,nw4r::snd::SoundArchiveFileReader::ReadBankInfo,File ID of a bank.,high,no name yet,fn_802764f0,src/audio/seq.rs,6811,,no
+main.dol,802765a0,802766e0,nw4r::snd::SoundArchiveFileReader::ReadPlayerInfo,Playable sound count and heap size of a sound player.,high,no name yet,fn_802765a0,src/audio/seq.rs,6875,,no
+main.dol,80276ae0,80276c20,nw4r::snd::SoundArchiveFileReader::GetSoundUserParam,User parameter of a sound.,high,no name yet,fn_80276ae0,src/audio/seq.rs,7346,,no
+main.dol,80278290,802783d0,nw4r::snd::SoundArchivePlayer::SetupSoundPlayer,Sets up the sound players from the archive.,high,no name yet,fn_80278290,src/audio/seq.rs,9083,,no
+main.dol,80278790,802788d0,nw4r::snd::SoundArchivePlayer::detail_GetFileAddress,"Asks the file manager, then the archive (vtable +0xC), then the table of loaded groups.",high,no name yet,fn_80278790,src/audio/seq.rs,9194,,no
+main.dol,80279510,80279650,nw4r::snd::SoundArchivePlayer::PrepareSeqImpl,"Plays the sequence from memory if detail_GetFileAddress is not null, otherwise streams it from the disc.",high,no name yet,fn_80279510,src/audio/seq.rs,14701,,no
+main.dol,80279b70,80279cb0,nw4r::snd::SoundArchivePlayer::LoadGroup,"(id, allocatable, block size). Address and wave data address go to mGroupTable (+0x14), at +4 / +8 + 8 * id.",high,no name yet,fn_80279b70,src/audio/seq.rs,15106,,no
+main.dol,80279f00,8027a040,nw4r::snd sequence note-on callback,"ReadSeqSoundInfo, ReadBankInfo, then the file and wave data address.",high,missing,,,,,no
+main.dol,8027a330,8027a470,nw4r::snd::SoundHeap::Alloc(size),"Mutex at +4, frame heap at +0x1C; block = size rounded up to 32, plus 0x20.",high,no name yet,fn_8027a330,src/audio/seq.rs,9851,,no
+main.dol,8027a3a0,8027a4e0,"nw4r::snd::SoundHeap::Alloc(size, callback, arg)",The same with a dispose callback.,high,no name yet,fn_8027a3a0,src/audio/seq.rs,9905,,no
+main.dol,8027a410,8027a550,nw4r::snd::SoundHeap::SaveState,Returns the level.,high,no name yet,fn_8027a410,src/audio/seq.rs,9943,,no
+main.dol,8027a470,8027a5b0,nw4r::snd::SoundHeap::LoadState,(level). Never called in the game.,high,no name yet,fn_8027a470,src/audio/seq.rs,9982,,no
+main.dol,8027a560,8027a6a0,nw4r::snd::SoundPlayer constructor,"Playable count 1, limit INT_MAX.",high,no name yet,fn_8027a560,src/audio/seq.rs,9424,,no
+main.dol,8027ae20,8027af60,nw4r::snd::SoundPlayer::SetPlayableSoundCount,Clamped to mPlayableLimit (+0x28).,high,no name yet,fn_8027ae20,src/audio/seq.rs,10442,,no
+main.dol,8027aeb0,8027aff0,nw4r::snd::SoundPlayer::detail_SetPlayableSoundLimit,Sets mPlayableLimit.,high,no name yet,fn_8027aeb0,src/audio/seq.rs,10485,,no
+main.dol,802695e0,80269720,DvdSoundArchive::detail_GetWaveDataFileAddress,Returns null: a disc archive has no files in memory. Vtable +0x10.,high,no name yet,fn_802695e0,src/resource/archive.rs,64167,,no
+main.dol,802695f0,80269730,DvdSoundArchive::detail_GetFileAddress,Returns null. Vtable +0xC.,high,no name yet,fn_802695f0,src/resource/archive.rs,64135,,no
+main.dol,800d8a80,800d8b70,dQuake_c: stop all rumble,"Stores a float constant at +0x14, then stopRumbleMgr for the pads of all four players.",high,no name yet,fn_800d8a80,src/engine/display.rs,26870,,no
+main.dol,800dc990,800dca80,dRemoconMng_c::dConnect_c::onRumbleEnable,mEnableMotor (+0x55) = 1; blr.,high,no name yet,fn_800dc990,src/engine/display.rs,10515,,no
+main.dol,800dc9a0,800dca90,dRemoconMng_c::dConnect_c::offRumbleEnable,If the motor was enabled: stopRumbleMgr on pad[mPlayerNo (+4)] (pad table US 0x80377F88). Then mEnableMotor = 0. Retail name unknown.,high,no name yet,fn_800dc9a0,src/engine/display.rs,7502,,no
+main.dol,8010d8c0,8010d9d0,dWarningManager_c: stop rumble and show (1),"Stops all rumble, calls the sub-object at +0x260 with the index, then a virtual call on +0xB0C.",medium,no name yet,fn_8010d8c0,src/game/worldmap.rs,33513,Labelled a world map controller; d_WarningManager.cpp covers P1 0x8010D270..0x8010F080.,no
+main.dol,8010d970,8010da80,dWarningManager_c: stop rumble and show (2),As above with the sub-object at +0x44C.,medium,no name yet,fn_8010d970,src/game/worldmap.rs,33558,,no
+main.dol,8010da20,8010db30,dWarningManager_c: stop rumble and show (3),As above with the sub-object at +0x74.,medium,no name yet,fn_8010da20,src/game/worldmap.rs,33602,,no
+main.dol,802bc800,802bcaf0,EGG::CoreController::sceneReset,Ends with stopRumbleMgr.,high,no name yet,fn_802bc800,src/resource/archive.rs,20379,,no
+main.dol,802bc9c0,802bccb0,EGG::Controller::stopRumbleMgr,"Stops the rumble manager of the classic, core or GC controller.",high,no name yet,fn_802bc9c0,src/resource/archive.rs,24168,,no
+main.dol,800ce940,800cea30,dMultiMng_c::setRest,Lives of a player in the multiplayer record.,medium,no name yet,fn_800ce940,src/game/stage.rs,25125,,no
+main.dol,800ce950,800cea40,dMultiMng_c::addScore,Adds score for a player; a rescue Toad's number is converted first (changeItemKinopioPlrNo).,high,no name yet,fn_800ce950,src/game/stage.rs,25157,,no
+main.dol,800cea20,800ceb10,dMultiMng_c::incEnemyDown,Counts a beaten enemy for a player.,high,no name yet,fn_800cea20,src/game/stage.rs,25215,,no
+main.dol,800cea70,800ceb60,dMultiMng_c::setBattleCoin,Coin Battle coins of a player.,high,no name yet,fn_800cea70,src/game/stage.rs,25255,,no
+main.dol,800ceb80,800cec70,dMultiMng_c::setCollectionCoin,Sets the Star Coin record.,medium,no name yet,fn_800ceb80,src/game/stage.rs,25322,,no
+main.dol,800e4730,800e4820,EGG::ConfigurationData::onBeginFrame,One blr. Only referenced by the vtable slots P1 0x8031B408 and 0x803501E4.,high,missing,,,,,no
+main.dol,800e4790,800e4880,EGG::ConfigurationData::onEndFrame,One blr. Vtable slots P1 0x8031B40C and 0x803501E8.,high,missing,,,,,no
+main.dol,80006c50,80006c50,d2d::ResAccMultLoader_c::create,Layout archive heap (allocator pointer P1 0x80429EA0).,medium,no name yet,fn_80006c50,src/render/geometry.rs,1544,,no
+main.dol,8008f1b0,8008f1b0,dDvd::loader_c::request,"If the finished command has no data, or could not be created, it deletes it and returns null; the next call starts again, so a failing load is retried for ever.",high,other name,ddyl_slot_acquire,src/game/stage.rs,,,yes
+main.dol,8008f3f0,8008f3f0,dDvd::loader_c: cancel,Cancels a request.,medium,other name,ddyl_slot_release_if_loaded,src/game/stage.rs,,,no
+main.dol,80163180,801632c0,m2d::create,Creates the 2D layout heap (allocator pointer P1 0x8042A6A0).,medium,no name yet,fn_80163180,src/resource/registry.rs,6615,,no
+main.dol,8016b4d0,8016b610,mDvd_command_c::done,mDone = 1; OSWakeupThread(&queue).,high,other name,mount_cmd_mark_done,src/resource/registry.rs,,,no
+main.dol,8016b4f0,8016b630,mDvd_command_c::waitDone,while (!mDone) OSSleepThread(&queue); with interrupts on.,high,other name,mount_cmd_wait_done,src/resource/registry.rs,,,yes
+main.dol,8016b5c0,8016b700,mDvd: add a command,Puts a command in the DVD thread's queue.,high,other name,mount_queue_submit,src/resource/registry.rs,,,no
+main.dol,8016b670,8016b7b0,mDvd: remove a command,Takes it out.,high,other name,mount_queue_remove,src/resource/registry.rs,,,no
+main.dol,8016b770,8016b8b0,mDvd: thread main,Loop of the DVD thread (main priority - 1).,high,other name,mount_queue_drain,src/resource/registry.rs,,,no
+main.dol,8016bef0,8016c030,mDvd_toMainRam_c constructor,"Direction 0 becomes the default byte P1 0x80429760 (= 1, start of the heap).",high,other name,mount_arc_cmd_construct,src/resource/registry.rs,,,no
+main.dol,8016bf70,8016c0b0,mDvd_toMainRam_c::create,"Creates and queues a ""load to main RAM"" command.",high,other name,mount_arc_cmd_create,src/resource/registry.rs,,,yes
+main.dol,8016c070,8016c1b0,mDvd_toMainRam_c::execute,"Loads the file. Direction 1 allocates from the start of the heap, anything else from the end. The mount command at P1 0x8016BF08 does the same.",high,missing,,,,,no
+main.dol,801ab280,801ab3c0,__OSInitAlarm,Sets up the alarm queue.,high,no name yet,fn_801ab280,src/audio/ax.rs,12888,"Described as a ""JAI timer"" queue under audio::ax. This is OSAlarm.c of the Revolution OS; ""slot 8"" is the decrementer exception and 0x801AB990 its handler.",no
+main.dol,801ab2e0,801ab420,OSCreateAlarm,"handler = 0, tag = 0.",high,no name yet,fn_801ab2e0,src/audio/ax.rs,12922,"Described as a ""JAI timer record"" under audio::ax. This is OSAlarm.c of the Revolution OS.",no
+main.dol,801ab5b0,801ab6f0,OSSetPeriodicAlarm,"(alarm r3, s64 start r5:r6, s64 period r7:r8, handler r9): period to +0x18, __OSTimeToSystemTime(start) to +0x20, InsertAlarm(alarm, 0, handler).",high,no name yet,fn_801ab5b0,src/audio/ax.rs,11005,"Described as a ""periodic JAI timer"" under audio::ax. This is OSAlarm.c of the Revolution OS.",no
+main.dol,801ab760,801ab8a0,DecrementerExceptionCallback,"Takes the due alarm off the queue, puts a periodic one back BEFORE calling its handler; OSDisableScheduler, cleared temporary context, handler(alarm, interrupted context), OSEnableScheduler, __OSReschedule, OSLoadContext.",high,missing,,,,,no
+main.dol,801ab990,801abad0,DecrementerExceptionHandler,"Saves r0-r2, r6-r31 and GQR1-7, then stwu r1,-8(r1) and branches to the callback US 0x801AB760.",high,missing,,,,,no
+main.dol,801ac440,801ac580,DCInvalidateRange,"dcbi on every 32-byte line the range touches, the last partial line included.",high,other name,dc_invalidate_range,src/runtime/os.rs,,,no
+main.dol,801caa30,801cab70,DVDReadAsyncPrio,Reads part of an open file; ends in DVDReadAbsAsyncPrio.,high,other name,dvd_read_async_prio_801caa30,src/runtime/dvd.rs,1052,,no
+main.dol,801cecc0,801cee00,DVDReadAbsAsyncPrio,"Calls DCInvalidateRange(address, length) before every read (automatic invalidation is 1).",high,other name,dvd_queue_transfer_801cecc0,src/runtime/dvd.rs,2236,,no
+main.dol,801cee90,801cefd0,DVDGetCommandBlockStatus,State of one command block.,high,other name,dvd_descriptor_state_801cee90,src/runtime/dvd.rs,8000,Called dvd_descriptor_state; this is the SDK's DVDGetCommandBlockStatus.,no
+main.dol,801cef60,801cf0a0,DVDGetDriveStatus,"-1 = fatal error, 0 = idle, 1 = busy, and so on.",high,other name,dvd_current_state_801cef60,src/runtime/dvd.rs,8042,Called dvd_current_state; this is the SDK's DVDGetDriveStatus.,no
+main.dol,801cf000,801cf140,DVDSetAutoInvalidation,Sets the flag at P1 0x80429914; returns the old one.,high,no name yet,fn_801cf000,src/runtime/dvd.rs,2292,,no
+main.dol,801d3e30,801d3f70,MEM expanded heap: AllocUsedBlockFromFreeBlock,Cuts a block out of a free block and writes the header of what is left right behind it.,high,no name yet,fn_801d3e30,src/runtime/dvd.rs,9032,,no
+main.dol,801d4060,801d41a0,MEM expanded heap: AllocFromHead,Allocates from the start of the heap.,high,no name yet,fn_801d4060,src/runtime/dvd.rs,9159,,no
+main.dol,801d4140,801d4280,MEM expanded heap: AllocFromTail,Allocates from the end of the heap.,high,no name yet,fn_801d4140,src/runtime/dvd.rs,9218,,no
+main.dol,801d4460,801d45a0,MEMAllocFromExpHeapEx,Positive alignment: AllocFromHead. Negative alignment: AllocFromTail.,high,no name yet,fn_801d4460,src/runtime/dvd.rs,9447,,no
+main.dol,801e1630,801e1770,WPADControlLed,"(channel, LED bits, callback).",high,no name yet,fn_801e1630,src/runtime/input.rs,1903,,no
+main.dol,802b9170,802b92b0,EGG::Heap::becomeCurrentHeap,Makes this heap the current one; returns the old one.,high,other name,arc_heap_exchange_current,src/resource/archive.rs,,,yes
+main.dol,802b91d0,802b9310,EGG::Heap::_becomeCurrentHeapWithoutLock,The same without the lock.,high,other name,arc_heap_store_current,src/resource/archive.rs,,,no
+d_basesNP.rel,80602d80,80770400,dCharacterChangeSelectBase_c::initializeState_ConnectWait,"On the world map mPlayerNo = mCcIndex, else -1; then resetIndicator.",high,missing,,,,,no
+d_basesNP.rel,80602db0,80770430,dCharacterChangeSelectBase_c::executeState_ConnectWait,"World map: button check on that player's key core, sound 0x79. Other scenes: updateRemocon, sound 0x7F; on success mpNumPyConnectStage[mPlayerNo] = SETUP and a state change.",high,no name yet,fn_80602db0,src/game/bases.rs,3670,,no
+d_basesNP.rel,8060fce0,8077d360,dDateFile_c::initializeState_InitialSetup,Fills a save file card.,high,no name yet,fn_8060fce0,src/game/bases.rs,72628,,no
+d_basesNP.rel,806131d0,80780850,dEasyPairing_c: update remote icons,"Icon state per remote at +0x27C + 4 * i: 0 = grey, 1 = just connected, 2 = white, 3 = just disconnected. Reads dRemoconMng_c::mpConnect[i] (by player slot).",high,no name yet,fn_806131d0,src/game/bases.rs,204079,,no
+d_basesNP.rel,806148f0,80781f70,dEventOpeningTitle_c: demo timeout,Starts the title screen demo when nobody presses a button.,medium,no name yet,fn_806148f0,src/game/bases.rs,243631,,no
+d_basesNP.rel,806159a0,80783020,dFileSelect_c::execute,File select screen.,high,missing,,,,,no
+d_basesNP.rel,80615a30,807830b0,dFileSelect_c::draw,File select screen.,high,missing,,,,,no
+d_basesNP.rel,80615a70,807830f0,dFileSelect_c::doDelete,File select screen.,high,missing,,,,,no
+d_basesNP.rel,806164b0,80783b30,dFileSelect_c::executeState_ButtonSelectAnimeEndWait,State function.,high,no name yet,fn_806164b0,src/game/bases.rs,51887,,no
+d_basesNP.rel,80616570,80783bf0,dFileSelect_c::initializeState_SelectWait,State function.,high,missing,,,,,no
+d_basesNP.rel,80616590,80783c10,dFileSelect_c::executeState_SelectWait,State function.,high,no name yet,fn_80616590,src/game/bases.rs,51931,,no
+d_basesNP.rel,80620c30,8078e2b0,dMiniGameWire_c: setTurnFaceIcon,Shows one of four faces (+0x32C..+0x338); only for characters 0..3.,high,no name yet,fn_80620c30,src/game/bases.rs,63077,,no
+d_basesNP.rel,8062bbe0,80799260,dMultiCourseSelect_c::execute,Coin Battle / Free Mode course select.,high,missing,,,,,no
+d_basesNP.rel,80632910,8079ff90,dNumberOfPeopleChange_c::draw,Add / Drop screen.,high,missing,,,,,no
+d_basesNP.rel,80632950,8079ffd0,dNumberOfPeopleChange_c::doDelete,Add / Drop screen.,high,no name yet,fn_80632950,src/game/bases.rs,134795,,no
+d_basesNP.rel,80636ee0,807a4560,dPointResultDateFile_c::draw,Free Mode / Coin Battle results.,high,missing,,,,,no
+d_basesNP.rel,80636f20,807a45a0,dPointResultDateFile_c::doDelete,Free Mode / Coin Battle results.,high,missing,,,,,no
+d_basesNP.rel,806376e0,807a4d60,dPointResultDateFile_c: rank sound,Sound when the ranks appear.,medium,no name yet,fn_806376e0,src/game/bases.rs,243022,,no
+d_basesNP.rel,806377a0,807a4e20,dPointResultDateFile_c: winner sparkle,Effect on the first place.,medium,no name yet,fn_806377a0,src/game/bases.rs,217699,,no
+d_basesNP.rel,80637910,807a4f90,dPointResultDateFile_c: winner poof,Effect when the first place appears.,medium,no name yet,fn_80637910,src/game/bases.rs,212457,,no
+d_basesNP.rel,80638120,807a57a0,dPointResultDateFile_c::executeState_CoinAdd,State function.,high,no name yet,fn_80638120,src/game/bases.rs,196451,,no
+d_basesNP.rel,80638440,807a5ac0,dPointResultDateFile_c::executeState_StarCoinAdd,State function.,high,no name yet,fn_80638440,src/game/bases.rs,263133,,no
+d_basesNP.rel,806385a0,807a5c20,dPointResultDateFile_c::executeState_StarCoinAnimeEndWait,State function.,high,no name yet,fn_806385a0,src/game/bases.rs,243069,,no
+d_basesNP.rel,80638680,807a5d00,dPointResultDateFile_c::executeState_RankChangeStartWait,State function.,high,no name yet,fn_80638680,src/game/bases.rs,243118,,no
+d_basesNP.rel,80638960,807a5fe0,dPointResultDateFile_c::executeState_RankChange,State function.,high,no name yet,fn_80638960,src/game/bases.rs,216659,,no
+d_basesNP.rel,80638b70,807a61f0,dPointResultDateFile_c::executeState_BigSmallAnimeEndWait,State function.,high,no name yet,fn_80638b70,src/game/bases.rs,254126,,no
+d_basesNP.rel,80638d90,807a6410,dPointResultDateFile_c::executeState_RankOnStageAnimeEndWait,State function.,high,no name yet,fn_80638d90,src/game/bases.rs,254184,,no
+d_basesNP.rel,80642540,807afbc0,dStockItem_c::calcPosScale,Item menu: positions and scales from the layout panes.,high,no name yet,fn_80642540,src/game/bases.rs,159819,,no
+d_basesNP.rel,80643300,807b0980,dStockItem_c::initializeState_WindowOpenInit,Item menu state.,high,no name yet,fn_80643300,src/game/bases.rs,97458,,no
+d_basesNP.rel,80643710,807b0d90,dStockItem_c::initializeState_ButtonChangeAnimeEndWait,"With a previous cursor: Off animation on it, sound, cursor Cancel. Then ends Off and starts On for the new button.",high,no name yet,fn_80643710,src/game/bases.rs,97621,"Group +1 is not the ""idle animation"", it is itemOnButton. Idle is +8 and is never started.",no
+d_basesNP.rel,80643840,807b0ec0,dStockItem_c::finalizeState_ButtonChangeAnimeEndWait,"SelectCursorSetup(P_buttonBase[cursor], 0, false).",high,missing,,,,,no
+d_basesNP.rel,80643f20,807b15a0,dStockItem_c::initializeState_WindowCloseWait,Wait timer (+0x8A8) = 0x78.,high,missing,,,,,no
+d_basesNP.rel,80643f30,807b15b0,dStockItem_c::executeState_WindowCloseWait,"Countdown that a button press skips, then WindowCloseAnimeEndWait.",high,no name yet,fn_80643f30,src/game/bases.rs,136632,"Documented as a ""score screen"" cooldown. +0x8A8 is the close-wait timer.",no
+d_basesNP.rel,807ab450,80918ad0,dScGameSetup_c::initializeState_StartMember,"mpSelectPlayer +0x269 / +0x26A = 1, then SndSceneMgr::setGameSetupTrack(1).",high,missing,,,,,no
+d_basesNP.rel,807b2050,8091f6d0,title replay: wait for the replay resources,Four tracks only.,medium,no name yet,fn_807b2050,src/game/bases.rs,198385,,no
+d_basesNP.rel,807b29a0,80920020,title replay: create the replay heap,Four tracks only.,medium,no name yet,fn_807b29a0,src/game/bases.rs,88612,,no
+d_basesNP.rel,8066bea0,807d9520,daCastleBossKey_c: touch callback,"Only while falling or floating: tells the boss demo who touched it (+0x454 = 1, +0x458 = player), state DemoCatch.",high,no name yet,fn_8066bea0,src/game/bases.rs,155878,,no
+d_basesNP.rel,8066c130,807d97b0,daCastleBossKey_c::createModel,Model key_boss_castle.,high,no name yet,fn_8066c130,src/game/bases.rs,25828,,no
+d_basesNP.rel,8066c1e0,807d9860,daCastleBossKey_c::create,Scale 1.0; saves the start position at +0x584.,high,missing,,,,,no
+d_basesNP.rel,8066c320,807d99a0,daCastleBossKey_c::draw,"In the hand: joint 11 (normalized) * T(27 or 25, 0.1, 0.3) * ZYXrot(0, 24, 90 degrees).",high,missing,,,,,no
+d_basesNP.rel,8066c6a0,807d9d20,daCastleBossKey_c: hand position,World position of the player's joint 11.,high,no name yet,fn_8066c6a0,src/game/bases.rs,156027,,no
+d_basesNP.rel,8066c720,807d9da0,daCastleBossKey_c::getCenter,"Position + (0, 14, 0).",high,no name yet,fn_8066c720,src/game/bases.rs,156063,,no
+d_basesNP.rel,8066c750,807d9dd0,daCastleBossKey_c: start the sparkle,"Flag +0x5F2, sound 0x300; then Wm_ob_keyget02 follows the key.",high,no name yet,fn_8066c750,src/game/bases.rs,156094,,no
+d_basesNP.rel,8066c7f0,807d9e70,daCastleBossKey_c::initializeState_DemoFall,State function; values in notes/boss-key.md.,high,no name yet,fn_8066c7f0,src/game/bases.rs,156132,,no
+d_basesNP.rel,8066c870,807d9ef0,daCastleBossKey_c::executeState_DemoFall,State function; values in notes/boss-key.md.,high,no name yet,fn_8066c870,src/game/bases.rs,156168,,no
+d_basesNP.rel,8066c950,807d9fd0,daCastleBossKey_c::initializeState_DemoWaft,State function; values in notes/boss-key.md.,high,missing,,,,,no
+d_basesNP.rel,8066c9a0,807da020,daCastleBossKey_c::executeState_DemoWaft,State function; values in notes/boss-key.md.,high,no name yet,fn_8066c9a0,src/game/bases.rs,177970,,no
+d_basesNP.rel,8066ca90,807da110,daCastleBossKey_c::initializeState_DemoRise,State function; values in notes/boss-key.md.,high,missing,,,,,no
+d_basesNP.rel,8066cae0,807da160,daCastleBossKey_c::executeState_DemoRise,State function; values in notes/boss-key.md.,high,no name yet,fn_8066cae0,src/game/bases.rs,156221,,no
+d_basesNP.rel,8066cb40,807da1c0,daCastleBossKey_c::initializeState_DemoCatch,State function; values in notes/boss-key.md.,high,no name yet,fn_8066cb40,src/game/bases.rs,156257,,no
+d_basesNP.rel,8066cc90,807da310,daCastleBossKey_c::executeState_DemoCatch,State function; values in notes/boss-key.md.,high,no name yet,fn_8066cc90,src/game/bases.rs,156337,,no
+d_basesNP.rel,8066cd20,807da3a0,daCastleBossKey_c::initializeState_DemoFlaunt,State function; values in notes/boss-key.md.,high,missing,,,,,no
+d_basesNP.rel,8066cd70,807da3f0,daCastleBossKey_c::executeState_DemoFlaunt,State function; values in notes/boss-key.md.,high,no name yet,fn_8066cd70,src/game/bases.rs,156382,,no
+d_basesNP.rel,8066ce60,807da4e0,daCastleBossKey_c::initializeState_DemoInvisible,State function; values in notes/boss-key.md.,high,missing,,,,,no
+d_basesNP.rel,8066e8f0,807dbf70,castle boss demo: step machine,"Step at +0x360, timer at +0x3D0: 20 frames wait, 260 frames demo, the key is shown during player animation 148.",high,missing,,,,,no
+d_basesNP.rel,806c12f0,8082e970,ladder-type actor: rope fall voice,Plays ROPE_FALL for every player on the object. Class not confirmed (daLadder_c range).,low,no name yet,fn_806c12f0,src/game/bases.rs,192768,,no
+d_basesNP.rel,806ddd40,8084b3c0,daLiftSlideKinoko_c: ride check,"Walks the three ride lists (+0x5CC, 0x60 apart), marks riders in a local int[4] by player number and compares with +0x6F4..0x700. Any change resets the slide timer (+0x5A8) from +0x5B6.",high,no name yet,fn_806ddd40,src/game/bases.rs,150567,,no
+d_basesNP.rel,806f8eb0,80866530,green Toad House: hitBalloon,A shot hit a balloon: value = ((param >> 12) & 3) + 1 lives.,high,no name yet,fn_806f8eb0,src/game/bases.rs,73881,,no
+d_basesNP.rel,806f8ee0,80866560,green Toad House: addResultRest,Adds the lives to the result.,high,no name yet,fn_806f8ee0,src/game/bases.rs,98865,,no
+d_basesNP.rel,806fa3d0,80867a50,daMiniGameKinopio_c (Toad in the Toad House),Code of the Toad who runs the house.,medium,no name yet,fn_806fa3d0,src/game/bases.rs,137613,,no
+d_basesNP.rel,806fc2a0,80869920,daMiniGameWireMesh_c::getPanelItem,item = (param >> (8 + 4 * layout)) & 0xF.,high,no name yet,fn_806fc2a0,src/game/bases.rs,138658,,no
+d_basesNP.rel,806fcdf0,8086a470,daMiniGameWireMeshMgrObj_c::create,Picks one of the 6 card layouts with rndInt(6).,high,no name yet,fn_806fcdf0,src/game/bases.rs,170446,,no
+d_basesNP.rel,806fcff0,8086a670,red Toad House: flip a card,Handles a hit on a card.,high,no name yet,fn_806fcff0,src/game/bases.rs,138831,,no
+d_basesNP.rel,806fd3d0,8086aa50,daMiniGameWireMeshMgrObj_c: active player voice,"MG_ACTIVE_TV (0x45), then MG_ACTIVE_RC (0x46), for one player (virtual +0x434).",high,no name yet,fn_806fd3d0,src/game/bases.rs,139006,,no
+d_basesNP.rel,806fdbb0,8086b230,daMiniGameWireMeshMgrObj_c::updateStockItem,Puts the won items in the stock.,high,no name yet,fn_806fdbb0,src/game/bases.rs,246962,,no
+d_basesNP.rel,806fe020,8086b6a0,daMiniGameWireMeshMgrObj_c: play turn,Turn of the current player.,medium,no name yet,fn_806fe020,src/game/bases.rs,212856,,no
+d_basesNP.rel,806fe170,8086b7f0,daMiniGameWireMeshMgrObj_c: next turn,Moves to the next player.,medium,no name yet,fn_806fe170,src/game/bases.rs,247058,,no
+d_basesNP.rel,8073cda0,808aa420,daStrongBox_c::create,Yellow Toad House chest. Item table US 0x8093B460[param & 0xF]; 7 = star.,high,missing,,,,,no
+d_basesNP.rel,807ba920,80927fa0,Toad block: register a rescue course (1),"Sets the flag ""this course has a Toad block"".",medium,no name yet,fn_807ba920,src/game/bases.rs,267408,,no
+d_basesNP.rel,807bab20,809281a0,Toad block: register a rescue course (2),See the entry above.,medium,no name yet,fn_807bab20,src/game/bases.rs,267475,,no
+d_basesNP.rel,807586d0,808c5d50,da2DPlayer_c::executeState_StandbyWait,2D player model on the map and in menus.,high,no name yet,fn_807586d0,src/game/bases.rs,221659,,no
+d_basesNP.rel,80758c60,808c62e0,da2DPlayer_c::initializeState_SpinJump,State function.,high,no name yet,fn_80758c60,src/game/bases.rs,167821,,no
+d_basesNP.rel,80758d80,808c6400,da2DPlayer_c::executeState_SpinJump,State function.,high,no name yet,fn_80758d80,src/game/bases.rs,167883,,no
+d_basesNP.rel,80758e70,808c64f0,da2DPlayer_c::executeState_LandingAnimeEndWait,State function.,high,no name yet,fn_80758e70,src/game/bases.rs,167960,,no
+d_basesNP.rel,80759180,808c6800,da2DPlayer_c::executeState_MuKiChangeAnime,State function.,high,no name yet,fn_80759180,src/game/bases.rs,168067,,no
+d_basesNP.rel,8076a240,808d78c0,daWmKinoBalloon_c class init,"The ""Help!"" balloon with the crying Toad over a rescue course. Profile 0x2A7, size 0x208.",high,missing,,,,,no
+d_basesNP.rel,8076a270,808d78f0,daWmKinoBalloon_c constructor,Vtable P1 0x80983920.,high,no name yet,fn_8076a270,src/game/bases.rs,70795,,no
+d_basesNP.rel,8076a2f0,808d7970,daWmKinoBalloon_c destructor,Destructor.,high,missing,,,,,no
+d_basesNP.rel,8076a3a0,808d7a20,daWmKinoBalloon_c::create,"Model, position copy at +0x128, +0x134 = 120, type setup, draw priority 0x81.",high,no name yet,fn_8076a3a0,src/game/bases.rs,70838,,no
+d_basesNP.rel,8076a430,808d7ab0,daWmKinoBalloon_c::execute,"Cutscene handler or state, then the map node's position (+0x184 = node; below 0 = hidden at y -10000), model calc.",high,missing,,,,,no
+d_basesNP.rel,8076a530,808d7bb0,daWmKinoBalloon_c::draw,Draws the model.,high,no name yet,fn_8076a530,src/game/bases.rs,70874,,no
+d_basesNP.rel,8076a560,808d7be0,daWmKinoBalloon_c::createModel,"cobKinopio, g3d/model.brres; a looping 90-frame bob.",high,no name yet,fn_8076a560,src/game/bases.rs,70907,,no
+d_basesNP.rel,8076a6a0,808d7d20,daWmKinoBalloon_c: calcMtx,"Position, angle and scale to the model matrix.",high,no name yet,fn_8076a6a0,src/game/bases.rs,70988,,no
+d_basesNP.rel,8076a750,808d7dd0,daWmKinoBalloon_c: set up by type,"Type = (param >> 16) & 0xFF: 0 = visible with sweat, 1 = hidden until appear, 2 = old one to be removed, 3 = hidden.",high,no name yet,fn_8076a750,src/game/bases.rs,71048,,no
+d_basesNP.rel,8076a890,808d7f10,"daWmKinoBalloon_c: state 0, idle",State function.,high,no name yet,fn_8076a890,src/game/bases.rs,71100,,no
+d_basesNP.rel,8076a8b0,808d7f30,daWmKinoBalloon_c: appear,Reads the world's rescue course (dInfo +0x395); 42 = none. Goes to state 1.,high,no name yet,fn_8076a8b0,src/game/bases.rs,71132,,no
+d_basesNP.rel,8076a990,808d8010,"daWmKinoBalloon_c: state 1, grow",Scale step +0x1F4 = target (+0x1F8) / 10: 10 frames.,high,missing,,,,,no
+d_basesNP.rel,8076aa40,808d80c0,daWmKinoBalloon_c: disappear,Starts state 2.,high,no name yet,fn_8076aa40,src/game/bases.rs,71191,,no
+d_basesNP.rel,8076aab0,808d8130,"daWmKinoBalloon_c: state 2, shrink",State function.,high,missing,,,,,no
+d_basesNP.rel,8076ab30,808d81b0,daWmKinoBalloon_c: cutscene handler,Virtual +0x60.,high,missing,,,,,no
+d_basesNP.rel,8076ae20,808d84a0,daWmKinoBalloon_c: remove the old balloon,Type 2: sets dInfo +0x395 / +0x39F back to 42.,high,no name yet,fn_8076ae20,src/game/bases.rs,71231,,no
+d_basesNP.rel,8076ae80,808d8500,daWmKinoBalloon_c: find by type,Static.,high,no name yet,fn_8076ae80,src/game/bases.rs,71270,,no
+d_basesNP.rel,8076aee0,808d8560,daWmKinoBalloon_c::balloonRemove,"Static; types {1, 0, 3}.",high,no name yet,fn_8076aee0,src/game/bases.rs,71306,,no
+d_basesNP.rel,8076af60,808d85e0,daWmKinoBalloon_c::balloonAppear,"Static; types {1, 0, 3}.",high,no name yet,fn_8076af60,src/game/bases.rs,71345,,no
+d_basesNP.rel,8076afe0,808d8660,daWmKinoBalloon_c: start the sweat effect,"Wm_cs_kinopiosweat on joint ""cobKinopio"", handle at +0x1FC.",high,no name yet,fn_8076afe0,src/game/bases.rs,71383,,no
+d_basesNP.rel,8076b040,808d86c0,daWmKinoBalloon_c: end the sweat effect,Ends that effect.,high,no name yet,fn_8076b040,src/game/bases.rs,71420,,no
+d_basesNP.rel,8076b0a0,808d8720,daWmKinoBalloon_c: stop the help sounds,Static.,high,no name yet,fn_8076b0a0,src/game/bases.rs,71450,,no
+d_basesNP.rel,807740d0,808e1750,daWmMap_c::createMapActors,"Creates the course nodes of a map, and the rescue balloon on the rescue course.",high,no name yet,fn_807740d0,src/game/bases.rs,276534,,no
+d_enemiesNP.rel,80a20130,809c2dd0,daEnBlockHatenaPlayer_c class init,The ? block with a Toad in it.,high,no name yet,fn_80a20130,src/game/enemies.rs,60942,,no
+d_enemiesNP.rel,80a201b0,809c2e50,daEnBlockRengaPlayer_c class init,The brick block version.,high,missing,,,,,no
+d_enemiesNP.rel,80a20900,809c35a0,daEnBlockHatenaPlayer_c: rescue Toad's cry,"While the Toad is still inside, each near player (0..3) hears SE_VOC_ITEM_KO_CRY (0x43B) through SndObjctCmnMap::holdSound, with the distance as parameter.",high,no name yet,fn_80a20900,src/game/enemies.rs,190569,"Described as a four-player proximity damage emitter, effect 0x43B. 0x43B is a sound ID, and US 0x801995A0 is SndObjctCmnMap::holdSound.",no
+d_enemiesNP.rel,80a20bd0,809c3870,daEnBlockHatenaPlayer_c: hit handler,Runs when the block is hit.,high,no name yet,fn_80a20bd0,src/game/enemies.rs,61109,"Described as a ""carrier"". The ""class X"" vtable (synthetic 0x80B39054) is daEnBlockHatenaPlayer_c.",no
+d_enemiesNP.rel,80a20e70,809c3b10,daEnBlockHatenaPlayer_c::executeState_Wait,Calls the cry while +0x6F8 is not 0 (Toad still inside).,high,no name yet,fn_80a20e70,src/game/enemies.rs,61239,,no
+d_basesNP.rel,80610320,8077d9a0,save file card: fill and set rank stars,Looks like it fills a save card's fields and sets the rank stars. Check before using.,low,no name yet,fn_80610320,src/game/bases.rs,60740,Described as drawing a pressed controller button / digit.,no
+d_basesNP.rel,806753b0,807e2a30,checkpoint (midway) flag: capture,Calls the player's setFlagGetEffect (checkpoint voice and Wm_mr_flaggetkira).,high,no name yet,fn_806753b0,src/game/bases.rs,66678,"Described as a flag pole capture; it is the checkpoint flag, not the goal pole.",no
+d_basesNP.rel,8079c150,809097d0,daWmPlayer_c: start state 0x12 (course entry),"Course entry voice and sound: getCourseInVoiceId, playPlyVoice(voice, model, mode), playPlySound(4 = SYS_COURSE_IN). +0x1D0 is the model manager's model.",high,no name yet,fn_8079c150,src/game/bases.rs,267922,"Described as a ghost-house child; US 0x80100B40 is daWmPlayer_c::getCourseInVoiceId, not an unknown handle producer.",no

@@ -23747,7 +23747,7 @@ pub unsafe fn fn_800b1f80(this: usize) {
 // 0x800B1FD0
 // ---------------------------------------------------------------------------
 
-/// Refreshes the colour panes and sends the `StartWait` state event.
+/// Executes `StartWait`, refreshes the balloon colours and requests `OnStage`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b1fd0` at `0x800B1FD0` (72 bytes)
@@ -23759,7 +23759,7 @@ pub unsafe fn fn_800b1f80(this: usize) {
 /// - `this`: fukidashi object.
 ///
 /// # Side effects
-/// Rewrites the balloon colours and queues the state event.
+/// Rewrites the balloon colours and requests a state transition.
 ///
 /// # Safety
 /// `this+0x19C` must hold a live state interface.
@@ -31173,7 +31173,7 @@ const W289_NAME_FIREBALL_B: usize = 0x8031_1AF8;
 /// `0x80311B0C` - `"Wm_mr_fireball_a"`.
 const W289_NAME_FIREBALL_A: usize = 0x8031_1B0C;
 
-/// Registers `this` under the two fireball hit effects.
+/// Registers the two fireball trail effects. The hit effect is at `0x80040EC0`.
 ///
 /// Two registrar calls with the same owner: the first names the descriptor at
 /// `0x80356E58` `"Wm_mr_fireball_b"`, the second names `0x80356FA0`
@@ -89062,7 +89062,7 @@ pub unsafe fn fn_800bcc40(this: usize, delete_flag: i32) -> usize {
     this
 }
 
-/// Starts the two head/body animation pairs of the current variant (slot 11).
+/// Selects the Toad model’s head and body colour animations (slot 11).
 ///
 /// In plain English: record `variant` at `+0x153`, pick a pitch from the
 /// object's mode (`+0x770`) and state byte (`+0x151`), resolve the variant's
@@ -89083,7 +89083,7 @@ pub unsafe fn fn_800bcc40(this: usize, delete_flag: i32) -> usize {
 ///   pairs.
 ///
 /// # Arguments
-/// - `this`: the panel object; `+0x151` state byte, `+0x153` variant byte,
+/// - `this`: Toad model with `+0x151` state byte, `+0x153` variant byte,
 ///   `+0x770` mode word.
 /// - `variant`: `0..3`, also the name-table index.
 ///

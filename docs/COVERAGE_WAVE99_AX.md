@@ -88,8 +88,9 @@ Address range: `0x801955F0..0x8019ECE0`.
   `r2 - 0x52B8` (resp. `-0x52B0`) default in a new row.
 - **Cue lookup/start wrappers, `0x8019A970`/`0x8019AA70`.** Both index the
   `0x802F5FA0` table with `row * 4 + bank * 0x11C`, then use cue-table vtable
-  slots `+0x1C`/`+0x24` or `+0x28`. The started stream gets `r2 - 0x529C` in
-  mode `3`, otherwise `r2 - 0x52A8`.
+  slots `+0x1C`/`+0x24` or `+0x28`. Both return the handle and pass its
+  first word to `BasicSound::SetPitch` if both pointers are nonzero.
+  Mode `3` uses `r2 - 0x529C`, other modes use `r2 - 0x52A8`.
 - **Group-volume switch, `0x8019CA00`.** Stores the active id at `+0x34`, sets
   bit 0 of `+0x30`, and walks the loaded BRSAR groups through
   `0x80278780`/`0x8027A850`. The nine switch arms select the mute mask, the

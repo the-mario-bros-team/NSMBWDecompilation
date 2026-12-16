@@ -27254,18 +27254,12 @@ pub unsafe fn fn_800fcb50() -> u32 {
 // 0x800FCCA0 - re-roll one slot's style
 // ---------------------------------------------------------------------------
 
-/// Re-rolls the style byte of slot `param_1` when the slot is marked `'*'`.
+/// Selects a rescue Toad course for a world whose current course is `42` (none).
 ///
-/// The scan is a `do`/`while` over the slot ordinals, not a `while`: the body
-/// always runs once (`0x800FCE60` has already returned a positive count when
-/// the slot is active), the loop repeats while the count is `> 1`, and it stops
-/// early as soon as the mapped style differs both from the slot's `+0x39F`
-/// byte and from the context's `+0x54` "no slot" word.
-///
-/// The two finishing arms differ only in the `+0x39F` write: when the scan ran
-/// into `+0x54`, both style bytes become `'*'` (`0x2A`), which retires the
-/// slot; otherwise the previous style is shifted into `+0x39F` and the new one
-/// lands in `+0x395`. Both arms clear `+0x3A9` first.
+/// The first draw always runs. With multiple choices, retry while the course
+/// matches the previous selection (`+0x39F`) or the course just played (`+0x54`).
+/// Clear `+0x3A9`. If the result still matches `+0x54`, clear both course bytes
+/// to `42`. Otherwise move `+0x395` to `+0x39F` and store the draw at `+0x395`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800fcca0` at `0x800FCCA0` (244 bytes)
@@ -27278,16 +27272,15 @@ pub unsafe fn fn_800fcb50() -> u32 {
 ///   `lbz r0,0x39f(r31)` / `cmp` / `lwz r0,0x54(r30)` / `cmp` /
 ///   `cmpi cr0,29,r29,1` / `bc 12,1` back to the loop); the `+0x54` arm writes
 ///   `0` to `+0x3A9` and `0x2A` to `+0x39F`/`+0x395`; the other arm writes `0`
-///   to `+0x3A9`, the old `+0x395` byte to `+0x39F` and the new style to
+///   to `+0x3A9`, the old `+0x395` byte to `+0x39F` and the new course to
 ///   `+0x395`; `bl 0x800FCDB0` / `li r5,1`; `blr` at `0x800FCD90`, so
 ///   0xF0 + 4 = 244.
 ///
 /// # Arguments
-/// - `param_1`: slot index; only its low byte is used.
+/// - `param_1`: world index. Only the low byte is used.
 ///
 /// # Returns
-/// `1` when the slot was active and was re-rolled, `0` when the `+0x395` byte
-/// was not `'*'`.
+/// `1` after a draw, `0` if a course was already assigned.
 ///
 /// # Side effects
 /// One or more `0x800FCE60`/`0x800B2EE0`/`0x800FCF30` calls, up to three byte
@@ -27298,8 +27291,7 @@ pub unsafe fn fn_800fcb50() -> u32 {
 /// `r13 - 0x573C` must be initialised.
 ///
 /// # Confidence
-/// high - every branch and every offset is literal; only the "style byte"
-/// naming of `+0x395`/`+0x39F` is `// inferred:`.
+/// high - the branches, offsets and `0x2A` sentinel are literal.
 pub unsafe fn fn_800fcca0(param_1: u32) -> u32 {
     let index = (param_1 & 0xFF) as usize;
     let context = platform::read_u32(G_TEXT_CONTEXT) as usize;

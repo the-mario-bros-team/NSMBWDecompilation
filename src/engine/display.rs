@@ -7772,7 +7772,7 @@ const W63_VTABLE_80318E70: u32 = 0x8031_8E70;
 /// word is read instead of copied as an address.
 const W63_DATA_80377C48: usize = 0x8037_7C48;
 
-/// `0x80370DA8`: per-player scale table indexed by the byte at
+/// `0x80370DA8`: power-up size scale table indexed by the byte at
 /// `owner + 0x152` in [`fn_800d6eb0`] and [`fn_800d6f40`].
 const W63_TABLE_80370DA8: usize = 0x8037_0DA8;
 
@@ -8166,10 +8166,10 @@ pub unsafe fn fn_800d6e00(node: usize, free_flag: i32) -> usize {
     node
 }
 
-/// Applies a per-player scale matrix to one node wrapper's actor.
+/// Applies the player model’s power-up size scale to the target matrix.
 ///
-/// In plain English: mark the wrapper ready, read the scale of the actor's
-/// player from the `0x80370DA8` table, build a uniform scale matrix from it,
+/// Mark the wrapper ready, read the scale at `0x80370DA8` indexed by the
+/// model’s `+0x152` byte, build a uniform scale matrix from it,
 /// apply that matrix to `target`, and notify the actor through
 /// [`fn_800d5680`].
 ///
@@ -8199,8 +8199,8 @@ pub unsafe fn fn_800d6e00(node: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_800d6eb0(node: usize, target: usize) {
     write_word(node, 8, 1);
     let owner = read_word(node, 4) as usize;
-    let player = read_byte(owner, 0x152) as usize;
-    let scale = read_const_f32(W63_TABLE_80370DA8 + player * 4) as f64;
+    let size = read_byte(owner, 0x152) as usize;
+    let scale = read_const_f32(W63_TABLE_80370DA8 + size * 4) as f64;
     let mut matrix = [0u8; 48];
     let base = matrix.as_mut_ptr() as usize;
     let _ = call_f64_f64_f64_usize(W63_FN_801C0C60, scale, scale, scale, base);
@@ -8211,7 +8211,7 @@ pub unsafe fn fn_800d6eb0(node: usize, target: usize) {
 /// Applies a position/rotation/scale tuple to one node wrapper's actor.
 ///
 /// In plain English: mark the wrapper ready, multiply the incoming scale by
-/// the actor's per-player scale, copy the position and rotation into local
+/// the model size scale, copy the position and rotation into local
 /// buffers, and hand all three to [`fn_800d56f0`].
 ///
 /// # Original
@@ -8237,12 +8237,12 @@ pub unsafe fn fn_800d6eb0(node: usize, target: usize) {
 ///
 /// # Confidence
 /// high - the three factor multiplications, both copies and the call are
-/// literal; only `+0x152`'s meaning as a player index is `// inferred:`.
+/// literal. The size index at `+0x152` also selects the landing smoke scale.
 pub unsafe fn fn_800d6f40(node: usize, position: usize, rotation: usize, scale: usize) {
     write_word(node, 8, 1);
     let owner = read_word(node, 4) as usize;
-    let player = read_byte(owner, 0x152) as usize;
-    let factor = read_const_f32(W63_TABLE_80370DA8 + player * 4);
+    let size = read_byte(owner, 0x152) as usize;
+    let factor = read_const_f32(W63_TABLE_80370DA8 + size * 4);
 
     let mut scaled = [
         read_float(scale, 0) * factor,
@@ -10023,7 +10023,7 @@ pub unsafe fn fn_800d82a0(display: usize, source: usize) {
     let _ = platform::call2(W76_FN_800D8420, display as u32, source as u32);
 }
 
-/// Spawns the `Wm_mr_spinjump` model when the mode allows it.
+/// Spawns `Wm_mr_spinjump` for the suit’s helmet propeller (`dPropelParts_c`).
 ///
 /// In plain English: below mode 3, read the source position triple, build a
 /// three-word colour from `+0x13C`, and spawn the named model either through
@@ -18746,10 +18746,10 @@ pub unsafe fn fn_800d4cd0(this: usize) {
     }
 }
 
-/// Spawns the star-sprite and tail effects of one marker.
+/// Spawns the player’s star-power and tail effects.
 ///
 /// In plain English: when `+0x17C` bit `0x200` is set, pick the scale of the
-/// current route byte (`0`, `3` or the default), scale the `+0x144..+0x14C`
+/// current size index (`0`, `3` or the default), scale the `+0x144..+0x14C`
 /// triple, read the actor's `+0xD8` transform into a 12-byte vector, and then
 /// dispatch on the `+0x180` mode: `0` spawns through `0x8008FC80` with one of
 /// the two `r13 - 0x79B8` names, `1` spawns through the `+0x218` interface slot
@@ -18761,8 +18761,8 @@ pub unsafe fn fn_800d4cd0(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/800d5170_FUN_800d5170.c`
 ///
 /// # Arguments
-/// * `this` - the marker; `+0x152` route byte, `+0x180` spawn mode,
-///   `+0x218`/`+0x340` layout interfaces, `+0x144..+0x14C` colour triple.
+/// * `this` - player model with `+0x152` size index, `+0x180` spawn mode,
+///   `+0x218`/`+0x340` effect interfaces and `+0x144..+0x14C` scale vector.
 ///
 /// # Returns
 /// Nothing.
@@ -23170,16 +23170,16 @@ pub unsafe fn fn_800d27b0(context: usize) {
     }
 }
 
-/// Builds the four-player star-colour layout and its animation handles.
+/// Builds the player body and head models and binds their animations.
 ///
-/// In plain English: for each of the four player rows, resolve the two star
+/// For each of the four model rows, resolve the body and head
 /// handles (`+0x8` and `+0x18` of the row table) through `0x80239E30`, build
-/// the left/right widgets through `0x80169D90`, and bind them with
+/// the models through `0x80169D90`, and bind them with
 /// [`fn_800d5b90`]. Then read four animation records from `0x8023B2A0`
 /// (indices `3`, `4`, `6`, `7`), and store each record's heading and the
 /// squared length of its `+0x38..+0x40` vector at the four `+0x7A4..+0x7F0`
 /// fields of the row. Finally resolve the shared handle at `r13 - 0x79F8`,
-/// build the two shared panes, and bind the `PB_star_color` and
+/// build the shared models, and bind the `PB_star_color` and
 /// `PH_star_color` name tables selected by `+0x180`.
 ///
 /// # Original
@@ -23189,23 +23189,23 @@ pub unsafe fn fn_800d27b0(context: usize) {
 ///   restore only); the context is the incoming `r3`.
 ///
 /// # Arguments
-/// * `context` - layout context (incoming `r3`): `+0x04` anchor, `+0x20C`
+/// * `context` - player model (incoming `r3`) with `+0x04` anchor, `+0x20C`
 ///   animation bank, `+0x210` name bank, `+0x778` row table, `+0x180`
-///   star-colour index, and the widget blocks at `+0x28`, `+0x60`, `+0x98`,
+///   star-colour index, and the model blocks at `+0x28`, `+0x60`, `+0x98`,
 ///   `+0x468`, `+0x4A8`, `+0x694`, `+0x744`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Per row: two handle lookups, two widget builds, two bindings and four
-/// angle/length stores. Then five shared widget builds.
+/// Per row, two handle lookups, two model builds, two bindings and four
+/// angle/length stores. Then five shared model builds.
 ///
 /// # Safety
 /// The context, its row table and the referenced banks must be live.
 ///
 /// # Confidence
-/// medium - every call, offset, index and store is literal. The two widget
+/// medium - every call, offset, index and store is literal. The model
 /// builders (`0x80169D90`, `0x801650D0`/`0x80165520`/`0x80165C30`) are called
 /// by address with the export's exact argument lists; their own parameter
 /// names are not claimed. The paired-single blocks around the three float

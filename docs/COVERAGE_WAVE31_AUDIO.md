@@ -1,4 +1,4 @@
-# Coverage - Wave 31 audio (sequence dispatch, stream records, JAI timer records) `0x80195300..0x801ABA80`
+# Coverage - Wave 31 audio (sequence dispatch, stream records, OS alarms) `0x80195300..0x801ABA80`
 
 ## How to read this file
 
@@ -10,7 +10,7 @@ This is the status page for the wave-31 pass over the audio lane of the
    cluster, status, confidence and evidence file.
 2. **How do the functions fit the existing AX/JAS driver?** - *Clusters*
    explains the shared sequence dispatcher, the pair operators, the
-   stream-record hooks and the JAI timer records.
+   stream-record hooks and the OS alarm records.
 3. **What was deliberately left out, and why?** - *Deferred inventory* lists
    the nearby addresses that were not selected, followed by *Uncertainties*
    and the ledger pointer.
@@ -51,7 +51,7 @@ machine-readable ledger is `ledger/agents/wave31-audio.csv` (module
 ## Range inventory
 
 Wave 31 is not one contiguous band. It starts in the sequence-dispatch block
-that wave 29 left below the sound-manager transport and ends in the JAI timer
+that wave 29 left below the sound-manager transport and ends in the OS alarm
 band:
 
 | Span | Purpose | Selected |
@@ -60,7 +60,7 @@ band:
 | `0x801953B0..0x801954A0` | sequence-handle release/start helpers | 3 |
 | `0x80195820`, `0x80196050` | bank-group publisher and stream-state query | 2 |
 | `0x80196410..0x80196B90` | stream record, position bitmask and transition flags | 5 |
-| `0x801A9AA0..0x801ABA80` | JAS table selectors and JAI voice-slot/timer records | 7 |
+| `0x801A9AA0..0x801ABA80` | JAS table selectors, OS exception handlers and alarms | 7 |
 
 Totals for this wave: **22 translated, 0 partial, 0 stubs**;
 **14 high, 8 medium, 0 low**.
@@ -86,9 +86,9 @@ Totals for this wave: **22 translated, 0 partial, 0 stubs**;
 | `0x80196B90` | `fn_80196b90` | Set the manager enable word or bump the pending counter. | D | translated | high | `80196b90_FUN_80196b90.c` |
 | `0x801A9AA0` | `fn_801a9aa0` | Return the JAS sequence sample-table base. | E | translated | high | `801a9aa0_FUN_801a9aa0.c` |
 | `0x801A9AB0` | `fn_801a9ab0` | Return a DSP descriptor slot by index. | E | translated | high | `801a9ab0_FUN_801a9ab0.c` |
-| `0x801AB040` | `fn_801ab040` | Read one JAI voice-slot word. | E | translated | high | `801ab040_FUN_801ab040.c` |
-| `0x801AB280` | `fn_801ab280` | Reset JAI timer slot 8 and re-arm its record. | E | translated | medium | `801ab280_FUN_801ab280.c` |
-| `0x801AB2E0` | `fn_801ab2e0` | Clear the first two words of a JAI timer record. | E | translated | high | `801ab2e0_FUN_801ab2e0.c` |
+| `0x801AB040` | `fn_801ab040` | Read an OS exception handler. | E | translated | high | `801ab040_FUN_801ab040.c` |
+| `0x801AB280` | `fn_801ab280` | Initialise the OS alarm queue and decrementer handler. | E | translated | medium | `801ab280_FUN_801ab280.c` |
+| `0x801AB2E0` | `fn_801ab2e0` | Clear the first two words of an OS alarm. | E | translated | high | `801ab2e0_FUN_801ab2e0.c` |
 | `0x801ABA70` | `fn_801aba70` | Store the timer-record callback word. | E | translated | high | `801aba70_FUN_801aba70.c` |
 | `0x801ABA80` | `fn_801aba80` | Read the timer-record callback word. | E | translated | high | `801aba80_FUN_801aba80.c` |
 
@@ -158,17 +158,16 @@ the masks below; a missing record or a negative position returns 0:
 after eleven steps. `fn_80196b90` clears `+0x944`/`+0x948` when enabled, or
 increments `+0x944` while `+0x942` is set.
 
-### Cluster E - JAS tables and JAI timer records (`0x801A9AA0..0x801ABA80`)
+### Cluster E - JAS tables and OS alarms (`0x801A9AA0..0x801ABA80`)
 
 `fn_801a9aa0` returns the fixed sample-table base `0x80331880`;
 `fn_801a9ab0` returns `0x80331A80 + index * 0x10`. Both are used by the wave-11
 sequence resamplers (`0x801A8C10`, `0x801A9780`).
 
-`fn_801ab040` reads a word from the JAI slot table at `r13 - 0x5038` using the
-same 8-bit index mask as [`fn_801ab020`]. `fn_801ab280` resets slot 8 when it is
-not the sentinel `0x801AB990`, clears the timer head/tail at
-`r13 - 0x5000`/`r13 - 0x4FFC`, exchanges slot 8 with zero, and re-inserts the
-timer record `0x80332760` through `0x801B32D0`.
+`fn_801ab040` reads the exception table at `r13 - 0x5038` using the same
+8-bit index mask as `fn_801ab020`. If slot 8 already holds `0x801AB990`,
+`fn_801ab280` returns. Otherwise it clears the alarm queue, installs that
+handler and registers the shutdown record `0x80332760` via `0x801B32D0`.
 
 `fn_801ab2e0`, `fn_801aba70` and `fn_801aba80` are the timer-record accessors:
 clear the first two words, store the callback at `+0x28`, and read it back.
@@ -246,12 +245,10 @@ clear the first two words, store the callback at `+0x28`, and read it back.
    `0x8027FC50` owns the real layout; only the offsets used here are observed.
 5. **`fn_80196470` receiver.** Ghidra drops the receiver of the first
    `0x80196410` call; the Rust restores `manager` from the other two calls.
-6. **JAI slot 8.** `0x801AB280` compares slot 8 with the code address
-   `0x801AB990` and calls `0x801AB020(8, 0)` even though the export shows one
-   argument; the zero is inferred from the exchange helper.
-7. **Timer queue names.** "Head" and "tail" follow the existing wave-5
-   constants (`r13 - 0x5000` head, `r13 - 0x4FFC` tail). The queue is shared
-   with the OS alarm code; the JAI ownership is inferred from the record fields.
+6. **Decrementer exception.** The export omits the second argument of
+   `0x801AB020`. At `0x801AB2B8`, `r4` still contains the handler `0x801AB990`.
+7. **Alarm queue.** The tail at `r13 - 0x4FFC` is cleared before the head at
+   `r13 - 0x5000`.
 
 ## Ledger
 

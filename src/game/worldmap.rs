@@ -4605,7 +4605,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
     }
 }
 
-/// Sets one record's channel and plays its effect id.
+/// Sets the world-map player’s voice channel and plays the requested voice.
 ///
 /// The voice id comes from [`wm_effect_voice_id`]; `0x47` means "no voice" and
 /// leaves the record untouched. Otherwise the channel from
@@ -4617,8 +4617,8 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
 /// - Evidence: `work/ghidra/main-gb/export/80104fd0_FUN_80104fd0.c`
 ///
 /// # Arguments
-/// * `base` - effect pool base.
-/// * `tag` - effect id.
+/// * `base` - world-map sound pool base.
+/// * `tag` - voice selector.
 /// * `index` - player/render index; the object is at `base + index * 4 + 0x10`.
 /// * `action` - value passed to [`wm_effect_channel`].
 ///
@@ -4644,7 +4644,7 @@ pub unsafe fn wm_effect_record_play(base: usize, tag: u32, index: i32, action: u
     }
 }
 
-/// Plays an effect with an explicit position, with two id overrides.
+/// Plays a positional world-map player sound with two ID overrides.
 ///
 /// The base id comes from [`wm_effect_resource_id`] and the kind from
 /// [`wm_effect_kind`]. Kind `0` calls the player vtable slot `+0x24`; ids `1`
@@ -4657,8 +4657,8 @@ pub unsafe fn wm_effect_record_play(base: usize, tag: u32, index: i32, action: u
 /// - Evidence: `work/ghidra/main-gb/export/80105060_FUN_80105060.c`
 ///
 /// # Arguments
-/// * `base` - effect pool base.
-/// * `tag` - effect id.
+/// * `base` - world-map sound pool base.
+/// * `tag` - sound selector.
 /// * `index` - player/render index; the object is at `base + index * 4 + 0x10`.
 /// * `action` - action/state selector used by the overrides.
 /// * `position` - `f64` passed in `f1` to `0x8019A6D0`.
@@ -9318,14 +9318,14 @@ pub unsafe fn wm_flutterkick_effects(actor: usize) {
     );
 }
 
-/// Plays the `Wm_mr_sealandsmk_ss` effect selected by the actor's `+0xE8` slot.
+/// Selects the sea-landing smoke size through the player’s `+0xE8` slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80130A00` at `0x80130A00` (104 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80130a00_FUN_80130a00.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player landing in the level.
 ///
 /// # Returns
 /// Nothing.
@@ -23712,7 +23712,7 @@ pub unsafe fn fn_80112480(object: usize) -> u8 {
     flags
 }
 
-/// Clamps the object's height into the scene floor band.
+/// Clamps the rescue bubble vertically to the visible scene band.
 ///
 /// The band is `scene+0x3C - 24.0f` down to `scene+0x3C - scene+0x44`, and the
 /// correction is taken from the camera height at `camera+0x8FEAC`, clamped to
@@ -23724,7 +23724,7 @@ pub unsafe fn fn_80112480(object: usize) -> u8 {
 /// - Evidence: `work/ghidra/main-gb/export/80112b30_FUN_80112b30.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - rescue bubble (`daEnHatenaBalloon_c`).
 /// * `flag` - non-zero enables the exact-zero turn flip.
 ///
 /// # Returns
@@ -23886,11 +23886,11 @@ pub unsafe fn fn_80113320(object: usize) -> u32 {
     1
 }
 
-/// Starts the contact chain when the player touches the entry.
+/// Checks the trapped player’s shake input and starts a rescue bubble push.
 ///
 /// While `+0x7E0` counts down the routine only decrements it. At zero, the
-/// `+0xEA4` contact record of the `+0x810` player decides whether the chain
-/// starts: `+0x7E0`/`+0x7E4` are armed with `0x1E`/`0x1F`, the retry cue fires,
+/// player’s `+0xEA4` input object is queried through `0x8005E780`. On a shake
+/// the timers at `+0x7E0`/`+0x7E4` become `0x1E`/`0x1F`, the retry cue fires,
 /// and `0x80138D40`, [`fn_80111d80`] and `0x80112F50` run in that order.
 ///
 /// # Original
@@ -23898,7 +23898,7 @@ pub unsafe fn fn_80113320(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/801133b0_FUN_801133b0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - rescue bubble.
 ///
 /// # Returns
 /// Nothing.
@@ -23911,9 +23911,8 @@ pub unsafe fn fn_80113320(object: usize) -> u32 {
 /// here (`// observed:` the export dereferences it directly).
 ///
 /// # Confidence
-/// medium - the guard, call order and constants are literal; the `+0xEA4`
-/// contact record and its non-zero return are inferred from
-/// `0x8005E780`'s other call sites.
+/// medium - the guard, call order and constants are literal. The input role
+/// follows `dAcPyKey_c::triggerShakeJump` at `0x8005E780`.
 pub unsafe fn fn_801133b0(object: usize) {
     if platform::read_i32(object + 0x7EC) == 1 {
         return;
@@ -24101,19 +24100,19 @@ pub unsafe fn fn_80113600(object: usize) {
     }
 }
 
-/// Per-frame update of the whole `+0x7xx` group.
+/// Updates the rescue bubble’s acceleration and screen bounds each frame.
 ///
 /// Runs the side-selected acceleration once `+0x500` expires, seeds that timer
 /// from `200.0f`, eases the `+0x7CC` value over `0.02f` when `+0x502` is set,
 /// then runs both clamps, copies `+0x10C` to `+0xF4`, clears `+0xF0`, and runs
-/// the contact and exit chains.
+/// the shake and exit checks.
 ///
 /// # Original
 /// - Ghidra: `FUN_80113CC0` at `0x80113CC0` (200 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80113cc0_FUN_80113cc0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - rescue bubble.
 ///
 /// # Returns
 /// Nothing.
@@ -24154,7 +24153,7 @@ pub unsafe fn fn_80113cc0(object: usize) {
     fn_80113320(object);
 }
 
-/// Exit/landing update with side selection.
+/// Updates rescue bubble flight and selects the exit side.
 ///
 /// When the widened band test [`fn_80112e80`] passes, the routine refreshes
 /// the `+0x7CC` entry vector or eases it over `0.02f`, copies `+0x10C` to
@@ -24168,7 +24167,7 @@ pub unsafe fn fn_80113cc0(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113e40_FUN_80113e40.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - rescue bubble.
 ///
 /// # Returns
 /// Nothing.
@@ -24529,21 +24528,21 @@ pub unsafe fn fn_80125ff0(object: usize, probe_a: u32, probe_b: u32) -> u32 {
     }
 }
 
-/// Plays the sea-land smoke effect or runs the plain `0x80048C70` chain.
+/// Plays the player’s ground-pound effects, including size-dependent landing smoke.
 ///
 /// # Original
 /// - Ghidra: `FUN_80126630` at `0x80126630` (128 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80126630_FUN_80126630.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x10D4` bit `0x4000` selects the branch.
+/// * `object` - in-level player. Bit `0x4000` at `+0x10D4` selects the branch.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
 /// * bit clear: one `0x80048C70(object)` call;
-/// * bit set: `Wm_mr_sealandsmk_ss` via `0x80130A00`, then sound/event
+/// * bit set: a `Wm_mr_sealandsmk` variant via `0x80130A00`, then sound/event
 ///   `0x153` plus `0x107` (player `3`) or `0x105`.
 ///
 /// # Safety
@@ -33483,7 +33482,7 @@ pub unsafe fn fn_8010d760(object: usize) {
     }
 }
 
-/// Releases the four status entries and selects one player on `+0x260`.
+/// Resets four warning entries and selects one player for the controller warning.
 ///
 /// # Original
 /// - Ghidra: `FUN_8010D8C0` at `0x8010D8C0` (176 bytes)
@@ -36197,11 +36196,10 @@ pub unsafe fn fn_80117ac0(object: usize) {
     fn_8011a1e0(object);
 }
 
-/// Marks the `A..F` tile flags of both players from the archive name list.
+/// Collects course background scroll groups from the model’s node names.
 ///
-/// Walks every child of the layout archive, resolves its name through
-/// `0x802DF098` and, for the single-letter names `A..F`, sets the matching bit
-/// in two byte fields.
+/// The six-byte prefix at `0x80429314` is `Scroll`. The next letter (`A..F`)
+/// selects the bit to set in the two group masks.
 ///
 /// # Original
 /// - Ghidra: `FUN_80117C50` at `0x80117C50` (368 bytes)
@@ -36385,7 +36383,7 @@ pub unsafe fn fn_80118860(owner: usize, object: usize) {
     }
 }
 
-/// Subtracts one indexed tile position from another.
+/// Computes a course background scroll offset from two indexed tile positions.
 ///
 /// Writes `base + 0x498/0x49C/0x4A0` minus the same triple at
 /// `base + index * 0xC`, in `x/y/z` order.
@@ -38632,7 +38630,7 @@ pub unsafe fn fn_8014ceb0(param_1: usize) {
     }
 }
 
-/// Posts the `Wm_mr_yssweat` effect at the actor's current transform.
+/// Spawns Yoshi’s flutter-jump sweat effect (`Wm_mr_yssweat`).
 ///
 /// Runs `0x80057F60` with `0x15C`, fills a seven-float matrix through
 /// `0x800D5790`, seeds the rotation record from `+0x348` (`0x8000` on the
@@ -38644,7 +38642,7 @@ pub unsafe fn fn_8014ceb0(param_1: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8014cfd0_FUN_8014cfd0.c`
 ///
 /// # Arguments
-/// * `param_1` - WorldMap player actor.
+/// * `param_1` - Yoshi actor.
 ///
 /// # Returns
 /// Nothing.
@@ -38682,7 +38680,7 @@ pub unsafe fn fn_8014cfd0(param_1: usize) {
     );
 }
 
-/// Runs the three-state slide/skid pose machine.
+/// Updates Yoshi’s three-step flutter jump and its final sweat effect.
 ///
 /// State `0` either forces state `4` (when `+0x152D` is clear) or, below the
 /// zero height, posts the ground sound and moves to state `1`. State `1` waits
@@ -38697,7 +38695,7 @@ pub unsafe fn fn_8014cfd0(param_1: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8014d070_FUN_8014d070.c`
 ///
 /// # Arguments
-/// * `param_1` - WorldMap player actor.
+/// * `param_1` - Yoshi actor.
 ///
 /// # Returns
 /// Nothing.
@@ -44904,7 +44902,7 @@ pub unsafe fn fn_801129c0(this: usize, flag: u32) {
     }
 }
 
-/// Clamps the actor to the rail and returns whether it moved.
+/// Clamps the rescue bubble horizontally and reports whether it moved.
 ///
 /// The X offset to the rail projection (`0x80111F00`) is clamped to `+-7.0`;
 /// when the actor is past the right edge it is snapped to `scene[+0x38] + 16`
@@ -44917,7 +44915,7 @@ pub unsafe fn fn_801129c0(this: usize, flag: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80112c10_FUN_80112c10.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - rescue bubble.
 /// * `flag` - non-zero to enable the minimum-speed overrides.
 ///
 /// # Returns
@@ -45103,9 +45101,10 @@ unsafe fn w100_rail_step(
     write_f32(this + speed, read_f32(this + speed) + direction as f32 * step_speed);
 }
 
-/// Nudges the background toward the actor's lane while the two disagree.
+/// Steers the rescue bubble toward the nearest eligible player on a shake.
 ///
-/// When the actor is behind the background the X accumulator `+0xE8` and the
+/// With no target the bubble gets no push. If the target is to the left or
+/// level with the bubble, the X accumulator `+0xE8` and the
 /// speed `+0x10C` are stepped down, otherwise up; the Y pair `+0xEC`/`+0x7CC`
 /// follows the same rule against `+0xB0 + 16`. Bit `0x40` of the global flag
 /// word selects the larger `0.63`/`2.52` and `0.42`/`1.26` steps instead of
@@ -45116,7 +45115,7 @@ unsafe fn w100_rail_step(
 /// - Evidence: `work/ghidra/main-gb/export/80112f50_FUN_80112f50.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - rescue bubble.
 ///
 /// # Returns
 /// Nothing.
@@ -45366,7 +45365,7 @@ pub unsafe fn fn_80113950(this: usize) {
     }
 }
 
-/// Applies the per-side steering and refresh after the lane push.
+/// Applies steering and refreshes the rescue bubble after a push.
 ///
 /// For side `2`/`3` the vertical `+0xEC` is clamped to `-1.7`/`1.7` against the
 /// camera height `+0x8FEAC`; for side `0`/`1` the horizontal `+0x10C` follows
@@ -45378,7 +45377,7 @@ pub unsafe fn fn_80113950(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113ae0_FUN_80113ae0.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - rescue bubble.
 ///
 /// # Returns
 /// Nothing.
@@ -45444,7 +45443,7 @@ pub unsafe fn fn_80113ae0(this: usize) {
     }
 }
 
-/// Re-enables the layout channel and aims the actor along the rail.
+/// Enables the rescue bubble display and sets the initial flight direction.
 ///
 /// Enables channel `+0x148`, then either `0.8` (goal state `+0x15C == 1` and
 /// the actor past the projected centre) or `-0.8` is stored in `+0x10C`.
@@ -45454,7 +45453,7 @@ pub unsafe fn fn_80113ae0(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113d90_FUN_80113d90.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - rescue bubble.
 ///
 /// # Returns
 /// Nothing.
@@ -72173,7 +72172,7 @@ pub unsafe fn fn_80140c30(this: usize) {
 // 0x80140300 - table slot 161 (vtable +0x284): +0x3F0 enter/tick machine
 // ---------------------------------------------------------------------------
 
-/// Drives the `+0x3F0` enter/tick state machine.
+/// Updates the player’s demo pose state at `+0x3F0`.
 ///
 /// States `2` and `3` run the shared release tail. State `0` posts the default
 /// controller command, selects the next state from the ride's `+0x151` byte or
@@ -72191,7 +72190,7 @@ pub unsafe fn fn_80140c30(this: usize) {
 /// - Prologue `stwu r1,-32`/`mflr` with `r31`, `r30` and `r29` saved
 ///
 /// # Arguments
-/// - `this`: the WorldMap actor; `+0x3F0` is the state word and `+0x2A64` the
+/// - `this`: in-level player. `+0x3F0` is the state word and `+0x2A64` the
 ///   ride/manager object.
 /// - `arg`: forwarded unchanged to `0x80051D00` after the state-`0` entry.
 ///

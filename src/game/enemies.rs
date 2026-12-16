@@ -61076,8 +61076,8 @@ pub unsafe fn fn_80a20b10(this: usize) {
     call2(FN_80064D10, this as u32, 1);
 }
 
-/// Class-X contact handler: switches between the two idle clips and either
-/// spawns a fresh instance or hands it to an existing carrier.
+/// Handles a hit on the rescue Toad block (`daEnBlockHatenaPlayer_c`).
+/// Switches the idle clips and checks whether to spawn the Toad.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a20bd0` at `0x80A20BD0` (400 bytes)
@@ -61087,7 +61087,7 @@ pub unsafe fn fn_80a20b10(this: usize) {
 /// # Arguments
 /// * `this` - Actor; dismiss flags at `+0x60C`, owner at `+0x394`, clip
 ///   selector on the class vtable `+0xD4`, bytes `+0x689`/`+0x68A`,
-///   `+0x68D`, `+0x694`, dispatch object at `+0x6EC`, carrier at `+0x6F8`.
+///   `+0x68D`, `+0x694`, dispatch object at `+0x6EC`, reference at `+0x6F8`.
 ///
 /// # Side effects
 /// When any of the low four dismiss bits (`0x0E`) is set it jumps to the
@@ -61095,8 +61095,8 @@ pub unsafe fn fn_80a20b10(this: usize) {
 /// Otherwise the owner's state object must answer the `0x80B6F868` test; the
 /// one-byte mode from `0x800212C0` then picks clip `0x80352AF4` (mode 1, bytes
 /// `2`/`0`) or `0x80352B34` (any other non-zero mode, bytes `1`/`1`), stops
-/// the dispatch object, and either spawns through `0x80022600` or follows the
-/// carrier through `0x80022080`.
+/// the dispatch object, and calls `0x80022600` or the rescue Toad spawn
+/// helper at `0x80022080`.
 ///
 /// # Safety
 /// The `+0x394` chain and the class vtable must be valid; `this` writable.
@@ -190539,7 +190539,7 @@ pub unsafe fn fn_80a1ebc0(this: usize, out: *mut f32) {
 
 // --- 130b.6 `0x80A20900` four-player proximity damage emitter ---------------
 
-/// Emits the `0x43B` proximity effect for every player inside the radius test.
+/// Holds the rescue Toad cry (`0x43B`) for players in range of the block.
 ///
 /// The four players are gated by the `0x80429CA8` mask bit, resolved through
 /// `0x8005F900`, and skipped when their class `+0xE0` slot returns non-zero.
@@ -190558,13 +190558,13 @@ pub unsafe fn fn_80a1ebc0(this: usize, out: *mut f32) {
 /// - `this`: the emitter; `+0xAC..+0xB4` centre, `+0x394` state holder.
 ///
 /// # Side effects
-/// Two effect requests per hit player; reads the player actors.
+/// Reads player positions and requests the sound through `0x801995A0`.
 ///
 /// # Safety
-/// The player table, both effect managers and the state holder must be live.
+/// The player table, sound manager and state holder must be live.
 ///
 /// # Confidence
-/// high - the mask test, the `400.0` radius, effect id `0x43B` and the two
+/// high - the mask test, the `400.0` radius, sound ID `0x43B` and the two
 /// state tokens are literal; the `s16` truncations are the two `fctiwz` folds.
 pub unsafe fn fn_80a20900(this: usize) {
     let limit = read_f32(0x80B2_B768);
@@ -192012,7 +192012,7 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
 
         if (mask & 8) != 0 {
             let id = platform::read_u32(reference + 0x9C);
-            let mut record = [0u32; 4];
+            let mut record = [0u32; 8];
             call3(
                 0x8027_5780,
                 platform::read_u32(platform::read_u32(0x8042_A488) as usize + 0x100),

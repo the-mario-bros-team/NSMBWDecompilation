@@ -7977,7 +7977,7 @@ pub unsafe fn dvd_queue_inquiry_801cedb0(
     result
 }
 
-/// Maps a descriptor's `+0x0C` step word to the value reported to callers.
+/// `DVDGetCommandBlockStatus` maps the command block’s `+0x0C` state.
 ///
 /// # Original
 /// - Ghidra: `FUN_801cee90` at `0x801CEE90` (200 bytes)
@@ -8024,7 +8024,7 @@ pub unsafe fn dvd_descriptor_state_801cee90(file_info: usize) -> u32 {
     result
 }
 
-/// Returns the coarse state code for the current global descriptor.
+/// `DVDGetDriveStatus` reports the current drive state.
 ///
 /// # Original
 /// - Ghidra: `FUN_801cef60` at `0x801CEF60` (156 bytes)

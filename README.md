@@ -4,6 +4,7 @@
 [Progress](https://the-mario-bros-team.github.io/NSMBWDecompilation/progress/) ·
 [Docs](https://the-mario-bros-team.github.io/NSMBWDecompilation/docs/) ·
 [Symbols](https://the-mario-bros-team.github.io/NSMBWDecompilation/symbols/) ·
+[Findings](https://the-mario-bros-team.github.io/NSMBWDecompilation/findings/) ·
 [AI index](https://the-mario-bros-team.github.io/NSMBWDecompilation/llms.txt)
 
 Source-level Rust reconstruction of **New SUPER MARIO BROS. Wii**
