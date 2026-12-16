@@ -2,6 +2,8 @@
 # tools, scripts) and the Rust port (crates). Nothing from the game disc.
 /*
 !/.gitignore
+!/.github/
+!/website/
 !/.cargo/
 !/LICENSE
 !/README.md
