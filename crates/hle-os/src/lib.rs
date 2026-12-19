@@ -1033,6 +1033,13 @@ impl guest_mem::Mmio for ShadowMmio {
 /// a begin-of-call snapshot instead (lane DE).
 const MMIO_READ_DELEGATE: &[u32] = &[0x801D_56F0, 0x8019_F1A0, 0x8022_4340];
 
+/// Bodies whose only lockstep early-out is a timebase-read count
+/// difference (lane EF): the live original reads `mftb` in I2C/GX delay
+/// leaves (0x801BE480) whose value feeds no RAM output, so the shadow
+/// check proceeds; a shadow delay loop that spins on the frozen shadow
+/// timebase still fails loudly by step limit, never silently passes.
+const TB_TIMING_EXEMPT: &[u32] = &[0x801B_EF50, 0x801B_EEE0, 0x801C_0020, 0x801A_B5B0];
+
 /// Destructive/poll MMIO bodies whose lockstep check serves the DSP
 /// mailbox and Hollywood IPC windows from a begin-of-call snapshot
 /// (see [`MmioSnapshot`]): `DSPReadMailFromDSP` (the low-halfword read
@@ -2867,7 +2874,7 @@ impl System {
             return false;
         }
         if self.native_accounted {
-            if self.accounted_budget(pc) == 0 {
+            if self.accounted_budget(pc) == 0 || self.body_stats(pc)[0] == u64::MAX {
                 return false;
             }
             let Some(body) = self.native_body(pc) else { return false };
@@ -2961,12 +2968,39 @@ impl System {
         if body.requires_accounting() {
             return false;
         }
+        if self.body_stats(pc)[0] == u64::MAX {
+            return false;
+        }
         let gprs = self.cpu.gpr;
         let fprs = self.cpu.fpr;
         let lr = self.cpu.lr;
         let saved_frame = self.native_frame;
         self.native_frame = (pc, gprs[1], 0);
-        let Some(ret) = (unsafe { run_native(pc, body, self, &gprs, &fprs, lr) }) else {
+        // Direct mode runs the body live like accounted mode: guard nested
+        // switched-body entry from the body's guest calls (they fall back
+        // to the guest path), or the re-entrant call panics on the guest
+        // context RefCell (boot body 0x801AB150 was the first hit).
+        self.in_native = true;
+        let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
+            run_native(pc, body, self, &gprs, &fprs, lr)
+        }));
+        self.in_native = false;
+        let ret = match panicked {
+            // A body that faults in direct context (e.g. __start calling a
+            // guest helper on loader registers) is disabled for the run
+            // and the original executes instead, as on a lockstep panic.
+            // Writes it made before panicking are not rolled back: direct
+            // mode is a test-build mode, accounted mode is the safe one.
+            Err(_) => {
+                RUNNING_BODY.with(|b| b.set(0));
+                self.body_stats(pc)[0] = u64::MAX;
+                self.native_frame = saved_frame;
+                self.native_inconclusive += 1;
+                return false;
+            }
+            Ok(ret) => ret,
+        };
+        let Some(ret) = ret else {
             self.native_frame = saved_frame;
             return false;
         };
@@ -3060,9 +3094,13 @@ impl System {
     /// r3 with what the original left in the live machine.
     fn finish_lockstep(&mut self) {
         let Some(pending) = self.native_pending.take() else { return };
-        if self.cpu.exceptions != pending.exceptions
+        // 0x801A9B90 (PPCSync, lane EF-A1) is `sc; blr`: the original's
+        // single exception has no RAM effect and the body returns at once,
+        // so the exceptions clause alone must not skip its check.
+        if (self.cpu.exceptions != pending.exceptions && pending.addr != 0x801A_9B90)
             || self.hw.borrow().ios_writes != pending.ios_writes
-            || self.cpu.tb_reads != pending.tb_reads
+            || (self.cpu.tb_reads != pending.tb_reads
+                && !TB_TIMING_EXEMPT.contains(&pending.addr))
             || pending.switched
         {
             self.native_inconclusive += 1;
@@ -3411,12 +3449,40 @@ impl System {
         let saved_frame = self.native_frame;
         self.in_native = true;
         self.native_frame = (pc, pre_cpu.gpr[1], 0);
-        let r3 = unsafe { run_accounted_body(pc, body, self, &pre_cpu) };
+        // A panicking body (e.g. 0x801B4890 self-installing CURRENT_THREAD)
+        // must not kill an accounted test run: disable it and take the
+        // inconclusive path below, as a lockstep panic does.
+        let mut panicked = false;
+        let r3 = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
+            run_accounted_body(pc, body, self, &pre_cpu)
+        })) {
+            Ok(r3) => r3,
+            Err(_) => {
+                RUNNING_BODY.with(|b| b.set(0));
+                self.body_stats(pc)[0] = u64::MAX;
+                panicked = true;
+                None
+            }
+        };
         let f1 = take_native_f1();
         let r4 = take_native_r4();
         self.in_native = false;
         let Some(r3) = r3 else {
             self.native_frame = saved_frame;
+            if panicked {
+                // The body ran live and may have corrupted RAM before
+                // panicking; commit the shadow original's result (as the
+                // mismatch path does) instead of re-running the original
+                // over the damage.
+                copy_all_ram(&shadow.mem, &mut self.mem);
+                self.cpu = shadow_cpu;
+                self.cpu.pc = return_to;
+                self.steps = saved_steps + shadow_steps;
+                self.native_inconclusive += 1;
+                self.body_stats(pc)[3] += 1;
+                self.native_shadow = Some(shadow);
+                return true;
+            }
             self.native_shadow = Some(shadow);
             self.native_inconclusive += 1;
             self.body_stats(pc)[3] += 1;

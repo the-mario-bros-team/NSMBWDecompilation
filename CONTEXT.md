@@ -67,14 +67,14 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   hashes, 13,216,297,630 instructions, 22,661 bodies switched, 394,335 validated, 0 failed,
   13,605 inconclusive. 2,569 untabled `src/subsystems/` bodies are gated (4 left out, see
   `docs/rust-plan/phase15-left-out.tsv`). Before that, 5,053 of the 5,493 main-program bodies that had adapters but were not
-  gated are now in `GATED`; the 217 still documented in
-  `docs/rust-plan/main-bodies-left-out.tsv` (152 system + 13 leaf-pure bodies uncalled in
+  gated are now in `GATED`; the 205 still documented in
+  `docs/rust-plan/main-bodies-left-out.tsv` (142 system + 11 leaf-pure bodies uncalled in
   1-1, 2 pending set-gate, 47 checker-limit EXCLUDED, 3 registered-inconclusive).
   Earlier result:
   [audit and replay results](docs/rust-plan/audit-final.md).
-- **Merged full-set gate (2026-12-15):** tabled bodies register by default except the 64
+- **Merged full-set gate (2026-12-18):** tabled bodies register by default except the 64
   documented `EXCLUDED` in `crates/native-hooks/src/lib.rs`; with the untabled set the gate
-  passes at 23,042 switched, 28,236 validated at budget 8, 0 failed, 1,391 inconclusive
+  passes at 23,042 switched, 28,248 validated at budget 8, 0 failed, 1,379 inconclusive
   (CM002 pending-abandon un-wedged the checker: +592 bodies now begun, +2,305 validated
   vs the 2026-12-13 run; DA MSR_FP shadow bit then re-enabled the HID chain; lanes
   DE/DD/DC/DG/DK/DN mailbox/DC/allocator body fixes registered 36 more, the EXI trio
@@ -309,6 +309,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-18, Claude on PLEXPC (batch 5: test-build dispatch hardening + EF/EG trials):**
+  direct/accounted dispatch hardened after feasibility probes (600-frame 1-1 runs):
+  direct mode now sets the `in_native` guard like accounted (nested switched calls
+  fall back to PPC instead of panicking on the guest-context RefCell), and both direct
+  and accounted dispatch catch body panics, disable that body for the run
+  (`body_stats[0] = u64::MAX`), and fall back - direct to the original, accounted to
+  committing the shadow original's RAM/CPU (a panicking live body may have corrupted
+  RAM; accounted's plain return-false re-ran the original over the damage). Probes:
+  direct presents 601 frames but spins ~50x slow (zero-cycle bodies starve timebase
+  waits; 29.2B guest instructions/408s vs 308M/3s interpreter-only); accounted with a
+  huge global budget presented 601 frames in 2,615s, boot field dominating (per-call
+  full-RAM compares) then real-time - a soak test, not interactive. Recommendation:
+  accounted + large `NSMBW_RUST_BODIES_VALIDATE` for correct-cycle test runs, direct
+  for fast smokes. EF checker exemptions (subset-gated): 801A9B90 PPCSync exempt from
+  the exceptions early-out (sc; blr, no RAM effect) and TB_TIMING_EXEMPT
+  [801BEF50/801BEEE0/801C0020/801AB5B0] exempt from the tb_reads early-out - 4 of 5
+  validate and their rows are pruned (801C0020 stays inconclusive on another clause).
+  EG sweeps: EG1 boot-to-map validated 8 more rows (incl. IPC getters
+  801B6600/801B6610 and 801A0240 at budget 32, pruned), 3 inconclusive-only,
+  6 never begun;
+  EG2/EG3 singletons 0-begun (conditionals skipped); EG4 HOME authored press 0-begun
+  (authored-zero-risk, 20 rows documentation-final). EXCLUDED unchanged at 64; main
+  left-out 217 -> 205 (142 system + 11 leaf-pure uncalled, 2 pending-set-gate,
+  47 excluded-*, 3 registered-inconclusive); phase15 unchanged 4. Full gate:
+  PASS 23,042 switched, 28,248 validated, 0 failed, 1,379 inconclusive.
 - **2026-12-15, Claude on PLEXPC (gate exclusions batch 4: never-called trials):** a
   mega-subset over all 212 uncalled-in-1-1 rows (budget 8) began 75: 43 validated
   (rows pruned, incl. load_async 80160020), 30 inconclusive-only, 2 failed. EC: 801AB280

@@ -13,7 +13,6 @@ address	reason	name	file
 0x8019F370	uncalled-in-1-1-system	__AIDHandler	src/audio/ax.rs
 0x8019F420	uncalled-in-1-1-system	__AICallbackStackSwitch	src/audio/ax.rs
 0x8019F490	uncalled-in-1-1-system	__AI_SRC_INIT	src/audio/ax.rs
-0x801A0240	uncalled-in-1-1-system	__AXPushFreeStack	src/audio/ax.rs
 0x801A0260	uncalled-in-1-1-system	__AXPushCallbackStack	src/audio/ax.rs
 0x801A0730	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetAuxAInputDpl2	src/audio/ax.rs
 0x801A0750	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXGetAuxAOutputDpl2R	src/audio/ax.rs
@@ -29,9 +28,7 @@ address	reason	name	file
 0x801A1DD0	uncalled-in-1-1-system	__AXOutInit	src/audio/ax.rs
 0x801A9AA0	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXFXGetLfoSinTable	src/audio/ax.rs
 0x801A9AB0	uncalled-in-1-1-leaf-pure-pending-set-gate	__AXFXGetSrcCoef	src/audio/ax.rs
-0x801A9B50	uncalled-in-1-1-system	PPCMthid0	src/runtime/os.rs
 0x801A9B80	excluded-panic-stub-asm	PPCMtdec	src/audio/ax.rs
-0x801A9B90	uncalled-in-1-1-system	PPCSync	src/runtime/os.rs
 0x801A9BC0	excluded-panic-stub-asm	PPCMtmmcr0	src/audio/ax.rs
 0x801A9BD0	excluded-panic-stub-asm	PPCMtmmcr1	src/audio/ax.rs
 0x801A9BE0	excluded-panic-stub-asm	PPCMtpmc1	src/audio/ax.rs
@@ -43,10 +40,6 @@ address	reason	name	file
 0x801A9C90	excluded-panic-stub-asm	PPCMfwpar	src/audio/ax.rs
 0x801A9CA0	excluded-panic-stub-asm	PPCMtwpar	src/audio/ax.rs
 0x801A9CE0	excluded-panic-stub-asm	PPCSetFpNonIEEEMode	src/audio/ax.rs
-0x801A9E70	uncalled-in-1-1-system	__OSGetIOSRev	src/audio/ax.rs
-0x801AB020	uncalled-in-1-1-system	__OSSetExceptionHandler	src/audio/ax.rs
-0x801AB040	uncalled-in-1-1-system	__OSGetExceptionHandler	src/audio/ax.rs
-0x801AB5B0	uncalled-in-1-1-system	OSSetPeriodicAlarm	src/audio/ax.rs
 0x801ABA80	uncalled-in-1-1-system	OSGetAlarmUserData	src/audio/ax.rs
 0x801ABA90	uncalled-in-1-1-system	__OSCancelInternalAlarms	src/audio/ax.rs
 0x801ABF60	uncalled-in-1-1-system	__AIClockInit	src/audio/ax.rs
@@ -99,8 +92,6 @@ address	reason	name	file
 0x801B5B00	excluded-os-thread-context	OSSuspendThread	src/runtime/os.rs
 0x801B5C90	uncalled-in-1-1-system	OSSleepThread	src/runtime/os.rs
 0x801B5E80	uncalled-in-1-1-system	OSSetThreadPriority	src/runtime/os.rs
-0x801B6600	uncalled-in-1-1-leaf-pure-pending-set-gate	__OSGetIPCBufferHi	src/runtime/os.rs
-0x801B6610	uncalled-in-1-1-leaf-pure-pending-set-gate	__OSGetIPCBufferLo	src/runtime/os.rs
 0x801B6820	uncalled-in-1-1-system	__OSInitSTM	src/runtime/os.rs
 0x801B6A40	uncalled-in-1-1-system	__OSSetVIForceDimming	src/runtime/os.rs
 0x801B6B40	uncalled-in-1-1-system	__OSUnRegisterStateEvent	src/runtime/os.rs
@@ -136,8 +127,6 @@ address	reason	name	file
 0x801BEDA0	uncalled-in-1-1-system	__VISetYUVSEL	src/runtime/os.rs
 0x801BEE40	uncalled-in-1-1-system	__VISetFilter4EURGB60	src/runtime/os.rs
 0x801BEE80	uncalled-in-1-1-system	__VISetCGMS	src/runtime/os.rs
-0x801BEEE0	uncalled-in-1-1-system	__VISetWSS	src/runtime/os.rs
-0x801BEF50	uncalled-in-1-1-system	__VISetClosedCaption	src/runtime/os.rs
 0x801BEFC0	uncalled-in-1-1-system	__VISetMacrovision	src/runtime/os.rs
 0x801BFD40	uncalled-in-1-1-system	__VISetGammaImm	src/runtime/os.rs
 0x801BFEA0	uncalled-in-1-1-system	__VISetGamma1_0	src/runtime/os.rs
@@ -205,7 +194,6 @@ address	reason	name	file
 0x80225640	uncalled-in-1-1-system	IOS_Ioctl	src/runtime/bt.rs
 0x802259A0	uncalled-in-1-1-system	IOS_Ioctlv	src/runtime/bt.rs
 0x80225A80	uncalled-in-1-1-system	IOS_IoctlvReboot	src/runtime/bt.rs
-0x802262B0	uncalled-in-1-1-system	IPCiProfInit	src/runtime/bt.rs
 0x80228644	uncalled-in-1-1-system	__EXI2Imm	src/runtime/bt.rs
 0x8025D5B0	excluded-diverge-alloc-list	nw4r::g3d::ScnMdl::ScnMdl_G3DPROC_CALC_MAT( unsigned long, void* )	src/runtime/os.rs
 0x802DD2E0	uncalled-in-1-1-system	__init_cpp_exceptions	src/runtime/cpp.rs
