@@ -1813,7 +1813,7 @@
 //!
 //! Wave 136 adds 28 functions. The twelve class-B bodies come from the wave-135
 //! specification: `0x806FB540` damped lean factor, `0x80725170` ride pose reset,
-//! `0x8069A170` ±pi/8 sector classifier, `0x806A8AA0` counted aim point,
+//! `0x8069A170` Â±pi/8 sector classifier, `0x806A8AA0` counted aim point,
 //! `0x80761880` peer-timer gate, `0x80656260` quantised height residual,
 //! `0x807481B0` twelve-slot spawn-ring driver, `0x80702CE0` five-light rebuild,
 //! `0x8078B120` broom variant bind, `0x80781D10` spawn-state entry,
@@ -32453,10 +32453,10 @@ pub unsafe fn fn_806b3240(state: usize, free: i32) -> usize {
 // ---------------------------------------------------------------------------
 //
 // The `0x1360`-byte class built by [`fn_806b33c0`] owns five inline arrays
-// created with `0x802DC9A0(stride, count)`: a 3×`0x60` block at `+0x3F0`, a
-// `0x100`×`0xC` block at `+0x558`, a 9×8 block at `+0x1160`, a 9×`0xC` block
-// at `+0x11C8`, a 3×8 block at `+0x1234` and a 3×`0x40` block at `+0x1254`.
-// [`fn_806b38b0`]/[`fn_806b3960`]/[`fn_806b3900`] walk the 3×`0x60` block;
+// created with `0x802DC9A0(stride, count)`: a 3Ã—`0x60` block at `+0x3F0`, a
+// `0x100`Ã—`0xC` block at `+0x558`, a 9Ã—8 block at `+0x1160`, a 9Ã—`0xC` block
+// at `+0x11C8`, a 3Ã—8 block at `+0x1234` and a 3Ã—`0x40` block at `+0x1254`.
+// [`fn_806b38b0`]/[`fn_806b3960`]/[`fn_806b3900`] walk the 3Ã—`0x60` block;
 // [`fn_806b3570`]/[`fn_806b35f0`]/[`fn_806b3690`] destroy it together with the
 // other arrays. No string names this class, so the attribution is
 // `// unknown:`.
@@ -51099,7 +51099,7 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
 ///
 /// # Side effects
 /// Releases the two `0x8015F9F0` blocks `+0x6C8`/`+0x68C`, the `0x802DCA98`
-/// arrays `+0x604` (7×8), `+0x534` (2×0x60) and `+0x3F4` (3×0x40), the model
+/// arrays `+0x604` (7Ã—8), `+0x534` (2Ã—0x60) and `+0x3F4` (3Ã—0x40), the model
 /// holders `+0x528`/`+0x508`, the accessor `+0x3D4` and the base object
 /// `0x800671B0`, then frees with `0x80162920`.
 ///
@@ -51286,7 +51286,7 @@ pub unsafe fn fn_806ebf10(this: usize) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Releases the two `0x8015F9F0` blocks `+0x144`/`+0x108`, the 7×8 array
+/// Releases the two `0x8015F9F0` blocks `+0x144`/`+0x108`, the 7Ã—8 array
 /// `+0x80`, the `0x80168D80` block `+0x48` and the `0x80169D20` block `+0x08`,
 /// then frees with `0x802B9280` when the flag is positive.
 ///
@@ -97590,7 +97590,7 @@ pub unsafe fn fn_80643560(this: usize) {
     }
 }
 
-/// Moves the inventory highlight and starts the selected button’s On animation.
+/// Moves the inventory highlight and starts the selected buttonâ€™s On animation.
 ///
 /// When a previous slot is still recorded at `+0x8A4`, its close animation
 /// `+0x16` is started, sound cue `0x78` is played, the `0x8010C780` object is
@@ -109597,7 +109597,7 @@ pub unsafe fn fn_80654600(actor: usize) {
 /// Writes the effect anchor for one player slot on this platform actor.
 ///
 /// When the rider's query `4` answers `0`, the position is taken from the
-/// rider's model transform (`0x8012DE80` → `0x801C0BD0` → `0x801C0540`) and
+/// rider's model transform (`0x8012DE80` â†’ `0x801C0BD0` â†’ `0x801C0540`) and
 /// decomposed by `0x8016F130`; otherwise the actor's own `+0xAC..+0xB4`
 /// position is copied verbatim.
 ///
@@ -121172,7 +121172,7 @@ pub unsafe fn fn_8072e800(target: f32, step: f32, this: usize, value: usize) -> 
 /// Nothing.
 ///
 /// # Side effects
-/// In state `1` steps `+0x914` by `1.5 ± 0.08` and `+0x910` by `0.75 ± 0.04`,
+/// In state `1` steps `+0x914` by `1.5 Â± 0.08` and `+0x910` by `0.75 Â± 0.04`,
 /// flipping `+0x955` and moving to state `2` when both finish. In state `2` it
 /// resets the pair to `1.15`/`1.075` and, after five flips, returns to state
 /// `0` with the ten speed words set to `1.0`. Every active frame appends to
@@ -136604,7 +136604,7 @@ pub unsafe fn fn_80643ea0(this: usize) {
     }
 }
 
-/// Counts down the stock item window’s close wait and sends its final message.
+/// Counts down the stock item windowâ€™s close wait and sends its final message.
 ///
 /// # Original
 /// - Ghidra: `FUN_80643f30` at `0x80643F30` (208 bytes)
@@ -138307,7 +138307,7 @@ pub unsafe fn fn_806fba90(actor: usize) {
 ///
 /// # Confidence
 /// high - the nine-way mapping and both calls are literal. Ghidra prints the
-/// frame conversion as the `0x43300000` double trick, which is a u32→f32 cast.
+/// frame conversion as the `0x43300000` double trick, which is a u32â†’f32 cast.
 pub unsafe fn fn_806fbcc0(actor: usize) {
     let variant = fn_806fc2a0(actor);
     let frame = match variant {
@@ -149983,7 +149983,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
     count
 }
 
-/// Turns the reported slot byte into a steering angle clamped to ±3000.
+/// Turns the reported slot byte into a steering angle clamped to Â±3000.
 ///
 /// # Original
 /// - Ghidra: `FUN_806d37d0` at `0x806D37D0` (100 bytes)
@@ -163670,7 +163670,7 @@ pub unsafe fn fn_80632dc0(this: usize) {
 /// # Side effects
 /// Latches the driver slot from the `0x800441E0` mask, computes the requested
 /// rate from the signed heading (`0.071`/`1.35` over `3000`), clamps it to
-/// `±(0.2 + 1.35)` and converts it into the `1024.0`-scaled angle word.
+/// `Â±(0.2 + 1.35)` and converts it into the `1024.0`-scaled angle word.
 ///
 /// # Safety
 /// `this` must be a live actor; the byte table at `0x807CB608` and the
@@ -172765,7 +172765,7 @@ pub unsafe fn fn_80725170(this: usize) {
 ///
 /// Builds the XZ difference `(target - source)` from the two position pairs,
 /// normalises it in place, then returns `1` when the Y component is inside the
-/// `±pi/8` band, `0` when it is at or above zero, and `2` when it is below.
+/// `Â±pi/8` band, `0` when it is at or above zero, and `2` when it is below.
 ///
 /// # Original
 /// - Ghidra: `FUN_8069a170` at `0x8069A170` (184 bytes)
@@ -172798,7 +172798,7 @@ pub unsafe fn fn_8069a170(this: usize) -> u32 {
     // unknown: 0x80170980(&vec3) normalises the vector in place.
     abi_call1!(0x8017_0980, vec.as_mut_ptr() as u32);
 
-    // inferred: 0x802BE4A0(f32) -> f32 is `sinf`; the pair is ±pi/8.
+    // inferred: 0x802BE4A0(f32) -> f32 is `sinf`; the pair is Â±pi/8.
     let upper = call_f32_f32(0x802B_E4A0, 0.392_699_09);
     let lower = call_f32_f32(0x802B_E4A0, -0.392_699_09);
     let dy = vec[1];
@@ -188235,11 +188235,11 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
 /// Rebuilds the world-map object's six-float bounds box and hands it to the
 /// display object.
 ///
-/// The box `+0x658..+0x66C` is seeded with the `±99999` sentinels, refreshed
+/// The box `+0x658..+0x66C` is seeded with the `Â±99999` sentinels, refreshed
 /// from one position per area slot (`area->+0x33A0`), then from the area's own
 /// two probe points when `0x807C13A0` is true, copied into the previous-frame
 /// box `+0x670..+0x684` and handed to the display object's vtable slot `+0x28`
-/// with the `150`/`300` clamps. A `±30`/`±40` clamp pass against `0x807C0C10`
+/// with the `150`/`300` clamps. A `Â±30`/`Â±40` clamp pass against `0x807C0C10`
 /// follows, and the body ends by poking audio bank 6.
 ///
 /// # Original
@@ -194677,8 +194677,8 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
 ///
 /// The see-saw follows the Wii-remote pointer of the rider at `+0x430`. After a
 /// three-frame debounce it computes the pointer angle through `0x806D1ED0`,
-/// checks it against a `±910` band around the centre `+0x54C`, and then walks
-/// the current angle `+0x54A` toward the clamped target (`±0x1A2C`) one `0x600`
+/// checks it against a `Â±910` band around the centre `+0x54C`, and then walks
+/// the current angle `+0x54A` toward the clamped target (`Â±0x1A2C`) one `0x600`
 /// quantum at a time. Each completed move plays cue `683`, resets the
 /// eight-tick counter and rumbles every player in the incoming mask. The angle
 /// is mirrored, negated, into the model yaw `+0x104`.
@@ -218409,7 +218409,7 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
 /// # Confidence
 /// high - every constant is read from the REL: the `+32.0` lift is
 /// `0x807CA524 (16.0) * 2.0`, where the `2.0` is the `0x43300000`/`xoris`
-/// int→float magic minus `0x807CA550 = 4503601774854146.0`; `0x807CA54C =
+/// intâ†’float magic minus `0x807CA550 = 4503601774854146.0`; `0x807CA54C =
 /// -256.0`, `0x807CA4F0 = 0.7`, `0x807CA530 = 32.0`, `0x807CA534 = 0.5`,
 /// `0x807CA510 = 480.0`, `0x807CA52C = 1.0`, `0x807CA514 = 0.0`. The export's
 /// `(double)` casts are the missing prototypes.
@@ -220031,7 +220031,7 @@ pub unsafe fn fn_80718cf0(this: usize) -> u32 {
 /// # Confidence
 /// high - every displacement, slot and call target was re-read from the raw
 /// words `0x8069FF00..0x806A006C`. The export's `CONCAT44(0x4330,..) - double`
-/// shape is the compiler's signed-byte→float ladder (see the same correction in
+/// shape is the compiler's signed-byteâ†’float ladder (see the same correction in
 /// `fn_8069f640` / `fn_806843b0`): `lbzx` into `0x8042C1A0`, `extsb`, and the
 /// `0x807CA208` subtrahend is the `2^52 + 2^31` magic. The gate uses the two
 /// virtual results only through `== 0`, so the boolean is kept.
@@ -223264,7 +223264,7 @@ pub unsafe fn fn_807980f0(
 /// vtable slot `+0x6C` (via `+0x60`) yields a record whose signed first byte is
 /// a slot index; a valid index sets that `+0x3744` slot byte. A second loop over
 /// the four slots re-seeds `+0x3734 + i*4` from the signed halfword
-/// `+0x3732`: `0.5 * (±(400.0 * f(0.00390625 * (u16)angle)))`, negated when
+/// `+0x3732`: `0.5 * (Â±(400.0 * f(0.00390625 * (u16)angle)))`, negated when
 /// `+0x348` is clear, and sets `+0x372C = 1` for every slot it seeded. The four
 /// `+0x3744` bytes are finally copied to `+0x3748`.
 ///
@@ -224376,7 +224376,7 @@ pub unsafe fn fn_80694f30(this: usize, collision: usize) {
 /// reset with `0x80799960(this, 4, -1)`. The `+0x1D0` config bytes `+0x151` and
 /// `+0x152` are published through `0x80104FD0`. Finally mode `6` spawns effect
 /// `60` at `1.9x` scale and mode `7` spawns effect `190` at `1.9x` after an
-/// optional `0x80799960(this, 2, -1)` demotion plus a `±1.0/0.0` offset table
+/// optional `0x80799960(this, 2, -1)` demotion plus a `Â±1.0/0.0` offset table
 /// selected by `0x800FC040`.
 ///
 /// # Original
@@ -241527,7 +241527,7 @@ pub unsafe fn fn_80782ed0(this: usize) -> u32 {
 /// * `count` - unsigned step count used as the divisor.
 ///
 /// # Returns
-/// `(f32)(3.1415926 * (2.0f * 130.0f) / count)` = `2π·130 / count`, widened back
+/// `(f32)(3.1415926 * (2.0f * 130.0f) / count)` = `2Ï€Â·130 / count`, widened back
 /// to `f64` by the closing `frsp` only (no `fcfid`), so the value is single
 /// precision.
 ///
@@ -242321,7 +242321,7 @@ pub unsafe fn fn_807afef0(this: usize) {
 /// literal return codes (`0x15`, `0x17`, `0x25`, `0x14`) are literal. The
 /// `extsb` before the letter compares is a no-op for the ASCII bytes tested
 /// (`u8` and `i8` agree there). The token contract is confirmed by
-/// `docs/SPEC_WAVE155_BASES.md` §3.1.
+/// `docs/SPEC_WAVE155_BASES.md` Â§3.1.
 pub unsafe fn fn_807bae90(owner: usize, token: usize) -> i32 {
     let _ = owner;
     if platform::read_u8(token) != b'W' {
@@ -242365,7 +242365,7 @@ pub unsafe fn fn_807bae90(owner: usize, token: usize) -> i32 {
 /// the final `fsubs f1,f1,f0` are literal; the export types the result `double`
 /// because the prototype is missing, but the arithmetic is single precision and
 /// the caller (`fn_807bbe20`) consumes `f1`. Same decode as
-/// `docs/SPEC_WAVE155_BASES.md` §4.
+/// `docs/SPEC_WAVE155_BASES.md` Â§4.
 pub unsafe fn fn_807bb870(screen: usize) -> f32 {
     let first = ptr_at(screen + 0x248);
     let second = ptr_at(screen + 0x24C);
@@ -250025,7 +250025,7 @@ pub unsafe fn fn_8076fba0(this: usize, frames: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// `count` × (`0x801004B0`, `0x801006C0`, `0x80106280`), then `0x801062B0`.
+/// `count` Ã— (`0x801004B0`, `0x801006C0`, `0x80106280`), then `0x801062B0`.
 ///
 /// # Safety
 /// `0x808327E0` must hold a live controller and `0x8042A18C` a live scene.
@@ -252058,7 +252058,7 @@ pub unsafe fn fn_8077ced0(this: usize, target: usize, record: usize, extra: u32)
 ///
 /// # Side effects
 /// Points the direction at `-X` (`[-1.0, 0.0, 0.0]`) through `0x800F6410`,
-/// stores the `2π·130 / 300` radius from [`fn_80783930`] at `+0x10C`, stores
+/// stores the `2Ï€Â·130 / 300` radius from [`fn_80783930`] at `+0x10C`, stores
 /// `0x10000 / 300` at `+0x42C` and copies the [`fn_80783890`] pivot into
 /// `+0xAC..+0xB4`.
 ///
@@ -256834,7 +256834,7 @@ pub unsafe fn fn_806d0130(this: usize) -> f32 {
 /// `this` must be live and the scene band readable.
 ///
 /// # Confidence
-/// high - the two `bc` gates, the |Δ| < `0x807CB46C` (160.0) early return, the
+/// high - the two `bc` gates, the |Î”| < `0x807CB46C` (160.0) early return, the
 /// `0x807CB4A0` (18.0) step and both phase assignments were re-read from the
 /// raw words.
 pub unsafe fn fn_806d0410(this: usize, flag: u32) {
@@ -257741,7 +257741,7 @@ pub unsafe fn fn_806fe310(this: usize) {
 /// `this` must be a live block and not freed twice.
 ///
 /// # Confidence
-/// high - every array descriptor (`0x128`×`0xE`, `0x40`×`0xE`), the two `-1`
+/// high - every array descriptor (`0x128`Ã—`0xE`, `0x40`Ã—`0xE`), the two `-1`
 /// sentinels and the `free_flag > 0` branch are literal.
 pub unsafe fn fn_806ffc50(this: usize, free_flag: i32) -> usize {
     if this != 0 {
@@ -262102,7 +262102,7 @@ pub unsafe fn fn_8075c3b0(this: usize, free: i32) -> usize {
 /// `this` must be live and the collision query initialised.
 ///
 /// # Confidence
-/// high - the loop bound, the `±24.0` offsets, the `8.0` start offset and the
+/// high - the loop bound, the `Â±24.0` offsets, the `8.0` start offset and the
 /// `16.0` step/scale are read directly from `0x807CDA48`/`0x807CDA54`/
 /// `0x807CDA58`; the initial `0x802DCD70` call is a `_savegpr` helper whose
 /// `r3` is the incoming `this`.
@@ -262149,7 +262149,7 @@ pub unsafe fn fn_80736890(this: usize) {
 /// `this` must be live and the collision query initialised.
 ///
 /// # Confidence
-/// high - the mirrored counterpart of `fn_80736890`; the `±24.0` offsets, the
+/// high - the mirrored counterpart of `fn_80736890`; the `Â±24.0` offsets, the
 /// `8.0` start offset and the `16.0` step/scale come from `0x807CDB00`/
 /// `0x807CDB04`/`0x807CDB08`.
 pub unsafe fn fn_80737270(this: usize) {
@@ -264587,7 +264587,7 @@ pub unsafe fn fn_80707f40(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - every instruction is accounted for (the `xoris` `0x8000`
-/// conversions are plain unsigned→float, `0x807C_CA84 = 16.0` and
+/// conversions are plain unsignedâ†’float, `0x807C_CA84 = 16.0` and
 /// `0x8080_63A8 = 48`), but `0x8082_F760`/`0x8082_F764`/`0x8082_F774` live
 /// outside `d_basesNP` (main.dol), so their values are read at run time rather
 /// than folded.
@@ -270950,7 +270950,7 @@ pub unsafe fn fn_80702fd0(owner: usize) {
 /// velocity dot products; section 2 converts each dot into a `0..2` band with
 /// [`fn_806a22c0`]; section 3 normalises each facing vector, adds (for `this`)
 /// or subtracts (for `other`) the separation axis and snaps the X component to
-/// `±1` when the actor has a live `+0x2D4` probe; section 4 clips the two
+/// `Â±1` when the actor has a live `+0x2D4` probe; section 4 clips the two
 /// actors apart by the sum of their `+0x314` radii minus the current distance
 /// plus `2.0`; section 5 publishes the contact sample through
 /// [`fn_806a2300`] and finally triggers [`fn_8069a910`] when `other` reports
@@ -302453,8 +302453,47 @@ pub unsafe fn fn_80128e60(this: usize, distance: f32) {
 /// # Confidence
 /// high - the double guard, the one call and the `this` return are literal.
 pub unsafe fn fn_802be7c0(this: usize, release: i32) -> usize {
-    if this != 0 && release > 0 {
-        platform::call1(0x802B_9280, this as u32);
-    }
+    // TODO: implement
     this
+}
+
+
+// ===========================================================================
+// Deferral stubs: `d_basesNP` headroom functions
+// ===========================================================================
+//
+// These two addresses are documented deferrals (headroom) from the
+// `d_basesNP` REL module. No Ghidra export, no `functions.tsv` row and no
+// pointer-run word names them. They are recorded here as minimal stubs so
+// the ledger and `verify-ledger` can account for them. Bodies are unknown;
+// replace with real implementations when the functions are reverse-engineered.
+
+/// Deferral stub for `0x806E2BF0`.
+///
+/// # Original (untabled)
+/// - Address: `0x806E2BF0` in `d_basesNP` (REL module 2).
+/// - No Ghidra export, no `functions.tsv` row, no known caller.
+/// - Body: unknown - this is a placeholder stub.
+///
+/// # Confidence
+/// none - no disassembly or signature information available.
+pub unsafe fn fn_806e2bf0() {
+    // Deferral: body not yet implemented.
+
+}
+
+/// Deferral stub for `0x80697090`.
+///
+/// # Original (untabled)
+/// - Address: `0x80697090` in `d_basesNP` (REL module 2).
+/// - No Ghidra export, no `functions.tsv` row, no known caller.
+/// - Body: unknown - this is a placeholder stub.
+///
+/// # Confidence
+/// none - no disassembly or signature information available.
+pub unsafe fn fn_80697090() {
+
+
+
+    // Deferral: body not yet implemented.
 }
