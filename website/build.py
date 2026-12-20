@@ -45,7 +45,7 @@ def plain(text):
 
 
 def rows(header):
-    # Parse only the three named tables in the README progress section.
+    # Parse only the named tables in the README progress section.
     block = SECTION.split("| " + header + " |", 1)[1].split("\n\n", 1)[0]
     for row in block.splitlines()[2:]:
         yield [plain(col.strip()) for col in row.strip("|").split("|")]
@@ -88,6 +88,21 @@ def progress():
                            estimated="≈" in bar, checkpoint=note))
     if [p["phase"] for p in phases] != list(range(5)):
         raise ValueError("Expected phases 0–4 in README.md")
+    verification = []
+    for name, bar, counts, change in rows("Verification"):
+        done, total = map(int, counts.replace(",", "").split("/"))
+        value = percent(bar)
+        if not total or not 0 <= done <= total or round(100 * done / total, 2) != value:
+            raise ValueError(f"Inconsistent verification counts for {name}")
+        verification.append(
+            {
+                "name": name,
+                "completed": done,
+                "total": total,
+                "percent": value,
+                "change": change,
+            }
+        )
     engine = [dict(system=name, offline=offline, next=todo)
               for name, offline, todo in rows("System | Verified offline")]
     hooks = []
@@ -102,7 +117,7 @@ def progress():
     replay = plain(next(block for block in SECTION.split("\n\n") if "[gate]" in block)).replace("\n", " ")
     next_step = plain(SECTION.split("**Next milestone** — ")[1].split("\n\n")[0]).replace("\n", " ")
     return dict(as_of=str(DAY), rust_commit=SNAPSHOT, overall_estimate_percent=overall,
-                phases=phases, engine=engine, hooks=hooks, hook_totals=totals,
+                phases=phases, verification=verification, engine=engine, hooks=hooks, hook_totals=totals,
                 replay=replay, next=next_step, history=history(overall), sources=REFS)
 
 
@@ -281,6 +296,12 @@ def chart(points):
 
 
 def progress_page(info):
+    verification = "".join(
+        f'<tr><th scope="row">{escape(row["name"])}</th>'
+        f"<td>{meter(row['percent'], color='teal', precision=2)}</td>"
+        f"<td><strong>{row['completed']:,} / {row['total']:,}</strong><br>{escape(row['change'])}</td></tr>"
+        for row in info["verification"]
+    )
     systems = "".join(f'<tr><th scope="row">{escape(row["system"])}</th>'
                       f'<td>{escape(row["offline"])}</td><td>{escape(row["next"])}</td></tr>'
                       for row in info["engine"])
@@ -295,6 +316,12 @@ def progress_page(info):
 {phase_table(info)}
 <p class="note">≈ marks an estimate. The overall figure weights phases by
 <a href="{REFS['plan']}">planned sessions</a>. Phase 2 measures functions reached in its own sweep.</p>
+<h2>Verification checkpoints</h2>
+<div class="frame"><table class="phases" aria-label="Verification checkpoints">
+<colgroup><col><col><col></colgroup><tbody>{verification}</tbody></table></div>
+<p class="note">Changes are relative to the <a href="{REFS['previous']}">previous replay</a>.
+Compare the <a href="{REFS['baseline']}">original main-program list</a> with the
+<a href="{REFS['main-left']}">remaining cases</a>.</p>
 <h2>Engine systems</h2>
 <p class="intro">The next step is to {escape(info['next'])} <a href="{REFS['engine']}">Integration plan</a></p>
 <div class="frame"><table class="systems"><thead><tr><th>System</th><th>Verified offline</th>

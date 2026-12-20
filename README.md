@@ -17,10 +17,10 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 
 **Decompilation and native Rust port** `█████▌░░░░` **≈55%**
 
-[December 15, 2026 · `rust-guest-memory`][snapshot]
+Rust checkpoint [December 18, 2026 · `rust-guest-memory`][snapshot]
 
-The [World 1-1 replay][gate] switched in **23,043 Rust functions**.
-Of the calls checked, **28,236 passed**, **0 failed** and **1,391 were inconclusive**.
+The [World 1-1 replay][gate] switched in **23,042 Rust functions**.
+Of the 29,627 checks, **28,248 passed**, **0 failed** and **1,379 were inconclusive**.
 
 **Next milestone** — record a full playthrough with Rust functions enabled.
 Use it to compare memory, frames and audio as each native engine system
@@ -38,6 +38,16 @@ replaces its Wii counterpart.
 
 ≈ marks an estimate. The overall figure weights phases by [planned sessions][plan].
 Phase 2 uses the function count from its own course and scene sweep.
+
+### Verification checkpoints
+
+| Verification | Progress | Count | Latest change |
+|---|---|---:|---|
+| [World 1-1 checks passed][gate] | `█████████▌` 95.35% | 28,248 / 29,627 | 12 more passed at the same limit of eight checks per function. |
+| [Main-program cases closed][main-left] | `█████▍░░░░` 53.41% | 235 / 440 | 57 fewer open cases, with 205 remaining. |
+
+Changes are relative to the [previous replay][previous]. The second bar tracks
+the [original list of main-program cases][baseline] across all test runs.
 
 ### Engine systems
 
@@ -68,10 +78,10 @@ they load. A hook can be available even if the replay never calls it.
 | Menus, HUD and layouts | `█████████▉` 98.80% | 903 / 914 | 11 |
 | Audio and sequencing | `█████████▋` 96.37% | 638 / 662 | 24 |
 | Resources and archives | `█████████▉` 99.66% | 1,445 / 1,450 | 5 |
-| Runtime and input | `█████████▋` 95.71% | 2,431 / 2,540 | 109 |
+| Runtime and input | `█████████▋` 95.67% | 2,430 / 2,540 | 110 |
 | Boot | `████████▏░` 81.82% | 9 / 11 | 2 |
 | Gameplay | `█████████▉` 99.95% | 13,200 / 13,207 | 7 |
-| **All systems** | `█████████▉` 99.15% | 20,077 / 20,250 | 173 |
+| **All systems** | `█████████▉` 99.14% | 20,076 / 20,250 | 174 |
 
 <details>
 <summary>Function milestones and replay history</summary>
@@ -88,8 +98,8 @@ they load. A hook can be available even if the replay never calls it.
 
 The [December 10 replay][seeded] switched in 20,092 tabled and 2,569 untabled
 functions. It validated 394,335 calls with zero failures and 13,605 inconclusive.
-The [December 15 replay][gate] used a budget of eight checks per function.
-The [exclusion list][hooks] contains 63 addresses.
+The [exclusion list][hooks] now contains 64 addresses. The checker skips
+[SRAM initialization][sram] because it cannot reproduce the hardware transfer.
 See the remaining [main program][main-left] and [untabled][untabled-left] cases.
 
 Of the 1,601 candidates, 1,427 have their own Rust bodies, 173 are interior
@@ -103,46 +113,53 @@ The [session ranges][plan] imply roughly 66–165 sessions remaining, or about
 </details>
 
 <details>
-<summary>Contributions by AI and owner · 462 non-merge commits through <code>a15cc0c</code></summary>
+<summary>Contributions by AI and owner · 486 non-merge commits through <code>f5dbdda</code></summary>
 
 | AI | Share of commits | Commits | Attribution |
 |---|---|---:|---|
-| Claude | `█████▏░░░░` 51.1% | 236 | 196 Opus 5.5, 12 Fable 5.2, 28 Beam Contributor |
-| DeepSeek | `███▉░░░░░░` 38.5% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
-| Codex | `▍░░░░░░░░░` 3.7% | 17 | Jett's AI |
-| Ryan's AI | `▎░░░░░░░░░` 2.8% | 13 | Model unknown |
-| Jett's AI | `▎░░░░░░░░░` 2.4% | 11 | Model unrecorded, including `a2c5356` and `a939197` |
-| Gemini | `▏░░░░░░░░░` 1.5% | 7 | Jett's AI |
+| Claude | `█████▎░░░░` 53.1% | 258 | 200 Opus 5.5, 12 Fable 5.2, 30 Beam Contributor, 16 from [handoff notes][handoffs] |
+| DeepSeek | `███▋░░░░░░` 36.6% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
+| Codex | `▍░░░░░░░░░` 3.5% | 17 | Jett's AI |
+| Ryan's AI | `▎░░░░░░░░░` 2.9% | 14 | Model unknown |
+| Jett's AI | `▎░░░░░░░░░` 2.5% | 12 | Model unrecorded, including `fb792dd` |
+| Gemini | `▏░░░░░░░░░` 1.4% | 7 | Jett's AI |
 
 | Owner | Share of commits | Commits | Lines added |
 |---|---|---:|---:|
-| Jett | `█████████▊` 97.2% | 449 | 3,438,812 (95.1%) |
-| Ryan | `▎░░░░░░░░░` 2.8% | 13 | 176,265 (4.9%) |
+| Jett | `█████████▊` 97.1% | 472 | 3,467,330 (95.2%) |
+| Ryan | `▎░░░░░░░░░` 2.9% | 14 | 176,266 (4.8%) |
 
-These totals cover [`rust-guest-memory` through `a15cc0c`][credits].
+These totals extend the [previous count][prior-credits] through [`f5dbdda`][credits]
+on `rust-guest-memory`. New credits use commit trailers, the [port plan][plan]
+and named handoff entries. Commits without attribution stay with the owner.
 
 </details>
 
-[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93
-[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93
-[layouts]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/layouts/actor
-[sweep]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/CONTEXT.md#L152-L158
-[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
-[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/RUST_PLAN.md#rough-size
-[tests]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/CONTEXT.md#L667-L687
-[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/RUST_PLAN.md#phase-3-integration-checkpoints
-[ash]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/crates/vk-render/Cargo.toml#L6-L10
-[d3d]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/RUST_PLAN.md#L2874
-[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/crates/native-hooks/src/lib.rs#L17045-L17205
-[owners]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/CONTEXT.md#L112-L149
-[audit]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/rust-plan/audit-final.md
-[candidates]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/rust-plan/phase15
-[closure]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/rust-plan/phase15/closure.md
+[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb
+[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/8510673a8a8d25f28178c91a2ced85c598bb9cfb
+[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93
+[baseline]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c66576bc41cba434ecc61a401b7e1c3536e06/docs/rust-plan/main-bodies-left-out.tsv
+[sram]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/ec4e4cbb4618637791e1c9246a5a15520a86a0d8
+[layouts]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/layouts/actor
+[sweep]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L152-L158
+[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
+[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#rough-size
+[tests]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L708-L728
+[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#phase-3-integration-checkpoints
+[ash]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/crates/vk-render/Cargo.toml#L6-L10
+[d3d]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#L2874
+[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/crates/native-hooks/src/lib.rs#L17046-L17205
+[owners]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L112-L149
+[audit]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/audit-final.md
+[candidates]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15
+[closure]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15/closure.md
 [adapters]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/a2c5356fc45d1d195cc4a139383db371a1cefbdc
 [seeded]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/5c3c66576bc41cba434ecc61a401b7e1c3536e06
-[main-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/rust-plan/main-bodies-left-out.tsv
-[untabled-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93/docs/rust-plan/phase15-left-out.tsv
-[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a15cc0c769e8f7e5e89ff3e801db388a3eb548ee
+[main-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/main-bodies-left-out.tsv
+[untabled-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15-left-out.tsv
+[prior-credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a15cc0c769e8f7e5e89ff3e801db388a3eb548ee
+[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/f5dbddaa2839038b09dbeced4b91ae4c127b3b43
+[handoffs]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/f5dbddaa2839038b09dbeced4b91ae4c127b3b43/CONTEXT.md#L315-L578
 
 ## New here?
 
