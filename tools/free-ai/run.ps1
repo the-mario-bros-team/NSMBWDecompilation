@@ -63,7 +63,7 @@ if ($LASTEXITCODE -ne 0) { git rebase --abort; throw 'STOP: rebase conflict on f
 $ctx = Get-Content CONTEXT.md -Raw -Encoding utf8
 $holding = ($ctx -split '## Holding')[1] -split '## Current state' | Select-Object -First 1
 # Only the part of each claim line before "not `"/"except `" counts ("..., not `src/player/`" is NOT a claim).
-$held = foreach ($line in $holding -split "`n" | Where-Object { $_ -match '^- ' }) {
+$held = foreach ($line in $holding -split "`n" | Where-Object { $_ -match '^- ' -and $_ -notmatch '^- Free-AI worker' }) {
     $claimed = ($line -split 'not\s+`|except\s+`')[0]
     [regex]::Matches($claimed, '`(src/[^`]+?)`') | ForEach-Object { $_.Groups[1].Value.TrimEnd('/') }
 }
