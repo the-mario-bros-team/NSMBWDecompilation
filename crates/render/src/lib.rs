@@ -131,6 +131,47 @@ pub struct EfbSnapshot {
     pub depth: Vec<u32>,
 }
 
+/// Which retained XFB image to read, by physical address.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum XfbSelection {
+    /// Read this address only, even if another XFB was copied more recently.
+    Exact(u32),
+    /// Read the VI address, falling back to the latest retained copy as presentation does.
+    Presented(u32),
+}
+
+impl XfbSelection {
+    /// Returns the selected address and whether presentation fell back to another address.
+    #[doc(hidden)] // Shared by the backends for both presentation and readback.
+    pub fn resolve<T>(self, copies: &HashMap<u32, (T, u64)>) -> Option<(u32, bool)> {
+        let (addr, allow_fallback) = match self {
+            Self::Exact(addr) => (addr, false),
+            Self::Presented(addr) => (addr, true),
+        };
+        if copies.contains_key(&addr) {
+            Some((addr, false))
+        } else if allow_fallback {
+            copies
+                .iter()
+                .max_by_key(|(_, (_, serial))| *serial)
+                .map(|(&addr, _)| (addr, true))
+        } else {
+            None
+        }
+    }
+}
+
+/// Raw pixels of a retained XFB copy at the renderer's copy resolution.
+pub struct XfbSnapshot {
+    pub addr: u32,
+    /// The VI address was missing and the presented selection used another copy.
+    pub used_fallback: bool,
+    pub width: u32,
+    pub height: u32,
+    /// Packed, top-to-bottom RGBA8 rows before window overlays or letterboxing.
+    pub rgba: Vec<u8>,
+}
+
 /// A solid rectangle drawn over the presented image, in window pixels.
 #[derive(Clone, Copy, Debug)]
 pub struct OverlayRect {
@@ -220,6 +261,9 @@ pub trait Backend: Send {
     fn finish(&mut self) -> Res<()>;
     /// The EFB at native resolution (waits for the GPU).
     fn efb_snapshot(&mut self) -> Res<EfbSnapshot>;
+    /// Reads the selected retained XFB, waiting for its GPU copy. Returns
+    /// `None` if selection finds no image. A copy can be reused across fields.
+    fn xfb_snapshot(&mut self, selection: XfbSelection) -> Res<Option<XfbSnapshot>>;
     /// A renderer of the same kind presenting to another window on this
     /// one's GPU (a player's window), which may draw on another thread.
     fn new_sharing(&self, display: RawDisplayHandle, window: RawWindowHandle, opts: Options) -> Res<Box<dyn Backend>>;
@@ -238,6 +282,25 @@ pub fn blend_key(r: &Raster) -> u32 {
 
 /// Pipeline key bit: the fragment shader leaves depth to the rasteriser.
 pub const EARLY_DEPTH: u32 = 1 << 17;
+
+/// Pipeline key bit: test and write raster depth before fragment shading.
+pub const FORCE_EARLY_DEPTH: u32 = 1 << 26;
+
+/// Pipeline key bits selecting the fragment shader's depth behavior.
+pub fn depth_key(zmode: u32, s: &[u32]) -> u32 {
+    if !rasterised_depth(s) {
+        return 0;
+    }
+    // GXSetZCompLoc moves Z comparison ahead of TEV/alpha comparison.
+    // With updates enabled, an alpha discard must leave that depth write intact.
+    const BEFORE_TEXTURE: u32 = 1 << 6;
+    const TEST_AND_WRITE: u32 = 0x11;
+    if s[sh::PE_CONTROL] & BEFORE_TEXTURE != 0 && zmode & TEST_AND_WRITE == TEST_AND_WRITE {
+        EARLY_DEPTH | FORCE_EARLY_DEPTH
+    } else {
+        EARLY_DEPTH
+    }
+}
 
 /// Draw pipelines New Super Mario Bros. Wii uses, built at startup before
 /// any saved list exists: the keys `cache/pipelines.keys` held after runs
@@ -378,6 +441,23 @@ pub struct CopyParams {
     pub dst: [f32; 2],
     pub format: u32,
     pub flags: u32,
+}
+
+impl CopyParams {
+    /// Copy parameters for a cached GX texture or its RAM writeback.
+    pub fn texture(c: &gx::CopyTex, src: [f32; 4], dst: [f32; 2]) -> Self {
+        let mut flags = u32::from(c.intensity) | u32::from(c.depth) << 1 | u32::from(c.efb_alpha) << 2;
+        let native = src == [c.src.x as f32, c.src.y as f32, c.src.w as f32, c.src.h as f32] && dst == [c.w as f32, c.h as f32];
+        if let Some(filter) = c.filter.filter(|_| native) {
+            flags |= (1 << 3)
+                | u32::from(filter.clamp) << 4
+                | u32::from(filter.above) << 6
+                | u32::from(filter.below) << 13
+                | u32::from(filter.center) << 20
+                | u32::from(filter.gamma) << 28;
+        }
+        Self { src, dst, format: c.format, flags }
+    }
 }
 
 /// The XFB letterboxed into a `tw` x `th` target at `aspect`: x, y, w, h.

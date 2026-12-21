@@ -31,7 +31,8 @@ use std::time::Instant;
 
 use gx::{sh, Cmd, Output, Rect, Vertex, NO_TEXTURE, SHADING_WORDS};
 use raw_window_handle::{RawDisplayHandle, RawWindowHandle};
-use render::{as_bytes, at_scale, blend_key, rasterised_depth, Api, Backend, Blend, BlendFactor, CopyParams, EfbSnapshot, FrameStats, Options, OverlayRect, Res, UiFrame, Writeback, EARLY_DEPTH, EFB_H, EFB_W, MAX_XFBS};
+use render::{as_bytes, at_scale, blend_key, depth_key, Api, Backend, Blend, BlendFactor, CopyParams, EfbSnapshot, FrameStats, Options, OverlayRect, Res, UiFrame, Writeback, EARLY_DEPTH, EFB_H, EFB_W, FORCE_EARLY_DEPTH, MAX_XFBS};
+use render::{XfbSelection, XfbSnapshot};
 use windows::core::{Interface, PCSTR};
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, RECT};
 use windows::Win32::Graphics::Direct3D::*;
@@ -54,8 +55,8 @@ const SWAP_FORMAT: DXGI_FORMAT = DXGI_FORMAT_B8G8R8A8_UNORM;
 const VERTEX_SIZE: u32 = std::mem::size_of::<Vertex>() as u32;
 const SWAP_BUFFERS: u32 = 3;
 
-/// Pipeline key bits beyond `render::blend_key`'s (and `EARLY_DEPTH`): the
-/// cull mode and the depth mode, baked into Direct3D 12 pipelines.
+/// Pipeline key bits for cull mode and depth mode, baked into Direct3D 12
+/// pipelines alongside the blend and fragment shader depth bits.
 const CULL_SHIFT: u32 = 18;
 const ZMODE_SHIFT: u32 = 20;
 
@@ -439,12 +440,12 @@ fn create_pipeline(gpu: &Gpu, key: u32) -> Res<ID3D12PipelineState> {
         ..Default::default()
     };
     let uint = uses_uint(key, gpu.logic_ops);
-    let fs = if uint {
-        &gpu.shaders.uber.fs_logic
-    } else if key & EARLY_DEPTH != 0 {
-        &gpu.shaders.uber.fs_early
-    } else {
-        &gpu.shaders.uber.fs
+    let fs = match (uint, key & FORCE_EARLY_DEPTH != 0) {
+        (true, true) => &gpu.shaders.uber.fs_logic_forced,
+        (true, false) => &gpu.shaders.uber.fs_logic,
+        (false, true) => &gpu.shaders.uber.fs_forced,
+        (false, false) if key & EARLY_DEPTH != 0 => &gpu.shaders.uber.fs_early,
+        (false, false) => &gpu.shaders.uber.fs,
     };
     let mut desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC {
         pRootSignature: borrowed_root(&gpu.root),
@@ -1499,6 +1500,26 @@ impl Renderer {
         Ok(EfbSnapshot { color, depth })
     }
 
+    pub fn xfb_snapshot(&mut self, selection: XfbSelection) -> Res<Option<XfbSnapshot>> {
+        let Some((addr, used_fallback)) = selection.resolve(&self.xfbs) else {
+            return Ok(None);
+        };
+        let mut readback = None;
+        self.one_shot(|r, list| {
+            readback = Some(r.record_xfb_readback(list, addr)?);
+            Ok(())
+        })?;
+        let (mut buf, width, height, pitch) = readback.ok_or("XFB readback was not recorded")?;
+        let rgba = Self::xfb_readback_bytes(&mut buf, width, height, pitch);
+        Ok(Some(XfbSnapshot {
+            addr,
+            used_fallback,
+            width,
+            height,
+            rgba,
+        }))
+    }
+
     fn upload_textures(&mut self, f: usize, list: &ID3D12GraphicsCommandList, out: &Output) -> Res<()> {
         self.stats.uploads = out.new_textures.len();
         fn source(t: &gx::texture::NewTexture) -> (u32, u32, &[Vec<u8>]) {
@@ -1779,7 +1800,7 @@ impl Renderer {
         for c in &out.cmds {
             match *c {
                 Cmd::Draw(d) => {
-                    if d.scissor.w == 0 || d.scissor.h == 0 || d.raster.cull == 3 {
+                    if d.scissor_empty_at_scale(self.sy()) || d.raster.cull == 3 {
                         continue;
                     }
                     if !drawing {
@@ -1788,8 +1809,9 @@ impl Renderer {
                         bound = None;
                         last_scissor = None;
                     }
-                    let early = out.shadings.get(d.shading as usize).is_some_and(|s| rasterised_depth(&s.0));
-                    let key = full_key(blend_key(&d.raster) | if early { EARLY_DEPTH } else { 0 }, d.raster.cull, d.raster.zmode);
+                    let z = d.raster.zmode;
+                    let depth = out.shadings.get(d.shading as usize).map_or(0, |s| depth_key(z, &s.0));
+                    let key = full_key(blend_key(&d.raster) | depth, d.raster.cull, z);
                     if bound != Some(key) {
                         let p = self.pipeline(key)?;
                         unsafe { list.SetPipelineState(&p) };
@@ -1862,18 +1884,17 @@ impl Renderer {
                 }
                 Cmd::CopyTex(c) => {
                     drawing = false;
-                    let flags = u32::from(c.intensity) | u32::from(c.depth) << 1 | u32::from(c.efb_alpha) << 2;
                     let src = self.scaled_f(c.src);
                     if let Some(dst) = self.textures.get_mut(&c.id) {
                         transition(list, dst, D3D12_RESOURCE_STATE_RENDER_TARGET);
-                        let params = CopyParams { src, dst: [dst.w as f32, dst.h as f32], format: c.format, flags };
+                        let params = CopyParams::texture(&c, src, [dst.w as f32, dst.h as f32]);
                         let rtv = dst.rtv.unwrap();
                         self.copy_pass(f, list, rtv, params)?;
                         let dst = self.textures.get_mut(&c.id).unwrap();
                         transition(list, dst, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
                     }
                     if let Some(buffer) = &readback {
-                        let params = CopyParams { src, dst: [c.w as f32, c.h as f32], format: c.format, flags };
+                        let params = CopyParams::texture(&c, src, [c.w as f32, c.h as f32]);
                         let pitch = self.copy_to_native(list, f, params, buffer, readback_at)?;
                         self.frames[f].writebacks.push(PendingWriteback { addr: c.addr, ram_hash: c.ram_hash, tex_format: c.tex_format, w: c.w, h: c.h, stride: c.stride, offset: readback_at as usize, pitch });
                         readback_at += row_bytes(c.w, c.h);
@@ -1975,20 +1996,50 @@ impl Renderer {
         Ok(())
     }
 
+    fn record_xfb_readback(
+        &mut self,
+        list: &ID3D12GraphicsCommandList,
+        addr: u32,
+    ) -> Res<(Buffer, u32, u32, usize)> {
+        let (img, _) = self.xfbs.get_mut(&addr).unwrap();
+        let (w, h) = (img.w, img.h);
+        let pitch = (w * 4).next_multiple_of(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT);
+        let buf = create_buffer(
+            &self.device,
+            u64::from(pitch) * u64::from(h),
+            D3D12_HEAP_TYPE_READBACK,
+        )?;
+        transition(list, img, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        let fp = D3D12_PLACED_SUBRESOURCE_FOOTPRINT {
+            Offset: 0,
+            Footprint: D3D12_SUBRESOURCE_FOOTPRINT {
+                Format: COLOR,
+                Width: w,
+                Height: h,
+                Depth: 1,
+                RowPitch: pitch,
+            },
+        };
+        copy_image_to_buffer(list, &img.res, fp, &buf.res, (0, 0, w, h));
+        transition(list, img, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        Ok((buf, w, h, pitch as usize))
+    }
+
+    fn xfb_readback_bytes(buf: &mut Buffer, width: u32, height: u32, pitch: usize) -> Vec<u8> {
+        let bytes: &[u8] = buf.bytes();
+        (0..height as usize)
+            .flat_map(|y| bytes[y * pitch..][..width as usize * 4].iter().copied())
+            .collect()
+    }
+
     fn present(&mut self, f: usize, list: &ID3D12GraphicsCommandList, xfb_addr: u32, width: u32, height: u32) -> Res<bool> {
-        let xfb = self.xfbs.get(&xfb_addr).map(|_| xfb_addr).or_else(|| self.xfbs.iter().max_by_key(|(_, (_, s))| *s).map(|(a, _)| *a));
+        let xfb = XfbSelection::Presented(xfb_addr)
+            .resolve(&self.xfbs)
+            .map(|(addr, _)| addr);
         let mut readback = None;
         if let Some(addr) = xfb.filter(|_| self.screenshot.is_some()) {
             let path = self.screenshot.take().unwrap();
-            let (img, _) = self.xfbs.get_mut(&addr).unwrap();
-            let (w, h) = (img.w, img.h);
-            let pitch = (w * 4).next_multiple_of(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT);
-            let buf = create_buffer(&self.device, u64::from(pitch * h), D3D12_HEAP_TYPE_READBACK)?;
-            transition(list, img, D3D12_RESOURCE_STATE_COPY_SOURCE);
-            let fp = D3D12_PLACED_SUBRESOURCE_FOOTPRINT { Offset: 0, Footprint: D3D12_SUBRESOURCE_FOOTPRINT { Format: COLOR, Width: w, Height: h, Depth: 1, RowPitch: pitch } };
-            copy_image_to_buffer(list, &img.res, fp, &buf.res, (0, 0, w, h));
-            transition(list, img, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-            readback = Some((path, buf, w, h, pitch as usize));
+            readback = Some((path, self.record_xfb_readback(list, addr)?));
         }
 
         let mut index = None;
@@ -2041,10 +2092,9 @@ impl Renderer {
         self.frames[f].retired_images.append(&mut self.trash_images);
         self.frames[f].retired_buffers.append(&mut self.trash_buffers);
         self.frames[f].retired_spare.append(&mut self.trash_spare);
-        if let Some((path, mut buf, w, h, pitch)) = readback {
+        if let Some((path, (mut buf, w, h, pitch))) = readback {
             self.wait_fence(self.fence_value)?;
-            let s = buf.bytes();
-            let pixels: Vec<u8> = (0..h as usize).flat_map(|y| s[y * pitch..][..w as usize * 4].to_vec()).collect();
+            let pixels = Self::xfb_readback_bytes(&mut buf, w, h, pitch);
             render::save_png(&path, w, h, &pixels)?;
         }
         Ok(presented)
@@ -2227,6 +2277,9 @@ impl Backend for Renderer {
     }
     fn efb_snapshot(&mut self) -> Res<EfbSnapshot> {
         Renderer::efb_snapshot(self)
+    }
+    fn xfb_snapshot(&mut self, selection: XfbSelection) -> Res<Option<XfbSnapshot>> {
+        Renderer::xfb_snapshot(self, selection)
     }
     fn new_sharing(&self, display: RawDisplayHandle, window: RawWindowHandle, opts: Options) -> Res<Box<dyn Backend>> {
         let _ = display;

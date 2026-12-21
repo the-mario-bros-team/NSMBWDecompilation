@@ -1,0 +1,68 @@
+{
+  "name": "daEnDoor_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_538"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d4"
+    },
+    {
+      "offset": 1496,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5d8"
+    }
+  ]
+}

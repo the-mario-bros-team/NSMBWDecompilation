@@ -1,0 +1,26 @@
+{
+  "name": "dSmallScoreManager_c",
+  "base": "dBase_c",
+  "size": 18968,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 18960,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4a10"
+    },
+    {
+      "offset": 18964,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4a14"
+    }
+  ]
+}

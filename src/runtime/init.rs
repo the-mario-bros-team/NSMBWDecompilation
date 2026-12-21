@@ -578,7 +578,7 @@ pub unsafe fn os_init() {
         // inferred: the two words and the date form one contiguous 16-byte
         // stack record; only the first two words are passed as pointers to
         // 0x801af5d0.
-        let mut record = [0u8; 16];
+        let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
         record[0..4].copy_from_slice(&read_u32(sda2(-0x4fb8)).to_be_bytes());
         record[4..8].copy_from_slice(&read_u32(sda2(-0x4fb4)).to_be_bytes());
         record[8] = (date_word >> 24) as u8;
@@ -593,7 +593,9 @@ pub unsafe fn os_init() {
         // observed: compares the installed firmware date with 0x80003188; a
         // shorter/older date shows the "incompatible firmware" error screen.
         let required = read_u32(0x8000_3188);
-        if (date_word >> 16) & 0xff != (required >> 16) & 0xff
+        // observed: `rlwinm r8,r11,16,24,31` (a byte) is compared with
+        // `rlwinm r0,r3,16,16,31` (the full halfword).
+        if (date_word >> 16) & 0xff != (required >> 16) & 0xffff
             || (date_word & 0x00ff_ffff) < (required & 0x00ff_ffff)
         {
             sdk_printf(0x8033_2568, &[]); // "OS_ERROR : This firmware is an incompatible version"

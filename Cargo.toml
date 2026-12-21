@@ -6,11 +6,18 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+guest-memory = ["dep:guest-cpu", "dep:guest-mem"]
+
+[dependencies]
+guest-cpu = { path = "crates/guest-cpu", optional = true }
+guest-mem = { path = "crates/guest-mem", optional = true }
+
 # The port (docs/PORT_PLAN.md) lives under crates/. `default-members` keeps a
 # plain `cargo check` (and scripts/check.ps1) on the reconstruction only; build
 # the port with `cargo run -p frontend`.
 [workspace]
-members = [".", "crates/frontend", "crates/guest-mem", "crates/guest-cpu", "crates/hle-ios", "crates/hw", "crates/hle-os", "crates/gx", "crates/vk-render", "crates/render", "crates/d3d-render", "crates/input", "crates/ppc-recomp", "crates/game-recomp", "crates/game-recomp/shards/*", "crates/port-update", "crates/launcher", "crates/android", "crates/disc-image", "crates/netplay", "crates/game-version"]
+members = [".", "crates/frontend", "crates/guest-mem", "crates/guest-cpu", "crates/hle-ios", "crates/hw", "crates/hle-os", "crates/native-hooks", "crates/gx", "crates/vk-render", "crates/render", "crates/d3d-render", "crates/input", "crates/ppc-recomp", "crates/game-recomp", "crates/game-recomp/shards/*", "crates/port-update", "crates/launcher", "crates/android", "crates/disc-image", "crates/netplay", "crates/game-version"]
 default-members = ["."]
 
 [profile.release]
@@ -33,6 +40,9 @@ debug = false
 [profile.quick]
 inherits = "release"
 lto = false
+# The Rust-body checker catches a panicking body and counts the call as
+# failed, so one gate run reports every bad body (release aborts instead).
+panic = "unwind"
 
 # Release plus debug info, for sampling profilers: `cargo build --profile profiling -p frontend`.
 [profile.profiling]

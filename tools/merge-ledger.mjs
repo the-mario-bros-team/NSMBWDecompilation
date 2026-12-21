@@ -82,7 +82,15 @@ function moduleOf(rec) {
 }
 
 const records = [...byKey.values()];
-for (const r of records) r.module = moduleOf(r);
+// Keep the original module for coverage and stable ledger line numbers.
+// A function can move more than once. The last destination is its source file.
+const moves = fs.readFileSync(path.join(root, 'docs/rust-plan/MOVED.tsv'), 'utf8');
+const currentFiles = new Map();
+for (const line of moves.trimEnd().split(/\r?\n/).slice(1)) {
+  const [address, , , file] = line.split('\t');
+  currentFiles.set(address.toLowerCase().replace(/^0x/, ''), file);
+}
+for (const r of records) r.rust_file = currentFiles.get(r.address) ?? r.rust_file;
 records.sort((a, b) => {
   if (a.module !== b.module) return a.module.localeCompare(b.module);
   return parseInt(a.address, 16) - parseInt(b.address, 16);

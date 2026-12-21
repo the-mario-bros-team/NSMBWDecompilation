@@ -1,0 +1,634 @@
+class	file	function	parameter	reason
+dAcPy_c	src/player/player.rs	fn_80126630	object	vtable
+dAcPy_c	src/player/player.rs	fn_80126970	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80126a80	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80126e90	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80126f40	object	vtable
+dAcPy_c	src/player/player.rs	fn_801270f0	object	vtable
+dAcPy_c	src/player/player.rs	fn_80127340	object	vtable
+dAcPy_c	src/player/player.rs	fn_80127990	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80128220	object	vtable
+dAcPy_c	src/player/player.rs	fn_801286d0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_801287b0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80128980	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80128d20	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80128d60	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80129330	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80129500	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80129790	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012a210	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012a430	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012a800	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012ae60	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012b1d0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012b3b0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012b5b0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012ccd0	object	vtable
+dAcPy_c	src/player/player.rs	fn_8012d490	object	vtable
+dAcPy_c	src/player/player.rs	fn_8012f060	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012f0f0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012f340	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012f460	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012f4c0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8012fef0	object	bl from 801305b0
+dAcPy_c	src/player/player.rs	fn_80130c10	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80130f40	ride	bl from 80131470,80131870
+dAcPy_c	src/player/player.rs	fn_80132580	object	bl from 801359c0
+dAcPy_c	src/player/player.rs	fn_801335d0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80133a60	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80133cb0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80133f50	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80134050	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80134100	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80134280	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80134990	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80135350	actor	bl from 801359c0
+dAcPy_c	src/player/player.rs	fn_801353b0	actor	bl from 801359c0
+dAcPy_c	src/player/player.rs	fn_80135720	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_801359c0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80135c20	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80135f20	actor	bl from 80136e10
+dAcPy_c	src/player/player.rs	fn_80136190	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80136340	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_801368f0	actor	bl from 80136c10
+dAcPy_c	src/player/player.rs	fn_80136c90	actor	bl from 80136c10,80136e10
+dAcPy_c	src/player/player.rs	fn_80137230	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_801376d0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_801377a0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80137800	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_801379b0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_801379f0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80137e20	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_801380d0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80139a10	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013b230	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013b320	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013b3d0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013b550	actor	vtable
+dAcPy_c	src/player/player.rs	fn_8013b610	actor	vtable
+dAcPy_c	src/player/player.rs	fn_8013b7a0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013b840	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013b8c0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013bdd0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013be80	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013c3f0	actor	bl from 8013cc90
+dAcPy_c	src/player/player.rs	fn_8013c660	actor	bl from 8013ca80
+dAcPy_c	src/player/player.rs	fn_8013ca80	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013cb90	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013cc90	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013eff0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013f950	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013f9a0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013fb40	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013fbb0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_8013fbf0	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80140590	object	vtable
+dAcPy_c	src/player/player.rs	fn_80140670	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80140af0	object	vtable
+dAcPy_c	src/player/player.rs	fn_80140cd0	object	vtable
+dAcPy_c	src/player/player.rs	fn_80140db0	object	vtable
+dAcPy_c	src/player/player.rs	fn_80140e10	object	vtable
+dAcPy_c	src/player/player.rs	fn_80140ee0	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80141140	object	member pointer; bl from 
+dAcPy_c	src/player/player.rs	fn_80143530	object	vtable
+dAcPy_c	src/player/player.rs	fn_80144110	object	vtable
+dAcPy_c	src/player/player.rs	fn_801446e0	object	vtable
+dAcPy_c	src/player/player.rs	fn_80145040	object	vtable
+dAcPy_c	src/player/player.rs	fn_801461d0	object	vtable
+dAcPy_c	src/player/player.rs	wm_action_finish_check	actor	vtable
+dAcPy_c	src/player/player.rs	wm_atitismoke_effect	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_clamp_slide_speed	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_clear_action_bits	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_clear_idle_bits	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_clear_move_bits	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_clear_sound_bits	actor	vtable
+dAcPy_c	src/player/player.rs	wm_flutterkick_effects	actor	bl from 801305b0,80131470
+dAcPy_c	src/player/player.rs	wm_get_motion_table	actor	vtable
+dAcPy_c	src/player/player.rs	wm_land_condition_set	actor	bl from 8013e400
+dAcPy_c	src/player/player.rs	wm_landing_enter	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_landing_finish	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_landing_recover	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_landing_setup_speed	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_landing_sound_stop	actor	bl from 8013cb90
+dAcPy_c	src/player/player.rs	wm_landing_state_machine	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_landing_update	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_magmawave_transition	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_movecliff_effect_a	actor	bl from 80135530
+dAcPy_c	src/player/player.rs	wm_movecliff_effect_b	actor	bl from 801359c0
+dAcPy_c	src/player/player.rs	wm_slide_begin	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_slide_cancel	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_slide_update	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_stop_anim	wm	vtable
+dAcPy_c	src/player/player.rs	wm_stop_two_states	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_swim_begin	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_swim_cancel	actor	vtable
+dAcPy_c	src/player/player.rs	wm_swim_drift_update	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_swim_update	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_swimpaddle_effects	actor	bl from 801305b0,80131470
+dAcPy_c	src/player/player.rs	wm_update_held_item	wm	vtable
+dAcPy_c	src/player/player.rs	wm_wallkick_effect	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_water_begin	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_water_cancel	actor	member pointer; bl from 
+dAcPy_c	src/player/player.rs	wm_waterswim_effect	actor	bl from 801305b0,80131470
+dActor_c	src/actors/base/actor.rs	fn_80064380	param_1	vtable
+dActor_c	src/actors/base/actor.rs	fn_80065080	player	vtable
+dActor_c	src/actors/base/actor.rs	fn_80065a00	_unused	vtable
+dActor_c	src/actors/base/actor.rs	fn_80065a40	player	vtable
+dActor_c	src/actors/base/actor.rs	fn_80065ac0	player	vtable
+dBaseActor_c	src/actors/base/base_actor.rs	fn_8006ca40	_this	vtable
+dBc_c	src/stage/bc.rs	fn_8006d440	node	bl from 8006d000,80071210
+dBc_c	src/stage/bc.rs	fn_80073670	bias	member pointer; bl from 80073210,80073210,80073210
+dBc_c	src/stage/bc.rs	fn_80073b40	param_1	member pointer; bl from 
+dBc_c	src/stage/bc.rs	fn_800743d0	param_1	member pointer; bl from 
+dBc_c	src/stage/bc.rs	fn_800751c0	layer	bl from 80075090
+dBg_c	src/stage/bg.rs	bg_unit_cell_pair	owner	bl from 800774a0
+dWarningManager_c	src/menus/warning_manager.rs	fn_8010de30	object	member pointer; bl from 
+daBigHanaMgr_c	src/stage/big_hana_mgr.rs	fn_806513f0	actor	vtable
+daBigHanaMgr_c	src/stage/big_hana_mgr.rs	fn_80651470	actor	vtable
+daBigHanaMgr_c	src/stage/big_hana_mgr.rs	fn_806515b0	actor	bl from 80651a60
+daBigHanaMgr_c	src/stage/big_hana_mgr.rs	fn_806517c0	actor	bl from 80651910
+daBigHanaMgr_c	src/stage/big_hana_mgr.rs	fn_80651910	actor	member pointer; bl from 
+daBigHanaMgr_c	src/stage/big_hana_mgr.rs	fn_80651990	actor	member pointer; bl from 
+daBlockWindTag_c	src/stage/block_wind_tag.rs	fn_80656040	actor	vtable
+daBlockWindTag_c	src/stage/block_wind_tag.rs	fn_806566f0	actor	member pointer; bl from 
+daBombJrC_c	src/bosses/bomb_jr_c.rs	fn_80657bb0	actor	bl from 80658280
+daBombJrC_c	src/bosses/bomb_jr_c.rs	fn_80658280	actor	member pointer; bl from 
+daBombJrC_c	src/bosses/bomb_jr_c.rs	fn_806584b0	actor	member pointer; bl from 
+daBombJrC_c	src/bosses/bomb_jr_c.rs	fn_80658610	actor	member pointer; bl from 
+daBossKoopaJrDemo_c	src/bosses/boss_koopa_jr_demo.rs	fn_80664050	r3	vtable
+daBossKoopaJrDemo_c	src/bosses/boss_koopa_jr_demo.rs	fn_80664580	actor	member pointer; bl from 
+daCastleBossKey_c	src/bosses/castle_boss_key.rs	fn_8066c7f0	actor	member pointer; bl from 
+daCastleBossKey_c	src/bosses/castle_boss_key.rs	fn_8066c870	actor	member pointer; bl from 
+daCastleBossKey_c	src/bosses/castle_boss_key.rs	fn_8066cae0	actor	member pointer; bl from 
+daCastleBossKey_c	src/bosses/castle_boss_key.rs	fn_8066cb40	actor	member pointer; bl from 
+daCastleBossKey_c	src/bosses/castle_boss_key.rs	fn_8066cc90	actor	member pointer; bl from 
+daCastleBossKey_c	src/bosses/castle_boss_key.rs	fn_8066cd70	actor	member pointer; bl from 
+daCastleKokoopaDemo1st_c	src/bosses/castle_kokoopa_demo1st.rs	fn_8066d800	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0d5b0	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0d8a0	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0d8f0	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0d940	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0d990	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0d9e0	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0da30	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0dac0	actor	vtable
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0e190	actor	member pointer; bl from 
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0e220	actor	member pointer; bl from 
+daEnBeansKuribo_c	src/enemies/mini_goomba.rs	fn_80a0e3b0	actor	member pointer; bl from 
+daEnChorobon_c	src/enemies/chorobon.rs	fn_80a35570	a	vtable
+daEnChorobon_c	src/enemies/chorobon.rs	fn_80a35680	raw_0	vtable
+daEnChoropu_c	src/enemies/monty_mole.rs	fn_80a365b0	a	vtable
+daEnChoropu_c	src/enemies/monty_mole.rs	fn_80a36670	a	vtable
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4b010	actor	vtable
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4b230	actor	member pointer; bl from 
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4b2b0	actor	member pointer; bl from 
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4b3b0	actor	member pointer; bl from 
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4b650	actor	member pointer; bl from 
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4b9a0	actor	member pointer; bl from 
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4ba20	actor	member pointer; bl from 
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4bb60	actor	member pointer; bl from 
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4bd00	actor	member pointer; bl from 
+daEnCrow_c	src/enemies/crowber.rs	fn_80a4bd70	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a578c0	actor	vtable
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a57f60	actor	vtable
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a57fa0	actor	bl from 80a57f60
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a58300	actor	vtable
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a58800	actor	bl from 80a59190
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a58870	actor	bl from 80a58800
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a58a30	actor	vtable
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a58c80	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a58eb0	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a58f80	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a590c0	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59190	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59230	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59330	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59420	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a594f0	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59680	actor	member pointer; bl from 80a599e0,80a59c60
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a597a0	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59890	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59940	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a599e0	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59ae0	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59c60	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59d40	actor	member pointer; bl from 
+daEnFireSnake_c	src/enemies/fire_snake.rs	fn_80a59f00	actor	member pointer; bl from 
+daEnGabon_c	src/enemies/spike.rs	fn_80a5dd20	actor	bl from 80a5eb00
+daEnGabon_c	src/enemies/spike.rs	fn_80a5e360	actor	member pointer; bl from 
+daEnGabon_c	src/enemies/spike.rs	fn_80a5e3e0	actor	member pointer; bl from 
+daEnGabon_c	src/enemies/spike.rs	fn_80a5e6a0	actor	member pointer; bl from 
+daEnGabon_c	src/enemies/spike.rs	fn_80a5e8c0	actor	member pointer; bl from 
+daEnGabon_c	src/enemies/spike.rs	fn_80a5ea90	actor	member pointer; bl from 
+daEnGabon_c	src/enemies/spike.rs	fn_80a5ecc0	actor	vtable
+daEnGabon_c	src/enemies/spike.rs	fn_80a5ee80	actor	vtable
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a60000	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a601a0	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a60250	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a60360	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a603d0	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a60440	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a60520	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a60590	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a60670	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a606e0	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a60800	actor	member pointer; bl from 
+daEnGakeNoko_c	src/enemies/cliff_koopa.rs	fn_80a609a0	actor	vtable
+daEnGesso_c	src/enemies/blooper.rs	fn_80a61a40	actor	vtable
+daEnGesso_c	src/enemies/blooper.rs	fn_80a61b60	actor	bl from 80a627f0,80a62a30,80a62c10,80a62e20,80a62f80,80a630d0,80a63270,80a63480,80a63ff0,80a641f0
+daEnGesso_c	src/enemies/blooper.rs	fn_80a62750	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a627f0	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a62b70	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a62c10	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a62d70	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a62e20	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a62f80	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a630d0	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a631e0	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63270	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a633a0	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63410	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63480	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63b70	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63c10	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63ce0	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63dd0	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63e60	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a63ee0	actor	member pointer; bl from 
+daEnGesso_c	src/enemies/blooper.rs	fn_80a64180	actor	member pointer; bl from 
+daEnHatenaBalloon_c	src/objects/blocks/question_balloon.rs	fn_801102d0	object	vtable
+daEnHatenaBalloon_c	src/objects/blocks/question_balloon.rs	fn_801111b0	object	vtable
+daEnHatenaBalloon_c	src/objects/blocks/question_balloon.rs	fn_80111580	object	vtable
+daEnHatenaBalloon_c	src/objects/blocks/question_balloon.rs	fn_80112120	object	bl from 80113fa0
+daEnHatenaBalloon_c	src/objects/blocks/question_balloon.rs	fn_801126a0	object	bl from 80112120
+daEnHatenaBalloon_c	src/objects/blocks/question_balloon.rs	fn_80113cc0	object	member pointer; bl from 
+daEnHatenaBalloon_c	src/objects/blocks/question_balloon.rs	fn_80113e40	object	member pointer; bl from 
+daEnHatenaBalloon_c	src/objects/blocks/question_balloon.rs	fn_80113fa0	object	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a779e0	actor	bl from 80a78350,80a785e0,80a787d0,80a78a70
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a77ec0	actor	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a77f50	actor	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a78220	actor	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a785e0	actor	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a786a0	actor	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a787d0	actor	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a78940	actor	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a78a20	actor	member pointer; bl from 
+daEnHnswich_c	src/enemies/hnswich.rs	fn_80a78a70	actor	member pointer; bl from 
+daEnIbaramushi_c	src/enemies/bramball.rs	fn_80a7a700	actor	vtable
+daEnIbaramushi_c	src/enemies/bramball.rs	fn_80a7a860	actor	bl from 80a7ab30
+daEnIbaramushi_c	src/enemies/bramball.rs	fn_80a7a8c0	actor	bl from 80a7ab30
+daEnIbaramushi_c	src/enemies/bramball.rs	fn_80a7aa00	actor	bl from 80a7ab30
+daEnIbaramushi_c	src/enemies/bramball.rs	fn_80a7ab30	param_1	bl from 80a7ab90,80a7aca0
+daEnIbaramushi_c	src/enemies/bramball.rs	fn_80a7b680	actor	vtable
+daEnIbaramushi_c	src/enemies/bramball.rs	fn_80a7bb00	actor	member pointer; bl from 
+daEnIbaramushi_c	src/enemies/bramball.rs	fn_80a7bbf0	actor	member pointer; bl from 
+daEnIcicle_c	src/enemies/icicle.rs	fn_80a7e8e0	actor	member pointer; bl from 
+daEnIcicle_c	src/enemies/icicle.rs	fn_80a7e960	actor	member pointer; bl from 
+daEnIcicle_c	src/enemies/icicle.rs	fn_80a7e9b0	actor	member pointer; bl from 
+daEnIcicle_c	src/enemies/icicle.rs	fn_80a7ea40	actor	member pointer; bl from 
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a804d0	actor	vtable
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a80710	blend	bl from 80a808d0,80a80a60,80a80e50,80a81050
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a808d0	actor	vtable
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a809f0	actor	member pointer; bl from 
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a80a60	actor	member pointer; bl from 
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a80b10	actor	member pointer; bl from 
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a80c60	actor	member pointer; bl from 
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a80d60	actor	member pointer; bl from 
+daEnIgaKuribo_c	src/enemies/iga_kuribo.rs	fn_80a81050	actor	member pointer; bl from 
+daEnIgaPuku_c	src/enemies/iga_puku.rs	fn_80a82300	first	vtable
+daEnItem_c	src/objects/items/item.rs	fn_80a855a0	actor	bl from 80a85650,80a85650,80a85650
+daEnItem_c	src/objects/items/item.rs	fn_80a85c70	actor	bl from 80a86a50,80a86b60
+daEnItem_c	src/objects/items/item.rs	fn_80a86540	actor	bl from 80a869f0,80a86b00,80a86e40
+daEnItem_c	src/objects/items/item.rs	fn_80a869f0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a86a50	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a86b00	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a86b60	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a86bf0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a86d70	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a86e40	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a86ed0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87310	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a873c0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a875b0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87640	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a877e0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a878e0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87980	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87a90	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87bb0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87c40	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87cc0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87d50	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87de0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a87f20	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a88040	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a88090	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a88150	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a88480	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a88610	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a88810	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a888c0	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a88a20	actor	member pointer; bl from 
+daEnItem_c	src/objects/items/item.rs	fn_80a88d50	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a91b40	actor	vtable
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a91ea0	param_1	vtable
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a91ec0	param_1	vtable
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a92450	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a925c0	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a92710	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a92800	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a929b0	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a92a50	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a92bc0	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a92ca0	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a92e10	actor	member pointer; bl from 
+daEnJugem_c	src/enemies/lakitu.rs	fn_80a92ed0	actor	member pointer; bl from 
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a98420	actor	vtable
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a98950	actor	vtable
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a990f0	actor	member pointer; bl from 
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a991f0	actor	member pointer; bl from 
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a99460	actor	member pointer; bl from 
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a99580	actor	member pointer; bl from 
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a996d0	actor	member pointer; bl from 
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a99a10	actor	vtable
+daEnJumpPuku_c	src/enemies/cheep_cheep_jumping.rs	fn_80a99d30	actor	vtable
+daEnPolter_c	src/enemies/polter.rs	fn_80ae3860	actor	vtable
+daEnPolter_c	src/enemies/polter.rs	fn_80ae4080	actor	bl from 80ae4530,80ae4600
+daEnPolter_c	src/enemies/polter.rs	fn_80ae41c0	actor	bl from 80ae5020
+daEnPolter_c	src/enemies/polter.rs	fn_80ae4530	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae4600	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae4680	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae4790	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae48e0	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae4d20	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae4e20	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae4f10	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae5020	actor	member pointer; bl from 
+daEnPolter_c	src/enemies/polter.rs	fn_80ae5110	actor	vtable
+daEnRedcoin_c	src/objects/coins/coin_red.rs	fn_80af0ef0	actor	vtable
+daEnRedcoin_c	src/objects/coins/coin_red.rs	fn_80af18b0	actor	member pointer; bl from 
+daEnRedcoin_c	src/objects/coins/coin_red.rs	fn_80af19b0	actor	member pointer; bl from 
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afcc50	actor	vtable
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afd860	actor	bl from 80afdcf0
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afdca0	actor	member pointer; bl from 
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afdcf0	actor	member pointer; bl from 
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afde80	actor	member pointer; bl from 
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afdf20	actor	member pointer; bl from 
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afdfb0	actor	member pointer; bl from 
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afe1d0	actor	member pointer; bl from 
+daEnSanboEl_c	src/enemies/pokey_el.rs	fn_80afe2c0	actor	member pointer; bl from 
+daEnSnakeBlock_c	src/enemies/snake_block.rs	fn_80b04880	owner	vtable
+daEnSnakeBlock_c	src/enemies/snake_block.rs	fn_80b05df0	actor	member pointer; bl from 
+daEnSnakeBlock_c	src/enemies/snake_block.rs	fn_80b05f00	actor	member pointer; bl from 
+daEnSnakeBlock_c	src/enemies/snake_block.rs	fn_80b06120	actor	member pointer; bl from 
+daEnUnizoo_c	src/enemies/urchin.rs	fn_80b17670	actor	bl from 80b179d0
+daEnWalkPakkun_c	src/enemies/stalking_piranha_plant.rs	fn_80b1acd0	a	vtable
+daEnWaterPaipo_c	src/enemies/water_paipo.rs	fn_80b22540	actor	vtable
+daEnWaterPaipo_c	src/enemies/water_paipo.rs	fn_80b22680	actor	member pointer; bl from 
+daEndingMain_c	src/enemies/ending_main.rs	fn_807a5830	actor	bl from 807a58e0
+daEndingMain_c	src/enemies/ending_main.rs	fn_807a5b20	actor	member pointer; bl from 
+daEndingMain_c	src/enemies/ending_main.rs	fn_807a5bc0	actor	member pointer; bl from 
+daFarBG_c	src/stage/far_bg.rs	fn_80115d10	object	vtable
+daFarBG_c	src/stage/far_bg.rs	fn_80116110	object	bl from 80115d10
+daFarBG_c	src/stage/far_bg.rs	fn_80116a30	object	bl from 80116110
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068c820	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068c8b0	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068ca80	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068cc90	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068cd70	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068ce50	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068cf30	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068cf90	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068d060	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068d330	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068d450	actor	member pointer; bl from 
+daGabonRock_c	src/enemies/spike_ball.rs	fn_8068d510	actor	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_8011b770	object	vtable
+daIce_c	src/stage/ice.rs	fn_8011b9f0	object	bl from 8011b770
+daIce_c	src/stage/ice.rs	fn_8011bda0	record	vtable
+daIce_c	src/stage/ice.rs	fn_8011df90	object	bl from 80121d50
+daIce_c	src/stage/ice.rs	fn_8011f5d0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_8011f630	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_8011f700	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_8011f8d0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_8011fc00	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_8011fed0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_801200c0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_801202a0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120310	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120520	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120720	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120780	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120950	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120ac0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120b40	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120c70	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120cf0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120d30	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80120fd0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80121090	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_801211e0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80121280	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80121390	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80121440	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_801214a0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80121760	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_801217c0	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80121990	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80121b00	object	member pointer; bl from 
+daIce_c	src/stage/ice.rs	fn_80121d50	object	member pointer; bl from 
+daKeronpaFire_c	src/enemies/keronpa_fire.rs	fn_806b29c0	actor	bl from 806b2df0
+daKeronpaFire_c	src/enemies/keronpa_fire.rs	fn_806b2ab0	actor	vtable
+daKeronpaFire_c	src/enemies/keronpa_fire.rs	fn_806b2df0	actor	member pointer; bl from 
+daKokoopaRing_c	src/bosses/kokoopa_ring.rs	fn_806b6f10	actor	vtable
+daKokoopaRing_c	src/bosses/kokoopa_ring.rs	fn_806b74b0	actor	vtable
+daKokoopaRing_c	src/bosses/kokoopa_ring.rs	fn_806b79e0	actor	bl from 806b7a60
+daKokoopaRing_c	src/bosses/kokoopa_ring.rs	fn_806b7a60	actor	member pointer; bl from 
+daKokoopaRing_c	src/bosses/kokoopa_ring.rs	fn_806b7ad0	actor	member pointer; bl from 
+daKokoopaSearchFire_c	src/bosses/kokoopa_search_fire.rs	fn_806b9170	actor	vtable
+daKokoopaSearchFire_c	src/bosses/kokoopa_search_fire.rs	fn_806b9720	actor	bl from 806b9cb0
+daKokoopaSearchFire_c	src/bosses/kokoopa_search_fire.rs	fn_806b98c0	actor	member pointer; bl from 
+daKokoopaSearchFire_c	src/bosses/kokoopa_search_fire.rs	fn_806b9930	actor	member pointer; bl from 
+daKokoopaSearchFire_c	src/bosses/kokoopa_search_fire.rs	fn_806b9c60	actor	vtable
+daKoopaShipForAirshipDemo_c	src/bosses/koopa_ship_for_airship_demo.rs	fn_806bf2c0	actor	member pointer; bl from 
+daKoopaShipForAirshipDemo_c	src/bosses/koopa_ship_for_airship_demo.rs	fn_806bf340	actor	member pointer; bl from 
+daLiftBalance_c	src/objects/lifts/lift_balance.rs	fn_806c76a0	actor	vtable
+daLiftBalance_c	src/objects/lifts/lift_balance.rs	fn_806c7ba0	actor	member pointer; bl from 
+daLiftRemoconXline_c	src/objects/lifts/lift_remocon_xline.rs	fn_806d31b0	actor	bl from 806d29c0
+daLiftRemoconXline_c	src/objects/lifts/lift_remocon_xline.rs	fn_806d3b60	actor	member pointer; bl from 
+daLiftRideHMove_c	src/objects/lifts/lift_ride_h_move.rs	fn_806d4af0	actor	member pointer; bl from 
+daLiftRideHMove_c	src/objects/lifts/lift_ride_h_move.rs	fn_806d4b50	actor	member pointer; bl from 
+daLiftRideHMove_c	src/objects/lifts/lift_ride_h_move.rs	fn_806d4c10	actor	member pointer; bl from 
+daLiftRideMove_c	src/objects/lifts/lift_ride_move.rs	fn_806d8860	actor	bl from 806d8b90
+daLiftRideMove_c	src/objects/lifts/lift_ride_move.rs	fn_806d89d0	actor	member pointer; bl from 
+daLiftRideMove_c	src/objects/lifts/lift_ride_move.rs	fn_806d8a40	actor	member pointer; bl from 
+daLiftRideMove_c	src/objects/lifts/lift_ride_move.rs	fn_806d8db0	actor	vtable
+daLiftSlideKinoko_c	src/objects/lifts/lift_slide_kinoko.rs	fn_806ddf50	actor	member pointer; bl from 
+daLiftSlideKinoko_c	src/objects/lifts/lift_slide_kinoko.rs	fn_806de1c0	actor	member pointer; bl from 
+daLiftSlideKinoko_c	src/objects/lifts/lift_slide_kinoko.rs	fn_806de400	object	vtable
+daLiftSpinRotation_c	src/objects/lifts/lift_spin_rotation.rs	fn_806df4b0	actor	bl from 806ded20
+daLiftSpinRotation_c	src/objects/lifts/lift_spin_rotation.rs	fn_806df820	actor	vtable
+daLiftSpinRotation_c	src/objects/lifts/lift_spin_rotation.rs	fn_806dfcc0	actor	member pointer; bl from 
+daLiftSpinRotation_c	src/objects/lifts/lift_spin_rotation.rs	fn_806dfdb0	actor	member pointer; bl from 
+daLiftSpinRotation_c	src/objects/lifts/lift_spin_rotation.rs	fn_806dff70	actor	member pointer; bl from 
+daLineTrain_c	src/objects/lifts/line_train.rs	fn_806ed310	manager	bl from 806edcd0
+daManta_c	src/enemies/manta.rs	fn_806f0140	actor	vtable
+daManta_c	src/enemies/manta.rs	fn_806f0bc0	actor	vtable
+daManta_c	src/enemies/manta.rs	fn_806f1110	actor	bl from 806f1210
+daManta_c	src/enemies/manta.rs	fn_806f1340	actor	member pointer; bl from 
+daManta_c	src/enemies/manta.rs	fn_806f1480	actor	member pointer; bl from 
+daManta_c	src/enemies/manta.rs	fn_806f1560	actor	member pointer; bl from 
+daMiniGameBalloonStick_c	src/objects/mini_game_balloon_stick.rs	fn_806f7690	actor	bl from 806f7500
+daMiniGameWireMesh_c	src/objects/mini_game_wire_mesh.rs	fn_806fad30	actor	vtable
+daMiniGameWireMesh_c	src/objects/mini_game_wire_mesh.rs	fn_806fae40	actor	vtable
+daMiniGameWireMesh_c	src/objects/mini_game_wire_mesh.rs	fn_806fb9d0	actor	member pointer; bl from 
+daMiniGameWireMesh_c	src/objects/mini_game_wire_mesh.rs	fn_806fba90	actor	member pointer; bl from 
+daMiniGameWireMesh_c	src/objects/mini_game_wire_mesh.rs	fn_806fc020	actor	member pointer; bl from 
+daMiniGameWireMesh_c	src/objects/mini_game_wire_mesh.rs	fn_806fc1a0	actor	member pointer; bl from 
+daMiniGameWireMesh_c	src/objects/mini_game_wire_mesh.rs	fn_806fc360	object	vtable
+daObjIggySled_c	src/bosses/obj_iggy_sled.rs	fn_8070a570	owner	bl from 8070a7c0
+daObjIggySled_c	src/bosses/obj_iggy_sled.rs	fn_8070a610	owner	bl from 8070a570
+daObjIggySled_c	src/bosses/obj_iggy_sled.rs	fn_8070a6e0	owner	bl from 8070a570
+daObjIggySled_c	src/bosses/obj_iggy_sled.rs	fn_8070a740	owner	member pointer; bl from 
+daObjIggySled_c	src/bosses/obj_iggy_sled.rs	fn_8070a7c0	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070bad0	owner	vtable
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070c060	owner	vtable
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070c7a0	owner	bl from 8070cf90
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070c880	owner	bl from 8070d0d0
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070c970	owner	bl from 8070d6a0
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070ca60	owner	bl from 8070dbd0
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070cb50	owner	bl from 8070d9e0
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070cda0	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070ceb0	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070cf90	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070d000	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070d0d0	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070d6a0	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070d9e0	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070da40	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070dbd0	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070e120	owner	member pointer; bl from 
+daObjIggyWanwan_c	src/bosses/obj_iggy_wanwan.rs	fn_8070e1b0	owner	member pointer; bl from 
+daObjKameck_c	src/bosses/obj_kameck.rs	fn_8070f630	actor	bl from 8070f370
+daObjKameck_c	src/bosses/obj_kameck.rs	fn_80710520	actor	member pointer; bl from 
+daObjKameck_c	src/bosses/obj_kameck.rs	fn_807105c0	actor	member pointer; bl from 
+daObjKameck_c	src/bosses/obj_kameck.rs	fn_80710690	actor	member pointer; bl from 
+daObjKameck_c	src/bosses/obj_kameck.rs	fn_80711270	actor	member pointer; bl from 
+daObjKameck_c	src/bosses/obj_kameck.rs	fn_80711550	actor	member pointer; bl from 
+daObjKameck_c	src/bosses/obj_kameck.rs	fn_807116c0	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_80715ed0	actor	bl from 80716590
+daObjMorton_c	src/bosses/obj_morton.rs	fn_80716240	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_807162e0	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_807164b0	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_807166b0	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_80716750	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_80716860	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_807168f0	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_807169e0	actor	member pointer; bl from 
+daObjMorton_c	src/bosses/obj_morton.rs	fn_80716a70	actor	member pointer; bl from 
+daPlBase_c	src/player/player_base.rs	fn_80046fc0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80047490	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80047630	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_800477a0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_800477b0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_800479a0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80047a00	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80047ac0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80047c40	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80047d10	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80047d60	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_800480d0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80048170	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80048550	player	bl from 80048630,80048630,80048630
+daPlBase_c	src/player/player_base.rs	fn_800485a0	player	bl from 80048630
+daPlBase_c	src/player/player_base.rs	fn_80048630	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80048c70	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80048d70	player	bl from 80049270
+daPlBase_c	src/player/player_base.rs	fn_80048e40	player	bl from 800497e0
+daPlBase_c	src/player/player_base.rs	fn_80048eb0	player	bl from 800497e0
+daPlBase_c	src/player/player_base.rs	fn_80048f30	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80048fa0	player	bl from 80049540
+daPlBase_c	src/player/player_base.rs	fn_80049110	player	bl from 80049540
+daPlBase_c	src/player/player_base.rs	fn_80049180	player	bl from 80049540
+daPlBase_c	src/player/player_base.rs	fn_80049540	player	member pointer; bl from 
+daPlBase_c	src/player/player_base.rs	fn_800496d0	player	member pointer; bl from 
+daPlBase_c	src/player/player_base.rs	fn_80049760	player	member pointer; bl from 
+daPlBase_c	src/player/player_base.rs	fn_800497e0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80049880	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80049940	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80049ab0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004a400	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004a4d0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004a830	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004a8c0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004ac10	player	member pointer; bl from 
+daPlBase_c	src/player/player_base.rs	fn_8004ad90	player	member pointer; bl from 
+daPlBase_c	src/player/player_base.rs	fn_8004db00	object	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004df70	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004e450	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004e710	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004f260	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004f300	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_8004f670	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_800504b0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80050e60	amount	vtable
+daPlBase_c	src/player/player_base.rs	fn_80051080	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80051240	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80051cb0	player	bl from 8004ac90
+daPlBase_c	src/player/player_base.rs	fn_80053040	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_80053650	player	bl from 800536b0,80053700
+daPlBase_c	src/player/player_base.rs	fn_800536a0	player	bl from 80048630
+daPlBase_c	src/player/player_base.rs	fn_800536b0	player	bl from 80048630
+daPlBase_c	src/player/player_base.rs	fn_80053700	player	bl from 80049940
+daPlBase_c	src/player/player_base.rs	fn_80054f80	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_800564f0	player	vtable
+daPlBase_c	src/player/player_base.rs	fn_800577d0	player	vtable
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_80724b60	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_80724c00	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_80724c80	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_80724f90	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_807250b0	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_80725270	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_807255d0	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_80725790	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_80725830	actor	member pointer; bl from 
+daPowBlock_c	src/objects/blocks/pow_block.rs	fn_807259e0	actor	member pointer; bl from 
+daPropBlock_c	src/objects/blocks/prop_block.rs	fn_807276d0	actor	member pointer; bl from 
+daPropBlock_c	src/objects/blocks/prop_block.rs	fn_80727bd0	actor	member pointer; bl from 
+daRotCannon_c	src/stage/rot_cannon.rs	fn_8072dd00	actor	vtable
+daShipCannon_c	src/stage/ship_cannon.rs	fn_80733490	actor	vtable
+daShipCannon_c	src/stage/ship_cannon.rs	fn_80733790	actor	vtable
+daShipCannon_c	src/stage/ship_cannon.rs	fn_80734400	actor	vtable
+daWaterLift_c	src/objects/lifts/water_lift.rs	fn_80751b20	actor	vtable
+daWaterLift_c	src/objects/lifts/water_lift.rs	fn_80751bd0	actor	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	fn_8014d720	param_1	vtable
+daYoshi_c	src/player/yoshi/yoshi.rs	fn_8014dab0	param_1	vtable
+daYoshi_c	src/player/yoshi/yoshi.rs	fn_8014e700	wm	vtable
+daYoshi_c	src/player/yoshi/yoshi.rs	fn_8014e910	param_1	vtable
+daYoshi_c	src/player/yoshi/yoshi.rs	fn_8014ed50	wm	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	fn_8014fe60	object	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	fn_8014ff00	object	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_attach_begin	object	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_attach_choose_result	object	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_attach_clear_flags	object	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_attach_finish	object	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_attach_follow	object	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_attach_release	object	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_clear_target_state	actor	bl from 8014f0c0
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_clear_flag_84	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_clear_move_flags	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_idle_sound	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_release_secondary_target	player	vtable
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_state_approach	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_state_attached	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_state_exit	player	vtable
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_state_land	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_state_move	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_state_ready	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_sweat_effect	player	bl from 8014c240
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_turn	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_update	player	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_update_facing_angle	player	vtable
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_player_wait_counter	player	vtable
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_reset_facing_and_notify	actor	member pointer; bl from 
+daYoshi_c	src/player/yoshi/yoshi.rs	wm_update_target_state	actor	member pointer; bl from 

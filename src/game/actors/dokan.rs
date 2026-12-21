@@ -145,7 +145,7 @@ unsafe fn write_f32(addr: usize, value: f32) {
 /// # Safety
 /// `addr` must be a function with this exact ABI.
 unsafe fn call4(addr: usize, a: u32, b: u32, c: u32, d: u32) -> u32 {
-    let f: extern "C" fn(u32, u32, u32, u32) -> u32 = core::mem::transmute(addr);
+    let f = crate::platform::guest_fn!(addr, fn(u32, u32, u32, u32) -> u32);
     f(a, b, c, d)
 }
 
@@ -154,7 +154,7 @@ unsafe fn call4(addr: usize, a: u32, b: u32, c: u32, d: u32) -> u32 {
 /// # Safety
 /// `addr` must be a function with this exact ABI.
 unsafe fn call5(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32) -> u32 {
-    let f: extern "C" fn(u32, u32, u32, u32, u32) -> u32 = core::mem::transmute(addr);
+    let f = crate::platform::guest_fn!(addr, fn(u32, u32, u32, u32, u32) -> u32);
     f(a, b, c, d, e)
 }
 
@@ -163,7 +163,7 @@ unsafe fn call5(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32) -> u32 {
 /// # Safety
 /// `addr` must be a function with this exact ABI.
 unsafe fn call6(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f6: u32) -> u32 {
-    let f: extern "C" fn(u32, u32, u32, u32, u32, u32) -> u32 = core::mem::transmute(addr);
+    let f = crate::platform::guest_fn!(addr, fn(u32, u32, u32, u32, u32, u32) -> u32);
     f(a, b, c, d, e, f6)
 }
 
@@ -264,7 +264,7 @@ pub unsafe fn fn_80041c00(actor: usize) -> u32 {
 
     // observed 0x80041CD0..0x80041CEC: project the world position to screen
     // space and start sound 0x70E at that position.
-    let mut screen = [0.0f32; 4]; // 16-byte stack slot in the original
+    let mut screen = crate::platform::GuestLocal::new( [0.0f32; 4]); // 16-byte stack slot in the original
     platform::call2(
         0x8006_A4B0,
         screen.as_mut_ptr() as u32,
@@ -352,8 +352,8 @@ pub unsafe fn fn_80041d40(actor: usize) {
     let brres = platform::call3(
         0x800D_F180,
         archive,
-        b"obj_dokan\0".as_ptr() as u32,
-        b"g3d/obj_dokan.brres\0".as_ptr() as u32,
+        0x8030_6D38 /* "obj_dokan" in main.dol */,
+        0x8030_6D24 /* "g3d/obj_dokan.brres" in main.dol */,
     );
     platform::write_u32(actor + 0x3B0, brres);
 
@@ -364,20 +364,20 @@ pub unsafe fn fn_80041d40(actor: usize) {
     // observed 0x80041D98..0x80041DDC: choose "obj_dokan_D" when kind < 2 and
     // the variant is not 1, otherwise table[mode].
     let main_model = if kind < 2 && mode != 1 {
-        b"obj_dokan_D\0".as_ptr()
+        0x8030_6D44 as *const u8 /* "obj_dokan_D" in main.dol */
     } else {
         platform::read_u32(0x8030_6CFC + mode * 4) as usize as *const u8
     };
 
     // observed 0x80041DB8/0x80041DC0: resolve the model and store it in the
     // temporary that 0x8016A3A0 consumes by pointer.
-    let mut resolved = platform::call2(0x8023_9E30, (actor + 0x3B0) as u32, main_model as u32);
+    let mut resolved = crate::platform::GuestLocal::new( platform::call2(0x8023_9E30, (actor + 0x3B0) as u32, main_model as u32));
 
     // observed 0x80041DE0..0x80041DFC: create the main model at +0x3B4.
     call6(
         0x8016_A3A0,
         (actor + 0x3B4) as u32,
-        &mut resolved as *mut u32 as u32,
+        (resolved.as_mut_ptr() as *mut u32) as u32,
         (actor + 0x394) as u32,
         0x20,
         1,
@@ -391,15 +391,15 @@ pub unsafe fn fn_80041d40(actor: usize) {
     let mut part = actor + 0x3C0;
     let mut index = 0u32;
     while index < 0x20 {
-        let mut part_name = platform::call2(
+        let mut part_name = crate::platform::GuestLocal::new( platform::call2(
             0x8023_9E30,
             (actor + 0x3B0) as u32,
-            b"obj_dokan_B\0".as_ptr() as u32,
-        );
+            0x8030_6D50 /* "obj_dokan_B" in main.dol */,
+        ));
         call6(
             0x8016_A3A0,
             part as u32,
-            &mut part_name as *mut u32 as u32,
+            (part_name.as_mut_ptr() as *mut u32) as u32,
             (actor + 0x394) as u32,
             0x20,
             1,
@@ -413,12 +413,12 @@ pub unsafe fn fn_80041d40(actor: usize) {
 
     // observed 0x80041E54..0x80041E90: CD cap model from table[mode].
     let cd_model = platform::read_u32(0x8030_6D18 + mode * 4) as usize as *const u8;
-    let mut cd_resolved =
-        platform::call2(0x8023_9E30, (actor + 0x3B0) as u32, cd_model as u32);
+    let mut cd_resolved = crate::platform::GuestLocal::new(
+        platform::call2(0x8023_9E30, (actor + 0x3B0) as u32, cd_model as u32));
     call6(
         0x8016_A3A0,
         (actor + 0x540) as u32,
-        &mut cd_resolved as *mut u32 as u32,
+        (cd_resolved.as_mut_ptr() as *mut u32) as u32,
         (actor + 0x394) as u32,
         0x20,
         1,
@@ -676,7 +676,7 @@ unsafe fn a292_read_f32(addr: usize) -> f32 {
 /// `addr` must be a function with this ABI.
 #[inline]
 unsafe fn a292_call_f32(addr: usize, value: f32) -> f32 {
-    let f: extern "C" fn(f32) -> f32 = core::mem::transmute(addr);
+    let f = crate::platform::guest_fn!(addr, fn(f32) -> f32);
     f(value)
 }
 
@@ -697,18 +697,19 @@ unsafe fn a292_place_part(
     model: usize,
     cosine: f32,
     sine: f32,
+    offset: f32,
     angle: u16,
 ) -> u32 {
     let x = a292_read_f32(owner + 0xAC);
     let y = a292_read_f32(owner + 0xB0);
     let z = a292_read_f32(owner + 0xB4);
 
-    let mut position = [0.0f32; 3];
-    position[0] = x + x * cosine;
-    position[1] = y + x * sine;
+    let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    position[0] = x + offset * cosine;
+    position[1] = y + offset * sine;
     position[2] = z;
 
-    let mut angles = [0u16; 3];
+    let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
     angles[0] = platform::read_u16(owner + 0x100);
     angles[1] = platform::read_u16(owner + 0x102);
     angles[2] = angle;
@@ -819,9 +820,10 @@ pub unsafe fn fn_80041ec0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the control flow, offsets and callees are literal. The original
-/// also computes `f29 = 16*x + [+0x554]` and `f28 = 0.5*x` and decrements
-/// `f29` by 16 per part, but both values are overwritten before any use; they
-/// are omitted here and recorded as dead arithmetic.
+/// computes `f29 = 16*kind - [+0x554]` and `f28 = 0.5 * (16*kind)`; every
+/// placement uses `f29 - f28` as its radial offset, the part chain starts with
+/// `f29 - 8.0` and steps `f29` down by 16 per part (0x80041FD8/0x80041FE0/
+/// 0x80041FE4/0x80041FE8, 0x800420BC, 0x80042178).
 pub unsafe fn fn_80041f00(actor: usize) -> u32 {
     let phase = platform::read_u16(actor + 0x104).wrapping_add(0x4000);
     let argument = phase as f32 * a292_read_f32(A292_F32_ANGLE_SCALE_8042B770);
@@ -830,21 +832,39 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
 
     let kind = (platform::read_u32(actor + OFF_PARAMS) >> 16) & 0xFF;
 
+    // observed 0x80041FA4..0x80041FE8 and 0x800420BC: the radial offset of each
+    // placement is `16*kind` minus the `+0x554` value, minus half of `16*kind`
+    // (`[0x8042B774] = 0.5f`); the part chain starts 8.0 lower and steps by 16.
+    let scaled = 16.0f32 * kind as f32;
+    let half_scaled = 0.5f32 * scaled;
+    let radius = a292_read_f32(actor + 0x554);
+    let mut radial = scaled - radius;
+
     a292_place_part(
         actor,
         actor + 0x3B4,
         cosine,
         sine,
+        radial - half_scaled,
         platform::read_u16(actor + 0x54C),
     );
 
     let run_chain = kind > 1 || platform::read_u32(actor + 0x558) == 1;
     if run_chain {
+        radial -= 8.0;
         let count = kind as i32 - 2;
         let mut index = 0i32;
         let mut part = actor + 0x3C0;
         while index < count {
-            a292_place_part(actor, part, cosine, sine, platform::read_u16(actor + 0x104));
+            a292_place_part(
+                actor,
+                part,
+                cosine,
+                sine,
+                radial - half_scaled,
+                platform::read_u16(actor + 0x104),
+            );
+            radial -= 16.0;
             part += 0x0C;
             index += 1;
         }
@@ -855,6 +875,7 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
         actor + 0x540,
         cosine,
         sine,
+        radius - half_scaled,
         platform::read_u16(actor + 0x54E),
     );
 

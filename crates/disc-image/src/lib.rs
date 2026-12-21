@@ -1,7 +1,9 @@
 //! A Wii disc image extracted to a folder the way Dolphin's Extract Entire
 //! Disc lays out the game partition, which is what the port plays from:
 //! `sys/` (boot.bin, bi2.bin, apploader.img, main.dol, fst.bin), `files/`,
-//! and the partition's ticket.bin, tmd.bin, cert.bin and h3.bin.
+//! and the partition's ticket.bin, tmd.bin, cert.bin and h3.bin. The raw
+//! disc header and partition tables are preserved in disc-system.bin.
+//! partition-size.bin records the decrypted game partition length.
 //!
 //! The images are read by Encounter's `nod` crate (MIT OR Apache-2.0): ISO,
 //! WBFS, RVZ and WIA, CISO, GCZ, NFS and TGC. It decrypts the game partition
@@ -17,6 +19,8 @@ use nod::{Disc, PartitionKind};
 
 /// The file name endings of the images [`Image::open`] reads.
 pub const EXTENSIONS: &[&str] = &["iso", "gcm", "wbfs", "rvz", "wia", "ciso", "gcz", "nfs", "tgc"];
+const WII_SYSTEM_AREA_SIZE: usize = 0x50000;
+const WII_DECRYPTED_SECTOR_BYTES: u64 = 0x7c00;
 
 /// Whether `path` is named like a disc image.
 pub fn is_image(path: &Path) -> bool {
@@ -27,6 +31,7 @@ pub fn is_image(path: &Path) -> bool {
 pub struct Image {
     disc: Disc,
     format: String,
+    system_area: Box<[u8]>,
 }
 
 /// An open file read at positions, so the clones `nod` makes to read in
@@ -74,12 +79,20 @@ impl Image {
     }
 
     fn checked(disc: nod::Result<Disc>) -> Result<Self, String> {
-        let disc = disc.map_err(|e| format!("This is not a disc image the port can read ({e})."))?;
+        let mut disc = disc.map_err(|e| format!("This is not a disc image the port can read ({e})."))?;
         if !disc.header().is_wii() {
             return Err(if disc.header().is_gamecube() { "This is a GameCube disc, not a Wii one.".into() } else { "This is not a Wii disc image.".into() });
         }
         let format = disc.meta().format.to_string();
-        Ok(Self { disc, format })
+        let mut system_area = vec![0; WII_SYSTEM_AREA_SIZE].into_boxed_slice();
+        disc.seek(SeekFrom::Start(0))
+            .and_then(|_| disc.read_exact(&mut system_area))
+            .map_err(|e| format!("The Wii disc system area cannot be read ({e})."))?;
+        Ok(Self {
+            disc,
+            format,
+            system_area,
+        })
     }
 
     /// The disc's game ID: "SMNE01".
@@ -102,19 +115,38 @@ impl Image {
         &self.format
     }
 
+    fn partition_size(&self) -> Option<u64> {
+        let partition = self
+            .disc
+            .partitions()
+            .iter()
+            .find(|part| part.kind == PartitionKind::Data)?;
+        let sectors = partition
+            .data_end_sector
+            .checked_sub(partition.data_start_sector)?;
+        (sectors != 0).then_some(u64::from(sectors) * WII_DECRYPTED_SECTOR_BYTES)
+    }
+
     /// Writes the game partition into `root` (which should be empty): the
     /// layout in the crate's description. `progress` hears the bytes written
     /// and the total; setting `cancel` stops it. Returns how many files
     /// were written under `files/`. Whatever was written stays: extract into
     /// a folder of its own and remove it on an error.
     pub fn extract(&self, root: &Path, progress: &mut dyn FnMut(u64, u64), cancel: &AtomicBool) -> Result<usize, String> {
+        let partition_size = self
+            .partition_size()
+            .ok_or("The disc has no readable game partition extent.")?
+            .to_be_bytes();
         let mut partition = self.disc.open_partition_kind(PartitionKind::Data).map_err(|e| format!("The disc has no game partition ({e})."))?;
         let meta = partition.meta().map_err(|e| format!("The game partition cannot be read ({e})."))?;
         let fst = meta.fst().map_err(|e| format!("The disc's file table is damaged ({e})."))?;
         let files: Vec<_> = fst.nodes.iter().skip(1).filter(|n| n.is_file()).collect();
         let sys: [(&str, &[u8]); 5] = [("boot.bin", &meta.raw_boot[..]), ("bi2.bin", &meta.raw_bi2[..]), ("apploader.img", &meta.raw_apploader), ("main.dol", &meta.raw_dol), ("fst.bin", &meta.raw_fst)];
         let extra = [("ticket.bin", &meta.raw_ticket), ("tmd.bin", &meta.raw_tmd), ("cert.bin", &meta.raw_cert_chain), ("h3.bin", &meta.raw_h3_table)];
-        let total = files.iter().map(|n| n.length()).sum::<u64>() + sys.iter().map(|(_, b)| b.len() as u64).sum::<u64>();
+        let total = files.iter().map(|n| n.length()).sum::<u64>()
+            + sys.iter().map(|(_, b)| b.len() as u64).sum::<u64>()
+            + self.system_area.len() as u64
+            + partition_size.len() as u64;
         let mut done = 0u64;
         progress(done, total);
         let made = |dir: &Path| std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()));
@@ -129,6 +161,9 @@ impl Image {
                 write(&root.join(name), bytes)?;
             }
         }
+        write(&root.join("disc-system.bin"), &self.system_area)?;
+        write(&root.join("partition-size.bin"), &partition_size)?;
+        done += (self.system_area.len() + partition_size.len()) as u64;
         progress(done, total);
         // Directory nodes hold the index just past their last child: a stack
         // of (folder, end) gives each node its folder.
@@ -192,5 +227,43 @@ mod tests {
         let e = Image::open(&path).err().unwrap();
         let _ = std::fs::remove_file(&path);
         assert!(e.starts_with("This is not") || e.contains("disc"), "{e}");
+    }
+
+    #[test]
+    fn reads_the_raw_wii_system_area_from_an_image() {
+        const PARTITION: usize = 0x50000;
+        const DATA: usize = PARTITION + 0x20000;
+        let mut raw = vec![0; DATA + 0x8000];
+        raw[..6].copy_from_slice(b"RAW001");
+        raw[0x18..0x1c].copy_from_slice(&0x5d1c_9ea3u32.to_be_bytes());
+        let write_word = |raw: &mut [u8], offset: usize, value: u32| {
+            raw[offset..offset + 4].copy_from_slice(&value.to_be_bytes());
+        };
+        for (offset, value) in [
+            (0x40000, 1),
+            (0x40004, 0x10008),
+            (0x40020, PARTITION as u32 >> 2),
+            (PARTITION + 0x2b4, 0x400),
+            (PARTITION + 0x2b8, 0x8000),
+            (PARTITION + 0x2bc, 0x2000),
+        ] {
+            write_word(&mut raw, offset, value);
+        }
+        let issuer = b"Root-CA00000001-XS00000003";
+        raw[PARTITION + 0x140..PARTITION + 0x140 + issuer.len()].copy_from_slice(issuer);
+        raw[0x4fff0..PARTITION].fill(0x6a);
+
+        let source =
+            std::env::temp_dir().join(format!("disc-system-test-{}.iso", std::process::id()));
+        std::fs::write(&source, &raw).unwrap();
+        let image = Image::open(&source);
+        // Drop the file handles before removing the fixture on Windows.
+        let result =
+            image.map(|image| (image.id().to_owned(), image.partition_size(), image.system_area));
+        std::fs::remove_file(&source).unwrap();
+        let (id, partition_size, system_area) = result.unwrap();
+        assert_eq!(id, "RAW001");
+        assert_eq!(partition_size, Some(0x7c00));
+        assert_eq!(&*system_area, &raw[..PARTITION]);
     }
 }

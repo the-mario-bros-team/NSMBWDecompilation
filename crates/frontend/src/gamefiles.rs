@@ -280,51 +280,18 @@ fn lz11_decompress(src: &[u8]) -> Result<Vec<u8>, String> {
     if src.first() != Some(&0x11) {
         return Err(format!("not LZ11 (type byte {:#04x})", src.first().copied().unwrap_or(0)));
     }
-    let mut pos = 4;
-    let mut size = u32::from_le_bytes([src[1], src[2], src[3], 0]) as usize;
-    if size == 0 {
-        size = be32(src, 4).map(u32::swap_bytes).ok_or("truncated size")? as usize;
-        pos = 8;
-    }
-    let mut out = Vec::with_capacity(size);
-    let next = |pos: &mut usize| -> Result<usize, String> {
-        let b = *src.get(*pos).ok_or("input ends early")?;
-        *pos += 1;
-        Ok(b as usize)
-    };
-    while out.len() < size {
-        let flags = next(&mut pos)?;
-        for bit in (0..8).rev() {
-            if out.len() >= size {
-                break;
-            }
-            if flags & (1 << bit) == 0 {
-                out.push(next(&mut pos)? as u8);
-                continue;
-            }
-            let b1 = next(&mut pos)?;
-            let (len, disp) = match b1 >> 4 {
-                0 => {
-                    let (b2, b3) = (next(&mut pos)?, next(&mut pos)?);
-                    ((((b1 & 0xF) << 4) | (b2 >> 4)) + 0x11, (((b2 & 0xF) << 8) | b3) + 1)
-                }
-                1 => {
-                    let (b2, b3, b4) = (next(&mut pos)?, next(&mut pos)?, next(&mut pos)?);
-                    ((((b1 & 0xF) << 12) | (b2 << 4) | (b3 >> 4)) + 0x111, (((b3 & 0xF) << 8) | b4) + 1)
-                }
-                n => {
-                    let b2 = next(&mut pos)?;
-                    (n + 1, (((b1 & 0xF) << 8) | b2) + 1)
-                }
-            };
-            if disp > out.len() {
-                return Err("back-reference before the start of the output".into());
-            }
-            for _ in 0..len {
-                out.push(out[out.len() - disp]);
-            }
+    const EXPANSION_LIMIT: usize = 64 * 1024 * 1024;
+    gx::nintendo_lz::decode(src, EXPANSION_LIMIT).map_err(|err| err.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::lz11_decompress;
+
+    #[test]
+    fn truncated_lz11_header_returns_an_error() {
+        for packed in [&[0x11][..], &[0x11, 1], &[0x11, 1, 0], &[0x11, 0, 0, 0]] {
+            assert!(lz11_decompress(packed).is_err());
         }
     }
-    out.truncate(size);
-    Ok(out)
 }

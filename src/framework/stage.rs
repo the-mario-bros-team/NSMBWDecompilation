@@ -1,0 +1,85 @@
+//! `dStage`: 2 functions.
+//!
+//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::stage::*;
+
+
+/// Returns one 8-byte stage-resource table header selected by id.
+///
+/// # Original
+/// - Ghidra: `FUN_800e3640` at `0x800E3640` (32 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800e3640_FUN_800e3640.c`
+/// - observed: id `1` is replaced by the byte at `r13-0x5618`; the result is
+///   `*(r13 + (id & 0xFF) * 8 - 0x6F34)`.
+///
+/// # Arguments
+/// - `id`: table selector.
+///
+/// # Returns
+/// The first word of the selected table header.
+///
+/// # Safety
+/// `r13-0x6F34 + (id&0xFF)*8` must be readable.
+///
+/// # Confidence
+/// high - the remap, mask and scaled load are explicit.
+pub unsafe fn stage_resource_table_entry(id: u32) -> u32 {
+    let id = if id == 1 {
+        read_u8(G_STAGE_RESOURCE_KEY) as u32
+    } else {
+        id
+    };
+    read_u32(STAGE_RESOURCE_TABLES + (id & 0xff) as usize * 8)
+}
+
+/// Checks that every dDyl id of the selected stage-resource table is ready.
+///
+/// # Original
+/// - Ghidra: `FUN_800e3660` at `0x800E3660` (172 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800e3660_FUN_800e3660.c`
+/// - observed: `table = FUN_800e3640(*(u8*)(r13-0x5617))`; each header's
+///   `+4` pointer leads to an 8-byte entry list; entries with type `3` test
+///   every `u16` id in `[entry+4, entry+4+count*2)` through `0x8008F620`.
+///   A failing id sets the result to 0 but the outer scan continues.
+///
+/// # Returns
+/// `1` when every scanned id was ready, `0` otherwise.
+///
+/// # Safety
+/// The selected table and its entry lists must be readable.
+///
+/// # Confidence
+/// medium - the original is `void`; Ghidra passes the accumulator to the
+/// restore helper (`FUN_802dcdb8`), which is reproduced as the return value.
+/// `0x8008F620` ignores its argument, so the id is passed only to keep the
+/// original `r3`.
+pub unsafe fn stage_resources_ready() -> u32 {
+    let table = stage_resource_table_entry(read_u8(G_STAGE_RESOURCE_SELECT) as u32) as usize;
+    let mut ready = 1u32;
+    let mut index = 0u32;
+    let mut offset = 0usize;
+    loop {
+        if (read_u16(table) as u32) <= index {
+            return ready;
+        }
+        let entry_list = read_u32(table + 4) as usize;
+        let entry = entry_list + offset;
+        if read_u16(entry) == 3 {
+            let ids = read_u32(entry + 4) as usize;
+            let id_count = read_u16(entry + 2) as u32;
+            for i in 0..id_count {
+                let id = read_u16(ids + i as usize * 2) as u32;
+                if platform::call1(DDYL_READY, id) != 1 {
+                    ready = 0;
+                    break;
+                }
+            }
+        }
+        offset += 8;
+        index += 1;
+    }
+}

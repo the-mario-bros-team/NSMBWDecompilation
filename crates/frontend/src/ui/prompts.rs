@@ -405,7 +405,7 @@ impl Prompts {
         let key = gx::replace::key(picture.format, s.w as u32, s.h as u32, &picture.raw[index], &[]);
         let mut icons = Vec::new();
         for (arc, name, code) in ICONS {
-            let Some(data) = layout::read_disc_file(arc) else { continue };
+            let Some(data) = layout::read_disc_archive(arc) else { continue };
             let Some((_, at, size)) = layout::list_u8(&data).into_iter().find(|(p, _, _)| p.rsplit('/').next() == Some(name)) else { continue };
             let Some((key, px)) = data.get(at as usize..(at + size) as usize).and_then(tpl) else { continue };
             let Some(bounds) = key_caps::ink(px.w, px.h, &px.rgba) else { continue };

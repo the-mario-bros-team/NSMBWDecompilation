@@ -1,0 +1,122 @@
+{
+  "name": "daPropBlock_c",
+  "base": "dEn_c",
+  "size": 2192,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_76c"
+    },
+    {
+      "offset": 2052,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_804"
+    },
+    {
+      "offset": 2072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_818"
+    },
+    {
+      "offset": 2084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_824"
+    },
+    {
+      "offset": 2100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_834"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_844"
+    },
+    {
+      "offset": 2120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_848"
+    },
+    {
+      "offset": 2128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_850"
+    },
+    {
+      "offset": 2148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_864"
+    },
+    {
+      "offset": 2152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_868"
+    },
+    {
+      "offset": 2160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_870"
+    },
+    {
+      "offset": 2164,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_874"
+    },
+    {
+      "offset": 2168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_878"
+    },
+    {
+      "offset": 2172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_87c"
+    },
+    {
+      "offset": 2176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_880"
+    },
+    {
+      "offset": 2180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_884"
+    },
+    {
+      "offset": 2184,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_888"
+    }
+  ]
+}

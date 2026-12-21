@@ -1,0 +1,92 @@
+{
+  "name": "daLiftScalesStep_c",
+  "base": "dActor_c",
+  "size": 1544,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1224,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4c8"
+    },
+    {
+      "offset": 1228,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4cc"
+    },
+    {
+      "offset": 1232,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4d0"
+    },
+    {
+      "offset": 1244,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4dc"
+    },
+    {
+      "offset": 1248,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e0"
+    },
+    {
+      "offset": 1252,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e4"
+    },
+    {
+      "offset": 1280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_500"
+    },
+    {
+      "offset": 1328,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_530"
+    },
+    {
+      "offset": 1388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_56c"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_578"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_57c"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1416,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_588"
+    }
+  ]
+}

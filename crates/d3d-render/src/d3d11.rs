@@ -24,7 +24,8 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use gx::{sh, Cmd, Output, Rect, Vertex, NO_TEXTURE, SHADING_WORDS};
 use raw_window_handle::{RawDisplayHandle, RawWindowHandle};
-use render::{as_bytes, at_scale, blend_key, rasterised_depth, Api, Backend, Blend, BlendFactor, CopyParams, EfbSnapshot, FrameStats, Options, OverlayRect, Res, UiFrame, Writeback, EARLY_DEPTH, EFB_H, EFB_W, MAX_XFBS};
+use render::{as_bytes, at_scale, blend_key, depth_key, Api, Backend, Blend, BlendFactor, CopyParams, EfbSnapshot, FrameStats, Options, OverlayRect, Res, UiFrame, Writeback, EARLY_DEPTH, EFB_H, EFB_W, FORCE_EARLY_DEPTH, MAX_XFBS};
+use render::{XfbSelection, XfbSnapshot};
 use windows::core::{Interface, PCSTR};
 use windows::Win32::Foundation::{HMODULE, HWND, RECT};
 use windows::Win32::Graphics::Direct3D::*;
@@ -93,7 +94,9 @@ pub struct Gpu {
     uber_vs: ID3D11VertexShader,
     uber_fs: ID3D11PixelShader,
     uber_fs_early: ID3D11PixelShader,
+    uber_fs_forced: ID3D11PixelShader,
     uber_fs_logic: ID3D11PixelShader,
+    uber_fs_logic_forced: ID3D11PixelShader,
     uber_layout: ID3D11InputLayout,
     copy_vs: ID3D11VertexShader,
     copy_fs: ID3D11PixelShader,
@@ -364,7 +367,9 @@ impl Gpu {
                 uber_vs: vs(&s.uber.vs)?,
                 uber_fs: ps(&s.uber.fs)?,
                 uber_fs_early: ps(&s.uber.fs_early)?,
+                uber_fs_forced: ps(&s.uber.fs_forced)?,
                 uber_fs_logic: ps(&s.uber.fs_logic)?,
+                uber_fs_logic_forced: ps(&s.uber.fs_logic_forced)?,
                 uber_layout: uber_layout.ok_or("no input layout")?,
                 copy_vs: vs(&s.copy_vs)?,
                 copy_fs: ps(&s.copy_fs)?,
@@ -1098,6 +1103,16 @@ impl Renderer {
         Ok(EfbSnapshot { color, depth })
     }
 
+    pub fn xfb_snapshot(&mut self, selection: XfbSelection) -> Res<Option<XfbSnapshot>> {
+        let Some((addr, used_fallback)) = selection.resolve(&self.xfbs) else {
+            return Ok(None);
+        };
+        let ctx = self.gpu.lock();
+        let snapshot = self.read_xfb(&ctx, addr, used_fallback)?;
+        drain_messages(&self.gpu);
+        Ok(Some(snapshot))
+    }
+
     fn upload_textures(&mut self, out: &Output) -> Res<()> {
         self.stats.uploads = out.new_textures.len();
         for t in &out.new_textures {
@@ -1332,7 +1347,7 @@ impl Renderer {
         for c in &out.cmds {
             match *c {
                 Cmd::Draw(d) => {
-                    if d.scissor.w == 0 || d.scissor.h == 0 || d.raster.cull == 3 {
+                    if d.scissor_empty_at_scale(self.sy()) || d.raster.cull == 3 {
                         continue;
                     }
                     if !drawing {
@@ -1344,8 +1359,7 @@ impl Renderer {
                         bound_smp = [u32::MAX - 1; 8];
                     }
                     let Some(s) = out.shadings.get(d.shading as usize) else { continue };
-                    let early = rasterised_depth(&s.0);
-                    let key = blend_key(&d.raster) | if early { EARLY_DEPTH } else { 0 };
+                    let key = blend_key(&d.raster) | depth_key(d.raster.zmode, &s.0);
                     let scissor = self.scaled(d.scissor);
                     let state = (key, d.raster.cull, d.raster.zmode, scissor);
                     let prev = last.unwrap_or((u32::MAX, u32::MAX, u32::MAX, RECT::default()));
@@ -1354,12 +1368,12 @@ impl Renderer {
                             let b = self.blend_state(key)?;
                             ctx.OMSetBlendState(&b, None, u32::MAX);
                             let uint = self.gpu.logic_ops && matches!(render::blend_of(key).0, Blend::Logic(_));
-                            let ps = if uint {
-                                &self.gpu.uber_fs_logic
-                            } else if early {
-                                &self.gpu.uber_fs_early
-                            } else {
-                                &self.gpu.uber_fs
+                            let ps = match (uint, key & FORCE_EARLY_DEPTH != 0) {
+                                (true, true) => &self.gpu.uber_fs_logic_forced,
+                                (true, false) => &self.gpu.uber_fs_logic,
+                                (false, true) => &self.gpu.uber_fs_forced,
+                                (false, false) if key & EARLY_DEPTH != 0 => &self.gpu.uber_fs_early,
+                                (false, false) => &self.gpu.uber_fs,
                             };
                             ctx.PSSetShader(ps, None);
                             if uint != uint_bound {
@@ -1452,16 +1466,15 @@ impl Renderer {
                 }
                 Cmd::CopyTex(c) => {
                     drawing = false;
-                    let flags = u32::from(c.intensity) | u32::from(c.depth) << 1 | u32::from(c.efb_alpha) << 2;
                     let src = self.scaled_f(c.src);
                     unsafe { ctx.OMSetRenderTargets(None, None) };
                     if let Some(dst) = self.textures.get(&c.id) {
-                        let params = CopyParams { src, dst: [dst.w as f32, dst.h as f32], format: c.format, flags };
+                        let params = CopyParams::texture(&c, src, [dst.w as f32, dst.h as f32]);
                         let rtv = dst.rtv.clone().unwrap();
                         self.copy_pass(ctx, &rtv, params)?;
                     }
                     if readback {
-                        let params = CopyParams { src, dst: [c.w as f32, c.h as f32], format: c.format, flags };
+                        let params = CopyParams::texture(&c, src, [c.w as f32, c.h as f32]);
                         let staging = self.copy_to_native(ctx, params)?;
                         self.pending[f].push(PendingWriteback { addr: c.addr, ram_hash: c.ram_hash, tex_format: c.tex_format, w: c.w, h: c.h, stride: c.stride, staging });
                     }
@@ -1562,15 +1575,32 @@ impl Renderer {
         Ok(())
     }
 
+    fn read_xfb(
+        &self,
+        ctx: &ID3D11DeviceContext,
+        addr: u32,
+        used_fallback: bool,
+    ) -> Res<XfbSnapshot> {
+        let img = &self.xfbs[&addr].0;
+        let (width, height) = (img.w, img.h);
+        let s = staging(&self.device, width, height)?;
+        unsafe { ctx.CopyResource(&s, &img.tex) };
+        let rgba = read_staging(ctx, &s, width, height)?;
+        Ok(XfbSnapshot {
+            addr,
+            used_fallback,
+            width,
+            height,
+            rgba,
+        })
+    }
+
     fn present(&mut self, ctx: &ID3D11DeviceContext, xfb_addr: u32, width: u32, height: u32) -> Res<bool> {
-        let xfb = self.xfbs.get(&xfb_addr).map(|_| xfb_addr).or_else(|| self.xfbs.iter().max_by_key(|(_, (_, s))| *s).map(|(a, _)| *a));
-        if let Some(addr) = xfb.filter(|_| self.screenshot.is_some()) {
+        let xfb = XfbSelection::Presented(xfb_addr).resolve(&self.xfbs);
+        if let Some((addr, used_fallback)) = xfb.filter(|_| self.screenshot.is_some()) {
             let path = self.screenshot.take().unwrap();
-            let img = &self.xfbs[&addr].0;
-            let s = staging(&self.device, img.w, img.h)?;
-            unsafe { ctx.CopyResource(&s, &img.tex) };
-            let pixels = read_staging(ctx, &s, img.w, img.h)?;
-            render::save_png(&path, img.w, img.h, &pixels)?;
+            let image = self.read_xfb(ctx, addr, used_fallback)?;
+            render::save_png(&path, image.width, image.height, &image.rgba)?;
         }
         if width == 0 || height == 0 || self.hwnd.is_none() {
             return Ok(false);
@@ -1581,7 +1611,7 @@ impl Renderer {
         let Some(rtv) = self.swap_rtv.clone() else { return Ok(false) };
         let (tw, th) = self.swap_size;
         unsafe { ctx.ClearRenderTargetView(&rtv, &[0.0, 0.0, 0.0, 1.0]) };
-        if let Some(addr) = xfb {
+        if let Some((addr, _)) = xfb {
             let src = &self.xfbs[&addr].0;
             let (srv, sw, sh) = (src.srv.clone().unwrap(), src.w, src.h);
             let dst = render::letterbox(tw, th, self.aspect);
@@ -1683,6 +1713,9 @@ impl Backend for Renderer {
     }
     fn efb_snapshot(&mut self) -> Res<EfbSnapshot> {
         Renderer::efb_snapshot(self)
+    }
+    fn xfb_snapshot(&mut self, selection: XfbSelection) -> Res<Option<XfbSnapshot>> {
+        Renderer::xfb_snapshot(self, selection)
     }
     fn new_sharing(&self, display: RawDisplayHandle, window: RawWindowHandle, opts: Options) -> Res<Box<dyn Backend>> {
         let _ = display;

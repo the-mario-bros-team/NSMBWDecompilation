@@ -1,0 +1,146 @@
+{
+  "name": "dBaseActor_c",
+  "base": "dBase_c",
+  "size": 296,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "actor_link_prev"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "actor_link_next"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "actor_link_owner"
+    },
+    {
+      "offset": 124,
+      "size": 48,
+      "type": "mMtx_c",
+      "name": "matrix"
+    },
+    {
+      "offset": 172,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "pos"
+    },
+    {
+      "offset": 184,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "prev_pos"
+    },
+    {
+      "offset": 196,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "pos_change"
+    },
+    {
+      "offset": 208,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "center_offset"
+    },
+    {
+      "offset": 220,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "scale"
+    },
+    {
+      "offset": 232,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "speed"
+    },
+    {
+      "offset": 244,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "speed_target"
+    },
+    {
+      "offset": 256,
+      "size": 6,
+      "type": "mAng3_c",
+      "name": "angle"
+    },
+    {
+      "offset": 262,
+      "size": 6,
+      "type": "mAng3_c",
+      "name": "move_angle"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "f32",
+      "name": "forward_speed"
+    },
+    {
+      "offset": 272,
+      "size": 4,
+      "type": "f32",
+      "name": "forward_speed_target"
+    },
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "f32",
+      "name": "gravity"
+    },
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "f32",
+      "name": "fall_speed_limit"
+    },
+    {
+      "offset": 284,
+      "size": 4,
+      "type": "f32",
+      "name": "accel"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "u32",
+      "name": "flags_120"
+    },
+    {
+      "offset": 292,
+      "size": 1,
+      "type": "bool",
+      "name": "draw_enabled"
+    },
+    {
+      "offset": 293,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_125"
+    },
+    {
+      "offset": 294,
+      "size": 2,
+      "type": "pad",
+      "name": "padding"
+    }
+  ]
+}

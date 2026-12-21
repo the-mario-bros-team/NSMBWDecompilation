@@ -1,0 +1,73 @@
+//! `dYoshiModel_HIO_c`: 2 functions.
+//!
+//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::player::*;
+
+
+// ---------------------------------------------------------------------------
+// 0x8005DEA0 - fill the record and return it
+// ---------------------------------------------------------------------------
+
+/// Fills `record` through [`fn_8005ded0`] and returns the record address.
+///
+/// # Original
+/// - Ghidra: `FUN_8005DEA0` at `0x8005DEA0` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8005dea0_FUN_8005dea0.c`
+///
+/// # Arguments
+/// - `record`: record to fill.
+///
+/// # Returns
+/// `record`.
+///
+/// # Side effects
+/// Calls [`fn_8005ded0`].
+///
+/// # Safety
+/// `record` must be writable for sixteen bytes.
+///
+/// # Confidence
+/// medium - the call and the pass-through return are literal; Ghidra drops the
+/// argument, which is passed as `record` because `r3` still holds it.
+pub unsafe fn fn_8005dea0(record: u32) -> u32 {
+    fn_8005ded0(record as usize);
+    record
+}
+
+// ---------------------------------------------------------------------------
+// 0x8005DED0 - copy the four shared words into the record
+// ---------------------------------------------------------------------------
+
+/// Copies the four words at `0x8042BA58..0x8042BA64` into `record[0..4]`.
+///
+/// # Original
+/// - Ghidra: `FUN_8005DED0` at `0x8005DED0` (36 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8005ded0_FUN_8005ded0.c`
+///
+/// # Arguments
+/// - `record`: writable record of four words.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Four stores.
+///
+/// # Safety
+/// `record` must be writable.
+///
+/// # Confidence
+/// high - the four source words and the four stores are literal.
+pub unsafe fn fn_8005ded0(record: usize) {
+    platform::write_u32(record, platform::read_u32(W91_RECORD_WORDS_8042BA58));
+    platform::write_u32(record + 4, platform::read_u32(W91_RECORD_WORDS_8042BA58 + 4));
+    platform::write_u32(record + 8, platform::read_u32(W91_RECORD_WORDS_8042BA58 + 8));
+    platform::write_u32(
+        record + 12,
+        platform::read_u32(W91_RECORD_WORDS_8042BA58 + 12),
+    );
+}

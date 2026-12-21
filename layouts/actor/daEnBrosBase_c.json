@@ -1,0 +1,56 @@
+{
+  "name": "daEnBrosBase_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e8"
+    },
+    {
+      "offset": 1772,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6ec"
+    },
+    {
+      "offset": 1776,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6f0"
+    },
+    {
+      "offset": 1780,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f4"
+    },
+    {
+      "offset": 1812,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_714"
+    }
+  ]
+}

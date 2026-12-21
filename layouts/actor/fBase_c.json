@@ -1,0 +1,81 @@
+{
+  "name": "fBase_c",
+  "base": null,
+  "size": 100,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "id"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "params"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "profile_name"
+    },
+    {
+      "offset": 10,
+      "size": 1,
+      "type": "u8",
+      "name": "lifecycle_state"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "bool",
+      "name": "delete_request"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "bool",
+      "name": "update_request"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "bool",
+      "name": "create_request"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "group_type"
+    },
+    {
+      "offset": 15,
+      "size": 1,
+      "type": "u8",
+      "name": "proc_control"
+    },
+    {
+      "offset": 16,
+      "size": 76,
+      "type": "fManager_c",
+      "name": "manager"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "u32",
+      "name": "heap",
+      "note": "pointer: EGG::FrmHeap *"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    }
+  ]
+}

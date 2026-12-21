@@ -803,17 +803,25 @@ impl App {
         self.update_menus(p1)?;
         let Some(emu) = &self.emu else { return Ok(()) };
         let mut new = Vec::new();
+        let mut shut_down = false;
         loop {
             match emu.frames.try_recv() {
-                Ok(f) => new.push(f?),
+                Ok(Ok(Some(f))) => new.push(f),
+                Ok(Ok(None)) => {
+                    shut_down = true;
+                    break;
+                }
+                Ok(Err(e)) => return Err(e),
                 Err(std::sync::mpsc::TryRecvError::Empty) => break,
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => return Err("the game thread stopped".into()),
             }
         }
-        if new.is_empty() && self.native() {
+        if new.is_empty() && !shut_down && self.native() {
             // Nothing to show until the next field.
             match emu.frames.recv_timeout(FIELD) {
-                Ok(f) => new.push(f?),
+                Ok(Ok(Some(f))) => new.push(f),
+                Ok(Ok(None)) => shut_down = true,
+                Ok(Err(e)) => return Err(e),
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Err("the game thread stopped".into()),
             }
@@ -826,6 +834,10 @@ impl App {
                 event_loop.exit();
                 return Ok(());
             }
+        }
+        if shut_down {
+            event_loop.exit();
+            return Ok(());
         }
         if !native {
             self.present_interpolated()?;

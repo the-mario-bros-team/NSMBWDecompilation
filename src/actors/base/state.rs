@@ -1,0 +1,378 @@
+//! `sPhase_c`, `sStateID_c`, `sStateIDChk_c`, `sStateIDChkIf_c`, `sStateIf_c`, `sStateMethod_c`, `sStateMethodUsr_FI_c`: 11 functions.
+//!
+//! Moved from `src/game/path.rs`, `src/game/task.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+pub use from_path::*;
+
+/// The functions that came from `src/game/path.rs`.
+mod from_path {
+    use crate::game::path::*;
+
+
+/// Deleting destructor: frees the object when the signed flag is positive and
+/// returns the pointer unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_8000FE90` at `0x8000FE90` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8000fe90_FUN_8000fe90.c`
+///
+/// # Arguments
+/// * `this` - object pointer; may be null.
+/// * `release` - signed flag; freeing happens only when `release > 0`.
+///
+/// # Returns
+/// `this`, so callers can chain the release.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` on the guarded path.
+///
+/// # Safety
+/// A non-null `this` with a positive `release` must be a heap object that
+/// `0x802B9280` can free.
+///
+/// # Confidence
+/// high - the two guards and the return are exact; the body is identical to
+/// `0x8000FBF0` in `game::actor`.
+pub unsafe fn fn_8000fe90(this: usize, release: i32) -> usize {
+    if this != 0 && release > 0 {
+        call1(FN_802B9280, this as u32);
+    }
+    this
+}
+
+/// Deleting destructor; second emitted copy of `0x8000FE90`.
+///
+/// # Original
+/// - Ghidra: `FUN_8000FED0` at `0x8000FED0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8000fed0_FUN_8000fed0.c`
+///
+/// # Arguments
+/// * `this` - object pointer; may be null.
+/// * `release` - signed flag; freeing happens only when `release > 0`.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` on the guarded path.
+///
+/// # Safety
+/// Same contract as [`fn_8000fe90`].
+///
+/// # Confidence
+/// high - byte-identical to [`fn_8000fe90`].
+pub unsafe fn fn_8000fed0(this: usize, release: i32) -> usize {
+    if this != 0 && release > 0 {
+        call1(FN_802B9280, this as u32);
+    }
+    this
+}
+
+/// Deleting destructor that first runs the partial destructor `0x8015F9F0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8000FF10` at `0x8000FF10` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8000ff10_FUN_8000ff10.c`
+///
+/// # Arguments
+/// * `this` - object pointer; may be null.
+/// * `release` - signed flag; freeing happens only when `release > 0`.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this, 0)` whenever `this` is non-null, then
+/// `0x802B9280(this)` when `release > 0`.
+///
+/// # Safety
+/// `this` must be a valid object for `0x8015F9F0` and, when freed, for
+/// `0x802B9280`.
+///
+/// # Confidence
+/// high - both calls and the signed guard are explicit.
+pub unsafe fn fn_8000ff10(this: usize, release: i32) -> usize {
+    if this != 0 {
+        call2(FN_8015F9F0, this as u32, 0);
+        if release > 0 {
+            call1(FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Deleting destructor: frees the object when the signed flag is positive and
+/// returns the pointer unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_8000FFB0` at `0x8000FFB0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8000ffb0_FUN_8000ffb0.c`
+///
+/// # Arguments
+/// * `this` - object pointer; may be null.
+/// * `release` - signed flag; freeing happens only when `release > 0`.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` on the guarded path.
+///
+/// # Safety
+/// Same contract as [`fn_8000fe90`].
+///
+/// # Confidence
+/// high - byte-identical to [`fn_8000fe90`].
+pub unsafe fn fn_8000ffb0(this: usize, release: i32) -> usize {
+    if this != 0 && release > 0 {
+        call1(FN_802B9280, this as u32);
+    }
+    this
+}
+}
+
+pub use from_task::*;
+
+/// The functions that came from `src/game/task.rs`.
+mod from_task {
+    use crate::game::task::*;
+
+
+/// Runs a table of task functions until one of them returns something other
+/// than `1`, or the table is exhausted.
+///
+/// # Original
+/// - Ghidra: `FUN_8015f620` at `0x8015f620` (164 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8015f620_FUN_8015f620.c`
+///
+/// # Arguments
+/// * `header` - task-list header; layout (observed in `0x8015F600`):
+///   `+0x0` table pointer, `+0x4` entry count (`u16`), `+0x6` current index
+///   (`u16`).
+/// * `arg` - forwarded to every task function.
+///
+/// # Returns
+/// The first non-`1` task result, or `2` when the list is exhausted/empty.
+///
+/// # Side effects
+/// Advances the `u16` index at `header+0x6` for each task that returns `1`.
+///
+/// # Safety
+/// `header` must be readable/writable; the table must hold `count` valid
+/// function pointers taking one integer argument.
+///
+/// # Confidence
+/// high - header layout confirmed by `8015f600_FUN_8015f600.c`, which
+/// initialises exactly these three fields.
+pub unsafe fn run_task_list(header: usize, arg: u32) -> i32 {
+    let count = read_half(header, 4);
+    let mut index = read_half(header, 6);
+    while index < count {
+        let table = read_word(header, 0) as usize;
+        let task = read_word(table, index as usize * 4) as usize;
+        let result = platform::call1(task, arg) as i32;
+        if result != 1 {
+            return result;
+        }
+        index = index.wrapping_add(1);
+        write_half(header, 6, index);
+    }
+    2
+}
+
+/// Compares two objects by the key returned from vtable slot `+0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8015f850` at `0x8015f850` (104 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8015f850_FUN_8015f850.c`
+///
+/// # Arguments
+/// * `a`, `b` - objects with a vtable; slot `+0x24` returns an integer key.
+///
+/// # Returns
+/// `1` when the keys are equal, `0` otherwise.
+///
+/// # Side effects
+/// Two virtual calls (considered read-only).
+///
+/// # Safety
+/// Both objects must be live and expose vtable slot `+0x24`.
+///
+/// # Confidence
+/// high - `countLeadingZeros(x - y) >> 5` is exactly `x == y`; the original
+/// evaluates `b` first, then `a`, which is preserved.
+pub unsafe fn keys_equal(a: usize, b: usize) -> u32 {
+    let key_b = vcall0(b, 0x24);
+    let key_a = vcall0(a, 0x24);
+    key_b.wrapping_sub(key_a).leading_zeros() >> 5
+}
+
+/// Constructs a state-descriptor object and assigns it a unique id.
+///
+/// In plain English: install the descriptor vtable, store the name pointer, and
+/// - only when the name is non-null - take the next value of a global counter
+/// and store it as the descriptor id.
+///
+/// # Original
+/// - Ghidra: `FUN_8015f7c0` at `0x8015F7C0` (52 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8015f7c0_FUN_8015f7c0.c`
+///
+/// # Arguments
+/// * `this` - writable descriptor (three words).
+/// * `name` - name/string pointer; `0` means "unnamed" and keeps id `0`.
+///
+/// # Returns
+/// Nothing (the id is written to `this + 8`).
+///
+/// # Side effects
+/// Writes `+0x00` vtable `0x80328A18`, `+0x04` name, `+0x08` id; increments
+/// `0x8042A360` when `name != 0`.
+///
+/// # Safety
+/// `this` must be writable for 0x0C bytes.
+///
+/// # Confidence
+/// high - the counter increment and the `name == 0` bypass are explicit.
+pub unsafe fn state_descriptor_init(this: usize, name: u32) {
+    platform::write_u32(this, VTABLE_STATE_DESCRIPTOR);
+    platform::write_u32(this + 4, name);
+
+    let id = if name == 0 {
+        0
+    } else {
+        let next = platform::read_i32(G_STATE_DESCRIPTOR_COUNTER).wrapping_add(1);
+        platform::write_i32(G_STATE_DESCRIPTOR_COUNTER, next);
+        next
+    };
+    platform::write_u32(this + 8, id as u32);
+}
+
+/// Releases a state-descriptor object.
+///
+/// # Original
+/// - Ghidra: `FUN_8015f800` at `0x8015F800` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8015f800_FUN_8015f800.c`
+///
+/// # Arguments
+/// * `this` - object or `0`.
+/// * `free` - `> 0` asks `0x802B9280` to free the block.
+///
+/// # Returns
+/// `this`, so the caller can chain the release.
+///
+/// # Side effects
+/// Possible `0x802B9280(this)` free.
+///
+/// # Safety
+/// `this` must be live or `0`.
+///
+/// # Confidence
+/// medium - Ghidra prints `FUN_802b9280()` with no argument; `r3` still holds
+/// `this`, so it is passed here (`// inferred:`).
+pub unsafe fn state_descriptor_release(this: usize, free: i32) -> usize {
+    if this != 0 && free > 0 {
+        platform::call1(0x802B_9280, this as u32);
+    }
+    this
+}
+
+/// Reads the descriptor id assigned by [`state_descriptor_init`].
+///
+/// # Original
+/// - Ghidra: `FUN_8015f930` at `0x8015F930` (8 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8015f930_FUN_8015f930.c`
+///
+/// # Arguments
+/// * `this` - descriptor object.
+///
+/// # Returns
+/// The word at `this + 8`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be readable.
+///
+/// # Confidence
+/// high - single load.
+pub unsafe fn state_descriptor_id(this: usize) -> u32 {
+    platform::read_u32(this + 8)
+}
+
+/// Constructs the larger state object used by the task tables.
+///
+/// In plain English: install the vtable at `+0x00`, copy the name at `+0x04`
+/// and the two caller values, clear the five flag bytes at `+0x0C..+0x11`,
+/// then seed the embedded sub-object at `+0x14..+0x20`.
+///
+/// # Original
+/// - Ghidra: `FUN_8015f9a0` at `0x8015F9A0` (72 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8015f9a0_FUN_8015f9a0.c`
+///
+/// # Arguments
+/// * `this` - writable object (0x24 bytes).
+/// * `name` - name/string pointer (`+0x04`).
+/// * `value` - word stored at `+0x08` (`// unknown:` role).
+/// * `sub` - word stored at `+0x14`, `+0x1C` and used to seed `+0x18`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the vtable `0x80328A40`, clears `+0x0C..+0x10`, writes
+/// `DAT_80377A04` at `+0x18` and zero at `+0x20`.
+///
+/// # Safety
+/// `this` must be writable for 0x24 bytes.
+///
+/// # Confidence
+/// high - the byte/word split is visible in the C's pointer arithmetic.
+pub unsafe fn state_object_init(this: usize, name: u32, value: u32, sub: u32) {
+    platform::write_u32(this + 4, name);
+    platform::write_u32(this, VTABLE_STATE_OBJECT);
+    platform::write_u32(this + 8, value);
+    platform::write_u8(this + 0x0C, 0);
+    platform::write_u8(this + 0x0D, 0);
+    platform::write_u8(this + 0x0E, 0);
+    platform::write_u8(this + 0x0F, 0);
+    platform::write_u8(this + 0x10, 0);
+    platform::write_u32(this + 0x14, sub);
+    platform::write_u32(this + 0x18, STATE_OBJECT_SUB);
+    platform::write_u32(this + 0x1C, sub);
+    platform::write_u32(this + 0x20, 0);
+}
+
+/// Releases the larger state object.
+///
+/// # Original
+/// - Ghidra: `FUN_8015f9f0` at `0x8015F9F0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8015f9f0_FUN_8015f9f0.c`
+///
+/// # Arguments
+/// * `this` - object or `0`.
+/// * `free` - `> 0` asks `0x802B9280` to free the block.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Possible `0x802B9280(this)` free.
+///
+/// # Safety
+/// `this` must be live or `0`.
+///
+/// # Confidence
+/// medium - same dropped-argument call shape as
+/// [`state_descriptor_release`]; `this` is passed in `r3` (`// inferred:`).
+pub unsafe fn state_object_release(this: usize, free: i32) -> usize {
+    if this != 0 && free > 0 {
+        platform::call1(0x802B_9280, this as u32);
+    }
+    this
+}
+}
+

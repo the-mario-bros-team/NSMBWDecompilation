@@ -7,18 +7,24 @@
 //! queued and carried out by [`Hw::advance`], which the run loop calls every
 //! few hundred instructions with the current cycle count.
 
+pub mod audio;
 pub mod ax;
+#[path = "audio/brstm.rs"]
+pub mod brstm;
 mod dsp;
 mod exi;
+mod gx_trace;
 
 use std::collections::{HashMap, VecDeque};
 
 use guest_mem::Mem;
-use hle_ios::Ios;
+use hle_ios::{Ios, StmButton};
 
-pub use dsp::Dsp;
+pub use dsp::{Dsp, MailboxSnapshot};
+pub use gx_trace::{GxRamWatch, GxTrace};
 
 // Processor-interface interrupt causes.
+pub const INT_DI: u32 = 0x4;
 pub const INT_SI: u32 = 0x8;
 pub const INT_EXI: u32 = 0x10;
 pub const INT_AI: u32 = 0x20;
@@ -31,6 +37,13 @@ pub const INT_IPC: u32 = 0x4000;
 const INT_RESET_BUTTON: u32 = 0x10000;
 /// Hollywood IRQ flag for IPC from IOS to Broadway.
 const HW_IRQ_IPC: u32 = 0x4000_0000;
+const DI_BASE: u32 = 0x0D00_6000;
+const DI_STATUS_OFFSET: u32 = 0x000;
+const DI_COVER_OFFSET: u32 = 0x004;
+const DI_IMMEDIATE_OFFSET: u32 = 0x020;
+const DI_STATUS_REGISTER: u32 = DI_BASE + DI_STATUS_OFFSET;
+const DI_COVER_REGISTER: u32 = DI_BASE + DI_COVER_OFFSET;
+const DI_IMMEDIATE_REGISTER: u32 = DI_BASE + DI_IMMEDIATE_OFFSET;
 
 /// Bus cycles (the CPU counter) per second.
 const CPU_HZ: u64 = 729_000_000;
@@ -58,6 +71,25 @@ impl Ipc {
     }
 }
 
+/// Non-destructive copy of the Hollywood IPC registers for the lockstep
+/// checker (lane DE): the message/control words, the IRQ flag/mask and
+/// the generic register map behind the remaining words. Reads of these
+/// words in [`Hw::read32`] do not pop anything; it is the paired writes
+/// (the control word pushes a request) that must stay shadow-local.
+pub struct IpcSnapshot {
+    pub ppcmsg: u32,
+    pub armmsg: u32,
+    pub x1: bool,
+    pub x2: bool,
+    pub y1: bool,
+    pub y2: bool,
+    pub iy1: bool,
+    pub iy2: bool,
+    pub hw_irq_flag: u32,
+    pub hw_irq_mask: u32,
+    pub hollywood: HashMap<u32, u32>,
+}
+
 /// An access to a register this model does not know, kept for the boot report.
 #[derive(Clone, Copy)]
 pub struct Unknown {
@@ -78,6 +110,11 @@ pub struct Hw {
     /// to the GP: stream positions for `drops`.
     gather_in: u64,
     gather_out: u64,
+    gx_trace: Option<GxTrace>,
+    /// Successful staged model replacements since boot, for replay diagnostics.
+    pub native_gx_model_replacements: u64,
+    /// Successful staged layout replacements since boot, for replay diagnostics.
+    pub native_gx_layout_replacements: u64,
     /// Switches of the GX decoder's draw drop ([`Hw::drop_draws`]), at the
     /// stream positions they were made.
     drops: std::collections::VecDeque<(u64, bool)>,
@@ -88,6 +125,8 @@ pub struct Hw {
     pub gpu: gx::thread::GpuPort,
     // Hollywood registers (IPC and IRQ at 0x0D000000).
     ipc: Ipc,
+    /// Diagnostic counter (not in save states): IOS poll/execute writes to RAM.
+    pub ios_writes: u64,
     hw_irq_flag: u32,
     hw_irq_mask: u32,
     hollywood: HashMap<u32, u32>,
@@ -124,6 +163,33 @@ enum Burst {
     Poke { x: u32, y: u32, value: u32, z: bool },
 }
 
+/// The caller-verified offset and bytes of a draw span still in the gather queue.
+#[derive(Clone, Copy)]
+pub struct StagedFifoDraws<'a> {
+    pub start: u64,
+    pub bytes: &'a [u8],
+}
+
+/// A staged CALL_DL and the caller-verified bytes at its RAM address.
+#[derive(Clone, Copy)]
+pub struct StagedFifoDisplayList<'a> {
+    pub fifo: StagedFifoDraws<'a>,
+    pub payload: &'a [u8],
+}
+
+/// The complete staged CALL_DL sequence and its verified payloads in FIFO order.
+#[derive(Clone, Copy)]
+pub struct StagedFifoDisplayLists<'a> {
+    pub fifo: StagedFifoDraws<'a>,
+    pub payloads: &'a [&'a [u8]],
+}
+
+enum StagedModelSpan<'a> {
+    Draws(StagedFifoDraws<'a>),
+    DisplayLists(StagedFifoDisplayLists<'a>),
+    DisplayListsWithSetup(StagedFifoDisplayLists<'a>),
+}
+
 /// Physical address with the 0x0D8 mirror and legacy 0x0C006 window folded in.
 fn normalize(addr: u32) -> u32 {
     let a = addr & 0x0FFF_FFFF;
@@ -132,6 +198,13 @@ fn normalize(addr: u32) -> u32 {
         0x0C0 if a >> 12 == 0x0C006 => a + 0x0100_0000,
         _ => a,
     }
+}
+
+fn is_disc_word_register(addr: u32) -> bool {
+    matches!(
+        addr & !3,
+        DI_STATUS_REGISTER | DI_COVER_REGISTER | DI_IMMEDIATE_REGISTER
+    )
 }
 
 impl Hw {
@@ -144,10 +217,14 @@ impl Hw {
             gather: Vec::new(),
             gather_in: 0,
             gather_out: 0,
+            gx_trace: None,
+            native_gx_model_replacements: 0,
+            native_gx_layout_replacements: 0,
             drops: Default::default(),
             bursts: Vec::new(),
             gpu: gx::thread::GpuPort::default(),
             ipc: Ipc::default(),
+            ios_writes: 0,
             hw_irq_flag: 0,
             hw_irq_mask: 0,
             hollywood: HashMap::new(),
@@ -182,11 +259,17 @@ impl Hw {
     /// Interrupt causes currently asserted (before the mask).
     pub fn cause(&self) -> u32 {
         let mut c = 0;
+        if self.ios.disc_cover_interrupt_pending() {
+            c |= INT_DI;
+        }
         if self.si.interrupt() {
             c |= INT_SI;
         }
         if self.exi.interrupt() {
             c |= INT_EXI;
+        }
+        if self.dsp.ai_stream_interrupt() {
+            c |= INT_AI;
         }
         if self.dsp.interrupt() {
             c |= INT_DSP;
@@ -284,7 +367,7 @@ impl Hw {
         let off = a & 0xFFF;
         Some(match a >> 12 {
             0x0C003 => match off {
-                0x00 => self.cause() | INT_RESET_BUTTON,
+                0x00 => self.cause() | (!self.pi_regs[0] & INT_RESET_BUTTON),
                 0x04 => self.pi_mask,
                 0x2C => 0x2465_00B1, // Flipper revision
                 _ => self.pi_regs[(off / 4) as usize & 0x3F],
@@ -303,6 +386,9 @@ impl Hw {
                 }
             },
             0x0D006 => match off {
+                DI_STATUS_OFFSET => self.ios.disc_status_register(),
+                DI_COVER_OFFSET => self.ios.disc_cover_register(),
+                DI_IMMEDIATE_OFFSET => self.ios.disc_immediate_register(),
                 0x400..=0x7FF => self.si.read(off - 0x400),
                 0x800..=0xBFF => self.exi.read(off - 0x800),
                 0xC00..=0xFFF => self.dsp.ai_read(off - 0xC00, self.now),
@@ -348,6 +434,9 @@ impl Hw {
                 }
             },
             0x0D006 => match off {
+                DI_STATUS_OFFSET => self.ios.write_disc_status_register(v),
+                DI_COVER_OFFSET => self.ios.write_disc_cover_register(v),
+                DI_IMMEDIATE_OFFSET => self.ios.write_disc_immediate_register(v),
                 0x400..=0x7FF => self.si.write(off - 0x400, v),
                 0x800..=0xBFF => self.exi.write(off - 0x800, v),
                 0xC00..=0xFFF => self.dsp.ai_write(off - 0xC00, v, self.now),
@@ -386,8 +475,59 @@ impl Hw {
         }
     }
 
+    /// Copies the DSP mailbox state without popping it (lane DE snapshot).
+    pub fn mailbox_snapshot(&self) -> MailboxSnapshot {
+        self.dsp.mailbox_snapshot()
+    }
+
+    /// Copies the Hollywood IPC registers (lane DE snapshot).
+    pub fn ipc_snapshot(&self) -> IpcSnapshot {
+        IpcSnapshot {
+            ppcmsg: self.ipc.ppcmsg,
+            armmsg: self.ipc.armmsg,
+            x1: self.ipc.x1,
+            x2: self.ipc.x2,
+            y1: self.ipc.y1,
+            y2: self.ipc.y2,
+            iy1: self.ipc.iy1,
+            iy2: self.ipc.iy2,
+            hw_irq_flag: self.hw_irq_flag,
+            hw_irq_mask: self.hw_irq_mask,
+            hollywood: self.hollywood.clone(),
+        }
+    }
+
+    /// Sets the physical Reset level. Returns whether a new press notified IOS.
+    pub fn set_reset_button(&mut self, mem: &mut Mem, pressed: bool) -> bool {
+        // PI cause is computed. Its backing slot keeps the press state in
+        // checkpoints, with zero matching the released level in old states.
+        let was_pressed = self.pi_regs[0] & INT_RESET_BUTTON != 0;
+        self.pi_regs[0] = if pressed { INT_RESET_BUTTON } else { 0 };
+        pressed && !was_pressed && self.queue_stm_button(mem, StmButton::Reset)
+    }
+
+    /// Returns whether the simulated Power button notified IOS.
+    pub fn press_power_button(&mut self, mem: &mut Mem) -> bool {
+        self.queue_stm_button(mem, StmButton::Power)
+    }
+
+    fn queue_stm_button(&mut self, mem: &mut Mem, button: StmButton) -> bool {
+        let Some(reply) = self.ios.stm_button(mem, button) else {
+            return false;
+        };
+        self.ios_writes += 1;
+        self.ipc.replies.push_back(reply);
+        true
+    }
+
     fn run_ipc(&mut self, mem: &mut Mem) {
+        if self.ios.shutdown_requested() {
+            return;
+        }
         let done = self.ios.poll(mem, self.now);
+        if !done.is_empty() {
+            self.ios_writes += done.len() as u64;
+        }
         self.ipc.replies.extend(done);
         if self.ipc.y1 || self.ipc.y2 {
             return;
@@ -397,14 +537,24 @@ impl Hw {
             self.ipc.x1 = false;
             self.ipc.armmsg = req;
             self.ipc.y2 = true;
+            self.ios_writes += 1;
             if self.ios.execute(mem, req) {
                 self.ipc.replies.push_back(req);
             }
         } else if let Some(rep) = self.ipc.replies.pop_front() {
             self.ipc.armmsg = rep;
             self.ipc.y1 = true;
+            self.ios.ipc_reply_posted(rep);
         }
         self.update_ipc_irq();
+    }
+
+    /// The CPU FIFO in RAM (PI's base and end), as cached virtual addresses.
+    /// Gather-pipe bursts reach it only when `advance` runs, so a check made
+    /// right after a call must not compare it.
+    pub fn cpu_fifo(&self) -> (u32, u32) {
+        let (base, end) = (self.pi_regs[0x0C / 4] & 0x1FFF_FFE0, self.pi_regs[0x10 / 4] & 0x1FFF_FFE0);
+        (base | 0x8000_0000, end.max(base) | 0x8000_0000)
     }
 
     /// A gather-pipe write: every 32 bytes form a burst to the CPU FIFO in
@@ -438,27 +588,37 @@ impl Hw {
         for b in &bursts {
             match *b {
                 Burst::Fifo { addr, ref data, linked } => {
-                    if let Some(d) = mem.ram_mut(addr, 32) {
-                        d.copy_from_slice(data);
-                    }
-                    let start = self.gather_out;
-                    self.gather_out += 32;
+                    let start = self.publish_fifo_burst(mem, addr, linked, data);
                     // Fed in pieces at the draw-drop switches inside it.
                     let mut from = 0;
                     while let Some(&(at, on)) = self.drops.front().filter(|d| d.0 < start + 32) {
                         let cut = at.saturating_sub(start) as usize;
                         if linked && cut > from {
-                            self.gpu.feed(&data[from..cut], mem, &mut events);
+                            self.feed_gx_fifo(
+                                &data[from..cut], mem, &mut events, start + from as u64,
+                            );
                         }
                         from = from.max(cut);
+                        if let Some(trace) = self.gx_trace.as_mut() {
+                            trace.record(format_args!("drop offset={at} enabled={}", u8::from(on)));
+                        }
                         self.gpu.set_drop(on);
                         self.drops.pop_front();
                     }
                     if linked && from < 32 {
-                        self.gpu.feed(&data[from..], mem, &mut events);
+                        self.feed_gx_fifo(&data[from..], mem, &mut events, start + from as u64);
                     }
                 }
-                Burst::Poke { x, y, value, z } => self.gpu.poke(x, y, value, z),
+                Burst::Poke { x, y, value, z } => {
+                    if let Some(trace) = self.gx_trace.as_mut() {
+                        trace.record(format_args!(
+                            "poke offset={} x={x} y={y} value={value:08x} depth={}",
+                            self.gather_out,
+                            u8::from(z)
+                        ));
+                    }
+                    self.gpu.poke(x, y, value, z);
+                }
             }
         }
         bursts.clear();
@@ -475,6 +635,397 @@ impl Hw {
                 }
                 gx::Event::Token(t) => self.pe_token = t,
             }
+        }
+    }
+
+    fn publish_fifo_burst(
+        &mut self,
+        mem: &mut Mem,
+        addr: u32,
+        linked: bool,
+        data: &[u8; 32],
+    ) -> u64 {
+        if let Some(dest) = mem.ram_mut(addr, data.len()) {
+            dest.copy_from_slice(data);
+        }
+        let start = self.gather_out;
+        self.gather_out += data.len() as u64;
+        if let Some(trace) = self.gx_trace.as_mut() {
+            trace.burst(start, addr, linked, data);
+        }
+        start
+    }
+
+    fn feed_gx_fifo(&mut self, bytes: &[u8], mem: &Mem, events: &mut Vec<gx::Event>, offset: u64) {
+        if let Some(trace) = self.gx_trace.as_mut().filter(|trace| trace.is_active()) {
+            self.gpu
+                .feed_with_memory_reads(bytes, mem, events, offset, |fifo_end, read| {
+                    trace.memory_read(fifo_end, read);
+                });
+        } else {
+            self.gpu.feed(bytes, mem, events);
+        }
+    }
+
+    /// Submits a host model after earlier FIFO bursts and EFB pokes, using
+    /// the normal drain without advancing hardware time. A partial 32-byte
+    /// gather stays pending until the guest completes the burst.
+    pub fn submit_opaque_draws(
+        &mut self,
+        mem: &mut Mem,
+        plan: &gx::brres::OpaqueDrawPlan<'_>,
+        pose: &gx::brres::OpaquePose<'_>,
+        materials: &[Option<gx::brres::OpaqueMaterial<'_>>],
+        scissor: gx::Rect,
+    ) -> Result<(), gx::thread::HostPortError> {
+        if !self.drain_host_fifo(mem)? {
+            return Err(gx::thread::HostPortError::Injection(
+                gx::brres::OpaqueInjectError::IncompleteFifo,
+            ));
+        }
+        self.gpu
+            .submit_opaque_draws(plan, pose, materials, scissor)?;
+        self.trace_host_draw();
+        Ok(())
+    }
+
+    /// Replaces every queued linked FIFO burst when the offset and bytes
+    /// match a span of triangle-list packets and padding. Partial gathers
+    /// and queued draw switches decline. The caller verifies the replacement
+    /// against the guest draw and establishes that earlier GPU work is
+    /// independent of writes to these FIFO RAM destinations.
+    /// An unsupported span or a failed submission leaves the guest packets
+    /// available to the normal drain. Success writes the original FIFO bytes
+    /// to RAM and advances the same FIFO offsets without advancing hardware time.
+    pub fn replace_staged_model_draws(
+        &mut self,
+        mem: &mut Mem,
+        expected: StagedFifoDraws<'_>,
+        plan: &gx::brres::ModelDrawPlan<'_>,
+        pose: &gx::brres::ModelDrawPose<'_>,
+        materials: &[Option<gx::brres::ModelDrawMaterial<'_>>],
+        scissor: gx::Rect,
+    ) -> Result<bool, gx::thread::HostPortError> {
+        self.replace_staged_model_span(
+            mem,
+            StagedModelSpan::Draws(expected),
+            plan,
+            pose,
+            materials,
+            scissor,
+        )
+    }
+
+    /// Replaces a matched queue of linked FIFO bursts with one loaded picture.
+    /// The span must contain one VAT0 triangle list with six literal facepoints
+    /// and alignment NOPs. The caller verifies the picture's equivalence and
+    /// independence from earlier work reading the queued FIFO RAM destinations.
+    /// Success publishes the original bytes to FIFO RAM and advances the
+    /// drained stream offset. A decline or error leaves those bytes queued.
+    pub fn replace_staged_rlyt_layout(
+        &mut self,
+        mem: &mut Mem,
+        expected: StagedFifoDraws<'_>,
+        layout: &gx::host_rlyt::LoadedPictureLayout,
+        pixels: gx::Rect,
+        scissor: gx::Rect,
+        depth: f32,
+    ) -> Result<bool, gx::thread::HostPortError> {
+        if !self.staged_fifo_matches(mem, expected)
+            || !self
+                .gpu
+                .replace_pure_rlyt_fifo(expected.bytes, layout, pixels, scissor, depth)?
+        {
+            return Ok(false);
+        }
+        self.publish_staged_fifo(mem);
+        self.native_gx_layout_replacements += 1;
+        if let Some(trace) = self.gx_trace.as_mut() {
+            trace.record(format_args!(
+                "replace-rlyt start={} end={}",
+                expected.start, self.gather_out
+            ));
+        }
+        self.trace_host_draw();
+        Ok(true)
+    }
+
+    /// Replaces one staged CALL_DL whose current RAM payload exactly matches
+    /// the caller's witness. The list itself must contain only triangle lists
+    /// and NOP padding. FIFO writes must leave its RAM range intact, including
+    /// when the call and the FIFO use different aliases of the same bytes.
+    /// The same caller obligations as [Self::replace_staged_model_draws] apply.
+    pub fn replace_staged_model_display_list(
+        &mut self,
+        mem: &mut Mem,
+        expected: StagedFifoDisplayList<'_>,
+        plan: &gx::brres::ModelDrawPlan<'_>,
+        pose: &gx::brres::ModelDrawPose<'_>,
+        materials: &[Option<gx::brres::ModelDrawMaterial<'_>>],
+        scissor: gx::Rect,
+    ) -> Result<bool, gx::thread::HostPortError> {
+        self.replace_staged_model_display_lists(
+            mem,
+            StagedFifoDisplayLists {
+                fifo: expected.fifo,
+                payloads: &[expected.payload],
+            },
+            plan,
+            pose,
+            materials,
+            scissor,
+        )
+    }
+
+    /// Replaces a staged sequence of CALL_DL commands with NOP padding.
+    /// Every payload must match its live RAM bytes and contain complete
+    /// triangle-list commands. Any alias between a payload and a staged FIFO
+    /// write declines the whole sequence. The same caller obligations as
+    /// [Self::replace_staged_model_draws] apply.
+    pub fn replace_staged_model_display_lists(
+        &mut self,
+        mem: &mut Mem,
+        expected: StagedFifoDisplayLists<'_>,
+        plan: &gx::brres::ModelDrawPlan<'_>,
+        pose: &gx::brres::ModelDrawPose<'_>,
+        materials: &[Option<gx::brres::ModelDrawMaterial<'_>>],
+        scissor: gx::Rect,
+    ) -> Result<bool, gx::thread::HostPortError> {
+        self.replace_staged_model_span(
+            mem,
+            StagedModelSpan::DisplayLists(expected),
+            plan,
+            pose,
+            materials,
+            scissor,
+        )
+    }
+
+    /// Replaces a staged list sequence while preserving its direct vertex,
+    /// position matrix and raster setup for later FIFO packets. Each live list
+    /// must contain only eligible setup writes or only complete triangles
+    /// under the setup at its call. At least one primitive list is required.
+    /// VAT0 strips require exact authored bytes and indexed formats for the
+    /// whole visible model pass.
+    /// The same caller obligations as [Self::replace_staged_model_draws] apply.
+    pub fn replace_staged_model_display_lists_with_setup(
+        &mut self,
+        mem: &mut Mem,
+        expected: StagedFifoDisplayLists<'_>,
+        plan: &gx::brres::ModelDrawPlan<'_>,
+        pose: &gx::brres::ModelDrawPose<'_>,
+        materials: &[Option<gx::brres::ModelDrawMaterial<'_>>],
+        scissor: gx::Rect,
+    ) -> Result<bool, gx::thread::HostPortError> {
+        self.replace_staged_model_span(
+            mem,
+            StagedModelSpan::DisplayListsWithSetup(expected),
+            plan,
+            pose,
+            materials,
+            scissor,
+        )
+    }
+
+    fn replace_staged_model_span(
+        &mut self,
+        mem: &mut Mem,
+        witness: StagedModelSpan<'_>,
+        plan: &gx::brres::ModelDrawPlan<'_>,
+        pose: &gx::brres::ModelDrawPose<'_>,
+        materials: &[Option<gx::brres::ModelDrawMaterial<'_>>],
+        scissor: gx::Rect,
+    ) -> Result<bool, gx::thread::HostPortError> {
+        let (expected, lists, preserve_setup) = match witness {
+            StagedModelSpan::Draws(fifo) => (fifo, None, false),
+            StagedModelSpan::DisplayLists(StagedFifoDisplayLists { fifo, payloads })
+            | StagedModelSpan::DisplayListsWithSetup(StagedFifoDisplayLists { fifo, payloads }) => {
+                (
+                    fifo,
+                    Some(payloads),
+                    matches!(witness, StagedModelSpan::DisplayListsWithSetup(_)),
+                )
+            }
+        };
+        if !self.staged_fifo_matches(mem, expected) {
+            return Ok(false);
+        }
+        let setup;
+        let pure_calls;
+        let (calls, setup) = if let Some(payloads) = lists {
+            let result = if preserve_setup {
+                let Some(parsed) =
+                    gx::host_draw::DisplayListSequence::parse(expected.bytes, payloads.len())
+                else {
+                    return Ok(false);
+                };
+                setup = parsed;
+                (setup.calls(), Some(&setup))
+            } else {
+                let Some(parsed) =
+                    gx::host_draw::display_list_calls(expected.bytes, payloads.len())
+                else {
+                    return Ok(false);
+                };
+                pure_calls = parsed;
+                (pure_calls.as_slice(), None)
+            };
+            for (&(addr, size), &payload) in result.0.iter().zip(payloads) {
+                if size != payload.len() {
+                    return Ok(false);
+                }
+                let Some(live) = mem.ram(addr, size) else {
+                    return Ok(false);
+                };
+                if live != payload || self.fifo_writes_overlap(mem, live) {
+                    return Ok(false);
+                }
+            }
+            result
+        } else {
+            (&[][..], None)
+        };
+        let spans = lists.unwrap_or_else(|| std::slice::from_ref(&expected.bytes));
+        let replaced = if let Some(setup) = setup {
+            self.gpu
+                .replace_model_fifo_with_setup(mem, setup, spans, plan, pose, materials, scissor)?
+        } else {
+            self.gpu
+                .replace_pure_model_fifo_spans(spans, plan, pose, materials, scissor)?
+        };
+        if !replaced {
+            return Ok(false);
+        }
+
+        self.publish_staged_fifo(mem);
+        self.native_gx_model_replacements += 1;
+        if let Some(trace) = self.gx_trace.as_mut() {
+            trace.record(format_args!(
+                "replace-model start={} end={}",
+                expected.start, self.gather_out
+            ));
+            for &(addr, size) in calls {
+                trace.record(format_args!(
+                    "replace-model-list addr={addr:08x} size={size}"
+                ));
+            }
+        }
+        self.trace_host_draw();
+        Ok(true)
+    }
+
+    fn staged_fifo_matches(&self, mem: &Mem, expected: StagedFifoDraws<'_>) -> bool {
+        let (expected_bursts, partial) = expected.bytes.as_chunks::<32>();
+        expected.start == self.gather_out
+            && !expected_bursts.is_empty()
+            && expected_bursts.len() == self.bursts.len()
+            && partial.is_empty()
+            && self.gather.is_empty()
+            && self.drops.is_empty()
+            && self
+                .bursts
+                .iter()
+                .zip(expected_bursts)
+                .all(|(burst, expected)| {
+                    matches!(burst, Burst::Fifo { addr, data, linked: true }
+                    if data == expected && mem.ram(*addr, data.len()).is_some())
+                })
+    }
+
+    fn publish_staged_fifo(&mut self, mem: &mut Mem) {
+        let mut bursts = std::mem::take(&mut self.bursts);
+        for burst in &bursts {
+            let Burst::Fifo { addr, data, linked } = burst else {
+                unreachable!("validated linked FIFO burst");
+            };
+            self.publish_fifo_burst(mem, *addr, *linked, data);
+        }
+        bursts.clear();
+        self.bursts = bursts;
+    }
+
+    fn fifo_writes_overlap(&self, mem: &Mem, list: &[u8]) -> bool {
+        let list = list.as_ptr_range();
+        self.bursts.iter().any(|burst| {
+            let Burst::Fifo { addr, data, .. } = burst else {
+                return true;
+            };
+            mem.ram(*addr, data.len()).is_none_or(|destination| {
+                let destination = destination.as_ptr_range();
+                // RAM slices resolve both cached and uncached addresses.
+                list.start.addr() < destination.end.addr()
+                    && destination.start.addr() < list.end.addr()
+            })
+        })
+    }
+
+    /// Inserts a prepared archive layout after earlier FIFO bursts and EFB
+    /// pokes, without advancing hardware time. An incomplete gather or GX
+    /// command stays pending, so the guest can still issue the original draw.
+    /// Returns false when the layout contributes no draws.
+    pub fn submit_rlyt_layout(
+        &mut self,
+        mem: &mut Mem,
+        layout: &gx::host_rlyt::LoadedPictureLayout,
+        pixels: gx::Rect,
+        scissor: gx::Rect,
+        depth: f32,
+    ) -> Result<bool, gx::thread::HostPortError> {
+        if !self.drain_host_fifo(mem)? {
+            return Err(gx::thread::HostPortError::LayoutInsert(
+                gx::host_draw::HostInsertError::IncompleteFifo,
+            ));
+        }
+        let submitted = self
+            .gpu
+            .submit_rlyt_layout(layout, pixels, scissor, depth)?;
+        if submitted {
+            self.trace_host_draw();
+        }
+        Ok(submitted)
+    }
+
+    fn drain_host_fifo(&mut self, mem: &mut Mem) -> Result<bool, gx::thread::HostPortError> {
+        self.gpu.host_work_ready()?;
+        self.flush_gather(mem);
+        Ok(self.gather.is_empty())
+    }
+
+    fn trace_host_draw(&mut self) {
+        if let Some(trace) = self.gx_trace.as_mut() {
+            trace.record(format_args!("host-draw offset={}", self.gather_out));
+        }
+    }
+
+    pub fn set_gx_trace(&mut self, trace: GxTrace) {
+        self.gx_trace = Some(trace);
+    }
+
+    pub fn begin_gx_trace_field(&mut self, field: u64, cycle: u64) {
+        if let Some(trace) = self.gx_trace.as_mut() {
+            trace.begin(field, cycle, self.gather_in, self.gather_out);
+        }
+    }
+
+    pub fn finish_gx_trace_field(&mut self, cycle: u64, complete: bool) -> std::io::Result<()> {
+        if let Some(trace) = self.gx_trace.as_mut() {
+            trace.finish(cycle, self.gather_in, self.gather_out, complete)?;
+        }
+        Ok(())
+    }
+
+    pub fn trace_gx_pc(&mut self, cycle: u64, steps: u64, pc: u32, lr: u32, args: &[u32]) {
+        if let Some(trace) = self.gx_trace.as_mut() {
+            trace.record(format_args!(
+                "pc cycle={cycle} steps={steps} at={pc:08x} lr={lr:08x} written={} drained={} args={args:08x?}",
+                self.gather_in, self.gather_out
+            ));
+        }
+    }
+
+    pub fn trace_gx_pc_ram(&mut self, pc: u32, gprs: &[u32; 32], mem: &Mem) {
+        if let Some(trace) = self.gx_trace.as_mut() {
+            trace.capture_ram(pc, gprs, mem);
         }
     }
 
@@ -532,7 +1083,9 @@ impl guest_mem::Mmio for HwPort {
             return hw.efb_peek(a);
         }
         let is16 = matches!(a >> 12, 0x0C000 | 0x0C001 | 0x0C002 | 0x0C004 | 0x0C005);
-        let v = if is16 {
+        let v = if size != 4 && is_disc_word_register(a) {
+            None
+        } else if is16 {
             match size {
                 4 => hw.read16(a).map(|h| (u32::from(h) << 16) | u32::from(hw.read16(a + 2).unwrap_or(0))),
                 2 => hw.read16(a).map(u32::from),
@@ -568,7 +1121,10 @@ impl guest_mem::Mmio for HwPort {
             return;
         }
         let is16 = matches!(a >> 12, 0x0C000 | 0x0C001 | 0x0C002 | 0x0C004 | 0x0C005);
-        let ok = if is16 {
+        // DI registers accept word writes. A narrower read-modify-write could clear the cover latch.
+        let ok = if size != 4 && is_disc_word_register(a) {
+            false
+        } else if is16 {
             match size {
                 4 => hw.write16(a, (value >> 16) as u16) && hw.write16(a + 2, value as u16),
                 2 => hw.write16(a, value as u16),
@@ -632,6 +1188,9 @@ impl Snapshot for Hw {
             // nothing dropped.
             let queued = self.bursts.iter().filter(|b| matches!(b, Burst::Fifo { .. })).count() as u64;
             (self.gather_out, self.gather_in) = (0, 32 * queued + self.gather.len() as u64);
+            if let Some(trace) = self.gx_trace.as_mut() {
+                trace.reset(self.gather_in);
+            }
             self.drops.clear();
             self.gpu.set_drop(false);
         }

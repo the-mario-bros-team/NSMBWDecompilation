@@ -1,0 +1,32 @@
+{
+  "name": "daPeachCastleSequenceMgrObj_c",
+  "base": "dBase_c",
+  "size": 184,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b4"
+    }
+  ]
+}

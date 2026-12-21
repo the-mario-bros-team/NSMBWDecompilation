@@ -1,0 +1,9 @@
+# Isolated SMNE01 revision 1 heap operations.
+# Keep their original interrupt and mutex helpers unmapped.
+disc-version E1
+accounted-budget per-entry
+0x801d4510 heap-resize             # MEMResizeForMBlockExpHeap
+0x801d4710 heap-exp-free           # MEMFreeToExpHeap
+0x801d4940 heap-set-alloc-mode     # MEMSetAllocModeForExpHeap
+0x801d49a0 heap-set-group-id       # MEMSetGroupIDForExpHeap
+0x801d4f60 heap-frame-restore      # MEMFreeByStateToFrmHeap

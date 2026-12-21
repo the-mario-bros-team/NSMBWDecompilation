@@ -1,0 +1,14 @@
+# Press-file paths must be absolute: replace <repo> with this checkout's full path. The press scripts are untested (see their own notes).
+# rust-sweep.ps1 -Scenes scenes-C.txt (sweep-scenes.patch, with its 'fresh' kind). See PLAN.md, 'Scenes C'.
+# Multiplayer from the title (press\mp-*.press, untested):
+mp-free fresh --press-file <repo>\scripts\scenes\mp-free.press --frames 8000
+mp-coin fresh --press-file <repo>\scripts\scenes\mp-coin.press --frames 8000
+# Worlds 2-9's maps: a course of world W where Mario dies fast in the sweep, then press\map-walk.press on W's map:
+wm-2 map --course 2-4 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+wm-3 map --course 3-1 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+wm-4 map --course 4-22 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+wm-5 map --course 5-1 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+wm-6 map --course 6-5 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+wm-7 map --course 7-3 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+wm-8 map --course 8-5 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+wm-9 map --course 9-2 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press

@@ -6,6 +6,13 @@ re-frozen at wave 250 after wave 249 lane D finished the machine-state revisit.
 Regenerate the underlying counts with the commands at the end of this file; do
 not hand-edit the figures in other docs without changing this one first.
 
+> **Update 2026-12-06 (Phase 1.3/1.5 closure):** the documented pointer-table
+> map and the live data-referenced scan are closed - 37 + 904 new bodies plus n_80278ad0,
+> `fn_8008b520` and three constant leaves, and every remaining data target is
+> padding, an interior instruction or an already-translated body
+> (`docs/rust-plan/phase15/closure.md`, `data-interior.md`). The tabled
+> inventory is 20,250/20,252 (99.99%); 5,863 untabled bodies are staged and the
+> start-like bodyless count is **0**.
 ## Headline
 
 | Quantity | Count |

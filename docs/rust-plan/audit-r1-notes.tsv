@@ -1,0 +1,706 @@
+file	body	note
+﻿src/resource/archive.rs	arc_object_destroy	0x802b7b50: vtable store, lwz 0x10(vtable) call r3=this, ble guard on deleting - matches
+src/resource/archive.rs	arc_object_open_entry	0x802b7ed0: 7 args r3-r9 into 0x802b7c30/0x802b7f80, object r1+8 (0xF8) - matches
+src/resource/archive.rs	arc_object_read_entry	0x802b7f80: hook ctx {0,0,1,0,scratch} r1+8, +0x1c size, min len, -3/retry loops - matches (ctx[0] uninit in orig)
+src/resource/archive.rs	arc_object_load_member	0x802b81c8 and 0x802b8238: original calls archive +0x1c twice and decoder +0x10 again for the read length; added both calls
+src/resource/archive.rs	arc_heap_current	0x802b8f30: bl 0x801d3cf0(r3=address), if !=0 bl 0x802b8e80(r3=owner) - matches
+src/resource/archive.rs	fn_802b9f30	0x802b9f30: aligned/end checks, 0x801d4b80(aligned+0x38,span-0x38,0), +0x14/+0x18 stores, hook(heap) - matches
+src/resource/archive.rs	fn_80268ec0	0x80268f0c: r6=HEAD+4 is set before 0x802dc780 but the callee reads only r3-r5 (0x802dc780 = lwz/stw link insert); call3 is equivalent
+src/resource/archive.rs	fn_80268cf0	0x80268cf0: null guard, 0x80229030(this,0), deleting>0 free; duplicate 0x80268d14 test is a redundant guard
+src/resource/archive.rs	fn_80268ff0	0x80268ff0: 0x80275640(this), vtable 0x8034ead0, 0x80275d40(this+0x108), stb 0 this+0x188 - matches
+src/resource/archive.rs	fn_80269a50	0x80269a50: node walk this+4, call 0x80267370(node-0x108,this), 0x80229030, deleting>0 free - matches
+src/resource/archive.rs	fn_80269af0	0x80269af0: node walk this+4, call 0x80267350(node-0x108,arg) - matches
+src/resource/archive.rs	fn_80269dc0	0x80269dc0: 0x80229190(list,object+0x108), 0x80267370(object,list) - matches
+src/resource/archive.rs	fn_802b6620	0x802b6620: 0x802b63f0(this), +0x20/+0x24 zero, vtable 0x8034fbb8, +0x28/+0x2c=this+0x28 - matches
+src/resource/archive.rs	fn_8026a810	0x8026a810: flag clear, 0x80265330(this+0x10,saved,token), 0x801a8820(this+0x2c), 0x80265390 restore - matches
+src/resource/archive.rs	fn_8026ab10	0x8026ab1c: original uses lfs/stfs from r2-0x47a0..-0x4794 and stores floats at +0x1c..+0x2c; switched to read_f32/write_f32
+src/resource/archive.rs	fn_8026ad50	0x8026ad50: token this+0x14, this+0x10==1 -> 0x801a9360(this+0xd0) else 0x801a8820(this+0x30) - matches
+src/resource/archive.rs	fn_8026b070	0x8026b08c: 0x802610b0 is lwz r3,0(r3) getter, inlined as read_u32(manager); cntlzw>>5 compare, slots +0x10/+0x0c - matches
+src/resource/archive.rs	fn_8026b0e0	0x8026b0e0: vtable 0x8034eb18, slot 0x8034eb28(this), vtable+0x20(this), deleting>0 free - matches
+src/resource/archive.rs	fn_8026b160	0x8026b16c: original lfs/stfs r2-0x4780/-0x477c/-0x4778 into +0x18..+0x28; switched to read_f32/write_f32
+src/resource/archive.rs	fn_8026b300	0x8026b300: 0x80265330(this+0x10,saved,token), 0x801a5b60(this+0x2c), restore - matches
+src/resource/archive.rs	fn_8026b880	0x8026b880: token this+0x14, this+0x10==1 -> 0x801a64f0(this+0x88) else 0x801a5b60(this+0x30) - matches
+src/resource/archive.rs	fn_8026bc00	0x8026bc18: 0x802610b0 getter inlined as read_u32(manager), cntlzw>>5 compare, slots +0x10/+0x0c - matches
+src/resource/archive.rs	fn_8026bc70	0x8026bc70: vtable 0x8034eb68, slot 0x8034eb78(this), vtable+0x20(this), deleting>0 free - matches
+src/resource/archive.rs	fn_8026bed0	0x8026bed0: 0x80265330(this+0x10,...), 0x801a3820(this+0x44), restore - matches
+src/resource/archive.rs	fn_8026b640	0x8026b64c: original lfs/stfs r2-0x4768..-0x4760 into +0x1c..+0x2c; switched to read_f32/write_f32
+src/resource/archive.rs	fn_8026bcf0	0x8026bcfc: original lfs/stfs r2-0x4750..-0x4738 into +0x18..+0x40 (ints only at +0x30/+0x38); switched float slots to read_f32/write_f32
+src/resource/archive.rs	fn_8026c2f0	0x8026c2fc: original lfs/stfs r2-0x4730..-0x4718 into +0x1c..+0x44; switched float slots to read_f32/write_f32
+src/resource/archive.rs	fn_8026c570	0x8026c570: token this+0x14, this+0x10==1 -> 0x801a4890(this+0x190) else 0x801a3820(this+0x48) - matches
+src/resource/archive.rs	fn_8026ca60	0x8026ca60: vtable 0x8034ebb8, slot 0x8034ebc8(this), vtable+0x20(this), deleting>0 free - matches
+src/resource/archive.rs	fn_8026cae0	0x8026caec: original lfs/stfs r2-0x4710..-0x46fc into +0x18..+0x3c (ints at +0x2c/+0x34); switched float slots to read_f32/write_f32
+src/resource/archive.rs	fn_8026ccc0	0x8026ccc0: 0x80265330(this+0x10,...), 0x801a6cd0(this+0x40), restore - matches
+src/resource/archive.rs	fn_8026d0b0	0x8026d0bc: original lfs/stfs r2-0x46f8..-0x46e4 into +0x1c..+0x40 (ints at +0x30/+0x38); switched float slots to read_f32/write_f32
+src/resource/archive.rs	fn_8026d330	0x8026d330: token this+0x14, this+0x10==1 -> 0x801a7a20(this+0x12c) else 0x801a6cd0(this+0x44) - matches
+src/resource/archive.rs	fn_802b35e0	0x802b35e0: 0x802e19f8(this+0x44,source,0x14), stb 0 at +0x58 - matches
+src/resource/archive.rs	fn_80267530	0x80267530: vtable+0x24(this) then 0x80265f80(target,value as u8); callee stores a byte - matches
+src/resource/archive.rs	fn_80267570	0x80267570: vtable+0x24(this), stw value at target+0x2c - matches
+src/resource/archive.rs	fn_802675b0	0x802675b0: vtable+0x24(this), stw value at target+0x30 - matches
+src/resource/archive.rs	fn_80267d30	0x80267d30: mask, byte+0x10 arm calls 0x8026d860(this,src,end,0xe0) then stores, restore - matches
+src/resource/archive.rs	fn_802be100	0x802be100: null and size>0 guards, bl 0x802b9280(r3=this) - matches
+src/resource/archive.rs	fn_80265330	0x80265330: 0x801a9b00(r4,r5), 0x801a9af0(0x802653d0,0x80265430), SDA -0x4988/-0x4984 - matches
+src/resource/archive.rs	fn_80265390	0x80265390: 0x801a9af0(callback,arg), SDA_WRITER=0, return SDA -0x4984 - matches
+src/resource/archive.rs	fn_802653d0	0x802653d0: 0x801d4c40(*(writer),len,4), writer+4++, count += (len+3)&~3 - matches
+src/resource/archive.rs	fn_80265470	0x80265470: 0x802656f0(this), stw 0 at +0xc - matches (r4 unmodelled)
+src/resource/archive.rs	fn_80267760	0x80267760: stw value at +0x9c, vtable+0x24(this), stw value at child+0xb0 - matches
+src/resource/archive.rs	fn_80267dd0	0x80267dd0: walk list sentinel this+8, 0x80267f40(node-0xd8,1) - matches
+src/resource/archive.rs	fn_802696f0	0x802696f0: stw 0, fmuls r2-0x47e8*f1, stfs at +4 - matches
+src/resource/archive.rs	fn_80269710	0x80269710: *(this)==0 && fcmpu sentinel==*(this+0x10) return sentinel else fdivs *(this+4)/scale - matches
+src/resource/archive.rs	fn_8026de10	0x8026de10: 0x80275d70(this+0x10c), 0x802756d0, 0x80275ed0/0x80275e20 with +0x124/+0x11c + base, store +0x108 - matches
+src/resource/archive.rs	fn_802be8d0	0x802be8f8: original lfs/stfs of +0x20/+0x24/+0x28 to dst; switched to read_f32/write_f32
+src/resource/archive.rs	fn_802be930	0x802be958: original lfs/stfs of +0/+4/+8 into dst; switched to read_f32/write_f32
+src/resource/archive.rs	fn_802be990	0x802be9b8: original lfs/stfs of +0x10/+0x14/+0x18 into dst; switched to read_f32/write_f32
+src/resource/archive.rs	fn_802624a0	0x802624e0: handle!=0, value!=0, cmpl low<=value (bc 12,1=GT) and value<=high, restore - matches
+src/resource/archive.rs	fn_80264680	0x802646b4: ladder 0..4 writes sth at handle+0x30/+0x32, ori 1 at +0x04, restore - matches
+src/resource/archive.rs	fn_80264ae0	0x80264b14: r6=HEAD+0x1c is set before 0x802dc780 but unused by it; call3 equivalent
+src/resource/archive.rs	fn_80264c10	0x80264c3c: size/0x48 via mulhwu, 0x80261d60(cursor), 0x80229160(this+0xc,&node,rec+0x40), +0x48 stride - matches
+src/resource/archive.rs	fn_802656f0	0x80265704: RBKN magic, lhz version>=0x100 folded expression, +0x10/+0x18 relative offsets - matches
+src/resource/archive.rs	fn_80265e80	0x80265e98: original lfs/stfs r2-0x4840/-0x483c into +0x50..+0xaf; switched to read_f32/write_f32
+src/resource/archive.rs	fn_802676c0	0x802676c0: *this null guard, slot vtable+0x10(object,*(this+0xc),value) - matches
+src/resource/archive.rs	fn_80268620	0x80268644: stw r5 at +0xb0, 0x8026db80(this+0x1c), fn_802696f0(r2-0x47f0,this), 0x80281170/0x80281370 on +0xd0 - matches
+src/resource/archive.rs	fn_80268d80	0x80268d80: 4-byte thunk b 0x80229190; inlined unlink (forward/backward/counter--/zero links) matches 0x80229190
+src/resource/archive.rs	fn_80269660	0x8026967c: 0x10 is lfs from G_802fa75c and +0x08/+0x0c are stfs of r2-0x47ec; switched to read_f32/write_f32
+src/resource/archive.rs	fn_802696b0	0x802696bc: lfs/stfs defaults plus fmuls f0,f0,f1; switched to read_f32/write_f32 and f32 multiply (dropped f64)
+src/resource/archive.rs	fn_802b49e0	0x802b49f0: link=this+8 at r1+8, 0x80229160(this+4,&link,arg) - matches
+src/resource/archive.rs	fn_802bc350	0x802bc350: wrap fixup, mode calls 0x801c8e70/40/10, 0x801c6150(*(cur+4),mode&0xff), +8=1, advance/collapse - matches
+src/resource/archive.rs	fn_80260950	0x80260950: guard +0x18, memset 0x803fc500/0x803fc600, three bind pairs, 0x801a1fd0(0x80261190), SDA links - matches
+src/resource/archive.rs	fn_80261640	0x802616a0: original loads next (lwz r30,0(r30)) after the vtable+0x10 call; moved next read after the call
+src/resource/archive.rs	fn_80261e70	0x80261eb8: pos=(lhz+0xa2)<<16|+0xa4, width/edge ladders from mode, final cmpl (bc 4,0) edge<=pos - matches
+src/resource/archive.rs	fn_80262540	0x802625f8: hit picks 0x9e/0xa0, mode-3 (d&0xf)+(d>>4)*0xe-2, +1 only on hit path - matches
+src/resource/archive.rs	fn_802628a0	0x802628ec: original lha r4,0x94(child) (signed) then mulli 0x60; was read_u16, now sign-extended
+src/resource/archive.rs	fn_80262e90	0x80262eec: mode 3 memcpy 0x20 + four lhz tail, mode 1/2 memset+{0x800|0x100,0,0,0}, then memcpy(child+0xa6,0x28), flags|=0x8000 - matches
+src/resource/archive.rs	fn_80263b90	0x80263bd0: value<16000 branches on child+0xe2==1 (0x801a3290 pairs) else block {1,0,...}; memcpy child+0xe2, flags 0x100000/0x80000 - matches
+src/resource/archive.rs	fn_80265100	0x802651f8: node-0x23 selects 0x803fc934, 0x80229190/0x80229160(0x803fc928,&link=0x803fc92c,node); r6 set before 0x802dc780 is unused by it
+src/resource/archive.rs	fn_80265780	0x80265780: index bounds via table+8, entry=table+index*8, kind 4 reject, two 0x80265a30 calls (first/second), 0x80283a60(node[0],node[4],table+8) - matches
+src/resource/archive.rs	fn_80265890	0x80265890: 0x80265780(this,a,b,c), kind 0/1/2 outputs, byte copies, child+6<0x101 -> 0x7f and r2-0x4848, flag at node+10 - matches
+src/resource/archive.rs	fn_80265a30	0x80265a30: kind 1 identity, kind 2 0x80283a60 + selector scan with (count+4)&~3, kind 3 bounds and +4 stride - matches
+src/resource/archive.rs	fn_80267e30	0x80267e94: original stfs f2(r2-0x4814) at +0x90/+0x9c/+0x40/+0x44/+0x5c/+0x70..+0x7c and f0(r2-0x4818) at the others; Rust had lower/upper swapped. Swapped back and used write_f32
+src/resource/archive.rs	fn_8026a880	0x8026a884: five lfs/stfs +0x18.., clamps with -0x47b0/-0x47ac etc., +0xbc/+0xc0 zero, +0xc4/+0xc8, 0x801a8400+0x87 mask, owner+0x1c-owner, 0x801a8670 - matches
+src/resource/archive.rs	fn_8026add0	0x8026add0: five params +0x1c.., paired clamps (+0x164/+0xb0 etc. bounds -0x4790/-0x478c...), 0x801a8400 vs 0x801a8f20 max, 0x801a91b0/0x801a8670 - matches
+src/resource/archive.rs	fn_8026b370	0x8026b370: high=max(p3,-0x4774), +0x64 previous compare, clamps -0x476c/-0x4770/-0x4778, 0x801a55c0+0x87, 0x801a5a50 vs 0x80265330/0x801a58c0 - matches
+src/resource/archive.rs	fn_8026b900	0x8026b900: 5 params to +0x1c, high=max(p3,-0x475c), clamps +0xcc..+0xe0 mirrored at +0x6c..+0x80, 0x801a55c0/0x801a6090 max, 0x801a6420/0x801a5a50 - matches
+src/resource/archive.rs	fn_8026bf40	0x8026bf40: 11 words to +0x18 (stw at +0x30/+0x38, bits preserved), peak=max(p3,-0x4738), +0x154..+0x188 clamps, 0x801a3460+0x87, 0x801a3760/0x801a3690 - matches
+src/resource/archive.rs	fn_8026c5f0	0x8026c5f0: 11 words to +0x1c, mirrored clamps at +0x2d0..+0x304, 0x801a3460/0x801a44b0 max, 0x801a47d0/0x801a3760 - matches
+src/resource/archive.rs	fn_8026cd30	0x8026cd30: 10 words to +0x18, +0xf4/+0xf8, clamps +0xfc..+0x124, 0x801a6960+0x87, 0x801a6c10/0x801a6b40 - matches
+src/resource/archive.rs	fn_8026d3b0	0x8026d3b0: 10 words to +0x1c, +0x1fc/+0x200 mirrors, clamps +0x204..+0x22c, 0x801a6960/0x801a7690 max, 0x801a7960/0x801a6c10 - matches
+src/resource/archive.rs	fn_8026df50	0x8026df50: 0x80275840/0x80275800/0x80275810 with base=r1+8, *(base+0x24) guard, return +0x108+*(base+0x30)+*(base+0x14) - matches
+src/resource/archive.rs	fn_802b1e70	0x802b1e70: |v| vs r2-0x3fbc, down/up loops (exponent<=0x2d, >=-16), 0x801c7e00(dst,&values,exp) - matches
+src/resource/archive.rs	fn_802baed0	0x802baed0: flag&1 colour call, manager r13-0x4838 vtable+8, palette +0x19 cntlzw>>5, 0x801c5f40, vtable+0x14 then 0x802bc350(flags&1) - matches
+src/resource/archive.rs	fn_802bc120	0x802bc120: sth dims, 0x802bc210 size, heap default r13-0x4870, 0x802b9270(size,heap,0x20), stores +4/+0x10/+0xc/+8 - matches
+src/resource/archive.rs	fn_802bc1a0	0x802bc1a0: manager vtable+8, record=*(ret), lhz +4/+8, 0x802bc120(out,..,heap) - matches
+src/resource/archive.rs	fn_802bc7a0	0x802bc7a0: vtable 0x80350030, byte +0xb1c, word +0xb48, +8/+0xc/+0x10 zero, 0x802bc800(this), byte +0xb1c - matches
+src/resource/archive.rs	fn_802bd310	0x802bd310: r13-0x4810 guard, 0x802b9210(0xe60), 0x802bd4a0(block), store both SDA - matches
+src/resource/archive.rs	fn_802bd370	0x802bd370: range test vs +0x18, out-of-range slot from this+0x14 vtable+0x18 with r3=this+0x14, lwzx(*(this+0x1c)+index*4) - matches
+src/resource/archive.rs	fn_802bf3d0	0x802bf3d0: +0x44=0, vtable 0x803500d8, 0x802bf540(this) - matches
+src/resource/archive.rs	fn_802605d0	0x802605d0: 0/4/8 zero, +0xc/+0x10=self+0xc, +0x18/+0x19, stfs fallback set, two 8-word loops, 0x802dc9a0(+0xb4,..,0xc,3) - matches
+src/resource/archive.rs	fn_80261190	0x802611fc: original calls each node's +8 slot with r3=node and the +0x14 tick with r3=0x803fc810; both were call0
+src/resource/archive.rs	fn_80264220	0x8026427c: original r8=extsh(q) with no sign subtraction, direction=(r8!=0)?1:-1, raw quotient stored by the clamps, and rlwinm 0,23,21 clears 0x600 (not 0x200)
+src/resource/archive.rs	fn_80265b50	0x80265bb4: table==0 path 0x80283a90/0x80283b10/0x80283ba0/0x80283bd0(..,out,0), table path count+entry*8 0x80283a60/0x80283bc0/0x80283bd0(..,out,mode), kind1/2 copies - matches
+src/resource/archive.rs	fn_80267190	0x80267190: vtable+0x24/+0x18/+0x10 child calls, -1 at +0x9c and child+0xb0, 0x8027a200(+8/+0xc), 0x8027b0c0/0x8027ad90, 0x80269dc0(+0x18), vtable+0x10(+0x24,..), bytes +0x85/+0x87 - matches
+src/resource/archive.rs	fn_80268790	0x80268790: +0xd0 guard, 0x80281390/0x802810a0(handle), clears, 0xc0 callback(this,..,+0xc4), +0xc8 vtable+0xc, +0x37 list relink - matches
+src/resource/archive.rs	fn_80268910	0x80268950: original calls 0x802810a0 with the incoming r3 (not *(this+0xd0)); now forwards _context
+src/resource/archive.rs	fn_80269b50	0x80269b50: lock 0x354, score clamp 0..127 of byte+0x98 + word+0x50, min-score scan of -(0x108) nodes, threshold, vtable+0x10, 0x80229160/0x80267360 - matches
+src/resource/archive.rs	fn_80269d00	0x80269d00: store budget at +0xc, enter when *list>budget, min-score node then vtable+0x10 - matches
+src/resource/archive.rs	fn_802bc9c0	0x802bc9c0: +0xb48 guard then tail b 0x802bddf0(child) - matches
+src/resource/archive.rs	fn_802be470	0x802be47c: original bl 0x802e8868 (doc and Rust said 0x802e8620); call target corrected
+src/resource/archive.rs	fn_802be4a0	0x802be4ac: bl 0x802e84c4 then frsp; call_double as f32 - matches
+src/resource/archive.rs	fn_802be4d0	0x802be4dc: bl 0x802e7fbc then frsp - matches
+src/resource/archive.rs	fn_802be500	0x802be50c: bl 0x802e8590 then frsp - matches
+src/resource/archive.rs	fn_802bf930	0x802bf930: +0x44=0, vtable 0x803500a8, stb +0x6c (twice), stfs r2-0x3ed0/+0x3eac to +0x48/+0x4c, 0x802bfda0(f1=r2-0x3ea8,this), 0x802bfe10(r2-0x3ed0,this), +0x64/+0x68=r2-0x3ecc - matches
+src/resource/archive.rs	fn_802bfda0	0x802bfda0: fmuls r2-0x3eb0*f1 then *r2-0x3e9c, stfs +0x50, cos/sin/tan at +0x54/+0x58/+0x5c - matches
+src/resource/archive.rs	fn_80260af0	0x80260af0: three 0x10-byte channels (+0x90/+0x8c and +0x60/+0x5c counters, ramps +0x84.. and +0x54..), 0x801a1910/20/30, then +0x28/+0x48/+0x38 counters and 0x801a18f0 - matches
+src/resource/archive.rs	fn_80260fa0	0x80261058: original reloads the next link after the vtable+0x18 call; next was read before it
+src/resource/archive.rs	fn_802612f0	0x802612f0: 0x80261640(this,index) when +0x60<+0x5c, ramp/store +0x54, +0x58=r2-0x48a4, counters 0, 0x801a1910/20/30(0x8000), vtable+0x0c(entry), slot head +0xb4 insert entry+4 - matches
+src/resource/archive.rs	fn_80261fb0	0x80261fb0: mask, *this guard, mode=+0x14, addis 0x8000 on value, ladder, store 0x9a/0x9c flag 0x1000, restore - matches
+src/resource/archive.rs	fn_802620d0	0x802620d0: same ladder with index-1, store at 0x9e/0xa0 flag 0x2000 - matches
+src/resource/archive.rs	fn_802622a0	0x802622a0: 0x80260860/0x80260ec0 then channel scale, ladder(index-1), stores 0x9a/0x9e, +0x96=0 flag 0x800 - matches
+src/resource/archive.rs	fn_802629f0	0x802629f0: fourth<second arm, flag==0 arm, ladder values; sth window {note,mode,hi>>16,hi,span>>16,span,low>>16,low} (mode 3->0,2->25,1->10) then 0x801a31a0 - matches
+src/resource/archive.rs	fn_80262db0	0x80262e28: original fmuls f31,f2 then fdivs (single precision); Rust multiplied in f64 and rounded once; now f32 multiply
+src/resource/archive.rs	fn_802631f0	0x80263338/0x80263364: each delta is guarded only by new==old then truncating /0x60; the extra new==0 guard (which also fed the pairs array) was removed
+src/resource/archive.rs	fn_802638a0	0x802638a0: value*this[0x18]/r2-0x4890, mode 0 stores 0x802dcc4c(f*r2-0x4870) at +0xce/+0xd0 flag 0x20000, else clamp -0x4874/-0x4878 then 0x80004364 0x0e bytes and (flags&0xfffd0000)|0x10000 - matches
+src/resource/archive.rs	fn_80263a70	0x80263a70: clamp16(r2-0x486c*a), clamp16(*b), +0x0c guard then +0x08=b, +0x0e=a with inner mask - matches
+src/resource/archive.rs	fn_80263d20	0x80263d20: 0x80260860, track=table[index&0xff], zero block flag 0x200000, vtable+0x0c five halfwords, +0xea==2 -> +0xf4..+0xfc flag 0x400000 else {2,..} block flag 0x200000 - matches
+src/resource/archive.rs	fn_80263f50	0x80263f50: source==0 zero block flag 0x10000000, +0x13c==2 -> 0x802839d0(source,five outs)+0x80264950, else {2,0..}+0x802839d0 into tail then copy 0x14 - matches
+src/resource/archive.rs	fn_80264cd0	0x80264cd0: two masks, drain loop with release slot/lazy list init/0x801a0300/0x80261db0/relink, then +0x0c list pop via 0x802290c0 and 0x80261d60, 0x801a0380(pool,0x802626f0,record), +0x38/+0x3c - matches
+src/resource/archive.rs	fn_802654f0	0x802654f0: 0x80265890(this,&block,desc[0..2]), 0x80265b50(this,record,&block,this[0xc],&handle), mode=min(record[8],2), 0x80268a50, +0x90 pitch^2*amp, 0x802698xx/99xx, 0x80268620(target,record,desc[3],0) - matches
+src/resource/archive.rs	fn_802667f0	0x802667f0: vtable+0x24 state, +0x86/+0x90 gate, +0x85/+0x84 toggle, vtable+0x14, +0x94 counter, vtable+0x18 gate, mode ladder +0x30, child +0x0c, 28-word block exchange with mixer this[7]+0x0c, +0x58.. copy, vtable+0x34, stop tests - matches
+src/resource/archive.rs	fn_80266dc0	0x80266dc0: three ramps +0xa0/+0x64/+0x74, volume r2-0x4838*+0xb0*chan[0x2c]*ramps*+0x30*+0x58, pan/gain sets, vtable+0x24 target, 0x80265f70/f90/f50 fills - matches
+src/resource/archive.rs	fn_80267f40	0x80267f40: +0x36 guard, +0x35 clears active, 0x8026dc40 envelope, +0xa4 ramp and level byte, volume*level/r2-0x4810, 0x80269710, 0x80283760, +0x34 arms, *this==4 silent release, tick count, 0x8026dba0/0x80269740, 0x80281xxx setters - matches
+src/resource/archive.rs	fn_80268a50	0x80268a50: lazy 0x803fc958 init (r6=c+8, r5=0x803fc958-0xc, 0x802dc780), 0x8026daa0, 0x80269660, 0x8026db50(+0x1c), zero defaults, link +0xd8, +0x37=1, 0x802830a0(sound,a,b,c,0x80268910,record), +0xd0, 0x80267e30(record,d,e) - matches
+src/resource/archive.rs	fn_8026a420	0x8026a420: count==0 arm drains then 0x801d4d60(*this,3), 0x801d4c40(*this,0x14,4); else count<this[1] drain then 0x801d4f60/0x801d4e80 then the same alloc - matches
+src/resource/archive.rs	fn_802b20b0	0x802b20b0: vtable 0x8034fb38, 0x802b2090(+4), 0x802dc9a0(+0x28,0x802ad910,0x800075d0,4,4), 0x802b2b50, 0x802b35e0, 3x 8-byte + 4x 4-byte word copies, bitfield getters and table fills - matches
+src/resource/archive.rs	fn_802640e0	0x802640e0: memcpy 0x20, lhz +0x20/+0x22/+0x24/+0x26, stream folded form, limit = count%0xe + 2*i + 16*(count/14) + 2, nibble fetch and 0x80285660, outputs - matches
+src/resource/archive.rs	fn_80264950	0x80264950: variadic save block, mask, *this guard, mode 1 -> +0x140/+0x142 flag 0x20000000, mode 2 -> +0x146..+0x14e flag 0x40000000, else restore - matches
+src/resource/archive.rs	fn_802b0680	0x802b0680: lfs base+0x4c/+0x50, anchor/offsets floats, 0x802b6ae0(0,alpha), white=-1 block, four face arms (+4/+0xc/+0x1c/+0x14) with vtable+0xc, 0x802b4ae0, corner templates, 0x802b6b90, 0x802b71e0 - matches
+src/resource/archive.rs	fn_802c4700	0x802c4700: mode 0 arm (r13-0x47b0, 0x802d1e20(3,0,object), 0x802d2e90/2f20/2f80/2fe0 latch saves, 0x802cee70, 0x802d2550, divisor 2/4 from +0x1c bit2, 0x802d0830 ctx {0,handle,0,0,0.5}, ratio pair, 0x802d3700, 0x802c02c0, +0x80, 0x802c4fb0) and mode 2 arm (0x802d0e50, 0/1 corners, 0x40 flag, two rows, 0x801c0c60/0x801c0c10, 0x802c2f70) - matches
+src/resource/archive.rs	fn_802c05e0	0x802c05e0: 0x802dcd64, addi r30,r6,1 (end=first+1), head fill to end, tail fill from last-1, ease arms 1..6 and 0x802c0450(t,dst,from,to) - matches
+src/resource/archive.rs	fn_802c1710	0x802c1710: target=record or r13-0x4870, 0x801c6d90(0x80424678,0x80350120,4,4,0x16,1,1,0), 0x801c6ff0(0,0,0,obj,0,0,0,0,0), 0x801c04d0(0x80424648), 0x802c2700(target) - matches
+src/resource/archive.rs	fn_802c2f00	0x802c2f00: 0x801c9940(object,0), 0x801c99c0(object,0), table 0x804245b8 + index*8 -> 0x801c95e0(entry,entry+4) - matches
+src/resource/archive.rs	fn_802c4d80	0x802c4d80: +0x1c bit1 guard, 0.0 vs +0x64/+0x68, r13-0x47b0, 0x801c74c0(+0x3c,1), 0x801c0c60(+0x74,+0x78,1.0), fctiwz/&0xffff limits, quad from +0x64/+0x68, 0x801c9a80(ctx,0x21,1), one tail calls - matches
+src/resource/archive.rs	fn_802c1d10	0x802c1d10: r3/r4 split via 0x802dcd70, 0x802d2f20/2f80 saves, 0x802c1f80(1), 0x801c5860(0), variant arms 0x802c2060, 0x801c74c0(0x80424678,r13-0x47cc), 0x802c20e0, 0x801c88f0, 0x801c8430(1,local), 0x801c8600/8640/8790/82f0/8370/8330/83d0/86c0, 0x802c3020(0xe), 0x802c3000, 0x802c2360(channel), 0x801c9940/95e0, restores - matches
+src/resource/archive.rs	fn_802c3630	0x802c3630: 0x802c3210(this), vtables 0x80350230/23c/24c/280, +0x1c=1, +0x20=1, floats 30/20/20/1.6/0/0/0.4/0.2/-0.0075/-0.0075/10/15/1.0, 0x802b9210(100)/0x802cfba0, 0x802b9210(0x78)/0x802cef70, 0x802b9210(0x1c0)/0x802cf6f0, +0x1e/+0x1f=0xff - matches
+src/resource/archive.rs	fn_802c13f0	0x802c13f0: step=-(2pi/count), two seed vertices transformed by 0x801c1160, 0x801c5570(0xa0,0,count+2), per-sample angle sweep*step*i, 0x80237c40/0x80237bd0 * radius, neighbour vertices, 0x801c1530/0x801c1470 normal, fifo writes - matches
+src/resource/archive.rs	fn_802c7b70	0x802c7b70: lwz 0x1c(desc) else 0x20 payload offset, 0x801c6d90(draw,payload,lhz+2,lhz+4,lbz0,lbz6,lbz7,bit+0x10), signed bytes 0x16/0x17*0.125, lha 0x1a/100.0, 0x801c6ff0(u,v,extent,draw,+0x14,+0x15,+0x12,+0x11,+0x13) - matches
+src/resource/archive.rs	fn_802c7560	0x802c7560: savegpr_14, *context guard, table+0x2c count, table+0x30 offset, record 0x34 stride, name via 0x802e1ab4, two slots (0x8025c420/0x8025c600), 0x8023cc90, matrix copies/0x801c7180/0x801c7260/0x801c7130/0x801c7100, out pair and 0x8023e350/0x8023c760 scan - matches
+src/resource/archive.rs	fn_802c8840	0x802c8840: fmr f31,f1, *container guard, flags&2 -> +0x1e|=0x10/+0x20/+0x24, flags&1, record loop 0x802c97f0, 0x802425e0 lookup, min pairs (base+0x3e/+0x40/+0x36), per-slot 0x80242630 + 0x802c8c30, per-record 0x80242680 + 0x802ca3e0 - matches
+src/resource/archive.rs	fn_802c7370	0x802c7370: object=*(holder) guard, stop=min(table+2,object+0x3c), start>=0 -> stop=start+1, row {table, table+0xc+offset}, 0x802425e0(holder,index), glyph scan - matches
+src/resource/archive.rs	fn_802c0c70	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802c2700	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802c7a50	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802c7a90	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802c8b00	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cc050	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cc730	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cd050	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cd1f0	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cdb70	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cbe70	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cc570	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802ce010	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802c9c40	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802ca290	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802ca780	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802ce410	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802c9f40	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cda80	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802cf1e0	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802b0070	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802b0dc0	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802b3b00	listing not fully decoded in this pass; no change - needs a fresh pass over the full body
+src/resource/archive.rs	fn_802c0c70	0x802c0cb4/0x802c0ccc lhz +4/+6 and srawi halves; 0x802c0cf0 fsubs single half_w; 0x802c0cf4 fmuls radius2; 0x802c0d7c recomputes (r2-d2) as fmuls f28,f28 then fmuls by rsqrt; 0x802c0dac/stb byte3->byte0 rotation; loop bounds 0x802c0dd0/0x802c0de0 - matches
+src/resource/archive.rs	fn_802c2700	0x802c27f8 jump table 0x80350198 (18 arms, 5/6 7/8 9/10 11/12 13/14 16/17 shared); arms 0x802c280c..0x802c2dc8 and capture/alloc tail 0x802c2dcc..0x802c2ea8 match instruction for instruction
+src/resource/archive.rs	fn_802c7a50	0x802c7a64 sth r3,-0x47ac(r13); 0x802c7a70 stw r5,-0x47b0(r13); 0x801c0500(source,0x80424698); 0x802d1da0() - matches
+src/resource/archive.rs	fn_802c7a90	0x802c7aa8/0x802c7ab4/0x802c7ac0 rlwinm 0/31/30,31,31 bits 0..2; 0x802c7ad0 0x802d3040(0,0); 0x802c7ae8 lwz 0x38 then 0xC dispatch with r3=target - matches
+src/resource/archive.rs	fn_802c8b00	0x802c8b14 lhz +0x1e + rlwinm 27,27 bit 0x10; 0x802c8b3c lha r5,+0x24 signed; 0x802c8b60/0x802c8b64 reload +8 and owner+0x287c each pass with strides 0xa4/0x44 - matches
+src/resource/archive.rs	fn_802cc050	0x802cc09c divw then 0x802cc0a8..0x802cc0d0 mullw/subf halfword cursors; 0x802cc198 +0x36 bit0 colour branch; 0x802cc2ec/0x802cc2f0/0x802cc2f8 mode 0/2/1; 0x802cc340 drain while < +0x14 and non-null; 0x802cc37c trailing row; 0x802cc3d4 base 0.0 vs -0x3bec for mode 2 - matches
+src/resource/archive.rs	fn_802cc730	0x802cc75c/0x802cc764/0x802cc778 guards (bit0,bit5,[+0x48+style]&1); 0x802cc788/0x802cc794 mode-1 cursor guard; 0x802cc7c4 subf column; 0x802cc800 0x804246c8[material]; 0x802cc858..0x802cc8a4 fctiwz colour bytes; 0x802cc938 edge strip - matches
+src/resource/archive.rs	fn_802cd050	0x802cd064 lhz +6; 0x802cd0e8 keeps last free index; 0x802cd0fc/0x802cd108 grow count; 0x802cd10c 0x802b9210(0x80); 0x802cd124 0x802cbb90(block,owner,record); 0x802cd134 vtable+0xC with r3=object; return rlwinm 29,0,16,31 - matches
+src/resource/archive.rs	fn_802cd1f0	0x802cd22c 0x802c0ba0(slot,r1+0x10); 0x802cd258 0x802ce410(obj,slot+0x54,blk,0,out,0x200,1,rec[0x16]); 0x802cd274 extsb -1 tag; 0x802cd288 0x802ce620(obj,item[0]); 0x802cd29c 0x802cda80(&value,extsb tag); returns r29 - matches
+src/resource/archive.rs	fn_802cdb70	0x802cdbb4..0x802cdbc8 zero stores (word,word,byte,half,byte,word); 0x802cdbd0 stb ret,+8; 0x802cdbdc vtable+0x10; 0x802cdbf4 4-byte copy of fn_802cb3f0(); 0x802cdc10..0x802cdc90 zero list; 0x802cdc9c vtable+0x0C(this,out) - matches
+src/resource/archive.rs	fn_802cbe70	FIXED 0x802cbeb8/0x802cbec8 and 0x802cbef0/0x802cbf20: lis 0x4330 + stw arg + lfd + fsubs 2^52 with no xoris = unsigned int->f32; Rust used i32 as f32 - changed 4 sites to width/height as u32 as f32
+src/resource/archive.rs	fn_802cc570	0x802cc5c0 divw and 0x802cc5c4/0x802cc5e0/0x802cc5ec halfword cursors; 0x802cc640..0x802cc66c xoris + 2^52+2^31 signed store to +0x1C; 0x802cc6ac..0x802cc704 uv (0,0,1)(1,0,0)(2,1,0)(3,1,1); 0x802cc6e0 rlwinm 29,0,24,31 depth restore - matches
+src/resource/archive.rs	fn_802ce010	0x802ce024/0x802ce044 early-out; 0x802ce050 cmplwi 1 + 1/2/3 ladder; 0x802ce094 r4=6 r5=0 r6=&desc; 0x802ce0e8 mode==1 selects +0x144 child; 0x802ce11c/0x802ce13c 0x8025bfe0(player,3)/(2); 0x802ce170 0x80252710 8 args; 0x802ce1fc 0x8024e180; 0x802ce238 inner vtable - matches
+src/resource/archive.rs	fn_802c9c40	0x802c9c60 bit0 guard; 0x802c9c6c..0x802c9c90 dispatch to 3/4/2/1 arms; 0x802c9c98/0x802c9cd0 literal stores; 0x802c9d08 mode2 copies; 0x802c9d54 fneg triple + 0x801c14c0 + bc 4,1 zero arm + ps_muls0 -1.0 + 0x801c1470; tail 0x802c9ddc 0x801c1160 x2 + 0x80238420 - matches
+src/resource/archive.rs	fn_802ca290	0x802ca2b8 rlwinm 29,29 bit2 gate; 0x802ca2c4 bit 0x800 -> 0x8025f5f0(cell,+0x20..+0x28); mode arms 0x802ca2ec/0x802ca334/0x802ca358; 0x802ca378 0x8025f470(cell,r1+8) then 0x802ca38c 0x8025f4b0(cell,r1+0x14) - matches
+src/resource/archive.rs	fn_802ca780	0x802ca79c..0x802ca7c0 three fsubs; 0x802ca7d4 ps_mul/ps_madd/ps_sum0 equals fmuls/fmadds/fadds ordering; 0x802ca7e4 frsp + fcmpo + bc 4,1 zero arm; 0x802ca800 0x80237ba0 then fmuls then fdivs 1.0/length - matches
+src/resource/archive.rs	fn_802ce410	0x802ce428 cmplwi 2 on manager+4; 0x802ce45c 0x802cded0 count&0xffff; 0x802ce488/0x802ce490 manager[4]==1 && mode!=0 arm; 0x802ce4c4 subf + rlwinm 0,16,31 remaining; 0x802ce544 fill written_here halves at 4-byte stride; 0x802ce604 ret rlwinm 29,0,16,31 - matches
+src/resource/archive.rs	fn_802c9f40	0x802c9f50/0x802c9f68 bits 1 and 0x40; 0x802c9f84 mode ladder; 0x802ca054 bit 0x80 triple; 0x802ca090 clamp +0x40 to -0x3c2c; 0x802ca0a0 bit 0x100; 0x802ca0e0 bit 0x800 six floats (0,0,1,span,0,1-span); sibling lfs confirms f32 loads - matches
+src/resource/archive.rs	fn_802cda80	0x802cdaac base+0x1a8 into block[5]; 0x802cdac0/0x802cdad4 anchor = [base+0x3c] ? base+off : 0 then +0xe0; 0x802cdae0..0x802cdaf8 0x8023dea0(&4,arg,&3,&2,&0,&1); 0x802cdb00 0x8023e050(&4,arg,0,1,1,block[1] as r8); 0x802cdb20 0x8023cac0(&4,0) - matches
+src/resource/archive.rs	fn_802cf1e0	FIXED 0x802cf244 add r27,r3,r0 with r0=index<<4&0xFF0 then 0x802cf254 lbz r6,0x38(r27) / 0x802cf2b4 lfs 0x40 / 0x802cf33c lfs 0x44 - record base must include ARC_RECORD_BASE (0x38); added to `record`
+src/resource/archive.rs	fn_802b0070	FIXED per-corner pairs: 0x802b0228/0x802b022c uv=(ref_low-off_1,off_2) not (0.5,0.5); 0x802b02c0/0x802b02d4/0x802b0310/0x802b0334/0x802b033c/0x802b0348/0x802b0378; 0x802b03f8/0x802b0440/0x802b0460/0x802b0470/0x802b0484/0x802b04dc/0x802b04e0; 0x802b0514/0x802b05a4/0x802b05d8/0x802b05f0/0x802b05ec/0x802b05fc/0x802b0648 - four calls rewritten
+src/resource/archive.rs	fn_802b0dc0	3624 B / 8 facets: only facet0 guard 0x802b0e28/0x802b0e2c, pane*10 template 0x802b0e80 and vtable+0xC 0x802b0e3c were settled; the eight (first,second) pairs of the w270_rlyt_facet calls (0x802b0e50 onward) could not be settled without a full per-facet store trace
+src/resource/archive.rs	fn_802b3b00	FIXED three sites: 0x802b3ce0..0x802b3cfc bound = old||colour!=0xFFFFFFFF (was unconditional 1); 0x802b41dc..0x802b4218 0x801c7d90 r5=b15&3 r6=b13&7 r7=scale r8=b14&7 (was rotated by one); 0x802b4264 0x801c8790(0,255,255,4) (was 0,0,255,255)
+src/resource/bres.rs	fn_800df640	0x800df64c bl 0x800df570; 0x800df660 lwz r0,0x28(r3)
+src/resource/bres.rs	fn_802b7380	0x802b73a8-0x802b73c0 vtbl/refs=1/mode=0/memset 0x1c; 0x802b73c0 bl 0x802b7540
+src/resource/bres.rs	fn_802b74c0	0x802b750c bl 0x80228ff0; 0x802b74f8 lwz 0x18 cmpl vs r29
+src/resource/bres.rs	fn_802b75b0	0x802b75f0 li r3,0x3c + alloc(heap,flags); 0x802b7618 mount(...,1); 0x802b7638 vtable+8
+src/resource/bres.rs	fn_802b78f0	0x802b7928/0x802b7a08 dir walk; 0x802b79ac subf r8, r28, r27
+src/resource/bres.rs	brres_check_revision	0x8023a88c..0x8023b16c ten tags/revs (11;tex;plt;5;4;4;4;5;4;5) in order
+src/resource/bres.rs	brres_check_entries	0x8023aa28-0x8023aa38 copy entry word then call checker on its address
+src/resource/bres.rs	brres_bind_all	0x8023a5cc 0x8023bb60; 0x8023a67c 0x8023ece0; 0x8023a750 0x8023eae0(...,0)
+src/resource/bres.rs	mdl_get_node_tree	0x8023b1c0 lwz 0x10; 0x8023b1e0 bl 0x80239c40 named lookup
+src/resource/bres.rs	mdl_get_node	0x8023b210 lwz 0x14; 0x8023b230 bl 0x80239c40
+src/resource/bres.rs	mdl_get_node_record	0x8023b260 lwz 0x14; 0x8023b27c-0x8023b28c record lookup on *(key)
+src/resource/bres.rs	mdl_section_30_by_name	0x8023b770 lwz 0x30; 0x8023b790 bl 0x80239c40
+src/resource/bres.rs	mdl_section_30_by_record	0x8023b7c0 lwz 0x30; 0x8023b7ec bl 0x80239cc0
+src/resource/bres.rs	brres_bind_check	0x8023a450 models AND; 0x8023a554 anm result overwrites accumulator
+src/resource/bres.rs	mdl_bind_check	0x8023bae0-0x8023bb14 entry offset +0x24, call 0x8023e250
+src/resource/bres.rs	mdl_material_bind_check	0x8023e274 count +0x2c; 0x8023e2a0 +0x144; 0x8023e2c0 +0x40; stride 0x34
+src/resource/bres.rs	anm_tex_pat_bind	0x8023f740/0x8023f744 lhz +0x34/+0x36; 0x8023f7e0/0x8023f840 record lookups
+src/resource/bres.rs	res_palette_bind	0x8023eae4 cmpi r4; 0x8023eaf0 b 0x801ac4a0 / 0x8023eaf4 b 0x801ac500
+src/resource/bres.rs	mdl_model_bind	0x8023bb80..0x8023c0c4 eight loops; targets e320/c280/ea20/ea40/ea60/ea80/eaa0/eac0
+src/resource/bres.rs	mdl_polygon_material	0x8023c110 lwz 0x4 owner; 0x8023c130 lha 0x48; 0x8023c134 0x8023b3a0
+src/resource/bres.rs	mdl_entry_clear_draw_cache	0x8023e324 lwz 0x3c; 0x8023e340 li r4,0x180; 0x801ac500 tail
+src/resource/bres.rs	mdl_entry_section_28	0x8023e354 lwz 0x28 offset add
+src/resource/bres.rs	mdl_entry_section_34	0x8023e378 lwz 0x34 offset add
+src/resource/bres.rs	mdl_material_emit_texture_9	0x8023e6cc lwz +8; 0x8023e6d0 li r3,9; 0x8023e6e8 lbz +0x1d
+src/resource/bres.rs	mdl_material_publish	0x8023e764 size *(rec); 0x8023e774 0x8024a530; 0x8023e780 0x801ac4a0
+src/resource/bres.rs	mdl_material_emit_texture_10	0x8023e7b0 li r3,0xa; 0x8023e7c8 lbz +0x1d
+src/resource/bres.rs	res_texcoord_command_emit	0x8023c96c syscall thunk; 0x8023c98c lwzx 0x802f84d0; 0x8023c990 0x801c95e0
+src/resource/bres.rs	res_palette_cache_copy	0x8023ce58 mask 0xFC; 0x8023ce74 mask 0xE0; 0x8023ce6c/88/9c 0x20/0x40/0x60
+src/resource/bres.rs	res_palette_table_copy	0x8023cf00 mask 0xF; five lfs/stfs + four lbz/stb; 0x8023cf58 0x801c0500
+src/resource/bres.rs	res_texcoord_pair	0x8023d1c0 cmpli 2; 0x8023d1d4 lbz +3 stw; 0x8023d1e8 lbz +7 stb
+src/resource/bres.rs	anm_frame_ratio	fixed: 0x8023D2A0 fdivs (single quotient); was f64 division narrowed to f32
+src/resource/bres.rs	res_texcoord_emit	0x8023d3e0-0x8023d410 first<<24|v3<<12|v0, second<<24|v1<<12|v2; calls +0/+5/+10/+15
+src/resource/bres.rs	res_color_emit	0x8023d550/0x8023d564 oris 0x80; record+0x40/+0x45
+src/resource/bres.rs	res_texture_publish	0x8023e844 size; 0x8023e854 0x8024a530; 0x8023e860 0x801ac4a0
+src/resource/bres.rs	res_palette_publish	0x8023e900..0x802e?? same 92-byte body as 0x8023e820
+src/resource/bres.rs	mdl_material_channel_sync	0x8023ed1c/0x8023ed78/0x8023edfc flags 0x80/0x100/0x200; 0x8023edd4 0x802382b0
+src/resource/bres.rs	mdl_material_channel_apply	0x8023eeb8.. same fields, unconditional with 0x80000001/0x401/0x801
+src/resource/bres.rs	mdl_buffer_word_emit	0x8023c618 desc +0x18; 0x8023c644 +0x20 and 0x8023c648 -0x20; 0x801c95e0
+src/resource/bres.rs	mdl_aux_buffer_word_emit	0x8023c6f8 desc +0x24; 0x8023c700 off +8; 0x8023c71c 0x801c95e0
+src/resource/bres.rs	res_block_copy_200	0x8023c9d8 li r5,0x200; 0x8023c9e8 rebase -delta; 0x8023c9f4 0x801ac500
+src/resource/bres.rs	res_cache_publish	0x8023ca28 size *(block); 0x8023ca30 0x801ac4a0 / 0x8023ca34 0x801ac500
+src/resource/bres.rs	res_cache_publish_alt	0x8023cae8 size; same two tails
+src/resource/bres.rs	res_block_copy_80	0x8023cba8 li r5,0x80 copy, return dst
+src/resource/bres.rs	res_block_copy_40	0x8023cbec li r5,0x40 copy, return dst
+src/resource/bres.rs	res_block_copy_a0	0x8023cc28 li r5,0xa0 copy, return dst
+src/resource/bres.rs	res_record_first_byte	0x8023d10c lbz 0; null -> 0
+src/resource/bres.rs	res_entry_cache_sync_0	0x8023ea28 size *(block); 0x8023ea30 0x801ac4a0 / 0x8023ea34 0x801ac500
+src/resource/bres.rs	res_entry_cache_sync_1	0x8023ea48 / 0x8023ea50
+src/resource/bres.rs	res_entry_cache_sync_2	0x8023ea68 / 0x8023ea70
+src/resource/bres.rs	res_entry_cache_sync_3	0x8023ea88 / 0x8023ea90
+src/resource/bres.rs	res_entry_cache_sync_4	0x8023eaa8 / 0x8023eab0
+src/resource/bres.rs	res_entry_cache_sync_5	0x8023eac8 / 0x8023ead0
+src/resource/bres.rs	fn_80231b70	0x80231b70 li r6,1; 0x80231b74 b 0x802323e0
+src/resource/bres.rs	fn_80233290	fixed: 0x80233368 cmpi cr1,5,span,0 / 0x80233414 cmp+blt are signed; was u32 comparisons
+src/resource/bres.rs	fn_80233570	0x802335c8-0x8023369c erase rect, div-by-6 limit, newline/strchr wrap
+src/resource/bres.rs	fn_802336d0	0x8023371c table c&0x7f; 0x8023372c tab stop 4-(cols&3); 0x80233760 bound check
+src/resource/bres.rs	fn_80233ef0	0x80233f24-0x80234050 pending/drawn ring arithmetic + row loop
+src/resource/bres.rs	fn_80234120	fixed: 0x80234164-0x80234174 initial pen includes +0x0E cursor; 0x802342A0-0x802342B8 width=2 only for c>0x80
+src/resource/bres.rs	fn_80234630	0x8023465c-0x802346fc stores + 0x802346c8/0xd4/0xe0/0xec four 0x80234720 hooks
+src/resource/bres.rs	fn_80234720	0x80234750-0x80234838 saved flag/screen, detach, 0x10-byte record, queue swap, frame loop
+src/resource/bres.rs	fn_80235830	0x80235884 base&~0x1f; 0x802358a4-0xac round size; 0x802358d8 read + 0x802358e4 poll
+src/resource/bres.rs	fn_80235940	0x802359a4-0x802359d8 in_token/separator/remaining countdown
+src/resource/bres.rs	fn_80235fe0	0x80236004-0x80236054 create heap, lock=0, alloc 0x1c/4, header stores, list init
+src/resource/bres.rs	fn_80236c70	0x80236c8c 0x801d49a0(heap,0); 0x80236c9c 0x801d4460(heap,size,4)
+src/resource/bres.rs	fn_80236d70	0x80236d94-0x80236de4 queue-B twin of 0x80235fe0
+src/resource/bres.rs	fn_80237a00	0x80237a1c 0x801d49a0; 0x80237a2c 0x801d4460(heap,size,4)
+src/resource/bres.rs	fn_80231870	fixed: 0x80231974 fmr f31,f1 / 0x80231990 fmr f1,f31 - executor f32 result was dropped
+src/resource/bres.rs	fn_802319b0	0x80231a6c 0x802e4390 + 0x80231a90 clamp cap-1 + 0x80231a94 0x802323e0(...,1)
+src/resource/bres.rs	fn_80233a70	fixed: 0x80233B9C rlwinm r4,r4,0,16,27 masks width with 0x0000FFF0 (was 0xFFFFFFF0)
+src/resource/bres.rs	fn_80233d10	fixed: 0x80233EA8 mr r3,r31 returns the record; function returned ()
+src/resource/bres.rs	fn_80234b60	0x80234bd4..0x80234f20 mask order 1,2,8,4,0x10,0x20; gpr rows r4+4n/+4n+0x2c/+0x58; srr0 0x198
+src/resource/bres.rs	fn_80234f40	0x80234fac fpscr + 0x80234fb0 rlwinm 22,2,6 + 0x7f8 mask; tests bits 25..29 and fpscr 7..12/21..23
+src/resource/bres.rs	fn_80235180	0x802351bc-0x80235270 31 words, 0x80000000..0x82ffffff, symbol fallback
+src/resource/bres.rs	fn_802352a0	0x802352f0/0x802353a0/0x80235450 bases 0x90/0xE8/0x140; gaps A,A,B; trailing 0xE0/0x138
+src/resource/bres.rs	fn_80235dc0	0x80235de4 buffered path + 0x80235e2c DVDFastOpen/size/0x80235830/parse/close
+src/resource/bres.rs	fn_80236350	shared sink header: 0x80236488-0x8023649C stores r4,r5,r6,r8 at +0,+4,+8,+0xC (helper fixed)
+src/resource/bres.rs	fn_80236420	fixed: 0x80236488-0x8023649C header is {r4,r5,r6,r8}; was owner/tag/flag/len
+src/resource/bres.rs	fn_80236700	same sink 0x80236420 header {r4,r5,r6,r8} (helper fixed)
+src/resource/bres.rs	fn_80236880	0x80236900-0x802369d4 ctor/begin/narrow/commit + item+0/+4 pen, +8 count, +0xc len
+src/resource/bres.rs	fn_802370e0	same sink 0x802371b0 header {r4,r5,r6,r8} (helper fixed)
+src/resource/bres.rs	fn_802371b0	fixed: 0x802371B0 stores r4,r5,r6,r8 at +0,+4,+8,+0xC
+src/resource/bres.rs	fn_80237490	same sink 0x802371b0 header {r4,r5,r6,r8} (helper fixed)
+src/resource/bres.rs	fn_80237610	0x8023763c-0x80237654 queue-B drain same shape as 0x80236880
+src/resource/bres.rs	psq_store	no single body (repeated psq_st idiom); is the scale*value multiply f64 (as the doc says) or f32?
+src/resource/bres.rs	psq_load	no single body (repeated psq_l idiom); same scale-domain question
+src/resource/bres.rs	fn_80230f50	0x802302d8-0x802303f0 buffer/stage clamp, 0x64 copy, 0x802322c0, dispose
+src/resource/bres.rs	fn_802310d0	0x802310d0 seed rect, copy stream, 0x802322c0, return rect[2]-rect[0]
+src/resource/bres.rs	fn_80233480	0x80233480 gate + 0x802e15dc(buf,0x100) + 0x80233570(x,y,buf,wrap,0)
+src/resource/bres.rs	fn_802344e0	lock protocol, 0x803da160/0x400 format, mask 2 sink, mask 1 0x80234120, unlock
+src/resource/bres.rs	fn_802380a0	0x802380a8-0x802380bc ps_merge00/pair stores; 0x802380bc stfs +0x20
+src/resource/bres.rs	fn_802380d0	fixed: 0x802380EC psq_st W=1 stores the pair at +0x08's second lane (+0x0C), not +0x08
+src/resource/bres.rs	fn_80238110	0x80238114-0x80238128 six W=0 pair stores of r2-0x4BB8
+src/resource/bres.rs	fn_802384b0	0x802384bc ps_merge01 / 0x802384c0 ps_merge10; eight pair stores A/A,A/B,B/A
+src/resource/bres.rs	fn_802384f0	0x802384f0 eight W=0 pair loads 0..0x38 and same-offset stores
+src/resource/bres.rs	psq_round	no single body; st/ld scratch pair helper; narrower store formats read invented zero bytes
+src/resource/bres.rs	psq_load_i16	no single body; 8-bit/raw branches mirror the decompiler halfword view
+src/resource/bres.rs	fn_802337b0	0x802337c4-0x80233a54 glyph tables/scales/expand/colours; scale-2 expand masks verified
+src/resource/bres.rs	fn_80234a80	0x80234b08 0x8015f7b0 (b 0x8015f6e0); 0x80233420 stamp,line,col; 0x802344e0(1,target,..)
+src/resource/bres.rs	fn_802394e0	fixed: 0x80239608/0x80239648 fdivs (single) - fractions were f64-divided then narrowed
+src/resource/bres.rs	console_queue_entry	shared body 0x802362c4-0x80236334: size=(heap(4)-0x1c)>>1, alloc, format, sink, free
+src/resource/bres.rs	fn_80236230	0x802362c4 heap A + 0x802e15dc + sink 0x80236420
+src/resource/bres.rs	fn_802365e0	0x80236674 heap A + 0x802e15dc + sink 0x80236420
+src/resource/bres.rs	fn_80236fc0	0x80237054 heap B + 0x802e4390 + sink 0x802371b0
+src/resource/bres.rs	fn_80237370	0x80237404 heap B + 0x802e4390 + sink 0x802371b0
+src/resource/bres.rs	fn_80237a60	0x80237a60-0x80237af8 GQR5/GQR3 lanes, table pair, lane5<<23 combine
+src/resource/bres.rs	copy_text_stream_without_pen	host helper (no address); 0x80230300 copy + pen zeros at +0x2C/+0x30
+src/resource/bres.rs	fn_80230280	0x802302b4 mask 0x333; 0x802303f8 / 0x80230434 anchor masks 0x30/0x300
+src/resource/bres.rs	fn_80232c10	twin; same masks; mode-2 pen omits 0x4C28 factor per listing
+src/resource/bres.rs	fn_802348f0	0x80234904-0x80234a40 record fields, screen+4, tick +0x358, callback +0x348, pacing
+src/resource/bres.rs	fn_80231cf0	1468-byte layout: stop test (start+2*count<cursor) checked, cursor-block contents at slot +0x10 unknown; not fully compared
+src/resource/bres.rs	fn_802323e0	2088-byte executor: (r3,r4,r5,r6)->f1 interface checked at 0x802323e0-0x80232478; body not compared instruction by instruction
+src/resource/bres.rs	fn_80235ae0	script dispatcher; body not compared instruction by instruction
+src/resource/bres.rs	fn_80231cf0	0x80231DC8 and 0x802321B8 `xoris 0x8000` prove the slot results are signed: first/second and the printable `steps` are now `as i32 as f32` (were `as u32 as f32`). 0x80231D5C..0x80231EEC + 0x80231F0C..0x80232024 build a five-word cursor block {stream, cursor, 0, 0, flag} (flag at +0x10) and copy it to the probe; Rust had a two-word [ptr, flag]. 0x80232050 `lfs f1,0xD4(r1)` + 0x80232058 `fsubs` subtract that block word (was ignored). 0x80232180..0x80232204 `fadds`/`fmuls` now rounded at every step in f32; iterator restore now reads block[1] after the call (0x802320AC `lwz r0,0xD0`).
+src/resource/bres.rs	fn_802323e0	0x80232A44 `xoris r0,r3,0x8000` proves the +0x48 slot result is signed: now `steps as i32 as f32` (was `as u32 as f32`). 0x80232550..0x80232560 + 0x8023264C build a five-word probe block {snapshot, cursor, anchorX, anchorY, flag} (flag at +0x10); Rust had [ptr, flag] (flag at +0x04). 0x80232678/0x80232B30/0x80232818/0x8023297C read block+0x74 for the anchor (was 0x14 scratch), while 0x80232A5C `lfs r1,0x14(r1)` keeps the scratch copy in the printable test. 0x80232680/0x80232980 `fsubs` and 0x80232B94/0x80232B84 arithmetic now round in f32; 0x80232AB8 `neg`+`xoris` is `wrapping_neg` then signed->f32.
+src/resource/bres.rs	fn_80235ae0	0x80235AF4..0x80235D9C matches: block count +0x0C / records +0x10, 8-byte record stride (0x80235D98), start/size at +0x0/+0x04, `address < base+size` tests (0x80235C00/0x80235C10), token calls (cursor,1/2/5,0x20) (0x80235C78..0x80235CE0), `offset != 0` and offset+base range (0x80235CB4..0x80235CD0), `capacity-1` copy cap (0x80235D64/0x80235D6C).
+src/resource/registry.rs	fn_800df760	0x800DF760 `28006420 cmpli r0,0x6420` + 0x800DF78C/A7AC/A350 order; guard, slot copy and 3 calls match
+src/resource/registry.rs	mount_cmd_run	0x8016B730 `818C000C lwz r12,0xc(r12)` slot +0x0C, `38600000 li r3,0`
+src/resource/registry.rs	mount_archive_acquire	0x8016B0F0 `818C000C` +0x0C with r3=object, returns r3
+src/resource/registry.rs	mount_archive_release	0x8016B130 `818C0010` +0x10 release slot
+src/resource/registry.rs	mount_mem_cmd_execute	0x8016BD60 r10=0xA byte, `38A0FFFC li r5,-4`/`38A00004` flag pair, 0x802B75B0(loaded,heap,flags)
+src/resource/registry.rs	mount_stream_switch	0x802BA710 vtable +0x14/+0x10, +0x40 override vs r13-0x4870, cb r13-0x4840
+src/resource/registry.rs	fn_801680a0	0x801680A0 `80630004 lwz r3,4(r3)` + `818C001C` slot +0x1C
+src/resource/registry.rs	fn_801680c0	0x801680C0 `818C002C` slot +0x2C
+src/resource/registry.rs	fn_80160240	0x80160240 cmpl vs r13-0x52FC, blt stores at 0x80160288/0x801602AC, slots +0x28/+0x24
+src/resource/registry.rs	fn_80160990	0x80160990 `38630004` this+4, 0x80235710 with r4/r5 straight through
+src/resource/registry.rs	fn_80164b90	0x80164B90 lwzx slots, `700000FB andi. 0xfb` at 0x80164BF0
+src/resource/registry.rs	fn_80164c50	0x80164C50 key init 0x802CDD00(desc+4), 0x802CD2D0 find then 0x802CD1F0(map,found,key)
+src/resource/registry.rs	fn_80164cd0	0x80164CD0 vtable+0x20 with r4=r13-0x52B4, 0x802C6640, 0x802590A0
+src/resource/registry.rs	fn_801662f0	0x801662F0 `1C040038 mulli 56` + `80630028` owner, tail b 0x80168FE0 (callee never reads r4)
+src/resource/registry.rs	fn_80166320	0x80166320 tail b 0x80169020; callee's first reads are r3-based, r4 unused
+src/resource/registry.rs	fn_801636a0	0x801636A0 `38C00000 li r6,0` then slot +0xC with r4/r5 passthrough
+src/resource/registry.rs	fn_8016a0f0	0x8016A0F0 slot +0x20, r4/r5 passthrough
+src/resource/registry.rs	fn_8016a110	0x8016A110 slot +0x24, returns callee r3
+src/resource/registry.rs	fn_8016f410	0x8016F410 r13-0x5220, vtable word at obj+0x10, slot +0xC
+src/resource/registry.rs	fn_801683e0	0x801683E0 `80630008` this+8, vtable+0x14, bclr on null
+src/resource/registry.rs	fn_80164f00	0x80164F00 null guard, 0x8023B200(this,name), +0xC result, -1 paths
+src/resource/registry.rs	fn_80169c20	0x80169C20 0x80168B80(this+4), `81830010` vtable at owner+0x10 then +0x10, clears +0x28/+0x30
+src/resource/registry.rs	fn_8016a3a0	0x8016A3A0 mode==0 -> 0x8025A380(group,out,&d,r7), else 0x8025CA20; 0x7F pair, r3!=0 result
+src/resource/registry.rs	fn_8016f5d0	0x8016F5D0 `1c030018 mulli 24` 0x80377D68, cb 0x8016F590, -1 -> 0x8016F500
+src/resource/registry.rs	fn_80168100	0x80168100 vtable 0x803395F0, slot +0x10, 0x8016A030(this,0), `ble` before free
+src/resource/registry.rs	fn_80168180	0x80168180 descriptor 0x802F8FD8, vtable+8(ptr), 0x8025B420(cast,out,1,arg)
+src/resource/registry.rs	fn_80168230	0x80168230 out buf at r1+8 (0x40 frame), 0x8016F130(buf,value), returns 1
+src/resource/registry.rs	fn_80165e70	0x80165E70 vtable 0x80329518, 0x80165EE0, 0x80167EC0(this,0), ble free
+src/resource/registry.rs	fn_80166a70	0x80166A70 vtable 0x80329548, 0x80166AE0, same chain
+src/resource/registry.rs	fn_801676a0	0x801676A0 vtable 0x80329578, 0x80167710, same chain
+src/resource/registry.rs	fn_80167f30	0x80167F30 0x80249B40 then 0x80249AC0 on +4, 0x8016E740 on +8
+src/resource/registry.rs	fn_80161da0	0x80161DA0 stage==2/1, 0x80377A20/34/48, bytes +0x0C/+0x0A, 0x80162510(this)
+src/resource/registry.rs	fn_80161e40	0x80161E40 rows 0x80329350/5C/68 land in r4/r5/r6 at 0x80161E4C/E50/E54
+src/resource/registry.rs	fn_80162020	0x80162020 rows r28+0x24/0x30/0x3c = 0x80329374/80/8C
+src/resource/registry.rs	fn_80162120	0x80162120 rows +0x48/0x54/0x60 = 0x80329398/A4/B0
+src/resource/registry.rs	fn_80162220	0x80162220 rows +0x6c/0x78/0x84 = 0x803293BC/C8/D4
+src/resource/registry.rs	fn_80165520	0x80165520 2nd 0x802481B0 gets r4=r1+0x10 scratch (not out), +4 store, returns 1
+src/resource/registry.rs	fn_80166110	0x80166110 vtable+0x40(group,index), 0x80165A80(array+index*0x38)
+src/resource/registry.rs	fn_80166ae0	0x80166AE0 `7d9e002e lwzx` vtable+0x10 loop, clears +0x28, 0x80167F30
+src/resource/registry.rs	fn_80166d10	0x80166D10 vtable+0x40, 0x80166680(array+index*0x38)
+src/resource/registry.rs	fn_80167710	0x80167710 class C cast 0x802F8658, +0x10 loop, clears +0x28
+src/resource/registry.rs	fn_80167940	0x80167940 vtable+0x40, 0x80167270
+src/resource/registry.rs	fn_80167fa0	0x80167FA0 0x8016E7D0 pairs, `rlwinm 0,0,26` rounding, 0x8016E630(delta,heap+0x14,tag,framheap,0)
+src/resource/registry.rs	fn_80168280	0x80168280 kind==5 -> 0x802F8FF0, else 0x802F8FD8 with kind re-read, +0x34(owner,payload,6)
+src/resource/registry.rs	fn_80168400	0x80168400 cast 0x802F8FD8 then `807f00e8 lwz r3,0xe8`
+src/resource/registry.rs	fn_80168520	0x80168520 zero store at +8 when value==0, slot +0x3C(owner,value)
+src/resource/registry.rs	fn_8016edd0	0x8016EDD0 `a8040000 lha` guard, packet r1+0x10 (0x3C), 0x801C0540(this,pkt,this)
+src/resource/registry.rs	fn_8016eef0	0x8016EEF0 same shape with 0x8016EE30
+src/resource/registry.rs	fn_80161ad0	0x80161AD0 vt 0x80329410, skips +0x50, serial wrap spin at 0x80161B70, `rlwinm ...2,0,29` word table
+src/resource/registry.rs	fn_80164fd0	0x80164FD0 cb 0x80164FA0, 0x7F pair, unguarded `93bf00f0 stw r29,0xf0(r31)`
+src/resource/registry.rs	fn_80168480	0x80168480 element cast, `801f00e8` header, 0x8023B860(hdr,index)
+src/resource/registry.rs	fn_80168710	0x80168710 0x80168400 hdr, loop 0x8023B8C0, packed 0x8025C660/0x8025C560, 0x8023D3C0(packed,color,tint)
+src/resource/registry.rs	fn_80168880	0x80168880 0x80168480 element path, 0x8023D520(target,arg3,tint), entry 0x54
+src/resource/registry.rs	fn_801689b0	0x801689B0 0x8023B860 element path, 0x8023D520 twice, 0x8025C560(r29=arg5)
+src/resource/registry.rs	fn_8016c5c0	0x8016C5C0 tail/head at 0x80377C3C/+4, count, `818c0008` destroy then +8
+src/resource/registry.rs	fn_8016c890	0x8016C890 r1+8 of 0x138, vt 0x80329A20, 0x8016CAB0(&req,a,b,c,d,e), 0x802D7B20
+src/resource/registry.rs	fn_8016cab0	0x8016CAB0 slots +0x9C/+0x8C/+0x94, 0x8016C9E0(arg4,arg5,arg6,pkt)
+src/resource/registry.rs	fn_8016cd40	0x8016CD40 0x802B9240(0x1C,list,4), vt 0x80329A14, +0xC/+0x10, +0xA0 submit, +0x18 destroy, list links
+src/resource/registry.rs	fn_80164500	0x80164500 0x802B9240(0x1C,this,4), 0x8016A5E0, stw r3,r13-0x52B8, 0x802589E0(view,...), +0x10 release
+src/resource/registry.rs	fn_801650d0	0x801650D0 0x80248990(0,out,&spec,&src,0) at 0x80165134, 2nd with scratch r1+0x1C, +0x30 accept, 0x801654B0
+src/resource/registry.rs	fn_801658a0	0x801658A0 0x80165820(&src,&spec,0) at 0x801658fc, 0x80243D20, 0x80165AE0
+src/resource/registry.rs	fn_80165c30	0x80165E48 `7c15f800 cmp cr0,r21,r31` is signed; loop changed to `(index as i32) < (count as i32)`
+src/resource/registry.rs	fn_80165fd0	0x80165FD0 vtable+0x40 prepare, 0x801659C0(elem,p2,hdr,p5), +0x3C link(group,index,child)
+src/resource/registry.rs	fn_801664a0	0x801664A0 0x80166420(&src,&spec,0), 0x80245500, 0x801666E0
+src/resource/registry.rs	fn_80166830	0x80166830 0x80245300, 0x801D5540, signed bound already `(index as i32) < (count as i32)` at 0x80166A48
+src/resource/registry.rs	fn_80166bd0	0x80166BD0 +0x40 prepare, 0x801665C0(elem,p2,hdr,p5), 0x802F8610 cast, +0x3C link
+src/resource/registry.rs	fn_80167420	0x80167420 0x80246900 then null check, table null -> +0x10 discard, 0x8016E740 + 0x802B8F70(handle,0)
+src/resource/registry.rs	fn_80167800	0x80167800 0x802F8658 group, 0x801671B0, 0x802F8678 child, +0x3C link
+src/resource/registry.rs	fn_80167c40	0x80167C40 0x80242C30 with 4 args (0,out,spec,src) at 0x80167CA0, 0x80167E50
+src/resource/registry.rs	fn_801659c0	0x801659C0 0x80165A80(this), 0x80168400 key, 0x80243D20, 0x80165AE0(this,spec,p4)
+src/resource/registry.rs	fn_801665c0	0x801665C0 same shape with 0x80245500 and 0x801666E0
+src/resource/registry.rs	fn_8016daa0	0x8016DAA0 0x7FF, 0x80164F50, vtable+0x20 of r13-0x5240 object
+src/resource/registry.rs	fn_80167d60	0x80167D60 vtable+0xC, 0x80168520, +0x34 reset, 0x802B99C0(+8,3), 0x80242C30, 0x80167E50
+src/resource/registry.rs	fn_80161f60	0x80161F60 mode==2, 0x80161620, 0x80162CF0<<3 table, vtable +0x1C / +0x48
+src/resource/registry.rs	fn_8016d640	0x8016D640 +0x11C/+0x11D, 0x802E1AB4(this+4), vtable+0xB8, 0x802D87C0+0xB8, threshold 0x128 `cror 2,1,2`, 0x80287C10(rec,+0xB8,this+0x12C,0,0,pkt), list 0x80377C30/34/38
+src/resource/registry.rs	fn_80160d10	0x80160D10 fcmpu step==0, 0x801C14C0(delta), fabs/eps at 0x80160D90, `4c401382 cror` for <=
+src/resource/registry.rs	fn_80160ea0	0x80160EA0 fsubs dx/dy/dz, 0x802BE470 (frsp wrapper takes the float in f1), 0x801611C0(dy,horiz)
+src/resource/registry.rs	fn_80163220	0x80163220 0x801C5860(0), 0x801C8E70(0,7,0), 0x801C8920(r3=0,r4=&colour,f1..f4=grey)
+src/resource/registry.rs	fn_801643b0	0x801643B0 0x80163FF0(container,name), 0x802B50B0/0x802B50A0, unsigned 0x4330 idiom -> `rlwinm 0,16,31`, 0x80163760(f1,f2,f3,r3,r4)
+src/resource/registry.rs	fn_80164770	0x80164770 guards cmpl, 0x8016E4F0 is `b 0x802B9170` thunk, 0x802B9240, 0x802C81F0, 0x80164990, vtable+0x18 destroy
+src/resource/registry.rs	fn_80168bd0	0x80168BD0 fcmpu zero, six stores, `ec020824 fdivs f0,f2,f1` at 0x80168BEC (f64->f32 rounding only)
+src/resource/registry.rs	fn_80169220	0x80169220 0x80164B20, 0x802540B0, 5 -> r13-0x47A8, 0x802C7A50(state&0xFFFF,matrix,obj), 0x802D1140
+src/resource/registry.rs	fn_80169290	0x80169290 sth +0x2C/+0x2E, `54bafc7e` >>1 & 0x7FFF, 0x801C6BA0, +0x14(handle,0x20), 0x801C6D90, 0x801C6FF0(zero,this+4,twice,twice)
+src/resource/registry.rs	fn_80165280	0x80165280 tags 0x802F86A0/0x802F86C8, ctr loop 0x80165320, +0x4C/+0x40, 0x80248990(scratch,first,word), +0x48/+0x3C
+src/resource/registry.rs	fn_80169600	0x80169600 lhz+6, mulli 0x4C, +0x20/+0x21 branch polarity, copy directions 0x80169670 vs 0x80169934, mask 0x7FFFFF97
+src/resource/registry.rs	fn_80169d90	0x80169D90 heap default, info r1+0x18 / total r1+0x14, 0x8016A3A0, 0x80169B20, +0x11C, 0x8025BEF0(target,7)
+src/resource/registry.rs	fn_8016ad30	0x8016AD30 width select, 0x801C1350(f1..f6), 0x801C6AF0(r3..r9), 12 FIFO stfs at 0xCC008000
+src/resource/registry.rs	fn_8016f220	0x8016F220 +0xB1C&1 polarity, slot stores order +0/+4/+0x10/+0x14/+8/+0xC, mode gate `cmpli 3` + parity, cursor table
+src/resource/registry.rs	fn_8016fa10	0x8016FA80 `90010058 stw r0,0x58(r1)` seeds ctx+0x48 with *(page+4); store added before 0x8022D5C0
+src/render/gx_band.rs	fn_80280e60	0x80280E74..0x80281084: clamp (`cmpi r4,2`/`bc 4,1`), format select (`cmpi r21,255`), handle loop, release/retry paths and the +0x10 row stride all match
+src/render/gx_band.rs	fn_80281170	0x80281170..0x8028136C: 8-word + 4-halfword scratch copy, mode==3 gate, 0x80261DF0/0x802629F0/0x80262E90/0x80262EE0/0x80263110 args and the six 1.0/0.0 matrix stores match (0x8042EAC8=1.0f, 0x8042EB0C=0.0f)
+src/render/gx_band.rs	fn_802819f0	0x802819F0..0x80281A60: `rlwinm r0,r4,4,0,27` row add, 0x80261FB0(handle,a,b) with r4=r5=r28/r29
+src/render/gx_band.rs	fn_80281a70	0x80281A70..0x80281AE0: identical walk, call target 0x802620D0 with r4/r5 forwarded
+src/render/gx_band.rs	fn_80281af0	0x80281AF0..0x80281B74: two-loop walk, 0x80262200(handle,value) with `mr r4,r27`
+src/render/gx_band.rs	fn_80281b80	0x80281B80..0x80281BF0: 0x802622A0(handle,a,b)
+src/render/gx_band.rs	fn_80281c00	0x80281C00..0x80281C84: 0x802627E0(handle,value)
+src/render/gx_band.rs	fn_8029b420	mask 0x7F -> 0xFE: 0x8029B618 `rlwinm r26,r26,1,24,30` keeps bits 24..30 (=0xFE) so the 8th test is bit 0x80; Rust had & 0x7F
+src/render/gx_band.rs	fn_802ac1e0	0x802AC2BC `lwz r31,0x0(r31)` reloads the link *after* the +0x60 vtable call; Rust cached `next` before it (list can be relinked by the callee)
+src/render/gx_band.rs	fn_80284910	0x802849DC/0x802849E4 reload `*(object+0x114)` for 0x802686A0 and 0x80268C40; Rust reused the stale handle
+src/render/gx_band.rs	fn_802ad920	0x802AD920..0x802ADA68: vtable 0x8034F8B8, delegate (0x802AD910,0x800075D0,4,4), slot clamp `cmpli 8`, 4 descriptor words, table+0x0C+idx*4 chain, 0x5C material
+src/render/gx_band.rs	fn_8028cd70	0x8028CD70..0x8028CED4: hash constants 0x3F81F635/0x30A74193/0x4BF53/0x0007B929/0x371097E7, XOR fold order (n2,n1,n0), `rlwinm 16,16,31` high-half modulo, both 0x80296DD0/0x80296F50 arg sets match
+src/render/gx_band.rs	fn_802802d0	0x802802D0..0x802803C0: +0x24 current-task compare, `b`-tested wake loop, three list headers at 0x0C stride, FN_802290C0(header,&link), +0x0C byte clear, slot +0x10
+src/render/gx_band.rs	fn_80281ef0	0x80281EF0..0x80282024: mode->{1,3} map, per-cell owner/vtable test, 0x801A3130 then 0x80264F90, unconditional +0x9F/+0x9D/+0x8C clears, +0x94 callback with (object,mode,+0x98)
+src/render/gx_band.rs	fn_802858e0	0x802858E0..0x80285A10: field clear list, 0x801C04D0(+0x54), 0.0 stfs (0x8042EBA0=0.0f), factory slot +0x24, create slot +0x10 with (this,param,0x80), +0xE8 credit add
+src/render/gx_band.rs	fn_80285b50	0x80285B50..0x80285C3C: `rlwinm.0,1,1` = 0x40000000 gate, *(*(this+0x20)) receiver, slot +0x24/+0x10/+0x28 chain, node return
+src/render/gx_band.rs	fn_80286350	0x80286350..0x80286424: FN_80228FF0 next before filter, `cmpi r27,0` filter bypass, +0x0F4 ancestor loop compared to target, count return
+src/render/gx_band.rs	fn_802864a0	0x802864A0..0x802865xx: same as 0x80285B50 with one extra `lwz r0,0x0(r4)` indirection for the flag/descriptor
+src/render/gx_band.rs	fn_80286b70	0x80286B70..0x80286C0C: `mulli r0,r4,28`, bucket=*(this+0xC018), FN_802957D0(bucket,sp,count), `lwzx` word table + slot +0x18, final slot +0x0C
+src/render/gx_band.rs	fn_802874e0	0x802874E0..0x802877BC: 0x8042EBB0=100.0f, 0x8042EBB4=0.0f, 0x8042EBB8=0x7FC00000, 0x8042EBC0=2^52, 0x8042EBC8=2^52+2^31 all verified; offsets +0x8C..+0x90 land on descriptor+0x84..0x88 via r31=desc+8; RNG `*0x343FD+0x269EC3 >> 16`
+src/render/gx_band.rs	fn_802877c0	0x802877C0..0x8028792C: fn_802874e0(this,param_3,descriptor) arg order, slot +0x38 factory, 3-arg create, flags 0x20/0x40/0x400 -> 1/2/4, +0x9C callback slot +0x08
+src/render/gx_band.rs	fn_80289320	0x80289320..0x80289400: first pass walk, then descriptor {0,callback,arg,filter byte} at r1+8 with FN_802892D0 and filter=1, target=this
+src/render/gx_band.rs	fn_802ab680	0x802AB680..0x802AB7B8: vtable 0x8034F7F0, drain via 0x802290C0(object+0x10), +0xD2 byte test, slot +0x08 with -1 then 0x801D5550, +0x28 child, two 0x80229030 resets, free when r4>0
+src/render/gx_band.rs	fn_802ac550	0x802AC550..0x802AC660: vtable 0x8034F868, self-linked +0x10, 0x802E19F8(+0x18,src+8,0x10), slot +0x3C(record,1), 0x0C node via 0x801D5540, insert 0x80229160(object+0x0C,&object+0x10,node)
+src/render/gx_band.rs	fn_802ac8b0	0x802AC8B0..0x802ACA64: marker 0x8042ADD8 via r13-0x48A8, three nesting levels (level n+0x10 sentinel == node+0x14), recursion with node-4, +0xF8 stores
+src/render/gx_band.rs	fn_802aca70	0x802ACA70..0x802ACB38: `rlwinm index,0,16,31`, 0x14 record stride, +0x10 list, +0x08 compare, ancestor chain re-walked per link, slot +0x00 write
+src/render/gx_band.rs	fn_802adea0	0x802ADEA0..0x802AE188: vtable 0x8034F930, delegate r7=2, `(u16+0x4C>>1)-1` slots, mode `%3+3` re-encode, 0x800046B4(+0x101,0,1), +0x58 table, 0x666F6E74 fallback via 0x8022C300/0x8022C3A0, 0x5C material
+src/render/gx_band.rs	fn_802af080	0x802AF110/0x802AF140 `xoris r0,r3,0x8000` + 0x8042F090 (2^52+2^31) = signed conversion; Rust wrote `first/second as f32` (unsigned). Fixed to `as i32 as f32`
+src/render/gx_band.rs	fn_802af240	0x802AF410..0x802AF434 and 0x802AF464..0x802AF48C load the 0.0/0.5/1.0 anchor from `u8[object+0x100]%3` (0x8042F088/0x8042F098=0.5f/0x8042F09C=1.0f) and multiply by it; Rust multiplied by fn_802ac340's first/second. Fixed
+src/render/gx_band.rs	fn_802af4f0	0x802AF4F0..0x802AF6C0: do-while, 0x802AE9C0(f1,scale; r4=record; r5=offset; r6=count; r7=flag), `rlwinm r0,r3,1,0,30`, min for 0/1 (`bc 4,1`) and max for 2/3 (`bc 4,0`), second call with 0x80429B00/1
+src/render/gx_band.rs	fn_802af6f0	0x802AF6F0..0x802AF970: vtable 0x8034F9F4, block=resource+u32[+0x60], `cmpli 8` clamp, +0xF8/+0xE8 blocks, children `rlwinm 3,21,28`, 8-byte records, per-child 0x5C material at +4
+src/render/gx_band.rs	fn_802aff60	0x802AFF60..0x802B0068: probe 0x802B6AE0(object+0xE8,param), slot +0x0C(probe,param), 0x802B6B90(slot,u8+0xF9), target = slot?object+0xE8:0, all four quad formulas and the 0x802B71E0 six-arg call match
+src/render/gx_band.rs	fn_802941f0	0x802A4214..0x802A4230 returns early when `u16[scene+0x9C]&0x400` or `u32[*(this+0x20)+0x20]&0x2` is set; Rust had no guards. Added both
+src/render/gx_band.rs	fn_802951e0	0x802951F4/0x80295204/0x80295210 build the table from r4 and 0x80295264 walks `r3+0x10`; caller 0x80295594 passes (header,record) so the roles were swapped. Swapped the call-site args
+src/render/gx_band.rs	fn_80295300	0x80295314/0x80295324/0x80295330 table from r4, 0x8029536C walks r3 itself; same swapped call site (0x802955B4). Swapped the call-site args
+src/render/gx_band.rs	fn_80281c90	0x80281C90..0x80281D7C: 0x8042EB08=1.0f, *(this+0xE8)*0x80260A80(0x80260860()), rows +0x90/cols +0x8C, phase*(+0xF0,+0xEC), 0x80263A70(f1,f2,handle), +0x18/+4 strides
+src/render/gx_band.rs	fn_80280910	0x80280910..0x80280B94: mask bits 0x004/0x008/0x010/0x020/0x100/0x080 (rlwinm 29/28/27/26/23/24), 0x802638A0 scale from +0xE4 (x row+0x30 unless +0xA1), 0x80283940(+0xB4+row+0x40), 0x80263D20(f1=+0xB8,r4=+0xA5), 0x80263F50(+0xA4) all match
+src/render/gx_band.rs	fn_80284700	0x802847AC `bl 0x80268D80`; Rust called 0x80229190. Also 0x802847DC/0x802847FC reload `*(this+0x114)` for 0x802686A0/0x80268C40. Both fixed
+src/render/gx_band.rs	fn_80283ec0	0x80283EC0..0x80283F5C: slot +0x20, probe 0x80267380(this) into r8, 0x80284700(this+0x110,value,a,b,c,probe,e,f), +0x230 byte on success
+src/render/gx_band.rs	fn_802a2de0	0x802A2EE8 `fmuls f29,f0,f1` is single precision (Rust used f64 then cast), and 0x802A2F60 `addi r25,r25,-1` starts the reversed strip at count-1 (Rust used 0xFFFFFFFF). Both fixed
+src/render/gx_band.rs	fn_802a3e00	0x802A3E80/0x802A3E98 ask slots +0x10/+0x14 with (scene, word&0x800) and call the *returned* pointers (0x802A3F50/0x802A3FA8); Rust called the slots themselves with (f1,f2,descriptor). Also 0x802A3FA0 increments the index before the first `next`. Fixed
+src/render/gx_band.rs	fn_802a40c0	0x802A4140/0x802A4158 same slot-getter pattern, 0x802A41F8 starts the reversed strip at the full count (`mr r25,r3`, no -1), 0x802A41F4/0x802A4234 increment before the first next. Fixed
+src/render/gx_band.rs	fn_802a47c0	not decoded in this pass; body is the 0x802A3160/0x802A3A20 paired strip writer (wide call-argument surface) and needs a dedicated decode
+src/render/gx_band.rs	fn_802a9640	not decoded in this pass; sibling of fn_802a47c0 (same paired strip writer, "fourth argument" variant)
+src/render/gx_band.rs	fn_802a35c0	not decoded in this pass; 0x28-byte record writer shared by fn_802a3e00/fn_802a40c0
+src/render/gx_band.rs	fn_802a6850	not decoded in this pass
+src/render/gx_band.rs	fn_802a8a10	not decoded in this pass
+src/render/gx_band.rs	fn_802a8d10	not decoded in this pass
+src/render/gx_band.rs	fn_802a7ca0	not decoded in this pass
+src/render/gx_band.rs	fn_802a8020	not decoded in this pass
+src/render/gx_band.rs	fn_802a8440	not decoded in this pass
+src/render/gx_band.rs	fn_802ae9c0	not decoded in this pass; paired-single segment sampler (heavily GQR-dependent)
+src/render/gx_band.rs	fn_802830a0	not decoded in this pass
+src/render/gx_band.rs	fn_80283bd0	not decoded in this pass
+src/render/gx_band.rs	fn_802888e0	not decoded in this pass
+src/render/gx_band.rs	fn_802850f0	not decoded in this pass
+src/render/gx_band.rs	fn_80290cf0	not decoded in this pass
+src/render/gx_band.rs	fn_80290690	not decoded in this pass
+src/render/gx_band.rs	fn_8028f860	not decoded in this pass
+src/render/gx_band.rs	fn_8028fea0	not decoded in this pass
+src/render/gx_band.rs	sincos_table	not decoded in this pass; 0x802F74A0 row table and the GQR3 `psq_st/psq_l` quantisation need a dedicated decode
+src/render/gx_band.rs	fn_80287c10	not decoded in this pass
+src/render/gx_band.rs	fn_802a4400	not decoded in this pass
+src/render/gx_band.rs	band_table_sincos	not decoded in this pass; data table, needs an image comparison against 0x802F74A0
+src/render/gx_band.rs	fn_80299840	not decoded in this pass
+src/render/gx_band.rs	fn_802a90c0	not decoded in this pass
+src/render/gx_band.rs	fn_802aba60	not decoded in this pass
+src/render/gx_band.rs	fn_801634d0	not decoded in this pass; main.dol body outside the 0x802xxxx band
+src/render/gx_band.rs	fn_802ad1f0	not decoded in this pass
+src/render/gx_band.rs	fn_802ae3d0	not decoded in this pass
+src/render/gx_band.rs	fn_802a47c0	0x802A4808 lbz count / 0x802A480C cmpi 3+blt / 0x802A4858 lfs 360.0 / 0x802A486C fdivs / 0x802A489C sincos(base+i*8,base+i*8+4) / 0x802A48C8 stw base,0xD4 / 0x802A48D4-0x802A4F30 dispatch 1=0x802A40C0 2=0x802A4400 else 0x802A3E00 twice with stage 1/2 and bit0 begin
+src/render/gx_band.rs	fn_802a9640	0x802A96E4/0x802A96E8 endpoints (1.0 at 0x8042F02C, 0.0 at 0x8042F028) / 0x802A9704/0x802A9708 swapped sincos outputs / 0x802A9768/0x802A998C/0x802A9BB0 callees 0x802A8A10/0x802A8D10/0x802A90C0, 4th arg r6=flags and begin bit from r6
+src/render/gx_band.rs	fn_802a35c0	0x802A3638 bc 4,2 mode&8 selects node+0xCC vs ctx+0xC8 / 0x802A3664 epsilon 0x8042EFF8 / 0x802A37D8 phase 0.024543693 0x8042EFFC / 0x802A38E8 axis mode / 0x802A39BC/0x802A39D0 0x804237B0/0x804237C8, out[9]=f3
+src/render/gx_band.rs	fn_802a6850	identical to 0x802A35C0 with only 0x802A68F4/0x802A6970 eps 0x8042F020, phase 0x8042F024, zero 0x8042F028, one 0x8042F02C
+src/render/gx_band.rs	fn_802a8a10	fixed: 0x802A8B14 addi r0,r3,-1 before the 1/n conversion; 0x802A8B08/0x802A8B0C fmuls 0.01f (was f64); 0x802A8C98-0x802A8CC8 closing triple is records[current],records[next],records[next] (was last twice)
+src/render/gx_band.rs	fn_802a8d10	fixed: 0x802A8E08/0x802A8E0C fmuls 0.01f (was f64); 0x802A8FDC add r20 after next, so the closing +0x24 uses one extra step
+src/render/gx_band.rs	fn_802a7ca0	fixed: 0x802A7DAC fmuls 0.01f (was f64); 0x802A7F64-0x802A7FAC closing pair is records[previous],records[next],records[next]
+src/render/gx_band.rs	fn_802a8020	fixed: 0x802A8128 fmuls 0.01f (was f64); 0x802A8358 closing step increment; 0x802A8364-0x802A83FC closings use previous/next/next and next/rec3/rec4
+src/render/gx_band.rs	fn_802a8440	fixed: 0x802A8528 fmuls 0.01f (was f64); 0x802A87A8-0x802A8858 axes from records[next_slot], close slots (previous,next)/(next,(next+1)%3), never last_slot
+src/render/gx_band.rs	fn_802ae9c0	fixed: 0x802AEAE0 rlwinm 0xffff on the code before the <0x20 test and before both callees; 0x802AEB00 r6=&{ctx,offset,0,0,first_pass}; 0x802AEB2C copies context[1] back to state[0]
+src/render/gx_band.rs	fn_802830a0	0x802830D8 guard / 0x802830F4 cmp level / 0x80283104-0x80283138 first-chunk path / 0x8028317C fn_80280E60 6 args / 0x80283194 &0xFF / 0x802831C8 sorted insert / 0x80283208 walk / 0x80283230 manager notify
+src/render/gx_band.rs	fn_80283bd0	0x80283BF8-0x80283C2C kind table / 0x80283C50 byte<<16+u16 / 0x80283C68 non-zero byte test / 0x80283C78-0x80283C9C two 0x80262750 calls / 0x80283CB0 table=base+u32[+0x10], stride 4 / 0x80283CFC-0x80283D50 8 words + 7 u16
+src/render/gx_band.rs	fn_802888e0	0x802888FC bit 0x200 / 0x80288904/0x80288910/0x8028891C guard / 0x80288938 cmp index / 0x80288958 0xFFFFFFFF arm / 0x802889B0-0x802889BC key = u16[array+count*8+6] / 0x80288A50-0x80288A68 record = u32[array+count*8+key*4+8] / 0x80288A1C-0x80288A2C call args and 0x70 test
+src/render/gx_band.rs	fn_802850f0	fixed: 0x802A51E4/0x802A51F0 xoris signed conversion for first_step-0x40; 0x802A5290/0x802A529C the 1/64 term multiplies second_step (0x10D), not byte 0x111
+src/render/gx_band.rs	fn_80290cf0	0x80290D0C mode+selector / 0x80290D7C-0x80290DBC classifier table / 0x80290DC0-0x80290DE4 delta / 0x80290E20 sampler (r7=&delta, r8=direction, r9=arg7, r10=arg8) / 0x80290F0C 1.5 guard / 0x80290F24 bit2+bit8 path / 0x8029104C-0x802910D0 tail chain and bits 0x10/0x20
+src/render/gx_band.rs	fn_80290690	0x80290698 1.0 / 0x802906AC 0.0 / 0x802906C0-0x8029073C face loop (0<t<=0x8042EC34) / 0x80290740-0x80290790 ps_madds0 + |plane|<=limit / 0x80290A88 fcmpu 2.0,best / 0x80290ADC sample stores / 0x80290AF0 bit2 mirror/snap
+src/render/gx_band.rs	fn_8028f860	0x8028F8DC 4.0 / 0x8028F8E4/0x8028F8EC 1.0/0.0 / 0x8028F8F4 2.0 / 0x8028F924 disc / 0x8028F928-0x8028F93C disc<0 -> 2.0, disc==0 -> 0 / 0x8028F948 rsqrt path / constants 0x8042EC24/28/2C/34/38/40/48/4C match the Rust
+src/render/gx_band.rs	fn_8028fea0	0x8028FEDC-0x8028FF3C reads r6/r7 (point_from/delta) and forms a=|D|,b=P.D,|P| with the same 0x8042EC2C sentinel; constant set matches 0x8042EC24/28/2C/30/34/38 as used by the Rust
+src/render/gx_band.rs	sincos_table	table 0x802F74A0 rows are (sin,cos,dsin,dcos) with 0x10 stride / 0x80296170 fmuls 40.743664 (0x8042ECF8) / 0x802961A0 rlwinm 4,20,27 = (u16&0xFF)*0x10 / 0x802961B4 frac=t-u16(t) / 0x802961BC ps_madds0 / 0x802961C4 ps_neg+ps_merge01 for signed<0
+src/render/gx_band.rs	fn_80287c10	fixed: 0x80287DB4 bl 0x802960f0 then 0x80287DB8 cmpi/beq skips the whole billboard-basis block when the normalise fails
+src/render/gx_band.rs	fn_802a4400	fixed: 0x802A463C-0x802A468C bias is added to r1+0x18 (first strip vertex) and 0x802A4698 passes (record,previous); 0x802A46BC loop copies previous->record and builds into previous
+src/render/gx_band.rs	band_table_sincos	row base 0x802F74A0 + (whole&0xFF)*0x10 (0x802961A0 rlwinm 4,20,27) / frac=units-whole / 0x802961BC ps_madds0 f0,f2,f3
+src/render/gx_band.rs	fn_80299840	0x80299914 flags&0x02000000 / 0x80299918/0x8029992C radii from params / 0x80299938 clamp 1e-5 (0x8042EF08) / 0x8029996C thickness 0 -> 1e-5 else 0.01*t / 0x8029998C radius node+0x78 nudge / 0x802999A0 1-k
+src/render/gx_band.rs	fn_802a90c0	0x802A92CC fn_802a6850 + 0x802A93B4 fn_802a71d0 ring / 0x802A93B4 forward first triple / 0x802A9474 ring advance / 0x802A95CC reverse seam / 0x802A9600 closing repeats the second slot
+src/render/gx_band.rs	fn_802aba60	fixed: 0x802ABA94 guard bit 0x08; 0x802ABAA4 scale arm bit 0x10; 0x802ABAD0/0x802ABAD4 window44*caller44 and window48*caller48; 0x802ABAFC deg2rad 0x8042F064; 0x802ABC58 byte as f32; 0x802ABCE8 0.5*(saved_alpha*byte)
+src/render/gx_band.rs	fn_801634d0	0x801634E8 bl 0x802AD080 with untouched r4/r5 / 0x801634F4 beq / 0x801634F8 r3=this+4,r4=created+4 / 0x80163500 bl 0x80229190 / return created
+src/render/gx_band.rs	fn_802ad1f0	0x802AD204/0x802AD224 guards / 0x802AD23C slot 0x10 / 0x802AD254 0xFFFF test / 0x802AD264-0x802AD2A0 first path (child,param3,u16[child+0xE]; root slot 0x44 with 1,1) / 0x802AD2C4-0x802AD368 per-entry loops / 0x802AD394-0x802AD450 collector path
+src/render/gx_band.rs	fn_802ae3d0	0x802AE3EC fn_80230780(r1+8) / 0x802AE3F4-0x802AE400 fn_802af240(rect,object,r1+8) / 0x802AE404 fn_802307E0(r1+8,-1)
+src/game/stage.rs	is_current_stage_unit	0x80081BE0: lbz 0x120C/0x120D/0x120E against (arg-1), cmpi r5,0 + bc 4,0 = area<0 -> 1
+src/game/stage.rs	bg_scene_camera_entry	0x80081C40: mulli 0x3B0 from info+0x120E, lfs 0x8FE64/0x8FE6C + 0.0f@r2-0x71E8, 0x8008E770 then 0x8008E650/0x8008E350 (mode 0) or 0x8008E680/0x8008E390 (mode 1)
+src/game/stage.rs	collision_area_pair_axis_resolve	0x8008CBA0: 0x8008C570/0x8008C510 per area -> r1+0x10 (a) and r1+8 (b), bl 0x8008CA50(r3=a,r4=b,r5=pa,r6=pb)
+src/game/stage.rs	collision_area_pair_ellipse_resolve	0x8008CDA0: (a24+b24+a28+b28)*f32@r2-0x7078, 0x802BE470, cror 2,0,2 reject, 0x801611C0(dx,|dy|)*f32@r2-0x707C, 0x80237C40/0x80237BD0, writes a[b.+0x2C]+0x50/0x70
+src/game/stage.rs	collision_area_pair_box_circle_resolve	0x8008CF80: circle/box split on a.+0x9E, sign = f32@-0x7074 - f32@-0x7070*flag, corner path indexes with box.+0x2C (lbz 0x2C(r31)) as documented
+src/game/stage.rs	bg_unit_tile_probe	0x80083E20: cmpli 0x400/0x200, index (y&0x3FF0)<<2 + x>>4 &0xFFFF, lbz base+0x408, bl 0x800837D0(base,index), rlwimi builds ((y&0xF)<<4)|(x&0xF)
+src/game/stage.rs	bg_unit_tile_collision	0x80083EE0: index (y&0xF0)<<6 + (y&0xF) + (x&0x1F0), 0x80082120(scene,+0xC20,index,+0xC1C), lhz 0x802EF998[(x&0xF)*2], 0x800818E0 -> lhz 0x802EF9B8
+src/game/stage.rs	bg_unit_tile_pick_left_right	0x80086EC0: lookups ((x-1)<<4 &0xFFF0)/((y&0xFFF)<<4) and ((x+1)...), retry loop compares r1+0x8 and r1+0xA; halves are swapped vs the Rust but the same two values are avoided
+src/game/stage.rs	bg_unit_tile_pick_up_down	0x80086FE0: (y-1)/(y+1)<<4 lookups with (x&0xFFF)<<4, bounds y!=0 / cmpli 0x1FF, same retry loop
+src/game/stage.rs	bg_tile_run_fill	0x80085780: scan 1 (byte&2 / 0xFF, inner 0xFE step 3), 0xFF path for _ in count, else loops over coord slot r1+8 with *(slot)+1 and wrap at position/end, r24 = count-separators
+src/game/stage.rs	bg_tile_run_fill_wide	0x800859F0: 9-word group table at r1+8 (12-byte stride), 0x400/0x800 base fill, second pass writes the separator index, jump table 0x80310398: 0x80/0x90/0x93->0x80085BE8, 0x81->0x80085C2C, 0x82/0x91/0x92->0x80085C78, 0x83->0x80085CBC
+src/game/stage.rs	bg_unit_tile_pick_four	0x80086D10: four lookups (y-1/y+1 then x-1/x+1), retry compares r1+0x8,0xA,0xC,0xE in that order, base 0x100/0x200 from layer
+src/game/stage.rs	stage_tex_anim_insert	0x80087AF0: bl 0x802B9210(0x18), bl 0x80087940(id,res,frames,forward), lwz 0x34(owner) -> entry+0, entry -> owner+0x34 (null path derefs as in the original)
+src/game/stage.rs	bg_scene_span	0x80080880: lha at *(owner+0xBC), (v>>12)&0xC byte index, lwz 0x802EF8C0/0x802EF8D0 *8 + owner+0x60, mfcr+rlwinm 3,31,31+cntlzw inverts the high test
+src/game/stage.rs	bg_scene_object_filter	0x80080E40: +0xDC/+0xD4/+0xE5&+0xDD/+4/+0x38/+0x54/+0xE8 guards, lane (r6<<2)&0x3FC, 0x80070C80 twice, 0x802EF8E0/0x802EF8F0, modes 1..4 bits 0x40/0x80/0x100|0x10000000/0x200, then 0x800/0x400 and 0x1000/0x800
+src/game/stage.rs	stage_camera_defaults	0x80089ED0: (|f64@r2-0x70F0|+|f64@r2-0x70F8|)*f32@r2-0x70E8 -> r13-0x5860, 12 stores to 0x80310A88 with floats from r2-0x70E4/-0x70E0/-0x70DC, ready byte r13-0x5858
+src/game/stage.rs	stage_render_mode_a	0x8008B830: 23 calls in order, lfs r2-0x70D8 x4 + &0(r1+0x10) to 0x801C8920, final [FF,FF,FF,40] word to 0x801C8430(1)
+src/game/stage.rs	stage_render_mode_b	0x8008BA00: only diffs are r6=1 in 0x801C6AF0, 0x801C82F0 last 0x0F, 0x801C8330 last 5 and the final 0x000000FF word
+src/game/stage.rs	bg_unit_effect_spawn_b	0x80088030: (x+f32@-0x7144, y-f32@-0x7140, f32@-0x7148), extsb. index with 0x80060690(10,index) when >=0, rlwimi packed = head|tail<<8, 0x800925F0(root,&pos,packed,index), 0x8006A4B0 + 0x80198C30(manager,0x274,effect,0)
+src/game/stage.rs	bg_unit_contains_point	0x80080670: circle 0x801C14C0 vs +0x90 (rlwinm rc makes EQ a double negation), rect +0x64/+0x74/+0x70/+0x60 with base add, rotated path 0x8016EE30 / 0x801C0BD0(dx,dy,dz) / 0x801C0540 / 0x8016F130 then +0x80..0x8C
+src/game/stage.rs	stage_block_model_dispatch	0x8008BBD0: 0x7F gate, vtable+8 with 0x802F8FD8, 0x802DF098(base,"block_",6), MH/SMH/LH/SLH from 0x80310C38+0x30/+0x54/+0x60/+0x6C, selector word 0x0C in r6, clear bit 1 of node+0x34, 0x801C8640(0,0,1,2,3)
+src/game/stage.rs	polygon_node	helper (no own address), proved at 0x8008BCFC/0x8008BD10: 0x8023B900(slot, variant!=0 ? 0x80310C74 : 0x80310C80) then ori 2 at node+0x34 without a null test
+src/game/stage.rs	bg_scene_edge_snap	0x80080900 fixed: anchor block is 4 floats (lfs 0x90(r3) -> stfs 0xCC(r1); 0x802394E0 passes it to 0x80239380 which reads lfs 0xC(r4)) and the 0x802390D0 edge block is 6 floats (psq_l 0xC(r4)/0x14(r4) = the following corner). anchor[3] and the six-float edge block added
+src/game/stage.rs	bg_unit_priority_check	0x80088100: cmpli 3 on +0xD, sub-kind 1/3 with fcmpo f30,f31, +0xE gate, extsb. on owner+0x1090 low byte, owner+0x348 index into 0x802EF8C8, fadds (f32) sum then fcmpo
+src/game/stage.rs	stage_actor_place_effect	0x80088970: signed int->f32 x through 0x80101AA0 + fctiwz, shape = lhzx 0x802F0050[index*2] with index==4 -> extended, 0x80077860(cam,x&0xFFFF,(-y)&0xFFFF,0,r7=0/0xB), block bytes +8/+9/+0xA/+0xB then 0x80087F40(a) or 0x80088030(b)
+src/game/stage.rs	stage_actor_mirror_effect	0x80088B30: probes 0x80070BA0 / 0x80070BF0 (r3=0, f1=rounded, f2=-y), place test (probe_a!=0 && &0x1C==0) || probe_b, 0x80077860 with +y, position at r1+8 (rounded, -y, f32@-0x7148), 0x80064610(0x197|0x10000 / 0x191|9, (variant&0xF)<<12)
+src/game/stage.rs	stage_effect_screen_matrix	0x80094660: 0x801C10D0(8 f64) with f5/f7 = 0.5, f6 = -0.5+inset f32@-0x6EF0, f8 = 0.5-inset, or the letterbox quad from 0x802D1280 + +8/+0xC/+0x28/+0x2C; 12 words copied to out+0x30
+src/framework/dvd.rs	ddyl_slot_delete	0x8008F170: cmpi r3,0 and cmpi r4,0 + bc 4,1 (ble) guard the bl 0x802B9280, which receives r3/r4 unchanged
+src/framework/dvd.rs	ddyl_slot_acquire	0x8008F1B0: +0x10 early return, 0x8016B180 / 0x8016BF70(name,arg3,heap), moves +0x10/+0x14, 0x8016B7E0, callback r13-0x57D8(name, +0xC), return +0x10
+src/menus/model_play_arrow.rs	fn_806240a0	0x806240A0: base 0x8006C420, vtables 0x807DA630/6B0/1018/6E0/6F8 then 0x807DA680, 0x8015FC90(+0x88,+0x74,+0x78,0x80825708), 0x800C8950(+0xAC), stb 0 at +0x254
+src/menus/model_play_arrow.rs	fn_80624810	0x80624810: 0x800C9610(+0xAC,0) then (,+1), both zero -> vtable at +0x70 slot +0x18 with 0x80825748
+src/framework/capture.rs	stage_capture_render	0x8008A380: 0x801D_D1D0 (thunk 0x800B54B0) via r3&0xFF, 16:9 scale = w/f32@-0x70CC and y_limit = (int)(scale*lhz@0x803504EE), rect_y = 0.5*(h-...), table 0x802F00C0[(v&3)*4], 0x802D3700(w,h,+8) -> +0xC, GX calls, colour word via 0x800E48A0 + 0x801C5EC0(0xFFFFFF)
+src/framework/effect_manager.rs	stage_effect_pool_init	0x800931F0: 0x80093320(heap,150,250,300,1500,1,15), 14x 0x802B9240(0x20,heap,4)+0x802DA310(entry,0,0) -> 0x80357368, four 0x8016DA50, 0x800E28A0 low word as f32 -> r6, 0x80169290 8 args + leaked r1+8 word, stb 0 at r13-0x5787
+src/game/enemies.rs	keronpa_child_is	helper (no own address), proved at 0x80AA4358..0x80AA4390: lwz vtable 0x394(actor) -> slot +0x28, then child vtable slot +0x14(child,name) and ==0 is the match
+src/menus/model_play_manager.rs	fn_80628f70	0x80628F70: nibble +0x1C&0xF, 4/8 cursor moves vs +0xAB0, 0x80628940(board,row,r5=bits), 0x80195380(sound,0x78/0x79/0x7B,1), 0x800B53A0 gate, descriptors 0x80825E60/5EE0/5F20/5BA0
+src/world_map/player.rs	wm_model_record_apply	0x80101170: mode byte r13-0x5433, 0x800F7970(source), manager=*(r13-0x5704) +0x54=0x2A, 0x800BBBB0(manager,mode,src+4&0xF), record copy with leading 1 byte at +0xC, 0x800BBB70, 0x800FC190(mode,flags,3)
+src/game/bases.rs	player_actor	0x80602484-0x806024A4: lis 0x8043/lwz 0x8042A028 + rlwinm idx<<2 + lwz 0x4(table+idx*4) + lwzu 0x5C + lwz 0x28(vtable) with r3=manager+0x5C - same chain
+src/game/bases.rs	fn_807a5230	0x807A5250 lbz/ori r0,2/stb 0xA1(rec); 0x807A5264 lbz 0x38C+addi -1+rlwinm 0,24,31+cmpli 1; 0x807A52B8 lhz/rlwinm 0,16,30/sth 0x98; 0x807A52F4 lwz 0x1090/cmpi 3 -> 0x807A5300 mr r3,r29 + bl 0x807A5410
+src/game/bases.rs	call0_f32	0x800B2F50: addi r3,r13,-22332; b 0x801614E0 - no argument registers set, result in f1
+src/game/bases.rs	call_f64x5_u32x5	0x800DB180 cmpi r7,0 and sth r5,0x40/stb r6,0x45 (r3..r7) plus 0x800DB1D8 fmuls f0,f5,f0 (f1..f5): 5 dbl + 5 word wrapper matches
+src/game/bases.rs	call_f64x4_u32x8	0x8007FA40: mr r31,r10 (r10 is an argument) + fmr f28..f31 from f1..f4 -> 4 dbl + r3..r10 wrapper matches
+src/game/bases.rs	call_f32x3_u32x5	0x800F69F0: fmr f29/f30/f31 = f1..f3, mr r28..r31 = r3..r6, 0x800F6A14 lfs 0x8(r7) -> f1..f3 + r3..r7 matches
+src/game/bases.rs	call_f64_f32	0x800B2F10: fmr f31,f1 ... 0x800B2F30 fmuls f1,f31,f1 - double in f1, single result in f1
+src/game/bases.rs	fn_806687a0	0x806687D0 rlwinm 24,29,31=(x>>8)&7 + cmpli 5 -> 0; 0x806687F8 lwzx pane (0x807C8D40+12*v); 0x80668804 lbz 0x8/0x8066880C lwz 0x4; 0x80668820 bl 0x80062600 r3=actor r4=+0x418 r5=+0x418+0xE4*count r6=table
+src/game/bases.rs	fn_80677a00	0x80677A1C bl 0x80064F50(actor,0); 0x80677A58 li r4,0x295; 0x80677A78 0x807EB520; 0x80677AA4-0x80677AB0 0x80066630(0x80429D40,ptr,0,1,0); 0x80677ABC 0x80064D10(actor,1)
+src/game/bases.rs	fn_807482c0	0x807482C8 li r4,1; 0x807482D0 bl 0x807481B0 (r3=actor); 0x807482D8 li r3,1
+src/game/bases.rs	call_f32_0	0x800B30C0/0x800B30E0: no argument registers read, single result in f1 (fmuls/fadds-fsubs chain)
+src/game/bases.rs	fn_8073fdd0	0x8073FDEC extsb+cmpli 4 == u8>3 for 0..0xFF; 0x8073FE24 cror 2,1,2+bc -> other+0x18<=tile+0x18; 0x8073FE38 cror 2,0,2 -> tile+0x14<=other+0x14; 0x8073FE44 stw tile,0(r7) into 16-slot r1+8 array
+src/game/bases.rs	fn_807481b0	0x807481E4 sth r0,0x3A4 + rlwinm r0,0,16,31 (u16 wrap test); 0x807481F8 li r3,0x1C7 + 0x80748200 lwz r4,0(r29); 0x80748224 cmpl r3,0x80831780 wrap; 0x80748234 sth 256
+src/game/bases.rs	call_f64x4_u32x5	callee 0x800DB180 consumes f1..f5 (0x800DB190-0x800DB19C stfs f5,0x5C on the r7==0 path, 0x800DB1D8 fmuls f0,f5,f0) and call site 0x806D2A7C/0x806D2A84 sets f5 then f4=-f5; helper forwarded only 4 f64 -> added 5th f64 (f1..f5)
+src/game/bases.rs	fn_80128e60	0x80128E68 li r4,0x2C; 0x80128E80 bl 0x80056C70 (r3=this); 0x80128E84 stfs f31,0x2528 with f31=f1 (0x80128E74)
+src/game/bases.rs	fn_806905c0	0x806905F0-0x80690630 record +0x20..+0x40: stfs f5(0xE0) at 0x2C, sth r0(=0) at 0x38, sth r5(angle) at 0x3A, stfs f0(1.0) at 0x3C/0x40; 0x806906A8 fadds f0,f3,f0 = scale+0xE4; 0x806906CC neg r0,r30; 0x80690718 0x8016A150(+0x74,0x8082AF24); 0x8069075C 0x801685E0(+0x74,0,2,r1+0xC,0)
+src/game/bases.rs	fn_8078b1d0	0x8078B22C/0x8078B238 0x801680E0(0x80168FE0) with f1=b(c) and r3=+0x4BC; 0x8078B254 0x80169F80(f1=a,r3=+0x1A4,r4=+0x4BC); 0x8078B29C fcmpo b,0.0 (b>0); 0x8078B2B8 li r4,25 + 0x8078B2C0 bl 0x80103410 -> stw 0x660; 0x8078B2DC addi r4,r29,-1
+src/game/bases.rs	fn_8078b460	0x8078B478 lwz r0,0x8042CF6C -> 0x8078B4B0 stw 0xC(r30=0x80819598)=0x808195A4; 0x8078B498-0x8078B4C8 lfs 0x807CFB84/88/8C -> 0x808195B0/B4/B8; 0x8078B4CC bl 0x80600160(0,0x8078B540,0x80832D38); 0x8078B4E0 stw 0x8042CF84 -> 0x80832D44; 0x8078B4E4 extsb. guard then 0x807CFB48..FB5C -> 0x808195BC..D0
+src/game/bases.rs	fn_807a67d0	0x807A67D8 li r3,0x384; 0x807A67E0 bl 0x801628C0; 0x807A67EC bl 0x807A6800 (that body ends with mr r3,r29, so r3=actor is returned)
+src/game/bases.rs	fn_807a6be0	0x807A6C50-0x807A6C70 nine-float copy rotated by 3 (0x4D4..0x4E8 then 0x4C8..0x4D0); 0x807A6C9C fmuls f31=f1(0.5)*f2(+0x44), 0x807A6CA4 fmuls f29=f1*f0(-, +0x40); 0x807A6D04 ori +0x1/sth 0xA4; 0x807A6D54 stfs f3(-100) 0x258; 0x807A6DC8 cache+8=-640, 0x807A6DCC cache+0xC=0; 0x807A6E04 stfs f4(cache+8) 0x334
+src/game/bases.rs	fn_807a6e90	0x807A6EA4 lwz 0x350 -> 0x807A6EA8 0x80164B20 -> 0x807A6EB8 0x802BE880(+0xF8); 0x807A6ECC lwz 0xA8 + slot 0x10 with this=+0x70; 0x807A6EDC li r3,1 then 0x807A6EF0 lwz 0x180 slot 0x28; 0x807A6F08 0x802BE880(+0x1E0); id 2 -> +0x268/+0x2C8
+src/game/bases.rs	fn_807a8110	0x807A8118 li r3,0x29C; 0x807A8120 bl 0x801628C0; 0x807A812C bl 0x807A8140; ctor 0x807A817C-0x807A81B8 (0x807D0670/74/78 -> 0x15C..0x17C), 0x807A8218 stfs 0x1CC = 0x807D067C
+src/game/bases.rs	fn_807a8920	0x807A8934 lwz 0x268 -> 0x807A8938 0x80164B20 -> 0x807A8948 0x802BE880(+0xF8); 0x807A8960 lwz 0xA8 slot 0x10 this=+0x70; 0x807A896C li r3,1 then 0x807A8984 lwz 0x180 slot 0x28; 0x807A8998 0x802BE880(+0x1E0)
+src/game/bases.rs	fn_807bef60	0x807BF110 srawi r0,r0,2 + 0x807BF114 addze r0,r0 = truncated n/4 (C divide), but code used n>>2 (floor, differs for negative n/e.g. -5: -4 vs -8) -> changed to (n / 4) as f32
+src/game/bases.rs	fn_807bf5a0	0x807BF5DC/0x807BF5E4 fadds f31=+0x6FC + [0x80821540]; 0x807BF5E8 fmuls f1=[0x807D0B08]*[0x80821544]; 0x807BF5EC bl 0x80237C40 (result -> 0x807BF604 fmuls = spill for +0x4B8); 0x807BF600 bl 0x80237BD0 -> f4 -> +0x4B4/+0x62C; 0x807BF640-0x807BF658 six stores
+src/menus/select_player.rs	fn_8063ee90	0x8063EE98 li r4,-1; 0x8063EEAC bl 0x800C9610; 0x8063EEC8 li r4,0x80827520 with lwz r12,0x70(this) slot 0x18 and r3=+0x70
+src/menus/select_player.rs	fn_8063ef10	0x8063EF18 li r4,1; 0x8063EF2C bl 0x800C9610; 0x8063EF48 li r4,0x80827560 slot 0x18 this=+0x70
+src/menus/select_player.rs	fn_8063f4e0	0x8063F4E8 li r4,-1; 0x8063F4FC bl 0x800C9610; 0x8063F518 li r4,0x80827660 slot 0x18 this=+0x70
+src/game_data/info.rs	course_manager_set_course	0x800BB7A0 rlwinm. 0x10 + 0x800BB7B0 stb 1,0x380(owner); 0x800BB7C4 stw 0xC(rec) -> 0x80315B9C; 0x800BB7D8 cmpli 0x26 on lbz 0xD(=0x80315B9D); 0x800BB818 rlwinm (layer&0xFF-1)*4 + 0x800BB834 stb 0xF; 0x800BB858 rlwimi (byte6&0xF)<<8|byte5 -> 0x800E1E60(7,arg,0)
+src/game_data/info.rs	course_manager_load_course	0x800BB910-0x800BB9C8 copies this+0xC..+0x380 to 0x80358D58..; 0x800BB9E4 neg/or/rlwinm 1,31,31 = (v!=0); 0x800BBA00 lwzx 0x80354E70, 0x800BBA10 0x80354E90, 0x800BBA20 0x80354E80, 0x800BBA2C 0x80354EA0; 0x800BBABC cmpli 0x19/0x1F/0x28 -> 0xaf4; 0x800BBB40 copy r13-0x5508->-0x5507 and -0x5500->-0x54FF
+src/scenes/sc_boot.rs	load_save_icon	0x8015D494 lwz r13-0x5640 + bl 0x800E0450; 0x8015D4A8 lwz 0x78(save mgr); 0x8015D4E0/0x8015D4E8 r4=0x80328170 r5=0x80328160 into 0x800DF180(archive+4); 0x8015D508 li r4,0x80377788; error path 0x8015D4C4 li r4,0x80377808
+src/scenes/sc_boot.rs	dsc_boot_update_controller_info	0x8015C8E8 bl 0x80107F10 (getter: lwz r3,r13-0x53D4/blr, ignores r3) then 0x8015C8EC 0x80108230(r3); 0x8015C91C neg/or/rlwinm = nonzero; 0x8015C990 slot 0x14 arg 0x80377548/0x8015C948 0x80377688; 0x8015C9CC 0x80377608 / 0x8015C9FC 0x803776C8; 0x8015CA1C stb 0,0x104
+src/framework/egg.rs	stage_block_vtable_call8	0x80089EC0 lwz r12,0x0(r3); lwz r12,0x8(r12); mtspr ctr; bcctr (this stays in r3) - call_vtable_slot1(this,8)
+src/game/scene.rs	scene_manager_query	0x800E1C38 lwz r3,r13-0x5240; 0x800E1C3C lwz r12,0x0(r3); 0x800E1C40 lwz r12,0x10(r12); bcctr (r3=manager)
+src/menus/next.rs	stage_object_tile_lookup	0x800CFEA4 mulli r0,r4,0x3B0 + 0x800CFEA8 lwz r3,r13-0x57E8; 0x800CFEC8/CC lwz 0x90/0x20; 0x800CFF04-0x800CFF70 class switch (0x10..13/5,6/0xE/0xF/0x16 + default); 0x800CFF9C cror 2,0,2 and 0x800CFFD8 bc 4,0 = >=/< half-open bounds; 0x800CFFE4 extsb + stw
+src/world_map/route_manager.rs	wm_effect_weight	0x80103D30 lwz r3,0x4(r3); 0x80103D34 b 0x80106C70 (r4=query passes through untouched)
+src/resource/course.rs	object_id_table_entry	0x800818E0: lhzx r3,r4,r0 with r0=(id&0xffff)<<1 (rlwinm 54600bfc)
+src/resource/course.rs	object_id_in_list	0x80081924: index bumped then rlwinm/lhzx; terminator test 0x80081948 cmpli 0xffff
+src/resource/course.rs	is_special_object_id	0x80081BB4 rlwinm &0xffff, 0x80081BBC cntlzw, 0x80081BC0 >>5
+src/resource/course.rs	object_id_remap	0x80081AF0 1e->30, 0x80081B00 30->1e, 0x80081B10 2e->2f, 0x80081B34/44 3b/3c->37, 0x80081B54 camera gate
+src/resource/course.rs	object_tile_id	0x800822F0 branch on r4, 0x800822F4 bl 0x80081AB0 with r3 still id, 0x800822FC rlwinm 0,22,31 (mask 0x3ff)
+src/resource/course.rs	section1_entry_by_id	0x8008E328 lhz r0,0x10(r3); rlwinm &0xff; 0x8008E338 addi 0x18; 0x8008E340 returns base
+src/resource/course.rs	section2_entry_by_id	0x8008E350 lwz 0x88 / 0x18; 0x8008E368 lhz 0x0(r3); 0x8008E374 addi 0x18; 0x8008E37C returns 0
+src/resource/course.rs	section2b_entry_by_id	0x8008E390 lwz 0x8c / 0x1c; 0x8008E3A8 lhz 0x0(r3); 0x8008E3B4 addi 0x18
+src/resource/course.rs	section3_entry_by_id	0x8008E3D0 lwz 0x90 / 0x20; cmpi<=0 -> 0; 0x8008E3E8 lbz 0x8(r3); 0x8008E3F4 addi 0x14
+src/resource/course.rs	section4b_entry_by_id	0x8008E438 lbz 0xc(r3); 0x8008E444 out==0 -> return entry; 0x8008E46C neg+xoris; biases 0x8042C028=2^52 / 0x8042C030=2^52+2^31
+src/resource/course.rs	section4b_entry_at_point	0x8008E7CC cmpl index,count; 0x8008E7AC bl 0x8008E950; 0x8008E7B8 lbz 0xc(entry); 0x8008E7D4 li 0xff
+src/resource/course.rs	section4b_entry_overlapping	0x8008E85C cmpl index,count; 0x8008E83C bl 0x8008EA20; 0x8008E848 lbz 0xc(entry); 0x8008E864 li 0
+src/game/worldmap.rs	wm_set_sound_by_mode	0x80145ED8/0x80145F08/0x80145F38 init stores, 0x80145F5C mode=0 gate, 0x80145FA4 lwzx (index<<2), 0x80145FF0 fixed F6/F5/F4
+src/game/worldmap.rs	call_f64_u32_u32_u32	No binary address and no call site in worldmap.rs (unused copy); cannot be proven from any listing
+src/game/worldmap.rs	wm_effect_resource_missing	0x80105EF0 cmpi id,0 -> 0; 0x80105EFC lwz r13-0x51F8; 0x80105F00 bl 0x80196600; 0x80105F08 cntlzw>>5 (==32 iff 0)
+src/game/worldmap.rs	fn_80108f70	0x80108FAC lhz +4/+6, 0x80108FBC lfd 0x4330 stack, 0x80108FC4 fsubs, 0x80108FD4 bl 0x801C9C10 f1..f6, 0x8010912C call list, 0x80109200 stb pattern
+src/game/worldmap.rs	b244_element_slot_f32	0x80168084/0x801680C4 lwz r12,0(r3) then 0x20/0x2C; bcctr keeps r3=[element+4]; caller 0x8014CCB4 fmr f31,f1 proves f32 return
+src/menus/mode_select.rs	fn_80622eb0	0x80622ED0 cmpi free,0 / ble; 0x80622ED4 bl 0x802B9280; returns this
+src/menus/mode_select.rs	fn_80622ef0	0x80622F10 same guard; 0x80622F14 bl 0x802B9280; identical body
+src/menus/mode_select.rs	fn_80622f30	0x80622F54 addic r3,r3,0x18; 0x80622F60 bl 0x8015F9F0(+0x18,0); 0x80622F70 delete when free>0
+src/menus/mode_select.rs	fn_80622f90	0x80622FB4/0x80622FB8 addic guard; 0x80622FC4 bl 0x8015F9F0; 0x80622FD4 delete
+src/ui/lyt.rs	layout_set_transform	0x8016CA10 lfs pos[0..2]; 0x8016CA38..58 rotation slots at +0/+2/+4 -> r4/r5/r6; 0x8016CA6C lfs scale; 0x8016CA8C bl 0x801C0540(layout,matrix,layout)
+src/ui/lyt.rs	layout_init	0x8016C988 vtable+0x10; 0x8016C99C bl 0x802E1938(layout+4,name); 0x8016C9A0 stw id,+0x24; 0x8016C9AC vtable+0x0C
+src/ui/lyt.rs	gx_font_state_prefix	0x80188E9C..0x80188FBC (all 5 copies identical bar stack slot): 0x80378030/34 init, 0x801C8920 f1..f4=[0x802F5F00]=0.0, then 0x801C8640/8700/6AC0/6AF0x2/4A20/47D0/8110/8DC0/88F0/8130/8600/8790
+src/ui/lyt.rs	gx_font_state_tail	0x80189028..0x80189094 (all 5 copies identical): 0x801C40B0(0,9,1,4,0),(0,11,1,5,0),(0,13,1,2,15), 0x801C4070, 0x801C37C0(9,1),(11,1),(13,1)
+src/menus/warning_manager.rs	fn_8010dfe0	0x8010E018 lwz +0xb64; 0x8010E028 stb 0xb8c; 0x8010E038 cmpi 2; 0x8010E058 stw 0 at this+idx*4+0xB54; 0x8010E05C bl 0x8001A0A0(+0x74)
+src/menus/warning_manager.rs	fn_8010e0a0	0x8010E0C0 addi +0x260; 0x8010E0C8 lbz 0x446; 0x8010E0D8 stb 0xb8c; 0x8010E0E0 bl 0x8010DAD0 (has stwu frame); 0x8010E0F8 bl 0x80019380(+0x260)
+src/menus/warning_manager.rs	fn_8010e130	0x8010E150 addi +0x44C; 0x8010E158 lbz 0x632; 0x8010E168 stb 0xb8c; 0x8010E170 bl 0x8010DAD0; 0x8010E188 bl 0x8001AD90(+0x44C)
+src/menus/character_change_select_base.rs	fn_806026f0	0x80602718..40 preview 2->1,1->3,0->2 else side; 0x80602754..80 taken 0->3,1->4,2->5; 0x80602788 side==0 stores +0x290 else +0x298
+src/menus/character_change_select_base.rs	fn_806027e0	0x806027F4 lwzx 0x80354E60 (index<<2); 0x80602800 lwzx 0x807C6690; 0x80602804 stw +0x2e0
+src/scenes/share_bg_tex_proc.rs	bg_buffer_configure	0x800833F4 bl 0x8000F270 with r4/r5 forwarded; 0x80083414 0x8016A2A0(owner,6,-1); 0x80083424 0x8016A0F0(owner,7,1); 0x80083428 li r3,1
+src/scenes/share_bg_tex_proc.rs	bg_buffer_release	0x8008344C bl 0x8000F2E0 with r3=owner; 0x80083454 r3=0 -> 0x801C8E40; 0x8008345C r3=1 -> 0x801C8E10
+src/framework/m3d.rs	stage_aux_object_destroy	FIXED 0x80089010 bl 0x802B9280: r4 was set to the vtable at 0x80088FF8 and clobbered by 0x801693A0, so it is not `size`; changed call2(...,size) to call1(DELETE_ONE,this)
+src/game/task.rs	step_float_clamped	0x8015F484 fcmpu current,target; 0x8015F4A0 fcmpo + 0x8015F4A8 fneg; 0x8015F4B4 fadds; 0x8015F4BC fsubs; 0x8015F4C0 fmuls; 0x8015F4D0 stfs f1
+src/scenes/score_mng.rs	scene_play_sound	0x800E2260 lwz 0x60 / 0xE0 vtable with r3=object; 0x800E228C lwzx 0x802F2F08; 0x800E2298 bl 0x800B3540; 0x800E22A0 cmpli 5; 0x800E22B0 lwzx 0x802F2F30
+src/ui/menu.rs	menu_button_index	0x8017CF10: rlwinm r4,r0,28,30,31 / 20,30,31 give (params>>4)&3; loop cmp at 0x8017CF64 + bl 0x802E1AB4; 'add r29,r27,r30' at 0x8017CF8C; tables 0x8032A3A0/0x8032ACA0
+src/ui/menu.rs	menu_set_button_layout	0x8017CFE0: neg/or/rlwinm sign idiom + rlwimi r0,r5,6,26,26 (bit 0x20); stb r4,0x8F; lfs 0x34/0x38 vs lfs [0x802F5D94] in the zero arm (0x8017D084); lwz 0x20 guard at 0x8017D02C
+src/ui/menu.rs	dialog_node_construct	0x8017E210: bl 0x80184C40 with r3=this; stw 0x8032B080 at +0, +0x20/+0x24 cleared, r5=this+0x28 stored at +0x28/+0x2C
+src/ui/menu.rs	menu_confirm_pending	0x8017CCA0: pair scan [table]==i && [table+4]==2 (0x8017CD08) over [this+0x10]; panes at +0x2C0 and +0x2F0; 0x802F5B18 scan for modes 0x14/3; clears 0x20+count*4 and 0x24+count*4
+src/ui/menu.rs	dialog_dismiss_step	0x8017D274: kind==3 && +0x18==5, kind==5 && +0x91==0, +0x92==0 && kind>3; 0x801AB540(timer,0x10624DD3,0,ticks,0x80178B40) at 0x8017D31C; stb 1 at +0x99
+src/ui/menu.rs	dialog_begin_dismiss	0x8017D1D0: lbz 0x9A guard; (kind-5)<=2 ble to 0x8017D274; 4x 0x801738F0 on +0x2AC; xoris 0x8000 + lfd [0x802F5DC0] -> fsubs -> stfs +0x79C; callback [iface+0x14](3,int)
+src/ui/menu.rs	dialog_panel_construct	0x8017D700: lfs [0x802F5E28] -> +0x10, stw 0x8032AFF8 at +0, zero +4..+0xC/+0x14/+0x18, sth 0 at +0x1C
+src/ui/menu.rs	dialog_find_named_entry	0x8017DFE0: 0x8019FF00(doc,0x8032B078,iter); loop 0x8019FF80; node[2]!=0 -> 0x8019FEA0 + recursion + 0x8019FEA0(0x8032B07C); else strcmp 0x802E886C, result node[1]; 0x801A0040
+src/ui/menu.rs	list_contains_marker	0x8017F7B4: lwz r12,0(r3); [r12+0xC] bctrl; cmpl vs 0x80378020 (lis 0x8038 + addi -32736); lwz 0(r3) walk, null test before marker test
+src/ui/menu.rs	scroll_progress	0x8017C078: xoris 0x8000 + lfd [0x802F5DC0] -> fsubs -> fdivs by lfs [0x802F5DBC]=10.0; four iterations over +0x2AC with 0x80173500 and 0x80173510(widget,1)
+src/ui/menu.rs	arm_option_page	0x8017710C: stw 5/+0x14, 0/+0x1C, 0/+0x9C; bl 0x801DFAC0 with r3=0x80178C10 -> +0x20C; 0x92/0x93=0; four stb 1 at +0x44 (+0x2AC..+0x2B8); neg/or/rlwinm sign -> stb +0x91; then 0x801AB640/0x801ABA70/0x801AB540(...,0,ticks,0x80178B40)
+src/game/actors/dokan.rs	fn_80041c00	0x80041C1C: rlwinm 28,30,31 -> (params>>4)&3 stored +0x558; rlwinm 20,30,31 -> (params>>12)&3 stb +0x38D; lfs 0x8042B754/758/75C/760; 0x318..0x32C block; lwz 0x60 -> [0xD4] bctrl; lha 0x104 -> +0x54C, mode 2 -> addis +1/addi -0x8000 -> +0x54E
+src/game/actors/dokan.rs	fn_80041d40	0x80041D48: 0x800690C0(this+0x394,-1,[0x80377C48],0,0x20); lwz r13-0x5648 +4 -> 0x800DF180(,0x80306D38,0x80306D24) -> +0x3B0; obj_dokan_D 0x80306D44 vs lwzx 0x80306CFC; 32 parts at +0x3C0 stride 0xC; cap table 0x80306D18 -> +0x540; 0x800690E0 (thunk to 0x8016A8E0)
+src/game/actors/dokan.rs	fn_80042970	0x80042984: lwz r12,0x60(r3); lwz r12,0xE8(r12); bctrl; addi r3,r31,0x3FC -> bl 0x8007F950; li r3,1
+src/game/actors/dokan.rs	fn_80042a70	0x80042A7C: bl 0x80162510 with r3 untouched; then li r3,0 at 0x80042A84
+src/game/actors/dokan.rs	fn_80041f00	fixed 0x80041FD8/41FE0/41FE4/41FE8/420BC/42178/4219C: every placement uses a radial offset ((16*kind - [+0x554]) - 0.5*16*kind, -8.0 before the part loop, -16.0 per part, [+0x554] - 0.5*16*kind for the cap), not x=+0xAC; a292_place_part now takes the offset
+src/menus/file_select.rs	fn_806178d0	0x806178E4: bl 0x80615D20 with r3=screen; stw r3,+0x2C0; r4=value,r3=screen,r5=0 -> bl 0x80615D90
+src/menus/file_select.rs	fn_80617980	0x80617994: bl 0x80615CC0 then mr r3,r31 / bl 0x80615CF0
+src/menus/file_select.rs	fn_80618100	0x80618100: 0x800C9610(this+0x74,-1)==0; [0x25C]==0 -> slot +0x18 = 0x80824830; else [0x2C8]*4 -> lwz 0x24C(this) -> stw 4 at +0xDD8 -> 0x80824AB0
+src/menus/file_select.rs	fn_80618330	0x80618330: manager [0x8042A040]; 0x800E02D0; [0x25C]==0 -> extsb 0x2B8/0x2B4 -> 0x800E03E0 + fn_80615bd0(5); else 0x800E0380/0x800E03B0 each + 0x800CDED0 + 7; 0x800E04B0/0x800E0540; stw 0xB4/+0x2C4; stb 1/+0x221; stw 0/+0x218; 0x8019CA00([0x8042A4A8],1)
+src/menus/warning_other.rs	fn_80019d70	0x80019D70: lbz 0x1E5 guard; lwzu r12,0x19C(r3) -> [r12+0x10] bctrl with r3=this+0x19C; 0x800C9560(this+4); [this+0xC]+0x10 bctrl with r3=this+4
+src/menus/warning_other.rs	fn_8001a0b0	0x8001A0D0: lwz r12,0(object); [r12+0xC]; bctrl(object); r3==0 -> stw object,+0xC and return this+4, else li r3,0
+src/menus/warning_other.rs	fn_8001a220	0x8001A234: mr r5,r3 / mr r3,r4 / addi r12,r5,0x18 / bl 0x802DCBFC (r4 untouched = b)
+src/menus/warning_other.rs	fn_8001a250	0x8001A264: mr r5,r3 / mr r3,r4 / addi r12,r5,0xC / bl 0x802DCBFC
+src/menus/easy_pairing.rs	fn_806135f0	0x80613604: bl 0x801DFAC0 (thunk to 0x801F3840); !=0 -> stb 1/+0x27A, stb 0/+0x27B, [this+0x208]+0x18 bctrl with 0x80823DF0
+src/menus/easy_pairing.rs	fn_806138f0	0x80613904: bl 0x801DFAD0 (thunk to 0x801F38F0); !=0 -> [this+0x208]+0x18 bctrl with 0x80823E70
+src/menus/easy_pairing.rs	fn_80613960	0x80613974: bl 0x801DFB30; ==3 -> stb 0/+0x27A, [this+0x208]+0x18 bctrl with 0x80823EB0
+src/framework/text_writer.rs	wm_transform_scene_apply	0x80106FC0: 0x802BF3D0/0x802BF540/0x802BF650 on r1+8; 0x802BE5D0 (b 0x801C9940) with 0x80424558,0; 0x8022C9C0(this+0x1C); 0x801C5860(0)
+src/framework/text_writer.rs	wm_render_light_reset	0x8010702C: bl 0x802BED10; li r3,0 / li r4,7 / li r5,1 -> bl 0x801C8E70
+src/menus/point_result_date_file.rs	fn_80638050	0x80638068: 0x800C9610(this+0x70,-1)==0 -> [this+0x6A8]+0x18 bctrl with 0x80826B60
+src/menus/point_result_date_file.rs	fn_80638960	0x80638960: 0x801953A0([0x8042A488],154,1); per record [0x7E0]->[this+0x6EC], bound [0x7E8], offset [0x7EC], fcmpo/fadds, >bound vs <bound arms at 0x806389E4/0x806389FC zero the offset; four fctiwz guards (+0x7EC,+0x828,+0x864,+0x8A0); 0x80826D60
+src/framework/capture_mng.rs	stage_capture_setup	0x800892F0: 0x8016A960(this+4,0xC000,[0x80377C50],name,0x20,0); 0x80081BE0(1,0x2A,1); pairs (1,-1,0x800890F0) at 0x800893A4 and (0x12,-1,0x80089120) at 0x80089400; spawns 0x8008B030/0x8008B500 with 0x82/0x83; five 0x800DF180 DOF loads; kind==0 -> +0x24=7750.0f, +0x28=r13-0x5860, +0x34/+0x20=2, byte &=0xFE; tail 0x8016A9B0(this+4)
+src/framework/setup_gx.rs	stage_block_bind_pair	0x8008A60C: bl 0x80007510 (thunk to 0x80164FD0) with r5=0; 0x8016A2A0(this,a3,a4); a3<0 -> 0x8016A0F0(this,6,1) else stw r7,+8; a4<0 -> (this,7,1) else stw r8,+0xC; li r3,1
+src/game_data/save_mng.rs	save_manager_init	0x800E1840: extsb r4,r4; 0x800CE5F0(manager+0x20,arg); 0x800E0380(manager,-1); 0x800CE110 -> stw r13-0x59C0; 4x (0x800CE070 slot table 0x80354E60, 0x800CE090&0xFF->0x4E70, 0x800CE0B0&0xFF->0x4E90, 0x800CE0D0&0xFF->0x4E80, 0x800CE0F0 extsb->0x4EA0); 0x80060EF0/0x80102A80
+src/scenes/sc_effect_proc.rs	stage_block_bind_buffer_store	0x80092D50: mr r31,r7; li r7,-1 (not read by 0x80092C00); bl 0x80092C00 with r3/r4/r5/r6 untouched; stw r31,0x8(r30); li r3,1
+src/menus/warning_nunchuk.rs	fn_80019080	0x800190A0 `lwzu r12,0x19c(r3)` + 0x800190C0 `lwz r12,0x10(r12)` (r3=this+0x19C) and 0x800190B8 `lwz r12,0xc(r31)` (r3=this+4): both virtuals and 0x800C9560 match
+src/menus/warning_nunchuk.rs	fn_80019140	0x80019154 bl 0x800CDC60; 0x80019158..0x80019174 `lwz r6,0x1e8; addi r6,r6,4; r5=0x68; r7=0` then bl 0x800C9A60 (5 args); 0x80019188 slot +0x18 with 0x80352338
+src/menus/warning_nunchuk.rs	fn_80019390	0x800193B0 `lwz r12,0x0(r31); lwz r12,0xc(r12)` with r3=interface; 0x800193C8 `stw r31,0xc(r30)`; 0x800193CC `addi r3,r30,4`
+src/menus/warning_nunchuk.rs	fn_80018ca0	0x80018CF4..0x80018D18 stores 0x803007A0/0x802FEAF8/0x803007D0/0x803007E8, this, 0; 0x80018D1C bl 0x8015FC90 with r3=+0x1B4 r4=+0x1A0 r5=+0x1A4 r6=0x803522F8; 0x80018D2C/0x80018D34 final vtable/zero
+src/menus/warning_nunchuk.rs	fn_80018f20	0x80018F60 bl 0x800C8CB0(0x803006F4); 0x80018FB4 bl 0x800C90F0(0x80300680,0x802EDFF8,3); 0x80018FEC bl 0x800C8F20(0x803006D0,0x802EE004,0x68,5); 0x80018FFC bl 0x800C8DD0(r13-0x7EF8,+0x1E0,1); 0x80019064 stb 1,+0x1E4
+src/menus/warning_nunchuk.rs	fn_80018d90	0x80018D68 beq (this==0) and 0x80018D70 `bc 4,1` (flag<=0) guard; 0x80018D74 bl 0x802B9280 with r3 still = this
+src/menus/warning_nunchuk.rs	fn_80019500	0x80019508 `mr r5,r3`; 0x8001950C `mr r3,r4`; 0x80019514 `addi r12,r5,24`; 0x80019518 bl 0x802DCBFC (interface_call_thunk offset 0x18)
+src/menus/warning_nunchuk.rs	fn_80019530	0x80019508/0x8001950C same shape; 0x80019544 `addi r12,r5,12` (offset 0xC)
+src/menus/warning_error_info.rs	fn_80017ee0	0x80017EF4 `addi r5,0x80377C88`; 0x80017F08 `lwzx r3,r5,r0` (index<<2 from +0x218); 0x80017F18 slot +0x20 with r4=0x900; 0x80017F38 `addi r4,0x803521F8`
+src/menus/warning_error_info.rs	fn_80016f70	0x80016FD4..0x80016FE8 vtable/back-pointer stores (+0x1A4=0x802FEAF8, +0x1B4=0); 0x80016FEC bl 0x8015FC90(r3=+0x1B8,r4=+0x1A4,r5=+0x1A8,r6=0x80352038); 0x80016FF4 stb 0,+0x22C; 0x80016FFC +0x1A0=0x80300108
+src/menus/warning_error_info.rs	fn_80017340	0x800173DC `lwzu r12,0x1a0(r3); lwz r12,0x10(r12)`; 0x80017388..0x800173B0 three bl 0x800C92F0(layout,1..3,1); 0x800173C8 r4=0x80352038 slot +0x18; 0x800173F4 `lwz r12,0x10(r31)` slot +0x10
+src/menus/warning_error_info.rs	fn_800174c0	0x800174FC bl 0x800CDDB0(1,r1+8,0x10,1,0); 0x8001751C/0x80017520 lwzx 0x802EDF48/0x802EDF64; 0x80017534 bl 0x800C9A60(r3=*(+0x1E0),r8=r1+8); 0x8001755C same with +0x1E4; 0x80017590..0x8001759C pane hide + stb 0,+0x22E
+src/menus/warning_error_info.rs	fn_80017d60	0x80017D7C `lwz r3,-0x51f8(r13); li r4,0x79; li r5,1; bl 0x80195380`; 0x80017DB0 `addi r4,r4,10`; 0x80017DC0 bne then 0x80017DC4 `li r0,0x1e; stw 0x21c`
+src/menus/warning_error_info.rs	fn_800182d0	0x800182D8/DC `mr r5,r3; mr r3,r4`; 0x800182E4 `addi r12,r5,24`; 0x800182E8 bl 0x802DCBFC
+src/menus/warning_error_info.rs	fn_80018300	0x80018308/0C `mr r5,r3; mr r3,r4`; 0x80018314 `addi r12,r5,12`; 0x80018318 bl 0x802DCBFC
+src/menus/character_change_select_contents.rs	fn_80605a20	0x80605A4C `addi r4,0x807D1EA0`; 0x80605A54 `addi r3,0x2a8`; 0x80605A50 `lwz r5,0x274(screen+index*4)`; 0x80605A5C `addi r0,index,2` pane +0x254
+src/menus/character_change_select_contents.rs	fn_80605aa0	0x80605ACC `addi r4,0x807D1EA4`; 0x80605AD4 `addi r3,0x2b0`; 0x80605ADC `addi r0,index,4` pane +0x254
+src/menus/character_change_select_contents.rs	fn_80605b20	0x80605B4C `addi r4,0x807D1EA8`; 0x80605B54 `addi r3,0x2ac`; 0x80605B5C `addi r0,index,6` pane +0x254
+src/menus/character_change_select_contents.rs	fn_80606030	0x80606044/48 cmp +0x28C vs +0x290 then 0x80606054 stw + 0x8060605C bl 0x80605BA0(row 0); 0x80606060..0x8060607C same for +0x294/+0x298 with r5=1
+src/menus/point_result_multi.rs	fn_8063c520	0x8063C538 `lhz 0x80428732` cmpli 9; 0x8063C54C `rlwinm rc ...,27,27` (=&0x10); 0x8063C588/8C/90 cntlzw-1 >>5 test (only ==1); 0x8063C5AC `addi r4,0x80827020`
+src/menus/point_result_multi.rs	fn_8063ce40	0x8063CE58 `lfs 0x807C8058`; table+0x7E0 slots with r5=0/0x3C/0x78/0xB4 (=0x7E0/0x81C/0x858/0x894); 0x8063CEA8 `fsubs`, 0x8063CEB4 bge guard, 0x8063CF24 cmpi 4, 0x8063CF40 event 0x80827220
+src/menus/point_result_multi.rs	fn_8063d3f0	0x8063D40C bl 0x800E0430(*(0x8042A040)) with bne early-out; 0x8063D420 `lwz r0,0x78(r3)` beq to system path; 0x8063D43C `addi r4,0x80827420`; 0x8063D44C bl 0x80107F10 (getter: 0x80107F10 = `lwz r3,-0x53d4(r13)`, ignores r3)
+src/menus/point_result_multi.rs	fn_8063d3b0	0x8063D3C4 `lwz r31,-0x5fc0(r3)` (=*(0x8042A040)); 0x8063D3CC bl 0x800E0470 and 0x8063D3D4 bl 0x800E0C20, both with r3=r31 (single read)
+src/game_data/cd_file.rs	parse_course_file	0x8008E020 bl 0x802E17DC(path,0x80310E00,course+1); 0x8008E070..0x8008E0BC stores +8/+0x40/+0x78 (divwu) and +0xC/+0x44/+0x7C (divwu, 0x802F00F8); 0x8008E1D8..0x8008E1F4 id<0x40 counter at +0x1B0; 0x8008E210 bucket walk (+0xB0/+0x2B0)
+src/game_data/cd_file.rs	rect_contains_point	0x8008E97C `lhz 0(r31)`/0x8008E988 `addi r0,r3,-128` signed cmp; 0x8008E990 fctiwz of fneg; 0x8008E9EC..0x8008E9FC xor/srawi/and/subf then 0x8008E9FC `rlwinm r3,r0,1,31,31` sign bit
+src/game_data/cd_file.rs	section5b_entry_by_index	0x8008EAF4 `cmpl cr0,r0,r4` then 0x8008EAF8 `bc 4,1` (count<=index -> 0); 0x8008EAFC `mulli r0,r4,20`; 0x8008EB00 `lwz r3,0x34(r3)`
+src/world_map/course_select_menu.rs	fn_8060d100	0x8060D124 `addi r4,0x807D3F58`; 0x8060D158/68/70/74 vtable stores; 0x8060D180 bl 0x8015FC90(r3=+0x220,r4=+0x20C,r5=+0x210,r6=0x808236D0); 0x8060D188 stb 0,+0x270; 0x8060D190 +0x208=0x807D3FA8
+src/world_map/course_select_menu.rs	fn_8060d230	0x8060D250 beq (this==0); 0x8060D254 `addic. r3,r3,24`; 0x8060D260 bl 0x8015F9F0(r4=0); 0x8060D268 `bc 4,1` (free<=0) then 0x8060D270 bl 0x802B9280(this)
+src/world_map/course_select_menu.rs	fn_8060d290	0x8060D2B0 beq + redundant 0x8060D2B4 beq; 0x8060D2B8 `addic. r3,r3,24`; 0x8060D2C4 bl 0x8015F9F0; 0x8060D2CC `bc 4,1` then 0x8060D2D4 bl 0x802B9280
+src/menus/pre_game.rs	fn_80c4f4b0	0x80C4F4DC/0x80C4F4E4 bytes at 0x80315B9C/0x80315B9D; 0x80C4F4E8 `cmpli 9` clamp to 9; switch table 0x80C6B94C relocs map 0x14..0x28 to cue 0x24/0x23/0x22|0x1A/0x80-0x200 path/0x1B/0x25/0x26/0x800FBFF0/0x800FB3C0/0x17/default; 0x80C4F6C0 tail (hide +0x1AC, show +0x1A8, cue)
+src/menus/pre_game.rs	fn_80c4fc70	0x80C4FC94 `lwz r0,0x8(0x80315B90)`==1 early-out; 0x80C4FCAC +0x2E4; 0x80C4FCD8/DC cntlzw>>5; 0x80C4FD0C/0x80C4FD14 `rlwinm ...,1,1` and `,0,0` bit tests; 0x80C4FD50 `lwzu r12,0x5c(r3)` slot 0x28; 0x80C4FD64 r4=0x80371870; 0x80C4FD98 bl 0x8010E600
+src/framework/draw_screen.rs	stage_block_spawn	0x8008B064 bl 0x80007510 (4-byte thunk `b 0x80164FD0`, same call) with r5=0; 0x8008B078/80/88/8C stores +8/+0xC(stfs f31)/+0x14; 0x8008B090 bl 0x8016A2A0(r4=a4,r5=a5); 0x8008B098/0x8008B0B0 bge guards for cues 6/7
+src/framework/stage.rs	stage_resources_ready	0x800E3674 `lbz r3,-0x5617(r13)` then 0x800E3678 bl 0x800E3640; loop 0x800E36E4 `lhz 0(r31)` vs index with 8-byte stride; 0x800E36B4 bl 0x8008F620 and 0x800E36C0 `li r28,0` when !=1
+src/menus/controller_information.rs	create_controller_information	0x80500218 `li r3,0x210` then 0x80500220 bl 0x801628C0; 0x80500228 beq skip; 0x8050022C bl 0x80500240 with r3 = the block
+src/ui/hud.rs	a262_call_2f_4u	0x80039358..0x80039374 `r3=other, r4=1, r5=0, r6=2`, f1/f2 live -> fn(f32,f32,u32,u32,u32,u32); same shape at 0x80034480..0x80034498
+src/menus/yes_no_window.rs	fn_805006a0	0x805006A0-0x805006DC: cmpwi r3,0 / cmpwi r4,0 + bgt guard / 0x805006C4 bl 0x802B9280 with r3 still param_1; Rust guard and single-arg call match
+src/menus/yes_no_window.rs	fn_805006e0	0x805006E0-0x8050071C identical body to 0x805006A0 (bl 0x802B9280 at 0x80500704, r3 untouched)
+src/menus/yes_no_window.rs	fn_80500720	0x80500720-0x8050075C identical body (bl 0x802B9280 at 0x80500744)
+src/menus/yes_no_window.rs	fn_80500760	0x80500760-0x8050079C identical body (bl 0x802B9280 at 0x80500784)
+src/menus/yes_no_window.rs	fn_805007a0	0x805007A0-0x805007DC identical body (bl 0x802B9280 at 0x805007C4)
+src/menus/yes_no_window.rs	fn_805007e0	0x805007E0-0x8050081C identical body (bl 0x802B9280 at 0x80500804)
+src/menus/yes_no_window.rs	fn_80500820	0x80500820-0x8050085C identical body (bl 0x802B9280 at 0x80500844)
+src/menus/yes_no_window.rs	refresh_controller_hint	0x80500C90 bl 0x800CDC60 (getter ignores r3); 0x80500CB0 lwzx 0x80502138; 0x80500CE8/0x80500D20 frame 7,7,8; 0x80500D64 stw +0x3B4; 0x80500DC0 lbz 0x80315B9C/0x80315B9D; 0x80500E1C "or" of the 0x805021AC byte is bit-identical to Rust !=0+set because every table byte is 0/1 (dumped); 0x80500E80 stw 0x80502204[index]
+src/menus/model_play_base.rs	fn_806254b0	0x806254C8 bl 0x8006C420(r3=actor); stores 0x807DAC50/ACD0/1018/AD00/AD18, +0x80=self, +0x84=0; 0x80625528 bl 0x8015FC90(+0x88,+0x74,+0x78,0x80825888); 0x80625538 0x807DACA0; 0x8062553C bl 0x800C8950(+0xAC); 0x80625540 stb 0 +0x27C
+src/menus/model_play_base.rs	fn_80625560	0x80625568 cmpwi r3,0 / 0x8062557C cmpwi r4,0; 0x80625584 bl 0x802B9280 with r3=this still live
+src/menus/model_play_base.rs	fn_806255a0	0x806255A0-0x806255DC identical body, 0x806255C4 bl 0x802B9280
+src/menus/model_play_base.rs	fn_806255e0	0x80625604 addic. r3,r3,0x18 / 0x80625610 bl 0x8015F9F0(+0x18,0) / 0x80625620 bl 0x802B9280 gated by cmpwi r4,0
+src/menus/model_play_base.rs	fn_80625640	0x80625668 addic. r3,r3,0x18 / 0x80625674 bl 0x8015F9F0 / 0x80625684 bl 0x802B9280; the extra beq at 0x80625664 re-tests the same cmpi r3,0
+src/menus/model_play_base.rs	fn_80625ed0	0x80625EE4 lwz/addi/stw -1 on +0x288; 0x80625EF0 bl 0x80625970(r3=screen); 0x80625F00 bl 0x800C92F0(+0xAC,3,0); 0x80625F08 bl 0x80625AC0; 0x80625F10 stb 1 +0x27F; 0x80625F24 bl 0x80195380([0x8042A488],0xA8,1)
+src/menus/warning_yo_ko.rs	fn_8001a930	0x8001A950 lbz +0x1E4 guard; 0x8001A964 bl 0x800C8CB0(+4,0x80300EA8,0); 0x8001A984 vtable[+0xC][0x14](+4,0x80300EE8,0); 0x8001A9AC/0x8001A9C4 bind anims/panes; 0x8001A9CC bl 0x80007220->+0x1D8; 0x8001A9DC bl 0x800C8A90(=THUNK_80007320); 0x8001A9F8/0x8001AA0C text binds; 0x8001AA1C/0x8001AA24/0x8001AA38/0x8001AA40 layout calls; 0x8001AA60 clear pane bit0; 0x8001AA70 stb 1 +0x1E4
+src/menus/warning_yo_ko.rs	fn_8001aa90	0x8001AAA4 lbz +0x1E5; 0x8001AAB0 lwzu r12,0x19C(r3) then [r12+0x10] bctrl with r3=this+0x19C; 0x8001AAC4 bl 0x800C9560(+4); 0x8001AAD0 lwz r12,0xC(this) -> [r12+0x10] with r3=this+4
+src/menus/warning_yo_ko.rs	fn_8001ada0	0x8001ADBC mr r3,object / 0x8001ADC0 lwz r12,0(object); 0x8001ADC4 lwz r12,0xC(r12) bctrl; 0x8001ADD8 stw object,0xC(this); 0x8001ADDC addi r3,this,4 else 0
+src/menus/warning_yo_ko.rs	fn_8001af10	0x8001AF18 mr r5,r3 / 0x8001AF1C mr r3,r4 / 0x8001AF24 addi r12,r5,0x18 / bl 0x802DCBFC; interface_call_thunk(a,b,0x18) yields r3=b,r4=b,r5=a,r12=a+0x18
+src/menus/warning_yo_ko.rs	fn_8001af40	0x8001AF48 mr r5,r3 / 0x8001AF4C mr r3,r4 / 0x8001AF54 addi r12,r5,0xC / bl 0x802DCBFC; interface_call_thunk(a,b,0xC) matches
+src/menus/warning_battery.rs	fn_80015f90	0x80015FCC addic. r0,r30,0x1A0 makes the Ghidra guard this != -0x1A0 = 0xFFFF_FE60; the Rust tested 0xFFFF_FF60 (-0xA0). Fixed the constant at line 165. Rest checked: 0x80015FC8 bl 0x802DCA98(+0x254,0x8000FBF0,0xC,4), 0x80015FE4 bl 0x8015F9F0(+0x1B8,0), 0x80015FF0 bl 0x800C89A0(+8,-1), 0x80016000 bl 0x802B9280
+src/menus/warning_battery.rs	fn_800166b0	0x800166D0 bl 0x800C9610(+8,-1) guard; 0x800166E4 bl 0x800C9380(+8,5); loop 0x800166EC..0x80016710 calls 0x800B4710(i) then 0x800C9380(+8,i+6) for i=0..3; 0x8001672C vtable[+0x1A0][0x18](this+0x1A0,0x80351FB8)
+src/menus/warning_battery.rs	fn_80016a20	0x80016A28 mr r5,r3 / 0x80016A2C mr r3,r4 / 0x80016A34 addi r12,r5,0x18 / bl 0x802DCBFC
+src/menus/warning_battery.rs	fn_80016a50	0x80016A58 mr r5,r3 / 0x80016A5C mr r3,r4 / 0x80016A64 addi r12,r5,0xC / bl 0x802DCBFC
+src/game_data/nand_thread.rs	save_check_nand_space	0x800CF008 stw -1 at r1+8 only / 0x800CF00C bl 0x801DB140(3,2,&local); the callee writes only word 0 (0x801DB224 stw r5,0(r31)) and never reads the buffer, so the extra preset words are unobservable; 0x800CF038 andi. 5 / 0x800CF04C andi. 0xA guard the 7/8 stores
+src/game_data/nand_thread.rs	save_read_banner	0x800CF2B8 open(0x802F1170,0x3C,0); 0x800CF2E8 read; 0x800CF314 bl 0x800CF410(task,r1+0x48); 0x800CF318 cmpli r3,0x72A0 + 0x800CF31C mr r4,r3 (so the error-path save_result passes the compared size); 0x800CF338 bl 0x801D9850 with r4 still 0x72A0; 0x800CF35C..0x800CF3A0 zero 16 words; 0x800CF3A4 bl 0x801DAAF0; 0x800CF3D0 bl 0x801D8FD0; 0x800CF3EC (state!=0) as u32
+src/game_data/nand_thread.rs	save_build_banner_buffer	0x800CF4D0 lhz r4,0x8(r27) and 0x800CF4F8 sth r0,0x8(r27) are 16-bit; the Rust read/wrote a 32-bit word at 0x80361C68, whose BE high half is the next u16, so (flags & 0xFFF0)|2 hit the wrong half. Changed to read_u16/write_u16 (line 708-709). Mask itself checked: rlwinm 0,30,27 == &0xFFF0 after the earlier andc/or of 3/2
+src/world_map/se_manager.rs	wm_effect_record_dispatch	0x80104CD0 mulli r0,r4,52; 0x80104CF0/0x80104CFC test +0x28/+0x2C -> 0x80104D48 lfs +0x30 path or 0x80104D08 bl 0x800FC4F0(+0x28,+0x2C); 0x80104D30/0x80104D74 bl 0x8006A5E0(into r1+0x18 vector, r2-0x5E8C preload is 0.0f); 0x80104D90 resource id, 0x80104DA8 kind; tag 0x0C: 0x80104DFC stw channel +0xB0 / 0x80104E0C lha r5 -> vtable[0x34]; 0x80104E38/0x80104E64 +0x10 + slot*4, vtable[0x28] vs [0x34] by short_ptr; kind2 0x80104ED0 [0x30] / 0x80104EF8 [0x2C]; kind3 0x80104F28/0x80104F48; kind4 0x80104F70 [0x2C] with +0x54; kind5 0x80104F8C bl 0x80195390([r13-0x51F8],id,1)
+src/world_map/se_manager.rs	wm_effect_record_play_position	0x8010508C resource id (r3=base,r4=tag); 0x801050A4 bl 0x80105B90(base,action); 0x801050B8 stw channel,0xB0([base+index*4+0x10]); 0x801050C0 kind; kind0 0x801050D8..0x80105130 id overrides 2/3/0xD then 0x8010514C vtable[0x24](object,id,0); kind1 0x80105164 id 0x18 when action==5 else r30, 0x80105178/0x80105190 bl 0x8019A6D0(f1,object,id,0). f1 is the single loaded by the only caller (0x801012C4 lfs) so the f64 Rust type widens it unchanged
+src/world_map/se_manager.rs	wm_effect_record_submit	0x80105264 resource id (r3=base,r4=tag); 0x8010527C kind; kind2 0x801052B4 bl 0x8006A5E0(r1+0x10,transform) + 0x801052D4 vtable[0x20]([base+0xC],id,vec,action); kind3 0x801052F4 vtable[0x24]([base+4],id,action); kind4 0x80105304/0x80105324 ([base+8]); kind5 0x80105338 bl 0x80195370(manager,id,action); kind6 0x80105348 bl 0x801954A0(manager,id)
+src/scenes/scene.rs	scene_base_update	0x800E1BF4 bl 0x8006C5C0; 0x800E1C08 lwz +0x70 -> 0x800E1C18 bl 0x8015F620(sub,this) with ==2 test; 0x800E1C2C lhz r13-0x6F50 ==0x2EE; 0x800E1C98 lbz +0xF bit0 -> 0x800E1CA8 bl 0x80162A20 and 0x800E1CBC andi. 0xFB (== &0xFA) else 0x800E1CCC manager vtable[0x10] ==0, 0x800E1CEC lbz r13-0x6F44, 0x800E1CFC bl 0x800B0A20(r13-0x6F48), 0x800E1D04 bl 0x8006A2B0(r13-0x6F4E); 0x800E1C4C cntlzw(step-1) and 0x800E1C7C cntlzw(step) tests match Rust, 0x800E1C60 bl 0x800B0A90(r13-0x6F46)
+src/scenes/scene.rs	scene_teardown	0x800E1D28 cmpwi r4,0; 0x800E1D44 bl 0x80107F10 (0x80107F10 is lwz r13-0x53D4/bclr, so the r3=this it receives is dead) and 0x800E1D48 bl 0x80108260 with the returned r3; 0x800E1D54 bl 0x8006C600, a 4-byte b 0x80162110, so the Rust target 0x8016_2110 is the same callee
+src/framework/dynamic_module_callback.rs	ddyl_resource_complete	0x8008F654 bl 0x80160190([r13-0x522C]); 0x8008F65C stw r13-0x7C78 into r13-0x6268; 0x8008F678 vtable[+0xC](loader,0x80310E84); 0x8008F698 vtable[+0x1C]; 0x8008F6A4 addi r0,r3,31 / 0x8008F6AC rlwinm 0,0,26 == &0xFFFFFFE0; 0x8008F6C4 allocator vtable[0x14](size,0x20); 0x8008F6E8 copy vtable[0x14](buffer,size,0); 0x8008F6F0 bl 0x801B1950(buffer); 0x8008F704 vtable[0x10]; 0x8008F710 bl 0x8015FF40(0x80355FB8) then cntlzw spin (0x8008F724 bne self) matches Rust leading_zeros>>5 loop; 0x8008F72C stw 1 r13-0x57BC
+src/game/bosses.rs	fn_80c51520	0x80C51554 bl 0x80100530(scene,route_name,0) count loop via +0x60; 0x80C51584 cmpi r30,2 + 0x80C51588 bc 4,1 (skip when count<=2); 0x80C51590 bl 0x802B9210(0x18); 0x80C515B8 lfs r1 [0x80C6C1A8+index*4], r5=[0x80C6C390], r4=count-2, 0x80C515BC bl 0x80105FD0; 0x80C515D4 stw +0xC(owner+index*4); second lookup and 0x80C51604 bl 0x801006E0, 0x80C51610 bl 0x80106D10, 0x80C51688 bl 0x80106280 (+frame), 0x80C51698 bl 0x80106D30, 0x80C516C0 bl 0x801062B0
+src/menus/model_play_date.rs	fn_80626db0	0x80626DC8 bl 0x800CDC60; 0x80626DCC lbz +0x27A guard/stb 0; 0x80626DF4 stw +0x288+1 then 0x80626DFC bl 0x800B3BE0(&word,+0x250,1); 0x80626E04 cmpi 19 (+0x80626E08 bgt) selects 0x80626E0C text arm (0x800C9A60 r6=22,r7=1,r8=buf) or 0x80626EA0 icon arm (style 23/24/27/25/26 via 0x80626ECC..0x80626F0C); 0x80626F3C bl 0x800B3B60(+0x284,0x807DB230,[+0x24C],1); phase at +0x294 drives 0x244/0x260/0x264/0x270 incl. 0x80626FE0 lfs 1.0 -> stfs +0x44/+0x48 and stb 0xFF +0xB8; 0x80627048 lwzx 0x807C6FB8[+0x298] into 0x800C9A60. Only the undefined icon-arm r6/r8 are modelled as 0 (documented)
+src/world_map/effect_manager.rs	wm_effect_spawn_named	0x801033B8 bl 0x80103580(base,tag); 0x801033C0 r4=r13-0x6610, r5=1, 0x801033C8 bl 0x802E1BD0; 0x801033D4..0x801033E8 bl 0x8016C890(name,0,transform,arg4,arg5)

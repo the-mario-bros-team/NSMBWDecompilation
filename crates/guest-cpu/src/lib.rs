@@ -5,12 +5,82 @@
 //! checked against, and the fallback for code the recompiler did not cover.
 
 pub mod blocks;
+mod context;
 pub mod fast;
 pub mod fp;
 pub mod interp;
 pub mod recomp;
 
+pub use context::CpuContext;
+
 use guest_mem::{Fault, Mem};
+
+/// Guest return registers captured by a synchronous PowerPC call.
+#[derive(Clone, Copy, Debug)]
+pub struct GuestCallResult {
+    pub r3: u32,
+    pub r4: u32,
+    pub f1: f64,
+}
+
+/// A location in the original section table of a linked REL module.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RelAddress {
+    pub module: u32,
+    pub section: u32,
+    pub offset: u32,
+}
+
+/// One general-purpose argument to a guest call with a scratch buffer.
+#[derive(Clone, Copy, Debug)]
+pub enum GuestWord {
+    Immediate(u32),
+    /// A guest pointer to a byte within the buffer for this call.
+    ScratchOffset(usize),
+}
+
+/// A CPU runtime and the memory used by its synchronous register calls.
+pub trait GuestRuntime {
+    fn memory(&mut self) -> &mut Mem;
+
+    fn resolve_rel_address(&self, address: RelAddress, len: usize, executable: bool) -> Option<u32>;
+
+    fn call_registers(
+        &mut self,
+        addr: u32,
+        gprs: &[u32],
+        fprs: &[f64],
+    ) -> Result<GuestCallResult, String>;
+
+    /// Calls with outgoing stack argument bytes and a temporary guest buffer.
+    fn call_frame_with_scratch(
+        &mut self,
+        addr: u32,
+        gprs: &[GuestWord],
+        fprs: &[f64],
+        stack: &[u8],
+        scratch: &mut [u8],
+    ) -> Result<GuestCallResult, String>;
+
+    /// Rust code is entering the original function at `addr` (a Rust body
+    /// calling another): guest calls until [`GuestRuntime::leave_frame`] use a
+    /// stack one original frame lower. Returns what `leave_frame` restores.
+    /// Only the lockstep shadow models this; elsewhere it does nothing.
+    fn enter_frame(&mut self, _addr: u32) -> u32 {
+        0
+    }
+
+    /// Undoes [`GuestRuntime::enter_frame`].
+    fn leave_frame(&mut self, _saved: u32) {}
+
+    /// Where the original function now standing in for Rust would have its
+    /// `r1` after its prologue (entry `sp` minus its `stwu` frame, one frame
+    /// lower per [`GuestRuntime::enter_frame`]), so a Rust local can sit at
+    /// the original's own stack slot. 0 when unknown.
+    fn frame_base(&mut self) -> u32 {
+        0
+    }
+}
 
 pub const SPR_XER: usize = 1;
 pub const SPR_LR: usize = 8;
@@ -32,6 +102,12 @@ pub const MSR_EE: u32 = 0x8000;
 /// instruction takes the FP-unavailable exception (0x800), which the OS
 /// uses to switch FPU state between threads lazily.
 pub const MSR_FP: u32 = 0x2000;
+/// Shadow-only FP-availability override (lane DA): when set, FP instructions
+/// execute even with `MSR_FP` clear, without changing the guest-visible MSR -
+/// `mfmsr` masks this bit out (interp), and the SRR1/RFI masks exclude it, so
+/// guest code that reads MSR (e.g. `OSDisableInterrupts` 0x801B1140) sees the
+/// true MSR in shadow guest calls. The live machine never sets it.
+pub const MSR_FP_FORCE: u32 = 0x0001_0000;
 
 /// Whether `w` is a floating-point instruction (loads and stores included),
 /// i.e. one that needs MSR[FP].
@@ -108,6 +184,15 @@ pub struct Cpu {
     /// The decrementer exception for the current DEC value was already raised.
     dec_signalled: bool,
     reservation: Option<u32>,
+    /// Exceptions taken so far (interrupts, decrementer, FP unavailable,
+    /// `sc`). Diagnostic only: it isn't in save states and never reaches the
+    /// guest. The body checker uses it to tell a call that an exception
+    /// interrupted from one the body got wrong.
+    pub exceptions: u64,
+    /// Timebase reads (`mftb`/`mftbu`). Diagnostic only, not in save states:
+    /// a guest callee that samples `mftb` sees fewer cycles under a Rust
+    /// wrapper than under the original PPC instructions.
+    pub tb_reads: u64,
 }
 
 impl Default for Cpu {
@@ -138,6 +223,8 @@ impl Cpu {
             dec_set_at: 0,
             dec_signalled: false,
             reservation: None,
+            exceptions: 0,
+            tb_reads: 0,
         }
     }
 
@@ -234,7 +321,7 @@ impl Cpu {
         self.cia = pc;
         self.pc = pc.wrapping_add(4);
         self.cycles += 1;
-        if self.msr & MSR_FP == 0 && is_fp(word) {
+        if self.msr & (MSR_FP | MSR_FP_FORCE) == 0 && is_fp(word) {
             self.exception(0x800, pc);
             return Ok(());
         }
@@ -248,6 +335,7 @@ impl Cpu {
     /// Takes an exception: SRR0 = `srr0`, SRR1 = MSR, MSR enters supervisor
     /// real mode, PC = `vector` (physical; exception code runs untranslated).
     pub fn exception(&mut self, vector: u32, srr0: u32) {
+        self.exceptions += 1;
         self.spr[SPR_SRR0] = srr0;
         self.spr[SPR_SRR1] = self.msr & 0x87C0_FFFF;
         self.msr &= !0x0004_EF36;

@@ -1,0 +1,20 @@
+{
+  "name": "daReverseBlock_c",
+  "base": "dActor_c",
+  "size": 1448,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_584"
+    }
+  ]
+}

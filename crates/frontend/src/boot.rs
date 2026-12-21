@@ -117,6 +117,7 @@ pub fn run(game: &Path, max_steps: u64) -> bool {
 fn boot(game: &Path, max_steps: u64) -> Result<bool, String> {
     let names = load_names(Path::new("."));
     let mut sys = System::boot(game, "saves/nand".into())?;
+    native_hooks::install(&mut sys);
     {
         let mut hw = sys.hw.borrow_mut();
         hw.ios.trace = true;
@@ -162,6 +163,9 @@ fn boot(game: &Path, max_steps: u64) -> Result<bool, String> {
             stop = Some(s);
             break;
         }
+        if sys.shutdown_requested() {
+            break;
+        }
         for m in &sys.linked[linked_seen..] {
             let secs: Vec<String> = m.sections.iter().map(|(a, s, x)| format!("{a:#010x}+{s:#x}{}", if *x { " x" } else { "" })).collect();
             println!("  -- OSLink: module {} at {:#010x} {} [{}]", m.id, m.header, if m.ok { "ok" } else { "FAILED" }, secs.join(", "));
@@ -193,6 +197,7 @@ fn boot(game: &Path, max_steps: u64) -> Result<bool, String> {
     );
     match stop {
         Some(s) => println!("STOPPED: {s:?}"),
+        None if sys.shutdown_requested() => println!("STOPPED: Wii shut down"),
         None => println!("STOPPED: instruction limit, pc {}", label(&names, sys.cpu.pc)),
     }
 

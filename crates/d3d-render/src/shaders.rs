@@ -24,15 +24,16 @@ use render::{Api, Res};
 /// Compiled shader bytecode.
 pub type Blob = Vec<u8>;
 
-/// The ubershader's vertex stage, fragment stage and fragment stage without
-/// a depth output.
+/// The ubershader's vertex and fragment stages.
 pub struct Ubershader {
     pub vs: Blob,
     pub fs: Blob,
     pub fs_early: Blob,
+    pub fs_forced: Blob,
     /// For logic-op draws: the colour as integers (0..255), into the
     /// EFB's UINT view, where Direct3D has logic ops.
     pub fs_logic: Blob,
+    pub fs_logic_forced: Blob,
 }
 
 /// The fragment stage for logic-op draws (`Ubershader::fs_logic`).
@@ -48,6 +49,17 @@ fn fs_logic(i: VOut) -> FOutLogic {
     var o: FOutLogic;
     o.color = vec4<u32>(round(clamp(s.color, vec4<f32>(0.0), vec4<f32>(1.0)) * 255.0));
     o.depth = s.depth;
+    return o;
+}
+
+struct FOutLogicRaster {
+    @location(0) color: vec4<u32>,
+}
+
+@fragment
+fn fs_logic_raster(i: VOut) -> FOutLogicRaster {
+    var o: FOutLogicRaster;
+    o.color = vec4<u32>(round(clamp(shade(i).color, vec4<f32>(0.0), vec4<f32>(1.0)) * 255.0));
     return o;
 }
 ";
@@ -199,6 +211,16 @@ pub fn hlsl(source: &str, api: Api, kind: Kind) -> Res<String> {
     Ok(out)
 }
 
+/// naga emits the no-depth-output entry but does not lower forced depth
+/// testing to HLSL. Require its exact declaration before adding the attribute.
+pub fn force_early_depth(source: &str, output: &str, entry: &str) -> Res<String> {
+    let declaration = format!("\n{output} {entry}(");
+    if source.matches(&declaration).count() != 1 {
+        return Err(format!("HLSL: expected one fragment declaration for {entry}").into());
+    }
+    Ok(source.replacen(&declaration, &format!("\n[earlydepthstencil]{declaration}"), 1))
+}
+
 /// naga writes for Direct3D 12: shader model 5.1's `ConstantBuffer<T>`, and
 /// samplers taken from a heap through an index buffer. Shader model 5.0
 /// gets `cbuffer`s and each sampler at a register of its own.
@@ -240,6 +262,10 @@ mod tests {
         for api in [Api::D3d12, Api::D3d11] {
             let wgsl = ubershader_wgsl(api).unwrap();
             let text = hlsl(&wgsl, api, Kind::Uber).unwrap_or_else(|e| panic!("{e}"));
+            for (output, entry) in [("FOutEarly", "fs_early"), ("FOutLogicRaster", "fs_logic_raster")] {
+                let forced = force_early_depth(&text, output, entry).unwrap();
+                assert_eq!(forced.matches("[earlydepthstencil]").count(), 1);
+            }
             if let Some(dir) = std::env::var_os("NSMBW_HLSL_DUMP") {
                 std::fs::write(std::path::Path::new(&dir).join(format!("{api:?}.hlsl")), &text).unwrap();
                 std::fs::write(std::path::Path::new(&dir).join(format!("copy-{api:?}.hlsl")), hlsl(render::COPY, api, Kind::Copy).unwrap()).unwrap();

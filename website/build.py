@@ -136,6 +136,19 @@ def findings():
                 also_named_in_nsmbw_decomp=row["also_named_in_nsmbw_decomp"] == "yes",
                 in_ledger=False,
             )
+    # The contributor CSV predates the untabled Rust work. Only attach a new
+    # source link when a unique address-named declaration identifies the file.
+    missing = {addr for addr, report in reports.items() if not report["file"]}
+    matches = {}
+    declaration = re.compile(r"\bfn\s+fn_([0-9a-f]{8})\s*\(")
+    for file in (ROOT / "src").rglob("*.rs"):
+        for suffix in declaration.findall(file.read_text(encoding="utf-8")):
+            address = "0x" + suffix
+            if address in missing:
+                matches.setdefault(address, set()).add(file.relative_to(ROOT).as_posix())
+    for address, paths in matches.items():
+        if len(paths) == 1:
+            reports[address].update(rust="fn_" + address[2:], file=next(iter(paths)))
     return reports
 
 
@@ -162,8 +175,7 @@ def documents():
     guides = ["READING_GUIDE", "ARCHITECTURE", "BOOT_CHAIN", "ENGINE_STARTUP", "GLOSSARY",
               "COVERAGE_FINAL", "PROGRESS", "FUNCTION_INDEX", "SYMBOLS", "ORGANIZATION",
               "PIPELINE", "RUST_STYLE", "PORT_WINDOWS"]
-    catalog = [dict(title="Rust port plan", file="docs/RUST_PLAN.md", url=REFS["plan"].split("#")[0]),
-               dict(title="Rust checkpoint and handoff", file="CONTEXT.md", url=REFS["sweep"].split("#")[0])]
+    catalog = [dict(title="Rust checkpoint and handoff", file="CONTEXT.md", url=f"{REPO}/blob/main/CONTEXT.md")]
     for file in sorted((ROOT / "docs").rglob("*.md")):
         path = file.relative_to(ROOT).as_posix()
         with file.open(encoding="utf-8-sig", errors="replace") as doc:

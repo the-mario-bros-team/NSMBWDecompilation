@@ -6,6 +6,7 @@ pub mod r80005_80014;
 pub mod r80014_80040;
 pub mod r80040_80080;
 pub mod r80080_800c0;
+pub mod r800c0_80100;
 pub mod r80100_80140;
 pub mod r80140_80180;
 pub mod r80180_801c0;

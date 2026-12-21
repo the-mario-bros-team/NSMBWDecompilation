@@ -262,7 +262,7 @@ unsafe fn call7(
     a6: u32,
     a7: u32,
 ) -> u32 {
-    let f: extern "C" fn(u32, u32, u32, u32, u32, u32, u32) -> u32 = core::mem::transmute(addr);
+    let f = crate::platform::guest_fn!(addr, fn(u32, u32, u32, u32, u32, u32, u32) -> u32);
     f(a1, a2, a3, a4, a5, a6, a7)
 }
 
@@ -291,7 +291,7 @@ unsafe fn call7(
 /// high - `0x801B5F80` ends with `r3 = TBU`, `r4 = TBL`, and the two stores at
 /// `0x800C9FD0`/`0x800C9FD4` treat the pair as one big-endian 64-bit value.
 unsafe fn call_u64(addr: usize) -> u64 {
-    let f: extern "C" fn() -> u64 = core::mem::transmute(addr);
+    let f = crate::platform::guest_fn!(addr, fn() -> u64);
     f()
 }
 
@@ -370,7 +370,7 @@ pub unsafe fn start_main_thread(_module_count: u32, _module_list: u32) {
     //   stwux  r0,r1,-0xF020    open the big frame: 0xF020 = 0xF000 + 0x20
     // The 60 KiB stack is that big frame. Its top is `r31 + 0x20`, which is what
     // the call below passes; the 0x20 is the pad between the array and the top.
-    let mut stack = [0u8; MAIN_STACK_SIZE];
+    let mut stack = crate::platform::GuestLocal::new( [0u8; MAIN_STACK_SIZE]);
     let frame_top = (stack.as_mut_ptr() as usize + MAIN_STACK_SIZE) & !0x1F; // ~ r31, 32-byte aligned
     let stack_top = frame_top + 0x20; // observed: r6 = r31 + 0x20
 

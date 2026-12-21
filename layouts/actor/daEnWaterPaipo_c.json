@@ -1,0 +1,20 @@
+{
+  "name": "daEnWaterPaipo_c",
+  "base": "dEn_c",
+  "size": 1368,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1360,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_550"
+    }
+  ]
+}

@@ -139,6 +139,7 @@ mod tests {
         bp[0xF3] = (7 << 16) | (7 << 19);
         bp[0x41] = 0x18;
         bp[0x43] = 1;
+        bp[0x44] = 3;
         bp[0x49] = 0;
         bp[0x4A] = 639 | (527 << 10);
         let mut cp = vec![0u32; 256];
@@ -194,6 +195,22 @@ mod tests {
         // Against itself: identical.
         let again = Options { compare: Some(shot.clone()), screenshot: Some(dir.join("again.png")), ..opts };
         assert!(run(&again).unwrap());
+        let mut odd_fields = log();
+        odd_fields.bp[0x44] = 1;
+        let odd_path = dir.join("odd-fields.dff");
+        let odd_shot = dir.join("odd-fields.png");
+        save(&odd_path, &odd_fields);
+        let odd = Options {
+            log: odd_path,
+            screenshot: Some(odd_shot.clone()),
+            compare: None,
+            ..again
+        };
+        assert!(run(&odd).unwrap());
+        let (width, _, pixels) = render::load_png(&odd_shot).unwrap();
+        let second_row = width as usize * 4;
+        assert_eq!(&pixels[..4], &[0, 0, 0, 255]);
+        assert_eq!(&pixels[second_row..second_row + 4], &[0, 255, 0, 255]);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -1,0 +1,322 @@
+//! `daEnCoinJugem_c`: 8 functions.
+//!
+//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::enemies::*;
+
+
+/// Emits the `Wm_ob_coin` effect and runs the four-stage teardown of the actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a442d0` at `0x80A442D0` (208 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a442d0_FUN_80a442d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the retiring actor; `+0x534` is the collision block, `+0x8D0` the
+///   effect emitter whose slot `+0xA0` is dispatched.
+///
+/// # Side effects
+/// Refreshes the collision block, runs the two shared steps, spawns the coin
+/// effect at `y + 8.0` when bit 0 of `0x80027B00` is clear, then runs the three
+/// teardown steps and releases the collision block.
+///
+/// # Safety
+/// The actor, its `+0x534` block and its `+0x8D0` emitter must be live.
+///
+/// # Confidence
+/// high - the gate bit, the three position components, the effect name, the
+/// `+0xA0` slot and the five tail calls are literal.
+pub unsafe fn fn_80a442d0(this: usize) {
+    let _ = call1(W134_FN_8007F950, (this + 0x534) as u32);
+    let _ = call1(W134_FN_8006CDE0, this as u32);
+    let _ = call1(W134_FN_800955F0, this as u32);
+
+    let gate = call4_f64(
+        W134_FN_80027B00,
+        read_f32(crate::platform::rel(W134_DAT_80B2C728)) as f64,
+        this as u32,
+        0,
+        0,
+    );
+    // observed: `rlwinm r0,r3,0,31,31` + `bne` is the bit-0 test.
+    if (gate & 1) == 0 {
+        let mut pos = crate::platform::GuestLocal::new( [
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(W134_DAT_80B2C72C)),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+        ]);
+        let emit =
+            platform::read_u32(platform::read_u32(this + 0x8D0) as usize + 0xA0) as usize;
+        let _ = call6(
+            emit,
+            (this + 0x8D0) as u32,
+            crate::platform::rel(W134_STR_WM_OB_COIN),
+            0,
+            pos.as_mut_ptr() as u32,
+            0,
+            0,
+        );
+    }
+
+    let _ = call1(W134_FN_80027A60, this as u32);
+    let _ = call1(W134_FN_80036A70, this as u32);
+    let _ = call1(W134_FN_80027D70, this as u32);
+    let _ = call1(W134_FN_8007FDA0, (this + 0x534) as u32);
+}
+
+
+/// Registers the two `daEnCoinJugem_c` states.
+///
+/// Visible names are `JugemHo...` and `Jugemth...`, both truncated. Both share
+/// state vtable `0x80B40D88` and callback [`CB_COIN_JUGEM`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a444f0` at `0x80A444F0` (448 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a444f0_FUN_80a444f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates two `fState` records and link nodes.
+///
+/// # Safety
+/// Writable BSS/data; both parameter blocks must be readable.
+///
+/// # Confidence
+/// high - two explicit registrations; both names are truncated.
+pub unsafe fn register_coin_jugem_states() {
+    register_state(
+        crate::platform::rel(0x80B7_0BD8),
+        crate::platform::rel(0x80B7_0BE8),
+        crate::platform::rel(0x80B4_0D40),
+        crate::platform::rel(0x80B4_0D88),
+        crate::platform::rel(0x80B4_0CF8),
+        crate::platform::rel(CB_COIN_JUGEM),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0C18),
+        crate::platform::rel(0x80B7_0C28),
+        crate::platform::rel(0x80B4_0D64),
+        crate::platform::rel(0x80B4_0D88),
+        crate::platform::rel(0x80B4_0D1C),
+        crate::platform::rel(CB_COIN_JUGEM),
+        None,
+    );
+}
+
+/// Allocates and constructs a `0xA00`-byte coin-family actor.
+///
+/// The chain is the same as [`fn_80a432d0`] up to the `+0x8A8` sub-object,
+/// then installs class vtable `0x80B40708` and the special model block at
+/// `+0x8D0` (`0x802D7AA0`, vtable `0x80329958`). The tail fields
+/// `+0x9E4..+0x9F4` are zeroed, including two bytes at `+0x9EC/+0x9ED`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a43f40` at `0x80A43F40` (308 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43f40_FUN_80a43f40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Allocates heap memory and runs the class base constructor.
+///
+/// # Safety
+/// Same requirements as [`alloc_crasher_actor`].
+///
+/// # Confidence
+/// medium - vtable `0x80B40708` sits immediately after the
+/// `daEnCoinFloor_c` state vtable `0x80B406BC`, so this is most likely that
+/// class, but the profile registry is the final authority; the name stays
+/// address-based.
+pub unsafe fn fn_80a43f40() -> usize {
+    let base = call1(FN_801628C0, 0xA00) as usize;
+    if base != 0 {
+        call1(FN_80094E80, base as u32);
+        platform::write_u32(base + 0x60, 0x8030_1EA8);
+        call1(FN_8007F7A0, (base + 0x534) as u32);
+        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_A828));
+        call1(FN_800145B0, (base + 0x698) as u32);
+        platform::write_u32(base + 0x60, 0x8030_2D78);
+        call1(FN_80069020, (base + 0x74C) as u32);
+        platform::write_u32(base + 0x768, 0);
+        call1(FN_80169CD0, (base + 0x76C) as u32);
+        call1(FN_80169CD0, (base + 0x7AC) as u32);
+        call1(FN_80169CD0, (base + 0x7EC) as u32);
+        call1(FN_80168D10, (base + 0x82C) as u32);
+        platform::write_u32(base + 0x82C, crate::platform::rel(0x80B3_30E0));
+        call1(FN_80168D10, (base + 0x864) as u32);
+        platform::write_u32(base + 0x864, crate::platform::rel(0x80B3_30E0));
+        platform::write_u32(base + 0x89C, 0x8032_95D8);
+        platform::write_u32(base + 0x8A0, 0);
+        platform::write_u32(base + 0x8A4, 0);
+        call1(FN_8016A5E0, (base + 0x8A8) as u32);
+        platform::write_u32(base + 0x89C, 0x8032_9578);
+        platform::write_u32(base + 0x8C4, 0);
+        platform::write_u32(base + 0x60, crate::platform::rel(0x80B4_0708));
+        call1(FN_802D7AA0, (base + 0x8D0) as u32);
+        platform::write_u32(base + 0x8D0, 0x8032_9958);
+        platform::write_u32(base + 0x9E4, 0);
+        platform::write_u32(base + 0x9E8, 0);
+        platform::write_u8(base + 0x9EC, 0);
+        platform::write_u8(base + 0x9ED, 0);
+        platform::write_u32(base + 0x9F0, 0);
+        platform::write_u32(base + 0x9F4, 0);
+    }
+    base
+}
+
+/// Argument-swapping forwarder at `0x80A447D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a447d0` at `0x80A447D0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a447d0_FUN_80a447d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first` - object whose embedded descriptor supplies the `r12` interface.
+/// - `second` - the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - the `(second, second, first)` reshuffle is literal; neither the
+/// target's role nor the meaning of the two words is established.
+pub unsafe fn fn_80a447d0(first: u32, second: u32) {
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
+}
+
+/// Second copy of the argument-swapping forwarder at `0x80A447D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a44800` at `0x80A44800` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a44800_FUN_80a44800.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first` - object whose embedded descriptor supplies the `r12` interface.
+/// - `second` - the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a447d0`]; the two functions differ
+/// only in address.
+pub unsafe fn fn_80a44800(first: u32, second: u32) {
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
+}
+
+/// Copies the position and the `+0x102` angle of the actor behind the `+0x9F8`
+/// link.
+///
+/// # Original
+/// - Ghidra: `FUN_80a441e0` at `0x80A441E0` (116 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a441e0_FUN_80a441e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor; `+0x9FC` is the copy gate, `+0x9F8` the class-list id,
+///   `+0xAC..+0xB4` the destination position and `+0x102` the angle.
+///
+/// # Side effects
+/// Writes `+0xAC`, `+0xB0` (twice), `+0xB4` and `+0x102` when the gate is set and
+/// the lookup succeeds.
+///
+/// # Safety
+/// The lookup target, the found object and the actor must be live.
+///
+/// # Confidence
+/// medium - every field is literal, but the `y` bias lives in `main.dol` at
+/// `0x8042B354` and is read at run time because that word is not in this
+/// checkout.
+pub unsafe fn fn_80a441e0(this: usize) {
+    if platform::read_u8(this + 0x9FC) == 0 {
+        return;
+    }
+    let source = call1(W136_FN_80162D00, platform::read_u32(this + 0x9F8)) as usize;
+    if source == 0 {
+        return;
+    }
+
+    write_f32(this + 0xAC, read_f32(source + 0x7F8));
+    let bias = read_f32(W136_DAT_8042B354);
+    let y = read_f32(source + 0x7FC);
+    write_f32(this + 0xB0, y);
+    write_f32(this + 0xB4, read_f32(source + 0x800));
+    // observed: `+0xB0` is written twice in the shipped stream; the biased
+    // value wins and the first store is kept for parity.
+    write_f32(this + 0xB0, y - bias);
+    platform::write_u16(this + 0x102, platform::read_u16(source + 0x102));
+}
+
+/// Deleting destructor of the CoinJugem class vtable.
+///
+/// # Original
+/// - Ghidra: `FUN_80a446b0` at `0x80A446B0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a446b0_FUN_80a446b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: slot 0 of the vtable at `0x80B40D90`; `0` is a no-op.
+/// - `free_count`: signed; only a positive value frees the actor.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// `0x8015F800(this, 0)` and, for `free_count > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live CoinJugem actor.
+///
+/// # Confidence
+/// high - word-for-word the same 22 instructions as [`fn_80a43dc0`]; only the
+/// two branch displacements and the two `bl` displacements differ.
+pub unsafe fn fn_80a446b0(this: usize, free_count: i32) -> usize {
+    if this != 0 {
+        call2(W138_FN_8015F800, this as u32, 0);
+        if free_count > 0 {
+            call1(W138_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Emits the `0x192` position lookup on a point.
+///
+/// The caller (`fn_80a94eb0`) treats the returned handle as a player pointer
+/// and writes `player + 0x9F8` / `+0x9FC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a443a0` at `0x80A443A0` (24 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a443a0_FUN_80a443a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `point`: the position record, moved to `r5` before `r3` becomes the kind.
+///
+/// # Returns
+/// The factory's handle (`0` when no player matches).
+///
+/// # Side effects
+/// Tail-branches to `0x80064610(0x192, 0, point, 0, 0)`.
+///
+/// # Safety
+/// `point` must address a live record.
+///
+/// # Confidence
+/// high - the move, the kind and the three zero arguments are literal; the op
+/// id's role is named from the caller, not from the factory.
+pub unsafe fn fn_80a443a0(point: usize) -> u32 {
+    call5(W140_FN_80064610, 0x192, 0, point as u32, 0, 0)
+}

@@ -10,8 +10,8 @@
 Source-level Rust reconstruction of **New SUPER MARIO BROS. Wii**
 (SMNE01, build `r37675`), derived from the shipped PowerPC binary.
 
-This is not a playable game yet, and it is not Nintendo source. Every function
-is reconstructed from the binary, with its Ghidra evidence cited.
+The Rust port, [source layout](docs/LAYOUT.md) and [verification tools](scripts/rust-gate.ps1)
+are on `main`. Reconstruction is in progress. Bring your own game dump.
 
 ## Progress
 
@@ -203,8 +203,8 @@ Read in this order:
 | 2 — boot/OS/engine core + semantic promotion | done |
 | 3 - REL decompilation + Waves 2-239 | inventory complete: 20,250 / 20,252 (99.99%) |
 | 4 — resources/engine/gameplay expansion | in progress |
-| 5–7 — verification, matching, port | queued |
-| Windows port | queued, see `docs/PORT_WINDOWS.md` |
+| 5–7 — verification, matching, port | In progress. See the [Rust plan](docs/RUST_PLAN.md) and [replay results](#progress). |
+| Windows port | [Frontend](crates/frontend) and [launcher](crates/launcher) available for testing. |
 
 Coverage: `docs/COVERAGE_FINAL.md` is the authoritative summary;
 `docs/COVERAGE.md` and `docs/PROGRESS.md` are generated views. Gates:
@@ -212,13 +212,10 @@ Coverage: `docs/COVERAGE_FINAL.md` is the authoritative summary;
 
 The 20,252 count is the Ghidra `functions.tsv` inventory, and it is now fully
 accounted for: 20,250 translated plus two documented `game::bases` deferrals
-(`0x806E2BF0`, `0x80697090`). It is **not** the whole binary. Wave 226 found
-2,457 prologue-verified function starts outside `functions.tsv`; waves 228-238
-translated 259 of them (251 exact `fn_<address>` names, 8 suffixed or semantic
-names), so **2,198 remain**, and 371 corpus entries are aliases of other slots
-(one body serves every slot that names it). Untabled bodies are tracked in
-`work/wave228/` through `work/wave238/` and in `docs/COVERAGE_FINAL.md`, never
-in the ledger.
+(`0x806E2BF0`, `0x80697090`). The [Phase 1.5 sweep](docs/rust-plan/phase15/closure.md)
+tracks additional functions outside this inventory. The ledger keeps the
+original module groupings for coverage and uses the [move log](docs/rust-plan/MOVED.tsv)
+to point to each function's current Rust file.
 
 ## Reading a function
 
@@ -251,8 +248,8 @@ coverage and progress. `cargo check` needs no linker; a Windows binary later
 requires Visual Studio Build Tools. The port plan is separate
 (`docs/PORT_WINDOWS.md`).
 
-To preview the [GitHub Pages site](website/), use a full clone with both
-`main` and `rust-guest-memory` history, then run `python website/build.py`
+To preview the [GitHub Pages site](website/), use a full clone of `main`
+with its merge history, then run `python website/build.py`
 and `python -m http.server 8000 --directory out/website --bind 127.0.0.1`.
 The [Pages workflow](.github/workflows/pages.yml) rebuilds from the progress
 tables above, the ledger and the pinned Rust checkpoint on pushes to `main`.

@@ -1,0 +1,5 @@
+address	reason	file
+0x801AB760	excluded-waiting-never-completes	src/subsystems/r80180_801c0.rs
+0x8016F870	registered-never-called-in-1-1	src/subsystems/r80140_80180.rs
+0x80170000	registered-never-called-in-1-1	src/subsystems/r80140_80180.rs
+0x802BA9F0	no adapter: never returns (returns !)	src/subsystems/r80260_802ed.rs

@@ -39,28 +39,38 @@ fn be32(p: &[u8], at: usize) -> usize {
 
 /// A U8 archive's files: name (without folders), offset, size.
 pub(crate) fn list_u8(data: &[u8]) -> Vec<(String, usize, usize)> {
-    let mut files = Vec::new();
-    if data.len() < 0x20 || be32(data, 0) != 0x55AA_382D {
-        return files;
-    }
-    let root = be32(data, 4);
-    let total = be32(data, root + 8);
-    let strings = root.saturating_add(total.saturating_mul(12));
-    if total == 0 || strings > data.len() {
-        return files;
-    }
-    for i in 1..total {
-        let node = root + i * 12;
-        let type_name = be32(data, node);
-        if type_name >> 24 != 0 {
-            continue;
+    let Ok(archive) = gx::u8_archive::Archive::parse(data) else {
+        return Vec::new();
+    };
+    archive
+        .files()
+        .map(|(path, offset, size)| {
+            let leaf = path.rsplit(|&byte| byte == b'/').next().unwrap_or_default();
+            let name = String::from_utf8_lossy(&leaf[..leaf.len().min(256)]).into_owned();
+            (name, offset as usize, size as usize)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod archive_tests {
+    use super::list_u8;
+
+    #[test]
+    fn artwork_members_must_stay_outside_archive_metadata() {
+        let mut archive = vec![0; 69];
+        archive[..16].copy_from_slice(b"\x55\xaa\x38\x2d\0\0\0\x20\0\0\0\x22\0\0\0\x44");
+        let nodes = [0x0100_0000_u32, 0, 2, 1, 68, 1];
+        for (index, value) in nodes.into_iter().enumerate() {
+            let at = 32 + index * 4;
+            archive[at..at + 4].copy_from_slice(&value.to_be_bytes());
         }
-        let name_at = strings + (type_name & 0xFF_FFFF);
-        let name = data.get(name_at..).unwrap_or(&[]);
-        let name = &name[..name.iter().position(|&c| c == 0).unwrap_or(name.len()).min(256)];
-        files.push((String::from_utf8_lossy(name).into_owned(), be32(data, node + 4), be32(data, node + 8)));
+        archive[56..66].copy_from_slice(b"\0logo.tpl\0");
+        archive[68] = b'x';
+        assert_eq!(list_u8(&archive), [("logo.tpl".to_owned(), 68, 1)]);
+        archive[48..52].copy_from_slice(&49_u32.to_be_bytes());
+        assert!(list_u8(&archive).is_empty());
     }
-    files
 }
 
 /// A TPL file's first texture.
@@ -107,6 +117,9 @@ pub(crate) fn in_region(game: &Path, file: &str) -> std::path::PathBuf {
 /// `name` (or the largest), or all whose names start with `prefix`.
 fn read(game: &Path, art: &ArtRef, limit: usize) -> Vec<Picture> {
     let Ok(data) = std::fs::read(in_region(game, &art.archive)) else { return Vec::new() };
+    let Ok(data) = gx::u8_archive::unpack(data, 64 * 1024 * 1024) else {
+        return Vec::new();
+    };
     let mut textures: Vec<(String, usize, usize)> = list_u8(&data).into_iter().filter(|f| f.0.to_ascii_lowercase().ends_with(".tpl")).collect();
     if !art.prefix.is_empty() {
         textures.retain(|f| f.0.starts_with(&art.prefix));
@@ -155,6 +168,8 @@ mod tests {
             data.extend_from_slice(bytes);
         }
         let mut out = vec![0x55, 0xAA, 0x38, 0x2D, 0, 0, 0, 0x20];
+        out.extend_from_slice(&((data_start - 0x20) as u32).to_be_bytes());
+        out.extend_from_slice(&(data_start as u32).to_be_bytes());
         out.resize(0x20, 0);
         out.extend_from_slice(&nodes);
         out.extend_from_slice(&names);
@@ -183,10 +198,16 @@ mod tests {
         let game = std::env::temp_dir().join(format!("nsmbw-launcher-art-{}", std::process::id()));
         std::fs::create_dir_all(game.join("files")).unwrap();
         let archive = u8_archive(&[("im_W1_1.tpl", tpl(8, 4, 0xF800)), ("im_W1_2.tpl", tpl(8, 4, 0x07E0)), ("msk_coin01.tpl", tpl(4, 4, 0x001F)), ("logo.tpl", tpl(16, 8, 0xFFFF)), ("notes.txt", vec![1, 2, 3])]);
-        std::fs::write(game.join("files").join("art.arc"), archive).unwrap();
+        std::fs::write(game.join("files").join("art.arc"), &archive).unwrap();
         let art = |name: &str, prefix: &str| ArtRef { archive: "files/art.arc".into(), name: name.into(), prefix: prefix.into() };
 
-        let p = load(&game, &Art { logo: Some(art("logo.tpl", "")), gallery: Some(art("", "im_W")), background: None, banner: None });
+        let picks = Art {
+            logo: Some(art("logo.tpl", "")),
+            gallery: Some(art("", "im_W")),
+            background: None,
+            banner: None,
+        };
+        let p = load(&game, &picks);
         let logo = p.logo.unwrap();
         assert_eq!((logo.width, logo.height), (16, 8));
         assert_eq!(&logo.rgba[..4], &[255, 255, 255, 255]);
@@ -194,9 +215,22 @@ mod tests {
         assert_eq!(&p.gallery[0].rgba[..4], &[255, 0, 0, 255]);
         assert_eq!(&p.gallery[1].rgba[..4], &[0, 255, 0, 255]);
 
-        // No name: the largest texture. A missing archive: nothing.
+        // An unnamed selection uses the largest texture.
         let largest = load(&game, &Art { logo: Some(art("", "")), gallery: None, background: None, banner: None });
         assert_eq!(largest.logo.unwrap().width, 16);
+        let size = (archive.len() as u32).to_le_bytes();
+        let mut packed = vec![0x11, size[0], size[1], size[2]];
+        for group in archive.chunks(8) {
+            packed.push(0);
+            packed.extend_from_slice(group);
+        }
+        std::fs::write(game.join("files").join("art.arc"), packed).unwrap();
+        let compressed = load(&game, &picks);
+        assert_eq!(compressed.logo.unwrap().rgba, logo.rgba);
+        assert_eq!(compressed.gallery.len(), p.gallery.len());
+        for (decoded, original) in compressed.gallery.iter().zip(&p.gallery) {
+            assert_eq!(decoded.rgba, original.rgba);
+        }
         let none = load(&game, &Art { logo: Some(ArtRef { archive: "files/none.arc".into(), name: String::new(), prefix: String::new() }), gallery: None, background: None, banner: None });
         assert!(none.logo.is_none() && none.gallery.is_empty());
         std::fs::remove_dir_all(&game).unwrap();

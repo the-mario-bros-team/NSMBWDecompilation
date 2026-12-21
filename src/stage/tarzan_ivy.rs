@@ -1,0 +1,1049 @@
+//! `daTarzanIvy_c`: 17 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Marks both bytes of four 12-byte records as free.
+///
+/// # Original
+/// - Ghidra: `FUN_80740C70` at `0x80740C70` (32 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80740c70_FUN_80740c70.c`
+///
+/// # Arguments
+/// - `base`: first of four 12-byte records.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0xFF` at `+0x0A` and `+0x0B` of each record.
+///
+/// # Safety
+/// `base` must reference `0x30` writable bytes.
+///
+/// # Confidence
+/// high - the loop bound and the two stores are literal.
+pub unsafe fn fn_80740c70(base: usize) {
+    let mut record = base;
+    while record < base + 0x30 {
+        platform::write_u8(record + 0xA, 0xFF);
+        platform::write_u8(record + 0xB, 0xFF);
+        record += 0xC;
+    }
+}
+
+/// Initialises the sixteen `+0x514` effect records.
+///
+/// Calls the NW4R colour/alpha setter `0x800DF860` with `(0, 0x200, 1, 0x200,
+/// 0, 0, 0, 0)` for each 0x20-byte record, stores the `0.0f` constant at
+/// `+0x14`/`+0x18`, clears `+0x1C` and sets the slot index `+0x1D` to `0xFF`.
+///
+/// # Original
+/// - Ghidra: `FUN_80740E20` at `0x80740E20` (168 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80740e20_FUN_80740e20.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; records `+0x514..+0x714`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sixteen nine-argument calls and four stores per record.
+///
+/// # Safety
+/// `actor` must be live and the record array must be writable.
+///
+/// # Confidence
+/// high - the argument list, the `0.0f` constant at `0x807CE08C` and the four
+/// stores are literal.
+pub unsafe fn fn_80740e20(actor: usize) {
+    let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // observed: 0.0f
+    let mut record = actor + 0x514;
+    while record < actor + 0x714 {
+        call_u32x9(
+            0x800D_F860,
+            record as u32,
+            0,
+            0x200,
+            1,
+            0x200,
+            0,
+            0,
+            0,
+            0,
+        );
+        platform::write_f32(record + 0x14, zero);
+        platform::write_f32(record + 0x18, zero);
+        platform::write_u8(record + 0x1C, 0);
+        platform::write_u8(record + 0x1D, 0xFF);
+        record += 0x20;
+    }
+}
+
+/// Drops effect records whose slot index no longer matches the slot table.
+///
+/// # Original
+/// - Ghidra: `FUN_80740ED0` at `0x80740ED0` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80740ed0_FUN_80740ed0.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; records `+0x514..+0x714`, slot table entries at
+///   `+0x4EE` (12-byte stride).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0xFF` into `+0x1D` of any stale record.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// medium - the two guards and the store are literal; the meaning of the
+/// `+0x4EE` byte is `// inferred:` from the comparison shape.
+pub unsafe fn fn_80740ed0(actor: usize) {
+    let mut record = actor + 0x514;
+    while record < actor + 0x714 {
+        let slot = platform::read_u8(record + 0x1D);
+        if slot < 4 && slot != platform::read_u8(actor + slot as usize * 0xC + 0x4EE) {
+            platform::write_u8(record + 0x1D, 0xFF);
+        }
+        record += 0x20;
+    }
+}
+
+/// Returns the largest slot timer scaled into an 60..550 range.
+///
+/// Starts from `0.0f`, takes the maximum of the `+0x08` float of every live
+/// slot record, and when that maximum is non-zero returns
+/// `60 + (550 * best) / 130` clamped to `550`.
+///
+/// # Original
+/// - Ghidra: `FUN_80740F20` at `0x80740F20` (236 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80740f20_FUN_80740f20.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; four 16-byte slot records at `+0x394`.
+///
+/// # Returns
+/// The scaled value, or `550.0f` when no slot is live.
+///
+/// # Side effects
+/// None; the body only reads.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - every constant was re-read from the REL image: `0x807CE08C` is
+/// `0.0f`, `0x807CE094` is `60.0f`, `0x807CE098` is `550.0f` and `0x807CE09C`
+/// is `130.0f`; the four guards and the clamp are literal. The role of the
+/// curve is `// inferred:`.
+pub unsafe fn fn_80740f20(actor: usize) -> f32 {
+    let baseline = platform::read_f32(crate::platform::rel(0x807C_E08C));
+    let cap = platform::read_f32(crate::platform::rel(0x807C_E098));
+    let mut best = baseline;
+    for slot in 0..4 {
+        let base = actor + 0x394 + slot * 0x10;
+        if platform::read_i32(base) != -1
+            && platform::read_u8(base + 4) != 0
+            && best < platform::read_f32(base + 8)
+        {
+            best = platform::read_f32(base + 8);
+        }
+    }
+    if baseline == best {
+        return cap;
+    }
+    let scaled = platform::read_f32(crate::platform::rel(0x807C_E094)) + (cap * best) / platform::read_f32(crate::platform::rel(0x807C_E09C));
+    if scaled <= cap {
+        scaled
+    } else {
+        cap
+    }
+}
+
+/// Copies the previous frame's timer into the current one.
+///
+/// # Original
+/// - Ghidra: `FUN_80741280` at `0x80741280` (32 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80741280_FUN_80741280.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; records `+0x514..+0x714`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14` into `+0x18` of each 0x20-byte record.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - one word copy at a literal stride.
+pub unsafe fn fn_80741280(actor: usize) {
+    let mut record = actor + 0x514;
+    while record < actor + 0x714 {
+        platform::write_u32(record + 0x18, platform::read_u32(record + 0x14));
+        record += 0x20;
+    }
+}
+
+/// Steps every live effect record's timer toward zero.
+///
+/// Player-slot records (`+0x1D` below 4) move by `2.0f` per frame without
+/// crossing zero. Non-slot records fall by `2.0f`; when the timer passes zero
+/// the record is copied to `+0x4D0` and deactivated.
+///
+/// # Original
+/// - Ghidra: `FUN_807412A0` at `0x807412A0` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807412a0_FUN_807412a0.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; records `+0x514..+0x714`, snapshot `+0x4D0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14` of each live record; on expiry copies 18 bytes to `+0x4D0`
+/// and clears `+0x1C`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the two constants were re-read from the image (`0x807CE08C` is
+/// `0.0f`, `0x807CE0C8` is `2.0f`), the three branches and the 18-byte copy
+/// are literal.
+pub unsafe fn fn_807412a0(actor: usize) {
+    let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // observed: 0.0f
+    let step = platform::read_f32(crate::platform::rel(0x807C_E0C8)); // observed: 2.0f
+    let mut record = actor + 0x514;
+    while record < actor + 0x714 {
+        if platform::read_u8(record + 0x1C) != 0 {
+            let value = platform::read_f32(record + 0x14);
+            let next = if platform::read_u8(record + 0x1D) < 4 {
+                if value >= zero {
+                    if value - step < zero {
+                        zero
+                    } else {
+                        value - step
+                    }
+                } else if value + step > zero {
+                    zero
+                } else {
+                    value + step
+                }
+            } else {
+                let falling = value - step;
+                if falling < zero {
+                    for word in 0..8 {
+                        platform::write_u16(
+                            actor + 0x4D0 + word * 2,
+                            platform::read_u16(record + word * 2),
+                        );
+                    }
+                    platform::write_u32(actor + 0x4E0, platform::read_u32(record + 0x10));
+                    platform::write_u8(record + 0x1C, 0);
+                }
+                falling
+            };
+            platform::write_f32(record + 0x14, next);
+        }
+        record += 0x20;
+    }
+}
+
+/// Retires effect records that another live record already covers.
+///
+/// For every active record whose slot index is at least 4 the body looks for a
+/// second active record with `other +0x18 <= record +0x18` and
+/// `record +0x14 <= other +0x14`; when one exists the record is queued and its
+/// active byte is cleared after the scan.
+///
+/// # Original
+/// - Ghidra: `FUN_80741380` at `0x80741380` (396 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80741380_FUN_80741380.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; records `+0x514..+0x714`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x1C` of every queued record.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// medium - the predicates and the queue are literal; the C stores the queue in
+/// an 18-word stack array and unrolls the final clearing loop eight stores at a
+/// time, which is reproduced here as one store per queued record because the
+/// observable effect is identical.
+pub unsafe fn fn_80741380(actor: usize) {
+    // observed: the C reserves 18 words but one record can be queued only once,
+    // so at most 16 entries are ever used.
+    let mut collected = [0usize; 16];
+    let mut count = 0usize;
+    let mut record = actor + 0x514;
+    loop {
+        if platform::read_u8(record + 0x1C) != 0 && platform::read_u8(record + 0x1D) >= 4 {
+            let mut other = actor + 0x514;
+            loop {
+                if other != record
+                    && platform::read_u8(other + 0x1C) != 0
+                    && platform::read_f32(other + 0x18) <= platform::read_f32(record + 0x18)
+                    && platform::read_f32(record + 0x14) <= platform::read_f32(other + 0x14)
+                {
+                    collected[count] = record;
+                    count += 1;
+                    break;
+                }
+                other += 0x20;
+                if other >= actor + 0x714 {
+                    break;
+                }
+            }
+        }
+        record += 0x20;
+        if record >= actor + 0x714 {
+            break;
+        }
+    }
+    for index in 0..count {
+        platform::write_u8(collected[index] + 0x1C, 0);
+    }
+}
+
+/// Mirrors the first effect record's halfword into the four slot words.
+///
+/// # Original
+/// - Ghidra: `FUN_80741910` at `0x80741910` (176 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80741910_FUN_80741910.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; slot records `+0x394` (16-byte stride), destination
+///   words `+0x4C4..+0x4CA`, source halfword `+0x514`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears or writes one halfword per slot; the written one is `+0x514`.
+///
+/// # Safety
+/// `actor` must be live and each live slot index must be 0..3.
+///
+/// # Confidence
+/// high - the four identical blocks are literal.
+pub unsafe fn fn_80741910(actor: usize) {
+    let source = platform::read_u16(actor + 0x514);
+    for slot in 0..4 {
+        let base = actor + 0x394 + slot * 0x10;
+        if platform::read_u8(base + 4) == 0 {
+            platform::write_u16(actor + 0x4C4 + slot * 2, 0);
+        } else {
+            let index = platform::read_i32(base) as usize;
+            platform::write_u16(actor + index * 2 + 0x4C4, source);
+        }
+    }
+}
+
+/// Advances the first active point-token effect record of the marker actor.
+///
+/// The body walks the 16 `0x20`-byte records at `+0x514` and returns from inside
+/// the first active one. It steps the smoothed limit `+0x3D4`, selects the
+/// oscillator band from the record offset, walks the four per-player slots
+/// `+0x394 + j*0x10` against the pad flags in `[0x80429F50][4*(j+1)]+0x14`,
+/// runs the integer oscillator `0x800DF890` and plays `0x12A`/`0x12E` when the
+/// oscillator crosses zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80741510` at `0x80741510` (1,016 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80741510_FUN_80741510.c`
+///
+/// # Arguments
+/// * `this` - marker actor: records `+0x514..+0x714`, slots `+0x394..+0x3DC`,
+///   scratch `+0x3D4..+0x3E8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rewrites six record fields, the smoothed limit, `+0x3E4`/`+0x3E8` and
+/// submits one point sound.
+///
+/// # Safety
+/// `this` must be live and `[0x80429F50]` must hold the four player objects.
+///
+/// # Confidence
+/// medium - all six record fields, both input arms and both sound ids are
+/// literal; `0x800DF890`, `0x80198FC0`, `0x802DE514` and `0x8015F470` stay
+/// address-named. The spec's `(f32)y` multiplier is the constant `10.0` in the
+/// shipped words (`li r5,10` at `0x80741674`).
+pub unsafe fn fn_80741510(this: usize) {
+    let players = platform::read_u32(0x8042_9F50) as usize;
+
+    // observed: the loop stops at the first active record, or at +0x714.
+    let mut record = this + 0x514;
+    loop {
+        if platform::read_u8(record + 0x1C) != 0 {
+            break;
+        }
+        record += 0x20;
+        if record >= this + 0x714 {
+            return;
+        }
+    }
+
+    // observed: the smoothed limit, with 1.0 while it has not reached the target.
+    let target = call_u32_f64(crate::platform::rel(0x8074_0F20), this as u32);
+    let step = if platform::read_f32(this + 0x3D4) as f64 <= target {
+        platform::read_f32(crate::platform::rel(0x807C_E090)) // observed: 1.0
+    } else {
+        platform::read_f32(crate::platform::rel(0x807C_E0CC)) // observed: 0.3
+    };
+    call_f64x2_u32(0x8015_F470, target, step as f64, (this + 0x3D4) as u32);
+
+    // observed: divisor 0x200 and the integer limit word.
+    platform::write_u16(record + 4, 0x200);
+    let limit = platform::read_f32(this + 0x3D4) as i32 as u16;
+    platform::write_u16(record + 8, limit);
+
+    // observed: band selection - selector 0 keeps the wide band.
+    if platform::read_u8(this + 0x3D8) == 0 {
+        platform::write_f32(this + 0x3E0, platform::read_f32(crate::platform::rel(0x807C_E0D4))); // 2.5
+        platform::write_u16(record + 0x0A, 8);
+        platform::write_u16(record + 0x0C, 0x20);
+    } else {
+        let offset = platform::read_u16(record) as i16;
+        let narrow = (offset as u16) <= 0x10
+            || (offset as u16).wrapping_add(0x10) <= 0xF;
+        if narrow {
+            platform::write_f32(this + 0x3E0, platform::read_f32(crate::platform::rel(0x807C_E08C))); // 0.0
+            platform::write_u16(record + 0x0A, 0);
+            platform::write_u16(record + 0x0C, 0);
+        } else {
+            platform::write_f32(this + 0x3E0, platform::read_f32(crate::platform::rel(0x807C_E0D0))); // 1.5
+        }
+    }
+    // observed: the band word is the truncated float, written after the arms.
+    platform::write_u16(record + 6, platform::read_f32(this + 0x3E0) as i32 as u16);
+
+    // observed: four player slots; `r30` advances by four per iteration.
+    let speed_scale = platform::read_f32(crate::platform::rel(0x807C_E0D8)); // observed: 135.0
+    for slot in 0..4usize {
+        let base = this + 0x394 + slot * 0x10;
+        if platform::read_i32(base) == -1 || platform::read_u8(base + 4) == 0 {
+            continue;
+        }
+        let player = platform::read_u32(players + 4 * (slot + 1)) as usize;
+        let flags = platform::read_u32(player + 0x14);
+        let speed = platform::read_f32(base + 8);
+        let x = platform::read_u16(record) as i16;
+        let y = platform::read_u16(record + 2) as i16;
+        if flags & 8 != 0 {
+            // observed: bit 3 - push the oscillator down while `y >= 0`.
+            if x > 0 {
+                platform::write_u16(record + 6, 4);
+            } else if y >= 0 {
+                let delta = (speed / speed_scale) * -10.0;
+                let shifted = x.wrapping_add(delta as i32 as i16);
+                platform::write_u16(record, shifted as u16);
+            }
+        } else if flags & 4 != 0 {
+            // observed: bit 2 - push it up while `y <= 0`.
+            if x < 0 {
+                platform::write_u16(record + 6, 4);
+            } else if y <= 0 {
+                let delta = (speed / speed_scale) * 10.0;
+                let shifted = x.wrapping_add(delta as i32 as i16);
+                platform::write_u16(record, shifted as u16);
+            }
+        }
+    }
+
+    // observed: the band is zeroed when the direction pair agrees on the sign.
+    let x = platform::read_u16(record) as i16;
+    let y = platform::read_u16(record + 2) as i16;
+    if y < 0 {
+        if x >= 0 {
+            platform::write_u16(record + 6, 0);
+        }
+    } else if x <= 0 {
+        platform::write_u16(record + 6, 0);
+    }
+
+    // unknown: 0x800DF890 is the integer oscillator; it rewrites +0x00/+0x02/
+    // +0x10 from the divisor, band, limit, range and wrap fields.
+    let hit = abi_call1!(0x800D_F890, record) as u16 as i16;
+
+    let previous = platform::read_i32(this + 0x3E4);
+    platform::write_i32(this + 0x3E8, previous);
+    let offset = platform::read_u16(record) as i16;
+    platform::write_i32(this + 0x3E4, offset as i32);
+    let crossed = (previous > 0 && offset <= 0) || (previous < 0 && offset >= 0);
+
+    // observed: `divw` runs unconditionally before the crossover test; the
+    // divisor is the record's `0x200` field. The volume call at `0x802D_E514`
+    // sits after the test, so it only runs when a crossing was detected.
+    let divisor = platform::read_u16(record + 4) as i16;
+    // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
+    let negated = (hit as i32).wrapping_neg();
+    let quotient = negated
+        .checked_div(divisor as i32)
+        .unwrap_or(if negated < 0 { -1 } else { 0 });
+
+    if crossed {
+        let volume = abi_call1!(0x802D_E514, quotient as u32) as u16 as i16;
+        let id = if platform::read_u32(this + 4) & 1 == 0 {
+            0x12Au32
+        } else {
+            0x12Eu32
+        };
+        let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + 0xAC);
+        abi_call5!(
+            0x8019_8FC0,
+            platform::read_u32(0x8042_9D60),
+            id,
+            position.as_ptr(),
+            volume as i32 as u32,
+            0u32
+        );
+    }
+}
+
+/// Advances the four-player result tally and the shared counter wheel.
+///
+/// Phase 1 claims one of the sixteen `+0x514` popup slots for each of the four
+/// `+0x4E4` request rows whose kind byte is `0..3` and differs from its previous
+/// kind. Phase 2 walks the four `+0x394` player records, skips empty, absent or
+/// suppressed ones and any record whose score is beaten by another live record,
+/// then advances the `s16` wheel angle at `+0x514` by a rate-dependent step.
+///
+/// # Original
+/// - Ghidra: `FUN_80741010` at `0x80741010` (612 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80741010_FUN_80741010.c`
+///
+/// # Arguments
+/// * `this` - the result page; requests `+0x4E4`, slots `+0x514` (also the
+///   shared wheel angle), players `+0x394`, wheel latches `+0x3D8`/`+0x3D9`.
+///
+/// # Returns
+/// Nothing; the body is a pure leaf.
+///
+/// # Safety
+/// `this` must be live and `+0x514` writable as both the slot base and the
+/// `s16` angle.
+///
+/// # Confidence
+/// high - both phases, all four blocked comparisons and the three rate arms are
+/// literal; `0x807CE0A0` is loaded with `lfd` and is the double `64.0`
+/// (`|angle| <= 64.0`), not the `3.25f` in its first word.
+pub unsafe fn fn_80741010(this: usize) {
+    let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // 0.0
+
+    // Phase 1: claim a popup slot per changed request row.
+    for i in 0..4usize {
+        let request = this + 0x4E4 + i * 0x0C;
+        let kind = platform::read_u8(request + 0x0A);
+        if (kind as u32) < 4 && kind != platform::read_u8(request + 0x0B) {
+            for j in 0..16usize {
+                let slot = this + 0x514 + j * 0x20;
+                if platform::read_u8(slot + 0x1C) == 0 {
+                    platform::write_u8(slot + 0x1C, 1);
+                    platform::write_u8(slot + 0x1D, kind);
+                    platform::write_f32(slot + 0x14, zero);
+                    platform::write_f32(slot + 0x18, zero);
+                    break;
+                }
+            }
+        }
+    }
+
+    let upper = platform::read_f32(crate::platform::rel(0x807C_E0A8)); // 0.1
+    let lower = platform::read_f32(crate::platform::rel(0x807C_E0AC)); // -0.1
+    let divisor = platform::read_f32(crate::platform::rel(0x807C_E0B0)); // 100.0
+    let gain = platform::read_f32(crate::platform::rel(0x807C_E0B4)); // 160.0
+    let clamp = platform::read_f32(crate::platform::rel(0x807C_E0B8)); // 480.0
+
+    // Phase 2: advance the wheel once per live, leading player record.
+    for k in 0..4usize {
+        let record = this + k * 0x10;
+        let id = platform::read_i32(record + 0x394);
+        if id == -1
+            || platform::read_u8(record + 0x398) == 0
+            || platform::read_u8(record + 0x399) != 0
+        {
+            continue;
+        }
+
+        let score = platform::read_f32(record + 0x39C);
+        let mut blocked = false;
+        for j in 0..4usize {
+            if j == k {
+                continue;
+            }
+            let other = this + j * 0x10;
+            let other_id = platform::read_i32(other + 0x394);
+            if other_id != -1
+                && other_id != id
+                && score < platform::read_f32(other + 0x39C)
+            {
+                blocked = true;
+            }
+        }
+        if blocked {
+            continue;
+        }
+
+        if platform::read_u8(this + 0x3D8) != 0 && platform::read_u8(this + 0x3D9) == 0 {
+            let angle = platform::read_u16(this + 0x514) as i16 as f64;
+            if angle.abs() <= 64.0 {
+                platform::write_i32(this + 0x3DC, 4);
+            }
+        }
+
+        let rate = platform::read_f32(record + 0x3A0);
+        let delta: i32;
+        if rate < 0.0 || upper < rate {
+            if rate >= 0.0 || rate < lower {
+                let mut step = rate * (score / divisor) * gain;
+                if clamp < step {
+                    step = clamp;
+                }
+                delta = step as i32;
+            } else {
+                delta = -16;
+            }
+        } else {
+            delta = 16;
+        }
+        let angle = platform::read_u16(this + 0x514) as i16;
+        platform::write_u16(this + 0x514, (angle as i32 + delta) as u16);
+    }
+}
+
+/// Harvests the current enemy records into the four marker slots.
+///
+/// Every slot record (`+0x394`, four of them, stride `0x10`) keeps one frame of
+/// history: its `+0x04` byte shifts into `+0x05`, `+0x04` is cleared and both
+/// floats are zeroed. The same shift runs once for the `+0x3D8` "any slot live"
+/// byte into `+0x3D9`. Then every node of the intrusive list at `+0x4A0` whose
+/// object is alive (`+0x38C == 1`) and whose type virtual (`+0x60` vtable slot
+/// `+0x6C`) returns an index `0..3` refreshes that slot: the `0xC`-byte output
+/// record passed by the caller gets the id, the list node's `+0x24` float and
+/// the `0x800D2270` halfword, and the object's slot record becomes live with the
+/// node's `+0x1C`/`+0x24` floats.
+///
+/// # Original
+/// - Ghidra: `FUN_80740c90` at `0x80740C90` (388 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80740c90_FUN_80740c90.c`
+///
+/// # Arguments
+/// * `this` - the wave-64 marker actor; slot records `+0x394` (stride `0x10`),
+///   live byte `+0x3D8`, history byte `+0x3D9`, list head `+0x4A0`.
+/// * `records` - the caller's four `0xC`-byte output records: float `+0x00`,
+///   float `+0x04`, halfword `+0x08`, index byte `+0x0A`.
+///
+/// # Returns
+/// Nothing. The export's `void` is the `_savegpr` artefact; `r3`/`r4` survive.
+///
+/// # Side effects
+/// Shifts four slot records plus the `+0x3D8` latch, then rewrites the matching
+/// output record and slot record for every live list node.
+///
+/// # Safety
+/// `this` must be live, `records` must cover four entries, and each list node's
+/// `+0x04` object must expose the `+0x60` vtable with a `+0x6C` entry.
+///
+/// # Confidence
+/// high - the four `+0x394` blocks, the `0x807CE08C` (= `0.0f`) stores, the
+/// `0x3C`/`0x10` strides, the `0xFFFFFEFF` mask and the `0x4A0` list walk are
+/// literal; the `+0x60` vtable slot `+0x6C` is the same type virtual that
+/// [`fn_806a3960`]'s neighbours read as the character/type byte.
+pub unsafe fn fn_80740c90(this: usize, records: usize) {
+    // observed: 0x807CE08C is 0.0f.
+    let zero = platform::read_f32(crate::platform::rel(0x807C_E08C));
+
+    platform::write_u8(this + 0x3D9, platform::read_u8(this + 0x3D8));
+    platform::write_u8(this + 0x3D8, 0);
+
+    for slot in 0..4usize {
+        let base = this + 0x394 + slot * 0x10;
+        if platform::read_u32(base) != 0xFFFF_FFFF {
+            platform::write_u8(base + 5, platform::read_u8(base + 4));
+            platform::write_u8(base + 4, 0);
+            platform::write_f32(base + 8, zero);
+            platform::write_f32(base + 0xC, zero);
+        }
+    }
+
+    let mut node = platform::read_u32(this + 0x4A0) as usize;
+    while node != 0 {
+        let object = platform::read_u32(node + 4) as usize;
+        if object != 0 && platform::read_u8(object + 0x38C) == 1 {
+            let index = platform::read_u8(actor_method0(object, 0x6C) as usize) as i8;
+            if (index as u32) < 4 {
+                let out = records + index as usize * 0xC;
+                platform::write_f32(out, zero);
+                platform::write_f32(out + 4, platform::read_f32(node + 0x24));
+                // unknown: 0x800D2270 returns a halfword id for the list node.
+                platform::write_u16(out + 8, abi_call1!(0x800D_2270, node) as u16);
+                platform::write_u8(out + 0xA, index as u8);
+
+                let slot = this + index as usize * 0x10;
+                platform::write_u8(slot + 0x398, 1);
+                platform::write_f32(slot + 0x39C, platform::read_f32(node + 0x1C));
+                platform::write_f32(slot + 0x3A0, platform::read_f32(node + 0x24));
+                platform::write_u8(this + 0x3D8, 1);
+            }
+        }
+        node = platform::read_u32(node + 8) as usize;
+    }
+}
+
+/// [`fn_8073f810`] specialised for the second `nodeNN` table.
+///
+/// Identical body: the same `0x8023B300`/`+0x8` resolution, the same
+/// sixteen-name scan (now `0x807CDFF0`), the same `sth` delta and the same
+/// `0x801C0500` copy pair, but the halfword table sits at `blob + 0x7E0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80740a60` at `0x80740A60` (204 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80740a60_FUN_80740a60.c`
+///
+/// # Arguments
+/// * `this` - holder whose `+0x4` word points at the halfword table block.
+/// * `_unused` - `r4` in the export; never read.
+/// * `out` - word holding the transform that receives the angle delta.
+/// * `key` - resource handle forwarded to `0x8023B300`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Same copy-out/copy-back of the `0x50`-byte transform as [`fn_8073f810`].
+///
+/// # Safety
+/// `this + 4` must point at a block with a sixteen-halfword table at `+0x7E0`;
+/// `out` must be a live transform word.
+///
+/// # Confidence
+/// high - the body matches [`fn_8073f810`] opcode for opcode; only the table
+/// base `0x807CDFF0` and the `+0x7E0` displacement differ, and both are read
+/// out of the raw words.
+pub unsafe fn fn_80740a60(this: usize, _unused: u32, out: *mut u32, key: u32) {
+    let base = platform::read_u32(this + 4) as usize;
+    let resolved = abi_call1!(0x8023_B300, key) as usize;
+    let offset = platform::read_u32(resolved + 8);
+
+    let mut previous = 0i16;
+    let mut matched = None;
+    for index in 0..16usize {
+        let entry = platform::read_u16(base + 0x7E0 + index * 2) as i16;
+        let name = if offset == 0 {
+            0
+        } else {
+            resolved + offset as usize
+        };
+        let wanted = platform::read_u32(crate::platform::rel(0x807C_DFF0) + index * 4) as usize;
+        if abi_call2!(0x802E_1AB4, name as u32, wanted as u32) == 0 {
+            matched = Some(entry.wrapping_sub(previous));
+            break;
+        }
+        previous = entry;
+    }
+
+    if let Some(delta) = matched {
+        let mut transform = crate::platform::GuestLocal::new( [0u32; 20]); // observed: 0x50-byte stack transform
+        let target = platform::read_u32(out as usize);
+        abi_call2!(0x801C_0500, target, transform.as_mut_ptr() as u32);
+        let mut angle = crate::platform::GuestLocal::new( delta);
+        abi_call2!(
+            0x8016_EEF0,
+            transform.as_mut_ptr() as u32,
+            (angle.as_mut_ptr() as *mut i16) as u32
+        );
+        abi_call2!(0x801C_0500, transform.as_mut_ptr() as u32, target);
+    }
+}
+
+
+/// Runs one frame of the marker actor's effect pipeline.
+///
+/// # Original
+/// - Ghidra: `FUN_807419C0` at `0x807419C0` (108 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807419c0_FUN_807419c0.c`
+///
+/// # Arguments
+/// - `actor`: marker actor advanced by one frame.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls the stale-slot prune, the record resets, the collect step and writes
+/// the new `+0x881` count.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// medium - the call order and the count store are literal, but two callees
+/// (`0x80741010`, `0x80741510`) are not reconstructed this pass and stay
+/// address-only calls with `// unknown:` notes.
+pub unsafe fn fn_807419c0(actor: usize) {
+    fn_80740ed0(actor);
+    // unknown: 0x80741010 records the live slots into the 0x514 records.
+    abi_call1!(crate::platform::rel(0x8074_1010), actor);
+    fn_80741280(actor);
+    fn_807412a0(actor);
+    fn_80741380(actor);
+    let count = fn_80741a30(actor, actor + 0x714);
+    platform::write_u8(actor + 0x881, count as u8);
+    // unknown: 0x80741510 is the per-frame record driver paired with +0x881.
+    abi_call1!(crate::platform::rel(0x8074_1510), actor);
+    fn_80741910(actor);
+}
+
+/// Collects the active `+0x514` records into a pointer array.
+///
+/// # Original
+/// - Ghidra: `FUN_80741A30` at `0x80741A30` (56 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80741a30_FUN_80741a30.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; records `+0x514..+0x714`.
+/// - `out`: 16-word array receiving the record addresses.
+///
+/// # Returns
+/// The number of collected records.
+///
+/// # Side effects
+/// Writes up to 16 words at `out`.
+///
+/// # Safety
+/// `out` must have room for one word per record (16).
+///
+/// # Confidence
+/// high - the body is the same collect loop as [`fn_80740250`] with the
+/// `+0x514` base.
+pub unsafe fn fn_80741a30(actor: usize, out: usize) -> usize {
+    let mut count = 0usize;
+    let mut record = actor + 0x514;
+    while record < actor + 0x714 {
+        if platform::read_u8(record + 0x1C) != 0 {
+            platform::write_u32(out + count * 4, record as u32);
+            count += 1;
+        }
+        record += 0x20;
+    }
+    count
+}
+
+/// Writes the actor's world transform from its position and three angles.
+///
+/// # Original
+/// - Ghidra: `FUN_80742010` at `0x80742010` (208 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80742010_FUN_80742010.c`
+///
+/// # Arguments
+/// - `actor`: marker actor; position `+0xAC..+0xB4`, angles `+0x100..+0x104`,
+///   matrix `+0x7C`, scale `+0xDC`, model/sub-object `+0x450`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds the matrix at `+0x7C` and copies it into `+0x450`.
+///
+/// # Safety
+/// `actor` must be live and its sub-objects constructed.
+///
+/// # Confidence
+/// high - the position/angle reads, the four matrix calls and the two copies
+/// are literal; `0x80064AF0` is the same angle normaliser used by
+/// [`fn_8074e7d0`]. The call order here is Y, X, Z and is preserved.
+pub unsafe fn fn_80742010(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+
+    // unknown: 0x80064AF0 normalises a position/angle pair; the third argument
+    // is the literal 1 in the export.
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (actor + 0x7C) as u32,
+    );
+
+    let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+
+    abi_call2!(0x8016_A170, actor + 0x450, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x450, actor + 0xDC);
+}
+
+/// Advances the marker actor's 16-slot angle tape and its 64-entry history
+/// ring.
+///
+/// The body walks the `+0x714` record-pointer array (count at `+0x881`). Each
+/// record's `+2` is a target `s16` and its `+0x14` a due time; while the running
+/// tape clock has reached the due time it steps the next `+0x7E0` slot toward
+/// the target with `0x8015F4F0`, up to sixteen slots per call. It then appends
+/// the last value to the ring at `+0x800` and replays older ring entries into
+/// the remaining slots.
+///
+/// # Original
+/// - Ghidra: `FUN_80741a70` at `0x80741A70` (552 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80741a70_FUN_80741a70.c`
+///
+/// # Arguments
+/// * `this` - marker actor; current angle `+0x4D2`, record pointers `+0x714`
+///   (count `+0x881`), 16-slot tape `+0x7E0`, ring index `+0x880` and the
+///   64-halfword ring `+0x800`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Steps up to sixteen tape slots (0x200 per step), advances the ring index,
+/// stores the current value and copies the remaining slots out of the ring.
+///
+/// # Safety
+/// `this` must be live with the record array and the tape initialised; every
+/// record pointer must be readable at `+2` and `+0x14`.
+///
+/// # Confidence
+/// high - the loop bounds, the two floats, the ring mask and both strides are
+/// literal, and the only `psq` words in the body are the `f29`/`f30`/`f31`
+/// save bracket.
+pub unsafe fn fn_80741a70(this: usize) {
+    // observed: 0x807CE08C is 0.0f (the tape clock) and 0x807CE0DC is 8.0f.
+    let mut current = platform::read_u16(this + 0x4D2) as i16;
+    let mut clock = 0.0f32;
+    let step = 8.0f32;
+    let mut emitted = 0usize;
+
+    let records = platform::read_u8(this + 0x881) as usize;
+    for index in 0..records {
+        let record = platform::read_u32(this + 0x714 + index * 4) as usize;
+        let target = platform::read_u16(record + 2) as i16;
+        let due = platform::read_f32(record + 0x14);
+        while due >= clock && emitted != 16 {
+            let mut value = crate::platform::GuestLocal::new( platform::read_u16(this + 0x7E0 + emitted * 2) as i16);
+            // unknown: 0x8015F4F0 steps an `s16` angle toward a target by 0x200.
+            abi_call3!(
+                0x8015_F4F0,
+                ((value.as_mut_ptr() as *mut i16)) as u32,
+                (target as i32) as u32,
+                0x200
+            );
+            clock += step;
+            platform::write_u16(this + 0x7E0 + emitted * 2, *value as u16);
+            current = *value;
+            emitted += 1;
+        }
+    }
+
+    let next = platform::read_u8(this + 0x880).wrapping_add(1);
+    platform::write_u8(this + 0x880, next);
+    let ring = (next & 0x3F) as usize;
+    platform::write_u16(this + 0x800 + ring * 2, current as u16);
+
+    if emitted < 16 {
+        let remaining = 16 - emitted;
+        let mut dst = this + 0x7E0 + emitted * 2;
+        // observed: as shipped the source index moves two halfwords per step
+        // while the destination advances one, so the replay reverses the tape.
+        let mut source = ring.wrapping_sub(1);
+        for _ in 0..(remaining >> 3) {
+            for _ in 0..8 {
+                source = source.wrapping_sub(2) & 0x3F;
+                platform::write_u16(dst, platform::read_u16(this + 0x800 + source * 2));
+                dst += 2;
+            }
+        }
+        let mut rest = remaining & 7;
+        while rest != 0 {
+            source = source.wrapping_sub(2) & 0x3F;
+            platform::write_u16(dst, platform::read_u16(this + 0x800 + source * 2));
+            dst += 2;
+            rest -= 1;
+        }
+    }
+}
+
+/// Tail-branches to [`fn_80741a70`].
+///
+/// # Original
+/// - Ghidra: `FUN_80741ca0` at `0x80741CA0` (4 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80741ca0_thunk_FUN_80741a70.c`
+///
+/// # Arguments
+/// * `this` - forwarded unchanged in `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// The callee's effects.
+///
+/// # Safety
+/// `this` must be live.
+///
+/// # Confidence
+/// high - the body is the single tail branch `b 0x80741A70`.
+pub unsafe fn fn_80741ca0(this: usize) {
+    fn_80741a70(this)
+}
