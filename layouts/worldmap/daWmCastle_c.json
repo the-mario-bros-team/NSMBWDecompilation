@@ -39,7 +39,7 @@
     {
       "offset": 664,
       "size": 4,
-      "type": "u32",
+      "type": "i32",
       "name": "unk_298"
     },
     {

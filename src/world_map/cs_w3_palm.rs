@@ -260,9 +260,9 @@ pub unsafe fn fn_8078d710(this: usize) {
     let mut angle_x = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut angle_y = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut angle_z = crate::platform::GuestLocal::new( [0u16; 2]);
-    angle_x[0] = (body.angle().x() as u16);
-    angle_y[0] = (body.angle().y() as u16);
-    angle_z[0] = (body.angle().z() as u16);
+    angle_x[0] = body.angle().x() as u16;
+    angle_y[0] = body.angle().y() as u16;
+    angle_z[0] = body.angle().z() as u16;
 
     call_f32x3_u32(
         PSMTX_TRANS,

@@ -122,7 +122,7 @@ pub unsafe fn fn_80760a80(door: usize) -> u32 {
     // observed: 0x80761880 is a paired-single body; it is called by address.
     abi_call1!(crate::platform::rel(0x8076_1880), door);
 
-    let slot = (course.unk_238() as i32);
+    let slot = course.unk_238() as i32;
     vmethod0(door + slot as usize * 0x2C + 0x1B4, 0x14);
     vmethod0(door + 0x1A8, 0x1C);
     1
@@ -450,7 +450,7 @@ pub unsafe fn fn_80760f40(door: usize) {
 /// high - the four branches and three stores are literal.
 pub unsafe fn fn_80760ff0(door: usize) {
     let course = DaWmCourse::at(door);
-    match (course.unk_240() as i32) {
+    match course.unk_240() as i32 {
         0 => {
             if course.unk_23c() == 0 {
                 return;
@@ -653,7 +653,7 @@ pub unsafe fn fn_80761310(door: usize) -> u32 {
             && (fbase.params() & 0xFF) == 0x17
             && call0_ret(crate::platform::rel(0x8079_1CE0)) != 0)
     {
-        match (course.unk_244() as i32) {
+        match course.unk_244() as i32 {
             0 => course.set_unk_244(1),
             1 => {
                 abi_call6!(

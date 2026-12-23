@@ -445,12 +445,12 @@ pub unsafe fn fn_8075f270(this: usize) {
     // observed: `stb`/`stw`/`stb` clear the timer latch, the state and the
     // raised flag before any query runs.
     castle.set_unk_2b0(0);
-    castle.set_unk_298((-1) as u32);
+    castle.set_unk_298(-1);
     castle.set_unk_2a0(0);
 
     if abi_call1!(0x800F_D8A0, this) == 0 {
         if abi_call1!(0x800F_D820, this) == 1 {
-            castle.set_unk_298((10) as u32);
+            castle.set_unk_298(10);
         }
     } else {
         let mode = abi_call1!(0x800F_D820, this);
@@ -463,20 +463,20 @@ pub unsafe fn fn_8075f270(this: usize) {
             );
             let handle = abi_call1!(0x800F_D920, this);
             if handle == 0 {
-                castle.set_unk_298((9) as u32);
+                castle.set_unk_298(9);
             } else {
                 let inner = abi_call1!(D_WM_LIB_HAS_KOOPA_SHIP_STOP, handle);
                 if inner == 0 {
-                    castle.set_unk_298((0x1B) as u32);
+                    castle.set_unk_298(0x1B);
                 } else {
                     let leaf = abi_call1!(D_WM_LIB_IS_KOOPA_SHIP_ON_CURRENT_WORLD, inner);
-                    castle.set_unk_298((if leaf == 0 { 9 } else { 0x1C }) as u32);
+                    castle.set_unk_298(if leaf == 0 { 9 } else { 0x1C });
                 }
             }
             abi_call1!(crate::platform::rel(0x8075_F980), this);
         } else if mode == 6 {
             let sub = abi_call1!(0x800F_D880, this);
-            castle.set_unk_298((if sub == 0 { 0xB } else { 10 }) as u32);
+            castle.set_unk_298(if sub == 0 { 0xB } else { 10 });
             abi_call1!(crate::platform::rel(0x8075_F980), this);
         } else if mode == 5 || mode == 7 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
@@ -485,7 +485,7 @@ pub unsafe fn fn_8075f270(this: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_ED08)),
                 (this + 0x1B8) as u32,
             );
-            castle.set_unk_298((9) as u32);
+            castle.set_unk_298(9);
             abi_call1!(crate::platform::rel(0x8075_F980), this);
         } else if (mode == 0 || mode == 8) && abi_call1!(0x800F_D880, this) == 0 {
             castle.set_unk_2a0(1);
@@ -499,11 +499,11 @@ pub unsafe fn fn_8075f270(this: usize) {
         }
     }
 
-    if (castle.unk_298() as i32) >= 0 {
+    if castle.unk_298() >= 0 {
         abi_call5!(
             0x8010_16B0,
             platform::read_u32(0x8042_A1AC),
-            (castle.unk_298() as i32) as u32,
+            castle.unk_298() as u32,
             this,
             platform::read_u32(0x8042_A1A0),
             200u32
@@ -515,7 +515,7 @@ pub unsafe fn fn_8075f270(this: usize) {
     // predicate and its result is the handle the next query receives.
     let gate = call0_ret(0x800F_C370);
     if gate == 0 && abi_call1!(D_WM_LIB_IS_KOOPA_SHIP_ON_CURRENT_WORLD, gate) != 0 {
-        let state = (castle.unk_298() as i32);
+        let state = castle.unk_298();
         if (state as u32).wrapping_sub(0x1B) <= 1 {
             // observed: the destination of the first message is never read.
             // `addi r6,r1,0x14`, left unwritten: 0x800F2A00 keeps this slot's
@@ -529,7 +529,7 @@ pub unsafe fn fn_8075f270(this: usize) {
                 scratch.as_mut_ptr(),
                 0u32
             );
-            if (castle.unk_298() as i32) == 0x1C {
+            if castle.unk_298() == 0x1C {
                 // `addi r6,r1,8`: 0x800F2A00 keeps this slot's address in `0x80429D98`.
                 let position = crate::platform::GuestLocal::at_frame(8, [
                     body.pos().x(),

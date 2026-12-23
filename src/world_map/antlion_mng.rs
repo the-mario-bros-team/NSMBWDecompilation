@@ -159,7 +159,7 @@ pub unsafe fn fn_8075b8e0(this: usize) {
 pub unsafe fn fn_8075c070(this: usize) -> u32 {
     let antlion_mng = DaWmAntlionMng::at(this);
     let mut finished = 0u32;
-    let state = (antlion_mng.unk_1a4() as i32);
+    let state = antlion_mng.unk_1a4() as i32;
     if state == 1 {
         antlion_mng.set_unk_1ac(0x3C);
         antlion_mng.set_unk_1a4(2);

@@ -210,9 +210,9 @@ pub unsafe fn fn_8075a9a0(actor: usize) {
 pub unsafe fn fn_8075aa50(actor: usize) {
     let anchor = DaWmAnchor::at(actor);
     let body = DBaseActor::at(actor);
-    let source_x = (body.angle().x() as u16);
-    let source_y = (body.angle().y() as u16);
-    let source_z = (body.angle().z() as u16);
+    let source_x = body.angle().x() as u16;
+    let source_y = body.angle().y() as u16;
+    let source_z = body.angle().z() as u16;
 
     // observed: the three float locals in the C body are the position
     // arguments of 0x801C0BD0; Ghidra lost them and printed only the matrix.
