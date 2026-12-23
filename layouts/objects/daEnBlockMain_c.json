@@ -1,0 +1,188 @@
+{
+  "name": "daEnBlockMain_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "note": "Offsets and widths from the block's main.dol functions (0x80020910..0x80022810); callback names come from the symbol map (callBackF/H/W = foot, head, wall).",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "head_sensor_flags",
+      "note": "sensor line passed to dBc_c::set as the head sensor (HopCoinBgcheckSet)"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "i32",
+      "name": "head_sensor_left"
+    },
+    {
+      "offset": 1324,
+      "size": 4,
+      "type": "i32",
+      "name": "head_sensor_right"
+    },
+    {
+      "offset": 1328,
+      "size": 4,
+      "type": "i32",
+      "name": "head_sensor_height"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "u32",
+      "name": "hit_mask",
+      "note": "bits tested by the collision callbacks to accept a hit"
+    },
+    {
+      "offset": 1608,
+      "size": 4,
+      "type": "u32",
+      "name": "item_created",
+      "note": "set to 1 once the block has produced its item; item creation returns early if set"
+    },
+    {
+      "offset": 1612,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64c",
+      "note": "set by common_callBackH when hit_mask & 8; makes ObjBgHitCheck answer 3"
+    },
+    {
+      "offset": 1616,
+      "size": 16,
+      "type": "u32[4]",
+      "name": "player_item_mode",
+      "note": "one word per player, filled by the item-mode function 0x800221E0"
+    },
+    {
+      "offset": 1632,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_660"
+    },
+    {
+      "offset": 1639,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_667",
+      "note": "set when a particular item actor is knocked by the block"
+    },
+    {
+      "offset": 1640,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "foot_players",
+      "note": "players on top (callBackF), indexed by player number, -1 = none"
+    },
+    {
+      "offset": 1644,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "head_players",
+      "note": "players who hit from below (common_callBackH)"
+    },
+    {
+      "offset": 1648,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "wall_players",
+      "note": "players who hit from a side (side_block_moveset)"
+    },
+    {
+      "offset": 1652,
+      "size": 1,
+      "type": "u8",
+      "name": "last_wall_player"
+    },
+    {
+      "offset": 1653,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "foot_handled",
+      "note": "set elsewhere; ObjBg_PonCheck skips these players"
+    },
+    {
+      "offset": 1661,
+      "size": 1,
+      "type": "u8",
+      "name": "wall_hit_pending",
+      "note": "enemy_only_callBackW"
+    },
+    {
+      "offset": 1662,
+      "size": 1,
+      "type": "u8",
+      "name": "wall_hit_arg"
+    },
+    {
+      "offset": 1663,
+      "size": 1,
+      "type": "u8",
+      "name": "head_hit",
+      "note": "set by callBackH: the block was hit from below"
+    },
+    {
+      "offset": 1664,
+      "size": 1,
+      "type": "u8",
+      "name": "hit_type",
+      "note": "1 = head, 2 = foot, 3 = wall"
+    },
+    {
+      "offset": 1669,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "foot_seen"
+    },
+    {
+      "offset": 1673,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_689"
+    },
+    {
+      "offset": 1674,
+      "size": 1,
+      "type": "u8",
+      "name": "foot_flags",
+      "note": "bit 0: a hip-attack status was seen; bit 1: counting hit"
+    },
+    {
+      "offset": 1675,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_68b"
+    },
+    {
+      "offset": 1677,
+      "size": 1,
+      "type": "u8",
+      "name": "move_dir",
+      "note": "2 = the block bounces up, 3 = down"
+    },
+    {
+      "offset": 1680,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_690",
+      "note": "2 selects the alternate spawn depth"
+    },
+    {
+      "offset": 1684,
+      "size": 1,
+      "type": "u8",
+      "name": "hit_player",
+      "note": "player number of the last hit, written by ObjBgHitCheck"
+    }
+  ]
+}

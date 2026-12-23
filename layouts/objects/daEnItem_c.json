@@ -110,7 +110,8 @@
       "offset": 3408,
       "size": 4,
       "type": "f32",
-      "name": "unk_d50"
+      "name": "spawn_y",
+      "note": "height the item rose from (UpMove sets pos.y to it)"
     },
     {
       "offset": 3420,
@@ -125,6 +126,12 @@
       "name": "unk_d60"
     },
     {
+      "offset": 3432,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_d68"
+    },
+    {
       "offset": 3436,
       "size": 4,
       "type": "i32",
@@ -133,20 +140,30 @@
     {
       "offset": 3444,
       "size": 4,
-      "type": "u32",
-      "name": "unk_d74"
+      "type": "i32",
+      "name": "state_timer",
+      "note": "counted down by the item states"
     },
     {
       "offset": 3448,
       "size": 4,
       "type": "u32",
-      "name": "unk_d78"
+      "name": "appear_phase",
+      "note": "0 start, 1 effect running, 2 done (appear effect 0x80A85F10)"
     },
     {
       "offset": 3452,
       "size": 4,
       "type": "u32",
-      "name": "unk_d7c"
+      "name": "pop_timer",
+      "note": "frames before the pop motion (0x80A86750)"
+    },
+    {
+      "offset": 3456,
+      "size": 4,
+      "type": "u32",
+      "name": "pop_frame",
+      "note": "index into the pop speed tables, 0..6"
     },
     {
       "offset": 3460,
@@ -158,13 +175,21 @@
       "offset": 3464,
       "size": 4,
       "type": "u32",
-      "name": "unk_d88"
+      "name": "clip_index",
+      "note": "current animation: out, out2, out3, wait, wait2"
+    },
+    {
+      "offset": 3468,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_d8c"
     },
     {
       "offset": 3472,
       "size": 4,
       "type": "u32",
-      "name": "unk_d90"
+      "name": "owner_player",
+      "note": "player number passed to getPlayer"
     },
     {
       "offset": 3476,
@@ -194,7 +219,8 @@
       "offset": 3492,
       "size": 4,
       "type": "i32",
-      "name": "unk_da4"
+      "name": "follow_mode",
+      "note": "1 follows the parent's lift in y, 2 in x"
     },
     {
       "offset": 3496,
@@ -212,7 +238,8 @@
       "offset": 3504,
       "size": 4,
       "type": "u32",
-      "name": "unk_db0"
+      "name": "red_coin_item",
+      "note": "nonzero selects the Wm_ob_redcioinitem effect"
     },
     {
       "offset": 3516,
@@ -230,13 +257,13 @@
       "offset": 3528,
       "size": 2,
       "type": "u16",
-      "name": "unk_dc8"
+      "name": "pop_phase"
     },
     {
       "offset": 3530,
       "size": 2,
       "type": "u16",
-      "name": "unk_dca"
+      "name": "item_type"
     },
     {
       "offset": 3532,
@@ -290,7 +317,8 @@
       "offset": 3570,
       "size": 1,
       "type": "u8",
-      "name": "unk_df2"
+      "name": "go_left",
+      "note": "selects the sign of the pop's horizontal speed"
     },
     {
       "offset": 3571,
@@ -338,13 +366,20 @@
       "offset": 3584,
       "size": 1,
       "type": "u8",
-      "name": "unk_e00"
+      "name": "flash_visible",
+      "note": "toggled by the red-coin flash state"
     },
     {
       "offset": 3586,
       "size": 1,
       "type": "u8",
-      "name": "unk_e02"
+      "name": "appear_delay"
+    },
+    {
+      "offset": 3587,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e03"
     },
     {
       "offset": 3588,
@@ -356,19 +391,20 @@
       "offset": 3592,
       "size": 4,
       "type": "u32",
-      "name": "unk_e08"
+      "name": "flash_timer"
     },
     {
       "offset": 3596,
       "size": 4,
       "type": "u32",
-      "name": "unk_e0c"
+      "name": "flash_count"
     },
     {
       "offset": 3600,
       "size": 1,
       "type": "u8",
-      "name": "unk_e10"
+      "name": "on_floor",
+      "note": "set by KinokoMove from EnBgCheck"
     },
     {
       "offset": 3656,

@@ -236,11 +236,13 @@ pub unsafe fn fn_806c9b70(actor: usize) -> u32 {
 pub unsafe fn fn_806c9940(this: usize) -> u32 {
     let mut result = 0u32;
     let mut node = platform::read_u32(this + 0x5D4) as usize;
+    // observed: one 76-byte stack record at `r1+8` for every element, so the
+    // ids collected from earlier elements are still there for the next one.
+    let mut buffer = crate::platform::GuestLocal::new([0u8; 76]);
     while node != 0 {
         let element = platform::read_u32(node + 4) as usize;
         let state = platform::read_u8(element + 0x38C);
         if state != 1 || abi_call1!(0x8013_AAA0, element) == 0 {
-            let mut buffer = crate::platform::GuestLocal::new( [0u8; 76]); // observed: 76-byte stack record
             result = abi_call3!(
                 crate::platform::rel(0x806C_97D0),
                 element,
