@@ -16895,6 +16895,43 @@ impl DaEnGokubutoBigPileUpper {
     #[inline] pub fn list_owner_addr(&self) -> u32 { self.addr + Self::OFFSET_LIST_OWNER as u32 }
 }
 
+/// `daEnGuraRock_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaEnGuraRock { pub addr: u32 }
+impl DaEnGuraRock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3D4: usize = 0x3d4;
+    #[inline] pub fn unk_3d4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3D4 as u32 }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
+    pub const OFFSET_UNK_3F4: usize = 0x3f4;
+    #[inline] pub fn unk_3f4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3F4 as u32 }
+    pub const OFFSET_UNK_400: usize = 0x400;
+    #[inline] pub fn unk_400_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_400 as u32 }
+    pub const OFFSET_UNK_40C: usize = 0x40c;
+    #[inline] pub fn unk_40c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_40C as u32 }
+    pub const OFFSET_UNK_41C: usize = 0x41c;
+    #[inline] pub unsafe fn unk_41c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_41C) }
+    #[inline] pub unsafe fn set_unk_41c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_41C, v) }
+    pub const OFFSET_UNK_46E: usize = 0x46e;
+    #[inline] pub unsafe fn unk_46e(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_46E) as i16 }
+    #[inline] pub unsafe fn set_unk_46e(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_46E, v as u16) }
+    pub const OFFSET_UNK_480: usize = 0x480;
+    #[inline] pub unsafe fn unk_480(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_480) }
+    #[inline] pub unsafe fn set_unk_480(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_480, v) }
+    pub const OFFSET_UNK_485: usize = 0x485;
+    #[inline] pub unsafe fn unk_485(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_485) }
+    #[inline] pub unsafe fn set_unk_485(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_485, v) }
+    pub const OFFSET_UNK_486: usize = 0x486;
+    #[inline] pub unsafe fn unk_486(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_486) }
+    #[inline] pub unsafe fn set_unk_486(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_486, v) }
+}
+
 /// `daEnGuraYuka_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnGuraYuka { pub addr: u32 }
@@ -53240,6 +53277,20 @@ mod tests {
         assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_5C4, 0x5c4);
         assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_5E0, 0x5e0);
         assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_LIST_OWNER, 0x5f0);
+    }
+
+    #[test]
+    fn da_en_gura_rock_c_layout() {
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_3D4, 0x3d4);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_3F0, 0x3f0);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_3F4, 0x3f4);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_400, 0x400);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_40C, 0x40c);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_41C, 0x41c);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_46E, 0x46e);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_480, 0x480);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_485, 0x485);
+        assert_eq!(DaEnGuraRock::OFFSET_UNK_486, 0x486);
     }
 
     #[test]
