@@ -1,0 +1,9 @@
+{
+  "name": "nw4rSndDetailStrmPlayerElem34",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":2072,"size":4,"type":"u32","name":"unk_818"}
+  ]
+}

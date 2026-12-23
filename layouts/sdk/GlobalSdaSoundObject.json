@@ -1,0 +1,17 @@
+{
+  "name": "GlobalSdaSoundObject",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":16,"size":4,"type":"i32","name":"unk_10"},
+    {"offset":20,"size":4,"type":"i32","name":"unk_14"},
+    {"offset":28,"size":2,"type":"u16","name":"unk_1c"},
+    {"offset":31,"size":1,"type":"u8","name":"unk_1f"},
+    {"offset":32,"size":1,"type":"u8","name":"unk_20"},
+    {"offset":56,"size":1,"type":"u8","name":"unk_38"},
+    {"offset":57,"size":1,"type":"u8","name":"unk_39"},
+    {"offset":62,"size":1,"type":"u8","name":"unk_3e"},
+    {"offset":68,"size":1,"type":"u8","name":"unk_44"}
+  ]
+}

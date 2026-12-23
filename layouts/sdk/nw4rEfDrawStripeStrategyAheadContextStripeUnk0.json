@@ -1,0 +1,12 @@
+{
+  "name": "nw4rEfDrawStripeStrategyAheadContextStripeUnk0",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":36,"size":4,"type":"u32","name":"unk_24"},
+    {"offset":60,"size":4,"type":"u32","name":"unk_3c"},
+    {"offset":66,"size":2,"type":"u16","name":"unk_42"},
+    {"offset":80,"size":2,"type":"u16","name":"unk_50"}
+  ]
+}

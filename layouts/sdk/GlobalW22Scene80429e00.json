@@ -1,0 +1,10 @@
+{
+  "name": "GlobalW22Scene80429e00",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":64,"size":4,"type":"f32","name":"unk_40"},
+    {"offset":68,"size":4,"type":"f32","name":"unk_44"}
+  ]
+}

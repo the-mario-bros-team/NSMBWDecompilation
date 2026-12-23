@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{GlobalDat80429d80D, GlobalW18Ui8042a488, GlobalW18Ui8042a488Unk0, GlobalW22Scene80429e00};
 use crate::game::player::*;
 
 
@@ -450,7 +451,7 @@ pub unsafe fn d_audio_init(params: u32) {
     platform::write_u32(block_ptr + 0x1C, W213A_RECORD_TAG_0D00000_A);
 
     let dispatcher = platform::read_u32(W18_UI_8042A488) as usize;
-    let post = platform::read_u32(platform::read_u32(dispatcher) as usize + 8) as usize;
+    let post = platform::read_u32(GlobalW18Ui8042a488::at(dispatcher).unk_0() as usize + 8) as usize;
     platform::call2(post, dispatcher as u32, block_ptr as u32);
 
     let sound_object = call0_r_A(W213A_FN_80109340_A) as usize;
@@ -1204,8 +1205,8 @@ pub unsafe fn d_audio_execute() {
     // `lwz r12,0xc(r12)`; `mtspr 288,r12`; `bcctr 20,0`. `r3` is untouched, so
     // the table pointer is the callee's first (and only) argument.
     let table = platform::read_u32(W18_UI_8042A488) as usize;
-    let vtable = platform::read_u32(table) as usize;
-    let method = platform::read_u32(vtable + 0x0C) as usize;
+    let vtable = GlobalW18Ui8042a488::at(table).unk_0() as usize;
+    let method = GlobalW18Ui8042a488Unk0::at(vtable).unk_c() as usize;
     let dispatch = crate::platform::guest_fn!(method, fn(u32));
     dispatch(table as u32);
 }
@@ -1262,8 +1263,8 @@ pub unsafe fn d_audio_cvt_snd_objct_pos(out: usize, point: usize) {
     // observed 0x8006A424: `lwz r31,0xffffa780(r13)` = the `0x80429E00` scene;
     // 0x8006A428/0x8006A438: `lfs` of `scene+0x40` (width) and `scene+0x44`.
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
-    let width = read_f32(scene + 0x40);
-    let height = read_f32(scene + 0x44);
+    let width = GlobalW22Scene80429e00::at(scene).unk_40();
+    let height = GlobalW22Scene80429e00::at(scene).unk_44();
     // observed 0x8006A3F8: `lfs f1,0(r4)`; 0x8006A42C: `mr r3,r31`;
     // 0x8006A430: `bl 0x80082240`.
     let x = read_f32(point);
@@ -1329,10 +1330,10 @@ pub unsafe fn d_audio_cvt_snd_objct_pos(out: usize, point: usize) {
 pub unsafe fn d_audio_cvt_snd_objct_pos_8006a4b0(dst: usize, src: usize) {
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
     let x = read_f32(src);
-    let sx = read_f32(scene + 0x40);
+    let sx = GlobalW22Scene80429e00::at(scene).unk_40();
 
     let projected = w213d_call_f32_owner(FN_80082240_D, x, scene as u32);
-    let sy = read_f32(scene + 0x44);
+    let sy = GlobalW22Scene80429e00::at(scene).unk_44();
     let xoff = projected + read_f32(F32_8042BBFC_D) * sx;
     let yctr = w213d_call0_f32(FN_800B30E0_D);
 
@@ -1560,7 +1561,7 @@ pub unsafe fn d_audio_prepare_game_bgm(a: u32, b: u32) {
 /// succeeds today; the call is still reproduced.
 pub unsafe fn d_audio_is_loaded_scene_snd() -> u32 {
     let handle = platform::read_u32(DAT_80429D80_D) as usize;
-    if handle != 0 && platform::read_u8(handle + 0x08) != 0 {
+    if handle != 0 && GlobalDat80429d80D::at(handle).unk_8() != 0 {
         platform::call1(FN_8016B7E0_D, handle as u32);
         platform::write_u32(DAT_80429D80_D, 0);
     }

@@ -1,0 +1,11 @@
+{
+  "name": "nw4rEfEmitterUnkBcUnk20",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":49184,"size":null,"type":"object","name":"unk_c020"},
+    {"offset":49244,"size":4,"type":"f32","name":"unk_c05c"},
+    {"offset":49248,"size":4,"type":"f32","name":"unk_c060"}
+  ]
+}
