@@ -21695,6 +21695,18 @@ impl DaWakiSearchMagKiller {
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
 }
 
+/// `daWakiSlipPenguin2_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiSlipPenguin2 { pub addr: u32 }
+impl DaWakiSlipPenguin2 {
+    pub const SIZE: usize = 0x3a8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
 /// `daWakiTobiPuku_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaWakiTobiPuku { pub addr: u32 }
@@ -124187,6 +124199,11 @@ mod tests {
     #[test]
     fn da_waki_search_mag_killer_c_layout() {
         assert_eq!(DaWakiSearchMagKiller::SIZE, 0x3d8);
+    }
+
+    #[test]
+    fn da_waki_slip_penguin2_c_layout() {
+        assert_eq!(DaWakiSlipPenguin2::SIZE, 0x3a8);
     }
 
     #[test]
