@@ -584,7 +584,7 @@ pub unsafe fn fn_80726c90(this: usize, source: usize) {
 /// # Confidence
 /// high - the three stores and both virtual slots are literal.
 pub unsafe fn fn_80726fc0(this: usize, holder: usize) {
-    let holder_vtable = platform::read_u32(holder + 0x60) as usize;
+    let holder_vtable = platform::read_u32(holder + DBase::OFFSET_VPTR) as usize;
     let character_of = platform::read_u32(holder_vtable + 0x6C) as usize;
     let character = abi_call1!(character_of, holder) as usize;
     crate::game::layouts::DActor::at(this as usize).set_owner_player((platform::read_u8(character)) as i8);
