@@ -1,0 +1,56 @@
+{
+  "name": "NANDRequestBlock801d86e0",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/dvd.rs."
+}

@@ -17,6 +17,30 @@
       "type": "u16",
       "name": "efb_height",
       "note": "GXRenderModeObj::efbHeight"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_18"
+    },
+    {
+      "offset": 25,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_19"
     }
   ]
 }

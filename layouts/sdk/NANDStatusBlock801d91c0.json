@@ -1,0 +1,14 @@
+{
+  "name": "NANDStatusBlock801d91c0",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/dvd.rs."
+}

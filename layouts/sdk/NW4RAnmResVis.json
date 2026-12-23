@@ -1,0 +1,32 @@
+{
+  "name": "NW4RAnmResVis",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

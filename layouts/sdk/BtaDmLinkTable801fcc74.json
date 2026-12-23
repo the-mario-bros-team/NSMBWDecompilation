@@ -1,0 +1,14 @@
+{
+  "name": "BtaDmLinkTable801fcc74",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/input.rs."
+}

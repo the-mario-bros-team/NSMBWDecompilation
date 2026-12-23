@@ -1,0 +1,146 @@
+{
+  "name": "OSContext",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c"
+    },
+    {
+      "offset": 408,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_198"
+    },
+    {
+      "offset": 412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_19c"
+    },
+    {
+      "offset": 416,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1a0"
+    },
+    {
+      "offset": 418,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1a2"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4"
+    },
+    {
+      "offset": 712,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2c8"
+    },
+    {
+      "offset": 714,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2ca"
+    },
+    {
+      "offset": 716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2cc"
+    },
+    {
+      "offset": 720,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2d0"
+    },
+    {
+      "offset": 724,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2d4"
+    },
+    {
+      "offset": 728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2d8"
+    },
+    {
+      "offset": 744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e8"
+    },
+    {
+      "offset": 748,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2ec"
+    },
+    {
+      "offset": 752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2f0"
+    },
+    {
+      "offset": 756,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2f4"
+    },
+    {
+      "offset": 760,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2f8"
+    },
+    {
+      "offset": 772,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_304"
+    },
+    {
+      "offset": 776,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_308"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

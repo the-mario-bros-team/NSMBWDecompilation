@@ -1,0 +1,38 @@
+{
+  "name": "KpadReport801de910",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 41,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_29"
+    },
+    {
+      "offset": 42,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2a"
+    },
+    {
+      "offset": 160,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a0"
+    },
+    {
+      "offset": 201,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c9"
+    },
+    {
+      "offset": 202,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ca"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/input.rs."
+}

@@ -1,0 +1,92 @@
+{
+  "name": "WpadExtRecord801e55c0",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_1"
+    },
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_2"
+    },
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_3"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_4"
+    },
+    {
+      "offset": 5,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_5"
+    },
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_6"
+    },
+    {
+      "offset": 7,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_7"
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_8"
+    },
+    {
+      "offset": 9,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_9"
+    },
+    {
+      "offset": 10,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_a"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_b"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_c"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_d"
+    },
+    {
+      "offset": 47,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_2f"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/input.rs."
+}
