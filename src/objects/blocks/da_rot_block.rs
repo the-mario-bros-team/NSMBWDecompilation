@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DActor, DBaseActor, DaRotBlock};
 
 
 // ---------------------------------------------------------------------------
@@ -51,12 +52,12 @@ use crate::game::player::*;
 /// `0x800621AC` (real body 188 bytes; 192 in `functions.tsv` with the pad).
 pub unsafe fn fn_800620f0(object: usize, a: f32, b: f32) {
     write_f32(
-        object + 0xAC,
-        read_f32(object + 0xAC) + F32_HALF_8042BAA8_D * a,
+        object + DBaseActor::OFFSET_POS,
+        DBaseActor::at(object).pos().x() + F32_HALF_8042BAA8_D * a,
     );
     write_f32(
-        object + 0xB0,
-        read_f32(object + 0xB0) + F32_NEG_HALF_8042BAAC_D * b,
+        object + DBaseActor::OFFSET_POS + 4,
+        DBaseActor::at(object).pos().y() + F32_NEG_HALF_8042BAAC_D * b,
     );
 
     // observed 0x800620FC `fcmpu cr0,f1,f2` + 0x80062128 `bc 4,1`: the branch
@@ -65,22 +66,22 @@ pub unsafe fn fn_800620f0(object: usize, a: f32, b: f32) {
     // the GT bit clear in both cases.
     let max = if a > b { a } else { b };
     let extent = F32_ONE_AND_HALF_8042BAB0_D * max;
-    write_f32(object + 0x318, extent);
-    write_f32(object + 0x31C, extent);
-    write_f32(object + 0x320, F32_ZERO_8042BAB4_D);
-    write_f32(object + 0x324, F32_ZERO_8042BAB4_D);
+    DActor::at(object).visible_size().set_x(extent);
+    DActor::at(object).visible_size().set_y(extent);
+    DActor::at(object).visible_offset().set_x(F32_ZERO_8042BAB4_D);
+    DActor::at(object).visible_offset().set_y(F32_ZERO_8042BAB4_D);
 
     // observed 0x80062138/0x80062140: `fneg` of both extents, scaled by 0.5.
-    write_f32(object + 0x4D0, F32_HALF_8042BAA8_D * -a);
-    write_f32(object + 0x4D4, F32_HALF_8042BAA8_D * b);
-    write_f32(object + 0x4D8, F32_HALF_8042BAA8_D * a);
-    write_f32(object + 0x4DC, F32_HALF_8042BAA8_D * -b);
+    DaRotBlock::at(object).set_unk_4d0(F32_HALF_8042BAA8_D * -a);
+    DaRotBlock::at(object).set_unk_4d4(F32_HALF_8042BAA8_D * b);
+    DaRotBlock::at(object).set_unk_4d8(F32_HALF_8042BAA8_D * a);
+    DaRotBlock::at(object).set_unk_4dc(F32_HALF_8042BAA8_D * -b);
 
     platform::call4(
         FN_80062600_D,
         object as u32,
         (object + 0x3EC) as u32,
-        (object + 0x4D0) as u32,
-        (object + 0x4D0) as u32,
+        (object + DaRotBlock::OFFSET_UNK_4D0) as u32,
+        (object + DaRotBlock::OFFSET_UNK_4D0) as u32,
     );
 }
