@@ -22535,6 +22535,21 @@ impl RemoconCannonTarget {
     #[inline] pub unsafe fn set_unk_14d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14D4, v) }
 }
 
+/// `rotarionGhostProbe_c`
+#[derive(Clone, Copy)]
+pub struct RotarionGhostProbe { pub addr: u32 }
+impl RotarionGhostProbe {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_UNK_B0: usize = 0xb0;
+    #[inline] pub unsafe fn unk_b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_B0) }
+    #[inline] pub unsafe fn set_unk_b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_B0, v) }
+}
+
 /// `sakasaManager_c`
 #[derive(Clone, Copy)]
 pub struct SakasaManager { pub addr: u32 }
@@ -124734,6 +124749,12 @@ mod tests {
     #[test]
     fn remocon_cannon_target_c_layout() {
         assert_eq!(RemoconCannonTarget::OFFSET_UNK_14D4, 0x14d4);
+    }
+
+    #[test]
+    fn rotarion_ghost_probe_c_layout() {
+        assert_eq!(RotarionGhostProbe::OFFSET_UNK_AC, 0xac);
+        assert_eq!(RotarionGhostProbe::OFFSET_UNK_B0, 0xb0);
     }
 
     #[test]
