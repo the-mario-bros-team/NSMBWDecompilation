@@ -7,6 +7,7 @@
 
 use crate::game::stage::*;
 use crate::game::layouts::{DActor, DBase, DBaseActor};
+use crate::game::layouts::{DaLiftNormalModelDraw};
 
 
 // ---------------------------------------------------------------------------
@@ -258,7 +259,7 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
     let raw = read_f32(W106_F_687C) * read_f32(this + DActor::OFFSET_UNK_128);
     let y = read_f32(point + 4);
     let x = read_f32(point) + raw;
-    let base = if read_i32(this + 300) == 1 {
+    let base = if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         read_f32(W106_F_6878)
     } else {
         read_f32(W106_F_6874)
@@ -329,7 +330,7 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
 pub unsafe fn fn_800c07b0(this: usize) {
     let angles = [
         read_u16(this + DBaseActor::OFFSET_ACCEL),
-        read_u16(this + 0x11E),
+        DaLiftNormalModelDraw::at(this).unk_11e(),
         read_u16(this + DBaseActor::OFFSET_FLAGS_120),
     ];
     let heading = angles[2] as i16;
@@ -360,7 +361,7 @@ pub unsafe fn fn_800c07b0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + DBaseActor::OFFSET_ANGLE),
     ]);
     crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, third.as_mut_ptr() as usize, 1, heading));
-    if read_i32(this + 300) == 1 {
+    if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         third[2] -= read_f32(W106_F_6878);
     }
     let translate = [zero, zero, zero];
