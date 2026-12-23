@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn};
 use crate::game::layouts::{DaPropBlock, FBase};
+use crate::game::layouts::{DaPropBlockOwner};
 
 
 /// Constructs a `daPowBlock_c` actor in caller-provided storage.
@@ -521,7 +522,7 @@ pub unsafe fn fn_80726750(this: usize) {
 /// medium - all constants and branches are literal; `0x800B2EE0` is an
 /// unnamed two-way random/side selector.
 pub unsafe fn fn_80726c90(this: usize, source: usize) {
-    let kind = platform::read_u8(source + 0x38C) as i8;
+    let kind = DActor::at(source).kind() as i8;
     if kind == 1 || kind == 2 {
         if this == 0 || abi_call1!(0x8007_0CB0, this + DActor::OFFSET_BC) == 0 {
             let side = abi_call1!(0x800B_2EE0, 2) as usize;
@@ -542,7 +543,7 @@ pub unsafe fn fn_80726c90(this: usize, source: usize) {
             }
         }
     } else if kind == 3 {
-        let contact = platform::read_u16(source + 8).wrapping_sub(0x19C);
+        let contact = FBase::at(source).profile_name().wrapping_sub(0x19C);
         if contact < 2 {
             let side = abi_call1!(0x800B_2EE0, 2) as usize;
             let horizontal = platform::read_u32(crate::platform::rel(0x807C_D290) + side * 4);
@@ -753,8 +754,8 @@ pub unsafe fn fn_807272c0(this: usize) {
 
     let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     if carrier != 0 {
-        x = platform::read_u32(carrier + 0xAC);
-        y = platform::read_f32(carrier + 0xB0);
+        x = DBaseActor::at(carrier).pos().x().to_bits();
+        y = DBaseActor::at(carrier).pos().y();
     }
 
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_818(crate::game::layouts::DaPropBlock::at(this as usize).unk_818() | 0x8000_0000);
@@ -967,7 +968,7 @@ pub unsafe fn fn_80727720(this: usize) {
     let flags = crate::game::layouts::DActor::at(this as usize).unk_12c();
     if flags & 2 == 0 && flags & 1 == 0 && abi_call2!(0x8005_6CF0, carrier, 4) == 0 {
         let pitch = abi_call1!(0x8012_9910, carrier) as i16;
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((platform::read_u16(carrier + 0x102) as i16).wrapping_add(pitch) as u16) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((DBaseActor::at(carrier).angle().y()).wrapping_add(pitch) as u16) as i16);
     } else {
         let thrown = flags & 2 != 0;
         if thrown {
@@ -1053,7 +1054,7 @@ pub unsafe fn fn_807278f0(this: usize) {
     // 0x807CD2B8 = { 2.5f, -2.5f }, 0x807CD2C0 = 0.75f, 0x807CD2C4 = -1.5f.
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let launch = platform::read_f32(crate::platform::rel(0x807C_D2B8) + direction * 4)
-        + platform::read_f32(crate::platform::rel(0x807C_D2C0)) * platform::read_f32(carrier + 0xE8);
+        + platform::read_f32(crate::platform::rel(0x807C_D2C0)) * DBaseActor::at(carrier).speed().x();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_D2C4)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(launch);
@@ -1217,7 +1218,7 @@ pub unsafe fn fn_807268c0(this: usize, node_index: u32, transform: usize, model:
 
     let owner = platform::read_u32(this + 4) as usize;
     // observed: `lha` of the signed halfword at +0x854.
-    let angle = platform::read_u16(owner + 0x854) as i16 as i32;
+    let angle = DaPropBlockOwner::at(owner).unk_854() as i32;
     // observed: mulli 90, srawi 14, addze -> truncation toward zero.
     let scaled = angle * 90;
     let mut degrees = scaled >> 14;
@@ -1235,7 +1236,7 @@ pub unsafe fn fn_807268c0(this: usize, node_index: u32, transform: usize, model:
     abi_call2!(0x8024_1AA0, transform, components.as_ptr());
 
     let scale = crate::platform::GuestLocal::new( [
-        platform::read_f32(owner + 0x84C),
+        DaPropBlockOwner::at(owner).unk_84c(),
         1.0f32, // observed: 0x807CD278
         1.0f32,
     ]);
