@@ -17356,7 +17356,7 @@ const BUILD_TRANSLATION_MATRIX: usize = 0x8023_82B0;
 /// the receiver. Wave 248 shipped exactly that transposition
 /// (`ptmf_scall(descriptor, object)`) and it compiled silently because both
 /// parameters were `usize`. Wrapping the descriptor in its own type makes the
-/// swap a compile error at every [`ptmf_scall`] / [`fn_802dcbfc_target`] call
+/// swap a compile error at every [`ptmf_scall`] / [`ptmf_scall_target`] call
 /// and at every `interface_call_desc*` helper in `game::bases`.
 #[derive(Clone, Copy)]
 #[repr(transparent)]
@@ -17415,7 +17415,7 @@ impl Descriptor {
 /// and the descriptor field roles follow from the CodeWarrior
 /// pointer-to-member representation; no symbol names the descriptor.
 pub unsafe fn ptmf_scall(this: usize, pmf: Descriptor) -> u32 {
-    let (target, receiver) = fn_802dcbfc_target(this, pmf);
+    let (target, receiver) = ptmf_scall_target(this, pmf);
     let call = crate::platform::guest_fn!(target, fn(usize) -> u32);
     call(receiver)
 }
@@ -17451,7 +17451,7 @@ pub unsafe fn ptmf_scall(this: usize, pmf: Descriptor) -> u32 {
 ///
 /// # Confidence
 /// high - identical arithmetic to [`ptmf_scall`], which this now owns.
-pub unsafe fn fn_802dcbfc_target(this: usize, pmf: Descriptor) -> (usize, usize) {
+pub unsafe fn ptmf_scall_target(this: usize, pmf: Descriptor) -> (usize, usize) {
     // observed: the descriptor is read before `r3` is adjusted.
     let pmf = pmf.address();
     let this_delta = Ptmf::at(pmf).unk_0() as usize;

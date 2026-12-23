@@ -832,7 +832,7 @@ pub unsafe fn d_course_select_manager_execute_state_push_anime_end_wait(this: us
 /// high - the `0x8`/`0x4` flag tests, the `0x900` request, the `0x800B53A0`
 /// fallback and the `0x20` frame bit are literal.
 pub unsafe fn d_course_select_manager_execute_state_save_button_select(this: usize) {
-    fn_807c2a_like(this, crate::platform::rel(0x8083_4740));
+    course_select_execute_save_button_select_shared(this, crate::platform::rel(0x8083_4740));
 }
 
 /// Second copy of [`d_course_select_manager_execute_state_save_button_select`], using descriptor `0x808348C0`.
@@ -857,7 +857,7 @@ pub unsafe fn d_course_select_manager_execute_state_save_button_select(this: usi
 /// # Confidence
 /// high - byte-for-byte identical to [`d_course_select_manager_execute_state_save_button_select`] apart from the descriptor.
 pub unsafe fn d_course_select_manager_execute_state_interrupt_save_button_select(this: usize) {
-    fn_807c2a_like(this, crate::platform::rel(0x8083_48C0));
+    course_select_execute_save_button_select_shared(this, crate::platform::rel(0x8083_48C0));
 }
 
 /// Destroys the `+0x18` member and optionally releases the object.

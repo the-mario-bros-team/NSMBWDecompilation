@@ -6926,7 +6926,7 @@ pub unsafe fn select_go_and_come_move_handler_800d7880(this: u32) {
     for i in 0..8u32 {
         let index = i & 3;
         let mode = read_u32(0x8042_CB00u32.wrapping_add((i >> 2).wrapping_mul(4)) as usize);
-        let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(
+        let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(
             this as usize,
             crate::runtime::cpp::Descriptor::new(0x802F_2C58 + (index as usize) * 12),
         );

@@ -8319,7 +8319,7 @@ pub unsafe fn d_bc_check_wall_common(this: usize, index: u32, mask: u32) -> u32 
         // descriptor for `__ptmf_scall` (`0x802DCBFC`). The call helpers cannot
         // set r12, so resolve the member pointer here and call its target.
         let pmf = crate::runtime::cpp::Descriptor::new(PMF_80355F20_F as usize);
-        let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(this, pmf);
+        let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(this, pmf);
         let extra = call_f32_u32x3_F(target, 0.0, receiver as u32, flags, index);
         if extra != 0 {
             result = extra;

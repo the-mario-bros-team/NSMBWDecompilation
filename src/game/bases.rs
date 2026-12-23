@@ -5729,7 +5729,7 @@ pub unsafe fn noop_806001f0() {}
 ///
 /// # Safety
 /// Same as [`d_course_select_manager_execute_state_save_button_select`].
-pub(crate) unsafe fn fn_807c2a_like(this: usize, descriptor: u32) {
+pub(crate) unsafe fn course_select_execute_save_button_select_shared(this: usize, descriptor: u32) {
     let sub = DBasesNP::at(this).unk_530() as usize;
     if Da2DPlayerSub::at(sub).unk_297() != 0 {
         return;
@@ -5913,7 +5913,7 @@ pub(crate) unsafe fn interface_call_desc(descriptor: Descriptor, object: u32) ->
 /// register it does not build itself (`r4..r7`) reaches the dispatched method
 /// unchanged. [`interface_call`] can only forward `r3`, so a thunk that puts a
 /// value in `r4` cannot use it. This variant resolves the descriptor with
-/// [`crate::runtime::cpp::fn_802dcbfc_target`] and calls the entry point with
+/// [`crate::runtime::cpp::ptmf_scall_target`] and calls the entry point with
 /// the adjusted receiver in `r3` and `a` in `r4`, which is exactly the
 /// register assignment the original tail call produces.
 ///
@@ -5956,7 +5956,7 @@ pub(crate) unsafe fn interface_call2<R: crate::platform::GuestRet>(
 /// # Safety
 /// Same as [`interface_call2`].
 pub(crate) unsafe fn interface_call_desc2<R: crate::platform::GuestRet>(descriptor: Descriptor, object: u32, a: u32) -> R {
-    let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(object as usize, descriptor);
+    let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(object as usize, descriptor);
     let call = crate::platform::guest_fn!(target, fn(usize, u32) -> R);
     call(receiver, a)
 }
@@ -6011,7 +6011,7 @@ pub(crate) unsafe fn interface_call_desc3<R: crate::platform::GuestRet>(
     a: u32,
     b: u32,
 ) -> R {
-    let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(object as usize, descriptor);
+    let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(object as usize, descriptor);
     let call = crate::platform::guest_fn!(target, fn(usize, u32, u32) -> R);
     call(receiver, a, b)
 }
@@ -6092,7 +6092,7 @@ pub(crate) unsafe fn interface_call_desc4<R: crate::platform::GuestRet>(
     b: u32,
     c: u32,
 ) -> R {
-    let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(object as usize, descriptor);
+    let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(object as usize, descriptor);
     let call = crate::platform::guest_fn!(target, fn(usize, u32, u32, u32) -> R);
     call(receiver, a, b, c)
 }
@@ -6154,7 +6154,7 @@ pub(crate) unsafe fn interface_call_desc5<R: crate::platform::GuestRet>(
     c: u32,
     d: u32,
 ) -> R {
-    let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(object as usize, descriptor);
+    let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(object as usize, descriptor);
     let call = crate::platform::guest_fn!(target, fn(usize, u32, u32, u32, u32) -> R);
     call(receiver, a, b, c, d)
 }
@@ -6187,7 +6187,7 @@ pub(crate) unsafe fn interface_call_f32_1<R: crate::platform::GuestRet>(
     a: u32,
 ) -> R {
     let descriptor = Descriptor::new(interface + offset as usize);
-    let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(object as usize, descriptor);
+    let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(object as usize, descriptor);
     let call = crate::platform::guest_fn!(target, fn(usize, f32, u32) -> R);
     call(receiver, x, a)
 }

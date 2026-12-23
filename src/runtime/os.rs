@@ -30440,7 +30440,7 @@ unsafe fn w104_eval_curve5(t: f64, out: usize, count: usize, record: usize, src:
 /// `0` = identity basis, `4` = three raw floats, `8` = rotation only,
 /// `0xC` = scale + rotation, `0x10` = translation only,
 /// `0x14` = scale + translation, `0x18` = rotation + translation and
-/// `0x1C` = all three. The arms are [`fn_80241280_w228b`]..[`fn_802415d0_w228b`].
+/// `0x1C` = all three. The arms are [`anm_result_identity_80241280`]..[`anm_result_scale_rotate_translate_802415d0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80241690` at `0x80241690` (1124 bytes)
@@ -30495,14 +30495,14 @@ pub unsafe fn nw4r_g3d_res_anm_chr_get_anm_result(t: f64, record: usize, slot: u
     // a byte offset `0..0x1C`; `lwzx r12,r6,r0` at `0x802416F8` loads the arm
     // from `0x802F8510` and `bcctr` at `0x8024170C` tail-dispatches into it.
     match ((kind >> 0x14) & 0x1c) >> 2 {
-        0 => fn_80241280_w228b(t, slot, table, element),
-        1 => fn_802413a0_w228b(t, slot, table, element),
-        2 => fn_80241330_w228b(t, slot, table, element),
-        3 => fn_80241490_w228b(t, slot, table, element),
-        4 => fn_802412a0_w228b(t, slot, table, element),
-        5 => fn_80241530_w228b(t, slot, table, element),
-        6 => fn_802413e0_w228b(t, slot, table, element),
-        _ => fn_802415d0_w228b(t, slot, table, element),
+        0 => anm_result_identity_80241280(t, slot, table, element),
+        1 => anm_result_scale_802413a0(t, slot, table, element),
+        2 => anm_result_rotate_80241330(t, slot, table, element),
+        3 => anm_result_scale_rotate_80241490(t, slot, table, element),
+        4 => anm_result_translate_802412a0(t, slot, table, element),
+        5 => anm_result_scale_translate_80241530(t, slot, table, element),
+        6 => anm_result_rotate_translate_802413e0(t, slot, table, element),
+        _ => anm_result_scale_rotate_translate_802415d0(t, slot, table, element),
     }
 }
 
@@ -30666,7 +30666,7 @@ unsafe fn w228b_translation(t: f64, slot: usize, element: usize, values: usize) 
 ///
 /// # Confidence
 /// high - the four stores and the tail branch are literal.
-pub unsafe fn fn_80241280_w228b(t: f64, slot: usize, table: usize, element: usize) {
+pub unsafe fn anm_result_identity_80241280(t: f64, slot: usize, table: usize, element: usize) {
     let _ = (t, table, element);
     w228b_default_scale(slot);
     call1(0x801c_04d0, (slot + 0x1c) as u32);
@@ -30679,7 +30679,7 @@ pub unsafe fn fn_80241280_w228b(t: f64, slot: usize, table: usize, element: usiz
 /// - Extent: `0x802413A0..0x802413E0` (64 bytes), frame `-0x10`, `blr` at
 ///   `0x802413DC`; no padding before the next arm.
 /// - Table: slot 1; the word at `0x802F8514` holds `0x802413A0` (same dispatch
-///   as [`fn_80241280_w228b`]).
+///   as [`anm_result_identity_80241280`]).
 /// - Evidence: `work/wave228/laneB_disasm.txt`
 ///
 /// # Role
@@ -30697,7 +30697,7 @@ pub unsafe fn fn_80241280_w228b(t: f64, slot: usize, table: usize, element: usiz
 ///
 /// # Confidence
 /// high - call order and destination offsets are literal.
-pub unsafe fn fn_802413a0_w228b(t: f64, slot: usize, table: usize, element: usize) {
+pub unsafe fn anm_result_scale_802413a0(t: f64, slot: usize, table: usize, element: usize) {
     let _ = table;
     w104_eval_three(t, slot + 4, element, element + 8);
     call1(0x801c_04d0, (slot + 0x1c) as u32);
@@ -30729,7 +30729,7 @@ pub unsafe fn fn_802413a0_w228b(t: f64, slot: usize, table: usize, element: usiz
 /// # Confidence
 /// high - the three default stores, both calls and the `oris 0x8000` flag are
 /// literal.
-pub unsafe fn fn_80241330_w228b(t: f64, slot: usize, table: usize, element: usize) {
+pub unsafe fn anm_result_rotate_80241330(t: f64, slot: usize, table: usize, element: usize) {
     w228b_default_scale(slot);
     w104_eval_curve5(t, slot, table, element, element + 8);
     w228b_mark_rotation(slot);
@@ -30760,7 +30760,7 @@ pub unsafe fn fn_80241330_w228b(t: f64, slot: usize, table: usize, element: usiz
 ///
 /// # Confidence
 /// high - cursor chaining is explicit (`mr r7,r3` after the first `bl`).
-pub unsafe fn fn_80241490_w228b(t: f64, slot: usize, table: usize, element: usize) {
+pub unsafe fn anm_result_scale_rotate_80241490(t: f64, slot: usize, table: usize, element: usize) {
     let next = w104_eval_three(t, slot + 4, element, element + 8);
     w104_eval_curve5(t, slot, table, element, next);
     w228b_mark_rotation(slot);
@@ -30791,7 +30791,7 @@ pub unsafe fn fn_80241490_w228b(t: f64, slot: usize, table: usize, element: usiz
 ///
 /// # Confidence
 /// high - the identity call and the three-column copy are literal.
-pub unsafe fn fn_802412a0_w228b(t: f64, slot: usize, table: usize, element: usize) {
+pub unsafe fn anm_result_translate_802412a0(t: f64, slot: usize, table: usize, element: usize) {
     let _ = table;
     w228b_default_scale(slot);
     call1(0x801c_04d0, (slot + 0x1c) as u32);
@@ -30822,7 +30822,7 @@ pub unsafe fn fn_802412a0_w228b(t: f64, slot: usize, table: usize, element: usiz
 ///
 /// # Confidence
 /// high - `mr r31,r3` carries the first cursor into `r5` of the second call.
-pub unsafe fn fn_80241530_w228b(t: f64, slot: usize, table: usize, element: usize) {
+pub unsafe fn anm_result_scale_translate_80241530(t: f64, slot: usize, table: usize, element: usize) {
     let _ = table;
     let next = w104_eval_three(t, slot + 4, element, element + 8);
     call1(0x801c_04d0, (slot + 0x1c) as u32);
@@ -30855,7 +30855,7 @@ pub unsafe fn fn_80241530_w228b(t: f64, slot: usize, table: usize, element: usiz
 ///
 /// # Confidence
 /// high - `mr r5,r3` hands the rotation cursor to `0x80241020`.
-pub unsafe fn fn_802413e0_w228b(t: f64, slot: usize, table: usize, element: usize) {
+pub unsafe fn anm_result_rotate_translate_802413e0(t: f64, slot: usize, table: usize, element: usize) {
     w228b_default_scale(slot);
     let next = w104_eval_curve5(t, slot, table, element, element + 8);
     w228b_mark_rotation(slot);
@@ -30886,7 +30886,7 @@ pub unsafe fn fn_802413e0_w228b(t: f64, slot: usize, table: usize, element: usiz
 ///
 /// # Confidence
 /// high - the two cursor hand-offs and all four stores are literal.
-pub unsafe fn fn_802415d0_w228b(t: f64, slot: usize, table: usize, element: usize) {
+pub unsafe fn anm_result_scale_rotate_translate_802415d0(t: f64, slot: usize, table: usize, element: usize) {
     let next = w104_eval_three(t, slot + 4, element, element + 8);
     let next = w104_eval_curve5(t, slot, table, element, next) as usize;
     w228b_translation(t, slot, element, next);

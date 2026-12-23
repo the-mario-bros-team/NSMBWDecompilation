@@ -21659,7 +21659,7 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     let mut reader = dynamic_module_control.unk_14() as usize;
     if reader == 0 {
-        return fn_801605b0_fail(this);
+        return register_module_file_fail(this);
     }
     let size = (ModuleReader::at(reader).unk_48().wrapping_add(0x1F)) & !0x1F;
     let end = reader + size as usize;
@@ -21674,11 +21674,11 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
             0x20,
         );
         if block == 0 {
-            return fn_801605b0_fail(this);
+            return register_module_file_fail(this);
         }
         dynamic_module_control.set_unk_18(block);
         if platform::call2(W286_FN_801B1F20, reader as u32, block) == 0 {
-            return fn_801605b0_fail(this);
+            return register_module_file_fail(this);
         }
     } else {
         let needed = size.wrapping_add(ModuleReader::at(reader).unk_20());
@@ -21697,11 +21697,11 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
                     0x20,
                 );
                 if block == 0 {
-                    return fn_801605b0_fail(this);
+                    return register_module_file_fail(this);
                 }
                 dynamic_module_control.set_unk_18(block);
                 if platform::call2(W286_FN_801B1F30, reader as u32, block) == 0 {
-                    return fn_801605b0_fail(this);
+                    return register_module_file_fail(this);
                 }
                 platform::call3(
                     platform::read_u32(platform::read_u32(owner) as usize + 0x20) as usize,
@@ -21710,11 +21710,11 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
                     size,
                 );
             } else if platform::call2(W286_FN_801B1F30, reader as u32, end as u32) == 0 {
-                return fn_801605b0_fail(this);
+                return register_module_file_fail(this);
             }
         } else {
             if platform::call2(W286_FN_801B1F30, reader as u32, end as u32) == 0 {
-                return fn_801605b0_fail(this);
+                return register_module_file_fail(this);
             }
             platform::call3(
                 platform::read_u32(platform::read_u32(owner) as usize + 0x20) as usize,
@@ -21792,7 +21792,7 @@ pub unsafe fn forward_8008f8b0(this: usize) -> u32 {
 /// # Safety
 /// `this` must be live; non-zero `+0x18`/`+0x14` require a callable `+0x30`
 /// owner slot `+0x18`.
-unsafe fn fn_801605b0_fail(this: usize) -> u32 {
+unsafe fn register_module_file_fail(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     let owner = dynamic_module_control.unk_30() as usize;
     dynamic_module_control.set_unk_25(0);

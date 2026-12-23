@@ -18638,7 +18638,7 @@ pub unsafe fn d_pc_hit_check(this: usize, arg: u32) -> u32 {
     // member pointer is resolved here and its target called directly.
     let descriptor = 0x802F_11F0 + arg_view.unk_20() as usize * 12;
     let pmf = crate::runtime::cpp::Descriptor::new(descriptor);
-    let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(this, pmf);
+    let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(this, pmf);
     platform::call2(target, receiver as u32, arg)
 }
 
@@ -27647,7 +27647,7 @@ pub unsafe fn d_rc_set_ride_check_func(value: u32) {
 ///
 /// # Confidence
 /// high - every call and test is literal; the member-function call is
-/// resolved with `runtime::cpp::fn_802dcbfc_target`.
+/// resolved with `runtime::cpp::ptmf_scall_target`.
 pub unsafe fn d_rc_ride_check_normal(this: usize, rc: usize, r5: u32, r6: u32, r7: u32) -> u32 {
     let rc_view = DRideCtr::at(rc);
     let d_rc = DRc::at(this);
@@ -27657,7 +27657,7 @@ pub unsafe fn d_rc_ride_check_normal(this: usize, rc: usize, r5: u32, r6: u32, r
         .wrapping_add(u32::from(kind) * 24)
         .wrapping_add(flag * 12) as usize;
     let dispatch = |offset: f32| -> u32 {
-        let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(
+        let (target, receiver) = crate::runtime::cpp::ptmf_scall_target(
             this,
             crate::runtime::cpp::Descriptor::new(descriptor),
         );
