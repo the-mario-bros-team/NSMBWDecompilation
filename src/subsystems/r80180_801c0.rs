@@ -2494,7 +2494,8 @@ pub unsafe fn fn_80198fc0(
             matched = matched.wrapping_add(1);
             let next = read_u32(base as usize + 0x74).wrapping_sub(1);
             write_u32(base as usize + 0x74, next);
-            if best_count > next {
+            // `cmp` at 0x801990A4 is signed.
+            if (best_count as i32) > (next as i32) {
                 best_count = next;
                 best = index as i32;
             }
@@ -2568,7 +2569,11 @@ pub unsafe fn fn_80198fc0(
         );
         let inner = read_u32(slot as usize);
         if inner != 0 {
-            platform::call2(0x8026_7420, inner, 0);
+            crate::platform::guest_fn!(0x8026_7420, fn(u32, u32, f32) -> u32)(
+                inner,
+                0,
+                read_f32(record_ptr as usize),
+            );
         }
     }
 
