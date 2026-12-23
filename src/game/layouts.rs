@@ -9469,11 +9469,11 @@ impl DaEnBossKameck {
     pub const OFFSET_UNK_1084: usize = 0x1084;
     #[inline] pub unsafe fn unk_1084(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_1084) }
     #[inline] pub unsafe fn set_unk_1084(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_1084, v) }
-    pub const OFFSET_UNK_1090: usize = 0x1090;
-    #[inline] pub fn unk_1090_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1090 as u32 }
-    pub const OFFSET_UNK_10D0: usize = 0x10d0;
-    #[inline] pub unsafe fn unk_10d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_10D0) }
-    #[inline] pub unsafe fn set_unk_10d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_10D0, v) }
+    pub const OFFSET_MODEL_1090: usize = 0x1090;
+    #[inline] pub fn model_1090_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_1090 as u32 }
+    pub const OFFSET_ANIM_10D0: usize = 0x10d0;
+    #[inline] pub unsafe fn anim_10d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_10D0) }
+    #[inline] pub unsafe fn set_anim_10d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_10D0, v) }
     pub const OFFSET_UNK_1114: usize = 0x1114;
     #[inline] pub fn unk_1114_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1114 as u32 }
     pub const OFFSET_UNK_1228: usize = 0x1228;
@@ -22454,8 +22454,8 @@ mod tests {
         assert_eq!(DaEnBossKameck::OFFSET_UNK_E80, 0xe80);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_1080, 0x1080);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_1084, 0x1084);
-        assert_eq!(DaEnBossKameck::OFFSET_UNK_1090, 0x1090);
-        assert_eq!(DaEnBossKameck::OFFSET_UNK_10D0, 0x10d0);
+        assert_eq!(DaEnBossKameck::OFFSET_MODEL_1090, 0x1090);
+        assert_eq!(DaEnBossKameck::OFFSET_ANIM_10D0, 0x10d0);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_1114, 0x1114);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_1228, 0x1228);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_122C, 0x122c);
