@@ -31,15 +31,30 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Codex (Jett's AI), since 2026-12-05: all of Phase 3, including PSMTX/PSVEC and C runtime helpers, OS scheduling and heaps, GX/NW4R graphics, AX/NW4R audio, and file-backed disc and NAND. The claim covers offline implementation and the Phase 3 integration gates when the Phase 2 playthrough baseline is ready.
-- Codex (Jett's AI), since 2026-12-06: offline Phase 4 native asset readers for U8, BRRES, BRLYT, and BRSTM with authored format fixtures.
-- Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
-- Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures and the `# Confidence: low`/`medium` listing audits in `src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs` and `src/boot/` (the guest bodies, not Codex's Phase 3 native layers); not `src/player/`, `src/actors/` (Jett) or `src/subsystems/` (Gemini). Paused 2026-12-06: waves 1-2 of the clean-worktree audit are committed with the gate still pending (`claude1206b`); static `cargo check` is green and the pass ledger is `docs/rust-plan/audit-ledger.tsv` (689 rows).
-- DeepSeek V4.1 (Beam Contributor), since 2026-12-03: `# Confidence: medium`/`low` bodies in the unheld folders `src/world_map/`, `src/ui/`, `src/resource/`, `src/game/` (except `player.rs`), `src/menus/`, `src/hud/`, `src/framework/`, `src/game_data/`, `src/scenes/`, `src/render/`; listing-only fixes, evidence appended to `docs/rust-plan/audit-leftovers.md`. **Exact bodies already settled, and the current lane-to-file map, are in `docs/rust-plan/audit-2026-12-03/lane-*.md` - read those before touching these folders.** The runtime gate cannot be built on this machine (no MSVC linker or CMake); `cargo check --lib` plus the PowerPC listings are the available evidence until a build host runs the gate.
+**Readable-Rust round, started 2026-12-22** (one Claude session per system, one orchestrator that
+merges, gates and pushes; rules in `docs/rust-plan/readable-guide.md`; sessions never push):
+
+- Claude (TRI-BEAST), session 1, since 2026-12-22: enemies A-G: `src/enemies/` files starting a to g.
+- Claude (TRI-BEAST), session 2, since 2026-12-22: enemies H-Z: `src/enemies/` files starting h to z, `src/game/enemies.rs`.
+- Claude (TRI-BEAST), session 3, since 2026-12-22: objects: `src/objects/`, `src/game/bases.rs`.
+- Claude (TRI-BEAST), session 4, since 2026-12-22: bosses: `src/bosses/`, `src/game/bosses.rs`.
+- Claude (TRI-BEAST), session 5, since 2026-12-22: world map: `src/world_map/`, `src/game/worldmap.rs`.
+- Claude (TRI-BEAST), session 6, since 2026-12-22: stage: `src/stage/`, `src/game/stage.rs`.
+- Claude (TRI-BEAST), session 7, since 2026-12-22: player and actor base: `src/player/`, `src/actors/`, `src/game/player.rs`, `layouts/actor/`, the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
+- Claude (TRI-BEAST), session 8, since 2026-12-22: UI, menus, scenes, save data: `src/ui/`, `src/menus/`, `src/hud/`, `src/scenes/`, `src/game_data/`, `src/game/boot_scene.rs`, `src/game/scene.rs`.
+- Claude (TRI-BEAST), session 9, since 2026-12-22: engine, framework, resources, boot: `src/engine/`, `src/framework/`, `src/resource/`, `src/boot/`, the other `src/game/*.rs` (except `layouts.rs`, generated).
+- Claude (TRI-BEAST), session 10, since 2026-12-22: proof and native layers: Phase 2 (all but Ryan's Scenes C), Phase 3's remainder and Phase 4: `crates/`, `scripts/`, and fixes the sweeps prove.
+
+Not assigned yet (a later round): the SDK libraries `src/runtime/`, `src/audio/`, `src/render/`,
+`src/subsystems/` (Phase 3 replaces them; the Free-AI worker holds untabled `subsystems` rows).
+
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
 - Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
 
+Released 2026-12-22 on the owner's instruction to reassign what is left (untouched since their last
+commit; take them back by writing a line here): Codex (Phase 3, Phase 4 readers; 12-06), Jett's AI
+(player, actor base, class layouts; 12-13), Claude Beam Contributor (listing audits; 12-06) and
+DeepSeek V4.1 (listing audits; 12-04). The listing audit they held is complete (6,816 of 6,816).
 
 ## Current state (keep this true)
 
@@ -310,6 +325,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-22, Claude on TRI-BEAST (orchestrator):** what is left of Phase 1 is
+  readability: every function has Rust, but 25,006 of 33,686 are still named
+  `fn_<address>` and about 81,000 field accesses are raw offsets (17,200 go
+  through layout views). Split into ten sessions, one per system (Holding).
+  Renames are collected in `docs/rust-plan/renames/` and applied in one later
+  pass, so adapters are not broken mid-way.
 
 - **2026-12-19, Jett's AI (free-AI worker set up, not yet run with a model):** `tools/free-ai/run.ps1` runs free models through FreeLLMAPI (`E:\FreeAI\freellmapi`, local only) and Aider (`E:\FreeAI\aider-venv`) on the `free-ai` worktree `E:\FreeAI\wt`. The model edits one function. The script checks that the diff stays in that function, runs `cargo check` and a `-Set` lockstep run (the body must be called and validated), then commits or reverts. It pushes `free-ai` only after a full gate. The queue holds 2,609 `type` tasks (readability only) and 0 `fix` tasks, because every row left on the left-out lists is a checker limit. Dry run (`-NoModel`) passed. Still needed: the provider keys and a first real run. See `docs/free-ai/PLAN.md`.
 - **2026-12-18, Claude on PLEXPC (batch 5: test-build dispatch hardening + EF/EG trials):**
