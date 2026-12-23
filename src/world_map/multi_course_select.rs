@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDMultiCourseSelectSetPlayerPosRow;
 use crate::game::layouts::RecCopyRowPaneTransformsBase;
 use crate::game::layouts::RecCopyRowPaneTransformsSource;
 use crate::game::layouts::RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitRecDMultiCourseSelectFin;
@@ -2231,7 +2232,7 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
             let slot = platform::read_u32(crate::platform::rel(TBL_807C7A00) + player * 4);
             let number = abi_call1!(DA_PY_MNG_GET_PLAYER_INDEX, slot);
             if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, number) != 0 {
-                let source_index = platform::read_u32(row + entry * 4) as usize;
+                let source_index = RecDMultiCourseSelectSetPlayerPosRow::at(row).unk_0(entry) as usize;
                 if source_index != 0x23 {
                     let source = ptr_at(this + source_index * 4 + 0x380);
                     let target = ptr_at(this + slot as usize * 4 + 0x380);

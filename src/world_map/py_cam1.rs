@@ -135,7 +135,7 @@ pub unsafe fn move_actor_along_x_80c52730(actor: usize, enabled: i32, from: usiz
                     if edge <= from_x {
                         edge = cam_base.unk_24();
                     }
-                    dy = platform::read_f32(from + 4) - cam_base.unk_28();
+                    dy = RecMoveActorAlongXFrom::at(from).unk_4_f32() - cam_base.unk_28();
                     dx = from_x - edge;
                 } else {
                     dy = zero;

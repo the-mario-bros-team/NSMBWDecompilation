@@ -1,0 +1,19 @@
+{
+  "name": "nw4rLytResWindow",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "stride": 1
+    },
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2",
+      "stride": 1
+    }
+  ]
+}

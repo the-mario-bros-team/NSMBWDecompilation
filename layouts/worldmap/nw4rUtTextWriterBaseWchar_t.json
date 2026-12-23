@@ -1,0 +1,26 @@
+{
+  "name": "nw4rUtTextWriterBaseWchar_t",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "stride": 4
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0_x1",
+      "stride": 1
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4_x1",
+      "stride": 1
+    }
+  ]
+}

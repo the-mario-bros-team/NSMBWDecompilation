@@ -1,0 +1,23 @@
+{
+  "name": "RecNw4rEfDrawStrategyImplSetupTextureRead",
+  "fields": [
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_64"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64_u32"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88"
+    }
+  ]
+}

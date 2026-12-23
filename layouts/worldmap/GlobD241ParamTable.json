@@ -1,0 +1,77 @@
+{
+  "name": "GlobD241ParamTable",
+  "fields": [
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d4"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e0"
+    },
+    {
+      "offset": 284,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_11c"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_120"
+    },
+    {
+      "offset": 296,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_128"
+    },
+    {
+      "offset": 300,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_12c"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5f0"
+    }
+  ]
+}

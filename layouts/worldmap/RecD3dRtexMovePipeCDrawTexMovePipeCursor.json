@@ -1,0 +1,11 @@
+{
+  "name": "RecD3dRtexMovePipeCDrawTexMovePipeCursor",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    }
+  ]
+}

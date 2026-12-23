@@ -1,0 +1,12 @@
+{
+  "name": "nw4rSndDetailSeqTrack",
+  "fields": [
+    {
+      "offset": 151,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_97_x1",
+      "stride": 1
+    }
+  ]
+}

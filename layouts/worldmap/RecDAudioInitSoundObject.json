@@ -1,0 +1,11 @@
+{
+  "name": "RecDAudioInitSoundObject",
+  "fields": [
+    {
+      "offset": 484,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1e4"
+    }
+  ]
+}

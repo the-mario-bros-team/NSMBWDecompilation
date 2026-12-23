@@ -1,0 +1,12 @@
+{
+  "name": "nw4rSndDetailWsdPlayerUnk114",
+  "fields": [
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_70_x1",
+      "stride": 1
+    }
+  ]
+}

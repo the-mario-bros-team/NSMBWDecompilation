@@ -1,0 +1,19 @@
+{
+  "name": "RecNw4rEfEmitterCalcEmitterArray",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4",
+      "stride": 8
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6",
+      "stride": 8
+    }
+  ]
+}

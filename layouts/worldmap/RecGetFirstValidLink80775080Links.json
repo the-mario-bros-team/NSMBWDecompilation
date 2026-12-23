@@ -1,0 +1,12 @@
+{
+  "name": "RecGetFirstValidLink80775080Links",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_0",
+      "stride": 4
+    }
+  ]
+}

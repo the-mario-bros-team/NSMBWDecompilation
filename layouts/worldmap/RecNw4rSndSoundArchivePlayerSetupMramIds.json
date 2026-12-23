@@ -1,0 +1,19 @@
+{
+  "name": "RecNw4rSndSoundArchivePlayerSetupMramIds",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "stride": 1
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "stride": 1
+    }
+  ]
+}

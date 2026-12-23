@@ -1,0 +1,40 @@
+{
+  "name": "AXFXChorusExpDpl2",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0_x4",
+      "stride": 4
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c_x4",
+      "stride": 4
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c_x4",
+      "stride": 4
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c_x4",
+      "stride": 4
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c_x4",
+      "stride": 4
+    }
+  ]
+}
