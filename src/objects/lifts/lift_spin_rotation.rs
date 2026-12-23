@@ -1079,29 +1079,29 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
     }
 
     for i in 0..4usize {
-        let state = platform::read_u32(actor + 0x678 + i * 4);
+        let state = platform::read_u32(actor + DaLiftSpinRotation::OFFSET_UNK_678 + i * 4);
         let flag = platform::read_u32(flags_at as usize + i * 4);
         if state != 2 && flag == 2 {
-            let counter = platform::read_u32(actor + 0x688 + i * 4) + 1;
-            platform::write_u32(actor + 0x688 + i * 4, counter);
+            let counter = platform::read_u32(actor + DaLiftSpinRotation::OFFSET_UNK_688 + i * 4) + 1;
+            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_688 + i * 4, counter);
             if counter > 1 {
-                platform::write_u32(actor + 0x688 + i * 4, 2);
-                platform::write_u32(actor + 0x698 + i * 4, 0);
+                platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_688 + i * 4, 2);
+                platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_698 + i * 4, 0);
                 abi_call3!(0x800B_3720, i as u32, 9, 0);
             }
         }
         if state == 0 && (1..=2).contains(&flag) {
-            platform::write_u32(actor + 0x698 + i * 4, 1);
+            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_698 + i * 4, 1);
         }
         if (state == 1 || state == 2) && flag == 0 {
-            platform::write_u32(actor + 0x688 + i * 4, 0);
-            platform::write_u32(actor + 0x698 + i * 4, 0);
+            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_688 + i * 4, 0);
+            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_698 + i * 4, 0);
             abi_call3!(0x800B_3750, i as u32, 9, 60);
         }
         if flag == 0 {
-            platform::write_u32(actor + 0x698 + i * 4, 0);
+            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_698 + i * 4, 0);
         }
-        platform::write_u32(actor + 0x678 + i * 4, flag);
+        platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_678 + i * 4, flag);
     }
 
     crate::platform::in_frame(crate::platform::rel(0x806D_F770u32), || fn_806df770(actor));
