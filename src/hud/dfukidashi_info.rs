@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DfukidashiInfo};
+use crate::game::layouts::LytPane;
 
 
 // ---------------------------------------------------------------------------
@@ -46,29 +48,30 @@ use crate::game::stage::*;
 /// high - every store and both calls are literal; the interface roles follow
 /// the sibling fukidashi bodies in this batch.
 pub unsafe fn fn_800b14e0(this: usize) -> usize {
+    let info = DfukidashiInfo::at(this);
     write_u32(this, 0x8031_5358);
  // layout-wrapper vtable
-    platform::call1(0x800C_8950, (this + 4) as u32);
-    write_u32(this + 0x19c, 0x8031_5398);
+    platform::call1(0x800C_8950, info.layout().addr);
+    write_u32(info.state_mgr_addr() as usize, 0x8031_5398);
  // state interface vtable
-    write_u32(this + 0x1a0, 0x802F_EAF8);
+    write_u32(this + DfukidashiInfo::OFFSET_STATE_MGR + 0x4, 0x802F_EAF8);
  // value object / descriptor
-    write_u32(this + 0x1a4, 0x8031_53C8);
+    write_u32(this + DfukidashiInfo::OFFSET_STATE_MGR + 0x8, 0x8031_53C8);
  // output value object
-    write_u32(this + 0x1a8, 0x8031_53E0);
+    write_u32(this + DfukidashiInfo::OFFSET_STATE_MGR + 0xC, 0x8031_53E0);
  // event descriptor
-    write_u32(this + 0x1ac, this as u32);
+    write_u32(this + DfukidashiInfo::OFFSET_STATE_MGR + 0x10, this as u32);
  // back-pointer
-    write_u32(this + 0x1b0, 0);
+    write_u32(this + DfukidashiInfo::OFFSET_STATE_MGR + 0x14, 0);
     platform::call4(
         0x8015_FC90,
-        (this + 0x1b4) as u32,
-        (this + 0x1a0) as u32,
-        (this + 0x1a4) as u32,
+        (this + DfukidashiInfo::OFFSET_STATE_MGR + 0x18) as u32,
+        (this + DfukidashiInfo::OFFSET_STATE_MGR + 0x4) as u32,
+        (this + DfukidashiInfo::OFFSET_STATE_MGR + 0x8) as u32,
         W45_STATE_START as u32,
     );
-    write_u8(this + 0x238, 0);
-    write_u32(this + 0x19c, 0x8031_5368);
+    info.set_unk_238(0);
+    write_u32(info.state_mgr_addr() as usize, 0x8031_5368);
  // runtime state vtable
     this
 }
@@ -138,12 +141,13 @@ pub unsafe fn fn_800b15d0(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - the guard, the state teardown and the layout teardown are literal.
 pub unsafe fn fn_800b16e0(this: usize, release: i32) -> usize {
+    let info = DfukidashiInfo::at(this);
     if this != 0 {
         write_u32(W45_G_FUKIDASHI_RELEASE, 0);
-        if (this as isize) != -0x19c && this + 0x1b4 != 0 {
-            platform::call2(0x8015_F9F0, (this + 0x1b4) as u32, 0);
+        if (this as isize) != -0x19c && this + DfukidashiInfo::OFFSET_STATE_MGR + 0x18 != 0 {
+            platform::call2(0x8015_F9F0, (this + DfukidashiInfo::OFFSET_STATE_MGR + 0x18) as u32, 0);
         }
-        platform::call2(0x800C_89A0, (this + 4) as u32, 0xffff_ffff);
+        platform::call2(0x800C_89A0, info.layout().addr, 0xffff_ffff);
         if release > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
@@ -191,75 +195,76 @@ pub unsafe fn fn_800b16e0(this: usize, release: i32) -> usize {
 /// `+0x1FC`, `+0x208`, `+0x214` and the `0x208` triple is inferred from the
 /// sibling bodies.
 pub unsafe fn fn_800b1760(this: usize, owner: u32) -> u32 {
-    if read_u8(this + 0x238) == 0 {
-        write_u32(this + 0x88, owner);
+    let info = DfukidashiInfo::at(this);
+    if info.unk_238() == 0 {
+        info.layout().set_resource_accessor(owner);
         // +0xC holds the layout vtable; slot +0x14 mounts the brlyt resource.
-        let layout_vtable = read_u32(this + 0xc) as usize;
+        let layout_vtable = info.layout().sub_vtable() as usize;
         let mount = read_u32(layout_vtable + 0x14) as usize;
-        platform::call3(mount, (this + 4) as u32, W45_LAYOUT_NAME as u32, 0);
+        platform::call3(mount, info.layout().addr, W45_LAYOUT_NAME as u32, 0);
         platform::call3(
             0x800C_8FB0,
-            (this + 4) as u32,
+            info.layout().addr,
             W45_ANIM_NAME as u32,
             7,
         );
         platform::call4(
             0x800C_90F0,
-            (this + 4) as u32,
+            info.layout().addr,
             W45_MATERIAL_ANIM_NAME as u32,
             W45_MATERIAL_PATTERN as u32,
             7,
         );
-        let root = platform::call1(0x8000_7220, (this + 4) as u32);
-        write_u32(this + 0x1f4, root);
+        let root = platform::call1(0x8000_7220, info.layout().addr);
+        info.set_unk_1f4(root);
  // inferred: root pane of the layout
         platform::call4(
             0x800C_8E40,
-            (this + 4) as u32,
+            info.layout().addr,
             W45_PANE_AFTERIMAGE as u32,
             (this + 0x1fc) as u32,
             6,
         );
         platform::call4(
             0x800C_8EB0,
-            (this + 4) as u32,
+            info.layout().addr,
             W45_PANE_NAME_ARRAY as u32,
             (this + 0x214) as u32,
             2,
         );
-        let root = read_u32(this + 0x1f4) as usize;
+        let root = info.unk_1f4() as usize;
         // root pane +0xBB bit 0 = visible
-        write_u8(root + 0xbb, (read_u8(root + 0xbb) & 0xfe) | 1);
-        platform::call3(0x800C_93D0, (this + 4) as u32, 0, 0);
-        platform::call3(0x800C_93D0, (this + 4) as u32, 1, 0);
-        platform::call1(0x800C_9560, (this + 4) as u32);
+        LytPane::at(root as usize).set_flags_bb((LytPane::at(root as usize).flags_bb() & 0xfe) | 1);
+        platform::call3(0x800C_93D0, info.layout().addr, 0, 0);
+        platform::call3(0x800C_93D0, info.layout().addr, 1, 0);
+        platform::call1(0x800C_9560, info.layout().addr);
         // inferred: +0x208 is the text pane whose translation is reset here.
-        let text = read_u32(this + 0x208) as usize;
-        write_u32(text + 0x2c, read_u32(W45_SDA2_ZERO));
+        let text = info.unk_208() as usize;
+        LytPane::at(text as usize).translate().set_x(f32::from_bits(read_u32(W45_SDA2_ZERO)));
         // observed: the export self-assigns the y and z words.
-        write_u32(text + 0x30, read_u32(text + 0x30));
-        write_u32(text + 0x34, read_u32(text + 0x34));
+        LytPane::at(text as usize).translate().set_y(LytPane::at(text as usize).translate().y());
+        LytPane::at(text as usize).translate().set_z(LytPane::at(text as usize).translate().z());
         // Layout vtable slot +0x10 lays the subtree out.
-        let layout_vtable = read_u32(this + 0xc) as usize;
+        let layout_vtable = info.layout().sub_vtable() as usize;
         let layout = read_u32(layout_vtable + 0x10) as usize;
-        platform::call1(layout, (this + 4) as u32);
+        platform::call1(layout, info.layout().addr);
         let zero = read_u32(W45_SDA2_ZERO);
-        let root = read_u32(this + 0x1f4) as usize;
-        write_u8(root + 0xbb, read_u8(root + 0xbb) & 0xfe);
-        write_u32(this + 0x1d8, 0);
-        write_u32(this + 0x1dc, zero);
-        write_u32(this + 0x1e0, zero);
-        write_u32(this + 0x1e4, zero);
-        write_u32(this + 0x224, 0);
-        write_u32(this + 0x228, 0x1e0);
-        write_u32(this + 0x22c, 0);
-        write_u8(this + 0x238, 1);
-        write_u8(this + 0x239, 0);
-        write_u8(this + 0x23a, 0);
-        write_u32(this + 0x1f0, 3);
-        write_u32(this + 0x230, 0xffff_ffff);
-        write_u32(this + 0x1e8, read_u32(W45_SDA2_WORD_5D50));
-        write_u32(this + 0x1ec, read_u32(W45_SDA2_WORD_5D4C));
+        let root = info.unk_1f4() as usize;
+        LytPane::at(root as usize).set_flags_bb(LytPane::at(root as usize).flags_bb() & 0xfe);
+        info.set_unk_1d8(0);
+        info.set_unk_1dc(f32::from_bits(zero));
+        info.set_unk_1e0(f32::from_bits(zero));
+        info.set_unk_1e4(f32::from_bits(zero));
+        info.set_unk_224(0);
+        info.set_unk_228(0x1e0);
+        info.set_unk_22c(0);
+        info.set_unk_238(1);
+        info.set_unk_239(0);
+        info.set_unk_23a(0);
+        info.set_unk_1f0(3);
+        info.set_unk_230(0xffff_ffff);
+        info.set_unk_1e8(f32::from_bits(read_u32(W45_SDA2_WORD_5D50)));
+        info.set_unk_1ec(f32::from_bits(read_u32(W45_SDA2_WORD_5D4C)));
     }
     1
 }
@@ -290,17 +295,18 @@ pub unsafe fn fn_800b1760(this: usize, owner: u32) -> u32 {
 /// medium - the first virtual call prints no operands; it is translated as a
 /// zero-argument call exactly as printed.
 pub unsafe fn fn_800b1910(this: usize) {
-    if read_u8(this + 0x239) != 0 {
-        let state_vtable = read_u32(this + 0x19c) as usize;
+    let info = DfukidashiInfo::at(this);
+    if info.unk_239() != 0 {
+        let state_vtable = read_u32(info.state_mgr_addr() as usize) as usize;
         let first = read_u32(state_vtable + 0x10) as usize;
         // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
-        platform::call1(first, (this + 0x19c) as u32);
+        platform::call1(first, info.state_mgr_addr());
         crate::platform::in_frame(0x800B_1A90, || fn_800b1a90(this));
         crate::platform::in_frame(0x800B_19C0, || fn_800b19c0(this));
-        platform::call1(0x800C_9560, (this + 4) as u32);
-        let layout_vtable = read_u32(this + 0xc) as usize;
+        platform::call1(0x800C_9560, info.layout().addr);
+        let layout_vtable = info.layout().sub_vtable() as usize;
         let second = read_u32(layout_vtable + 0x10) as usize;
-        platform::call1(second, (this + 4) as u32);
+        platform::call1(second, info.layout().addr);
     }
 }
 
@@ -325,10 +331,11 @@ pub unsafe fn fn_800b1910(this: usize) {
 /// # Confidence
 /// high - one guard and one call.
 pub unsafe fn fn_800b1990(this: usize) {
-    if read_u8(this + 0x239) == 0 {
+    let info = DfukidashiInfo::at(this);
+    if info.unk_239() == 0 {
         return;
     }
-    platform::call1(0x8016_3850, (this + 4) as u32);
+    platform::call1(0x8016_3850, info.layout().addr);
 }
 
 // ---------------------------------------------------------------------------
@@ -360,15 +367,16 @@ pub unsafe fn fn_800b1990(this: usize) {
 /// medium - the chain and the pane role are inferred from the sole writer of
 /// `+0x1F0` and the course-manager byte.
 pub unsafe fn fn_800b19c0(this: usize) {
+    let info = DfukidashiInfo::at(this);
     let link = read_u32(W45_G_FUKIDASHI_GLOBAL) as usize;
     let owner = read_u32(link + 4) as usize;
     let source = read_i32(owner + 8);
-    if source != read_i32(this + 0x1f0) {
-        write_u32(this + 0x1f0, source as u32);
+    if source != (info.unk_1f0() as i32) {
+        info.set_unk_1f0(source as u32);
         let frame = call0_ret(0x800C_DC60);
         let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
         write_u8(manager + 0x3d9, (source != 0) as u8);
-        platform::call5(0x800C_9A60, read_u32(this + 0x218), frame, 0, 0x5a, 0);
+        platform::call5(0x800C_9A60, info.unk_218(), frame, 0, 0x5a, 0);
     }
 }
 
@@ -401,10 +409,11 @@ pub unsafe fn fn_800b19c0(this: usize) {
 /// # Confidence
 /// high - the two loads and three stores are literal.
 pub unsafe fn fn_800b1a50(this: usize, row: i32, column: i32) {
-    write_u32(this + 0x1e4, read_u32(W45_SDA2_ZERO));
+    let info = DfukidashiInfo::at(this);
+    info.set_unk_1e4(f32::from_bits(read_u32(W45_SDA2_ZERO)));
     let offset = column.wrapping_mul(4).wrapping_add(row.wrapping_mul(0x1c)) as usize;
-    write_u32(this + 0x1dc, read_u32(0x802F_09C0 + offset));
-    write_u32(this + 0x1e0, read_u32(0x802F_0A30 + offset));
+    info.set_unk_1dc(f32::from_bits(read_u32(0x802F_09C0 + offset)));
+    info.set_unk_1e0(f32::from_bits(read_u32(0x802F_0A30 + offset)));
 }
 
 // ---------------------------------------------------------------------------
@@ -439,7 +448,8 @@ pub unsafe fn fn_800b1a50(this: usize, row: i32, column: i32) {
 /// medium - the actor fields `+0xAC..+0xB4`, `+0x1090`, `+0x14D4` and the
 /// transform callee are inferred from the sibling code.
 pub unsafe fn fn_800b1a90(this: usize) {
-    let subject = platform::call1(0x8005_F900, read_u32(this + 0x21c)) as usize;
+    let info = DfukidashiInfo::at(this);
+    let subject = platform::call1(0x8005_F900, info.unk_21c()) as usize;
     if subject == 0 {
         return;
     }
@@ -453,7 +463,7 @@ pub unsafe fn fn_800b1a90(this: usize) {
             read_u32(subject + 0x14d4) as i32,
             read_u32(subject + 0x1090) as i32,
         );
-        let override_pos = read_u32(this + 0x1d8) as usize;
+        let override_pos = info.unk_1d8() as usize;
         if override_pos == 0 {
             position[2] = read_f32(subject + 0xb4);
             position[1] = read_f32(subject + 0xb0);
@@ -473,14 +483,14 @@ pub unsafe fn fn_800b1a90(this: usize) {
         position[1] = read_f32(other + 0xb0);
         position[0] = read_f32(other + 0xac);
     }
-    position[0] += read_f32(this + 0x1dc);
-    position[1] += read_f32(this + 0x1e0);
-    position[2] += read_f32(this + 0x1e4);
+    position[0] += info.unk_1dc();
+    position[1] += info.unk_1e0();
+    position[2] += info.unk_1e4();
     platform::call1(0x800B_33D0, position.as_mut_ptr() as u32);
-    let pane = read_u32(this + 500) as usize;
-    write_f32(pane + 0x2c, position[0]);
-    write_f32(pane + 0x30, position[1]);
-    write_u32(pane + 0x34, read_u32(W45_SDA2_ZERO));
+    let pane = info.unk_1f4() as usize;
+    LytPane::at(pane as usize).translate().set_x(position[0]);
+    LytPane::at(pane as usize).translate().set_y(position[1]);
+    LytPane::at(pane as usize).translate().set_z(f32::from_bits(read_u32(W45_SDA2_ZERO)));
 }
 
 // ---------------------------------------------------------------------------
@@ -609,26 +619,27 @@ pub unsafe fn fn_800b1bd0(param_1: usize) {
 /// medium - the integer-to-float sequence is literal; the `+0x94..+0xA4` roles
 /// are inferred from the stores.
 pub unsafe fn fn_800b1eb0(this: usize) {
+    let info = DfukidashiInfo::at(this);
     let zero = read_f32(W45_SDA2_ZERO);
     let moving = call0_ret(0x801D_D1D0) as u8;
     let mut x = zero;
     let mut y = zero;
     let mut z = zero;
     if moving == 0 {
-        z = read_f32(this + 0x1ec);
-        y = read_f32(this + 0x1e8);
+        z = info.unk_1ec();
+        y = info.unk_1e8();
         // observed: `**(int **)(r13-0x5200)` is two loads, then the u16 at +6.
         let motion_owner = read_u32(W45_G_MOTION_STATE) as usize;
         let motion_state = read_u32(motion_owner) as usize;
         let raw = f64::from_bits(0x4330_0000_0000_0000 | read_u16(motion_state + 6) as u64);
         let value = (raw - read_f64(W45_SDA2_2P52)) as f32;
-        x = read_f32(W45_SDA2_MOTION_SCALE) * (value - read_f32(this + 0x1ec));
+        x = read_f32(W45_SDA2_MOTION_SCALE) * (value - info.unk_1ec());
     }
-    write_f32(this + 0x94, zero);
-    write_f32(this + 0x98, x);
-    write_f32(this + 0x9c, y);
-    write_f32(this + 0xa0, z);
-    write_u8(this + 0xa4, (moving == 0) as u8);
+    write_f32(this + DfukidashiInfo::OFFSET_LAYOUT + 0x90, zero);
+    write_f32(this + DfukidashiInfo::OFFSET_LAYOUT + 0x94, x);
+    write_f32(this + DfukidashiInfo::OFFSET_LAYOUT + 0x98, y);
+    write_f32(this + DfukidashiInfo::OFFSET_LAYOUT + 0x9C, z);
+    write_u8(this + DfukidashiInfo::OFFSET_LAYOUT + 0xA0, (moving == 0) as u8);
 }
 
 // ---------------------------------------------------------------------------
@@ -652,9 +663,10 @@ pub unsafe fn fn_800b1eb0(this: usize) {
 /// # Confidence
 /// high - three literal operations.
 pub unsafe fn fn_800b1f80(this: usize) {
-    platform::call1(0x800C_9500, (this + 4) as u32);
-    write_u32(this + 0x224, 0);
-    platform::call3(0x800C_93D0, (this + 4) as u32, 0, 0);
+    let info = DfukidashiInfo::at(this);
+    platform::call1(0x800C_9500, info.layout().addr);
+    info.set_unk_224(0);
+    platform::call3(0x800C_93D0, info.layout().addr, 0, 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -681,8 +693,9 @@ pub unsafe fn fn_800b1f80(this: usize) {
 /// # Confidence
 /// high - the two calls and the descriptor address are literal.
 pub unsafe fn fn_800b1fd0(this: usize) {
+    let info = DfukidashiInfo::at(this);
     crate::platform::in_frame(0x800B_1BD0, || fn_800b1bd0(this));
-    let state = this + 0x19c;
+    let state = info.state_mgr_addr() as usize;
     let vtable = read_u32(state) as usize;
     let slot = read_u32(vtable + 0x18) as usize;
     platform::call2(slot, state as u32, W45_STATE_ON_STAGE as u32);
@@ -720,30 +733,31 @@ pub unsafe fn fn_800b1fd0(this: usize) {
 /// medium - the control flow is literal; the `+0x210` triple is inferred as a
 /// translation vector.
 pub unsafe fn fn_800b2070(this: usize) {
-    let target = read_u32(this + 0x210) as usize;
-    let z = read_u32(target + 0x34);
-    let y = read_u32(target + 0x30);
-    let mut x = read_u32(target + 0x2c);
-    let root = read_u32(this + 0x1f4) as usize;
-    write_u8(root + 0xbb, (read_u8(root + 0xbb) & 0xfe) | 1);
-    let kind = read_i32(this + 0x220);
+    let info = DfukidashiInfo::at(this);
+    let target = info.unk_210() as usize;
+    let z = LytPane::at(target as usize).translate().z().to_bits();
+    let y = LytPane::at(target as usize).translate().y().to_bits();
+    let mut x = LytPane::at(target as usize).translate().x().to_bits();
+    let root = info.unk_1f4() as usize;
+    LytPane::at(root as usize).set_flags_bb((LytPane::at(root as usize).flags_bb() & 0xfe) | 1);
+    let kind = (info.unk_220() as i32);
     // observed 0x800B20B4..0x800B20F0: visible = kind 3..8, and kind 0x11..0x12
     // (17..18); hidden = 0..2, 9..16, 19..21; the rest is left untouched.
     if (kind >= 3 && kind <= 8) || (kind >= 0x11 && kind <= 0x12) {
-        let pane = read_u32(this + 0x214) as usize;
-        write_u8(pane + 0xbb, (read_u8(pane + 0xbb) & 0xfe) | 1);
-        platform::call3(0x800C_92F0, (this + 4) as u32, 1, 0);
+        let pane = info.unk_214() as usize;
+        LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xfe) | 1);
+        platform::call3(0x800C_92F0, info.layout().addr, 1, 0);
         x = read_u32(W45_SDA2_VISIBLE_X);
     } else if kind >= 0 && kind <= 0x15 {
-        let pane = read_u32(this + 0x214) as usize;
-        write_u8(pane + 0xbb, read_u8(pane + 0xbb) & 0xfe);
-        platform::call3(0x800C_92F0, (this + 4) as u32, 0, 0);
+        let pane = info.unk_214() as usize;
+        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xfe);
+        platform::call3(0x800C_92F0, info.layout().addr, 0, 0);
         x = read_u32(W45_SDA2_ZERO);
     }
-    let target = read_u32(this + 0x210) as usize;
-    write_u32(target + 0x2c, x);
-    write_u32(target + 0x30, y);
-    write_u32(target + 0x34, z);
+    let target = info.unk_210() as usize;
+    LytPane::at(target as usize).translate().set_x(f32::from_bits(x));
+    LytPane::at(target as usize).translate().set_y(f32::from_bits(y));
+    LytPane::at(target as usize).translate().set_z(f32::from_bits(z));
     crate::platform::in_frame(0x800B_1EB0, || fn_800b1eb0(this));
 }
 
@@ -768,8 +782,9 @@ pub unsafe fn fn_800b2070(this: usize) {
 /// # Confidence
 /// high - one query, one call.
 pub unsafe fn fn_800b2180(this: usize) {
-    if platform::call2(0x800C_9610, (this + 4) as u32, 0xffff_ffff) == 0 {
-        let state = this + 0x19c;
+    let info = DfukidashiInfo::at(this);
+    if platform::call2(0x800C_9610, info.layout().addr, 0xffff_ffff) == 0 {
+        let state = info.state_mgr_addr() as usize;
         let vtable = read_u32(state) as usize;
         let slot = read_u32(vtable + 0x18) as usize;
         platform::call2(slot, state as u32, W45_STATE_MOVE as u32);
@@ -806,33 +821,34 @@ pub unsafe fn fn_800b2180(this: usize) {
 /// # Confidence
 /// high - every branch and store is literal.
 pub unsafe fn fn_800b2230(this: usize) {
+    let info = DfukidashiInfo::at(this);
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
-    if read_i32(this + 0x224) != 0 {
-        let timer = read_i32(this + 0x224).wrapping_add(read_i32(this + 0x234));
-        write_u32(this + 0x224, timer as u32);
+    if (info.unk_224() as i32) != 0 {
+        let timer = (info.unk_224() as i32).wrapping_add((info.unk_234() as i32));
+        info.set_unk_224(timer as u32);
     }
-    if read_i32(this + 0x230) >= 0 {
-        write_u32(this + 0x224, read_u32(this + 0x230));
-        write_u32(this + 0x234, 0xffff_ffff);
+    if (info.unk_230() as i32) >= 0 {
+        info.set_unk_224(info.unk_230());
+        info.set_unk_234(0xffff_ffff);
     }
-    if read_u8(this + 0x23a) != 0 {
-        write_u32(this + 0x224, 0);
+    if info.unk_23a() != 0 {
+        info.set_unk_224(0);
     }
-    if read_i32(this + 0x220) == 1 && fn_800b2350() == 0 && fn_800b2360() == 0 {
-        if read_i32(this + 0x230) < 0 {
+    if (info.unk_220() as i32) == 1 && fn_800b2350() == 0 && fn_800b2360() == 0 {
+        if (info.unk_230() as i32) < 0 {
             return;
         }
-        write_u32(this + 0x224, 0);
+        info.set_unk_224(0);
     }
-    if read_i32(this + 0x230) >= 0 {
-        write_u32(this + 0x230, 0xffff_ffff);
+    if (info.unk_230() as i32) >= 0 {
+        info.set_unk_230(0xffff_ffff);
     }
-    if read_i32(this + 0x224) == 0 {
-        if read_i32(this + 0x220) == 1 && read_u8(this + 0x23a) == 0 {
-            let id = read_i32(this + 0x21c) as usize;
+    if (info.unk_224() as i32) == 0 {
+        if (info.unk_220() as i32) == 1 && info.unk_23a() == 0 {
+            let id = (info.unk_21c() as i32) as usize;
             write_u8(manager + id + 0xb56, 1);
         }
-        let state = this + 0x19c;
+        let state = info.state_mgr_addr() as usize;
         let vtable = read_u32(state) as usize;
         let slot = read_u32(vtable + 0x18) as usize;
         platform::call2(slot, state as u32, W45_STATE_EXIT as u32);
@@ -869,22 +885,23 @@ pub unsafe fn fn_800b2230(this: usize) {
 /// high - all offsets are literal; the table is inferred to be the balloon's
 /// per-character visibility grid.
 pub unsafe fn fn_800b2370(this: usize) {
-    platform::call2(0x800C_9490, (this + 4) as u32, read_u32(this + 0x22c));
-    if read_u8(this + 0x23a) != 0 {
+    let info = DfukidashiInfo::at(this);
+    platform::call2(0x800C_9490, info.layout().addr, info.unk_22c());
+    if info.unk_23a() != 0 {
         let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
-        let id = read_i32(this + 0x21c) as usize;
-        let kind = read_i32(this + 0x220) as usize;
+        let id = (info.unk_21c() as i32) as usize;
+        let kind = (info.unk_220() as i32) as usize;
         if read_u8(STAGE_SLOT_ID) != 0 || read_u8(STAGE_SLOT_MODE) != 0 {
             write_u8(manager + id * 0x16 + kind + 0xafe, 1);
         }
-        if read_i32(this + 0x220) == 8 {
+        if (info.unk_220() as i32) == 8 {
             let base = manager + 0xafe;
             write_u8(manager + 0xb06, 1);
             write_u8(base + kind + 0x16, 1);
             write_u8(base + kind + 0x2c, 1);
             write_u8(base + kind + 0x42, 1);
         }
-        write_u8(this + 0x23a, 0);
+        info.set_unk_23a(0);
     }
 }
 
@@ -909,9 +926,10 @@ pub unsafe fn fn_800b2370(this: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800b2450(this: usize) {
-    if platform::call2(0x800C_9610, (this + 4) as u32, 0xffff_ffff) == 0 {
-        write_u32(this + 0x1d8, 0);
-        let state = this + 0x19c;
+    let info = DfukidashiInfo::at(this);
+    if platform::call2(0x800C_9610, info.layout().addr, 0xffff_ffff) == 0 {
+        info.set_unk_1d8(0);
+        let state = info.state_mgr_addr() as usize;
         let vtable = read_u32(state) as usize;
         let slot = read_u32(vtable + 0x18) as usize;
         platform::call2(slot, state as u32, W45_STATE_START as u32);
@@ -943,18 +961,19 @@ pub unsafe fn fn_800b2450(this: usize) {
 /// # Confidence
 /// high - every store and call is literal.
 pub unsafe fn fn_800b24b0(this: usize) {
+    let info = DfukidashiInfo::at(this);
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
-    let id = read_i32(this + 0x21c) as usize;
+    let id = (info.unk_21c() as i32) as usize;
     if fn_800b2350() == 0 && fn_800b2360() == 0 {
         write_u8(manager + id + 0xb56, 0);
-    } else if read_i32(this + 0x230) >= 0 {
+    } else if (info.unk_230() as i32) >= 0 {
         write_u8(manager + id + 0xb56, 0);
     }
-    write_u32(this + 0x234, 0);
-    write_u8(this + 0x239, 0);
-    platform::call1(0x800C_9500, (this + 4) as u32);
-    let root = read_u32(this + 0x1f4) as usize;
-    write_u8(root + 0xbb, read_u8(root + 0xbb) & 0xfe);
+    info.set_unk_234(0);
+    info.set_unk_239(0);
+    platform::call1(0x800C_9500, info.layout().addr);
+    let root = info.unk_1f4() as usize;
+    LytPane::at(root as usize).set_flags_bb(LytPane::at(root as usize).flags_bb() & 0xfe);
 }
 
 // ---------------------------------------------------------------------------
