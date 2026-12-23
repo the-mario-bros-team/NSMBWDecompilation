@@ -1,433 +1,375 @@
-//! `dGameKeyCore_c`: 8 functions.
+//! `dGameKeyCore_c`: one controller's buttons, tilt and shake, read once per
+//! frame (8 functions, `0x800B5B00..0x800B6450`).
 //!
-//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! `dGameKey_c` ([`super::game_key`]) owns one core per pad channel. Start at
+//! [`fn_800b5c60`] (`dGameKeyCore_c::read`): it copies the last frame's
+//! values to the `prev_*` fields, reads the pad (or a demo's recorded input),
+//! turns buttons into the game's sideways-remote layout, then works out
+//! triggers, auto-repeat, tilt and shake. Layout:
+//! `layouts/ui/dGameKeyCore_c.json`.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DGameKeyCore, Vec2, Vec3};
 use crate::game::stage::*;
+// Names for the tables `read` uses (the values live in `game/stage.rs`).
+use crate::game::stage::{
+    W75_ACTOR_ROW_TABLE as PAD_RECORDS, W75_F_5B90_A as F_ZERO, W75_F_5B90_B as F_ONE,
+    W75_F_5B90_C as F_MINUS_ONE, W75_G_STATE_DESCRIPTORS as PAD_MANAGER,
+    W94_ACTOR_STATE_TABLE as DEMO_INPUT_RECORDS, W94_F_ANGLE_SCALE as F_ANGLE_PER_G,
+    W94_F_MAGNITUDE_FLOOR as F_REST_LENGTH, W94_F_MIN_MAGNITUDE as F_REST_THRESHOLD,
+    W94_F_MOVE_EPSILON as F_SHAKE_THRESHOLD, W94_T_ROW_SCALE as PAD_EXTRA_POINTS,
+};
 
+/// `dGameKeyCore_c`'s vtable.
+const VTABLE_GAME_KEY_CORE: u32 = 0x8031_5610;
+/// Bytes per pad channel in [`PAD_EXTRA_POINTS`].
+const PAD_EXTRA_STRIDE: usize = 0x18;
+/// `sqrt` (a branch thunk to `0x802E8620`).
+const SQRT: usize = 0x802E_8868;
+/// `sLib::addCalcAngle`-style smoothing: `(angle*, target, divisor, max_step, min_step)`.
+const ADD_CALC_ANGLE: usize = 0x8015_F200;
 
-// ---------------------------------------------------------------------------
-// 0x800B5B00
-// ---------------------------------------------------------------------------
+/// `remote_mode`: the remote held sideways; buttons are used as they are.
+const MODE_SIDEWAYS: i32 = 0;
+/// `remote_mode`: remote plus Nunchuk, held upright.
+const MODE_NUNCHUK: i32 = 1;
 
-/// Constructs one `0x94`-byte state child of the list.
-///
-/// The child stores the child vtable at `+0x00`, its slot index at `+0x04`
-/// and a null word at `+0x08`, then runs the field initialiser
-/// [`fn_800b5b90`].
+// Pad record (one per channel, pointed to from `PAD_RECORDS`): offsets read here.
+/// Held buttons this frame.
+const PAD_DOWN_BUTTONS: usize = 0x18;
+/// Buttons that went down this frame.
+const PAD_TRIGGER_BUTTONS: usize = 0x1C;
+/// Acceleration (`x, y, z`).
+const PAD_ACCEL: usize = 0x24;
+/// unknown: a pair of floats copied to `unk_74`.
+const PAD_UNK_4C: usize = 0x4C;
+/// Vertical-plane acceleration (`x, y`).
+const PAD_ACCEL_VERTICAL: usize = 0x6C;
+
+// Demo input record (pointed to from `DEMO_INPUT_RECORDS`): offsets read here.
+const DEMO_FLAGS: usize = 0x64;
+/// Flag: the record also supplies the previous frame's buttons.
+const DEMO_HAS_PREV_DOWN: u32 = 0x1000_0000;
+const DEMO_DOWN: usize = 0x6C;
+const DEMO_PREV_DOWN: usize = 0x70;
+const DEMO_ACCEL: usize = 0x78;
+const DEMO_ACCEL_VERTICAL: usize = 0x84;
+const DEMO_UNK_5C: usize = 0x8C;
+const DEMO_UNK_6C: usize = 0x94;
+const DEMO_ANGLE: usize = 0x9C;
+
+// Wii Remote button bits (`WPAD_BUTTON_*`), plus the Nunchuk stick's four
+// emulated bits above them.
+const LEFT: u32 = 0x0001;
+const RIGHT: u32 = 0x0002;
+const DOWN: u32 = 0x0004;
+const UP: u32 = 0x0008;
+const PLUS: u32 = 0x0010;
+const BUTTON_2: u32 = 0x0100;
+const BUTTON_1: u32 = 0x0200;
+const BUTTON_B: u32 = 0x0400;
+const BUTTON_A: u32 = 0x0800;
+const MINUS: u32 = 0x1000;
+const BUTTON_Z: u32 = 0x2000;
+const BUTTON_C: u32 = 0x4000;
+const HOME: u32 = 0x8000;
+const DPAD: u32 = LEFT | RIGHT | DOWN | UP;
+const STICK_UP: u32 = 0x1_0000;
+const STICK_DOWN: u32 = 0x2_0000;
+const STICK_LEFT: u32 = 0x4_0000;
+const STICK_RIGHT: u32 = 0x8_0000;
+
+/// Calibration values of [`fn_800b6250`] (`setShakeY`), in samples/frames.
+const SHAKE_SAMPLES: u8 = 4;
+const SHAKE_STILL_LIMIT: u8 = 2;
+const SHAKE_COOLDOWN_FRAMES: u8 = 5;
+
+/// Constructs a core for pad `channel`
+/// (`dGameKeyCore_c::dGameKeyCore_c`) and clears its input state.
 ///
 /// # Original
-/// - Ghidra: `FUN_800b5b00` at `0x800B5B00` (72 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800b5b00_FUN_800b5b00.c`
-/// - observed: `*param_1 = &DAT_80315610;`, `param_1[1] = param_2;`,
-///   `param_1[2] = 0;`, `FUN_800b5b90();` and `return param_1;`.
+/// - `0x800B5B00` (72 bytes).
 ///
 /// # Arguments
-/// - `this`: fresh `0x94`-byte block.
-/// - `index`: slot index stored at `+0x04`.
+/// - `this`: `0x94` bytes of storage.
+/// - `channel`: pad channel, `0..4`.
 ///
 /// # Returns
 /// `this`.
 ///
-/// # Side effects
-/// Writes the vtable and index and fills the remaining fields.
-///
 /// # Safety
-/// `this` must provide `0x94` writable bytes.
+/// `this` must be a writable core.
 ///
 /// # Confidence
-/// medium - the three stores and the return are literal; `0x800B5B90` is
-/// printed without its receiver, which is recovered as `this`.
-pub unsafe fn fn_800b5b00(this: usize, index: u32) -> usize {
-    write_u32(this, 0x8031_5610);
-    write_u32(this + 4, index);
-    write_u32(this + 8, 0);
-    // inferred: the export prints `FUN_800b5b90()` with no argument.
+/// high - checked against the listing.
+pub unsafe fn fn_800b5b00(this: usize, channel: u32) -> usize {
+    let core = DGameKeyCore::at(this);
+    write_u32(this + DGameKeyCore::OFFSET_VPTR, VTABLE_GAME_KEY_CORE);
+    core.set_channel(channel);
+    core.set_remote_mode(MODE_SIDEWAYS);
     fn_800b5b90(this);
     this
 }
 
-// ---------------------------------------------------------------------------
-// 0x800B5B90
-// ---------------------------------------------------------------------------
-
-/// Initialises every field of a `0x94`-byte state child.
-///
-/// The layout is observed from the store list: three `r2` words supply the
-/// triples at `+0x34`/`+0x38`/`+0x3C`, `+0x40`/`+0x44`/`+0x48`,
-/// `+0x4C`/`+0x50`, `+0x54`/`+0x58`, `+0x5C`/`+0x60`, `+0x64`/`+0x68`,
-/// `+0x6C`/`+0x70`, `+0x74`/`+0x78`, `+0x7C`/`+0x80` and `+0x84`/`+0x88`.
-/// Counters `+0x0C..+0x30` start at zero except the two limits `0x10`/`0x08`,
-/// and the byte flags at `+0x8C..+0x92` plus the `u16` at `+0x8E` are cleared.
+/// Resets every input field: no buttons, the remote at rest (1 g down the y
+/// axis), no shake (`dGameKeyCore_c::allclear`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800b5b90` at `0x800B5B90` (180 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800b5b90_FUN_800b5b90.c`
-/// - observed: the three `*(undefined4 *)(unaff_r2 + -0x6ad0/-0x6ac8/-0x6acc)`
-///   loads and the 38 stores listed above, including `param_1 + 100` for
-///   `+0x64`.
+/// - `0x800B5B90` (180 bytes).
 ///
 /// # Arguments
-/// - `this`: state child to initialise.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Overwrites `0x8C..0x90` bytes of the object.
+/// - `this`: the core.
 ///
 /// # Safety
-/// `this` must provide `0x94` writable bytes.
+/// `this` must be a writable core.
 ///
 /// # Confidence
-/// high - every store is literal; the three `r2` words are copied raw because
-/// their float meaning is not visible in this function.
+/// high - every store checked against the listing.
 pub unsafe fn fn_800b5b90(this: usize) {
-    let a = read_u32(W75_F_5B90_A);
-    let b = read_u32(W75_F_5B90_B);
-    let c = read_u32(W75_F_5B90_C);
-    write_u32(this + 0x0c, 0);
-    write_u32(this + 0x14, 0);
-    write_u32(this + 0x1c, 0);
-    write_u32(this + 0x20, 0);
-    write_u32(this + 0x24, 0);
-    write_u32(this + 0x28, 0x10);
-    write_u32(this + 0x2c, 8);
-    write_u32(this + 0x30, 0);
-    write_u32(this + 0x34, a);
-    write_u32(this + 0x38, c);
-    write_u32(this + 0x3c, a);
-    write_u32(this + 0x4c, b);
-    write_u32(this + 0x50, a);
-    write_u32(this + 0x5c, a);
-    write_u32(this + 0x60, a);
-    write_u32(this + 0x6c, a);
-    write_u32(this + 0x70, a);
-    write_u32(this + 0x74, b);
-    write_u32(this + 0x78, a);
-    write_u32(this + 0x84, b);
-    write_u8(this + 0x92, 0);
-    write_u8(this + 0x90, 0);
-    write_u8(this + 0x91, 0);
-    write_u8(this + 0x8c, 0);
-    write_u8(this + 0x8d, 0);
-    write_u16(this + 0x8e, 0);
-    write_u32(this + 0x10, 0);
-    write_u32(this + 0x18, 0);
-    write_u32(this + 0x40, a);
-    write_u32(this + 0x44, c);
-    write_u32(this + 0x48, a);
-    write_u32(this + 0x54, b);
-    write_u32(this + 0x58, a);
-    write_u32(this + 0x64, a);
-    write_u32(this + 0x68, a);
-    write_u32(this + 0x7c, b);
-    write_u32(this + 0x80, a);
-    write_u32(this + 0x88, b);
+    let zero = read_f32(F_ZERO);
+    let one = read_f32(F_ONE);
+    let minus_one = read_f32(F_MINUS_ONE);
+    let core = DGameKeyCore::at(this);
+    core.set_raw_down(0);
+    core.set_down(0);
+    core.set_trigger(0);
+    core.set_repeat(0);
+    core.set_repeat_timer(0);
+    core.set_repeat_delay(16);
+    core.set_repeat_interval(8);
+    core.set_forced_trigger(0);
+    core.accel().set_x(zero);
+    core.accel().set_y(minus_one);
+    core.accel().set_z(zero);
+    core.accel_vertical().set_x(one);
+    core.accel_vertical().set_y(zero);
+    core.unk_5c().set_x(zero);
+    core.unk_5c().set_y(zero);
+    core.unk_6c().set_x(zero);
+    core.unk_6c().set_y(zero);
+    core.unk_74().set_x(one);
+    core.unk_74().set_y(zero);
+    core.set_accel_length(one);
+    core.set_shake_cooldown(0);
+    core.set_shake_count(0);
+    core.set_still_count(0);
+    core.set_shake(0);
+    core.set_forced_shake(0);
+    core.set_acc_vertical_angle(0);
+    core.set_prev_raw_down(0);
+    core.set_prev_down(0);
+    core.prev_accel().set_x(zero);
+    core.prev_accel().set_y(minus_one);
+    core.prev_accel().set_z(zero);
+    core.prev_accel_vertical().set_x(one);
+    core.prev_accel_vertical().set_y(zero);
+    core.unk_64().set_x(zero);
+    core.unk_64().set_y(zero);
+    core.unk_7c().set_x(one);
+    core.unk_7c().set_y(zero);
+    core.set_prev_accel_length(one);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800B5C50
-// ---------------------------------------------------------------------------
-
-/// Returns the `u16` state field at `+0x8E`, shifted into the high halfword.
+/// Returns the tilt angle in the high half of a word
+/// (`dGameKeyCore_c::getAccVerticalAngleX`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800b5c50` at `0x800B5C50` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800b5c50_FUN_800b5c50.c`
-/// - observed: `return (uint)*(ushort *)(param_1 + 0x8e) << 0x10;`.
+/// - `0x800B5C50` (12 bytes).
 ///
 /// # Arguments
-/// - `this`: state child built by [`fn_800b5b00`].
+/// - `this`: the core.
 ///
 /// # Returns
-/// The halfword placed in bits `16..31`.
-///
-/// # Side effects
-/// None.
+/// `acc_vertical_angle << 16`.
 ///
 /// # Safety
-/// `this+0x8E` must be readable.
+/// `this` must be a live core.
 ///
 /// # Confidence
-/// high - one indexed load and one shift.
+/// high - `lhz` and `rlwinm`.
 pub unsafe fn fn_800b5c50(this: usize) -> u32 {
-    (read_u16(this + 0x8e) as u32) << 16
+    (DGameKeyCore::at(this).acc_vertical_angle() as u16 as u32) << 16
 }
 
-// ---------------------------------------------------------------------------
-// 0x800B6080
-// ---------------------------------------------------------------------------
-
-/// Translates a raw 32-bit controller/flag word into the packed state bits.
+/// Turns raw pad bits into the game's button layout
+/// (`dGameKeyCore_c::setConfigKey`).
 ///
-/// The translation only runs while the object's `+0x08` mode is 1 or 2; in
-/// every other mode the input word is returned unchanged. The high-direction
-/// bits (`0x40000`, `0x80000`, `0x20000`, `0x10000`) first clear the low nibble,
-/// then the four low bits become the packed directions, `0x800` marks a
-/// diagonal/stick bit, and the mode-specific block maps `0x400`/`0x800`/
-/// `0x2000` (mode 1) or `0x800`/`0x400`/`0x2000` (mode 2) onto `0x600`/
-/// `0x2200`/`0x100`.
+/// The game works in sideways-remote terms. In the two upright modes the D-pad
+/// and Nunchuk stick are rotated a quarter turn and the face buttons are moved
+/// onto the sideways ones; in every other mode `raw` is returned as it is.
 ///
 /// # Original
-/// - Ghidra: `FUN_800b6080` at `0x800B6080` (280 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800b6080_FUN_800b6080.c`
-/// - observed: `uVar2 = param_2 & 0x9010;`, `param_2 = param_2 & 0xfffffff0;`,
-///   the `0x40000`/`0x80000`/`0x20000`/`0x10000` filter, the
-///   `if (*(int *)(param_1 + 8) == 1)` split and the final `return param_2;`.
+/// - `0x800B6080` (280 bytes).
 ///
 /// # Arguments
-/// - `this`: state child; only `+0x08` (mode) is read.
-/// - `flags`: raw word to translate.
+/// - `this`: the core, for its `remote_mode`.
+/// - `raw`: pad bits.
 ///
 /// # Returns
-/// The packed word, or `flags` unchanged when the mode is outside `1..2`.
-///
-/// # Side effects
-/// None.
+/// The game's button bits.
 ///
 /// # Safety
-/// `this+0x08` must be readable.
+/// `this` must be a live core.
 ///
 /// # Confidence
-/// high - the guard, the masks and both mode arms are literal.
-pub unsafe fn fn_800b6080(this: usize, flags: u32) -> u32 {
-    let mode = read_i32(this + 8);
-    if mode <= 0 || mode >= 3 {
-        return flags;
+/// high - checked against the listing; the button names are the SDK's bits.
+pub unsafe fn fn_800b6080(this: usize, raw: u32) -> u32 {
+    let mode = DGameKeyCore::at(this).remote_mode();
+    if mode <= MODE_SIDEWAYS || mode >= 3 {
+        return raw;
     }
-    let mut source = flags;
-    let mut packed = flags & 0x9010;
-    if (source & 0x40000) != 0
-        || (source & 0x80000) != 0
-        || (source & 0x20000) != 0
-        || (source & 0x10000) != 0
-    {
-        source &= 0xffff_fff0;
+    let mut source = raw;
+    let mut out = raw & (MINUS | HOME | PLUS);
+    if (source & (STICK_UP | STICK_DOWN | STICK_LEFT | STICK_RIGHT)) != 0 {
+        source &= !DPAD;
     }
-    if (source & 1) == 0 && (source & 0x40000) == 0 {
-        if (source & 2) != 0 || (source & 0x80000) != 0 {
-            packed |= 4;
+    if (source & (LEFT | STICK_LEFT)) != 0 {
+        out |= UP;
+    } else if (source & (RIGHT | STICK_RIGHT)) != 0 {
+        out |= DOWN;
+    }
+    if (source & (DOWN | STICK_DOWN)) != 0 {
+        out |= LEFT;
+    } else if (source & (UP | STICK_UP)) != 0 {
+        out |= RIGHT;
+    }
+    if (source & (BUTTON_C | BUTTON_1 | BUTTON_2)) != 0 {
+        out |= BUTTON_A;
+    }
+    if mode == MODE_NUNCHUK {
+        if (source & BUTTON_B) != 0 {
+            out |= BUTTON_B | BUTTON_1;
+        }
+        if (source & BUTTON_Z) != 0 {
+            out |= BUTTON_Z | BUTTON_1;
+        }
+        if (source & BUTTON_A) != 0 {
+            out |= BUTTON_2;
         }
     } else {
-        packed |= 8;
+        if (source & BUTTON_A) != 0 {
+            out |= BUTTON_B | BUTTON_1;
+        }
+        if (source & (BUTTON_B | BUTTON_Z)) != 0 {
+            out |= BUTTON_2;
+        }
     }
-    if (source & 4) == 0 && (source & 0x20000) == 0 {
-        if (source & 8) != 0 || (source & 0x10000) != 0 {
-            packed |= 2;
-        }
-    } else {
-        packed |= 1;
-    }
-    if (source & 0x4000) != 0 || (source & 0x200) != 0 || (source & 0x100) != 0 {
-        packed |= 0x800;
-    }
-    if mode == 1 {
-        if (source & 0x400) != 0 {
-            packed |= 0x600;
-        }
-        if (source & 0x2000) != 0 {
-            packed |= 0x2200;
-        }
-        if (source & 0x800) != 0 {
-            packed |= 0x100;
-        }
-        packed
-    } else {
-        let stick = source & 0x2000;
-        if (source & 0x800) != 0 {
-            packed |= 0x600;
-        }
-        // observed: the export keeps the pre-clear `0x400` test in the same
-        // `||` as the saved `0x2000` bit, so both set `0x100`.
-        if (source & 0x400) != 0 || stick != 0 {
-            packed |= 0x100;
-        }
-        packed
-    }
+    out
 }
 
-// ---------------------------------------------------------------------------
-// 0x800B63A0
-// ---------------------------------------------------------------------------
-
-/// Tests whether the actor's current state covers any bit of `mask`.
+/// Tells whether any button in `mask` went down this frame, read as a menu
+/// would (`dGameKeyCore_c::triggerAnyMenu`).
 ///
-/// The actor row is selected by the id at `+0x04`: its descriptor `+0x10`
-/// may rewrite the cached mode at `+0x08` to `0` or `1`, then the row's
-/// `+0x1C` word is translated by [`fn_800b6080`] and ANDed with `mask`. The
-/// mode word is restored from its saved value before returning.
+/// It briefly takes `remote_mode` from the pad manager, so it works before
+/// `read` has run, and restores it.
 ///
 /// # Original
-/// - Ghidra: `FUN_800b63a0` at `0x800B63A0` (176 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800b63a0_FUN_800b63a0.c`
-/// - observed: `uVar3 = *(undefined4 *)(param_1 + 8);`, the descriptor chain
-///   `*(int *)(*(int *)(*(int *)(unaff_r13 + -0x5658) + 4 + id * 4) + 0x10)`,
-///   `FUN_800b6080(param_1,*(undefined4 *)((&DAT_80377c88)[id] + 0x1c))`,
-///   the restore `*(undefined4 *)(param_1 + 8) = uVar3;` and the final
-///   `(-(uVar2 & param_2) | uVar2 & param_2) >> 0x1f`.
+/// - `0x800B63A0` (176 bytes).
 ///
 /// # Arguments
-/// - `this`: state child whose `+0x04` id selects the row.
-/// - `mask`: state bits to test.
+/// - `this`: the core.
+/// - `mask`: button bits to look for.
 ///
 /// # Returns
-/// `1` when the translated state word intersects `mask`, otherwise `0`. The
-/// export computes this as the sign of `-x | x`, which is exactly a `x != 0`
-/// test.
-///
-/// # Side effects
-/// Temporarily writes the mode word at `+0x08` and restores it.
+/// `1` when a masked button was pressed, else `0`.
 ///
 /// # Safety
-/// The descriptor table and the actor row table must be live for the id.
+/// The pad manager and pad records must be initialised.
 ///
 /// # Confidence
-/// medium - every expression is literal; the descriptor `+0x10` field is
-/// inferred to be a mode selector from its two accepted values `0` and `1`.
+/// high - checked against the listing.
 pub unsafe fn fn_800b63a0(this: usize, mask: u32) -> u32 {
-    let saved_mode = read_u32(this + 8);
-    let id = read_i32(this + 4) as usize;
-    let descriptors = read_u32(W75_G_STATE_DESCRIPTORS) as usize;
-    let descriptor = read_u32(descriptors + 4 + id * 4) as usize;
-    let kind = read_i32(descriptor + 0x10);
-    if kind == 0 {
-        write_u32(this + 8, 0);
-    } else if kind == 1 {
-        write_u32(this + 8, 1);
-    }
-    let row = read_u32(W75_ACTOR_ROW_TABLE + id * 4) as usize;
-    let matched = fn_800b6080(this, read_u32(row + 0x1c)) & mask;
-    write_u32(this + 8, saved_mode);
-    if matched != 0 {
-        1
-    } else {
-        0
+    let core = DGameKeyCore::at(this);
+    let saved_mode = core.remote_mode();
+    let channel = core.channel() as usize;
+    set_remote_mode_from_pad(core, channel);
+    let record = read_u32(PAD_RECORDS + channel * 4) as usize;
+    let pressed = fn_800b6080(this, read_u32(record + PAD_TRIGGER_BUTTONS)) & mask;
+    core.set_remote_mode(saved_mode);
+    u32::from(pressed != 0)
+}
+
+/// Sets `remote_mode` from the pad manager's kind for `channel`; other kinds
+/// leave it unchanged.
+unsafe fn set_remote_mode_from_pad(core: DGameKeyCore, channel: usize) {
+    let manager = read_u32(PAD_MANAGER) as usize;
+    let controller = read_u32(manager + 4 + channel * 4) as usize;
+    match read_i32(controller + 0x10) {
+        0 => core.set_remote_mode(MODE_SIDEWAYS),
+        1 => core.set_remote_mode(MODE_NUNCHUK),
+        _ => {}
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x800B5C60
-// ---------------------------------------------------------------------------
-
-/// Rebuilds the whole per-frame sprite state of one actor from its table row.
+/// Reads this frame's input (`dGameKeyCore_c::read`).
 ///
-/// This is the anchor of the `0x800B5C60..0x800B6930` cluster: it snapshots the
-/// previous frame's fields into their "last" counterparts, refills the sprite
-/// vectors from either the per-actor state table (`0x803741D0`) or the live
-/// actor row (`0x80377C88`), translates both raw masks through
-/// [`fn_800b6080`], derives the newly-pressed mask, runs the four repeat
-/// counters, then calls [`fn_800b61a0`] (angle/height) and [`fn_800b6250`]
-/// (orientation step) and finally honours a deferred mask at `+0x30` and a
-/// queued sprite override at `+0x8D`.
+/// Last frame's values move to `prev_*`, then the buttons and motion come from
+/// the demo's recorded input when there is one, otherwise from the pad. Then it
+/// derives `trigger` and `repeat`, the tilt angle, the acceleration length and
+/// shake.
 ///
 /// # Original
-/// - Ghidra: `FUN_800b5c60` at `0x800B5C60` (1056 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800b5c60_FUN_800b5c60.c`
-/// - observed: the twelve `dst = src` copy pairs (`+0x10<-+0x0C`,
-///   `+0x18<-+0x14`, `+0x40<-+0x34`, `+0x44<-+0x38`, `+0x48<-+0x3C`,
-///   `+0x54<-+0x4C`, `+0x58<-+0x50`, `+0x64<-+0x5C`, `+0x68<-+0x60`,
-///   `+0x7C<-+0x74`, `+0x80<-+0x78`, `+0x88<-+0x84`), the
-///   `(&DAT_803741d0)[param_1[1]]` split, the `& 0x7fffffff`,
-///   `FUN_800b6080(param_1, ...) & (x ^ y)`, the `1 << i` / `1 << i + 1` loop
-///   with `iVar6 = 2`, the `FUN_800b61a0(param_1)` / `FUN_800b6250(param_1)`
-///   calls and the `param_1[0x8d]` tail.
+/// - `0x800B5C60` (`0x420` bytes).
 ///
 /// # Arguments
-/// - `this`: input record of one actor (`+0x04` is the actor id).
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Rewrites roughly forty words of `this`, calls `0x802E8620` (the magnitude
-/// helper), [`fn_800b6080`], [`fn_800b61a0`] and [`fn_800b6250`].
+/// - `this`: the core.
 ///
 /// # Safety
-/// `this` must be a live input record; the id at `+0x04` must index both the
-/// state table and the actor row table.
+/// The pad manager and records must be initialised.
 ///
 /// # Confidence
-/// medium - every copy, mask and branch is literal; the meaning of the
-/// `+0x34/+0x38/+0x3C` triple and of the `0x80377CB0` table is inferred from
-/// how [`fn_800b6930`] and [`fn_800b61a0`] use the same offsets.
+/// high - checked against the listing.
 pub unsafe fn fn_800b5c60(this: usize) {
-    write_u32(this + 0x10, read_u32(this + 0x0c));
-    write_u32(this + 0x18, read_u32(this + 0x14));
-    write_u32(this + 0x40, read_u32(this + 0x34));
-    write_u32(this + 0x44, read_u32(this + 0x38));
-    write_u32(this + 0x48, read_u32(this + 0x3c));
-    write_u32(this + 0x54, read_u32(this + 0x4c));
-    write_u32(this + 0x58, read_u32(this + 0x50));
-    write_u32(this + 0x64, read_u32(this + 0x5c));
-    write_u32(this + 0x68, read_u32(this + 0x60));
-    write_u32(this + 0x7c, read_u32(this + 0x74));
-    write_u32(this + 0x80, read_u32(this + 0x78));
-    write_u32(this + 0x88, read_u32(this + 0x84));
+    let core = DGameKeyCore::at(this);
+    core.set_prev_raw_down(core.raw_down());
+    core.set_prev_down(core.down());
+    copy_vec3(core.prev_accel(), core.accel());
+    copy_vec2(core.prev_accel_vertical(), core.accel_vertical());
+    copy_vec2(core.unk_64(), core.unk_5c());
+    copy_vec2(core.unk_7c(), core.unk_74());
+    core.set_prev_accel_length(core.accel_length());
 
-    let id = read_i32(this + 4) as usize;
-    let row = read_u32(W94_ACTOR_STATE_TABLE + id * 4) as usize;
-    if row == 0 {
-        // No live state object: take the sprite block from the static row.
-        let descriptors = read_u32(W75_G_STATE_DESCRIPTORS) as usize;
-        let descriptor = read_u32(descriptors + 4 + id * 4) as usize;
-        let kind = read_i32(descriptor + 0x10);
-        if kind == 0 {
-            write_u32(this + 8, 0);
-        } else if kind == 1 {
-            write_u32(this + 8, 1);
-        }
-        let actor_row = read_u32(W75_ACTOR_ROW_TABLE + id * 4) as usize;
-        write_u32(this + 0x0c, read_u32(actor_row + 0x18) & 0x7fff_ffff);
-        write_u32(this + 0x34, read_u32(actor_row + 0x24));
-        write_u32(this + 0x38, read_u32(actor_row + 0x28));
-        write_u32(this + 0x3c, read_u32(actor_row + 0x2c));
-        write_u32(this + 0x4c, read_u32(actor_row + 0x6c));
-        write_u32(this + 0x50, read_u32(actor_row + 0x70));
-        let scale = W94_T_ROW_SCALE + id * 0x18;
-        write_u32(this + 0x5c, read_u32(scale));
-        write_u32(this + 0x60, read_u32(scale + 4));
-        write_u32(this + 0x6c, read_u32(scale + 8));
-        write_u32(this + 0x70, read_u32(scale + 0x0c));
+    let channel = core.channel() as usize;
+    let demo = read_u32(DEMO_INPUT_RECORDS + channel * 4) as usize;
+    if demo == 0 {
+        set_remote_mode_from_pad(core, channel);
+        let record = read_u32(PAD_RECORDS + channel * 4) as usize;
+        core.set_raw_down(read_u32(record + PAD_DOWN_BUTTONS) & 0x7fff_ffff);
+        copy_vec3_at(core.accel(), record + PAD_ACCEL);
+        copy_vec2_at(core.accel_vertical(), record + PAD_ACCEL_VERTICAL);
+        let extra = PAD_EXTRA_POINTS + channel * PAD_EXTRA_STRIDE;
+        copy_vec2_at(core.unk_5c(), extra);
+        copy_vec2_at(core.unk_6c(), extra + 8);
     } else {
-        // Live state object: mirror its `+0x6C..+0x98` block.
-        write_u32(this + 8, 0);
-        if (read_u32(row + 0x64) & 0x1000_0000) != 0 {
-            write_u32(this + 0x10, read_u32(row + 0x70));
+        core.set_remote_mode(MODE_SIDEWAYS);
+        if (read_u32(demo + DEMO_FLAGS) & DEMO_HAS_PREV_DOWN) != 0 {
+            core.set_prev_raw_down(read_u32(demo + DEMO_PREV_DOWN));
         }
-        write_u32(this + 0x0c, read_u32(row + 0x6c));
-        write_u32(this + 0x34, read_u32(row + 0x78));
-        write_u32(this + 0x38, read_u32(row + 0x7c));
-        write_u32(this + 0x3c, read_u32(row + 0x80));
-        write_u32(this + 0x4c, read_u32(row + 0x84));
-        write_u32(this + 0x50, read_u32(row + 0x88));
-        write_u32(this + 0x5c, read_u32(row + 0x8c));
-        write_u32(this + 0x60, read_u32(row + 0x90));
-        write_u32(this + 0x6c, read_u32(row + 0x94));
-        write_u32(this + 0x70, read_u32(row + 0x98));
+        core.set_raw_down(read_u32(demo + DEMO_DOWN));
+        copy_vec3_at(core.accel(), demo + DEMO_ACCEL);
+        copy_vec2_at(core.accel_vertical(), demo + DEMO_ACCEL_VERTICAL);
+        copy_vec2_at(core.unk_5c(), demo + DEMO_UNK_5C);
+        copy_vec2_at(core.unk_6c(), demo + DEMO_UNK_6C);
     }
 
-    let actor_row = read_u32(W75_ACTOR_ROW_TABLE + id * 4) as usize;
-    write_u32(this + 0x74, read_u32(actor_row + 0x4c));
-    write_u32(this + 0x78, read_u32(actor_row + 0x50));
+    let record = read_u32(PAD_RECORDS + channel * 4) as usize;
+    copy_vec2_at(core.unk_74(), record + PAD_UNK_4C);
 
-    let previous = fn_800b6080(this, read_u32(this + 0x10));
-    write_u32(this + 0x18, previous);
-    let current = fn_800b6080(this, read_u32(this + 0x0c));
-    write_u32(this + 0x14, current);
-    // newly pressed = pressed now and not pressed last frame.
-    write_u32(this + 0x1c, current & (current ^ previous));
+    let previous = fn_800b6080(this, core.prev_raw_down());
+    core.set_prev_down(previous);
+    let current = fn_800b6080(this, core.raw_down());
+    core.set_down(current);
+    core.set_trigger(current & (current ^ previous));
 
-    if read_u32(this + 8).wrapping_sub(1) < 2 {
-        let first = read_u32(this + 0x34);
-        write_u32(this + 0x34, read_u32(this + 0x3c));
-        // observed: `*(param_1 + 0x38) = *(param_1 + 0x38)` - a kept no-op.
-        write_u32(this + 0x3c, first);
+    // Upright modes: swap the x and z axes so motion reads as sideways.
+    if (core.remote_mode() as u32).wrapping_sub(1) < 2 {
+        let x = core.accel().x();
+        core.accel().set_x(core.accel().z());
+        core.accel().set_z(x);
     }
 
-    write_u32(this + 0x20, 0);
+    core.set_repeat(0);
     let mut bit = 0u32;
     while bit < 4 {
         w94_input_bit(this, bit);
@@ -437,157 +379,145 @@ pub unsafe fn fn_800b5c60(this: usize) {
 
     crate::platform::in_frame(0x800B_61A0, || fn_800b61a0(this));
 
-    let plane = read_f32(this + 0x3c);
-    let depth = read_f32(this + 0x34);
-    let height = read_f32(this + 0x38);
-    let squared = plane * plane + (depth * depth + height * height);
-    // inferred: 0x802E8620 is the magnitude (length) of that vector.
-    let magnitude = w94_call_f64_ret(0x802E_8868, squared as f64) as f32;
-    write_f32(this + 0x84, magnitude);
-    if magnitude < read_f32(W94_F_MIN_MAGNITUDE) {
-        write_f32(this + 0x84, read_f32(W94_F_MAGNITUDE_FLOOR));
+    let z = core.accel().z();
+    let x = core.accel().x();
+    let y = core.accel().y();
+    let squared = z * z + (x * x + y * y);
+    let length = w94_call_f64_ret(SQRT, squared as f64) as f32;
+    core.set_accel_length(length);
+    if length < read_f32(F_REST_THRESHOLD) {
+        core.set_accel_length(read_f32(F_REST_LENGTH));
     }
 
     fn_800b6250(this);
 
-    let forced = read_u32(this + 0x30);
+    let forced = core.forced_trigger();
     if forced != 0 {
-        write_u32(this + 0x30, 0);
-        write_u32(this + 0x1c, read_u32(this + 0x1c) | forced);
+        core.set_forced_trigger(0);
+        core.set_trigger(core.trigger() | forced);
     }
-    if read_u8(this + 0x8d) != 0 {
-        write_u8(this + 0x8c, read_u8(this + 0x8d));
-        write_u8(this + 0x8d, 0);
+    if core.forced_shake() != 0 {
+        core.set_shake(core.forced_shake());
+        core.set_forced_shake(0);
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x800B61A0
-// ---------------------------------------------------------------------------
+/// Copies `from` into `to`, three words.
+unsafe fn copy_vec3(to: Vec3, from: Vec3) {
+    copy_vec3_at(to, from.addr as usize);
+}
 
-/// Refreshes the sprite rotation at `+0x8E` from the actor row or the angle.
+unsafe fn copy_vec3_at(to: Vec3, from: usize) {
+    let to = to.addr as usize;
+    write_u32(to, read_u32(from));
+    write_u32(to + 4, read_u32(from + 4));
+    write_u32(to + 8, read_u32(from + 8));
+}
+
+/// Copies `from` into `to`, two words.
+unsafe fn copy_vec2(to: Vec2, from: Vec2) {
+    copy_vec2_at(to, from.addr as usize);
+}
+
+unsafe fn copy_vec2_at(to: Vec2, from: usize) {
+    let to = to.addr as usize;
+    write_u32(to, read_u32(from));
+    write_u32(to + 4, read_u32(from + 4));
+}
+
+/// Updates `acc_vertical_angle`, the tilt as a binary angle.
+///
+/// Sideways it is `accel_vertical.y` times 16384 (1 g = 90 degrees); upright it
+/// is smoothed towards `-accel.z`. A demo record supplies it directly.
 ///
 /// # Original
-/// - Ghidra: `FUN_800b61a0` at `0x800B61A0` (164 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800b61a0_FUN_800b61a0.c`
-/// - observed: `if ((&DAT_803741d0)[*(int *)(param_1 + 4)] == 0)`, the
-///   `*(int *)(param_1 + 8) == 0` split, the `(short)(int)(f * +0x50)` store,
-///   `FUN_8015f200(param_1 + 0x8e, ..., 10, 0x1000, 0)` and the `+0x9c` copy.
+/// - `0x800B61A0` (164 bytes).
 ///
 /// # Arguments
-/// - `this`: input record.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes the `i16` at `+0x8E`; the second arm also runs the `0x8015F200`
-/// tween on that field.
+/// - `this`: the core.
 ///
 /// # Safety
-/// `this+0x04` must index the state table; `this+0x8E` must be writable.
+/// `this` must be a live core.
 ///
 /// # Confidence
-/// high - the guard, both arms and the table copy are literal; only the unit of
-/// the `0x6AC0` scale is inferred.
+/// high - checked against the listing.
 pub unsafe fn fn_800b61a0(this: usize) {
-    let id = read_i32(this + 4) as usize;
-    let state = read_u32(W94_ACTOR_STATE_TABLE + id * 4) as usize;
-    if state == 0 {
-        let scale = read_f32(W94_F_ANGLE_SCALE);
-        if read_i32(this + 8) == 0 {
-            let angle = scale * read_f32(this + 0x50);
-            write_u16(this + 0x8e, angle as i32 as u16);
+    let core = DGameKeyCore::at(this);
+    let demo = read_u32(DEMO_INPUT_RECORDS + core.channel() as usize * 4) as usize;
+    if demo == 0 {
+        let scale = read_f32(F_ANGLE_PER_G);
+        if core.remote_mode() == MODE_SIDEWAYS {
+            let angle = scale * core.accel_vertical().y();
+            core.set_acc_vertical_angle(angle as i32 as i16);
         } else {
-            let angle = scale * -read_f32(this + 0x3c);
+            let target = scale * -core.accel().z();
             platform::call5(
-                0x8015_F200,
-                (this + 0x8e) as u32,
-                angle as i32 as i16 as i32 as u32,
+                ADD_CALC_ANGLE,
+                (this + DGameKeyCore::OFFSET_ACC_VERTICAL_ANGLE) as u32,
+                target as i32 as i16 as i32 as u32,
                 10,
                 0x1000,
                 0,
             );
         }
     } else {
-        write_u16(this + 0x8e, read_u16(state + 0x9c));
+        core.set_acc_vertical_angle(read_u16(demo + DEMO_ANGLE) as i16);
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x800B6250
-// ---------------------------------------------------------------------------
-
-/// Advances the "teleport" orientation counter of the input record.
+/// Sets `shake` when the remote is shaken (`dGameKeyCore_c::setShakeY`).
 ///
-/// While the record has no live state object the function compares the two
-/// sprite halves of the record: when the horizontal gap reaches the `0x6ABC`
-/// threshold it bumps the step counter at `+0x90`, clears `+0x8C` until the
-/// counter passes `4`, and - once the vertical gap is smaller than the
-/// horizontal one - enters the `5`-frame wind-down that sets the `+0x92`
-/// counter and the `+0x8C` flag. Below the threshold it instead counts
-/// "settled" frames at `+0x91` and resets after three. With a live state object
-/// the flag at `+0x8C` is simply bit `29` of the state's `+0x64` word.
+/// A sample counts when the y axis changed by at least 0.28 g since the last
+/// frame. Four counted samples where y moved at least as much as z, or z no
+/// more than x, give one shake and a five frame cooldown. Three still samples
+/// forget the count. A demo record supplies the flag directly.
 ///
 /// # Original
-/// - Ghidra: `FUN_800b6250` at `0x800B6250` (328 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800b6250_FUN_800b6250.c`
-/// - observed: the `ABS(+0x38 - +0x44)` / `ABS(+0x3C - +0x48)` pair, the
-///   `+0x90/+0x91/+0x92` counters with the literal `4`, `5` and `'\\x02'`
-///   bounds, and the `>> 0x1d & 1` extraction from the state arm.
+/// - `0x800B6250` (328 bytes).
 ///
 /// # Arguments
-/// - `this`: input record.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes `+0x8C..+0x92`.
+/// - `this`: the core.
 ///
 /// # Safety
-/// `this` must be a live input record and `+0x04` must index the state table.
+/// `this` must be a live core.
 ///
 /// # Confidence
-/// medium - the counters and bounds are literal; the "teleport/settling"
-/// reading of the three bytes is inferred from the `5`-frame countdown.
+/// high - checked against the listing.
 pub unsafe fn fn_800b6250(this: usize) {
-    let id = read_i32(this + 4) as usize;
-    let state = read_u32(W94_ACTOR_STATE_TABLE + id * 4) as usize;
-    if state == 0 {
-        if read_u8(this + 0x92) == 0 {
-            let dx = (read_f32(this + 0x38) - read_f32(this + 0x44)).abs();
-            let dz = (read_f32(this + 0x3c) - read_f32(this + 0x48)).abs();
-            if read_f32(W94_F_MOVE_EPSILON) <= dx {
-                let step = read_u8(this + 0x90).wrapping_add(1);
-                write_u8(this + 0x90, step);
-                if step < 4 {
-                    write_u8(this + 0x8c, 0);
-                } else if dz <= dx
-                    || dz <= (read_f32(this + 0x34) - read_f32(this + 0x40)).abs()
-                {
-                    write_u8(this + 0x92, 5);
-                    write_u8(this + 0x90, 0);
-                    write_u8(this + 0x8c, 1);
-                } else {
-                    write_u8(this + 0x8c, 0);
-                }
-            } else {
-                if read_u8(this + 0x90) != 0 {
-                    let settled = read_u8(this + 0x91).wrapping_add(1);
-                    write_u8(this + 0x91, settled);
-                    if settled > 2 {
-                        write_u8(this + 0x91, 0);
-                        write_u8(this + 0x90, 0);
-                    }
-                }
-                write_u8(this + 0x8c, 0);
-            }
+    let core = DGameKeyCore::at(this);
+    let demo = read_u32(DEMO_INPUT_RECORDS + core.channel() as usize * 4) as usize;
+    if demo != 0 {
+        core.set_shake(((read_u32(demo + DEMO_FLAGS) >> 28) & 1) as u8);
+        return;
+    }
+    if core.shake_cooldown() != 0 {
+        core.set_shake_cooldown(core.shake_cooldown().wrapping_sub(1));
+        core.set_shake(0);
+        return;
+    }
+    let dy = (core.accel().y() - core.prev_accel().y()).abs();
+    let dz = (core.accel().z() - core.prev_accel().z()).abs();
+    if read_f32(F_SHAKE_THRESHOLD) <= dy {
+        let count = core.shake_count().wrapping_add(1);
+        core.set_shake_count(count);
+        if count < SHAKE_SAMPLES {
+            core.set_shake(0);
+        } else if dz <= dy || dz <= (core.accel().x() - core.prev_accel().x()).abs() {
+            core.set_shake_cooldown(SHAKE_COOLDOWN_FRAMES);
+            core.set_shake_count(0);
+            core.set_shake(1);
         } else {
-            write_u8(this + 0x92, read_u8(this + 0x92).wrapping_sub(1));
-            write_u8(this + 0x8c, 0);
+            core.set_shake(0);
         }
     } else {
-        write_u8(this + 0x8c, ((read_u32(state + 0x64) >> 0x1c) & 1) as u8);
+        if core.shake_count() != 0 {
+            let still = core.still_count().wrapping_add(1);
+            core.set_still_count(still);
+            if still > SHAKE_STILL_LIMIT {
+                core.set_still_count(0);
+                core.set_shake_count(0);
+            }
+        }
+        core.set_shake(0);
     }
 }
