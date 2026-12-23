@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnBlockMain, DaEnBlockWater};
+use crate::game::layouts::{Unk80429D40};
 
 
 /// Allocates and initialises block B's `0x720`-byte actor.
@@ -45,8 +46,8 @@ pub unsafe fn fn_80a24040() -> usize {
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W76_VT_WATER));
         call1(FN_800145B0, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6BC, 0);
-        platform::write_u32(actor + 0x6C0, 0);
+        DaEnBlockWater::at(actor).set_unk_6bc(0);
+        DaEnBlockWater::at(actor).set_unk_6c0(0);
     }
     actor
 }
@@ -447,7 +448,7 @@ pub unsafe fn fn_80a24ad0(this: usize) {
     let rise = (player_y - 4.0) - 4.0;
 
     let manager = platform::read_u32(W141_PTR_80429D40);
-    if platform::read_u32(manager as usize + 0x2C) == 0
+    if Unk80429D40::at(manager as usize).unk_2c() == 0
         && DaEnBlockWater::at(this).manager_shadow() != 0
     {
         platform::write_u32(this + DaEnBlockWater::OFFSET_BOB_DIRECTION, DaEnBlockWater::at(this).manager_shadow());
@@ -480,5 +481,5 @@ pub unsafe fn fn_80a24ad0(this: usize) {
 
     write_f32(this + DBaseActor::OFFSET_POS + 4, bob + (rise + DaEnBlockWater::at(this).y_offset()));
     crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || fn_80a24580(this));
-    platform::write_u32(this + DaEnBlockWater::OFFSET_MANAGER_SHADOW, platform::read_u32(manager as usize + 0x2C));
+    platform::write_u32(this + DaEnBlockWater::OFFSET_MANAGER_SHADOW, Unk80429D40::at(manager as usize).unk_2c());
 }
