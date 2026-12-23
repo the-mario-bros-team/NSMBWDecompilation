@@ -364,3 +364,42 @@ address	new_name	evidence
 0x8078c500	da_wm_bros_create_model	creates the frame heap and loads the model resources
 0x8075d300	da_wm_bubble_create_model	creates the frame heap and loads the model resources
 0x8075d5c0	da_wm_bubble_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8076ee60	da_wm_koopa_ship_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80792110	da_wm_kuribo_create_model	creates the frame heap and loads the model resources
+0x80771240	da_wm_manta_create_model	creates the frame heap and loads the model resources
+0x807712f0	da_wm_manta_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807762b0	da_wm_note_create_model	creates the frame heap and loads the model resources
+0x80776390	da_wm_note_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807932f0	da_wm_pakkun_create_model	creates the frame heap and loads the model resources
+0x80794190	da_wm_pakkun_head_create_model	creates the frame heap and loads the model resources
+0x80794480	da_wm_pakkun_head_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807769f0	da_wm_peach_create_model	creates the frame heap and loads the model resources
+0x80776b50	da_wm_peach_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80777150	da_wm_peach_castle_create_model	creates the frame heap and loads the model resources
+0x807772a0	da_wm_peach_castle_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8079fe20	da_wm_puku_create_model	creates the frame heap and loads the model resources
+0x80777e10	da_wm_sand_pillar_create_model	creates the frame heap and loads the model resources
+0x80777d20	da_wm_sand_pillar_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807796c0	da_wm_sink_ship_create_model	creates the frame heap and loads the model resources
+0x80779770	da_wm_sink_ship_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80779ca0	da_wm_small_cloud_create_model	creates the frame heap and loads the model resources
+0x80779e40	da_wm_small_cloud_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8077aa30	da_wm_start_create_model	creates the frame heap and loads the model resources
+0x8077ab80	da_wm_start_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8077b2b0	da_wm_stop_create_model	creates the frame heap and loads the model resources
+0x8077b360	da_wm_stop_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807a1610	da_wm_surrender_create_model	creates the frame heap and loads the model resources
+0x807a17f0	da_wm_surrender_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807828c0	da_wm_switch_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807826b0	da_wm_switch_create_model	creates the frame heap and loads the model resources
+0x80782f60	da_wm_teresa_create_model	creates the frame heap and loads the model resources
+0x80783300	da_wm_teresa_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807c5e00	da_wm_test2_ctor	runs the base constructor and installs the vtable
+0x80784360	da_wm_togezo_create_model	creates the frame heap and loads the model resources
+0x80784410	da_wm_togezo_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80784c70	da_wm_toride_create_model	creates the frame heap and loads the model resources
+0x80784e50	da_wm_toride_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80785ea0	da_wm_treasure_ship_create_model	creates the frame heap and loads the model resources
+0x80785f50	da_wm_treasure_ship_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80786c00	da_wm_yogan_pillar_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80786cf0	da_wm_yogan_pillar_create_model	creates the frame heap and loads the model resources
