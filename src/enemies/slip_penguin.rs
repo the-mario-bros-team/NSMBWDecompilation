@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+
+/// Module data at `0x80B6_59A0`.
+const VTABLE_80B659A0: usize = 0x80B6_59A0;
 
 
 /// Allocates and constructs the `0x528`-byte actor whose vtable is `0x80B659A0`.
@@ -29,10 +33,10 @@ use crate::game::enemies::*;
 /// high - the `0x528` size, the `0x80094E80` receiver and the vtable word are
 /// literal.
 pub unsafe fn da_en_slip_penguin_c_class_init() -> usize {
-    let actor = call1(FN_801628C0, 0x528) as usize;
+    let actor = call1(F_BASE_NW, 0x528) as usize;
     if actor != 0 {
-        let _ = call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W136_VTABLE_80B659A0) as u32);
+        let _ = call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_80B659A0) as u32);
     }
     actor
 }
