@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorState, DaWaterLift};
 
 
 /// Clamps the actor's height to the water reference and switches state when it
@@ -39,7 +40,7 @@ pub unsafe fn fn_80751bd0(actor: usize) {
     let surface = platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEC4);
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= surface {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(surface);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1E90));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1E90));
     }
 }
 
@@ -118,10 +119,10 @@ pub unsafe fn fn_807518c0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u8(actor + 0x3D0, 0);
+        DaWaterLift::at(actor).set_unk_3d0(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_2B8C));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, 0);
+        DaWaterLift::at(actor).set_unk_3f0(0);
         abi_call5!(0x802D_C9A0, actor + 0x3F4, 0x8016_9CD0, 0x8016_9D20, 0x40, 3);
         abi_call1!(0x800D_B130, actor + 0x508);
     }
