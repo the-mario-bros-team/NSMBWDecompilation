@@ -42779,6 +42779,30 @@ impl DNandThread {
     #[inline] pub unsafe fn set_files_exist(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FILES_EXIST, v) }
 }
 
+/// `dNext_c`
+#[derive(Clone, Copy)]
+pub struct DNext { pub addr: u32 }
+impl DNext {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_18: usize = 0x18;
+    #[inline] pub unsafe fn unk_18(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_18) }
+    #[inline] pub unsafe fn set_unk_18(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_18, v) }
+    pub const OFFSET_UNK_19: usize = 0x19;
+    #[inline] pub unsafe fn unk_19(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_19) }
+    #[inline] pub unsafe fn set_unk_19(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_19, v) }
+    pub const OFFSET_UNK_1A: usize = 0x1a;
+    #[inline] pub unsafe fn unk_1a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1A) }
+    #[inline] pub unsafe fn set_unk_1a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1A, v) }
+    pub const OFFSET_UNK_1C: usize = 0x1c;
+    #[inline] pub unsafe fn unk_1c(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_1C) }
+    #[inline] pub unsafe fn set_unk_1c(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+    pub const OFFSET_UNK_20: usize = 0x20;
+    #[inline] pub unsafe fn unk_20(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_20) }
+    #[inline] pub unsafe fn set_unk_20(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_20, v) }
+}
+
 /// `dNumberOfPeopleChange_c` : `dBase_c`
 #[derive(Clone, Copy)]
 pub struct DNumberOfPeopleChange { pub addr: u32 }
@@ -44526,6 +44550,36 @@ impl DYesNoWindow {
     pub const OFFSET_UNK_29A: usize = 0x29a;
     #[inline] pub unsafe fn unk_29a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_29A) }
     #[inline] pub unsafe fn set_unk_29a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_29A, v) }
+}
+
+/// `daCopyRight_c`
+#[derive(Clone, Copy)]
+pub struct DaCopyRight { pub addr: u32 }
+impl DaCopyRight {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_UNK_B0: usize = 0xb0;
+    #[inline] pub unsafe fn unk_b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_B0) }
+    #[inline] pub unsafe fn set_unk_b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_B0, v) }
+    pub const OFFSET_UNK_B4: usize = 0xb4;
+    #[inline] pub unsafe fn unk_b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_B4) }
+    #[inline] pub unsafe fn set_unk_b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_B4, v) }
+    pub const OFFSET_UNK_100: usize = 0x100;
+    #[inline] pub unsafe fn unk_100(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_100) }
+    #[inline] pub unsafe fn set_unk_100(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_100, v) }
+    pub const OFFSET_UNK_102: usize = 0x102;
+    #[inline] pub unsafe fn unk_102(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_102) }
+    #[inline] pub unsafe fn set_unk_102(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_102, v) }
+    pub const OFFSET_UNK_104: usize = 0x104;
+    #[inline] pub unsafe fn unk_104(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_104) }
+    #[inline] pub unsafe fn set_unk_104(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_104, v) }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
 }
 
 /// `WmAnmChr`
@@ -62989,6 +63043,15 @@ mod tests {
     }
 
     #[test]
+    fn d_next_c_layout() {
+        assert_eq!(DNext::OFFSET_UNK_18, 0x18);
+        assert_eq!(DNext::OFFSET_UNK_19, 0x19);
+        assert_eq!(DNext::OFFSET_UNK_1A, 0x1a);
+        assert_eq!(DNext::OFFSET_UNK_1C, 0x1c);
+        assert_eq!(DNext::OFFSET_UNK_20, 0x20);
+    }
+
+    #[test]
     fn d_number_of_people_change_c_layout() {
         assert_eq!(DNumberOfPeopleChange::OFFSET_UNK_74, 0x74);
         assert_eq!(DNumberOfPeopleChange::OFFSET_UNK_78, 0x78);
@@ -63597,6 +63660,17 @@ mod tests {
         assert_eq!(DYesNoWindow::OFFSET_UNK_298, 0x298);
         assert_eq!(DYesNoWindow::OFFSET_UNK_299, 0x299);
         assert_eq!(DYesNoWindow::OFFSET_UNK_29A, 0x29a);
+    }
+
+    #[test]
+    fn da_copy_right_c_layout() {
+        assert_eq!(DaCopyRight::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DaCopyRight::OFFSET_UNK_B0, 0xb0);
+        assert_eq!(DaCopyRight::OFFSET_UNK_B4, 0xb4);
+        assert_eq!(DaCopyRight::OFFSET_UNK_100, 0x100);
+        assert_eq!(DaCopyRight::OFFSET_UNK_102, 0x102);
+        assert_eq!(DaCopyRight::OFFSET_UNK_104, 0x104);
+        assert_eq!(DaCopyRight::OFFSET_UNK_3EC, 0x3ec);
     }
 
     #[test]

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DNext};
 
 
 /// Copies a section-3 entry into a caller record and refreshes its slot id.
@@ -178,10 +179,11 @@ pub unsafe fn stage_object_tile_lookup(
 /// # Confidence
 /// high - all five stores are literal.
 pub unsafe fn fn_800cfbf0(this: usize) {
-    write_u8(this + 0x18, 0);
-    write_u8(this + 0x19, 0);
-    write_u8(this + 0x1a, 0);
-    write_u16(this + 0x1c, 0xb4);
+    let next_screen = DNext::at(this);
+    next_screen.set_unk_18(0);
+    next_screen.set_unk_19(0);
+    next_screen.set_unk_1a(0);
+    next_screen.set_unk_1c(0xb4);
     write_u32(W93_G_MESSAGE_RECORD, this as u32);
 }
 
@@ -257,11 +259,12 @@ pub unsafe fn fn_800cfc10(heap: u32) {
 /// medium - the guard and three stores are literal; `0x800CFD00` is called
 /// with no recoverable argument list, so it is emitted as a no-argument call.
 pub unsafe fn fn_800cfca0(this: usize, a2: u32, a3: u32, value: u32) {
-    if read_u8(this + 0x18) == 0 {
+    let next_screen = DNext::at(this);
+    if next_screen.unk_18() == 0 {
         // 0x800CFCC8: r3..r6 reach 0x800CFD00 unchanged (it builds an address from them).
         platform::call4(0x800C_FD00, this as u32, a2, a3, value);
-        write_u8(this + 0x18, 1);
-        write_u8(this + 0x1a, 0);
-        write_u32(this + 0x20, value);
+        next_screen.set_unk_18(1);
+        next_screen.set_unk_1a(0);
+        next_screen.set_unk_20(value);
     }
 }
