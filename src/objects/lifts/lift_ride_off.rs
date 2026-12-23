@@ -979,8 +979,8 @@ pub unsafe fn fn_806d5f20(actor: usize) {
     let mut record = actor + 0xBB4;
     loop {
         let unit = platform::read_f32(crate::platform::rel(0x807C_B688));
-        platform::write_u8(record + 0x4A, platform::read_u8(0x8042_9D28));
-        platform::write_u8(record + 0x45, 3);
+        platform::write_u8(record + DaLiftRideOffRecord::OFFSET_UNK_4A, platform::read_u8(0x8042_9D28));
+        platform::write_u8(record + DaLiftRideOffRecord::OFFSET_UNK_45, 3);
         call_f32x4_u32x2(
             0x800D_B530,
             unit,
@@ -990,7 +990,7 @@ pub unsafe fn fn_806d5f20(actor: usize) {
             record as u32,
             actor as u32,
         );
-        platform::write_u8(record + 0x47, 10);
+        platform::write_u8(record + DaLiftRideOffRecord::OFFSET_UNK_47, 10);
         DaLiftRideOffRecord::at(record as usize).set_unk_3c(f32::from_bits(4));
         record += 0x5C;
         if record >= actor + DaLiftRideOff::OFFSET_UNK_EF0 {
