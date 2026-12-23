@@ -6,6 +6,21 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnSanboParts};
+
+/// Class vtable stored at +0x60 by the constructor.
+const CLASS_VTABLE: usize = 0x80B6_5698;
+/// Module data at `0x8037_7C48`.
+const WORD_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const PTR_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B6_5690`.
+const STR_80B65690: usize = 0x80B6_5690;
+/// Module data at `0x80B6_5680`.
+const STR_80B65680: usize = 0x80B6_5680;
+/// Module data at `0x80B6_5678`.
+const PTR_80B65678: usize = 0x80B6_5678;
 
 
 /// Allocates and constructs one `daEnSanboEl_c` actor (size `0x550`).
@@ -30,13 +45,14 @@ use crate::game::enemies::*;
 /// high - every store and call is explicit; the class label comes from the
 /// adjacent `daEnSanboEl_c` state table.
 pub unsafe fn alloc_sanbo_el_actor() -> usize {
-    let actor = call1(FN_801628C0, 0x550) as usize;
+    let actor = call1(F_BASE_NW, 0x550) as usize;
+    let sanbo = DaEnSanboParts::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x80B6_5698));
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_8016A2F0, (actor + 0x544) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
+        call1(D_HEAP_ALLOCATOR_CT, sanbo.model_block_addr());
+        sanbo.set_model(0);
+        call1(SMDL_CT, sanbo.model_holder_addr());
     }
     actor
 }
@@ -64,38 +80,39 @@ pub unsafe fn alloc_sanbo_el_actor() -> usize {
 /// high - the reset, the load, both strings, the `& 1` selector, the record size
 /// `0x20` and the four calls are literal.
 pub unsafe fn fn_80aff0d0(this: usize) {
+    let sanbo = DaEnSanboParts::at(this);
     let _ = call5(
-        W135_FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        sanbo.model_block_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W135_WORD_80377C48),
+        platform::read_u32(WORD_80377C48),
         0,
         0x20,
     );
 
     let model = call3(
-        W135_FN_800DF180,
-        platform::read_u32(W135_PTR_8042A038) + 4,
-        crate::platform::rel(W135_STR_80B65690) as u32,
-        crate::platform::rel(W135_STR_80B65680) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(PTR_8042A038) + 4,
+        crate::platform::rel(STR_80B65690) as u32,
+        crate::platform::rel(STR_80B65680) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    sanbo.set_model(model);
 
     // observed: the node-name table is indexed by `(*(this + 4) & 1) * 4`.
-    let side = (platform::read_u32(this + 4) & 1) as usize;
-    let node_name = platform::read_u32(crate::platform::rel(W135_PTR_80B65678) + 4 * side);
-    let mut node = crate::platform::GuestLocal::new( call2(W135_FN_80239E30, (this + 0x540) as u32, node_name));
+    let side = (sanbo.side() & 1) as usize;
+    let node_name = platform::read_u32(crate::platform::rel(PTR_80B65678) + 4 * side);
+    let mut node = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_MDL, (this + DaEnSanboParts::OFFSET_MODEL) as u32, node_name));
     let _ = call6(
-        W135_FN_8016A3A0,
-        (this + 0x544) as u32,
+        SMDL_CREATE,
+        sanbo.model_holder_addr(),
         ((node.as_mut_ptr() as *mut u32)) as u32,
-        (this + 0x524) as u32,
+        sanbo.model_block_addr(),
         0x20,
         1,
         0,
     );
-    let _ = call1(W135_FN_80064BD0, (this + 0x544) as u32);
-    let _ = call1(W135_FN_800690E0, (this + 0x524) as u32);
+    let _ = call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, sanbo.model_holder_addr());
+    let _ = call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, sanbo.model_block_addr());
 }
 
 /// `daEnSanboEl_c` state callback of the third descriptor shell.
@@ -124,9 +141,9 @@ pub unsafe fn fn_80aff0d0(this: usize) {
 /// high - the body is the same five-instruction skeleton as [`s_f_state_id_da_en_sanbo_el_destruct`].
 pub unsafe fn s_f_state_virtual_id_da_en_sanbo_parts_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
-        let _ = call2(FN_8015F800, state as u32, 0);
+        let _ = call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            let _ = call1(FN_802B9280, state as u32);
+            let _ = call1(DL, state as u32);
         }
     }
     state
@@ -211,57 +228,58 @@ pub unsafe fn s_f_state_id_da_en_sanbo_parts_finalize_state(param_1: u32, param_
 /// high - the argument order matches [`fn_80a00940`] verbatim, including which
 /// angle each of the three setters receives.
 pub unsafe fn fn_80aff1c0(this: usize) -> u32 {
+    let sanbo = DaEnSanboParts::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        platform::read_u32(this + 0xB0),
-        platform::read_u32(this + 0xB4),
+        sanbo.unk_ac(),
+        sanbo.unk_b0(),
+        sanbo.unk_b4(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        sanbo.unk_100(),
+        sanbo.unk_102(),
+        sanbo.unk_104(),
     ]);
 
     let _ = call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
     let _ = call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (this + 0x7C) as u32,
+        sanbo.scratch_matrix_addr(),
     );
 
     // observed: `0x8016EDD0` receives the middle angle, `0x8016ECB0` the first
     // and `0x8016EEF0` the third.
     let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
     let _ = call2(
-        FN_8016EDD0,
-        (this + 0x7C) as u32,
+        M_MTX_YROT_M,
+        sanbo.scratch_matrix_addr(),
         middle_angle.as_mut_ptr() as u32,
     );
     let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
     let _ = call2(
-        FN_8016ECB0,
-        (this + 0x7C) as u32,
+        M_MTX_XROT_M,
+        sanbo.scratch_matrix_addr(),
         first_angle.as_mut_ptr() as u32,
     );
     let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
     let _ = call2(
-        FN_8016EEF0,
-        (this + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        sanbo.scratch_matrix_addr(),
         third_angle.as_mut_ptr() as u32,
     );
 
-    let _ = call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
-    let _ = call2(FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
-    let _ = call2(FN_8016A1A0, (this + 0x544) as u32, 0);
+    let _ = call2(SCN_LEAF_SET_LOCAL_MTX, sanbo.model_holder_addr(), sanbo.scratch_matrix_addr());
+    let _ = call2(SCN_LEAF_SET_SCALE, sanbo.model_holder_addr(), sanbo.frame_vector_addr());
+    let _ = call2(SCN_LEAF_CALC, sanbo.model_holder_addr(), 0);
 
-    let vtable = platform::read_u32(this + 0x544) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x544) as u32);
+    let vtable = platform::read_u32(sanbo.model_holder_addr() as usize) as usize;
+    let _ = call1(platform::read_u32(vtable + 0x14) as usize, sanbo.model_holder_addr());
     1
 }

@@ -20034,6 +20034,50 @@ impl DaEnSakasaTogezo {
     #[inline] pub unsafe fn set_unk_9d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9D4, v) }
 }
 
+/// `daEnSanboParts_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnSanboParts { pub addr: u32 }
+impl DaEnSanboParts {
+    pub const SIZE: usize = 0x550;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_SIDE: usize = 0x4;
+    #[inline] pub unsafe fn side(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SIDE) }
+    #[inline] pub unsafe fn set_side(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SIDE, v) }
+    pub const OFFSET_SCRATCH_MATRIX: usize = 0x7c;
+    #[inline] pub fn scratch_matrix_addr(&self) -> u32 { self.addr + Self::OFFSET_SCRATCH_MATRIX as u32 }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_UNK_B0: usize = 0xb0;
+    #[inline] pub unsafe fn unk_b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_B0) }
+    #[inline] pub unsafe fn set_unk_b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_B0, v) }
+    pub const OFFSET_UNK_B4: usize = 0xb4;
+    #[inline] pub unsafe fn unk_b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_B4) }
+    #[inline] pub unsafe fn set_unk_b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_B4, v) }
+    pub const OFFSET_FRAME_VECTOR: usize = 0xdc;
+    #[inline] pub fn frame_vector_addr(&self) -> u32 { self.addr + Self::OFFSET_FRAME_VECTOR as u32 }
+    pub const OFFSET_UNK_100: usize = 0x100;
+    #[inline] pub unsafe fn unk_100(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_100) }
+    #[inline] pub unsafe fn set_unk_100(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_100, v) }
+    pub const OFFSET_UNK_102: usize = 0x102;
+    #[inline] pub unsafe fn unk_102(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_102) }
+    #[inline] pub unsafe fn set_unk_102(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_102, v) }
+    pub const OFFSET_UNK_104: usize = 0x104;
+    #[inline] pub unsafe fn unk_104(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_104) }
+    #[inline] pub unsafe fn set_unk_104(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_104, v) }
+    pub const OFFSET_MODEL_BLOCK: usize = 0x524;
+    #[inline] pub fn model_block_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_BLOCK as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x544;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+}
+
 /// `daEnSlipPenguin2_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnSlipPenguin2 { pub addr: u32 }
@@ -122695,6 +122739,23 @@ mod tests {
         assert_eq!(DaEnSakasaTogezo::OFFSET_UNK_9BC, 0x9bc);
         assert_eq!(DaEnSakasaTogezo::OFFSET_UNK_9C0, 0x9c0);
         assert_eq!(DaEnSakasaTogezo::OFFSET_UNK_9D4, 0x9d4);
+    }
+
+    #[test]
+    fn da_en_sanbo_parts_c_layout() {
+        assert_eq!(DaEnSanboParts::SIZE, 0x550);
+        assert_eq!(DaEnSanboParts::OFFSET_SIDE, 0x4);
+        assert_eq!(DaEnSanboParts::OFFSET_SCRATCH_MATRIX, 0x7c);
+        assert_eq!(DaEnSanboParts::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DaEnSanboParts::OFFSET_UNK_B0, 0xb0);
+        assert_eq!(DaEnSanboParts::OFFSET_UNK_B4, 0xb4);
+        assert_eq!(DaEnSanboParts::OFFSET_FRAME_VECTOR, 0xdc);
+        assert_eq!(DaEnSanboParts::OFFSET_UNK_100, 0x100);
+        assert_eq!(DaEnSanboParts::OFFSET_UNK_102, 0x102);
+        assert_eq!(DaEnSanboParts::OFFSET_UNK_104, 0x104);
+        assert_eq!(DaEnSanboParts::OFFSET_MODEL_BLOCK, 0x524);
+        assert_eq!(DaEnSanboParts::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnSanboParts::OFFSET_MODEL_HOLDER, 0x544);
     }
 
     #[test]
