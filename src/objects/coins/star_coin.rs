@@ -896,7 +896,7 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
     let other_actor = platform::read_u32(other + 4) as usize;
     let mode = DActor::at(other_actor).kind().wrapping_sub(1);
     if mode < 2 {
-        let class = platform::read_u32(other_actor + 0x60) as usize;
+        let class = platform::read_u32(other_actor + DBase::OFFSET_VPTR) as usize;
         let slot_ptr = call1(
             platform::read_u32(class + 0x6C) as usize,
             other_actor as u32,
