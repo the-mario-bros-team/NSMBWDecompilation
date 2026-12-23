@@ -471,7 +471,7 @@ pub unsafe fn fn_80ac0750(this: usize, target: usize) {
         dx2 = zero;
     }
 
-    let dx = if dx2 > zero {
+    let dx = if !(dx2 <= zero) {
         let root = call1_f64_ret_f64(W152_FN_80237BA0, dx2 as f64);
         (dx2 as f64 * root) as f32
     } else {
