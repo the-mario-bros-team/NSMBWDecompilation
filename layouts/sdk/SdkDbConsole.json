@@ -1,0 +1,77 @@
+{
+  "name": "SdkDbConsole",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 14,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_14",
+      "evidence": "accessed as i32 in bt.rs"
+    },
+    {
+      "offset": 28,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1c",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 30,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1e",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 32,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_20",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 34,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_22",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

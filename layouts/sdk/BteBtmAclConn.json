@@ -1,0 +1,77 @@
+{
+  "name": "BteBtmAclConn",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "id",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "link_policy",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "zero_04",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 266,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10a",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 268,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10c",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 270,
+      "size": 2,
+      "type": "u16",
+      "name": "remote_timeout",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 280,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_118",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 281,
+      "size": 1,
+      "type": "u8",
+      "name": "in_use",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 282,
+      "size": 1,
+      "type": "u8",
+      "name": "callback_byte",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 283,
+      "size": 1,
+      "type": "u8",
+      "name": "role_state",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

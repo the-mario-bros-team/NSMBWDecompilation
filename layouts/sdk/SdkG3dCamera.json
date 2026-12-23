@@ -1,0 +1,91 @@
+{
+  "name": "SdkG3dCamera",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a8",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac",
+      "evidence": "accessed as f32 in bt.rs"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0",
+      "evidence": "accessed as f32 in bt.rs"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4",
+      "evidence": "accessed as f32 in bt.rs"
+    },
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b8",
+      "evidence": "accessed as f32 in bt.rs"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dc",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e0",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e8",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ec",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f0",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

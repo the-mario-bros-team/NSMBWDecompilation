@@ -1,0 +1,35 @@
+{
+  "name": "SdkG3dAnmObj",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_10",
+      "evidence": "accessed as i32 in bt.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_18",
+      "evidence": "accessed as i32 in bt.rs"
+    }
+  ]
+}

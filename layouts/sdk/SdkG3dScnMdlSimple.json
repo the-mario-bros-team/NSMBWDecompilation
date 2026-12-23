@@ -1,0 +1,63 @@
+{
+  "name": "SdkG3dScnMdlSimple",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 244,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f4",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 257,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_101",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_102",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 264,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_108",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10c",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_110",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_114",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 288,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_120",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

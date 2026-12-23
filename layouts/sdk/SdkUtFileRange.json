@@ -1,0 +1,21 @@
+{
+  "name": "SdkUtFileRange",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "range_max",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "range_cursor",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

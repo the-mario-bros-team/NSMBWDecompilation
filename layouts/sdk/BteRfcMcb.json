@@ -1,0 +1,70 @@
+{
+  "name": "BteRfcMcb",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 104,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_dlc_event_state",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 106,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_mtu",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 109,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_channel_flag",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 110,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_config_a",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 111,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_config_b",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 113,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_chan_running",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 116,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}
