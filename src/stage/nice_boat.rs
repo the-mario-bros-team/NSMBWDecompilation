@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SBoatGlobalS;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaNiceBoat, DaPlBase, FBase, MVec3, SActorListNodeS, SInputMaskRecordS, SNiceBoatBeamS, SNiceBoatLightS, SNiceBoatLightSlotS, SNiceBoatPaletteS, SNiceBoatSlotS, SStageInfoS};
 use crate::game::bases::*;
 
@@ -735,7 +736,7 @@ pub unsafe fn nice_boat_create_boat_light(actor: usize) -> u32 {
             return 2;
         }
     } else {
-        let word = platform::read_u32(platform::read_u32(0x8042_9F7C) as usize + 0xAF4);
+        let word = SBoatGlobalS::at(platform::read_u32(0x8042_9F7C) as usize).unk_af4();
         if side != ((word >> 31) ^ 1) {
             return 2;
         }

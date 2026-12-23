@@ -26,6 +26,7 @@
 //! **Start here.** `os_init()`. Everything else in this file is either a step
 //! of it or is called immediately around it by the entry point.
 
+use crate::game::layouts::{SdkOSBootInfo};
 use crate::boot::mem::memcpy;
 use crate::platform::{call0, call1, call2, call3, read_u8, read_u32, write_u8, write_u32};
 
@@ -392,9 +393,9 @@ pub unsafe fn os_init() {
         let base = boot_info as usize;
         // observed: +0x0c is the boot type word. inferred: the 16-byte header
         // is the "boot parameters" block later handed to the apploader.
-        write_u32(sda(SLOT_BOOT_PARAMS), (base + 0x0c) as u32);
-        write_u32(sda(SLOT_BOOT_AUX), read_u32(base + 0x24));
-        write_u8(0x8000_30e8, read_u32(base + 0x0c) as u8);
+        write_u32(sda(SLOT_BOOT_PARAMS), (base + SdkOSBootInfo::OFFSET_UNK_C) as u32);
+        write_u32(sda(SLOT_BOOT_AUX), SdkOSBootInfo::at(base).unk_24());
+        write_u8(0x8000_30e8, SdkOSBootInfo::at(base).unk_c() as u8);
         write_u8(0x8000_30e9, read_u32(sda(SLOT_BOOT_AUX)) as u8);
     }
     write_u32(sda(SLOT_INIT_STAGE), 1);
@@ -409,13 +410,13 @@ pub unsafe fn os_init() {
     let mut value = read_u32(0x8000_310c);
     if value == 0 {
         let info = read_u32(sda(SLOT_BOOT_INFO)) as usize;
-        value = read_u32(info + 0x30);
+        value = SdkOSBootInfo::at(info).unk_30();
         if value == 0 {
             value = DEFAULT_MEM1_ARENA_LO;
         }
         // observed: with no override, a boot type below 2 narrows the arena to
         // the initial stack pointer (0x8043fc40).
-        if read_u32(info + 0x30) == 0
+        if SdkOSBootInfo::at(info).unk_30() == 0
             && read_u32(sda(SLOT_BOOT_PARAMS)) != 0
             && read_u32(read_u32(sda(SLOT_BOOT_PARAMS)) as usize) < 2
         {

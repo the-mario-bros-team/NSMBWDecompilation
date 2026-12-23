@@ -1,0 +1,21 @@
+{
+  "name": "sMaskBuffers_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "words of the block held at dMask_c +0x04"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "words of the block held at dMask_c +0x04"
+    }
+  ]
+}

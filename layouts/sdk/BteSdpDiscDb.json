@@ -4,6 +4,13 @@
   "size": null,
   "fields": [
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
       "offset": 4,
       "size": 4,
       "type": "u32",
@@ -25,11 +32,25 @@
       "evidence": "accessed as u16 in bt.rs"
     },
     {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "indexed u32 array in bt.rs"
+    },
+    {
       "offset": 76,
       "size": 2,
       "type": "u16",
       "name": "unk_4c",
       "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 78,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e",
+      "evidence": "indexed u16 array in bt.rs"
     },
     {
       "offset": 104,

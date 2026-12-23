@@ -4,6 +4,13 @@
   "size": null,
   "fields": [
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
       "offset": 4,
       "size": 4,
       "type": "u32",
@@ -23,6 +30,13 @@
       "type": "u16",
       "name": "unk_a",
       "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c",
+      "evidence": "accessed as u8 in bt.rs"
     },
     {
       "offset": 13,
@@ -53,6 +67,13 @@
       "evidence": "accessed as u32 in bt.rs"
     },
     {
+      "offset": 28,
+      "size": 2,
+      "type": "u16",
+      "name": "conn_slot_param_1c",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
       "offset": 30,
       "size": 2,
       "type": "u16",
@@ -67,10 +88,45 @@
       "evidence": "accessed as u16 in bt.rs"
     },
     {
+      "offset": 34,
+      "size": 1,
+      "type": "u8",
+      "name": "conn_slot_data_22",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 36,
+      "size": 2,
+      "type": "u16",
+      "name": "conn_slot_param_24",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 38,
+      "size": 2,
+      "type": "u16",
+      "name": "conn_slot_param_26",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
       "offset": 46,
       "size": 1,
       "type": "u8",
       "name": "conn_slot_esco_ready",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 47,
+      "size": 1,
+      "type": "u8",
+      "name": "conn_slot_param_2f",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 48,
+      "size": 1,
+      "type": "u8",
+      "name": "conn_slot_param_30",
       "evidence": "accessed as u8 in bt.rs"
     }
   ]
