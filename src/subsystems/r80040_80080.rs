@@ -648,13 +648,13 @@ pub unsafe fn fn_80061b00(this: u32, free_it: i32) -> u32 {
 /// - Address: `0x80062920`, extent `0x54` bytes (end `0x80062974`), ending at the `bclr 20,0`.
 /// - Table: slot `6` of `0x80309A1C` (word at `0x80309A34`), role unknown.
 /// - Observed: `stwu r1,-0x10`; `mflr`; `lwz r0,0x3D8(r3)`;
-///   `cmpi cr0,r0,0`; `beq` the whole walk when the count is non-zero;
+///   `cmpi cr0,r0,0`; `beq` past the whole walk when the word is zero;
 ///   `r31 = *(r3+0x3DC)`, `r30 = *(r3+0x3E0)`; `bl 0x8007FDA0(r31)`;
 ///   `r31 += 0xE4`; `cmpl r31,r30`; `blt` the loop; epilogue with no explicit
 ///   `r3` assignment.
 ///
 /// # Arguments
-/// * `this` - object base (`r3`); `+0x3D8` is the skip word and
+/// * `this` - object base (`r3`); `+0x3D8` is the gate word and
 ///   `+0x3DC..+0x3E0` the record array bounds.
 ///
 /// # Returns
@@ -665,7 +665,7 @@ pub unsafe fn fn_80061b00(this: u32, free_it: i32) -> u32 {
 /// Calls `0x8007FDA0` once per `0xE4`-byte record.
 ///
 /// # Safety
-/// A zero `+0x3D8` word requires `+0x3DC`/`+0x3E0` to bound a live array of
+/// A non-zero `+0x3D8` word requires `+0x3DC`/`+0x3E0` to bound a live array of
 /// `0xE4`-byte records accepted by `0x8007FDA0`.
 ///
 /// # Confidence
@@ -673,7 +673,7 @@ pub unsafe fn fn_80061b00(this: u32, free_it: i32) -> u32 {
 /// record role is inferred from the stride and the callee.
 pub unsafe fn fn_80062920(this: u32) {
     let t = this as usize;
-    if read_u32(t + 0x3D8) == 0 {
+    if read_u32(t + 0x3D8) != 0 {
         let mut record = read_u32(t + 0x3DC) as usize;
         let end = read_u32(t + 0x3E0) as usize;
         while record < end {

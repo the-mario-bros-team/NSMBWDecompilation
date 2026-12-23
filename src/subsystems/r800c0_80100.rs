@@ -5501,8 +5501,7 @@ pub unsafe fn fn_800ede10(this: u32) {
     if ((flag.wrapping_add(0xFF)) & 0xFF) > 1 {
         let _ = crate::game::bases::vmethod0((this + 0x40) as usize, 0x14);
     } else {
-        let object = platform::read_u32((this + 0xCEDC) as usize);
-        let _ = crate::game::bases::vmethod0(object as usize, 0x14);
+        let _ = crate::game::bases::vmethod0((this + 0xCEDC) as usize, 0x14);
     }
 }
 
