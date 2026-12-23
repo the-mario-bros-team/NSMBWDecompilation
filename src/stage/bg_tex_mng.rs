@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{BGRender, DBgTexMng, DCamera, SBgUnitTextureS, SStageAnimEntryS};
+use crate::game::layouts::{BGRender, DBgTexMng, DCamera, SBgUnitTextureS, SStageAnimEntryS, SStageInfoS};
 use crate::game::stage::*;
 
 
@@ -146,7 +146,7 @@ pub unsafe fn stage_anim_step_all(owner: usize) {
     let mut entry = DBgTexMng::at(owner).unk_34() as usize;
     while entry != 0 {
         stage_anim_entry_step(entry);
-        entry = read_u32(entry) as usize;
+        entry = SStageAnimEntryS::at(entry).unk_0() as usize;
     }
 }
 
@@ -231,8 +231,8 @@ pub unsafe fn stage_anim_list_release(owner: usize) {
     let bg_tex_mng = DBgTexMng::at(owner);
     let mut entry = bg_tex_mng.unk_34() as usize;
     while entry != 0 {
-        let next = read_u32(entry) as usize;
-        write_u32(entry, 0);
+        let next = SStageAnimEntryS::at(entry).unk_0() as usize;
+        SStageAnimEntryS::at(entry).set_unk_0(0);
         platform::call1(DELETE_ONE, entry as u32);
         entry = next;
     }
@@ -277,7 +277,7 @@ pub unsafe fn stage_anim_list_release(owner: usize) {
 pub unsafe fn stage_tex_manager_construct(this: usize) -> usize {
     let bg_tex_mng = DBgTexMng::at(this);
     platform::call1(BUFFER_BASE_CTOR, this as u32);
-    write_u32(this, STAGE_TEX_MANAGER_VTABLE as u32);
+    bg_tex_mng.set_unk_0(STAGE_TEX_MANAGER_VTABLE as u32);
     platform::call1(CAMERA_BASE_CONSTRUCT, (this + DBgTexMng::OFFSET_UNK_8) as u32);
     bg_tex_mng.set_unk_24(0);
     bg_tex_mng.set_unk_28(0);
@@ -333,7 +333,7 @@ pub unsafe fn stage_tex_manager_construct(this: usize) -> usize {
 /// identified only by their call shape.
 pub unsafe fn stage_tex_manager_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
-        write_u32(this, STAGE_TEX_MANAGER_VTABLE as u32);
+        DBgTexMng::at(this).set_unk_0(STAGE_TEX_MANAGER_VTABLE as u32);
         if DBgTexMng::at(this).unk_1c() != call0_ret(CAMERA_CURRENT_QUERY) {
             platform::call1(BUFFER_OWNER_RELEASE, this as u32);
         }
@@ -408,7 +408,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
     platform::call3(TILEMAP_SET_FLAG, this as u32, 7, 1);
     platform::call3(TILEMAP_APPLY_FILLS, this as u32, 0, 0xffff_ffff);
     let archive = read_u32(G_ARC_MANAGER) as usize;
-    let stage = read_u8(read_u32(G_STAGE_INFO) as usize + 0x120e) as u32;
+    let stage = SStageInfoS::at(platform::read_u32(G_STAGE_INFO) as usize).stage_index() as u32;
     let allocator_vtable = read_u32(allocator) as usize;
     let allocate = read_u32(allocator_vtable + 0x14) as usize;
     let buffer = platform::call3(allocate, allocator as u32, 0x20_0000, 0x20);
@@ -538,7 +538,7 @@ pub unsafe fn stage_tex_anim_apply_all(owner: usize) {
         platform::call0(STAGE_SCENE_BEGIN);
         while entry != 0 {
             stage_tex_anim_apply_entry(entry, bg_tex_mng.unk_24());
-            entry = read_u32(entry) as usize;
+            entry = SStageAnimEntryS::at(entry).unk_0() as usize;
         }
         platform::call0(STAGE_SCENE_END);
     }
@@ -651,7 +651,7 @@ pub unsafe fn stage_tex_anim_add(
     let mut resource = 0u32;
     if file != 0 {
         let manager = read_u32(G_BG_MANAGER) as usize;
-        let stage = read_u8(read_u32(G_STAGE_INFO) as usize + 0x120e) as u32;
+        let stage = SStageInfoS::at(platform::read_u32(G_STAGE_INFO) as usize).stage_index() as u32;
         let name = unit_name(manager, stage, unit);
         let archive = read_u32(G_ARC_MANAGER) as usize + 4;
         if unit == 0 {

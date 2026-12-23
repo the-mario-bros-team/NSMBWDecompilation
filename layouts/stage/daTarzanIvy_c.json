@@ -109,6 +109,13 @@
       "evidence": "address taken in tarzan_ivy.rs (sub-object)"
     },
     {
+      "offset": 1262,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4ee",
+      "evidence": "indexed u8 array in tarzan_ivy.rs"
+    },
+    {
       "offset": 1300,
       "size": 2,
       "type": "u16",

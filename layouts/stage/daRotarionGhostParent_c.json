@@ -4,6 +4,13 @@
   "size": null,
   "fields": [
     {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "indexed u32 array in rotarion_ghost_parent.rs"
+    },
+    {
       "offset": 1072,
       "size": 4,
       "type": "i32",

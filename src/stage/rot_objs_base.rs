@@ -113,7 +113,7 @@ pub unsafe fn fn_80062320(tag: u32) -> usize {
         if object == 0 {
             return 0;
         }
-        if tag == platform::read_u8(object as usize + 0x39C) as u32 {
+        if tag == DaRotObjsBase::at(object as usize).unk_39c() as u32 {
             return object as usize;
         }
     }
@@ -152,7 +152,7 @@ pub unsafe fn fn_80062380(tag: u32) -> usize {
         if object == 0 {
             return 0;
         }
-        if tag == platform::read_u8(object as usize + 0x3E2) as u32 {
+        if tag == DaRotObjsBase::at(object as usize).unk_3e2() as u32 {
             return object as usize;
         }
     }
@@ -230,7 +230,7 @@ pub unsafe fn fn_80062420(this: usize, source: usize) {
     let rot_objs_base = DaRotObjsBase::at(this);
     let offset_x = base_actor.pos().x() - base_actor_view.pos().x();
     let offset_y = base_actor.pos().y() - base_actor_view.pos().y();
-    let id = platform::read_u32(source);
+    let id = FBase::at(source).id();
     rot_objs_base.set_unk_3d0(offset_x);
     rot_objs_base.set_unk_3d4(offset_y);
     rot_objs_base.set_unk_3d8(id);

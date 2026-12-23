@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DDarkMask};
 use crate::game::stage::*;
 
 
@@ -36,7 +37,7 @@ use crate::game::stage::*;
 /// high - the base call, the vtable and the return are literal.
 pub unsafe fn fn_800cbf60(this: usize) -> usize {
     platform::call0(W85_BASE_CTOR);
-    write_u32(this, W85_VT_80317748 as u32);
+    DDarkMask::at(this).set_unk_0(W85_VT_80317748 as u32);
     this
 }
 

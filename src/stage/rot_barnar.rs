@@ -483,7 +483,7 @@ pub unsafe fn fn_8072ba10(actor: usize) -> u32 {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x2F9,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         sample.as_mut_ptr() as u32,
         0
     );

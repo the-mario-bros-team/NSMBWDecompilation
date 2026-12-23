@@ -114,12 +114,12 @@ pub unsafe fn stage_block_six_segment_matrices(this: usize) {
         let position_addr = this + DEffWanChain::OFFSET_UNK_C8 + i * 0x0C;
         let angle_addr = this + DEffWanChain::OFFSET_UNK_158 + i * 6;
         let mut position = crate::platform::GuestLocal::new( [
-            read_f32(position_addr),
+            MVec3::at(position_addr).x(),
             MVec3::at(position_addr as usize).y(),
             MVec3::at(position_addr as usize).z(),
         ]);
         let angles = crate::platform::GuestLocal::new( [
-            read_u16(angle_addr),
+            MAng3::at(angle_addr).unk_0(),
             MAng3::at(angle_addr as usize).unk_2(),
             MAng3::at(angle_addr as usize).unk_4(),
         ]);
@@ -193,7 +193,7 @@ pub unsafe fn stage_block_six_segment_reset(this: usize) {
     let z = read_u32(W29_F_SEGMENT_Z);
     let mut cursor = this + DEffWanChain::OFFSET_UNK_C8;
     for _ in 0..6 {
-        write_u32(cursor, x);
+        write_u32(cursor + MVec3::OFFSET_X, x);
         write_u32(cursor + MVec3::OFFSET_Y, y);
         write_u32(cursor + MVec3::OFFSET_Z, z);
         cursor += 0x0C;

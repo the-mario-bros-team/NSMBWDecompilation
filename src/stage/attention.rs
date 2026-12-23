@@ -44,7 +44,7 @@ use crate::game::player::*;
 /// # Confidence
 /// high - two constant-producing instructions and two stores.
 pub unsafe fn fn_800690f0(this: usize) {
-    platform::write_u32(this, VTABLE_8030F010_F);
+    DAttention::at(this).set_unk_0(VTABLE_8030F010_F);
     platform::write_u32(SINGLETON_80429D50_F, this as u32);
 }
 
@@ -215,7 +215,7 @@ pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
             // origin (`lfs f0,0(r26)`, `lfs f2,4(r26)`); `f30` is the table
             // value (`lfsx f30,r31,r0` at 0x800692F4), the first candidate's
             // limit.
-            let dx = first[0] - platform::read_f32(origin);
+            let dx = first[0] - MVec3::at(origin).x();
             let dy = second[1] - MVec3::at(origin).y();
             let distance = dx * dx + dy * dy;
 
@@ -312,7 +312,7 @@ pub unsafe fn fn_800693e0(_unused: u32, exclude: usize, origin: usize) -> usize 
             call_actor_pos_F(actor, first.as_mut_ptr());
             call_actor_pos_F(actor, second.as_mut_ptr());
 
-            let dx = first[0] - read_f32(origin);
+            let dx = first[0] - MVec3::at(origin).x();
             let dy = second[1] - MVec3::at(origin).y();
 
             if fn_80056cf0(actor, 0x53) == 0 {

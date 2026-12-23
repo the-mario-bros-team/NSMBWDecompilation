@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActorState, DBaseActor, DaWaterBubbleCannon, FBase};
+use crate::game::layouts::{DActorStageFieldsS, DActorState, DBaseActor, DaWaterBubbleCannon, FBase, FBaseStageFieldsS};
 use crate::game::bases::*;
 
 
@@ -35,7 +35,7 @@ pub unsafe fn fn_80750f20(actor: usize) {
     let handle = DaWaterBubbleCannon::at(actor).unk_520();
     if handle != 0 {
         let target = abi_call1!(0x8016_2D00, handle) as usize;
-        if target != 0 && platform::read_u8(target + 0x3DC) == 1 {
+        if target != 0 && DActorStageFieldsS::at(target).unk_3dc() == 1 {
             crate::platform::in_frame(crate::platform::rel(0x8075_0DB0u32), || fn_80750db0(actor));
         }
     }
@@ -316,7 +316,7 @@ pub unsafe fn fn_80750e20(actor: usize) -> usize {
         if found == 0 {
             return 0;
         }
-        if DaWaterBubbleCannon::at(actor).unk_518() == platform::read_u32(found + 0x3D8) {
+        if DaWaterBubbleCannon::at(actor).unk_518() == FBaseStageFieldsS::at(found).unk_3d8() {
             return found;
         }
         cursor = found as u32;

@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBaseActor, DWipeCircle, SLytPaneS, SWipeAlphaS};
+use crate::game::layouts::{DBaseActor, DWipeCircle, SLytPaneS, SSoundManagerS, SWipeAlphaS};
 use crate::ui::hud::*;
 
 
@@ -50,7 +50,7 @@ pub unsafe fn fn_8001b3a0(this: usize, colour: usize, status: u32) -> usize {
         p32(copied.as_mut_ptr() as usize),
         status,
     );
-    platform::write_u32(this, VT_WIPE_CIRCLE);
+    DWipeCircle::at(this).set_unk_0(VT_WIPE_CIRCLE);
     platform::call1(FN_800C8950, p32(this + DWipeCircle::OFFSET_UNK_14));
     platform::write_u32(SDA_BASE - 0x5A50, p32(this));
     DWipeCircle::at(this).set_unk_1c0(0);
@@ -352,7 +352,7 @@ pub unsafe fn fn_8001b620(this: usize) {
         // observed: the SDA record at `-0x59EC` publishes the player number at
         // `+0x80`; the flag at `-0x5459` forces player 0.
         let mut player =
-            platform::read_i32(platform::read_u32(G_SDA_59EC) as usize + 0x80);
+            SSoundManagerS::at(platform::read_u32(G_SDA_59EC) as usize).unk_80();
         if platform::read_u8(G_SDA_5459) != 0 {
             player = 0;
         }

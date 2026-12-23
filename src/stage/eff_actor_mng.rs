@@ -183,13 +183,13 @@ pub unsafe fn stage_block_spawn_short(
     param_4: u8,) -> u32 {
     let object = platform::call1(NEW_DEFAULT, 0x128) as usize;
     if object != 0 {
-        write_u32(object, STAGE_BLOCK_VTABLE as u32);
+        DEffActorMng::at(object).set_unk_0(STAGE_BLOCK_VTABLE as u32);
         DEffActorMng::at(object as usize).set_unk_54(0);
         DEffActorMng::at(object as usize).set_unk_58(0);
         DEffActorMng::at(object as usize).set_unk_5c(object as u32);
         DEffActorMng::at(object as usize).set_unk_50(0);
         platform::call2(LIST_APPEND, STAGE_BLOCK_LIST as u32, (object + DEffActorMng::OFFSET_UNK_54) as u32);
-        write_u32(object, W29_VTABLE_SHORT as u32);
+        DEffActorMng::at(object).set_unk_0(W29_VTABLE_SHORT as u32);
         platform::call1(CAMERA_BASE_CONSTRUCT, (object + DEffActorMng::OFFSET_UNK_60) as u32);
         DEffActorMng::at(object as usize).set_unk_7c(0);
         platform::call5(
@@ -256,13 +256,13 @@ pub unsafe fn stage_block_spawn_long(
     param_4: u8,) -> u32 {
     let object = platform::call1(NEW_DEFAULT, 0x2DC) as usize;
     if object != 0 {
-        write_u32(object, STAGE_BLOCK_VTABLE as u32);
+        DEffActorMng::at(object).set_unk_0(STAGE_BLOCK_VTABLE as u32);
         DEffActorMng::at(object as usize).set_unk_54(0);
         DEffActorMng::at(object as usize).set_unk_58(0);
         DEffActorMng::at(object as usize).set_unk_5c(object as u32);
         DEffActorMng::at(object as usize).set_unk_50(0);
         platform::call2(LIST_APPEND, STAGE_BLOCK_LIST as u32, (object + DEffActorMng::OFFSET_UNK_54) as u32);
-        write_u32(object, W29_VTABLE_LONG as u32);
+        DEffActorMng::at(object).set_unk_0(W29_VTABLE_LONG as u32);
         platform::call1(CAMERA_BASE_CONSTRUCT, (object + DEffActorMng::OFFSET_UNK_60) as u32);
         DEffActorMng::at(object as usize).set_unk_7c(0);
         platform::call5(
@@ -348,17 +348,17 @@ pub unsafe fn stage_block_spawn_motion(
     motion: usize,) -> u32 {
     let object = platform::call1(NEW_DEFAULT, 0x17C) as usize;
     if object != 0 {
-        write_u32(object, STAGE_BLOCK_VTABLE as u32);
+        DEffActorMng::at(object).set_unk_0(STAGE_BLOCK_VTABLE as u32);
         DEffActorMng::at(object as usize).set_unk_54(0);
         DEffActorMng::at(object as usize).set_unk_58(0);
         DEffActorMng::at(object as usize).set_unk_5c(object as u32);
         DEffActorMng::at(object as usize).set_unk_50(0);
         platform::call2(LIST_APPEND, STAGE_BLOCK_LIST as u32, (object + DEffActorMng::OFFSET_UNK_54) as u32);
-        write_u32(object, W29_VTABLE_MOTION as u32);
+        DEffActorMng::at(object).set_unk_0(W29_VTABLE_MOTION as u32);
         platform::call1(W29_SUBOBJECT_CTOR, (object + DEffActorMng::OFFSET_UNK_68) as u32);
         DEffActorMng::at(object as usize).set_unk_68(W29_VTABLE_SUBOBJECT as u32);
     }
-    DEffActorMng::at(object as usize).set_unk_28(read_u32(motion));
+    DEffActorMng::at(object as usize).set_unk_28(read_u32(motion + MVec3::OFFSET_X));
     DEffActorMng::at(object as usize).set_unk_2c(read_u32(motion + MVec3::OFFSET_Y));
     DEffActorMng::at(object as usize).set_unk_30(read_u32(motion + MVec3::OFFSET_Z));
     let inserted = stage_block_insert(this, object, position, param_3, param_4);
@@ -399,13 +399,13 @@ pub unsafe fn stage_block_spawn_six(
     param_4: u8,) -> u32 {
     let object = platform::call1(NEW_DEFAULT, 0x17C) as usize;
     if object != 0 {
-        write_u32(object, STAGE_BLOCK_VTABLE as u32);
+        DEffActorMng::at(object).set_unk_0(STAGE_BLOCK_VTABLE as u32);
         DEffActorMng::at(object as usize).set_unk_54(0);
         DEffActorMng::at(object as usize).set_unk_58(0);
         DEffActorMng::at(object as usize).set_unk_5c(object as u32);
         DEffActorMng::at(object as usize).set_unk_50(0);
         platform::call2(LIST_APPEND, STAGE_BLOCK_LIST as u32, (object + DEffActorMng::OFFSET_UNK_54) as u32);
-        write_u32(object, W29_VTABLE_SIX as u32);
+        DEffActorMng::at(object).set_unk_0(W29_VTABLE_SIX as u32);
         platform::call1(CAMERA_BASE_CONSTRUCT, (object + DEffActorMng::OFFSET_UNK_60) as u32);
         DEffActorMng::at(object as usize).set_unk_7c(0);
         platform::call5(
@@ -491,13 +491,13 @@ pub unsafe fn fn_800925f0(owner: usize, key: usize, id: u32, mode: u8) -> bool {
     // `owner`/`key` are its incoming `r3`/`r4` pair.
     let set = platform::call1(NEW_DEFAULT, 0x18C) as usize;
     if set != 0 {
-        write_u32(set, W105_VTABLE_ANM_BASE as u32);
+        SBlockFragAnimSetS::at(set).set_unk_0(W105_VTABLE_ANM_BASE as u32);
         SBlockFragAnimSetS::at(set as usize).set_unk_50(0);
         SBlockFragAnimSetS::at(set as usize).set_unk_54(0);
         SBlockFragAnimSetS::at(set as usize).set_unk_58(0);
         SBlockFragAnimSetS::at(set as usize).set_unk_5c(set as u32);
         platform::call2(LIST_APPEND, W105_LIST_5790 as u32, (set + SBlockFragAnimSetS::OFFSET_UNK_54) as u32);
-        write_u32(set, W105_VTABLE_ANM_SET as u32);
+        SBlockFragAnimSetS::at(set).set_unk_0(W105_VTABLE_ANM_SET as u32);
         platform::call5(
             W29_ARRAY_BUILD,
             (set + SBlockFragAnimSetS::OFFSET_UNK_60) as u32,

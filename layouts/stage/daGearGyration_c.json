@@ -4,11 +4,25 @@
   "size": null,
   "fields": [
     {
+      "offset": 924,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_39c",
+      "evidence": "accessed as u8 in gear_gyration.rs"
+    },
+    {
       "offset": 976,
       "size": 4,
       "type": "u32",
       "name": "unk_3d0",
       "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 994,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3e2",
+      "evidence": "accessed as u8 in gear_gyration.rs"
     },
     {
       "offset": 1184,

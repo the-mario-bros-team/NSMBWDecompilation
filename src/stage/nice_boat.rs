@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaNiceBoat, DaPlBase, FBase, SActorListNodeS, SNiceBoatBeamS, SNiceBoatLightS, SNiceBoatLightSlotS, SNiceBoatPaletteS, SNiceBoatSlotS};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaNiceBoat, DaPlBase, FBase, MVec3, SActorListNodeS, SInputMaskRecordS, SNiceBoatBeamS, SNiceBoatLightS, SNiceBoatLightSlotS, SNiceBoatPaletteS, SNiceBoatSlotS, SStageInfoS};
 use crate::game::bases::*;
 
 
@@ -728,8 +728,8 @@ pub unsafe fn fn_807041b0(actor: usize) -> u32 {
 
     let side = (flags >> 4) & 1;
     if platform::read_u32(0x8031_5B98) == 4
-        && platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120C) == 5
-        && platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120D) == 5
+        && SStageInfoS::at(platform::read_u32(0x8042_A1C8) as usize).stage_id() == 5
+        && SStageInfoS::at(platform::read_u32(0x8042_A1C8) as usize).area_id() == 5
     {
         if side == 0 {
             return 2;
@@ -1397,7 +1397,7 @@ pub unsafe fn fn_80701c10(object: usize) {
 pub unsafe fn fn_80701c90(palette: usize) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let colour = platform::read_u32(crate::platform::rel(0x807C_C544));
-    platform::write_u32(palette, colour);
+    platform::write_u32(palette + SNiceBoatPaletteS::OFFSET_UNK_0, colour);
     s_nice_boat_palette_s.set_value_g(colour);
     s_nice_boat_palette_s.set_value_b(colour);
     platform::write_u32(palette + SNiceBoatPaletteS::OFFSET_SPEED, platform::read_u32(crate::platform::rel(0x807C_C548)));
@@ -1431,7 +1431,7 @@ pub unsafe fn fn_80701c90(palette: usize) {
 pub unsafe fn fn_80701cd0(palette: usize) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let colour = platform::read_u32(crate::platform::rel(0x807C_C544));
-    platform::write_u32(palette, colour);
+    platform::write_u32(palette + SNiceBoatPaletteS::OFFSET_UNK_0, colour);
     s_nice_boat_palette_s.set_value_g(colour);
     s_nice_boat_palette_s.set_value_b(colour);
     s_nice_boat_palette_s.set_fading(0);
@@ -1487,7 +1487,7 @@ pub unsafe fn fn_80701d10(palette: usize, index: u32) {
             fn_80701c90(palette);
         }
     } else if (previous as u32) < 4 {
-        platform::write_f32(palette, baseline);
+        s_nice_boat_palette_s.set_unk_0(baseline);
         platform::write_f32(palette + SNiceBoatPaletteS::OFFSET_VALUE_G, baseline);
         platform::write_f32(palette + SNiceBoatPaletteS::OFFSET_VALUE_B, baseline);
         s_nice_boat_palette_s.set_fading(0);
@@ -1498,14 +1498,14 @@ pub unsafe fn fn_80701d10(palette: usize, index: u32) {
     if s_nice_boat_palette_s.fading() != 0 {
         let speed = s_nice_boat_palette_s.speed() + platform::read_f32(crate::platform::rel(0x807C_C54C));
         s_nice_boat_palette_s.set_speed(speed);
-        let mut value = platform::read_f32(palette) + speed;
+        let mut value = s_nice_boat_palette_s.unk_0() + speed;
         if speed <= platform::read_f32(crate::platform::rel(0x807C_C530))
             && value <= platform::read_f32(crate::platform::rel(0x807C_C550))
         {
             s_nice_boat_palette_s.set_fading(0);
             value = platform::read_f32(crate::platform::rel(0x807C_C550));
         }
-        platform::write_f32(palette, value);
+        s_nice_boat_palette_s.set_unk_0(value);
         platform::write_f32(palette + SNiceBoatPaletteS::OFFSET_VALUE_G, value);
         platform::write_f32(palette + SNiceBoatPaletteS::OFFSET_VALUE_B, value);
     }
@@ -1681,13 +1681,14 @@ pub unsafe fn fn_807020c0(object: usize) {
 /// the NW4R entry points (`0x8016EEF0`, `0x8016A170`, `0x8016A150`,
 /// `0x801685E0`) are identified only by their argument shape.
 pub unsafe fn fn_80702110(object: usize, position: usize, heading: i16) {
+    let m_vec3 = MVec3::at(position);
     let nice_boat = DaNiceBoat::at(object);
     let zero = platform::read_f32(crate::platform::rel(0x807C_C530));
     let full = platform::read_f32(crate::platform::rel(0x807C_C550));
     let height = DBaseActor::at(object).scale().y();
-    let x = platform::read_f32(position);
-    let y = platform::read_f32(position + 0x04);
-    let z = platform::read_f32(position + 0x08);
+    let x = m_vec3.x();
+    let y = m_vec3.y();
+    let z = m_vec3.z();
 
     nice_boat.set_unk_20(x);
     nice_boat.set_unk_24(y);
@@ -1830,7 +1831,7 @@ pub unsafe fn fn_807022d0(object: usize) {
 /// high - three literal byte stores.
 pub unsafe fn fn_80702330(record: usize, index: u8) {
     let s_nice_boat_light_slot_s = SNiceBoatLightSlotS::at(record);
-    platform::write_u8(record, index);
+    s_nice_boat_light_slot_s.set_unk_0(index);
     s_nice_boat_light_slot_s.set_light_previous(index);
     s_nice_boat_light_slot_s.set_fade_timer(0);
 }
@@ -1858,7 +1859,7 @@ pub unsafe fn fn_80702330(record: usize, index: u8) {
 /// # Confidence
 /// high - the two comparisons and the arithmetic shift are literal.
 pub unsafe fn fn_80702350(record: usize) -> u32 {
-    if platform::read_u8(record) < 5 {
+    if SNiceBoatLightSlotS::at(record).unk_0() < 5 {
         return 1;
     }
     // observed 0x8070236C: `rlwinm r3,r0,1,31,31` extracts the sign bit as 0/1
@@ -1896,7 +1897,7 @@ pub unsafe fn fn_80702380(record: usize, lights: usize) {
     let s_nice_boat_light_slot_s = SNiceBoatLightSlotS::at(record);
     if fn_80702350(record) != 0 {
         if s_nice_boat_light_slot_s.fade_timer() == 0 {
-            let current = platform::read_u8(record) as usize;
+            let current = s_nice_boat_light_slot_s.unk_0() as usize;
             let previous = s_nice_boat_light_slot_s.light_previous() as usize;
             let step = platform::read_f32(crate::platform::rel(0x807C_C584));
             if current == previous {
@@ -1913,8 +1914,8 @@ pub unsafe fn fn_80702380(record: usize, lights: usize) {
                     call_f32_u32(0x800D_81D0, step, (lights + previous * 0x90) as u32);
                 }
             }
-            if platform::read_u8(record) < 5 {
-                platform::write_u8(record, platform::read_u8(record) + 1);
+            if s_nice_boat_light_slot_s.unk_0() < 5 {
+                s_nice_boat_light_slot_s.set_unk_0(s_nice_boat_light_slot_s.unk_0() + 1);
             }
             if s_nice_boat_light_slot_s.light_previous() < 5 {
                 s_nice_boat_light_slot_s.set_light_previous(s_nice_boat_light_slot_s.light_previous() - 1);
@@ -2007,7 +2008,7 @@ pub unsafe fn fn_807024c0(record: usize, player: u32) {
 /// # Confidence
 /// high - two literal stores.
 pub unsafe fn fn_80702510(record: usize) {
-    platform::write_u8(record, 0);
+    SNiceBoatLightSlotS::at(record).set_unk_0(0);
     SNiceBoatLightSlotS::at(record).set_light_previous(0);
 }
 
@@ -2056,7 +2057,7 @@ pub unsafe fn fn_80702520(
             s_nice_boat_light_slot_s.set_light_previous(count);
             if count > 1 {
                 abi_call3!(0x800B_3720, player, 0x15, 0);
-                platform::write_u8(record, 0);
+                s_nice_boat_light_slot_s.set_unk_0(0);
                 handled = true;
             }
         }
@@ -2124,9 +2125,9 @@ pub unsafe fn fn_80702520(
 /// literal.
 pub unsafe fn fn_80701c60(height: f32, light: usize, position: usize) {
     let s_nice_boat_light_s = SNiceBoatLightS::at(light);
-    s_nice_boat_light_s.set_pos_x(platform::read_u32(position));
-    s_nice_boat_light_s.set_pos_y(platform::read_u32(position + 0x04));
-    s_nice_boat_light_s.set_pos_z(platform::read_u32(position + 0x08));
+    s_nice_boat_light_s.set_pos_x(platform::read_u32(position + MVec3::OFFSET_X));
+    s_nice_boat_light_s.set_pos_y(platform::read_u32(position + MVec3::OFFSET_Y));
+    s_nice_boat_light_s.set_pos_z(platform::read_u32(position + MVec3::OFFSET_Z));
     s_nice_boat_light_s.set_height(height);
     vmethod0(light + SNiceBoatLightS::OFFSET_EFFECT_OBJECT, 0x0C);
 }
@@ -2154,7 +2155,7 @@ pub unsafe fn fn_80701c60(height: f32, light: usize, position: usize) {
 /// # Confidence
 /// high - two literal byte stores.
 pub unsafe fn fn_80702320(record: usize) {
-    platform::write_u8(record, 0xFF);
+    SNiceBoatLightSlotS::at(record).set_unk_0(0xFF);
     SNiceBoatLightSlotS::at(record).set_light_previous(0xFF);
 }
 
@@ -2882,8 +2883,8 @@ pub unsafe fn fn_80703750(owner: usize, mode: u32) {
 
     if mode.wrapping_sub(1) < 2 {
         let active = platform::read_u8(0x8042_9D19) != 0
-            && ((platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & platform::read_u32(0x8042_9D24)) != 0
-                || (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(0x8042_9D20)) != 0);
+            && ((SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_4() & platform::read_u32(0x8042_9D24)) != 0
+                || (SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & platform::read_u32(0x8042_9D20)) != 0);
         if active {
             crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || fn_80703460(owner));
         }
@@ -2934,21 +2935,21 @@ pub unsafe fn fn_80703840(owner: usize) -> i32 {
     let mode = nice_boat.unk_e0e() as i32;
 
     if mode == 1 {
-        let mask_a = platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & nice_boat.unk_35c();
-        let mask_b = platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(owner + DActor::OFFSET_UNK_358);
+        let mask_a = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_4() & nice_boat.unk_35c();
+        let mask_b = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & platform::read_u32(owner + DActor::OFFSET_UNK_358);
         if (mask_a != 0 || mask_b != 0) && crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || fn_80703460(owner)) {
-            let index = platform::read_u8(platform::read_u32(0x8042_A078) as usize + 0x6C8) as i8 as i32;
+            let index = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_6c8() as i8 as i32;
             if (index as u32) < 4 {
                 result = index;
             }
         }
     } else if mode == 2 {
-        let mask_a = platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & nice_boat.unk_35c();
-        let mask_b = platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(owner + DActor::OFFSET_UNK_358);
+        let mask_a = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_4() & nice_boat.unk_35c();
+        let mask_b = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & platform::read_u32(owner + DActor::OFFSET_UNK_358);
         if mask_a == 0 && mask_b == 0 {
             crate::platform::in_frame(crate::platform::rel(0x8070_3540u32), || fn_80703540(owner));
         } else if crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || fn_80703460(owner)) {
-            let index = platform::read_u8(platform::read_u32(0x8042_A078) as usize + 0x6C8) as i8 as i32;
+            let index = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_6c8() as i8 as i32;
             if (index as u32) < 4 {
                 result = index;
             }

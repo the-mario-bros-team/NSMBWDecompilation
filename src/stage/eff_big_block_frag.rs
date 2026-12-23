@@ -116,7 +116,7 @@ pub unsafe fn stage_block_destroy(this: usize, size: i32) -> usize {
             4,
         );
         platform::call2(CAMERA_BASE_DESTROY, (this + DEffBigBlockFrag::OFFSET_UNK_60) as u32, 0xffff_ffff);
-        write_u32(this, STAGE_BLOCK_VTABLE as u32);
+        DEffBigBlockFrag::at(this).set_unk_0(STAGE_BLOCK_VTABLE as u32);
         platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + DEffBigBlockFrag::OFFSET_UNK_54) as u32);
         if size > 0 {
             platform::call2(DELETE_ONE, this as u32, size as u32);
@@ -203,7 +203,7 @@ pub unsafe fn stage_block_advance_segments(this: usize) {
             let mut entry = this + DEffBigBlockFrag::OFFSET_UNK_230;
             let mut index = 0i32;
             while index < eff_big_block_frag.unk_2d0() {
-                eff_big_block_frag.set_unk_4(read_u32(entry));
+                eff_big_block_frag.set_unk_4(read_u32(entry + SBlockFragSegmentS::OFFSET_UNK_0));
                 eff_big_block_frag.set_unk_8(SBlockFragSegmentS::at(entry as usize).seg_b());
                 eff_big_block_frag.set_unk_c(SBlockFragSegmentS::at(entry as usize).seg_c());
                 eff_big_block_frag.set_unk_10(SBlockFragSegmentS::at(entry as usize).unk_c());
@@ -223,7 +223,7 @@ pub unsafe fn stage_block_advance_segments(this: usize) {
                 SBlockFragSegmentS::at(entry as usize).set_unk_c(eff_big_block_frag.unk_10());
                 SBlockFragSegmentS::at(entry as usize).set_unk_10(eff_big_block_frag.unk_14());
                 SBlockFragSegmentS::at(entry as usize).set_unk_14(eff_big_block_frag.unk_18());
-                write_u32(entry, eff_big_block_frag.unk_4());
+                write_u32(entry + SBlockFragSegmentS::OFFSET_UNK_0, eff_big_block_frag.unk_4());
                 SBlockFragSegmentS::at(entry as usize).set_seg_b(eff_big_block_frag.unk_8());
                 SBlockFragSegmentS::at(entry as usize).set_seg_c(eff_big_block_frag.unk_c());
                 entry += 0x1C;
@@ -412,7 +412,7 @@ pub unsafe fn fn_80090440(this: usize) {
     let mut index = 0i32;
     while index < count {
         let mut point = crate::platform::GuestLocal::new( [
-            read_f32(position),
+            SBlockFragSegmentS::at(position).unk_0(),
             read_f32(position + SBlockFragSegmentS::OFFSET_SEG_B),
             read_f32(position + SBlockFragSegmentS::OFFSET_SEG_C),
         ]);

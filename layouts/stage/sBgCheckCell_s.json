@@ -4,6 +4,13 @@
   "size": null,
   "fields": [
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
       "offset": 2,
       "size": 2,
       "type": "u16",

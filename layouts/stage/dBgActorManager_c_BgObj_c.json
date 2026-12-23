@@ -4,6 +4,13 @@
   "size": null,
   "fields": [
     {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in bg_actor_manager.rs"
+    },
+    {
       "offset": 2,
       "size": 2,
       "type": "u16",

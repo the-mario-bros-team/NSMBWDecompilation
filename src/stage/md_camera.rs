@@ -403,7 +403,7 @@ pub unsafe fn fn_807a89b0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - a single store, literal in the export.
 pub unsafe fn fn_807a80c0(object: usize) {
-    platform::write_u32(object, crate::platform::rel(0x8081_D3C8));
+    DMdCamera::at(object).set_unk_0(crate::platform::rel(0x8081_D3C8));
 }
 
 /// Releases an object through `0x802B9280` when a positive free flag is given.

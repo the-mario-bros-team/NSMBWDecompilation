@@ -38,7 +38,7 @@ use crate::game::stage::*;
 /// high - the vtable store, the unlink and the delete guard are explicit.
 pub unsafe fn stage_block_release(this: usize, size: i32) -> usize {
     if this != 0 {
-        write_u32(this, STAGE_BLOCK_VTABLE as u32);
+        DEffActor::at(this).set_unk_0(STAGE_BLOCK_VTABLE as u32);
         platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + DEffActor::OFFSET_UNK_54) as u32);
         if size > 0 {
             platform::call2(DELETE_ONE, this as u32, size as u32);
@@ -71,7 +71,7 @@ pub unsafe fn stage_block_release(this: usize, size: i32) -> usize {
 pub unsafe fn stage_block_position_add(this: usize, offset: usize) {
     let m_vec3 = MVec3::at(offset);
     let eff_actor = DEffActor::at(this);
-    eff_actor.set_unk_4(eff_actor.unk_4() + read_f32(offset));
+    eff_actor.set_unk_4(eff_actor.unk_4() + m_vec3.x());
     eff_actor.set_unk_8(eff_actor.unk_8() + m_vec3.y());
     eff_actor.set_unk_c(eff_actor.unk_c() + m_vec3.z());
 }

@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DCc, DaIntermittent, FBase, SActorListNodeS, SIntermittentSlotS};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DCc, DCcStageFieldsS, DaIntermittent, FBase, SActorListNodeS, SIntermittentSlotS};
 use crate::game::bases::*;
 
 
@@ -46,7 +46,7 @@ pub unsafe fn fn_80695830(actor: usize) {
     let maximum = platform::read_u32(crate::platform::rel(0x807C_9E94));
     for index in 0..10usize {
         let slot = actor + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
-        platform::write_u32(slot, 0);
+        SIntermittentSlotS::at(slot).set_unk_0(0);
         platform::write_u32(slot + SIntermittentSlotS::OFFSET_AGE, zero);
         platform::write_u32(slot + SIntermittentSlotS::OFFSET_LIMIT, maximum);
     }
@@ -311,7 +311,7 @@ pub unsafe fn fn_80695c20(actor: usize) {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x308,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         sample.as_mut_ptr() as u32,
         0
     );
@@ -450,7 +450,7 @@ pub unsafe fn fn_806960f0(actor: usize) {
         let maximum = platform::read_u32(crate::platform::rel(0x807C_9E94));
         for index in 0..10usize {
             let slot = actor + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
-            platform::write_u32(slot, 0);
+            SIntermittentSlotS::at(slot).set_unk_0(0);
             platform::write_u32(slot + SIntermittentSlotS::OFFSET_AGE, zero);
             platform::write_u32(slot + SIntermittentSlotS::OFFSET_LIMIT, maximum);
         }
@@ -569,7 +569,7 @@ pub unsafe fn fn_80695e00(actor: usize) {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x308,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         sample.as_ptr() as u32,
         0
     );
@@ -1123,8 +1123,8 @@ pub unsafe fn fn_80695260(actor: usize, target: usize) {
     let mut slot = actor + DaIntermittent::OFFSET_UNK_548;
     let mut remaining = 10;
     loop {
-        if platform::read_u32(slot) == 0 {
-            platform::write_u32(slot, platform::read_u32(target));
+        if SIntermittentSlotS::at(slot).unk_0() == 0 {
+            SIntermittentSlotS::at(slot).set_unk_0(FBase::at(target).id());
             SIntermittentSlotS::at(slot as usize).set_pos_x(platform::read_u32(target + DBaseActor::OFFSET_POS));
             platform::write_u32(slot + SIntermittentSlotS::OFFSET_POS_Y, platform::read_u32(target + DBaseActor::OFFSET_POS + 4));
             platform::write_u32(slot + SIntermittentSlotS::OFFSET_AGE, platform::read_u32(crate::platform::rel(0x807C_9E90)));
@@ -1477,7 +1477,7 @@ pub unsafe fn fn_806956b0(_this: usize, target: usize) {
 /// re-read from the raw words; the `0x8008C550`/`0x8008C530` roles stay
 /// unresolved addresses but their receivers are literal.
 pub unsafe fn fn_80694f30(this: usize, collision: usize) {
-    let other = platform::read_u32(collision + 4) as usize;
+    let other = DCcStageFieldsS::at(collision).unk_4() as usize;
     let owner = FBase::at(this).params() as usize;
     let state = DActor::at(other as usize).kind();
 
@@ -1573,7 +1573,7 @@ pub unsafe fn fn_806952d0(this: usize) {
     let mut record = this + DaIntermittent::OFFSET_UNK_548;
     let mut index = 0;
     while index < 10 {
-        let handle = platform::read_u32(record);
+        let handle = SIntermittentSlotS::at(record).unk_0();
         if handle != 0 {
             let target = abi_call1!(0x8016_2D00, handle) as usize;
             let mut retire = target == 0;
@@ -1616,7 +1616,7 @@ pub unsafe fn fn_806952d0(this: usize) {
             }
 
             if retire {
-                platform::write_u32(record, 0);
+                SIntermittentSlotS::at(record).set_unk_0(0);
                 SIntermittentSlotS::at(record as usize).set_age(0.0);
                 SIntermittentSlotS::at(record as usize).set_limit(2.0);
                 platform::write_i32(this + DaIntermittent::OFFSET_UNK_544, platform::read_i32(this + DaIntermittent::OFFSET_UNK_544) - 1);
@@ -1655,7 +1655,7 @@ pub unsafe fn fn_806952d0(this: usize) {
 pub unsafe fn fn_806947c0(this: usize) -> usize {
     let actor = DActor::at(this);
     let intermittent = DaIntermittent::at(this);
-    platform::write_u32(this, 0);
+    FBase::at(this).set_id(0);
     platform::write_f32(this + FBase::OFFSET_MANAGER, platform::read_f32(crate::platform::rel(0x807C_9E94)));
     abi_call1!(0x802D_7AA0, this + DaIntermittent::OFFSET_UNK_1C);
     platform::write_u32(this + DActor::OFFSET_UNK_130, 0);
@@ -1697,7 +1697,7 @@ pub unsafe fn fn_806947c0(this: usize) -> usize {
 pub unsafe fn fn_806954c0(this: usize) {
     for index in 0..10usize {
         let slot = this + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
-        let handle = platform::read_u32(slot);
+        let handle = SIntermittentSlotS::at(slot).unk_0();
         if handle == 0 {
             continue;
         }
@@ -1705,7 +1705,7 @@ pub unsafe fn fn_806954c0(this: usize) {
         if target != 0 {
             fn_806956b0(this, target);
         }
-        platform::write_u32(slot, 0);
+        SIntermittentSlotS::at(slot).set_unk_0(0);
         SIntermittentSlotS::at(slot as usize).set_age(platform::read_f32(crate::platform::rel(0x807C_9E90)));
         SIntermittentSlotS::at(slot as usize).set_limit(platform::read_f32(crate::platform::rel(0x807C_9E94)));
     }

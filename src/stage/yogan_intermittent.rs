@@ -278,7 +278,7 @@ pub unsafe fn fn_807a2ac0(actor: usize) {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x30A,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         position.as_mut_ptr() as u32,
         0
     );
@@ -376,7 +376,7 @@ pub unsafe fn fn_807a2ee0(actor: usize) {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x30A,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         position.as_mut_ptr() as u32,
         0
     );
@@ -563,7 +563,7 @@ pub unsafe fn fn_807a2ca0(actor: usize) {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x30A,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         position.as_mut_ptr() as u32,
         0
     );

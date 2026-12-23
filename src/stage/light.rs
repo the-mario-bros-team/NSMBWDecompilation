@@ -123,7 +123,7 @@ pub unsafe fn fn_800c0ae0() -> u32 {
 pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
     let m_vec3 = MVec3::at(vector);
     let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
-    if index < 0 || read_u16(table) as i32 <= index {
+    if index < 0 || SLightTableS::at(table).unk_0() as i32 <= index {
         return 0;
     }
     // observed 0x800C0C3C: `lwz r0,0x0(r29)` - the second argument is the
@@ -134,7 +134,7 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
     platform::call1(W85_MTX_SET, vector as u32);
     let place = crate::platform::guest_fn!(W85_CELL_MTX, fn(f32, f32, f32, u32));
     place(
-        read_f32(vector),
+        m_vec3.x(),
         m_vec3.y(),
         m_vec3.z(),
         cell as u32,
@@ -143,7 +143,7 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
     let k = read_f32(W85_F_6854 + 8);
     crate::platform::guest_fn!(W85_CELL_APPLY, fn(u32, f32, f32, f32))(
         cell as u32,
-        read_f32(vector) * k,
+        m_vec3.x() * k,
         m_vec3.y() * k,
         m_vec3.z() * k,
     );
@@ -191,11 +191,11 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
 pub unsafe fn fn_800c0cf0(index: i32, colour: usize) -> u32 {
     let m_color = MColor::at(colour);
     let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
-    if index < 0 || read_u16(table) as i32 <= index {
+    if index < 0 || SLightTableS::at(table).unk_0() as i32 <= index {
         return 0;
     }
     let destination = SLightTableS::at(table as usize).colours() as usize + index as usize * 4;
-    write_u8(destination, read_u8(colour));
+    MColor::at(destination).set_unk_0(m_color.unk_0());
     MColor::at(destination as usize).set_unk_1(m_color.unk_1());
     MColor::at(destination as usize).set_unk_2(m_color.unk_2());
     MColor::at(destination as usize).set_unk_3(m_color.unk_3());

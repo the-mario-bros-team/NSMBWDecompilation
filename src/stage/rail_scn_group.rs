@@ -49,7 +49,7 @@ pub unsafe fn fn_8000f460(this: usize, a: u32, b: u32, c: u32) -> u32 {
     call4(FN_80258710, this as u32, a, b, c);
 
     // observed 0x8000F478..0x8000F484.
-    platform::write_u32(this, VTABLE_802FE448);
+    rail_scn_group.set_unk_0(VTABLE_802FE448);
 
     // observed 0x8000F488..0x8000F490:
     //   oris  r0,r0,0x2000      ; set   0x20000000

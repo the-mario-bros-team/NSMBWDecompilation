@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBg, DBgActorManager, DBgActorManagerCBgObj, MVec3, SActorDescriptorS, SBgTableEntryS, SStageObjectS};
+use crate::game::layouts::{DBg, DBgActorManager, DBgActorManagerCBgObj, MVec3, SActorDescriptorS, SBgTableEntryS, SStageInfoS, SStageObjectS};
 use crate::game::stage::*;
 
 
@@ -73,7 +73,7 @@ pub unsafe fn fn_8007f700(object: usize, flag: i32) -> usize {
 /// high - the vtable store, base constructor call and both clears are literal.
 pub unsafe fn fn_8007e180(this: usize) -> usize {
     let bg_actor_manager = DBgActorManager::at(this);
-    write_u32(this, W70_ACTOR_VTABLE as u32);
+    bg_actor_manager.set_unk_0(W70_ACTOR_VTABLE as u32);
     platform::call1(CAMERA_BASE_CONSTRUCT, (this + DBgActorManager::OFFSET_UNK_4) as u32);
     bg_actor_manager.set_unk_38(0);
     bg_actor_manager.set_unk_3c(0);
@@ -122,12 +122,12 @@ pub unsafe fn fn_8007e180(this: usize) -> usize {
 pub unsafe fn fn_8007e1d0(this: usize, flag: i32) -> usize {
     let bg_actor_manager = DBgActorManager::at(this);
     if this != 0 {
-        write_u32(this, W70_ACTOR_VTABLE as u32);
+        bg_actor_manager.set_unk_0(W70_ACTOR_VTABLE as u32);
         let count = read_i32(this + DBgActorManager::OFFSET_UNK_3C);
         let base = bg_actor_manager.unk_38() as usize;
         for index in 0..count.max(0) as usize {
             let entry = base + index * 0xc;
-            if read_u16(entry) != 0xffff {
+            if DBgActorManagerCBgObj::at(entry).unk_0() != 0xffff {
                 if DBgActorManagerCBgObj::at(entry as usize).actor_handle() != 0 {
                     crate::platform::in_frame(0x8007_EB70, || fn_8007eb70(entry));
                 }
@@ -182,7 +182,7 @@ pub unsafe fn fn_8007e1d0(this: usize, flag: i32) -> usize {
 /// literal; the `+0x2C` null branch is reproduced exactly as printed even though
 /// the following `+0x8` load can only succeed on the non-null path.
 pub unsafe fn fn_8007e2c0(this: usize) {
-    let stage = read_u8(read_u32(G_STAGE_INFO) as usize + 0x120e) as usize;
+    let stage = SStageInfoS::at(platform::read_u32(G_STAGE_INFO) as usize).stage_index() as usize;
     let mut record = read_u32(G_STAGE_OBJECTS) as usize + stage * 0x3b0;
     // observed: `if (*(int *)(iVar1 + 0x2c) == 0) iVar1 = 0;` - the same
     // idiom as `copy_unit_names`; kept literal.
@@ -347,7 +347,7 @@ pub unsafe fn fn_8007e7f0(
     let base = DBgActorManager::at(manager).unk_38() as usize;
     for index in 0..count.max(0) as usize {
         let entry = base + index * 0xc;
-        if read_u16(entry) == 0xffff {
+        if DBgActorManagerCBgObj::at(entry).unk_0() == 0xffff {
             fn_8007ea60(entry, kind, cell_x, cell_y, state);
             return 1;
         }
@@ -383,7 +383,7 @@ pub unsafe fn fn_8007e7f0(
 /// high - four literal stores.
 pub unsafe fn fn_8007ea30(entry: usize) {
     let bg_actor_manager_c_bg_obj = DBgActorManagerCBgObj::at(entry);
-    write_u16(entry, 0xffff);
+    bg_actor_manager_c_bg_obj.set_unk_0(0xffff);
     bg_actor_manager_c_bg_obj.set_cell_x(0);
     bg_actor_manager_c_bg_obj.set_cell_y(0);
     bg_actor_manager_c_bg_obj.set_actor_handle(0);
@@ -422,7 +422,7 @@ pub unsafe fn fn_8007ea30(entry: usize) {
 /// [`fn_8007ea80`].
 pub unsafe fn fn_8007ea60(entry: usize, kind: u16, cell_x: u16, cell_y: u16, state: u8) {
     let bg_actor_manager_c_bg_obj = DBgActorManagerCBgObj::at(entry);
-    write_u16(entry, kind);
+    bg_actor_manager_c_bg_obj.set_unk_0(kind);
     bg_actor_manager_c_bg_obj.set_cell_x(cell_x);
     bg_actor_manager_c_bg_obj.set_cell_y(cell_y);
     bg_actor_manager_c_bg_obj.set_state(state);
@@ -479,7 +479,7 @@ pub unsafe fn fn_8007ea80(marker: usize, _arg2: u32, out: usize) -> u32 {
         _ => {}
     }
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
-        + read_u16(marker) as usize * 0x20;
+        + bg_actor_manager_c_bg_obj.unk_0() as usize * 0x20;
     let handle = platform::call4(
         0x8006_CA80,
         SActorDescriptorS::at(descriptor as usize).profile_id() as u32,
@@ -562,8 +562,8 @@ pub unsafe fn fn_8007eb70(entry: usize) {
 /// high - the stride and the three offsets are literal.
 pub unsafe fn fn_8007ebc0(out: usize, marker: usize) {
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
-        + read_u16(marker) as usize * 0x20;
-    write_u32(out, SActorDescriptorS::at(descriptor as usize).offset_x());
+        + DBgActorManagerCBgObj::at(marker).unk_0() as usize * 0x20;
+    write_u32(out + MVec3::OFFSET_X, SActorDescriptorS::at(descriptor as usize).offset_x());
     write_u32(out + MVec3::OFFSET_Y, SActorDescriptorS::at(descriptor as usize).offset_y());
     write_u32(out + MVec3::OFFSET_Z, SActorDescriptorS::at(descriptor as usize).offset_z());
 }
@@ -597,8 +597,8 @@ pub unsafe fn fn_8007ebc0(out: usize, marker: usize) {
 /// high - the stride and both offsets are literal.
 pub unsafe fn fn_8007ebf0(out: usize, marker: usize) {
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
-        + read_u16(marker) as usize * 0x20;
-    write_u32(out, SActorDescriptorS::at(descriptor as usize).size_x());
+        + DBgActorManagerCBgObj::at(marker).unk_0() as usize * 0x20;
+    write_u32(out + MVec3::OFFSET_X, SActorDescriptorS::at(descriptor as usize).size_x());
     write_u32(out + MVec3::OFFSET_Y, SActorDescriptorS::at(descriptor as usize).size_y());
 }
 
@@ -634,7 +634,7 @@ pub unsafe fn fn_8007ebf0(out: usize, marker: usize) {
 /// high - all four stores and the `u16` scaling of `param_1` are literal.
 pub unsafe fn fn_8007ea50(entry: usize) {
     let bg_actor_manager_c_bg_obj = DBgActorManagerCBgObj::at(entry);
-    write_u16(entry, 0xffff);
+    bg_actor_manager_c_bg_obj.set_unk_0(0xffff);
     bg_actor_manager_c_bg_obj.set_cell_x(0);
     bg_actor_manager_c_bg_obj.set_cell_y(0);
     bg_actor_manager_c_bg_obj.set_actor_handle(0);
@@ -731,7 +731,7 @@ pub unsafe fn fn_8007e860(param_1: u32, report: u32) -> u32 {
                 let mut index = 0i16;
                 let mut entry = table;
                 while SBgTableEntryS::at(entry as usize).terminator() != 0x2eb {
-                    if id as u32 == read_u32(entry) {
+                    if id as u32 == SBgTableEntryS::at(entry).unk_0() {
                         if report != 0 {
                             platform::call5(
                                 W91_CALL_8007E7F0,
@@ -840,7 +840,7 @@ pub unsafe fn fn_8007e4e0(this: usize) {
         let mut index = 0i32;
         while index < count {
             let entry = list + offset;
-            if read_u16(entry) != 0xffff {
+            if DBgActorManagerCBgObj::at(entry).unk_0() != 0xffff {
                 let bits_x = origin_x.wrapping_add(DBgActorManagerCBgObj::at(entry as usize).cell_x() as i32) as u32 * 0x10;
                 let bits_y = origin_y.wrapping_sub(DBgActorManagerCBgObj::at(entry as usize).cell_y() as i32) as u32 * 0x10;
                 let px = w101_word(bits_x ^ 0x8000_0000, W103_D_7220) as f32;

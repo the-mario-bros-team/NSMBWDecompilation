@@ -52,7 +52,7 @@ pub unsafe fn create_bg_scene(scene: usize) -> usize {
     let no_limit = read_u32(F_NO_LIMIT_BITS);
     let col_a = read_f32(G_BG_COL_A);
     let col_b = read_f32(G_BG_COL_B);
-    write_u32(scene, BG_SCENE_VTABLE as u32);
+    FBase::at(scene).set_id(BG_SCENE_VTABLE as u32);
     write_u32(G_BG_SCENE, scene as u32);
     // observed: dwords 1..=0xC zeroed (emitted interleaved in the evidence).
     for index in 1..=0x0cusize {

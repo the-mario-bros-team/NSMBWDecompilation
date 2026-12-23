@@ -92,7 +92,7 @@ pub unsafe fn fn_8001f740(this: usize, value: u32) {
             let count = big_pile_mng.unk_4() - 1;
             big_pile_mng.set_unk_4(count);
             if count < 1 {
-                platform::write_u8(this, 0);
+                big_pile_mng.set_unk_0(0);
             }
         }
         index += 1;
@@ -133,7 +133,7 @@ pub unsafe fn fn_8001f800(this: usize) {
             // observed: r3 = the slot's object at the `bctrl`.
             if platform::call1(probe, p32(slot)) != 0 {
                 BigPileMng::at(this).set_unk_8(platform::read_u32(SDA_BASE - 0x5480));
-                platform::write_u8(this, 1);
+                BigPileMng::at(this).set_unk_0(1);
             }
         }
         index += 1;

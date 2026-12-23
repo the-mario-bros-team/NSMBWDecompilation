@@ -1,0 +1,21 @@
+{
+  "name": "sActorBody_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 784,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_310",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 788,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_314",
+      "evidence": "accessed as f32 in stage.rs"
+    }
+  ]
+}
