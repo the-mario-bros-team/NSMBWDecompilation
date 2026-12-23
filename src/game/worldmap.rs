@@ -28218,7 +28218,7 @@ pub unsafe fn da_yoshi_clear_star_count(this: usize) {
 /// 254. It is in the mapped data segment and is followed by the `0x800D5xxx`
 /// layout-pane method pointers, i.e. it is the record's type/vtable word, the
 /// role `0x803089B0` plays for the sibling payload of [`hash_038_ec158_938_f9420`].
-pub(crate) const B246_EVENT_TYPE_803189B0: usize = 0x8031_89B0;
+pub(crate) const B246_EVENT_TYPE_803089B0: usize = 0x8030_89B0;
 
 /// `r2 - 0x55B4` = `0x8042DACC`: `700.0f` (`0x442F0000`), the base that slot
 /// 263 subtracts from when `+0x1035 == 1` and `+0x38F == 0`.
@@ -28580,7 +28580,7 @@ pub unsafe fn hand_off_action_entry_80151040(
         if first == read_f32(R2_5668_ZERO) {
             vcall60_2(this, 0x294, B244_STATE_80376C44 as u32, 0);
         } else {
-            let mut payload = crate::platform::GuestLocal::new( [B246_EVENT_TYPE_803189B0 as u32, first.to_bits(), c, 1]);
+            let mut payload = crate::platform::GuestLocal::new( [B246_EVENT_TYPE_803089B0 as u32, first.to_bits(), c, 1]);
             vcall60_2(
                 this,
                 0x294,

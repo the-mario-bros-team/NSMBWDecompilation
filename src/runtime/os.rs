@@ -21851,7 +21851,7 @@ pub unsafe fn nwc24i_prepare_shutdown() -> i32 {
     if read_i32(sda(NWC24_REQUEST_FD)) < 0 {
 // unknown: the export also tests `unaff_r13 == 0x6138`, which cannot
 // hold because r13 is 0x8042F680.
-        let fd = call2(0x8022_4c70, 0x8034_fdf8, 1) as i32;
+        let fd = call2(0x8022_4c70, 0x8033_FDF8, 1) as i32;
         write_u32(sda(NWC24_REQUEST_FD), fd as u32);
         result = if fd < 0 {
             if fd == -6 {

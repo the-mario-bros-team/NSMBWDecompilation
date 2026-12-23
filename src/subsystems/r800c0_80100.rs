@@ -399,7 +399,7 @@ pub unsafe fn free_object_800dda70(this: u32, deleting: i32) -> u32 {
 /// two `addic.` zero tests are dead on a valid pointer.
 pub unsafe fn destroy_object_800ddbc0(this: u32, deleting: i32) -> u32 {
     if this != 0 {
-        write_u32(this as usize, 0x8032_92C8);
+        write_u32(this as usize, 0x8031_92C8);
         let member = this.wrapping_add(0x40);
         platform::call1(0x8008_F310, member);
         platform::call2(0x8008_F170, member, 0xFFFF_FFFF);
@@ -4686,7 +4686,7 @@ pub unsafe fn dispatch_indexed_member_pointer_unless_warning_800d0a70(this: u32)
 pub unsafe fn start_quake_and_rumble_preset_800d8960(this: u32, index: u32, flags: u32, arg: u32) {
     let obj800d8960 = Obj800d8960::at(this as usize);
     if flags & 0x02 != 0 {
-        let entry = platform::read_u32(0x8032_8D58u32.wrapping_add(index.wrapping_mul(4)) as usize);
+        let entry = platform::read_u32(0x8031_8D58u32.wrapping_add(index.wrapping_mul(4)) as usize);
         let mut offset = 0u32;
         for slot in 0..4u32 {
             if platform::call1(0x8006_10E0, slot) != 0 {
@@ -4710,7 +4710,7 @@ pub unsafe fn start_quake_and_rumble_preset_800d8960(this: u32, index: u32, flag
         }
     }
     if flags & 0x01 != 0 {
-        let entry = platform::read_u32(0x8032_8D38u32.wrapping_add(index.wrapping_mul(4)) as usize);
+        let entry = platform::read_u32(0x8031_8D38u32.wrapping_add(index.wrapping_mul(4)) as usize);
         obj800d8960.set_unk_14(Obj800d8960Entry::at(entry as usize).unk_0());
         let second = Obj800d8960Entry::at(entry as usize).unk_4();
         obj800d8960.set_unk_18(second);
@@ -6867,7 +6867,7 @@ pub unsafe fn play_anim_frame_sounds_until_stop_800ef430(this: u32) -> u32 {
         }
         buffer[8] = 0;
         let format = platform::guest_fn!(0x802E_16E8usize, fn(u32, u32, u32, u32) -> u32);
-        format(buffer.as_ptr() as u32, 9, 0x8032_BAEC, i);
+        format(buffer.as_ptr() as u32, 9, 0x8031_BAEC, i);
         platform::call6(
             0x8010_3310,
             read_u32(0x8042_A26C),
@@ -6894,7 +6894,7 @@ pub unsafe fn play_anim_frame_sounds_until_stop_800ef430(this: u32) -> u32 {
                 read_u32(0x8042_A27C),
                 0x39,
                 this.wrapping_add(8),
-                0x8032_BAF8,
+                0x8031_BAF8,
                 1,
             );
         }
@@ -6965,7 +6965,7 @@ pub unsafe fn select_go_and_come_move_handler_800d7880(this: u32) {
             crate::game::bases::vmethod1(
                 this as usize,
                 0x18,
-                read_u32(0x8032_8AA0u32.wrapping_add(index.wrapping_mul(4)) as usize),
+                read_u32(0x8031_8AA0u32.wrapping_add(index.wrapping_mul(4)) as usize),
             );
             break;
         }
@@ -10409,7 +10409,7 @@ pub unsafe fn update_ring_strip_800cb230(this: u32) {
         0x802D_C9A0,
         vertices.as_mut_ptr() as u32,
         0x8001_5E30,
-        0x8001_FBF0,
+        0x8000_FBF0,
         12,
         10,
     );
@@ -10468,7 +10468,7 @@ pub unsafe fn update_ring_strip_800cb230(this: u32) {
     platform::call4(
         0x802D_CA98,
         vertices.as_mut_ptr() as u32,
-        0x8001_FBF0,
+        0x8000_FBF0,
         12,
         10,
     );

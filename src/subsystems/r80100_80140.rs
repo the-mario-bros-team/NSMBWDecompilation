@@ -194,7 +194,7 @@ pub unsafe fn create_bg_object_80115c20() -> u32 {
             0x802D_C9A0,
             this.wrapping_add(0x438),
             0x8001_5E30,
-            0x8001_FBF0,
+            0x8000_FBF0,
             12,
             6,
         );
@@ -202,7 +202,7 @@ pub unsafe fn create_bg_object_80115c20() -> u32 {
             0x802D_C9A0,
             this.wrapping_add(0x498),
             0x8001_5E30,
-            0x8001_FBF0,
+            0x8000_FBF0,
             12,
             6,
         );
@@ -4494,7 +4494,7 @@ pub unsafe fn project_world_map_screen_pos_80100da0(this: u32, arg: u32, arg5: u
     let record = arg_view.unk_1d0() as usize;
     let record_view = Obj80100da0Record::at(record);
     let index = record_view.unk_152() as usize;
-    let table = 0x8032_D39C + index * 8;
+    let table = 0x8031_D39C + index * 8;
     let table_view = Obj80100da0Table::at(table);
     base_view.set_unk_0(platform::fadds(x as f64, table_view.unk_78() as f64));
     base_view.set_unk_4(platform::fadds(y as f64, table_view.unk_7c() as f64));
@@ -4549,7 +4549,7 @@ pub unsafe fn init_row_and_slot_tables_80105fd0(this: u32, count: i32, extra: i3
         base_view.set_unk_0(platform::call5(0x802D_C7E0, raw_rows, 0, 0x8010_6190, 20, rows as u32));
         let slots = (count + 2) as usize;
         let raw_slots = platform::call1(0x802B_9250, (slots * 12 + 16) as u32);
-        base_view.set_unk_4(platform::call5(0x802D_C7E0, raw_slots, 0x8001_5E30, 0x8001_FBF0, 12, slots as u32));
+        base_view.set_unk_4(platform::call5(0x802D_C7E0, raw_slots, 0x8001_5E30, 0x8000_FBF0, 12, slots as u32));
         let slot_table = base_view.unk_4() as usize;
         for index in 0..slots {
             let slot = slot_table + index * 12;
@@ -4570,7 +4570,7 @@ pub unsafe fn init_row_and_slot_tables_80105fd0(this: u32, count: i32, extra: i3
                 0x802D_C7E0,
                 inner,
                 0x8001_5E30,
-                0x8001_FBF0,
+                0x8000_FBF0,
                 12,
                 extra as u32,
             );

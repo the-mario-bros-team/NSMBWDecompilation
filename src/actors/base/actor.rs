@@ -1977,7 +1977,7 @@ pub unsafe fn d_actor_set_soft_light_item(object: usize) {
         let entry = FBase::at(object).params() as usize;
         let mut accepted: u32 = 0;
         if entry != 0 {
-            let descriptor_slot = crate::platform::GuestLocal::<u32>::new( DAT_80308FF0_A as u32);
+            let descriptor_slot = crate::platform::GuestLocal::<u32>::new( DAT_802F8FF0_A as u32);
             let vtable = platform::read_u32(entry) as usize;
             let method = ActUnk80064c10VtableView::at(vtable).unk_8() as usize;
             accepted = platform::call2(

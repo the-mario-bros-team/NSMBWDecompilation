@@ -8531,7 +8531,7 @@ pub(crate) const FN_80162DB0_A: usize = 0x8016_2DB0;
 
 /// `0x80308FF0` - class descriptor passed by address to a vtable `+8` type
 /// test in [`d_actor_set_soft_light_item`]. (`0x80064C58` is `addi r31,r31,-0x7110`.)
-pub(crate) const DAT_80308FF0_A: usize = 0x8030_8FF0;
+pub(crate) const DAT_802F8FF0_A: usize = 0x802F_8FF0;
 
 /// `0x80427910` (`r13 - 0x7D70`) - first list group rebuilt by
 /// [`d_actor_set_soft_light_item`].
@@ -9652,7 +9652,7 @@ pub unsafe fn hash_c924485_f_049_a9795(player: usize, block: *const i32, mode: i
                             FN_80068070_E,
                             player as u32,
                             y_max as u32,
-                            actor_y_max as u32,
+                            actor_y_min as u32,
                             x_min as u32,
                             x_max as u32,
                             actor_x_min as u32,
@@ -9663,7 +9663,7 @@ pub unsafe fn hash_c924485_f_049_a9795(player: usize, block: *const i32, mode: i
                             FN_80068070_E,
                             player as u32,
                             y_min as u32,
-                            actor_y_min as u32,
+                            actor_y_max as u32,
                             x_min as u32,
                             x_max as u32,
                             actor_x_min as u32,
@@ -22949,7 +22949,7 @@ pub(crate) const C293_DTOR_80062260: usize = 0x8006_2260;
 ///
 /// The constructor writes the pair `(0x8007F7A0, 0x8008F810)`; the destructor
 /// passes only the second member, i.e. the record's own destroying callback.
-pub(crate) const C293_DTOR_8008F810: usize = 0x8008_F810;
+pub(crate) const C293_DTOR_8007F810: usize = 0x8007_F810;
 
 /// Destroys the two callback records, resets the base actor and frees it.
 ///
@@ -22989,7 +22989,7 @@ pub(crate) const C293_DTOR_8008F810: usize = 0x8008_F810;
 pub unsafe fn destroy_member_arrays_and_free_800621c0(this: usize, destroy: i32) -> usize {
     if this != 0 {
         crate::runtime::cpp::destroy_arr(this + 0x4D0, C293_DTOR_80062260, 0x10, 1);
-        crate::runtime::cpp::destroy_arr(this + 0x3EC, C293_DTOR_8008F810, 0xE4, 1);
+        crate::runtime::cpp::destroy_arr(this + 0x3EC, C293_DTOR_8007F810, 0xE4, 1);
 
         if this != 0 {
             d_actor_state_dtor(this, 0);

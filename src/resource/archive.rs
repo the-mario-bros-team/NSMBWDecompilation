@@ -42623,14 +42623,14 @@ const SDA_802CC9F0_Y_D: usize = SDA_BASE - 0x479A;
 
 /// `0x80308FA8` - type descriptor of the first interface probed by
 /// [`egg_model_ex_ctor`]; pushed on the stack word the object's `+0x08` slot reads.
-const G_80308FA8_D: usize = 0x8030_8FA8;
+const G_802F8FA8_D: usize = 0x802F_8FA8;
 /// `0x80308FF0` - type descriptor of the second interface probed by
 /// [`egg_model_ex_ctor`] (selected by the probe = kind 1).
-const G_80308FF0_D: usize = 0x8030_8FF0;
+const G_802F8FF0_D: usize = 0x802F_8FF0;
 /// `0x80308FD8` - type descriptor of the third probe (kind 0).
-const G_80308FD8_D: usize = 0x8030_8FD8;
+const G_802F8FD8_D: usize = 0x802F_8FD8;
 /// `0x80309000` - type descriptor of the fourth probe (kind 2).
-const G_80309000_D: usize = 0x8030_9000;
+const G_802F9000_D: usize = 0x802F_9000;
 
 /// `0x801C8500(channel, &colour)` - latch one TEV colour word.
 const FN_801C8500_D: usize = 0x801C_8500;
@@ -43267,7 +43267,7 @@ pub unsafe fn egg_light_texture_capture(this: usize, colour: usize, enabled: u32
 pub unsafe fn egg_model_ex_ctor(this: usize, object: usize) -> usize {
     let mut object = object;
 
-    if object != 0 && !type_probe_d(object, G_80308FA8_D) {
+    if object != 0 && !type_probe_d(object, G_802F8FA8_D) {
         object = 0;
     }
 
@@ -43276,15 +43276,15 @@ pub unsafe fn egg_model_ex_ctor(this: usize, object: usize) -> usize {
     EGGModelEx::at(this).set_unk_8(0);
     EGGModelEx::at(this).set_unk_c(0);
 
-    if object != 0 && type_probe_d(object, G_80308FF0_D) {
+    if object != 0 && type_probe_d(object, G_802F8FF0_D) {
         EGGModelEx::at(this).set_unk_4(1);
     } else {
         let first = EGGModelEx::at(this).unk_0() as usize;
-        if first != 0 && type_probe_d(first, G_80308FD8_D) {
+        if first != 0 && type_probe_d(first, G_802F8FD8_D) {
             EGGModelEx::at(this).set_unk_4(0);
         } else {
             let second = EGGModelEx::at(this).unk_0() as usize;
-            if second != 0 && type_probe_d(second, G_80309000_D) {
+            if second != 0 && type_probe_d(second, G_802F9000_D) {
                 EGGModelEx::at(this).set_unk_4(2);
             }
         }

@@ -366,7 +366,7 @@ pub unsafe fn build_four_state_records_8001d2c0() {
     Dat803014e0::at(SRC).set_unk_18(platform::read_f32(SDA2_BASE - 0x7E78));
     Dat803014e0::at(SRC).set_unk_1c(platform::read_f32(SDA2_BASE - 0x7E74));
     Dat803014e0::at(SRC).set_unk_20(platform::read_f32(SDA2_BASE - 0x7E70));
-    platform::call3(FN_802DC780, 0, 0x8002_D690u32, REG as u32);
+    platform::call3(FN_802DC780, 0, 0x8001_D690u32, REG as u32);
     // observed 0x8001D360: the SDA2 word at r2-0x60FC is mirrored into
     // r13-0x5A30 (0x80429C50) before the descriptor loop.
     platform::write_u32(SDA1_BASE - 0x5A30, platform::read_u32(SDA2_BASE - 0x60FC));
@@ -430,7 +430,7 @@ pub unsafe fn build_four_state_records_8001d2c0() {
 pub unsafe fn build_eight_state_records_8001ec70() {
     const STATE_BASE: usize = 0x8035_2768;
     const VTABLE: u32 = 0x8030_1B5C;
-    const RELEASE: u32 = 0x8002_F380;
+    const RELEASE: u32 = 0x8001_F380;
 
     const RECORDS: [(usize, usize, usize); 8] = [
         (0x8030_1A68, 0x8030_1948, 0x8035_2768),
@@ -6029,7 +6029,7 @@ pub unsafe fn broadcast_float_8010f840() {
 }
 
 /// `0x8011FE20`: destructor-shaped callback registered by [`install_one_row_8010fc90`].
-const FN_8011FE20_E234: usize = 0x8011_FE20;
+const FN_8010FE20_E234: usize = 0x8010_FE20;
 
 /// Installs the descriptor at `0x803750C4`.
 ///
@@ -6068,7 +6068,7 @@ pub unsafe fn install_one_row_8010fc90() {
         data: 0x8032_3228,
         vtable: 0x8032_326C,
         tag: Some(0x8035_8104),
-        release: FN_8011FE20_E234 as u32,
+        release: FN_8010FE20_E234 as u32,
         event: 0x8037_50B8,
     }];
     for entry in rows.iter() {
@@ -6398,7 +6398,7 @@ pub unsafe fn init_scaled_pair_8011a380() {
 }
 
 /// `0x8012B1B0`: destructor-shaped callback registered by [`install_one_row_8011b020`].
-const FN_8012B1B0_E234: usize = 0x8012_B1B0;
+const FN_8011B1B0_E234: usize = 0x8011_B1B0;
 
 /// Installs the descriptor at `0x8037556C`.
 ///
@@ -6434,7 +6434,7 @@ pub unsafe fn install_one_row_8011b020() {
         data: 0x8032_3E8C,
         vtable: 0x8032_3ED4,
         tag: Some(0x8035_3F0C),
-        release: FN_8012B1B0_E234 as u32,
+        release: FN_8011B1B0_E234 as u32,
         event: 0x8037_5560,
     }];
     for entry in rows.iter() {
@@ -8363,9 +8363,9 @@ const FN_80229360_C235: usize = 0x8022_9360;
 /// `0x80229810`: state-bank constructor for the descriptor at `0x8042AC5C`.
 const FN_80229810_C235: usize = 0x8022_9810;
 /// `0x80239370`: release callback of the first registration.
-const FN_80239370_C235: u32 = 0x8023_9370;
+const FN_80229370_C235: u32 = 0x8022_9370;
 /// `0x80239820`: release callback of the second registration.
-const FN_80239820_C235: u32 = 0x8023_9820;
+const FN_80229820_C235: u32 = 0x8022_9820;
 /// `r13 - 0x4A2C` (`0x8042AC54`): first descriptor.
 const DESC_8042AC54_C235: u32 = 0x8042_AC54;
 /// `r13 - 0x4A24` (`0x8042AC5C`): second descriptor.
@@ -8412,7 +8412,7 @@ pub unsafe fn construct_guarded_objects_80233110() {
         platform::call3(
             FN_802DC780,
             DESC_8042AC54_C235,
-            FN_80239370_C235,
+            FN_80229370_C235,
             NODE_803DA108_C235,
         );
         platform::write_u8(GUARD_8042AC60_C235, 1);
@@ -8422,7 +8422,7 @@ pub unsafe fn construct_guarded_objects_80233110() {
         platform::call3(
             FN_802DC780,
             DESC_8042AC5C_C235,
-            FN_80239820_C235,
+            FN_80229820_C235,
             NODE_803DA114_C235,
         );
         platform::write_u8(GUARD_8042AC61_C235, 1);

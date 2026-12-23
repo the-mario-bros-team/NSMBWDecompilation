@@ -36,7 +36,7 @@ const MAGIC_EFFECT_NAME_TABLE: usize = 0x807E_BEE8;
 /// Class vtable installed at +0x060 by da_fall_fire_c_class_init.
 const CLASS_VTABLE: usize = 0x807E_BF48;
 /// Word table of loader path ids indexed by the variant at +0x478 (stride 4).
-const LOADER_ID_TABLE: usize = 0x807F_BF38;
+const LOADER_ID_TABLE: usize = 0x807E_BF38;
 /// Descriptor raised on the state manager at +0x394 when the timer expires (da_fall_fire_execute_state_wait).
 const RAISE_STATE: usize = 0x8082_A2D8;
 

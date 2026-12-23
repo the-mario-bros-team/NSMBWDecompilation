@@ -1758,7 +1758,7 @@ pub unsafe fn call_singleton_slot2c_id796_8065c260(this: usize) {
     let radius = f32_of_obj(0x800E_7E20, moving);
     let value = ((offset - height) + radius) as i32 as i16;
 
-    let singleton = platform::read_u32(0x8043_9D64) as usize;
+    let singleton = platform::read_u32(0x8042_9D64) as usize;
     let method = object_method(singleton, 0x2C);
     abi_call4!(method, singleton, 796u32, value as i32 as u32, 0u32);
 }

@@ -504,7 +504,7 @@ pub unsafe fn create_object_1c_8016c270() -> u32 {
     let heap = read_u32(0x8042_9460);
     let object = platform::call2(0x802B_9220, 0x1C, heap);
     if object != 0 {
-        write_u32(object as usize, 0x8035_FC50);
+        write_u32(object as usize, 0x8034_FC50);
     }
     object
 }
@@ -5496,7 +5496,7 @@ pub unsafe fn teardown_members_then_release_8014b130(this: u32, deleting: i32) -
     }
     let tagged = base.wrapping_add(0x13C);
     if tagged != 0 {
-        platform::write_u32(tagged as usize, 0x8033_9958);
+        platform::write_u32(tagged as usize, 0x8032_9958);
         platform::call1(0x8016_D4B0, tagged);
         platform::call2(0x802D_7B20, tagged, 0);
     }

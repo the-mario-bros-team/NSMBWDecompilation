@@ -21468,8 +21468,8 @@ pub(crate) const W145_TABLE_8042B538: usize = 0x8042_B538;
 /// `0x8042C1A0`: per-slot direction byte table (**ext**, main.dol).
 pub(crate) const W145_TABLE_8042C1A0: usize = 0x8042_C1A0;
 
-/// `0x80B6AB9C`: six-word clip/token pointer table.
-pub(crate) const W145_PTR_80B6AB9C: u32 = 0x80B6_AB9C;
+/// `0x80B5AB9C`: six-word clip/token pointer table.
+pub(crate) const W145_PTR_80B5AB9C: u32 = 0x80B5_AB9C;
 
 // --- 127a.6 Wave-145 constants of [`da_en_mouse_execute_state_panic_turn`]/[`da_en_net_noko_ud_execute_state_turn_ed`] -----------
 
@@ -21758,11 +21758,11 @@ pub(crate) const W146_F32_80B2AA44: usize = 0x80B2_AA44;
 /// `0x80B2AA48`: `41.0`, the release frame of `0x80A03ED0`.
 pub(crate) const W146_F32_80B2AA48: usize = 0x80B2_AA48;
 
-/// `0x80B7E7B8`: `daEnBuku_c` release descriptor (bss).
-pub(crate) const W146_STATE_80B7E7B8: usize = 0x80B7_E7B8;
+/// `0x80B6E7B8`: `daEnBuku_c` release descriptor (bss).
+pub(crate) const W146_STATE_80B6E7B8: usize = 0x80B6_E7B8;
 
-/// `0x80B7E878`: `daEnBuku_c` retreat descriptor (bss).
-pub(crate) const W146_STATE_80B7E878: usize = 0x80B7_E878;
+/// `0x80B6E878`: `daEnBuku_c` retreat descriptor (bss).
+pub(crate) const W146_STATE_80B6E878: usize = 0x80B6_E878;
 
 /// `0x80B69E44` / `0x80B69E48`: the two `1.0` clip blends of the Unizo step.
 pub(crate) const W146_F32_80B69E44: usize = 0x80B6_9E44;
@@ -38796,7 +38796,7 @@ pub unsafe fn build_child_list_entry_8016cbf0(
     let rec_object = AgChildListEntry::at(object as usize);
 
     if object != 0 {
-        rec_object.set_unk_8(E254_VTABLE_80339A14);
+        rec_object.set_unk_8(E254_VTABLE_80329A14);
         platform::write_u32(object, 0);
         rec_object.set_unk_4(0);
         rec_object.set_unk_c(a5);
@@ -38845,7 +38845,7 @@ pub(crate) const E254_SDA_HEAP: usize = 0x8042_A434;
 
 /// `0x80339A14`: vtable installed at `+0x08` of the objects built by
 /// [`build_child_list_entry_8016cbf0`].
-pub(crate) const E254_VTABLE_80339A14: u32 = 0x8033_9A14;
+pub(crate) const E254_VTABLE_80329A14: u32 = 0x8032_9A14;
 
 /// Sentinel of the second global list (`0x80377C3C`); `+0` is the previous
 /// link, `+4` the next link, `+8` the count.

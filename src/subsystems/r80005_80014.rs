@@ -1488,14 +1488,14 @@ pub unsafe fn init_nodes_and_colour_arrays_80008a70(
         Obj80008a70This::at(this).set_unk_371c_by_4(i, zero);
         Obj80008a70This::at(this).set_unk_277c_by_4(i, 0);
         Obj80008a70This::at(this).set_unk_100c_by_4(i, 0);
-        Obj80008a70This::at(this).set_unk_17dc_by_1(i, bytes[0]);
-        Obj80008a70This::at(this).set_unk_17dd_by_1(i, bytes[1]);
-        Obj80008a70This::at(this).set_unk_17de_by_1(i, bytes[2]);
-        Obj80008a70This::at(this).set_unk_17df_by_1(i, bytes[3]);
-        Obj80008a70This::at(this).set_unk_1fac_by_1(i, bytes[0]);
-        Obj80008a70This::at(this).set_unk_1fad_by_1(i, bytes[1]);
-        Obj80008a70This::at(this).set_unk_1fae_by_1(i, bytes[2]);
-        Obj80008a70This::at(this).set_unk_1faf_by_1(i, bytes[3]);
+        Obj80008a70This::at(this).set_unk_17dc_by_1(i * 4, bytes[0]);
+        Obj80008a70This::at(this).set_unk_17dd_by_1(i * 4, bytes[1]);
+        Obj80008a70This::at(this).set_unk_17de_by_1(i * 4, bytes[2]);
+        Obj80008a70This::at(this).set_unk_17df_by_1(i * 4, bytes[3]);
+        Obj80008a70This::at(this).set_unk_1fac_by_1(i * 4, bytes[0]);
+        Obj80008a70This::at(this).set_unk_1fad_by_1(i * 4, bytes[1]);
+        Obj80008a70This::at(this).set_unk_1fae_by_1(i * 4, bytes[2]);
+        Obj80008a70This::at(this).set_unk_1faf_by_1(i * 4, bytes[3]);
         Obj80008a70This::at(this).set_unk_6dcc_by_2(i, 0);
         Obj80008a70This::at(this).set_unk_71b4_by_2(i, 0);
         Obj80008a70This::at(this).set_unk_6c_by_8(i, zero);
@@ -2299,8 +2299,8 @@ unsafe fn p70_cos(angle: f32) -> f32 {
     f(angle)
 }
 
-/// Initialises the 500-entry two-layer scene band on the global at
-/// `0x802DCD40` and draws it.
+/// Initialises the 500-entry two-layer scene band on the object at
+/// `this` and draws it.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80008C50`.
@@ -2308,7 +2308,7 @@ unsafe fn p70_cos(angle: f32) -> f32 {
 ///   the `bclr 20,0` at `0x80009214`.
 /// - Table: none - no data word points at `0x80008C50` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: `0x802DCD40` returns the band object into `r15`;
+/// - Observed: `bl 0x802DCD40` is `_savegpr_N`; `r15` = `this`;
 ///   `0x801C74C0(r15+0x0C/0x2C/0x4C, 0/1/2)`; the 23-call GX state block;
 ///   `0x801C8920(0,0,0,0,0,&zero)`; the matrix/model sequence; then a
 ///   `*(u32*)(g+8)`-pass loop over `Vec3(g+0x3EEC+i*12)` and
@@ -2318,13 +2318,13 @@ unsafe fn p70_cos(angle: f32) -> f32 {
 ///   emitting one four-corner quad per entry.
 ///
 /// # Arguments
-/// * `this` - object forwarded to `0x802DCD40` (`r3`).
+/// * `this` - the band object (`r3`).
 ///
 /// # Returns
 /// Nothing; the original leaves `r3 = 0`.
 ///
 /// # Safety
-/// `0x802DCD40` must return a live band object whose arrays hold
+/// `this` must be a live band object whose arrays hold
 /// `*(g+8)` entries.
 ///
 /// # Confidence
@@ -2332,7 +2332,8 @@ unsafe fn p70_cos(angle: f32) -> f32 {
 /// meaning of the band and the roles of the attribute words are inferred from
 /// the sibling `init_nodes_and_colour_arrays_80008a70`/`init_nodes_and_colour_arrays_80009220` bodies.
 pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
-    let g = platform::call1(0x802D_CD40, this as u32) as usize;
+    // `bl 0x802DCD40` only saves registers (`_savegpr_N`): r3 is still `this`.
+    let g = this;
     let g_view = Obj80008c50G::at(g);
     platform::call2(0x801C_74C0, (g + 0x0C) as u32, 0);
     platform::call2(0x801C_74C0, (g + 0x2C) as u32, 1);
@@ -2623,8 +2624,8 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
     platform::call1(0x801C_9D60, 0);
 }
 
-/// Initialises and draws the 500-entry two-radius scene band on the global at
-/// `0x802DCD40`.
+/// Initialises and draws the 500-entry two-radius scene band on the object at
+/// `this`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80009BD0`.
@@ -2632,7 +2633,7 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
 ///   the `bclr 20,0` at `0x8000A0B0`.
 /// - Table: none - no data word points at `0x80009BD0` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: `0x802DCD40` returns the band object into `r15`;
+/// - Observed: `bl 0x802DCD40` is `_savegpr_N`; `r15` = `this`;
 ///   `0x801C74C0(g+8, 0)`; the same 23-call GX block as [`draw_rotated_quads_80008c50`]; the
 ///   colour/model sequence; then exactly 500 passes over
 ///   `g+0x273B+i*4` (flag byte) and `g+0x36D8+i*4` (nonzero gate), with the
@@ -2642,19 +2643,20 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
 ///   `0, 0x4000, 0x8000, 0xC000`, one quad per pass.
 ///
 /// # Arguments
-/// * `this` - object forwarded to `0x802DCD40` (`r3`).
+/// * `this` - the band object (`r3`).
 ///
 /// # Returns
 /// Nothing; `0x801C9D60(0)` runs last.
 ///
 /// # Safety
-/// `0x802DCD40` must return a live band object whose arrays hold 500 entries.
+/// `this` must be a live band object whose arrays hold 500 entries.
 ///
 /// # Confidence
 /// medium - the bound, strides, constants and every FIFO word are observed; the
 /// band's visual meaning is inferred.
 pub unsafe fn draw_rotated_quads_80009bd0(this: usize) {
-    let g = platform::call1(0x802D_CD40, this as u32) as usize;
+    // `bl 0x802DCD40` only saves registers (`_savegpr_N`): r3 is still `this`.
+    let g = this;
     platform::call2(0x801C_74C0, (g + 8) as u32, 0);
     p70_gx_state_block(15);
     let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 36]);
@@ -2888,8 +2890,8 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
     1
 }
 
-/// Draws the four-layer, eleven-group texture band on the global at
-/// `0x802DCD5C`.
+/// Draws the four-layer, eleven-group texture band on the object at
+/// `this`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8000B530`.
@@ -2897,7 +2899,7 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
 ///   the `bclr 20,0` at `0x8000BA68`.
 /// - Table: none - no data word points at `0x8000B530` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: `0x802DCD5C` returns the band object; two
+/// - Observed: `bl 0x802DCD5C` is `_savegpr_N`, so the object is `this`; two
 ///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-stage GX block with
 ///   channels 9/11/13/14 and two `0x801C47D0` viewports; the colour/model
 ///   sequence; then `*(u32*)(g+0xCE90)` passes over four `Vec3` arrays at
@@ -2907,19 +2909,20 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
 ///   `g+0xCE98`/`g+0xCE9A` plus `(i%11)*93`.
 ///
 /// # Arguments
-/// * `this` - object forwarded to `0x802DCD5C` (`r3`).
+/// * `this` - the band object (`r3`).
 ///
 /// # Returns
 /// Nothing; `0x801C9D60(0)` runs last.
 ///
 /// # Safety
-/// `0x802DCD5C` must return a live band object with `g+0xCE90` entries.
+/// `this` must be a live band object with `g+0xCE90` entries.
 ///
 /// # Confidence
 /// medium - the group count, strides, magic divisor, colour bytes and FIFO
 /// words are observed; the texcoord roles and the tile geometry are inferred.
 pub unsafe fn draw_counted_quads_8000b530(this: usize) {
-    let g = platform::call1(0x802D_CD5C, this as u32) as usize;
+    // `bl 0x802DCD5C` only saves registers (`_savegpr_N`): r3 is still `this`.
+    let g = this;
     let g_view = Obj8000b530::at(g);
     platform::call2(0x801C_74C0, (g + 8) as u32, 0);
     platform::call2(0x801C_74C0, (g + 0x28) as u32, 1);
@@ -3008,7 +3011,7 @@ pub unsafe fn draw_counted_quads_8000b530(this: usize) {
     platform::call1(0x801C_9D60, 0);
 }
 
-/// Draws the six-group, 170-unit texture band on the global at `0x802DCD54`.
+/// Draws the six-group, 170-unit texture band on the object at `this`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8000BA70`.
@@ -3016,7 +3019,7 @@ pub unsafe fn draw_counted_quads_8000b530(this: usize) {
 ///   the `bclr 20,0` at `0x8000C010`.
 /// - Table: none - no data word points at `0x8000BA70` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: `0x802DCD54` returns the band object; two
+/// - Observed: `bl 0x802DCD54` is `_savegpr_N`, so the object is `this`; two
 ///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-channel GX block; the
 ///   colour/model sequence; then `*(u32*)(g+0xCE90)` passes over four `Vec3`
 ///   arrays at `g+0x48`, `+0x33D8`, `+0x6768`, `+0x9AF8`, six quads to a tile
@@ -3025,19 +3028,20 @@ pub unsafe fn draw_counted_quads_8000b530(this: usize) {
 ///   `8.0f` at `r2-0x7FAC`.
 ///
 /// # Arguments
-/// * `this` - object forwarded to `0x802DCD54` (`r3`).
+/// * `this` - the band object (`r3`).
 ///
 /// # Returns
 /// Nothing; `0x801C9D60(0)` runs last.
 ///
 /// # Safety
-/// `0x802DCD54` must return a live band object with `g+0xCE90` entries.
+/// `this` must be a live band object with `g+0xCE90` entries.
 ///
 /// # Confidence
 /// medium - every call, stride, tile width and FIFO word is observed; the
 /// layer roles and the two-texcoord layout are inferred.
 pub unsafe fn draw_pair_quads_8000ba70(this: usize) {
-    let g = platform::call1(0x802D_CD54, this as u32) as usize;
+    // `bl 0x802DCD54` only saves registers (`_savegpr_N`): r3 is still `this`.
+    let g = this;
     let g_view = Obj8000ba70::at(g);
     platform::call2(0x801C_74C0, (g + 8) as u32, 0);
     platform::call2(0x801C_74C0, (g + 0x28) as u32, 1);
@@ -3134,8 +3138,8 @@ pub unsafe fn draw_pair_quads_8000ba70(this: usize) {
     platform::call1(0x801C_9D60, 0);
 }
 
-/// Draws the four-group, 256-unit texture band on the global at
-/// `0x802DCD58`.
+/// Draws the four-group, 256-unit texture band on the object at
+/// `this`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8000C020`.
@@ -3143,7 +3147,7 @@ pub unsafe fn draw_pair_quads_8000ba70(this: usize) {
 ///   the `bclr 20,0` at `0x8000C5BC`.
 /// - Table: none - no data word points at `0x8000C020` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: `0x802DCD58` returns the band object; two
+/// - Observed: `bl 0x802DCD58` is `_savegpr_N`, so the object is `this`; two
 ///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-channel GX block; the
 ///   colour/model sequence; then `*(u32*)(g+0xCE90)` passes over four `Vec3`
 ///   arrays at `g+0x48`, `+0x33D8`, `+0x6768`, `+0x9AF8`, six vertices to a
@@ -3152,19 +3156,20 @@ pub unsafe fn draw_pair_quads_8000ba70(this: usize) {
 ///   vertices' `y` reduced by `8.0f`.
 ///
 /// # Arguments
-/// * `this` - object forwarded to `0x802DCD58` (`r3`).
+/// * `this` - the band object (`r3`).
 ///
 /// # Returns
 /// Nothing; `0x801C9D60(0)` runs last.
 ///
 /// # Safety
-/// `0x802DCD58` must return a live band object with `g+0xCE90` entries.
+/// `this` must be a live band object with `g+0xCE90` entries.
 ///
 /// # Confidence
 /// medium - every call, stride, group size and FIFO word is observed; the
 /// texture-layer roles are inferred.
 pub unsafe fn draw_pair_quads_8000c020(this: usize) {
-    let g = platform::call1(0x802D_CD58, this as u32) as usize;
+    // `bl 0x802DCD58` only saves registers (`_savegpr_N`): r3 is still `this`.
+    let g = this;
     let g_view = Obj8000c020::at(g);
     platform::call2(0x801C_74C0, (g + 8) as u32, 0);
     platform::call2(0x801C_74C0, (g + 0x28) as u32, 1);

@@ -37,7 +37,7 @@ pub unsafe fn da_mask_is_calc_dark_mask_size(object: usize) -> u32 {
         // observed 0x80125CE4/0x80125CE8: the query runs on the player that
         // `0x80125F10` returns (0x80057CD0 is an actor-state query).
         let player = crate::platform::in_frame(0x8012_5F10, || da_mask_get_player_p(object));
-        if platform::call1(FUN_80057CD0, player) == 0 {
+        if platform::call1(FUN_80057CD0, player) != 0 {
             return 1;
         }
     }
@@ -1091,7 +1091,7 @@ pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: us
     let distance = call_u32_f64(W102_FUN_801C14C0, (record + 0x1038) as u32) as f32;
     if distance.abs() <= read_f32(W102_R2_599C) {
         if mask.unk_3c8() > 0 {
-            let factor = if mask.unk_3cc() < 1 {
+            let factor = if mask.unk_3cc() > 0 {
                 w102_call_f64_0(W108_FUN_800CD370)
             } else {
                 w102_call_f64_0(W108_FUN_800CD360)

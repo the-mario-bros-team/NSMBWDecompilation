@@ -146,7 +146,7 @@ pub unsafe fn read_dvd_slice_async_8022a3c0(this: u32, arg4: u32, arg5: u32, arg
         arg4,
         size,
         cursor,
-        0x8023_9ED0,
+        0x8022_9ED0,
         obj8022a3c0.unk_68(),
     );
     (result != 0) as u32
@@ -199,7 +199,7 @@ pub unsafe fn read_nand_stream_async_8022af70(this: u32, arg4: u32, arg5: u32, a
         this.wrapping_add(0xD8),
         arg4,
         arg5,
-        0x8023_A9C0,
+        0x8022_A9C0,
         this.wrapping_add(0x1C),
     );
     let ok = (result == 0) as u32;
@@ -300,7 +300,7 @@ pub unsafe fn write_nand_stream_async_8022b0a0(this: u32, arg4: u32, arg5: u32, 
         this.wrapping_add(0xD8),
         arg4,
         arg5,
-        0x8023_A9C0,
+        0x8022_A9C0,
         this.wrapping_add(0x1C),
     );
     if result == 0 {
@@ -1000,7 +1000,7 @@ pub unsafe fn clear_if_nonnull_8025f270(this: usize) -> u32 {
 /// medium - the conversion, clamp, stride and table base are literal; the
 /// table's meaning (a row of five `u16`) is inferred from the copy shape.
 pub unsafe fn copy_table_80309028_row_80267800(scale: f32, destination: usize) {
-    write_table_row(0x8030_9028, 111, scale, destination);
+    write_table_row(0x802F_9028, 111, scale, destination);
 }
 
 /// Copies one ten-byte row of the `0x80309488` table, selected by `96 * f1`.
@@ -2424,7 +2424,7 @@ pub unsafe fn dispatch_port_event_8021b7c8(port: usize, event: u32, packet: u32)
             originator,
             3,
             dlci >> 1,
-            0x8022_E954,
+            0x8021_E954,
             port as u32,
         );
     };
@@ -3167,7 +3167,7 @@ pub unsafe fn validate_element_pairs_802426d0(this: u32, arg4: u32) -> u32 {
         0
     };
     let mut value = crate::platform::GuestLocal::at_frame(0x10, key);
-    let mut container = crate::platform::GuestLocal::at_frame(0x14, 0x8035_E140u32);
+    let mut container = crate::platform::GuestLocal::at_frame(0x14, 0x8034_E140u32);
     let node = platform::call2(
         0x8023_9CC0,
         value.as_mut_ptr() as u32,
@@ -3188,7 +3188,7 @@ pub unsafe fn validate_element_pairs_802426d0(this: u32, arg4: u32) -> u32 {
         } else {
             0
         };
-        let mut table = crate::platform::GuestLocal::at_frame(0x08, 0x8035_E140u32);
+        let mut table = crate::platform::GuestLocal::at_frame(0x08, 0x8034_E140u32);
         let mut value = crate::platform::GuestLocal::at_frame(0x0C, key);
         let node = platform::call2(
             0x8023_9CC0,
@@ -5803,7 +5803,7 @@ pub unsafe fn read_file_async_8022a280(
         source,
         size,
         used,
-        0x8023_9ED0,
+        0x8022_9ED0,
         callback_state,
     );
     let mixed = result.wrapping_neg() | result;
@@ -8340,10 +8340,10 @@ pub unsafe fn dispatch_visible_slot_80242fc0(this: usize, index: u32) -> u32 {
 /// high - the four constants and the `cntlzw >> 5` idiom are literal.
 pub unsafe fn is_one_of_four_type_records_80243150(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
-    (vtable == 0x8030_8540
-        || vtable == 0x8030_8530
-        || vtable == 0x8030_8700
-        || vtable == 0x8030_86F0) as u32
+    (vtable == 0x802F_8540
+        || vtable == 0x802F_8530
+        || vtable == 0x802F_8700
+        || vtable == 0x802F_86F0) as u32
 }
 
 /// Returns `1` when the object's vtable is one of three related tables.
@@ -8366,7 +8366,7 @@ pub unsafe fn is_one_of_four_type_records_80243150(_this: usize, class: usize) -
 /// high - the three constants are literal.
 pub unsafe fn is_vtable_one_of_three_802431c0(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
-    (vtable == 0x8030_8530 || vtable == 0x8030_8700 || vtable == 0x8030_86F0) as u32
+    (vtable == 0x802F_8530 || vtable == 0x802F_8700 || vtable == 0x802F_86F0) as u32
 }
 
 /// Returns the vtable word `0x80308540`.
@@ -8383,7 +8383,7 @@ pub unsafe fn is_vtable_one_of_three_802431c0(_this: usize, class: usize) -> u32
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308540_80243240() -> u32 {
-    0x8030_8540
+    0x802F_8540
 }
 
 /// Returns the vtable word `0x80308530`.
@@ -8400,7 +8400,7 @@ pub unsafe fn return_data_80308540_80243240() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308530_802432d0() -> u32 {
-    0x8030_8530
+    0x802F_8530
 }
 
 /// Returns the vtable word `0x80308570`.
@@ -8417,7 +8417,7 @@ pub unsafe fn return_data_80308530_802432d0() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308570_80244a60() -> u32 {
-    0x8030_8570
+    0x802F_8570
 }
 
 /// Returns the vtable word `0x80308558`.
@@ -8434,7 +8434,7 @@ pub unsafe fn return_data_80308570_80244a60() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308558_80244aa0() -> u32 {
-    0x8030_8558
+    0x802F_8558
 }
 
 /// Returns the vtable word `0x803085D8`.
@@ -8451,7 +8451,7 @@ pub unsafe fn return_data_80308558_80244aa0() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_803085d8_80246060() -> u32 {
-    0x8030_85D8
+    0x802F_85D8
 }
 
 /// Returns the vtable word `0x803085C0`.
@@ -8468,7 +8468,7 @@ pub unsafe fn return_data_803085d8_80246060() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_803085c0_802460a0() -> u32 {
-    0x8030_85C0
+    0x802F_85C0
 }
 
 /// Returns `1` when the object's vtable is one of three related tables.
@@ -8491,7 +8491,7 @@ pub unsafe fn return_data_803085c0_802460a0() -> u32 {
 /// high - the three constants are literal.
 pub unsafe fn is_vtable_one_of_three_80247400(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
-    (vtable == 0x8030_8628 || vtable == 0x8030_8700 || vtable == 0x8030_86F0) as u32
+    (vtable == 0x802F_8628 || vtable == 0x802F_8700 || vtable == 0x802F_86F0) as u32
 }
 
 /// Returns the vtable word `0x80308640`.
@@ -8508,7 +8508,7 @@ pub unsafe fn is_vtable_one_of_three_80247400(_this: usize, class: usize) -> u32
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308640_802476b0() -> u32 {
-    0x8030_8640
+    0x802F_8640
 }
 
 /// Returns the vtable word `0x80308628`.
@@ -8525,7 +8525,7 @@ pub unsafe fn return_data_80308640_802476b0() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308628_802476f0() -> u32 {
-    0x8030_8628
+    0x802F_8628
 }
 
 /// Returns the vtable word `0x803086A0`.
@@ -8542,7 +8542,7 @@ pub unsafe fn return_data_80308628_802476f0() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_803086a0_802496d0() -> u32 {
-    0x8030_86A0
+    0x802F_86A0
 }
 
 /// Returns the vtable word `0x80308690`.
@@ -8559,7 +8559,7 @@ pub unsafe fn return_data_803086a0_802496d0() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308690_80249710() -> u32 {
-    0x8030_8690
+    0x802F_8690
 }
 
 /// Returns the shared base vtable word `0x803086F0`.
@@ -8576,7 +8576,7 @@ pub unsafe fn return_data_80308690_80249710() -> u32 {
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_803086f0_80249bd0() -> u32 {
-    0x8030_86F0
+    0x802F_86F0
 }
 
 /// Copies three flag-gated blocks of twelve words from `source` to `dest`.
@@ -8690,7 +8690,7 @@ pub unsafe fn skip_masked_task_80257f80(this: usize, index: u32, a: u32, b: u32)
 /// high - both constants are literal.
 pub unsafe fn is_vtable_one_of_two_80258840(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
-    (vtable == 0x8030_8F98 || vtable == 0x8030_86F0) as u32
+    (vtable == 0x802F_8F98 || vtable == 0x802F_86F0) as u32
 }
 
 /// Returns `1` when the object's vtable is one of three related tables.
@@ -8712,7 +8712,7 @@ pub unsafe fn is_vtable_one_of_two_80258840(_this: usize, class: usize) -> u32 {
 /// high - the three constants are literal.
 pub unsafe fn is_vtable_one_of_three_80258880(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
-    (vtable == 0x8030_8FA8 || vtable == 0x8030_8F98 || vtable == 0x8030_86F0) as u32
+    (vtable == 0x802F_8FA8 || vtable == 0x802F_8F98 || vtable == 0x802F_86F0) as u32
 }
 
 /// Returns the vtable word `0x80308FA8`.
@@ -8730,7 +8730,7 @@ pub unsafe fn is_vtable_one_of_three_80258880(_this: usize, class: usize) -> u32
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308fa8_80258900() -> u32 {
-    0x8030_8FA8
+    0x802F_8FA8
 }
 
 /// Returns `0`.
@@ -8824,10 +8824,10 @@ pub unsafe fn read_flag_bit8_8025b3e0(this: usize, kind: u32, out: u32) -> u32 {
 /// high - the four constants are literal.
 pub unsafe fn is_one_of_four_type_records_8025c370(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
-    (vtable == 0x8030_8FD8
-        || vtable == 0x8030_8FA8
-        || vtable == 0x8030_8F98
-        || vtable == 0x8030_86F0) as u32
+    (vtable == 0x802F_8FD8
+        || vtable == 0x802F_8FA8
+        || vtable == 0x802F_8F98
+        || vtable == 0x802F_86F0) as u32
 }
 
 /// Returns the vtable word `0x80308FD8`.
@@ -8844,7 +8844,7 @@ pub unsafe fn is_one_of_four_type_records_8025c370(_this: usize, class: usize) -
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80308fd8_8025c410() -> u32 {
-    0x8030_8FD8
+    0x802F_8FD8
 }
 
 /// Returns `1` when the object's vtable is one of four related tables.
@@ -8866,10 +8866,10 @@ pub unsafe fn return_data_80308fd8_8025c410() -> u32 {
 /// high - the four constants are literal.
 pub unsafe fn is_one_of_four_type_records_8025f1c0(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
-    (vtable == 0x8030_9018
-        || vtable == 0x8030_8FA8
-        || vtable == 0x8030_8F98
-        || vtable == 0x8030_86F0) as u32
+    (vtable == 0x802F_9018
+        || vtable == 0x802F_8FA8
+        || vtable == 0x802F_8F98
+        || vtable == 0x802F_86F0) as u32
 }
 
 /// Returns the vtable word `0x80309018`.
@@ -8887,7 +8887,7 @@ pub unsafe fn is_one_of_four_type_records_8025f1c0(_this: usize, class: usize) -
 /// # Confidence
 /// high - literal address materialisation.
 pub unsafe fn return_data_80309018_8025f260() -> u32 {
-    0x8030_9018
+    0x802F_9018
 }
 
 /// Returns the constant `0`.

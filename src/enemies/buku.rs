@@ -66,9 +66,9 @@ const NEIGHBOUR_RADIUS_SQ: usize = 0x80B2_AA28;
 /// Module data at `0x8035_7BF4`.
 const WORD_80357BF4: u32 = 0x8035_7BF4;
 /// Module data at `0x80B7_E7B8`.
-const STATE_80B7E7B8: usize = 0x80B7_E7B8;
+const STATE_80B6E7B8: usize = 0x80B6_E7B8;
 /// Module data at `0x80B7_E878`.
-const STATE_80B7E878: usize = 0x80B7_E878;
+const STATE_80B6E878: usize = 0x80B6_E878;
 /// Module data at `0x8042_9DD0`.
 const PTR_80429DD0: usize = 0x8042_9DD0;
 
@@ -1876,7 +1876,7 @@ pub unsafe fn buku_latch_and_pull_players_80a03ff0(this: usize, frame: f32) {
             body.pos().set_z(read_f32(crate::platform::rel(F32_80B2A9BC)));
             if platform::in_frame(crate::platform::rel(0x80A0_3F40u32), || buku_hide_pending_eaten_players_80a03f40(this)) != 0 {
                 buku.set_saved_facing(act.facing());
-                switch_state(this, STATE_80B7E7B8);
+                switch_state(this, STATE_80B6E7B8);
                 return;
             }
         }
@@ -1885,9 +1885,9 @@ pub unsafe fn buku_latch_and_pull_players_80a03ff0(this: usize, frame: f32) {
     if frame >= read_f32(crate::platform::rel(F32_80B2A9C4)) {
         if platform::in_frame(crate::platform::rel(0x80A0_3F40u32), || buku_hide_pending_eaten_players_80a03f40(this)) != 0 {
             buku.set_saved_facing(act.facing());
-            switch_state(this, STATE_80B7E7B8);
+            switch_state(this, STATE_80B6E7B8);
         } else {
-            switch_state(this, STATE_80B7E878);
+            switch_state(this, STATE_80B6E878);
         }
     }
 }

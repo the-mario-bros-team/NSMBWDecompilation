@@ -37588,7 +37588,7 @@ pub unsafe fn restart_wipe_fade_channel_3_0_8001bf90(this: usize) {
 
 /// `0x802FE2F0`: four-word parameter table indexed by the second argument;
 /// the selected word becomes the slot handle passed to `0x8005F4D0`.
-pub(crate) const W292_TABLE_802FE2F0: usize = 0x802F_E2F0;
+pub(crate) const W292_TABLE_802EE2F0: usize = 0x802E_E2F0;
 
 /// `0x8005F4D0(object, handle, selector)` - finds a free player effect slot and
 /// inserts the object with the table-selected selector.
@@ -37662,7 +37662,7 @@ pub unsafe fn register_positional_effect_offset_80022080(this: usize, index: u32
         position[1] -= offset;
         1
     };
-    let handle = W292Table802fe2f0Data::at(W292_TABLE_802FE2F0).unk_0(index as usize);
+    let handle = W292Table802fe2f0Data::at(W292_TABLE_802EE2F0).unk_0(index as usize);
     platform::call3(
         W292_FN_8005F4D0,
         p32(position.as_mut_ptr() as usize),
