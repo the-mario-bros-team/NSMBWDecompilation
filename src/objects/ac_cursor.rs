@@ -7,6 +7,7 @@
 
 use crate::game::worldmap::*;
 use crate::game::layouts::{DAcCursor};
+use crate::game::layouts::{DAcCursorPosition};
 
 
 /// Stores the address of one `0x98`-byte slot into `+0x604`.
@@ -71,8 +72,8 @@ pub unsafe fn fn_8010f600(object: usize) -> u32 {
     let mut outside = pads < 1;
     if !outside {
         let position = platform::read_u32(W103_SDA_7A08) as usize;
-        let width = read_f32(position + 8);
-        let height = read_f32(position + 0xC);
+        let width = DAcCursorPosition::at(position).unk_8();
+        let height = DAcCursorPosition::at(position).unk_c();
         outside = read_f32(W103_R2_5D24) < height
             || height < read_f32(W103_R2_5D28)
             || read_f32(W103_R2_5D2C) < width
