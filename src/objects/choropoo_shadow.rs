@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaChoropooShadow};
 
 
 /// Reports whether a player slot exists and its controller value is nonzero.
@@ -112,8 +113,8 @@ pub unsafe fn fn_806744f0(this: usize) {
         crate::platform::rel(0x807E_AB18u32),
         crate::platform::rel(0x807E_AB04u32)
     );
-    platform::write_u32(this + 0x540, archive);
-    let mut model_name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + 0x540, crate::platform::rel(0x807E_AB24u32))]);
+    DaChoropooShadow::at(this).set_unk_540(archive);
+    let mut model_name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + DaChoropooShadow::OFFSET_UNK_540, crate::platform::rel(0x807E_AB24u32))]);
     abi_call6!(
         0x8016_9D90,
         this + 0x544,
