@@ -14830,6 +14830,18 @@ impl BounceBallOther {
     #[inline] pub unsafe fn set_variant(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VARIANT, v) }
 }
 
+/// `bounceBallReport_c`
+#[derive(Clone, Copy)]
+pub struct BounceBallReport { pub addr: u32 }
+impl BounceBallReport {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3FC: usize = 0x3fc;
+    #[inline] pub unsafe fn unk_3fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3FC) }
+    #[inline] pub unsafe fn set_unk_3fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3FC, v) }
+}
+
 /// `bounceBallSupport_c`
 #[derive(Clone, Copy)]
 pub struct BounceBallSupport { pub addr: u32 }
@@ -15063,6 +15075,18 @@ impl CheepCheepFlyingObject {
     pub const OFFSET_UNK_604: usize = 0x604;
     #[inline] pub unsafe fn unk_604(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_604) }
     #[inline] pub unsafe fn set_unk_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_604, v) }
+}
+
+/// `cheepCheepFlyingStage_c`
+#[derive(Clone, Copy)]
+pub struct CheepCheepFlyingStage { pub addr: u32 }
+impl CheepCheepFlyingStage {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_8FEC4: usize = 0x8fec4;
+    #[inline] pub unsafe fn unk_8fec4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8FEC4) }
+    #[inline] pub unsafe fn set_unk_8fec4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8FEC4, v) }
 }
 
 /// `cheepCheepPointSource_c`
@@ -15363,6 +15387,18 @@ impl CrowberHolder {
     pub const OFFSET_UNK_1C: usize = 0x1c;
     #[inline] pub unsafe fn unk_1c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1C) }
     #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+}
+
+/// `crowberReference_c`
+#[derive(Clone, Copy)]
+pub struct CrowberReference { pub addr: u32 }
+impl CrowberReference {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_8FEA8: usize = 0x8fea8;
+    #[inline] pub unsafe fn unk_8fea8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8FEA8) }
+    #[inline] pub unsafe fn set_unk_8fea8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8FEA8, v) }
 }
 
 /// `crowberScene_c`
@@ -20425,6 +20461,9 @@ impl DaEnPukuPukuParent {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_CHILD_IDS: usize = 0x3d0;
+    #[inline] pub unsafe fn child_ids(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_IDS) }
+    #[inline] pub unsafe fn set_child_ids(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_IDS, v) }
     pub const OFFSET_BODY_Y: usize = 0x7d0;
     #[inline] pub unsafe fn body_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BODY_Y) }
     #[inline] pub unsafe fn set_body_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BODY_Y, v) }
@@ -68928,6 +68967,11 @@ mod tests {
     }
 
     #[test]
+    fn bounce_ball_report_c_layout() {
+        assert_eq!(BounceBallReport::OFFSET_UNK_3FC, 0x3fc);
+    }
+
+    #[test]
     fn bounce_ball_support_c_layout() {
         assert_eq!(BounceBallSupport::OFFSET_UNK_4, 0x4);
         assert_eq!(BounceBallSupport::OFFSET_UNK_8, 0x8);
@@ -69017,6 +69061,11 @@ mod tests {
         assert_eq!(CheepCheepFlyingObject::OFFSET_UNK_5CC, 0x5cc);
         assert_eq!(CheepCheepFlyingObject::OFFSET_UNK_5E8, 0x5e8);
         assert_eq!(CheepCheepFlyingObject::OFFSET_UNK_604, 0x604);
+    }
+
+    #[test]
+    fn cheep_cheep_flying_stage_c_layout() {
+        assert_eq!(CheepCheepFlyingStage::OFFSET_UNK_8FEC4, 0x8fec4);
     }
 
     #[test]
@@ -69132,6 +69181,11 @@ mod tests {
     #[test]
     fn crowber_holder_c_layout() {
         assert_eq!(CrowberHolder::OFFSET_UNK_1C, 0x1c);
+    }
+
+    #[test]
+    fn crowber_reference_c_layout() {
+        assert_eq!(CrowberReference::OFFSET_UNK_8FEA8, 0x8fea8);
     }
 
     #[test]
@@ -71002,6 +71056,7 @@ mod tests {
     #[test]
     fn da_en_puku_puku_parent_c_layout() {
         assert_eq!(DaEnPukuPukuParent::SIZE, 0x838);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_CHILD_IDS, 0x3d0);
         assert_eq!(DaEnPukuPukuParent::OFFSET_BODY_Y, 0x7d0);
         assert_eq!(DaEnPukuPukuParent::OFFSET_STATE, 0x810);
         assert_eq!(DaEnPukuPukuParent::OFFSET_START_ID, 0x814);

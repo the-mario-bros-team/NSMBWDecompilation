@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, CrowberHolder, CrowberScene, DBaseActor, DaEnCrow};
+use crate::game::layouts::{AgOwnerChainNode, CrowberHolder, CrowberReference, CrowberScene, DBaseActor, DaEnCrow};
 
 /// Module data at `0x80B2_C9FC`.
 const DATA_80B2C9FC: usize = 0x80B2_C9FC;
@@ -140,8 +140,9 @@ pub unsafe fn fn_80a4b2b0(actor: usize) {
     let scene = platform::read_u32(DAT_80429E00) as usize;
     let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
+    let reference_obj = CrowberReference::at(reference as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - reference_obj.unk_8fea8()));
 
     let height = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X) as f64;
     let margin = read_f32(crate::platform::rel(DATA_80B2CA38)) as f64;
@@ -352,8 +353,9 @@ pub unsafe fn fn_80a4ba20(actor: usize) {
     let scene = platform::read_u32(DAT_80429E00) as usize;
     let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
+    let reference_obj = CrowberReference::at(reference as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - reference_obj.unk_8fea8()));
 
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
@@ -489,8 +491,9 @@ pub unsafe fn fn_80a4bd70(actor: usize) {
     let scene = platform::read_u32(DAT_80429E00) as usize;
     let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
+    let reference_obj = CrowberReference::at(reference as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - reference_obj.unk_8fea8()));
 
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) != 0 {
         call4(FN_8015F2E0, (actor + DBaseActor::OFFSET_ANGLE + 4) as u32, 0, 0x10, 0x400);

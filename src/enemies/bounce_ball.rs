@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, BounceBallDeadPos, BounceBallDelta, BounceBallOther, BounceBallSupport, DActor, DBaseActor, DaEnBounceBall};
+use crate::game::layouts::{AgOwnerChainNode, BounceBallDeadPos, BounceBallDelta, BounceBallOther, BounceBallReport, BounceBallSupport, DActor, DBaseActor, DaEnBounceBall};
 
 /// The float 1.0: the base of the per-side weight and the dead-copy height offset.
 const ONE: usize = 0x80B2_BB7C;
@@ -511,8 +511,9 @@ pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
     let tag = call1(crate::platform::rel(W92_FN_806B4F40), this as u32);
 
     let report = platform::read_u32(other + VPTR) as usize;
+    let report_obj = BounceBallReport::at(report as usize);
     w90_call6_f64x2(
-        platform::read_u32(report + 0x3FC) as usize,
+        report_obj.unk_3fc() as usize,
         value as f64,
         weight as f64,
         other as u32,

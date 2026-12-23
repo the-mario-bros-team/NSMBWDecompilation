@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{CheepCheepFlyingObject, DBaseActor, DaEnTobiPuku};
+use crate::game::layouts::{CheepCheepFlyingObject, CheepCheepFlyingStage, DBaseActor, DaEnTobiPuku};
 
 /// Module data at `0x80B3_1F98`.
 const DATA_80B31F98: usize = 0x80B3_1F98;
@@ -125,11 +125,12 @@ pub unsafe fn fn_80b0f760(this: usize) {
 /// `+0x5FC` sum (the `fadds` writes `f0`, and only `f0` is stored).
 pub unsafe fn fn_80b0f800(this: usize) {
     let stage = platform::read_u32(PTR_80429DD0) as usize;
+    let stage_obj = CheepCheepFlyingStage::at(stage as usize);
 
     if crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f0() != 0 {
         // 0x80B0F828: tick the countdown and keep the slot glued to the surface.
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f0(crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f0() - 1);
-        let surface = read_f32(stage + 0x8FEC4);
+        let surface = stage_obj.unk_8fec4();
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(DATA_80B31FB0)) + surface);
         let vtable = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_604() as usize;
         // observed: `lwzu r12,0x604(r3)`: r3 = this + 0x604, then r4 = this +
@@ -148,13 +149,13 @@ pub unsafe fn fn_80b0f800(this: usize) {
     let mut event = 0u32;
     let state = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5ec() as i32;
     if state == 0 {
-        if read_f32(crate::platform::rel(DATA_80B31FB4)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= read_f32(stage + 0x8FEC4) {
+        if read_f32(crate::platform::rel(DATA_80B31FB4)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= stage_obj.unk_8fec4() {
             crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5ec(1);
             event = 1;
         }
     } else if state == 1
         && crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(DATA_80B31F80_1F80))
-        && read_f32(crate::platform::rel(DATA_80B31FB8)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < read_f32(stage + 0x8FEC4)
+        && read_f32(crate::platform::rel(DATA_80B31FB8)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < stage_obj.unk_8fec4()
     {
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5ec(2);
         event = 2;
@@ -163,7 +164,7 @@ pub unsafe fn fn_80b0f800(this: usize) {
     if event != 0 {
         // 0x80B0F914: arm the effect record and pick the sound/water arm.
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f0(0x50);
-        let surface = read_f32(stage + 0x8FEC4);
+        let surface = stage_obj.unk_8fec4();
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f8(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits()));
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(DATA_80B31FB0)) + surface);
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_600(platform::read_u32(crate::platform::rel(DATA_80B31FBC)));

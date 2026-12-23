@@ -43,7 +43,7 @@ pub unsafe fn fn_807a5b20(actor: usize) {
         platform::call0(0x800B_5150);
     }
     if crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_32A0));
+        vmethod1(actor + STATE_MGR, 0x18, crate::platform::rel(0x8083_32A0));
     }
 }
 
@@ -95,7 +95,7 @@ pub unsafe fn fn_807a5bc0(actor: usize) {
         let count = (crate::game::layouts::DaEndingMain::at(actor as usize).unk_404() as i32) + 1;
         crate::game::layouts::DaEndingMain::at(actor as usize).set_unk_404(count as u32);
         if crate::game::layouts::DaEndingMain::at(actor as usize).unk_400() <= count {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_32E0));
+            vmethod1(actor + STATE_MGR, 0x18, crate::platform::rel(0x8083_32E0));
         }
     }
 }
@@ -137,8 +137,8 @@ pub unsafe fn fn_807a5cc0(this: usize) {
     if crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() == 0 {
         abi_call4!(0x8010_2260, 8, 3, 2, 1);
         crate::game::layouts::DaEndingMain::at(this as usize).set_unk_40c(1);
-        let vtable = platform::read_u32(this + 0x394) as usize;
-        abi_call2!(ptr_at(vtable + 0x18), this + 0x394, crate::platform::rel(0x8083_3360u32));
+        let vtable = platform::read_u32(this + STATE_MGR) as usize;
+        abi_call2!(ptr_at(vtable + 0x18), this + STATE_MGR, crate::platform::rel(0x8083_3360u32));
     }
 }
 
