@@ -557,7 +557,7 @@ pub unsafe fn fn_800171f0(this: usize) -> u32 {
 
     // Hide the animation handle and publish the scene state.
     let anim_ptr = warning.unk_1dc() as usize;
-    platform::write_u8(anim_ptr + 0xBB, platform::read_u8(anim_ptr + 0xBB) & 0xFE);
+    LytPane::at(anim_ptr as usize).set_flags_bb(LytPane::at(anim_ptr as usize).flags_bb() & 0xFE);
 
     // +0x14: page/mode id (0x97 = 151). +0x22C..+0x22E: build/state flags.
     platform::write_u8(this + DWarningErrorInfo::OFFSET_LAYOUT + 0xC, 0x97);

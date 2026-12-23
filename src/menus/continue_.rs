@@ -1020,21 +1020,21 @@ pub unsafe fn fn_8060a950(owner: usize, index: u32, count: u32) {
         * (count as f32);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
-    record[0] = (platform::read_f32(node + 0x90) - scale).to_bits();
-    record[1] = platform::read_u32(node + 0xA0);
+    record[0] = (LytPane::at(node as usize).glb_mtx_03() - scale).to_bits();
+    record[1] = LytPane::at(node as usize).glb_mtx_13().to_bits();
     record[2] = platform::read_u32(crate::platform::rel(0x807C_68D0)); // 0.0
-    record[3] = platform::read_u32(node + 0x84);
-    record[4] = platform::read_u32(node + 0x88);
-    record[5] = platform::read_u32(node + 0x8C);
-    record[6] = platform::read_u32(node + 0x90);
-    record[7] = platform::read_u32(node + 0x94);
-    record[8] = platform::read_u32(node + 0x98);
-    record[9] = platform::read_u32(node + 0x9C);
-    record[10] = platform::read_u32(node + 0xA0);
-    record[11] = platform::read_u32(node + 0xA4);
-    record[12] = platform::read_u32(node + 0xA8);
-    record[13] = platform::read_u32(node + 0xAC);
-    record[14] = platform::read_u32(node + 0xB0);
+    record[3] = LytPane::at(node as usize).glb_mtx_00().to_bits();
+    record[4] = LytPane::at(node as usize).glb_mtx_01().to_bits();
+    record[5] = LytPane::at(node as usize).glb_mtx_02().to_bits();
+    record[6] = LytPane::at(node as usize).glb_mtx_03().to_bits();
+    record[7] = LytPane::at(node as usize).glb_mtx_10().to_bits();
+    record[8] = LytPane::at(node as usize).glb_mtx_11().to_bits();
+    record[9] = LytPane::at(node as usize).glb_mtx_12().to_bits();
+    record[10] = LytPane::at(node as usize).glb_mtx_13().to_bits();
+    record[11] = LytPane::at(node as usize).glb_mtx_20().to_bits();
+    record[12] = LytPane::at(node as usize).glb_mtx_21().to_bits();
+    record[13] = LytPane::at(node as usize).glb_mtx_22().to_bits();
+    record[14] = LytPane::at(node as usize).glb_mtx_23().to_bits();
 
     if platform::read_u16(0x8042_8732) == 3 {
         // observed: 0x800B32E0 writes three floats to r1+8 which are then copied

@@ -952,7 +952,7 @@ pub unsafe fn fn_80629240(this: usize) {
 
     let row = fn_80628940(
         this,
-        (model_play_manager.unk_a90() as i32),
+        model_play_manager.unk_a90() as i32,
         bits as i32,
     );
     if row != (model_play_manager.unk_a90() as i32) {
@@ -1003,20 +1003,20 @@ pub unsafe fn fn_80628450(this: usize) {
         for index in 0..10 {
             let source = ptr_at(manager + 0x24C + index * 4);
             let target = ptr_at(ptr_at(this + 0xB4 + index * 4) + 0x244);
-            LytPane::at(target as usize).translate().set_x(platform::read_f32(source + 0x90));
-            LytPane::at(target as usize).translate().set_y(platform::read_f32(source + 0xA0));
+            LytPane::at(target as usize).translate().set_x(LytPane::at(source as usize).glb_mtx_03());
+            LytPane::at(target as usize).translate().set_y(LytPane::at(source as usize).glb_mtx_13());
             LytPane::at(target as usize).translate().set_z(platform::read_f32(crate::platform::rel(0x807C_79D8)));
-            LytPane::at(target as usize).scale().set_x(platform::read_f32(source + 0x84));
-            LytPane::at(target as usize).scale().set_y(platform::read_f32(source + 0x98));
+            LytPane::at(target as usize).scale().set_x(LytPane::at(source as usize).glb_mtx_00());
+            LytPane::at(target as usize).scale().set_y(LytPane::at(source as usize).glb_mtx_11());
         }
 
         let source = ptr_at(manager + 0x274);
         let target = ptr_at(ptr_at(this + 0xDC) + 0x244);
-        LytPane::at(target as usize).translate().set_x(platform::read_f32(source + 0x90));
-        LytPane::at(target as usize).translate().set_y(platform::read_f32(source + 0xA0));
+        LytPane::at(target as usize).translate().set_x(LytPane::at(source as usize).glb_mtx_03());
+        LytPane::at(target as usize).translate().set_y(LytPane::at(source as usize).glb_mtx_13());
         LytPane::at(target as usize).translate().set_z(platform::read_f32(crate::platform::rel(0x807C_79D8)));
-        LytPane::at(target as usize).scale().set_x(platform::read_f32(source + 0x84));
-        LytPane::at(target as usize).scale().set_y(platform::read_f32(source + 0x98));
+        LytPane::at(target as usize).scale().set_x(LytPane::at(source as usize).glb_mtx_00());
+        LytPane::at(target as usize).scale().set_y(LytPane::at(source as usize).glb_mtx_11());
     }
 }
 

@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DScGameSetup, DScene};
 use crate::game::layouts::{DInfo, GXRenderModeObj};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs the object whose class vtable is `0x8081DB40`.
@@ -218,11 +219,11 @@ pub unsafe fn fn_807aadd0(actor: usize) {
             let src = platform::read_u32(
                 game_setup.unk_e8() as usize + i * 4 + 0x26C,
             ) as usize;
-            platform::write_u32(dest + 0x2C, platform::read_u32(src + 0x90));
-            platform::write_u32(dest + 0x30, platform::read_u32(src + 0xA0));
+            platform::write_u32(dest + 0x2C, LytPane::at(src as usize).glb_mtx_03().to_bits());
+            platform::write_u32(dest + 0x30, LytPane::at(src as usize).glb_mtx_13().to_bits());
             platform::write_u32(dest + 0x34, plane);
-            platform::write_u32(dest + 0x44, platform::read_u32(src + 0x84));
-            platform::write_u32(dest + 0x48, platform::read_u32(src + 0x98));
+            platform::write_u32(dest + 0x44, LytPane::at(src as usize).glb_mtx_00().to_bits());
+            platform::write_u32(dest + 0x48, LytPane::at(src as usize).glb_mtx_11().to_bits());
         }
     }
 }

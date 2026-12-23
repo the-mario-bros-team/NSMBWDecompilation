@@ -387,8 +387,8 @@ pub unsafe fn fn_80620d70(this: usize) {
     }
 
     let selected = mini_game_wire.unk_33c() as usize;
-    let flags = platform::read_u8(selected + 0xBB);
-    platform::write_u8(selected + 0xBB, flags & 0xFE | 1);
+    let flags = LytPane::at(selected as usize).flags_bb();
+    LytPane::at(selected as usize).set_flags_bb(flags & 0xFE | 1);
 
     for field in [0x2CCusize, 0x2D0, 0x2D4, 0x2D8, 0x2DC, 0x2E0, 0x2E4] {
         let pane = platform::read_u32(this + field) as usize;

@@ -620,11 +620,11 @@ pub unsafe fn fn_8063c440(screen: usize) {
     let first = point_result_multi.unk_278() as usize;
     let second = point_result_multi.unk_27c() as usize;
     if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
-        platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE);
-        platform::write_u8(second + 0xBB, platform::read_u8(second + 0xBB) & 0xFE | 1);
+        LytPane::at(first as usize).set_flags_bb(LytPane::at(first as usize).flags_bb() & 0xFE);
+        LytPane::at(second as usize).set_flags_bb(LytPane::at(second as usize).flags_bb() & 0xFE | 1);
     } else {
-        platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE | 1);
-        platform::write_u8(second + 0xBB, platform::read_u8(second + 0xBB) & 0xFE);
+        LytPane::at(first as usize).set_flags_bb(LytPane::at(first as usize).flags_bb() & 0xFE | 1);
+        LytPane::at(second as usize).set_flags_bb(LytPane::at(second as usize).flags_bb() & 0xFE);
     }
 }
 

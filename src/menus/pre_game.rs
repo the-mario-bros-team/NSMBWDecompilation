@@ -63,8 +63,8 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
             saved_b[index * 3 + component] =
                 platform::read_u32(actor_b + 0x2C + component * 4);
         }
-        platform::write_u8(actor_a + 0xBB, platform::read_u8(actor_a + 0xBB) & 0xFE);
-        platform::write_u8(actor_b + 0xBB, platform::read_u8(actor_b + 0xBB) & 0xFE);
+        LytPane::at(actor_a as usize).set_flags_bb(LytPane::at(actor_a as usize).flags_bb() & 0xFE);
+        LytPane::at(actor_b as usize).set_flags_bb(LytPane::at(actor_b as usize).flags_bb() & 0xFE);
     }
 
     if platform::read_u32(0x8031_5B98) != 1 {
@@ -179,7 +179,7 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
         let base = manager + 0x2C + group * 0x28;
         for item in 0..10 {
             let object = platform::read_u32(base + 0x20C + item * 4) as usize;
-            platform::write_u8(object + 0xBB, platform::read_u8(object + 0xBB) & 0xFE);
+            LytPane::at(object as usize).set_flags_bb(LytPane::at(object as usize).flags_bb() & 0xFE);
         }
     }
 
@@ -356,7 +356,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
     }
 
     let actor = platform::read_u32(manager + studio as usize * 4 + 0x20C) as usize;
-    platform::write_u8(actor + 0xBB, (platform::read_u8(actor + 0xBB) & 0xFE) | 1);
+    LytPane::at(actor as usize).set_flags_bb((LytPane::at(actor as usize).flags_bb() & 0xFE) | 1);
 
     platform::call5(
         0x800C_9A60,
@@ -419,10 +419,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
         _ => {
             platform::write_u32(state + 0x3B8, event + 1);
             let first = pre_game.unk_1ac() as usize;
-            platform::write_u8(
-                first + 0xBB,
-                (platform::read_u8(first + 0xBB) & 0xFE) | 1,
-            );
+            LytPane::at(first as usize).set_flags_bb((LytPane::at(first as usize).flags_bb() & 0xFE) | 1);
             platform::call5(
                 0x800C_9A60,
                 pre_game.unk_1ac(),
@@ -432,15 +429,15 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
                 0,
             );
             let second = pre_game.unk_1a8() as usize;
-            platform::write_u8(second + 0xBB, platform::read_u8(second + 0xBB) & 0xFE);
+            LytPane::at(second as usize).set_flags_bb(LytPane::at(second as usize).flags_bb() & 0xFE);
             return;
         }
     }
 
     let first = pre_game.unk_1ac() as usize;
-    platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE);
+    LytPane::at(first as usize).set_flags_bb(LytPane::at(first as usize).flags_bb() & 0xFE);
     let second = pre_game.unk_1a8() as usize;
-    platform::write_u8(second + 0xBB, (platform::read_u8(second + 0xBB) & 0xFE) | 1);
+    LytPane::at(second as usize).set_flags_bb((LytPane::at(second as usize).flags_bb() & 0xFE) | 1);
     platform::call5(
         0x800C_9A60,
         pre_game.unk_1a8(),

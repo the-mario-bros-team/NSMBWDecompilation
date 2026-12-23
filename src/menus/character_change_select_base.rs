@@ -195,8 +195,8 @@ pub unsafe fn fn_806023c0(screen: usize) {
     if selected >= 0 {
         let manager = character_change_select_base.unk_7c() as usize;
         let actor = platform::read_u32(manager + selected as usize * 4 + 0x20C) as usize;
-        let flags = platform::read_u8(actor + 0xBB);
-        platform::write_u8(actor + 0xBB, flags & 0xFE);
+        let flags = LytPane::at(actor as usize).flags_bb();
+        LytPane::at(actor as usize).set_flags_bb(flags & 0xFE);
 
         let saved = character_change_select_base.unk_2ec();
         platform::write_u32(manager + 0x24C, 0);
@@ -488,8 +488,8 @@ pub unsafe fn fn_80602810(screen: usize) {
     let view = character_change_select_base.unk_7c() as usize;
     for offset in [0x20Cusize, 0x210, 0x214, 0x218] {
         let actor = platform::read_u32(view + offset) as usize;
-        let flags = platform::read_u8(actor + 0xBB);
-        platform::write_u8(actor + 0xBB, flags & 0xFE);
+        let flags = LytPane::at(actor as usize).flags_bb();
+        LytPane::at(actor as usize).set_flags_bb(flags & 0xFE);
     }
 }
 
@@ -527,8 +527,8 @@ pub unsafe fn fn_80602860(screen: usize) {
 
     let left = character_change_select_base.unk_278() as usize;
     let right = character_change_select_base.unk_27c() as usize;
-    platform::write_u8(left + 0xBB, platform::read_u8(left + 0xBB) & 0xFE | 1);
-    platform::write_u8(right + 0xBB, platform::read_u8(right + 0xBB) & 0xFE);
+    LytPane::at(left as usize).set_flags_bb(LytPane::at(left as usize).flags_bb() & 0xFE | 1);
+    LytPane::at(right as usize).set_flags_bb(LytPane::at(right as usize).flags_bb() & 0xFE);
 
     crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 0, preview as i32));
 
@@ -622,8 +622,8 @@ pub unsafe fn fn_80602a10(screen: usize) {
 
     let left = character_change_select_base.unk_278() as usize;
     let right = character_change_select_base.unk_27c() as usize;
-    platform::write_u8(left + 0xBB, platform::read_u8(left + 0xBB) & 0xFE);
-    platform::write_u8(right + 0xBB, platform::read_u8(right + 0xBB) & 0xFE | 1);
+    LytPane::at(left as usize).set_flags_bb(LytPane::at(left as usize).flags_bb() & 0xFE);
+    LytPane::at(right as usize).set_flags_bb(LytPane::at(right as usize).flags_bb() & 0xFE | 1);
 
     if platform::read_u16(0x8042_8732) as u32 == 3 {
         let slot = (character_change_select_base.unk_2d8() as i32) as usize;
@@ -634,8 +634,8 @@ pub unsafe fn fn_80602a10(screen: usize) {
             platform::write_u32(manager + 0x248, 3);
 
             let actor = platform::read_u32(manager + slot * 4 + 0x20C) as usize;
-            let flags = platform::read_u8(actor + 0xBB);
-            platform::write_u8(actor + 0xBB, flags & 0xFE | 1);
+            let flags = LytPane::at(actor as usize).flags_bb();
+            LytPane::at(actor as usize).set_flags_bb(flags & 0xFE | 1);
 
             let saved = character_change_select_base.unk_2ec();
             platform::write_u32(manager + 0x24C, 1);
@@ -652,8 +652,8 @@ pub unsafe fn fn_80602a10(screen: usize) {
         platform::write_u32(manager + 0x248, 3);
 
         let actor = platform::read_u32(manager + slot as usize * 4 + 0x20C) as usize;
-        let flags = platform::read_u8(actor + 0xBB);
-        platform::write_u8(actor + 0xBB, flags & 0xFE | 1);
+        let flags = LytPane::at(actor as usize).flags_bb();
+        LytPane::at(actor as usize).set_flags_bb(flags & 0xFE | 1);
 
         let saved = character_change_select_base.unk_2ec();
         platform::write_u32(manager + 0x24C, 0);
@@ -714,10 +714,7 @@ pub unsafe fn fn_80602b70(screen: usize) {
     }
 
     let cursor = character_change_select_base.unk_264() as usize;
-    platform::write_u8(
-        cursor + 0xBB,
-        platform::read_u8(cursor + 0xBB) & 0xFE | 1,
-    );
+    LytPane::at(cursor as usize).set_flags_bb(LytPane::at(cursor as usize).flags_bb() & 0xFE | 1);
     character_change_select_base.set_unk_296(1);
     character_change_select_base.set_unk_2a0(0);
 }
@@ -813,8 +810,8 @@ pub unsafe fn fn_80603060(screen: usize) {
 
         let left = character_change_select_base.unk_278() as usize;
         let right = character_change_select_base.unk_27c() as usize;
-        platform::write_u8(left + 0xBB, platform::read_u8(left + 0xBB) & 0xFE);
-        platform::write_u8(right + 0xBB, platform::read_u8(right + 0xBB) & 0xFE | 1);
+        LytPane::at(left as usize).set_flags_bb(LytPane::at(left as usize).flags_bb() & 0xFE);
+        LytPane::at(right as usize).set_flags_bb(LytPane::at(right as usize).flags_bb() & 0xFE | 1);
 
         platform::write_u8(character_change_select_base.unk_74() as usize + 0x29F, 1);
         platform::write_u8(character_change_select_base.unk_78() as usize + 0x26B, 1);
@@ -1394,7 +1391,7 @@ pub unsafe fn fn_80603a10(screen: usize) {
 
     let player = ptr_at(elem(
         screen + 0x80,
-        (character_change_select_base.unk_2d4() as i32),
+        character_change_select_base.unk_2d4() as i32,
         4,
     ));
     platform::write_u32(player + 0x25C, character_change_select_base.unk_2f0());

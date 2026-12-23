@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DLetterWindow};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs the screen whose interface context is `0x80824C40` in place.
@@ -272,10 +273,7 @@ pub unsafe fn fn_8061cae0(screen: usize) {
     );
     abi_call3!(0x800C_92F0, screen + DLetterWindow::OFFSET_LAYOUT, 0, 0);
     let handle = letter.unk_244() as usize;
-    platform::write_u8(
-        handle + 0xBB,
-        platform::read_u8(handle + 0xBB) & 0xFE | 1,
-    );
+    LytPane::at(handle as usize).set_flags_bb(LytPane::at(handle as usize).flags_bb() & 0xFE | 1);
     letter.set_unk_252(1);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7E, 1);
 }

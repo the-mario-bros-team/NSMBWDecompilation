@@ -20187,6 +20187,42 @@ impl LytPane {
     pub const OFFSET_HEIGHT: usize = 0x50;
     #[inline] pub unsafe fn height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HEIGHT) }
     #[inline] pub unsafe fn set_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HEIGHT, v) }
+    pub const OFFSET_GLB_MTX_00: usize = 0x84;
+    #[inline] pub unsafe fn glb_mtx_00(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_00) }
+    #[inline] pub unsafe fn set_glb_mtx_00(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_00, v) }
+    pub const OFFSET_GLB_MTX_01: usize = 0x88;
+    #[inline] pub unsafe fn glb_mtx_01(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_01) }
+    #[inline] pub unsafe fn set_glb_mtx_01(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_01, v) }
+    pub const OFFSET_GLB_MTX_02: usize = 0x8c;
+    #[inline] pub unsafe fn glb_mtx_02(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_02) }
+    #[inline] pub unsafe fn set_glb_mtx_02(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_02, v) }
+    pub const OFFSET_GLB_MTX_03: usize = 0x90;
+    #[inline] pub unsafe fn glb_mtx_03(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_03) }
+    #[inline] pub unsafe fn set_glb_mtx_03(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_03, v) }
+    pub const OFFSET_GLB_MTX_10: usize = 0x94;
+    #[inline] pub unsafe fn glb_mtx_10(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_10) }
+    #[inline] pub unsafe fn set_glb_mtx_10(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_10, v) }
+    pub const OFFSET_GLB_MTX_11: usize = 0x98;
+    #[inline] pub unsafe fn glb_mtx_11(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_11) }
+    #[inline] pub unsafe fn set_glb_mtx_11(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_11, v) }
+    pub const OFFSET_GLB_MTX_12: usize = 0x9c;
+    #[inline] pub unsafe fn glb_mtx_12(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_12) }
+    #[inline] pub unsafe fn set_glb_mtx_12(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_12, v) }
+    pub const OFFSET_GLB_MTX_13: usize = 0xa0;
+    #[inline] pub unsafe fn glb_mtx_13(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_13) }
+    #[inline] pub unsafe fn set_glb_mtx_13(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_13, v) }
+    pub const OFFSET_GLB_MTX_20: usize = 0xa4;
+    #[inline] pub unsafe fn glb_mtx_20(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_20) }
+    #[inline] pub unsafe fn set_glb_mtx_20(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_20, v) }
+    pub const OFFSET_GLB_MTX_21: usize = 0xa8;
+    #[inline] pub unsafe fn glb_mtx_21(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_21) }
+    #[inline] pub unsafe fn set_glb_mtx_21(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_21, v) }
+    pub const OFFSET_GLB_MTX_22: usize = 0xac;
+    #[inline] pub unsafe fn glb_mtx_22(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_22) }
+    #[inline] pub unsafe fn set_glb_mtx_22(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_22, v) }
+    pub const OFFSET_GLB_MTX_23: usize = 0xb0;
+    #[inline] pub unsafe fn glb_mtx_23(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GLB_MTX_23) }
+    #[inline] pub unsafe fn set_glb_mtx_23(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GLB_MTX_23, v) }
     pub const OFFSET_FLAGS_BB: usize = 0xbb;
     #[inline] pub unsafe fn flags_bb(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_FLAGS_BB) }
     #[inline] pub unsafe fn set_flags_bb(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FLAGS_BB, v) }
@@ -52107,6 +52143,18 @@ mod tests {
         assert_eq!(LytPane::OFFSET_SCALE, 0x44);
         assert_eq!(LytPane::OFFSET_WIDTH, 0x4c);
         assert_eq!(LytPane::OFFSET_HEIGHT, 0x50);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_00, 0x84);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_01, 0x88);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_02, 0x8c);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_03, 0x90);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_10, 0x94);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_11, 0x98);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_12, 0x9c);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_13, 0xa0);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_20, 0xa4);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_21, 0xa8);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_22, 0xac);
+        assert_eq!(LytPane::OFFSET_GLB_MTX_23, 0xb0);
         assert_eq!(LytPane::OFFSET_FLAGS_BB, 0xbb);
     }
 

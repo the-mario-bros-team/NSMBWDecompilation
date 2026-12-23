@@ -285,10 +285,7 @@ pub unsafe fn fn_80016020(this: usize) -> u32 {
 
     // Show the animation handle (set visibility bit 0).
     let anim_ptr = warning.unk_1dc() as usize;
-    platform::write_u8(
-        anim_ptr + 0xBB,
-        (platform::read_u8(anim_ptr + 0xBB) & 0xFE) | 1,
-    );
+    LytPane::at(anim_ptr as usize).set_flags_bb((LytPane::at(anim_ptr as usize).flags_bb() & 0xFE) | 1);
 
     // +0x284: built. The following flag clears are interleaved exactly as in
     // the Ghidra output (pane loads happen between them).
@@ -788,7 +785,7 @@ pub unsafe fn fn_80016430(param_1: usize) {
                 LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             }
             let last = platform::read_u32(block + 0x228) as usize;
-            platform::write_u8(last + 0xBB, platform::read_u8(last + 0xBB) & 0xFE);
+            LytPane::at(last as usize).set_flags_bb(LytPane::at(last as usize).flags_bb() & 0xFE);
             block += 0x28;
         }
 
@@ -815,7 +812,7 @@ pub unsafe fn fn_80016430(param_1: usize) {
                 if level < 2 {
                     let index = platform::read_i32(level_map) as usize;
                     let bar = platform::read_u32(base + index * 4 + 0x204) as usize;
-                    platform::write_u8(bar + 0xBB, platform::read_u8(bar + 0xBB) & 0xFE | 1);
+                    LytPane::at(bar as usize).set_flags_bb(LytPane::at(bar as usize).flags_bb() & 0xFE | 1);
                 } else {
                     let mut remaining = level;
                     let mut entry = level_map + level as usize * 4;
@@ -824,7 +821,7 @@ pub unsafe fn fn_80016430(param_1: usize) {
                         remaining -= 1;
                         entry -= 4;
                         let bar = platform::read_u32(base + index * 4 + 0x204) as usize;
-                        platform::write_u8(bar + 0xBB, platform::read_u8(bar + 0xBB) & 0xFE | 1);
+                        LytPane::at(bar as usize).set_flags_bb(LytPane::at(bar as usize).flags_bb() & 0xFE | 1);
                     }
                 }
             }
