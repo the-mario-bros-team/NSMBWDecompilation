@@ -1,0 +1,124 @@
+{
+  "name": "dContinue_c",
+  "base": "dBase_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 112,
+      "size": 408,
+      "type": "LytBase_c",
+      "name": "layout",
+      "evidence": "constructed by LytBase_c::LytBase_c (0x800C8950)"
+    },
+    {
+      "offset": 520,
+      "size": 60,
+      "type": "u8[60]",
+      "name": "state_mgr",
+      "evidence": "state manager; its sStateMethodUsr_FI_c at +0x18 is built by 0x8015FC90"
+    },
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_244"
+    },
+    {
+      "offset": 676,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a4"
+    },
+    {
+      "offset": 696,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b8"
+    },
+    {
+      "offset": 700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2bc"
+    },
+    {
+      "offset": 704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c0"
+    },
+    {
+      "offset": 708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c4"
+    },
+    {
+      "offset": 712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c8"
+    },
+    {
+      "offset": 716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2cc"
+    },
+    {
+      "offset": 720,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2d0"
+    },
+    {
+      "offset": 724,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d4"
+    },
+    {
+      "offset": 726,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d6"
+    },
+    {
+      "offset": 727,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d7"
+    },
+    {
+      "offset": 728,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d8"
+    },
+    {
+      "offset": 729,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d9"
+    },
+    {
+      "offset": 730,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2da"
+    },
+    {
+      "offset": 731,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2db"
+    },
+    {
+      "offset": 736,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2e0"
+    }
+  ]
+}

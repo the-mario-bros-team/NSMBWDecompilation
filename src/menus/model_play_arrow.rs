@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DModelPlayArrow};
 
 
 /// Constructs a `dModeSelect_c` screen in place.
@@ -38,26 +39,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dModeSelect_c` table and vtable family.
 pub unsafe fn fn_806240a0(actor: usize) -> usize {
+    let model_play_arrow = DModelPlayArrow::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_A630));
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_A6B0));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_A6E0));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807D_A6F8));
-    platform::write_u32(actor + 0x80, actor as u32);
-    platform::write_u32(actor + 0x84, 0);
+    platform::write_u32(actor + DModelPlayArrow::OFFSET_VPTR, crate::platform::rel(0x807D_A630));
+    platform::write_u32(model_play_arrow.state_mgr_addr() as usize, crate::platform::rel(0x807D_A6B0));
+    platform::write_u32(actor + DModelPlayArrow::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DModelPlayArrow::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_A6E0));
+    platform::write_u32(actor + DModelPlayArrow::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_A6F8));
+    platform::write_u32(actor + DModelPlayArrow::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DModelPlayArrow::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x88,
-        actor + 0x74,
-        actor + 0x78,
+        actor + DModelPlayArrow::OFFSET_STATE_MGR + 0x18,
+        actor + DModelPlayArrow::OFFSET_STATE_MGR + 0x4,
+        actor + DModelPlayArrow::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_5708u32)
     );
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_A680));
-    abi_call1!(0x800C_8950, actor + 0xAC);
-    platform::write_u8(actor + 0x254, 0);
+    platform::write_u32(model_play_arrow.state_mgr_addr() as usize, crate::platform::rel(0x807D_A680));
+    abi_call1!(0x800C_8950, actor + DModelPlayArrow::OFFSET_LAYOUT);
+    model_play_arrow.set_unk_254(0);
     actor
 }
 
@@ -156,10 +158,10 @@ pub unsafe fn fn_806241d0(this: usize, free: i32) -> usize {
 /// literal; the virtual target and the meaning of the descriptor are inferred
 /// from the call shape.
 pub unsafe fn fn_80624810(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0xAC, 0) == 0
-        && abi_call2!(0x800C_9610, this + 0xAC, 1) == 0
+    if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 0) == 0
+        && abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 1) == 0
     {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_5748));
+        vmethod1(this + DModelPlayArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5748));
     }
 }
 
@@ -258,15 +260,16 @@ pub unsafe fn fn_80624230(this: usize, free: i32) -> usize {
 /// high - both byte pairs, both animation indices (`0` and `1`) and the dirty
 /// flag are literal in the raw words (`lbz`/`stb` at `0x257`..`0x25A`).
 pub unsafe fn fn_80624790(this: usize) {
-    if platform::read_u8(this + 0x257) != platform::read_u8(this + 0x258) {
-        abi_call3!(0x800C_92F0, this + 0xAC, 0, 0);
-        platform::write_u8(this + 0x257, platform::read_u8(this + 0x258));
+    let model_play_arrow = DModelPlayArrow::at(this);
+    if model_play_arrow.unk_257() != model_play_arrow.unk_258() {
+        abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 0, 0);
+        model_play_arrow.set_unk_257(model_play_arrow.unk_258());
     }
-    if platform::read_u8(this + 0x259) != platform::read_u8(this + 0x25A) {
-        abi_call3!(0x800C_92F0, this + 0xAC, 1, 0);
-        platform::write_u8(this + 0x259, platform::read_u8(this + 0x25A));
+    if model_play_arrow.unk_259() != model_play_arrow.unk_25a() {
+        abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 1, 0);
+        model_play_arrow.set_unk_259(model_play_arrow.unk_25a());
     }
-    platform::write_u8(this + 0x256, 1);
+    model_play_arrow.set_unk_256(1);
 }
 
 /// Selects one of two layout animations from the mode word at `+0x25C`.
@@ -298,14 +301,15 @@ pub unsafe fn fn_80624790(this: usize) {
 /// high - the mode comparison against `2`, the four flag/animation indices and
 /// the final store are literal in the raw words.
 pub unsafe fn fn_80624930(this: usize) {
-    if platform::read_i32(this + 0x25C) == 2 {
-        abi_call2!(0x800C_9490, this + 0xAC, 2);
-        abi_call3!(0x800C_92F0, this + 0xAC, 4, 0);
+    let model_play_arrow = DModelPlayArrow::at(this);
+    if (model_play_arrow.unk_25c() as i32) == 2 {
+        abi_call2!(0x800C_9490, this + DModelPlayArrow::OFFSET_LAYOUT, 2);
+        abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 4, 0);
     } else {
-        abi_call2!(0x800C_9490, this + 0xAC, 3);
-        abi_call3!(0x800C_92F0, this + 0xAC, 5, 0);
+        abi_call2!(0x800C_9490, this + DModelPlayArrow::OFFSET_LAYOUT, 3);
+        abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 5, 0);
     }
-    platform::write_u8(this + 0x256, 1);
+    model_play_arrow.set_unk_256(1);
 }
 
 /// Closes the `dModelPlayArrow_c` action animation when neither `0x800C9610`
@@ -342,10 +346,10 @@ pub unsafe fn fn_80624930(this: usize) {
 /// descriptor name comes from [`fn_80624ee0`]. Byte-identical in shape to
 /// [`fn_80624810`].
 pub unsafe fn fn_806249b0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0xAC, 4) == 0
-        && abi_call2!(0x800C_9610, this + 0xAC, 5) == 0
+    if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 4) == 0
+        && abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 5) == 0
     {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_5748));
+        vmethod1(this + DModelPlayArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5748));
     }
 }
 
@@ -379,10 +383,10 @@ pub unsafe fn fn_806249b0(this: usize) {
 /// high - both ids, the guard order, the slot and the descriptor are literal;
 /// the descriptor name comes from [`fn_80624ee0`].
 pub unsafe fn fn_80624b60(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0xAC, 6) == 0
-        && abi_call2!(0x800C_9610, this + 0xAC, 7) == 0
+    if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 6) == 0
+        && abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 7) == 0
     {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_5788));
+        vmethod1(this + DModelPlayArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5788));
     }
 }
 
@@ -417,10 +421,10 @@ pub unsafe fn fn_80624b60(this: usize) {
 /// word (`0x80825708` instead of `0x80825788`); both ids and the slot are
 /// literal.
 pub unsafe fn fn_80624c80(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0xAC, 6) == 0
-        && abi_call2!(0x800C_9610, this + 0xAC, 7) == 0
+    if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 6) == 0
+        && abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 7) == 0
     {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_5708));
+        vmethod1(this + DModelPlayArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5708));
     }
 }
 
@@ -456,15 +460,16 @@ pub unsafe fn fn_80624c80(this: usize) {
 /// the `+8` float loads are literal in the raw words. The C export prints
 /// `double` only because it mistypes the `lfs` result; the body returns `f32`.
 pub unsafe fn fn_806245f0(this: usize) -> f32 {
+    let model_play_arrow = DModelPlayArrow::at(this);
     let mut frame = platform::read_f32(crate::platform::rel(0x807C_6F58)); // 0.0
-    if abi_call2!(0x800C_9610, this + 0xAC, 2) == 0 {
-        if abi_call2!(0x800C_9610, this + 0xAC, 3) != 0 {
-            let model = platform::read_u32(this + 0x230) as usize;
+    if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 2) == 0 {
+        if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 3) != 0 {
+            let model = model_play_arrow.layout().groups() as usize;
             let node = platform::read_u32(model + 0x78) as usize;
             frame = platform::read_f32(node + 8);
         }
     } else {
-        let model = platform::read_u32(this + 0x230) as usize;
+        let model = model_play_arrow.layout().groups() as usize;
         let node = platform::read_u32(model + 0x50) as usize;
         frame = platform::read_f32(node + 8);
     }
@@ -505,26 +510,27 @@ pub unsafe fn fn_806245f0(this: usize) -> f32 {
 /// asserted (float in `f1`, binding pointer in `r3`, slot address for the
 /// release).
 pub unsafe fn fn_80624880(this: usize) {
+    let model_play_arrow = DModelPlayArrow::at(this);
     let frame = crate::platform::in_frame(crate::platform::rel(0x8062_45F0u32), || fn_806245f0(this));
-    if platform::read_u8(this + 0x257) != 0 {
+    if model_play_arrow.unk_257() != 0 {
         // unknown: 0x800C9380 stops an NW4R layout animation by index.
-        abi_call2!(0x800C_9380, this + 0xAC, 2);
-        let model = platform::read_u32(this + 0x230) as usize;
+        abi_call2!(0x800C_9380, this + DModelPlayArrow::OFFSET_LAYOUT, 2);
+        let model = model_play_arrow.layout().groups() as usize;
         let binding = platform::read_u32(model + 0x50);
         // unknown: 0x801637D0 writes the frame time into a model animation.
         call_f32_u32(0x8016_37D0, frame, binding);
         // unknown: 0x801644D0 releases/touches the binding slot itself.
         abi_call1!(0x8016_44D0, model + 0x50);
     }
-    if platform::read_u8(this + 0x259) != 0 {
-        abi_call2!(0x800C_9380, this + 0xAC, 3);
-        let model = platform::read_u32(this + 0x230) as usize;
+    if model_play_arrow.unk_259() != 0 {
+        abi_call2!(0x800C_9380, this + DModelPlayArrow::OFFSET_LAYOUT, 3);
+        let model = model_play_arrow.layout().groups() as usize;
         let binding = platform::read_u32(model + 0x78);
         call_f32_u32(0x8016_37D0, frame, binding);
         abi_call1!(0x8016_44D0, model + 0x78);
     }
-    platform::write_u32(this + 0x25C, 0);
-    platform::write_u8(this + 0x256, 0);
+    model_play_arrow.set_unk_25c(0);
+    model_play_arrow.set_unk_256(0);
 }
 
 /// Retires the single model animation selected by the mode word.
@@ -557,22 +563,23 @@ pub unsafe fn fn_80624880(this: usize) {
 /// offsets and the trailing stores are literal; the callee roles are the same
 /// `// unknown:` set used by [`fn_80624880`].
 pub unsafe fn fn_80624a20(this: usize) {
+    let model_play_arrow = DModelPlayArrow::at(this);
     let frame = crate::platform::in_frame(crate::platform::rel(0x8062_45F0u32), || fn_806245f0(this));
-    if platform::read_i32(this + 0x25C) == 2 {
-        abi_call2!(0x800C_9380, this + 0xAC, 2);
-        let model = platform::read_u32(this + 0x230) as usize;
+    if (model_play_arrow.unk_25c() as i32) == 2 {
+        abi_call2!(0x800C_9380, this + DModelPlayArrow::OFFSET_LAYOUT, 2);
+        let model = model_play_arrow.layout().groups() as usize;
         let binding = platform::read_u32(model + 0x50);
         call_f32_u32(0x8016_37D0, frame, binding);
         abi_call1!(0x8016_44D0, model + 0x50);
     } else {
-        abi_call2!(0x800C_9380, this + 0xAC, 3);
-        let model = platform::read_u32(this + 0x230) as usize;
+        abi_call2!(0x800C_9380, this + DModelPlayArrow::OFFSET_LAYOUT, 3);
+        let model = model_play_arrow.layout().groups() as usize;
         let binding = platform::read_u32(model + 0x78);
         call_f32_u32(0x8016_37D0, frame, binding);
         abi_call1!(0x8016_44D0, model + 0x78);
     }
-    platform::write_u32(this + 0x25C, 0);
-    platform::write_u8(this + 0x256, 0);
+    model_play_arrow.set_unk_25c(0);
+    model_play_arrow.set_unk_256(0);
 }
 
 /// Swaps the layout to the arrow's out animation and clears its latch pair.
@@ -605,19 +612,20 @@ pub unsafe fn fn_80624a20(this: usize) {
 /// five byte offsets are literal in the raw words (`stb` at `0x257`..`0x25A`,
 /// `0x256`).
 pub unsafe fn fn_80624ad0(this: usize) {
-    if platform::read_i32(this + 0x25C) == 4 {
+    let model_play_arrow = DModelPlayArrow::at(this);
+    if (model_play_arrow.unk_25c() as i32) == 4 {
         // unknown: 0x800C9490 applies an NW4R layout animation flag.
-        abi_call2!(0x800C_9490, this + 0xAC, 2);
-        abi_call3!(0x800C_92F0, this + 0xAC, 6, 0);
-        platform::write_u8(this + 0x257, 0);
-        platform::write_u8(this + 0x258, 0);
+        abi_call2!(0x800C_9490, this + DModelPlayArrow::OFFSET_LAYOUT, 2);
+        abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 6, 0);
+        model_play_arrow.set_unk_257(0);
+        model_play_arrow.set_unk_258(0);
     } else {
-        abi_call2!(0x800C_9490, this + 0xAC, 3);
-        abi_call3!(0x800C_92F0, this + 0xAC, 7, 0);
-        platform::write_u8(this + 0x259, 0);
-        platform::write_u8(this + 0x25A, 0);
+        abi_call2!(0x800C_9490, this + DModelPlayArrow::OFFSET_LAYOUT, 3);
+        abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 7, 0);
+        model_play_arrow.set_unk_259(0);
+        model_play_arrow.set_unk_25a(0);
     }
-    platform::write_u8(this + 0x256, 1);
+    model_play_arrow.set_unk_256(1);
 }
 
 /// Swaps whichever arrow is currently latched to its out animation.
@@ -649,19 +657,20 @@ pub unsafe fn fn_80624ad0(this: usize) {
 /// high - both guards, both animation indices and every byte offset are literal
 /// in the raw words.
 pub unsafe fn fn_80624be0(this: usize) {
-    if platform::read_u8(this + 0x257) != 0 {
-        abi_call2!(0x800C_9490, this + 0xAC, 2);
-        abi_call3!(0x800C_92F0, this + 0xAC, 6, 0);
-        platform::write_u8(this + 0x257, 0);
-        platform::write_u8(this + 0x258, 0);
+    let model_play_arrow = DModelPlayArrow::at(this);
+    if model_play_arrow.unk_257() != 0 {
+        abi_call2!(0x800C_9490, this + DModelPlayArrow::OFFSET_LAYOUT, 2);
+        abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 6, 0);
+        model_play_arrow.set_unk_257(0);
+        model_play_arrow.set_unk_258(0);
     }
-    if platform::read_u8(this + 0x259) != 0 {
-        abi_call2!(0x800C_9490, this + 0xAC, 3);
-        abi_call3!(0x800C_92F0, this + 0xAC, 7, 0);
-        platform::write_u8(this + 0x259, 0);
-        platform::write_u8(this + 0x25A, 0);
+    if model_play_arrow.unk_259() != 0 {
+        abi_call2!(0x800C_9490, this + DModelPlayArrow::OFFSET_LAYOUT, 3);
+        abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 7, 0);
+        model_play_arrow.set_unk_259(0);
+        model_play_arrow.set_unk_25a(0);
     }
-    platform::write_u8(this + 0x256, 1);
+    model_play_arrow.set_unk_256(1);
 }
 
 /// Loads the `modelPlayArrow/modelPlayArrow.arc` layout of the arrow screen.
@@ -692,21 +701,22 @@ pub unsafe fn fn_80624be0(this: usize) {
 /// high - every archive/layout/animation/pane address, both counts and the
 /// `+0xB4` vtable receiver pair are literal.
 pub unsafe fn fn_80624400(this: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, this + 0xAC, crate::platform::rel(0x807D_A5F0u32), 0);
+    let model_play_arrow = DModelPlayArrow::at(this);
+    let loaded = abi_call3!(0x800C_8CB0, this + DModelPlayArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_A5F0u32), 0);
     if loaded == 0 {
         return false;
     }
     // observed: vtable word at +0xB4, receiver at +0xAC.
-    let vtable = platform::read_u32(this + 0xB4) as usize;
+    let vtable = model_play_arrow.layout().sub_vtable() as usize;
     let load_layout = platform::read_u32(vtable + 0x14) as usize;
-    abi_call3!(load_layout, this + 0xAC, crate::platform::rel(0x807D_A618u32), 0);
-    abi_call3!(0x800C_8FB0, this + 0xAC, crate::platform::rel(0x807D_A578u32), 4);
-    abi_call4!(0x800C_90F0, this + 0xAC, crate::platform::rel(0x807D_A5A0u32), crate::platform::rel(0x807C_6F38u32), 8);
+    abi_call3!(load_layout, this + DModelPlayArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_A618u32), 0);
+    abi_call3!(0x800C_8FB0, this + DModelPlayArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_A578u32), 4);
+    abi_call4!(0x800C_90F0, this + DModelPlayArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_A5A0u32), crate::platform::rel(0x807C_6F38u32), 8);
 
-    let animation = abi_call1!(0x8000_7220, this + 0xAC);
-    platform::write_u32(this + 0x244, animation);
-    abi_call4!(0x800C_8E40, this + 0xAC, crate::platform::rel(0x807D_A5D8u32), this + 0x248, 2);
-    abi_call4!(0x800C_8D60, this + 0xAC, crate::platform::rel(0x807D_A5ECu32), this + 0x250, 1);
+    let animation = abi_call1!(0x8000_7220, this + DModelPlayArrow::OFFSET_LAYOUT);
+    model_play_arrow.set_unk_244(animation);
+    abi_call4!(0x800C_8E40, this + DModelPlayArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_A5D8u32), this + 0x248, 2);
+    abi_call4!(0x800C_8D60, this + DModelPlayArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_A5ECu32), this + 0x250, 1);
     true
 }
 

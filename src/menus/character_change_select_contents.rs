@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCharacterChangeSelectContents, FBase};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dCharacterChangeSelectBase_c` screen in place.
@@ -40,27 +42,29 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dCharacterChangeSelectBase_c` table and vtable family.
 pub unsafe fn fn_80605400(actor: usize) -> usize {
+    let character_change_select_contents = DCharacterChangeSelectContents::at(actor);
+    let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_1EB0));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1F30));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_1F60));
-    platform::write_u32(actor + 0x218, crate::platform::rel(0x807D_1F78));
-    platform::write_u32(actor + 0x21C, actor as u32);
-    platform::write_u32(actor + 0x220, 0);
+    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_VPTR, crate::platform::rel(0x807D_1EB0));
+    abi_call1!(0x800C_8950, actor + DCharacterChangeSelectContents::OFFSET_LAYOUT);
+    platform::write_u32(character_change_select_contents.state_mgr_addr() as usize, crate::platform::rel(0x807D_1F30));
+    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_1F60));
+    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_1F78));
+    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x224,
-        actor + 0x210,
-        actor + 0x214,
+        actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x18,
+        actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x4,
+        actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_2F60u32)
     );
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1F00));
-    platform::write_u8(actor + 0x29C, 0);
-    platform::write_u32(actor + 0x288, platform::read_u32(actor + 0x04) & 0xF);
+    platform::write_u32(character_change_select_contents.state_mgr_addr() as usize, crate::platform::rel(0x807D_1F00));
+    character_change_select_contents.set_unk_29c(0);
+    character_change_select_contents.set_unk_288(fbase.params() & 0xF);
     actor
 }
 
@@ -106,25 +110,26 @@ pub unsafe fn fn_80605400(actor: usize) -> usize {
 /// medium - the calls, the binding counts and the two name pointers are
 /// literal; the class name is inferred from the neighbouring strings.
 pub unsafe fn fn_806057b0(screen: usize) -> bool {
-    let loaded = platform::read_i32(screen + 0xF4) != 0;
+    let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
+    let loaded = (character_change_select_contents.layout().resource_accessor() as i32) != 0;
     if loaded {
         // observed: virtual +0x14 receives the layout, the direct class string
         // at 0x807D1E78 and a zero.
-        let method = ptr_at(ptr_at(screen + 0x78) + 0x14);
-        abi_call3!(method, screen + 0x70, crate::platform::rel(0x807D_1E78u32), 0);
+        let method = ptr_at(ptr_at(screen + DCharacterChangeSelectContents::OFFSET_LAYOUT + 0x8) + 0x14);
+        abi_call3!(method, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, crate::platform::rel(0x807D_1E78u32), 0);
 
         // unknown: 0x800C8FB0 starts the layout with the class-name pointer.
-        abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807D_1D6Cu32), 1);
+        abi_call3!(0x800C_8FB0, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, crate::platform::rel(0x807D_1D6Cu32), 1);
         // unknown: 0x800C90F0 binds the A00_Shine pane to the 0x807C66E0 table.
-        abi_call4!(0x800C_90F0, screen + 0x70, crate::platform::rel(0x807D_1D7Cu32), crate::platform::rel(0x807C_66E0u32), 1);
+        abi_call4!(0x800C_90F0, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, crate::platform::rel(0x807D_1D7Cu32), crate::platform::rel(0x807C_66E0u32), 1);
 
-        let owner = abi_call1!(0x8000_7220, screen + 0x70);
-        platform::write_u32(screen + 0x248, owner);
+        let owner = abi_call1!(0x8000_7220, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT);
+        character_change_select_contents.set_unk_248(owner);
 
         // unknown: 0x800C8D60/8E40/8EB0 collect named pane arrays.
-        abi_call4!(0x800C_8D60, screen + 0x70, crate::platform::rel(0x807D_1DA0u32), screen + 0x24C, 2);
-        abi_call4!(0x800C_8E40, screen + 0x70, crate::platform::rel(0x807D_1E18u32), screen + 0x254, 8);
-        abi_call4!(0x800C_8EB0, screen + 0x70, crate::platform::rel(0x807D_1E68u32), screen + 0x274, 4);
+        abi_call4!(0x800C_8D60, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, crate::platform::rel(0x807D_1DA0u32), screen + 0x24C, 2);
+        abi_call4!(0x800C_8E40, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, crate::platform::rel(0x807D_1E18u32), screen + 0x254, 8);
+        abi_call4!(0x800C_8EB0, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, crate::platform::rel(0x807D_1E68u32), screen + 0x274, 4);
     }
     loaded
 }
@@ -163,7 +168,7 @@ pub unsafe fn fn_80605a20(screen: usize, index: usize) {
         0
     );
     let pane = ptr_at(screen + (index + 2) * 4 + 0x254);
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 }
 
 /// Writes the second counter row and shows its pane.
@@ -199,7 +204,7 @@ pub unsafe fn fn_80605aa0(screen: usize, index: usize) {
         0
     );
     let pane = ptr_at(screen + (index + 4) * 4 + 0x254);
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 }
 
 /// Writes the third counter row and shows its pane.
@@ -235,7 +240,7 @@ pub unsafe fn fn_80605b20(screen: usize, index: usize) {
         0
     );
     let pane = ptr_at(screen + (index + 6) * 4 + 0x254);
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 }
 
 /// Seventh release-only wrapper of the same family.
@@ -392,7 +397,7 @@ pub unsafe fn fn_80605ba0(screen: usize, mode: u32, index: i32) {
         while slot < 8 {
             let offset = (slot as u32).wrapping_mul(4) as usize;
             let pane = platform::read_u32(screen.wrapping_add(offset) + 0x254) as usize;
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             slot += 2;
         }
     }
@@ -403,7 +408,7 @@ pub unsafe fn fn_80605ba0(screen: usize, mode: u32, index: i32) {
         while slot < 4 {
             let offset = (slot as u32).wrapping_mul(4) as usize;
             let pane = platform::read_u32(screen.wrapping_add(offset) + 0x274) as usize;
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             slot += 2;
         }
     }
@@ -415,26 +420,17 @@ pub unsafe fn fn_80605ba0(screen: usize, mode: u32, index: i32) {
         1 => crate::platform::in_frame(crate::platform::rel(0x8060_5B20u32), || fn_80605b20(screen, index as usize)),
         5 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
-            platform::write_u8(
-                pane + 0xBB,
-                platform::read_u8(pane + 0xBB) & 0xFE | 1,
-            );
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
             crate::platform::in_frame(crate::platform::rel(0x8060_5A20u32), || fn_80605a20(screen, index as usize));
         }
         3 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
-            platform::write_u8(
-                pane + 0xBB,
-                platform::read_u8(pane + 0xBB) & 0xFE | 1,
-            );
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
             crate::platform::in_frame(crate::platform::rel(0x8060_5AA0u32), || fn_80605aa0(screen, index as usize));
         }
         4 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
-            platform::write_u8(
-                pane + 0xBB,
-                platform::read_u8(pane + 0xBB) & 0xFE | 1,
-            );
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
             crate::platform::in_frame(crate::platform::rel(0x8060_5B20u32), || fn_80605b20(screen, index as usize));
         }
         _ => {}
@@ -563,15 +559,16 @@ pub unsafe fn fn_806067c0(state: usize, free: i32) -> usize {
 /// medium - the two guards and the two calls are literal; `0x80605BA0` is an
 /// untranslated local helper, so its parameters are taken from the export.
 pub unsafe fn fn_80606030(screen: usize) {
-    let live = platform::read_u32(screen + 0x290);
-    if platform::read_u32(screen + 0x28C) != live {
-        platform::write_u32(screen + 0x28C, live);
+    let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
+    let live = character_change_select_contents.unk_290();
+    if character_change_select_contents.unk_28c() != live {
+        character_change_select_contents.set_unk_28c(live);
         abi_call3!(crate::platform::rel(0x8060_5BA0), screen, live, 0);
     }
 
-    let live = platform::read_u32(screen + 0x298);
-    if platform::read_u32(screen + 0x294) != live {
-        platform::write_u32(screen + 0x294, live);
+    let live = character_change_select_contents.unk_298();
+    if character_change_select_contents.unk_294() != live {
+        character_change_select_contents.set_unk_294(live);
         abi_call3!(crate::platform::rel(0x8060_5BA0), screen, live, 1);
     }
 }
@@ -602,25 +599,26 @@ pub unsafe fn fn_80606030(screen: usize) {
 /// # Confidence
 /// high - the early-out, the four clears and every store are literal.
 pub unsafe fn fn_806060a0(screen: usize) {
-    if platform::read_i32(screen + 0x288) == platform::read_i32(screen + 0x284) {
+    let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
+    if (character_change_select_contents.unk_288() as i32) == (character_change_select_contents.unk_284() as i32) {
         return;
     }
-    platform::write_u32(screen + 0x288, platform::read_u32(screen + 0x284));
+    character_change_select_contents.set_unk_288(character_change_select_contents.unk_284());
 
     let inner = ptr_at(screen + 0x208);
     for row in 0..4 {
         let pane = ptr_at(inner + 0x20C + row * 4);
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
     }
 
-    let row = platform::read_i32(screen + 0x288);
+    let row = character_change_select_contents.unk_288() as i32;
     let inner = ptr_at(screen + 0x208);
     platform::write_u32(inner + 0x23C, row as u32);
     platform::write_u32(inner + 0x248, 3);
     let pane = ptr_at(elem(inner + 0x20C, row, 4));
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 
-    let setting = platform::read_u32(screen + 0x2B4);
+    let setting = character_change_select_contents.unk_2b4();
     let inner = ptr_at(screen + 0x208);
     platform::write_u32(inner + 0x24C, 2);
     platform::write_u32(inner + 0x234, setting);
@@ -650,11 +648,12 @@ pub unsafe fn fn_806060a0(screen: usize) {
 /// # Confidence
 /// high - the call, the visibility update and the two clears are literal.
 pub unsafe fn fn_80606140(screen: usize) {
-    abi_call3!(0x800C_93D0, screen + 0x70, 0, 0);
+    let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
+    abi_call3!(0x800C_93D0, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, 0, 0);
     let pane = ptr_at(screen + 0x248);
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    platform::write_u8(screen + 0x29F, 0);
-    platform::write_u8(screen + 0x2A0, 0);
+    LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
+    character_change_select_contents.set_unk_29f(0);
+    character_change_select_contents.set_unk_2a0(0);
 }
 
 /// Dispatches the contents state from its two transition flags.
@@ -681,13 +680,14 @@ pub unsafe fn fn_80606140(screen: usize) {
 /// # Confidence
 /// high - the guards, the two descriptors and the clear are literal.
 pub unsafe fn fn_80606260(screen: usize) {
-    if platform::read_u8(screen + 0x29F) == 0 {
-        if platform::read_u8(screen + 0x29E) != 0 {
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_2FE0));
+    let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
+    if character_change_select_contents.unk_29f() == 0 {
+        if character_change_select_contents.unk_29e() != 0 {
+            vmethod1(screen + DCharacterChangeSelectContents::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2FE0));
         }
     } else {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_2F60));
-        platform::write_u8(screen + 0x29D, 0);
+        vmethod1(screen + DCharacterChangeSelectContents::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2F60));
+        character_change_select_contents.set_unk_29d(0);
     }
 }
 
@@ -713,8 +713,8 @@ pub unsafe fn fn_80606260(screen: usize) {
 /// # Confidence
 /// high - the query, guard and dispatch are literal.
 pub unsafe fn fn_80606300(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_2FA0));
+    if abi_call2!(0x800C_9610, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DCharacterChangeSelectContents::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2FA0));
     }
 }
 

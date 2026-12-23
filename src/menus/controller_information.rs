@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::profile::*;
+use crate::game::layouts::{DControllerInformation};
 
 
 /// Constructs a controller-information object in caller-provided storage.
@@ -35,11 +36,12 @@ use crate::game::profile::*;
 /// high - every store is observed; the base constructor argument is confirmed
 /// in the `main.dol` export.
 pub unsafe fn controller_information_ctor(param_1: usize) -> usize {
+    let controller_information = DControllerInformation::at(param_1);
     // observed: 0x8006C420 takes the object in r3.
     call1(0x8006_C420, param_1 as u32);
-    write_u32(param_1 + 0x60, crate::platform::rel(0x8050_2F60));
-    call1(0x800C_8950, (param_1 + 0x70) as u32);
-    write_u8(param_1 + 0x208, 0);
+    write_u32(param_1 + DControllerInformation::OFFSET_VPTR, crate::platform::rel(0x8050_2F60));
+    call1(0x800C_8950, controller_information.layout().addr);
+    controller_information.set_unk_208(0);
     param_1
 }
 
@@ -112,12 +114,13 @@ pub unsafe fn create_controller_information() -> usize {
 /// high - all call arguments and the early-out are observed. The individual
 /// NW4R call semantics are named only at the level the C proves.
 pub unsafe fn controller_information_load_layout(param_1: usize) -> bool {
-    let layout = param_1 + 0x70;
+    let controller_information = DControllerInformation::at(param_1);
+    let layout = controller_information.layout().addr as usize;
 
     // unknown: 0x800C8CB0 is an archive/binding probe; its third argument is 0.
     let loaded = call3(0x800C_8CB0, layout as u32, crate::platform::rel(0x8050_2F10), 0) != 0;
     if loaded {
-        let vtable = read_u32(param_1 + 0x78) as usize;
+        let vtable = controller_information.layout().sub_vtable() as usize;
         let build = read_u32(vtable + 0x14) as usize;
         // observed: virtual slot +0x14 builds the layout from the .brlyt name.
         call3(build, layout as u32, crate::platform::rel(0x8050_2F40), 0);
