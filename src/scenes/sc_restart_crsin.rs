@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DScene};
 
 
 /// Constructs the minimal screen object with vtable `0x8081FD78`.
@@ -31,6 +32,6 @@ use crate::game::bases::*;
 /// high - one call and one literal store; the class identity is `// unknown:`.
 pub unsafe fn fn_807b6320(actor: usize) -> usize {
     abi_call1!(0x800E_19B0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_FD78));
+    platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_FD78));
     actor
 }
