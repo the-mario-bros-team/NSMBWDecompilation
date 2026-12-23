@@ -666,34 +666,6 @@ pub unsafe fn fn_806f8a10(first: usize, second: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,36` / `bl 0x802DCBFC` are the
 /// entire body; only the displacement differs from [`fn_806f8a10`].
-
-/// Second copy of the `first + 0x24` interface-dispatch forwarder.
-///
-/// Byte-for-byte identical to [`fn_806f8a10`] except for the descriptor
-/// displacement: the raw word is `addi r12,r5,36`, i.e. `+0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806F8A40` at `0x806F8A40` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8a40_FUN_806f8a40.c`
-///
-/// # Arguments
-/// * `first` - interface base; `first + 0x24` holds the descriptor triple.
-/// * `second` - receiver arriving in `r4`, which becomes the dispatch `r3`.
-///
-/// # Returns
-/// Nothing observable; the dispatcher's `r3` survives the wrapper unchanged.
-///
-/// # Side effects
-/// Runs the interface method selected by the `first + 0x24` descriptor.
-///
-/// # Safety
-/// `first + 0x24` must hold a live `{self_adjust, index, table}` descriptor
-/// whose resolved slot is callable with `second` as its receiver.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,36` / `bl 0x802DCBFC` are the
-/// entire body; only the displacement differs from [`fn_806f8a10`].
 pub unsafe fn fn_806f8a40(first: usize, second: usize) {
     crate::game::bases::interface_call_thunk::<u32>(first, second as u32, 0x24);
 }

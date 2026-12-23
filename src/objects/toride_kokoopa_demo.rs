@@ -46,31 +46,7 @@ pub unsafe fn fn_80743f50() -> usize {
     actor
 }
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80744ab0` at `0x80744AB0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80744ab0_FUN_80744ab0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole body;
-/// the callee is the shipped `0x802DCBFC` dispatcher.
-
+/// Reads the entry of a seven-halfword stack table selected by the word at `+0x3E0`.
 pub unsafe fn fn_80744010(actor: usize) -> i32 {
     // observed: the seven halfwords are stored at `r1+8` and `lhax` reads
     // `r1 + 8 + index * 2` with no bounds check.

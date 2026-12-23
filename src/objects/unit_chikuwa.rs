@@ -10,32 +10,8 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 
 
-/// Dispatches the interface embedded at `interface + 0x18` for `object`.
-///
-/// # Original
-/// - Ghidra: `FUN_806F51C0` at `0x806F51C0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f51c0_FUN_806f51c0.c`
-///
-/// # Arguments
-/// * `interface` - object carrying the `{self_adjust, index, table}` descriptor
-///   at `+0x18`.
-/// * `object` - receiver forwarded to the dispatched method in `r3`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a live descriptor and the receiver's vtable
-/// chain must be valid.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802DCBFC` is the
-/// whole body.
 
+/// Allocates `0x18C` bytes, constructs the actor in them and returns it, or 0.
 pub unsafe fn fn_80744b10() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x18C) as usize;
     if actor != 0 {

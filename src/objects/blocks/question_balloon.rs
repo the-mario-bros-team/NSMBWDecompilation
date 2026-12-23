@@ -434,7 +434,7 @@ pub unsafe fn fn_801117a0(out: usize, object: usize, player_index: i8, source: u
 /// Converts the position and the `+0x7A4..+0x7AC` offsets to a rotation with
 /// `0x80064AF0`, writes the translation through `0x801C0BD0`, multiplies in a
 /// scaled matrix (`8.0f` on the second axis), applies the first angle with
-/// `0x8016ECB0`, multiplies in a second matrix (`-8.0f` on the third axis) and
+/// `0x8016ECB0`, multiplies in a second matrix (`-8.0f` on the second axis) and
 /// finally commits the layout into the `+0x6B8` record with
 /// `0x8016A170`/`0x8016A150`/`0x8016A1A0`.
 ///
@@ -813,8 +813,8 @@ pub unsafe fn fn_80112120(object: usize) -> u32 {
 /// Tests the object's `+0xAC` coordinate against the scene limit.
 ///
 /// The scene object comes from `r13-0x5940`; its `+0x44` word is a limit and
-/// `-8000.0f` marks "no limit". The test passes when the coordinate is at most
-/// `8.0f` past the limit.
+/// `-8000.0f` marks "no limit". The test passes when the coordinate is at least
+/// the limit minus `8.0f`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80112440` at `0x80112440` (60 bytes)
@@ -1157,7 +1157,7 @@ pub unsafe fn fn_80113470(object: usize) {
 /// Advances the lane counter and clamps the turn value.
 ///
 /// The function first requires the ground-band test `0x80112DB0` to pass.
-/// It then clears `+0x148` (unless entry class `0` and kind `2`), rotates the
+/// It then clears `+0x148` (unless entry class `0` and kind `2`), counts down the
 /// `r13-0x5770` lane counter, runs the side-selected acceleration
 /// `0x801129C0`, picks `-1.7f`/`1.7f` for side `2`/`3`, and posts
 /// `0x80375188`.
@@ -1168,7 +1168,7 @@ pub unsafe fn fn_80113470(object: usize) {
 ///
 /// # Arguments
 /// * `object` - course-entry controller.
-/// * `flag` - non-zero rotates the shared lane counter.
+/// * `flag` - non-zero counts the shared lane counter down.
 ///
 /// # Returns
 /// `1` when the band test passed, `0` otherwise.
@@ -1214,7 +1214,7 @@ pub unsafe fn fn_80113500(object: usize, flag: u32) -> u32 {
 /// scene floor `+0x3C`, then offsets both coordinates per side selector
 /// `+0x348`: side `2` keeps the floor, side `3` drops it by
 /// `32.0f + scene+0x44`, side `0` uses the positive side, and the default is
-/// the negative side. The lateral term is `0.5f * scene+0x40` plus the
+/// the negative side. The lateral term is the rail projection plus `0.5f * scene+0x40` and the
 /// `0x802F4BA8[+0x7F0]` lane offset.
 ///
 /// # Original
@@ -1491,7 +1491,7 @@ pub unsafe fn fn_80110b10(x: f64, y: f64, other: usize) -> u32 {
 /// Snapshots the actor's position into the controller when the contact gate is
 /// open.
 ///
-/// The gate opens when the actor's `+0x38F` kind is zero, when its `+0xB4`
+/// The gate opens when `other`'s layer (`+0x38F`) is not zero, when its `+0xB4`
 /// depth and `+0x821` side disagree, or when none of the action bits
 /// `0x20000`/`0x40000`/`0x80000`/`0x100000` of `+0x10D8` are set; in every case
 /// `other + 0x800` must be zero. The passed position is written to
@@ -1823,9 +1823,9 @@ pub unsafe fn fn_801129c0(this: usize, flag: u32) {
 /// Clamps the actor to the rail and returns whether it moved.
 ///
 /// The X offset to the rail projection (`0x80111F00`) is clamped to `+-7.0`;
-/// when the actor is past the right edge it is snapped to `scene[+0x38] + 16`
-/// with a `0.5`-scaled correction, and past the left edge to
-/// `(projected + scene[+0x40]) - 16`. A final `ABS < 0.4` test forces the
+/// when the actor is left of `projected + 16` it is snapped to
+/// `scene[+0x38] + 16`, and when it is past `(projected + scene[+0x40]) - 16` to
+/// that bound, each with a `0.5`-scaled speed correction. A final `ABS < 0.4` test forces the
 /// minimum `+-0.4` speed.
 ///
 /// # Original
@@ -2171,7 +2171,7 @@ pub unsafe fn fn_80113790(this: usize) {
 ///
 /// In variant `2` it first runs the rail clamp and the lane push. After the
 /// `0x80113600` step, when `+0x500` has counted down it pushes the actor off
-/// the rail (`32.0` outside either Y bound) and always posts the `0x80375148`
+/// the rail (`32.0` outside either Y bound) and, on that path, posts the `0x80375148`
 /// lane-switch record.
 ///
 /// # Original
@@ -2353,7 +2353,8 @@ pub unsafe fn fn_80113d90(this: usize) {
 /// with [`fn_801121b0`] at `+0x7D4`/`+0x7D8` and either commits the contact
 /// (`+0x86C` cleared, `+0x87C` armed, `+0x880` set, balloon burst) or posts the
 /// `0x80375188` contact record and copies `+0x7B0` into `+0x828`. When nothing
-/// moved it refreshes the layout transform and, after five idle frames,
+/// moved it measures the distance from the previous position, counts idle
+/// frames at `+0x804` and, after five of them,
 /// re-posts the contact record.
 ///
 /// # Original
@@ -2529,7 +2530,8 @@ pub unsafe fn fn_80110b60(this: usize) {
 /// positive). Below a length of `33.0` the two `+0x394` name components are
 /// asked whether they hold `0x80375248`: when both do, the vector is doubled,
 /// written to the first actor's `+0xE8..+0xF0`, `+0x86C` is cleared and the
-/// `0x80375188` reaction is posted through slot `+0xD4`; otherwise the vector
+/// `0x80375188` reaction is posted through slot `+0xD4`. When only the first
+/// accepts, nothing is stored; otherwise the vector
 /// is stored unscaled.
 ///
 /// # Original

@@ -9,7 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DStockItem};
 
 
-/// Constructs a `dStaffCreditScore_c` object in place.
+/// Constructs a `dStockItem_c` object in place.
 ///
 /// Runs base constructor `0x8006C420`, installs class vtable `0x807E2660` at
 /// `+0x60`, initialises the layout at `+0x74`, builds the NW4R interface group,
@@ -36,8 +36,8 @@ use crate::game::layouts::{DStockItem};
 /// element constructor must be initialised.
 ///
 /// # Confidence
-/// medium - the body is explicit; the class attribution is `// inferred:` from
-/// the adjacent `dStaffCreditScore_c` table and vtable family.
+/// medium - the body is explicit; the class name is the one the name table and
+/// the `dStockItem_c::StateID_*` descriptors give.
 pub unsafe fn fn_80641d20(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
@@ -355,7 +355,7 @@ pub unsafe fn fn_80642250(this: usize) -> bool {
 
 /// Reports whether any player still has an item window open.
 ///
-/// `0x8006C5C0` is a no-argument scene query; when it reports "no", the result
+/// `0x8006C5C0` is a scene query on the screen; when it reports "no", the result
 /// is `0`. Otherwise the body asks `0x800B3B50` for the first free player id
 /// (`0xFFFFFFFF` as the excluded value) and turns "id was `0xFFFFFFFF`" into
 /// `1` with a leading-zero count shifted right by five. That is the compiler's
@@ -395,7 +395,7 @@ pub unsafe fn fn_80642340(this: u32) -> u32 {
 /// interface slot `+0x10`, recalculates the layout, resets the pane alpha
 /// through [`fn_80642470`], draws the layout, and then runs the three hidden
 /// helpers: the seven-pane rebuild `0x80642540`, the paired-single draw pass
-/// `0x80642D20` and the effect spawn [`fn_80642f30`].
+/// `0x80642D20` and the column transform [`fn_80642f30`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80642380` at `0x80642380` (144 bytes)
@@ -410,7 +410,7 @@ pub unsafe fn fn_80642340(this: u32) -> u32 {
 ///
 /// # Side effects
 /// Layout animation/draw calls, an interface transition, and three helper
-/// passes that rewrite the item panes and spawn their effect.
+/// passes that rewrite the item panes.
 ///
 /// # Safety
 /// `this` must be a live screen whose layout and interface objects are bound.
@@ -445,7 +445,7 @@ pub unsafe fn fn_80642380(this: usize) -> u32 {
 ///
 /// The `+0x8D4` timer word is a one-shot latch: when it is already `0x1E` the
 /// body returns immediately. Otherwise, as soon as layout animation
-/// `0xFFFFFFFF` reports "finished", it stores `0x1E`, reads the icon pane at
+/// named by `+0x8D4` reports "finished", it stores `0x1E`, reads the icon pane at
 /// `+0x2A0` and restores its two scale/alpha fields at `+0x44`/`+0x48` to the
 /// constant `1.0` (`0x807C8300`) - but only when one of them differs.
 ///
@@ -612,7 +612,7 @@ pub unsafe fn fn_80643300(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the global byte `0x8042AA78`, the screen slot/byte arrays, the pane
+/// Writes the byte `+0xAFC` of the manager at `0x80429F7C`, the screen slot/byte arrays, the pane
 /// dirty bytes and the window block, then dispatches one state transition.
 ///
 /// # Safety
@@ -949,7 +949,7 @@ pub unsafe fn fn_80642f30(this: usize) {
     );
 }
 
-/// Confirms the selected column and plays one of the five "column" sound cues.
+/// Confirms the selected column and plays one of the six "column" sound cues.
 ///
 /// # Original
 /// - Ghidra: `FUN_80643040` at `0x80643040` (532 bytes)
@@ -973,7 +973,7 @@ pub unsafe fn fn_80642f30(this: usize) {
 ///
 /// # Confidence
 /// medium - the guards, table indices and sound ids are literal; the role of
-/// the `0x800FC850` query and of the two `0x80354E6C`/`0x80354E80` arrays is
+/// the `0x800FC850` query and of the two `0x80354E70`/`0x80354E80` arrays is
 /// `// inferred:` from their use as pad and player status words.
 pub unsafe fn fn_80643040(owner: usize) -> u32 {
     let mode = DStockItem::at(owner).selected_column() as usize;
@@ -1048,8 +1048,8 @@ pub unsafe fn fn_80643040(owner: usize) -> u32 {
 /// Reads the `0x800B53A0` pause flag, scans the pad word at
 /// `0x80429F50 + index * 4 + 4` and, on a change, stores the direction in
 /// `+0x314` and calls the truncated cursor scanner `0x80643260`. On confirm it
-/// runs [`fn_80643040`] and sends `0x80827A68` or `0x80827968` to the interface
-/// at `+0x20C`; the cancel path sends `0x80827A28`.
+/// runs [`fn_80643040`] and sends `0x80827A68` to the interface at `+0x20C`
+/// (a cursor move sends `0x80827968`); the cancel path sends `0x80827A28`.
 ///
 /// # Safety
 /// The `0x80429F50` pad table, `0x8042A2C8` driver and `0x8042A488` sound
@@ -1301,7 +1301,7 @@ pub unsafe fn fn_80643ea0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// While the four-player slot list is empty a `0x100` press reloads the
+/// While the four-player slot list is empty a `0x100` press clears the
 /// cooldown, otherwise a `0x800` press does; when the cooldown is zero it sends
 /// `0x80827A28` to the interface at `+0x20C`, otherwise it decrements `+0x8A8`.
 ///
@@ -2119,59 +2119,9 @@ pub unsafe fn fn_806448c0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80644180` at `0x80644180` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80644180_FUN_80644180.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80644180(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0xC`.
-///
-/// # Original
-/// - Ghidra: `FUN_806441b0` at `0x806441B0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806441b0_FUN_806441b0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0xC` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0xC` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0xC`.

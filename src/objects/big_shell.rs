@@ -171,66 +171,12 @@ pub unsafe fn fn_806512f0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - same four-instruction shape as [`fn_806512f0`] with a literal `0x24`
 /// displacement.
-
-/// Second copy of the `param_1 + 0x24` state-destructor forwarder.
-///
-/// Byte-for-byte identical to [`fn_806512f0`] except for the descriptor
-/// displacement: `addi r12,r5,0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80651320` at `0x80651320` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80651320_FUN_80651320.c`
-///
-/// # Arguments
-/// * `param_1` - interface base; `param_1 + 0x24` holds the descriptor triple.
-/// * `param_2` - receiver passed in `r4`, becoming `r3` at the dispatch.
-///
-/// # Returns
-/// Nothing observable; the dispatcher's `r3` is a destructor result.
-///
-/// # Side effects
-/// Runs the interface method selected by the `param_1 + 0x24` descriptor.
-///
-/// # Safety
-/// `param_1 + 0x24` must hold a live `{self_adjust, index, table}` descriptor
-/// whose resolved slot is a callable destructor for `param_2`.
-///
-/// # Confidence
-/// high - same four-instruction shape as [`fn_806512f0`] with a literal `0x24`
-/// displacement.
 pub unsafe fn fn_80651320(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
-/// Forwards an object destructor through the interface at `param_1 + 0x18`.
-///
-/// Same literal sequence as [`fn_806512f0`]: `mr r5,r3`, `mr r3,r4`,
-/// `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-///
-/// # Original
-/// - Ghidra: `FUN_80714430` at `0x80714430` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714430_FUN_80714430.c`
-///
-/// # Arguments
-/// * `param_1` - interface base; `param_1 + 0x18` holds the descriptor triple.
-/// * `param_2` - receiver passed in `r4`, becoming `r3` at the dispatch.
-///
-/// # Returns
-/// Nothing observable; the dispatcher's `r3` is a destructor result.
-///
-/// # Side effects
-/// Runs the interface method selected by the `param_1 + 0x18` descriptor.
-///
-/// # Safety
-/// `param_1 + 0x18` must hold a live `{self_adjust, index, table}` descriptor
-/// whose resolved slot is a callable destructor for `param_2`.
-///
-/// # Confidence
-/// high - the four setup instructions before the dispatch are literal, and the
-/// displacement `0x18` matches the raw `addi r12,r5,24`.
-
+/// Releases `state` through `0x802B9280` when it is not null and `free` is positive,
+/// and returns it.
 pub unsafe fn fn_80651350(state: usize, free: i32) -> usize {
     if state != 0 && free > 0 {
         // observed: the argument is missing in the C after the prologue thunk.

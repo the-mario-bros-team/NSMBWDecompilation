@@ -111,59 +111,9 @@ pub unsafe fn fn_806775b0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806776d0` at `0x806776D0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806776d0_FUN_806776d0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806776d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80677700` at `0x80677700` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80677700_FUN_80677700.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -629,7 +579,7 @@ pub unsafe fn fn_806771c0(actor: usize) {
     DaDokanCannon::at(actor).set_ring_cursor(((index + 1) & 3) as u8);
 }
 
-/// Builds the three screen-space rectangles of the lift actor.
+/// Builds the three screen-space rectangles of the cannon.
 ///
 /// Each pass projects the actor's `+0x5C4..+0x5CC`, `+0x5F0..+0x5F8` and
 /// `+0x608..+0x610` positions through `0x80064AF0` and `0x801C0BD0`, feeds the
@@ -644,7 +594,7 @@ pub unsafe fn fn_806771c0(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80676a20_FUN_80676a20.c`
 ///
 /// # Arguments
-/// * `this` - lift actor; `+0x5C4`/`+0x5F0`/`+0x608` positions, `+0x5DC` axis
+/// * `this` - cannon actor; `+0x5C4`/`+0x5F0`/`+0x608` positions, `+0x5DC` axis
 ///   codes, `+0x5E4`/`+0x5FC` pane anchors, `+0x61C` matrix selector,
 ///   `+0x3F8`/`+0x438`/`+0x478` NW4R panes.
 ///
@@ -802,7 +752,7 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - the `houdai` actor; spawn word `+4`, position `+0xAC..+0xB4`,
-///   velocity `+0xDC..+0xE4`, stage record `+0x4D4`, rect `+0x4B8`, scale block
+///   scale `+0xDC..+0xE4`, stage record `+0x4D4`, rect `+0x4B8`, scale block
 ///   `+0x5D0`, count `+0x620`.
 ///
 /// # Returns

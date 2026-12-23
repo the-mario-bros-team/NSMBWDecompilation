@@ -54,8 +54,7 @@ pub unsafe fn fn_806551d0(actor: usize) {
     abi_call3!(0x8006_51C0, actor as u32, 6, axes.as_mut_ptr() as u32);
 }
 
-/// Re-enters the platform actor: clears the direction bit, reloads the
-/// `fence` animation and resets the mover range through `0x8007FBF0`.
+/// Re-enters the platform actor: clears the direction bit and resets the mover range through `0x8007FBF0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80655270` at `0x80655270` (144 bytes)
@@ -459,59 +458,9 @@ pub unsafe fn fn_80655da0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80655ec0` at `0x80655EC0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80655ec0_FUN_80655ec0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80655ec0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80655ef0` at `0x80655EF0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80655ef0_FUN_80655ef0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -557,7 +506,7 @@ pub unsafe fn fn_80655ef0(interface: usize, object: u32) -> u32 {
 ///
 /// # Side effects
 /// Loads `s_block_taru_807e5be0` from `s_g3d_block_taru_brres_807e5bc8` and
-/// writes `+0x3EC` and the model `+0x430`.
+/// writes `+0x3EC` and the model holder `+0x3F0`.
 ///
 /// # Safety
 /// `actor` must be a live actor and the main.dol resource manager at
@@ -686,7 +635,7 @@ pub unsafe fn fn_80653c50(actor: usize) {
 /// # Side effects
 /// For kind `0x1A2`, calls the hit query through the interface at `+0x394` and
 /// [`fn_80654700`] when it reports contact. Otherwise, for player states 1 and
-/// 2, calls the actor's virtual `+0xE0` and writes state `5` at `+0x6A8`.
+/// 2, calls the event object's virtual `+0xE0` and writes state `5` at `+0x6A8`.
 ///
 /// # Safety
 /// `event` must be live and carry a valid interface at `+0x394` and vtable at
@@ -1045,8 +994,8 @@ pub unsafe fn fn_806549a0(actor: usize, rider: usize, slot: u32) -> u32 {
     )
 }
 
-/// Picks the closest live rider in front of or behind the platform and asks for
-/// its effect anchor.
+/// Asks for the effect anchor of every live rider in front of or behind the
+/// platform that has the mask bit.
 ///
 /// # Original
 /// - Ghidra: `FUN_80654A50` at `0x80654A50` (308 bytes)
@@ -1069,7 +1018,7 @@ pub unsafe fn fn_806549a0(actor: usize, rider: usize, slot: u32) -> u32 {
 ///
 /// # Side effects
 /// Walks the `+0x5B4` rider chain through `0x80075230`, writes `out` and calls
-/// [`fn_806549a0`] for the nearest rider.
+/// [`fn_806549a0`] for each such rider.
 ///
 /// # Safety
 /// The owner chain, every rider and `out` (when nonzero) must be valid.
@@ -1543,7 +1492,7 @@ pub unsafe fn fn_80653bc0(this: usize) {
 ///   anything else = `+0x70`).
 ///
 /// # Returns
-/// `1` when the selected extent is negative and `2.0 * -extent` is below the
+/// `1` when the selected extent is negative and `-extent` times the float at `0x807C8854` is below the
 /// table entry selected by the sign of `other->[+4]->+0xEC`, otherwise `0`.
 ///
 /// # Side effects

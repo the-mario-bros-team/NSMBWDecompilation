@@ -139,36 +139,8 @@ pub unsafe fn fn_806f8eb0(base: usize, index: u32, delta: i32) {
     platform::write_i32(record + 0x78, platform::read_i32(record + 0x78) + 1);
 }
 
-/// Forwards an interface-dispatch request through `first + 0x18`.
-///
-/// Same four-instruction setup as [`fn_806f8a10`]: `mr r5,r3`, `mr r3,r4`,
-/// `addi r12,r5,24`, `bl 0x802DCBFC`. Its sibling [`fn_806f9890`] forwards the
-/// neighbouring descriptor at `first + 0xC`, and the registration helper
-/// [`fn_806f98c0`] follows directly below.
-///
-/// # Original
-/// - Ghidra: `FUN_806F9860` at `0x806F9860` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f9860_FUN_806f9860.c`
-///
-/// # Arguments
-/// * `first` - interface base; `first + 0x18` holds the descriptor triple.
-/// * `second` - receiver arriving in `r4`, which becomes the dispatch `r3`.
-///
-/// # Returns
-/// Nothing observable; the dispatcher's `r3` survives the wrapper unchanged.
-///
-/// # Side effects
-/// Runs the interface method selected by the `first + 0x18` descriptor.
-///
-/// # Safety
-/// `first + 0x18` must hold a live `{self_adjust, index, table}` descriptor
-/// whose resolved slot is callable with `second` as its receiver.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,24` / `bl 0x802DCBFC` are the
-/// entire body, and the branch displacement resolves to the shipped dispatcher.
-
+/// Releases `this` through `0x802B9280` when it is not null and `free` is positive,
+/// and returns it.
 pub unsafe fn fn_806f8d50(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);

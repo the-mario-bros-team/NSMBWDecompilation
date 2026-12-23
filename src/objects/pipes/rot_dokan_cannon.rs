@@ -12,7 +12,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaRotDokanCannon};
 
 
-/// Runs the armed-arm countdown and releases the actor at its end.
+/// Runs the armed-arm countdown.
 ///
 /// # Original
 /// - Ghidra: `FUN_80732010` at `0x80732010` (164 bytes)
@@ -165,7 +165,7 @@ pub unsafe fn fn_80732230(actor: usize) {
 }
 
 
-/// Constructs a `daRotDokan_c` rotating pipe (`0xA08` bytes).
+/// Constructs a `daRotDokanCannon_c` rotating pipe (`0xA08` bytes).
 ///
 /// Besides the class vtable `0x8080D0F8` at `+0x60`, the object carries an
 /// interface vtable `0x8080D1D8` at `+0x3D0` with a self pointer at `+0x3D4`,
@@ -731,7 +731,7 @@ pub unsafe fn fn_80731f30(actor: usize) -> u32 {
     inside as u32
 }
 
-/// Emits the world-map enemy's four-direction burst pattern.
+/// Emits the cannon's four-direction burst pattern.
 ///
 /// Probes four compass directions at radius `24.0` around the actor's feet,
 /// skips the actor's own facing index, spawns `Wm_en_burst_s`-family bursts at up
@@ -744,7 +744,7 @@ pub unsafe fn fn_80731f30(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807318f0_FUN_807318f0.c`
 ///
 /// # Arguments
-/// * `this` - world-map enemy; probe centre `+0x978`/`+0x97C`, extra burst
+/// * `this` - cannon actor; probe centre `+0x978`/`+0x97C`, extra burst
 ///   coordinates `+0x984..+0x9A0`, mode `+0x9CC`, angle `+0x9D4` (`i16`).
 ///
 /// # Returns
@@ -1327,7 +1327,8 @@ pub unsafe fn fn_807316f0(this: usize, rider: usize) {
 /// `0` - arms phase `2`. Phase `2` either seeds both slots with the `1.15` /
 /// `1.075` pair (first visit) or steps the level counter `+0x9E8` with `1.0`
 /// and toggles `+0x9F8`; once the counter passes `2` the machine shuts down by
-/// zeroing `+0x9E4`, `+0xA05` and the six `0x94C..0x974` scale words.
+/// zeroing `+0x9E4` and `+0xA05` and writing `1.0` to the nine `0x94C..0x974`
+/// scale words.
 /// Every other phase falls through to the shared tail, which publishes
 /// `+0x9A8` into `+0x94C`, stores `+0x9AC` into the four-entry ring at
 /// `+0x9B8`, republishes the oldest ring entry into `+0x950` (the ring index
@@ -1490,59 +1491,9 @@ pub unsafe fn fn_80731d10(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80732770` at `0x80732770` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80732770_FUN_80732770.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80732770(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_807327a0` at `0x807327A0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807327a0_FUN_807327a0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
