@@ -396,7 +396,7 @@ pub unsafe fn fn_806c12f0(this: usize) {
 pub unsafe fn fn_806c1040(this: usize, value: i16) {
     let n = DaLadder::at(this).unk_527().wrapping_add(1) & 0x1F;
     DaLadder::at(this).set_unk_527(n);
-    platform::write_u16(this + 0x4E4 + n as usize * 2, value as u16);
+    platform::write_u16(this + DaLadder::OFFSET_UNK_4E4 + n as usize * 2, value as u16);
 
     let cnt = DaLadder::at(this).unk_526();
     let den = cnt as i32 * cnt as i32;
@@ -407,14 +407,14 @@ pub unsafe fn fn_806c1040(this: usize, value: i16) {
             // after every step, so the index is `(n - 2*i) & 31`.
             let idx = ((n as i32) - 2 * i) & 0x1F;
             let d = cnt as i32 - i;
-            let sample = platform::read_u16(this + 0x4E4 + idx as usize * 2) as i16 as i32;
+            let sample = platform::read_u16(this + DaLadder::OFFSET_UNK_4E4 + idx as usize * 2) as i16 as i32;
             let out = sample * (den - d * d) / den;
-            platform::write_u16(this + 0x4C4 + i as usize * 2, out as i16 as u16);
+            platform::write_u16(this + DaLadder::OFFSET_UNK_4C4 + i as usize * 2, out as i16 as u16);
             i += 1;
         }
     }
 
-    let mut p = this + 0x4C4;
+    let mut p = this + DaLadder::OFFSET_UNK_4C4;
     let end = p + cnt as usize * 2;
     let mut prev: i32 = 0;
     loop {
