@@ -1,8 +1,8 @@
 //! daEnJugem_c: the Lakitu cloud (jugem model, g3d/jugem.brres), a world-map cloud actor of 0x728 bytes.
-//! It attaches to a player (fn_80a92e10) and releases it (fn_80a92ed0); the chaser step is fn_80a92f40.
+//! It attaches to a player (da_en_jugem_initialize_state_cloud_move) and releases it (da_en_jugem_finalize_state_cloud_move); the chaser step is da_en_jugem_execute_state_cloud_move.
 //! States named by the scan: EntryBlock, EntryJugem, Move, Escape, CloudWait, CloudMove.
-//! Dive and rise steps are fn_80a92800 and fn_80a925c0; the model and animation are built in fn_80a920d0.
-//! Start reading at fn_80a91640 (construction) and fn_80a92f40 (per-frame chase).
+//! Dive and rise steps are da_en_jugem_execute_state_entry_jugem and da_en_jugem_execute_state_entry_block; the model and animation are built in fn_80a920d0.
+//! Start reading at da_en_jugem_post_draw (construction) and da_en_jugem_execute_state_cloud_move (per-frame chase).
 
 #![allow(unused_imports)]
 
@@ -96,7 +96,7 @@ const STR_WM_EN_MOVECLOUD: u32 = 0x80B5_08F8;
 /// # Confidence
 /// medium - the arithmetic is explicit, but the two `u16` entry fields are
 /// named only by their position in the player entry array.
-pub unsafe fn fn_80a92450(actor: usize) {
+pub unsafe fn da_en_jugem_initialize_state_entry_block(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -170,7 +170,7 @@ pub unsafe fn fn_80a92450(actor: usize) {
 /// # Confidence
 /// high - all branches and stores are explicit; the two untranslated
 /// callees are kept by address.
-pub unsafe fn fn_80a925c0(actor: usize) {
+pub unsafe fn da_en_jugem_execute_state_entry_block(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let body = DBaseActor::at(actor);
     let cap = ro_f32(F_1_25);
@@ -249,7 +249,7 @@ pub unsafe fn fn_80a925c0(actor: usize) {
 /// # Confidence
 /// high - every arithmetic step, the matrix helper and the sound id are
 /// explicit.
-pub unsafe fn fn_80a92710(actor: usize) {
+pub unsafe fn da_en_jugem_initialize_state_entry_jugem(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let body = DBaseActor::at(actor);
     jugem.set_dive_count(0);
@@ -306,7 +306,7 @@ pub unsafe fn fn_80a92710(actor: usize) {
 /// # Confidence
 /// high - the flow matches the export; the export's `GQR0`/`ldexpf` lines
 /// are compiler paired-single artefacts, not code, and are omitted.
-pub unsafe fn fn_80a92800(actor: usize) {
+pub unsafe fn da_en_jugem_execute_state_entry_jugem(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let body = DBaseActor::at(actor);
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -401,7 +401,7 @@ pub unsafe fn fn_80a92800(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the name accessor and both stores are explicit.
-pub unsafe fn fn_80a929b0(actor: usize) {
+pub unsafe fn da_en_jugem_initialize_state_move(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -453,7 +453,7 @@ pub unsafe fn fn_80a929b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three-way attack branch and every store are explicit.
-pub unsafe fn fn_80a92a50(actor: usize) {
+pub unsafe fn da_en_jugem_execute_state_move(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -526,8 +526,8 @@ pub unsafe fn fn_80a92a50(actor: usize) {
 /// The contact actor, `0x80A91D70` and `0x80A91F40` must be valid.
 ///
 /// # Confidence
-/// high - the body is a strict subset of [`fn_80a92a50`].
-pub unsafe fn fn_80a92bc0(actor: usize) {
+/// high - the body is a strict subset of [`da_en_jugem_execute_state_move`].
+pub unsafe fn da_en_jugem_execute_state_escape(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -589,7 +589,7 @@ pub unsafe fn fn_80a92bc0(actor: usize) {
 /// # Confidence
 /// medium - every branch is explicit; `0x80A922C0` is printed without its
 /// argument, which is forwarded here from `actor`.
-pub unsafe fn fn_80a92ca0(actor: usize) {
+pub unsafe fn da_en_jugem_execute_state_cloud_wait(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let body = DBaseActor::at(actor);
     if fn_80a922c0(actor) != 0 {
@@ -676,7 +676,7 @@ pub unsafe fn fn_80a92ca0(actor: usize) {
 ///
 /// # Confidence
 /// high - the selector, the transform copy and both stores are explicit.
-pub unsafe fn fn_80a92e10(actor: usize) {
+pub unsafe fn da_en_jugem_initialize_state_cloud_move(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -725,7 +725,7 @@ pub unsafe fn fn_80a92e10(actor: usize) {
 ///
 /// # Confidence
 /// high - the lookup, the guarded call and the sentinel store are explicit.
-pub unsafe fn fn_80a92ed0(actor: usize) {
+pub unsafe fn da_en_jugem_finalize_state_cloud_move(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let index = jugem.player_index() as i8 as i32;
     let player = if jugem.attach_mode() == 0 {
@@ -769,7 +769,7 @@ pub unsafe fn fn_80a92ed0(actor: usize) {
 /// (the export's `int` fields are the `f32` fields noted above); the four
 /// `0x8005E4F0..0x8005E520` predicates and `0x80A922C0` are `main.dol`/module
 /// helpers whose contracts are read from this body's use only.
-pub unsafe fn fn_80a92f40(this: usize) {
+pub unsafe fn da_en_jugem_execute_state_cloud_move(this: usize) {
     let jugem = DaEnJugem::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1001,7 +1001,7 @@ pub unsafe fn fn_80a92f40(this: usize) {
 /// # Confidence
 /// high - the size, vtable and every store are explicit; the class label is
 /// inferred from the adjacent strings.
-pub unsafe fn fn_80a91640() -> usize {
+pub unsafe fn da_en_jugem_post_draw() -> usize {
     let actor = call1(F_BASE_NW, 0x728) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -1046,7 +1046,7 @@ pub unsafe fn fn_80a91640() -> usize {
 ///
 /// # Confidence
 /// high - the flag mask, lookup, two-way store and return are explicit.
-pub unsafe fn fn_80a91b40(actor: usize) -> u32 {
+pub unsafe fn da_en_jugem_do_delete(actor: usize) -> u32 {
     let jugem = DaEnJugem::at(actor);
     let en = DEn::at(actor);
     let fbase = FBase::at(actor);
@@ -1086,7 +1086,7 @@ pub unsafe fn fn_80a91b40(actor: usize) -> u32 {
 /// # Confidence
 /// high - the null guard and the forward are explicit; the callee body is
 /// outside this run and is called by address.
-pub unsafe fn fn_80a91ea0(param_1: u32, _param_2: u32, param_3: usize) {
+pub unsafe fn da_en_jugem_normal_vs_pl_hit_check(param_1: u32, _param_2: u32, param_3: usize) {
     let target = JugemContactRec::at(param_3).target();
     if target == 0 {
         return;
@@ -1116,7 +1116,7 @@ pub unsafe fn fn_80a91ea0(param_1: u32, _param_2: u32, param_3: usize) {
 ///
 /// # Confidence
 /// high - the null guard and the forward are explicit.
-pub unsafe fn fn_80a91ec0(param_1: u32, _param_2: u32, param_3: usize) {
+pub unsafe fn da_en_jugem_normal_vs_yoshi_hit_check(param_1: u32, _param_2: u32, param_3: usize) {
     let target = JugemContactRec::at(param_3).target();
     if target == 0 {
         return;
@@ -1445,7 +1445,7 @@ pub unsafe fn fn_80a923b0(first: f64, second: f64, actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the `count > 0` test are explicit.
-pub unsafe fn fn_80a93990(node: usize, count: i32) -> usize {
+pub unsafe fn da_en_jugem_create(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if 0 < count {
@@ -1704,7 +1704,7 @@ pub unsafe fn fn_80a91f40(actor: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a93ab0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_jugem_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1731,7 +1731,7 @@ pub unsafe fn fn_80a93ab0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a93ae0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_jugem_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

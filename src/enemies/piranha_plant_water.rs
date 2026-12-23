@@ -1,6 +1,6 @@
 //! daEnWaterPakkun_c: the water Pakkun (Wm_en_pakkun), a piranha plant that rises out of the water toward a target above it, bobs in place and sweats.
 //! States (from the scan's state tables): FooRise, FooRise_End, FooFall, FooFall_End, Hurry, DieFall.
-//! Start at fn_80b23960 (FooRise frame) and fn_80b23be0 (FooFall frame). The constructor is fn_80b22ba0; the model and animation bind is fn_80b22e00.
+//! Start at da_en_water_pakkun_execute_state_foo_rise (FooRise frame) and da_en_water_pakkun_execute_state_foo_fall (FooFall frame). The constructor is da_en_water_pakkun_create_80b22ba0; the model and animation bind is fn_80b22e00.
 //! The bob is fn_80b23480; the clip rebind shared by the states is fn_80b23890; the target name test is fn_80b23720.
 
 #![allow(unused_imports)]
@@ -68,7 +68,7 @@ const F_1_2: usize = 0x80B3_28EC;
 /// medium - the guard, the height test and the countdown are literal; the
 /// state record at `0x80B79678` and the two untranslated helpers are named by
 /// address only.
-pub unsafe fn fn_80b23960(actor: usize) {
+pub unsafe fn da_en_water_pakkun_execute_state_foo_rise(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let multi = DActorMultiState::at(actor);
     let body = DBaseActor::at(actor);
@@ -126,7 +126,7 @@ pub unsafe fn fn_80b23960(actor: usize) {
 /// # Confidence
 /// medium - the guard and the name test are literal; the state record and the
 /// two untranslated helpers are named by address only.
-pub unsafe fn fn_80b23ab0(actor: usize) {
+pub unsafe fn da_en_water_pakkun_execute_state_foo_rise_end(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, pakkun.target_id()) as usize;
 
@@ -176,7 +176,7 @@ pub unsafe fn fn_80b23ab0(actor: usize) {
 /// # Confidence
 /// medium - the guard and the reversed height test are literal; the state
 /// record and the two untranslated helpers are named by address only.
-pub unsafe fn fn_80b23be0(actor: usize) {
+pub unsafe fn da_en_water_pakkun_execute_state_foo_fall(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let multi = DActorMultiState::at(actor);
     let body = DBaseActor::at(actor);
@@ -234,7 +234,7 @@ pub unsafe fn fn_80b23be0(actor: usize) {
 /// # Confidence
 /// medium - the guard and the name test are literal; the state record and the
 /// two untranslated helpers are named by address only.
-pub unsafe fn fn_80b23d30(actor: usize) {
+pub unsafe fn da_en_water_pakkun_execute_state_foo_fall_end(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, pakkun.target_id()) as usize;
 
@@ -281,7 +281,7 @@ pub unsafe fn fn_80b23d30(actor: usize) {
 /// # Confidence
 /// high - the two operations are literal; only the selector body is
 /// untranslated.
-pub unsafe fn fn_80b23e30(actor: usize) {
+pub unsafe fn da_en_water_pakkun_initialize_state_hurry(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     call3_f64(
         rel(W110_FN_80B23890),
@@ -312,7 +312,7 @@ pub unsafe fn fn_80b23e30(actor: usize) {
 /// # Confidence
 /// medium - the call sequence and the effect name are literal; the sway helper
 /// at `0x80B23480` is untranslated.
-pub unsafe fn fn_80b23e80(actor: usize) {
+pub unsafe fn da_en_water_pakkun_execute_state_hurry(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     invoke_slot(pakkun.body_mdl().addr as usize, 0x1C);
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
@@ -357,7 +357,7 @@ pub unsafe fn fn_80b23e80(actor: usize) {
 /// medium - every store is literal; the two `0x8042CCxx` operands are `f32`
 /// values promoted to `f64`, following the identical wave-15 call site of
 /// `0x800E20A0`.
-pub unsafe fn fn_80b23f00(actor: usize) {
+pub unsafe fn da_en_water_pakkun_initialize_state_die_fall(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -442,7 +442,7 @@ pub unsafe fn fn_80b23f00(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80b247b0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_water_pakkun_create_80b247b0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -470,8 +470,8 @@ pub unsafe fn fn_80b247b0(state: usize, mode: i32) -> usize {
 /// `state` must be null or a live object of this class.
 ///
 /// # Confidence
-/// high - the body is the same literal guard/call pair as [`fn_80b247b0`].
-pub unsafe fn fn_80b24810(state: usize, mode: i32) -> usize {
+/// high - the body is the same literal guard/call pair as [`da_en_water_pakkun_create_80b247b0`].
+pub unsafe fn da_en_water_pakkun_create_80b24810(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -568,7 +568,7 @@ pub unsafe fn fn_80b24960(object: usize) -> usize {
 /// # Confidence
 /// medium - the shape is literal; the two `main.dol` callees are named only by
 /// their role.
-pub unsafe fn fn_80b24a40(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_water_pakkun_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -601,7 +601,7 @@ pub unsafe fn fn_80b24a40(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established.
-pub unsafe fn fn_80b24b00(first: u32, second: u32) {
+pub unsafe fn da_en_water_pakkun_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -625,8 +625,8 @@ pub unsafe fn fn_80b24b00(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80b24b00`]; only the address differs.
-pub unsafe fn fn_80b24b30(first: u32, second: u32) {
+/// low - same literal reshuffle as [`da_en_water_pakkun_draw`]; only the address differs.
+pub unsafe fn da_en_water_pakkun_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -690,7 +690,7 @@ pub unsafe fn fn_80b23200(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the constant return are literal.
-pub unsafe fn fn_80b232b0(actor: usize, _context: u32, record: usize) -> u32 {
+pub unsafe fn da_en_water_pakkun_hit_callback_yoshi_hip_attk(actor: usize, _context: u32, record: usize) -> u32 {
     let value = platform::read_u32(record + 4);
     call2(D_EN_FUMISTEP_SE, actor as u32, value);
     call2(vmethod(actor + DActor::OFFSET_VPTR, 0, 0x258), actor as u32, value);
@@ -776,7 +776,7 @@ pub unsafe fn fn_80b23610(actor: usize) {
 /// # Confidence
 /// high - the allocation size, vtable stores and every field offset are
 /// literal; the body ends with the `mr r3,r29` return of the allocation.
-pub unsafe fn fn_80b22ba0() -> usize {
+pub unsafe fn da_en_water_pakkun_create_80b22ba0() -> usize {
     let actor = call1(F_BASE_NW, 0x858) as usize;
 
     if actor != 0 {

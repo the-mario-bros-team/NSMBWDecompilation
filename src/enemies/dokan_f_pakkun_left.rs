@@ -19,7 +19,7 @@ const STATE_80358084: u32 = 0x8035_8084;
 ///
 /// `0x801628C0(0x760)`, the base constructor `0x800281C0`, then the class
 /// vtable `0x80B43744` at `+0x60`. Folded to the shape already described for
-/// [`fn_80a4cba0`].
+/// [`da_en_dokan_f_pakkun_down_c_class_init`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a4d8e0` at `0x80A4D8E0` (76 bytes)
@@ -38,7 +38,7 @@ const STATE_80358084: u32 = 0x8035_8084;
 /// # Confidence
 /// medium - the size and the vtable store are literal; the base constructor's
 /// receiver is only implicit in `r3`.
-pub unsafe fn fn_80a4d8e0() -> usize {
+pub unsafe fn da_en_dokan_f_pakkun_left_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x760) as usize;
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed

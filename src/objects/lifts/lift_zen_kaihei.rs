@@ -36,7 +36,7 @@ use crate::game::layouts::{FBase};
 /// medium - the four calls are literal; `0x806E4F10` is the jump-table switch
 /// whose targets Ghidra could not recover, so it and `0x806E4F30` stay as
 /// address-only calls.
-pub unsafe fn fn_806e5680(actor: usize) {
+pub unsafe fn execute_state_move_normal_806e5680(actor: usize) {
     // observed: the export prints `FUN_806e4f10()` and `FUN_806e4f30(param_1)`
     // with the actor dropped from the first call.
     abi_call1!(crate::platform::rel(0x806E_4F10), actor);

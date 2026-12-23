@@ -35,7 +35,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - every store, table read, virtual call and sound id is explicit.
-pub unsafe fn fn_806b5ce0(actor: usize) {
+pub unsafe fn da_kokoopa_ball_initialize_state_move(actor: usize) {
     DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AA78))));
     DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AB08))));
     DBaseActor::at(actor).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_AA88)));
@@ -91,7 +91,7 @@ pub unsafe fn fn_806b5ce0(actor: usize) {
 /// high - all five virtual slots and the two `0x8015F340` calls are literal; the
 /// `unaff_GQR0` noise at the head and tail is the prologue/epilogue spill pair
 /// described in `docs/REL_ELF_MAPPING.md` and is omitted.
-pub unsafe fn fn_806b5e00(this: usize) {
+pub unsafe fn da_kokoopa_ball_execute_state_move(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_AA64)); // 0.0
     let one = platform::read_f32(crate::platform::rel(0x807C_AA68)); // 1.0
     let back = platform::read_f32(crate::platform::rel(0x807C_AB10)); // -1.0
@@ -1127,7 +1127,7 @@ pub unsafe fn fn_806b4b20(this: usize, other: usize) {
 /// high - the guard, both offsets and both constants were re-read from the raw
 /// words (`0x807C_AA64` = `0.0f` loaded by `lfs`, not the double the C prints;
 /// `0x807C_AA68` = `1.0f`). `// unknown:` the element contract of `0x800E_81C0`
-/// (the same helper the translated [`fn_806bf2c0`] calls with a count), here
+/// (the same helper the translated [`da_koopa_ship_for_airship_demo_initialize_state_demo_wait`] calls with a count), here
 /// invoked with `r4 = 0`.
 pub unsafe fn fn_806b4ed0(this: usize, value: u16) {
     if DaKokoopaBall::at(this).unk_6ec() != 0 {

@@ -33,7 +33,7 @@ use crate::game::layouts::{DaEnBlockHatenaPlayerDelta};
 /// # Confidence
 /// medium - the two guards and both calls are literal; `0x80A20900` is not
 /// translated (its export carries GQR conversion artifacts).
-pub unsafe fn fn_80a20e70(this: usize) {
+pub unsafe fn execute_state_wait_80a20e70(this: usize) {
     if DaEnBlockHatenaPlayer::at(this).state() != 3 {
         crate::platform::in_frame(crate::platform::rel(0x80A2_0BD0u32), || fn_80a20bd0(this));
         if DaEnBlockHatenaPlayer::at(this).carrier() != 0 {
@@ -68,7 +68,7 @@ pub unsafe fn fn_80a20e70(this: usize) {
 /// high - the allocation size, both vtable stores and every sub-object offset
 /// are literal. The base constructor is printed without arguments, so `this`
 /// is passed explicitly and the call is marked `// inferred:`.
-pub unsafe fn fn_80a20130() -> usize {
+pub unsafe fn class_init_80a20130() -> usize {
     let actor = call1(FN_801628C0, 0x708) as usize;
     if actor != 0 {
         // inferred: `0x80094E80` is the shared enemy base constructor; the

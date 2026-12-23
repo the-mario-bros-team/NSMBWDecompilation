@@ -35,7 +35,7 @@ use crate::game::layouts::{DaEnCoinVector};
 /// # Confidence
 /// medium - the two calls and the literal `1` are explicit; the receiver of
 /// `0x80027DD0` is inferred from the live `r3`.
-pub unsafe fn fn_80a401d0(actor: usize) {
+pub unsafe fn initialize_state_swim_down(actor: usize) {
     // inferred: Ghidra prints no argument for 0x80027DD0, but the actor is
     // still live in r3 at the call.
     call1(W77_FN_80027DD0, actor as u32);
@@ -65,7 +65,7 @@ pub unsafe fn fn_80a401d0(actor: usize) {
 /// # Confidence
 /// medium - all four calls are literal; `0x80A3F450`'s argument is inferred
 /// from the live `r3`.
-pub unsafe fn fn_80a40220(actor: usize) {
+pub unsafe fn execute_state_swim_down(actor: usize) {
     // inferred: the local guard receives the actor in r3.
     if call1(crate::platform::rel(W77_FN_80A3F450), actor as u32) == 0 {
         call1(FN_8006CDE0, actor as u32);
@@ -107,7 +107,7 @@ pub unsafe fn fn_80a40220(actor: usize) {
 /// # Confidence
 /// medium - the table indexing, the sign test and the effect call are literal;
 /// the counter's game meaning is inferred from the `count - 1` variant word.
-pub unsafe fn fn_80a40390(actor: usize) {
+pub unsafe fn execute_state_swim(actor: usize) {
     call1(crate::platform::rel(W77_FN_80A3F450), actor as u32);
     call1(FN_8006CD40, actor as u32);
     call1(crate::platform::rel(W77_FN_80A3F660), actor as u32);
@@ -165,7 +165,7 @@ pub unsafe fn fn_80a40390(actor: usize) {
 ///
 /// # Confidence
 /// high - the lookup, the branch and the vtable call are literal.
-pub unsafe fn fn_80a404a0(actor: usize) {
+pub unsafe fn execute_state_five_block_wait(actor: usize) {
     if call1(FN_80162D00, DaEnCoin::at(actor).object_handle()) == 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
@@ -203,7 +203,7 @@ pub unsafe fn fn_80a404a0(actor: usize) {
 /// # Confidence
 /// medium - the flag test, the two writes and the retire call are literal; the
 /// receiver of `0x8006CD40` is inferred from the live `r3`.
-pub unsafe fn fn_80a40530(actor: usize) {
+pub unsafe fn execute_state_five_block_move(actor: usize) {
     if (DaEnCoin::at(actor).retire_flags() & 1) == 0 {
         // inferred: 0x8006CD40 receives the actor in r3 with no printed
         // argument.
@@ -257,7 +257,7 @@ pub unsafe fn fn_80a40530(actor: usize) {
 /// # Confidence
 /// medium - every offset, the mode test and the timer are literal; the
 /// argument of the `+0x3C0` slot and of `0x80060250` is inferred from `r3`.
-pub unsafe fn fn_80a40630(actor: usize) {
+pub unsafe fn execute_state_demo_up_80a40630(actor: usize) {
     // inferred: 0x8006CDE0 receives the actor in r3 with no printed argument.
     call1(FN_8006CDE0, actor as u32);
 
@@ -322,7 +322,7 @@ pub unsafe fn fn_80a40630(actor: usize) {
 ///
 /// # Confidence
 /// high - the table index, the three stores and the two counters are literal.
-pub unsafe fn fn_80a40740(actor: usize) {
+pub unsafe fn initialize_state_egg_block(actor: usize) {
     // inferred: 0x80027DD0 receives the actor in r3 with no printed argument.
     call1(W77_FN_80027DD0, actor as u32);
 
@@ -349,7 +349,7 @@ pub unsafe fn fn_80a40740(actor: usize) {
 /// - `this`: the `0xA95`-state actor; flag `+0x45D`, model holder `+0x534`.
 ///
 /// # Side effects
-/// May call [`fn_80a3f660`], release the `+0x534` holder and call
+/// May call [`turn_yaw_and_flip`], release the `+0x534` holder and call
 /// `0x80064D10(this, 1)`.
 ///
 /// # Safety
@@ -358,12 +358,12 @@ pub unsafe fn fn_80a40740(actor: usize) {
 /// # Confidence
 /// medium - every guard and call is literal; the `+0x9002C`/`+0x8FEC4` reads
 /// follow the stage-object convention of [`fn_80a98ea0`].
-pub unsafe fn fn_80a3fb80(this: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || fn_80a3f450(this)) != 0 {
+pub unsafe fn execute_state_move_80a3fb80(this: usize) {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || can_run(this)) != 0 {
         return;
     }
     if platform::read_u8(this + DEn::OFFSET_IN_WATER) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A3_F660u32), || fn_80a3f660(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A3_F660u32), || turn_yaw_and_flip(this));
     }
 
     let stage = platform::read_u32(W117_DAT_80429DD0) as usize;
@@ -397,7 +397,7 @@ pub unsafe fn fn_80a3fb80(this: usize) {
 /// # Confidence
 /// high - the mode word, the four placement constants, the speed seeds and the
 /// RNG call are literal.
-pub unsafe fn fn_80a3fc20(this: usize) {
+pub unsafe fn initialize_state_wait_down_80a3fc20(this: usize) {
     DaEnCoin::at(this).set_form((0x10) as i32);
     call6_f64x4(
         W117_FN_8007FBF0,
@@ -438,7 +438,7 @@ pub unsafe fn fn_80a3fc20(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the random call, the sign test and the tail are literal.
-pub unsafe fn fn_80a3fcc0(this: usize) {
+pub unsafe fn execute_state_wait_down_80a3fcc0(this: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || fn_80a3fac0(this)) != 0 {
         return;
     }
@@ -484,7 +484,7 @@ pub unsafe fn fn_80a3fcc0(this: usize) {
 /// medium - the tables, the masks and the `2^52` conversion are literal; the
 /// per-entry meanings of `0x80B2C588`/`0x80B2C5A8`/`0x80B2C5B8` are not
 /// established.
-pub unsafe fn fn_80a3fd70(this: usize) {
+pub unsafe fn initialize_state_jump_80a3fd70(this: usize) {
     // inferred: 0x80027DD0 receives the actor in r3 with no printed argument.
     call1(W117_FN_80027DD0, this as u32);
 
@@ -543,7 +543,7 @@ pub unsafe fn fn_80a3fd70(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the four calls are literal.
-pub unsafe fn fn_80a3fec0(this: usize) {
+pub unsafe fn execute_state_jump_80a3fec0(this: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || fn_80a3fac0(this)) != 0 {
         return;
     }
@@ -579,7 +579,7 @@ pub unsafe fn fn_80a3fec0(this: usize) {
 /// # Confidence
 /// high - the guard-free body, the mask, the bias cancellation and the four
 /// stores are literal.
-pub unsafe fn fn_80a3ff30(this: usize) {
+pub unsafe fn initialize_state_down_80a3ff30(this: usize) {
     // inferred: 0x80027DD0 receives the actor in r3 with no printed argument.
     call1(W117_FN_80027DD0, this as u32);
 
@@ -624,8 +624,8 @@ pub unsafe fn fn_80a3ff30(this: usize) {
 /// # Confidence
 /// medium - every branch, table and store is literal; the phase meanings are
 /// inferred from the `0x802EE4E0` ladder.
-pub unsafe fn fn_80a3fff0(this: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || fn_80a3f450(this)) != 0 {
+pub unsafe fn execute_state_down(this: usize) {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || can_run(this)) != 0 {
         return;
     }
 
@@ -730,7 +730,7 @@ pub unsafe fn fn_80a3fff0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two counters and every call are literal.
-pub unsafe fn fn_80a407d0(actor: usize) {
+pub unsafe fn execute_state_egg_block(actor: usize) {
     if call1(crate::platform::rel(W77_FN_80A3F450), actor as u32) != 0 {
         return;
     }
@@ -789,7 +789,7 @@ pub unsafe fn fn_80a407d0(actor: usize) {
 ///
 /// # Confidence
 /// high - every table, constant and store is literal.
-pub unsafe fn fn_80a40880(actor: usize) {
+pub unsafe fn initialize_state_block_jump(actor: usize) {
     let index = ((FBase::at(actor).params() >> 2) & 0x3C) as usize;
 
     DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W126_DAT_80B2C638) + index)));
@@ -833,7 +833,7 @@ pub unsafe fn fn_80a40880(actor: usize) {
 
 /// Second re-arm step, gated by the `+0xA88` timer helper.
 ///
-/// When [`fn_80a3fb30`] reports zero the shared updates run and the engine
+/// When [`tick_rearm_timer`] reports zero the shared updates run and the engine
 /// action query `0x80027A70` decides whether the actor may attack: on zero it
 /// raises the `0x80027B00` request and, if `0x80065110` reports a live target,
 /// switches the actor with `0x80027D00`. The tail always runs the shared
@@ -858,8 +858,8 @@ pub unsafe fn fn_80a40880(actor: usize) {
 ///
 /// # Confidence
 /// high - every branch and call is literal.
-pub unsafe fn fn_80a409d0(actor: usize) {
-    if fn_80a3fb30(actor) != 0 {
+pub unsafe fn execute_state_block_jump(actor: usize) {
+    if tick_rearm_timer(actor) != 0 {
         return;
     }
     call1(FN_8006CDE0, actor as u32);
@@ -882,11 +882,11 @@ pub unsafe fn fn_80a409d0(actor: usize) {
 
 /// Third speed-table initialiser: the `0x80B2C690` x-speed variant.
 ///
-/// Same shape as [`fn_80a40880`] but the per-pattern table provides the first
+/// Same shape as [`initialize_state_block_jump`] but the per-pattern table provides the first
 /// speed word (`+0xE8`) directly. It sets the `+0xA9A` "retired" byte, seeds
 /// `+0xAA8 = 8`, zeroes the other two speed words, steps the x speed toward the
 /// constant at `0x80B2C53C` by `0x80B2C5FC`, and then runs the same
-/// model/state tail as [`fn_80a40880`], ending with the `0x80027A70` action
+/// model/state tail as [`initialize_state_block_jump`], ending with the `0x80027A70` action
 /// query.
 ///
 /// # Original
@@ -909,7 +909,7 @@ pub unsafe fn fn_80a409d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the table, the offsets and the whole tail are literal.
-pub unsafe fn fn_80a40a60(actor: usize) {
+pub unsafe fn initialize_state_block_down_jump(actor: usize) {
     let index = ((FBase::at(actor).params() >> 2) & 0x3C) as usize;
 
     DaEnCoin::at(actor).set_retired(1);
@@ -957,7 +957,7 @@ pub unsafe fn fn_80a40a60(actor: usize) {
 /// The `+0xAA8` counter is decremented once per frame; while it equals `1` the
 /// `+0xA9A` byte is cleared and, for class lane `0` only, the current position
 /// is packaged with `0x8006A4B0` and handed to the sound manager as request
-/// `0x238`. The tail forwards to [`fn_80a409d0`].
+/// `0x238`. The tail forwards to [`execute_state_block_jump`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40ba0` at `0x80A40BA0` (148 bytes)
@@ -972,7 +972,7 @@ pub unsafe fn fn_80a40a60(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0xAA8`/`+0xA9A`, raises sound request `0x238`, then runs
-/// [`fn_80a409d0`].
+/// [`execute_state_block_jump`].
 ///
 /// # Safety
 /// The actor, the sound manager word at `0x80429D60` and the model holder
@@ -981,7 +981,7 @@ pub unsafe fn fn_80a40a60(actor: usize) {
 /// # Confidence
 /// medium - the counter, the lane test and both calls are literal; the sound
 /// request's meaning is inferred from its position argument.
-pub unsafe fn fn_80a40ba0(actor: usize) {
+pub unsafe fn execute_state_block_down_jump(actor: usize) {
     if DaEnCoin::at(actor).cue_countdown() != 0 {
         platform::write_u32(actor + DaEnCoin::OFFSET_CUE_COUNTDOWN, DaEnCoin::at(actor).cue_countdown() - 1);
     }
@@ -1003,7 +1003,7 @@ pub unsafe fn fn_80a40ba0(actor: usize) {
             );
         }
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A4_09D0u32), || fn_80a409d0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A4_09D0u32), || execute_state_block_jump(actor));
 }
 
 /// Re-binds the actor to the scene object `0x80429DD0` when its class list is
@@ -1040,7 +1040,7 @@ pub unsafe fn fn_80a40ba0(actor: usize) {
 /// # Confidence
 /// medium - every branch, offset and call is literal; the `+0x554` flag's
 /// meaning and the `2`/`1` result codes are inferred from the two consumers.
-pub unsafe fn fn_80a40d90(actor: usize) {
+pub unsafe fn execute_state_ice_wait(actor: usize) {
     let mut result = 0i32;
     // Both walkers read `r3`: the actor (first child), then the node (next).
     let mut node = call1(FN_801625B0, actor as u32);
@@ -1141,7 +1141,7 @@ pub unsafe fn fn_80a40d90(actor: usize) {
 /// # Confidence
 /// high - the table values, the `0.5` amplitude, the two offsets and the
 /// conditional negation are literal in the export.
-pub unsafe fn fn_80a40290(this: usize) {
+pub unsafe fn initialize_state_swim(this: usize) {
     let index = DaEnCoin::at(this).bounce_angle_index() as usize;
     let angle16 = read_i16(crate::platform::rel(W143_TABLE_80B2C604) + index * 2);
     let angle = (angle16 as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2C60C));
@@ -1164,7 +1164,7 @@ pub unsafe fn fn_80a40290(this: usize) {
 
 /// Keeps a coin four units under the water line and drifts it along the flow.
 ///
-/// The pitch `+0x102` advances `0x400` per frame, then `fn_80a3f450` runs the
+/// The pitch `+0x102` advances `0x400` per frame, then `can_run` runs the
 /// retire/limit guard. While the coin is at or below the surface
 /// (`water >= y`) the water manager's `+0x8C0` drift is added to its x, y becomes
 /// `(water - 4.0) + 4.0 * sin(phase)` and `+0xA84` advances `0x400`. A coin
@@ -1190,9 +1190,9 @@ pub unsafe fn fn_80a40290(this: usize) {
 /// # Confidence
 /// high - the `fcmpo`/`cror` predicate, both `0x400` steps, the `4.0` margin and
 /// amplitude from one word, and the `1/256` `qr3` widening are literal.
-pub unsafe fn fn_80a40ca0(this: usize) {
+pub unsafe fn execute_state_water_stream(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(0x400) as u16) as i16);
-    let _ = crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || fn_80a3f450(this));
+    let _ = crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || can_run(this));
 
     let water = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_C4);
     if water >= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
@@ -1405,7 +1405,7 @@ pub unsafe fn register_coin_states() {
 /// Common `daEnCoin_c` state callback.
 ///
 /// The Coin state table at `0x80A41180` registers this function for fourteen
-/// states; `EatOut` and `DieGoal` use [`fn_80a41e20`] instead. It calls the
+/// states; `EatOut` and `DieGoal` use [`state_init_or_teardown_copy`] instead. It calls the
 /// shared state initialiser `0x8015F800(state, 0)` and, when the mode argument
 /// is positive, the teardown hook `0x802B9280(state)`.
 ///
@@ -1429,7 +1429,7 @@ pub unsafe fn register_coin_states() {
 ///
 /// # Confidence
 /// high - the table binds this address directly and both calls are explicit.
-pub unsafe fn fn_80a41dc0(state: usize, mode: i32) -> usize {
+pub unsafe fn state_init_or_teardown(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(0x8015_F800, state as u32, 0);
         if mode > 0 {
@@ -1466,7 +1466,7 @@ pub unsafe fn fn_80a41dc0(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the five-step nesting and recursive tail are explicit.
-pub unsafe fn fn_80a41f80(actor: usize) -> usize {
+pub unsafe fn find_ready_owner(actor: usize) -> usize {
     let mut current = actor;
     for _ in 0..5 {
         let owner = DaEnCoinCurrent::at(current as usize).unk_30() as usize;
@@ -1476,7 +1476,7 @@ pub unsafe fn fn_80a41f80(actor: usize) -> usize {
         }
         current = owner;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A4_1F80u32), || fn_80a41f80(current))
+    crate::platform::in_frame(crate::platform::rel(0x80A4_1F80u32), || find_ready_owner(current))
 }
 
 /// Compares the part of an actor name after its first `:` with a supplied name.
@@ -1506,7 +1506,7 @@ pub unsafe fn fn_80a41f80(actor: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result; the export does not name either libc function.
-pub unsafe fn fn_80a42060(actor: usize, name: usize) -> bool {
+pub unsafe fn actor_name_suffix_equals(actor: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(0x802E_1C40, suffix as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1521,7 +1521,7 @@ pub unsafe fn fn_80a42060(actor: usize, name: usize) -> bool {
 
 /// Stores a new object handle at `+0xA54`.
 ///
-/// The word is the handle that [`fn_80a404a0`] later resolves through
+/// The word is the handle that [`execute_state_five_block_wait`] later resolves through
 /// `0x80162D00`; this setter is the only writer in the block.
 ///
 /// # Original
@@ -1544,7 +1544,7 @@ pub unsafe fn fn_80a42060(actor: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the single store is the whole body.
-pub unsafe fn fn_80a40f30(actor: usize, handle: u32) {
+pub unsafe fn set_object_handle_80a40f30(actor: usize, handle: u32) {
     DaEnCoin::at(actor).set_object_handle(handle);
 }
 
@@ -1574,7 +1574,7 @@ pub unsafe fn fn_80a40f30(actor: usize, handle: u32) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the return are literal.
-pub unsafe fn fn_80a41e20(state: usize, mode: i32) -> usize {
+pub unsafe fn state_init_or_teardown_copy(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -1702,7 +1702,7 @@ pub unsafe fn fn_80a42150(first: u32, second: u32) {
 /// # Confidence
 /// high - the flag construction, the kind and both zero arguments are literal;
 /// the kind's name comes from `docs/COVERAGE_WAVE77_ENEMIES.md`.
-pub unsafe fn fn_80a40fa0(position: usize, slot: i32) -> u32 {
+pub unsafe fn emit_shape_effect(position: usize, slot: i32) -> u32 {
     // observed: `rlwinm r0,r4,12,12,19` == (byte & 0xFF) << 12, then `ori 9`.
     let flags = ((slot as u32 & 0xFF) << 12) | 9;
     call5(W140_FN_80064610, 0x191, flags, position as u32, 0, 0)
@@ -1730,7 +1730,7 @@ pub unsafe fn fn_80a40fa0(position: usize, slot: i32) -> u32 {
 ///
 /// # Confidence
 /// high - both stores and their constants are literal.
-pub unsafe fn fn_80a3de90(this: usize) {
+pub unsafe fn raise_active_flags(this: usize) {
     DaEnCoin::at(this).set_active_latch(1);
     DaEnCoin::at(this).set_contact_latch(1);
 }
@@ -1758,7 +1758,7 @@ pub unsafe fn fn_80a3de90(this: usize) {
 /// # Confidence
 /// medium - the decrement and the branch are literal; `0x80A3FAC0` is an
 /// sibling ([`fn_80a3fac0`]) whose role is inferred from this call site.
-pub unsafe fn fn_80a3fb30(this: usize) -> u32 {
+pub unsafe fn tick_rearm_timer(this: usize) -> u32 {
     if DaEnCoin::at(this).rearm_timer() != 0 {
         let next = DaEnCoin::at(this).rearm_timer().wrapping_sub(1);
         DaEnCoin::at(this).set_rearm_timer(next);
@@ -1792,7 +1792,7 @@ pub unsafe fn fn_80a3fb30(this: usize) -> u32 {
 /// # Confidence
 /// medium - the guard and the call are literal; the role of `0x80027E00` is
 /// inferred from this single call site.
-pub unsafe fn fn_80a3f280(this: usize) -> u32 {
+pub unsafe fn launch_with_speed(this: usize) -> u32 {
     let mode = DaEnCoin::at(this).form();
     if mode != 0
         && mode != 0xD
@@ -1800,7 +1800,7 @@ pub unsafe fn fn_80a3f280(this: usize) -> u32 {
         && DaEnCoin::at(this).retired() == 0
     {
         // inferred: 0x80027E00 starts the actor with the +0xA74 speed; the
-        // +0xA90 word is the "active" latch raised by fn_80a3de90.
+        // +0xA90 word is the "active" latch raised by raise_active_flags.
         call3_f64(
             W117_FN_80027E00,
             DaEnCoin::at(this).launch_speed() as f64,
@@ -1833,7 +1833,7 @@ pub unsafe fn fn_80a3f280(this: usize) -> u32 {
 /// medium - the category test, the six kinds, the player-slot read and the
 /// latch are literal; `0x80A40FA0` is truncated in the export and called by
 /// address.
-pub unsafe fn fn_80a3f360(this: usize, other: usize) {
+pub unsafe fn on_projectile_contact(this: usize, other: usize) {
     if DActor::at(other).kind() != 3 {
         return;
     }
@@ -1897,7 +1897,7 @@ pub unsafe fn fn_80a3f360(this: usize, other: usize) {
 /// medium - every guard is literal; the stage-object read follows
 /// [`fn_80a98ea0`]'s treatment of the `_DAT_80429DD0` global and the
 /// `0x800777B0` role is inferred from its call shape.
-pub unsafe fn fn_80a3f450(this: usize) -> u32 {
+pub unsafe fn can_run(this: usize) -> u32 {
     if DaEnCoin::at(this).retired() != 0 {
         return 0;
     }
@@ -1945,7 +1945,7 @@ pub unsafe fn fn_80a3f450(this: usize) -> u32 {
 /// medium - the call chain and the sound id are literal; the credit/score
 /// roles of `0x80060250`/`0x80060690` follow the existing comments for those
 /// addresses in this file.
-pub unsafe fn fn_80a3f530(this: usize, other: usize) -> u32 {
+pub unsafe fn credit_player_and_retire(this: usize, other: usize) -> u32 {
     let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
     let slot = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let player = platform::read_u8(slot) as i8 as i32;
@@ -1989,7 +1989,7 @@ pub unsafe fn fn_80a3f530(this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two step values, the mask and the XOR are literal.
-pub unsafe fn fn_80a3f660(this: usize) {
+pub unsafe fn turn_yaw_and_flip(this: usize) {
     let step = if DaEnCoin::at(this).turn_direction() != 0 {
         -0x71C
     } else {
@@ -2029,7 +2029,7 @@ pub unsafe fn fn_80a3f660(this: usize) {
 ///
 /// # Confidence
 /// high - the resolve, the six adds and the three stores are literal.
-pub unsafe fn fn_80a3f6f0(this: usize) {
+pub unsafe fn place_on_parent(this: usize) {
     let handle = DaEnCoin::at(this).parent_id();
     if handle == 0 {
         return;
@@ -2076,7 +2076,7 @@ pub unsafe fn fn_80a3f6f0(this: usize) {
 /// # Confidence
 /// medium - the two branches, the offsets and the addends are literal; the
 /// role of `0x80101AA0` is inferred from this single call site.
-pub unsafe fn fn_80a3f7a0(this: usize) {
+pub unsafe fn place_on_parent_height(this: usize) {
     let handle = DaEnCoin::at(this).parent_id();
     if handle == 0 {
         return;
@@ -2122,7 +2122,7 @@ pub unsafe fn fn_80a3f7a0(this: usize) {
 /// # Confidence
 /// high - the three component adds, the six stores and the extra lift are
 /// literal.
-pub unsafe fn fn_80a3f840(this: usize) {
+pub unsafe fn place_at_parent_offset(this: usize) {
     let handle = DaEnCoin::at(this).parent_id();
     if handle == 0 {
         return;
@@ -2164,7 +2164,7 @@ pub unsafe fn fn_80a3f840(this: usize) {
 ///
 /// # Confidence
 /// high - the resolve, the subtract and the single store are literal.
-pub unsafe fn fn_80a3f9a0(this: usize) {
+pub unsafe fn place_below_parent(this: usize) {
     let handle = DaEnCoin::at(this).parent_id();
     if handle == 0 {
         return;
@@ -2177,7 +2177,7 @@ pub unsafe fn fn_80a3f9a0(this: usize) {
     write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() - DaEnCoinParent::at(parent).unk_630());
 }
 
-/// Byte-identical copy of [`fn_80a3f9a0`]: drops `+0xB0` by the parent's
+/// Byte-identical copy of [`place_below_parent`]: drops `+0xB0` by the parent's
 /// `+0x630` offset.
 ///
 /// # Original
@@ -2195,8 +2195,8 @@ pub unsafe fn fn_80a3f9a0(this: usize) {
 /// `+0x6BC` must be a live handle or zero.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a3f9a0`].
-pub unsafe fn fn_80a3fa30(this: usize) {
+/// high - the instruction sequence is identical to [`place_below_parent`].
+pub unsafe fn place_below_parent_copy(this: usize) {
     let handle = DaEnCoin::at(this).parent_id();
     if handle == 0 {
         return;
@@ -2210,7 +2210,7 @@ pub unsafe fn fn_80a3fa30(this: usize) {
 }
 
 /// Re-arm guard: returns `1` only while the trample counter is armed (or the
-/// actor is not rising) and [`fn_80a3f450`] agrees.
+/// actor is not rising) and [`can_run`] agrees.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3fac0` at `0x80A3FAC0` (100 bytes)
@@ -2224,7 +2224,7 @@ pub unsafe fn fn_80a3fa30(this: usize) {
 /// `1` when the actor may keep its current state, `0` otherwise.
 ///
 /// # Side effects
-/// None beyond the [`fn_80a3f450`] call.
+/// None beyond the [`can_run`] call.
 ///
 /// # Safety
 /// `this` must be live.
@@ -2235,7 +2235,7 @@ pub unsafe fn fn_80a3fa30(this: usize) {
 pub unsafe fn fn_80a3fac0(this: usize) -> u32 {
     let stop = platform::read_u32(this + DaEnCoin::OFFSET_BOUNCE_PHASE) == 0
         && DBaseActor::at(this).speed().y() > read_f32(crate::platform::rel(W117_DAT_80B2C53C));
-    if stop || platform::in_frame(crate::platform::rel(0x80A3_F450u32), || fn_80a3f450(this)) == 0 {
+    if stop || platform::in_frame(crate::platform::rel(0x80A3_F450u32), || can_run(this)) == 0 {
         0
     } else {
         1
@@ -2330,7 +2330,7 @@ pub unsafe fn fn_80a3f630(this: usize) {
 /// # Confidence
 /// high - the `lwz`/`cmpwi`/`beqlr` guard and the tail branch to
 /// [`fn_800279f0`] are exact.
-pub unsafe fn fn_80a3f6d0(this: usize) {
+pub unsafe fn release_if_active(this: usize) {
     if DaEnCoin::at(this).active_latch() == 0 {
         return;
     }
@@ -2387,7 +2387,7 @@ pub unsafe fn fn_80a3f6d0(this: usize) {
 /// `0x80077810` probes and the `0x80078520` region handle are read from their
 /// use, and the stacked `0x80B2C4F0`/`0x80B2C4FC`/`0x80B2C508` tables are cited
 /// by address because their meaning is unknown.
-pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
+pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
     let kind = FBase::at(this).params();
     let variant = (kind >> 20) & 0xF;
     let form = kind & 0xF;
@@ -2597,13 +2597,13 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
             return 1;
         }
         1 => {
-            fn_80a3de90(this);
+            raise_active_flags(this);
             let side = call2(FN_80096240, this as u32, (this + DBaseActor::OFFSET_POS) as u32) as u8;
             DActor::at(this).set_facing(side);
             w157_set_state(this, crate::platform::rel(0x80B7_0828));
         }
         2 => {
-            fn_80a3de90(this);
+            raise_active_flags(this);
             let side = call2(FN_80096240, this as u32, (this + DBaseActor::OFFSET_POS) as u32) as u8;
             DActor::at(this).set_facing(side);
             DaEnCoin::at(this).set_bounce_angle_index(2);
@@ -2631,7 +2631,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
             w157_set_state(this, crate::platform::rel(0x80B7_09A8));
         }
         7 => {
-            fn_80a3de90(this);
+            raise_active_flags(this);
             let index = ((kind >> 2) & 0x3C) as usize;
             DaEnCoin::at(this).set_active_latch(0);
             DBaseActor::at(this).speed().set_x(read_f32(crate::platform::rel(W157_F32_80B2C518) + index));
@@ -2653,7 +2653,7 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
                 save_position(this);
                 w157_set_state(this, W157_STATE_80353830);
             }
-            fn_80a3de90(this);
+            raise_active_flags(this);
             DaEnCoin::at(this).set_active_latch(0);
         }
         9 => {
@@ -2675,11 +2675,11 @@ pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
                 point.as_mut_ptr() as u32,
                 variant_id,
             );
-            let _ = platform::in_frame(crate::platform::rel(0x80A3_F280u32), || fn_80a3f280(this));
+            let _ = platform::in_frame(crate::platform::rel(0x80A3_F280u32), || launch_with_speed(this));
         }
         0xA => {
             w157_set_state(this, crate::platform::rel(0x80B7_0928));
-            let _ = platform::in_frame(crate::platform::rel(0x80A3_F280u32), || fn_80a3f280(this));
+            let _ = platform::in_frame(crate::platform::rel(0x80A3_F280u32), || launch_with_speed(this));
         }
         0xC => {
             restore_home(this);

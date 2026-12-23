@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daWaterBubbleCannon_c` state table and its vtable neighbourhood.
-pub unsafe fn fn_80751460() -> usize {
+pub unsafe fn da_water_bubble_parent_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3E0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -67,7 +67,7 @@ pub unsafe fn fn_80751460() -> usize {
 ///
 /// # Confidence
 /// high - byte-identical to [`fn_80750a70`] and [`fn_80751f80`].
-pub unsafe fn fn_80751740(object: usize, free_count: i32) -> usize {
+pub unsafe fn water_bubble_parent_release_object(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free_count > 0 {

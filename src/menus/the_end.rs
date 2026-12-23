@@ -40,7 +40,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
-pub unsafe fn fn_80644ef0(actor: usize) -> usize {
+pub unsafe fn the_end_construct(actor: usize) -> usize {
     let the_end = DTheEnd::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -97,7 +97,7 @@ pub unsafe fn fn_80644ef0(actor: usize) -> usize {
 ///
 /// # Confidence
 /// medium - every string, count and store is literal; the roles of the
-/// unprototyped layout calls are `// inferred:` from [`fn_80640890`], the other
+/// unprototyped layout calls are `// inferred:` from [`staff_credit_score_create_layout`], the other
 /// loader in this file with the same shape.
 pub unsafe fn fn_80645200(this: usize) -> bool {
     let the_end = DTheEnd::at(this);
@@ -152,7 +152,7 @@ pub unsafe fn fn_80645200(this: usize) -> bool {
 ///
 /// # Confidence
 /// high - the pane-bit merge and both byte stores are literal.
-pub unsafe fn fn_806453e0(this: usize) {
+pub unsafe fn the_end_initialize_state_on_stage_wait(this: usize) {
     let the_end = DTheEnd::at(this);
     // unknown: 0x800C9500 resets the NW4R layout animation state.
     abi_call1!(0x800C_9500, this + DTheEnd::OFFSET_LAYOUT);
@@ -185,7 +185,7 @@ pub unsafe fn fn_806453e0(this: usize) {
 ///
 /// # Confidence
 /// high - the animation index, the bit set and the store are literal.
-pub unsafe fn fn_80645480(this: usize) {
+pub unsafe fn the_end_initialize_state_on_stage_anime_end_wait(this: usize) {
     let the_end = DTheEnd::at(this);
     abi_call3!(0x800C_92F0, this + DTheEnd::OFFSET_LAYOUT, 0, 0);
     let root = the_end.unk_244() as usize;
@@ -214,7 +214,7 @@ pub unsafe fn fn_80645480(this: usize) {
 ///
 /// # Confidence
 /// high - the gate, the slot and the descriptor pointer are literal.
-pub unsafe fn fn_806454e0(this: usize) {
+pub unsafe fn the_end_execute_state_on_stage_anime_end_wait(this: usize) {
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation" and a zero result means it has finished.
     if abi_call2!(0x800C_9610, this + DTheEnd::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
@@ -243,7 +243,7 @@ pub unsafe fn fn_806454e0(this: usize) {
 ///
 /// # Confidence
 /// high - the animation index and the store are literal.
-pub unsafe fn fn_806455a0(this: usize) {
+pub unsafe fn the_end_initialize_state_exit_anime_end_wait(this: usize) {
     let the_end = DTheEnd::at(this);
     abi_call3!(0x800C_92F0, this + DTheEnd::OFFSET_LAYOUT, 1, 0);
     the_end.set_unk_24b(1);
@@ -270,7 +270,7 @@ pub unsafe fn fn_806455a0(this: usize) {
 ///
 /// # Confidence
 /// high - the gate, the slot and the descriptor pointer are literal.
-pub unsafe fn fn_806455e0(this: usize) {
+pub unsafe fn the_end_execute_state_exit_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DTheEnd::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(this + DTheEnd::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7B10));
     }

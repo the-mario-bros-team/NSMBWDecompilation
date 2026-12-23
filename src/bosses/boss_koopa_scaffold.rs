@@ -202,7 +202,7 @@ pub unsafe fn fn_80666bc0(actor: usize) {
 ///
 /// # Confidence
 /// high - the allocation, vtable, three constructors and the clear are literal.
-pub unsafe fn fn_80666a60() -> usize {
+pub unsafe fn da_boss_koopa_scaffold_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x528) as usize;
     if actor != 0 {
         // observed: Ghidra drops 0x80066FC0's `this`.

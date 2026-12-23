@@ -33,7 +33,7 @@ use crate::game::layouts::{DaNextGotoBlockGate, DaNextGotoBlockPlayer};
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80701530(object: usize, free: i32) -> usize {
+pub unsafe fn da_next_goto_block_c(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8006_71B0, object, 0);
         if free > 0 {
@@ -84,7 +84,7 @@ pub unsafe fn fn_80701530(object: usize, free: i32) -> usize {
 /// which preserves `r3` and is not a semantic call, so the export's `void
 /// FUN_80701390(void)` under-reports one argument; `0x80051E70` also takes the
 /// live `r3` handle although its export prints no parameters.
-pub unsafe fn fn_80701390(player: usize) {
+pub unsafe fn execute_state_move_80701390(player: usize) {
     let gate = ptr_at(0x8042_9C94);
     if DaNextGotoBlockGate::at(gate as usize).unk_58() != 0 {
         return;
@@ -167,7 +167,7 @@ pub unsafe fn fn_80701390(player: usize) {
 ///
 /// # Confidence
 /// high - the size, base call and vtable are literal.
-pub unsafe fn fn_80700ff0() -> usize {
+pub unsafe fn class_init_80700ff0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x418) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

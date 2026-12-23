@@ -31,7 +31,7 @@ use crate::game::layouts::{DaEnBlockCloud, DaEnBlockMain, FBase};
 /// # Confidence
 /// medium - the two calls are literal; the first callee's receiver is the
 /// still-live `r3`, which Ghidra prints as a zero-argument call.
-pub unsafe fn fn_80a1fce0(this: usize) {
+pub unsafe fn execute_state_wait_80a1fce0(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x80A1_FA70u32), || fn_80a1fa70(this));
     w131_vt(this + 0x6B8, 0x1C);
 }
@@ -116,7 +116,7 @@ pub unsafe fn fn_80a20100(first: u32, second: u32) {
 /// high - the allocation size, the two `+0x60` stores (the first is
 /// overwritten, as in the original), and all five constructor calls are
 /// literal.
-pub unsafe fn fn_80a1f510() -> u32 {
+pub unsafe fn class_init_80a1f510() -> u32 {
     let object = call1(W133_FN_801628C0, 0x7B0);
     if object == 0 {
         return 0;

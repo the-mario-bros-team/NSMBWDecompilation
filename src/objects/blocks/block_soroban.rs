@@ -35,7 +35,7 @@ use crate::game::layouts::{DaEnBlockSoroban};
 /// high - the size, both holder initialisations, three vtable stores and every
 /// cleared word are literal. The base constructor is printed without
 /// arguments, so `this` is passed explicitly (`// inferred:`).
-pub unsafe fn fn_80a213a0() -> usize {
+pub unsafe fn class_init_80a213a0() -> usize {
     let actor = call1(FN_801628C0, 0x798) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);

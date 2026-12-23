@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// high - the vtable and every field offset are explicit; the base-constructor
 /// `this` is reconstructed from `80094e80_FUN_80094e80.c` in the main.dol
 /// export.
-pub unsafe fn fn_8066b010(actor: usize) -> usize {
+pub unsafe fn da_castle_boss_door_da_castle_boss_door_c(actor: usize) -> usize {
     // observed: 0x80094E80 is the actor base constructor; Ghidra loses its
     // `this` argument, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);

@@ -35,7 +35,7 @@ const CLASS_VTABLE: usize = 0x80B3_33E8;
 ///
 /// # Confidence
 /// high - allocation size, base constructor and vtable store are explicit.
-pub unsafe fn fn_80a032d0() -> usize {
+pub unsafe fn da_en_autoscr_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x528) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);

@@ -45,7 +45,7 @@ const STATE_ATTACK: usize = 0x80B7_3E78;
 ///
 /// # Confidence
 /// high - all calls and stores are explicit.
-pub unsafe fn fn_80a90250(actor: usize) {
+pub unsafe fn da_en_jimen_f_pakkun_execute_state_wait(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let fpakkun = DaEnJimenFPakkun::at(actor);
@@ -77,7 +77,7 @@ pub unsafe fn fn_80a90250(actor: usize) {
 
 /// Per-frame step of the second attack (`Atta...`) state.
 ///
-/// Same base updates as [`fn_80a90250`], but the countdown is only decremented
+/// Same base updates as [`da_en_jimen_f_pakkun_execute_state_wait`], but the countdown is only decremented
 /// while positive. The target query ([`fn_80a90030`]) then decides the attack
 /// side: no target becomes `0`, the direction word inverts the stored side,
 /// the chosen clip is `fire_attack_down` or `fire_attack_up`, and a non-zero
@@ -101,7 +101,7 @@ pub unsafe fn fn_80a90250(actor: usize) {
 /// # Confidence
 /// high - every branch, clip name and store is explicit; the dropped scratch
 /// argument of the target query is supplied locally.
-pub unsafe fn fn_80a90330(actor: usize) {
+pub unsafe fn da_en_jimen_f_pakkun_execute_state_attack_ready(actor: usize) {
     let act = DActor::at(actor);
     let fpakkun = DaEnJimenFPakkun::at(actor);
     let holder_vtable = platform::read_u32(fpakkun.model_addr() as usize) as usize;
@@ -232,7 +232,7 @@ pub unsafe fn register_jimen_fpakkun_states() {
 ///
 /// # Confidence
 /// high - the size, both vtables and every call are explicit.
-pub unsafe fn fn_80a8fcd0() -> usize {
+pub unsafe fn da_en_jimen_f_pakkun_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x780) as usize;
     let fpakkun = DaEnJimenFPakkun::at(actor as usize);
     if actor != 0 {

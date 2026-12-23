@@ -36,7 +36,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// medium - every branch and store is exact; the double argument at slot
 /// `+0x550` is passed as printed, and the slot's role is inferred.
-pub unsafe fn fn_80c14390(actor: usize) {
+pub unsafe fn da_en_boss_castle_roy_execute_state_die_fumi(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -89,7 +89,7 @@ pub unsafe fn fn_80c14390(actor: usize) {
 ///
 /// # Confidence
 /// high - branches, slot, counter and action addresses are literal.
-pub unsafe fn fn_80c12fe0(actor: usize) {
+pub unsafe fn da_en_boss_castle_roy_execute_state_peek_wait(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
     let facing = platform::call2(0x8009_6240, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32) as u8;
@@ -127,7 +127,7 @@ pub unsafe fn fn_80c12fe0(actor: usize) {
 ///
 /// # Confidence
 /// high - every call, branch and store is literal.
-pub unsafe fn fn_80c13730(actor: usize) {
+pub unsafe fn da_en_boss_castle_roy_execute_state_land_on(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -525,7 +525,7 @@ pub unsafe fn fn_80c120d0(actor: usize) {
 ///
 /// # Confidence
 /// high - every allocation size, vtable, callback and field offset is literal.
-pub unsafe fn fn_80c11c70() -> usize {
+pub unsafe fn da_en_boss_castle_roy_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1118) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);

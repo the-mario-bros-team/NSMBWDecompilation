@@ -9,12 +9,12 @@
 //!
 //! | address | Rust function | role |
 //! |---|---|---|
-//! | `0x8014E700` | [`fn_8014e700`] | reset the substate and release the secondary target |
-//! | `0x8014E760` | [`fn_8014e760`] | enter interaction mode 1 |
+//! | `0x8014E700` | [`da_yoshi_finalize_state_cloud`] | reset the substate and release the secondary target |
+//! | `0x8014E760` | [`da_yoshi_set_cloud_state_move`] | enter interaction mode 1 |
 //! | `0x8014E9B0` | [`wm_secondary_target`] | resolve the secondary target handle |
-//! | `0x8014E9D0` | [`fn_8014e9d0`] | readiness predicate for a new selection |
+//! | `0x8014E9D0` | [`da_yoshi_check_ride_off_able`] | readiness predicate for a new selection |
 //! | `0x8014ED00` | [`wm_reset_attachment_phase`] | clear the phase word and notify the state interface |
-//! | `0x8014ED50` | [`fn_8014ed50`] | re-enable bit `0xB2` when the secondary path is active |
+//! | `0x8014ED50` | [`da_yoshi_execute_state_eat_none`] | re-enable bit `0xB2` when the secondary path is active |
 //! | `0x8014ED90` | [`wm_attach_target`] | attach a new actor, detaching the previous one |
 //! | `0x8014EEF0` | [`wm_confirm_if_target`] | confirm an actor only if it is the current target |
 //! | `0x8014EFB0` | [`wm_commit_target`] | validate, consume and release the attached actor |

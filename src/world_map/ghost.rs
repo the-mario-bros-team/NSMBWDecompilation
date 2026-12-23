@@ -56,8 +56,8 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_5750;
 ///
 /// # Confidence
 /// high - each `0x802DC9A0` call carries its element size and count as literal
-/// immediates, and the strides match the array fields in [`fn_8076d3b0`].
-pub unsafe fn fn_80763740(this: usize) -> usize {
+/// immediates, and the strides match the array fields in [`da_wm_koopa_jr_ctor`].
+pub unsafe fn da_wm_ghost_ctor(this: usize) -> usize {
     let ghost = DaWmGhost::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     ghost.set_unk_184(0xFFFF_FFFF);
@@ -488,10 +488,10 @@ pub unsafe fn fn_807639f0(this: usize) -> u32 {
 /// `this` must be live and the animation object at `+0x1A8` initialised.
 ///
 /// # Confidence
-/// high - the exact twin of the already-translated [`fn_8075aa50`]: same 176
+/// high - the exact twin of the already-translated [`da_wm_anchor_calc_model`]: same 176
 /// bytes, same five calls, same halfword fields; only the `lfs` spill slots
 /// (`+0x1C..+0x24`, dead in the C body) are not reproduced.
-pub unsafe fn fn_80763b70(this: usize) {
+pub unsafe fn da_wm_ghost_calc_model(this: usize) {
     let body = DBaseActor::at(this);
     // observed: the three `lfs` loads feed `0x801C0BD0` as f1..f3, with the
     // matrix address in r3; the stack spills at r1+0x1C..0x24 are dead.
@@ -556,8 +556,8 @@ pub unsafe fn fn_80763b70(this: usize) {
 /// high - the six names (`cobGhostOpen`, `cobGhostClose`, `cobGhostOut`,
 /// `cobGhostCloseAll`, `cobGhostCloseWindow`, `cobGhostCloseDoor`), the `0x38`
 /// stride and both string arguments are literal; the three loaders keep the
-/// same shape as [`fn_8075a9a0`].
-pub unsafe fn fn_80763a30(this: usize) {
+/// same shape as [`da_wm_anchor_create_model`].
+pub unsafe fn da_wm_ghost_create_model(this: usize) {
     // unknown: 0x800690C0 constructs a resource accessor; G_GAME_HEAP is the
     // main.dol arena handle and 0x20 the alignment.
     abi_call5!(

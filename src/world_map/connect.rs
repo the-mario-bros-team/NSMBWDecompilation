@@ -1,6 +1,6 @@
 //! `dWmConnect_c`: the point-and-route graph of the world map, 3 functions.
 //!
-//! Start at [`fn_80771800`] (its first function). The fields are typed by the
+//! Start at [`d_wm_connect_ctor`] (its first function). The fields are typed by the
 //! [`DWmConnect`] view of guest memory (`layouts/worldmap/dWmConnect_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -36,7 +36,7 @@ use crate::game::layouts::{DWmConnect};
 ///
 /// # Confidence
 /// high - the vtable and the pool arguments are literal.
-pub unsafe fn fn_80771800(this: usize) -> usize {
+pub unsafe fn d_wm_connect_ctor(this: usize) -> usize {
     platform::write_u32(this, crate::platform::rel(0x8081_7318));
     abi_call5!(CONSTRUCT_ARRAY, this + 4, crate::platform::rel(0x8077_1860u32), crate::platform::rel(0x8077_1870u32), 0x54, 0xC0);
     this
@@ -64,7 +64,7 @@ pub unsafe fn fn_80771800(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two guards and the free call are literal.
-pub unsafe fn fn_80771870(this: usize, free: i32) -> usize {
+pub unsafe fn d_pnt_dtor(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -95,7 +95,7 @@ pub unsafe fn fn_80771870(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the teardown, the stride and the free are literal.
-pub unsafe fn fn_807718b0(this: usize, free: i32) -> usize {
+pub unsafe fn d_wm_connect_dtor(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the comma expression always runs the array teardown.
         abi_call4!(0x802D_CA98, this + 4, crate::platform::rel(0x8077_1870u32), 0x54, 0xC0);

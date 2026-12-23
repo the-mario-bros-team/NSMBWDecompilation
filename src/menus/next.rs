@@ -178,7 +178,7 @@ pub unsafe fn stage_object_tile_lookup(
 ///
 /// # Confidence
 /// high - all five stores are literal.
-pub unsafe fn fn_800cfbf0(this: usize) {
+pub unsafe fn next_ct(this: usize) {
     let next_screen = DNext::at(this);
     next_screen.set_unk_18(0);
     next_screen.set_unk_19(0);
@@ -216,13 +216,13 @@ pub unsafe fn fn_800cfbf0(this: usize) {
 /// medium - the allocation and the guard are literal; `0x802B9170` is a
 /// lock/token pair whose exact signature the export does not print, and the
 /// constructor's argument is supplied from the allocation.
-pub unsafe fn fn_800cfc10(heap: u32) {
+pub unsafe fn next_create_instance(heap: u32) {
     // observed: `bl 0x8016E4F0` (a `b 0x802B9170` thunk) with `r3` (the heap)
     // passed straight through.
     let token = crate::platform::call1(0x802B_9170, heap);
     let record = platform::call1(0x802B_9210, 0x24) as usize;
     if record != 0 {
-        fn_800cfbf0(record);
+        next_ct(record);
     }
     platform::call1(0x802B_9170, token);
 }
@@ -258,7 +258,7 @@ pub unsafe fn fn_800cfc10(heap: u32) {
 /// # Confidence
 /// medium - the guard and three stores are literal; `0x800CFD00` is called
 /// with no recoverable argument list, so it is emitted as a no-argument call.
-pub unsafe fn fn_800cfca0(this: usize, a2: u32, a3: u32, value: u32) {
+pub unsafe fn next_set_change_scene_next_dat(this: usize, a2: u32, a3: u32, value: u32) {
     let next_screen = DNext::at(this);
     if next_screen.unk_18() == 0 {
         // 0x800CFCC8: r3..r6 reach 0x800CFD00 unchanged (it builds an address from them).

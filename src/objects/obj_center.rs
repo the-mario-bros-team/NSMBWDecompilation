@@ -34,7 +34,7 @@ use crate::game::layouts::DBase;
 /// high - the `li r3,0x3A0` size, the allocator, the constructor call and the
 /// `+0x60` vtable store are literal. The class identity behind `0x8080_481C`
 /// is `// unknown:`.
-pub unsafe fn fn_80706d50() -> usize {
+pub unsafe fn class_init_80706d50() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3A0) as usize;
     if object != 0 {
         // observed: Ghidra loses the `this` argument to 0x80064110; the raw

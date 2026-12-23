@@ -35,7 +35,7 @@ use crate::game::layouts::{DaLiftSeesawNode};
 /// # Confidence
 /// medium - the three copies and the two clears are literal; the roles of the
 /// three globals are `// unknown:`.
-pub unsafe fn fn_806dc7e0(this: usize) {
+pub unsafe fn initialize_state_move_806dc7e0(this: usize) {
     DaLiftSeesaw::at(this).set_unk_494(platform::read_u32(crate::platform::rel(0x807F_BDF4)));
     DaLiftSeesaw::at(this).set_unk_490(platform::read_u32(crate::platform::rel(0x807F_BDF0)));
     DaLiftSeesaw::at(this).set_unk_498(platform::read_u32(crate::platform::rel(0x807F_BDF8)));
@@ -73,7 +73,7 @@ pub unsafe fn fn_806dc7e0(this: usize) {
 /// medium - every branch and constant is literal; the direction latch is
 /// Ghidra's byte trick `(byte)(-step >> 24) & ~(byte)(step >> 24)`, which reduces
 /// to `-2` for a positive step and `-1` otherwise.
-pub unsafe fn fn_806dc850(this: usize) {
+pub unsafe fn execute_state_move_806dc850(this: usize) {
     let mut step = DaLiftSeesaw::at(this).steer_step() as i32
         + DaLiftSeesaw::at(this).steer_bias() as i32;
     if step < -0x7F {

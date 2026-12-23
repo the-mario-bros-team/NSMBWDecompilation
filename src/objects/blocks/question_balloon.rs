@@ -70,7 +70,7 @@ pub unsafe fn wm_balloon_burst_effect(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the comma expression and the free call are literal.
-pub unsafe fn fn_80114940(object: usize, free: i32) -> usize {
+pub unsafe fn state_id_destroy_80114940(object: usize, free: i32) -> usize {
     if object != 0 {
         platform::call2(FUN_8015F800, object as u32, 0);
         if free > 0 {
@@ -101,11 +101,11 @@ pub unsafe fn fn_80114940(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is a single tail call.
-pub unsafe fn fn_80114a60(a: u32, b: u32) {
+pub unsafe fn state_id_execute_state_80114a60(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0x18, b, a);
 }
 
-/// Second entry point identical to [`fn_80114a60`].
+/// Second entry point identical to [`state_id_execute_state_80114a60`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80114A90` at `0x80114A90` (48 bytes)
@@ -125,8 +125,8 @@ pub unsafe fn fn_80114a60(a: u32, b: u32) {
 /// `0x802DCBFC` must accept these three integer words.
 ///
 /// # Confidence
-/// high - byte-identical wrapper to [`fn_80114a60`].
-pub unsafe fn fn_80114a90(a: u32, b: u32) {
+/// high - byte-identical wrapper to [`state_id_execute_state_80114a60`].
+pub unsafe fn state_id_finalize_state_80114a90(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0x24, b, a);
 }
 
@@ -162,7 +162,7 @@ pub unsafe fn fn_80114a90(a: u32, b: u32) {
 /// medium - the stores are literal, but the entry-class-0 branch calls a
 /// vtable slot of an object whose identity is only inferred from
 /// `0x8005F900(+0x810)`, and one table triple's role is inferred.
-pub unsafe fn fn_801102d0(object: usize) -> u32 {
+pub unsafe fn create_801102d0(object: usize) -> u32 {
     let word = FBase::at(object).params();
     crate::game::layouts::DaEnHatenaBalloon::at(object as usize).set_exit_armed(1);
     let entry_class = (word >> 8) & 0xF;
@@ -279,7 +279,7 @@ pub unsafe fn fn_801102d0(object: usize) -> u32 {
 /// Both `+0x87C` (word) and `+0x880` (byte) must be clear. The contact is
 /// accepted when the `+0x394` name component rejects `0x80375248` (the
 /// `(int)(-v | v) < 0` idiom is the export's "value is non-zero" test). On
-/// success [`fn_801111b0`] stores the position triple from `0x8006CED0` at
+/// success [`hit_callback_fire`] stores the position triple from `0x8006CED0` at
 /// `+0x870..+0x878` and raises `+0x86C`.
 ///
 /// # Original
@@ -306,7 +306,7 @@ pub unsafe fn fn_801102d0(object: usize) -> u32 {
 /// # Confidence
 /// medium - the guard and stores are literal; the roles of `+0x870` and `+0x86C`
 /// as the cached contact position and its valid flag are inferred.
-pub unsafe fn fn_801111b0(object: usize, event: usize, source: usize) -> u32 {
+pub unsafe fn hit_callback_fire(object: usize, event: usize, source: usize) -> u32 {
     if (crate::game::layouts::DaEnHatenaBalloon::at(object as usize).contact_arm_timer() as i32) < 1 && crate::game::layouts::DaEnHatenaBalloon::at(object as usize).contact_latched() == 0 {
         let other = DaEnHatenaBalloonEvent::at(event).unk_4() as usize;
         let component = vcall0(other + 0x394, 0x28) as usize;
@@ -333,7 +333,7 @@ pub unsafe fn fn_801111b0(object: usize, event: usize, source: usize) -> u32 {
     1
 }
 
-/// Second, byte-identical copy of [`fn_801111b0`].
+/// Second, byte-identical copy of [`hit_callback_fire`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80111580` at `0x80111580` (212 bytes)
@@ -351,7 +351,7 @@ pub unsafe fn fn_801111b0(object: usize, event: usize, source: usize) -> u32 {
 /// Always `1`.
 ///
 /// # Side effects
-/// Same as [`fn_801111b0`].
+/// Same as [`hit_callback_fire`].
 ///
 /// # Safety
 /// Both records and the actor behind `event + 0x04` must be live.
@@ -359,7 +359,7 @@ pub unsafe fn fn_801111b0(object: usize, event: usize, source: usize) -> u32 {
 /// # Confidence
 /// medium - the export is identical to `0x801111B0`; the field roles are the
 /// same inference.
-pub unsafe fn fn_80111580(object: usize, event: usize, source: usize) -> u32 {
+pub unsafe fn hit_callback_hip_attk(object: usize, event: usize, source: usize) -> u32 {
     if (crate::game::layouts::DaEnHatenaBalloon::at(object as usize).contact_arm_timer() as i32) < 1 && crate::game::layouts::DaEnHatenaBalloon::at(object as usize).contact_latched() == 0 {
         let other = DaEnHatenaBalloonEvent::at(event).unk_4() as usize;
         let component = vcall0(other + 0x394, 0x28) as usize;
@@ -416,7 +416,7 @@ pub unsafe fn fn_80111580(object: usize, event: usize, source: usize) -> u32 {
 /// medium - the stores and the `0x4F` status test are literal; Ghidra prints
 /// the vertical load as an integer conversion, but the subtraction and the
 /// adjacent stores are single precision, so the load is transcribed as `f32`.
-pub unsafe fn fn_801117a0(out: usize, object: usize, player_index: i8, source: usize) {
+pub unsafe fn hipattackhit(out: usize, object: usize, player_index: i8, source: usize) {
     let vertical = DaEnHatenaBalloonSource::at(source).unk_4() - read_f32(R2_5CEC_SIXTEEN);
     DaEnHatenaBalloon::at(object).set_player_byte(player_index as u8);
     platform::write_u32(out, platform::read_u32(source));
@@ -461,7 +461,7 @@ pub unsafe fn fn_801117a0(out: usize, object: usize, player_index: i8, source: u
 /// medium - every call and store is literal; the two stack matrices are opaque
 /// (`// unknown:` their exact layout), and the two scale values are the
 /// verified `8.0f`/`-8.0f` constants at `r2-0x5CF0` and `r2-0x5CCC`.
-pub unsafe fn fn_80111c70(object: usize, position: usize) {
+pub unsafe fn item_draw_calc(object: usize, position: usize) {
     let mut local = crate::platform::GuestLocal::new( [0f32; 3]);
     local[0] = read_f32(position);
     local[1] = DaEnHatenaBalloonPosition::at(position).unk_4();
@@ -549,7 +549,7 @@ pub unsafe fn fn_80111c70(object: usize, position: usize) {
 /// medium - all calls are literal; `0x80169F80` is declared `void` by Ghidra
 /// but receives a `f64` scale and two pointers, so it is called through an
 /// explicit `extern "C"` pointer as in the earlier ice-object body.
-pub unsafe fn fn_80111d80(object: usize, index: usize) {
+pub unsafe fn anm_set(object: usize, index: usize) {
     let mut id = crate::platform::GuestLocal::new( [platform::call2(
         FUN_8023A0B0,
         (object + DaEnHatenaBalloon::OFFSET_ARCHIVE) as u32,
@@ -614,7 +614,7 @@ pub unsafe fn fn_80111d80(object: usize, index: usize) {
 ///
 /// # Confidence
 /// high - the guard, the byte decrement and the two stores are literal.
-pub unsafe fn fn_80111e50(object: usize) -> u8 {
+pub unsafe fn pause_check(object: usize) -> u8 {
     let component = vcall0(object + DActorMultiState::OFFSET_STATE_MGR, 0x28) as usize;
     let id = vcall1(component, 0x14, DATA_80375208 as u32);
     if id != 0 {
@@ -646,7 +646,7 @@ pub unsafe fn fn_80111e50(object: usize) -> u8 {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x7E4`, clears `+0x7C8` and calls [`fn_80111d80`] with index `0`
+/// Writes `+0x7E4`, clears `+0x7C8` and calls [`anm_set`] with index `0`
 /// when the counter reaches `1`.
 ///
 /// # Safety
@@ -654,7 +654,7 @@ pub unsafe fn fn_80111e50(object: usize) -> u8 {
 ///
 /// # Confidence
 /// high - both counter updates and the single call are literal.
-pub unsafe fn fn_80111f90(object: usize) {
+pub unsafe fn shake_disp_check(object: usize) {
     if DaEnHatenaBalloon::at(object).blink_counter() != 0 {
         let value = DaEnHatenaBalloon::at(object).blink_counter() - 1;
         DaEnHatenaBalloon::at(object).set_blink_counter(value);
@@ -663,7 +663,7 @@ pub unsafe fn fn_80111f90(object: usize) {
     if DaEnHatenaBalloon::at(object).blink_counter() != 1 {
         return;
     }
-    fn_80111d80(object, 0);
+    anm_set(object, 0);
 }
 
 /// Spawns the exit effect `0x286` at the object's position.
@@ -691,7 +691,7 @@ pub unsafe fn fn_80111f90(object: usize) {
 /// # Confidence
 /// medium - every call and constant is literal; the `0x07000008` argument and
 /// the holder's `+0x18` field are unnamed, so their roles stay unknown.
-pub unsafe fn fn_80111fd0(object: usize) {
+pub unsafe fn create_item(object: usize) {
     // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
     position[0] = DBaseActor::at(object).pos().x();
@@ -725,7 +725,7 @@ pub unsafe fn fn_80111fd0(object: usize) {
 ///
 /// With entry class `+0x7EC == 0` the player behind `+0x81F` supplies the
 /// status byte copied onto the player behind `+0x810` through `0x80138510`.
-/// Otherwise the exit effect [`fn_80111fd0`] runs instead.
+/// Otherwise the exit effect [`create_item`] runs instead.
 ///
 /// # Original
 /// - Ghidra: `FUN_80112080` at `0x80112080` (160 bytes)
@@ -748,7 +748,7 @@ pub unsafe fn fn_80111fd0(object: usize) {
 /// # Confidence
 /// medium - the guard, call and two stores are literal; the player-actor field
 /// roles are inferred from the surrounding bodies.
-pub unsafe fn fn_80112080(object: usize, arg: u32) {
+pub unsafe fn break_balloon(object: usize, arg: u32) {
     if DaEnHatenaBalloon::at(object).entry_class() == 0 {
         let index = DaEnHatenaBalloon::at(object).player_byte() as i8 as i32 as u32;
         let source = platform::call1(FUN_8005F900, index) as usize;
@@ -766,7 +766,7 @@ pub unsafe fn fn_80112080(object: usize, arg: u32) {
             }
         }
     } else {
-        crate::platform::in_frame(0x8011_1FD0, || fn_80111fd0(object));
+        crate::platform::in_frame(0x8011_1FD0, || create_item(object));
     }
 }
 
@@ -796,13 +796,13 @@ pub unsafe fn fn_80112080(object: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - the guard, the three calls and the byte store are literal.
-pub unsafe fn fn_80112120(object: usize) -> u32 {
+pub unsafe fn player_set(object: usize) -> u32 {
     let mut flag = crate::platform::GuestLocal::new( [0u8; 16]);
     flag[0] = 0;
     let result = platform::call2(FUN_801126A0, object as u32, flag.as_mut_ptr() as u32);
     if flag[0] == 0 && result == 0 {
         if platform::read_u32(SDA_59B4_WORD) == 0 {
-            crate::platform::in_frame(0x8011_2080, || fn_80112080(object, 0));
+            crate::platform::in_frame(0x8011_2080, || break_balloon(object, 0));
             wm_balloon_burst_effect(object);
             platform::call1(FUN_8008C380, (object + DActor::OFFSET_CC) as u32);
             crate::game::layouts::DaEnHatenaBalloon::at(object as usize).set_exit_armed(0);
@@ -836,7 +836,7 @@ pub unsafe fn fn_80112120(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two compares and the two constants are literal.
-pub unsafe fn fn_80112440(object: usize) -> u32 {
+pub unsafe fn goalpole_check(object: usize) -> u32 {
     let scene = platform::read_u32(SDA_5940_OBJECT) as usize;
     let limit = DaEnHatenaBalloonScene::at(scene).unk_44();
     if read_f32(R2_5CE4_NEG8000) != limit
@@ -873,7 +873,7 @@ pub unsafe fn fn_80112440(object: usize) -> u32 {
 /// # Confidence
 /// high - the export is eight copies of one probe; the loop below keeps their
 /// order and constants exactly.
-pub unsafe fn fn_80112480(object: usize) -> u8 {
+pub unsafe fn floor_check(object: usize) -> u8 {
     let scene = platform::read_u32(SDA_5940_OBJECT);
     let probes: [(usize, f32, u8); 8] = [
         (R2_5CC0_THREE, -1.0, 0x01),
@@ -926,7 +926,7 @@ pub unsafe fn fn_80112480(object: usize) -> u8 {
 /// medium - the arithmetic is literal; the `+0x8FEAC` camera field and the
 /// `+0x3C`/`+0x44` scene fields are named from their use here and in the
 /// neighbouring bodies, not by the export.
-pub unsafe fn fn_80112b30(object: usize, flag: usize) -> u32 {
+pub unsafe fn fly_ydisp_check(object: usize, flag: usize) -> u32 {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let camera = platform::read_u32(SDA_58B0_OBJECT) as usize;
     let limit = read_f32(R2_5CBC_SEVEN);
@@ -988,7 +988,7 @@ pub unsafe fn fn_80112b30(object: usize, flag: usize) -> u32 {
 /// # Confidence
 /// high - the vector assembly, the `1.5f` argument and the final test are
 /// literal.
-pub unsafe fn fn_80113260(object: usize) -> u32 {
+pub unsafe fn break_speed_set(object: usize) -> u32 {
     let mut target = crate::platform::GuestLocal::new( [0u32; 3]);
     target[0] = DaEnHatenaBalloon::at(object).target_x().to_bits();
     target[1] = DaEnHatenaBalloon::at(object).target_y();
@@ -1027,7 +1027,7 @@ pub unsafe fn fn_80113260(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the counter, the threshold and the call are literal.
-pub unsafe fn fn_801132c0(object: usize) {
+pub unsafe fn remocon_times_check(object: usize) {
     let count = DaEnHatenaBalloon::at(object).retry_count() + 1;
     DaEnHatenaBalloon::at(object).set_retry_count(count);
     if 2 < count {
@@ -1056,7 +1056,7 @@ pub unsafe fn fn_801132c0(object: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the three calls and the store are literal.
-pub unsafe fn fn_80113320(object: usize) -> u32 {
+pub unsafe fn player_out_check(object: usize) -> u32 {
     if DaEnHatenaBalloon::at(object).entry_class() == 1 {
         return 0;
     }
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80113320(object: usize) -> u32 {
     if player == 0 || platform::call2(FUN_80056CF0, player as u32, 0x53) != 0 {
         return 0;
     }
-    crate::platform::in_frame(0x8011_2080, || fn_80112080(object, 0));
+    crate::platform::in_frame(0x8011_2080, || break_balloon(object, 0));
     wm_balloon_burst_effect(object);
     platform::call1(FUN_8008C380, (object + DActor::OFFSET_CC) as u32);
     DaEnHatenaBalloon::at(object).set_exit_armed(0);
@@ -1076,7 +1076,7 @@ pub unsafe fn fn_80113320(object: usize) -> u32 {
 /// While `+0x7E0` counts down the routine only decrements it. At zero, the
 /// `+0xEA4` contact record of the `+0x810` player decides whether the chain
 /// starts: `+0x7E0`/`+0x7E4` are armed with `0x1E`/`0x1F`, the retry cue fires,
-/// and `0x80138D40`, [`fn_80111d80`] and `0x80112F50` run in that order.
+/// and `0x80138D40`, [`anm_set`] and `0x80112F50` run in that order.
 ///
 /// # Original
 /// - Ghidra: `FUN_801133B0` at `0x801133B0` (192 bytes)
@@ -1099,7 +1099,7 @@ pub unsafe fn fn_80113320(object: usize) -> u32 {
 /// medium - the guard, call order and constants are literal; the `+0xEA4`
 /// contact record and its non-zero return are inferred from
 /// `0x8005E780`'s other call sites.
-pub unsafe fn fn_801133b0(object: usize) {
+pub unsafe fn remocon_shake_check(object: usize) {
     if DaEnHatenaBalloon::at(object).entry_class() == 1 {
         return;
     }
@@ -1109,7 +1109,7 @@ pub unsafe fn fn_801133b0(object: usize) {
         if contact != 0 {
             DaEnHatenaBalloon::at(object).set_contact_timer(0x1E);
             DaEnHatenaBalloon::at(object).set_blink_counter((0x1F) as i32);
-            crate::platform::in_frame(0x8011_32C0, || fn_801132c0(object));
+            crate::platform::in_frame(0x8011_32C0, || remocon_times_check(object));
             let index = (DaEnHatenaBalloon::at(object).player_index() as u8 as i8) as i32 as u32;
             platform::call5(
                 FUN_800D8BB0,
@@ -1120,7 +1120,7 @@ pub unsafe fn fn_801133b0(object: usize) {
                 0,
             );
             platform::call1(FUN_80138D40, player as u32);
-            crate::platform::in_frame(0x8011_1D80, || fn_80111d80(object, 1));
+            crate::platform::in_frame(0x8011_1D80, || anm_set(object, 1));
             platform::call1(FUN_80112F50, object as u32);
         }
     } else {
@@ -1149,7 +1149,7 @@ pub unsafe fn fn_801133b0(object: usize) {
 ///
 /// # Confidence
 /// high - one guard and one call.
-pub unsafe fn fn_80113470(object: usize) {
+pub unsafe fn button_player_col_set(object: usize) {
     if platform::read_i32(object + DaEnHatenaBalloon::OFFSET_RECORD_CLEAR_FLAG) != 1 {
         return;
     }
@@ -1184,7 +1184,7 @@ pub unsafe fn fn_80113470(object: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the `+0x110` field is named as a
 /// lane counter from its four-entry wrap in this body.
-pub unsafe fn fn_80113500(object: usize, flag: u32) -> u32 {
+pub unsafe fn disp_in_fly_init_check(object: usize, flag: u32) -> u32 {
     if platform::call1(FUN_80112DB0, object as u32) == 0 {
         return 0;
     }
@@ -1238,7 +1238,7 @@ pub unsafe fn fn_80113500(object: usize, flag: u32) -> u32 {
 /// # Confidence
 /// medium - the four branches and every operand are literal; the meaning of
 /// `+0x348` as a side selector and of `+0x7F0` as a lane index is inferred.
-pub unsafe fn fn_80113600(object: usize) {
+pub unsafe fn create_wait_pos_set(object: usize) {
     if platform::read_i32(object + DaEnHatenaBalloon::OFFSET_ENTRY_KIND) != 0 {
         return;
     }
@@ -1312,7 +1312,7 @@ pub unsafe fn fn_80113600(object: usize) {
 /// # Confidence
 /// medium - the call order and every store are literal; the `+0x500` timer is
 /// only inferred from its `200.0f` seed and zero test.
-pub unsafe fn fn_80113cc0(object: usize) {
+pub unsafe fn execute_state_fly(object: usize) {
     if crate::game::layouts::DEn::at(object as usize).timer_0() == 0 {
         platform::call2(FUN_801129C0, object as u32, 0);
         let seed = read_f32(SDA_6404_200) as i32 as u16;
@@ -1330,18 +1330,18 @@ pub unsafe fn fn_80113cc0(object: usize) {
     }
     platform::call2(FUN_80112B30, object as u32, 1);
     platform::call2(FUN_80112C10, object as u32, 1);
-    fn_80113470(object);
+    button_player_col_set(object);
     crate::game::layouts::DBaseActor::at(object as usize).speed_target().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(object as usize).forward_speed().to_bits()));
     platform::call1(FUN_8006CD90, object as u32);
-    crate::platform::in_frame(0x8011_33B0, || fn_801133b0(object));
+    crate::platform::in_frame(0x8011_33B0, || remocon_shake_check(object));
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_z(f32::from_bits(platform::read_u32(R2_5D10_ZERO)));
     platform::call1(FUN_800955F0, object as u32);
-    crate::platform::in_frame(0x8011_3320, || fn_80113320(object));
+    crate::platform::in_frame(0x8011_3320, || player_out_check(object));
 }
 
 /// Exit/landing update with side selection.
 ///
-/// When the widened band test [`fn_80112e80`] passes, the routine refreshes
+/// When the widened band test [`escape_dispout_check`] passes, the routine refreshes
 /// the `+0x7CC` entry vector or eases it over `0.02f`, copies `+0x10C` to
 /// `+0xF4` and clears `+0xF0`. While the shared exit state
 /// `r13-0x5770 + 0x15C` is zero it also selects side `0`/`1` from the
@@ -1370,7 +1370,7 @@ pub unsafe fn fn_80113cc0(object: usize) {
 /// medium - every call and store is literal; the second `0x80082240` call is
 /// printed with one argument in the export, so the scene pointer is passed
 /// consistently with the first call.
-pub unsafe fn fn_80113e40(object: usize) {
+pub unsafe fn execute_state_escape(object: usize) {
     if platform::call1(FUN_80112E80, object as u32) != 0 {
         if crate::game::layouts::DEn::at(object as usize).timer_1() == 0 {
             platform::call1(FUN_80112810, object as u32);
@@ -1411,8 +1411,8 @@ pub unsafe fn fn_80113e40(object: usize) {
             vcall60_1(object, 0xD4, DATA_80375188 as u32);
         }
     }
-    fn_80113470(object);
-    crate::platform::in_frame(0x8011_3320, || fn_80113320(object));
+    button_player_col_set(object);
+    crate::platform::in_frame(0x8011_3320, || player_out_check(object));
 }
 
 /// Notifies the owner and runs both movement clamps.
@@ -1428,7 +1428,7 @@ pub unsafe fn fn_80113e40(object: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_80112120`], posts `0x80375248` through slot `+0xD4`, then calls
+/// Runs [`player_set`], posts `0x80375248` through slot `+0xD4`, then calls
 /// `0x80112B30` and `0x80112C10` with flag `1`.
 ///
 /// # Safety
@@ -1437,8 +1437,8 @@ pub unsafe fn fn_80113e40(object: usize) {
 /// # Confidence
 /// high - the four calls and the record pointer are literal; the export
 /// prints `FUN_80112120()` without its argument.
-pub unsafe fn fn_80113fa0(object: usize) {
-    let _ = crate::platform::in_frame(0x8011_2120, || fn_80112120(object));
+pub unsafe fn execute_state_hip_attack(object: usize) {
+    let _ = crate::platform::in_frame(0x8011_2120, || player_set(object));
     vcall60_1(object, 0xD4, DATA_80375248 as u32);
     platform::call2(FUN_80112B30, object as u32, 1);
     platform::call2(FUN_80112C10, object as u32, 1);
@@ -1470,7 +1470,7 @@ pub unsafe fn fn_80113fa0(object: usize) {
 /// medium - the two clamps and the forwarded byte are literal; the export drops
 /// the third argument of the first self-call, which is restored from the three
 /// other call sites in `0x80110B60`.
-pub unsafe fn fn_80110b10(x: f64, y: f64, other: usize) -> u32 {
+pub unsafe fn cc_line_check(x: f64, y: f64, other: usize) -> u32 {
     let upper = read_f32(W100_R2_5CE8_8192) as f64;
     let lower = read_f32(R2_5D10_ZERO) as f64;
     if upper <= x || x < lower {
@@ -1523,7 +1523,7 @@ pub unsafe fn fn_80110b10(x: f64, y: f64, other: usize) -> u32 {
 /// medium - every test and store is literal; the first character of the object
 /// name is forwarded as the player index, and `0x8006CED0` is called with the
 /// actor restored from the caller `0x801111B0`.
-pub unsafe fn fn_80110ca0(this: usize, actor: usize, other: usize) {
+pub unsafe fn pl_ys_hit_check(this: usize, actor: usize, other: usize) {
     let depth = DaEnHatenaBalloonActor::at(actor).unk_b4();
     let action = DaEnHatenaBalloonActor::at(actor).unk_10d8();
     let zero = read_f32(R2_5D10_ZERO);
@@ -1541,7 +1541,7 @@ pub unsafe fn fn_80110ca0(this: usize, actor: usize, other: usize) {
     w100_read_position(frame.as_mut_ptr(), actor);
     let name = vcall60_0(actor, 0x6C) as usize;
     let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
-    crate::platform::in_frame(0x8011_17A0, || fn_801117a0(
+    crate::platform::in_frame(0x8011_17A0, || hipattackhit(
         record.as_mut_ptr() as usize,
         other,
         platform::read_u8(name) as i8,
@@ -1592,7 +1592,7 @@ pub unsafe fn fn_80110ca0(this: usize, actor: usize, other: usize) {
 /// medium - the box stores, the probe order and the restore are literal; the
 /// register-save prologue `0x802DCD5C` is not reproduced, it only re-exposes
 /// the declared arguments.
-pub unsafe fn fn_801121b0(
+pub unsafe fn point_bg_check(
     actor: usize,
     position: usize,
     dx: i32,
@@ -1704,7 +1704,7 @@ pub unsafe fn fn_801121b0(
 /// medium - all comparisons and stores are literal; the value compared with
 /// `0.5`/`0.7` comes from a callee the export declares `void`, so it is
 /// modelled as an inferred roll.
-pub unsafe fn fn_80112810(this: usize) {
+pub unsafe fn fly_yspeed_set(this: usize) {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let half = read_f32(R2_5CD0_HALF) * DaEnHatenaBalloonScene::at(scene).unk_44();
     let centre = DaEnHatenaBalloonScene::at(scene).unk_3c() - half;
@@ -1782,7 +1782,7 @@ pub unsafe fn fn_80112810(this: usize) {
 /// # Confidence
 /// medium - the thresholds and the final sign choice are literal; the roll
 /// callee is declared `void` in the export.
-pub unsafe fn fn_801129c0(this: usize, flag: u32) {
+pub unsafe fn fly_xspeed_set(this: usize, flag: u32) {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let limit = read_f32(W100_R2_5CA4_0_4);
     if flag == 0 {
@@ -1850,7 +1850,7 @@ pub unsafe fn fn_801129c0(this: usize, flag: u32) {
 /// # Confidence
 /// medium - the clamps and stores are literal; the third `0x80082240` call
 /// omits its argument in the export and reuses `+0xAC`.
-pub unsafe fn fn_80112c10(this: usize, flag: u32) -> u32 {
+pub unsafe fn fly_xdisp_check(this: usize, flag: u32) -> u32 {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let limit = read_f32(R2_5CBC_SEVEN);
     let projected = call_f64_u32_f32(FUN_80082240, crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64, scene as u32);
@@ -1919,7 +1919,7 @@ pub unsafe fn fn_80112c10(this: usize, flag: u32) -> u32 {
 /// # Confidence
 /// medium - all four bounds are literal; the second `0x80082240` call omits its
 /// scene argument and is restored from the first.
-pub unsafe fn fn_80112db0(this: usize) -> u32 {
+pub unsafe fn fly_dispin_check(this: usize) -> u32 {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let top = DaEnHatenaBalloonScene::at(scene).unk_3c();
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= top - read_f32(R2_5CB0_24)
@@ -1941,7 +1941,7 @@ pub unsafe fn fn_80112db0(this: usize) -> u32 {
 
 /// Tests whether the actor is inside the wide rail box.
 ///
-/// Same shape as [`fn_80112db0`] with a `32.0` margin on both Y bounds and a
+/// Same shape as [`fly_dispin_check`] with a `32.0` margin on both Y bounds and a
 /// `48.0` margin on both X bounds.
 ///
 /// # Original
@@ -1963,7 +1963,7 @@ pub unsafe fn fn_80112db0(this: usize) -> u32 {
 /// # Confidence
 /// medium - both margins are literal; the second `0x80082240` call omits its
 /// scene argument and is restored from the first.
-pub unsafe fn fn_80112e80(this: usize) -> u32 {
+pub unsafe fn escape_dispout_check(this: usize) -> u32 {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let top = DaEnHatenaBalloonScene::at(scene).unk_3c();
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= read_f32(R2_5C94_32) + top
@@ -2011,7 +2011,7 @@ pub unsafe fn fn_80112e80(this: usize) -> u32 {
 /// # Confidence
 /// high - every comparison, constant and store is literal; only the repeated
 /// branch shape is factored into one helper.
-pub unsafe fn fn_80112f50(this: usize) {
+pub unsafe fn remocon_speed_set(this: usize) {
     let mut frame = crate::platform::GuestLocal::new( [0u32; 5]);
     let other = platform::call2(
         W100_FUN_80064740,
@@ -2119,7 +2119,7 @@ pub unsafe fn fn_80112f50(this: usize) {
 /// # Confidence
 /// high - all four side values, the lane wrap at four and the stores are
 /// literal.
-pub unsafe fn fn_80113790(this: usize) {
+pub unsafe fn initialize_state_disp_fly_wait(this: usize) {
     let zero = read_f32(R2_5D10_ZERO);
     DaEnHatenaBalloon::at(this as usize).checkpoint_pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits()));
     DaEnHatenaBalloon::at(this as usize).checkpoint_pos().set_y(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits()));
@@ -2164,7 +2164,7 @@ pub unsafe fn fn_80113790(this: usize) {
                 });
         }
     }
-    crate::platform::in_frame(0x8011_3600, || fn_80113600(this));
+    crate::platform::in_frame(0x8011_3600, || create_wait_pos_set(this));
     platform::write_u32(course + DaEnHatenaBalloonCourse::OFFSET_UNK_110, DaEnHatenaBalloonCourse::at(course).unk_110() + 1);
 }
 
@@ -2195,18 +2195,18 @@ pub unsafe fn fn_80113790(this: usize) {
 /// # Confidence
 /// high - the timer test, both snap distances and the posted record are
 /// literal.
-pub unsafe fn fn_80113950(this: usize) {
+pub unsafe fn execute_state_disp_fly_wait(this: usize) {
     if crate::game::layouts::DaEnHatenaBalloon::at(this as usize).entry_kind() == 2 {
-        crate::platform::in_frame(0x8011_2C10, || fn_80112c10(this, 1));
-        fn_80112b30(this, 1);
+        crate::platform::in_frame(0x8011_2C10, || fly_xdisp_check(this, 1));
+        fly_ydisp_check(this, 1);
     }
-    crate::platform::in_frame(0x8011_3600, || fn_80113600(this));
+    crate::platform::in_frame(0x8011_3600, || create_wait_pos_set(this));
     if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
         let scene = platform::read_u32(SDA_5880_PTR) as usize;
         if crate::game::layouts::DaEnHatenaBalloon::at(this as usize).entry_kind() == 0 {
             let side = crate::game::layouts::DActor::at(this as usize).facing();
             if side.wrapping_sub(2) < 2 {
-                fn_80112b30(this, 0);
+                fly_ydisp_check(this, 0);
                 if side == 2 {
                     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((read_f32(R2_5C94_32) + DaEnHatenaBalloonScene::at(scene).unk_3c()) as f32);
                 } else {
@@ -2214,7 +2214,7 @@ pub unsafe fn fn_80113950(this: usize) {
                             - read_f32(R2_5C94_32));
                 }
             } else if side < 2 {
-                crate::platform::in_frame(0x8011_2C10, || fn_80112c10(this, 0));
+                crate::platform::in_frame(0x8011_2C10, || fly_xdisp_check(this, 0));
                 if side == 0 {
                     let half = DaEnHatenaBalloonScene::at(scene).unk_40();
                     let projected =
@@ -2257,7 +2257,7 @@ pub unsafe fn fn_80113950(this: usize) {
 /// # Confidence
 /// medium - every clamp and store is literal; the camera height's role is
 /// inferred from `+0x8FEAC` being read next to `+0x8FEA8` in `0x80111F00`.
-pub unsafe fn fn_80113ae0(this: usize) {
+pub unsafe fn execute_state_disp_fly_move(this: usize) {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let camera = platform::read_u32(SDA_58B0_OBJECT) as usize;
     let limit = (DaEnHatenaBalloonCamera::at(camera).unk_8feac() - DaEnHatenaBalloonScene::at(scene).unk_3c()) as f64;
@@ -2267,7 +2267,7 @@ pub unsafe fn fn_80113ae0(this: usize) {
     let delta = -((clamp - projected) as f32) as f64;
     match side {
         2 => {
-            crate::platform::in_frame(0x8011_2C10, || fn_80112c10(this, 0));
+            crate::platform::in_frame(0x8011_2C10, || fly_xdisp_check(this, 0));
             let mut value = read_f32(R2_5C6C_NEG1_7);
             if -limit < value as f64 {
                 value = -limit as f32;
@@ -2275,7 +2275,7 @@ pub unsafe fn fn_80113ae0(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(value);
         }
         3 => {
-            crate::platform::in_frame(0x8011_2C10, || fn_80112c10(this, 0));
+            crate::platform::in_frame(0x8011_2C10, || fly_xdisp_check(this, 0));
             let mut value = read_f32(R2_5C68_1_7);
             if (value as f64) < -limit {
                 value = -limit as f32;
@@ -2283,29 +2283,29 @@ pub unsafe fn fn_80113ae0(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(value);
         }
         0 => {
-            fn_80112b30(this, 0);
+            fly_ydisp_check(this, 0);
             let floor = read_f32(R2_5C6C_NEG1_7);
             let value = (delta - read_f32(R2_5D0C_ONE) as f64) as f32;
             crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(if value < floor { value } else { floor });
         }
         1 => {
-            fn_80112b30(this, 0);
+            fly_ydisp_check(this, 0);
             let floor = read_f32(R2_5C68_1_7);
             let value = (read_f32(R2_5D0C_ONE) as f64 + delta) as f32;
             crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(if floor < value { value } else { floor });
         }
         _ => {}
     }
-    crate::platform::in_frame(0x8011_3500, || fn_80113500(this, 1));
-    fn_80113470(this);
+    crate::platform::in_frame(0x8011_3500, || disp_in_fly_init_check(this, 1));
+    button_player_col_set(this);
     let zero = read_f32(R2_5D10_ZERO);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(crate::game::layouts::DBaseActor::at(this as usize).forward_speed());
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
     platform::call1(FUN_8006CD90, this as u32);
     platform::call1(FUN_800955F0, this as u32);
     if crate::game::layouts::DaEnHatenaBalloon::at(this as usize).entry_kind() == 2 {
-        crate::platform::in_frame(0x8011_2C10, || fn_80112c10(this, 1));
-        fn_80112b30(this, 1);
+        crate::platform::in_frame(0x8011_2C10, || fly_xdisp_check(this, 1));
+        fly_ydisp_check(this, 1);
     }
 }
 
@@ -2332,7 +2332,7 @@ pub unsafe fn fn_80113ae0(this: usize) {
 ///
 /// # Confidence
 /// high - the enable call, the goal-state test and both constants are literal.
-pub unsafe fn fn_80113d90(this: usize) {
+pub unsafe fn initialize_state_escape(this: usize) {
     platform::call1(FUN_8008C380, (this + DActor::OFFSET_CC) as u32);
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let half = read_f32(R2_5CD0_HALF) * DaEnHatenaBalloonScene::at(scene).unk_40();
@@ -2352,7 +2352,7 @@ pub unsafe fn fn_80113d90(this: usize) {
 ///
 /// Caches the position in `+0x884` the first time, then folds the `0x80113260`
 /// result with the two rail clamps. When anything moved it probes the actor
-/// with [`fn_801121b0`] at `+0x7D4`/`+0x7D8` and either commits the contact
+/// with [`point_bg_check`] at `+0x7D4`/`+0x7D8` and either commits the contact
 /// (`+0x86C` cleared, `+0x87C` armed, `+0x880` set, balloon burst) or posts the
 /// `0x80375188` contact record and copies `+0x7B0` into `+0x828`. When nothing
 /// moved it measures the distance from the previous position, counts idle
@@ -2380,13 +2380,13 @@ pub unsafe fn fn_80113d90(this: usize) {
 /// medium - every guard and store is literal; `0x802BE470` is declared `void`
 /// in the export and its result is used as the idle timer, so it is modelled as
 /// returning `f64`.
-pub unsafe fn fn_80114050(this: usize) {
+pub unsafe fn execute_state_search_space(this: usize) {
     if crate::game::layouts::DaEnHatenaBalloon::at(this as usize).snapshot_taken() == 0 {
         crate::game::layouts::DaEnHatenaBalloon::at(this as usize).set_snapshot_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits()));
         crate::game::layouts::DaEnHatenaBalloon::at(this as usize).set_snapshot_y(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits()));
         crate::game::layouts::DaEnHatenaBalloon::at(this as usize).set_snapshot_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
     }
-    let mut moved = crate::platform::in_frame(0x8011_3260, || fn_80113260(this)) != 0;
+    let mut moved = crate::platform::in_frame(0x8011_3260, || break_speed_set(this)) != 0;
     if crate::game::layouts::DaEnHatenaBalloon::at(this as usize).snapshot_taken() == 0 {
         let zero = read_f32(R2_5D10_ZERO);
         crate::game::layouts::DaEnHatenaBalloon::at(this as usize).set_snapshot_dx(crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DaEnHatenaBalloon::at(this as usize).snapshot_x());
@@ -2394,8 +2394,8 @@ pub unsafe fn fn_80114050(this: usize) {
         crate::game::layouts::DaEnHatenaBalloon::at(this as usize).set_snapshot_dz(zero);
         crate::game::layouts::DaEnHatenaBalloon::at(this as usize).set_snapshot_taken(1);
     }
-    let pushed = fn_80112b30(this, 1) != 0;
-    let clamped = crate::platform::in_frame(0x8011_2C10, || fn_80112c10(this, 1)) != 0;
+    let pushed = fly_ydisp_check(this, 1) != 0;
+    let clamped = crate::platform::in_frame(0x8011_2C10, || fly_xdisp_check(this, 1)) != 0;
     if pushed || clamped {
         moved = true;
     }
@@ -2408,8 +2408,8 @@ pub unsafe fn fn_80114050(this: usize) {
         position[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
         let dz = w100_truncate(crate::game::layouts::DaEnHatenaBalloon::at(this as usize).probe_dz());
         let dx = w100_truncate(crate::game::layouts::DaEnHatenaBalloon::at(this as usize).probe_dx());
-        let contact = crate::platform::in_frame(0x8011_21B0, || fn_801121b0(this, position.as_ptr() as usize, dx as i32, dz as i32, 0));
-        let blocked = if fn_80112440(this) != 0 { 0xFFu32 } else { 0 };
+        let contact = crate::platform::in_frame(0x8011_21B0, || point_bg_check(this, position.as_ptr() as usize, dx as i32, dz as i32, 0));
+        let blocked = if goalpole_check(this) != 0 { 0xFFu32 } else { 0 };
         let mut commit = false;
         if crate::game::layouts::DaEnHatenaBalloon::at(this as usize).contact_valid() != 0 {
             if contact == 0 && blocked == 0 {
@@ -2429,7 +2429,7 @@ pub unsafe fn fn_80114050(this: usize) {
             commit = false;
         }
         if commit {
-            crate::platform::in_frame(0x8011_2080, || fn_80112080(this, 0));
+            crate::platform::in_frame(0x8011_2080, || break_balloon(this, 0));
             wm_balloon_burst_effect(this);
             platform::call1(FUN_8008C380, (this + DActor::OFFSET_CC) as u32);
             crate::game::layouts::DaEnHatenaBalloon::at(this as usize).set_exit_armed(0);
@@ -2470,7 +2470,7 @@ pub unsafe fn fn_80114050(this: usize) {
 ///
 /// The gate opens when `+0x38F` (the collider layer) is `1`, which leaves
 /// `+0x1E7` at `3`. Otherwise the function probes `(x, y + h)`, `(x, y - h)`,
-/// `(x - x, y)` and `(x + x, y)` through [`fn_80110b10`], where
+/// `(x - x, y)` and `(x + x, y)` through [`cc_line_check`], where
 /// `x = +0xAC + +0x164`, `y = +0xB0 + +0x168` and `h = +0x170`; any hit copies
 /// the object's `+0x821` byte into `+0x1E7`, no hit leaves `3`.
 ///
@@ -2486,16 +2486,16 @@ pub unsafe fn fn_80114050(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Up to four [`fn_80110b10`] ground queries and one byte store.
+/// Up to four [`cc_line_check`] ground queries and one byte store.
 ///
 /// # Safety
-/// `this` must be live and `fn_80110b10` must accept `(f64, f64, usize)`.
+/// `this` must be live and `cc_line_check` must accept `(f64, f64, usize)`.
 ///
 /// # Confidence
 /// medium - the four probe coordinates and the store ladder are literal; the
 /// export drops the receiver of the first probe, which the raw call site in
 /// `0x80110B60` restores from `r3` (`this`).
-pub unsafe fn fn_80110b60(this: usize) {
+pub unsafe fn set_cc_line(this: usize) {
     if crate::game::layouts::DActor::at(this as usize).layer() as i8 == 1 {
         crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(3);
         return;
@@ -2503,17 +2503,17 @@ pub unsafe fn fn_80110b60(this: usize) {
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DActor::at(this as usize).cc().unk_1c();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DActor::at(this as usize).cc().unk_20();
     let half = crate::game::layouts::DActor::at(this as usize).cc().unk_28();
-    let mut hit = fn_80110b10(x as f64, (y + half) as f64, this) != 0;
-    if !hit && fn_80110b10(x as f64, (y - half) as f64, this) != 0 {
+    let mut hit = cc_line_check(x as f64, (y + half) as f64, this) != 0;
+    if !hit && cc_line_check(x as f64, (y - half) as f64, this) != 0 {
         hit = true;
     }
     // observed: `(float)(dVar5 - dVar5)` - the export subtracts the X value
     // from itself, so this probe uses `0.0` for the X coordinate.
-    if !hit && fn_80110b10((x - x) as f64, y as f64, this) != 0 {
+    if !hit && cc_line_check((x - x) as f64, y as f64, this) != 0 {
         hit = true;
     }
     // observed: `(float)(dVar5 + dVar5)` - twice the X value.
-    if !hit && fn_80110b10((x + x) as f64, y as f64, this) != 0 {
+    if !hit && cc_line_check((x + x) as f64, y as f64, this) != 0 {
         hit = true;
     }
     if hit {
@@ -2560,7 +2560,7 @@ pub unsafe fn fn_80110b60(this: usize) {
 /// medium - the gate, the vector construction, both vcalls and the scale
 /// ladder are literal; the two `+0x394` query results are modelled as pointers
 /// because the export passes the first result as the second call's receiver.
-pub unsafe fn fn_80110fa0(this: usize, first: usize, second: usize) {
+pub unsafe fn normal_vs_en_hit_check(this: usize, first: usize, second: usize) {
     let a = DaEnHatenaBalloonFirst::at(first).unk_4() as usize;
     let b = DaEnHatenaBalloonSecond::at(second).unk_4() as usize;
     if DaEnHatenaBalloonB::at(b).unk_8() != 0xDD {
@@ -2641,7 +2641,7 @@ pub unsafe fn fn_80110fa0(this: usize, first: usize, second: usize) {
 //// `0x80166F10` / `0x801680E0` prototypes are widened from one `f64` and one
 /// record pointer as in the neighbouring ice-object bodies, and `0x80169F80`
 /// is called through the same explicit `extern "C"` pointer.
-pub unsafe fn fn_80111850(this: usize) {
+pub unsafe fn model_set_80111850(this: usize) {
     platform::call5(
         W94_FUN_800690C0,
         (this + 0x524) as u32,
@@ -2903,13 +2903,13 @@ pub unsafe fn fn_80111850(this: usize) {
 
 /// Sweeps the eight grid probes and publishes the coverage mask.
 ///
-/// [`fn_80112440`] is the enable gate: when it reports non-zero the byte at
+/// [`goalpole_check`] is the enable gate: when it reports non-zero the byte at
 /// `out` becomes `0xFF` and the result is `0xF`. Otherwise the function walks
 /// the four records of `0x802F4B20`; each record holds two `(dx, dy)` pairs and
 /// a mask word (`1`, `2`, `4`, `8`). A group is skipped when its mask is already
-/// set in the result, and each unskipped point runs [`fn_801121b0`] with the
+/// set in the result, and each unskipped point runs [`point_bg_check`] with the
 /// accumulated sub-mask. The optional record's `+0x38F` byte is copied to
-/// `+0x2D8` first, [`fn_80112480`]'s byte is stored at `out`, and a ground probe
+/// `+0x2D8` first, [`floor_check`]'s byte is stored at `out`, and a ground probe
 /// through `0x80075270` upgrades the result to `1` when the contact kind is
 /// `3` or `4`.
 ///
@@ -2920,7 +2920,7 @@ pub unsafe fn fn_80111850(this: usize) {
 /// # Arguments
 /// - `object`: grid controller with `+0x81F` (player byte), `+0x2D8`,
 ///   `+0xAC`/`+0xB0`/`+0xB4` and `+0x38F`.
-/// - `out`: one-byte result slot written by [`fn_80112480`] (or `0xFF` on the
+/// - `out`: one-byte result slot written by [`floor_check`] (or `0xFF` on the
 ///   gate branch).
 ///
 /// # Returns
@@ -2928,7 +2928,7 @@ pub unsafe fn fn_80111850(this: usize) {
 /// after a `3`/`4` ground contact.
 ///
 /// # Side effects
-/// Up to eight [`fn_801121b0`] box sweeps, one `0x80075270` ground probe, two
+/// Up to eight [`point_bg_check`] box sweeps, one `0x80075270` ground probe, two
 /// `0x8005F900` player lookups and two byte stores.
 ///
 /// # Safety
@@ -2939,8 +2939,8 @@ pub unsafe fn fn_80111850(this: usize) {
 /// literal; the export prints the function as `void`, but the raw epilogue
 /// returns the mask in `r3`, so `u32` is returned, and `0x80112440`
 //// `0x80112480` receive the object as their dropped argument.
-pub unsafe fn fn_801126a0(object: usize, out: usize) -> u32 {
-    if fn_80112440(object) != 0 {
+pub unsafe fn all_bgcheck(object: usize, out: usize) -> u32 {
+    if goalpole_check(object) != 0 {
         platform::write_u8(out, 0xFF);
         return 0xF;
     }
@@ -2965,7 +2965,7 @@ pub unsafe fn fn_801126a0(object: usize, out: usize) -> u32 {
                 crate::game::layouts::DBaseActor::at(object as usize).pos().z().to_bits(),
             ]);
             if found & mask == 0 {
-                let hit = crate::platform::in_frame(0x8011_21B0, || fn_801121b0(
+                let hit = crate::platform::in_frame(0x8011_21B0, || point_bg_check(
                     object,
                     position.as_mut_ptr() as usize,
                     1,
@@ -2979,7 +2979,7 @@ pub unsafe fn fn_801126a0(object: usize, out: usize) -> u32 {
             }
         }
     }
-    platform::write_u8(out, crate::platform::in_frame(0x8011_2480, || fn_80112480(object)));
+    platform::write_u8(out, crate::platform::in_frame(0x8011_2480, || floor_check(object)));
     let mut ground = crate::platform::GuestLocal::new( read_f32(R2_5D10_ZERO));
     let record = platform::call1(W102_FUN_8005F900, player_byte as i32 as u32) as usize;
     if record != 0 {

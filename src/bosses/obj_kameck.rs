@@ -34,7 +34,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the pane name, the call order and the stored constant are literal.
-pub unsafe fn fn_80710520(actor: usize) {
+pub unsafe fn da_obj_kameck_initialize_state_wait(actor: usize) {
     let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A270, actor + DaObjKameck::OFFSET_RES_FILE, crate::platform::rel(0x8080_5DB8u32))]);
     abi_call5!(
         0x8016_7800,
@@ -86,7 +86,7 @@ pub unsafe fn fn_80710520(actor: usize) {
 /// medium - the flag test, both timer stores and the state id are literal; the
 /// transform helper `0x807103D0` is called by address because it is not
 /// reconstructed here.
-pub unsafe fn fn_807105c0(actor: usize) {
+pub unsafe fn da_obj_kameck_execute_state_wait(actor: usize) {
     vmethod0(actor + DaObjKameck::OFFSET_TEX_SRT_ANIM, 0x14);
     // unknown: 0x807103D0 rebuilds the +0x7C transform from the record table; it
     // is called with the actor in r3 and is not reconstructed in this pass.
@@ -135,7 +135,7 @@ pub unsafe fn fn_807105c0(actor: usize) {
 /// # Confidence
 /// high - the names, the two grid offsets, the vertical offset and the six
 /// argument spawn call are literal; the ids stay `// unknown:`.
-pub unsafe fn fn_80710690(actor: usize) {
+pub unsafe fn da_obj_kameck_initialize_state_change(actor: usize) {
     let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A270, actor + DaObjKameck::OFFSET_RES_FILE, crate::platform::rel(0x8080_5DB8u32))]);
     abi_call5!(
         0x8016_7800,
@@ -234,7 +234,7 @@ pub unsafe fn fn_80710690(actor: usize) {
 /// # Confidence
 /// medium - every name and id is literal; the meaning of the shake ids and of the
 /// `0x80092830` arguments is `// unknown:`.
-pub unsafe fn fn_80711270(actor: usize) {
+pub unsafe fn da_obj_kameck_initialize_state_crash(actor: usize) {
     let record = DaObjKameck::at(actor as usize).unk_7b0() as usize;
     let row = platform::read_i32(record + 8);
     let column = platform::read_i32(record + 0xC);
@@ -335,7 +335,7 @@ pub unsafe fn fn_80711270(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls/stores are literal.
-pub unsafe fn fn_80711550(actor: usize) {
+pub unsafe fn da_obj_kameck_initialize_state_die(actor: usize) {
     abi_call1!(0x8007_F950, actor + DaObjKameck::OFFSET_BG_COLLISION);
     DaObjKameck::at(actor as usize).set_unk_1610(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CA7C))));
 }
@@ -363,7 +363,7 @@ pub unsafe fn fn_80711550(actor: usize) {
 /// # Confidence
 /// high - the `90` divisor (`0x808063BC`), the clamp and the state id are literal;
 /// the transform helper `0x807103D0` is called by address.
-pub unsafe fn fn_807116c0(actor: usize) {
+pub unsafe fn da_obj_kameck_execute_state_brake(actor: usize) {
     vmethod0(actor + DaObjKameck::OFFSET_TEX_SRT_ANIM, 0x14);
     abi_call1!(crate::platform::rel(0x8071_03D0), actor);
 
@@ -412,7 +412,7 @@ pub unsafe fn fn_807116c0(actor: usize) {
 /// # Confidence
 /// medium - the comparison chain and all four thresholds are literal; the
 /// message name's role is inferred from the `.bss` address.
-pub unsafe fn fn_80711590(this: usize) {
+pub unsafe fn da_obj_kameck_execute_state_die(this: usize) {
     let snapshot = DBaseActor::at(this as usize).pos().x();
     let gate = platform::read_i32(crate::platform::rel(0x8080_5EA0));
     if DaObjKameck::at(this as usize).unk_694() < gate {
@@ -473,7 +473,7 @@ pub unsafe fn fn_80711590(this: usize) {
 /// are literal; `0x806601B0`, `0x8065E440`, `0x807103D0`, `0x800B2EF0` and
 /// `0x800B2F50` are unclaimed helpers called with the registers shown, and the
 /// `0x43300000` ladders are written as plain `u32 as f32` conversions.
-pub unsafe fn fn_807108b0(this: usize) {
+pub unsafe fn da_obj_kameck_execute_state_change(this: usize) {
     let model = DaObjKameck::at(this as usize).unk_7b0() as usize;
     let sound = platform::read_u32(0x8042_9D60) as usize;
     let mode = platform::read_i32(model + 0x10);
@@ -772,7 +772,7 @@ pub unsafe fn fn_807108b0(this: usize) {
 ///
 /// # Confidence
 /// high - the three callback-table geometries and all offsets are explicit.
-pub unsafe fn fn_8070f270() -> usize {
+pub unsafe fn da_obj_kameck_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x1620) as usize;
     if actor != 0 {
         // observed: this constructor uses the 0x80094E80 base instead of
@@ -828,7 +828,7 @@ pub unsafe fn fn_8070f270() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - Kamek block object from [`fn_8070f270`]; accessor `+0x524`,
+/// * `actor` - Kamek block object from [`da_obj_kameck_c_class_init`]; accessor `+0x524`,
 ///   resource `+0x540`, model `+0x544`, magic `+0x584`, size record `+0x7B0`,
 ///   `mt` byte `+0x160C`.
 ///
@@ -1554,7 +1554,7 @@ pub unsafe fn fn_8070fe40(this: usize) {
 /// `f1` input, but the caller leaves the accumulated phase there and the callee
 /// subtracts it (`fsubs f0,f0,f1`). `0x808063A8` is a signed-int `0x43300000`
 /// conversion (48), so the snap step is `16.0 * 48.0`.
-pub unsafe fn fn_8070f7c0(this: usize) -> u32 {
+pub unsafe fn da_obj_kameck_pre_execute(this: usize) -> u32 {
     if platform::call1(0x8009_5240, this as u32) == 0 {
         return 0;
     }

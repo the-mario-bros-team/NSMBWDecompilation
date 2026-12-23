@@ -126,7 +126,7 @@ const DATA_80B2F964: usize = 0x80B2_F964;
 ///
 /// # Confidence
 /// high - the gate, the sound id and both virtual calls are literal.
-pub unsafe fn fn_80aaf500(actor: usize) {
+pub unsafe fn da_en_king_killer_execute_state_wait(actor: usize) {
     let body = DBaseActor::at(actor);
     let en = DEn::at(actor);
     let king = DaEnKingKiller::at(actor);
@@ -188,7 +188,7 @@ pub unsafe fn fn_80aaf500(actor: usize) {
 /// # Confidence
 /// high - all three attitude rows and both speed rows were read from the ELF;
 /// every store is literal.
-pub unsafe fn fn_80aaf5a0(actor: usize) {
+pub unsafe fn da_en_king_killer_initialize_state_move(actor: usize) {
     let act = DActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
@@ -250,7 +250,7 @@ pub unsafe fn fn_80aaf5a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three per-side loops, the effect name and the sound are literal.
-pub unsafe fn fn_80aaf6f0(actor: usize) {
+pub unsafe fn da_en_king_killer_execute_state_move(actor: usize) {
     let act = DActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
@@ -347,7 +347,7 @@ pub unsafe fn fn_80aaf6f0(actor: usize) {
 /// # Confidence
 /// high - the allocation size, both vtables and every sub-object offset are
 /// literal.
-pub unsafe fn fn_80aae3c0() -> usize {
+pub unsafe fn da_en_king_killer_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x1818) as usize;
     let king = DaEnKingKiller::at(actor as usize);
     if actor != 0 {
@@ -408,7 +408,7 @@ pub unsafe fn fn_80aae3c0() -> usize {
 ///
 /// # Confidence
 /// high - the guard, the virtual slot and the constant return are literal.
-pub unsafe fn fn_80aaea50(actor: usize) -> u32 {
+pub unsafe fn da_en_king_killer_draw(actor: usize) -> u32 {
     let king = DaEnKingKiller::at(actor);
     if king.pose_frozen() == 0 {
         let vtable = platform::read_u32(king.pose_node_addr() as usize) as usize;
@@ -1030,7 +1030,7 @@ pub unsafe fn fn_80aafb90(record: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the variant table, both collision templates, the three ring arms and
 /// the Q12 truncation are literal in the raw stream.
-pub unsafe fn fn_80aae520(this: usize) -> u32 {
+pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);

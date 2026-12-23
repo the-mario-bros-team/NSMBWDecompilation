@@ -1,6 +1,6 @@
 //! `dWCamera_c`: the world-map camera actor, 41 functions.
 //!
-//! Start at [`fn_807be4c0`] (its first function). The fields are typed by the
+//! Start at [`d_wcamera_ctor`] (its first function). The fields are typed by the
 //! [`DWCamera`] view of guest memory (`layouts/worldmap/dWCamera_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -47,10 +47,10 @@ use crate::game::layouts::{DWCamera, DWmDemoActor, FBase};
 /// high - all four shared blocks, every field offset and all six float
 /// constants were re-read from the raw words; `0x80834440..0x80834448` are
 /// three words of this REL's own bss (copied, not invented).
-pub unsafe fn fn_807be4c0(this: usize) -> usize {
+pub unsafe fn d_wcamera_ctor(this: usize) -> usize {
     let camera = DWCamera::at(this);
     // observed: 0x800F5FD0 is the shared actor base constructor and loses its
-    // `this` in the export, exactly as in fn_8075a6c0.
+    // `this` in the export, exactly as in da_wm_anchor_ctor.
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
 
     let zero = platform::read_f32(crate::platform::rel(0x807D_0A6C)); // 0.0
@@ -108,7 +108,7 @@ pub unsafe fn fn_807be4c0(this: usize) -> usize {
     camera.set_unk_5ec(platform::read_f32(crate::platform::rel(0x807D_0AD0))); // 2400.0
 
     // unknown: 0x802DC9A0 constructs a 12-element array of 4-byte elements;
-    // the callbacks are 0x80601E60 and 0x80601CD0, as in fn_80641d20.
+    // the callbacks are 0x80601E60 and 0x80601CD0, as in d_stock_item_c.
     abi_call5!(
         CONSTRUCT_ARRAY,
         this + 0x6C8,
@@ -798,7 +798,7 @@ pub unsafe fn fn_807bf560(actor: usize) {
 ///
 /// # Confidence
 /// medium - every load, store and constant is literal; which of
-/// `0x80237BD0`/`0x80237C40` is sine follows the `fn_807669b0` convention
+/// `0x80237BD0`/`0x80237C40` is sine follows the `da_wm_island_calc_sway_offset` convention
 /// (sine feeds the rotated axis), and the axis assignment here is read directly
 /// from the store order.
 pub unsafe fn fn_807bf5a0(this: usize) {

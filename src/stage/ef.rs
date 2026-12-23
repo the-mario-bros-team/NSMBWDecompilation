@@ -383,7 +383,7 @@ pub unsafe fn ddyl_loader_path_vtable_call_b(
 ///
 /// # Confidence
 /// high - both the base call and the store are literal.
-pub unsafe fn fn_8009aec0(this: usize) -> usize {
+pub unsafe fn d_ef_follow_effect_construct(this: usize) -> usize {
     platform::call1(W29_SUBOBJECT_CTOR, this as u32);
     DEfFollowEffect::at(this).set_unk_0(W29_VTABLE_SUBOBJECT as u32);
     this
@@ -404,7 +404,7 @@ mod from_player {
 /// Resets the object's member state through `0x802D7B20` and then, when
 /// `destroy` is positive, frees `this` through `0x802B9280`.
 ///
-/// Sixth copy of the [`fn_800418c0`] shape.
+/// Sixth copy of the [`state_virtual_id_destroy_800418c0`] shape.
 ///
 /// # Original
 /// - Ghidra: `FUN_80046410` at `0x80046410` (92 bytes)
@@ -426,7 +426,7 @@ mod from_player {
 ///
 /// # Confidence
 /// high - the guard, the comma expression and both call targets are literal.
-pub unsafe fn fn_80046410(this: usize, destroy: i32) -> usize {
+pub unsafe fn d_ef_follow_effect_destruct(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::call2(W87_MEMBER_RESET_802D7B20, this as u32, 0);
         if destroy > 0 {

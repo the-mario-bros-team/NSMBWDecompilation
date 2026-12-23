@@ -51,7 +51,7 @@ use crate::game::layouts::{DaEnRailPolyParentObj, DaEnRailPolyParentRec};
 /// high - all 301 instructions were decoded from the ELF and agree with the
 /// export line for line. The export's `in_f31`/`unaff_GQR*` names are the
 /// prologue spill and the pinned `GQR3`.
-pub unsafe fn fn_80aedd40(this: usize) {
+pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
     let flags = FBase::at(this).params();
     let obj = w141_object_by_index((flags >> 20) & 0xF);
 
@@ -262,7 +262,7 @@ pub unsafe fn fn_80aedc90(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the size, the constructor address and the vtable are literal.
-pub unsafe fn fn_80aedb90() -> usize {
+pub unsafe fn class_init_80aedb90() -> usize {
     let object = call1(FN_801628C0, 0x408) as usize;
     if object != 0 {
         call1(FN_80066FC0, object as u32);

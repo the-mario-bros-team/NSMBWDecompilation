@@ -14,7 +14,7 @@ use crate::game::layouts::{Unk80429D40};
 
 /// Allocates and initialises block B's `0x720`-byte actor.
 ///
-/// The same six-step body as [`fn_80a23300`], with the size `0x720` and the
+/// The same six-step body as [`class_init_80a23300`], with the size `0x720` and the
 /// class vtable `0x80B3A154`. The class name `daEnBlockWater_c` is inferred
 /// from the vtable/state-string layout described in the section note.
 ///
@@ -38,7 +38,7 @@ use crate::game::layouts::{Unk80429D40};
 /// # Confidence
 /// high - the size, both vtable words and every call are literal; only the
 /// class name is inferred.
-pub unsafe fn fn_80a24040() -> usize {
+pub unsafe fn class_init_80a24040() -> usize {
     let actor = call1(FN_801628C0, 0x720) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
@@ -377,7 +377,7 @@ pub unsafe fn fn_80a24f20(state: usize, free_flag: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa6240`].
+/// Same modelled `r12` convention as [`da_en_keronpa_draw_80aa6240`].
 ///
 /// # Confidence
 /// medium - the call is literal; the `r12` receiver shuffle is outside the
@@ -402,7 +402,7 @@ pub unsafe fn fn_80a25040(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa6240`].
+/// Same modelled `r12` convention as [`da_en_keronpa_draw_80aa6240`].
 ///
 /// # Confidence
 /// medium - same shape as [`fn_80a25040`], with adjustor `0x24` instead of `0x18`;

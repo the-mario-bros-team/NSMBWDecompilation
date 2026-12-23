@@ -1,9 +1,9 @@
 //! daEnTogeTekkyu_c: the iron-ball enemy (model g3d/iron_ball.brres, sounds Wm_en_iron, Wm_en_landsmoke_s).
-//! Spawn: fn_80b13040 (create entry), gated by the spawn check fn_80b13220 and the facing setup fn_80b13300.
+//! Spawn: da_en_toge_tekkyu_create_80b13040 (create entry), gated by the spawn check fn_80b13220 and the facing setup fn_80b13300.
 //! States: Wait, Move, Waki and InIceLump, registered by register_toge_tekkyu_states; each has its own execute step.
-//! Execute steps: fn_80b13c30 (Wait), fn_80b13ce0 (Waki), fn_80b13db0 (InIceLump); fn_80b13e60 (Move) is the main step.
+//! Execute steps: da_en_toge_tekkyu_execute_state_wait (Wait), da_en_toge_tekkyu_execute_state_waki (Waki), da_en_toge_tekkyu_execute_state_in_ice_lump (InIceLump); da_en_toge_tekkyu_execute_state_move (Move) is the main step.
 //! Helpers: landing smoke fn_80b13950, hit response fn_80b13620, bounce fn_80b137a0, animation fn_80b13840, iron sound fn_80b138e0.
-//! Start at fn_80b13e60 (Move step) and fn_80b13040 (spawn).
+//! Start at da_en_toge_tekkyu_execute_state_move (Move step) and da_en_toge_tekkyu_create_80b13040 (spawn).
 
 #![allow(unused_imports)]
 
@@ -74,7 +74,7 @@ const F_3072: usize = DAT_80B32184;
 /// # Confidence
 /// medium - every store and branch is literal; the `+0x556` flag's role is
 /// inferred from the sibling steps.
-pub unsafe fn fn_80b13c30(actor: usize) {
+pub unsafe fn da_en_toge_tekkyu_execute_state_wait(actor: usize) {
     let toge = DaEnTogeTekkyu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -109,7 +109,7 @@ pub unsafe fn fn_80b13c30(actor: usize) {
 /// # Confidence
 /// medium - the multiply, the clamp and the switch are literal; the call to
 /// `0x8006CDE0` prints no argument in the export.
-pub unsafe fn fn_80b13ce0(actor: usize) {
+pub unsafe fn da_en_toge_tekkyu_execute_state_waki(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -146,7 +146,7 @@ pub unsafe fn fn_80b13ce0(actor: usize) {
 /// # Confidence
 /// medium - the guard, the call and the switch are literal; the flag's role
 /// is inferred from the sibling steps.
-pub unsafe fn fn_80b13db0(actor: usize) {
+pub unsafe fn da_en_toge_tekkyu_execute_state_in_ice_lump(actor: usize) {
     let toge = DaEnTogeTekkyu::at(actor);
     let act = DActor::at(actor);
     if toge.release_flag() != 0 {
@@ -179,7 +179,7 @@ pub unsafe fn fn_80b13db0(actor: usize) {
 /// # Confidence
 /// medium - every call, mask and table is literal; the state roles and the
 /// `+0x208` pointer swap are inferred.
-pub unsafe fn fn_80b13e60(actor: usize) {
+pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
     let toge = DaEnTogeTekkyu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -376,7 +376,7 @@ pub unsafe fn register_toge_tekkyu_states() {
 ///
 /// # Confidence
 /// high - the callback shape is identical to the other translated tables.
-pub unsafe fn fn_80b14560(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_toge_tekkyu_create_80b14560(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -407,7 +407,7 @@ pub unsafe fn fn_80b14560(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - allocation size, vtable and every sub-object offset are explicit.
-pub unsafe fn fn_80b12f80() -> usize {
+pub unsafe fn da_en_toge_tekkyu_create_80b12f80() -> usize {
     let base = call1(F_BASE_NW, 0x698) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);
@@ -462,7 +462,7 @@ pub unsafe fn fn_80b12f80() -> usize {
 /// # Confidence
 /// medium - every call, mask and table index is literal; the meaning of the
 /// `+0x338` word and of the model handle at `+0x550` is inferred.
-pub unsafe fn fn_80b13040(actor: usize) -> u32 {
+pub unsafe fn da_en_toge_tekkyu_create_80b13040(actor: usize) -> u32 {
     let toge = DaEnTogeTekkyu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80b13a60(actor: usize) {
 ///
 /// # Confidence
 /// low - the visible call is exact, but the callee's role is not established.
-pub unsafe fn fn_80b14680(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_toge_tekkyu_draw(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -1088,6 +1088,6 @@ pub unsafe fn fn_80b14680(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// low - byte-identical to the sibling, same unresolved callee role.
-pub unsafe fn fn_80b146b0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_toge_tekkyu_pre_draw(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

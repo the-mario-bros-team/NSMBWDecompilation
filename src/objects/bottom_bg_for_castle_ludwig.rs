@@ -33,7 +33,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// medium - the allocation, the extra vtable store and the return are literal;
 /// Ghidra drops the constructor argument, which is the freshly allocated object.
-pub unsafe fn fn_806f5250() -> usize {
+pub unsafe fn class_init_806f5250() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x768) as usize;
     if object != 0 {
         crate::platform::in_frame(crate::platform::rel(0x806F_52B0u32), || fn_806f52b0(object));

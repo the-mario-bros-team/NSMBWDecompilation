@@ -2,8 +2,8 @@
 //! Fields below 0x524 belong to the base classes (layouts/actor/dEn_c.json, dActor_c.json, dBaseActor_c.json) and are not listed here.
 //! The model is g3d/bros_mega.brres, bound in fn_80a735d0; its clips are walk, throw, jump_st, jump_throw, jump_attack, jump_attack_stop and jump_attack_ed.
 //! States, registered in register_himan_bros_states: Walk, Turn, Attack, AttackEd, Jump_St, JumpAttack, JumpAttack_Ed, Quake, Quake_Ed, DieFumi, DieFall; the last two are death states.
-//! Start with fn_80a735d0 (model setup) and register_himan_bros_states (state table), then the Walk handler fn_80a746e0.
-//! State update functions: fn_80a746e0, fn_80a748c0, fn_80a74ac0, fn_80a74cb0, fn_80a74e20, fn_80a74fc0, fn_80a75210, fn_80a75360, fn_80a75520. State entry functions: fn_80a74600, fn_80a74a20, fn_80a74da0, fn_80a74f20, fn_80a75190, fn_80a752e0, fn_80a754b0.
+//! Start with fn_80a735d0 (model setup) and register_himan_bros_states (state table), then the Walk handler da_en_himan_bros_execute_state_walk.
+//! State update functions: da_en_himan_bros_execute_state_walk, da_en_himan_bros_execute_state_turn, da_en_himan_bros_execute_state_attack, da_en_himan_bros_execute_state_attack_ed, da_en_himan_bros_execute_state_jump_st, da_en_himan_bros_execute_state_jump_attack, da_en_himan_bros_execute_state_jump_attack_ed, da_en_himan_bros_execute_state_quake, da_en_himan_bros_execute_state_quake_ed. State entry functions: da_en_himan_bros_initialize_state_walk, da_en_himan_bros_initialize_state_attack, da_en_himan_bros_initialize_state_jump_st, da_en_himan_bros_initialize_state_jump_attack, da_en_himan_bros_initialize_state_jump_attack_ed, da_en_himan_bros_initialize_state_quake, da_en_himan_bros_initialize_state_quake_ed.
 
 #![allow(unused_imports)]
 
@@ -110,7 +110,7 @@ const F_1: usize = W121_DAT_80B2DC44;
 /// # Confidence
 /// high - every guard, store and call is explicit; the state label comes from
 /// the `Walk`/`Turn` registrations in the `0x80A75800` table.
-pub unsafe fn fn_80a746e0(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_walk(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let multi = DActorMultiState::at(actor);
     let act = DActor::at(actor);
@@ -194,7 +194,7 @@ pub unsafe fn fn_80a746e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp and both table reads are explicit.
-pub unsafe fn fn_80a748c0(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_turn(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -263,7 +263,7 @@ pub unsafe fn fn_80a748c0(actor: usize) {
 /// # Confidence
 /// high - the three phases and every link word are explicit; the state label
 /// comes from the `Attack`/`AttackEd` registrations.
-pub unsafe fn fn_80a74ac0(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_attack(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -345,7 +345,7 @@ pub unsafe fn fn_80a74ac0(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and the clamp constants are explicit.
-pub unsafe fn fn_80a74cb0(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_attack_ed(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -397,7 +397,7 @@ pub unsafe fn fn_80a74cb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two frame tests and both descriptors are explicit.
-pub unsafe fn fn_80a74e20(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_jump_st(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let fbase = FBase::at(actor);
     call1(vmethod(actor + 0x544, 0, 0x1C), bros.model().addr);
@@ -458,7 +458,7 @@ pub unsafe fn fn_80a74e20(actor: usize) {
 /// # Confidence
 /// medium - all stores are explicit, but the second phase's guard reuses a
 /// value the decompiler does not re-load; see the note above.
-pub unsafe fn fn_80a74fc0(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_jump_attack(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -538,7 +538,7 @@ pub unsafe fn fn_80a74fc0(actor: usize) {
 ///
 /// # Confidence
 /// high - the frame, position and scale are explicit.
-pub unsafe fn fn_80a75210(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_jump_attack_ed(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let body = DBaseActor::at(actor);
     call1(vmethod(actor + 0x544, 0, 0x1C), bros.model().addr);
@@ -592,7 +592,7 @@ pub unsafe fn fn_80a75210(actor: usize) {
 /// # Confidence
 /// high - every call and store is explicit; only the `0x1EE` sound id's name is
 /// unknown.
-pub unsafe fn fn_80a75360(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_quake(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -658,7 +658,7 @@ pub unsafe fn fn_80a75360(actor: usize) {
 ///
 /// # Confidence
 /// high - the single guard is explicit.
-pub unsafe fn fn_80a75520(actor: usize) {
+pub unsafe fn da_en_himan_bros_execute_state_quake_ed(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     call1(vmethod(actor + 0x544, 0, 0x1C), bros.model().addr);
 
@@ -690,7 +690,7 @@ pub unsafe fn fn_80a75520(actor: usize) {
 /// medium - the list query, the clip and the three stores are literal; the
 /// `Turn` descriptor identity comes from the section 18 state table, and the
 /// per-variant speed's gameplay meaning is `// inferred:`.
-pub unsafe fn fn_80a74600(actor: usize) {
+pub unsafe fn da_en_himan_bros_initialize_state_walk(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let multi = DActorMultiState::at(actor);
     let body = DBaseActor::at(actor);
@@ -736,7 +736,7 @@ pub unsafe fn fn_80a74600(actor: usize) {
 ///
 /// # Confidence
 /// high - the pointer table, the `4.0` frame and the four stores are explicit.
-pub unsafe fn fn_80a74a20(actor: usize) {
+pub unsafe fn da_en_himan_bros_initialize_state_attack(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let side = act.facing() as usize;
@@ -771,9 +771,9 @@ pub unsafe fn fn_80a74a20(actor: usize) {
 ///
 /// # Confidence
 /// high - the name and every store are explicit.
-pub unsafe fn fn_80a74da0(actor: usize) {
+pub unsafe fn da_en_himan_bros_initialize_state_jump_st(actor: usize) {
     let body = DBaseActor::at(actor);
-    // observed: the same 4.0 bias expression as fn_80a74a20.
+    // observed: the same 4.0 bias expression as da_en_himan_bros_initialize_state_attack.
     platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(4.0, actor, rel(STR_JUMP_ST), 1));
 
     let zero = ro_f32(F_0);
@@ -801,7 +801,7 @@ pub unsafe fn fn_80a74da0(actor: usize) {
 ///
 /// # Confidence
 /// high - table, frame, constants and stores are all explicit.
-pub unsafe fn fn_80a74f20(actor: usize) {
+pub unsafe fn da_en_himan_bros_initialize_state_jump_attack(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let side = act.facing() as usize;
@@ -831,8 +831,8 @@ pub unsafe fn fn_80a74f20(actor: usize) {
 /// The model and animation holders must be constructed.
 ///
 /// # Confidence
-/// high - identical flow to [`fn_80a74da0`].
-pub unsafe fn fn_80a75190(actor: usize) {
+/// high - identical flow to [`da_en_himan_bros_initialize_state_jump_st`].
+pub unsafe fn da_en_himan_bros_initialize_state_jump_attack_ed(actor: usize) {
     let body = DBaseActor::at(actor);
     // observed: `4503601774854144.0 - 0x80B2DCC0` is exactly 0.0.
     platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(0.0, actor, rel(STR_JUMP_ED), 1));
@@ -859,7 +859,7 @@ pub unsafe fn fn_80a75190(actor: usize) {
 ///
 /// # Confidence
 /// high - the name, the constant and every store are explicit.
-pub unsafe fn fn_80a752e0(actor: usize) {
+pub unsafe fn da_en_himan_bros_initialize_state_quake(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(ro_f32(F_0) as f64, actor, rel(STR_JUMP_ATTACK), 1));
@@ -885,7 +885,7 @@ pub unsafe fn fn_80a752e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the four operations are literal.
-pub unsafe fn fn_80a754b0(actor: usize) {
+pub unsafe fn da_en_himan_bros_initialize_state_quake_ed(actor: usize) {
     let body = DBaseActor::at(actor);
     platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(
         ro_f32(F_0) as f64,
@@ -1050,7 +1050,7 @@ pub unsafe fn register_himan_bros_states() {
 /// # Confidence
 /// high - the visible body is complete and identical to the other class
 /// callbacks in this file.
-pub unsafe fn fn_80a76090(state: usize, flag: u32) -> usize {
+pub unsafe fn da_en_himan_bros_create_80a76090(state: usize, flag: u32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if (flag as i32) > 0 {
@@ -1060,7 +1060,7 @@ pub unsafe fn fn_80a76090(state: usize, flag: u32) -> usize {
     state
 }
 
-/// Same flow as fn_80a76090, used by the two death states (DieFumi and DieFall). It returns the
+/// Same flow as da_en_himan_bros_create_80a76090, used by the two death states (DieFumi and DieFall). It returns the
 /// state.
 ///
 /// # Original
@@ -1082,8 +1082,8 @@ pub unsafe fn fn_80a76090(state: usize, flag: u32) -> usize {
 /// `state` must be a live `fState` record.
 ///
 /// # Confidence
-/// high - byte-for-byte the same flow as [`fn_80a76090`].
-pub unsafe fn fn_80a760f0(state: usize, flag: u32) -> usize {
+/// high - byte-for-byte the same flow as [`da_en_himan_bros_create_80a76090`].
+pub unsafe fn da_en_himan_bros_create_80a760f0(state: usize, flag: u32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if (flag as i32) > 0 {
@@ -1202,10 +1202,10 @@ pub unsafe fn fn_80a76250(object: usize) -> usize {
 /// Both strings must be NUL-terminated; the object's vtable must be valid.
 ///
 /// # Confidence
-/// high - the body matches [`fn_80a73140`] exactly. `// observed:` the second
+/// high - the body matches [`da_en_hanachan_post_delete`] exactly. `// observed:` the second
 /// `strrchr` result is used unchecked, so a name without `:` compares from
 /// address `1`; the Rust keeps that.
-pub unsafe fn fn_80a76330(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_himan_bros_post_delete(object: usize, name: usize) -> bool {
     let mut candidate = name;
     let colon = call2(STRRCHR, candidate as u32, 0x3A);
     if colon != 0 {
@@ -1238,7 +1238,7 @@ pub unsafe fn fn_80a76330(object: usize, name: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn fn_80a763f0(state: u32, object: u32) {
+pub unsafe fn da_en_himan_bros_draw(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
@@ -1258,13 +1258,13 @@ pub unsafe fn fn_80a763f0(state: u32, object: u32) {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a763f0`].
+/// Same modelled `r12` convention as [`da_en_himan_bros_draw`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn fn_80a76420(state: u32, object: u32) {
+pub unsafe fn da_en_himan_bros_pre_draw(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }
@@ -1528,7 +1528,7 @@ pub unsafe fn fn_80a73a50(actor: usize) {
 /// # Confidence
 /// medium - the branch values and calls are explicit; `0x800964A0` is
 /// printed without arguments, so its operand is implicit.
-pub unsafe fn fn_80a73b60(actor: u32, other: u32, collision: u32) {
+pub unsafe fn da_en_himan_bros_normal_vs_yoshi_hit_check(actor: u32, other: u32, collision: u32) {
     let victim = platform::read_u32(collision as usize + 4);
     let kind = crate::platform::call4(D_EN_ENFUMI_CHECK, actor, other, collision, 0);
     if kind == 0 {

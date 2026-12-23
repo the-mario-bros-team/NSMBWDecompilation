@@ -1,7 +1,7 @@
 //! `daWmKinopio_c`: the Toad who stands on the world map (`kinopio` model), 10
 //! functions.
 //!
-//! Start at [`fn_8076c270`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_kinopio_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmKinopio`] view of guest memory
 //! (`layouts/worldmap/daWmKinopio_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -46,7 +46,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_68E0;
 /// # Confidence
 /// high - the base call, the `lis`/`addi` vtable address and the `stw` are
 /// literal.
-pub unsafe fn fn_8076c270(this: usize) -> usize {
+pub unsafe fn da_wm_kinopio_ctor(this: usize) -> usize {
     let kinopio = DaWmKinopio::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     platform::write_u32(this + DaWmKinopio::OFFSET_VPTR, crate::platform::rel(0x8081_6968));

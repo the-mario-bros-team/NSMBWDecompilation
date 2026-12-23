@@ -33,7 +33,7 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// medium - every load and call is literal; the export passes three overlapping
 /// stack views, reproduced here as one four-word ring and one three-word sink.
-pub unsafe fn fn_80123740(object: usize) -> u32 {
+pub unsafe fn da_ice_ball_check_init_vanish(object: usize) -> u32 {
     if platform::call2(FUN_8006FA40, (object + 0x1EC) as u32, 0) != 0 {
         return 1;
     }
@@ -89,7 +89,7 @@ pub unsafe fn fn_80123740(object: usize) -> u32 {
 /// # Confidence
 /// high - the probe call, the band arithmetic and the single conditional store
 /// are literal.
-pub unsafe fn fn_801237f0(object: usize, out: usize) -> u32 {
+pub unsafe fn da_ice_ball_check_init_line(object: usize, out: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
     probe[0] = DBaseActor::at(object).pos().x().to_bits();
     probe[1] = (DBaseActor::at(object).pos().y() + read_f32(R2_5A04_TEN)).to_bits();
@@ -137,7 +137,7 @@ pub unsafe fn fn_801237f0(object: usize, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four stores and the virtual call are literal.
-pub unsafe fn fn_801238b0(object: usize) {
+pub unsafe fn da_ice_ball_light_proc(object: usize) {
     DaIceBall::at(object).set_unk_410(DBaseActor::at(object).pos().x().to_bits());
     DaIceBall::at(object).set_unk_414(DBaseActor::at(object).pos().y().to_bits());
     DaIceBall::at(object).set_unk_418(DBaseActor::at(object).pos().z().to_bits());
@@ -167,7 +167,7 @@ pub unsafe fn fn_801238b0(object: usize) {
 ///
 /// # Confidence
 /// high - both virtual calls and the event address are literal.
-pub unsafe fn fn_80123910(object: usize) {
+pub unsafe fn da_ice_ball_set_eat_tongue(object: usize) {
     vcall0(object + 0x60, 0x98);
     vcall1(object + 0x394, 0x18, WM_EVENT_80375B58 as u32);
 }
@@ -195,7 +195,7 @@ pub unsafe fn fn_80123910(object: usize) {
 ///
 /// # Confidence
 /// high - the mask, the bit set and the two resets are literal.
-pub unsafe fn fn_80123970(object: usize) -> bool {
+pub unsafe fn da_ice_ball_bg_check(object: usize) -> bool {
     let value = platform::call1(FUN_8006DB30, (object + 0x1EC) as u32);
     if platform::call4(FUN_800D9940, (object + 0x2DC) as u32, value, 0, 0) != 0 {
         DActor::at(object).bc().set_unk_88(DActor::at(object).bc().unk_88() | 0x8000);
@@ -226,7 +226,7 @@ pub unsafe fn fn_80123970(object: usize) -> bool {
 ///
 /// # Confidence
 /// high - the single call and its argument are literal.
-pub unsafe fn fn_80123a00(object: usize) {
+pub unsafe fn da_ice_ball_set_delete_effect(object: usize) {
     platform::call1(FUN_800943B0, (object + 0xAC) as u32);
 }
 
@@ -254,7 +254,7 @@ pub unsafe fn fn_80123a00(object: usize) {
 ///
 /// # Confidence
 /// high - the three height constants and the layer comparisons are literal.
-pub unsafe fn fn_80123b70(object: usize) {
+pub unsafe fn da_ice_ball_chg_zpos(object: usize) {
     let layer = DActor::at(object).layer();
     if layer == 0 {
         // observed: Ghidra prints a void call; the caller consumes r3.
@@ -297,7 +297,7 @@ pub unsafe fn fn_80123b70(object: usize) {
 ///
 /// # Confidence
 /// high - the 16-byte `(64, 64, 32, 32)` record and the call are literal.
-pub unsafe fn fn_80123c00(object: usize) -> u32 {
+pub unsafe fn da_ice_ball_cull_check(object: usize) -> u32 {
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
     record[0] = platform::read_u32(R2_59F4_64);
     record[1] = record[0];
@@ -338,7 +338,7 @@ pub unsafe fn fn_80123c00(object: usize) -> u32 {
 /// # Confidence
 /// high - the mask tests and the branch tree are literal; the index roles are
 /// inferred from the getter names.
-pub unsafe fn fn_80123ca0(object: usize) -> u32 {
+pub unsafe fn da_ice_ball_check_delete_bg(object: usize) -> u32 {
     let flags = DActor::at(object).bc().unk_88();
     if flags & 0x3F != 0 || flags & 0x3C00_0000 != 0 {
         return 1;
@@ -384,8 +384,8 @@ pub unsafe fn fn_80123ca0(object: usize) -> u32 {
 ///
 /// # Side effects
 /// Stores the probe result at `+0x3DC`; on the first transition into a result it
-/// calls [`fn_80123e60`] (results `1`/`2`), [`fn_80123f30`] (result `3`) or
-/// [`fn_80123ff0`] (result `4`).
+/// calls [`da_ice_ball_water_splash`] (results `1`/`2`), [`da_ice_ball_yogan_splash`] (result `3`) or
+/// [`da_ice_ball_poison_splash`] (result `4`).
 ///
 /// # Safety
 /// `object` must be live and the probe must accept `(f64, f64, u32, u32)`.
@@ -393,7 +393,7 @@ pub unsafe fn fn_80123ca0(object: usize) -> u32 {
 /// # Confidence
 /// high - the result ladder, the `+0x3DC` edge detection and the calls are
 /// literal.
-pub unsafe fn fn_80123d70(object: usize) -> u32 {
+pub unsafe fn da_ice_ball_waterline_check(object: usize) -> u32 {
     let previous = DaIceBall::at(object).unk_3dc();
     let ground = call_f64_f64_u32_u32_ret(
         FUN_80075270,
@@ -405,22 +405,22 @@ pub unsafe fn fn_80123d70(object: usize) -> u32 {
     DaIceBall::at(object).set_unk_3dc(ground);
     if ground == 1 {
         if previous == 0 {
-            fn_80123e60(DaIceBall::at(object).unk_3e0() as f64, object);
+            da_ice_ball_water_splash(DaIceBall::at(object).unk_3e0() as f64, object);
         }
         0
     } else if ground == 2 {
         if previous == 0 {
-            fn_80123e60(DBaseActor::at(object).pos().y() as f64, object);
+            da_ice_ball_water_splash(DBaseActor::at(object).pos().y() as f64, object);
         }
         0
     } else if ground == 3 {
         if previous == 0 {
-            fn_80123f30(DaIceBall::at(object).unk_3e0() as f64, object);
+            da_ice_ball_yogan_splash(DaIceBall::at(object).unk_3e0() as f64, object);
         }
         1
     } else if ground == 4 {
         if previous == 0 {
-            fn_80123ff0(DaIceBall::at(object).unk_3e0() as f64, object);
+            da_ice_ball_poison_splash(DaIceBall::at(object).unk_3e0() as f64, object);
         }
         1
     } else {
@@ -455,7 +455,7 @@ pub unsafe fn fn_80123d70(object: usize) -> u32 {
 /// # Confidence
 /// medium - the calls and stores are literal; the meaning of the `1`/`2` flag
 /// and of the `8` argument is inferred. The source vector's `z` is `6500.0f`.
-pub unsafe fn fn_80123e60(height: f64, object: usize) {
+pub unsafe fn da_ice_ball_water_splash(height: f64, object: usize) {
     let height_f = height as f32;
     // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
     // 0x800929F0 reads all three.
@@ -525,7 +525,7 @@ pub unsafe fn fn_80123e60(height: f64, object: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the flag and frame meanings are
 /// inferred.
-pub unsafe fn fn_80123f30(height: f64, object: usize) {
+pub unsafe fn da_ice_ball_yogan_splash(height: f64, object: usize) {
     let height_f = height as f32;
     // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
     // 0x800929F0 reads all three.
@@ -590,7 +590,7 @@ pub unsafe fn fn_80123f30(height: f64, object: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the flag and frame meanings are
 /// inferred.
-pub unsafe fn fn_80123ff0(height: f64, object: usize) {
+pub unsafe fn da_ice_ball_poison_splash(height: f64, object: usize) {
     let height_f = height as f32;
     // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
     // 0x800929F0 reads all three.
@@ -657,7 +657,7 @@ pub unsafe fn fn_80123ff0(height: f64, object: usize) {
 /// # Confidence
 /// high - the timer, the counter table, the mask `0x1FE000` and every call are
 /// literal.
-pub unsafe fn fn_80124100(object: usize) {
+pub unsafe fn da_ice_ball_execute_state_fire_move(object: usize) {
     platform::call1(FUN_80094560, (object + 0xAC) as u32);
     let timer = DaIceBall::at(object).unk_3d0();
     if timer != 0 {
@@ -669,17 +669,17 @@ pub unsafe fn fn_80124100(object: usize) {
     }
     platform::call1(FUN_8006CE70, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
-    fn_80123b70(object);
-    fn_80123970(object);
+    da_ice_ball_chg_zpos(object);
+    da_ice_ball_bg_check(object);
     if DActor::at(object).bc().unk_88() & 0x1F_E000 == 0 {
-        if fn_80123d70(object) != 0 {
-            fn_80123a00(object);
+        if da_ice_ball_waterline_check(object) != 0 {
+            da_ice_ball_set_delete_effect(object);
             platform::call1(FUN_80162510, object as u32);
-        } else if fn_80123ca0(object) != 0 {
+        } else if da_ice_ball_check_delete_bg(object) != 0 {
             post_contact_event(object, 0x269);
-            fn_80123a00(object);
+            da_ice_ball_set_delete_effect(object);
             platform::call1(FUN_80162510, object as u32);
-        } else if fn_80123c00(object) != 0 {
+        } else if da_ice_ball_cull_check(object) != 0 {
             platform::call1(FUN_80162510, object as u32);
         }
     } else {
@@ -712,7 +712,7 @@ pub unsafe fn fn_80124100(object: usize) {
 ///
 /// # Confidence
 /// high - the curve constants, the two tables and all seven stores are literal.
-pub unsafe fn fn_80124250(object: usize) {
+pub unsafe fn da_ice_ball_initialize_state_move(object: usize) {
     let player = platform::call1(
         FUN_8005F900,
         DActor::at(object).owner_player() as i32 as u32,
@@ -741,7 +741,7 @@ pub unsafe fn fn_80124250(object: usize) {
 }
 
 /// Second per-frame update variant: same timer and contact ladder as
-/// [`fn_80124100`] with an extra transform step and a collider probe.
+/// [`da_ice_ball_execute_state_fire_move`] with an extra transform step and a collider probe.
 ///
 /// # Original
 /// - Ghidra: `FUN_80124340` at `0x80124340` (356 bytes)
@@ -764,7 +764,7 @@ pub unsafe fn fn_80124250(object: usize) {
 ///
 /// # Confidence
 /// high - the timer, the three transform calls and the branch tree are literal.
-pub unsafe fn fn_80124340(object: usize) {
+pub unsafe fn da_ice_ball_execute_state_move(object: usize) {
     platform::call1(FUN_80094560, (object + 0xAC) as u32);
     let timer = DaIceBall::at(object).unk_3d0();
     if timer != 0 {
@@ -777,19 +777,19 @@ pub unsafe fn fn_80124340(object: usize) {
     platform::call1(FUN_8006CD90, object as u32);
     platform::call1(FUN_8006CE70, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
-    fn_80123b70(object);
-    if fn_80123d70(object) != 0 {
-        fn_80123a00(object);
+    da_ice_ball_chg_zpos(object);
+    if da_ice_ball_waterline_check(object) != 0 {
+        da_ice_ball_set_delete_effect(object);
         platform::call1(FUN_80162510, object as u32);
-    } else if fn_80123970(object) {
+    } else if da_ice_ball_bg_check(object) {
         post_contact_event(object, 0x269);
-        fn_80123a00(object);
+        da_ice_ball_set_delete_effect(object);
         platform::call1(FUN_80162510, object as u32);
     } else if platform::call1(FUN_800D9900, (object + 0x2DC) as u32) != 0 {
         post_contact_event(object, 0x269);
-        fn_80123a00(object);
+        da_ice_ball_set_delete_effect(object);
         platform::call1(FUN_80162510, object as u32);
-    } else if fn_80123c00(object) != 0 {
+    } else if da_ice_ball_cull_check(object) != 0 {
         platform::call1(FUN_80162510, object as u32);
     }
 }
@@ -816,7 +816,7 @@ pub unsafe fn fn_80124340(object: usize) {
 ///
 /// # Confidence
 /// high - the state compare, the effect call and the event are literal.
-pub unsafe fn fn_801244d0(object: usize) {
+pub unsafe fn da_ice_ball_execute_state_eat_in(object: usize) {
     platform::call1(FUN_80094560, (object + 0xAC) as u32);
     if DActor::at(object).unk_36c() == 2 {
         vcall1(object + 0x394, 0x18, WM_EVENT_80375B98 as u32);
@@ -844,7 +844,7 @@ pub unsafe fn fn_801244d0(object: usize) {
 ///
 /// # Confidence
 /// high - both calls are literal.
-pub unsafe fn fn_80124560(object: usize) {
+pub unsafe fn da_ice_ball_initialize_state_kill(object: usize) {
     vcall0(object + 0x60, 0x98);
     platform::call1(FUN_80162510, object as u32);
 }
@@ -872,7 +872,7 @@ pub unsafe fn fn_80124560(object: usize) {
 ///
 /// # Confidence
 /// high - the two thresholds and the kind short-circuit are literal.
-pub unsafe fn fn_801245c0(player: i32, kind: i32) -> u32 {
+pub unsafe fn da_ice_ball_is_ice_ball_enable(player: i32, kind: i32) -> u32 {
     let first = platform::read_u32((G_80375AA8 as isize + (player * 4) as isize) as usize) as i32;
     if first < 6 {
         if kind == 1 {
@@ -887,7 +887,7 @@ pub unsafe fn fn_801245c0(player: i32, kind: i32) -> u32 {
     0
 }
 
-/// Second, byte-identical copy of [`fn_80123130`].
+/// Second, byte-identical copy of [`s_f_state_id_c_da_ice_c_dt`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80124a80` at `0x80124A80` (88 bytes)
@@ -910,7 +910,7 @@ pub unsafe fn fn_801245c0(player: i32, kind: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the body is identical to `0x80123130` and every call is literal.
-pub unsafe fn fn_80124a80(actor: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_ice_ball_dtor(actor: usize, count: i32) -> usize {
     if actor != 0 {
         platform::call2(FUN_8015F800, actor as u32, 0);
         if count > 0 {
@@ -942,11 +942,11 @@ pub unsafe fn fn_80124a80(actor: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the argument permutation is literal.
-pub unsafe fn fn_80124ba0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_ice_ball_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Third, byte-identical copy of [`fn_80124ba0`].
+/// Third, byte-identical copy of [`s_f_state_id_da_ice_ball_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80124bd0` at `0x80124BD0` (48 bytes)
@@ -968,6 +968,6 @@ pub unsafe fn fn_80124ba0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the argument permutation is literal.
-pub unsafe fn fn_80124bd0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_ice_ball_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

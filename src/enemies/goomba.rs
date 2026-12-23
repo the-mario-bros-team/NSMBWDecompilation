@@ -9,11 +9,11 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnKuribo, FBase, KuriboReference};
 
-/// Clip name walk, looked up on the model (fn_80ab3b40, fn_80ab3c90, fn_80ab40f0, fn_80ab4250).
+/// Clip name walk, looked up on the model (da_en_kuribo_initialize_state_born_split1, da_en_kuribo_initialize_state_born_split2, da_en_kuribo_initialize_state_dokan_down, da_en_kuribo_initialize_state_auto_walk).
 const WALK_CLIP_NAME: usize = 0x80B5_513C;
 /// daEnKuribo_c Dokan_Down state record (states.txt).
 const STATE_DOKAN_DOWN: usize = 0x80B7_5290;
-/// daEnKuribo_c class vtable installed by fn_80ab3280.
+/// daEnKuribo_c class vtable installed by da_en_kuribo_c_class_init.
 const KURIBO_VTABLE: usize = 0x80B5_5148;
 /// Module data at `0x8042_9CA0`.
 const DATA_80429CA0: usize = 0x8042_9CA0;
@@ -100,7 +100,7 @@ const WORD_8032989C: usize = 0x8032_989C;
 ///
 /// # Confidence
 /// high - the angle add, both base calls and the global test are literal.
-pub unsafe fn fn_80ab3ae0(this: usize) {
+pub unsafe fn da_en_kuribo_execute_state_down(this: usize) {
     let heading = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16).wrapping_add(0x800);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((heading as u16) as i16);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
@@ -135,7 +135,7 @@ pub unsafe fn fn_80ab3ae0(this: usize) {
 /// + (flags >> 21 & 0x78)` index means the export addresses a sixteen-entry
 /// table while only the first two entries are ever written, which is recorded
 /// rather than "fixed".
-pub unsafe fn fn_80ab3b40(this: usize) {
+pub unsafe fn da_en_kuribo_initialize_state_born_split1(this: usize) {
     let fbase = FBase::at(this);
     let kuribo = DaEnKuribo::at(this);
     if platform::read_u8(crate::platform::rel(DATA_80B75300)) == 0 {
@@ -200,9 +200,9 @@ pub unsafe fn fn_80ab3b40(this: usize) {
 /// `this` and its model holder must be valid.
 ///
 /// # Confidence
-/// medium - as [`fn_80ab3b40`]: the literal stores and calls are exact, the
+/// medium - as [`da_en_kuribo_initialize_state_born_split1`]: the literal stores and calls are exact, the
 /// table's nominal sixteen-entry indexing is recorded, not corrected.
-pub unsafe fn fn_80ab3c90(this: usize) {
+pub unsafe fn da_en_kuribo_initialize_state_born_split2(this: usize) {
     let act = DActor::at(this);
     let fbase = FBase::at(this);
     let kuribo = DaEnKuribo::at(this);
@@ -279,7 +279,7 @@ pub unsafe fn fn_80ab3c90(this: usize) {
 /// # Confidence
 /// medium - every branch, constant and call is literal; the state numbering
 /// and the `+0x11C` role are inferred from this body alone.
-pub unsafe fn fn_80ab3e00(this: usize) {
+pub unsafe fn da_en_kuribo_execute_state_born_split2(this: usize) {
     let act = DActor::at(this);
     let kuribo = DaEnKuribo::at(this);
     let holder = kuribo.anim_holder_addr() as usize;
@@ -363,8 +363,8 @@ pub unsafe fn fn_80ab3e00(this: usize) {
 /// # Confidence
 /// medium - the guard, the store and the dispatch are literal; the counter
 /// selected by bits `19..20` of the spawn flags is inferred to be the per-side
-/// timer that [`fn_80ab3e00`] reads at `+0x500`.
-pub unsafe fn fn_80ab4070(this: usize) {
+/// timer that [`da_en_kuribo_execute_state_born_split2`] reads at `+0x500`.
+pub unsafe fn da_en_kuribo_execute_state_eat_out_ready(this: usize) {
     let act = DActor::at(this);
     let fbase = FBase::at(this);
     if (crate::game::layouts::DActor::at(this as usize).unk_368() as i32) == 0 {
@@ -391,14 +391,14 @@ pub unsafe fn fn_80ab4070(this: usize) {
 /// # Side effects
 /// Writes `+0xE8..+0xF4` and `+0xFC` with `0.0`, copies the word at
 /// `0x8042B4D0` into `+0xF8`, then performs the same lookup/attach/blend as
-/// [`fn_80ab3b40`] with rate `2.0`.
+/// [`da_en_kuribo_initialize_state_born_split1`] with rate `2.0`.
 ///
 /// # Safety
 /// `this` and its model holder must be valid.
 ///
 /// # Confidence
 /// high - all six stores, the lookup, the attach and both blends are literal.
-pub unsafe fn fn_80ab40f0(this: usize) {
+pub unsafe fn da_en_kuribo_initialize_state_dokan_down(this: usize) {
     let kuribo = DaEnKuribo::at(this);
     let zero = read_f32(crate::platform::rel(FLOAT_80B2FBDC));
     let extra = platform::read_u32(WORD_8042B4D0);
@@ -454,7 +454,7 @@ pub unsafe fn fn_80ab40f0(this: usize) {
 /// high - the bit test, the constant, the mask and the three calls are
 /// literal; `0x80096E60` is used as a contact/status query here and in
 /// [`fn_80ab1ec0`].
-pub unsafe fn fn_80ab41a0(this: usize) {
+pub unsafe fn da_en_kuribo_execute_state_dokan_down(this: usize) {
     let body = DBaseActor::at(this);
     let en = DEn::at(this);
     let kuribo = DaEnKuribo::at(this);
@@ -504,7 +504,7 @@ pub unsafe fn fn_80ab41a0(this: usize) {
 /// are literal. The tables were read from the REL image: they are
 /// `{0, 0, -0.5, 0.5}`, `{0.5, -0.5, 0, 0}`, `{0, 0, -16, 16}` and
 /// `{16, -16, 0, 0}`.
-pub unsafe fn fn_80ab4250(this: usize) {
+pub unsafe fn da_en_kuribo_initialize_state_auto_walk(this: usize) {
     let body = DBaseActor::at(this);
     let kuribo = DaEnKuribo::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -573,7 +573,7 @@ pub unsafe fn fn_80ab4250(this: usize) {
 /// # Confidence
 /// high - the four limit tests, the flag update, the height formula and both
 /// dispatches are literal.
-pub unsafe fn fn_80ab4380(this: usize) {
+pub unsafe fn da_en_kuribo_execute_state_auto_walk(this: usize) {
     let en = DEn::at(this);
     let fbase = FBase::at(this);
     let kuribo = DaEnKuribo::at(this);
@@ -826,7 +826,7 @@ pub unsafe fn fn_80ab5110(object: u32, state: u32) {
 /// high - the size, every holder offset, both vtable writes and the virtual
 /// slot call are literal. The only inferred part is which layer is which,
 /// inherited from the neighbouring constructors of this bucket.
-pub unsafe fn fn_80ab3280() -> usize {
+pub unsafe fn da_en_kuribo_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x878) as usize;
     let base_kuribo = DaEnKuribo::at(base as usize);
     if base != 0 {

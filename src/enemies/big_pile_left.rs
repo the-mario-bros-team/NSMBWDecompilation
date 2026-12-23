@@ -46,7 +46,7 @@ const PARAM_80B2B250: usize = 0x80B2_B250;
 /// # Confidence
 /// high - allocation size, both vtables of each holder, every offset and the
 /// final class vtable are literal.
-pub unsafe fn fn_80a17150() -> usize {
+pub unsafe fn da_en_big_pile_left_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x6D0) as usize;
     let base_left = DaEnBigPileLeft::at(base as usize);
     let base_sup = DaEnBigPile::at(base as usize);
@@ -90,7 +90,7 @@ pub unsafe fn fn_80a17150() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: actor created by [`fn_80a17150`].
+/// - `this`: actor created by [`da_en_big_pile_left_c_class_init`].
 ///
 /// # Side effects
 /// Rebuilds two record lists, writes five words and applies one animation
@@ -167,7 +167,7 @@ pub unsafe fn fn_80a17230(this: usize) {
 /// # Confidence
 /// high - the five destructors, their order, the zero guard and the mode test
 /// are literal.
-pub unsafe fn fn_80a17550(this: usize, mode: i32) -> usize {
+pub unsafe fn da_en_big_pile_left_destruct(this: usize, mode: i32) -> usize {
     let left = DaEnBigPileLeft::at(this);
     let sup = DaEnBigPile::at(this);
     if this != 0 {

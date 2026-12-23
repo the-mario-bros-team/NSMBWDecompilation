@@ -37,9 +37,9 @@ use crate::game::layouts::{DaGroupIDSpec};
 /// # Confidence
 /// high - the `li r3,0x398` size, the `bl 0x80064110` with `r3` still holding
 /// the allocation, and the `0x807E_F664` store are explicit. Same template as
-/// [`fn_8064e5f0`]. Ghidra drops the constructor's `this` argument; the raw
+/// [`class_init_8064e5f0`]. Ghidra drops the constructor's `this` argument; the raw
 /// `mr r3,r31`-free path shows `r3` is the object.
-pub unsafe fn fn_8068f0d0() -> usize {
+pub unsafe fn class_init_8068f0d0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

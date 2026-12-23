@@ -35,7 +35,7 @@ use crate::game::layouts::{DBg};
 /// # Confidence
 /// high - the compare, the store and the event are literal; `// observed:` the
 /// export drops the `this` argument of `0x8006CDE0`.
-pub unsafe fn fn_80751bd0(actor: usize) {
+pub unsafe fn execute_state_waki(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
     let surface = platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEC4);
@@ -74,7 +74,7 @@ pub unsafe fn fn_80751bd0(actor: usize) {
 /// high - `lha`/`addi`/`sth`/`psq_l` fold to a wrapping `u16` add and `u16 as f32`;
 /// the two constants are `0.00390625` at `0x807C_E7C0` and `2.0` at
 /// `0x807C_E7A4`, and `addis r3,r4,9` + `-0x13C` is `camera+0x8FEC4`.
-pub unsafe fn fn_80751c90(this: usize) {
+pub unsafe fn execute_state_move_80751c90(this: usize) {
     platform::call1(0x8006_CD40, this as u32);
 
     let angle = crate::game::layouts::DaWaterLift::at(this as usize).unk_568().wrapping_add(0x300);
@@ -115,7 +115,7 @@ pub unsafe fn fn_80751c90(this: usize) {
 /// # Confidence
 /// medium - every offset, the vtable and the array stride are literal; the
 /// class identity is not named by the export.
-pub unsafe fn fn_807518c0() -> usize {
+pub unsafe fn class_init_807518c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x570) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -178,7 +178,7 @@ pub unsafe fn fn_80751b20(actor: usize) -> u32 {
 /// destructor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80750a70`] and [`fn_80751740`].
+/// high - byte-identical to [`fn_80750a70`] and [`water_bubble_parent_release_object`].
 pub unsafe fn fn_80751f80(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);

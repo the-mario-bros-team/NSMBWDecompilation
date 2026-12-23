@@ -367,7 +367,7 @@ pub unsafe fn fn_8073f7d0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the BRRES/pane strings, the priority and every call are explicit; the
-/// shape is identical to the translated [`fn_80731550`].
+/// shape is identical to the translated [`load_rot_large`].
 pub unsafe fn fn_8073f8e0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
@@ -1046,7 +1046,7 @@ pub unsafe fn fn_8073ff60(this: usize) {
 /// medium - the scan, the `lha` table read, the `sth` delta and both
 /// `0x801C0500(src, dst)` copies are literal; the `0x802DCD68` call is
 /// `_savegpr_25` (r3 survives), and `0x80064AF0`'s angle slot is the same call
-/// site as [`fn_8073af20`].
+/// site as [`light_water_rebuild_raised_transform`].
 pub unsafe fn fn_8073f810(this: usize, _unused: u32, out: *mut u32, key: u32) {
     let base = DaTarzanTsutaThis::at(this).unk_4() as usize;
     let resolved = abi_call1!(0x8023_B300, key) as usize;

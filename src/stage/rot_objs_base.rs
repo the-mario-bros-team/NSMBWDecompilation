@@ -17,7 +17,7 @@ use crate::game::player::*;
 /// Frees `handle` when it is non-null and `count` is positive; returns the
 /// handle either way.
 ///
-/// Unlike [`fn_80061d50`] this body does not stage the handle through
+/// Unlike [`s_f_state_id_c_da_light_base_c_dt`] this body does not stage the handle through
 /// `FUN_8015F800`: it tests `handle != 0 && count > 0` itself and calls the
 /// free `0x802B9280(handle)` directly.
 ///
@@ -36,7 +36,7 @@ use crate::game::player::*;
 /// high - both short-circuit tests and the single free call are literal.
 /// Prologue 16 bytes, `blr` at `0x8006229C` (real body 60 bytes; 64 in
 /// `functions.tsv` with the pad).
-pub unsafe fn fn_80062260(handle: usize, count: i32) -> usize {
+pub unsafe fn da_rot_objs_base_obj_bg_data_t_destruct(handle: usize, count: i32) -> usize {
     if handle != 0 && count > 0 {
         platform::call1(FN_802B9280_D, handle as u32);
     }
@@ -71,7 +71,7 @@ pub unsafe fn fn_80062260(handle: usize, count: i32) -> usize {
 /// high - the guard, the `0 < destroy` test and both call targets are literal;
 /// both constants already exist in this file (`W72_MEMBER_RESET_800671B0`,
 /// `W72_HEAP_FREE_80162920`).
-pub unsafe fn fn_800622a0(this: usize, destroy: i32) -> usize {
+pub unsafe fn da_rot_objs_base_destruct(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::call2(W72_MEMBER_RESET_800671B0, this as u32, 0);
         if destroy > 0 {
@@ -107,7 +107,7 @@ pub unsafe fn fn_800622a0(this: usize, destroy: i32) -> usize {
 /// # Confidence
 /// high - Ghidra's `do`/`while` is the `for` of the disassembly: iterate,
 /// bail on `0`, compare, repeat.
-pub unsafe fn fn_80062320(tag: u32) -> usize {
+pub unsafe fn da_rot_objs_base_search_parent_center_a(tag: u32) -> usize {
     let mut object = 0u32;
     loop {
         object = platform::call2(FN_80162D50_E, 0x1A3, object);
@@ -144,9 +144,9 @@ pub unsafe fn fn_80062320(tag: u32) -> usize {
 /// Every object the iterator returns must be readable at `+0x3E2`.
 ///
 /// # Confidence
-/// high - same body as [`fn_80062320`] with the class word and byte offset
+/// high - same body as [`da_rot_objs_base_search_parent_center_a`] with the class word and byte offset
 /// changed.
-pub unsafe fn fn_80062380(tag: u32) -> usize {
+pub unsafe fn da_rot_objs_base_search_parent_center_b(tag: u32) -> usize {
     let mut object = 0u32;
     loop {
         object = platform::call2(FN_80162D50_E, 0x1A4, object);
@@ -179,18 +179,18 @@ pub unsafe fn fn_80062380(tag: u32) -> usize {
 /// None beyond the two scans.
 ///
 /// # Safety
-/// Same as [`fn_80062320`] / [`fn_80062380`].
+/// Same as [`da_rot_objs_base_search_parent_center_a`] / [`da_rot_objs_base_search_parent_center_b`].
 ///
 /// # Confidence
 /// high - Ghidra prints `FUN_80062320()` with no argument and a `void`
 /// result, but the disassembly keeps `r3` live into both calls and hands the
 /// callee's `r3` back, so the tag is forwarded and the result returned. The
-/// caller [`fn_80062520`] tests that result for zero, which only makes sense
+/// caller [`da_rot_objs_base_set_parent_info_2520`] tests that result for zero, which only makes sense
 /// with the pointer returned.
-pub unsafe fn fn_800623e0(tag: u32) -> usize {
-    let found = crate::platform::in_frame(0x8006_2320, || fn_80062320(tag));
+pub unsafe fn da_rot_objs_base_search_parent(tag: u32) -> usize {
+    let found = crate::platform::in_frame(0x8006_2320, || da_rot_objs_base_search_parent_center_a(tag));
     if found == 0 {
-        crate::platform::in_frame(0x8006_2380, || fn_80062380(tag))
+        crate::platform::in_frame(0x8006_2380, || da_rot_objs_base_search_parent_center_b(tag))
     } else {
         found
     }
@@ -225,7 +225,7 @@ pub unsafe fn fn_800623e0(tag: u32) -> usize {
 /// operand address is literal. Ghidra prints the two source floats as integer
 /// words (`param_2[0x2b]`, `param_2[0x2c]`), which is only its `f32`/`u32`
 /// typing choice.
-pub unsafe fn fn_80062420(this: usize, source: usize) {
+pub unsafe fn da_rot_objs_base_set_parent_info(this: usize, source: usize) {
     let base_actor_view = DBaseActor::at(source);
     let base_actor = DBaseActor::at(this);
     let rot_objs_base = DaRotObjsBase::at(this);
@@ -275,7 +275,7 @@ pub unsafe fn fn_80062420(this: usize, source: usize) {
 /// `crate::engine::display`, which calls the same pair the same way). The
 /// `1/256` factor is the `lfs` from `r2 - 0x75C8`, whose word in the image is
 /// `0x3B800000`.
-pub unsafe fn fn_80062450(this: usize, source: usize) {
+pub unsafe fn da_rot_objs_base_rotation_move(this: usize, source: usize) {
     let base_actor_view = DBaseActor::at(source);
     let rot_objs_base = DaRotObjsBase::at(this);
     let base_actor = DBaseActor::at(this);
@@ -301,8 +301,8 @@ pub unsafe fn fn_80062450(this: usize, source: usize) {
 // 0x80062520 - find a tag holder, remember the offset, place, notify
 // ---------------------------------------------------------------------------
 
-/// Resolves a tag through [`fn_800623e0`], and on success records the local
-/// offset ([`fn_80062420`]), places `this` ([`fn_80062450`]) and notifies the
+/// Resolves a tag through [`da_rot_objs_base_search_parent`], and on success records the local
+/// offset ([`da_rot_objs_base_set_parent_info`]), places `this` ([`da_rot_objs_base_rotation_move`]) and notifies the
 /// interface whose vtable sits at `this + 0x394`.
 ///
 /// # Original
@@ -311,14 +311,14 @@ pub unsafe fn fn_80062450(this: usize, source: usize) {
 ///
 /// # Arguments
 /// - `this`: object being placed; also owns the `+0x394` interface.
-/// - `tag`: selector forwarded to [`fn_800623e0`].
+/// - `tag`: selector forwarded to [`da_rot_objs_base_search_parent`].
 ///
 /// # Returns
 /// The resolved source object, or `0` when the tag is not present (in which
 /// case nothing is written).
 ///
 /// # Side effects
-/// The three writes of [`fn_80062420`] / [`fn_80062450`], then interface call
+/// The three writes of [`da_rot_objs_base_set_parent_info`] / [`da_rot_objs_base_rotation_move`], then interface call
 /// `(+0x394)->vtable[+0x18](this + 0x394, 0x80355D8C)`.
 ///
 /// # Safety
@@ -328,11 +328,11 @@ pub unsafe fn fn_80062450(this: usize, source: usize) {
 /// high - the dispatch is the plain `lwz r12,0x394(r30)` / `lwz r12,0x18(r12)`
 /// / `bcctr` idiom, i.e. [`call_interface_slot`] with the object at
 /// `this + 0x394`.
-pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
-    let source = crate::platform::in_frame(0x8006_23E0, || fn_800623e0(tag));
+pub unsafe fn da_rot_objs_base_set_parent_info_2520(this: usize, tag: u32) -> usize {
+    let source = crate::platform::in_frame(0x8006_23E0, || da_rot_objs_base_search_parent(tag));
     if source != 0 {
-        fn_80062420(this, source);
-        crate::platform::in_frame(0x8006_2450, || fn_80062450(this, source));
+        da_rot_objs_base_set_parent_info(this, source);
+        crate::platform::in_frame(0x8006_2450, || da_rot_objs_base_rotation_move(this, source));
         call_interface_slot(this + DaRotObjsBase::OFFSET_UNK_394, 0x18, S_INTERFACE_ARG_80355D8C_E as u32);
     }
     source
@@ -343,7 +343,7 @@ pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Resolves the id word stored in `+0x3D8` and, when it is still live,
-/// re-applies [`fn_80062450`].
+/// re-applies [`da_rot_objs_base_rotation_move`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800625A0` at `0x800625A0` (84 bytes)
@@ -356,7 +356,7 @@ pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
 /// The resolved object, or `0`.
 ///
 /// # Side effects
-/// [`fn_80062450`]'s three writes when the id resolves.
+/// [`da_rot_objs_base_rotation_move`]'s three writes when the id resolves.
 ///
 /// # Safety
 /// The resolved object must be live; `this` must be writable through `+0xB0`.
@@ -364,10 +364,10 @@ pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
 /// # Confidence
 /// high - one `lwz` of `+0x3D8`, one lookup, one guarded tail call; the return
 /// value is the callee's `r3`, which Ghidra already types as the result.
-pub unsafe fn fn_800625a0(this: usize) -> usize {
+pub unsafe fn da_rot_objs_base_rotation_move_25a0(this: usize) -> usize {
     let source = platform::call1(FN_80162D00_E, DaRotObjsBase::at(this).unk_3d8()) as usize;
     if source != 0 {
-        crate::platform::in_frame(0x8006_2450, || fn_80062450(this, source));
+        crate::platform::in_frame(0x8006_2450, || da_rot_objs_base_rotation_move(this, source));
     }
     source
 }
@@ -412,7 +412,7 @@ pub unsafe fn fn_800625a0(this: usize) -> usize {
 /// # Confidence
 /// high - the gate, the two stores and the fallback call are all explicit in
 /// the instruction stream (`bcctr` on `+0xE0`, `stb` of `params & 0xFF`).
-pub unsafe fn fn_80062610(this: usize) -> u32 {
+pub unsafe fn da_rot_objs_base_create(this: usize) -> u32 {
     let rot_objs_base = DaRotObjsBase::at(this);
     let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     let gate = platform::read_u32(vtable + 0xE0) as usize;
@@ -463,7 +463,7 @@ pub unsafe fn fn_80062610(this: usize) -> u32 {
 /// # Confidence
 /// high - the null test, the unsigned-free comparison and the two calls are the
 /// whole body; this is the same shape as `fn_8003c690` in `crate::ui::hud`.
-pub unsafe fn fn_80062b60(this: u32, count: i32) -> u32 {
+pub unsafe fn s_f_state_id_c_da_rot_objs_base_c_dt(this: u32, count: i32) -> u32 {
     if this != 0 {
         platform::call2(W72_RELEASE_8015F800, this, 0);
         if count > 0 {
@@ -473,7 +473,7 @@ pub unsafe fn fn_80062b60(this: u32, count: i32) -> u32 {
     this
 }
 
-/// Second copy of [`fn_80062b60`].
+/// Second copy of [`s_f_state_id_c_da_rot_objs_base_c_dt`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80062BC0` at `0x80062BC0` (92 bytes)
@@ -481,22 +481,22 @@ pub unsafe fn fn_80062b60(this: u32, count: i32) -> u32 {
 /// - observed: `blr` at `0x80062C18`, so the 92-byte size is the real extent.
 ///
 /// # Arguments
-/// Same as [`fn_80062b60`].
+/// Same as [`s_f_state_id_c_da_rot_objs_base_c_dt`].
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_80062b60`].
+/// Same as [`s_f_state_id_c_da_rot_objs_base_c_dt`].
 ///
 /// # Safety
-/// Same as [`fn_80062b60`].
+/// Same as [`s_f_state_id_c_da_rot_objs_base_c_dt`].
 ///
 /// # Confidence
 /// high - the two copies differ only by one dead `beq` at `0x80062BE0`, which
 /// re-uses the flags of the `cmpi` at `0x80062BC8` and can never be taken (the
 /// extra four bytes explain the 92-byte size). Behaviour is identical.
-pub unsafe fn fn_80062bc0(this: u32, count: i32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_c_da_rot_objs_base_c_dt(this: u32, count: i32) -> u32 {
     if this != 0 {
         platform::call2(W72_RELEASE_8015F800, this, 0);
         if count > 0 {
@@ -513,7 +513,7 @@ pub unsafe fn fn_80062bc0(this: u32, count: i32) -> u32 {
 /// Walks up to five `+0x30` children, stopping at the first one whose virtual
 /// slot `+0x0C` reports success, and recurses one level when all five fail.
 ///
-/// This is a byte-identical twin of [`fn_80044ff0`]: five unrolled probes and
+/// This is a byte-identical twin of [`state_virtual_id_super_id_80044ff0`]: five unrolled probes and
 /// the same recursion, with the parent of the probed child returned.
 ///
 /// # Original
@@ -537,7 +537,7 @@ pub unsafe fn fn_80062bc0(this: u32, count: i32) -> u32 {
 /// # Confidence
 /// high - the disassembly shows `lwz r3, 0x30(rN)` before every `bcctr`, so the
 /// receiver of each virtual call is directly observed rather than inferred.
-pub unsafe fn fn_80062d00(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_c_da_rot_objs_base_c_super_id(this: usize) -> usize {
     let mut node = this;
     let mut probe = 0;
     // observed: five unrolled probes, each advancing to the child it tested.
@@ -551,7 +551,7 @@ pub unsafe fn fn_80062d00(this: usize) -> usize {
         node = child;
         probe += 1;
     }
-    crate::platform::in_frame(0x8006_2D00, || fn_80062d00(node))
+    crate::platform::in_frame(0x8006_2D00, || s_f_state_virtual_id_c_da_rot_objs_base_c_super_id(node))
 }
 
 // ---------------------------------------------------------------------------
@@ -561,7 +561,7 @@ pub unsafe fn fn_80062d00(this: usize) -> usize {
 /// Compares the text after the last `:` of the object's virtual name with the
 /// text after the last `:` of `path`.
 ///
-/// Byte-identical twin of [`fn_800450d0`]: the receiver's first word is the
+/// Byte-identical twin of [`state_id_is_same_name_800450d0`]: the receiver's first word is the
 /// vtable pointer, the name comes from slot `+0x20`, and the two suffixes are
 /// compared with `0x802E1AB4`.
 ///
@@ -589,7 +589,7 @@ pub unsafe fn fn_80062d00(this: usize) -> usize {
 /// high - the two `strrchr` calls, the `+1` and the `strcmp == 0` test are
 /// literal and both callees are already translated in
 /// [`crate::engine::main_loop`].
-pub unsafe fn fn_80062de0(object: usize, path: u32) -> bool {
+pub unsafe fn s_f_state_id_c_da_rot_objs_base_c_is_same_name(object: usize, path: u32) -> bool {
     let mut other = path as usize;
     let colon = crate::engine::main_loop::fn_802e1c40(other, 0x3A);
     if colon != 0 {
@@ -636,7 +636,7 @@ pub unsafe fn fn_80062de0(object: usize, path: u32) -> bool {
 /// high - the argument reshuffle and the `+0x18` descriptor offset are
 /// literal; `interface_call3` resolves that descriptor and forwards
 /// `(second, second, first)` to the dispatched slot.
-pub unsafe fn fn_80062ea0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_c_da_rot_objs_base_c_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -646,10 +646,10 @@ pub unsafe fn fn_80062ea0(first: u32, second: u32) {
 /// - Ghidra: `FUN_80062ED0` at `0x80062ED0` (48 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80062ed0_FUN_80062ed0.c`
 /// - observed: `blr` at `0x80062EFC`, so the 48-byte size is the real extent.
-/// - observed: byte-identical to [`fn_80062ea0`] except `addi r12,r5,0x24`.
+/// - observed: byte-identical to [`s_f_state_id_c_da_rot_objs_base_c_execute_state`] except `addi r12,r5,0x24`.
 ///
 /// # Arguments
-/// Same as [`fn_80062ea0`]; the member descriptor is at `first + 0x24`.
+/// Same as [`s_f_state_id_c_da_rot_objs_base_c_execute_state`]; the member descriptor is at `first + 0x24`.
 ///
 /// # Returns
 /// Nothing.
@@ -658,12 +658,12 @@ pub unsafe fn fn_80062ea0(first: u32, second: u32) {
 /// One tail call to `0x802DCBFC`.
 ///
 /// # Safety
-/// Same as [`fn_80062ea0`].
+/// Same as [`s_f_state_id_c_da_rot_objs_base_c_execute_state`].
 ///
 /// # Confidence
 /// high - the argument reshuffle and the `+0x24` descriptor offset are
 /// literal; `interface_call3` resolves that descriptor and forwards the same
 /// register window.
-pub unsafe fn fn_80062ed0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_c_da_rot_objs_base_c_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

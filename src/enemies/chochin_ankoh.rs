@@ -13,7 +13,7 @@ use crate::game::layouts::{AnkouFog, DActor, DBaseActor, DaEnChochinAnkoh, FBase
 const ZERO: usize = 0x80B2_BF50;
 /// Clip name 'swim' bound to the model resource (fn_80a33ab0 callers).
 const CLIP_SWIM: usize = 0x80B3_D538;
-/// Clip name 'wait' bound by fn_80a33f90.
+/// Clip name 'wait' bound by da_en_chochin_ankoh_initialize_state_wait.
 const CLIP_WAIT: usize = 0x80B3_D540;
 /// Node name 'ankou' looked up in the model bundle (fn_80a33230, fn_80a34240).
 const NODE_ANKOU: usize = 0x80B3_D530;
@@ -21,13 +21,13 @@ const NODE_ANKOU: usize = 0x80B3_D530;
 const BUNDLE_ANKOU: usize = 0x80B3_D520;
 /// Node name 'ankou_fog' used by the fog animator (fn_80a34240).
 const NODE_ANKOU_FOG: usize = 0x80B3_D548;
-/// Class vtable installed at +0x60 by fn_80a32f10.
+/// Class vtable installed at +0x60 by da_en_chochin_ankoh_c_class_init.
 const CLASS_VT: usize = 0x80B3_D558;
-/// Vtable re-stamped into the animation holder at +0x584 (fn_80a32f10).
+/// Vtable re-stamped into the animation holder at +0x584 (da_en_chochin_ankoh_c_class_init).
 const ANIM_HOLDER_VT: usize = 0x80B3_30E0;
-/// First of three BSS words copied into the jitter triple at construction (fn_80a32f10).
+/// First of three BSS words copied into the jitter triple at construction (da_en_chochin_ankoh_c_class_init).
 const JITTER_SEED: usize = 0x80B7_01C0;
-/// Float 96.0: the height lift of the probe (fn_80a334d0) and the base leash reach (fn_80a339f0).
+/// Float 96.0: the height lift of the probe (da_en_chochin_ankoh_final_update) and the base leash reach (fn_80a339f0).
 const BASE_96: usize = 0x80B2_BFD0;
 /// daEnChochinAnkoh_c::LrSwim (states.txt).
 const STATE_LR_SWIM: usize = 0x80B7_0218;
@@ -35,13 +35,13 @@ const STATE_LR_SWIM: usize = 0x80B7_0218;
 const STATE_LR_TURN_SWIM: usize = 0x80B7_0258;
 /// Two i16 values {0x0400, 0xFC00} (+1024, -1024) passed as range bounds (fn_80a33920).
 const RANGE_PAIR: usize = 0x80B2_BF90;
-/// Float 185.0, the cap of the counter at +0x6C8 (fn_80a334d0).
+/// Float 185.0, the cap of the counter at +0x6C8 (da_en_chochin_ankoh_final_update).
 const TIMER_CAP: usize = 0x80B2_BF60;
-/// Float added to the counter at +0x6C8 each frame (fn_80a334d0).
+/// Float added to the counter at +0x6C8 each frame (da_en_chochin_ankoh_final_update).
 const TIMER_STEP: usize = 0x80B2_BF64;
-/// Float added to the anchor X to form the lane record (fn_80a334d0).
+/// Float added to the anchor X to form the lane record (da_en_chochin_ankoh_final_update).
 const LANE_OFFSET_X: usize = 0x80B2_BF68;
-/// Float added to the anchor Z to form the lane record (fn_80a334d0).
+/// Float added to the anchor Z to form the lane record (da_en_chochin_ankoh_final_update).
 const LANE_OFFSET_Z: usize = 0x80B2_BF6C;
 /// Module data at `0x80B2_BF50`.
 const F32_80B2BF50: usize = 0x80B2_BF50;
@@ -100,7 +100,7 @@ const PTR_80429DD0: usize = 0x8042_9DD0;
 ///
 /// # Confidence
 /// high - the two table bases, the selector and the three stores are literal.
-pub unsafe fn fn_80a33b20(this: usize) {
+pub unsafe fn da_en_chochin_ankoh_initialize_state_swim(this: usize) {
     platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || fn_80a33ab0(read_f32(crate::platform::rel(F32_80B2BF50)) as f64, this, crate::platform::rel(CLIP_SWIM)));
 
     let zero = read_f32(crate::platform::rel(F32_80B2BF50));
@@ -136,7 +136,7 @@ pub unsafe fn fn_80a33b20(this: usize) {
 /// # Confidence
 /// medium - the slots and stores are literal; the normaliser is identified by
 /// its single-vector call shape.
-pub unsafe fn fn_80a33bd0(this: usize) {
+pub unsafe fn da_en_chochin_ankoh_execute_state_swim(this: usize) {
     let ankou = DaEnChochinAnkoh::at(this);
     invoke_slot(ankou.model_addr() as usize, 0x1C);
     invoke_slot(ankou.controller_a_addr() as usize, 0x14);
@@ -182,7 +182,7 @@ pub unsafe fn fn_80a33bd0(this: usize) {
 /// medium - all offsets and the nibble are literal; the name test is a
 /// virtual call whose receiver is inferred, and the two speed products use the
 /// compiler's `2^52` conversion.
-pub unsafe fn fn_80a33c70(this: usize) {
+pub unsafe fn da_en_chochin_ankoh_initialize_state_lr_swim(this: usize) {
     let fbase = FBase::at(this);
     let holder = invoke_slot(this + STATE_MGR, 0x2C) as usize;
     let holder_vtable = platform::read_u32(holder) as usize;
@@ -237,7 +237,7 @@ pub unsafe fn fn_80a33c70(this: usize) {
 /// # Confidence
 /// high - both comparisons, the two offsets and the state descriptor are
 /// literal.
-pub unsafe fn fn_80a33dc0(this: usize) {
+pub unsafe fn da_en_chochin_ankoh_execute_state_lr_swim(this: usize) {
     let ankou = DaEnChochinAnkoh::at(this);
     invoke_slot(ankou.model_addr() as usize, 0x1C);
     invoke_slot(ankou.controller_a_addr() as usize, 0x14);
@@ -274,7 +274,7 @@ pub unsafe fn fn_80a33dc0(this: usize) {
 ///
 /// # Confidence
 /// high - the call order, the test and the state descriptor are literal.
-pub unsafe fn fn_80a33ef0(this: usize) {
+pub unsafe fn da_en_chochin_ankoh_execute_state_lr_turn_swim(this: usize) {
     let ankou = DaEnChochinAnkoh::at(this);
     invoke_slot(ankou.model_addr() as usize, 0x1C);
     invoke_slot(ankou.controller_a_addr() as usize, 0x14);
@@ -304,7 +304,7 @@ pub unsafe fn fn_80a33ef0(this: usize) {
 ///
 /// # Confidence
 /// high - the clip address, the rate and the three stores are literal.
-pub unsafe fn fn_80a33f90(this: usize) {
+pub unsafe fn da_en_chochin_ankoh_initialize_state_wait(this: usize) {
     platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || fn_80a33ab0(read_f32(crate::platform::rel(F32_80B2BF50)) as f64, this, crate::platform::rel(CLIP_WAIT)));
     let zero = read_f32(crate::platform::rel(F32_80B2BF50));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
@@ -330,7 +330,7 @@ pub unsafe fn fn_80a33f90(this: usize) {
 ///
 /// # Confidence
 /// high - three virtual calls and nothing else.
-pub unsafe fn fn_80a34000(this: usize) {
+pub unsafe fn da_en_chochin_ankoh_execute_state_wait(this: usize) {
     let ankou = DaEnChochinAnkoh::at(this);
     invoke_slot(ankou.model_addr() as usize, 0x1C);
     invoke_slot(ankou.controller_a_addr() as usize, 0x14);
@@ -371,7 +371,7 @@ pub unsafe fn fn_80a34000(this: usize) {
 /// # Confidence
 /// medium - every store and call is literal; only the return value is
 /// inferred from the epilogue fragment and the sibling allocator.
-pub unsafe fn fn_80a32f10() -> usize {
+pub unsafe fn da_en_chochin_ankoh_c_class_init() -> usize {
     // observed: 0x802DCD74 is the compiler prologue-save fragment, not a call.
     let actor = call1(F_BASE_NW, 0x6E0) as usize;
     let ankou = DaEnChochinAnkoh::at(actor as usize);
@@ -533,7 +533,7 @@ pub unsafe fn fn_80a33230(this: usize) {
 /// medium - the stores and the bit test are literal; the receiver of the
 /// `+0x10` slot is `// inferred:` as the holder itself because the export
 /// prints the call with no arguments.
-pub unsafe fn fn_80a33350(this: usize) -> u32 {
+pub unsafe fn da_en_chochin_ankoh_execute(this: usize) -> u32 {
     let fbase = FBase::at(this);
     write_f32(crate::platform::rel(TABLE_80B3D510), read_f32(crate::platform::rel(F32_80B2BF58)));
     write_f32(crate::platform::rel(TABLE_80B3D510) + 4, -read_f32(crate::platform::rel(F32_80B2BF58)));
@@ -1175,7 +1175,7 @@ pub unsafe fn fn_80a337c0(this: usize) {
 
 // --- 132b.3 `0x80A334D0` `ankou` per-frame step -----------------------------
 
-/// Per-frame step of the `ankou` actor built by `fn_80a32f10`.
+/// Per-frame step of the `ankou` actor built by `da_en_chochin_ankoh_c_class_init`.
 ///
 /// The model matrix is refreshed by [`fn_80a33630`]. While `+0x390` is clear and
 /// the SDA flag byte allows it, the spawn thunk `0x80A337B0` (a tail call to
@@ -1209,7 +1209,7 @@ pub unsafe fn fn_80a337c0(this: usize) {
 /// # Confidence
 /// high - both clamp edges, the two lane offsets, the `96.0` probe and the three
 /// BSS reads are literal; the jitter copy is an identity (`+0.0`) kept as-is.
-pub unsafe fn fn_80a334d0(this: usize) {
+pub unsafe fn da_en_chochin_ankoh_final_update(this: usize) {
     let act = DActor::at(this);
     let ankou = DaEnChochinAnkoh::at(this);
     platform::in_frame(crate::platform::rel(0x80A3_3630u32), || fn_80a33630(this));

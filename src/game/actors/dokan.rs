@@ -721,13 +721,13 @@ unsafe fn a292_place_part(
         1,
     );
     crate::runtime::dvd::fn_801c0bd0(position[0], position[1], position[2], owner + 0x7C);
-    crate::resource::registry::fn_8016eef0(
+    crate::resource::registry::m_mtx_zrot_m(
         (owner + 0x7C) as u32,
         angles.as_mut_ptr().add(2) as usize,
     );
-    crate::resource::registry::fn_8016a170(model, (owner + 0x7C) as u32);
-    crate::resource::registry::fn_8016a150(model, owner + 0xDC);
-    crate::resource::registry::fn_8016a1a0(model, 0);
+    crate::resource::registry::m3d_scn_leaf_set_local_mtx(model, (owner + 0x7C) as u32);
+    crate::resource::registry::m3d_scn_leaf_set_scale_8016a150(model, owner + 0xDC);
+    crate::resource::registry::m3d_scn_leaf_calc(model, 0);
 
     let vtable = platform::read_u32(model) as usize;
     let finish = platform::read_u32(vtable + 0x14) as usize;
@@ -768,7 +768,7 @@ unsafe fn a292_place_part(
 /// high - both callees and the `li r3,1` return are literal.
 pub unsafe fn fn_80041ec0(actor: usize) -> u32 {
     fn_80042350(actor);
-    crate::game::player::fn_80064f50(actor, 0);
+    crate::game::player::d_actor_actor_scr_out_check(actor, 0);
     1
 }
 
@@ -914,7 +914,7 @@ pub unsafe fn fn_800422a0() {}
 /// stream word is stale.
 ///
 /// The body reads the current stream singleton with
-/// [`crate::resource::registry::fn_8016a5d0`] and compares it with `+0x3A8`.
+/// [`crate::resource::registry::m_allocator_dummy_heap_get_instance`] and compares it with `+0x3A8`.
 /// Only when the two differ does it run virtual `+0x10` on every part record at
 /// `+0x3C0` (32 records, stride `0xC`) and then on the main model at `+0x3B4`
 /// and the cap model at `+0x540`.
@@ -950,7 +950,7 @@ pub unsafe fn fn_800422a0() {}
 /// high - every offset, the equality test, the 32-iteration loop and both
 /// trailing virtual calls are literal.
 pub unsafe fn fn_800422b0(actor: usize) -> u32 {
-    let stream = crate::resource::registry::fn_8016a5d0();
+    let stream = crate::resource::registry::m_allocator_dummy_heap_get_instance();
     if platform::read_u32(actor + 0x3A8) != stream {
         let mut part = actor + 0x3C0;
         let mut index = 0;
@@ -981,7 +981,7 @@ pub unsafe fn fn_800422b0(actor: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800423E0`.
 /// - Extent: `0x800423E0..0x80042478` (152 bytes, 38 words); two zero words
-///   follow, then [`crate::game::player::fn_80042480`] at `0x80042480`.
+///   follow, then [`crate::game::player::call_back_f_80042480`] at `0x80042480`.
 /// - Table: slot 16 of the `0x80306D68` array (word `0x80306DA8`, header offset
 ///   `+0x48`).
 /// - Observed: `stwu r1,-16(r1)`; `mflr r0`; `cmpwi cr0,r3,0` (null returns
@@ -1013,13 +1013,13 @@ pub unsafe fn fn_800422b0(actor: usize) -> u32 {
 /// high - every offset, count (`0x20`), stride (`0xC`) and callee is literal.
 pub unsafe fn fn_800423e0(actor: usize, destroy: i32) -> usize {
     if actor != 0 {
-        crate::resource::registry::fn_8016a340(actor + 0x540, -1);
+        crate::resource::registry::m3d_smdl_destroy(actor + 0x540, -1);
         crate::runtime::cpp::fn_802dca98(actor + 0x3C0, A292_PART_DTOR_8017A340, 12, 32);
-        crate::resource::registry::fn_8016a340(actor + 0x3B4, -1);
-        crate::game::player::fn_80069060(actor + 0x394, -1);
-        crate::game::player::fn_800642b0(actor, 0);
+        crate::resource::registry::m3d_smdl_destroy(actor + 0x3B4, -1);
+        crate::game::player::d_heap_allocator_destroy(actor + 0x394, -1);
+        crate::game::player::d_actor_dtor(actor, 0);
         if destroy > 0 {
-            crate::resource::registry::fn_80162920(actor as u32);
+            crate::resource::registry::f_base_operator_delete(actor as u32);
         }
     }
     actor

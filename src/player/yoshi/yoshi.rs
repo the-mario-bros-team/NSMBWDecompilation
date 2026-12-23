@@ -1907,7 +1907,7 @@ pub unsafe fn wm_attach_secondary_update(object: usize) {
 ///
 /// # Confidence
 /// high - the mask and the three calls are literal.
-pub unsafe fn fn_8014cd70(param_1: usize) {
+pub unsafe fn da_yoshi_set_jump_common_base(param_1: usize) {
     crate::game::layouts::DaPlBase::at(param_1 as usize).set_flags_10d4(crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 0xFFFF_FFFE);
     platform::call0(FUN_80057860);
     platform::call1(FUN_8004C480, param_1 as u32);
@@ -1940,7 +1940,7 @@ pub unsafe fn fn_8014cd70(param_1: usize) {
 /// # Confidence
 /// medium - the four-way ladder and ids are literal; the float data symbols are
 /// read as floats because the export casts them to `double`.
-pub unsafe fn fn_8014ceb0(param_1: usize) {
+pub unsafe fn da_yoshi_set_jump_anm(param_1: usize) {
     let controller = crate::game::layouts::DaYoshi::at(param_1 as usize).unk_14d8() as usize;
     let zero = read_f32(R2_5668_ZERO);
     if platform::call2(FUN_80056CF0, param_1 as u32, 0xC) == 0 {
@@ -2013,7 +2013,7 @@ pub unsafe fn fn_8014ceb0(param_1: usize) {
 /// # Confidence
 /// medium - the matrix size and the rotation store are literal; the buffer is
 /// modelled as raw bytes because `0x800D5790` has no recovered prototype.
-pub unsafe fn fn_8014cfd0(param_1: usize) {
+pub unsafe fn da_yoshi_set_funbari_jump_effect(param_1: usize) {
     platform::call3(FUN_80057F60, param_1 as u32, 0x15C, 0);
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 28]);
     platform::call3(
@@ -2060,7 +2060,7 @@ pub unsafe fn fn_8014cfd0(param_1: usize) {
 ///
 /// # Side effects
 /// Posts up to three controller slots, calls `0x8004C480`, `0x80056CF0`,
-/// `0x8005E580` and [`fn_8014cfd0`]; writes `+0x152C`, `+0x152D`, `+0x110`,
+/// `0x8005E580` and [`da_yoshi_set_funbari_jump_effect`]; writes `+0x152C`, `+0x152D`, `+0x110`,
 /// `+0x114`, `+0x11C` and the controller's `+0x3C` slot.
 ///
 /// # Safety
@@ -2069,7 +2069,7 @@ pub unsafe fn fn_8014cfd0(param_1: usize) {
 /// # Confidence
 /// medium - every branch, store and constant is literal; the two state bytes
 /// and the `+0x3C` slot role are inferred from their use.
-pub unsafe fn fn_8014d070(param_1: usize) {
+pub unsafe fn da_yoshi_calc_yoshi_jump(param_1: usize) {
     platform::call0(FUN_8004C480);
     let controller = crate::game::layouts::DaYoshi::at(param_1 as usize).unk_14d8() as usize;
     let zero = read_f32(R2_5668_ZERO);
@@ -2115,7 +2115,7 @@ pub unsafe fn fn_8014d070(param_1: usize) {
             );
         }
     } else if state == 2 {
-        fn_8014cfd0(param_1);
+        da_yoshi_set_funbari_jump_effect(param_1);
         let mut height = crate::game::layouts::DBaseActor::at(param_1 as usize).speed().y();
         if crate::game::layouts::DBaseActor::at(param_1 as usize).speed().y() < zero {
             height = zero;
@@ -2163,7 +2163,7 @@ pub unsafe fn fn_8014d070(param_1: usize) {
 ///
 /// Calls the actor's `+0x448` slot and `0x8014E4E0`; when that returns zero it
 /// issues sub-controller event `1` for action bits `0x60`, runs
-/// [`fn_8014d070`], and for action bit `0` calls `0x8004CE00`, then either the
+/// [`da_yoshi_calc_yoshi_jump`], and for action bit `0` calls `0x8004CE00`, then either the
 /// `+0x374` slot or the `0x80376C84`/`0x80376CC4` event ladder. The `0xF`
 /// action posts event `0x80376CC4` with argument `2`; a zero `+0x10C` with
 /// action `0xD` clear posts the `0x80370E20` pair and event `0x80376C84`.
@@ -2188,7 +2188,7 @@ pub unsafe fn fn_8014d070(param_1: usize) {
 ///
 /// # Confidence
 /// medium - the ladder is literal; `0x8014C500` is only identified by address.
-pub unsafe fn fn_8014d2d0(param_1: usize) {
+pub unsafe fn da_yoshi_update_jump_action(param_1: usize) {
     wm_actor_vcall0(param_1, 0x448);
     if platform::call1(W95_FUN_8014E4E0, param_1 as u32) != 0 {
         return;
@@ -2196,7 +2196,7 @@ pub unsafe fn fn_8014d2d0(param_1: usize) {
     if (crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 0x60) != 0 {
         platform::call2(FUN_8005E460, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
     }
-    fn_8014d070(param_1);
+    da_yoshi_calc_yoshi_jump(param_1);
     if (crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 1) == 0 {
         return;
     }
@@ -2264,7 +2264,7 @@ pub unsafe fn fn_8014d2d0(param_1: usize) {
 ///
 /// # Confidence
 /// high - both calls are literal.
-pub unsafe fn fn_8014d720(param_1: usize) {
+pub unsafe fn da_yoshi_finalize_state_fall(param_1: usize) {
     platform::call0(W95_FUN_80047D10);
     platform::call2(FUN_80056CB0, param_1 as u32, 0xB2);
 }
@@ -2289,7 +2289,7 @@ pub unsafe fn fn_8014d720(param_1: usize) {
 ///
 /// # Side effects
 /// Calls the `+0x44C` slot, `0x8004C480`, `0x8004B730`, `0x8004C310`,
-/// [`fn_8014d2d0`], `0x80056CB0`, `0x8005E580` and `0x80047F10`.
+/// [`da_yoshi_update_jump_action`], `0x80056CB0`, `0x8005E580` and `0x80047F10`.
 ///
 /// # Safety
 /// `param_1`, its controller and its sub-controller must be live.
@@ -2297,12 +2297,12 @@ pub unsafe fn fn_8014d720(param_1: usize) {
 /// # Confidence
 /// medium - the ladder is literal; the four-word event record is rebuilt from
 /// the stack stores.
-pub unsafe fn fn_8014dab0(param_1: usize) {
+pub unsafe fn da_yoshi_execute_state_sit_jump(param_1: usize) {
     platform::call0(FUN_8004C480);
     wm_actor_vcall1(param_1, 0x44C, param_1 as u32);
     platform::call1(FUN_8004B730, param_1 as u32);
     platform::call1(FUN_8004C310, param_1 as u32);
-    fn_8014d2d0(param_1);
+    da_yoshi_update_jump_action(param_1);
     let controller = crate::game::layouts::DaYoshi::at(param_1 as usize).unk_14d8() as usize;
     if (DPyMdlBase::at(controller).unk_160() & 1) == 0 {
         platform::call2(FUN_80056CB0, param_1 as u32, 0xF);
@@ -2347,7 +2347,7 @@ pub unsafe fn fn_8014dab0(param_1: usize) {
 ///
 /// # Confidence
 /// high - the guard, buffer and three calls are literal.
-pub unsafe fn fn_8014def0(param_1: usize) {
+pub unsafe fn da_yoshi_set_crouch_smoke_effect(param_1: usize) {
     if crate::game::layouts::DBaseActor::at(param_1 as usize).forward_speed() != read_f32(R2_5668_ZERO)
         && (crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 0x4000) == 0
     {
@@ -2368,7 +2368,7 @@ pub unsafe fn fn_8014def0(param_1: usize) {
 /// Posts action `0xA0`, then, unless the actor is in the `0x18000000` action
 /// bits with a taken `+0x394` slot or `0x80047B70` is active, and
 /// `0x8004B2F0` reports idle, either posts event `0x80376D04` with argument `1`
-/// (bit `0` clear) or captures the transform with [`fn_8014def0`] and retries
+/// (bit `0` clear) or captures the transform with [`da_yoshi_set_crouch_smoke_effect`] and retries
 /// the `+0x394` slot when the sub-controller is idle.
 ///
 /// # Original
@@ -2392,7 +2392,7 @@ pub unsafe fn fn_8014def0(param_1: usize) {
 /// # Confidence
 /// medium - the boolean ladder is literal; the two slot calls are inferred from
 /// the export's dropped arguments.
-pub unsafe fn fn_8014df60(param_1: usize) {
+pub unsafe fn da_yoshi_crouch_action_ground(param_1: usize) {
     platform::call2(FUN_80056CB0, param_1 as u32, 0xA0);
     if ((crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 0x1800_0000) == 0
         || wm_actor_vcall1(param_1, 0x394, param_1 as u32) == 0)
@@ -2402,7 +2402,7 @@ pub unsafe fn fn_8014df60(param_1: usize) {
         if (crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 1) == 0 {
             wm_actor_vcall2(param_1, 0x294, W95_DATA_80376D04 as u32, 1);
         } else {
-            fn_8014def0(param_1);
+            da_yoshi_set_crouch_smoke_effect(param_1);
             if platform::call1(W95_FUN_8005E580, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
                 let _ = wm_actor_vcall1(param_1, 0x394, param_1 as u32);
             }
@@ -2434,7 +2434,7 @@ pub unsafe fn fn_8014df60(param_1: usize) {
 ///
 /// # Confidence
 /// high - the three calls and the kind word are literal.
-pub unsafe fn fn_8014e0e0(param_1: usize) {
+pub unsafe fn da_yoshi_set_turn_smoke_effect(param_1: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u8; 20]);
     platform::call3(
         FUN_800D5790,
@@ -2477,7 +2477,7 @@ pub unsafe fn fn_8014e0e0(param_1: usize) {
 /// # Confidence
 /// medium - the branches and stores are literal; the stack record layout is
 /// reconstructed from the four named words.
-pub unsafe fn fn_8014e130(param_1: usize) {
+pub unsafe fn da_yoshi_set_turn_move_speed(param_1: usize) {
     let mut state = crate::platform::GuestLocal::new( [0f32; 4]);
     platform::call2(
         W95_FUN_8004C0D0,
@@ -2554,7 +2554,7 @@ pub unsafe fn fn_8014e130(param_1: usize) {
 ///
 /// # Confidence
 /// high - the two calls and the state store are literal.
-pub unsafe fn fn_8014e7b0(param_1: usize) {
+pub unsafe fn da_yoshi_set_cloud_state_crouch(param_1: usize) {
     platform::call2(FUN_80056C70, param_1 as u32, 0x51);
     let controller = crate::game::layouts::DaYoshi::at(param_1 as usize).unk_14d8() as usize;
     vcall_f64_f64_f64_u32(
@@ -2589,7 +2589,7 @@ pub unsafe fn fn_8014e7b0(param_1: usize) {
 ///
 /// # Confidence
 /// high - both calls are literal.
-pub unsafe fn fn_8014e910(param_1: usize) {
+pub unsafe fn da_yoshi_initialize_state_funsui(param_1: usize) {
     platform::call0(W95_FUN_8004A400);
     platform::call2(FUN_80056C70, param_1 as u32, 0x91);
 }
@@ -2619,7 +2619,7 @@ pub unsafe fn fn_8014e910(param_1: usize) {
 /// # Confidence
 /// low - only the indirect dispatch is certain; the original jump table was
 /// not recovered, so the branch target is represented as a slot call.
-pub unsafe fn fn_8014ece0(param_1: usize) {
+pub unsafe fn da_yoshi_execute_eat_state(param_1: usize) {
     let _ = vcall0(param_1 + 0x14E0, 0x10);
 }
 
@@ -2646,7 +2646,7 @@ pub unsafe fn fn_8014ece0(param_1: usize) {
 /// # Confidence
 /// medium - the guard, the vcall and the store are literal; the
 /// `0x80371270` double's role is unknown beyond the load.
-pub unsafe fn fn_8014fc50(object: usize) {
+pub unsafe fn da_yoshi_set_eat_action_fail(object: usize) {
     let child = crate::game::layouts::DaYoshi::at(object as usize).unk_14d8() as usize;
     if DPyMdlBase::at(child).unk_158() != 99 {
         vcall_f64_f64_f64_u32(
@@ -2684,7 +2684,7 @@ pub unsafe fn fn_8014fc50(object: usize) {
 ///
 /// # Confidence
 /// high - the flag word, the vcall and both status-bit calls are literal.
-pub unsafe fn fn_8014fe60(object: usize) {
+pub unsafe fn da_yoshi_finalize_state_eat_mouth(object: usize) {
     platform::call2(FUN_80056CB0, object as u32, 0xB4);
     let child = crate::game::layouts::DaYoshi::at(object as usize).unk_14d8() as usize;
     let zero = read_f32(R2_5668_ZERO) as f64;
@@ -2719,7 +2719,7 @@ pub unsafe fn fn_8014fe60(object: usize) {
 /// # Confidence
 /// medium - the flag update, the vcall and both stores are literal; the
 /// `0x80371258` double's role is unknown beyond the load.
-pub unsafe fn fn_8014ff00(object: usize) {
+pub unsafe fn da_yoshi_initialize_state_eat_out(object: usize) {
     let child = crate::game::layouts::DaYoshi::at(object as usize).unk_14d8() as usize;
     let zero = read_f32(R2_5668_ZERO) as f64;
     DPyMdlBase::at(child).set_unk_17c(DPyMdlBase::at(child).unk_17c() | 0x10);
@@ -2756,7 +2756,7 @@ pub unsafe fn fn_8014ff00(object: usize) {
 /// # Confidence
 /// high - the threshold ladder, both status-bit tests and the store are
 /// literal.
-pub unsafe fn fn_8014cdd0(this: usize) {
+pub unsafe fn da_yoshi_set_jump_speed(this: usize) {
     let magnitude = crate::game::layouts::DBaseActor::at(this as usize).forward_speed().abs() as f64;
     let reference = call0_u32(FUN_80057650_REFERENCE) as usize;
     let mut scale = 0.0f64;
@@ -2817,7 +2817,7 @@ pub unsafe fn fn_8014cdd0(this: usize) {
 /// medium - the branch ladder, the timers and the slot numbers are literal;
 /// the vtable slots are printed without a receiver, and the four coordinate
 /// words are BSS floats whose type is inferred.
-pub unsafe fn fn_8014f630(this: usize, mode: u32) {
+pub unsafe fn da_yoshi_set_eat_action_success(this: usize, mode: u32) {
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_154c(0);
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_1550(0);
 
@@ -3379,7 +3379,7 @@ pub unsafe fn wm_notify_attached(wm: usize, target: u32) {
 /// # Confidence
 /// high - the calls and the bit number are explicit; Ghidra dropped the
 /// argument of `0x8004A8C0`, whose own body reads `r3`.
-pub unsafe fn fn_8014e700(wm: usize) {
+pub unsafe fn da_yoshi_finalize_state_cloud(wm: usize) {
     // observed: `FUN_8004a8c0()` with r3 still holding `wm`.
     let _ = platform::call1(FN_8004A8C0, wm as u32);
     let _ = platform::call2(FN_80056CB0, wm as u32, 0xB2);
@@ -3413,7 +3413,7 @@ pub unsafe fn fn_8014e700(wm: usize) {
 ///
 /// # Confidence
 /// high - both effects are explicit; only the meaning of mode `1` is inferred.
-pub unsafe fn fn_8014e760(wm: usize) {
+pub unsafe fn da_yoshi_set_cloud_state_move(wm: usize) {
     // observed: `(**(code **)(*(int *)(wm + 0x60) + 0x378))(wm, 0)`.
     let _ = member_vcall1(wm, 0x60, 0x378, 0);
     DaPlBase::at(wm).set_unk_14a4(1);
@@ -3477,7 +3477,7 @@ pub unsafe fn wm_secondary_target(wm: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the short-circuit order is reproduced literally.
-pub unsafe fn fn_8014e9d0(wm: usize) -> u32 {
+pub unsafe fn da_yoshi_check_ride_off_able(wm: usize) -> u32 {
     if platform::call2(FN_80056CF0, wm as u32, 0x91) != 0 {
         return 0;
     }
@@ -3511,7 +3511,7 @@ pub unsafe fn fn_8014e9d0(wm: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one test and one call.
-pub unsafe fn fn_8014ed50(wm: usize) {
+pub unsafe fn da_yoshi_execute_state_eat_none(wm: usize) {
     if platform::call2(FN_80056CF0, wm as u32, 0xB2) != 0 {
         let _ = platform::call1(FN_80151C20, wm as u32);
     }
@@ -3637,7 +3637,7 @@ mod from_yoshi {
 ///
 /// # Confidence
 /// high - the buffer size and the word copy are explicit.
-pub unsafe fn fn_80152480(this: usize, out: usize) -> u32 {
+pub unsafe fn da_yoshi_get_tongue_tip_mtx(this: usize, out: usize) -> u32 {
     // observed: the local block is 12 words (0x30 bytes).
     let mut block = crate::platform::GuestLocal::new( [0u8; 48]);
     let owner = DaYoshi::at(this).unk_14d8();
@@ -3676,7 +3676,7 @@ pub unsafe fn fn_80152480(this: usize, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the slot, selector and return value are explicit.
-pub unsafe fn fn_80152520(this: usize, param_2: u32) -> u32 {
+pub unsafe fn da_yoshi_get_mouth_mtx(this: usize, param_2: u32) -> u32 {
     let owner = DaYoshi::at(this).unk_14d8() as usize;
     let vtable = DPyMdlBase::at(owner).unk_0() as usize;
     let entry = read_word(vtable, 0x50) as usize;
@@ -3718,7 +3718,7 @@ pub unsafe fn fn_80152520(this: usize, param_2: u32) -> u32 {
 /// # Confidence
 /// medium - calls and stores are exact; the meaning of the `+0x38C` byte and
 /// the `+0x3E0` slot is inferred from the call shape.
-pub unsafe fn fn_801525a0(this: usize, param_2: u32, param_3: u32) {
+pub unsafe fn da_yoshi_set_star(this: usize, param_2: u32, param_3: u32) {
     let secondary = wm_secondary_target(this);
     if secondary != 0 {
         let _ = call3(FN_80145BD0, secondary, param_2, param_3);
@@ -3763,7 +3763,7 @@ pub unsafe fn fn_801525a0(this: usize, param_2: u32, param_3: u32) {
 ///
 /// # Confidence
 /// high - both calls and the null guard are explicit.
-pub unsafe fn fn_80152750(this: usize, param_2: u32) -> u32 {
+pub unsafe fn da_yoshi_calc_star_count(this: usize, param_2: u32) -> u32 {
     let secondary = wm_secondary_target(this) as usize;
     if secondary == 0 {
         return 0;
@@ -3803,7 +3803,7 @@ pub unsafe fn fn_80152750(this: usize, param_2: u32) -> u32 {
 /// # Confidence
 /// high - the string address, latch and sound id are explicit; the three
 /// halfwords are copied as observed.
-pub unsafe fn fn_80152880(this: usize, param_2: u32) {
+pub unsafe fn da_yoshi_set_tongue_hit_effect(this: usize, param_2: u32) {
     if DaYoshi::at(this).unk_17bc() != 0 {
         return;
     }
@@ -3862,7 +3862,7 @@ pub unsafe fn fn_80152880(this: usize, param_2: u32) {
 /// # Confidence
 /// high - the five levels and the parent-returning exits are explicit; the
 /// chain role is the same as `0x80040720` in [`crate::runtime::cpp`].
-pub unsafe fn fn_80154550(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_yoshi_super_id(this: usize) -> usize {
     let mut current = this;
 
     // observed: five unrolled `+0x30` levels. The predicate receives the
@@ -3881,7 +3881,7 @@ pub unsafe fn fn_80154550(this: usize) -> usize {
 
     // observed: after the fifth failure the recursion starts at the sixth
     // child (`*(current + 0x30)`).
-    fn_80154550(SFStateVirtualID::at(current as usize).unk_30() as usize)
+    s_f_state_virtual_id_da_yoshi_super_id(SFStateVirtualID::at(current as usize).unk_30() as usize)
 }
 
 /// Compares the last `':'`-separated component of an object's name with a
@@ -3915,7 +3915,7 @@ pub unsafe fn fn_80154550(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two `strrchr` calls and the final equality are explicit.
-pub unsafe fn fn_80154630(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_yoshi_is_same_name(this: usize, name: usize) -> bool {
     let mut right = name;
 
     // observed: `col = strrchr(name, ':'); if (col != 0) right = col + 1;`.

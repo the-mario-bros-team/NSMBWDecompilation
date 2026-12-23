@@ -1,7 +1,7 @@
 //! `dCourseSelectGuide_c`: the on-screen button guide of the course select
 //! screen, 49 functions.
 //!
-//! Start at [`fn_80014240`] (its first function). The fields are typed by the
+//! Start at [`s_f_state_id_c_d_course_select_guide_cdestructor`] (its first function). The fields are typed by the
 //! [`DCourseSelectGuide`] view of guest memory
 //! (`layouts/worldmap/dCourseSelectGuide_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -21,7 +21,7 @@ use crate::world_map::engine::*;
 
 /// Releases `this` after calling the release-if-positive helper.
 ///
-/// Unlike [`fn_80014200`], the helper call is unconditional once the object
+/// Unlike [`force_in_course_list_t_dtor`], the helper call is unconditional once the object
 /// exists: only the free itself depends on `release`. The helper is called
 /// with a zero flag, so its own guarded free is skipped in this image.
 ///
@@ -46,7 +46,7 @@ use crate::world_map::engine::*;
 ///
 /// # Confidence
 /// high - the byte stream shows the cleanup call guarded only by `this != 0`.
-pub unsafe fn fn_80014240(this: usize, release: i32) -> usize {
+pub unsafe fn s_f_state_id_c_d_course_select_guide_cdestructor(this: usize, release: i32) -> usize {
     if this != 0 {
         // observed 0x8001425C..0x80014260.
         let _ = call2(S_STATE_ID_DT, this as u32, 0);
@@ -109,7 +109,7 @@ use crate::game::layouts::{DCourseSelectGuide};
 /// # Confidence
 /// high - all offsets and data addresses were checked against the raw
 /// instruction words; only the slot object type is inferred.
-pub unsafe fn fn_8000fc30(this: usize) {
+pub unsafe fn d_course_select_guide_ctor(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     // observed 0x8000FC44..0x8000FC58: install the first vtable, then
     // `0x800C8950(this + 8)`.
@@ -159,11 +159,11 @@ pub unsafe fn fn_8000fc30(this: usize) {
 /// Calls `0x802B9280(this)` on the guarded path.
 ///
 /// # Safety
-/// Same contract as [`fn_8000fe90`].
+/// Same contract as [`s_state_id_chk_if_dtor`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8000fe90`].
-pub unsafe fn fn_8000fff0(this: usize, release: i32) -> usize {
+/// high - byte-identical to [`s_state_id_chk_if_dtor`].
+pub unsafe fn s_f_state_c_d_course_select_guide_cdestructor(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         call1(FN_802B9280, this as u32);
     }
@@ -188,11 +188,11 @@ pub unsafe fn fn_8000fff0(this: usize, release: i32) -> usize {
 /// Calls `0x802B9280(this)` on the guarded path.
 ///
 /// # Safety
-/// Same contract as [`fn_8000fe90`].
+/// Same contract as [`s_state_id_chk_if_dtor`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8000fe90`].
-pub unsafe fn fn_80010030(this: usize, release: i32) -> usize {
+/// high - byte-identical to [`s_state_id_chk_if_dtor`].
+pub unsafe fn s_f_state_fct_c_d_course_select_guide_cdestructor(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         call1(FN_802B9280, this as u32);
     }
@@ -202,7 +202,7 @@ pub unsafe fn fn_80010030(this: usize, release: i32) -> usize {
 // ===========================================================================
 // 6. Course-select cursor state writers
 //
-// Every function below addresses the same object built by [`fn_8000fc30`]:
+// Every function below addresses the same object built by [`d_course_select_guide_ctor`]:
 // `+0x08` is the shared base, `+0x1A0`/`+0x1DC`/`+0x218` are the slot objects,
 // and `+0x434..+0x44E` are per-player state bytes. The slot virtual method at
 // `+0x18` receives `(slot, descriptor)`; the descriptor constants at
@@ -237,7 +237,7 @@ pub unsafe fn fn_80010030(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high for the arithmetic (the constants at `0x8042B154..0x8042B160` were
 /// read from the image); medium for the player-record meaning.
-pub unsafe fn fn_800105c0(this: usize) {
+pub unsafe fn d_course_select_guide_scissor_mask_set(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     // observed 0x800105C8..0x800105EC: the four floats start at 0.0 and the
     // flag byte starts at 0.
@@ -298,7 +298,7 @@ pub unsafe fn fn_800105c0(this: usize) {
 /// # Confidence
 /// high - the signed clamps and all eight offsets are explicit in the
 /// instructions.
-pub unsafe fn fn_800108c0(this: usize) {
+pub unsafe fn d_course_select_guide_rest_alpha_disp(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     let current = guide.unk_42c();
     let target = guide.unk_430();
@@ -349,7 +349,7 @@ pub unsafe fn fn_800108c0(this: usize) {
 /// # Confidence
 /// high - the table bytes and the neg/or/sign-bit sequence were checked in the
 /// image.
-pub unsafe fn fn_80010f40(this: usize, index: u32) -> u32 {
+pub unsafe fn d_course_select_guide_is_arrow_disp_request(this: usize, index: u32) -> u32 {
     let guide = DCourseSelectGuide::at(this);
     let bit = platform::read_u8(PLAYER_BIT_TABLE_8042B170 + index as usize);
     let present = guide.unk_434() & bit;
@@ -383,7 +383,7 @@ pub unsafe fn fn_80010f40(this: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the branch order and both descriptor addresses are explicit.
-pub unsafe fn fn_80011020(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_world_course_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_437() == 0 {
         if call2(LYT_BASE_IS_ANIME, (this + 8) as u32, 2) == 0 {
@@ -416,7 +416,7 @@ pub unsafe fn fn_80011020(this: usize) {
 ///
 /// # Confidence
 /// high - four stores/calls, all operands explicit.
-pub unsafe fn fn_80011120(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_world_course_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_449(1);
     guide.set_unk_437(0);
@@ -449,7 +449,7 @@ pub unsafe fn fn_80011120(this: usize) {
 ///
 /// # Confidence
 /// high - the flag, the element index and both descriptors are explicit.
-pub unsafe fn fn_80011180(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_world_course_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_436() == 0 {
         if call2(LYT_BASE_IS_ANIME, (this + 8) as u32, 8) == 0 {
@@ -483,7 +483,7 @@ pub unsafe fn fn_80011180(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the stored value are explicit.
-pub unsafe fn fn_800112c0(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_guide_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_43a(0);
     // observed 0x800112E0 and 0x800112EC: the byte is loaded again before the
@@ -523,7 +523,7 @@ pub unsafe fn fn_800112c0(this: usize) {
 ///
 /// # Confidence
 /// high - the two-element test and both descriptors are explicit.
-pub unsafe fn fn_80011310(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_guide_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_43b() == 0 {
         if call2(LYT_BASE_IS_ANIME, (this + 8) as u32, 0) == 0 {
@@ -558,7 +558,7 @@ pub unsafe fn fn_80011310(this: usize) {
 ///
 /// # Confidence
 /// high - two calls, two literal indices.
-pub unsafe fn fn_800113e0(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_guide_disp(this: usize) {
     call2(LYT_BASE_LOOP_ANIME_START_SETUP, (this + 8) as u32, 3);
     call2(LYT_BASE_LOOP_ANIME_START_SETUP, (this + 8) as u32, 4);
 }
@@ -584,7 +584,7 @@ pub unsafe fn fn_800113e0(this: usize) {
 ///
 /// # Confidence
 /// high - four calls and the cleared byte are explicit.
-pub unsafe fn fn_80011470(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_guide_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_43b(0);
     call2(LYT_BASE_ANIME_END_SETUP, (this + 8) as u32, 3);
@@ -615,7 +615,7 @@ pub unsafe fn fn_80011470(this: usize) {
 ///
 /// # Confidence
 /// high - both element tests and both descriptors are explicit.
-pub unsafe fn fn_800114e0(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_guide_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_43a() == 0 {
         if call2(LYT_BASE_IS_ANIME, (this + 8) as u32, 6) == 0 {
@@ -645,7 +645,7 @@ pub unsafe fn fn_800114e0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80010f40`] only when `+0x43F` is zero; on the accepted path
+/// Calls [`d_course_select_guide_is_arrow_disp_request`] only when `+0x43F` is zero; on the accepted path
 /// sends descriptor `0x803518F8` to the slot virtual method at `+0x18`.
 ///
 /// # Safety
@@ -653,12 +653,12 @@ pub unsafe fn fn_800114e0(this: usize) {
 ///
 /// # Confidence
 /// high - the short-circuit order is visible in the instructions.
-pub unsafe fn fn_800115c0(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_up_on_stage_wait(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_43f() == 0 {
         // observed 0x800115E4..0x800115F8: the `||` short-circuits, so the
         // `+0x43E` byte is read only when player 0 is absent.
-        let show = fn_80010f40(this, 0) != 0 || guide.unk_43e() != 0;
+        let show = d_course_select_guide_is_arrow_disp_request(this, 0) != 0 || guide.unk_43e() != 0;
         if show {
             vslot_call2((this + 0x218) as u32, 0x18, CURSOR_DESC_803518F8);
         }
@@ -694,7 +694,7 @@ pub unsafe fn fn_800115c0(this: usize) {
 /// # Confidence
 /// high - the id comparison, branch order and all five call arguments were
 /// checked in the instructions.
-pub unsafe fn fn_800126a0(this: usize) {
+pub unsafe fn d_course_select_guide_controller_connect_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     let manager = platform::read_u32(G_COURSE_MANAGER) as usize;
     let source = platform::read_u32(manager + 4) as usize;
@@ -757,7 +757,7 @@ use crate::game::layouts::{DCourseSelectGuide};
 ///
 /// # Confidence
 /// high - the guard, both animation indices and both descriptors are literal.
-pub unsafe fn fn_80011660(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_up_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if !player_slot_present(this, 0) || guide.unk_43f() != 0 {
         platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 0xB);
@@ -793,7 +793,7 @@ pub unsafe fn fn_80011660(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80011740(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_up_disp(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if !player_slot_present(this, 0) || guide.unk_43f() != 0 {
         notify_widget(this, 0x218, DESC_80351978);
@@ -823,7 +823,7 @@ pub unsafe fn fn_80011740(this: usize) {
 ///
 /// # Confidence
 /// high - the marker offset and both animation indices are literal.
-pub unsafe fn fn_800117b0(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_up_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_44a(1);
     platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 0xF);
@@ -854,7 +854,7 @@ pub unsafe fn fn_800117b0(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, the animation index and both descriptors are literal.
-pub unsafe fn fn_80011800(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_up_exit_anime_end_check(this: usize) {
     if !player_slot_present(this, 0) {
         if platform::call2(LYT_BASE_IS_ANIME, p32(this + 8), 0x13) == 0 {
             notify_widget(this, 0x218, DESC_803518B8);
@@ -888,7 +888,7 @@ pub unsafe fn fn_80011800(this: usize) {
 /// # Confidence
 /// high - the compound guard and the descriptor are literal; the flag roles
 /// are inferred from the surrounding bodies.
-pub unsafe fn fn_800118b0(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_down_on_stage_wait(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_43f() == 0
         && (player_slot_present(this, 1) || guide.unk_43e() != 0)
@@ -921,7 +921,7 @@ pub unsafe fn fn_800118b0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, animation index and both descriptors are literal.
-pub unsafe fn fn_80011950(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_down_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if !player_slot_present(this, 1) || guide.unk_43f() != 0 {
         platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 0xC);
@@ -952,7 +952,7 @@ pub unsafe fn fn_80011950(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80011a10(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_down_disp(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if !player_slot_present(this, 1) || guide.unk_43f() != 0 {
         notify_widget(this, 0x254, DESC_80351A78);
@@ -981,7 +981,7 @@ pub unsafe fn fn_80011a10(this: usize) {
 ///
 /// # Confidence
 /// high - the marker offset and both indices are literal.
-pub unsafe fn fn_80011a80(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_down_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_44b(1);
     platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 0x10);
@@ -1008,7 +1008,7 @@ pub unsafe fn fn_80011a80(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, the animation index and both descriptors are literal.
-pub unsafe fn fn_80011ad0(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_down_exit_anime_end_check(this: usize) {
     if !player_slot_present(this, 1) {
         if platform::call2(LYT_BASE_IS_ANIME, p32(this + 8), 0x14) == 0 {
             notify_widget(this, 0x254, DESC_803519B8);
@@ -1038,7 +1038,7 @@ pub unsafe fn fn_80011ad0(this: usize) {
 ///
 /// # Confidence
 /// high - the compound guard and the descriptor are literal.
-pub unsafe fn fn_80011b80(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_left_on_stage_wait(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_43f() == 0
         && (player_slot_present(this, 2) || guide.unk_43e() != 0)
@@ -1067,7 +1067,7 @@ pub unsafe fn fn_80011b80(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, animation index and both descriptors are literal.
-pub unsafe fn fn_80011c20(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_left_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if !player_slot_present(this, 2) || guide.unk_43f() != 0 {
         platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 0xA);
@@ -1098,7 +1098,7 @@ pub unsafe fn fn_80011c20(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80011ce0(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_left_disp(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if !player_slot_present(this, 2) || guide.unk_43f() != 0 {
         notify_widget(this, 0x290, DESC_80351B78);
@@ -1127,7 +1127,7 @@ pub unsafe fn fn_80011ce0(this: usize) {
 ///
 /// # Confidence
 /// high - the marker offset and both indices are literal.
-pub unsafe fn fn_80011d50(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_left_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_44c(1);
     platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 0xE);
@@ -1154,7 +1154,7 @@ pub unsafe fn fn_80011d50(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, the animation index and both descriptors are literal.
-pub unsafe fn fn_80011da0(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_left_exit_anime_end_check(this: usize) {
     if !player_slot_present(this, 2) {
         if platform::call2(LYT_BASE_IS_ANIME, p32(this + 8), 0x12) == 0 {
             notify_widget(this, 0x290, DESC_80351AB8);
@@ -1184,7 +1184,7 @@ pub unsafe fn fn_80011da0(this: usize) {
 ///
 /// # Confidence
 /// high - the compound guard and the descriptor are literal.
-pub unsafe fn fn_80011e50(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_right_on_stage_wait(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_43f() == 0
         && (player_slot_present(this, 3) || guide.unk_43e() != 0)
@@ -1213,7 +1213,7 @@ pub unsafe fn fn_80011e50(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, animation index and both descriptors are literal.
-pub unsafe fn fn_80011ef0(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_right_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if !player_slot_present(this, 3) || guide.unk_43f() != 0 {
         platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 9);
@@ -1244,7 +1244,7 @@ pub unsafe fn fn_80011ef0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80011fb0(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_right_disp(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if !player_slot_present(this, 3) || guide.unk_43f() != 0 {
         notify_widget(this, 0x2CC, DESC_80351C78);
@@ -1273,7 +1273,7 @@ pub unsafe fn fn_80011fb0(this: usize) {
 ///
 /// # Confidence
 /// high - the marker offset and both indices are literal.
-pub unsafe fn fn_80012020(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_right_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_44d(1);
     platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 0xD);
@@ -1300,7 +1300,7 @@ pub unsafe fn fn_80012020(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, the animation index and both descriptors are literal.
-pub unsafe fn fn_80012070(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_right_exit_anime_end_check(this: usize) {
     if !player_slot_present(this, 3) {
         if platform::call2(LYT_BASE_IS_ANIME, p32(this + 8), 0x11) == 0 {
             notify_widget(this, 0x2CC, DESC_80351BB8);
@@ -1331,7 +1331,7 @@ pub unsafe fn fn_80012070(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80012170(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_shadow_on_stage_anime_end_check(this: usize) {
     if platform::call2(LYT_BASE_IS_ANIME, p32(this + 8), 0xFFFF_FFFF) == 0 {
         notify_widget(this, 0x308, DESC_80351D38);
     }
@@ -1358,7 +1358,7 @@ pub unsafe fn fn_80012170(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80012240(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_shadow_exit_anime_end_check(this: usize) {
     if platform::call2(LYT_BASE_IS_ANIME, p32(this + 8), 0xFFFF_FFFF) == 0 {
         notify_widget(this, 0x308, DESC_80351CB8);
     }
@@ -1390,7 +1390,7 @@ pub unsafe fn fn_80012240(this: usize) {
 /// # Confidence
 /// medium - the code is literal, but the meaning of state `3` at `+0x404` is
 /// inferred from the surrounding open/close bodies.
-pub unsafe fn fn_80012330(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_scroll_guide_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_404((3) as i32);
     guide.set_unk_445(1);
@@ -1426,8 +1426,8 @@ pub unsafe fn fn_80012330(this: usize) {
 ///
 /// # Confidence
 /// medium - the branch and descriptors are literal; the `+0x447` flag role is
-/// inferred from [`fn_800124b0`], which clears it.
-pub unsafe fn fn_800123c0(this: usize) {
+/// inferred from [`d_course_select_guide_initialize_state_scroll_guide_exit_anime_end_check`], which clears it.
+pub unsafe fn d_course_select_guide_execute_state_scroll_guide_on_stage_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_447() == 0 {
         if platform::call2(LYT_BASE_IS_ANIME, p32(this + 8), 0xFFFF_FFFF) == 0 {
@@ -1459,7 +1459,7 @@ pub unsafe fn fn_800123c0(this: usize) {
 ///
 /// # Confidence
 /// high - the byte and both animation indices are literal.
-pub unsafe fn fn_800124b0(this: usize) {
+pub unsafe fn d_course_select_guide_initialize_state_scroll_guide_exit_anime_end_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     guide.set_unk_447(0);
     platform::call2(LYT_BASE_ANIME_END_SETUP, p32(this + 8), 3);
@@ -1487,7 +1487,7 @@ pub unsafe fn fn_800124b0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80012500(this: usize) {
+pub unsafe fn d_course_select_guide_execute_state_scroll_guide_exit_anime_end_check(this: usize) {
     if platform::call2(LYT_BASE_IS_ANIME, p32(this + 8), 0xFFFF_FFFF) == 0 {
         notify_widget(this, 0x344, DESC_80351DB8);
     }
@@ -1523,7 +1523,7 @@ pub unsafe fn fn_80012500(this: usize) {
 ///
 /// # Confidence
 /// high - the loop, both tables, the copy and the visibility bits are literal.
-pub unsafe fn fn_80010690(param_1: usize) {
+pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
     let root = param_1;
 
     // observed: the four panes at +0x3F0..+0x3FC are hidden before the loop.
@@ -1597,7 +1597,7 @@ pub unsafe fn fn_80010690(param_1: usize) {
 /// # Confidence
 /// medium - the loop, cache compare and call arguments are literal; the roles of
 /// the per-channel state table and of `SDA2_BASE - 0x54D0` are inferred.
-pub unsafe fn fn_80010800(param_1: usize) {
+pub unsafe fn d_course_select_guide_rest_number_disp(param_1: usize) {
     let root = param_1;
 
     for index in 0..4usize {
@@ -1624,7 +1624,7 @@ pub unsafe fn fn_80010800(param_1: usize) {
 /// Closes the four-player panel and tears down its layouts.
 ///
 /// Runs only when `+0x435` and `+0x441` are both set. The optional message
-/// refresh [`fn_80010800`] runs first, then the `+0x1A0` and `+0x1DC` members
+/// refresh [`d_course_select_guide_rest_number_disp`] runs first, then the `+0x1A0` and `+0x1DC` members
 /// are reset through virtual slot `+0x10`. When `+0x440` is set the four player
 /// widgets at `+0x218/+0x254/+0x290/+0x2CC` are reset, the presence mask
 /// `+0x434` is cleared, and the four slide-in animations `0x13`, `0x14`, `0x12`,
@@ -1651,14 +1651,14 @@ pub unsafe fn fn_80010800(param_1: usize) {
 ///
 /// # Confidence
 /// high - the guards, offsets, animation ids and call order are literal.
-pub unsafe fn fn_80010950(this: usize) {
+pub unsafe fn d_course_select_guide_execute(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     if guide.unk_435() == 0 || guide.unk_441() == 0 {
         return;
     }
 
     if guide.unk_44e() != 0 {
-        crate::platform::in_frame(0x8001_0800, || fn_80010800(this));
+        crate::platform::in_frame(0x8001_0800, || d_course_select_guide_rest_number_disp(this));
     }
 
     for offset in [0x1A0usize, 0x1DC] {
@@ -1732,7 +1732,7 @@ pub unsafe fn fn_80010950(this: usize) {
 /// # Confidence
 /// medium - every branch, constant and call is literal; the meaning of the code
 /// at `+0x410` and of the query functions is inferred from the call sites.
-pub unsafe fn fn_80010b50(this: usize, kind: u32) {
+pub unsafe fn d_course_select_guide_course_number_set(this: usize, kind: u32) {
     let guide = DCourseSelectGuide::at(this);
     let global = platform::read_u32(G_SDA_5704) as usize;
     let handle = call0_r(D_MESSAGE_GET_MES_RES);
@@ -1868,7 +1868,7 @@ pub unsafe fn fn_80010b50(this: usize, kind: u32) {
 /// # Confidence
 /// medium - the loop and stores are literal; the per-player state table at
 /// `SDA_BASE - 0x5704 + 0x28` and the query semantics are inferred.
-pub unsafe fn fn_80010dd0(param_1: usize) {
+pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
     let root = param_1;
     let handle = platform::call2(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(G_SDA_5640), 0xFFFF_FFFF);
     let global = platform::read_u32(G_SDA_5704) as usize;
@@ -1935,7 +1935,7 @@ pub unsafe fn fn_80010dd0(param_1: usize) {
 /// Forwards two operands to the unresolved dispatch stub `0x802DCBFC`.
 ///
 /// The call passes the second operand twice and the first operand third:
-/// `0x802DCBFC(b, b, a)`. This is the same shape as [`fn_800182d0`] and the two
+/// `0x802DCBFC(b, b, a)`. This is the same shape as [`s_f_state_id_execute_state_800182d0`] and the two
 /// bodies are byte-identical; the stub's jump table is not recovered.
 ///
 /// # Original
@@ -1955,11 +1955,11 @@ pub unsafe fn fn_80010dd0(param_1: usize) {
 /// # Confidence
 /// medium - the call and the duplicated operand are literal, but the callee has
 /// no recovered control flow.
-pub unsafe fn fn_80012940(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_c_d_course_select_guide_c_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
-/// Twin of [`fn_80012940`].
+/// Twin of [`s_f_state_id_c_d_course_select_guide_c_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80012970` at `0x80012970` (48 bytes)
@@ -1976,8 +1976,8 @@ pub unsafe fn fn_80012940(a: u32, b: u32) {
 /// `a` must be a live object whose embedded descriptor is valid.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_80012940`].
-pub unsafe fn fn_80012970(a: u32, b: u32) {
+/// medium - byte-identical to [`s_f_state_id_c_d_course_select_guide_c_execute_state`].
+pub unsafe fn s_f_state_id_c_d_course_select_guide_c_initialize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }
 }

@@ -5,8 +5,8 @@
 //! out-of-area checks, block hits, the carry bubble and the "eaten by Yoshi"
 //! helpers. Position is at `+0xAC`, the vtable at `+0x60`.
 //!
-//! Start at [`fn_80064110`], the constructor, then [`fn_800643f0`]
-//! (`preExecute`) and [`fn_80064f50`] (the leave-the-screen check).
+//! Start at [`d_actor_ctor`], the constructor, then [`d_actor_pre_execute_800643f0`]
+//! (`preExecute`) and [`d_actor_actor_scr_out_check`] (the leave-the-screen check).
 //!
 //! The functions came from `src/game/stage.rs` and `src/game/player.rs`
 //! (docs/LAYOUT.md); constants they share are still there.
@@ -51,7 +51,7 @@ mod from_stage {
 /// # Confidence
 /// medium - every product and comparison is literal, but the roles of the two
 /// `r13-0x5590`/`r13-0x5594` offsets and of `camera+0x90028` are inferred.
-pub unsafe fn fn_800b56e0(point: usize, rect: usize, window: usize) -> u32 {
+pub unsafe fn d_actor_screen_cull_check(point: usize, rect: usize, window: usize) -> u32 {
     let scene = read_u32(G_BG_SCENE) as usize;
     let right_x = read_f32(point) + SRangeDataF::at(rect).unk_0();
     let sum_x = right_x - SRangeDataF::at(rect).unk_8();
@@ -142,7 +142,7 @@ mod from_player {
 /// they are the compiler's inlined out-parameter scratch and are not
 /// reproduced. Prologue 48 bytes, `blr` at `0x800642A8` (real body 408 bytes;
 /// 412 in `functions.tsv` with the pad).
-pub unsafe fn fn_80064110(this: usize) -> usize {
+pub unsafe fn d_actor_ctor(this: usize) -> usize {
     platform::call1(FN_8006C6D0_B, this as u32);
 
     platform::write_u32(this + DActor::OFFSET_VPTR, DAT_80309F6C_B as u32);
@@ -155,7 +155,7 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
     let actor = DActor { addr: this as u32 };
     platform::call1(FN_8008C200_B, actor.cc().addr);
     platform::call1(FN_8006CF40_B, actor.bc().addr);
-    crate::engine::display::fn_800d9860(actor.rc().addr as usize);
+    crate::engine::display::d_rc_construct(actor.rc().addr as usize);
 
     // observed 0x800641A0..0x800641B8: one `lfs` of `0.0f` reused for all
     // eight size floats before the eight scalar clears.
@@ -206,7 +206,7 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
     let attach = platform::call2(FN_8008E770_B, record as u32, (this + crate::game::layouts::DBaseActor::OFFSET_POS) as u32);
     crate::game::layouts::DActor::at(this as usize).set_unk_349(attach as u8);
     DActor::at(this).bc().set_unk_50((this + crate::game::layouts::DActor::OFFSET_RC) as u32);
-    crate::engine::display::fn_800d98c0(this + crate::game::layouts::DActor::OFFSET_RC, this, 1);
+    crate::engine::display::d_rc_set(this + crate::game::layouts::DActor::OFFSET_RC, this, 1);
     crate::game::layouts::DActor::at(this).rc().set_unk_18((this + crate::game::layouts::DActor::OFFSET_BC) as u32);
     crate::game::layouts::DActor::at(this as usize).set_unk_34a(0);
     crate::game::layouts::DActor::at(this as usize).set_unk_134(0);
@@ -254,23 +254,23 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
 /// with `0x8006C7F0(this, 0)`, then `0x80162920(this)` when `count > 0`.
 ///
 /// # Safety
-/// `this` must be a live actor built by [`fn_80064110`], or `0`.
+/// `this` must be a live actor built by [`d_actor_ctor`], or `0`.
 ///
 /// # Confidence
 /// high - the null gate, the four release calls with their `-1` selectors, the
 /// unlink and the `0 < count` test (`cmpi cr0,31,r31,0` + `bc 4,1`) are
 /// literal. Prologue 16 bytes, `blr` at `0x80064340` (real body 144 bytes; 148
 /// in `functions.tsv` with the pad).
-pub unsafe fn fn_800642b0(this: usize, count: i32) -> usize {
+pub unsafe fn d_actor_dtor(this: usize, count: i32) -> usize {
     if this != 0 {
         platform::write_u32(this + DActor::OFFSET_VPTR, DAT_80309F6C_B as u32);
         platform::call1(FN_8008C380_B, (this + crate::game::layouts::DActor::OFFSET_CC) as u32);
-        let _ = crate::engine::display::fn_800d9880(this + crate::game::layouts::DActor::OFFSET_RC, -1);
+        let _ = crate::engine::display::d_rc_destroy(this + crate::game::layouts::DActor::OFFSET_RC, -1);
         platform::call2(FN_8006CFA0_B, (this + crate::game::layouts::DActor::OFFSET_BC) as u32, 0xFFFF_FFFF);
         platform::call2(FN_8008C260_B, (this + crate::game::layouts::DActor::OFFSET_CC) as u32, 0xFFFF_FFFF);
         platform::call2(FN_8006C7F0_B, this as u32, 0);
         if count > 0 {
-            crate::resource::registry::fn_80162920(this as u32);
+            crate::resource::registry::f_base_operator_delete(this as u32);
         }
     }
     this
@@ -310,7 +310,7 @@ pub unsafe fn fn_800642b0(this: usize, count: i32) -> usize {
 /// belong to the next entry at `0x80064390`.
 ///
 /// Symbol: `dActor_c::postCreate(fBase_c::MAIN_STATE_e)`
-pub unsafe fn fn_80064380(param_1: u32, param_2: u32) {
+pub unsafe fn d_actor_post_create(param_1: u32, param_2: u32) {
     platform::call2(FN_80161DA0_B, param_1, param_2);
 }
 
@@ -352,19 +352,19 @@ pub unsafe fn fn_80064380(param_1: u32, param_2: u32) {
 /// in spite of the disassembler's operand print), the byte compare with `1`,
 /// the clear and the `+0x64` vtable slot are literal. Prologue 16 bytes, `blr`
 /// at `0x8006448C` (real body 156 bytes; 160 in `functions.tsv` with the pad).
-pub unsafe fn fn_800643f0(this: usize) -> u32 {
+pub unsafe fn d_actor_pre_execute_800643f0(this: usize) -> u32 {
     let actor = DActor { addr: this as u32 };
     if platform::call1(FN_8006C8F0_B, this as u32) == 0 {
         return 0;
     }
-    if crate::game::stage::fn_800b3b50(0xFFFF_FFFF) != 0 {
+    if crate::game::stage::d_game_com_is_game_stop(0xFFFF_FFFF) != 0 {
         return 0;
     }
     if platform::read_u8(U8_80429CFA_B) & actor.exec_stop_mask() != 0 {
         return 0;
     }
 
-    crate::engine::display::fn_800d9ac0(actor.rc().addr as usize);
+    crate::engine::display::d_rc_clr_link(actor.rc().addr as usize);
 
     // Exactly 1, not merely non-zero (`0x80064454 cmpli r0,1` / `bc 4,2`).
     if platform::read_u8(this + DActor::OFFSET_BLOCK_HIT_PENDING) == 1 {
@@ -410,7 +410,7 @@ pub unsafe fn fn_800643f0(this: usize) -> u32 {
 /// `r13-0x5930` manager load and the `"*param_1"` vtable word argument are
 /// literal. Prologue 16 bytes, `blr` at `0x80064534` (real body 164 bytes; 168
 /// in `functions.tsv` with the pad).
-pub unsafe fn fn_80064490(this: usize, mode: u32) {
+pub unsafe fn d_actor_post_execute(this: usize, mode: u32) {
     let actor = DActor { addr: this as u32 };
     let base = actor.as_d_base_actor();
     if mode == MAIN_STATE_SUCCESS {
@@ -418,14 +418,14 @@ pub unsafe fn fn_80064490(this: usize, mode: u32) {
             // observed 0x800644C0: `lfs f1,0xAC(r3)` -> `bl getLoopPosX` ->
             // `stfs f1,0xAC(r30)`, a single-precision in/out call.
             let pos = base.pos();
-            pos.set_x(crate::game::worldmap::fn_80101aa0(pos.x() as f64) as f32);
+            pos.set_x(crate::game::worldmap::sc_stage_get_loop_pos_x(pos.x() as f64) as f32);
         }
 
         platform::call1(FN_8008C2C0_B, actor.cc().addr); // dCc_c::clear
 
         if !base.as_d_base().as_f_base().delete_request() {
-            crate::game::stage::fn_80075090(actor.bc().addr as usize); // dBc_c::checkLink
-            let _ = crate::engine::display::fn_800d9ad0(actor.rc().addr as usize); // dRc_c::chkLink
+            crate::game::stage::d_bc_check_link(actor.bc().addr as usize); // dBc_c::checkLink
+            let _ = crate::engine::display::d_rc_chk_link(actor.rc().addr as usize); // dRc_c::chkLink
         }
 
         if base.flags_120() & 8 != 0 {
@@ -441,7 +441,7 @@ pub unsafe fn fn_80064490(this: usize, mode: u32) {
     }
 
     // dBaseActor_c::postExecute, whose Rust body the gate checks.
-    fn_8006c980(this, mode);
+    d_base_actor_post_execute_8006c980(this, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -476,7 +476,7 @@ pub unsafe fn fn_80064490(this: usize, mode: u32) {
 /// the `r13` byte, the `cmpwi` against `2`, the `Rc` bit-1 extract and the
 /// two `+0x60` vtable reads are literal. Prologue 16 bytes, `blr` at
 /// `0x800645DC` (real body 156 bytes; 160 in `functions.tsv` with the pad).
-pub unsafe fn fn_80064540(this: usize) -> u32 {
+pub unsafe fn d_actor_pre_draw_80064540(this: usize) -> u32 {
     let actor = DActor { addr: this as u32 };
     if platform::call1(FN_8006C9F0_B, this as u32) == 0 {
         return 0;
@@ -534,7 +534,7 @@ pub unsafe fn fn_80064540(this: usize) -> u32 {
 /// # Confidence
 /// high - one store, one branch, and the offset resolves to `0x80429D10` with
 /// the module's `r13`.
-pub unsafe fn fn_80064600(tag: u8) {
+pub unsafe fn d_actor_set_tmp_ct_data(tag: u8) {
     platform::write_u8(SPAWN_TAG_BYTE_80429D10, tag);
 }
 
@@ -553,13 +553,13 @@ pub unsafe fn fn_80064600(tag: u8) {
 /// - Evidence: `work/ghidra/main-gb/export/80064610_FUN_80064610.c`
 ///
 /// The prologue saves `r28..r31` (`stwu`/`mfspr`/`stw` + four `stw`), the fifth
-/// argument goes to [`fn_80064600`], the first four are shuffled into
+/// argument goes to [`d_actor_set_tmp_ct_data`], the first four are shuffled into
 /// `r3..r6` for `0x8006CA80`, and the `blr` at `0x80064674` closes the 104-byte
 /// extent.
 ///
 /// # Arguments
 /// - `arg1`, `arg2`, `arg3`, `arg4`: forwarded unchanged to `0x8006CA80`.
-/// - `tag`: forwarded to [`fn_80064600`] as a byte.
+/// - `tag`: forwarded to [`d_actor_set_tmp_ct_data`] as a byte.
 ///
 /// # Returns
 /// The word `0x8006CA80` leaves in `r3` (the new actor, or `0`). The export
@@ -575,8 +575,8 @@ pub unsafe fn fn_80064600(tag: u8) {
 /// # Confidence
 /// medium - the instruction sequence is literal; only the return type is
 /// inferred from the callers, because the export prints `void`.
-pub unsafe fn fn_80064610(arg1: u32, arg2: u32, arg3: u32, arg4: u32, tag: u32) -> u32 {
-    fn_80064600(tag as u8);
+pub unsafe fn d_actor_construct_80064610(arg1: u32, arg2: u32, arg3: u32, arg4: u32, tag: u32) -> u32 {
+    d_actor_set_tmp_ct_data(tag as u8);
     platform::call4(FN_8006CA80_C, arg1, arg2, arg3, arg4)
 }
 
@@ -600,7 +600,7 @@ pub unsafe fn fn_80064610(arg1: u32, arg2: u32, arg3: u32, arg4: u32, tag: u32) 
 ///
 /// # Arguments
 /// - `arg1`..`arg5`: forwarded unchanged to `0x8006CBA0`.
-/// - `tag`: forwarded to [`fn_80064600`] as a byte.
+/// - `tag`: forwarded to [`d_actor_set_tmp_ct_data`] as a byte.
 ///
 /// # Returns
 /// The word `0x8006CBA0` leaves in `r3`. Both exports are typed `void` and
@@ -615,8 +615,8 @@ pub unsafe fn fn_80064610(arg1: u32, arg2: u32, arg3: u32, arg4: u32, tag: u32) 
 /// # Confidence
 /// medium - the save-stub prologue had to be read from the disassembly, since
 /// the export turns it into a bogus 64-bit return value.
-pub unsafe fn fn_80064680(arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: u32, tag: u32) -> u32 {
-    fn_80064600(tag as u8);
+pub unsafe fn d_actor_construct_80064680(arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: u32, tag: u32) -> u32 {
+    d_actor_set_tmp_ct_data(tag as u8);
     platform::call5(FN_8006CBA0_C, arg1, arg2, arg3, arg4, arg5)
 }
 
@@ -653,7 +653,7 @@ pub unsafe fn fn_80064680(arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: u32,
 /// # Confidence
 /// high - the offsets, the call order and the sole argument are literal; only
 /// the "kind" reading of `+0x38C` is inferred, from `src/game/display.rs`.
-pub unsafe fn fn_800646e0(object: usize, kind: u8) {
+pub unsafe fn d_actor_set_kind(object: usize, kind: u8) {
     crate::game::layouts::DActor::at(object as usize).set_kind(kind);
     let vtable = platform::read_u32(object + DActor::OFFSET_VPTR) as usize;
     let method = platform::read_u32(vtable + 0x4C) as usize;
@@ -665,7 +665,7 @@ pub unsafe fn fn_800646e0(object: usize, kind: u8) {
 // 0x80064720 - install the find policy for a mode
 // ---------------------------------------------------------------------------
 
-/// `setSearchNearPlayerFunc`: chooses how [`fn_80064740`] finds the nearest
+/// `setSearchNearPlayerFunc`: chooses how [`d_actor_search_near_player`] finds the nearest
 /// player.
 ///
 /// # Original
@@ -694,8 +694,8 @@ pub unsafe fn fn_800646e0(object: usize, kind: u8) {
 /// # Confidence
 /// medium - the store and index mask are literal; that the word is the "find"
 /// policy is inferred from the table contents and from `0x80064B10`, which
-/// installs this and [`fn_80064a10`] together for one mode.
-pub unsafe fn fn_80064720(mode: u32) {
+/// installs this and [`d_actor_set_get_trg_to_src_dir_func`] together for one mode.
+pub unsafe fn d_actor_set_search_near_player_func(mode: u32) {
     let entry = platform::read_u32(FIND_POLICY_TABLE_802EF328 + (mode & 0x3FFF_FFFF) as usize * 4);
     platform::write_u32(FIND_POLICY_80429CFC, entry);
 }
@@ -736,12 +736,12 @@ pub unsafe fn fn_80064720(mode: u32) {
 /// # Confidence
 /// medium - the buffers and call order are literal; that the block is the
 /// policy's origin (rather than a destination) comes from the policy's own
-/// argument use in [`fn_800647a0`].
-pub unsafe fn fn_80064740(object: usize, out: *mut f32) -> u32 {
+/// argument use in [`d_actor_search_near_player_normal`].
+pub unsafe fn d_actor_search_near_player(object: usize, out: *mut f32) -> u32 {
     let mut centre = crate::platform::GuestLocal::new( [0.0f32; 3]);
     platform::call2(FN_8006CED0_C, centre.as_mut_ptr() as u32, object as u32);
     let origin = crate::platform::GuestLocal::new( [centre[0], centre[1]]);
-    fn_80064790(out, origin.as_ptr())
+    d_actor_search_near_player_main(out, origin.as_ptr())
 }
 
 // ---------------------------------------------------------------------------
@@ -777,7 +777,7 @@ pub unsafe fn fn_80064740(object: usize, out: *mut f32) -> u32 {
 /// # Confidence
 /// high - a three-instruction tail jump; the argument roles are confirmed by
 /// both call sites.
-pub unsafe fn fn_80064790(out: *mut f32, origin: *const f32) -> u32 {
+pub unsafe fn d_actor_search_near_player_main(out: *mut f32, origin: *const f32) -> u32 {
     let policy = platform::read_u32(FIND_POLICY_80429CFC) as usize;
     platform::call2(policy, out as u32, origin as u32)
 }
@@ -822,12 +822,12 @@ pub unsafe fn fn_80064790(out: *mut f32, origin: *const f32) -> u32 {
 /// # Confidence
 /// high - the loop, both guards, the strict comparison and the two stores are
 /// literal. The starting best distance is the constant 1.0e9 at `0x8042BB38`.
-pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
+pub unsafe fn d_actor_search_near_player_normal(out: *mut f32, origin: *const f32) -> u32 {
     let mut best = platform::read_f32(SEARCH_START_DISTANCE_8042BB38);
     let mut winner = 0u32;
     let mut index = 0u32;
     while index < 4 {
-        let actor = fn_8005f900(index as usize) as usize;
+        let actor = da_py_mng_get_player(index as usize) as usize;
         let bit = (1u8).checked_shl(index).unwrap_or(0);
         if actor != 0 && platform::read_u8(SDA_SLOT_MASK_80429CA8) & bit != 0 {
             // The player's centre: `pos + center_offset`.
@@ -853,7 +853,7 @@ pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
 // 0x80064A10 - install the compare policy for a mode
 // ---------------------------------------------------------------------------
 
-/// `setGetTrgToSrcDirFunc`: chooses how [`fn_80064a30`] compares two x
+/// `setGetTrgToSrcDirFunc`: chooses how [`d_actor_get_trg_to_src_dir_main`] compares two x
 /// positions.
 ///
 /// # Original
@@ -861,7 +861,7 @@ pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
 /// - Symbol: `dActor_c::setGetTrgToSrcDirFunc(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80064a10_FUN_80064a10.c`
 ///
-/// Byte-for-byte the twin of [`fn_80064720`] with `addi r4,r4,-3276` (`0x802EF334`)
+/// Byte-for-byte the twin of [`d_actor_set_search_near_player_func`] with `addi r4,r4,-3276` (`0x802EF334`)
 /// and `stw r0,0xffffa680(r13)`; `blr` at `0x80064A24`. Six instructions, 24 bytes.
 ///
 /// # Arguments
@@ -878,8 +878,8 @@ pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
 ///
 /// # Confidence
 /// medium - the store and index mask are literal; the "compare" role is
-/// inferred from the table entries and [`fn_80064a30`]'s two float arguments.
-pub unsafe fn fn_80064a10(mode: u32) {
+/// inferred from the table entries and [`d_actor_get_trg_to_src_dir_main`]'s two float arguments.
+pub unsafe fn d_actor_set_get_trg_to_src_dir_func(mode: u32) {
     let entry = platform::read_u32(COMPARE_POLICY_TABLE_802EF334 + (mode & 0x3FFF_FFFF) as usize * 4);
     platform::write_u32(COMPARE_POLICY_80429D00, entry);
 }
@@ -921,7 +921,7 @@ pub unsafe fn fn_80064a10(mode: u32) {
 /// recovered from the callers and from `0x80064A40`'s `fcmpu f1,f2`, and is
 /// modelled with the same `transmute` idiom the module uses for FPR-argument
 /// calls.
-pub unsafe fn fn_80064a30(a: f32, b: f32) -> u32 {
+pub unsafe fn d_actor_get_trg_to_src_dir_main(a: f32, b: f32) -> u32 {
     let policy = platform::read_u32(COMPARE_POLICY_80429D00) as usize;
     wave211c_call_f32x2(policy, a, b)
 }
@@ -966,7 +966,7 @@ pub unsafe fn fn_80064a30(a: f32, b: f32) -> u32 {
 /// (`r3` plus `f1`) is confirmed by the `fmr f1,f30` before the second call.
 ///
 /// Symbol: `dActor_c::getTrgToSrcDirLoop(float, float)`
-pub unsafe fn fn_80064a50(object: usize, from: f32, to: f32) -> u32 {
+pub unsafe fn d_actor_get_trg_to_src_dir_loop(object: usize, from: f32, to: f32) -> u32 {
     let wrap = crate::platform::guest_fn!(FN_80101AA0_D, fn(u32, f32) -> f32);
     let first = wrap(object as u32, from);
     let second = wrap(object as u32, to);
@@ -986,7 +986,7 @@ pub unsafe fn fn_80064a50(object: usize, from: f32, to: f32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// `changePosAngle`: applies the position and angle transform chosen with
-/// [`fn_80064b00`].
+/// [`d_actor_set_change_pos_angle_func`].
 ///
 /// # Original
 /// - Ghidra: FUN_80064af0 at 0x80064AF0 (12 bytes)
@@ -1007,13 +1007,13 @@ pub unsafe fn fn_80064a50(object: usize, from: f32, to: f32) -> u32 {
 ///
 /// # Safety
 /// `0x8042A228` must hold a valid code address. It is only written by
-/// [`fn_80064b00`].
+/// [`d_actor_set_change_pos_angle_func`].
 ///
 /// # Confidence
 /// high - three instructions, no computation, and the installer target is known.
 ///
 /// Symbol: `dActor_c::changePosAngle(mVec3_c*, mAng3_c*, int)`
-pub unsafe fn fn_80064af0(out: usize, input: usize, mode: u32) -> u32 {
+pub unsafe fn d_actor_change_pos_angle(out: usize, input: usize, mode: u32) -> u32 {
     let backend = platform::read_u32(FN_BACKEND_8042A228_D) as usize;
     platform::call3(backend, out as u32, input as u32, mode)
 }
@@ -1022,7 +1022,7 @@ pub unsafe fn fn_80064af0(out: usize, input: usize, mode: u32) -> u32 {
 // 0x80064B00 - install one of the three collision backends
 // ---------------------------------------------------------------------------
 
-/// `setChangePosAngleFunc`: chooses the transform that [`fn_80064af0`] applies.
+/// `setChangePosAngleFunc`: chooses the transform that [`d_actor_change_pos_angle`] applies.
 ///
 /// # Original
 /// - Ghidra: thunk_FUN_80101bc0 at 0x80064B00 (4 bytes)
@@ -1046,7 +1046,7 @@ pub unsafe fn fn_80064af0(out: usize, input: usize, mode: u32) -> u32 {
 /// contents were read from the image.
 ///
 /// Symbol: `dActor_c::setChangePosAngleFunc(int)`
-pub unsafe fn fn_80064b00(index: u32) {
+pub unsafe fn d_actor_set_change_pos_angle_func(index: u32) {
     // `b 0x80101BC0` - the thunk stores `FN_BACKEND_TABLE_802F4A18_D[index]`
     // into `FN_BACKEND_8042A228_D`.
     let _ = platform::call1(FN_80101BC0_D, index);
@@ -1080,7 +1080,7 @@ pub unsafe fn fn_80064b00(index: u32) {
 /// high - eight bytes: `li r4,0` plus one `b`.
 ///
 /// Symbol: `dActor_c::setSoftLight_Enemy(m3d::bmdl_c&)`
-pub unsafe fn fn_80064bd0(handle: u32) -> u32 {
+pub unsafe fn d_actor_set_soft_light_enemy(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_A_800B4170_D, handle, 0)
 }
 
@@ -1107,7 +1107,7 @@ pub unsafe fn fn_80064bd0(handle: u32) -> u32 {
 /// high - eight bytes: `li r4,0` plus one `b`.
 ///
 /// Symbol: `dActor_c::setSoftLight_Map(m3d::bmdl_c&)`
-pub unsafe fn fn_80064be0(handle: u32) -> u32 {
+pub unsafe fn d_actor_set_soft_light_map(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_B_800B3F50_D, handle, 0)
 }
 
@@ -1135,7 +1135,7 @@ pub unsafe fn fn_80064be0(handle: u32) -> u32 {
 /// high - eight bytes: `li r4,0` plus one `b`.
 ///
 /// Symbol: `dActor_c::setSoftLight_MapObj(m3d::bmdl_c&)`
-pub unsafe fn fn_80064bf0(handle: u32) -> u32 {
+pub unsafe fn d_actor_set_soft_light_map_obj(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_C_800B42B0_D, handle, 0)
 }
 
@@ -1162,7 +1162,7 @@ pub unsafe fn fn_80064bf0(handle: u32) -> u32 {
 /// high - eight bytes: `li r4,0` plus one `b`.
 ///
 /// Symbol: `dActor_c::setSoftLight_Boss(m3d::bmdl_c&)`
-pub unsafe fn fn_80064c00(handle: u32) -> u32 {
+pub unsafe fn d_actor_set_soft_light_boss(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_D_800B4050_D, handle, 0)
 }
 
@@ -1199,7 +1199,7 @@ pub unsafe fn fn_80064c00(handle: u32) -> u32 {
 /// operation; the `300` constant is literal (`li r0,0x12C`).
 ///
 /// Symbol: `dActor_c::deleteActor(unsigned char)`
-pub unsafe fn fn_80064d10(object: usize, flag: u32) {
+pub unsafe fn d_actor_delete_actor(object: usize, flag: u32) {
     let _ = platform::call1(FN_80162510_B, object as u32);
     let flags = crate::game::layouts::DActor::at(object as usize).spawn_flags_ptr() as usize;
     let timer = crate::game::layouts::DActor::at(object as usize).respawn_timer_ptr() as usize;
@@ -1243,7 +1243,7 @@ pub unsafe fn fn_80064d10(object: usize, flag: u32) {
 /// `1` when either box test recorded a hit, `0` otherwise.
 ///
 /// # Side effects
-/// may call [`fn_80064d10`], which writes `object + 0x34C`/`+0x350`.
+/// may call [`d_actor_delete_actor`], which writes `object + 0x34C`/`+0x350`.
 ///
 /// # Safety
 /// The actor must be readable through `+0x394` and its animation controller at
@@ -1254,7 +1254,7 @@ pub unsafe fn fn_80064d10(object: usize, flag: u32) {
 /// the disassembly; the only inference is the role name of the return value.
 ///
 /// Symbol: `dActor_c::ActorScrOutCheck(unsigned short)`
-pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
+pub unsafe fn d_actor_actor_scr_out_check(object: usize, flags: u32) -> u32 {
     if crate::game::layouts::DActor::at(object as usize).unk_36c() == 2 {
         return 0;
     }
@@ -1273,7 +1273,7 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
     region[3] = (W211_HALF_8042BB3C_D * actor.visible_size().y()).to_bits();
     let owner = crate::game::layouts::DActor::at(object as usize).unk_349() as u32;
     let mut hit = 0u32;
-    if fn_80064da0(object, object + crate::game::layouts::DBaseActor::OFFSET_POS, region.as_ptr() as usize, owner) != 0 {
+    if d_stage_actor_out_of_zone(object, object + crate::game::layouts::DBaseActor::OFFSET_POS, region.as_ptr() as usize, owner) != 0 {
         hit = 1;
     } else if (flags & 0x04) == 0 {
         let mut second = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -1293,7 +1293,7 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
         }
     }
     if hit != 0 && (flags & 0x02) == 0 {
-        fn_80064d10(object, platform::read_u8(object + crate::game::layouts::DActor::OFFSET_UNK_390) as u32);
+        d_actor_delete_actor(object, platform::read_u8(object + crate::game::layouts::DActor::OFFSET_UNK_390) as u32);
     }
     hit
 }
@@ -1330,7 +1330,7 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
 /// high - the rect terms (`+0x320`,`+0x324`, `0.5*+0x318`,
 /// `16.0 + 0.5*+0x31C`), both call shapes and the surviving `r3` were checked in
 /// `0x80065080..0x80065100`; only the sprites' gameplay meaning is inferred.
-pub unsafe fn fn_80065080(player: usize) -> u32 {
+pub unsafe fn d_actor_actor_draw_cull_check(player: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     let actor = DActor::at(player);
     let pos = actor.as_d_base_actor().pos();
@@ -1390,7 +1390,7 @@ pub unsafe fn fn_80065080(player: usize) -> u32 {
 /// # Confidence
 /// high - all four masks, the short-circuit order and the second `+0x34A` load
 /// were checked in `0x80065110..0x800651BC`.
-pub unsafe fn fn_80065110(player: usize) -> u32 {
+pub unsafe fn d_actor_hasamare_bg_check(player: usize) -> u32 {
     let actor = DActor::at(player);
     let flags = actor.unk_34a();
     if flags == 0 {
@@ -1463,7 +1463,7 @@ pub unsafe fn fn_80065110(player: usize) -> u32 {
 /// were verified in `0x800651C0..0x8006547C`. The original also copies the
 /// candidate's centre into stack slots `r1+0x58..0x60`, which nothing reads;
 /// those dead stores are not reproduced.
-pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
+pub unsafe fn d_actor_carry_fukidashi_check(player: usize, index: u32, extent: usize) -> u32 {
     // observed: `0x8006CED0(&centre, player)` then the player's own box.
     let mut centre = crate::platform::GuestLocal::new( [0f32; 3]);
     platform::call2(0x8006_CED0, centre.as_mut_ptr() as u32, player as u32);
@@ -1586,7 +1586,7 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
 /// # Confidence
 /// high - the loop bound, the `i == chosen` branch and all three call shapes
 /// are literal.
-pub unsafe fn fn_80065480(player: usize, arg: u32, chosen: i32) {
+pub unsafe fn d_actor_carry_fukidashi_cancel(player: usize, arg: u32, chosen: i32) {
     let mut i = 0i32;
     while i < 4 {
         if i == chosen {
@@ -1641,7 +1641,7 @@ pub unsafe fn fn_80065480(player: usize, arg: u32, chosen: i32) {
 /// scales a converted counter by a per-object rate, so the conversion cannot be
 /// degenerate. `cmpwi` + `bgt` is a signed test, so the `1.0f`
 /// (`0x3F800000`) at `0x8042BB28` is returned only for `state as i32 >= 2`.
-pub unsafe fn fn_80065a00(_unused: u32, player: usize) -> f32 {
+pub unsafe fn d_actor_calc_eat_scale_rate(_unused: u32, player: usize) -> f32 {
     let state = DaYoshi::at(player).unk_1530();
     if (state as i32) < 2 {
         // observed: `(double)CONCAT44(0x43300000, state ^ 0x80000000)` minus
@@ -1688,7 +1688,7 @@ pub unsafe fn fn_80065a00(_unused: u32, player: usize) -> f32 {
 /// `0x80065A40..0x80065ABC`. The virtual slot is called as
 /// `call_actor_slot_f32_ret`, matching the single-precision `fmuls` that
 /// consume it.
-pub unsafe fn fn_80065a40(player: usize) {
+pub unsafe fn d_actor_calc_eat_in_scale(player: usize) {
     let actor = DActor::at(player);
     let scale_out = actor.as_d_base_actor().scale();
     scale_out.set_x(actor.unk_370().x());
@@ -1738,7 +1738,7 @@ pub unsafe fn fn_80065a40(player: usize) {
 /// high - both stores, the `+0xD4` subtraction and the element offsets were
 /// verified in `0x80065AC0..0x80065B30`; the z element's dead copy is noted
 /// above.
-pub unsafe fn fn_80065ac0(player: usize, source: u32) {
+pub unsafe fn d_actor_eat_move(player: usize, source: u32) {
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 16]);
     platform::call2(0x8015_2480, source, matrix.as_mut_ptr() as u32);
 
@@ -1782,7 +1782,7 @@ pub unsafe fn fn_80065ac0(player: usize, source: u32) {
 /// # Confidence
 /// high - the nine seed values, the unsigned clamp (`< 9`), the two thresholds
 /// and all four call shapes were verified in `0x80065B80..0x80065CA0`.
-pub unsafe fn fn_80065b80(player: usize, cue: u32, flag: i32) {
+pub unsafe fn d_actor_slide_combo_se(player: usize, cue: u32, flag: i32) {
     if platform::read_u8(CUE_READY_80429D29_E) == 0 {
         let cues = [0x196u32, 0x197, 0x198, 0x199, 0x19A, 0x19B, 0x19C, 0x19C, 0x19C];
         let mut i = 0usize;
@@ -1864,7 +1864,7 @@ pub unsafe fn fn_80065b80(player: usize, cue: u32, flag: i32) {
 ///
 /// # Confidence
 /// high - three instructions.
-pub unsafe fn fn_80065cb0(player: usize) {
+pub unsafe fn d_actor_clr_combo_cnt(player: usize) {
     DActor::at(player).set_unk_134(0);
 }
 
@@ -1901,7 +1901,7 @@ pub unsafe fn fn_80065cb0(player: usize) {
 /// # Confidence
 /// high - the loop bound (`3 < i` exits), the unsigned `cmpl` of the ids and
 /// both `out` stores were verified in `0x80065FC0..0x80066078`.
-pub unsafe fn fn_80065fc0(id: u32, out: usize) -> u32 {
+pub unsafe fn d_actor_check_carried(id: u32, out: usize) -> u32 {
     let mut index = 0u32;
     loop {
         let slot = platform::call1(0x8005_F900, index) as usize;
@@ -1958,7 +1958,7 @@ pub unsafe fn fn_80065fc0(id: u32, out: usize) -> u32 {
 /// high - every call, the loop bound and the two guards are literal. The
 /// descriptor literal is `0x80308FF0` (see the cluster note above), and the
 /// view is 13 words because the callee's highest store is `param_1[0xC]`.
-pub unsafe fn fn_80064c10(object: usize) {
+pub unsafe fn d_actor_set_soft_light_item(object: usize) {
     let mut handle = crate::platform::GuestLocal::<u32>::new( platform::call1(FN_80168400_A, object as u32));
     platform::call3(FN_80164C50_A, SDA_80427910_A as u32, object as u32, 0);
     platform::call3(FN_80164C50_A, SDA_80427918_A as u32, object as u32, 0);
@@ -2034,7 +2034,7 @@ pub unsafe fn fn_80064c10(object: usize) {
 /// # Confidence
 /// high - the guards, the two squared axes, the strict `<` and the seed are
 /// literal; the stride `0x16` matches the `addi r30,r30,22` at `0x800655E4`.
-pub unsafe fn fn_80065520(object: usize, offset: u32) -> usize {
+pub unsafe fn d_actor_search_carry_fukidashi_player(object: usize, offset: u32) -> usize {
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     platform::call2(
         FN_8006CED0_A,
@@ -2053,7 +2053,7 @@ pub unsafe fn fn_80065520(object: usize, offset: u32) -> usize {
             let suppressed =
                 platform::read_u8(table + (stride + offset) as usize + 0xAFE) != 0;
             if !suppressed {
-                let player = fn_8005f900(index as usize) as usize;
+                let player = da_py_mng_get_player(index as usize) as usize;
                 if player != 0 {
                     let actor = DBaseActor::at(player);
                     let dx = (actor.pos().x() + actor.center_offset().x()) - position[0];

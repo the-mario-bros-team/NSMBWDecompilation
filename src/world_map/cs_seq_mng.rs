@@ -1,7 +1,7 @@
 //! `dCsSeqMng_c`: the manager that plays the map's scripted cutscenes, 17
 //! functions.
 //!
-//! Start at [`fn_807a7030`] (its first function). The fields are typed by the
+//! Start at [`d_cs_seq_mng_ctor`] (its first function). The fields are typed by the
 //! [`DCsSeqMng`] view of guest memory (`layouts/worldmap/dCsSeqMng_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -46,7 +46,7 @@ const VTABLE: u32 = 0x8081_D360;
 /// medium - the vtable, the sub-object call and the global store are literal;
 /// the C prints `func_0x800f2710()` without the `this` argument and the class
 /// name is `// unknown:`.
-pub unsafe fn fn_807a7030(actor: usize) -> usize {
+pub unsafe fn d_cs_seq_mng_ctor(actor: usize) -> usize {
     let seq = DCsSeqMng::at(actor);
     // observed: Ghidra prints `func_0x800f2710()` with the `this` argument
     // dropped; the sibling in-place constructors pass it explicitly.
@@ -515,7 +515,7 @@ pub unsafe fn fn_807a7f80(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four `-1 <` comparisons are literal.
-pub unsafe fn fn_807a7fb0(owner: usize) -> u32 {
+pub unsafe fn d_cs_seq_mng_undef_80915630(owner: usize) -> u32 {
     let seq = DCsSeqMng::at(owner);
     if seq.unk_168() >= 0 {
         return 1;
@@ -723,4 +723,4 @@ pub unsafe fn fn_807a7c40(this: usize) {
     platform::write_u32(camera + 0x608, 0);
 }
 
-pub use crate::stage::md_camera::{fn_807a80c0, fn_807a80d0};
+pub use crate::stage::md_camera::{md_camera_install_class_table, md_camera_release_object};

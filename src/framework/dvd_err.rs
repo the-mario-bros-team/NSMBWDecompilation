@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::engine::dsys::fn_800e47a0;
+use crate::engine::dsys::d_sys_set_black;
 use crate::game::layouts::{DDvdErr, DResetManage};
 use crate::game::worldmap::*;
 
@@ -27,7 +27,7 @@ use crate::game::worldmap::*;
 /// # Arguments
 /// * `this` - message-manager record. `+0x00` is passed to
 ///   [`fn_80106f80`], `+0x04` is the "draw" byte read by `0x80107850`, `+0x08`
-///   is the message record handed to [`fn_801079b0`], and `+0x1B0`/`+0x1B4`
+///   is the message record handed to [`d_dvd_error_wide_msg_get`], and `+0x1B0`/`+0x1B4`
 ///   are the raw and latched column selectors.
 ///
 /// # Returns
@@ -50,7 +50,7 @@ use crate::game::worldmap::*;
 /// is literal in the export or the `main.elf` instruction stream; the roles of
 /// the `4`/`6`/`0xB` column selectors and of the manager bytes are inferred
 /// from the neighbouring message functions.
-pub unsafe fn fn_80107460(this: usize) {
+pub unsafe fn d_dvd_err_draw(this: usize) {
     // observed: `FUN_80107850` reads the `+0x04` byte of the manager it is
     // given; the export prints the call without an argument because `r3` still
     // holds the incoming `this`.
@@ -118,9 +118,9 @@ pub unsafe fn fn_80107460(this: usize) {
             _ => {}
         }
     }
-    let format = fn_801079b0(err.message().addr() as usize, column);
+    let format = d_dvd_error_wide_msg_get(err.message().addr() as usize, column);
 
-    crate::platform::in_frame(0x8010_6EE0, || fn_80106ee0(text_ptr));
+    crate::platform::in_frame(0x8010_6EE0, || text_writer_construct(text_ptr));
     fn_80106f80(text_ptr, err.unk_00());
     wm_transform_scene_apply(text_ptr);
     // White text colour at `+0x00..+0x03`.
@@ -129,7 +129,7 @@ pub unsafe fn fn_80107460(this: usize) {
         platform::write_u8(text_ptr + index, 0xFF);
         index += 1;
     }
-    fn_80106fa0(
+    text_writer_set_font_size(
         read_f32(R2_5E20_24) as f64,
         read_f32(R2_5E1C_NEG24) as f64,
         text_ptr,
@@ -138,7 +138,7 @@ pub unsafe fn fn_80107460(this: usize) {
     // First measurement: the export prints no variadic words for this call, so
     // the model supplies empty arrays.
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
-    crate::platform::in_frame(0x8010_7170, || fn_80107170(
+    crate::platform::in_frame(0x8010_7170, || text_writer_calc_rect(
         rect.as_mut_ptr() as usize,
         text_ptr,
         format,
@@ -153,7 +153,7 @@ pub unsafe fn fn_80107460(this: usize) {
     let mut inner = crate::platform::GuestLocal::new( [0f32; 4]);
     let mut fpr = [0f64; 8];
     fpr[0] = width as f64;
-    crate::platform::in_frame(0x8010_7170, || fn_80107170(
+    crate::platform::in_frame(0x8010_7170, || text_writer_calc_rect(
         inner.as_mut_ptr() as usize,
         text_ptr,
         format,
@@ -163,13 +163,13 @@ pub unsafe fn fn_80107460(this: usize) {
     let height = read_f32(R2_5E18_HALF) * (inner[3] - inner[1]);
 
     // observed: the record's `+0x18` word is the `0x80321BD8` vtable written by
-    // [`fn_80106ee0`]; slot `+0x18` is the `0x801072D0` float setter, which
+    // [`text_writer_construct`]; slot `+0x18` is the `0x801072D0` float setter, which
     // stores `f1` at `+0x04`/`+0x0C` and `f2` at `+0x08`.
     let vtable = platform::read_u32(text_ptr + 0x18) as usize;
     let setter = platform::read_u32(vtable + 0x18) as usize;
     call_f64_f64_u32(setter, -(half_width as f64), height as f64, text_ptr as u32);
 
-    crate::platform::in_frame(0x8010_7050, || fn_80107050(text_ptr, format, [0u32; 6], [0f64; 8]));
+    crate::platform::in_frame(0x8010_7050, || text_writer_print(text_ptr, format, [0u32; 6], [0f64; 8]));
     wm_render_light_reset();
     platform::call2(FUN_8022DE40, (text_ptr + 0x1C) as u32, 0xFFFF_FFFF);
 }
@@ -200,7 +200,7 @@ pub unsafe fn fn_80107460(this: usize) {
 /// # Confidence
 /// medium - every branch, mask and store is literal; the three load states
 /// `4`/`6`/`0xB` and the `0x13` timeout are inferred roles.
-pub unsafe fn fn_801076b0(this: usize) {
+pub unsafe fn d_dvd_err_execute(this: usize) {
     let err = DDvdErr::at(this);
     let state = call0_u32(FUN_801CEF60); // DVDGetDriveStatus
     err.set_drive_status(state);
@@ -209,7 +209,7 @@ pub unsafe fn fn_801076b0(this: usize) {
         if is_error {
             err.set_error_shown(1);
             // Inlined `dSys_c::setBlack(false)`.
-            let lifted = fn_800e47a0(0);
+            let lifted = d_sys_set_black(0);
             err.set_black_lifted(lifted as u8);
         }
     } else if is_error {
@@ -233,7 +233,7 @@ pub unsafe fn fn_801076b0(this: usize) {
                 err.set_clear_frames(0);
                 if err.black_lifted() != 0 {
                     // Inlined `dSys_c::setBlack(true)`.
-                    let lifted = fn_800e47a0(1);
+                    let lifted = d_sys_set_black(1);
                     err.set_black_lifted(lifted as u8);
                 }
             }
@@ -265,7 +265,7 @@ pub unsafe fn fn_801076b0(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the `countLeadingZeros >> 5` reduction are literal.
-pub unsafe fn fn_80107860() -> u32 {
+pub unsafe fn d_dvd_err_is_identification_error_occured() -> u32 {
     platform::call0(FUN_801072F0);
     // `0x80107340` takes no argument; `call1(..., 0)` is used only to read the
     // `r3` result that the export consumes through `countLeadingZeros`.

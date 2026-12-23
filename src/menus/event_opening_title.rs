@@ -36,7 +36,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dEasyPairing_c` table.
-pub unsafe fn fn_80614330(actor: usize) -> usize {
+pub unsafe fn event_opening_title_construct(actor: usize) -> usize {
     let event_opening_title = DEventOpeningTitle::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
@@ -99,7 +99,7 @@ pub unsafe fn fn_80614330(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - every string, count, table and store is literal.
-pub unsafe fn fn_80614680(screen: usize) -> bool {
+pub unsafe fn event_opening_title_create_layout(screen: usize) -> bool {
     let event_opening_title = DEventOpeningTitle::at(screen);
     let loaded = abi_call2!(0x800C_8CC0, screen + DEventOpeningTitle::OFFSET_LAYOUT, crate::platform::rel(0x807D_5C00u32));
     if loaded != 0 {
@@ -155,7 +155,7 @@ pub unsafe fn fn_80614680(screen: usize) -> bool {
 ///
 /// # Confidence
 /// high - the call order and every animation index are literal.
-pub unsafe fn fn_80614a30(screen: usize) {
+pub unsafe fn event_opening_title_initialize_state_open_anime_end_wait(screen: usize) {
     let event_opening_title = DEventOpeningTitle::at(screen);
     event_opening_title.set_unk_275(1);
     let pane = event_opening_title.unk_244() as usize;
@@ -190,7 +190,7 @@ pub unsafe fn fn_80614a30(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, slot and descriptor are literal.
-pub unsafe fn fn_80614ac0(screen: usize) {
+pub unsafe fn event_opening_title_execute_state_open_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DEventOpeningTitle::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DEventOpeningTitle::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3F70));
     }
@@ -216,8 +216,8 @@ pub unsafe fn fn_80614ac0(screen: usize) {
 /// `screen`, its layout and its interface object must be live.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_80614ac0`] with another descriptor.
-pub unsafe fn fn_80614b40(screen: usize) {
+/// high - identical shape to [`event_opening_title_execute_state_open_anime_end_wait`] with another descriptor.
+pub unsafe fn event_opening_title_execute_state_press_button_disp_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DEventOpeningTitle::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DEventOpeningTitle::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3FB0));
     }
@@ -247,7 +247,7 @@ pub unsafe fn fn_80614b40(screen: usize) {
 /// # Confidence
 /// medium - the two guards and the descriptor are literal; `0x7F1F` is
 /// `// inferred:` to be a button mask.
-pub unsafe fn fn_80614bc0(screen: usize) {
+pub unsafe fn event_opening_title_execute_state_press_button_exit_wait(screen: usize) {
     if platform::read_u16(0x8042_8730) == 0x2EE {
         let view = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(view, 0x20, 0x7F1F) != 0 {
@@ -279,7 +279,7 @@ pub unsafe fn fn_80614bc0(screen: usize) {
 ///
 /// # Confidence
 /// high - the cue, flags, animation index and call are literal.
-pub unsafe fn fn_80614c50(screen: usize) {
+pub unsafe fn event_opening_title_initialize_state_press_button_exit_anime_end_wait(screen: usize) {
     let event_opening_title = DEventOpeningTitle::at(screen);
     event_opening_title.set_unk_276(1);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x77, 1);
@@ -305,7 +305,7 @@ pub unsafe fn fn_80614c50(screen: usize) {
 /// # Side effects
 /// In game mode `2` it waits for the layout to finish and then calls
 /// `0x80102260(10, 0, 2, 5)` (a demo/attract-mode request). In any other mode
-/// it calls [`fn_80614d40`] with mask `0x10` and `0x801017D0(0, 0)`.
+/// it calls [`info_clear_course_mode_bits`] with mask `0x10` and `0x801017D0(0, 0)`.
 ///
 /// # Safety
 /// `screen` and its layout must be live.
@@ -313,14 +313,14 @@ pub unsafe fn fn_80614c50(screen: usize) {
 /// # Confidence
 /// medium - the branch and both call sequences are literal; the meaning of
 /// `0x80102260` is `// inferred:` from the game-mode word.
-pub unsafe fn fn_80614cc0(screen: usize) {
+pub unsafe fn event_opening_title_execute_state_press_button_exit_anime_end_wait(screen: usize) {
     if platform::read_i32(0x8042_A204) != 2
         || abi_call2!(0x800C_9610, screen + DEventOpeningTitle::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0
     {
         if platform::read_i32(0x8042_A204) == 2 {
             abi_call4!(0x8010_2260, 10, 0, 2, 5);
         } else {
-            fn_80614d40(0x10);
+            info_clear_course_mode_bits(0x10);
             abi_call2!(0x8010_17D0, 0, 0);
         }
     }
@@ -351,7 +351,7 @@ pub unsafe fn fn_80614cc0(screen: usize) {
 /// # Confidence
 /// medium - the `cntlzw` pair is `count == 1`; the block address and slot are
 /// literal, their meaning stays `// unknown:`.
-pub unsafe fn fn_806149a0(this: usize) {
+pub unsafe fn event_opening_title_execute_state_wipe_out_end_wait(this: usize) {
     let event_opening_title = DEventOpeningTitle::at(this);
     let singleton = platform::read_u32(0x8042_A440) as usize;
     let vtable = ptr_at(singleton);
@@ -488,7 +488,7 @@ pub unsafe fn fn_806144d0(this: usize, free: i32) -> usize {
 ///
 /// # Arguments
 /// * `this` - `dEventOpeningTitle_c` object; `+0x276` is the exit latch
-///   written by [`fn_80614c50`].
+///   written by [`event_opening_title_initialize_state_press_button_exit_anime_end_wait`].
 ///
 /// # Returns
 /// Nothing.
@@ -508,7 +508,7 @@ pub unsafe fn fn_806144d0(this: usize, free: i32) -> usize {
 /// reduces to the sign of `0x8042A1F4` (it yields `0` for a non-negative word
 /// and `0xFFFFFFFD` for a negative one), which is reproduced exactly rather
 /// than folded. The roles of `0x80102260`/`0x801017D0` are `// inferred:` from
-/// the sibling [`fn_80614cc0`], which uses the same pair for its demo and
+/// the sibling [`event_opening_title_execute_state_press_button_exit_anime_end_wait`], which uses the same pair for its demo and
 /// normal exits.
 pub unsafe fn fn_806148f0(this: usize) {
     let event_opening_title = DEventOpeningTitle::at(this);

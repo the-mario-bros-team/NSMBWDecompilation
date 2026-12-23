@@ -36,7 +36,7 @@ use crate::game::layouts::{DaEnLiftHammerBrosHandle};
 /// # Confidence
 /// high - the clip name at `0x80B56468`, the two constants and every store are
 /// literal.
-pub unsafe fn fn_80ab9030(actor: usize) {
+pub unsafe fn initialize_state_jump_st(actor: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
     record[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(0x80B5_6468)); // "jump_st"
     call4(

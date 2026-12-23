@@ -64,7 +64,7 @@ const DATA_80429D5C: usize = 0x8042_9D5C;
 /// # Confidence
 /// medium - every store is literal; the `+0x2A4`/`+0x28C` roles and the
 /// `0x8042C1A0` sign table are inferred from their use.
-pub unsafe fn fn_80a2c300(this: usize) {
+pub unsafe fn da_en_bounce_ball_initialize_state_move(this: usize) {
     let ball = DaEnBounceBall::at(this);
     let spawn = crate::game::layouts::FBase::at(this as usize).params();
     let side = (spawn >> 0x1C) & 1;
@@ -290,7 +290,7 @@ pub unsafe fn fn_80a2cea0(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression and the release guard are literal.
-pub unsafe fn fn_80a2cf80(object: usize, mode: i32) -> usize {
+pub unsafe fn da_en_bounce_ball_create(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -369,7 +369,7 @@ pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
 ///
 /// Both strings are trimmed at their first `:`, the object name comes from its
 /// `+0x20` slot, and the suffixes are compared with `0x802E1AB4`. Same shape as
-/// [`fn_80a2b0b0`] and [`fn_80a2f910`].
+/// [`da_en_bomhei_post_delete`] and [`da_en_bubble_post_delete`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2d1b0` at `0x80A2D1B0` (136 bytes)
@@ -391,7 +391,7 @@ pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two trims, the slot and the compare are literal.
-pub unsafe fn fn_80a2d1b0(object: usize, name: usize) -> u32 {
+pub unsafe fn da_en_bounce_ball_post_delete(object: usize, name: usize) -> u32 {
     let mut candidate = name;
     let found = call2(STRRCHR, name as u32, 0x3A) as usize;
     if found != 0 {
@@ -428,13 +428,13 @@ pub unsafe fn fn_80a2d1b0(object: usize, name: usize) -> u32 {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a2d270(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_bounce_ball_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second state destroying-destructor trampoline; byte-identical to
-/// [`fn_80a2d270`].
+/// [`da_en_bounce_ball_draw`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2d2a0` at `0x80A2D2A0` (48 bytes)
@@ -456,7 +456,7 @@ pub unsafe fn fn_80a2d270(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a2d2a0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_bounce_ball_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

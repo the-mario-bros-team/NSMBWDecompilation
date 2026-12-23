@@ -1,6 +1,6 @@
 //! `daWmStart_c`: the Start point actor of the world map, 7 functions.
 //!
-//! Start at [`fn_8077aa30`] (it loads the model resources). The fields are
+//! Start at [`da_wm_start_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmStart`] view of guest memory
 //! (`layouts/worldmap/daWmStart_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -46,7 +46,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_8098;
 /// high - the constructor chain, both vtables and every field offset are literal;
 /// `0x800F5FD0` loses its `this` in the export, as in the other constructors in
 /// this file.
-pub unsafe fn fn_8077a110(this: usize) -> usize {
+pub unsafe fn da_wm_start_ctor(this: usize) -> usize {
     let start = DaWmStart::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     start.set_unk_184(0xFFFF_FFFF);
@@ -152,7 +152,7 @@ pub unsafe fn fn_8077a850(this: usize) {
 ///
 /// # Confidence
 /// high - both binding chains and the nibble-selected rate are literal.
-pub unsafe fn fn_8077aa30(this: usize) {
+pub unsafe fn da_wm_start_create_model(this: usize) {
     let start = DaWmStart::at(this);
     let fbase = FBase::at(this);
     abi_call5!(
@@ -619,10 +619,10 @@ pub unsafe fn fn_8077a9f0(this: usize) -> u32 {
 /// `this` must be live and its `+0x1AC` adapter constructed.
 ///
 /// # Confidence
-/// high - identical in shape to [`fn_807828c0`] and byte-identical to
-/// [`fn_8078d710`]; the three position words are the `f32` arguments Ghidra
+/// high - identical in shape to [`da_wm_switch_calc_model`] and byte-identical to
+/// [`da_wm_cs_w3_palm_calc_model`]; the three position words are the `f32` arguments Ghidra
 /// loses behind `0x801C0BD0`.
-pub unsafe fn fn_8077ab80(this: usize) {
+pub unsafe fn da_wm_start_calc_model(this: usize) {
     let start = DaWmStart::at(this);
     let body = DBaseActor::at(this);
     let mut angle_x = crate::platform::GuestLocal::new( [0u16; 2]);

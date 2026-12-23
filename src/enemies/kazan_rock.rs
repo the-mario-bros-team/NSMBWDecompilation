@@ -1,9 +1,9 @@
 //! daKazanRock_c: the falling rock of the kazan (volcano) set; the unit is kazan_rock.
-//! Two states, Fall and BigFall, registered by fn_806b23f0; each has its own execute step (fn_806b2010, fn_806b2230) that rotates the rock, searches once for a landing point and sends it to the landing virtual.
-//! fn_806b1830 is the per-frame execute shared by both: interface and clip refresh, transform, landing dust, grounded latch, landing sound, drop check.
-//! Constructor fn_806b1500; model and clip setup fn_806b1730; destructor fn_806b2370.
-//! Collision callback fn_806b1da0 and target flag fn_806b1eb0; ground tests fn_806b1ab0 and fn_806b1ae0.
-//! Start at fn_806b1830 (per-frame step) and fn_806b1b10 (activation).
+//! Two states, Fall and BigFall, registered by fn_806b23f0; each has its own execute step (da_kazan_rock_execute_state_fall, da_kazan_rock_execute_state_big_fall) that rotates the rock, searches once for a landing point and sends it to the landing virtual.
+//! da_kazan_rock_execute is the per-frame execute shared by both: interface and clip refresh, transform, landing dust, grounded latch, landing sound, drop check.
+//! Constructor da_kazan_rock_create_806b1500; model and clip setup fn_806b1730; destructor da_kazan_rock_destruct.
+//! Collision callback da_kazan_rock_create_806b1da0 and target flag fn_806b1eb0; ground tests fn_806b1ab0 and fn_806b1ae0.
+//! Start at da_kazan_rock_execute (per-frame step) and fn_806b1b10 (activation).
 
 #![allow(unused_imports)]
 
@@ -42,7 +42,7 @@ use crate::platform::rel;
 /// # Confidence
 /// high - the three angle adds, both condition tests, the search call and the
 /// virtual dispatch are explicit.
-pub unsafe fn fn_806b2010(actor: usize) {
+pub unsafe fn da_kazan_rock_execute_state_fall(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -115,15 +115,15 @@ pub unsafe fn fn_806b2010(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_806b2010`].
+/// Same as [`da_kazan_rock_execute_state_fall`].
 ///
 /// # Safety
-/// Same as [`fn_806b2010`].
+/// Same as [`da_kazan_rock_execute_state_fall`].
 ///
 /// # Confidence
 /// high - the body is the sibling of `0x806B2010`; both differing constants
 /// and the extra flag test are explicit.
-pub unsafe fn fn_806b2230(actor: usize) {
+pub unsafe fn da_kazan_rock_execute_state_big_fall(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -251,7 +251,7 @@ pub unsafe fn fn_806b23f0() {
 /// # Confidence
 /// high - every call and field offset is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806b1500() -> usize {
+pub unsafe fn da_kazan_rock_create_806b1500() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x480) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -363,7 +363,7 @@ pub unsafe fn fn_806b1730(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live `0x480`-byte `kazan_rock` object from [`fn_806b1500`].
+/// * `actor` - live `0x480`-byte `kazan_rock` object from [`da_kazan_rock_create_806b1500`].
 ///
 /// # Returns
 /// Always `1`, matching the C's `return 1;`.
@@ -380,7 +380,7 @@ pub unsafe fn fn_806b1730(actor: usize) {
 /// # Confidence
 /// high - every call, store and constant is explicit; `0x806B1AE0` is called
 /// by address because its own decompilation ends in `halt_baddata`.
-pub unsafe fn fn_806b1830(actor: usize) -> u32 {
+pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
     let rock = DaKazanRock::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -791,7 +791,7 @@ pub unsafe fn fn_806b1d40(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches, the flag write and the virtual slots are explicit.
-pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
+pub unsafe fn da_kazan_rock_create_806b1da0(record: usize, collision: usize) {
     let other = DCc::at(collision).owner() as usize;
     let owner = DCc::at(record).owner();
     let state = DActor::at(other).kind();
@@ -880,7 +880,7 @@ pub unsafe fn fn_806b1eb0(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object from [`fn_806b1500`], or zero.
+/// * `actor` - object from [`da_kazan_rock_create_806b1500`], or zero.
 /// * `free` - positive when the caller owns the storage and wants it released.
 ///
 /// # Returns
@@ -896,7 +896,7 @@ pub unsafe fn fn_806b1eb0(actor: usize) {
 /// # Confidence
 /// high - the guard, the four teardown calls and the optional free are
 /// explicit.
-pub unsafe fn fn_806b2370(actor: usize, free: i32) -> usize {
+pub unsafe fn da_kazan_rock_destruct(actor: usize, free: i32) -> usize {
     let rock = DaKazanRock::at(actor);
     if actor != 0 {
         abi_call2!(0x8016_5E70, rock.unk_430_addr() as usize, 0xFFFF_FFFF);
@@ -932,7 +932,7 @@ pub unsafe fn fn_806b2370(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body and both call sites in `fn_806b23f0` are explicit.
-pub unsafe fn fn_806b25b0(state: usize, free: i32) -> usize {
+pub unsafe fn da_kazan_rock_create_806b25b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1024,7 +1024,7 @@ pub unsafe fn fn_806b1ae0(actor: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b26d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_kazan_rock_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1077,6 +1077,6 @@ pub unsafe fn fn_806b26d0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b2700(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_kazan_rock_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

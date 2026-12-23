@@ -52,7 +52,7 @@ const STATE_HIT_END: u32 = 0x80B7_7C70;
 ///
 /// # Confidence
 /// high - allocation size, both vtables and every field offset are literal.
-pub unsafe fn fn_80af77b0() -> usize {
+pub unsafe fn da_en_roulet_block_create_80af77b0() -> usize {
     let base = call1(F_BASE_NW, 0x7D8) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);
@@ -128,7 +128,7 @@ pub unsafe fn fn_80af78a0() -> u32 {
 /// # Confidence
 /// medium - the branch, the offsets and the slot are literal; the meaning of
 /// the mode byte is inferred from the two alternative owners.
-pub unsafe fn fn_80af7b20(this: usize) -> u32 {
+pub unsafe fn da_en_roulet_block_draw_80af7b20(this: usize) -> u32 {
     let roulet = DaEnRouletBlock::at(this);
     let owner = if roulet.empty_active() == 0 {
         roulet.body_mdl_addr() as usize
@@ -160,7 +160,7 @@ pub unsafe fn fn_80af7b20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single call and the constant return are literal.
-pub unsafe fn fn_80af7b70(this: usize) -> u32 {
+pub unsafe fn da_en_roulet_block_do_delete(this: usize) -> u32 {
     let roulet = DaEnRouletBlock::at(this);
     call1(D_BG_CTR_RELEASE, roulet.bg_ctr_addr());
     1
@@ -710,7 +710,7 @@ pub unsafe fn fn_80af8200(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-identical to the export of [`fn_80af6190`].
-pub unsafe fn fn_80af8660(this: u32, count: u32) -> u32 {
+pub unsafe fn da_en_roulet_block_create_80af8660(this: u32, count: u32) -> u32 {
     if this != 0 {
         call2(S_STATE_ID_DT, this, 0);
         if (count as i32) > 0 {
@@ -720,7 +720,7 @@ pub unsafe fn fn_80af8660(this: u32, count: u32) -> u32 {
     this
 }
 
-/// Same teardown as fn_80af8660: cleans up a state object when one is given, deletes it when count
+/// Same teardown as da_en_roulet_block_create_80af8660: cleans up a state object when one is given, deletes it when count
 /// is positive, and returns it unchanged.
 ///
 /// # Original
@@ -745,7 +745,7 @@ pub unsafe fn fn_80af8660(this: u32, count: u32) -> u32 {
 /// # Confidence
 /// high - byte-identical to the export of [`fn_80af6190`]; the 4-byte size
 /// difference is alignment padding only.
-pub unsafe fn fn_80af86c0(this: u32, count: u32) -> u32 {
+pub unsafe fn da_en_roulet_block_create_80af86c0(this: u32, count: u32) -> u32 {
     if this != 0 {
         call2(S_STATE_ID_DT, this, 0);
         if (count as i32) > 0 {
@@ -815,7 +815,7 @@ pub unsafe fn fn_80af8800(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two scans and the comparison are literal.
-pub unsafe fn fn_80af88e0(this: usize, name: u32) -> bool {
+pub unsafe fn da_en_roulet_block_post_delete(this: usize, name: u32) -> bool {
     let colon = call2(STRRCHR, name, 0x3A);
     let expected = if colon != 0 { colon + 1 } else { name };
     let vtable = platform::read_u32(this) as usize;
@@ -846,7 +846,7 @@ pub unsafe fn fn_80af88e0(this: usize, name: u32) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80af89a0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_roulet_block_draw_80af89a0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -870,8 +870,8 @@ pub unsafe fn fn_80af89a0(param_1: u32, param_2: u32) {
 /// it.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_80af89a0`]; the hidden operand is not
+/// medium - byte-identical to [`da_en_roulet_block_draw_80af89a0`]; the hidden operand is not
 /// modelled.
-pub unsafe fn fn_80af89d0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_roulet_block_pre_draw(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -486,7 +486,7 @@ pub unsafe fn stage_block_spawn_six(
 /// medium - every offset, vtable and array count is literal; the argument order
 /// of `0x80092370` is reconstructed from the packed register pair and is
 /// spelled out above.
-pub unsafe fn fn_800925f0(owner: usize, key: usize, id: u32, mode: u8) -> bool {
+pub unsafe fn d_eff_actor_mng_create_block_frag_eff(owner: usize, key: usize, id: u32, mode: u8) -> bool {
     // observed: `uVar3 = FUN_802dcd74();` was the register-save entry helper;
     // `owner`/`key` are its incoming `r3`/`r4` pair.
     let set = platform::call1(NEW_DEFAULT, 0x18C) as usize;

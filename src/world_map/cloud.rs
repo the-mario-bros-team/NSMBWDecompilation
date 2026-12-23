@@ -1,7 +1,7 @@
 //! `daWmCloud_c`: the cloud that carries the cloud world (`CS_W7_Cloud` model),
 //! 7 functions.
 //!
-//! Start at [`fn_8075fd00`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_cloud_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmCloud`] view of guest memory (`layouts/worldmap/daWmCloud_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -45,7 +45,7 @@ const VTABLE: u32 = 0x8081_4EF8;
 ///
 /// # Confidence
 /// high - the vtable, the constant and all five initialisers are literal.
-pub unsafe fn fn_8075fd00(actor: usize) -> usize {
+pub unsafe fn da_wm_cloud_ctor(actor: usize) -> usize {
     let cloud = DaWmCloud::at(actor);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
@@ -66,12 +66,12 @@ pub unsafe fn fn_8075fd00(actor: usize) -> usize {
 //   * a cloud lift with its model container at `+0x1A8`, its animated part at
 //     `+0x1AC` and a 20-entry `group01..` clip table at `+0x1F8` read at
 //     `0x80760070..0x807603D0`; and
-//   * the `cobCourse` / `cobCourseClear` door object built by [`fn_807605c0`],
+//   * the `cobCourse` / `cobCourseClear` door object built by [`da_wm_course_ctor`],
 //     which owns three inline `0x2C`-byte animation slots at `+0x1B4` plus the
 //     state word `+0x248`, the arm counter `+0x244` and the cue byte `+0x250`
 //     (`0x807605C0..0x80761930`).
 // The class names are inferred from the archive/pane strings; the offsets,
-// calls and constants are literal. Start with [`fn_80760b90`] (the loader) and
+// calls and constants are literal. Start with [`da_wm_course_create_model`] (the loader) and
 // [`fn_80761040`] (the cue handler).
 // ---------------------------------------------------------------------------
 
@@ -105,7 +105,7 @@ pub unsafe fn fn_8075fd00(actor: usize) -> usize {
 /// medium - every call and offset is literal, but the receiver is recovered
 /// from `0x802DCD74` and `0x8016A3A0`'s vtable slot `+0x18` is dispatched
 /// through the part's own table, so the part identity is inferred.
-pub unsafe fn fn_80760070(lift: usize) {
+pub unsafe fn da_wm_cloud_create_model(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     // observed: the two calls below hide `this` in r3; `lift` is recovered
     // from the 0x802DCD74/0x802DCDC0 save/restore pair.
@@ -199,7 +199,7 @@ pub unsafe fn fn_80760070(lift: usize) {
 /// # Confidence
 /// high - the transform pipeline is byte-for-byte the same as the neighbouring
 /// writers, and every call argument is literal.
-pub unsafe fn fn_807601a0(lift: usize) {
+pub unsafe fn da_wm_cloud_calc_model(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     let body = DBaseActor::at(lift);
     let x = body.pos().x();

@@ -1,7 +1,7 @@
 //! `dCourseSelectMenu_c`: the pause-style menu of the course select screen, 21
 //! functions.
 //!
-//! Start at [`fn_8060d100`] (its first function). The fields are typed by the
+//! Start at [`d_course_select_menu_ctor`] (its first function). The fields are typed by the
 //! [`DCourseSelectMenu`] view of guest memory
 //! (`layouts/worldmap/dCourseSelectMenu_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -62,7 +62,7 @@ const VTABLE: u32 = 0x807D_3F58;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dCourseClear_c` state table and its vtable family.
-pub unsafe fn fn_8060d100(actor: usize) -> usize {
+pub unsafe fn d_course_select_menu_ctor(actor: usize) -> usize {
     let menu = DCourseSelectMenu::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(D_BASE_CT, actor);
@@ -264,7 +264,7 @@ pub unsafe fn fn_8060d290(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the archive name, layout name, pane names and every id are literal.
-pub unsafe fn fn_8060d4f0(actor: usize) -> bool {
+pub unsafe fn d_course_select_menu_create_layout(actor: usize) -> bool {
     let menu = DCourseSelectMenu::at(actor);
     let loaded = abi_call3!(LYT_BASE_READ_RESOURCE, menu.layout().addr(), crate::platform::rel(STR_CORSESELECTMENU_CORSESELECTMENU_ARC), 0);
     if loaded != 0 {
@@ -386,7 +386,7 @@ pub unsafe fn fn_8060d620(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop bounds, frame write, bit change and event are literal.
-pub unsafe fn fn_8060d740(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_init_wait(actor: usize) {
     let menu = DCourseSelectMenu::at(actor);
     abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, menu.layout().addr());
     let mut pane = 2;
@@ -423,7 +423,7 @@ pub unsafe fn fn_8060d740(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the compare and the event are literal.
-pub unsafe fn fn_8060d810(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_open_anime_end_wait(actor: usize) {
     let menu = DCourseSelectMenu::at(actor);
     if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3750));
@@ -454,7 +454,7 @@ pub unsafe fn fn_8060d810(actor: usize) {
 /// # Confidence
 /// medium - the frame arithmetic and cue are literal; the cue role and the
 /// sound-manager identity are `// inferred:`.
-pub unsafe fn fn_8060d890(actor: usize) {
+pub unsafe fn d_course_select_menu_initialize_state_button_change_anime_end_wait(actor: usize) {
     let menu = DCourseSelectMenu::at(actor);
     abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, menu.layout().addr());
     if menu.unk_26c() >= 0 {
@@ -497,7 +497,7 @@ pub unsafe fn fn_8060d890(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the compare and the event are literal.
-pub unsafe fn fn_8060d910(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_button_change_anime_end_wait(actor: usize) {
     let menu = DCourseSelectMenu::at(actor);
     if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3790));
@@ -535,7 +535,7 @@ pub unsafe fn fn_8060d910(actor: usize) {
 /// medium - every branch and event is literal; the pad-bit roles are
 /// `// inferred:` from the shared select-screen pattern, and the guard helper
 /// `0x8060D6F0` is truncated in the export (its receiver is restored here).
-pub unsafe fn fn_8060d990(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_pause_disp(actor: usize) {
     let menu = DCourseSelectMenu::at(actor);
     let frames = platform::read_u32(0x8042_9F50) as usize;
     menu.set_unk_272(0);
@@ -626,7 +626,7 @@ pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
 /// # Side effects
 /// When the `-1` layout query reports `0`, sets `+0x272` and dispatches
 /// `0x8082_3810`, the invalid-choice descriptor registered by [`fn_8060de60`]
-/// and already posted by [`fn_8060d990`].
+/// and already posted by [`d_course_select_menu_execute_state_pause_disp`].
 ///
 /// # Safety
 /// `actor` and the `+0x208` interface object must be live.
@@ -635,7 +635,7 @@ pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
 /// high - `cmpi cr0,3,r3,0` + `bne` around the body, `li r0,1` /
 /// `stb r0,0x272(r31)`, `addi r4,r4,14352` (`0x8082_3810`) and the `+0x18`
 /// slot load are all literal.
-pub unsafe fn fn_8060db40(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_hit_anime_end_wait(actor: usize) {
     let menu = DCourseSelectMenu::at(actor);
     // unknown: 0x800C9610 queries the NW4R layout animation; -1 means "any".
     if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {
@@ -668,7 +668,7 @@ pub unsafe fn fn_8060db40(actor: usize) {
 /// # Confidence
 /// high - `lis r4,0x8043` + `lwz r3,-0x5B78(r4)` is exactly `0x8042_A488`,
 /// and `li r4,0x7A`, `li r5,1`, `li r4,0x12`, `li r5,0` are immediate fields.
-pub unsafe fn fn_8060dbb0(actor: usize) {
+pub unsafe fn d_course_select_menu_initialize_state_clouse_anime_end_wait(actor: usize) {
     let menu = DCourseSelectMenu::at(actor);
     // unknown: 0x80195380 posts a sound/effect event on the 0x8042A488 manager.
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x7A, 1);
@@ -702,7 +702,7 @@ pub unsafe fn fn_8060dbb0(actor: usize) {
 /// # Confidence
 /// high - `li r0,0` / `stb r0,0x271(r31)`, `rlwinm r0,r0,0,24,30` (the `& 0xFE`
 /// mask), `addi r4,r4,14032` (`0x8082_36D0`) and the `+0x18` slot are literal.
-pub unsafe fn fn_8060dc10(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_clouse_anime_end_wait(actor: usize) {
     let menu = DCourseSelectMenu::at(actor);
     // unknown: 0x800C9610 queries the NW4R layout animation; -1 means "any".
     if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {

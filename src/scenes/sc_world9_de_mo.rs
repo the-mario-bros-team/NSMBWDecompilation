@@ -35,7 +35,7 @@ use crate::game::layouts::{DYesNoWindow};
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_807af9c0(actor: usize) -> usize {
+pub unsafe fn sc_world9_de_mo_construct(actor: usize) -> usize {
     let world9_de_mo = DScWorld9DeMo::at(actor);
     let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
@@ -109,7 +109,7 @@ pub unsafe fn fn_807af9c0(actor: usize) -> usize {
 /// # Confidence
 /// medium - the load and all three call targets are literal; the object's role
 /// is not visible in this REL.
-pub unsafe fn fn_807b0280() {
+pub unsafe fn sc_world9_de_mo_initialize_state_now_save() {
     let object = platform::read_u32(0x8042_A040);
     abi_call1!(0x800E_1690, object);
     abi_call1!(0x800E_04B0, object);
@@ -143,7 +143,7 @@ pub unsafe fn fn_807b0280() {
 /// # Confidence
 /// medium - both names, the gate and the vtable slot are literal; the meaning
 /// of the `+0x78` word is inferred from the two layout strings.
-pub unsafe fn fn_807b02d0(this: usize) {
+pub unsafe fn sc_world9_de_mo_execute_state_now_save(this: usize) {
     let world9_de_mo = DScWorld9DeMo::at(this);
     let manager = platform::read_u32(0x8042_A040);
     if abi_call1!(0x800E_0450, manager) != 0 {
@@ -190,7 +190,7 @@ pub unsafe fn fn_807b02d0(this: usize) {
 /// # Confidence
 /// medium - the mask, both gates and all five calls are literal; the object
 /// roles are inferred from the surrounding screen code.
-pub unsafe fn fn_807b03b0(this: usize) {
+pub unsafe fn sc_world9_de_mo_execute_state_save_end_window_on_stage(this: usize) {
     let world9_de_mo = DScWorld9DeMo::at(this);
     let source = world9_de_mo.yes_no_window() as usize;
     if DYesNoWindow::at(source).unk_297() != 0 {
@@ -240,7 +240,7 @@ pub unsafe fn fn_807b03b0(this: usize) {
 /// # Confidence
 /// medium - all six immediates and both call targets are literal; the
 /// `0x80007610` contract is not visible in this REL.
-pub unsafe fn fn_807b0840(this: usize) {
+pub unsafe fn sc_world9_de_mo_init_light(this: usize) {
     abi_call6!(
         0x8000_7610,
         platform::read_u32(0x8042_AE10),
@@ -309,7 +309,7 @@ pub unsafe fn fn_807afb30(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - the `0x8`/`0x4` flag tests, the `0x900` request and the
 /// `0x800B53A0` fallback are literal, mirroring the Wave 168 state twins.
-pub unsafe fn fn_807b00c0(this: usize) {
+pub unsafe fn sc_world9_de_mo_execute_state_save_button_select(this: usize) {
     let world9_de_mo = DScWorld9DeMo::at(this);
     let state = world9_de_mo.yes_no_window() as usize;
     if DYesNoWindow::at(state).unk_297() != 0 {
@@ -454,8 +454,8 @@ pub unsafe fn fn_807afbd0(this: usize, free: i32) -> usize {
 /// high - `lwz r3,[0x8042A440]`, the `lwz 0x0(r3)`/`lwz 0x10(r12)`/`bctrl` chain,
 /// the `cntlzw(value - 1)` + `rlwinm 27,5,31` test and the `lwz 0x74`/
 /// `lwz 0x18`/`bctrl` dispatch are literal. `cntlzw(v - 1) >> 5 != 0` is exactly
-/// `v == 1`, the same idiom as [`fn_8064bcd0`] at `+0x394`.
-pub unsafe fn fn_807afef0(this: usize) {
+/// `v == 1`, the same idiom as [`da_battle_game_execute_state_demo_start_wait`] at `+0x394`.
+pub unsafe fn sc_world9_de_mo_execute_state_fade_in_end_wait(this: usize) {
     let manager = ptr_at(0x8042_A440);
     let value = vmethod0(manager, 0x10) as i32;
     // observed: Ghidra spells the test `countLeadingZeros(value - 1) >> 5`.
@@ -498,8 +498,8 @@ pub unsafe fn fn_807afef0(this: usize) {
 /// # Confidence
 /// high - both gates, the two prompt addresses and the `0x20` mask are literal;
 /// the `+0x74`-relative vtable call follows the established
-/// [`fn_807b02d0`] pattern.
-pub unsafe fn fn_807aff90(this: usize) {
+/// [`sc_world9_de_mo_execute_state_now_save`] pattern.
+pub unsafe fn sc_world9_de_mo_execute_state_world9_on_stage_anime_end_wait(this: usize) {
     let world9_de_mo = DScWorld9DeMo::at(this);
     let gate_owner = world9_de_mo.unk_b8() as usize;
     if platform::read_u8(gate_owner + 0x2B8) != 0 {
@@ -663,7 +663,7 @@ pub unsafe fn fn_807b0780(this: usize, course: u32) {
 ///
 /// # Confidence
 /// high - the call order, both loops and the global byte are literal and
-/// byte-for-byte the same sequence as [`fn_807aa310`] minus its trailing
+/// byte-for-byte the same sequence as [`game_setup_draw_func`] minus its trailing
 /// `0x80093F10(0, 2)`.
 pub unsafe fn fn_807af520() {
     platform::call0(0x8016_3220);

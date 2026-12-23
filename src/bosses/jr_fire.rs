@@ -19,7 +19,7 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live actor whose layout matches [`fn_806a60e0`].
+/// * `actor` - live actor whose layout matches [`da_jr_fire_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every virtual call, copy and store is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806a74a0(actor: usize) {
+pub unsafe fn da_jr_fire_initialize_state_burn_floor(actor: usize) {
     actor_method0(actor, 0x164);
     vmethod0(actor + DaJrFire::OFFSET_EFFECT_5B0, 0x10);
     abi_call3!(0x8016_A0F0, actor + DaJrFire::OFFSET_MODEL, 1, 1);
@@ -86,7 +86,7 @@ pub unsafe fn fn_806a74a0(actor: usize) {
 /// high - both arms, the loop bound `< 2`, the state writes and all nine callees
 /// are explicit; note the sampler byte is zero-extended (`lbz` + `extsh`), so it
 /// is `0..255`, not a signed byte as the wave-131 prose states.
-pub unsafe fn fn_806a75b0(this: usize) {
+pub unsafe fn da_jr_fire_execute_state_burn_floor(this: usize) {
     let mut finished_early = false;
     match DActor::at(this as usize).action_state() {
         1 => {
@@ -166,7 +166,7 @@ pub unsafe fn fn_806a75b0(this: usize) {
 /// # Confidence
 /// high - every allocation, vtable, table geometry and field offset is
 /// explicit; the class name is `// unknown:`.
-pub unsafe fn fn_806a60e0() -> usize {
+pub unsafe fn da_jr_fire_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x738) as usize;
     if actor != 0 {
         // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
@@ -221,7 +221,7 @@ pub unsafe fn fn_806a60e0() -> usize {
     actor
 }
 
-/// Destroys an object built by [`fn_806a60e0`].
+/// Destroys an object built by [`da_jr_fire_c_class_init`].
 ///
 /// # Original
 /// `FUN_806A6230`, `0x806a6230`, 232 bytes,
@@ -496,7 +496,7 @@ pub unsafe fn fn_806a70c0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every branch and call slot is literal; the three `0x8006xxxx`
 /// probes are unprototyped, so which landing stage each reports stays
-/// `// unknown:` (the `+0x1EC` block is the same one [`fn_806a4ca0`] polls).
+/// `// unknown:` (the `+0x1EC` block is the same one [`da_jr_clown_for_player_execute_state_drone`] polls).
 pub unsafe fn fn_806a72e0(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + DaJrFire::OFFSET_VPTR) as usize;
     let test = platform::read_u32(vtable + 0x16C) as usize;
@@ -630,7 +630,7 @@ pub unsafe fn fn_806a7f30(this: usize, count: i32, heap: usize) {
 ///
 /// Third instantiation of the walk written as [`fn_806a13c0`]; this copy belongs
 /// to the class whose registered destructor is `0x806A93D0` and whose
-/// `0x5F0`-byte constructor is [`fn_806a8560`].
+/// `0x5F0`-byte constructor is [`class_init_806a8560`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806a8360` at `0x806A8360` (224 bytes)

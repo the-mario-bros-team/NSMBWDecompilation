@@ -47,7 +47,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - the calls and stores are literal; the frame sizes are inferred
 /// from the stack locals.
-pub unsafe fn fn_800bc4c0(value: f32, this: usize) {
+pub unsafe fn d_kinoko_kasa_draw_middle_repeat_set(value: f32, this: usize) {
     let mut node = DKinokoKasaDraw::at(this).unk_44() as usize;
     let mut accepted = false;
     if node != 0 {
@@ -92,7 +92,7 @@ pub unsafe fn fn_800bc4c0(value: f32, this: usize) {
 /// Splits a length into the lift's two `0xC4`/`0xC8` half-extents.
 ///
 /// The `+0xC0` base is multiplied by `first / second` and by
-/// `-first - second`; the ratio is then handed to [`fn_800bc4c0`].
+/// `-first - second`; the ratio is then handed to [`d_kinoko_kasa_draw_middle_repeat_set`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800bc5a0` at `0x800BC5A0` (40 bytes)
@@ -110,16 +110,16 @@ pub unsafe fn fn_800bc4c0(value: f32, this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0xC4` and `+0xC8` and calls [`fn_800bc4c0`].
+/// Writes `+0xC4` and `+0xC8` and calls [`d_kinoko_kasa_draw_middle_repeat_set`].
 ///
 /// # Safety
 /// `this + 0xC0..+0xC8` must be readable/writable.
 ///
 /// # Confidence
 /// medium - both products are literal; the call's `r3` argument is dropped by
-/// the export, so the object pointer is passed explicitly as [`fn_800bc4c0`]
+/// the export, so the object pointer is passed explicitly as [`d_kinoko_kasa_draw_middle_repeat_set`]
 /// requires.
-pub unsafe fn fn_800bc5a0(first: f64, second: f64, this: usize) {
+pub unsafe fn d_kinoko_kasa_draw_calc_mid_half_width(first: f64, second: f64, this: usize) {
     let kinoko_kasa_draw = DKinokoKasaDraw::at(this);
     // observed 0x800BC5A0..0x800BC5C0: `fdivs` / `fmuls` / `fsubs` / `fmuls` are all
     // single-precision operations, not f64 rounded once at the store.
@@ -128,7 +128,7 @@ pub unsafe fn fn_800bc5a0(first: f64, second: f64, this: usize) {
     let base = kinoko_kasa_draw.unk_c0();
     kinoko_kasa_draw.set_unk_c4(base * ratio);
     kinoko_kasa_draw.set_unk_c8(base * (-first - second));
-    fn_800bc4c0(ratio, this);
+    d_kinoko_kasa_draw_middle_repeat_set(ratio, this);
 }
 
 // ---------------------------------------------------------------------------
@@ -172,7 +172,7 @@ pub unsafe fn fn_800bc5a0(first: f64, second: f64, this: usize) {
 /// medium - the three groups are literal; `offset_y` is read from `extraout_f1`
 /// in the export, which is the caller's own `f1` because the register-save
 /// helper preserves the floating-point registers.
-pub unsafe fn fn_800bc6b0(offset_y: f32, this: usize, source: usize) {
+pub unsafe fn d_kinoko_kasa_draw_draw(offset_y: f32, this: usize, source: usize) {
     let kinoko_kasa_draw = DKinokoKasaDraw::at(this);
     let yaw = kinoko_kasa_draw.unk_c8();
     let scale = kinoko_kasa_draw.unk_c0();

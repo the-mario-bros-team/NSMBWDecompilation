@@ -34,7 +34,7 @@ use crate::game::player::*;
 ///
 /// # Confidence
 /// high - the offset and the mask are exact.
-pub unsafe fn fn_8005e4c0(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_a(object: usize) -> u32 {
     DAcPyKey::at(object).unk_6() as u32 & 0x800
 }
 
@@ -59,7 +59,7 @@ pub unsafe fn fn_8005e4c0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and the mask are exact.
-pub unsafe fn fn_8005e4d0(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_cross(object: usize) -> u32 {
     DAcPyKey::at(object).unk_4() as u32 & 0xF
 }
 
@@ -84,7 +84,7 @@ pub unsafe fn fn_8005e4d0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and the mask are exact.
-pub unsafe fn fn_8005e4f0(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_up(object: usize) -> u32 {
     DAcPyKey::at(object).unk_4() as u32 & 2
 }
 
@@ -111,7 +111,7 @@ pub unsafe fn fn_8005e4f0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and the mask are exact.
-pub unsafe fn fn_8005e500(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_down(object: usize) -> u32 {
     DAcPyKey::at(object).unk_4() as u32 & 1
 }
 
@@ -136,7 +136,7 @@ pub unsafe fn fn_8005e500(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and the mask are exact.
-pub unsafe fn fn_8005e510(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_left(object: usize) -> u32 {
     DAcPyKey::at(object).unk_4() as u32 & 8
 }
 
@@ -161,7 +161,7 @@ pub unsafe fn fn_8005e510(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and the mask are exact.
-pub unsafe fn fn_8005e520(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_right(object: usize) -> u32 {
     DAcPyKey::at(object).unk_4() as u32 & 4
 }
 
@@ -186,7 +186,7 @@ pub unsafe fn fn_8005e520(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and the mask are exact.
-pub unsafe fn fn_8005e540(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_down(object: usize) -> u32 {
     DAcPyKey::at(object).unk_6() as u32 & 1
 }
 
@@ -211,7 +211,7 @@ pub unsafe fn fn_8005e540(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and the mask are exact.
-pub unsafe fn fn_8005e550(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_left(object: usize) -> u32 {
     DAcPyKey::at(object).unk_6() as u32 & 8
 }
 
@@ -241,7 +241,7 @@ pub unsafe fn fn_8005e550(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset, the mask complement and the shift are exact.
-pub unsafe fn fn_8005e460(object: usize, bit: u32) {
+pub unsafe fn d_ac_py_key_off_status(object: usize, bit: u32) {
     let mask = !(1u32.checked_shl(bit).unwrap_or(0) as u16);
     DAcPyKey::at(object).set_unk_12(DAcPyKey::at(object).unk_12() & mask);
 }
@@ -273,7 +273,7 @@ pub unsafe fn fn_8005e460(object: usize, bit: u32) {
 /// # Confidence
 /// high - every store is literal; the two byte stores appear in the export
 /// order `+0x18` then `+0x17`.
-pub unsafe fn fn_8005e480(object: usize) {
+pub unsafe fn d_ac_py_key_clear_all_key(object: usize) {
     DAcPyKey::at(object).set_unk_4(0);
     DAcPyKey::at(object).set_unk_6(0);
     DAcPyKey::at(object).set_unk_c(0);
@@ -308,7 +308,7 @@ pub unsafe fn fn_8005e480(object: usize) {
 ///
 /// # Confidence
 /// high - both masks are literal.
-pub unsafe fn fn_8005e4a0(object: usize) {
+pub unsafe fn d_ac_py_key_clear_cross_key(object: usize) {
     DAcPyKey::at(object).set_unk_4(DAcPyKey::at(object).unk_4() & 0xFFF3);
     DAcPyKey::at(object).set_unk_6(DAcPyKey::at(object).unk_6() & 0xFFF3);
 }
@@ -338,7 +338,7 @@ pub unsafe fn fn_8005e4a0(object: usize) {
 ///
 /// # Confidence
 /// high - the offset and mask are exact.
-pub unsafe fn fn_8005e560(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_right(object: usize) -> u32 {
     DAcPyKey::at(object).unk_6() as u32 & 4
 }
 
@@ -367,7 +367,7 @@ pub unsafe fn fn_8005e560(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and mask are exact.
-pub unsafe fn fn_8005e570(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_two(object: usize) -> u32 {
     DAcPyKey::at(object).unk_6() as u32 & 0x100
 }
 
@@ -396,7 +396,7 @@ pub unsafe fn fn_8005e570(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and mask are exact.
-pub unsafe fn fn_8005e580(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_two(object: usize) -> u32 {
     DAcPyKey::at(object).unk_4() as u32 & 0x100
 }
 
@@ -425,7 +425,7 @@ pub unsafe fn fn_8005e580(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset and mask are exact.
-pub unsafe fn fn_8005e610(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_dush(object: usize) -> u32 {
     DAcPyKey::at(object).unk_4() as u32 & 0x200
 }
 
@@ -433,7 +433,7 @@ pub unsafe fn fn_8005e610(object: usize) -> u32 {
 // 0x8005E6E0 - thunk: movement bit 0x100 of +0x06
 // ---------------------------------------------------------------------------
 
-/// Four-byte branch to [`fn_8005e570`].
+/// Four-byte branch to [`d_ac_py_key_trigger_two`].
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_8005e570` at `0x8005E6E0` (4 bytes)
@@ -443,7 +443,7 @@ pub unsafe fn fn_8005e610(object: usize) -> u32 {
 /// - `object`: movement state object, forwarded unchanged.
 ///
 /// # Returns
-/// `*(object + 0x06) & 0x100`, as computed by [`fn_8005e570`].
+/// `*(object + 0x06) & 0x100`, as computed by [`d_ac_py_key_trigger_two`].
 ///
 /// # Side effects
 /// None.
@@ -456,15 +456,15 @@ pub unsafe fn fn_8005e610(object: usize) -> u32 {
 /// the export shows.
 ///
 /// Symbol: `dAcPyKey_c::triggerJumpBase() const`
-pub unsafe fn fn_8005e6e0(object: usize) -> u32 {
-    fn_8005e570(object)
+pub unsafe fn d_ac_py_key_trigger_jump_base(object: usize) -> u32 {
+    d_ac_py_key_trigger_two(object)
 }
 
 // ---------------------------------------------------------------------------
 // 0x8005E6F0 - set +0x19 when bit 0x100 of +0x06 is set
 // ---------------------------------------------------------------------------
 
-/// Sets the byte at `+0x19` to `1` when [`fn_8005e6e0`] reports the bit.
+/// Sets the byte at `+0x19` to `1` when [`d_ac_py_key_trigger_jump_base`] reports the bit.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E6F0` at `0x8005E6F0` (72 bytes)
@@ -485,8 +485,8 @@ pub unsafe fn fn_8005e6e0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the store and the returned flag are literal.
-pub unsafe fn fn_8005e6f0(object: usize) -> bool {
-    let hit = fn_8005e6e0(object) != 0;
+pub unsafe fn d_ac_py_key_trigger_jump(object: usize) -> bool {
+    let hit = d_ac_py_key_trigger_jump_base(object) != 0;
     if hit {
         DAcPyKey::at(object).set_unk_19(1);
     }
@@ -498,7 +498,7 @@ pub unsafe fn fn_8005e6f0(object: usize) -> bool {
 // ---------------------------------------------------------------------------
 
 /// Returns `1` when bit `0x08` of `+0x12` is set, `0` when bit `0x10` is set,
-/// and otherwise forwards to [`fn_8005e580`].
+/// and otherwise forwards to [`d_ac_py_key_button_two`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E740` at `0x8005E740` (40 bytes)
@@ -520,7 +520,7 @@ pub unsafe fn fn_8005e6f0(object: usize) -> bool {
 /// # Confidence
 /// medium - the two mask tests are exact; `0x8005E580` is shown without its
 /// argument, restored here as `object`.
-pub unsafe fn fn_8005e740(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_jump(object: usize) -> u32 {
     let flags = DAcPyKey::at(object).unk_12();
     if flags & 8 != 0 {
         return 1;
@@ -528,14 +528,14 @@ pub unsafe fn fn_8005e740(object: usize) -> u32 {
     if flags & 0x10 != 0 {
         return 0;
     }
-    fn_8005e580(object)
+    d_ac_py_key_button_two(object)
 }
 
 // ---------------------------------------------------------------------------
 // 0x8005E770 - thunk: movement bit 0x100 of +0x04
 // ---------------------------------------------------------------------------
 
-/// Four-byte branch to [`fn_8005e580`].
+/// Four-byte branch to [`d_ac_py_key_button_two`].
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_8005e580` at `0x8005E770` (4 bytes)
@@ -557,8 +557,8 @@ pub unsafe fn fn_8005e740(object: usize) -> u32 {
 /// high - one `b` instruction.
 ///
 /// Symbol: `dAcPyKey_c::buttonYoshiJump() const`
-pub unsafe fn fn_8005e770(object: usize) -> u32 {
-    fn_8005e580(object)
+pub unsafe fn d_ac_py_key_button_yoshi_jump(object: usize) -> u32 {
+    d_ac_py_key_button_two(object)
 }
 
 // ---------------------------------------------------------------------------
@@ -586,7 +586,7 @@ pub unsafe fn fn_8005e770(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - single byte load.
-pub unsafe fn fn_8005e780(object: usize) -> u8 {
+pub unsafe fn d_ac_py_key_trigger_shake_jump(object: usize) -> u8 {
     DAcPyKey::at(object).unk_17()
 }
 
@@ -615,7 +615,7 @@ pub unsafe fn fn_8005e780(object: usize) -> u8 {
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn fn_8005e790(object: usize) {
+pub unsafe fn d_ac_py_key_clear_shake_jump(object: usize) {
     DAcPyKey::at(object).set_unk_17(0);
     DAcPyKey::at(object).set_unk_18(0);
 }
@@ -651,13 +651,13 @@ pub unsafe fn fn_8005e790(object: usize) {
 /// # Confidence
 /// medium - the branch structure and stored values are literal; `0x8005E520`
 /// is shown without its argument, restored here as `object`.
-pub unsafe fn fn_8005e7a0(object: usize, out: usize) -> u32 {
-    if fn_8005e520(object) != 0 {
+pub unsafe fn d_ac_py_key_button_walk(object: usize, out: usize) -> u32 {
+    if d_ac_py_key_button_right(object) != 0 {
         if out != 0 {
             platform::write_u32(out, 0);
         }
         1
-    } else if fn_8005e510(object) != 0 {
+    } else if d_ac_py_key_button_left(object) != 0 {
         if out != 0 {
             platform::write_u32(out, 1);
         }
@@ -671,7 +671,7 @@ pub unsafe fn fn_8005e7a0(object: usize, out: usize) -> u32 {
 // 0x8005E830 - thunk: movement bit 0x1 of +0x04
 // ---------------------------------------------------------------------------
 
-/// Four-byte branch to [`fn_8005e500`].
+/// Four-byte branch to [`d_ac_py_key_button_down`].
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_8005e500` at `0x8005E830` (4 bytes)
@@ -693,15 +693,15 @@ pub unsafe fn fn_8005e7a0(object: usize, out: usize) -> u32 {
 /// high - one `b` instruction.
 ///
 /// Symbol: `dAcPyKey_c::buttonCrouch() const`
-pub unsafe fn fn_8005e830(object: usize) -> u32 {
-    fn_8005e500(object)
+pub unsafe fn d_ac_py_key_button_crouch(object: usize) -> u32 {
+    d_ac_py_key_button_down(object)
 }
 
 // ---------------------------------------------------------------------------
 // 0x8005E840 - low-nibble movement test when the top bits are clear
 // ---------------------------------------------------------------------------
 
-/// Returns [`fn_8005e500`]'s bit when none of bits `0x2`/`0x4`/`0x8` of `+0x04`
+/// Returns [`d_ac_py_key_button_down`]'s bit when none of bits `0x2`/`0x4`/`0x8` of `+0x04`
 /// are set, and `0` when any of them is.
 ///
 /// # Original
@@ -724,9 +724,9 @@ pub unsafe fn fn_8005e830(object: usize) -> u32 {
 /// # Confidence
 /// medium - the `0xE` mask test is exact; `0x8005E4D0` is shown without its
 /// argument, restored here as `object`.
-pub unsafe fn fn_8005e840(object: usize) -> u32 {
-    if fn_8005e4d0(object) & 0xE == 0 {
-        fn_8005e500(object)
+pub unsafe fn d_ac_py_key_button_hip_attack(object: usize) -> u32 {
+    if d_ac_py_key_button_cross(object) & 0xE == 0 {
+        d_ac_py_key_button_down(object)
     } else {
         0
     }
@@ -737,7 +737,7 @@ pub unsafe fn fn_8005e840(object: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Returns `0` when either bit `0x4` or `0x8` of `+0x04` is set, and otherwise
-/// forwards to `fn_8005e4f0` (bit `0x2`).
+/// forwards to `d_ac_py_key_button_up` (bit `0x2`).
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E890` at `0x8005E890` (24 bytes)
@@ -759,11 +759,11 @@ pub unsafe fn fn_8005e840(object: usize) -> u32 {
 /// # Confidence
 /// medium - the `0xC` mask test is exact; `0x8005E4F0` is shown without its
 /// argument, restored here as `object`.
-pub unsafe fn fn_8005e890(object: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_door(object: usize) -> u32 {
     if DAcPyKey::at(object).unk_4() & 0xC != 0 {
         return 0;
     }
-    fn_8005e4f0(object)
+    d_ac_py_key_button_up(object)
 }
 
 // ---------------------------------------------------------------------------
@@ -799,7 +799,7 @@ pub unsafe fn fn_8005e890(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the sentinel, clamp, `int *` stride and scan loop are literal.
-pub unsafe fn fn_8005e8b0(base: usize, count: i32) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_jump_buf(base: usize, count: i32) -> u32 {
     let record = platform::read_i32(base);
     if record == -1 {
         return 0;
@@ -843,7 +843,7 @@ pub unsafe fn fn_8005e8b0(base: usize, count: i32) -> u32 {
 ///
 /// # Confidence
 /// high - guard, offset and OR are literal.
-pub unsafe fn fn_8005e910(object: usize, bits: u16) {
+pub unsafe fn d_ac_py_key_on_demo_button(object: usize, bits: u16) {
     if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
@@ -878,7 +878,7 @@ pub unsafe fn fn_8005e910(object: usize, bits: u16) {
 ///
 /// # Confidence
 /// high - guard, offset and complement-mask are literal.
-pub unsafe fn fn_8005e930(object: usize, bits: u16) {
+pub unsafe fn d_ac_py_key_off_demo_button(object: usize, bits: u16) {
     if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
@@ -913,7 +913,7 @@ pub unsafe fn fn_8005e930(object: usize, bits: u16) {
 ///
 /// # Confidence
 /// high - guard, offset and OR are literal.
-pub unsafe fn fn_8005e960(object: usize, bits: u16) {
+pub unsafe fn d_ac_py_key_on_demo_trigger(object: usize, bits: u16) {
     if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
@@ -947,7 +947,7 @@ pub unsafe fn fn_8005e960(object: usize, bits: u16) {
 ///
 /// # Confidence
 /// high - guard, offset and constant are literal.
-pub unsafe fn fn_8005e980(object: usize) {
+pub unsafe fn d_ac_py_key_on_demo_shake(object: usize) {
     if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
@@ -984,7 +984,7 @@ pub unsafe fn fn_8005e980(object: usize) {
 /// # Confidence
 /// high - the latch clear, both guards and the two truncated copies are
 /// literal.
-pub unsafe fn fn_8005e2b0(this: usize) {
+pub unsafe fn d_ac_py_key_update_end(this: usize) {
     DAcPyKey::at(this).set_unk_19(0);
 
     let slot = platform::read_i32(this);
@@ -1032,16 +1032,16 @@ pub unsafe fn fn_8005e2b0(this: usize) {
 /// medium - the branches and stores are literal; the export prints the three
 /// callees with no argument, and the record is passed through in `r3` because
 /// each callee's own export declares `int param_1`.
-pub unsafe fn fn_8005e300(this: usize) -> u32 {
+pub unsafe fn d_ac_py_key_check_hip_attack(this: usize) -> u32 {
     DAcPyKey::at(this).set_unk_15(1);
 
     if DAcPyKey::at(this).unk_16() == 0 {
         // Starting an arc: the `+0x06` bit 1 must be set before latching.
-        if fn_8005e540(this) != 0 {
+        if d_ac_py_key_trigger_down(this) != 0 {
             DAcPyKey::at(this).set_unk_16(1);
             DAcPyKey::at(this).set_unk_14(0);
         }
-    } else if fn_8005e500(this) == 0 {
+    } else if d_ac_py_key_button_down(this) == 0 {
         // The `+0x04` bit 1 dropped: leave the arc without touching the count.
         DAcPyKey::at(this).set_unk_16(0);
     } else if platform::call1(W88_ARC_STEP_8005E840, this as u32) != 0 {
@@ -1085,20 +1085,20 @@ pub unsafe fn fn_8005e300(this: usize) -> u32 {
 /// high - the unsigned `mode - 7 > 1` test, the five call targets and the final
 /// OR are literal; only the `0x8005E4A0` argument is inferred (`r3` still holds
 /// the record).
-pub unsafe fn fn_8005e3b0(this: usize, mode: i32) {
+pub unsafe fn d_ac_py_key_on_status(this: usize, mode: i32) {
     let mode_u = mode as u32;
 
     // `1 < mode - 7U`: true for everything except the stop ids 7 and 8.
     if mode_u.wrapping_sub(7) > 1 {
         match mode {
-            3 => fn_8005e460(this, 4),
-            4 => fn_8005e460(this, 3),
-            0 => fn_8005e480(this),
-            1 => fn_8005e4a0(this),
+            3 => d_ac_py_key_off_status(this, 4),
+            4 => d_ac_py_key_off_status(this, 3),
+            0 => d_ac_py_key_clear_all_key(this),
+            1 => d_ac_py_key_clear_cross_key(this),
             _ => {}
         }
     } else {
-        fn_8005e480(this);
+        d_ac_py_key_clear_all_key(this);
     }
 
     let bit = 1u32.wrapping_shl(mode_u & 0x1F) as u16;
@@ -1130,7 +1130,7 @@ pub unsafe fn fn_8005e3b0(this: usize, mode: i32) {
 ///
 /// # Confidence
 /// high - the offset and the mask are the whole body.
-pub unsafe fn fn_8005e4e0(this: usize) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_cross(this: usize) -> u32 {
     DAcPyKey::at(this).unk_6() as u32 & 0xF
 }
 
@@ -1162,7 +1162,7 @@ pub unsafe fn fn_8005e4e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the `== 1` compare and the two masks are literal.
-pub unsafe fn fn_8005e590(this: usize) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_one(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let slot = platform::read_i32(this) as isize;
     let link = (frame_array as isize + 4 + slot * 4) as usize;
@@ -1179,7 +1179,7 @@ pub unsafe fn fn_8005e590(this: usize) -> u32 {
 // 0x8005E5D0 - pick the `0x400` or `0x200` bit of `+0x04`
 // ---------------------------------------------------------------------------
 
-/// Same choice as [`fn_8005e590`], but reads the `+0x04` halfword instead of
+/// Same choice as [`d_ac_py_key_trigger_one`], but reads the `+0x04` halfword instead of
 /// `+0x06`.
 ///
 /// # Original
@@ -1202,7 +1202,7 @@ pub unsafe fn fn_8005e590(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - only the source halfword and the two masks appear in the body.
-pub unsafe fn fn_8005e5d0(this: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_one(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let slot = platform::read_i32(this) as isize;
     let link = (frame_array as isize + 4 + slot * 4) as usize;
@@ -1219,7 +1219,7 @@ pub unsafe fn fn_8005e5d0(this: usize) -> u32 {
 // 0x8005E630 - latch `+0x19` when the `+0x06` bit is present
 // ---------------------------------------------------------------------------
 
-/// Writes `1` to `+0x19` when [`fn_8005e590`] reports a set bit, and returns
+/// Writes `1` to `+0x19` when [`d_ac_py_key_trigger_one`] reports a set bit, and returns
 /// that predicate.
 ///
 /// # Original
@@ -1242,8 +1242,8 @@ pub unsafe fn fn_8005e5d0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the store and the return are literal; the export prints
 /// `0x8005E590` with no argument and the record is forwarded in `r3`.
-pub unsafe fn fn_8005e630(this: usize) -> u32 {
-    let present = fn_8005e590(this);
+pub unsafe fn d_ac_py_key_trigger_eat(this: usize) -> u32 {
+    let present = d_ac_py_key_trigger_one(this);
     if present != 0 {
         DAcPyKey::at(this).set_unk_19(1);
     }
@@ -1254,7 +1254,7 @@ pub unsafe fn fn_8005e630(this: usize) -> u32 {
 // 0x8005E690 - latch `+0x19` when the `+0x04` bit is present
 // ---------------------------------------------------------------------------
 
-/// Twin of [`fn_8005e630`] for the neighbouring thunk.
+/// Twin of [`d_ac_py_key_trigger_eat`] for the neighbouring thunk.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E690` at `0x8005E690` (72 bytes)
@@ -1277,8 +1277,8 @@ pub unsafe fn fn_8005e630(this: usize) -> u32 {
 /// medium - the export types this wrapper's callee `0x8005E590` even though the
 /// adjacent thunk `0x8005E680` jumps to `0x8005E5D0`; the body keeps the callee
 /// the C prints rather than guessing which halfword was meant.
-pub unsafe fn fn_8005e690(this: usize) -> u32 {
-    let present = fn_8005e590(this);
+pub unsafe fn d_ac_py_key_trigger_fire(this: usize) -> u32 {
+    let present = d_ac_py_key_trigger_one(this);
     if present != 0 {
         DAcPyKey::at(this).set_unk_19(1);
     }
@@ -1314,7 +1314,7 @@ pub unsafe fn fn_8005e690(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offsets and widths are literal.
-pub unsafe fn fn_8005dfd0(record: usize) {
+pub unsafe fn d_ac_py_key_ctor(record: usize) {
     platform::write_u32(record, 0);
     platform::write_u16(record + 4, 0);
     platform::write_u16(record + 6, 0);
@@ -1350,7 +1350,7 @@ pub unsafe fn fn_8005dfd0(record: usize) {
 /// # Confidence
 /// medium - both guards and the free call are literal; the free argument is
 /// dropped by Ghidra and is passed as `value`.
-pub unsafe fn fn_8005dff0(value: u32, release: i32) -> u32 {
+pub unsafe fn d_ac_py_key_dtor(value: u32, release: i32) -> u32 {
     if value != 0 && release > 0 {
         platform::call1(W91_FREE_802B9280, value);
     }
@@ -1382,7 +1382,7 @@ pub unsafe fn fn_8005dff0(value: u32, release: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the single store is literal.
-pub unsafe fn fn_8005e030(record: usize) {
+pub unsafe fn d_ac_py_key_init(record: usize) {
     platform::write_u32(record, 0xFFFF_FFFF);
 }
 
@@ -1390,7 +1390,7 @@ pub unsafe fn fn_8005e030(record: usize) {
 // 0x8005E620 - thunk: the `0x400`/`0x200` bit of `+0x06`
 // ---------------------------------------------------------------------------
 
-/// Tail-jump to [`fn_8005e590`]: returns bit `0x400` of the `+0x06` halfword
+/// Tail-jump to [`d_ac_py_key_trigger_one`]: returns bit `0x400` of the `+0x06` halfword
 /// when the slot's frame record reports state `1`, and bit `0x200` otherwise.
 ///
 /// # Original
@@ -1414,7 +1414,7 @@ pub unsafe fn fn_8005e030(record: usize) {
 /// high - the export names the target and reproduces the same two masks.
 ///
 /// Symbol: `dAcPyKey_c::triggerAttack() const`
-pub unsafe fn fn_8005e620(this: usize) -> u32 {
+pub unsafe fn d_ac_py_key_trigger_attack(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let slot = platform::read_i32(this) as isize;
     let link = (frame_array as isize + 4 + slot * 4) as usize;
@@ -1431,7 +1431,7 @@ pub unsafe fn fn_8005e620(this: usize) -> u32 {
 // 0x8005E680 - thunk: the `0x400`/`0x200` bit of `+0x04`
 // ---------------------------------------------------------------------------
 
-/// Tail-jump to [`fn_8005e5d0`]: same choice as [`fn_8005e620`], but reads the
+/// Tail-jump to [`d_ac_py_key_button_one`]: same choice as [`d_ac_py_key_trigger_attack`], but reads the
 /// `+0x04` halfword instead of `+0x06`.
 ///
 /// # Original
@@ -1455,7 +1455,7 @@ pub unsafe fn fn_8005e620(this: usize) -> u32 {
 /// high - the export names the target and reproduces the same two masks.
 ///
 /// Symbol: `dAcPyKey_c::buttonCarry() const`
-pub unsafe fn fn_8005e680(this: usize) -> u32 {
+pub unsafe fn d_ac_py_key_button_carry(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let slot = platform::read_i32(this) as isize;
     let link = (frame_array as isize + 4 + slot * 4) as usize;
@@ -1481,7 +1481,7 @@ pub unsafe fn fn_8005e680(this: usize) -> u32 {
 /// slot's frame object `+0x14`/`+0x1C`. Bit `0x40` re-arms the ten-frame
 /// countdown; the `+0x18`/`+0x17` display bytes follow the `0x80`/`0x100`
 /// states; then both windows shift one word and the freshly computed samples
-/// from [`fn_8005e570`] / [`fn_8005e740`] become their first entries.
+/// from [`d_ac_py_key_trigger_two`] / [`d_ac_py_key_button_jump`] become their first entries.
 ///
 /// The windows are `10` words each with a `40`-byte stride: entries
 /// `0x09..0x12` and `0x31..0x3A` of the slot block.
@@ -1510,7 +1510,7 @@ pub unsafe fn fn_8005e680(this: usize) -> u32 {
 /// medium - every flag bit, store and the two callee results are literal; the
 /// window lengths and the `10`-word stride are read off the twenty shift pairs,
 /// and the `+0x14`/`+0x1C`/`+0x8C` frame fields are inferred from this use.
-pub unsafe fn fn_8005e040(record: usize) {
+pub unsafe fn d_ac_py_key_update(record: usize) {
     let previous = platform::read_u16(record + 4);
     platform::write_u16(record + 8, previous);
     let second = platform::read_u16(record + 6);
@@ -1538,12 +1538,12 @@ pub unsafe fn fn_8005e040(record: usize) {
         platform::write_u16(record + 4, platform::read_u32(frame + 0x14) as u16);
         platform::write_u16(record + 6, platform::read_u32(frame + 0x1C) as u16);
         if flags & 2 != 0 {
-            fn_8005e4a0(record);
+            d_ac_py_key_clear_cross_key(record);
         }
     }
 
     if platform::read_u16(record + 0x12) & 0x40 != 0 {
-        fn_8005e460(record, 6);
+        d_ac_py_key_off_status(record, 6);
         platform::write_i32(record + 0x1C, 10);
     }
     let countdown = platform::read_i32(record + 0x1C);
@@ -1587,7 +1587,7 @@ pub unsafe fn fn_8005e040(record: usize) {
     // `bl 0x8005E6E0` with r3 = the record.
     let fresh = platform::call1(0x8005_E6E0, record as u32);
     platform::write_u32(base + 9 * 4, fresh);
-    let fresh_alt = fn_8005e740(record);
+    let fresh_alt = d_ac_py_key_button_jump(record);
     platform::write_u32(base + 0x31 * 4, fresh_alt);
 
     platform::write_u16(record + 0x0E, 0);

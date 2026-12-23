@@ -33,7 +33,7 @@ use crate::game::layouts::{DaEnWoodBoxBase, DaEnWoodBoxOther};
 /// # Confidence
 /// medium - every store and both guards are literal; the `0x80072BC0` probe is
 /// inferred from its use in [`fn_80b297a0`].
-pub unsafe fn fn_80b29910(this: usize) {
+pub unsafe fn initialize_state_wait_80b29910(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(W137_DAT_80B32CE0));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
@@ -70,7 +70,7 @@ pub unsafe fn fn_80b29910(this: usize) {
 /// # Confidence
 /// medium - the two copies and both clears are literal; `0x8006CDE0` is a
 /// `main.dol` `+0xEC` ramp and takes `this`, read from its own export.
-pub unsafe fn fn_80b299a0(this: usize) {
+pub unsafe fn execute_state_wait_80b299a0(this: usize) {
     let _ = call1(W137_FN_8006CDE0, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(DaEnWoodBox::at(this).stored_speed_x());
     DaEnWoodBox::at(this).set_stored_speed_x(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));

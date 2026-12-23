@@ -25,7 +25,7 @@ use crate::game::stage::*;
 ///
 /// # Returns
 /// The sign-extended `+0x1080` byte; callers compare it against `-1`
-/// ([`fn_800967f0`]).
+/// ([`d_en_set_fumi_combo_score`]).
 ///
 /// # Side effects
 /// One `0x800581B0` call with slot `8`.

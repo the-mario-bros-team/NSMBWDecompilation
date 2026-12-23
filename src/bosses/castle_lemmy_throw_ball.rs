@@ -162,7 +162,7 @@ pub unsafe fn fn_80673ab0() -> u32 {
 ///
 /// # Confidence
 /// high - the allocation size, vtables and offsets are literal.
-pub unsafe fn fn_80673020() -> usize {
+pub unsafe fn da_castle_lemmy_throw_ball_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6F8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
@@ -194,7 +194,7 @@ pub unsafe fn fn_80673020() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806730d0_FUN_806730d0.c`
 ///
 /// # Arguments
-/// * `this` - actor built by [`fn_80673020`].
+/// * `this` - actor built by [`da_castle_lemmy_throw_ball_c_class_init`].
 /// * `player` - event player object; `+0x38C` is its state byte.
 ///
 /// # Returns
@@ -244,7 +244,7 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80673170_FUN_80673170.c`
 ///
 /// # Arguments
-/// * `this` - actor built by [`fn_80673020`].
+/// * `this` - actor built by [`da_castle_lemmy_throw_ball_c_class_init`].
 /// * `player` - event player object.
 ///
 /// # Returns
@@ -294,7 +294,7 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80673210_FUN_80673210.c`
 ///
 /// # Arguments
-/// * `this` - actor built by [`fn_80673020`].
+/// * `this` - actor built by [`da_castle_lemmy_throw_ball_c_class_init`].
 /// * `player` - event player object.
 ///
 /// # Returns

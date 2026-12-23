@@ -36,7 +36,7 @@ use crate::game::layouts::{DaLiftMainOut};
 /// # Confidence
 /// medium - the four stores and the double-to-float conversion are literal; the
 /// two globals are known only by address, so their roles stay inferred.
-pub unsafe fn fn_800437d0(out: usize, angle: usize) {
+pub unsafe fn ride_lift_init_set(out: usize, angle: usize) {
     let value = platform::read_u32(W92_ZERO_WORD_8042B7AC);
     platform::write_u32(out, value);
     DaLiftMainOut::at(out).set_unk_4(value);

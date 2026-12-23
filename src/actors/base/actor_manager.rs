@@ -17,8 +17,8 @@ use crate::game::player::*;
 
 /// Frees `object` when `count` is positive, and returns `object` either way.
 ///
-/// This is the element releaser handed to `0x802DCA98` by [`fn_80066420`]; it
-/// is the same `(ptr, count)` shape as `fn_80062b60`, minus the `0x8015F800`
+/// This is the element releaser handed to `0x802DCA98` by [`d_actor_mng_dtor`]; it
+/// is the same `(ptr, count)` shape as `s_f_state_id_c_da_rot_objs_base_c_dt`, minus the `0x8015F800`
 /// teardown.
 ///
 /// # Original
@@ -43,7 +43,7 @@ use crate::game::player::*;
 ///
 /// # Confidence
 /// high - two compares, one call, one `blr`.
-pub unsafe fn fn_800663e0(object: u32, count: i32) -> u32 {
+pub unsafe fn d_actor_mng_c_floor_entry_info_dtor(object: u32, count: i32) -> u32 {
     if object != 0 && count > 0 {
         platform::call1(DEALLOC_802B9280, object);
     }
@@ -59,9 +59,9 @@ pub unsafe fn fn_800663e0(object: u32, count: i32) -> u32 {
 ///
 /// Sequence (observed):
 /// 1. `0x80429D40` is cleared to `0` (the same word `0x800665D0` reads as its
-///    first argument and `fn_800437d0` reads as the angle source);
+///    first argument and `ride_lift_init_set` reads as the angle source);
 /// 2. `0x802DCA98(this + 0x48, 0x800663E0, 0x10, 0x20)` - the container at
-///    `+0x48` is dropped with [`fn_800663e0`] as the per-element releaser,
+///    `+0x48` is dropped with [`d_actor_mng_c_floor_entry_info_dtor`] as the per-element releaser,
 ///    element stride `0x10` and `0x20` elements;
 /// 3. `0x802B9280(this)` when `count > 0`;
 /// 4. returns `this`.
@@ -92,7 +92,7 @@ pub unsafe fn fn_800663e0(object: u32, count: i32) -> u32 {
 /// container role of `0x802DCA98` is inferred from the releaser argument and
 /// from the existing `W92_TIMER_REMOVE_802DCA98` name, which records a
 /// different argument shape (`(record, callback, 8, 6)`) at another site.
-pub unsafe fn fn_80066420(this: u32, count: i32) -> u32 {
+pub unsafe fn d_actor_mng_dtor(this: u32, count: i32) -> u32 {
     if this != 0 {
         platform::write_u32(W92_ANGLE_SOURCE_80429D40, 0);
         platform::call4(
@@ -144,7 +144,7 @@ pub unsafe fn fn_80066420(this: u32, count: i32) -> u32 {
 /// # Confidence
 /// medium - the stores and constants are literal; both callees are untranslated
 /// and their role is only known as "part of the reset sequence".
-pub unsafe fn fn_80066490(this: usize) {
+pub unsafe fn d_actor_mng_actor_info_all_clear(this: usize) {
     let sentinel = platform::read_f32(INIT_8042BB94_F);
     DActorMng::at(this).set_unk_18(0);
     DActorMng::at(this).set_unk_1c(0);
@@ -196,7 +196,7 @@ pub unsafe fn fn_80066490(this: usize) {
 /// high - the arithmetic, the zero test and the truncation are literal; the
 /// "stage id" reading comes from `crate::game::bases::fn_807b8cb0`, which uses
 /// the same callee for the same purpose.
-pub unsafe fn fn_800664f0() -> u16 {
+pub unsafe fn d_actor_mng_get_env_light_no() -> u16 {
     let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
     let variant = DScStage::at(players).unk_120f() as u32;
     platform::call2(
@@ -210,7 +210,7 @@ pub unsafe fn fn_800664f0() -> u16 {
 // 0x80066540 - predicate: the stage id is 2
 // ---------------------------------------------------------------------------
 
-/// Reports whether [`fn_800664f0`] returns `2`.
+/// Reports whether [`d_actor_mng_get_env_light_no`] returns `2`.
 ///
 /// The original computes `cntlzw(value - 2) >> 5`, which is `1` only for
 /// `value == 2`; the shift form is kept so the body reads like the instruction
@@ -229,15 +229,15 @@ pub unsafe fn fn_800664f0() -> u16 {
 /// `1` when the stage id is `2`, else `0`.
 ///
 /// # Side effects
-/// Same read-only stage lookup as [`fn_800664f0`].
+/// Same read-only stage lookup as [`d_actor_mng_get_env_light_no`].
 ///
 /// # Safety
-/// Same requirement as [`fn_800664f0`].
+/// Same requirement as [`d_actor_mng_get_env_light_no`].
 ///
 /// # Confidence
 /// high - three instructions after the call.
-pub unsafe fn fn_80066540() -> u32 {
-    let value = fn_800664f0() as u32;
+pub unsafe fn d_actor_mng_env_all_water_check() -> u32 {
+    let value = d_actor_mng_get_env_light_no() as u32;
     value.wrapping_sub(2).leading_zeros() >> 5
 }
 
@@ -245,9 +245,9 @@ pub unsafe fn fn_80066540() -> u32 {
 // 0x80066570 - predicate: the stage id is 12
 // ---------------------------------------------------------------------------
 
-/// Reports whether [`fn_800664f0`] returns `12`.
+/// Reports whether [`d_actor_mng_get_env_light_no`] returns `12`.
 ///
-/// Same `cntlzw` idiom as [`fn_80066540`], with `12` as the bias.
+/// Same `cntlzw` idiom as [`d_actor_mng_env_all_water_check`], with `12` as the bias.
 ///
 /// # Original
 /// - Ghidra: `FUN_80066570` at `0x80066570` (44 bytes)
@@ -262,15 +262,15 @@ pub unsafe fn fn_80066540() -> u32 {
 /// `1` when the stage id is `12`, else `0`.
 ///
 /// # Side effects
-/// Same read-only stage lookup as [`fn_800664f0`].
+/// Same read-only stage lookup as [`d_actor_mng_get_env_light_no`].
 ///
 /// # Safety
-/// Same requirement as [`fn_800664f0`].
+/// Same requirement as [`d_actor_mng_get_env_light_no`].
 ///
 /// # Confidence
 /// high - three instructions after the call.
-pub unsafe fn fn_80066570() -> u32 {
-    let value = fn_800664f0() as u32;
+pub unsafe fn d_actor_mng_env_obake_check() -> u32 {
+    let value = d_actor_mng_get_env_light_no() as u32;
     value.wrapping_sub(12).leading_zeros() >> 5
 }
 
@@ -299,7 +299,7 @@ pub unsafe fn fn_80066570() -> u32 {
 ///   `0x8042BBA0` = `8.0f`, `0x8042BBA8` = `2^52` with `r2 = 0x80433080`.
 ///
 /// # Arguments
-/// - `source`: object whose `+0x0C` byte holds the 5-bit index. `fn_800437d0`
+/// - `source`: object whose `+0x0C` byte holds the 5-bit index. `ride_lift_init_set`
 ///   passes the word at `0x80429D40` here with `mode = 0`.
 /// - `mode`: `1` selects the alternate base, anything else the `400.0f` one.
 ///
@@ -314,8 +314,8 @@ pub unsafe fn fn_80066570() -> u32 {
 ///
 /// # Confidence
 /// high - the ring arithmetic and both constants are literal; "angle" is the
-/// role this module already records for the call site in `fn_800437d0`.
-pub unsafe fn fn_800665d0(source: usize, mode: u32) -> f32 {
+/// role this module already records for the call site in `ride_lift_init_set`.
+pub unsafe fn d_actor_mng_get_obj_bg_zpos(source: usize, mode: u32) -> f32 {
     let mut base = platform::read_f32(ANGLE_BASE_8042BB98_F);
     let index = (platform::read_u8(source + 0x0C) & 0x1F) as u32;
     if mode == 1 {
@@ -347,7 +347,7 @@ pub unsafe fn fn_800665d0(source: usize, mode: u32) -> f32 {
 ///
 /// The `0x80064610` result word is `r3`; the export types the callee `void`
 /// because its own tail call returns nothing useful, but this module already
-/// relies on the same returned word in `fn_8004bf00`'s neighbours.
+/// relies on the same returned word in `da_pl_base_get_power_change_type`'s neighbours.
 ///
 /// # Original
 /// - Ghidra: `FUN_80066630` at `0x80066630` (272 bytes)
@@ -386,7 +386,7 @@ pub unsafe fn fn_800665d0(source: usize, mode: u32) -> f32 {
 /// medium - the control flow, the constants, the id packing and the per-actor
 /// rewrite are literal; `0x80101AA0` is untranslated and `owner` is unused, so
 /// the "transform" reading rests on `crate::game::bases`'s call site.
-pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kind: u32) {
+pub unsafe fn d_actor_mng_create_up_coin(owner: u32, pos: usize, selector: u32, count: i32, kind: u32) {
     let _ = owner;
     // observed 0x800666B8 `addi r5,r1,8`: the block is the original's `r1+8`;
     // 0x8006CA70 keeps its address in 0x80429D98.
@@ -441,7 +441,7 @@ pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kin
 /// The run starts at selector `0` and advances by `0x10` per actor, so the
 /// selectors are `0x0C, 0x1C, 0x2C, ...`; the second argument of the spawn call
 /// is the actor's owner block and the fifth is the tag byte latched into
-/// `0x80429D10`. [`fn_800667b0`] is the identical run with selector base `0x6`.
+/// `0x80429D10`. [`d_actor_mng_create_block_down_coin`] is the identical run with selector base `0x6`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80066740` at `0x80066740` (108 bytes)
@@ -453,9 +453,9 @@ pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kin
 /// # Arguments
 /// - `_unused`: `r3`, never read. The callers use it as a scratch register and
 ///   the save stub hands it back untouched.
-/// - `owner`: third argument of [`fn_80064610`].
+/// - `owner`: third argument of [`d_actor_construct_80064610`].
 /// - `count`: number of actors, compared signed (`cmp` + `bge`).
-/// - `tag`: fifth argument of [`fn_80064610`], latched as a byte.
+/// - `tag`: fifth argument of [`d_actor_construct_80064610`], latched as a byte.
 ///
 /// # Returns
 /// Nothing.
@@ -471,11 +471,11 @@ pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kin
 /// high - the constant `0x191`, the `ori` selector bias and the `0x10` step are
 /// literal; the export's `extraout_r4` is the caller's `r4`, which the
 /// disassembly shows moved into `r5` (`mr r5,r27` at `0x8006676C`).
-pub unsafe fn fn_80066740(_unused: u32, owner: u32, count: i32, tag: u32) {
+pub unsafe fn d_actor_mng_create_jump_coin(_unused: u32, owner: u32, count: i32, tag: u32) {
     let mut selector: u32 = 0;
     let mut index: i32 = 0;
     while index < count {
-        fn_80064610(0x191, selector | 0x0C, owner, 0, tag);
+        d_actor_construct_80064610(0x191, selector | 0x0C, owner, 0, tag);
         selector += 0x10;
         index += 1;
     }
@@ -483,7 +483,7 @@ pub unsafe fn fn_80066740(_unused: u32, owner: u32, count: i32, tag: u32) {
 
 /// Spawns `count` type-`0x191` actors with spawn selector base `0x6`.
 ///
-/// Byte-for-byte the same loop as [`fn_80066740`] with `ori r4,r31,0x6`
+/// Byte-for-byte the same loop as [`d_actor_mng_create_jump_coin`] with `ori r4,r31,0x6`
 /// instead of `0x0C`, so the selectors are `0x06, 0x16, 0x26, ...`.
 ///
 /// # Original
@@ -494,7 +494,7 @@ pub unsafe fn fn_80066740(_unused: u32, owner: u32, count: i32, tag: u32) {
 ///   108 bytes exact.
 ///
 /// # Arguments
-/// Same as [`fn_80066740`].
+/// Same as [`d_actor_mng_create_jump_coin`].
 ///
 /// # Returns
 /// Nothing.
@@ -503,16 +503,16 @@ pub unsafe fn fn_80066740(_unused: u32, owner: u32, count: i32, tag: u32) {
 /// `count` actor creations and `count` writes of the SDA tag byte.
 ///
 /// # Safety
-/// Same as [`fn_80066740`].
+/// Same as [`d_actor_mng_create_jump_coin`].
 ///
 /// # Confidence
-/// high - the only difference from [`fn_80066740`] is the `0x6` selector bias
+/// high - the only difference from [`d_actor_mng_create_jump_coin`] is the `0x6` selector bias
 /// at `0x800667E4`, which the export prints literally.
-pub unsafe fn fn_800667b0(_unused: u32, owner: u32, count: i32, tag: u32) {
+pub unsafe fn d_actor_mng_create_block_down_coin(_unused: u32, owner: u32, count: i32, tag: u32) {
     let mut selector: u32 = 0;
     let mut index: i32 = 0;
     while index < count {
-        fn_80064610(0x191, selector | 0x06, owner, 0, tag);
+        d_actor_construct_80064610(0x191, selector | 0x06, owner, 0, tag);
         selector += 0x10;
         index += 1;
     }
@@ -526,7 +526,7 @@ pub unsafe fn fn_800667b0(_unused: u32, owner: u32, count: i32, tag: u32) {
 /// `+0x48..+0x248`.
 ///
 /// Each slot is `(x, y, radius, active)` - `f32, f32, f32, u32` - matching the
-/// reader [`fn_800668f0`]. Every float is set to `0.0f` and the trailing word to
+/// reader [`d_actor_mng_floor_entry_buffer_check`]. Every float is set to `0.0f` and the trailing word to
 /// `0`, so "cleared" and "inactive" coincide.
 ///
 /// # Original
@@ -551,7 +551,7 @@ pub unsafe fn fn_800667b0(_unused: u32, owner: u32, count: i32, tag: u32) {
 /// high - the bound `object + 0x248` and the `0x10` step are literal; the
 /// cleared float is `0x8042BBB8` (`0.0f`), not the `-8000.0f` sentinel at
 /// `0x8042BB94` that the sibling `0x80066C60` uses.
-pub unsafe fn fn_80066820(object: usize) {
+pub unsafe fn d_actor_mng_floor_entry_buffer_all_clear(object: usize) {
     DActorMng::at(object).set_unk_10(0);
     let fill = read_f32(F32_ZERO_8042BBB8_A);
     let mut cursor = object + 0x48;
@@ -601,16 +601,16 @@ pub unsafe fn fn_80066820(object: usize) {
 /// # Confidence
 /// high - the bounds, the `abs`, the strict `radius > distance` exit and the
 /// `0x20` iteration count are literal. The root goes through the already
-/// translated `crate::resource::archive::fn_802be470`, whose `f32`-narrowed
+/// translated `crate::resource::archive::egg_math_float_sqrt`, whose `f32`-narrowed
 /// result matches the `frsp` at `0x80066968`.
-pub unsafe fn fn_800668f0(mut record: usize, point: usize) -> u32 {
+pub unsafe fn d_actor_mng_floor_entry_buffer_check(mut record: usize, point: usize) -> u32 {
     let mut index: u32 = 0;
     loop {
         if platform::read_u32(record + 0x54) != 0 {
             let dx = (read_f32(record + 0x48) - read_f32(point)).abs();
             let dy = (read_f32(record + 0x4C) - read_f32(point + 0x04)).abs();
             let length =
-                crate::resource::archive::fn_802be470((dx * dx + dy * dy) as f64).abs() as f32;
+                crate::resource::archive::egg_math_float_sqrt((dx * dx + dy * dy) as f64).abs() as f32;
             if read_f32(record + 0x50) > length {
                 return 1;
             }
@@ -681,7 +681,7 @@ pub unsafe fn fn_800668f0(mut record: usize, point: usize) -> u32 {
 /// is on the *second* argument (the export's `(int)uVar10` is `r4`), and the
 /// `cntlzw` test at `0x80066B98` selects `count == 1` (Ghidra's `clz >> 5 == 0`
 /// label names the opposite branch while its bodies agree with the code).
-pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
+pub unsafe fn d_actor_mng_all_enemy_death(arg1: u32, mode: u32) -> u32 {
     let mut type_cursor = TYPE_TABLE_802EF340_A;
     let mut arg_cursor = ARG_TABLE_802EF368_A;
     let mut spawned: u32 = 0;
@@ -740,7 +740,7 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
             object as u32,
         );
 
-        let players = fn_8005fef0() as u32;
+        let players = da_py_mng_get_num_in_game() as u32;
         // observed 0x80066B9C: `rlwinm r0,r0,27,5,31` on the `cntlzw` word keeps
         // `clz >> 5`, so the flag is 1 only for `players == 1`.
         let single = players.wrapping_sub(1).leading_zeros() >> 5 == 1;
@@ -754,10 +754,10 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
                     0xFFFF_FFFF,
                     0,
                 );
-                fn_80060690(platform::read_u32(arg_cursor) as i32, 0);
+                da_py_mng_add_score(platform::read_u32(arg_cursor) as i32, 0);
             } else {
                 platform::call1(FN_800B35B0_A, position.as_ptr() as u32);
-                fn_80060460(0, 1, 1);
+                da_py_mng_add_rest(0, 1, 1);
             }
         } else if spawned < 8 {
             platform::call4(
@@ -767,10 +767,10 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
                 0xFFFF_FFFF,
                 0,
             );
-            fn_80060690(platform::read_u32(arg_cursor) as i32, 0xFFFF_FFFF);
+            da_py_mng_add_score(platform::read_u32(arg_cursor) as i32, 0xFFFF_FFFF);
         } else {
             platform::call1(FN_800B35B0_A, position.as_ptr() as u32);
-            fn_80060590(1);
+            da_py_mng_inc_rest_all(1);
         }
     }
 
@@ -819,7 +819,7 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
 /// # Safety
 /// `manager` must be writable for `0x48` bytes, the SDA records at
 /// `0x80429D40`/`0x80429D60`/`0x80429E00` must be live, and every present slot
-/// must resolve through [`fn_8005f900`].
+/// must resolve through [`da_py_mng_get_player`].
 ///
 /// # Confidence
 /// medium - the control flow, both flag tests, the four-byte candidate list and
@@ -828,21 +828,21 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
 /// form at `0x80066C7C`, and the fact that the `+0x34` store reads a fresh word
 /// (the two `lwz` at `0x80066DE0`/`0x80066DF4`), so a zero delay is not
 /// decremented below zero.
-pub unsafe fn fn_80066c60(manager: usize) {
-    let occupied = fn_8005ffb0();
+pub unsafe fn d_actor_mng_soroban_playercheck(manager: usize) {
+    let occupied = da_py_mng_get_entry_num();
     let inverted = (occupied ^ 1) as i32;
     let half = inverted >> 1;
     let masked = inverted & occupied as i32;
 
     if half.wrapping_sub(masked) < 0 {
         if (DActorMng::at(manager).unk_d()) as i8 != 0 {
-            let current = fn_8005f900((DActorMng::at(manager).unk_e()) as i8 as usize) as usize;
+            let current = da_py_mng_get_player((DActorMng::at(manager).unk_e()) as i8 as usize) as usize;
             let mut dropped = current == 0;
             if current != 0 {
-                if fn_80056cf0(current, 4) != 0 {
+                if da_pl_base_is_status(current, 4) != 0 {
                     dropped = true;
                 }
-                if fn_80056cf0(current, 0x53) != 0 {
+                if da_pl_base_is_status(current, 0x53) != 0 {
                     dropped = true;
                 }
             }
@@ -852,11 +852,11 @@ pub unsafe fn fn_80066c60(manager: usize) {
                 let mut found: u32 = 0;
                 let mut index: u32 = 0;
                 while index < 4 {
-                    let player = fn_8005f900(index as usize) as usize;
+                    let player = da_py_mng_get_player(index as usize) as usize;
                     if player != 0
                         && u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & (1u32 << index)
                             != 0
-                        && fn_80056cf0(player, 0x53) == 0
+                        && da_pl_base_is_status(player, 0x53) == 0
                         && call_actor_slot(player, 0xE0, 0) == 0
                     {
                         candidates[found as usize] = index as u8;
@@ -872,7 +872,7 @@ pub unsafe fn fn_80066c60(manager: usize) {
                     if PlUnk80429d40::at(record).unk_d() == 0 {
                         PlUnk80429d40::at(record).set_unk_f(1);
                     }
-                    let player = fn_8005f900(chosen as usize) as usize;
+                    let player = da_py_mng_get_player(chosen as usize) as usize;
                     let delay = (DaPlBase::at(player).unk_14d4() as u8).wrapping_add(1);
                     DActorMng::at(manager).set_unk_d(delay);
                     PlUnk80429d40::at(record).set_unk_e(chosen as u8);
@@ -972,7 +972,7 @@ pub unsafe fn fn_80066c60(manager: usize) {
 /// high - the `lbz` + `extsb.` zero test, the `extsb` of `+0x0E`, the `-1`
 /// sentinel and the tail branch were all verified in
 /// `0x80066EA0..0x80066EBC`.
-pub unsafe fn fn_80066ea0(this: usize) {
+pub unsafe fn d_actor_mng_soroban_fuki_execute(this: usize) {
     let slot: u32 = if DActorMng::at(this).unk_d() == 0 {
         0xFFFF_FFFF
     } else {
@@ -1022,7 +1022,7 @@ pub unsafe fn fn_80066ea0(this: usize) {
 /// `u16 != 0x19B` filter and the `vtable + 0x5C` indirection were verified in
 /// `0x80066EC0..0x80066F6C`. Only the registry roles are inferred, from the
 /// documented shape of [`FN_80162D50_E`].
-pub unsafe fn fn_80066ec0() {
+pub unsafe fn d_actor_mng_final_update() {
     let mut object = 0usize;
     loop {
         object = platform::call2(FN_80162D50_E, 0x019B, object as u32) as usize;
@@ -1068,14 +1068,14 @@ pub unsafe fn fn_80066ec0() {
 /// - Evidence: `work/ghidra/main-gb/export/80066f70_FUN_80066f70.c`
 ///
 /// # Arguments
-/// - `this`: the selection object, forwarded to [`fn_80066ea0`].
+/// - `this`: the selection object, forwarded to [`d_actor_mng_soroban_fuki_execute`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
 /// Whatever [`FN_80066C60_B`] does (it rewrites `+0x0D`/`+0x0E`/`+0x34`/`+0x40`
-/// and may play a sound), then the cursor rewrite of [`fn_80066ea0`].
+/// and may play a sound), then the cursor rewrite of [`d_actor_mng_soroban_fuki_execute`].
 ///
 /// # Safety
 /// `this` must be the live selection object the driver expects.
@@ -1083,7 +1083,7 @@ pub unsafe fn fn_80066ec0() {
 /// # Confidence
 /// high - two calls, the first with no arguments and the second with the saved
 /// `this`.
-pub unsafe fn fn_80066f70(this: usize) {
+pub unsafe fn d_actor_mng_execute(this: usize) {
     platform::call0(FN_80066C60_B);
-    fn_80066ea0(this);
+    d_actor_mng_soroban_fuki_execute(this);
 }

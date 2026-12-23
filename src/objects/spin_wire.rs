@@ -34,7 +34,7 @@ use crate::game::layouts::{DaSpinWire};
 /// # Confidence
 /// high - every store is explicit; `// inferred:` the wire-lift pairing comes
 /// from [`fn_8073c310`].
-pub unsafe fn fn_8073c2a0() -> usize {
+pub unsafe fn class_init_8073c2a0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x410) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -55,7 +55,7 @@ pub unsafe fn fn_8073c2a0() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - hanging-wire lift object from [`fn_8073c2a0`]; accessor
+/// * `actor` - hanging-wire lift object from [`class_init_8073c2a0`]; accessor
 ///   `+0x3E0`, resource `+0x3FC`, model `+0x400`.
 ///
 /// # Returns

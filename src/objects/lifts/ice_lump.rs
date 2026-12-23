@@ -37,7 +37,7 @@ use crate::game::layouts::{DaIceLumpParam1, DaIceLumpTarget};
 /// medium - all stores and calls are literal, but `0x80693F00` is not
 /// reconstructed and its return record layout is inferred from the single
 /// word load.
-pub unsafe fn fn_80694110(actor: usize) {
+pub unsafe fn initialize_state_wait_80694110(actor: usize) {
     DaIceLump::at(actor).set_unk_590(-1);
     if FBase::at(actor).params() & 0xF != 0 {
         let record = platform::call2(crate::platform::rel(0x8069_3F00), actor as u32, FBase::at(actor).params() & 0xF) as usize;
@@ -76,7 +76,7 @@ pub unsafe fn fn_80694110(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the mask and the conditional call are literal.
-pub unsafe fn fn_806941a0(actor: usize) {
+pub unsafe fn execute_state_wait_806941a0(actor: usize) {
     vmethod0(actor + 0x474, 0x14);
     if DaIceLump::at(actor).unk_584() & 4 != 0 {
         abi_call1!(crate::platform::rel(0x8069_3BE0), actor);
@@ -204,7 +204,7 @@ pub unsafe fn fn_806938b0(actor: usize) {
 /// # Confidence
 /// high - the table geometry and both helper vtables are explicit; the class
 /// name is `// unknown:`.
-pub unsafe fn fn_806936b0() -> usize {
+pub unsafe fn class_init_806936b0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5A0) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

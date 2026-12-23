@@ -38,7 +38,7 @@ use crate::game::layouts::LytPane;
 ///
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:`.
-pub unsafe fn fn_807a8a90(actor: usize) -> usize {
+pub unsafe fn otasuke_info_construct(actor: usize) -> usize {
     let otasuke_info = DOtasukeInfo::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -408,7 +408,7 @@ pub unsafe fn fn_807a9150(actor: usize) {
 ///
 /// # Confidence
 /// high - all four calls, the three animation ids and the bit set are literal.
-pub unsafe fn fn_807a9220(actor: usize) {
+pub unsafe fn otasuke_info_execute_state_initial(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     abi_call1!(0x800C_9500, actor + DOtasukeInfo::OFFSET_LAYOUT);
     abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 1, 0);
@@ -444,7 +444,7 @@ pub unsafe fn fn_807a9220(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the guard, the animation id and the descriptor are literal.
-pub unsafe fn fn_807a9310(actor: usize) {
+pub unsafe fn otasuke_info_execute_state_open_anime_end_wait(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     if abi_call1!(0x800C_9640, actor + DOtasukeInfo::OFFSET_LAYOUT) == 0 {
         otasuke_info.set_page_latch(0);
@@ -475,7 +475,7 @@ pub unsafe fn fn_807a9310(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the `-1` argument and the descriptor are literal.
-pub unsafe fn fn_807a93a0(actor: usize) {
+pub unsafe fn otasuke_info_execute_state_first_button_change_anime_end_wait(actor: usize) {
     if abi_call2!(0x800C_9610, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_34A0));
     }
@@ -511,7 +511,7 @@ pub unsafe fn fn_807a93a0(actor: usize) {
 /// # Confidence
 /// medium - every guard, id and descriptor is literal; the roles of
 /// `0x800B63A0`'s button ids and of the `0x900` virtual are `// unknown:`.
-pub unsafe fn fn_807a9420(actor: usize) {
+pub unsafe fn otasuke_info_execute_state_select(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     if otasuke_info.unk_26b() != 0 {
         return;
@@ -576,7 +576,7 @@ pub unsafe fn fn_807a9420(actor: usize) {
 ///
 /// # Confidence
 /// high - the cue, the four animation ids and the two branches are literal.
-pub unsafe fn fn_807a95c0(actor: usize) {
+pub unsafe fn otasuke_info_initialize_state_button_change_anime_end_wait(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
     abi_call1!(0x800C_9500, actor + DOtasukeInfo::OFFSET_LAYOUT);
@@ -611,7 +611,7 @@ pub unsafe fn fn_807a95c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the guard and the descriptor are literal.
-pub unsafe fn fn_807a9660(actor: usize) {
+pub unsafe fn otasuke_info_execute_state_button_change_anime_end_wait(actor: usize) {
     if abi_call1!(0x800C_9640, actor + DOtasukeInfo::OFFSET_LAYOUT) == 0 {
         vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_34A0));
     }
@@ -638,7 +638,7 @@ pub unsafe fn fn_807a9660(actor: usize) {
 ///
 /// # Confidence
 /// high - both animation ids and the cue are literal.
-pub unsafe fn fn_807a96d0(actor: usize) {
+pub unsafe fn otasuke_info_initialize_state_hit_anime_end_wait(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     if otasuke_info.page_latch() == 0 {
         abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 8, 0);
@@ -676,7 +676,7 @@ pub unsafe fn fn_807a96d0(actor: usize) {
 /// high - every guard, callee and descriptor is literal; the pause-controller
 /// field at `0x80429FD8 + 0x1C` is `// inferred:` from
 /// `docs/COVERAGE_WAVE16_ENGINE.md`.
-pub unsafe fn fn_807a9730(actor: usize) {
+pub unsafe fn otasuke_info_execute_state_hit_anime_end_wait(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     if abi_call2!(0x800C_9610, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
@@ -725,7 +725,7 @@ pub unsafe fn fn_807a9730(actor: usize) {
 ///
 /// # Confidence
 /// high - the animation id, the cue and the two calls are literal.
-pub unsafe fn fn_807a9840(actor: usize) {
+pub unsafe fn otasuke_info_initialize_state_clouse_anime_end_wait(actor: usize) {
     abi_call1!(0x800C_9500, actor + DOtasukeInfo::OFFSET_LAYOUT);
     abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xB, 0);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
@@ -758,7 +758,7 @@ pub unsafe fn fn_807a9840(actor: usize) {
 /// # Confidence
 /// medium - every call, guard and store is literal; the two manager roles are
 /// `// inferred:` from the addresses.
-pub unsafe fn fn_807a98a0(actor: usize) {
+pub unsafe fn otasuke_info_execute_state_clouse_anime_end_wait(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     if abi_call2!(0x800C_9610, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
@@ -826,7 +826,7 @@ pub unsafe fn fn_807a9960() {
 ///
 /// # Confidence
 /// high - the guard, the call and the store are literal.
-pub unsafe fn fn_807a9970(actor: usize) {
+pub unsafe fn otasuke_info_finalize_state_clouse_anime_end_wait(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     if platform::read_i32(0x8042_A204) == 0 {
         // unknown: 0x8019CC70 releases the mode-0 driver.

@@ -1,6 +1,6 @@
 //! `dWmSeManager_c`: the world-map sound manager, 16 functions.
 //!
-//! Start at [`fn_80103ed0`] (its first function). The fields are typed by the
+//! Start at [`se_param_t_dtor`] (its first function). The fields are typed by the
 //! [`DWmSeManager`] view of guest memory
 //! (`layouts/worldmap/dWmSeManager_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -18,7 +18,7 @@ use crate::game::layouts::{DWmSeManager};
 /// positive.
 ///
 /// `// unknown:` Ghidra shows `FUN_802B9280()` with no arguments. The sibling
-/// destructor [`fn_80103000`] calls `FUN_802B9280(param_1)`, so the object
+/// destructor [`effect_param_t_dtor`] calls `FUN_802B9280(param_1)`, so the object
 /// pointer is the probable `r3` value, but this body does not prove it. The
 /// translation preserves the evidence call0.
 ///
@@ -41,7 +41,7 @@ use crate::game::layouts::{DWmSeManager};
 ///
 /// # Confidence
 /// high - control flow is clear and `r3` is `base` at the call.
-pub unsafe fn fn_80103ed0(base: usize, count: i32) -> usize {
+pub unsafe fn se_param_t_dtor(base: usize, count: i32) -> usize {
     if base != 0 && count > 0 {
         // observed 0x80103EF4: `r3` is still `base` (the delete takes it).
         platform::call1(FUN_802B9280, base as u32);
@@ -101,7 +101,7 @@ pub unsafe fn wm_effect_manager_destroy() {
 /// Runs the effect-slot destructor and optionally frees the base.
 ///
 /// Calls `0x802DCA98(base + 0x24, 0x80103ED0, 0x34, 0x1E)`, which walks
-/// `0x1E` objects of `0x34` bytes and invokes [`fn_80103ed0`] on each. When
+/// `0x1E` objects of `0x34` bytes and invokes [`se_param_t_dtor`] on each. When
 /// `free_base > 0` it then calls `0x802B9280(base)`. Returns `base` unchanged.
 ///
 /// # Original
@@ -283,7 +283,7 @@ pub unsafe fn wm_effect_pool_init(base: usize) {
 ///
 /// The byte is `base + index * 0x34 + 0x50`. This is the pool that
 /// [`wm_effect_pool_init`] fills; it is unrelated to the `0x150`-byte pool's
-/// [`fn_801034e0`].
+/// [`d_wm_effect_manager_end_effect`].
 ///
 /// # Original
 /// - Ghidra: `FUN_801055D0` at `0x801055D0` (20 bytes)

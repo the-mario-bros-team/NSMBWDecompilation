@@ -39,7 +39,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dModelPlayArrow_c` table and vtable family.
-pub unsafe fn fn_806254b0(actor: usize) -> usize {
+pub unsafe fn model_play_base_construct(actor: usize) -> usize {
     let model_play_base = DModelPlayBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -75,7 +75,7 @@ pub unsafe fn fn_806254b0(actor: usize) -> usize {
 // object are `0x80825888` / `0x80825908`, i.e. the `StartWait` and `Action`
 // entries that [`fn_80626240`] registers as `dModelPlayBase_c::StateID_*`.
 // `+0x27F` is the busy byte, `+0x284` a two-valued mode word and `+0x288` the
-// coin counter that [`fn_80625ed0`] decrements.
+// coin counter that [`model_play_base_initialize_state_collection_coin_count`] decrements.
 // ---------------------------------------------------------------------------
 
 /// Frees a model-play screen object that has no embedded sub-object.
@@ -382,7 +382,7 @@ pub unsafe fn fn_80625ac0(screen: usize) {
 /// # Confidence
 /// high - the mask, the animation ids, the sound id and the flag store are
 /// literal.
-pub unsafe fn fn_80625bf0(screen: usize) {
+pub unsafe fn model_play_base_initialize_state_on_stage_anime_end_wait(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     let widget = model_play_base.unk_244() as usize;
     LytPane::at(widget as usize).set_flags_bb(LytPane::at(widget as usize).flags_bb() & 0xFE | 1);
@@ -416,7 +416,7 @@ pub unsafe fn fn_80625bf0(screen: usize) {
 ///
 /// # Confidence
 /// high - guard, descriptor and dispatch are literal.
-pub unsafe fn fn_80625c70(screen: usize) {
+pub unsafe fn model_play_base_execute_state_on_stage_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DModelPlayBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DModelPlayBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5908));
     }
@@ -445,7 +445,7 @@ pub unsafe fn fn_80625c70(screen: usize) {
 ///
 /// # Confidence
 /// high - the comparison, both animation ids and the sound id are literal.
-pub unsafe fn fn_80625d90(screen: usize) {
+pub unsafe fn model_play_base_initialize_state_date_scroll(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     if (model_play_base.unk_284() as i32) == 1 {
         abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 2, 0);
@@ -456,7 +456,7 @@ pub unsafe fn fn_80625d90(screen: usize) {
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7D, 1);
 }
 
-/// Second copy of [`fn_80625c70`] for the sibling state slot.
+/// Second copy of [`model_play_base_execute_state_on_stage_anime_end_wait`] for the sibling state slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80625e10` at `0x80625e10` (88 bytes)
@@ -478,8 +478,8 @@ pub unsafe fn fn_80625d90(screen: usize) {
 /// `screen` must be live with a valid state object at `+0x70`.
 ///
 /// # Confidence
-/// high - byte-identical guard and dispatch to [`fn_80625c70`].
-pub unsafe fn fn_80625e10(screen: usize) {
+/// high - byte-identical guard and dispatch to [`model_play_base_execute_state_on_stage_anime_end_wait`].
+pub unsafe fn model_play_base_execute_state_date_scroll(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DModelPlayBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DModelPlayBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5908));
     }
@@ -508,7 +508,7 @@ pub unsafe fn fn_80625e10(screen: usize) {
 ///
 /// # Confidence
 /// high - the comparison, both animation ids and the store are literal.
-pub unsafe fn fn_80625e70(screen: usize) {
+pub unsafe fn model_play_base_finalize_state_date_scroll(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     if (model_play_base.unk_284() as i32) == 1 {
         abi_call3!(0x800C_93D0, screen + DModelPlayBase::OFFSET_LAYOUT, 2, 0);
@@ -545,7 +545,7 @@ pub unsafe fn fn_80625e70(screen: usize) {
 /// `0x80625970` itself is `// partial:` (its export is a bad-instruction halt,
 /// so only its address survives), and the counter role is `// inferred:` from
 /// [`fn_806258d0`].
-pub unsafe fn fn_80625ed0(screen: usize) {
+pub unsafe fn model_play_base_initialize_state_collection_coin_count(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     model_play_base.set_unk_288(((model_play_base.unk_288() as i32) - 1) as u32);
     // partial: 0x80625970 is a 24-byte function whose export is
@@ -557,7 +557,7 @@ pub unsafe fn fn_80625ed0(screen: usize) {
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA8, 1);
 }
 
-/// Third copy of [`fn_80625c70`] for the sibling state slot.
+/// Third copy of [`model_play_base_execute_state_on_stage_anime_end_wait`] for the sibling state slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80625f40` at `0x80625f40` (88 bytes)
@@ -579,8 +579,8 @@ pub unsafe fn fn_80625ed0(screen: usize) {
 /// `screen` must be live with a valid state object at `+0x70`.
 ///
 /// # Confidence
-/// high - byte-identical guard and dispatch to [`fn_80625c70`].
-pub unsafe fn fn_80625f40(screen: usize) {
+/// high - byte-identical guard and dispatch to [`model_play_base_execute_state_on_stage_anime_end_wait`].
+pub unsafe fn model_play_base_execute_state_collection_coin_count(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DModelPlayBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DModelPlayBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5908));
     }
@@ -608,7 +608,7 @@ pub unsafe fn fn_80625f40(screen: usize) {
 ///
 /// # Confidence
 /// high - one literal call and one literal store.
-pub unsafe fn fn_80625fb0(screen: usize) {
+pub unsafe fn model_play_base_initialize_state_exit_anime_end_wait(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 4, 0);
     model_play_base.set_unk_27f(1);
@@ -637,8 +637,8 @@ pub unsafe fn fn_80625fb0(screen: usize) {
 ///
 /// # Confidence
 /// high - guard, descriptor and dispatch are literal; only the descriptor
-/// differs from [`fn_80625c70`].
-pub unsafe fn fn_80625ff0(screen: usize) {
+/// differs from [`model_play_base_execute_state_on_stage_anime_end_wait`].
+pub unsafe fn model_play_base_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DModelPlayBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DModelPlayBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5888));
     }

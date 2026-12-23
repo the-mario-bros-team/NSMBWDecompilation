@@ -298,7 +298,7 @@ pub unsafe fn fn_806f51f0(interface: usize, object: u32) -> u32 {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806ef6a0`]; resource `+0x400`, model
+/// * `actor` - object built by [`da_manhole_c_class_init`]; resource `+0x400`, model
 ///   `+0x404`, accessor `+0x3D0`.
 ///
 /// # Returns

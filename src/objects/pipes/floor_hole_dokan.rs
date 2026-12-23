@@ -54,7 +54,7 @@ use crate::game::layouts::{DaFloorHoleDokanNode};
 /// `ldexpf` guards are compiler noise. The three register copies that feed
 /// `0x800DB7D0` are `fneg f3,f1`, `fmr f4,f2`, `fmr f5,f3` (`0xFC600850`,
 /// `0xFC801090`, `0xFCA01890`), i.e. `(400.0, 0.0, -400.0, 0.0, -400.0)`.
-pub unsafe fn fn_80683200(this: usize) {
+pub unsafe fn execute_state_move_80683200(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8068_2F40u32), || fn_80682f40(this));
     abi_call1!(crate::platform::rel(0x8068_30D0), this);
 
@@ -269,7 +269,7 @@ pub unsafe fn fn_806829c0(actor: usize) {
 ///
 /// # Confidence
 /// high - every table and holder is explicit; the class name is `// unknown:`.
-pub unsafe fn fn_80682120() -> usize {
+pub unsafe fn class_init_80682120() -> usize {
     let object = abi_call1!(0x8016_28C0, 0xAD8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -311,11 +311,11 @@ pub unsafe fn fn_80682120() -> usize {
 // board records from `+0x3D4` (and a mirror group from `+0x680`), two
 // 0x114-byte `Wm_jr_crumble01`/`Wm_jr_crumble02` effect blocks at `+0x678`,
 // the model holder at `+0x544` and the NW4R animation block at `+0x584`.
-// The base class (vtable `0x807ED3E8`) is built by [`fn_80683750`] and torn
-// down by [`fn_806837d0`]; the derived in-place constructor
-// [`fn_80684a30`] installs vtable `0x807EDB10` instead. The 0x18-byte
+// The base class (vtable `0x807ED3E8`) is built by [`da_floor_jr_a_da_floor_jr_a_c`] and torn
+// down by [`da_floor_jr_a_destruct`]; the derived in-place constructor
+// [`da_floor_jr_c_da_floor_jr_c_c`] installs vtable `0x807EDB10` instead. The 0x18-byte
 // interface records at the end of the window belong to the `0x4D4` block of
-// the object built by [`fn_806856e0`].
+// the object built by [`da_floor_jr_c_mgr_da_floor_jr_c_mgr_c`].
 // ---------------------------------------------------------------------------
 
 /// Reports a landing hit for the player standing on one board slot.

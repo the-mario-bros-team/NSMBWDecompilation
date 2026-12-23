@@ -65,7 +65,7 @@ pub unsafe fn fn_8074a390() -> usize {
 
 /// Destroys a state object and optionally releases its storage.
 ///
-/// Twin of [`fn_8074a1b0`] for the `0x3F8`-byte family: `0x8015F800` followed
+/// Twin of [`da_waki_kokoopa_fire_create`] for the `0x3F8`-byte family: `0x8015F800` followed
 /// by `0x802B9280` when `free` is positive.
 ///
 /// # Original

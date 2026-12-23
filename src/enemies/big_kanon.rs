@@ -39,9 +39,9 @@ const BRRES_PATH: usize = 0x80B5_28A0;
 const MODEL_NAME: usize = 0x80B5_28B0;
 /// Clip name bound to +0x70C (fn_80a9faf0).
 const CLIP_NAME: usize = 0x80B5_28B8;
-/// Class vtable written at +0x60 by the constructor (fn_80a9e5b0).
+/// Class vtable written at +0x60 by the constructor (da_en_big_kanon_c_class_init).
 const VT_BIG_KANON: usize = 0x80B5_2918;
-/// Descriptor pointer written to +0x524 by the constructor (fn_80a9e5b0).
+/// Descriptor pointer written to +0x524 by the constructor (da_en_big_kanon_c_class_init).
 const KARON_DESCRIPTOR: usize = 0x80B5_2B98;
 /// Vtable of the +0x70C holder.
 const VT_HOLDER: usize = 0x80B3_30E0;
@@ -602,7 +602,7 @@ pub unsafe fn fn_80a9f770(this: usize, param: u32) {
 /// medium - all five calls, both `0x802DC9A0` registrations and every store are
 /// literal; `0x80094E80`'s receiver is the fresh allocation left in `r3`, which
 /// the export drops, and the callee roles are inferred from the record layouts.
-pub unsafe fn fn_80a9e5b0() -> usize {
+pub unsafe fn da_en_big_kanon_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x880) as usize;
     let kanon = DaEnKanon::at(actor as usize);
     if actor == 0 {

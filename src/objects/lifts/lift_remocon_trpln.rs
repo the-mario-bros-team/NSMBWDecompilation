@@ -37,7 +37,7 @@ use crate::game::layouts::{DaEnLiftRemoconTrplnNode, DaEnLiftRemoconTrplnRecord}
 ///
 /// # Confidence
 /// high - the size, the vtable and all the stores are literal.
-pub unsafe fn fn_80ab9a30() -> usize {
+pub unsafe fn class_init_80ab9a30() -> usize {
     let object = call1(FN_801628C0, 0x548) as usize;
     if object != 0 {
         call1(FN_80064110, object as u32);

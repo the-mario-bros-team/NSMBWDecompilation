@@ -32,7 +32,7 @@ use crate::game::layouts::{DAcCursorPosition};
 ///
 /// # Confidence
 /// high - one multiply, one add and one store, all literal.
-pub unsafe fn fn_8010f7a0(object: usize, index: u32) {
+pub unsafe fn set_lyt(object: usize, index: u32) {
     DAcCursor::at(object).set_unk_604((object + index as usize * 0x98 + 0x144) as u32);
 }
 
@@ -63,7 +63,7 @@ pub unsafe fn fn_8010f7a0(object: usize, index: u32) {
 /// # Confidence
 /// medium - the branch ladder and every store are literal; the SDA roles are
 /// inferred from the surrounding warning code.
-pub unsafe fn fn_8010f600(object: usize) -> u32 {
+pub unsafe fn execute_8010f600(object: usize) -> u32 {
     let previous = platform::read_u8(W103_SDA_5394) as i8;
     let pads = platform::call1(
         W103_FUN_802BC8F0,

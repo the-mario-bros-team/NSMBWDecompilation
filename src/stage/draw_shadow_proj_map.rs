@@ -8,7 +8,7 @@
 use crate::game::stage::*;
 
 
-/// Second entry point of the [`fn_8008b2e0`] tail wrapper (`0x8008B500`).
+/// Second entry point of the [`d_make_shadow_tex_create`] tail wrapper (`0x8008B500`).
 ///
 /// # Original
 /// - Ghidra: `FUN_8008b500` at `0x8008B500` (12 bytes)
@@ -31,9 +31,9 @@ use crate::game::stage::*;
 /// The same requirements as [`stage_block_spawn`].
 ///
 /// # Confidence
-/// medium - identical body to [`fn_8008b2e0`]; the forwarded arguments are
+/// medium - identical body to [`d_make_shadow_tex_create`]; the forwarded arguments are
 /// inferred from the callee's signature.
-pub unsafe fn fn_8008b500(
+pub unsafe fn d_draw_shadow_proj_map_create(
     this: usize,
     resource: u32,
     a3: u32,

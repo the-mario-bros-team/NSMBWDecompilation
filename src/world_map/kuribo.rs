@@ -1,6 +1,6 @@
 //! `daWmKuribo_c`: the Goomba of the world map (`kuribo` model), 10 functions.
 //!
-//! Start at [`fn_80792110`] (it loads the model resources). The fields are
+//! Start at [`da_wm_kuribo_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmKuribo`] view of guest memory
 //! (`layouts/worldmap/daWmKuribo_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -55,7 +55,7 @@ const STR_SKL_ROOT: usize = 0x8081_B110;
 /// # Confidence
 /// medium - every store and call is literal; `0x800F5FD0` and `0x800F6F40`
 /// are printed without their `this` argument, which is re-supplied.
-pub unsafe fn fn_80791e60(object: usize) -> usize {
+pub unsafe fn da_wm_kuribo_ctor(object: usize) -> usize {
     let kuribo = DaWmKuribo::at(object);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, object);
@@ -109,7 +109,7 @@ pub unsafe fn fn_80791e60(object: usize) -> usize {
 /// medium - the strides, counts and names are literal; the two single-name
 /// pointers at `0x8081B0C0`/`0x8081B0C4` cannot be resolved from the export and
 /// the callees are unnamed NW4R helpers.
-pub unsafe fn fn_80792110(this: usize) {
+pub unsafe fn da_wm_kuribo_create_model(this: usize) {
     let kuribo = DaWmKuribo::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,

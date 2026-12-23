@@ -249,7 +249,7 @@ mod from_path {
 /// # Confidence
 /// medium - control flow and argument order are exact; the node API's meaning
 /// comes from its own pseudocode.
-pub unsafe fn fn_8000d190(this: usize, key: u32, value: u32) {
+pub unsafe fn d3d_set_mat_cull_mode(this: usize, key: u32, value: u32) {
     let manager = Bmdl::at(this).scn_obj();
 
     // observed 0x8000D1B8..0x8000D1F0: cast manager, keep it only if the
@@ -304,7 +304,7 @@ pub unsafe fn fn_8000d190(this: usize, key: u32, value: u32) {
 /// # Confidence
 /// medium - the loop and the two stack temporaries are exact; the node API is
 /// opaque.
-pub unsafe fn fn_8000d260(this: usize, param_2: u32, param_3: u32) {
+pub unsafe fn d3d_reset_tev_color_all(this: usize, param_2: u32, param_3: u32) {
     // observed 0x8000D288: `bl 0x80168400` with r3 still holding `this`.
     let mut collection = crate::platform::GuestLocal::new( call1(FN_80168400, this as u32));
 
@@ -352,7 +352,7 @@ pub unsafe fn fn_8000d260(this: usize, param_2: u32, param_3: u32) {
     }
 }
 
-/// `0x8000D3B0` - same walk as [`fn_8000d260`], using the second node
+/// `0x8000D3B0` - same walk as [`d3d_reset_tev_color_all`], using the second node
 /// evaluator pair (`0x8023D460` to read, `0x8023D520` to write).
 ///
 /// The two functions differ only in those two callees; everything else
@@ -371,15 +371,15 @@ pub unsafe fn fn_8000d260(this: usize, param_2: u32, param_3: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same call set as [`fn_8000d260`] with `0x8023D460`/`0x8023D520` instead of
+/// Same call set as [`d3d_reset_tev_color_all`] with `0x8023D460`/`0x8023D520` instead of
 /// `0x8023D300`/`0x8023D3C0`.
 ///
 /// # Safety
-/// Same contract as [`fn_8000d260`].
+/// Same contract as [`d3d_reset_tev_color_all`].
 ///
 /// # Confidence
-/// medium - see [`fn_8000d260`].
-pub unsafe fn fn_8000d3b0(this: usize, param_2: u32, param_3: u32) {
+/// medium - see [`d3d_reset_tev_color_all`].
+pub unsafe fn d3d_reset_tev_k_color_all(this: usize, param_2: u32, param_3: u32) {
     let mut collection = crate::platform::GuestLocal::new( call1(FN_80168400, this as u32));
 
     let manager = Bmdl::at(this).scn_obj();
@@ -445,7 +445,7 @@ pub unsafe fn fn_8000d3b0(this: usize, param_2: u32, param_3: u32) {
 ///
 /// # Confidence
 /// medium - the byte copy is exact; the meaning of the four bytes is unknown.
-pub unsafe fn fn_8000d5b0(out: usize, context: u32, key: u32, param_4: u32) -> u32 {
+pub unsafe fn d3d_get_tev_k_color(out: usize, context: u32, key: u32, param_4: u32) -> u32 {
     let mut collection = crate::platform::GuestLocal::new( call1(FN_80168400, context));
 
     // observed 0x8000D5EC..0x8000D608: find by key, follow the relative
@@ -490,11 +490,11 @@ pub unsafe fn fn_8000d5b0(out: usize, context: u32, key: u32, param_4: u32) -> u
 /// Calls `0x8025C960`, `0x8025C8E0`; one virtual cast.
 ///
 /// # Safety
-/// Same contract as [`fn_8000d190`].
+/// Same contract as [`d3d_set_mat_cull_mode`].
 ///
 /// # Confidence
 /// medium - exact control flow; the selector's consumer is opaque.
-pub unsafe fn fn_8000d660(this: usize, param_2: u32, param_3: i32) {
+pub unsafe fn d3d_set_node_visibility(this: usize, param_2: u32, param_3: i32) {
     let manager = Bmdl::at(this).scn_obj();
     let mut cast_ok = false;
     if manager != 0 && is_instance_of(manager, TYPE_DESCRIPTOR_802F8FF0) != 0 {
@@ -542,7 +542,7 @@ pub unsafe fn fn_8000d660(this: usize, param_2: u32, param_3: i32) {
 /// # Confidence
 /// medium - register use was checked against the assembly; only the
 /// meaning of the model flags is inferred.
-pub unsafe fn fn_8000de70(
+pub unsafe fn d3d_rtex_line_create(
     this: usize,
     point: usize,
     speed: f32,
@@ -602,8 +602,8 @@ pub unsafe fn fn_8000de70(
 /// `this` valid up to `+0xC36`; `path` accepted by `0x802C7B70`.
 ///
 /// # Confidence
-/// medium - mirror image of [`fn_8000de70`] with a different path source.
-pub unsafe fn fn_8000e840(
+/// medium - mirror image of [`d3d_rtex_line_create`] with a different path source.
+pub unsafe fn d3d_rtex_move_pipe_create(
     this: usize,
     path: u32,
     pose: i32,
@@ -658,7 +658,7 @@ pub unsafe fn fn_8000e840(
 /// high for the loop; included as a layout helper for the rail record (it is
 /// called from `0x8000F950`, which is a next target, not from the translated
 /// set here).
-pub unsafe fn fn_8000e030(this: usize) -> f32 {
+pub unsafe fn d3d_rtex_move_pipe_acm_l_len_total(this: usize) -> f32 {
     let pipe = RtexMovePipe::at(this);
     let count = pipe.segment_count() as usize;
     let base = pipe.segments() as usize;
@@ -679,7 +679,7 @@ pub unsafe fn fn_8000e030(this: usize) -> f32 {
 
 /// Writes one word into every element of a node collection.
 ///
-/// This is the same collection walk as [`fn_8000d3b0`], reduced to a single
+/// This is the same collection walk as [`d3d_reset_tev_k_color_all`], reduced to a single
 /// value: for each element it resolves the node payload through the element's
 /// `+0x3C` relative offset, adds the 0x20-byte node header, and calls the
 /// node writer `0x8023D3C0` with the caller's second argument and word value.
@@ -711,7 +711,7 @@ pub unsafe fn fn_8000e030(this: usize) -> f32 {
 /// # Confidence
 /// high - the loop and the four calls are explicit; the node API itself is
 /// opaque.
-pub unsafe fn fn_8000f0f0(handle_addr: usize, param_2: u32, param_3: usize) {
+pub unsafe fn d3d_set_res_tev_color_all(handle_addr: usize, param_2: u32, param_3: usize) {
     let mut index: u32 = 0;
     loop {
         // observed: `FUN_8023b8c0(param_1)` - the count is re-read on every
@@ -774,7 +774,7 @@ pub unsafe fn fn_8000f0f0(handle_addr: usize, param_2: u32, param_3: usize) {
 ///
 /// # Confidence
 /// high for the arithmetic; low for the record's meaning.
-pub unsafe fn fn_8000d0a0(this: usize, value: usize, index_a: i32, index_b: i32) {
+pub unsafe fn d3d_rtex_quad_many_twin_set_ofs(this: usize, value: usize, index_a: i32, index_b: i32) {
     let offset = index_a
         .wrapping_mul(0x3390)
         .wrapping_add(index_b.wrapping_mul(0xC)) as isize;
@@ -804,26 +804,26 @@ pub unsafe fn fn_8000d0a0(this: usize, value: usize, index_a: i32, index_b: i32)
 /// * `this` - follower object; `+0xD14` and `+0xD18` are written.
 /// * `point` - readable pointer to the first 12-byte rail point. Only its
 ///   first word is copied into the local one-word buffer.
-/// * `pose` - forwarded to [`fn_8000de70`] in `r5`.
-/// * `arg_a` - forwarded to [`fn_8000de70`] in `r6`.
-/// * `arg_b` - forwarded to [`fn_8000de70`] in `r7`.
+/// * `pose` - forwarded to [`d3d_rtex_line_create`] in `r5`.
+/// * `arg_a` - forwarded to [`d3d_rtex_line_create`] in `r6`.
+/// * `arg_b` - forwarded to [`d3d_rtex_line_create`] in `r7`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes two zero words at `+0xD14`/`+0xD18`, then calls [`fn_8000de70`]
+/// Writes two zero words at `+0xD14`/`+0xD18`, then calls [`d3d_rtex_line_create`]
 /// with speed `8.0f`. That callee stores the speed and clears the rail count.
 ///
 /// # Safety
 /// `this` must be valid up to `+0xD18`; `point` must be readable for four
-/// bytes; the forwarded arguments must be acceptable to [`fn_8000de70`].
+/// bytes; the forwarded arguments must be acceptable to [`d3d_rtex_line_create`].
 ///
 /// # Confidence
 /// medium - the body and constants are exact. Ghidra shows only `(this,
 /// point)`, because the original leaves `r5..r7` untouched for
-/// [`fn_8000de70`]; they are exposed here as explicit parameters.
-pub unsafe fn fn_8000d7e0(
+/// [`d3d_rtex_line_create`]; they are exposed here as explicit parameters.
+pub unsafe fn d3d_rtex_kinoko_kuki_create(
     this: usize,
     point: usize,
     pose: i32,
@@ -839,7 +839,7 @@ pub unsafe fn fn_8000d7e0(
     // observed 0x8000D81C..0x8000D830: copy one word, then `bl 0x8000DE70`
     // with f1 = 8.0f and r3/r4 as below.
     let mut local = crate::platform::GuestLocal::new( [platform::read_u32(point)]);
-    crate::platform::in_frame(0x8000_DE70, || fn_8000de70(
+    crate::platform::in_frame(0x8000_DE70, || d3d_rtex_line_create(
         this,
         local.as_mut_ptr() as usize,
         read_f32(F32_SPEED_8042B0E8),

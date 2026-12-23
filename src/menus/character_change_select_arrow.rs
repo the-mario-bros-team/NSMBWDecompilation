@@ -42,7 +42,7 @@ use crate::game::layouts::LytPane;
 ///
 /// # Confidence
 /// medium - states are explicit; the exact animation names are not recovered.
-pub unsafe fn fn_80601380(screen: usize) {
+pub unsafe fn character_change_select_arrow_execute_state_hit_anime_end_wait(screen: usize) {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation".
@@ -112,7 +112,7 @@ pub unsafe fn fn_80601380(screen: usize) {
 ///
 /// # Confidence
 /// high - the short body is fully explicit.
-pub unsafe fn fn_80601500(screen: usize) {
+pub unsafe fn character_change_select_arrow_initialize_state_exit_anime_end_wait(screen: usize) {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
     if (character_change_select_arrow.unk_250() as i32) == 2 {
         character_change_select_arrow.set_unk_250(3);
@@ -151,7 +151,7 @@ pub unsafe fn fn_80601500(screen: usize) {
 ///
 /// # Confidence
 /// high - two explicit calls.
-pub unsafe fn fn_80601590(screen: usize) {
+pub unsafe fn character_change_select_arrow_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call1!(0x800C_9640, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT) == 0 {
         vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2918));
     }
@@ -160,7 +160,7 @@ pub unsafe fn fn_80601590(screen: usize) {
 /// Starts the out animation of whichever select arrow is still in state 2.
 ///
 /// The character-change select screen keeps the left arrow state at `+0x250`
-/// and the right arrow state at `+0x254`; see [`fn_80601500`], which advances
+/// and the right arrow state at `+0x254`; see [`character_change_select_arrow_initialize_state_exit_anime_end_wait`], which advances
 /// the same two words.
 ///
 /// # Original
@@ -183,7 +183,7 @@ pub unsafe fn fn_80601590(screen: usize) {
 /// # Confidence
 /// high - the two `lwz 0x250/0x254` compares, the `li r4,2`/`li r4,3` and both
 /// call displacements are literal; `0x800C9380` stays address-only.
-pub unsafe fn fn_80601210(screen: usize) {
+pub unsafe fn character_change_select_arrow_initialize_state_exit_wait(screen: usize) {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
     if (character_change_select_arrow.unk_250() as i32) == 2 {
         // unknown: 0x800C9380 plays an NW4R layout entry animation by index.
@@ -225,7 +225,7 @@ pub unsafe fn fn_80601210(screen: usize) {
 /// high - both descriptors are built literally by `lis 0x8082` +
 /// `addi 0x29D8`/`addi 0x2A18`, and the `bcctr` at `0x806012B0` closes the
 /// set-flag path with the `b 0x806012DC` epilogue jump confirmed separately.
-pub unsafe fn fn_80601270(screen: usize) {
+pub unsafe fn character_change_select_arrow_execute_state_exit_wait(screen: usize) {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
     if character_change_select_arrow.unk_26b() == 0 {
         if (character_change_select_arrow.unk_258() as i32) != 0 {
@@ -266,7 +266,7 @@ pub unsafe fn fn_80601270(screen: usize) {
 /// # Confidence
 /// high - both state compares and all four animation indices are literal; the
 /// `stb r0,0x26A(r31)` at `0x80601368` is the only store.
-pub unsafe fn fn_80601300(screen: usize) {
+pub unsafe fn character_change_select_arrow_initialize_state_hit_anime_end_wait(screen: usize) {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
     if (character_change_select_arrow.unk_258() as i32) == 2 {
         // unknown: 0x800C9490 stops an NW4R layout animation by index.
@@ -300,7 +300,7 @@ pub unsafe fn fn_80601300(screen: usize) {
 /// Probes `0x800C9610(this+0x70, i)` for `i = 0, 1, 6, 7`; when all four
 /// report idle it calls vtable slot `+0x18` of `this+0x208` with the
 /// descriptor `0x8082_2998` (the "no transition matched" state used by
-/// [`fn_80601380`]).
+/// [`character_change_select_arrow_execute_state_hit_anime_end_wait`]).
 ///
 /// # Safety
 /// `this+0x70` must be a live layout handle and `+0x208` a live interface
@@ -309,8 +309,8 @@ pub unsafe fn fn_80601300(screen: usize) {
 /// # Confidence
 /// high - the four probe indices, the short-circuit order and the descriptor
 /// are literal; the descriptor's meaning is inferred from the sibling
-/// [`fn_80601380`].
-pub unsafe fn fn_806010f0(this: usize) {
+/// [`character_change_select_arrow_execute_state_hit_anime_end_wait`].
+pub unsafe fn character_change_select_arrow_execute_state_on_stage_anime_end_wait(this: usize) {
     // unknown: 0x800C9610 queries an NW4R layout animation; indices 0/1/6/7
     // are the four arrow animations this screen waits for.
     if abi_call2!(0x800C_9610, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 0) == 0
@@ -348,7 +348,7 @@ pub unsafe fn fn_806010f0(this: usize) {
 /// # Confidence
 /// high - the two state tests, the four animation ids, the pane pointers and
 /// the `(byte & 0xFE) | 1` stores are literal in the raw words.
-pub unsafe fn fn_80601010(screen: usize) {
+pub unsafe fn character_change_select_arrow_initialize_state_on_stage_anime_end_wait(screen: usize) {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
     let left = character_change_select_arrow.unk_250() as i32;
     if left == 1 {
@@ -930,7 +930,7 @@ pub unsafe fn fn_80600b70(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the guard, every string table, both counts and all five call targets
 /// are literal in the raw words; the `+0x14` slot is the same layout loader
-/// used by [`fn_80614680`].
+/// used by [`event_opening_title_create_layout`].
 pub unsafe fn fn_80600d40(this: usize) -> bool {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(this);
     if character_change_select_arrow.layout().resource_accessor() == 0 {

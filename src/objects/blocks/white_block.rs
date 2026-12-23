@@ -31,7 +31,7 @@ use crate::game::layouts::{DaEnWhiteBlockCurrent, DaEnWhiteBlockSlot};
 ///
 /// # Confidence
 /// high - the fourteen stores are literal.
-pub unsafe fn fn_80b25de0(actor: usize) {
+pub unsafe fn clear_80b25de0(actor: usize) {
     for offset in 0x744..0x750 {
         platform::write_u8(actor + offset, 0);
     }
@@ -723,7 +723,7 @@ pub unsafe fn fn_80b266e0(this: usize) {
 /// # Confidence
 /// high - the decrement guard, the four calls, the five byte clears and the
 /// final dispatch are literal.
-pub unsafe fn fn_80b26a10(this: usize) {
+pub unsafe fn execute_state_down_wait(this: usize) {
     if DaEnWhiteBlock::at(this).countdown() != 0 {
         let value = DaEnWhiteBlock::at(this).countdown().wrapping_sub(1);
         DaEnWhiteBlock::at(this).set_countdown(value);
@@ -898,7 +898,7 @@ pub unsafe fn fn_80b27090(object: usize) -> usize {
 
 /// Compares the object's `:`-suffixed name with a candidate name.
 ///
-/// Same body as [`fn_80b24a40`]: `0x802E1C40` finds the `:` separator in both
+/// Same body as [`da_en_water_pakkun_post_delete`]: `0x802E1C40` finds the `:` separator in both
 /// strings and `0x802E1AB4` compares the suffixes.
 ///
 /// # Original

@@ -1150,7 +1150,7 @@ pub unsafe fn fn_8006a2b0(request: u32) {
 /// epilogue through the `0x8006A3D4` tail).
 ///
 /// # Side effects
-/// Up to `0x8019B560`, `0x8019BC50`, [`fn_80060700`], `0x80069580` or
+/// Up to `0x8019B560`, `0x8019BC50`, [`da_py_mng_set_course_in_star_bgm`], `0x80069580` or
 /// `0x80069590`, the UI vtable slot `+0x0C`, and writes to `0x8042793C` and
 /// `0x80429D70`.
 ///
@@ -1181,7 +1181,7 @@ pub unsafe fn fn_8006a320() {
                 platform::read_u32(W74_SOUND_8042A4A8),
                 1,
             );
-            fn_80060700();
+            da_py_mng_set_course_in_star_bgm();
         }
         platform::write_u16(W213C_MUSIC_REQUEST_8042793C_C, 0x2EE);
     }

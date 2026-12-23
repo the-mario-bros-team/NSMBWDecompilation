@@ -44,7 +44,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - both calls and all eight arguments are literal; only the formatter's
 /// internal role is unknown.
-pub unsafe fn fn_800c9e80(this: usize, format: u32, a3: u32, a4: u32, a5: u32) {
+pub unsafe fn lyt_text_box_set_text_800c9e80(this: usize, format: u32, a3: u32, a4: u32, a5: u32) {
     let mut length = crate::platform::GuestLocal::new( [0u32; 1]);
     w93_call8(
         0x800E_71C0,
@@ -81,7 +81,7 @@ pub unsafe fn fn_800c9e80(this: usize, format: u32, a3: u32, a4: u32, a5: u32) {
 /// `0x0500_0000` (`gpr = 5`, `fpr = 0`), stores the two frame words into the
 /// global message state at `+0x3D0`/`+0x3D4`, and calls the message worker
 /// `0x800C9B50` with the six argument words still in registers. The worker
-/// formats the line through [`fn_800c9e80`] and draws it.
+/// formats the line through [`lyt_text_box_set_text_800c9e80`] and draws it.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c9a60` at `0x800C9A60` (160 bytes)
@@ -126,7 +126,7 @@ pub unsafe fn fn_800c9e80(this: usize, format: u32, a3: u32, a4: u32, a5: u32) {
 /// high - verified against `0x800C9A60..0x800C9B00` disassembly: `r8` is the
 /// address of the `va_list` struct `{0x0500_0000, r1_entry + 8, &save}`.
 #[allow(clippy::too_many_arguments)]
-pub unsafe fn fn_800c9a60(
+pub unsafe fn lyt_text_box_set_message_800c9a60(
     this: u32,
     handle: u32,
     start: u32,
@@ -185,7 +185,7 @@ pub unsafe fn fn_800c9a60(
 /// The second variadic front-end of the message system. It homes the eight
 /// incoming argument words (`r3..r10`) and the eight argument doubles
 /// (`f1..f8`) into the `va_list` save areas, tags the list `0x0300_0000`
-/// (`gpr = 3`, `fpr = 0`), and calls [`fn_800c9e80`] with
+/// (`gpr = 3`, `fpr = 0`), and calls [`lyt_text_box_set_text_800c9e80`] with
 /// `(this, format, a3, &va_list, 0)`.
 ///
 /// # Original
@@ -216,7 +216,7 @@ pub unsafe fn fn_800c9a60(
 /// # Confidence
 /// high - verified against `0x800C9DF0..0x800C9E80` disassembly: `r6 = &va_list`,
 /// `r7 = 0`, then `bl 0x800C9E80`.
-pub unsafe fn fn_800c9df0(
+pub unsafe fn lyt_text_box_set_text_800c9df0(
     this: u32,
     format: u32,
     a3: u32,
@@ -246,7 +246,7 @@ pub unsafe fn fn_800c9df0(
         save.as_mut_ptr() as u32,
     ]);
 
-    crate::platform::in_frame(0x800C_9E80, || fn_800c9e80(this as usize, format, a3, va.as_mut_ptr() as u32, 0));
+    crate::platform::in_frame(0x800C_9E80, || lyt_text_box_set_text_800c9e80(this as usize, format, a3, va.as_mut_ptr() as u32, 0));
 }
 
 // ---------------------------------------------------------------------------
@@ -255,13 +255,13 @@ pub unsafe fn fn_800c9df0(
 
 /// Rebuilds one message pane's line for the `start..end` frame window.
 ///
-/// The worker behind [`fn_800c9a60`]. It resolves the frame record for the
+/// The worker behind [`lyt_text_box_set_message_800c9a60`]. It resolves the frame record for the
 /// window through `0x802D79A0`, installs the font record that record's `+6`
 /// byte selects (0x800B1310, the four `0x1C`-byte records at `0x80358848`,
 /// whose vtable sizes land in the pane's `+0xE8`/`+0xEC`), clears the
 /// message-state flag at `+0x3DA`, stores the two frame words at
 /// `+0x3D0`/`+0x3D4`, and formats and draws the line through
-/// [`fn_800c9e80`]. It then scales the pane width from the record's `+4` word
+/// [`lyt_text_box_set_text_800c9e80`]. It then scales the pane width from the record's `+4` word
 /// (`0.01f` per unit times the font's vtable width) and runs two measurement
 /// passes with `0x802AF240`: the first with the original `+0xF4`, the second
 /// with `+0xF4` zeroed and the `r13-0x55B8` flag set. If the measured width
@@ -309,7 +309,7 @@ pub unsafe fn fn_800c9df0(
 ///   first argument of every `0x802D79A0` lookup.
 /// - `start`, `end`: the two frame words; also stored at message state
 ///   `+0x3D0`/`+0x3D4`.
-/// - `arg5`, `arg6`: the two substitution words handed to [`fn_800c9e80`].
+/// - `arg5`, `arg6`: the two substitution words handed to [`lyt_text_box_set_text_800c9e80`].
 ///
 /// # Returns
 /// Nothing.
@@ -333,7 +333,7 @@ pub unsafe fn fn_800c9df0(
 /// export and the code bytes; the field names (pane width/height, layout limit,
 /// draw word, measurement flag) are inferred from how `0x802AF080`,
 /// `0x802AF240` and `0x800E63A0` use them, not from a symbol table.
-pub unsafe fn fn_800c9b50(
+pub unsafe fn lyt_text_box_set_message_800c9b50(
     this: usize,
     message: u32,
     start: u32,
@@ -348,7 +348,7 @@ pub unsafe fn fn_800c9b50(
     let saved_height = text_box.font_height();
 
     let id = (platform::call3(W116_CALL_800CE7D0, message, start, end) & 0xff) as u8;
-    let font = fn_800b1310(id as i32);
+    let font = d_font_mng_get_font(id as i32);
     platform::call2(W116_CALL_802AF080, this as u32, font as u32);
 
     write_u8(W116_LAST_FONT_ID, id);
@@ -364,7 +364,7 @@ pub unsafe fn fn_800c9b50(
     state_view.set_unk_3d4(end);
 
     let text = platform::call3(W116_CALL_802D7860, message, start, end);
-    crate::platform::in_frame(0x800C_9E80, || fn_800c9e80(this, text, arg5, arg6, message));
+    crate::platform::in_frame(0x800C_9E80, || lyt_text_box_set_text_800c9e80(this, text, arg5, arg6, message));
 
     let units = platform::call3(W116_CALL_800CE7A0, message, start, end) as u16;
     let unit_size = read_f32(W116_F_WIDTH_UNIT);

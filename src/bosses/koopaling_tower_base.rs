@@ -3,8 +3,8 @@
 //!
 //! It adds to `dEnBoss_c` what every tower fight needs: how a Koopaling takes fireballs, shell
 //! hits and quakes, the sliding-shell attack, the wand's collision, the effects when it lands, and
-//! small queries the per-Koopaling classes call. Start with [`fn_800adb00`] (the shell slide) and
-//! [`fn_800a9440`] (a fireball hit). The fields are in
+//! small queries the per-Koopaling classes call. Start with [`d_en_toride_kokoopa_execute_state_shell_atk`] (the shell slide) and
+//! [`d_en_toride_kokoopa_set_fire_damage`] (a fireball hit). The fields are in
 //! `layouts/bosses/dEnTorideKokoopa_c.json`.
 
 #![allow(unused_imports)]
@@ -249,7 +249,7 @@ fn move_limit_at(this: usize, facing: usize) -> usize {
 ///
 /// # Confidence
 /// high - both calls, their arguments and the guard are literal.
-pub unsafe fn fn_800b0440(this: usize, release: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_en_toride_kokoopa_destruct(this: usize, release: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if release > 0 {
@@ -294,7 +294,7 @@ pub unsafe fn fn_800b0440(this: usize, release: i32) -> usize {
 /// # Confidence
 /// medium - the traversal, the five-link bound and the tail call are literal;
 /// the receiver argument of the vcall is restored from the vtable owner.
-pub unsafe fn fn_800b05b0(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_en_toride_kokoopa_super_id(this: usize) -> usize {
     let mut node = this;
     let mut link = 0;
     while link < 5 {
@@ -305,7 +305,7 @@ pub unsafe fn fn_800b05b0(this: usize) -> usize {
         node = next;
         link += 1;
     }
-    platform::in_frame(0x800B_05B0u32, || fn_800b05b0(node))
+    platform::in_frame(0x800B_05B0u32, || s_f_state_virtual_id_d_en_toride_kokoopa_super_id(node))
 }
 
 // ---------------------------------------------------------------------------
@@ -341,7 +341,7 @@ pub unsafe fn fn_800b05b0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the argument order and the final equality test are literal.
-pub unsafe fn fn_800b0690(this: usize, path: usize) -> bool {
+pub unsafe fn s_f_state_id_d_en_toride_kokoopa_is_same_name(this: usize, path: usize) -> bool {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
     if colon != 0 {
@@ -378,7 +378,7 @@ pub unsafe fn fn_800b0690(this: usize, path: usize) -> bool {
 ///
 /// # Confidence
 /// high - the single call and its exact argument order are literal.
-pub unsafe fn fn_800b0750(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_toride_kokoopa_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -404,11 +404,11 @@ pub unsafe fn fn_800b0750(first: u32, second: u32) {
 /// Whatever `0x802DCBFC` does.
 ///
 /// # Safety
-/// Same contract as [`fn_800b0750`].
+/// Same contract as [`s_f_state_id_d_en_toride_kokoopa_execute_state`].
 ///
 /// # Confidence
 /// high - the export is byte-for-byte the same call.
-pub unsafe fn fn_800b0780(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_toride_kokoopa_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -477,9 +477,9 @@ pub unsafe fn fn_800b0780(first: u32, second: u32) {
 /// # Confidence
 /// high - all 113 instructions were re-read; the only inference is the
 /// `r6` operand of `0x800E20A0`, which the original does not set (the helper
-/// passes `0` there), and the record layout, which the `fn_800a16a0` family
+/// passes `0` there), and the record layout, which the `d_en_initialize_state_die_fall` family
 /// also consumes.
-pub unsafe fn fn_800a9550(this: usize, other: usize) {
+pub unsafe fn d_en_toride_kokoopa_set_fire_dead(this: usize, other: usize) {
     // Which side of the attacker this is on (1 also when the x positions are unordered).
     let other_side = u8::from(!(DBaseActor::at(this).pos().x() < DBaseActor::at(other).pos().x()));
     let tower = DEnTorideKokoopa::at(this);
@@ -570,7 +570,7 @@ pub unsafe fn fn_800a9550(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - every load, the `fabs` operand and both clamp bounds are literal.
-pub unsafe fn fn_800aa400(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_calc_look_angle(this: usize) {
     let tower = DEnTorideKokoopa::at(this);
     let target = platform::call1(call::GET_PLAYER, tower.look_player_no()) as usize;
     let origin = tower.look_origin();
@@ -621,7 +621,7 @@ pub unsafe fn fn_800aa400(this: usize) {
 /// # Confidence
 /// high - both virtual slots, the scratch address and all six stores are
 /// literal.
-pub unsafe fn fn_800aa6a0(this: usize, target: usize) {
+pub unsafe fn d_en_toride_kokoopa_blitz_move(this: usize, target: usize) {
     if target != 0 {
         let tower = DEnTorideKokoopa::at(this);
         platform::call1(actor_method(this, slot::BLITZ_PREPARE_484), this as u32);
@@ -677,7 +677,7 @@ pub unsafe fn fn_800aa6a0(this: usize, target: usize) {
 ///
 /// # Confidence
 /// high - three argument registers, one callee and one constant are literal.
-pub unsafe fn fn_800aa7b0(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_calc_shell_jnt_pos(this: usize) {
     let tower = DEnTorideKokoopa::at(this);
     let out = tower.shell_joint_pos();
     platform::call3(call::NODE_WORLD_POS, tower.shell_model_addr(), tower.shell_node(), out.addr);
@@ -745,7 +745,7 @@ pub unsafe fn fn_800aa7b0(this: usize) {
 /// # Confidence
 /// medium - every call, slot and offset is literal; the field roles and the
 /// meaning of `DAT_80358404` are inferred.
-pub unsafe fn fn_800a9440(this: usize, other: usize) {
+pub unsafe fn d_en_toride_kokoopa_set_fire_damage(this: usize, other: usize) {
     tower_timer(this);
     let record = DEnBoss::at(this).hit_points() as usize;
     if platform::call1(object_method(record, 0x18), record as u32) == 0 {
@@ -823,14 +823,14 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
 /// # Confidence
 /// high - the conversion idiom, the table, the per-variant limit and both
 /// comparison directions are literal.
-pub unsafe fn fn_800aa090(scale: f32, this: usize) -> u32 {
+pub unsafe fn d_en_toride_kokoopa_movelimit_check(scale: f32, this: usize) -> u32 {
     let facing = DActor::at(this).facing() as usize;
     let sign = read_u8(SIDE_SIGN_TABLE + facing) as i8;
     // `(double)sign`, built the way the original converts a signed integer.
     let biased = 0x4330_0000u64 << 32 | ((sign as i32 as u32) ^ 0x8000_0000) as u64;
     let sign = (f64::from_bits(biased) - read_f64(W224B_D_2P52_2P31)) as f32;
     let sample = DBaseActor::at(this).pos().x() + sign * scale;
-    let limit = read_f32(move_limit_at(this, facing)) + fn_800b30c0() as f32;
+    let limit = read_f32(move_limit_at(this, facing)) + d_game_com_get_disp_center_x() as f32;
     if facing == 0 {
         (sample >= limit) as u32
     } else {
@@ -869,7 +869,7 @@ pub unsafe fn fn_800aa090(scale: f32, this: usize) -> u32 {
 /// # Confidence
 /// high - both statements are literal, including the `5500.0f` image word
 /// `0x45ABE000`.
-pub unsafe fn fn_800aa770(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_calc_root_jnt_pos(this: usize) {
     let tower = DEnTorideKokoopa::at(this);
     let out = tower.root_joint_pos();
     platform::call3(call::NODE_WORLD_POS, tower.model_addr(), tower.root_node(), out.addr);
@@ -929,7 +929,7 @@ pub unsafe fn fn_800aa770(this: usize) {
 /// constants were read from `work/dol/main.elf` (`4.0f`, `1.0f`, `16.0f`,
 /// `-1.0f`); the only inferred part is the `f32` return, which the `fmr f1,f30`
 /// tail and the single-precision arithmetic settle.
-pub unsafe fn fn_800a9fc0(this: usize) -> f32 {
+pub unsafe fn d_en_toride_kokoopa_calc_jump_rate(this: usize) -> f32 {
     let reach = call1_f32(actor_method(this, slot::JUMP_REACH), this as u32);
     let mut rate = read_f32(W224_F_RESULT_DEFAULT_C);
     let beyond = w224c_call_f32_u32(
@@ -987,7 +987,7 @@ pub unsafe fn fn_800a9fc0(this: usize) -> f32 {
 /// # Confidence
 /// high - the `lbz`/`cmpli`/`bc` guard, the two slot offsets and the argument
 /// list are literal in the raw listing.
-pub unsafe fn fn_800aa220(this: usize, record: usize) {
+pub unsafe fn d_en_toride_kokoopa_wand_cc_callback(this: usize, record: usize) {
     let other = read_u32(record + 4) as usize;
     // Kind 1 is a player.
     if DActor::at(other).kind() == 1
@@ -1035,7 +1035,7 @@ pub unsafe fn fn_800aa220(this: usize, record: usize) {
 /// # Confidence
 /// high - the `lwz r12,0x60(r3)` / `lwz r12,0x4d8(r12)` / `bcctr` chain keeps
 /// `r3 = this`, and the `li r0,0` / `sth r0,0x100(r31)` pair is literal.
-pub unsafe fn fn_800aa4f0(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_change_kokoopa(this: usize) {
     platform::call1(actor_method(this, slot::BECOME_KOKOOPA), this as u32);
     DBaseActor::at(this).angle().set_x(0);
 }
@@ -1098,7 +1098,7 @@ pub unsafe fn fn_800aa4f0(this: usize) {
 /// # Confidence
 /// high - every branch, slot, offset and argument is literal; the two argument
 /// corrections come straight from the `lwz r3` / `bl` pairs.
-pub unsafe fn fn_800a99d0(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_set_quake_damage(this: usize) {
     rewind_mat_clr(this);
     platform::call1(actor_method(this, slot::SLOT_98), this as u32);
     platform::call1(call::COLLISION_RELEASE, DEnTorideKokoopa::at(this).collision().addr);
@@ -1151,7 +1151,7 @@ pub unsafe fn fn_800a99d0(this: usize) {
 /// - correction: the export widens the sum to `double`; the instruction is
 ///   `fadds f2,f3,f1` (`0x800AA1C8`), so the addition is single precision.
 ///   `0x800B30C0` likewise returns an `f32` in `f1` (its own body ends in
-///   `fadds`), which [`fn_800b30c0`] widens to `f64` exactly; narrowing it
+///   `fadds`), which [`d_game_com_get_disp_center_x`] widens to `f64` exactly; narrowing it
 ///   back reproduces the original single-precision addend.
 /// - observed constants: `0x8042C414 = 0.0f`, `0x8042C410 = 1.0f`,
 ///   `0x8042C424 = -1.0f`, `0x8042C438 = 0.9f`.
@@ -1171,7 +1171,7 @@ pub unsafe fn fn_800a99d0(this: usize) {
 /// high - the sign split, the `0.9f` bias, the truncation, the two coefficient
 /// slots and both comparisons are literal; `fctiwz` truncation is reproduced
 /// with `as i32` (the only reachable inputs are `-0.1` and `1.9`).
-pub unsafe fn fn_800aa150(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_move_revise(this: usize) {
     let base = DBaseActor::at(this);
     let speed_x = base.speed().x();
     let sign = if speed_x <= read_f32(ZERO) {
@@ -1184,7 +1184,7 @@ pub unsafe fn fn_800aa150(this: usize) {
     if speed_x == read_f32(ZERO) {
         side = 0;
     }
-    let centre = fn_800b30c0() as f32;
+    let centre = d_game_com_get_disp_center_x() as f32;
     let bound = read_f32(move_limit_at(this, (side as u32 & 0xFF) as usize)) + centre;
     if base.speed().x() < read_f32(ZERO) {
         let left = read_f32(ONE) + bound;
@@ -1240,7 +1240,7 @@ pub unsafe fn fn_800aa150(this: usize) {
 ///
 /// # Confidence
 /// high - slot, table, sign extensions and the helper call are literal.
-pub unsafe fn fn_800aa620(this: usize, step: u32) {
+pub unsafe fn d_en_toride_kokoopa_calc_dir_angle(this: usize, step: u32) {
     let turn = platform::call1(actor_method(this, slot::FACING_ANGLE), this as u32) as i32;
     let sign = read_u8(SIDE_SIGN_TABLE + DActor::at(this).facing() as usize) as i8 as i32;
     let target = (sign * turn) as i16 as i32;
@@ -1298,7 +1298,7 @@ pub unsafe fn fn_800aa620(this: usize, step: u32) {
 /// # Confidence
 /// high - the loop, both bit tests, the vacuous best slot, the two absolute
 /// differences and the strict `<` are all literal in the disassembly.
-pub unsafe fn fn_800aa2a0(this: usize) -> u32 {
+pub unsafe fn d_en_toride_kokoopa_calc_attack_target(this: usize) -> u32 {
     let mut best = 0u32;
     for slot_no in 1..4u32 {
         let best_player = platform::call1(call::GET_PLAYER, best) as usize;
@@ -1356,7 +1356,7 @@ pub unsafe fn fn_800aa2a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two indirections and one store, all literal.
-pub unsafe fn fn_800aa480(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_change_shell(this: usize) {
     platform::call1(actor_method(this, slot::BECOME_SHELL), this as u32);
     platform::call1(actor_method(this, slot::SHELL_540), this as u32);
     DBaseActor::at(this).angle().set_x(0);
@@ -1398,7 +1398,7 @@ pub unsafe fn fn_800aa480(this: usize) {
 /// # Confidence
 /// high - a 26-instruction leaf with no memory writes; every branch target was
 /// resolved against the raw words.
-pub unsafe fn fn_800aa7f0(this: usize) -> u32 {
+pub unsafe fn d_en_toride_kokoopa_is_toride_boss(this: usize) -> u32 {
     let profile = read_u16(this + PROFILE_ID);
     match profile {
         0x00F1..=0x00F7 | 0x00C3 => 1,
@@ -1471,7 +1471,7 @@ pub unsafe fn fn_800aa7f0(this: usize) -> u32 {
 /// high - the guard, the three-record layout, the four zero arguments and the
 /// `5500.0f` constant are literal in the disassembly; no register is
 /// reconstructed.
-pub unsafe fn fn_800aa850(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_jump_effect(this: usize) {
     create_jump_effect(this);
 }
 
@@ -1513,13 +1513,13 @@ pub unsafe fn fn_800aa850(this: usize) {
 /// One `0x8016C890` effect submission when the `+0x04` handle is non-zero.
 ///
 /// # Safety
-/// Same contract as [`fn_800aa850`]: `this` and `*(this + 0xAF0)` readable and
+/// Same contract as [`d_en_toride_kokoopa_jump_effect`]: `this` and `*(this + 0xAF0)` readable and
 /// the resolved handle live for `0x8016C890`.
 ///
 /// # Confidence
-/// high - identical instruction sequence to [`fn_800aa850`], re-read from
+/// high - identical instruction sequence to [`d_en_toride_kokoopa_jump_effect`], re-read from
 /// `main.elf` at `0x800AA920..0x800AA978`.
-pub unsafe fn fn_800aa920(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_landon_effect(this: usize) {
     create_jump_effect(this);
 }
 
@@ -1576,7 +1576,7 @@ pub unsafe fn fn_800aa920(this: usize) {
 /// high - the two guard-and-submit blocks, the stack layout and the three
 /// `stfs f1` stores are literal; only the gameplay meaning of the factor
 /// block is inferred.
-pub unsafe fn fn_800aade0(this: usize, factor: f32) {
+pub unsafe fn d_en_toride_kokoopa_down_land_on_effect(this: usize, factor: f32) {
     let base = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new([0u32; 3]);
     let mut scale = crate::platform::GuestLocal::new([0u32; 3]);
@@ -1646,7 +1646,7 @@ pub unsafe fn fn_800aade0(this: usize, factor: f32) {
 /// compared attribute words are literal; the meaning of the `1` and `0x8000`
 /// attribute codes and of the `+0x38F` selector is not recoverable from this
 /// body.
-pub unsafe fn fn_800ab590(this: usize) -> u32 {
+pub unsafe fn d_en_toride_kokoopa_check_down_jump(this: usize) -> u32 {
     let base = DBaseActor::at(this);
     let x = base.pos().x();
     let mut y = base.pos().y() - read_f32(W225_F_PROBE_GAP_B);
@@ -1723,7 +1723,7 @@ pub unsafe fn fn_800ab590(this: usize) -> u32 {
 /// high - both slots, the descriptor, the `!= 0` test and the range-test call
 /// are literal in the listing; `medium` only for the *role* of the `f1` scalar
 /// and the two opaque descriptors, whose meaning lives in the callees.
-pub unsafe fn fn_800ab650(this: usize) -> u32 {
+pub unsafe fn d_en_toride_kokoopa_is_create_blitz(this: usize) -> u32 {
     let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
     let current = platform::call1(object_method(state_manager, 0x28), state_manager as u32) as usize;
     let matches = platform::call2(
@@ -1745,7 +1745,7 @@ pub unsafe fn fn_800ab650(this: usize) -> u32 {
 
 /// `isShootBlitz`: whether the blitz-shooting animation has reached the release frame.
 ///
-/// The interface lookup is byte-for-byte the shape of [`fn_800ab650`]; only the
+/// The interface lookup is byte-for-byte the shape of [`d_en_toride_kokoopa_is_create_blitz`]; only the
 /// descriptor, the vtable slot (`+0x514` instead of `+0x510`) and the clamp
 /// differ. The clamp is a single conditional move: the `+0x66C` float replaces
 /// the callback result only when it is strictly smaller, so the value passed on
@@ -1766,7 +1766,7 @@ pub unsafe fn fn_800ab650(this: usize) -> u32 {
 ///   `0x800AB7A0` = 164 bytes, exactly the `functions.tsv` size. The 12 zero
 ///   bytes at `0x800AB7A4..0x800AB7AF` are the gap before the 8-byte float
 ///   getter at `0x800AB7B0`.
-/// - correction: as in [`fn_800ab650`], `(int)(-uVar2 | uVar2) < 0` is
+/// - correction: as in [`d_en_toride_kokoopa_is_create_blitz`], `(int)(-uVar2 | uVar2) < 0` is
 ///   `uVar2 != 0` (`neg r0,r3` / `or r0,r0,r3` / `rlwinm. r0,r0,0,1,31` at
 ///   `0x800AB740..0x800AB748`). The clamp is `lfs r0,0x66c(r31)` /
 ///   `fcmpu` / `bc 4,1` / `fmr f1,f0` at `0x800AB764..0x800AB770`: the branch
@@ -1789,14 +1789,14 @@ pub unsafe fn fn_800ab650(this: usize) -> u32 {
 /// answered, one `0x801690E0` query.
 ///
 /// # Safety
-/// Same requirements as [`fn_800ab650`]; additionally `this + 0x66C` must be a
+/// Same requirements as [`d_en_toride_kokoopa_is_create_blitz`]; additionally `this + 0x66C` must be a
 /// readable float.
 ///
 /// # Confidence
 /// high - the descriptor, the `!= 0` test, the `+0x514` slot and the strict
 /// `min` clamp are literal; `medium` only for the *role* of the clamped scalar
 /// and the `+0x66C` bound, which the surrounding band does not name.
-pub unsafe fn fn_800ab700(this: usize) -> u32 {
+pub unsafe fn d_en_toride_kokoopa_is_shoot_blitz(this: usize) -> u32 {
     let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
     let current = platform::call1(object_method(state_manager, 0x28), state_manager as u32) as usize;
     let matches = platform::call2(
@@ -1825,7 +1825,7 @@ pub unsafe fn fn_800ab700(this: usize) -> u32 {
 // `FN_80169F80_A223` (`0x8016_9F80`), `FN_801680E0_A223` (`0x8016_80E0`),
 // the `f32`-exact shims `w223b_call_f32_ptr`/`w223b_call_f32_ptr2`,
 // `W224D_F_ZERO` (`r2 - 0x6C6C` = `0x8042_C414`, `0.0f`) and
-// [`fn_80096240`]. No new constant or helper is introduced by this lane.
+// [`d_en_get_pl_l_rflag`]. No new constant or helper is introduced by this lane.
 
 // ---------------------------------------------------------------------------
 // 0x800ABC30
@@ -1893,8 +1893,8 @@ pub unsafe fn fn_800ab700(this: usize) -> u32 {
 /// high - the guard, all four call sites, the three float stores, the probe and
 /// the `+0x348` store are literal in the disassembly; only the role of the
 /// `+0x754` table (body model vs. face model) is inferred from the `+8` /
-/// `+0x10` split between this body and [`fn_800abfd0`].
-pub unsafe fn fn_800abc30(this: usize) {
+/// `+0x10` split between this body and [`d_en_toride_kokoopa_initialize_state_land_on`].
+pub unsafe fn d_en_toride_kokoopa_initialize_state_big_jump_st(this: usize) {
     let names = DEnTorideKokoopa::at(this).unk_754() as usize;
     let name = read_u32(names + 8);
     if name != 0 {
@@ -1906,7 +1906,7 @@ pub unsafe fn fn_800abc30(this: usize) {
     speed.set_y(zero);
     speed.set_z(zero);
     let facing = platform::in_frame(0x8009_6240u32, || {
-        fn_80096240(this as u32, this + DBaseActor::OFFSET_POS)
+        d_en_get_pl_l_rflag(this as u32, this + DBaseActor::OFFSET_POS)
     });
     DActor::at(this).set_facing(u8::from(facing));
 }
@@ -1917,7 +1917,7 @@ pub unsafe fn fn_800abc30(this: usize) {
 
 /// `initializeState_LandOn`: starts the landing animation, stops, and makes the landing effects.
 ///
-/// Structurally the twin of [`fn_800abc30`]: the guard reads the `+0x10` word of
+/// Structurally the twin of [`d_en_toride_kokoopa_initialize_state_big_jump_st`]: the guard reads the `+0x10` word of
 /// the `this + 0x754` table instead of `+8`, the same four animation calls
 /// follow (resolve through `0x8023A0B0`, bind through `0x801651F0`, rates
 /// `0.0f` and `+0xACC` through `0x80169F80`/`0x801680E0`), and the three floats
@@ -1948,7 +1948,7 @@ pub unsafe fn fn_800abc30(this: usize) {
 ///   `0x800A_C078` = 172 bytes, exactly the `functions.tsv` size; the single
 ///   `0x00000000` word after it is padding before the function at
 ///   `0x800A_C080`.
-/// - correction: as in [`fn_800abc30`], the export prints the resolver with one
+/// - correction: as in [`d_en_toride_kokoopa_initialize_state_big_jump_st`], the export prints the resolver with one
 ///   argument while the raw stream leaves the `+0x10` handle in `r4`, which
 ///   `0x8023A0B0` consumes.
 /// - observed constants: `0x8042_C414` = `0x00000000` (`0.0f`).
@@ -1973,8 +1973,8 @@ pub unsafe fn fn_800abc30(this: usize) {
 /// # Confidence
 /// high - the guard offset, all four animation calls, the three float stores and
 /// the two virtual dispatches are literal; only the body/face split between this
-/// body and [`fn_800abc30`] is inferred.
-pub unsafe fn fn_800abfd0(this: usize) {
+/// body and [`d_en_toride_kokoopa_initialize_state_big_jump_st`] is inferred.
+pub unsafe fn d_en_toride_kokoopa_initialize_state_land_on(this: usize) {
     let names = DEnTorideKokoopa::at(this).unk_754() as usize;
     let name = read_u32(names + 0x10);
     if name != 0 {
@@ -2043,7 +2043,7 @@ pub unsafe fn fn_800abfd0(this: usize) {
 /// medium - offsets, calls and the `0.0f` rate are literal; the only inferred
 /// part is the `r4` key restoration described above, which follows from the
 /// two-argument callee.
-pub unsafe fn fn_800ac310(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_initialize_state_attack_begin(this: usize) {
     let name = read_u32(DEnTorideKokoopa::at(this).unk_758() as usize);
     if name != 0 {
         start_anim(this, name, 1, this + DEnTorideKokoopa::OFFSET_ANIM_RATE);
@@ -2056,7 +2056,7 @@ pub unsafe fn fn_800ac310(this: usize) {
 
 /// `initializeState_FireHit`: knocked off by a fireball: hit animation, no collision, thrown up.
 ///
-/// The guarded block is the sibling of [`fn_800ac310`] with three
+/// The guarded block is the sibling of [`d_en_toride_kokoopa_initialize_state_attack_begin`] with three
 /// differences: the record is `+0x75C` and its validity word is at `+0x04`
 /// (the handle stays at `+0x00`), `0x801651F0` gets flag `0`, and
 /// `0x801680E0` uses the constant `1.0f` instead of `[this + 0xACC]`.
@@ -2113,7 +2113,7 @@ pub unsafe fn fn_800ac310(this: usize) {
 /// # Confidence
 /// high - every call, branch, offset and literal is printed, and both float
 /// constants were read from the image at their `r2` displacements.
-pub unsafe fn fn_800acf20(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_initialize_state_fire_hit(this: usize) {
     start_knock_off(this);
     DBaseActor::at(this).angle().set_x(0);
 }
@@ -2122,7 +2122,7 @@ pub unsafe fn fn_800acf20(this: usize) {
 // 0x800AD090
 // ---------------------------------------------------------------------------
 
-/// `initializeState_StarHit`: as [`fn_800acf20`], for a star.
+/// `initializeState_StarHit`: as [`d_en_toride_kokoopa_initialize_state_fire_hit`], for a star.
 ///
 /// Order of operations, guarded exactly where the original guards:
 ///
@@ -2175,7 +2175,7 @@ pub unsafe fn fn_800acf20(this: usize) {
 /// # Confidence
 /// high - every branch, slot, offset and constant is literal; the four float
 /// literals and both table entries were read out of the image.
-pub unsafe fn fn_800ad090(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_initialize_state_star_hit(this: usize) {
     start_knock_off(this);
 }
 
@@ -2192,7 +2192,7 @@ pub unsafe fn fn_800ad090(this: usize) {
 ///    rate and `0x8006CDE0(this)` adds `+0x114` to `+0xEC` (clamped by
 ///    `+0xF8`). The current `+0xAC` is sampled *before* the rest of the frame
 ///    (`lfs f31,0xac(r31)` at `0x800A_DB28`) for the crossing test.
-/// 2. [`fn_800955f0`] ticks the actor; a non-zero `0x80072BC0(this + 0x1EC)`
+/// 2. [`d_en_pos_move`] ticks the actor; a non-zero `0x80072BC0(this + 0x1EC)`
 ///    zeroes `+0xEC`.
 /// 3. `+0x348` becomes `1` when `+0xE8 < 0.0f` **or unordered**, else `0`
 ///    (`fcmpo` + `cror 2,1,2` + `bc 4,2` to the `1` store).
@@ -2254,7 +2254,7 @@ pub unsafe fn fn_800ad090(this: usize) {
 ///   state and `+0xAC`/`+0xAC0`/`+0xAC4`/`+0xAC8` its horizontal motion state.
 ///
 /// # Side effects
-/// Two motion-helper calls, one [`fn_800955f0`] tick, one probe, five virtual
+/// Two motion-helper calls, one [`d_en_pos_move`] tick, one probe, five virtual
 /// calls and the `+0x102`/`+0x104`/`+0x348`/`+0xAC8`/`+0xE8`/`+0xEC`/`+0xF4`
 /// writes.
 ///
@@ -2268,7 +2268,7 @@ pub unsafe fn fn_800ad090(this: usize) {
 /// `-910`/`+910` steps, the `1`/`-1` direction bytes and the `6.5f`/`-0.275f`
 /// literals were read out of the image, and the "crossing"/"counter" labels are
 /// the only inferred names.
-pub unsafe fn fn_800adb00(this: usize) {
+pub unsafe fn d_en_toride_kokoopa_execute_state_shell_atk(this: usize) {
     let tower = DEnTorideKokoopa::at(this);
     let base = DBaseActor::at(this);
     let actor = DActor::at(this);
@@ -2276,7 +2276,7 @@ pub unsafe fn fn_800adb00(this: usize) {
     platform::call1(FN_8006CD90_F, this as u32);
     platform::call1(FN_8006CDE0_A223, this as u32);
     let previous_x = base.pos().x();
-    platform::in_frame(0x8009_55F0u32, || fn_800955f0(this));
+    platform::in_frame(0x8009_55F0u32, || d_en_pos_move(this));
     if platform::call1(call::CHECK_FOOT, (this + DActor::OFFSET_BC) as u32) != 0 {
         base.speed().set_y(read_f32(ZERO));
     }

@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// medium - the allocation and the guard are literal; the export prints the
 /// constructor call without arguments, so the `this` argument is `// inferred:`
 /// from the still-live first register.
-pub unsafe fn fn_806c5d80() -> usize {
+pub unsafe fn da_lemmy_foothold_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6A8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x806C62D0.
@@ -67,7 +67,7 @@ pub unsafe fn fn_806c5d80() -> usize {
 ///
 /// # Confidence
 /// high - every field and constructor is explicit. Note the `+0x5B0` store
-/// comes before the `+0x588` rewrite, unlike [`fn_806c5db0`].
+/// comes before the `+0x588` rewrite, unlike [`da_lemmy_foothold_main_c_class_init`].
 pub unsafe fn fn_806c62d0(actor: usize) -> u32 {
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaLemmyFoothold::OFFSET_VPTR, crate::platform::rel(0x807F_8A10));

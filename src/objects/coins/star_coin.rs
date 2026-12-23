@@ -33,7 +33,7 @@ use crate::game::layouts::{DaEnStarCoinBlock, DaEnStarCoinOther, DaEnStarCoinOwn
 ///
 /// # Confidence
 /// high - the three calls and the state switch are literal.
-pub unsafe fn fn_80b07ce0(this: usize) {
+pub unsafe fn execute_state_search_id_80b07ce0(this: usize) {
     let target = crate::platform::in_frame(crate::platform::rel(0x80B0_71E0u32), || fn_80b071e0(this));
     if target != 0 {
         fn_80b07240(this, target);
@@ -74,7 +74,7 @@ pub unsafe fn fn_80b07ce0(this: usize) {
 /// # Confidence
 /// high - the three branches, every constant and both retire sites are
 /// literal.
-pub unsafe fn fn_80b07ed0(this: usize) {
+pub unsafe fn execute_state_demo_down(this: usize) {
     let heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(7000);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((heading) as i16);
 
@@ -142,7 +142,7 @@ pub unsafe fn fn_80b07ed0(this: usize) {
 ///
 /// # Confidence
 /// high - the install call and all seven stores are literal.
-pub unsafe fn fn_80b08020(this: usize) {
+pub unsafe fn initialize_state_wait_down_80b08020(this: usize) {
     call5(
         EN82_FN_8006D090,
         (this + DActor::OFFSET_BC) as u32,
@@ -183,7 +183,7 @@ pub unsafe fn fn_80b08020(this: usize) {
 ///
 /// # Confidence
 /// high - the table, the counter and every store are literal.
-pub unsafe fn fn_80b080b0(this: usize) {
+pub unsafe fn execute_state_wait_down_80b080b0(this: usize) {
     call1(EN82_FN_8006CDE0, this as u32);
     call1(EN82_FN_800955F0, this as u32);
     if call1(EN82_FN_80096F60, this as u32) != 0 {
@@ -237,7 +237,7 @@ pub unsafe fn fn_80b080b0(this: usize) {
 /// medium - the gate, the `0x400` step, the `4.0` amplitude and the `1/256`
 /// pre-scale are literal; the two untranslated preludes are called by analysis
 /// address and their internal behaviour is unknown.
-pub unsafe fn fn_80b07d70(this: usize) {
+pub unsafe fn execute_state_get_wait(this: usize) {
     let _ = call1(crate::platform::rel(W142_FN_80B07880), this as u32);
     if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_690() == 2 {
         let _ = call1(crate::platform::rel(W142_FN_80B07250), this as u32);
@@ -285,7 +285,7 @@ pub unsafe fn fn_80b07d70(this: usize) {
 /// # Confidence
 /// high - the allocation size, the vtable and all four initialiser offsets are
 /// literal.
-pub unsafe fn fn_80b06a50() -> usize {
+pub unsafe fn class_init_80b06a50() -> usize {
     let object = call1(EN82_FN_801628C0, 0x6E0) as usize;
     if object != 0 {
         call1(EN82_FN_80094E80, object as u32);
@@ -975,7 +975,7 @@ pub unsafe fn fn_80b07c20(_callback: u32, own_position: usize, block: usize) -> 
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - identical to [`fn_80b068d0`]; only the address differs.
+/// high - identical to [`da_en_snake_block_create_80b068d0`]; only the address differs.
 pub unsafe fn fn_80b085b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(EN82_FN_8015F800, this as u32, 0);

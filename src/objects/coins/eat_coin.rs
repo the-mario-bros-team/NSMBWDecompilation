@@ -35,7 +35,7 @@ use crate::game::layouts::{DBaseActor, DaEnEatCoin, DaEnEatCoinCurrent};
 /// # Confidence
 /// high - the two `strrchr` calls, the `+1` adjustments and the `strcmp` are
 /// literal, and the vtable slot is explicit.
-pub unsafe fn fn_80110050(object: usize, name: u32) -> bool {
+pub unsafe fn state_id_is_same_name_80110050(object: usize, name: u32) -> bool {
     let mut other = name;
     let colon = platform::call2(FUN_802E1C40, name, 0x3A);
     if colon != 0 {
@@ -67,12 +67,12 @@ pub unsafe fn fn_80110050(object: usize, name: u32) -> bool {
 ///
 /// # Confidence
 /// high - the single three-argument call is literal.
-pub unsafe fn fn_80110110(value: u32, object: u32) {
+pub unsafe fn state_id_execute_state_80110110(value: u32, object: u32) {
     // observed: `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18`.
     let _ = interface_call3::<u32>(value as usize, object, 0x18, object, value);
 }
 
-/// Second, byte-identical copy of [`fn_80110110`].
+/// Second, byte-identical copy of [`state_id_execute_state_80110110`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80110140` at `0x80110140` (48 bytes)
@@ -93,7 +93,7 @@ pub unsafe fn fn_80110110(value: u32, object: u32) {
 ///
 /// # Confidence
 /// high - the export is identical to `0x80110110`.
-pub unsafe fn fn_80110140(value: u32, object: u32) {
+pub unsafe fn state_id_finalize_state_80110140(value: u32, object: u32) {
     // observed: `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24`.
     let _ = interface_call3::<u32>(value as usize, object, 0x24, object, value);
 }
@@ -119,7 +119,7 @@ pub unsafe fn fn_80110140(value: u32, object: u32) {
 ///
 /// # Confidence
 /// high - both calls and the guards are literal.
-pub unsafe fn fn_8010fe20(object: usize, free: i32) -> usize {
+pub unsafe fn state_virtual_id_destroy_8010fe20(object: usize, free: i32) -> usize {
     if object != 0 {
         platform::call2(W103_FUN_8015F800, object as u32, 0);
         if free > 0 {
@@ -154,7 +154,7 @@ pub unsafe fn fn_8010fe20(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - every store and call is literal; the axis order (`+0x102`, `+0x100`,
 /// `+0x104`) is preserved and the roles are inferred from the three setters.
-pub unsafe fn fn_8010f980(object: usize) -> u32 {
+pub unsafe fn draw_8010f980(object: usize) -> u32 {
     let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
     block[0] = crate::game::layouts::DBaseActor::at(object as usize).scale().x().to_bits();
     block[1] = crate::game::layouts::DBaseActor::at(object as usize).scale().y().to_bits();
@@ -228,7 +228,7 @@ pub unsafe fn fn_8010f980(object: usize) -> u32 {
 /// # Confidence
 /// medium - the loader, the table lookup and the packet calls are literal; the
 /// archive-manager role of `r13-0x5648` is inferred.
-pub unsafe fn fn_8010fb50(object: usize) {
+pub unsafe fn model_set_8010fb50(object: usize) {
     platform::call5(
         W103_FUN_800690C0,
         (object + 0x524) as u32,
@@ -286,7 +286,7 @@ pub unsafe fn fn_8010fb50(object: usize) {
 /// low - the six-link walk and the recursion are literal, but the export prints
 /// the virtual calls with no argument list, so passing the child in `r3` is
 /// inferred from every other vtable call in this module.
-pub unsafe fn fn_8010ff70(object: usize) -> usize {
+pub unsafe fn state_virtual_id_super_id_8010ff70(object: usize) -> usize {
     let mut current = object;
     // observed 0x8010FF94..0x80110014: exactly five indirect probe pairs, then
     // the miss path recurses on the fifth child (`lwz r3,0x30(r31)`).
@@ -297,5 +297,5 @@ pub unsafe fn fn_8010ff70(object: usize) -> usize {
         }
         current = child;
     }
-    crate::platform::in_frame(0x8010_FF70, || fn_8010ff70(current))
+    crate::platform::in_frame(0x8010_FF70, || state_virtual_id_super_id_8010ff70(current))
 }

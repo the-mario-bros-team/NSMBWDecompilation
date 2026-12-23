@@ -10,9 +10,9 @@ use crate::game::bases::*;
 
 use crate::game::layouts::{DActor, DBaseActor, DaWakiKiller, SpawnerGlobal};
 
-/// The float written to +0x3DC when the proximity cue fires (fn_80748d50).
+/// The float written to +0x3DC when the proximity cue fires (da_waki_killer_execute_state_move).
 const CUE_OFFSET: usize = 0x807C_E4D0;
-/// The float added to the camera-relative height for the cue (fn_80748d50).
+/// The float added to the camera-relative height for the cue (da_waki_killer_execute_state_move).
 const CUE_BASE: usize = 0x807C_E4F8;
 /// Four-entry float table of quad x offsets, indexed by the mode byte at +0x3EC (fn_80748b20).
 const MODE_X_OFFSET_TABLE: usize = 0x807C_E4C0;
@@ -61,7 +61,7 @@ const STEP_BASE: usize = 0x807C_E4E8;
 /// `0x80748A50`'s result across a 64-bit temporary, which is written here as
 /// the plain boolean it is, and `0x80748B20` is left untranslated (mangled
 /// paired-single export) and called by address.
-pub unsafe fn fn_80748d50(actor: usize) {
+pub unsafe fn da_waki_killer_execute_state_move(actor: usize) {
     let spawner = DaWakiKiller::at(actor);
     let mut inside = false;
     for index in 0..4u32 {

@@ -1,9 +1,9 @@
 //! Big Wiggler (file wiggler_big): a long segmented enemy whose head moves through the level and whose body follows it.
 //! Class: daEnBigHanachan_c, derived from dEn_c, 0x938 bytes.
-//! State: Dush (initializeState_Dush is fn_80a107b0, executeState_Dush is fn_80a10880); the other functions are helpers and setup.
-//! Start at fn_80a0f220 (constructor: allocates the actor and its holders) and fn_80a0f490 (spawn-time setup).
+//! State: Dush (initializeState_Dush is da_en_big_hanachan_initialize_state_dush, executeState_Dush is da_en_big_hanachan_execute_state_dush); the other functions are helpers and setup.
+//! Start at da_en_big_hanachan_post_draw (constructor: allocates the actor and its holders) and da_en_big_hanachan_create_80a0f490 (spawn-time setup).
 //! The body is a chain of 0x288-byte segments starting at the head, and the head's path is recorded in a 400-entry trail ring.
-//! Per frame: fn_80a10880 runs the Dush update; fn_80a10220 and fn_80a10410 fill the ring.
+//! Per frame: da_en_big_hanachan_execute_state_dush runs the Dush update; fn_80a10220 and fn_80a10410 fill the ring.
 
 #![allow(unused_imports)]
 
@@ -91,7 +91,7 @@ const F_5: usize = W155_F32_80B2ADB4;
 /// # Confidence
 /// medium - the clears, the table reads and the loop are literal; the angle
 /// table's per-segment meaning is inferred from its use.
-pub unsafe fn fn_80a107b0(this: usize) {
+pub unsafe fn da_en_big_hanachan_initialize_state_dush(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let body = DBaseActor::at(this);
     let zero = ro_u32(F_0);
@@ -152,7 +152,7 @@ pub unsafe fn fn_80a107b0(this: usize) {
 /// literal, but the `+0x544` object and the chain-node classes behind `+0x77C`
 /// are unnamed, so the two `+0x2C` vtable slots and the effect arguments are
 /// described from their use only.
-pub unsafe fn fn_80a10880(this: usize) {
+pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -352,7 +352,7 @@ pub unsafe fn fn_80a10880(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a111b0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn da_en_big_hanachan_create_80a111b0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -362,7 +362,7 @@ pub unsafe fn fn_80a111b0(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Duplicate of fn_80a111b0 with the same behaviour.
+/// Duplicate of da_en_big_hanachan_create_80a111b0 with the same behaviour.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a11210` at `0x80A11210` (92 bytes)
@@ -384,8 +384,8 @@ pub unsafe fn fn_80a111b0(descriptor: usize, mode: i32) -> u32 {
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a111b0`].
-pub unsafe fn fn_80a11210(descriptor: usize, mode: i32) -> u32 {
+/// high - the instruction sequence is identical to [`da_en_big_hanachan_create_80a111b0`].
+pub unsafe fn da_en_big_hanachan_create_80a11210(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -478,7 +478,7 @@ pub unsafe fn fn_80a11360(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established `strrchr`/
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn fn_80a11440(name_object: usize, other: usize) -> bool {
+pub unsafe fn da_en_big_hanachan_post_delete(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -513,7 +513,7 @@ pub unsafe fn fn_80a11440(name_object: usize, other: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a11500(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_big_hanachan_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -539,7 +539,7 @@ pub unsafe fn fn_80a11500(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a11530(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_big_hanachan_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -573,7 +573,7 @@ pub unsafe fn fn_80a11530(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - every store and call is literal, but the float argument is
 /// reconstructed from its promoted form.
-pub unsafe fn fn_80a0f220() -> usize {
+pub unsafe fn da_en_big_hanachan_post_draw() -> usize {
     let object = call1(F_BASE_NW, 0x938) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);
@@ -733,7 +733,7 @@ pub unsafe fn fn_80a101e0(block: usize, count: i32) -> u32 {
 /// # Confidence
 /// medium - every field copy, the `sqrt`, the two angle queries and the
 /// negation are literal; the record field roles are inferred from the two
-/// functions that consume them (`fn_80a10220`, `fn_80a10880`).
+/// functions that consume them (`fn_80a10220`, `da_en_big_hanachan_execute_state_dush`).
 pub unsafe fn fn_80a10410(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
@@ -1063,7 +1063,7 @@ pub unsafe fn fn_80a0f8b0(this: usize) {
 /// # Confidence
 /// medium - the selector, both constants, both global stores and all three
 /// calls are literal; the globals' consumers are outside this body.
-pub unsafe fn fn_80a0f970(this: usize) -> u32 {
+pub unsafe fn da_en_big_hanachan_execute(this: usize) -> u32 {
     let multi = DActorMultiState::at(this);
     let fbase = FBase::at(this);
     let selected = if fbase.params() & 1 != 0 {
@@ -1142,7 +1142,7 @@ pub unsafe fn fn_80a0f5a0(this: usize) {
 /// # Confidence
 /// high - every constant, addend and store order is literal; the two `main.dol`
 /// float addends are read at run time.
-pub unsafe fn fn_80a0f490(this: usize) -> u32 {
+pub unsafe fn da_en_big_hanachan_create_80a0f490(this: usize) -> u32 {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);

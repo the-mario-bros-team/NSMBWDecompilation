@@ -1,8 +1,8 @@
 //! daEnKanibo_c: the Huckit Crab enemy (unit huckit_crab; "kanibo" is its model name). Its file holds 23 functions.
 //! States: Wait, RockUp, Jump, BackMove, DieFumi and DieFall, registered by register_kanibo_states.
 //! Two body models share the actor: kanibo (holder at the body slot) and kanibo_rock (rock slot), driven by one anim holder.
-//! Wait (fn_80a9c860) runs the contact band and countdown; RockUp (fn_80a9c9a0) watches the anim frame; Jump (fn_80a9cae0) and BackMove (fn_80a9cbd0) handle the hop.
-//! Jump step (fn_80a9cce0) clamps X and returns to Wait on ground contact. Start at fn_80a9c860 for the state loop and fn_80a9c0d0 for the matrix build.
+//! Wait (da_en_kanibo_execute_state_wait) runs the contact band and countdown; RockUp (da_en_kanibo_execute_state_rock_up) watches the anim frame; Jump (da_en_kanibo_execute_state_jump) and BackMove (da_en_kanibo_initialize_state_back_move) handle the hop.
+//! Jump step (da_en_kanibo_execute_state_back_move) clamps X and returns to Wait on ground contact. Start at da_en_kanibo_execute_state_wait for the state loop and fn_80a9c0d0 for the matrix build.
 
 #![allow(unused_imports)]
 
@@ -69,7 +69,7 @@ const F_96: usize = 0x80B2_F160;
 ///
 /// # Confidence
 /// high - the contact branch, the timer and both state calls are explicit.
-pub unsafe fn fn_80a9c860(actor: usize) {
+pub unsafe fn da_en_kanibo_execute_state_wait(actor: usize) {
     let kanibo = DaEnKanibo::at(actor);
     call1(
         vmethod(kanibo.body_mdl_addr() as usize, 0, 0x1C),
@@ -123,7 +123,7 @@ pub unsafe fn fn_80a9c860(actor: usize) {
 ///
 /// # Confidence
 /// high - both thresholds and both flag stores are explicit.
-pub unsafe fn fn_80a9c9a0(actor: usize) {
+pub unsafe fn da_en_kanibo_execute_state_rock_up(actor: usize) {
     let kanibo = DaEnKanibo::at(actor);
     call1(
         vmethod(kanibo.body_mdl_addr() as usize, 0, 0x1C),
@@ -174,7 +174,7 @@ pub unsafe fn fn_80a9c9a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the one-shot guard, the sound id and the height test are explicit.
-pub unsafe fn fn_80a9cae0(actor: usize) {
+pub unsafe fn da_en_kanibo_execute_state_jump(actor: usize) {
     let kanibo = DaEnKanibo::at(actor);
     let body = DBaseActor::at(actor);
     call1(
@@ -235,7 +235,7 @@ pub unsafe fn fn_80a9cae0(actor: usize) {
 ///
 /// # Confidence
 /// high - both probe outcomes and all five stores are explicit.
-pub unsafe fn fn_80a9cbd0(actor: usize) {
+pub unsafe fn da_en_kanibo_initialize_state_back_move(actor: usize) {
     let kanibo = DaEnKanibo::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -291,7 +291,7 @@ pub unsafe fn fn_80a9cbd0(actor: usize) {
 /// # Confidence
 /// medium - the contact call prints `0x80A9C690(param_1, 0)` without its
 /// floating-point argument; `1.0` is inferred from the two sibling call sites.
-pub unsafe fn fn_80a9cce0(actor: usize) {
+pub unsafe fn da_en_kanibo_execute_state_back_move(actor: usize) {
     let kanibo = DaEnKanibo::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -434,7 +434,7 @@ pub unsafe fn register_kanibo_states() {
 ///
 /// # Confidence
 /// high - both calls and the count guard are explicit.
-pub unsafe fn fn_80a9d5d0(actor: usize, count: i32) -> usize {
+pub unsafe fn da_en_kanibo_create_80a9d5d0(actor: usize, count: i32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if count > 0 {
@@ -465,8 +465,8 @@ pub unsafe fn fn_80a9d5d0(actor: usize, count: i32) -> usize {
 /// `actor` must be acceptable to both helpers.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte the same shape as [`fn_80a9d5d0`].
-pub unsafe fn fn_80a9d630(actor: usize, count: i32) -> usize {
+/// high - the body is byte-for-byte the same shape as [`da_en_kanibo_create_80a9d5d0`].
+pub unsafe fn da_en_kanibo_create_80a9d630(actor: usize, count: i32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if count > 0 {
@@ -578,7 +578,7 @@ pub unsafe fn fn_80a9d790(node: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result.
-pub unsafe fn fn_80a9d870(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_kanibo_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, suffix as u32, 0x3A) as usize;
     if colon != 0 {
@@ -609,7 +609,7 @@ pub unsafe fn fn_80a9d870(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a9d930(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_kanibo_draw(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
@@ -637,7 +637,7 @@ pub unsafe fn fn_80a9d930(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a9d960(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_kanibo_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

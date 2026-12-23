@@ -32,7 +32,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the base call, the `lis`/`addi` vtable address and the `stw` are
 /// literal.
-pub unsafe fn fn_80697840(this: usize) -> usize {
+pub unsafe fn da_jr_clown_a_da_jr_clown_a_c(this: usize) -> usize {
     abi_call1!(0x800A_2D20, this);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_0E18));
     this
@@ -60,7 +60,7 @@ pub unsafe fn fn_80697840(this: usize) -> usize {
 /// `object` must be null or a live object of the matching class.
 ///
 /// # Confidence
-/// high - same two-call wrapper as [`fn_80696830`].
+/// high - same two-call wrapper as [`sand_pillar_release_object`].
 pub unsafe fn fn_80698ee0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
@@ -92,7 +92,7 @@ pub unsafe fn fn_80698ee0(object: usize, free: i32) -> usize {
 /// `object` must be null or a live object of the matching class.
 ///
 /// # Confidence
-/// high - same two-call wrapper as [`fn_80696830`].
+/// high - same two-call wrapper as [`sand_pillar_release_object`].
 pub unsafe fn fn_80698f40(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);

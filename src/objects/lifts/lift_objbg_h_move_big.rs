@@ -11,7 +11,7 @@ use crate::game::layouts::{DaLiftObjbgHMoveBig};
 
 
 /// Allocates the second unnamed `0x9B38`-byte manager (the twin of
-/// [`fn_806cd050`]).
+/// [`class_init_806cd050`]).
 ///
 /// # Original
 /// `FUN_806CD210`, `0x806CD210`, 196 bytes,
@@ -34,9 +34,9 @@ use crate::game::layouts::{DaLiftObjbgHMoveBig};
 /// The heap allocator and the main.dol constructors must be available.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte the same shape as [`fn_806cd050`], only the
+/// high - the body is byte-for-byte the same shape as [`class_init_806cd050`], only the
 /// callback-block offset differs (`+0x9A0C` versus `+0x9A10`).
-pub unsafe fn fn_806cd210() -> usize {
+pub unsafe fn class_init_806cd210() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9B38) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

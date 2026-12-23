@@ -41,7 +41,7 @@ use crate::game::layouts::{MiniGameCounter};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dMiniGameCannon_c` table and vtable family.
-pub unsafe fn fn_806203d0(actor: usize) -> usize {
+pub unsafe fn mini_game_wire_construct(actor: usize) -> usize {
     let mini_game_wire = DMiniGameWire::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -72,7 +72,7 @@ pub unsafe fn fn_806203d0(actor: usize) -> usize {
 // ---------------------------------------------------------------------------
 // miniGameWire screen: layout loader and state handlers (0x806204D0..0x80621DC0)
 //
-// These bodies all operate on the object built by [`fn_806203d0`]: NW4R layout
+// These bodies all operate on the object built by [`mini_game_wire_construct`]: NW4R layout
 // at `+0x70` (vtable word at `+0x78`), interface group at `+0x208` whose virtual
 // slot `+0x18` takes a state descriptor, root pane at `+0x244`, ten pane
 // pointers at `+0x248..+0x270`, per-row panes at `+0x2B8..+0x2E4`, digit/pane
@@ -180,7 +180,7 @@ pub unsafe fn fn_80620510(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the archive flag, layout name, animation and pane name tables are
 /// explicit; the NW4R helpers stay addresses.
-pub unsafe fn fn_806207a0(this: usize) -> bool {
+pub unsafe fn mini_game_wire_create_layout(this: usize) -> bool {
     let mini_game_wire = DMiniGameWire::at(this);
     // observed: Ghidra prints `s_.._807d9877 + 1`, i.e. the string starts one
     // byte after the label; the label is the `miniGameWire` archive path.
@@ -335,7 +335,7 @@ pub unsafe fn fn_80620b60(this: usize) {
 ///
 /// # Confidence
 /// high - the four clears, the index switch and the bit operations are literal.
-pub unsafe fn fn_80620c30(this: usize) {
+pub unsafe fn mini_game_wire_set_turn_face_icon(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     for field in [0x32Cusize, 0x330, 0x334, 0x338] {
         let pane = platform::read_u32(this + field) as usize;
@@ -377,7 +377,7 @@ pub unsafe fn fn_80620c30(this: usize) {
 ///
 /// # Confidence
 /// high - every offset, bit mask and the animation index are literal.
-pub unsafe fn fn_80620d70(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_title_open_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     let root = mini_game_wire.unk_244() as usize;
     let flags = LytPane::at(root as usize).flags_bb();
@@ -427,7 +427,7 @@ pub unsafe fn fn_80620d70(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the slot and the descriptor are literal.
-pub unsafe fn fn_80620ec0(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_title_open_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DMiniGameWire::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         // 0x808251C0 = dMiniGameWire_c::StateID_TitleDisp
         vmethod1(this + DMiniGameWire::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_51C0));
@@ -455,7 +455,7 @@ pub unsafe fn fn_80620ec0(this: usize) {
 ///
 /// # Confidence
 /// high - the call, its index and both stores are literal.
-pub unsafe fn fn_80620f30(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_title_disp(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     abi_call2!(0x800C_9380, this + DMiniGameWire::OFFSET_LAYOUT, 0x12);
     mini_game_wire.set_unk_37b(0);
@@ -483,7 +483,7 @@ pub unsafe fn fn_80620f30(this: usize) {
 ///
 /// # Confidence
 /// high - the call and the store are literal.
-pub unsafe fn fn_80620fb0(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_title_exit_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     abi_call3!(0x800C_92F0, this + DMiniGameWire::OFFSET_LAYOUT, 0x13, 0);
     mini_game_wire.set_unk_37d(1);
@@ -512,7 +512,7 @@ pub unsafe fn fn_80620fb0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the flag clear and the descriptor are literal.
-pub unsafe fn fn_80620ff0(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_title_exit_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     if abi_call2!(0x800C_9610, this + DMiniGameWire::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         mini_game_wire.set_unk_379(0);
@@ -551,7 +551,7 @@ pub unsafe fn fn_80620ff0(this: usize) {
 /// # Confidence
 /// high - all three mode branches, every offset and the animation ids are
 /// literal.
-pub unsafe fn fn_806211e0(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_open_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     abi_call1!(0x800C_9500, this + DMiniGameWire::OFFSET_LAYOUT);
     for animation in 3..10u32 {
@@ -641,7 +641,7 @@ pub unsafe fn fn_806211e0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the three descriptors and the mode comparisons are literal.
-pub unsafe fn fn_80621520(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_open_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     if abi_call1!(0x800C_9640, this + DMiniGameWire::OFFSET_LAYOUT) != 0 {
         return;
@@ -687,7 +687,7 @@ pub unsafe fn fn_80621520(this: usize) {
 /// # Confidence
 /// medium - the loop and stores are literal; `0x80620A00` is called by address
 /// because its paired-single body is not reconstructed in this pass.
-pub unsafe fn fn_80621630(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_result_disp_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     // observed: Ghidra drops the argument; the original passes `this`.
     platform::call1(crate::platform::rel(0x8062_0A00), this as u32);
@@ -728,7 +728,7 @@ pub unsafe fn fn_80621630(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_806216d0(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_result_disp_anime_end_wait(this: usize) {
     if abi_call1!(0x800C_9640, this + DMiniGameWire::OFFSET_LAYOUT) == 0 {
         // 0x80825340 = dMiniGameWire_c::StateID_ResultNowDisp
         vmethod1(this + DMiniGameWire::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5340));
@@ -756,7 +756,7 @@ pub unsafe fn fn_806216d0(this: usize) {
 ///
 /// # Confidence
 /// high - the call and the store are literal.
-pub unsafe fn fn_80621730(this: usize) {
+pub unsafe fn mini_game_wire_finalize_state_result_disp_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     abi_call1!(0x800C_9500, this + DMiniGameWire::OFFSET_LAYOUT);
     mini_game_wire.set_unk_37d(0);
@@ -783,7 +783,7 @@ pub unsafe fn fn_80621730(this: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the offset and the animation formula are literal.
-pub unsafe fn fn_80621770(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_result_now_disp(this: usize) {
     for index in 0..7usize {
         if platform::read_u32(this + 0x358 + index * 4) != 0 {
             abi_call2!(0x800C_9380, this + DMiniGameWire::OFFSET_LAYOUT, index as u32 + 10);
@@ -816,7 +816,7 @@ pub unsafe fn fn_80621770(this: usize) {
 ///
 /// # Confidence
 /// high - every offset, mask and animation index is literal.
-pub unsafe fn fn_80621870(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_turn_over_open_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     for field in [0x328usize, 0x2B8, 0x2BC, 0x2C0] {
         let pane = platform::read_u32(this + field) as usize;
@@ -860,7 +860,7 @@ pub unsafe fn fn_80621870(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80621940(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_turn_over_open_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DMiniGameWire::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         // 0x80825400 = dMiniGameWire_c::StateID_TurnOverFaceOpenAnimeEndWait
         vmethod1(this + DMiniGameWire::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5400));
@@ -881,15 +881,15 @@ pub unsafe fn fn_80621940(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80620c30`] and `0x800C92F0(layout, 0x16, 0)`.
+/// Calls [`mini_game_wire_set_turn_face_icon`] and `0x800C92F0(layout, 0x16, 0)`.
 ///
 /// # Safety
 /// The layout and the four choice panes must be live.
 ///
 /// # Confidence
 /// high - both calls and the animation index are literal.
-pub unsafe fn fn_806219b0(this: usize) {
-    fn_80620c30(this);
+pub unsafe fn mini_game_wire_initialize_state_turn_over_face_open_anime_end_wait(this: usize) {
+    mini_game_wire_set_turn_face_icon(this);
     abi_call3!(0x800C_92F0, this + DMiniGameWire::OFFSET_LAYOUT, 0x16, 0);
 }
 
@@ -915,7 +915,7 @@ pub unsafe fn fn_806219b0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_806219f0(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_turn_over_face_open_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DMiniGameWire::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         // 0x80825440 = dMiniGameWire_c::StateID_TurnOverFaceDisp
         vmethod1(this + DMiniGameWire::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5440));
@@ -943,7 +943,7 @@ pub unsafe fn fn_806219f0(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the indices are literal.
-pub unsafe fn fn_80621a60(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_turn_over_face_disp(this: usize) {
     abi_call2!(0x800C_9380, this + DMiniGameWire::OFFSET_LAYOUT, 0x15);
     abi_call2!(0x800C_9380, this + DMiniGameWire::OFFSET_LAYOUT, 0x17);
 }
@@ -974,7 +974,7 @@ pub unsafe fn fn_80621a60(this: usize) {
 ///
 /// # Confidence
 /// high - both guards, both descriptors and the animation indices are literal.
-pub unsafe fn fn_80621aa0(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_turn_over_face_disp(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     if mini_game_wire.unk_37e() != 0 {
         // 0x80825480 = dMiniGameWire_c::StateID_FaceChengeWait
@@ -1002,16 +1002,16 @@ pub unsafe fn fn_80621aa0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80620c30`] and clears `+0x37D`.
+/// Calls [`mini_game_wire_set_turn_face_icon`] and clears `+0x37D`.
 ///
 /// # Safety
 /// The four choice panes must be live.
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn fn_80621b80(this: usize) {
+pub unsafe fn mini_game_wire_finalize_state_face_chenge_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
-    fn_80620c30(this);
+    mini_game_wire_set_turn_face_icon(this);
     mini_game_wire.set_unk_37d(0);
 }
 
@@ -1036,7 +1036,7 @@ pub unsafe fn fn_80621b80(this: usize) {
 ///
 /// # Confidence
 /// high - the call and the store are literal.
-pub unsafe fn fn_80621bc0(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_turn_over_face_exit_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     abi_call3!(0x800C_92F0, this + DMiniGameWire::OFFSET_LAYOUT, 0x18, 0);
     mini_game_wire.set_unk_37d(1);
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80621bc0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80621c00(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_turn_over_face_exit_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DMiniGameWire::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         // 0x80825500 = dMiniGameWire_c::StateID_TurnOverExitAnimeEndWait
         vmethod1(this + DMiniGameWire::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5500));
@@ -1093,7 +1093,7 @@ pub unsafe fn fn_80621c00(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the flag test and both descriptors are literal.
-pub unsafe fn fn_80621c80(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_turn_over_exit_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     if abi_call2!(0x800C_9610, this + DMiniGameWire::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         let descriptor = if mini_game_wire.unk_382() == 0 {
@@ -1126,7 +1126,7 @@ pub unsafe fn fn_80621c80(this: usize) {
 ///
 /// # Confidence
 /// high - the call and the store are literal.
-pub unsafe fn fn_80621d20(this: usize) {
+pub unsafe fn mini_game_wire_initialize_state_exit_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     abi_call3!(0x800C_92F0, this + DMiniGameWire::OFFSET_LAYOUT, 0x1A, 0);
     mini_game_wire.set_unk_37d(1);
@@ -1154,7 +1154,7 @@ pub unsafe fn fn_80621d20(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the flag clear and the descriptor are literal.
-pub unsafe fn fn_80621d60(this: usize) {
+pub unsafe fn mini_game_wire_execute_state_exit_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     if abi_call2!(0x800C_9610, this + DMiniGameWire::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         mini_game_wire.set_unk_379(0);
@@ -1191,7 +1191,7 @@ pub unsafe fn fn_80621d60(this: usize) {
 /// # Confidence
 /// medium - the stores, the slot and the flag are literal; the role of
 /// `0x807C6EEC` (a colour or 1.0 constant) is not recovered.
-pub unsafe fn fn_80621dc0(this: usize) {
+pub unsafe fn mini_game_wire_finalize_state_exit_anime_end_wait(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     let word = platform::read_u32(crate::platform::rel(0x807C_6EEC));
     let counter = mini_game_wire.unk_2c4() as usize;

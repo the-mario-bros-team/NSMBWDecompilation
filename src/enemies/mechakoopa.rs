@@ -1,9 +1,9 @@
 //! `daEnMechaKoopa_c`: the Mecha Koopa, a walking mechanical enemy (`g3d/mecha_koopa.brres`) that also kicks, slides and recovers.
-//! States: Walk (fn_80ac2e70, entry fn_80ac2dc0), Turn (fn_80ac3020), Sleep (fn_80ac31a0), Slide (fn_80ac3650), Kick (fn_80ac3870), Recover (fn_80ac3a60).
+//! States: Walk (da_en_mecha_koopa_execute_state_walk, entry da_en_mecha_koopa_initialize_state_walk), Turn (da_en_mecha_koopa_execute_state_turn), Sleep (da_en_mecha_koopa_execute_state_sleep), Slide (fn_80ac3650), Kick (da_en_mecha_koopa_execute_state_kick), Recover (da_en_mecha_koopa_execute_state_recover).
 //! Walk turns when the contact mask fires or a partner is probed behind it; Recover returns to Walk when the body animation stops.
 //! Kick and Slide leave for Recover when attack_timer runs out, or for Sleep when the horizontal speed reaches zero.
 //! Sleep leaves for Recover when attack_timer runs out; Turn hands over to the state the owner names.
-//! Start at fn_80ac16d0 (model and anims) and fn_80ac1800 (clip binder); the attack timer is fn_80ac1e10 and the contact pair handler is fn_80ac2a50.
+//! Start at fn_80ac16d0 (model and anims) and fn_80ac1800 (clip binder); the attack timer is fn_80ac1e10 and the contact pair handler is da_en_mecha_koopa_hit_callback_shell.
 
 #![allow(unused_imports)]
 
@@ -56,7 +56,7 @@ const M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE: usize = 0x8016_A5D0;
 /// # Confidence
 /// medium - the two vtable hops, the region word and the table read are literal;
 /// the binder body is untranslated, so its float ABI is the one wave 55 used.
-pub unsafe fn fn_80ac2dc0(this: usize) {
+pub unsafe fn da_en_mecha_koopa_initialize_state_walk(this: usize) {
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -104,7 +104,7 @@ pub unsafe fn fn_80ac2dc0(this: usize) {
 /// # Confidence
 /// medium - every call, offset and the `0x28` reload are literal; the roles of
 /// the `+0x588` threshold and of the contact probe are inferred.
-pub unsafe fn fn_80ac2e70(this: usize) {
+pub unsafe fn da_en_mecha_koopa_execute_state_walk(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -183,13 +183,13 @@ pub unsafe fn fn_80ac2e70(this: usize) {
 /// may switch to `0x80B75B20` with the object returned by the owner vtable.
 ///
 /// # Safety
-/// As [`fn_80ac2e70`]; the owner vtable slots `+0x2C` and `+0xD4` must exist.
+/// As [`da_en_mecha_koopa_execute_state_walk`]; the owner vtable slots `+0x2C` and `+0xD4` must exist.
 ///
 /// # Confidence
 /// medium - the call order and the `0x400` blend mode are literal; the meaning
 /// of the `0x8015F4F0` completion result and of the handed-over object is
 /// inferred.
-pub unsafe fn fn_80ac3020(this: usize) {
+pub unsafe fn da_en_mecha_koopa_execute_state_turn(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -259,7 +259,7 @@ pub unsafe fn fn_80ac3020(this: usize) {
 ///
 /// # Confidence
 /// high - only four calls, one helper and one guard; all are literal.
-pub unsafe fn fn_80ac31a0(this: usize) {
+pub unsafe fn da_en_mecha_koopa_execute_state_sleep(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     release_via_slot(mecha.anm_tex_addr() as usize, 0x14);
     release_via_slot(mecha.body_addr() as usize, 0x1C);
@@ -341,7 +341,7 @@ pub unsafe fn fn_80ac3650(this: usize) {
 /// # Confidence
 /// high - every constant, table base and store is literal; only the `0x90`
 /// flag bits' meaning is unknown.
-pub unsafe fn fn_80ac3770(this: usize) {
+pub unsafe fn da_en_mecha_koopa_initialize_state_kick(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     body.set_flags_120(body.flags_120() | 4);
@@ -394,7 +394,7 @@ pub unsafe fn fn_80ac3770(this: usize) {
 /// # Confidence
 /// medium - the mask, the flip and the two transitions are literal; the `0xFF`
 /// written to `+0x38D` is an "unset" marker inferred from [`fn_80ac2370`].
-pub unsafe fn fn_80ac3870(this: usize) {
+pub unsafe fn da_en_mecha_koopa_execute_state_kick(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -454,7 +454,7 @@ pub unsafe fn fn_80ac3870(this: usize) {
 ///
 /// # Confidence
 /// high - the mask clear, the event id and the binder arguments are literal.
-pub unsafe fn fn_80ac39c0(this: usize) {
+pub unsafe fn da_en_mecha_koopa_initialize_state_recover(this: usize) {
     let body = DBaseActor::at(this);
     body.set_flags_120(body.flags_120() & 0xFFFF_FFFB);
 
@@ -502,7 +502,7 @@ pub unsafe fn fn_80ac39c0(this: usize) {
 /// # Confidence
 /// medium - the call order is literal; the `0x80169020` result role is inferred
 /// from its guard.
-pub unsafe fn fn_80ac3a60(this: usize) {
+pub unsafe fn da_en_mecha_koopa_execute_state_recover(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -564,7 +564,7 @@ pub unsafe fn fn_80ac3a60(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80ac4410(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn da_en_mecha_koopa_create_80ac4410(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -590,14 +590,14 @@ pub unsafe fn fn_80ac4410(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same as [`fn_80ac4410`].
+/// Same as [`da_en_mecha_koopa_create_80ac4410`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object when it is non-null.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80ac4410`].
-pub unsafe fn fn_80ac4470(descriptor: usize, mode: i32) -> u32 {
+/// high - the instruction sequence is identical to [`da_en_mecha_koopa_create_80ac4410`].
+pub unsafe fn da_en_mecha_koopa_create_80ac4470(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -713,7 +713,7 @@ pub unsafe fn fn_80ac45d0(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established `strrchr`/
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn fn_80ac46b0(name_object: usize, other: usize) -> bool {
+pub unsafe fn da_en_mecha_koopa_post_delete(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -746,7 +746,7 @@ pub unsafe fn fn_80ac46b0(name_object: usize, other: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80ac4770(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_mecha_koopa_draw(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
@@ -771,7 +771,7 @@ pub unsafe fn fn_80ac4770(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80ac47a0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_mecha_koopa_pre_draw(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
@@ -1411,7 +1411,7 @@ pub unsafe fn fn_80ac1ed0(this: usize) {
 /// medium - the four-slot loop, the owner comparison and all three release
 /// slots are literal; the player/contact roles of `0x8012E510` and `0x80162D00`
 /// are inferred from their call shape.
-pub unsafe fn fn_80ac2220(this: usize) -> u32 {
+pub unsafe fn da_en_mecha_koopa_do_delete(this: usize) -> u32 {
     let mecha = DaEnMechaKoopa::at(this);
     let mut index = 0usize;
     while index < 4 {
@@ -1508,7 +1508,7 @@ pub unsafe fn fn_80ac2370(this: usize, other: usize) {
 /// medium - every store, table base and call is literal; the record field roles
 /// are taken from [`fn_80ac1ed0`] and the `0x80026C00`/`0x80065B80` semantics
 /// are inferred from the branch they guard.
-pub unsafe fn fn_80ac2a50(owner: usize, token: u32, this: usize) -> u32 {
+pub unsafe fn da_en_mecha_koopa_hit_callback_shell(owner: usize, token: u32, this: usize) -> u32 {
     let partner = platform::read_u32(this + 4) as usize;
 
     let side = call2_f64_f64(

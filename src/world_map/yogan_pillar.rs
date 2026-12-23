@@ -1,6 +1,6 @@
 //! `daWmYoganPillar_c`: the lava pillar of the world map, 16 functions.
 //!
-//! Start at [`fn_80786cf0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_yogan_pillar_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmYoganPillar`] view of guest memory
 //! (`layouts/worldmap/daWmYoganPillar_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -58,7 +58,7 @@ const VTABLE: u32 = 0x8081_8ED0;
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_80786540(actor: usize) {
+pub unsafe fn da_wm_yogan_pillar_ctor(actor: usize) {
     let yogan_pillar = DaWmYoganPillar::at(actor);
     // observed: 0x802DCD74 supplies `this`; omitted.
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
@@ -256,7 +256,7 @@ pub unsafe fn fn_80786780(object: usize, size: i32) -> usize {
 /// Always `1`.
 ///
 /// # Side effects
-/// Runs the model setup [`fn_80786cf0`] and the matrix reset [`fn_80786c00`],
+/// Runs the model setup [`da_wm_yogan_pillar_create_model`] and the matrix reset [`da_wm_yogan_pillar_calc_model`],
 /// copies the position into the shadow records at `+0x128` and `+0x254`,
 /// clamps y to `table[+0x807CF984] - table[+0x807CF9CC]`, allocates the
 /// `0x1C`-byte and `0x40`-byte objects at `+0x2B4`/`+0x2B8`, installs vtables
@@ -274,13 +274,13 @@ pub unsafe fn fn_80786980(actor: usize) -> u32 {
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
-    crate::platform::in_frame(crate::platform::rel(0x8078_6CF0u32), || fn_80786cf0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8078_6CF0u32), || da_wm_yogan_pillar_create_model(actor));
     let initial = platform::read_u32(crate::platform::rel(0x807C_F9D8));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(initial));
-    crate::platform::in_frame(crate::platform::rel(0x8078_6C00u32), || fn_80786c00(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8078_6C00u32), || da_wm_yogan_pillar_calc_model(actor));
 
     let index = (fbase.params() & 0xFF) as usize * 4;
     yogan_pillar.set_unk_254(body.pos().x().to_bits());
@@ -353,7 +353,7 @@ pub unsafe fn fn_80786980(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three angle copies, the helper pair and the constants are literal.
-pub unsafe fn fn_80786c00(actor: usize) {
+pub unsafe fn da_wm_yogan_pillar_calc_model(actor: usize) {
     let yogan_pillar = DaWmYoganPillar::at(actor);
     let body = DBaseActor::at(actor);
     let mut x = crate::platform::GuestLocal::new(body.angle().x() as u16);
@@ -404,7 +404,7 @@ pub unsafe fn fn_80786c00(actor: usize) {
 /// # Confidence
 /// medium - all calls and offsets are literal; the two strings are cited by
 /// address and the class name is inferred.
-pub unsafe fn fn_80786cf0(actor: usize) {
+pub unsafe fn da_wm_yogan_pillar_create_model(actor: usize) {
     let yogan_pillar = DaWmYoganPillar::at(actor);
     // unknown: 0x800690C0 builds a resource accessor; G_GAME_HEAP is the arena
     // handle and 0x20 the alignment.
@@ -486,7 +486,7 @@ pub unsafe fn fn_80786cf0(actor: usize) {
 ///
 /// # Confidence
 /// high - the table strides, stores and three calls are literal.
-pub unsafe fn fn_80786e10(actor: usize) {
+pub unsafe fn da_wm_yogan_pillar_initialize_state_wait(actor: usize) {
     let yogan_pillar = DaWmYoganPillar::at(actor);
     let fbase = FBase::at(actor);
     // observed: 0x80102E00's f1 result is still in f1 for 0x801038F0, which
@@ -546,7 +546,7 @@ pub unsafe fn fn_80786e10(actor: usize) {
 /// address-only. The export's `unaff_GQR0`/`ldexpf` is the `f31` `qr0` spill,
 /// not paired-single math. The pool labels of the spec are swapped:
 /// `0x807CF9E4 = 90.0` and `0x807CF9E8 = 270.0`.
-pub unsafe fn fn_80786ea0(this: usize) {
+pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
     let yogan_pillar = DaWmYoganPillar::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);

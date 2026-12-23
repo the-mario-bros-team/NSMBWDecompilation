@@ -13,7 +13,7 @@ use crate::game::layouts::{DaEnRailPolyRec};
 use crate::game::layouts::{DaEnRailPolyObj};
 
 
-/// Rank-3 sibling of [`fn_80aedd40`]: the same waypoint chase over the `+0x670`
+/// Rank-3 sibling of [`execute_state_rail_move_80aedd40`]: the same waypoint chase over the `+0x670`
 /// state block.
 ///
 /// The differences from rank 2 are exact and all recorded at the call sites:
@@ -30,7 +30,7 @@ use crate::game::layouts::{DaEnRailPolyObj};
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: the actor; the flag layout is identical to [`fn_80aedd40`].
+/// - `this`: the actor; the flag layout is identical to [`execute_state_rail_move_80aedd40`].
 ///
 /// # Side effects
 /// Writes the position and angles, the `+0x688` cache vector and, on arrival,
@@ -38,12 +38,12 @@ use crate::game::layouts::{DaEnRailPolyObj};
 /// `0x80B77790` or `0x80B777D0`.
 ///
 /// # Safety
-/// Same requirements as [`fn_80aedd40`]; `+0x60` must hold a valid vtable.
+/// Same requirements as [`execute_state_rail_move_80aedd40`]; `+0x60` must hold a valid vtable.
 ///
 /// # Confidence
 /// high - the body decodes end-to-end and every delta from rank 2 is confirmed
 /// in the words (the arrival compares use `fcmpo`, the position test does not).
-pub unsafe fn fn_80aef130(this: usize) {
+pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
     let flags = FBase::at(this).params();
     let obj = w141_object_by_index((flags >> 20) & 0xF);
 
@@ -265,7 +265,7 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
 
 /// Allocates and constructs the `0x718`-byte actor with two animator records.
 ///
-/// After `fn_801628c0(0x718)` and the base constructor `0x80094E80`, vtable
+/// After `f_base_operator_new(0x718)` and the base constructor `0x80094E80`, vtable
 /// `0x80B61E1C` is stored at `+0x60`, the `+0x524` block and the `+0x544` owner
 /// are initialised, `+0x584` is set up by `0x8007F7A0`, and two five-word
 /// animator records are bound: the first at `+0x694` (vtable `0x80B61A48`,
@@ -296,7 +296,7 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
 /// medium - every store and call is literal, but the record roles are `//
 /// inferred:` from the `0x8015FC90` argument shape; the class name is not
 /// printed anywhere in this REL.
-pub unsafe fn fn_80aee850() -> usize {
+pub unsafe fn class_init_80aee850() -> usize {
     let actor = call1(FN_801628C0, 0x718) as usize;
     if actor == 0 {
         return 0;

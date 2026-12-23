@@ -34,7 +34,7 @@ use crate::game::player::*;
 ///
 /// # Confidence
 /// high - the two-argument call and the returned pointer are explicit.
-pub unsafe fn fn_8005dd80(table: usize) -> usize {
+pub unsafe fn d_py_model_hio_ctor(table: usize) -> usize {
     let _ = platform::call2(TRACK_CONSTRUCT_8005DDC0, table as u32, 0);
     table
 }
@@ -69,7 +69,7 @@ pub unsafe fn fn_8005dd80(table: usize) -> usize {
 /// medium - the three strides and all sixteen source words are literal; the
 /// export's `ldexpf` guards only cover the paired-single load quantisation and
 /// do not change the copied words.
-pub unsafe fn fn_8005ddc0(this: usize, index: u32) {
+pub unsafe fn d_py_model_hio_reset_param(this: usize, index: u32) {
     platform::write_u32(this, index);
 
     let narrow = W98_RECORD_BASE_802EF0B8 + index as usize * 0x10;

@@ -66,7 +66,7 @@ pub unsafe fn fn_80a8ebd0() -> usize {
 /// `0x8008C380` is a list-node unlink: it clears the `+0xA2` flag and repairs
 /// the `+0x10`/`+0x14` neighbour links. The three targets are the base-actor
 /// object at `+0x148` and the two `0x8008C200` holders created by
-/// [`fn_80a8f590`]/[`fn_80a8fcd0`] at `+0x5E8`/`+0x68C`.
+/// [`fn_80a8f590`]/[`da_en_jimen_f_pakkun_c_class_init`] at `+0x5E8`/`+0x68C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8f2f0` at `0x80A8F2F0` (64 bytes)

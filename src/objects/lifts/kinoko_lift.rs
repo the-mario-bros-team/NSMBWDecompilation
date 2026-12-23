@@ -37,7 +37,7 @@ use crate::game::layouts::{DaKinokoLiftNode, DaKinokoLiftPos};
 ///
 /// # Confidence
 /// high - the lookup, both branches and both offsets are literal.
-pub unsafe fn fn_806b42d0(actor: usize) {
+pub unsafe fn execute_state_move_child(actor: usize) {
     // unknown: 0x80162D00 resolves a stored actor id to its object.
     let record = abi_call1!(0x8016_2D00, DaKinokoLift::at(actor).unk_1328()) as usize;
     if record == 0 {
@@ -52,7 +52,7 @@ pub unsafe fn fn_806b42d0(actor: usize) {
 // Wave 22: array and teardown helpers (0x806B33C0..0x806B3960, 0x806B4870)
 // ---------------------------------------------------------------------------
 //
-// The `0x1360`-byte class built by [`fn_806b33c0`] owns five inline arrays
+// The `0x1360`-byte class built by [`class_init_806b33c0`] owns five inline arrays
 // created with `0x802DC9A0(stride, count)`: a 3×`0x60` block at `+0x3F0`, a
 // `0x100`×`0xC` block at `+0x558`, a 9×8 block at `+0x1160`, a 9×`0xC` block
 // at `+0x11C8`, a 3×8 block at `+0x1234` and a 3×`0x40` block at `+0x1254`.
@@ -87,7 +87,7 @@ pub unsafe fn fn_806b42d0(actor: usize) {
 /// high - every array descriptor, vtable and field store is explicit; the
 /// save/restore fragments `0x802DCD70`/`0x802DCDBC` are omitted as documented
 /// compiler helpers.
-pub unsafe fn fn_806b33c0() -> usize {
+pub unsafe fn class_init_806b33c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x1360) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -205,7 +205,7 @@ pub unsafe fn fn_806b3530(element: usize, free: i32) -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806b33c0`], or zero.
+/// * `actor` - object built by [`class_init_806b33c0`], or zero.
 /// * `free` - positive when the caller owns the storage.
 ///
 /// # Returns
@@ -316,7 +316,7 @@ pub unsafe fn fn_806b3690(actor: usize, free: i32) -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806b33c0`].
+/// * `actor` - object built by [`class_init_806b33c0`].
 ///
 /// # Returns
 /// Nothing.
@@ -349,7 +349,7 @@ pub unsafe fn fn_806b38b0(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806b33c0`].
+/// * `actor` - object built by [`class_init_806b33c0`].
 ///
 /// # Returns
 /// Nothing.
@@ -382,7 +382,7 @@ pub unsafe fn fn_806b3900(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806b33c0`].
+/// * `actor` - object built by [`class_init_806b33c0`].
 ///
 /// # Returns
 /// Nothing.

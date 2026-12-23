@@ -47,7 +47,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// high - every store and both calls are literal; the interface roles follow
 /// the sibling fukidashi bodies in this batch.
-pub unsafe fn fn_800b14e0(this: usize) -> usize {
+pub unsafe fn dfukidashi_info_ct(this: usize) -> usize {
     let info = DfukidashiInfo::at(this);
     write_u32(this, 0x8031_5358);
  // layout-wrapper vtable
@@ -105,7 +105,7 @@ pub unsafe fn fn_800b14e0(this: usize) -> usize {
 /// # Confidence
 /// medium - the guard is literal; the free argument is dropped by the export and
 /// restored from the sibling release helpers.
-pub unsafe fn fn_800b15d0(this: usize, release: i32) -> usize {
+pub unsafe fn s_f_state_fct_dt(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         // inferred: Ghidra dropped the argument to the allocator function.
         platform::call1(0x802B_9280, this as u32);
@@ -140,7 +140,7 @@ pub unsafe fn fn_800b15d0(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the state teardown and the layout teardown are literal.
-pub unsafe fn fn_800b16e0(this: usize, release: i32) -> usize {
+pub unsafe fn dfukidashi_info_dt(this: usize, release: i32) -> usize {
     let info = DfukidashiInfo::at(this);
     if this != 0 {
         write_u32(W45_G_FUKIDASHI_RELEASE, 0);
@@ -194,7 +194,7 @@ pub unsafe fn fn_800b16e0(this: usize, release: i32) -> usize {
 /// medium - the call order and stores are literal; the meaning of `+0x1F4`,
 /// `+0x1FC`, `+0x208`, `+0x214` and the `0x208` triple is inferred from the
 /// sibling bodies.
-pub unsafe fn fn_800b1760(this: usize, owner: u32) -> u32 {
+pub unsafe fn dfukidashi_info_create_layout(this: usize, owner: u32) -> u32 {
     let info = DfukidashiInfo::at(this);
     if info.unk_238() == 0 {
         info.layout().set_resource_accessor(owner);
@@ -294,15 +294,15 @@ pub unsafe fn fn_800b1760(this: usize, owner: u32) -> u32 {
 /// # Confidence
 /// medium - the first virtual call prints no operands; it is translated as a
 /// zero-argument call exactly as printed.
-pub unsafe fn fn_800b1910(this: usize) {
+pub unsafe fn dfukidashi_info_execute(this: usize) {
     let info = DfukidashiInfo::at(this);
     if info.unk_239() != 0 {
         let state_vtable = read_u32(info.state_mgr_addr() as usize) as usize;
         let first = read_u32(state_vtable + 0x10) as usize;
         // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
         platform::call1(first, info.state_mgr_addr());
-        crate::platform::in_frame(0x800B_1A90, || fn_800b1a90(this));
-        crate::platform::in_frame(0x800B_19C0, || fn_800b19c0(this));
+        crate::platform::in_frame(0x800B_1A90, || dfukidashi_info_position_set(this));
+        crate::platform::in_frame(0x800B_19C0, || dfukidashi_info_controller_connect_check(this));
         platform::call1(0x800C_9560, info.layout().addr);
         let layout_vtable = info.layout().sub_vtable() as usize;
         let second = read_u32(layout_vtable + 0x10) as usize;
@@ -330,7 +330,7 @@ pub unsafe fn fn_800b1910(this: usize) {
 ///
 /// # Confidence
 /// high - one guard and one call.
-pub unsafe fn fn_800b1990(this: usize) {
+pub unsafe fn dfukidashi_info_draw(this: usize) {
     let info = DfukidashiInfo::at(this);
     if info.unk_239() == 0 {
         return;
@@ -366,7 +366,7 @@ pub unsafe fn fn_800b1990(this: usize) {
 /// # Confidence
 /// medium - the chain and the pane role are inferred from the sole writer of
 /// `+0x1F0` and the course-manager byte.
-pub unsafe fn fn_800b19c0(this: usize) {
+pub unsafe fn dfukidashi_info_controller_connect_check(this: usize) {
     let info = DfukidashiInfo::at(this);
     let link = read_u32(W45_G_FUKIDASHI_GLOBAL) as usize;
     let owner = read_u32(link + 4) as usize;
@@ -408,7 +408,7 @@ pub unsafe fn fn_800b19c0(this: usize) {
 ///
 /// # Confidence
 /// high - the two loads and three stores are literal.
-pub unsafe fn fn_800b1a50(this: usize, row: i32, column: i32) {
+pub unsafe fn dfukidashi_info_set_pos_offset(this: usize, row: i32, column: i32) {
     let info = DfukidashiInfo::at(this);
     info.set_unk_1e4(f32::from_bits(read_u32(W45_SDA2_ZERO)));
     let offset = column.wrapping_mul(4).wrapping_add(row.wrapping_mul(0x1c)) as usize;
@@ -447,7 +447,7 @@ pub unsafe fn fn_800b1a50(this: usize, row: i32, column: i32) {
 /// # Confidence
 /// medium - the actor fields `+0xAC..+0xB4`, `+0x1090`, `+0x14D4` and the
 /// transform callee are inferred from the sibling code.
-pub unsafe fn fn_800b1a90(this: usize) {
+pub unsafe fn dfukidashi_info_position_set(this: usize) {
     let info = DfukidashiInfo::at(this);
     let subject = platform::call1(0x8005_F900, info.unk_21c()) as usize;
     if subject == 0 {
@@ -458,7 +458,7 @@ pub unsafe fn fn_800b1a90(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0.0_f32;
  3]);
     if other == 0 {
-        fn_800b1a50(
+        dfukidashi_info_set_pos_offset(
             this,
             read_u32(subject + 0x14d4) as i32,
             read_u32(subject + 0x1090) as i32,
@@ -474,7 +474,7 @@ pub unsafe fn fn_800b1a90(this: usize) {
             position[0] = read_f32(override_pos);
         }
     } else {
-        fn_800b1a50(
+        dfukidashi_info_set_pos_offset(
             this,
             read_u32(other + 0x14d4) as i32,
             read_u32(other + 0x1090) as i32,
@@ -530,7 +530,7 @@ pub unsafe fn fn_800b1a90(this: usize) {
 /// # Confidence
 /// medium - the byte tables and stores are literal; the pane getter call prints
 /// no operands and the `+0x18..+0x1E` halfwords are inferred channel order.
-pub unsafe fn fn_800b1bd0(param_1: usize) {
+pub unsafe fn dfukidashi_info_color_set(param_1: usize) {
     let balloon = param_1;
     if read_u8(W45_G_COLOR_FLAG_0) == 0 {
         write_u32(W45_COLOR_TABLE_0, 0xFAE6_E6FF);
@@ -618,7 +618,7 @@ pub unsafe fn fn_800b1bd0(param_1: usize) {
 /// # Confidence
 /// medium - the integer-to-float sequence is literal; the `+0x94..+0xA4` roles
 /// are inferred from the stores.
-pub unsafe fn fn_800b1eb0(this: usize) {
+pub unsafe fn dfukidashi_info_scissor_mask_set(this: usize) {
     let info = DfukidashiInfo::at(this);
     let zero = read_f32(W45_SDA2_ZERO);
     let moving = call0_ret(0x801D_D1D0) as u8;
@@ -662,7 +662,7 @@ pub unsafe fn fn_800b1eb0(this: usize) {
 ///
 /// # Confidence
 /// high - three literal operations.
-pub unsafe fn fn_800b1f80(this: usize) {
+pub unsafe fn dfukidashi_info_initialize_state_start_wait(this: usize) {
     let info = DfukidashiInfo::at(this);
     platform::call1(0x800C_9500, info.layout().addr);
     info.set_unk_224(0);
@@ -692,9 +692,9 @@ pub unsafe fn fn_800b1f80(this: usize) {
 ///
 /// # Confidence
 /// high - the two calls and the descriptor address are literal.
-pub unsafe fn fn_800b1fd0(this: usize) {
+pub unsafe fn dfukidashi_info_execute_state_start_wait(this: usize) {
     let info = DfukidashiInfo::at(this);
-    crate::platform::in_frame(0x800B_1BD0, || fn_800b1bd0(this));
+    crate::platform::in_frame(0x800B_1BD0, || dfukidashi_info_color_set(this));
     let state = info.state_mgr_addr() as usize;
     let vtable = read_u32(state) as usize;
     let slot = read_u32(vtable + 0x18) as usize;
@@ -724,7 +724,7 @@ pub unsafe fn fn_800b1fd0(this: usize) {
 ///
 /// # Side effects
 /// Writes the `+0x214` pane visibility and the `+0x210` object's `+0x2C` word;
-/// then calls [`fn_800b1eb0`].
+/// then calls [`dfukidashi_info_scissor_mask_set`].
 ///
 /// # Safety
 /// `+0x210`, `+0x214` and `+0x1F4` must hold live panes/objects.
@@ -732,7 +732,7 @@ pub unsafe fn fn_800b1fd0(this: usize) {
 /// # Confidence
 /// medium - the control flow is literal; the `+0x210` triple is inferred as a
 /// translation vector.
-pub unsafe fn fn_800b2070(this: usize) {
+pub unsafe fn dfukidashi_info_initialize_state_on_stage_start(this: usize) {
     let info = DfukidashiInfo::at(this);
     let target = info.unk_210() as usize;
     let z = LytPane::at(target as usize).translate().z().to_bits();
@@ -758,7 +758,7 @@ pub unsafe fn fn_800b2070(this: usize) {
     LytPane::at(target as usize).translate().set_x(f32::from_bits(x));
     LytPane::at(target as usize).translate().set_y(f32::from_bits(y));
     LytPane::at(target as usize).translate().set_z(f32::from_bits(z));
-    crate::platform::in_frame(0x800B_1EB0, || fn_800b1eb0(this));
+    crate::platform::in_frame(0x800B_1EB0, || dfukidashi_info_scissor_mask_set(this));
 }
 
 // ---------------------------------------------------------------------------
@@ -781,7 +781,7 @@ pub unsafe fn fn_800b2070(this: usize) {
 ///
 /// # Confidence
 /// high - one query, one call.
-pub unsafe fn fn_800b2180(this: usize) {
+pub unsafe fn dfukidashi_info_execute_state_on_stage_start(this: usize) {
     let info = DfukidashiInfo::at(this);
     if platform::call2(0x800C_9610, info.layout().addr, 0xffff_ffff) == 0 {
         let state = info.state_mgr_addr() as usize;
@@ -820,7 +820,7 @@ pub unsafe fn fn_800b2180(this: usize) {
 ///
 /// # Confidence
 /// high - every branch and store is literal.
-pub unsafe fn fn_800b2230(this: usize) {
+pub unsafe fn dfukidashi_info_execute_state_move(this: usize) {
     let info = DfukidashiInfo::at(this);
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
     if (info.unk_224() as i32) != 0 {
@@ -834,7 +834,7 @@ pub unsafe fn fn_800b2230(this: usize) {
     if info.unk_23a() != 0 {
         info.set_unk_224(0);
     }
-    if (info.unk_220() as i32) == 1 && fn_800b2350() == 0 && fn_800b2360() == 0 {
+    if (info.unk_220() as i32) == 1 && info_get_world_no() == 0 && info_get_course_no() == 0 {
         if (info.unk_230() as i32) < 0 {
             return;
         }
@@ -884,7 +884,7 @@ pub unsafe fn fn_800b2230(this: usize) {
 /// # Confidence
 /// high - all offsets are literal; the table is inferred to be the balloon's
 /// per-character visibility grid.
-pub unsafe fn fn_800b2370(this: usize) {
+pub unsafe fn dfukidashi_info_finalize_state_move(this: usize) {
     let info = DfukidashiInfo::at(this);
     platform::call2(0x800C_9490, info.layout().addr, info.unk_22c());
     if info.unk_23a() != 0 {
@@ -925,7 +925,7 @@ pub unsafe fn fn_800b2370(this: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800b2450(this: usize) {
+pub unsafe fn dfukidashi_info_execute_state_exit(this: usize) {
     let info = DfukidashiInfo::at(this);
     if platform::call2(0x800C_9610, info.layout().addr, 0xffff_ffff) == 0 {
         info.set_unk_1d8(0);
@@ -960,11 +960,11 @@ pub unsafe fn fn_800b2450(this: usize) {
 ///
 /// # Confidence
 /// high - every store and call is literal.
-pub unsafe fn fn_800b24b0(this: usize) {
+pub unsafe fn dfukidashi_info_finalize_state_exit(this: usize) {
     let info = DfukidashiInfo::at(this);
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
     let id = (info.unk_21c() as i32) as usize;
-    if fn_800b2350() == 0 && fn_800b2360() == 0 {
+    if info_get_world_no() == 0 && info_get_course_no() == 0 {
         write_u8(manager + id + 0xb56, 0);
     } else if (info.unk_230() as i32) >= 0 {
         write_u8(manager + id + 0xb56, 0);
@@ -996,7 +996,7 @@ pub unsafe fn fn_800b24b0(this: usize) {
 ///
 /// # Confidence
 /// high - the argument duplication is literal.
-pub unsafe fn fn_800b2890(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_execute_state_800b2890(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -1016,11 +1016,11 @@ pub unsafe fn fn_800b2890(first: u32, second: u32) {
 /// - `second`: value used for both the first and second arguments.
 ///
 /// # Safety
-/// Same as [`fn_800b2890`].
+/// Same as [`s_f_state_id_execute_state_800b2890`].
 ///
 /// # Confidence
 /// high - literal duplicate.
-pub unsafe fn fn_800b28c0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_initialize_state_800b28c0(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0xc, second, first);
 }
 
@@ -1031,7 +1031,7 @@ pub unsafe fn fn_800b28c0(first: u32, second: u32) {
 /// Releases the embedded `+0` value object and optionally frees `this`.
 ///
 /// This is the destroy helper registered for every `dfukidashiInfo_c` state
-/// record by [`fn_800b28f0`].
+/// record by [`sinit_d_fukidashi_info_cpp`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b2c30` at `0x800B2C30` (88 bytes)
@@ -1051,7 +1051,7 @@ pub unsafe fn fn_800b28c0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - both calls and their arguments are literal.
-pub unsafe fn fn_800b2c30(this: usize, release: i32) -> usize {
+pub unsafe fn s_f_state_id_dt(this: usize, release: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if release > 0 {
@@ -1086,6 +1086,6 @@ pub unsafe fn fn_800b2c30(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the single call and its argument are literal.
-pub unsafe fn fn_800b19b0(this: usize) {
+pub unsafe fn dfukidashi_info_do_delete(this: usize) {
     platform::call1(0x800C_9930, (this + 4) as u32);
 }

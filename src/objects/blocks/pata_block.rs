@@ -32,7 +32,7 @@ use crate::game::layouts::{DaEnPataBlockContact};
 ///
 /// # Confidence
 /// high - one vtable call, three adds and one tail helper.
-pub unsafe fn fn_80ade300(this: usize) {
+pub unsafe fn execute_state_fly_normal(this: usize) {
     let vtable = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
     write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION, DaEnPataBlock::at(this).accum_position().x() + crate::game::layouts::DBaseActor::at(this as usize).speed().x());
@@ -42,7 +42,7 @@ pub unsafe fn fn_80ade300(this: usize) {
 }
 
 /// Frame step without the offset integration, byte-shorter sibling of
-/// [`fn_80ade300`].
+/// [`execute_state_fly_normal`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ade450` at `0x80ADE450` (68 bytes)
@@ -60,7 +60,7 @@ pub unsafe fn fn_80ade300(this: usize) {
 ///
 /// # Confidence
 /// high - the whole body is those two calls.
-pub unsafe fn fn_80ade450(this: usize) {
+pub unsafe fn execute_state_fly_up_down(this: usize) {
     let vtable = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
     call1(crate::platform::rel(W130_FN_80ADDA40), this as u32);
@@ -86,7 +86,7 @@ pub unsafe fn fn_80ade450(this: usize) {
 /// # Confidence
 /// high - the dispatch, the before/after read of `+0xAC` and the `fcmpo`/`cror`
 /// predicate are literal; the single `psq_st` pairs only spill `f31`.
-pub unsafe fn fn_80ade3a0(this: usize) {
+pub unsafe fn execute_state_fly_8_loop(this: usize) {
     let sub_object = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
@@ -701,7 +701,7 @@ pub unsafe fn fn_80add930(this: usize) {
 /// high - every field and vtable word is literal. `0x80094E80` is called with
 /// `r3 = this` even though Ghidra prints no argument: the stream sets `r3` once
 /// at `0x80ADD284` and never reloads it before the call at `0x80ADD28C`.
-pub unsafe fn fn_80add260() -> usize {
+pub unsafe fn class_init_80add260() -> usize {
     let actor = call1(W130_FN_801628C0, 0x898) as usize;
     if actor == 0 {
         return 0;

@@ -6964,7 +6964,7 @@ pub unsafe fn fn_8017fab0(this: u32, buf: u32, res_acc: u32) -> u32 {
 /// Returns the word at `this + 0x04`.
 ///
 /// The two instructions are the getter that pairs with the tabled setter
-/// [`crate::resource::registry::fn_8016f830`] (`stw r4,0x4(r3)` at
+/// [`crate::resource::registry::m_print_my_print_base_set_font`] (`stw r4,0x4(r3)` at
 /// `0x8016F830`). They belong to the same 8-byte accessor cluster: `0x8016F830`
 /// stores `+0x04`, this body loads it, `0x8016F850` stores a byte at `+0x14`
 /// and `0x8016F860` loads it, then the first `stwu` body of the block starts

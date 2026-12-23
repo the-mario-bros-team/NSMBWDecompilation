@@ -36,7 +36,7 @@ use crate::game::layouts::{DaNoboribouObakeHolder, DaNoboribouObakePosition};
 /// # Confidence
 /// high - allocation and every store are explicit; the class name is
 /// `// inferred:` from the adjacent `noboribou_obake` loader.
-pub unsafe fn fn_80705540() -> usize {
+pub unsafe fn class_init_80705540() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x408) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
@@ -113,7 +113,7 @@ pub unsafe fn fn_80705710(actor: usize) {
 /// Destroys the `0x80705xxx` height-follower actor.
 ///
 /// This is the deleting destructor of the actor whose per-frame bodies are
-/// [`fn_80706510`]/[`fn_80706690`] and whose twelve 12-byte lane records start
+/// [`execute_state_wait_80706510`]/[`execute_state_move_80706690`] and whose twelve 12-byte lane records start
 /// at `+0x438` ([`fn_80706410`]).
 ///
 /// # Original

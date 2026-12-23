@@ -65,7 +65,7 @@ const DATA_80A0B5A0: u32 = 0x80A0_B5A0;
 /// # Confidence
 /// medium - the two calls are literal; the second callee is named only by
 /// address.
-pub unsafe fn fn_80a35470(this: usize) {
+pub unsafe fn da_en_chorobon_execute_state_move(this: usize) {
     let chorobon = DaEnChorobon::at(this);
     invoke_slot(chorobon.unk_544_addr() as usize, 0x1C);
     call1(crate::platform::rel(W99_FN_80A35170), this as u32);
@@ -94,7 +94,7 @@ pub unsafe fn fn_80a35470(this: usize) {
 /// high - the clip bind, both `1.0` arguments and the signed divide-by-ten
 /// magic sequence are literal; the `0x800B2ED0(10)` value is used as a `0..9`
 /// count because only its range is provable.
-pub unsafe fn fn_80a35370(this: usize) {
+pub unsafe fn da_en_chorobon_initialize_state_move(this: usize) {
     let chorobon = DaEnChorobon::at(this);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnChorobon::OFFSET_UNK_540) as u32, crate::platform::rel(STR_RUN));
@@ -141,7 +141,7 @@ pub unsafe fn fn_80a35370(this: usize) {
 
 /// First normaliser of the `0x80A35B10` state-descriptor skeleton.
 ///
-/// Same body as [`fn_80ac4410`]: when `descriptor` is non-null its name/vtable
+/// Same body as [`da_en_mecha_koopa_create_80ac4410`]: when `descriptor` is non-null its name/vtable
 /// fields are reset through `0x8015F800`, and a positive `mode` additionally
 /// runs `0x802B9280` on it.
 ///
@@ -412,7 +412,7 @@ pub unsafe fn fn_80a35ea0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every field are literal.
-pub unsafe fn fn_80a34a40() -> usize {
+pub unsafe fn da_en_chorobon_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6C0) as usize;
     let chorobon = DaEnChorobon::at(actor as usize);
     if actor != 0 {
@@ -514,7 +514,7 @@ pub unsafe fn fn_80a34c40(this: usize) {
 /// # Confidence
 /// medium - the comparison and the two slots are literal; `0x8016A5D0` is
 /// identified only as a global accessor.
-pub unsafe fn fn_80a34f00(this: usize) -> u32 {
+pub unsafe fn da_en_chorobon_do_delete(this: usize) -> u32 {
     let chorobon = DaEnChorobon::at(this);
     let current = call0_ret_u32(M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE);
     if crate::game::layouts::DaEnChorobon::at(this as usize).unk_538() != current {
@@ -604,7 +604,7 @@ pub unsafe fn fn_80a350e0(this: usize) {
 /// # Confidence
 /// high - the dereference chain, both constants and the argument list are
 /// literal; only the two unused leading words are untyped.
-pub unsafe fn fn_80a35680(raw_0: u32, raw_1: u32, param_3: usize) -> u32 {
+pub unsafe fn da_en_chorobon_hit_callback_yoshi_hip_attk(raw_0: u32, raw_1: u32, param_3: usize) -> u32 {
     let _ = (raw_0, raw_1);
     let actor = platform::read_u32(param_3 + 4) as usize;
     let body = DBaseActor::at(actor as usize);
@@ -822,7 +822,7 @@ pub unsafe fn fn_80a34f80(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single vtable call and both of its arguments are literal.
-pub unsafe fn fn_80a35570(a: u32, _b: u32, record: usize) {
+pub unsafe fn da_en_chorobon_normal_vs_pl_hit_check(a: u32, _b: u32, record: usize) {
     let owner = platform::read_u32(record + 4) as usize;
     call3(
         vmethod(owner, VPTR, 0x3F4),

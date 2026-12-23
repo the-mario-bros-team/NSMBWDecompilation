@@ -1,8 +1,8 @@
 //! daEnPolter_c: the Polter (poltergeist) enemy. The scan and src/enemies/polter.rs both describe this class.
 //! A ghost that is placed over a block, steers toward a nearby player, bobs up and down, and retires when hit.
 //! States: Wait, WaitTime, UpMove, UpSwing, StandAngleReset, BlockUpWait, UpWait, SearchMove.
-//! Start at fn_80ae4a50 (UpSwing hover and steer) and fn_80ae4680 (UpMove start).
-//! The model build is fn_80ae3c60; the factory is fn_80ae3540; the hurt reaction is fn_80ae41c0.
+//! Start at da_en_polter_execute_state_up_swing (UpSwing hover and steer) and da_en_polter_initialize_state_up_move (UpMove start).
+//! The model build is fn_80ae3c60; the factory is da_en_polter_create_80ae3540; the hurt reaction is fn_80ae41c0.
 
 #![allow(unused_imports)]
 
@@ -70,7 +70,7 @@ const F_48_2: usize = 0x80B3_0DE8;
 /// # Confidence
 /// high - every offset and constant is explicit; the identity of the
 /// `0x80429E00` object is outside this lane.
-pub unsafe fn fn_80ae4680(actor: usize) {
+pub unsafe fn da_en_polter_initialize_state_up_move(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -135,7 +135,7 @@ pub unsafe fn fn_80ae4680(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch table, constants and the two animation calls are explicit.
-pub unsafe fn fn_80ae4790(actor: usize) {
+pub unsafe fn da_en_polter_execute_state_up_move(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let body = DBaseActor::at(actor);
     let reference = platform::read_u32(0x8042_9E00) as usize;
@@ -201,7 +201,7 @@ pub unsafe fn fn_80ae4790(actor: usize) {
 ///
 /// # Confidence
 /// high - both angle updates and the counter test are explicit.
-pub unsafe fn fn_80ae48e0(actor: usize) {
+pub unsafe fn da_en_polter_execute_state_stand_angle_reset(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let body = DBaseActor::at(actor);
     let holder = pol.block_anm_addr() as usize;
@@ -252,7 +252,7 @@ pub unsafe fn fn_80ae48e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip comparison and all angle increments are explicit.
-pub unsafe fn fn_80ae4d20(actor: usize) {
+pub unsafe fn da_en_polter_execute_state_block_up_wait(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
@@ -302,7 +302,7 @@ pub unsafe fn fn_80ae4d20(actor: usize) {
 ///
 /// # Confidence
 /// high - all increments and the state target are explicit.
-pub unsafe fn fn_80ae4e20(actor: usize) {
+pub unsafe fn da_en_polter_execute_state_up_wait(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
@@ -362,7 +362,7 @@ pub unsafe fn fn_80ae4e20(actor: usize) {
 /// # Confidence
 /// medium - the vector and stores are explicit; Ghidra leaves two scratch
 /// locals unused and the `0x80064740` contract is inferred from the call shape.
-pub unsafe fn fn_80ae4f10(actor: usize) {
+pub unsafe fn da_en_polter_initialize_state_search_move(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -429,7 +429,7 @@ pub unsafe fn fn_80ae4f10(actor: usize) {
 ///
 /// # Confidence
 /// high - every branch and callee is explicit.
-pub unsafe fn fn_80ae5020(actor: usize) {
+pub unsafe fn da_en_polter_execute_state_search_move(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
@@ -488,7 +488,7 @@ pub unsafe fn fn_80ae5020(actor: usize) {
 /// medium - both calls and the two targets are literal; the exported
 /// `FUN_80ae4080()` call has no printed argument, so the actor is passed in
 /// `r3` as the call shape requires.
-pub unsafe fn fn_80ae4530(actor: usize) {
+pub unsafe fn da_en_polter_execute_state_wait(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let switch_state = platform::read_u32(platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
     if platform::in_frame(rel(0x80AE_4080u32), || fn_80ae4080(actor)) != 0 {
@@ -524,7 +524,7 @@ pub unsafe fn fn_80ae4530(actor: usize) {
 /// # Confidence
 /// high - the two branches collapse to `box != 0 || counter == 0`, which is
 /// exactly what the export prints.
-pub unsafe fn fn_80ae4600(actor: usize) {
+pub unsafe fn da_en_polter_execute_state_wait_time(actor: usize) {
     let en = DEn::at(actor);
     let hit = platform::in_frame(rel(0x80AE_4080u32), || fn_80ae4080(actor)) != 0 || en.timer_0() == 0;
     if hit {
@@ -570,7 +570,7 @@ pub unsafe fn fn_80ae4600(actor: usize) {
 /// corrected from the stream: the bob step is `8.0` (the same word as the dead
 /// zone) and the `+0x500` message plus the `+0x658` tick sit *inside* the
 /// target-found branch.
-pub unsafe fn fn_80ae4a50(this: usize) {
+pub unsafe fn da_en_polter_execute_state_up_swing(this: usize) {
     let pol = DaEnPolter::at(this);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -951,7 +951,7 @@ pub unsafe fn fn_80ae44c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the teardown order and all seven holders are explicit.
-pub unsafe fn fn_80ae5110(actor: usize, free: i32) -> usize {
+pub unsafe fn da_en_polter_destruct(actor: usize, free: i32) -> usize {
     let pol = DaEnPolter::at(actor);
     if actor != 0 {
         call2(ANM_MAT_CLR_DT, pol.light_st_anm_addr(), 0xFFFF_FFFF);
@@ -992,11 +992,11 @@ pub unsafe fn fn_80ae5110(actor: usize, free: i32) -> usize {
 /// Releases sub-objects and may return the block to the allocator.
 ///
 /// # Safety
-/// `actor` must be null or the live object built by [`fn_80ae5980`].
+/// `actor` must be null or the live object built by [`construct_puku`].
 ///
 /// # Confidence
 /// high - both calls, the null guard and the return are literal.
-pub unsafe fn fn_80ae5800(actor: usize, free: i32) -> usize {
+pub unsafe fn da_en_polter_create_80ae5800(actor: usize, free: i32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if free > 0 {
@@ -1027,11 +1027,11 @@ pub unsafe fn fn_80ae5800(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn fn_80ae5920(actor: usize, free: u32) {
+pub unsafe fn da_en_polter_draw_80ae5920(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
-/// Second forwarder, the same as fn_80ae5920 but through the base object's other interface slot.
+/// Second forwarder, the same as da_en_polter_draw_80ae5920 but through the base object's other interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae5950` at `0x80AE5950` (48 bytes)
@@ -1050,7 +1050,7 @@ pub unsafe fn fn_80ae5920(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AE5920`.
-pub unsafe fn fn_80ae5950(actor: usize, free: u32) {
+pub unsafe fn da_en_polter_pre_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 
@@ -1075,7 +1075,7 @@ pub unsafe fn fn_80ae5950(actor: usize, free: u32) {
 /// # Confidence
 /// high - every store and call is literal; only the implicit receiver of the
 /// base constructor had to be restored (Ghidra prints no argument).
-pub unsafe fn fn_80ae3540() -> usize {
+pub unsafe fn da_en_polter_create_80ae3540() -> usize {
     let actor = call1(F_BASE_NW, 0x6C8) as usize;
     if actor == 0 {
         return 0;
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_80ae3540() -> usize {
 ///
 /// # Confidence
 /// high - both double dereferences and the constant `1` are literal.
-pub unsafe fn fn_80ae3860(actor: usize) -> u32 {
+pub unsafe fn da_en_polter_draw_80ae3860(actor: usize) -> u32 {
     let pol = DaEnPolter::at(actor);
     let first = pol.block_mdl() as usize;
     call1(platform::read_u32(first + 0x14) as usize, (actor + 0x548) as u32);
@@ -1161,7 +1161,7 @@ pub unsafe fn fn_80ae3860(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - every call and store is literal; the rotation-setter roles come
-/// from the identical sequence in [`fn_80b00460`], and the `+0xDC` vector is
+/// from the identical sequence in [`place_model`], and the `+0xDC` vector is
 /// taken as the scale by its position in that sequence.
 pub unsafe fn fn_80ae38d0(actor: usize) {
     let body = DBaseActor::at(actor);
@@ -1175,7 +1175,7 @@ pub unsafe fn fn_80ae38d0(actor: usize) {
         (body.angle().y() as u16),
         (body.angle().z() as u16),
     ]);
-    // observed: world position + rotation -> matrix, as in fn_80b00460.
+    // observed: world position + rotation -> matrix, as in place_model.
     call3(
         D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
@@ -1256,7 +1256,7 @@ pub unsafe fn fn_80ae38d0(actor: usize) {
 ///
 /// # Confidence
 /// medium - every call, index and constant is literal; the holder roles come
-/// from the shared binder idiom used by [`fn_80ae3540`]'s neighbours.
+/// from the shared binder idiom used by [`da_en_polter_create_80ae3540`]'s neighbours.
 pub unsafe fn fn_80ae3c60(actor: usize) {
     let pol = DaEnPolter::at(actor);
     // observed: 0x802DCD74 is the section prologue; the actor is live in r3.

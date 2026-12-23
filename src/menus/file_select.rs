@@ -41,7 +41,7 @@ use crate::game::layouts::{FileSelectWindow};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dEventOpeningTitle_c` table and vtable family.
-pub unsafe fn fn_80615460(actor: usize) -> usize {
+pub unsafe fn file_select_construct(actor: usize) -> usize {
     let file_select = DFileSelect::at(actor);
     let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
@@ -73,7 +73,7 @@ pub unsafe fn fn_80615460(actor: usize) -> usize {
 //
 // Thirty bodies from the `dFileSelect_c` family that follows the
 // `fileSelectBase` layout loader. All of them share the screen layout used by
-// [`fn_8061aec0::constructor`]: the NW4R layout object at `+0x74`, the state
+// [`game_over_construct::constructor`]: the NW4R layout object at `+0x74`, the state
 // interface at `+0x20C` (whose vtable `+0x18` slot is invoked with a state
 // descriptor address), the three slot objects at `+0x24C..+0x254`, and the
 // mode/index words at `+0x25C..+0x2DC`. The transition targets are the
@@ -380,7 +380,7 @@ pub unsafe fn fn_80615e80(screen: usize, slot: usize, step: i32) {
 ///
 /// # Confidence
 /// high - every animation id, byte write and call is explicit.
-pub unsafe fn fn_80615f00(screen: usize) {
+pub unsafe fn file_select_initialize_state_start_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     abi_call1!(0x800C_9500, screen + DFileSelect::OFFSET_LAYOUT);
     for id in [0x1Fu32, 0x20, 0x21, 2, 1, 0xF, 0xD, 0xE, 0] {
@@ -428,7 +428,7 @@ pub unsafe fn fn_80615f00(screen: usize) {
 ///
 /// # Confidence
 /// high - the three animation stops and the three byte clears are explicit.
-pub unsafe fn fn_80616110(screen: usize) {
+pub unsafe fn file_select_initialize_state_open_wait(screen: usize) {
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0, 0);
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
@@ -465,7 +465,7 @@ pub unsafe fn fn_80616110(screen: usize) {
 ///
 /// # Confidence
 /// high - the three idle checks and the target descriptor are explicit.
-pub unsafe fn fn_806161b0(screen: usize) {
+pub unsafe fn file_select_execute_state_open_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0) == 0
         && abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xD) == 0
         && abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xE) == 0
@@ -496,7 +496,7 @@ pub unsafe fn fn_806161b0(screen: usize) {
 ///
 /// # Confidence
 /// high - the three byte clears and the two animation stops are explicit.
-pub unsafe fn fn_80616270(screen: usize) {
+pub unsafe fn file_select_initialize_state_multi_buttn_on_stage_anime_end_wait(screen: usize) {
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
         let file_view = DateFile::at(slot);
@@ -531,7 +531,7 @@ pub unsafe fn fn_80616270(screen: usize) {
 ///
 /// # Confidence
 /// high - the two idle checks and the target descriptor are explicit.
-pub unsafe fn fn_80616300(screen: usize) {
+pub unsafe fn file_select_execute_state_multi_buttn_on_stage_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xD) == 0
         && abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xE) == 0
     {
@@ -564,7 +564,7 @@ pub unsafe fn fn_80616300(screen: usize) {
 ///
 /// # Confidence
 /// high - both index branches and every stop/sound call are explicit.
-pub unsafe fn fn_80616380(screen: usize) {
+pub unsafe fn file_select_initialize_state_button_select_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let mut layout_pass = false;
     let back = file_select.unk_2a8() as i32;
@@ -632,7 +632,7 @@ pub unsafe fn fn_80616380(screen: usize) {
 ///
 /// # Confidence
 /// high - the armed/idle branches and the target descriptor are explicit.
-pub unsafe fn fn_806164b0(screen: usize) {
+pub unsafe fn file_select_execute_state_button_select_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let mode = file_select.unk_2a4() as i32;
     let ready = if mode < 3 {
@@ -678,7 +678,7 @@ pub unsafe fn fn_806164b0(screen: usize) {
 /// # Confidence
 /// medium - flow and all addresses are explicit; the pad-bit roles are
 /// `// inferred:` from the shared select-screen input pattern.
-pub unsafe fn fn_80616590(screen: usize) {
+pub unsafe fn file_select_execute_state_select_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
@@ -835,7 +835,7 @@ pub unsafe fn fn_80616590(screen: usize) {
 ///
 /// # Confidence
 /// high - the index branches, the stop id and the sound id are explicit.
-pub unsafe fn fn_80616930(screen: usize) {
+pub unsafe fn file_select_initialize_state_button_hit_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let mode = file_select.unk_2a4() as i32;
     if mode < 3 {
@@ -879,7 +879,7 @@ pub unsafe fn fn_80616930(screen: usize) {
 ///
 /// # Confidence
 /// high - the armed/idle branches and the target descriptor are explicit.
-pub unsafe fn fn_806169b0(screen: usize) {
+pub unsafe fn file_select_execute_state_button_hit_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let mode = file_select.unk_2a4() as i32;
     let ready = if mode < 3 {
@@ -915,7 +915,7 @@ pub unsafe fn fn_806169b0(screen: usize) {
 ///
 /// # Confidence
 /// high - the two stop calls are explicit.
-pub unsafe fn fn_80616b80(screen: usize) {
+pub unsafe fn file_select_initialize_state_multi_button_exit_anime_end_wait(screen: usize) {
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x2A, 0);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x2B, 0);
 }
@@ -943,7 +943,7 @@ pub unsafe fn fn_80616b80(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
-pub unsafe fn fn_80616bd0(screen: usize) {
+pub unsafe fn file_select_execute_state_multi_button_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_42B0));
     }
@@ -972,7 +972,7 @@ pub unsafe fn fn_80616bd0(screen: usize) {
 ///
 /// # Confidence
 /// high - the mode choice and the stop call are explicit.
-pub unsafe fn fn_80616c40(screen: usize) {
+pub unsafe fn file_select_initialize_state_info_window_on_stage_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     if (file_select.unk_25c() as i32) == 0 {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 0));
@@ -1005,7 +1005,7 @@ pub unsafe fn fn_80616c40(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
-pub unsafe fn fn_80616ca0(screen: usize) {
+pub unsafe fn file_select_execute_state_info_window_on_stage_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_41F0));
     }
@@ -1034,7 +1034,7 @@ pub unsafe fn fn_80616ca0(screen: usize) {
 ///
 /// # Confidence
 /// high - both slot writes and the sound call are explicit.
-pub unsafe fn fn_80616dc0(screen: usize) {
+pub unsafe fn file_select_initialize_state_from_copy_or_delete_button_select_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let previous = file_select.unk_2b0() as i32;
     if previous >= 0 {
@@ -1082,7 +1082,7 @@ pub unsafe fn fn_80616dc0(screen: usize) {
 /// # Confidence
 /// medium - flow and all addresses are explicit; the pad-bit roles are
 /// `// inferred:` from the shared select-screen input pattern.
-pub unsafe fn fn_80616ea0(screen: usize) {
+pub unsafe fn file_select_execute_state_from_copy_or_delete_file_select(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
@@ -1164,7 +1164,7 @@ pub unsafe fn fn_80616ea0(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
-pub unsafe fn fn_80617110(screen: usize) {
+pub unsafe fn file_select_execute_state_info_window_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40B0));
     }
@@ -1193,7 +1193,7 @@ pub unsafe fn fn_80617110(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
-pub unsafe fn fn_806171c0(screen: usize) {
+pub unsafe fn file_select_execute_state_from_copy_decision_info_window_exit(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4430));
     }
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_806171c0(screen: usize) {
 ///
 /// # Confidence
 /// high - the index and the stop call are explicit.
-pub unsafe fn fn_80617230(screen: usize) {
+pub unsafe fn file_select_initialize_state_to_copy_info_window_on_stage(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 1));
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xF, 0);
 }
@@ -1248,7 +1248,7 @@ pub unsafe fn fn_80617230(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
-pub unsafe fn fn_80617270(screen: usize) {
+pub unsafe fn file_select_execute_state_to_copy_info_window_on_stage(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4470));
     }
@@ -1277,7 +1277,7 @@ pub unsafe fn fn_80617270(screen: usize) {
 ///
 /// # Confidence
 /// high - both slot writes and the sound call are explicit.
-pub unsafe fn fn_80617360(screen: usize) {
+pub unsafe fn file_select_initialize_state_to_copy_button_select_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let previous = file_select.unk_2bc() as i32;
     if previous >= 0 {
@@ -1313,7 +1313,7 @@ pub unsafe fn fn_80617360(screen: usize) {
 ///
 /// # Side effects
 /// Applies bits `8` and `4` from the pad record to the `+0x2B8` index with
-/// the same guard pattern as [`fn_80616ea0`]; when the index is unchanged it
+/// the same guard pattern as [`file_select_execute_state_from_copy_or_delete_file_select`]; when the index is unchanged it
 /// probes the view object at `0x8042A468` and transitions to `0x808245B0` or
 /// `0x808244F0` (plus sound `0x79`/`0x7A`); when changed it stores the old
 /// index at `+0x2BC` and transitions to `0x80824470`.
@@ -1325,7 +1325,7 @@ pub unsafe fn fn_80617360(screen: usize) {
 /// # Confidence
 /// medium - flow and all addresses are explicit; the pad-bit roles are
 /// `// inferred:` from the shared select-screen input pattern.
-pub unsafe fn fn_80617440(screen: usize) {
+pub unsafe fn file_select_execute_state_to_copy_file_select(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
@@ -1412,7 +1412,7 @@ pub unsafe fn fn_80617440(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
-pub unsafe fn fn_80617650(screen: usize) {
+pub unsafe fn file_select_execute_state_to_copy_cancel_window_exit(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4570));
     }
@@ -1439,7 +1439,7 @@ pub unsafe fn fn_80617650(screen: usize) {
 ///
 /// # Confidence
 /// high - the index and the stop call are explicit.
-pub unsafe fn fn_806176c0(screen: usize) {
+pub unsafe fn file_select_initialize_state_from_copy_info_window_on_stage(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 0));
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xF, 0);
 }
@@ -1467,7 +1467,7 @@ pub unsafe fn fn_806176c0(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
-pub unsafe fn fn_80617700(screen: usize) {
+pub unsafe fn file_select_execute_state_from_copy_info_window_on_stage(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4330));
     }
@@ -1509,7 +1509,7 @@ pub unsafe fn fn_80617700(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80617860(screen: usize) {
+pub unsafe fn file_select_execute_state_copy_decision_window_exit(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_45F0));
     }
@@ -1539,7 +1539,7 @@ pub unsafe fn fn_80617860(screen: usize) {
 /// medium - the C shows `FUN_80615d20()` without arguments; the screen is
 /// `// inferred:` because the byte it returns is derived from the `+0x2B4`/
 /// `+0x2B8` fields and the next call passes `screen` explicitly.
-pub unsafe fn fn_806178d0(screen: usize) {
+pub unsafe fn file_select_initialize_state_copy_no_select_button_off(screen: usize) {
     let file_select = DFileSelect::at(screen);
     // observed: Ghidra drops the `this` argument of 0x80615D20.
     let value = abi_call1!(crate::platform::rel(0x8061_5D20), screen);
@@ -1569,7 +1569,7 @@ pub unsafe fn fn_806178d0(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80617910(screen: usize) {
+pub unsafe fn file_select_execute_state_copy_no_select_button_off(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4630));
     }
@@ -1598,7 +1598,7 @@ pub unsafe fn fn_80617910(screen: usize) {
 /// # Confidence
 /// medium - the C prints the first call without arguments, but register `r3`
 /// still holds `screen`; the second call names it explicitly.
-pub unsafe fn fn_80617980(screen: usize) {
+pub unsafe fn file_select_initialize_state_copy_button_move_end_wait(screen: usize) {
     // observed: Ghidra drops the `this` argument of 0x80615CC0.
     abi_call1!(crate::platform::rel(0x8061_5CC0), screen);
     abi_call1!(crate::platform::rel(0x8061_5CF0), screen);
@@ -1626,7 +1626,7 @@ pub unsafe fn fn_80617980(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_806179c0(screen: usize) {
+pub unsafe fn file_select_execute_state_copy_button_move_end_wait(screen: usize) {
     if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4670));
     }
@@ -1653,7 +1653,7 @@ pub unsafe fn fn_806179c0(screen: usize) {
 ///
 /// # Confidence
 /// high - the three animation ids are literal.
-pub unsafe fn fn_80617a30(screen: usize) {
+pub unsafe fn file_select_initialize_state_copy_arrow_confirmation_button_on_stage(screen: usize) {
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x16, 0);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 1, 0);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 2, 0);
@@ -1682,7 +1682,7 @@ pub unsafe fn fn_80617a30(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80617a90(screen: usize) {
+pub unsafe fn file_select_execute_state_copy_arrow_confirmation_button_on_stage(screen: usize) {
     if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_46B0));
     }
@@ -1711,7 +1711,7 @@ pub unsafe fn fn_80617a90(screen: usize) {
 /// # Confidence
 /// medium - the mode test and all three calls are literal; `+0x25C` is
 /// `// inferred:` to select the copy versus delete button pane.
-pub unsafe fn fn_80617b00(screen: usize) {
+pub unsafe fn file_select_initialize_state_confirmation_window_os_stage(screen: usize) {
     let file_select = DFileSelect::at(screen);
     if (file_select.unk_25c() as i32) == 0 {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 2));
@@ -1744,7 +1744,7 @@ pub unsafe fn fn_80617b00(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80617b70(screen: usize) {
+pub unsafe fn file_select_execute_state_confirmation_window_os_stage(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_46F0));
     }
@@ -1774,7 +1774,7 @@ pub unsafe fn fn_80617b70(screen: usize) {
 ///
 /// # Confidence
 /// high - every animation id, branch and the sound id are literal.
-pub unsafe fn fn_80617bf0(screen: usize) {
+pub unsafe fn file_select_initialize_state_confirmation_button_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     abi_call2!(0x800C_9490, screen + DFileSelect::OFFSET_LAYOUT, 9);
     abi_call2!(0x800C_9490, screen + DFileSelect::OFFSET_LAYOUT, 10);
@@ -1817,7 +1817,7 @@ pub unsafe fn fn_80617bf0(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80617cd0(screen: usize) {
+pub unsafe fn file_select_execute_state_confirmation_button_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4730));
     }
@@ -1852,7 +1852,7 @@ pub unsafe fn fn_80617cd0(screen: usize) {
 /// # Confidence
 /// medium - the bit masks, allocator call and descriptors are literal; the
 /// `+0x260` values are `// inferred:` to be the start/copy/delete menu rows.
-pub unsafe fn fn_80617d70(screen: usize) {
+pub unsafe fn file_select_execute_state_confirmation_button_select(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let current = file_select.unk_260() as i32;
     let mut choice = current;
@@ -1915,7 +1915,7 @@ pub unsafe fn fn_80617d70(screen: usize) {
 ///
 /// # Confidence
 /// high - the branch, both animation ids and the sound id are literal.
-pub unsafe fn fn_80617f10(screen: usize) {
+pub unsafe fn file_select_initialize_state_confirmation_button_hit_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     if (file_select.unk_260() as i32) == 1 {
         abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 7, 0);
@@ -1949,7 +1949,7 @@ pub unsafe fn fn_80617f10(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, the flag store and both descriptors are literal.
-pub unsafe fn fn_80617f70(screen: usize) {
+pub unsafe fn file_select_execute_state_confirmation_button_hit_anime_end_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         if (file_select.unk_260() as i32) == 1 {
@@ -1982,7 +1982,7 @@ pub unsafe fn fn_80617f70(screen: usize) {
 ///
 /// # Confidence
 /// high - the four animation ids are literal.
-pub unsafe fn fn_80618010(screen: usize) {
+pub unsafe fn file_select_initialize_state_confirmation_button_exit(screen: usize) {
     abi_call2!(0x800C_9490, screen + DFileSelect::OFFSET_LAYOUT, 0x17);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x18, 0);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xB, 0);
@@ -2011,7 +2011,7 @@ pub unsafe fn fn_80618010(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80618080(screen: usize) {
+pub unsafe fn file_select_execute_state_confirmation_button_exit(screen: usize) {
     if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_47F0));
     }
@@ -2043,7 +2043,7 @@ pub unsafe fn fn_80618080(screen: usize) {
 /// # Confidence
 /// medium - all stores are literal; `+0x25C == 0` as the copy branch is
 /// `// inferred:` from the two descriptor names.
-pub unsafe fn fn_80618100(screen: usize) {
+pub unsafe fn file_select_execute_state_confirmation_window_exit(screen: usize) {
     let file_select = DFileSelect::at(screen);
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         if (file_select.unk_25c() as i32) == 0 {
@@ -2080,7 +2080,7 @@ pub unsafe fn fn_80618100(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_806181f0(screen: usize) {
+pub unsafe fn file_select_execute_state_copy_confirmation_button_return(screen: usize) {
     if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4870));
     }
@@ -2111,7 +2111,7 @@ pub unsafe fn fn_806181f0(screen: usize) {
 ///
 /// # Confidence
 /// high - the flag test, the sub-object store and both descriptors are literal.
-pub unsafe fn fn_80618280(screen: usize) {
+pub unsafe fn file_select_execute_state_copy_confirmation_off_button_return(screen: usize) {
     let file_select = DFileSelect::at(screen);
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         if file_select.unk_2da() == 0 {
@@ -2147,7 +2147,7 @@ pub unsafe fn fn_80618280(screen: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the skip test and the mode are literal.
-pub unsafe fn fn_806187b0(screen: usize) {
+pub unsafe fn file_select_initialize_state_delete_other_disp_off(screen: usize) {
     let file_select = DFileSelect::at(screen);
     for index in 0..3usize {
         if index != (file_select.unk_2c8() as i32) as usize {
@@ -2178,7 +2178,7 @@ pub unsafe fn fn_806187b0(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80618810(screen: usize) {
+pub unsafe fn file_select_execute_state_delete_other_disp_off(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4A30));
     }
@@ -2205,7 +2205,7 @@ pub unsafe fn fn_80618810(screen: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the skip test and the mode are literal.
-pub unsafe fn fn_80618a60(screen: usize) {
+pub unsafe fn file_select_initialize_state_delete_other_disp_on(screen: usize) {
     let file_select = DFileSelect::at(screen);
     for index in 0..3usize {
         if index != (file_select.unk_2c8() as i32) as usize {
@@ -2246,7 +2246,7 @@ pub unsafe fn fn_80618a60(screen: usize) {
 /// # Confidence
 /// medium - both calls are literal; the two callees are `// partial:` in this
 /// module because their exports stop at `halt_baddata()`.
-pub unsafe fn fn_806181b0(screen: usize) {
+pub unsafe fn file_select_initialize_state_copy_confirmation_button_return(screen: usize) {
     // observed: both prototypes in the export omit the implicit first
     // argument; the call sites here pass `screen` in r3.
     abi_call1!(crate::platform::rel(0x8061_5E00), screen);
@@ -2286,7 +2286,7 @@ pub unsafe fn fn_806181b0(screen: usize) {
 /// # Confidence
 /// medium - every call, offset and constant is literal; the manager routine
 /// roles are `// inferred:` from the argument order.
-pub unsafe fn fn_80618330(screen: usize) {
+pub unsafe fn file_select_initialize_state_now_copy_or_delete_disp_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let manager = platform::read_u32(0x8042_A040) as usize;
     abi_call1!(0x800E_02D0, manager);
@@ -2357,7 +2357,7 @@ pub unsafe fn fn_80618330(screen: usize) {
 /// # Confidence
 /// medium - the timer, sound id, stores and descriptor are literal; the game
 /// flag roles are `// inferred:` from the surrounding save flow.
-pub unsafe fn fn_80618420(screen: usize) {
+pub unsafe fn file_select_execute_state_now_copy_or_delete_disp_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     abi_call3!(0x8019_53A0, platform::read_u32(0x8042_A488), 0xA2, 1);
     let timer = (file_select.unk_2c4() as i32) - 1;
@@ -2411,7 +2411,7 @@ pub unsafe fn fn_80618420(screen: usize) {
 ///
 /// # Confidence
 /// high - both branches, the table index scaling and the stores are literal.
-pub unsafe fn fn_80618560(screen: usize) {
+pub unsafe fn file_select_initialize_state_copy_or_delete_end_disp_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     if (file_select.unk_25c() as i32) == 1 {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 8));
@@ -2462,7 +2462,7 @@ pub unsafe fn fn_80618560(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, the cleared bit, the store and the descriptor are literal.
-pub unsafe fn fn_80618600(screen: usize) {
+pub unsafe fn file_select_execute_state_copy_or_delete_end_disp_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let timer = (file_select.unk_2c4() as i32) - 1;
     file_select.set_unk_2c4((timer) as u32);
@@ -2501,7 +2501,7 @@ pub unsafe fn fn_80618600(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_80618740(screen: usize) {
+pub unsafe fn file_select_execute_state_delete_decision_info_window_exit(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_49F0));
     }
@@ -2529,7 +2529,7 @@ pub unsafe fn fn_80618740(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_806188a0(screen: usize) {
+pub unsafe fn file_select_execute_state_delete_file_center_move(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4A70));
     }
@@ -2556,7 +2556,7 @@ pub unsafe fn fn_806188a0(screen: usize) {
 ///
 /// # Confidence
 /// high - the two calls and both clip ids are literal.
-pub unsafe fn fn_80618910(screen: usize) {
+pub unsafe fn file_select_initialize_state_delete_confirmation_button_on_stage(screen: usize) {
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 1, 0);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 2, 0);
 }
@@ -2584,7 +2584,7 @@ pub unsafe fn fn_80618910(screen: usize) {
 ///
 /// # Confidence
 /// high - the query result and the descriptor are literal.
-pub unsafe fn fn_80618960(screen: usize) {
+pub unsafe fn file_select_execute_state_delete_confirmation_button_on_stage(screen: usize) {
     if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_46B0));
     }
@@ -2613,7 +2613,7 @@ pub unsafe fn fn_80618960(screen: usize) {
 ///
 /// # Confidence
 /// high - the query result and the descriptor are literal.
-pub unsafe fn fn_806189f0(screen: usize) {
+pub unsafe fn file_select_execute_state_delete_file_center_to_back(screen: usize) {
     if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4AF0));
     }
@@ -2641,7 +2641,7 @@ pub unsafe fn fn_806189f0(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_80618ac0(screen: usize) {
+pub unsafe fn file_select_execute_state_delete_other_disp_on(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40B0));
     }
@@ -2873,9 +2873,9 @@ pub unsafe fn fn_80615600(this: usize, free: i32) -> usize {
 
 /// Sets or clears bit 0 of the pane's `+0xBB` byte and restarts its animation.
 ///
-/// Used by the `dFileSelect_c` show/hide helpers: [`fn_806178d0`] calls it with
-/// mode `0`, [`fn_806187b0`] with mode `0` for the off panes and
-/// [`fn_80618a60`] with mode `1` for the on panes.
+/// Used by the `dFileSelect_c` show/hide helpers: [`file_select_initialize_state_copy_no_select_button_off`] calls it with
+/// mode `0`, [`file_select_initialize_state_delete_other_disp_off`] with mode `0` for the off panes and
+/// [`file_select_initialize_state_delete_other_disp_on`] with mode `1` for the on panes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80615d90` at `0x80615D90` (100 bytes)

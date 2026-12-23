@@ -776,7 +776,7 @@ pub unsafe fn fn_80a37700(this: usize) {
 ///
 /// # Confidence
 /// high - every string, literal, argument and the two tail stores are literal;
-/// `fn_801651F0` receives `r6 = 1` here (its `run` sibling passes `0`).
+/// `m3d_anm_chr_set_anm` receives `r6 = 1` here (its `run` sibling passes `0`).
 pub unsafe fn fn_80a36fc0(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(W132_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W133_STR_GO_OUT_ED));
@@ -1005,7 +1005,7 @@ pub unsafe fn fn_80a372a0(this: usize) {
 
 /// First normaliser of the `0x80A38C90` state-descriptor skeleton.
 ///
-/// Third copy of the same body as [`fn_80a35b10`] and [`fn_80ac4410`].
+/// Third copy of the same body as [`fn_80a35b10`] and [`da_en_mecha_koopa_create_80ac4410`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a38c90` at `0x80A38C90` (88 bytes)
@@ -1564,7 +1564,7 @@ pub unsafe fn fn_80a36a50(this: usize) -> u32 {
 /// model holder at `+0x524`, the empty owner slot at `+0x540`, the `+0x544`
 /// holder, the `+0x584` sub-object (retagged with `0x80B330E0`), the `+0x5E4`
 /// and `+0x70C` holders (both retagged with `0x80310ED8`), and six zero words
-/// around them. It is the same store sequence as [`fn_80a39050`] with two
+/// around them. It is the same store sequence as [`da_en_cliff_chikuwa_c_class_init`] with two
 /// embedded holders instead of one.
 ///
 /// # Original

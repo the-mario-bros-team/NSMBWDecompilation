@@ -50,7 +50,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaRotBlock};
 /// precision), and the `fcmpu` + `bc 4,1` pair selects the larger of the two
 /// operands (`b` on equality or unordered). Prologue 32 bytes, `blr` at
 /// `0x800621AC` (real body 188 bytes; 192 in `functions.tsv` with the pad).
-pub unsafe fn fn_800620f0(object: usize, a: f32, b: f32) {
+pub unsafe fn rot_block_init(object: usize, a: f32, b: f32) {
     write_f32(
         object + DBaseActor::OFFSET_POS,
         DBaseActor::at(object).pos().x() + F32_HALF_8042BAA8_D * a,

@@ -10,7 +10,7 @@ use crate::game::bases::*;
 
 
 /// Allocates `0x398` bytes, constructs the manager in them and returns it, or 0.
-pub unsafe fn fn_806fc9c0() -> usize {
+pub unsafe fn class_init_806fc9c0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         // unknown: 0x806FCA20 installs vtable 0x80803330 and registers the

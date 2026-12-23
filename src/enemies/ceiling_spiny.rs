@@ -13,13 +13,13 @@ use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnSakasaTogez
 const STATE_SAKASA_WALK: usize = 0x80B7_7CB0;
 /// daEnSakasaTogezo_c Sakasa_Turn state record (states.txt).
 const STATE_SAKASA_TURN: usize = 0x80B7_7CF0;
-/// Clip name bound to the clip holder when entering the upside-down walk (fn_80af9290).
+/// Clip name bound to the clip holder when entering the upside-down walk (da_en_sakasa_togezo_initialize_state_sakasa_walk).
 const CLIP_NAME: usize = 0x80B6_47F4;
-/// u16 angle.y per facing side (fn_80af9290).
+/// u16 angle.y per facing side (da_en_sakasa_togezo_initialize_state_sakasa_walk).
 const ANGLE_Y_BY_SIDE: usize = 0x80B3_1570;
-/// f32 x offset added to pos.x for the ground probe point, per facing side (fn_80af93c0).
+/// f32 x offset added to pos.x for the ground probe point, per facing side (da_en_sakasa_togezo_execute_state_sakasa_walk).
 const PROBE_X_OFFSET_BY_SIDE: usize = 0x80B3_15A8;
-/// daEnSakasaTogezo_c class vtable installed by fn_80af8a00.
+/// daEnSakasaTogezo_c class vtable installed by da_en_sakasa_togezo_c_class_init.
 const SAKA_VTABLE: usize = 0x80B6_47FC;
 /// Module data at `0x80B3_1598`.
 const FLOAT_80B31598: usize = 0x80B3_1598;
@@ -74,7 +74,7 @@ const FLOAT_80B31594: usize = 0x80B3_1594;
 /// # Confidence
 /// medium - every value and call is literal; the state identity is inferred
 /// from the clip name and the two halfword angle writes.
-pub unsafe fn fn_80af9290(this: usize) {
+pub unsafe fn da_en_sakasa_togezo_initialize_state_sakasa_walk(this: usize) {
     let fbase = FBase::at(this);
     let saka = DaEnSakasaTogezo::at(this);
     let owner_vtable = platform::read_u32(this + STATE_MGR) as usize;
@@ -149,7 +149,7 @@ pub unsafe fn fn_80af9290(this: usize) {
 /// medium - every call and comparison is literal; `0x80075CA0`'s output is
 /// used only as a ground height, which is inferred from the two-float
 /// signature.
-pub unsafe fn fn_80af93c0(this: usize) {
+pub unsafe fn da_en_sakasa_togezo_execute_state_sakasa_walk(this: usize) {
     let act = DActor::at(this);
     let saka = DaEnSakasaTogezo::at(this);
     if saka.unk_9d4() == 0 {
@@ -231,7 +231,7 @@ pub unsafe fn fn_80af93c0(this: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the `+0x2E4` slot's meaning is
 /// inferred from the state change it guards.
-pub unsafe fn fn_80af95d0(this: usize) {
+pub unsafe fn da_en_sakasa_togezo_execute_state_sakasa_turn(this: usize) {
     let act = DActor::at(this);
     let saka = DaEnSakasaTogezo::at(this);
     release_via_slot(saka.anim_holder_addr() as usize, 0x1C);
@@ -323,7 +323,7 @@ pub unsafe fn register_sakasa_togezo_states() {
 ///
 /// # Confidence
 /// high - the allocation size, all offsets and both vtables are literal.
-pub unsafe fn fn_80af8a00() -> usize {
+pub unsafe fn da_en_sakasa_togezo_c_class_init() -> usize {
     let this = call1(F_BASE_NW, 0x9D8) as usize;
     let saka = DaEnSakasaTogezo::at(this as usize);
     if this != 0 {
@@ -552,7 +552,7 @@ pub unsafe fn fn_80af9b40(this: u32, count: u32) -> u32 {
 /// # Confidence
 /// high - byte-identical to [`fn_80af9b40`]; the 4-byte size difference is
 /// alignment padding only.
-pub unsafe fn fn_80af9ba0(this: u32, count: u32) -> u32 {
+pub unsafe fn da_en_sakasa_togezo_create(this: u32, count: u32) -> u32 {
     if this != 0 {
         call2(S_STATE_ID_DT, this, 0);
         if (count as i32) > 0 {
@@ -620,7 +620,7 @@ pub unsafe fn fn_80af9cf0(this: usize) -> usize {
 }
 
 /// Second `:`-suffix name predicate, identical in shape to
-/// [`fn_80af88e0`].
+/// [`da_en_roulet_block_post_delete`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af9dd0` at `0x80AF9DD0` (136 bytes)
@@ -642,7 +642,7 @@ pub unsafe fn fn_80af9cf0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two scans and the comparison are literal.
-pub unsafe fn fn_80af9dd0(this: usize, name: u32) -> bool {
+pub unsafe fn da_en_sakasa_togezo_post_delete(this: usize, name: u32) -> bool {
     let colon = call2(STRRCHR, name, 0x3A);
     let expected = if colon != 0 { colon + 1 } else { name };
     let vtable = platform::read_u32(this) as usize;
@@ -673,11 +673,11 @@ pub unsafe fn fn_80af9dd0(this: usize, name: u32) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80af9e90(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_sakasa_togezo_draw(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`fn_80af9e90`].
+/// Second copy of the deleting-destructor forwarder [`da_en_sakasa_togezo_draw`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af9ec0` at `0x80AF9EC0` (48 bytes)
@@ -696,8 +696,8 @@ pub unsafe fn fn_80af9e90(param_1: u32, param_2: u32) {
 /// it.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_80af9e90`]; the hidden operand is not
+/// medium - byte-identical to [`da_en_sakasa_togezo_draw`]; the hidden operand is not
 /// modelled.
-pub unsafe fn fn_80af9ec0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_sakasa_togezo_pre_draw(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

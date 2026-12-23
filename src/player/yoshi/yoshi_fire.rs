@@ -40,7 +40,7 @@ use crate::game::bases::*;
 /// high - the size, vtables and every field offset are explicit.
 ///
 /// Symbol: `daYoshiFire_c_classInit()`
-pub unsafe fn fn_807a4f60() -> usize {
+pub unsafe fn da_yoshi_fire_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x500) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110; the actor

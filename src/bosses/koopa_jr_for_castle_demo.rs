@@ -107,7 +107,7 @@ pub unsafe fn fn_806bca10(actor: usize) {
 ///
 /// # Confidence
 /// high - the animation name, constants and angle-table lookup are explicit.
-pub unsafe fn fn_806bcc20(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_initialize_state_provocate_on_floor(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69BCu32))]);
     abi_call4!(
         0x8016_51F0,
@@ -158,7 +158,7 @@ pub unsafe fn fn_806bcc20(actor: usize) {
 ///
 /// # Confidence
 /// high - every call and store is explicit.
-pub unsafe fn fn_806bccf0(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_provocate_on_floor(actor: usize) {
     vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -196,7 +196,7 @@ pub unsafe fn fn_806bccf0(actor: usize) {
 ///
 /// # Confidence
 /// high - the name, constants and all three stores are explicit.
-pub unsafe fn fn_806bcdb0(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_initialize_state_jump_on_ship(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69B4u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -253,7 +253,7 @@ pub unsafe fn fn_806bcdb0(actor: usize) {
 /// high - every state, store and constant is explicit. The nested do/while loop
 /// is reproduced literally; the signed-integer conversion through
 /// `0x807CAD90` is modelled as `i32 as f32`.
-pub unsafe fn fn_806bce60(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_jump_on_ship(actor: usize) {
     vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -448,7 +448,7 @@ pub unsafe fn fn_806bce60(actor: usize) {
 ///
 /// # Confidence
 /// high - all three stores and the variant helper are explicit.
-pub unsafe fn fn_806bd2a0(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_initialize_state_provocate_on_ship(actor: usize) {
     let variant = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
     DActor::at(actor as usize).set_facing(variant);
     DaKoopaJrForCastleDemo::at(actor).set_unk_c3c(1);
@@ -479,7 +479,7 @@ pub unsafe fn fn_806bd2a0(actor: usize) {
 ///
 /// # Confidence
 /// high - every gate, animation name and state transition is explicit.
-pub unsafe fn fn_806bd2f0(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_provocate_on_ship(actor: usize) {
     vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
 
     let state = DActor::at(actor as usize).action_state();
@@ -594,7 +594,7 @@ pub unsafe fn fn_806bd2f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the animation name, interface state and table lookup are explicit.
-pub unsafe fn fn_806bd510(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_initialize_state_provocate_on_floor_long(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69BCu32))]);
     abi_call4!(
         0x8016_51F0,
@@ -651,7 +651,7 @@ pub unsafe fn fn_806bd510(actor: usize) {
 ///
 /// # Confidence
 /// high - all six timing constants and every branch are explicit.
-pub unsafe fn fn_806bd610(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_provocate_on_floor_long(actor: usize) {
     vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -738,7 +738,7 @@ pub unsafe fn fn_806bd610(actor: usize) {
 ///
 /// # Confidence
 /// high - the animation name, constants and both stores are explicit.
-pub unsafe fn fn_806bd7e0(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_initialize_state_angry(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69B4u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -787,7 +787,7 @@ pub unsafe fn fn_806bd7e0(actor: usize) {
 ///
 /// # Confidence
 /// high - every constant, short-circuit test and interface state is explicit.
-pub unsafe fn fn_806bd880(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_angry(actor: usize) {
     vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -901,7 +901,7 @@ pub unsafe fn fn_806bd880(actor: usize) {
 ///
 /// # Confidence
 /// high - every gate, speed constant and state transition is explicit.
-pub unsafe fn fn_806bdb70(actor: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_fall_down(actor: usize) {
     vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -973,7 +973,7 @@ pub unsafe fn fn_806bdb70(actor: usize) {
 /// # Confidence
 /// high - `r31` preserves `this`, the base call and the `+0x60` store are
 /// literal.
-pub unsafe fn fn_806bc640(this: usize) -> usize {
+pub unsafe fn da_koopa_jr_for_castle_demo_da_koopa_jr_for_castle_demo_c(this: usize) -> usize {
     abi_call1!(0x8009_AD30, this);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_6A00));
     this
@@ -1008,7 +1008,7 @@ pub unsafe fn fn_806bc640(this: usize) -> usize {
 /// follow the identical `0x8023A0B0`/`0x801651F0`/`0x80169F80` sequence already
 /// translated in [`fn_806f9e20`], and the constants are the Ghidra symbols
 /// `0x807CADCC` (5.0), `0x807CAD80` (1.0) and `0x807CAD60` (0.185).
-pub unsafe fn fn_806bdac0(this: usize) {
+pub unsafe fn da_koopa_jr_for_castle_demo_initialize_state_fall_down(this: usize) {
     let clip = abi_call2!(0x8023_A0B0, this + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69C8u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = clip;
@@ -1170,17 +1170,17 @@ pub unsafe fn fn_806bea10(this: usize, mut name: u32) -> bool {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x801628C0(0xC50)` and, when it returns non-null, [`fn_806bc640`].
+/// Calls `0x801628C0(0xC50)` and, when it returns non-null, [`da_koopa_jr_for_castle_demo_da_koopa_jr_for_castle_demo_c`].
 ///
 /// # Safety
 /// The allocator must be initialised.
 ///
 /// # Confidence
 /// high - the literal size, null test and constructor call are literal.
-pub unsafe fn fn_806bc610() -> usize {
+pub unsafe fn da_koopa_jr_for_castle_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0xC50);
     if object != 0 {
-        platform::in_frame(crate::platform::rel(0x806B_C640u32), || fn_806bc640(object as usize));
+        platform::in_frame(crate::platform::rel(0x806B_C640u32), || da_koopa_jr_for_castle_demo_da_koopa_jr_for_castle_demo_c(object as usize));
     }
     object as usize // r3: the new actor (the constructor returns it), or 0
 }

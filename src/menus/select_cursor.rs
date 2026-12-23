@@ -34,7 +34,7 @@ use crate::game::layouts::{SelectCursorRow};
 /// # Confidence
 /// medium - the guard, call and bit clear are literal; the record/child roles
 /// are inferred from the active-byte layout.
-pub unsafe fn fn_8010c780(this: usize, index: u32) {
+pub unsafe fn select_cursor_cancel(this: usize, index: u32) {
     // `mulli r31,r4,612`: the stride is 0x264.
     let record = this + index as usize * 0x264;
     let cursor_row = SelectCursorRow::at(record);
@@ -74,7 +74,7 @@ pub unsafe fn fn_8010c780(this: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the four stores and their order are literal.
-pub unsafe fn fn_8010c9a0(this: usize, source: usize, index: u32) {
+pub unsafe fn select_cursor_set_alpha(this: usize, source: usize, index: u32) {
     let value = platform::read_u8(source + 0xB9);
     // `mulli r0,r5,612`: the stride is 0x264.
     let record = this + index as usize * 0x264;
@@ -88,7 +88,7 @@ pub unsafe fn fn_8010c9a0(this: usize, source: usize, index: u32) {
 ///
 /// Calls the base constructor, installs vtable `0x803227B0` at `+0x60`,
 /// constructs the layout at `+0x70`, builds five `0x264`-byte records at
-/// `+0x144` with [`fn_8010c0c0`]/[`fn_8010c110`] as constructor/destructor
+/// `+0x144` with [`layout_ct`]/[`layout_dt`] as constructor/destructor
 /// pair, publishes the controller at `r13 - 0x53B8` and clears `+0xD38`.
 ///
 /// # Original
@@ -112,7 +112,7 @@ pub unsafe fn fn_8010c9a0(this: usize, source: usize, index: u32) {
 /// # Confidence
 /// high - the vtable, element size, element count and the two callbacks are
 /// literal.
-pub unsafe fn fn_8010c050(this: usize) -> usize {
+pub unsafe fn select_cursor_ct(this: usize) -> usize {
     let select_cursor = DSelectCursor::at(this);
     platform::call0(FUN_8006C420);
     platform::write_u32(this + crate::game::layouts::DSelectCursor::OFFSET_VPTR, W97_VTABLE_803227B0 as u32);
@@ -153,7 +153,7 @@ pub unsafe fn fn_8010c050(this: usize) -> usize {
 /// export drops the constructor's receiver, but the paired destructor
 /// `0x8010C110` passes the same record pointer to its `0x800C89A0`
 /// counterpart, which fixes the receiver to `this`.
-pub unsafe fn fn_8010c0c0(this: usize) -> usize {
+pub unsafe fn layout_ct(this: usize) -> usize {
     let select_cursor = DSelectCursor::at(this);
     platform::call1(W97_FUN_800C8950, this as u32);
     let zero = platform::read_f32(W97_R2_5D78_ZERO);
@@ -185,7 +185,7 @@ pub unsafe fn fn_8010c0c0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the `-1` destructor argument and the conditional free are literal.
-pub unsafe fn fn_8010c110(this: usize, free_base: i32) -> usize {
+pub unsafe fn layout_dt(this: usize, free_base: i32) -> usize {
     if this != 0 {
         platform::call2(W97_FUN_800C89A0, this as u32, 0xFFFF_FFFF);
         if free_base > 0 {
@@ -210,7 +210,7 @@ pub unsafe fn fn_8010c110(this: usize, free_base: i32) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/8010c510_FUN_8010c510.c`
 ///
 /// # Arguments
-/// * `this` - layout controller built by [`fn_8010c050`].
+/// * `this` - layout controller built by [`select_cursor_ct`].
 /// * `index` - record index; the record is `this + index * 0x264`.
 ///
 /// # Returns
@@ -228,7 +228,7 @@ pub unsafe fn fn_8010c110(this: usize, free_base: i32) -> usize {
 /// are literal; the corner order is derived from the `uVar11` ladder, and
 /// `0x8010C780` is called by raw address because the export drops its
 /// receiver and record index.
-pub unsafe fn fn_8010c510(this: usize, index: usize) {
+pub unsafe fn select_cursor_pos_set(this: usize, index: usize) {
     let record = this + index * 0x264;
     let cursor_row = SelectCursorRow::at(record);
     let child = cursor_row.unk_2dc() as usize;
@@ -314,7 +314,7 @@ pub unsafe fn fn_8010c510(this: usize, index: usize) {
 /// medium - every offset and store is literal; `(this, source)` comes from the
 /// `0x802DCD70` register-save prologue, which Ghidra prints as a packed
 /// `r3:r4` return (the convention documented in `src/audio/ax.rs`).
-pub unsafe fn fn_8010c7f0(this: usize, source: usize, index: usize, mode: i32) {
+pub unsafe fn select_cursor_set_pane(this: usize, source: usize, index: usize, mode: i32) {
     let select_cursor = DSelectCursor::at(this);
     let record = this + index * 0x264;
     let cursor_row = SelectCursorRow::at(record);

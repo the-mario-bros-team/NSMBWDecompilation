@@ -43,7 +43,7 @@ use crate::game::layouts::{DaLiftWaterWheelPoint, DaLiftWaterWheelSrc};
 /// # Confidence
 /// medium - all stores are literal; the `0x800C10F0` and `0x807FCBF8` roles
 /// are `// inferred:` from the surrounding animation handle.
-pub unsafe fn fn_806e2fd0(actor: usize) {
+pub unsafe fn initialize_state_move_806e2fd0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_x().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_y().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_z().to_bits()));
@@ -112,7 +112,7 @@ pub unsafe fn fn_806e2fd0(actor: usize) {
 /// high - the mask test, the `-256..256` clamp, the `0.5 * 8.0 / 2048.0` step,
 /// the `16` cooldown and both cue ids are literal; the `0x800Cxxxx` geometry
 /// helpers are named by address only.
-pub unsafe fn fn_806e3090(this: usize) {
+pub unsafe fn execute_state_move_806e3090(this: usize) {
     if DaLiftWaterWheel::at(this).rider_gate() != 0 {
         let mask = platform::read_u32(0x8042_A078) as usize;
         // observed: the upper mask word is tested against `+0x35C` first.

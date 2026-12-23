@@ -91,7 +91,7 @@ const PTR_80429DD0: usize = 0x8042_9DD0;
 ///
 /// # Confidence
 /// high - four stores, one clip bind and one flag clear are explicit.
-pub unsafe fn fn_80a04ca0(actor: usize) {
+pub unsafe fn da_en_buku_initialize_state_swim(actor: usize) {
     let body = DBaseActor::at(actor);
     let buku = DaEnBuku::at(actor);
     let zero = platform::read_u32(crate::platform::rel(DAT_80B2A994));
@@ -129,7 +129,7 @@ pub unsafe fn fn_80a04ca0(actor: usize) {
 /// # Confidence
 /// medium - the flow is explicit; the first callee and the contact query are
 /// printed without their receiver argument, which is supplied here.
-pub unsafe fn fn_80a04ea0(actor: usize) {
+pub unsafe fn da_en_buku_execute_state_src_swim(actor: usize) {
     let buku = DaEnBuku::at(actor);
     call2_f64(
         crate::platform::rel(0x80A0_4A90),
@@ -180,7 +180,7 @@ pub unsafe fn fn_80a04ea0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip bind, two constants and eight stores are explicit.
-pub unsafe fn fn_80a04f70(actor: usize) {
+pub unsafe fn da_en_buku_initialize_state_attack_swim(actor: usize) {
     let body = DBaseActor::at(actor);
     let buku = DaEnBuku::at(actor);
     platform::in_frame(crate::platform::rel(0x80A0_45A0u32), || fn_80a045a0(actor, 1));
@@ -218,7 +218,7 @@ pub unsafe fn fn_80a04f70(actor: usize) {
 /// # Confidence
 /// medium - the flow is explicit; the `0x80A04BF0` call is printed with the
 /// velocity argument only, so the actor is supplied as its receiver.
-pub unsafe fn fn_80a05290(actor: usize) {
+pub unsafe fn da_en_buku_execute_state_attack_wait(actor: usize) {
     let buku = DaEnBuku::at(actor);
     let en = DEn::at(actor);
     call2_f64(
@@ -276,7 +276,7 @@ pub unsafe fn fn_80a05290(actor: usize) {
 /// # Confidence
 /// high - all eight frame thresholds and both ramps are literal; this body is
 /// the only caller of `0x80A03FF0` and proves its `frame` argument.
-pub unsafe fn fn_80a05000(this: usize) {
+pub unsafe fn da_en_buku_execute_state_attack_swim(this: usize) {
     let body = DBaseActor::at(this);
     let buku = DaEnBuku::at(this);
     let frame = call1_ret_f32(BANM_GET_FRAME, buku.anim_clip_addr());
@@ -383,7 +383,7 @@ pub unsafe fn fn_80a05000(this: usize) {
 /// high - every constant, store and branch is literal in the export; the twelve
 /// stack stores to `r1+0x10..0x3F` are dead scratch (no call reads them) and are
 /// dropped.
-pub unsafe fn fn_80a04d10(this: usize) {
+pub unsafe fn da_en_buku_execute_state_swim(this: usize) {
     let buku = DaEnBuku::at(this);
     platform::in_frame(crate::platform::rel(0x80A0_49D0u32), || fn_80a049d0(this));
     if platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(this)) != 0 {
@@ -583,7 +583,7 @@ pub unsafe fn fn_80a05ac0(mut object: usize) -> usize {
 /// # Confidence
 /// medium - flow is explicit; the string helper identities are inferred from
 /// their use.
-pub unsafe fn fn_80a05ba0(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_buku_post_delete(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -603,7 +603,7 @@ pub unsafe fn fn_80a05ba0(object: usize, name: usize) -> bool {
 /// `AttackWait` records.
 ///
 /// All four records installed by [`register_buku_states`] at `0x80A05500`
-/// store this address; `DieFall` uses [`fn_80a05970`] instead.
+/// store this address; `DieFall` uses [`da_en_buku_create`] instead.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a05910` at `0x80A05910` (88 bytes)
@@ -662,7 +662,7 @@ pub unsafe fn fn_80a05910(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the installer at `0x80A05500` names this address and the body is
 /// the same guard/call shape as the other translated callbacks.
-pub unsafe fn fn_80a05970(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_buku_create(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -722,7 +722,7 @@ pub unsafe fn fn_80a059d0() -> u32 {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80a05c60(first: u32, second: u32) {
+pub unsafe fn da_en_buku_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -745,8 +745,8 @@ pub unsafe fn fn_80a05c60(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80a05c60`]; only the address differs.
-pub unsafe fn fn_80a05c90(first: u32, second: u32) {
+/// low - identical to [`da_en_buku_draw`]; only the address differs.
+pub unsafe fn da_en_buku_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -754,7 +754,7 @@ pub unsafe fn fn_80a05c90(first: u32, second: u32) {
 
 /// Runs the `+0x544` sub-object's vtable `+0x14` slot and reports success.
 ///
-/// Same shape as [`fn_80a00690`] in the wave-11 base-enemy framework: the
+/// Same shape as [`da_en_akoya_draw`] in the wave-11 base-enemy framework: the
 /// virtual call is printed without arguments, so the receiver, the sub-object
 /// itself, is passed in `r3` explicitly.
 ///

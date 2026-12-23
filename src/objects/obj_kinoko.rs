@@ -39,7 +39,7 @@ use crate::game::layouts::{DaObjKinokoNode};
 /// # Confidence
 /// high - allocation, vtable and all three table geometries are explicit;
 /// the class identity is `// unknown:`.
-pub unsafe fn fn_80711e90() -> usize {
+pub unsafe fn class_init_80711e90() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x650) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

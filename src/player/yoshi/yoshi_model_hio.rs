@@ -12,7 +12,7 @@ use crate::game::player::*;
 // 0x8005DEA0 - fill the record and return it
 // ---------------------------------------------------------------------------
 
-/// Fills `record` through [`fn_8005ded0`] and returns the record address.
+/// Fills `record` through [`d_yoshi_model_hio_reset_param`] and returns the record address.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DEA0` at `0x8005DEA0` (48 bytes)
@@ -26,7 +26,7 @@ use crate::game::player::*;
 /// `record`.
 ///
 /// # Side effects
-/// Calls [`fn_8005ded0`].
+/// Calls [`d_yoshi_model_hio_reset_param`].
 ///
 /// # Safety
 /// `record` must be writable for sixteen bytes.
@@ -34,8 +34,8 @@ use crate::game::player::*;
 /// # Confidence
 /// medium - the call and the pass-through return are literal; Ghidra drops the
 /// argument, which is passed as `record` because `r3` still holds it.
-pub unsafe fn fn_8005dea0(record: u32) -> u32 {
-    fn_8005ded0(record as usize);
+pub unsafe fn d_yoshi_model_hio_ctor(record: u32) -> u32 {
+    d_yoshi_model_hio_reset_param(record as usize);
     record
 }
 
@@ -64,7 +64,7 @@ pub unsafe fn fn_8005dea0(record: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four source words and the four stores are literal.
-pub unsafe fn fn_8005ded0(record: usize) {
+pub unsafe fn d_yoshi_model_hio_reset_param(record: usize) {
     platform::write_u32(record, platform::read_u32(W91_RECORD_WORDS_8042BA58));
     platform::write_u32(record + 4, platform::read_u32(W91_RECORD_WORDS_8042BA58 + 4));
     platform::write_u32(record + 8, platform::read_u32(W91_RECORD_WORDS_8042BA58 + 8));

@@ -38,7 +38,7 @@ use crate::game::layouts::{DaLiftSpinRotationChild, DaLiftSpinRotationNode, DaLi
 ///
 /// # Confidence
 /// high - the return test, the negation and the three stores/calls are literal.
-pub unsafe fn fn_806dfcc0(actor: usize) {
+pub unsafe fn execute_state_wait_806dfcc0(actor: usize) {
     if actor_method0(actor, 0xE4) == 2 {
         fn_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
         crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_5f4(crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_602());
@@ -74,7 +74,7 @@ pub unsafe fn fn_806dfcc0(actor: usize) {
 /// # Confidence
 /// high - the order of the decrement and the virtual call, the height
 /// comparison and both state pointers are literal.
-pub unsafe fn fn_806dff70(actor: usize) {
+pub unsafe fn execute_state_order_wait(actor: usize) {
     if crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_664() != 0 {
         crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_664(crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_664() - 1);
     }
@@ -125,11 +125,11 @@ pub unsafe fn fn_806dff70(actor: usize) {
 /// `0x8042_9D60` initialised.
 ///
 /// # Confidence
-/// high - the twin body [`fn_806dff70`] fixes the same comparison and
+/// high - the twin body [`execute_state_order_wait`] fixes the same comparison and
 /// `vmethod`/interface layout, and every constant (`0x2C0`/`0x2C1`, `0x6A9 = 2`,
 /// interface `0x8082DF68`, negated `+0x6AA`) decodes literally from
 /// `0x806DFDB0..0x806DFF44`.
-pub unsafe fn fn_806dfdb0(actor: usize) {
+pub unsafe fn execute_state_order_move(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
 
     let state = actor_method0(actor, 0xE4);
@@ -227,7 +227,7 @@ pub unsafe fn fn_806dfdb0(actor: usize) {
 /// # Confidence
 /// high - the timer, both slide clamps, the three-way state split and the
 /// sound id are literal; only `0x8006_CD40` and virtual `+0xE4` are unnamed.
-pub unsafe fn fn_806e0110(this: usize) {
+pub unsafe fn execute_state_reverse_move(this: usize) {
     let timer = crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_660();
     if timer != 0 {
         crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_660(timer - 1);
@@ -331,7 +331,7 @@ pub unsafe fn fn_806e0110(this: usize) {
 /// high - the size, vtable, base constructor and all six initialisations are
 /// literal; the class name comes from the panes bound in [`fn_806df570`], so the
 /// C-level class identity stays `// inferred:`.
-pub unsafe fn fn_806dec80() -> usize {
+pub unsafe fn class_init_806dec80() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x700) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

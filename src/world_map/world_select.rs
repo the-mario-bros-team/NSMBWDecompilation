@@ -1,6 +1,6 @@
 //! `dWorldSelect_c`: the world select screen, 34 functions.
 //!
-//! Start at [`fn_807bb1c0`] (its first function). The fields are typed by the
+//! Start at [`d_world_select_ctor`] (its first function). The fields are typed by the
 //! [`DWorldSelect`] view of guest memory
 //! (`layouts/worldmap/dWorldSelect_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -52,7 +52,7 @@ const VTABLE: u32 = 0x8082_0D58;
 ///
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:`.
-pub unsafe fn fn_807bb1c0(actor: usize) -> usize {
+pub unsafe fn d_world_select_ctor(actor: usize) -> usize {
     let select = DWorldSelect::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(D_BASE_CT, actor);
@@ -322,7 +322,7 @@ pub unsafe fn fn_807bb630(screen: usize) -> u32 {
 /// # Confidence
 /// high - both comparisons and both literals are explicit. `// inferred:` `7`
 /// is the last ordinary world index (world 8 is the special star pane).
-pub unsafe fn fn_807bb840(screen: usize, index: i32) -> i32 {
+pub unsafe fn d_world_select_wrap_island(screen: usize, index: i32) -> i32 {
     let select = DWorldSelect::at(screen);
     if select.unk_294() <= index {
         return 0;
@@ -528,7 +528,7 @@ pub unsafe fn fn_807bbd20(screen: usize) {
 /// high - every guard, offset, constant and store is literal; the constant at
 /// `0x807D0A14` is copied as a raw word because the C copies it without a
 /// conversion.
-pub unsafe fn fn_807bc090(screen: usize) {
+pub unsafe fn d_world_select_initialize_state_open_anime_end_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     let sub = select.unk_26c() as usize;
     if select.unk_2b7() == 0 {
@@ -575,7 +575,7 @@ pub unsafe fn fn_807bc090(screen: usize) {
 /// # Confidence
 /// high - the threshold `0x14`, both descriptors and the idle query are
 /// literal.
-pub unsafe fn fn_807bc160(screen: usize) {
+pub unsafe fn d_world_select_execute_state_open_anime_end_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     if select.unk_2b7() == 0 {
         let frames = select.unk_2a0() + 1;
@@ -613,7 +613,7 @@ pub unsafe fn fn_807bc160(screen: usize) {
 ///
 /// # Confidence
 /// high - the nine offsets and the nine identical stores are literal.
-pub unsafe fn fn_807bc5d0(screen: usize) {
+pub unsafe fn d_world_select_initialize_state_is_land_size_down(screen: usize) {
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x78, 1);
     // observed: the pane-pointer array runs from `+0x248` to `+0x268`.
     const PANE_SLOTS: [usize; 9] = [
@@ -647,7 +647,7 @@ pub unsafe fn fn_807bc5d0(screen: usize) {
 ///
 /// # Confidence
 /// high - the three calls and the clip id are literal.
-pub unsafe fn fn_807bca90(screen: usize) {
+pub unsafe fn d_world_select_initialize_state_exit_anime_end_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     abi_call1!(0x8019_C9F0, platform::read_u32(0x8042_A4A8));
     abi_call3!(LYT_BASE_ANIME_START_SETUP, select.layout().addr(), 1, 0);
@@ -680,7 +680,7 @@ pub unsafe fn fn_807bca90(screen: usize) {
 /// # Confidence
 /// high - the idle guard, the bit clear, the call and the descriptor are
 /// literal.
-pub unsafe fn fn_807bcaf0(screen: usize) {
+pub unsafe fn d_world_select_execute_state_exit_anime_end_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xFFFF_FFFF) == 0 {
         select.set_unk_2b3(0);
@@ -718,7 +718,7 @@ pub unsafe fn fn_807bcaf0(screen: usize) {
 /// # Confidence
 /// high - the counter, the mode constant, the selection argument and the
 /// descriptor are literal.
-pub unsafe fn fn_807bcce0(screen: usize) {
+pub unsafe fn d_world_select_execute_state_decision_anime_end_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     let delay = select.unk_29c();
     if delay == 0 {
@@ -757,7 +757,7 @@ pub unsafe fn fn_807bcce0(screen: usize) {
 /// medium - the call order, the field offsets and the sound id are literal;
 /// the export prints the first argument of `0x801680E0` as a `double`, but the
 /// constant is a single-precision value (see `call_f32_u32`).
-pub unsafe fn fn_807bce00(screen: usize) {
+pub unsafe fn d_world_select_initialize_state_world9_on_stage_anime_end_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     let world = select.unk_268() as usize;
     platform::write_u32(world + 0x2A4, platform::read_u32(crate::platform::rel(0x807D_0A28)));
@@ -793,7 +793,7 @@ pub unsafe fn fn_807bce00(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, the poll and the descriptor are literal.
-pub unsafe fn fn_807bce70(screen: usize) {
+pub unsafe fn d_world_select_execute_state_world9_on_stage_anime_end_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     let world = select.unk_268() as usize;
     if abi_call1!(FANM_IS_STOP, world + 0x184) != 0 {
@@ -836,7 +836,7 @@ pub unsafe fn fn_807bce70(screen: usize) {
 /// `8`/`4` pad bits and the hold-bit sign extraction are literal. `observed:`
 /// the hold byte is `((x ^ 1) >> 1) - ((x ^ 1) & x) < 0`, i.e. `0` only for
 /// `x` in `{0, 1}`.
-pub unsafe fn fn_807bc310(this: usize) {
+pub unsafe fn d_world_select_execute_state_select(this: usize) {
     let select = DWorldSelect::at(this);
     /// BSS state-name block; `+0x110`/`+0x1D0`/`+0x210` are the three names.
     const STATE_NAMES: usize = 0x8083_40E8;
@@ -946,7 +946,7 @@ pub unsafe fn fn_807bc310(this: usize) {
 /// labels at `0x80834178`/`0x80834238` are runtime-built REL BSS (they read as
 /// empty at file level), so only their role as message arguments is provable.
 /// `observed:` `lwzu r12,0x20C(r3)` makes the receiver `this + 0x20C`, not `this`.
-pub unsafe fn fn_807bc660(this: usize) {
+pub unsafe fn d_world_select_execute_state_is_land_size_down(this: usize) {
     let select = DWorldSelect::at(this);
     let index = select.unk_27c() as u32;
     let entry_offset = (index.wrapping_mul(4) & 0xFFFF_FFFC) as usize;
@@ -1016,7 +1016,7 @@ pub unsafe fn fn_807bc660(this: usize) {
 /// # Confidence
 /// high - all 146 words decode, both tables and all four floats are read, and
 /// the state identity is documented by `docs/SPEC_WAVE141_BASES.md`.
-pub unsafe fn fn_807bbe20(screen: usize) {
+pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     // 1. the ten course-unlock bytes of the current save image.
     let save = abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
@@ -1047,13 +1047,13 @@ pub unsafe fn fn_807bbe20(screen: usize) {
     let pane0 = select.unk_268() as usize;
     if select.unk_2b7() == 0 {
         platform::write_u8(pane0 + 0x275, select.unk_2b0());
-        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || fn_80766f20(pane0));
+        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || da_wm_island_calc_model(pane0));
     } else {
         let mode_obj = select.unk_274() as usize;
         platform::write_u8(mode_obj + 0xB8, 0);
         platform::write_u32(pane0 + 0x26C, 4);
         platform::write_u8(pane0 + 0x275, 1);
-        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || fn_80766f20(pane0));
+        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || da_wm_island_calc_model(pane0));
         platform::write_f32(pane0 + 0x2A4, platform::read_f32(crate::platform::rel(0x807D_0A0C)));
     }
 
@@ -1170,7 +1170,7 @@ pub unsafe fn fn_807bb710(this: usize) {
 /// high - the `+0x90`/`+0xA0`/zero input vector, the `count + 1` bound, the
 /// `0x00AC`/`0x00B0`/`0x00B4` stores, the `(0.0, -73.0, 0.0)` triad and the
 /// `16.0`/`0.0` selection all come from the raw words; the input shape matches
-/// [`fn_80642df0`], which uses `0x800B32E0` the same way.
+/// [`spawn_column_effect`], which uses `0x800B32E0` the same way.
 pub unsafe fn fn_807bba40(this: usize) {
     let select = DWorldSelect::at(this);
     let pose = select.unk_274() as usize;
@@ -1218,7 +1218,7 @@ pub unsafe fn fn_807bba40(this: usize) {
 ///
 /// Every call first nudges the rotation of each world pane by the signed
 /// halfword at `+0x2A6`, then every fifth call recomputes the pane index ring
-/// through [`fn_807bb840`], publishes the angle through [`fn_807bb9f0`] and
+/// through [`d_world_select_wrap_island`], publishes the angle through [`fn_807bb9f0`] and
 /// decrements the hold counter at `+0x284`. When that counter reaches zero the
 /// pending slot `+0x280` becomes the selection `+0x27C`; if the hold byte
 /// `+0x2B5` is set the screen either hands back to [`fn_807bbca0`] (confirm
@@ -1255,7 +1255,7 @@ pub unsafe fn fn_807bba40(this: usize) {
 /// the `0x8`/`0x4` pad masks and the `0x80834278` descriptor are literal in
 /// `0x807BC7E0..0x807BC9C0`. The `extsh`/`neg` order in the two arms
 /// (`0x807BC89C` vs `0x807BC8C4`) is read from the words.
-pub unsafe fn fn_807bc7e0(this: usize) {
+pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
     let select = DWorldSelect::at(this);
     if select.unk_2b5() != 0 {
         abi_call3!(SND_AUDIO_MGR_HOLD_SYSTEM_SE, platform::read_u32(0x8042_A488), 1632, 1);
@@ -1289,7 +1289,7 @@ pub unsafe fn fn_807bc7e0(this: usize) {
     }
     select.set_unk_288(wrap);
 
-    let wrapped = fn_807bb840(this, wrap);
+    let wrapped = d_world_select_wrap_island(this, wrap);
     select.set_unk_288(wrapped);
 
     let step = (select.unk_2a4() as i16 as i32).wrapping_mul(wrapped);
@@ -1349,9 +1349,9 @@ pub unsafe fn fn_807bc7e0(this: usize) {
 /// high - the two `lha` loads, the `xoris 0x8000`/`0x4330`/`fsubs` ladder and
 /// the final `fsubs f1,f1,f0` are literal; the export types the result `double`
 /// because the prototype is missing, but the arithmetic is single precision and
-/// the caller (`fn_807bbe20`) consumes `f1`. Same decode as
+/// the caller (`d_world_select_execute_state_on_stage_wait`) consumes `f1`. Same decode as
 /// `docs/SPEC_WAVE155_BASES.md` §4.
-pub unsafe fn fn_807bb870(screen: usize) -> f32 {
+pub unsafe fn d_world_select_get_island_move_angle(screen: usize) -> f32 {
     let first = ptr_at(screen + 0x248);
     let second = ptr_at(screen + 0x24C);
     let a = platform::read_u16(first + 0x2C4) as i16;
@@ -1392,7 +1392,7 @@ pub unsafe fn fn_807bb870(screen: usize) -> f32 {
 /// call happens on `sum >= 1.6` and the stored value becomes the `fmr f31,f2`
 /// copy; the selector is `lwz`/`rlwinm ...,2,0,29` and the vtable is loaded with
 /// `lwzu r12,0x20C(r3)` so the receiver is the embedded interface, not `this`.
-pub unsafe fn fn_807bc220(this: usize) {
+pub unsafe fn d_world_select_execute_state_select_expand(this: usize) {
     let select = DWorldSelect::at(this);
     let limit = platform::read_f32(crate::platform::rel(0x807D_0A14)); // 1.6
     let step = platform::read_f32(crate::platform::rel(0x807D_0A18)); // 0.2
@@ -1456,12 +1456,12 @@ pub unsafe fn fn_807bc220(this: usize) {
 /// signed divide-by-5, so `+0x2A6` is `(i16)(angle / 5)` with C truncation;
 /// the source-order double round-trip of `0x807BB870` is kept as
 /// `fctiwz -> i16 -> lha -> negate -> i16`.
-pub unsafe fn fn_807bb8d0(this: usize, index: i32, direction: u32) -> u32 {
+pub unsafe fn d_world_select_check_island_move(this: usize, index: i32, direction: u32) -> u32 {
     let select = DWorldSelect::at(this);
     select.set_unk_2b4(direction as u8);
 
     let step = if direction != 0 { index + 1 } else { index - 1 };
-    let mut current = fn_807bb840(this, step);
+    let mut current = d_world_select_wrap_island(this, step);
     select.set_unk_284(0);
 
     while platform::read_u8(this + current as usize + 0x2A8) == 0 {
@@ -1470,7 +1470,7 @@ pub unsafe fn fn_807bb8d0(this: usize, index: i32, direction: u32) -> u32 {
         } else {
             current - 1
         };
-        current = fn_807bb840(this, next);
+        current = d_world_select_wrap_island(this, next);
         let steps = select.unk_284() + 1;
         select.set_unk_284(steps);
     }
@@ -1483,7 +1483,7 @@ pub unsafe fn fn_807bb8d0(this: usize, index: i32, direction: u32) -> u32 {
     let steps = select.unk_284() + 1;
     select.set_unk_284(steps);
 
-    let truncated = fn_807bb870(this) as i32;
+    let truncated = d_world_select_get_island_move_angle(this) as i32;
     select.set_unk_2a4(truncated as u16);
     if direction == 0 {
         let signed = select.unk_2a4() as i16 as i32;
@@ -1536,8 +1536,8 @@ pub unsafe fn fn_807bb8d0(this: usize, index: i32, direction: u32) -> u32 {
 /// constants (`-150.0`, `25.0`, `9.0`) and the `25` divisor are literal. The
 /// z/`+0x2A8` value is the speed divided by `25.0`; Ghidra's
 /// `4503601774854169.0 - dVar2` is the established int-to-float ladder (see
-/// [`fn_807bb870`]), not a real `2^52` subtraction.
-pub unsafe fn fn_807bcc00(this: usize) {
+/// [`d_world_select_get_island_move_angle`]), not a real `2^52` subtraction.
+pub unsafe fn d_world_select_initialize_state_decision_anime_end_wait(this: usize) {
     let select = DWorldSelect::at(this);
     let selected = select.unk_27c();
     let count = select.unk_294() + 1;

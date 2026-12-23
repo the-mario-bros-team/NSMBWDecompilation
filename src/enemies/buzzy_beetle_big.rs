@@ -37,7 +37,7 @@ use crate::game::layouts::{DBaseActor, DaEnBigMet};
 /// # Confidence
 /// medium - the flag test, the descriptor pointer and both virtual slots are
 /// literal; the semantic name of `0x80096E60`'s bit 2 is inferred.
-pub unsafe fn fn_80a14090(this: usize) {
+pub unsafe fn da_en_big_met_execute_state_move(this: usize) {
     let big_met = DaEnBigMet::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
@@ -82,7 +82,7 @@ pub unsafe fn fn_80a14090(this: usize) {
 /// # Confidence
 /// medium - the angle pair, the hit test and the reflection are literal; the
 /// meaning of `0x8042C1A4` is inferred from its use as a hit query.
-pub unsafe fn fn_80a14140(this: usize) {
+pub unsafe fn da_en_big_met_execute_state_turn(this: usize) {
     let big_met = DaEnBigMet::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
@@ -141,7 +141,7 @@ pub unsafe fn fn_80a14140(this: usize) {
 /// # Confidence
 /// high - the allocation size, the vtable store and every sub-object offset are
 /// literal.
-pub unsafe fn fn_80a13950() -> usize {
+pub unsafe fn da_en_big_met_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x798) as usize;
     let big_met = DaEnBigMet::at(base as usize);
     if base != 0 {
@@ -197,7 +197,7 @@ pub unsafe fn fn_80a13950() -> usize {
 /// # Confidence
 /// medium - every call, angle offset and store is literal; the exact matrix
 /// convention of `0x80064AF0` is inferred from the three-angle call sequence.
-pub unsafe fn fn_80a13cf0(this: usize) -> u32 {
+pub unsafe fn da_en_big_met_draw(this: usize) -> u32 {
     let big_met = DaEnBigMet::at(this);
     let body = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -350,7 +350,7 @@ pub unsafe fn fn_80a13e60(this: usize) {
 /// Normalises a state/name descriptor: builds its name object and, for a
 /// positive mode, hands it to the engine's second callback.
 ///
-/// Third copy of [`fn_80a135a0`] in this bucket; the body is instruction-for
+/// Third copy of [`da_en_big_icicle_create_80a135a0`] in this bucket; the body is instruction-for
 /// instruction the same.
 ///
 /// # Original

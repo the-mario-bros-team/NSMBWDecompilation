@@ -270,7 +270,7 @@ pub unsafe fn fn_80a7d5a0(record: usize) {
 
 /// Fourth registration callback of the `0x850` actor block.
 ///
-/// Byte-identical to [`fn_80a792e0`] and [`fn_80a76090`].
+/// Byte-identical to [`da_en_hnswich_create_80a792e0`] and [`da_en_himan_bros_create_80a76090`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7db70` at `0x80A7DB70` (88 bytes)
@@ -291,7 +291,7 @@ pub unsafe fn fn_80a7d5a0(record: usize) {
 /// `state` must be a live `fState` record.
 ///
 /// # Confidence
-/// high - identical flow to [`fn_80a792e0`].
+/// high - identical flow to [`da_en_hnswich_create_80a792e0`].
 pub unsafe fn fn_80a7db70(state: usize, mode: u32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
@@ -317,7 +317,7 @@ pub unsafe fn fn_80a7db70(state: usize, mode: u32) -> usize {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a76420`].
+/// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
 ///
 /// # Confidence
 /// high - identical flow to [`fn_80a7d2d0`].
@@ -341,7 +341,7 @@ pub unsafe fn fn_80a7dc90(state: u32, object: u32) {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a76420`].
+/// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
 ///
 /// # Confidence
 /// high - identical flow to [`fn_80a7d2d0`].

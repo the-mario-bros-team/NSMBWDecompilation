@@ -30,7 +30,7 @@ use crate::game::worldmap::*;
 ///
 /// # Confidence
 /// high - all stores and both array initialisers are literal.
-pub unsafe fn fn_8010ca00(this: usize) -> usize {
+pub unsafe fn small_score_manager_ct(this: usize) -> usize {
     platform::call0(FUN_8006C420);
     platform::write_u32(this + crate::game::layouts::DSmallScoreManager::OFFSET_VPTR, W92_DATA_80322830 as u32);
     platform::call1(W92_FUN_80006AA0, (this + 0x74) as u32);
@@ -77,7 +77,7 @@ pub unsafe fn fn_8010ca00(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the destroy order and free condition are literal.
-pub unsafe fn fn_8010ca90(this: usize, free_base: i32) -> usize {
+pub unsafe fn small_score_manager_dt(this: usize, free_base: i32) -> usize {
     if this != 0 {
         platform::write_u32(W92_SDA_53B0, 0);
         platform::call4(
@@ -126,7 +126,7 @@ pub unsafe fn fn_8010ca90(this: usize, free_base: i32) -> usize {
 /// # Confidence
 /// medium - the stores and the wrap are literal; the two floats are inferred
 /// to be fade values.
-pub unsafe fn fn_8010cef0(this: usize, position: u32, score: u32, player: u32) {
+pub unsafe fn small_score_manager_create_small_score(this: usize, position: u32, score: u32, player: u32) {
     let index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a10() as usize;
     let record = this + index * 0x224;
     // observed: `r4..r6` pass straight through to 0x80015CE0.
@@ -168,8 +168,8 @@ pub unsafe fn fn_8010cef0(this: usize, position: u32, score: u32, player: u32) {
 ///
 /// # Confidence
 /// medium - the scan, stores and constants are literal; the fade role is
-/// inferred from the neighbouring [`fn_8010cef0`].
-pub unsafe fn fn_8010cfa0(this: usize, position: u32, score: u32, player: u32) {
+/// inferred from the neighbouring [`small_score_manager_create_small_score`].
+pub unsafe fn small_score_manager_create_goal_score(this: usize, position: u32, score: u32, player: u32) {
     let mut index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a14() as usize;
     let record = loop {
         if index > 3 {

@@ -280,49 +280,49 @@
 //! registrar together with the private `register_state` helper to see how the
 //! repeated blocks map onto one call per state.
 //!
-//! For the wave-3 action runners, start with [`fn_80c2f0c0`] (six states, one
+//! For the wave-3 action runners, start with [`da_en_boss_koopa_jr_a_execute_state_demo_st`] (six states, one
 //! jump arc) and then read [`fn_80c32800`] (twelve states) to see how the same
 //! shape scales. The two share the state counter at `+0x360` and the same
 //! animation/animation-controller calls.
 //!
 //! For wave 4, start with [`fn_80c00d50`] and read the sled action family in
 //! address order; the shared model-transform ritual is [`fn_80c01120`]. The
-//! large phase dispatchers are [`fn_80c10610`] and [`fn_80c23fd0`].
+//! large phase dispatchers are [`da_en_boss_castle_morton_execute_state_demo_awake_end`] and [`fn_80c23fd0`].
 //!
-//! For wave 5, start with [`fn_80c00240`] (the Iggy constructor and its
+//! For wave 5, start with [`da_en_boss_castle_iggy_c_class_init`] (the Iggy constructor and its
 //! controller elements), then read the two aim solvers [`fn_80c23680`] and
 //! [`fn_80c239c0`] together with the heading primitives [`fn_80c12790`] and
-//! [`fn_80c23940`]; [`fn_80c0f830`] is the shortest complete `damage`-clip
+//! [`fn_80c23940`]; [`da_en_boss_castle_morton_initialize_state_die_fumi`] is the shortest complete `damage`-clip
 //! entry.
 //!
 //! For wave 6, start with [`fn_80c34d90`] (a complete per-boss constructor)
 //! and compare it with [`fn_80c42d70`] and [`fn_80c4a940`]. Then read
 //! [`fn_80c21fe0`] (the castle phase dispatcher that calls both aim solvers),
-//! and [`fn_80c27230`]/[`fn_80c27860`] for the aiming and multi-step fire
+//! and [`da_en_boss_koopa_execute_state_fire`]/[`da_en_boss_koopa_execute_state_burst`] for the aiming and multi-step fire
 //! scripts. The heading helpers are [`fn_80c120d0`] (transform rebuild),
 //! [`fn_80c13560`] (bounded ratio) and [`fn_80c27400`] (heading window).
 //!
-//! For wave 10, start with [`fn_80c06b80`] and [`fn_80c0a0d0`] (the two
-//! constructors), then read [`fn_80c07990`]/[`fn_80c07b90`] (clip-and-state
-//! entries) and [`fn_80c07a80`]/[`fn_80c081b0`] (the two per-frame handlers).
+//! For wave 10, start with [`da_en_boss_castle_lemmy_c_class_init`] and [`da_en_boss_castle_ludwig_c_class_init`] (the two
+//! constructors), then read [`da_en_boss_castle_lemmy_initialize_state_fill_air`]/[`da_en_boss_castle_lemmy_initialize_state_chase_st`] (clip-and-state
+//! entries) and [`da_en_boss_castle_lemmy_execute_state_fill_air`]/[`da_en_boss_castle_lemmy_execute_state_chase_lst`] (the two per-frame handlers).
 //! [`fn_80c0e4c0`] builds the six phase objects and is the widest body in the
 //! pass.
 //!
-//! For wave 13, start with [`fn_80c1c740`] (the `0x1238`-byte constructor) and
-//! [`fn_80c1c690`] (its factory), then read [`fn_80c1dbc0`] and
-//! [`fn_80c1e420`] (the two per-frame handlers) together with the collision
-//! box test [`fn_80c1d2d0`]. The three base constructors [`fn_80c37cb0`],
-//! [`fn_80c46840`] and [`fn_80c4a870`] repeat the same skeleton.
+//! For wave 13, start with [`da_en_boss_kameck_da_en_boss_kameck_c`] (the `0x1238`-byte constructor) and
+//! [`da_en_boss_kameck_c_class_init`] (its factory), then read [`da_en_boss_kameck_execute_state_disappear`] and
+//! [`da_en_boss_kameck_execute_state_appear`] (the two per-frame handlers) together with the collision
+//! box test [`fn_80c1d2d0`]. The three base constructors [`da_en_boss_lemmy_c_class_init`],
+//! [`da_en_boss_roy_c_class_init`] and [`da_en_boss_wendy_c_class_init`] repeat the same skeleton.
 //!
-//! For wave 15, start with [`fn_80c215c0`] (the widest constructor in the pass)
+//! For wave 15, start with [`da_en_boss_koopa_c_class_init`] (the widest constructor in the pass)
 //! and its three `0x128` element methods [`fn_80c21770`], [`fn_80c217d0`] and
 //! [`fn_80c21840`]. Then read the two state entries [`fn_80c2e5c0`] and
-//! [`fn_80c30240`] together with the per-frame handler [`fn_80c316d0`], which
+//! [`fn_80c30240`] together with the per-frame handler [`da_en_boss_koopa_jr_b_execute_state_needle_hit_rot_damp`], which
 //! shows the same `+0x360` state counter used by the wave-3 runners. The
 //! Morton damage relay [`fn_80c47340`] is the closest sibling of the wave-14
 //! [`fn_80c43860`] relay and differs only in stride, offset and timer.
 //!
-//! For wave 16, start with [`fn_80c4b9f0`] (the `jumpA` phase entry) and then
+//! For wave 16, start with [`da_en_boss_wendy_initialize_state_jump`] (the `jumpA` phase entry) and then
 //! read [`fn_80c56720`], which shows how the input bit at `+0x70` selects the
 //! attack vector before the position integration. The six companion spawners
 //! [`fn_80c2e8d0`], [`fn_80c2e980`], [`fn_80c2eac0`], [`fn_80c30760`],
@@ -332,7 +332,7 @@
 //! fall-step predictor that feeds it.
 //!
 //! For wave 17, start with [`fn_80c38fc0`] and its three callers
-//! [`fn_80c38b50`], [`fn_80c38bc0`] and [`fn_80c38ee0`]: they are the complete
+//! [`fn_80c38b50`], [`fn_80c38bc0`] and [`da_en_boss_lemmy_set_quake_damage`]: they are the complete
 //! state enter/exit hook set for the `+0xEB8` counter. Then read the flag
 //! helpers [`fn_80c561e0`] and [`fn_80c562a0`], which show how `+0x70` gates
 //! the `+0x150` countdown and the vtable at `+4`. The damage selectors
@@ -340,16 +340,16 @@
 //! responses in the pass; [`fn_80c41490`] is the wave-16 `face_1` helper with
 //! the joint handed in directly.
 //!
-//! For wave 20, start with [`fn_80c0a910`] and [`fn_80c0add0`]: they are the two
+//! For wave 20, start with [`fn_80c0a910`] and [`da_en_boss_castle_ludwig_post_execute`]: they are the two
 //! halves of the same `0x1118` effect rig (spawn/relink and per-frame chain
 //! placement). [`fn_80c0ab10`] is the `3 x 8` tile probe that can fire the rig
 //! once, and [`fn_80c1d430`]/[`fn_80c1d550`] are the two 64-slot proximity
-//! scans. Read [`fn_80c2a390`] and [`fn_80c34cd0`] as the two constructors of
+//! scans. Read [`da_en_boss_koopa_demo_kameck_c_class_init`] and [`da_en_boss_larry_c_class_init`] as the two constructors of
 //! the pass, then [`fn_80c30560`] for the ring spawn and [`fn_80c53ec0`] for
 //! the phase selector that the wave-19 transition uses.
 //!
-//! For wave 22, start with the four factories [`fn_80c2e490`],
-//! [`fn_80c300b0`], [`fn_80c32350`] and [`fn_80c42c80`]. The Kameck route pair
+//! For wave 22, start with the four factories [`da_en_boss_koopa_jr_a_c_class_init`],
+//! [`da_en_boss_koopa_jr_b_c_class_init`], [`da_en_boss_koopa_jr_c_c_class_init`] and [`da_en_boss_morton_c_class_init`]. The Kameck route pair
 //! [`fn_80c51460`]/[`fn_80c516e0`] and the tile probe [`fn_80c56ec0`] show the
 //! remaining route/collision path in this REL. The shortest complete
 //! phase entries are [`fn_80c2c8a0`] and [`fn_80c38fd0`]; [`fn_80c15a20`] and
@@ -362,7 +362,7 @@
 //!
 //! For wave 24, start with [`fn_80c21bc0`] (the actor constructor and its five
 //! `0xA4`-byte sub-objects), then read the aim pair [`fn_80c43b20`] and
-//! [`fn_80c44110`]. [`fn_80c54050`] is the contact/travel sibling of
+//! [`da_en_boss_morton_initialize_state_jump`]. [`fn_80c54050`] is the contact/travel sibling of
 //! [`fn_80c52730`]; the two effect sweeps [`fn_80c2ebe0`] and [`fn_80c30940`]
 //! differ only in their slot window and constants. The release wrappers are
 //! documented once in [`fn_80c09cc0`] and [`fn_80c53800`].
@@ -444,7 +444,7 @@
 //! a ten-instruction position-effect spawner whose tail branch resolves to the
 //! `main.dol` effect factory `0x80064610`. Its `+0x76C` phase word selects
 //! variant `0x10` when the phase is zero and `0x11` otherwise. The two aim
-//! scripts [`fn_80c27230`] and [`fn_80c27860`] now call it directly and pass
+//! scripts [`da_en_boss_koopa_execute_state_fire`] and [`da_en_boss_koopa_execute_state_burst`] now call it directly and pass
 //! the position vector they sampled with `0x800E7880`; the returned handle
 //! feeds `0x806BAEB0` with the clamped heading.
 //!
@@ -548,10 +548,10 @@
 //!   [`fn_80c00200`]) and the remaining action/model cluster after
 //!   `0x80C4E010`.
 //! * `// unknown:` `0x80C0A330` is passed as the element constructor of the
-//!   second array in [`fn_80c0a0d0`] but is not a separate entry in
+//!   second array in [`da_en_boss_castle_ludwig_c_class_init`] but is not a separate entry in
 //!   `functions.tsv`; the raw address is kept.
-//! * `// unknown:` `0x80C3F840` (called by [`fn_80c0b9e0`]) and `0x80C38900`
-//!   (called by [`fn_80c081b0`]) remain untranslated; both call sites keep the
+//! * `// unknown:` `0x80C3F840` (called by [`da_en_boss_castle_ludwig_initialize_state_air_stomp`]) and `0x80C38900`
+//!   (called by [`da_en_boss_castle_lemmy_execute_state_chase_lst`]) remain untranslated; both call sites keep the
 //!   raw address.
 //! * `// unknown:` the list probes `0x80C1D350` and `0x80C1D430` are now
 //!   [`fn_80c1d350`] and [`fn_80c1d430`] and are called with explicit
@@ -1596,12 +1596,12 @@ pub unsafe fn fn_8009b770() -> u32 {
 
 /// `dEnBoss_c` slot 7 (`0x8031276C`): one frame step gated on the base update.
 ///
-/// [`crate::game::stage::fn_80098830`] runs first and a zero result ends the
+/// [`crate::game::stage::d_en_boss_pre_execute`] runs first and a zero result ends the
 /// step with `0`. Otherwise the `+0x5F8` record's signed `+0x04` count is
 /// tested: when it is positive the three animation ids at `+0x758..+0x762` are
-/// rebound through [`crate::game::stage::fn_8009ba70`]. The two effect channels
+/// rebound through [`crate::game::stage::d_en_boss_koopa_jr_base_calc_face_angle`]. The two effect channels
 /// at `+0x700`/`+0x72C` are then reset by
-/// [`crate::game::stage::fn_8009bf60`] on every successful frame.
+/// [`crate::game::stage::d_en_boss_koopa_jr_base_update_anm`] on every successful frame.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009B4E0`.
@@ -1630,23 +1630,23 @@ pub unsafe fn fn_8009b770() -> u32 {
 /// high - the gate, the signed count test and the three call targets are
 /// literal, and the callees are already translated in `game::stage`.
 pub unsafe fn fn_8009b4e0(this: usize) -> u32 {
-    if platform::in_frame(0x8009_8830u32, || crate::game::stage::fn_80098830(this)) == 0 {
+    if platform::in_frame(0x8009_8830u32, || crate::game::stage::d_en_boss_pre_execute(this)) == 0 {
         return 0;
     }
     let record = DEnBoss::at(this).hit_points() as usize;
     if (platform::read_u32(record + 0x04) as i32) > 0 {
-        platform::in_frame(0x8009_BA70u32, || crate::game::stage::fn_8009ba70(this));
+        platform::in_frame(0x8009_BA70u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_face_angle(this));
     }
-    platform::in_frame(0x8009_BF60u32, || crate::game::stage::fn_8009bf60(this));
+    platform::in_frame(0x8009_BF60u32, || crate::game::stage::d_en_boss_koopa_jr_base_update_anm(this));
     1
 }
 
 /// `dEnBoss_c` slot 8 (`0x80312770`): mode-`2` pose capture and retarget.
 ///
 /// Only `mode == 2` runs the capture. Vtable `+0x3F8` runs with `this` first,
-/// then [`crate::game::stage::fn_8009bc90`] rebuilds the 52-byte transform in a
+/// then [`crate::game::stage::d_en_boss_koopa_jr_base_calc_face_pos`] rebuilds the 52-byte transform in a
 /// stack block; its first three floats are stored at `+0x764`, `+0x768` and
-/// `+0x76C`. The shared [`crate::game::stage::fn_80098900`] retarget always
+/// `+0x76C`. The shared [`crate::game::stage::d_en_boss_post_execute`] retarget always
 /// runs afterwards with the same `(this, mode)` pair.
 ///
 /// # Original (untabled)
@@ -1680,19 +1680,19 @@ pub unsafe fn fn_8009b6f0(this: usize, mode: u32) {
     if mode == 2 {
         platform::call1(actor_method(this, 0x3F8), this as u32);
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
-        platform::in_frame(0x8009_BC90u32, || crate::game::stage::fn_8009bc90(matrix.as_mut_ptr() as u32, this));
+        platform::in_frame(0x8009_BC90u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_face_pos(matrix.as_mut_ptr() as u32, this));
         DEnBossKoopaJrBase::at(this).set_look_ref_x(f32::from_bits(matrix[0]));
         DEnBossKoopaJrBase::at(this).set_look_ref_z(f32::from_bits(matrix[1]));
         platform::write_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_76C, f32::from_bits(matrix[2]));
     }
-    platform::in_frame(0x8009_8900u32, || crate::game::stage::fn_80098900(this, mode));
+    platform::in_frame(0x8009_8900u32, || crate::game::stage::d_en_boss_post_execute(this, mode));
 }
 
 /// `dEnBoss_c` slot 9 (`0x80312774`): runs the `+0x14` virtual on two members.
 ///
 /// The sub-object at `+0x604` gets its own vtable `+0x14` virtual, passing the
 /// sub-object address (not the actor). Then
-/// [`crate::game::stage::fn_8009bce0`] tests the actor's `+8` halfword; only a
+/// [`crate::game::stage::d_en_boss_koopa_jr_base_is_battle_jr`] tests the actor's `+8` halfword; only a
 /// non-zero answer runs the same `+0x14` virtual on the `+0x6C0` sub-object.
 /// `// unknown:` the slot's role; the two sub-objects are transform-bearing and
 /// the sibling `0x8009B540` uses the same `+0x14` pattern as a reset.
@@ -1724,7 +1724,7 @@ pub unsafe fn fn_8009b6f0(this: usize, mode: u32) {
 pub unsafe fn fn_8009b780(this: usize) -> u32 {
     let transform = this + DEnBossKoopaJrBase::OFFSET_MODEL_604;
     platform::call1(object_method(transform, 0x14), transform as u32);
-    if crate::game::stage::fn_8009bce0(this) != 0 {
+    if crate::game::stage::d_en_boss_koopa_jr_base_is_battle_jr(this) != 0 {
         let second = this + DEnBossKoopaJrBase::OFFSET_MODEL_6C0;
         platform::call1(object_method(second, 0x14), second as u32);
     }
@@ -1734,10 +1734,10 @@ pub unsafe fn fn_8009b780(this: usize) -> u32 {
 /// `dEnBoss_c` slot 60 (`0x80312840`): relays a state-query event.
 ///
 /// The `+0x540` countdown gates the whole body: while `(i32)+0x540` is positive
-/// the slot does nothing. Otherwise [`crate::game::stage::fn_800964a0`] runs
+/// the slot does nothing. Otherwise [`crate::game::stage::d_en_enfumi_check`] runs
 /// with the caller's `request`/`target` pair and mode `2`. Answers `1` and `3`
 /// then forward the queried object (`target + 0x04`) to
-/// [`crate::game::stage::fn_80098d90`].
+/// [`crate::game::stage::d_en_boss_fumi_proc`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009BFF0`.
@@ -1758,7 +1758,7 @@ pub unsafe fn fn_8009b780(this: usize) -> u32 {
 ///
 /// # Side effects
 /// One state query plus, for answers `1`/`3`, the whole
-/// [`crate::game::stage::fn_80098d90`] drain path.
+/// [`crate::game::stage::d_en_boss_fumi_proc`] drain path.
 ///
 /// # Safety
 /// `this + 0x540` must be readable, and `target` must be the record shape
@@ -1771,10 +1771,10 @@ pub unsafe fn fn_8009bff0(this: usize, request: u32, target: usize) {
     if ((DEnBoss::at(this).hit_timer() as u32) as i32) > 0 {
         return;
     }
-    let answer = platform::in_frame(0x8009_64A0u32, || crate::game::stage::fn_800964a0(this, request, target, 2));
+    let answer = platform::in_frame(0x8009_64A0u32, || crate::game::stage::d_en_enfumi_check(this, request, target, 2));
     if answer == 1 || answer == 3 {
         let other = platform::read_u32(target + 0x04) as usize;
-        platform::in_frame(0x8009_8D90u32, || crate::game::stage::fn_80098d90(this, other));
+        platform::in_frame(0x8009_8D90u32, || crate::game::stage::d_en_boss_fumi_proc(this, other));
     }
 }
 
@@ -2107,14 +2107,14 @@ pub unsafe fn fn_8009d880(this: usize) {
 ///
 /// The unconditional prologue ticks the `+0x604` sub-object through its `+0x1C`
 /// slot, runs the actor's own `+0x2DC` slot, then submits the break smoke
-/// ([`crate::game::stage::fn_8009ca30`]) and the two spin effects
-/// ([`crate::game::stage::fn_8009c710`]).
+/// ([`crate::game::stage::d_en_boss_koopa_jr_base_down_fall_effect`]) and the two spin effects
+/// ([`crate::game::stage::d_en_boss_koopa_jr_base_follow_damage_spin_effect`]).
 ///
 /// The state word `+0x360` then selects:
 /// - `1`: when the position word `+0xB0` is below the target `+0x7A0`, the
 ///   `+0x500` countdown is armed to `30`, vtable slot `+0x428` runs, and
 ///   `+0x360` advances to `2`.
-/// - `2`: when [`crate::game::player::fn_80065080`] reports a non-zero cull
+/// - `2`: when [`crate::game::player::d_actor_actor_draw_cull_check`] reports a non-zero cull
 ///   flag, bit `0x08` is cleared in the `+0x120` flag word.
 /// - anything else: no extra work.
 ///
@@ -2155,8 +2155,8 @@ pub unsafe fn fn_8009d980(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
     vcall1(this + DActor::OFFSET_VPTR, 0x2DC, this as u32);
 
-    platform::in_frame(0x8009_CA30u32, || crate::game::stage::fn_8009ca30(this));
-    platform::in_frame(0x8009_C710u32, || crate::game::stage::fn_8009c710(this));
+    platform::in_frame(0x8009_CA30u32, || crate::game::stage::d_en_boss_koopa_jr_base_down_fall_effect(this));
+    platform::in_frame(0x8009_C710u32, || crate::game::stage::d_en_boss_koopa_jr_base_follow_damage_spin_effect(this));
 
     match DActor::at(this).action_state() {
         1 => {
@@ -2168,7 +2168,7 @@ pub unsafe fn fn_8009d980(this: usize) {
             }
         }
         2 => {
-            if platform::in_frame(0x8006_5080u32, || crate::game::player::fn_80065080(this)) != 0 {
+            if platform::in_frame(0x8006_5080u32, || crate::game::player::d_actor_actor_draw_cull_check(this)) != 0 {
                 let flags = DBaseActor::at(this).flags_120();
                 DBaseActor::at(this).set_flags_120(flags & !0x8);
             }
@@ -2268,12 +2268,12 @@ pub unsafe fn fn_8009cac0(this: usize) {
 /// cut, the side probe and the animation-value refresh.
 ///
 /// The body ticks the `+0x604` sub-object through `+0x1C`, then runs
-/// [`crate::game::player::fn_8006cde0`] and
-/// [`crate::game::stage::fn_800955f0`]. A non-zero
-/// [`crate::game::stage::fn_80072bc0`] on `+0x1EC` zeroes the vertical velocity
+/// [`crate::game::player::d_base_actor_calc_speed_y`] and
+/// [`crate::game::stage::d_en_pos_move`]. A non-zero
+/// [`crate::game::stage::d_bc_check_foot_enm`] on `+0x1EC` zeroes the vertical velocity
 /// `+0xEC`. The side probe `0x80096240(this, this + 0xAC)` supplies the byte
 /// stored at `+0x348`, and the low halfword of vtable slot `+0x40C` is
-/// sign-extended and handed to [`crate::game::stage::fn_8009b980`].
+/// sign-extended and handed to [`crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009CB40`.
@@ -2309,10 +2309,10 @@ pub unsafe fn fn_8009cac0(this: usize) {
 pub unsafe fn fn_8009cb40(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
 
-    crate::game::player::fn_8006cde0(this);
-    platform::in_frame(0x8009_55F0u32, || crate::game::stage::fn_800955f0(this));
+    crate::game::player::d_base_actor_calc_speed_y(this);
+    platform::in_frame(0x8009_55F0u32, || crate::game::stage::d_en_pos_move(this));
 
-    if platform::in_frame(0x8007_2BC0u32, || crate::game::stage::fn_80072bc0(this + DActor::OFFSET_BC)) != 0 {
+    if platform::in_frame(0x8007_2BC0u32, || crate::game::stage::d_bc_check_foot_enm(this + DActor::OFFSET_BC)) != 0 {
         DBaseActor::at(this).speed().set_y(platform::read_f32(D256_F32_ZERO));
     }
 
@@ -2321,7 +2321,7 @@ pub unsafe fn fn_8009cb40(this: usize) {
     DActor::at(this).set_facing(side);
 
     let value = vcall1(this + DActor::OFFSET_VPTR, 0x40C, this as u32);
-    platform::in_frame(0x8009_B980u32, || crate::game::stage::fn_8009b980(this, (value as u16 as i16 as i32) as u32));
+    platform::in_frame(0x8009_B980u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle(this, (value as u16 as i16 as i32) as u32));
 }
 
 /// `dEnBoss_c` slot 160 (`0x803129D0`): empty vtable stub.
@@ -2452,7 +2452,7 @@ pub unsafe fn fn_8001d0f0() {}
 /// helper at `+0x5F8`.
 ///
 /// When `+0x5F8` is zero, the body requests `8` bytes from
-/// [`crate::resource::archive::fn_802b9210`], stamps the `0x80312B90` vtable at
+/// [`crate::resource::archive::nw_802b9210`], stamps the `0x80312B90` vtable at
 /// `+0x0` and the counter `0x12` at `+0x4` (when the allocation succeeded), and
 /// stores the result - even a failed zero - back into `+0x5F8`. It is the same
 /// lazy-helper shape as the dEn_c `0x80098790` body, with a different vtable
@@ -2491,7 +2491,7 @@ pub unsafe fn fn_8009b7f0(this: usize) {
         return;
     }
 
-    let helper = crate::resource::archive::fn_802b9210(D256_HELPER_SIZE) as usize;
+    let helper = crate::resource::archive::nw_802b9210(D256_HELPER_SIZE) as usize;
     if helper != 0 {
         platform::write_u32(helper + 4, D256_HELPER_COUNT);
         platform::write_u32(helper, D256_VTABLE_8031_2B90 as u32);
@@ -2521,15 +2521,15 @@ pub unsafe fn fn_8009b7f0(this: usize) {
 // (`work/wave257/d/refs.txt`).
 //
 // The four 200-plus-byte bodies 187/189/190/195 are the damage-spin report family
-// already translated for `dEn_c` at [`crate::game::stage::fn_8009c350`] (slot
-// 196) and [`crate::game::stage::fn_8009c530`] (slot 198). They share the
+// already translated for `dEn_c` at [`crate::game::stage::d_en_boss_koopa_jr_base_set_star_dead`] (slot
+// 196) and [`crate::game::stage::d_en_boss_koopa_jr_base_set_fumi_dead`] (slot 198). They share the
 // collision unregister, the `+0x6C` kind query, the `+0x7B0` resolve pair and
 // the `+0x3F4`/`0x800A4C40` size-class report; they differ only in the entry
 // guard, the notice/stat calls and the final mode word.
 
 /// `0x8042C1A4` - the signed-halfword angle-limit table. Entry `1` is
 /// `-0x2000`, the value slot 179 files into `+0x102`. It is the same table the
-/// clown action runner [`fn_80c2f0c0`] above reads as `0x8042_C1A4`.
+/// clown action runner [`da_en_boss_koopa_jr_a_execute_state_demo_st`] above reads as `0x8042_C1A4`.
 pub(crate) const D257_TABLE_ANGLE_LIMITS: usize = 0x8042_C1A4;
 
 /// `0x8042C238` (`r2 - 0x6E48`) - `f32 0.0`, the velocity/angle reset of slot
@@ -2550,7 +2550,7 @@ pub(crate) const D257_F32_SAMPLE_Y: usize = 0x8042_CC8C;
 pub(crate) const D257_G_NOTICE_OWNER: usize = 0x8042_A050;
 
 /// `0x80429FB0` (`r13 - 0x56D0`) - pointer to the per-player stat block. Slot
-/// 190 passes it to [`crate::game::stage::fn_800cea20`].
+/// 190 passes it to [`crate::game::stage::d_multi_mng_inc_enemy_down`].
 pub(crate) const D257_G_PLAYER_STATS: usize = 0x8042_9FB0;
 
 /// `0x8008C380` - collision-area unregister on `+0x148`.
@@ -2566,7 +2566,7 @@ pub(crate) const D257_FN_80162D00: usize = 0x8016_2D00;
 pub(crate) const D257_FN_80162510: usize = 0x8016_2510;
 
 /// `0x801662F0` - element value set. The original passes `f1` as well; the
-/// translated [`crate::resource::registry::fn_801662f0`] wrapper drops that
+/// translated [`crate::resource::registry::m3d_anm_mat_clr_set_frame`] wrapper drops that
 /// argument, so slot 182 calls the raw address.
 pub(crate) const D257_FN_801662F0: usize = 0x8016_62F0;
 
@@ -2669,7 +2669,7 @@ pub unsafe fn fn_8009b400(this: usize) -> u32 {
 ///
 /// When the `+0x6A4` motion record's `+0x04` word is zero the body returns
 /// immediately. Otherwise it tail-dispatches to
-/// [`crate::resource::registry::fn_80166280`] with the `+0x67C` element owner
+/// [`crate::resource::registry::m3d_anm_mat_clr_play`] with the `+0x67C` element owner
 /// and index `0`.
 ///
 /// # Original (untabled)
@@ -2691,7 +2691,7 @@ pub unsafe fn fn_8009b400(this: usize) -> u32 {
 /// Nothing; it is a tail call.
 ///
 /// # Side effects
-/// The whole [`crate::resource::registry::fn_80166280`] release path.
+/// The whole [`crate::resource::registry::m3d_anm_mat_clr_play`] release path.
 ///
 /// # Safety
 /// `this + 0x6A4` must point at a readable record and `this + 0x67C` must own a
@@ -2704,7 +2704,7 @@ pub unsafe fn fn_8009cff0(this: usize) {
     if platform::read_u32(record + 0x04) == 0 {
         return;
     }
-    crate::resource::registry::fn_80166280(this + DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_67C, 0);
+    crate::resource::registry::m3d_anm_mat_clr_play(this + DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_67C, 0);
 }
 
 /// `dEnBoss_c` slot 182 (`0x80312A28`): sets the primary animation element to
@@ -2743,7 +2743,7 @@ pub unsafe fn fn_8009cff0(this: usize) {
 /// # Confidence
 /// high - the guard, the `0.0` constant, the owner offset and the tail target
 /// are literal; the raw address is used because the typed
-/// [`crate::resource::registry::fn_801662f0`] wrapper omits `f1`.
+/// [`crate::resource::registry::m3d_anm_mat_clr_set_frame`] wrapper omits `f1`.
 pub unsafe fn fn_8009b3d0(this: usize) {
     let record = platform::read_u32(this + DEnBossKoopaJrBase::OFFSET_UNK_6A4) as usize;
     if platform::read_u32(record + 0x04) == 0 {
@@ -2971,7 +2971,7 @@ pub unsafe fn fn_8009c060(this: usize, other: usize) {
 /// bumps the per-player counter, with mode `1`.
 ///
 /// The kind byte arm uses notice `6` and then calls
-/// [`crate::game::stage::fn_800cea20`] with the `r13 - 0x56D0` stat block, so
+/// [`crate::game::stage::d_multi_mng_inc_enemy_down`] with the `r13 - 0x56D0` stat block, so
 /// the defeated player's counter advances. The `+0x120` flag word drops bit
 /// `0x08` before the `+0x3F4`/`0x800A4C40` report, whose mode is `1`.
 ///
@@ -3005,7 +3005,7 @@ pub unsafe fn fn_8009c060(this: usize, other: usize) {
 /// globals must hold valid objects when the kind byte is `<= 3`.
 ///
 /// # Confidence
-/// high - every call, guard and store is literal; the body is `fn_8009c350`'s
+/// high - every call, guard and store is literal; the body is `d_en_boss_koopa_jr_base_set_star_dead`'s
 /// shape with mode `1`.
 pub unsafe fn fn_8009c170(this: usize, other: usize) {
     platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
@@ -3022,7 +3022,7 @@ pub unsafe fn fn_8009c170(this: usize, other: usize) {
             6,
             kind,
         );
-        platform::in_frame(0x800C_EA20u32, || crate::game::stage::fn_800cea20(platform::read_u32(D257_G_PLAYER_STATS) as usize, kind));
+        platform::in_frame(0x800C_EA20u32, || crate::game::stage::d_multi_mng_inc_enemy_down(platform::read_u32(D257_G_PLAYER_STATS) as usize, kind));
     }
 
     let holder = DEnBossKoopaJrBase::at(this).base_id();
@@ -3047,7 +3047,7 @@ pub unsafe fn fn_8009c170(this: usize, other: usize) {
 ///
 /// Instruction for instruction it is [`fn_8009c450`] with the final mode word
 /// set to `2`; it is the counterpart of the `dEn_c` body
-/// [`crate::game::stage::fn_8009c350`] without the extra stat arm.
+/// [`crate::game::stage::d_en_boss_koopa_jr_base_set_star_dead`] without the extra stat arm.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009C270`.
@@ -3160,7 +3160,7 @@ pub unsafe fn fn_80099f00() {}
 
 /// `0x80429D40` (`r13 - 0x5940`) - the shared actor-manager word. Slot 202 reads
 /// its `+0x18` owner object and passes the manager itself to
-/// [`crate::game::player::fn_80066a40`]. The same word [`crate::game::enemies`]
+/// [`crate::game::player::d_actor_mng_all_enemy_death`]. The same word [`crate::game::enemies`]
 /// names `SHARED_ACTOR_MANAGER_8042_9D40_C247`.
 pub(crate) const C258_G_ACTOR_MANAGER: usize = 0x8042_9D40;
 
@@ -3270,7 +3270,7 @@ pub unsafe fn fn_8009c640(this: usize) -> u32 {
 /// word [`C258_G_ACTOR_MANAGER`], takes its `+0x18` object and, when that is
 /// non-null, calls the object's class slot `+0x11C` with the object as the
 /// argument. Then it reloads the manager word and runs
-/// [`crate::game::player::fn_80066a40`] in mode `0` (retire and reward the
+/// [`crate::game::player::d_actor_mng_all_enemy_death`] in mode `0` (retire and reward the
 /// eligible actors). Finally it points the `+0x544` animation controller at
 /// clip [`C258_CLIP_4EC`] through controller slot `+0x24`.
 ///
@@ -3315,7 +3315,7 @@ pub unsafe fn fn_8009be40(this: usize) {
         class_call1(watcher, 0x11C, watcher as u32);
     }
 
-    platform::in_frame(0x8006_6A40u32, || crate::game::player::fn_80066a40(platform::read_u32(C258_G_ACTOR_MANAGER), 0));
+    platform::in_frame(0x8006_6A40u32, || crate::game::player::d_actor_mng_all_enemy_death(platform::read_u32(C258_G_ACTOR_MANAGER), 0));
 
     vcall3(this + DEnBoss::OFFSET_SOUND, 0x24, (this + DEnBoss::OFFSET_SOUND) as u32, C258_CLIP_4EC, 0);
 }
@@ -3499,7 +3499,7 @@ pub unsafe fn fn_8009a080() {}
 // records word 27, 29 and 41 of it by that numbering.
 //
 // The run occupies slots 156..225 of the 226-slot array headed by `0x80311F88`
-// and installed at `+0x60` by `fn_800983c0` (`src/game/stage.rs`). `0x80312200`
+// and installed at `+0x60` by `d_en_boss_construct` (`src/game/stage.rs`). `0x80312200`
 // is the project's lane-D numbering for the second logical table; no `lis`/
 // `addi` materialisation or raw pointer word in `main.dol` or the four RELs
 // names it as a standalone vtable header (`e_materialise.mjs`, `e_relrefs.mjs`).
@@ -3963,7 +3963,7 @@ pub unsafe fn fn_8009a070() {}
 // ---------------------------------------------------------------------------
 //
 // The array is the 226-slot run `0x80311F90..0x80312318` (904 B) whose header
-// word `0x80311F88` is zero; `fn_800983c0` installs it at `+0x60`
+// word `0x80311F88` is zero; `d_en_boss_construct` installs it at `+0x60`
 // (`src/game/stage.rs`). Slot `i` is the word at `0x80311F90 + 4*i`; slots
 // 156..225 are the second boss table `0x80312200` translated by wave 258 lane E
 // and completed by wave 259 lane C.
@@ -4232,9 +4232,9 @@ pub unsafe fn fn_8009d780(this: usize) {
 /// `dEnBoss_c` slot 230 (`0x80312AE8`): one aim step towards the tracked player.
 ///
 /// The body ticks the `+0x604` sub-object through its `+0x1C` slot, runs the
-/// shared aim solver [`crate::game::stage::fn_8009bad0`], then takes the class
+/// shared aim solver [`crate::game::stage::d_en_boss_koopa_jr_base_calc_look_angle`], then takes the class
 /// slot `+0x40C` answer, sign-extends its low halfword and hands it to
-/// [`crate::game::stage::fn_8009b980`]. Unlike slot 93 it submits no effects and
+/// [`crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle`]. Unlike slot 93 it submits no effects and
 /// touches no state word.
 ///
 /// # Original (untabled)
@@ -4266,10 +4266,10 @@ pub unsafe fn fn_8009d780(this: usize) {
 /// high - every call, slot and the sign extension are literal.
 pub unsafe fn fn_8009d810(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
-    platform::in_frame(0x8009_BAD0u32, || crate::game::stage::fn_8009bad0(this));
+    platform::in_frame(0x8009_BAD0u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_look_angle(this));
 
     let value = vcall1(this + DEnBossKoopaJrBase::OFFSET_VPTR, 0x40C, this as u32);
-    platform::in_frame(0x8009_B980u32, || crate::game::stage::fn_8009b980(this, (value as u16 as i16 as i32) as u32));
+    platform::in_frame(0x8009_B980u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle(this, (value as u16 as i16 as i32) as u32));
 }
 
 /// `dEnBoss_c` slot 231 (`0x80312AEC`): empty vtable stub.
@@ -4310,7 +4310,7 @@ pub unsafe fn fn_8009d800() {}
 ///    advanced with `f1 = 1.0`.
 /// 3. The `+0x148` collision area is unlinked, `+0x102` is cleared, class slot
 ///    `+0x420`'s `u16` answer is stored at `+0x500`, the six `u16` fields at
-///    `+0x758..+0x762` are cleared by [`crate::game::stage::fn_8009ba50`], and
+///    `+0x758..+0x762` are cleared by [`crate::game::stage::d_en_boss_koopa_jr_base_clear_neck_angle`], and
 ///    the state word `+0x360` is set to `1`.
 ///
 /// # Original (untabled)
@@ -4404,7 +4404,7 @@ pub unsafe fn fn_8009d2b0(this: usize) {
     let timer = vcall1(this + DActor::OFFSET_VPTR, 0x420, this as u32);
     DEn::at(this).set_timer_0(timer as u16);
 
-    crate::game::stage::fn_8009ba50(this);
+    crate::game::stage::d_en_boss_koopa_jr_base_clear_neck_angle(this);
     DActor::at(this).set_action_state(1);
 }
 
@@ -4413,9 +4413,9 @@ pub unsafe fn fn_8009d2b0(this: usize) {
 /// The body ticks the `+0x604` sub-object through `+0x1C` and the class slot
 /// `+0x2DC`, then selects:
 /// - `1`: when the `+0x500` timer is zero, `+0x360` advances and the first spin
-///   effect pair is submitted by [`crate::game::stage::fn_8009c650`].
+///   effect pair is submitted by [`crate::game::stage::d_en_boss_koopa_jr_base_create_damage_spin_effect`].
 /// - `2`: the second spin effect pair is submitted by
-///   [`crate::game::stage::fn_8009c710`].
+///   [`crate::game::stage::d_en_boss_koopa_jr_base_follow_damage_spin_effect`].
 /// - anything else: no extra work.
 ///
 /// # Original (untabled)
@@ -4457,10 +4457,10 @@ pub unsafe fn fn_8009d3c0(this: usize) {
             if DEn::at(this).timer_0() == 0 {
                 let state = DActor::at(this).action_state();
                 DActor::at(this).set_action_state(state.wrapping_add(1));
-                platform::in_frame(0x8009_C650u32, || crate::game::stage::fn_8009c650(this));
+                platform::in_frame(0x8009_C650u32, || crate::game::stage::d_en_boss_koopa_jr_base_create_damage_spin_effect(this));
             }
         }
-        2 => platform::in_frame(0x8009_C710u32, || crate::game::stage::fn_8009c710(this)),
+        2 => platform::in_frame(0x8009_C710u32, || crate::game::stage::d_en_boss_koopa_jr_base_follow_damage_spin_effect(this)),
         _ => {}
     }
 }
@@ -4538,7 +4538,7 @@ pub unsafe fn fn_8009c7c0(this: usize) {
 /// `dEnBoss_c` slot 235 (`0x80312AFC`): the shared clown attack-start helper.
 ///
 /// This is the body the shipped d_en_bossNP entries call as `0x8009CC20`
-/// (for example `game::bosses::fn_80c31520` and `fn_80c34360`). It:
+/// (for example `game::bosses::da_en_boss_koopa_jr_b_initialize_state_needle_hit_rot` and `da_en_boss_koopa_jr_c_initialize_state_fumi_hit_rot`). It:
 /// 1. resolves `clown_damage_s` with `0x8023A0B0` and files it into `+0x644`,
 ///    attached with scale `3.0` and advanced with weight `1.0`;
 /// 2. resolves `damage_s` with `0x8023A190` and commits it to `+0x67C`, after
@@ -4552,7 +4552,7 @@ pub unsafe fn fn_8009c7c0(this: usize) {
 ///    `(target - sample[axis]) / frames` at `+0x770`, `+0x774` and `+0x778`
 ///    (axis `0`, `1`, `2` for the three samples);
 /// 6. clears the six `u16` fields at `+0x758..+0x762` through
-///    [`crate::game::stage::fn_8009ba50`] and sets `+0x360` to `1`.
+///    [`crate::game::stage::d_en_boss_koopa_jr_base_clear_neck_angle`] and sets `+0x360` to `1`.
 ///
 /// Slot 236 then adds the three deltas to `+0xDC..+0xE4` each frame until
 /// `+0xE0` reaches the `+0x418` target, so the triple is a per-frame motion step.
@@ -4682,7 +4682,7 @@ pub unsafe fn fn_8009cc20(this: usize) {
         platform::write_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_770 + axis * 4, (target - sample[axis]) / divisor);
     }
 
-    crate::game::stage::fn_8009ba50(this);
+    crate::game::stage::d_en_boss_koopa_jr_base_clear_neck_angle(this);
     DActor::at(this).set_action_state(1);
 }
 
@@ -4695,9 +4695,9 @@ pub unsafe fn fn_8009cc20(this: usize) {
 /// - `2`: adds `+0x770`/`+0x774`/`+0x778` to `+0xDC`/`+0xE0`/`+0xE4`; when the
 ///   new `+0xE0` reaches the class slot `+0x418` value, all three fields are
 ///   pinned to that value, the first spin effect pair is submitted by
-///   [`crate::game::stage::fn_8009c650`], and `+0x360` advances.
+///   [`crate::game::stage::d_en_boss_koopa_jr_base_create_damage_spin_effect`], and `+0x360` advances.
 /// - `3`: the second spin effect pair is submitted by
-///   [`crate::game::stage::fn_8009c710`].
+///   [`crate::game::stage::d_en_boss_koopa_jr_base_follow_damage_spin_effect`].
 /// - anything else: no extra work.
 ///
 /// # Original (untabled)
@@ -4753,11 +4753,11 @@ pub unsafe fn fn_8009ced0(this: usize) {
                 DBaseActor::at(this).scale().set_x(limit);
                 DBaseActor::at(this).scale().set_y(limit);
                 DBaseActor::at(this).scale().set_z(limit);
-                platform::in_frame(0x8009_C650u32, || crate::game::stage::fn_8009c650(this));
+                platform::in_frame(0x8009_C650u32, || crate::game::stage::d_en_boss_koopa_jr_base_create_damage_spin_effect(this));
                 DActor::at(this).set_action_state(state.wrapping_add(1));
             }
         }
-        3 => platform::in_frame(0x8009_C710u32, || crate::game::stage::fn_8009c710(this)),
+        3 => platform::in_frame(0x8009_C710u32, || crate::game::stage::d_en_boss_koopa_jr_base_follow_damage_spin_effect(this)),
         _ => {}
     }
 }
@@ -4902,7 +4902,7 @@ pub unsafe fn fn_8009cec0(this: usize) {
 /// The body ticks the `+0x604` sub-object through `+0x1C` and the class slot
 /// `+0x2DC`, then selects:
 /// - `1`: once the `+0x644` clip has finished, the `+0x7A8` partner is
-///   released, controller id `0x5AF` is played, [`crate::game::stage::fn_8009bfe0`]
+///   released, controller id `0x5AF` is played, [`crate::game::stage::d_en_boss_koopa_jr_base_set_root_visibility`]
 ///   resets with mode `0`, `+0x500` is armed with `30` and `+0x360` advances.
 /// - `2`: when the `+0x500` timer is zero, class slot `+0xD4` receives the
 ///   descriptor `0x803579F4`.
@@ -4947,7 +4947,7 @@ pub unsafe fn fn_8009d0a0(this: usize) {
         if platform::call1(A260_FN_80169020, (this + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32) != 0 {
             platform::call1(A260_FN_800A47B0, DEnBossKoopaJrBase::at(this).partner());
             vcall3(this + DEnBoss::OFFSET_SOUND, 0x24, (this + DEnBoss::OFFSET_SOUND) as u32, 0x5AF, 0);
-            crate::game::stage::fn_8009bfe0(this, 0);
+            crate::game::stage::d_en_boss_koopa_jr_base_set_root_visibility(this, 0);
 
             DEn::at(this).set_timer_0(30);
             DActor::at(this).set_action_state(state.wrapping_add(1));
@@ -4993,7 +4993,7 @@ pub unsafe fn fn_8009d090() {}
 /// The body resolves `"clown_damage_up"` on the `+0x600` resource manager,
 /// files the handle into `+0x644` with `+0x604` as owner and mode `1`, attaches
 /// the element with scale `3.0`, advances it with weight `1.0`, runs the shared
-/// six-field reset [`crate::game::stage::fn_8009ba50`], resets the `+0x148`
+/// six-field reset [`crate::game::stage::d_en_boss_koopa_jr_base_clear_neck_angle`], resets the `+0x148`
 /// collision area, and dispatches class slot `+0x2E0`. It is the shared
 /// clip-entry shape of slots 229/232/235 with a different name and filing mode.
 ///
@@ -5056,7 +5056,7 @@ pub unsafe fn fn_8009d190(this: usize) {
         (this + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
 
-    crate::game::stage::fn_8009ba50(this);
+    crate::game::stage::d_en_boss_koopa_jr_base_clear_neck_angle(this);
     platform::call1(A260_FN_8008C330, (this + DActor::OFFSET_CC) as u32);
     vcall1(this + DEnBossKoopaJrBase::OFFSET_VPTR, 0x2E0, this as u32);
 }
@@ -5067,7 +5067,7 @@ pub unsafe fn fn_8009d190(this: usize) {
 /// The body ticks the `+0x604` sub-object through `+0x1C`, then asks
 /// `0x801690E0` whether the `+0x644` animation has passed `2.0`. When it has,
 /// controller id `0x4ED` is played and
-/// [`crate::game::stage::fn_8009bfe0`] runs with mode `1`.
+/// [`crate::game::stage::d_en_boss_koopa_jr_base_set_root_visibility`] runs with mode `1`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009D230`.
@@ -5107,7 +5107,7 @@ pub unsafe fn fn_8009d230(this: usize) {
     ) != 0
     {
         vcall3(this + DEnBoss::OFFSET_SOUND, 0x24, (this + DEnBoss::OFFSET_SOUND) as u32, 0x4ED, 0);
-        crate::game::stage::fn_8009bfe0(this, 1);
+        crate::game::stage::d_en_boss_koopa_jr_base_set_root_visibility(this, 1);
     }
 }
 
@@ -5140,10 +5140,10 @@ pub unsafe fn fn_8009d220() {}
 /// `dEnBoss_c` slot 245 (`0x80312B24`): three-state clown selector machine.
 ///
 /// The body ticks the `+0x604` sub-object through `+0x1C`, records the
-/// [`crate::game::stage::fn_8009bd10`] answer at `+0x348`, and then selects:
+/// [`crate::game::stage::d_en_boss_koopa_jr_base_get_dir_for_atk_target`] answer at `+0x348`, and then selects:
 /// - `1`: the class slot `+0x40C` selector is sign-extended into
-///   [`crate::game::stage::fn_8009b980`], the shared aim solver
-///   [`crate::game::stage::fn_8009bad0`] runs, and when `0x801690E0` reports the
+///   [`crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle`], the shared aim solver
+///   [`crate::game::stage::d_en_boss_koopa_jr_base_calc_look_angle`] runs, and when `0x801690E0` reports the
 ///   `+0x644` clip passed `84.0`, class slot `+0x414` fires, controller id
 ///   `0x5B0` is played, `+0x7B7 = 1`, `+0x7B0 = 0` and `+0x360` advances.
 /// - `2`: once the `+0x644` clip finishes, `+0x500` is armed with `60` and
@@ -5189,13 +5189,13 @@ pub unsafe fn fn_8009d220() {}
 /// literal.
 pub unsafe fn fn_8009d600(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
-    DActor::at(this).set_facing(platform::in_frame(0x8009_BD10u32, || crate::game::stage::fn_8009bd10(this)) as u8);
+    DActor::at(this).set_facing(platform::in_frame(0x8009_BD10u32, || crate::game::stage::d_en_boss_koopa_jr_base_get_dir_for_atk_target(this)) as u8);
 
     let state = DActor::at(this).action_state();
     if state == 1 {
         let selector = vcall1(this + DActor::OFFSET_VPTR, 0x40C, this as u32);
-        platform::in_frame(0x8009_B980u32, || crate::game::stage::fn_8009b980(this, (selector as u16 as i16 as i32) as u32));
-        platform::in_frame(0x8009_BAD0u32, || crate::game::stage::fn_8009bad0(this));
+        platform::in_frame(0x8009_B980u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle(this, (selector as u16 as i16 as i32) as u32));
+        platform::in_frame(0x8009_BAD0u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_look_angle(this));
 
         if call_f64_1(
             A260_FN_801690E0,
@@ -5256,7 +5256,7 @@ pub unsafe fn fn_8009d5f0() {}
 ///
 /// The body ticks the `+0x604` sub-object through `+0x1C`, takes the class slot
 /// `+0x40C` answer, sign-extends its low halfword and hands it to
-/// [`crate::game::stage::fn_8009b980`]. It is slot 230 without the aim solve and
+/// [`crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle`]. It is slot 230 without the aim solve and
 /// without the state word, and the prefix of slot 245's state `1`.
 ///
 /// # Original (untabled)
@@ -5287,7 +5287,7 @@ pub unsafe fn fn_8009d4e0(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
 
     let selector = vcall1(this + DEnBossKoopaJrBase::OFFSET_VPTR, 0x40C, this as u32);
-    platform::in_frame(0x8009_B980u32, || crate::game::stage::fn_8009b980(this, (selector as u16 as i16 as i32) as u32));
+    platform::in_frame(0x8009_B980u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle(this, (selector as u16 as i16 as i32) as u32));
 }
 
 /// `dEnBoss_c` slot 249 (`0x80312B34`): empty vtable stub.
@@ -5392,10 +5392,10 @@ pub unsafe fn fn_8009c160(this: usize) -> u32 {
 ///    `(0, -16, 0)` offset, and finally the `+0x104` halfword as the roll;
 /// 3. commits `+0x7C` to the `+0x604` holder, copies the `+0xDC` scale vector
 ///    and commits the holder transform;
-/// 4. when [`crate::game::stage::fn_8009bce0`] answers non-zero, commits a
+/// 4. when [`crate::game::stage::d_en_boss_koopa_jr_base_is_battle_jr`] answers non-zero, commits a
 ///    `(+0x788, +0x78C, -6488.0)` matrix to the `+0x6C0` holder with a
 ///    `(1, 1, 1)` scale;
-/// 5. finishes with [`crate::game::stage::fn_8009beb0`].
+/// 5. finishes with [`crate::game::stage::d_en_boss_koopa_jr_base_update_root_jnt_pos`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009B5A0`.
@@ -5501,7 +5501,7 @@ pub unsafe fn fn_8009b5a0(this: usize) {
     platform::call2(A260_FN_8016A150, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
     platform::call2(A260_FN_8016A1A0, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32, 0);
 
-    if crate::game::stage::fn_8009bce0(this) != 0 {
+    if crate::game::stage::d_en_boss_koopa_jr_base_is_battle_jr(this) != 0 {
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
         call_fff_u(
             A260_FN_801C0BD0,
@@ -5516,7 +5516,7 @@ pub unsafe fn fn_8009b5a0(this: usize) {
         platform::call2(A260_FN_8016A150, (this + DEnBossKoopaJrBase::OFFSET_MODEL_6C0) as u32, scale.as_ptr() as u32);
     }
 
-    crate::game::stage::fn_8009beb0(this);
+    crate::game::stage::d_en_boss_koopa_jr_base_update_root_jnt_pos(this);
 }
 
 // ---------------------------------------------------------------------------
@@ -5579,17 +5579,17 @@ pub(crate) const B260_G_STATE_INSTANCE: usize = 0x8035_7A34;
 pub(crate) const B260_TABLE_FACE: usize = 0x8042_C1A0;
 
 /// `0x80168080(element)` - animation clip query. The translated wrapper
-/// [`crate::resource::registry::fn_80168080`] drops the `f1` result, so slot 254
+/// [`crate::resource::registry::m3d_banm_get_frame`] drops the `f1` result, so slot 254
 /// calls the raw address through [`call_f32_1`].
 pub(crate) const B260_FN_80168080: usize = 0x8016_8080;
 
 /// `dEnBoss_c` slot 253 (`0x80312B44`, `+0x3F4`): writes the attachment offset
 /// of the `+0x604` model into the effect-argument block at `+0x164`/`+0x168`.
 ///
-/// The body asks [`crate::resource::registry::fn_80168180`] to build the
+/// The body asks [`crate::resource::registry::m3d_bmdl_get_node_world_mtx`] to build the
 /// 0x30-byte transform of the `+0x604` model for attachment key `11`, extracts
 /// the three-float translation with
-/// [`crate::resource::registry::fn_8016f130`], and subtracts the actor position
+/// [`crate::resource::registry::m_mtx_mult_vec_zero`], and subtracts the actor position
 /// `+0xAC`/`+0xB0`/`+0xB4`:
 /// - `+0x164 = translation.x - +0xAC`;
 /// - `+0x168 = translation.y - +0xB0`;
@@ -5629,12 +5629,12 @@ pub(crate) const B260_FN_80168080: usize = 0x8016_8080;
 pub unsafe fn fn_8009b850(this: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 12]); // 0x30-byte matrix at r1+0x30
     let mut translation = crate::platform::GuestLocal::new( [0f32; 3]); // r1+0x20
-    let _ = platform::in_frame(0x8016_8180u32, || crate::resource::registry::fn_80168180(
+    let _ = platform::in_frame(0x8016_8180u32, || crate::resource::registry::m3d_bmdl_get_node_world_mtx(
         this + DEnBossKoopaJrBase::OFFSET_MODEL_604,
         11,
         transform.as_mut_ptr() as u32,
     ));
-    crate::resource::registry::fn_8016f130(
+    crate::resource::registry::m_mtx_mult_vec_zero(
         transform.as_mut_ptr() as usize,
         translation.as_mut_ptr() as usize,
     );
@@ -5669,7 +5669,7 @@ pub unsafe fn fn_8009b850(this: usize) {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009B8E0`.
 /// - Extent: `0x8009B8E0..0x8009B978` (152 bytes); eight zero bytes follow up to
-///   `0x8009B980` ([`crate::game::stage::fn_8009b980`]).
+///   `0x8009B980` ([`crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle`]).
 /// - Table: slot 254 of the `0x80312750` `dEnBoss_c` vtable (word `0x80312B48`,
 ///   offset `+0x3F8`).
 /// - Evidence: `work/dol/main.elf` at `0x8009B8E0` (`lwz r12,+0x394` /
@@ -5728,7 +5728,7 @@ pub unsafe fn fn_8009b8e0(this: usize) -> i32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009BA40`.
 /// - Extent: `0x8009BA40..0x8009BA48` (8 bytes); eight zero bytes follow up to
-///   `0x8009BA50` ([`crate::game::stage::fn_8009ba50`]).
+///   `0x8009BA50` ([`crate::game::stage::d_en_boss_koopa_jr_base_clear_neck_angle`]).
 /// - Table: slot 255 of the `0x80312750` `dEnBoss_c` vtable (word `0x80312B4C`,
 ///   offset `+0x3FC`).
 /// - Evidence: `work/dol/main.elf` at `0x8009BA40` (`li r3,8192`, `bclr 20,0`).

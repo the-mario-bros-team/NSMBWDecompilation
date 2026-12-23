@@ -48,7 +48,7 @@ use crate::game::layouts::LytPane;
 /// four-object record type are unknown.
 ///
 /// Ghidra: 80015d60 80015d60_FUN_80015d60.c
-pub unsafe fn fn_80015d60(this: usize) -> usize {
+pub unsafe fn warning_battery_ct(this: usize) -> usize {
     let warning = DWarningBattery::at(this);
     // +0x00: scene vtable.
     platform::write_u32(this, VT_BATTERY_SCENE);
@@ -121,7 +121,7 @@ pub unsafe fn fn_80015d60(this: usize) -> usize {
 /// high - canonical destructor shape, no unresolved fields.
 ///
 /// Ghidra: 80015e80 80015e80_FUN_80015e80.c
-pub unsafe fn fn_80015e80(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_fct_dt_80015e80(this: usize, flag: i32) -> usize {
     if this != 0 && flag > 0 {
         // observed: r3 still holds `this` at the call; the callee prototype
         // takes the pointer as its first argument.
@@ -155,10 +155,10 @@ pub unsafe fn fn_80015e80(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the call sequence is exact; `0x802DCA98`'s element type is
-/// inferred from the paired constructor call in [`fn_80015d60`].
+/// inferred from the paired constructor call in [`warning_battery_ct`].
 ///
 /// Ghidra: 80015f90 80015f90_FUN_80015f90.c
-pub unsafe fn fn_80015f90(this: usize, flag: i32) -> usize {
+pub unsafe fn warning_battery_dt(this: usize, flag: i32) -> usize {
     if this != 0 {
         // Destroy four 12-byte records at +0x254 with dtor 0x8000FBF0.
         call4(FN_802DCA98, p32(this + 0x254), p32(FN_8000FBF0), 0xC, 4);
@@ -199,7 +199,7 @@ pub unsafe fn fn_80015f90(this: usize, flag: i32) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/80016020_FUN_80016020.c`
 ///
 /// # Arguments
-/// - `this`: `batteryInfo` scene object from [`fn_80015d60`].
+/// - `this`: `batteryInfo` scene object from [`warning_battery_ct`].
 ///
 /// # Returns
 /// `1` when built (or already built), `0` when the archive load fails.
@@ -217,7 +217,7 @@ pub unsafe fn fn_80015f90(this: usize, flag: i32) -> usize {
 /// its contents were verified in the ELF.
 ///
 /// Ghidra: 80016020 80016020_FUN_80016020.c
-pub unsafe fn fn_80016020(this: usize) -> u32 {
+pub unsafe fn warning_battery_create_layout(this: usize) -> u32 {
     let warning = DWarningBattery::at(this);
     // +0x284: build flag. Already built -> success.
     if warning.unk_284() != 0 {
@@ -354,7 +354,7 @@ pub unsafe fn fn_80016020(this: usize) -> u32 {
 /// high - exact control flow and vtable offsets.
 ///
 /// Ghidra: 80016210 80016210_FUN_80016210.c
-pub unsafe fn fn_80016210(this: usize) {
+pub unsafe fn warning_battery_execute(this: usize) {
     let warning = DWarningBattery::at(this);
     if warning.unk_28a() != 0 {
         platform::call1(FN_800C9500, p32(this + 8));
@@ -400,7 +400,7 @@ pub unsafe fn fn_80016210(this: usize) {
 /// insert helper's body.
 ///
 /// Ghidra: 800162c0 800162c0_FUN_800162c0.c
-pub unsafe fn fn_800162c0(this: usize) {
+pub unsafe fn warning_battery_draw(this: usize) {
     let warning = DWarningBattery::at(this);
     if warning.unk_285() != 0 {
         platform::call1(THUNK_80163850, p32(this + 8));
@@ -430,7 +430,7 @@ pub unsafe fn fn_800162c0(this: usize) {
 /// high - exact control flow.
 ///
 /// Ghidra: 800163f0 800163f0_FUN_800163f0.c
-pub unsafe fn fn_800163f0(this: usize) {
+pub unsafe fn warning_battery_initialize_state_open_anime_end_wait(this: usize) {
     let warning = DWarningBattery::at(this);
     platform::call3(FN_800C92F0, p32(this + 8), 0, 0);
     warning.set_unk_28a(0);
@@ -466,7 +466,7 @@ pub unsafe fn fn_800163f0(this: usize) {
 /// inferred from its `value == 3` body.
 ///
 /// Ghidra: 800166b0 800166b0_FUN_800166b0.c
-pub unsafe fn fn_800166b0(this: usize) {
+pub unsafe fn warning_battery_execute_state_low_battery_anime_end_wait(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 8), 0xFFFF_FFFF);
     if finished == 0 {
         // Slot 5 = "N_batt" summary animation.
@@ -512,7 +512,7 @@ pub unsafe fn fn_800166b0(this: usize) {
 /// high - exact control flow.
 ///
 /// Ghidra: 800167b0 800167b0_FUN_800167b0.c
-pub unsafe fn fn_800167b0(this: usize) {
+pub unsafe fn warning_battery_initialize_state_exit_anime_end_wait(this: usize) {
     platform::call1(FN_800C9500, p32(this + 8));
     platform::call3(FN_800C92F0, p32(this + 8), 10, 0);
 }
@@ -541,7 +541,7 @@ pub unsafe fn fn_800167b0(this: usize) {
 /// high - exact control flow and offsets.
 ///
 /// Ghidra: 800167f0 800167f0_FUN_800167f0.c
-pub unsafe fn fn_800167f0(this: usize) {
+pub unsafe fn warning_battery_execute_state_exit_anime_end_wait(this: usize) {
     let warning = DWarningBattery::at(this);
     let finished = platform::call2(FN_800C9610, p32(this + 8), 0xFFFF_FFFF);
     if finished == 0 {
@@ -583,7 +583,7 @@ pub unsafe fn fn_800167f0(this: usize) {
 /// high - exact bit mapping from the Ghidra output.
 ///
 /// Ghidra: 80016870 80016870_FUN_80016870.c
-pub unsafe fn fn_80016870(this: usize, mask: u32) {
+pub unsafe fn warning_battery_set_disp(this: usize, mask: u32) {
     let warning = DWarningBattery::at(this);
     warning.set_unk_285(1);
 
@@ -626,7 +626,7 @@ pub unsafe fn fn_80016870(this: usize, mask: u32) {
 ///
 /// # Confidence
 /// high - one guarded call pair.
-pub unsafe fn fn_80016e80(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_id_dt_80016e80(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if flag > 0 {
@@ -639,7 +639,7 @@ pub unsafe fn fn_80016e80(this: usize, flag: i32) -> usize {
 /// Destroys the embedded layout of a `batteryInfo` scene.
 ///
 /// The body is a single call to the layout teardown `0x800C9930` on `this + 8`,
-/// matching [`fn_800151f0`] for the `pointGet` layout at `+4`.
+/// matching [`small_score_do_delete`] for the `pointGet` layout at `+4`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800162e0` at `0x800162E0` (8 bytes)
@@ -659,7 +659,7 @@ pub unsafe fn fn_80016e80(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - one call with one observed argument.
-pub unsafe fn fn_800162e0(this: usize) {
+pub unsafe fn warning_battery_do_delete(this: usize) {
     platform::call1(FN_800C9930, p32(this + 8));
 }
 
@@ -698,7 +698,7 @@ pub unsafe fn fn_800162e0(this: usize) {
 /// # Confidence
 /// medium - the loop and stores are literal; the SDA record at
 /// `r13 - 0x5658` is read by address and its name is unknown.
-pub unsafe fn fn_80016300(param_1: usize) {
+pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
     let base = param_1;
     if platform::read_u8(base + 0x285) != 0 {
         let mut aborted = false;
@@ -771,7 +771,7 @@ pub unsafe fn fn_80016300(param_1: usize) {
 /// # Confidence
 /// high - every loop bound, store and call is literal. The two tables are
 /// used by address and their contents are observed, not interpreted.
-pub unsafe fn fn_80016430(param_1: usize) {
+pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) {
     let base = param_1;
     let finished = platform::call2(FN_800C9610, p32(base + 8), 0xFFFF_FFFF);
 
@@ -863,7 +863,7 @@ pub unsafe fn fn_80016430(param_1: usize) {
 /// # Confidence
 /// medium - the call and the duplicated second operand are literal, but the
 /// callee has no recovered control flow.
-pub unsafe fn fn_80016a20(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_execute_state_80016a20(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
@@ -881,7 +881,7 @@ pub unsafe fn fn_80016a20(a: u32, b: u32) {
 /// Whatever `0x802DCBFC` does; its jump table is not recovered.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_80016a20`]; the callee is unresolved.
-pub unsafe fn fn_80016a50(a: u32, b: u32) {
+/// medium - same shape as [`s_f_state_id_execute_state_80016a20`]; the callee is unresolved.
+pub unsafe fn s_f_state_id_initialize_state_80016a50(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }

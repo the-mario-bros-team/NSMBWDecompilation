@@ -43,7 +43,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - the guard, the store call and the slot are literal; the vcall
 /// receiver is restored from the vtable owner.
-pub unsafe fn fn_800b0a20(value: u32) {
+pub unsafe fn d_fader_start_fade_in(value: u32) {
     let scene = read_u32(W50_G_SCENE);
     if read_u32(W50_G_MODE_FLAGS) & 0x0400_0000 == 0 {
         platform::call2(0x8016_DCE0, scene, value);
@@ -58,7 +58,7 @@ pub unsafe fn fn_800b0a20(value: u32) {
 // 0x800B0A90
 // ---------------------------------------------------------------------------
 
-/// Sibling of [`fn_800b0a20`] that runs vtable slot `+0x18`.
+/// Sibling of [`d_fader_start_fade_in`] that runs vtable slot `+0x18`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b0a90` at `0x800B0A90` (108 bytes)
@@ -76,11 +76,11 @@ pub unsafe fn fn_800b0a20(value: u32) {
 /// Writes into the scene object and calls its `+0x18` method.
 ///
 /// # Safety
-/// Same contract as [`fn_800b0a20`].
+/// Same contract as [`d_fader_start_fade_in`].
 ///
 /// # Confidence
 /// medium - only the vtable slot differs from the literal sibling.
-pub unsafe fn fn_800b0a90(value: u32) {
+pub unsafe fn d_fader_start_fade_out(value: u32) {
     let scene = read_u32(W50_G_SCENE);
     if read_u32(W50_G_MODE_FLAGS) & 0x0400_0000 == 0 {
         platform::call2(0x8016_DCE0, scene, value);
@@ -122,7 +122,7 @@ pub unsafe fn fn_800b0a90(value: u32) {
 /// # Confidence
 /// low - only the slot load and the indirect call are certain; the callee body
 /// is a jump table Ghidra could not recover.
-pub unsafe fn fn_800b0b00() {
+pub unsafe fn d_fader_calc() {
     let scene = read_u32(W50_G_SCENE);
     let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x1C) as usize, scene);
@@ -153,7 +153,7 @@ pub unsafe fn fn_800b0b00() {
 ///
 /// # Confidence
 /// high - the two zero-argument calls are literal.
-pub unsafe fn fn_800b0b20() {
+pub unsafe fn d_fader_draw() {
     platform::call0(0x8016_DAA0);
     platform::call0(0x8016_3280);
 }
@@ -192,7 +192,7 @@ pub unsafe fn fn_800b0b20() {
 ///
 /// # Confidence
 /// high - every guard, id, block value and store address is literal.
-pub unsafe fn fn_800b0b50(archive: usize) -> u32 {
+pub unsafe fn d_fader_create_fader(archive: usize) -> u32 {
     let source = if archive != 0 {
         archive
     } else {
@@ -344,7 +344,7 @@ pub unsafe fn fn_800b0b50(archive: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the branch tree, the byte store and the five handles are literal.
-pub unsafe fn fn_800b0db0(state: i32) -> u32 {
+pub unsafe fn d_fader_set_fader(state: i32) -> u32 {
     if read_u32(W50_G_MODE_FLAGS) & 0x0400_0000 != 0 {
         return platform::call1(0x8016_DAE0, read_u32(W50_G_HANDLE_4));
     }

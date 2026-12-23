@@ -126,7 +126,7 @@ pub unsafe fn fn_8002c370(this: usize, flag: i32) -> usize {
     this
 }
 
-/// Deleting-destructor wrapper, twin of [`fn_8002bcc0`].
+/// Deleting-destructor wrapper, twin of [`s_f_state_id_da_en_door_destruct`].
 ///
 /// `0x8015F800(this, 0)` destroys the record, then `0x802B9280(this)` frees it
 /// when `free > 0`; `this` is returned unchanged.
@@ -145,10 +145,10 @@ pub unsafe fn fn_8002c370(this: usize, flag: i32) -> usize {
 /// `this` unchanged.
 ///
 /// # Side effects
-/// As [`fn_8002bcc0`].
+/// As [`s_f_state_id_da_en_door_destruct`].
 ///
 /// # Safety
-/// As [`fn_8002bcc0`].
+/// As [`s_f_state_id_da_en_door_destruct`].
 ///
 /// # Confidence
 /// high - identical opcode stream to `0x8002BCC0` up to the extra dead branch.
@@ -200,7 +200,7 @@ pub unsafe fn fn_8002c7f0(this: usize, free: i32) -> usize {
 /// words must point at an object with a readable vtable.
 ///
 /// # Confidence
-/// high - word-for-word identical to [`fn_8002a940`]; `fc.exe` on the two
+/// high - word-for-word identical to [`s_f_state_virtual_id_da_en_dfpakkun_super_id`]; `fc.exe` on the two
 /// disassemblies reports no differences.
 ///
 /// # Note
@@ -255,7 +255,7 @@ pub unsafe fn fn_8002c970(node: usize) -> usize {
 /// NUL-terminated strings.
 ///
 /// # Confidence
-/// high - identical to [`fn_8002aa20`] except for the three `bl`
+/// high - identical to [`s_f_state_id_da_en_dfpakkun_is_same_name`] except for the three `bl`
 /// displacements (`fc.exe` reports exactly those three words differing).
 pub unsafe fn fn_8002ca50(this: usize, name: usize) -> bool {
     let mut key = name;
@@ -296,7 +296,7 @@ pub unsafe fn fn_8002ca50(this: usize, name: usize) -> bool {
 /// `a + 0x18` must address a live three-word interface descriptor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8002aae0`] apart from the `bl` displacement.
+/// high - byte-identical to [`s_f_state_id_da_en_dfpakkun_execute_state`] apart from the `bl` displacement.
 ///
 /// # Note
 /// `interface_call` models the `r12` selector directly; the `+0x18` interface
@@ -327,7 +327,7 @@ pub unsafe fn fn_8002cb10(a: u32, b: u32) {
 /// `a + 0x24` must address a live three-word interface descriptor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8002ab10`] apart from the `bl` displacement.
+/// high - byte-identical to [`s_f_state_id_da_en_dfpakkun_finalize_state`] apart from the `bl` displacement.
 pub unsafe fn fn_8002cb40(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

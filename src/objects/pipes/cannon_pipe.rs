@@ -51,7 +51,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Confidence
 /// high - one call, one halfword copy, one compare and one byte store.
-pub unsafe fn fn_8066a040(actor: usize) {
+pub unsafe fn initialize_state_cannon_set(actor: usize) {
     // observed: 0x80669530 selects the sprite record from the low nibble of
     // actor+4 and stores it at actor+0x760; the C drops the argument.
     abi_call1!(crate::platform::rel(0x8066_9530), actor);
@@ -98,7 +98,7 @@ pub unsafe fn fn_8066a040(actor: usize) {
 /// # Confidence
 /// high - the lost `this` is reconstructed from the prologue instructions;
 /// every other call and store is explicit.
-pub unsafe fn fn_8066a0b0(actor: usize) {
+pub unsafe fn execute_state_cannon_set(actor: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     // unknown: 0x8015F4F0 formats/copies the actor name into +0x44E; its second
     // argument is the signed halfword at +0x44C and its third is the size 0x100.
@@ -139,7 +139,7 @@ pub unsafe fn fn_8066a0b0(actor: usize) {
 
 /// Re-runs the name lookup and dispatches the `StateID_Wait` descriptor.
 ///
-/// This is the short form of [`fn_8066a0b0`] used by the model/update path: it
+/// This is the short form of [`execute_state_cannon_set`] used by the model/update path: it
 /// rebuilds the name buffer, calls the shared release helpers, and when the
 /// lookup succeeded dispatches descriptor `0x80829408` (`StateID_Wait`).
 ///
@@ -164,7 +164,7 @@ pub unsafe fn fn_8066a0b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the body is three calls and one conditional virtual call.
-pub unsafe fn fn_8066a2c0(actor: usize) {
+pub unsafe fn execute_state_return(actor: usize) {
     let name_result = abi_call3!(
         0x8015_F4F0,
         actor + DaCannonPipe::OFFSET_UNK_44E,
@@ -204,7 +204,7 @@ pub unsafe fn fn_8066a2c0(actor: usize) {
 /// high - the two branches and the interface call are literal; the gate's
 /// receiver is `r3` at `0x80669FB0`, which still holds the player returned by
 /// `0x80669230`.
-pub unsafe fn fn_80669f70(actor: usize) {
+pub unsafe fn execute_state_pilder_on(actor: usize) {
     let player = crate::platform::in_frame(crate::platform::rel(0x8066_9230u32), || fn_80669230(actor));
     if player == 0 || abi_call1!(0x8013_FAC0, player) != 0 {
         vmethod1(actor + 0x454, 0x18, crate::platform::rel(0x8082_9488));
@@ -1033,7 +1033,7 @@ pub unsafe fn fn_80669040(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the guard, the `li r4,0` second argument and the
 /// `cmpi cr0,31,r31,0` / `ble` free test are literal; same body as the
-/// translated [`fn_806948f0`], only the teardown address differs.
+/// translated [`sand_pillar_destroy_object`], only the teardown address differs.
 pub unsafe fn fn_806691d0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x800D_AE00, this, 0);

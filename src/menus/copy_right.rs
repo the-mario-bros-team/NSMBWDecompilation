@@ -33,7 +33,7 @@ use crate::game::layouts::{DaCopyRight};
 /// medium - the addend offset is literal, but `0x80162590` is called without
 /// arguments by the export; its identity as the player getter is `// inferred:`
 /// from every other call site in this REL.
-pub unsafe fn fn_80652410(actor: usize) {
+pub unsafe fn copy_right_execute_state_wait(actor: usize) {
     let copy_right = DaCopyRight::at(actor);
     let player = abi_call1!(0x8016_2590, actor) as usize;
     let height = copy_right.unk_b0() + platform::read_f32(player + 0x3F8);
@@ -66,7 +66,7 @@ pub unsafe fn fn_80652410(actor: usize) {
 /// # Confidence
 /// medium - every size, store and call is literal; Ghidra drops the base
 /// constructor's `this`, restored as `object`, and the class name is unknown.
-pub unsafe fn fn_806520e0() -> usize {
+pub unsafe fn da_copy_right_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x430) as usize;
     if object == 0 {
         return 0;
@@ -93,7 +93,7 @@ pub unsafe fn fn_806520e0() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806521f0_FUN_806521f0.c`
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806520e0`].
+/// * `actor` - object built by [`da_copy_right_c_class_init`].
 ///
 /// # Returns
 /// `1`.
@@ -187,7 +187,7 @@ pub unsafe fn fn_80652230(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80652340_FUN_80652340.c`
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806520e0`]; accessor at `+0x3D0`,
+/// * `actor` - object built by [`da_copy_right_c_class_init`]; accessor at `+0x3D0`,
 ///   archive at `+0x3EC`, adapter at `+0x3F0`.
 ///
 /// # Returns

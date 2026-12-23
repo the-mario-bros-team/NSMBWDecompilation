@@ -1,6 +1,6 @@
 //! `daWmSurrender_c`: the white-flag actor of the world map, 7 functions.
 //!
-//! Start at [`fn_807a1610`] (it loads the model resources). The fields are
+//! Start at [`da_wm_surrender_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmSurrender`] view of guest memory
 //! (`layouts/worldmap/daWmSurrender_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -59,7 +59,7 @@ const VTABLE: u32 = 0x8081_C178;
 ///
 /// # Confidence
 /// high - the vtable, every offset and the callback geometry are literal.
-pub unsafe fn fn_807a13b0(actor: usize) -> usize {
+pub unsafe fn da_wm_surrender_ctor(actor: usize) -> usize {
     let surrender = DaWmSurrender::at(actor);
     // observed: 0x800F5FD0 is the shared actor base constructor; the export
     // loses its `this`, which the r3 calling convention supplies.
@@ -99,12 +99,12 @@ pub unsafe fn fn_807a13b0(actor: usize) -> usize {
 /// The constant 1.
 ///
 /// # Side effects
-/// Calls the model loader [`fn_807a1610`], copies the three position words to
-/// `+0x128..+0x130`, stores `100.0f` at `+0x134`, calls [`fn_807a17f0`] and
+/// Calls the model loader [`da_wm_surrender_create_model`], copies the three position words to
+/// `+0x128..+0x130`, stores `100.0f` at `+0x134`, calls [`da_wm_surrender_calc_model`] and
 /// starts animation slot `+0x1A8` with `0x8016A2A0(..., -1, 0x81)`.
 ///
 /// # Safety
-/// `actor` must be the object built by [`fn_807a13b0`].
+/// `actor` must be the object built by [`da_wm_surrender_ctor`].
 ///
 /// # Confidence
 /// high - the timer constant at `0x807D02E0` is `0x42C80000` = 100.0f in the
@@ -115,12 +115,12 @@ pub unsafe fn fn_807a14e0(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     // observed: the C calls `FUN_807a1610()` with no argument list; r3 still
     // holds the actor at that point.
-    crate::platform::in_frame(crate::platform::rel(0x807A_1610u32), || fn_807a1610(actor));
+    crate::platform::in_frame(crate::platform::rel(0x807A_1610u32), || da_wm_surrender_create_model(actor));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(0x42C8_0000));
-    crate::platform::in_frame(crate::platform::rel(0x807A_17F0u32), || fn_807a17f0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x807A_17F0u32), || da_wm_surrender_calc_model(actor));
     abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, surrender.model_addr(), 0xFFFF_FFFF, 0x81);
     1
 }
@@ -157,7 +157,7 @@ pub unsafe fn fn_807a14e0(actor: usize) -> u32 {
 /// `0x800FD8A0`/`0x800FD800` (player-state and variant queries) are
 /// `// inferred:` from their use as guards, and `0x802DCD68` is a compiler
 /// save fragment that only supplies `r3`.
-pub unsafe fn fn_807a1610(actor: usize) {
+pub unsafe fn da_wm_surrender_create_model(actor: usize) {
     let surrender = DaWmSurrender::at(actor);
     let body = DBaseActor::at(actor);
     // observed: 0x802DCD68 is a compiler save fragment that hands back r3;
@@ -274,7 +274,7 @@ pub unsafe fn fn_807a1610(actor: usize) {
 /// of `0x8016A170`/`0x8016A150`/`0x8016A1A0` is `// inferred:` from the
 /// matrix they receive. The three position words loaded into the C locals
 /// `local_14`/`local_10`/`local_c` are never read and are omitted.
-pub unsafe fn fn_807a17f0(actor: usize) {
+pub unsafe fn da_wm_surrender_calc_model(actor: usize) {
     let surrender = DaWmSurrender::at(actor);
     let body = DBaseActor::at(actor);
     // unknown: 0x801C0BD0 resets a transform, 0x8016EF50 builds one from three
@@ -359,7 +359,7 @@ pub unsafe fn fn_807a18a0(actor: usize) -> u32 {
 /// `0x80105240` to spawn effect `0x23` at the actor position.
 ///
 /// # Safety
-/// `actor` must be the object built by [`fn_807a13b0`].
+/// `actor` must be the object built by [`da_wm_surrender_ctor`].
 ///
 /// # Confidence
 /// medium - the constants and offsets are literal; the clip-name table at
@@ -422,7 +422,7 @@ pub unsafe fn fn_807a1a90(actor: usize) {
 /// `0x28` otherwise with the `flag02` argument string.
 ///
 /// # Safety
-/// `actor` must be the object built by [`fn_807a13b0`].
+/// `actor` must be the object built by [`da_wm_surrender_ctor`].
 ///
 /// # Confidence
 /// high - every offset, sound id and branch is literal; only the sound

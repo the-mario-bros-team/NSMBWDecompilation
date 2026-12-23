@@ -38,7 +38,7 @@ pub unsafe fn fn_8073c700(actor: usize) -> u32 {
 
 /// Rebuilds the actor transform from the untouched `+0xAC..+0xB4` position.
 ///
-/// This is [`fn_8073af20`] without the `8.0` y lift and without the `+0x4A4`
+/// This is [`light_water_rebuild_raised_transform`] without the `8.0` y lift and without the `+0x4A4`
 /// virtual: it copies the position and the three rotation halfwords
 /// `+0x100..+0x104`, runs `0x80064AF0`, builds `+0x7C` with `0x801C0BD0`,
 /// installs pitch `+0x100`, yaw `+0x102` and roll `+0x104`, then binds the
@@ -62,7 +62,7 @@ pub unsafe fn fn_8073c700(actor: usize) -> u32 {
 /// `this` and its `+0x3F0` model must be live.
 ///
 /// # Confidence
-/// high - the raw words are [`fn_8073af20`] minus the `fadds` with
+/// high - the raw words are [`light_water_rebuild_raised_transform`] minus the `fadds` with
 /// `0x807CDCAC` and minus the trailing virtual; the three angle setters are in
 /// the `+0x100`, `+0x102`, `+0x104` order.
 pub unsafe fn fn_8073c730(this: usize) {

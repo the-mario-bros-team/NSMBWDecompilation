@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the size, base constructor and vtable are explicit; the class name
 /// comes from the adjacent `daShipGear_c::StateID_Move` registration string.
-pub unsafe fn fn_807352c0() -> usize {
+pub unsafe fn da_ship_window_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3D0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

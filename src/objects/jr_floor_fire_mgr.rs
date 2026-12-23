@@ -15,7 +15,7 @@ use crate::game::layouts::{DaJrFloorFireMgrOut};
 /// Constructs the actor whose class vtable is `0x807F3508`.
 ///
 /// Shares the two interface groups and the class-vtable layout of
-/// [`fn_806856e0`], but stops after the second wrapper: this class has no
+/// [`da_floor_jr_c_mgr_da_floor_jr_c_mgr_c`], but stops after the second wrapper: this class has no
 /// `0x807EDF98`/`0x807EDF48` helper blocks.
 ///
 /// # Original
@@ -103,7 +103,7 @@ pub unsafe fn fn_806a8640(actor: usize) {
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
-pub unsafe fn fn_806a8560() -> usize {
+pub unsafe fn class_init_806a8560() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5F0) as usize;
     if actor != 0 {
         // observed: the C drops the `this` argument of 0x806A8640.

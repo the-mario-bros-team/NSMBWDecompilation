@@ -31,7 +31,7 @@ const F32_80B2DA2C: usize = 0x80B2_DA2C;
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x5D8` `guru` actor built by [`fn_80a6e4d0`].
+/// * `actor` - the `0x5D8` `guru` actor built by [`da_en_guru_c_class_init`].
 ///
 /// # Side effects
 /// Reads the model at `+0x540`, writes the clip pair into a stack slot bound to
@@ -42,7 +42,7 @@ const F32_80B2DA2C: usize = 0x80B2_DA2C;
 ///
 /// # Confidence
 /// high - the clip name, the three holders and the four calls are explicit.
-pub unsafe fn fn_80a6e930(actor: usize) {
+pub unsafe fn da_en_guru_initialize_state_roll(actor: usize) {
     // observed: only word 0 of the five-word slot is initialised before the
     // attach call; the rest is stack padding in the original frame.
     let mut clip_slot = crate::platform::GuestLocal::new( [0u32; 5]);
@@ -87,7 +87,7 @@ pub unsafe fn fn_80a6e930(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the `i16` add and the tail call are explicit.
-pub unsafe fn fn_80a6e9c0(actor: usize) {
+pub unsafe fn da_en_guru_execute_state_roll(actor: usize) {
     let guru = DaEnGuru::at(actor);
     let vtable = guru.unk_544() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGuru::OFFSET_UNK_544) as u32);
@@ -129,7 +129,7 @@ pub unsafe fn fn_80a6e9c0(actor: usize) {
 ///
 /// # Confidence
 /// high - allocation size, vtable and every sub-object call are explicit.
-pub unsafe fn fn_80a6e4d0() -> usize {
+pub unsafe fn da_en_guru_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x5D8) as usize;
     let guru = DaEnGuru::at(base as usize);
     if base != 0 {

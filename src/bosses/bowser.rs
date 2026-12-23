@@ -1083,7 +1083,7 @@ pub unsafe fn fn_80c243f0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every branch, table index, effect name and store is literal.
-pub unsafe fn fn_80c24730(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_roar(actor: usize) {
     if DaEnBossKoopa::at(actor).death_state_778() != 0 {
         return;
     }
@@ -1208,7 +1208,7 @@ pub unsafe fn fn_80c24730(actor: usize) {
 /// medium - every branch and store is exact; the export's paired-single GQR
 /// preamble is decompiler bookkeeping and is not translated, and the scene
 /// field roles are inferred from the wave-4 usage.
-pub unsafe fn fn_80c24c00(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_fall(actor: usize) {
     // unknown: the export begins and ends with `unaff_GQR0`/`ldexpf` register
     // spill noise from paired-single code; it has no memory effect.
 
@@ -1440,7 +1440,7 @@ pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the angle math and stores are exact; the missing `0x8006CED0`
 /// argument is inferred and [`fn_80c228a0`] was recovered from the raw REL.
-pub unsafe fn fn_80c27230(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
     vcall1(actor + DaEnBossKoopa::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopa::OFFSET_MODEL) as u32);
 
     let fire_frame = platform::read_i32(crate::platform::rel(0x80C6_140C));
@@ -1560,7 +1560,7 @@ pub unsafe fn fn_80c27230(actor: usize) {
 /// # Confidence
 /// medium - branches and stores are exact; [`fn_80c228a0`] was recovered from
 /// the raw REL and its arguments are taken from the call site.
-pub unsafe fn fn_80c27860(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
     vcall1(actor + DaEnBossKoopa::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopa::OFFSET_MODEL) as u32);
 
     let index = DaEnBossKoopa::at(actor).shot_index() as usize;
@@ -1585,7 +1585,7 @@ pub unsafe fn fn_80c27860(actor: usize) {
         let mirror = ((!(-(((zeros >> 5) & 1) as i32))) as u16) & 0x8000;
 
         // observed: FUN_80c228a0(param_1, &local_1c) - same shape as
-        // fn_80c27230, with the table-driven heading computed below.
+        // da_en_boss_koopa_execute_state_fire, with the table-driven heading computed below.
         let handle = fn_80c228a0(actor, position.as_mut_ptr() as usize);
         let heading = mirror.wrapping_add((side * step) as u16);
         platform::call2(crate::platform::rel(0x806B_AEB0), handle, heading as i16 as i32 as u32);
@@ -1964,7 +1964,7 @@ pub unsafe fn fn_80c23cd0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the export drops the argument to `0x802B9280`, and [`fn_80c06c50`]
 /// is the byte-identical already-translated twin.
-pub unsafe fn fn_80c21730(this: usize, free_it: i32) -> usize {
+pub unsafe fn da_en_boss_koopa_c_node_callback_node_callback_c(this: usize, free_it: i32) -> usize {
     if this != 0 && free_it > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -2037,7 +2037,7 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
 
     // observed: the signed halfword 0x3000 at 0x80C613E0 scaled by the
     // direction byte at 0x8042C1A1; the same expression is translated in
-    // fn_80c27980.
+    // da_en_boss_koopa_initialize_state_defeat.
     let heading = (read_i16(crate::platform::rel(0x80C6_13E0)) as i32 * side) as i16;
     DBaseActor::at(this as usize).angle().set_x((0) as i16);
     DBaseActor::at(this as usize).angle().set_z((0) as i16);
@@ -2664,7 +2664,7 @@ pub unsafe fn fn_80c228a0(this: usize, position: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the clip names, loop bound/stride and every store are literal.
-pub unsafe fn fn_80c27980(actor: usize) {
+pub unsafe fn da_en_boss_koopa_initialize_state_defeat(actor: usize) {
 
     let mut clip = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DaEnBossKoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_137C))]);
     call_ff_uuuu(
@@ -2749,7 +2749,7 @@ pub unsafe fn fn_80c27980(actor: usize) {
 /// # Confidence
 /// medium - branches and stores are exact; the GQR preamble is compiler noise
 /// and the scene field roles are inferred.
-pub unsafe fn fn_80c27ad0(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_defeat(actor: usize) {
     // unknown: the export's `unaff_GQR0`/`ldexpf` blocks are paired-single
     // register-save noise, not game state.
 
@@ -2839,7 +2839,7 @@ pub unsafe fn fn_80c27ad0(actor: usize) {
 /// # Confidence
 /// high - the stores are a flat sequence; the one dropped argument, to
 /// `0x800983C0`, is recovered from the callee and from `r3` at the call site.
-pub unsafe fn fn_80c215c0() -> usize {
+pub unsafe fn da_en_boss_koopa_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x15C8) as usize;
     if this != 0 {
         // The export prints no argument, but the callee `0x800983C0` takes the
@@ -2998,7 +2998,7 @@ pub unsafe fn fn_80c29270(this: usize, free_it: i32) -> usize {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits immediately
-/// before the actor constructor [`fn_80c295c0`] (allocation size `0x6B0`). The sibling
+/// before the actor constructor [`da_en_boss_koopa_demo_cage_c_class_init`] (allocation size `0x6B0`). The sibling
 /// [`fn_80c29590`] differs only in the hidden `r12` adjustment (`+0x24` there,
 /// `+0x18` here).
 ///
@@ -3030,7 +3030,7 @@ pub unsafe fn fn_80c29560(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits immediately
-/// before the actor constructor [`fn_80c295c0`] (allocation size `0x6B0`). The sibling
+/// before the actor constructor [`da_en_boss_koopa_demo_cage_c_class_init`] (allocation size `0x6B0`). The sibling
 /// [`fn_80c29560`] differs only in the hidden `r12` adjustment (`+0x18` there,
 /// `+0x24` here).
 ///

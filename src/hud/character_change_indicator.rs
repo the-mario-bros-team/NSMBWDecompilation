@@ -36,7 +36,7 @@ use crate::game::layouts::{DCharacterChangeIndicator};
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_80600230(actor: usize) -> usize {
+pub unsafe fn character_change_indicator_construct(actor: usize) -> usize {
     let character_change_indicator = DCharacterChangeIndicator::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -169,7 +169,7 @@ pub unsafe fn fn_80600510() -> bool {
 /// # Confidence
 /// high - every branch and call is explicit; the vtable roles are inferred from
 /// the call shape.
-pub unsafe fn fn_80600600(actor: usize) {
+pub unsafe fn character_change_indicator_undef_8076_dc80(actor: usize) {
     let character_change_indicator = DCharacterChangeIndicator::at(actor);
     let player_table = platform::read_u32(0x8042_A028) as usize;
     let current = character_change_indicator.unk_248() as i32;
@@ -285,7 +285,7 @@ pub unsafe fn fn_80600600(actor: usize) {
 /// Allocates and constructs the `0x250`-byte character-change helper.
 ///
 /// The helper is created by the allocator `0x801628C0` and then initialised by
-/// [`fn_80600230`]. The allocator returns zero on failure, in which case no
+/// [`character_change_indicator_construct`]. The allocator returns zero on failure, in which case no
 /// constructor runs.
 ///
 /// # Original
@@ -300,7 +300,7 @@ pub unsafe fn fn_80600600(actor: usize) {
 /// Nothing; the allocated object is not returned to the caller.
 ///
 /// # Side effects
-/// Requests `0x250` bytes from `0x801628C0` and calls [`fn_80600230`] on
+/// Requests `0x250` bytes from `0x801628C0` and calls [`character_change_indicator_construct`] on
 /// success.
 ///
 /// # Safety
@@ -309,12 +309,12 @@ pub unsafe fn fn_80600600(actor: usize) {
 /// # Confidence
 /// medium - the allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_80600200() -> usize {
+pub unsafe fn d_character_change_indicator_c_class_init() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0x250) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
-        let _ = crate::platform::in_frame(crate::platform::rel(0x8060_0230u32), || fn_80600230(object));
+        let _ = crate::platform::in_frame(crate::platform::rel(0x8060_0230u32), || character_change_indicator_construct(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }

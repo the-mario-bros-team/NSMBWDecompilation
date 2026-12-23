@@ -35,7 +35,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_807aa9a0(actor: usize) -> usize {
+pub unsafe fn sc_game_setup_construct(actor: usize) -> usize {
     let game_setup = DScGameSetup::at(actor);
     let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
@@ -209,7 +209,7 @@ pub unsafe fn fn_807aabb0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - every offset and store is literal; the field roles are inferred
 /// from the copy pattern.
-pub unsafe fn fn_807aadd0(actor: usize) {
+pub unsafe fn sc_game_setup_execute_date_file_anime_out(actor: usize) {
     let game_setup = DScGameSetup::at(actor);
     let plane = platform::read_u32(crate::platform::rel(0x807D_0738));
     for i in 0..3usize {
@@ -338,7 +338,7 @@ pub unsafe fn fn_807aaf40() {
 /// # Confidence
 /// medium - the virtual slots and descriptor are literal; their roles are
 /// inferred from the surrounding screen.
-pub unsafe fn fn_807ab010(screen: usize) {
+pub unsafe fn sc_game_setup_execute_state_fade_in_end_wait(screen: usize) {
     let result = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
     // observed: clz(x - 1) >> 5 is the compiler's test for x == 1.
     if (result.wrapping_sub(1).leading_zeros() >> 5) != 0 {
@@ -368,7 +368,7 @@ pub unsafe fn fn_807ab010(screen: usize) {
 ///
 /// # Confidence
 /// high - the three calls and three stores are literal.
-pub unsafe fn fn_807ab0a0(screen: usize) {
+pub unsafe fn sc_game_setup_initialize_state_file_select(screen: usize) {
     let game_setup = DScGameSetup::at(screen);
     abi_call1!(0x8016_F640, 10);
     let message = game_setup.unk_e8() as usize;
@@ -392,7 +392,7 @@ pub unsafe fn fn_807ab0a0(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Refreshes the player copy through [`fn_807aadd0`]; when message byte
+/// Refreshes the player copy through [`sc_game_setup_execute_date_file_anime_out`]; when message byte
 /// `+0x2DB` is set, either applies the selected player (`< 3`, through
 /// `0x800E1940`/`0x800E1840`) or installs the four `0x80354E90` view words and
 /// the `0x80060EF0` mode; the `+0x2DC` alternate path calls `0x801017D0`.
@@ -404,9 +404,9 @@ pub unsafe fn fn_807ab0a0(screen: usize) {
 /// # Confidence
 /// medium - every branch, mask and descriptor is literal; the message and
 /// row roles are inferred.
-pub unsafe fn fn_807ab100(screen: usize) {
+pub unsafe fn sc_game_setup_execute_state_file_select(screen: usize) {
     let game_setup = DScGameSetup::at(screen);
-    fn_807aadd0(screen);
+    sc_game_setup_execute_date_file_anime_out(screen);
 
     let message = game_setup.unk_e8() as usize;
     if platform::read_u8(message + 0x2DB) == 0 {
@@ -480,7 +480,7 @@ pub unsafe fn fn_807ab100(screen: usize) {
 ///
 /// # Confidence
 /// high - the global store and both calls are literal.
-pub unsafe fn fn_807ab290() {
+pub unsafe fn sc_game_setup_initialize_state_fade_out() {
     platform::write_u8(0x8042_873C, 0);
     abi_call1!(0x800B_0DB0, 0);
     abi_call1!(0x800B_0A90, 0x1E);
@@ -508,7 +508,7 @@ pub unsafe fn fn_807ab290() {
 ///
 /// # Confidence
 /// medium - the slot and descriptor are literal; their roles are inferred.
-pub unsafe fn fn_807ab2d0(screen: usize) {
+pub unsafe fn sc_game_setup_execute_state_fade_out(screen: usize) {
     let result = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
     // observed: clz(x) >> 5 is the compiler's test for x == 0.
     if (result.leading_zeros() >> 5) != 0 {
@@ -537,7 +537,7 @@ pub unsafe fn fn_807ab2d0(screen: usize) {
 ///
 /// # Confidence
 /// high - the two `li` arguments and the two branch targets are literal.
-pub unsafe fn fn_807ab370() {
+pub unsafe fn sc_game_setup_initialize_state_fade_in() {
     platform::call1(0x800B_0DB0, 0);
     platform::call1(0x800B_0A20, 0x1E);
 }
@@ -566,7 +566,7 @@ pub unsafe fn fn_807ab370() {
 /// # Confidence
 /// high - the `rlwinm` mask clears exactly bit `0x20`; the two calls and the
 /// zero argument are literal.
-pub unsafe fn fn_807aba60() {
+pub unsafe fn sc_game_setup_finalize_state_nand_access() {
     let object = call0_ret(0x8010_9340) as usize;
     let flags = platform::read_u32(object + 0x1D8) & !0x20;
     platform::write_u32(object + 0x1D8, flags);
@@ -606,7 +606,7 @@ pub unsafe fn fn_807aba60() {
 /// # Confidence
 /// high - the masked test is `rlwinm ... 0,27,27` (bit `0x10`), and the stores,
 /// the three calls and their arguments are literal.
-pub unsafe fn fn_807ab900(_this: usize) {
+pub unsafe fn sc_game_setup_finalize_state_low_battery_check(_this: usize) {
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     DInfo::at(screen).set_unk_afd(0);
     if platform::read_u32(0x8042_9F80) & 0x10 != 0 {
@@ -649,7 +649,7 @@ pub unsafe fn fn_807ab900(_this: usize) {
 /// high - `0x7C040774` decodes to `extsb r4,r0` (XO 954), which is exactly
 /// Ghidra's `(int)(char)` narrowing; the remaining three calls and their
 /// manager argument are literal.
-pub unsafe fn fn_807ab970(this: usize) {
+pub unsafe fn sc_game_setup_initialize_state_nand_access(this: usize) {
     let game_setup = DScGameSetup::at(this);
     let record = game_setup.unk_e8() as usize;
     let manager = platform::read_u32(0x8042_A040);
@@ -686,8 +686,8 @@ pub unsafe fn fn_807ab970(this: usize) {
 ///
 /// # Confidence
 /// high - the single branch and the descriptor pointer are literal; the slot
-/// form matches the already-translated [`fn_807ab2d0`] tail.
-pub unsafe fn fn_807abab0(this: usize) {
+/// form matches the already-translated [`sc_game_setup_execute_state_fade_out`] tail.
+pub unsafe fn sc_game_setup_execute_state_voice_end_wait(this: usize) {
     if abi_call2!(0x8019_6600, platform::read_u32(0x8042_A488), 0x323) == 0 {
         vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8083_3860));
     }
@@ -723,12 +723,12 @@ pub unsafe fn fn_807abab0(this: usize) {
 /// high - the byte load, the bit-0 extraction and both sound argument triples
 /// are literal; the record's meaning is `// inferred:` from the save-file
 /// callers of `0x800E_0380`.
-pub unsafe fn fn_807abb10() {
+pub unsafe fn sc_game_setup_finalize_state_voice_end_wait() {
     let record = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF) as usize;
     abi_call1!(0x800B_0DB0, 0);
     if platform::read_u8(record + 2) & 1 == 0 {
         // inferred: 0x80102A40 returns the current sound handle, as used by
-        // fn_807b4230.
+        // sc_game_over_execute_state_save_end_wait.
         let handle = call0_ret(0x8010_2A40);
         abi_call3!(0x800E_1E60, 3, handle, 0);
     } else {
@@ -762,9 +762,9 @@ pub unsafe fn fn_807abb10() {
 /// Both vtables must be valid and `screen` live.
 ///
 /// # Confidence
-/// high - byte-for-byte the [`fn_807ab010`] shape with an extra `+0x108` mode
+/// high - byte-for-byte the [`sc_game_setup_execute_state_fade_in_end_wait`] shape with an extra `+0x108` mode
 /// test selecting the second descriptor.
-pub unsafe fn fn_807ab3a0(screen: usize) {
+pub unsafe fn sc_game_setup_execute_state_fade_in(screen: usize) {
     let game_setup = DScGameSetup::at(screen);
     let result = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
     // observed: clz(x - 1) >> 5 is the compiler's test for x == 1.
@@ -805,7 +805,7 @@ pub unsafe fn fn_807ab3a0(screen: usize) {
 ///
 /// # Confidence
 /// high - the two globals, the `+0x78` load and both branches are literal.
-pub unsafe fn fn_807ab9d0(screen: usize) {
+pub unsafe fn sc_game_setup_execute_state_nand_access(screen: usize) {
     if abi_call1!(0x800E_0450, platform::read_u32(0x8042_A040)) != 0 {
         return;
     }
@@ -851,7 +851,7 @@ pub unsafe fn fn_807ab9d0(screen: usize) {
 /// high - both flag masks, the four-trip loop, the two vtable slots and the
 /// bit-0 clear were checked against the raw words; the `+0x128`/`+4` hop is
 /// literal.
-pub unsafe fn fn_807ab590(this: usize) {
+pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
     if platform::read_u32(0x8042_9F80) & 0x10 != 0 {
         for i in 0..4usize {
             let slot = platform::read_u32(0x8035_4E60 + i * 4) as usize;
@@ -1249,7 +1249,7 @@ pub unsafe fn fn_807abf50(this: usize) {
 /// high - the six key words and the `(this, 1)` continuation are literal and
 /// mirror the already-translated [`fn_807b5bf0`] pair; the key semantics are
 /// `// inferred:`.
-pub unsafe fn fn_807abee0(this: usize) {
+pub unsafe fn game_setup_load_scene(this: usize) {
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 1);
     abi_call2!(crate::platform::rel(0x807A_BE20), this, 1);
 }
@@ -1545,7 +1545,7 @@ pub unsafe fn fn_807ac2f0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the call order, both loops and the global byte are literal.
-pub unsafe fn fn_807aa310() {
+pub unsafe fn game_setup_draw_func() {
     platform::call0(0x8016_3220);
     platform::call0(0x8000_67B0);
     platform::call0(0x801C_4EA0);

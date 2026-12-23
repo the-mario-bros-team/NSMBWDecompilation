@@ -1,7 +1,7 @@
 //! `daWmBoard_c`: the signboard on the world map (`cobBoard` model), 7
 //! functions.
 //!
-//! Start at [`fn_8075c320`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_board_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmBoard`] view of guest memory (`layouts/worldmap/daWmBoard_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -24,7 +24,7 @@ const STR_GROUPN: usize = 0x8081_4660;
 
 /// Initialises the shared `0x8075C2xx` course-object base.
 ///
-/// The same constructor skeleton as [`fn_8076b3f0`] with a different class
+/// The same constructor skeleton as [`da_wm_kinoko_base_ctor`] with a different class
 /// vtable and a shifted instance layout: the resource block sits at `+0x18C`,
 /// the first managed array at `+0x1AC` and the second at `+0x1C4`, and the
 /// interface word at `+0x1B8` is written twice (`0x803295D8` then
@@ -59,8 +59,8 @@ const STR_GROUPN: usize = 0x8081_4660;
 ///
 /// # Confidence
 /// high - every constructor call, vtable word and displacement is literal, and
-/// the shape is byte-for-byte the sibling [`fn_8076b3f0`] shifted by `+4`.
-pub unsafe fn fn_8075c320(this: usize) -> usize {
+/// the shape is byte-for-byte the sibling [`da_wm_kinoko_base_ctor`] shifted by `+4`.
+pub unsafe fn da_wm_board_ctor(this: usize) -> usize {
     let board = DaWmBoard::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     board.set_unk_184(0xFFFF_FFFF);
@@ -90,7 +90,7 @@ pub unsafe fn fn_8075c320(this: usize) -> usize {
 // `+0x128`/`+0x12C`/`+0x130`/`+0x134` the previous position plus a fourth word.
 //
 // The first family is the `character_SV` model owner whose `bubble` /
-// `bubble_tail` panes [`fn_8075d300`] loads: three 0x40-byte surface blocks at
+// `bubble_tail` panes [`da_wm_bubble_create_model`] loads: three 0x40-byte surface blocks at
 // `+0x1AC` (`0x224` render pass), three 0x38-byte material blocks at `+0x26C`,
 // three 0x2C-byte animation blocks at `+0x314` and a ten-slot 0x7C-byte bubble
 // ring at `+0x3B8` whose index lives at `+0x890`. `+0x398` is its state word,
@@ -129,12 +129,12 @@ pub unsafe fn fn_8075c320(this: usize) -> usize {
 ///
 /// # Safety
 /// `actor` must be live and its node at `+0x1AC` must have been constructed by
-/// [`fn_8075cb90`].
+/// [`da_wm_bubble_ctor`].
 ///
 /// # Confidence
 /// high - the three position loads, the three angle loads and all four calls
 /// are literal.
-pub unsafe fn fn_8075c930(actor: usize) {
+pub unsafe fn da_wm_board_calc_model(actor: usize) {
     let body = DBaseActor::at(actor);
     let x = body.pos().x();
     let y = body.pos().y();
@@ -256,7 +256,7 @@ pub unsafe fn fn_8075ca40(actor: usize) {
 /// medium - all 144 words decode and every string/float/type record is read;
 /// medium because `0x8000D660`'s selector consumer stays opaque and the
 /// null-cast path is a documented quirk.
-pub unsafe fn fn_8075c6f0(board: usize) {
+pub unsafe fn da_wm_board_create_model(board: usize) {
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         board + 0x18C,
@@ -362,7 +362,7 @@ pub unsafe fn fn_8075c6f0(board: usize) {
 /// The scene object named `cobKoopaShip` (pointer at `0x808145E8`) then receives
 /// the actor position through `0x801006E0`; the two subsystems at `+0x1AC` and
 /// `+0x1B8` are ticked (slots `+0x1C` and `+0x14`), and the transform rebuild
-/// [`fn_8075c930`] finishes the frame.
+/// [`da_wm_board_calc_model`] finishes the frame.
 ///
 /// # Original
 /// - Ghidra: `FUN_8075c550` at `0x8075C550` (340 bytes)
@@ -462,7 +462,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
     let effect = board.unk_1b8() as usize;
     abi_call1!(platform::read_u32(effect + 0x14) as usize, this + 0x1B8);
 
-    crate::platform::in_frame(crate::platform::rel(0x8075_C930u32), || fn_8075c930(this));
+    crate::platform::in_frame(crate::platform::rel(0x8075_C930u32), || da_wm_board_calc_model(this));
     1
 }
 

@@ -85,7 +85,7 @@ pub unsafe fn fn_806d8860(actor: usize) -> u32 {
 /// # Confidence
 /// high - the call, the six stores and the four source addresses are literal;
 /// only the role of `+0x568..+0x570` stays `// unknown:`.
-pub unsafe fn fn_806d89d0(actor: usize) {
+pub unsafe fn initialize_state_wait_806d89d0(actor: usize) {
     abi_call1!(0x800D_AE80, actor + 0x508);
     crate::game::layouts::DaLiftRideMove::at(actor as usize).set_unk_568(platform::read_u32(crate::platform::rel(0x807F_B530)));
     crate::game::layouts::DaLiftRideMove::at(actor as usize).set_unk_56c(platform::read_u32(crate::platform::rel(0x807F_B534)));
@@ -123,7 +123,7 @@ pub unsafe fn fn_806d89d0(actor: usize) {
 /// medium - the gates, the state objects and the final virtual call are
 /// literal; the return value of `0x806D86E0` is inferred to be a platform-load
 /// flag from the call site only.
-pub unsafe fn fn_806d8a40(actor: usize) {
+pub unsafe fn execute_state_wait_806d8a40(actor: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
     let input_a = platform::read_u32(masks + 4);
     let input_b = platform::read_u32(masks);
@@ -169,7 +169,7 @@ pub unsafe fn fn_806d8a40(actor: usize) {
 /// # Confidence
 /// high - every branch, bound, mask, latch and call is literal, including the
 /// full rider pass in [`fn_806d8860`].
-pub unsafe fn fn_806d8b90(this: usize) {
+pub unsafe fn execute_state_move_806d8b90(this: usize) {
     // unknown: 0x8006CD40 adds the velocity triple at `+0xE8` to the position.
     abi_call1!(0x8006_CD40, this);
 
@@ -292,7 +292,7 @@ pub unsafe fn fn_806d8b90(this: usize) {
 /// `1 << slot` for slots `0..3` and `0` otherwise. `0x806D8818`'s
 /// `neg`/`or`/`rlwinm ... 1,31,31` is the sign bit of `-limit | limit`, i.e.
 /// `(limit != 0)`; `0x806D8834`'s `rlwinm ...,4,31,31` is bit 28.
-pub unsafe fn fn_806d86e0(this: usize) -> u32 {
+pub unsafe fn is_all_player_on_lift(this: usize) -> u32 {
     let mut mask = 0u32;
     let mut node = crate::game::layouts::DaLiftRideMove::at(this as usize).unk_518() as usize;
     while node != 0 {
@@ -364,7 +364,7 @@ pub unsafe fn fn_806d86e0(this: usize) -> u32 {
 /// The new object, or `0` when the `0x590`-byte allocation fails.
 ///
 /// # Side effects
-/// Same skeleton as [`fn_806d44b0`] with a `0x590` object and the vtable
+/// Same skeleton as [`class_init_806d44b0`] with a `0x590` object and the vtable
 /// `0x807FB53C`.
 ///
 /// # Safety
@@ -374,7 +374,7 @@ pub unsafe fn fn_806d86e0(this: usize) -> u32 {
 /// # Confidence
 /// high - every allocation, store and call argument is explicit; the class
 /// identity is `// unknown:`.
-pub unsafe fn fn_806d82c0() -> usize {
+pub unsafe fn class_init_806d82c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x590) as usize;
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);

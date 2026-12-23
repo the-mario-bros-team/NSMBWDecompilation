@@ -3,7 +3,7 @@
 //!
 //! `dSaveMng_c` keeps three of these plus three quick-save copies
 //! ([`super::save_mng`]). Almost every function is a one-field getter or
-//! setter; start at [`fn_800cded0`] (`initialize`), which shows every table and
+//! setter; start at [`mj2d_game_initialize`] (`initialize`), which shows every table and
 //! its default. Layout: `layouts/ui/dMj2dGame_c.json`. Names are the game's
 //! own symbols.
 //!
@@ -89,13 +89,13 @@ fn save(record: usize) -> DMj2dGame {
 ///
 /// # Original
 /// - `0x800CE190` (124 bytes).
-pub unsafe fn fn_800ce190(record: usize, world: u32) -> u32 {
+pub unsafe fn mj2d_game_get_total_world_collect_coin(record: usize, world: u32) -> u32 {
     let mut count = 0u32;
     let mut course = 0u32;
     while course < COURSES_PER_WORLD {
         let mut coin = 0u32;
         while coin < STAR_COINS {
-            if fn_800ce210(record, world, course, coin) != 0 {
+            if mj2d_game_is_collect_coin(record, world, course, coin) != 0 {
                 count += 1;
             }
             coin += 1;
@@ -110,7 +110,7 @@ pub unsafe fn fn_800ce190(record: usize, world: u32) -> u32 {
 ///
 /// # Original
 /// - `0x800CE210` (40 bytes).
-pub unsafe fn fn_800ce210(record: usize, world: u32, course: u32, coin: u32) -> u32 {
+pub unsafe fn mj2d_game_is_collect_coin(record: usize, world: u32, course: u32, coin: u32) -> u32 {
     let flags = read_u32(save(record).course_flags_at(world, course));
     // `slw` takes a six-bit count: 32..63 shift the bit out (gives 0).
     (((1u64 << (coin & 63)) as u32) & flags) & 0xff
@@ -121,7 +121,7 @@ pub unsafe fn fn_800ce210(record: usize, world: u32, course: u32, coin: u32) -> 
 ///
 /// # Original
 /// - `0x800CE330` (28 bytes). The comparison is signed (`extsb`).
-pub unsafe fn fn_800ce330(record: usize, item: u32, count: u8) {
+pub unsafe fn mj2d_game_set_stock_item(record: usize, item: u32, count: u8) {
     let stored = if count as i8 > STOCK_ITEM_MAX { STOCK_ITEM_MAX as u8 } else { count };
     write_u8(save(record).byte_at(DMj2dGame::OFFSET_STOCK_ITEM, item as usize), stored);
 }
@@ -131,7 +131,7 @@ pub unsafe fn fn_800ce330(record: usize, item: u32, count: u8) {
 ///
 /// # Original
 /// - `0x800CE350` (16 bytes).
-pub unsafe fn fn_800ce350(record: usize, world: u32, mask: u8) -> u8 {
+pub unsafe fn mj2d_game_is_world_data_flag(record: usize, world: u32, mask: u8) -> u8 {
     mask & read_u8(save(record).byte_at(DMj2dGame::OFFSET_WORLD_DATA_FLAG, world as usize))
 }
 
@@ -139,7 +139,7 @@ pub unsafe fn fn_800ce350(record: usize, world: u32, mask: u8) -> u8 {
 ///
 /// # Original
 /// - `0x800CE3A0` (24 bytes).
-pub unsafe fn fn_800ce3a0(record: usize, world: u32, course: u32) -> u32 {
+pub unsafe fn mj2d_game_get_course_data_flag(record: usize, world: u32, course: u32) -> u32 {
     read_u32(save(record).course_flags_at(world, course))
 }
 
@@ -148,7 +148,7 @@ pub unsafe fn fn_800ce3a0(record: usize, world: u32, course: u32) -> u32 {
 ///
 /// # Original
 /// - `0x800CE3C0` (40 bytes).
-pub unsafe fn fn_800ce3c0(record: usize, world: u32, course: u32, mask: u32) -> u32 {
+pub unsafe fn mj2d_game_is_course_data_flag(record: usize, world: u32, course: u32, mask: u32) -> u32 {
     let set = mask & read_u32(save(record).course_flags_at(world, course));
     (set != 0) as u32
 }
@@ -157,7 +157,7 @@ pub unsafe fn fn_800ce3c0(record: usize, world: u32, course: u32, mask: u32) -> 
 ///
 /// # Original
 /// - `0x800CE3F0` (32 bytes).
-pub unsafe fn fn_800ce3f0(record: usize, world: u32, course: u32, mask: u32) {
+pub unsafe fn mj2d_game_on_course_data_flag(record: usize, world: u32, course: u32, mask: u32) {
     let flags = save(record).course_flags_at(world, course);
     write_u32(flags, read_u32(flags) | mask);
 }
@@ -166,7 +166,7 @@ pub unsafe fn fn_800ce3f0(record: usize, world: u32, course: u32, mask: u32) {
 ///
 /// # Original
 /// - `0x800CE410` (32 bytes).
-pub unsafe fn fn_800ce410(record: usize, world: u32, course: u32, mask: u32) {
+pub unsafe fn mj2d_game_off_course_data_flag(record: usize, world: u32, course: u32, mask: u32) {
     let flags = save(record).course_flags_at(world, course);
     write_u32(flags, read_u32(flags) & !mask);
 }
@@ -175,7 +175,7 @@ pub unsafe fn fn_800ce410(record: usize, world: u32, course: u32, mask: u32) {
 ///
 /// # Original
 /// - `0x800CE430` (20 bytes).
-pub unsafe fn fn_800ce430(record: usize, world: u32, enemy: u32, value: u8) {
+pub unsafe fn mj2d_game_set_cs_enemy_revival_cnt(record: usize, world: u32, enemy: u32, value: u8) {
     write_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_REVIVAL_CNT, world, enemy), value);
 }
 
@@ -183,7 +183,7 @@ pub unsafe fn fn_800ce430(record: usize, world: u32, enemy: u32, value: u8) {
 ///
 /// # Original
 /// - `0x800CE450` (20 bytes).
-pub unsafe fn fn_800ce450(record: usize, world: u32, enemy: u32) -> u8 {
+pub unsafe fn mj2d_game_get_cs_enemy_revival_cnt(record: usize, world: u32, enemy: u32) -> u8 {
     read_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_REVIVAL_CNT, world, enemy))
 }
 
@@ -191,7 +191,7 @@ pub unsafe fn fn_800ce450(record: usize, world: u32, enemy: u32) -> u8 {
 ///
 /// # Original
 /// - `0x800CE470` (20 bytes).
-pub unsafe fn fn_800ce470(record: usize, world: u32, enemy: u32, value: u8) {
+pub unsafe fn mj2d_game_set_cs_enemy_scene_no(record: usize, world: u32, enemy: u32, value: u8) {
     write_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_SCENE_NO, world, enemy), value);
 }
 
@@ -199,7 +199,7 @@ pub unsafe fn fn_800ce470(record: usize, world: u32, enemy: u32, value: u8) {
 ///
 /// # Original
 /// - `0x800CE490` (20 bytes).
-pub unsafe fn fn_800ce490(record: usize, world: u32, enemy: u32) -> u8 {
+pub unsafe fn mj2d_game_get_cs_enemy_scene_no(record: usize, world: u32, enemy: u32) -> u8 {
     read_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_SCENE_NO, world, enemy))
 }
 
@@ -207,7 +207,7 @@ pub unsafe fn fn_800ce490(record: usize, world: u32, enemy: u32) -> u8 {
 ///
 /// # Original
 /// - `0x800CE4B0` (20 bytes).
-pub unsafe fn fn_800ce4b0(record: usize, world: u32, enemy: u32, value: u8) {
+pub unsafe fn mj2d_game_set_cs_enemy_pos_index(record: usize, world: u32, enemy: u32, value: u8) {
     write_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_POS_INDEX, world, enemy), value);
 }
 
@@ -215,7 +215,7 @@ pub unsafe fn fn_800ce4b0(record: usize, world: u32, enemy: u32, value: u8) {
 ///
 /// # Original
 /// - `0x800CE4D0` (20 bytes).
-pub unsafe fn fn_800ce4d0(record: usize, world: u32, enemy: u32) -> u8 {
+pub unsafe fn mj2d_game_get_cs_enemy_pos_index(record: usize, world: u32, enemy: u32) -> u8 {
     read_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_POS_INDEX, world, enemy))
 }
 
@@ -223,7 +223,7 @@ pub unsafe fn fn_800ce4d0(record: usize, world: u32, enemy: u32) -> u8 {
 ///
 /// # Original
 /// - `0x800CE4F0` (20 bytes).
-pub unsafe fn fn_800ce4f0(record: usize, world: u32, enemy: u32, value: u8) {
+pub unsafe fn mj2d_game_set_cs_enemy_walk_dir(record: usize, world: u32, enemy: u32, value: u8) {
     write_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_WALK_DIR, world, enemy), value);
 }
 
@@ -231,7 +231,7 @@ pub unsafe fn fn_800ce4f0(record: usize, world: u32, enemy: u32, value: u8) {
 ///
 /// # Original
 /// - `0x800CE510` (20 bytes).
-pub unsafe fn fn_800ce510(record: usize, world: u32, enemy: u32) -> u8 {
+pub unsafe fn mj2d_game_get_cs_enemy_walk_dir(record: usize, world: u32, enemy: u32) -> u8 {
     read_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_WALK_DIR, world, enemy))
 }
 
@@ -239,7 +239,7 @@ pub unsafe fn fn_800ce510(record: usize, world: u32, enemy: u32) -> u8 {
 ///
 /// # Original
 /// - `0x800CE060` (12 bytes).
-pub unsafe fn fn_800ce060(record: usize, player: usize, id: u8) {
+pub unsafe fn mj2d_game_set_plr_id(record: usize, player: usize, id: u8) {
     write_u8(save(record).byte_at(DMj2dGame::OFFSET_PLR_ID, player), id);
 }
 
@@ -247,7 +247,7 @@ pub unsafe fn fn_800ce060(record: usize, player: usize, id: u8) {
 ///
 /// # Original
 /// - `0x800CE070` (12 bytes).
-pub unsafe fn fn_800ce070(record: usize, player: usize) -> u8 {
+pub unsafe fn mj2d_game_get_plr_id(record: usize, player: usize) -> u8 {
     read_u8(save(record).byte_at(DMj2dGame::OFFSET_PLR_ID, player))
 }
 
@@ -255,7 +255,7 @@ pub unsafe fn fn_800ce070(record: usize, player: usize) -> u8 {
 ///
 /// # Original
 /// - `0x800CE080` (12 bytes).
-pub unsafe fn fn_800ce080(record: usize, player: usize, mode: u8) {
+pub unsafe fn mj2d_game_set_plr_mode(record: usize, player: usize, mode: u8) {
     write_u8(save(record).byte_at(DMj2dGame::OFFSET_PLR_MODE, player), mode);
 }
 
@@ -263,7 +263,7 @@ pub unsafe fn fn_800ce080(record: usize, player: usize, mode: u8) {
 ///
 /// # Original
 /// - `0x800CE090` (12 bytes).
-pub unsafe fn fn_800ce090(record: usize, player: usize) -> u8 {
+pub unsafe fn mj2d_game_get_plr_mode(record: usize, player: usize) -> u8 {
     read_u8(save(record).byte_at(DMj2dGame::OFFSET_PLR_MODE, player))
 }
 
@@ -271,7 +271,7 @@ pub unsafe fn fn_800ce090(record: usize, player: usize) -> u8 {
 ///
 /// # Original
 /// - `0x800CE0A0` (12 bytes).
-pub unsafe fn fn_800ce0a0(record: usize, player: usize, lives: u8) {
+pub unsafe fn mj2d_game_set_rest(record: usize, player: usize, lives: u8) {
     write_u8(save(record).byte_at(DMj2dGame::OFFSET_REST, player), lives);
 }
 
@@ -279,7 +279,7 @@ pub unsafe fn fn_800ce0a0(record: usize, player: usize, lives: u8) {
 ///
 /// # Original
 /// - `0x800CE0B0` (12 bytes).
-pub unsafe fn fn_800ce0b0(record: usize, player: usize) -> u8 {
+pub unsafe fn mj2d_game_get_rest(record: usize, player: usize) -> u8 {
     read_u8(save(record).byte_at(DMj2dGame::OFFSET_REST, player))
 }
 
@@ -287,7 +287,7 @@ pub unsafe fn fn_800ce0b0(record: usize, player: usize) -> u8 {
 ///
 /// # Original
 /// - `0x800CE0C0` (16 bytes).
-pub unsafe fn fn_800ce0c0(record: usize, player: usize, flag: u8) {
+pub unsafe fn mj2d_game_set_create_item(record: usize, player: usize, flag: u8) {
     write_u8(save(record).byte_at(DMj2dGame::OFFSET_CREATE_ITEM, player), flag & 1);
 }
 
@@ -295,7 +295,7 @@ pub unsafe fn fn_800ce0c0(record: usize, player: usize, flag: u8) {
 ///
 /// # Original
 /// - `0x800CE0D0` (16 bytes).
-pub unsafe fn fn_800ce0d0(record: usize, player: usize) -> u8 {
+pub unsafe fn mj2d_game_get_create_item(record: usize, player: usize) -> u8 {
     read_u8(save(record).byte_at(DMj2dGame::OFFSET_CREATE_ITEM, player)) & 1
 }
 
@@ -303,7 +303,7 @@ pub unsafe fn fn_800ce0d0(record: usize, player: usize) -> u8 {
 ///
 /// # Original
 /// - `0x800CE0E0` (12 bytes).
-pub unsafe fn fn_800ce0e0(record: usize, player: usize, coins: u8) {
+pub unsafe fn mj2d_game_set_coin(record: usize, player: usize, coins: u8) {
     write_u8(save(record).byte_at(DMj2dGame::OFFSET_COIN, player), coins);
 }
 
@@ -311,7 +311,7 @@ pub unsafe fn fn_800ce0e0(record: usize, player: usize, coins: u8) {
 ///
 /// # Original
 /// - `0x800CE0F0` (16 bytes).
-pub unsafe fn fn_800ce0f0(record: usize, player: usize) -> i32 {
+pub unsafe fn mj2d_game_get_coin(record: usize, player: usize) -> i32 {
     read_u8(save(record).byte_at(DMj2dGame::OFFSET_COIN, player)) as i8 as i32
 }
 
@@ -320,7 +320,7 @@ pub unsafe fn fn_800ce0f0(record: usize, player: usize) -> i32 {
 ///
 /// # Original
 /// - `0x800CE020` (64 bytes).
-pub unsafe fn fn_800ce020(record: usize) {
+pub unsafe fn mj2d_game_version_update(record: usize) {
     if save(record).version() != SAVE_VERSION {
         platform::call1(INITIALIZE, record as u32);
     }
@@ -332,7 +332,7 @@ pub unsafe fn fn_800ce020(record: usize) {
 ///
 /// # Original
 /// - `0x800CDED0` (324 bytes).
-pub unsafe fn fn_800cded0(this: usize) {
+pub unsafe fn mj2d_game_initialize(this: usize) {
     let record = this as u32;
     platform::call3(MEMSET, record, 0, DMj2dGame::SIZE as u32);
     let file = save(this);
@@ -363,7 +363,7 @@ pub unsafe fn fn_800cded0(this: usize) {
 ///
 /// # Original
 /// - `0x800CE100` (8 bytes).
-pub unsafe fn fn_800ce100(record: usize, score: u32) {
+pub unsafe fn mj2d_game_set_score(record: usize, score: u32) {
     save(record).set_score(score);
 }
 
@@ -371,7 +371,7 @@ pub unsafe fn fn_800ce100(record: usize, score: u32) {
 ///
 /// # Original
 /// - `0x800CE110` (8 bytes).
-pub unsafe fn fn_800ce110(record: usize) -> u32 {
+pub unsafe fn mj2d_game_get_score(record: usize) -> u32 {
     save(record).score()
 }
 
@@ -379,7 +379,7 @@ pub unsafe fn fn_800ce110(record: usize) -> u32 {
 ///
 /// # Original
 /// - `0x800CE240` (12 bytes).
-pub unsafe fn fn_800ce240(record: usize, world: usize, kind: u8) {
+pub unsafe fn mj2d_game_set_start_kinoko_kind(record: usize, world: usize, kind: u8) {
     write_u8(save(record).byte_at(DMj2dGame::OFFSET_START_KINOKO_KIND, world), kind);
 }
 
@@ -387,7 +387,7 @@ pub unsafe fn fn_800ce240(record: usize, world: usize, kind: u8) {
 ///
 /// # Original
 /// - `0x800CE250` (12 bytes).
-pub unsafe fn fn_800ce250(record: usize, world: usize) -> u8 {
+pub unsafe fn mj2d_game_get_start_kinoko_kind(record: usize, world: usize) -> u8 {
     read_u8(save(record).byte_at(DMj2dGame::OFFSET_START_KINOKO_KIND, world))
 }
 
@@ -395,7 +395,7 @@ pub unsafe fn fn_800ce250(record: usize, world: usize) -> u8 {
 ///
 /// # Original
 /// - `0x800CE530` (12 bytes).
-pub unsafe fn fn_800ce530(record: usize, world: usize, course: u8) {
+pub unsafe fn mj2d_game_set_kinopio_course_no(record: usize, world: usize, course: u8) {
     write_u8(save(record).byte_at(DMj2dGame::OFFSET_KINOPIO_COURSE_NO, world), course);
 }
 
@@ -403,7 +403,7 @@ pub unsafe fn fn_800ce530(record: usize, world: usize, course: u8) {
 ///
 /// # Original
 /// - `0x800CE540` (12 bytes).
-pub unsafe fn fn_800ce540(record: usize, world: usize) -> u8 {
+pub unsafe fn mj2d_game_get_kinopio_course_no(record: usize, world: usize) -> u8 {
     read_u8(save(record).byte_at(DMj2dGame::OFFSET_KINOPIO_COURSE_NO, world))
 }
 
@@ -411,7 +411,7 @@ pub unsafe fn fn_800ce540(record: usize, world: usize) -> u8 {
 ///
 /// # Original
 /// - `0x800CE550` (8 bytes).
-pub unsafe fn fn_800ce550(record: usize, value: u8) {
+pub unsafe fn mj2d_game_set_ibara_now(record: usize, value: u8) {
     save(record).set_ibara_now(value);
 }
 
@@ -419,6 +419,6 @@ pub unsafe fn fn_800ce550(record: usize, value: u8) {
 ///
 /// # Original
 /// - `0x800CE560` (8 bytes).
-pub unsafe fn fn_800ce560(record: usize) -> u8 {
+pub unsafe fn mj2d_game_get_ibara_now(record: usize) -> u8 {
     save(record).ibara_now()
 }

@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - `r31` preserves the actor across all three calls, and the single
 /// branch is the `fn_806ba5e0` result test.
-pub unsafe fn fn_806ba660(actor: usize) {
+pub unsafe fn da_kokoopa_threeway_blitz_execute_state_move(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     fn_806ba630(actor);
     if platform::in_frame(crate::platform::rel(0x806B_A5E0u32), || fn_806ba5e0(actor)) != 0 {
@@ -66,7 +66,7 @@ pub unsafe fn fn_806ba660(actor: usize) {
 /// # Confidence
 /// high - allocation size, vtable and the cleared word are explicit. The class
 /// name is `// unknown:`.
-pub unsafe fn fn_806ba300() -> usize {
+pub unsafe fn da_kokoopa_threeway_blitz_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3D8) as usize;
     if actor != 0 {
         // observed: Ghidra prints no argument for 0x80066FC0; its body writes

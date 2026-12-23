@@ -19,7 +19,7 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - writable object storage allocated by [`fn_806a96d0`].
+/// * `actor` - writable object storage allocated by [`da_kameck_for_airship_demo_c_class_init`].
 ///
 /// # Returns
 /// The same `actor` pointer.
@@ -40,7 +40,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - all holders, transforms, tables and vtables are explicit; the class
 /// name is `// unknown:`.
-pub unsafe fn fn_806a9740(actor: usize) -> usize {
+pub unsafe fn da_kameck_for_airship_demo_da_kameck_for_airship_demo_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaKameckForAirshipDemo::OFFSET_VPTR, crate::platform::rel(0x807F_39C8));
@@ -78,7 +78,7 @@ pub unsafe fn fn_806a9740(actor: usize) -> usize {
     actor
 }
 
-/// Tears down the `0x860`-byte model actor built by [`fn_806a9740`].
+/// Tears down the `0x860`-byte model actor built by [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806a9870` at `0x806A9870` (288 bytes)
@@ -86,7 +86,7 @@ pub unsafe fn fn_806a9740(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806a9870_FUN_806a9870.c`
 ///
 /// # Arguments
-/// * `this` - object built by [`fn_806a9740`], or zero.
+/// * `this` - object built by [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`], or zero.
 /// * `free` - positive when the caller owns the storage and expects
 ///   `0x80162920` to release it.
 ///
@@ -106,8 +106,8 @@ pub unsafe fn fn_806a9740(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - every guard and release call is literal; the class is the one whose
-/// constructor is [`fn_806a9740`].
-pub unsafe fn fn_806a9870(this: usize, free: i32) -> usize {
+/// constructor is [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`].
+pub unsafe fn da_kameck_for_airship_demo_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + DaKameckForAirshipDemo::OFFSET_EFFECT != 0 {
             abi_call2!(0x802D_7B20, this + DaKameckForAirshipDemo::OFFSET_EFFECT, 0);
@@ -328,7 +328,7 @@ pub unsafe fn fn_806aa190(actor: usize, rate: u32) {
 /// -256.0`, `0x807CA4F0 = 0.7`, `0x807CA530 = 32.0`, `0x807CA534 = 0.5`,
 /// `0x807CA510 = 480.0`, `0x807CA52C = 1.0`, `0x807CA514 = 0.0`. The export's
 /// `(double)` casts are the missing prototypes.
-pub unsafe fn fn_806aab90(this: usize) {
+pub unsafe fn da_kameck_for_airship_demo_initialize_state_demo2_begin(this: usize) {
     // observed: fmuls f0,f0,f1 with f0 = 16.0 and f1 = the magic-converted 2.0.
     let rise = platform::read_f32(crate::platform::rel(0x807C_A524)) * 2.0;
 
@@ -383,7 +383,7 @@ pub unsafe fn fn_806aab90(this: usize) {
 
 /// Seeds the rider's three effect entries and its vertical timer.
 ///
-/// Called by [`fn_806aab90`] as `0x806A_9F50(this)`. The export prints a `void`
+/// Called by [`da_kameck_for_airship_demo_initialize_state_demo2_begin`] as `0x806A_9F50(this)`. The export prints a `void`
 /// prototype because the receiver arrives through the `0x802DCD74`
 /// save-register thunk. Three `0x18`-stride entries starting at `+0x6FC` get
 /// their position triples seeded, the live count `+0x6F8` is bumped per entry
@@ -509,7 +509,7 @@ pub unsafe fn fn_806aa040(this: usize) {
 }
 
 
-/// Allocates `0x860` bytes and forwards to [`fn_806a9740`].
+/// Allocates `0x860` bytes and forwards to [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`].
 ///
 /// # Original
 /// `FUN_806A96D0`, `0x806a96d0`, 48 bytes,
@@ -524,17 +524,17 @@ pub unsafe fn fn_806aa040(this: usize) {
 /// `void`; the pointer is returned for the factory chain.
 ///
 /// # Side effects
-/// Calls [`fn_806a9740`] with the freshly allocated object.
+/// Calls [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`] with the freshly allocated object.
 ///
 /// # Safety
-/// The allocator and [`fn_806a9740`]'s dependencies must be ready.
+/// The allocator and [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`]'s dependencies must be ready.
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
-pub unsafe fn fn_806a96d0() -> usize {
+pub unsafe fn da_kameck_for_airship_demo_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x860) as usize;
     if actor != 0 {
-        platform::in_frame(crate::platform::rel(0x806A_9740u32), || fn_806a9740(actor));
+        platform::in_frame(crate::platform::rel(0x806A_9740u32), || da_kameck_for_airship_demo_da_kameck_for_airship_demo_c(actor));
     }
     actor
 }

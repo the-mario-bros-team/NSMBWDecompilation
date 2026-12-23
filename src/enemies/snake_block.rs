@@ -1,7 +1,7 @@
 //! Unit snake_block: class daEnSnakeBlock_c (src/enemies/snake_block.rs), a 0x2B40-byte rail actor derived from dEn_c (layouts/actor/daEnSnakeBlock_c.json).
 //! It follows a byte rail (rail pointer at +0x2B1C) with two head segments (+0x540, +0x6FC) and a chain of trailing segments from +0x8B8 (stride 0x1B8, count at +0x2B18).
-//! States: Wait, Move, Shake, Stop (StateID_* at 0x80B78498..0x80B78618). Move is executeState_Move (fn_80b058a0); Shake and Stop are initialized by fn_80b05a80 and fn_80b05b80, and Move is initialized by fn_80b05740.
-//! The Collapse executors executeState_Collapse1/2/3 are fn_80b05df0, fn_80b05f00 and fn_80b06120: per-frame integrators of the rail chain.
+//! States: Wait, Move, Shake, Stop (StateID_* at 0x80B78498..0x80B78618). Move is executeState_Move (da_en_snake_block_execute_state_move); Shake and Stop are initialized by da_en_snake_block_initialize_state_shake and da_en_snake_block_initialize_state_stop, and Move is initialized by da_en_snake_block_initialize_state_move.
+//! The Collapse executors executeState_Collapse1/2/3 are da_en_snake_block_execute_state_collapse1, da_en_snake_block_execute_state_collapse2 and da_en_snake_block_execute_state_collapse3: per-frame integrators of the rail chain.
 //! Construction starts at fn_80b03b40, which builds the head pair and the trailing chain through fn_80b03bf0/fn_80b03cc0; the chain layout is fn_80b04a90.
 //! Start with fn_80b03b40, then the state functions above.
 
@@ -80,7 +80,7 @@ const F_1516: usize = 0x80B3_1A98;
 /// # Confidence
 /// high - the three receivers, the rail-buffer argument and the landing test
 /// are explicit.
-pub unsafe fn fn_80b05df0(actor: usize) {
+pub unsafe fn da_en_snake_block_execute_state_collapse1(actor: usize) {
     let snake = DaEnSnakeBlock::at(actor);
     let rail = snake.rail() as usize;
     platform::in_frame(rel(0x80B0_43F0u32), || fn_80b043f0(snake.heads_addr() as usize, rail));
@@ -124,7 +124,7 @@ pub unsafe fn fn_80b05df0(actor: usize) {
 /// # Confidence
 /// high - the guards, the two clamps and every float add are literal; the
 /// duplicated `0x8007F950` call in the trailing loop is reproduced as printed.
-pub unsafe fn fn_80b05f00(actor: usize) {
+pub unsafe fn da_en_snake_block_execute_state_collapse2(actor: usize) {
     let snake = DaEnSnakeBlock::at(actor);
     if snake.head_settle() != 0 {
         call1(D_BG_CTR_RELEASE, snake.head_ctrl_addr());
@@ -195,7 +195,7 @@ pub unsafe fn fn_80b05f00(actor: usize) {
 /// # Confidence
 /// high - identical arithmetic to the sibling with the growth guards removed,
 /// which is exactly the difference between the two exports.
-pub unsafe fn fn_80b06120(actor: usize) {
+pub unsafe fn da_en_snake_block_execute_state_collapse3(actor: usize) {
     let snake = DaEnSnakeBlock::at(actor);
     if snake.head_settle() != 0 {
         call1(D_BG_CTR_RELEASE, snake.head_ctrl_addr());
@@ -265,7 +265,7 @@ pub unsafe fn fn_80b06120(actor: usize) {
 /// high - both probes, the sound id, the `16.0`/`{0.5, 1.0, 1.4, 1.0}` step
 /// and the two state words are literal; the closed `for` reproduces the
 /// original's `i < *(s32 *)(this+0x2B34)` loop.
-pub unsafe fn fn_80b058a0(this: usize) {
+pub unsafe fn da_en_snake_block_execute_state_move(this: usize) {
     let snake = DaEnSnakeBlock::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -369,7 +369,7 @@ pub unsafe fn fn_80b058a0(this: usize) {
 /// # Confidence
 /// high - every name, table index, copy and the `fctiwz` step are literal; the
 /// loop starts at 1 because `+0xA70 = +0x8B8 + 0x1B8`.
-pub unsafe fn fn_80b05740(this: usize) {
+pub unsafe fn da_en_snake_block_initialize_state_move(this: usize) {
     let snake = DaEnSnakeBlock::at(this);
     let fbase = FBase::at(this);
     // observed: the clip names in `r4`: "create" (`0x80B66490`) for `+0x540`
@@ -429,7 +429,7 @@ pub unsafe fn fn_80b05740(this: usize) {
 /// high - the four binders, the `0x1B8`/`0x48` layout and the `count + 60`
 /// timer are literal. The Ghidra export prints `0x3c` at `0x80B05B14`; the
 /// instruction is `addi r0,r0,60` and `r0` still holds the segment count.
-pub unsafe fn fn_80b05a80(this: usize) {
+pub unsafe fn da_en_snake_block_initialize_state_shake(this: usize) {
     let snake = DaEnSnakeBlock::at(this);
     // observed: `addi r4,r30,0x6478` ("ridden") before every 0x80B04120 call.
     platform::in_frame(rel(0x80B0_4120u32), || fn_80b04120(snake.heads_addr() as usize, rel(STR_RIDDEN)));
@@ -475,7 +475,7 @@ pub unsafe fn fn_80b05a80(this: usize) {
 /// # Confidence
 /// high - the two bodies are identical over `0x80B05B80..0x80B05C10` and only
 /// the timer store differs.
-pub unsafe fn fn_80b05b80(this: usize) {
+pub unsafe fn da_en_snake_block_initialize_state_stop(this: usize) {
     let snake = DaEnSnakeBlock::at(this);
     // observed: `addi r4,r30,0x6478` ("ridden") before every 0x80B04120 call.
     platform::in_frame(rel(0x80B0_4120u32), || fn_80b04120(snake.heads_addr() as usize, rel(STR_RIDDEN)));
@@ -1161,7 +1161,7 @@ pub unsafe fn fn_80b04740(owner: usize, rail: usize) -> u32 {
 /// # Confidence
 /// high - the call order and the retire test are explicit; the four helper
 /// roles are unknown and keep their addresses.
-pub unsafe fn fn_80b04880(owner: usize) -> u32 {
+pub unsafe fn da_en_snake_block_execute(owner: usize) -> u32 {
     let multi = DActorMultiState::at(owner);
     call1(
         vmethod(multi.state_mgr_addr() as usize, 0, 0x10),
@@ -1348,7 +1348,7 @@ pub unsafe fn fn_80b03cc0(element: usize) -> usize {
 /// # Confidence
 /// high - the vtable store, the four releases and the guarded free are
 /// literal, and the release offsets match the constructors.
-pub unsafe fn fn_80b03d80(element: usize, mode: i32) -> usize {
+pub unsafe fn da_en_snake_block_create_80b03d80(element: usize, mode: i32) -> usize {
     if element != 0 {
         SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66724));
         call1(D_BG_CTR_RELEASE, SnakeBlockSegment::at(element).ctrl_addr());
@@ -1389,7 +1389,7 @@ pub unsafe fn fn_80b03d80(element: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the two vtable stores and the release sequence are literal; the
 /// duplicate guard is documented rather than reproduced.
-pub unsafe fn fn_80b03e20(element: usize, mode: i32) -> usize {
+pub unsafe fn da_en_snake_block_create_80b03e20(element: usize, mode: i32) -> usize {
     if element != 0 {
         SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66718));
         call1(D_BG_CTR_RELEASE, SnakeBlockSegment::at(element).ctrl_addr());
@@ -1783,7 +1783,7 @@ pub unsafe fn fn_80b05670(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the returned pointer are literal.
-pub unsafe fn fn_80b068d0(this: usize, mode: i32) -> usize {
+pub unsafe fn da_en_snake_block_create_80b068d0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -1814,12 +1814,12 @@ pub unsafe fn fn_80b068d0(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80b069f0(first: u32, second: u32) {
+pub unsafe fn da_en_snake_block_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Same forwarder as fn_80b069f0, through a second descriptor embedded in the first object.
+/// Same forwarder as da_en_snake_block_draw, through a second descriptor embedded in the first object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b06a20` at `0x80B06A20` (48 bytes)
@@ -1837,8 +1837,8 @@ pub unsafe fn fn_80b069f0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80b069f0`]; only the address differs.
-pub unsafe fn fn_80b06a20(first: u32, second: u32) {
+/// low - identical to [`da_en_snake_block_draw`]; only the address differs.
+pub unsafe fn da_en_snake_block_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

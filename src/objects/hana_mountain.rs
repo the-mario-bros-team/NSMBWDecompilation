@@ -31,7 +31,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - allocation and both stores are explicit; the class name is
 /// `// inferred:` from the adjacent `Mask_flashlight_obake` loader.
-pub unsafe fn fn_806901b0() -> usize {
+pub unsafe fn class_init_806901b0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

@@ -142,7 +142,7 @@ pub unsafe fn fn_806fb3e0(actor: usize) {
 /// # Confidence
 /// medium - every store is literal; the stride-`0x10` component arrays are
 /// `// inferred:` from the three offsets `+0x744`/`+0x754`/`+0x764`.
-pub unsafe fn fn_806fb130(actor: usize, index: u8) {
+pub unsafe fn update_player_ami_roll(actor: usize, index: u8) {
     let player = abi_call1!(0x8005_F900, index as u32) as usize;
     let accepted = abi_call2!(0x8013_36E0, player, actor + DBaseActor::OFFSET_POS);
     if accepted == 0 {
@@ -193,7 +193,7 @@ pub unsafe fn fn_806fb130(actor: usize, index: u8) {
 /// # Confidence
 /// medium - the loop and both call sites are literal; the first argument of
 /// `0x806FB540` is the `f32` at `+0x744` and its result is discarded.
-pub unsafe fn fn_806fb880(actor: usize) {
+pub unsafe fn set_ami_roll_pos(actor: usize) {
     // observed: 0x806FB540 takes (f32, panel, s16 angle) and returns f32; the
     // export declares it `double` only because the REL has no prototype.
     let scale_angle = crate::platform::guest_fn!(crate::platform::rel(0x806F_B540usize), fn(f32, u32, u32) -> f32);
@@ -237,7 +237,7 @@ pub unsafe fn fn_806fb880(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the flag test and the call are literal.
-pub unsafe fn fn_806fb910(actor: usize) {
+pub unsafe fn end_ami_roll_action(actor: usize) {
     for index in 0..4usize {
         if platform::read_u8(actor + index + 0x8C4) == 0 {
             continue;
@@ -275,7 +275,7 @@ pub unsafe fn fn_806fb910(actor: usize) {
 ///
 /// # Confidence
 /// high - every store, the cue id and the manager writes are literal.
-pub unsafe fn fn_806fb9d0(actor: usize) {
+pub unsafe fn initialize_state_play_move(actor: usize) {
     crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b4(0);
     crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b0(0);
     crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bc(0);
@@ -310,7 +310,7 @@ pub unsafe fn fn_806fb9d0(actor: usize) {
 /// `+0x8B0`. Crossing `0x3FFF` fires the one-shot [`fn_806fbcc0`] animation;
 /// crossing `0x71B`/`0x1FFF` sets miss stage `1`/`2` and writes the player
 /// character byte `+0x1035` to `2`/`1` for the affected slots. The per-player
-/// angles are then refreshed by [`fn_806fb880`] and the 0x11 slot helpers by
+/// angles are then refreshed by [`set_ami_roll_pos`] and the 0x11 slot helpers by
 /// [`fn_806fb740`].
 ///
 /// When the timer passes `0xFFFE` the round is reset: timer, four flags and the
@@ -345,7 +345,7 @@ pub unsafe fn fn_806fb9d0(actor: usize) {
 /// `// unknown:` (it is applied to the signed step and accumulated into the
 /// timer), and `0x806FB7C0`/`0x806FE170` stay address calls because their own
 /// bodies are not reconstructed in this pass.
-pub unsafe fn fn_806fba90(actor: usize) {
+pub unsafe fn execute_state_play_move(actor: usize) {
     let step = platform::read_u16(
         crate::platform::rel(0x807C_C3F4) + crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b8() as usize * 2,
     ) as i16;
@@ -389,7 +389,7 @@ pub unsafe fn fn_806fba90(actor: usize) {
         }
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806F_B880u32), || fn_806fb880(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806F_B880u32), || set_ami_roll_pos(actor));
     // unknown: 0x806FB740 (120 bytes) walks the 0x11 slot pointers and calls
     // 0x806FB610 per slot; it is not reconstructed in this pass, so the two
     // arguments of the call site are passed by address.
@@ -398,7 +398,7 @@ pub unsafe fn fn_806fba90(actor: usize) {
     if 0xFFFE < crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b0() {
         crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b4(0);
         crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b0(0);
-        crate::platform::in_frame(crate::platform::rel(0x806F_B910u32), || fn_806fb910(actor));
+        crate::platform::in_frame(crate::platform::rel(0x806F_B910u32), || end_ami_roll_action(actor));
         // unknown: 0x806FB7C0 (272 bytes) also opens with the register-save
         // helper and its receiver cannot be recovered; call it by address.
         abi_call2!(
@@ -666,7 +666,7 @@ pub unsafe fn fn_806fbf90(actor: usize, stage: u32) {
 
 /// Advances the panel match without the miss-stage character writes.
 ///
-/// Identical to [`fn_806fba90`] except that the step table is `0x807CC3FC`,
+/// Identical to [`execute_state_play_move`] except that the step table is `0x807CC3FC`,
 /// the miss effects are not spawned, and a completed round notifies the global
 /// manager by setting its slot flag instead of resolving a slot.
 ///
@@ -691,8 +691,8 @@ pub unsafe fn fn_806fbf90(actor: usize, stage: u32) {
 ///
 /// # Confidence
 /// medium - every branch and store is literal; `0x802DE514` keeps its
-/// `// unknown:` conversion role from [`fn_806fba90`].
-pub unsafe fn fn_806fc020(actor: usize) {
+/// `// unknown:` conversion role from [`execute_state_play_move`].
+pub unsafe fn execute_state_force_turn_up(actor: usize) {
     let step = platform::read_u16(
         crate::platform::rel(0x807C_C3FC) + crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b8() as usize * 2,
     ) as i16;
@@ -711,7 +711,7 @@ pub unsafe fn fn_806fc020(actor: usize) {
         crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || fn_806fbcc0(actor));
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806F_B880u32), || fn_806fb880(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806F_B880u32), || set_ami_roll_pos(actor));
     // unknown: 0x806FB740 (120 bytes) walks the 0x11 slot pointers and calls
     // 0x806FB610 per slot; it is not reconstructed in this pass, so the two
     // arguments of the call site are passed by address.
@@ -720,8 +720,8 @@ pub unsafe fn fn_806fc020(actor: usize) {
     if 0xFFFE < crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8b0() {
         crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b4(0);
         crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8b0(0);
-        crate::platform::in_frame(crate::platform::rel(0x806F_B910u32), || fn_806fb910(actor));
-        // unknown: 0x806FB7C0 keeps its address call; see fn_806fba90.
+        crate::platform::in_frame(crate::platform::rel(0x806F_B910u32), || end_ami_roll_action(actor));
+        // unknown: 0x806FB7C0 keeps its address call; see execute_state_play_move.
         abi_call2!(
             crate::platform::rel(0x806F_B7C0),
             actor as u32,
@@ -777,7 +777,7 @@ pub unsafe fn fn_806fc020(actor: usize) {
 /// # Confidence
 /// medium - the state tests and both calls are literal; the manager byte
 /// `+0x1D4` is `// unknown:` beyond being a completion flag.
-pub unsafe fn fn_806fc1a0(actor: usize) {
+pub unsafe fn execute_state_show_rule_wait_806fc1a0(actor: usize) {
     let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
     if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         if manager != 0 {
@@ -987,7 +987,7 @@ pub unsafe fn fn_806fb740(this: usize, angle: i16) {
 /// high - the `0x11` bound, all three strides, the `1.0` constant at
 /// `0x807CC3B4`, the callback address `0x80095950` and the flush call are read
 /// from the raw words; the two arguments match both existing call sites in
-/// [`fn_806fba90`]/[`fn_806fc020`], which pass `this` and the `+0x8B4` angle.
+/// [`execute_state_play_move`]/[`execute_state_force_turn_up`], which pass `this` and the `+0x8B4` angle.
 pub unsafe fn fn_806fb7c0(this: usize, heading: i32) {
     let one = platform::read_f32(crate::platform::rel(0x807C_C3B4));
     for index in 0..0x11usize {
@@ -1045,7 +1045,7 @@ pub unsafe fn fn_806fb7c0(this: usize, heading: i32) {
 ///
 /// # Confidence
 /// medium - every store is literal; the class name is `// unknown:`.
-pub unsafe fn fn_806fab30() -> usize {
+pub unsafe fn class_init_806fab30() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x908) as usize;
     if object != 0 {
         // unknown: 0x80094E80 is the common base constructor.

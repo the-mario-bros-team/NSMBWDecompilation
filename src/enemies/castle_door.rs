@@ -48,7 +48,7 @@ const FLOAT_80B2BEEC: usize = 0x80B2_BEEC;
 ///
 /// # Confidence
 /// high - the size, both vtable words and every initialiser are literal.
-pub unsafe fn fn_80a31980() -> usize {
+pub unsafe fn da_en_castle_door_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x5E0) as usize;
     let base_sup = DaEnDoor::at(base as usize);
     let base_door = DaEnCastleDoor::at(base as usize);
@@ -282,7 +282,7 @@ pub unsafe fn fn_80a31e00(this: usize) -> u32 {
 /// # Confidence
 /// medium - all five calls and the `0xFFFFFFFF` arguments are literal; the
 /// holder roles are inferred from the constructor that initialises them.
-pub unsafe fn fn_80a31e50(this: usize, free_flag: i32) -> u32 {
+pub unsafe fn da_en_castle_door_destruct(this: usize, free_flag: i32) -> u32 {
     let door = DaEnCastleDoor::at(this);
     if this != 0 {
         if door.blend_holder_addr() as usize != 0 {

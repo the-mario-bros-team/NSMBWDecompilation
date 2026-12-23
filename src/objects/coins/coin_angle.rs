@@ -38,7 +38,7 @@ use crate::game::layouts::{FBase};
 /// # Confidence
 /// medium - the search argument is inferred from the live register; the rest
 /// of the flow is explicit.
-pub unsafe fn fn_80a42bc0(actor: usize) {
+pub unsafe fn execute_state_search_id_80a42bc0(actor: usize) {
     // inferred: Ghidra prints no argument for the search, but the actor is
     // still live in r3.
     let target = crate::platform::in_frame(crate::platform::rel(0x80A4_2810u32), || fn_80a42810(actor));
@@ -78,7 +78,7 @@ pub unsafe fn fn_80a42bc0(actor: usize) {
 /// # Confidence
 /// medium - the stores are explicit; the four `double` arguments are passed
 /// through the f64 adapter because Ghidra prints them as doubles.
-pub unsafe fn fn_80a42c20(actor: usize) {
+pub unsafe fn initialize_state_wait_down_80a42c20(actor: usize) {
     call6_f64x4(
         0x8007_FBF0,
         read_f32(crate::platform::rel(0x80B2_C6E4)) as f64,
@@ -125,7 +125,7 @@ pub unsafe fn fn_80a42c20(actor: usize) {
 /// # Confidence
 /// high - the guard, the random call, the sign test and the yaw clamp are
 /// explicit.
-pub unsafe fn fn_80a42cc0(actor: usize) {
+pub unsafe fn execute_state_wait_down_80a42cc0(actor: usize) {
     // inferred: 0x80A3FAC0 is a guard that receives the actor in r3.
     if call1(crate::platform::rel(0x80A3_FAC0), actor as u32) != 0 {
         return;
@@ -582,7 +582,7 @@ pub unsafe fn fn_80a428b0(actor: usize, target: usize) {
 
 /// Record teardown of the crow-family descriptor skeleton.
 ///
-/// Byte-identical to [`fn_80a41e20`]: engine clear through `0x8015F800`, then
+/// Byte-identical to [`state_init_or_teardown_copy`]: engine clear through `0x8015F800`, then
 /// `0x802B9280` only for a positive removal mode.
 ///
 /// # Original

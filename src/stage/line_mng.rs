@@ -38,7 +38,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the scan bounds and match test are literal.
-pub unsafe fn fn_800c1700(id: u32) -> u32 {
+pub unsafe fn d_line_mng_is_unit_circle2x2(id: u32) -> u32 {
     let mut cursor = W38_TYPE_TABLE_A;
     loop {
         if id == read_u32(cursor) {
@@ -57,7 +57,7 @@ pub unsafe fn fn_800c1700(id: u32) -> u32 {
 
 /// Tests line-type membership in the second table.
 ///
-/// Scans the words at `0x802F0FF8..0x802F1018` exactly like [`fn_800c1700`].
+/// Scans the words at `0x802F0FF8..0x802F1018` exactly like [`d_line_mng_is_unit_circle2x2`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800c1740` at `0x800C1740` (56 bytes)
@@ -79,7 +79,7 @@ pub unsafe fn fn_800c1700(id: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the scan bounds and match test are literal.
-pub unsafe fn fn_800c1740(id: u32) -> u32 {
+pub unsafe fn d_line_mng_is_unit_circle4x4(id: u32) -> u32 {
     let mut cursor = W38_TYPE_TABLE_B;
     loop {
         if id == read_u32(cursor) {
@@ -120,7 +120,7 @@ pub unsafe fn fn_800c1740(id: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two stores, both literal.
-pub unsafe fn fn_800c1780(obj: usize) {
+pub unsafe fn d_line_mng_change_dir(obj: usize) {
     let line_mng = DLineMng::at(obj);
     line_mng.set_unk_68(line_mng.unk_68() ^ 1);
     line_mng.set_unk_60(-line_mng.unk_60());
@@ -156,7 +156,7 @@ pub unsafe fn fn_800c1780(obj: usize) {
 /// # Confidence
 /// medium - the branch and forwarding are literal; the zone roles are
 /// inferred from the argument shapes.
-pub unsafe fn fn_800c17a0(x: f64, y: f64) -> u32 {
+pub unsafe fn d_line_mng_get_line_unit_no(x: f64, y: f64) -> u32 {
     // observed 0x800C17A8..0x800C17C8: f1/f2 are still the point when
     // `getUnitType(x, y, 0)` is called.
     if crate::platform::guest_fn!(W38_ZONE_TEST, fn(u32, f64, f64) -> u32)(0, x, y) == 0 {
@@ -200,7 +200,7 @@ pub unsafe fn fn_800c17a0(x: f64, y: f64) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, division and two stores are literal.
-pub unsafe fn fn_800c19e0(a: usize, b: usize, slope: usize, intercept: usize) -> bool {
+pub unsafe fn d_line_mng_line_cross_slope_check(a: usize, b: usize, slope: usize, intercept: usize) -> bool {
     let bx = MVec2::at(b).x();
     let by = MVec2::at(b).y();
     let dx = bx - MVec2::at(a).x();
@@ -247,7 +247,7 @@ pub unsafe fn fn_800c19e0(a: usize, b: usize, slope: usize, intercept: usize) ->
 ///
 /// # Confidence
 /// high - the ordering and the two single-precision bounds are literal.
-pub unsafe fn fn_800c1a40(a: f64, b: f64, v: f64) -> u32 {
+pub unsafe fn d_line_mng_line_cross_range_check(a: f64, b: f64, v: f64) -> u32 {
     let mut lo = a;
     let mut hi = b;
     if b < a {
@@ -297,7 +297,7 @@ pub unsafe fn fn_800c1a40(a: f64, b: f64, v: f64) -> u32 {
 ///
 /// # Confidence
 /// high - the squared distances and the comparison chain are literal.
-pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_line_cross_chk3(radius: f64, a: usize, b: usize) -> u32 {
     let zero = read_f32(W38_F_6844);
     // observed: `fmuls`, `fmuls`, `fadds`, `fsubs`: each rounds to single.
     let (bx, by) = (MVec2::at(b).x() as f64, MVec2::at(b).y() as f64);
@@ -332,7 +332,7 @@ pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
 /// Runs the first circle test and records its bearing.
 ///
 /// Offsets the centre by the `-0x6800` half-extent, rewrites `a`/`b` as
-/// relative vectors, runs [`fn_800c1e10`] with the `-0x67F0` radius and,
+/// relative vectors, runs [`d_line_mng_line_cross_chk3`] with the `-0x67F0` radius and,
 /// on success, stores the `0x801611C0` bearing at `+100` plus the centre at
 /// `+0x50`/`+0x54`, then transitions to state `0x80359210`.
 ///
@@ -353,7 +353,7 @@ pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
 ///   relative vectors.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result.
+/// The [`d_line_mng_line_cross_chk3`] result.
 ///
 /// # Side effects
 /// Rewrites `a`/`b` and, on success, writes `obj+0x50..+0x54` and `obj+100`
@@ -366,7 +366,7 @@ pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
 /// # Confidence
 /// medium - the arithmetic and stores are literal; the bearing and state
 /// roles are inferred from the call shape.
-pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_line_f_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -378,7 +378,7 @@ pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2_view.set_x(m_vec2_view.x() - rel_x);
     m_vec2_view_a.set_x(m_vec2_view_a.x() - rel_x);
     m_vec2_view_a.set_y(m_vec2_view_a.y() - rel_y);
-    let result = fn_800c1e10(read_f32(W38_F_67F0) as f64, a, b);
+    let result = d_line_mng_line_cross_chk3(read_f32(W38_F_67F0) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.y() as f64, m_vec2_view.x() as f64) as u16;
         let cx = m_vec2.x();
@@ -397,9 +397,9 @@ pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 
 
 /// Runs the offset circle test with a clamped angle.
 ///
-/// Same shape as [`fn_800c2700`] but uses the `-0x6818`/`-0x67EC` pair, adds
+/// Same shape as [`d_line_mng_line_f_cross_chk`] but uses the `-0x6818`/`-0x67EC` pair, adds
 /// `0xC100` to the bearing, clamps it to `[0x100, 0x40FF]` (returning `0`
-/// when `>= 0x4200`), stores it plus `0x3F00`, flips via [`fn_800c1780`]
+/// when `>= 0x4200`), stores it plus `0x3F00`, flips via [`d_line_mng_change_dir`]
 /// and transitions to state `0x80359250`.
 ///
 /// # Original
@@ -416,19 +416,19 @@ pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// - `a`, `b`: addresses of two `[x, y]` float pairs rewritten in place.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result, or `0` when the clamped range fails.
+/// The [`d_line_mng_line_cross_chk3`] result, or `0` when the clamped range fails.
 ///
 /// # Side effects
 /// Rewrites `a`/`b` and, on success, writes `obj+0x50..+0x54`, `obj+100`,
 /// flips `obj` and transitions to `0x80359250`.
 ///
 /// # Safety
-/// Same as [`fn_800c2700`].
+/// Same as [`d_line_mng_line_f_cross_chk`].
 ///
 /// # Confidence
 /// medium - the arithmetic, clamp and stores are literal; the angle bias
 /// roles are inferred.
-pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_circle_ul2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -440,7 +440,7 @@ pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2_view.set_x(m_vec2_view.x() - rel_x);
     m_vec2_view_a.set_x(m_vec2_view_a.x() - rel_x);
     m_vec2_view_a.set_y(m_vec2_view_a.y() - rel_y);
-    let mut result = fn_800c1e10(read_f32(W38_F_67EC) as f64, a, b);
+    let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.y() as f64, m_vec2_view.x() as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0xc100);
@@ -455,7 +455,7 @@ pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 
             line_mng.set_unk_64(value.wrapping_add(0x3f00));
             line_mng.set_unk_50(cx);
             line_mng.set_unk_54(cy);
-            fn_800c1780(obj);
+            d_line_mng_change_dir(obj);
             w38_transition(obj, 0x8035_9250);
         } else {
             result = 0;
@@ -488,17 +488,17 @@ pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// - `a`, `b`: addresses of two `[x, y]` float pairs rewritten in place.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result, or `0` when the clamped range fails.
+/// The [`d_line_mng_line_cross_chk3`] result, or `0` when the clamped range fails.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c27f0`], with state `0x80359290`.
+/// Same shape as [`d_line_mng_circle_ul2_cross_chk`], with state `0x80359290`.
 ///
 /// # Safety
-/// Same as [`fn_800c2700`].
+/// Same as [`d_line_mng_line_f_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c27f0`].
-pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+/// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
+pub unsafe fn d_line_mng_circle_ur2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -509,7 +509,7 @@ pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2_view.set_y(m_vec2_view.y() - rel_y);
     m_vec2_view_a.set_x(m_vec2_view_a.x() - cx);
     m_vec2_view_a.set_y(m_vec2_view_a.y() - rel_y);
-    let mut result = fn_800c1e10(read_f32(W38_F_67EC) as f64, a, b);
+    let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.y() as f64, m_vec2_view.x() as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x100);
@@ -522,7 +522,7 @@ pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 
             line_mng.set_unk_64(value.wrapping_sub(0x100));
             line_mng.set_unk_50(cx);
             line_mng.set_unk_54(m_vec2.y());
-            fn_800c1780(obj);
+            d_line_mng_change_dir(obj);
             w38_transition(obj, 0x8035_9290);
         } else {
             result = 0;
@@ -554,17 +554,17 @@ pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// - `a`, `b`: addresses of two `[x, y]` float pairs rewritten in place.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result, or `0` when the clamped range fails.
+/// The [`d_line_mng_line_cross_chk3`] result, or `0` when the clamped range fails.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c27f0`] without the flip, with state `0x803592D0`.
+/// Same shape as [`d_line_mng_circle_ul2_cross_chk`] without the flip, with state `0x803592D0`.
 ///
 /// # Safety
-/// Same as [`fn_800c2700`].
+/// Same as [`d_line_mng_line_f_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c27f0`].
-pub unsafe fn fn_800c2a60(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+/// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
+pub unsafe fn d_line_mng_circle_dl2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2_view_center = MVec2::at(center);
     let m_vec2 = MVec2::at(b);
     let m_vec2_view = MVec2::at(a);
@@ -575,7 +575,7 @@ pub unsafe fn fn_800c2a60(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2.set_y(m_vec2.y() - cy);
     m_vec2_view.set_x(m_vec2_view.x() - rel_x);
     m_vec2_view.set_y(m_vec2_view.y() - cy);
-    let mut result = fn_800c1e10(read_f32(W38_F_67EC) as f64, a, b);
+    let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2.y() as f64, m_vec2.x() as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x8100);
@@ -619,17 +619,17 @@ pub unsafe fn fn_800c2a60(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// - `a`, `b`: addresses of two `[x, y]` float pairs rewritten in place.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result, or `0` when the clamped range fails.
+/// The [`d_line_mng_line_cross_chk3`] result, or `0` when the clamped range fails.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c27f0`] without the flip, with state `0x80359310`.
+/// Same shape as [`d_line_mng_circle_ul2_cross_chk`] without the flip, with state `0x80359310`.
 ///
 /// # Safety
-/// Same as [`fn_800c2700`].
+/// Same as [`d_line_mng_line_f_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c27f0`].
-pub unsafe fn fn_800c2b90(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+/// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
+pub unsafe fn d_line_mng_circle_dr2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2 = MVec2::at(b);
     let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
@@ -639,7 +639,7 @@ pub unsafe fn fn_800c2b90(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2.set_y(m_vec2.y() - cy);
     m_vec2_view.set_x(m_vec2_view.x() - cx);
     m_vec2_view.set_y(m_vec2_view.y() - cy);
-    let mut result = fn_800c1e10(read_f32(W38_F_67EC) as f64, a, b);
+    let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2.y() as f64, m_vec2.x() as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x4100);
@@ -684,17 +684,17 @@ pub unsafe fn fn_800c2b90(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// - `a`, `b`: addresses of two `[x, y]` float pairs rewritten in place.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result, or `0` when the clamped range fails.
+/// The [`d_line_mng_line_cross_chk3`] result, or `0` when the clamped range fails.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c2930`], with state `0x80359350`.
+/// Same shape as [`d_line_mng_circle_ur2_cross_chk`], with state `0x80359350`.
 ///
 /// # Safety
-/// Same as [`fn_800c2700`].
+/// Same as [`d_line_mng_line_f_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c27f0`].
-pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+/// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
+pub unsafe fn d_line_mng_line_rhur_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -705,7 +705,7 @@ pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2_view.set_y(m_vec2_view.y() - rel_y);
     m_vec2_view_a.set_x(m_vec2_view_a.x() - cx);
     m_vec2_view_a.set_y(m_vec2_view_a.y() - rel_y);
-    let mut result = fn_800c1e10(read_f32(W38_F_67E4) as f64, a, b);
+    let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.y() as f64, m_vec2_view.x() as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x100);
@@ -718,7 +718,7 @@ pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 
             line_mng.set_unk_64(value.wrapping_sub(0x100));
             line_mng.set_unk_50(cx);
             line_mng.set_unk_54(m_vec2.y());
-            fn_800c1780(obj);
+            d_line_mng_change_dir(obj);
             w38_transition(obj, 0x8035_9350);
         } else {
             result = 0;
@@ -751,17 +751,17 @@ pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// - `a`, `b`: addresses of two `[x, y]` float pairs rewritten in place.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result, or `0` when the clamped range fails.
+/// The [`d_line_mng_line_cross_chk3`] result, or `0` when the clamped range fails.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c27f0`], with state `0x80359390`.
+/// Same shape as [`d_line_mng_circle_ul2_cross_chk`], with state `0x80359390`.
 ///
 /// # Safety
-/// Same as [`fn_800c2700`].
+/// Same as [`d_line_mng_line_f_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c27f0`].
-pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+/// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
+pub unsafe fn d_line_mng_line_rhul_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -773,7 +773,7 @@ pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2_view.set_x(m_vec2_view.x() - rel_x);
     m_vec2_view_a.set_x(m_vec2_view_a.x() - rel_x);
     m_vec2_view_a.set_y(m_vec2_view_a.y() - rel_y);
-    let mut result = fn_800c1e10(read_f32(W38_F_67E4) as f64, a, b);
+    let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.y() as f64, m_vec2_view.x() as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0xc100);
@@ -786,7 +786,7 @@ pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 
             line_mng.set_unk_64(value.wrapping_add(0x3f00));
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            fn_800c1780(obj);
+            d_line_mng_change_dir(obj);
             w38_transition(obj, 0x8035_9390);
         } else {
             result = 0;
@@ -818,17 +818,17 @@ pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// - `a`, `b`: addresses of two `[x, y]` float pairs rewritten in place.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result, or `0` when the clamped range fails.
+/// The [`d_line_mng_line_cross_chk3`] result, or `0` when the clamped range fails.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c2a60`], with state `0x803593D0`.
+/// Same shape as [`d_line_mng_circle_dl2_cross_chk`], with state `0x803593D0`.
 ///
 /// # Safety
-/// Same as [`fn_800c2700`].
+/// Same as [`d_line_mng_line_f_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c27f0`].
-pub unsafe fn fn_800c2f20(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+/// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
+pub unsafe fn d_line_mng_line_rhll_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2_view_center = MVec2::at(center);
     let m_vec2 = MVec2::at(b);
     let m_vec2_view = MVec2::at(a);
@@ -839,7 +839,7 @@ pub unsafe fn fn_800c2f20(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2.set_y(m_vec2.y() - cy);
     m_vec2_view.set_x(m_vec2_view.x() - rel_x);
     m_vec2_view.set_y(m_vec2_view.y() - cy);
-    let mut result = fn_800c1e10(read_f32(W38_F_67E4) as f64, a, b);
+    let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2.y() as f64, m_vec2.x() as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x8100);
@@ -883,17 +883,17 @@ pub unsafe fn fn_800c2f20(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// - `a`, `b`: addresses of two `[x, y]` float pairs rewritten in place.
 ///
 /// # Returns
-/// The [`fn_800c1e10`] result, or `0` when the clamped range fails.
+/// The [`d_line_mng_line_cross_chk3`] result, or `0` when the clamped range fails.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c2b90`], with state `0x80359410`.
+/// Same shape as [`d_line_mng_circle_dr2_cross_chk`], with state `0x80359410`.
 ///
 /// # Safety
-/// Same as [`fn_800c2700`].
+/// Same as [`d_line_mng_line_f_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c27f0`].
-pub unsafe fn fn_800c3050(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+/// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
+pub unsafe fn d_line_mng_line_rhlr_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
     let m_vec2 = MVec2::at(b);
     let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
@@ -903,7 +903,7 @@ pub unsafe fn fn_800c3050(obj: usize, center: usize, a: usize, b: usize) -> u32 
     m_vec2.set_y(m_vec2.y() - cy);
     m_vec2_view.set_x(m_vec2_view.x() - cx);
     m_vec2_view.set_y(m_vec2_view.y() - cy);
-    let mut result = fn_800c1e10(read_f32(W38_F_67E4) as f64, a, b);
+    let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
         let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2.y() as f64, m_vec2.x() as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x4100);
@@ -931,7 +931,7 @@ pub unsafe fn fn_800c3050(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// Applies the subtract-variant angle blend at `+100`.
 ///
 /// When `flag` is zero, writes `base - fn_800c3b50(stored)`; otherwise
-/// writes `base + fn_800c3bac(stored)`.
+/// writes `base + line_angle_normalise_plus_c000(stored)`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c3bc0` at `0x800C3BC0` (108 bytes)
@@ -957,15 +957,15 @@ pub unsafe fn fn_800c3050(obj: usize, center: usize, a: usize, b: usize) -> u32 
 ///
 /// # Confidence
 /// high - the branch and arithmetic are literal; the thunk target is
-/// [`fn_800c3bac`].
-pub unsafe fn fn_800c3bc0(obj: usize, base: i16, flag: u32) {
+/// [`line_angle_normalise_plus_c000`].
+pub unsafe fn d_line_mng_calc_rotate_to_circle_rev(obj: usize, base: i16, flag: u32) {
     let line_mng = DLineMng::at(obj);
     let stored = line_mng.unk_64();
     if flag == 0 {
         let delta = fn_800c3b50(stored as u32);
         line_mng.set_unk_64(((base as i32) - delta) as u16);
     } else {
-        let delta = fn_800c3bac(stored);
+        let delta = line_angle_normalise_plus_c000(stored);
         line_mng.set_unk_64(((base as i32) + delta) as u16);
     }
 }
@@ -976,8 +976,8 @@ pub unsafe fn fn_800c3bc0(obj: usize, base: i16, flag: u32) {
 
 /// Applies the add-variant angle blend at `+100`.
 ///
-/// The mirror image of [`fn_800c3bc0`]: when `flag` is zero, writes
-/// `base + fn_800c3b50(stored)`; otherwise writes `base - fn_800c3bac`.
+/// The mirror image of [`d_line_mng_calc_rotate_to_circle_rev`]: when `flag` is zero, writes
+/// `base + fn_800c3b50(stored)`; otherwise writes `base - line_angle_normalise_plus_c000`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c3c30` at `0x800C3C30` (108 bytes)
@@ -1003,14 +1003,14 @@ pub unsafe fn fn_800c3bc0(obj: usize, base: i16, flag: u32) {
 ///
 /// # Confidence
 /// high - the branch and arithmetic are literal.
-pub unsafe fn fn_800c3c30(obj: usize, base: i16, flag: u32) {
+pub unsafe fn d_line_mng_calc_rotate_to_circle_prev(obj: usize, base: i16, flag: u32) {
     let line_mng = DLineMng::at(obj);
     let stored = line_mng.unk_64();
     if flag == 0 {
         let delta = fn_800c3b50(stored as u32);
         line_mng.set_unk_64(((base as i32) + delta) as u16);
     } else {
-        let delta = fn_800c3bac(stored);
+        let delta = line_angle_normalise_plus_c000(stored);
         line_mng.set_unk_64(((base as i32) - delta) as u16);
     }
 }
@@ -1021,11 +1021,11 @@ pub unsafe fn fn_800c3c30(obj: usize, base: i16, flag: u32) {
 
 /// Dispatches the first line-type state machine on the adjusted point.
 ///
-/// Looks up the point kind with [`fn_800c17a0`], then handles kinds
+/// Looks up the point kind with [`d_line_mng_get_line_unit_no`], then handles kinds
 /// `1, 4, 5, 9, 0xD, 0x12, 0x13, 0x19, 0x1F`: stores the point at
-/// `+0x50`, blends the `+100` angle via [`fn_800c3bc0`]/
-/// [`fn_800c3c30`] when the kind is one of the angle kinds, flips via
-/// [`fn_800c1780`] on the recorded flag sense and transitions to the
+/// `+0x50`, blends the `+100` angle via [`d_line_mng_calc_rotate_to_circle_rev`]/
+/// [`d_line_mng_calc_rotate_to_circle_prev`] when the kind is one of the angle kinds, flips via
+/// [`d_line_mng_change_dir`] on the recorded flag sense and transitions to the
 /// matching `0x80358xxx` record. Returns `1` on a handled kind, `0`
 /// otherwise.
 ///
@@ -1062,17 +1062,17 @@ pub unsafe fn fn_800c3c30(obj: usize, base: i16, flag: u32) {
 /// # Confidence
 /// medium - the switch, stores and transitions are literal; the object and
 /// state meanings are inferred from the dispatcher call sites.
-pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+pub unsafe fn d_line_mng_mov_to_rightupper(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
     let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(obj);
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(m_vec2.x() as f64, m_vec2.y() as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(m_vec2.x() as f64, m_vec2.y() as f64));
     let result = match kind {
         1 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if prev_id != 1 {
                 if flag != 0 {
-                    fn_800c1780(obj);
+                    d_line_mng_change_dir(obj);
                 }
                 w38_transition(obj, 0x8035_8E90);
             }
@@ -1082,7 +1082,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_8FD0);
             1
@@ -1092,7 +1092,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_54(m_vec2.y());
             if prev_id != 5 {
                 if flag != 0 {
-                    fn_800c1780(obj);
+                    d_line_mng_change_dir(obj);
                 }
                 w38_transition(obj, 0x8035_8F10);
             }
@@ -1102,7 +1102,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9010);
             1
@@ -1111,7 +1111,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9150);
             1
@@ -1119,13 +1119,13 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x12 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle2x2(prev_id) == 0 && d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0x7fff);
             } else {
-                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x7fff, flag));
+                crate::platform::in_frame(0x800C_3BC0, || d_line_mng_calc_rotate_to_circle_rev(obj, 0x7fff, flag));
             }
             if flag == 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9250);
             1
@@ -1133,13 +1133,13 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x13 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle2x2(prev_id) == 0 && d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0xc000);
             } else {
-                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0xc000u16 as i16, flag));
+                crate::platform::in_frame(0x800C_3C30, || d_line_mng_calc_rotate_to_circle_prev(obj, 0xc000u16 as i16, flag));
             }
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9310);
             1
@@ -1148,13 +1148,13 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             let y = m_vec2.y() + read_f32(W38_F_6818);
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(y);
-            if fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0x7fff);
             } else {
-                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x7fff, flag));
+                crate::platform::in_frame(0x800C_3BC0, || d_line_mng_calc_rotate_to_circle_rev(obj, 0x7fff, flag));
             }
             if flag == 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9390);
             1
@@ -1163,13 +1163,13 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             let y = m_vec2.y() + read_f32(W38_F_6818);
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(y);
-            if fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0xc000);
             } else {
-                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0xc000u16 as i16, flag));
+                crate::platform::in_frame(0x800C_3C30, || d_line_mng_calc_rotate_to_circle_prev(obj, 0xc000u16 as i16, flag));
             }
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9410);
             1
@@ -1186,7 +1186,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// Dispatches the second line-type state machine on the adjusted point.
 ///
 /// Handles kinds `2, 0xB, 0xF, 0x11, 0x14, 0x17, 0x1B` with the same store,
-/// angle-blend, flip and transition shape as [`fn_800c3ca0`] but the
+/// angle-blend, flip and transition shape as [`d_line_mng_mov_to_rightupper`] but the
 /// `0x3FFF`/`0x8000` angle pair and the `0x80358ED0..0x803593D0` records.
 ///
 /// # Original
@@ -1209,24 +1209,24 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// `1` when a kind matched, `0` otherwise.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c3ca0`].
+/// Same shape as [`d_line_mng_mov_to_rightupper`].
 ///
 /// # Safety
-/// Same as [`fn_800c3ca0`].
+/// Same as [`d_line_mng_mov_to_rightupper`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c3ca0`].
-pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+/// medium - same reasoning as [`d_line_mng_mov_to_rightupper`].
+pub unsafe fn d_line_mng_mov_to_rightlower(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
     let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(obj);
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(m_vec2.x() as f64, m_vec2.y() as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(m_vec2.x() as f64, m_vec2.y() as f64));
     let result = match kind {
         2 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if prev_id != 2 {
                 if flag != 0 {
-                    fn_800c1780(obj);
+                    d_line_mng_change_dir(obj);
                 }
                 w38_transition(obj, 0x8035_8ED0);
             }
@@ -1236,7 +1236,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9090);
             1
@@ -1245,7 +1245,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_91D0);
             1
@@ -1253,13 +1253,13 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x11 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle2x2(prev_id) == 0 && d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0x3fff);
             } else {
-                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x3fff, flag));
+                crate::platform::in_frame(0x800C_3BC0, || d_line_mng_calc_rotate_to_circle_rev(obj, 0x3fff, flag));
             }
             if flag == 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9290);
             1
@@ -1267,13 +1267,13 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x14 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle2x2(prev_id) == 0 && d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0x8000);
             } else {
-                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x8000u16 as i16, flag));
+                crate::platform::in_frame(0x800C_3C30, || d_line_mng_calc_rotate_to_circle_prev(obj, 0x8000u16 as i16, flag));
             }
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_92D0);
             1
@@ -1281,13 +1281,13 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x17 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0x3fff);
             } else {
-                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x3fff, flag));
+                crate::platform::in_frame(0x800C_3BC0, || d_line_mng_calc_rotate_to_circle_rev(obj, 0x3fff, flag));
             }
             if flag == 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9350);
             1
@@ -1295,13 +1295,13 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x1B => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0x8000);
             } else {
-                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x8000u16 as i16, flag));
+                crate::platform::in_frame(0x800C_3C30, || d_line_mng_calc_rotate_to_circle_prev(obj, 0x8000u16 as i16, flag));
             }
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_93D0);
             1
@@ -1342,25 +1342,25 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// `1` when a kind matched, `0` otherwise.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c3ca0`], with the offset stores in `0x1A`/`0x1E`.
+/// Same shape as [`d_line_mng_mov_to_rightupper`], with the offset stores in `0x1A`/`0x1E`.
 ///
 /// # Safety
-/// Same as [`fn_800c3ca0`].
+/// Same as [`d_line_mng_mov_to_rightupper`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c3ca0`].
-pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+/// medium - same reasoning as [`d_line_mng_mov_to_rightupper`].
+pub unsafe fn d_line_mng_mov_to_leftupper(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
     let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(obj);
     let blend = flag.leading_zeros() >> 5;
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(m_vec2.x() as f64, m_vec2.y() as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(m_vec2.x() as f64, m_vec2.y() as f64));
     let result = match kind {
         2 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if prev_id != 2 {
                 if flag != 0 {
-                    fn_800c1780(obj);
+                    d_line_mng_change_dir(obj);
                 }
                 w38_transition(obj, 0x8035_8ED0);
             }
@@ -1371,7 +1371,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_54(m_vec2.y());
             if prev_id != 5 {
                 if flag != 0 {
-                    fn_800c1780(obj);
+                    d_line_mng_change_dir(obj);
                 }
                 w38_transition(obj, 0x8035_8F10);
             }
@@ -1382,7 +1382,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_54(m_vec2.y());
             if prev_id != 6 {
                 if flag == 0 {
-                    fn_800c1780(obj);
+                    d_line_mng_change_dir(obj);
                 }
                 w38_transition(obj, 0x8035_8F50);
             }
@@ -1392,7 +1392,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_90D0);
             1
@@ -1401,7 +1401,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9190);
             1
@@ -1409,13 +1409,13 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x11 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle2x2(prev_id) == 0 && d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0);
             } else {
-                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0, blend));
+                crate::platform::in_frame(0x800C_3C30, || d_line_mng_calc_rotate_to_circle_prev(obj, 0, blend));
             }
             if flag == 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9290);
             1
@@ -1423,13 +1423,13 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x14 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle2x2(prev_id) == 0 && d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0xbfff);
             } else {
-                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0xbfffu16 as i16, blend));
+                crate::platform::in_frame(0x800C_3BC0, || d_line_mng_calc_rotate_to_circle_rev(obj, 0xbfffu16 as i16, blend));
             }
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_92D0);
             1
@@ -1438,13 +1438,13 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             let off = read_f32(W38_F_6818);
             line_mng.set_unk_50(m_vec2.x() - off);
             line_mng.set_unk_54(m_vec2.y() + off);
-            if fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0);
             } else {
-                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0, blend));
+                crate::platform::in_frame(0x800C_3C30, || d_line_mng_calc_rotate_to_circle_prev(obj, 0, blend));
             }
             if flag == 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9350);
             1
@@ -1453,13 +1453,13 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             let off = read_f32(W38_F_6818);
             line_mng.set_unk_50(m_vec2.x() - off);
             line_mng.set_unk_54(m_vec2.y() + off);
-            if fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0xbfff);
             } else {
-                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0xbfffu16 as i16, blend));
+                crate::platform::in_frame(0x800C_3BC0, || d_line_mng_calc_rotate_to_circle_rev(obj, 0xbfffu16 as i16, blend));
             }
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_93D0);
             1
@@ -1499,25 +1499,25 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// `1` when a kind matched, `0` otherwise.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c43a0`], with the x-only offset in `0x16`/`0x1C`.
+/// Same shape as [`d_line_mng_mov_to_leftupper`], with the x-only offset in `0x16`/`0x1C`.
 ///
 /// # Safety
-/// Same as [`fn_800c3ca0`].
+/// Same as [`d_line_mng_mov_to_rightupper`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c3ca0`].
-pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+/// medium - same reasoning as [`d_line_mng_mov_to_rightupper`].
+pub unsafe fn d_line_mng_mov_to_leftlower(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
     let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(obj);
     let blend = flag.leading_zeros() >> 5;
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(m_vec2.x() as f64, m_vec2.y() as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(m_vec2.x() as f64, m_vec2.y() as f64));
     let result = match kind {
         1 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if prev_id != 1 {
                 if flag != 0 {
-                    fn_800c1780(obj);
+                    d_line_mng_change_dir(obj);
                 }
                 w38_transition(obj, 0x8035_8E90);
             }
@@ -1527,7 +1527,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_8F90);
             1
@@ -1537,7 +1537,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_54(m_vec2.y());
             if prev_id != 6 {
                 if flag != 0 {
-                    fn_800c1780(obj);
+                    d_line_mng_change_dir(obj);
                 }
                 w38_transition(obj, 0x8035_8F50);
             }
@@ -1547,7 +1547,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9050);
             1
@@ -1556,7 +1556,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9110);
             1
@@ -1564,13 +1564,13 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x12 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle2x2(prev_id) == 0 && d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0x4000);
             } else {
-                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x4000, blend));
+                crate::platform::in_frame(0x800C_3C30, || d_line_mng_calc_rotate_to_circle_prev(obj, 0x4000, blend));
             }
             if flag == 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9250);
             1
@@ -1578,13 +1578,13 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x13 => {
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle2x2(prev_id) == 0 && d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0xffff);
             } else {
-                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, -1, blend));
+                crate::platform::in_frame(0x800C_3BC0, || d_line_mng_calc_rotate_to_circle_rev(obj, -1, blend));
             }
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9310);
             1
@@ -1593,13 +1593,13 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             let x = m_vec2.x() - read_f32(W38_F_6818);
             line_mng.set_unk_54(m_vec2.y());
             line_mng.set_unk_50(x);
-            if fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0x4000);
             } else {
-                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x4000, blend));
+                crate::platform::in_frame(0x800C_3C30, || d_line_mng_calc_rotate_to_circle_prev(obj, 0x4000, blend));
             }
             if flag == 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9390);
             1
@@ -1608,13 +1608,13 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             let x = m_vec2.x() - read_f32(W38_F_6818);
             line_mng.set_unk_54(m_vec2.y());
             line_mng.set_unk_50(x);
-            if fn_800c1740(prev_id) == 0 {
+            if d_line_mng_is_unit_circle4x4(prev_id) == 0 {
                 line_mng.set_unk_64(0xffff);
             } else {
-                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, -1, blend));
+                crate::platform::in_frame(0x800C_3BC0, || d_line_mng_calc_rotate_to_circle_rev(obj, -1, blend));
             }
             if flag != 0 {
-                fn_800c1780(obj);
+                d_line_mng_change_dir(obj);
             }
             w38_transition(obj, 0x8035_9410);
             1
@@ -1630,9 +1630,9 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 
 /// Tries the first three state machines with expanding point offsets.
 ///
-/// Looks up the kind with [`fn_800c17a0`], tries [`fn_800c4060`] at
-/// `(x + off, y)`, then [`fn_800c3ca0`] at `(x + off, y + off)`, then
-/// [`fn_800c43a0`] at `(x, y + off)` with the zero-tested flag, and finally
+/// Looks up the kind with [`d_line_mng_get_line_unit_no`], tries [`d_line_mng_mov_to_rightlower`] at
+/// `(x + off, y)`, then [`d_line_mng_mov_to_rightupper`] at `(x + off, y + off)`, then
+/// [`d_line_mng_mov_to_leftupper`] at `(x, y + off)` with the zero-tested flag, and finally
 /// transitions to `0x80358E50` when all three decline.
 ///
 /// # Original
@@ -1665,19 +1665,19 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// # Confidence
 /// high - the lookup, the three offset updates and the retry chain are
 /// literal.
-pub unsafe fn fn_800c4b50(obj: usize, point: usize, flag: u32) {
+pub unsafe fn d_line_mng_mov_frm_rightupper(obj: usize, point: usize, flag: u32) {
     let m_vec2 = MVec2::at(point);
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(m_vec2.x() as f64, m_vec2.y() as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(m_vec2.x() as f64, m_vec2.y() as f64));
     let off = read_f32(W38_F_6818);
     let mut local = crate::platform::GuestLocal::new( [m_vec2.x() + off, m_vec2.y()]);
-    let mut result = crate::platform::in_frame(0x800C_4060, || fn_800c4060(obj, kind, local.as_ptr() as usize, flag));
+    let mut result = crate::platform::in_frame(0x800C_4060, || d_line_mng_mov_to_rightlower(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
         local[1] = m_vec2.y() + off;
-        result = crate::platform::in_frame(0x800C_3CA0, || fn_800c3ca0(obj, kind, local.as_ptr() as usize, flag));
+        result = crate::platform::in_frame(0x800C_3CA0, || d_line_mng_mov_to_rightupper(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = m_vec2.x();
             let blend = flag.leading_zeros() >> 5;
-            result = crate::platform::in_frame(0x800C_43A0, || fn_800c43a0(obj, kind, local.as_ptr() as usize, blend));
+            result = crate::platform::in_frame(0x800C_43A0, || d_line_mng_mov_to_leftupper(obj, kind, local.as_ptr() as usize, blend));
             if result == 0 {
                 w38_transition(obj, 0x8035_8E50);
             }
@@ -1691,8 +1691,8 @@ pub unsafe fn fn_800c4b50(obj: usize, point: usize, flag: u32) {
 
 /// Tries the second three state machines with shrinking point offsets.
 ///
-/// Looks up the kind, tries [`fn_800c43a0`] at `(x - off, y)`, then
-/// [`fn_800c4780`] at `(x - off, y - off)`, then [`fn_800c4060`] at
+/// Looks up the kind, tries [`d_line_mng_mov_to_leftupper`] at `(x - off, y)`, then
+/// [`d_line_mng_mov_to_leftlower`] at `(x - off, y - off)`, then [`d_line_mng_mov_to_rightlower`] at
 /// `(x, y - off)` with the zero-tested flag, and finally transitions to
 /// `0x80358E50` when all decline.
 ///
@@ -1713,26 +1713,26 @@ pub unsafe fn fn_800c4b50(obj: usize, point: usize, flag: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c4b50`].
+/// Same shape as [`d_line_mng_mov_frm_rightupper`].
 ///
 /// # Safety
-/// Same as [`fn_800c4b50`].
+/// Same as [`d_line_mng_mov_frm_rightupper`].
 ///
 /// # Confidence
 /// high - the retry chain is literal.
-pub unsafe fn fn_800c4c50(obj: usize, point: usize, flag: u32) {
+pub unsafe fn d_line_mng_mov_frm_leftlower(obj: usize, point: usize, flag: u32) {
     let m_vec2 = MVec2::at(point);
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(m_vec2.x() as f64, m_vec2.y() as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(m_vec2.x() as f64, m_vec2.y() as f64));
     let off = read_f32(W38_F_6818);
     let mut local = crate::platform::GuestLocal::new( [m_vec2.x() - off, m_vec2.y()]);
-    let mut result = crate::platform::in_frame(0x800C_43A0, || fn_800c43a0(obj, kind, local.as_ptr() as usize, flag));
+    let mut result = crate::platform::in_frame(0x800C_43A0, || d_line_mng_mov_to_leftupper(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
         local[1] = m_vec2.y() - off;
-        result = crate::platform::in_frame(0x800C_4780, || fn_800c4780(obj, kind, local.as_ptr() as usize, flag));
+        result = crate::platform::in_frame(0x800C_4780, || d_line_mng_mov_to_leftlower(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = m_vec2.x();
             let blend = flag.leading_zeros() >> 5;
-            result = crate::platform::in_frame(0x800C_4060, || fn_800c4060(obj, kind, local.as_ptr() as usize, blend));
+            result = crate::platform::in_frame(0x800C_4060, || d_line_mng_mov_to_rightlower(obj, kind, local.as_ptr() as usize, blend));
             if result == 0 {
                 w38_transition(obj, 0x8035_8E50);
             }
@@ -1746,8 +1746,8 @@ pub unsafe fn fn_800c4c50(obj: usize, point: usize, flag: u32) {
 
 /// Tries the third three state machines with expanding/shrinking offsets.
 ///
-/// Looks up the kind, tries [`fn_800c3ca0`] at `(x + off, y)`, then
-/// [`fn_800c4060`] at `(x + off, y - off)`, then [`fn_800c4780`] at
+/// Looks up the kind, tries [`d_line_mng_mov_to_rightupper`] at `(x + off, y)`, then
+/// [`d_line_mng_mov_to_rightlower`] at `(x + off, y - off)`, then [`d_line_mng_mov_to_leftlower`] at
 /// `(x, y - off)` with the zero-tested flag, and finally transitions to
 /// `0x80358E50` when all decline.
 ///
@@ -1768,26 +1768,26 @@ pub unsafe fn fn_800c4c50(obj: usize, point: usize, flag: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c4b50`].
+/// Same shape as [`d_line_mng_mov_frm_rightupper`].
 ///
 /// # Safety
-/// Same as [`fn_800c4b50`].
+/// Same as [`d_line_mng_mov_frm_rightupper`].
 ///
 /// # Confidence
 /// high - the retry chain is literal.
-pub unsafe fn fn_800c4d50(obj: usize, point: usize, flag: u32) {
+pub unsafe fn d_line_mng_mov_frm_rightlower(obj: usize, point: usize, flag: u32) {
     let m_vec2 = MVec2::at(point);
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(m_vec2.x() as f64, m_vec2.y() as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(m_vec2.x() as f64, m_vec2.y() as f64));
     let off = read_f32(W38_F_6818);
     let mut local = crate::platform::GuestLocal::new( [m_vec2.x() + off, m_vec2.y()]);
-    let mut result = crate::platform::in_frame(0x800C_3CA0, || fn_800c3ca0(obj, kind, local.as_ptr() as usize, flag));
+    let mut result = crate::platform::in_frame(0x800C_3CA0, || d_line_mng_mov_to_rightupper(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
         local[1] = m_vec2.y() - off;
-        result = crate::platform::in_frame(0x800C_4060, || fn_800c4060(obj, kind, local.as_ptr() as usize, flag));
+        result = crate::platform::in_frame(0x800C_4060, || d_line_mng_mov_to_rightlower(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = m_vec2.x();
             let blend = flag.leading_zeros() >> 5;
-            result = crate::platform::in_frame(0x800C_4780, || fn_800c4780(obj, kind, local.as_ptr() as usize, blend));
+            result = crate::platform::in_frame(0x800C_4780, || d_line_mng_mov_to_leftlower(obj, kind, local.as_ptr() as usize, blend));
             if result == 0 {
                 w38_transition(obj, 0x8035_8E50);
             }
@@ -1801,8 +1801,8 @@ pub unsafe fn fn_800c4d50(obj: usize, point: usize, flag: u32) {
 
 /// Tries the fourth three state machines with shrinking/expanding offsets.
 ///
-/// Looks up the kind, tries [`fn_800c4780`] at `(x - off, y)`, then
-/// [`fn_800c43a0`] at `(x - off, y + off)`, then [`fn_800c3ca0`] at
+/// Looks up the kind, tries [`d_line_mng_mov_to_leftlower`] at `(x - off, y)`, then
+/// [`d_line_mng_mov_to_leftupper`] at `(x - off, y + off)`, then [`d_line_mng_mov_to_rightupper`] at
 /// `(x, y + off)` with the zero-tested flag, and finally transitions to
 /// `0x80358E50` when all decline.
 ///
@@ -1823,26 +1823,26 @@ pub unsafe fn fn_800c4d50(obj: usize, point: usize, flag: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_800c4b50`].
+/// Same shape as [`d_line_mng_mov_frm_rightupper`].
 ///
 /// # Safety
-/// Same as [`fn_800c4b50`].
+/// Same as [`d_line_mng_mov_frm_rightupper`].
 ///
 /// # Confidence
 /// high - the retry chain is literal.
-pub unsafe fn fn_800c4e50(obj: usize, point: usize, flag: u32) {
+pub unsafe fn d_line_mng_mov_frm_leftupper(obj: usize, point: usize, flag: u32) {
     let m_vec2 = MVec2::at(point);
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(m_vec2.x() as f64, m_vec2.y() as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(m_vec2.x() as f64, m_vec2.y() as f64));
     let off = read_f32(W38_F_6818);
     let mut local = crate::platform::GuestLocal::new( [m_vec2.x() - off, m_vec2.y()]);
-    let mut result = crate::platform::in_frame(0x800C_4780, || fn_800c4780(obj, kind, local.as_ptr() as usize, flag));
+    let mut result = crate::platform::in_frame(0x800C_4780, || d_line_mng_mov_to_leftlower(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
         local[1] = m_vec2.y() + off;
-        result = crate::platform::in_frame(0x800C_43A0, || fn_800c43a0(obj, kind, local.as_ptr() as usize, flag));
+        result = crate::platform::in_frame(0x800C_43A0, || d_line_mng_mov_to_leftupper(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = m_vec2.x();
             let blend = flag.leading_zeros() >> 5;
-            result = crate::platform::in_frame(0x800C_3CA0, || fn_800c3ca0(obj, kind, local.as_ptr() as usize, blend));
+            result = crate::platform::in_frame(0x800C_3CA0, || d_line_mng_mov_to_rightupper(obj, kind, local.as_ptr() as usize, blend));
             if result == 0 {
                 w38_transition(obj, 0x8035_8E50);
             }
@@ -1856,7 +1856,7 @@ pub unsafe fn fn_800c4e50(obj: usize, point: usize, flag: u32) {
 
 /// Enters the first slope handler at the lower x edge.
 ///
-/// Clamps `+0x40` with [`fn_800c3ad0`], writes the `-0x2000` angle `0xE000`
+/// Clamps `+0x40` with [`line_clamp_x_to_target_span`], writes the `-0x2000` angle `0xE000`
 /// and recomputes `+0x44` from the anchor pair.
 ///
 /// # Original
@@ -1876,9 +1876,9 @@ pub unsafe fn fn_800c4e50(obj: usize, point: usize, flag: u32) {
 ///
 /// # Confidence
 /// high - the call, the constant and the two-term formula are literal.
-pub unsafe fn fn_800c55e0(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_left45(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3ad0(obj);
+    line_clamp_x_to_target_span(obj);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xe000);
     let y = (line_mng.unk_54() - half) + (line_mng.unk_40() - line_mng.unk_50());
@@ -1909,7 +1909,7 @@ pub unsafe fn fn_800c55e0(obj: usize) {
 ///
 /// # Side effects
 /// Writes `+0x38`, `+0x3C`, `+0x40` and `+0x44`; may call
-/// [`fn_800c4b50`] / [`fn_800c4c50`] or restore the saved x/y words.
+/// [`d_line_mng_mov_frm_rightupper`] / [`d_line_mng_mov_frm_leftlower`] or restore the saved x/y words.
 ///
 /// # Safety
 /// `obj+0x38..obj+0x66` must be readable/writable and `obj+0x50` must be an
@@ -1917,7 +1917,7 @@ pub unsafe fn fn_800c55e0(obj: usize) {
 ///
 /// # Confidence
 /// high - the two branches and every store are literal.
-pub unsafe fn fn_800c5650(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_left45(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
     let step = line_mng.unk_60() * read_f32(W41_F_67C8);
@@ -1933,10 +1933,10 @@ pub unsafe fn fn_800c5650(obj: usize) {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
             if half + anchor_x <= line_mng.unk_40() {
-                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+                crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67C8);
@@ -1953,7 +1953,7 @@ pub unsafe fn fn_800c5650(obj: usize) {
 
 /// Enters the mirrored slope handler at the upper x edge.
 ///
-/// The mirror of [`fn_800c55e0`]: angle `0xA000` and a subtractive `+0x44`.
+/// The mirror of [`d_line_mng_initialize_state_left45`]: angle `0xA000` and a subtractive `+0x44`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c5740` at `0x800C5740` (80 bytes)
@@ -1974,9 +1974,9 @@ pub unsafe fn fn_800c5650(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c5740(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_right45(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3ad0(obj);
+    line_clamp_x_to_target_span(obj);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xa000);
     line_mng.set_unk_44(line_mng.unk_54() - (line_mng.unk_40() - line_mng.unk_50()));
@@ -1988,7 +1988,7 @@ pub unsafe fn fn_800c5740(obj: usize) {
 
 /// Advances the mirrored slope handler by one frame.
 ///
-/// Same step as [`fn_800c5650`] but with a negated `+0x3C` and the mirrored
+/// Same step as [`d_line_mng_execute_state_left45`] but with a negated `+0x3C` and the mirrored
 /// y formula; reverts the saved x/y words when the contact query fires.
 ///
 /// # Original
@@ -2005,15 +2005,15 @@ pub unsafe fn fn_800c5740(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x38`, `+0x3C`, `+0x40`, `+0x44`; may call [`fn_800c4d50`] /
-/// [`fn_800c4e50`].
+/// Writes `+0x38`, `+0x3C`, `+0x40`, `+0x44`; may call [`d_line_mng_mov_frm_rightlower`] /
+/// [`d_line_mng_mov_frm_leftupper`].
 ///
 /// # Safety
-/// Same as [`fn_800c5650`].
+/// Same as [`d_line_mng_execute_state_left45`].
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c57a0(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_right45(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
     let step = line_mng.unk_60() * read_f32(W41_F_67C8);
@@ -2028,10 +2028,10 @@ pub unsafe fn fn_800c57a0(obj: usize) {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
             if half + anchor_x <= line_mng.unk_40() {
-                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+                crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4E50, || d_line_mng_mov_frm_leftupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67C8);
@@ -2067,9 +2067,9 @@ pub unsafe fn fn_800c57a0(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c5890(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_side(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3ad0(obj);
+    line_clamp_x_to_target_span(obj);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xc000);
     line_mng.set_unk_44(line_mng.unk_54() - half);
@@ -2097,15 +2097,15 @@ pub unsafe fn fn_800c5890(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x38`, `+0x3C`, `+0x40`; may call [`fn_800c4d50`] /
-/// [`fn_800c4c50`].
+/// Writes `+0x38`, `+0x3C`, `+0x40`; may call [`d_line_mng_mov_frm_rightlower`] /
+/// [`d_line_mng_mov_frm_leftlower`].
 ///
 /// # Safety
 /// `obj+0x38..obj+0x66` must be readable/writable.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c58f0(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_side(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -2119,10 +2119,10 @@ pub unsafe fn fn_800c58f0(obj: usize) {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
             if half + anchor_x <= line_mng.unk_40() {
-                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+                crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
@@ -2138,7 +2138,7 @@ pub unsafe fn fn_800c58f0(obj: usize) {
 
 /// Enters the positive-y horizontal handler at the low y edge.
 ///
-/// Clamps `+0x44` with [`fn_800c3b10`], clears the angle and places `+0x40`
+/// Clamps `+0x44` with [`line_clamp_y_to_target_span`], clears the angle and places `+0x40`
 /// at the anchor plus the `-0x6818` half-extent.
 ///
 /// # Original
@@ -2157,9 +2157,9 @@ pub unsafe fn fn_800c58f0(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c59c0(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_height(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3b10(obj);
+    line_clamp_y_to_target_span(obj);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0);
     line_mng.set_unk_40(line_mng.unk_50() + half);
@@ -2187,15 +2187,15 @@ pub unsafe fn fn_800c59c0(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x38`, `+0x3C`, `+0x44`; may call [`fn_800c4b50`] /
-/// [`fn_800c4d50`] with the forward flag `1`.
+/// Writes `+0x38`, `+0x3C`, `+0x44`; may call [`d_line_mng_mov_frm_rightupper`] /
+/// [`d_line_mng_mov_frm_rightlower`] with the forward flag `1`.
 ///
 /// # Safety
 /// `obj+0x38..obj+0x66` must be readable/writable.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c5a20(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_height(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -2209,10 +2209,10 @@ pub unsafe fn fn_800c5a20(obj: usize) {
         let limit = line_mng.unk_54();
         if limit - half <= line_mng.unk_44() {
             if limit <= line_mng.unk_44() {
-                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+                crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 1));
+            crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 1));
         }
     } else {
         write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
@@ -2228,7 +2228,7 @@ pub unsafe fn fn_800c5a20(obj: usize) {
 
 /// Enters the negative-y horizontal handler at the low y edge.
 ///
-/// Byte-for-byte the same entry as [`fn_800c59c0`]; the difference between the
+/// Byte-for-byte the same entry as [`d_line_mng_initialize_state_height`]; the difference between the
 /// two handlers is in their update halves.
 ///
 /// # Original
@@ -2246,10 +2246,10 @@ pub unsafe fn fn_800c5a20(obj: usize) {
 /// `obj+0x38..obj+0x66` must be readable/writable.
 ///
 /// # Confidence
-/// high - literal, identical to [`fn_800c59c0`].
-pub unsafe fn fn_800c5af0(obj: usize) {
+/// high - literal, identical to [`d_line_mng_initialize_state_height`].
+pub unsafe fn d_line_mng_initialize_state_corner_height_line(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3b10(obj);
+    line_clamp_y_to_target_span(obj);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0);
     line_mng.set_unk_40(line_mng.unk_50() + half);
@@ -2261,8 +2261,8 @@ pub unsafe fn fn_800c5af0(obj: usize) {
 
 /// Advances the negative-y horizontal handler by one frame.
 ///
-/// Identical to [`fn_800c5a20`] except that the low-limit branch transitions
-/// to the state record `0x80358FD0` instead of retrying [`fn_800c4d50`].
+/// Identical to [`d_line_mng_execute_state_height`] except that the low-limit branch transitions
+/// to the state record `0x80358FD0` instead of retrying [`d_line_mng_mov_frm_rightlower`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800c5b50` at `0x800C5B50` (216 bytes)
@@ -2277,7 +2277,7 @@ pub unsafe fn fn_800c5af0(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x38`, `+0x3C`, `+0x44`; may call [`fn_800c4b50`] or transition
+/// Writes `+0x38`, `+0x3C`, `+0x44`; may call [`d_line_mng_mov_frm_rightupper`] or transition
 /// through `+0x6C`.
 ///
 /// # Safety
@@ -2285,7 +2285,7 @@ pub unsafe fn fn_800c5af0(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c5b50(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_corner_height_line(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -2299,7 +2299,7 @@ pub unsafe fn fn_800c5b50(obj: usize) {
         let limit = line_mng.unk_54();
         if limit - half <= line_mng.unk_44() {
             if limit <= line_mng.unk_44() {
-                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+                crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
             w38_transition(obj, 0x8035_8FD0);
@@ -2318,7 +2318,7 @@ pub unsafe fn fn_800c5b50(obj: usize) {
 
 /// Enters the second vertical-edge handler at the upper x edge.
 ///
-/// Same shape as [`fn_800c5890`] but writes the angle first and then the
+/// Same shape as [`d_line_mng_initialize_state_side`] but writes the angle first and then the
 /// `+0x44` term; both stores are unconditional in the export.
 ///
 /// # Original
@@ -2338,9 +2338,9 @@ pub unsafe fn fn_800c5b50(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c5c30(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_corner_side_line(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3ad0(obj);
+    line_clamp_x_to_target_span(obj);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xc000);
     line_mng.set_unk_44(line_mng.unk_54() - half);
@@ -2368,14 +2368,14 @@ pub unsafe fn fn_800c5c30(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x38`, `+0x3C`, `+0x40`; may call [`fn_800c4c50`] or transition.
+/// Writes `+0x38`, `+0x3C`, `+0x40`; may call [`d_line_mng_mov_frm_leftlower`] or transition.
 ///
 /// # Safety
 /// `obj+0x38..obj+0x70` must be readable/writable.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c5c90(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_corner_side_line(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -2392,7 +2392,7 @@ pub unsafe fn fn_800c5c90(obj: usize) {
                 w38_transition(obj, 0x8035_8F90);
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
@@ -2430,9 +2430,9 @@ pub unsafe fn fn_800c5c90(obj: usize) {
 ///
 /// # Confidence
 /// high - the widened arithmetic is literal.
-pub unsafe fn fn_800c5d70(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_left30_left(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3ad0(obj);
+    line_clamp_x_to_target_span(obj);
     let slope = read_f64(W41_D_67C0);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xd333);
@@ -2447,7 +2447,7 @@ pub unsafe fn fn_800c5d70(obj: usize) {
 
 /// Enters the second sheared eave at the upper x edge.
 ///
-/// Same store set as [`fn_800c5d70`]; the only difference is the
+/// Same store set as [`d_line_mng_initialize_state_left30_left`]; the only difference is the
 /// `-0x6800` half-extent used in the base term.
 ///
 /// # Original
@@ -2466,9 +2466,9 @@ pub unsafe fn fn_800c5d70(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c5f80(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_left30_right(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3ad0(obj);
+    line_clamp_x_to_target_span(obj);
     let slope = read_f64(W41_D_67C0);
     let half = read_f32(W38_F_6800);
     line_mng.set_unk_64(0xd333);
@@ -2503,9 +2503,9 @@ pub unsafe fn fn_800c5f80(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c6190(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_right30_left(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3ad0(obj);
+    line_clamp_x_to_target_span(obj);
     let slope = read_f64(W41_D_67C0);
     line_mng.set_unk_64(0xaccc);
     let run = line_mng.unk_40() - line_mng.unk_50();
@@ -2539,9 +2539,9 @@ pub unsafe fn fn_800c6190(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c63a0(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_right30_right(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3ad0(obj);
+    line_clamp_x_to_target_span(obj);
     let half = read_f32(W38_F_6800);
     let slope = read_f32(W41_F_6804);
     line_mng.set_unk_64(0xaccc);
@@ -2575,9 +2575,9 @@ pub unsafe fn fn_800c63a0(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c65b0(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_left60_up(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3b10(obj);
+    line_clamp_y_to_target_span(obj);
     let slope = read_f64(W41_D_67C0);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xeccc);
@@ -2613,9 +2613,9 @@ pub unsafe fn fn_800c65b0(obj: usize) {
 ///
 /// # Confidence
 /// high - the double narrowing in the anchor term is preserved literally.
-pub unsafe fn fn_800c67d0(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_left60_down(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3b10(obj);
+    line_clamp_y_to_target_span(obj);
     let offset = read_f64(W41_D_67B0);
     let slope = read_f64(W41_D_67C0);
     line_mng.set_unk_64(0xeccc);
@@ -2630,7 +2630,7 @@ pub unsafe fn fn_800c67d0(obj: usize) {
 
 /// Enters the mirrored sheared eave at the high y edge.
 ///
-/// Same anchors as [`fn_800c67d0`] with an additive slope term and the angle
+/// Same anchors as [`d_line_mng_initialize_state_left60_down`] with an additive slope term and the angle
 /// `0x9333`.
 ///
 /// # Original
@@ -2650,9 +2650,9 @@ pub unsafe fn fn_800c67d0(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c69f0(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_right60_down(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3b10(obj);
+    line_clamp_y_to_target_span(obj);
     let offset = read_f64(W41_D_67B0);
     let slope = read_f64(W41_D_67C0);
     line_mng.set_unk_64(0x9333);
@@ -2688,9 +2688,9 @@ pub unsafe fn fn_800c69f0(obj: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800c6c10(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_right60_up(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    fn_800c3b10(obj);
+    line_clamp_y_to_target_span(obj);
     let slope = read_f64(W41_D_67C0);
     line_mng.set_unk_64(0x9333);
     let rise = line_mng.unk_54() - line_mng.unk_44();
@@ -2721,7 +2721,7 @@ pub unsafe fn fn_800c6c10(obj: usize) {
 ///
 /// # Side effects
 /// Writes `+0x38`, `+0x3C`, `+0x40`, `+0x44` and possibly `+0x50`; calls the
-/// contact query, [`fn_800c17a0`], [`fn_800c4c50`] or the `+0x6C` transition.
+/// contact query, [`d_line_mng_get_line_unit_no`], [`d_line_mng_mov_frm_leftlower`] or the `+0x6C` transition.
 ///
 /// # Safety
 /// `obj+0x38..obj+0x70` must be readable/writable.
@@ -2729,7 +2729,7 @@ pub unsafe fn fn_800c6c10(obj: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal but the `FUN_800c17a0` operands were
 /// dropped by the export; the border point is an inference.
-pub unsafe fn fn_800c5df0(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_left30_left(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -2748,7 +2748,7 @@ pub unsafe fn fn_800c5df0(obj: usize) {
                 let border_x = anchor_x + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(border_x, +0x54)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, line_mng.unk_54() as f64));
+                let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(border_x as f64, line_mng.unk_54() as f64));
                 if kind == 8 {
                     line_mng.set_unk_50(border_x);
                     w38_transition(obj, 0x8035_9050);
@@ -2760,7 +2760,7 @@ pub unsafe fn fn_800c5df0(obj: usize) {
                 }
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
@@ -2778,8 +2778,8 @@ pub unsafe fn fn_800c5df0(obj: usize) {
 
 /// Advances the second sheared eave by one frame.
 ///
-/// Same shape as [`fn_800c5df0`] with the `-0x6800` half-extent in the y
-/// formula; the low-x contact branch retries [`fn_800c4b50`] and the
+/// Same shape as [`d_line_mng_execute_state_left30_left`] with the `-0x6800` half-extent in the y
+/// formula; the low-x contact branch retries [`d_line_mng_mov_frm_rightupper`] and the
 /// high-x branch looks up the border and transitions to type 9 or 11.
 ///
 /// # Original
@@ -2795,15 +2795,15 @@ pub unsafe fn fn_800c5df0(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c5df0`], with the type-9/type-11 transitions
+/// As [`d_line_mng_execute_state_left30_left`], with the type-9/type-11 transitions
 /// `0x80359010`/`0x80359090`.
 ///
 /// # Safety
-/// As [`fn_800c5df0`].
+/// As [`d_line_mng_execute_state_left30_left`].
 ///
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
-pub unsafe fn fn_800c6000(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_left30_right(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -2820,13 +2820,13 @@ pub unsafe fn fn_800c6000(obj: usize) {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
             if half + anchor_x <= line_mng.unk_40() {
-                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+                crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
             let border_x = anchor_x - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(border_x, +0x54)` is queried.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, line_mng.unk_54() as f64));
+            let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(border_x as f64, line_mng.unk_54() as f64));
             if kind == 9 {
                 line_mng.set_unk_50(border_x);
                 w38_transition(obj, 0x8035_9010);
@@ -2870,14 +2870,14 @@ pub unsafe fn fn_800c6000(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c5df0`]; the type-8/type-10 branches also re-store `+0x54`.
+/// As [`d_line_mng_execute_state_left30_left`]; the type-8/type-10 branches also re-store `+0x54`.
 ///
 /// # Safety
-/// As [`fn_800c5df0`].
+/// As [`d_line_mng_execute_state_left30_left`].
 ///
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
-pub unsafe fn fn_800c6200(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_right30_left(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -2897,7 +2897,7 @@ pub unsafe fn fn_800c6200(obj: usize) {
                 let border_x = anchor_x + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(border_x, +0x54)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, line_mng.unk_54() as f64));
+                let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(border_x as f64, line_mng.unk_54() as f64));
                 if kind == 8 {
                     line_mng.set_unk_50(border_x);
                     write_u32(obj + DLineMng::OFFSET_UNK_54, saved_limit);
@@ -2911,7 +2911,7 @@ pub unsafe fn fn_800c6200(obj: usize) {
                 }
             }
         } else {
-            crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4E50, || d_line_mng_mov_frm_leftupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
@@ -2929,8 +2929,8 @@ pub unsafe fn fn_800c6200(obj: usize) {
 
 /// Advances the fourth sheared eave by one frame.
 ///
-/// Mirrors [`fn_800c6000`] with a negated `+0x3C` and a subtractive run; the
-/// low-x branch retries [`fn_800c4d50`] and the high-x branch transitions on
+/// Mirrors [`d_line_mng_execute_state_left30_right`] with a negated `+0x3C` and a subtractive run; the
+/// low-x branch retries [`d_line_mng_mov_frm_rightlower`] and the high-x branch transitions on
 /// type 9 or 11.
 ///
 /// # Original
@@ -2946,14 +2946,14 @@ pub unsafe fn fn_800c6200(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c5df0`]; the type-11 branch also re-stores `+0x54`.
+/// As [`d_line_mng_execute_state_left30_left`]; the type-11 branch also re-stores `+0x54`.
 ///
 /// # Safety
-/// As [`fn_800c5df0`].
+/// As [`d_line_mng_execute_state_left30_left`].
 ///
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
-pub unsafe fn fn_800c6410(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_right30_right(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -2970,14 +2970,14 @@ pub unsafe fn fn_800c6410(obj: usize) {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
             if half + anchor_x <= line_mng.unk_40() {
-                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+                crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
             let saved_limit = read_u32(obj + DLineMng::OFFSET_UNK_54);
             let border_x = anchor_x - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(border_x, +0x54)` is queried.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, line_mng.unk_54() as f64));
+            let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(border_x as f64, line_mng.unk_54() as f64));
             if kind == 9 {
                 line_mng.set_unk_50(border_x);
                 w38_transition(obj, 0x8035_9010);
@@ -3023,14 +3023,14 @@ pub unsafe fn fn_800c6410(obj: usize) {
 ///
 /// # Side effects
 /// Writes the delta pair, `+0x44`, `+0x40` and possibly `+0x54`; may call
-/// [`fn_800c4b50`] or transition to `0x80359150`/`0x80359190`.
+/// [`d_line_mng_mov_frm_rightupper`] or transition to `0x80359150`/`0x80359190`.
 ///
 /// # Safety
 /// `obj+0x38..obj+0x70` must be readable/writable.
 ///
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
-pub unsafe fn fn_800c6630(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_left60_up(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -3051,7 +3051,7 @@ pub unsafe fn fn_800c6630(obj: usize) {
         let border_y = limit - half;
         if y < border_y {
             // observed 0x800C6704..6718: the lookup point is `(+0x50, limit - 16)`.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(line_mng.unk_50() as f64, border_y as f64));
+            let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(line_mng.unk_50() as f64, border_y as f64));
             if kind == 0xd {
                 line_mng.set_unk_54(border_y);
                 w38_transition(obj, 0x8035_9150);
@@ -3062,7 +3062,7 @@ pub unsafe fn fn_800c6630(obj: usize) {
                 w38_transition(obj, W41_STATE_DEFAULT);
             }
         } else if y < limit {
-            crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
@@ -3096,14 +3096,14 @@ pub unsafe fn fn_800c6630(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6630`] with the `0x80359110`/`0x803591D0` transitions.
+/// As [`d_line_mng_execute_state_left60_up`] with the `0x80359110`/`0x803591D0` transitions.
 ///
 /// # Safety
-/// As [`fn_800c6630`].
+/// As [`d_line_mng_execute_state_left60_up`].
 ///
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
-pub unsafe fn fn_800c6850(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_left60_down(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let offset = read_f64(W41_D_67B0);
     let step = line_mng.unk_60() * read_f32(W41_F_67B8);
@@ -3126,7 +3126,7 @@ pub unsafe fn fn_800c6850(obj: usize) {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(+0x50, border_y)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(line_mng.unk_50() as f64, border_y as f64));
+                let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(line_mng.unk_50() as f64, border_y as f64));
                 if kind == 0xc {
                     line_mng.set_unk_54(border_y);
                     w38_transition(obj, 0x8035_9110);
@@ -3138,7 +3138,7 @@ pub unsafe fn fn_800c6850(obj: usize) {
                 }
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
@@ -3156,7 +3156,7 @@ pub unsafe fn fn_800c6850(obj: usize) {
 
 /// Advances the third y-sheared eave by one frame.
 ///
-/// Same shape as [`fn_800c6850`] but with the `-0x67A8` speed scale, a negated
+/// Same shape as [`d_line_mng_execute_state_left60_down`] but with the `-0x67A8` speed scale, a negated
 /// `+0x38` and an additive slope term.
 ///
 /// # Original
@@ -3172,14 +3172,14 @@ pub unsafe fn fn_800c6850(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6850`].
+/// As [`d_line_mng_execute_state_left60_down`].
 ///
 /// # Safety
-/// As [`fn_800c6630`].
+/// As [`d_line_mng_execute_state_left60_up`].
 ///
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
-pub unsafe fn fn_800c6a70(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_right60_down(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let offset = read_f64(W41_D_67B0);
     let step = line_mng.unk_60() * read_f32(W41_F_67A8);
@@ -3202,7 +3202,7 @@ pub unsafe fn fn_800c6a70(obj: usize) {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(+0x50, border_y)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(line_mng.unk_50() as f64, border_y as f64));
+                let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(line_mng.unk_50() as f64, border_y as f64));
                 if kind == 0xc {
                     line_mng.set_unk_54(border_y);
                     w38_transition(obj, 0x8035_9110);
@@ -3214,7 +3214,7 @@ pub unsafe fn fn_800c6a70(obj: usize) {
                 }
             }
         } else {
-            crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+            crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67A8);
@@ -3232,8 +3232,8 @@ pub unsafe fn fn_800c6a70(obj: usize) {
 
 /// Advances the fourth y-sheared eave by one frame.
 ///
-/// Same shape as [`fn_800c6a70`] without the `-0x67B0` anchor offset; the
-/// low-y branch retries [`fn_800c4e50`] and the high-y branch transitions on
+/// Same shape as [`d_line_mng_execute_state_right60_down`] without the `-0x67B0` anchor offset; the
+/// low-y branch retries [`d_line_mng_mov_frm_leftupper`] and the high-y branch transitions on
 /// type 13 or 14.
 ///
 /// # Original
@@ -3250,14 +3250,14 @@ pub unsafe fn fn_800c6a70(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6a70`] with the `0x80359150`/`0x80359190` transitions.
+/// As [`d_line_mng_execute_state_right60_down`] with the `0x80359150`/`0x80359190` transitions.
 ///
 /// # Safety
-/// As [`fn_800c6630`].
+/// As [`d_line_mng_execute_state_left60_up`].
 ///
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
-pub unsafe fn fn_800c6c80(obj: usize) {
+pub unsafe fn d_line_mng_execute_state_right60_up(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
     let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
@@ -3275,13 +3275,13 @@ pub unsafe fn fn_800c6c80(obj: usize) {
         let limit = line_mng.unk_54();
         if limit - half <= line_mng.unk_44() {
             if limit <= line_mng.unk_44() {
-                crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
+                crate::platform::in_frame(0x800C_4E50, || d_line_mng_mov_frm_leftupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
             let border_y = limit - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(+0x50, border_y)` is queried.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(line_mng.unk_50() as f64, border_y as f64));
+            let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(line_mng.unk_50() as f64, border_y as f64));
             if kind == 0xd {
                 line_mng.set_unk_54(border_y);
                 w38_transition(obj, 0x8035_9150);
@@ -3331,7 +3331,7 @@ pub unsafe fn fn_800c6c80(obj: usize) {
 /// # Confidence
 /// high - the argument duplication is literal and [`interface_call3`] resolves
 /// the `+0x18` descriptor.
-pub unsafe fn fn_800c7550(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_c_d_line_mng_c_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -3339,7 +3339,7 @@ pub unsafe fn fn_800c7550(first: u32, second: u32) {
 // 0x800C7580
 // ---------------------------------------------------------------------------
 
-/// Second copy of the `0x802DCBFC` forwarding wrapper at [`fn_800c7550`].
+/// Second copy of the `0x802DCBFC` forwarding wrapper at [`s_f_state_id_c_d_line_mng_c_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800c7580` at `0x800C7580` (48 bytes)
@@ -3357,11 +3357,11 @@ pub unsafe fn fn_800c7550(first: u32, second: u32) {
 /// Whatever `0x802DCBFC` does.
 ///
 /// # Safety
-/// Same contract as [`fn_800c7550`].
+/// Same contract as [`s_f_state_id_c_d_line_mng_c_execute_state`].
 ///
 /// # Confidence
 /// high - the argument duplication is literal.
-pub unsafe fn fn_800c7580(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_c_d_line_mng_c_initialize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0xc, second, first);
 }
 
@@ -3398,7 +3398,7 @@ pub unsafe fn fn_800c7580(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the guard, the comma expression and both calls are literal.
-pub unsafe fn fn_800c8860(this: usize, free_count: i32) -> usize {
+pub unsafe fn s_f_state_id_c_d_line_mng_c_dt(this: usize, free_count: i32) -> usize {
     if this != 0 {
         platform::call2(W59_DESCRIPTOR_RELEASE, this as u32, 0);
         if free_count > 0 {
@@ -3435,7 +3435,7 @@ pub unsafe fn fn_800c8860(this: usize, free_count: i32) -> usize {
 ///
 /// # Confidence
 /// high - two loads and two stores, nothing else.
-pub unsafe fn fn_800c12b0(out: usize, actor: usize) {
+pub unsafe fn d_line_mng_get_pos(out: usize, actor: usize) {
     write_u32(out + MVec2::OFFSET_X, read_u32(actor + DLineMng::OFFSET_UNK_40));
     write_u32(out + MVec2::OFFSET_Y, read_u32(actor + DLineMng::OFFSET_UNK_44));
 }
@@ -3469,7 +3469,7 @@ pub unsafe fn fn_800c12b0(out: usize, actor: usize) {
 ///
 /// # Confidence
 /// high - the flag test, the negation and the store are literal.
-pub unsafe fn fn_800c1510(value: f32, actor: usize) {
+pub unsafe fn d_line_mng_set_base_speed(value: f32, actor: usize) {
     let line_mng = DLineMng::at(actor);
     let signed = if line_mng.unk_68() != 0 {
         -value
@@ -3510,7 +3510,7 @@ pub unsafe fn fn_800c1510(value: f32, actor: usize) {
 ///
 /// # Confidence
 /// high - the pair, the `f1` constant and the call are literal.
-pub unsafe fn fn_800c6e20(obj: usize, _heading: f32) {
+pub unsafe fn d_line_mng_initialize_state_circle(obj: usize, _heading: f32) {
     // observed: `lfs f1,-0x6800(r2)` before the call; the incoming `f1` is
     // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_6800), read_f32(W71_F_67A4)]);
@@ -3538,14 +3538,14 @@ pub unsafe fn fn_800c6e20(obj: usize, _heading: f32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Safety
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Confidence
 /// medium - the pair and the call are literal; the heading is a live-in `f1`.
-pub unsafe fn fn_800c6f00(obj: usize, _heading: f32) {
+pub unsafe fn d_line_mng_initialize_state_circle2x2_leftup(obj: usize, _heading: f32) {
     // observed: `lfs f1,-0x6818(r2)` before the call; the incoming `f1` is
     // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_6818), read_f32(W71_F_679C)]);
@@ -3574,14 +3574,14 @@ pub unsafe fn fn_800c6f00(obj: usize, _heading: f32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Safety
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Confidence
 /// high - pair and heading are both literal `r2` loads.
-pub unsafe fn fn_800c6f60(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_circle2x2_rightup(obj: usize) {
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_6844), read_f32(W71_F_679C)]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
     seed(read_f32(W71_F_6818), obj as u32, delta.as_ptr() as u32);
@@ -3607,14 +3607,14 @@ pub unsafe fn fn_800c6f60(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Safety
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Confidence
 /// medium - the pair and the call are literal; the heading is a live-in `f1`.
-pub unsafe fn fn_800c6fc0(obj: usize, _heading: f32) {
+pub unsafe fn d_line_mng_initialize_state_circle2x2_left_down(obj: usize, _heading: f32) {
     // observed: `lfs f1,-0x6818(r2)` before the call; the incoming `f1` is
     // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_6818), read_f32(W71_F_6844)]);
@@ -3643,15 +3643,15 @@ pub unsafe fn fn_800c6fc0(obj: usize, _heading: f32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6e20`]; the delta is zero so only the heading offset moves the
+/// As [`d_line_mng_initialize_state_circle`]; the delta is zero so only the heading offset moves the
 /// endpoint.
 ///
 /// # Safety
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Confidence
 /// high - both pair words are the same `0.0f` load and the heading is literal.
-pub unsafe fn fn_800c7020(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_circle2x2_right_down(obj: usize) {
     let zero = read_f32(W71_F_6844);
     let delta = crate::platform::GuestLocal::new( [zero, zero]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
@@ -3679,14 +3679,14 @@ pub unsafe fn fn_800c7020(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Safety
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Confidence
 /// high - pair and heading are both literal `r2` loads.
-pub unsafe fn fn_800c7080(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_circle4x4_rightup(obj: usize) {
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_6844), read_f32(W71_F_6794)]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
     seed(read_f32(W71_F_67E8), obj as u32, delta.as_ptr() as u32);
@@ -3712,14 +3712,14 @@ pub unsafe fn fn_800c7080(obj: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Safety
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Confidence
 /// high - the pair, the `f1` constant and the call are literal.
-pub unsafe fn fn_800c70e0(obj: usize, _heading: f32) {
+pub unsafe fn d_line_mng_initialize_state_circle4x4_left_up(obj: usize, _heading: f32) {
     // observed: `lfs f1,-0x67e8(r2)` before the call; the incoming `f1` is
     // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_67E8), read_f32(W71_F_6794)]);
@@ -3747,14 +3747,14 @@ pub unsafe fn fn_800c70e0(obj: usize, _heading: f32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Safety
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Confidence
 /// high - the pair, the `f1` constant and the call are literal.
-pub unsafe fn fn_800c7140(obj: usize, _heading: f32) {
+pub unsafe fn d_line_mng_initialize_state_circle4x4_left_down(obj: usize, _heading: f32) {
     // observed: `lfs f1,-0x67e8(r2)` before the call; the incoming `f1` is
     // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_67E8), read_f32(W71_F_6844)]);
@@ -3783,14 +3783,14 @@ pub unsafe fn fn_800c7140(obj: usize, _heading: f32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c7020`].
+/// As [`d_line_mng_initialize_state_circle2x2_right_down`].
 ///
 /// # Safety
-/// As [`fn_800c6e20`].
+/// As [`d_line_mng_initialize_state_circle`].
 ///
 /// # Confidence
 /// high - both pair words are the same `0.0f` load and the heading is literal.
-pub unsafe fn fn_800c71a0(obj: usize) {
+pub unsafe fn d_line_mng_initialize_state_circle4x4_right_down(obj: usize) {
     let zero = read_f32(W71_F_6844);
     let delta = crate::platform::GuestLocal::new( [zero, zero]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
@@ -3833,7 +3833,7 @@ pub unsafe fn fn_800c71a0(obj: usize) {
 ///
 /// # Confidence
 /// high - every store, vtable and call is literal.
-pub unsafe fn fn_800c0d70(this: usize) {
+pub unsafe fn d_line_mng_construct(this: usize) {
     let line_mng = DLineMng::at(this);
     platform::call5(
         W85_HEADER_INIT,
@@ -3882,7 +3882,7 @@ pub unsafe fn fn_800c0d70(this: usize) {
 
 /// Unlinks a lift object and frees it when the caller owns it.
 ///
-/// Identical twin of [`fn_800c10b0`]: the free only runs for a non-null object
+/// Identical twin of [`s_f_state_c_d_line_mng_c_dt`]: the free only runs for a non-null object
 /// and a positive ownership flag, and the object pointer is returned so the
 /// call can be chained.
 ///
@@ -3908,14 +3908,14 @@ pub unsafe fn fn_800c0d70(this: usize) {
 /// # Confidence
 /// medium - the guard and the store are literal; `0x802B9280` is printed with
 /// no arguments, so only its first slot (the object) is supplied.
-pub unsafe fn fn_800c1070(this: usize, owned: i32) -> usize {
+pub unsafe fn s_f_state_fct_c_d_line_mng_c_dt(this: usize, owned: i32) -> usize {
     if this != 0 && owned > 0 {
         platform::call1(W71_DELETE_ONE, this as u32);
     }
     this
 }
 
-/// Identical twin of [`fn_800c1070`].
+/// Identical twin of [`s_f_state_fct_c_d_line_mng_c_dt`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800c10b0` at `0x800C10B0` (64 bytes)
@@ -3937,8 +3937,8 @@ pub unsafe fn fn_800c1070(this: usize, owned: i32) -> usize {
 /// `this` must be a live allocation when non-null.
 ///
 /// # Confidence
-/// medium - same body as [`fn_800c1070`], same dropped-argument caveat.
-pub unsafe fn fn_800c10b0(this: usize, owned: i32) -> usize {
+/// medium - same body as [`s_f_state_fct_c_d_line_mng_c_dt`], same dropped-argument caveat.
+pub unsafe fn s_f_state_c_d_line_mng_c_dt(this: usize, owned: i32) -> usize {
     if this != 0 && owned > 0 {
         platform::call1(W71_DELETE_ONE, this as u32);
     }
@@ -3979,7 +3979,7 @@ pub unsafe fn fn_800c10b0(this: usize, owned: i32) -> usize {
 /// # Confidence
 /// medium - the guard and both copies are literal; the export prints the
 /// virtual call without arguments, but the receiver is still live in `r3`.
-pub unsafe fn fn_800c1230(this: usize) {
+pub unsafe fn d_line_mng_move(this: usize) {
     let line_mng = DLineMng::at(this);
     if line_mng.unk_67() == 0 {
         // observed 0x800C1250: `lwzu r12,0x6c(r3)` leaves `r3 = this + 0x6C`,
@@ -4026,7 +4026,7 @@ pub unsafe fn fn_800c1230(this: usize) {
 ///
 /// # Confidence
 /// high - both loops, the flag byte and all eight seed values are literal.
-pub unsafe fn fn_800c1810(this: usize) {
+pub unsafe fn d_line_mng_init_term_ck_pos(this: usize) {
     let zero = read_u32(W71_F_6844);
     let mut cursor = this;
     while cursor < this + DLineMng::OFFSET_UNK_18 {
@@ -4063,7 +4063,7 @@ pub unsafe fn fn_800c1810(this: usize) {
 /// Initialises an arm of the lift object and publishes its start point.
 ///
 /// The interpolation block at `+0x00..+0x37` is reset through
-/// [`fn_800c1810`], then `+0x38`/`+0x3C` become `0.0f`, the start point is
+/// [`d_line_mng_init_term_ck_pos`], then `+0x38`/`+0x3C` become `0.0f`, the start point is
 /// copied into `+0x40..+0x4C`, the speed goes to `+0x60`, and two grid-snapped
 /// coordinates are derived from the `-0x6848` step into `+0x50`/`+0x54`.
 /// The mode bytes at `+0x66`/`+0x67`/`+0x69` are written and the object
@@ -4097,10 +4097,10 @@ pub unsafe fn fn_800c1810(this: usize) {
 /// medium - every store is literal; the single argument of `0x800C1810` is not
 /// printed by Ghidra and is inferred to be `this` because the call empties the
 /// block immediately below the fields this body fills.
-pub unsafe fn fn_800c10f0(speed: f64, this: usize, point: usize, mode: u8, variant: u8) {
+pub unsafe fn d_line_mng_init(speed: f64, this: usize, point: usize, mode: u8, variant: u8) {
     let line_mng = DLineMng::at(this);
     line_mng.set_unk_69(mode);
-    fn_800c1810(this);
+    d_line_mng_init_term_ck_pos(this);
     let start_x = MVec2::at(point).x();
     let start_y = MVec2::at(point).y();
     let step = read_f32(W93_F_6848);
@@ -4133,7 +4133,7 @@ pub unsafe fn fn_800c10f0(speed: f64, this: usize, point: usize, mode: u8, varia
 /// `0x800C2030` only materialises the `f1` argument: it loads the block's zero
 /// float (`r2-0x6844`) and forwards its own `r3`..`r6` untouched, which is why
 /// Ghidra prints the call as taking one argument. The body keeps that shape by
-/// declaring the same four integer arguments as [`fn_800c1e90`] and forwarding
+/// declaring the same four integer arguments as [`line_segment_test_write_contact`] and forwarding
 /// them unchanged.
 ///
 /// # Original
@@ -4147,23 +4147,23 @@ pub unsafe fn fn_800c10f0(speed: f64, this: usize, point: usize, mode: u8, varia
 /// - `point`, `a`, `b`: forwarded unchanged in `r4`..`r6`.
 ///
 /// # Returns
-/// The [`fn_800c1e90`] result; `0x800C2160`/`0x800C2220` both test it in `r3`.
+/// The [`line_segment_test_write_contact`] result; `0x800C2160`/`0x800C2220` both test it in `r3`.
 ///
 /// # Side effects
-/// Whatever [`fn_800c1e90`] does on a hit.
+/// Whatever [`line_segment_test_write_contact`] does on a hit.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`]; the three forwarded pointers must be valid.
+/// Same as [`line_segment_test_write_contact`]; the three forwarded pointers must be valid.
 ///
 /// # Confidence
 /// medium - the single float argument is literal, and the pass-through of
 /// `r4`..`r6` is inferred from the shared callee's argument count.
-pub unsafe fn fn_800c2030(this: usize, point: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_width_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x6844, f2 = r2-0x6818.
     let slack = read_f32(W38_F_6818);
     let probe = crate::platform::GuestLocal::at_frame(8, [MVec2::at(point).x(), MVec2::at(point).y() - slack]);
     let target = probe.as_ptr() as usize;
-    crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W38_F_6844), slack))
+    crate::platform::in_frame(0x800C_1E90, || line_segment_test_write_contact(this, point, a, b, target, read_f32(W38_F_6844), slack))
 }
 
 // ---------------------------------------------------------------------------
@@ -4185,26 +4185,26 @@ pub unsafe fn fn_800c2030(this: usize, point: usize, a: usize, b: usize) -> u32 
 ///
 /// # Arguments
 /// - `this`: line object, whose `+0x6C` is the state interface.
-/// - `point`, `a`, `b`: forwarded to [`fn_800c1e90`].
+/// - `point`, `a`, `b`: forwarded to [`line_segment_test_write_contact`].
 ///
 /// # Returns
-/// The [`fn_800c1e90`] result.
+/// The [`line_segment_test_write_contact`] result.
 ///
 /// # Side effects
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`], plus a live `this+0x6C` interface.
+/// Same as [`line_segment_test_write_contact`], plus a live `this+0x6C` interface.
 ///
 /// # Confidence
 /// medium - the limit, the call and the transition are literal; the forwarded
-/// pointers are inferred as in [`fn_800c2030`].
-pub unsafe fn fn_800c2070(this: usize, point: usize, a: usize, b: usize) -> u32 {
+/// pointers are inferred as in [`d_line_mng_width_cross_chk`].
+pub unsafe fn d_line_mng_line0_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x680C, f2 = r2-0x6818.
     let slack = read_f32(W38_F_6818);
     let probe = crate::platform::GuestLocal::at_frame(8, [MVec2::at(point).x(), MVec2::at(point).y() - slack]);
     let target = probe.as_ptr() as usize;
-    let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_680C), slack));
+    let hit = crate::platform::in_frame(0x800C_1E90, || line_segment_test_write_contact(this, point, a, b, target, read_f32(W98_F_680C), slack));
     if hit != 0 {
         w38_transition(this, 0x8035_8E90);
     }
@@ -4215,7 +4215,7 @@ pub unsafe fn fn_800c2070(this: usize, point: usize, a: usize, b: usize) -> u32 
 // 0x800C2160
 // ---------------------------------------------------------------------------
 
-/// Runs [`fn_800c2030`] and enters the `0x80358FD0` state on a hit.
+/// Runs [`d_line_mng_width_cross_chk`] and enters the `0x80358FD0` state on a hit.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c2160` at `0x800C2160` (96 bytes)
@@ -4225,22 +4225,22 @@ pub unsafe fn fn_800c2070(this: usize, point: usize, a: usize, b: usize) -> u32 
 ///
 /// # Arguments
 /// - `this`: line object, whose `+0x6C` is the state interface.
-/// - `point`, `a`, `b`: forwarded to [`fn_800c2030`].
+/// - `point`, `a`, `b`: forwarded to [`d_line_mng_width_cross_chk`].
 ///
 /// # Returns
-/// The [`fn_800c2030`] result.
+/// The [`d_line_mng_width_cross_chk`] result.
 ///
 /// # Side effects
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c2030`].
+/// Same as [`d_line_mng_width_cross_chk`].
 ///
 /// # Confidence
 /// medium - the call and the transition are literal; `0x800C2030`'s argument
 /// list is dropped by the export, so the forwarding is inferred.
-pub unsafe fn fn_800c2160(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = crate::platform::in_frame(0x800C_2030, || fn_800c2030(this, point, a, b));
+pub unsafe fn d_line_mng_line3h_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
+    let hit = crate::platform::in_frame(0x800C_2030, || d_line_mng_width_cross_chk(this, point, a, b));
     if hit != 0 {
         w38_transition(this, 0x8035_8FD0);
     }
@@ -4251,9 +4251,9 @@ pub unsafe fn fn_800c2160(this: usize, point: usize, a: usize, b: usize) -> u32 
 // 0x800C2220
 // ---------------------------------------------------------------------------
 
-/// Runs [`fn_800c2030`] and enters the `0x80358F10` state on a hit.
+/// Runs [`d_line_mng_width_cross_chk`] and enters the `0x80358F10` state on a hit.
 ///
-/// Identical to [`fn_800c2160`] except for the state record.
+/// Identical to [`d_line_mng_line3h_cross_chk`] except for the state record.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c2220` at `0x800C2220` (96 bytes)
@@ -4263,21 +4263,21 @@ pub unsafe fn fn_800c2160(this: usize, point: usize, a: usize, b: usize) -> u32 
 ///
 /// # Arguments
 /// - `this`: line object, whose `+0x6C` is the state interface.
-/// - `point`, `a`, `b`: forwarded to [`fn_800c2030`].
+/// - `point`, `a`, `b`: forwarded to [`d_line_mng_width_cross_chk`].
 ///
 /// # Returns
-/// The [`fn_800c2030`] result.
+/// The [`d_line_mng_width_cross_chk`] result.
 ///
 /// # Side effects
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c2030`].
+/// Same as [`d_line_mng_width_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c2160`].
-pub unsafe fn fn_800c2220(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = crate::platform::in_frame(0x800C_2030, || fn_800c2030(this, point, a, b));
+/// medium - same reasoning as [`d_line_mng_line3h_cross_chk`].
+pub unsafe fn d_line_mng_line4_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
+    let hit = crate::platform::in_frame(0x800C_2030, || d_line_mng_width_cross_chk(this, point, a, b));
     if hit != 0 {
         w38_transition(this, 0x8035_8F10);
     }
@@ -4300,26 +4300,26 @@ pub unsafe fn fn_800c2220(this: usize, point: usize, a: usize, b: usize) -> u32 
 ///
 /// # Arguments
 /// - `this`: line object, whose `+0x6C` is the state interface.
-/// - `point`, `a`, `b`: forwarded to [`fn_800c1e90`].
+/// - `point`, `a`, `b`: forwarded to [`line_segment_test_write_contact`].
 ///
 /// # Returns
-/// The [`fn_800c1e90`] result.
+/// The [`line_segment_test_write_contact`] result.
 ///
 /// # Side effects
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - the limit, the call and the transition are literal; the forwarded
-/// pointers are inferred as in [`fn_800c2030`].
-pub unsafe fn fn_800c22e0(this: usize, point: usize, a: usize, b: usize) -> u32 {
+/// pointers are inferred as in [`d_line_mng_width_cross_chk`].
+pub unsafe fn d_line_mng_line7_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x6804, f2 = r2-0x6818.
     let slack = read_f32(W38_F_6818);
     let probe = crate::platform::GuestLocal::at_frame(8, [MVec2::at(point).x(), MVec2::at(point).y() - slack]);
     let target = probe.as_ptr() as usize;
-    let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_6804), slack));
+    let hit = crate::platform::in_frame(0x800C_1E90, || line_segment_test_write_contact(this, point, a, b, target, read_f32(W98_F_6804), slack));
     if hit != 0 {
         w38_transition(this, 0x8035_9010);
     }
@@ -4342,27 +4342,27 @@ pub unsafe fn fn_800c22e0(this: usize, point: usize, a: usize, b: usize) -> u32 
 ///
 /// # Arguments
 /// - `this`: line object, whose `+0x6C` is the state interface.
-/// - `point`, `a`, `b`: forwarded to [`fn_800c1e90`].
+/// - `point`, `a`, `b`: forwarded to [`line_segment_test_write_contact`].
 ///
 /// # Returns
-/// The [`fn_800c1e90`] result.
+/// The [`line_segment_test_write_contact`] result.
 ///
 /// # Side effects
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - the limit, the call and the transition are literal; the forwarded
-/// pointers are inferred as in [`fn_800c2030`].
-pub unsafe fn fn_800c24f0(this: usize, point: usize, a: usize, b: usize) -> u32 {
+/// pointers are inferred as in [`d_line_mng_width_cross_chk`].
+pub unsafe fn d_line_mng_line_b_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x + f2, y - r2-0x6818), f1 = r2-0x67F8,
     // f2 = r2-0x6800.
     let slack = read_f32(W38_F_6800);
     let probe = crate::platform::GuestLocal::at_frame(8, [MVec2::at(point).x() + slack, MVec2::at(point).y() - read_f32(W38_F_6818)]);
     let target = probe.as_ptr() as usize;
-    let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_67F8), slack));
+    let hit = crate::platform::in_frame(0x800C_1E90, || line_segment_test_write_contact(this, point, a, b, target, read_f32(W98_F_67F8), slack));
     if hit != 0 {
         w38_transition(this, 0x8035_9110);
     }
@@ -4385,26 +4385,26 @@ pub unsafe fn fn_800c24f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 ///
 /// # Arguments
 /// - `this`: line object, whose `+0x6C` is the state interface.
-/// - `point`, `a`, `b`: forwarded to [`fn_800c1e90`].
+/// - `point`, `a`, `b`: forwarded to [`line_segment_test_write_contact`].
 ///
 /// # Returns
-/// The [`fn_800c1e90`] result.
+/// The [`line_segment_test_write_contact`] result.
 ///
 /// # Side effects
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - the limit, the call and the transition are literal; the forwarded
-/// pointers are inferred as in [`fn_800c2030`].
-pub unsafe fn fn_800c2610(this: usize, point: usize, a: usize, b: usize) -> u32 {
+/// pointers are inferred as in [`d_line_mng_width_cross_chk`].
+pub unsafe fn d_line_mng_line_d_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x + f2, y), f1 = r2-0x67F4, f2 = r2-0x6800.
     let slack = read_f32(W38_F_6800);
     let probe = crate::platform::GuestLocal::at_frame(8, [MVec2::at(point).x() + slack, MVec2::at(point).y()]);
     let target = probe.as_ptr() as usize;
-    let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_67F4), slack));
+    let hit = crate::platform::in_frame(0x800C_1E90, || line_segment_test_write_contact(this, point, a, b, target, read_f32(W98_F_67F4), slack));
     if hit != 0 {
         w38_transition(this, 0x8035_9190);
     }
@@ -4449,7 +4449,7 @@ pub unsafe fn fn_800c2610(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - every load, store and call is literal; the pass-through of `this`
 /// as the slide's third argument is inferred from the shared `r3`.
-pub unsafe fn fn_800c6e70(this: usize) {
+pub unsafe fn d_line_mng_execute_state_circle(this: usize) {
     let line_mng = DLineMng::at(this);
     let saved_z = read_u32(this + DLineMng::OFFSET_UNK_44);
     let saved_x = read_u32(this + DLineMng::OFFSET_UNK_40);
@@ -4477,9 +4477,9 @@ pub unsafe fn fn_800c6e70(this: usize) {
 ///
 /// Both endpoints are re-based on the reference pair, then the body rejects the
 /// segment unless it crosses the reference x axis, computes its slope/intercept
-/// with [`fn_800c19e0`], and reports a hit when the intercept (`local_38`, not
+/// with [`d_line_mng_line_cross_slope_check`], and reports a hit when the intercept (`local_38`, not
 /// the slope) lies in the `-0x6814..(-0x6810 + limit)` window and
-/// [`fn_800c1a40`] confirms the y span.
+/// [`d_line_mng_line_cross_range_check`] confirms the y span.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c1c80` at `0x800C1C80` (400 bytes)
@@ -4511,9 +4511,9 @@ pub unsafe fn fn_800c6e70(this: usize) {
 ///
 /// # Confidence
 /// medium - every rebase, guard and store is literal; the `local_38` output is
-/// the intercept by [`fn_800c19e0`]'s documented argument order, and the pair
+/// the intercept by [`d_line_mng_line_cross_slope_check`]'s documented argument order, and the pair
 /// load is assumed to be plain `f32`.
-pub unsafe fn fn_800c1c80(
+pub unsafe fn d_line_mng_line_cross_chk2(
     limit: f32,
     reference: usize,
     p: usize,
@@ -4540,7 +4540,7 @@ pub unsafe fn fn_800c1c80(
     if px == zero || qx == zero || ((zero <= px || zero <= qx) && (px < zero || qx < zero)) {
         let mut slope = crate::platform::GuestLocal::<f32>::new( 0f32);
         let mut intercept = crate::platform::GuestLocal::<f32>::new( 0f32);
-        let non_vertical = fn_800c19e0(
+        let non_vertical = d_line_mng_line_cross_slope_check(
             p,
             q,
             (slope.as_mut_ptr() as *mut f32) as usize,
@@ -4560,7 +4560,7 @@ pub unsafe fn fn_800c1c80(
             let upper = (read_f32(W38_F_6810) + limit) as f32 as f64;
             if value >= lower
                 && value <= upper
-                && fn_800c1a40(m_vec2.y() as f64, m_vec2_view.y() as f64, value) != 0
+                && d_line_mng_line_cross_range_check(m_vec2.y() as f64, m_vec2_view.y() as f64, value) != 0
             {
                 write_f32(out, value as f32);
                 return 1;
@@ -4576,14 +4576,14 @@ pub unsafe fn fn_800c1c80(
 // 0x800C1F20
 // ---------------------------------------------------------------------------
 
-/// Runs [`fn_800c1c80`] on the half-extent-adjusted query point and writes the
+/// Runs [`d_line_mng_line_cross_chk2`] on the half-extent-adjusted query point and writes the
 /// contact into the line object.
 ///
 /// The query pair is offset by `-0x6818` on x and `-0x6818` on y (the export
 /// really is asymmetric: `+` on x, `-` on y), the two segment endpoints are
 /// copied verbatim, and on a hit the adjusted x and the shifted intercept go to
 /// `+0x40`/`+0x44` while the raw query pair goes to `+0x50`/`+0x54`. The final
-/// guard flips the line through [`fn_800c1780`] when `+0x3C`/`+0x60` straddle
+/// guard flips the line through [`d_line_mng_change_dir`] when `+0x3C`/`+0x60` straddle
 /// zero.
 ///
 /// # Original
@@ -4600,14 +4600,14 @@ pub unsafe fn fn_800c1c80(
 /// - `this`: line object (`+0x40`/`+0x44` contact point, `+0x50`/`+0x54` query).
 /// - `point`: address of the `[x, y]` query pair.
 /// - `a`, `b`: addresses of the two segment endpoints.
-/// - `limit`: `param_1`, forwarded to [`fn_800c1c80`].
+/// - `limit`: `param_1`, forwarded to [`d_line_mng_line_cross_chk2`].
 ///
 /// # Returns
-/// The [`fn_800c1c80`] result.
+/// The [`d_line_mng_line_cross_chk2`] result.
 ///
 /// # Side effects
 /// Writes the contact/query fields and may flip the line through
-/// [`fn_800c1780`].
+/// [`d_line_mng_change_dir`].
 ///
 /// # Safety
 /// All three point pointers must be readable for eight bytes, `this` writable
@@ -4616,7 +4616,7 @@ pub unsafe fn fn_800c1c80(
 /// # Confidence
 /// medium - every offset, store and guard is literal; the incoming `limit` is a
 /// forwarded float register the export does not print for this function.
-pub unsafe fn fn_800c1f20(
+pub unsafe fn d_line_mng_height_cross_chk(
     this: usize,
     point: usize,
     a: usize,
@@ -4637,7 +4637,7 @@ pub unsafe fn fn_800c1f20(
     // observed 0x800C1F28: `f1` is the `r2-0x6818` half extent loaded at entry
     // and still live at `bl 0x800C1C80`; the incoming `f1` is not used.
     let _ = limit;
-    let hit = crate::platform::in_frame(0x800C_1C80, || fn_800c1c80(
+    let hit = crate::platform::in_frame(0x800C_1C80, || d_line_mng_line_cross_chk2(
         half,
         query.as_mut_ptr() as usize,
         first.as_mut_ptr() as usize,
@@ -4655,10 +4655,10 @@ pub unsafe fn fn_800c1f20(
         let zero = read_f32(W38_F_6844);
         if line_mng.unk_3c() < zero {
             if line_mng.unk_60() > zero {
-                fn_800c1780(this);
+                d_line_mng_change_dir(this);
             }
         } else if line_mng.unk_60() < zero {
-            fn_800c1780(this);
+            d_line_mng_change_dir(this);
         }
     }
     hit
@@ -4689,12 +4689,12 @@ pub unsafe fn fn_800c1f20(
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - both limits and the transition are literal; the four forwarded
 /// registers are inferred from the shared callee.
-pub unsafe fn fn_800c20f0(this: usize, point: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_line1_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r4 (the point) as well.
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W102_F_6808) as f64,
@@ -4715,7 +4715,7 @@ pub unsafe fn fn_800c20f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 // 0x800C21C0
 // ---------------------------------------------------------------------------
 
-/// Runs [`fn_800c1f20`] and enters the `0x80358F90` state on a hit.
+/// Runs [`d_line_mng_height_cross_chk`] and enters the `0x80358F90` state on a hit.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c21c0` at `0x800C21C0` (96 bytes)
@@ -4725,24 +4725,24 @@ pub unsafe fn fn_800c20f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 ///
 /// # Arguments
 /// - `this`: line object, whose `+0x6C` is the state interface.
-/// - `point`, `a`, `b`: forwarded to [`fn_800c1f20`].
+/// - `point`, `a`, `b`: forwarded to [`d_line_mng_height_cross_chk`].
 /// - `limit`: forwarded float register (`f1`).
 ///
 /// # Returns
-/// The [`fn_800c1f20`] result.
+/// The [`d_line_mng_height_cross_chk`] result.
 ///
 /// # Side effects
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1f20`].
+/// Same as [`d_line_mng_height_cross_chk`].
 ///
 /// # Confidence
 /// medium - the call and the transition are literal; the callee's argument list
 /// is dropped by the export, so the four registers and the float are inferred
-/// from [`fn_800c1f20`]'s own body.
-pub unsafe fn fn_800c21c0(this: usize, point: usize, a: usize, b: usize, limit: f32) -> u32 {
-    let hit = crate::platform::in_frame(0x800C_1F20, || fn_800c1f20(this, point, a, b, limit));
+/// from [`d_line_mng_height_cross_chk`]'s own body.
+pub unsafe fn d_line_mng_line3v_cross_chk(this: usize, point: usize, a: usize, b: usize, limit: f32) -> u32 {
+    let hit = crate::platform::in_frame(0x800C_1F20, || d_line_mng_height_cross_chk(this, point, a, b, limit));
     if hit != 0 {
         w38_transition(this, 0x8035_8F90);
     }
@@ -4753,9 +4753,9 @@ pub unsafe fn fn_800c21c0(this: usize, point: usize, a: usize, b: usize, limit: 
 // 0x800C2280
 // ---------------------------------------------------------------------------
 
-/// Runs [`fn_800c1f20`] and enters the `0x80358F50` state on a hit.
+/// Runs [`d_line_mng_height_cross_chk`] and enters the `0x80358F50` state on a hit.
 ///
-/// Identical to [`fn_800c21c0`] except for the state record.
+/// Identical to [`d_line_mng_line3v_cross_chk`] except for the state record.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c2280` at `0x800C2280` (96 bytes)
@@ -4765,22 +4765,22 @@ pub unsafe fn fn_800c21c0(this: usize, point: usize, a: usize, b: usize, limit: 
 ///
 /// # Arguments
 /// - `this`: line object, whose `+0x6C` is the state interface.
-/// - `point`, `a`, `b`: forwarded to [`fn_800c1f20`].
+/// - `point`, `a`, `b`: forwarded to [`d_line_mng_height_cross_chk`].
 /// - `limit`: forwarded float register (`f1`).
 ///
 /// # Returns
-/// The [`fn_800c1f20`] result.
+/// The [`d_line_mng_height_cross_chk`] result.
 ///
 /// # Side effects
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1f20`].
+/// Same as [`d_line_mng_height_cross_chk`].
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_800c21c0`].
-pub unsafe fn fn_800c2280(this: usize, point: usize, a: usize, b: usize, limit: f32) -> u32 {
-    let hit = crate::platform::in_frame(0x800C_1F20, || fn_800c1f20(this, point, a, b, limit));
+/// medium - same reasoning as [`d_line_mng_line3v_cross_chk`].
+pub unsafe fn d_line_mng_line5_cross_chk(this: usize, point: usize, a: usize, b: usize, limit: f32) -> u32 {
+    let hit = crate::platform::in_frame(0x800C_1F20, || d_line_mng_height_cross_chk(this, point, a, b, limit));
     if hit != 0 {
         w38_transition(this, 0x8035_8F50);
     }
@@ -4811,11 +4811,11 @@ pub unsafe fn fn_800c2280(this: usize, point: usize, a: usize, b: usize, limit: 
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - both limits and the transition are literal.
-pub unsafe fn fn_800c2360(this: usize, point: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_line8_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8, the point with its y lowered by `W38_F_6800`.
     let lowered = crate::platform::GuestLocal::at_frame(8, [MVec2::at(point).x(), MVec2::at(point).y() - read_f32(W38_F_6800)]);
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
@@ -4857,11 +4857,11 @@ pub unsafe fn fn_800c2360(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - both limits and the transition are literal.
-pub unsafe fn fn_800c23f0(this: usize, point: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_line9_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r4 (the point) as well.
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W102_F_67FC) as f64,
@@ -4885,7 +4885,7 @@ pub unsafe fn fn_800c23f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// Runs the line test with the `-0x67FC`/`-0x6818` pair and enters the
 /// `0x803590D0` state on a hit.
 ///
-/// Identical to [`fn_800c23f0`] except for the state record.
+/// Identical to [`d_line_mng_line9_cross_chk`] except for the state record.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c2460` at `0x800C2460` (132 bytes)
@@ -4904,11 +4904,11 @@ pub unsafe fn fn_800c23f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - both limits and the transition are literal.
-pub unsafe fn fn_800c2460(this: usize, point: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_line_a_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8, the point with its y lowered by `W38_F_6800`.
     let lowered = crate::platform::GuestLocal::at_frame(8, [MVec2::at(point).x(), MVec2::at(point).y() - read_f32(W38_F_6800)]);
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
@@ -4950,11 +4950,11 @@ pub unsafe fn fn_800c2460(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - both limits and the transition are literal.
-pub unsafe fn fn_800c2580(this: usize, point: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_line_c_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8, the point with its y lowered by `W38_F_6818`.
     let lowered = crate::platform::GuestLocal::at_frame(8, [MVec2::at(point).x(), MVec2::at(point).y() - read_f32(W38_F_6818)]);
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
@@ -4996,11 +4996,11 @@ pub unsafe fn fn_800c2580(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// Stores the contact point on a hit and calls the `+0x18` transition slot.
 ///
 /// # Safety
-/// Same as [`fn_800c1e90`].
+/// Same as [`line_segment_test_write_contact`].
 ///
 /// # Confidence
 /// medium - both limits and the transition are literal.
-pub unsafe fn fn_800c2690(this: usize, point: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_line_e_cross_chk(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r4 (the point) as well.
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W98_F_67F4) as f64,
@@ -5024,8 +5024,8 @@ pub unsafe fn fn_800c2690(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// Asks the line-type query about the seven `[x, y]` nodes of a line object.
 ///
 /// The seven eight-byte nodes start at the object itself and end at `+0x38`.
-/// Each pair is handed to [`fn_800c17a0`] as two doubles. The first node whose
-/// kind is `0x22` flips the line through [`fn_800c1780`] when `+0x69` is clear,
+/// Each pair is handed to [`d_line_mng_get_line_unit_no`] as two doubles. The first node whose
+/// kind is `0x22` flips the line through [`d_line_mng_change_dir`] when `+0x69` is clear,
 /// sets the `+0x6A` contact byte and returns `1`; no match returns `0`.
 ///
 /// # Original
@@ -5055,8 +5055,8 @@ pub unsafe fn fn_800c2690(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - the loop bounds, the kind test and the two writes are literal; the
 /// per-node argument pair follows the `(double)*param_3, (double)param_3[1]`
-/// call shape that [`fn_800c3ca0`] spells out for the same callee.
-pub unsafe fn fn_800c18b0(this: usize) -> u32 {
+/// call shape that [`d_line_mng_mov_to_rightupper`] spells out for the same callee.
+pub unsafe fn d_line_mng_check_term(this: usize) -> u32 {
     let line_mng = DLineMng::at(this);
     let step = read_f32(W93_F_6848);
     let origin_x = line_mng.unk_40();
@@ -5070,9 +5070,9 @@ pub unsafe fn fn_800c18b0(this: usize) -> u32 {
         let yq = crate::platform::fadds(origin_y as f64, read_f32(cursor + DLineMng::OFFSET_UNK_4) as f64) as f32 / step;
         let x = crate::platform::fmuls(step as f64, (xq as i32 as f32) as f64) as f64;
         let y = crate::platform::fmuls(step as f64, (yq as i32 as f32) as f64) as f64;
-        if crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(x, y)) == 0x22 {
+        if crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(x, y)) == 0x22 {
             if line_mng.unk_69() == 0 {
-                fn_800c1780(this);
+                d_line_mng_change_dir(this);
             }
             line_mng.set_unk_6a(1);
             return 1;
@@ -5091,11 +5091,11 @@ pub unsafe fn fn_800c18b0(this: usize) -> u32 {
 /// Tests where a segment crosses the `limit` line, with an anchor-relative
 /// window check.
 ///
-/// Both endpoints are rebased on `anchor`, then handed to [`fn_800c19e0`]. For
+/// Both endpoints are rebased on `anchor`, then handed to [`d_line_mng_line_cross_slope_check`]. For
 /// a vertical pair the crossing is `x = b.x`; otherwise the slope/intercept
 /// pair gives `t = intercept / (limit - slope)`. The crossing is accepted when
 /// it lies between `r2-0x6814` and `r2-0x6810 + span` and the matching
-/// coordinate span test ([`fn_800c1a40`]) passes; on success the anchor is
+/// coordinate span test ([`d_line_mng_line_cross_range_check`]) passes; on success the anchor is
 /// added back and `1` is returned.
 ///
 /// # Original
@@ -5130,7 +5130,7 @@ pub unsafe fn fn_800c18b0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every branch, window and store is literal; the third `f3` argument
 /// of the span test is dropped by the export and is inferred to be `out`.
-pub unsafe fn fn_800c1a90(
+pub unsafe fn d_line_mng_line_cross_chk1(
     limit: f64,
     span: f64,
     anchor: usize,
@@ -5151,7 +5151,7 @@ pub unsafe fn fn_800c1a90(
 
     let mut slope = crate::platform::GuestLocal::new( [0f32; 1]);
     let mut intercept = crate::platform::GuestLocal::new( [0f32; 1]);
-    let non_vertical = fn_800c19e0(
+    let non_vertical = d_line_mng_line_cross_slope_check(
         a,
         b,
         slope.as_mut_ptr() as usize,
@@ -5164,7 +5164,7 @@ pub unsafe fn fn_800c1a90(
             m_vec2_view_out.set_x(bx);
             m_vec2_view_out.set_y((limit * bx as f64) as f32);
             let probe = m_vec2_view_out.y() as f64;
-            if fn_800c1a40(m_vec2_view.y() as f64, m_vec2_view_b.y() as f64, probe) != 0 {
+            if d_line_mng_line_cross_range_check(m_vec2_view.y() as f64, m_vec2_view_b.y() as f64, probe) != 0 {
                 w106_shift_point(out, anchor);
                 return 1;
             }
@@ -5189,7 +5189,7 @@ pub unsafe fn fn_800c1a90(
     let upper = (read_f32(W38_F_6810) as f64 + span) as f32;
     if read_f32(W106_F_6814) <= crossing
         && crossing <= upper
-        && fn_800c1a40(m_vec2_view.x() as f64, m_vec2_view_b.x() as f64, crossing as f64) != 0
+        && d_line_mng_line_cross_range_check(m_vec2_view.x() as f64, m_vec2_view_b.x() as f64, crossing as f64) != 0
     {
         w106_shift_point(out, anchor);
         return 1;
@@ -5236,8 +5236,8 @@ pub unsafe fn fn_800c1a90(
 ///
 /// # Confidence
 /// medium - all five stores and both trig calls are literal; the fixed-point
-/// prologue is reproduced as a cast (same reading as [`fn_800b3000`]).
-pub unsafe fn fn_800c3a10(step: f64, this: usize, offset: usize) {
+/// prologue is reproduced as a cast (same reading as [`d_game_com_calc_xy`]).
+pub unsafe fn d_line_mng_circle_nextpos_set(step: f64, this: usize, offset: usize) {
     let line_mng = DLineMng::at(this);
     let x = line_mng.unk_50() + MVec2::at(offset).x();
     let y = line_mng.unk_54() + MVec2::at(offset).y();
@@ -5292,7 +5292,7 @@ pub unsafe fn fn_800c3a10(step: f64, this: usize, offset: usize) {
 ///
 /// # Confidence
 /// high - every store, constant and truncation is literal.
-pub unsafe fn fn_800c4f50(step: f64, rate: f64, this: usize) {
+pub unsafe fn d_line_mng_move_on_circle_speedset(step: f64, rate: f64, this: usize) {
     let line_mng = DLineMng::at(this);
     let speed = line_mng.unk_60();
     // observed 0x800C4F8C: `fmuls f3,f3,f2` (Broadway's 25-bit frC).
@@ -5322,13 +5322,13 @@ pub unsafe fn fn_800c4f50(step: f64, rate: f64, this: usize) {
 /// Advances one line state by a step, retrying through the two neighbour
 /// machines and rolling back on contact.
 ///
-/// The frame saves `+0x40`/`+0x44`/`+100`, runs [`fn_800c4f50`], then asks
-/// [`fn_800c18b0`] whether the move hit anything. On a hit the three words are
+/// The frame saves `+0x40`/`+0x44`/`+100`, runs [`d_line_mng_move_on_circle_speedset`], then asks
+/// [`d_line_mng_check_term`] whether the move hit anything. On a hit the three words are
 /// restored and `+0x38`/`+0x3C` are negated. Otherwise the heading selects a
 /// retry point: below `0x4000` (and for every negative angle) the point is
-/// `([+0x50] + step - half, [+0x54])` handed to [`fn_800c4b50`] with flag `1`,
+/// `([+0x50] + step - half, [+0x54])` handed to [`d_line_mng_mov_frm_rightupper`] with flag `1`,
 /// while `0x4000..0x7FFF` uses `([+0x50], [+0x54] - step + half)` and
-/// [`fn_800c4c50`].
+/// [`d_line_mng_mov_frm_leftlower`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800c51a0` at `0x800C51A0` (316 bytes)
@@ -5344,8 +5344,8 @@ pub unsafe fn fn_800c4f50(step: f64, rate: f64, this: usize) {
 ///   exposed as `rate` because the export never sources it.
 ///
 /// # Arguments
-/// - `step`: frame distance (`f1`), forwarded to [`fn_800c4f50`].
-/// - `rate`: turn rate (`f2`), forwarded to [`fn_800c4f50`].
+/// - `step`: frame distance (`f1`), forwarded to [`d_line_mng_move_on_circle_speedset`].
+/// - `rate`: turn rate (`f2`), forwarded to [`d_line_mng_move_on_circle_speedset`].
 /// - `this`: line object.
 ///
 /// # Returns
@@ -5362,13 +5362,13 @@ pub unsafe fn fn_800c4f50(step: f64, rate: f64, this: usize) {
 /// medium - every branch, store and constant is literal; the `f2` turn rate is
 /// the register the export drops, exposed as a parameter instead of a guessed
 /// constant.
-pub unsafe fn fn_800c51a0(step: f64, rate: f64, this: usize) {
+pub unsafe fn d_line_mng_move_on_circle2(step: f64, rate: f64, this: usize) {
     let line_mng = DLineMng::at(this);
     let saved_x = read_u32(this + DLineMng::OFFSET_UNK_40);
     let saved_y = read_u32(this + DLineMng::OFFSET_UNK_44);
     let saved_angle = line_mng.unk_64();
-    crate::platform::in_frame(0x800C_4F50, || fn_800c4f50(step, rate, this));
-    if crate::platform::in_frame(0x800C_18B0, || fn_800c18b0(this)) == 0 {
+    crate::platform::in_frame(0x800C_4F50, || d_line_mng_move_on_circle_speedset(step, rate, this));
+    if crate::platform::in_frame(0x800C_18B0, || d_line_mng_check_term(this)) == 0 {
         let angle = line_mng.unk_64() as i16 as i32;
         let below_quarter = ((angle - 0x4000) as i16) < 0;
         if below_quarter {
@@ -5378,7 +5378,7 @@ pub unsafe fn fn_800c51a0(step: f64, rate: f64, this: usize) {
                 line_mng.unk_54(),
             ]);
             line_mng.set_unk_38(-line_mng.unk_60());
-            crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(this, point.as_mut_ptr() as usize, 1));
+            crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(this, point.as_mut_ptr() as usize, 1));
         } else if (angle - 0x8000) as i16 >= 0 {
             line_mng.set_unk_38(read_f32(W38_F_6844));
             let mut point = crate::platform::GuestLocal::new( [
@@ -5386,7 +5386,7 @@ pub unsafe fn fn_800c51a0(step: f64, rate: f64, this: usize) {
                 ((line_mng.unk_54() as f64 - step) as f32) + read_f32(W38_F_6818),
             ]);
             line_mng.set_unk_3c(-line_mng.unk_60());
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(this, point.as_mut_ptr() as usize, 1));
+            crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(this, point.as_mut_ptr() as usize, 1));
         }
     } else {
         write_u32(this + DLineMng::OFFSET_UNK_40, saved_x);

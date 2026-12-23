@@ -33,7 +33,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the gate and all three calls are explicit.
-pub unsafe fn fn_806b98c0(actor: usize) {
+pub unsafe fn da_kokoopa_search_fire_execute_state_wait(actor: usize) {
     // observed: the C drops the `this` argument of 0x806B96F0; it stays in r3.
     fn_806b96f0(actor);
     if DaKokoopaSearchFire::at(actor as usize).unk_460() != 0 {
@@ -69,7 +69,7 @@ pub unsafe fn fn_806b98c0(actor: usize) {
 /// # Confidence
 /// high - every store and both angle corrections are explicit. `0x806B9800`
 /// is GQR-rejected and stays an address-only call.
-pub unsafe fn fn_806b9930(actor: usize) {
+pub unsafe fn da_kokoopa_search_fire_initialize_state_move(actor: usize) {
     let player = abi_call1!(0x8016_2590, actor) as usize;
 
     abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
@@ -172,7 +172,7 @@ pub unsafe fn fn_806b9c60(actor: usize) {
 /// # Confidence
 /// medium - both `qr3` loads are u16 (GQR3 = 0x00050005) and every branch is
 /// literal; the two imports and the `0x80429CA8` bitmask are named, not resolved.
-pub unsafe fn fn_806b9a30(this: usize) {
+pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
     // unknown: 0x80162590(this) returns `*(this[0x10] + 0x10)` or 0 - a manager
     // pointer derived from the actor; its result is only forwarded to the two
     // imports below.
@@ -262,7 +262,7 @@ pub unsafe fn fn_806b9a30(this: usize) {
 /// `mr r3,r31` from the prologue then `bl 0x806b9720`, so the actor pointer is
 /// passed; the `+0xE0` slot is loaded from `+0x60` and the release target is
 /// the same one used by [`fn_806b1be0`].
-pub unsafe fn fn_806b9cb0(this: usize) {
+pub unsafe fn da_kokoopa_search_fire_initialize_state_hit(this: usize) {
     fn_806b9720(this);
     actor_method0(this, 0xE0);
     abi_call1!(0x8016_2510, this);
@@ -296,7 +296,7 @@ pub unsafe fn fn_806b9cb0(this: usize) {
 /// # Confidence
 /// high - every vtable, offset and store is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806b8e70() -> usize {
+pub unsafe fn da_kokoopa_search_fire_c_class_init() -> usize {
     // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
     let actor = abi_call1!(0x8016_28C0, 0x6D8) as usize;
     if actor != 0 {
@@ -344,7 +344,7 @@ pub unsafe fn fn_806b8e70() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object from [`fn_806b8e70`]; accessor `+0x3D0`, resource
+/// * `actor` - object from [`da_kokoopa_search_fire_c_class_init`]; accessor `+0x3D0`, resource
 ///   `+0x3EC`, model `+0x3F0`, animation `+0x430`, binding `+0x434`.
 ///
 /// # Returns

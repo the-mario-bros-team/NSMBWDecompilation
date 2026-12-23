@@ -1,7 +1,7 @@
 //! `daWmJugem_c`: the Lakitu cloud actor (`jugem` and `cloud` models), 5
 //! functions.
 //!
-//! Start at [`fn_80790840`] (it loads the models). The fields are typed by the
+//! Start at [`da_wm_jugem_create_model`] (it loads the models). The fields are typed by the
 //! [`DaWmJugem`] view of guest memory (`layouts/worldmap/daWmJugem_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -56,7 +56,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_AD90;
 /// medium - every store and call is literal; the base constructor `0x800F5FD0`
 /// is printed without its `this` argument, which is re-supplied from the call
 /// site, and the role of `+0x7FC` is unknown.
-pub unsafe fn fn_80790470(object: usize) -> usize {
+pub unsafe fn da_wm_jugem_ctor(object: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, object);
     platform::write_u32(object + 0x60, 0x8031_BF68);
@@ -149,7 +149,7 @@ pub unsafe fn fn_807907b0(this: usize) -> u32 {
 /// medium - the strides, both pane names and the animation names are literal;
 /// the callees are unnamed NW4R helpers whose argument order follows the other
 /// loaders in this file.
-pub unsafe fn fn_80790840(this: usize) {
+pub unsafe fn da_wm_jugem_create_model(this: usize) {
     let jugem = DaWmJugem::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,

@@ -44,7 +44,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - every call and literal is observed; the `+2`/`+0xC` fields are used
 /// as the iterator's count/source pair without a printed role.
-pub unsafe fn fn_800c0ae0() -> u32 {
+pub unsafe fn d_light_init() -> u32 {
     let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
     let mut iterator = crate::platform::GuestLocal::new( [0u32;
  2]);
@@ -120,7 +120,7 @@ pub unsafe fn fn_800c0ae0() -> u32 {
 /// medium - the bounds check, stride and all six calls are literal; three
 /// products with `r2-0x684C` are computed into stack locals that the C never
 /// reads again, so they are not reproduced.
-pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
+pub unsafe fn d_light_set_far_light(index: i32, key: u32, vector: usize) -> u32 {
     let m_vec3 = MVec3::at(vector);
     let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
     if index < 0 || SLightTableS::at(table).unk_0() as i32 <= index {
@@ -188,7 +188,7 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the stride and the four byte stores are literal.
-pub unsafe fn fn_800c0cf0(index: i32, colour: usize) -> u32 {
+pub unsafe fn d_light_set_amb(index: i32, colour: usize) -> u32 {
     let m_color = MColor::at(colour);
     let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
     if index < 0 || SLightTableS::at(table).unk_0() as i32 <= index {

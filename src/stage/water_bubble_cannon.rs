@@ -24,19 +24,19 @@ use crate::game::bases::*;
 ///
 /// # Side effects
 /// Resolves the handle with `0x80162D00`; when the target's state byte
-/// `+0x3DC` is `1`, calls [`fn_80750db0`] to spawn type `0x17B`.
+/// `+0x3DC` is `1`, calls [`water_bubble_cannon_spawn_actor`] to spawn type `0x17B`.
 ///
 /// # Safety
 /// `actor` must be live; `+0x520` must be `0` or a valid actor handle.
 ///
 /// # Confidence
 /// high - the null guard, resolve call and state comparison are explicit.
-pub unsafe fn fn_80750f20(actor: usize) {
+pub unsafe fn da_water_bubble_cannon_execute_state_parent_move(actor: usize) {
     let handle = DaWaterBubbleCannon::at(actor).unk_520();
     if handle != 0 {
         let target = abi_call1!(0x8016_2D00, handle) as usize;
         if target != 0 && DActorStageFieldsS::at(target).unk_3dc() == 1 {
-            crate::platform::in_frame(crate::platform::rel(0x8075_0DB0u32), || fn_80750db0(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8075_0DB0u32), || water_bubble_cannon_spawn_actor(actor));
         }
     }
 }
@@ -55,8 +55,8 @@ pub unsafe fn fn_80750f20(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80750e20`] to find the partner, stores it with
-/// [`fn_80750e10`] and triggers interface event `0x80831D90`.
+/// Calls [`water_bubble_cannon_find_matching_actor`] to find the partner, stores it with
+/// [`water_bubble_cannon_store_handle`] and triggers interface event `0x80831D90`.
 ///
 /// # Safety
 /// `actor` must be live and the interface at `+0x394` valid.
@@ -65,10 +65,10 @@ pub unsafe fn fn_80750f20(actor: usize) {
 /// high - the guard, the two local calls and the event address are literal;
 /// `// observed:` the export drops the `this` argument of `FUN_80750E20`, which
 /// is restored here from the still-live register.
-pub unsafe fn fn_80750ea0(actor: usize) {
-    let partner = crate::platform::in_frame(crate::platform::rel(0x8075_0E20u32), || fn_80750e20(actor));
+pub unsafe fn da_water_bubble_cannon_execute_state_search_id(actor: usize) {
+    let partner = crate::platform::in_frame(crate::platform::rel(0x8075_0E20u32), || water_bubble_cannon_find_matching_actor(actor));
     if partner != 0 {
-        fn_80750e10(actor, partner);
+        water_bubble_cannon_store_handle(actor, partner);
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1D90));
     }
 }
@@ -115,7 +115,7 @@ pub unsafe fn fn_80750ea0(actor: usize) {
 /// # Confidence
 /// high - every name, descriptor, vtable, parameter block and node address is
 /// explicit in the C.
-pub unsafe fn fn_80751060() {
+pub unsafe fn da_water_bubble_cannon_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_1D50),
         crate::platform::rel(0x8081_2960),
@@ -164,7 +164,7 @@ pub unsafe fn fn_80751060() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807512e0(state: usize, free: i32) -> usize {
+pub unsafe fn da_water_bubble_cannon_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -207,7 +207,7 @@ pub unsafe fn fn_807512e0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - allocation size, vtable and all five initialisers are explicit.
-pub unsafe fn fn_80750bf0() -> usize {
+pub unsafe fn da_water_bubble_cannon_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x528) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
@@ -228,7 +228,7 @@ pub unsafe fn fn_80750bf0() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - the `0x528`-byte object from [`fn_80750bf0`]; state object
+/// * `actor` - the `0x528`-byte object from [`da_water_bubble_cannon_c_class_init`]; state object
 ///   `+0x394`.
 ///
 /// # Returns
@@ -244,7 +244,7 @@ pub unsafe fn fn_80750bf0() -> usize {
 /// # Confidence
 /// high - the virtual slot, helper and release call are explicit; the
 /// 4-byte helper has no recoverable body and is called by address.
-pub unsafe fn fn_80750d20(actor: usize) -> u32 {
+pub unsafe fn water_bubble_cannon_advance_and_release(actor: usize) -> u32 {
     let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
     let slot = platform::read_u32(state as usize + 0x10);
     abi_call1!(slot as usize, actor + DActorState::OFFSET_STATE_MGR);
@@ -276,7 +276,7 @@ pub unsafe fn fn_80750d20(actor: usize) -> u32 {
 /// # Confidence
 /// high - type, flags source, position pointer and the two zero arguments are
 /// visible.
-pub unsafe fn fn_80750db0(actor: usize) {
+pub unsafe fn water_bubble_cannon_spawn_actor(actor: usize) {
     abi_call5!(
         0x8006_4610,
         0x17B,
@@ -309,7 +309,7 @@ pub unsafe fn fn_80750db0(actor: usize) {
 ///
 /// # Confidence
 /// high - the list-walk pattern and key comparison are explicit.
-pub unsafe fn fn_80750e20(actor: usize) -> usize {
+pub unsafe fn water_bubble_cannon_find_matching_actor(actor: usize) -> usize {
     let mut cursor = 0u32;
     loop {
         let found = abi_call2!(0x8016_2D50, 0x22A, cursor) as usize;
@@ -345,7 +345,7 @@ pub unsafe fn fn_80750e20(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - single load and single store.
-pub unsafe fn fn_80750e10(actor: usize, source: usize) {
+pub unsafe fn water_bubble_cannon_store_handle(actor: usize, source: usize) {
     DaWaterBubbleCannon::at(actor).set_unk_520(platform::read_u32(source));
 }
 
@@ -370,7 +370,7 @@ pub unsafe fn fn_80750e10(actor: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the raw word is `4E800020`.
-pub unsafe fn fn_80750da0() {}
+pub unsafe fn water_bubble_cannon_noop() {}
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.

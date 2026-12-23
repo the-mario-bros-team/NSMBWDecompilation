@@ -40,7 +40,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dLetterWindow_c` table and vtable family.
-pub unsafe fn fn_8061d6e0(actor: usize) -> usize {
+pub unsafe fn message_window_construct(actor: usize) -> usize {
     let message = DMessageWindow::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -90,7 +90,7 @@ pub unsafe fn fn_8061d6e0(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_8061de40(screen: usize) {
+pub unsafe fn message_window_execute_state_start_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DMessageWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DMessageWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4E40));
     }
@@ -117,7 +117,7 @@ pub unsafe fn fn_8061de40(screen: usize) {
 ///
 /// # Confidence
 /// high - both clip ids and the store are literal.
-pub unsafe fn fn_8061df10(screen: usize) {
+pub unsafe fn message_window_initialize_state_exit_anime_end_wait(screen: usize) {
     let message = DMessageWindow::at(screen);
     abi_call2!(0x800C_9490, screen + DMessageWindow::OFFSET_LAYOUT, 1);
     abi_call3!(0x800C_92F0, screen + DMessageWindow::OFFSET_LAYOUT, 2, 0);
@@ -147,7 +147,7 @@ pub unsafe fn fn_8061df10(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_8061df60(screen: usize) {
+pub unsafe fn message_window_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DMessageWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DMessageWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4DC0));
     }
@@ -278,7 +278,7 @@ pub unsafe fn fn_8061d810(this: usize, count: i32) -> usize {
 /// table at `0x807C6CA8` holds `{0x46..0x4F, 0x38, 0}` for ids `1..20`; ids
 /// above `20` leave the marker uninitialised in the original (Ghidra prints
 /// `unaff_r28`), so they are modelled as `0`.
-pub unsafe fn fn_8061dc70(screen: usize) {
+pub unsafe fn message_window_initialize_state_start_anime_end_wait(screen: usize) {
     let message = DMessageWindow::at(screen);
     let token = call0_ret(0x800C_DC60);
     let mode = message.unk_25c() as i32;

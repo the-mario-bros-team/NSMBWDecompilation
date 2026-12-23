@@ -39,7 +39,7 @@ const CLASS_VTABLE: usize = 0x80B4_5E88;
 /// # Confidence
 /// medium - the size, vtable and offsets are literal; the base constructor's
 /// receiver is only implicit in `r3`.
-pub unsafe fn fn_80a558a0() -> usize {
+pub unsafe fn da_en_env_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x548) as usize;
     let env = DaEnEnv::at(actor as usize);
     if actor != 0 {

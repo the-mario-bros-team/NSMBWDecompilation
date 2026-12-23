@@ -42,7 +42,7 @@ use crate::game::layouts::{DaCastleLudwigBlitzRecord, DaCastleLudwigBlitzSource}
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daLineTrain_c` state table.
-pub unsafe fn fn_806ee630() -> usize {
+pub unsafe fn class_init_806ee630() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x6F8) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

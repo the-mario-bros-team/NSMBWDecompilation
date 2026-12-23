@@ -197,7 +197,7 @@ pub unsafe fn fn_80a52950(first: u32, second: u32) {
 /// sub-object (`0x80304228`, back-pointer `+0x6DC`). The class vtable
 /// `0x80B44DEC` is written to `+0x60` last.
 ///
-/// Byte-identical to [`fn_80a50780`] except for that final vtable.
+/// Byte-identical to [`da_en_dokan_pakkun_left_c_class_init`] except for that final vtable.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a51d80` at `0x80A51D80` (168 bytes)
@@ -216,7 +216,7 @@ pub unsafe fn fn_80a52950(first: u32, second: u32) {
 /// # Confidence
 /// medium - the size, all stores and the call order are literal; the base
 /// constructor's receiver is only implicit in `r3`.
-pub unsafe fn fn_80a51d80() -> usize {
+pub unsafe fn da_en_dokan_pakkun_up_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6E8) as usize;
     let piranha = DaEnDokanPakkunUp::at(actor as usize);
     if actor != 0 {
@@ -266,7 +266,7 @@ pub unsafe fn fn_80a51d80() -> usize {
 /// medium - the copy, the two subtractions and the two stores are literal; the
 /// interpretation of `buffer[3]`/`buffer[7]` as the translation column follows
 /// from the 0x30-byte copy size, which the C declaration under-reports.
-pub unsafe fn fn_80a521f0(actor: usize, transform: usize) {
+pub unsafe fn da_en_dokan_pakkun_up_eat_move(actor: usize, transform: usize) {
     let body = DBaseActor::at(actor);
     let piranha = DaEnDokanPakkunUp::at(actor);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);

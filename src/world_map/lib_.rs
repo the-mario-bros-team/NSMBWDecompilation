@@ -63,7 +63,7 @@ use crate::game::actor::*;
 ///
 /// # Confidence
 /// high - the two guards and the return are explicit.
-pub unsafe fn fn_80014200(this: usize, release: i32) -> usize {
+pub unsafe fn force_in_course_list_t_dtor(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         // observed 0x80014218: `bl 0x802b9280` with r3 still `this`.
         let _ = call1(FN_802B9280, this as u32);

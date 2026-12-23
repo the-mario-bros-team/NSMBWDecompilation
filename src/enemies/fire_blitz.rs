@@ -42,7 +42,7 @@ const FIREBALL_HIT_EFFECT: usize = 0x807E_C140;
 /// # Confidence
 /// high - the two-level slot load, the `bctrl`, the `li r0,10` and the store
 /// are literal.
-pub unsafe fn fn_8067b420(this: usize) {
+pub unsafe fn da_fire_blitz_initialize_state_vanish(this: usize) {
     let blitz = DaFireBlitz::at(this);
     actor_method0(this, 0x98);
     blitz.set_unk_408(10);
@@ -179,7 +179,7 @@ pub unsafe fn fn_8067b8f0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - allocation, vtable and every store are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_8067ae50() -> usize {
+pub unsafe fn da_fire_blitz_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x540) as usize;
     let object_blitz = DaFireBlitz::at(object as usize);
     if object != 0 {

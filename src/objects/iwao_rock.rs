@@ -31,7 +31,7 @@ use crate::game::layouts::DBase;
 ///
 /// # Confidence
 /// high - the complete body is one allocation, one base call and one store.
-pub unsafe fn fn_806976d0() -> usize {
+pub unsafe fn class_init_806976d0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3D0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

@@ -46,7 +46,7 @@ use crate::game::stage::*;
 /// medium - the four calls and the heap word are literal; the `0x800B9300`
 /// builder takes a first argument the export does not print, recovered as
 /// `this` (the same receiver as its two siblings).
-pub unsafe fn fn_800b90c0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_allocate(this: usize) {
     platform::call6(
         W71_ALLOC_INIT,
         this as u32,
@@ -59,7 +59,7 @@ pub unsafe fn fn_800b90c0(this: usize) {
     // inferred: `FUN_800b9300(param_1)` prints no argument, but it is the
     // owner every other member of this cluster receives.
     platform::call1(0x800B_9300, this as u32);
-    platform::in_frame(0x800B_94C0u32, || fn_800b94c0(this));
+    platform::in_frame(0x800B_94C0u32, || d_iggy_wan_kusari_create_mdl(this));
     platform::call1(W71_ALLOC_FINISH, this as u32);
 }
 
@@ -93,7 +93,7 @@ pub unsafe fn fn_800b90c0(this: usize) {
 ///
 /// # Confidence
 /// high - the head, count and next offset are literal.
-pub unsafe fn fn_800b9170(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_calc_mdl(this: usize) {
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0i32;
@@ -110,7 +110,7 @@ pub unsafe fn fn_800b9170(this: usize) {
 
 /// Runs `0x800BADC0` on every node of the `+0x88`-linked list.
 ///
-/// The exact twin of [`fn_800b9170`] with the second per-node handler.
+/// The exact twin of [`d_iggy_wan_kusari_calc_mdl`] with the second per-node handler.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b91d0` at `0x800B91D0` (96 bytes)
@@ -132,7 +132,7 @@ pub unsafe fn fn_800b9170(this: usize) {
 ///
 /// # Confidence
 /// high - identical structure to `0x800B9170`, callee aside.
-pub unsafe fn fn_800b91d0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_draw(this: usize) {
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0i32;
@@ -171,7 +171,7 @@ pub unsafe fn fn_800b91d0(this: usize) {
 ///
 /// # Confidence
 /// high - the two arguments and the walk are literal.
-pub unsafe fn fn_800b94c0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_create_mdl(this: usize) {
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0i32;
@@ -212,7 +212,7 @@ pub unsafe fn fn_800b94c0(this: usize) {
 ///
 /// # Confidence
 /// high - the source offset and the destination field are literal.
-pub unsafe fn fn_800b9530(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_init(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
@@ -258,7 +258,7 @@ pub unsafe fn fn_800b9530(this: usize) {
 /// # Confidence
 /// medium - the guard and both calls are literal; the callee roles are
 /// inferred from the free appearing only under the ownership test.
-pub unsafe fn fn_800baac0(this: usize, owned: i32) -> usize {
+pub unsafe fn s_f_state_id_d_iggy_wan_kusari_destruct(this: usize, owned: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if owned > 0 {
@@ -305,7 +305,7 @@ pub unsafe fn fn_800baac0(this: usize, owned: i32) -> usize {
 /// medium - the layout and calls are literal, but `0x801C14C0` is printed as
 /// returning `double`; its single-precision result is inferred from the call
 /// site.
-pub unsafe fn fn_800ba240(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_execute_state_ready(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     let mut vector = crate::platform::GuestLocal::new( [0u32;
  3]);
@@ -352,7 +352,7 @@ pub unsafe fn fn_800ba240(this: usize) {
 ///
 /// # Confidence
 /// high - the three offsets and both calls are literal.
-pub unsafe fn fn_800ba2e0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_execute_state_normal(this: usize) {
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0;
@@ -372,7 +372,7 @@ pub unsafe fn fn_800ba2e0(this: usize) {
 ///
 /// The starting side is the result of `f32@[source+0x62C] <=
 /// f32@[source+0x638]`; every node after that flips it. Each node is handed to
-/// [`fn_800bb010`] with the current side flag.
+/// [`d_iggy_wan_kusari_piece_set_collapse_speed`] with the current side flag.
 ///
 /// # Original
 /// - Ghidra: `FUN_800ba3b0` at `0x800BA3B0` (180 bytes)
@@ -395,14 +395,14 @@ pub unsafe fn fn_800ba2e0(this: usize) {
 ///
 /// # Confidence
 /// high - the comparison, the two offsets and the flip are literal.
-pub unsafe fn fn_800ba3b0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_initialize_state_collapse(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     let mut side = read_f32(source + 0x62c) <= read_f32(source + 0x638);
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0;
     while index < count {
-        platform::in_frame(0x800B_B010u32, || fn_800bb010(node, side as u32));
+        platform::in_frame(0x800B_B010u32, || d_iggy_wan_kusari_piece_set_collapse_speed(node, side as u32));
         node = DIggyWanKusariPiece::at(node).next_piece() as usize;
         side = !side;
         index += 1;
@@ -415,7 +415,7 @@ pub unsafe fn fn_800ba3b0(this: usize) {
 
 /// Steps every node of the list and switches state when all have settled.
 ///
-/// Each node returns `1` from [`fn_800baf50`] when it has finished; the count
+/// Each node returns `1` from [`d_iggy_wan_kusari_piece_collapse_move`] when it has finished; the count
 /// of unfinished nodes is decremented for every such node, and when it drops
 /// below one the `+0x28` interface is sent descriptor `0x80358D18`.
 ///
@@ -441,13 +441,13 @@ pub unsafe fn fn_800ba3b0(this: usize) {
 ///
 /// # Confidence
 /// high - the count, the guard and the descriptor are literal.
-pub unsafe fn fn_800ba480(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_execute_state_collapse(this: usize) {
     let mut remaining = DIggyWanKusari::at(this).node_count() as i32;
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0;
     while index < count {
-        if fn_800baf50(node) != 0 {
+        if d_iggy_wan_kusari_piece_collapse_move(node) != 0 {
             remaining -= 1;
         }
         node = DIggyWanKusariPiece::at(node).next_piece() as usize;
@@ -488,7 +488,7 @@ pub unsafe fn fn_800ba480(this: usize) {
 ///
 /// # Confidence
 /// high - the argument order is literal.
-pub unsafe fn fn_800ba580(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_d_iggy_wan_kusari_execute_state(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0x18, b, a);
 }
 
@@ -518,7 +518,7 @@ pub unsafe fn fn_800ba580(a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - the body is byte-identical to `0x800BA580`.
-pub unsafe fn fn_800ba5b0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_d_iggy_wan_kusari_initialize_state(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0xc, b, a);
 }
 
@@ -555,7 +555,7 @@ pub unsafe fn fn_800ba5b0(a: u32, b: u32) {
 /// medium - the loop, the next pointer and the three releases are literal; the
 /// list is inferred to be an animation-node chain from its `0x84` stride and
 /// the `+0x10` slots.
-pub unsafe fn fn_800b9230(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_remove(this: usize) {
     let owner = call0_ret(0x8016_A5D0);
     if DIggyWanKusari::at(this).unk_14() != owner {
         let mut node = DIggyWanKusari::at(this).head_node() as usize;
@@ -604,7 +604,7 @@ pub unsafe fn fn_800b9230(this: usize) {
 /// # Confidence
 /// high - the subtraction, the word-to-float idiom and the single multiply are
 /// literal; Ghidra prints the `f1` result as `double`.
-pub unsafe fn fn_800b9570(this: usize) -> f32 {
+pub unsafe fn d_iggy_wan_kusari_get_length(this: usize) -> f32 {
     let count = ((DIggyWanKusari::at(this).node_count() as i32) as u32).wrapping_sub(2);
     count as f32 * read_f32(W94_F_STEP_SCALE)
 }
@@ -639,7 +639,7 @@ pub unsafe fn fn_800b9570(this: usize) -> f32 {
 /// # Confidence
 /// medium - every store is literal; the arity comes from the prologue helper
 /// and the float slots are kept as the raw `r2-0x69F4` word.
-pub unsafe fn fn_800b9300(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_make_kusari(this: usize) {
     let value = read_u32(W100_F_69F4);
     let head = platform::call1(W100_NODE_ALLOC, 0x8c) as usize;
     if head != 0 {
@@ -669,7 +669,7 @@ pub unsafe fn fn_800b9300(this: usize) {
 /// record.
 ///
 /// The `x`/`z` gaps between `+0x62C..+0x630` and `+0x638..+0x63C` form a
-/// vector whose length is divided by [`fn_800b9570`]'s scale, biased by
+/// vector whose length is divided by [`d_iggy_wan_kusari_get_length`]'s scale, biased by
 /// `r2-0x69F8` and clamped to `r2-0x69E8`.
 ///
 /// # Original
@@ -695,7 +695,7 @@ pub unsafe fn fn_800b9300(this: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal; the third vector component is the raw
 /// `r2-0x69F4` word, as the export shows.
-pub unsafe fn fn_800b95e0(this: usize) -> f32 {
+pub unsafe fn d_iggy_wan_kusari_calc_tight_rate(this: usize) -> f32 {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     let mut vector = crate::platform::GuestLocal::new( [
         read_f32(source + 0x638) - read_f32(source + 0x62c),
@@ -703,7 +703,7 @@ pub unsafe fn fn_800b95e0(this: usize) -> f32 {
         read_f32(W100_F_69F4),
     ]);
     let length = call1_f32(W88_VEC_LENGTH, vector.as_mut_ptr() as u32);
-    let ratio = length / fn_800b9570(this) + read_f32(W100_F_69F8);
+    let ratio = length / d_iggy_wan_kusari_get_length(this) + read_f32(W100_F_69F8);
     let ceiling = read_f32(W100_F_69E8);
     if ceiling < ratio {
         ceiling
@@ -722,7 +722,7 @@ pub unsafe fn fn_800b95e0(this: usize) -> f32 {
 /// way toward the source `+0x638..+0x640`; the vector from the source to that
 /// shifted point is then normalised to the `r2-0x69B8` length and written back
 /// as the node's end point, while the source becomes its start point.
-/// [`fn_800bae60`] rebuilds the node's derived fields afterwards.
+/// [`d_iggy_wan_kusari_piece_calc_pos_angle`] rebuilds the node's derived fields afterwards.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b9fc0` at `0x800B9FC0` (608 bytes)
@@ -740,16 +740,16 @@ pub unsafe fn fn_800b95e0(this: usize) -> f32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Rewrites every node's `+0x68..+0x7C` and calls [`fn_800bae60`].
+/// Rewrites every node's `+0x68..+0x7C` and calls [`d_iggy_wan_kusari_piece_calc_pos_angle`].
 ///
 /// # Safety
 /// The node list must be well formed for `this+0x1C` entries.
 ///
 /// # Confidence
 /// medium - the vector algebra is literal; the two `r2` factors are read by
-/// address and the second argument of [`fn_800bae60`] is dropped because that
+/// address and the second argument of [`d_iggy_wan_kusari_piece_calc_pos_angle`] is dropped because that
 /// callee's own body never reads it.
-pub unsafe fn fn_800b9fc0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_release(this: usize) {
     let source_record = DIggyWanKusari::at(this).source_actor() as usize;
     // observed: the reference point starts at the record's `+0x638` triple but
     // is reloaded from the `+0xBC`/`+0xC0`/`+0xC4` frame slots at the top of
@@ -782,7 +782,7 @@ pub unsafe fn fn_800b9fc0(this: usize) {
         DIggyWanKusariPiece::at(node).set_end_x(source_x + delta[0] * scale);
         DIggyWanKusariPiece::at(node).set_end_y(source_y + delta[1] * scale);
         DIggyWanKusariPiece::at(node).set_end_z(source_z + delta[2] * scale);
-        platform::in_frame(0x800B_AE60u32, || fn_800bae60(node));
+        platform::in_frame(0x800B_AE60u32, || d_iggy_wan_kusari_piece_calc_pos_angle(node));
         source_x = source_x + delta[0] * scale;
         source_y = source_y + delta[1] * scale;
         source_z = source_z + delta[2] * scale;
@@ -800,12 +800,12 @@ pub unsafe fn fn_800b9fc0(this: usize) {
 ///
 /// The node count and head come from `this+0x1C`/`+0x20`, and the source
 /// record's `+0x638`/`+0x63C`/`+0x640` is the first start point.
-/// [`fn_800b95e0`] supplies a ratio that fixes how many trailing nodes take
+/// [`d_iggy_wan_kusari_calc_tight_rate`] supplies a ratio that fixes how many trailing nodes take
 /// part in the blend (`steps`). Each iteration places the node's end point by
 /// moving the `r2-0x69D0` fraction of the way from the current start to the
 /// previous end, clamps y and z, optionally blends toward the source
 /// `+0x62C`/`+0x630` pair and the `r2-0x69E0` z word, then normalises the
-/// remaining vector to `r2-0x69B8` before [`fn_800bae60`] rebuilds the derived
+/// remaining vector to `r2-0x69B8` before [`d_iggy_wan_kusari_piece_calc_pos_angle`] rebuilds the derived
 /// fields.
 ///
 /// # Original
@@ -826,7 +826,7 @@ pub unsafe fn fn_800b9fc0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Rewrites every node's `+0x68..+0x7C` and calls [`fn_800bae60`] per node.
+/// Rewrites every node's `+0x68..+0x7C` and calls [`d_iggy_wan_kusari_piece_calc_pos_angle`] per node.
 ///
 /// # Safety
 /// The `+0x88` node chain must hold `this+0x1C` live nodes and the source
@@ -836,11 +836,11 @@ pub unsafe fn fn_800b9fc0(this: usize) {
 /// medium - the loop, both clamps and all stores are literal; the ten
 /// `in_f30`/`in_f31` dequantisation blocks are dead stack writes and are not
 /// reproduced, and the five `r2` constants are read by address.
-pub unsafe fn fn_800b9a90(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_normal(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let clamp_y = (read_f32(W110_F_69D4) + read_f32(source + 0x78c)) as f64;
-    let ratio = platform::in_frame(0x800B_95E0u32, || fn_800b95e0(this)) as f64;
+    let ratio = platform::in_frame(0x800B_95E0u32, || d_iggy_wan_kusari_calc_tight_rate(this)) as f64;
     let ceiling = read_f32(W100_F_69E8);
     // observed: the `CONCAT44(0x43300000,count^0x80000000) - [r2-0x69f0]`
     // chain is the int-to-float idiom; `fmuls f0,f0,f1` (0x800B9B78) rounds the
@@ -897,7 +897,7 @@ pub unsafe fn fn_800b9a90(this: usize) {
         DIggyWanKusariPiece::at(node).set_end_x(start_x + delta[0] * scale);
         DIggyWanKusariPiece::at(node).set_end_y(start_y + delta[1] * scale);
         DIggyWanKusariPiece::at(node).set_end_z(start_z + delta[2] * scale);
-        platform::in_frame(0x800B_AE60u32, || fn_800bae60(node));
+        platform::in_frame(0x800B_AE60u32, || d_iggy_wan_kusari_piece_calc_pos_angle(node));
         start_x += delta[0] * scale;
         start_y += delta[1] * scale;
         start_z += delta[2] * scale;
@@ -923,7 +923,7 @@ pub unsafe fn fn_800b9a90(this: usize) {
 /// the point would cross the anchor y - inserts a bend whose curvature comes
 /// from the `r2-0x69E8` sag term. Every node finally stores the running point
 /// at `+0x68..+0x70`, the next point at `+0x74..+0x7C` and is rebuilt by
-/// [`fn_800bae60`].
+/// [`d_iggy_wan_kusari_piece_calc_pos_angle`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b96a0` at `0x800B96A0` (1008 bytes)
@@ -940,12 +940,12 @@ pub unsafe fn fn_800b9a90(this: usize) {
 ///   `FUN_800bae60(iVar11,*(undefined4 *)(iVar9 + 0x24));`.
 /// - observed: `fcmpo cr0,[+0x638],[+0x62C]` + `cror 2,1,2` + `mfcr` +
 ///   `rlwinm r,3,31,31` is the same flag sequence as `0x800BA3B0`
-///   ([`fn_800ba3b0`]), where it materialises `[+0x62C] <= [+0x638]`; this body
+///   ([`d_iggy_wan_kusari_initialize_state_collapse`]), where it materialises `[+0x62C] <= [+0x638]`; this body
 ///   therefore uses that polarity, while Ghidra prints it here through a
 ///   `countLeadingZeros` idiom with the operands complemented.
 /// - observed: the `stfd`/`psq_st` and `psq_l` runs over `f25..f31` only spill
 ///   and reload the caller's registers; nothing reads the spilled slots, so
-///   they are not reproduced (the same `psq_st` artefact as [`fn_800955f0`]).
+///   they are not reproduced (the same `psq_st` artefact as [`d_en_pos_move`]).
 /// - observed: `local_188` (the second point's z) is written by three paths but
 ///   never read - the node's `+0x7C` always receives `dVar15` (the `r2-0x69E0`
 ///   plane z) - so only its z source is documented here.
@@ -959,7 +959,7 @@ pub unsafe fn fn_800b9a90(this: usize) {
 ///
 /// # Side effects
 /// Rewrites `+0x68..+0x7C` of every node in the `+0x88` chain and calls
-/// [`fn_800bae60`] once per node; six 0x30-byte matrices are built on the stack.
+/// [`d_iggy_wan_kusari_piece_calc_pos_angle`] once per node; six 0x30-byte matrices are built on the stack.
 ///
 /// # Safety
 /// `this + 0x24` must be a live source record, the `+0x88` chain must hold
@@ -970,7 +970,7 @@ pub unsafe fn fn_800b9a90(this: usize) {
 /// medium - the loop, both branches and every store are literal; the `r2` words
 /// are read by address and the GQR-quantised `0x3A00` angle is reproduced as the
 /// word Ghidra prints, so the numeric angle scale is inferred.
-pub unsafe fn fn_800b96a0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     // observed: `lfs f27,-27104(r2)` = the z written to every node.
     let plane_z = read_f32(W110_F_69E0);
@@ -1136,7 +1136,7 @@ pub unsafe fn fn_800b96a0(this: usize) {
         DIggyWanKusariPiece::at(node).set_end_x(next_x);
         DIggyWanKusariPiece::at(node).set_end_y(next_y);
         DIggyWanKusariPiece::at(node).set_end_z(plane_z);
-        platform::in_frame(0x800B_AE60u32, || fn_800bae60(node));
+        platform::in_frame(0x800B_AE60u32, || d_iggy_wan_kusari_piece_calc_pos_angle(node));
         point_x = next_x;
         point_y = next_y;
         node = DIggyWanKusariPiece::at(node).next_piece() as usize;

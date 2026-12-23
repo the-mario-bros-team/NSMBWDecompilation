@@ -93,7 +93,7 @@ pub unsafe fn fn_8066c130(actor: usize) {
 /// # Confidence
 /// high - the vtable, both callback addresses and the block size are literal;
 /// the base-constructor `this` is reconstructed from `80094e80_FUN_80094e80.c`.
-pub unsafe fn fn_8066bf80(actor: usize) -> usize {
+pub unsafe fn da_castle_boss_key_da_castle_boss_key_c(actor: usize) -> usize {
     // observed: 0x80094E80 is the actor base constructor; Ghidra drops its
     // `this`, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);
@@ -301,7 +301,7 @@ pub unsafe fn fn_8066c750(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and the single call are literal.
-pub unsafe fn fn_8066c7f0(actor: usize) {
+pub unsafe fn da_castle_boss_key_initialize_state_demo_fall(actor: usize) {
     DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
     DBaseActor::at(actor as usize).speed().set_y(-platform::read_f32(crate::platform::rel(0x807C_8EB0)));
     DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
@@ -337,7 +337,7 @@ pub unsafe fn fn_8066c7f0(actor: usize) {
 /// # Confidence
 /// medium - both effect strings, the angle step and the sound id are literal;
 /// the third sound argument (`*actor`, the word at `+0x00`) is `// unknown:`.
-pub unsafe fn fn_8066c870(actor: usize) {
+pub unsafe fn da_castle_boss_key_execute_state_demo_fall(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     fn_8066c720(point.as_mut_ptr() as usize, actor);
 
@@ -389,7 +389,7 @@ pub unsafe fn fn_8066c870(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp and the angle step are literal.
-pub unsafe fn fn_8066cae0(actor: usize) {
+pub unsafe fn da_castle_boss_key_execute_state_demo_rise(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     let limit = platform::read_f32(crate::platform::rel(0x807C_8F30)) + DaCastleBossKey::at(actor as usize).unk_594();
     if limit < DBaseActor::at(actor as usize).pos().y() {
@@ -425,7 +425,7 @@ pub unsafe fn fn_8066cae0(actor: usize) {
 /// medium - every constant, store and call is literal; the notification
 /// arguments and the holder's class vtable role are `// inferred:` from the
 /// matching `0x8066C870` sequence.
-pub unsafe fn fn_8066cb40(actor: usize) {
+pub unsafe fn da_castle_boss_key_initialize_state_demo_catch(actor: usize) {
     DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
 
@@ -503,7 +503,7 @@ pub unsafe fn fn_8066cb40(actor: usize) {
 ///
 /// # Confidence
 /// high - the phase gate and both comparisons are literal.
-pub unsafe fn fn_8066cc90(actor: usize) {
+pub unsafe fn da_castle_boss_key_execute_state_demo_catch(actor: usize) {
     if (DActor::at(actor as usize).action_state() as i32) != 1 {
         return;
     }
@@ -548,7 +548,7 @@ pub unsafe fn fn_8066cc90(actor: usize) {
 /// # Confidence
 /// high - every guard, store and call is literal; the two float constants are
 /// read from `0x807C8F3C`/`0x807C8EE0`.
-pub unsafe fn fn_8066cd70(actor: usize) {
+pub unsafe fn da_castle_boss_key_execute_state_demo_flaunt(actor: usize) {
     if DaCastleBossKey::at(actor as usize).sound_played() != 0 {
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
         fn_8066c720(point.as_mut_ptr() as usize, actor);
@@ -619,8 +619,8 @@ pub unsafe fn fn_8066cd70(actor: usize) {
 /// # Confidence
 /// high - the emitter call, both angle steps, the `10.0` drift and the sound id
 /// are literal, and the identical idiom is already translated in
-/// [`fn_8066c870`].
-pub unsafe fn fn_8066c9a0(this: usize) {
+/// [`da_castle_boss_key_execute_state_demo_fall`].
+pub unsafe fn da_castle_boss_key_execute_state_demo_waft(this: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
     fn_8066c720(sample.as_mut_ptr() as usize, this);
 
@@ -739,7 +739,7 @@ pub unsafe fn fn_8066bea0(sender: usize, other: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8066d410_FUN_8066d410.c`
 ///
 /// # Arguments
-/// * `object` - actor from [`fn_8066d590`]; may be null.
+/// * `object` - actor from [`da_castle_kokoopa_demo1st_c_class_init`]; may be null.
 /// * `free` - positive when the block must be returned to the heap.
 ///
 /// # Returns
@@ -787,7 +787,7 @@ pub unsafe fn fn_8066d410(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_8066be70() -> usize {
+pub unsafe fn da_castle_boss_key_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x970) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8066_BF80), object);

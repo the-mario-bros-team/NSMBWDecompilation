@@ -39,7 +39,7 @@ use crate::game::layouts::{DaLightBlockCurrent, DaLightBlockOther};
 /// medium - all constants, branches and calls are literal; `0x800651C0`'s
 /// two-word vector is `// inferred:` from the consecutive `0x80429D08` words,
 /// and `0x806E8990` is a body Ghidra could not decode.
-pub unsafe fn fn_806e8c40(this: usize) {
+pub unsafe fn execute_state_wait_806e8c40(this: usize) {
     if DaLightBlock::at(this).unk_6a8() == 0 {
         crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, 0));
     }
@@ -118,7 +118,7 @@ pub unsafe fn fn_806e8c40(this: usize) {
 ///
 /// # Confidence
 /// high - the animation id, the call and the clear are literal.
-pub unsafe fn fn_806e8de0(this: usize) {
+pub unsafe fn initialize_state_carry_806e8de0(this: usize) {
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
     abi_call3!(
         0x8006_5480,
@@ -151,7 +151,7 @@ pub unsafe fn fn_806e8de0(this: usize) {
 ///
 /// # Confidence
 /// high - the lookup, the detach call and the mask are literal.
-pub unsafe fn fn_806e8e30(this: usize) {
+pub unsafe fn finalize_state_carry_806e8e30(this: usize) {
     let player = abi_call1!(
         0x8005_F900,
         ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
@@ -186,7 +186,7 @@ pub unsafe fn fn_806e8e30(this: usize) {
 /// # Confidence
 /// medium - every branch, constant and call is literal; the ride-bit meanings
 /// are `// inferred:` from the surrounding handlers.
-pub unsafe fn fn_806e8e80(this: usize) {
+pub unsafe fn execute_state_carry_806e8e80(this: usize) {
     let player = abi_call1!(
         0x8005_F900,
         ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
@@ -252,7 +252,7 @@ pub unsafe fn fn_806e8e80(this: usize) {
 ///
 /// # Confidence
 /// high - the table indexing, the seven stores and the range call are literal.
-pub unsafe fn fn_806e8fd0(this: usize) {
+pub unsafe fn initialize_state_throw_806e8fd0(this: usize) {
     let player = abi_call1!(
         0x8005_F900,
         ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
@@ -304,7 +304,7 @@ pub unsafe fn fn_806e8fd0(this: usize) {
 /// medium - every branch, constant and call is literal; the state id is named
 /// from the dispatch in [`fn_806e8780`] and the class itself stays
 /// `// unknown:`.
-pub unsafe fn fn_806e90e0(this: usize) {
+pub unsafe fn execute_state_throw_806e90e0(this: usize) {
     if DaLightBlock::at(this).hold_timer() != 0 {
         platform::write_u32(this + DaLightBlock::OFFSET_HOLD_TIMER, DaLightBlock::at(this).hold_timer() - 1);
     }
@@ -369,7 +369,7 @@ pub unsafe fn fn_806e90e0(this: usize) {
 /// medium - every offset, constant and call is literal; `0x806E8A30` and
 /// `0x8007F950` have no documented contract in this REL, so their exact effect
 /// is inferred from the fields they are handed.
-pub unsafe fn fn_806e9250(this: usize) {
+pub unsafe fn initialize_state_down_806e9250(this: usize) {
     // observed: `lfs f0,-16964(0x807D)` = 0x807CBDBC, stored three times.
     let zero = platform::read_f32(crate::platform::rel(0x807C_BDBC));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_806e7ff0(this: usize) {
 /// # Confidence
 /// high - the guard, the calls and their order are literal; the role of query
 /// id `4` and of the `+0x108` transform owner are `// inferred:` from
-/// [`fn_80654880`], whose body is the same call chain.
+/// [`write_rider_anchor`], whose body is the same call chain.
 pub unsafe fn fn_806e7f50(this: usize) {
     let player = abi_call1!(
         0x8005_F900,

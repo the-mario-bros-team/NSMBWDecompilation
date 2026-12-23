@@ -1,6 +1,6 @@
 //! `daWmPakkun_c`: the Piranha Plant of the world map, 10 functions.
 //!
-//! Start at [`fn_807932f0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_pakkun_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmPakkun`] view of guest memory
 //! (`layouts/worldmap/daWmPakkun_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -53,7 +53,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_B338;
 /// medium - every store is literal; `0x800F5FD0` is printed without its `this`
 /// argument and `+0x864` is only known to be cleared here and set by the
 /// loader.
-pub unsafe fn fn_80793030(object: usize) -> usize {
+pub unsafe fn da_wm_pakkun_ctor(object: usize) -> usize {
     let pakkun = DaWmPakkun::at(object);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, object);
@@ -144,7 +144,7 @@ pub unsafe fn fn_80793110(this: usize, free: i32) -> usize {
 /// medium - the stride, count, name table and byte table are literal; the
 /// `0x8023A0B0` pane-name pointer table at `0x8081B2EC` is opaque and the
 /// callees are unnamed NW4R helpers.
-pub unsafe fn fn_807932f0(this: usize) {
+pub unsafe fn da_wm_pakkun_create_model(this: usize) {
     let pakkun = DaWmPakkun::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,

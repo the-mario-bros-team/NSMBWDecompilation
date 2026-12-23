@@ -52,7 +52,7 @@ use crate::game::layouts::{DaNutOther, DaNutRecord, DaNutThis};
 /// high - every `lha`/`sth` displacement, the `0x2A` mask, the `0x2F7` sound id
 /// and both float constants (`-1.0` at `0x807C_C6E8`, `0.0` at `0x807C_C6C4`)
 /// are read from the raw words.
-pub unsafe fn fn_80706510(this: usize) {
+pub unsafe fn execute_state_wait_80706510(this: usize) {
     if DaNut::at(this).vertical_step() <= 0 {
         if DaNut::at(this).hold_timer() <= 0 {
             let mut delta = (DaNut::at(this).vertical_step() as i32)
@@ -115,7 +115,7 @@ pub unsafe fn fn_80706510(this: usize) {
     }
 }
 
-/// Unconditional twin of [`fn_80706510`]'s integration path.
+/// Unconditional twin of [`execute_state_wait_80706510`]'s integration path.
 ///
 /// Decrements `+0x3FC` by `+0x400` and clamps against `+0x3FE`, always (there is
 /// no positive-step or hold-counter gate), advances the angle `+0x100`, stops
@@ -130,7 +130,7 @@ pub unsafe fn fn_80706510(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80706690_FUN_80706690.c`
 ///
 /// # Arguments
-/// * `this` - same lift actor layout as [`fn_80706510`].
+/// * `this` - same lift actor layout as [`execute_state_wait_80706510`].
 ///
 /// # Returns
 /// Nothing.
@@ -147,7 +147,7 @@ pub unsafe fn fn_80706510(this: usize) {
 /// # Confidence
 /// high - the two masks (`0x15`, `0x2A`), the `0x2F6` sound id and the
 /// `+0x3FC == 0` reload are raw-byte verified.
-pub unsafe fn fn_80706690(this: usize) {
+pub unsafe fn execute_state_move_80706690(this: usize) {
     let mut delta = (DaNut::at(this).vertical_step() as i32)
         .wrapping_sub(DaNut::at(this).vertical_rate() as i32);
     DaNut::at(this).set_vertical_step((delta as u16) as i16);
@@ -237,7 +237,7 @@ pub unsafe fn fn_807067f0(record: usize, source: usize) {
 
 /// Deleting destructor: `0x8015F800(this, 0)`, then the allocator release.
 ///
-/// Byte-identical to [`fn_806511d0`] and [`fn_8068b260`] except for the two `bl`
+/// Byte-identical to [`fn_806511d0`] and [`freezer_deleting_destructor`] except for the two `bl`
 /// displacements; the class it belongs to is still `// unknown:`.
 ///
 /// # Original
@@ -722,7 +722,7 @@ pub unsafe fn fn_807061f0(this: usize) {
 /// Rebuilds the `+0xE8` vertical node vector from the signed step `+0x3FC`.
 ///
 /// `+0xE8` receives `0.00067138671875 * (i16)+0x3FC`; `+0xEC` and `+0xF0` are
-/// cleared. This is the helper both [`fn_80706510`] and `0x80706690` call at
+/// cleared. This is the helper both [`execute_state_wait_80706510`] and `0x80706690` call at
 /// the top of their integration path.
 ///
 /// # Original

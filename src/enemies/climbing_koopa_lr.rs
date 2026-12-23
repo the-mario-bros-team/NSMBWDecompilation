@@ -76,7 +76,7 @@ const F32_80B30758: usize = 0x80B3_0758;
 /// `main.dol` tables (`0x8042C1A0` sign byte, `0x8042B540` `z` word, plus
 /// `0x8042BB18` and `0x8042B540` above) are read at run time instead of being
 /// transcribed, so a byte-exact comparison needs those tables.
-pub unsafe fn fn_80ace000(this: usize) {
+pub unsafe fn da_en_net_noko_lr_execute_state_turn(this: usize) {
     let net_noko_l_r = DaEnNetNokoLR::at(this);
     w131_vt(net_noko_l_r.unk_548_addr() as usize, 0x1C);
     let _ = call1(D_BASE_ACTOR_POS_MOVE, this as u32);
@@ -140,7 +140,7 @@ pub unsafe fn fn_80ace000(this: usize) {
 /// medium - the mask `0x15 << side`, the `xori` flip, the `-1` comparison built
 /// as `addis r0,r3,1` / `cmpli 0xFFFF` and the payloads are literal;
 /// `0x80035BB0`'s action-record semantics are inferred from the table shape.
-pub unsafe fn fn_80acde00(this: usize) {
+pub unsafe fn da_en_net_noko_lr_execute_state_move(this: usize) {
     let act = DActor::at(this);
     let net_noko_l_r = DaEnNetNokoLR::at(this);
     let _ = w141_vcall0(net_noko_l_r.unk_548_addr(), 0x1C);
@@ -203,7 +203,7 @@ pub unsafe fn fn_80acde00(this: usize) {
 /// medium - the arithmetic, the `extsh`/`<<1` pair and the two stores are
 /// literal, but the `+0x14` token semantics and the `0x8042C1A0` byte table are
 /// external. `divw` by zero traps on the target; the port keeps 0 there.
-pub unsafe fn fn_80acdef0(this: usize) {
+pub unsafe fn da_en_net_noko_lr_initialize_state_turn(this: usize) {
     let net_noko_l_r = DaEnNetNokoLR::at(this);
     let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
     if w133_vt1_ret(sub, 0x14, TOKEN_8035418C) != 0 {
@@ -261,7 +261,7 @@ pub unsafe fn fn_80acdef0(this: usize) {
 /// # Confidence
 /// high - both arms, the two four-float tables and both byte/float tables are
 /// literal in the stream.
-pub unsafe fn fn_80acdcc0(this: usize) {
+pub unsafe fn da_en_net_noko_lr_initialize_state_move(this: usize) {
     let net_noko_l_r = DaEnNetNokoLR::at(this);
     let sup = DaEnNetNoko::at(this);
     let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
@@ -332,7 +332,7 @@ pub unsafe fn fn_80acdcc0(this: usize) {
 /// medium - every size, offset and store is literal; the base constructor's
 /// receiver is inferred, and the class identity comes from the duplicated
 /// layout and the neighbouring `net_walk` binders, not from this export.
-pub unsafe fn fn_80acd9a0() -> usize {
+pub unsafe fn da_en_net_noko_lr_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x608) as usize;
     let base_sup = DaEnNetNoko::at(base as usize);
     let net_noko_l_r = DaEnNetNokoLR::at(base as usize);
@@ -467,7 +467,7 @@ pub unsafe fn fn_80ace510(param_1: u32, param_2: u32) {
 /// - `this`: the net-Noko actor; `+0x544` resource, `+0x548` node, `+0x588`
 ///   animation element, `+0x348` side byte.
 /// - `frame`: the clip frame, forwarded unchanged. The spawn-site caller at
-///   `0x80ACDA94` supplies `0.0f`; [`fn_80acde00`] forwards the live frame it
+///   `0x80ACDA94` supplies `0.0f`; [`da_en_net_noko_lr_execute_state_move`] forwards the live frame it
 ///   reads from `0x80168080`.
 ///
 /// # Side effects

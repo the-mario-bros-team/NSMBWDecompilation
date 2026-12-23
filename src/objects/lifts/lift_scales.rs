@@ -38,7 +38,7 @@ use crate::game::layouts::{DaLiftScalesBase, DaLiftScalesNode};
 /// # Confidence
 /// high - the two mask tests, the copy, the state pointer and both callees are
 /// literal.
-pub unsafe fn fn_806da220(this: usize) {
+pub unsafe fn execute_state_no_disp_806da220(this: usize) {
     let pressed = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftScales::at(this).unk_35c()) != 0
         || (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
     if pressed {
@@ -77,8 +77,8 @@ pub unsafe fn fn_806da220(this: usize) {
 /// # Confidence
 /// medium - the guards, the state pointers and the `2` seed of the slot mask are
 /// literal; `0x806D9FC0` is called by address for the reason given in
-/// [`fn_806da220`].
-pub unsafe fn fn_806da2e0(this: usize) {
+/// [`execute_state_no_disp_806da220`].
+pub unsafe fn execute_state_hold_stop(this: usize) {
     let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftScales::at(this).unk_35c()) == 0
         && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
     if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
@@ -87,7 +87,7 @@ pub unsafe fn fn_806da2e0(this: usize) {
         return;
     }
 
-    // unknown: 0x806D9FC0, see [`fn_806da220`].
+    // unknown: 0x806D9FC0, see [`execute_state_no_disp_806da220`].
     abi_call1!(crate::platform::rel(0x806D_9FC0), this);
     let selection = crate::platform::in_frame(crate::platform::rel(0x806D_A120u32), || fn_806da120(this));
     if selection != 0 {
@@ -119,7 +119,7 @@ pub unsafe fn fn_806da2e0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same quiet-exit branch as [`fn_806da2e0`]. Otherwise rebuilds the matrix,
+/// Same quiet-exit branch as [`execute_state_hold_stop`]. Otherwise rebuilds the matrix,
 /// re-runs [`fn_806da120`], and either enters the waiting state `0x8082DA28`
 /// when the load is empty or decrements `+0x5BC` and enters `0x8082DAA8` when it
 /// reaches zero.
@@ -129,8 +129,8 @@ pub unsafe fn fn_806da2e0(this: usize) {
 ///
 /// # Confidence
 /// medium - the branches, the byte decrement and the three state pointers are
-/// literal; `0x806D9FC0` is called by address, see [`fn_806da220`].
-pub unsafe fn fn_806da410(this: usize) {
+/// literal; `0x806D9FC0` is called by address, see [`execute_state_no_disp_806da220`].
+pub unsafe fn execute_state_hold_stop_move(this: usize) {
     let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftScales::at(this).unk_35c()) == 0
         && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
     if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
@@ -139,7 +139,7 @@ pub unsafe fn fn_806da410(this: usize) {
         return;
     }
 
-    // unknown: 0x806D9FC0, see [`fn_806da220`].
+    // unknown: 0x806D9FC0, see [`execute_state_no_disp_806da220`].
     abi_call1!(crate::platform::rel(0x806D_9FC0), this);
     if crate::platform::in_frame(crate::platform::rel(0x806D_A120u32), || fn_806da120(this)) == 0 {
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DA28));
@@ -177,9 +177,9 @@ pub unsafe fn fn_806da410(this: usize) {
 ///
 /// # Confidence
 /// medium - the guard, the decrement and both state pointers are literal; the
-/// difference from [`fn_806da410`] (no matrix rebuild, no early return) is
+/// difference from [`execute_state_hold_stop_move`] (no matrix rebuild, no early return) is
 /// `// observed:`.
-pub unsafe fn fn_806da890(this: usize) {
+pub unsafe fn execute_state_still(this: usize) {
     if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 {
         let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftScales::at(this).unk_35c()) == 0
             && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
@@ -243,7 +243,7 @@ pub unsafe fn fn_806da890(this: usize) {
 /// words and the three message blocks are literal. `observed:` the two
 /// `load == 1` / `load == 2` rate arms are `fsubs`/`fadds` of the same
 /// `0.020751953125` literal, and the `else` arm is the `0.078125` decay.
-pub unsafe fn fn_806da520(this: usize) {
+pub unsafe fn execute_state_hold_move(this: usize) {
     let present = crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4();
     let mut hit = false;
     if present != 0 {
@@ -497,7 +497,7 @@ pub unsafe fn fn_806d96a0(actor: usize) {
 /// # Confidence
 /// high - every allocation, store, element size and element count is explicit;
 /// the class identity is `// unknown:`.
-pub unsafe fn fn_806d9260() -> usize {
+pub unsafe fn class_init_806d9260() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5C0) as usize;
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);
@@ -560,7 +560,7 @@ pub unsafe fn fn_806d9260() -> usize {
 ///
 /// # Safety
 /// `actor` must be a live object of the `0x608` family built by
-/// [`fn_806db0e0`].
+/// [`da_lift_scales_step_c`].
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.

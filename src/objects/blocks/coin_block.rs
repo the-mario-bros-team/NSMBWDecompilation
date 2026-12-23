@@ -46,7 +46,7 @@ use crate::game::layouts::{DaEnObjCoinBlockCandidate, DaEnObjCoinBlockRecord, Da
 ///
 /// # Confidence
 /// high - the two walks, the cursor hand-off and the single store are literal.
-pub unsafe fn fn_80036930(this: usize) {
+pub unsafe fn nice_search(this: usize) {
     let mut previous = 0u32;
     loop {
         let record = platform::call2(FN_80162D50, 0x250, previous) as usize;
@@ -87,7 +87,7 @@ pub unsafe fn fn_80036930(this: usize) {
 /// Otherwise the two floats are converted with `fctiwz`, the second one negated
 /// first, both truncated to 16 bits, and handed to the 16-bit cell hook
 /// `0x800777B0` with the selector byte `+0x38F`. When `+0x718` is `8` the
-/// counters of [`fn_80036930`] are then updated.
+/// counters of [`nice_search`] are then updated.
 ///
 /// # Original
 /// - Ghidra: `FUN_800369d0` at `0x8003_69D0` (160 bytes)
@@ -106,7 +106,7 @@ pub unsafe fn fn_80036930(this: usize) {
 ///
 /// # Side effects
 /// Either one `0x800D0470` state write or one `0x800777B0` cell dispatch, and
-/// on the second path the [`fn_80036930`] counter update.
+/// on the second path the [`nice_search`] counter update.
 ///
 /// # Safety
 /// `this + 0x6E8..+0x6F0` must be readable as `f32`; the two managers must be
@@ -115,7 +115,7 @@ pub unsafe fn fn_80036930(this: usize) {
 /// # Confidence
 /// high - both paths and the `fctiwz`/mask sequence are literal; only the
 /// "publish the position" reading of the pair is inferred.
-pub unsafe fn fn_800369d0(this: usize) {
+pub unsafe fn get_info_save(this: usize) {
     if DaEnObjCoinBlock::at(this).mode() == 1 {
         platform::call5(
             FN_800D0470_B,
@@ -136,7 +136,7 @@ pub unsafe fn fn_800369d0(this: usize) {
             crate::game::layouts::DActor::at(this as usize).layer() as u32,
         );
         if DaEnObjCoinBlock::at(this).unk_718() == 8 {
-            crate::platform::in_frame(0x8003_6930, || fn_80036930(this));
+            crate::platform::in_frame(0x8003_6930, || nice_search(this));
         }
     }
 }
@@ -173,7 +173,7 @@ pub unsafe fn fn_800369d0(this: usize) {
 /// medium - the branch, the operands and the inverted return are literal, but
 /// the export names the callee's role from `0x8007F900`'s insert body while the
 /// body reads like a retire/re-arm pair; the "held" reading is inferred.
-pub unsafe fn fn_80036a70(this: usize) -> u32 {
+pub unsafe fn coin_collision_check(this: usize) -> u32 {
     if DaEnObjCoinBlock::at(this).flags() & 1 == 0 {
         platform::call1(FN_8007F900_B, p32(this + 0x534));
         0
@@ -189,7 +189,7 @@ pub unsafe fn fn_80036a70(this: usize) -> u32 {
 /// The gate is a two-level virtual query: slot `+0x28` of the object behind
 /// `this + 0x394` yields the query object, and slot `+0x14` of *that* object is
 /// called with `&0x80353970`. A non-zero answer enters the body, which then
-/// reads the digit mode from `fn_800212c0(this)`:
+/// reads the digit mode from `obj_bg_hit_check(this)`:
 ///
 /// * mode `3` always commits.
 /// * any other non-zero mode commits when the record returned by
@@ -201,7 +201,7 @@ pub unsafe fn fn_80036a70(this: usize) -> u32 {
 /// `y = (8.0 + +0xB0) + +0x628`, the `+0x68D` mode byte, two constant `1`
 /// bytes, the palette byte (`+0x694`, or `0xFF` while `+0x64C` is set and
 /// `(i8)+0x674 == -1`), and a zero `u16` - dispatches it through
-/// `0x80087F40`, republishes the position with [`fn_800369d0`], re-links
+/// `0x80087F40`, republishes the position with [`get_info_save`], re-links
 /// `+0x534` and arms the actor with `0x80064D10(this, 1)`.
 ///
 /// The two non-committing arms are state requests: mode `1` asks virtual slot
@@ -237,7 +237,7 @@ pub unsafe fn fn_80036a70(this: usize) -> u32 {
 /// # Confidence
 /// high - the gate, the mode window, the record layout and every operand are
 /// literal; the meaning of the modes and of the palette byte is unknown.
-pub unsafe fn fn_80036ab0(this: usize) {
+pub unsafe fn block_collision_check(this: usize) {
     let query = platform::call1(
         vtable_method(this + DActorMultiState::OFFSET_STATE_MGR, 0, 0x28),
         p32(this + DActorMultiState::OFFSET_STATE_MGR),
@@ -251,7 +251,7 @@ pub unsafe fn fn_80036ab0(this: usize) {
         return;
     }
 
-    let mode = fn_800212c0(this) & 0xFF;
+    let mode = obj_bg_hit_check(this) & 0xFF;
     if mode == 0 {
         return;
     }
@@ -299,7 +299,7 @@ pub unsafe fn fn_80036ab0(this: usize) {
             platform::read_u32(W203_PLAYER_STATE),
             p32(base),
         );
-        crate::platform::in_frame(0x8003_69D0, || fn_800369d0(this));
+        crate::platform::in_frame(0x8003_69D0, || get_info_save(this));
         platform::call1(FN_8007F950_B, p32(this + 0x534));
         platform::call2(FN_80064D10_B, p32(this), 1);
     } else if mode == 1 {
@@ -352,7 +352,7 @@ pub unsafe fn fn_80036ab0(this: usize) {
 ///
 /// # Confidence
 /// high - two literal arms, four stores, byte semantics proven by `stb`.
-pub unsafe fn fn_80036c90(this: usize, param_2: u32, param_3: u32) {
+pub unsafe fn coin_objbg_set(this: usize, param_2: u32, param_3: u32) {
     let descriptor = if DaEnObjCoinBlock::at(this).mode() == 1 {
         DAT_803539BC_B
     } else {
@@ -410,7 +410,7 @@ pub unsafe fn fn_80036c90(this: usize, param_2: u32, param_3: u32) {
 /// # Confidence
 /// high - every float, store and operand is literal; only the roles of the
 /// callbacks are unknown.
-pub unsafe fn fn_80036d40(this: usize, param_2: u32, param_3: u32) {
+pub unsafe fn block_objbg_set(this: usize, param_2: u32, param_3: u32) {
     let one = platform::read_f32(F32_SDA2_7AF4_B);
     DaEnObjCoinBlock::at(this).extra_vec().set_x(one);
     DaEnObjCoinBlock::at(this).extra_vec().set_y(one);
@@ -454,7 +454,7 @@ pub unsafe fn fn_80036d40(this: usize, param_2: u32, param_3: u32) {
 /// sets the latch; with the latch set, a zero probe runs the opposite branch
 /// and clears it. Every branch ends with one virtual `+0xD4` call on the
 /// `+0x60` vtable carrying the *other* descriptor, and with a `+0x690`/
-/// `+0x38F` argument pair forwarded to [`fn_80036c90`] or [`fn_80036d40`].
+/// `+0x38F` argument pair forwarded to [`coin_objbg_set`] or [`block_objbg_set`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80036e20` at `0x8003_6E20` (564 bytes)
@@ -473,7 +473,7 @@ pub unsafe fn fn_80036d40(this: usize, param_2: u32, param_3: u32) {
 ///
 /// # Side effects
 /// One probe, at most one virtual query and one virtual `+0xD4` call, one
-/// latch store, one registration through [`fn_80036c90`]/[`fn_80036d40`].
+/// latch store, one registration through [`coin_objbg_set`]/[`block_objbg_set`].
 ///
 /// # Safety
 /// `this` must expose both vtables and a live `+0x690` value.
@@ -481,7 +481,7 @@ pub unsafe fn fn_80036d40(this: usize, param_2: u32, param_3: u32) {
 /// # Confidence
 /// high - the four arms and their operand tables are literal; the state names
 /// behind the two descriptors are unknown.
-pub unsafe fn fn_80036e20(this: usize) {
+pub unsafe fn swich_on_check(this: usize) {
     let probe = platform::call2(FN_800D87B0_B, platform::read_u32(G_SDA_5680_B), 0);
 
     if DaEnObjCoinBlock::at(this).latch() == 0 {
@@ -499,7 +499,7 @@ pub unsafe fn fn_80036e20(this: usize) {
                 return;
             }
             DaEnObjCoinBlock::at(this).set_latch(1);
-            crate::platform::in_frame(0x8003_6C90, || fn_80036c90(
+            crate::platform::in_frame(0x8003_6C90, || coin_objbg_set(
                 this,
                 DaEnObjCoinBlock::at(this).unk_690(),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
@@ -520,7 +520,7 @@ pub unsafe fn fn_80036e20(this: usize) {
                 return;
             }
             DaEnObjCoinBlock::at(this).set_latch(1);
-            crate::platform::in_frame(0x8003_6D40, || fn_80036d40(
+            crate::platform::in_frame(0x8003_6D40, || block_objbg_set(
                 this,
                 DaEnObjCoinBlock::at(this).unk_690(),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
@@ -543,7 +543,7 @@ pub unsafe fn fn_80036e20(this: usize) {
                 return;
             }
             DaEnObjCoinBlock::at(this).set_latch(0);
-            crate::platform::in_frame(0x8003_6D40, || fn_80036d40(
+            crate::platform::in_frame(0x8003_6D40, || block_objbg_set(
                 this,
                 DaEnObjCoinBlock::at(this).unk_690(),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
@@ -564,7 +564,7 @@ pub unsafe fn fn_80036e20(this: usize) {
                 return;
             }
             DaEnObjCoinBlock::at(this).set_latch(0);
-            crate::platform::in_frame(0x8003_6C90, || fn_80036c90(
+            crate::platform::in_frame(0x8003_6C90, || coin_objbg_set(
                 this,
                 DaEnObjCoinBlock::at(this).unk_690(),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
@@ -609,7 +609,7 @@ pub unsafe fn fn_80036e20(this: usize) {
 ///
 /// # Confidence
 /// high - the cursor walk, the bit field and the three subtractions are literal.
-pub unsafe fn fn_80037060(this: usize) -> u32 {
+pub unsafe fn rail_serch_id(this: usize) -> u32 {
     let mut previous = 0u32;
     let record;
     loop {
@@ -662,7 +662,7 @@ pub unsafe fn fn_80037060(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the walk and all three loads/stores are literal.
-pub unsafe fn fn_80037110(this: usize) -> u32 {
+pub unsafe fn objpol_serch_id(this: usize) -> u32 {
     let mut previous = 0u32;
     let record;
     loop {
@@ -712,7 +712,7 @@ pub unsafe fn fn_80037110(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the walk and the four loads are literal.
-pub unsafe fn fn_80037190(this: usize) -> u32 {
+pub unsafe fn watermove_serch_id(this: usize) -> u32 {
     let mut previous = 0u32;
     let record;
     loop {
@@ -765,7 +765,7 @@ pub unsafe fn fn_80037190(this: usize) -> u32 {
 /// Ghidra renders the three `stfs`/`lfs` pairs as `undefined4` copies; the
 /// shipped instructions are single-precision, so the body uses `f32`. The
 /// record word copied to `+0x6BC` is a plain handle (`lwz`/`stw`).
-pub unsafe fn fn_80037220(this: usize) -> u32 {
+pub unsafe fn spinlift_serch_id(this: usize) -> u32 {
     let mut previous = 0usize;
     loop {
         let record = platform::call2(FN_80162D50, 0x1F7, previous as u32) as usize;
@@ -808,9 +808,9 @@ pub unsafe fn fn_80037220(this: usize) -> u32 {
 /// and `+0x62C..+0x634`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80037220`] except `li r3,504` (`0x1F8`) and
+/// high - byte-identical to [`spinlift_serch_id`] except `li r3,504` (`0x1F8`) and
 /// `lwz r0,0x6fc(r3)`; both were taken from the raw stream.
-pub unsafe fn fn_800372b0(this: usize) -> u32 {
+pub unsafe fn spinlift_child_serch_id(this: usize) -> u32 {
     let mut previous = 0usize;
     loop {
         let record = platform::call2(FN_80162D50, 0x1F8, previous as u32) as usize;
@@ -850,7 +850,7 @@ pub unsafe fn fn_800372b0(this: usize) -> u32 {
 /// # Safety
 /// A non-zero probe requires the owner vtable at `+0x60` to be live, and the
 /// selected descriptor (`0x80353970` / `0x80353930`) to be initialised (see
-/// [`fn_80037750`]).
+/// [`sinit_d_a_en_obj_coinblock_cpp`]).
 ///
 /// # Confidence
 /// high - `bl 0x80037060` / `cmpi` / `lwz r0,0x710(r31)` / `cmpi cr0,0,r0,1`
@@ -860,7 +860,7 @@ pub unsafe fn fn_800372b0(this: usize) -> u32 {
 /// # Note
 /// Ghidra prints `FUN_80037060()` without operands; `r3` is still the
 /// incoming `this` at the `bl`, so the probe is modelled with `this`.
-pub unsafe fn fn_80037360(this: usize) {
+pub unsafe fn execute_state_serch_rail_id_80037360(this: usize) {
     if platform::call1(FN_80037060_C, p32(this)) != 0 {
         if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
@@ -894,12 +894,12 @@ pub unsafe fn fn_80037360(this: usize) {
 /// `+0x60`.
 ///
 /// # Safety
-/// As [`fn_80037360`].
+/// As [`execute_state_serch_rail_id_80037360`].
 ///
 /// # Confidence
-/// high - identical to [`fn_80037360`] with `bl 0x80037110` as the only
+/// high - identical to [`execute_state_serch_rail_id_80037360`] with `bl 0x80037110` as the only
 /// changed instruction (`bl` displacement `4bfffced` -> `4bfffd11`).
-pub unsafe fn fn_80037400(this: usize) {
+pub unsafe fn execute_state_serch_obj_pol_id_80037400(this: usize) {
     if platform::call1(FN_80037110_C, p32(this)) != 0 {
         if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
@@ -933,11 +933,11 @@ pub unsafe fn fn_80037400(this: usize) {
 /// `+0x60`.
 ///
 /// # Safety
-/// As [`fn_80037360`].
+/// As [`execute_state_serch_rail_id_80037360`].
 ///
 /// # Confidence
-/// high - identical to [`fn_80037360`] with `bl 0x80037190`.
-pub unsafe fn fn_800374a0(this: usize) {
+/// high - identical to [`execute_state_serch_rail_id_80037360`] with `bl 0x80037190`.
+pub unsafe fn execute_state_serch_water_move_id(this: usize) {
     if platform::call1(FN_80037190_C, p32(this)) != 0 {
         if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
@@ -953,7 +953,7 @@ pub unsafe fn fn_800374a0(this: usize) {
     }
 }
 
-/// Probes [`fn_80037220`] and, on success, dispatches the wait state selected
+/// Probes [`spinlift_serch_id`] and, on success, dispatches the wait state selected
 /// by the `+0x710` mode word.
 ///
 /// # Original
@@ -971,13 +971,13 @@ pub unsafe fn fn_800374a0(this: usize) {
 /// `+0xD4` of the owner at `+0x60`.
 ///
 /// # Safety
-/// As [`fn_80037360`]; the probe also requires readable `0x1F7` records.
+/// As [`execute_state_serch_rail_id_80037360`]; the probe also requires readable `0x1F7` records.
 ///
 /// # Confidence
-/// high - identical to [`fn_80037360`] with `bl 0x80037220`; `r3` still holds
+/// high - identical to [`execute_state_serch_rail_id_80037360`] with `bl 0x80037220`; `r3` still holds
 /// `this` at that `bl`, so the probe receives it.
-pub unsafe fn fn_80037540(this: usize) {
-    if crate::platform::in_frame(0x8003_7220, || fn_80037220(this)) != 0 {
+pub unsafe fn execute_state_serch_spin_lift_id(this: usize) {
+    if crate::platform::in_frame(0x8003_7220, || spinlift_serch_id(this)) != 0 {
         if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(
@@ -992,7 +992,7 @@ pub unsafe fn fn_80037540(this: usize) {
     }
 }
 
-/// Probes [`fn_800372b0`] and, on success, dispatches the wait state selected
+/// Probes [`spinlift_child_serch_id`] and, on success, dispatches the wait state selected
 /// by the `+0x710` mode word.
 ///
 /// # Original
@@ -1010,12 +1010,12 @@ pub unsafe fn fn_80037540(this: usize) {
 /// `+0xD4` of the owner at `+0x60`.
 ///
 /// # Safety
-/// As [`fn_80037360`]; the probe also requires readable `0x1F8` records.
+/// As [`execute_state_serch_rail_id_80037360`]; the probe also requires readable `0x1F8` records.
 ///
 /// # Confidence
-/// high - identical to [`fn_80037360`] with `bl 0x800372b0`.
-pub unsafe fn fn_800375e0(this: usize) {
-    if crate::platform::in_frame(0x8003_72B0, || fn_800372b0(this)) != 0 {
+/// high - identical to [`execute_state_serch_rail_id_80037360`] with `bl 0x800372b0`.
+pub unsafe fn execute_state_serch_spin_lift_child_id(this: usize) {
+    if crate::platform::in_frame(0x8003_72B0, || spinlift_child_serch_id(this)) != 0 {
         if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(
@@ -1056,7 +1056,7 @@ pub unsafe fn fn_800375e0(this: usize) {
 /// Ghidra prints both callees without operands; the function keeps its
 /// incoming argument in `r31` and re-materialises it in `r3`, so every call
 /// receives `this`.
-pub unsafe fn fn_80037690(this: u32) {
+pub unsafe fn execute_state_coin_wait(this: u32) {
     if platform::call1(FN_80036A70_C, this) == 0 {
         platform::call1(FN_80036E20_C, this);
     } else {
@@ -1079,7 +1079,7 @@ pub unsafe fn fn_80037690(this: u32) {
 ///
 /// # Side effects
 /// Three calls plus, when `+0x710 == 0`, the `0x8007F900` teardown of
-/// `this + 0x534`; the result of [`fn_80021780`] is discarded.
+/// `this + 0x534`; the result of [`hop_coin_bgcheck`] is discarded.
 ///
 /// # Safety
 /// `this` must be a live actor; in coin mode `+0x534` must be a layout record
@@ -1089,13 +1089,13 @@ pub unsafe fn fn_80037690(this: u32) {
 /// # Confidence
 /// high - the five calls and the `lwz r0,0x710(r31)` / `cmpi` / `beq` gate
 /// are literal, including `addi r3,r31,1332` (`0x534`).
-pub unsafe fn fn_80037700(this: usize) {
+pub unsafe fn execute_state_block_wait(this: usize) {
     platform::call1(FN_80036AB0_C, p32(this));
     platform::call1(FN_80036E20_C, p32(this));
     if DaEnObjCoinBlock::at(this).mode() == 0 {
         platform::call1(FN_8007F900_C, p32(this + 0x534));
     }
-    fn_80021780(this);
+    hop_coin_bgcheck(this);
 }
 
 // ===========================================================================
@@ -1133,7 +1133,7 @@ pub unsafe fn fn_80037700(this: usize) {
 /// part is the role of the two callees, taken from their own exports
 /// (`0x8015F800` has the identical "release, free if `flags > 0`" shape and
 /// `0x802B9280` forwards to `0x802B8F70(this, 0)`).
-pub unsafe fn fn_80037d20(this: usize, flag: i32) -> usize {
+pub unsafe fn state_id_destroy_80037d20(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if flag > 0 {
@@ -1179,15 +1179,15 @@ pub unsafe fn fn_80037d20(this: usize, flag: i32) -> usize {
 /// `+0x18` descriptor offset are literal, but the callee has no recovered
 /// control flow and [`crate::platform`] has no helper that models the `r12`
 /// receiver; the body uses `interface_call` like the already
-/// translated `fn_80016a20`/`fn_80016a50`, which are the `+0x18`/`+0x0C`
+/// translated `s_f_state_id_execute_state_80016a20`/`s_f_state_id_initialize_state_80016a50`, which are the `+0x18`/`+0x0C`
 /// instances of this exact thunk shape.
-pub unsafe fn fn_80037e40(a: u32, b: u32) {
+pub unsafe fn state_id_execute_state_80037e40(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards two operands to the unresolved indirect-jump stub `0x802DCBFC`.
 ///
-/// Byte-identical to [`fn_80037e40`] except that the descriptor is
+/// Byte-identical to [`state_id_execute_state_80037e40`] except that the descriptor is
 /// `a + 0x24` (the `addi r12,r5,36` at `0x80037E84`).
 ///
 /// # Original
@@ -1208,7 +1208,7 @@ pub unsafe fn fn_80037e40(a: u32, b: u32) {
 /// `a + 0x24` must be a readable descriptor of the shape the stub consumes.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_80037e40`]; only the descriptor offset differs.
-pub unsafe fn fn_80037e70(a: u32, b: u32) {
+/// medium - same shape as [`state_id_execute_state_80037e40`]; only the descriptor offset differs.
+pub unsafe fn state_id_finalize_state_80037e70(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

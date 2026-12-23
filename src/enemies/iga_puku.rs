@@ -1078,7 +1078,7 @@ pub unsafe fn fn_80a82c20(this: usize) -> bool {
 ///
 /// # Confidence
 /// high - the guard, both calls and the return are literal; the shape is the
-/// same as [`fn_80a41dc0`].
+/// same as [`state_init_or_teardown`].
 pub unsafe fn fn_80a83a30(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
@@ -1189,7 +1189,7 @@ pub unsafe fn fn_80a83be0(object: usize) -> usize {
 
 /// Compares the object's `:`-suffixed name with a candidate name.
 ///
-/// Same trim-then-compare shape as [`fn_80a4a610`]: `0x802E1C40` searches for
+/// Same trim-then-compare shape as [`da_en_crasher_post_delete`]: `0x802E1C40` searches for
 /// `0x3A` (`:`) in each string, and the two suffixes are then compared with
 /// `0x802E1AB4`.
 ///

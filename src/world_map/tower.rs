@@ -1,6 +1,6 @@
 //! `daWmTower_c`: the tower on the world map (`cobTower` model), 4 functions.
 //!
-//! Start at [`fn_80785a50`] (model loading). The fields are typed by the
+//! Start at [`da_wm_tower_create_model`] (model loading). The fields are typed by the
 //! [`DaWmTower`] view of guest memory (`layouts/worldmap/daWmTower_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -44,7 +44,7 @@ const VTABLE: u32 = 0x8081_8CE0;
 ///
 /// # Confidence
 /// high - every constant and offset is literal.
-pub unsafe fn fn_80785830(actor: usize) -> usize {
+pub unsafe fn da_wm_tower_ctor(actor: usize) -> usize {
     let tower = DaWmTower::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     tower.set_unk_184(0xFFFF_FFFF);
@@ -94,7 +94,7 @@ pub unsafe fn fn_80785bb0() {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80785a50_FUN_80785a50.c`
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_80785830`].
+/// * `actor` - object built by [`da_wm_tower_ctor`].
 ///
 /// # Returns
 /// Nothing.
@@ -108,7 +108,7 @@ pub unsafe fn fn_80785bb0() {
 ///
 /// # Confidence
 /// high - both resource strings and every offset are literal.
-pub unsafe fn fn_80785a50(actor: usize) {
+pub unsafe fn da_wm_tower_create_model(actor: usize) {
     let tower = DaWmTower::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -165,7 +165,7 @@ pub unsafe fn fn_80785a50(actor: usize) {
 /// # Confidence
 /// medium - the rotation copies are literal; the `0x8016xxxx` callees are
 /// identified by argument shape only.
-pub unsafe fn fn_80785b00(actor: usize) {
+pub unsafe fn da_wm_tower_calc_model(actor: usize) {
     let tower = DaWmTower::at(actor);
     let body = DBaseActor::at(actor);
     let mut rot_x = crate::platform::GuestLocal::new(body.angle().x() as u16);

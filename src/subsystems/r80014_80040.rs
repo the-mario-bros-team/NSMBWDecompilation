@@ -34,7 +34,7 @@
 //!
 //! | Address | Size | Why it is interesting |
 //! |---|---:|---|
-//! | `0x80015C10` | 208 B | Coin motion/fade used by `fn_80015160`; removes the only `partial` |
+//! | `0x80015C10` | 208 B | Coin motion/fade used by `small_score_execute`; removes the only `partial` |
 //! | `0x80015780` | 216 B | Coin bounce tick, uses `r2` float `0.08` at `0x8042B1C0` |
 //! | `0x80016A80` | 1012 B | `dWarningBattery_c` state table (5 `StateID_*` strings) |
 //! | `0x80016430` | 596 B | `batteryInfo` per-frame update |
@@ -495,7 +495,7 @@ pub unsafe fn fn_8003d830(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the same instruction sequence is already translated as
-/// [`crate::bosses::boss::fn_8009ab80`]; every branch and call is literal.
+/// [`crate::bosses::boss::s_f_state_id_d_en_boss_is_same_name`]; every branch and call is literal.
 pub unsafe fn fn_80037d80(this: usize, path: usize) -> bool {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
@@ -734,7 +734,7 @@ pub unsafe fn fn_80040890(object: usize, receiver: usize) -> u32 {
 /// high - the guarded store and the phase-helper call are literal; only the
 /// field role is inferred from the neighbouring `wipeDokan`/`wipeKuppa` bodies.
 pub unsafe fn fn_8001bb10(this: usize) {
-    if crate::ui::lyt::fn_8016dd20(this) {
+    if crate::ui::lyt::m_fader_base_fade_in(this) {
         platform::write_u32(this + 0x1BC, 0);
     }
 }
@@ -769,7 +769,7 @@ pub unsafe fn fn_8001bb10(this: usize) {
 /// high - only the immediate (`2`) and the helper address differ from
 /// [`fn_8001bb10`].
 pub unsafe fn fn_8001bb50(this: usize) {
-    if crate::ui::lyt::fn_8016dd50(this) {
+    if crate::ui::lyt::m_fader_base_fade_out(this) {
         platform::write_u32(this + 0x1BC, 2);
     }
 }
@@ -1027,7 +1027,7 @@ pub unsafe fn fn_80026040(this: usize, flag: i32) -> usize {
 /// returns the `+0x08` word of the first parent whose probe answered.
 ///
 /// If all five probes answer zero the body recurses through the translated
-/// [`crate::bosses::boss_demo::fn_8001d850`] walker at `0x8001D850` for the
+/// [`crate::bosses::boss_demo::s_f_state_virtual_id_da_boss_demo_super_id`] walker at `0x8001D850` for the
 /// sixth child and returns that walker's `+0x08` word. It is the `+0x08`
 /// getter variant of that twin, which returns the parent itself.
 ///
@@ -1282,7 +1282,7 @@ pub unsafe fn fn_80025d20(this: usize, mode: u32, joint: u32) {
 ///
 /// # Confidence
 /// high - the same instruction sequence is already translated as
-/// [`fn_80037d80`] and [`crate::bosses::boss::fn_8009ab80`]; every branch and
+/// [`fn_80037d80`] and [`crate::bosses::boss::s_f_state_id_d_en_boss_is_same_name`]; every branch and
 /// call is literal.
 pub unsafe fn fn_8002bd20(this: usize, path: usize) -> bool {
     let mut rhs = path;
@@ -8101,7 +8101,7 @@ pub unsafe fn fn_800169e0(this: usize) -> u32 {
 
 /// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
 ///
-/// Followed at `0x80017440` by the `errorInfo` close thunk `fn_80017440`.
+/// Followed at `0x80017440` by the `errorInfo` close thunk `warning_error_info_draw`.
 ///
 /// # Original (untabled)
 /// - Address: `0x80017430`, extent `16` bytes, ending at `bcctr 20,0` at `0x8001743c`; data word at `0x80300118` (twin `0x80300148`).

@@ -40,7 +40,7 @@ use crate::game::bases::*;
 /// medium - every offset, slot and constant is literal; the two bracketed
 /// universe calls are unprototyped, so the meaning of the 20-byte block stays
 /// `// unknown:`.
-pub unsafe fn fn_806ae9d0(actor: usize) {
+pub unsafe fn da_kameck_magic_execute_state_move(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
 
     let vtable = platform::read_u32(actor + DaKameckMagic::OFFSET_VPTR) as usize;
@@ -101,7 +101,7 @@ pub unsafe fn fn_806ae9d0(actor: usize) {
 /// # Confidence
 /// high - every field offset and vtable is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806ae130() -> usize {
+pub unsafe fn da_kameck_magic_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x6E0) as usize;
     if actor != 0 {
         // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.

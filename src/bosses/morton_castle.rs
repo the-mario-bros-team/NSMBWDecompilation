@@ -54,7 +54,7 @@ use crate::game::bosses::*;
 /// medium - all states, stores and branch conditions are exact; the GQR
 /// preamble is decompiler noise and `0x80C0EBF0` remains untranslated (the two
 /// impact effects `0x80C43E90`/`0x80C43EF0` are translated in wave 5).
-pub unsafe fn fn_80c10610(actor: usize) {
+pub unsafe fn da_en_boss_castle_morton_execute_state_demo_awake_end(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_CD2C));
     for offset in [0xEA0usize, 0xEA4, 0xEA8, 0xEAC, 0xEB0, 0xEB4] {
         let object = platform::read_u32(actor + offset) as usize;
@@ -156,7 +156,7 @@ pub unsafe fn fn_80c10610(actor: usize) {
 /// # Confidence
 /// medium - control flow, offsets and constants are exact; several vtable
 /// slots and the `0x80C70604` action are inferred from position.
-pub unsafe fn fn_80c0f660(actor: usize) {
+pub unsafe fn da_en_boss_castle_morton_execute_state_shell_atk(actor: usize) {
     platform::call1(0x8006_CD90, actor as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -226,7 +226,7 @@ pub unsafe fn fn_80c0f660(actor: usize) {
 /// # Confidence
 /// high - the clip name, call order and every store are literal; `0x8042C1A0`
 /// is a signed-byte side table.
-pub unsafe fn fn_80c0f830(actor: usize) {
+pub unsafe fn da_en_boss_castle_morton_initialize_state_die_fumi(actor: usize) {
     let clip = platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_C644));
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     platform::call4(
@@ -289,7 +289,7 @@ pub unsafe fn fn_80c0f830(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot offsets and the conversion are literal.
-pub unsafe fn fn_80c10570(actor: usize) {
+pub unsafe fn da_en_boss_castle_morton_initialize_state_demo_awake_end(actor: usize) {
     // observed: `mr r31,r3` keeps r3 = the actor for the slot `+0x4B4` call.
     let gravity = vcall_f64_arg1(actor + DaEnBossCastleMorton::OFFSET_VPTR, 0x4B4, actor as u32);
     DBaseActor::at(actor).set_gravity(gravity as f32);
@@ -320,7 +320,7 @@ pub unsafe fn fn_80c10570(actor: usize) {
 ///
 /// # Confidence
 /// high - every store is literal; the vtable roles are inferred.
-pub unsafe fn fn_80c0e380(actor: usize) -> usize {
+pub unsafe fn da_en_boss_castle_morton_da_en_boss_castle_morton_c(actor: usize) -> usize {
     platform::call1(0x800A_88A0, actor as u32);
     DaEnBossCastleMorton::at(actor).set_unk_e74(crate::platform::rel(0x80C6_8FE8));
     DaEnBossCastleMorton::at(actor).set_self_ptr(actor as u32);
@@ -663,7 +663,7 @@ pub unsafe fn fn_80c0ebf0(actor: usize) {
 ///
 /// # Confidence
 /// high - every clip, constant, index calculation and notification is literal.
-pub unsafe fn fn_80c0ee40(actor: usize) {
+pub unsafe fn da_en_boss_castle_morton_initialize_state_quake(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32,
@@ -770,7 +770,7 @@ pub unsafe fn fn_80c0ee40(actor: usize) {
 /// # Confidence
 /// high - all three name tests, the wrap rule and the landing branch are
 /// literal; the clip-name addresses are DOL data, not reconstructed names.
-pub unsafe fn fn_80c0f3d0(actor: usize) {
+pub unsafe fn da_en_boss_castle_morton_execute_state_shell_atk_wait(actor: usize) {
     DBaseActor::at(actor).angle().set_z(0);
     DBaseActor::at(actor).angle().set_y(((DBaseActor::at(actor).angle().y() as u16).wrapping_add(DEnTorideKokoopa::at(actor).shell_spin() as u16)) as i16);
 
@@ -828,7 +828,7 @@ pub unsafe fn fn_80c0f3d0(actor: usize) {
 /// Converts a world-space height into a clamped slot index.
 ///
 /// `// inferred:` the `61.3333` divisor at `0x80C57660` and the integer result
-/// match the slot lookup described at the call site in [`fn_80c0ee40`], where
+/// match the slot lookup described at the call site in [`da_en_boss_castle_morton_initialize_state_quake`], where
 /// the index selects one entry of the six-slot partner array at `+0xEA0`.
 ///
 /// # Original
@@ -936,7 +936,7 @@ pub unsafe fn fn_80c0eba0(actor: usize) -> i32 {
 /// # Confidence
 /// medium - the bit expression and stores are exact; the export prints
 /// `0x800AC0B0` without arguments, so its inputs are unknown.
-pub unsafe fn fn_80c0feb0(this: usize) {
+pub unsafe fn da_en_boss_castle_morton_execute_state_land_on(this: usize) {
     let latch = DaEnBossCastleMorton::at(this).foot_contact() as u32;
     DaEnBossCastleMorton::at(this).set_landed_this_frame((latch.leading_zeros() >> 5) as u8);
     platform::call1(0x800A_C0B0, this as u32);
@@ -945,7 +945,7 @@ pub unsafe fn fn_80c0feb0(this: usize) {
 
 /// Runs the base effect teardown and releases the sub-object at `+0x148`.
 ///
-/// This is the second variant of [`fn_80c05380`]: it uses the alternate
+/// This is the second variant of [`da_en_boss_castle_larry_initialize_state_demo_wait`]: it uses the alternate
 /// teardown `0x800AE500` and the alternate release `0x8008C330`.
 ///
 /// # Original
@@ -964,7 +964,7 @@ pub unsafe fn fn_80c0feb0(this: usize) {
 ///
 /// # Confidence
 /// high - both call targets and the offset are literal.
-pub unsafe fn fn_80c102a0(this: usize) {
+pub unsafe fn da_en_boss_castle_morton_finalize_state_demo_wait(this: usize) {
     platform::call0(0x800A_E500);
     platform::call1(0x8008_C330, (this + DActor::OFFSET_CC) as u32);
 }
@@ -991,7 +991,7 @@ pub unsafe fn fn_80c102a0(this: usize) {
 /// # Confidence
 /// medium - the guard and slot are literal; the export drops the argument of
 /// `0x80C0EBF0`, whose translated signature requires the actor.
-pub unsafe fn fn_80c109a0(this: usize) {
+pub unsafe fn da_en_boss_castle_morton_execute_state_start_wait(this: usize) {
     platform::in_frame(crate::platform::rel(0x80C0_EBF0u32), || fn_80c0ebf0(this));
     if DEn::at(this as usize).timer_0() == 0 {
         vcall1(this + DaEnBossCastleMorton::OFFSET_VPTR, 0x494, this as u32);
@@ -1118,7 +1118,7 @@ pub unsafe fn fn_80c11890(this: usize, free_it: i32) -> usize {
 /// Allocates the `0x1010`-byte phase object and initializes it.
 ///
 /// `// observed:` the allocation result is tested for null and the initializer
-/// [`fn_80c0e380`] runs only on success. The export prints the initializer
+/// [`da_en_boss_castle_morton_da_en_boss_castle_morton_c`] runs only on success. The export prints the initializer
 /// call with no argument, but the receiver is the freshly allocated object.
 ///
 /// # Original
@@ -1138,10 +1138,10 @@ pub unsafe fn fn_80c11890(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - allocation and guard are literal; the dropped receiver of
 /// `FUN_80c0e380` is reconstructed as the allocated object.
-pub unsafe fn fn_80c0e350() -> usize {
+pub unsafe fn da_en_boss_castle_morton_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1010) as usize;
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_E380u32), || fn_80c0e380(this));
+        platform::in_frame(crate::platform::rel(0x80C0_E380u32), || da_en_boss_castle_morton_da_en_boss_castle_morton_c(this));
     }
     this // r3: the new actor (the constructor returns it), or 0
 }

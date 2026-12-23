@@ -49,7 +49,7 @@ use crate::game::bases::*;
 /// multiplier is the `rlwinm 20,16,19` nibble scale, and the
 /// `spatial_entry_store` role of `0x8008_DDB0` is taken from its translated
 /// body in `stage.rs`.
-pub unsafe fn fn_80707620(this: usize) {
+pub unsafe fn da_obj_center2_execute_state_go_aim(this: usize) {
     let obj_center2 = DaObjCenter2::at(this);
     let base_actor = DBaseActor::at(this);
     let f_base = FBase::at(this);
@@ -128,7 +128,7 @@ pub unsafe fn fn_80707620(this: usize) {
 /// high - the mask test, the sign-extended halfword add, the `0x802D_E524`/
 /// `0x802D_E514` magnitude pair and the `+4` bit-`8` gate are literal; the
 /// `lwzu` pane call is `[this+0x394]` slot `0x18` with `r3 = this+0x394`.
-pub unsafe fn fn_807074b0(this: usize) {
+pub unsafe fn da_obj_center2_execute_state_return_home(this: usize) {
     let obj_center2 = DaObjCenter2::at(this);
     let base_actor = DBaseActor::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
@@ -186,7 +186,7 @@ pub unsafe fn fn_807074b0(this: usize) {
 /// high - the two `<<12` amplitude arms (the masked arm negates first), the
 /// `+0x3E1` sign flip, the `0x802D_E524` magnitude and both clamps are
 /// literal; the second arm's `rlwinm 12,0,19` leaves only the high halfword.
-pub unsafe fn fn_80707800(this: usize) {
+pub unsafe fn da_obj_center2_execute_state_move(this: usize) {
     let obj_center2 = DaObjCenter2::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
     let any = (SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
@@ -245,7 +245,7 @@ pub unsafe fn fn_80707800(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the signed compare are literal.
-pub unsafe fn fn_807078e0(owner: usize, free: i32) -> usize {
+pub unsafe fn obj_center2_free_object(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8006_71B0, owner, 0);
         if free > 0 {
@@ -277,7 +277,7 @@ pub unsafe fn fn_807078e0(owner: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the signed compare are literal.
-pub unsafe fn fn_80707bc0(owner: usize, free: i32) -> usize {
+pub unsafe fn obj_center2_free_object_alt(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);
         if free > 0 {
@@ -417,7 +417,7 @@ pub unsafe fn fn_80707d10(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the bit test, the conversion and the four arguments are literal; the
 /// flag's meaning is `// unknown:`.
-pub unsafe fn fn_80707040(owner: usize) {
+pub unsafe fn obj_center2_emit_sound_on_flag9(owner: usize) {
     if (FBase::at(owner).params() >> 9) & 1 != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + DBaseActor::OFFSET_POS);
@@ -431,7 +431,7 @@ pub unsafe fn fn_80707040(owner: usize) {
     }
 }
 
-/// Latches the `+0x3DF` byte and fires [`fn_80707040`] exactly once.
+/// Latches the `+0x3DF` byte and fires [`obj_center2_emit_sound_on_flag9`] exactly once.
 ///
 /// # Original
 /// - Ghidra: `FUN_80707400` at `0x80707400` (76 bytes)
@@ -452,12 +452,12 @@ pub unsafe fn fn_80707040(owner: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the call and the latch are literal.
-pub unsafe fn fn_80707400(owner: usize) {
+pub unsafe fn obj_center2_latch_byte_fire_once(owner: usize) {
     let obj_center2 = DaObjCenter2::at(owner);
     if obj_center2.unk_3de() != 0 && obj_center2.unk_3df() == 0 {
         // observed: `FUN_80707040()` prints no argument; the body reads the
         // flag word at `+0x04` and the position at `+0xAC` of the same actor.
-        crate::platform::in_frame(crate::platform::rel(0x8070_7040u32), || fn_80707040(owner));
+        crate::platform::in_frame(crate::platform::rel(0x8070_7040u32), || obj_center2_emit_sound_on_flag9(owner));
         obj_center2.set_unk_3df(1);
     }
 }
@@ -486,7 +486,7 @@ pub unsafe fn fn_80707400(owner: usize) {
 /// # Confidence
 /// medium - the `rlwinm` mask is MSB-based (`0xF000`, i.e. bits `28..31` of the
 /// source word) and the `extsb`/`extsh` pair is decoded from the raw words.
-pub unsafe fn fn_807073d0(this: usize) -> i32 {
+pub unsafe fn obj_center2_scale_signed_byte(this: usize) -> i32 {
     let index = DaObjCenter2::at(this).unk_3e1() as usize;
     let scale = (platform::read_u8(0x8042_C1A0 + index) as i8) as i32;
     let word = FBase::at(this).params();

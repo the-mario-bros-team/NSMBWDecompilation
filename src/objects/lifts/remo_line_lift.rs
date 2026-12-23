@@ -38,7 +38,7 @@ use crate::game::layouts::{DaRemoLineLiftLink};
 /// # Confidence
 /// high - both virtual calls, the store pair and the descriptor are literal; the
 /// owner string at `0x80358E50` is not interpreted.
-pub unsafe fn fn_807293f0(actor: usize) {
+pub unsafe fn execute_state_fall_807293f0(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x4F4);
 
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -80,7 +80,7 @@ pub unsafe fn fn_807293f0(actor: usize) {
 /// medium - the branches, the clip calls and the stores are literal; the
 /// `CONCAT44(0x43300000, ...)` block is the compiler's signed-byte-to-double
 /// conversion and is modelled as the player index as `f32`.
-pub unsafe fn fn_80729490(actor: usize) {
+pub unsafe fn initialize_state_change_player(actor: usize) {
     let player = DaRemoLineLift::at(actor).player();
 
     if player == 0 {
@@ -155,7 +155,7 @@ pub unsafe fn fn_80729490(actor: usize) {
 ///
 /// # Confidence
 /// high - the shared-change guard, the decrement and the dispatch are literal.
-pub unsafe fn fn_807295c0(actor: usize) {
+pub unsafe fn execute_state_change_player(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
     let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed == 0 {
@@ -196,7 +196,7 @@ pub unsafe fn fn_807295c0(actor: usize) {
 /// # Confidence
 /// medium - every guard and store is literal; the `0x800B5C50` result and the
 /// per-player byte array are inferred.
-pub unsafe fn fn_80729650(actor: usize) {
+pub unsafe fn execute_state_wait_80729650(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
     let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed != 0 || *player >= 4 {
@@ -248,7 +248,7 @@ pub unsafe fn fn_80729650(actor: usize) {
 ///
 /// # Confidence
 /// high - the four stores, the table index and the cue id are literal.
-pub unsafe fn fn_80729770(actor: usize) {
+pub unsafe fn initialize_state_move_80729770(actor: usize) {
     let variant = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     DaRemoLineLift::at(actor).set_speed_accumulator(platform::read_f32(crate::platform::rel(0x807C_D338)));
     DaRemoLineLift::at(actor).set_speed_step(platform::read_f32(crate::platform::rel(0x807C_D368) + variant * 4));
@@ -298,7 +298,7 @@ pub unsafe fn fn_80729770(actor: usize) {
 /// # Confidence
 /// medium - all clamps and stores are literal; the role of the `0x800D8BB0`
 /// player-hint call and of `+0x5F2` are inferred.
-pub unsafe fn fn_80729820(actor: usize) {
+pub unsafe fn execute_state_move_80729820(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
     let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed != 0 {
@@ -411,7 +411,7 @@ pub unsafe fn fn_80729820(actor: usize) {
 /// high - the allocation size, the vtable addresses and every store are
 /// explicit; the class name is `// inferred:` from the model loaded by
 /// [`fn_80728cc0`].
-pub unsafe fn fn_80728bf0() -> usize {
+pub unsafe fn class_init_80728bf0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5F8) as usize;
     if object != 0 {
         // observed: Ghidra prints `func_0x80066fc0()` with no argument; the
@@ -739,8 +739,8 @@ pub unsafe fn fn_807293a0(actor: usize) -> u32 {
 /// `object` must be zero or a live actor.
 ///
 /// # Confidence
-/// high - same registered-destructor shape as [`fn_80728a70`]; this one closes
-/// the actor built by [`fn_80729fb0`].
+/// high - same registered-destructor shape as [`remo_lift_soroban_destruct`]; this one closes
+/// the actor built by [`da_remo_slide_door_c_class_init`].
 pub unsafe fn fn_80729e30(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
@@ -768,7 +768,7 @@ pub unsafe fn fn_80729e30(object: usize, free: i32) -> usize {
 ///
 /// # Arguments
 /// * `actor` - live `0x5F8`-byte `remo_lift_soroban` actor (built by
-///   [`fn_80728bf0`]).
+///   [`class_init_80728bf0`]).
 /// * `value` - `f1` (`fmr f31,f1`), seeded into the follow animation.
 ///
 /// # Returns
@@ -788,8 +788,8 @@ pub unsafe fn fn_80729e30(object: usize, free: i32) -> usize {
 /// high - every offset, string (`0x8080B57C`/`0x8080B598`/`0x8080B5AC`), vtable
 /// slot and call target is literal, and the `0x807CD31C` `change_mark_A` pane
 /// slot plus the `0x807CD338`/`0x807CD33C` constants (`0.0`/`1.0`) match the
-/// translated [`fn_80729490`]. Only the role of the incoming `f1` is
-/// `// inferred:` from `fn_80729490`'s identical `0x80166EF0` tail.
+/// translated [`initialize_state_change_player`]. Only the role of the incoming `f1` is
+/// `// inferred:` from `initialize_state_change_player`'s identical `0x80166EF0` tail.
 pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
     abi_call5!(
         0x8006_90C0,

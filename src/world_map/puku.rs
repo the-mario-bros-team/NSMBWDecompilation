@@ -1,6 +1,6 @@
 //! `daWmPuku_c`: the Cheep Cheep of the world map (`puku` model), 12 functions.
 //!
-//! Start at [`fn_8079fe20`] (it loads the model resources). The fields are
+//! Start at [`da_wm_puku_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmPuku`] view of guest memory
 //! (`layouts/worldmap/daWmPuku_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -49,8 +49,8 @@ const STR_TAIL: usize = 0x8081_BFC4;
 ///
 /// # Confidence
 /// high - every store and call matches the sibling constructor
-/// [`fn_80790470`], with only the class table changed.
-pub unsafe fn fn_8079fbd0(this: usize) -> usize {
+/// [`da_wm_jugem_ctor`], with only the class table changed.
+pub unsafe fn da_wm_puku_ctor(this: usize) -> usize {
     let puku = DaWmPuku::at(this);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
@@ -200,10 +200,10 @@ pub unsafe fn fn_8079fc50(this: usize, flags: i32) -> usize {
 /// The actor, its holders and the resource manager `G_RES_MNG` must be live.
 ///
 /// # Confidence
-/// medium - the loader shape matches [`fn_80790840`] exactly; the two-element
+/// medium - the loader shape matches [`da_wm_jugem_create_model`] exactly; the two-element
 /// pair passed to `0x801650D0` is rebuilt from the two locals, which Ghidra
 /// printed non-adjacently.
-pub unsafe fn fn_8079fe20(actor: usize) {
+pub unsafe fn da_wm_puku_create_model(actor: usize) {
     let puku = DaWmPuku::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -699,7 +699,7 @@ pub unsafe fn fn_807a0090(this: usize) {
 /// medium - the branch structure, the record orders and the `1.5`/`10.0`/`60`
 /// constants were re-read from the raw words; dropping the compiler's dead
 /// second delta triple and reading `0x801611C0` as `(dx, dz)` follow the
-/// translated siblings [`fn_806955d0`] and [`fn_80762ce0`] rather than a proof.
+/// translated siblings [`sand_pillar_retire_target`] and [`fn_80762ce0`] rather than a proof.
 pub unsafe fn fn_807a02c0(this: usize) {
     let puku = DaWmPuku::at(this);
     let body = DBaseActor::at(this);

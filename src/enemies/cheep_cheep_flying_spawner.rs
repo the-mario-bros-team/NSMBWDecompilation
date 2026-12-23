@@ -53,7 +53,7 @@ const CEILING_MARGIN: usize = 0x807C_E688;
 /// the `0x50`/`0xB4`/`5` literals are all in the raw words. The export's 64-bit
 /// `uVar5` return from `fn_8074da00` is the decompiler mis-typing a plain `r3`
 /// word (the body returns `0`/`1`).
-pub unsafe fn fn_8074dd30(this: usize) {
+pub unsafe fn da_waki_tobi_puku_execute_state_normal_waki(this: usize) {
     let spawner = DaWakiTobiPuku::at(this);
     let timer = spawner.countdown();
     if timer != 0 {

@@ -38,7 +38,7 @@ const F32_80B2D904: usize = 0x80B2_D904;
 /// # Confidence
 /// medium - the body is explicit, but Ghidra prints `0x80A6C9A0` without its
 /// receiver and that callee is not translated in this lane.
-pub unsafe fn fn_80a6cf40(actor: usize) {
+pub unsafe fn da_en_gura_rock_execute_state_wait(actor: usize) {
     let gura_rock = DaEnGuraRock::at(actor);
     // inferred: Ghidra drops the receiver; the only actor in scope is `actor`.
     let mut bias = call1(crate::platform::rel(0x80A6_C9A0), actor as u32) as i32;
@@ -103,7 +103,7 @@ pub unsafe fn fn_80a6cf40(actor: usize) {
 /// # Confidence
 /// medium - the stores and transition are explicit; the receiver of the first
 /// base update is inferred because Ghidra prints it with no argument.
-pub unsafe fn fn_80a6d050(actor: usize) {
+pub unsafe fn da_en_gura_rock_execute_state_fall(actor: usize) {
     let gura_rock = DaEnGuraRock::at(actor);
     // inferred: the base update still receives the actor in r3.
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -195,7 +195,7 @@ pub unsafe fn register_gura_rock_states() {
 ///
 /// # Confidence
 /// high - allocation size, vtable and every sub-object call are explicit.
-pub unsafe fn fn_80a6c840() -> usize {
+pub unsafe fn da_en_gura_rock_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x488) as usize;
     let gura_rock = DaEnGuraRock::at(base as usize);
     if base != 0 {

@@ -1,6 +1,6 @@
 //! `daWmSmallCloud_c`: the small cloud of the world map, 6 functions.
 //!
-//! Start at [`fn_80779ca0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_small_cloud_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmSmallCloud`] view of guest memory
 //! (`layouts/worldmap/daWmSmallCloud_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -43,9 +43,9 @@ const VTABLE: u32 = 0x8081_7F48;
 /// `actor` must be aligned and at least `0x1F0` bytes large.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_8075a6c0`]; the vtable, offsets, size `0x38`
+/// high - identical shape to [`da_wm_anchor_ctor`]; the vtable, offsets, size `0x38`
 /// and count `1` are literal.
-pub unsafe fn fn_80779900(actor: usize) -> usize {
+pub unsafe fn da_wm_small_cloud_ctor(actor: usize) -> usize {
     let small_cloud = DaWmSmallCloud::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     small_cloud.set_unk_184(0xFFFF_FFFF);
@@ -162,11 +162,11 @@ pub unsafe fn fn_8077a000(this: usize, _r4: u32, _r5: u32, r6: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the body is the same sequence as the already translated twin
-/// [`fn_80760070`], and the two strings (`0x80817EF0 = "CS_W%d"`,
+/// [`da_wm_cloud_create_model`], and the two strings (`0x80817EF0 = "CS_W%d"`,
 /// `0x80817EF8 = "g3d/model.brres"`) plus the four descriptor pointers were read
 /// out of the REL. `0x802E17DC` is an unnamed `sprintf`-style formatter whose
 /// destination is the 44-byte stack buffer.
-pub unsafe fn fn_80779ca0(this: usize) {
+pub unsafe fn da_wm_small_cloud_create_model(this: usize) {
     let small_cloud = DaWmSmallCloud::at(this);
     let fbase = FBase::at(this);
     abi_call5!(
@@ -274,9 +274,9 @@ pub unsafe fn fn_80779ca0(this: usize) {
 /// `this` must be live and the holder at `+0x1AC` initialised.
 ///
 /// # Confidence
-/// high - the instruction stream is identical to [`fn_80777d20`]; the two
+/// high - the instruction stream is identical to [`da_wm_sand_pillar_calc_model`]; the two
 /// bodies are duplicated in the REL.
-pub unsafe fn fn_80779e40(this: usize) {
+pub unsafe fn da_wm_small_cloud_calc_model(this: usize) {
     let small_cloud = DaWmSmallCloud::at(this);
     let body = DBaseActor::at(this);
     let x = body.pos().x();

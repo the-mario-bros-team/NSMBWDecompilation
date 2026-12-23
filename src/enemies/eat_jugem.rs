@@ -51,7 +51,7 @@ const STR_THROW: usize = 0x80B4_5B18;
 /// # Confidence
 /// medium - the size, every store and the call order are literal; the base
 /// constructor's receiver is only implicit in `r3`.
-pub unsafe fn fn_80a54fc0() -> usize {
+pub unsafe fn da_en_eat_jugem_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x5F0) as usize;
     let jugem = DaEnEatJugem::at(actor as usize);
     if actor != 0 {
@@ -99,7 +99,7 @@ pub unsafe fn fn_80a54fc0() -> usize {
 /// high - the matrix build, the three rotation writes, the scale bind and the
 /// commit are literal; the position arguments reach `0x801C0BD0` in `f1`-`f3`,
 /// as in [`fn_80aa6fc0`].
-pub unsafe fn fn_80a550f0(actor: usize) -> u32 {
+pub unsafe fn da_en_eat_jugem_draw(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let jugem = DaEnEatJugem::at(actor);
     let position = [

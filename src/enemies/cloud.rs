@@ -291,7 +291,7 @@ pub unsafe fn fn_80a3a0a0(from: usize, to: usize, out: usize) {
 /// # Confidence
 /// medium - the compare and the call are literal; the two engine roles are
 /// inferred from the compare against a scene handle.
-pub unsafe fn fn_80a3ca30(this: usize) -> u32 {
+pub unsafe fn da_en_cloud_do_delete(this: usize) -> u32 {
     let chikuwa = DaEnCloud::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
     if chikuwa.bound_owner() != owner {
@@ -329,7 +329,7 @@ pub unsafe fn fn_80a3ca30(this: usize) -> u32 {
 /// # Confidence
 /// high - the six counts, the element sizes and the four teardown calls are
 /// literal.
-pub unsafe fn fn_80a3ca80(this: usize, flags: i32) -> usize {
+pub unsafe fn da_en_cloud_destruct(this: usize, flags: i32) -> usize {
     let chikuwa = DaEnCloud::at(this);
     if this != 0 {
         call4(

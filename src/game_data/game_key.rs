@@ -1,7 +1,7 @@
 //! `dGameKey_c`: the object that owns one `dGameKeyCore_c` per controller
 //! (3 functions, `0x800B58E0..0x800B5B00`).
 //!
-//! Start at [`fn_800b5ab0`] (`dGameKey_c::read`), called every frame; the
+//! Start at [`game_key_read`] (`dGameKey_c::read`), called every frame; the
 //! per-controller work is in [`super::game_key_core`]. Layout:
 //! `layouts/ui/dGameKey_c.json`.
 
@@ -35,11 +35,11 @@ const BECOME_CURRENT_HEAP: usize = 0x8016_E4F0;
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_800b58e0(heap: u32) {
+pub unsafe fn game_key_create_instance(heap: u32) {
     let previous = platform::call1(BECOME_CURRENT_HEAP, heap);
     let object = platform::call1(W71_ALLOC_SMALL, DGameKey::SIZE as u32);
     if object != 0 {
-        crate::platform::in_frame(0x800B_5930, || fn_800b5930(object as usize));
+        crate::platform::in_frame(0x800B_5930, || game_key_construct(object as usize));
     }
     platform::call1(BECOME_CURRENT_HEAP, previous);
 }
@@ -65,14 +65,14 @@ pub unsafe fn fn_800b58e0(heap: u32) {
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_800b5930(this: usize) -> usize {
+pub unsafe fn game_key_construct(this: usize) -> usize {
     write_u32(this + DGameKey::OFFSET_VPTR, VTABLE_GAME_KEY);
     for channel in 0..CHANNELS {
         let memory = platform::call1(W71_ALLOC_SMALL, DGameKeyCore::SIZE as u32);
         let mut core = 0u32;
         if memory != 0 {
             core = crate::platform::in_frame(0x800B_5B00, || {
-                fn_800b5b00(memory as usize, channel)
+                game_key_core_construct(memory as usize, channel)
             }) as u32;
         }
         write_u32(core_slot(this, channel), core);
@@ -97,7 +97,7 @@ pub unsafe fn fn_800b5930(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_800b5ab0(this: usize) -> u32 {
+pub unsafe fn game_key_read(this: usize) -> u32 {
     for channel in 0..CHANNELS {
         platform::call1(0x800B_5C60, read_u32(core_slot(this, channel)));
     }

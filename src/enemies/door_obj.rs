@@ -48,7 +48,7 @@ const ONE: usize = 0x80B2_CCA8;
 /// # Confidence
 /// medium - the size, stores and call order are literal; the base
 /// constructor's receiver is implicit in `r3`.
-pub unsafe fn fn_80a52980() -> usize {
+pub unsafe fn da_en_door_obj_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x5E0) as usize;
     let sup = DaEnDoor::at(actor as usize);
     let door = DaEnDoorObj::at(actor as usize);
@@ -276,7 +276,7 @@ pub unsafe fn fn_80a52d10(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every call, the sentinel arguments and the mode test are literal.
-pub unsafe fn fn_80a52d60(actor: usize, mode: i32) -> usize {
+pub unsafe fn da_en_door_obj_destruct(actor: usize, mode: i32) -> usize {
     let door = DaEnDoorObj::at(actor);
     if actor != 0 {
         // observed: the export still tests actor + 0x584, which cannot be null

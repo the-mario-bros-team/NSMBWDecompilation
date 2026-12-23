@@ -24,8 +24,8 @@ use crate::game::bases::*;
 /// Nothing.
 ///
 /// # Side effects
-/// Resolves a target with [`fn_8068e8e0`] and returns when none exists.
-/// Otherwise it copies the target with [`fn_8068e970`], sets yaw `+0x104` from
+/// Resolves a target with [`gear_gyration_find_matching_actor`] and returns when none exists.
+/// Otherwise it copies the target with [`gear_gyration_latch_target`], sets yaw `+0x104` from
 /// `+0xC7E`, fills `count - 1` halfwords at `+0xC6E` with `+0xC7E` plus the
 /// per-slot offsets read from `0x807C9BF6`, and dispatches interface virtual
 /// `+0x18` with `0x8082AE70`.
@@ -35,15 +35,15 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// medium - the loop, the table address and the state pointer are literal; the
-/// export prints [`fn_8068e8e0`] without its argument.
-pub unsafe fn fn_8068eb80(actor: usize) {
+/// export prints [`gear_gyration_find_matching_actor`] without its argument.
+pub unsafe fn da_gear_gyration_execute_state_search_id(actor: usize) {
     let gear_gyration = DaGearGyration::at(actor);
-    let target = crate::platform::in_frame(crate::platform::rel(0x8068_E8E0u32), || fn_8068e8e0(actor));
+    let target = crate::platform::in_frame(crate::platform::rel(0x8068_E8E0u32), || gear_gyration_find_matching_actor(actor));
     if target == 0 {
         return;
     }
 
-    fn_8068e970(actor, target);
+    gear_gyration_latch_target(actor, target);
     platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, gear_gyration.unk_c7e());
 
     let mut offset = crate::platform::rel(0x807C_9BF6usize);
@@ -86,7 +86,7 @@ pub unsafe fn fn_8068eb80(actor: usize) {
 ///
 /// # Confidence
 /// high - both strings, the pane table and the binding are explicit.
-pub unsafe fn fn_8068e820(actor: usize) {
+pub unsafe fn gear_gyration_load_gear_model(actor: usize) {
     let gear_gyration = DaGearGyration::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -149,7 +149,7 @@ pub unsafe fn fn_8068e820(actor: usize) {
 /// # Confidence
 /// high - allocation, vtable, table geometry and holder are explicit; the
 /// class name is `// unknown:`.
-pub unsafe fn fn_8068de20() -> usize {
+pub unsafe fn da_gear_gyration_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0xC80) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -194,7 +194,7 @@ pub unsafe fn fn_8068de20() -> usize {
 /// # Confidence
 /// high - the guard, the virtual dispatch and the indexed write are literal;
 /// the write is unguarded in the C, exactly as written here.
-pub unsafe fn fn_8068e6a0(actor: usize, other: usize) {
+pub unsafe fn gear_gyration_mark_rider_slot(actor: usize, other: usize) {
     let kind = DActor::at(other).kind() as i8;
     if kind == 1 || kind == 2 {
         // observed 0x8068E6C8: the class vtable is `+0x60` (not `+0`), and
@@ -230,7 +230,7 @@ pub unsafe fn fn_8068e6a0(actor: usize, other: usize) {
 /// # Confidence
 /// medium - the type ids, byte offsets and loop order are literal; the meaning
 /// of the slot word is inferred.
-pub unsafe fn fn_8068e8e0(actor: usize) -> usize {
+pub unsafe fn gear_gyration_find_matching_actor(actor: usize) -> usize {
     let wanted = DaGearGyration::at(actor).unk_c3c();
 
     let mut first = 0u32;
@@ -277,7 +277,7 @@ pub unsafe fn fn_8068e8e0(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - both copies and their offsets are literal.
-pub unsafe fn fn_8068e970(actor: usize, source: usize) {
+pub unsafe fn gear_gyration_latch_target(actor: usize, source: usize) {
     let gear_gyration = DaGearGyration::at(actor);
     gear_gyration.set_unk_c34(FBase::at(source).id());
     gear_gyration.set_unk_c7e((DBaseActor::at(source).angle().z() as u16));
@@ -314,7 +314,7 @@ pub unsafe fn fn_8068e970(actor: usize, source: usize) {
 /// only indices 0/1 yield plausible integers; the twelve-word `0x800A42B0`
 /// record is copied verbatim and the `0x807EF418` triples have no visible
 /// element type.
-pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
+pub unsafe fn gear_gyration_unpack_spawn_word(this: usize) -> u32 {
     let actor = DActor::at(this);
     let base_actor = DBaseActor::at(this);
     let gear_gyration = DaGearGyration::at(this);
@@ -484,7 +484,7 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the virtual slot, both loops and the `beq` skip polarity are literal;
 /// `0x8068EA10` (class C, `qr3`) and `0x80064F50` are called for effect only.
-pub unsafe fn fn_8068e440(this: usize) -> u32 {
+pub unsafe fn gear_gyration_reset_panes_regroup(this: usize) -> u32 {
     let gear_gyration = DaGearGyration::at(this);
     // observed: `lwz r12,916(r3)` / `lwz r12,16(r12)` / `bctr` on `this+0x394`.
     vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
@@ -550,7 +550,7 @@ pub unsafe fn fn_8068e440(this: usize) -> u32 {
 /// # Confidence
 /// medium - the `qr3` load is u16 (GQR3 = 0x00050005); the two slot arrays'
 /// roles are inferred from the copy/clear pattern rather than from a caller.
-pub unsafe fn fn_8068ea10(this: usize) {
+pub unsafe fn gear_gyration_recompute_pivot_offsets(this: usize) {
     let gear_gyration = DaGearGyration::at(this);
     // observed: the save helper 0x802DCD74 at the head preserves r3.
     let zero = platform::read_f32(crate::platform::rel(0x807C_9C30));
@@ -611,7 +611,7 @@ pub unsafe fn fn_8068ea10(this: usize) {
 /// # Confidence
 /// high - word-for-word identical to [`fn_806876d0`] except for the two `bl`
 /// displacements.
-pub unsafe fn fn_8068ef50(state: usize, free: i32) -> usize {
+pub unsafe fn gear_gyration_deleting_destructor(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

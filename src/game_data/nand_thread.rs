@@ -117,7 +117,7 @@ const BANNER_TEXT_MESSAGE: u32 = 0x15F91;
 ///
 /// # Original
 /// - `0x800CFBB0` (12 bytes).
-pub unsafe fn fn_800cfbb0() -> usize {
+pub unsafe fn nand_thread_get_save_data() -> usize {
     G_SAVE_BUFFER
 }
 

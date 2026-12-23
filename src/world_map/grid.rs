@@ -1,6 +1,6 @@
 //! `daWmGrid_c`: the grid actor of the world map, 1 function.
 //!
-//! Start at [`fn_80764350`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_grid_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmGrid`] view of guest memory (`layouts/worldmap/daWmGrid_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -39,8 +39,8 @@ use crate::game::layouts::{DaWmGrid};
 /// high - every store and call is literal; the base constructor is called with
 /// `r3 = this` straight from the entry register, and Ghidra's missing argument
 /// on `0x80069020` is the same dropped-`r4` rendering documented for
-/// [`fn_8075a6c0`].
-pub unsafe fn fn_80764350(this: usize) -> usize {
+/// [`da_wm_anchor_ctor`].
+pub unsafe fn da_wm_grid_ctor(this: usize) -> usize {
     let grid = DaWmGrid::at(this);
     abi_call1!(D_WM_ACTOR_CT, this);
     platform::write_u32(this + DaWmGrid::OFFSET_VPTR, crate::platform::rel(0x8081_58C0));

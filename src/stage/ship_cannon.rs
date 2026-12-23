@@ -12,9 +12,9 @@ use crate::game::bases::*;
 /// Runs the fire cannon's burst timer and posts its interface event.
 ///
 /// Decrements the countdown at `+0x63C` while it is nonzero. When it reaches
-/// zero and the cannon is inside the camera window ([`fn_80733d90`]), `+0x640`
+/// zero and the cannon is inside the camera window ([`ship_cannon_in_camera_window`]), `+0x640`
 /// selects the burst builder: `0x80733B00` when zero, otherwise
-/// [`fn_80733c30`]. The `0x80830EA0` event is posted on the `+0x394` interface
+/// [`ship_cannon_spawn_burst_entry`]. The `0x80830EA0` event is posted on the `+0x394` interface
 /// on every zero-count frame, whether or not the window test passes.
 ///
 /// # Original
@@ -39,7 +39,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the countdown, mode branch, both burst targets and the event address
 /// are explicit in the raw words.
-pub unsafe fn fn_80734170(this: usize) {
+pub unsafe fn da_ship_cannon_execute_state_rotation_wait(this: usize) {
     let mut remaining = crate::game::layouts::DaShipCannon::at(this as usize).unk_63c();
     if remaining != 0 {
         remaining -= 1;
@@ -47,13 +47,13 @@ pub unsafe fn fn_80734170(this: usize) {
     }
 
     if remaining == 0 {
-        if fn_80733d90(this) != 0 {
+        if ship_cannon_in_camera_window(this) != 0 {
             if crate::game::layouts::DaShipCannon::at(this as usize).unk_640() == 0 {
                 // unknown: 0x80733B00 is the alternate burst builder; it has no
                 // Rust body yet, so it is called by address.
                 abi_call1!(crate::platform::rel(0x8073_3B00), this);
             } else {
-                crate::platform::in_frame(crate::platform::rel(0x8073_3C30u32), || fn_80733c30(this));
+                crate::platform::in_frame(crate::platform::rel(0x8073_3C30u32), || ship_cannon_spawn_burst_entry(this));
             }
         }
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0EA0));
@@ -90,8 +90,8 @@ pub unsafe fn fn_80734170(this: usize) {
 /// # Confidence
 /// high - the masked index, both tables, the `0x2000` window and the
 /// `addis`/`addi`/`neg` mirror sequence are decoded from the raw words, and the
-/// mirror matches the sibling at [`fn_80733a40`].
-pub unsafe fn fn_80734340(this: usize) {
+/// mirror matches the sibling at [`ship_cannon_load_model`].
+pub unsafe fn da_ship_cannon_execute_state_return_rotation_move(this: usize) {
     let row = (crate::game::layouts::DaShipCannon::at(this as usize).unk_634() << 1) & 0xFFFF_FFFE;
     let index = ((row
         .wrapping_add(crate::game::layouts::DActor::at(this as usize).facing() as u32)
@@ -152,7 +152,7 @@ pub unsafe fn fn_80734340(this: usize) {
 /// 0x1FE`), the `0x2600`/`0xDA00` clamp pair (9728/-9728), the `extsh` before
 /// the test, and both table values were read from the image; the mirror
 /// `0x8000 - tilt` matches the translated sibling at `0x80733A40`.
-pub unsafe fn fn_80734240(this: usize) {
+pub unsafe fn da_ship_cannon_execute_state_rotation_move(this: usize) {
     let delay = crate::game::layouts::DaShipCannon::at(this as usize).unk_63c();
     if delay != 0 {
         crate::game::layouts::DaShipCannon::at(this as usize).set_unk_63c(delay - 1);
@@ -205,8 +205,8 @@ pub unsafe fn fn_80734240(this: usize) {
 ///
 /// # Confidence
 /// high - every vtable and field offset is explicit; `// inferred:` it is the
-/// constructor used by [`fn_8072e460`] and [`fn_80733a40`].
-pub unsafe fn fn_807333c0() -> usize {
+/// constructor used by [`rot_cannon_load_model`] and [`ship_cannon_load_model`].
+pub unsafe fn da_ship_cannon_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x660) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -231,7 +231,7 @@ pub unsafe fn fn_807333c0() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - sloped-pedestal object from [`fn_807333c0`]; accessor
+/// * `actor` - sloped-pedestal object from [`da_ship_cannon_c_class_init`]; accessor
 ///   `+0x3D8`, resource `+0x3F4`, model `+0x3F8`, parent `+0x3D0`.
 ///
 /// # Returns
@@ -246,7 +246,7 @@ pub unsafe fn fn_807333c0() -> usize {
 ///
 /// # Confidence
 /// high - the BRRES/pane names and the parent call are explicit.
-pub unsafe fn fn_80733a40(actor: usize) {
+pub unsafe fn ship_cannon_load_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaShipCannon::OFFSET_UNK_3D8,
@@ -302,7 +302,7 @@ pub unsafe fn fn_80733a40(actor: usize) {
 ///
 /// # Confidence
 /// high - both offsets and the constant return are literal.
-pub unsafe fn fn_80733790(actor: usize) -> u32 {
+pub unsafe fn ship_cannon_release_model_holders(actor: usize) -> u32 {
     abi_call1!(0x8007_F950, actor + DaShipCannon::OFFSET_UNK_438);
     abi_call1!(0x8007_F950, actor + DaShipCannon::OFFSET_UNK_51C);
     1
@@ -332,7 +332,7 @@ pub unsafe fn fn_80733790(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four releases, the base call and the free are literal.
-pub unsafe fn fn_80734400(actor: usize, free: i32) -> usize {
+pub unsafe fn ship_cannon_teardown_actor(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8007_F810, actor + DaShipCannon::OFFSET_UNK_51C, 0xFFFF_FFFF);
         abi_call2!(0x8007_F810, actor + DaShipCannon::OFFSET_UNK_438, 0xFFFF_FFFF);
@@ -368,7 +368,7 @@ pub unsafe fn fn_80734400(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807347d0(state: usize, free: i32) -> usize {
+pub unsafe fn ship_cannon_destroy_state_object(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -413,7 +413,7 @@ pub unsafe fn fn_807347d0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every operand, both `s16` tables and all nine floats were read from
 /// the image; the unclamped table indices are the shipped over-read.
-pub unsafe fn fn_80733490(actor: usize) -> u32 {
+pub unsafe fn ship_cannon_start_sloped_pedestal(actor: usize) -> u32 {
     let flags = FBase::at(actor).params();
     let variant = flags & 0xF;
     let mode = (flags >> 4) & 0xF;
@@ -510,7 +510,7 @@ pub unsafe fn fn_80733490(actor: usize) -> u32 {
     abi_call2!(0x8007_FD80, actor + DaShipCannon::OFFSET_UNK_51C, actor + DaShipCannon::OFFSET_UNK_646);
     abi_call1!(0x8007_F900, actor + DaShipCannon::OFFSET_UNK_51C);
 
-    crate::platform::in_frame(crate::platform::rel(0x8073_3A40u32), || fn_80733a40(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8073_3A40u32), || ship_cannon_load_model(actor));
 
     if selector == 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0E20));
@@ -546,7 +546,7 @@ pub unsafe fn fn_80733490(actor: usize) -> u32 {
 /// high - the position/angle copies, the three `0x8016E*` angle writes, the
 /// `0x80168180(..., 3, ...)` build and the `0x64`/`0x74`/`0x84` column reads
 /// are literal.
-pub unsafe fn fn_807337d0(this: usize) {
+pub unsafe fn ship_cannon_spawn_effect(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -634,7 +634,7 @@ pub unsafe fn fn_807337d0(this: usize) {
 /// high - the three table bases, the `8.0` bias, the `0.0` Z, the mode test, the
 /// `0x30000000`/`<<6`/`<<4` packing and the `Wm_en_burst_ss` string at
 /// `0x8080_D618` are all read from the ELF.
-pub unsafe fn fn_80733c30(this: usize) {
+pub unsafe fn ship_cannon_spawn_burst_entry(this: usize) {
     let index = crate::game::layouts::DaShipCannon::at(this as usize).unk_634()
         .wrapping_mul(2)
         .wrapping_add(crate::game::layouts::DActor::at(this as usize).facing() as u32) as usize;
@@ -682,7 +682,7 @@ pub unsafe fn fn_80733c30(this: usize) {
 /// Runs the three-phase highlight fade of one animated object.
 ///
 /// State `1` steps the two scalars `+0x61C` (towards `1.5`, step `0.08`) and
-/// `+0x618` (towards `0.75`, step `0.04`) through [`fn_80733f10`]; when both
+/// `+0x618` (towards `0.75`, step `0.04`) through [`ship_cannon_step_float_bounce`]; when both
 /// arrived the phase byte `+0x65C` is toggled and, if it became `0`, state `2`
 /// is armed. State `2` either snaps both scalars to `1.15`/`1.075` and sets the
 /// phase byte, or (phase byte already set) steps them back to `1.0`/`1.0`,
@@ -705,7 +705,7 @@ pub unsafe fn fn_80733c30(this: usize) {
 /// # Side effects
 /// Writes `+0x64C`, `+0x650`, `+0x654`, `+0x658`, `+0x65C`, `+0x65D`,
 /// `+0x600`, `+0x604`, `+0x618`, `+0x61C` and one ring slot; calls
-/// [`fn_80733f10`] up to twice per state-`1` tick.
+/// [`ship_cannon_step_float_bounce`] up to twice per state-`1` tick.
 ///
 /// # Safety
 /// `this` must be a live object of this family.
@@ -716,7 +716,7 @@ pub unsafe fn fn_80733c30(this: usize) {
 /// `0x807C_D870`/`0x807C_D874`, `1.15`/`1.075` at
 /// `0x807C_D878`/`0x807C_D87C`, `1.0` at `0x807C_D7EC`) and the ring index
 /// arithmetic were read out of the REL and the raw words.
-pub unsafe fn fn_80733f70(this: usize) {
+pub unsafe fn ship_cannon_run_highlight_fade(this: usize) {
     let state = crate::game::layouts::DaShipCannon::at(this as usize).unk_64c() as i32;
 
     if state == 1 {
@@ -811,7 +811,7 @@ pub unsafe fn fn_80733f70(this: usize) {
 ///
 /// # Arguments
 /// * `this` - the actor being re-armed; called as `abi_call1!(0x8073_3EC0, this)`
-///   from [`fn_80733c30`].
+///   from [`ship_cannon_spawn_burst_entry`].
 ///
 /// # Returns
 /// Nothing.
@@ -826,7 +826,7 @@ pub unsafe fn fn_80733f70(this: usize) {
 /// high - the `lfs f0,0xFFFFD7EC(r4)` with `0x807CD7EC = 1.0f`, the `li r4,1`
 /// store and the five `stw`/two `stb` zero stores are all literal; the ppc
 /// printer renders the `stfs` FRS field as `r0`, but `d0030618` encodes `f0`.
-pub unsafe fn fn_80733ec0(this: usize) {
+pub unsafe fn ship_cannon_clear_pow_launch_state(this: usize) {
     let one = platform::read_f32(crate::platform::rel(0x807C_D7EC));
     crate::game::layouts::DaShipCannon::at(this as usize).set_unk_64c(1);
     crate::game::layouts::DaShipCannon::at(this as usize).set_unk_65d(0);
@@ -875,7 +875,7 @@ pub unsafe fn fn_80733ec0(this: usize) {
 /// high - `fadds f3,f3,f2` / `fsubs f3,f3,f2`, the two `fcmpo`+`cror` pairs
 /// (Ghidra's `<=` folds), `fmr` clamps, `li r3,1` and the final `stfs` are all
 /// explicit. The limit constant `0x807CD7EC` reads as `1.0f` in this REL.
-pub unsafe fn fn_80733f10(this: usize, value: usize, limit: f32, step: f32) -> u32 {
+pub unsafe fn ship_cannon_step_float_bounce(this: usize, value: usize, limit: f32, step: f32) -> u32 {
     let mut cursor = platform::read_f32(value);
     let mut clamped = 0;
     if crate::game::layouts::DaShipCannon::at(this as usize).unk_65c() == 0 {
@@ -925,7 +925,7 @@ pub unsafe fn fn_80733f10(this: usize, value: usize, limit: f32, step: f32) -> u
 /// high - the pointer load, the four `fcmpo`/`cror` pairs and the `16.0`
 /// constant at `0x807CD7F0` are all read from the raw words; the final
 /// `-1 >> 31` fold is just the `0`/`1` result.
-pub unsafe fn fn_80733d90(this: usize) -> u32 {
+pub unsafe fn ship_cannon_in_camera_window(this: usize) -> u32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_D7F0));
 
@@ -961,7 +961,7 @@ pub unsafe fn fn_80733d90(this: usize) -> u32 {
 /// `2*+0x634 + u8(+0x348)`), creates effect `0x15B` with the `0x807C_D840`
 /// record shifted into bits 4+, queues sound `0x2A2`, then spawns
 /// `Wm_en_burst_ss` at `(+0x60C, +0x610, 0x807C_D850)` and calls
-/// [`fn_80733ec0`].
+/// [`ship_cannon_clear_pow_launch_state`].
 ///
 /// # Safety
 /// `this` must be live; `0x8042_9D60` must hold the sound manager and the
@@ -973,7 +973,7 @@ pub unsafe fn fn_80733d90(this: usize) -> u32 {
 /// `0x15B`/`0x2A2` ids and the `Wm_en_burst_ss` string are all read from the
 /// ELF; the `stfs` register field is printed as `r0`/`r1` by the raw printer
 /// but the encodings are `f0`.
-pub unsafe fn fn_80733b00(this: usize) {
+pub unsafe fn ship_cannon_spawn_muzzle_burst(this: usize) {
     let index = ((crate::game::layouts::DaShipCannon::at(this as usize).unk_634() << 1) & 0xFFFF_FFFE) as usize
         + crate::game::layouts::DActor::at(this as usize).facing() as usize;
 
@@ -1018,7 +1018,7 @@ pub unsafe fn fn_80733b00(this: usize) {
         0
     );
 
-    fn_80733ec0(this);
+    ship_cannon_clear_pow_launch_state(this);
 }
 
 /// Rewrites the `houdai_slope_gun` joints from the controller's angle.
@@ -1063,7 +1063,7 @@ pub unsafe fn fn_80733b00(this: usize) {
 /// is the compiler's sign fix-up), the third-component store and the `1.0`
 /// broadcast are literal. The 12-byte rotation size is recovered from the `stfs`
 /// at `r1+0x1C`; Ghidra printed an 8-byte array.
-pub unsafe fn fn_80733900(this: usize, _param_2: u32, joint: usize, resource: u32) {
+pub unsafe fn ship_cannon_rewrite_gun_joints(this: usize, _param_2: u32, joint: usize, resource: u32) {
     let f_base = FBase::at(this);
     let entry = abi_call1!(0x8023_B300, resource) as usize;
     let name_offset = platform::read_i32(entry + SResDictNodeS::OFFSET_NAME_OFFSET);

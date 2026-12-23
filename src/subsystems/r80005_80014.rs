@@ -18,20 +18,20 @@
 //! | [`vec2_sub`](crate::render::geometry::vec2_sub) | `0x8000D870` | `render/geometry.rs` |
 //! | [`vec2_differs_from`](crate::render::geometry::vec2_differs_from) | `0x8000D8A0` | `render/geometry.rs` |
 //! | [`vec2_length`](crate::render::geometry::vec2_length) | `0x8000F900` | `render/geometry.rs` |
-//! | [`fn_8000d190`](crate::game::path::fn_8000d190) | `0x8000D190` | `game/path.rs` |
-//! | [`fn_8000d260`](crate::game::path::fn_8000d260) | `0x8000D260` | `game/path.rs` |
-//! | [`fn_8000d3b0`](crate::game::path::fn_8000d3b0) | `0x8000D3B0` | `game/path.rs` |
-//! | [`fn_8000d5b0`](crate::game::path::fn_8000d5b0) | `0x8000D5B0` | `game/path.rs` |
-//! | [`fn_8000d660`](crate::game::path::fn_8000d660) | `0x8000D660` | `game/path.rs` |
-//! | [`fn_8000de70`](crate::game::path::fn_8000de70) | `0x8000DE70` | `game/path.rs` |
+//! | [`d3d_set_mat_cull_mode`](crate::game::path::d3d_set_mat_cull_mode) | `0x8000D190` | `game/path.rs` |
+//! | [`d3d_reset_tev_color_all`](crate::game::path::d3d_reset_tev_color_all) | `0x8000D260` | `game/path.rs` |
+//! | [`d3d_reset_tev_k_color_all`](crate::game::path::d3d_reset_tev_k_color_all) | `0x8000D3B0` | `game/path.rs` |
+//! | [`d3d_get_tev_k_color`](crate::game::path::d3d_get_tev_k_color) | `0x8000D5B0` | `game/path.rs` |
+//! | [`d3d_set_node_visibility`](crate::game::path::d3d_set_node_visibility) | `0x8000D660` | `game/path.rs` |
+//! | [`d3d_rtex_line_create`](crate::game::path::d3d_rtex_line_create) | `0x8000DE70` | `game/path.rs` |
 //! | [`fn_8000df60`](crate::game::path::fn_8000df60) | `0x8000DF60` | `game/path.rs` |
-//! | [`fn_8000e030`](crate::game::path::fn_8000e030) | `0x8000E030` | `game/path.rs` |
-//! | [`fn_8000e840`](crate::game::path::fn_8000e840) | `0x8000E840` | `game/path.rs` |
+//! | [`d3d_rtex_move_pipe_acm_l_len_total`](crate::game::path::d3d_rtex_move_pipe_acm_l_len_total) | `0x8000E030` | `game/path.rs` |
+//! | [`d3d_rtex_move_pipe_create`](crate::game::path::d3d_rtex_move_pipe_create) | `0x8000E840` | `game/path.rs` |
 //! | [`fn_8000ebf0`](crate::render::gx::fn_8000ebf0) | `0x8000EBF0` | `render/gx.rs` |
 //! | [`fn_8000eeb0`](crate::render::gx::fn_8000eeb0) | `0x8000EEB0` | `render/gx.rs` |
 //! | [`fn_8000ef20`](crate::render::gx::fn_8000ef20) | `0x8000EF20` | `render/gx.rs` |
-//! | [`fn_8000f460`](crate::game::actor::fn_8000f460) | `0x8000F460` | `game/actor.rs` |
-//! | [`fn_8000f4b0`](crate::game::actor::fn_8000f4b0) | `0x8000F4B0` | `game/actor.rs` |
+//! | [`d_rail_scn_group_construct`](crate::game::actor::d_rail_scn_group_construct) | `0x8000F460` | `game/actor.rs` |
+//! | [`d_rail_scn_group_construct_f4b0`](crate::game::actor::d_rail_scn_group_construct_f4b0) | `0x8000F4B0` | `game/actor.rs` |
 //! | [`init_150_node_array`](crate::game::actor::init_150_node_array) | `0x80008440` | `game/actor.rs` |
 //! | [`init_500_node_array`](crate::game::actor::init_500_node_array) | `0x800099D0` | `game/actor.rs` |
 //!
@@ -1066,7 +1066,7 @@ pub unsafe fn fn_800124a0() {}
 /// # Confidence
 /// medium - every call target, SDA offset and the `+0x3C`/`+0x20` arithmetic
 /// is literal; the roles of the four SDA lists and of `0x8023D120`'s `2` are
-/// inferred from the sibling `fn_8000f0f0`.
+/// inferred from the sibling `d3d_set_res_tev_color_all`.
 pub unsafe fn fn_8000f030(this: u32, arg: u32) {
     let model = platform::call1(0x8016_8400, this);
     let mut handle = platform::GuestLocal::at_frame(0x0C, model);
@@ -1099,7 +1099,7 @@ pub unsafe fn fn_8000f030(this: u32, arg: u32) {
 // ---------------------------------------------------------------------------
 
 /// Three-character suffix builder: the same collection walk as
-/// [`fn_8000f0f0`](crate::framework::d3d::fn_8000f0f0), but it writes through
+/// [`d3d_set_res_tev_color_all`](crate::framework::d3d::d3d_set_res_tev_color_all), but it writes through
 /// `0x8023D520`.
 ///
 /// # Original (untabled)

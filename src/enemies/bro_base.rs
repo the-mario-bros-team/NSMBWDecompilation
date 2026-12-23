@@ -43,7 +43,7 @@ use crate::game::layouts::{BroBaseObject, DActor, DBaseActor, DEn, DaEnBrosBase}
 /// lookups (`0x8023A0B0` for `"walk"`, `0x8023A200` for `"bros"`) and the
 /// `0x23` flag word are identified only from their call shape and the adjacent
 /// `.sdata` strings, not from recovered types.
-pub unsafe fn fn_80023f80(this: usize) {
+pub unsafe fn da_en_bros_base_create_mdl(this: usize) {
     let bros_base = DaEnBrosBase::at(this);
     platform::call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -129,7 +129,7 @@ pub unsafe fn fn_80023f80(this: usize) {
 ///
 /// # Confidence
 /// high - the vtable load, slot offset and constant return are literal.
-pub unsafe fn fn_80024150(this: usize) -> u32 {
+pub unsafe fn da_en_bros_base_do_delete(this: usize) -> u32 {
     let method = vtable_method(this, 0x60, 0x320);
     platform::call1(method, p32(this));
     1
@@ -171,7 +171,7 @@ pub unsafe fn fn_80024150(this: usize) -> u32 {
 /// # Confidence
 /// medium - the transform order, the two `+0xD4` matrices and every call are
 /// literal; the NW4R helper roles are inferred from their call shapes.
-pub unsafe fn fn_80024190(this: usize) {
+pub unsafe fn da_en_bros_base_calc_mdl(this: usize) {
     let body = DBaseActor::at(this);
     let bros_base = DaEnBrosBase::at(this);
     let mut position = crate::platform::GuestLocal::new([
@@ -279,7 +279,7 @@ pub unsafe fn fn_80024190(this: usize) {
 ///
 /// # Confidence
 /// high - every id and destination offset is literal.
-pub unsafe fn fn_800242c0(this: usize) {
+pub unsafe fn da_en_bros_base_calc_jnt_mtx(this: usize) {
     let bros_base = DaEnBrosBase::at(this);
     platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(bros_base.unk_544_addr() as usize), 6, p32(bros_base.unk_5ec_addr() as usize));
     platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(bros_base.unk_544_addr() as usize), 4, p32(bros_base.unk_61c_addr() as usize));
@@ -320,7 +320,7 @@ pub unsafe fn fn_800242c0(this: usize) {
 /// # Confidence
 /// medium - every call, offset and store is literal, but the colour table and
 /// the two shared `0x802EE4xx` words have inferred roles.
-pub unsafe fn fn_80024720(this: usize, _arg: u32, target: usize) -> u32 {
+pub unsafe fn da_en_bros_base_hit_callback_hip_attk(this: usize, _arg: u32, target: usize) -> u32 {
     let player = platform::read_u32(target + 4) as usize;
     let player_body = DBaseActor::at(player as usize);
     let side = call_2f_2u(
@@ -399,7 +399,7 @@ pub unsafe fn fn_80024720(this: usize, _arg: u32, target: usize) -> u32 {
 /// # Confidence
 /// high - the index scaling, both `lhax` loads, the store and the compare are
 /// literal; only the meaning of the two tables is inferred.
-pub unsafe fn fn_80024c60(this: usize) -> bool {
+pub unsafe fn da_en_bros_base_calc_turn_angle(this: usize) -> bool {
     let index = crate::game::layouts::DActor::at(this as usize).facing() as usize * 2;
     let limit = platform::read_u16(TABLE_ANGLE_LIMITS + index) as i16;
     let step = platform::read_u16(TABLE_ANGLE_STEPS + index) as i16;
@@ -444,7 +444,7 @@ pub unsafe fn fn_80024c60(this: usize) -> bool {
 ///
 /// # Confidence
 /// high - both strings, the `0xC` selector and the two vectors are literal.
-pub unsafe fn fn_80024de0(this: usize) {
+pub unsafe fn da_en_bros_base_landon_effect(this: usize) {
     let act = DActor::at(this);
     let mut zero = crate::platform::GuestLocal::new([platform::read_f32(F32_SDA2_7D54); 3]);
     let mut position = crate::platform::GuestLocal::new([
@@ -501,7 +501,7 @@ pub unsafe fn fn_80024de0(this: usize) {
 /// medium - all operands are literal, but Ghidra drops the name operand of
 /// `0x8023A0B0`; it is visible in the raw `r4` at `0x80024EAC` and restored
 /// here. The flag role is inferred.
-pub unsafe fn fn_80024e80(this: usize, name: usize, flag: u32, scale: f32) {
+pub unsafe fn da_en_bros_base_set_anm(this: usize, name: usize, flag: u32, scale: f32) {
     let bros_base = DaEnBrosBase::at(this);
     let mut animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnBrosBase::OFFSET_UNK_540), p32(name)));
     platform::call4(
@@ -531,24 +531,24 @@ pub unsafe fn fn_80024e80(this: usize, name: usize, flag: u32, scale: f32) {
 ///
 /// # Arguments
 /// - `this`: model scene with the direction word at `+0x6E8`.
-/// - `scale`: playback scale forwarded to [`fn_80024e80`].
+/// - `scale`: playback scale forwarded to [`da_en_bros_base_set_anm`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Tail-calls [`fn_80024e80`].
+/// Tail-calls [`da_en_bros_base_set_anm`].
 ///
 /// # Safety
-/// Same requirements as [`fn_80024e80`].
+/// Same requirements as [`da_en_bros_base_set_anm`].
 ///
 /// # Confidence
 /// high - the branch, both name addresses and the zero flag are literal.
-pub unsafe fn fn_80024f10(this: usize, scale: f32) {
+pub unsafe fn da_en_bros_base_set_move_anm(this: usize, scale: f32) {
     if crate::game::layouts::DaEnBrosBase::at(this as usize).unk_6e8() == 0 {
-        fn_80024e80(this, S_WALK, 0, scale);
+        da_en_bros_base_set_anm(this, S_WALK, 0, scale);
     } else {
-        fn_80024e80(this, S_WALK_BACK, 0, scale);
+        da_en_bros_base_set_anm(this, S_WALK_BACK, 0, scale);
     }
 }
 
@@ -559,22 +559,22 @@ pub unsafe fn fn_80024f10(this: usize, scale: f32) {
 /// - Evidence: `work/ghidra/main-gb/export/80024f40_FUN_80024f40.c`
 ///
 /// # Arguments
-/// - `this`: model scene, forwarded in `r3` to [`fn_80024f10`].
+/// - `this`: model scene, forwarded in `r3` to [`da_en_bros_base_set_move_anm`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Tail-calls [`fn_80024f10`] with the `.sdata2` scale.
+/// Tail-calls [`da_en_bros_base_set_move_anm`] with the `.sdata2` scale.
 ///
 /// # Safety
-/// Same requirements as [`fn_80024f10`].
+/// Same requirements as [`da_en_bros_base_set_move_anm`].
 ///
 /// # Confidence
 /// high - the single `lfs` and the tail `b` are literal; Ghidra's `void`
 /// signature hides the forwarded `r3`.
-pub unsafe fn fn_80024f40(this: usize) {
-    fn_80024f10(this, platform::read_f32(F32_SDA2_7D44));
+pub unsafe fn da_en_bros_base_dir_proc(this: usize) {
+    da_en_bros_base_set_move_anm(this, platform::read_f32(F32_SDA2_7D44));
 }
 
 /// Refreshes the pose flag of the `0x80024xxx` scene and replays its walk
@@ -613,7 +613,7 @@ pub unsafe fn fn_80024f40(this: usize) {
 /// high - every load, compare and store is literal; only the
 /// forward/walk-back meaning of the two `0x80024F10` arms is inferred from that
 /// callee's own two string arguments.
-pub unsafe fn fn_80024f60(this: usize) {
+pub unsafe fn da_en_bros_base_initialize_state_move(this: usize) {
     let pose = crate::game::layouts::DaEnBrosBase::at(this as usize).unk_714();
     crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_6f4(0);
     let walk = if pose == crate::game::layouts::DActor::at(this as usize).facing() {
@@ -686,7 +686,7 @@ pub unsafe fn fn_80024f60(this: usize) {
 /// arms are proven by the `+0x360` compares, but the *game meaning* of the four
 /// phases (arming, hold, decrement, release) is inferred from the surrounding
 /// course-select bodies.
-pub unsafe fn fn_80025800(this: usize) {
+pub unsafe fn da_en_bros_base_execute_state_air_attack(this: usize) {
     let act = DActor::at(this);
     let bros_base = DaEnBrosBase::at(this);
     let _ = call_u32_f32(BANM_GET_FRAME, p32(bros_base.unk_584_addr() as usize));
@@ -751,7 +751,7 @@ pub unsafe fn fn_80025800(this: usize) {
 
 /// Release wrapper for the `0x8015F800` sub-object.
 ///
-/// Byte-identical in effect to [`fn_8001d710`] and [`fn_8001f380`]: run
+/// Byte-identical in effect to [`s_f_state_virtual_id_da_boss_demo_destruct`] and [`s_f_state_virtual_id_da_bullet_destruct`]: run
 /// `0x8015F800(this, 0)`, then free a positive `mode`. The original repeats the
 /// null test inside the taken branch (`cmpi`/`beq` twice) because the call is
 /// the inlined body's own guard; it is reproduced for shape fidelity.
@@ -777,7 +777,7 @@ pub unsafe fn fn_80025800(this: usize) {
 /// high - the same three instructions as the translated `0x8001D710`, plus the
 /// redundant branch at `0x80026874`, which re-tests the outer `cr0` without a
 /// new compare.
-pub unsafe fn fn_80026850(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_bros_base_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         if this != 0 {
             platform::call2(S_STATE_ID_DT, p32(this), 0);
@@ -816,7 +816,7 @@ pub unsafe fn fn_80026850(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - byte-identical to the translated `0x8001D850`; the five unrolled
 /// probes and the tail recursion are literal.
-pub unsafe fn fn_800269b0(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_bros_base_super_id(this: usize) -> usize {
     let mut object = this;
     let mut probes = 5;
     while probes != 0 {
@@ -829,7 +829,7 @@ pub unsafe fn fn_800269b0(this: usize) -> usize {
         object = child;
         probes -= 1;
     }
-    platform::in_frame(0x8002_69B0u32, || fn_800269b0(BroBaseObject::at(object as usize).unk_30() as usize))
+    platform::in_frame(0x8002_69B0u32, || s_f_state_virtual_id_da_en_bros_base_super_id(BroBaseObject::at(object as usize).unk_30() as usize))
 }
 
 /// Compares the part of a name that follows the first `':'`.
@@ -867,7 +867,7 @@ pub unsafe fn fn_800269b0(this: usize) -> usize {
 /// medium - byte-identical to the translated `0x8001D930`, so the sequence is
 /// proven, but `0x802E1C40`/`0x802E1AB4` are identified as string helpers only
 /// by this call shape.
-pub unsafe fn fn_80026a90(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_bros_base_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
     let hit = platform::call2(STRRCHR, key as u32, 0x3A);
     if hit != 0 {
@@ -910,11 +910,11 @@ pub unsafe fn fn_80026a90(this: usize, name: usize) -> bool {
 /// # Confidence
 /// high - twelve literal instructions, and the `r12` selector matches the
 /// trampoline body at `0x802DCBFC`.
-pub unsafe fn fn_80026b50(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_bros_base_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
-/// Twin of [`fn_80026b50`] with the descriptor at `a + 0x24`.
+/// Twin of [`s_f_state_id_da_en_bros_base_execute_state`] with the descriptor at `a + 0x24`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80026b80` at `0x80026B80` (48 bytes)
@@ -934,7 +934,7 @@ pub unsafe fn fn_80026b50(a: u32, b: u32) {
 /// `a + 0x24` must address a live three-word descriptor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80026b50`] apart from `addi r12,r5,0x24`.
-pub unsafe fn fn_80026b80(a: u32, b: u32) {
+/// high - byte-identical to [`s_f_state_id_da_en_bros_base_execute_state`] apart from `addi r12,r5,0x24`.
+pub unsafe fn s_f_state_id_da_en_bros_base_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

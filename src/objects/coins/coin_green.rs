@@ -38,7 +38,7 @@ use crate::game::layouts::{DaEnGreenCoinOwner, DaEnGreenCoinTarget};
 ///
 /// # Confidence
 /// high - the guard, vector, effect ids and state record are explicit.
-pub unsafe fn fn_80a6c2f0(actor: usize) {
+pub unsafe fn execute_state_wait_80a6c2f0(actor: usize) {
     if DaEnGreenCoin::at(actor).unk_628() != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
@@ -98,7 +98,7 @@ pub unsafe fn fn_80a6c2f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the flag test and all three vtable slots are explicit.
-pub unsafe fn fn_80a6c3e0(actor: usize) {
+pub unsafe fn execute_state_move_80a6c3e0(actor: usize) {
     call1(crate::platform::rel(DAT_80A6BE90), actor as u32);
     if platform::read_u8(DAT_80429CFA) & 8 == 0 {
         let vtable = DaEnGreenCoin::at(actor).unk_544() as usize;
@@ -224,7 +224,7 @@ pub unsafe fn fn_80a6c810(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the allocation size, every store and the class table are explicit.
-pub unsafe fn fn_80a6ba60() -> usize {
+pub unsafe fn class_init_80a6ba60() -> usize {
     let actor = call1(FN_801628C0, 0x630) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
@@ -532,14 +532,14 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - balloon actor from [`fn_80a6ba60`].
+/// * `actor` - balloon actor from [`class_init_80a6ba60`].
 ///
 /// # Side effects
 /// Loads a BRRES archive and initialises the model, matrix and animation
 /// holders at `+0x524`, `+0x544`, `+0x584`, `+0x5BC` and `+0x5E8`.
 ///
 /// # Safety
-/// `actor` must be the live actor created by [`fn_80a6ba60`].
+/// `actor` must be the live actor created by [`class_init_80a6ba60`].
 ///
 /// # Confidence
 /// medium - every call is explicit; the actor parameter is recovered from the

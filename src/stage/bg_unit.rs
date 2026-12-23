@@ -273,7 +273,7 @@ pub unsafe fn bg_unit_model_bind_heap(model: usize, heap: u32) {
 /// Tail-branch thunk for the saved-root-heap restore at `0x8016E980`.
 ///
 /// The four-byte body is a single unconditional branch to
-/// [`crate::resource::registry::fn_8016e980`]; expressing it as a call to that
+/// [`crate::resource::registry::m_heap_restore_current_heap`]; expressing it as a call to that
 /// translated function keeps the same observable behaviour because the target
 /// returns straight to this thunk's caller and the thunk has no stack frame of
 /// its own.
@@ -298,13 +298,13 @@ pub unsafe fn bg_unit_model_bind_heap(model: usize, heap: u32) {
 ///
 /// # Safety
 /// Must run on the original `r13` small-data base, as
-/// [`crate::resource::registry::fn_8016e980`] requires.
+/// [`crate::resource::registry::m_heap_restore_current_heap`] requires.
 ///
 /// # Confidence
 /// high - the 4-byte `b 0x8016E980` is verified in the ELF and the export is
 /// the target body verbatim.
-pub unsafe fn fn_80083b30() {
-    crate::resource::registry::fn_8016e980();
+pub unsafe fn d_bg_unit_restore_current_heap() {
+    crate::resource::registry::m_heap_restore_current_heap();
 }
 
 // ---------------------------------------------------------------------------
@@ -699,7 +699,7 @@ pub unsafe fn bg_unit_collision_scan(model: usize) {
 /// field offset are literal in the export and the code bytes; the section roles
 /// and word 4 come from how `0x800859F0` fills the table and how the arms use
 /// it, not from a symbol table.
-pub unsafe fn fn_80084690(owner: u32, desc: usize, x: i32, y: i32, layer: usize) {
+pub unsafe fn d_bg_unit_c_expand_directional_object_section(owner: u32, desc: usize, x: i32, y: i32, layer: usize) {
     let mode = read_u8(SBgPseudoModelDescS::at(desc).tile_data() as usize);
     let width = SBgPseudoModelDescS::at(desc).width() as i32;
     let height = SBgPseudoModelDescS::at(desc).height() as i32;

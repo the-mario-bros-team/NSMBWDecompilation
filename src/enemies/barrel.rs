@@ -27,31 +27,31 @@ const STATE_RISE: usize = 0x80B6_EB98;
 const STATE_RISE2: usize = 0x80B6_EBD8;
 /// daEnBarrel_c::StateID_Stop (states.txt).
 const STATE_STOP: usize = 0x80B6_EC18;
-/// Distance below the ride height at which the fall step lands (fn_80a091b0).
+/// Distance below the ride height at which the fall step lands (da_en_barrel_execute_state_down).
 const FALL_FLOOR_OFFSET: usize = 0x80B2_AB5C;
-/// Float used as the landing speed in fn_80a091b0 and as the small-offset threshold in fn_80a09460 and fn_80a09880.
+/// Float used as the landing speed in da_en_barrel_execute_state_down and as the small-offset threshold in da_en_barrel_execute_state_fall and da_en_barrel_execute_state_stop.
 const LANDING_LIMIT: usize = 0x80B2_AB4C;
-/// Offset threshold that gates the +0x554 deceleration in fn_80a09460.
+/// Offset threshold that gates the +0x554 deceleration in da_en_barrel_execute_state_fall.
 const IMPACT_OFFSET_LIMIT: usize = 0x80B2_AB98;
-/// Height above the ride height that counts as an impact (fn_80a09460).
+/// Height above the ride height that counts as an impact (da_en_barrel_execute_state_fall).
 const IMPACT_BAND: usize = 0x80B2_AB9C;
-/// Multiplier applied to the vertical offset or speed on a bounce (fn_80a09460, fn_80a09880).
+/// Multiplier applied to the vertical offset or speed on a bounce (da_en_barrel_execute_state_fall, da_en_barrel_execute_state_stop).
 const DAMP_FACTOR: usize = 0x80B2_AB94;
-/// Float passed to the rider's +0x3FC effect call on impact (fn_80a09460).
+/// Float passed to the rider's +0x3FC effect call on impact (da_en_barrel_execute_state_fall).
 const IMPACT_EFFECT_ARG: usize = 0x80B2_AB48;
-/// Distance below the ride height that splits the impact branch (fn_80a09460).
+/// Distance below the ride height that splits the impact branch (da_en_barrel_execute_state_fall).
 const IMPACT_CONTACT_BAND: usize = 0x80B2_ABA0;
-/// Speed threshold below which fn_80a09650 keeps subtracting the deceleration.
+/// Speed threshold below which da_en_barrel_execute_state_rise keeps subtracting the deceleration.
 const BOUNCE_SPEED_LIMIT: usize = 0x80B2_ABB0;
-/// Speed multiplier applied in the bounce (fn_80a09650) and the landing (fn_80a09880) steps.
+/// Speed multiplier applied in the bounce (da_en_barrel_execute_state_rise) and the landing (da_en_barrel_execute_state_stop) steps.
 const BOUNCE_DAMP: usize = 0x80B2_ABA8;
-/// Distance below the ride height that fn_80a09650 treats as the floor.
+/// Distance below the ride height that da_en_barrel_execute_state_rise treats as the floor.
 const BOUNCE_FLOOR_OFFSET: usize = 0x80B2_AB50;
-/// Float written into the +0x554 deceleration by fn_80a09650.
+/// Float written into the +0x554 deceleration by da_en_barrel_execute_state_rise.
 const DECEL_RESET_A: usize = 0x80B2_ABAC;
-/// Float written into the +0x554 deceleration when the landing settles (fn_80a09880).
+/// Float written into the +0x554 deceleration when the landing settles (da_en_barrel_execute_state_stop).
 const DECEL_RESET_B: usize = 0x80B2_ABC4;
-/// Float written into the +0x554 deceleration when the landing is still fast (fn_80a09880).
+/// Float written into the +0x554 deceleration when the landing is still fast (da_en_barrel_execute_state_stop).
 const DECEL_RESET_C: usize = 0x80B2_ABA4;
 /// Module data at `0x8042_9DD0`.
 const DATA_80429DD0: usize = 0x8042_9DD0;
@@ -90,7 +90,7 @@ const PATH_80B342FC: usize = 0x80B3_42FC;
 ///
 /// # Confidence
 /// high - both branches and the switch are literal.
-pub unsafe fn fn_80a08ff0(actor: usize) {
+pub unsafe fn da_en_barrel_execute_state_wait(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
@@ -130,7 +130,7 @@ pub unsafe fn fn_80a08ff0(actor: usize) {
 /// # Confidence
 /// medium - the flow is literal, the timer's unit and the type byte's meaning
 /// are inferred from the neighbouring steps.
-pub unsafe fn fn_80a090a0(actor: usize) {
+pub unsafe fn da_en_barrel_execute_state_wait2(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         barrel.set_walk_timer(0x14);
@@ -167,7 +167,7 @@ pub unsafe fn fn_80a090a0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the arithmetic is literal; the timer and type roles are inferred.
-pub unsafe fn fn_80a091b0(actor: usize) {
+pub unsafe fn da_en_barrel_execute_state_down(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         if barrel.rider_type() == 3 {
@@ -212,7 +212,7 @@ pub unsafe fn fn_80a091b0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the three branch tails are literal, the state roles are inferred.
-pub unsafe fn fn_80a09310(actor: usize) {
+pub unsafe fn da_en_barrel_execute_state_up(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + barrel.vertical_step());
@@ -265,7 +265,7 @@ pub unsafe fn fn_80a09310(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and the flag writes are literal; the three constants
 /// keep their export names because no text identifies them.
-pub unsafe fn fn_80a09460(actor: usize) {
+pub unsafe fn da_en_barrel_execute_state_fall(actor: usize) {
     let act = DActor::at(actor);
     let barrel = DaEnBarrel::at(actor);
     let body = DBaseActor::at(actor);
@@ -331,7 +331,7 @@ pub unsafe fn fn_80a09460(actor: usize) {
 ///
 /// # Confidence
 /// medium - the flow is literal, the state roles are inferred.
-pub unsafe fn fn_80a09650(actor: usize) {
+pub unsafe fn da_en_barrel_execute_state_rise(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
     let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) != 0;
     if !has_rider || barrel.rider_type() == 3 {
@@ -379,7 +379,7 @@ pub unsafe fn fn_80a09650(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal; the `+0x566` role is inferred from its
 /// use as a distance.
-pub unsafe fn fn_80a09880(actor: usize) {
+pub unsafe fn da_en_barrel_execute_state_stop(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
     let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) != 0;
     if !has_rider || barrel.rider_type() == 3 {
@@ -436,7 +436,7 @@ pub unsafe fn fn_80a09880(actor: usize) {
 ///
 /// # Confidence
 /// high - allocation size, vtable and every store are literal.
-pub unsafe fn fn_80a08460() -> usize {
+pub unsafe fn da_en_barrel_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x5D8) as usize;
     let object_barrel = DaEnBarrel::at(object as usize);
     if object != 0 {
@@ -671,7 +671,7 @@ pub unsafe fn fn_80a0a390(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - one call and one constant.
-pub unsafe fn fn_80a08cb0(actor: usize) -> u32 {
+pub unsafe fn da_en_barrel_do_delete(actor: usize) -> u32 {
     let barrel = DaEnBarrel::at(actor);
     call1(D_RIDE_CTR_RELEASE, barrel.sub_object_addr());
     1

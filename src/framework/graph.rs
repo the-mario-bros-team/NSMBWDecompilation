@@ -35,7 +35,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - one store plus one global store.
-pub unsafe fn fn_800b6450(this: usize) {
+pub unsafe fn d_graph_construct(this: usize) {
     write_u32(this, 0);
     write_u32(W75_G_REGISTERED_OBJECT, this as u32);
 }
@@ -67,7 +67,7 @@ pub unsafe fn fn_800b6450(this: usize) {
 /// # Confidence
 /// high - the null guard and both calls are literal; the teardown keeps the
 /// export's argument-less form.
-pub unsafe fn fn_800b64e0(this: usize) {
+pub unsafe fn d_graph_painter(this: usize) {
     let callback = read_u32(this);
     if callback != 0 {
         platform::call0(callback as usize);
@@ -83,7 +83,7 @@ pub unsafe fn fn_800b64e0(this: usize) {
 ///
 /// The body calls the two no-argument initialisers, arms the two callback
 /// limits `0x100000`/`0x300000`, then asks `0x802B9240(4, a1, 4)` for a handle;
-/// a non-zero handle is published through [`fn_800b6450`].
+/// a non-zero handle is published through [`d_graph_construct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b6460` at `0x800B6460` (124 bytes)
@@ -106,19 +106,19 @@ pub unsafe fn fn_800b64e0(this: usize) {
 ///
 /// # Safety
 /// The callees must be live; `0x802B9240` must return either `0` or the object
-/// that [`fn_800b6450`] is allowed to register.
+/// that [`d_graph_construct`] is allowed to register.
 ///
 /// # Confidence
 /// medium - every call argument is literal; the two zero-argument callees lose
 /// their names, and the registered object is `0x802B9240`'s `r3` result because
 /// that register still holds it at the call.
-pub unsafe fn fn_800b6460(a1: u32, a2: u32, a3: u32) {
+pub unsafe fn d_graph_create(a1: u32, a2: u32, a3: u32) {
     platform::call0(0x8000_7520);
     platform::call0(0x800C_0AE0);
     platform::call2(0x8016_3180, a2, 0x10_0000);
     platform::call2(0x8000_6C50, a3, 0x30_0000);
     let handle = platform::call3(0x802B_9240, 4, a1, 4);
     if handle != 0 {
-        fn_800b6450(handle as usize);
+        d_graph_construct(handle as usize);
     }
 }

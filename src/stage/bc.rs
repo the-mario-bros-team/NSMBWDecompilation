@@ -50,7 +50,7 @@ mod from_stage {
 ///
 /// # Confidence
 /// high - the kind tests, the six-argument call and both stores are literal.
-pub unsafe fn fn_80074ff0(object: u32, layer: usize, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn d_bc_get_obj_bg_coin(object: u32, layer: usize, param_3: u32, param_4: u32) -> u32 {
     let bg_ctr = DBgCtr::at(layer);
     let mut kind = 0u32;
     if bg_ctr.mode() == 6 {
@@ -93,7 +93,7 @@ pub unsafe fn fn_80074ff0(object: u32, layer: usize, param_3: u32, param_4: u32)
 ///
 /// # Confidence
 /// high - five literal stores.
-pub unsafe fn fn_80075070(layer: usize) {
+pub unsafe fn d_bc_clear_bgc_save_all(layer: usize) {
     let mut offset = DBc::OFFSET_UNK_58;
     while offset <= DBc::OFFSET_UNK_68 {
         write_u32(layer + offset, 0);
@@ -134,7 +134,7 @@ pub unsafe fn fn_80075070(layer: usize) {
 ///
 /// # Confidence
 /// high - the loop bound is two and every store is literal.
-pub unsafe fn fn_800751c0(layer: usize, id: u32, value: u32) -> u32 {
+pub unsafe fn d_bc_set_link_w(layer: usize, id: u32, value: u32) -> u32 {
     let bc = DBc::at(layer);
     if bc.unk_80() == id || bc.unk_84() == id {
         return 0;
@@ -179,7 +179,7 @@ pub unsafe fn fn_800751c0(layer: usize, id: u32, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - literal two-slot scan.
-pub unsafe fn fn_80075230(layer: usize, id: u32) -> u32 {
+pub unsafe fn d_bc_get_link_w(layer: usize, id: u32) -> u32 {
     let mut index = 0usize;
     while index < 2 {
         if read_u32(layer + index * 4 + DBc::OFFSET_UNK_80) == id {
@@ -242,7 +242,7 @@ pub unsafe fn fn_80075230(layer: usize, id: u32) -> u32 {
 /// # Confidence
 /// medium - every branch is literal, but the probe codes' meanings and the
 /// role of the `+0x8FECC` table are inferred from the surrounding stage code.
-pub unsafe fn fn_80075270(x: f64, mut y: f64, param_3: u32, out: usize) -> u8 {
+pub unsafe fn d_bc_check_water(x: f64, mut y: f64, param_3: u32, out: usize) -> u8 {
     write_u32(W33_G_PROBE_STATE, 0);
     let info = read_u32(G_STAGE_INFO) as usize;
     let course = SStageInfoS::at(info).stage_id();
@@ -382,7 +382,7 @@ pub unsafe fn fn_80075270(x: f64, mut y: f64, param_3: u32, out: usize) -> u8 {
 ///
 /// # Confidence
 /// high - a state test and two literal copies.
-pub unsafe fn fn_80075750(out: usize) -> u32 {
+pub unsafe fn d_bc_get_air_water_hit_pos(out: usize) -> u32 {
     if read_u32(W33_G_PROBE_STATE) == 2 {
         write_u32(out, read_u32(W33_G_PROBE_X));
         write_u32(out + 4, read_u32(W33_G_PROBE_Z));
@@ -417,7 +417,7 @@ pub unsafe fn fn_80075750(out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal halfword copy behind one test.
-pub unsafe fn fn_80075780(out: usize) -> u32 {
+pub unsafe fn d_bc_get_air_water_hit_angle(out: usize) -> u32 {
     if read_u32(W33_G_PROBE_STATE) == 2 {
         write_u16(out, read_u16(W33_G_PROBE_LAYER));
         return 1;
@@ -452,7 +452,7 @@ pub unsafe fn fn_80075780(out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one forwarding call, every argument visible.
-pub unsafe fn fn_800757b0(a1: u32, a2: u32, a3: u32, a4: u32, mode: u8) {
+pub unsafe fn d_bc_check_ground(a1: u32, a2: u32, a3: u32, a4: u32, mode: u8) {
     w33_call8(0x8007_5820, a1, a2, 0, a3, a4, mode as i8 as i32 as u32, 0, 0);
 }
 
@@ -486,7 +486,7 @@ pub unsafe fn fn_800757b0(a1: u32, a2: u32, a3: u32, a4: u32, mode: u8) {
 ///
 /// # Confidence
 /// high - one forwarding call with the shuffled argument order visible.
-pub unsafe fn fn_800757e0(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32, mode: u8) {
+pub unsafe fn d_bc_check_ground_57e0(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32, mode: u8) {
     w33_call8(
         0x8007_5820,
         a1,
@@ -527,7 +527,7 @@ pub unsafe fn fn_800757e0(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32, mode: u8)
 ///
 /// # Confidence
 /// high - the constant arguments are all visible.
-pub unsafe fn fn_80075800(a1: u32, a2: u32, a3: u32, a4: u32) {
+pub unsafe fn d_bc_check_ground_half(a1: u32, a2: u32, a3: u32, a4: u32) {
     w33_call8(0x8007_5820, a1, a2, 0, a3, a4, 0xffff_ffff, 0, 1);
 }
 
@@ -567,8 +567,8 @@ pub unsafe fn fn_80075800(a1: u32, a2: u32, a3: u32, a4: u32) {
 ///
 /// # Confidence
 /// medium - the filters are literal; the `mask`/`group` roles are inferred from
-/// the fields stored by [`fn_8007f9b0`].
-pub unsafe fn fn_80076630(x: f64, y: f64, mask: u8, group: u32) -> u32 {
+/// the fields stored by [`d_bg_ctr_set_common`].
+pub unsafe fn d_bc_check_obj_bg(x: f64, y: f64, mask: u8, group: u32) -> u32 {
     let mut point = crate::platform::GuestLocal::new( [x as f32, y as f32, read_f32(W33_F_PROBE_FLOOR)]);
     let mut layer = read_u32(W33_G_SCROLL_HEAD) as usize;
     while layer != 0 {
@@ -627,7 +627,7 @@ pub unsafe fn fn_80076630(x: f64, y: f64, mask: u8, group: u32) -> u32 {
 /// # Confidence
 /// medium - the branch structure and filters are literal; the meaning of the
 /// scan's `0x400` bit is inferred.
-pub unsafe fn fn_800767f0(x: f64, y: f64, group: u32) -> u32 {
+pub unsafe fn d_bc_check_wire_net(x: f64, y: f64, group: u32) -> u32 {
     let mut point = crate::platform::GuestLocal::new( [x as f32, y as f32, read_f32(W33_F_PROBE_FLOOR)]);
     let flags = w33_call2_f64_u32_arg(W33_GROUND_SCAN, point[0] as f64, point[1] as f64, group);
     let depth = w33_call2_f64_u32_arg(
@@ -691,7 +691,7 @@ pub unsafe fn fn_800767f0(x: f64, y: f64, group: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both comparisons, both stores and the two return values are literal.
-pub unsafe fn fn_800704d0(x: f64, y: f64) -> u32 {
+pub unsafe fn d_bc_is_different_pos(x: f64, y: f64) -> u32 {
     let cell_x = ((x as i32 as u32) & 0xfff0) as u16;
     let cell_y = (((-y) as i32 as u32) & 0xfff0) as u16;
     if read_u16(W61_CELL_CACHE_X) == cell_x && read_u16(W61_CELL_CACHE_Y) == cell_y {
@@ -732,7 +732,7 @@ pub unsafe fn fn_800704d0(x: f64, y: f64) -> u32 {
 /// # Confidence
 /// high - the two stores are literal and the mask expression reduces to
 /// `tag != 3` for the byte input.
-pub unsafe fn fn_80070600(this: usize, tag: u8) -> u32 {
+pub unsafe fn d_bc_set_foot_attr(this: usize, tag: u8) -> u32 {
     crate::game::layouts::DBc::at(this as usize).set_unk_a4(tag);
     crate::game::layouts::DBc::at(this as usize).set_unk_a0((tag as u32) << 16);
     u32::from(tag != 3)
@@ -758,14 +758,14 @@ pub unsafe fn fn_80070600(this: usize, tag: u8) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Whatever [`fn_80070650`] does with the masked candidate.
+/// Whatever [`d_bc_check_foot_attr`] does with the masked candidate.
 ///
 /// # Safety
 /// `this` must be a valid entry object; the callee touches `+0xA0..+0xA5`.
 ///
 /// # Confidence
 /// high - the mask test and the forward call are literal.
-pub unsafe fn fn_80070630(this: usize, candidate: u32) {
+pub unsafe fn d_bc_check_foot_attr2(this: usize, candidate: u32) {
     let mut value = candidate;
     if (value >> 16) & 0xff == 7 {
         value &= 0xff00_ffff;
@@ -806,7 +806,7 @@ pub unsafe fn fn_80070630(this: usize, candidate: u32) {
 /// # Confidence
 /// medium - the stores and comparisons are literal; the table's role as a
 /// weight ranking is inferred from the three sibling functions.
-pub unsafe fn fn_80070650(this: usize, candidate: u32) -> u32 {
+pub unsafe fn d_bc_check_foot_attr(this: usize, candidate: u32) -> u32 {
     let new_weight = read_i32(W61_WEIGHT_TABLE + ((candidate >> 14) & 0x3fc) as usize);
     let current_weight = read_i32(W61_WEIGHT_TABLE + (crate::game::layouts::DBc::at(this as usize).unk_a4() as usize) * 4);
     // observed 0x80070670: `cmp r5,r0` / `ble` past the store, so it stores when the
@@ -828,7 +828,7 @@ pub unsafe fn fn_80070650(this: usize, candidate: u32) -> u32 {
 
 /// Keeps the lighter candidate in the object's `+0xA8`/`+0xAC` slot.
 ///
-/// This is the mirror of [`fn_80070650`]: it stores only when the current
+/// This is the mirror of [`d_bc_check_foot_attr`]: it stores only when the current
 /// tag's weight is greater than the candidate's weight.
 ///
 /// # Original
@@ -854,7 +854,7 @@ pub unsafe fn fn_80070650(this: usize, candidate: u32) -> u32 {
 /// # Confidence
 /// medium - the comparison and stores are literal; the ranking role is
 /// inferred from the shared table and the sibling functions.
-pub unsafe fn fn_800706a0(this: usize, candidate: u32) {
+pub unsafe fn d_bc_check_head_attr(this: usize, candidate: u32) {
     let new_weight = read_i32(W61_WEIGHT_TABLE + ((candidate >> 14) & 0x3fc) as usize);
     let current_weight = read_i32(W61_WEIGHT_TABLE + (crate::game::layouts::DBc::at(this as usize).unk_ac() as usize) * 4);
     if current_weight <= new_weight {
@@ -896,8 +896,8 @@ pub unsafe fn fn_800706a0(this: usize, candidate: u32) {
 ///
 /// # Confidence
 /// medium - the addressing and comparison are literal; the ranking role is
-/// inferred from [`fn_80070650`] and [`fn_800706a0`].
-pub unsafe fn fn_800706e0(this: usize, candidate: u32, slot: usize) {
+/// inferred from [`d_bc_check_foot_attr`] and [`d_bc_check_head_attr`].
+pub unsafe fn d_bc_check_wall_attr(this: usize, candidate: u32, slot: usize) {
     let new_weight = read_i32(W61_WEIGHT_TABLE + ((candidate >> 14) & 0x3fc) as usize);
     let current_weight =
         read_i32(W61_WEIGHT_TABLE + (read_u8(this + slot + DBc::OFFSET_UNK_B8) as usize) * 4);
@@ -934,7 +934,7 @@ pub unsafe fn fn_800706e0(this: usize, candidate: u32, slot: usize) {
 ///
 /// # Confidence
 /// high - a single shift and mask.
-pub unsafe fn fn_80070740(this: usize, slot: usize) -> u32 {
+pub unsafe fn d_bc_get_wall_attr(this: usize, slot: usize) -> u32 {
     (read_u32(this + slot * 4 + DBcStageFieldsS::OFFSET_UNK_B0) >> 16) & 0xff
 }
 
@@ -944,7 +944,7 @@ pub unsafe fn fn_80070740(this: usize, slot: usize) -> u32 {
 
 /// Classifies the object's signed height into one of six bands.
 ///
-/// The raw height comes from [`fn_800708c0`] with `0` (do not invert), is
+/// The raw height comes from [`d_bc_get_saka_angle`] with `0` (do not invert), is
 /// passed through the `0x802DE514` reducer, and is then compared with the
 /// thresholds `0x4FD`, `0xE72`, `0x1975` and `0x268B`. The last band uses the
 /// original sign of the reduced value, so negative heights fall past `4`.
@@ -962,16 +962,16 @@ pub unsafe fn fn_80070740(this: usize, slot: usize) -> u32 {
 /// Band index `0`..`5` (5 only for a negative reduced height).
 ///
 /// # Side effects
-/// None; [`fn_800708c0`] only reads.
+/// None; [`d_bc_get_saka_angle`] only reads.
 ///
 /// # Safety
 /// `this` must be a readable entry object with the fields used by
-/// [`fn_800708c0`].
+/// [`d_bc_get_saka_angle`].
 ///
 /// # Confidence
 /// medium - the comparisons are literal; the `0x802DE514` reduction is called
 /// by address because its body is outside this lane.
-pub unsafe fn fn_80070760(this: usize) -> u32 {
+pub unsafe fn d_bc_get_saka_type(this: usize) -> u32 {
     let raw = platform::call2(W61_CALL_800708C0, this as u32, 0) as u16 as i16 as i32;
     let value = platform::call1(W61_CALL_802DE514, raw as u32) as u16 as i16 as i32;
     if value < 0x4fd {
@@ -1012,12 +1012,12 @@ pub unsafe fn fn_80070760(this: usize) -> u32 {
 /// None.
 ///
 /// # Safety
-/// Same field requirements as [`fn_800708c0`].
+/// Same field requirements as [`d_bc_get_saka_angle`].
 ///
 /// # Confidence
 /// high - the sign test is literal and only the callee's height role is
 /// inferred.
-pub unsafe fn fn_800707e0(this: usize) -> u32 {
+pub unsafe fn d_bc_get_saka_dir(this: usize) -> u32 {
     let value = platform::call2(W61_CALL_800708C0, this as u32, 0) as u16 as i16 as i32;
     // 0x80070800: rlwinm r3,r0,1,31,31 is a logical shift (0 or 1), not an
     // arithmetic one.
@@ -1047,11 +1047,11 @@ pub unsafe fn fn_800707e0(this: usize) -> u32 {
 /// None.
 ///
 /// # Safety
-/// Same field requirements as [`fn_800707e0`].
+/// Same field requirements as [`d_bc_get_saka_dir`].
 ///
 /// # Confidence
 /// high - the normalisation and the conditional xor are literal.
-pub unsafe fn fn_80070820(this: usize, direction: u32) -> u32 {
+pub unsafe fn d_bc_get_saka_up_down(this: usize, direction: u32) -> u32 {
     let positive = platform::call2(W61_CALL_800707E0, this as u32, 0);
     let flag = (positive.wrapping_neg() | positive) >> 31;
     if direction == 1 {
@@ -1090,7 +1090,7 @@ pub unsafe fn fn_80070820(this: usize, direction: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every branch and the single table load are literal.
-pub unsafe fn fn_80070870(_this: u32, direction: u32, index: usize) -> u32 {
+pub unsafe fn d_bc_get_saka_up_down_0870(_this: u32, direction: u32, index: usize) -> u32 {
     let mut value = read_u16(W61_DIRECTION_TABLE + index * 2) as i16 as i32;
     if value == 0 {
         return 2;
@@ -1135,7 +1135,7 @@ pub unsafe fn fn_80070870(_this: u32, direction: u32, index: usize) -> u32 {
 /// # Confidence
 /// medium - the loads and negation are literal; the `0x8000` bit and the
 /// `+0x50` object are inferred to describe an attached path/floor record.
-pub unsafe fn fn_800708c0(this: usize, invert: u32) -> i32 {
+pub unsafe fn d_bc_get_saka_angle(this: usize, invert: u32) -> i32 {
     let mut value = 0i32;
     if crate::game::layouts::DBc::at(this as usize).unk_88() & 0x8000 == 0 {
         value = crate::game::layouts::DBc::at(this as usize).unk_be() as i16 as i32;
@@ -1165,7 +1165,7 @@ pub unsafe fn fn_800708c0(this: usize, invert: u32) -> i32 {
 ///
 /// # Arguments
 /// - `threshold`: probe value compared against the shared floor.
-/// - `this`: entry object forwarded to [`fn_800708c0`].
+/// - `this`: entry object forwarded to [`d_bc_get_saka_angle`].
 ///
 /// # Returns
 /// The callee's `r3`, forwarded unchanged.
@@ -1174,12 +1174,12 @@ pub unsafe fn fn_800708c0(this: usize, invert: u32) -> i32 {
 /// None beyond the read-only callee.
 ///
 /// # Safety
-/// `this` must satisfy the requirements of [`fn_800708c0`].
+/// `this` must satisfy the requirements of [`d_bc_get_saka_angle`].
 ///
 /// # Confidence
 /// medium - the branch is literal; both arms are tail branches
 /// (`0x80070914`/`0x8007091C b 0x800708C0`), so the callee result is returned.
-pub unsafe fn fn_80070900(threshold: f64, this: u32) -> u32 {
+pub unsafe fn d_bc_get_saka_angle_by_speed(threshold: f64, this: u32) -> u32 {
     if read_f32(W33_F_PROBE_FLOOR) as f64 <= threshold {
         platform::call2(W61_CALL_800708C0, this, 0)
     } else {
@@ -1210,11 +1210,11 @@ pub unsafe fn fn_80070900(threshold: f64, this: u32) -> u32 {
 /// None.
 ///
 /// # Safety
-/// Same field requirements as [`fn_800708c0`].
+/// Same field requirements as [`d_bc_get_saka_angle`].
 ///
 /// # Confidence
 /// high - the call and the 16-bit addition are literal.
-pub unsafe fn fn_80070920(this: u32, half_turn: u32) -> i32 {
+pub unsafe fn d_bc_get_saka_move_angle(this: u32, half_turn: u32) -> i32 {
     let mut value = platform::call2(W61_CALL_800708C0, this, 0) as u16 as i16 as i32;
     if half_turn == 1 {
         value = (value as i16).wrapping_add(i16::MIN) as i32;
@@ -1249,7 +1249,7 @@ pub unsafe fn fn_80070920(this: u32, half_turn: u32) -> i32 {
 ///
 /// # Confidence
 /// high - a single halfword load and a branch.
-pub unsafe fn fn_80070960(this: usize, invert: u32) -> i32 {
+pub unsafe fn d_bc_get_head_saka_angle(this: usize, invert: u32) -> i32 {
     let value = crate::game::layouts::DBc::at(this as usize).unk_c2() as i16 as i32;
     if invert == 1 {
         -value
@@ -1285,7 +1285,7 @@ pub unsafe fn fn_80070960(this: usize, invert: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the forwarding call and 16-bit addition are literal.
-pub unsafe fn fn_80070980(this: u32, half_turn: u32) -> i32 {
+pub unsafe fn d_bc_get_head_saka_move_angle(this: u32, half_turn: u32) -> i32 {
     let mut value = platform::call2(W61_CALL_80070960, this, 0) as i32;
     if half_turn == 1 {
         value = (value as i16).wrapping_add(i16::MIN) as i32;
@@ -1328,7 +1328,7 @@ pub unsafe fn fn_80070980(this: u32, half_turn: u32) -> i32 {
 /// # Confidence
 /// medium - the arithmetic is literal; the cell geometry and the meaning of the
 /// `0x800` bit are inferred from the sibling probe functions.
-pub unsafe fn fn_80070a40(x: f64, y: f64, param_3: u32) -> u32 {
+pub unsafe fn d_bc_check_hit_mame_block(x: f64, y: f64, param_3: u32) -> u32 {
     let cell_a = w61_call_f64_f64_u32(W61_CALL_80070BA0, x, y, param_3);
     let cell_b = w61_call_f64_f64_u32(W61_CALL_80070BF0, x, y, param_3);
     if cell_a & 0x800 == 0 {
@@ -1369,12 +1369,12 @@ pub unsafe fn fn_80070a40(x: f64, y: f64, param_3: u32) -> u32 {
 /// None.
 ///
 /// # Safety
-/// Same map-table requirements as [`fn_80070a40`].
+/// Same map-table requirements as [`d_bc_check_hit_mame_block`].
 ///
 /// # Confidence
 /// medium - the branches are literal; the blocking interpretation is inferred
 /// from the caller's use of the result.
-pub unsafe fn fn_80070b10(x: f64, y: f64, param_3: u32) -> u32 {
+pub unsafe fn d_bc_check_bg_mame_block(x: f64, y: f64, param_3: u32) -> u32 {
     let state = w61_call_f64_f64_u32(W61_CALL_80070A40, x, y, param_3);
     if state == 0 {
         return 1;
@@ -1410,7 +1410,7 @@ pub unsafe fn fn_80070b10(x: f64, y: f64, param_3: u32) -> u32 {
 /// at `0x80070A40` consumes its result).
 ///
 /// # Side effects
-/// Whatever [`fn_80070c40`] does.
+/// Whatever [`d_bc_get_unit_type_0c40`] does.
 ///
 /// # Safety
 /// The cell-test callee reads the shared map tables.
@@ -1418,7 +1418,7 @@ pub unsafe fn fn_80070b10(x: f64, y: f64, param_3: u32) -> u32 {
 /// # Confidence
 /// medium - the two masks are literal; the callee is printed `void` but its
 /// result is used by the caller, so the return is forwarded.
-pub unsafe fn fn_80070ba0(x: f64, y: f64, param_3: u32) -> u32 {
+pub unsafe fn d_bc_get_unit_type(x: f64, y: f64, param_3: u32) -> u32 {
     platform::call3(
         W61_CALL_80070C40,
         (x as i32 as u32) & 0xffff,
@@ -1431,7 +1431,7 @@ pub unsafe fn fn_80070ba0(x: f64, y: f64, param_3: u32) -> u32 {
 // 0x80070BF0
 // ---------------------------------------------------------------------------
 
-/// Second map-cell probe; same quantization as [`fn_80070ba0`].
+/// Second map-cell probe; same quantization as [`d_bc_get_unit_type`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80070bf0` at `0x80070BF0` (72 bytes)
@@ -1446,15 +1446,15 @@ pub unsafe fn fn_80070ba0(x: f64, y: f64, param_3: u32) -> u32 {
 /// The cell test's word.
 ///
 /// # Side effects
-/// Whatever [`fn_80070c60`] does.
+/// Whatever [`d_bc_get_unit_kind_0c60`] does.
 ///
 /// # Safety
 /// The cell-test callee reads the shared map tables.
 ///
 /// # Confidence
 /// medium - the masks are literal and the return is forwarded for the same
-/// reason as [`fn_80070ba0`].
-pub unsafe fn fn_80070bf0(x: f64, y: f64, param_3: u32) -> u32 {
+/// reason as [`d_bc_get_unit_type`].
+pub unsafe fn d_bc_get_unit_kind(x: f64, y: f64, param_3: u32) -> u32 {
     platform::call3(
         W61_CALL_80070C60,
         (x as i32 as u32) & 0xffff,
@@ -1490,7 +1490,7 @@ pub unsafe fn fn_80070bf0(x: f64, y: f64, param_3: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four-argument forwarding call is literal.
-pub unsafe fn fn_80070c40(x: u32, y: u32, param_3: u32) -> u32 {
+pub unsafe fn d_bc_get_unit_type_0c40(x: u32, y: u32, param_3: u32) -> u32 {
     platform::call4(
         W61_CALL_80077650,
         read_u32(G_CAMERA_OWNER),
@@ -1527,7 +1527,7 @@ pub unsafe fn fn_80070c40(x: u32, y: u32, param_3: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four-argument forwarding call is literal.
-pub unsafe fn fn_80070c60(x: u32, y: u32, param_3: u32) -> u32 {
+pub unsafe fn d_bc_get_unit_kind_0c60(x: u32, y: u32, param_3: u32) -> u32 {
     platform::call4(
         W61_CALL_80077700,
         read_u32(G_CAMERA_OWNER),
@@ -1563,7 +1563,7 @@ pub unsafe fn fn_80070c60(x: u32, y: u32, param_3: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the null test and the single byte load are literal.
-pub unsafe fn fn_80070c80(this: usize) -> u8 {
+pub unsafe fn d_bc_get_actor_kind(this: usize) -> u8 {
     let linked = DBc::at(this).unk_4() as usize;
     if linked != 0 {
         DActor::at(linked).kind()
@@ -1597,7 +1597,7 @@ pub unsafe fn fn_80070c80(this: usize) -> u8 {
 ///
 /// # Confidence
 /// high - a single mask, negation and shift.
-pub unsafe fn fn_80070cb0(this: usize) -> u32 {
+pub unsafe fn d_bc_is_foot(this: usize) -> u32 {
     u32::from((crate::game::layouts::DBc::at(this as usize).unk_88() & 0x1fe000) != 0)
 }
 
@@ -1611,7 +1611,7 @@ pub unsafe fn fn_80070cb0(this: usize) -> u32 {
 /// from the incoming `r4`. It copies the
 /// owner's `+0x30` byte into the local flag word, optionally sets bit `0`
 /// when `0x80056900` rejects the id, and runs `0x800D9940`. On success it sets
-/// `0x8000` (and, when [`fn_80070760`] reports a non-zero band, `0xC000`) in
+/// `0x8000` (and, when [`d_bc_get_saka_type`] reports a non-zero band, `0xC000`) in
 /// both the local result and `this+0x88`, then mirrors four bits from the
 /// record returned by `0x800D9900`:
 ///
@@ -1623,7 +1623,7 @@ pub unsafe fn fn_80070cb0(this: usize) -> u32 {
 /// | `0x100000` | `0x20000` | `0x20000` |
 ///
 /// Finally `0x80056CF0` marks byte `+0x46`, byte `+0x47` feeds
-/// [`fn_80070650`], and record bit `0x200` clears both `0x4000` masks before
+/// [`d_bc_check_foot_attr`], and record bit `0x200` clears both `0x4000` masks before
 /// `+0x58` is zeroed. The local word is published through `0x802DCDC0`.
 ///
 /// # Original
@@ -1657,7 +1657,7 @@ pub unsafe fn fn_80070cb0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every mask and store is literal; the object/id split is the
 /// incoming `r3`/`r4` pair and the helper roles are inferred.
-pub unsafe fn fn_80070cd0(_param_1: u32, _param_2: u32, param_3: u32) -> u32 {
+pub unsafe fn d_bc_check_ride_player(_param_1: u32, _param_2: u32, param_3: u32) -> u32 {
     let this = _param_1 as usize;
     let handle = _param_2;
     let mut result = 0u32;
@@ -1758,7 +1758,7 @@ pub unsafe fn fn_80070cd0(_param_1: u32, _param_2: u32, param_3: u32) -> u32 {
 /// # Confidence
 /// high - every offset, guard and store is literal; only the words
 /// "parent"/"child" are inferred from the link directions.
-pub unsafe fn fn_80075090(this: usize) {
+pub unsafe fn d_bc_check_link(this: usize) {
     crate::game::layouts::DBc::at(this as usize).set_unk_6c(0);
     let mut parent = crate::game::layouts::DBc::at(this as usize).unk_58() as usize;
     if parent != 0 && DBgCtr::at(parent).is_entered() == 1 {
@@ -1826,7 +1826,7 @@ pub unsafe fn fn_80075090(this: usize) {
 /// # Confidence
 /// medium - the guard and both stores are literal; the `0x80070530` argument
 /// list is not printed by the export, so only its low byte is used as the index.
-pub unsafe fn fn_800705b0(this: usize, f1: f32) -> u32 {
+pub unsafe fn d_bc_get_actor(this: usize, f1: f32) -> u32 {
     let mut value = DBc::at(this).unk_4();
     if crate::game::layouts::DBc::at(this as usize).unk_99() != 0xff {
         // 0x800705D0: r3 = this, r4 = the word at +4 (loaded at 0x800705C0) and the
@@ -1863,7 +1863,7 @@ pub unsafe fn fn_800705b0(this: usize, f1: f32) -> u32 {
 ///
 /// # Confidence
 /// high - the shift, the mask and the offset are literal.
-pub unsafe fn fn_80070720(this: usize) -> u32 {
+pub unsafe fn d_bc_get_foot_attr(this: usize) -> u32 {
     (crate::game::layouts::DBc::at(this as usize).unk_a0() >> 16) & 0xff
 }
 
@@ -1874,7 +1874,7 @@ pub unsafe fn fn_80070720(this: usize) -> u32 {
 /// Reads the tag byte packed into the high half of the `+0xA8` word.
 ///
 /// This is the lighter partner slot written by `0x800706A0`, mirroring
-/// [`fn_80070720`] on the heavier `+0xA0` word.
+/// [`d_bc_get_foot_attr`] on the heavier `+0xA0` word.
 ///
 /// # Original
 /// - Ghidra: `FUN_80070730` at `0x80070730` (12 bytes)
@@ -1895,7 +1895,7 @@ pub unsafe fn fn_80070720(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the shift, the mask and the offset are literal.
-pub unsafe fn fn_80070730(this: usize) -> u32 {
+pub unsafe fn d_bc_get_head_attr(this: usize) -> u32 {
     (crate::game::layouts::DBc::at(this as usize).unk_a8() >> 16) & 0xff
 }
 
@@ -1928,7 +1928,7 @@ pub unsafe fn fn_80070730(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask and the offset are literal.
-pub unsafe fn fn_80070ca0(this: usize) -> u32 {
+pub unsafe fn d_bc_check_ride(this: usize) -> u32 {
     crate::game::layouts::DBc::at(this as usize).unk_88() & 0x18000
 }
 
@@ -1939,7 +1939,7 @@ pub unsafe fn fn_80070ca0(this: usize) -> u32 {
 /// Accumulates the status bits of one owner into a single word.
 ///
 /// The result starts from the `0x8006DB30` word, OR-s in the
-/// [`fn_80070cd0`] status pass, sets `0x8000` when `0x80056CF0(param_2, 0x14)`
+/// [`d_bc_check_ride_player`] status pass, sets `0x8000` when `0x80056CF0(param_2, 0x14)`
 /// reports a hit, and finally OR-s in the `0x8006EF40` follow-up.
 ///
 /// # Original
@@ -1966,7 +1966,7 @@ pub unsafe fn fn_80070ca0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call, constant and OR is literal, but `0x8006DB30` is printed
 /// without arguments, so its inputs are unknown.
-pub unsafe fn fn_80070e70(param_1: u32, param_2: u32) -> u32 {
+pub unsafe fn d_bc_check_bg_plr_ud(param_1: u32, param_2: u32) -> u32 {
     // dBc_c::checkFoot(this): r3 in, r3 out (`call_u64` passed no `this` and kept r4).
     let seed = platform::call1(W83_CALL_8006DB30, param_1);
     let status = platform::call3(W83_CALL_80070CD0, param_1, param_2, seed);
@@ -2016,7 +2016,7 @@ pub unsafe fn fn_80070e70(param_1: u32, param_2: u32) -> u32 {
 /// # Confidence
 /// medium - the masks, offsets and branches are literal; the roles of
 /// `+0x40`/`+0x70` (edge positions) and `0x800D9A30` are inferred from use.
-pub unsafe fn fn_800713b0(this: usize, param_2: u32, param_3: u32) -> u32 {
+pub unsafe fn d_bc_check_ride_again(this: usize, param_2: u32, param_3: u32) -> u32 {
     let linked = crate::game::layouts::DBc::at(this as usize).unk_50() as usize;
     if linked == 0 {
         return 0;
@@ -2087,7 +2087,7 @@ pub unsafe fn fn_800713b0(this: usize, param_2: u32, param_3: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the three stores and both source offsets are literal.
-pub unsafe fn fn_800731e0(this: usize, owner: usize, point: usize) {
+pub unsafe fn d_bc_set_ride_on_obj_bg(this: usize, owner: usize, point: usize) {
     let m_vec2 = MVec2::at(point);
     let bg_ctr = DBgCtr::at(owner);
     crate::game::layouts::DBc::at(this as usize).set_unk_58(owner as u32);
@@ -2129,7 +2129,7 @@ pub unsafe fn fn_800731e0(this: usize, owner: usize, point: usize) {
 /// medium - the three probes and the two guards are literal; the export drops
 /// `r4`/`r5` on the *first* probe, so those two arguments are supplied from the
 /// other two call sites.
-pub unsafe fn fn_80073b40(param_1: u32, param_2: u32) {
+pub unsafe fn d_bc_check_obj_head_loop(param_1: u32, param_2: u32) {
     let scene = read_u32(G_CAMERA_OWNER) as usize;
     let bound = DBg::at(scene).max_screen_width() as f64;
     let mut hit = w91_call_f64_u32_u32(W91_CALL_80073FC0, read_f32(W91_F_ZERO) as f64, param_1, param_2);
@@ -2145,7 +2145,7 @@ pub unsafe fn fn_80073b40(param_1: u32, param_2: u32) {
 // 0x800743D0
 // ---------------------------------------------------------------------------
 
-/// Three-argument version of [`fn_80073b40`].
+/// Three-argument version of [`d_bc_check_obj_head_loop`].
 ///
 /// Same "0, +bound, -bound" probe chain, but each attempt forwards three words
 /// to `0x80074AF0` instead of two.
@@ -2172,7 +2172,7 @@ pub unsafe fn fn_80073b40(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the three probes are literal; the first call in the export omits
 /// `r4`-`r6`, which are taken from the other two call sites.
-pub unsafe fn fn_800743d0(param_1: u32, param_2: u32, param_3: u32) {
+pub unsafe fn d_bc_check_obj_wall_loop(param_1: u32, param_2: u32, param_3: u32) {
     let scene = read_u32(G_CAMERA_OWNER) as usize;
     let bound = DBg::at(scene).max_screen_width() as f64;
     let mut hit =
@@ -2220,7 +2220,7 @@ pub unsafe fn fn_800743d0(param_1: u32, param_2: u32, param_3: u32) {
 /// # Confidence
 /// medium - the selector, the swap and the five stores are literal; the fixed
 /// point scale and the shape meaning are inferred from the arithmetic.
-pub unsafe fn fn_80072db0(this: usize, out: usize) -> u32 {
+pub unsafe fn d_bc_get_foot_ofs(this: usize, out: usize) -> u32 {
     let m_vec3 = MVec3::at(out);
     let record = DBc::at(this).unk_8() as usize;
     if record == 0 {
@@ -2251,7 +2251,7 @@ pub unsafe fn fn_80072db0(this: usize, out: usize) -> u32 {
 
 /// Decodes the trigger record at `[this+0xC]`.
 ///
-/// The body is byte-for-byte the same as [`fn_80072db0`] apart from the record
+/// The body is byte-for-byte the same as [`d_bc_get_foot_ofs`] apart from the record
 /// pointer it follows: this one reads `+0xC` instead of `+8`.
 ///
 /// # Original
@@ -2274,8 +2274,8 @@ pub unsafe fn fn_80072db0(this: usize, out: usize) -> u32 {
 /// `this` must be readable at `+0xC` and `out` writable for 12 bytes.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_80072db0`], which carries the caveat.
-pub unsafe fn fn_80072f10(this: usize, out: usize) -> u32 {
+/// medium - identical shape to [`d_bc_get_foot_ofs`], which carries the caveat.
+pub unsafe fn d_bc_get_head_ofs(this: usize, out: usize) -> u32 {
     let m_vec3 = MVec3::at(out);
     let record = crate::game::layouts::DBc::at(this as usize).unk_c() as usize;
     if record == 0 {
@@ -2307,7 +2307,7 @@ pub unsafe fn fn_80072f10(this: usize, out: usize) -> u32 {
 /// Decodes the trigger record at `[this+0x10]` and optionally mirrors it.
 ///
 /// The selector is again bit 0 of the record's first word, but the branches
-/// differ from [`fn_80072db0`]: the square case repeats `+8` twice, and the
+/// differ from [`d_bc_get_foot_ofs`]: the square case repeats `+8` twice, and the
 /// spanned case takes its third coordinate from `+0xC` before sorting `+4`
 /// and `+8` into the first two slots. A non-zero `mirror` replaces the x
 /// coordinate with `-x - 1.0f` (the `0x8042BC68` one).
@@ -2336,7 +2336,7 @@ pub unsafe fn fn_80072f10(this: usize, out: usize) -> u32 {
 /// # Confidence
 /// medium - the branches and the mirror expression are literal; the fixed-point
 /// scale matches the two neighbours.
-pub unsafe fn fn_80073070(this: usize, out: usize, mirror: u32) -> u32 {
+pub unsafe fn d_bc_get_wall_ofs(this: usize, out: usize, mirror: u32) -> u32 {
     let m_vec3 = MVec3::at(out);
     let record = crate::game::layouts::DBc::at(this as usize).unk_10() as usize;
     if record == 0 {
@@ -2402,7 +2402,7 @@ pub unsafe fn fn_80073070(this: usize, out: usize, mirror: u32) -> u32 {
 /// # Confidence
 /// medium - the two loops and all stores are literal; the `0x200` bit and the
 /// status ranges are inferred to mean "solid" and "effect area".
-pub unsafe fn fn_80075560(x: f32, mut y: f32, param_3: u32, out: usize) -> u8 {
+pub unsafe fn d_bc_check_water_face(x: f32, mut y: f32, param_3: u32, out: usize) -> u8 {
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     let mut ceiling = y - read_f32(W96_F_CEILING_PAD);
     write_u32(SDA_BASE - 0x58D4, 0);
@@ -2446,7 +2446,7 @@ pub unsafe fn fn_80075560(x: f32, mut y: f32, param_3: u32, out: usize) -> u8 {
         if y <= ceiling {
             break;
         }
-        let probe_bits = crate::platform::in_frame(0x8007_0BA0, || fn_80070ba0(x as f64, y as f64, param_3));
+        let probe_bits = crate::platform::in_frame(0x8007_0BA0, || d_bc_get_unit_type(x as f64, y as f64, param_3));
         if probe_bits & 0x200 != 0 {
             result = 1;
             ceiling = -((y as i32) & 0xfff0) as f32;
@@ -2501,7 +2501,7 @@ pub unsafe fn fn_80075560(x: f32, mut y: f32, param_3: u32, out: usize) -> u8 {
 /// # Confidence
 /// medium - the fallback and all comparisons are literal; the tier meanings are
 /// inferred from the thresholds.
-pub unsafe fn fn_80076530(x: f32, y: f32, param_3: u32, param_4: u32, out: usize) -> u32 {
+pub unsafe fn d_bc_check_water_depth(x: f32, y: f32, param_3: u32, param_4: u32, out: usize) -> u32 {
     let mut seed = crate::platform::GuestLocal::new( [0u32; 4]);
     write_f32(seed.as_mut_ptr() as usize, x);
     write_f32(seed.as_mut_ptr() as usize + 4, y);
@@ -2571,7 +2571,7 @@ pub unsafe fn fn_80076530(x: f32, y: f32, param_3: u32, param_4: u32, out: usize
 /// # Confidence
 /// medium - every guard and store is literal; the callees' argument lists are
 /// taken from the export even where it drops the incoming registers.
-pub unsafe fn fn_80072bc0(this: usize) -> u32 {
+pub unsafe fn d_bc_check_foot_enm(this: usize) -> u32 {
     let bc = DBc::at(this);
     if bc.unk_8() == 0 {
         return 0;
@@ -2583,7 +2583,7 @@ pub unsafe fn fn_80072bc0(this: usize) -> u32 {
     if trigger != 0 && platform::call4(0x800D_9940, trigger, status, 0, 0) != 0 {
         status |= 0x8000;
         crate::game::layouts::DBc::at(this as usize).set_unk_88(crate::game::layouts::DBc::at(this as usize).unk_88() | 0x8000);
-        let kind = fn_80070720(this);
+        let kind = d_bc_get_foot_attr(this);
         let owner = bc.unk_4() as usize;
         if (kind & 0xffff) == 0xc && previous & 0x8000 == 0 && owner != 0 {
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -2635,7 +2635,7 @@ pub unsafe fn fn_80072bc0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the guard, the call and the store are literal; `0x8006FA40` is a
 /// no-argument call in the export, so its own context is unknown.
-pub unsafe fn fn_80072cb0(this: usize, out: u32) -> u32 {
+pub unsafe fn d_bc_check_wall_enm(this: usize, out: u32) -> u32 {
     if crate::game::layouts::DBc::at(this as usize).unk_10() == 0 {
         return 0;
     }
@@ -2691,7 +2691,7 @@ pub unsafe fn fn_80072cb0(this: usize, out: u32) -> u32 {
 /// # Confidence
 /// medium - every branch and offset is literal; the meaning of the `cVar7`
 /// direction codes is inferred from the `0`/`1`/`0x10` comparisons.
-pub unsafe fn fn_800714d0(this: usize, out: usize, param_3: u32) -> u32 {
+pub unsafe fn d_bc_check_dokan_down(this: usize, out: usize, param_3: u32) -> u32 {
     let m_vec3 = MVec3::at(out);
     let range = DBc::at(this).unk_8() as usize;
     let raw_hi = SBcSensorS::at(range).unk_8();
@@ -2709,8 +2709,8 @@ pub unsafe fn fn_800714d0(this: usize, out: usize, param_3: u32) -> u32 {
     let y = MVec3::at(pos).y();
     let layer = crate::game::layouts::DBc::at(this as usize).unk_ec() as u32;
     let probe_x = (x + low) as f64;
-    let probe = crate::platform::in_frame(0x8007_0BA0, || fn_80070ba0(probe_x, y as f64, layer));
-    let direction = crate::platform::in_frame(0x8007_0BF0, || fn_80070bf0(probe_x, y as f64, layer)) as u8;
+    let probe = crate::platform::in_frame(0x8007_0BA0, || d_bc_get_unit_type(probe_x, y as f64, layer));
+    let direction = crate::platform::in_frame(0x8007_0BF0, || d_bc_get_unit_kind(probe_x, y as f64, layer)) as u8;
     if probe & 0x10000 == 0 {
         return 0;
     }
@@ -2794,7 +2794,7 @@ pub unsafe fn fn_800714d0(this: usize, out: usize, param_3: u32) -> u32 {
 /// # Confidence
 /// medium - the arithmetic and both loops are literal; the exact geometric
 /// meaning of the `9` type byte is inferred.
-pub unsafe fn fn_80072180(this: usize, param_2: usize) -> u32 {
+pub unsafe fn d_bc_check_pole(this: usize, param_2: usize) -> u32 {
     let bc_sensor = SBcSensorS::at(param_2);
     let a = bc_sensor.unk_4();
     let b = bc_sensor.unk_8();
@@ -2806,7 +2806,7 @@ pub unsafe fn fn_80072180(this: usize, param_2: usize) -> u32 {
     sample[0] = MVec2::at(pos).x() - (1.0 + centre_y);
     let far_x = MVec2::at(pos).x() + centre_y;
     loop {
-        let kind = crate::platform::in_frame(0x8007_0BF0, || fn_80070bf0(sample[0] as f64, probe_y as f64, crate::game::layouts::DBc::at(this as usize).unk_ec() as u32));
+        let kind = crate::platform::in_frame(0x8007_0BF0, || d_bc_get_unit_kind(sample[0] as f64, probe_y as f64, crate::game::layouts::DBc::at(this as usize).unk_ec() as u32));
         if (kind >> 16) & 0xff != 9 {
             return 0;
         }
@@ -2857,7 +2857,7 @@ pub unsafe fn fn_80072180(this: usize, param_2: usize) -> u32 {
 /// # Confidence
 /// medium - every conversion, branch and bit is literal; the word-to-double
 /// idiom is reproduced bit for bit by [`w101_scaled`].
-pub unsafe fn fn_80071060(this: usize, direction: u32) -> u32 {
+pub unsafe fn d_bc_check_bg_mame_block_plr(this: usize, direction: u32) -> u32 {
     let record = crate::game::layouts::DBc::at(this as usize).unk_10() as usize;
     let high = read_u32(record + SBcSensorS::OFFSET_UNK_8);
     let low = read_u32(record + SBcSensorS::OFFSET_UNK_4);
@@ -2935,7 +2935,7 @@ pub unsafe fn fn_80071060(this: usize, direction: u32) -> u32 {
 /// # Confidence
 /// medium - the tolerance, the kind ladder and the stores are literal; the
 /// `goto LAB_80071a38` early exits are folded into the `result` variable.
-pub unsafe fn fn_800717a0(this: usize, out: usize, param_3: u32) -> u32 {
+pub unsafe fn d_bc_check_dokan_up(this: usize, out: usize, param_3: u32) -> u32 {
     let m_vec3 = MVec3::at(out);
     let record = crate::game::layouts::DBc::at(this as usize).unk_c() as usize;
     let high = read_u32(record + SBcSensorS::OFFSET_UNK_8);
@@ -3059,7 +3059,7 @@ pub unsafe fn fn_800717a0(this: usize, out: usize, param_3: u32) -> u32 {
 /// medium - the march loops, the twelve-float block order and the flag stores
 /// are literal; the overlapping stack block is reconstructed as one 12-float
 /// quad and one 24-float destination.
-pub unsafe fn fn_800768d0(this: usize, from: usize, to: usize) {
+pub unsafe fn d_bc_check_bomb_break(this: usize, from: usize, to: usize) {
     let m_vec2 = MVec2::at(from);
     let m_vec2_view = MVec2::at(to);
     let mut point_x = crate::platform::GuestLocal::new( m_vec2.x());
@@ -3239,7 +3239,7 @@ pub unsafe fn fn_800768d0(this: usize, from: usize, to: usize) {
 /// # Confidence
 /// medium - all nineteen block stores, the six probes and the mask tests are
 /// literal; the 18 overlapping stack floats are reconstructed as six points.
-pub unsafe fn fn_80071dc0(this: usize, record: usize) -> u32 {
+pub unsafe fn d_bc_check_vine(this: usize, record: usize) -> u32 {
     let mut result = 0u32;
     let model = DBc::at(this).unk_4() as usize;
     if model == 0 {
@@ -3375,7 +3375,7 @@ pub unsafe fn fn_80071dc0(this: usize, record: usize) -> u32 {
 
 /// Walks the slope between two points and reports the first blocked step.
 ///
-/// The current and target points are snapped through [`fn_800722c0`]; when the
+/// The current and target points are snapped through [`scroll_layer_sweep_snap_first_hit_to_grid`]; when the
 /// snap lands exactly on the target the walk stops immediately. Otherwise the
 /// slope step `abs((to.y - from.y) / (to.x - from.x))` is derived, the camera
 /// height supplies the first sample, and the loop advances the x coordinate
@@ -3416,7 +3416,7 @@ pub unsafe fn fn_80071dc0(this: usize, record: usize) -> u32 {
 /// medium - the slope, cell compares, probes and three result writers are
 /// literal; the camera height is read as the `0x800789A0` result, as in the
 /// sibling wave-96 bodies.
-pub unsafe fn fn_80072440(this: usize, from: usize, to: usize, out: usize) -> u32 {
+pub unsafe fn d_bc_check_wall_player(this: usize, from: usize, to: usize, out: usize) -> u32 {
     let m_vec2 = MVec2::at(from);
     let m_vec2_view = MVec2::at(to);
     let zero = read_f32(W101_F_7440);
@@ -3426,7 +3426,7 @@ pub unsafe fn fn_80072440(this: usize, from: usize, to: usize, out: usize) -> u3
     let mut fallback = zero as f64;
     let mut hit = false;
     let mut snapped = crate::platform::GuestLocal::new( [from_x, from_y, zero, to_x, m_vec2_view.y(), zero]);
-    if crate::platform::in_frame(0x8007_22C0, || fn_800722c0(this, snapped.as_mut_ptr() as usize)) != 0 {
+    if crate::platform::in_frame(0x8007_22C0, || scroll_layer_sweep_snap_first_hit_to_grid(this, snapped.as_mut_ptr() as usize)) != 0 {
         hit = true;
         fallback = snapped[3] as f64;
         if from_x == snapped[3] && from_y == snapped[4] && zero == snapped[5] {
@@ -3547,7 +3547,7 @@ pub unsafe fn fn_80072440(this: usize, from: usize, to: usize, out: usize) -> u3
 /// # Confidence
 /// medium - the branch, both tag loads and the ceiling compare are literal;
 /// the index argument of `0x8005F900` is not printed by the export.
-pub unsafe fn fn_80070530(param_1: f64, param_2: usize) -> i32 {
+pub unsafe fn d_bc_get_plr_no(param_1: f64, param_2: usize) -> i32 {
     let bc = DBc::at(param_2);
     let mut result = bc.unk_98() as i8;
     let alternate = bc.unk_99() as i8;
@@ -3593,7 +3593,7 @@ pub unsafe fn fn_80070530(param_1: f64, param_2: usize) -> i32 {
 /// medium - the mask test, the argument swap `(param_4, param_3)` and the `1`
 /// arm are literal; the probe's own argument list is inferred from
 /// `0x80070BA0`'s export and the `0x8011C8B0` call site.
-pub unsafe fn fn_800709c0(
+pub unsafe fn d_bc_check_bg(
     param_1: f64,
     param_2: f64,
     param_3: u32,
@@ -3649,7 +3649,7 @@ pub unsafe fn fn_800709c0(
 /// # Confidence
 /// medium - all masks, compares and stores are literal; the return value is
 /// inferred because the epilogue argument is not printed.
-pub unsafe fn fn_80070ef0(this: usize, state: usize) -> u32 {
+pub unsafe fn d_bc_check_bg_plr_lr(this: usize, state: usize) -> u32 {
     let base_actor = DBaseActor::at(state);
     let flags_cell = crate::game::layouts::DBc::at(this as usize).unk_10() as usize;
     let mut bits = SBcSensorS::at(flags_cell).unk_0();
@@ -3697,10 +3697,10 @@ pub unsafe fn fn_80070ef0(this: usize, state: usize) -> u32 {
 /// the stage object into `+0xEC`, and recomputes the two position deltas
 /// `+0x2C`/`+0x30` from the two float vectors at `+0x14`/`+0x18`. The y delta is
 /// clamped to `[r2-0x73DC, r2-0x7418]` before the two flag passes
-/// ([`fn_80070e70`], [`fn_80070ef0`]) and the side query ([`fn_800713b0`]).
+/// ([`d_bc_check_bg_plr_ud`], [`d_bc_check_bg_plr_lr`]) and the side query ([`d_bc_check_ride_again`]).
 ///
 /// When the two flag passes report motion (`0x18000`) and the x position moved,
-/// [`fn_80070920`] classifies the direction and the y position is nudged along
+/// [`d_bc_get_saka_move_angle`] classifies the direction and the y position is nudged along
 /// the slope by `sin/cos` of the returned 16-bit angle.
 ///
 /// # Original
@@ -3731,9 +3731,9 @@ pub unsafe fn fn_80070ef0(this: usize, state: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the stores, clamp and flag tests are literal; the GQR3 angle scale
-/// is assumed to be zero, matching the precedent in [`fn_80078780`]'s
+/// is assumed to be zero, matching the precedent in [`d_bg_d_bg_get_up_limit_scroll`]'s
 /// `r2-0x71F0` conversion.
-pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
+pub unsafe fn d_bc_check_bg_plr(this: usize, owner: usize) -> u32 {
     crate::game::layouts::DBc::at(this as usize).set_unk_8c(crate::game::layouts::DBc::at(this as usize).unk_88());
     crate::game::layouts::DBc::at(this as usize).set_unk_ec(DActor::at(owner).layer());
     platform::call1(W103_CALL_8006D440, this as u32);
@@ -3754,14 +3754,14 @@ pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
     // The Rust callees run their guest calls one original frame lower, as
     // the original's do (`0x8006CA70` records a stack address deep under
     // `0x80070E70`/`0x80070EF0` into `0x80429D98`).
-    let mut flags = platform::in_frame(0x8007_0E70, || fn_80070e70(this as u32, owner as u32));
+    let mut flags = platform::in_frame(0x8007_0E70, || d_bc_check_bg_plr_ud(this as u32, owner as u32));
     // 0x800712BC: +0x14 is read again after the first pass.
     let old_x = MVec3::at(crate::game::layouts::DBc::at(this as usize).unk_14() as usize).x();
-    flags |= platform::in_frame(0x8007_0EF0, || fn_80070ef0(this, owner));
+    flags |= platform::in_frame(0x8007_0EF0, || d_bc_check_bg_plr_lr(this, owner));
     let now_x = MVec3::at(crate::game::layouts::DBc::at(this as usize).unk_14() as usize).x();
     if flags & 0x1_8000 != 0 && now_x != old_x {
         let moved_down = now_x < old_x;
-        let angle = platform::in_frame(0x8007_0920, || fn_80070920(this as u32, moved_down as u32))
+        let angle = platform::in_frame(0x8007_0920, || d_bc_get_saka_move_angle(this as u32, moved_down as u32))
             as u32
             & 0xffff;
         if angle != 0 {
@@ -3775,7 +3775,7 @@ pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
             MVec2::at(current).set_y(platform::fadds(MVec2::at(current).y() as f64, rise as f64));
         }
     }
-    platform::in_frame(0x8007_13B0, || fn_800713b0(this, owner as u32, flags));
+    platform::in_frame(0x8007_13B0, || d_bc_check_ride_again(this, owner as u32, flags));
     flags
 }
 
@@ -3786,11 +3786,11 @@ pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
 /// Runs the per-frame cell walk for one actor position and returns the
 /// accumulated step flags.
 ///
-/// The two cell probes ([`fn_80070ba0`], [`fn_80070bf0`]) classify the point;
+/// The two cell probes ([`d_bc_get_unit_type`], [`d_bc_get_unit_kind`]) classify the point;
 /// when either reports something, [`W103_STEP_REJECT`] may reject it. The four
 /// `0x8006Dxxx` tests then decide whether the walk continues. On a walkable hit
 /// the body nudges the actor's x by up to `0x2000` of a cell (`7` or `0xF`
-/// cells wide, depending on [`fn_80070a40`]) and sets the direction/mode bits
+/// cells wide, depending on [`d_bc_check_hit_mame_block`]) and sets the direction/mode bits
 /// (`1`/`2`, `4`/`8`, `0x800`/`0x1000`) before `0x8006D460` stores the
 /// per-mode value word.
 ///
@@ -3803,7 +3803,7 @@ pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
 /// - observed: the `uVar7 & 0x819` gate, the `iVar14 = 7` / `0xF` outcomes,
 ///   `uVar2 = iVar14 * 0x1000`, the `-0x2000` / `0x2000` clamps, the
 ///   `uVar11 + iVar10` word-to-double conversion, the `0x99` sign-byte compare
-///   through [`fn_80070530`] and the final `FUN_8006d460` call.
+///   through [`d_bc_get_plr_no`] and the final `FUN_8006d460` call.
 /// - observed: `uVar17 & 0x10000000` and `uVar17 & 0x80000000` are bits of the
 ///   second word (`r4`), because `uVar17` packs `r3:r4`.
 /// - observed: every GQR0 block in the prologue writes dead locals.
@@ -3832,11 +3832,11 @@ pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
 /// medium - every branch, mask and store is literal; the `(uint)` casts of the
 /// scaled coordinates are reproduced as 32-bit truncations, and the roles of
 /// the five `0x8006Dxxx` callees are named after their use.
-pub unsafe fn fn_80070130(x: f64, y: f64, actor: usize, flags: u32, param_5: u32) -> u32 {
+pub unsafe fn d_bc_check_wall_0130(x: f64, y: f64, actor: usize, flags: u32, param_5: u32) -> u32 {
     let bc = DBc::at(actor);
     let layer = bc.unk_ec() as u32;
-    let mask = crate::platform::in_frame(0x8007_0BA0, || fn_80070ba0(x, y, layer));
-    let kind = crate::platform::in_frame(0x8007_0BF0, || fn_80070bf0(x, y, layer));
+    let mask = crate::platform::in_frame(0x8007_0BA0, || d_bc_get_unit_type(x, y, layer));
+    let kind = crate::platform::in_frame(0x8007_0BF0, || d_bc_get_unit_kind(x, y, layer));
     if mask == 0 && kind == 0 {
         return 0;
     }
@@ -3886,7 +3886,7 @@ pub unsafe fn fn_80070130(x: f64, y: f64, actor: usize, flags: u32, param_5: u32
     if mask & 0x819 != 0 {
         let mut width = 0i32;
         let mut walked = false;
-        let height = crate::platform::in_frame(0x8007_0A40, || fn_80070a40(x, y, layer));
+        let height = crate::platform::in_frame(0x8007_0A40, || d_bc_check_hit_mame_block(x, y, layer));
         if height == 0 {
             width = 7;
             walked = true;
@@ -3944,7 +3944,7 @@ pub unsafe fn fn_80070130(x: f64, y: f64, actor: usize, flags: u32, param_5: u32
             result = next;
             let last = bc.unk_99() as i8;
             if last != -1 {
-                let candidate = crate::platform::in_frame(0x8007_0530, || fn_80070530(y, actor)) as i8;
+                let candidate = crate::platform::in_frame(0x8007_0530, || d_bc_get_plr_no(y, actor)) as i8;
                 result = next | 0x1000;
                 if candidate == last {
                     result = next | 0x800;
@@ -3973,8 +3973,8 @@ pub unsafe fn fn_80070130(x: f64, y: f64, actor: usize, flags: u32, param_5: u32
 /// The record at `[owner+0x10]` holds three grid words: `+4`/`+8` are ordered
 /// and turned into two probe coordinates relative to the actor's y, and `+0xC`
 /// becomes the x shift (mode `0` adds it, mode `1` subtracts it plus two
-/// units). The two probes are classified through [`fn_80070bf0`] and
-/// [`fn_80070ba0`]; the kind pair must match the `0x18`/`0x1A` row selected by
+/// units). The two probes are classified through [`d_bc_get_unit_kind`] and
+/// [`d_bc_get_unit_type`]; the kind pair must match the `0x18`/`0x1A` row selected by
 /// the mode. The snapped coordinates are written to `out` (x cleared of its low
 /// nibble, y rounded up to the next nibble) and
 /// [`stage_object_tile_lookup`] is asked for the stage object at that point.
@@ -4014,7 +4014,7 @@ pub unsafe fn fn_80070130(x: f64, y: f64, actor: usize, flags: u32, param_5: u32
 /// # Confidence
 /// medium - the ordering, kind tests, nibble arithmetic and calls are literal;
 /// the grid record's `+4`/`+8`/`+0xC` word roles are inferred from use.
-pub unsafe fn fn_80071a60(
+pub unsafe fn d_bc_check_dokan_lr(
     x: f64,
     y: f64,
     owner: usize,
@@ -4055,8 +4055,8 @@ pub unsafe fn fn_80071a60(
     let mut kinds = [0u32; 2];
     let mut index = 0usize;
     while index < 2 {
-        kinds[index] = crate::platform::in_frame(0x8007_0BF0, || fn_80070bf0(probe_x, point[index] as f64, layer)) & 0xff;
-        masks[index] = crate::platform::in_frame(0x8007_0BA0, || fn_80070ba0(probe_x, point[index] as f64, layer));
+        kinds[index] = crate::platform::in_frame(0x8007_0BF0, || d_bc_get_unit_kind(probe_x, point[index] as f64, layer)) & 0xff;
+        masks[index] = crate::platform::in_frame(0x8007_0BA0, || d_bc_get_unit_type(probe_x, point[index] as f64, layer));
         index += 1;
     }
     if masks[0] & 0x1_0000 == 0 {
@@ -4114,13 +4114,13 @@ pub unsafe fn fn_80071a60(
 /// Sweeps every scroll-layer entry around the actor and accumulates the
 /// per-entry contact bits.
 ///
-/// The trigger record at `[actor+8]` is decoded through [`fn_80072db0`] into
+/// The trigger record at `[actor+8]` is decoded through [`d_bc_get_foot_ofs`] into
 /// three offsets; the sweep then tests each listed entry with
-/// [`W101_ACTOR_FILTER`] and [`fn_80073290`]. A hit builds the entry's two
+/// [`W101_ACTOR_FILTER`] and [`scroll_layer_entry_probe_contact_normal`]. A hit builds the entry's two
 /// midpoint coordinates plus the bias and either hands them to
-/// [`fn_80074ff0`] (kinds `5..7`) or runs the full attribute ladder against the
+/// [`d_bc_get_obj_bg_coin`] (kinds `5..7`) or runs the full attribute ladder against the
 /// entry's `+0xD0` mask, setting `+0xD8` bits and the accumulated result. The
-/// later part of the sweep runs the player-object query [`fn_800705b0`], the
+/// later part of the sweep runs the player-object query [`d_bc_get_actor`], the
 /// two virtual hooks and finally lifts the actor by the step constant.
 ///
 /// # Original
@@ -4139,7 +4139,7 @@ pub unsafe fn fn_80071a60(
 ///
 /// # Arguments
 /// - `bias`: the `f1` word added to the x midpoint and forwarded to
-///   [`fn_80073290`].
+///   [`scroll_layer_entry_probe_contact_normal`].
 /// - `actor`: dynamic actor; `+8` is the trigger record, `+0x14` the position.
 /// - `flags`: caller status word tested throughout the attribute ladder.
 ///
@@ -4157,10 +4157,10 @@ pub unsafe fn fn_80071a60(
 /// # Confidence
 /// medium - every mask, store and call is literal; the bit names come from the
 /// comments of the already translated tile routines.
-pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
     let bc = DBc::at(actor);
     let mut decoded = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    if fn_80072db0(actor, decoded.as_mut_ptr() as usize) == 0 {
+    if d_bc_get_foot_ofs(actor, decoded.as_mut_ptr() as usize) == 0 {
         return 0;
     }
     let position = bc.unk_14() as usize;
@@ -4196,7 +4196,7 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
                 probe[2] = zero;
                 let kind = read_u32(entry + DBgCtr::OFFSET_MODE);
                 if kind.wrapping_sub(5) < 3 {
-                    crate::platform::in_frame(0x8007_4FF0, || fn_80074ff0(
+                    crate::platform::in_frame(0x8007_4FF0, || d_bc_get_obj_bg_coin(
                         actor as u32,
                         entry,
                         probe.as_mut_ptr() as u32,
@@ -4232,7 +4232,7 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
                             value |= 0x40_0000;
                             DBgCtr::at(entry).set_rev_state(DBgCtr::at(entry).rev_state() | 8);
                         }
-                        if crate::platform::in_frame(0x8007_0760, || fn_80070760(actor)) != 0 {
+                        if crate::platform::in_frame(0x8007_0760, || d_bc_get_saka_type(actor)) != 0 {
                             value |= 0x4000;
                         }
                         if flags & 8 != 0 && kind == 10 {
@@ -4246,14 +4246,14 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
                                 value |= 0x2_0000;
                             }
                             if attr & 4 != 0 {
-                                fn_80070600(actor, 1);
+                                d_bc_set_foot_attr(actor, 1);
                             }
                             if DBgCtr::at(entry).flags() & 8 != 0 {
-                                fn_80070600(actor, 1);
+                                d_bc_set_foot_attr(actor, 1);
                                 value |= 0x0200_0000;
                             }
                             if DBgCtr::at(entry).flags() & 0x10 != 0 {
-                                fn_80070600(actor, 10);
+                                d_bc_set_foot_attr(actor, 10);
                             }
                             // 0x80073960: the contact height is the normal's
                             // y (r1+0x28), not its x.
@@ -4264,12 +4264,12 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
                         }
                     }
                     if bc.unk_4() != 0 {
-                        fn_800731e0(actor, entry, normal.as_mut_ptr() as usize);
+                        d_bc_set_ride_on_obj_bg(actor, entry, normal.as_mut_ptr() as usize);
                     }
                     result |= value;
                 }
                 // 0x8007399C: 0x800705B0 also takes f1 (the contact y),
-                // which it hands to 0x80070530; the Rust fn_800705b0 has no
+                // which it hands to 0x80070530; the Rust d_bc_get_actor has no
                 // float argument, so call the original.
                 let owner_of = crate::platform::guest_fn!(0x8007_05B0, fn(u32, f64) -> u32);
                 let target = owner_of(actor as u32, normal[1] as f64);
@@ -4311,12 +4311,12 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
 /// The actor position at `+0x14` is probed once with `0x80072790`; when that
 /// reports a scroll-layer entry the search starts at the returned height,
 /// otherwise at `feet + r2-0x73A8`. The loop then samples every
-/// `r2-0x743C` units with [`fn_80070ba0`]/[`fn_80070bf0`]:
+/// `r2-0x743C` units with [`d_bc_get_unit_type`]/[`d_bc_get_unit_kind`]:
 ///
 /// * a `0x40` kind is a slope tile: the two table floats at
 ///   `0x802EF488 + kind*8` give the plane, and the fixed-point product is
 ///   snapped to a 16-unit row;
-/// * `0x4899` kinds are probed with [`fn_80070a40`], whose `0`/`2` answers the
+/// * `0x4899` kinds are probed with [`d_bc_check_hit_mame_block`], whose `0`/`2` answers the
 ///   code turns into `row + 8` / `row + 0x10`;
 /// * anything else just steps down.
 ///
@@ -4351,7 +4351,7 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
 /// medium - every branch, table index and store is literal; the masked
 /// `& 0xFFFF`/`& 0xFFF0` folds are the low-word truncations the export prints
 /// as `CONCAT44(0x43300000, word) & mask ^ 0x80000000`.
-pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u32 {
+pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: usize) -> u32 {
     let m_vec2 = MVec2::at(position);
     let area = DBc::at(owner).unk_ec() as u32;
     let pos_x = m_vec2.x();
@@ -4361,7 +4361,7 @@ pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u3
     let mut floor = pos_y + pad;
     // 0x80072990: a successful 0x80072790 probe already counts as "found".
     let mut result = 0u32;
-    if crate::platform::in_frame(0x8007_2790, || fn_80072790(owner, probe.as_mut_ptr() as usize)) != 0 {
+    if crate::platform::in_frame(0x8007_2790, || scroll_layer_hit_snap_point_to_grid(owner, probe.as_mut_ptr() as usize)) != 0 {
         floor = probe[4];
         result = 1;
     }
@@ -4372,8 +4372,8 @@ pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u3
         if floor < y {
             break;
         }
-        let type_word = crate::platform::in_frame(0x8007_0BA0, || fn_80070ba0(pos_x as f64, y as f64, area));
-        let info = crate::platform::in_frame(0x8007_0BF0, || fn_80070bf0(pos_x as f64, y as f64, area));
+        let type_word = crate::platform::in_frame(0x8007_0BA0, || d_bc_get_unit_type(pos_x as f64, y as f64, area));
+        let info = crate::platform::in_frame(0x8007_0BF0, || d_bc_get_unit_kind(pos_x as f64, y as f64, area));
         let row = (-(y as i32)) as u32;
         if type_word & 0x40 != 0 {
             let index = (info & 0xff) as usize * 8;
@@ -4389,7 +4389,7 @@ pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u3
             break;
         }
         if type_word & 0x4899 != 0 {
-            let kind = crate::platform::in_frame(0x8007_0A40, || fn_80070a40(pos_x as f64, y as f64, area));
+            let kind = crate::platform::in_frame(0x8007_0A40, || d_bc_check_hit_mame_block(pos_x as f64, y as f64, area));
             if kind == 0 {
                 // observed 0x80072AFC / 0x80075F08 `neg r0,r0` before the
                 // conversion: the arm starts from the negative of the masked word.
@@ -4426,7 +4426,7 @@ pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u3
 /// The body first asks `0x80072F10` for the actor's decoded position triplet,
 /// rebases it on the actor's `+0x14` position, and then walks the
 /// `r13-0x58A0` list. Each entry that `0x80080E40` accepts and that
-/// [`fn_80073bc0`] reports a contact for gets a midpoint probe block
+/// [`scroll_layer_edge_probe_keep_highest_contact`] reports a contact for gets a midpoint probe block
 /// `(x_centre + angle, y_centre, 0)` and the `+0xD0` attribute ladder:
 /// the `0x200`/`0x80`/`0x100`/`0x400` flags set the `0x20000000`,
 /// `0x80000000`, `0x40000000` and `0x100` answer bits and raise the entry's
@@ -4467,11 +4467,11 @@ pub unsafe fn fn_800728c0(owner: usize, position: usize, out_floor: usize) -> u3
 /// medium - every compare, store and call site is literal; the `local_94`
 /// reading is inferred from the `auStack_98` block layout, and the two
 /// virtual offsets (`+0x60`/`+0x68`, `+0x44`) are read from the record.
-pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
+pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
     let actor = owner as usize;
     let mut decoded = crate::platform::GuestLocal::new( [0f32; 3]);
     let mut result = 0u32;
-    if fn_80072f10(actor, decoded.as_mut_ptr() as usize) == 0 {
+    if d_bc_get_head_ofs(actor, decoded.as_mut_ptr() as usize) == 0 {
         return 0;
     }
     let position = DBc::at(actor).unk_14() as usize;
@@ -4490,7 +4490,7 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
     // r4 = entry, r5 = point, r6 = normal), in its own frame.
     let probe = |angle: f64, actor: u32, entry: u32, point: u32, normal: u32| {
         platform::in_frame(0x8007_3BC0, || unsafe {
-            crate::game::stage::fn_80073bc0(angle as f32, actor as usize, entry as usize, point as usize, normal as usize)
+            crate::game::stage::scroll_layer_edge_probe_keep_highest_contact(angle as f32, actor as usize, entry as usize, point as usize, normal as usize)
         })
     };
     let mut entry = read_u32(W33_G_SCROLL_HEAD) as usize;
@@ -4511,7 +4511,7 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
             contact[1] = (DBgCtr::at(entry).corner_0().y() + DBgCtr::at(entry).corner_2().y()) * half;
             contact[2] = zero;
             if (kind as u32).wrapping_sub(5) < 3 {
-                crate::platform::in_frame(0x8007_4FF0, || fn_80074ff0(actor as u32, entry, contact.as_mut_ptr() as u32, token));
+                crate::platform::in_frame(0x8007_4FF0, || d_bc_get_obj_bg_coin(actor as u32, entry, contact.as_mut_ptr() as u32, token));
             } else {
                 DBc::at(actor).set_unk_c4(0);
                 let flags = DBgCtr::at(entry).flags();
@@ -4574,7 +4574,7 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
                 result |= bits;
             }
             // 0x800742AC: f1 = the float at r1+0x1C, i.e. `normal[1]` (r1+0x18 is `normal`).
-            let player = crate::platform::in_frame(0x8007_05B0, || fn_800705b0(actor, normal[1]));
+            let player = crate::platform::in_frame(0x8007_05B0, || d_bc_get_actor(actor, normal[1]));
             if player != 0 {
                 if kind <= 2
                     && platform::call2(W107_CALL_80080D40, entry as u32, player) != 0
@@ -4612,10 +4612,10 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
 // 0x80074AF0
 // ---------------------------------------------------------------------------
 
-/// Lane-aware twin of [`fn_80073fc0`], reading the segment solver instead.
+/// Lane-aware twin of [`d_bc_check_obj_head`], reading the segment solver instead.
 ///
 /// The entry's decoded triplet comes from `0x80073070`; the body rebases it on
-/// the actor's `+0x14` position and asks [`fn_80074470`] per scroll-layer
+/// the actor's `+0x14` position and asks [`scroll_layer_segment_height_under_actor`] per scroll-layer
 /// entry. A hit runs the `+0xD0` attribute ladder with the lane-scaled answer
 /// bits (`4`, `0x40`, `0x10`, `0x200`, `0x100`, `1 << lane`), stores the entry
 /// into `+0x60` and `+0x64 + lane*4`, and finally runs the per-player hooks.
@@ -4655,13 +4655,13 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
 /// # Confidence
 /// medium - every branch and store is literal. The `FUN_8005f900()` call
 /// arrives with no printed argument; the player index is rebuilt the way
-/// [`fn_800705b0`] already documents it.
-pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 {
+/// [`d_bc_get_actor`] already documents it.
+pub unsafe fn d_bc_check_obj_wall(angle: f64, owner: u32, token: u32, lane: u32) -> u32 {
     let actor = owner as usize;
     let mut decoded = crate::platform::GuestLocal::new( [0f32; 3]);
     let mut result = 0u32;
     // `r5` (the lane) passes straight through to `0x80073070` as its mirror flag.
-    if fn_80073070(actor, decoded.as_mut_ptr() as usize, lane) == 0 {
+    if d_bc_get_wall_ofs(actor, decoded.as_mut_ptr() as usize, lane) == 0 {
         return 0;
     }
     let position = DBc::at(actor).unk_14() as usize;
@@ -4677,7 +4677,7 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
     // r5 = lane, r6 = point, r7 = out), in its own frame.
     let solve = |angle: f64, actor: u32, entry: u32, lane: u32, point: u32, out: u32| {
         platform::in_frame(0x8007_4470, || unsafe {
-            crate::game::stage::fn_80074470(angle, actor as usize, entry as usize, lane, point as usize, out as usize)
+            crate::game::stage::scroll_layer_segment_height_under_actor(angle, actor as usize, entry as usize, lane, point as usize, out as usize)
         })
     };
     let mut item = read_u32(W33_G_SCROLL_HEAD) as usize;
@@ -4708,7 +4708,7 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
                     zero,
                 ]);
                 if (DBgCtr::at(item).mode() as u32).wrapping_sub(5) < 3 {
-                    crate::platform::in_frame(0x8007_4FF0, || fn_80074ff0(actor as u32, item, centre.as_mut_ptr() as u32, token));
+                    crate::platform::in_frame(0x8007_4FF0, || d_bc_get_obj_bg_coin(actor as u32, item, centre.as_mut_ptr() as u32, token));
                 } else {
                     let mut bits = (4u32 << lane) | (0x40u32 << lane);
                     if hit & 8 != 0 {
@@ -4842,7 +4842,7 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
 ///
 /// The start is `y + r2-0x73A8`, clamped to `0.0f`; `0x800766F0` may replace it
 /// with a segment hit. The loop then walks down by `r2-0x743C`, sampling
-/// [`fn_80070ba0`]/[`fn_80070bf0`] until the current row is below the last
+/// [`d_bc_get_unit_type`]/[`d_bc_get_unit_kind`] until the current row is below the last
 /// floor. `0x40` kinds are slope tiles (normal pair at `0x802EF488`) and
 /// `0x4899` kinds are snapped with `0x80070A40`.
 ///
@@ -4876,7 +4876,7 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
 /// # Confidence
 /// medium - every branch and store is literal; the masked folds are the
 /// low-word truncations of the `CONCAT44(0x43300000, word)` idiom.
-pub unsafe fn fn_80075ca0(
+pub unsafe fn d_bc_check_tenjou(
     position: usize,
     out_floor: usize,
     layer: u32,
@@ -4893,7 +4893,7 @@ pub unsafe fn fn_80075ca0(
     let mut probe = crate::platform::GuestLocal::new( [pos_x, pos_y, 0.0f32, pos_x, start, 0.0f32]);
     let mut floor = start;
     let mut result = 0u32;
-    if crate::platform::in_frame(0x8007_66F0, || fn_800766f0(probe.as_mut_ptr() as usize, 0, mask, layer)) != 0 {
+    if crate::platform::in_frame(0x8007_66F0, || scroll_layer_find_entry_word(probe.as_mut_ptr() as usize, 0, mask, layer)) != 0 {
         // observed 0x80075D9C: a probe hit already counts as found (`li r31,1`).
         floor = probe[4];
         result = 1;
@@ -4905,8 +4905,8 @@ pub unsafe fn fn_80075ca0(
         if floor < y {
             break;
         }
-        let type_word = crate::platform::in_frame(0x8007_0BA0, || fn_80070ba0(pos_x as f64, y as f64, layer));
-        let info = crate::platform::in_frame(0x8007_0BF0, || fn_80070bf0(pos_x as f64, y as f64, layer));
+        let type_word = crate::platform::in_frame(0x8007_0BA0, || d_bc_get_unit_type(pos_x as f64, y as f64, layer));
+        let info = crate::platform::in_frame(0x8007_0BF0, || d_bc_get_unit_kind(pos_x as f64, y as f64, layer));
         let row = (-(y as i32)) as u32;
         if type_word & 0x40 != 0 {
             let index = (info & 0xff) as usize * 8;
@@ -4922,7 +4922,7 @@ pub unsafe fn fn_80075ca0(
             break;
         }
         if type_word & 0x4899 != 0 {
-            let kind = crate::platform::in_frame(0x8007_0A40, || fn_80070a40(pos_x as f64, y as f64, layer));
+            let kind = crate::platform::in_frame(0x8007_0A40, || d_bc_check_hit_mame_block(pos_x as f64, y as f64, layer));
             if kind == 0 {
                 // observed 0x80072AFC / 0x80075F08 `neg r0,r0` before the
                 // conversion: the arm starts from the negative of the masked word.
@@ -5002,7 +5002,7 @@ pub unsafe fn fn_80075ca0(
 /// the listing (2026-12-01): `0x800766F0(r1+0x70, 0, mode (r7), layer (r6))`,
 /// and the two six-float boxes handed to `0x802390D0` are the original's
 /// `r1+0x70`/`r1+0x58` slots, with `t` at `r1+8` and the scan x at `r1+0xC`.
-pub unsafe fn fn_80075fd0(
+pub unsafe fn d_bc_check_wall_5fd0(
     start: usize,
     end: usize,
     out: usize,
@@ -5213,7 +5213,7 @@ pub unsafe fn fn_80075fd0(
 /// `CONCAT44`/`XOR` sequences are rewritten as [`w101_bias`] because they are
 /// the compiler's signed-word-to-double idiom, and the `dVar19` limit is
 /// traced as the value that the two seed queries update.
-pub unsafe fn fn_80075820(
+pub unsafe fn d_bc_check_ground_angle(
     origin: usize,
     out_value: usize,
     out_tile: usize,
@@ -5395,10 +5395,10 @@ mod from_player {
 ///
 /// # Side effects
 /// - Installs the vtable `0x8030F3D0` at `+0x00`.
-/// - Runs the field initialiser [`fn_8006cfe0`].
+/// - Runs the field initialiser [`d_bc_init`].
 /// - Clears `+0x50`, sets `+0xE5 = 1`, `+0xEC = 0` and points `+0xE8` at its
 ///   own `+0xEC` byte (the filler vector used until
-///   [`fn_8006d090`] rebinds it to the owner).
+///   [`d_bc_set`] rebinds it to the owner).
 ///
 /// # Safety
 /// `this` must be at least `0xF0` writable bytes and `+0x00` must accept the
@@ -5406,9 +5406,9 @@ mod from_player {
 ///
 /// # Confidence
 /// high - every store and both immediates are literal.
-pub unsafe fn fn_8006cf40(this: usize) -> usize {
+pub unsafe fn d_bc_construct(this: usize) -> usize {
     platform::write_u32(this + DBc::OFFSET_VPTR, W214C_VTABLE_8030F3D0);
-    fn_8006cfe0(this);
+    d_bc_init(this);
     crate::game::layouts::DBc::at(this as usize).set_unk_50(0);
     crate::game::layouts::DBc::at(this as usize).set_unk_e5(1);
     crate::game::layouts::DBc::at(this as usize).set_unk_ec(0);
@@ -5449,7 +5449,7 @@ pub unsafe fn fn_8006cf40(this: usize) -> usize {
 /// register are literal. `// inferred:` the slot is the class's delete entry
 /// because `0x8030F3D0 + 0x08` holds exactly this address, the position every
 /// sibling vtable gives its destructor.
-pub unsafe fn fn_8006cfa0(this: usize, mode: i32) -> usize {
+pub unsafe fn d_bc_destruct(this: usize, mode: i32) -> usize {
     if this != 0 && mode > 0 {
         crate::resource::archive::arc_heap_free_object(this as u32);
     }
@@ -5497,7 +5497,7 @@ pub unsafe fn fn_8006cfa0(this: usize, mode: i32) -> usize {
 /// high - the stores, the two `lha`/`sth` constant pairs (values dumped from
 /// `main.elf`), the callee and the `0.0f` source word are all literal. The
 /// `b 0x8006D000` tail merge is documented above rather than guessed.
-pub unsafe fn fn_8006cfe0(this: usize) {
+pub unsafe fn d_bc_init(this: usize) {
     // ---- first half, 0x8006CFE0 ----
     crate::game::layouts::DBc::at(this as usize).set_unk_8(0);
     crate::game::layouts::DBc::at(this as usize).set_unk_c(0);
@@ -5568,7 +5568,7 @@ pub unsafe fn fn_8006cfe0(this: usize) {
 /// and `+0x38F` the owner's player byte, from the offsets the actor cluster
 /// uses elsewhere; the byte fetched through `vtable + 0x6C` is only known to
 /// be a byte.
-pub unsafe fn fn_8006d090(this: usize, owner: usize, param_3: u32, param_4: u32, param_5: u32) {
+pub unsafe fn d_bc_set(this: usize, owner: usize, param_3: u32, param_4: u32, param_5: u32) {
     crate::game::layouts::DBc::at(this as usize).set_unk_4(owner as u32);
     crate::game::layouts::DBc::at(this as usize).set_unk_8(param_3);
     crate::game::layouts::DBc::at(this as usize).set_unk_c(param_4);
@@ -5619,7 +5619,7 @@ pub unsafe fn fn_8006d090(this: usize, owner: usize, param_3: u32, param_4: u32,
 /// high - every compare, the `8.0f` source word (`0x8042BC44`), both stores and
 /// both return values are literal. NaN takes the stepping path and never the
 /// clamp, exactly like the ordered compares in the image.
-pub unsafe fn fn_8006d120(limit: f64, value: *mut f32) -> u32 {
+pub unsafe fn d_bc_check_many_point(limit: f64, value: *mut f32) -> u32 {
     let current = platform::read_f32(value as usize);
     if current as f64 >= limit {
         return 1;
@@ -5660,7 +5660,7 @@ pub unsafe fn fn_8006d120(limit: f64, value: *mut f32) -> u32 {
 ///
 /// # Confidence
 /// high - the raw word decodes to the rotate/mask pair and nothing else.
-pub unsafe fn fn_8006d160(value: u32) -> u32 {
+pub unsafe fn d_bc_is_bg_coin(value: u32) -> u32 {
     value >> 1 & 1
 }
 
@@ -5724,7 +5724,7 @@ pub unsafe fn fn_8006d160(value: u32) -> u32 {
 /// out-of-range inputs. `// inferred:` the four `local_*` names are the
 /// stack slots the export prints, `+0xEC` is the record's game-layer byte and
 /// the `0x237` value is a sound id.
-pub unsafe fn fn_8006d170(
+pub unsafe fn d_bc_get_bg_coin(
     this: usize,
     param_2: u32,
     param_3: u32,
@@ -5735,13 +5735,13 @@ pub unsafe fn fn_8006d170(
     let m_vec3 = MVec3::at(point);
     // observed: `lfs f1,0x4(r7)` is loaded before the outlined save, so the
     // height reaches 0x80070530 as the double first argument.
-    let index = crate::platform::in_frame(0x8007_0530, || crate::game::stage::fn_80070530(m_vec3.y() as f64, this));
+    let index = crate::platform::in_frame(0x8007_0530, || crate::game::stage::d_bc_get_plr_no(m_vec3.y() as f64, this));
     // observed: `extsb r0,r28` then `cmpi r0,-1`; 0x80070530 already returns a
     // sign-extended byte.
     if index as i8 == -1 {
         return 0;
     }
-    if fn_8006d160(param_2) == 0 {
+    if d_bc_is_bg_coin(param_2) == 0 {
         return 0;
     }
     let slot = (index as i8 as i32) as u32;
@@ -5864,7 +5864,7 @@ pub unsafe fn fn_8006d170(
 /// both cell masks and the argument registers are literal. The role of
 /// `param_2`/`param_3` as the two cell probes is read directly from the
 /// `0x8006E0B8` caller, which fills both from `0x80070BA0`/`0x80070BF0`.
-pub unsafe fn fn_8006d3b0(
+pub unsafe fn d_bc_set_waku_coin_appear(
     this: usize,
     param_2: u32,
     param_3: u32,
@@ -5885,7 +5885,7 @@ pub unsafe fn fn_8006d3b0(
     }
     let x_cell = (m_vec2.x() as i32 as u32) & 0xFFF0;
     let y_cell = ((-m_vec2.y()) as i32 as u32) & 0xFFF0;
-    crate::game::stage::fn_80078250(
+    crate::game::stage::d_bg_entry_waku_coin(
         platform::read_u32(W214C_SDA_TILE_80429DD0) as usize,
         kind as i32,
         x_cell,
@@ -5902,7 +5902,7 @@ pub unsafe fn fn_8006d3b0(
 /// Clears the node's per-kind hit byte and stamps the "highest kind" byte with
 /// the `0xFF` sentinel.
 ///
-/// `+0xE1` is the "largest kind seen" byte that [`fn_8006d460`] raises, so
+/// `+0xE1` is the "largest kind seen" byte that [`d_bc_set_bg_damage_flag`] raises, so
 /// `0xFF` means "nothing accepted yet"; `+0xE0` is the per-kind bit mask the
 /// same body fills.
 ///
@@ -5927,7 +5927,7 @@ pub unsafe fn fn_8006d3b0(
 ///
 /// # Confidence
 /// high - two stores and a return.
-pub unsafe fn fn_8006d440(node: usize) {
+pub unsafe fn d_bc_clear_damage(node: usize) {
     let bc = DBc::at(node);
     bc.set_unk_e1(0xff);
     bc.set_unk_e0(0x00);
@@ -6011,7 +6011,7 @@ pub unsafe fn fn_8006d440(node: usize) {
 /// recovered from the disassembly; the gameplay meaning of the four span
 /// constants and of the `+0x2C` sign test is inferred from their use (the
 /// constants are named by value).
-pub unsafe fn fn_8006d460(node: usize, index: u32, x: f64, y: f64) -> u32 {
+pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -> u32 {
     let bc_view = DBc::at(node);
     let layer = bc_view.unk_ec() as u32;
     let mask = w214d_probe_D(W214D_PROBE_MASK_80070BA0, x, y, layer);
@@ -6092,7 +6092,7 @@ pub unsafe fn fn_8006d460(node: usize, index: u32, x: f64, y: f64) -> u32 {
 // 0x8006D6D0 - add the node's layer byte and tag, then forward
 // ---------------------------------------------------------------------------
 
-/// Forwards one step to [`fn_8006d770`] with the node's layer byte, the tag
+/// Forwards one step to [`d_bc_check_break_unit_d770`] with the node's layer byte, the tag
 /// [`W214D_TAG_80070530`] selects for `y`, and the linked-record byte
 /// [`W214D_LINKED_BYTE_80070C80`] returns.
 ///
@@ -6105,7 +6105,7 @@ pub unsafe fn fn_8006d460(node: usize, index: u32, x: f64, y: f64) -> u32 {
 ///   `r6 = extsb(tag)`, `r7 = u8(linked)`.
 /// - observed: `extsb r6,r31` at `0x8006D734` (the PowerPC `extsb rA,rS` form
 ///   puts the destination in bits 11-15), which is why the tag reaches
-///   [`fn_8006d770`] as a sign-extended byte.
+///   [`d_bc_check_break_unit_d770`] as a sign-extended byte.
 ///
 /// # Arguments
 /// - `node`: step node (`+0x04`, `+0x98`, `+0x99`, `+0xEC`).
@@ -6114,10 +6114,10 @@ pub unsafe fn fn_8006d460(node: usize, index: u32, x: f64, y: f64) -> u32 {
 /// - `x`, `y`: world point (`f1`/`f2`).
 ///
 /// # Returns
-/// Whatever [`fn_8006d770`] returns.
+/// Whatever [`d_bc_check_break_unit_d770`] returns.
 ///
 /// # Side effects
-/// The probes and the record consumer behind [`fn_8006d770`].
+/// The probes and the record consumer behind [`d_bc_check_break_unit_d770`].
 ///
 /// # Safety
 /// `node` must be live at the four offsets and its linked record at
@@ -6126,10 +6126,10 @@ pub unsafe fn fn_8006d460(node: usize, index: u32, x: f64, y: f64) -> u32 {
 /// # Confidence
 /// medium - the register shuffling is literal; the callee roles are documented
 /// at their definitions.
-pub unsafe fn fn_8006d6d0(node: usize, flags: u32, mode: u32, x: f64, y: f64) -> u32 {
+pub unsafe fn d_bc_check_break_unit(node: usize, flags: u32, mode: u32, x: f64, y: f64) -> u32 {
     let tag = w214d_tag_D(W214D_TAG_80070530, y, node as u32);
     let linked = w214d_linked_byte_D(W214D_LINKED_BYTE_80070C80, node as u32);
-    crate::platform::in_frame(0x8006_D770, || fn_8006d770(
+    crate::platform::in_frame(0x8006_D770, || d_bc_check_break_unit_d770(
         flags,
         mode,
         x,
@@ -6192,7 +6192,7 @@ pub unsafe fn fn_8006d6d0(node: usize, flags: u32, mode: u32, x: f64, y: f64) ->
 /// # Confidence
 /// medium - every gate, mask and store is literal; the three record bytes are
 /// named after the consumer's documented layout.
-pub unsafe fn fn_8006d770(
+pub unsafe fn d_bc_check_break_unit_d770(
     flags: u32,
     mode: u32,
     x: f64,
@@ -6286,7 +6286,7 @@ pub unsafe fn fn_8006d770(
 /// # Confidence
 /// medium - the gates, the four record bytes and the discarded result are
 /// literal; the byte roles follow the consumer's documented record.
-pub unsafe fn fn_8006d8a0(node: usize, flags: u32, mode: u32, x: f64, y: f64) -> u32 {
+pub unsafe fn d_bc_set_hatena_block_hit(node: usize, flags: u32, mode: u32, x: f64, y: f64) -> u32 {
     let layer = DBc::at(node).unk_ec() as u32;
     let tag = w214d_tag_D(W214D_TAG_80070530, y, node as u32);
     let mask = w214d_probe_D(W214D_PROBE_MASK_80070BA0, x, y, layer);
@@ -6340,7 +6340,7 @@ pub unsafe fn fn_8006d8a0(node: usize, flags: u32, mode: u32, x: f64, y: f64) ->
 ///   `rlwinm rc r0,r28,0,8,8` (`0x800000`) and `rlwinm rc r0,r28,0,9,9`
 ///   (`0x400000`) select the two arms; `li r6,0` initialises the result word.
 /// - observed: the two records are the same 0x10-byte layout as
-///   [`fn_8006d8a0`], with `+0xD` (`stb r0,0x15(r1)`) = `0` in the first arm and
+///   [`d_bc_set_hatena_block_hit`], with `+0xD` (`stb r0,0x15(r1)`) = `0` in the first arm and
 ///   `1` in the second (`li r0,1` at `0x8006DAC0`).
 /// - observed: `rlwinm r0,r31,2,28,29` turns the mode into `(mode & 3) * 4`
 ///   before `lwzx` from `0x802EF5F0` / `0x802EF600`.
@@ -6358,13 +6358,13 @@ pub unsafe fn fn_8006d8a0(node: usize, flags: u32, mode: u32, x: f64, y: f64) ->
 /// Calls `0x80070530`, both probes and `0x800883E0` once.
 ///
 /// # Safety
-/// As [`fn_8006d8a0`]; both tables must be readable for four words.
+/// As [`d_bc_set_hatena_block_hit`]; both tables must be readable for four words.
 ///
 /// # Confidence
 /// medium - the gates, the two `placed` values and both table reads are
 /// literal; the meanings of the two result words are inferred from the caller
 /// (`0x80070130` ORs them into its own flag word).
-pub unsafe fn fn_8006d9b0(node: usize, flags: u32, mode: u32, x: f64, y: f64) -> u32 {
+pub unsafe fn d_bc_set_break_block_hit(node: usize, flags: u32, mode: u32, x: f64, y: f64) -> u32 {
     let layer = DBc::at(node).unk_ec() as u32;
     let tag = w214d_tag_D(W214D_TAG_80070530, y, node as u32);
     let mask = w214d_probe_D(W214D_PROBE_MASK_80070BA0, x, y, layer);
@@ -6430,8 +6430,8 @@ pub unsafe fn fn_8006d9b0(node: usize, flags: u32, mode: u32, x: f64, y: f64) ->
 ///    `+0x90`, `+0x94`, `+0xDC` (`0.0f`) and bit `0x04` of `+0xE0`/`+0xBC`;
 /// 3. `flags = 0x8006E720(node, *node[+0x08])`; when `flags & 0x6000 == 0`
 ///    set `+0xBD = 10`, `+0xBE = 0` (the `0x802EF55C` halfword), `+0xE2 = 2`
-///    and dispatch on bit `0` of the movement word: clear -> [`fn_8006dd50`],
-///    set -> [`fn_8006de10`];
+///    and dispatch on bit `0` of the movement word: clear -> [`d_bc_check_foot_one`],
+///    set -> [`d_bc_check_foot_many`];
 /// 4. when movement bit `0x04` is clear, run the `0x80355F08` member and OR
 ///    its non-zero result into `flags` (mask `0x0000_1FFF`);
 /// 5. drop `0x80` from `+0xE0` when present;
@@ -6487,7 +6487,7 @@ pub unsafe fn fn_8006d9b0(node: usize, flags: u32, mode: u32, x: f64, y: f64) ->
 /// the two resolved members run outside this lane, and the `0x80355F08`
 /// descriptor lives in BSS so its contents are not verifiable from the image
 /// (`// unknown:`).
-pub unsafe fn fn_8006db30(node: usize) -> u32 {
+pub unsafe fn d_bc_check_foot(node: usize) -> u32 {
     let bc = DBc::at(node);
     let bc_stage_fields = DBcStageFieldsS::at(node);
     let block = bc.unk_8() as usize;
@@ -6513,9 +6513,9 @@ pub unsafe fn fn_8006db30(node: usize) -> u32 {
         // The original re-reads `node[+0x08]` (`lwz r4,0x8(r30)`) after `0x8006E720`.
         let block = bc.unk_8() as usize;
         if movement & 1 == 0 {
-            flags = crate::platform::in_frame(0x8006_DD50, || fn_8006dd50(node, block, movement));
+            flags = crate::platform::in_frame(0x8006_DD50, || d_bc_check_foot_one(node, block, movement));
         } else {
-            flags = crate::platform::in_frame(0x8006_DE10, || fn_8006de10(node, block, movement));
+            flags = crate::platform::in_frame(0x8006_DE10, || d_bc_check_foot_many(node, block, movement));
         }
     }
 
@@ -6621,7 +6621,7 @@ pub unsafe fn fn_8006db30(node: usize) -> u32 {
 /// # Confidence
 /// medium - the conversion, both calls and the mask merge are literal; the
 /// meaning of `+0` (never read) and of the result bits is unknown.
-pub unsafe fn fn_8006dd50(node: usize, record: usize, mode: u32) -> u32 {
+pub unsafe fn d_bc_check_foot_one(node: usize, record: usize, mode: u32) -> u32 {
     let divisor = read_f32(W214D_F_4096_8042BC74);
     let x = (platform::read_u32(record + SBcSensorS::OFFSET_UNK_4) as i32) as f32 / divisor;
     let y = (platform::read_u32(record + SBcSensorS::OFFSET_UNK_8) as i32) as f32 / divisor;
@@ -6678,7 +6678,7 @@ pub unsafe fn fn_8006dd50(node: usize, record: usize, mode: u32) -> u32 {
 /// medium - every bound, mask and loop exit is literal; the exact meaning of
 /// `0x0100_0000` ("all steps hit") and `0x0080_0000` ("band widened") is
 /// inferred from their use.
-pub unsafe fn fn_8006de10(node: usize, record: usize, mode: u32) -> u32 {
+pub unsafe fn d_bc_check_foot_many(node: usize, record: usize, mode: u32) -> u32 {
     let divisor = read_f32(W214D_F_4096_8042BC74);
     let a_word = platform::read_u32(record + SBcSensorS::OFFSET_UNK_4) as i32;
     let b_word = platform::read_u32(record + SBcSensorS::OFFSET_UNK_8) as i32;
@@ -6809,7 +6809,7 @@ pub unsafe fn fn_8006de10(node: usize, record: usize, mode: u32) -> u32 {
 /// # Confidence
 /// high - every branch, mask and constant is read from the disassembly; the
 /// only inferred parts are the *names* of the six callees.
-pub unsafe fn fn_8006dfc0(dx: f32, dy: f32, this: usize, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_foot_dfc0(dx: f32, dy: f32, this: usize, flags: u32) -> u32 {
     let pos = crate::game::layouts::DBc::at(this as usize).unk_14() as usize;
     let x = MVec2::at(pos).x() + dx;
     let y = MVec2::at(pos).y() + dy;
@@ -7009,7 +7009,7 @@ pub unsafe fn fn_8006dfc0(dx: f32, dy: f32, this: usize, flags: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the truncation and both call results are literal.
-pub unsafe fn fn_8006e490(x: f32, y: f32, this: usize, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_foot_block(x: f32, y: f32, this: usize, flags: u32) -> u32 {
     let pos = crate::game::layouts::DBc::at(this as usize).unk_14() as usize;
     let px = MVec2::at(pos).x() + x;
     let py = MVec2::at(pos).y() + y;
@@ -7083,7 +7083,7 @@ pub unsafe fn fn_8006e490(x: f32, y: f32, this: usize, flags: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the export and the disassembly agree on every comparison.
-pub unsafe fn fn_8006e620(x: f32, y: f32, this: usize, out_a: usize, out_b: usize) -> u32 {
+pub unsafe fn d_bc_check_foot_saka_type(x: f32, y: f32, this: usize, out_a: usize, out_b: usize) -> u32 {
     let layer = crate::game::layouts::DBc::at(this as usize).unk_ec() as u32;
     let tile_x = ((x as i32) & 0xFFF0) as u32;
     let tile_y = ((y as i32) & 0xFFF0) as u32;
@@ -7120,7 +7120,7 @@ pub unsafe fn fn_8006e620(x: f32, y: f32, this: usize, out_a: usize, out_b: usiz
 ///
 /// The body first derives a vertical offset from the grid record at `+0x08`
 /// (word 0 bit 0 selects record word 2 or word 3, divided by `4096.0`), probes
-/// `(pos.x, -(pos.y + offset))` with [`fn_8006e620`], and - depending on the
+/// `(pos.x, -(pos.y + offset))` with [`d_bc_check_foot_saka_type`], and - depending on the
 /// returned mode - re-probes one tile further down (`floor(-y, 16) + 16`) or
 /// `floor(-y, 16) - 0.1` (just above the tile), with the `fmod(offset, 2.75)` correction when the probe
 /// reports a solid tile, `+0x88` has `0x4000`, `flags` lacks `0x10000` and
@@ -7172,7 +7172,7 @@ pub unsafe fn fn_8006e620(x: f32, y: f32, this: usize, out_a: usize, out_b: usiz
 /// high - the flow, every mask and every constant come from the disassembly;
 /// the callee *names* (`0x80070630`, `0x80070650`, `0x800706A0`, `0x800707E0`,
 /// `0x80070820`, `0x8006EDB0`) are inferred from their arguments and use here.
-pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_foot_saka(this: usize, flags: u32) -> u32 {
     crate::game::layouts::DBc::at(this as usize).set_unk_e4(0);
 
     let record = crate::game::layouts::DBc::at(this as usize).unk_8() as usize;
@@ -7205,7 +7205,7 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
         b2_local.as_mut_ptr() as usize,
     );
 
-    let mut mode = crate::platform::in_frame(0x8006_E620, || fn_8006e620(px, py, this, a1_addr, b1_addr));
+    let mut mode = crate::platform::in_frame(0x8006_E620, || d_bc_check_foot_saka_type(px, py, this, a1_addr, b1_addr));
     let mut a1 = platform::read_u32(a1_addr);
     let mut b1 = platform::read_u32(b1_addr);
     let mut a2 = 0u32;
@@ -7217,7 +7217,7 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
         // observed: `rlwinm r6,r0,0,0,27` / `addi r0,r6,16`, then an unsigned
         // conversion (`0x4330000000000000` at `0x8042BC80`, no `xoris`).
         candidate = (((py as i32) & !0x0F).wrapping_add(16) as u32) as f32;
-        crate::platform::in_frame(0x8006_E620, || fn_8006e620(px, candidate, this, a2_addr, b2_addr));
+        crate::platform::in_frame(0x8006_E620, || d_bc_check_foot_saka_type(px, candidate, this, a2_addr, b2_addr));
         a2 = platform::read_u32(a2_addr);
         b2 = platform::read_u32(b2_addr);
         if (a2 & 0x8899) != 0
@@ -7241,7 +7241,7 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
             (((py as i32) & !0x0F) as u32) as f32 as f64,
             read_f32(F32_TENTH_8042BC78_E) as f64,
         );
-        crate::platform::in_frame(0x8006_E620, || fn_8006e620(px, candidate, this, a2_addr, b2_addr));
+        crate::platform::in_frame(0x8006_E620, || d_bc_check_foot_saka_type(px, candidate, this, a2_addr, b2_addr));
         a2 = platform::read_u32(a2_addr);
         b2 = platform::read_u32(b2_addr);
         if (a2 & 0x20) != 0 && (a2 & 0x8000) != 0 && mode != 3 {
@@ -7360,7 +7360,7 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
 
     let previous_state = platform::call1(FN_800707E0_E, this as u32);
     let previous_id = crate::game::layouts::DBc::at(this as usize).unk_be() as i16;
-    if crate::platform::in_frame(0x8006_EDB0, || fn_8006edb0(this, class_index as u32, flags)) != 0 {
+    if crate::platform::in_frame(0x8006_EDB0, || d_bc_check_saka_fly(this, class_index as u32, flags)) != 0 {
         return 0;
     }
 
@@ -7438,7 +7438,7 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the export and the disassembly agree on all three conditions.
-pub unsafe fn fn_8006edb0(this: usize, index: u32, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_saka_fly(this: usize, index: u32, flags: u32) -> u32 {
     let normal = crate::game::layouts::DBc::at(this as usize).unk_1c() as usize;
     let normal_x = platform::read_f32(normal);
     let down = normal_x < read_f32(F32_ZERO_8042BC40_E);
@@ -7480,8 +7480,8 @@ pub unsafe fn fn_8006edb0(this: usize, index: u32, flags: u32) -> u32 {
 /// `0x8006F7E0`.
 ///
 /// A non-zero resolution returns that word. Otherwise the body writes
-/// `+0xC0 = 10` and `+0xC2 = 0xF605`, dispatches to [`fn_8006f0e0`]
-/// (selector bit 0 clear) or [`fn_8006f1d0`] (bit 0 set), and - when bit 2 is
+/// `+0xC0 = 10` and `+0xC2 = 0xF605`, dispatches to [`d_bc_check_head_one`]
+/// (selector bit 0 clear) or [`d_bc_check_head_many`] (bit 0 set), and - when bit 2 is
 /// clear - merges the hidden-`r12` virtual call result into bits 2..5. Finally
 /// `0x80` of `+0xE0` is cleared, and the top six result bits are merged into
 /// `+0x88` (whose low 26 bits are preserved).
@@ -7503,7 +7503,7 @@ pub unsafe fn fn_8006edb0(this: usize, index: u32, flags: u32) -> u32 {
 ///
 /// # Side effects
 /// Writes `+0xAD`, `+0xAC`, `+0xA8`, `+0xE0`, `+0xC0`, `+0xC2`, `+0x88`, both
-/// `0xFFFF` counters, and whatever [`fn_8006f0e0`]/[`fn_8006f1d0`] write.
+/// `0xFFFF` counters, and whatever [`d_bc_check_head_one`]/[`d_bc_check_head_many`] write.
 ///
 /// # Safety
 /// `this` must be live and `+0x0C` must point at a grid record.
@@ -7512,7 +7512,7 @@ pub unsafe fn fn_8006edb0(this: usize, index: u32, flags: u32) -> u32 {
 /// high - every branch and mask is literal; the dispatch now resolves the
 /// `0x80355F14` descriptor and forwards `0.0f` in `f1` plus `selector` in `r4`,
 /// which is the shipped register assignment at `0x8006F060..0x8006F074`.
-pub unsafe fn fn_8006ef40(this: usize, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_head(this: usize, flags: u32) -> u32 {
     let record = crate::game::layouts::DBc::at(this as usize).unk_c() as usize;
     if record == 0 {
         return 0;
@@ -7545,9 +7545,9 @@ pub unsafe fn fn_8006ef40(this: usize, flags: u32) -> u32 {
         crate::game::layouts::DBc::at(this as usize).set_unk_c0(10);
         crate::game::layouts::DBc::at(this as usize).set_unk_c2(platform::read_u16(TABLE_802EF584_E));
         if (selector & 1) == 0 {
-            result = crate::platform::in_frame(0x8006_F0E0, || fn_8006f0e0(this, crate::game::layouts::DBc::at(this as usize).unk_c() as usize, selector));
+            result = crate::platform::in_frame(0x8006_F0E0, || d_bc_check_head_one(this, crate::game::layouts::DBc::at(this as usize).unk_c() as usize, selector));
         } else if (selector & 1) == 1 {
-            result = crate::platform::in_frame(0x8006_F1D0, || fn_8006f1d0(this, crate::game::layouts::DBc::at(this as usize).unk_c() as usize, selector));
+            result = crate::platform::in_frame(0x8006_F1D0, || d_bc_check_head_many(this, crate::game::layouts::DBc::at(this as usize).unk_c() as usize, selector));
         }
         if (selector & 4) == 0 {
             let extra = interface_call_f32_1::<u32>(
@@ -7606,7 +7606,7 @@ pub unsafe fn fn_8006ef40(this: usize, flags: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both offsets, the two helper calls and the bit mask are literal.
-pub unsafe fn fn_8006f0e0(this: usize, record: usize, mode: u32) -> u32 {
+pub unsafe fn d_bc_check_head_one(this: usize, record: usize, mode: u32) -> u32 {
     let scale = platform::read_f32(F32_SCALE_4096_8042BC74_E);
     let offset_x = platform::read_u32(record + SBcSensorS::OFFSET_UNK_4) as i32 as f32 / scale;
     let offset_y = platform::read_u32(record + SBcSensorS::OFFSET_UNK_8) as i32 as f32 / scale;
@@ -7617,7 +7617,7 @@ pub unsafe fn fn_8006f0e0(this: usize, record: usize, mode: u32) -> u32 {
     let x = px + offset_x;
     let y = py + offset_y;
 
-    let mut result = crate::platform::in_frame(0x8006_F3E0, || fn_8006f3e0(x, y, this, mode)) & 0x7FFF_FFFF;
+    let mut result = crate::platform::in_frame(0x8006_F3E0, || d_bc_check_head_f3e0(x, y, this, mode)) & 0x7FFF_FFFF;
 
     platform::write_u16(DAT_80429DA8_E + 2, 0xFFFF);
     platform::write_u16(DAT_80429DA8_E, 0xFFFF);
@@ -7669,7 +7669,7 @@ pub unsafe fn fn_8006f0e0(this: usize, record: usize, mode: u32) -> u32 {
 /// # Confidence
 /// high - the two loops, the `8.0` step, the two counters and the bit
 /// corrections are all literal.
-pub unsafe fn fn_8006f1d0(this: usize, record: usize, mode: u32) -> u32 {
+pub unsafe fn d_bc_check_head_many(this: usize, record: usize, mode: u32) -> u32 {
     let scale = platform::read_f32(F32_SCALE_4096_8042BC74_E);
     let first = platform::read_u32(record + SBcSensorS::OFFSET_UNK_4) as i32;
     let second = platform::read_u32(record + SBcSensorS::OFFSET_UNK_8) as i32;
@@ -7695,7 +7695,7 @@ pub unsafe fn fn_8006f1d0(this: usize, record: usize, mode: u32) -> u32 {
         let pos = crate::game::layouts::DBc::at(this as usize).unk_14() as usize;
         point[0] = MVec2::at(pos).x() + *cursor;
         point[1] = MVec2::at(pos).y() + offset_y;
-        result |= crate::platform::in_frame(0x8006_F3E0, || fn_8006f3e0(point[0], point[1], this, mode));
+        result |= crate::platform::in_frame(0x8006_F3E0, || d_bc_check_head_f3e0(point[0], point[1], this, mode));
         if (result & 0x4000_0000) != 0 {
             wall_count += 1;
         }
@@ -7789,7 +7789,7 @@ pub unsafe fn fn_8006f1d0(this: usize, record: usize, mode: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard chain, all six masks and both climb results are literal.
-pub unsafe fn fn_8006f3e0(x: f32, y: f32, this: usize, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_head_f3e0(x: f32, y: f32, this: usize, flags: u32) -> u32 {
     if call_2f0_E(FN_800704D0_E, x, y) == 0 {
         return 0;
     }
@@ -7913,7 +7913,7 @@ pub unsafe fn fn_8006f3e0(x: f32, y: f32, this: usize, flags: u32) -> u32 {
 /// # Confidence
 /// high - every gate, mask and call is literal; the bit values are the ones
 /// `src/game/stage.rs` documents for the same two step tests.
-pub unsafe fn fn_8006f600(x: f32, y: f32, this: usize, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_head_block(x: f32, y: f32, this: usize, flags: u32) -> u32 {
     if call_f32x2_0_F(FN_800704D0_F, x, y) == 0 {
         return 0;
     }
@@ -7995,8 +7995,8 @@ pub unsafe fn fn_8006f600(x: f32, y: f32, this: usize, flags: u32) -> u32 {
 /// # Confidence
 /// medium - the mask, the sign handling and the store are literal; the role of
 /// the two flag bits and of the `0.1f` tolerance is `// inferred:` from
-/// [`fn_8006f7e0`], which uses the same constant for the same snap test.
-pub unsafe fn fn_8006f750(this: usize, value: f32, flags_a: u32, flags_b: u32) {
+/// [`d_bc_check_head_saka`], which uses the same constant for the same snap test.
+pub unsafe fn d_bc_check_head_rev(this: usize, value: f32, flags_a: u32, flags_b: u32) {
     // 0x8006F750: `rlwinm. r0,r5,0,0,0` tests the top bit of r5 (bit 0 is the MSB).
     if flags_b & 0x8000_0000 != 0 {
         return;
@@ -8081,7 +8081,7 @@ pub unsafe fn fn_8006f750(this: usize, value: f32, flags_a: u32, flags_b: u32) {
 /// medium - the branch tree, masks, table strides and stores are literal; the
 /// names "cell record", "surface kind" and "angle" are `// inferred:` from the
 /// callers (`0x8006EF40`, `0x8006FAA0`) and the `0x802EF3F0` table shape.
-pub unsafe fn fn_8006f7e0(this: usize, flags: u32) -> u32 {
+pub unsafe fn d_bc_check_head_saka(this: usize, flags: u32) -> u32 {
     let record = crate::game::layouts::DBc::at(this as usize).unk_c() as usize;
     let scale = read_f32(F32_CELL_SCALE_8042BC74_F);
     let mode = SBcSensorS::at(record).unk_0();
@@ -8198,10 +8198,10 @@ pub unsafe fn fn_8006f7e0(this: usize, flags: u32) -> u32 {
 ///   `[+0x1C][0]`.
 ///
 /// # Returns
-/// Whatever [`fn_8006faa0`] returns.
+/// Whatever [`d_bc_check_wall_common`] returns.
 ///
 /// # Side effects
-/// The `+0xE0` mask, plus everything [`fn_8006faa0`] does.
+/// The `+0xE0` mask, plus everything [`d_bc_check_wall_common`] does.
 ///
 /// # Safety
 /// `this` must be live and `height`, when non-null, must point at a readable
@@ -8209,7 +8209,7 @@ pub unsafe fn fn_8006f7e0(this: usize, flags: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the three gates and the tail branch are the whole function.
-pub unsafe fn fn_8006fa40(this: usize, height: usize) -> u32 {
+pub unsafe fn d_bc_check_wall(this: usize, height: usize) -> u32 {
     if crate::game::layouts::DBc::at(this as usize).unk_10() == 0 {
         return 0;
     }
@@ -8224,7 +8224,7 @@ pub unsafe fn fn_8006fa40(this: usize, height: usize) -> u32 {
 
     // observed: `li r4,0` / `bc 4,0` / `li r4,1` at `0x8006FA7C`.
     let direction = if value < 0.0 { 1 } else { 0 };
-    fn_8006faa0(this, direction, 0)
+    d_bc_check_wall_common(this, direction, 0)
 }
 
 // ---------------------------------------------------------------------------
@@ -8291,7 +8291,7 @@ pub unsafe fn fn_8006fa40(this: usize, height: usize) -> u32 {
 /// medium - every mask, store and call is literal; the `0x80` store in step 5
 /// is reproduced from the raw stream rather than the export, and the hidden
 /// `r12` descriptor is modelled as its visible address.
-pub unsafe fn fn_8006faa0(this: usize, index: u32, mask: u32) -> u32 {
+pub unsafe fn d_bc_check_wall_common(this: usize, index: u32, mask: u32) -> u32 {
     let record = crate::game::layouts::DBc::at(this as usize).unk_10();
     if record == 0 {
         return 0;
@@ -8309,9 +8309,9 @@ pub unsafe fn fn_8006faa0(this: usize, index: u32, mask: u32) -> u32 {
 
     let mut result = 0u32;
     if flags & 1 == 0 {
-        result = crate::platform::in_frame(0x8006_FBF0, || fn_8006fbf0(this, record, index, flags));
+        result = crate::platform::in_frame(0x8006_FBF0, || d_bc_check_wall_one(this, record, index, flags));
     } else if flags & 1 == 1 {
-        result = crate::platform::in_frame(0x8006_FCF0, || fn_8006fcf0(this, record, index, flags));
+        result = crate::platform::in_frame(0x8006_FCF0, || d_bc_check_wall_many(this, record, index, flags));
     }
 
     if flags & 4 == 0 {
@@ -8383,7 +8383,7 @@ pub unsafe fn fn_8006faa0(this: usize, index: u32, mask: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both conversion arms, the call and the bit merge are literal.
-pub unsafe fn fn_8006fbf0(this: usize, record: usize, index: u32, mask: u32) -> u32 {
+pub unsafe fn d_bc_check_wall_one(this: usize, record: usize, index: u32, mask: u32) -> u32 {
     let bc_sensor = SBcSensorS::at(record);
     let position = crate::game::layouts::DBc::at(this as usize).unk_14() as usize;
     let scale = read_f32(F32_CELL_SCALE_8042BC74_F);
@@ -8457,7 +8457,7 @@ pub unsafe fn fn_8006fbf0(this: usize, record: usize, index: u32, mask: u32) -> 
 /// medium - every conversion, mask and store is literal; the two arms are
 /// folded into `min`/`max` because both compute the same pair, and the roles of
 /// the record words are `// inferred:` from the two callers.
-pub unsafe fn fn_8006fcf0(this: usize, record: usize, index: u32, mask: u32) -> u32 {
+pub unsafe fn d_bc_check_wall_many(this: usize, record: usize, index: u32, mask: u32) -> u32 {
     let bc_sensor = SBcSensorS::at(record);
     let scale = read_f32(F32_CELL_SCALE_8042BC74_F);
     let word_a = bc_sensor.unk_4();
@@ -8564,7 +8564,7 @@ pub unsafe fn fn_8006fcf0(this: usize, record: usize, index: u32, mask: u32) -> 
 /// medium - the loop, both tables, the masks and the two carried blocks are
 /// literal; the meaning of the `0x802390D0` measurement is `// inferred:` from
 /// the `0.1f` threshold and its use in `0x80070130`'s rejection step.
-pub unsafe fn fn_8006fea0(this: usize, x: f32, y: f32) -> u32 {
+pub unsafe fn d_bc_check_cancel_wall(this: usize, x: f32, y: f32) -> u32 {
     let layer = crate::game::layouts::DBc::at(this as usize).unk_ec() as u32;
     let tolerance = read_f32(F32_TOLERANCE_8042BC78_F);
     let step = read_f32(F32_CELL_8042BC58_F);
@@ -8653,7 +8653,7 @@ pub unsafe fn fn_8006fea0(this: usize, x: f32, y: f32) -> u32 {
 ///
 /// # Confidence
 /// high - every store, its order and the one call are literal.
-pub unsafe fn fn_8006d000(this: usize) {
+pub unsafe fn d_bc_clear(this: usize) {
     let first = crate::platform::read_u16(0x802E_F55C);
     let second = crate::platform::read_u16(0x802E_F584);
     crate::game::layouts::DBc::at(this as usize).set_unk_88(0);
@@ -8684,7 +8684,7 @@ pub unsafe fn fn_8006d000(this: usize) {
 ///
 /// # Confidence
 /// high - one `blr`.
-pub unsafe fn fn_8006ee90(_this: usize) {}
+pub unsafe fn d_bc_attr_normal(_this: usize) {}
 
 /// The swamp tile attribute: unless the `+0x08` record's word has bit
 /// `0x1000`, and when the `+0x1C` vector's y is `<= 0.0`, sets `+0x24` to the
@@ -8700,7 +8700,7 @@ pub unsafe fn fn_8006ee90(_this: usize) {}
 ///
 /// # Confidence
 /// high - two tests and one store, all literal.
-pub unsafe fn fn_8006eea0(this: usize) {
+pub unsafe fn d_bc_attr_numa(this: usize) {
     let record = crate::game::layouts::DBc::at(this as usize).unk_8() as usize;
     if SBcSensorS::at(record).unk_0() & 0x1000 != 0 {
         return;
@@ -8725,7 +8725,7 @@ pub unsafe fn fn_8006eea0(this: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8006eee0(this: usize) {
+pub unsafe fn d_bc_attr_right(this: usize) {
     if crate::game::layouts::DBc::at(this as usize).unk_94() & 1 != 0 {
         crate::game::layouts::DBc::at(this as usize).set_unk_20(crate::platform::read_f32(0x8042_BC68)); // r2-0x7418
     } else {
@@ -8744,7 +8744,7 @@ pub unsafe fn fn_8006eee0(this: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8006ef10(this: usize) {
+pub unsafe fn d_bc_attr_left(this: usize) {
     if crate::game::layouts::DBc::at(this as usize).unk_94() & 1 != 0 {
         crate::game::layouts::DBc::at(this as usize).set_unk_20(crate::platform::read_f32(0x8042_BCA4)); // r2-0x73DC
     } else {
@@ -8767,7 +8767,7 @@ pub unsafe fn fn_8006ef10(this: usize) {
 ///
 /// # Confidence
 /// high - every load, store and offset is literal.
-pub unsafe fn fn_80072d00(index: u32) {
+pub unsafe fn d_bc_set_obj_bg_check_func(index: u32) {
     let offset = index.wrapping_mul(12);
     let first = 0x8030_F364u32.wrapping_add(offset) as usize;
     let second = 0x8030_F388u32.wrapping_add(offset) as usize;
@@ -8807,7 +8807,7 @@ pub unsafe fn fn_80072d00(index: u32) {
 ///
 /// # Confidence
 /// high - three literal calls and two literal tests.
-pub unsafe fn fn_80073210(this: usize, arg: u32) -> u32 {
+pub unsafe fn d_bc_check_obj_foot_loop(this: usize, arg: u32) -> u32 {
     let check = crate::platform::guest_fn!(0x8007_3670, fn(u32, u32, f32) -> u32);
     let mut result = check(this as u32, arg, crate::platform::read_f32(0x8042_BC40)); // r2-0x7440
     if result == 0 {

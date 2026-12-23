@@ -62,7 +62,7 @@ const VTABLE: u32 = 0x8081_4A40;
 /// # Confidence
 /// high - every vtable, stride and element count is literal; the `0x80169CD0`
 /// / `0x806F0060` / `0x806F3010` callbacks are recorded by address only.
-pub unsafe fn fn_8075cb90(actor: usize) -> usize {
+pub unsafe fn da_wm_bubble_ctor(actor: usize) -> usize {
     let bubble = DaWmBubble::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     platform::write_u32(actor + DaWmBubble::OFFSET_VPTR, crate::platform::rel(VTABLE));
@@ -185,13 +185,13 @@ pub unsafe fn fn_8075cd20(slot: usize, free_flag: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8075cef0_FUN_8075cef0.c`
 ///
 /// # Arguments
-/// * `actor` - the bubble actor built by [`fn_8075cb90`].
+/// * `actor` - the bubble actor built by [`da_wm_bubble_ctor`].
 ///
 /// # Returns
 /// `1`, matching the C.
 ///
 /// # Side effects
-/// Runs [`fn_8075d300`] (the `bubble` model loader), copies the position into
+/// Runs [`da_wm_bubble_create_model`] (the `bubble` model loader), copies the position into
 /// the anchor at `+0x3A0` and the previous-position block at `+0x128`, runs
 /// [`fn_8075cff0`], allocates the 0x40-byte effect record at `+0x3B4`
 /// (`0x802B9210`, vtable `0x80814A34`), attaches the interface to node
@@ -209,7 +209,7 @@ pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
     let bubble = DaWmBubble::at(actor);
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
-    crate::platform::in_frame(crate::platform::rel(0x8075_D300u32), || fn_8075d300(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_D300u32), || da_wm_bubble_create_model(actor));
     bubble.set_unk_3a0(body.pos().x());
     bubble.set_unk_3a4(body.pos().y());
     bubble.set_unk_3a8(body.pos().z());
@@ -331,7 +331,7 @@ pub unsafe fn fn_8075cff0(actor: usize) {
 /// medium - the strides, counts, both string tables and the flag tests are
 /// literal; the `0x8023A270`/`0x8023A0B0` overloads carry one and two arguments
 /// respectively and their roles are inferred from the argument shapes.
-pub unsafe fn fn_8075d300(actor: usize) {
+pub unsafe fn da_wm_bubble_create_model(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1071,7 +1071,7 @@ pub unsafe fn fn_8075e530(actor: usize) {
 /// `0x800F6910`; the raw call has `r3 = this`, `f1`/`f2` from that block's
 /// `+0x1C`/`+0x18`, and `r4` still holding the block address, so both are
 /// passed here.
-pub unsafe fn fn_8075d5c0(this: usize) {
+pub unsafe fn da_wm_bubble_calc_model(this: usize) {
     let bubble = DaWmBubble::at(this);
     let body = DBaseActor::at(this);
     let one = platform::read_f32(crate::platform::rel(0x807C_EC88)); // 1.0

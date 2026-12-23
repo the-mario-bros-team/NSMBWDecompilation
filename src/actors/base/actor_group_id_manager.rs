@@ -51,7 +51,7 @@ use crate::game::player::*;
 /// # Confidence
 /// high - the walk, the four unsigned compares and the tail call are literal.
 /// The `u16` keys are only known as offsets.
-pub unsafe fn fn_800661c0(owner: u32, block: usize, id: u32, mode: u32, extra: u32) {
+pub unsafe fn d_actor_group_id_mng_process(owner: u32, block: usize, id: u32, mode: u32, extra: u32) {
     let mut node = platform::read_u32(RECORD_LIST_80429D38_F) as usize;
     loop {
         if node == 0 {

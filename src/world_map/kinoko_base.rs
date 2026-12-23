@@ -1,7 +1,7 @@
 //! `daWmKinokoBase_c`: the shared base of the Toad House actors (`cobKinoko`),
 //! 6 functions.
 //!
-//! Start at [`fn_8076b710`] (it sets up the model and animation). The fields
+//! Start at [`da_wm_kinoko_base_create_model`] (it sets up the model and animation). The fields
 //! are typed by the [`DaWmKinokoBase`] view of guest memory
 //! (`layouts/worldmap/daWmKinokoBase_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -51,7 +51,7 @@ const VTABLE: u32 = 0x8081_6538;
 ///
 /// # Confidence
 /// high - every vtable, constructor call and store is literal.
-pub unsafe fn fn_8076b3f0(actor: usize) -> usize {
+pub unsafe fn da_wm_kinoko_base_ctor(actor: usize) -> usize {
     let kinoko_base = DaWmKinokoBase::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     kinoko_base.set_unk_184(0xFFFF_FFFF);
@@ -138,7 +138,7 @@ pub unsafe fn fn_8076b4a0(actor: usize, free: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8076b710_FUN_8076b710.c`
 ///
 /// # Arguments
-/// * `this` - the actor whose constructor is [`fn_8076b3f0`]; `+0x28C` is the
+/// * `this` - the actor whose constructor is [`da_wm_kinoko_base_ctor`]; `+0x28C` is the
 ///   only per-variant input (archive lookup name and body pane name).
 ///
 /// # Returns
@@ -154,7 +154,7 @@ pub unsafe fn fn_8076b4a0(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every pane, string, frame value and call argument is literal; the only
 /// `psq` words are the scalar `f31` spill pair through `qr0`.
-pub unsafe fn fn_8076b710(this: usize) {
+pub unsafe fn da_wm_kinoko_base_create_model(this: usize) {
     let kinoko_base = DaWmKinokoBase::at(this);
     let fbase = FBase::at(this);
     // 1. Virtual +0x80 on the class vtable at +0x60.
@@ -325,12 +325,12 @@ pub unsafe fn fn_8076ba60() {}
 /// `1`.
 ///
 /// # Side effects
-/// Loads the model resources through [`fn_8076b710`], copies the position into
+/// Loads the model resources through [`da_wm_kinoko_base_create_model`], copies the position into
 /// `+0x128/+0x12C/+0x130`, stores `120.0` (`0x807C_F0C8`) at `+0x134`, calls
 /// the empty `0x8076_BA60` body and then the untranslated `0x8076B9B0(this)`.
 ///
 /// # Safety
-/// `this` must be a live ride object of the [`fn_8076b710`] class.
+/// `this` must be a live ride object of the [`da_wm_kinoko_base_create_model`] class.
 ///
 /// # Confidence
 /// high - the same position-copy/constant template as [`fn_8075aef0`], with the
@@ -340,7 +340,7 @@ pub unsafe fn fn_8076ba60() {}
 pub unsafe fn fn_8076b560(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8076_B710u32), || fn_8076b710(this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_B710u32), || da_wm_kinoko_base_create_model(this));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
@@ -352,7 +352,7 @@ pub unsafe fn fn_8076b560(this: usize) -> u32 {
 
 /// Rebuilds the model matrix of the sibling actor from position and angles.
 ///
-/// Byte-for-byte the same body as [`fn_80763b70`], reached from
+/// Byte-for-byte the same body as [`da_wm_ghost_calc_model`], reached from
 /// [`fn_8076b560`] with `r3 = this`.
 ///
 /// # Original
@@ -381,7 +381,7 @@ pub unsafe fn fn_8076b560(this: usize) -> u32 {
 /// # Confidence
 /// high - the raw words match `0x80763B70` exactly, so the translation is the
 /// same body with this address. Declared signature: `fn(this: usize)`.
-pub unsafe fn fn_8076b9b0(this: usize) {
+pub unsafe fn da_wm_kinoko_base_calc_model(this: usize) {
     let kinoko_base = DaWmKinokoBase::at(this);
     let body = DBaseActor::at(this);
     call_f32x3_u32(

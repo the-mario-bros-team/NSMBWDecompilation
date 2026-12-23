@@ -53,7 +53,7 @@ use crate::game::layouts::{DaAwaDescriptor};
 /// # Confidence
 /// high - allocation, guard and every store are explicit; the class identity
 /// is `// inferred:` from the adjacent `waterbubble` loader.
-pub unsafe fn fn_8064b1c0() -> usize {
+pub unsafe fn class_init_8064b1c0() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by this family.
     let object = abi_call1!(0x8016_28C0, 0x440) as usize;
     if object != 0 {
@@ -163,7 +163,7 @@ pub unsafe fn fn_8064b370(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064b5e0_FUN_8064b5e0.c`
 ///
 /// # Arguments
-/// * `this` - water-bubble actor built by [`fn_8064b1c0`].
+/// * `this` - water-bubble actor built by [`class_init_8064b1c0`].
 ///
 /// # Returns
 /// Nothing.
@@ -202,7 +202,7 @@ pub unsafe fn fn_8064b5e0(this: usize) {
 
 /// Destroys a resource owner through `0x80168D80`, then releases it.
 ///
-/// Same shape as [`fn_80649fd0`] but the destructor is the animation-object
+/// Same shape as [`b_gpolygon_destroy_owner`] but the destructor is the animation-object
 /// entry `0x80168D80` instead of `0x8015F800`.
 ///
 /// # Original
@@ -245,7 +245,7 @@ pub unsafe fn fn_8064b270(this: usize, amount: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064b660_FUN_8064b660.c`
 ///
 /// # Arguments
-/// * `this` - actor built by `fn_8064b1c0` (0x440 bytes); model object at
+/// * `this` - actor built by `class_init_8064b1c0` (0x440 bytes); model object at
 ///   `+0x3B4`, descriptor record at `+0x42C`.
 ///
 /// # Returns
@@ -262,7 +262,7 @@ pub unsafe fn fn_8064b270(this: usize, amount: i32) -> usize {
 /// # Confidence
 /// high - `addi r12,r31,1068` is `this + 0x42C` (not `+0x438`), `mr r3,r31`
 /// leaves `this` in `r3`, and the `+0x1C` slot plus the `0x8006CD40` call are
-/// literal. `fn_8064b1c0` copies `0x802F_D328..0x802F_D330` into the record and
+/// literal. `class_init_8064b1c0` copies `0x802F_D328..0x802F_D330` into the record and
 /// the class initialiser overwrites it with
 /// `0x807C_85A0 + (*(this + 4) & 3) * 12`, whose four records are
 /// `{0, -1, 0x8064_B6C0}`, `{0, -1, 0x8064_B6F0}`, `{0, -1, 0x8064_B720}` and

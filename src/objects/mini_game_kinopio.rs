@@ -37,7 +37,7 @@ use crate::game::layouts::{DaMiniGameKinopio};
 /// # Confidence
 /// medium - the calls are explicit; the class attribution is `// inferred:`
 /// from the adjacent state table.
-pub unsafe fn fn_806fa270(actor: usize) {
+pub unsafe fn initialize_state_ready_806fa270(actor: usize) {
     let motion_time = platform::read_f32(crate::platform::rel(0x807C_C360));
     DaMiniGameKinopio::at(actor).set_unk_63c(DBaseActor::at(actor).pos().x().to_bits());
     DaMiniGameKinopio::at(actor).set_unk_640(DBaseActor::at(actor).pos().y().to_bits());
@@ -108,7 +108,7 @@ pub unsafe fn fn_806fa270(actor: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the meaning of the mode query is
 /// `// unknown:`, and `+0x550`/`+0x590` are named from their use elsewhere.
-pub unsafe fn fn_806fa310(actor: usize) {
+pub unsafe fn execute_state_ready_806fa310(actor: usize) {
     // unknown: the pointer at 0x8042A440 exposes a slot +0x10 that returns a
     // mode/owner count. Ghidra prints `countLeadingZeros(x - 1) >> 5 != 0`,
     // which is its form of `x == 1`.
@@ -155,7 +155,7 @@ pub unsafe fn fn_806fa310(actor: usize) {
 /// # Confidence
 /// medium - the branches and constants are literal; the role of the mode word
 /// and of `0x800B4D70` is `// unknown:`.
-pub unsafe fn fn_806fa3d0(actor: usize) {
+pub unsafe fn initialize_state_wait_806fa3d0(actor: usize) {
     DaMiniGameKinopio::at(actor).set_unk_63c(DBaseActor::at(actor).pos().x().to_bits());
     DaMiniGameKinopio::at(actor).set_unk_640(DBaseActor::at(actor).pos().y().to_bits());
     DaMiniGameKinopio::at(actor).set_unk_644(DBaseActor::at(actor).pos().z().to_bits());
@@ -230,7 +230,7 @@ pub unsafe fn fn_806fa3d0(actor: usize) {
 /// medium - the timer logic and the table lookup are literal; the float in the
 /// two-argument `0x80166F10` call is not printed by Ghidra, so it reuses the
 /// `0x807CC358` speed of the same branch (marked `// inferred:`).
-pub unsafe fn fn_806fa500(actor: usize) {
+pub unsafe fn execute_state_wait_806fa500(actor: usize) {
     let variant = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
     DActor::at(actor).set_facing(variant);
     let limit = platform::read_u16(0x8042_C1A4 + variant as usize * 2) as i16 as i32 as u32;

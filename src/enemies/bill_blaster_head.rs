@@ -21,17 +21,17 @@ const HEAD_NODE_NAME: usize = 0x80B5_2EC0;
 const HEAD_CLIP_NAME: usize = 0x80B5_2ECC;
 /// Effect name Wm_en_landsmoke_s spawned on landing (fn_80aa2580).
 const LANDSMOKE_EFFECT: usize = 0x80B5_2ED8;
-/// f32 x offset added to the player x on attach, per facing side (fn_80aa28c0).
+/// f32 x offset added to the player x on attach, per facing side (da_en_kanon_head_initialize_state_dead).
 const PLAYER_OFFSET_X_BY_SIDE: usize = 0x80B2_F478;
-/// f32 side speed.x on attach, per facing side (fn_80aa28c0).
+/// f32 side speed.x on attach, per facing side (da_en_kanon_head_initialize_state_dead).
 const SPEED_X_BY_SIDE: usize = 0x80B2_F480;
-/// f32 side speed.x used instead of SPEED_X_BY_SIDE when +0x5D0 is set (fn_80aa28c0).
+/// f32 side speed.x used instead of SPEED_X_BY_SIDE when +0x5D0 is set (da_en_kanon_head_initialize_state_dead).
 const SPEED_X_BY_SIDE_ALT: usize = 0x80B2_F488;
-/// f32 subtracted from the player y on attach (fn_80aa28c0).
+/// f32 subtracted from the player y on attach (da_en_kanon_head_initialize_state_dead).
 const HEAD_Y_DROP: usize = 0x80B2_F424;
-/// f32 gravity assigned to the head on attach (fn_80aa28c0).
+/// f32 gravity assigned to the head on attach (da_en_kanon_head_initialize_state_dead).
 const HEAD_GRAVITY: usize = 0x80B2_F494;
-/// u16 two-entry yaw step table indexed by the bounce count (fn_80aa2a80).
+/// u16 two-entry yaw step table indexed by the bounce count (da_en_kanon_head_execute_state_vibration).
 const YAW_STEP_TABLE: usize = 0x80B2_F3F8;
 /// f32 blend weight applied to the head clip (fn_80aa2310).
 const BLEND_WEIGHT: usize = 0x80B2_F420;
@@ -39,9 +39,9 @@ const BLEND_WEIGHT: usize = 0x80B2_F420;
 const LANDSMOKE_Z: usize = 0x80B2_F460;
 /// f32 uniform scale of the landing effect when +0x5CC is 1 (fn_80aa2580).
 const LANDSMOKE_SCALE: usize = 0x80B2_F468;
-/// f32 per-axis distance under which the homing head switches state (fn_80aa2b40).
+/// f32 per-axis distance under which the homing head switches state (da_en_kanon_head_execute_state_search).
 const HOME_REACH: usize = 0x80B2_F498;
-/// daEnKanon_c GetUp state record per states.txt; the fn_80aa29b0 doc calls it Wait (see report).
+/// daEnKanon_c GetUp state record per states.txt; the da_en_kanon_head_execute_state_dead doc calls it Wait (see report).
 const STATE_GET_UP: usize = 0x80B7_4788;
 /// daEnKanonHead_c Vibration state record (states.txt).
 const STATE_VIBRATION: usize = 0x80B7_4908;
@@ -78,7 +78,7 @@ const STATE_SEARCH_END: usize = 0x80B7_4988;
 ///
 /// # Confidence
 /// high - every source field, table index and store is explicit.
-pub unsafe fn fn_80aa28c0(actor: usize) {
+pub unsafe fn da_en_kanon_head_initialize_state_dead(actor: usize) {
     let head = DaEnKanonHead::at(actor);
     let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
     let target_obj = BillBlasterHeadTarget::at(target as usize);
@@ -138,7 +138,7 @@ pub unsafe fn fn_80aa28c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the spin add, the owner query and the state switch are literal.
-pub unsafe fn fn_80aa29b0(actor: usize) {
+pub unsafe fn da_en_kanon_head_execute_state_dead(actor: usize) {
     let head = DaEnKanonHead::at(actor);
     platform::in_frame(crate::platform::rel(0x80AA_26C0u32), || fn_80aa26c0(actor));
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(head.spin_delta())) as i16);
@@ -191,7 +191,7 @@ pub unsafe fn fn_80aa29b0(actor: usize) {
 /// # Confidence
 /// high - the gate, the byte counter, the table add and the holder tick are
 /// literal.
-pub unsafe fn fn_80aa2a80(actor: usize) {
+pub unsafe fn da_en_kanon_head_execute_state_vibration(actor: usize) {
     let en = DEn::at(actor);
     let head = DaEnKanonHead::at(actor);
     if en.timer_0() == 0 {
@@ -242,7 +242,7 @@ pub unsafe fn fn_80aa2a80(actor: usize) {
 /// # Confidence
 /// high - the normalise/scale/add step, the reach test and the yaw wrap are
 /// literal.
-pub unsafe fn fn_80aa2b40(actor: usize) {
+pub unsafe fn da_en_kanon_head_execute_state_search(actor: usize) {
     let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
     let target_obj = BillBlasterHeadTarget::at(target as usize);
     if target == 0 {
@@ -303,7 +303,7 @@ pub unsafe fn fn_80aa2b40(actor: usize) {
 ///
 /// # Confidence
 /// high - three copies behind one null guard.
-pub unsafe fn fn_80aa2cb0(actor: usize) {
+pub unsafe fn da_en_kanon_head_execute_state_search_end(actor: usize) {
     let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
     let target_obj = BillBlasterHeadTarget::at(target as usize);
     if target != 0 {
@@ -779,7 +779,7 @@ pub unsafe fn fn_80aa3190(node: usize, count: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa1f50`].
+/// Same modelled `r12` convention as [`da_en_kanon_draw`].
 ///
 /// # Confidence
 /// medium - the three-argument call is literal; the `r12` receiver shuffle is
@@ -804,7 +804,7 @@ pub unsafe fn fn_80aa32b0(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa1f50`].
+/// Same modelled `r12` convention as [`da_en_kanon_draw`].
 ///
 /// # Confidence
 /// medium - identical to [`fn_80aa32b0`]; the call is literal.

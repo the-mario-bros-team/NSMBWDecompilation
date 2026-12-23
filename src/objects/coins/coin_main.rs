@@ -43,7 +43,7 @@ use crate::game::layouts::{DaEnCoinMain};
 /// medium - the control flow, the two bit tests and the buffer layout are
 /// literal; `// inferred:` the "terrain cell type 3 + bit 15 = quicksand" role
 /// comes from the spawned effect name inside `0x800943F0`, not from this body.
-pub unsafe fn fn_800275f0(this: usize) {
+pub unsafe fn sand_effect_set(this: usize) {
     let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
     let position_ptr = position.as_mut_ptr() as usize;
     platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
@@ -89,7 +89,7 @@ pub unsafe fn fn_800275f0(this: usize) {
 /// # Confidence
 /// medium - the branch structure and all three field writes are literal; the
 /// meaning of the flag word is unknown.
-pub unsafe fn fn_80027a70(this: usize) -> u32 {
+pub unsafe fn foot_bg_in_check(this: usize) -> u32 {
     if DaEnCoinMain::at(this).unk_74a() == 0 {
         let handle = platform::call1(FN_80072BC0, p32(this + DActor::OFFSET_BC));
         let armed = platform::call2(FN_8006EF40, p32(this + DActor::OFFSET_BC), handle);
@@ -131,7 +131,7 @@ pub unsafe fn fn_80027a70(this: usize) -> u32 {
 /// high - the two constants are read from the shipped `.sdata2` and the vector
 /// component order is literal; `// inferred:` the two numbers are a spawn lift
 /// and a fixed world height, matching the wave-203 burst emitters.
-pub unsafe fn fn_80027d00(this: usize) {
+pub unsafe fn bg_insert_death_set(this: usize) {
     let mut position = crate::platform::GuestLocal::new([
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(F32_SDA2_7D1C),

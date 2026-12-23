@@ -33,7 +33,7 @@ use super::common_ag::*;
 /// # Confidence
 /// high - allocation size, base call and table store are explicit;
 /// ownership of `0x80B49110` is inferred from the neighbouring block.
-pub unsafe fn fn_80a66980() -> usize {
+pub unsafe fn da_en_ghost_jugem_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x528) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);

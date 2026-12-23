@@ -42,7 +42,7 @@ mod from_stage {
 ///
 /// # Confidence
 /// high - every store and the four-word clear are literal.
-pub unsafe fn fn_800c9060(this: usize) -> usize {
+pub unsafe fn m2d_anm_res_v2_construct(this: usize) -> usize {
     let anm = M2dAnmResV2::at(this);
     write_u32(this, W59_CHANNEL_VTABLE as u32);
     platform::call1(W59_ZERO_BLOCK, anm.res_block_addr());
@@ -80,7 +80,7 @@ pub unsafe fn fn_800c9060(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the free are literal.
-pub unsafe fn fn_800c90b0(this: usize, free_count: i32) -> usize {
+pub unsafe fn m2d_anm_res_v2_destroy(this: usize, free_count: i32) -> usize {
     if this != 0 && free_count > 0 {
         platform::call1(W59_FREE, this as u32);
     }
@@ -91,7 +91,7 @@ pub unsafe fn fn_800c90b0(this: usize, free_count: i32) -> usize {
 // 0x800C91F0
 // ---------------------------------------------------------------------------
 
-/// Same destroy-and-maybe-free body as [`fn_800c90b0`].
+/// Same destroy-and-maybe-free body as [`m2d_anm_res_v2_destroy`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800c91f0` at `0x800C91F0` (64 bytes)
@@ -115,7 +115,7 @@ pub unsafe fn fn_800c90b0(this: usize, free_count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the free are literal.
-pub unsafe fn fn_800c91f0(this: usize, free_count: i32) -> usize {
+pub unsafe fn m2d_frame_ctrl_destroy(this: usize, free_count: i32) -> usize {
     if this != 0 && free_count > 0 {
         platform::call1(W59_FREE, this as u32);
     }
@@ -126,7 +126,7 @@ pub unsafe fn fn_800c91f0(this: usize, free_count: i32) -> usize {
 // 0x800C9230
 // ---------------------------------------------------------------------------
 
-/// Destructor slot of one `0x28` descriptor; identical to [`fn_800c91f0`].
+/// Destructor slot of one `0x28` descriptor; identical to [`m2d_frame_ctrl_destroy`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800c9230` at `0x800C9230` (64 bytes)
@@ -142,8 +142,8 @@ pub unsafe fn fn_800c91f0(this: usize, free_count: i32) -> usize {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// May free `this`. Passed to `0x802DC7E0`/`0x802DCB10` by [`fn_800c90f0`]
-/// and [`fn_800c9930`].
+/// May free `this`. Passed to `0x802DC7E0`/`0x802DCB10` by [`lyt_base_group_register`]
+/// and [`lyt_base_do_delete`].
 ///
 /// # Safety
 /// `this` must be null or a live descriptor; not used again after a positive
@@ -151,7 +151,7 @@ pub unsafe fn fn_800c91f0(this: usize, free_count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the free are literal.
-pub unsafe fn fn_800c9230(this: usize, free_count: i32) -> usize {
+pub unsafe fn m2d_anm_group_destroy(this: usize, free_count: i32) -> usize {
     if this != 0 && free_count > 0 {
         platform::call1(W59_FREE, this as u32);
     }
@@ -190,7 +190,7 @@ mod from_worldmap {
 ///
 /// # Confidence
 /// high - the null guards, the two sub-object calls and the free are literal.
-pub unsafe fn fn_8010f470(object: usize, free: i32) -> usize {
+pub unsafe fn m2d_simple_destroy(object: usize, free: i32) -> usize {
     if object != 0 {
         platform::call2(W103_FUN_802B4DB0, (object + 0x30) as u32, 0xFFFF_FFFF);
         if object + 0x10 != 0 {

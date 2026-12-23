@@ -35,7 +35,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - the clip name, dual bind sequence, table and offsets are literal.
-pub unsafe fn fn_80c4d1c0(actor: usize) {
+pub unsafe fn da_en_boss_wendy_initialize_state_die_fumi(actor: usize) {
     let clip = platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_AB78));
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     platform::call4(
@@ -128,7 +128,7 @@ pub unsafe fn fn_80c4d1c0(actor: usize) {
 ///
 /// # Confidence
 /// high - every offset, constant and string address is literal.
-pub unsafe fn fn_80c4d570(actor: usize) {
+pub unsafe fn da_en_boss_wendy_initialize_state_demo_fall_ed(actor: usize) {
     let mut primary_clip = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32,
@@ -238,7 +238,7 @@ pub unsafe fn fn_80c4d570(actor: usize) {
 /// # Confidence
 /// high - the clip name, the two flags, the table offsets and the side scale
 /// are literal; only the gameplay meaning of the table is inferred.
-pub unsafe fn fn_80c4b9f0(actor: usize) {
+pub unsafe fn da_en_boss_wendy_initialize_state_jump(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [0u32; 2]);
     clip[0] = platform::call2(0x8023_A200, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_ABB0));
     DaEnBossWendy::at(actor).set_unk_6a8(clip[0]);
@@ -299,7 +299,7 @@ pub unsafe fn fn_80c4b9f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name, constants and call order are literal.
-pub unsafe fn fn_80c4bbf0(actor: usize) {
+pub unsafe fn da_en_boss_wendy_initialize_state_big_jump(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
     handle[0] = platform::call2(0x8023_A200, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_ABB8));
     DaEnBossWendy::at(actor).set_unk_6a8(handle[0]);
@@ -347,7 +347,7 @@ pub unsafe fn fn_80c4bbf0(actor: usize) {
 /// # Confidence
 /// medium - the four-byte branch target is exact, but the callee body and its
 /// full argument list are absent from the `main.dol` inventory.
-pub unsafe fn fn_80c4c160(this: usize) {
+pub unsafe fn da_en_boss_wendy_initialize_state_shell_atk_st(this: usize) {
     platform::call1(0x800A_D4F0, this as u32);
 }
 
@@ -597,7 +597,7 @@ pub unsafe fn fn_80c4a940(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every store and constant is literal.
-pub unsafe fn fn_80c4a870() -> usize {
+pub unsafe fn da_en_boss_wendy_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0xF98) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -1540,7 +1540,7 @@ pub unsafe fn fn_80c4f0b0() -> u32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
-/// bytes before the effect-slot publisher [`fn_80c4f3a0`]; the second half
+/// bytes before the effect-slot publisher [`pre_game_set_player_rest`]; the second half
 /// [`fn_80c4f370`] is `0x30` bytes further on. The owner is not proven: the
 /// following body publishes effect slots and is not a constructor.
 ///
@@ -1571,7 +1571,7 @@ pub unsafe fn fn_80c4f340(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
-/// bytes before the effect-slot publisher [`fn_80c4f3a0`]; the first half
+/// bytes before the effect-slot publisher [`pre_game_set_player_rest`]; the first half
 /// [`fn_80c4f340`] is `0x30` bytes earlier. The owner is not proven.
 ///
 /// # Original

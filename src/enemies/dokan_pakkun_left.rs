@@ -48,7 +48,7 @@ const STATE_80358084: u32 = 0x8035_8084;
 /// # Confidence
 /// medium - the size, all stores and the call order are literal; the base
 /// constructor's receiver is only implicit in `r3`.
-pub unsafe fn fn_80a50780() -> usize {
+pub unsafe fn da_en_dokan_pakkun_left_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6E8) as usize;
     let piranha = DaEnDokanPakkunLeft::at(actor as usize);
     if actor != 0 {

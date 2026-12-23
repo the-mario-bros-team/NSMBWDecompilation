@@ -1,7 +1,7 @@
 //! `dWorldSelectGuide_c`: the button guide of the world select screen, 7
 //! functions.
 //!
-//! Start at [`fn_807bdd90`] (its first function). The fields are typed by the
+//! Start at [`d_world_select_guide_ctor`] (its first function). The fields are typed by the
 //! [`DWorldSelectGuide`] view of guest memory
 //! (`layouts/worldmap/dWorldSelectGuide_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -49,7 +49,7 @@ const VTABLE: u32 = 0x8082_1490;
 ///
 /// # Confidence
 /// high - the body is explicit; the class identity is `// unknown:`.
-pub unsafe fn fn_807bdd90(actor: usize) -> usize {
+pub unsafe fn d_world_select_guide_ctor(actor: usize) -> usize {
     let guide = DWorldSelectGuide::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(D_BASE_CT, actor);

@@ -1,7 +1,7 @@
 //! `dMultiCourseSelectContents_c`: one selectable entry panel of the
 //! multiplayer course select, 31 functions.
 //!
-//! Start at [`fn_8062fef0`] (its first function). The fields are typed by the
+//! Start at [`d_multi_course_select_contents_ctor`] (its first function). The fields are typed by the
 //! [`DMultiCourseSelectContents`] view of guest memory
 //! (`layouts/worldmap/dMultiCourseSelectContents_c.json`); engine calls are
 //! named in [`super::engine`].
@@ -71,7 +71,7 @@ const VTABLE: u32 = 0x807D_D650;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dMultiCourseSelect_c` table and vtable family.
-pub unsafe fn fn_8062fef0(actor: usize) -> usize {
+pub unsafe fn d_multi_course_select_contents_ctor(actor: usize) -> usize {
     let contents = DMultiCourseSelectContents::at(actor);
     let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
@@ -542,7 +542,7 @@ pub unsafe fn fn_80630e60(this: usize) {
 ///
 /// # Confidence
 /// high - the two calls and the byte write are literal.
-pub unsafe fn fn_80630f40(this: usize) {
+pub unsafe fn d_multi_course_select_contents_initialize_state_disp_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, contents.layout().addr());
     abi_call3!(LYT_BASE_REVERSE_ANIME_START_SETUP, contents.layout().addr(), 0, 0);
@@ -571,7 +571,7 @@ pub unsafe fn fn_80630f40(this: usize) {
 /// # Confidence
 /// medium - the call and the write are literal; the sound-manager role is
 /// `// inferred:` from the two-word argument shape.
-pub unsafe fn fn_806310a0(this: usize) {
+pub unsafe fn d_multi_course_select_contents_finalize_state_action_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     abi_call2!(D_SELECT_CURSOR_CANCEL, platform::read_u32(0x8042_A2C8), 1);
     contents.set_unk_292(0);
@@ -598,7 +598,7 @@ pub unsafe fn fn_806310a0(this: usize) {
 ///
 /// # Confidence
 /// high - the calls and the flag write are literal.
-pub unsafe fn fn_806310e0(this: usize) {
+pub unsafe fn d_multi_course_select_contents_initialize_state_on_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, contents.layout().addr());
     abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 0, 0);
@@ -627,7 +627,7 @@ pub unsafe fn fn_806310e0(this: usize) {
 ///
 /// # Confidence
 /// high - the animation query, the slot and the descriptor are literal.
-pub unsafe fn fn_80631130(this: usize) {
+pub unsafe fn d_multi_course_select_contents_execute_state_on_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
@@ -656,7 +656,7 @@ pub unsafe fn fn_80631130(this: usize) {
 /// # Confidence
 /// medium - all arguments are literal; the `0x800B44D0` role is `// inferred:`
 /// from its pane-object receiver.
-pub unsafe fn fn_80631190(this: usize) {
+pub unsafe fn d_multi_course_select_contents_finalize_state_on_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     abi_call3!(D_GAME_COM_SELECT_CURSOR_SETUP, contents.unk_284(), 1, 0);
     contents.set_unk_292(1);
@@ -684,13 +684,13 @@ pub unsafe fn fn_80631190(this: usize) {
 ///
 /// # Confidence
 /// high - the animation index and the flag write are literal.
-pub unsafe fn fn_806311e0(this: usize) {
+pub unsafe fn d_multi_course_select_contents_initialize_state_hit_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 1, 0);
     contents.set_unk_293(1);
 }
 
-/// Twin of [`fn_80631130`] at a second transition entry point.
+/// Twin of [`d_multi_course_select_contents_execute_state_on_anime_end_wait`] at a second transition entry point.
 ///
 /// # Original
 /// `FUN_80631220`, `0x80631220`, 88 bytes,
@@ -704,21 +704,21 @@ pub unsafe fn fn_806311e0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80631130`].
+/// Same as [`d_multi_course_select_contents_execute_state_on_anime_end_wait`].
 ///
 /// # Safety
-/// Same as [`fn_80631130`].
+/// Same as [`d_multi_course_select_contents_execute_state_on_anime_end_wait`].
 ///
 /// # Confidence
 /// high - the export body is identical to `0x80631130`.
-pub unsafe fn fn_80631220(this: usize) {
+pub unsafe fn d_multi_course_select_contents_execute_state_hit_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
     }
 }
 
-/// Third copy of the [`fn_80631130`] transition gate.
+/// Third copy of the [`d_multi_course_select_contents_execute_state_on_anime_end_wait`] transition gate.
 ///
 /// # Original
 /// `FUN_806312a0`, `0x806312a0`, 88 bytes,
@@ -732,14 +732,14 @@ pub unsafe fn fn_80631220(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80631130`].
+/// Same as [`d_multi_course_select_contents_execute_state_on_anime_end_wait`].
 ///
 /// # Safety
-/// Same as [`fn_80631130`].
+/// Same as [`d_multi_course_select_contents_execute_state_on_anime_end_wait`].
 ///
 /// # Confidence
 /// high - the export body is identical to `0x80631130`.
-pub unsafe fn fn_806312a0(this: usize) {
+pub unsafe fn d_multi_course_select_contents_execute_state_pause_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
@@ -769,7 +769,7 @@ pub unsafe fn fn_806312a0(this: usize) {
 /// # Confidence
 /// medium - the two comparisons and the call are literal; the sound role is
 /// `// inferred:` from the calibrated `0x800B44D0` call.
-pub unsafe fn fn_80631300(this: usize) {
+pub unsafe fn d_multi_course_select_contents_finalize_state_pause_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     if contents.unk_28c() == 5 && contents.unk_294() != 0 {
         abi_call3!(D_GAME_COM_SELECT_CURSOR_SETUP, contents.unk_284(), 1, 0);
@@ -798,13 +798,13 @@ pub unsafe fn fn_80631300(this: usize) {
 ///
 /// # Confidence
 /// high - the animation index and the flag write are literal.
-pub unsafe fn fn_80631360(this: usize) {
+pub unsafe fn d_multi_course_select_contents_initialize_state_off_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 4, 0);
     contents.set_unk_293(1);
 }
 
-/// Fourth copy of the [`fn_80631130`] transition gate.
+/// Fourth copy of the [`d_multi_course_select_contents_execute_state_on_anime_end_wait`] transition gate.
 ///
 /// # Original
 /// `FUN_806313a0`, `0x806313a0`, 88 bytes,
@@ -818,14 +818,14 @@ pub unsafe fn fn_80631360(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80631130`].
+/// Same as [`d_multi_course_select_contents_execute_state_on_anime_end_wait`].
 ///
 /// # Safety
-/// Same as [`fn_80631130`].
+/// Same as [`d_multi_course_select_contents_execute_state_on_anime_end_wait`].
 ///
 /// # Confidence
 /// high - the export body is identical to `0x80631130`.
-pub unsafe fn fn_806313a0(this: usize) {
+pub unsafe fn d_multi_course_select_contents_execute_state_off_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
@@ -862,7 +862,7 @@ pub unsafe fn fn_806313a0(this: usize) {
 /// # Confidence
 /// medium - all constants are literal; Ghidra drops the argument of the
 /// `0x80630BF0` call, restored here as `this` (`// inferred:`).
-pub unsafe fn fn_80631410(this: usize) {
+pub unsafe fn d_multi_course_select_contents_initialize_state_clear_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     let mode = abi_call1!(crate::platform::rel(0x8063_0BF0), this);
     if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
@@ -910,7 +910,7 @@ pub unsafe fn fn_80631410(this: usize) {
 /// # Confidence
 /// medium - the countdown, sound id and descriptor are literal; the sound
 /// manager word at `0x8042A488` is `// unknown:`.
-pub unsafe fn fn_80631520(this: usize) {
+pub unsafe fn d_multi_course_select_contents_execute_state_clear_anime_end_wait(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     let timer = contents.unk_2a8();
     if timer != 0 {

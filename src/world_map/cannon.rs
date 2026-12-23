@@ -1,7 +1,7 @@
 //! `daWmCannon_c`: the warp cannon on the world map (`cobCannon` model), 6
 //! functions.
 //!
-//! Start at [`fn_8075e900`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_cannon_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmCannon`] view of guest memory (`layouts/worldmap/daWmCannon_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -46,7 +46,7 @@ const VTABLE: u32 = 0x8081_4B58;
 ///
 /// # Confidence
 /// high - the two stored words and both calls are literal.
-pub unsafe fn fn_8075e900(actor: usize) -> usize {
+pub unsafe fn da_wm_cannon_ctor(actor: usize) -> usize {
     let cannon = DaWmCannon::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     cannon.set_unk_184(0xFFFF_FFFF);
@@ -77,7 +77,7 @@ pub unsafe fn fn_8075e900(actor: usize) -> usize {
 /// `(actor, value, manager[0x164])`; runs virtual `+0x1C` on the model node
 /// `+0x1A4`; places the actor with
 /// `0x801006C0(0x8042A18C, actor[0x184], position)`; then rebuilds the
-/// transform through [`fn_8075ebf0`].
+/// transform through [`da_wm_cannon_calc_model`].
 ///
 /// # Safety
 /// `actor` must be live, its vtable valid and the scene manager initialised.
@@ -105,7 +105,7 @@ pub unsafe fn fn_8075ea40(actor: usize) -> u32 {
         cannon.unk_184(),
         body.pos().addr
     );
-    crate::platform::in_frame(crate::platform::rel(0x8075_EBF0u32), || fn_8075ebf0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_EBF0u32), || da_wm_cannon_calc_model(actor));
     1
 }
 
@@ -189,7 +189,7 @@ pub unsafe fn fn_8075eb10(actor: usize) {
 ///
 /// # Confidence
 /// high - both strings, the pass id and all four calls are literal.
-pub unsafe fn fn_8075eb40(actor: usize) {
+pub unsafe fn da_wm_cannon_create_model(actor: usize) {
     let cannon = DaWmCannon::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -238,12 +238,12 @@ pub unsafe fn fn_8075eb40(actor: usize) {
 /// `0x8016EF50`, then binds the matrix and the scale onto node `+0x1A4`.
 ///
 /// # Safety
-/// `actor` must be live and node `+0x1A4` constructed by [`fn_8075eb40`].
+/// `actor` must be live and node `+0x1A4` constructed by [`da_wm_cannon_create_model`].
 ///
 /// # Confidence
-/// high - identical to [`fn_8075c930`] except for the node offset, which is
+/// high - identical to [`da_wm_board_calc_model`] except for the node offset, which is
 /// literal.
-pub unsafe fn fn_8075ebf0(actor: usize) {
+pub unsafe fn da_wm_cannon_calc_model(actor: usize) {
     let cannon = DaWmCannon::at(actor);
     let body = DBaseActor::at(actor);
     let x = body.pos().x();

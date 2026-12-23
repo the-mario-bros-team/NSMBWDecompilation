@@ -1,7 +1,7 @@
 //! `daWmKoopaCastle_c`: Bowser's Castle on the world map (`cobKoopaCastle`), 8
 //! functions.
 //!
-//! Start at [`fn_807914d0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_koopa_castle_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmKoopaCastle`] view of guest memory
 //! (`layouts/worldmap/daWmKoopaCastle_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -50,7 +50,7 @@ const STR_KOOPA0: usize = 0x8081_AF68;
 /// # Confidence
 /// medium - every store is literal; `0x800F5FD0` is printed without its `this`
 /// argument and the element constructor `0x802DC9A0` is unnamed.
-pub unsafe fn fn_807911f0(object: usize) -> usize {
+pub unsafe fn da_wm_koopa_castle_ctor(object: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, object);
     platform::write_u32(object + 0x184, 0xFFFF_FFFF);
@@ -98,12 +98,12 @@ pub unsafe fn fn_80791330(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
     // observed: the loader's `this` argument is dropped; it is re-supplied.
-    crate::platform::in_frame(crate::platform::rel(0x8079_14D0u32), || fn_807914d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8079_14D0u32), || da_wm_koopa_castle_create_model(this));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_FE60))));
-    crate::platform::in_frame(crate::platform::rel(0x8079_1610u32), || fn_80791610(this));
+    crate::platform::in_frame(crate::platform::rel(0x8079_1610u32), || da_wm_koopa_castle_calc_model(this));
     crate::platform::in_frame(crate::platform::rel(0x8079_16C0u32), || fn_807916c0(this));
     1
 }
@@ -140,7 +140,7 @@ pub unsafe fn fn_80791330(this: usize) -> u32 {
 /// medium - the stride, count, name table and float table are literal; the
 /// callees are unnamed NW4R helpers and `0x807CFE7C` is a single-precision
 /// constant that Ghidra prints as `(double)`.
-pub unsafe fn fn_807914d0(this: usize) {
+pub unsafe fn da_wm_koopa_castle_create_model(this: usize) {
     let koopa_castle = DaWmKoopaCastle::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -230,7 +230,7 @@ pub unsafe fn fn_807914d0(this: usize) {
 /// matrix argument of `0x801C0BD0`; the three position floats it keeps in stack
 /// locals are that call's lost arguments, as every other `0x801C0BD0` call site
 /// in this export shows.
-pub unsafe fn fn_80791610(this: usize) {
+pub unsafe fn da_wm_koopa_castle_calc_model(this: usize) {
     let body = DBaseActor::at(this);
     let source_x = body.angle().x() as u16;
     let source_y = body.angle().y() as u16;

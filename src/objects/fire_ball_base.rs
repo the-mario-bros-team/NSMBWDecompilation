@@ -38,7 +38,7 @@ use crate::game::layouts::{DaFireBallBaseNode};
 /// # Confidence
 /// high - the comma-expression in the guard shows the release runs on every
 /// non-null call, and both call shapes are visible.
-pub unsafe fn fn_800418c0(this: usize, destroy: i32) -> usize {
+pub unsafe fn state_virtual_id_destroy_800418c0(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::call2(W72_RELEASE_8015F800, this as u32, 0);
         if destroy > 0 {
@@ -83,7 +83,7 @@ pub unsafe fn fn_800418c0(this: usize, destroy: i32) -> usize {
 /// medium - the five probes and the recursion are literal; the export prints
 /// the virtual calls with no argument, so the receiver is inferred from the
 /// standard `lwz r3, 0x30(rN); lwz r12, 0(r3)` call sequence.
-pub unsafe fn fn_80041a00(this: usize) -> usize {
+pub unsafe fn state_virtual_id_super_id_80041a00(this: usize) -> usize {
     let mut node = this;
     let mut probe = 0;
     // observed: four unrolled probes, each advancing to the child it tested.
@@ -105,7 +105,7 @@ pub unsafe fn fn_80041a00(this: usize) -> usize {
     if platform::call1(method, child as u32) != 0 {
         return node;
     }
-    crate::platform::in_frame(0x8004_1A00, || fn_80041a00(child))
+    crate::platform::in_frame(0x8004_1A00, || state_virtual_id_super_id_80041a00(child))
 }
 
 // ---------------------------------------------------------------------------
@@ -142,7 +142,7 @@ pub unsafe fn fn_80041a00(this: usize) -> usize {
 /// literal; the callees are the already-translated
 /// [`crate::engine::main_loop::fn_802e1c40`] and
 /// [`crate::engine::main_loop::fn_802e1ab4`].
-pub unsafe fn fn_80041ae0(this: usize, path: usize) -> bool {
+pub unsafe fn state_id_is_same_name_80041ae0(this: usize, path: usize) -> bool {
     let mut other = path;
     let colon = crate::engine::main_loop::fn_802e1c40(other, 0x3A);
     if colon != 0 {
@@ -187,7 +187,7 @@ pub unsafe fn fn_80041ae0(this: usize, path: usize) -> bool {
 /// # Confidence
 /// medium - the guards and both calls are literal; the two callees and the box
 /// descriptor are known only by address, so their roles stay inferred.
-pub unsafe fn fn_80040de0(this: usize) -> u32 {
+pub unsafe fn cull_check(this: usize) -> u32 {
     // observed: the box is {a, a, b, b} - two SDA words replicated in pairs.
     let a = platform::read_u32(W92_HIT_BOX_WORD_A_8042B734);
     let b = platform::read_u32(W92_HIT_BOX_WORD_B_8042B738);
@@ -250,7 +250,7 @@ pub unsafe fn fn_80040de0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the five-argument bind and the self-pointer store are literal; the
 /// three descriptors are known only by address.
-pub unsafe fn fn_80040e70(this: usize) {
+pub unsafe fn set_bc(this: usize) {
     platform::call5(
         W92_ANIM_BIND_8006D090,
         (this + DActor::OFFSET_BC) as u32,
@@ -287,7 +287,7 @@ pub unsafe fn fn_80040e70(this: usize) {
 ///
 /// # Confidence
 /// high - the string address, the five arguments and the store are literal.
-pub unsafe fn fn_80040ec0(this: usize) {
+pub unsafe fn kill(this: usize) {
     platform::call5(
         W92_EFFECT_SPAWN_8008F9F0,
         W92_HIT_EFFECT_NAME_80306A08 as u32,
@@ -329,7 +329,7 @@ pub unsafe fn fn_80040ec0(this: usize) {
 /// medium - the stores and the two indirect calls are literal, but the export
 /// prints both calls with no argument list, so the receivers are inferred from
 /// the standard `lwz r12, ... ; mtctr` sequence.
-pub unsafe fn fn_80040f70(this: usize) {
+pub unsafe fn light_proc(this: usize) {
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
     let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
@@ -390,7 +390,7 @@ pub unsafe fn fn_80040f70(this: usize) {
 /// medium - every call, argument and store is literal; the seven-word record's
 /// role and the two manager globals are inferred, and the two dead stack words
 /// (`0x8042B740` and the `value` conversion) are omitted with that noted.
-pub unsafe fn fn_800410f0(value: f64, this: usize) {
+pub unsafe fn begin_yogan_splash(value: f64, this: usize) {
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
     let position_addr = position.as_mut_ptr() as usize;
@@ -464,7 +464,7 @@ pub unsafe fn fn_800410f0(value: f64, this: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `first` and forwards `second` as the receiver.
-pub unsafe fn fn_80041ba0(first: u32, second: u32) {
+pub unsafe fn state_id_execute_state_80041ba0(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -495,7 +495,7 @@ pub unsafe fn fn_80041ba0(first: u32, second: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `first` and forwards `second` as the receiver.
-pub unsafe fn fn_80041bd0(first: u32, second: u32) {
+pub unsafe fn state_id_finalize_state_80041bd0(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

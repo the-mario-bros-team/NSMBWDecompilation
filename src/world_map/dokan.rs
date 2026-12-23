@@ -1,6 +1,6 @@
 //! `daWmDokan_c`: a pipe on the world map, 1 function.
 //!
-//! Start at [`fn_807623d0`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_dokan_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmDokan`] view of guest memory (`layouts/worldmap/daWmDokan_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -40,7 +40,7 @@ const VTABLE: u32 = 0x8081_53A8;
 ///
 /// # Confidence
 /// high - four calls/stores, all literal.
-pub unsafe fn fn_807623d0(actor: usize) -> usize {
+pub unsafe fn da_wm_dokan_ctor(actor: usize) -> usize {
     let dokan = DaWmDokan::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     dokan.set_unk_184(0xFFFF_FFFF);

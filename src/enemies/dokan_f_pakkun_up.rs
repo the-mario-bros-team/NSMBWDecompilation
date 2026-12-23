@@ -21,7 +21,7 @@ const STATE_80358084: u32 = 0x8035_8084;
 
 /// Allocates and constructs the third `0x760`-byte actor of this run.
 ///
-/// Same three steps as [`fn_80a4d8e0`]; the class vtable is `0x80B43EB4`.
+/// Same three steps as [`da_en_dokan_f_pakkun_left_c_class_init`]; the class vtable is `0x80B43EB4`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a4ef80` at `0x80A4EF80` (76 bytes)
@@ -40,7 +40,7 @@ const STATE_80358084: u32 = 0x8035_8084;
 /// # Confidence
 /// medium - the size and the vtable store are literal; the base constructor's
 /// receiver is only implicit in `r3`.
-pub unsafe fn fn_80a4ef80() -> usize {
+pub unsafe fn da_en_dokan_f_pakkun_up_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x760) as usize;
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed
@@ -125,7 +125,7 @@ pub unsafe fn fn_80a4f250(actor: usize) -> u32 {
 /// # Confidence
 /// medium - both arithmetic expressions are literal; the record layout and the
 /// `0x80152480` contract are inferred from the two words that are read.
-pub unsafe fn fn_80a4f4b0(this: usize, source: u32) {
+pub unsafe fn da_en_dokan_f_pakkun_up_eat_move(this: usize, source: u32) {
     let body = DBaseActor::at(this);
     let piranha = DaEnDokanFPakkunUp::at(this);
     // observed 0x801524A8..0x80152500: the callee stores twelve floats (0x0..0x2C);

@@ -9,7 +9,7 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{BoomerangbrosChild, DActor, DBaseActor, DaEnBoomerangbros};
 
-/// Class vtable installed at +0x60 last by the allocating constructor (fn_80a2b1d0).
+/// Class vtable installed at +0x60 last by the allocating constructor (da_en_boomerangbros_c_class_init).
 const CLASS_VT: usize = 0x80B3_B604;
 /// Float 4.0 subtracted from the Y origin before placing the child (fn_80a2b4c0) or raising effect 0x6C (fn_80a2b780).
 const DROP_Y: usize = 0x80B2_BB20;
@@ -50,7 +50,7 @@ const STATE_80352BB4: u32 = 0x8035_2BB4;
 /// # Confidence
 /// high - the size, every store and the call order are literal; the class name
 /// is inferred from the create slot `0x80B3B5F8` that points at this address.
-pub unsafe fn fn_80a2b1d0() -> usize {
+pub unsafe fn da_en_boomerangbros_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x858) as usize;
     let bros = DaEnBoomerangbros::at(actor as usize);
     if actor != 0 {

@@ -31,7 +31,7 @@ use crate::game::stage::*;
 ///    by the virtual `+0x18` attach and the two scale calls;
 /// 6. [`FN_800690E0_A223`] tears the block down.
 ///
-/// This is the clown-Jr twin of the `Wm_clown` constructor `fn_8009d010`,
+/// This is the clown-Jr twin of the `Wm_clown` constructor `d_en_boss_koopa_jr_base_initialize_state_fumi_hit_rot_damp`,
 /// which uses the same callees with the `+0x600` node family.
 ///
 /// # Original
@@ -65,7 +65,7 @@ use crate::game::stage::*;
 /// high - all 203 instructions were re-read: every call, argument register,
 /// string and offset is literal. The only inference is the semantic naming of
 /// the five animation/metadata calls.
-pub unsafe fn fn_800a3100(this: usize) {
+pub unsafe fn d_en_jr_clown_base_create_model(this: usize) {
     platform::call5(
         STAGE_BLOCK_INIT,
         (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32,
@@ -306,7 +306,7 @@ pub unsafe fn fn_800a3100(this: usize) {
 /// high - every call, offset and constant is literal; the only inference is
 /// that the three halfwords are rotation descriptors, a role the callee
 /// `0x8016EDD0` and its twins make explicit.
-pub unsafe fn fn_800a42b0(matrix: usize, actor: usize) {
+pub unsafe fn d_en_jr_clown_base_get_cockpit_mtx(matrix: usize, actor: usize) {
     let height = call1_f32(actor_method(actor, 0x2F8), actor as u32);
     let zero = read_f32(F_ZERO_A223);
     let mut centre = [zero.to_bits(), height.to_bits(), zero.to_bits()];
@@ -385,7 +385,7 @@ pub unsafe fn fn_800a42b0(matrix: usize, actor: usize) {
 
 /// Re-binds the `"getin"` entry into the actor's `+0x584` node.
 ///
-/// The body is the `"getin"` slice of [`fn_800a3100`] on its own: lookup with
+/// The body is the `"getin"` slice of [`d_en_jr_clown_base_create_model`] on its own: lookup with
 /// [`FN_8023A0B0_A223`], four-argument bind into `+0x584`, then
 /// [`FN_80169F80_A223`] with `0.0f` and [`FN_801680E0_A223`] with `1.0f`.
 ///
@@ -414,7 +414,7 @@ pub unsafe fn fn_800a42b0(matrix: usize, actor: usize) {
 /// # Confidence
 /// high - the four calls, both float constants and the `"getin"` string
 /// (`0x80427A78`) are literal.
-pub unsafe fn fn_800a47b0(this: usize) {
+pub unsafe fn d_en_jr_clown_base_start_poyon_anim(this: usize) {
     let mut entry = crate::platform::GuestLocal::new( [0u32; 1]);
     entry[0] = platform::call2(
         FN_8023A0B0_A223,
@@ -477,7 +477,7 @@ pub unsafe fn fn_800a47b0(this: usize) {
 /// # Confidence
 /// high - the five tests, the four pops and the recursive tail were counted in
 /// the disassembly; the predicate's meaning is unknown but its shape is exact.
-pub unsafe fn fn_800a7250(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_en_jr_clown_base_super_id(node: usize) -> usize {
     let mut parent = node;
     for _ in 0..4 {
         let child = read_u32(parent + 0x30) as usize;
@@ -488,7 +488,7 @@ pub unsafe fn fn_800a7250(node: usize) -> usize {
     }
     let child = read_u32(parent + 0x30) as usize;
     if platform::call1(object_method(child, 0x0C), child as u32) == 0 {
-        return platform::in_frame(0x800A_7250u32, || fn_800a7250(child));
+        return platform::in_frame(0x800A_7250u32, || s_f_state_virtual_id_d_en_jr_clown_base_super_id(child));
     }
     parent
 }
@@ -501,7 +501,7 @@ pub unsafe fn fn_800a7250(node: usize) -> usize {
 ///
 /// In plain English: `0x802DCBFC(second, second, first)`, with the `r12`
 /// dispatch descriptor set to `first + 0x18`. The code is byte-identical to
-/// `fn_800d7c20` in `src/engine/display.rs` apart from that descriptor offset.
+/// `s_f_state_id_execute_state_800d7c20` in `src/engine/display.rs` apart from that descriptor offset.
 ///
 /// # Original
 /// - Ghidra: `FUN_800a73f0` at `0x800A73F0` (48 bytes)
@@ -527,11 +527,11 @@ pub unsafe fn fn_800a7250(node: usize) -> usize {
 /// high - the three register operands are literal, and [`interface_call3`]
 /// resolves the `first + 0x18` descriptor and forwards the same
 /// `(second, second, first)` register window to the dispatched slot.
-pub unsafe fn fn_800a73f0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_jr_clown_base_execute_state(first: u32, second: u32) {
     let _ = interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second `0x802DCBFC` forward, identical to [`fn_800a73f0`] except that the
+/// Second `0x802DCBFC` forward, identical to [`s_f_state_id_d_en_jr_clown_base_execute_state`] except that the
 /// `r12` descriptor is `first + 0x24`.
 ///
 /// # Original
@@ -555,9 +555,9 @@ pub unsafe fn fn_800a73f0(first: u32, second: u32) {
 /// dispatched slot must be callable with `(second, second, first)`.
 ///
 /// # Confidence
-/// high - same shape as [`fn_800a73f0`]; only the `+0x18` vs `+0x24`
+/// high - same shape as [`s_f_state_id_d_en_jr_clown_base_execute_state`]; only the `+0x18` vs `+0x24`
 /// descriptor offset distinguishes the two thunks.
-pub unsafe fn fn_800a7420(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_jr_clown_base_finalize_state(first: u32, second: u32) {
     let _ = interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -573,7 +573,7 @@ pub unsafe fn fn_800a7420(first: u32, second: u32) {
 /// is `0x8016D4B0`; `+0x798` and `+0x9C0` are each a two-element array of
 /// `0x114`-byte records with the element destructor `0x80046410`; `+0x524`,
 /// `+0x544`, `+0x5BC`, `+0x5EC`, `+0x654` and the two `0x80168D80` slots at
-/// `+0x584`/`+0x61C` are the same channel objects [`fn_800a4740`] binds.
+/// `+0x584`/`+0x61C` are the same channel objects [`d_en_jr_clown_base_start_hit_shake`] binds.
 ///
 /// # Original
 /// - Ghidra: `FUN_800a2f40` at `0x800A2F40` (288 bytes)
@@ -611,7 +611,7 @@ pub unsafe fn fn_800a7420(first: u32, second: u32) {
 /// # Confidence
 /// high - every guard, call and constant is literal; the callee roles are read
 /// from their argument shapes.
-pub unsafe fn fn_800a2f40(this: usize, free_self: i32) -> usize {
+pub unsafe fn d_en_jr_clown_base_destruct(this: usize, free_self: i32) -> usize {
     if this != 0 {
         let embedded = this + DEnJrClownBase::OFFSET_UNK_BE8;
         // observed: the export prints this null test twice.
@@ -624,7 +624,7 @@ pub unsafe fn fn_800a2f40(this: usize, free_self: i32) -> usize {
         }
         platform::call4(0x802D_CA98, (this + DEnJrClownBase::OFFSET_UNK_9C0) as u32, 0x8004_6410, 0x114, 2);
         platform::call4(0x802D_CA98, (this + DEnJrClownBase::OFFSET_UNK_798) as u32, 0x8004_6410, 0x114, 2);
-        platform::in_frame(0x8007_F810u32, || fn_8007f810(this + DEnJrClownBase::OFFSET_BG_COLLISION, -1));
+        platform::in_frame(0x8007_F810u32, || d_bg_ctr_destruct(this + DEnJrClownBase::OFFSET_BG_COLLISION, -1));
         if this + DEnJrClownBase::OFFSET_ANIM != 0 {
             platform::call2(0x8016_8D80, (this + DEnJrClownBase::OFFSET_ANIM) as u32, 0);
         }
@@ -635,7 +635,7 @@ pub unsafe fn fn_800a2f40(this: usize, free_self: i32) -> usize {
         }
         platform::call2(0x8016_9D20, (this + DEnJrClownBase::OFFSET_MODEL) as u32, 0xFFFF_FFFF);
         platform::call2(0x8006_9060, (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32, 0xFFFF_FFFF);
-        platform::in_frame(0x8009_5130u32, || fn_80095130(this, 0));
+        platform::in_frame(0x8009_5130u32, || d_en_dtor(this, 0));
         if free_self > 0 {
             platform::call1(0x8016_2920, this as u32);
         }
@@ -683,7 +683,7 @@ pub unsafe fn fn_800a2f40(this: usize, free_self: i32) -> usize {
 /// # Confidence
 /// high - every call site and constant is literal; only the role of the
 /// `0x801651F0` entry record is inferred from the wave-92 helpers.
-pub unsafe fn fn_800a4740(this: usize) {
+pub unsafe fn d_en_jr_clown_base_start_hit_shake(this: usize) {
     // observed: the original's `local_18` is five words; only word 0 is written.
     let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
     entry[0] = platform::call2(0x8023_A0B0, (this + DEnJrClownBase::OFFSET_RES_FILE) as u32, W223B_S_HIT as u32);
@@ -740,7 +740,7 @@ pub unsafe fn fn_800a4740(this: usize) {
 ///
 /// # Confidence
 /// high - the `lwzu` and the three-instruction toggle are literal.
-pub unsafe fn fn_800a4ac0(this: usize) {
+pub unsafe fn d_en_jr_clown_base_fade_spin_effect(this: usize) {
     let index = DEnJrClownBase::at(this as usize).spin_effect_index() as usize;
     let record = this + index * 0x114 + 0x798;
     platform::call1(object_method(record, 0x14), record as u32);
@@ -777,7 +777,7 @@ pub unsafe fn fn_800a4ac0(this: usize) {
 ///
 /// # Confidence
 /// high - three statements, all observed.
-pub unsafe fn fn_800a4c10(this: usize) -> u32 {
+pub unsafe fn d_en_jr_clown_base_can_spin(this: usize) -> u32 {
     let mut idle = 0;
     if DEnJrClownBase::at(this as usize).unk_d2c() == 0 && DEnJrClownBase::at(this as usize).unk_74c() == 0 {
         idle = 1;
@@ -844,7 +844,7 @@ pub unsafe fn fn_800a4c10(this: usize) -> u32 {
 /// high - the state dispatch, the two conversion chains, the sign handling and
 /// every branch condition were read from the code bytes; the state names are
 /// descriptive only.
-pub unsafe fn fn_800a5210(this: usize) {
+pub unsafe fn d_en_jr_clown_base_calc_spin_rising(this: usize) {
     DEnJrClownBase::at(this as usize).set_unk_794(0);
 
     if DEnJrClownBase::at(this as usize).unk_d29() != 0 {
@@ -969,7 +969,7 @@ pub unsafe fn fn_800a5210(this: usize) {
 /// # Confidence
 /// high - every load, store, constant and branch is literal; the "riding"
 /// reading comes from the `32.0f` timer seed and the child state mirror.
-pub unsafe fn fn_800a62f0(this: usize) {
+pub unsafe fn d_en_jr_clown_base_initialize_state_fire(this: usize) {
     DBaseActor::at(this as usize).set_accel(read_f32(W223B_F_ZERO));
 
     let owner = platform::call1(actor_method(this, 0x2DC), this as u32) as usize;
@@ -1038,7 +1038,7 @@ pub unsafe fn fn_800a62f0(this: usize) {
 /// # Confidence
 /// high - the argument order, the `0x114` stride and the `& 0xFFFF` mask are
 /// literal; the meta triple's meaning is `// unknown:`.
-pub unsafe fn fn_800a4990(this: usize) {
+pub unsafe fn d_en_jr_clown_base_create_spin_effect(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = DBaseActor::at(this as usize).pos().x().to_bits();
     position[1] = DBaseActor::at(this as usize).pos().y().to_bits();
@@ -1112,7 +1112,7 @@ pub unsafe fn fn_800a4990(this: usize) {
 ///
 /// # Confidence
 /// high - the three arms and the float compare are literal.
-pub unsafe fn fn_800a4df0(this: usize) -> u32 {
+pub unsafe fn d_en_jr_clown_base_get_dir_for_atk_target(this: usize) -> u32 {
     let index = DEnJrClownBase::at(this as usize).unk_d10();
     if index < 0 {
         return 0;
@@ -1174,7 +1174,7 @@ pub unsafe fn fn_800a4df0(this: usize) -> u32 {
 /// # Confidence
 /// high - every offset, the four `sdata2` constants, both loops and the latch
 /// are literal.
-pub unsafe fn fn_800a65e0(this: usize) {
+pub unsafe fn d_en_jr_clown_base_initialize_state_die_fall(this: usize) {
     DBaseActor::at(this as usize).set_gravity(read_f32(SDA2_BASE - 0x6CD8));
     DBaseActor::at(this as usize).speed().set_y(read_f32(SDA2_BASE - 0x6CD4));
     DBaseActor::at(this as usize).speed_target().set_y(read_f32(SDA2_BASE - 0x6CD0));
@@ -1213,7 +1213,7 @@ pub unsafe fn fn_800a65e0(this: usize) {
 /// - Ghidra: `FUN_800a4270` at `0x800A4270` (60 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800a4270_FUN_800a4270.c`
 /// - observed: `FUN_800a42b0(auStack_38);` and `FUN_8016f130(auStack_38,param_1)`
-///   with a `52`-byte block, matching [`fn_8009bc90`]'s copy-out shape.
+///   with a `52`-byte block, matching [`d_en_boss_koopa_jr_base_calc_face_pos`]'s copy-out shape.
 /// - observed: the raw words also set `r4 = param_1` for the first call
 ///   (`mr r31,r3` then `mr r4,r31` at `0x800A428C`), which the export drops;
 ///   `0x800A42B0` reads its own `+0x60` vtable slot `+0x2F8` from `r4`.
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_800a65e0(this: usize) {
 ///
 /// # Confidence
 /// high - both calls, their arguments and the `52`-byte block are literal.
-pub unsafe fn fn_800a4270(out: u32, this: u32) {
+pub unsafe fn d_en_jr_clown_base_get_cockpit_pos(out: u32, this: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u32; 13]);
     // observed: `addi r3,r1,8` with `r4` (this) passed straight through.
     platform::call2(0x800A_42B0, block.as_mut_ptr() as u32, this);
@@ -1271,7 +1271,7 @@ pub unsafe fn fn_800a4270(out: u32, this: u32) {
 /// # Confidence
 /// high - the multipliers, the guard and the truncation are literal; the field
 /// meanings are inferred from the operations alone.
-pub unsafe fn fn_800a43e0(this: usize) {
+pub unsafe fn d_en_jr_clown_base_speed_reduction(this: usize) {
     let factor = read_f32(F_SCALE_802F080C_D);
     let threshold = read_f32(F_THRESH_6D44_D);
     DBaseActor::at(this as usize).speed().set_x(DBaseActor::at(this as usize).speed().x() * factor);
@@ -1316,7 +1316,7 @@ pub unsafe fn fn_800a43e0(this: usize) {
 ///
 /// # Confidence
 /// high - both stores and the destination are literal.
-pub unsafe fn fn_800a5440(this: usize) {
+pub unsafe fn d_en_jr_clown_base_stop_spin_forcely(this: usize) {
     DEnJrClownBase::at(this as usize).set_spin_step(2);
     DEnJrClownBase::at(this as usize).set_unk_788(0);
     platform::call1(0x800A_4AC0, this as u32);
@@ -1333,7 +1333,7 @@ pub unsafe fn fn_800a5440(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/800a7110_FUN_800a7110.c`
 /// - observed: `if ((param_1 != 0) && (FUN_8015f800(param_1,0), 0 < param_2))`
 ///   with `FUN_802b9280(param_1)` and `return param_1;`, i.e. the same teardown
-///   as [`fn_800b0440`].
+///   as [`s_f_state_virtual_id_d_en_toride_kokoopa_destruct`].
 /// - observed: the doubled `cmpi r3,0` / `beq` at `0x800A7130`/`0x800A7134` is
 ///   the compiler's redundant null test; both calls sit inside the non-null
 ///   path.
@@ -1353,7 +1353,7 @@ pub unsafe fn fn_800a5440(this: usize) {
 ///
 /// # Confidence
 /// high - both calls, their guards and the returned register are literal.
-pub unsafe fn fn_800a7110(this: usize, release: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_en_jr_clown_base_destruct(this: usize, release: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if release > 0 {
@@ -1412,7 +1412,7 @@ pub unsafe fn fn_800a7110(this: usize, release: i32) -> usize {
 /// `0x600` descriptor and the two matrix row entries are only named from their
 /// role in the submission, and the `frsp` rounding the original applies after
 /// each `fneg` is implicit in the `f32` locals here.
-pub unsafe fn fn_800a3ae0(this: usize) {
+pub unsafe fn d_en_jr_clown_base_calc_prop_effect_only_follow(this: usize) {
     platform::call2(W29_MODEL_SET_FLAG, (this + DEnJrClownBase::OFFSET_MODEL) as u32, 0);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     platform::call3(
@@ -1499,7 +1499,7 @@ pub unsafe fn fn_800a3ae0(this: usize) {
 /// # Confidence
 /// medium - every offset and call is literal; the `3` mode argument and the
 /// `& 0xFFFF` mask are observed, while the meaning of the value is not.
-pub unsafe fn fn_800a4b20(this: usize) {
+pub unsafe fn d_en_jr_clown_base_follow_spin_effect(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this as usize).pos().x(),
         DBaseActor::at(this as usize).pos().y(),
@@ -1566,8 +1566,8 @@ pub unsafe fn fn_800a4b20(this: usize) {
 /// in the original.
 ///
 /// # Confidence
-/// high - the same body as [`fn_8009e910`] at a different address.
-pub unsafe fn fn_800a7330(this: usize, path: usize) -> bool {
+/// high - the same body as [`s_f_state_id_d_en_boss_koopa_jr_base_is_same_name`] at a different address.
+pub unsafe fn s_f_state_id_d_en_jr_clown_base_is_same_name(this: usize, path: usize) -> bool {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
     if colon != 0 {
@@ -1630,7 +1630,7 @@ pub unsafe fn fn_800a7330(this: usize, path: usize) -> bool {
 /// high - regime split, wrap period, decay constant, the `ceil` arithmetic and
 /// the approach call are all literal; the bit-30 guard is reproduced rather
 /// than folded into a sign test.
-pub unsafe fn fn_800a3d30(this: usize) {
+pub unsafe fn d_en_jr_clown_base_calc_propeller_rot(this: usize) {
     let rounded_one = read_f32(W223_F_ONE);
     let mut mask: u32;
     if rounded_one < read_f32(W223_F_ZERO) {
@@ -1713,7 +1713,7 @@ pub unsafe fn fn_800a3d30(this: usize) {
 /// # Confidence
 /// high - all three slot numbers, both field offsets and the dirty flag are
 /// literal.
-pub unsafe fn fn_800a4150(this: usize, position: usize) {
+pub unsafe fn d_en_jr_clown_base_set_bound_speed(this: usize, position: usize) {
     let scale_x = call1_f32(actor_method(this, 0x35C), this as u32);
     DBaseActor::at(this as usize).speed().set_x(read_f32(position) / scale_x);
     let scale_y = call1_f32(actor_method(this, 0x35C), this as u32);
@@ -1753,7 +1753,7 @@ pub unsafe fn fn_800a4150(this: usize, position: usize) {
 ///
 /// # Confidence
 /// high - one slot, one `extsh` and one helper call.
-pub unsafe fn fn_800a4480(this: usize, step: u32) {
+pub unsafe fn d_en_jr_clown_base_calc_dir_angle(this: usize, step: u32) {
     let target = platform::call1(actor_method(this, 0x370), this as u32);
     let target = (target as u16 as i16) as i32;
     platform::call3(

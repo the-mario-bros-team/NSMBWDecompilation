@@ -1,9 +1,9 @@
 //! Class daEnPataMet_c: the winged Met enemy (Para Beetle), with models met_pata and met_pataBig selected by variant.
-//! Its only state is Move (StateID_Move), run each frame by fn_80ae1080.
+//! Its only state is Move (StateID_Move), run each frame by da_en_pata_met_execute_state_move.
 //! Contact: fn_80ae0d30 sweeps the contact lists (the second and third only for variant 1) into a hit mask; fn_80ae0b30 reacts to each touching player (knock-back speeds, sound, clip phase, timer).
 //! Body clip phases are wait, ridden and rise; fn_80ae06d0 binds them. With no contact, the height snaps to the target height under the snap latch.
 //! Sweat effect and sounds: fn_80ae0780 emits the effect, fn_80ae0880 plays the per-slot sounds, fn_80ae0a20 clears stale slots.
-//! Start at fn_80ae1080 for movement and fn_80ae0d30 for contacts; fn_80ae0560 builds the model and alloc_pata_kuribo_actor constructs the object.
+//! Start at da_en_pata_met_execute_state_move for movement and fn_80ae0d30 for contacts; fn_80ae0560 builds the model and alloc_pata_kuribo_actor constructs the object.
 
 #![allow(unused_imports)]
 
@@ -55,7 +55,7 @@ const DA_PL_BASE_ON_STATUS: usize = 0x8005_6C70;
 ///
 /// # Confidence
 /// high - the clamp, the three calls and the slot dispatch are literal.
-pub unsafe fn fn_80ae1080(actor: usize) {
+pub unsafe fn da_en_pata_met_execute_state_move(actor: usize) {
     let met = DaEnPataMet::at(actor);
     let body = DBaseActor::at(actor);
     let acceleration = body.gravity();
@@ -95,11 +95,11 @@ pub unsafe fn fn_80ae1080(actor: usize) {
 /// Releases sub-objects and may free the block.
 ///
 /// # Safety
-/// `object` must be null or the live object built by [`fn_80ae15b0`].
+/// `object` must be null or the live object built by [`da_en_pata_create_80ae15b0`].
 ///
 /// # Confidence
 /// high - both calls, the null guard and the return are literal.
-pub unsafe fn fn_80ae1430(object: usize, free: i32) -> usize {
+pub unsafe fn da_en_pata_met_create_80ae1430(object: usize, free: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if free > 0 {
@@ -130,7 +130,7 @@ pub unsafe fn fn_80ae1430(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn fn_80ae1550(actor: usize, free: u32) {
+pub unsafe fn da_en_pata_met_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
@@ -154,7 +154,7 @@ pub unsafe fn fn_80ae1550(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AE1550`.
-pub unsafe fn fn_80ae1580(actor: usize, free: u32) {
+pub unsafe fn da_en_pata_met_pre_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 

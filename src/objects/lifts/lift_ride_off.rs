@@ -35,7 +35,7 @@ use crate::game::layouts::{DaLiftRideOffItem};
 ///
 /// # Confidence
 /// high - the prolog, the gate and the state object are literal.
-pub unsafe fn fn_806d6e90(actor: usize) {
+pub unsafe fn execute_state_wait_806d6e90(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     if fn_806d6890(actor) != 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D7D0));
@@ -68,7 +68,7 @@ pub unsafe fn fn_806d6e90(actor: usize) {
 /// medium - the comparison and the three stores are literal; the redraw callee
 /// `0x806D6680` is only identifiable as the panel updater from its `+0xF0B`
 /// read.
-pub unsafe fn fn_806d6f20(actor: usize) {
+pub unsafe fn execute_state_move_806d6f20(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
     let previous = DaLiftRideOff::at(actor).previous_count();
@@ -102,9 +102,9 @@ pub unsafe fn fn_806d6f20(actor: usize) {
 /// `actor` must be live and the number panel constructed.
 ///
 /// # Confidence
-/// medium - identical to [`fn_806d6f20`] except for the sense of the
+/// medium - identical to [`execute_state_move_806d6f20`] except for the sense of the
 /// comparison and the target state; both are literal.
-pub unsafe fn fn_806d6fd0(actor: usize) {
+pub unsafe fn execute_state_stop(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
     let previous = DaLiftRideOff::at(actor).previous_count();
@@ -260,7 +260,7 @@ pub unsafe fn fn_806d5680(actor: usize) {
 /// high - every allocation, store and call argument is explicit. The class
 /// identity is `// unknown:`; the `0xF10` size and the field layout come from
 /// the sibling `0x5C`-stride actor at `0x806F0140`.
-pub unsafe fn fn_806d5290() -> usize {
+pub unsafe fn class_init_806d5290() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xF10) as usize;
     if actor != 0 {
         // observed: the export prints `func_0x80066fc0()` with no argument;
@@ -1612,7 +1612,7 @@ pub unsafe fn fn_806d65a0(this: usize) {
 /// `this` must be writable over `+0xF00..+0xB4`.
 ///
 /// # Confidence
-/// high - the same oscillator as [`fn_80704050`] on the next slot pair.
+/// high - the same oscillator as [`nice_boat_oscillate_base_height`] on the next slot pair.
 pub unsafe fn fn_806d6530(this: usize) {
     let phase = DaLiftRideOff::at(this).bob_phase().wrapping_sub(0x100);
     DaLiftRideOff::at(this).set_bob_phase(phase);

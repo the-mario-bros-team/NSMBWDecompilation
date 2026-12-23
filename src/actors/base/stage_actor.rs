@@ -1,7 +1,7 @@
 //! `dStageActor_c`, an actor that belongs to an area of the stage.
 //!
-//! Its one function here, [`fn_80064da0`], is the test that says a box has left
-//! the actor's area; [`super::actor::fn_80064f50`] uses it.
+//! Its one function here, [`d_stage_actor_out_of_zone`], is the test that says a box has left
+//! the actor's area; [`super::actor::d_actor_actor_scr_out_check`] uses it.
 
 #![allow(unused_imports)]
 
@@ -38,11 +38,11 @@ use crate::game::player::*;
 /// high for the arithmetic and the branch directions (every constant is an
 /// `lfs` from `0x8042BB3C`/`0x8042BB40` and every `u16` goes through the
 /// `0x43300000` double conversion); medium for the *meaning* of `1`, which the
-/// caller [`fn_80064f50`] treats as a hit while the flags are literally
+/// caller [`d_actor_actor_scr_out_check`] treats as a hit while the flags are literally
 /// "outside the band".
 ///
 /// Symbol: `dStageActor_c::outOfZone(Point3d, float*, unsigned char)`
-pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: u32) -> u32 {
+pub unsafe fn d_stage_actor_out_of_zone(object: usize, position: usize, region: usize, owner: u32) -> u32 {
     let local = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
     let index = DScStage::at(local).unk_120e() as usize;
     let record = platform::read_u32(W18_STAGE_TABLE_80429E98) as usize

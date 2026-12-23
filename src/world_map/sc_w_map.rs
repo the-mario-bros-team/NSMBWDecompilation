@@ -1,6 +1,6 @@
 //! `dScWMap_c`: the world-map scene, 26 functions.
 //!
-//! Start at [`fn_807b9e40`] (its first function). The fields are typed by the
+//! Start at [`d_sc_w_map_ctor`] (its first function). The fields are typed by the
 //! [`DScWMap`] view of guest memory (`layouts/worldmap/dScWMap_c.json`); engine
 //! calls are named in [`super::engine`].
 //!
@@ -70,7 +70,7 @@ const STR_STAGE: usize = 0x8082_0B88;
 /// printed without a width, so `0x8042A254` is written as a byte (see
 /// `src/game/profile.rs` for the same alias) and `0x8042A234` as a pointer
 /// word (`// inferred:` from the value stored).
-pub unsafe fn fn_807b9e40(manager: usize) -> usize {
+pub unsafe fn d_sc_w_map_ctor(manager: usize) -> usize {
     let scene = DScWMap::at(manager);
     let scene_base = DScene::at(manager);
     // observed: Ghidra drops the `this` argument of the base constructor.
@@ -404,7 +404,7 @@ pub unsafe fn fn_807ba740(_this: usize, value: u32) -> u32 {
 /// # Confidence
 /// high - the three recomputed globals, the `-1` literal and the byte load into
 /// `r4` are literal.
-pub unsafe fn fn_807baf10() {
+pub unsafe fn d_sc_w_map_set_prev_collection_coin_num() {
     let handle = abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
     let value = abi_call2!(
         D_MJ2D_GAME_GET_TOTAL_WORLD_COLLECT_COIN,
@@ -438,7 +438,7 @@ pub unsafe fn fn_807baf10() {
 /// # Side effects
 /// Writes `0x8042A24D`, `0x8042A24E`, `0x8042_9F80`, `0x8083_2EB0`,
 /// `0x8042A259` and the scene words `+0x3B3`, `+0x40..+0x6D`, `+0xAFC`; runs
-/// [`fn_807baf10`] and [`fn_807ba5d0`] and the boot chain `0x800DC990`
+/// [`d_sc_w_map_set_prev_collection_coin_num`] and [`fn_807ba5d0`] and the boot chain `0x800DC990`
 /// (four player managers), `0x800E4830`, `0x800E4850`, `0x80102F10`,
 /// `0x80103E40`, `0x8019C9F0`, `0x80060EF0`, `0x801BE2F0`.
 ///
@@ -476,7 +476,7 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
         platform::write_u32(scene + 0x54, 0xFF);
         platform::write_u32(crate::platform::rel(0x8083_2EB0), 0);
         platform::write_u8(scene + 0x6C, 0);
-        crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || fn_807baf10());
+        crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || d_sc_w_map_set_prev_collection_coin_num());
         platform::write_u8(scene + 0x6D, 0);
     }
 
@@ -1527,7 +1527,7 @@ mod from_worldmap {
 /// # Confidence
 /// high - the packing helper and the three scene arguments are explicit.
 pub unsafe fn wm_effect_request(param_1: u32, param_2: u32) {
-    let packed = crate::engine::globals::fn_80102a60(param_1, param_2 as i32, 5);
+    let packed = crate::engine::globals::d_sc_w_map_assemble_boot_param(param_1, param_2 as i32, 5);
     crate::game::scene::scene_request(3, packed, 0);
 }
 }
@@ -1563,7 +1563,7 @@ mod from_hud {
 /// # Confidence
 /// high - the single `lbu` off `r13` is literal. `// unknown:` the meaning of the
 /// flag and its writer.
-pub unsafe fn fn_800105b0() -> u8 {
+pub unsafe fn d_sc_w_map_get_world_no() -> u8 {
     platform::read_u8(SDA_BASE - 0x5433)
 }
 }

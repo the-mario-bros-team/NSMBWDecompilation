@@ -84,7 +84,7 @@ const F32_80B2C9F8: usize = 0x80B2_C9F8;
 ///
 /// # Confidence
 /// high - the clip, the table index and the three stores are literal.
-pub unsafe fn fn_80a4b230(actor: usize) {
+pub unsafe fn da_en_crow_initialize_state_appear(actor: usize) {
     call4_f64(
         crate::platform::rel(W126_FN_80A4B0B0),
         read_f32(crate::platform::rel(DATA_80B2C9FC)) as f64,
@@ -128,7 +128,7 @@ pub unsafe fn fn_80a4b230(actor: usize) {
 /// # Confidence
 /// medium - the window and the state switch are literal; the callee
 /// `0x80A4B140` is untranslated and its result's role is inferred.
-pub unsafe fn fn_80a4b2b0(actor: usize) {
+pub unsafe fn da_en_crow_execute_state_appear(actor: usize) {
     let holder = crate::game::layouts::DaEnCrow::at(actor as usize).unk_544() as usize;
     let holder_obj = CrowberHolder::at(holder as usize);
     call1(
@@ -194,7 +194,7 @@ pub unsafe fn fn_80a4b2b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name and all three stores are literal.
-pub unsafe fn fn_80a4b3b0(actor: usize) {
+pub unsafe fn da_en_crow_initialize_state_loop(actor: usize) {
     call4_f64(
         crate::platform::rel(W126_FN_80A4B0B0),
         read_f32(crate::platform::rel(DATA_80B2CA3C)) as f64,
@@ -235,7 +235,7 @@ pub unsafe fn fn_80a4b3b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp bounds, the request id and every store are literal.
-pub unsafe fn fn_80a4b650(actor: usize) {
+pub unsafe fn da_en_crow_initialize_state_swoop(actor: usize) {
     let body = DBaseActor::at(actor);
     call4_f64(
         crate::platform::rel(W126_FN_80A4B0B0),
@@ -295,7 +295,7 @@ pub unsafe fn fn_80a4b650(actor: usize) {
 ///
 /// # Confidence
 /// high - the table, both constants and the three stores are literal.
-pub unsafe fn fn_80a4b9a0(actor: usize) {
+pub unsafe fn da_en_crow_initialize_state_escape(actor: usize) {
     call4_f64(
         crate::platform::rel(W126_FN_80A4B0B0),
         read_f32(crate::platform::rel(DATA_80B2CA3C)) as f64,
@@ -312,7 +312,7 @@ pub unsafe fn fn_80a4b9a0(actor: usize) {
 /// Frame handler that steers the crow with the signed side table.
 ///
 /// The `+0x544` holder and both contact records are refreshed, the position is
-/// integrated by the same scene displacement as [`fn_80a4b2b0`], and
+/// integrated by the same scene displacement as [`da_en_crow_execute_state_appear`], and
 /// `0x801611C0` computes the yaw step from `-+0xEC` and the `+0xE8` speed
 /// multiplied by the signed side factor at `0x8042C1A0 + +0x348`. The step is
 /// applied to `+0x100` with the `8`/`0x400` limits, the facing-selected table
@@ -340,7 +340,7 @@ pub unsafe fn fn_80a4b9a0(actor: usize) {
 /// # Confidence
 /// medium - every store and limit is literal; the angle helper's output is a
 /// signed short and the side table's role is inferred from its sign.
-pub unsafe fn fn_80a4ba20(actor: usize) {
+pub unsafe fn da_en_crow_execute_state_escape(actor: usize) {
     let body = DBaseActor::at(actor);
     let holder = crate::game::layouts::DaEnCrow::at(actor as usize).unk_544() as usize;
     let holder_obj = CrowberHolder::at(holder as usize);
@@ -405,7 +405,7 @@ pub unsafe fn fn_80a4ba20(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip, the table and the single store are literal.
-pub unsafe fn fn_80a4bb60(actor: usize) {
+pub unsafe fn da_en_crow_initialize_state_escape2(actor: usize) {
     call4_f64(
         crate::platform::rel(W126_FN_80A4B0B0),
         read_f32(crate::platform::rel(DATA_80B2C9FC)) as f64,
@@ -417,7 +417,7 @@ pub unsafe fn fn_80a4bb60(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2C9E0) + face * 4)));
 }
 
-/// Pre-attack speed step, byte-identical to [`fn_80a4bb60`].
+/// Pre-attack speed step, byte-identical to [`da_en_crow_initialize_state_escape2`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a4bd00` at `0x80A4BD00` (88 bytes)
@@ -439,7 +439,7 @@ pub unsafe fn fn_80a4bb60(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip, the table and the single store are literal.
-pub unsafe fn fn_80a4bd00(actor: usize) {
+pub unsafe fn da_en_crow_initialize_state_escape3(actor: usize) {
     call4_f64(
         crate::platform::rel(W126_FN_80A4B0B0),
         read_f32(crate::platform::rel(DATA_80B2C9FC)) as f64,
@@ -477,7 +477,7 @@ pub unsafe fn fn_80a4bd00(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and both calls are literal.
-pub unsafe fn fn_80a4bd70(actor: usize) {
+pub unsafe fn da_en_crow_execute_state_escape3(actor: usize) {
     let holder = crate::game::layouts::DaEnCrow::at(actor as usize).unk_544() as usize;
     let holder_obj = CrowberHolder::at(holder as usize);
     call1(
@@ -540,7 +540,7 @@ pub unsafe fn fn_80a4bd70(actor: usize) {
 /// corrected from the stream: the accumulator bounds are `0x10000000`/
 /// `0x8000000`, the sine argument comes from `+0x5C0` (only the cosine uses
 /// `+0x5BC`), and the two `i16` side tables run `{+, -}` not `{-, +}`.
-pub unsafe fn fn_80a4b740(this: usize) {
+pub unsafe fn da_en_crow_execute_state_swoop(this: usize) {
     let body = DBaseActor::at(this);
     let _ = w141_vcall0((this + DaEnCrow::OFFSET_UNK_544) as u32, 0x1C);
     let idx = crate::game::layouts::DaEnCrow::at(this as usize).unk_5c8() as usize;
@@ -648,7 +648,7 @@ pub unsafe fn fn_80a4b740(this: usize) {
 /// high - all 137 words are accounted for. One specification detail was
 /// corrected from the stream: the landing gate is `+0x5BC > 0xBFFFFFF`
 /// (`0xC000` turn units), not `0xC00`.
-pub unsafe fn fn_80a4b420(this: usize) {
+pub unsafe fn da_en_crow_execute_state_loop(this: usize) {
     let _ = w141_vcall0((this + DaEnCrow::OFFSET_UNK_544) as u32, 0x1C);
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
 
@@ -738,7 +738,7 @@ pub unsafe fn fn_80a4b420(this: usize) {
 /// high - the clamp, the `0x100000` step, the `0.375` sine scale and the `16`
 /// roll step are literal. One specification detail was corrected: the clamp is
 /// `0x10000000`, not `0x1000`.
-pub unsafe fn fn_80a4bbd0(this: usize) {
+pub unsafe fn da_en_crow_execute_state_escape2(this: usize) {
     let _ = w141_vcall0((this + DaEnCrow::OFFSET_UNK_544) as u32, 0x1C);
 
     let mut phase = crate::game::layouts::DaEnCrow::at(this as usize).unk_5bc().wrapping_add(0x10_0000);
@@ -979,7 +979,7 @@ pub unsafe fn fn_80a4c9a0(object: usize) -> usize {
 
 /// Compares the object's `:`-suffixed name with a candidate name.
 ///
-/// Same trim-then-compare shape as [`fn_80a4a610`]: `0x802E1C40` searches for
+/// Same trim-then-compare shape as [`da_en_crasher_post_delete`]: `0x802E1C40` searches for
 /// `0x3A` (`:`) in each string, and the two suffixes are then compared with
 /// `0x802E1AB4`.
 ///

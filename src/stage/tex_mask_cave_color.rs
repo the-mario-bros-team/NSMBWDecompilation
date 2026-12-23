@@ -15,7 +15,7 @@ use crate::game::stage::*;
 
 /// Programs the second mask-scene GX state block.
 ///
-/// Same call sequence as [`fn_800cb8a0`] with three changed selectors:
+/// Same call sequence as [`tex_mask_cave_load_material`] with three changed selectors:
 /// `0x801C8DC0(1,1,1,0xF)`, `0x801C8E70(1,4,0)` and `0x801C86C0(4,0,0,7,0)`.
 ///
 /// # Original
@@ -38,7 +38,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the differential literals and all remaining arguments are literal.
-pub unsafe fn fn_800cbae0(this: usize) {
+pub unsafe fn tex_mask_cave_color_load_material(this: usize) {
     platform::call0(0x801C_4070);
     platform::call2(0x801C_37C0, 9, 1);
     platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);

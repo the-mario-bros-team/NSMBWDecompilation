@@ -1,7 +1,7 @@
 //! `dWmRotater_c`: the helper that turns a map actor toward a heading, 1
 //! function.
 //!
-//! Start at [`fn_80103840`] (its first function). The fields are typed by the
+//! Start at [`d_wm_rotater_calc_rotate_core`] (its first function). The fields are typed by the
 //! [`DWmRotater`] view of guest memory (`layouts/worldmap/dWmRotater_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -50,7 +50,7 @@ use crate::game::layouts::{DWmRotater};
 /// # Confidence
 /// high for the body and constants (360.0 and 0.7111111 are resolved r2
 /// floats); the motion role is inferred.
-pub unsafe fn fn_80103840(param_1: usize) {
+pub unsafe fn d_wm_rotater_calc_rotate_core(param_1: usize) {
     let rotater = DWmRotater::at(param_1);
     // observed: signed 16-bit phase + signed 16-bit delta.
     let mut phase = read_i16(param_1 + 0x1C) as i32 + read_i16(param_1 + 0x04) as i32;

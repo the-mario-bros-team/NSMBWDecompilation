@@ -38,7 +38,7 @@ impl LangLocString {
 ///
 /// # Confidence
 /// medium - every offset is literal; the record base is the incoming `r3`.
-pub unsafe fn fn_80107ad0(table: usize) {
+pub unsafe fn lang_loc_string_construct(table: usize) {
     let offsets: [u16; 45] = [
         0x65D0, 0x65C8, 0x65C0, 0x65B8, 0x65B0, 0x65A8, 0x65A0, 0x6598, 0x6590, 0x6588,
         0x6580, 0x6578, 0x6570, 0x6568, 0x6560, 0x6558, 0x6550, 0x6548, 0x6540, 0x6538,

@@ -40,7 +40,7 @@ use crate::game::layouts::{PointResultFreeColumn};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dPointResultDateFile_c` table and vtable family.
-pub unsafe fn fn_8063a120(actor: usize) -> usize {
+pub unsafe fn point_result_date_file_free_construct(actor: usize) -> usize {
     let point_result_date_file_free = DPointResultDateFileFree::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -199,7 +199,7 @@ pub unsafe fn fn_8063a2b0(this: usize, free: i32) -> usize {
 /// Builds the four per-player records at `+0x2CC` and reorders them to
 /// controller order `{0,1,3,2}`.
 ///
-/// Reads the order table `0x80354E60` written by [`fn_807b2050`], fills each
+/// Reads the order table `0x80354E60` written by [`sc_crsin_execute_state_replay_res_wait_proc`], fills each
 /// record from the player base cell `0x80429FB0` (or clears it when
 /// `0x800B4710(i)` reports the player absent), then sorts the four records into
 /// `{0,1,3,2}` through a `0x70`-byte stack buffer. It finishes by running the two
@@ -226,7 +226,7 @@ pub unsafe fn fn_8063a2b0(this: usize, free: i32) -> usize {
 /// medium - every field, constant and callee is literal; the `0x1C`-byte record
 /// is copied as `0x1A` bytes with `+0x1A`/`+0x1B` left from the stack in the
 /// original (zero-filled here), and three callees stay address-only.
-pub unsafe fn fn_8063a960(this: usize) {
+pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
     let point_result_date_file_free = DPointResultDateFileFree::at(this);
     let base = platform::read_u32(0x8042_9FB0) as usize;
 
@@ -504,7 +504,7 @@ pub unsafe fn fn_8063a8c0(this: usize, index: u32) {
 /// # Confidence
 /// high - the `rlwinm`/`ori` pair is `& 0xFE | 1`, the four unrolled `stw`
 /// slots and the `rlwinm ...,2` id scaling are literal.
-pub unsafe fn fn_8063abe0(this: usize) {
+pub unsafe fn point_result_date_file_free_initialize_state_on_satge_wait(this: usize) {
     let point_result_date_file_free = DPointResultDateFileFree::at(this);
     let pane = point_result_date_file_free.unk_244() as usize;
     LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);

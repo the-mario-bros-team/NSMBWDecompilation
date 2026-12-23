@@ -13,7 +13,7 @@ use crate::game::layouts::{DaUnitChikuwa};
 
 
 /// Allocates `0x18C` bytes, constructs the actor in them and returns it, or 0.
-pub unsafe fn fn_80744b10() -> usize {
+pub unsafe fn class_init_80744b10() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x18C) as usize;
     if actor != 0 {
         // unknown: Ghidra prints no `this` argument for 0x8006C6D0; the call

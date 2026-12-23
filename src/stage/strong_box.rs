@@ -35,7 +35,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the guard, the constant, the id and the descriptor are literal.
-pub unsafe fn fn_8073db80(actor: usize) {
+pub unsafe fn da_strong_box_execute_state_coin_wait(actor: usize) {
     if SSceneStepManagerS::at(platform::read_u32(0x8042_9F10) as usize).unk_134() == 8 {
         platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_u32(crate::platform::rel(0x807C_DE94)));
         DaStrongBox::at(actor).set_unk_902(0);
@@ -70,7 +70,7 @@ pub unsafe fn fn_8073db80(actor: usize) {
 /// # Side effects
 /// Runs the per-frame prelude `0x8006CDE0`/`0x8006CD40`, emits
 /// `Wm_en_landsmoke` once on the first grounded frame, stops the `+0x410`
-/// animation and advances [`fn_8073da50`] when the variant is `1`; otherwise
+/// animation and advances [`strong_box_advance_open_flicker`] when the variant is `1`; otherwise
 /// clears `+0x905` unless the global at `0x80428730` is `0x2EE`. On a collect it
 /// writes the player state (`0x80429C94`/`0x80429CA8`/`0x80429CD4`/
 /// `0x80429F10`/`0x8042A070`/`0x80429D40`), plays cue `0xB8` or `0x255` and
@@ -83,7 +83,7 @@ pub unsafe fn fn_8073db80(actor: usize) {
 /// medium - every guard, id and store is literal, but the meaning of
 /// `0x8006CDE0`/`0x8006CD40` and of the six main.dol globals written here is
 /// `// inferred:` from the surrounding code.
-pub unsafe fn fn_8073dc50(actor: usize) {
+pub unsafe fn da_strong_box_execute_state_appear_wait(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     // unknown: 0x8006CDE0/0x8006CD40 are the shared per-frame prelude pair
     // (matrix/camera scope plus the actor update).
@@ -108,7 +108,7 @@ pub unsafe fn fn_8073dc50(actor: usize) {
     if strong_box.unk_8e0() == 1 {
         if strong_box.unk_902() != 0 {
             vmethod0(actor + DaStrongBox::OFFSET_UNK_410, 0x1C);
-            fn_8073da50(actor);
+            strong_box_advance_open_flicker(actor);
         }
     // observed 0x8073DCD8 `lhz r0,0xffff8730(r3)` + `cmpli 0x2EE`: a halfword.
     } else if platform::read_u16(0x8042_8730) as u32 != 0x2EE {
@@ -186,18 +186,18 @@ pub unsafe fn fn_8073dc50(actor: usize) {
 /// # Side effects
 /// When the variant is `1`: seeds the countdown with `0x1B`, calls
 /// `0x8019C150(0x8042A4A8, 1)` and re-binds the `open` clip through
-/// [`fn_8073d6b0`].
+/// [`strong_box_rebind_open_clip`].
 ///
 /// # Safety
 /// `actor` must be live and the `0x8042A4A8` manager initialised.
 ///
 /// # Confidence
 /// high - the guard and all three actions are literal.
-pub unsafe fn fn_8073de60(actor: usize) {
+pub unsafe fn da_strong_box_initialize_state_open(actor: usize) {
     if DaStrongBox::at(actor).unk_8e0() == 1 {
         platform::write_u32(actor + DaStrongBox::OFFSET_UNK_8F4, 0x1B);
         abi_call2!(0x8019_C150, platform::read_u32(0x8042_A4A8), 1);
-        crate::platform::in_frame(crate::platform::rel(0x8073_D6B0u32), || fn_8073d6b0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8073_D6B0u32), || strong_box_rebind_open_clip(actor));
     }
 }
 
@@ -219,7 +219,7 @@ pub unsafe fn fn_8073de60(actor: usize) {
 /// Reads the `+0x490` animation scale through `0x80168080`. At or above `4.0`
 /// (`DAT_807cde40`) it plays cue `0x256` and switches to `0x80831448` for the
 /// open variant or cue `0x43D` and `0x808313C8` for the wait variant, then runs
-/// [`fn_8073da10`] by address, [`fn_8073d730`] and stops `+0x410`.
+/// [`strong_box_decrement_sound_counter`] by address, [`strong_box_start_treasurebox_effect`] and stops `+0x410`.
 ///
 /// # Safety
 /// The animation block and sound manager must be live.
@@ -227,7 +227,7 @@ pub unsafe fn fn_8073de60(actor: usize) {
 /// # Confidence
 /// medium - the constants and descriptors are literal; the shared tail
 /// `0x8073DA10` was recovered from its raw words in wave 167.
-pub unsafe fn fn_8073ded0(actor: usize) {
+pub unsafe fn da_strong_box_execute_state_open(actor: usize) {
     let scale = call_f32_1(0x8016_8080, (actor + DaStrongBox::OFFSET_UNK_490) as u32) as f64;
     let sound = platform::read_u32(0x8042_9D60);
     if platform::read_f32(crate::platform::rel(0x807C_DE40)) as f64 <= scale {
@@ -245,7 +245,7 @@ pub unsafe fn fn_8073ded0(actor: usize) {
     }
     // partial: 0x8073DA10 only recovers its two guards before `halt_baddata`.
     abi_call1!(crate::platform::rel(0x8073_DA10), actor);
-    fn_8073d730(actor);
+    strong_box_start_treasurebox_effect(actor);
     vmethod0(actor + DaStrongBox::OFFSET_UNK_410, 0x1C);
 }
 
@@ -274,7 +274,7 @@ pub unsafe fn fn_8073ded0(actor: usize) {
 /// # Confidence
 /// high - the flag bit, the id, the position record and the conditional store
 /// are literal.
-pub unsafe fn fn_8073dfe0(actor: usize) {
+pub unsafe fn da_strong_box_initialize_state_kinopio_appear(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let strong_box = DaStrongBox::at(actor);
     DActor::at(actor).set_unk_380(0);
@@ -315,7 +315,7 @@ pub unsafe fn fn_8073dfe0(actor: usize) {
 /// # Side effects
 /// Resolves `+0x8D4` with `0x80162D00`; when that object's `+0x498` is `2` it
 /// switches to descriptor `0x80831408`. Always stops the `+0x410` animation,
-/// then runs [`fn_8073da10`] by address and [`fn_8073d730`].
+/// then runs [`strong_box_decrement_sound_counter`] by address and [`strong_box_start_treasurebox_effect`].
 ///
 /// # Safety
 /// `+0x8D4` must be zero or a live handle.
@@ -323,14 +323,14 @@ pub unsafe fn fn_8073dfe0(actor: usize) {
 /// # Confidence
 /// medium - the two-field test and the descriptor are literal; the tail
 /// `0x8073DA10` is translated in wave 167.
-pub unsafe fn fn_8073e080(actor: usize) {
+pub unsafe fn da_strong_box_execute_state_kinopio_appear(actor: usize) {
     let target = abi_call1!(0x8016_2D00, DaStrongBox::at(actor).unk_8d4());
     if target != 0 && SStrongBoxTargetS::at(target as usize).unk_498() == 2 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1408));
     }
     vmethod0(actor + DaStrongBox::OFFSET_UNK_410, 0x1C);
     abi_call1!(crate::platform::rel(0x8073_DA10), actor);
-    fn_8073d730(actor);
+    strong_box_start_treasurebox_effect(actor);
 }
 
 /// Collects the spawned item once its rise animation reaches `1.0`.
@@ -349,10 +349,10 @@ pub unsafe fn fn_8073e080(actor: usize) {
 ///
 /// # Side effects
 /// When the spawned object's `+0x434` value equals `1.0` (`DAT_807cde1c`), runs
-/// [`fn_8073d8d0`], increments the `+0x8FA` counter and, once it reaches the
+/// [`strong_box_play_coin_cue`], increments the `+0x8FA` counter and, once it reaches the
 /// `+0x8E8` reader count, plays `0x8019C150(0x8042A4A8, 3)` and switches to
-/// descriptor `0x80831488`. Always stops `+0x410`, then runs [`fn_8073da10`]
-/// by address and [`fn_8073d730`].
+/// descriptor `0x80831488`. Always stops `+0x410`, then runs [`strong_box_decrement_sound_counter`]
+/// by address and [`strong_box_start_treasurebox_effect`].
 ///
 /// # Safety
 /// `+0x8D4` must be zero or a live handle and the counter must stay in range.
@@ -360,7 +360,7 @@ pub unsafe fn fn_8073e080(actor: usize) {
 /// # Confidence
 /// medium - the comparison, the counter and the descriptor are literal; the
 /// tail `0x8073DA10` is translated in wave 167.
-pub unsafe fn fn_8073e130(actor: usize) {
+pub unsafe fn da_strong_box_execute_state_item_appear(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     let target = abi_call1!(0x8016_2D00, strong_box.unk_8d4());
     let mut arrived = false;
@@ -370,7 +370,7 @@ pub unsafe fn fn_8073e130(actor: usize) {
     }
 
     if arrived {
-        crate::platform::in_frame(crate::platform::rel(0x8073_D8D0u32), || fn_8073d8d0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8073_D8D0u32), || strong_box_play_coin_cue(actor));
         let next = strong_box.unk_8fa().wrapping_add(1);
         strong_box.set_unk_8fa(next);
         if strong_box.unk_8e8() <= next as i32 {
@@ -381,7 +381,7 @@ pub unsafe fn fn_8073e130(actor: usize) {
 
     vmethod0(actor + DaStrongBox::OFFSET_UNK_410, 0x1C);
     abi_call1!(crate::platform::rel(0x8073_DA10), actor);
-    fn_8073d730(actor);
+    strong_box_start_treasurebox_effect(actor);
 }
 
 /// Advances the item's rise animation until the speed reaches zero.
@@ -399,12 +399,12 @@ pub unsafe fn fn_8073e130(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_8073d880`] (which decays the speed), adds the new speed to `+0x8AC`
+/// Runs [`strong_box_accumulate_open_speed`] (which decays the speed), adds the new speed to `+0x8AC`
 /// and, when the speed had already reached `0.0` (`DAT_807cde10`), switches to
 /// descriptor `0x80831488`. Always stops `+0x410`; for item indices below `7` it
 /// also stops `+0x450` and re-emits the `Wm_ob_itemteil` and
-/// `Wm_ob_treasureboxwait` effects through [`fn_8073d760`]/[`fn_8073d7f0`],
-/// then runs [`fn_8073d730`].
+/// `Wm_ob_treasureboxwait` effects through [`strong_box_start_itemteil_effect`]/[`strong_box_start_treasureboxwait_effect`],
+/// then runs [`strong_box_start_treasurebox_effect`].
 ///
 /// # Safety
 /// All three animation/effect owners and the state object must be live.
@@ -412,9 +412,9 @@ pub unsafe fn fn_8073e130(actor: usize) {
 /// # Confidence
 /// high - the order of the stores and the index guard are literal; the C prints
 /// `FUN_8073d880()` with its argument dropped and the actor is passed here.
-pub unsafe fn fn_8073e280(actor: usize) {
+pub unsafe fn da_strong_box_execute_state_item_up(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
-    fn_8073d880(actor);
+    strong_box_accumulate_open_speed(actor);
     let stopped = platform::read_f32(crate::platform::rel(0x807C_DE10)) == strong_box.unk_8b8();
     strong_box.set_unk_8ac(strong_box.unk_8ac() + strong_box.unk_8b8());
     if stopped {
@@ -424,10 +424,10 @@ pub unsafe fn fn_8073e280(actor: usize) {
     vmethod0(actor + DaStrongBox::OFFSET_UNK_410, 0x1C);
     if strong_box.unk_8dc() < 7 {
         vmethod0(actor + DaStrongBox::OFFSET_UNK_450, 0x1C);
-        crate::platform::in_frame(crate::platform::rel(0x8073_D760u32), || fn_8073d760(actor));
-        crate::platform::in_frame(crate::platform::rel(0x8073_D7F0u32), || fn_8073d7f0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8073_D760u32), || strong_box_start_itemteil_effect(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8073_D7F0u32), || strong_box_start_treasureboxwait_effect(actor));
     }
-    fn_8073d730(actor);
+    strong_box_start_treasurebox_effect(actor);
 }
 
 /// Runs the close countdown and its two effect/animation tails.
@@ -446,16 +446,16 @@ pub unsafe fn fn_8073e280(actor: usize) {
 ///
 /// # Side effects
 /// Counts `+0x8F8` down; at exactly `1` calls `0x80102260(3, 0, 0, 4)`. Always
-/// runs [`fn_8073d730`] and stops `+0x410`; when the variant is not `1` and the
+/// runs [`strong_box_start_treasurebox_effect`] and stops `+0x410`; when the variant is not `1` and the
 /// item index is below `7` it also stops `+0x450` and re-emits the
-/// `Wm_ob_treasureboxwait` effect through [`fn_8073d7f0`].
+/// `Wm_ob_treasureboxwait` effect through [`strong_box_start_treasureboxwait_effect`].
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
 /// high - the countdown, the `1` test and both index guards are literal.
-pub unsafe fn fn_8073e360(actor: usize) {
+pub unsafe fn da_strong_box_execute_state_stop_wait(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     if strong_box.unk_8f8() != 0 {
         strong_box.set_unk_8f8(strong_box.unk_8f8() - 1);
@@ -464,11 +464,11 @@ pub unsafe fn fn_8073e360(actor: usize) {
         abi_call4!(0x8010_2260, 3, 0, 0, 4);
     }
 
-    fn_8073d730(actor);
+    strong_box_start_treasurebox_effect(actor);
     vmethod0(actor + DaStrongBox::OFFSET_UNK_410, 0x1C);
     if strong_box.unk_8e0() != 1 && strong_box.unk_8dc() < 7 {
         vmethod0(actor + DaStrongBox::OFFSET_UNK_450, 0x1C);
-        crate::platform::in_frame(crate::platform::rel(0x8073_D7F0u32), || fn_8073d7f0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8073_D7F0u32), || strong_box_start_treasureboxwait_effect(actor));
     }
 }
 
@@ -500,7 +500,7 @@ pub unsafe fn fn_8073e360(actor: usize) {
 ///
 /// # Confidence
 /// high - all eight parameters, names, descriptors and nodes are explicit.
-pub unsafe fn fn_8073e560() {
+pub unsafe fn da_strong_box_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_12C8),
         crate::platform::rel(0x8080_F1F0),
@@ -589,7 +589,7 @@ pub unsafe fn fn_8073e560() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8073eb90(state: usize, free: i32) -> usize {
+pub unsafe fn da_strong_box_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -631,7 +631,7 @@ pub unsafe fn fn_8073eb90(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daStand_c` state table.
-pub unsafe fn fn_8073cc40() -> usize {
+pub unsafe fn da_strong_box_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x908) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -711,7 +711,7 @@ pub unsafe fn fn_8073cc40() -> usize {
 /// # Confidence
 /// high - both branches, both clip names and all four animation calls are
 /// explicit.
-pub unsafe fn fn_8073d340(actor: usize) {
+pub unsafe fn strong_box_load_model(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -849,7 +849,7 @@ pub unsafe fn fn_8073d340(actor: usize) {
 ///
 /// # Confidence
 /// medium - every table index, string and call is literal.
-pub unsafe fn fn_8073d4d0(actor: usize, slot: usize) {
+pub unsafe fn strong_box_build_item_actor(actor: usize, slot: usize) {
     let strong_box = DaStrongBox::at(actor);
     let index = slot & 0xFFFF;
 
@@ -962,7 +962,7 @@ pub unsafe fn fn_8073d4d0(actor: usize, slot: usize) {
 // Wave 71 - daStrongBox_c state handlers (0x8073D6B0..0x8073E360)
 //
 // Every body below switches on the same eight-descriptor table registered by
-// [`fn_8073e560`] (`0x808312C8..0x80831488`, stride 0x40). The actor keeps its
+// [`da_strong_box_register_states`] (`0x808312C8..0x80831488`, stride 0x40). The actor keeps its
 // model holder at `+0x408`, its two animation blocks at `+0x410`/`+0x490`, the
 // `wait2`/`open` clip selector at `+0x8E0`, the item index at `+0x8DC`, the
 // effect position at `+0x8A8..+0x8B4` and the landing/countdown bytes at
@@ -993,7 +993,7 @@ pub unsafe fn fn_8073d4d0(actor: usize, slot: usize) {
 /// # Confidence
 /// high - the string at `0x8080EE34` is `open`, and the four calls are the
 /// standard bind/weight/rate idiom.
-pub unsafe fn fn_8073d6b0(actor: usize) {
+pub unsafe fn strong_box_rebind_open_clip(actor: usize) {
     let clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaStrongBox::OFFSET_UNK_408, crate::platform::rel(0x8080_EE34u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -1040,7 +1040,7 @@ pub unsafe fn fn_8073d6b0(actor: usize) {
 /// # Confidence
 /// high - the string at `0x8080EF88`, the slot and all six arguments are
 /// literal.
-pub unsafe fn fn_8073d730(actor: usize) {
+pub unsafe fn strong_box_start_treasurebox_effect(actor: usize) {
     let vtable = DaStrongBox::at(actor).unk_530() as usize;
     let start = platform::read_u32(vtable + 0xA0);
     abi_call6!(
@@ -1078,7 +1078,7 @@ pub unsafe fn fn_8073d730(actor: usize) {
 ///
 /// # Confidence
 /// high - both constants, the index test and all six arguments are literal.
-pub unsafe fn fn_8073d760(actor: usize) {
+pub unsafe fn strong_box_start_itemteil_effect(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[2] = strong_box.unk_8b0();
@@ -1117,7 +1117,7 @@ pub unsafe fn fn_8073d760(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same position build as [`fn_8073d760`], but emitted on owner `+0x780` with
+/// Same position build as [`strong_box_start_itemteil_effect`], but emitted on owner `+0x780` with
 /// the effect name `Wm_ob_treasureboxwait` (`0x8080EFAC`).
 ///
 /// # Safety
@@ -1125,7 +1125,7 @@ pub unsafe fn fn_8073d760(actor: usize) {
 ///
 /// # Confidence
 /// high - the two bodies differ only in the owner offset and the name.
-pub unsafe fn fn_8073d7f0(actor: usize) {
+pub unsafe fn strong_box_start_treasureboxwait_effect(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[2] = strong_box.unk_8b0();
@@ -1171,7 +1171,7 @@ pub unsafe fn fn_8073d7f0(actor: usize) {
 ///
 /// # Confidence
 /// high - both constants and the clamp are literal.
-pub unsafe fn fn_8073d880(actor: usize) {
+pub unsafe fn strong_box_accumulate_open_speed(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     let mut speed = platform::read_f32(crate::platform::rel(0x807C_DE18)) + strong_box.unk_8b8();
     if speed < platform::read_f32(crate::platform::rel(0x807C_DE10)) {
@@ -1205,7 +1205,7 @@ pub unsafe fn fn_8073d880(actor: usize) {
 /// # Confidence
 /// high - the ids, the antics of the position record and the two counters are
 /// literal; the meaning of ids `0x65`/`0x25`/`0x256` is `// unknown:`.
-pub unsafe fn fn_8073d8d0(actor: usize) {
+pub unsafe fn strong_box_play_coin_cue(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     abi_call1!(0x800B_2EE0, 0x65);
     let mut slots = strong_box.unk_8fa() as u32;
@@ -1268,7 +1268,7 @@ pub unsafe fn fn_8073d8d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the weight, the id and the position copy are literal.
-pub unsafe fn fn_8073d9a0(actor: usize) {
+pub unsafe fn strong_box_drop_anim_weight(actor: usize) {
     call_f32_u32(
         0x8016_8FE0,
         platform::read_f32(crate::platform::rel(0x807C_DE10)),
@@ -1302,8 +1302,8 @@ pub unsafe fn fn_8073d9a0(actor: usize) {
 /// # Side effects
 /// Decrements `+0x8EC`; at zero it reloads the countdown from the five-entry
 /// table `0x807CDE80`, advances the step byte (wrapping after `4`) and calls
-/// [`fn_8073d9a0`]. When the phase latch is still zero it instead resets the
-/// step byte, sets the latch and calls [`fn_8073d9a0`].
+/// [`strong_box_drop_anim_weight`]. When the phase latch is still zero it instead resets the
+/// step byte, sets the latch and calls [`strong_box_drop_anim_weight`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -1311,7 +1311,7 @@ pub unsafe fn fn_8073d9a0(actor: usize) {
 /// # Confidence
 /// high - the table, the two guards and the wrap test are literal; the C prints
 /// the tail call with its argument dropped, and the actor is passed here.
-pub unsafe fn fn_8073da50(actor: usize) {
+pub unsafe fn strong_box_advance_open_flicker(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     if strong_box.unk_8ec() != 0 {
         strong_box.set_unk_8ec(strong_box.unk_8ec() - 1);
@@ -1330,12 +1330,12 @@ pub unsafe fn fn_8073da50(actor: usize) {
         if 4 < next {
             strong_box.set_unk_900(0);
         }
-        fn_8073d9a0(actor);
+        strong_box_drop_anim_weight(actor);
         return;
     }
     strong_box.set_unk_900(0);
     platform::write_u32(actor + DaStrongBox::OFFSET_UNK_8F0, 1);
-    fn_8073d9a0(actor);
+    strong_box_drop_anim_weight(actor);
 }
 
 /// Decrements the `+0x8F4` counter and requests sound action `2` at one.
@@ -1360,7 +1360,7 @@ pub unsafe fn fn_8073da50(actor: usize) {
 /// # Confidence
 /// high - the variant test, the two counter reads, the `-1` and the `0x8042A4A8`
 /// sound handle are literal.
-pub unsafe fn fn_8073da10(this: usize) -> u32 {
+pub unsafe fn strong_box_decrement_sound_counter(this: usize) -> u32 {
     let strong_box = DaStrongBox::at(this);
     // observed 0x8073DA18/0x8073DA38: the early `bclr`s leave `r3 = this`.
     if strong_box.unk_8e0() != 1 {

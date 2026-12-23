@@ -41,7 +41,7 @@ use crate::game::layouts::{DaSlideBlockNode, DaSlideBlockOut};
 /// medium - every branch and store is literal; the float word stored into
 /// `+0xEC` is the `0.0f` constant at `0x807CDBE4` reused from the same local
 /// that first held the sound manager, which is `// observed:` from the export.
-pub unsafe fn fn_80738f00(actor: usize) {
+pub unsafe fn execute_state_wait_80738f00(actor: usize) {
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8006_CD40, actor as u32);
 
@@ -95,7 +95,7 @@ pub unsafe fn fn_80738f00(actor: usize) {
 /// medium - all constants and stores are literal; Ghidra prints the
 /// [`fn_80738690`] call without an operand, so the receiver is `// observed:`
 /// from the fact that `actor` stays live in a callee-saved register.
-pub unsafe fn fn_80738ff0(actor: usize) {
+pub unsafe fn initialize_state_carry_80738ff0(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8073_8690u32), || fn_80738690(actor));
 
     let half_y = 0.5f32 * DaSlideBlock::at(actor).half_extent_y();
@@ -131,7 +131,7 @@ pub unsafe fn fn_80738ff0(actor: usize) {
 ///
 /// # Confidence
 /// high - the resolver, the mask and the call are literal.
-pub unsafe fn fn_80739080(actor: usize) {
+pub unsafe fn finalize_state_carry_80739080(actor: usize) {
     let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32);
     abi_call2!(0x8012_E510, character, actor);
     crate::game::layouts::DActor::at(actor as usize).set_unk_12c(crate::game::layouts::DActor::at(actor as usize).unk_12c() & 0xFFFF_FFFC);
@@ -169,7 +169,7 @@ pub unsafe fn fn_80739080(actor: usize) {
 /// `0x80739360..0x8073937C` only rewrites the dead `f3` copy (`fmr f3,f4` /
 /// `fmr f4,f3`), so `+0xE8` keeps `pitch + 0.75 * character[+0xE8]`, and the
 /// pitch/yaw roles are `// inferred:` from the angle stores.
-pub unsafe fn fn_80739300(actor: usize) {
+pub unsafe fn initialize_state_throw_80739300(actor: usize) {
     let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     let direction = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let index = direction * 4;
@@ -233,7 +233,7 @@ pub unsafe fn fn_80739300(actor: usize) {
 /// medium - all three calls and the latch are literal; the five-argument
 /// `0x80199390` tuple is known only by address, so its extra owner argument is
 /// `// observed:` rather than named.
-pub unsafe fn fn_807394b0(actor: usize) {
+pub unsafe fn execute_state_throw_807394b0(actor: usize) {
     platform::call1(0x8006_CD90, actor as u32);
     abi_call1!(0x8006_CDE0, actor);
     platform::call1(0x8006_CD40, actor as u32);
@@ -284,7 +284,7 @@ pub unsafe fn fn_807394b0(actor: usize) {
 /// # Confidence
 /// medium - every call and mask is literal; the bitfield owner at `+0x590`
 /// keeps its `// unknown:` element type.
-pub unsafe fn fn_807395b0(actor: usize) {
+pub unsafe fn initialize_state_break(actor: usize) {
     platform::write_u32(actor + DaSlideBlock::OFFSET_INTERFACE_BITS, DaSlideBlock::at(actor).interface_bits() & 0xFFFF_FFFD);
     abi_call2!(0x800B_8250, actor + DaSlideBlock::OFFSET_INTERFACE_BITS, 2);
     abi_call1!(0x800B_82D0, actor + DaSlideBlock::OFFSET_INTERFACE_BITS);
@@ -323,7 +323,7 @@ pub unsafe fn fn_807395b0(actor: usize) {
 ///
 /// # Confidence
 /// high - three literal calls.
-pub unsafe fn fn_80739650(actor: usize) {
+pub unsafe fn execute_state_break(actor: usize) {
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     abi_call1!(0x8007_F950, actor + 0x4AC);
     abi_call2!(0x8006_4D10, actor, 1);
@@ -354,8 +354,8 @@ pub unsafe fn fn_80739650(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and the XOR/negate are literal; the twin
-/// [`fn_807397e0`] has the same body.
-pub unsafe fn fn_807396f0(actor: usize) {
+/// [`execute_state_drop2_807397e0`] has the same body.
+pub unsafe fn execute_state_drop_807396f0(actor: usize) {
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8006_CD40, actor as u32);
 
@@ -370,7 +370,7 @@ pub unsafe fn fn_807396f0(actor: usize) {
     }
 }
 
-/// Second entry point with the same body as [`fn_807396f0`] (the class
+/// Second entry point with the same body as [`execute_state_drop_807396f0`] (the class
 /// registers both, so both are reconstructed).
 ///
 /// # Original
@@ -386,15 +386,15 @@ pub unsafe fn fn_807396f0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Identical to [`fn_807396f0`]: toggles `+0x348` and negates `+0xE8` on an
+/// Identical to [`execute_state_drop_807396f0`]: toggles `+0x348` and negates `+0xE8` on an
 /// event, or zeroes `+0xEC` and starts clip `0x80831028`.
 ///
 /// # Safety
 /// `actor` must be live and its animator initialised.
 ///
 /// # Confidence
-/// high - the export is byte-for-byte the same sequence as [`fn_807396f0`].
-pub unsafe fn fn_807397e0(actor: usize) {
+/// high - the export is byte-for-byte the same sequence as [`execute_state_drop_807396f0`].
+pub unsafe fn execute_state_drop2_807397e0(actor: usize) {
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8006_CD40, actor as u32);
 
@@ -436,7 +436,7 @@ pub unsafe fn fn_807397e0(actor: usize) {
 /// # Confidence
 /// high - the three deltas, the `0x3C` counter and the three constants
 /// (`0.0166667f` at `0x807CDC4C`, `60.0f` at `0x807CDC50`) are literal.
-pub unsafe fn fn_80739880(actor: usize) {
+pub unsafe fn initialize_state_melt(actor: usize) {
     let step = 1.0f32 / 60.0f32;
     let step_z = DBaseActor::at(actor).scale().x() * step;
     let step_y = DBaseActor::at(actor).scale().y() * step;
@@ -480,7 +480,7 @@ pub unsafe fn fn_80739880(actor: usize) {
 ///
 /// # Confidence
 /// high - the subtraction order and the `iVar1 < 0` test are literal.
-pub unsafe fn fn_80739950(actor: usize) {
+pub unsafe fn execute_state_melt(actor: usize) {
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     abi_call1!(0x8007_F950, actor + 0x4AC);
     platform::call1(0x8006_CD40, actor as u32);
@@ -532,7 +532,7 @@ pub unsafe fn fn_80739950(actor: usize) {
 /// medium - every offset, both comparisons, the `{-1, 1}` table, the constants
 /// and the four call sites are literal; `0x80738780`, `0x80738D40` and
 /// `0x80738DB0` are address-named and the descriptor objects are REL BSS.
-pub unsafe fn fn_807390d0(this: usize) {
+pub unsafe fn execute_state_carry_807390d0(this: usize) {
     // unknown: 0x8005F900 maps the signed character id at `+0x38D` to the
     // character record.
     let character = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8;

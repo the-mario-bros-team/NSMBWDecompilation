@@ -2,7 +2,7 @@
 //!
 //! It cycles through three states: `Wait` (bob in place), `MoveDown` (sink toward the dive
 //! depth, chasing a player below) and `MoveUp` (kick back to its home height). Each state's
-//! handlers use `action_state` for their own steps. Start at [`fn_80a8c3c0`] (create), then the
+//! handlers use `action_state` for their own steps. Start at [`da_en_jelly_fish_create`] (create), then the
 //! state handlers; the eye tracking is [`fn_80a8d970`] to [`fn_80a8e190`]; the glowing light is
 //! the block `DaEnJellyFishLight` embedded at `+0x6A8` (the functions whose argument is called
 //! `actor` but that take `jelly.light()` work on that block).
@@ -115,7 +115,7 @@ const CLIP_LIGHT_DISPLAY_NOI: usize = W152_STR_80B4F5F4; // "kurage_light_displa
 ///
 /// # Confidence
 /// high - every store and clip name is explicit.
-pub unsafe fn fn_80a8cc20(actor: usize) {
+pub unsafe fn da_en_jelly_fish_initialize_state_move_up(actor: usize) {
     let speed = DBaseActor::at(actor).speed();
     let jelly = DaEnJellyFish::at(actor);
     speed.set_x(ro_f32(ZERO));
@@ -156,7 +156,7 @@ pub unsafe fn fn_80a8cc20(actor: usize) {
 /// medium - the flow is explicit, but the target-clear call
 /// `FUN_80a8dd80()` lost its receiver and the GQR artefacts hide nothing
 /// beyond the paired-single prologue.
-pub unsafe fn fn_80a8ccd0(actor: usize) {
+pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
     let speed = DBaseActor::at(actor).speed();
     let jelly = DaEnJellyFish::at(actor);
     if !jelly.has_target()
@@ -258,7 +258,7 @@ pub unsafe fn fn_80a8ccd0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two branches and the four constants are explicit.
-pub unsafe fn fn_80a8cf60(actor: usize) {
+pub unsafe fn da_en_jelly_fish_initialize_state_move_down(actor: usize) {
     let speed = DBaseActor::at(actor).speed();
     let jelly = DaEnJellyFish::at(actor);
     if !jelly.chasing() {
@@ -311,7 +311,7 @@ pub unsafe fn fn_80a8cf60(actor: usize) {
 /// medium - the flow is explicit, but two callees lost their receiver in the
 /// export and the state-4 branch folds three constant loads into the `else if`
 /// condition.
-pub unsafe fn fn_80a8d020(actor: usize) {
+pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let speed = DBaseActor::at(actor).speed();
     let jelly = DaEnJellyFish::at(actor);
@@ -440,7 +440,7 @@ pub unsafe fn fn_80a8d020(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and the two clip calls are explicit.
-pub unsafe fn fn_80a8d370(actor: usize) {
+pub unsafe fn da_en_jelly_fish_initialize_state_wait(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
     play_body_clip(
@@ -483,7 +483,7 @@ pub unsafe fn fn_80a8d370(actor: usize) {
 /// # Confidence
 /// medium - the bob flow is explicit, but the dropped receiver of
 /// `FUN_80a8d970()` and the `else if` constant loads are inferred.
-pub unsafe fn fn_80a8d430(actor: usize) {
+pub unsafe fn da_en_jelly_fish_execute_state_wait(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
     platform::in_frame(rel(0x80A8_D970u32), || fn_80a8d970(actor));
@@ -1815,7 +1815,7 @@ pub unsafe fn fn_80a8c3b0(target: f64, rate: f64, damping: f64, actor: usize) {
 /// # Confidence
 /// high - every store, branch and call is explicit; only the dropped receiver
 /// of the first call is inferred.
-pub unsafe fn fn_80a8c3c0(actor: usize) -> u32 {
+pub unsafe fn da_en_jelly_fish_create(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
     platform::in_frame(rel(0x80A8_C550u32), || fn_80a8c550(actor));

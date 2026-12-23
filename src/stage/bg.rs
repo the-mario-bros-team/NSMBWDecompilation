@@ -4,9 +4,9 @@
 //! scroll limits, zoom, auto-scroll and the look-at offset. Its fields are
 //! [`DBg`] (`layouts/stage/dBg_c.json`).
 //!
-//! Start here: [`fn_80077060`] (constructor), [`fn_8007ac40`]
-//! (`updateMultiScrollCamera`, the per-frame camera), [`fn_80079e80`]
-//! (`calcAutoScroll`) and [`fn_80077a00`] (`CreateBgCheckBuffer`). Function
+//! Start here: [`d_bg_construct`] (constructor), [`d_bg_c_update_multi_scroll_camera`]
+//! (`updateMultiScrollCamera`, the per-frame camera), [`d_bg_calc_auto_scroll`]
+//! (`calcAutoScroll`) and [`d_bg_create_bg_check_buffer`] (`CreateBgCheckBuffer`). Function
 //! names keep their old `fn_*` spellings because the checker adapters call them
 //! by path; the official names are in `docs/rust-plan/renames/stage.tsv`.
 //!
@@ -102,7 +102,7 @@ pub unsafe fn bg_unit_cell_address(owner: usize, index: u32) -> usize {
 /// medium - the guard, arguments and store are literal; the roles "size" and
 /// "actor heap" are inferred from the `0x802B9270` heap argument in `0x80077A00`
 /// and from the vtable destroy in `0x80077020`.
-pub unsafe fn fn_80076fd0() {
+pub unsafe fn d_bg_bg_create_heap() {
     if read_u32(W70_G_ACTOR_HEAP) != 0 {
         return;
     }
@@ -145,7 +145,7 @@ pub unsafe fn fn_80076fd0() {
 ///
 /// # Confidence
 /// high - the guard, the slot index and the clear are literal.
-pub unsafe fn fn_80077020() {
+pub unsafe fn d_bg_bg_destroy_heap() {
     let heap = read_u32(W70_G_ACTOR_HEAP) as usize;
     if heap == 0 {
         return;
@@ -184,8 +184,8 @@ pub unsafe fn fn_80077020() {
 ///
 /// # Confidence
 /// high - the guard is literal and the operand is the preserved `r3`, the same
-/// shape as [`fn_8007f700`].
-pub unsafe fn fn_800773a0(element: usize, flag: i32) -> usize {
+/// shape as [`d_bg_actor_manager_bg_obj_name_t_destruct`].
+pub unsafe fn d_bg_d_bg_auto_scroll_destruct(element: usize, flag: i32) -> usize {
     if element != 0 && flag > 0 {
         platform::call1(DELETE_ONE, element as u32);
     }
@@ -200,7 +200,7 @@ pub unsafe fn fn_800773a0(element: usize, flag: i32) -> usize {
 ///
 /// The object is unregistered from [`G_CAMERA_OWNER`] first, then its texture
 /// manager at `+0x90A50` is released, its two-element `0x1C`-stride array at
-/// `+0x900AC` is destroyed with [`fn_800773a0`] as the element deleter, and the
+/// `+0x900AC` is destroyed with [`d_bg_d_bg_auto_scroll_destruct`] as the element deleter, and the
 /// shared base object is destroyed. A positive `flag` frees the block.
 ///
 /// # Original
@@ -226,7 +226,7 @@ pub unsafe fn fn_800773a0(element: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - all four calls, their constant arguments and the guard are literal.
-pub unsafe fn fn_800773e0(this: usize, flag: i32) -> usize {
+pub unsafe fn d_bg_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
         write_u32(G_CAMERA_OWNER, 0);
         platform::call2(0x8008_7410, (this + DBg::OFFSET_TEX_MNG) as u32, 0xffff_ffff);
@@ -282,7 +282,7 @@ pub unsafe fn fn_800773e0(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// medium - all offsets and masks are literal; the flag names and the meaning of
 /// `0x80081960` are inferred.
-pub unsafe fn fn_800774a0(this: usize, index: u32) -> u32 {
+pub unsafe fn d_bg_cvt_bg_check_from_unit_no(this: usize, index: u32) -> u32 {
     let cell = bg_unit_cell_pair(this, index & 0x3ff);
     let mut flags = platform::call3(
         0x8008_1960,
@@ -328,7 +328,7 @@ pub unsafe fn fn_800774a0(this: usize, index: u32) -> u32 {
 /// # Confidence
 /// high - the three branches and both offsets are literal; the layer meaning is
 /// inferred from the BG-manager layout in the module header.
-pub unsafe fn fn_80077980(_this: u32, kind: i32) -> u32 {
+pub unsafe fn d_bg_check_exist_layer(_this: u32, kind: i32) -> u32 {
     if kind == 0 {
         return 1;
     }
@@ -377,7 +377,7 @@ pub unsafe fn fn_80077980(_this: u32, kind: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the loop bound, all four offsets and the early return are literal.
-pub unsafe fn fn_80078410(x: f64, y: f64, owner: usize, tag: u8) {
+pub unsafe fn d_bg_set_water_in_wave(x: f64, y: f64, owner: usize, tag: u8) {
     let used = owner + DBg::OFFSET_WAVE_USED;
     for slot in 0..0x14usize {
         if read_u8(used + slot) == 0 {
@@ -421,7 +421,7 @@ pub unsafe fn fn_80078410(x: f64, y: f64, owner: usize, tag: u8) {
 /// # Confidence
 /// high - three tests and three stores, all literal; the bit's meaning is
 /// inferred from its other use in [`G_TILE_SELECT_FLAGS`].
-pub unsafe fn fn_800784d0(this: usize) {
+pub unsafe fn d_bg_init_wm_switch_pushed(this: usize) {
     let bg = DBg::at(this);
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
     bg.set_wm_switch_pushed(0);
@@ -443,7 +443,7 @@ pub unsafe fn fn_800784d0(this: usize) {
 /// The player is looked up from [`W70_G_LOCAL_PLAYER_INDEX`] through
 /// `0x8005F900`; when it exists the vertical scroll helper `0x80077B00` runs,
 /// then `0x80079780` updates the follow target, and the two clamps
-/// [`fn_800799e0`]/[`fn_80079aa0`] are applied.
+/// [`d_bg_calc_lookat_offs_x`]/[`d_bg_calc_lookat_offs_y`] are applied.
 ///
 /// # Original
 /// - Ghidra: `FUN_80079710` at `0x80079710` (108 bytes)
@@ -468,15 +468,15 @@ pub unsafe fn fn_800784d0(this: usize) {
 /// # Confidence
 /// medium - the call order and the guard are literal; the individual step roles
 /// are inferred from the two translated clamps and the field offsets.
-pub unsafe fn fn_80079710(this: usize) {
+pub unsafe fn d_bg_calc_lookat_offs(this: usize) {
     let player = platform::call1(0x8005_F900, read_u32(W70_G_LOCAL_PLAYER_INDEX));
     if player == 0 {
         return;
     }
     platform::call1(0x8007_7B00, this as u32);
     platform::call1(0x8007_9780, this as u32);
-    fn_800799e0(this, player as usize);
-    fn_80079aa0(this, player as usize);
+    d_bg_calc_lookat_offs_x(this, player as usize);
+    d_bg_calc_lookat_offs_y(this, player as usize);
 }
 
 // ---------------------------------------------------------------------------
@@ -513,7 +513,7 @@ pub unsafe fn fn_80079710(this: usize) {
 /// # Confidence
 /// medium - the control flow is literal; the "yaw" role of `+0xC4` and the
 /// constant names are inferred from the arithmetic.
-pub unsafe fn fn_800799e0(this: usize, subject: usize) {
+pub unsafe fn d_bg_calc_lookat_offs_x(this: usize, subject: usize) {
     let bg = DBg::at(this);
     let target = read_f32(W70_F_SCROLL_STEP) * DBaseActor::at(subject).pos_change().x();
     let previous = bg.last_scroll_x();
@@ -590,7 +590,7 @@ pub unsafe fn fn_800799e0(this: usize, subject: usize) {
 /// # Confidence
 /// medium - the arithmetic and all three branches are literal; the height role
 /// of `+0x1530` is inferred from its use in the actor code.
-pub unsafe fn fn_80079aa0(this: usize, subject: usize) {
+pub unsafe fn d_bg_calc_lookat_offs_y(this: usize, subject: usize) {
     let bg = DBg::at(this);
     let delta = DActorStageFieldsS::at(subject).unk_1530() - bg.lookat_base_height();
     let reach = read_f32(W70_F_PANEL_STEP) * bg.screen_height();
@@ -659,7 +659,7 @@ pub unsafe fn fn_80079aa0(this: usize, subject: usize) {
 /// # Confidence
 /// high - every store and the three-byte stage test are literal; only the
 /// constant's meaning is unknown.
-pub unsafe fn fn_80079b60(this: usize) {
+pub unsafe fn d_bg_init_auto_scroll(this: usize) {
     let bg = DBg::at(this);
     let scene = read_u32(G_BG_SCENE) as usize;
     let info = read_u32(G_STAGE_INFO) as usize;
@@ -719,7 +719,7 @@ pub unsafe fn fn_80079b60(this: usize) {
 /// # Confidence
 /// high - the mask and the sentinel test are literal; the callee itself is
 /// translated elsewhere by address.
-pub unsafe fn fn_80077610(this: u32, x: u32, y: u32, layer: u32) -> u32 {
+pub unsafe fn d_bg_get_masked_unit_number(this: u32, x: u32, y: u32, layer: u32) -> u32 {
     // observed: `li r7,1`, with `r3..r6` passed straight through.
     let mut value = crate::platform::call5(W83_CALL_800775A0 as usize, this, x, y, layer, 1);
     if (value & 0xffff) != 0xffff {
@@ -762,7 +762,7 @@ pub unsafe fn fn_80077610(this: u32, x: u32, y: u32, layer: u32) -> u32 {
 /// # Confidence
 /// high - the vtable slot, the `(handle, 1)` arguments, the loop bound and the
 /// clears are literal.
-pub unsafe fn fn_80077d80(this: usize) {
+pub unsafe fn d_bg_remove_bg_tex(this: usize) {
     let bg = DBg::at(this);
     let node = bg.bg_tex_node() as usize;
     if node != 0 {
@@ -821,7 +821,7 @@ pub unsafe fn fn_80077d80(this: usize) {
 ///
 /// # Confidence
 /// high - the scan, the three stores and all three kind arms are literal.
-pub unsafe fn fn_80078250(this: usize, kind: i32, x: u32, y: u32, value: u32) {
+pub unsafe fn d_bg_entry_waku_coin(this: usize, kind: i32, x: u32, y: u32, value: u32) {
     if DBg::at(this as usize).waku_coin_count() > 0xff {
         return;
     }
@@ -877,7 +877,7 @@ pub unsafe fn fn_80078250(this: usize, kind: i32, x: u32, y: u32, value: u32) {
 /// # Confidence
 /// high - the single load and the offset are literal; only the byte's role is
 /// unknown.
-pub unsafe fn fn_80078510(this: usize) -> u8 {
+pub unsafe fn d_bg_is_wm_switch_pushed(this: usize) -> u8 {
     DBg::at(this as usize).wm_switch_pushed()
 }
 
@@ -909,7 +909,7 @@ pub unsafe fn fn_80078510(this: usize) -> u8 {
 /// # Confidence
 /// high - the scale, the offset and the `+0x38` bias are literal. The `0x38`
 /// header size is inferred from the constant alone.
-pub unsafe fn fn_80078520(this: usize, index: u32) -> usize {
+pub unsafe fn d_bg_get_panel_obj_mgr(this: usize, index: u32) -> usize {
     read_u32(this + DBg::OFFSET_BG_TEX_0 + index as usize * 4) as usize + 0x38
 }
 
@@ -944,7 +944,7 @@ pub unsafe fn fn_80078520(this: usize, index: u32) -> usize {
 ///
 /// # Confidence
 /// high - the mask test, the loop bound and both state bytes are literal.
-pub unsafe fn fn_80078540() -> u32 {
+pub unsafe fn d_bg_d_bg_is_fly_player() -> u32 {
     let mask = crate::game::actor::call0_r(W83_CALL_8005FC70);
     let mut found = 0u32;
     for index in 0..4u32 {
@@ -965,7 +965,7 @@ pub unsafe fn fn_80078540() -> u32 {
 
 /// Reports whether any active player is in state `6`.
 ///
-/// The state-`2` half of [`fn_80078540`] is dropped: only the `6` state counts.
+/// The state-`2` half of [`d_bg_d_bg_is_fly_player`] is dropped: only the `6` state counts.
 ///
 /// # Original
 /// - Ghidra: `FUN_800785e0` at `0x800785E0` (140 bytes)
@@ -987,7 +987,7 @@ pub unsafe fn fn_80078540() -> u32 {
 ///
 /// # Confidence
 /// high - the mask test, the loop bound and the state byte are literal.
-pub unsafe fn fn_800785e0() -> u32 {
+pub unsafe fn d_bg_d_bg_is_cloud_fly_player() -> u32 {
     let mask = crate::game::actor::call0_r(W83_CALL_8005FC70);
     let mut found = 0u32;
     for index in 0..4u32 {
@@ -1035,7 +1035,7 @@ pub unsafe fn fn_800785e0() -> u32 {
 /// # Confidence
 /// medium - the offsets and call chain are literal; the callee roles come from
 /// their neighbouring `0x8008E5xx`/`0x8008EAxx` accessors.
-pub unsafe fn fn_80078780(param_1: u32) -> u16 {
+pub unsafe fn d_bg_d_bg_get_up_limit_scroll(param_1: u32) -> u16 {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage =
         read_u32(G_STAGE_OBJECTS) as usize + SStageInfoS::at(info as usize).stage_index() as usize * 0x3b0;
@@ -1054,7 +1054,7 @@ pub unsafe fn fn_80078780(param_1: u32) -> u16 {
 
 /// Returns the current stage object's `+0xA4` word.
 ///
-/// The stage object is resolved exactly as in [`fn_80078780`], including the
+/// The stage object is resolved exactly as in [`d_bg_d_bg_get_up_limit_scroll`], including the
 /// null arm when `+0x2C` is zero.
 ///
 /// # Original
@@ -1077,7 +1077,7 @@ pub unsafe fn fn_80078780(param_1: u32) -> u16 {
 ///
 /// # Confidence
 /// high - the address arithmetic and the single load are literal.
-pub unsafe fn fn_80078800() -> u32 {
+pub unsafe fn d_bg_d_bg_get_scrl_area_data_size() -> u32 {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage =
         read_u32(G_STAGE_OBJECTS) as usize + SStageInfoS::at(info as usize).stage_index() as usize * 0x3b0;
@@ -1093,7 +1093,7 @@ pub unsafe fn fn_80078800() -> u32 {
 
 /// Runs the section-5 release on the current stage object.
 ///
-/// The stage object is resolved as in [`fn_80078780`] and handed to
+/// The stage object is resolved as in [`d_bg_d_bg_get_up_limit_scroll`] and handed to
 /// `0x8008EAF0`.
 ///
 /// # Original
@@ -1116,7 +1116,7 @@ pub unsafe fn fn_80078800() -> u32 {
 ///
 /// # Confidence
 /// high - the address arithmetic and the single call are literal.
-pub unsafe fn fn_80078830(area: u32) -> u32 {
+pub unsafe fn d_bg_d_bg_get_scrl_area_data_p(area: u32) -> u32 {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage =
         read_u32(G_STAGE_OBJECTS) as usize + SStageInfoS::at(info as usize).stage_index() as usize * 0x3b0;
@@ -1155,7 +1155,7 @@ pub unsafe fn fn_80078830(area: u32) -> u32 {
 /// medium - the export prints the result as a `double`, but a 12-byte body
 /// leaves no room for a float-to-double conversion, so the field is returned as
 /// a single in `f1`.
-pub unsafe fn fn_80078ce0(this: usize) -> f32 {
+pub unsafe fn d_bg_get_left_limit_single(this: usize) -> f32 {
     DBg::at(this as usize).left_limit_single()
 }
 
@@ -1166,7 +1166,7 @@ pub unsafe fn fn_80078ce0(this: usize) -> f32 {
 /// Returns the scene float at `+0x90050`.
 ///
 /// This is the second of the two scene values started by the `+0x90040`/
-/// `+0x90050` pair; the wave-83 neighbour [`fn_80078ce0`] reads the first.
+/// `+0x90050` pair; the wave-83 neighbour [`d_bg_get_left_limit_single`] reads the first.
 ///
 /// # Original
 /// - Ghidra: `FUN_80078cf0` at `0x80078CF0` (12 bytes)
@@ -1186,9 +1186,9 @@ pub unsafe fn fn_80078ce0(this: usize) -> f32 {
 /// `this` must be readable at `+0x90050`.
 ///
 /// # Confidence
-/// medium - same `double`/`float` caveat as [`fn_80078ce0`]; the 12-byte body
+/// medium - same `double`/`float` caveat as [`d_bg_get_left_limit_single`]; the 12-byte body
 /// rules out a conversion.
-pub unsafe fn fn_80078cf0(this: usize) -> f32 {
+pub unsafe fn d_bg_get_left_limit_multi(this: usize) -> f32 {
     DBg::at(this as usize).left_limit_multi()
 }
 
@@ -1218,7 +1218,7 @@ pub unsafe fn fn_80078cf0(this: usize) -> f32 {
 /// # Confidence
 /// medium - both calls are literal, but neither callee is translated yet, so
 /// their effects are only described by their exports.
-pub unsafe fn fn_80078eb0(param_1: u32) {
+pub unsafe fn d_bg_get_zoom_target_min(param_1: u32) {
     // observed: r3 is still `param_1`, and the f1 result goes on to 0x80078860.
     let value = crate::platform::guest_fn!(W83_CALL_80078D00, fn(u32) -> f32)(param_1);
     crate::platform::guest_fn!(W83_CALL_80078860, fn(u32, f32))(param_1, value);
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_80078eb0(param_1: u32) {
 
 /// Selects the second mode table and then runs the camera/store pass.
 ///
-/// The only difference from [`fn_80078eb0`] is the selector: this body uses
+/// The only difference from [`d_bg_get_zoom_target_min`] is the selector: this body uses
 /// `0x80078EF0`, the table pair at `0x802EF6D0`/`0x802EF700`.
 ///
 /// # Original
@@ -1252,7 +1252,7 @@ pub unsafe fn fn_80078eb0(param_1: u32) {
 ///
 /// # Confidence
 /// medium - both calls are literal; the callee effects come from their exports.
-pub unsafe fn fn_80079020(param_1: u32) {
+pub unsafe fn d_bg_get_zoom_target_mid(param_1: u32) {
     // observed: r3 is still `param_1`, and the f1 result goes on to 0x80078860.
     let value = crate::platform::guest_fn!(W83_CALL_80078EF0, fn(u32) -> f32)(param_1);
     crate::platform::guest_fn!(W83_CALL_80078860, fn(u32, f32))(param_1, value);
@@ -1283,7 +1283,7 @@ pub unsafe fn fn_80079020(param_1: u32) {
 ///
 /// # Confidence
 /// high - the single store is literal; the flag's meaning is unknown.
-pub unsafe fn fn_8007a6b0(this: usize) {
+pub unsafe fn d_bg_auto_scroll_stop(this: usize) {
     DBg::at(this as usize).set_auto_scroll_active(0);
 }
 
@@ -1326,7 +1326,7 @@ pub unsafe fn fn_8007a6b0(this: usize) {
 /// # Confidence
 /// high - every offset is a literal store in the export; the only inferred
 /// argument is the `0x8006C420` prologue call, whose `r3` the export drops.
-pub unsafe fn fn_80077060(this: usize) -> usize {
+pub unsafe fn d_bg_construct(this: usize) -> usize {
     let bg = DBg::at(this);
     let zero = read_u32(W91_F_ZERO_ALT);
     let one = read_u32(W91_F_ONE_ALT);
@@ -1411,9 +1411,9 @@ pub unsafe fn fn_80077060(this: usize) -> usize {
     for offset in [DBg::OFFSET_BG_TEX_0, DBg::OFFSET_BG_TEX_1, DBg::OFFSET_BG_TEX_2, DBg::OFFSET_BG_TEX_NODE] {
         write_u32(this + offset, 0);
     }
-    fn_80079b60(this);
+    d_bg_init_auto_scroll(this);
     bg.set_unk_909cc(0);
-    fn_800784d0(this);
+    d_bg_init_wm_switch_pushed(this);
     this
 }
 
@@ -1436,7 +1436,7 @@ pub unsafe fn fn_80077060(this: usize) -> usize {
 ///
 /// # Arguments
 /// - `_param_1`: never read by this body (the callers keep it for
-///   [`fn_800774a0`]).
+///   [`d_bg_cvt_bg_check_from_unit_no`]).
 /// - `param_2`, `param_3`: cell coordinate pair.
 /// - `param_4`: BG-unit slot handed to [`bg_unit_model`].
 /// - `param_5`: optional out-pointer for the tile index.
@@ -1455,7 +1455,7 @@ pub unsafe fn fn_80077060(this: usize) -> usize {
 /// # Confidence
 /// medium - both calls are literal; the return value is the callee's `r3`,
 /// which the export models as `void`.
-pub unsafe fn fn_80077520(
+pub unsafe fn d_bg_get_unit_pointer(
     _param_1: u32,
     param_2: u32,
     param_3: u32,
@@ -1476,8 +1476,8 @@ pub unsafe fn fn_80077520(
 ///
 /// The index is first normalised through `0x80101AA0` (the same wrap helper the
 /// camera code uses) and truncated to 16 bits; the resulting cell is then
-/// resolved through [`fn_80077520`] and its halfword handed to
-/// [`fn_800774a0`].
+/// resolved through [`d_bg_get_unit_pointer`] and its halfword handed to
+/// [`d_bg_cvt_bg_check_from_unit_no`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80077650` at `0x80077650` (148 bytes)
@@ -1504,22 +1504,22 @@ pub unsafe fn fn_80077520(
 /// # Confidence
 /// medium - the conversion chain and both calls are literal; the wrap helper's
 /// exact rounding is not visible in the export.
-pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) {
+pub unsafe fn d_bg_get_bg_check_data(this: usize, index: u32, param_3: u32, param_4: u32) {
     // observed: `CONCAT44(0x43300000, index) - 2^52` at `0x8042BD20` is the
     // unsigned-int-to-double bias, and `fsubs f1,f0,f1` at `0x80077688` then
     // rounds it to a single before the wrap helper sees it.
     let widened = call1_f64(W91_WRAP_HELPER, (index as f32) as f64);
     let cell_index = (widened as i32 as u32) & 0xffff;
-    let cell = crate::platform::in_frame(0x8007_7520, || fn_80077520(this as u32, cell_index, param_3, param_4, 0, 0));
+    let cell = crate::platform::in_frame(0x8007_7520, || d_bg_get_unit_pointer(this as u32, cell_index, param_3, param_4, 0, 0));
     let tile = read_u16(cell);
-    crate::platform::in_frame(0x8007_74A0, || fn_800774a0(this, tile as u32));
+    crate::platform::in_frame(0x8007_74A0, || d_bg_cvt_bg_check_from_unit_no(this, tile as u32));
 }
 
 // ---------------------------------------------------------------------------
 // 0x800776F0
 // ---------------------------------------------------------------------------
 
-/// Tail-branch thunk for [`fn_80077650`] (cell-index wrap and tile store).
+/// Tail-branch thunk for [`d_bg_get_bg_check_data`] (cell-index wrap and tile store).
 ///
 /// The four-byte body is a single unconditional branch to `0x80077650`;
 /// expressing it as a call to the translated function keeps the same
@@ -1532,7 +1532,7 @@ pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) {
 /// - observed: `functions.tsv` gives 4 bytes, and the word at `0x800776F0` in
 ///   `work/dol/main.elf` is `0x4BFFFF60`, i.e. `b 0x80077650` (opcode 18,
 ///   `LI = -0xA0`). The export prints the target body, which is the cell wrap
-///   and tile store already translated as [`fn_80077650`].
+///   and tile store already translated as [`d_bg_get_bg_check_data`].
 ///
 /// # Arguments
 /// - `this`: scene/owner, forwarded unchanged in `r3`.
@@ -1552,8 +1552,8 @@ pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) {
 /// # Confidence
 /// high - the 4-byte `b 0x80077650` is verified in the ELF and the export is
 /// the target body verbatim.
-pub unsafe fn fn_800776f0(this: usize, index: u32, param_3: u32, param_4: u32) {
-    fn_80077650(this, index, param_3, param_4);
+pub unsafe fn d_bg_get_unit_type_info(this: usize, index: u32, param_3: u32, param_4: u32) {
+    d_bg_get_bg_check_data(this, index, param_3, param_4);
 }
 
 // ---------------------------------------------------------------------------
@@ -1592,7 +1592,7 @@ pub unsafe fn fn_800776f0(this: usize, index: u32, param_3: u32, param_4: u32) {
 /// # Confidence
 /// medium - the allocation, both format calls and the copy loop are literal;
 /// the `r13-0x7D30` format string is the inline `"%s"` at `0x80427950`.
-pub unsafe fn fn_80077a00(this: usize) {
+pub unsafe fn d_bg_create_bg_check_buffer(this: usize) {
     let block = platform::call3(W91_ALLOC, 0x2000, read_u32(W91_G_HEAP), 4);
     DBg::at(this as usize).set_cell_table(block);
     let stage = SStageInfoS::at(platform::read_u32(G_STAGE_INFO) as usize).stage_index() as u32;
@@ -1668,7 +1668,7 @@ pub unsafe fn fn_80077a00(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and both stores are literal.
-pub unsafe fn fn_80077b00(this: usize) {
+pub unsafe fn d_bg_disp_scale_calc(this: usize) {
     let mut zoom = DBg::at(this as usize).zoom_rate();
     if read_f32(W91_F_ZERO_ALT) == zoom {
         zoom = read_f32(W91_F_ONE_ALT);
@@ -1714,7 +1714,7 @@ pub unsafe fn fn_80077b00(this: usize) {
 /// # Confidence
 /// medium - the three tables and the selector are literal; the index is
 /// unchecked and the entry meaning is inferred.
-pub unsafe fn fn_80078d00(this: usize) -> f64 {
+pub unsafe fn d_bg_get_zoom_target_min_common(this: usize) -> f64 {
     let bg = DBg::at(this);
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
@@ -1734,10 +1734,10 @@ pub unsafe fn fn_80078d00(this: usize) -> f64 {
 // 0x80078EF0
 // ---------------------------------------------------------------------------
 
-/// Same selector as [`fn_80078d00`] over the `0x802EF6D0` table pair.
+/// Same selector as [`d_bg_get_zoom_target_min_common`] over the `0x802EF6D0` table pair.
 ///
 /// Modes `0/1/6/7` read the eleven-float block, mode `2` the eight-float block,
-/// and every other mode falls back to [`fn_80078d00`].
+/// and every other mode falls back to [`d_bg_get_zoom_target_min_common`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80078ef0` at `0x80078EF0` (296 bytes)
@@ -1761,7 +1761,7 @@ pub unsafe fn fn_80078d00(this: usize) -> f64 {
 /// # Confidence
 /// medium - the table addresses are literal; the fallback call drops its
 /// argument in the export, so `this` is forwarded from the call site.
-pub unsafe fn fn_80078ef0(this: usize) -> f64 {
+pub unsafe fn d_bg_get_zoom_target_mid_common(this: usize) -> f64 {
     let bg = DBg::at(this);
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
@@ -1770,7 +1770,7 @@ pub unsafe fn fn_80078ef0(this: usize) -> f64 {
     } else if mode == 2 {
         read_f32(W91_TBL_B2 + index * 4) as f64
     } else {
-        crate::platform::in_frame(0x8007_8D00, || fn_80078d00(this))
+        crate::platform::in_frame(0x8007_8D00, || d_bg_get_zoom_target_min_common(this))
     }
 }
 
@@ -1781,7 +1781,7 @@ pub unsafe fn fn_80078ef0(this: usize) -> f64 {
 /// Returns the scene's fit ratio, clamped by the two scene bounds.
 ///
 /// The ratio comes from the `0x802EF720`/`0x802EF750` tables (or from
-/// [`fn_80078d00`] for the modes those tables do not cover), and is then
+/// [`d_bg_get_zoom_target_min_common`] for the modes those tables do not cover), and is then
 /// reduced so that `ratio * colour` stays below `+0x8FEA0` and `+0x8FEA4`.
 ///
 /// # Original
@@ -1808,7 +1808,7 @@ pub unsafe fn fn_80078ef0(this: usize) -> f64 {
 /// # Confidence
 /// medium - the clamps and tables are literal; the colour globals are named
 /// from the BG colour pair the module header already documents.
-pub unsafe fn fn_80079060(this: usize) -> f64 {
+pub unsafe fn d_bg_get_zoom_target_max_common(this: usize) -> f64 {
     let bg = DBg::at(this);
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
@@ -1817,7 +1817,7 @@ pub unsafe fn fn_80079060(this: usize) -> f64 {
     } else if mode == 2 {
         read_f32(W91_TBL_C2 + index * 4) as f64
     } else {
-        crate::platform::in_frame(0x8007_8D00, || fn_80078d00(this))
+        crate::platform::in_frame(0x8007_8D00, || d_bg_get_zoom_target_min_common(this))
     };
     let colour_a = read_f32(G_BG_COL_A) as f64;
     let colour_b = read_f32(G_BG_COL_B) as f64;
@@ -1836,7 +1836,7 @@ pub unsafe fn fn_80079060(this: usize) -> f64 {
 
 /// Recomputes and stores the scene's inverse scale at `+0x90028`.
 ///
-/// The body chains [`fn_80079060`] into [`fn_80078860`], applies the same two
+/// The body chains [`d_bg_get_zoom_target_max_common`] into [`scene_fit_ratio_interpolate`], applies the same two
 /// bound clamps, and stores `1.0 / ratio` as a single.
 ///
 /// # Original
@@ -1861,10 +1861,10 @@ pub unsafe fn fn_80079060(this: usize) -> f64 {
 /// # Confidence
 /// medium - both calls and the clamps are literal; the two dropped arguments
 /// (the ratio in `f1`, the scene in `r3`) are restored from the callee exports.
-pub unsafe fn fn_800791d0(this: usize) {
+pub unsafe fn d_bg_get_zoom_target_max(this: usize) {
     let bg = DBg::at(this);
-    let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this));
-    let mut value = fn_80078860(ratio, this);
+    let ratio = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this));
+    let mut value = scene_fit_ratio_interpolate(ratio, this);
     let colour_a = read_f32(G_BG_COL_A) as f64;
     let colour_b = read_f32(G_BG_COL_B) as f64;
     if (bg.max_screen_width() as f64) < ((value * colour_a) as f32) as f64 {
@@ -1884,7 +1884,7 @@ pub unsafe fn fn_800791d0(this: usize) {
 ///
 /// Modes `0/1/6/7` read the eleven-float block at `0x802EF770`, mode `2` the
 /// eight-float block at `0x802EF7A0`; every other mode leaves the accumulator at
-/// the `+0.0f` seed. Unlike [`fn_80078ef0`] there is no fallback call.
+/// the `+0.0f` seed. Unlike [`d_bg_get_zoom_target_mid_common`] there is no fallback call.
 ///
 /// # Original
 /// - Ghidra: `FUN_80079250` at `0x80079250` (292 bytes)
@@ -1907,7 +1907,7 @@ pub unsafe fn fn_800791d0(this: usize) {
 ///
 /// # Confidence
 /// medium - the tables and arms are literal; the entry meaning is inferred.
-pub unsafe fn fn_80079250(this: usize) -> f64 {
+pub unsafe fn d_bg_get_zoom_spread_line(this: usize) -> f64 {
     let bg = DBg::at(this);
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
@@ -1926,7 +1926,7 @@ pub unsafe fn fn_80079250(this: usize) -> f64 {
 
 /// Returns the second of four per-mode fit tables.
 ///
-/// Same shape as [`fn_80079250`] over the `0x802EF7C0`/`0x802EF7F0` pair.
+/// Same shape as [`d_bg_get_zoom_spread_line`] over the `0x802EF7C0`/`0x802EF7F0` pair.
 ///
 /// # Original
 /// - Ghidra: `FUN_80079380` at `0x80079380` (292 bytes)
@@ -1947,8 +1947,8 @@ pub unsafe fn fn_80079250(this: usize) -> f64 {
 /// `this` must be readable at `+0x900FE`/`+0x900FF`.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_80079250`].
-pub unsafe fn fn_80079380(this: usize) -> f64 {
+/// medium - identical shape to [`d_bg_get_zoom_spread_line`].
+pub unsafe fn d_bg_get_zoom_spread_line2(this: usize) -> f64 {
     let bg = DBg::at(this);
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
@@ -1967,7 +1967,7 @@ pub unsafe fn fn_80079380(this: usize) -> f64 {
 
 /// Returns the third of four per-mode fit tables.
 ///
-/// Same shape as [`fn_80079250`] over the `0x802EF810`/`0x802EF840` pair.
+/// Same shape as [`d_bg_get_zoom_spread_line`] over the `0x802EF810`/`0x802EF840` pair.
 ///
 /// # Original
 /// - Ghidra: `FUN_800794b0` at `0x800794B0` (292 bytes)
@@ -1988,8 +1988,8 @@ pub unsafe fn fn_80079380(this: usize) -> f64 {
 /// `this` must be readable at `+0x900FE`/`+0x900FF`.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_80079250`].
-pub unsafe fn fn_800794b0(this: usize) -> f64 {
+/// medium - identical shape to [`d_bg_get_zoom_spread_line`].
+pub unsafe fn d_bg_get_zoom_shrink_line(this: usize) -> f64 {
     let bg = DBg::at(this);
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
@@ -2008,7 +2008,7 @@ pub unsafe fn fn_800794b0(this: usize) -> f64 {
 
 /// Returns the fourth of four per-mode fit tables.
 ///
-/// Same shape as [`fn_80079250`] over the `0x802EF860`/`0x802EF890` pair; these
+/// Same shape as [`d_bg_get_zoom_spread_line`] over the `0x802EF860`/`0x802EF890` pair; these
 /// entries are fractions below one (`0.26` .. `0.83`), unlike the ratio tables
 /// the other three read.
 ///
@@ -2031,8 +2031,8 @@ pub unsafe fn fn_800794b0(this: usize) -> f64 {
 /// `this` must be readable at `+0x900FE`/`+0x900FF`.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_80079250`].
-pub unsafe fn fn_800795e0(this: usize) -> f64 {
+/// medium - identical shape to [`d_bg_get_zoom_spread_line`].
+pub unsafe fn d_bg_get_zoom_shrink_line2(this: usize) -> f64 {
     let bg = DBg::at(this);
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
@@ -2082,7 +2082,7 @@ pub unsafe fn fn_800795e0(this: usize) -> f64 {
 /// # Confidence
 /// medium - every call and offset is literal; the callee roles come from the
 /// neighbouring scene code.
-pub unsafe fn fn_8007ab70(this: usize, param_2: u32) {
+pub unsafe fn d_bg_calc_multi_scroll(this: usize, param_2: u32) {
     let bg = DBg::at(this);
     let mask = call0_ret(0x8005_FD20);
     platform::call4(
@@ -2146,18 +2146,18 @@ pub unsafe fn fn_8007ab70(this: usize, param_2: u32) {
 /// # Confidence
 /// medium - the guard and both arithmetic terms are literal; the `+0x8FE64`
 /// role is inferred from the callers in this module.
-pub unsafe fn fn_800789a0(this: usize) -> f32 {
+pub unsafe fn d_bg_get_max_left_pos(this: usize) -> f32 {
     let bg = DBg::at(this);
     let mut value = bg.area_left();
     let mode = bg.scroll_mode();
     if mode != 1 && mode != 4 {
         let zoom = bg.zoom_rate();
-        let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
+        let ratio = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this)) as f32;
         if read_f32(W91_F_ONE_ALT) / zoom < ratio {
             let colour = read_f32(G_BG_COL_A);
             let scale = read_f32(W70_F_PANEL_STEP);
             let zoom2 = bg.zoom_rate();
-            let ratio2 = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
+            let ratio2 = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this)) as f32;
             value += scale * (ratio2 * colour)
                 - scale * ((read_f32(W91_F_ONE_ALT) / zoom2) * colour);
         }
@@ -2165,7 +2165,7 @@ pub unsafe fn fn_800789a0(this: usize) -> f32 {
     value
 }
 
-/// Same widening rule as [`fn_800789a0`] over the `+0x90030` bound.
+/// Same widening rule as [`d_bg_get_max_left_pos`] over the `+0x90030` bound.
 ///
 /// # Original
 /// - Ghidra: `FUN_80078a70` at `0x80078A70` (200 bytes)
@@ -2183,22 +2183,22 @@ pub unsafe fn fn_800789a0(this: usize) -> f32 {
 /// None.
 ///
 /// # Safety
-/// Same as [`fn_800789a0`].
+/// Same as [`d_bg_get_max_left_pos`].
 ///
 /// # Confidence
 /// high - the body is the left-bound helper with one different source field.
-pub unsafe fn fn_80078a70(this: usize) -> f32 {
+pub unsafe fn d_bg_get_left_limit(this: usize) -> f32 {
     let bg = DBg::at(this);
     let mut value = bg.left_limit_alt();
     let mode = bg.scroll_mode();
     if mode != 1 && mode != 4 {
         let zoom = bg.zoom_rate();
-        let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
+        let ratio = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this)) as f32;
         if read_f32(W91_F_ONE_ALT) / zoom < ratio {
             let colour = read_f32(G_BG_COL_A);
             let scale = read_f32(W70_F_PANEL_STEP);
             let zoom2 = bg.zoom_rate();
-            let ratio2 = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
+            let ratio2 = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this)) as f32;
             value += scale * (ratio2 * colour)
                 - scale * ((read_f32(W91_F_ONE_ALT) / zoom2) * colour);
         }
@@ -2225,23 +2225,23 @@ pub unsafe fn fn_80078a70(this: usize) -> f32 {
 /// None.
 ///
 /// # Safety
-/// Same as [`fn_800789a0`].
+/// Same as [`d_bg_get_max_left_pos`].
 ///
 /// # Confidence
 /// high - the only difference from the left helper is the source field and the
 /// subtraction direction.
-pub unsafe fn fn_80078b40(this: usize) -> f32 {
+pub unsafe fn d_bg_get_max_right_pos(this: usize) -> f32 {
     let bg = DBg::at(this);
     let mut value = bg.area_right();
     let mode = bg.scroll_mode();
     if mode != 1 && mode != 4 {
         let zoom = bg.zoom_rate();
-        let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
+        let ratio = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this)) as f32;
         if read_f32(W91_F_ONE_ALT) / zoom < ratio {
             let colour = read_f32(G_BG_COL_A);
             let scale = read_f32(W70_F_PANEL_STEP);
             let zoom2 = bg.zoom_rate();
-            let ratio2 = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
+            let ratio2 = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this)) as f32;
             value -= scale * (ratio2 * colour)
                 - scale * ((read_f32(W91_F_ONE_ALT) / zoom2) * colour);
         }
@@ -2249,7 +2249,7 @@ pub unsafe fn fn_80078b40(this: usize) -> f32 {
     value
 }
 
-/// Same narrowing rule as [`fn_80078b40`] over the `+0x90034` bound.
+/// Same narrowing rule as [`d_bg_get_max_right_pos`] over the `+0x90034` bound.
 ///
 /// # Original
 /// - Ghidra: `FUN_80078c10` at `0x80078C10` (200 bytes)
@@ -2267,22 +2267,22 @@ pub unsafe fn fn_80078b40(this: usize) -> f32 {
 /// None.
 ///
 /// # Safety
-/// Same as [`fn_800789a0`].
+/// Same as [`d_bg_get_max_left_pos`].
 ///
 /// # Confidence
 /// high - the body is the right-bound helper with one different source field.
-pub unsafe fn fn_80078c10(this: usize) -> f32 {
+pub unsafe fn d_bg_get_right_limit(this: usize) -> f32 {
     let bg = DBg::at(this);
     let mut value = bg.right_limit_alt();
     let mode = bg.scroll_mode();
     if mode != 1 && mode != 4 {
         let zoom = bg.zoom_rate();
-        let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
+        let ratio = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this)) as f32;
         if read_f32(W91_F_ONE_ALT) / zoom < ratio {
             let colour = read_f32(G_BG_COL_A);
             let scale = read_f32(W70_F_PANEL_STEP);
             let zoom2 = bg.zoom_rate();
-            let ratio2 = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
+            let ratio2 = crate::platform::in_frame(0x8007_9060, || d_bg_get_zoom_target_max_common(this)) as f32;
             value -= scale * (ratio2 * colour)
                 - scale * ((read_f32(W91_F_ONE_ALT) / zoom2) * colour);
         }
@@ -2323,7 +2323,7 @@ pub unsafe fn fn_80078c10(this: usize) -> f32 {
 /// # Confidence
 /// medium - the stores and both callee chains are literal; the extents are
 /// inferred to be the area's x/z window and `0x8015F140` is the curve mapper.
-pub unsafe fn fn_80079780(this: usize) {
+pub unsafe fn d_bg_calc_lookat_offs_limit(this: usize) {
     let bg = DBg::at(this);
     let stage_info = read_u32(G_STAGE_INFO) as usize;
     let mut stage_obj = read_u32(G_STAGE_OBJECTS) as usize
@@ -2338,7 +2338,7 @@ pub unsafe fn fn_80079780(this: usize) {
     let scale = read_f32(W91_F_32) / zoom;
     bg.set_lookat_limit_right(scale);
     bg.set_lookat_limit_left(scale);
-    let preset = crate::platform::in_frame(0x8007_85E0, || fn_800785e0());
+    let preset = crate::platform::in_frame(0x8007_85E0, || d_bg_d_bg_is_cloud_fly_player());
     let mut upper = read_f32(W96_F_SCENE_A);
     let mut lower = read_f32(W96_F_SCENE_B);
     let area = bg.scroll_area() as u32;
@@ -2418,7 +2418,7 @@ pub unsafe fn fn_80079780(this: usize) {
 /// # Confidence
 /// medium - every branch and store is literal; the field roles (effect height,
 /// view scale) are inferred from the surrounding camera code.
-pub unsafe fn fn_80079bf0(this: usize) {
+pub unsafe fn d_bg_calc_loop_auto_scroll(this: usize) {
     let bg = DBg::at(this);
     let scene = read_u32(G_BG_SCENE) as usize;
     let limit = bg.limit_selector() as i16;
@@ -2530,7 +2530,7 @@ pub unsafe fn fn_80079bf0(this: usize) {
 /// # Confidence
 /// medium - every store and loop bound is literal; the sampled rectangle is
 /// inferred to be the four area bounds.
-pub unsafe fn fn_8007bef0(this: usize) {
+pub unsafe fn d_bg_init_scroll(this: usize) {
     let bg = DBg::at(this);
     let mut sample = crate::platform::GuestLocal::new( [0f32; 2]);
     let stage_info = read_u32(G_STAGE_INFO) as usize;
@@ -2587,7 +2587,7 @@ pub unsafe fn fn_8007bef0(this: usize) {
     bg.set_lookat_edge_upper(f32::from_bits(read_u32(W96_F_SCENE_A)));
     bg.set_lookat_edge_lower(f32::from_bits(read_u32(W96_F_SCENE_B)));
     bg.set_lookat_edge_bias(f32::from_bits(zero));
-    crate::platform::in_frame(0x8007_9710, || fn_80079710(this));
+    crate::platform::in_frame(0x8007_9710, || d_bg_calc_lookat_offs(this));
     if SStageInfoS::at(stage_info as usize).stage_id() == 7 && SStageInfoS::at(stage_info as usize).area_id() == 6 {
         bg.set_lookat_offs_y(bg.lookat_offs_y() + read_f32(W96_F_BG_AREA_PAD));
     }
@@ -2761,7 +2761,7 @@ pub unsafe fn fn_8007bef0(this: usize) {
 ///
 /// # Confidence
 /// medium - the sum is literal; the `+0x9001C` field role is inferred.
-pub unsafe fn fn_8007e0e0(this: usize) -> f32 {
+pub unsafe fn d_bg_get_area_up_limit_scroll(this: usize) -> f32 {
     let camera = read_u32(G_CAMERA_OWNER);
     let scene = read_u32(G_BG_SCENE) as usize;
     let colour_b = read_f32(G_BG_COL_B);
@@ -2778,7 +2778,7 @@ pub unsafe fn fn_8007e0e0(this: usize) -> f32 {
 
 /// Reads one BG cell and optionally converts its tile id.
 ///
-/// The cell is resolved through [`fn_80077520`] with the owner, x, y and layer
+/// The cell is resolved through [`d_bg_get_unit_pointer`] with the owner, x, y and layer
 /// slots. A null cell yields `0xFFFF`; otherwise the raw halfword is returned,
 /// or - when the fifth argument is set - passed through `0x80081AB0`.
 ///
@@ -2808,8 +2808,8 @@ pub unsafe fn fn_8007e0e0(this: usize) -> f32 {
 /// # Confidence
 /// medium - the null test and both arms are literal; `r7` is recovered from the
 /// call site rather than the export.
-pub unsafe fn fn_800775a0(owner: u32, x: u32, y: u32, layer: u32, convert: i32) -> u32 {
-    let cell = crate::platform::in_frame(0x8007_7520, || fn_80077520(owner, x, y, layer, 0, 0));
+pub unsafe fn d_bg_get_unit_number(owner: u32, x: u32, y: u32, layer: u32, convert: i32) -> u32 {
+    let cell = crate::platform::in_frame(0x8007_7520, || d_bg_get_unit_pointer(owner, x, y, layer, 0, 0));
     if cell == 0 {
         return 0xffff;
     }
@@ -2866,7 +2866,7 @@ pub unsafe fn fn_800775a0(owner: u32, x: u32, y: u32, layer: u32, convert: i32) 
 /// medium - the model fetch, allocation, bounds loop and two effect writers are
 /// literal; the three name literals are read from the export's string
 /// addresses.
-pub unsafe fn fn_80077eb0(
+pub unsafe fn d_bg_create_bg_tex_80077eb0(
     this: usize,
     token: u32,
     param_3: u32,
@@ -3035,7 +3035,7 @@ pub unsafe fn fn_80077eb0(
 /// medium - the collect loop, the comparator call and all four arms are
 /// literal; the float slots hold actor pointers bit-for-bit, which is kept as
 /// `u32` in the local list.
-pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) {
+pub unsafe fn d_bg_c_update_player_scroll_extents(this: usize, table: usize, selector: u32, count: u32) {
     let s_player_scroll_table_s = SPlayerScrollTableS::at(table);
     let mut slots = [0u32; 4];
     let mut kind_three = 0i32;
@@ -3176,7 +3176,7 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
 /// Each entry is `0x10` bytes: `u16 x` at `+0`, `u16 y` at `+2`, one word at
 /// `+4`, a countdown at `+8` and a `u16` kind at `+0xC`. A non-zero countdown
 /// is decremented; when it reaches zero the tile command is applied through
-/// [`fn_80077860`], the owner's `+0x74` count is decremented, and effect
+/// [`d_bg_bg_unit_change`], the owner's `+0x74` count is decremented, and effect
 /// `0x239` is submitted at the converted `(x, -y)` position.
 ///
 /// # Original
@@ -3208,7 +3208,7 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
 /// # Confidence
 /// medium - the stride, countdown, conversions and call order are literal; the
 /// entry field roles follow from the offsets.
-pub unsafe fn fn_80078300(this: usize) {
+pub unsafe fn d_bg_set_waku_coin(this: usize) {
     let bg = DBg::at(this);
     let mut entry = this + 0x78;
     let mut index = 0usize;
@@ -3217,7 +3217,7 @@ pub unsafe fn fn_80078300(this: usize) {
         if countdown != 0 {
             platform::write_i32(entry + SWakuCoinS::OFFSET_COUNTDOWN, countdown - 1);
             if countdown - 1 == 0 {
-                crate::platform::in_frame(0x8007_7860, || fn_80077860(
+                crate::platform::in_frame(0x8007_7860, || d_bg_bg_unit_change(
                     this,
                     SWakuCoinS::at(entry).unk_0() as u32,
                     SWakuCoinS::at(entry as usize).y() as u32,
@@ -3292,7 +3292,7 @@ pub unsafe fn fn_80078300(this: usize) {
 /// # Confidence
 /// medium - every comparison and the mask test are literal; the three `r2`
 /// offsets are kept by name because their exact values are data.
-pub unsafe fn fn_80078670(this: usize) -> u32 {
+pub unsafe fn d_bg_d_bg_is_cloud_fly_player_multi(this: usize) -> u32 {
     let active = call0_ret(W101_PLAYER_MASK);
     let high = read_f32(W101_F_7348) as f64;
     let split = read_f32(W101_F_7344) as f64;
@@ -3364,7 +3364,7 @@ pub unsafe fn fn_80078670(this: usize) -> u32 {
 /// # Confidence
 /// medium - the kind upgrade, cell lookup, bit patches and mirror are literal;
 /// the local `local_24` block is the cell lookup's nine-word out-array.
-pub unsafe fn fn_80077860(this: usize, token: u32, param_3: u32, param_4: u32, kind: u32) {
+pub unsafe fn d_bg_bg_unit_change(this: usize, token: u32, param_3: u32, param_4: u32, kind: u32) {
     let mut kind = kind;
     if kind == 2 && platform::call2(W101_MODE_TEST, read_u32(W101_G_5680), 0) != 0 {
         kind = 4;
@@ -3447,7 +3447,7 @@ pub unsafe fn fn_80077860(this: usize, token: u32, param_3: u32, param_4: u32, k
 /// medium - all four rounding branches and the three calls are literal; the
 /// vtable/allocator roles are inferred from the `0x802FE488`/`0x8030FE20`
 /// constants.
-pub unsafe fn fn_80077b40(this: usize) {
+pub unsafe fn d_bg_create_bg_tex_80077b40(this: usize) {
     let bg = DBg::at(this);
     platform::call2(W101_SUB_RESET, (this + DBg::OFFSET_TEX_MNG) as u32, read_u32(W101_DAT_80377C50));
     let top = bg.area_top();
@@ -3578,7 +3578,7 @@ pub unsafe fn fn_80077b40(this: usize) {
 ///
 /// # Arguments
 /// - `_this`: unused first register (`r3`); kept for call-site parity with
-///   [`fn_80077860`].
+///   [`d_bg_bg_unit_change`].
 /// - `token`: tile token; bits `4..8` select the cell row and bits `4..7` the
 ///   mask entry.
 /// - `x`: packed column word (bits `4..11` are used).
@@ -3601,7 +3601,7 @@ pub unsafe fn fn_80077b40(this: usize) {
 /// medium - the index arithmetic, the two callees and the three stores are
 /// literal; only the unprinted unit argument is inferred from the sibling call
 /// site.
-pub unsafe fn fn_80077730(
+pub unsafe fn d_bg_coin_get_common(
     _this: u32,
     token: u32,
     x: u32,
@@ -3627,7 +3627,7 @@ pub unsafe fn fn_80077730(
 
 /// Reports whether the decoded tile and its mask overlap.
 ///
-/// The two `u16` results of [`fn_80077730`] are ANDed; the export turns the
+/// The two `u16` results of [`d_bg_coin_get_common`] are ANDed; the export turns the
 /// zero test into a shift (`-(uint)(a & b) >> 31`), which is `1` for any
 /// non-zero pair and `0` when either word is zero.
 ///
@@ -3639,7 +3639,7 @@ pub unsafe fn fn_80077730(
 ///   are the first two out words of the callee.
 ///
 /// # Arguments
-/// - `this`, `token`, `x`, `layer`: forwarded unchanged to [`fn_80077730`].
+/// - `this`, `token`, `x`, `layer`: forwarded unchanged to [`d_bg_coin_get_common`].
 ///
 /// # Returns
 /// `1` when the tile word and mask word share a bit, `0` otherwise.
@@ -3648,16 +3648,16 @@ pub unsafe fn fn_80077730(
 /// None.
 ///
 /// # Safety
-/// Same requirements as [`fn_80077730`].
+/// Same requirements as [`d_bg_coin_get_common`].
 ///
 /// # Confidence
 /// medium - the call and the shift test are literal; the identity of the two
 /// locals as the first two out words is inferred from their position.
-pub unsafe fn fn_80077810(this: u32, token: u32, x: u32, layer: u32) -> u32 {
+pub unsafe fn d_bg_coin_get_bit_check(this: u32, token: u32, x: u32, layer: u32) -> u32 {
     let mut tile = crate::platform::GuestLocal::<u16>::new( 0u16);
     let mut mask = crate::platform::GuestLocal::<u16>::new( 0u16);
     let mut index = crate::platform::GuestLocal::<u16>::new( 0u16);
-    crate::platform::in_frame(0x8007_7730, || fn_80077730(
+    crate::platform::in_frame(0x8007_7730, || d_bg_coin_get_common(
         this,
         token,
         x,
@@ -3704,7 +3704,7 @@ pub unsafe fn fn_80077810(this: u32, token: u32, x: u32, layer: u32) -> u32 {
 /// medium - the call, the returned register and all four argument names are
 /// literal at the two call sites; the export itself prints the callee without
 /// arguments.
-pub unsafe fn fn_80077700(this: u32, x: u32, y: u32, mode: u32) -> u32 {
+pub unsafe fn d_bg_get_unit_kind_info(this: u32, x: u32, y: u32, mode: u32) -> u32 {
     let pair = w109_call4_u64(W109_CALL_80077650, this, x, y, mode);
     pair as u32
 }
@@ -3719,7 +3719,7 @@ pub unsafe fn fn_80077700(this: u32, x: u32, y: u32, mode: u32) -> u32 {
 /// the layer's x/z spans (`+0x8FE78`/`+0x8FE7C`), and uses the two scene bounds
 /// plus the camera-relative point to pick the x target (`+0x8FE88`). The z
 /// target (`+0x8FE8C`) is chosen from the camera depth and the two trigger
-/// snaps ([`fn_8007bba0`]/[`fn_8007bbf0`] are reached from the sibling body
+/// snaps ([`trigger_height_clamp_to_scene_ceiling`]/[`trigger_height_clamp_to_scene_z_extent`] are reached from the sibling body
 /// `0x8007AC40`, not from here). Two row sorts and the rectangle clamp finish
 /// the frame.
 ///
@@ -3755,7 +3755,7 @@ pub unsafe fn fn_80077700(this: u32, x: u32, y: u32, mode: u32) -> u32 {
 /// medium - every store, branch and call is literal; the comma-operator chains
 /// are rewritten as nested `if`s, and the roles of `+0x8FE44`/`+0x8FE48` as the
 /// camera x/z are inferred from the neighbouring draw bodies.
-pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
+pub unsafe fn d_bg_calc_scroll(scene: usize, point: usize, param_3: u32) {
     let bg = DBg::at(scene);
     let manager = read_u32(G_BG_SCENE) as usize;
     let camera_init = read_u32(G_CAMERA_OWNER) as usize;
@@ -3905,20 +3905,20 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
             );
         }
     }
-    crate::platform::in_frame(0x8007_CA90, || fn_8007ca90(
+    crate::platform::in_frame(0x8007_CA90, || d_bg_c_update_player_scroll_extents(
         scene,
         scene + DBg::OFFSET_BOUNDS_MIN_X,
         bg.unk_90079() as u32,
         1,
     ));
-    crate::platform::in_frame(0x8007_CA90, || fn_8007ca90(
+    crate::platform::in_frame(0x8007_CA90, || d_bg_c_update_player_scroll_extents(
         scene,
         scene + DBg::OFFSET_BOUNDS_MIN_X,
         bg.unk_9007a() as u32,
         1,
     ));
     if DBg::at(platform::read_u32(G_CAMERA_OWNER) as usize).unk_909ca() == 0 {
-        crate::platform::in_frame(0x8007_CD70, || fn_8007cd70(scene, scene + DBg::OFFSET_SAMPLE_MIN_X, scene + DBg::OFFSET_BOUNDS_MIN_X, 1));
+        crate::platform::in_frame(0x8007_CD70, || d_bg_c_smooth_scroll_bounds(scene, scene + DBg::OFFSET_SAMPLE_MIN_X, scene + DBg::OFFSET_BOUNDS_MIN_X, 1));
     }
 }
 
@@ -3945,7 +3945,7 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
 ///   `0x8015f200` smoothers, the four `0x80237C40`/`0x80237BD0` calls, the
 ///   `FUN_8005f900` four-player scan and `FUN_802dcdb8()`.
 /// - observed: the `unaff_GQR0`/`unaff_GQR3` prologue only fills dead locals;
-///   the `s16` angles are the same `1/256`-turn values [`fn_8007ffa0`] uses.
+///   the `s16` angles are the same `1/256`-turn values [`actor_step_ground_relative_along_facing`] uses.
 /// - Removed: the modelled `_restgpr_25` epilogue call (`0x802DCDB8`).
 ///   it only restores registers.
 ///
@@ -3967,9 +3967,9 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
 /// # Confidence
 /// low - every branch, offset and call is literal; the two angles come from the
 /// `CONCAT22`/GQR3 paired-single idiom, transcribed as `s16 * (1/256)` like
-/// [`fn_8007ffa0`], and the `local_b8` point block is traced by position because
+/// [`actor_step_ground_relative_along_facing`], and the `local_b8` point block is traced by position because
 /// `0x801C1650` does not name its fields.
-pub unsafe fn fn_80079e80(scene: usize) {
+pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
     let bg = DBg::at(scene);
     let manager = read_u32(G_BG_SCENE) as usize;
     let extent_x = DBg::at(manager as usize).unk_40() as f64;
@@ -4138,7 +4138,7 @@ pub unsafe fn fn_80079e80(scene: usize) {
                 bg.set_auto_scroll_point(next);
                 if (SScrollAreaRecordS::at(record as usize).count() as i32) <= next as i32 {
                     match bg.auto_scroll_end_action() {
-                        0 => fn_8007a6b0(scene),
+                        0 => d_bg_auto_scroll_stop(scene),
                         1 => {
                             bg.set_auto_scroll_point(bg.auto_scroll_restart_index() as u32);
                             write_u32(
@@ -4268,7 +4268,7 @@ pub unsafe fn fn_80079e80(scene: usize) {
 /// low - every branch, offset and call is literal, but the corner smoothers mix
 /// the x and z weights in a way the export does not name, so the four `y`/`z`
 /// slots are traced by position rather than by meaning.
-pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
+pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, mode: u32) {
     let s_bg_scroll_bounds_s = SBgScrollBoundsS::at(dst);
     let s_bg_scroll_bounds_s_view = SBgScrollBoundsS::at(src);
     let bg = DBg::at(scene);
@@ -4503,7 +4503,7 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
 
 /// Re-decodes one packed cell and writes its combined tile word into a BG layer.
 ///
-/// The wrapper forwards its four arguments to [`fn_80077730`], which fills three
+/// The wrapper forwards its four arguments to [`d_bg_coin_get_common`], which fills three
 /// `u16` stack outputs (layer tile, mask value, flat cell index). The first two
 /// are OR-ed together and the result is stored at the flat index of the current
 /// stage's `layer` through `0x80082140`, i.e. `layer_buffer[index] = tile|mask`
@@ -4524,7 +4524,7 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
 ///   reproduced.
 ///
 /// # Arguments
-/// - `_this`: first register of [`fn_80077730`] (unused there, kept for parity).
+/// - `_this`: first register of [`d_bg_coin_get_common`] (unused there, kept for parity).
 /// - `token`: packed cell token (bits `4..8` select the layer row).
 /// - `x`: packed column word (bits `4..11` are used by the index arithmetic).
 /// - `layer`: BG layer index, forwarded to both callees.
@@ -4542,9 +4542,9 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
 ///
 /// # Confidence
 /// medium - both calls and the OR are literal; the meaning of the two packed
-/// words is inherited from the already-translated [`fn_80077730`] and the
+/// words is inherited from the already-translated [`d_bg_coin_get_common`] and the
 /// argument registers were recovered from the code bytes, not the export.
-pub unsafe fn fn_800777b0(_this: u32, token: u32, x: u32, layer: u32) {
+pub unsafe fn d_bg_coin_get_bit_set(_this: u32, token: u32, x: u32, layer: u32) {
     // observed: r1+8 / r1+0xA / r1+0xC are out_mask / out_tile / out_index.
     let mut outputs = crate::platform::GuestLocal::new( [0u16; 3]);
     let base = outputs.as_mut_ptr() as usize;
@@ -4577,9 +4577,9 @@ pub unsafe fn fn_800777b0(_this: u32, token: u32, x: u32, layer: u32) {
 ///
 /// The scene's `+0x9000C`/`+0x90028` zooms are inverted into the two depth
 /// scales, the four-float trigger rectangle supplies the horizontal and vertical
-/// spans, and [`fn_8007bd40`] turns those into the `(horizontal, vertical)` fit
+/// spans, and [`calculate_scroll_bounds_fit_scales`] turns those into the `(horizontal, vertical)` fit
 /// pair. The pair is then narrowed by the per-mode fit tables
-/// ([`fn_80079250`]/[`fn_80079380`]/[`fn_800794b0`]/[`fn_800795e0`]) and by the
+/// ([`d_bg_get_zoom_spread_line`]/[`d_bg_get_zoom_spread_line2`]/[`d_bg_get_zoom_shrink_line`]/[`d_bg_get_zoom_shrink_line2`]) and by the
 /// three `0x80078860` selectors, latched into the `+0x90094` three-state
 /// machine, converted into the z window at `+0x90088`/`+0x9009C`, and finally
 /// written back as the camera origin (`+0x8FE90`/`+0x8FE94`), the depth cache
@@ -4605,7 +4605,7 @@ pub unsafe fn fn_800777b0(_this: u32, token: u32, x: u32, layer: u32) {
 /// - observed: `FUN_8007bbf0((float)(dVar19 - dVar18), iVar10, pfVar12)` prints a
 ///   leading float argument, but `0x8007BBF0` reads only `r3`/`r4` (its export
 ///   declares `(int param_1, int param_2)` and never touches `f1`), so the call
-///   is reproduced as [`fn_8007bbf0`]`(this, rect)` and the unused span
+///   is reproduced as [`trigger_height_clamp_to_scene_z_extent`]`(this, rect)` and the unused span
 ///   difference is not materialised.
 /// - observed: `0x802DCD74` is `__savegprlr_27`, not a value-returning call: the
 ///   export's `uVar29`/`iVar10`/`pfVar12` are the incoming `r3`/`r4`, i.e.
@@ -4641,7 +4641,7 @@ pub unsafe fn fn_800777b0(_this: u32, token: u32, x: u32, layer: u32) {
 /// rectangle spans and several `+0x900xx` fields are named by their role in the
 /// surrounding camera code rather than by a symbol table, and the dropped
 /// `0x8007BD40` float is recovered from the caller's `fVar3` computation.
-pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
+pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: u32) {
     let s_bg_rect_s = SBgRectS::at(rect);
     let bg = DBg::at(this);
     let colour_a = read_f32(G_BG_COL_A) as f64;
@@ -4660,10 +4660,10 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     let mut span_x = (s_bg_rect_s.unk_0() - s_bg_rect_s.y_min()).abs() as f64 / colour_a;
     let mut span_y = (s_bg_rect_s.y_max() - s_bg_rect_s.x_max()).abs() as f64 / colour_b;
 
-    let fit_a = crate::platform::in_frame(0x8007_9250, || fn_80079250(this));
-    let fit_b = crate::platform::in_frame(0x8007_9380, || fn_80079380(this));
-    let fit_c = crate::platform::in_frame(0x8007_94B0, || fn_800794b0(this));
-    let fit_d = crate::platform::in_frame(0x8007_95E0, || fn_800795e0(this));
+    let fit_a = crate::platform::in_frame(0x8007_9250, || d_bg_get_zoom_spread_line(this));
+    let fit_b = crate::platform::in_frame(0x8007_9380, || d_bg_get_zoom_spread_line2(this));
+    let fit_c = crate::platform::in_frame(0x8007_94B0, || d_bg_get_zoom_shrink_line(this));
+    let fit_d = crate::platform::in_frame(0x8007_95E0, || d_bg_get_zoom_shrink_line2(this));
     let store_a = call1_f32(W115_CALL_80078EB0, this as u32) as f64;
     let store_b = call1_f32(W115_CALL_80079020, this as u32) as f64;
     let store_c = call1_f32(W115_CALL_800791D0, this as u32) as f64;
@@ -4679,7 +4679,7 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     let mut window = crate::platform::GuestLocal::new( [0f32; 2]);
     // observed: the export omits the second float argument; it is `fVar3`
     // (`r2-0x7274` / `r2-0x7270`), which the caller keeps in `f2`.
-    crate::platform::in_frame(0x8007_BD40, || fn_8007bd40(
+    crate::platform::in_frame(0x8007_BD40, || calculate_scroll_bounds_fit_scales(
         inv_zoom_y as f32,
         mode_scale,
         window.as_mut_ptr() as usize,
@@ -4711,13 +4711,13 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
         if (compact && inv_zoom_x < limit || !compact && inv_zoom_x <= limit) && fit < span_x {
             span_x = fit;
         }
-        if crate::platform::in_frame(0x8007_8540, || fn_80078540()) == 0 && bg.unk_90022() == 0 && fit < span_y {
+        if crate::platform::in_frame(0x8007_8540, || d_bg_d_bg_is_fly_player()) == 0 && bg.unk_90022() == 0 && fit < span_y {
             span_y = fit;
         }
     }
 
     if mode == 0 && sub == 10 {
-        if crate::platform::in_frame(0x8007_8670, || fn_80078670(this)) == 1 {
+        if crate::platform::in_frame(0x8007_8670, || d_bg_d_bg_is_cloud_fly_player_multi(this)) == 1 {
             span_x = (read_f32(W96_F_BG_CURVE_A) as f64 + fit_b) as f32 as f64;
         } else {
             span_y = (fit_d - read_f32(W96_F_BG_CURVE_A) as f64) as f32 as f64;
@@ -4867,9 +4867,9 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
         bg.set_zoom_current(depth as f32);
     }
 
-    if no_limit < crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64 {
+    if no_limit < crate::platform::in_frame(0x8007_E0E0, || d_bg_get_area_up_limit_scroll(this)) as f64 {
         let cache = bg.area_bottom() as f64;
-        let target = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
+        let target = crate::platform::in_frame(0x8007_E0E0, || d_bg_get_area_up_limit_scroll(this)) as f64;
         let smoothed = (-(cache - target) as f32 as f64 / colour_b) as f32 as f64;
         if bg.unk_90022() == 0 {
             bg.set_unk_909d4(f32::from_bits(read_u32(W91_F_ONE_ALT)));
@@ -4891,8 +4891,8 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     bg.set_zoom_rate((one / depth) as f32);
 
     let half_a = ((colour_a * depth) as f32 as f64 * half) as f32 as f64;
-    let near = crate::platform::in_frame(0x8007_89A0, || fn_800789a0(this)) as f64;
-    let far = crate::platform::in_frame(0x8007_8B40, || fn_80078b40(this)) as f64;
+    let near = crate::platform::in_frame(0x8007_89A0, || d_bg_get_max_left_pos(this)) as f64;
+    let far = crate::platform::in_frame(0x8007_8B40, || d_bg_get_max_right_pos(this)) as f64;
     let mut centre_x =
         (read_f32(W115_F_HALF) * (s_bg_rect_s.y_min() + s_bg_rect_s.unk_0())) as f64;
     let cache_front = bg.area_top() as f64;
@@ -4923,15 +4923,15 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     }
 
     held = false;
-    if mode != 1 && mode != 4 && crate::platform::in_frame(0x8007_BC40, || fn_8007bc40(depth as f32, this, rect)) {
-        crate::platform::in_frame(0x8007_BA70, || fn_8007ba70(this, rect));
+    if mode != 1 && mode != 4 && crate::platform::in_frame(0x8007_BC40, || rect_inside_camera_z_window(depth as f32, this, rect)) {
+        crate::platform::in_frame(0x8007_BA70, || trigger_height_snap_to_camera_z_window(this, rect));
         held = true;
     }
     let mut final_z = z;
     if read_u32(G_GAME_MODE) != 2 {
-        let front = crate::platform::in_frame(0x8007_8A70, || fn_80078a70(this)) as f64;
+        let front = crate::platform::in_frame(0x8007_8A70, || d_bg_get_left_limit(this)) as f64;
         let cache_x = bg.unk_8fe80() as f64;
-        let back = crate::platform::in_frame(0x8007_8C10, || fn_80078c10(this)) as f64;
+        let back = crate::platform::in_frame(0x8007_8C10, || d_bg_get_right_limit(this)) as f64;
         if front <= z {
             final_z = z;
             if ((back - cache_x) as f32 as f64) < z {
@@ -4949,14 +4949,14 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
 
     let mut contact_flag = 0u32;
     let mut contact = 0f64;
-    let mut probe = fn_8007bbf0(this, rect);
+    let mut probe = trigger_height_clamp_to_scene_z_extent(this, rect);
     if probe < bg.unk_8fe94() as f64
         && (bg.unk_90079() == 3 || bg.unk_9007a() == 3)
     {
         contact_flag = 0x10;
         contact = probe;
     }
-    probe = fn_8007bba0(this, rect);
+    probe = trigger_height_clamp_to_scene_ceiling(this, rect);
     if (bg.unk_8fe94() as f64) < probe {
         if bg.unk_90079() == 1 || bg.unk_9007a() == 1 {
             contact_flag = 1;
@@ -5015,7 +5015,7 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     let track = (bg.unk_900a4() + scale * (depth - one) as f32) as f64;
 
     let base_z = track;
-    crate::platform::in_frame(0x8007_9780, || fn_80079780(this));
+    crate::platform::in_frame(0x8007_9780, || d_bg_calc_lookat_offs_limit(this));
     let zoom = bg.zoom_rate() as f64;
     let fit = call1_f32(W115_CALL_80078EB0, this as u32) as f64;
     let y = bg.unk_8fe94();
@@ -5062,19 +5062,19 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
 
     bg.set_unk_90022(0);
     let mut target = bg.unk_8fe98() as f64;
-    if no_limit < crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64 {
+    if no_limit < crate::platform::in_frame(0x8007_E0E0, || d_bg_get_area_up_limit_scroll(this)) as f64 {
         let ceiling = DBg::at(owner as usize).unk_3c() as f64;
-        let value = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
+        let value = crate::platform::in_frame(0x8007_E0E0, || d_bg_get_area_up_limit_scroll(this)) as f64;
         if value < ceiling {
             bg.set_unk_90022(1);
         } else {
-            let value2 = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
+            let value2 = crate::platform::in_frame(0x8007_E0E0, || d_bg_get_area_up_limit_scroll(this)) as f64;
             if value2 < target {
                 let back = bg.area_bottom() as f64;
-                let value3 = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
+                let value3 = crate::platform::in_frame(0x8007_E0E0, || d_bg_get_area_up_limit_scroll(this)) as f64;
                 let slope = (-(back - value3) as f32 as f64 / colour_b) as f32 as f64;
-                if crate::platform::in_frame(0x8007_8540, || fn_80078540()) == 0 && depth <= slope {
-                    target = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
+                if crate::platform::in_frame(0x8007_8540, || d_bg_d_bg_is_fly_player()) == 0 && depth <= slope {
+                    target = crate::platform::in_frame(0x8007_E0E0, || d_bg_get_area_up_limit_scroll(this)) as f64;
                 }
             }
         }
@@ -5105,7 +5105,7 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
         bg.set_unk_909cc(1);
     }
 
-    if keep != 0 || crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64 <= no_limit {
+    if keep != 0 || crate::platform::in_frame(0x8007_E0E0, || d_bg_get_area_up_limit_scroll(this)) as f64 <= no_limit {
         bg.set_unk_8fe94(target as f32);
     } else {
         call_f64x2_ptr(

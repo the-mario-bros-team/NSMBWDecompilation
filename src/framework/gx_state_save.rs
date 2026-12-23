@@ -15,7 +15,7 @@ mod from_actor {
 
 /// Releases `this` when the pointer is non-null and `release` is positive.
 ///
-/// Byte-identical to [`fn_80014200`]; the two addresses are separate inline
+/// Byte-identical to [`force_in_course_list_t_dtor`]; the two addresses are separate inline
 /// copies emitted for different translation units.
 ///
 /// # Original
@@ -37,7 +37,7 @@ mod from_actor {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80014340(this: usize, release: i32) -> usize {
+pub unsafe fn gx_state_save_destroy(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         let _ = call1(FN_802B9280, this as u32);
     }
@@ -75,7 +75,7 @@ pub unsafe fn fn_80014340(this: usize, release: i32) -> usize {
 /// # Confidence
 /// medium - the mask and call order are exact; the role of each sub-object is
 /// inferred from its constructor/destructor pair.
-pub unsafe fn fn_80014380(this: usize, mask: u32) {
+pub unsafe fn gx_state_save_save(this: usize, mask: u32) {
     let state = GXStateSave::at(this);
     // observed 0x80014390..0x800143D8: bit 0, sub-object at +0x1B4.
     if (mask & 1) != 0 {
@@ -129,7 +129,7 @@ pub unsafe fn fn_80014380(this: usize, mask: u32) {
 /// Unregisters the sub-objects selected by the flag word at `this + 0x00`,
 /// then clears the flag word.
 ///
-/// This is the teardown mirror of [`fn_80014380`]. The bits are processed in a
+/// This is the teardown mirror of [`gx_state_save_save`]. The bits are processed in a
 /// different order (`1,2,0x10,4,8,0x20,0x40,0x80,0x100`) and every call has a
 /// matching applier or finaliser.
 ///
@@ -150,12 +150,12 @@ pub unsafe fn fn_80014380(this: usize, mask: u32) {
 ///
 /// # Safety
 /// `this` must be valid up to `+0x2D6`; every set bit must refer to a
-/// sub-object that was constructed by [`fn_80014380`].
+/// sub-object that was constructed by [`gx_state_save_save`].
 ///
 /// # Confidence
 /// medium - control flow and operands are exact; the callee roles are inferred
 /// from their names in the constructor/destructor pair.
-pub unsafe fn fn_80014480(this: usize) {
+pub unsafe fn gx_state_save_restore(this: usize) {
     let state = GXStateSave::at(this);
     // observed: the instruction stream reloads `*this` before every test
     // (`lwz r0,0(r31)` at 0x80014494, 0x800144A8, 0x800144C0, ...), so a
@@ -245,7 +245,7 @@ mod from_hud {
 ///
 /// # Confidence
 /// high - the single store is literal.
-pub unsafe fn fn_80014330(this: usize) {
+pub unsafe fn gx_state_save_construct(this: usize) {
     GXStateSave::at(this).set_saved(0);
 }
 }

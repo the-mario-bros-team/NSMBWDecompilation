@@ -124,7 +124,7 @@ pub unsafe fn fn_80a16410(this: usize) {
 ///
 /// # Confidence
 /// high - both gates, the mask operands and the two calls are literal.
-pub unsafe fn fn_80a16760(this: usize) {
+pub unsafe fn execute_state_wait_80a16760(this: usize) {
     if DaEnBigBlock::at(this).scene_latch() != 0
         && (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & DaEnBigBlock::at(this).unk_35c() == 0
             && platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358) == 0)
@@ -164,7 +164,7 @@ pub unsafe fn fn_80a16760(this: usize) {
 ///
 /// # Confidence
 /// high - the masks, the two stores and the three calls are literal.
-pub unsafe fn fn_80a16820(this: usize) {
+pub unsafe fn execute_state_off_disp(this: usize) {
     if platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & DaEnBigBlock::at(this).unk_35c() != 0
         || platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358) != 0
     {
@@ -213,7 +213,7 @@ pub unsafe fn fn_80a16820(this: usize) {
 /// # Confidence
 /// high - allocation size, both vtables, every offset and the container's
 /// element size/count are literal.
-pub unsafe fn fn_80a15c20() -> usize {
+pub unsafe fn class_init_80a15c20() -> usize {
     let base = call1(FN_801628C0, 0x820) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
@@ -262,7 +262,7 @@ pub unsafe fn fn_80a15c20() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: brick actor created by [`fn_80a15c20`].
+/// - `this`: brick actor created by [`class_init_80a15c20`].
 ///
 /// # Returns
 /// Always 1.

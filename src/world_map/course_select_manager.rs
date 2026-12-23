@@ -1,7 +1,7 @@
 //! `dCourseSelectManager_c`: the state machine that runs the course select
 //! screen, 42 functions.
 //!
-//! Start at [`fn_807c19d0`] (its first function). The fields are typed by the
+//! Start at [`d_course_select_manager_ctor`] (its first function). The fields are typed by the
 //! [`DCourseSelectManager`] view of guest memory
 //! (`layouts/worldmap/dCourseSelectManager_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -123,7 +123,7 @@ const VTABLE: u32 = 0x8082_1988;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the descriptor context at `0x80834480`.
-pub unsafe fn fn_807c19d0(actor: usize) -> usize {
+pub unsafe fn d_course_select_manager_ctor(actor: usize) -> usize {
     let manager = DCourseSelectManager::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(D_BASE_CT, actor);
@@ -190,7 +190,7 @@ pub unsafe fn fn_807c19d0(actor: usize) -> usize {
 /// medium - all 144 words decode and every offset, sound id and state record is
 /// read; medium because the eleven request flags are set outside this body set
 /// and `0x80354E60`/`0x80354E70` are `main.dol` BSS.
-pub unsafe fn fn_807c22c0(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_key_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if manager.unk_541() != 0 {
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_44C0));
@@ -611,7 +611,7 @@ pub unsafe fn fn_807c3b40(this: usize) {
 ///
 /// # Confidence
 /// high - the two dependent loads and the null test are literal.
-pub unsafe fn fn_807c3b60(this: usize, player: u32) -> u32 {
+pub unsafe fn d_course_select_manager_get_player_powerup(this: usize, player: u32) -> u32 {
     let slot_index = platform::read_u32(0x8035_4E60 + player as usize * 4) as usize;
     let object = platform::read_u32(this + slot_index * 4 + 0x518) as usize;
     if object == 0 {
@@ -676,7 +676,7 @@ pub unsafe fn fn_807c1ae0(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - the byte store, both direct calls and the `mr r3,r31` reloads are
 /// literal.
-pub unsafe fn fn_807c2810(this: usize) {
+pub unsafe fn d_course_select_manager_finalize_state_stock_item_select_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.set_unk_548(0);
     abi_call1!(crate::platform::rel(0x807C_3A10), this);
@@ -708,7 +708,7 @@ pub unsafe fn fn_807c2810(this: usize) {
 /// # Confidence
 /// high - the two `lwz` reloads, the word and byte stores and the call are
 /// literal.
-pub unsafe fn fn_807c2970(this: usize) {
+pub unsafe fn d_course_select_manager_initialize_state_save_window_open(this: usize) {
     let manager = DCourseSelectManager::at(this);
     abi_call1!(D_WM_LIB_SAVE_PLAYER_POS_INFO, this);
     let object = manager.unk_530() as usize;
@@ -742,7 +742,7 @@ pub unsafe fn fn_807c2970(this: usize) {
 /// high - the four descriptors (`0x80834640`, `0x80834680`, `0x808346C0`,
 /// `0x80834840`, `0x80834A80`), the `0x7F` sound id and the `0x2` flag test are
 /// literal.
-pub unsafe fn fn_807c25b0(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_push_anime_end_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let state = manager.unk_550();
     match state {
@@ -813,11 +813,11 @@ pub unsafe fn fn_807c25b0(this: usize) {
 /// # Confidence
 /// high - the `0x8`/`0x4` flag tests, the `0x900` request, the `0x800B53A0`
 /// fallback and the `0x20` frame bit are literal.
-pub unsafe fn fn_807c2a00(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_save_button_select(this: usize) {
     fn_807c2a_like(this, crate::platform::rel(0x8083_4740));
 }
 
-/// Second copy of [`fn_807c2a00`], using descriptor `0x808348C0`.
+/// Second copy of [`d_course_select_manager_execute_state_save_button_select`], using descriptor `0x808348C0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_807c2e50` at `0x807C2E50` (328 bytes)
@@ -831,14 +831,14 @@ pub unsafe fn fn_807c2a00(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_807c2a00`], with descriptor `0x808348C0`.
+/// Same as [`d_course_select_manager_execute_state_save_button_select`], with descriptor `0x808348C0`.
 ///
 /// # Safety
-/// Same as [`fn_807c2a00`].
+/// Same as [`d_course_select_manager_execute_state_save_button_select`].
 ///
 /// # Confidence
-/// high - byte-for-byte identical to [`fn_807c2a00`] apart from the descriptor.
-pub unsafe fn fn_807c2e50(this: usize) {
+/// high - byte-for-byte identical to [`d_course_select_manager_execute_state_save_button_select`] apart from the descriptor.
+pub unsafe fn d_course_select_manager_execute_state_interrupt_save_button_select(this: usize) {
     fn_807c2a_like(this, crate::platform::rel(0x8083_48C0));
 }
 
@@ -976,7 +976,7 @@ pub unsafe fn fn_807c1fe0(this: usize) {
 /// # Confidence
 /// high - the `lwz -0x6084(r4)` global, the `stb` of `r3` and the
 /// `lwz`/`lwz 0x18`/`bcctr` dispatch are literal.
-pub unsafe fn fn_807c2070(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let object = platform::read_u32(0x8042_9F7C) as usize;
     platform::write_u8(object + 0xAFD, fn_807bb0c0() as u8);
@@ -1012,7 +1012,7 @@ pub unsafe fn fn_807c2070(this: usize) {
 /// # Confidence
 /// high - both direct calls, the `mr r3,r31` reloads, the `0x79`/`1` literals
 /// and the `lwz 0xB4`/`stb 0x8DD` pair are literal.
-pub unsafe fn fn_807c2710(this: usize) {
+pub unsafe fn d_course_select_manager_initialize_state_stock_item_select_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
     fn_807c3af0(this);
@@ -1046,7 +1046,7 @@ pub unsafe fn fn_807c2710(this: usize) {
 /// # Confidence
 /// high - the byte test, the word compare against 1 and both arms are literal;
 /// the `lwzu r12,0x70(r3)` pre-increment confirms the `this + 0x70` receiver.
-pub unsafe fn fn_807c2b70(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_save_window_close(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let object = manager.unk_530() as usize;
     if platform::read_u8(object + 0x295) == 0 {
@@ -1086,8 +1086,8 @@ pub unsafe fn fn_807c2b70(this: usize) {
 ///
 /// # Confidence
 /// high - the same three stores and reloads as the already-translated
-/// [`fn_807c2970`], with `0x28C = 15` instead of `1`.
-pub unsafe fn fn_807c2db0(this: usize) {
+/// [`d_course_select_manager_initialize_state_save_window_open`], with `0x28C = 15` instead of `1`.
+pub unsafe fn d_course_select_manager_initialize_state_interrupt_save_window_open(this: usize) {
     let manager = DCourseSelectManager::at(this);
     abi_call1!(D_WM_LIB_SAVE_PLAYER_POS_INFO, this);
     let object = manager.unk_530() as usize;
@@ -1121,7 +1121,7 @@ pub unsafe fn fn_807c2db0(this: usize) {
 /// # Confidence
 /// high - the nested `lwz` chains, the `rlwinm ...,0,24,31` byte mask, the two
 /// direct block calls and the `0x79`/`1` literals are literal.
-pub unsafe fn fn_807c31f0(this: usize) {
+pub unsafe fn d_course_select_manager_initialize_state_world_select(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let object = manager.unk_c0() as usize;
     platform::write_u8(object + 0x2B3, 1);
@@ -1162,7 +1162,7 @@ pub unsafe fn fn_807c31f0(this: usize) {
 /// high - the guard, both stores and the `lwz`/`lwz`/`bctr` slot pair are
 /// literal; `0x807C3A90` is called with the surviving `r3` (`this`) even though
 /// its truncated export prints no arguments.
-pub unsafe fn fn_807c3260(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_world_select(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if platform::read_u8(ptr_at(this + 0xC0) + 0x2B3) == 0 {
         manager.set_unk_53f(0);
@@ -1201,7 +1201,7 @@ pub unsafe fn fn_807c3260(this: usize) {
 /// # Confidence
 /// high - the loader query, the `+0x78` word test, both descriptor addresses
 /// and the two `lwz 0x70`/`lwz 0x18`/`bcctr` dispatches are literal.
-pub unsafe fn fn_807c2c00(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_now_save(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if abi_call1!(D_SAVE_MNG_IS_NAND_BUSY, platform::read_u32(0x8042_A040)) == 0 {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
@@ -1252,7 +1252,7 @@ pub unsafe fn fn_807c2c00(this: usize) {
 /// `0x900` allocation request and the descriptor dispatch are literal. The
 /// `0x80109340` getter takes no argument; its call site still holds `this` in
 /// `r3`, and neighbouring bodies likewise pass `0`.
-pub unsafe fn fn_807c2cc0(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_save_end_window_on_stage(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if platform::read_u8(manager.unk_530() as usize + 0x297) == 0 {
         let game = abi_call1!(MANAGE_GET_INSTANCE, 0) as usize;
@@ -1302,7 +1302,7 @@ pub unsafe fn fn_807c2cc0(this: usize) {
 /// high - the body is the `0x807C2C00` skeleton with the `0x80834940`
 /// interrupt-state descriptor; every load, compare and dispatch matches the raw
 /// words.
-pub unsafe fn fn_807c3020(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_interrupt_now_save(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if abi_call1!(D_SAVE_MNG_IS_NAND_BUSY, platform::read_u32(0x8042_A040)) == 0 {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
@@ -1351,7 +1351,7 @@ pub unsafe fn fn_807c3020(this: usize) {
 /// # Confidence
 /// high - the body is the `0x807C2CC0` skeleton with the `0x80834980`
 /// interrupt-state descriptor; all offsets and literals match the raw words.
-pub unsafe fn fn_807c30e0(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_interrupt_save_end_window_on_stage(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if platform::read_u8(manager.unk_530() as usize + 0x297) == 0 {
         let game = abi_call1!(MANAGE_GET_INSTANCE, 0) as usize;
@@ -1409,7 +1409,7 @@ pub unsafe fn fn_807c30e0(this: usize) {
 /// `lwz 0x18` / `bcctr` dispatch are literal. `0x80429F50` is a pointer global
 /// (`lwz` then `add index*4` then `lwz +4`), so the record is read through it
 /// rather than from the global address directly.
-pub unsafe fn fn_807c28a0(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_character_change_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let world = manager.unk_b0() as usize;
 
@@ -1441,7 +1441,7 @@ pub unsafe fn fn_807c28a0(this: usize) {
 ///
 /// This is the bare `dCourseSelectManager_c` enter skeleton: the global object
 /// at `0x8042A468` is asked for `0x900` bytes through virtual slot `+0x20`
-/// (the same request spelled out in [`fn_807c2cc0`] and [`fn_807c30e0`]), and
+/// (the same request spelled out in [`d_course_select_manager_execute_state_save_end_window_on_stage`] and [`d_course_select_manager_execute_state_interrupt_save_end_window_on_stage`]), and
 /// only when the answer is non-null does the pane vtable at `this + 0x70` get
 /// slot `+0x18` with the descriptor `0x80834CC0`.
 ///
@@ -1470,7 +1470,7 @@ pub unsafe fn fn_807c28a0(this: usize) {
 /// # Confidence
 /// high - the two dispatches, the `0x900` size and both slot offsets are the
 /// literal raw words; the discarded result is exactly what `cmpi`/`beq` test.
-pub unsafe fn fn_807c38a0(this: usize) {
+pub unsafe fn d_course_select_manager_execute_state_yes_no_window_disp_end_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let allocator = platform::read_u32(0x8042_A468) as usize;
     if vmethod1(allocator, 0x20, 0x900) != 0 {
@@ -1522,8 +1522,8 @@ pub unsafe fn fn_807c38a0(this: usize) {
 /// # Confidence
 /// high - the early byte gate, both bit tests, the allocation slot/size, the
 /// nested flag conditions and both dispatch sites are literal; the pad lookup
-/// matches [`fn_807c28a0`]'s `0x80429F50`/`0x8042A464` idiom.
-pub unsafe fn fn_807c3540(this: usize) {
+/// matches [`d_course_select_manager_execute_state_character_change_wait`]'s `0x80429F50`/`0x8042A464` idiom.
+pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_select(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let state = manager.unk_530() as usize;
     if platform::read_u8(state + 0x297) != 0 {
@@ -1578,7 +1578,7 @@ pub unsafe fn fn_807c3540(this: usize) {
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807c1c80_FUN_807c1c80.c`
 /// - Raw words: `lbz r0,0x53C(r3)` guard; `addi r3,r3,200` + `bl 0x80010290`
-///   is the `+0xC8` helper query built by `0x8000FC30` in [`fn_807c19d0`];
+///   is the `+0xC8` helper query built by `0x8000FC30` in [`d_course_select_manager_ctor`];
 ///   seventeen `stb`/`stw` zero stores from `0x53D` to `0x54D` around the
 ///   `+0x558` word; `lwz r4,0xFFFF9F7C(r4)` then `stw r0,0xAEC/0xAF0(r4)`.
 ///
@@ -1654,8 +1654,8 @@ pub unsafe fn fn_807c1c80(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the four-entry order table, both slot tables and the
-/// vtable slot pair are literal (`vmethod1` shape matches [`fn_807c3260`]).
-pub unsafe fn fn_807c21b0(this: usize) {
+/// vtable slot pair are literal (`vmethod1` shape matches [`d_course_select_manager_execute_state_world_select`]).
+pub unsafe fn d_course_select_manager_execute_state_continue_end_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let player = manager.unk_52c() as usize;
     if platform::read_u8(player + 0x2D7) == 0 {

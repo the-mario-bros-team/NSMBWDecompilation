@@ -11,7 +11,7 @@ use crate::game::bases::*;
 
 /// Constructs the actor whose class vtable is `0x807F711C`.
 ///
-/// Extends the [`fn_806856e0`] layout with three helper blocks: a
+/// Extends the [`da_floor_jr_c_mgr_da_floor_jr_c_mgr_c`] layout with three helper blocks: a
 /// `0x8016A740` object at `+0x414`, a `0x80169CD0` object at `+0x434`, a
 /// `0x8007F7A0` object at `+0x480`, and two `0x800E8130` objects at `+0x5B0`
 /// and `+0x614` preceded by `0x802DC9A0` callback tables.
@@ -39,7 +39,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_806beb60(actor: usize) {
+pub unsafe fn da_koopa_ship_for_airship_demo_da_koopa_ship_for_airship_demo_c(actor: usize) {
     // observed: 0x802DCD60 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_394(crate::platform::rel(0x807E_DFE8));
@@ -144,7 +144,7 @@ pub unsafe fn fn_806beb60(actor: usize) {
 /// # Confidence
 /// high - both fill calls, their count and the trailing store are explicit.
 /// `// unknown:` the element width of `0x800E81C0` is not recovered.
-pub unsafe fn fn_806bf2c0(actor: usize) {
+pub unsafe fn da_koopa_ship_for_airship_demo_initialize_state_demo_wait(actor: usize) {
     let value = platform::read_f32(crate::platform::rel(0x807C_AE2C));
     DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     call_f32_u32x2(0x800E_81C0, value, (actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5B0) as u32, 2);
@@ -177,7 +177,7 @@ pub unsafe fn fn_806bf2c0(actor: usize) {
 ///
 /// # Confidence
 /// high - every call target, field and arithmetic step is explicit.
-pub unsafe fn fn_806bf340(actor: usize) {
+pub unsafe fn da_koopa_ship_for_airship_demo_execute_state_demo_wait(actor: usize) {
     let nested = actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL;
     vmethod0(nested, 0x1C);
     abi_call1!(0x800E_81E0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5B0);
@@ -370,7 +370,7 @@ pub unsafe fn fn_806bf1c0(this: usize) {
 /// filled with `(1,1,1, -800, 0, 800, -256, 0, 0, 0)` where the four-word range
 /// `(-800, 0, 800, -256)` is the block's tail at index 3. That range is handed
 /// to `0x8007FB10` as the third argument and the whole block as the sixth, in
-/// exactly the shape of the translated [`fn_80753780`] call that passes
+/// exactly the shape of the translated [`water_xinfinit_move_refresh_effect`] call that passes
 /// `(dst, this, range, 3, this[0x38F], block)`.
 ///
 /// # Original
@@ -460,7 +460,7 @@ pub unsafe fn fn_806bf080(this: usize) -> u32 {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_806beb30() -> usize {
+pub unsafe fn da_koopa_ship_for_airship_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x630) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x806B_EB60), object);

@@ -38,7 +38,7 @@ use crate::game::layouts::{DaLadderNode};
 /// # Confidence
 /// high - allocation, guard and every store are explicit; the class name is
 /// `// inferred:` from the adjacent `hashigo` loader.
-pub unsafe fn fn_806c0b70() -> usize {
+pub unsafe fn class_init_806c0b70() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x528) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
@@ -182,7 +182,7 @@ pub unsafe fn fn_806c0c30(object: usize, free: i32) -> usize {
 /// medium - the vtable store and the free are literal; `0x800D2400` is printed
 /// without arguments because of the missing prototype, and its identity as the
 /// destructor paired with `0x800D2390` (the `+0x3FC` interface constructor in
-/// [`fn_806c0b70`]) is `// inferred:`.
+/// [`class_init_806c0b70`]) is `// inferred:`.
 pub unsafe fn fn_806c0c70(object: usize, free: i32) -> usize {
     if object != 0 {
         platform::write_u32(object, crate::platform::rel(0x807F_7A80));

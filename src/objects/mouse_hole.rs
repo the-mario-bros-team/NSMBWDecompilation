@@ -81,7 +81,7 @@ pub unsafe fn fn_806ff4c0(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x8007F950(this+0x3C0)` (the same reset helper used at `+0x5AC` by
-/// [`fn_806e7f20`] and [`fn_806e9250`]).
+/// [`fn_806e7f20`] and [`initialize_state_down_806e9250`]).
 ///
 /// # Safety
 /// `this` must be a live object with a constructed `+0x3C0` sub-object.

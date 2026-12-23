@@ -35,7 +35,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - the size `0x3F8`, the vtable `0x807F0000 - 0x37D0` and the null test
 /// are literal.
-pub unsafe fn fn_8067d4f0() -> usize {
+pub unsafe fn class_init_8067d4f0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0; the allocator

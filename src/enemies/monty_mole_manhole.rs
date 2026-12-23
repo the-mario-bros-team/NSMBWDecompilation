@@ -1,9 +1,9 @@
 //! daEnManholeChoropu_c: the manhole choropoo enemy. It rises out of a manhole, turns toward the nearest player and throws a spanner in five throw variants, then sinks back.
 //! Its states are Hide, AppearLittle, Search, AppearFull, Attack and Disappear. Death, eat and ice states are registered with the death vtable in register_manhole_choropu_states.
-//! fn_80abd750 is the factory, fn_80abd950 loads choropoo.brres and binds the walk clip, and fn_80abdb00 is the delete hook.
-//! The state step functions are fn_80abe790 to fn_80abf1a0 (init and exec pairs); the per-frame hook is fn_80abf650.
+//! fn_80abd750 is the factory, fn_80abd950 loads choropoo.brres and binds the walk clip, and da_en_manhole_choropu_do_delete is the delete hook.
+//! The state step functions are da_en_manhole_choropu_initialize_state_hide to da_en_manhole_choropu_execute_state_disappear (init and exec pairs); the per-frame hook is fn_80abf650.
 //! The child object (spawned_id or child_id) is positioned by fn_80abe130, fn_80abe450, fn_80abe4a0 and fn_80abe630.
-//! Start reading at fn_80abe990 (AppearLittle exec, throw_1 step), which shows the common throw pattern.
+//! Start reading at da_en_manhole_choropu_execute_state_appear_little (AppearLittle exec, throw_1 step), which shows the common throw pattern.
 
 #![allow(unused_imports)]
 
@@ -114,7 +114,7 @@ const STR_ARM_SPANNER_RIGHT: usize = W120_STR_80B5807C;
 /// # Confidence
 /// medium - both virtual calls and every store are literal; `0x80B75818` is the
 /// `StateID_Disappear` entry word from the class table.
-pub unsafe fn fn_80abe790(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_initialize_state_hide(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let multi = DActorMultiState::at(actor);
     let act = DActor::at(actor);
@@ -154,7 +154,7 @@ pub unsafe fn fn_80abe790(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the decrement and the switch are literal.
-pub unsafe fn fn_80abe840(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_execute_state_hide(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
     call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
@@ -186,7 +186,7 @@ pub unsafe fn fn_80abe840(actor: usize) {
 ///
 /// # Confidence
 /// high - every string, call, constant and store is literal.
-pub unsafe fn fn_80abe8b0(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_initialize_state_appear_little(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -256,7 +256,7 @@ pub unsafe fn fn_80abe8b0(actor: usize) {
 /// # Confidence
 /// medium - every branch is literal; the state name comes from the class table
 /// and the `0x8042C1A4` per-side angle table contents are not established.
-pub unsafe fn fn_80abe990(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_execute_state_appear_little(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -322,7 +322,7 @@ pub unsafe fn fn_80abe990(actor: usize) {
 ///
 /// # Confidence
 /// high - the string and all four calls are literal.
-pub unsafe fn fn_80abeb00(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_initialize_state_search(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let clip = call2(
@@ -372,7 +372,7 @@ pub unsafe fn fn_80abeb00(actor: usize) {
 ///
 /// # Confidence
 /// high - the timer, the turn test and the switch are literal.
-pub unsafe fn fn_80abeb90(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_execute_state_search(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -423,7 +423,7 @@ pub unsafe fn fn_80abeb90(actor: usize) {
 ///
 /// # Confidence
 /// high - every string, call, constant and store is literal.
-pub unsafe fn fn_80abec70(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_initialize_state_appear_full(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -496,7 +496,7 @@ pub unsafe fn fn_80abec70(actor: usize) {
 /// # Confidence
 /// medium - the clamp, the flag and the timer are literal; the `+0x118` role
 /// is unknown.
-pub unsafe fn fn_80abed70(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_execute_state_appear_full(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -552,7 +552,7 @@ pub unsafe fn fn_80abed70(actor: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the roles of `+0x5F4`/`+0x5F0`
 /// come from the two helpers that produce them.
-pub unsafe fn fn_80abeeb0(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_initialize_state_attack(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let name = if act.facing() != 0 {
@@ -619,7 +619,7 @@ pub unsafe fn fn_80abeeb0(actor: usize) {
 /// # Confidence
 /// medium - the frame compare and both branches are literal; the two engine
 /// queries and the child writes are inferred from their position.
-pub unsafe fn fn_80abef90(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_execute_state_attack(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
@@ -682,7 +682,7 @@ pub unsafe fn fn_80abef90(actor: usize) {
 ///
 /// # Confidence
 /// high - every string, call, constant and store is literal.
-pub unsafe fn fn_80abf0e0(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_initialize_state_disappear(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let body = DBaseActor::at(actor);
     let clip = call2(
@@ -741,7 +741,7 @@ pub unsafe fn fn_80abf0e0(actor: usize) {
 /// # Confidence
 /// medium - every branch and store is literal; the six-word smoke argument
 /// block mixes the `+0x5FC` word with two image floats whose roles are inferred.
-pub unsafe fn fn_80abf1a0(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_execute_state_disappear(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -974,7 +974,7 @@ pub unsafe fn register_manhole_choropu_states() {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80ac0280(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn da_en_manhole_choropu_create_80ac0280(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -984,7 +984,7 @@ pub unsafe fn fn_80ac0280(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Same behaviour as fn_80ac0280.
+/// Same behaviour as da_en_manhole_choropu_create_80ac0280.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac02e0` at `0x80AC02E0` (92 bytes)
@@ -999,14 +999,14 @@ pub unsafe fn fn_80ac0280(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same as [`fn_80ac0280`].
+/// Same as [`da_en_manhole_choropu_create_80ac0280`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80ac0280`].
-pub unsafe fn fn_80ac02e0(descriptor: usize, mode: i32) -> u32 {
+/// high - the instruction sequence is identical to [`da_en_manhole_choropu_create_80ac0280`].
+pub unsafe fn da_en_manhole_choropu_create_80ac02e0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -1165,7 +1165,7 @@ pub unsafe fn fn_80ac0460(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established `strrchr`/
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn fn_80ac0540(name_object: usize, other: usize) -> bool {
+pub unsafe fn da_en_manhole_choropu_post_delete(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -1198,7 +1198,7 @@ pub unsafe fn fn_80ac0540(name_object: usize, other: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80ac0600(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_manhole_choropu_draw(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
@@ -1223,7 +1223,7 @@ pub unsafe fn fn_80ac0600(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80ac0630(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_manhole_choropu_pre_draw(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
@@ -1395,7 +1395,7 @@ pub unsafe fn fn_80abd950(actor: usize) {
 /// medium - the compare and both virtual calls are literal; `0x8016A5D0` is
 /// inferred to be the current scene handle from the door sibling
 /// [`fn_80af5280`], which uses the identical idiom.
-pub unsafe fn fn_80abdb00(actor: usize) -> u32 {
+pub unsafe fn da_en_manhole_choropu_do_delete(actor: usize) -> u32 {
     let mole = DaEnManholeChoropu::at(actor);
     let scene = call0_ret_u32(M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE);
     if mole.unk_53c() != scene {
@@ -1628,7 +1628,7 @@ pub unsafe fn fn_80abddc0(actor: usize) {
 /// # Confidence
 /// medium - the dispatch is literal; the two callees and the record word have
 /// no established names.
-pub unsafe fn fn_80abdef0(first: u32, second: u32, third: usize) {
+pub unsafe fn da_en_manhole_choropu_normal_vs_yoshi_hit_check(first: u32, second: u32, third: usize) {
     let extra = platform::read_u32(third + 4);
     let kind = crate::platform::call4(D_EN_ENFUMI_CHECK, first, second, third as u32, 0);
     if kind == 0 {

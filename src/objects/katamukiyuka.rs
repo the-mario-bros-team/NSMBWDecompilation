@@ -38,7 +38,7 @@ use crate::game::layouts::{DaKatamukiyukaActor};
 /// # Confidence
 /// high - every call and field offset is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806af8c0() -> usize {
+pub unsafe fn class_init_806af8c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x498) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

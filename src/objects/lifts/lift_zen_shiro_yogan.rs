@@ -33,7 +33,7 @@ use crate::game::layouts::{DActorState, DaLiftZenShiroYogan, FBase};
 /// # Confidence
 /// high - the `+0x3FC` add, both direct calls and the `mr r3,r31` reload are
 /// literal.
-pub unsafe fn fn_806e7450(this: usize) {
+pub unsafe fn execute_state_move_normal_806e7450(this: usize) {
     abi_call1!(0x800D_7820, this + DaLiftZenShiroYogan::OFFSET_PLATFORM_STATE);
     abi_call1!(crate::platform::rel(0x806E_6FE0), this);
 }
@@ -140,7 +140,7 @@ pub unsafe fn fn_806e76f0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - allocation, guard and every store are explicit; the class identity
 /// is `// unknown:`.
-pub unsafe fn fn_806e6c10() -> usize {
+pub unsafe fn class_init_806e6c10() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by this family.
     let object = abi_call1!(0x8016_28C0, 0x560) as usize;
     if object != 0 {

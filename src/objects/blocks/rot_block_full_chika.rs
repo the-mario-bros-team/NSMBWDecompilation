@@ -169,7 +169,7 @@ pub unsafe fn fn_8072cc60(this: usize) -> u32 {
 /// high - allocation size, vtables and both `0x802DC9A0` records are
 /// explicit; `// inferred:` the pairing with [`fn_8072cab0`] from the shared
 /// `+0x3EC`/`+0x4D0`/`+0x4E0` layout.
-pub unsafe fn fn_8072c9b0() -> usize {
+pub unsafe fn class_init_8072c9b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x570) as usize;
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.

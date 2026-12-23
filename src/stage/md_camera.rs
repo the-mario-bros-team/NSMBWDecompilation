@@ -24,7 +24,7 @@ use crate::game::bases::*;
 /// Nothing; the allocated object is not returned.
 ///
 /// # Side effects
-/// Requests `0x29C` bytes from `0x801628C0` and calls [`fn_807a8140`] on
+/// Requests `0x29C` bytes from `0x801628C0` and calls [`md_camera_construct_two_body_actor`] on
 /// success.
 ///
 /// # Safety
@@ -33,17 +33,17 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_807a8110() -> usize {
+pub unsafe fn md_camera_allocate_two_body_actor() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0x29C) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
-        let _ = crate::platform::in_frame(crate::platform::rel(0x807A_8140u32), || fn_807a8140(object));
+        let _ = crate::platform::in_frame(crate::platform::rel(0x807A_8140u32), || md_camera_construct_two_body_actor(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
 
-/// Constructs the two-body actor allocated by [`fn_807a8110`].
+/// Constructs the two-body actor allocated by [`md_camera_allocate_two_body_actor`].
 ///
 /// Runs the actor base constructor, installs class vtable `0x8081D3D8`, builds
 /// the base sub-object at `+0x70` with `0x802D0CC0`, and fills two frame blocks
@@ -73,7 +73,7 @@ pub unsafe fn fn_807a8110() -> usize {
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_807a8140(actor: usize) -> usize {
+pub unsafe fn md_camera_construct_two_body_actor(actor: usize) -> usize {
     let md_camera = DMdCamera::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -149,8 +149,8 @@ pub unsafe fn fn_807a8140(actor: usize) -> usize {
 /// # Confidence
 /// medium - every load and store is literal; the two globals are `// inferred:`
 /// to be the player view and the stage origin from the same arithmetic as
-/// [`fn_807a6b20`].
-pub unsafe fn fn_807a8440(offset: f32, object: usize) {
+/// [`camera_write_info_positions`].
+pub unsafe fn md_camera_seed_info_panes(offset: f32, object: usize) {
     let md_camera = DMdCamera::at(object);
     let source = platform::read_u32(0x8042_A1B8) as usize;
     let stage = platform::read_u32(0x8042_A008) as usize;
@@ -207,7 +207,7 @@ pub unsafe fn fn_807a8440(offset: f32, object: usize) {
 /// # Confidence
 /// medium - the arithmetic and both arms are literal in the image;
 /// `0x802C6AE0` is unclaimed and is described by its six arguments only.
-pub unsafe fn fn_807a84b0(this: usize) {
+pub unsafe fn md_camera_rebuild_help_backdrop(this: usize) {
     let md_camera = DMdCamera::at(this);
     let camera = platform::read_u32(0x8042_A1B8) as usize;
     let depth = DMdCamera::at(camera as usize).unk_18c();
@@ -330,7 +330,7 @@ pub unsafe fn fn_807a84b0(this: usize) {
 /// # Confidence
 /// medium - every call and slot is literal; `0x80164B20` is `// unknown:` and
 /// the class identity is not recoverable from this body.
-pub unsafe fn fn_807a8920(actor: usize) {
+pub unsafe fn md_camera_bind_layout_and_anims(actor: usize) {
     let md_camera = DMdCamera::at(actor);
     // unknown: 0x80164B20 maps a resource id to an animation handle.
     let first = crate::platform::GuestLocal::new( abi_call1!(0x8016_4B20, md_camera.unk_268()));
@@ -371,7 +371,7 @@ pub unsafe fn fn_807a8920(actor: usize) {
 /// # Confidence
 /// high - the comma expression, the two guards and the returned pointer are
 /// literal.
-pub unsafe fn fn_807a89b0(object: usize, free: i32) -> usize {
+pub unsafe fn md_camera_release_info_subobject(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8006_C490, object, 0);
         if free > 0 {
@@ -402,7 +402,7 @@ pub unsafe fn fn_807a89b0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - a single store, literal in the export.
-pub unsafe fn fn_807a80c0(object: usize) {
+pub unsafe fn md_camera_install_class_table(object: usize) {
     DMdCamera::at(object).set_unk_0(crate::platform::rel(0x8081_D3C8));
 }
 
@@ -429,7 +429,7 @@ pub unsafe fn fn_807a80c0(object: usize) {
 /// # Confidence
 /// high - the guard and the release call are literal; the callee's argument is
 /// supplied by r3.
-pub unsafe fn fn_807a80d0(object: usize, free: i32) -> usize {
+pub unsafe fn md_camera_release_object(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }

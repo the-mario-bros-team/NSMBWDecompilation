@@ -4,7 +4,7 @@
 //! can run side by side. The functions here are the destructors, the calls into
 //! a state's methods and the state ID helpers for this class.
 //!
-//! Start at [`fn_80067270`] and [`fn_800677d0`].
+//! Start at [`d_actor_multi_state_dtor`] and [`s_f_state_id_d_actor_multi_state_execute_state`].
 
 #![allow(unused_imports)]
 
@@ -66,7 +66,7 @@ use crate::game::player::*;
 /// destructor and the `0 < delete_flag` test are literal. The `-0x394`/`-0x3D4`
 /// values Ghidra prints are just the negative forms of the adjusted-pointer
 /// tests.
-pub unsafe fn fn_80067270(this: usize, delete_flag: i32) -> usize {
+pub unsafe fn d_actor_multi_state_dtor(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
         // r31 = this + 0x394; the compiler null-tests each adjusted pointer.
         let member_owner = this.wrapping_add(0x394);
@@ -124,7 +124,7 @@ pub unsafe fn fn_80067270(this: usize, delete_flag: i32) -> usize {
 /// # Confidence
 /// high - three tests and one call; the callee receives the untouched incoming
 /// `r3`.
-pub unsafe fn fn_80067510(this: usize, delete_flag: i32) -> usize {
+pub unsafe fn s_f_state_fct_d_actor_multi_state_dtor(this: usize, delete_flag: i32) -> usize {
     if this != 0 && delete_flag > 0 {
         platform::call1(DEALLOC_802B9280, this as u32);
     }
@@ -140,7 +140,7 @@ pub unsafe fn fn_80067510(this: usize, delete_flag: i32) -> usize {
 /// - Prologue 16 bytes, `blr` at `0x8006758C`; real extent 0x40 = 64 bytes.
 ///
 /// # Arguments
-/// Same as [`fn_80067510`].
+/// Same as [`s_f_state_fct_d_actor_multi_state_dtor`].
 ///
 /// # Returns
 /// `this` unchanged.
@@ -149,11 +149,11 @@ pub unsafe fn fn_80067510(this: usize, delete_flag: i32) -> usize {
 /// Conditionally calls `0x802B9280(this)`.
 ///
 /// # Safety
-/// As [`fn_80067510`].
+/// As [`s_f_state_fct_d_actor_multi_state_dtor`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80067510`].
-pub unsafe fn fn_80067550(this: usize, delete_flag: i32) -> usize {
+/// high - byte-identical to [`s_f_state_fct_d_actor_multi_state_dtor`].
+pub unsafe fn s_f_state_d_actor_multi_state_dtor(this: usize, delete_flag: i32) -> usize {
     if this != 0 && delete_flag > 0 {
         platform::call1(DEALLOC_802B9280, this as u32);
     }
@@ -169,7 +169,7 @@ pub unsafe fn fn_80067550(this: usize, delete_flag: i32) -> usize {
 /// - Prologue 16 bytes, `blr` at `0x800677CC`; real extent 0x30 = 48 bytes.
 ///
 /// # Arguments
-/// As [`fn_80067740`], except the descriptor word is at `first + 0x24`.
+/// As [`s_f_state_id_d_actor_state_execute_state`], except the descriptor word is at `first + 0x24`.
 ///
 /// # Returns
 /// Nothing.
@@ -178,12 +178,12 @@ pub unsafe fn fn_80067550(this: usize, delete_flag: i32) -> usize {
 /// Calls `0x802DCBFC(second, second, first)` with `r12 = first + 0x24`.
 ///
 /// # Safety
-/// As [`fn_80067740`], with the descriptor at `first + 0x24`.
+/// As [`s_f_state_id_d_actor_state_execute_state`], with the descriptor at `first + 0x24`.
 ///
 /// # Confidence
-/// high - same shape as [`fn_80067740`]; only the `+0x24` descriptor offset
+/// high - same shape as [`s_f_state_id_d_actor_state_execute_state`]; only the `+0x24` descriptor offset
 /// differs.
-pub unsafe fn fn_800677a0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_actor_multi_state_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -196,7 +196,7 @@ pub unsafe fn fn_800677a0(first: u32, second: u32) {
 /// - Prologue 16 bytes, `blr` at `0x800677FC`; real extent 0x30 = 48 bytes.
 ///
 /// # Arguments
-/// As [`fn_80067740`].
+/// As [`s_f_state_id_d_actor_state_execute_state`].
 ///
 /// # Returns
 /// Nothing.
@@ -205,11 +205,11 @@ pub unsafe fn fn_800677a0(first: u32, second: u32) {
 /// Calls `0x802DCBFC(second, second, first)` with `r12 = first + 0x18`.
 ///
 /// # Safety
-/// As [`fn_80067740`].
+/// As [`s_f_state_id_d_actor_state_execute_state`].
 ///
 /// # Confidence
-/// high - identical to [`fn_80067740`] apart from the entry address.
-pub unsafe fn fn_800677d0(first: u32, second: u32) {
+/// high - identical to [`s_f_state_id_d_actor_state_execute_state`] apart from the entry address.
+pub unsafe fn s_f_state_id_d_actor_multi_state_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -223,7 +223,7 @@ pub unsafe fn fn_800677d0(first: u32, second: u32) {
 /// - Prologue 16 bytes, `blr` at `0x8006782C`; real extent 0x30 = 48 bytes.
 ///
 /// # Arguments
-/// As [`fn_80067740`], except the descriptor word is at `first + 0x0C`.
+/// As [`s_f_state_id_d_actor_state_execute_state`], except the descriptor word is at `first + 0x0C`.
 ///
 /// # Returns
 /// Nothing.
@@ -232,11 +232,11 @@ pub unsafe fn fn_800677d0(first: u32, second: u32) {
 /// Calls `0x802DCBFC(second, second, first)` with `r12 = first + 0x0C`.
 ///
 /// # Safety
-/// As [`fn_80067740`], with the descriptor at `first + 0x0C`.
+/// As [`s_f_state_id_d_actor_state_execute_state`], with the descriptor at `first + 0x0C`.
 ///
 /// # Confidence
-/// high - identical to [`fn_80067770`] apart from the entry address.
-pub unsafe fn fn_80067800(first: u32, second: u32) {
+/// high - identical to [`s_f_state_id_d_actor_state_initialize_state`] apart from the entry address.
+pub unsafe fn s_f_state_id_d_actor_multi_state_initialize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0xc, second, first);
 }
 
@@ -262,7 +262,7 @@ pub unsafe fn fn_80067800(first: u32, second: u32) {
 /// are literal. Prologue 16 bytes, `blr` at `0x80067B98` (92 bytes).
 ///
 /// Symbol: `sFStateVirtualID_c<dActorMultiState_c>::__dt()`
-pub unsafe fn fn_80067b40(handle: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_actor_multi_state_dtor(handle: usize, count: i32) -> usize {
     if handle != 0 {
         // observed: the dead duplicate test at 0x80067B64.
         if handle != 0 {
@@ -299,7 +299,7 @@ pub unsafe fn fn_80067b40(handle: usize, count: i32) -> usize {
 /// at `0x80067D5C` (224 bytes).
 ///
 /// Symbol: `sFStateVirtualID_c<dActorMultiState_c>::superID() const`
-pub unsafe fn fn_80067c80(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_actor_multi_state_super_id(object: usize) -> usize {
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
@@ -312,7 +312,7 @@ pub unsafe fn fn_80067c80(object: usize) -> usize {
         parent = child;
         stage += 1;
     }
-    fn_80067c80(parent)
+    s_f_state_virtual_id_d_actor_multi_state_super_id(parent)
 }
 
 // ---------------------------------------------------------------------------
@@ -344,7 +344,7 @@ pub unsafe fn fn_80067c80(object: usize) -> usize {
 /// `functions.tsv` with the pad).
 ///
 /// Symbol: `sFStateID_c<dActorMultiState_c>::isSameName(const char*) const`
-pub unsafe fn fn_80067f20(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_d_actor_multi_state_is_same_name(object: usize, name: usize) -> bool {
     let mut reference = name;
     let colon = platform::call2(FN_802E1C40_D, name as u32, 0x3A) as usize;
     if colon != 0 {

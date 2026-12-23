@@ -36,7 +36,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dMessageWindow_c` table.
-pub unsafe fn fn_8061e610(actor: usize) -> usize {
+pub unsafe fn mini_game_cannon_construct(actor: usize) -> usize {
     let mini_game_cannon = DMiniGameCannon::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
@@ -85,7 +85,7 @@ pub unsafe fn fn_8061e610(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - four loads, four tests and the two return constants.
-pub unsafe fn fn_8061ee50(this: usize) -> u32 {
+pub unsafe fn mini_game_cannon_is_win(this: usize) -> u32 {
     let mini_game_cannon = DMiniGameCannon::at(this);
     if mini_game_cannon.unk_2c4() != 0
         || mini_game_cannon.unk_2c8() != 0
@@ -127,7 +127,7 @@ pub unsafe fn fn_8061ee50(this: usize) -> u32 {
 /// # Confidence
 /// medium - every offset is exact, but the panel/index/record roles are inferred
 /// from the call shape; the third float is the `0x807C6D90` constant.
-pub unsafe fn fn_8061ec00(this: usize) {
+pub unsafe fn mini_game_cannon_set_player_pane_positions(this: usize) {
     // unknown: `0x8061EBD0` maps a source slot to a pane index (0x12 = none);
     // the panel records at +0x248 and the model holders at +0x280 are NW4R
     // panes whose element roles are inferred from the copied lanes.
@@ -190,7 +190,7 @@ pub unsafe fn fn_8061ec00(this: usize) {
 /// # Confidence
 /// high - all twelve pointers, the two set/clear cases and the frame id are
 /// literal.
-pub unsafe fn fn_8061ef20(this: usize) {
+pub unsafe fn mini_game_cannon_initialize_state_title_open_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
     let set = [0x244usize, 0x2B8];
     for offset in set {
@@ -233,7 +233,7 @@ pub unsafe fn fn_8061ef20(this: usize) {
 ///
 /// # Confidence
 /// high - one query, one guard and one literal string.
-pub unsafe fn fn_8061f030(this: usize) {
+pub unsafe fn mini_game_cannon_execute_state_title_open_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DMiniGameCannon::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(this + DMiniGameCannon::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4F40));
     }
@@ -260,7 +260,7 @@ pub unsafe fn fn_8061f030(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the byte clear and the string are literal.
-pub unsafe fn fn_8061f130(this: usize) {
+pub unsafe fn mini_game_cannon_execute_state_title_exit_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
     if abi_call2!(0x800C_9610, this + DMiniGameCannon::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         mini_game_cannon.set_unk_2d9(0);
@@ -289,7 +289,7 @@ pub unsafe fn fn_8061f130(this: usize) {
 ///
 /// # Confidence
 /// high - one query per slot and two literal flag values.
-pub unsafe fn fn_8061f260(this: usize) {
+pub unsafe fn mini_game_cannon_finalize_state_start_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
     mini_game_cannon.set_unk_2d4(0);
     let mut slot = 0u32;
@@ -327,14 +327,14 @@ pub unsafe fn fn_8061f260(this: usize) {
 ///
 /// # Confidence
 /// high - the three strings and the two guards are literal.
-pub unsafe fn fn_8061f500(this: usize) {
+pub unsafe fn mini_game_cannon_execute_state_open_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
     if abi_call1!(0x800C_9640, this + DMiniGameCannon::OFFSET_LAYOUT) != 0 {
         return;
     }
     if mini_game_cannon.unk_2c0() == 0 {
         vmethod1(this + DMiniGameCannon::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5040));
-    } else if fn_8061ee50(this) == 0 {
+    } else if mini_game_cannon_is_win(this) == 0 {
         vmethod1(this + DMiniGameCannon::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_50C0));
     } else {
         vmethod1(this + DMiniGameCannon::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5080));
@@ -365,9 +365,9 @@ pub unsafe fn fn_8061f500(this: usize) {
 /// # Confidence
 /// medium - the calls are literal but `0x800B4730`'s second argument (the object
 /// id) and `0x800C92F0`'s frame id `id + 3` are inferred from the table shape.
-pub unsafe fn fn_8061f620(this: usize) {
+pub unsafe fn mini_game_cannon_initialize_state_result_disp_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8061_EC00u32), || fn_8061ec00(this));
+    crate::platform::in_frame(crate::platform::rel(0x8061_EC00u32), || mini_game_cannon_set_player_pane_positions(this));
     abi_call1!(crate::platform::rel(0x8061_ED70), this);
     let mut slot = 0u32;
     while slot < 4 {
@@ -411,7 +411,7 @@ pub unsafe fn fn_8061f620(this: usize) {
 ///
 /// # Confidence
 /// high - one query, one guard and one literal string.
-pub unsafe fn fn_8061f6f0(this: usize) {
+pub unsafe fn mini_game_cannon_execute_state_result_disp_anime_end_wait(this: usize) {
     if abi_call1!(0x800C_9640, this + DMiniGameCannon::OFFSET_LAYOUT) == 0 {
         vmethod1(this + DMiniGameCannon::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_50C0));
     }
@@ -438,7 +438,7 @@ pub unsafe fn fn_8061f6f0(this: usize) {
 ///
 /// # Confidence
 /// high - one call and one store.
-pub unsafe fn fn_8061f750(this: usize) {
+pub unsafe fn mini_game_cannon_finalize_state_result_disp_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
     abi_call1!(0x800C_9500, this + DMiniGameCannon::OFFSET_LAYOUT);
     mini_game_cannon.set_unk_2e1(0);
@@ -465,8 +465,8 @@ pub unsafe fn fn_8061f750(this: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the row test and the `id + 7` frame are literal.
-pub unsafe fn fn_8061f790(this: usize) {
-    if fn_8061ee50(this) == 0 {
+pub unsafe fn mini_game_cannon_initialize_state_result_now_disp(this: usize) {
+    if mini_game_cannon_is_win(this) == 0 {
         return;
     }
     let mut slot = 0u32;
@@ -500,8 +500,8 @@ pub unsafe fn fn_8061f790(this: usize) {
 ///
 /// # Confidence
 /// high - two calls and one guard.
-pub unsafe fn fn_8061f840(this: usize) {
-    if fn_8061ee50(this) != 0 {
+pub unsafe fn mini_game_cannon_finalize_state_result_now_disp(this: usize) {
+    if mini_game_cannon_is_win(this) != 0 {
         abi_call1!(0x800C_9500, this + DMiniGameCannon::OFFSET_LAYOUT);
     }
 }
@@ -527,7 +527,7 @@ pub unsafe fn fn_8061f840(this: usize) {
 ///
 /// # Confidence
 /// high - one call and one store, both literal.
-pub unsafe fn fn_8061f880(this: usize) {
+pub unsafe fn mini_game_cannon_initialize_state_exit_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
     abi_call3!(0x800C_92F0, this + DMiniGameCannon::OFFSET_LAYOUT, 0x0E, 0);
     mini_game_cannon.set_unk_2e1(1);
@@ -554,9 +554,9 @@ pub unsafe fn fn_8061f880(this: usize) {
 ///
 /// # Confidence
 /// high - the call order, guard, byte clear and string are literal.
-pub unsafe fn fn_8061f8c0(this: usize) {
+pub unsafe fn mini_game_cannon_execute_state_exit_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8061_EC00u32), || fn_8061ec00(this));
+    crate::platform::in_frame(crate::platform::rel(0x8061_EC00u32), || mini_game_cannon_set_player_pane_positions(this));
     if abi_call2!(0x800C_9610, this + DMiniGameCannon::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         mini_game_cannon.set_unk_2d9(0);
         vmethod1(this + DMiniGameCannon::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4FC0));
@@ -588,7 +588,7 @@ pub unsafe fn fn_8061f8c0(this: usize) {
 ///
 /// # Confidence
 /// high - one `lwz`, two shifts and one `lwzx` in the shipped words.
-pub unsafe fn fn_8061ebd0(this: usize, index: i32) -> u32 {
+pub unsafe fn mini_game_cannon_get_pos_pane_idx(this: usize, index: i32) -> u32 {
     let mini_game_cannon = DMiniGameCannon::at(this);
     let row = (mini_game_cannon.unk_2d4() as i32) - 1;
     // observed: `rlwinm r0,r0,4,0,27` and `rlwinm r3,r4,2,0,29` mask both terms.
@@ -652,7 +652,7 @@ pub unsafe fn fn_8061e710(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - the `+0x70` add, the `13`/`0` literals and the byte store are
 /// literal.
-pub unsafe fn fn_8061f0f0(this: usize) {
+pub unsafe fn mini_game_cannon_initialize_state_title_exit_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
     abi_call3!(0x800C_92F0, this + DMiniGameCannon::OFFSET_LAYOUT, 13, 0);
     mini_game_cannon.set_unk_2e1(1);
@@ -681,7 +681,7 @@ pub unsafe fn fn_8061f0f0(this: usize) {
 /// # Confidence
 /// high - the archive name, the `0x12D`/`7` sound pair and the handle
 /// destinations are literal.
-pub unsafe fn fn_8061e980(this: usize) -> u32 {
+pub unsafe fn mini_game_cannon_create_layout(this: usize) -> u32 {
     let mini_game_cannon = DMiniGameCannon::at(this);
     if abi_call3!(0x800C_8CB0, mini_game_cannon.layout().addr, crate::platform::rel(0x807D_8BACu32), 0) == 0 {
         return 0;
@@ -811,8 +811,8 @@ pub unsafe fn fn_8061e7b0(this: usize, free: i32) -> usize {
 /// high - the five-iteration loop, the `+0x2DB` gate, the `0x80354E60` index
 /// table, the signed `/10` digit loop and both callees' arguments are literal;
 /// `_savegpr`/`_restgpr` thunks are omitted. The screen class is
-/// `// inferred:` from [`fn_8061f620`].
-pub unsafe fn fn_8061ed70(this: usize) {
+/// `// inferred:` from [`mini_game_cannon_initialize_state_result_disp_anime_end_wait`].
+pub unsafe fn mini_game_cannon_set_all_text(this: usize) {
     let token = call0_ret(0x800C_DC60);
     for index in 0..5usize {
         if platform::read_u8(this + index + 0x2DB) == 0 {
@@ -844,7 +844,7 @@ pub unsafe fn fn_8061ed70(this: usize) {
 /// `+0x274`/`+0x27C`/`+0x280`/`+0x284`/`+0x288`/`+0x28C` are hidden
 /// (`+0x27C` excluded from the hide on this arm). When it is non-null, `+0x270`
 /// is hidden and either the "any player present" arm
-/// ([`fn_8061ee50`] == 0: hide `+0x274`, show `+0x27C`, hide the rest) or the
+/// ([`mini_game_cannon_is_win`] == 0: hide `+0x274`, show `+0x27C`, hide the rest) or the
 /// multi-player arm (show `+0x280..+0x28C`, play animation frames 3..6, show
 /// `+0x274`, hide `+0x27C`) runs. Finally frame 0 is set, and `+0x2E1 = 1`.
 ///
@@ -873,10 +873,10 @@ pub unsafe fn fn_8061ed70(this: usize) {
 /// must be valid.
 ///
 /// # Confidence
-/// high - every offset, both `fn_8061ee50` arms, the four frame ids (`3..6`)
+/// high - every offset, both `mini_game_cannon_is_win` arms, the four frame ids (`3..6`)
 /// and the final flag store are literal; the pane bit helpers are the same
 /// `& 0xFE`/`| 1` shape used by the neighbouring row builders.
-pub unsafe fn fn_8061f2f0(this: usize) {
+pub unsafe fn mini_game_cannon_initialize_state_open_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
     abi_call1!(0x800C_9500, this + DMiniGameCannon::OFFSET_LAYOUT);
 
@@ -894,7 +894,7 @@ pub unsafe fn fn_8061f2f0(this: usize) {
         let pane = mini_game_cannon.unk_270() as usize;
         LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
 
-        if fn_8061ee50(this) == 0 {
+        if mini_game_cannon_is_win(this) == 0 {
             for (slot, visible) in [
                 (0x274usize, false),
                 (0x27C, true),

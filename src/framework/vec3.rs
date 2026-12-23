@@ -35,7 +35,7 @@ use crate::game::actor::*;
 ///
 /// # Confidence
 /// high - the two guards and the return are explicit.
-pub unsafe fn fn_8000fbf0(this: usize, release: i32) -> usize {
+pub unsafe fn m_vec3_destroy(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         // observed: Ghidra prints `FUN_802b9280()` without operands; sibling
         // release helpers in `engine/display.rs` pass the object in r3.

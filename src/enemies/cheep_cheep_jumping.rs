@@ -56,7 +56,7 @@ const DATA_80B2EEB4: usize = 0x80B2_EEB4;
 ///
 /// # Confidence
 /// high - the two calls and the `mode 0` argument are explicit.
-pub unsafe fn fn_80a990f0(actor: usize) {
+pub unsafe fn da_en_jump_puku_execute_state_hit_spin_down(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
     platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 0));
@@ -89,7 +89,7 @@ pub unsafe fn fn_80a990f0(actor: usize) {
 /// # Confidence
 /// high - both height arms, the turn condition and the timer branch are
 /// explicit; the `2^52` idiom is modelled as the signed side value.
-pub unsafe fn fn_80a991f0(actor: usize) {
+pub unsafe fn da_en_jump_puku_execute_state_swim(actor: usize) {
     let puku = DaEnJumpPuku::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
@@ -168,7 +168,7 @@ pub unsafe fn fn_80a991f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the state test, the pitch equality and both angle calls are explicit.
-pub unsafe fn fn_80a99460(actor: usize) {
+pub unsafe fn da_en_jump_puku_execute_state_jump_wait(actor: usize) {
     let puku = DaEnJumpPuku::at(actor);
     call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
@@ -227,7 +227,7 @@ pub unsafe fn fn_80a99460(actor: usize) {
 ///
 /// # Confidence
 /// high - the constant `7.0`, the mask and the timer branch are explicit.
-pub unsafe fn fn_80a99580(actor: usize) {
+pub unsafe fn da_en_jump_puku_execute_state_jump_reary(actor: usize) {
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
@@ -259,7 +259,7 @@ pub unsafe fn fn_80a99580(actor: usize) {
 
 /// Jump-rear step: turns the body, probes the ground and plays a sound.
 ///
-/// The facing is updated exactly as in [`fn_80a99460`], but with mask
+/// The facing is updated exactly as in [`da_en_jump_puku_execute_state_jump_wait`], but with mask
 /// `0xC`/`0x5000`. When `+0xEC >= 0.0`, the actor is at most `12.0` above the
 /// ground and `+0x601` is clear, the position vector `(+0xAC, ground, +0xB4)`
 /// is built and sound `0x1DB` is played once, arming `+0x601`. A negative
@@ -282,7 +282,7 @@ pub unsafe fn fn_80a99580(actor: usize) {
 ///
 /// # Confidence
 /// high - all three arms and the one-shot sound latch are explicit.
-pub unsafe fn fn_80a996d0(actor: usize) {
+pub unsafe fn da_en_jump_puku_execute_state_jump(actor: usize) {
     let puku = DaEnJumpPuku::at(actor);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
     call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
@@ -369,7 +369,7 @@ pub unsafe fn fn_80a996d0(actor: usize) {
 /// # Confidence
 /// medium - every branch and store is explicit, but the accessor call prints
 /// no argument and the child's receiver is inferred from the method shape.
-pub unsafe fn fn_80a99a10(actor: usize) {
+pub unsafe fn da_en_jump_puku_initialize_state_eat_out(actor: usize) {
     let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, crate::game::layouts::DActor::at(actor as usize).unk_368()) as usize;
     let child_body = DBaseActor::at(child as usize);
     let child_vtable = platform::read_u32(child + VPTR) as usize;
@@ -436,7 +436,7 @@ pub unsafe fn fn_80a99a10(actor: usize) {
 /// # Confidence
 /// medium - every constant and store is literal; the role of the `+0x114`/
 /// `+0x118` words is `// inferred:` from the neighbouring hurt-scale bodies.
-pub unsafe fn fn_80a99360(this: usize) {
+pub unsafe fn da_en_jump_puku_initialize_state_jump_wait(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_EF74))));
 
     let height = fn_80a98dc0() as f32;
@@ -582,7 +582,7 @@ pub unsafe fn register_jump_puku_states() {
 /// # Confidence
 /// high - the allocation, all six vtable stores and every constructor call are
 /// explicit.
-pub unsafe fn fn_80a98250() -> usize {
+pub unsafe fn da_en_jump_puku_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x608) as usize;
     let object_puku = DaEnJumpPuku::at(object as usize);
     if object != 0 {
@@ -908,7 +908,7 @@ pub unsafe fn fn_80a99d30(actor: usize, free: i32) -> usize {
 /// `node` must be a live object when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a959a0`].
+/// high - identical to [`da_en_jugem_body_create_80a959a0`].
 pub unsafe fn fn_80a9a430(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
@@ -944,7 +944,7 @@ pub unsafe fn fn_80a9a430(node: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical to [`fn_80a9a430`].
-pub unsafe fn fn_80a9a490(node: usize, count: i32) -> usize {
+pub unsafe fn da_en_jump_puku_create(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1069,7 +1069,7 @@ pub unsafe fn fn_80a9a600(node: usize) -> usize {
 /// Compares the part of an object name after the last `:` with a supplied
 /// name.
 ///
-/// Same body as [`fn_80a95c40`], using `0x802E1C40` for `strchr` and
+/// Same body as [`da_en_jugem_body_post_delete`], using `0x802E1C40` for `strchr` and
 /// `0x802E1AB4` for the compare.
 ///
 /// # Original
@@ -1093,7 +1093,7 @@ pub unsafe fn fn_80a9a600(node: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result.
-pub unsafe fn fn_80a9a6e0(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_jump_puku_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, suffix as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1352,7 +1352,7 @@ pub unsafe fn fn_80a98c10(actor: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a9a7a0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_jump_puku_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1378,7 +1378,7 @@ pub unsafe fn fn_80a9a7a0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a9a7d0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_jump_puku_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

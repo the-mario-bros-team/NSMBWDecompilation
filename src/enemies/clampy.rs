@@ -85,7 +85,7 @@ const PTR_80429DD0: usize = 0x8042_9DD0;
 ///
 /// # Confidence
 /// high - all eight stores and the three constants are literal.
-pub unsafe fn fn_80a019c0(actor: usize) {
+pub unsafe fn da_en_akoya_initialize_state_down_wait(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 1));
     call2_f64(FANM_SET_FRAME, akoya.clip_rate() as f64, akoya.clip_addr());
@@ -143,7 +143,7 @@ pub unsafe fn fn_80a019c0(actor: usize) {
 /// unreachable block at `0x80A01C74` and folded the signed-halfword to float
 /// conversion into GQR noise, so the sine argument is reconstructed as
 /// `(i16)angle as f32`.
-pub unsafe fn fn_80a01a90(actor: usize) {
+pub unsafe fn da_en_akoya_execute_state_down_move(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     // observed: the export prints `FUN_80a01690()` without arguments, but the
@@ -254,7 +254,7 @@ pub unsafe fn fn_80a01a90(actor: usize) {
 /// # Confidence
 /// medium - the guard and switch are literal; Ghidra prints no argument for
 /// `0x80A01900`, but the actor is live in `r3` at the call.
-pub unsafe fn fn_80a01d50(actor: usize) {
+pub unsafe fn da_en_akoya_execute_state_vibration_move(actor: usize) {
     if platform::in_frame(crate::platform::rel(0x80A0_1900u32), || fn_80a01900(actor)) != 0 {
         switch_state(actor, crate::platform::rel(STATE_CLOSE_WAIT));
     }
@@ -283,7 +283,7 @@ pub unsafe fn fn_80a01d50(actor: usize) {
 /// medium - the store is literal; the export casts the `f32` constant at
 /// `0x80B32DD0` to `int`, so the duration is stored as its truncated integer
 /// value.
-pub unsafe fn fn_80a01da0(actor: usize) {
+pub unsafe fn da_en_akoya_initialize_state_open_wait(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     // observed: `(int)DAT_80b32dd0` - a float->int conversion of the constant.
     akoya.set_state_timer(read_f32(crate::platform::rel(SHELL_DURATION_1)) as i32 as u32);
@@ -314,7 +314,7 @@ pub unsafe fn fn_80a01da0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, switch and vtable slot are literal.
-pub unsafe fn fn_80a01e40(actor: usize) {
+pub unsafe fn da_en_akoya_execute_state_close_before(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     if call1(FANM_IS_STOP, akoya.clip_addr()) != 0 {
         switch_state(actor, crate::platform::rel(STATE_CLOSE));
@@ -348,7 +348,7 @@ pub unsafe fn fn_80a01e40(actor: usize) {
 ///
 /// # Confidence
 /// high - the binder, the two byte stores and the sound id are literal.
-pub unsafe fn fn_80a01eb0(actor: usize) {
+pub unsafe fn da_en_akoya_initialize_state_close(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 1));
@@ -392,7 +392,7 @@ pub unsafe fn fn_80a01eb0(actor: usize) {
 /// # Confidence
 /// medium - the frame windows are literal, but Ghidra removed an unreachable
 /// block at `0x80A020B8` and the two `double` promotions come from GQR noise.
-pub unsafe fn fn_80a01f40(actor: usize) {
+pub unsafe fn da_en_akoya_execute_state_close(actor: usize) {
     let act = DActor::at(actor);
     let akoya = DaEnAkoya::at(actor);
     let frame = call1_ret_f32(BANM_GET_FRAME, akoya.clip_addr()) as f64;
@@ -465,7 +465,7 @@ pub unsafe fn fn_80a01f40(actor: usize) {
 /// # Confidence
 /// medium - the stores are literal; the duration constant at `0x80B32DD4` is
 /// converted from `f32` to `int` by the original code.
-pub unsafe fn fn_80a020e0(actor: usize) {
+pub unsafe fn da_en_akoya_initialize_state_close_wait(actor: usize) {
     let act = DActor::at(actor);
     let akoya = DaEnAkoya::at(actor);
     akoya.set_state_timer(read_f32(crate::platform::rel(SHELL_DURATION_2)) as i32 as u32);
@@ -503,7 +503,7 @@ pub unsafe fn fn_80a020e0(actor: usize) {
 /// # Confidence
 /// medium - every branch is literal, but `0x80A00D00` is an untranslated
 /// sibling and `0x802DE514` is an untranslated magnitude helper.
-pub unsafe fn fn_80a02150(actor: usize) {
+pub unsafe fn da_en_akoya_execute_state_close_wait(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) != 0 {
         let direction = usize::from(((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16) > 0);
@@ -552,7 +552,7 @@ pub unsafe fn fn_80a02150(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and the effect name pointer are literal.
-pub unsafe fn fn_80a02210(actor: usize) {
+pub unsafe fn da_en_akoya_initialize_state_open(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 0));
     // "Wm_shellopen" effect at `+0x8EC`.
@@ -610,7 +610,7 @@ pub unsafe fn fn_80a02210(actor: usize) {
 /// medium - the six frame thresholds and all stores are literal; Ghidra
 /// removed one unreachable block at `0x80A02510` and the `double` promotions
 /// come from GQR noise.
-pub unsafe fn fn_80a022d0(actor: usize) {
+pub unsafe fn da_en_akoya_execute_state_open(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     let frame = call1_ret_f32(BANM_GET_FRAME, akoya.clip_addr()) as f64;
@@ -707,7 +707,7 @@ pub unsafe fn fn_80a022d0(actor: usize) {
 ///
 /// # Confidence
 /// high - every store, the side test and the controller arguments are literal.
-pub unsafe fn fn_80a02530(actor: usize) {
+pub unsafe fn da_en_akoya_initialize_state_angle_down(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     call1(D_BG_CTR_RELEASE, akoya.mesh_addr());
     call1(D_CC_RELEASE, akoya.anim_holder_addr());
@@ -768,7 +768,7 @@ pub unsafe fn fn_80a02530(actor: usize) {
 /// # Confidence
 /// medium - every threshold and store is literal; `0x80072CB0` is an
 /// untranslated contact query whose `bool` result is used to flip the speed.
-pub unsafe fn fn_80a02600(actor: usize) {
+pub unsafe fn da_en_akoya_execute_state_angle_down(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     call1(D_EN_POS_MOVE, actor as u32);
@@ -837,7 +837,7 @@ pub unsafe fn fn_80a02600(actor: usize) {
 /// # Confidence
 /// medium - the guard and both rocking calls are literal; the contact helper
 /// `0x80072CB0` is untranslated.
-pub unsafe fn fn_80a02760(actor: usize) {
+pub unsafe fn da_en_akoya_execute_state_angle_fall_down(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     call1(D_EN_POS_MOVE, actor as u32);
@@ -884,7 +884,7 @@ pub unsafe fn fn_80a02760(actor: usize) {
 /// # Confidence
 /// high - the allocation size and every store are explicit; only the concrete
 /// enemy class that reuses this base is not established.
-pub unsafe fn fn_80a00280() -> usize {
+pub unsafe fn da_en_akoya_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x940) as usize;
     let base_akoya = DaEnAkoya::at(base as usize);
     if base != 0 {
@@ -971,7 +971,7 @@ pub unsafe fn fn_80a00360(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the slot and receiver are explicit; only the slot name is unknown.
-pub unsafe fn fn_80a00690(actor: usize) -> u32 {
+pub unsafe fn da_en_akoya_draw(actor: usize) -> u32 {
     let akoya = DaEnAkoya::at(actor);
     let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
     call1(
@@ -1004,7 +1004,7 @@ pub unsafe fn fn_80a00690(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two calls and the delegate call are explicit.
-pub unsafe fn fn_80a006c0(actor: usize) -> u32 {
+pub unsafe fn da_en_akoya_do_delete(actor: usize) -> u32 {
     let akoya = DaEnAkoya::at(actor);
     call1(D_BG_CTR_RELEASE, akoya.mesh_addr());
     call1(D_CC_RELEASE, akoya.anim_holder_addr());

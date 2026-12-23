@@ -58,7 +58,7 @@ use crate::game::layouts::{DaZoomPipeBase};
 /// `int -> float` idiom and the arithmetic is single precision. Prologue
 /// 32 bytes, `blr` at `0x8006402C` (real body 172 bytes; 176 in
 /// `functions.tsv` with the pad).
-pub unsafe fn fn_80063f80(this: usize, index: u32) {
+pub unsafe fn init_80063f80(this: usize, index: u32) {
     // observed 0x80063F98: `lwz r5,4(r3)` - one read of the packed word.
     let bits = crate::game::layouts::FBase::at(this as usize).params();
     let half = read_f32(F32_HALF_8042BAF8_B);
@@ -139,7 +139,7 @@ pub unsafe fn fn_80063f80(this: usize, index: u32) {
 /// are literal. The only judgement is the `fcmpo`/`cror` polarity, which the
 /// raw encodings settle. Prologue 16 bytes, `blr` at `0x80064100` (real body
 /// 208 bytes; 212 in `functions.tsv` with the pad).
-pub unsafe fn fn_80064030(this: usize) -> u32 {
+pub unsafe fn execute_80064030(this: usize) -> u32 {
     if platform::call2(FN_80064F50_B, this as u32, 0) != 0 {
         return 1;
     }
@@ -171,6 +171,6 @@ pub unsafe fn fn_80064030(this: usize) -> u32 {
         value = current;
     }
 
-    fn_80045d00(value as f64, this);
-    crate::platform::in_frame(0x8004_5B10, || fn_80045b10(this))
+    calc_down_length(value as f64, this);
+    crate::platform::in_frame(0x8004_5B10, || execute_80045b10(this))
 }

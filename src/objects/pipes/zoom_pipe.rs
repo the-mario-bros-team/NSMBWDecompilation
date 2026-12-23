@@ -36,7 +36,7 @@ use crate::game::layouts::{DaObjPipeBase};
 /// # Confidence
 /// high - allocation, both vtables and all three table geometries are
 /// explicit; the class identity is `// unknown:`.
-pub unsafe fn fn_807a6360() -> usize {
+pub unsafe fn class_init_807a6360() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5E0) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

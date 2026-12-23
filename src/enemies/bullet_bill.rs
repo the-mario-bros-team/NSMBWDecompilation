@@ -93,7 +93,7 @@ const PTR_80429D5C: usize = 0x8042_9D5C;
 /// high - the two carry branches, the shared calls and the two vtable slots are
 /// literal; `0x80AA8470` is called by address because its own export is
 /// GQR-damaged.
-pub unsafe fn fn_80aa9790(this: usize) {
+pub unsafe fn da_en_killer_execute_state_mag_move(this: usize) {
     let killer = DaEnKiller::at(this);
     if crate::game::layouts::DaEnKiller::at(this as usize).track_countdown() == 1 {
         call1(W107_FN_800DAE80, killer.splash_addr());
@@ -158,7 +158,7 @@ pub unsafe fn fn_80aa9790(this: usize) {
 /// medium - every call, offset and constant is literal; the roles of `+0x9CC`,
 /// `+0x9D0` and `+0x9D8` are inferred from the spin helpers of section 71,
 /// which write the same word.
-pub unsafe fn fn_80aa9900(this: usize) {
+pub unsafe fn da_en_killer_execute_state_move(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     if crate::game::layouts::DaEnKiller::at(this as usize).track_countdown() == 1 {
@@ -251,7 +251,7 @@ pub unsafe fn fn_80aa9900(this: usize) {
 /// # Confidence
 /// medium - the branches and every store are literal; `0x80AA93F0` is called by
 /// address because its export keeps GQR artefacts and removed blocks.
-pub unsafe fn fn_80aa9ae0(this: usize) {
+pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
     let killer = DaEnKiller::at(this);
     let countdown = crate::game::layouts::DaEnKiller::at(this as usize).lane_countdown() as i16;
     if countdown != 0 {
@@ -324,7 +324,7 @@ pub unsafe fn fn_80aa9ae0(this: usize) {
 /// inferred to mean "still flying" (`0`) and "arrived" (`1`) from the snap
 /// store. The three `* 1.0` multiplies in the export are no-ops and are
 /// omitted.
-pub unsafe fn fn_80aa9c70(this: usize) {
+pub unsafe fn da_en_killer_execute_state_search_mag_move(this: usize) {
     let killer = DaEnKiller::at(this);
     if crate::game::layouts::DaEnKiller::at(this as usize).track_countdown() == 1 {
         call1(W107_FN_800DAE80, killer.splash_addr());
@@ -406,7 +406,7 @@ pub unsafe fn fn_80aa9c70(this: usize) {
 /// `(f64, holder, 0)` like every other `0x80166EF0` site in this file. The
 /// `0x800A16A0` call is printed without arguments and receives `this` in `r3`
 /// by the original calling convention.
-pub unsafe fn fn_80aa9e40(this: usize) {
+pub unsafe fn da_en_killer_initialize_state_die_big_fall(this: usize) {
     let killer = DaEnKiller::at(this);
     call1(D_EN_INITIALIZE_STATE_DIE_FALL, this as u32);
     if crate::game::layouts::DaEnKiller::at(this as usize).arm_flag() != 0 {
@@ -579,7 +579,7 @@ pub unsafe fn register_killer_states() {
 /// # Confidence
 /// high - every allocation, store and call is literal; the class label comes
 /// from the model binder [`fn_80aa86c0`].
-pub unsafe fn fn_80aa62a0() -> usize {
+pub unsafe fn da_en_killer_c_class_init() -> usize {
     let this = call1(F_BASE_NW, 0xA20) as usize;
     let killer = DaEnKiller::at(this as usize);
     if this != 0 {
@@ -798,7 +798,7 @@ pub unsafe fn fn_80aaae10(state: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the second death vtable at `0x80B53FC8` names this address at
 /// `+0x08`, and the body matches [`fn_80aaae10`].
-pub unsafe fn fn_80aaae70(state: usize, count: i32) -> usize {
+pub unsafe fn da_en_killer_create_80aaae70(state: usize, count: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if count > 0 {
@@ -1051,7 +1051,7 @@ pub unsafe fn fn_80aab010(this: usize) -> usize {
 /// # Confidence
 /// high - `0x802E1C40` is the module-wide `strchr` and `0x802E1AB4` the
 /// `strcmp` used by every other name predicate of this file.
-pub unsafe fn fn_80aab0f0(this: usize, wanted: usize) -> bool {
+pub unsafe fn da_en_killer_post_delete(this: usize, wanted: usize) -> bool {
     let mut wanted = wanted;
     let colon = call2(STRRCHR, wanted as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1087,7 +1087,7 @@ pub unsafe fn fn_80aab0f0(this: usize, wanted: usize) -> bool {
 /// low - the reshuffle is literal but the hidden `r12` this-adjust pointer of
 /// the C export drops the hidden `r12` value, and the target's
 /// role is not established.
-pub unsafe fn fn_80aab1b0(first: u32, second: u32) {
+pub unsafe fn da_en_killer_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -1096,7 +1096,7 @@ pub unsafe fn fn_80aab1b0(first: u32, second: u32) {
 ///
 /// The death-state table `0x80B53FC8` names this address at `+0x30`; the
 /// move-state table `0x80B53FFC` is one word shorter and carries only the
-/// [`fn_80aab1b0`] copy. The two bodies are byte-identical.
+/// [`da_en_killer_draw`] copy. The two bodies are byte-identical.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aab1e0` at `0x80AAB1E0` (48 bytes)
@@ -1114,8 +1114,8 @@ pub unsafe fn fn_80aab1b0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80aab1b0`]; only the slot differs.
-pub unsafe fn fn_80aab1e0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`da_en_killer_draw`]; only the slot differs.
+pub unsafe fn da_en_killer_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -1224,7 +1224,7 @@ pub unsafe fn fn_80aaa480(owner: u32, actor: u32) -> u32 {
 /// medium - every branch, store and call is literal, but several field roles
 /// (`+0x4` spawn bits, `+0x318..+0x324` size pair, `+0x962..+0x974`) are
 /// inferred from their consumers rather than printed by the export.
-pub unsafe fn fn_80aa67a0(this: usize) -> u32 {
+pub unsafe fn da_en_killer_create_80aa67a0(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -1557,7 +1557,7 @@ pub unsafe fn fn_80aa6fc0(this: usize) {
 /// # Confidence
 /// high - every call, timer and store is literal; only the two state words
 /// are unnamed.
-pub unsafe fn fn_80aa6d90(this: usize) -> u32 {
+pub unsafe fn da_en_killer_execute(this: usize) -> u32 {
     // The `+0x394` step below reads stack bytes this callee's frame leaves.
     platform::in_frame(crate::platform::rel(0x80AA_6FC0u32), || fn_80aa6fc0(this));
 
@@ -1608,7 +1608,7 @@ pub unsafe fn fn_80aa6d90(this: usize) -> u32 {
 /// # Confidence
 /// medium - the branch and both calls are literal, but the export prints no
 /// operands for `0x80096700`, so the two arguments are the live `r3`/`r4`.
-pub unsafe fn fn_80aa7570(this: usize, player: usize) {
+pub unsafe fn da_en_killer_fumi_score_set(this: usize, player: usize) {
     let en = DEn::at(this);
     let report_word = platform::read_u32(0x8042_A050);
     if !en.in_water() {
@@ -1796,7 +1796,7 @@ pub unsafe fn fn_80aa7c50(this: usize, player: usize) {
 /// # Confidence
 /// medium - the branch, counter clamp and every store are literal; the roles
 /// of `+0x90`/`+0x94` and of the `0x8042C1B0` table are inferred.
-pub unsafe fn fn_80aa7d30(this: usize, other: usize, node: usize) {
+pub unsafe fn da_en_killer_hit_callback_shell(this: usize, other: usize, node: usize) {
     let contact = KillerContact::at(node);
     // observed: `lwz r27,4(r5)`: the player comes from `r5`; `r4` (kept in
     // r26) supplies the `+0x90`/`+0x94` pair below.
@@ -3000,7 +3000,7 @@ pub unsafe fn fn_80aa95e0(this: usize) {
 /// medium - the two branches, both tables and every store are literal, but the
 /// exact role of `0x800A79A0` (and therefore of the coordinate it writes) is
 /// not established in this run; the pair `+0x9A0`/`+0x9A4` is described by its
-/// use in [`fn_80aa9c70`], which subtracts it from `+0xAC`/`+0xB0`.
+/// use in [`da_en_killer_execute_state_search_mag_move`], which subtracts it from `+0xAC`/`+0xB0`.
 pub unsafe fn fn_80aa9630(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);

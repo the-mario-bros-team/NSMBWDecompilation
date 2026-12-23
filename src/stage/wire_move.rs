@@ -23,9 +23,9 @@ use crate::game::bases::*;
 /// Nothing.
 ///
 /// # Side effects
-/// While the countdown [`fn_80755ed0`] is non-zero, runs the sweep
-/// [`fn_80755f70`] on `+0xB0`, then adds the sequence step
-/// [`fn_80755f00`].
+/// While the countdown [`wire_move_countdown_reached`] is non-zero, runs the sweep
+/// [`wire_move_advance_sweep_axis`] on `+0xB0`, then adds the sequence step
+/// [`wire_move_next_float_step`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -33,13 +33,13 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the countdown gate and the two-axis updates are explicit; the C
 /// drops the argument of `0x80755ED0` and the reconstruction passes `actor`.
-pub unsafe fn fn_807560d0(actor: usize) {
+pub unsafe fn da_wire_move_execute_state_udmove(actor: usize) {
     let base_actor = DBaseActor::at(actor);
-    if fn_80755ed0(actor) != 0 {
-        let value = fn_80755f70(base_actor.pos().y() as f64, actor);
+    if wire_move_countdown_reached(actor) != 0 {
+        let value = wire_move_advance_sweep_axis(base_actor.pos().y() as f64, actor);
         base_actor.pos().set_y(value as f32);
     }
-    let step = fn_80755f00(actor);
+    let step = wire_move_next_float_step(actor);
     base_actor.pos().set_y((base_actor.pos().y() as f64 + step) as f32);
 }
 
@@ -57,20 +57,20 @@ pub unsafe fn fn_807560d0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_807560d0`] but updates `+0xAC`.
+/// Same as [`da_wire_move_execute_state_udmove`] but updates `+0xAC`.
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
 /// high - the body mirrors `FUN_807560D0` exactly.
-pub unsafe fn fn_80756160(actor: usize) {
+pub unsafe fn da_wire_move_execute_state_lrmove(actor: usize) {
     let base_actor = DBaseActor::at(actor);
-    if fn_80755ed0(actor) != 0 {
-        let value = fn_80755f70(base_actor.pos().x() as f64, actor);
+    if wire_move_countdown_reached(actor) != 0 {
+        let value = wire_move_advance_sweep_axis(base_actor.pos().x() as f64, actor);
         base_actor.pos().set_x(value as f32);
     }
-    let step = fn_80755f00(actor);
+    let step = wire_move_next_float_step(actor);
     base_actor.pos().set_x((base_actor.pos().x() as f64 + step) as f32);
 }
 
@@ -101,7 +101,7 @@ pub unsafe fn fn_80756160(actor: usize) {
 ///
 /// # Confidence
 /// high - the state table and every copied word are explicit.
-pub unsafe fn fn_80756240() {
+pub unsafe fn da_wire_move_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_2150),
         crate::platform::rel(0x8081_3924),
@@ -168,7 +168,7 @@ pub unsafe fn fn_80756240() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80756580(state: usize, free: i32) -> usize {
+pub unsafe fn da_wire_move_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -201,8 +201,8 @@ pub unsafe fn fn_80756580(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the allocation, vtable and four initialisers are explicit; the
-/// `kanaami2` role is `// inferred:` from [`fn_80755d30`].
-pub unsafe fn fn_80755950() -> usize {
+/// `kanaami2` role is `// inferred:` from [`wire_move_load_model`].
+pub unsafe fn da_wire_move_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x568) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
@@ -236,7 +236,7 @@ pub unsafe fn fn_80755950() -> usize {
 ///
 /// # Confidence
 /// high - single call and constant return.
-pub unsafe fn fn_80755d00(actor: usize) -> u32 {
+pub unsafe fn wire_move_reset_model(actor: usize) -> u32 {
     abi_call1!(0x8007_F950, actor + DaWireMove::OFFSET_UNK_430);
     1
 }
@@ -249,7 +249,7 @@ pub unsafe fn fn_80755d00(actor: usize) -> u32 {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - the `0x568`-byte [`fn_80755950`] object; variant `+0x560`,
+/// * `actor` - the `0x568`-byte [`da_wire_move_c_class_init`] object; variant `+0x560`,
 ///   interface `+0x3D0`, resource `+0x3EC`, model `+0x3F0`.
 ///
 /// # Returns
@@ -265,7 +265,7 @@ pub unsafe fn fn_80755d00(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the table lookup and every call are explicit.
-pub unsafe fn fn_80755d30(actor: usize) {
+pub unsafe fn wire_move_load_model(actor: usize) {
     let wire_move = DaWireMove::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -325,7 +325,7 @@ pub unsafe fn fn_80755d30(actor: usize) {
 ///
 /// # Confidence
 /// high - the matrix, angle and scale calls are all explicit.
-pub unsafe fn fn_80755df0(actor: usize) {
+pub unsafe fn wire_move_copy_transform_to_model(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -385,7 +385,7 @@ pub unsafe fn fn_80755df0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guarded decrement and the two returns are explicit.
-pub unsafe fn fn_80755ed0(actor: usize) -> u32 {
+pub unsafe fn wire_move_countdown_reached(actor: usize) -> u32 {
     let wire_move = DaWireMove::at(actor);
     let mut value = wire_move.unk_548();
     if value != 0 {
@@ -422,7 +422,7 @@ pub unsafe fn fn_80755ed0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both tables and the wrap-around are explicit.
-pub unsafe fn fn_80755f00(actor: usize) -> f64 {
+pub unsafe fn wire_move_next_float_step(actor: usize) -> f64 {
     let wire_move = DaWireMove::at(actor);
     let index = wire_move.unk_554();
     if index == 0 {
@@ -472,7 +472,7 @@ pub unsafe fn fn_80755f00(actor: usize) -> f64 {
 ///
 /// # Confidence
 /// high - the clamp, the two limit branches and the four resets are explicit.
-pub unsafe fn fn_80755f70(input: f64, actor: usize) -> f64 {
+pub unsafe fn wire_move_advance_sweep_axis(input: f64, actor: usize) -> f64 {
     let wire_move = DaWireMove::at(actor);
     let actor_view = DActor::at(actor);
     let limit = platform::read_f32(crate::platform::rel(0x807C_E95C));

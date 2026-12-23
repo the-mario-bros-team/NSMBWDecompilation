@@ -130,8 +130,8 @@ pub unsafe fn fn_8065b660(actor: usize) {
 ///
 /// # Confidence
 /// high - the size, vtable and every call argument are explicit; the body is the
-/// same pattern as [`fn_80728260`], and only the class name is `// unknown:`.
-pub unsafe fn fn_8065b520() -> usize {
+/// same pattern as [`da_remo_door_c_class_init`], and only the class name is `// unknown:`.
+pub unsafe fn da_boss_koopa_bg_effect_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x400) as usize;
     if object != 0 {
         // observed: `func_0x80066fc0()` prints no argument; the sibling

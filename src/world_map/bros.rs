@@ -1,7 +1,7 @@
 //! `daWmBros_c`: the roaming enemy group of the world map (`bros` model), 12
 //! functions.
 //!
-//! Start at [`fn_8078c500`] (it loads the model and its clips). The fields are
+//! Start at [`da_wm_bros_create_model`] (it loads the model and its clips). The fields are
 //! typed by the [`DaWmBros`] view of guest memory
 //! (`layouts/worldmap/daWmBros_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -56,7 +56,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_A290;
 /// medium - every store and call is literal; the base constructor
 /// `0x800F5FD0` is printed without its `this` argument, which is re-supplied
 /// from the call site.
-pub unsafe fn fn_8078c260(object: usize) -> usize {
+pub unsafe fn da_wm_bros_ctor(object: usize) -> usize {
     let bros = DaWmBros::at(object);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, object);
@@ -332,12 +332,12 @@ pub unsafe fn fn_8078d0a0(this: usize) {
 /// at `G_RES_MNG` must be up.
 ///
 /// # Confidence
-/// high - same call sequence and argument order as [`fn_80790840`]; all four
+/// high - same call sequence and argument order as [`da_wm_jugem_create_model`]; all four
 /// strings (`0x8081A264 = "g3d/bros.brres"`, `0x8081A274 = "bros"`,
 /// `0x8081A27C = "character_SV"`, `0x8081A290 = "g3d/model.brres"`), the two
 /// loaded pointer words (`0x8081A254 -> "walk"`, `0x8081A260 -> "bros"`) and
 /// the float constants `1.0`/`0.0`/`3.0` were read out of the REL.
-pub unsafe fn fn_8078c500(this: usize) {
+pub unsafe fn da_wm_bros_create_model(this: usize) {
     let bros = DaWmBros::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,

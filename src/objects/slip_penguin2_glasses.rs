@@ -39,7 +39,7 @@ use crate::game::layouts::{DaSlipPenguin2Glasses};
 /// medium - the copy order and both angle adds are literal; whether `+0x7C` is
 /// a matrix and whether the two angle words are pitch/yaw is `// inferred:`
 /// from the `0x8016EDD0`/`0x8016EEF0` pair.
-pub unsafe fn fn_8073a6e0(actor: usize) {
+pub unsafe fn execute_state_release_8073a6e0(actor: usize) {
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8006_CD40, actor as u32);
 
@@ -89,7 +89,7 @@ pub unsafe fn fn_8073a6e0(actor: usize) {
 /// # Confidence
 /// high - every store is explicit; `// inferred:` the `penguin2` pairing
 /// comes from [`fn_8073a360`].
-pub unsafe fn fn_8073a2f0() -> usize {
+pub unsafe fn class_init_8073a2f0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x460) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -110,7 +110,7 @@ pub unsafe fn fn_8073a2f0() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - penguin object from [`fn_8073a2f0`]; accessor `+0x3D0`,
+/// * `actor` - penguin object from [`class_init_8073a2f0`]; accessor `+0x3D0`,
 ///   resource `+0x3EC`, model `+0x3F0`.
 ///
 /// # Returns

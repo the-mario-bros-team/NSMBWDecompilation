@@ -648,7 +648,7 @@ pub unsafe fn fn_80adb520(first: u32, second: u32) {
 /// - `this`: the actor; `+0x548` is the collision block.
 ///
 /// # Side effects
-/// Calls the ledgered `fn_8007fda0(this + 0x548)`.
+/// Calls the ledgered `d_bg_ctr_calc(this + 0x548)`.
 ///
 /// # Safety
 /// The block must be initialised.

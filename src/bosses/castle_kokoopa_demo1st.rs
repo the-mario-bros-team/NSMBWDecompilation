@@ -31,7 +31,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the mask constant and the shift are literal.
-pub unsafe fn fn_8066e2a0(_owner: u32, index: u32) -> u32 {
+pub unsafe fn da_castle_kokoopa_demo1st_is_player_entry(_owner: u32, index: u32) -> u32 {
     // observed: `lbz` of the byte at `0x80429CA8`, `slw r0,1,(index & 0xFF)`
     // (six-bit count: 32..63 give 0), `and`, then `(-x | x) >> 31`.
     let bit = (1u64 << ((index & 0xFF) & 63)) as u32;
@@ -46,7 +46,7 @@ pub unsafe fn fn_8066e2a0(_owner: u32, index: u32) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8066e2d0_FUN_8066e2d0.c`
 ///
 /// # Arguments
-/// * `owner` - forwarded to [`fn_8066e2a0`]; otherwise unused.
+/// * `owner` - forwarded to [`da_castle_kokoopa_demo1st_is_player_entry`]; otherwise unused.
 ///
 /// # Returns
 /// Nothing.
@@ -60,10 +60,10 @@ pub unsafe fn fn_8066e2a0(_owner: u32, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the loop bound, the mask test and both calls are literal.
-pub unsafe fn fn_8066e2d0(owner: u32) {
+pub unsafe fn da_castle_kokoopa_demo1st_set_flag115(owner: u32) {
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if fn_8066e2a0(owner, index) != 0 {
+        if da_castle_kokoopa_demo1st_is_player_entry(owner, index) != 0 {
             abi_call2!(0x8005_6C70, player, 0x73);
         }
     }
@@ -121,7 +121,7 @@ pub unsafe fn fn_8066e350(actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - both list walks, the state words and all four callees are literal.
-pub unsafe fn fn_8066e3a0() {
+pub unsafe fn da_castle_kokoopa_demo1st_kill_player_fireball() {
     let mut current = abi_call2!(0x8016_2D50, 0x69, 0) as usize;
     while current != 0 {
         if platform::read_i32(current + 0x408) == 0
@@ -180,7 +180,7 @@ pub unsafe fn fn_8066e3a0() {
 /// high - the spacing (`96 / (1 + count)`), the `48` base offset, `24.0`,
 /// `2.5`, its `0.5` half and the `0.1` smoothing rate are all literal; the
 /// character id is the sign-extended first byte of the vtable result.
-pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
+pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize) -> u32 {
     let count = platform::read_u32(0x8042_9CA0);
     let slots = count as usize;
     let step = platform::read_f32(crate::platform::rel(0x807C_8F58))
@@ -281,7 +281,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
 
 /// Drives the four wall segments of the key gate from the four player slots.
 ///
-/// For every slot whose bit is set in [`fn_8066e2a0`]'s global mask, the body
+/// For every slot whose bit is set in [`da_castle_kokoopa_demo1st_is_player_entry`]'s global mask, the body
 /// classifies the segment word at `+0x41C + index * 4`:
 ///
 /// * state `1` - the player is past the gate plane `+0x3E8 - 168.0` on the left
@@ -320,7 +320,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
 /// `0x807C8FD8` = 1.5, `0x807C8FDC` = 48.0), the three `fcmpo`/`cror` windows
 /// and every call target are literal; the Ghidra export's `GQR0`/`ldexpf`
 /// blocks are only the `psq_st`/`psq_l` saves of `f28..f31` and were dropped.
-pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
+pub unsafe fn da_castle_kokoopa_demo1st_calc_iggy_demo_scroll(this: usize) -> u32 {
     let plane = platform::read_f32(crate::platform::rel(0x807C_8FD0)); // 168.0
     let reach = platform::read_f32(crate::platform::rel(0x807C_8FD4)); // 112.0
     let weight = platform::read_f32(crate::platform::rel(0x807C_8FD8)); // 1.5
@@ -329,7 +329,7 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
     let mut keep = 1u32;
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if fn_8066e2a0(this as u32, index) == 0 {
+        if da_castle_kokoopa_demo1st_is_player_entry(this as u32, index) == 0 {
             continue;
         }
 
@@ -601,7 +601,7 @@ pub unsafe fn fn_8066f410() -> u32 {
 ///
 /// # Confidence
 /// high - the allocation size, vtable and every store are literal.
-pub unsafe fn fn_8066d590() -> usize {
+pub unsafe fn da_castle_kokoopa_demo1st_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x590) as usize;
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.

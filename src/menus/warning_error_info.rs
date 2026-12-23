@@ -44,7 +44,7 @@ mod from_actor {
 ///
 /// # Confidence
 /// high - the guards and the free call match the instruction stream.
-pub unsafe fn fn_80017060(this: usize, release: i32) -> usize {
+pub unsafe fn s_f_state_fct_dt_80017060(this: usize, release: i32) -> usize {
     // observed 0x80017060: `cmpwi r3,0; beq`; then `cmpwi r4,0; ble`.
     if this != 0 && release > 0 {
         // observed: r3 still holds `this` at the call.
@@ -76,7 +76,7 @@ pub unsafe fn fn_80017060(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high for the flow; medium for the exact meaning of the pane-group block.
-pub unsafe fn fn_80017170(this: usize, release: i32) -> usize {
+pub unsafe fn warning_error_info_dt(this: usize, release: i32) -> usize {
     let warning = DWarningErrorInfo::at(this);
     if this != 0 {
         // observed 0x80017194: `addic. r0, r3, 0x1A0` (guard on this + 0x1A0).
@@ -118,7 +118,7 @@ pub unsafe fn fn_80017170(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80018bb0(this: usize, release: i32) -> usize {
+pub unsafe fn s_f_state_id_dt_80018bb0(this: usize, release: i32) -> usize {
     if this != 0 {
         // observed 0x80018BD4: `li r4,0; bl 0x8015F800`.
         let _ = call2(FN_8015F800, this as u32, 0);
@@ -169,7 +169,7 @@ pub unsafe fn fn_80018bb0(this: usize, release: i32) -> usize {
 /// medium - the field roles are inferred from the state transitions; the
 /// three-load pointer chain at `0x80017BE4..0x80017BEC` follows the
 /// instruction stream (Ghidra prints one indirection fewer).
-pub unsafe fn fn_80017bb0(this: usize) {
+pub unsafe fn warning_error_info_execute_state_button_select(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let current = warning.unk_224() as i32;
 
@@ -248,7 +248,7 @@ pub unsafe fn fn_80017bb0(this: usize) {
 ///
 /// # Confidence
 /// high for the flow; medium for the animation indices' meaning.
-pub unsafe fn fn_80017d00(this: usize) {
+pub unsafe fn warning_error_info_finalize_state_button_select(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     // observed 0x80017D18: `lwz r3, -0x53B8(r13); li r4, 0`.
     let _ = call2(
@@ -290,7 +290,7 @@ pub unsafe fn fn_80017d00(this: usize) {
 ///
 /// # Confidence
 /// medium - the owner table's element type is inferred from the `lwzx`.
-pub unsafe fn fn_80017ee0(this: usize) {
+pub unsafe fn warning_error_info_execute_state_disp_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let index = (warning.unk_218() as i32) as usize;
     let owner = platform::read_u32(SDA_PANE_GROUP_TABLE + index * 4) as usize;
@@ -325,7 +325,7 @@ pub unsafe fn fn_80017ee0(this: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80017f70(this: usize) {
+pub unsafe fn warning_error_info_initialize_state_hit_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let _ = call3(
         FN_80195380,
@@ -361,7 +361,7 @@ pub unsafe fn fn_80017f70(this: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80017fd0(this: usize) {
+pub unsafe fn warning_error_info_execute_state_hit_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     if call2(FN_800C9610, warning.layout().addr, 0xFFFF_FFFF) != 0 {
         return;
@@ -415,7 +415,7 @@ mod from_hud {
 /// unknown.
 ///
 /// Ghidra: 80016f70 80016f70_FUN_80016f70.c
-pub unsafe fn fn_80016f70(this: usize) -> usize {
+pub unsafe fn warning_error_info_ct(this: usize) -> usize {
     let warning = DWarningErrorInfo::at(this);
     // +0x00: scene vtable.
     platform::write_u32(this, VT_ERROR_SCENE);
@@ -465,7 +465,7 @@ pub unsafe fn fn_80016f70(this: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/800171f0_FUN_800171f0.c`
 ///
 /// # Arguments
-/// - `this`: `errorInfo` scene object from [`fn_80016f70`].
+/// - `this`: `errorInfo` scene object from [`warning_error_info_ct`].
 ///
 /// # Returns
 /// `1` when built (or already built), `0` when the archive load fails.
@@ -482,7 +482,7 @@ pub unsafe fn fn_80016f70(this: usize) -> usize {
 /// high - all tables, counts, and the two SDA tables were verified in the ELF.
 ///
 /// Ghidra: 800171f0 800171f0_FUN_800171f0.c
-pub unsafe fn fn_800171f0(this: usize) -> u32 {
+pub unsafe fn warning_error_info_create_layout(this: usize) -> u32 {
     let warning = DWarningErrorInfo::at(this);
     // +0x22C: build flag. Already built -> success.
     if warning.unk_22c() != 0 {
@@ -597,7 +597,7 @@ pub unsafe fn fn_800171f0(this: usize) -> u32 {
 /// neighbours.
 ///
 /// Ghidra: 80017340 80017340_FUN_80017340.c
-pub unsafe fn fn_80017340(this: usize) {
+pub unsafe fn warning_error_info_execute(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     if warning.unk_22e() == 0 {
         // inferred: same member sub-object as the other calls; Ghidra lost the
@@ -657,7 +657,7 @@ pub unsafe fn fn_80017340(this: usize) {
 /// high - exact control flow and offsets.
 ///
 /// Ghidra: 800175c0 800175c0_FUN_800175c0.c
-pub unsafe fn fn_800175c0(this: usize) {
+pub unsafe fn warning_error_info_execute_state_open_anime_end_wait(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 8), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x1A0, 0x18);
@@ -688,7 +688,7 @@ pub unsafe fn fn_800175c0(this: usize) {
 ///
 /// # Confidence
 /// high - a single guarded thunk call.
-pub unsafe fn fn_80017440(this: usize) {
+pub unsafe fn warning_error_info_draw(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     if warning.unk_22d() == 0 {
         return;
@@ -725,7 +725,7 @@ pub unsafe fn fn_80017440(this: usize) {
 /// # Confidence
 /// medium - the call order and offsets are exact; the two tables' contents
 /// are data and are not interpreted.
-pub unsafe fn fn_800174c0(this: usize) {
+pub unsafe fn warning_error_info_initialize_state_open_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 40]);
     let time = call0_r(FN_800CDC60);
@@ -792,7 +792,7 @@ pub unsafe fn fn_800174c0(this: usize) {
 /// # Confidence
 /// high - the visibility tests and all three notification arguments are
 /// literal.
-pub unsafe fn fn_80017910(this: usize) {
+pub unsafe fn warning_error_info_execute_state_button_on_stage_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let finished = platform::call2(FN_800C9610, p32(this + 8), 0xFFFF_FFFF);
     if finished != 0 {
@@ -841,7 +841,7 @@ pub unsafe fn fn_80017910(this: usize) {
 ///
 /// # Confidence
 /// high - both branches and every index computation are literal.
-pub unsafe fn fn_80017a10(this: usize) {
+pub unsafe fn warning_error_info_initialize_state_button_change(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     platform::call1(FN_800C9500, p32(this + 8));
 
@@ -881,7 +881,7 @@ pub unsafe fn fn_80017a10(this: usize) {
 ///
 /// # Confidence
 /// high - the two completion queries and the notification are literal.
-pub unsafe fn fn_80017a90(this: usize) {
+pub unsafe fn warning_error_info_execute_state_button_change(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let finished = if warning.unk_22f() == 0 {
         let mode = warning.unk_224() as i32;
@@ -920,7 +920,7 @@ pub unsafe fn fn_80017a90(this: usize) {
 ///
 /// # Confidence
 /// high - the two branches and both index computations are literal.
-pub unsafe fn fn_80017b20(this: usize) {
+pub unsafe fn warning_error_info_initialize_state_button_select(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     if warning.unk_22f() == 0 {
         let mode = (warning.unk_224() as i32) as usize;
@@ -961,7 +961,7 @@ pub unsafe fn fn_80017b20(this: usize) {
 /// # Confidence
 /// medium - all stores and indices are literal; the global at `r13 - 0x51F8`
 /// is unnamed in the export.
-pub unsafe fn fn_80017d60(this: usize) {
+pub unsafe fn warning_error_info_initialize_state_button_hit_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     platform::call3(
         FN_80195380,
@@ -1008,7 +1008,7 @@ pub unsafe fn fn_80017d60(this: usize) {
 ///
 /// # Confidence
 /// high - every branch condition and notification argument is literal.
-pub unsafe fn fn_80017de0(this: usize) {
+pub unsafe fn warning_error_info_execute_state_button_hit_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let finished = platform::call2(FN_800C9610, p32(this + 8), 0xFFFF_FFFF);
     if finished != 0 {
@@ -1060,7 +1060,7 @@ pub unsafe fn fn_80017de0(this: usize) {
 ///
 /// # Confidence
 /// high - one completion query, two stores and one virtual call.
-pub unsafe fn fn_80018060(this: usize) {
+pub unsafe fn warning_error_info_execute_state_exit_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let finished = platform::call2(FN_800C9610, p32(this + 8), 0xFFFF_FFFF);
     if finished == 0 {
@@ -1100,7 +1100,7 @@ pub unsafe fn fn_80018060(this: usize) {
 /// # Confidence
 /// high - the table strides, the five visibility writes and both animation
 /// branches are literal. The table contents are observed data.
-pub unsafe fn fn_80017630(this: usize) {
+pub unsafe fn warning_error_info_initialize_state_button_on_stage_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     let time = call0_r(FN_800CDC60);
     let mode = (warning.unk_220() as i32) as usize;
@@ -1207,7 +1207,7 @@ pub unsafe fn fn_80017630(this: usize) {
 ///
 /// The call passes the second operand twice and the first operand third:
 /// `0x802DCBFC(b, b, a)`. This is the same shape as the two error-warning
-/// thunks [`fn_80016a20`] / [`fn_80016a50`]; the stub's jump table is not
+/// thunks [`s_f_state_id_execute_state_80016a20`] / [`s_f_state_id_initialize_state_80016a50`]; the stub's jump table is not
 /// recovered, so the callee's behaviour stays unknown.
 ///
 /// # Original
@@ -1229,11 +1229,11 @@ pub unsafe fn fn_80017630(this: usize) {
 /// # Confidence
 /// medium - the call and the duplicated operand are literal, but the callee
 /// has no recovered control flow.
-pub unsafe fn fn_800182d0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_execute_state_800182d0(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
-/// Twin of [`fn_800182d0`] immediately before the `dWarningErrorInfo_c`
+/// Twin of [`s_f_state_id_execute_state_800182d0`] immediately before the `dWarningErrorInfo_c`
 /// state-table builder `0x80018330`.
 ///
 /// # Original
@@ -1251,8 +1251,8 @@ pub unsafe fn fn_800182d0(a: u32, b: u32) {
 /// `a` must be a live object whose embedded descriptor is valid.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_800182d0`].
-pub unsafe fn fn_80018300(a: u32, b: u32) {
+/// medium - byte-identical to [`s_f_state_id_execute_state_800182d0`].
+pub unsafe fn s_f_state_id_initialize_state_80018300(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }
 }

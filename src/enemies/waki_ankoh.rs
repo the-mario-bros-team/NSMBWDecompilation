@@ -491,7 +491,7 @@ pub unsafe fn fn_80746640(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064b660_FUN_8064b660.c`
 ///
 /// # Arguments
-/// * `this` - actor built by `fn_8064b1c0` (0x440 bytes); model object at
+/// * `this` - actor built by `class_init_8064b1c0` (0x440 bytes); model object at
 ///   `+0x3B4`, descriptor record at `+0x42C`.
 ///
 /// # Returns
@@ -508,7 +508,7 @@ pub unsafe fn fn_80746640(actor: usize) {
 /// # Confidence
 /// high - `addi r12,r31,1068` is `this + 0x42C` (not `+0x438`), `mr r3,r31`
 /// leaves `this` in `r3`, and the `+0x1C` slot plus the `0x8006CD40` call are
-/// literal. `fn_8064b1c0` copies `0x802F_D328..0x802F_D330` into the record and
+/// literal. `class_init_8064b1c0` copies `0x802F_D328..0x802F_D330` into the record and
 /// the class initialiser overwrites it with
 /// `0x807C_85A0 + (*(this + 4) & 3) * 12`, whose four records are
 /// `{0, -1, 0x8064_B6C0}`, `{0, -1, 0x8064_B6F0}`, `{0, -1, 0x8064_B720}` and
@@ -672,7 +672,7 @@ pub unsafe fn fn_80746c20(
     table: usize,
     param_4: usize,
 ) -> u32 {
-    // observed: same three-instruction stage lookup as fn_806514d0/fn_80749510.
+    // observed: same three-instruction stage lookup as big_hana_mgr_create_actor_from_sprite/fn_80749510.
     let player = platform::read_u32(0x8042_A1C8) as usize;
     let index = platform::read_u8(player + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + index * 0x3B0;

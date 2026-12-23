@@ -131,7 +131,7 @@ pub unsafe fn fn_8009ed10(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the call and the free condition are literal; this is
-/// the same body as [`fn_8009a960`].
+/// the same body as [`s_f_state_virtual_id_d_en_boss_destruct`].
 pub unsafe fn fn_8009f250(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
@@ -208,7 +208,7 @@ pub unsafe fn fn_8009f2b0(this: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are literal; this is
-/// the same body as [`fn_8009aaa0`].
+/// the same body as [`s_f_state_virtual_id_d_en_boss_super_id`].
 pub unsafe fn fn_8009f3f0(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
@@ -250,7 +250,7 @@ pub unsafe fn fn_8009f3f0(this: usize) -> usize {
 /// string.
 ///
 /// # Confidence
-/// high - the same body as [`fn_8009ab80`] at a different address.
+/// high - the same body as [`s_f_state_id_d_en_boss_is_same_name`] at a different address.
 pub unsafe fn fn_8009f4d0(this: usize, path: usize) -> bool {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);

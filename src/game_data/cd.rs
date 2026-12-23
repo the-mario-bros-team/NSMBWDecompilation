@@ -1,6 +1,6 @@
 //! `dCd_c`: the holder of the four `dCdFile_c` course files (2 functions).
 //!
-//! Start at [`fn_8005ee70`], which hands out one of them; the files
+//! Start at [`cd_get_file_p`], which hands out one of them; the files
 //! themselves are in [`super::cd_file`].
 
 #![allow(unused_imports)]
@@ -50,7 +50,7 @@ pub unsafe fn stage_objects_release() {
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_8005ee70(index: usize) -> usize {
+pub unsafe fn cd_get_file_p(index: usize) -> usize {
     let files = platform::read_u32(G_COURSE_FILES) as usize;
     let file = files + index * DCdFile::SIZE;
     if platform::read_u32(file + DCdFile::OFFSET_BLOCKS + BLOCK_AREAS * 4) != 0 {

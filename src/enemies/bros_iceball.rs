@@ -37,7 +37,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaBrosIceball};
 /// # Confidence
 /// medium - the guard, calls and constants are literal; the meaning of cue
 /// `0x271` and of the `+0xEC` timer is `// inferred:`.
-pub unsafe fn fn_80667f60(actor: usize) {
+pub unsafe fn da_bros_iceball_execute_state_move(actor: usize) {
     let body = DBaseActor::at(actor);
     let bros_iceball = DaBrosIceball::at(actor);
     platform::call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);

@@ -74,7 +74,7 @@ const WORD_80329958: u32 = 0x8032_9958;
 /// medium - the clip, the effect name and every store are literal; the
 /// `+0x04` bit field is inferred to be the variant, and the table only holds
 /// two records while the field is four bits wide.
-pub unsafe fn fn_80ac7790(this: usize) {
+pub unsafe fn da_en_middle_kuribo_initialize_state_born(this: usize) {
     let fbase = FBase::at(this);
     if platform::read_u8(crate::platform::rel(SPLIT_READY)) == 0 {
         platform::write_u32(crate::platform::rel(SPLIT_TABLE), platform::read_u32(crate::platform::rel(DATA_80B304D0)));
@@ -156,7 +156,7 @@ pub unsafe fn fn_80ac7790(this: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the sub-state roles are inferred
 /// from the branch guards.
-pub unsafe fn fn_80ac7900(this: usize) {
+pub unsafe fn da_en_middle_kuribo_execute_state_born(this: usize) {
     let act = DActor::at(this);
     let middle_kuribo = DaEnMiddleKuribo::at(this);
     let holder = middle_kuribo.unk_544_addr() as usize;
@@ -257,7 +257,7 @@ pub unsafe fn fn_80ac7900(this: usize) {
 /// medium - every size, offset and store is literal; the base constructor's
 /// receiver is inferred (Ghidra shows no visible argument), and the class name
 /// comes from the `g3d/huhu.brres` string in the neighbouring binder.
-pub unsafe fn fn_80ac6f80() -> usize {
+pub unsafe fn da_en_middle_kuribo_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x770) as usize;
     let middle_kuribo = DaEnMiddleKuribo::at(base as usize);
     let base_sup = DaEnLkuriboBase::at(base as usize);
@@ -270,7 +270,7 @@ pub unsafe fn fn_80ac6f80() -> usize {
         call1(MDL_CT, middle_kuribo.unk_544_addr());
         call1(FANM_CT, (base + DaEnMiddleKuribo::OFFSET_UNK_584) as u32);
         // observed: the holder constructor's vtable word is immediately
-        // replaced, the same pattern as `fn_80a13950`.
+        // replaced, the same pattern as `da_en_big_met_c_class_init`.
         middle_kuribo.set_unk_584(crate::platform::rel(0x80B3_30E0));
         base_sup.set_unk_5bc(0);
         middle_kuribo.set_unk_5c0(0x8032_95D8);
@@ -385,7 +385,7 @@ pub unsafe fn fn_80ac7bc0(this: usize) {
 /// # Confidence
 /// medium - the call sequence is literal; the class attribution comes from
 /// the `+0x5F0`/`+0x5C0` layout of `0x80AC6F80`.
-pub unsafe fn fn_80ac7c70(this: usize, mode: i32) -> usize {
+pub unsafe fn da_en_middle_kuribo_destruct(this: usize, mode: i32) -> usize {
     let middle_kuribo = DaEnMiddleKuribo::at(this);
     if this != 0 {
         middle_kuribo.set_unk_5f0(WORD_80329958);

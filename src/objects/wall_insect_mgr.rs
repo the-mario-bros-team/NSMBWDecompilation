@@ -32,7 +32,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - allocation, base constructor and vtable are explicit; the
 /// `warp_cannon` role is `// inferred:` from [`fn_8074f1a0`].
-pub unsafe fn fn_8074edb0() -> usize {
+pub unsafe fn class_init_8074edb0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x528) as usize;
     if object != 0 {
         // observed: Ghidra prints `func_0x80094e80()` without a `this`

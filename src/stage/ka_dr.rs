@@ -46,7 +46,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - both names, the tag, the six-argument bind and every store are
 /// literal.
-pub unsafe fn fn_800bbd30(this: usize) {
+pub unsafe fn d_ka_dr_create_mdl(this: usize) {
     platform::call5(
         W88_INSTANCE_OPEN,
         (this + DKADr::OFFSET_UNK_8) as u32,
@@ -107,7 +107,7 @@ pub unsafe fn fn_800bbd30(this: usize) {
 ///
 /// # Confidence
 /// high - the export is an empty body.
-pub unsafe fn fn_800bbf00() {}
+pub unsafe fn d_ka_dr_top_point_set() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BBE10
@@ -144,8 +144,8 @@ pub unsafe fn fn_800bbf00() {}
 /// # Confidence
 /// medium - the projection terms and the three steps are literal; the `s16`
 /// angle conversion is the same `GQR3` default-mode reading as
-/// [`fn_800b3000`].
-pub unsafe fn fn_800bbe10(this: usize) {
+/// [`d_game_com_calc_xy`].
+pub unsafe fn d_ka_dr_calc_vtx_pos(this: usize) {
     let mut radius = read_f32(W104_F_696C);
     let angle = DKADr::at(this).unk_11c() as i16;
     // `sth r31` then `psq_l ..,1,3`: the angle is widened unsigned.
@@ -184,7 +184,7 @@ pub unsafe fn fn_800bbe10(this: usize) {
 /// names behind `0x802F0D40`; any other name returns without touching the
 /// matrix. On a match the caller's 0x30-byte matrix is copied to the stack, its
 /// translation column is taken relative to the `this+4` node position,
-/// perspective-projected by [`fn_800bbdd0`], re-added to that position and
+/// perspective-projected by [`point_project_onto_z0_plane`], re-added to that position and
 /// written back, and the matrix is finally scaled uniformly by the projection
 /// factor left in `f1`.
 ///
@@ -229,7 +229,7 @@ pub unsafe fn fn_800bbe10(this: usize) {
 /// literal; the role of the `0x8023B300` `+8` word as a string offset is
 /// inferred from the `strcmp` argument, and `0x801C0C60`'s arguments come from
 /// `f1` rather than from the export's `uVar6`.
-pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
+pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: usize, record: u32) {
     let dka_dr = DKADr::at(this);
     let entry = platform::call2(W114_NAME_LOOKUP, record, index) as usize;
     let mut slot = W114_NODE_NAMES;
@@ -269,7 +269,7 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
         scratch[11] - SKADrNodeS::at(node as usize).offset_z(),
     ]);
     let mut projected = crate::platform::GuestLocal::new( [0f32; 3]);
-    fn_800bbdd0(delta.as_mut_ptr() as usize, projected.as_mut_ptr() as usize);
+    point_project_onto_z0_plane(delta.as_mut_ptr() as usize, projected.as_mut_ptr() as usize);
     // observed: `fdivs f1,f0,f1` inside `0x800BBDD0` leaves the factor in `f1`;
     // `0x801C0C60` is then called with it three times.
     let denom_base = read_f32(W88_F_256_6970);

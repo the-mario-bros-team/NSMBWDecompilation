@@ -35,7 +35,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the base call, the vtable and the return are literal.
-pub unsafe fn fn_800cbf60(this: usize) -> usize {
+pub unsafe fn d_dark_mask_construct(this: usize) -> usize {
     platform::call0(W85_BASE_CTOR);
     DDarkMask::at(this).set_unk_0(W85_VT_80317748 as u32);
     this
@@ -76,7 +76,7 @@ pub unsafe fn fn_800cbf60(this: usize) -> usize {
 /// # Confidence
 /// high - every branch, constant and call is literal; the `6`/`7` limit indices
 /// are the only unnamed values.
-pub unsafe fn fn_800cbfa0(object: u32, heap: u32, width: i32, height: i32) -> u32 {
+pub unsafe fn d_dark_mask_create(object: u32, heap: u32, width: i32, height: i32) -> u32 {
     let created = platform::call3(W85_RENDER_CREATE, object, heap, 0);
     if created == 0 {
         return 0;
@@ -126,7 +126,7 @@ pub unsafe fn fn_800cbfa0(object: u32, heap: u32, width: i32, height: i32) -> u3
 ///
 /// # Confidence
 /// high - all calls and literals are printed; only the state names are unknown.
-pub unsafe fn fn_800cc090() {
+pub unsafe fn d_dark_mask_load_material() {
     platform::call1(0x801C_6AC0, 1);
     platform::call7(0x801C_6AF0, 4, 0, 0, 0, 0, 2, 2);
     platform::call1(0x801C_4A20, 0);

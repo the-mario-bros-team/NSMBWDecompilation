@@ -126,7 +126,7 @@ const STR_80B49400: u32 = 0x80B4_9400;
 /// # Confidence
 /// high - every offset, call and table store is explicit; the composite
 /// layout is read directly from the body.
-pub unsafe fn fn_80a66a70(actor: usize) -> usize {
+pub unsafe fn da_en_glpole_da_en_glpole_c(actor: usize) -> usize {
     let goal = DaEnGlpole::at(actor);
     call1(D_EN_CT, actor as u32);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(DAT_80B49418) as u32);
@@ -228,7 +228,7 @@ pub unsafe fn fn_80a66c00(actor: usize, mode: i32) -> usize {
 ///
 /// Initialises the holder through `0x80168D10` and installs the
 /// animation-holder table `0x80B330E0` at `+0x00`. This is the constructor
-/// function pointer stored in the `+0x60C` container of [`fn_80a66a70`].
+/// function pointer stored in the `+0x60C` container of [`da_en_glpole_da_en_glpole_c`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a66c40` at `0x80A66C40` (60 bytes)
@@ -278,7 +278,7 @@ pub unsafe fn fn_80a66c40(holder: usize) -> usize {
 ///
 /// # Confidence
 /// high - the four branches are the whole body.
-pub unsafe fn fn_80a67a60(_owner: u32, mask: u32, index: i32) -> u32 {
+pub unsafe fn da_en_glpole_is_top_of_flag_pole(_owner: u32, mask: u32, index: i32) -> u32 {
     if index >= 0 && index < 4 && (mask & (1u32 << index)) != 0 {
         1
     } else {
@@ -542,7 +542,7 @@ pub unsafe fn fn_80a67d50(actor: usize) -> i32 {
 /// # Confidence
 /// medium - the position arithmetic and the loop are literal; the effect
 /// helper's argument roles are inferred from the call order.
-pub unsafe fn fn_80a67e70(actor: usize) {
+pub unsafe fn da_en_glpole_set_player_base_pos(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     let count = goal.slot_count();
     if count == 0 {
@@ -642,7 +642,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
         state = 10;
     }
     if state != 10 {
-        if (bucket & 0xFFFF) == 0 && fn_80a67a60(actor as u32, goal.recorded_mask() as u32, player as i32) != 0 {
+        if (bucket & 0xFFFF) == 0 && da_en_glpole_is_top_of_flag_pole(actor as u32, goal.recorded_mask() as u32, player as i32) != 0 {
             state = 9;
         }
         let slot = goal.slot_count() as usize;
@@ -821,7 +821,7 @@ pub unsafe fn fn_80a682a0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four bit tests and the equality idiom are literal.
-pub unsafe fn fn_80a68380(actor: usize) -> u32 {
+pub unsafe fn da_en_glpole_is_all_player_on_pole(actor: usize) -> u32 {
     let goal = DaEnGlpole::at(actor);
     let bits = goal.attached_mask();
     let mut count = (bits & 1 != 0) as u32;
@@ -1054,7 +1054,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
             break;
         }
     }
-    if fn_80a68380(actor) != 0 {
+    if da_en_glpole_is_all_player_on_pole(actor) != 0 {
         goal.set_timer(0);
         goal.set_all_attached(1);
     }
@@ -1143,7 +1143,7 @@ pub unsafe fn fn_80a68850(actor: usize) {
 ///
 /// # Confidence
 /// high - the two calls are the whole body.
-pub unsafe fn fn_80a68910(actor: usize) {
+pub unsafe fn da_en_glpole_execute_state_check(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_84F0u32), || fn_80a684f0(actor));
     platform::in_frame(crate::platform::rel(0x80A6_8850u32), || fn_80a68850(actor));
 }
@@ -1173,7 +1173,7 @@ pub unsafe fn fn_80a68910(actor: usize) {
 /// # Confidence
 /// medium - every offset and both guards are literal; the three global roles
 /// are inferred from the neighbouring teardown code.
-pub unsafe fn fn_80a689c0(actor: usize) {
+pub unsafe fn da_en_glpole_initialize_state_flagdown(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     goal.set_saved_height(goal.base_height());
     platform::write_u8(platform::read_u32(DATA_80429D48) as usize + 0xBCA, 1);
@@ -1215,7 +1215,7 @@ pub unsafe fn fn_80a689c0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic, table index and stores are literal; the leading
 /// [`fn_80a68850`] call is printed without a receiver and is inferred.
-pub unsafe fn fn_80a68a50(actor: usize) {
+pub unsafe fn da_en_glpole_execute_state_flagdown(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     // inferred: the export prints this call without arguments; r3 is `actor`.
     platform::in_frame(crate::platform::rel(0x80A6_8850u32), || fn_80a68850(actor));

@@ -7,22 +7,22 @@
 //! * [`init_500_node_array`] - clears the 500-entry node record (six scalar
 //!   lanes, `Vec3[500]`, `u16[500]`, `u8[500]`) and paints two per-node colour
 //!   words with `0xFFFFFF00`.
-//! * [`fn_8000f460`] - constructor: base constructor, then vtable and class
+//! * [`d_rail_scn_group_construct`] - constructor: base constructor, then vtable and class
 //!   flag.
-//! * [`fn_8000f4b0`] - sized factory: allocate `index*4 + 0xE8` bytes, run the
+//! * [`d_rail_scn_group_construct_f4b0`] - sized factory: allocate `index*4 + 0xE8` bytes, run the
 //!   constructor, apply the label.
-//! * [`fn_8000f270`] - constructor variant that prepares the `+8` sub-object
+//! * [`proc_share_proc_create`] - constructor variant that prepares the `+8` sub-object
 //!   first and stores a word at `+0x24`.
-//! * [`fn_8000f570`] - per-state dispatch guarded by a class flag bit, with
+//! * [`d_rail_scn_group_g3d_proc`] - per-state dispatch guarded by a class flag bit, with
 //!   two virtual-call loops.
-//! * [`fn_8000fbf0`] - "free when the signed release flag is positive" helper.
-//! * [`fn_80014200`] .. [`fn_80014970`] - actor release helpers and an
+//! * [`m_vec3_destroy`] - "free when the signed release flag is positive" helper.
+//! * [`force_in_course_list_t_dtor`] .. [`d_simple_capture_construct`] - actor release helpers and an
 //!   intrusive doubly-linked node list (append, remove, clear, destroy).
-//! * [`fn_800156b0`], [`fn_80015c10`] - per-frame node position/fade ticks
+//! * [`small_score_scissor_mask_set`], [`small_score_position_set`] - per-frame node position/fade ticks
 //!   used by the coin/warning HUD scenes.
-//! * [`fn_800190f0`], [`fn_80019360`], [`fn_80019380`] - scene-node list
+//! * [`warning_nunchuk_draw`], [`warning_nunchuk_set_player_no`], [`warning_nunchuk_window_close_setup`] - scene-node list
 //!   registration flags.
-//! * [`fn_8001e0b0`], [`fn_8001e100`] - actor hit-dispatch predicates.
+//! * [`da_bullet_check_player_damage`], [`da_bullet_check_yoshi_damage`] - actor hit-dispatch predicates.
 //!
 //! **Original addresses.** `0x80008440`, `0x800099D0`, `0x8000F270`,
 //! `0x8000F460`, `0x8000F4B0`, `0x8000F570`, `0x8000FBF0` - all inside the
@@ -56,11 +56,11 @@
 //! `0x80258710` (base constructor) and `0x80257640` (label).
 //!
 //! **Start here.** [`init_150_node_array`] for the smaller record, then
-//! [`fn_8000f460`] for the construction path. For the Wave 13 block, start at
-//! [`fn_80014820`] (list append) and its three companions, then
-//! [`fn_80015c10`] for the coin-pane tick. For Wave 17, start at
-//! [`fn_80017060`] (simplest warning teardown), then [`fn_80017bb0`] (the
-//! error-window state step) and [`fn_8001e1c0`] (the `Wm_en_hit` state).
+//! [`d_rail_scn_group_construct`] for the construction path. For the Wave 13 block, start at
+//! [`d_panel_obj_mgr_add_panel_obj_list`] (list append) and its three companions, then
+//! [`small_score_position_set`] for the coin-pane tick. For Wave 17, start at
+//! [`s_f_state_fct_dt_80017060`] (simplest warning teardown), then [`warning_error_info_execute_state_button_select`] (the
+//! error-window state step) and [`da_bullet_hit_proc_star`] (the `Wm_en_hit` state).
 //!
 //! **Glossary.** "Node array" is a flat per-node record owned by the actor, not
 //! a linked structure. See `docs/GLOSSARY.md`.
@@ -163,7 +163,7 @@ pub(crate) const FN_8015F800: usize = 0x8015_F800;
 /// Ghidra: 800146c0 FUN_800146c0.c
 pub(crate) const FN_800146C0: usize = 0x8001_46C0;
 
-/// Base constructor used by `fn_80014970`: installs vtable `0x80329670` at
+/// Base constructor used by `d_simple_capture_construct`: installs vtable `0x80329670` at
 /// `+0x00` and clears `+0x04`.
 ///
 /// Ghidra: 8016a010 FUN_8016a010.c
@@ -484,7 +484,7 @@ pub(crate) const SDA_ACTOR_SCALE_Y_ALT: usize = 0x8042_B244;
 
 /// `r13-0x5730` - pointer to the per-player controller record array; the
 /// active player index is at `0x8042A464` and each slot is a pointer. The
-/// record's `+0x1C` word holds the button bits tested by `fn_80017bb0`.
+/// record's `+0x1C` word holds the button bits tested by `warning_error_info_execute_state_button_select`.
 pub(crate) const SDA_CONTROLLER_TABLE: usize = 0x8042_9F50;
 
 /// `r13-0x521C` - signed index of the active player slot.
@@ -548,7 +548,7 @@ pub(crate) const TABLE_80427798: u32 = 0x8042_7798;
 /// Empty BSS event object for the classic-controller scene.
 pub(crate) const EVENT_803523F8: u32 = 0x8035_23F8;
 
-/// Vtables and sub-vtables installed by `fn_80019990`.
+/// Vtables and sub-vtables installed by `warning_other_ct`.
 pub(crate) const VT_80300B30: u32 = 0x8030_0B30;
 pub(crate) const VT_80300B40: u32 = 0x8030_0B40;
 pub(crate) const VT_80300B70: u32 = 0x8030_0B70;
@@ -560,11 +560,11 @@ pub(crate) const VT_80300BB8: u32 = 0x8030_0BB8;
 pub(crate) const SDA_PANE_GROUP_TABLE: usize = 0x8037_7C88;
 
 /// `r13-0x5200` - pointer to a global frame object; its `u16` at `+0x06` is
-/// the counter consumed by `fn_800156b0`. `// unknown:` owner and reset site.
+/// the counter consumed by `small_score_scissor_mask_set`. `// unknown:` owner and reset site.
 pub(crate) const SDA_FRAME_COUNTER_PTR: usize = 0x8042_A480;
 
 /// Three consecutive default bytes (`0x804248CC..0x804248CE`) copied into the
-/// `+0x2D4..+0x2D6` fields by `fn_80014380`. The region is BSS at boot, so the
+/// `+0x2D4..+0x2D6` fields by `gx_state_save_save`. The region is BSS at boot, so the
 /// translation reads it at runtime instead of assuming zero.
 pub(crate) const SDA_DEFAULT_FLAGS: usize = 0x8042_48CC;
 
@@ -614,7 +614,7 @@ pub(crate) unsafe fn call6_f32(
     func(a, b, c, d, e, f)
 }
 
-/// A 48-byte, 8-byte-aligned scratch block used by [`fn_8000f570`].
+/// A 48-byte, 8-byte-aligned scratch block used by [`d_rail_scn_group_g3d_proc`].
 ///
 /// The original builds a 48-byte transform/state block on the stack and passes
 /// its address to `0x802540B0` and to the per-entry callbacks.
@@ -658,7 +658,7 @@ impl Scratch48 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_800170a0(this: usize, release: i32) -> usize {
+pub unsafe fn s_state_mgr_destroy_800170a0(this: usize, release: i32) -> usize {
     if this != 0 {
         // observed 0x800170C4: `addic. r3, r3, 0x18` - the sub-object guard.
         let sub = this + 0x18;
@@ -694,7 +694,7 @@ pub unsafe fn fn_800170a0(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80018dd0(this: usize, release: i32) -> usize {
+pub unsafe fn s_state_mgr_destroy_80018dd0(this: usize, release: i32) -> usize {
     if this != 0 {
         let sub = this + 0x18;
         if sub != 0 {
@@ -712,7 +712,7 @@ pub unsafe fn fn_80018dd0(this: usize, release: i32) -> usize {
 //
 // A small actor family whose state steps write `+0x3F0` (variant flag) and
 // `+0x3F4` (next state), scale the actor through vtable slot `+0x150`, and
-// spawn the "Wm_en_hit" effect at the actor position. `fn_8001df60` is the
+// spawn the "Wm_en_hit" effect at the actor position. `da_bullet_revenge_callback` is the
 // per-frame dispatch body; the remaining five are the state entry points.
 // ===========================================================================
 
@@ -832,10 +832,10 @@ pub(crate) const W273_VTABLE_802FF670: u32 = 0x802F_F670;
 /// Constructs an object of the class whose vtable is `0x802FF670`.
 ///
 /// The body is the standard CodeWarrior constructor sequence, identical to the
-/// sibling [`fn_80014970`] except for the vtable word: run the base constructor
+/// sibling [`d_simple_capture_construct`] except for the vtable word: run the base constructor
 /// `0x8016A010`, overwrite the vtable at `+0x00`, clear the word at `+0x08`.
 /// The class name is not recovered; the vtable sits directly before the
-/// `0x802FF690` table installed by [`fn_80014970`] in the same data block.
+/// `0x802FF690` table installed by [`d_simple_capture_construct`] in the same data block.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80014B30`.

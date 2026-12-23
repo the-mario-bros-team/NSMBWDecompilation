@@ -216,7 +216,7 @@ pub unsafe fn fn_80a50750(first: u32, second: u32) {
 
 /// Allocates and constructs the fourth `0x6E8`-byte actor of the run.
 ///
-/// The same sequence as [`fn_80a50780`]: `0x801628C0(0x6E8)`, the base
+/// The same sequence as [`da_en_dokan_pakkun_left_c_class_init`]: `0x801628C0(0x6E8)`, the base
 /// constructor `0x80094E80`, the intermediate vtable `0x80303F48`, the render
 /// block at `+0x524` (`0x80069020`), the cleared `+0x540`, the owner at
 /// `+0x544` (`0x80169CD0`), the animation holder at `+0x584` (`0x80168D10`,
@@ -241,7 +241,7 @@ pub unsafe fn fn_80a50750(first: u32, second: u32) {
 /// # Confidence
 /// medium - the size, all stores and the call order are literal; the base
 /// constructor's receiver is only implicit in `r3`.
-pub unsafe fn fn_80a4fc30() -> usize {
+pub unsafe fn da_en_dokan_pakkun_down_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6E8) as usize;
     let piranha = DaEnDokanPakkunDown::at(actor as usize);
     if actor != 0 {

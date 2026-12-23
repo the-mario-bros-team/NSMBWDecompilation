@@ -1,6 +1,6 @@
 //! `daWmPakkunHead_c`: the Piranha Plant head of the world map, 14 functions.
 //!
-//! Start at [`fn_80794190`] (it loads the model resources). The fields are
+//! Start at [`da_wm_pakkun_head_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmPakkunHead`] view of guest memory
 //! (`layouts/worldmap/daWmPakkunHead_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -50,7 +50,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_B590;
 /// # Confidence
 /// medium - every store and call is literal; `0x800F5FD0` is printed without
 /// its `this` argument and `+0x348` is a second vtable installed last.
-pub unsafe fn fn_80793d60(object: usize) -> usize {
+pub unsafe fn da_wm_pakkun_head_ctor(object: usize) -> usize {
     let pakkun_head = DaWmPakkunHead::at(object);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, object);
@@ -169,7 +169,7 @@ pub unsafe fn fn_80793e90(this: usize, free: i32) -> usize {
 /// medium - the strides, counts, both tables and the conditional body attach
 /// are literal; the callees are unnamed NW4R helpers and `0x807D005C` is a
 /// single-precision constant that Ghidra prints as `(double)`.
-pub unsafe fn fn_80794190(this: usize) {
+pub unsafe fn da_wm_pakkun_head_create_model(this: usize) {
     let pakkun_head = DaWmPakkunHead::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -353,7 +353,7 @@ pub unsafe fn fn_80794400(this: usize) {
 /// medium - the halfword vectors and the three interface calls are literal;
 /// Ghidra prints only the matrix argument of `0x801C0BD0`, whose three position
 /// floats are recovered the same way as in `0x80791610`.
-pub unsafe fn fn_80794480(this: usize, iface: usize) {
+pub unsafe fn da_wm_pakkun_head_calc_model(this: usize, iface: usize) {
     let body = DBaseActor::at(this);
     let source_x = body.angle().x() as u16;
     let source_y = body.angle().y() as u16;
@@ -800,7 +800,7 @@ pub unsafe fn fn_80794bf0(this: usize) -> f32 {
 ///
 /// # Side effects
 /// Writes the two interpolation slots of the `+0x264` pane, calls the
-/// `+0x1EC` vtable slot `+0x1C`, toggles `+0x340` around [`fn_80794480`],
+/// `+0x1EC` vtable slot `+0x1C`, toggles `+0x340` around [`da_wm_pakkun_head_calc_model`],
 /// writes the `+0x22C` and `+0x29C` panes and runs the two `0x800FADxx`
 /// course queries.
 ///
@@ -850,7 +850,7 @@ pub unsafe fn fn_807946d0(this: usize) {
     // observed: the C calls the vtable word at `+0x1EC` with `this + 0x1EC`.
     vmethod0(this + 0x1EC, 0x1C);
     pakkun_head.set_unk_340(0);
-    crate::platform::in_frame(crate::platform::rel(0x8079_4480u32), || fn_80794480(this, this + 0x1EC));
+    crate::platform::in_frame(crate::platform::rel(0x8079_4480u32), || da_wm_pakkun_head_calc_model(this, this + 0x1EC));
     pakkun_head.set_unk_340(1);
     call_f32_u32(FANM_SET_FRAME, ramp, (this + 0x22C) as u32);
     call_f32_u32(

@@ -36,7 +36,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dDrawGame_c` table.
-pub unsafe fn fn_80612ba0(actor: usize) -> usize {
+pub unsafe fn easy_pairing_construct(actor: usize) -> usize {
     let easy_pairing = DEasyPairing::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
@@ -125,7 +125,7 @@ pub unsafe fn fn_80612c50(this: usize, count: i32) -> u32 {
 /// medium - all 149 words decoded and both tables read; `0x806131D0`,
 /// `0x80613290` and `0x80069530` stay address-only, and the export drops the
 /// second argument of `0x800C9490`/`0x800C9610` (the raw words keep `r4` set).
-pub unsafe fn fn_80613680(this: usize) {
+pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
     abi_call1!(crate::platform::rel(0x8061_31D0), this);
 
     // observed: 0x807C6AD0 is `{5, 6, 7, 8}`, the per-slot dDraw channel.
@@ -365,7 +365,7 @@ pub unsafe fn fn_806131d0(this: usize) {
 /// # Confidence
 /// medium - every store, mask, index and call is literal; `0x80109340` and the
 /// layout calls stay address-named.
-pub unsafe fn fn_80613380(this: usize) {
+pub unsafe fn easy_pairing_execute_state_disp_wait(this: usize) {
     let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x80109340 returns the system record; bit 0x40 of `+0x1D8` is the
     // "screen open" latch.
@@ -445,7 +445,7 @@ pub unsafe fn fn_80613380(this: usize) {
 /// # Confidence
 /// medium - the guard, the mask, the two stores and the slot call are literal;
 /// the layout query and `0x80109340` stay address-named.
-pub unsafe fn fn_80613a30(this: usize) {
+pub unsafe fn easy_pairing_execute_state_exit_anime_end_wait(this: usize) {
     let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x800C9610 queries the layout animation id -1.
     if abi_call2!(0x800C_9610, this + DEasyPairing::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
@@ -548,7 +548,7 @@ pub unsafe fn fn_80612cd0(this: usize, count: i32) -> usize {
 /// high - three literal calls with literal arguments; the `0x84` id, the `9`
 /// animation index and the dereference of `0x8042_A488` all come from the raw
 /// words (`li r4,132`, `li r4,9`, `lwz r3,0xffffa488(r4)`).
-pub unsafe fn fn_806139d0(this: usize) {
+pub unsafe fn easy_pairing_initialize_state_exit_anime_end_wait(this: usize) {
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x84, 1);
     abi_call1!(0x800C_9500, this + DEasyPairing::OFFSET_LAYOUT);
     abi_call3!(0x800C_92F0, this + DEasyPairing::OFFSET_LAYOUT, 9, 0);
@@ -570,7 +570,7 @@ pub unsafe fn fn_806139d0(this: usize) {
 ///
 /// # Side effects
 /// On success clears bit `0x40` of `*(0x8010_9340() + 0x1D8)`, the latch
-/// [`fn_80613380`] sets and [`fn_80613a30`] clears.
+/// [`easy_pairing_execute_state_disp_wait`] sets and [`easy_pairing_execute_state_exit_anime_end_wait`] clears.
 ///
 /// # Safety
 /// `this` must be live and `0x8010_9340` must return the live system record.
@@ -616,7 +616,7 @@ pub unsafe fn fn_80613180(this: usize) -> bool {
 /// `0x801D_FAC0` is a four-byte main.dol thunk whose reconstructed target
 /// (`0x801F3840`) is `void`; the test is therefore exactly the post-call `r3`
 /// that the raw `cmpi`/`beq` pair performs, with no semantics inferred.
-pub unsafe fn fn_806135f0(this: usize) {
+pub unsafe fn easy_pairing_execute_state_start_wait(this: usize) {
     let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x801DFAC0 is a four-byte thunk; r3 is tested after the call.
     if call0_ret(0x801D_FAC0) != 0 {
@@ -651,7 +651,7 @@ pub unsafe fn fn_806135f0(this: usize) {
 /// medium - the guard, the `addi r4,r4,15984` descriptor and the `+0x18` slot
 /// are literal; the callee is an address-named main.dol thunk, so only its
 /// non-zero `r3` is modelled.
-pub unsafe fn fn_806138f0(this: usize) {
+pub unsafe fn easy_pairing_execute_state_stop_start_wait(this: usize) {
     // unknown: 0x801DFAD0 is a four-byte thunk; r3 is tested after the call.
     if call0_ret(0x801D_FAD0) != 0 {
         // observed: slot +0x18 of the `+0x208` interface takes the state object.
@@ -683,7 +683,7 @@ pub unsafe fn fn_806138f0(this: usize) {
 /// # Confidence
 /// medium - `cmpi cr0,3,r3,3` + `bne` and the single byte store are literal;
 /// `0x801D_FB30` stays address-named, so the meaning of state `3` is not claimed.
-pub unsafe fn fn_80613960(this: usize) {
+pub unsafe fn easy_pairing_execute_state_stop_end_wait(this: usize) {
     let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x801DFB30 is a four-byte thunk returning a small state word.
     if call0_ret(0x801D_FB30) == 3 {
@@ -722,7 +722,7 @@ pub unsafe fn fn_80613960(this: usize) {
 /// # Confidence
 /// high - the loop bound, the four state offsets, the guard and both the callee
 /// and descriptor are literal in the raw words.
-pub unsafe fn fn_80613530(this: usize) {
+pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation".

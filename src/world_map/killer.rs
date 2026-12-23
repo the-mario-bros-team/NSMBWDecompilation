@@ -1,7 +1,7 @@
 //! `daWmKiller_c`: the Bullet Bill cannon objects of the map (`cobKiller`,
 //! `cobRotary`), 15 functions.
 //!
-//! Start at [`fn_80767e20`] (it loads the model pair and its animation). The
+//! Start at [`da_wm_killer_create_model`] (it loads the model pair and its animation). The
 //! fields are typed by the [`DaWmKiller`] view of guest memory
 //! (`layouts/worldmap/daWmKiller_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -53,7 +53,7 @@ const VTABLE: u32 = 0x8081_5EE0;
 /// # Confidence
 /// high - every vtable, offset and call is literal; the class name stays
 /// `// unknown:` because no string is reachable from this body.
-pub unsafe fn fn_80767a60(actor: usize) -> usize {
+pub unsafe fn da_wm_killer_ctor(actor: usize) -> usize {
     let killer = DaWmKiller::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     killer.set_unk_184(0xFFFF_FFFF);
@@ -100,7 +100,7 @@ pub unsafe fn fn_80767a60(actor: usize) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_807680a0`], [`fn_807681e0`], [`fn_807682b0`] and `0x800F6410`;
+/// Calls [`da_wm_killer_calc_model`], [`fn_807681e0`], [`fn_807682b0`] and `0x800F6410`;
 /// writes `+0x20C`, `+0x210`.
 ///
 /// # Safety
@@ -108,13 +108,13 @@ pub unsafe fn fn_80767a60(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the calls, the two clears and the variant guard are literal; the
-/// Ghidra call to `fn_807680a0` lost its argument list, which is restored from
+/// Ghidra call to `da_wm_killer_calc_model` lost its argument list, which is restored from
 /// the body of that function.
 pub unsafe fn fn_80767d60(actor: usize) {
     let killer = DaWmKiller::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
-    crate::platform::in_frame(crate::platform::rel(0x8076_80A0u32), || fn_807680a0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_80A0u32), || da_wm_killer_calc_model(actor));
 
     let mut spawn = crate::platform::GuestLocal::new( [0f32; 3]);
     crate::platform::in_frame(crate::platform::rel(0x8076_81E0u32), || fn_807681e0(spawn.as_mut_ptr() as usize, actor));
@@ -167,7 +167,7 @@ pub unsafe fn fn_80767d60(actor: usize) {
 /// # Confidence
 /// medium - both resource strings and every call are literal, but the two
 /// local blocks are inferred from the matching loaders elsewhere in the file.
-pub unsafe fn fn_80767e20(actor: usize) {
+pub unsafe fn da_wm_killer_create_model(actor: usize) {
     let killer = DaWmKiller::at(actor);
     let fbase = FBase::at(actor);
     abi_call5!(
@@ -337,7 +337,7 @@ pub unsafe fn fn_80768010(actor: usize) {
 /// # Confidence
 /// medium - the angle and matrix arguments are explicit, but the exact engine
 /// API of `0x8016EF50` is not named.
-pub unsafe fn fn_807680a0(actor: usize) {
+pub unsafe fn da_wm_killer_calc_model(actor: usize) {
     let killer = DaWmKiller::at(actor);
     let body = DBaseActor::at(actor);
     let angle_x = body.angle().x() as u16;

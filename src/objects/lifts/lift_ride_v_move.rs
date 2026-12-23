@@ -32,7 +32,7 @@ use crate::game::layouts::{DActorState, DaLiftRideVMove, FBase};
 ///
 /// # Confidence
 /// high - both calls and both offsets are literal.
-pub unsafe fn fn_806d7b00(actor: usize) {
+pub unsafe fn initialize_state_no_disp_806d7b00(actor: usize) {
     abi_call1!(0x800B_FFC0, actor + 0x56C);
     abi_call1!(0x800D_AED0, actor + 0x508);
 }
@@ -52,7 +52,7 @@ pub unsafe fn fn_806d7b00(actor: usize) {
 ///
 /// # Side effects
 /// When either player input mask overlaps the actor masks: switches to
-/// `0x8082D8A8` and calls the burst `0x806D7A30`. Unlike [`fn_806d4b50`] this
+/// `0x8082D8A8` and calls the burst `0x806D7A30`. Unlike [`execute_state_no_disp_806d4b50`] this
 /// copy has no `+0x57C` restart and no pose copy.
 ///
 /// # Safety
@@ -60,7 +60,7 @@ pub unsafe fn fn_806d7b00(actor: usize) {
 ///
 /// # Confidence
 /// high - both input masks, the state object and the call are literal.
-pub unsafe fn fn_806d7b70(actor: usize) {
+pub unsafe fn execute_state_no_disp_806d7b70(actor: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
     let input_a = platform::read_u32(masks + 4);
     let input_b = platform::read_u32(masks);
@@ -96,7 +96,7 @@ pub unsafe fn fn_806d7b70(actor: usize) {
 /// # Confidence
 /// high - the reset call, the three stores and the source address are literal;
 /// the constant was read from `work/rels/elf/d_basesNP.elf`.
-pub unsafe fn fn_806d7be0(actor: usize) {
+pub unsafe fn initialize_state_move_806d7be0(actor: usize) {
     abi_call1!(0x800D_AE80, actor + 0x508);
     let value = platform::read_u32(crate::platform::rel(0x807C_B768));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(value));
@@ -120,7 +120,7 @@ pub unsafe fn fn_806d7be0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same command block as [`fn_806d4c10`] but writing into the position `+0xB0`;
+/// Same command block as [`execute_state_move_806d4c10`] but writing into the position `+0xB0`;
 /// on success the index becomes `index + 1 & 1`, and when `+0x594` is set with
 /// no player input it switches to `0x8082D868` and calls `0x806D7A30`.
 ///
@@ -130,7 +130,7 @@ pub unsafe fn fn_806d7be0(actor: usize) {
 /// # Confidence
 /// medium - every offset and store is literal; the roles of `0x800C0260`'s
 /// arguments and of the two `+0x584` slots are inferred.
-pub unsafe fn fn_806d7c40(actor: usize) {
+pub unsafe fn execute_state_move_806d7c40(actor: usize) {
     let mut command = crate::platform::GuestLocal::new( [0u32; 4]);
     let index = DaLiftRideVMove::at(actor).slot_index() & 1;
     command[0] = index as u32;
@@ -188,7 +188,7 @@ pub unsafe fn fn_806d7c40(actor: usize) {
 /// high - byte-for-byte the `0x806D4D30` body with `+0x58C` replaced by `+0xB0`
 /// and `0x807CB794 = 16.0` / `0x807CB76C = 0.5`; the instruction order and the
 /// `rlwinm` nibble mask match.
-pub unsafe fn fn_806d7d60(this: usize) {
+pub unsafe fn execute_state_fall_806d7d60(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     // observed: 0x807CB794 = 16.0 and 0x807CB76C = 0.5.
     let steps = ((FBase::at(this).params() & 0xF) + 1) as f32;
@@ -214,7 +214,7 @@ pub unsafe fn fn_806d7d60(this: usize) {
 /// The new object, or `0` when the `0x5A0`-byte allocation fails.
 ///
 /// # Side effects
-/// Same skeleton as [`fn_806d44b0`] with the smaller `0x5A0` object and the
+/// Same skeleton as [`class_init_806d44b0`] with the smaller `0x5A0` object and the
 /// vtable `0x807FB32C`.
 ///
 /// # Safety
@@ -224,7 +224,7 @@ pub unsafe fn fn_806d7d60(this: usize) {
 /// # Confidence
 /// high - every allocation, store and call argument is explicit; the class
 /// identity is `// unknown:`.
-pub unsafe fn fn_806d7570() -> usize {
+pub unsafe fn class_init_806d7570() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5A0) as usize;
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);

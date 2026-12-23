@@ -32,7 +32,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - constructor shape and strings are exact; class role is inferred.
-pub unsafe fn fn_80c2e4d0(this: usize) -> usize {
+pub unsafe fn da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c(this: usize) -> usize {
     platform::call1(0x8009_AD30, this as u32);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_3AA4));
     platform::call1(0x802D_7AA0, (this + DaEnBossKoopaJrA::OFFSET_EFFECT) as u32);
@@ -72,7 +72,7 @@ pub unsafe fn fn_80c2e4d0(this: usize) -> usize {
 /// medium - every store, branch and constant address is exact; the C export was
 /// compiled from paired-single code and the motion constants are read from
 /// memory because their numeric values are not in the export.
-pub unsafe fn fn_80c2f0c0(actor: usize) {
+pub unsafe fn da_en_boss_koopa_jr_a_execute_state_demo_st(actor: usize) {
     let a = actor as u32;
     let model = actor + DEnBossKoopaJrBase::OFFSET_MODEL_604;
     let anim = actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM;
@@ -317,7 +317,7 @@ pub unsafe fn fn_80c2f0c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name table, both constants and the state write are literal.
-pub unsafe fn fn_80c2efe0(actor: usize) {
+pub unsafe fn da_en_boss_koopa_jr_a_initialize_state_demo_st(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600) as u32,
@@ -712,7 +712,7 @@ pub unsafe fn fn_80c2eac0(actor: usize) {
 /// # Confidence
 /// medium - the two helpers are unnamed; their argument shapes, the guard and
 /// all six stores come directly from the export.
-pub unsafe fn fn_80c2e720(actor: usize) -> u32 {
+pub unsafe fn da_en_boss_koopa_jr_a_execute(actor: usize) -> u32 {
     if (DEnBossKoopaJrBase::at(actor).unk_7ac() as u32) != 0 {
         let source = vcall1(actor + DaEnBossKoopaJrA::OFFSET_VPTR, 0x3F4, actor as u32);
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -748,7 +748,7 @@ pub unsafe fn fn_80c2e720(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the three calls and the release condition are literal.
-pub unsafe fn fn_80c2e550(this: usize, free_it: i32) -> usize {
+pub unsafe fn da_en_boss_koopa_jr_a_destruct(this: usize, free_it: i32) -> usize {
     if this != 0 {
         // observed: `param_1 + 0xc60 != 0` is always true; kept as printed.
         if this + DaEnBossKoopaJrA::OFFSET_EFFECT != 0 {
@@ -868,7 +868,7 @@ pub unsafe fn fn_80c2ebe0(manager: usize) {
 /// Allocates and constructs the W4 flying-boss actor.
 ///
 /// `0x801628C0(0xD98)` returns the new block; on success
-/// [`fn_80c2e4d0`] initializes it.
+/// [`da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c`] initializes it.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -891,10 +891,10 @@ pub unsafe fn fn_80c2ebe0(manager: usize) {
 /// # Confidence
 /// medium - the size and call order are literal; the export drops the
 /// constructor argument, which is the allocated block in `r3`.
-pub unsafe fn fn_80c2e490() -> usize {
+pub unsafe fn da_en_boss_koopa_jr_a_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0xD98) as usize;
     if this != 0 {
-        return platform::in_frame(crate::platform::rel(0x80C2_E4D0u32), || fn_80c2e4d0(this));
+        return platform::in_frame(crate::platform::rel(0x80C2_E4D0u32), || da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c(this));
     }
     this
 }
@@ -1020,8 +1020,8 @@ pub unsafe fn fn_80c2fd50(this: usize, free_it: i32) -> usize {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of the W6 flying-boss destructor pair; it sits
-/// immediately before the `0xD78`-allocation factory [`fn_80c300b0`] and the W6
-/// constructor [`fn_80c30150`]. The sibling [`fn_80c30080`] differs only in
+/// immediately before the `0xD78`-allocation factory [`da_en_boss_koopa_jr_b_c_class_init`] and the W6
+/// constructor [`da_en_boss_koopa_jr_b_da_en_boss_koopa_jr_b_c`]. The sibling [`fn_80c30080`] differs only in
 /// the hidden `r12` adjustment (`+0x24` there, `+0x18` here).
 ///
 /// # Original
@@ -1051,8 +1051,8 @@ pub unsafe fn fn_80c30050(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of the W6 flying-boss destructor pair; it sits
-/// immediately before the `0xD78`-allocation factory [`fn_80c300b0`] and the W6
-/// constructor [`fn_80c30150`]. The sibling [`fn_80c30050`] differs only in
+/// immediately before the `0xD78`-allocation factory [`da_en_boss_koopa_jr_b_c_class_init`] and the W6
+/// constructor [`da_en_boss_koopa_jr_b_da_en_boss_koopa_jr_b_c`]. The sibling [`fn_80c30050`] differs only in
 /// the hidden `r12` adjustment (`+0x18` there, `+0x24` here).
 ///
 /// # Original

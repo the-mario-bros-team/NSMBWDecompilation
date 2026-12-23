@@ -35,8 +35,8 @@ use crate::game::layouts::{DaRemoconBalanceConfig, DaRemoconBalanceEntry, DaRemo
 /// Copies the spawn position to `+0x5F0..+0x5F8`, seeds the height `+0xB4`
 /// (chosen by spawn-parameter bit 28), the colour `+0xDC..+0xE4`, the collision block `+0x1EC`, the
 /// bounding values `+0x318..+0x344` and the eight-word record at `+0x5D8`.
-/// Loads the three parts through [`fn_806cf880`], [`fn_806cf350`] and
-/// [`fn_806cf250`], then switches to `0x8082D4D0` (no target) or
+/// Loads the three parts through [`load_model_parts`], [`settle_attach_position`] and
+/// [`rebuild_rope_attachment`], then switches to `0x8082D4D0` (no target) or
 /// `0x8082D550`/`0x8082D510` (target found).
 ///
 /// # Safety
@@ -47,7 +47,7 @@ use crate::game::layouts::{DaRemoconBalanceConfig, DaRemoconBalanceEntry, DaRemo
 /// medium - every field, branch and call is explicit, but `0x800DB180` has no
 /// export and takes five arguments printed as `(double)`; the meaning of the
 /// `+0x04` bitfields is also `// inferred:` from this use.
-pub unsafe fn fn_806ceb40(actor: usize) -> u32 {
+pub unsafe fn init_actor(actor: usize) -> u32 {
     let flags = crate::game::layouts::FBase::at(actor as usize).params();
 
     let height = if (flags >> 0x1C) & 1 == 0 {
@@ -60,7 +60,7 @@ pub unsafe fn fn_806ceb40(actor: usize) -> u32 {
     DaRemoconBalance::at(actor).set_spawn_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
     DaRemoconBalance::at(actor).set_spawn_z(crate::game::layouts::DBaseActor::at(actor as usize).pos().z());
 
-    crate::platform::in_frame(crate::platform::rel(0x806C_F880u32), || fn_806cf880(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806C_F880u32), || load_model_parts(actor));
     // observed: the C writes `FUN_806cf880(iVar5)`, and the callee takes that
     // word in `r3` (`mr r27,r3` after its prologue `bl`).
     abi_call1!(0x8004_3CA0, actor);
@@ -136,15 +136,15 @@ pub unsafe fn fn_806ceb40(actor: usize) -> u32 {
             0x80,
         );
 
-        let target = crate::platform::in_frame(crate::platform::rel(0x806C_FF90u32), || fn_806cff90());
+        let target = crate::platform::in_frame(crate::platform::rel(0x806C_FF90u32), || find_target_actor());
         // observed: the C writes `FUN_806cff90(iVar5)`, but its export prints
         // no arguments and looks up type 0x1CF globally.
         if target == 0 {
             vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D4D0));
         } else {
-            fn_806cff80(actor, target);
-            crate::platform::in_frame(crate::platform::rel(0x806C_F350u32), || fn_806cf350(actor));
-            crate::platform::in_frame(crate::platform::rel(0x806C_F250u32), || fn_806cf250(actor));
+            set_target_actor_806cff80(actor, target);
+            crate::platform::in_frame(crate::platform::rel(0x806C_F350u32), || settle_attach_position(actor));
+            crate::platform::in_frame(crate::platform::rel(0x806C_F250u32), || rebuild_rope_attachment(actor));
             if variant == 2 {
                 vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D550));
             } else {
@@ -180,7 +180,7 @@ pub unsafe fn fn_806ceb40(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the transform sequence and the two angle writes are explicit.
-pub unsafe fn fn_806cefc0(actor: usize) {
+pub unsafe fn place_visible_part(actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
     call_f32x3_u32(
         0x801C_0BD0,
@@ -233,7 +233,7 @@ pub unsafe fn fn_806cefc0(actor: usize) {
 ///
 /// # Confidence
 /// high - the mixed X/Y/Z sources and the three angle writes are explicit.
-pub unsafe fn fn_806cf060(actor: usize) {
+pub unsafe fn place_box_part(actor: usize) {
     let target = abi_call1!(0x8016_2D00, DaRemoconBalance::at(actor).target_id()) as usize;
     if target != 0 {
         let mut position = crate::platform::GuestLocal::new( [
@@ -303,7 +303,7 @@ pub unsafe fn fn_806cf060(actor: usize) {
 ///
 /// # Confidence
 /// high - the vectors, angle order and three copies are explicit.
-pub unsafe fn fn_806cf160(actor: usize) {
+pub unsafe fn place_line_part(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DaRemoconBalance::at(actor).attach_x(),
         DaRemoconBalance::at(actor).attach_y(),
@@ -380,7 +380,7 @@ pub unsafe fn fn_806cf160(actor: usize) {
 /// medium - the call sequence is explicit, but the overlapping C locals
 /// (`local_80`/`local_84`, `auStack_48` and `auStack_78`) are reconstructed as
 /// separate word buffers.
-pub unsafe fn fn_806cf250(actor: usize) {
+pub unsafe fn rebuild_rope_attachment(actor: usize) {
     let mut descriptor = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);
     let mut source = DaRemoconBalance::at(actor).rope_source() as usize;
     let mut matches = false;
@@ -442,7 +442,7 @@ pub unsafe fn fn_806cf250(actor: usize) {
 /// # Confidence
 /// high - the three constants, the absolute difference and the four stores are
 /// explicit.
-pub unsafe fn fn_806cf350(actor: usize) {
+pub unsafe fn settle_attach_position(actor: usize) {
     let target = abi_call1!(0x8016_2D00, DaRemoconBalance::at(actor).target_id()) as usize;
     let mut distance = platform::read_f32(crate::platform::rel(0x807C_B470));
     if target != 0 {
@@ -480,7 +480,7 @@ pub unsafe fn fn_806cf350(actor: usize) {
 ///
 /// # Confidence
 /// high - the string, position words and five arguments are explicit.
-pub unsafe fn fn_806cf6a0(actor: usize) {
+pub unsafe fn spawn_burst_effect(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits(),
@@ -523,7 +523,7 @@ pub unsafe fn fn_806cf6a0(actor: usize) {
 /// # Confidence
 /// medium - the control flow is explicit; `0x8005F900` prints no argument in
 /// this C file, so the actor's `+0x430` rider byte is inferred as the slot.
-pub unsafe fn fn_806cf700(actor: usize) {
+pub unsafe fn update_attach_anim(actor: usize) {
     let rider = DaLiftRemoconMain::at(actor).rider_slot();
     let mut count = 0u32;
     if rider != -1 {
@@ -540,11 +540,11 @@ pub unsafe fn fn_806cf700(actor: usize) {
         if previous == 0 {
             DaRemoconBalance::at(actor).set_attach_anim_control(1);
             DaRemoconBalance::at(actor).set_attach_anim_phase(1);
-            crate::platform::in_frame(crate::platform::rel(0x806C_F6A0u32), || fn_806cf6a0(actor));
+            crate::platform::in_frame(crate::platform::rel(0x806C_F6A0u32), || spawn_burst_effect(actor));
         } else if count == 0 {
             DaRemoconBalance::at(actor).set_attach_anim_control(3);
             DaRemoconBalance::at(actor).set_attach_anim_phase(2);
-            crate::platform::in_frame(crate::platform::rel(0x806C_F6A0u32), || fn_806cf6a0(actor));
+            crate::platform::in_frame(crate::platform::rel(0x806C_F6A0u32), || spawn_burst_effect(actor));
         }
     }
 
@@ -602,7 +602,7 @@ pub unsafe fn fn_806cf700(actor: usize) {
 /// medium - every model name and call is explicit, but the overlapping C locals
 /// (`local_2C`/`local_30` and `local_34`/`local_38`) are reconstructed as
 /// adjacent word pairs.
-pub unsafe fn fn_806cf880(actor: usize) {
+pub unsafe fn load_model_parts(actor: usize) {
 
     abi_call5!(
         0x8006_90C0,
@@ -769,7 +769,7 @@ pub unsafe fn fn_806cf880(actor: usize) {
 /// # Confidence
 /// medium - the C's `local_28[6]` overlaps the two pair reads; the Rust models
 /// it as a six-word array and documents the reconstruction.
-pub unsafe fn fn_806cfd00(actor: usize) {
+pub unsafe fn collect_rider_slots(actor: usize) {
     // observed: local_28 is a six-word array in the C; only [0..3] are cleared
     // explicitly and [2..5] are read back by the loop below. All six are
     // cleared here so no uninitialised word is read.
@@ -848,7 +848,7 @@ pub unsafe fn fn_806cfd00(actor: usize) {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_806ceac0(this: usize, count: u32) -> usize {
+pub unsafe fn da_remocon_balance_c_node_callback_a_node_callback_a_c(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -881,7 +881,7 @@ pub unsafe fn fn_806ceac0(this: usize, count: u32) -> usize {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_806ceb00(this: usize, count: u32) -> usize {
+pub unsafe fn da_remocon_balance_c_node_callback_b_node_callback_b_c(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -930,7 +930,7 @@ pub unsafe fn fn_806ceb00(this: usize, count: u32) -> usize {
 /// ladder `0x85` / `0x193` / `0x191` / `0x3C` / `0x19B` and the
 /// `+ 0x807CB45C (-92.0) < 0x807CB450 (0.0)` fold were all re-read from the
 /// raw words; `0x800656C0`'s second argument is the `extsb`-widened byte.
-pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
+pub unsafe fn scan_child_status(this: usize, out: usize) -> u32 {
     platform::write_u32(out, 0);
 
     let bias = platform::read_f32(crate::platform::rel(0x807C_B45C)); // -92.0
@@ -1022,7 +1022,7 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
 /// component slots are all literal. The `extsh`/`neg` pair at `0x806CF54C` is a
 /// field-order quirk of the scratch decoder (`extsh r3,r0`, `neg r4,r3`); the
 /// values used are the sign-extended halfword, not the pointer.
-pub unsafe fn fn_806cf400(this: usize, _unused: usize, transform: usize, model: usize) {
+pub unsafe fn da_remocon_balance_c_node_callback_a_timing_a(this: usize, _unused: usize, transform: usize, model: usize) {
     // unknown: 0x8023B300 resolves the model handle; `+8` is the offset of the
     // resource name, or 0 when the handle has none.
     let node = abi_call1!(0x8023_B300, model) as usize;
@@ -1100,7 +1100,7 @@ pub unsafe fn fn_806cf400(this: usize, _unused: usize, transform: usize, model: 
 /// # Confidence
 /// medium - the body is explicit; the class name comes from the symbol map
 /// (`daRemoconBalance_c_classInit`).
-pub unsafe fn fn_806ce9a0() -> usize {
+pub unsafe fn class_init_806ce9a0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x668) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -1160,7 +1160,7 @@ pub unsafe fn fn_806ce9a0() -> usize {
 ///
 /// # Confidence
 /// high - the single load/store is explicit.
-pub unsafe fn fn_806cff80(actor: usize, target: usize) {
+pub unsafe fn set_target_actor_806cff80(actor: usize, target: usize) {
     DaRemoconBalance::at(actor).set_target_id(platform::read_u32(target));
 }
 
@@ -1185,7 +1185,7 @@ pub unsafe fn fn_806cff80(actor: usize, target: usize) {
 ///
 /// # Confidence
 /// high - the type id and the null result are explicit.
-pub unsafe fn fn_806cff90() -> usize {
+pub unsafe fn find_target_actor() -> usize {
     let actor = abi_call2!(0x8016_2D50, 0x1CF, 0);
     if actor == 0 {
         0
@@ -1216,7 +1216,7 @@ pub unsafe fn fn_806cff90() -> usize {
 ///
 /// # Confidence
 /// high - the null gate and the single subtraction are explicit.
-pub unsafe fn fn_806d0230(actor: usize, out: *mut f32) -> u32 {
+pub unsafe fn get_target_height_offset(actor: usize, out: *mut f32) -> u32 {
     let target = abi_call1!(0x8016_2D00, DaRemoconBalance::at(actor).target_id()) as usize;
     if target != 0 {
         // observed: `stfs` through r4, a guest address.
@@ -1255,7 +1255,7 @@ pub unsafe fn fn_806d0230(actor: usize, out: *mut f32) -> u32 {
 ///
 /// # Confidence
 /// high - both phases, the clamp and the early returns are explicit.
-pub unsafe fn fn_806d0510(actor: usize, step: i16, limit: i32) {
+pub unsafe fn advance_sway(actor: usize, step: i16, limit: i32) {
     if DaRemoconBalance::at(actor).sway_enable() == 0 {
         DaRemoconBalance::at(actor).set_sway_angle((0) as i16);
         DaRemoconBalance::at(actor).set_sway_dir(0);
@@ -1307,7 +1307,7 @@ pub unsafe fn fn_806d0510(actor: usize, step: i16, limit: i32) {
 ///
 /// # Confidence
 /// high - the two gates, the sound constants and every store are explicit.
-pub unsafe fn fn_806d05c0(actor: usize, slot: i8) -> u32 {
+pub unsafe fn open_ride_gate(actor: usize, slot: i8) -> u32 {
     if DaRemoconBalance::at(actor).ride_gate_timer() != 0 && slot >= 0 {
         // 0x80043A30 gates the timer clear; r3 = actor, r4 = slot (extsb).
         if platform::call2(0x8004_3A30, actor as u32, slot as i32 as u32) != 0 {
@@ -1338,7 +1338,7 @@ pub unsafe fn fn_806d05c0(actor: usize, slot: i8) -> u32 {
     }
 }
 
-/// Starts the achievement effect, then runs [`fn_806d0590`].
+/// Starts the achievement effect, then runs [`spawn_slot_effect`].
 ///
 /// # Original
 /// `FUN_806D06A0`, `0x806D06A0`, 128 bytes,
@@ -1353,14 +1353,14 @@ pub unsafe fn fn_806d05c0(actor: usize, slot: i8) -> u32 {
 ///
 /// # Side effects
 /// Sets `+0x648`, posts sound `0x2A6` with `0x80198C30`, and calls
-/// [`fn_806d0590`].
+/// [`spawn_slot_effect`].
 ///
 /// # Safety
 /// `actor` must be live and the sound system initialised.
 ///
 /// # Confidence
 /// medium - the sound sequence is explicit.
-pub unsafe fn fn_806d06a0(actor: usize) {
+pub unsafe fn start_achievement(actor: usize) {
     DaRemoconBalance::at(actor).set_achievement_pending(1);
     let slot = DaLiftRemoconMain::at(actor).rider_slot();
     let handle = abi_call1!(0x8006_9530, slot as i32 as u32);
@@ -1401,7 +1401,7 @@ pub unsafe fn fn_806d06a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the counter, the comparison and the three writes are explicit.
-pub unsafe fn fn_806d0720(actor: usize) {
+pub unsafe fn tick_achievement(actor: usize) {
     let next = DaRemoconBalance::at(actor).ride_tick_count() + 1;
     DaRemoconBalance::at(actor).set_ride_tick_count(next);
     if next > 1 {
@@ -1430,7 +1430,7 @@ pub unsafe fn fn_806d0720(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When [`fn_806cff90`] finds a target, stores it with [`fn_806cff80`] and
+/// When [`find_target_actor`] finds a target, stores it with [`set_target_actor_806cff80`] and
 /// switches to `0x8082D550` (variant 2) or `0x8082D510`.
 ///
 /// # Safety
@@ -1438,10 +1438,10 @@ pub unsafe fn fn_806d0720(actor: usize) {
 ///
 /// # Confidence
 /// high - both paths and the two state objects are explicit.
-pub unsafe fn fn_806d0820(actor: usize) {
-    let target = crate::platform::in_frame(crate::platform::rel(0x806C_FF90u32), || fn_806cff90());
+pub unsafe fn retarget_to_target(actor: usize) {
+    let target = crate::platform::in_frame(crate::platform::rel(0x806C_FF90u32), || find_target_actor());
     if target != 0 {
-        fn_806cff80(actor, target);
+        set_target_actor_806cff80(actor, target);
         if DaRemoconBalance::at(actor).variant() == 2 {
             vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D550));
         } else {
@@ -1488,7 +1488,7 @@ pub unsafe fn fn_806d0820(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806d12f0(actor: usize, free: i32) -> usize {
+pub unsafe fn release_remo_lift(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -1521,7 +1521,7 @@ pub unsafe fn fn_806d12f0(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the floor, the constant pair, the call and both clamp bounds are
 /// literal; `0x800B3980`'s scale contract is inferred.
-pub unsafe fn fn_806cfe60(this: usize) -> u32 {
+pub unsafe fn pose_angle_from_slot(this: usize) -> u32 {
     let signed = DaLiftRemoconMain::at(this).rider_slot();
     let value = if signed < 0 { 0i32 } else { signed as i32 };
     let table = crate::platform::rel(0x807C_B408usize);
@@ -1564,7 +1564,7 @@ pub unsafe fn fn_806cfe60(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three stores, the decrement and both bit operations are literal.
-pub unsafe fn fn_806cfed0(this: usize, flags: u32) -> u8 {
+pub unsafe fn tick_flash_timer(this: usize, flags: u32) -> u8 {
     if flags & 1 != 0 {
         DaRemoconBalance::at(this).set_flash_timer(0x78);
         platform::write_u8(this + DaRemoconBalance::OFFSET_FLASH_FLAGS, DaRemoconBalance::at(this).flash_flags() | 0x80);
@@ -1605,7 +1605,7 @@ pub unsafe fn fn_806cfed0(this: usize, flags: u32) -> u8 {
 /// # Confidence
 /// medium - the load, guard, call and store are literal; the callee's contract
 /// is `// unknown:`.
-pub unsafe fn fn_806cff20(this: usize, param: u32) -> i32 {
+pub unsafe fn advance_pitch(this: usize, param: u32) -> i32 {
     let mut buffer = crate::platform::GuestLocal::new( [0i16; 10]); // observed: `short local_18[10]`
     buffer[0] = DBaseActor::at(this).angle().z();
     if DaRemoconBalance::at(this).flash_timer() < 0x3C {
@@ -1657,7 +1657,7 @@ pub unsafe fn fn_806cff20(this: usize, param: u32) -> i32 {
 /// medium - every branch, store and constant is literal; the flag bits written
 /// by `0x806CFB30` are named from their consumers and `0x806D0780` is claimed by
 /// address only.
-pub unsafe fn fn_806d09b0(this: usize) {
+pub unsafe fn execute_806d09b0(this: usize) {
     let mut rider_out = crate::platform::GuestLocal::new( [0u8; 4]); // observed: `char local_88[4]`
     let mut flags = crate::platform::GuestLocal::<u32>::new( 0u32); // observed: `uint local_84`
     let mut target_position = [0u32; 3]; // observed: `local_68/64/60`
@@ -1667,7 +1667,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
 
     let mut slot = DaLiftRemoconMain::at(this).rider_slot();
     if mask == 0 {
-        if crate::platform::in_frame(crate::platform::rel(0x806D_05C0u32), || fn_806d05c0(this, slot)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x806D_05C0u32), || open_ride_gate(this, slot)) != 0 {
             DaLiftRemoconMain::at(this).set_rider_slot((0xFF as u8) as i8);
             slot = -1;
         }
@@ -1675,7 +1675,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
         // observed: the C reads the mask table before testing `slot != -1`, so a
         // -1 slot indexes one byte below the table (0x807CB4A7, which is 0).
         let slot_bit = platform::read_u8((crate::platform::rel(0x807C_B4A8i64) + slot as i64) as u32 as usize);
-        if (mask & slot_bit) == 0 && slot != -1 && crate::platform::in_frame(crate::platform::rel(0x806D_05C0u32), || fn_806d05c0(this, slot)) != 0 {
+        if (mask & slot_bit) == 0 && slot != -1 && crate::platform::in_frame(crate::platform::rel(0x806D_05C0u32), || open_ride_gate(this, slot)) != 0 {
             DaLiftRemoconMain::at(this).set_rider_slot((0xFF as u8) as i8);
             slot = -1;
         }
@@ -1683,7 +1683,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
             DaLiftRemoconMain::at(this).set_rider_slot((rider_out[0]) as i8);
             slot = rider_out[0] as i8;
             if slot >= 0 {
-                crate::platform::in_frame(crate::platform::rel(0x806D_06A0u32), || fn_806d06a0(this)); // achievement sound 0x2A6
+                crate::platform::in_frame(crate::platform::rel(0x806D_06A0u32), || start_achievement(this)); // achievement sound 0x2A6
             }
         }
         if slot == rider_out[0] as i8 {
@@ -1693,7 +1693,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
 
     if slot < 0 {
         // Settle path: the lift has no rider.
-        crate::platform::in_frame(crate::platform::rel(0x806C_FF20u32), || fn_806cff20(this, 0));
+        crate::platform::in_frame(crate::platform::rel(0x806C_FF20u32), || advance_pitch(this, 0));
         DaRemoconBalance::at(this).set_flash_timer(0);
         platform::write_u8(this + DaRemoconBalance::OFFSET_FLASH_FLAGS, DaRemoconBalance::at(this).flash_flags() & 0x7F);
         DaRemoconBalance::at(this).set_contact_hit(0);
@@ -1721,7 +1721,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
                     position.as_mut_ptr(),
                     0
                 );
-                fn_806d0510(this, 0x40, 0x180);
+                advance_sway(this, 0x40, 0x180);
             } else if state == 2 {
                 let current = DBaseActor::at(this).pos().y();
                 let direction = (DaRemoconBalance::at(this).target_height() < current) as usize;
@@ -1734,7 +1734,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
                     (DaRemoconBalance::at(this).tire_angle())
                         .wrapping_add(angle) as u16,
                 );
-                fn_806d0510(this, 0x40, 0x180);
+                advance_sway(this, 0x40, 0x180);
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
                 abi_call5!(
@@ -1758,7 +1758,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
                 }
             } else if state == 4 {
                 abi_call2!(crate::platform::rel(0x806D_0410), this, 1);
-                fn_806d0510(this, 4, 0xC0);
+                advance_sway(this, 4, 0xC0);
             }
         }
     } else {
@@ -1770,8 +1770,8 @@ pub unsafe fn fn_806d09b0(this: usize) {
 
         // observed: the two negations leave the unsigned 16-bit pose value that
         // the `0x43300000` conversion turns into `v`; 1280.0 is `0x500`.
-        let inner = crate::platform::in_frame(crate::platform::rel(0x806C_FE60u32), || fn_806cfe60(this)) as u16 as i16;
-        let wrapped = crate::platform::in_frame(crate::platform::rel(0x806C_FF20u32), || fn_806cff20(this, (0i32 - inner as i32) as u32)) as u16 as i16;
+        let inner = crate::platform::in_frame(crate::platform::rel(0x806C_FE60u32), || pose_angle_from_slot(this)) as u16 as i16;
+        let wrapped = crate::platform::in_frame(crate::platform::rel(0x806C_FF20u32), || advance_pitch(this, (0i32 - inner as i32) as u32)) as u16 as i16;
         // observed 0x806D0AF4..0x806D0B08: `neg r0,r3` / `extsh r3,r0` / `xoris 0x8000`
         // against `43300000_80000000` - a signed 16-bit value, not a wrapped u32.
         let v = (0i32 - wrapped as i32) as i16 as i32 as f32;
@@ -1837,7 +1837,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
             || (lean > platform::read_f32(crate::platform::rel(0x807C_B450))
                 && previous_lean < platform::read_f32(crate::platform::rel(0x807C_B450)))
         {
-            crate::platform::in_frame(crate::platform::rel(0x806D_0720u32), || fn_806d0720(this));
+            crate::platform::in_frame(crate::platform::rel(0x806D_0720u32), || tick_achievement(this));
         }
 
         // observed: the C dereferences the 0x80162D00 result without a null
@@ -1894,7 +1894,7 @@ pub unsafe fn fn_806d09b0(this: usize) {
 ///
 /// # Confidence
 /// high - `lbz`+`extsb`, the four literals and the tail branch are literal.
-pub unsafe fn fn_806d0590(this: usize) -> u32 {
+pub unsafe fn spawn_slot_effect(this: usize) -> u32 {
     let id = DaLiftRemoconMain::at(this).rider_slot() as i32;
     abi_call6!(
         0x800D_8B00,
@@ -1936,8 +1936,8 @@ pub unsafe fn fn_806d0590(this: usize) -> u32 {
 /// high - the pointer load, both `lfs` offsets, the `fsubs`/`fadds` operands and
 /// the two folded `fcmpo`+`cror` window tests are explicit; only the meaning of
 /// the two scene floats is `// inferred:` from the sibling band test in
-/// [`fn_806513f0`].
-pub unsafe fn fn_806d00e0(center: f32, half: f32) -> u32 {
+/// [`big_hana_mgr_advance_state_on_clock`].
+pub unsafe fn in_scene_band(center: f32, half: f32) -> u32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let low = DBgParameter::at(scene).y();
     let high = DBgParameter::at(scene).height();
@@ -1979,7 +1979,7 @@ pub unsafe fn fn_806d00e0(center: f32, half: f32) -> u32 {
 /// `0x806D07F4`, which resumes the same `+0x381`/`+0x368` gate shape already
 /// translated in [`fn_806df770`]; the stride `0x23C`, the offsets and the id are
 /// literal.
-pub unsafe fn fn_806d0780(this: usize) {
+pub unsafe fn release_rider_slot(this: usize) {
     let slot = DaLiftRemoconMain::at(this).rider_slot();
     let mut release = false;
     if slot == -1 {
@@ -2002,7 +2002,7 @@ pub unsafe fn fn_806d0780(this: usize) {
 ///
 /// Reads the scene pointer at `0x80429E00`, takes the ceiling `+0x3C` and the
 /// window height `+0x44` (floor = ceiling - height). If `y - step` is above the
-/// ceiling, `y` becomes `ceiling + step`. Then, if [`fn_806d0230`] gives a
+/// ceiling, `y` becomes `ceiling + step`. Then, if [`get_target_height_offset`] gives a
 /// target, `y + step` is below the floor and `floor - step` is below the target,
 /// `y` becomes `floor - step`.
 ///
@@ -2019,7 +2019,7 @@ pub unsafe fn fn_806d0780(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May write `+0xB0` twice; calls [`fn_806d0230`].
+/// May write `+0xB0` twice; calls [`get_target_height_offset`].
 ///
 /// # Safety
 /// `this` must be live and the scene pointer non-null with a readable
@@ -2030,7 +2030,7 @@ pub unsafe fn fn_806d0780(this: usize) {
 /// re-read from the raw words (`fcmpo` + `bc 4,0`/`bc 4,1` folds, both
 /// `fsubs`/`fadds` pairs), and the scene dereference is the same
 /// `0x80429E00`-pointer pattern already used in this module.
-pub unsafe fn fn_806d02a0(this: usize, step: f32) {
+pub unsafe fn clamp_height_to_band(this: usize, step: f32) {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let ceiling = DBgParameter::at(scene).y();
     let window = ceiling - DBgParameter::at(scene).height();
@@ -2040,7 +2040,7 @@ pub unsafe fn fn_806d02a0(this: usize, step: f32) {
     }
 
     let target = crate::platform::GuestLocal::new(0.0f32);
-    if crate::platform::in_frame(crate::platform::rel(0x806D_0230u32), || fn_806d0230(this, target.as_mut_ptr())) != 0
+    if crate::platform::in_frame(crate::platform::rel(0x806D_0230u32), || get_target_height_offset(this, target.as_mut_ptr())) != 0
         && DBaseActor::at(this).pos().y() + step < window
         && window - step < *target
     {
@@ -2053,7 +2053,7 @@ pub unsafe fn fn_806d02a0(this: usize, step: f32) {
 /// Asks `0x806D0130` for the lowest eligible player height, subtracts the
 /// constant 16.0 and clamps it against the lower bound at `+0x5F4`. When the
 /// lower bound was hit the result is phase `2`, otherwise phase `1`. The target
-/// from [`fn_806d0230`] caps the stored height from above.
+/// from [`get_target_height_offset`] caps the stored height from above.
 ///
 /// # Original
 /// - Ghidra: `FUN_806d0350` at 0x806D0350 (188 bytes)
@@ -2068,7 +2068,7 @@ pub unsafe fn fn_806d02a0(this: usize, step: f32) {
 /// the lower-bound clamp fired.
 ///
 /// # Side effects
-/// Writes `+0x630`, calls `0x806D0130` and [`fn_806d0230`].
+/// Writes `+0x630`, calls `0x806D0130` and [`get_target_height_offset`].
 ///
 /// # Safety
 /// `this` must be live and the player table behind `0x806D0130` initialised.
@@ -2077,8 +2077,8 @@ pub unsafe fn fn_806d02a0(this: usize, step: f32) {
 /// high - the `frsp`/`fcmpo` sequence, the `-16.0` subtraction, the bound clamp
 /// and the two return constants were re-read from the raw words; the
 /// `fcmpo`+`cror` fold at `0x806D03CC` is the `out <= cur` case.
-pub unsafe fn fn_806d0350(this: usize) -> u32 {
-    let value = crate::platform::in_frame(crate::platform::rel(0x806D_0130u32), || fn_806d0130(this));
+pub unsafe fn update_target_height(this: usize) -> u32 {
+    let value = crate::platform::in_frame(crate::platform::rel(0x806D_0130u32), || lowest_player_height(this));
     DaRemoconBalance::at(this).set_target_height(value);
     if value != platform::read_f32(crate::platform::rel(0x807C_B450)) {
         let floor = DaRemoconBalance::at(this).spawn_y();
@@ -2092,7 +2092,7 @@ pub unsafe fn fn_806d0350(this: usize) -> u32 {
         }
 
         let target = crate::platform::GuestLocal::new(0.0f32);
-        if crate::platform::in_frame(crate::platform::rel(0x806D_0230u32), || fn_806d0230(this, target.as_mut_ptr())) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x806D_0230u32), || get_target_height_offset(this, target.as_mut_ptr())) != 0 {
             if *target <= DaRemoconBalance::at(this).target_height() {
                 DaRemoconBalance::at(this).set_target_height(*target);
             }
@@ -2105,11 +2105,11 @@ pub unsafe fn fn_806d0350(this: usize) -> u32 {
 /// Per-frame rider pass: adopts the reported slot and releases it when needed.
 ///
 /// Fills the rider report through `0x800441E0`, counts the attached riders with
-/// [`fn_806cfb30`], adopts the reported slot byte (`-1` clears it, any other
+/// [`scan_child_status`], adopts the reported slot byte (`-1` clears it, any other
 /// value only replaces an unset byte), and when the count reaches the byte at
 /// `+0x65E` with a valid slot, plays the achievement cue through
-/// [`fn_806d06a0`] and switches the interface at `+0x394` to `0x8082D550`.
-/// Always finishes with [`fn_806d0780`] and a 4-per-tick timer step of `0xC0`.
+/// [`start_achievement`] and switches the interface at `+0x394` to `0x8082D550`.
+/// Always finishes with [`release_rider_slot`] and a 4-per-tick timer step of `0xC0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806d08d0` at 0x806D08D0 (184 bytes)
@@ -2132,14 +2132,14 @@ pub unsafe fn fn_806d0350(this: usize) -> u32 {
 /// valid.
 ///
 /// # Confidence
-/// high - the body is the same rider-pass shape as [`fn_806d3b60`], and the
+/// high - the body is the same rider-pass shape as [`execute_state_wait_806d3b60`], and the
 /// `cmp`/`extsb` sign gates plus the `0x65E <= count` test were re-read from the
 /// raw words.
-pub unsafe fn fn_806d08d0(this: usize) {
+pub unsafe fn update_rider_pass(this: usize) {
     let mut report = crate::platform::GuestLocal::new( [0u8; 20]);
     abi_call2!(0x8004_41E0, this, report.as_mut_ptr());
     let mut flags = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let count = crate::platform::in_frame(crate::platform::rel(0x806C_FB30u32), || fn_806cfb30(this, (flags.as_mut_ptr() as *mut u32) as usize));
+    let count = crate::platform::in_frame(crate::platform::rel(0x806C_FB30u32), || scan_child_status(this, (flags.as_mut_ptr() as *mut u32) as usize));
 
     let slot = report[0] as i8;
     if slot < 0 {
@@ -2151,17 +2151,17 @@ pub unsafe fn fn_806d08d0(this: usize) {
     if (count as i32) >= DaRemoconBalance::at(this).required_rider_count() as i32
         && (DaLiftRemoconMain::at(this).rider_slot()) >= 0
     {
-        crate::platform::in_frame(crate::platform::rel(0x806D_06A0u32), || fn_806d06a0(this));
+        crate::platform::in_frame(crate::platform::rel(0x806D_06A0u32), || start_achievement(this));
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D550));
     }
 
-    fn_806d0780(this);
-    fn_806d0510(this, 4, 0xC0);
+    release_rider_slot(this);
+    advance_sway(this, 4, 0xC0);
 }
 
 /// Returns the lowest height among the active players inside the scene band.
 ///
-/// Called by [`fn_806d0350`] and [`fn_806d0410`] to steer the lift height.
+/// Called by [`update_target_height`] and [`update_settle_phase`] to steer the lift height.
 ///
 /// # Original
 /// - Ghidra: `FUN_806d0130` at `0x806D0130` (244 bytes)
@@ -2189,7 +2189,7 @@ pub unsafe fn fn_806d08d0(this: usize) {
 /// `fcmpo f30,f31` first-sample branch and the folded `<=` minimum test were
 /// re-read from the raw words. `0x802DCD70`/`0x802DCDBC` are save/restore
 /// fragments, not semantic calls.
-pub unsafe fn fn_806d0130(this: usize) -> f32 {
+pub unsafe fn lowest_player_height(this: usize) -> f32 {
     let _ = this; // r3 is dead at 0x806D00E0, which replaces it with the scene.
     let threshold = platform::read_f32(crate::platform::rel(0x807C_B450)); // 0.0
     let active = platform::read_u8(0x8042_9CA8);
@@ -2202,7 +2202,7 @@ pub unsafe fn fn_806d0130(this: usize) -> f32 {
             let player = abi_call1!(0x8005_F900, index) as usize;
             if abi_call1!(0x8007_0CB0, player + DActor::OFFSET_BC) != 0 {
                 let height = DBaseActor::at(player).pos().y();
-                if fn_806d00e0(height, threshold) != 0 {
+                if in_scene_band(height, threshold) != 0 {
                     if lowest == initial {
                         lowest = height;
                     } else if height <= lowest {
@@ -2232,7 +2232,7 @@ pub unsafe fn fn_806d0130(this: usize) -> f32 {
 /// Nothing.
 ///
 /// # Side effects
-/// May write `+0xB0` (through [`fn_806d02a0`]), `+0x640` and `+0x65C`.
+/// May write `+0xB0` (through [`clamp_height_to_band`]), `+0x640` and `+0x65C`.
 ///
 /// # Safety
 /// `this` must be live and the scene band readable.
@@ -2241,11 +2241,11 @@ pub unsafe fn fn_806d0130(this: usize) -> f32 {
 /// high - the two `bc` gates, the |Δ| < `0x807CB46C` (160.0) early return, the
 /// `0x807CB4A0` (18.0) step and both phase assignments were re-read from the
 /// raw words.
-pub unsafe fn fn_806d0410(this: usize, flag: u32) {
+pub unsafe fn update_settle_phase(this: usize, flag: u32) {
     let step = platform::read_f32(crate::platform::rel(0x807C_B4A0)); // 18.0
 
-    if fn_806d00e0(DBaseActor::at(this).pos().y(), step) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806D_02A0u32), || fn_806d02a0(this, step));
+    if in_scene_band(DBaseActor::at(this).pos().y(), step) == 0 {
+        crate::platform::in_frame(crate::platform::rel(0x806D_02A0u32), || clamp_height_to_band(this, step));
         if flag == 1 {
             DaRemoconBalance::at(this).set_height_pending(1);
         }
@@ -2253,7 +2253,7 @@ pub unsafe fn fn_806d0410(this: usize, flag: u32) {
     }
 
     if flag == 1 && DaRemoconBalance::at(this).height_pending() == 0 {
-        let lowest = crate::platform::in_frame(crate::platform::rel(0x806D_0130u32), || fn_806d0130(this));
+        let lowest = crate::platform::in_frame(crate::platform::rel(0x806D_0130u32), || lowest_player_height(this));
         let delta = (lowest - DBaseActor::at(this).pos().y()).abs();
         if delta < platform::read_f32(crate::platform::rel(0x807C_B46C)) {
             // 160.0
@@ -2261,7 +2261,7 @@ pub unsafe fn fn_806d0410(this: usize, flag: u32) {
         }
     }
 
-    let phase = crate::platform::in_frame(crate::platform::rel(0x806D_0350u32), || fn_806d0350(this));
+    let phase = crate::platform::in_frame(crate::platform::rel(0x806D_0350u32), || update_target_height(this));
     if phase != 0 {
         DaRemoconBalance::at(this).set_height_pending(0);
         if flag == 1 {
@@ -2312,7 +2312,7 @@ pub unsafe fn fn_806d0410(this: usize, flag: u32) {
 /// `0x807CB490`/`0x807CB498` tables, `0x807CB49C` = 64.0 and the `cror 2,1,2`
 /// fold `height >= target - 64.0` for the settle path. `0x806CFED0` returns
 /// the sign bit at `+0x665`, and `0x807CB498` holds `{768, -768}` as `i16`.
-pub unsafe fn fn_806cffd0(target: f32, this: usize, flags: u32) {
+pub unsafe fn step_settle_height(target: f32, this: usize, flags: u32) {
     let index = abi_call2!(crate::platform::rel(0x806C_FED0), this, flags) as u8;
     let sample = platform::read_f32(crate::platform::rel(0x807C_B490) + index as usize * 4);
     let height = DBaseActor::at(this).pos().y() + sample;
@@ -2369,7 +2369,7 @@ pub unsafe fn fn_806cffd0(target: f32, this: usize, flags: u32) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806d1410(interface: usize, object: u32) -> u32 {
+pub unsafe fn dispatch_interface_18_806d1410(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -2397,6 +2397,6 @@ pub unsafe fn fn_806d1410(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806d1440(interface: usize, object: u32) -> u32 {
+pub unsafe fn dispatch_interface_24(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

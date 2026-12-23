@@ -1,7 +1,7 @@
 //! `daWmAntlionMng_c`: the manager that spawns and times the world-map
 //! antlions, 11 functions.
 //!
-//! Start at [`fn_8075b6b0`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_antlion_mng_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmAntlionMng`] view of guest memory
 //! (`layouts/worldmap/daWmAntlionMng_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -40,7 +40,7 @@ use crate::game::layouts::{DaWmAntlionMng};
 /// # Confidence
 /// medium - the vtable word, both offsets and both calls are literal; the class
 /// identity behind `0x80814568` and the role of `0x800F5FD0` are not claimed.
-pub unsafe fn fn_8075b6b0(this: usize) -> u32 {
+pub unsafe fn da_wm_antlion_mng_ctor(this: usize) -> u32 {
     let antlion_mng = DaWmAntlionMng::at(this);
     // unknown: 0x800F5FD0 is the shared base hook; it is called with `this`.
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);

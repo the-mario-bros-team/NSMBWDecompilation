@@ -42,7 +42,7 @@ use crate::game::layouts::{DKinokoliftDr};
 ///
 /// # Confidence
 /// high - the multiply, both stores and the call are literal.
-pub unsafe fn fn_800bca40(time: f64, this: usize, state: u16) {
+pub unsafe fn calc(time: f64, this: usize, state: u16) {
     let scale = read_f32(W88_F_693C);
     DKinokoliftDr::at(this).set_unk_e00(state);
     DKinokoliftDr::at(this).set_unk_dfc((scale as f64 * time) as f32);

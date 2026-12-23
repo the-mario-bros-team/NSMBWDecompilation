@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the size, vtable and every sub-object constructor are explicit; the
 /// class is `// inferred:` from the `boss_lemmy_ashiba` loaders below.
-pub unsafe fn fn_806c5db0() -> usize {
+pub unsafe fn da_lemmy_foothold_main_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6A8) as usize;
     if object != 0 {
         abi_call1!(0x8009_4E80, object);

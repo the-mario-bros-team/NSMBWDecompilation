@@ -30,7 +30,7 @@ use crate::game::layouts::{DScene};
 ///
 /// # Confidence
 /// high - one call and one literal store; the class identity is `// unknown:`.
-pub unsafe fn fn_807b6320(actor: usize) -> usize {
+pub unsafe fn sc_restart_crsin_construct(actor: usize) -> usize {
     abi_call1!(0x800E_19B0, actor);
     platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_FD78));
     actor

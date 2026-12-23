@@ -25,7 +25,7 @@ use crate::game::bases::*;
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80671620_FUN_80671620.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_80670640`].
+/// * `this` - live actor from [`da_castle_lemmy_ball_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -41,7 +41,7 @@ use crate::game::bases::*;
 /// medium - every call is literal; the vtable slot arguments dropped by Ghidra
 /// are assumed to be `this`, and the `0x8015F470` float ABI is inferred from its
 /// call sites.
-pub unsafe fn fn_80671620(this: usize) {
+pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air(this: usize) {
     abi_call1!(actor_method(this, 0x370), this);
     vmethod0(this + DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0x14);
 
@@ -97,7 +97,7 @@ pub unsafe fn fn_80671620(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80671740_FUN_80671740.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_80670640`].
+/// * `this` - live actor from [`da_castle_lemmy_ball_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -111,7 +111,7 @@ pub unsafe fn fn_80671620(this: usize) {
 ///
 /// # Confidence
 /// high - the resource name, sound id and state stores are literal.
-pub unsafe fn fn_80671740(this: usize) {
+pub unsafe fn da_castle_lemmy_ball_initialize_state_fill_air_on_damage(this: usize) {
     DaCastleLemmyBall::at(this).set_step_start(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
 
     let mut resource = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -162,7 +162,7 @@ pub unsafe fn fn_80671740(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80671810_FUN_80671810.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_80670640`].
+/// * `this` - live actor from [`da_castle_lemmy_ball_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -178,7 +178,7 @@ pub unsafe fn fn_80671740(this: usize) {
 /// medium - the control flow and constants are literal; the fixed-point
 /// `CONCAT44(0x43300000, ...)` blocks are Ghidra's byte-to-float conversion, and
 /// the vtable arguments are inferred.
-pub unsafe fn fn_80671810(this: usize) {
+pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air_on_damage(this: usize) {
     abi_call1!(actor_method(this, 0x370), this);
     vmethod0(this + DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0x14);
 
@@ -253,7 +253,7 @@ pub unsafe fn fn_80671810(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806719f0_FUN_806719f0.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_80670640`].
+/// * `this` - live actor from [`da_castle_lemmy_ball_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -267,7 +267,7 @@ pub unsafe fn fn_80671810(this: usize) {
 ///
 /// # Confidence
 /// high - every store and the sound id are literal.
-pub unsafe fn fn_806719f0(this: usize) {
+pub unsafe fn da_castle_lemmy_ball_initialize_state_dent(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(0x807C_90BC));
     let seed = platform::read_u32(crate::platform::rel(0x807C_90B8));
     DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
@@ -315,7 +315,7 @@ pub unsafe fn fn_806719f0(this: usize) {
 /// # Confidence
 /// medium - the calls and stores are literal; the float ABI of `0x8015F470` and
 /// the dropped vtable `this` argument are inferred.
-pub unsafe fn fn_80671bd0(this: usize) {
+pub unsafe fn da_castle_lemmy_ball_execute_state_jump(this: usize) {
     vmethod0(this + DaCastleLemmyBall::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
@@ -367,7 +367,7 @@ pub unsafe fn fn_80671bd0(this: usize) {
 ///
 /// # Confidence
 /// high - the negative float seed, stores and sound id are literal.
-pub unsafe fn fn_80671cd0(this: usize) {
+pub unsafe fn da_castle_lemmy_ball_initialize_state_jump_ed(this: usize) {
     DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9090))));
     DBaseActor::at(this as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_9098)));
     DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
@@ -415,7 +415,7 @@ pub unsafe fn fn_80671cd0(this: usize) {
 /// medium - both states, all four step constants and the virtual scale ratio
 /// are literal; the `+0x284`/`+0x288` virtuals and `0x806B4F90` are named by
 /// their use only.
-pub unsafe fn fn_80671d70(this: usize) {
+pub unsafe fn da_castle_lemmy_ball_execute_state_jump_ed(this: usize) {
     let update = ptr_at((DaCastleLemmyBall::at(this).model() as usize) + 0x1C);
     abi_call1!(update, this + DaCastleLemmyBall::OFFSET_MODEL);
     abi_call1!(0x8006_CDE0, this);
@@ -507,8 +507,8 @@ pub unsafe fn fn_80671d70(this: usize) {
 /// # Confidence
 /// medium - the count, the `wait_ball_big` name, the sound id and the call order
 /// are literal; the `0x80168080` read / `0x80168FE0` reseed pair is identified by
-/// shape from [`fn_80671740`].
-pub unsafe fn fn_80671510(this: usize) {
+/// shape from [`da_castle_lemmy_ball_initialize_state_fill_air_on_damage`].
+pub unsafe fn da_castle_lemmy_ball_initialize_state_fill_air(this: usize) {
     DaCastleLemmyBall::at(this).set_step_start(platform::read_f32(crate::platform::rel(0x807C_90BC)));
 
     // observed: signed 32-bit count widened through the 0x807C9110 magic pair.
@@ -564,8 +564,8 @@ pub unsafe fn fn_80671510(this: usize) {
 ///
 /// # Confidence
 /// high - the constants `0x807C9128`/`0x807C912C`/`0x807C9130`, the four virtual
-/// slots and the arithmetic order all match [`fn_80671bd0`].
-pub unsafe fn fn_80671a80(this: usize) {
+/// slots and the arithmetic order all match [`da_castle_lemmy_ball_execute_state_jump`].
+pub unsafe fn da_castle_lemmy_ball_execute_state_dent(this: usize) {
     vmethod0(this + DaCastleLemmyBall::OFFSET_MODEL, 0x1C);
 
     call_f32x2_u32(
@@ -959,7 +959,7 @@ pub unsafe fn fn_80672d30() -> u32 {
 ///
 /// # Confidence
 /// high - every vtable and field offset is a literal store in the export.
-pub unsafe fn fn_80670640() -> usize {
+pub unsafe fn da_castle_lemmy_ball_c_class_init() -> usize {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks.
     let object = abi_call1!(0x8016_28C0, 0xC20) as usize;
     if object != 0 {
@@ -1135,7 +1135,7 @@ pub unsafe fn fn_80671280(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the destructor order, vtables and guards are literal.
-pub unsafe fn fn_80672390(this: usize, free: i32) -> usize {
+pub unsafe fn da_castle_lemmy_ball_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         DaCastleLemmyBall::at(this).set_effect_af4(0x8032_9958);
         abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_AF4);
@@ -1168,7 +1168,7 @@ pub unsafe fn fn_80672390(this: usize, free: i32) -> usize {
 //
 // Three clusters that the earlier `0x8067` pass (wave 57) left behind:
 // two member bodies of the `0xC20`-byte Lemmy-ball actor, the animation-state
-// tail of the flag-pole actor built by `fn_806749c0`, and the effect actor that
+// tail of the flag-pole actor built by `da_chukan_point_c_class_init`, and the effect actor that
 // loads `boss_ef_attack` with the `larry_attack` clips.
 // ---------------------------------------------------------------------------
 

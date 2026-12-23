@@ -38,7 +38,7 @@ mod from_stage {
 ///
 /// # Confidence
 /// high - the two byte tests are literal.
-pub unsafe fn fn_800b3b20() -> u32 {
+pub unsafe fn warning_manager_is_warning() -> u32 {
     if read_u8(SDA_BASE - 0x53A3) == 0 {
         return 0;
     }
@@ -77,7 +77,7 @@ mod from_worldmap {
 ///
 /// # Confidence
 /// high - a single literal byte store.
-pub unsafe fn fn_801087e0() {
+pub unsafe fn warning_manager_cls_warning_check() {
     platform::write_u8(SDA_53A4_BYTE, 0);
 }
 
@@ -101,7 +101,7 @@ pub unsafe fn fn_801087e0() {
 ///
 /// # Confidence
 /// high - the three arguments are literal.
-pub unsafe fn fn_8010d190() {
+pub unsafe fn warning_manager_create_warning_manager() {
     platform::call3(W92_FUN_80162B20, 0x2D0, 0, 0);
 }
 
@@ -129,7 +129,7 @@ pub unsafe fn fn_8010d190() {
 ///
 /// # Confidence
 /// high - every store, vtable and sub-object constructor is literal.
-pub unsafe fn fn_8010d1a0(this: usize) -> usize {
+pub unsafe fn warning_manager_ct(this: usize) -> usize {
     let manager = DWarningManager::at(this);
     platform::call0(FUN_8006C420);
     platform::write_u32(this + crate::game::layouts::DWarningManager::OFFSET_VPTR, W92_DATA_803228B8 as u32);
@@ -183,7 +183,7 @@ pub unsafe fn fn_8010d1a0(this: usize) -> usize {
 /// # Confidence
 /// high - the two guards and the free call are literal; the export's missing
 /// argument is the object itself.
-pub unsafe fn fn_8010d2d0(this: usize, free_base: i32) -> usize {
+pub unsafe fn s_f_state_fct_dt_8010d2d0(this: usize, free_base: i32) -> usize {
     if this != 0 && free_base > 0 {
         platform::call1(FUN_802B9280, this as u32);
     }
@@ -212,7 +212,7 @@ pub unsafe fn fn_8010d2d0(this: usize, free_base: i32) -> usize {
 /// # Confidence
 /// high - the short-circuit chain is literal; the final `(-x | x) >> 31` is the
 /// export's canonical non-zero test.
-pub unsafe fn fn_8010d6d0(this: usize) -> u32 {
+pub unsafe fn warning_manager_do_delete(this: usize) -> u32 {
     if platform::call1(W92_FUN_80019E00, (this + 0x74) as u32) == 0 {
         return 0;
     }
@@ -259,7 +259,7 @@ pub unsafe fn fn_8010d6d0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the control flow, mask and stores are literal; the `+0x50` record
 /// id and the manager slot role are inferred.
-pub unsafe fn fn_8010d760(object: usize) {
+pub unsafe fn warning_manager_low_battery_check(object: usize) {
     let manager_view = DWarningManager::at(object);
     let manager = platform::read_u32(SDA_5240_MANAGER) as usize;
     if vcall0(manager, 0x10) == 1 && platform::read_u32(W92_SDA_53A0) == 0 {
@@ -331,7 +331,7 @@ pub unsafe fn fn_8010d760(object: usize) {
 /// # Confidence
 /// medium - the loop, calls and event are literal; `r3`/`r4` are the
 /// `(controller, player index)` pair named by the export.
-pub unsafe fn fn_8010d8c0(object: usize, index: u32) {
+pub unsafe fn warning_manager_nunchuk_disp_setup(object: usize, index: u32) {
     let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
@@ -368,17 +368,17 @@ pub unsafe fn fn_8010d8c0(object: usize, index: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same four `0x80377C88` releases as [`fn_8010d8c0`], then selects the player
+/// Same four `0x80377C88` releases as [`warning_manager_nunchuk_disp_setup`], then selects the player
 /// on `+0x44C`, binds `+0x62C` to `0x80354E60[index]`, and posts
 /// `0x80374F88`.
 ///
 /// # Safety
-/// Same as [`fn_8010d8c0`].
+/// Same as [`warning_manager_nunchuk_disp_setup`].
 ///
 /// # Confidence
 /// medium - identical structure to `0x8010D8C0`; only the offsets and event
 /// differ, and both are literal.
-pub unsafe fn fn_8010d970(object: usize, index: u32) {
+pub unsafe fn warning_manager_yo_ko_disp_setup(object: usize, index: u32) {
     let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
@@ -415,16 +415,16 @@ pub unsafe fn fn_8010d970(object: usize, index: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same four `0x80377C88` releases as [`fn_8010d8c0`], then selects the player
+/// Same four `0x80377C88` releases as [`warning_manager_nunchuk_disp_setup`], then selects the player
 /// on `+0x74`, binds `+0x254` to `0x80354E60[index]`, and posts `0x80374F08`.
 ///
 /// # Safety
-/// Same as [`fn_8010d8c0`].
+/// Same as [`warning_manager_nunchuk_disp_setup`].
 ///
 /// # Confidence
 /// medium - identical structure to `0x8010D8C0`; only the offsets and event
 /// differ, and both are literal.
-pub unsafe fn fn_8010da20(object: usize, index: u32) {
+pub unsafe fn warning_manager_other_disp_setup(object: usize, index: u32) {
     let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
@@ -465,7 +465,7 @@ pub unsafe fn fn_8010da20(object: usize, index: u32) {
 /// # Confidence
 /// medium - the mask, index and sound call are literal; the record role is
 /// inferred from the table walk shared by the state handlers.
-pub unsafe fn fn_8010dad0(this: usize) -> bool {
+pub unsafe fn warning_manager_hit_any_key(this: usize) -> bool {
     let manager = DWarningManager::at(this);
     let table = platform::read_u32(W92_SDA_5730) as usize;
     let record = platform::read_u32(
@@ -503,7 +503,7 @@ pub unsafe fn fn_8010dad0(this: usize) -> bool {
 ///
 /// # Confidence
 /// high - the flag read, call and return are literal.
-pub unsafe fn fn_8010db50(this: usize) -> bool {
+pub unsafe fn warning_manager_forbid_check(this: usize) -> bool {
     let busy = platform::read_u32(W92_SDA_53A0) != 0;
     if busy {
         platform::call2(FUN_8010E490, this as u32, 1);
@@ -536,7 +536,7 @@ pub unsafe fn fn_8010db50(this: usize) -> bool {
 /// # Confidence
 /// medium - the switch mapping is literal; the meaning of the mapped word is
 /// unknown.
-pub unsafe fn fn_8010db90(this: usize) {
+pub unsafe fn warning_manager_save_error_disp_setup(this: usize) {
     let manager_view = DWarningManager::at(this);
     let manager = platform::read_u32(SDA_5240_MANAGER) as usize;
     if vcall0(manager, 0x10) == 1
@@ -581,7 +581,7 @@ pub unsafe fn fn_8010db90(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Returns when [`fn_8010db50`] reports busy or `+0x25A` is set. Otherwise
+/// Returns when [`warning_manager_forbid_check`] reports busy or `+0x25A` is set. Otherwise
 /// clears `+0xB8C`, updates `+0x74`, and when the selected player record's
 /// `+0x10` word is not `2`, calls the next-state request and clears the
 /// per-player word at `this + index * 4 + 0xB54`.
@@ -592,7 +592,7 @@ pub unsafe fn fn_8010db90(this: usize) {
 /// # Confidence
 /// medium - the guards, store and calls are literal; the record word role is
 /// inferred.
-pub unsafe fn fn_8010dfe0(this: usize) {
+pub unsafe fn warning_manager_execute_state_warning_caution(this: usize) {
     let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
@@ -630,8 +630,8 @@ pub unsafe fn fn_8010dfe0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Returns when [`fn_8010db50`] reports busy or `+0x446` is set. Otherwise
-/// clears `+0xB8C`, updates `+0x260`, and when [`fn_8010dad0`] reports busy,
+/// Returns when [`warning_manager_forbid_check`] reports busy or `+0x446` is set. Otherwise
+/// clears `+0xB8C`, updates `+0x260`, and when [`warning_manager_hit_any_key`] reports busy,
 /// calls the next-state request and clears `+0x260` again.
 ///
 /// # Safety
@@ -640,7 +640,7 @@ pub unsafe fn fn_8010dfe0(this: usize) {
 /// # Confidence
 /// medium - the guards and calls are literal; the sub-object role is inferred
 /// from the shared handler shape.
-pub unsafe fn fn_8010e0a0(this: usize) {
+pub unsafe fn warning_manager_execute_state_warning_nunchuk(this: usize) {
     let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
@@ -650,7 +650,7 @@ pub unsafe fn fn_8010e0a0(this: usize) {
         return;
     }
     manager.set_unk_b8c(0);
-    if !crate::platform::in_frame(0x8010_DAD0, || fn_8010dad0(this)) {
+    if !crate::platform::in_frame(0x8010_DAD0, || warning_manager_hit_any_key(this)) {
         return;
     }
     platform::call1(W92_FUN_8010DB30, this as u32);
@@ -670,8 +670,8 @@ pub unsafe fn fn_8010e0a0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Returns when [`fn_8010db50`] reports busy or `+0x632` is set. Otherwise
-/// clears `+0xB8C`, updates `+0x44C`, and when [`fn_8010dad0`] reports busy,
+/// Returns when [`warning_manager_forbid_check`] reports busy or `+0x632` is set. Otherwise
+/// clears `+0xB8C`, updates `+0x44C`, and when [`warning_manager_hit_any_key`] reports busy,
 /// calls the next-state request and clears `+0x44C` again.
 ///
 /// # Safety
@@ -680,7 +680,7 @@ pub unsafe fn fn_8010e0a0(this: usize) {
 /// # Confidence
 /// medium - the guards and calls are literal; the sub-object role is inferred
 /// from the shared handler shape.
-pub unsafe fn fn_8010e130(this: usize) {
+pub unsafe fn warning_manager_execute_state_warning_yo_ko(this: usize) {
     let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
@@ -690,7 +690,7 @@ pub unsafe fn fn_8010e130(this: usize) {
         return;
     }
     manager.set_unk_b8c(0);
-    if !crate::platform::in_frame(0x8010_DAD0, || fn_8010dad0(this)) {
+    if !crate::platform::in_frame(0x8010_DAD0, || warning_manager_hit_any_key(this)) {
         return;
     }
     platform::call1(W92_FUN_8010DB30, this as u32);
@@ -721,7 +721,7 @@ pub unsafe fn fn_8010e130(this: usize) {
 /// # Confidence
 /// medium - the nested dispatch and stores are literal; the sub-object roles
 /// are inferred.
-pub unsafe fn fn_8010e1c0(this: usize) {
+pub unsafe fn warning_manager_execute_state_warning_exit_anime_end_wait(this: usize) {
     let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
@@ -767,7 +767,7 @@ pub unsafe fn fn_8010e1c0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, copy, global clear and event post are literal.
-pub unsafe fn fn_8010e280(this: usize) {
+pub unsafe fn warning_manager_execute_state_warning_battery(this: usize) {
     let manager = DWarningManager::at(this);
     platform::call1(W92_FUN_80016210, (this + 0x638) as u32);
     if manager.unk_8bd() == 0 {
@@ -806,7 +806,7 @@ pub unsafe fn fn_8010e280(this: usize) {
 /// # Confidence
 /// medium - every shift and store is literal; the per-player word role is
 /// inferred.
-pub unsafe fn fn_8010e310(this: usize) {
+pub unsafe fn warning_manager_execute_state_warning_error(this: usize) {
     let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
@@ -855,7 +855,7 @@ pub unsafe fn fn_8010e310(this: usize) {
 ///
 /// # Confidence
 /// high - all guards, stores and the event id are literal.
-pub unsafe fn fn_8010e400(this: usize) {
+pub unsafe fn warning_manager_execute_state_warning_save_error(this: usize) {
     let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
@@ -901,7 +901,7 @@ pub unsafe fn fn_8010e400(this: usize) {
 ///
 /// # Confidence
 /// high - every guard, offset and event id is literal.
-pub unsafe fn fn_8010e490(this: usize, keep_global: i32) {
+pub unsafe fn warning_manager_all_warning_end(this: usize, keep_global: i32) {
     let manager = DWarningManager::at(this);
     manager.set_unk_b74(0);
     manager.set_unk_b78(0);
@@ -983,7 +983,7 @@ pub unsafe fn fn_8010e490(this: usize, keep_global: i32) {
 /// medium - the store and the virtual call are literal; the export warns
 /// about an unrecovered jump table at `0x8010DB4C`, but the indirect slot call
 /// is still printed.
-pub unsafe fn fn_8010db30(this: usize) {
+pub unsafe fn warning_manager_goto_warning_check(this: usize) {
     let manager = DWarningManager::at(this);
     manager.set_unk_b8c(1);
     let _ = vcall1(this + 0xB0C, 0x18, W97_EVENT_80374FC8 as u32);
@@ -1010,7 +1010,7 @@ pub unsafe fn fn_8010db30(this: usize) {
 ///
 /// # Confidence
 /// high - the branch, store and `+4` result are literal.
-pub unsafe fn fn_8010e670(this: usize, object: usize) -> usize {
+pub unsafe fn s_f_state_fct_build(this: usize, object: usize) -> usize {
     if vcall0(object, 0x0C) == 0 {
         platform::write_u32(this + 0x0C, object as u32);
         this + 4
@@ -1020,7 +1020,7 @@ pub unsafe fn fn_8010e670(this: usize, object: usize) -> usize {
 }
 
 /// Releases the named state object and optionally frees the wrapper
-/// (byte-identical to [`fn_8010bf30`]).
+/// (byte-identical to [`s_f_state_id_dt_8010bf30`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8010EE80` at `0x8010EE80` (88 bytes)
@@ -1042,7 +1042,7 @@ pub unsafe fn fn_8010e670(this: usize, object: usize) -> usize {
 ///
 /// # Confidence
 /// high - identical instruction sequence to `0x8010BF30`.
-pub unsafe fn fn_8010ee80(this: usize, free_base: i32) -> usize {
+pub unsafe fn s_f_state_id_dt_8010ee80(this: usize, free_base: i32) -> usize {
     if this != 0 {
         platform::call2(FUN_8015F800, this as u32, 0);
         if free_base > 0 {
@@ -1079,11 +1079,11 @@ pub unsafe fn fn_8010ee80(this: usize, free_base: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802DCBFC` are
 /// the four literal instructions; the callee's identity is not named.
-pub unsafe fn fn_8010e7d0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_execute_state_8010e7d0(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0x18, b, a);
 }
 
-/// Second copy of [`fn_8010e7d0`], with the descriptor at `a + 0x0C`.
+/// Second copy of [`s_f_state_id_execute_state_8010e7d0`], with the descriptor at `a + 0x0C`.
 ///
 /// Ghidra keeps them as separate symbols; the bodies differ only in the
 /// `addi r12,r5,K` immediate.
@@ -1107,9 +1107,9 @@ pub unsafe fn fn_8010e7d0(a: u32, b: u32) {
 /// object that descriptor adjusts.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8010e7d0`] apart from the `+0x0C` descriptor
+/// high - byte-identical to [`s_f_state_id_execute_state_8010e7d0`] apart from the `+0x0C` descriptor
 /// offset.
-pub unsafe fn fn_8010e800(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_initialize_state_8010e800(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0xc, b, a);
 }
 
@@ -1140,7 +1140,7 @@ pub unsafe fn fn_8010e800(a: u32, b: u32) {
 /// # Confidence
 /// medium - the loop, the handler ladder and every write are literal; the
 /// savegpr artifact is identified from its use as the incoming object.
-pub unsafe fn fn_8010de30(object: usize) {
+pub unsafe fn warning_manager_execute_state_warning_check(object: usize) {
     let manager_view = DWarningManager::at(object);
     if read_i16(W103_SDA_6F4E) == 0 {
         return;
@@ -1233,7 +1233,7 @@ pub unsafe fn fn_8010de30(object: usize) {
 /// medium - the queue arithmetic and every store are literal; the two indirect
 /// calls are resolved with the object pointer as `r3`, which the export does not
 /// print.
-pub unsafe fn fn_8010dc80(object: usize) {
+pub unsafe fn warning_manager_connect_cut_check(object: usize) {
     let manager_view = DWarningManager::at(object);
     if read_i16(W103_SDA_6F4E) == 0 {
         return;

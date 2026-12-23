@@ -27416,8 +27416,8 @@ pub unsafe fn fn_8019cd30(sound: u32) {
 // [`crate::audio::seq::fn_8027a200`]. Class A registers
 // `(0x80069B60, 0x80069B70, 4, 4)` and class B `(0x80069F20, 0x80069F30, 4, 3)`
 // with `0x802DC9A0`; both element destructors are already translated as
-// [`crate::game::player::fn_80069b70`] and
-// [`crate::game::player::fn_80069f30`].
+// [`crate::game::player::nm_non_pos_snd_object_2_sound_handle_prm_dtor`] and
+// [`crate::game::player::nm_non_pos_snd_object_1_sound_handle_prm_dtor`].
 //
 // **Shared slots.** Every array's words `+0x04..+0x14` are the same five
 // already-covered methods, in this order:
@@ -27475,14 +27475,14 @@ pub unsafe fn fn_8019cd30(sound: u32) {
 
 /// `0x80069B70` - element destructor of the class-A record link array.
 ///
-/// The translated body is [`crate::game::player::fn_80069b70`]; this constant
+/// The translated body is [`crate::game::player::nm_non_pos_snd_object_2_sound_handle_prm_dtor`]; this constant
 /// is the shipped address handed to [`FN_802DCA98`] by
 /// [`fn_80069bd0`]/[`fn_80069dd0`].
 const C287_ELEMENT_DTOR_80069B70: usize = 0x8006_9B70;
 
 /// `0x80069F30` - element destructor of the class-B record link array.
 ///
-/// The translated body is [`crate::game::player::fn_80069f30`]; this constant
+/// The translated body is [`crate::game::player::nm_non_pos_snd_object_1_sound_handle_prm_dtor`]; this constant
 /// is the shipped address handed to [`FN_802DCA98`] by
 /// [`fn_80069f90`]/[`fn_8006a090`].
 const C287_ELEMENT_DTOR_80069F30: usize = 0x8006_9F30;

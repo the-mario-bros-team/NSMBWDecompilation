@@ -9,7 +9,7 @@ use crate::game::layouts::{DaPeachCastleSequenceMgrObj, SPeachCastlePoolS};
 use crate::game::bases::*;
 
 
-/// Constructs the `0xB8`-byte actor allocated by [`fn_80720600`].
+/// Constructs the `0xB8`-byte actor allocated by [`da_peach_castle_sequence_mgr_obj_c_class_init`].
 ///
 /// Runs the actor base constructor, installs class vtable `0x8080A010`, builds
 /// the layout/interface group at `+0x70..+0x84`, and the NW4R interface wrapper
@@ -35,7 +35,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the body is explicit; the class identity is `// unknown:`.
-pub unsafe fn fn_80720720(actor: usize) -> usize {
+pub unsafe fn da_peach_castle_sequence_mgr_obj_construct(actor: usize) -> usize {
     let peach_castle_sequence_mgr_obj = DaPeachCastleSequenceMgrObj::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -74,7 +74,7 @@ pub unsafe fn fn_80720720(actor: usize) -> usize {
 ///
 /// # Side effects
 /// Calls the allocator release `0x802B9280` when both `this != 0` and
-/// `free > 0`. Unlike [`fn_80720230`] there is no destructor call first.
+/// `free > 0`. Unlike [`peach_castle_block_release_object`] there is no destructor call first.
 ///
 /// # Safety
 /// `this` must be null or an allocated block owned by `0x802B9280`.
@@ -84,7 +84,7 @@ pub unsafe fn fn_80720720(actor: usize) -> usize {
 /// `func_0x802b9280()` without an argument; the sibling functions in this window
 /// pass the object in `r3`, which is reproduced here as an
 /// `// inferred:` recovered argument.
-pub unsafe fn fn_80720890(this: usize, free: i32) -> usize {
+pub unsafe fn peach_castle_sequence_mgr_obj_free_object(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         // inferred: the argument is dropped by Ghidra; sibling at 0x80720230
         // passes `this` in r3.
@@ -119,7 +119,7 @@ pub unsafe fn fn_80720890(this: usize, free: i32) -> usize {
 /// medium - every load/store and branch is literal; the callee at `0x800B4F80`
 /// is printed with no arguments, so its role stays `// unknown:`, and the call is
 /// emitted address-only exactly as the export shows.
-pub unsafe fn fn_80720a90(this: usize) {
+pub unsafe fn da_peach_castle_sequence_mgr_obj_execute_state_wait(this: usize) {
     if (crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).unk_ac() as i32) == 0 {
         if crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).unk_b4() != 0 {
             crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b0(0x14);
@@ -162,7 +162,7 @@ pub unsafe fn fn_80720a90(this: usize) {
 /// # Confidence
 /// high - both arms load the same recomputed `-0x630C` global and end in a
 /// tail branch; the export truncates at both `halt_baddata` sites.
-pub unsafe fn fn_80720980(_this: usize, flag: u32) -> u32 {
+pub unsafe fn peach_castle_sequence_mgr_obj_dispatch_by_flag(_this: usize, flag: u32) -> u32 {
     let pool = platform::read_u32(0x8042_9C94);
     if flag != 0 {
         abi_call2!(0x8005_CA50, pool, 0)
@@ -197,7 +197,7 @@ pub unsafe fn fn_80720980(_this: usize, flag: u32) -> u32 {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_807208d0(this: usize, count: u32) -> usize {
+pub unsafe fn peach_castle_sequence_mgr_obj_destructor_a(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -248,7 +248,7 @@ pub unsafe fn fn_80720920(this: usize) -> u32 {
 /// # Side effects
 /// Only when the global course-state halfword `0x8042_8730` equals `0x2EE`
 /// (the shipped "final level" id): stores `1` at `this + 0xB4`, calls
-/// [`fn_80720980`]`(this, 0)`, then stores `1` at `+0x58` and `+0x94` of the
+/// [`peach_castle_sequence_mgr_obj_dispatch_by_flag`]`(this, 0)`, then stores `1` at `+0x58` and `+0x94` of the
 /// pool pointed to by `0x8042_9C94`.
 ///
 /// # Safety
@@ -257,13 +257,13 @@ pub unsafe fn fn_80720920(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the `lhz` (Ghidra's `_DAT_80428730` overlapping symbol is a 16-bit
-/// field here), the `cmpli 0x2EE`, both pool stores and the `fn_80720980`
+/// field here), the `cmpli 0x2EE`, both pool stores and the `peach_castle_sequence_mgr_obj_dispatch_by_flag`
 /// call are explicit; the pool field offsets `+0x58`/`+0x94` are the same
-/// pair written by the already-translated [`fn_8073dc50`].
-pub unsafe fn fn_807209b0(this: usize) {
+/// pair written by the already-translated [`da_strong_box_execute_state_appear_wait`].
+pub unsafe fn peach_castle_sequence_mgr_obj_apply_boss_defeat(this: usize) {
     if platform::read_u16(0x8042_8730) == 0x2EE {
         crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b4(1);
-        fn_80720980(this, 0);
+        peach_castle_sequence_mgr_obj_dispatch_by_flag(this, 0);
         let pool = platform::read_u32(0x8042_9C94) as usize;
         SPeachCastlePoolS::at(pool as usize).set_unk_58(1);
         SPeachCastlePoolS::at(pool as usize).set_unk_94(1);
@@ -296,7 +296,7 @@ pub unsafe fn fn_807209b0(this: usize) {
 ///
 /// # Confidence
 /// high - the name, descriptor, parameter block and vtable are explicit.
-pub unsafe fn fn_80720df0() {
+pub unsafe fn da_peach_castle_sequence_mgr_obj_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_01C8),
         crate::platform::rel(0x8080_A194),
@@ -329,7 +329,7 @@ pub unsafe fn fn_80720df0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80720f00(state: usize, free: i32) -> usize {
+pub unsafe fn da_peach_castle_sequence_mgr_obj_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -353,7 +353,7 @@ pub unsafe fn fn_80720f00(state: usize, free: i32) -> usize {
 /// Nothing; the allocated object is not returned.
 ///
 /// # Side effects
-/// Requests `0xB8` bytes from `0x801628C0` and calls [`fn_80720720`] on
+/// Requests `0xB8` bytes from `0x801628C0` and calls [`da_peach_castle_sequence_mgr_obj_construct`] on
 /// success.
 ///
 /// # Safety
@@ -362,12 +362,12 @@ pub unsafe fn fn_80720f00(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_80720600() -> usize {
+pub unsafe fn da_peach_castle_sequence_mgr_obj_c_class_init() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0xB8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
-        let _ = crate::platform::in_frame(crate::platform::rel(0x8072_0720u32), || fn_80720720(object));
+        let _ = crate::platform::in_frame(crate::platform::rel(0x8072_0720u32), || da_peach_castle_sequence_mgr_obj_construct(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }

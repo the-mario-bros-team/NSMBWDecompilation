@@ -3785,7 +3785,7 @@ pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
 /// - Address: `0x8018BD90`, extent `8` bytes (2 words), ending at the
 ///   `bclr 20,0` at `0x8018BD94`; the two preceding words
 ///   `0x8018BD88`/`0x8018BD8C` are zero (after the `+0x54` getter
-///   `fn_8018bd80`) and the two following words `0x8018BD98`/`0x8018BD9C` are
+///   `text_writer_base_get_tab_width`) and the two following words `0x8018BD98`/`0x8018BD9C` are
 ///   zero before the `+0x58` getter `0x8018BDA0`.
 /// - Table: none - no data word and no `b`/`bl` in `main.elf` names
 ///   `0x8018BD90`; it sits in the gap `0x8018BD88` of

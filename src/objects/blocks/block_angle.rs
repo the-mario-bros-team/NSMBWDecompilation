@@ -34,7 +34,7 @@ use crate::game::layouts::{DaEnBlockAngleFound, DaEnBlockAngleSecond};
 /// # Confidence
 /// medium - the gate, the call order and the state token are literal; the
 /// argument of the zero-argument `0x80A1E990` call is the still-live `r3`.
-pub unsafe fn fn_80a1edf0(this: usize) {
+pub unsafe fn execute_state_search_id_80a1edf0(this: usize) {
     let target = crate::platform::in_frame(crate::platform::rel(0x80A1_E7E0u32), || fn_80a1e7e0(this));
     if target == 0 {
         return;
@@ -69,7 +69,7 @@ pub unsafe fn fn_80a1edf0(this: usize) {
 /// # Confidence
 /// high - the three-arm gate, the four cardinal values (`0`, `0x4000`,
 /// `0xC000`, `0x8000`) and the early return are literal.
-pub unsafe fn fn_80a1ee80(this: usize) {
+pub unsafe fn execute_state_wait_80a1ee80(this: usize) {
     if DaEnBlockAngle::at(this).target_id() == 0 {
         crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
     } else if DaEnBlockAngle::at(this).found_kind() == 1 {
@@ -105,7 +105,7 @@ pub unsafe fn fn_80a1ee80(this: usize) {
 ///
 /// # Confidence
 /// high - the two calls and the unchanged `r3` are literal.
-pub unsafe fn fn_80a1ef30(this: usize) {
+pub unsafe fn execute_state_non_move_wait(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
     call1(W133_FN_80021780, this as u32);
 }

@@ -38,7 +38,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dPointResultDateFileFree_c` table and vtable family.
-pub unsafe fn fn_8063b370(actor: usize) -> usize {
+pub unsafe fn point_result_multi_construct(actor: usize) -> usize {
     let point_result_multi = DPointResultMulti::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
@@ -609,7 +609,7 @@ pub unsafe fn fn_8063c360(_screen: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the animation indices and both visibility writes are literal.
-pub unsafe fn fn_8063c440(screen: usize) {
+pub unsafe fn point_result_multi_initialize_state_on_satge_setup(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let root = point_result_multi.unk_24c() as usize;
     LytPane::at(root as usize).set_flags_bb(LytPane::at(root as usize).flags_bb() & 0xFE | 1);
@@ -652,7 +652,7 @@ pub unsafe fn fn_8063c440(screen: usize) {
 /// # Confidence
 /// medium - both event pointers are literal; the `countLeadingZeros` idiom is
 /// written as `value == 1` and the manager slot is `// inferred:`.
-pub unsafe fn fn_8063c520(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_on_satge_setup(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     if platform::read_u16(0x8042_8732) as u32 == 9 && platform::read_u32(0x8042_9F80) & 0x10 != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6FE0));
@@ -687,7 +687,7 @@ pub unsafe fn fn_8063c520(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle test and the event pointer are literal.
-pub unsafe fn fn_8063c620(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_back_ground_disp(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 0) == 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7460));
     }
@@ -715,7 +715,7 @@ pub unsafe fn fn_8063c620(screen: usize) {
 ///
 /// # Confidence
 /// high - both branches and the pane write are literal.
-pub unsafe fn fn_8063c6c0(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_on_satge_anime_end_check(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 0) != 0 {
         return;
@@ -751,7 +751,7 @@ pub unsafe fn fn_8063c6c0(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle test and the event pointer are literal.
-pub unsafe fn fn_8063c780(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_title_on_stage(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 1) == 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_70A0));
     }
@@ -779,7 +779,7 @@ pub unsafe fn fn_8063c780(screen: usize) {
 ///
 /// # Confidence
 /// high - the animation index, latch and constant are literal.
-pub unsafe fn fn_8063c7f0(screen: usize) {
+pub unsafe fn point_result_multi_initialize_state_title_disp(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 2, 0);
     point_result_multi.set_unk_91e(0);
@@ -807,7 +807,7 @@ pub unsafe fn fn_8063c7f0(screen: usize) {
 ///
 /// # Confidence
 /// high - the counter call and the event pointer are literal.
-pub unsafe fn fn_8063c840(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_title_disp(screen: usize) {
     if fn_8063bba0(screen) != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_70E0));
     }
@@ -834,7 +834,7 @@ pub unsafe fn fn_8063c840(screen: usize) {
 ///
 /// # Confidence
 /// high - the animation indices and the store are literal.
-pub unsafe fn fn_8063c8a0(screen: usize) {
+pub unsafe fn point_result_multi_initialize_state_title_exit_anime_end_check(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     abi_call2!(0x800C_9490, screen + DPointResultMulti::OFFSET_LAYOUT, 2);
     abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 3, 0);
@@ -863,7 +863,7 @@ pub unsafe fn fn_8063c8a0(screen: usize) {
 ///
 /// # Confidence
 /// high - both tests, the store and the event pointer are literal.
-pub unsafe fn fn_8063c8f0(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_title_exit_anime_end_check(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 3) != 0 {
         return;
@@ -896,7 +896,7 @@ pub unsafe fn fn_8063c8f0(screen: usize) {
 ///
 /// # Confidence
 /// high - the counter call and the event pointer are literal.
-pub unsafe fn fn_8063c990(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_sub_title_exit_wait(screen: usize) {
     if fn_8063bba0(screen) != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7160));
     }
@@ -923,7 +923,7 @@ pub unsafe fn fn_8063c990(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle test and the event pointer are literal.
-pub unsafe fn fn_8063ca00(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_sub_title_exit_anime_end_check(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 6) == 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_71A0));
     }
@@ -961,7 +961,7 @@ pub unsafe fn fn_8063ca00(screen: usize) {
 /// medium - the branches, slot table `0x80354E6C`, sound cue and store are
 /// literal; the two placement writers stay address-only calls because their
 /// paired-single bodies are not reconstructable.
-pub unsafe fn fn_8063ca70(screen: usize) {
+pub unsafe fn point_result_multi_initialize_state_sub_title_on_stage_anime_end_check(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     crate::platform::in_frame(crate::platform::rel(0x8063_BBD0u32), || fn_8063bbd0(screen));
     abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 5, 0);
@@ -1031,7 +1031,7 @@ pub unsafe fn fn_8063ca70(screen: usize) {
 ///
 /// # Confidence
 /// high - all three event pointers and both gates are literal.
-pub unsafe fn fn_8063cc40(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_sub_title_on_stage_anime_end_check(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     if (point_result_multi.unk_93c() as i32) == 0 {
         if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
@@ -1080,8 +1080,8 @@ pub unsafe fn fn_8063cc40(screen: usize) {
 ///
 /// # Confidence
 /// medium - the loop, constants and pane writes are literal; the `+0x950`
-/// float pair's role is `// inferred:` from [`fn_8063ce40`].
-pub unsafe fn fn_8063cd50(screen: usize) {
+/// float pair's role is `// inferred:` from [`point_result_multi_execute_state_ranking_window_on_stage_end_wait`].
+pub unsafe fn point_result_multi_initialize_state_ranking_window_on_stage_end_wait(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     point_result_multi.set_unk_950(platform::read_u32(crate::platform::rel(0x807C_8070)));
     point_result_multi.set_unk_954(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8074))));
@@ -1139,8 +1139,8 @@ pub unsafe fn fn_8063cd50(screen: usize) {
 ///
 /// # Confidence
 /// medium - the clamp, decrements and the four-landing gate are literal; the
-/// `+0x7E0`/`+0x81C` slot indices are `// inferred:` from [`fn_8063ca70`].
-pub unsafe fn fn_8063ce40(screen: usize) {
+/// `+0x7E0`/`+0x81C` slot indices are `// inferred:` from [`point_result_multi_initialize_state_sub_title_on_stage_anime_end_check`].
+pub unsafe fn point_result_multi_execute_state_ranking_window_on_stage_end_wait(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let floor = platform::read_f32(crate::platform::rel(0x807C_8058));
     let step = point_result_multi.unk_954();
@@ -1196,7 +1196,7 @@ pub unsafe fn fn_8063ce40(screen: usize) {
 ///
 /// # Confidence
 /// high - the counter call and the event pointer are literal.
-pub unsafe fn fn_8063cf80(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_coin_add_start_wait(screen: usize) {
     if fn_8063bba0(screen) != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7260));
     }
@@ -1223,7 +1223,7 @@ pub unsafe fn fn_8063cf80(screen: usize) {
 ///
 /// # Confidence
 /// high - the counter call and the event pointer are literal.
-pub unsafe fn fn_8063d040(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_star_coin_add_start_wait(screen: usize) {
     if fn_8063bba0(screen) != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_72E0));
     }
@@ -1252,7 +1252,7 @@ pub unsafe fn fn_8063d040(screen: usize) {
 ///
 /// # Confidence
 /// high - the input mask, both branches and all four calls are literal.
-pub unsafe fn fn_8063d160(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_goal_de_mo_end_wait(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let view = platform::read_u32(0x8042_A468) as usize;
     if vmethod1(view, 0x20, 0x900) == 0 {
@@ -1294,7 +1294,7 @@ pub unsafe fn fn_8063d160(screen: usize) {
 /// # Confidence
 /// medium - the loops and both accessors are literal; which accessor means
 /// "write" is `// inferred:` from the read/write split in [`fn_8063c160`].
-pub unsafe fn fn_8063d2b0(screen: usize) {
+pub unsafe fn point_result_multi_finalize_state_play_point_calc(screen: usize) {
     let board = platform::read_u32(0x8042_A040) as usize + 0x20;
     let split = platform::read_u32(0x8042_9F80) & 0x20 != 0;
     let mut row_base = screen;
@@ -1341,7 +1341,7 @@ pub unsafe fn fn_8063d2b0(screen: usize) {
 /// # Confidence
 /// medium - every call and constant is literal; the gate object's `+0x78`
 /// word is `// unknown:`.
-pub unsafe fn fn_8063d3f0(screen: usize) {
+pub unsafe fn point_result_multi_execute_state_play_count_save(screen: usize) {
     if abi_call1!(0x800E_0430, platform::read_u32(0x8042_A040)) != 0 {
         return;
     }
@@ -1508,7 +1508,7 @@ pub unsafe fn fn_8063b500(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the load, both calls and the single read are literal; the two
 /// callees are unnamed `main.dol` routines.
-pub unsafe fn fn_8063d3b0() {
+pub unsafe fn point_result_multi_initialize_state_play_count_save() {
     // observed: 0x807E0964 holds this address; r3 is never an argument of the
     // function, it is always the global cell's value.
     let global = platform::read_u32(0x8042_A040);
@@ -1619,7 +1619,7 @@ pub unsafe fn fn_8063ba50(screen: usize) {
 /// high - all offsets, the `0x3C`/`4` strides and the `0.0` constant at
 /// `0x807C8058` are literal, the body is the structural twin of the already
 /// translated [`fn_8063ba50`] (only the root/index/record offsets differ), and
-/// the `+0x940` indexing agrees with [`fn_8063ce40`]. The `psq_st`/`psq_l f31`
+/// the `+0x940` indexing agrees with [`point_result_multi_execute_state_ranking_window_on_stage_end_wait`]. The `psq_st`/`psq_l f31`
 /// pair on GQR0 is only the scalar `f32` spill of the zero constant; the
 /// `0x18..0x44` stack staging after the `+0x34` store is dead (nothing reads
 /// it, and Ghidra marks the following block unreachable).
@@ -1686,7 +1686,7 @@ pub unsafe fn fn_8063b900(screen: usize) {
 /// `this + 0x208` receiver is literal (`lwz r12,0x208(r31)` / `addi r3,r31,520`).
 /// Ghidra drops the `this` argument of `0x8063C090`; the raw `bl` still carries
 /// `r3 = this`, and the callee indexes `+0x28C` with it, so the call passes it.
-pub unsafe fn fn_8063d260(this: usize) {
+pub unsafe fn point_result_multi_execute_state_play_point_calc(this: usize) {
     abi_call1!(crate::platform::rel(0x8063_C090), this);
     // observed: `vmethod1` is exact here because the vtable word sits at `+0x208`
     // and the receiver is that same address.
@@ -1722,7 +1722,7 @@ pub unsafe fn fn_8063d260(this: usize) {
 /// # Confidence
 /// high - the two byte tests, the `lwz +0xB00`/`cmpi ...,1`/`bc 4,0` pair, the
 /// three call sites and the descriptor are literal.
-pub unsafe fn fn_8063d4e0(this: usize) {
+pub unsafe fn point_result_multi_execute_state_save_error(this: usize) {
     let game = platform::read_u32(0x8042_A2D8) as usize;
     if fn_80600510() || platform::read_i32(game + 0xB00) >= 1 {
         return;
@@ -1748,7 +1748,7 @@ pub unsafe fn fn_8063d4e0(this: usize) {
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/8063c090_FUN_8063c090.c`
 ///
 /// # Arguments
-/// * `base` - first row of the score table; the caller in `fn_8063d260`
+/// * `base` - first row of the score table; the caller in `point_result_multi_execute_state_play_point_calc`
 ///   forwards its `dPointResultMulti_c` `this`.
 ///
 /// # Returns

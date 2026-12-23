@@ -24,7 +24,7 @@ use crate::game::bases::*;
 ///
 /// # Side effects
 /// Reads bone 3 into a position, then for each of the two beams stores
-/// `0.0` at `+0xE0`, `0x28` at `+0xE4`, calls [`fn_80702110`] and subtracts
+/// `0.0` at `+0xE0`, `0x28` at `+0xE4`, calls [`nice_boat_place_beam`] and subtracts
 /// `0x8000` from the yaw.
 ///
 /// # Safety
@@ -33,7 +33,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the stride, the two stores, the yaw decrement and the two calls are
 /// literal; only the matrix helper is unnamed.
-pub unsafe fn fn_80703b40(owner: usize) {
+pub unsafe fn nice_boat_place_beams(owner: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
 
@@ -55,7 +55,7 @@ pub unsafe fn fn_80703b40(owner: usize) {
     loop {
         SNiceBoatBeamS::at(beam as usize).set_length(zero);
         SNiceBoatBeamS::at(beam as usize).set_width(0x28);
-        crate::platform::in_frame(crate::platform::rel(0x8070_2110u32), || fn_80702110(beam, position.as_ptr() as usize, yaw));
+        crate::platform::in_frame(crate::platform::rel(0x8070_2110u32), || nice_boat_place_beam(beam, position.as_ptr() as usize, yaw));
         beam += 0xE8;
         yaw = yaw.wrapping_sub(0x8000u16 as i16);
         if beam >= owner + DaNiceBoat::OFFSET_UNK_744 {
@@ -78,17 +78,17 @@ pub unsafe fn fn_80703b40(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_807022d0`] on each `0xE8`-byte beam object.
+/// Calls [`nice_boat_release_beam_members`] on each `0xE8`-byte beam object.
 ///
 /// # Safety
 /// Both beams must be live.
 ///
 /// # Confidence
 /// high - the stride, the bound and the callee are literal.
-pub unsafe fn fn_80703c00(owner: usize) {
+pub unsafe fn nice_boat_release_beams(owner: usize) {
     let mut beam = owner + 0x574;
     loop {
-        crate::platform::in_frame(crate::platform::rel(0x8070_22D0u32), || fn_807022d0(beam));
+        crate::platform::in_frame(crate::platform::rel(0x8070_22D0u32), || nice_boat_release_beam_members(beam));
         beam += 0xE8;
         if beam >= owner + 0x744 {
             break;
@@ -110,17 +110,17 @@ pub unsafe fn fn_80703c00(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Four calls to [`fn_80702510`], one per record.
+/// Four calls to [`nice_boat_clear_switch_record`], one per record.
 ///
 /// # Safety
 /// The eight-byte record span must be writable.
 ///
 /// # Confidence
 /// high - the `2` stride, the `+0xDB4` bound and the callee are literal.
-pub unsafe fn fn_80703c50(owner: usize) {
+pub unsafe fn nice_boat_reset_player_sound_records(owner: usize) {
     let mut record = owner + 0xDAC;
     loop {
-        fn_80702510(record);
+        nice_boat_clear_switch_record(record);
         record += 2;
         if record >= owner + 0xDB4 {
             break;
@@ -148,7 +148,7 @@ pub unsafe fn fn_80703c50(owner: usize) {
 /// # Side effects
 /// Detects a yaw jump larger than `0xFF` between `+0xE04` and `+0xE06`, sets
 /// the `+0xE10` direction byte, feeds each bit of the `+0xE11` player mask to
-/// [`fn_80702520`], and latches the current yaw.
+/// [`nice_boat_debounce_switch_record`], and latches the current yaw.
 ///
 /// # Safety
 /// `owner` must be live.
@@ -156,7 +156,7 @@ pub unsafe fn fn_80703c50(owner: usize) {
 /// # Confidence
 /// high - the jump test, the bit loop, the five arguments and the latch are
 /// literal.
-pub unsafe fn fn_80703ca0(owner: usize) {
+pub unsafe fn nice_boat_update_player_sound_records(owner: usize) {
     let nice_boat = DaNiceBoat::at(owner);
     let mut mask = nice_boat.unk_e11() as u32;
     let current = platform::read_u16(owner + DaNiceBoat::OFFSET_UNK_E04) as i16 as i32;
@@ -175,7 +175,7 @@ pub unsafe fn fn_80703ca0(owner: usize) {
     let selected = nice_boat.unk_430() as i8 as i32;
     let mut record = owner + DaNiceBoat::OFFSET_UNK_DAC;
     for index in 0..4u32 {
-        crate::platform::in_frame(crate::platform::rel(0x8070_2520u32), || fn_80702520(record, index, selected, mask & 1, trigger as u32));
+        crate::platform::in_frame(crate::platform::rel(0x8070_2520u32), || nice_boat_debounce_switch_record(record, index, selected, mask & 1, trigger as u32));
         mask >>= 1;
         record += 2;
     }
@@ -196,17 +196,17 @@ pub unsafe fn fn_80703ca0(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Four calls to [`fn_807024c0`], one per two-byte record.
+/// Four calls to [`nice_boat_stop_switch_sound`], one per two-byte record.
 ///
 /// # Safety
 /// The record span must be writable and the audio owner valid.
 ///
 /// # Confidence
 /// high - the `2` stride, the four iterations and the callee are literal.
-pub unsafe fn fn_80703d70(owner: usize) {
+pub unsafe fn nice_boat_prepare_player_sound_records(owner: usize) {
     let mut record = owner + 0xDAC;
     for index in 0..4u32 {
-        crate::platform::in_frame(crate::platform::rel(0x8070_24C0u32), || fn_807024c0(record, index));
+        crate::platform::in_frame(crate::platform::rel(0x8070_24C0u32), || nice_boat_stop_switch_sound(record, index));
         record += 2;
     }
 }
@@ -234,7 +234,7 @@ pub unsafe fn fn_80703d70(owner: usize) {
 /// # Confidence
 /// medium - all offsets and stores are literal; `0x80168180`/`0x8016F130`
 /// are NW4R matrix helpers identified by their argument shape.
-pub unsafe fn fn_80704130(owner: usize) {
+pub unsafe fn nice_boat_copy_bone3_to_effect_slot(owner: usize) {
     let nice_boat = DaNiceBoat::at(owner);
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
     let mut translation = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -262,7 +262,7 @@ pub unsafe fn fn_80704130(owner: usize) {
 // Wave 121: the `0x8070` sled actor and its two neighbours (0x807045B0..0x8070E1B0)
 // ---------------------------------------------------------------------------
 //
-// The `0x5C0`-byte actor allocated by [`fn_80708450`] owns a model archive at
+// The `0x5C0`-byte actor allocated by [`class_init_80708450`] owns a model archive at
 // `+0x540`, the primary animation holder at `+0x544`, the primary clip at
 // `+0x584` (cached model pointer `+0x5BC`) and, after the magic-body bind, a
 // second holder at `+0x5F0` (cached pointer `+0x5EC`). Its state block lives at
@@ -303,11 +303,11 @@ pub unsafe fn fn_80704130(owner: usize) {
 /// # Confidence
 /// medium - the two calls and the constant return are literal; the role of the
 /// two record blocks is `// inferred:` from their sizes.
-pub unsafe fn fn_807045b0(owner: usize) -> u32 {
+pub unsafe fn nice_boat_reset_frame_counters(owner: usize) -> u32 {
     // observed: `FUN_80703d70()` prints no argument; it walks the four byte
     // pairs at `+0xDAC` of the same actor.
-    crate::platform::in_frame(crate::platform::rel(0x8070_3D70u32), || fn_80703d70(owner));
-    crate::platform::in_frame(crate::platform::rel(0x8070_3290u32), || fn_80703290(owner));
+    crate::platform::in_frame(crate::platform::rel(0x8070_3D70u32), || nice_boat_prepare_player_sound_records(owner));
+    crate::platform::in_frame(crate::platform::rel(0x8070_3290u32), || nice_boat_release_switch_members(owner));
     1
 }
 
@@ -336,7 +336,7 @@ pub unsafe fn fn_807045b0(owner: usize) -> u32 {
 /// medium - the compare and the virtual dispatch are literal;
 /// `0x80703DC0` is printed `void` by Ghidra but used for its result, and the
 /// meaning of `0x80429CA0` is `// unknown:`.
-pub unsafe fn fn_80704630(owner: usize) {
+pub unsafe fn da_nice_boat_execute_state_wait(owner: usize) {
     let limit = platform::read_i32(0x8042_9CA0);
     if limit <= platform::call1(crate::platform::rel(0x8070_3DC0), owner as u32) as i32 {
         vmethod1(owner + 0x394, 0x18, crate::platform::rel(0x8082_F220));
@@ -365,14 +365,14 @@ pub unsafe fn fn_80704630(owner: usize) {
 /// # Confidence
 /// medium - the store and the two calls are literal; the role of `+0xE8` is
 /// `// unknown:`.
-pub unsafe fn fn_807046b0(owner: usize) {
+pub unsafe fn da_nice_boat_execute_state_move(owner: usize) {
     platform::call1(crate::platform::rel(0x8070_3DC0), owner as u32);
     platform::write_u32(owner + DBaseActor::OFFSET_SPEED, platform::read_u32(crate::platform::rel(0x807C_C588)));
     abi_call1!(0x8006_CD40, owner);
 }
 
 /// Reports the `0x8082F2A0` interface event under the same counter gate as
-/// [`fn_80704630`].
+/// [`da_nice_boat_execute_state_wait`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80704710` at `0x80704710` (96 bytes)
@@ -392,8 +392,8 @@ pub unsafe fn fn_807046b0(owner: usize) {
 /// `owner` must be live and the interface initialised.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_80704630`]; only the event name differs.
-pub unsafe fn fn_80704710(owner: usize) {
+/// medium - identical shape to [`da_nice_boat_execute_state_wait`]; only the event name differs.
+pub unsafe fn da_nice_boat_execute_state_rail_wait(owner: usize) {
     let limit = platform::read_i32(0x8042_9CA0);
     if limit <= platform::call1(crate::platform::rel(0x8070_3DC0), owner as u32) as i32 {
         vmethod1(owner + 0x394, 0x18, crate::platform::rel(0x8082_F2A0));
@@ -423,7 +423,7 @@ pub unsafe fn fn_80704710(owner: usize) {
 /// # Confidence
 /// high - straight-line arithmetic with one sin call; only the phase slot and
 /// the two float cells differ from [`fn_806d65a0`].
-pub unsafe fn fn_807040c0(this: usize) {
+pub unsafe fn nice_boat_quantise_phase_to_sine(this: usize) {
     let nice_boat = DaNiceBoat::at(this);
     let phase = nice_boat.unk_e02().wrapping_add(0x200);
     nice_boat.set_unk_e02(phase);
@@ -461,7 +461,7 @@ pub unsafe fn fn_807040c0(this: usize) {
 ///
 /// # Confidence
 /// high - straight-line arithmetic with one sin call.
-pub unsafe fn fn_80704050(this: usize) {
+pub unsafe fn nice_boat_oscillate_base_height(this: usize) {
     let nice_boat = DaNiceBoat::at(this);
     let phase = nice_boat.unk_e00().wrapping_sub(0x100);
     nice_boat.set_unk_e00(phase);
@@ -507,7 +507,7 @@ pub unsafe fn fn_80704050(this: usize) {
 /// # Confidence
 /// high - every guard, band threshold, store and call argument is literal; the
 /// only `psq` words are the scalar `f31` spill pair through `qr0`.
-pub unsafe fn fn_80703dc0(this: usize) -> u32 {
+pub unsafe fn da_nice_boat_calc_player_on_ride(this: usize) -> u32 {
     // 1. Age the four per-kind claim timers at +0xE0A..+0xE0D.
     for k in 0..4usize {
         let p = this + DaNiceBoat::OFFSET_UNK_E0A + k;
@@ -615,7 +615,7 @@ pub unsafe fn fn_80703dc0(this: usize) -> u32 {
 /// Creates the `boat_light_wood` light actor.
 ///
 /// Resets the actor's position/scale bands, runs the model loader
-/// [`fn_80702750`], optionally re-places the actor from the spawn flags through
+/// [`nice_boat_load_boat_light_model`], optionally re-places the actor from the spawn flags through
 /// the `0x800D9130` placement record, clears the `+0xA14` palette, draws the two
 /// `0x80161460` values, runs the five `0x8070` setup bodies and pushes one of
 /// two state descriptors. The return code discriminates "keep" (`1`) from
@@ -650,7 +650,7 @@ pub unsafe fn fn_80703dc0(this: usize) -> u32 {
 /// medium - every store, mask, call and gate is literal; the identification of
 /// the actor as the `boat_light_wood` light and the tilt/emitter roles come from
 /// the neighbouring `0x8070` bodies.
-pub unsafe fn fn_807041b0(actor: usize) -> u32 {
+pub unsafe fn nice_boat_create_boat_light(actor: usize) -> u32 {
     let nice_boat = DaNiceBoat::at(actor);
     let base_actor = DBaseActor::at(actor);
     let actor_view = DActor::at(actor);
@@ -672,7 +672,7 @@ pub unsafe fn fn_807041b0(actor: usize) -> u32 {
 
     // unknown: 0x80043CA0 invalidates the byte range `+0x442..+0x449`.
     abi_call1!(0x8004_3CA0, actor);
-    crate::platform::in_frame(crate::platform::rel(0x8070_2750u32), || fn_80702750(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8070_2750u32), || nice_boat_load_boat_light_model(actor));
     vmethod2(actor + DaNiceBoat::OFFSET_UNK_558, 0x08, (actor + DaNiceBoat::OFFSET_UNK_53C) as u32, 2);
 
     if flags & 1 != 0 {
@@ -697,18 +697,18 @@ pub unsafe fn fn_807041b0(actor: usize) -> u32 {
         platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, nice_boat.unk_df8());
     }
 
-    fn_80701cd0(actor + DaNiceBoat::OFFSET_UNK_A14);
+    nice_boat_clear_palette(actor + DaNiceBoat::OFFSET_UNK_A14);
     platform::write_u32(actor + DaNiceBoat::OFFSET_UNK_DFC, platform::read_u32(actor + DBaseActor::OFFSET_POS + 4));
     // unknown: 0x800B2EE0 advances the r13 scale record and returns the draw;
     // the return value is live even though its own body declares `()`.
     nice_boat.set_unk_e00(abi_call1!(0x800B_2EE0, 0x10000) as u16);
     nice_boat.set_unk_e02(abi_call1!(0x800B_2EE0, 0x10000) as u16);
 
-    crate::platform::in_frame(crate::platform::rel(0x8070_2AA0u32), || fn_80702aa0(actor));
-    crate::platform::in_frame(crate::platform::rel(0x8070_2DF0u32), || fn_80702df0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8070_2AA0u32), || nice_boat_init_five_display_entries(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8070_2DF0u32), || nice_boat_clear_all_colour_records(actor));
     // observed: `rlwinm r4,r31,20,30,31` = `(flags >> 12) & 3`.
-    crate::platform::in_frame(crate::platform::rel(0x8070_3750u32), || fn_80703750(actor, (flags >> 12) & 3));
-    crate::platform::in_frame(crate::platform::rel(0x8070_3C50u32), || fn_80703c50(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8070_3750u32), || nice_boat_apply_player_mode(actor, (flags >> 12) & 3));
+    crate::platform::in_frame(crate::platform::rel(0x8070_3C50u32), || nice_boat_reset_player_sound_records(actor));
     abi_call2!(0x8016_A000, actor + DaNiceBoat::OFFSET_UNK_478, actor + DaNiceBoat::OFFSET_UNK_DB4);
 
     if flags & 1 == 0 {
@@ -717,14 +717,14 @@ pub unsafe fn fn_807041b0(actor: usize) -> u32 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_F260));
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x8070_2970u32), || fn_80702970(actor));
-    // observed: the translated `fn_80702f40` drops its receiver, but this call
+    crate::platform::in_frame(crate::platform::rel(0x8070_2970u32), || nice_boat_build_beam_matrix(actor));
+    // observed: the translated `nice_boat_init_switch_records` drops its receiver, but this call
     // site passes `actor` in r3, so the address is called directly.
     abi_call1!(crate::platform::rel(0x8070_2F40), actor);
     // unknown: 0x80702FD0 is the 516-byte sibling setup body (no ledger row).
     abi_call1!(crate::platform::rel(0x8070_2FD0), actor);
-    crate::platform::in_frame(crate::platform::rel(0x8070_31E0u32), || fn_807031e0(actor));
-    crate::platform::in_frame(crate::platform::rel(0x8070_2CE0u32), || fn_80702ce0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8070_31E0u32), || nice_boat_setup_switch_records(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8070_2CE0u32), || nice_boat_rebuild_five_light_records(actor));
 
     let side = (flags >> 4) & 1;
     if platform::read_u32(0x8031_5B98) == 4
@@ -759,7 +759,7 @@ pub unsafe fn fn_807041b0(actor: usize) -> u32 {
 ///
 /// # Side effects
 /// Depending on the live player count, arms the timer, rebuilds the mask
-/// through [`fn_80703940`], then selects the pad entry
+/// through [`nice_boat_build_player_mask`], then selects the pad entry
 /// `[0x80429F50][mode + 1]`, reads it through `0x800B_5C50` and applies the
 /// signed halfword to `+0xE04`; the fallback clears the animation with
 /// `0x8015_F200`.
@@ -771,9 +771,9 @@ pub unsafe fn fn_807041b0(actor: usize) -> u32 {
 /// high - the `cntlzw(count-1)` idiom at `0x8070_3A64` selects the
 /// `count == 1` path; the C's `uVar1 >> 5 == 0` is the same test. Every store,
 /// table index and pad call is literal.
-pub unsafe fn fn_80703a40(this: usize) {
+pub unsafe fn da_nice_boat_calc_lamp_angle(this: usize) {
     let nice_boat = DaNiceBoat::at(this);
-    let player = crate::platform::in_frame(crate::platform::rel(0x8070_3840u32), || fn_80703840(this));
+    let player = crate::platform::in_frame(crate::platform::rel(0x8070_3840u32), || nice_boat_run_player_mode_machine(this));
     let count = call0_ret(0x8005_FFB0) as i32;
 
     if count != 1 {
@@ -781,7 +781,7 @@ pub unsafe fn fn_80703a40(this: usize) {
             nice_boat.set_unk_e0f(0x10);
         }
         let mut selected = crate::platform::GuestLocal::<i32>::new( 0i32);
-        crate::platform::in_frame(crate::platform::rel(0x8070_3940u32), || fn_80703940(this, (selected.as_mut_ptr() as *mut i32) as usize, player as u32));
+        crate::platform::in_frame(crate::platform::rel(0x8070_3940u32), || nice_boat_build_player_mask(this, (selected.as_mut_ptr() as *mut i32) as usize, player as u32));
         if nice_boat.unk_e08() != 0 {
             nice_boat.set_unk_430(*selected as u8);
         }
@@ -820,11 +820,11 @@ pub unsafe fn fn_80703a40(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80703dc0`], snaps `+0xAC..+0xB4` from `+0xDF0..+0xDF8`, writes
+/// Calls [`da_nice_boat_calc_player_on_ride`], snaps `+0xAC..+0xB4` from `+0xDF0..+0xDF8`, writes
 /// `+0xDFC`, and when `0x800D_9560(this + 0xDBC) != 0` scans the eight-byte
 /// table at `0x807C_C600` for `+0xDDA` and raises sound `0x2AA` through
 /// `0x8019_8C30` at the actor position. Clears `+0xDE2` bit `8` by calling
-/// [`fn_80702a30`].
+/// [`nice_boat_emit_boat_effect_right`].
 ///
 /// # Safety
 /// `this` must be live and the sound manager `0x8042_9D60` initialised.
@@ -832,10 +832,10 @@ pub unsafe fn fn_80703a40(this: usize) {
 /// # Confidence
 /// high - the `rlwinm` bit-3 test, the eight-entry table bounds and the `0x2AA`
 /// cue are literal; the table bytes are `[5,7,0x0D,0x16,0x1A,0x20,0x25,0x2A]`.
-pub unsafe fn fn_80704790(this: usize) {
+pub unsafe fn da_nice_boat_execute_state_rail(this: usize) {
     let nice_boat = DaNiceBoat::at(this);
     let base_actor = DBaseActor::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8070_3DC0u32), || fn_80703dc0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8070_3DC0u32), || da_nice_boat_calc_player_on_ride(this));
     let index = abi_call1!(0x800D_9560, this + DaNiceBoat::OFFSET_UNK_DBC) as i32;
 
     base_actor.pos().set_x(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF0));
@@ -865,7 +865,7 @@ pub unsafe fn fn_80704790(this: usize) {
     }
 
     if nice_boat.unk_de2() & 8 == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8070_2A30u32), || fn_80702a30(this));
+        crate::platform::in_frame(crate::platform::rel(0x8070_2A30u32), || nice_boat_emit_boat_effect_right(this));
     }
 }
 
@@ -896,7 +896,7 @@ pub unsafe fn fn_80704790(this: usize) {
 ///
 /// # Confidence
 /// high - the distinct accessor and all strings are explicit.
-pub unsafe fn fn_80701f80(actor: usize) {
+pub unsafe fn nice_boat_load_flashlight_mask(actor: usize) {
     abi_call6!(
         0x8016_A7F0,
         actor + DaNiceBoat::OFFSET_UNK_54,
@@ -956,7 +956,7 @@ pub unsafe fn fn_80701f80(actor: usize) {
 }
 
 /// Constructs the unnamed `0xE18`-byte boat-light actor whose BRRES loader is
-/// [`fn_80702750`] (`g3d/boat_light_wood.brres`).
+/// [`nice_boat_load_boat_light_model`] (`g3d/boat_light_wood.brres`).
 ///
 /// # Original
 /// `FUN_80701820`, `0x80701820`, 472 bytes,
@@ -979,7 +979,7 @@ pub unsafe fn fn_80701f80(actor: usize) {
 ///
 /// # Confidence
 /// high - every vtable, table geometry and offset is explicit.
-pub unsafe fn fn_80701820() -> usize {
+pub unsafe fn da_nice_boat_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xE18) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -1068,7 +1068,7 @@ pub unsafe fn fn_80701820() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - boat-light object from [`fn_80701820`]; accessor `+0x458`,
+/// * `actor` - boat-light object from [`da_nice_boat_c_class_init`]; accessor `+0x458`,
 ///   resource `+0x474`, model `+0x478`, number `+0x4B8`, fog `+0x4E4`,
 ///   animation `+0x510`.
 ///
@@ -1084,7 +1084,7 @@ pub unsafe fn fn_80701820() -> usize {
 ///
 /// # Confidence
 /// high - every string and binding is explicit.
-pub unsafe fn fn_80702750(actor: usize) {
+pub unsafe fn nice_boat_load_boat_light_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaNiceBoat::OFFSET_UNK_458,
@@ -1223,7 +1223,7 @@ pub unsafe fn fn_80702750(actor: usize) {
 /// high - every offset and vtable is literal. The first `0x8016A740` call
 /// prints no argument; the identical call on `object + 0x54` shows `object` is
 /// its intended `this`.
-pub unsafe fn fn_80701a00(object: usize) -> usize {
+pub unsafe fn nice_boat_construct_light_element_e8(object: usize) -> usize {
     // observed: Ghidra prints no argument for this 0x8016A740 call, but the
     // same inline constructor is used on object + 0x54 below.
     abi_call1!(0x8016_A740, object);
@@ -1263,7 +1263,7 @@ pub unsafe fn fn_80701a00(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the four member destructors are literal.
-pub unsafe fn fn_80701a90(object: usize, free: i32) -> usize {
+pub unsafe fn nice_boat_destroy_light_element_e8(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8016_76A0, object + DBaseActor::OFFSET_POS + 8, 0xFFFF_FFFF);
         abi_call2!(0x8016_9D20, object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0xFFFF_FFFF);
@@ -1298,7 +1298,7 @@ pub unsafe fn fn_80701a90(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every store is literal.
-pub unsafe fn fn_80701b10(object: usize) -> usize {
+pub unsafe fn nice_boat_construct_light_element_90(object: usize) -> usize {
     let nice_boat = DaNiceBoat::at(object);
     abi_call1!(0x8016_A740, object + DaNiceBoat::OFFSET_UNK_58);
     let default = platform::read_u32(crate::platform::rel(0x807C_C530));
@@ -1331,7 +1331,7 @@ pub unsafe fn fn_80701b10(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80701b70(object: usize, free: i32) -> usize {
+pub unsafe fn nice_boat_destroy_light_element_90(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8016_A780, object + DaNiceBoat::OFFSET_UNK_58, 0xFFFF_FFFF);
         if free > 0 {
@@ -1364,7 +1364,7 @@ pub unsafe fn fn_80701b70(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the interface call is literal; `0x80088DD0` prints no argument, so
 /// it is emitted as a zero-argument call rather than a guessed `this`.
-pub unsafe fn fn_80701c10(object: usize) {
+pub unsafe fn nice_boat_rebind_interface_74(object: usize) {
     // r3 = object (0x80701C24).
     platform::call1(0x8008_8DD0, object as u32);
     // observed 0x80701C34: `li r5,2` before the slot-`+0x08` call.
@@ -1394,7 +1394,7 @@ pub unsafe fn fn_80701c10(object: usize) {
 /// # Confidence
 /// high - the four stores and three flag stores are literal; the constants at
 /// `0x807CC544`/`0x807CC548` are opaque colour values.
-pub unsafe fn fn_80701c90(palette: usize) {
+pub unsafe fn nice_boat_init_palette(palette: usize) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let colour = platform::read_u32(crate::platform::rel(0x807C_C544));
     platform::write_u32(palette + SNiceBoatPaletteS::OFFSET_UNK_0, colour);
@@ -1428,7 +1428,7 @@ pub unsafe fn fn_80701c90(palette: usize) {
 ///
 /// # Confidence
 /// high - every store is literal; `+0x0C` is deliberately not written.
-pub unsafe fn fn_80701cd0(palette: usize) {
+pub unsafe fn nice_boat_clear_palette(palette: usize) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let colour = platform::read_u32(crate::platform::rel(0x807C_C544));
     platform::write_u32(palette + SNiceBoatPaletteS::OFFSET_UNK_0, colour);
@@ -1457,7 +1457,7 @@ pub unsafe fn fn_80701cd0(palette: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Updates `+0x14`/`+0x15`, may reset the block through [`fn_80701c90`], and
+/// Updates `+0x14`/`+0x15`, may reset the block through [`nice_boat_init_palette`], and
 /// applies the per-frame fade: `+0x0C` is added to the colour words until the
 /// speed or the resulting value crosses the limits.
 ///
@@ -1468,7 +1468,7 @@ pub unsafe fn fn_80701cd0(palette: usize) {
 /// medium - every branch and store is literal; the roles of
 /// `0x807CC530/44/48/4C/50` as baseline, colour, speed and limit are inferred
 /// from the arithmetic.
-pub unsafe fn fn_80701d10(palette: usize, index: u32) {
+pub unsafe fn nice_boat_switch_palette_index(palette: usize, index: u32) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let previous = s_nice_boat_palette_s.player_index() as i8 as i32;
     s_nice_boat_palette_s.set_player_index_prev(s_nice_boat_palette_s.player_index());
@@ -1484,7 +1484,7 @@ pub unsafe fn fn_80701d10(palette: usize, index: u32) {
                 s_nice_boat_palette_s.set_flag_13(1);
             }
         } else {
-            fn_80701c90(palette);
+            nice_boat_init_palette(palette);
         }
     } else if (previous as u32) < 4 {
         s_nice_boat_palette_s.set_unk_0(baseline);
@@ -1534,7 +1534,7 @@ pub unsafe fn fn_80701d10(palette: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the string, argument order and flag store are literal.
-pub unsafe fn fn_80701e10(palette: usize, position: usize) {
+pub unsafe fn nice_boat_spawn_burst_effect(palette: usize, position: usize) {
     abi_call5!(0x8016_C890, crate::platform::rel(0x8080_4074u32), 0, position, 0, 0);
     SNiceBoatPaletteS::at(palette).set_ready(0);
 }
@@ -1563,7 +1563,7 @@ pub unsafe fn fn_80701e10(palette: usize, position: usize) {
 /// # Confidence
 /// medium - the stores and the event id are literal; `0x80069530` is inferred
 /// to map a palette index to a player handle.
-pub unsafe fn fn_80701e60(palette: usize, position: usize) {
+pub unsafe fn nice_boat_play_current_palette_sound(palette: usize, position: usize) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let player = abi_call1!(
         0x8006_9530,
@@ -1604,8 +1604,8 @@ pub unsafe fn fn_80701e60(palette: usize, position: usize) {
 ///
 /// # Confidence
 /// medium - the stores and the event id are literal; the player-handle call is
-/// the same inferred helper as in [`fn_80701e60`].
-pub unsafe fn fn_80701ef0(palette: usize, position: usize) {
+/// the same inferred helper as in [`nice_boat_play_current_palette_sound`].
+pub unsafe fn nice_boat_play_previous_palette_sound(palette: usize, position: usize) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let player = abi_call1!(
         0x8006_9530,
@@ -1638,17 +1638,17 @@ pub unsafe fn fn_80701ef0(palette: usize, position: usize) {
 ///
 /// # Side effects
 /// Calls the `+0x1C` vtable slot `+0x08` with `object` and priority 7, then
-/// [`fn_80701f80`] (the orbit/light update).
+/// [`nice_boat_load_flashlight_mask`] (the orbit/light update).
 ///
 /// # Safety
 /// `object` must be live and its `+0x1C` vtable valid.
 ///
 /// # Confidence
 /// high - the interface call and the tail call are literal.
-pub unsafe fn fn_807020c0(object: usize) {
+pub unsafe fn nice_boat_rebind_interface_1c(object: usize) {
     // observed 0x807020C8: `li r5,7` before the slot-`+0x08` call.
     vmethod2(object + DaNiceBoat::OFFSET_UNK_1C, 0x08, object as u32, 7);
-    crate::platform::in_frame(crate::platform::rel(0x8070_1F80u32), || fn_80701f80(object));
+    crate::platform::in_frame(crate::platform::rel(0x8070_1F80u32), || nice_boat_load_flashlight_mask(object));
 }
 
 /// Places one boat-light beam: copies the transform and builds its matrix.
@@ -1680,7 +1680,7 @@ pub unsafe fn fn_807020c0(object: usize) {
 /// medium - all stores, matrix calls and the colour-cache guard are literal;
 /// the NW4R entry points (`0x8016EEF0`, `0x8016A170`, `0x8016A150`,
 /// `0x801685E0`) are identified only by their argument shape.
-pub unsafe fn fn_80702110(object: usize, position: usize, heading: i16) {
+pub unsafe fn nice_boat_place_beam(object: usize, position: usize, heading: i16) {
     let m_vec3 = MVec3::at(position);
     let nice_boat = DaNiceBoat::at(object);
     let zero = platform::read_f32(crate::platform::rel(0x807C_C530));
@@ -1702,7 +1702,7 @@ pub unsafe fn fn_80702110(object: usize, position: usize, heading: i16) {
     nice_boat.set_unk_40(full);
 
     // observed: both virtual calls print no argument; the interface object is
-    // the same `+0x1C`/`+0xB4` `this` used by fn_807022d0.
+    // the same `+0x1C`/`+0xB4` `this` used by nice_boat_release_beam_members.
     vmethod0(object + DaNiceBoat::OFFSET_UNK_1C, 0x0C);
     vmethod0(object + DBaseActor::OFFSET_POS + 8, 0x14);
 
@@ -1802,7 +1802,7 @@ pub unsafe fn fn_80702110(object: usize, position: usize, heading: i16) {
 ///
 /// # Confidence
 /// high - both indirect calls are literal.
-pub unsafe fn fn_807022d0(object: usize) {
+pub unsafe fn nice_boat_release_beam_members(object: usize) {
     vmethod0(object + DaNiceBoat::OFFSET_UNK_1C, 0x10);
     vmethod0(object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x14);
 }
@@ -1829,7 +1829,7 @@ pub unsafe fn fn_807022d0(object: usize) {
 ///
 /// # Confidence
 /// high - three literal byte stores.
-pub unsafe fn fn_80702330(record: usize, index: u8) {
+pub unsafe fn nice_boat_set_colour_record_indices(record: usize, index: u8) {
     let s_nice_boat_light_slot_s = SNiceBoatLightSlotS::at(record);
     s_nice_boat_light_slot_s.set_unk_0(index);
     s_nice_boat_light_slot_s.set_light_previous(index);
@@ -1858,7 +1858,7 @@ pub unsafe fn fn_80702330(record: usize, index: u8) {
 ///
 /// # Confidence
 /// high - the two comparisons and the arithmetic shift are literal.
-pub unsafe fn fn_80702350(record: usize) -> u32 {
+pub unsafe fn nice_boat_colour_record_in_range(record: usize) -> u32 {
     if SNiceBoatLightSlotS::at(record).unk_0() < 5 {
         return 1;
     }
@@ -1893,9 +1893,9 @@ pub unsafe fn fn_80702350(record: usize) -> u32 {
 /// medium - all offsets, the `0x90` stride and the index arithmetic are
 /// literal; `0x800D81D0` is an unprototyped light-set call and the first
 /// `0x80702350` call omits its argument in the export.
-pub unsafe fn fn_80702380(record: usize, lights: usize) {
+pub unsafe fn nice_boat_advance_colour_record(record: usize, lights: usize) {
     let s_nice_boat_light_slot_s = SNiceBoatLightSlotS::at(record);
-    if fn_80702350(record) != 0 {
+    if nice_boat_colour_record_in_range(record) != 0 {
         if s_nice_boat_light_slot_s.fade_timer() == 0 {
             let current = s_nice_boat_light_slot_s.unk_0() as usize;
             let previous = s_nice_boat_light_slot_s.light_previous() as usize;
@@ -1949,7 +1949,7 @@ pub unsafe fn fn_80702380(record: usize, lights: usize) {
 ///
 /// # Confidence
 /// high - the guard, the sound id and the flag store are literal.
-pub unsafe fn fn_80702470(record: usize, player: u32) {
+pub unsafe fn nice_boat_start_switch_sound(record: usize, player: u32) {
     if platform::read_u8(record) == 0 {
         abi_call2!(0x800B_3600, player, 0x15);
         platform::write_u8(record, 1);
@@ -1979,7 +1979,7 @@ pub unsafe fn fn_80702470(record: usize, player: u32) {
 ///
 /// # Confidence
 /// high - the guard, the sound id and the flag store are literal.
-pub unsafe fn fn_807024c0(record: usize, player: u32) {
+pub unsafe fn nice_boat_stop_switch_sound(record: usize, player: u32) {
     if platform::read_u8(record) != 0 {
         abi_call3!(0x800B_3750, player, 0x15, 0);
         platform::write_u8(record, 0);
@@ -2007,7 +2007,7 @@ pub unsafe fn fn_807024c0(record: usize, player: u32) {
 ///
 /// # Confidence
 /// high - two literal stores.
-pub unsafe fn fn_80702510(record: usize) {
+pub unsafe fn nice_boat_clear_switch_record(record: usize) {
     SNiceBoatLightSlotS::at(record).set_unk_0(0);
     SNiceBoatLightSlotS::at(record).set_light_previous(0);
 }
@@ -2042,7 +2042,7 @@ pub unsafe fn fn_80702510(record: usize) {
 /// medium - the branch structure and counter are literal; the two one-byte
 /// helpers are called without their second argument in the export, so the
 /// unchanged `player` register is forwarded explicitly.
-pub unsafe fn fn_80702520(
+pub unsafe fn nice_boat_debounce_switch_record(
     record: usize,
     player: u32,
     selected: i32,
@@ -2065,9 +2065,9 @@ pub unsafe fn fn_80702520(
         // through to the 0x80702580 dispatch.
         if !handled {
             if enabled == 0 || player as i32 != selected {
-                crate::platform::in_frame(crate::platform::rel(0x8070_24C0u32), || fn_807024c0(record, player));
+                crate::platform::in_frame(crate::platform::rel(0x8070_24C0u32), || nice_boat_stop_switch_sound(record, player));
             } else {
-                crate::platform::in_frame(crate::platform::rel(0x8070_2470u32), || fn_80702470(record, player));
+                crate::platform::in_frame(crate::platform::rel(0x8070_2470u32), || nice_boat_start_switch_sound(record, player));
             }
         }
     }
@@ -2081,16 +2081,16 @@ pub unsafe fn fn_80702520(
 // started in wave 50. The actor owns five fixed-stride inline arrays and four
 // floating-point effect slots:
 //
-// * `+0x574`: two `0xE8`-byte beam objects (element helpers [`fn_807020c0`],
-//   [`fn_80702110`], [`fn_807022d0`]).
+// * `+0x574`: two `0xE8`-byte beam objects (element helpers [`nice_boat_rebind_interface_1c`],
+//   [`nice_boat_place_beam`], [`nice_boat_release_beam_members`]).
 // * `+0x744`: five `0x90`-byte light objects; a light adds a position at
-//   `+0x78..+0x84` ([`fn_80701c60`]) and an NW4R member at `+0x74`.
+//   `+0x78..+0x84` ([`nice_boat_set_light_position`]) and an NW4R member at `+0x74`.
 // * `+0xA14`: the palette block from wave 50; its 16 three-byte colour records
-//   start at `+0xA2C` and are bound to the lights by [`fn_80702e40`].
+//   start at `+0xA2C` and are bound to the lights by [`nice_boat_push_colour_records`].
 // * `+0xB84`: six `0x5C`-byte player-switch records (init/reset/release
-//   [`fn_807031e0`], [`fn_80703230`], [`fn_80703290`], [`fn_80702f40`]).
+//   [`nice_boat_setup_switch_records`], [`nice_boat_call_switch_record_virtual`], [`nice_boat_release_switch_members`], [`nice_boat_init_switch_records`]).
 // * `+0xDAC`: four two-byte per-player sound state records (helpers
-//   [`fn_80702470`]..[`fn_80702520`], driven by [`fn_80703ca0`]).
+//   [`nice_boat_start_switch_sound`]..[`nice_boat_debounce_switch_record`], driven by [`nice_boat_update_player_sound_records`]).
 // * `+0x430` current player, `+0xE04`/`+0xE06` the previous/current yaw,
 //   `+0xE08`/`+0xE09` the fog flags, `+0xE0E` the player-driven mode and
 //   `+0xE10`/`+0xE11` the switch direction and player mask.
@@ -2123,7 +2123,7 @@ pub unsafe fn fn_80702520(
 /// # Confidence
 /// high - the three word copies, the fourth store and the indirect call are
 /// literal.
-pub unsafe fn fn_80701c60(height: f32, light: usize, position: usize) {
+pub unsafe fn nice_boat_set_light_position(height: f32, light: usize, position: usize) {
     let s_nice_boat_light_s = SNiceBoatLightS::at(light);
     s_nice_boat_light_s.set_pos_x(platform::read_u32(position + MVec3::OFFSET_X));
     s_nice_boat_light_s.set_pos_y(platform::read_u32(position + MVec3::OFFSET_Y));
@@ -2154,7 +2154,7 @@ pub unsafe fn fn_80701c60(height: f32, light: usize, position: usize) {
 ///
 /// # Confidence
 /// high - two literal byte stores.
-pub unsafe fn fn_80702320(record: usize) {
+pub unsafe fn nice_boat_clear_colour_record_indices(record: usize) {
     SNiceBoatLightSlotS::at(record).set_unk_0(0xFF);
     SNiceBoatLightSlotS::at(record).set_light_previous(0xFF);
 }
@@ -2185,7 +2185,7 @@ pub unsafe fn fn_80702320(record: usize) {
 /// medium - every load, store and call is literal; `0x80064AF0` is an
 /// unprototyped angle-conversion helper and the angle order at
 /// `+0x100..+0x104` is inferred from the call shape.
-pub unsafe fn fn_80702970(owner: usize) {
+pub unsafe fn nice_boat_build_beam_matrix(owner: usize) {
     let base_actor = DBaseActor::at(owner);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -2241,7 +2241,7 @@ pub unsafe fn fn_80702970(owner: usize) {
 /// # Confidence
 /// medium - the `105.0` offset, the name pointer `0x808040F8` and the call are
 /// literal; the six-argument effect prototype is inferred from the call shape.
-pub unsafe fn fn_80702a30(owner: usize) {
+pub unsafe fn nice_boat_emit_boat_effect_right(owner: usize) {
     let base_actor = DBaseActor::at(owner);
     let position = crate::platform::GuestLocal::new( [
         base_actor.pos().x() + 105.0,
@@ -2282,7 +2282,7 @@ pub unsafe fn fn_80702a30(owner: usize) {
 /// # Confidence
 /// high - the `0x90` stride, the five-iteration bound and the slot are
 /// literal.
-pub unsafe fn fn_80702d90(owner: usize) {
+pub unsafe fn nice_boat_release_light_members(owner: usize) {
     let mut light = owner + 0x744;
     loop {
         vmethod0(light + 0x74, 0x10);
@@ -2307,7 +2307,7 @@ pub unsafe fn fn_80702d90(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80702320`] on each three-byte record, which writes two `0xFF`
+/// Calls [`nice_boat_clear_colour_record_indices`] on each three-byte record, which writes two `0xFF`
 /// bytes.
 ///
 /// # Safety
@@ -2315,10 +2315,10 @@ pub unsafe fn fn_80702d90(owner: usize) {
 ///
 /// # Confidence
 /// high - the `3` stride, the `0xA5C` bound and the callee are literal.
-pub unsafe fn fn_80702df0(owner: usize) {
+pub unsafe fn nice_boat_clear_all_colour_records(owner: usize) {
     let mut record = owner + 0xA2C;
     loop {
-        fn_80702320(record);
+        nice_boat_clear_colour_record_indices(record);
         record += 3;
         if record >= owner + 0xA5C {
             break;
@@ -2340,7 +2340,7 @@ pub unsafe fn fn_80702df0(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80702380`] once per record; that helper fades the selected
+/// Calls [`nice_boat_advance_colour_record`] once per record; that helper fades the selected
 /// light and advances the record's two indices.
 ///
 /// # Safety
@@ -2350,10 +2350,10 @@ pub unsafe fn fn_80702df0(owner: usize) {
 /// high - the stride, bound and constant second argument are literal. The
 /// export prints the same `+0x744` base for every record, so the light is
 /// deliberately not advanced.
-pub unsafe fn fn_80702e40(owner: usize) {
+pub unsafe fn nice_boat_push_colour_records(owner: usize) {
     let mut record = owner + 0xA2C;
     loop {
-        crate::platform::in_frame(crate::platform::rel(0x8070_2380u32), || fn_80702380(record, owner + 0x744));
+        crate::platform::in_frame(crate::platform::rel(0x8070_2380u32), || nice_boat_advance_colour_record(record, owner + 0x744));
         record += 3;
         if record >= owner + 0xA5C {
             break;
@@ -2383,13 +2383,13 @@ pub unsafe fn fn_80702e40(owner: usize) {
 /// At least one record must be free, and the event manager must be live.
 ///
 /// # Confidence
-/// high - the search loop, [`fn_80702350`]/[`fn_80702330`], the event id
+/// high - the search loop, [`nice_boat_colour_record_in_range`]/[`nice_boat_set_colour_record_indices`], the event id
 /// `0x2AA` and the manager pointer are literal.
-pub unsafe fn fn_80702ea0(owner: usize, player: u32) {
+pub unsafe fn nice_boat_claim_colour_record(owner: usize, player: u32) {
     let mut record = owner + 0xA2C;
     loop {
-        if fn_80702350(record) == 0 {
-            fn_80702330(record, player as u8);
+        if nice_boat_colour_record_in_range(record) == 0 {
+            nice_boat_set_colour_record_indices(record, player as u8);
             break;
         }
         record += 3;
@@ -2438,7 +2438,7 @@ pub unsafe fn fn_80702ea0(owner: usize, player: u32) {
 /// medium - all stores and the loop are literal; the four float arguments are
 /// `0.0` (constant `0x807CC530`) and `0x800DB530` is identified only by its
 /// argument shape.
-pub unsafe fn fn_80702f40(owner: usize) {
+pub unsafe fn nice_boat_init_switch_records(owner: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_C530));
     let mut record = owner + 0xB84;
     loop {
@@ -2484,7 +2484,7 @@ pub unsafe fn fn_80702f40(owner: usize) {
 /// # Confidence
 /// medium - the loop bound and stride are literal; `0x800DAE80` is an
 /// unnamed setup helper for the record's embedded member.
-pub unsafe fn fn_807031e0(owner: usize) {
+pub unsafe fn nice_boat_setup_switch_records(owner: usize) {
     let mut record = owner + 0xB84;
     loop {
         abi_call1!(0x800D_AE80, record);
@@ -2516,7 +2516,7 @@ pub unsafe fn fn_807031e0(owner: usize) {
 ///
 /// # Confidence
 /// high - the `0x5C` stride, the six-record bound and the slot are literal.
-pub unsafe fn fn_80703230(owner: usize) {
+pub unsafe fn nice_boat_call_switch_record_virtual(owner: usize) {
     let mut record = owner + 0xB84;
     loop {
         vmethod0(record, 0x0C);
@@ -2549,7 +2549,7 @@ pub unsafe fn fn_80703230(owner: usize) {
 /// # Confidence
 /// medium - the loop is literal; `0x800DAED0` is named only as the matching
 /// release helper of `0x800DAE80`.
-pub unsafe fn fn_80703290(owner: usize) {
+pub unsafe fn nice_boat_release_switch_members(owner: usize) {
     let mut record = owner + 0xB84;
     loop {
         abi_call1!(0x800D_AED0, record);
@@ -2585,7 +2585,7 @@ pub unsafe fn fn_80703290(owner: usize) {
 /// medium - the branch, the counter and the two calls are literal;
 /// `0x80166EF0` is an unprototyped fade setter and the `+0x14D4` field role is
 /// inferred from its `0..4` range.
-pub unsafe fn fn_807032e0(owner: usize) {
+pub unsafe fn nice_boat_set_light_fade_rate(owner: usize) {
     let mut rate = platform::read_f32(crate::platform::rel(0x807C_C530)); // 0.0f
     let slot = DaNiceBoat::at(owner).unk_430() as i8 as i32 as u32;
     if slot < 4 {
@@ -2595,7 +2595,7 @@ pub unsafe fn fn_807032e0(owner: usize) {
         }
     }
     call_f32_u32x2(0x8016_6EF0, rate, (owner + DaNiceBoat::OFFSET_UNK_4B8) as u32, 0);
-    crate::platform::in_frame(crate::platform::rel(0x8070_1D10u32), || fn_80701d10(owner + DaNiceBoat::OFFSET_UNK_A14, slot));
+    crate::platform::in_frame(crate::platform::rel(0x8070_1D10u32), || nice_boat_switch_palette_index(owner + DaNiceBoat::OFFSET_UNK_A14, slot));
 }
 
 /// Copies up to three bone positions into the palette effect slots.
@@ -2614,7 +2614,7 @@ pub unsafe fn fn_807032e0(owner: usize) {
 ///
 /// # Side effects
 /// For each set gate byte, reads bone 2 or bone 3 of the `+0x478` model, then
-/// calls [`fn_80701e10`], [`fn_80701e60`] or [`fn_80701ef0`] with the
+/// calls [`nice_boat_spawn_burst_effect`], [`nice_boat_play_current_palette_sound`] or [`nice_boat_play_previous_palette_sound`] with the
 /// extracted position.
 ///
 /// # Safety
@@ -2623,7 +2623,7 @@ pub unsafe fn fn_807032e0(owner: usize) {
 /// # Confidence
 /// medium - the gate bytes, the bone indices and the three calls are literal;
 /// the NW4R helpers `0x80168180`/`0x8016F130` are identified by their shape.
-pub unsafe fn fn_80703390(owner: usize) {
+pub unsafe fn nice_boat_copy_bones_to_palette_slots(owner: usize) {
     let nice_boat = DaNiceBoat::at(owner);
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -2640,7 +2640,7 @@ pub unsafe fn fn_80703390(owner: usize) {
             matrix.as_mut_ptr() as u32,
             position.as_mut_ptr() as u32
         );
-        crate::platform::in_frame(crate::platform::rel(0x8070_1E10u32), || fn_80701e10(owner + DaNiceBoat::OFFSET_UNK_A14, position.as_ptr() as usize));
+        crate::platform::in_frame(crate::platform::rel(0x8070_1E10u32), || nice_boat_spawn_burst_effect(owner + DaNiceBoat::OFFSET_UNK_A14, position.as_ptr() as usize));
     }
     if nice_boat.unk_a26() != 0 {
         abi_call3!(
@@ -2654,7 +2654,7 @@ pub unsafe fn fn_80703390(owner: usize) {
             matrix.as_mut_ptr() as u32,
             position.as_mut_ptr() as u32
         );
-        crate::platform::in_frame(crate::platform::rel(0x8070_1E60u32), || fn_80701e60(owner + DaNiceBoat::OFFSET_UNK_A14, position.as_ptr() as usize));
+        crate::platform::in_frame(crate::platform::rel(0x8070_1E60u32), || nice_boat_play_current_palette_sound(owner + DaNiceBoat::OFFSET_UNK_A14, position.as_ptr() as usize));
     }
     if nice_boat.unk_a27() != 0 {
         abi_call3!(
@@ -2668,7 +2668,7 @@ pub unsafe fn fn_80703390(owner: usize) {
             matrix.as_mut_ptr() as u32,
             position.as_mut_ptr() as u32
         );
-        crate::platform::in_frame(crate::platform::rel(0x8070_1EF0u32), || fn_80701ef0(owner + DaNiceBoat::OFFSET_UNK_A14, position.as_ptr() as usize));
+        crate::platform::in_frame(crate::platform::rel(0x8070_1EF0u32), || nice_boat_play_previous_palette_sound(owner + DaNiceBoat::OFFSET_UNK_A14, position.as_ptr() as usize));
     }
 }
 
@@ -2699,7 +2699,7 @@ pub unsafe fn fn_80703390(owner: usize) {
 /// # Confidence
 /// medium - every offset, name pointer and call is literal; the two effect
 /// record builders `0x8023A270`/`0x8023A190` are inferred from their shape.
-pub unsafe fn fn_80703460(owner: usize) -> bool {
+pub unsafe fn nice_boat_create_fog_pair(owner: usize) -> bool {
     let nice_boat = DaNiceBoat::at(owner);
     let created = nice_boat.unk_e08() == 0;
     if created {
@@ -2753,8 +2753,8 @@ pub unsafe fn fn_80703460(owner: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the guards, names and calls are literal; the effect-record
-/// builders are the same inferred pair as in [`fn_80703460`].
-pub unsafe fn fn_80703540(owner: usize) {
+/// builders are the same inferred pair as in [`nice_boat_create_fog_pair`].
+pub unsafe fn nice_boat_release_fog_pair(owner: usize) {
     let nice_boat = DaNiceBoat::at(owner);
     if nice_boat.unk_e08() != 0 {
         let zero = platform::read_f32(crate::platform::rel(0x807C_C530)); // 0.0f
@@ -2812,7 +2812,7 @@ pub unsafe fn fn_80703540(owner: usize) {
 /// # Confidence
 /// medium - the guards, name pointer and stores are literal; the first
 /// `+0x14` call prints no `this` argument, which is restored explicitly.
-pub unsafe fn fn_80703640(owner: usize) {
+pub unsafe fn nice_boat_advance_fog_pair(owner: usize) {
     let nice_boat = DaNiceBoat::at(owner);
     if nice_boat.unk_e08() != 0 {
         // observed: the export prints no argument for the first call; the
@@ -2876,7 +2876,7 @@ pub unsafe fn fn_80703640(owner: usize) {
 /// medium - the mode test, the two mask tests and the beam loop are literal;
 /// the global masks are main.dol state and the fog decision is inferred from
 /// the surrounding bodies.
-pub unsafe fn fn_80703750(owner: usize, mode: u32) {
+pub unsafe fn nice_boat_apply_player_mode(owner: usize, mode: u32) {
     let nice_boat = DaNiceBoat::at(owner);
     nice_boat.set_unk_e0e(mode as u8);
     nice_boat.set_unk_430(0xFF);
@@ -2886,10 +2886,10 @@ pub unsafe fn fn_80703750(owner: usize, mode: u32) {
             && ((SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_4() & platform::read_u32(0x8042_9D24)) != 0
                 || (SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & platform::read_u32(0x8042_9D20)) != 0);
         if active {
-            crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || fn_80703460(owner));
+            crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || nice_boat_create_fog_pair(owner));
         }
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || fn_80703460(owner));
+        crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || nice_boat_create_fog_pair(owner));
     }
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_C594)); // 0.0f
@@ -2897,7 +2897,7 @@ pub unsafe fn fn_80703750(owner: usize, mode: u32) {
     loop {
         SNiceBoatBeamS::at(beam as usize).set_length(zero);
         SNiceBoatBeamS::at(beam as usize).set_width(0x28);
-        crate::platform::in_frame(crate::platform::rel(0x8070_20C0u32), || fn_807020c0(beam));
+        crate::platform::in_frame(crate::platform::rel(0x8070_20C0u32), || nice_boat_rebind_interface_1c(beam));
         beam += 0xE8;
         if beam >= owner + DaNiceBoat::OFFSET_UNK_744 {
             break;
@@ -2920,7 +2920,7 @@ pub unsafe fn fn_80703750(owner: usize, mode: u32) {
 ///
 /// # Side effects
 /// May create or release the fog pair, and always ticks it through
-/// [`fn_80703640`].
+/// [`nice_boat_advance_fog_pair`].
 ///
 /// # Safety
 /// `owner` must be live and the player-mask globals initialised.
@@ -2929,7 +2929,7 @@ pub unsafe fn fn_80703750(owner: usize, mode: u32) {
 /// medium - every branch, mask word and call is literal; the `+0x1B2` global
 /// byte is read as the current player index, which is inferred from the
 /// `0..4` guard.
-pub unsafe fn fn_80703840(owner: usize) -> i32 {
+pub unsafe fn nice_boat_run_player_mode_machine(owner: usize) -> i32 {
     let nice_boat = DaNiceBoat::at(owner);
     let mut result: i32 = -1;
     let mode = nice_boat.unk_e0e() as i32;
@@ -2937,7 +2937,7 @@ pub unsafe fn fn_80703840(owner: usize) -> i32 {
     if mode == 1 {
         let mask_a = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_4() & nice_boat.unk_35c();
         let mask_b = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & platform::read_u32(owner + DActor::OFFSET_UNK_358);
-        if (mask_a != 0 || mask_b != 0) && crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || fn_80703460(owner)) {
+        if (mask_a != 0 || mask_b != 0) && crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || nice_boat_create_fog_pair(owner)) {
             let index = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_6c8() as i8 as i32;
             if (index as u32) < 4 {
                 result = index;
@@ -2947,8 +2947,8 @@ pub unsafe fn fn_80703840(owner: usize) -> i32 {
         let mask_a = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_4() & nice_boat.unk_35c();
         let mask_b = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & platform::read_u32(owner + DActor::OFFSET_UNK_358);
         if mask_a == 0 && mask_b == 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8070_3540u32), || fn_80703540(owner));
-        } else if crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || fn_80703460(owner)) {
+            crate::platform::in_frame(crate::platform::rel(0x8070_3540u32), || nice_boat_release_fog_pair(owner));
+        } else if crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || nice_boat_create_fog_pair(owner)) {
             let index = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_6c8() as i8 as i32;
             if (index as u32) < 4 {
                 result = index;
@@ -2956,7 +2956,7 @@ pub unsafe fn fn_80703840(owner: usize) -> i32 {
         }
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x8070_3640u32), || fn_80703640(owner));
+    crate::platform::in_frame(crate::platform::rel(0x8070_3640u32), || nice_boat_advance_fog_pair(owner));
     result
 }
 
@@ -2987,7 +2987,7 @@ pub unsafe fn fn_80703840(owner: usize) -> i32 {
 /// # Confidence
 /// medium - every call, stride and count is literal; the `0x8016xxxx` resets
 /// are identified only by the offsets they receive.
-pub unsafe fn fn_80704860(object: usize, free: i32) -> usize {
+pub unsafe fn nice_boat_destroy_inline_arrays(object: usize, free: i32) -> usize {
     if object != 0 {
         // observed: 0x802DCA98(array, destructor, stride, count).
         abi_call4!(0x802D_CA98, object + DaNiceBoat::OFFSET_UNK_B84, crate::platform::rel(0x8069_48F0u32), 0x5C, 6);
@@ -3039,7 +3039,7 @@ pub unsafe fn fn_80704860(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the signed test are literal.
-pub unsafe fn fn_80704ce0(object: usize, free: i32) -> usize {
+pub unsafe fn nice_boat_destroy_actor(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -3076,7 +3076,7 @@ pub unsafe fn fn_80704ce0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the bound, the stride, the six pool floats and all seven halfwords
 /// are literal; only the post-initialiser's contract is unknown.
-pub unsafe fn fn_80702aa0(this: usize) {
+pub unsafe fn nice_boat_init_five_display_entries(this: usize) {
     let values = [
         platform::read_f32(crate::platform::rel(0x807C_C598)), // 0.5
         platform::read_f32(crate::platform::rel(0x807C_C59C)), // 100.0
@@ -3108,7 +3108,7 @@ pub unsafe fn fn_80702aa0(this: usize) {
 
 /// Initialises the same five display entries through `0x80088E80`.
 ///
-/// Word-for-word the twin of [`fn_80702aa0`]: same `+0x744..+0xA14` range,
+/// Word-for-word the twin of [`nice_boat_init_five_display_entries`]: same `+0x744..+0xA14` range,
 /// same six floats from `0x807CC588`, same seven halfword stores. The only
 /// difference in the 69-word body is the per-entry callback.
 ///
@@ -3130,8 +3130,8 @@ pub unsafe fn fn_80702aa0(this: usize) {
 /// `this` must be live and the whole `+0x744..+0xA14` range writable.
 ///
 /// # Confidence
-/// high - identical to [`fn_80702aa0`] except for the literal call target.
-pub unsafe fn fn_80702bc0(this: usize) {
+/// high - identical to [`nice_boat_init_five_display_entries`] except for the literal call target.
+pub unsafe fn nice_boat_init_five_display_entries_alt(this: usize) {
     let values = [
         platform::read_f32(crate::platform::rel(0x807C_C598)), // 0.5
         platform::read_f32(crate::platform::rel(0x807C_C59C)), // 100.0
@@ -3165,7 +3165,7 @@ pub unsafe fn fn_80702bc0(this: usize) {
 ///
 /// For each byte of the table `{1, 4, 5, 6, 7}` at `0x807CC57C..0x807CC581`,
 /// asks `0x80168180` for a transform record keyed by that id, extracts a
-/// three-float position with `0x8016F130` and hands it to [`fn_80701c60`] with
+/// three-float position with `0x8016F130` and hands it to [`nice_boat_set_light_position`] with
 /// the height `100.0`.
 ///
 /// # Original
@@ -3181,7 +3181,7 @@ pub unsafe fn fn_80702bc0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Five calls to each of two helpers and five [`fn_80701c60`] calls that write
+/// Five calls to each of two helpers and five [`nice_boat_set_light_position`] calls that write
 /// the light records.
 ///
 /// # Safety
@@ -3191,7 +3191,7 @@ pub unsafe fn fn_80702bc0(this: usize) {
 /// # Confidence
 /// high - all 42 words decode; the loop bound, the byte table, the `0x90` stride
 /// and the three calls are literal, and the export matches.
-pub unsafe fn fn_80702ce0(this: usize) {
+pub unsafe fn nice_boat_rebuild_five_light_records(this: usize) {
     let height = platform::read_f32(crate::platform::rel(0x807C_C5B0)); // observed: 100.0
     let mut light = this + DaNiceBoat::OFFSET_UNK_744;
     let mut id = crate::platform::rel(0x807C_C57C);
@@ -3210,7 +3210,7 @@ pub unsafe fn fn_80702ce0(this: usize) {
         let mut vec = crate::platform::GuestLocal::new( [0.0f32; 3]);
         // unknown: 0x8016F130(&record, &vec3) copies +0xC/+0x1C/+0x2C.
         abi_call2!(0x8016_F130, record.as_ptr() as u32, vec.as_mut_ptr() as u32);
-        fn_80701c60(height, light, vec.as_ptr() as usize);
+        nice_boat_set_light_position(height, light, vec.as_ptr() as usize);
 
         id += 1;
         light += 0x90;
@@ -3246,7 +3246,7 @@ pub unsafe fn fn_80702ce0(this: usize) {
 /// high - the `_savegpr_24` artefact hides `r4` in the C (`*(int *)uVar9`);
 /// the raw `mr r25,r4` and the final `stw r0,0x0(r25)` show it is the `out`
 /// pointer. Every mask shift, tag and list stride is literal.
-pub unsafe fn fn_80703940(this: usize, out: usize, mask: u32) -> u32 {
+pub unsafe fn nice_boat_build_player_mask(this: usize, out: usize, mask: u32) -> u32 {
     let mut result = 0u32;
     if mask < 4 {
         result = 1u32 << mask;
@@ -3318,11 +3318,11 @@ pub unsafe fn fn_80703940(this: usize, out: usize, mask: u32) -> u32 {
 /// medium - the prologue `bl 0x802DCD74` is `_savegpr_28`, so `r3` is `owner`;
 /// every offset, the `8.0`/`25.0` constants, the pane ids and the four-id byte
 /// table are literal, and the ring bounds `0xB84..0xDAC` with stride `0x5C`
-/// match [`fn_807031e0`]/[`fn_80702f40`]. The role of `0x800DB590` (two-point
+/// match [`nice_boat_setup_switch_records`]/[`nice_boat_init_switch_records`]. The role of `0x800DB590` (two-point
 /// segment write) is inferred from its other call sites, and the third
 /// component of each transformed pane point is computed by the original but
 /// never consumed, so it is dropped.
-pub unsafe fn fn_80702fd0(owner: usize) {
+pub unsafe fn nice_boat_layout_switch_segments(owner: usize) {
     let base_actor = DBaseActor::at(owner);
     let actor_x = base_actor.pos().x();
     let actor_y = base_actor.pos().y();

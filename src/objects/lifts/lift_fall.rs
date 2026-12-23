@@ -41,7 +41,7 @@ use crate::game::layouts::{DaLiftFallNode};
 /// that `0x8005FFB0` is a no-argument query (`0x806CA1D0`). `// observed:` the
 /// final expression is Ghidra's signed `count >= limit` idiom; it is reproduced
 /// verbatim.
-pub unsafe fn fn_806ca130(actor: usize) -> u32 {
+pub unsafe fn check_ride_start(actor: usize) -> u32 {
     let mut count = 0i32;
     let mut node = DaLiftFall::at(actor).unk_518() as usize;
     while node != 0 {
@@ -84,7 +84,7 @@ pub unsafe fn fn_806ca130(actor: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// When [`fn_806ca130`] reports enough riders, calls interface virtual `+0x18`
+/// When [`check_ride_start`] reports enough riders, calls interface virtual `+0x18`
 /// with the state object `0x8082D208` (variant `0`) or `0x8082D248` (any other
 /// variant).
 ///
@@ -95,8 +95,8 @@ pub unsafe fn fn_806ca130(actor: usize) -> u32 {
 /// high - the branch and both state objects are explicit; the instruction
 /// stream keeps the incoming actor in `r3` at the `0x806CA130` call
 /// (`0x806CA250`), so the dropped receiver is recovered.
-pub unsafe fn fn_806ca240(actor: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x806C_A130u32), || fn_806ca130(actor)) != 0 {
+pub unsafe fn execute_state_wait_806ca240(actor: usize) {
+    if crate::platform::in_frame(crate::platform::rel(0x806C_A130u32), || check_ride_start(actor)) != 0 {
         if (platform::read_u32(actor + FBase::OFFSET_PARAMS) >> 4) & 0xF == 0 {
             vmethod1(actor + DaLiftFall::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D208));
         } else {
@@ -131,7 +131,7 @@ pub unsafe fn fn_806ca240(actor: usize) {
 /// medium - the timer, the three constants and the settle branch are explicit;
 /// `0x800B2F50` is called with no arguments in the C and is modelled by
 /// [`call0_f32`] as a float-valued query. Its role is `// unknown:`.
-pub unsafe fn fn_806ca300(actor: usize) {
+pub unsafe fn execute_state_guragura(actor: usize) {
     let counter = DaLiftFall::at(actor).unk_580();
     if counter % 3 == 0 {
         let x_amp = platform::read_f32(crate::platform::rel(0x807F_996C)) as f64;
@@ -177,7 +177,7 @@ pub unsafe fn fn_806ca300(actor: usize) {
 /// # Confidence
 /// medium - both call targets and the `r3` receiver are literal; the callees'
 /// contracts are `// unknown:`.
-pub unsafe fn fn_806ca470(this: usize) {
+pub unsafe fn execute_state_fall_806ca470(this: usize) {
     // unknown: both callees take `this` in r3; the export prints no arguments.
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8006_CD40, this);

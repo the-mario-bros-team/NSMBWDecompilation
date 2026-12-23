@@ -32,7 +32,7 @@ use crate::game::layouts::{DBaseActor, DaIceAshiba, DaIceAshibaBase};
 ///
 /// # Confidence
 /// high - both vtable writes are preserved in order.
-pub unsafe fn fn_80691450() -> usize {
+pub unsafe fn class_init_80691450() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x508) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -75,7 +75,7 @@ pub unsafe fn fn_80691450() -> usize {
 /// GQR3 unsigned-16 sample, the `0x807C9D68 = 0.00390625` scale, the sine
 /// helper `0x80237BD0` and the `0x807C9D60 = 1024.0` scale are literal. Only
 /// the low halfword survives the `sth`, so the signed load is modelled as
-/// `read_u16(..) + 0x4B0` (same reduction as `fn_80648710`).
+/// `read_u16(..) + 0x4B0` (same reduction as `b_gpolygon_advance_sine_sample`).
 pub unsafe fn fn_806914d0(this: usize) {
     let ice = DaIceAshiba::at(this);
     let sample = ice.wobble_phase().wrapping_add(0x4B0);

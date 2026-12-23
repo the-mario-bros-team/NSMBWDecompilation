@@ -38,7 +38,7 @@ use crate::game::layouts::{DaLineSpinLiftEntry};
 /// # Confidence
 /// high - the two mover calls, the two word copies and the virtual chain are
 /// explicit.
-pub unsafe fn fn_806eb540(actor: usize) {
+pub unsafe fn execute_state_fall_806eb540(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x604);
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x800C_12B0, position.as_mut_ptr() as u32, actor + 0x604);
@@ -73,7 +73,7 @@ pub unsafe fn fn_806eb540(actor: usize) {
 ///
 /// # Confidence
 /// high - the scan, the latch update and the event are explicit.
-pub unsafe fn fn_806eb600(actor: usize) {
+pub unsafe fn execute_state_wait_806eb600(actor: usize) {
     let mut slot = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut mask = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut held = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -118,7 +118,7 @@ pub unsafe fn fn_806eb600(actor: usize) {
 /// medium - the arithmetic, the two clamps and the four calls are explicit;
 /// `0x80199390`'s owner word and event ids are kept by address, and the
 /// `ldexpf` noise around the float fields is the paired-single artifact.
-pub unsafe fn fn_806eb6b0(actor: usize) {
+pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
     let flag = DaLineSpinLift::at(actor).suppress_event();
     let mut slot = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut mask = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -209,7 +209,7 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every sub-constructor are explicit.
-pub unsafe fn fn_806eab20() -> usize {
+pub unsafe fn class_init_806eab20() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x700) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

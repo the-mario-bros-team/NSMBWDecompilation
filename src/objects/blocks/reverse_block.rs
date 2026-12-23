@@ -24,7 +24,7 @@ use crate::game::layouts::{DaReverseBlockBase};
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8072ac00_FUN_8072ac00.c`
 ///
 /// # Arguments
-/// * `this` - object built by [`fn_8072a8e0`] (the `0x5A8`-byte constructor).
+/// * `this` - object built by [`class_init_8072a8e0`] (the `0x5A8`-byte constructor).
 ///
 /// # Returns
 /// Nothing.
@@ -39,7 +39,7 @@ use crate::game::layouts::{DaReverseBlockBase};
 /// # Confidence
 /// high - the eight stores are literal; the owning class is `// inferred:` from
 /// the constructor size.
-pub unsafe fn fn_8072ac00(this: usize) {
+pub unsafe fn reset_player_data(this: usize) {
     for index in 0..8usize {
         platform::write_u32(this + DaReverseBlock::OFFSET_UNK_584 + index * 4, 0);
     }
@@ -72,7 +72,7 @@ pub unsafe fn fn_8072ac00(this: usize) {
 /// # Confidence
 /// medium - the reads and the single store are literal; the "second word" role
 /// and the asymmetry of the two branches are `// unknown:`.
-pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
+pub unsafe fn update_player(actor: usize, rider: usize, slot: u32) {
     let base = actor + slot as usize * 8;
     let first = DaReverseBlockBase::at(base as usize).unk_584();
     let second = DaReverseBlockBase::at(base as usize).unk_588();
@@ -121,7 +121,7 @@ pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
 /// # Confidence
 /// high - allocation and every call offset are explicit; the class identity
 /// is `// unknown:`.
-pub unsafe fn fn_8072a8e0() -> usize {
+pub unsafe fn class_init_8072a8e0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5A8) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

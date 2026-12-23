@@ -580,7 +580,7 @@ pub unsafe fn fn_80691420(interface: usize, object: u32) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80690570_FUN_80690570.c`
 ///
 /// # Arguments
-/// - `actor`: `Mask_flashlight_obake` actor built by [`fn_806901b0`]; model
+/// - `actor`: `Mask_flashlight_obake` actor built by [`class_init_806901b0`]; model
 ///   interface `+0x1C`, model block `+0x74`.
 ///
 /// # Returns

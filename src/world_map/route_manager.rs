@@ -1,6 +1,6 @@
 //! `dWmRouteManager_c`: the walker along a world-map route, 4 functions.
 //!
-//! Start at [`fn_80103d90`] (its first function). The fields are typed by the
+//! Start at [`d_wm_route_manager_update_end_pos`] (its first function). The fields are typed by the
 //! [`DWmRouteManager`] view of guest memory
 //! (`layouts/worldmap/dWmRouteManager_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -38,7 +38,7 @@ use crate::game::layouts::{DWmRouteManager};
 ///
 /// # Confidence
 /// high - three loads and three stores, order preserved.
-pub unsafe fn fn_80103d90(dst: usize, src: usize) {
+pub unsafe fn d_wm_route_manager_update_end_pos(dst: usize, src: usize) {
     let route = DWmRouteManager::at(dst);
     let y = platform::read_u32(src + 4);
     let z = platform::read_u32(src + 8);
@@ -74,7 +74,7 @@ pub unsafe fn fn_80103d90(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - three constant copies; both r2 values are resolved.
-pub unsafe fn fn_80103e20(param_1: usize) {
+pub unsafe fn d_wm_route_manager_reset_route(param_1: usize) {
     let route = DWmRouteManager::at(param_1);
     // observed: one load of 0.0 is reused for both +0x28 and +0x2C.
     let zero = platform::read_u32(R2_5EB8_ZERO);
@@ -172,7 +172,7 @@ pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
 /// * `query` - address of the 3-float query vector.
 ///
 /// # Returns
-/// Result of [`fn_80106c70`].
+/// Result of [`d_wm_spline_get_length_to`].
 ///
 /// # Side effects
 /// None beyond the callee.
@@ -185,5 +185,5 @@ pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
 /// medium - the second argument is inferred from the only caller.
 pub unsafe fn wm_effect_weight(record: usize, query: usize) -> f64 {
     let route = DWmRouteManager::at(record);
-    fn_80106c70(route.unk_4() as usize, query)
+    d_wm_spline_get_length_to(route.unk_4() as usize, query)
 }

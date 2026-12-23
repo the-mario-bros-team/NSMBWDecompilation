@@ -40,7 +40,7 @@ const VTABLE_540_ACTOR: u32 = 0x80B3_AC00;
 ///
 /// # Confidence
 /// high - the size, the vtable and both calls are literal.
-pub unsafe fn fn_80a25f30() -> usize {
+pub unsafe fn da_en_blur_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x540) as usize;
     let blur_act = DaEnBlur::at(actor as usize);
     if actor != 0 {

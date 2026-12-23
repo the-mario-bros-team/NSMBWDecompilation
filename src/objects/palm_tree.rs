@@ -37,7 +37,7 @@ use crate::game::layouts::{DaPalmTreeNode, DaPalmTreePosition, DaPalmTreeSource}
 /// # Confidence
 /// high - allocation and every store are explicit; the class name is
 /// `// inferred:` from the adjacent `obj_yashi` loader.
-pub unsafe fn fn_8071ec20() -> usize {
+pub unsafe fn class_init_8071ec20() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x560) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

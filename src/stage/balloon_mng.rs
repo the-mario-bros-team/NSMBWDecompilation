@@ -43,7 +43,7 @@ use crate::game::player::*;
 ///
 /// # Confidence
 /// high - the bounded loop and the single store are literal.
-pub unsafe fn fn_8006c0e0(this: usize, id: u32) {
+pub unsafe fn d_balloon_mng_set_item_id(this: usize, id: u32) {
     let mut index = 0usize;
     while index < 5 {
         let slot = this + DBalloonMng::OFFSET_UNK_4 + index * 4;
@@ -61,7 +61,7 @@ pub unsafe fn fn_8006c0e0(this: usize, id: u32) {
 
 /// Prunes the five-slot table and reports whether every slot is occupied.
 ///
-/// A non-zero slot is resolved through [`crate::resource::registry::fn_80162d00`];
+/// A non-zero slot is resolved through [`crate::resource::registry::f_manager_search_base_by_id`];
 /// when the registry no longer knows the id the slot is cleared. Live slots are
 /// then counted and the count is folded into a single bit with
 /// `cntlzw(count - 5) >> 5`, which is `1` only for exactly five live ids.
@@ -90,13 +90,13 @@ pub unsafe fn fn_8006c0e0(this: usize, id: u32) {
 /// # Confidence
 /// high - the loop, the reload of the slot after the write, and the
 /// `cntlzw`/`rlwinm` fold are literal.
-pub unsafe fn fn_8006c120(this: usize) -> u32 {
+pub unsafe fn d_balloon_mng_item_max_check(this: usize) -> u32 {
     let mut live = 0u32;
     let mut index = 0usize;
     while index < 5 {
         let slot = this + DBalloonMng::OFFSET_UNK_4 + index * 4;
         let id = platform::read_u32(slot);
-        if id != 0 && crate::platform::in_frame(0x8016_2D00, || crate::resource::registry::fn_80162d00(id)) == 0 {
+        if id != 0 && crate::platform::in_frame(0x8016_2D00, || crate::resource::registry::f_manager_search_base_by_id(id)) == 0 {
             platform::write_u32(slot, 0);
         }
         if platform::read_u32(slot) != 0 {

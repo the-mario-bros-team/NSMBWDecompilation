@@ -1,9 +1,9 @@
 //! daEnLandBarrel_c: the land barrel enemy (class from the StateID strings in the scan and src/enemies/land_barrel.rs; the Rust doc comments say daEnKuribo_c, which is a copy error).
-//! States: Move (walking), Air and Air_1st (airborne), Break (fn_80ab6430, which ends with a call to the removal helper).
+//! States: Move (walking), Air and Air_1st (airborne), Break (da_en_land_barrel_initialize_state_break, which ends with a call to the removal helper).
 //! Model: g3d/lift_taru.brres, loaded by fn_80ab5350 into a frame heap; the smdl is built in place in alloc_kuribo_actor.
-//! Per-frame handlers: fn_80ab5f20 (Air_1st), fn_80ab60a0 (Air), fn_80ab6280 (Move); the shared tilt steps are fn_80ab5bd0 and fn_80ab5c70.
-//! Contact: fn_80ab56d0 is the collision predicate; fn_80ab5710 is the two-actor bounce exchange.
-//! Start at fn_80ab5f20 and fn_80ab6280 for the state logic, and at fn_80ab5350 for the model.
+//! Per-frame handlers: da_en_land_barrel_execute_state_air_1st (Air_1st), da_en_land_barrel_execute_state_air (Air), da_en_land_barrel_execute_state_move (Move); the shared tilt steps are fn_80ab5bd0 and fn_80ab5c70.
+//! Contact: da_en_land_barrel_hit_callback_shell is the collision predicate; fn_80ab5710 is the two-actor bounce exchange.
+//! Start at da_en_land_barrel_execute_state_air_1st and da_en_land_barrel_execute_state_move for the state logic, and at fn_80ab5350 for the model.
 
 #![allow(unused_imports)]
 
@@ -84,7 +84,7 @@ const SND_OBJCT_CMN_MAP_HOLD_SOUND: usize = 0x8019_9390;
 /// # Confidence
 /// medium - the flow is explicit but the state role and table constants are
 /// inferred from the cluster; no StateID string is attached to this address.
-pub unsafe fn fn_80ab5f20(actor: usize) {
+pub unsafe fn da_en_land_barrel_execute_state_air_1st(actor: usize) {
     let barrel = DaEnLandBarrel::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -147,7 +147,7 @@ pub unsafe fn fn_80ab5f20(actor: usize) {
 ///
 /// # Confidence
 /// medium - explicit flow, but the handler's StateID is not recoverable.
-pub unsafe fn fn_80ab60a0(actor: usize) {
+pub unsafe fn da_en_land_barrel_execute_state_air(actor: usize) {
     let barrel = DaEnLandBarrel::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -236,7 +236,7 @@ pub unsafe fn fn_80ab60a0(actor: usize) {
 ///
 /// # Confidence
 /// medium - explicit flow, but the handler's StateID is not recoverable.
-pub unsafe fn fn_80ab6280(actor: usize) {
+pub unsafe fn da_en_land_barrel_execute_state_move(actor: usize) {
     let barrel = DaEnLandBarrel::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -328,7 +328,7 @@ pub unsafe fn fn_80ab6280(actor: usize) {
 /// # Confidence
 /// medium - the effect/sound/removal sequence is explicit; the exact StateID
 /// that owns it is inferred from the cluster.
-pub unsafe fn fn_80ab6430(actor: usize) {
+pub unsafe fn da_en_land_barrel_initialize_state_break(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([0u8; 12]);
     platform::write_u32(position.as_mut_ptr() as usize, body.pos().x().to_bits());
@@ -381,7 +381,7 @@ pub unsafe fn fn_80ab6430(actor: usize) {
 /// # Confidence
 /// medium - the stores are literal; the two virtual-method roles are inferred
 /// from their slots (`+0x2C`, `+0x18`).
-pub unsafe fn fn_80ab6020(actor: usize) {
+pub unsafe fn da_en_land_barrel_initialize_state_air(actor: usize) {
     let barrel = DaEnLandBarrel::at(actor);
     let multi = DActorMultiState::at(actor);
     let body = DBaseActor::at(actor);
@@ -613,7 +613,7 @@ pub unsafe fn fn_80ab54b0(actor: usize) {
 /// # Confidence
 /// medium - the comparison and the conditional call are literal, but the
 /// `0x156` id's meaning and the recovered `actor` argument are inferred.
-pub unsafe fn fn_80ab56d0(actor: usize, _other: usize, contact: usize) -> bool {
+pub unsafe fn da_en_land_barrel_hit_callback_shell(actor: usize, _other: usize, contact: usize) -> bool {
     let target = platform::read_u32(contact + 4) as usize;
     let different = platform::read_u16(target + 8) != 0x156;
     if different {
@@ -877,7 +877,7 @@ pub unsafe fn fn_80ab5d30(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-identical to [`fn_80ab4fc0`].
-pub unsafe fn fn_80ab6a50(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_land_barrel_create_80ab6a50(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -907,7 +907,7 @@ pub unsafe fn fn_80ab6a50(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// medium - visible call exact, and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80ab6b70(object: u32, state: u32) {
+pub unsafe fn da_en_land_barrel_draw(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
@@ -931,8 +931,8 @@ pub unsafe fn fn_80ab6b70(object: u32, state: u32) {
 /// Same modelled `r12` convention as [`fn_80ab50e0`].
 ///
 /// # Confidence
-/// medium - byte-for-byte identical to [`fn_80ab6b70`].
-pub unsafe fn fn_80ab6ba0(object: u32, state: u32) {
+/// medium - byte-for-byte identical to [`da_en_land_barrel_draw`].
+pub unsafe fn da_en_land_barrel_pre_draw(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }

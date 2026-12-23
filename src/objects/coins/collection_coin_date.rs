@@ -45,7 +45,7 @@ use crate::game::layouts::{DCollectionCoinDateOwner};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the descriptor context at `0x80823200`.
-pub unsafe fn fn_80608f20(actor: usize) -> usize {
+pub unsafe fn d_collection_coin_date_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807D_2A90));
@@ -452,7 +452,7 @@ pub unsafe fn fn_80609370(this: usize) -> u32 {
 /// # Confidence
 /// high - the refresh call, the `+0x18` slot, the receiver `this + 0x208` and
 /// the descriptor address `0x8082_3240` are all literal.
-pub unsafe fn fn_80609860(this: usize) {
+pub unsafe fn execute_state_on_stage_setup_80609860(this: usize) {
     // observed: r3 still holds `this` at the `bl 0x80609440`.
     crate::platform::in_frame(crate::platform::rel(0x8060_9440u32), || fn_80609440(this));
     // observed: the descriptor name string at 0x807D2C88 is
@@ -487,7 +487,7 @@ pub unsafe fn fn_80609860(this: usize) {
 /// # Confidence
 /// high - both latch tests, the `+0x28B` store and the descriptor address are
 /// literal; only the two latch roles are inferred from their call sites.
-pub unsafe fn fn_806098e0(this: usize) {
+pub unsafe fn execute_state_now_disp(this: usize) {
     if crate::game::layouts::DActor::at(this as usize).bc().unk_9f() != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8060_9440u32), || fn_80609440(this));
         crate::game::layouts::DActor::at(this as usize).bc().set_unk_9f(0);

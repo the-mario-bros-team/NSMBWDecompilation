@@ -11,7 +11,7 @@ use crate::ui::hud::*;
 
 /// Constructs the `wipeKuppa` transition scene.
 ///
-/// Same shape as [`fn_8001b3a0`] with the Kuppa vtable, the SDA slot at
+/// Same shape as [`d_wipe_circle_construct`] with the Kuppa vtable, the SDA slot at
 /// `0x80429C40`, and a build flag at `+0x1B8`.
 ///
 /// # Original
@@ -33,8 +33,8 @@ use crate::ui::hud::*;
 /// `this` writable through `+0x1B8`, `colour` readable for one word.
 ///
 /// # Confidence
-/// medium - same two-operand base-constructor call as [`fn_8001b3a0`].
-pub unsafe fn fn_8001c170(this: usize, colour: usize, status: u32) -> usize {
+/// medium - same two-operand base-constructor call as [`d_wipe_circle_construct`].
+pub unsafe fn d_wipe_kuppa_construct(this: usize, colour: usize, status: u32) -> usize {
     let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
     // observed: `r5` (the `EStatus`) passes through to `0x8016DC00` untouched.
     platform::call3(
@@ -76,7 +76,7 @@ pub unsafe fn fn_8001c170(this: usize, colour: usize, status: u32) -> usize {
 /// # Confidence
 /// medium - the layout names and two-element binds are literal, but the SDA
 /// animation/pane tables are unnamed.
-pub unsafe fn fn_8001c240(this: usize) -> u32 {
+pub unsafe fn d_wipe_kuppa_create_layout(this: usize) -> u32 {
     let wipe_kuppa = DWipeKuppa::at(this);
     if wipe_kuppa.unk_1b8() != 0 {
         return 1;

@@ -118,7 +118,7 @@ pub unsafe fn fn_80715930(actor: usize) {
 /// # Confidence
 /// high - every offset, vtable and constant is literal; the class name is
 /// `// inferred:` from the `boss_morton_ashiba` loader [`fn_80715930`].
-pub unsafe fn fn_80715840(actor: usize) -> usize {
+pub unsafe fn da_obj_morton_da_obj_morton_c(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_7650));
     abi_call1!(0x8006_9020, actor + DaObjMorton::OFFSET_ALLOCATOR_524);
@@ -452,7 +452,7 @@ pub unsafe fn fn_807160b0(effect: usize, mode: i32) {
 // ---------------------------------------------------------------------------
 //
 // These bodies continue the `0x7C8`-byte Morton pillar whose constructor is
-// [`fn_80715840`] and whose loader is [`fn_80715930`]. `+0x544` is the model,
+// [`da_obj_morton_da_obj_morton_c`] and whose loader is [`fn_80715930`]. `+0x544` is the model,
 // `+0x634`/`+0x638` the magic holder and its binding, `+0x644` the animation
 // block, `+0x670` the base height, `+0x680` the armed height, `+0x6D4`/`+0x6D6`
 // the current/target angle pair and `+0x7C4` a halfword counter. The E8-vector at
@@ -528,7 +528,7 @@ pub unsafe fn fn_80715e20(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the handle, the height constant and the call order are literal.
-pub unsafe fn fn_80716240(actor: usize) {
+pub unsafe fn da_obj_morton_initialize_state_demo_wait(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [DaObjMorton::at(actor as usize).unk_634()]);
     DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CD0C)));
     abi_call5!(
@@ -569,7 +569,7 @@ pub unsafe fn fn_80716240(actor: usize) {
 ///
 /// # Confidence
 /// high - two literal virtual calls.
-pub unsafe fn fn_807162e0(actor: usize) {
+pub unsafe fn da_obj_morton_execute_state_demo_wait(actor: usize) {
     vmethod0(actor + DaObjMorton::OFFSET_MODEL, 0x1C);
     vmethod0(actor + DaObjMorton::OFFSET_TEX_SRT_ANIM, 0x14);
 }
@@ -602,7 +602,7 @@ pub unsafe fn fn_807162e0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and constants (`600.0`, `300.0`, `15.9`, `160.0`) are
 /// literal; `0x800955F0` receives the actor by inference from the field use.
-pub unsafe fn fn_807164b0(actor: usize) {
+pub unsafe fn da_obj_morton_execute_state_attack_side(actor: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_CD30));
     let span = platform::read_f32(crate::platform::rel(0x807C_CCB8));
     let height = DaObjMorton::at(actor as usize).unk_7c4() as i32 as f32;
@@ -649,7 +649,7 @@ pub unsafe fn fn_807164b0(actor: usize) {
 /// # Confidence
 /// medium - the comparison, the clamp and the state id are literal; the lost
 /// receiver of `0x800955F0` is supplied from the surrounding fields.
-pub unsafe fn fn_807166b0(actor: usize) {
+pub unsafe fn da_obj_morton_execute_state_attack_side_en(actor: usize) {
     // observed: Ghidra prints `func_0x800955f0();`; the update body operates on
     // the same actor whose height is tested next.
     abi_call1!(0x8009_55F0, actor);
@@ -683,7 +683,7 @@ pub unsafe fn fn_807166b0(actor: usize) {
 /// # Confidence
 /// medium - the offset constant, clamp and state id are literal; the lost
 /// receiver of `0x800955F0` is supplied from the surrounding fields.
-pub unsafe fn fn_80716750(actor: usize) {
+pub unsafe fn da_obj_morton_execute_state_attack_center(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     let ceiling = DaObjMorton::at(actor as usize).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CCC8));
     if DBaseActor::at(actor as usize).pos().y() < ceiling {
@@ -695,7 +695,7 @@ pub unsafe fn fn_80716750(actor: usize) {
 
 /// Sinks the pillar to its base height and arms state `0x8082FAE0`.
 ///
-/// Mirror image of [`fn_807166b0`]: it triggers when the pillar is *above* `+0x670`.
+/// Mirror image of [`da_obj_morton_execute_state_attack_side_en`]: it triggers when the pillar is *above* `+0x670`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80716860` at `0x80716860` (92 bytes)
@@ -718,7 +718,7 @@ pub unsafe fn fn_80716750(actor: usize) {
 /// # Confidence
 /// medium - the reversed comparison, the clamp and the state id are literal; the
 /// lost receiver of `0x800955F0` is supplied from the surrounding fields.
-pub unsafe fn fn_80716860(actor: usize) {
+pub unsafe fn da_obj_morton_execute_state_attack_center_en(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     if DaObjMorton::at(actor as usize).floor_y() < DBaseActor::at(actor as usize).pos().y() {
         DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).floor_y());
@@ -751,7 +751,7 @@ pub unsafe fn fn_80716860(actor: usize) {
 /// # Confidence
 /// medium - the field, the clamp and the state id are literal; the lost receiver
 /// of `0x800955F0` is supplied from the surrounding fields.
-pub unsafe fn fn_807168f0(actor: usize) {
+pub unsafe fn da_obj_morton_execute_state_dent(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     if DBaseActor::at(actor as usize).pos().y() < DaObjMorton::at(actor as usize).dent_floor_y() {
         DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).dent_floor_y());
@@ -788,7 +788,7 @@ pub unsafe fn fn_807168f0(actor: usize) {
 /// # Confidence
 /// medium - every store, both ids and all four calls are literal; the roles of
 /// the two BSS unit cells and of ids `1397`/`1` are inferred.
-pub unsafe fn fn_80716590(this: usize) {
+pub unsafe fn da_obj_morton_initialize_state_attack_side_wait(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_CD30)); // observed: 0.0
     DBaseActor::at(this as usize).speed().set_x(zero);
     DBaseActor::at(this as usize).speed().set_y(zero);
@@ -813,8 +813,8 @@ pub unsafe fn fn_80716590(this: usize) {
 
 /// Sinks the pillar to its armed height `+0x670` and arms state `0x8082FAE0`.
 ///
-/// Byte-identical to [`fn_80716860`]; the only difference between the two
-/// copies is their address. Mirror image of [`fn_807166b0`], which triggers
+/// Byte-identical to [`da_obj_morton_execute_state_attack_center_en`]; the only difference between the two
+/// copies is their address. Mirror image of [`da_obj_morton_execute_state_attack_side_en`], which triggers
 /// while the pillar is *below* `+0x670`.
 ///
 /// # Original
@@ -839,8 +839,8 @@ pub unsafe fn fn_80716590(this: usize) {
 /// # Confidence
 /// medium - the reversed `fcmpo`/`bc 4,1` test, the clamp and the state id
 /// `0x8082FAE0` are literal; the lost receiver of `0x800955F0` is supplied
-/// from the fields the same body tests, as in [`fn_80716860`].
-pub unsafe fn fn_807169e0(actor: usize) {
+/// from the fields the same body tests, as in [`da_obj_morton_execute_state_attack_center_en`].
+pub unsafe fn da_obj_morton_execute_state_dent_en(actor: usize) {
     // observed: Ghidra prints `func_0x800955f0();`; the raw words leave r3
     // holding the actor that is tested on the next instruction pair.
     abi_call1!(0x8009_55F0, actor);
@@ -853,8 +853,8 @@ pub unsafe fn fn_807169e0(actor: usize) {
 
 /// Sinks the pillar to its armed height `+0x690` and arms state `0x8082FEA0`.
 ///
-/// Twin of [`fn_807169e0`] with the second armed height, and the sink-direction
-/// counterpart of [`fn_807168f0`] (`+0x680` -> `0x8082FDE0`, which *raises*
+/// Twin of [`da_obj_morton_execute_state_dent_en`] with the second armed height, and the sink-direction
+/// counterpart of [`da_obj_morton_execute_state_dent`] (`+0x680` -> `0x8082FDE0`, which *raises*
 /// instead).
 ///
 /// # Original
@@ -879,9 +879,9 @@ pub unsafe fn fn_807169e0(actor: usize) {
 /// # Confidence
 /// medium - the `40810024` (`bc 4,1`) test, the `+0x690` field, the clamp and
 /// the state id `0x8082FEA0` (`lis 0x8083` + `addi -0x160`) are literal; the
-/// lost receiver of `0x800955F0` is supplied as in [`fn_807169e0`].
-pub unsafe fn fn_80716a70(actor: usize) {
-    // observed: same lost `this` as fn_807169e0.
+/// lost receiver of `0x800955F0` is supplied as in [`da_obj_morton_execute_state_dent_en`].
+pub unsafe fn da_obj_morton_execute_state_bulge(actor: usize) {
+    // observed: same lost `this` as da_obj_morton_execute_state_dent_en.
     abi_call1!(0x8009_55F0, actor);
     if DaObjMorton::at(actor as usize).bulge_limit_y() < DBaseActor::at(actor as usize).pos().y() {
         DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).bulge_limit_y());
@@ -916,7 +916,7 @@ pub unsafe fn fn_80716a70(actor: usize) {
 /// `0x8082_FAE0` (`lis 0x8083` / `addi -1312`) token were read from the raw
 /// words; `r3` is unchanged between the prologue and the first `bl`, so the
 /// helper takes `this`.
-pub unsafe fn fn_80716b60(this: usize) {
+pub unsafe fn da_obj_morton_execute_state_bulge_en(this: usize) {
     abi_call1!(0x8009_55F0, this);
     // observed: the ceiling at +0x670 is the shipped clamp value; its meaning
     // is // unknown: beyond "height limit".
@@ -942,7 +942,7 @@ pub unsafe fn fn_80716b60(this: usize) {
 /// Nothing; the constructor result is discarded.
 ///
 /// # Side effects
-/// Requests `0x7C8` bytes from `0x801628C0` and calls [`fn_80715840`] when the
+/// Requests `0x7C8` bytes from `0x801628C0` and calls [`da_obj_morton_da_obj_morton_c`] when the
 /// allocation succeeds.
 ///
 /// # Safety
@@ -950,10 +950,10 @@ pub unsafe fn fn_80716b60(this: usize) {
 ///
 /// # Confidence
 /// high - the size, the guard and the call are literal.
-pub unsafe fn fn_80715810() -> usize {
+pub unsafe fn da_obj_morton_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x7C8);
     if object != 0 {
-        platform::in_frame(crate::platform::rel(0x8071_5840u32), || fn_80715840(object as usize));
+        platform::in_frame(crate::platform::rel(0x8071_5840u32), || da_obj_morton_da_obj_morton_c(object as usize));
     }
     object as usize // r3: the new actor (the constructor returns it), or 0
 }

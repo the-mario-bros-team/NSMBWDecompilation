@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the slots, the guard and the descriptor are literal; the descriptor
 /// is a state name whose text was not recovered.
-pub unsafe fn fn_80688990(actor: usize) {
+pub unsafe fn da_foo_ball_execute_state_ready(actor: usize) {
     if DaFooBall::at(actor).unk_570() != 0 {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_A9B0));
         vmethod0(actor + DaFooBall::OFFSET_UNK_394, 0x1C);
@@ -56,8 +56,8 @@ pub unsafe fn fn_80688990(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Adds `0.005` to `+0x560`, clamps it at `0.1`, runs [`fn_806888c0`], the
-/// generic mover `0x800955F0` and [`fn_80688920`], advances both angles by
+/// Adds `0.005` to `+0x560`, clamps it at `0.1`, runs [`foo_ball_step_field_to_target`], the
+/// generic mover `0x800955F0` and [`foo_ball_copy_position_x`], advances both angles by
 /// `0x400`, and then selects a band speed at `+0xF8`: `1.5` between `+48` and
 /// `+80` above `+0x578`, `0.5` at or above `+64`, and no write below `+48`;
 /// at or above `+80` it instead dispatches virtual `+0xD4` with `0x8082A9F0`.
@@ -69,7 +69,7 @@ pub unsafe fn fn_80688990(actor: usize) {
 /// high - every constant was read from the image (`0x807C99CC` = `0.005`,
 /// `0x807C99D0` = `0.1`, `0x807C99D4` = `80`, `0x807C99D8` = `48`,
 /// `0x807C99DC` = `1.5`, `0x807C99E0` = `64`, `0x807C99E4` = `0.5`).
-pub unsafe fn fn_80688a40(actor: usize) {
+pub unsafe fn da_foo_ball_execute_state_rise(actor: usize) {
     let foo_ball = DaFooBall::at(actor);
     let base_actor = DBaseActor::at(actor);
     let limit = platform::read_f32(crate::platform::rel(0x807C_99D0));
@@ -79,9 +79,9 @@ pub unsafe fn fn_80688a40(actor: usize) {
         foo_ball.set_unk_560(limit);
     }
 
-    fn_806888c0(actor);
+    foo_ball_step_field_to_target(actor);
     abi_call1!(0x8009_55F0, actor);
-    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || foo_ball_copy_position_x(actor));
 
     let base = foo_ball.unk_578();
     let level = base_actor.pos().y();
@@ -116,7 +116,7 @@ pub unsafe fn fn_80688a40(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_806888c0`], `0x800955F0` and [`fn_80688920`], advances both angles
+/// Runs [`foo_ball_step_field_to_target`], `0x800955F0` and [`foo_ball_copy_position_x`], advances both angles
 /// by `0x400`, and dispatches virtual `+0xD4` with `0x8082AA70` when
 /// `+0xB0 <= +0x578`.
 ///
@@ -124,13 +124,13 @@ pub unsafe fn fn_80688a40(actor: usize) {
 /// `actor` must be live.
 ///
 /// # Confidence
-/// medium - the export prints [`fn_806888c0`] without its argument; the
+/// medium - the export prints [`foo_ball_step_field_to_target`] without its argument; the
 /// receiver is the same `param_1` the two neighbouring calls use.
-pub unsafe fn fn_80688d50(actor: usize) {
+pub unsafe fn da_foo_ball_execute_state_fall(actor: usize) {
     let base_actor = DBaseActor::at(actor);
-    fn_806888c0(actor);
+    foo_ball_step_field_to_target(actor);
     abi_call1!(0x8009_55F0, actor);
-    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || foo_ball_copy_position_x(actor));
 
     platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, (base_actor.angle().y() as u16).wrapping_add(0x400));
     platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(0x400));
@@ -165,7 +165,7 @@ pub unsafe fn fn_80688d50(actor: usize) {
 /// # Confidence
 /// medium - the stores and constants are literal; the export prints the `+0x98`
 /// dispatch without its receiver, which is `param_1` in `r3`.
-pub unsafe fn fn_80688f80(actor: usize) {
+pub unsafe fn da_foo_ball_initialize_state_drop(actor: usize) {
     actor_method0(actor, 0x98);
 
     platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET, platform::read_u32(crate::platform::rel(0x807C_9998)));
@@ -190,7 +190,7 @@ pub unsafe fn fn_80688f80(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_806888c0`] and `0x800955F0`, advances both angles by `0x400` when
+/// Runs [`foo_ball_step_field_to_target`] and `0x800955F0`, advances both angles by `0x400` when
 /// `+0x56C` is clear and by `0x280` when it is set, aims at the player through
 /// `0x80097170` with speed `1.0`, and then compares `+0xB0` against the ground
 /// surface at `0x80429E00` (`+0x3C - +0x44 - 32`). Above that line it runs the
@@ -204,10 +204,10 @@ pub unsafe fn fn_80688f80(actor: usize) {
 /// # Confidence
 /// high - the two angle steps, the probe, the ground expression and the latch
 /// write are literal; only the callee identities are unresolved.
-pub unsafe fn fn_80689000(actor: usize) {
+pub unsafe fn da_foo_ball_execute_state_drop(actor: usize) {
     let foo_ball = DaFooBall::at(actor);
     let base_actor = DBaseActor::at(actor);
-    fn_806888c0(actor);
+    foo_ball_step_field_to_target(actor);
     abi_call1!(0x8009_55F0, actor);
 
     let step = if foo_ball.unk_56c() == 0 { 0x400 } else { 0x280 };
@@ -267,7 +267,7 @@ pub unsafe fn fn_80689000(actor: usize) {
 /// # Confidence
 /// medium - all arguments are literal, but both callees are unprototyped, so
 /// the meaning of `2` and `3` stays `// unknown:`.
-pub unsafe fn fn_80689110(actor: usize) {
+pub unsafe fn da_foo_ball_initialize_state_break(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [
         platform::read_u32(actor + DBaseActor::OFFSET_POS),
         platform::read_u32(actor + DBaseActor::OFFSET_POS + 4),
@@ -305,7 +305,7 @@ pub unsafe fn fn_80689110(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0xAC`, `+0xB0`, `+0xEC`, `+0x102`, `+0x104` and both angle
-/// halfwords; calls [`fn_80688920`] and the `+0xD4` virtual of `this+0x60`.
+/// halfwords; calls [`foo_ball_copy_position_x`] and the `+0xD4` virtual of `this+0x60`.
 ///
 /// # Safety
 /// `this` must be a live actor with the offsets above and a live vtable at
@@ -314,7 +314,7 @@ pub unsafe fn fn_80689110(actor: usize) {
 /// # Confidence
 /// high - every operand and call is literal; all four `qr3` loads are u16
 /// (GQR3 = 0x00050005).
-pub unsafe fn fn_80688ba0(this: usize) {
+pub unsafe fn da_foo_ball_execute_state_rise_wait(this: usize) {
     let foo_ball = DaFooBall::at(this);
     let base_actor = DBaseActor::at(this);
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_99E8));
@@ -330,7 +330,7 @@ pub unsafe fn fn_80688ba0(this: usize) {
     let vertical = foo_ball.unk_55c() + eight * vertical_sine;
     base_actor.pos().set_y(vertical);
     base_actor.speed().set_y(vertical - old_vertical);
-    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(this));
+    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || foo_ball_copy_position_x(this));
 
     let lateral_angle = foo_ball.unk_566().wrapping_add(0x1800);
     foo_ball.set_unk_566(lateral_angle);
@@ -358,7 +358,7 @@ pub unsafe fn fn_80688ba0(this: usize) {
 
 /// Advances the negative-direction bob and lateral oscillation.
 ///
-/// The mirror of [`fn_80688ba0`]: `+0x564` steps down by `0x200`, the trigger
+/// The mirror of [`da_foo_ball_execute_state_rise_wait`]: `+0x564` steps down by `0x200`, the trigger
 /// flag is `+0x550` and the crossing descriptor is `0x8082A9B0`. Everything
 /// else, including the four `qr3` angle conversions, is identical.
 ///
@@ -368,22 +368,22 @@ pub unsafe fn fn_80688ba0(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80688e10_FUN_80688e10.c`
 ///
 /// # Arguments
-/// * `this` - same layout as [`fn_80688ba0`], with `+0x550` as the trigger flag.
+/// * `this` - same layout as [`da_foo_ball_execute_state_rise_wait`], with `+0x550` as the trigger flag.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80688ba0`], with the `+0xD4` virtual notified against
+/// Same as [`da_foo_ball_execute_state_rise_wait`], with the `+0xD4` virtual notified against
 /// `0x8082A9B0`.
 ///
 /// # Safety
-/// Same as [`fn_80688ba0`].
+/// Same as [`da_foo_ball_execute_state_rise_wait`].
 ///
 /// # Confidence
-/// high - the only differences from [`fn_80688ba0`] are the step direction, the
+/// high - the only differences from [`da_foo_ball_execute_state_rise_wait`] are the step direction, the
 /// flag offset and the descriptor; all four `qr3` loads are u16.
-pub unsafe fn fn_80688e10(this: usize) {
+pub unsafe fn da_foo_ball_execute_state_fall_wait(this: usize) {
     let foo_ball = DaFooBall::at(this);
     let base_actor = DBaseActor::at(this);
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_99E8));
@@ -399,7 +399,7 @@ pub unsafe fn fn_80688e10(this: usize) {
     let vertical = foo_ball.unk_55c() + eight * vertical_sine;
     base_actor.pos().set_y(vertical);
     base_actor.speed().set_y(vertical - old_vertical);
-    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(this));
+    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || foo_ball_copy_position_x(this));
 
     let lateral_angle = foo_ball.unk_566().wrapping_add(0x1800);
     foo_ball.set_unk_566(lateral_angle);
@@ -450,7 +450,7 @@ pub unsafe fn fn_80688e10(this: usize) {
 /// high - the comma expression, both calls and the returned pointer are literal;
 /// the same shape as the wave-122 [`fn_806d1670`] family with the interface
 /// teardown included.
-pub unsafe fn fn_806898c0(object: usize, free: i32) -> usize {
+pub unsafe fn foo_ball_release_teardown(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -591,7 +591,7 @@ pub unsafe fn fn_80689a10(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - all three strings and the binding call are explicit.
-pub unsafe fn fn_80688290(actor: usize) {
+pub unsafe fn foo_ball_load_pakkun_water_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaFooBall::OFFSET_UNK_524,
@@ -651,7 +651,7 @@ pub unsafe fn fn_80688290(actor: usize) {
 /// # Confidence
 /// high - every call, offset and constant is literal; the `(double)` casts are
 /// Ghidra's rendering of single-precision arguments.
-pub unsafe fn fn_80688610(actor: usize) {
+pub unsafe fn foo_ball_rebuild_model_transform(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -714,7 +714,7 @@ pub unsafe fn fn_80688610(actor: usize) {
 ///
 /// # Confidence
 /// high - both guards, the call and the returned pointer are literal.
-pub unsafe fn fn_80688820(object: usize, free: i32) -> usize {
+pub unsafe fn foo_ball_release_heap_object(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }
@@ -744,7 +744,7 @@ pub unsafe fn fn_80688820(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the guard and the forwarding are literal, but both callees are
 /// unprototyped, so the meaning of the three arguments stays `// unknown:`.
-pub unsafe fn fn_80688860(a: u32, b: u32, c: u32) {
+pub unsafe fn foo_ball_forward_unless_mode(a: u32, b: u32, c: u32) {
     // r3..r5 pass through; the original sets r6 = 1 (0x80688868).
     if platform::call4(0x8009_64A0, a, b, c, 1) == 0 {
         abi_call3!(0x8009_5C80, a, b, c);
@@ -774,7 +774,7 @@ pub unsafe fn fn_80688860(a: u32, b: u32, c: u32) {
 ///
 /// # Confidence
 /// high - the two branches and the three stores are literal.
-pub unsafe fn fn_806888c0(actor: usize) {
+pub unsafe fn foo_ball_step_field_to_target(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut current = base_actor.speed().y();
     let target = base_actor.speed_target().y();
@@ -822,7 +822,7 @@ pub unsafe fn fn_806888c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the resolution and the single-word copy are literal.
-pub unsafe fn fn_80688920(actor: usize) {
+pub unsafe fn foo_ball_copy_position_x(actor: usize) {
     let target = abi_call1!(0x8016_2D00, DaFooBall::at(actor).unk_570()) as usize;
     if target != 0 && platform::read_u8(target + DActor::OFFSET_UNK_390) == 0 {
         platform::write_u32(actor + DBaseActor::OFFSET_POS, platform::read_u32(target + DBaseActor::OFFSET_POS));

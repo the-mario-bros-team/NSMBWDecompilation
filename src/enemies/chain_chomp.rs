@@ -58,37 +58,37 @@ use crate::game::layouts::{AgOwnerChainNode, ChainChompOwner, DActor, DBaseActor
 const ZERO: usize = 0x80B3_2558;
 /// The float 12.0, the z offset of the render matrix and the landing offset.
 const TWELVE: usize = 0x80B3_2650;
-/// The float 4.0 added to the wait time and contact scale in fn_80b1e540 and fn_80b1da40.
+/// The float 4.0 added to the wait time and contact scale in da_en_wan_wan_execute_state_attack and fn_80b1da40.
 const RADIUS_BASE: usize = 0x80B3_2690;
-/// The float 8.0, the ceiling of the ramped forward speed in fn_80b1e540.
+/// The float 8.0, the ceiling of the ramped forward speed in da_en_wan_wan_execute_state_attack.
 const SPEED_CAP: usize = 0x80B3_2684;
-/// The float 1.75 written to speed.y on a wall bounce (fn_80b1dfe0).
+/// The float 1.75 written to speed.y on a wall bounce (da_en_wan_wan_execute_state_walk).
 const BOUNCE_SPEED: usize = 0x80B3_268C;
-/// Two-entry u16 swing angle table indexed by pose_word (fn_80b1dfe0).
+/// Two-entry u16 swing angle table indexed by pose_word (da_en_wan_wan_execute_state_walk).
 const SWING_ANGLES: usize = 0x80B3_2588;
-/// Per-side u16 target angle for facing (fn_80b1ddb0, fn_80b1d2e0).
+/// Per-side u16 target angle for facing (da_en_wan_wan_initialize_state_die_fall, fn_80b1d2e0).
 const SIDE_ANGLES: usize = 0x80B3_2584;
 /// Per-side u16 angle step added to +0x102 (fn_80b1d2e0).
 const SIDE_ANGLE_STEPS: usize = 0x80B3_2580;
-/// Table of u32 flags per ring index; zero selects the mode-table path (fn_80b1e200).
+/// Table of u32 flags per ring index; zero selects the mode-table path (da_en_wan_wan_initialize_state_attack_ready).
 const RING_TABLE: usize = 0x80B3_2598;
-/// Table of u32 modes picked at random (fn_80b1e200).
+/// Table of u32 modes picked at random (da_en_wan_wan_initialize_state_attack_ready).
 const MODE_TABLE: usize = 0x80B3_25B8;
-/// Two float bit patterns, the per-side attack x speed (fn_80b1e900).
+/// Two float bit patterns, the per-side attack x speed (da_en_wan_wan_initialize_state_release).
 const ATTACK_SPEEDS: usize = 0x80B3_26B8;
 /// Float written to speed_target.y on attack and turnaround.
 const ATTACK_TARGET_Y: usize = 0x80B3_26C0;
-/// Two float bit patterns, the per-side turnaround x speed (fn_80b1eeb0).
+/// Two float bit patterns, the per-side turnaround x speed (da_en_wan_wan_initialize_state_die_crush).
 const TURN_SPEEDS: usize = 0x80B3_2710;
 /// Float threshold on the relative height above which approach picks mode 1 (fn_80b1dcf0).
 const APPROACH_HIGH: usize = 0x80B3_2698;
 /// Float threshold on the relative height at or below which approach counts toward mode 2 (fn_80b1dcf0).
 const APPROACH_LOW: usize = 0x80B3_269C;
-/// Multiplier of the contact scale for facing 0 (fn_80b1dfe0).
+/// Multiplier of the contact scale for facing 0 (da_en_wan_wan_execute_state_walk).
 const WALL_RATIO_SIDE0: usize = 0x80B3_26A8;
-/// Multiplier of the contact scale for facing 1 (fn_80b1dfe0).
+/// Multiplier of the contact scale for facing 1 (da_en_wan_wan_execute_state_walk).
 const WALL_RATIO_SIDE1: usize = 0x80B3_26AC;
-/// Float compared with the absolute target distance to set gate_mode (fn_80b1e7b0).
+/// Float compared with the absolute target distance to set gate_mode (da_en_wan_wan_finalize_state_attack_end).
 const GATE_DISTANCE: usize = 0x80B3_26B4;
 /// Module data at `0x80B3_26A0`.
 const DATA_80B326A0: usize = 0x80B3_26A0;
@@ -172,7 +172,7 @@ const STR_LANDSMOKE: usize = 0x80B6_B5C0;
 /// # Confidence
 /// medium - all calls and stores are literal; the `+0x694` state descriptor
 /// role is inferred.
-pub unsafe fn fn_80b1ddb0(actor: usize) {
+pub unsafe fn da_en_wan_wan_initialize_state_die_fall(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
@@ -219,7 +219,7 @@ pub unsafe fn fn_80b1ddb0(actor: usize) {
 /// # Confidence
 /// medium - the timer source is inferred from the `0x78` bias; every call and
 /// store is literal.
-pub unsafe fn fn_80b1ded0(actor: usize) {
+pub unsafe fn da_en_wan_wan_initialize_state_walk(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
@@ -274,7 +274,7 @@ pub unsafe fn fn_80b1ded0(actor: usize) {
 /// # Confidence
 /// medium - the ring arithmetic is literal; the two tables' lengths and the
 /// random helper's contract are not established.
-pub unsafe fn fn_80b1e200(actor: usize) {
+pub unsafe fn da_en_wan_wan_initialize_state_attack_ready(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
@@ -339,7 +339,7 @@ pub unsafe fn fn_80b1e200(actor: usize) {
 /// # Confidence
 /// medium - the branch structure is literal; the counters' roles are inferred
 /// from the sibling steps.
-pub unsafe fn fn_80b1e320(actor: usize) {
+pub unsafe fn da_en_wan_wan_execute_state_attack_ready(actor: usize) {
     let body = DBaseActor::at(actor);
     let en = DEn::at(actor);
     let wanwan = DaEnWanWan::at(actor);
@@ -419,7 +419,7 @@ pub unsafe fn fn_80b1e320(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name, the event id and every store are literal.
-pub unsafe fn fn_80b1e480(actor: usize) {
+pub unsafe fn da_en_wan_wan_initialize_state_attack(actor: usize) {
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
@@ -471,7 +471,7 @@ pub unsafe fn fn_80b1e480(actor: usize) {
 /// # Confidence
 /// medium - the `0x43300000` pair is the compiler's signed-int conversion; the
 /// table's four values and the `+0x658` bound are observed, not documented.
-pub unsafe fn fn_80b1e6c0(actor: usize) {
+pub unsafe fn da_en_wan_wan_initialize_state_attack_end(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
@@ -526,7 +526,7 @@ pub unsafe fn fn_80b1e6c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the absolute-value test and all four stores are literal.
-pub unsafe fn fn_80b1e7b0(actor: usize) {
+pub unsafe fn da_en_wan_wan_finalize_state_attack_end(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let distance = wanwan.target_x() - wanwan.anchor_x();
     wanwan.set_target_distance(distance);
@@ -559,7 +559,7 @@ pub unsafe fn fn_80b1e7b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the counter and the state entry are literal.
-pub unsafe fn fn_80b1e820(actor: usize) {
+pub unsafe fn da_en_wan_wan_execute_state_attack_end(actor: usize) {
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
@@ -613,7 +613,7 @@ pub unsafe fn fn_80b1e820(actor: usize) {
 /// # Confidence
 /// medium - the per-side speed table and the three installed records are
 /// literal; the state descriptor's role is inferred from the table.
-pub unsafe fn fn_80b1e900(actor: usize) {
+pub unsafe fn da_en_wan_wan_initialize_state_release(actor: usize) {
     let act = DActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
     let owner = platform::read_u32(actor + STATE_MGR) as usize;
@@ -693,7 +693,7 @@ pub unsafe fn fn_80b1e900(actor: usize) {
 /// # Confidence
 /// medium - the control flow and all stores are literal; the flag bits
 /// `0x100`/`0x400000` are not identified.
-pub unsafe fn fn_80b1ea50(actor: usize) {
+pub unsafe fn da_en_wan_wan_execute_state_release(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let en = DEn::at(actor);
@@ -775,7 +775,7 @@ pub unsafe fn fn_80b1ea50(actor: usize) {
 /// # Confidence
 /// medium - the per-side speed table is literal; the vtable slot's role is
 /// inferred from the neighbouring turnaround step.
-pub unsafe fn fn_80b1eeb0(actor: usize) {
+pub unsafe fn da_en_wan_wan_initialize_state_die_crush(actor: usize) {
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
     let zero = platform::read_u32(crate::platform::rel(ZERO));
@@ -827,7 +827,7 @@ pub unsafe fn fn_80b1eeb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two clamps and the increments are literal.
-pub unsafe fn fn_80b1ef80(actor: usize) {
+pub unsafe fn da_en_wan_wan_execute_state_die_crush(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
@@ -884,7 +884,7 @@ pub unsafe fn fn_80b1ef80(actor: usize) {
 /// high - both bounce arms, the four constants and every call are literal; the
 /// `cror eq,lt,eq` + `bne` pairs mean "take when `dy <= Ã‚±0.4 * scale`", which
 /// is what the code below expresses.
-pub unsafe fn fn_80b1dfe0(this: usize) {
+pub unsafe fn da_en_wan_wan_execute_state_walk(this: usize) {
     let body = DBaseActor::at(this);
     let wanwan = DaEnWanWan::at(this);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
@@ -963,7 +963,7 @@ pub unsafe fn fn_80b1dfe0(this: usize) {
 /// # Confidence
 /// medium - all arithmetic and tokens are literal; the unit of the
 /// `0x800E9020` return is not established.
-pub unsafe fn fn_80b1e540(this: usize) {
+pub unsafe fn da_en_wan_wan_execute_state_attack(this: usize) {
     let wanwan = DaEnWanWan::at(this);
     w131_vt(wanwan.anim_object_addr() as usize, 0x1C);
     w131_vt(wanwan.clip_holder_b_addr() as usize, 0x14);

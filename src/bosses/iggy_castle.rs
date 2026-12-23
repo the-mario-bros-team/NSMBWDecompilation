@@ -338,7 +338,7 @@ pub unsafe fn fn_80c012e0(actor: usize) {
 ///
 /// # Confidence
 /// high - exact sequence; the action string's text is not in the export.
-pub unsafe fn fn_80c013e0(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_execute_state_driving_st(actor: usize) {
     vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_C958));
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
@@ -371,7 +371,7 @@ pub unsafe fn fn_80c013e0(actor: usize) {
 ///
 /// # Confidence
 /// high - exact clip name, flags and stores.
-pub unsafe fn fn_80c01440(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_initialize_state_driving(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_94EC)));
     platform::call4(
         0x8016_51F0,
@@ -427,7 +427,7 @@ pub unsafe fn fn_80c01440(actor: usize) {
 /// # Confidence
 /// medium - the branch structure is exact, but `0x80C00B30` is untranslated and
 /// the probe's return meaning is inferred from the two action strings.
-pub unsafe fn fn_80c01500(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_execute_state_driving(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
@@ -461,7 +461,7 @@ pub unsafe fn fn_80c01500(actor: usize) {
 
 /// Poses the model on `sled_prov` and plays clip `0x49C`.
 ///
-/// Same bind ritual as [`fn_80c01440`], with flag 1 and no velocity write.
+/// Same bind ritual as [`da_en_boss_castle_iggy_initialize_state_driving`], with flag 1 and no velocity write.
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -479,7 +479,7 @@ pub unsafe fn fn_80c01500(actor: usize) {
 ///
 /// # Confidence
 /// high - exact clip name, flag and id.
-pub unsafe fn fn_80c01650(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_initialize_state_funny_action(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_94F8)));
     platform::call4(
         0x8016_51F0,
@@ -524,7 +524,7 @@ pub unsafe fn fn_80c01650(actor: usize) {
 ///
 /// # Confidence
 /// high - the conversion idiom and both stores are exact.
-pub unsafe fn fn_80c016e0(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_finalize_state_funny_action(actor: usize) {
     let converted = u32_to_f64(DaEnBossCastleIggy::at(actor).damage_timer() as u32, crate::platform::rel(0x80C5_7240));
     let delta = platform::read_f32(crate::platform::rel(0x80C5_71C8)) * platform::read_f32(crate::platform::rel(0x80C5_7238));
 
@@ -557,7 +557,7 @@ pub unsafe fn fn_80c016e0(actor: usize) {
 ///
 /// # Confidence
 /// high - exact call order and branch.
-pub unsafe fn fn_80c01750(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_execute_state_funny_action(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
@@ -601,7 +601,7 @@ pub unsafe fn fn_80c01750(actor: usize) {
 ///
 /// # Confidence
 /// high - both names, the comparison and the stores are exact.
-pub unsafe fn fn_80c01810(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_initialize_state_topple(actor: usize) {
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     let side = platform::call1(crate::platform::rel(0x8070_A6E0), rider as u32);
 
@@ -657,7 +657,7 @@ pub unsafe fn fn_80c01810(actor: usize) {
 /// # Confidence
 /// medium - the flow is exact; `0x80C00B30` remains untranslated, so its
 /// return is used only as the export uses it.
-pub unsafe fn fn_80c018d0(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_execute_state_topple(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
@@ -704,7 +704,7 @@ pub unsafe fn fn_80c018d0(actor: usize) {
 /// # Confidence
 /// medium - the stores are exact; the two virtual-probe semantics are inferred
 /// from the sibling damage handlers.
-pub unsafe fn fn_80c02770(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_initialize_state_upside_down(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_9524)));
     platform::call4(
         0x8016_51F0,
@@ -762,7 +762,7 @@ pub unsafe fn fn_80c02770(actor: usize) {
 ///
 /// # Confidence
 /// high - state numbers, clip names, ids and branch conditions are exact.
-pub unsafe fn fn_80c02850(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_execute_state_upside_down(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
@@ -866,7 +866,7 @@ pub unsafe fn fn_80c02850(actor: usize) {
 ///
 /// # Confidence
 /// high - exact calls and target offset.
-pub unsafe fn fn_80c02b20(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_finalize_state_demo_wait(actor: usize) {
     platform::call0(0x800A_E500);
     platform::call1(0x8008_C330, (actor + DActor::OFFSET_CC) as u32);
 }
@@ -898,7 +898,7 @@ pub unsafe fn fn_80c02b20(actor: usize) {
 /// # Confidence
 /// medium - the call chain and stores are exact; the identifier comparison's
 /// meaning is inferred.
-pub unsafe fn fn_80c02dc0(actor: usize) {
+pub unsafe fn da_en_boss_castle_iggy_execute_state_demo_awake_end(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
@@ -961,7 +961,7 @@ pub unsafe fn fn_80c02dc0(actor: usize) {
 /// # Confidence
 /// high - the distance comparison, the branch tree and all four constants are
 /// literal; the exported GQR staging is a compiler spill and is not modelled.
-pub unsafe fn fn_80c00b30(actor: usize) -> u32 {
+pub unsafe fn da_en_boss_castle_iggy_fun_80_b1_d450(actor: usize) -> u32 {
     let first = platform::call1(0x8005_F900, 0) as usize;
 
     let mut best_x = DBaseActor::at(first).pos().x();
@@ -1318,7 +1318,7 @@ pub unsafe fn fn_80c04930(this: usize) -> usize {
 /// # Confidence
 /// high - every store and the allocation size are literal in the export; the
 /// role is inferred from the sibling Iggy factory.
-pub unsafe fn fn_80c00240() -> usize {
+pub unsafe fn da_en_boss_castle_iggy_c_class_init() -> usize {
     let actor = platform::call1(0x8016_28C0, 0x10A8) as usize;
     if actor != 0 {
         platform::call1(0x800A_88A0, actor as u32);
@@ -1353,7 +1353,7 @@ pub unsafe fn fn_80c00240() -> usize {
     actor
 }
 
-/// Release wrapper paired with [`fn_80c00240`]: free the block when the caller
+/// Release wrapper paired with [`da_en_boss_castle_iggy_c_class_init`]: free the block when the caller
 /// asks for it.
 ///
 /// # Original
@@ -1372,7 +1372,7 @@ pub unsafe fn fn_80c00240() -> usize {
 /// Calls `0x802B9280` with no arguments when both guards pass.
 ///
 /// # Safety
-/// `this` must be null or an allocation from [`fn_80c00240`].
+/// `this` must be null or an allocation from [`da_en_boss_castle_iggy_c_class_init`].
 ///
 /// # Confidence
 /// medium - the guards are exact, but the export prints a no-argument release
@@ -1387,7 +1387,7 @@ pub unsafe fn fn_80c00380(this: usize, free_it: i32) -> usize {
 }
 
 /// Constructs one element of the 0x18-byte controller array created by
-/// [`fn_80c00240`]: vtable `0x80C59B90`, two cleared words, then a small
+/// [`da_en_boss_castle_iggy_c_class_init`]: vtable `0x80C59B90`, two cleared words, then a small
 /// sub-object at `+0x0C`.
 ///
 /// # Original

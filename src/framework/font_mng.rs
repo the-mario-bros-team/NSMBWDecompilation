@@ -41,7 +41,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - both calls, their four arguments and the four stores are literal.
-pub unsafe fn fn_800b11d0(this: usize) -> usize {
+pub unsafe fn d_font_mng_construct(this: usize) -> usize {
     platform::call5(
         0x802D_C9A0,
         this as u32,
@@ -91,11 +91,11 @@ pub unsafe fn fn_800b11d0(this: usize) -> usize {
 /// Releases both containers and may free `this`.
 ///
 /// # Safety
-/// `this` must be null or a live object built by [`fn_800b11d0`].
+/// `this` must be null or a live object built by [`d_font_mng_construct`].
 ///
 /// # Confidence
 /// high - both container calls and the release guard are literal.
-pub unsafe fn fn_800b1250(this: usize, release: i32) -> usize {
+pub unsafe fn d_font_mng_destroy(this: usize, release: i32) -> usize {
     if this != 0 {
         platform::call4(0x802D_CA98, DFontMng::at(this).loaders_addr(), 0x8008_F170, 0x14, 4);
         platform::call4(0x802D_CA98, this as u32, 0x8022_C340, 0x1C, 4);
@@ -133,9 +133,9 @@ pub unsafe fn fn_800b1250(this: usize, release: i32) -> usize {
 /// # Confidence
 /// medium - the table index is literal; the export drops the argument passed to
 /// `0x800B1410`, which is supplied as `0` here.
-pub unsafe fn fn_800b12d0(name: usize) -> u32 {
+pub unsafe fn d_font_mng_get_res_font_data(name: usize) -> u32 {
     // observed: `r3` (the name) passes straight through to 0x800B1410.
-    let index = crate::platform::in_frame(0x800B_1410, || fn_800b1410(name)) & 0xFF;
+    let index = crate::platform::in_frame(0x800B_1410, || d_font_mng_get_res_font_index(name)) & 0xFF;
     read_u32(W50_FONT_INDEX + index as usize * 4)
 }
 
@@ -164,7 +164,7 @@ pub unsafe fn fn_800b12d0(name: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the stride and base are literal.
-pub unsafe fn fn_800b1310(index: i32) -> usize {
+pub unsafe fn d_font_mng_get_font(index: i32) -> usize {
     W50_FONT_RECORDS + index as usize * 0x1C
 }
 
@@ -204,7 +204,7 @@ pub unsafe fn fn_800b1310(index: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop, strides and table addresses are literal.
-pub unsafe fn fn_800b1330(param_1: u32) -> u32 {
+pub unsafe fn d_font_mng_create(param_1: u32) -> u32 {
     let ok = param_1;
     let mut scratch = crate::platform::GuestLocal::new( [0u8;
  0x88]);
@@ -268,7 +268,7 @@ pub unsafe fn fn_800b1330(param_1: u32) -> u32 {
 /// # Confidence
 /// medium - the table, the bound and the loop shape are literal; the export
 /// drops the second argument of `0x802E1AB4`, restored here as the slot entry.
-pub unsafe fn fn_800b1410(name: usize) -> u32 {
+pub unsafe fn d_font_mng_get_res_font_index(name: usize) -> u32 {
     let mut index = 0u32;
     loop {
         let entry = read_u32(W50_FONT_SLOTS + (index & 0xFF) as usize * 4);

@@ -12,7 +12,7 @@ use crate::game::layouts::{AgOwnerChainNode, DBaseActor, DaEnGokubutoBigPileUppe
 
 /// Allocates and constructs the second `daikonbouBig` actor.
 ///
-/// Same layout and holder sequence as [`fn_80a69190`], but the final class
+/// Same layout and holder sequence as [`da_en_gokubuto_big_pile_under_c_class_init`], but the final class
 /// table is `0x80B49CB4`. The body is otherwise byte-identical.
 ///
 /// # Original
@@ -30,8 +30,8 @@ use crate::game::layouts::{AgOwnerChainNode, DBaseActor, DaEnGokubutoBigPileUppe
 /// The allocator, base constructor and holder constructors must be live.
 ///
 /// # Confidence
-/// high - only the final class table differs from [`fn_80a69190`].
-pub unsafe fn fn_80a6a650() -> usize {
+/// high - only the final class table differs from [`da_en_gokubuto_big_pile_under_c_class_init`].
+pub unsafe fn da_en_gokubuto_big_pile_upper_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6A8) as usize;
     let pile = DaEnGokubutoBigPileUpper::at(actor as usize);
     if actor != 0 {
@@ -72,14 +72,14 @@ pub unsafe fn fn_80a6a650() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - second-variant `daikonbouBig` actor from [`fn_80a6a650`].
+/// * `actor` - second-variant `daikonbouBig` actor from [`da_en_gokubuto_big_pile_upper_c_class_init`].
 ///
 /// # Side effects
 /// Loads a BRRES archive, binds model/animation holders and writes
 /// `+0x540`, `+0x584` and the holder tables.
 ///
 /// # Safety
-/// `actor` must be the live actor created by [`fn_80a6a650`].
+/// `actor` must be the live actor created by [`da_en_gokubuto_big_pile_upper_c_class_init`].
 ///
 /// # Confidence
 /// high - every model name, holder offset and call is explicit in the export.
@@ -213,7 +213,7 @@ pub unsafe fn fn_80a6a730(actor: usize) {
 /// # Confidence
 /// medium - the bounds are explicit; the scene object and `0x800954A0` role
 /// are inferred from neighbouring code.
-pub unsafe fn fn_80a6a9c0(actor: usize) -> u32 {
+pub unsafe fn da_en_gokubuto_big_pile_upper_pre_draw(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     if call0_ret_u32(D_EN_PRE_DRAW) == 0 {
         return 0;
@@ -560,7 +560,7 @@ pub unsafe fn fn_80a6aec0(actor: usize) {
 ///
 /// # Confidence
 /// high - every release call and the free guard are explicit.
-pub unsafe fn fn_80a6b420(actor: usize, mode: i32) -> usize {
+pub unsafe fn da_en_gokubuto_big_pile_upper_destruct(actor: usize, mode: i32) -> usize {
     let pile = DaEnGokubutoBigPileUpper::at(actor);
     if actor != 0 {
         call2(D_CC_DT, pile.list_owner_addr(), 0xFFFF_FFFF);

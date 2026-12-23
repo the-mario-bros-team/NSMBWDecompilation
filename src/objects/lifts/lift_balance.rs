@@ -38,7 +38,7 @@ use crate::game::layouts::{DaLiftBalanceNode};
 /// high - the compare and the interface switch are explicit.
 /// `// unknown:` the three probe outputs at `sp+0x10`, `sp+0x0C`, `sp+0x08` are
 /// only four and twelve bytes wide in the frame.
-pub unsafe fn fn_806c7ba0(actor: usize) {
+pub unsafe fn execute_state_wait_806c7ba0(actor: usize) {
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x1C]);
     let base = scratch.as_mut_ptr();
     let count = abi_call4!(
@@ -91,7 +91,7 @@ pub unsafe fn fn_806c7ba0(actor: usize) {
 /// `0x806C7E40..0x806C7E74` compute `-(raw * 4096 + 0x80000) / 4096`, i.e.
 /// exactly `-(raw + 128.0)`, not the `(raw - 0x80000) / 4096` the wave-151 spec
 /// prose states: `neg r3,r0` runs before `addis r0,r3,-8`.
-pub unsafe fn fn_806c7c20(this: usize) {
+pub unsafe fn execute_state_move_806c7c20(this: usize) {
     let mut pos = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let mut hit = crate::platform::GuestLocal::<i32>::new( 0i32);
     let mut flags = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -417,7 +417,7 @@ pub unsafe fn fn_806c7a70(_actor: usize, lift: usize) {
 /// # Confidence
 /// medium - the size, vtable, field offsets and call targets are literal; the
 /// class identity and the callees' contracts are `// unknown:`.
-pub unsafe fn fn_806c7360() -> usize {
+pub unsafe fn class_init_806c7360() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A0u32) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
@@ -453,7 +453,7 @@ pub unsafe fn fn_806c7360() -> usize {
 ///
 /// # Returns
 /// The number of kind `1`/`2` objects seen; the caller compares it against
-/// `+0x49B` (`fn_806c7ba0`, `fn_806c7c20` read it the same way).
+/// `+0x49B` (`execute_state_wait_806c7ba0`, `execute_state_move_806c7c20` read it the same way).
 ///
 /// # Side effects
 /// Writes the three out-parameters, `object + 0x459`, and decrements the
@@ -464,7 +464,7 @@ pub unsafe fn fn_806c7360() -> usize {
 /// writable for their stated widths.
 ///
 /// # Confidence
-/// high - the argument order is confirmed by [`fn_806c7ba0`]/`fn_806c7c20`
+/// high - the argument order is confirmed by [`execute_state_wait_806c7ba0`]/`execute_state_move_806c7c20`
 /// (`r4` float sum, `r5` adopted word, `r6` flag word), the `0x49F` test is the
 /// `rlwinm` sign-bit extract Ghidra prints as `-1 < (char)`, and the constants
 /// `0x807CB100 = -60.0` / `0x807CB104 = 0.0` were read from the REL.

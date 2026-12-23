@@ -40,7 +40,7 @@ mod from_actor {
 ///
 /// # Confidence
 /// high - the branches and link updates are explicit.
-pub unsafe fn fn_80014820(list: usize, node: usize) {
+pub unsafe fn d_panel_obj_mgr_add_panel_obj_list(list: usize, node: usize) {
     let panel_obj_list = DPanelObjList::at(list);
     let tail = platform::read_u32(list + DPanelObjList::OFFSET_UNK_8) as usize;
     if tail == 0 {
@@ -83,7 +83,7 @@ pub unsafe fn fn_80014820(list: usize, node: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80014860(list: usize, node: usize) {
+pub unsafe fn d_panel_obj_mgr_remove_panel_obj_list(list: usize, node: usize) {
     let panel_obj_list_view = DPanelObjList::at(list);
     let panel_obj_list = DPanelObjList::at(node);
     let next = panel_obj_list.unk_0() as usize;
@@ -112,7 +112,7 @@ pub unsafe fn fn_80014860(list: usize, node: usize) {
 
 /// Removes every node from an intrusive list.
 ///
-/// The original loop loads the tail, calls [`fn_80014860`] with that node and
+/// The original loop loads the tail, calls [`d_panel_obj_mgr_remove_panel_obj_list`] with that node and
 /// repeats until the tail word is zero.
 ///
 /// # Original
@@ -126,14 +126,14 @@ pub unsafe fn fn_80014860(list: usize, node: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80014860`] once per node; clears head, tail and count.
+/// Calls [`d_panel_obj_mgr_remove_panel_obj_list`] once per node; clears head, tail and count.
 ///
 /// # Safety
 /// Every linked node must be valid for the unlink writes.
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_800148b0(list: usize) {
+pub unsafe fn d_panel_obj_mgr_remove_all_panel_obj_list(list: usize) {
     loop {
         // observed 0x800148D0..0x800148D8: load tail and test it.
         let tail = platform::read_u32(list + DPanelObjList::OFFSET_UNK_8) as usize;
@@ -141,7 +141,7 @@ pub unsafe fn fn_800148b0(list: usize) {
             break;
         }
         // observed 0x800148C8..0x800148CC: r4 already holds the tail.
-        fn_80014860(list, tail);
+        d_panel_obj_mgr_remove_panel_obj_list(list, tail);
     }
 }
 
@@ -159,7 +159,7 @@ pub unsafe fn fn_800148b0(list: usize) {
 /// `this`.
 ///
 /// # Side effects
-/// Calls [`fn_800148b0`] when the count is non-zero and `0x802B9280(this)` when
+/// Calls [`d_panel_obj_mgr_remove_all_panel_obj_list`] when the count is non-zero and `0x802B9280(this)` when
 /// `release > 0`.
 ///
 /// # Safety
@@ -168,10 +168,10 @@ pub unsafe fn fn_800148b0(list: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80014910(this: usize, release: i32) -> usize {
+pub unsafe fn d_panel_obj_mgr_destruct(this: usize, release: i32) -> usize {
     if this != 0 {
         if DPanelObjMgr::at(this).unk_0() != 0 {
-            crate::platform::in_frame(0x8001_48B0, || fn_800148b0(this));
+            crate::platform::in_frame(0x8001_48B0, || d_panel_obj_mgr_remove_all_panel_obj_list(this));
         }
         if release > 0 {
             let _ = call1(FN_802B9280, this as u32);
@@ -209,7 +209,7 @@ mod from_hud {
 ///
 /// # Confidence
 /// high - the three stores are literal.
-pub unsafe fn fn_800148f0(this: usize) {
+pub unsafe fn d_panel_obj_mgr_construct(this: usize) {
     let panel_obj_mgr = DPanelObjMgr::at(this);
     panel_obj_mgr.set_unk_0(0);
     panel_obj_mgr.set_unk_4(0);

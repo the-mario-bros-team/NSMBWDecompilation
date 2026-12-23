@@ -36,7 +36,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - the guard and size test are literal; the two callee roles are
 /// inferred from the same idiom in `stage_object_delete`.
-pub unsafe fn fn_800cd770(object: usize, size: i32) -> usize {
+pub unsafe fn destroy_800cd770(object: usize, size: i32) -> usize {
     if object != 0 {
         let _ = platform::call2(W71_UNLINK, object as u32, 0);
         if size > 0 {

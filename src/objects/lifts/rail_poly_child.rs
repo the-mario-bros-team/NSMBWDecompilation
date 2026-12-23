@@ -45,7 +45,7 @@ use crate::game::layouts::{DaEnRailPolyChildChild};
 /// medium - every store and call is literal; the holder roles are inferred
 /// from the `0x8015FC90`/`0x80169CD0` initialiser shapes and the class name is
 /// not printed in this export.
-pub unsafe fn fn_80aeba30(actor: usize) -> usize {
+pub unsafe fn da_en_rail_poly_child_c(actor: usize) -> usize {
     call1(FN_80094E80, actor as u32);
 
     DaEnRailPolyChild::at(actor).set_unk_524(crate::platform::rel(0x80B6_1530));
@@ -292,8 +292,8 @@ pub unsafe fn fn_80aec610(actor: usize) {
 /// # Confidence
 /// medium - the enumeration, the nibble test and the state word are literal;
 /// the `+0x71C` word is inferred to be the resolved handle because
-/// [`fn_80aec850`] resolves it with `0x80162D00`.
-pub unsafe fn fn_80aec7b0(actor: usize) {
+/// [`initialize_state_move_80aec850`] resolves it with `0x80162D00`.
+pub unsafe fn execute_state_wait_ct_parent(actor: usize) {
     let slot = (FBase::at(actor).params() >> 4) & 0xF;
     let mut record = 0usize;
     loop {
@@ -327,7 +327,7 @@ pub unsafe fn fn_80aec7b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the resolve call and the three subtractions are literal.
-pub unsafe fn fn_80aec850(actor: usize) {
+pub unsafe fn initialize_state_move_80aec850(actor: usize) {
     let target = call1(0x8016_2D00, DaEnRailPolyChild::at(actor).effect_handle()) as usize;
     if target != 0 {
         write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET, DaEnRailPolyChild::at(actor).anchor().x() - DaEnRailPolyChildTarget::at(target).unk_3ec());
@@ -361,7 +361,7 @@ pub unsafe fn fn_80aec850(actor: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the `-10.0` z leg is a raw
 /// constant whose role is not explained by the export.
-pub unsafe fn fn_80aec8e0(actor: usize) {
+pub unsafe fn execute_state_move_80aec8e0(actor: usize) {
     let target = call1(0x8016_2D00, DaEnRailPolyChild::at(actor).effect_handle()) as usize;
     if target == 0 {
         // observed: the export reads `target + 0xAC` unconditionally after
@@ -502,7 +502,7 @@ pub unsafe fn register_rail_poly_child_states() {
     );
 }
 
-/// Allocates `0x730` bytes and runs the constructor [`fn_80aeba30`].
+/// Allocates `0x730` bytes and runs the constructor [`da_en_rail_poly_child_c`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeba00` at `0x80AEBA00` (48 bytes)
@@ -517,10 +517,10 @@ pub unsafe fn register_rail_poly_child_states() {
 ///
 /// # Confidence
 /// high - the size, the null guard and the constructor call are literal.
-pub unsafe fn fn_80aeba00() -> usize {
+pub unsafe fn class_init_80aeba00() -> usize {
     let actor = call1(FN_801628C0, 0x730) as usize;
     if actor != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80AE_BA30u32), || fn_80aeba30(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80AE_BA30u32), || da_en_rail_poly_child_c(actor));
     }
     actor // r3: the new actor (the constructor returns it), or 0
 }

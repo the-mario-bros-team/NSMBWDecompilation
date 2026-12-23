@@ -29,7 +29,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the vtable, the global slot and the argument are literal.
-pub unsafe fn fn_800ce800(this: usize) {
+pub unsafe fn d_multi_mng_construct(this: usize) {
     DMultiMng::at(this).set_unk_0(W48_STATS_VTABLE as u32);
     write_u32(W48_G_PLAYER_STATS, this as u32);
 }
@@ -62,7 +62,7 @@ pub unsafe fn fn_800ce800(this: usize) {
 /// # Confidence
 /// medium - the guard is literal; the free argument is dropped by the export
 /// and restored from [`DELETE_ONE`]'s other call sites.
-pub unsafe fn fn_800ce820(this: usize, release: i32) -> usize {
+pub unsafe fn d_multi_mng_destruct(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(DELETE_ONE, this as u32);
     }
@@ -94,7 +94,7 @@ pub unsafe fn fn_800ce820(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - every offset and store is literal.
-pub unsafe fn fn_800ce860(this: usize) {
+pub unsafe fn d_multi_mng_init_stage(this: usize) {
     let multi_mng = DMultiMng::at(this);
     multi_mng.set_unk_18(0);
     multi_mng.set_unk_28(0);
@@ -151,7 +151,7 @@ pub unsafe fn fn_800ce860(this: usize) {
 /// # Confidence
 /// medium - the arithmetic, constants and calls are literal; the two global
 /// roles are inferred from the read/write sites.
-pub unsafe fn fn_800ce8c0() {
+pub unsafe fn d_multi_mng_set_clap_se() {
     let camera = read_u32(W48_G_CAMERA) as usize;
     let scale = read_f32(W48_F_OFFSET_SCALE);
     let mut source = crate::platform::GuestLocal::new( [0u32;
@@ -198,7 +198,7 @@ pub unsafe fn fn_800ce8c0() {
 ///
 /// # Confidence
 /// high - the store is literal; the table source is inferred from the callers.
-pub unsafe fn fn_800ce940(this: usize, value: u32, slot: u32) {
+pub unsafe fn d_multi_mng_set_rest(this: usize, value: u32, slot: u32) {
     write_u32(this + DMultiMng::OFFSET_SLOTS + slot as usize * 4, value);
 }
 
@@ -230,7 +230,7 @@ pub unsafe fn fn_800ce940(this: usize, value: u32, slot: u32) {
 ///
 /// # Confidence
 /// high - the call, the array index and the clamp are literal.
-pub unsafe fn fn_800ce950(this: usize, amount: i32, player: u32) {
+pub unsafe fn d_multi_mng_add_score(this: usize, amount: i32, player: u32) {
     let mut slot = crate::platform::GuestLocal::new( player);
     platform::call1(W48_PLAYER_INDEX_FIX, (slot.as_mut_ptr() as *mut u32) as u32);
     let entry = this + *slot as usize * 4 + 0x18;
@@ -260,7 +260,7 @@ pub unsafe fn fn_800ce950(this: usize, amount: i32, player: u32) {
 ///
 /// # Confidence
 /// high - the call and the increment are literal.
-pub unsafe fn fn_800ce9d0(this: usize, player: u32) {
+pub unsafe fn d_multi_mng_inc_coin(this: usize, player: u32) {
     let mut slot = crate::platform::GuestLocal::new( player);
     platform::call1(W48_PLAYER_INDEX_FIX, (slot.as_mut_ptr() as *mut u32) as u32);
     let entry = this + *slot as usize * 4 + 0x28;
@@ -288,7 +288,7 @@ pub unsafe fn fn_800ce9d0(this: usize, player: u32) {
 ///
 /// # Confidence
 /// high - the call and the increment are literal.
-pub unsafe fn fn_800cea20(this: usize, player: u32) {
+pub unsafe fn d_multi_mng_inc_enemy_down(this: usize, player: u32) {
     let mut slot = crate::platform::GuestLocal::new( player);
     platform::call1(W48_PLAYER_INDEX_FIX, (slot.as_mut_ptr() as *mut u32) as u32);
     let entry = this + *slot as usize * 4 + 0x38;
@@ -328,7 +328,7 @@ pub unsafe fn fn_800cea20(this: usize, player: u32) {
 /// # Confidence
 /// high - the masks, the tier ladder, the position loads and all arguments are
 /// literal in the export.
-pub unsafe fn fn_800cea70(this: usize, player: u32, points: i32) {
+pub unsafe fn d_multi_mng_set_battle_coin(this: usize, player: u32, points: i32) {
     let flags = read_u32(W48_G_MODE_FLAGS);
     if flags & 0x10 == 0 || flags & 0x40 == 0 {
         return;
@@ -392,7 +392,7 @@ pub unsafe fn fn_800cea70(this: usize, player: u32, points: i32) {
 /// # Confidence
 /// high - the three slot globals, the three masks and the byte offsets are
 /// literal; the low-byte cast is reproduced by truncating the `u32` load.
-pub unsafe fn fn_800ceb80(this: usize) {
+pub unsafe fn d_multi_mng_set_collection_coin(this: usize) {
     let multi_mng = DMultiMng::at(this);
     multi_mng.set_unk_58(0);
     multi_mng.set_unk_59(0);

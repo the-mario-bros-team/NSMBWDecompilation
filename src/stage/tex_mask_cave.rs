@@ -44,7 +44,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - every call and every literal argument is visible; only the GX state
 /// names are unknown.
-pub unsafe fn fn_800cb8a0(this: usize) {
+pub unsafe fn tex_mask_cave_load_material(this: usize) {
     platform::call0(0x801C_4070);
     platform::call2(0x801C_37C0, 9, 1);
     platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);

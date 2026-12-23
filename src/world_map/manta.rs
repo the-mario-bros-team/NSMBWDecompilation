@@ -1,6 +1,6 @@
 //! `daWmManta_c`: the manta ray of the world map, 5 functions.
 //!
-//! Start at [`fn_80771240`] (it loads the model resources). The fields are
+//! Start at [`da_wm_manta_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmManta`] view of guest memory
 //! (`layouts/worldmap/daWmManta_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -46,7 +46,7 @@ const STR_G3D_TOGEZO_BRRES: usize = 0x8081_6F84;
 ///
 /// # Confidence
 /// high - the vtable, the pool arguments and every call are literal.
-pub unsafe fn fn_80770fd0(this: usize) -> usize {
+pub unsafe fn da_wm_manta_ctor(this: usize) -> usize {
     let manta = DaWmManta::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     platform::write_u32(this + DaWmManta::OFFSET_VPTR, crate::platform::rel(0x8081_6FA0));
@@ -130,7 +130,7 @@ pub unsafe fn fn_807714f0() -> u8 {
 ///
 /// # Confidence
 /// high - both strings, the mount offset and every call argument are literal.
-pub unsafe fn fn_80771240(actor: usize) {
+pub unsafe fn da_wm_manta_create_model(actor: usize) {
     let manta = DaWmManta::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -190,7 +190,7 @@ pub unsafe fn fn_80771240(actor: usize) {
 /// medium - the three float loads before `0x801C0BD0` are dead in the C export,
 /// so the position triple is `// inferred:` from the existing
 /// [`call_f32x3_u32`] prototype of that helper; everything else is literal.
-pub unsafe fn fn_807712f0(actor: usize, target: usize) {
+pub unsafe fn da_wm_manta_calc_model(actor: usize, target: usize) {
     let body = DBaseActor::at(actor);
     let x = body.pos().x();
     let y = body.pos().y();

@@ -33,7 +33,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - every call and the two stores are explicit.
-pub unsafe fn fn_806c2530(actor: usize) {
+pub unsafe fn da_larry_fire_initialize_state_move(actor: usize) {
     actor_method0(actor, 0x148);
     abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
     DaLarryFire::at(actor).set_unk_480(0x10);
@@ -595,7 +595,7 @@ pub unsafe fn fn_806c1810() -> u32 {
 /// Otherwise the `+0x394` interface virtual `+0x28` yields a view whose
 /// virtual `+0x14` is asked for the descriptor `0x8082CB04`, and the answer is
 /// folded to a boolean through the file-wide `countLeadingZeros >> 5` idiom
-/// (see [`fn_80781c30`]).
+/// (see [`da_wm_sub_player_is_player_type`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_806C1B00` at `0x806C1B00` (124 bytes)

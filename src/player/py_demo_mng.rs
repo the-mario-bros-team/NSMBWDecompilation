@@ -38,7 +38,7 @@ use crate::game::player::*;
 ///
 /// # Confidence
 /// high - the four-slot scan and the `0xFFFF_FFFF` sentinel are exact.
-pub unsafe fn fn_8005d050(object: usize, value: u32) {
+pub unsafe fn da_py_demo_mng_set_course_out_list(object: usize, value: u32) {
     let mut slot = 0usize;
     loop {
         if platform::read_u32(object + 0x70 + slot * 4) == 0xFFFF_FFFF {
@@ -79,7 +79,7 @@ pub unsafe fn fn_8005d050(object: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the double-compare and the sentinel are exact.
-pub unsafe fn fn_8005d090(object: usize, value: u32) -> u32 {
+pub unsafe fn da_py_demo_mng_check_demo_no(object: usize, value: u32) -> u32 {
     let current = DaPyDemoMng::at(object).unk_60();
     if current != 0xFFFF_FFFF && current != value {
         0
@@ -117,7 +117,7 @@ pub unsafe fn fn_8005d090(object: usize, value: u32) -> u32 {
 /// # Confidence
 /// medium - the mask, loop and `>> 31` are literal; `0x80051E70` is shown
 /// without its slot argument, which is restored here from the loop index.
-pub unsafe fn fn_8005c930() -> u32 {
+pub unsafe fn da_py_demo_mng_start_control_demo_all() -> u32 {
     if platform::read_u32(W18_MODE_80429CA0) == 0 {
         return 0;
     }
@@ -127,7 +127,7 @@ pub unsafe fn fn_8005c930() -> u32 {
         let bit = 1u32.checked_shl(index).unwrap_or(0);
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
-            if object != 0 && fn_80051e70(object) == 0 {
+            if object != 0 && da_pl_base_start_control_demo(object) == 0 {
                 blocked = false;
             }
         }
@@ -143,7 +143,7 @@ pub unsafe fn fn_8005c930() -> u32 {
 // 0x8005CA50 - notify every present slot
 // ---------------------------------------------------------------------------
 
-/// Calls `fn_80051ef0` on every present slot.
+/// Calls `da_pl_base_end_control_demo` on every present slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CA50` at `0x8005CA50` (120 bytes)
@@ -164,19 +164,19 @@ pub unsafe fn fn_8005c930() -> u32 {
 /// Calls `0x8005FB90` and `0x80051EF0` once per present slot.
 ///
 /// # Safety
-/// Same requirements as [`fn_8005c930`].
+/// Same requirements as [`da_py_demo_mng_start_control_demo_all`].
 ///
 /// # Confidence
 /// medium - the mask and loop are exact; the extra call argument is discarded
 /// because the callee does not consume it.
-pub unsafe fn fn_8005ca50(_manager: usize, _value: u32) {
+pub unsafe fn da_py_demo_mng_end_control_demo_all(_manager: usize, _value: u32) {
     let mut index = 0u32;
     loop {
         let bit = 1u32.checked_shl(index).unwrap_or(0);
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
             if object != 0 {
-                fn_80051ef0(object);
+                da_pl_base_end_control_demo(object);
             }
         }
         index += 1;
@@ -190,7 +190,7 @@ pub unsafe fn fn_8005ca50(_manager: usize, _value: u32) {
 // 0x8005CAD0 - count slots in damage mode 4
 // ---------------------------------------------------------------------------
 
-/// Counts the present slots for which `fn_8004db40(slot, 4)` is non-zero.
+/// Counts the present slots for which `da_pl_base_is_demo_type(slot, 4)` is non-zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CAD0` at `0x8005CAD0` (136 bytes)
@@ -207,18 +207,18 @@ pub unsafe fn fn_8005ca50(_manager: usize, _value: u32) {
 /// Calls `0x8005FB90` and `0x8004DB40` once per present slot.
 ///
 /// # Safety
-/// Same requirements as [`fn_8005c930`].
+/// Same requirements as [`da_py_demo_mng_start_control_demo_all`].
 ///
 /// # Confidence
 /// high - mask test, loop bound, mode word and increment are literal.
-pub unsafe fn fn_8005cad0() -> i32 {
+pub unsafe fn da_py_demo_mng_get_control_demo_player_num() -> i32 {
     let mut count = 0i32;
     let mut index = 0u32;
     loop {
         let bit = 1u32.checked_shl(index).unwrap_or(0);
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
-            if object != 0 && fn_8004db40(object, 4) != 0 {
+            if object != 0 && da_pl_base_is_demo_type(object, 4) != 0 {
                 count += 1;
             }
         }
@@ -256,7 +256,7 @@ pub unsafe fn fn_8005cad0() -> i32 {
 ///
 /// # Confidence
 /// high - both offsets and the store order are literal.
-pub unsafe fn fn_8005cb60(manager: usize, value: u32) {
+pub unsafe fn da_py_demo_mng_set_boss_down_player_no(manager: usize, value: u32) {
     DaPyDemoMng::at(manager).set_unk_90(value);
     DaPyDemoMng::at(manager).set_unk_80(value);
 }
@@ -282,18 +282,18 @@ pub unsafe fn fn_8005cb60(manager: usize, value: u32) {
 /// Calls `0x8005FB90`, `0x8004DB40` and `0x80056C70` per present slot.
 ///
 /// # Safety
-/// Same requirements as [`fn_8005c930`].
+/// Same requirements as [`da_py_demo_mng_start_control_demo_all`].
 ///
 /// # Confidence
 /// high - the three-part guard and the flag byte `0x5F` are literal.
-pub unsafe fn fn_8005cb70() {
+pub unsafe fn da_py_demo_mng_on_land_stop_req() {
     let mut index = 0u32;
     loop {
         let bit = 1u32.checked_shl(index).unwrap_or(0);
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
-            if object != 0 && fn_8004db40(object, 4) == 0 {
-                fn_80056c70(object, 0x5F);
+            if object != 0 && da_pl_base_is_demo_type(object, 4) == 0 {
+                da_pl_base_on_status(object, 0x5F);
             }
         }
         index += 1;
@@ -328,12 +328,12 @@ pub unsafe fn fn_8005cb70() {
 /// Calls `0x8005FB90`, `0x80052470`, `0x8004DB40` and `0x80051E70`.
 ///
 /// # Safety
-/// Same requirements as [`fn_8005c930`].
+/// Same requirements as [`da_py_demo_mng_start_control_demo_all`].
 ///
 /// # Confidence
 /// medium - the branch order is literal; `0x80052470` is shown without its
 /// slot argument, restored here from the loop index.
-pub unsafe fn fn_8005cc00() -> u32 {
+pub unsafe fn da_py_demo_mng_start_control_demo_land_player() -> u32 {
     if platform::read_u32(W18_MODE_80429CA0) == 0 {
         return 0;
     }
@@ -344,10 +344,10 @@ pub unsafe fn fn_8005cc00() -> u32 {
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
             if object != 0 {
-                if fn_80052470(object) == 0 {
+                if da_pl_base_is_boss_demo_land(object) == 0 {
                     ready = false;
-                } else if fn_8004db40(object, 4) == 0 {
-                    fn_80051e70(object);
+                } else if da_pl_base_is_demo_type(object, 4) == 0 {
+                    da_pl_base_start_control_demo(object);
                     ready = false;
                 }
             }
@@ -384,19 +384,19 @@ pub unsafe fn fn_8005cc00() -> u32 {
 /// Calls `0x8005FB90` and `0x80052470` per present slot.
 ///
 /// # Safety
-/// Same requirements as [`fn_8005c930`].
+/// Same requirements as [`da_py_demo_mng_start_control_demo_all`].
 ///
 /// # Confidence
 /// medium - the inverted `while` guard is literal; `0x80052470` is shown
 /// without its slot argument, restored here.
-pub unsafe fn fn_8005cdd0() -> u32 {
+pub unsafe fn da_py_demo_mng_is_land_all() -> u32 {
     let mut index = 0u32;
     loop {
         let bit = 1u32.checked_shl(index).unwrap_or(0);
         let mut proceed = true;
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
-            if object != 0 && fn_80052470(object) == 0 {
+            if object != 0 && da_pl_base_is_boss_demo_land(object) == 0 {
                 proceed = false;
             }
         }
@@ -414,7 +414,7 @@ pub unsafe fn fn_8005cdd0() -> u32 {
 // 0x8005CE50 - send a selector to every present slot
 // ---------------------------------------------------------------------------
 
-/// Calls `fn_80052290(slot, selector)` on every present slot.
+/// Calls `da_pl_base_set_anime_play_standard_type(slot, selector)` on every present slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CE50` at `0x8005CE50` (120 bytes)
@@ -422,7 +422,7 @@ pub unsafe fn fn_8005cdd0() -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8005ce50_FUN_8005ce50.c`
 ///
 /// # Arguments
-/// - `_manager`: unused by the body (see [`fn_8005ca50`]).
+/// - `_manager`: unused by the body (see [`da_py_demo_mng_end_control_demo_all`]).
 /// - `selector`: forwarded unchanged to every present slot.
 ///
 /// # Returns
@@ -432,18 +432,18 @@ pub unsafe fn fn_8005cdd0() -> u32 {
 /// Calls `0x8005FB90` and `0x80052290` per present slot.
 ///
 /// # Safety
-/// Same requirements as [`fn_8005c930`].
+/// Same requirements as [`da_py_demo_mng_start_control_demo_all`].
 ///
 /// # Confidence
 /// high - the mask test, loop and forwarded selector are literal.
-pub unsafe fn fn_8005ce50(_manager: usize, selector: u32) {
+pub unsafe fn da_py_demo_mng_undef_8005_ce50(_manager: usize, selector: u32) {
     let mut index = 0u32;
     loop {
         let bit = 1u32.checked_shl(index).unwrap_or(0);
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
             if object != 0 {
-                fn_80052290(object, selector);
+                da_pl_base_set_anime_play_standard_type(object, selector);
             }
         }
         index += 1;
@@ -461,8 +461,8 @@ pub unsafe fn fn_8005ce50(_manager: usize, selector: u32) {
 /// the state word from `1` to `2`.
 ///
 /// In state `0` the cache is reset to `-1`. In state `1` the cache is filled
-/// once (only while it still holds `-1`), then [`fn_8005cdd0`] is polled; on
-/// success [`fn_8005ce50`] sends selector `1` and the state becomes `2`.
+/// once (only while it still holds `-1`), then [`da_py_demo_mng_is_land_all`] is polled; on
+/// success [`da_py_demo_mng_undef_8005_ce50`] sends selector `1` and the state becomes `2`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CED0` at `0x8005CED0` (216 bytes)
@@ -477,7 +477,7 @@ pub unsafe fn fn_8005ce50(_manager: usize, selector: u32) {
 ///
 /// # Side effects
 /// Writes `+0x8C` and `+0x08`; calls `0x8005FB90`, `0x80052470`,
-/// [`fn_8005cdd0`] and [`fn_8005ce50`].
+/// [`da_py_demo_mng_is_land_all`] and [`da_py_demo_mng_undef_8005_ce50`].
 ///
 /// # Safety
 /// `manager` must be writable at `+0x08`/`+0x8C`; slot objects must be live.
@@ -485,7 +485,7 @@ pub unsafe fn fn_8005ce50(_manager: usize, selector: u32) {
 /// # Confidence
 /// medium - states, cache word and `-1` sentinel are literal; `0x80052470` is
 /// shown without its slot argument, restored here.
-pub unsafe fn fn_8005ced0(manager: usize) {
+pub unsafe fn da_py_demo_mng_execute_start_toride(manager: usize) {
     let state = DaPyDemoMng::at(manager).unk_8();
     if state == 0 {
         DaPyDemoMng::at(manager).set_unk_8c(0xFFFF_FFFF);
@@ -496,7 +496,7 @@ pub unsafe fn fn_8005ced0(manager: usize) {
                 let bit = 1u32.checked_shl(index).unwrap_or(0);
                 if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
                     let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
-                    if object != 0 && fn_80052470(object) != 0 {
+                    if object != 0 && da_pl_base_is_boss_demo_land(object) != 0 {
                         DaPyDemoMng::at(manager).set_unk_8c(index);
                         break;
                     }
@@ -507,8 +507,8 @@ pub unsafe fn fn_8005ced0(manager: usize) {
                 }
             }
         }
-        if fn_8005cdd0() != 0 {
-            fn_8005ce50(manager, 1);
+        if da_py_demo_mng_is_land_all() != 0 {
+            da_py_demo_mng_undef_8005_ce50(manager, 1);
             DaPyDemoMng::at(manager).set_unk_8(2);
         }
     }
@@ -520,8 +520,8 @@ pub unsafe fn fn_8005ced0(manager: usize) {
 
 /// Advances the manager one step, depending on its state word.
 ///
-/// * `0` - [`fn_8005cb70`] then state `1`.
-/// * `1` - [`fn_8005cc00`]; on success `0x80102220` runs and the state is `2`.
+/// * `0` - [`da_py_demo_mng_on_land_stop_req`] then state `1`.
+/// * `1` - [`da_py_demo_mng_start_control_demo_land_player`]; on success `0x80102220` runs and the state is `2`.
 /// * `3` - selector `2` to the slots, then state `4`.
 /// * `5` - selector `3` to the slots, then state `6`.
 ///
@@ -540,28 +540,28 @@ pub unsafe fn fn_8005ced0(manager: usize) {
 ///
 /// # Side effects
 /// Writes `+0x08` and calls `0x8005CB70`, `0x8005CC00`, `0x80102220` and
-/// [`fn_8005ce50`].
+/// [`da_py_demo_mng_undef_8005_ce50`].
 ///
 /// # Safety
 /// `manager` must be writable at `+0x08`; the slot objects must be live.
 ///
 /// # Confidence
 /// high - the four handled states and their new values are literal.
-pub unsafe fn fn_8005cfb0(manager: usize) {
+pub unsafe fn da_py_demo_mng_execute_end_toride(manager: usize) {
     let state = DaPyDemoMng::at(manager).unk_8();
     if state == 0 {
-        fn_8005cb70();
+        da_py_demo_mng_on_land_stop_req();
         DaPyDemoMng::at(manager).set_unk_8(1);
     } else if state == 1 {
-        if fn_8005cc00() != 0 {
-            crate::engine::globals::fn_80102220();
+        if da_py_demo_mng_start_control_demo_land_player() != 0 {
+            crate::engine::globals::d_sc_stage_replay_end();
             DaPyDemoMng::at(manager).set_unk_8(2);
         }
     } else if state == 3 {
-        fn_8005ce50(manager, 2);
+        da_py_demo_mng_undef_8005_ce50(manager, 2);
         DaPyDemoMng::at(manager).set_unk_8(4);
     } else if state == 5 {
-        fn_8005ce50(manager, 3);
+        da_py_demo_mng_undef_8005_ce50(manager, 3);
         DaPyDemoMng::at(manager).set_unk_8(6);
     }
 }
@@ -591,7 +591,7 @@ pub unsafe fn fn_8005cfb0(manager: usize) {
 ///
 /// # Confidence
 /// high - single load.
-pub unsafe fn fn_8005d0c0(manager: usize) -> u32 {
+pub unsafe fn da_py_demo_mng_get_next_demo_no(manager: usize) -> u32 {
     DaPyDemoMng::at(manager).unk_64()
 }
 
@@ -622,7 +622,7 @@ pub unsafe fn fn_8005d0c0(manager: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four stores and the sentinel are literal.
-pub unsafe fn fn_8005d0d0(manager: usize) {
+pub unsafe fn da_py_demo_mng_turn_next_demo_no(manager: usize) {
     DaPyDemoMng::at(manager).set_unk_60(DaPyDemoMng::at(manager).unk_64());
     DaPyDemoMng::at(manager).set_unk_64(DaPyDemoMng::at(manager).unk_68());
     DaPyDemoMng::at(manager).set_unk_68(DaPyDemoMng::at(manager).unk_6c());
@@ -649,7 +649,7 @@ pub unsafe fn fn_8005d0d0(manager: usize) {
 ///
 /// # Side effects
 /// Writes the vtable word and the SDA pointer `0x80429C94`, then clears the
-/// whole field block through [`fn_8005b4a0`].
+/// whole field block through [`da_py_demo_mng_init`].
 ///
 /// # Safety
 /// `this` must be writable for the full `+0x94` layout and the SDA word must be
@@ -658,10 +658,10 @@ pub unsafe fn fn_8005d0d0(manager: usize) {
 /// # Confidence
 /// high - the vtable store, the SDA store and the init call are literal; the
 /// export prints the init call without an argument, and `r3` is still `this`.
-pub unsafe fn fn_8005b3a0(this: usize) -> usize {
+pub unsafe fn da_py_demo_mng_ctor(this: usize) -> usize {
     platform::write_u32(this, W74_MANAGER_VTABLE_80309718 as u32);
     platform::write_u32(MANAGER_80429C94, this as u32);
-    fn_8005b4a0(this);
+    da_py_demo_mng_init(this);
     this
 }
 
@@ -693,7 +693,7 @@ pub unsafe fn fn_8005b3a0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the comma-expression order and both stores are literal.
-pub unsafe fn fn_8005b3e0(this: usize, destroy: i32) -> usize {
+pub unsafe fn da_py_demo_mng_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::write_u32(MANAGER_80429C94, 0);
         if destroy > 0 {
@@ -721,15 +721,15 @@ pub unsafe fn fn_8005b3e0(this: usize, destroy: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears the full field block through [`fn_8005b4a0`] and writes `+0x80`.
+/// Clears the full field block through [`da_py_demo_mng_init`] and writes `+0x80`.
 ///
 /// # Safety
 /// `this` must be writable for the full `+0x94` layout.
 ///
 /// # Confidence
 /// high - one call plus one store; the call's receiver is the still-live `r3`.
-pub unsafe fn fn_8005b430(this: usize) {
-    fn_8005b4a0(this);
+pub unsafe fn da_py_demo_mng_init_stage(this: usize) {
+    da_py_demo_mng_init(this);
     DaPyDemoMng::at(this).set_unk_80(0xFFFF_FFFF);
 }
 
@@ -759,7 +759,7 @@ pub unsafe fn fn_8005b430(this: usize) {
 ///
 /// # Confidence
 /// high - every offset and the `-1` sentinel are literal.
-pub unsafe fn fn_8005b470(this: usize) {
+pub unsafe fn da_py_demo_mng_init_course_in(this: usize) {
     DaPyDemoMng::at(this).set_unk_42(0);
     DaPyDemoMng::at(this).set_unk_88(0);
     DaPyDemoMng::at(this).set_unk_20(0xFFFF_FFFF);
@@ -799,7 +799,7 @@ pub unsafe fn fn_8005b470(this: usize) {
 /// # Confidence
 /// high - every offset, byte store and `-1` is literal. The SDA word at
 /// `0x8042BA18` is copied verbatim; its meaning is `// unknown:`.
-pub unsafe fn fn_8005b4a0(this: usize) {
+pub unsafe fn da_py_demo_mng_init(this: usize) {
     let default = platform::read_u32(W74_DEFAULT_8042BA18);
     // observed: seven zeroed words at +0x04..+0x1C.
     DaPyDemoMng::at(this).set_unk_4(0);
@@ -858,8 +858,8 @@ pub unsafe fn fn_8005b4a0(this: usize) {
 /// Ages the hold counter and the countdown, then calls the handler selected by
 /// the state word at `+0x04`.
 ///
-/// State `1` runs [`fn_8005c090`], `2` runs `0x8005C410`, `4` runs
-/// [`fn_8005ced0`] and `5` runs [`fn_8005cfb0`]; any other value does nothing.
+/// State `1` runs [`da_py_demo_mng_execute_goal_demo`], `2` runs `0x8005C410`, `4` runs
+/// [`da_py_demo_mng_execute_start_toride`] and `5` runs [`da_py_demo_mng_execute_end_toride`]; any other value does nothing.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B550` at `0x8005B550` (96 bytes)
@@ -883,7 +883,7 @@ pub unsafe fn fn_8005b4a0(this: usize) {
 /// medium - the four guards, the two counter updates and the dispatch table are
 /// literal; `0x8005C410` stays an address call because its 692-byte body is not
 /// part of this pass.
-pub unsafe fn fn_8005b550(this: usize) {
+pub unsafe fn da_py_demo_mng_update(this: usize) {
     if DaPyDemoMng::at(this).unk_54() != 0 {
         let hold = DaPyDemoMng::at(this).unk_54().wrapping_add(1);
         DaPyDemoMng::at(this).set_unk_54(hold);
@@ -893,12 +893,12 @@ pub unsafe fn fn_8005b550(this: usize) {
         DaPyDemoMng::at(this).set_unk_c(countdown);
     }
     match DaPyDemoMng::at(this).unk_4() {
-        1 => fn_8005c090(this),
+        1 => da_py_demo_mng_execute_goal_demo(this),
         2 => {
             platform::call1(W74_STATE_2_8005C410, this as u32);
         }
-        4 => fn_8005ced0(this),
-        5 => fn_8005cfb0(this),
+        4 => da_py_demo_mng_execute_start_toride(this),
+        5 => da_py_demo_mng_execute_end_toride(this),
         _ => {}
     }
 }
@@ -930,7 +930,7 @@ pub unsafe fn fn_8005b550(this: usize) {
 ///
 /// # Confidence
 /// high - the body is two stores, no branches.
-pub unsafe fn fn_8005b5c0(this: usize, state: u32, phase: u32) {
+pub unsafe fn da_py_demo_mng_set_demo_mode(this: usize, state: u32, phase: u32) {
     DaPyDemoMng::at(this).set_unk_4(state);
     DaPyDemoMng::at(this).set_unk_8(phase);
 }
@@ -939,7 +939,7 @@ pub unsafe fn fn_8005b5c0(this: usize, state: u32, phase: u32) {
 // 0x8005B5D0 - notify every present slot and idle the manager
 // ---------------------------------------------------------------------------
 
-/// Calls [`fn_8005ca50`] on the manager and then clears the state word.
+/// Calls [`da_py_demo_mng_end_control_demo_all`] on the manager and then clears the state word.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B5D0` at `0x8005B5D0` (52 bytes)
@@ -956,13 +956,13 @@ pub unsafe fn fn_8005b5c0(this: usize, state: u32, phase: u32) {
 /// Calls `0x8005CA50` and writes `+0x04 = 0`.
 ///
 /// # Safety
-/// Same requirements as [`fn_8005ca50`].
+/// Same requirements as [`da_py_demo_mng_end_control_demo_all`].
 ///
 /// # Confidence
-/// high - the call and the store are literal; [`fn_8005ca50`] ignores its
+/// high - the call and the store are literal; [`da_py_demo_mng_end_control_demo_all`] ignores its
 /// second argument, which is passed as `0` here.
-pub unsafe fn fn_8005b5d0(this: usize) {
-    fn_8005ca50(this, 0);
+pub unsafe fn da_py_demo_mng_release_demo_mode(this: usize) {
+    da_py_demo_mng_end_control_demo_all(this, 0);
     DaPyDemoMng::at(this).set_unk_4(0);
 }
 
@@ -996,7 +996,7 @@ pub unsafe fn fn_8005b5d0(this: usize) {
 /// # Confidence
 /// high - the `clz(diff) >> 5` idiom is an equality test and the offset is
 /// literal.
-pub unsafe fn fn_8005b610(this: usize, state: i32) -> u32 {
+pub unsafe fn da_py_demo_mng_is_demo_mode_8005b610(this: usize, state: i32) -> u32 {
     (state == (DaPyDemoMng::at(this).unk_4()) as i32) as u32
 }
 
@@ -1029,8 +1029,8 @@ pub unsafe fn fn_8005b610(this: usize, state: i32) -> u32 {
 /// # Confidence
 /// high - the two tests and the short-circuit order are literal; the unprinted
 /// arguments of `0x8005B610` are restored from the still-live `r3`/`r4`.
-pub unsafe fn fn_8005b630(this: usize, state: i32, phase: i32) -> u32 {
-    if fn_8005b610(this, state) == 0 || phase != (DaPyDemoMng::at(this).unk_8()) as i32 {
+pub unsafe fn da_py_demo_mng_is_demo_mode_8005b630(this: usize, state: i32, phase: i32) -> u32 {
+    if da_py_demo_mng_is_demo_mode_8005b610(this, state) == 0 || phase != (DaPyDemoMng::at(this).unk_8()) as i32 {
         return 0;
     }
     1
@@ -1061,7 +1061,7 @@ pub unsafe fn fn_8005b630(this: usize, state: i32, phase: i32) -> u32 {
 ///
 /// # Confidence
 /// high - literal constant and offset.
-pub unsafe fn fn_8005b690(this: usize) {
+pub unsafe fn da_py_demo_mng_delete_not_goal_player(this: usize) {
     DaPyDemoMng::at(this).set_unk_3c(0x50);
 }
 
@@ -1100,7 +1100,7 @@ pub unsafe fn fn_8005b690(this: usize) {
 /// medium - the timer, the `0xF0` mask and both loops are literal; the two
 /// resolver addresses and the meaning of slots `+0x6C`/`+0x12C` are inferred
 /// from their use.
-pub unsafe fn fn_8005b6a0(this: usize) {
+pub unsafe fn da_py_demo_mng_calc_not_goal_player(this: usize) {
     if DaPyDemoMng::at(this).unk_3c() == 0 {
         return;
     }
@@ -1162,7 +1162,7 @@ pub unsafe fn fn_8005b6a0(this: usize) {
 ///
 /// # Confidence
 /// high - the sentinel, the unrolled search and the `-1` result are literal.
-pub unsafe fn fn_8005b780(this: usize, id: i32) -> i32 {
+pub unsafe fn da_py_demo_mng_set_goal_demo_list(this: usize, id: i32) -> i32 {
     let mut index = 0usize;
     while index < 4 {
         if platform::read_i32(this + 0x20 + index * 4) == -1 {
@@ -1201,7 +1201,7 @@ pub unsafe fn fn_8005b780(this: usize, id: i32) -> i32 {
 /// # Confidence
 /// medium - the equality idiom and the offset are literal; `0x8005FFB0` is not
 /// translated here and is called with no arguments, as the export shows.
-pub unsafe fn fn_8005b7d0(this: usize) -> u32 {
+pub unsafe fn da_py_demo_mng_is_goal_all_entry_player(this: usize) -> u32 {
     (call0_u32(W74_SLOT_COUNT_8005FFB0) == DaPyDemoMng::at(this).unk_1c()) as u32
 }
 
@@ -1232,7 +1232,7 @@ pub unsafe fn fn_8005b7d0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the byte store, the SDA base and the cue id are literal.
-pub unsafe fn fn_8005b810(this: usize) {
+pub unsafe fn da_py_demo_mng_stop_bgm_goal_demo(this: usize) {
     if DaPyDemoMng::at(this).unk_43() != 0 {
         return;
     }
@@ -1267,7 +1267,7 @@ pub unsafe fn fn_8005b810(this: usize) {
 ///
 /// # Confidence
 /// high - the `index != 0` guard and the `index - 1` fetch are literal.
-pub unsafe fn fn_8005b840(this: usize, id: i32) -> i32 {
+pub unsafe fn da_py_demo_mng_get_pole_below_player(this: usize, id: i32) -> i32 {
     let count = (DaPyDemoMng::at(this).unk_1c()) as i32;
     let mut index = 0i32;
     let mut remaining = count;
@@ -1303,12 +1303,12 @@ pub unsafe fn fn_8005b840(this: usize, id: i32) -> i32 {
 /// Writes `+0x08 = 2` and may call `0x80056C70(actor, 0x67)` up to four times.
 ///
 /// # Safety
-/// The resolved actors must be live and accepted by [`fn_80056c70`].
+/// The resolved actors must be live and accepted by [`da_pl_base_on_status`].
 ///
 /// # Confidence
 /// high - the phase store, the `-1` test and the flag id are literal; the
 /// resolver's argument is the slot id loaded just before the call.
-pub unsafe fn fn_8005bcf0(this: usize) {
+pub unsafe fn da_py_demo_mng_execute_goal_demo_pole_down(this: usize) {
     DaPyDemoMng::at(this).set_unk_8(2);
     let mut index = 0usize;
     while index < 4 {
@@ -1316,7 +1316,7 @@ pub unsafe fn fn_8005bcf0(this: usize) {
         if id != -1 {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, id as u32) as usize;
             if actor != 0 {
-                fn_80056c70(actor, 0x67);
+                da_pl_base_on_status(actor, 0x67);
             }
         }
         index += 1;
@@ -1354,7 +1354,7 @@ pub unsafe fn fn_8005bcf0(this: usize) {
 /// # Confidence
 /// high - the flag test, the presence-bit scan, the two event-flag ids and the
 /// four stores are literal.
-pub unsafe fn fn_8005bd60(this: usize) {
+pub unsafe fn da_py_demo_mng_execute_goal_demo_jump_check(this: usize) {
     if DaPyDemoMng::at(this).unk_10() & 2 == 0 {
         return;
     }
@@ -1363,7 +1363,7 @@ pub unsafe fn fn_8005bd60(this: usize) {
         let bit = 1u32 << (slot & 0xFF);
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, slot) as usize;
-            if actor != 0 && fn_80056cf0(actor, 0x65) != 0 && fn_80056cf0(actor, 0x68) == 0 {
+            if actor != 0 && da_pl_base_is_status(actor, 0x65) != 0 && da_pl_base_is_status(actor, 0x68) == 0 {
                 return;
             }
         }
@@ -1408,7 +1408,7 @@ pub unsafe fn fn_8005bd60(this: usize) {
 /// # Confidence
 /// high - the cursor arithmetic, the two sound variants and the `10`-tick
 /// reload are literal.
-pub unsafe fn fn_8005be30(this: usize) {
+pub unsafe fn da_py_demo_mng_execute_goal_demo_jump(this: usize) {
     let cursor = (DaPyDemoMng::at(this).unk_18()) as i32;
     if cursor < 0 {
         DaPyDemoMng::at(this).set_unk_8(4);
@@ -1429,7 +1429,7 @@ pub unsafe fn fn_8005be30(this: usize) {
         if actor != 0 {
             let count = (DaPyDemoMng::at(this).unk_1c()) as i32;
             DaPlBase::at(actor).set_unk_434((count - (previous + 1)) as u32);
-            fn_80056c70(actor, 0x69);
+            da_pl_base_on_status(actor, 0x69);
             DaPyDemoMng::at(this).set_unk_c(10);
         }
     }
@@ -1461,14 +1461,14 @@ pub unsafe fn fn_8005be30(this: usize) {
 ///
 /// # Confidence
 /// high - the presence test, the two event-flag ids and the OR are literal.
-pub unsafe fn fn_8005bf10(this: usize) {
+pub unsafe fn da_py_demo_mng_execute_goal_demo_land(this: usize) {
     let mut slot = 0u32;
     while slot < 4 {
         let bit = 1u32 << (slot & 0xFF);
         let present = u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0;
         if present {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, slot) as usize;
-            if actor != 0 && fn_80056cf0(actor, 0x65) != 0 && fn_80056cf0(actor, 0x6A) == 0 {
+            if actor != 0 && da_pl_base_is_status(actor, 0x65) != 0 && da_pl_base_is_status(actor, 0x6A) == 0 {
                 return;
             }
         }
@@ -1484,7 +1484,7 @@ pub unsafe fn fn_8005bf10(this: usize) {
 // ---------------------------------------------------------------------------
 
 /// Calls the handler for the phase at `+0x08` (`0`..`5`), then ages the timer
-/// through [`fn_8005b6a0`] and runs the `0x8005C6D0` tick.
+/// through [`da_py_demo_mng_calc_not_goal_player`] and runs the `0x8005C6D0` tick.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C090` at `0x8005C090` (156 bytes)
@@ -1498,7 +1498,7 @@ pub unsafe fn fn_8005bf10(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// One phase handler, then [`fn_8005b6a0`] and `0x8005C6D0`.
+/// One phase handler, then [`da_py_demo_mng_calc_not_goal_player`] and `0x8005C6D0`.
 ///
 /// # Safety
 /// `this` must be a live manager; the phase-`0` and phase-`5` handlers are not
@@ -1507,21 +1507,21 @@ pub unsafe fn fn_8005bf10(this: usize) {
 /// # Confidence
 /// medium - the six-way dispatch and the two tail calls are literal; phases `0`
 /// and `5` remain address calls because their bodies are not part of this pass.
-pub unsafe fn fn_8005c090(this: usize) {
+pub unsafe fn da_py_demo_mng_execute_goal_demo(this: usize) {
     match (DaPyDemoMng::at(this).unk_8()) as i32 {
         0 => {
             platform::call1(W74_PHASE_0_8005B8A0, this as u32);
         }
-        1 => fn_8005bcf0(this),
-        2 => fn_8005bd60(this),
-        3 => fn_8005be30(this),
-        4 => fn_8005bf10(this),
+        1 => da_py_demo_mng_execute_goal_demo_pole_down(this),
+        2 => da_py_demo_mng_execute_goal_demo_jump_check(this),
+        3 => da_py_demo_mng_execute_goal_demo_jump(this),
+        4 => da_py_demo_mng_execute_goal_demo_land(this),
         5 => {
             platform::call1(W74_PHASE_5_8005BFD0, this as u32);
         }
         _ => {}
     }
-    fn_8005b6a0(this);
+    da_py_demo_mng_calc_not_goal_player(this);
     platform::call1(W74_TICK_8005C6D0, this as u32);
 }
 
@@ -1544,22 +1544,22 @@ pub unsafe fn fn_8005c090(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_8005b5c0`]`(this, 0, 0)` and may call `0x80056C70(actor, 0x6D)`.
+/// Calls [`da_py_demo_mng_set_demo_mode`]`(this, 0, 0)` and may call `0x80056C70(actor, 0x6D)`.
 ///
 /// # Safety
-/// The resolved actors must be live and accepted by [`fn_80056c70`].
+/// The resolved actors must be live and accepted by [`da_pl_base_on_status`].
 ///
 /// # Confidence
 /// high - the state-pair store, the `-1` test and the flag id are literal.
-pub unsafe fn fn_8005c1a0(this: usize) {
-    fn_8005b5c0(this, 0, 0);
+pub unsafe fn da_py_demo_mng_set_goal_demo_run_castle(this: usize) {
+    da_py_demo_mng_set_demo_mode(this, 0, 0);
     let mut index = 0usize;
     while index < 4 {
         let id = platform::read_i32(this + 0x20 + index * 4);
         if id != -1 {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, id as u32) as usize;
             if actor != 0 {
-                fn_80056c70(actor, 0x6D);
+                da_pl_base_on_status(actor, 0x6D);
             }
         }
         index += 1;
@@ -1594,14 +1594,14 @@ pub unsafe fn fn_8005c1a0(this: usize) {
 /// # Confidence
 /// high - the presence test, the two flag ids and the inverted result are
 /// literal.
-pub unsafe fn fn_8005c210() -> u32 {
+pub unsafe fn da_py_demo_mng_is_all_player_goal_in() -> u32 {
     let mut slot = 0u32;
     while slot < 4 {
         let bit = 1u32 << (slot & 0xFF);
         let present = u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0;
         if present {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, slot) as usize;
-            if actor != 0 && fn_80056cf0(actor, 0x65) != 0 && fn_80056cf0(actor, 0x6E) == 0 {
+            if actor != 0 && da_pl_base_is_status(actor, 0x65) != 0 && da_pl_base_is_status(actor, 0x6E) == 0 {
                 return 0;
             }
         }
@@ -1637,13 +1637,13 @@ pub unsafe fn fn_8005c210() -> u32 {
 /// # Confidence
 /// high - the mask bit, the resolver, the flag id and the exit condition are
 /// literal.
-pub unsafe fn fn_8005c9d0() -> u32 {
+pub unsafe fn da_py_demo_mng_is_all_player_control_demo() -> u32 {
     let mut slot = 0u32;
     while slot < 4 {
         let bit = 1u32 << (slot & 0xFF);
         if (platform::read_u8(W91_ACTIVE_SLOTS_80429CA8) as u32 & bit) != 0 {
-            let actor = fn_8005fb90(slot as usize);
-            if actor != 0 && fn_80056cf0(actor, 0x72) == 0 {
+            let actor = da_py_mng_get_ctrl_player(slot as usize);
+            if actor != 0 && da_pl_base_is_status(actor, 0x72) == 0 {
                 return 0;
             }
         }
@@ -1688,7 +1688,7 @@ pub unsafe fn fn_8005c9d0() -> u32 {
 /// # Confidence
 /// high - every table, index and call is literal; only the semantic naming of
 /// the two cues is inferred from the string table.
-pub unsafe fn fn_8005c2b0(this: usize) {
+pub unsafe fn da_py_demo_mng_set_hanabi_effect(this: usize) {
     if DaPyDemoMng::at(this).unk_40() == 0 {
         return;
     }
@@ -1777,7 +1777,7 @@ pub unsafe fn fn_8005c2b0(this: usize) {
 ///
 /// # Side effects
 /// Writes the notice board, the bonus sign word, the celebration UI bytes and,
-/// through [`fn_8005c6d0`] at the tail, the average player position.
+/// through [`da_py_demo_mng_calc_goal_center_pos`] at the tail, the average player position.
 ///
 /// # Safety
 /// Every SDA object cited in the body must be live; the string state machine
@@ -1787,11 +1787,11 @@ pub unsafe fn fn_8005c2b0(this: usize) {
 /// medium - the branch tree, both delays and every store are literal; the
 /// globals at `0x80429F7C`, `0x8042A040`, `0x8042A1F0` and `0x80315B98` are
 /// known only by address, so their roles stay inferred.
-pub unsafe fn fn_8005c410(this: usize) {
+pub unsafe fn da_py_demo_mng_execute_goal_castle(this: usize) {
     match (DaPyDemoMng::at(this).unk_8()) as i32 {
         0 => {
             if DaPyDemoMng::at(this).unk_40() == 0 {
-                if fn_8005c210() != 0 {
+                if da_py_demo_mng_is_all_player_goal_in() != 0 {
                     DaPyDemoMng::at(this).set_unk_8(2);
                     DaPyDemoMng::at(this).set_unk_c(0x1C);
                 }
@@ -1805,7 +1805,7 @@ pub unsafe fn fn_8005c410(this: usize) {
             if (DaPyDemoMng::at(this).unk_c()) as i32 == 0 {
                 let rings = DaPyDemoMng::at(this).unk_44().wrapping_sub(1);
                 DaPyDemoMng::at(this).set_unk_44(rings);
-                fn_8005c2b0(this);
+                da_py_demo_mng_set_hanabi_effect(this);
                 DaPyDemoMng::at(this).set_unk_c(0x1C);
                 if rings == 0 {
                     DaPyDemoMng::at(this).set_unk_8(2);
@@ -1873,7 +1873,7 @@ pub unsafe fn fn_8005c410(this: usize) {
         }
         _ => {}
     }
-    fn_8005c6d0(this);
+    da_py_demo_mng_calc_goal_center_pos(this);
 }
 
 // ---------------------------------------------------------------------------
@@ -1904,12 +1904,12 @@ pub unsafe fn fn_8005c410(this: usize) {
 ///
 /// # Safety
 /// The presence byte [`SDA_SLOT_MASK_80429CA8`] and the four slot lookups of
-/// [`fn_8005fb90`] must be valid.
+/// [`da_py_mng_get_ctrl_player`] must be valid.
 ///
 /// # Confidence
 /// medium - the accumulation and the divisor are literal; the receiver comes
 /// from the outlined-prologue pair and the `+0x04` mode meaning is inferred.
-pub unsafe fn fn_8005c6d0(this: usize) {
+pub unsafe fn da_py_demo_mng_calc_goal_center_pos(this: usize) {
     // observed: the three sums start from the 0.0f word at 0x8042BA18.
     let mut sum = [platform::read_u32(W74_DEFAULT_8042BA18); 3];
     let mut count = 0u32;
@@ -1918,8 +1918,8 @@ pub unsafe fn fn_8005c6d0(this: usize) {
         let bit = 1u32 << (slot & 0xFF);
         let present = u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0;
         if present {
-            let player = fn_8005fb90(slot as usize);
-            if player != 0 && fn_80056cf0(player, 0x65) != 0 {
+            let player = da_py_mng_get_ctrl_player(slot as usize);
+            if player != 0 && da_pl_base_is_status(player, 0x65) != 0 {
                 count += 1;
                 let mut axis = 0usize;
                 while axis < 3 {
@@ -1983,7 +1983,7 @@ pub unsafe fn fn_8005c6d0(this: usize) {
 /// # Confidence
 /// high - the compaction, the `-1` sentinel and the `3 < kept` early exit are
 /// literal; only the role of the four ids is inferred.
-pub unsafe fn fn_8005d100(this: usize, removed: i8) {
+pub unsafe fn da_py_demo_mng_clear_demo_no(this: usize, removed: i8) {
     let key = removed as i32;
     let mut kept = 0usize;
     let mut index = 0usize;
@@ -2009,7 +2009,7 @@ pub unsafe fn fn_8005d100(this: usize, removed: i8) {
 /// Sets or clears bit `0x10` of the caller's `+0x10` word from a four-slot
 /// scan.
 ///
-/// A slot counts when its presence bit is set, [`fn_8005fb90`] resolves an
+/// A slot counts when its presence bit is set, [`da_py_mng_get_ctrl_player`] resolves an
 /// actor, and both event flags `0x65` and `0x6C` are set. When any slot counts
 /// the bit is raised, otherwise it is cleared.
 ///
@@ -2037,15 +2037,15 @@ pub unsafe fn fn_8005d100(this: usize, removed: i8) {
 /// # Confidence
 /// medium - the loop, the mask and the bit update are literal; the receiver is
 /// recovered from the prologue fragment the way wave 98 did for `0x800440C0`.
-pub unsafe fn fn_8005bfd0(this: usize) {
+pub unsafe fn da_py_demo_mng_execute_goal_demo_kime_wait(this: usize) {
     let mut active = false;
     let mut slot = 0u32;
     while slot <= 3 {
         if platform::read_u8(SDA_SLOT_MASK_80429CA8) & (1u8 << (slot & 0xFF)) != 0 {
-            let actor = fn_8005fb90(slot as usize);
+            let actor = da_py_mng_get_ctrl_player(slot as usize);
             if actor != 0
-                && fn_80056cf0(actor, 0x65) != 0
-                && fn_80056cf0(actor, 0x6C) != 0
+                && da_pl_base_is_status(actor, 0x65) != 0
+                && da_pl_base_is_status(actor, 0x6C) != 0
             {
                 active = true;
                 break;
@@ -2099,7 +2099,7 @@ pub unsafe fn fn_8005bfd0(this: usize) {
 /// export renders the two digit extractions through Ghidra's signed-division
 /// rewrite (`x / 10 + (x >> 31)` and a compensating `* -10`), which is a plain
 /// `x % 10` / `(x / 10) % 10` pair for the non-negative page value.
-pub unsafe fn fn_8005c830(record: usize) {
+pub unsafe fn da_py_demo_mng_set_zorome_goal(record: usize) {
     PlUnk8005c830::at(record).set_unk_40(0);
     PlUnk8005c830::at(record).set_unk_41(0);
     if platform::read_u32(W18_FLAGS_80429F80) & 0x10 != 0 {
@@ -2113,7 +2113,7 @@ pub unsafe fn fn_8005c830(record: usize) {
     let units = value % 10;
     let tens = (value / 10) % 10;
 
-    if fn_8005ffb0() != 1 {
+    if da_py_mng_get_entry_num() != 1 {
         if units != 0 && units == tens {
             PlUnk8005c830::at(record).set_unk_40(1);
             PlUnk8005c830::at(record).set_unk_41(units as u8);
@@ -2167,7 +2167,7 @@ pub unsafe fn fn_8005c830(record: usize) {
 /// giant `if (8 < 3 - position)` blocks in the export are the compiler's
 /// eight-word block-move template and are dead for a four-entry array, so they
 /// are reduced to the plain shift they perform.
-pub unsafe fn fn_8005d280(manager: usize) {
+pub unsafe fn da_py_demo_mng_gen_course_in_list(manager: usize) {
     let mut count = 0u32;
     let mut mask = 0u32;
     let mut slot = (DaPyDemoMng::at(manager).unk_70()) as i32;
@@ -2305,23 +2305,23 @@ pub unsafe fn fn_8005d280(manager: usize) {
 /// medium - the two passes, the height comparison, the insertion and the
 /// platform arithmetic are literal; the meaning of the `0x65`/`0x66` flags and
 /// of the `+0x438` height is inferred.
-pub unsafe fn fn_8005b8a0(manager: usize) {
+pub unsafe fn da_py_demo_mng_execute_goal_demo_pole(manager: usize) {
     // observed: `local_70[4..7]` starts at the four `-1` defaults and is
     // indexed by each player's own slot byte.
     let mut by_actor = [-1i32; 4];
     let mut slot = 0u32;
     while slot < 4 {
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & (1 << slot) != 0 {
-            let actor = fn_8005fb90(slot as usize);
+            let actor = da_py_mng_get_ctrl_player(slot as usize);
             if actor != 0 {
                 if DaPyDemoMng::at(manager).unk_10() & 4 == 0 {
-                    if fn_80056cf0(actor, 0x66) == 0 {
+                    if da_pl_base_is_status(actor, 0x66) == 0 {
                         return;
                     }
-                } else if fn_80056cf0(actor, 0x65) != 0 && fn_80056cf0(actor, 0x66) == 0 {
+                } else if da_pl_base_is_status(actor, 0x65) != 0 && da_pl_base_is_status(actor, 0x66) == 0 {
                     return;
                 }
-                if fn_80056cf0(actor, 0x66) != 0 {
+                if da_pl_base_is_status(actor, 0x66) != 0 {
                     let index = (DaPlBase::at(actor as usize).unk_430()) as i32;
                     // observed: the export writes past this four-entry array
                     // for any other value; only 0..3 are meaningful.
@@ -2342,7 +2342,7 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
         if id == -1 {
             continue;
         }
-        let actor = fn_8005fb90(id as usize);
+        let actor = da_py_mng_get_ctrl_player(id as usize);
         if actor == 0 {
             continue;
         }
@@ -2352,7 +2352,7 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
             if order[at] == -1 {
                 break;
             }
-            let other = fn_8005fb90(order[at] as usize);
+            let other = da_py_mng_get_ctrl_player(order[at] as usize);
             if DBaseActor::at(other as usize).pos().y() < height {
                 at += 1;
                 continue;
@@ -2372,9 +2372,9 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
     DaPyDemoMng::at(manager).set_unk_1c(0);
     let mut baseline = crate::platform::GuestLocal::new( W109_BASELINE_8042BA18);
     if order[0] != -1 {
-        let actor = fn_8005fb90(order[0] as usize);
+        let actor = da_py_mng_get_ctrl_player(order[0] as usize);
         if actor != 0 {
-            fn_800510f0();
+            da_pl_base_stop_goal_other();
             platform::call5(
                 W109_PROBE_800757B0,
                 (actor + ACTOR_POS) as u32,
@@ -2400,7 +2400,7 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
             platform::write_u32(manager + 0x20 + i * 4, id as u32);
             if id != -1 {
                 DaPyDemoMng::at(manager).set_unk_1c(DaPyDemoMng::at(manager).unk_1c() + 1);
-                let actor = fn_8005fb90(id as usize);
+                let actor = da_py_mng_get_ctrl_player(id as usize);
                 if actor != 0 {
                     let height = (gap + DBaseActor::at(actor as usize).pos().y() as f64) as f32;
                     if height < *baseline {
@@ -2416,11 +2416,11 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
         }
     }
 
-    crate::engine::globals::fn_80102220();
-    fn_8005b810(platform::read_u32(MANAGER_80429C94) as usize);
+    crate::engine::globals::d_sc_stage_replay_end();
+    da_py_demo_mng_stop_bgm_goal_demo(platform::read_u32(MANAGER_80429C94) as usize);
     DaPyDemoMng::at(manager).set_unk_8(1);
     DaPyDemoMng::at(manager).set_unk_c(10);
     DaPyDemoMng::at(manager).set_unk_18(0);
-    fn_8005b690(manager);
-    fn_8005c830(manager);
+    da_py_demo_mng_delete_not_goal_player(manager);
+    da_py_demo_mng_set_zorome_goal(manager);
 }

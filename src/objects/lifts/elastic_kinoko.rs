@@ -39,7 +39,7 @@ use crate::game::layouts::{DaElasticKinokoActor, DaElasticKinokoNode};
 /// # Confidence
 /// medium - the comparison, the clamp and the state id are literal; the export
 /// calls `0x8006CD40` with no argument (the owner is `r3`).
-pub unsafe fn fn_80678a10(actor: usize) {
+pub unsafe fn execute_state_move_upper(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, actor);
     if DBaseActor::at(actor).pos().y() < DaElasticKinoko::at(actor).unk_4b4() {
@@ -91,7 +91,7 @@ pub unsafe fn fn_80678a10(actor: usize) {
 /// medium - all four stores are literal; the divisor is the `2^52 + 2^31`
 /// signed conversion of `(int)(+0x4C0)`, which is modelled as an `i32` cast, and
 /// the `(0, -1, 0)` reading of `+0xE8..+0xF0` is `// inferred:`.
-pub unsafe fn fn_80678b20(actor: usize) {
+pub unsafe fn initialize_state_move_under(actor: usize) {
     // observed: DAT_807C93CC decodes to 0.0 and DAT_807C93A0 to 1.0.
     DBaseActor::at(actor).speed().set_x(0.0);
     DBaseActor::at(actor).speed().set_y(-1.0);
@@ -104,7 +104,7 @@ pub unsafe fn fn_80678b20(actor: usize) {
 
 /// Steps the right-hand pane towards its target while the actor is high enough.
 ///
-/// Mirror of [`fn_80678a10`] with the `+0x4B8` threshold and the
+/// Mirror of [`execute_state_move_upper`] with the `+0x4B8` threshold and the
 /// `0x8082A098` state.
 ///
 /// # Original
@@ -125,8 +125,8 @@ pub unsafe fn fn_80678b20(actor: usize) {
 /// `actor` must be live and its interface valid.
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_80678a10`].
-pub unsafe fn fn_80678bb0(actor: usize) {
+/// medium - same reasoning as [`execute_state_move_upper`].
+pub unsafe fn execute_state_move_under(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, actor);
     if DaElasticKinoko::at(actor).unk_4b8() < DBaseActor::at(actor).pos().y() {
@@ -174,7 +174,7 @@ pub unsafe fn fn_80678bb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the resolve, the flag and the call are literal.
-pub unsafe fn fn_80678cf0(actor: usize) {
+pub unsafe fn initialize_state_parent_move_upper(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
@@ -183,7 +183,7 @@ pub unsafe fn fn_80678cf0(actor: usize) {
     }
 }
 
-/// Same resolve as [`fn_80678cf0`], but switches to `0x8082A158` when the
+/// Same resolve as [`initialize_state_parent_move_upper`], but switches to `0x8082A158` when the
 /// partner is in the `0x8082A258` state.
 ///
 /// # Original
@@ -206,7 +206,7 @@ pub unsafe fn fn_80678cf0(actor: usize) {
 /// # Confidence
 /// medium - the branch order and the id are literal; the id's name is unknown
 /// (no exported table registers `0x8082A258`).
-pub unsafe fn fn_80678d50(actor: usize) {
+pub unsafe fn execute_state_parent_move_upper(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
@@ -239,7 +239,7 @@ pub unsafe fn fn_80678d50(actor: usize) {
 ///
 /// # Confidence
 /// high - four loads and at most four stores; no inference beyond the handle.
-pub unsafe fn fn_80678e10(actor: usize) {
+pub unsafe fn initialize_state_parent_wait_upper(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
@@ -274,7 +274,7 @@ pub unsafe fn fn_80678e10(actor: usize) {
 ///
 /// # Confidence
 /// high - the single branch and both ids are literal; the id names are unknown.
-pub unsafe fn fn_80678e90(actor: usize) {
+pub unsafe fn execute_state_parent_wait_upper(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
@@ -304,7 +304,7 @@ pub unsafe fn fn_80678e90(actor: usize) {
 ///
 /// # Confidence
 /// high - the resolve, the flag and the call are literal.
-pub unsafe fn fn_80678f30(actor: usize) {
+pub unsafe fn initialize_state_parent_move_under(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
@@ -313,7 +313,7 @@ pub unsafe fn fn_80678f30(actor: usize) {
     }
 }
 
-/// Right-hand counterpart of [`fn_80678d50`]: installs `0x8082A1D8` when the
+/// Right-hand counterpart of [`execute_state_parent_move_upper`]: installs `0x8082A1D8` when the
 /// partner is in the `0x8082A258` state, otherwise calls [`fn_806781a0`].
 ///
 /// # Original
@@ -337,7 +337,7 @@ pub unsafe fn fn_80678f30(actor: usize) {
 /// medium - the branch order is literal; `0x8082A1D8` is the ninth
 /// `daElasticKinoko_c` descriptor registered by [`fn_80679200`], so the state
 /// machine is shared with that table even though the actor layout is larger.
-pub unsafe fn fn_80678f90(actor: usize) {
+pub unsafe fn execute_state_parent_move_under(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
@@ -369,8 +369,8 @@ pub unsafe fn fn_80678f90(actor: usize) {
 /// `actor` must be live.
 ///
 /// # Confidence
-/// high - the mirror image of [`fn_80678e10`] with literal stores only.
-pub unsafe fn fn_80679050(actor: usize) {
+/// high - the mirror image of [`initialize_state_parent_wait_upper`] with literal stores only.
+pub unsafe fn initialize_state_parent_wait_under(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
@@ -406,7 +406,7 @@ pub unsafe fn fn_80679050(actor: usize) {
 /// # Confidence
 /// high - the single branch and both ids are literal; `0x8082A118` is the
 /// sixth `daElasticKinoko_c` descriptor registered by [`fn_80679200`].
-pub unsafe fn fn_806790d0(actor: usize) {
+pub unsafe fn execute_state_parent_wait_under(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);

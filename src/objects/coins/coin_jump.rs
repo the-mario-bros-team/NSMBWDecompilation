@@ -39,7 +39,7 @@ use crate::game::layouts::{DaEnCoinJump, DaEnCoinMain};
 /// # Confidence
 /// medium - every table offset and store is literal, but which physical
 /// quantity `+0xE8`/`+0xEC`/`+0x8D0` feed is inferred from the table shapes.
-pub unsafe fn fn_80a44ba0(this: usize) {
+pub unsafe fn initialize_state_jump_80a44ba0(this: usize) {
     let mode = DaEnCoinJump::at(this).unk_8dc();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_TBL_80B2C768) + ((mode >> 1) & 0xC) as usize)));
     let index = ((mode & 6) as i32 + DaEnCoinJump::at(this).unk_8e0()) as usize;
@@ -96,7 +96,7 @@ pub unsafe fn fn_80a44ba0(this: usize) {
 /// # Confidence
 /// medium - the guards, the bit tests and every call are literal; the callee
 /// roles and the physical meaning of `+0x8D0` are inferred.
-pub unsafe fn fn_80a44ca0(this: usize) {
+pub unsafe fn execute_state_jump_80a44ca0(this: usize) {
     call1(EN59_FN_8007F950, (this + 0x534) as u32);
     call1(EN59_FN_8006CDE0, this as u32);
     call1(EN59_FN_800955F0, this as u32);
@@ -152,7 +152,7 @@ pub unsafe fn fn_80a44ca0(this: usize) {
 /// # Confidence
 /// high - allocation size, all vtable stores and every sub-object offset are
 /// literal.
-pub unsafe fn fn_80a44830() -> usize {
+pub unsafe fn class_init_80a44830() -> usize {
     let actor = call1(EN59_FN_801628C0, 0x8E8) as usize;
     if actor != 0 {
         call1(EN59_FN_80094E80, actor as u32);

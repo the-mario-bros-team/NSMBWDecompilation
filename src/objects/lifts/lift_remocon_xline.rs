@@ -39,7 +39,7 @@ use crate::game::layouts::{DaLiftRemoconXlineNode, DaLiftRemoconXlineRecord};
 /// # Confidence
 /// high - every store and constructor call is explicit. The class name is
 /// `// inferred:` from the BRRES loader at `0x806D31B0`.
-pub unsafe fn fn_806d2870(actor: usize) -> usize {
+pub unsafe fn da_lift_remocon_xline_c(actor: usize) -> usize {
     abi_call1!(0x8006_6FC0, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, 0x8030_73C0);
     abi_call1!(0x800D_B130, actor + 0x3D0);
@@ -437,7 +437,7 @@ pub unsafe fn fn_806d39e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the counter, the comparison and the three writes are explicit; the
-/// shape is identical to [`fn_806d0720`] with animation id `0xD` instead of
+/// shape is identical to [`tick_achievement`] with animation id `0xD` instead of
 /// `0xC`.
 pub unsafe fn fn_806d3a60(actor: usize) {
     let next = DaLiftRemoconXline::at(actor).achievement_ticks() + 1;
@@ -482,7 +482,7 @@ pub unsafe fn fn_806d3a60(actor: usize) {
 /// # Confidence
 /// medium - every call, offset and comparison is literal; the meaning of the
 /// 20-byte record filled by `0x800441E0` and of `0x806D3AC0` is `// unknown:`.
-pub unsafe fn fn_806d3b60(actor: usize) {
+pub unsafe fn execute_state_wait_806d3b60(actor: usize) {
     let mut report = crate::platform::GuestLocal::new( [0u8; 20]);
     abi_call2!(0x8004_41E0, actor, report.as_mut_ptr() as u32);
     let count = abi_call1!(crate::platform::rel(0x806D_3680), actor) as i32;
@@ -801,7 +801,7 @@ pub unsafe fn fn_806d3900(actor: usize, slot: i8) -> u32 {
 /// high - the two `2^52 + 2^31` conversions, the `0.0001`/`0.016` rate floor and
 /// the `0x807CB608` bit-mask table are literal; the second `0x806D3900` call
 /// receives the leftover `extsb` slot byte as its `r4`.
-pub unsafe fn fn_806d3c20(this: usize) {
+pub unsafe fn execute_state_move_806d3c20(this: usize) {
     let mut slot_out = crate::platform::GuestLocal::<u8>::new( 0u8);
     let mask = abi_call2!(
         0x8004_41E0,
@@ -1269,7 +1269,7 @@ pub unsafe fn fn_806d4330(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_806d2840() -> usize {
+pub unsafe fn class_init_806d2840() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x778) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x806D_2870), object);

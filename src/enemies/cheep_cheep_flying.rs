@@ -82,7 +82,7 @@ const DATA_80B31F94: usize = 0x80B3_1F94;
 ///
 /// # Confidence
 /// high - the table index, the side test and the six stores are literal.
-pub unsafe fn fn_80b0f760(this: usize) {
+pub unsafe fn da_en_tobi_puku_initialize_state_jump(this: usize) {
     let index = call1(D_GAME_COM_RND_INT, 3) as usize;
     let speed = read_f32(crate::platform::rel(DATA_80B31F98) + index * 4);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
@@ -123,7 +123,7 @@ pub unsafe fn fn_80b0f760(this: usize) {
 /// high - the two states, the surface field and every call argument are
 /// literal; the float at the `+0xB0` call is the raw stage field, not the
 /// `+0x5FC` sum (the `fadds` writes `f0`, and only `f0` is stored).
-pub unsafe fn fn_80b0f800(this: usize) {
+pub unsafe fn da_en_tobi_puku_execute_state_jump(this: usize) {
     let stage = platform::read_u32(PTR_80429DD0) as usize;
     let stage_obj = CheepCheepFlyingStage::at(stage as usize);
 
@@ -221,7 +221,7 @@ pub unsafe fn fn_80b0f800(this: usize) {
 ///
 /// # Confidence
 /// high - the size, both vtables, the four clears and every call are literal.
-pub unsafe fn fn_80b0eef0() -> usize {
+pub unsafe fn da_en_tobi_puku_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x718) as usize;
     let object_obj = CheepCheepFlyingObject::at(object as usize);
     if object != 0 {

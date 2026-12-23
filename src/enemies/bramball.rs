@@ -148,7 +148,7 @@ const PTR_80429D40: usize = 0x8042_9D40;
 /// # Confidence
 /// high - the table index, blend values and vtable slots are explicit; the
 /// clip-table role is inferred from the `wait_A_LmRm` string family.
-pub unsafe fn fn_80a7bb00(actor: usize) {
+pub unsafe fn da_en_ibaramushi_initialize_state_wait(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
     let side = crate::game::layouts::DaEnIbaramushi::at(actor as usize).ladder_pair() as usize;
     let variant = crate::game::layouts::DaEnIbaramushi::at(actor as usize).clip_variant() as usize;
@@ -224,7 +224,7 @@ pub unsafe fn fn_80a7bb00(actor: usize) {
 ///
 /// # Confidence
 /// high - all branches, the two timer bytes and the state switch are explicit.
-pub unsafe fn fn_80a7bbf0(actor: usize) {
+pub unsafe fn da_en_ibaramushi_execute_state_wait(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
     platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || fn_80a79df0(actor));
 
@@ -300,7 +300,7 @@ pub unsafe fn fn_80a7bbf0(actor: usize) {
 /// # Confidence
 /// medium - the index arithmetic is literal (`mulli 0x90/0x48/0x18`, `slwi 3`);
 /// the field roles come from the sibling `pukupuku` block.
-pub unsafe fn fn_80a7bd30(this: usize) {
+pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
     let ibara = DaEnIbaramushi::at(this);
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let sub1 = crate::game::layouts::DaEnIbaramushi::at(this as usize).ladder_pair() as usize;
@@ -365,7 +365,7 @@ pub unsafe fn fn_80a7bd30(this: usize) {
 ///
 /// The state step runs first ([`fn_80a79df0`]), then `+0xE98` advances by `0x800`
 /// (1/8 turn) and the heading `+0x100` by `0x300`. Four shared updates follow
-/// (`0x8006CDE0`, [`fn_800955f0`] through the stage helper, `0x80097170` with
+/// (`0x8006CDE0`, [`d_en_pos_move`] through the stage helper, `0x80097170` with
 /// unit weight at `this+0xAC`, and the sine envelope [`fn_80a79630`] on
 /// `this+0xE64`). The freshly written phase then drives
 /// `+0x6AC = 1.0 + t` and `+0x6B0 = 1.0 - t`.
@@ -389,7 +389,7 @@ pub unsafe fn fn_80a7bd30(this: usize) {
 /// # Confidence
 /// high - the `0x800`/`0x300` steps, the unit-weight call, the `0.125` amplitude
 /// and both `1.0` bases are literal; the `qr3` load is the pinned u16 widen.
-pub unsafe fn fn_80a7c600(this: usize) {
+pub unsafe fn da_en_ibaramushi_execute_state_die_fumi_fall(this: usize) {
     let body = DBaseActor::at(this);
     let ibara = DaEnIbaramushi::at(this);
     platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || fn_80a79df0(this));
@@ -465,7 +465,7 @@ pub unsafe fn fn_80a7c600(this: usize) {
 /// and constant was re-read from the image; the meaning of the `+0xE92` step and
 /// of the `+0xEA0`/`+0xEA1`/`+0xEA2`/`+0xEA3` ladder is read from this body's
 /// use only, and the `+0x618` end marker doubles as the address of `0.25f`.
-pub unsafe fn fn_80a7bec0(this: usize) {
+pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
     let body = DBaseActor::at(this);
     let ibara = DaEnIbaramushi::at(this);
     platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || fn_80a79df0(this));
@@ -947,7 +947,7 @@ pub unsafe fn fn_80a79cc0(actor: usize, index: i32, param_3: u32) {
 /// # Confidence
 /// high for the construction flow - every store and argument is explicit;
 /// medium for the class label, which is only adjacent-block evidence.
-pub unsafe fn fn_80a79460() -> usize {
+pub unsafe fn da_en_ibaramushi_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0xEB0) as usize;
     let ibara = DaEnIbaramushi::at(actor as usize);
     if actor != 0 {
@@ -1621,7 +1621,7 @@ pub unsafe fn fn_80a7ae80(actor: usize) {
 ///
 /// # Confidence
 /// medium - the return is explicit; the receiver and role are inferred.
-pub unsafe fn fn_80a7b680(actor: usize) -> u32 {
+pub unsafe fn da_en_ibaramushi_do_delete(actor: usize) -> u32 {
     call1(vmethod(actor, VPTR, 0x98), actor as u32);
     1
 }
@@ -1898,7 +1898,7 @@ pub unsafe fn fn_80a7d130(node: usize) -> usize {
 
 /// Compares the state-name suffix after the last `:` with a supplied name.
 ///
-/// The body is the same predicate as [`fn_80a5b0c0`]: `strrchr` on both names
+/// The body is the same predicate as [`da_en_fire_snake_post_delete`]: `strrchr` on both names
 /// followed by `strcmp` on the suffixes.
 ///
 /// # Original
@@ -2304,7 +2304,7 @@ pub unsafe fn fn_80a7d040() -> u32 {
 /// State-destructor forwarder of the `daEnIcicle_c` block.
 ///
 /// Passes the state to the engine destructor `0x802DCBFC` with the object word
-/// duplicated. Byte-identical to [`fn_80a76420`] and the other 48-byte
+/// duplicated. Byte-identical to [`da_en_himan_bros_pre_draw`] and the other 48-byte
 /// forwarders of the file.
 ///
 /// # Original
@@ -2320,7 +2320,7 @@ pub unsafe fn fn_80a7d040() -> u32 {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a76420`].
+/// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
 ///
 /// # Confidence
 /// high - the three-argument forward is literal.
@@ -2347,7 +2347,7 @@ pub unsafe fn fn_80a7d2d0(state: u32, object: u32) {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a76420`].
+/// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
 ///
 /// # Confidence
 /// high - identical flow to [`fn_80a7d2d0`].
@@ -2381,7 +2381,7 @@ pub unsafe fn fn_80a7d300(state: u32, object: u32) {
 /// # Confidence
 /// high - the copy direction is proven by the reversed `(src, dst)` pair at the
 /// start and end of every branch.
-pub unsafe fn fn_80a7c7d0(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
+pub unsafe fn da_en_ibaramushi_post_create(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
     let fbase = FBase::at(this);
     let mut mtx = crate::platform::GuestLocal::new( [0u32; 12]);
     let mut tmp = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -2822,7 +2822,7 @@ pub unsafe fn fn_80a7ab90(this: usize) -> u32 {
 /// medium - both call shapes were read from the raw stream (`r6 = 0` before the
 /// type query, `{+0xE8, +0xEC}` before the submit), and the `+0x148` equality
 /// and the two kinds are literal; the meaning of the type values is inferred.
-pub unsafe fn fn_80a7b7c0(this: usize, slot: usize, collision: usize) {
+pub unsafe fn da_en_ibaramushi_normal_vs_yoshi_hit_check(this: usize, slot: usize, collision: usize) {
     let act = DActor::at(this);
     let contact_record = AgContactRecord::at(collision);
     let other = contact_record.unk_4();

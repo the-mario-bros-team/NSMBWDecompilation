@@ -1217,7 +1217,7 @@ pub unsafe fn fn_80ac82b0(this: usize) {
 ///
 /// # Confidence
 /// high - every call and store is literal; the setter order is the export's
-/// own and matches the convention used by [`fn_80a6de90`].
+/// own and matches the convention used by [`da_en_gura_yuka_draw`].
 pub unsafe fn fn_80ac84d0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
@@ -1343,7 +1343,7 @@ pub unsafe fn fn_80ac8640(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - every store and the two callees are literal; the record field
-/// roles follow [`fn_80ac2a50`], which builds the same layout.
+/// roles follow [`da_en_mecha_koopa_hit_callback_shell`], which builds the same layout.
 pub unsafe fn fn_80ac8980(this: usize, other: usize, kind: u32) {
     let side = call2_f64_f64(
         W102_FN_80064A30,
@@ -1390,7 +1390,7 @@ pub unsafe fn fn_80ac8980(this: usize, other: usize, kind: u32) {
 ///
 /// # Confidence
 /// medium - every store and the two callees are literal; the record field
-/// roles follow [`fn_80ac2a50`].
+/// roles follow [`da_en_mecha_koopa_hit_callback_shell`].
 pub unsafe fn fn_80ac8a90(this: usize, other: usize) {
     let side = call2_f64_f64(
         W102_FN_80064A30,

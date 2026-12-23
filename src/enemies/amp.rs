@@ -1,9 +1,9 @@
 //! `daEnBirikyu_c`, the Amp: an electric ball that bobs in place and stops
 //! for a moment after it hits the player.
 //!
-//! Start at [`fn_80a19a70`] (builds the model) and [`fn_80a19bd0`] (the
+//! Start at [`fn_80a19a70`] (builds the model) and [`da_en_birikyu_execute`] (the
 //! per-frame execute). The states play a clip on entry
-//! ([`fn_80a1a200`] waits, [`fn_80a1a300`] stops) and step it each frame.
+//! ([`da_en_birikyu_initialize_state_wait`] waits, [`da_en_birikyu_initialize_state_attack`] stops) and step it each frame.
 //! The class layout is `layouts/enemies-ag/daEnBirikyu_c.json`.
 //!
 //! The rest of the file is a second, `0x630`-byte actor's small helpers that
@@ -31,7 +31,7 @@ const ANM_MAT_CLR_VTABLE: usize = 0x8032_9518;
 const EFFECT_VTABLE: usize = 0x8032_9958;
 /// State ID the amp waits in; the contact callback only reacts in it.
 const STATE_WAIT: usize = 0x80B6_F558;
-/// State ID entered after a hit; [`fn_80a1a300`] is its entry.
+/// State ID entered after a hit; [`da_en_birikyu_initialize_state_attack`] is its entry.
 const STATE_STOP: usize = 0x80B6_F598;
 /// `f32` 1.0: blend weight and frame rate of the clips.
 const ANIM_RATE: usize = 0x80B2_B4F8;
@@ -62,7 +62,7 @@ const SOUND_BIRIKYU: usize = 0x80B3_7CE8;
 ///
 /// # Confidence
 /// high - the clip name, the weight and the two commits are literal.
-pub unsafe fn fn_80a1a200(this: usize) {
+pub unsafe fn da_en_birikyu_initialize_state_wait(this: usize) {
     let amp = DaEnBirikyu::at(this);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, amp.res_file_addr(), crate::platform::rel(CLIP_BODY_WAIT) as u32);
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
@@ -106,7 +106,7 @@ pub unsafe fn fn_80a1a200(this: usize) {
 ///
 /// # Confidence
 /// high - the effect name, the slot and the matrix argument are literal.
-pub unsafe fn fn_80a1a290(this: usize) {
+pub unsafe fn da_en_birikyu_execute_state_wait(this: usize) {
     let amp = DaEnBirikyu::at(this);
     // vtable +0x1C of the model advances its bound animation.
     call1(vmethod(amp.model_addr() as usize, 0, 0x1C), amp.model_addr());
@@ -141,7 +141,7 @@ pub unsafe fn fn_80a1a290(this: usize) {
 ///
 /// # Confidence
 /// high - the clip name, the weight, the countdown and the mask are literal.
-pub unsafe fn fn_80a1a300(this: usize) {
+pub unsafe fn da_en_birikyu_initialize_state_attack(this: usize) {
     let amp = DaEnBirikyu::at(this);
     let act = DActor::at(this);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, amp.res_file_addr(), crate::platform::rel(CLIP_BODY_STOP) as u32);
@@ -189,7 +189,7 @@ pub unsafe fn fn_80a1a300(this: usize) {
 /// # Confidence
 /// medium - the export prints the [`fn_80a19ee0`] call without its receiver;
 /// the register still holds `this`, so it is passed explicitly.
-pub unsafe fn fn_80a1a3a0(this: usize) {
+pub unsafe fn da_en_birikyu_execute_state_attack(this: usize) {
     let amp = DaEnBirikyu::at(this);
     let multi = DActorMultiState::at(this);
     // inferred: the export drops the argument of FUN_80a19ee0; r3 holds `this`.
@@ -227,7 +227,7 @@ pub unsafe fn fn_80a1a3a0(this: usize) {
 /// # Confidence
 /// medium - the size, the vtables, the holder offsets and every zero store are
 /// literal; the holder roles are inherited from the binder that consumes them.
-pub unsafe fn fn_80a19850() -> usize {
+pub unsafe fn da_en_birikyu_c_class_init() -> usize {
     let base = call1(F_BASE_NW, DaEnBirikyu::SIZE as u32) as usize;
     let amp = DaEnBirikyu::at(base);
     if base != 0 {
@@ -414,7 +414,7 @@ pub unsafe fn fn_80a1aba0(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
-/// `strrchr`/`strcmp` pair, exactly as recorded for [`fn_80a11440`].
+/// `strrchr`/`strcmp` pair, exactly as recorded for [`da_en_big_hanachan_post_delete`].
 pub unsafe fn fn_80a1ac80(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
@@ -610,7 +610,7 @@ pub unsafe fn fn_80a19a70(this: usize) {
 /// # Confidence
 /// high - the `(int)(-x | x)` test is Ghidra's `x == 0` idiom, and every other
 /// call and store is literal.
-pub unsafe fn fn_80a19bd0(this: usize) -> u32 {
+pub unsafe fn da_en_birikyu_execute(this: usize) -> u32 {
     let amp = DaEnBirikyu::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -827,7 +827,7 @@ pub unsafe fn fn_80a19f30(this: usize) {
 ///
 /// # Confidence
 /// high - the name test, the `9` contact id and the state store are literal.
-pub unsafe fn fn_80a1a150(this: usize, _value: u32, record: usize) {
+pub unsafe fn da_en_birikyu_normal_vs_yoshi_hit_check(this: usize, _value: u32, record: usize) {
     let multi = DActorMultiState::at(this);
     let state = state_id(this);
     if is_same_state(state, crate::platform::rel(STATE_WAIT) as u32) {

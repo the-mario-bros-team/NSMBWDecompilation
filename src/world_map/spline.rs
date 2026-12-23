@@ -45,7 +45,7 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// medium - the loop is explicit, but the `-1.0` result and record roles are
 /// not explained by the evidence.
-pub unsafe fn fn_80106c70(param_1: usize, param_2: usize) -> f64 {
+pub unsafe fn d_wm_spline_get_length_to(param_1: usize, param_2: usize) -> f64 {
     let count = platform::read_u32(param_1 + 0x08) as i32;
     let weights = platform::read_u32(param_1) as usize;
     let vectors = platform::read_u32(param_1 + 0x04) as usize;
@@ -191,7 +191,7 @@ pub unsafe fn wm_object_release(object: usize, free_flag: i32) -> usize {
 /// medium - the loop, loads and call are literal; the record layout is inferred
 /// from the offsets, and the two `r2` constants are read at runtime rather than
 /// inlined because their values are not in the export.
-pub unsafe fn fn_80106b40(mut value: f64, out: usize, track: usize) {
+pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: usize) {
     let segments = platform::read_u32(track) as usize;
     let count = platform::read_i32(track + 8);
     let mut segment = 0i32;
@@ -287,7 +287,7 @@ pub unsafe fn fn_80106b40(mut value: f64, out: usize, track: usize) {
 /// # Confidence
 /// medium - the four weights and the control-point arithmetic are literal; the
 /// two `0x802E55A4` curve constants are addressed but not named by the export.
-pub unsafe fn fn_80106620(t: f64, out: usize, curve: usize, cursor: usize) {
+pub unsafe fn d_wm_spline_calc_spline_point(t: f64, out: usize, curve: usize, cursor: usize) {
     let index = platform::read_i32(cursor + 4);
     let base = platform::read_u32(curve + 4) as usize;
     let prev = (base as isize + (index - 1) as isize * 0xC) as usize;
@@ -357,7 +357,7 @@ pub unsafe fn fn_80106620(t: f64, out: usize, curve: usize, cursor: usize) {
 /// medium - the three difference vectors, the cross product and the two calls
 /// are literal; the two `0x80238270`/`0x801C1160` roles are inferred from their
 /// matrix arguments.
-pub unsafe fn fn_801068b0(record: usize) {
+pub unsafe fn d_wm_spline_create_dummy_point(record: usize) {
     let base = platform::read_u32(record + 4) as usize;
     // observed: the first three floats are rebuilt from the 3rd, 6th and 9th
     // neighbours before the cursor is read.

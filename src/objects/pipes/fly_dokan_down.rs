@@ -35,7 +35,7 @@ use crate::game::layouts::{DaFlyDokanDown};
 /// # Confidence
 /// high - allocation, guard and every store are explicit; the class identity
 /// is `// unknown:` (no string in the body).
-pub unsafe fn fn_80687850() -> usize {
+pub unsafe fn class_init_80687850() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x560) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

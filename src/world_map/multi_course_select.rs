@@ -1,7 +1,7 @@
 //! `dMultiCourseSelect_c`: the course select screen of the multiplayer modes,
 //! 52 functions.
 //!
-//! Start at [`fn_8062b2d0`] (its first function). The fields are typed by the
+//! Start at [`d_multi_course_select_ctor`] (its first function). The fields are typed by the
 //! [`DMultiCourseSelect`] view of guest memory
 //! (`layouts/worldmap/dMultiCourseSelect_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -92,7 +92,7 @@ const VTABLE: u32 = 0x807D_C550;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dModelPlayManager_c` table and vtable family.
-pub unsafe fn fn_8062b2d0(actor: usize) -> usize {
+pub unsafe fn d_multi_course_select_ctor(actor: usize) -> usize {
     let select = DMultiCourseSelect::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(D_BASE_CT, actor);
@@ -303,7 +303,7 @@ pub unsafe fn fn_8062c690(screen: usize, index: i32) {
 /// # Confidence
 /// high - both calls and their arguments are literal; the pane helper's role
 /// is `// unknown:`.
-pub unsafe fn fn_8062d1c0(screen: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_open_anime_end_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     // unknown: 0x8062C4B0 applies one screen variant to the pane set.
     abi_call2!(crate::platform::rel(0x8062_C4B0), screen, 1);
@@ -338,7 +338,7 @@ pub unsafe fn fn_8062d1c0(screen: usize) {
 /// # Confidence
 /// medium - the two state descriptors and the value test are literal; the
 /// meaning of the saved word and the `0x40` option bit is inferred.
-pub unsafe fn fn_8062d200(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_open_anime_end_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0) != 0 {
         return;
@@ -388,7 +388,7 @@ pub unsafe fn fn_8062d200(screen: usize) {
 /// # Confidence
 /// medium - every clip index and latch is literal; the `0x8062C650` role is
 /// inferred from its body ("any course from this index on").
-pub unsafe fn fn_8062d370(screen: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_arrow_on_stage_exit_anime_end_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let page = select.unk_500();
     let count = select.unk_504();
@@ -464,7 +464,7 @@ pub unsafe fn fn_8062d370(screen: usize) {
 /// # Confidence
 /// high - the eight clip indices, the short-circuit order and both descriptors
 /// are literal.
-pub unsafe fn fn_8062d540(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_arrow_on_stage_exit_anime_end_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let idle = abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 3) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 5) == 0
@@ -507,7 +507,7 @@ pub unsafe fn fn_8062d540(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, both modes and the sound id are literal.
-pub unsafe fn fn_8062d7e0(screen: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_change_anime_end_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let previous = select.unk_4f8();
     if previous >= 0 {
@@ -554,7 +554,7 @@ pub unsafe fn fn_8062d7e0(screen: usize) {
 /// medium - the stores, descriptors, sound ids and masks are literal; the
 /// roles of `0x8062BCF0`, `0x8062BE20`, `0x800B53A0` and the scene query are
 /// inferred from their call sites.
-pub unsafe fn fn_8062d8f0(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let pad = platform::read_u32(0x8042_9F50) as usize;
     let page = select.unk_500();
@@ -640,7 +640,7 @@ pub unsafe fn fn_8062d8f0(screen: usize) {
 /// # Confidence
 /// medium - all stores and descriptors are literal; the pad fields and
 /// `0x8062BE20` are inferred.
-pub unsafe fn fn_8062db40(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_succession_key_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let pad = platform::read_u32(0x8042_9F50) as usize;
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
@@ -708,7 +708,7 @@ pub unsafe fn fn_8062db40(screen: usize) {
 ///
 /// # Confidence
 /// high - every clip index, guard and store is literal.
-pub unsafe fn fn_8062dcc0(screen: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_world_select_before_button_return(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     select.set_unk_520(1);
     let cursor = select.unk_4f4() as usize;
@@ -760,7 +760,7 @@ pub unsafe fn fn_8062dcc0(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, the four clip indices and the descriptor are literal.
-pub unsafe fn fn_8062ddd0(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_world_select_before_button_return(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let cursor = select.unk_4f4() as usize;
     let pane = platform::read_u32(screen + cursor * 4 + 0x2DC) as usize;
@@ -800,7 +800,7 @@ pub unsafe fn fn_8062ddd0(screen: usize) {
 /// # Confidence
 /// medium - the offsets, clips and sound id are literal; the two channel
 /// helpers are called by address and their roles are inferred.
-pub unsafe fn fn_8062de90(screen: usize) {
+pub unsafe fn d_multi_course_select_finalize_state_world_select_before_button_return(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     select.set_unk_4f8(-1);
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x78, 1);
@@ -849,7 +849,7 @@ pub unsafe fn fn_8062de90(screen: usize) {
 /// # Confidence
 /// medium - the samples, descriptors and sound id are literal; the pad field
 /// roles and `0x8062BCF0` are inferred.
-pub unsafe fn fn_8062df50(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_world_select(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let pad = platform::read_u32(0x8042_9F50) as usize;
     let pad0 = platform::read_u32(pad + 4) as usize;
@@ -900,7 +900,7 @@ pub unsafe fn fn_8062df50(screen: usize) {
 /// # Confidence
 /// medium - the stores, descriptors and delay value are literal; the pad
 /// field roles and `0x8062BCF0` are inferred.
-pub unsafe fn fn_8062e0e0(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_succession_world_select(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let pad = platform::read_u32(0x8042_9F50) as usize;
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
@@ -961,7 +961,7 @@ pub unsafe fn fn_8062e0e0(screen: usize) {
 ///
 /// # Confidence
 /// high - every clip index, guard and store is literal.
-pub unsafe fn fn_8062e2b0(screen: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_cross_mark_to_return_arrow(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     select.set_unk_4f0(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_7AD8))));
     let arrows = select.layout().groups() as usize;
@@ -1006,7 +1006,7 @@ pub unsafe fn fn_8062e2b0(screen: usize) {
 ///
 /// # Confidence
 /// high - the four clip indices and the descriptor are literal.
-pub unsafe fn fn_8062e3a0(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_cross_mark_to_return_arrow(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let idle = abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xB) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xD) == 0
@@ -1042,7 +1042,7 @@ pub unsafe fn fn_8062e3a0(screen: usize) {
 /// # Confidence
 /// medium - the offsets and clips are literal; the channel helpers are called
 /// by address and their roles are inferred.
-pub unsafe fn fn_8062e440(screen: usize) {
+pub unsafe fn d_multi_course_select_finalize_state_cross_mark_to_return_arrow(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let arrows = select.layout().groups() as usize;
     let set_float = crate::platform::guest_fn!(0x8016_37D0usize, fn(f32, u32));
@@ -1082,7 +1082,7 @@ pub unsafe fn fn_8062e440(screen: usize) {
 ///
 /// # Confidence
 /// high - both clip indices and the descriptor are literal.
-pub unsafe fn fn_8062e500(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_world_select_arrow_anime_end_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x16) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x15) == 0
@@ -1114,7 +1114,7 @@ pub unsafe fn fn_8062e500(screen: usize) {
 ///
 /// # Confidence
 /// high - both branches and the mode store are literal.
-pub unsafe fn fn_8062e580(screen: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_next_page_before_button_return(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     if select.unk_43c() == 1 {
         abi_call3!(LYT_BASE_ANIME_START_SETUP, select.layout().addr(), 0x14, 0);
@@ -1150,7 +1150,7 @@ pub unsafe fn fn_8062e580(screen: usize) {
 ///
 /// # Confidence
 /// high - the offset arithmetic, the guard and the descriptor are literal.
-pub unsafe fn fn_8062e5f0(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_next_page_before_button_return(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let cursor = select.unk_4f4();
     let target = if select.unk_43c() == 1 {
@@ -1191,7 +1191,7 @@ pub unsafe fn fn_8062e5f0(screen: usize) {
 /// # Confidence
 /// medium - the clips, constants and sound id are literal; the two helper
 /// roles are `// unknown:`.
-pub unsafe fn fn_8062e6a0(screen: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_next_page_scroll(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     if select.unk_43c() == 1 {
         abi_call3!(LYT_BASE_ANIME_START_SETUP, select.layout().addr(), 0x1C, 0);
@@ -1202,7 +1202,7 @@ pub unsafe fn fn_8062e6a0(screen: usize) {
         abi_call2!(crate::platform::rel(0x8062_C4B0), screen, 0);
     }
     // unknown: 0x8062C800 runs a timed pane action (two counts plus a limit).
-    crate::platform::in_frame(crate::platform::rel(0x8062_C800u32), || fn_8062c800(screen, 0xA, 0x14));
+    crate::platform::in_frame(crate::platform::rel(0x8062_C800u32), || d_multi_course_select_set_content_course_no(screen, 0xA, 0x14));
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x7D, 1);
 }
 
@@ -1231,7 +1231,7 @@ pub unsafe fn fn_8062e6a0(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, the page tests and all three descriptors are literal.
-pub unsafe fn fn_8062e740(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_next_page_scroll(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x1C) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x1B) == 0
@@ -1277,7 +1277,7 @@ pub unsafe fn fn_8062e740(screen: usize) {
 /// # Confidence
 /// medium - the walk and the stores are literal; the pane/sub-pane roles and
 /// the two helper bodies are inferred.
-pub unsafe fn fn_8062e830(screen: usize) {
+pub unsafe fn d_multi_course_select_finalize_state_next_page_scroll(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     if select.unk_43c() == 1 {
         abi_call3!(LYT_BASE_REVERSE_ANIME_START_SETUP, select.layout().addr(), 0x1C, 0);
@@ -1329,7 +1329,7 @@ pub unsafe fn fn_8062e830(screen: usize) {
 ///
 /// # Confidence
 /// high - the twenty-entry array, the guard and the cleared byte are literal.
-pub unsafe fn fn_8062e990(screen: usize) {
+pub unsafe fn d_multi_course_select_execute_state_exit_anime_end_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xFFFF_FFFF) != 0 {
         return;
@@ -1526,7 +1526,7 @@ pub unsafe fn fn_8062b460(this: usize, free: i32) -> usize {
 /// main.dol addresses documented only by their argument shapes, and the bank
 /// base is the course object rather than `this` (the wave-141 prose had it as
 /// `this+0x400`, the raw `add r3,r30,r0` at `0x8062CAFC` proves otherwise).
-pub unsafe fn fn_8062c8e0(this: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
     let select = DMultiCourseSelect::at(this);
     let master = platform::read_u32(0x8042_A040) as usize;
     let course = platform::read_u32(0x8042_9F7C) as usize;
@@ -2017,7 +2017,7 @@ pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
 /// # Confidence
 /// high - the archive name, the `0x3D`/`0x3C` sound pair selected by
 /// `0x80429F80 & 0x20`, and the handle destinations are literal.
-pub unsafe fn fn_8062ba50(this: usize) -> u32 {
+pub unsafe fn d_multi_course_select_create_layout_extra(this: usize) -> u32 {
     let select = DMultiCourseSelect::at(this);
     if abi_call3!(LYT_BASE_READ_RESOURCE, select.layout().addr(), crate::platform::rel(STR_MULTICOURSESELECT_MULTICOURSESELECT_ARC), 0) == 0 {
         return 0;
@@ -2083,8 +2083,8 @@ pub unsafe fn fn_8062ba50(this: usize) -> u32 {
 /// high - all four clip ids, the four channel offsets and both latch arms are
 /// literal; the layout of `+0x1F4` (channel word at `+offset`, value at `+0x08`)
 /// and the mirrored role of `+0x520` match the already-translated
-/// [`fn_8062d370`]/[`fn_8062de90`] bodies of the same class.
-pub unsafe fn fn_8062d660(screen: usize) {
+/// [`d_multi_course_select_initialize_state_arrow_on_stage_exit_anime_end_wait`]/[`d_multi_course_select_finalize_state_world_select_before_button_return`] bodies of the same class.
+pub unsafe fn d_multi_course_select_finalize_state_arrow_on_stage_exit_anime_end_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let arrows = select.layout().groups() as usize;
 
@@ -2136,7 +2136,7 @@ pub unsafe fn fn_8062d660(screen: usize) {
 ///
 /// # Arguments
 /// * `this` - layout owner; pane pointers `+0x380` (35 entries, built by
-///   [`fn_8062ba50`]), per-player x values `+0x4E0 + i*4`. The pane and class
+///   [`d_multi_course_select_create_layout_extra`]), per-player x values `+0x4E0 + i*4`. The pane and class
 ///   meaning is `// inferred:` from the adjacent layout loader.
 ///
 /// # Returns
@@ -2155,7 +2155,7 @@ pub unsafe fn fn_8062d660(screen: usize) {
 /// # Confidence
 /// high - the two tables, the `0x23` sentinel, the `& 0xFE` bit edit and the
 /// `0xFFFFFFF0` row mask are literal.
-pub unsafe fn fn_8062c0b0(this: usize) {
+pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
     let mut present = 0u32;
     for player in 0..4 {
         let slot = platform::read_u32(crate::platform::rel(0x807C_7A00) + player * 4);
@@ -2277,7 +2277,7 @@ pub unsafe fn fn_8062b4c0(this: usize, free: i32) -> usize {
 /// halfword truncation of `key` are literal; the record layout matches
 /// [`fn_8062c690`]. The `0x802DCD74`/`0x802DCDC0` prologue/epilogue are the
 /// compiler save/restore thunks and are omitted.
-pub unsafe fn fn_8062c770(screen: usize, record_word: u32, record_payload: u32, key: u32) {
+pub unsafe fn d_multi_course_select_set_favorite_course(screen: usize, record_word: u32, record_payload: u32, key: u32) {
     let mut record = screen;
     let mut index = 0i32;
     while index < 10 {
@@ -2325,7 +2325,7 @@ pub unsafe fn fn_8062c770(screen: usize, record_word: u32, record_payload: u32, 
 /// `[2,3,4,5]`). Ghidra protects this function as `(void)` although `r3` is
 /// consumed (`mr r27,r3`), so the single argument is recovered from the raw
 /// words rather than from the export prototype.
-pub unsafe fn fn_8062d120(screen: usize) {
+pub unsafe fn d_multi_course_select_finalize_state_disp_wait(screen: usize) {
     let save = platform::read_u32(0x8042_9F7C) as usize;
     let mut index = 0usize;
     while index < 4 {
@@ -2336,7 +2336,7 @@ pub unsafe fn fn_8062d120(screen: usize) {
         let mut value = crate::platform::GuestLocal::new( platform::read_u32(save + selector * 4 + 0x3EC));
         let field = platform::read_u32(screen + pane * 4 + 0x40C);
         // unknown: 0x800B3BE0 binds the progress word to the entry field.
-        crate::platform::in_frame(0x800B_3BE0, || crate::game::stage::fn_800b3be0((value.as_mut_ptr() as *mut u32) as usize, field, 0));
+        crate::platform::in_frame(0x800B_3BE0, || crate::game::stage::count_decimal_digits_and_dispatch((value.as_mut_ptr() as *mut u32) as usize, field, 0));
         index += 1;
     }
     // unknown: 0x8062C800 re-reads the four entries; it has no Rust body yet.
@@ -2412,7 +2412,7 @@ pub unsafe fn fn_8062c270(this: usize) {
 ///
 /// # Side effects
 /// For every row in `start..end` it writes the mode word into the row's `+0x2A0`,
-/// resolves the pair `(page, column)` through [`fn_8062ed90`] and, unless the
+/// resolves the pair `(page, column)` through [`d_multi_course_select_get_content_course_no`] and, unless the
 /// page is `10`, maps the column through [`fn_8062ed70`]; both bytes are then
 /// stored as words at `+0x2AC`/`+0x2B0`.
 ///
@@ -2423,7 +2423,7 @@ pub unsafe fn fn_8062c270(this: usize) {
 /// high - the `(row*4)` pointer stride, the signed `blt` loop test, the
 /// `10`/`0xA` comparisons and both word stores are literal; the two locals are
 /// the `r1+9`/`r1+8` byte outputs of `0x8062ED90`.
-pub unsafe fn fn_8062c800(this: usize, start: i32, end: i32) {
+pub unsafe fn d_multi_course_select_set_content_course_no(this: usize, start: i32, end: i32) {
     let select = DMultiCourseSelect::at(this);
     let mut base = this.wrapping_add((start as u32).wrapping_mul(4) as usize);
     let mut position = start;
@@ -2434,7 +2434,7 @@ pub unsafe fn fn_8062c800(this: usize, start: i32, end: i32) {
 
         let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);
         let mut column = crate::platform::GuestLocal::<u8>::new( 0u8);
-        crate::platform::in_frame(crate::platform::rel(0x8062_ED90u32), || fn_8062ed90(
+        crate::platform::in_frame(crate::platform::rel(0x8062_ED90u32), || d_multi_course_select_get_content_course_no(
             this,
             (page.as_mut_ptr() as *mut u8) as usize,
             (column.as_mut_ptr() as *mut u8) as usize,
@@ -2490,7 +2490,7 @@ pub unsafe fn fn_8062c800(this: usize, start: i32, end: i32) {
 /// # Confidence
 /// high - the two field loads, the `10` test, the `row*10` index, the `*8` stride
 /// and the `0x40` mask are literal.
-pub unsafe fn fn_8062ea90(this: usize) {
+pub unsafe fn d_multi_course_select_initialize_state_next_scene_wait(this: usize) {
     let select = DMultiCourseSelect::at(this);
     let save = platform::read_u32(0x8042_9F7C) as usize;
     platform::write_u32(save + 0x3E4, select.unk_500() as u32);
@@ -2499,7 +2499,7 @@ pub unsafe fn fn_8062ea90(this: usize) {
     if select.unk_500() == 10 {
         let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);
         let mut column = crate::platform::GuestLocal::<u8>::new( 0u8);
-        crate::platform::in_frame(crate::platform::rel(0x8062_ED90u32), || fn_8062ed90(
+        crate::platform::in_frame(crate::platform::rel(0x8062_ED90u32), || d_multi_course_select_get_content_course_no(
             this,
             (page.as_mut_ptr() as *mut u8) as usize,
             (column.as_mut_ptr() as *mut u8) as usize,
@@ -2550,7 +2550,7 @@ pub unsafe fn fn_8062ea90(this: usize) {
 /// # Confidence
 /// high - the three mode arms, the `10` fold, the `*2`/`*0x10` strides, the two
 /// table bases and the `0x20` bit test are all literal.
-pub unsafe fn fn_8062ed90(this: usize, page: usize, column: usize, index: u32) {
+pub unsafe fn d_multi_course_select_get_content_course_no(this: usize, page: usize, column: usize, index: u32) {
     let select = DMultiCourseSelect::at(this);
     let mode = select.unk_500();
     let mut index = index;
@@ -2701,7 +2701,7 @@ pub unsafe fn fn_8062bcf0(this: usize, direction: i32) -> bool {
 /// high - the twenty unrolled pane pointers, the global `0x80429F80` bit `6`
 /// test and the slot `+0x18` call target are all literal; `+0x50D` is the only
 /// gate.
-pub unsafe fn fn_8062cff0(this: usize) {
+pub unsafe fn d_multi_course_select_execute_state_disp_wait(this: usize) {
     let select = DMultiCourseSelect::at(this);
     if select.unk_50d() == 0 {
         return;

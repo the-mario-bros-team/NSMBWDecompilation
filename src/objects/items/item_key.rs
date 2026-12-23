@@ -40,7 +40,7 @@ use crate::game::layouts::{DActorState, DaItemKey};
 /// `0x800777B0` argument list and the vtable slot are literal; the export
 /// drops the `this` argument of `0x8006CDE0`, restored here from the raw
 /// `bl` at `0x80696EB4` where `r3` still holds `param_1`.
-pub unsafe fn fn_80696ea0(this: usize) {
+pub unsafe fn execute_state_wait_80696ea0(this: usize) {
     // observed: Ghidra prints 0x8006CDE0 without an argument; r3 = this at
     // the bl.
     abi_call1!(0x8006_CDE0, this);
@@ -85,7 +85,7 @@ pub unsafe fn fn_80696ea0(this: usize) {
 /// high - `0x807C9F90 = 0.0` and `0x807C9FA4 = 9000.0` were read from the REL;
 /// the raw words show `stfs` at `0x80696FC4`/`0x80696FCC` where Ghidra printed
 /// `undefined4` stores, and `lha`/`sth` for the sign-extended `0x2000` step.
-pub unsafe fn fn_80696f70(this: usize) {
+pub unsafe fn execute_state_get_up_demo(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8006_CD40, this);
 
@@ -196,7 +196,7 @@ pub unsafe fn fn_80696d50(actor: usize) {
 /// high - the allocation size, vtable and all three helper offsets are
 /// explicit; the class name is `// unknown:` (the adjacent loader names only
 /// the `I_ship_key` resource).
-pub unsafe fn fn_806969b0() -> usize {
+pub unsafe fn class_init_806969b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x448) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -230,7 +230,7 @@ pub unsafe fn fn_806969b0() -> usize {
 /// `object` must be null or a live object of the matching class.
 ///
 /// # Confidence
-/// high - same two-call wrapper as [`fn_80696830`].
+/// high - same two-call wrapper as [`sand_pillar_release_object`].
 pub unsafe fn fn_80697550(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);

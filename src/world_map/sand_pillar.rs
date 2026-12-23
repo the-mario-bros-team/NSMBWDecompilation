@@ -1,6 +1,6 @@
 //! `daWmSandPillar_c`: the sand pillar of World 2, 25 functions.
 //!
-//! Start at [`fn_80777e10`] (it loads the model resources). The fields are
+//! Start at [`da_wm_sand_pillar_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmSandPillar`] view of guest memory
 //! (`layouts/worldmap/daWmSandPillar_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -70,7 +70,7 @@ const VTABLE: u32 = 0x8081_7888;
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_807777b0(actor: usize) {
+pub unsafe fn da_wm_sand_pillar_ctor(actor: usize) {
     let sand_pillar = DaWmSandPillar::at(actor);
     // observed: 0x802DCD74 supplies `this`; omitted.
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
@@ -147,7 +147,7 @@ pub unsafe fn fn_807777b0(actor: usize) {
 /// medium - the message cells and the virtual slot are literal, but the
 /// `0x807714F0` export prints no arguments and no receiver, so it is called as
 /// the parameterless accessor its prototype shows.
-pub unsafe fn fn_80777fe0(this: usize) {
+pub unsafe fn da_wm_sand_pillar_execute_state_ready(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let message = this + 0x4B0;
     if sand_pillar.unk_504() == 0 {
@@ -194,8 +194,8 @@ pub unsafe fn fn_80777fe0(this: usize) {
 ///
 /// # Confidence
 /// high - both model blocks and every binding call match the translated loader
-/// family (`fn_80731550`, `fn_8073f8e0`).
-pub unsafe fn fn_80777e10(this: usize) {
+/// family (`load_rot_large`, `fn_8073f8e0`).
+pub unsafe fn da_wm_sand_pillar_create_model(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -294,7 +294,7 @@ pub unsafe fn fn_80777e10(this: usize) {
 /// # Confidence
 /// high - the two table bases, the three comparisons and the two message cells
 /// are literal; the `unaff_GQR0` head/tail is the documented spill noise.
-pub unsafe fn fn_80778500(this: usize) {
+pub unsafe fn da_wm_sand_pillar_execute_state_move_up(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -351,7 +351,7 @@ pub unsafe fn fn_80778500(this: usize) {
 ///
 /// # Confidence
 /// high - the four table bases and the two clamp branches are literal.
-pub unsafe fn fn_80778320(this: usize) {
+pub unsafe fn da_wm_sand_pillar_execute_state_move_ready(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -594,7 +594,7 @@ pub unsafe fn fn_807779f0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the `rlwinm 2,22,29` index, both base addresses and the `lwz`/`stw`
 /// pair are literal; `0x801680E0` uses the established `(f32, u32)` ABI.
-pub unsafe fn fn_80778640(this: usize) {
+pub unsafe fn da_wm_sand_pillar_initialize_state_top_wait(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let fbase = FBase::at(this);
     call_f32_u32(
@@ -631,7 +631,7 @@ pub unsafe fn fn_80778640(this: usize) {
 /// # Confidence
 /// high - all three constants, both index computations and the `stfs`/`lwz`
 /// stores are literal.
-pub unsafe fn fn_807786e0(this: usize) {
+pub unsafe fn da_wm_sand_pillar_initialize_state_top_wait_forever(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let fbase = FBase::at(this);
     call_f32_u32(
@@ -671,7 +671,7 @@ pub unsafe fn fn_807786e0(this: usize) {
 /// high - the `0x807CF4F8 + 0x18` table base, the `fneg` and the two stores
 /// are literal. `lfs` targets `f0`, not GPR `r0`, so the `rlwinm` index is not
 /// clobbered by the constant load.
-pub unsafe fn fn_80778770(this: usize) {
+pub unsafe fn da_wm_sand_pillar_initialize_state_move_down(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let fbase = FBase::at(this);
     call_f32_u32(
@@ -699,9 +699,9 @@ pub unsafe fn fn_80778770(this: usize) {
 /// Always `1`.
 ///
 /// # Side effects
-/// Loads the model through [`fn_80777e10`], snapshots the spawn point into
+/// Loads the model through [`da_wm_sand_pillar_create_model`], snapshots the spawn point into
 /// `+0x128..+0x134` (with `350.0` as the fourth word), rebuilds the matrix
-/// through [`fn_80777d20`], mirrors the position into `+0x254..+0x25C`, and
+/// through [`da_wm_sand_pillar_calc_model`], mirrors the position into `+0x254..+0x25C`, and
 /// replaces the y coordinate with the per-character table value
 /// `0x807CF51C[byte]`.
 ///
@@ -716,14 +716,14 @@ pub unsafe fn fn_80777ba0(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8077_7E10u32), || fn_80777e10(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_7E10u32), || da_wm_sand_pillar_create_model(this));
 
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(platform::read_f32(crate::platform::rel(0x807C_F57C))); // 350.0
 
-    crate::platform::in_frame(crate::platform::rel(0x8077_7D20u32), || fn_80777d20(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_7D20u32), || da_wm_sand_pillar_calc_model(this));
 
     let index = (fbase.params() & 0xFF) as usize * 4;
     let height = platform::read_f32(crate::platform::rel(0x807C_F51C) + index); // -320.0
@@ -759,7 +759,7 @@ pub unsafe fn fn_80777ba0(this: usize) -> u32 {
 /// high - the three floats and three halfwords are the lost arguments of
 /// `0x801C0BD0`/`0x8016EF50`; the stack slots at `0x80777D50..0x80777D94`
 /// prove the argument order.
-pub unsafe fn fn_80777d20(this: usize) {
+pub unsafe fn da_wm_sand_pillar_calc_model(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let body = DBaseActor::at(this);
     let x = body.pos().x();
@@ -808,7 +808,7 @@ pub unsafe fn fn_80777d20(this: usize) {
 /// # Confidence
 /// high - the two table words, the string argument and the `1.0` constant are
 /// all literal.
-pub unsafe fn fn_80778100(this: usize) {
+pub unsafe fn da_wm_sand_pillar_initialize_state_bottom_wait(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -861,8 +861,8 @@ pub unsafe fn fn_80778100(this: usize) {
 /// `this` must be live and the resource at `+0x1A8` loaded.
 ///
 /// # Confidence
-/// high - identical to [`fn_80778100`] minus the `+0x4F0` table store.
-pub unsafe fn fn_80778200(this: usize) {
+/// high - identical to [`da_wm_sand_pillar_initialize_state_bottom_wait`] minus the `+0x4F0` table store.
+pub unsafe fn da_wm_sand_pillar_initialize_state_bottom_wait_forever(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -919,7 +919,7 @@ pub unsafe fn fn_80778200(this: usize) {
 /// to `height <= limit`, the `unaff_GQR0` head/tail is the documented GQR0
 /// spill noise, and the state descriptor is the one registered under
 /// `daWmSandPillar_c::StateID_BottomWait`.
-pub unsafe fn fn_807787e0(this: usize) {
+pub unsafe fn da_wm_sand_pillar_execute_state_move_down(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -963,7 +963,7 @@ pub unsafe fn fn_807787e0(this: usize) {
 /// # Confidence
 /// high - table offset `+0x3C` resolves to `0x807CF534` and the store really is
 /// the last instruction of the body.
-pub unsafe fn fn_80778880(this: usize) {
+pub unsafe fn da_wm_sand_pillar_initialize_state_top_wait_from_the_start(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);

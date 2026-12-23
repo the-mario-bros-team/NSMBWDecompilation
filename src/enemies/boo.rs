@@ -92,7 +92,7 @@ const STR_80B67FB0: u32 = 0x80B6_7FB0;
 /// # Confidence
 /// medium - every branch, countdown value and call argument is literal; the
 /// phase/mode roles are inferred from the compared values.
-pub unsafe fn fn_80b0dc40(this: usize) {
+pub unsafe fn da_en_teresa_execute_state_stop(this: usize) {
     let teresa = DaEnTeresa::at(this);
     if teresa.retry_countdown() != 0 {
         let left = teresa.retry_countdown() - 1;
@@ -153,7 +153,7 @@ pub unsafe fn fn_80b0dc40(this: usize) {
 /// # Confidence
 /// high - both guards join the same point, the `300` and the four stores are
 /// literal. `0x80B0CD80`/`0x80B0D070` are separate untranslated TSV rows.
-pub unsafe fn fn_80b0db90(this: usize) {
+pub unsafe fn da_en_teresa_initialize_state_stop(this: usize) {
     let body = DBaseActor::at(this);
     let teresa = DaEnTeresa::at(this);
     if teresa.retired_latch() == 0 {
@@ -205,7 +205,7 @@ pub unsafe fn fn_80b0db90(this: usize) {
 /// high - the probe is a plain call returning `f1`; the predicate is `CR0.LT`
 /// extracted by `mfcr` + `rlwinm 1,31,31`, which the explicit `<` reproduces
 /// (unordered also yields 0).
-pub unsafe fn fn_80b0dd80(this: usize) {
+pub unsafe fn da_en_teresa_initialize_state_recover(this: usize) {
     let teresa = DaEnTeresa::at(this);
     let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
     let distance = call2_ret_f32(
@@ -247,7 +247,7 @@ pub unsafe fn fn_80b0dd80(this: usize) {
 /// medium - the polarity is fixed by the bytes (`bc 4,2` = `bne` past the call,
 /// i.e. the call runs when `+0x9E7 == 0`), which contradicts the wave-115/127
 /// prose; `0x80B0CD80` itself is still untranslated and is called by address.
-pub unsafe fn fn_80b0daf0(this: usize) {
+pub unsafe fn da_en_teresa_initialize_state_move(this: usize) {
     let teresa = DaEnTeresa::at(this);
     teresa.set_overlap_counter(0);
     if teresa.retired_latch() == 0 {
@@ -274,7 +274,7 @@ pub unsafe fn fn_80b0daf0(this: usize) {
 ///
 /// # Confidence
 /// high - the two calls are the whole body.
-pub unsafe fn fn_80b0db50(this: usize) {
+pub unsafe fn da_en_teresa_execute_state_move(this: usize) {
     let teresa = DaEnTeresa::at(this);
     platform::in_frame(crate::platform::rel(0x80B0_D9A0u32), || fn_80b0d9a0(this));
     let _ = w141_vcall0(teresa.matrix_node_addr(), 0x1C);
@@ -307,7 +307,7 @@ pub unsafe fn fn_80b0db50(this: usize) {
 ///
 /// # Confidence
 /// high - all four callees are translated and every field and store is literal.
-pub unsafe fn fn_80b0de10(this: usize) {
+pub unsafe fn da_en_teresa_execute_state_recover(this: usize) {
     let teresa = DaEnTeresa::at(this);
     if platform::in_frame(crate::platform::rel(0x80B0_D4D0u32), || fn_80b0d4d0(this)) == 0 {
         teresa.set_retired_latch(1);

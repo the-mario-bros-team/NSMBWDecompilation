@@ -39,7 +39,7 @@ use crate::game::bosses::*;
 /// medium - stores, branch order and constants are exact; the `+0x550` slot
 /// takes an `f64` first argument and is modelled with
 /// [`vcall_f64_1`].
-pub unsafe fn fn_80c05d80(actor: usize) {
+pub unsafe fn da_en_boss_castle_larry_execute_state_die_fumi(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     vcall1(actor + DaEnBossCastleLarry::OFFSET_UNK_6AC, 0x14, (actor + DaEnBossCastleLarry::OFFSET_UNK_6AC) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
@@ -127,7 +127,7 @@ pub unsafe fn fn_80c05cb0(t: f64, low: usize, high: usize) -> f64 {
 /// # Confidence
 /// high - both call targets and the offset are literal; the same pair is used
 /// by the already-translated wave-12 effect teardowns.
-pub unsafe fn fn_80c05380(this: usize) {
+pub unsafe fn da_en_boss_castle_larry_initialize_state_demo_wait(this: usize) {
     platform::call1(0x800A_E420, this as u32);
     platform::call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
 }
@@ -160,7 +160,7 @@ pub unsafe fn fn_80c05380(this: usize) {
 /// # Confidence
 /// high - field writes and callback addresses are exact; class role is inferred
 /// from the Iggy vtable and neighbouring `StateID` strings.
-pub unsafe fn fn_80c04b30() -> usize {
+pub unsafe fn da_en_boss_castle_larry_c_class_init() -> usize {
     let object = platform::call1(0x8016_28C0, 0x1108) as usize;
     if object != 0 {
         let this = object as u32;
@@ -289,7 +289,7 @@ pub unsafe fn fn_80c04cc0(this: usize, free_it: i32) -> usize {
 // ---------------------------------------------------------------------------
 //
 // `// inferred:` this band belongs to the same actor family as
-// [`fn_80c0c650`] and [`fn_80c0cf60`]: it owns the six phase objects at
+// [`da_en_boss_castle_ludwig_initialize_state_go_up_to_airship`] and [`da_en_boss_castle_ludwig_execute_state_demo_awake_end`]: it owns the six phase objects at
 // `+0xEA0..+0xEB4`, the three rig objects at `+0x1140..+0x1148` and the
 // phase-effect object at `+0x11BC`. The export contains no boss-name string
 // for these addresses, so the docs describe mechanics and do not assign a

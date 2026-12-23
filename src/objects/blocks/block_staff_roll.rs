@@ -37,7 +37,7 @@ use crate::game::layouts::{DaEnBlockStaffRollPatch};
 /// # Confidence
 /// high - the size, all four holder initialisations, the three vtable stores
 /// and every cleared word are literal.
-pub unsafe fn fn_80a22110() -> usize {
+pub unsafe fn class_init_80a22110() -> usize {
     let actor = call1(FN_801628C0, 0x808) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
@@ -473,7 +473,7 @@ pub unsafe fn fn_80a23180(state: usize, free_flag: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa6240`].
+/// Same modelled `r12` convention as [`da_en_keronpa_draw_80aa6240`].
 ///
 /// # Confidence
 /// medium - the three-argument call is literal; the `r12` receiver shuffle is
@@ -498,7 +498,7 @@ pub unsafe fn fn_80a232a0(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa6240`].
+/// Same modelled `r12` convention as [`da_en_keronpa_draw_80aa6240`].
 ///
 /// # Confidence
 /// medium - identical to [`fn_80a232a0`]; the call itself is literal.

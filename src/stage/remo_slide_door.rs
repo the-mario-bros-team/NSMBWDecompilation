@@ -23,7 +23,7 @@ use crate::game::bases::*;
 /// Nothing.
 ///
 /// # Side effects
-/// Same camera gate as [`fn_80728550`] but the threshold is the opposite side:
+/// Same camera gate as [`da_remo_door_execute_state_open_ready`] but the threshold is the opposite side:
 /// a halfword above `0x1FFF` enters descriptor `0x80830898`.
 ///
 /// # Safety
@@ -31,11 +31,11 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// medium - the guard and the dispatch are literal; the callee role is inferred.
-pub unsafe fn fn_8072a270(actor: usize) {
+pub unsafe fn da_remo_slide_door_execute_state_open_ready(actor: usize) {
     let index = platform::read_u32(0x8042_9CA4) as usize;
     if index < 4 {
         let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
-        // unknown: same `0x800B5C50` halfword result as fn_80728550.
+        // unknown: same `0x800B5C50` halfword result as da_remo_door_execute_state_open_ready.
         let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
         if value > 0x1FFF {
             vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0898));
@@ -68,7 +68,7 @@ pub unsafe fn fn_8072a270(actor: usize) {
 /// medium - the calls, the comparison and the guards are literal; the single
 /// precision return is printed as `double` by Ghidra and modelled via
 /// [`call_f32x4_u32`].
-pub unsafe fn fn_8072a310(actor: usize) {
+pub unsafe fn da_remo_slide_door_execute_state_open(actor: usize) {
     let returned = call_f32x4_u32(
         0x8015_F140,
         DaRemoSlideDoor::at(actor).unk_434(),
@@ -112,7 +112,7 @@ pub unsafe fn fn_8072a310(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the equality test and the dispatch are literal.
-pub unsafe fn fn_8072a3e0(actor: usize) {
+pub unsafe fn da_remo_slide_door_execute_state_close(actor: usize) {
     let returned = call_f32x4_u32(
         0x8015_F140,
         DaRemoSlideDoor::at(actor).unk_430(),
@@ -152,8 +152,8 @@ pub unsafe fn fn_8072a3e0(actor: usize) {
 ///
 /// # Confidence
 /// high - every store is explicit; `// inferred:` the `obj_door` pairing is
-/// taken from the matching loader [`fn_8072a020`].
-pub unsafe fn fn_80729fb0() -> usize {
+/// taken from the matching loader [`remo_slide_door_load_model`].
+pub unsafe fn da_remo_slide_door_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x438) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -174,7 +174,7 @@ pub unsafe fn fn_80729fb0() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - door object from [`fn_80729fb0`]; accessor `+0x3D0`,
+/// * `actor` - door object from [`da_remo_slide_door_c_class_init`]; accessor `+0x3D0`,
 ///   resource `+0x3EC`, model `+0x3F0`.
 ///
 /// # Returns
@@ -189,7 +189,7 @@ pub unsafe fn fn_80729fb0() -> usize {
 ///
 /// # Confidence
 /// high - the BRRES and pane names are explicit.
-pub unsafe fn fn_8072a020(actor: usize) {
+pub unsafe fn remo_slide_door_load_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaRemoSlideDoor::OFFSET_UNK_3D0,
@@ -246,7 +246,7 @@ pub unsafe fn fn_8072a020(actor: usize) {
 /// # Confidence
 /// medium - the guard, the virtual slot and the constant return are literal;
 /// `0x80064F50` is only known to be a liveness/collision query.
-pub unsafe fn fn_8072a180(actor: usize) -> u32 {
+pub unsafe fn remo_slide_door_leave_play_field(actor: usize) -> u32 {
     // unknown: 0x80064F50(actor, 0) is a shared liveness/despawn query.
     let alive = abi_call2!(0x8006_4F50, actor, 0);
     if alive == 0 {
@@ -276,9 +276,9 @@ pub unsafe fn fn_8072a180(actor: usize) -> u32 {
 /// `object` must be zero or a live actor.
 ///
 /// # Confidence
-/// high - the same registered-destructor shape as [`fn_80728a70`]; this one
-/// closes the actor built by [`fn_8072a8e0`].
-pub unsafe fn fn_8072a760(object: usize, free: i32) -> usize {
+/// high - the same registered-destructor shape as [`remo_lift_soroban_destruct`]; this one
+/// closes the actor built by [`class_init_8072a8e0`].
+pub unsafe fn remo_slide_door_release_actor(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

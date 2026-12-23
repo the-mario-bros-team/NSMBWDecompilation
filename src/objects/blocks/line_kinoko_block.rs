@@ -37,7 +37,7 @@ use crate::game::layouts::{DaLineKinokoBlockEntry};
 /// # Confidence
 /// high - the two mover calls, the two stores and the virtual chain are
 /// explicit; `0x80358E50` is kept by address as an `// unknown:` type id.
-pub unsafe fn fn_806ea410(actor: usize) {
+pub unsafe fn execute_state_fall_806ea410(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x4E0);
     let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
     abi_call2!(0x800C_12B0, position.as_mut_ptr() as u32, actor + 0x4E0);
@@ -74,7 +74,7 @@ pub unsafe fn fn_806ea410(actor: usize) {
 /// high - the counted mask, the limit test and the event are explicit.
 /// `observed:` the C prints the two helpers without arguments; both take the
 /// owner mask and count from this reconstruction.
-pub unsafe fn fn_806ea4e0(actor: usize) {
+pub unsafe fn execute_state_wait_806ea4e0(actor: usize) {
     let mask = crate::platform::in_frame(crate::platform::rel(0x806E_A030u32), || fn_806ea030(actor));
     let count = fn_806ea0f0(mask);
     let limit = platform::read_u32(0x8042_9CA0);
@@ -107,7 +107,7 @@ pub unsafe fn fn_806ea4e0(actor: usize) {
 /// # Confidence
 /// high - the seven call words and the float argument are explicit; the callee
 /// roles are `// inferred:` from the argument shape.
-pub unsafe fn fn_806ea550(actor: usize) {
+pub unsafe fn initialize_state_move_806ea550(actor: usize) {
     platform::call7(
         0x800E_41C0,
         platform::read_u32(0x8042_A078),
@@ -147,7 +147,7 @@ pub unsafe fn fn_806ea550(actor: usize) {
 ///
 /// # Confidence
 /// high - the two calls and the two subtractions are explicit.
-pub unsafe fn fn_806ea5c0(actor: usize) {
+pub unsafe fn execute_state_move_806ea5c0(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x4E0);
     let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
     abi_call2!(0x800C_12B0, position.as_mut_ptr() as u32, actor + 0x4E0);
@@ -345,7 +345,7 @@ pub unsafe fn fn_806ea0f0(mask: u32) -> u32 {
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x700`-byte bolt actor from [`fn_806eab20`].
+/// * `actor` - the `0x700`-byte bolt actor from [`class_init_806eab20`].
 ///
 /// # Returns
 /// `1`.
@@ -528,7 +528,7 @@ pub unsafe fn fn_806ea9a0(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// medium - every call and offset is literal; the class identity is not named by
 /// the export, so the role is only `// inferred:` from its neighbours.
-pub unsafe fn fn_806e9e10() -> usize {
+pub unsafe fn class_init_806e9e10() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5D8) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

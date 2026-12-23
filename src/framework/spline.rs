@@ -49,7 +49,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - every store and call is literal; the two float parameters are
 /// printed as `double`, so they are reconstructed from the `f1`/`f2` slots.
-pub unsafe fn fn_800cb0f0(first: f32, second: f32, this: usize, source: usize) -> usize {
+pub unsafe fn spline_construct(first: f32, second: f32, this: usize, source: usize) -> usize {
     let spline = Spline::at(this);
     let point = spline.point_addr() as usize;
     write_u32(this, W85_VT_803177E0 as u32);
@@ -109,7 +109,7 @@ pub unsafe fn fn_800cb0f0(first: f32, second: f32, this: usize, source: usize) -
 /// # Confidence
 /// medium - the save/draw/restore order is literal; the `GQR0` prologue is a
 /// rounding-mode barrier with no effect on the visible body.
-pub unsafe fn fn_800cb1c0(value: f32, this: usize, flag: u32) {
+pub unsafe fn spline_draw(value: f32, this: usize, flag: u32) {
     let spline = Spline::at(this);
     let point = spline.point_addr() as usize;
     let point_view = SplinePoint::at(point);

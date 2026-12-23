@@ -35,7 +35,7 @@ use crate::game::layouts::{DActor, FBase};
 /// # Confidence
 /// medium - both calls are literal; `0x800D7820` has a `main.dol` export but no
 /// established name.
-pub unsafe fn fn_80abbcc0(actor: usize) {
+pub unsafe fn execute_state_move_normal_80abbcc0(actor: usize) {
     call1(W72_FN_800D7820, (actor + 0x550) as u32);
     fn_80abb8b0(actor);
 }

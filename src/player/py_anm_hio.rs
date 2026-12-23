@@ -37,7 +37,7 @@ use crate::game::player::*;
 /// # Confidence
 /// medium - the byte/word stores and table stride are exact; the record fields
 /// are copied without an identified role.
-pub unsafe fn fn_8005dca0(entry: usize, index: u32) {
+pub unsafe fn d_py_anm_hio_reset_param(entry: usize, index: u32) {
     platform::write_u8(entry, index as u8);
     let record = TRACK_RECORD_TABLE_802F1364 + (index as usize) * TRACK_RECORD_STRIDE;
     platform::write_u32(entry + 4, platform::read_u32(record));
@@ -69,7 +69,7 @@ pub unsafe fn fn_8005dca0(entry: usize, index: u32) {
 ///
 /// # Confidence
 /// high - all three stores and the shared source word are literal.
-pub unsafe fn fn_8005dc80(record: usize) {
+pub unsafe fn d_py_anm_hio_ctor(record: usize) {
     let word = platform::read_u32(W91_PAIR_WORD_8042BA54);
     platform::write_u8(record, 0);
     platform::write_u32(record + 4, word);

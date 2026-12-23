@@ -1,7 +1,7 @@
 //! `daWmKinoBalloon_c`: the balloon-carried Toad of the map (`cobKinopio`), 17
 //! functions.
 //!
-//! Start at [`fn_8076a560`] (it loads the model resources). The fields are
+//! Start at [`da_wm_kino_balloon_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmKinoBalloon`] view of guest memory
 //! (`layouts/worldmap/daWmKinoBalloon_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -47,7 +47,7 @@ const VTABLE: u32 = 0x8081_62A0;
 ///
 /// # Confidence
 /// high - the vtable, the constructors and the array parameters are literal.
-pub unsafe fn fn_8076a270(actor: usize) -> usize {
+pub unsafe fn da_wm_kino_balloon_ctor(actor: usize) -> usize {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     kino_balloon.set_unk_184(0xFFFF_FFFF);
@@ -81,8 +81,8 @@ pub unsafe fn fn_8076a270(actor: usize) -> usize {
 /// `1`.
 ///
 /// # Side effects
-/// Loads the model through [`fn_8076a560`], copies the position into
-/// `+0x128..+0x134`, binds the transform ([`fn_8076a6a0`]), selects the variant
+/// Loads the model through [`da_wm_kino_balloon_create_model`], copies the position into
+/// `+0x128..+0x134`, binds the transform ([`da_wm_kino_balloon_calc_model`]), selects the variant
 /// ([`fn_8076a750`]), binds the animation object and clears `+0x204`.
 ///
 /// # Safety
@@ -95,12 +95,12 @@ pub unsafe fn fn_8076a3a0(actor: usize) -> u32 {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
-    crate::platform::in_frame(crate::platform::rel(0x8076_A560u32), || fn_8076a560(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_A560u32), || da_wm_kino_balloon_create_model(actor));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F050))));
-    crate::platform::in_frame(crate::platform::rel(0x8076_A6A0u32), || fn_8076a6a0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_A6A0u32), || da_wm_kino_balloon_calc_model(actor));
     kino_balloon.set_unk_1fc(-1);
     kino_balloon.set_unk_200(0xFFFF_FFFF);
     crate::platform::in_frame(crate::platform::rel(0x8076_A750u32), || fn_8076a750(actor));
@@ -163,7 +163,7 @@ pub unsafe fn fn_8076a530(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the resource names, the binding calls and the stores are literal;
 /// the missing `actor` argument is recovered from `0x802DCD74`.
-pub unsafe fn fn_8076a560(actor: usize) {
+pub unsafe fn da_wm_kino_balloon_create_model(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -244,8 +244,8 @@ pub unsafe fn fn_8076a560(actor: usize) {
 ///
 /// # Confidence
 /// high - the local layout and the five calls match the sibling transform
-/// writer [`fn_8075aa50`] statement for statement.
-pub unsafe fn fn_8076a6a0(actor: usize) {
+/// writer [`da_wm_anchor_calc_model`] statement for statement.
+pub unsafe fn da_wm_kino_balloon_calc_model(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     let body = DBaseActor::at(actor);
     let source_x = body.angle().x() as u16;
@@ -568,7 +568,7 @@ pub unsafe fn fn_8076ae80(kind: u32) -> usize {
 /// medium - the loop and the three kind words are literal; the call to
 /// [`fn_8076aa40`] loses its argument in the C and is recovered as the found
 /// actor (`r3` at the call).
-pub unsafe fn fn_8076aee0() {
+pub unsafe fn da_wm_kino_balloon_balloon_remove() {
     let kinds = [
         platform::read_u32(crate::platform::rel(0x807C_F090)),
         platform::read_u32(crate::platform::rel(0x807C_F094)),
@@ -607,7 +607,7 @@ pub unsafe fn fn_8076aee0() {
 /// medium - the loop and the three kind words are literal; the found pointer is
 /// returned by [`fn_8076ae80`] in `r3` and passed straight on to
 /// [`fn_8076a8b0`].
-pub unsafe fn fn_8076af60() {
+pub unsafe fn da_wm_kino_balloon_balloon_appear() {
     let kinds = [
         platform::read_u32(crate::platform::rel(0x807C_F09C)),
         platform::read_u32(crate::platform::rel(0x807C_F0A0)),
@@ -714,7 +714,7 @@ pub unsafe fn fn_8076b040(actor: usize) {
 /// # Confidence
 /// medium - the walk, the two cue ids and the store are literal; the cue
 /// meanings are unknown.
-pub unsafe fn fn_8076b0a0() {
+pub unsafe fn da_wm_kino_balloon_undef_808_d8720() {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, 0);
     while actor != 0 {
         let candidate = actor as usize;

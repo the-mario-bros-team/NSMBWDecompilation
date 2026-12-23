@@ -11,13 +11,13 @@ use crate::game::bases::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DaBoomerang};
 
-/// f32 scale written to x, y and z while the timer is idle (fn_806599d0).
+/// f32 scale written to x, y and z while the timer is idle (da_boomerang_execute_state_wait).
 const IDLE_SCALE: usize = 0x807C_8A28;
-/// f32 subtracted from speed.y each frame (fn_80659b60).
+/// f32 subtracted from speed.y each frame (da_boomerang_execute_state_go).
 const FALL_STEP: usize = 0x807C_8A9C;
-/// f32 floor for speed.y in fn_80659b60.
+/// f32 floor for speed.y in da_boomerang_execute_state_go.
 const FALL_SPEED_MIN: usize = 0x807C_8AA0;
-/// Final class vtable installed by fn_80659460.
+/// Final class vtable installed by da_boomerang_c_class_init.
 const BOOMERANG_VTABLE: usize = 0x807E_6698;
 
 /// Advances the actor's velocity and retires it when the watched player is
@@ -45,7 +45,7 @@ const BOOMERANG_VTABLE: usize = 0x807E_6698;
 /// # Confidence
 /// medium - the timer, the velocity seeds and the interface slots are literal;
 /// the `0x80358004` record and the `+0x410` gate are `// inferred:`.
-pub unsafe fn fn_806599d0(actor: usize) {
+pub unsafe fn da_boomerang_execute_state_wait(actor: usize) {
     let boom = DaBoomerang::at(actor);
     if boom.timer() < 1 {
         let seed = platform::read_u32(crate::platform::rel(IDLE_SCALE));
@@ -103,7 +103,7 @@ pub unsafe fn fn_806599d0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic, the tables and the cue are literal; the two
 /// countdown roles are `// inferred:` from the neighbouring handlers.
-pub unsafe fn fn_80659b60(actor: usize) {
+pub unsafe fn da_boomerang_execute_state_go(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let boom = DaBoomerang::at(actor);
@@ -170,8 +170,8 @@ pub unsafe fn fn_80659b60(actor: usize) {
 ///
 /// # Confidence
 /// medium - every read, store and call is literal; the vector/timer roles are
-/// `// inferred:` from the paired handler [`fn_80659ea0`].
-pub unsafe fn fn_80659d30(actor: usize) {
+/// `// inferred:` from the paired handler [`da_boomerang_execute_state_return`].
+pub unsafe fn da_boomerang_execute_state_vanish(actor: usize) {
     let body = DBaseActor::at(actor);
     let boom = DaBoomerang::at(actor);
     let mut delta = crate::platform::GuestLocal::new( [
@@ -236,7 +236,7 @@ pub unsafe fn fn_80659d30(actor: usize) {
 /// # Confidence
 /// medium - every guard and store is literal; the tilt clamp and the capture
 /// distance are `// inferred:` from the C arithmetic.
-pub unsafe fn fn_80659ea0(actor: usize) {
+pub unsafe fn da_boomerang_execute_state_return(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let boom = DaBoomerang::at(actor);
@@ -315,7 +315,7 @@ pub unsafe fn fn_80659ea0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp, the two stores and every call are literal.
-pub unsafe fn fn_8065a0e0(actor: usize) {
+pub unsafe fn da_boomerang_execute_state_fall(actor: usize) {
     let body = DBaseActor::at(actor);
     let boom = DaBoomerang::at(actor);
     let step = boom.spin_step() as i16;
@@ -368,7 +368,7 @@ pub unsafe fn fn_8065a0e0(actor: usize) {
 /// # Confidence
 /// high - the allocation size, both vtable words and every zero store are
 /// literal; the class identity stays `// unknown:`.
-pub unsafe fn fn_80659460() -> usize {
+pub unsafe fn da_boomerang_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x478) as usize;
     let object_boom = DaBoomerang::at(object as usize);
     if object == 0 {
@@ -546,7 +546,7 @@ pub unsafe fn fn_806598c0(actor: usize) -> u32 {
 /// `object` must be null or a live object of this family.
 ///
 /// # Confidence
-/// high - byte-for-byte the same guard and calls as [`fn_80655da0`].
+/// high - byte-for-byte the same guard and calls as [`destroy_80655da0`].
 pub unsafe fn fn_8065a6f0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);

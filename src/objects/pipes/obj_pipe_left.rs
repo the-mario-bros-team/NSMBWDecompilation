@@ -1,6 +1,6 @@
 //! `daObjPipeLeft_c : daObjPipeBase_c` - the warp pipe that faces left.
 //!
-//! Start at [`fn_80718330`]; the shared pipe code is
+//! Start at [`create_80718330`]; the shared pipe code is
 //! [`crate::objects::pipes::obj_pipe_base`]. REL `d_basesNP`, synthetic base
 //! `0x80600000` (not a runtime address).
 
@@ -23,6 +23,6 @@ use crate::objects::pipes::obj_pipe_base::{create_pipe_facing, PIPE_DIR_LEFT};
 ///
 /// # Confidence
 /// high - one call with literal arguments and four float copies.
-pub unsafe fn fn_80718330(this: usize) -> u32 {
+pub unsafe fn create_80718330(this: usize) -> u32 {
     create_pipe_facing(this, PIPE_DIR_LEFT, 0x807C_CDB0)
 }

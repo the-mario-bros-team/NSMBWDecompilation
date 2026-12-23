@@ -39,7 +39,7 @@ use crate::game::layouts::{DaLiftObjbgHMovePart};
 ///
 /// # Confidence
 /// high - both table reads, the index write and the input test are explicit.
-pub unsafe fn fn_806cd950(actor: usize) {
+pub unsafe fn execute_state_move_806cd950(actor: usize) {
     let index = DActor::at(actor).facing() & 1;
     let next = index as u32 + 1;
     let mut selection = crate::platform::GuestLocal::new( [
@@ -96,7 +96,7 @@ pub unsafe fn fn_806cd950(actor: usize) {
 /// high - size, vtable, both array strides/counts and every call are explicit.
 /// The class name is `// unknown:`; [`fn_806cd120`] is its first array
 /// constructor.
-pub unsafe fn fn_806cd050() -> usize {
+pub unsafe fn class_init_806cd050() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9B38) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

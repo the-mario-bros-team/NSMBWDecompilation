@@ -32,7 +32,7 @@ const PARAM_80B2B3F8: usize = 0x80B2_B3F8;
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: actor created by [`fn_80a17150`].
+/// - `this`: actor created by [`da_en_big_pile_left_c_class_init`].
 ///
 /// # Side effects
 /// Rebuilds two record lists, writes five words and resets both lists.

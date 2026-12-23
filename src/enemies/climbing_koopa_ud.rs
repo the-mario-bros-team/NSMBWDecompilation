@@ -82,7 +82,7 @@ const F32_80B30788_0788: usize = 0x80B3_0788;
 ///
 /// # Confidence
 /// high - both calls and the state pointer are literal.
-pub unsafe fn fn_80acecb0(this: usize) {
+pub unsafe fn da_en_net_noko_ud_execute_state_turn_st(this: usize) {
     let net_noko_u_d = DaEnNetNokoUD::at(this);
     let holder = net_noko_u_d.unk_548_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
@@ -120,7 +120,7 @@ pub unsafe fn fn_80acecb0(this: usize) {
 /// medium - every branch, store and call is literal; the two `0x80B76250`
 /// records live in BSS and are filled elsewhere, and the `0x80035BB0` name test
 /// is only known from its `-1` sentinel.
-pub unsafe fn fn_80acea40(this: usize) {
+pub unsafe fn da_en_net_noko_ud_execute_state_move(this: usize) {
     let act = DActor::at(this);
     let net_noko_u_d = DaEnNetNokoUD::at(this);
     w131_vt(net_noko_u_d.unk_548_addr() as usize, 0x1C);
@@ -169,7 +169,7 @@ pub unsafe fn fn_80acea40(this: usize) {
 /// # Confidence
 /// high - the three `+0x14` name probes, the `net_turn_st` bind, the two `xori`
 /// flips and the byte-table copy are literal.
-pub unsafe fn fn_80aceb70(this: usize) {
+pub unsafe fn da_en_net_noko_ud_initialize_state_turn_st(this: usize) {
     let net_noko_u_d = DaEnNetNokoUD::at(this);
     let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
     if w133_vt1_ret(sub, 0x14, TOKEN_8035418C) != 0 {
@@ -226,7 +226,7 @@ pub unsafe fn fn_80aceb70(this: usize) {
 /// # Confidence
 /// high - the three probes, the bind, the `2.2` store and the `0.0` rate are
 /// literal.
-pub unsafe fn fn_80aced20(this: usize) {
+pub unsafe fn da_en_net_noko_ud_initialize_state_turn_ed(this: usize) {
     let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
     if w133_vt1_ret(sub, 0x14, TOKEN_8035418C) != 0 {
         return;
@@ -284,7 +284,7 @@ pub unsafe fn fn_80aced20(this: usize) {
 /// high - the two probes, the pointer-table call, both facing arms and the two
 /// tables are literal; the export's `s_net_walk1_80b5ab9c` name is stale, the
 /// staged pointer is `0x80B6AB9C`.
-pub unsafe fn fn_80ace900(this: usize) {
+pub unsafe fn da_en_net_noko_ud_initialize_state_move(this: usize) {
     let sup = DaEnNetNoko::at(this);
     let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
     if w133_vt1_ret(sub, 0x14, TOKEN_8035418C) != 0 {
@@ -347,7 +347,7 @@ pub unsafe fn fn_80ace900(this: usize) {
 /// # Confidence
 /// high - both `lhax` tables, the doubled-step arm, the `0x4000` boundary pair
 /// and the landing block are literal in the raw stream.
-pub unsafe fn fn_80acee40(this: usize) {
+pub unsafe fn da_en_net_noko_ud_execute_state_turn_ed(this: usize) {
     let net_noko_u_d = DaEnNetNokoUD::at(this);
     let sup = DaEnNetNoko::at(this);
     let holder = net_noko_u_d.unk_548_addr() as usize;
@@ -691,7 +691,7 @@ pub unsafe fn fn_80acf7d0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the three calls, both rates and the `== 1` selector are literal; the
-/// repo's `fn_80169f80` argument model (`f1` blend plus `+0x548`/`+0x588`)
+/// repo's `m3d_mdl_set_anm` argument model (`f1` blend plus `+0x548`/`+0x588`)
 /// matches this call site.
 pub unsafe fn fn_80ace690(this: usize, name: u32, mode: u32, blend: f32) {
     let net_noko_u_d = DaEnNetNokoUD::at(this);

@@ -144,7 +144,7 @@ pub unsafe fn fn_80717ef0(this: usize) -> u32 {
 /// # Confidence
 /// high - the size, the two vtables (`0x80307910` then `0x80807DC0`) and the
 /// `(0x2290, 2)` array arguments are literal.
-pub unsafe fn fn_80717ae0() -> usize {
+pub unsafe fn class_init_80717ae0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A10) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

@@ -33,7 +33,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - every offset and both constants are literal.
-pub unsafe fn fn_807a2530(actor: usize) {
+pub unsafe fn da_yogan_intermittent_initialize_state_appear(actor: usize) {
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     yogan_intermittent.set_unk_16c(platform::read_u32(crate::platform::rel(0x807D_03AC)));
@@ -66,7 +66,7 @@ pub unsafe fn fn_807a2530(actor: usize) {
 ///
 /// # Confidence
 /// high - the timer, the sound id and the state pointer are literal.
-pub unsafe fn fn_807a25a0(actor: usize) {
+pub unsafe fn da_yogan_intermittent_execute_state_appear(actor: usize) {
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     let timer = yogan_intermittent.unk_49c() - 1;
     yogan_intermittent.set_unk_49c(timer);
@@ -100,7 +100,7 @@ pub unsafe fn fn_807a25a0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_807a2530`] but arms `0x96` frames and clears the halfword
+/// Same as [`da_yogan_intermittent_initialize_state_appear`] but arms `0x96` frames and clears the halfword
 /// counter at `+0x4B8`.
 ///
 /// # Safety
@@ -108,7 +108,7 @@ pub unsafe fn fn_807a25a0(actor: usize) {
 ///
 /// # Confidence
 /// high - every offset and both constants are literal.
-pub unsafe fn fn_807a2630(actor: usize) {
+pub unsafe fn da_yogan_intermittent_initialize_state_wait(actor: usize) {
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     yogan_intermittent.set_unk_16c(platform::read_u32(crate::platform::rel(0x807D_03AC)));
@@ -141,8 +141,8 @@ pub unsafe fn fn_807a2630(actor: usize) {
 /// `actor` must be live and `+0x394` initialised when the timer expires.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte the same shape as [`fn_807a25a0`].
-pub unsafe fn fn_807a26a0(actor: usize) {
+/// high - the body is byte-for-byte the same shape as [`da_yogan_intermittent_execute_state_appear`].
+pub unsafe fn da_yogan_intermittent_execute_state_wait(actor: usize) {
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     let timer = yogan_intermittent.unk_49c() - 1;
     yogan_intermittent.set_unk_49c(timer);
@@ -183,7 +183,7 @@ pub unsafe fn fn_807a26a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name and every constant are literal.
-pub unsafe fn fn_807a2730(actor: usize) {
+pub unsafe fn da_yogan_intermittent_initialize_state_splush_begin(actor: usize) {
     let clip = abi_call2!(0x8023_A270, actor + DaYoganIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x8081_C2B0u32));
     DaYoganIntermittent::at(actor).set_unk_468(clip);
     let mut clip_arg = crate::platform::GuestLocal::new( [clip]);
@@ -223,14 +223,14 @@ pub unsafe fn fn_807a2730(actor: usize) {
 ///
 /// # Side effects
 /// Advances `+0xE0`, clamps it to `0x807D0324` and dispatches state
-/// `0x80832FE0` on `+0x394`, then calls [`fn_807a2410`].
+/// `0x80832FE0` on `+0x394`, then calls [`yogan_intermittent_write_firepillar_scale`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x394` initialised.
 ///
 /// # Confidence
 /// high - the constant, the clamp and the state pointer are literal.
-pub unsafe fn fn_807a27d0(actor: usize) {
+pub unsafe fn da_yogan_intermittent_execute_state_splush_begin(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let value = base_actor.scale().y() + DaYoganIntermittent::at(actor).unk_4a0();
     base_actor.scale().set_y(value);
@@ -239,7 +239,7 @@ pub unsafe fn fn_807a27d0(actor: usize) {
         base_actor.scale().set_y(ceiling);
         vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_2FE0));
     }
-    fn_807a2410(actor);
+    yogan_intermittent_write_firepillar_scale(actor);
 }
 
 /// Runs the firepillar's two-part burst phase.
@@ -267,7 +267,7 @@ pub unsafe fn fn_807a27d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both effect strings, the phase bytes and every constant are literal.
-pub unsafe fn fn_807a2ac0(actor: usize) {
+pub unsafe fn da_yogan_intermittent_execute_state_splush_mid(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     let actor_view = DActor::at(actor);
@@ -305,7 +305,7 @@ pub unsafe fn fn_807a2ac0(actor: usize) {
         0
     );
 
-    fn_807a24e0(actor);
+    yogan_intermittent_step_toward_target(actor);
     let height = base_actor.scale().y() + yogan_intermittent.unk_4a0();
     base_actor.scale().set_y(height);
 
@@ -321,7 +321,7 @@ pub unsafe fn fn_807a2ac0(actor: usize) {
         base_actor.scale().set_y(limit);
         vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_3060));
     }
-    fn_807a2410(actor);
+    yogan_intermittent_write_firepillar_scale(actor);
 }
 
 /// Runs the firepillar's single-part burst phase.
@@ -341,14 +341,14 @@ pub unsafe fn fn_807a2ac0(actor: usize) {
 /// # Side effects
 /// Triggers both firespillar panes, queues sound `0x30A`, advances/clamps the
 /// height at `0x807D0388`, dispatches state `0x80832F60` and calls
-/// [`fn_807a2410`].
+/// [`yogan_intermittent_write_firepillar_scale`].
 ///
 /// # Safety
 /// `actor` must be live and both effect objects initialised.
 ///
 /// # Confidence
 /// high - the two effect names, the sound id and the clamp are literal.
-pub unsafe fn fn_807a2ee0(actor: usize) {
+pub unsafe fn da_yogan_intermittent_execute_state_splush_end(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let first_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_4C4) + 0xA0);
     abi_call6!(
@@ -382,10 +382,10 @@ pub unsafe fn fn_807a2ee0(actor: usize) {
         0
     );
 
-    fn_807a24e0(actor);
+    yogan_intermittent_step_toward_target(actor);
     let height = base_actor.scale().y() + DaYoganIntermittent::at(actor).unk_4a0();
     base_actor.scale().set_y(height);
-    fn_807a2410(actor);
+    yogan_intermittent_write_firepillar_scale(actor);
 
     if height <= platform::read_f32(crate::platform::rel(0x807D_0388)) {
         platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, platform::read_u32(crate::platform::rel(0x807D_0388)));
@@ -411,7 +411,7 @@ pub unsafe fn fn_807a2ee0(actor: usize) {
 ///
 /// # Side effects
 /// Triggers the `Wm_ob_firespillar01`/`02` panes, advances the step through
-/// [`fn_807a24e0`] and adds it to `+0xE0`. When the step has just reached zero
+/// [`yogan_intermittent_step_toward_target`] and adds it to `+0xE0`. When the step has just reached zero
 /// it bounces the target to `-0.0075` (`+0x4A0 > 0`) or, for a negative step,
 /// decrements `+0x4BC`, queues sound `0x309` and reverses to `+0.0075`.
 /// Crossing the `0.18` height window in either direction zeroes the target.
@@ -425,7 +425,7 @@ pub unsafe fn fn_807a2ee0(actor: usize) {
 /// constants and the `0x80833020` state pointer are literal. The Ghidra
 /// comparison directions were re-checked against the raw `bc` BO/BI fields
 /// (`4,1` = `ble`, `4,0` = `bge`).
-pub unsafe fn fn_807a28b0(actor: usize) {
+pub unsafe fn da_yogan_intermittent_execute_state_splush_ready(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     let first_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_4C4) + 0xA0);
@@ -453,7 +453,7 @@ pub unsafe fn fn_807a28b0(actor: usize) {
     // tests the step that 0x807A24E0 produced.
     let old_height = base_actor.scale().y();
     let old_step = yogan_intermittent.unk_4a0();
-    fn_807a24e0(actor);
+    yogan_intermittent_step_toward_target(actor);
     let step = yogan_intermittent.unk_4a0();
     let height = base_actor.scale().y() + step;
     base_actor.scale().set_y(height);
@@ -494,8 +494,8 @@ pub unsafe fn fn_807a28b0(actor: usize) {
 
 /// Runs the firepillar's two-emitter burst phase and clamps the column height.
 ///
-/// Sibling of [`fn_807a2ac0`] with the emitter and sound order swapped and the
-/// apex/limit pair from `fn_807a24e0`/`0x807D0338` instead of the `+0x360`
+/// Sibling of [`da_yogan_intermittent_execute_state_splush_mid`] with the emitter and sound order swapped and the
+/// apex/limit pair from `yogan_intermittent_step_toward_target`/`0x807D0338` instead of the `+0x360`
 /// phase bytes: it drives the `+0x3F0` model virtual, re-triggers the
 /// `Wm_ob_firespillar01`/`02` panes on `+0x4C4`/`+0x5EC`, queues sound `0x30A`
 /// at the `+0xAC` position, advances the height `+0xE0` by the step `+0x4A0`,
@@ -521,7 +521,7 @@ pub unsafe fn fn_807a28b0(actor: usize) {
 /// # Side effects
 /// Three virtual calls (model slot `+0x1C`, two effect slots `+0xA0`, state slot
 /// `+0x18`), one `0x80199390` sound request and the `+0xE0`/`+0x4A8`/`+0x4BC`
-/// stores, followed by [`fn_807a2410`].
+/// stores, followed by [`yogan_intermittent_write_firepillar_scale`].
 ///
 /// # Safety
 /// `actor` and both effect objects must be live, and `0x807D0338` must be a
@@ -530,9 +530,9 @@ pub unsafe fn fn_807a28b0(actor: usize) {
 /// # Confidence
 /// high - the two effect names, the sound id, both clamps, the upper-bound
 /// switch and the state id are literal. The `(word >> 10) & 0x1C` index is the
-/// same expression already used by [`fn_807a2ac0`] for the same table; the
+/// same expression already used by [`da_yogan_intermittent_execute_state_splush_mid`] for the same table; the
 /// export's `unaff_GQR0`/`ldexpf` text is only the compiler's `psq_l` bracket.
-pub unsafe fn fn_807a2ca0(actor: usize) {
+pub unsafe fn da_yogan_intermittent_execute_state_splush(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     vmethod0(actor + DaYoganIntermittent::OFFSET_UNK_3F0, 0x1C);
@@ -573,7 +573,7 @@ pub unsafe fn fn_807a2ca0(actor: usize) {
     // `0x807A24E0` call, so the pre-call copies stay in f31/f30.
     let previous_height = base_actor.scale().y();
     let previous_step = yogan_intermittent.unk_4a0();
-    fn_807a24e0(actor);
+    yogan_intermittent_step_toward_target(actor);
     let height = base_actor.scale().y() + yogan_intermittent.unk_4a0();
     base_actor.scale().set_y(height);
 
@@ -602,7 +602,7 @@ pub unsafe fn fn_807a2ca0(actor: usize) {
     if yogan_intermittent.unk_4bc() < 1 {
         vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_30A0));
     }
-    fn_807a2410(actor);
+    yogan_intermittent_write_firepillar_scale(actor);
 }
 
 
@@ -628,7 +628,7 @@ pub unsafe fn fn_807a2ca0(actor: usize) {
 ///
 /// # Confidence
 /// high - standard registered-destructor shape.
-pub unsafe fn fn_807a3700(state: usize, free: i32) -> usize {
+pub unsafe fn yogan_intermittent_destroy_state_descriptor(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -769,7 +769,7 @@ pub unsafe fn fn_807a3850(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both resource strings, the pane name and every offset are literal.
-pub unsafe fn fn_807a1fc0(actor: usize) {
+pub unsafe fn yogan_intermittent_build_firepillar_model(actor: usize) {
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -832,7 +832,7 @@ pub unsafe fn fn_807a1fc0(actor: usize) {
 /// # Side effects
 /// Applies `0x80064AF0` to the position/rotation pair, rebuilds the matrix,
 /// writes the three rotation words into the model, binds the matrix and scale,
-/// then calls [`fn_807a2450`].
+/// then calls [`yogan_intermittent_sample_burst_node`].
 ///
 /// # Safety
 /// `actor` must be live and the `+0x3F0` model initialised.
@@ -840,7 +840,7 @@ pub unsafe fn fn_807a1fc0(actor: usize) {
 /// # Confidence
 /// high - the position/rotation copies, all four matrix calls and the final
 /// delegate are explicit.
-pub unsafe fn fn_807a2320(actor: usize) {
+pub unsafe fn yogan_intermittent_rebuild_firepillar_transform(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -876,7 +876,7 @@ pub unsafe fn fn_807a2320(actor: usize) {
     abi_call2!(0x8016_A170, actor + DaYoganIntermittent::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, actor + DaYoganIntermittent::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + DaYoganIntermittent::OFFSET_UNK_3F0, 0);
-    crate::platform::in_frame(crate::platform::rel(0x807A_2450u32), || fn_807a2450(actor));
+    crate::platform::in_frame(crate::platform::rel(0x807A_2450u32), || yogan_intermittent_sample_burst_node(actor));
 }
 
 /// Writes the firepillar's vertical scale and two rate words.
@@ -902,7 +902,7 @@ pub unsafe fn fn_807a2320(actor: usize) {
 ///
 /// # Confidence
 /// high - the three constants and the two products are literal.
-pub unsafe fn fn_807a2410(actor: usize) {
+pub unsafe fn yogan_intermittent_write_firepillar_scale(actor: usize) {
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     let height = yogan_intermittent.unk_498();
     let scale = platform::read_f32(crate::platform::rel(0x807D_039C)) * (platform::read_f32(crate::platform::rel(0x807D_03A0)) * height);
@@ -937,7 +937,7 @@ pub unsafe fn fn_807a2410(actor: usize) {
 /// # Confidence
 /// high - the lookup string, the null branch and the transform pair are
 /// literal.
-pub unsafe fn fn_807a2450(actor: usize) {
+pub unsafe fn yogan_intermittent_sample_burst_node(actor: usize) {
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     let model = abi_call1!(0x8016_8400, actor + DaYoganIntermittent::OFFSET_UNK_3F0);
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
@@ -991,7 +991,7 @@ pub unsafe fn fn_807a2450(actor: usize) {
 ///
 /// # Confidence
 /// high - the three comparisons and the two clamps are explicit.
-pub unsafe fn fn_807a24e0(actor: usize) {
+pub unsafe fn yogan_intermittent_step_toward_target(actor: usize) {
     let yogan_intermittent = DaYoganIntermittent::at(actor);
     let mut value = yogan_intermittent.unk_4a0();
     let target = yogan_intermittent.unk_4a8();

@@ -187,7 +187,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
 /// # Confidence
 /// medium - the size, vtable, field offsets and array parameters are literal;
 /// the base constructor `0x80094E80` loses its `this` in the export.
-pub unsafe fn fn_80c2a390() -> usize {
+pub unsafe fn da_en_boss_koopa_demo_kameck_c_class_init() -> usize {
     let object = platform::call1(0x8016_28C0, 0x780) as usize;
     if object != 0 {
         // observed: the export prints `func_0x80094e80();`; the sibling
@@ -222,7 +222,7 @@ pub unsafe fn fn_80c2a390() -> usize {
     object
 }
 
-/// Element constructor for the `0x38`-stride array of [`fn_80c2a390`].
+/// Element constructor for the `0x38`-stride array of [`da_en_boss_koopa_demo_kameck_c_class_init`].
 ///
 /// Initialises the base object and installs vtable `0x80C60960` at `+0`.
 ///
@@ -352,7 +352,7 @@ pub unsafe fn fn_80c2c010(this: usize, free_it: i32) -> usize {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits immediately
-/// before the actor constructor [`fn_80c2c350`] (allocation size `0x768`). The sibling
+/// before the actor constructor [`da_en_boss_koopa_demo_peach_c_class_init`] (allocation size `0x768`). The sibling
 /// [`fn_80c2c320`] differs only in the hidden `r12` adjustment (`+0x24` there,
 /// `+0x18` here).
 ///
@@ -384,7 +384,7 @@ pub unsafe fn fn_80c2c2f0(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits immediately
-/// before the actor constructor [`fn_80c2c350`] (allocation size `0x768`). The sibling
+/// before the actor constructor [`da_en_boss_koopa_demo_peach_c_class_init`] (allocation size `0x768`). The sibling
 /// [`fn_80c2c2f0`] differs only in the hidden `r12` adjustment (`+0x18` there,
 /// `+0x24` here).
 ///

@@ -31,7 +31,7 @@ use crate::game::layouts::{AgOwnerChainNode, BlooperBabyHolder, DBaseActor, DaEn
 ///
 /// # Confidence
 /// high - the clip name, both rates and the flag store are explicit.
-pub unsafe fn fn_80a65e80(actor: usize) {
+pub unsafe fn da_en_gesso_child_initialize_state_follow(actor: usize) {
     let gesso_child = DaEnGessoChild::at(actor);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         (actor + DaEnGessoChild::OFFSET_UNK_540) as u32,
@@ -88,7 +88,7 @@ pub unsafe fn fn_80a65e80(actor: usize) {
 /// # Confidence
 /// medium - every branch and table index is explicit; the exact meaning of
 /// the two direction bytes is inferred from the table contents.
-pub unsafe fn fn_80a65f90(actor: usize) {
+pub unsafe fn da_en_gesso_child_execute_state_attack(actor: usize) {
     let gesso_child = DaEnGessoChild::at(actor);
     if (platform::read_u32(DAT_8042A200) & 7) == 0 {
         let y_index = gesso_child.unk_5bf() as usize;
@@ -166,7 +166,7 @@ pub unsafe fn fn_80a65f90(actor: usize) {
 /// # Confidence
 /// high - size, table, holder offsets and all three seeded bytes are
 /// explicit; the `gessoMini` label comes from [`fn_80a65850`].
-pub unsafe fn fn_80a65700() -> usize {
+pub unsafe fn da_en_gesso_child_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x5C8) as usize;
     let gesso_child = DaEnGessoChild::at(actor as usize);
     if actor != 0 {
@@ -368,7 +368,7 @@ pub unsafe fn fn_80a65d40(actor: usize) {
 /// # Confidence
 /// high - the four release calls and the free guard are explicit; the
 /// `+0x584` non-null test is always true for a non-null actor, as printed.
-pub unsafe fn fn_80a66110(actor: usize, mode: i32) -> usize {
+pub unsafe fn da_en_gesso_child_destruct(actor: usize, mode: i32) -> usize {
     let gesso_child = DaEnGessoChild::at(actor);
     if actor != 0 {
         if actor + DaEnGessoChild::OFFSET_UNK_584 != 0 {
@@ -550,7 +550,7 @@ pub unsafe fn fn_80a66780(object: usize) -> usize {
 ///
 /// Both strings are trimmed at their first `:`, the object name comes from its
 /// `+0x20` slot, and the suffixes are compared with `0x802E1AB4`. Same shape as
-/// [`fn_80a2d1b0`] and [`fn_80a6b940`].
+/// [`da_en_bounce_ball_post_delete`] and [`fn_80a6b940`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a66860` at `0x80A66860` (136 bytes)

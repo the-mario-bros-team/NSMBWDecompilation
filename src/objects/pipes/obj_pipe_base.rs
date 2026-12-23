@@ -1,7 +1,7 @@
 //! `daObjPipeBase_c : dActor_c` - the warp pipe that moves (rises, sinks,
 //! launches), shared by the `daPipeUp_c`/`Down`/`Left`/`Right`/`UpNg` actors.
 //!
-//! Start at [`fn_80045710`] (`createMdl`): it builds the two models of the
+//! Start at [`create_mdl_80045710`] (`createMdl`): it builds the two models of the
 //! pipe and their colour animations. The layout view is
 //! `crate::game::layouts::DaObjPipeBase` (`layouts/objects/daObjPipeBase_c.json`).
 //! The pipe's collision is a `dBg_ctr_c` at `+0x4E4`, its length a float at
@@ -89,7 +89,7 @@ unsafe fn attach_anim(model: u32, animation: u32) {
 /// # Confidence
 /// medium - every call and store is literal; which model each animation
 /// belongs to follows the order of the calls.
-pub unsafe fn fn_80045710(frame: f64, this: usize) {
+pub unsafe fn create_mdl_80045710(frame: f64, this: usize) {
     let pipe = DaObjPipeBase::at(this);
     let allocator = pipe.allocator_addr();
     platform::call5(
@@ -210,7 +210,7 @@ pub unsafe fn fn_80045710(frame: f64, this: usize) {
 ///
 /// # Confidence
 /// medium - the multiply is literal; the factor is known only by address.
-pub unsafe fn fn_800459f0(this: usize) {
+pub unsafe fn calc_scale(this: usize) {
     let pipe = DaObjPipeBase::at(this);
     DBaseActor::at(this)
         .scale()
@@ -227,16 +227,16 @@ pub unsafe fn fn_800459f0(this: usize) {
 /// `1`.
 ///
 /// # Side effects
-/// `dBg_ctr_c::calc` on the pipe's collision, then [`fn_800459f0`].
+/// `dBg_ctr_c::calc` on the pipe's collision, then [`calc_scale`].
 ///
 /// # Safety
 /// `this` must be a live pipe.
 ///
 /// # Confidence
 /// high - one call, one call to a body in this file, one constant return.
-pub unsafe fn fn_80045b10(this: usize) -> u32 {
+pub unsafe fn execute_80045b10(this: usize) -> u32 {
     platform::call1(BG_CTR_CALC, DaObjPipeBase::at(this).bg_ctr().addr);
-    fn_800459f0(this);
+    calc_scale(this);
     1
 }
 
@@ -259,7 +259,7 @@ pub unsafe fn fn_80045b10(this: usize) -> u32 {
 /// # Confidence
 /// medium - the store and the call are literal; the bias word is known only by
 /// address.
-pub unsafe fn fn_80045d00(length: f64, this: usize) {
+pub unsafe fn calc_down_length(length: f64, this: usize) {
     let pipe = DaObjPipeBase::at(this);
     pipe.set_length(length as f32);
     w92_call_f64_u32_u32(

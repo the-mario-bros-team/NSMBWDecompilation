@@ -43,7 +43,7 @@ use crate::game::layouts::{PointResultLaneRow};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dOtehonClear_c` table and vtable family.
-pub unsafe fn fn_80636900(actor: usize) -> usize {
+pub unsafe fn point_result_date_file_construct(actor: usize) -> usize {
     let point_result_date_file = DPointResultDateFile::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -411,7 +411,7 @@ pub unsafe fn fn_80636ab0(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop bound (`i < 4`) and the `+12` displacement are literal.
-pub unsafe fn fn_80638000(this: usize) {
+pub unsafe fn point_result_date_file_initialize_state_on_satge_anime_end_check(this: usize) {
     // observed: 0x807DF638 holds this address.
     for slot in 0..4u32 {
         abi_call3!(0x800C_93D0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 12, 0);
@@ -443,7 +443,7 @@ pub unsafe fn fn_80638000(this: usize) {
 /// # Confidence
 /// medium - the call, the `-1` argument and the slot are literal; the meaning of
 /// `0x800C9610` is inferred from its `(handle, tag)` shape.
-pub unsafe fn fn_80638050(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_on_satge_anime_end_check(this: usize) {
     // observed: 0x807DF62C holds this address.
     let state = abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, 0xFFFF_FFFFu32);
     if state == 0 {
@@ -481,7 +481,7 @@ pub unsafe fn fn_80638050(this: usize) {
 /// cue ids and the two different cue operators are literal. `observed:` an active
 /// slot adds to `idle` only on the frame its `+0x7E6` latch flips, while an
 /// inactive slot adds on every frame, so the two contributions are not symmetric.
-pub unsafe fn fn_80638120(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_coin_add(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let allocator = platform::read_u32(0x8042_A468) as usize;
     let block = vmethod1(allocator, 0x20, 0x900);
@@ -737,7 +737,7 @@ pub unsafe fn fn_80637910(this: usize) {
 ///
 /// # Arguments
 /// * `this` - results screen of the four-panel cluster at `0x80637..0x80639`
-///   (the same layout as [`fn_80638120`] and `0x80638820`); record index words
+///   (the same layout as [`point_result_date_file_execute_state_coin_add`] and `0x80638820`); record index words
 ///   `+0x7E0`/`+0x81C`/`+0x858`/`+0x894`, bounds `+0x7E8..+0x8A4`, offsets
 ///   `+0x7EC..+0x8A8`, panel pointer array `+0x6EC`, state interface `+0x6A8`.
 ///
@@ -760,7 +760,7 @@ pub unsafe fn fn_80637910(this: usize) {
 /// medium - the loop, the pointer array, both clamp branches and the descriptor
 /// are literal; the panel role of `+0x30` and the class attribution are
 /// `// inferred:` from `0x80638820`, which initialises the same three fields.
-pub unsafe fn fn_80638960(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_rank_change(this: usize) {
     abi_call3!(0x8019_53A0, platform::read_u32(0x8042_A488), 154, 1);
 
     for slot in 0..4usize {
@@ -920,7 +920,7 @@ pub unsafe fn fn_806377a0(this: usize) {
 /// four-byte lane stride from it while the `+0x58` byte is indexed by
 /// `table[lane]` from `0x80354E60`; (b) the `+0x14` slot is written only when a
 /// player exists, so it is deliberately not cleared in the zero branch.
-pub unsafe fn fn_80637d20(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_initial(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let base = platform::read_u32(0x8042_9FB0) as usize; // main.dol pointer
     let empty = platform::read_f32(crate::platform::rel(0x807C_7EB8)); // 0.0
@@ -996,7 +996,7 @@ pub unsafe fn fn_80637d20(this: usize) {
 ///
 /// # Arguments
 /// * `this` - results screen of the four-panel cluster at `0x80637..0x80639`
-///   (same layout as [`fn_80638960`]); record words `+0x7DC`/`+0x818`/`+0x854`/
+///   (same layout as [`point_result_date_file_execute_state_rank_change`]); record words `+0x7DC`/`+0x818`/`+0x854`/
 ///   `+0x890`, record indices `+0x7E0..`, enable bytes `+0x7E5..`, score-dirty
 ///   byte `+0x8AF`, state interface `+0x6A8`, layout object `+0x70`.
 ///   Ghidra declares the function `void(void)` because the `0x802DCD70`
@@ -1020,7 +1020,7 @@ pub unsafe fn fn_80637d20(this: usize) {
 /// descriptor are read out of the raw words; the only inference is that the
 /// `0x802DCD70` thunk forwards the incoming `r3` unchanged, which the brief
 /// establishes for `0x802DCD40..0x802DCD74`.
-pub unsafe fn fn_80639000(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_star_on_stage(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     // observed: 0x800C9610 queries the NW4R layout animation; -1 means "any".
     if abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
@@ -1268,7 +1268,7 @@ pub unsafe fn fn_80637310(this: usize) {
 /// layout argument and the `rlwinm r0,r0,0,24,30` mask (clear bit 0) are all
 /// literal; the visibility meaning of `+0xBB` is taken from the translated
 /// sibling `0x80602B70`.
-pub unsafe fn fn_80637cb0(this: usize) {
+pub unsafe fn point_result_date_file_initialize_state_initial(this: usize) {
     for index in 0..4usize {
         abi_call3!(0x800C_93D0, this + DPointResultDateFile::OFFSET_LAYOUT, index as u32, 0);
         let pane = platform::read_u32(this + 0x76C + index * 4) as usize;
@@ -1290,7 +1290,7 @@ pub unsafe fn fn_80637cb0(this: usize) {
 ///
 /// # Arguments
 /// * `this` - results screen of the four-panel cluster at `0x80637..0x80639`
-///   (record layout as in [`fn_80638960`]: index `+0x7E0`, bytes `+0x7E4` and
+///   (record layout as in [`point_result_date_file_execute_state_rank_change`]: index `+0x7E0`, bytes `+0x7E4` and
 ///   `+0x7E5`, stride `0x3C`).
 ///
 /// # Returns
@@ -1306,7 +1306,7 @@ pub unsafe fn fn_80637cb0(this: usize) {
 /// high - the `0x3C` stride, both byte guards, the `+0x7E0` index load, the
 /// `+8` animation offset and the `+0x70` argument are literal in
 /// `0x80638720..0x8063879C`.
-pub unsafe fn fn_80638720(this: usize) {
+pub unsafe fn point_result_date_file_initialize_state_rank_exit_anime_end_wait(this: usize) {
     for index in 0..4usize {
         let record = this + index * 0x3C;
         let row = PointResultFileRow::at(record);
@@ -1354,7 +1354,7 @@ pub unsafe fn fn_80638720(this: usize) {
 /// vtable load, the `+0x18` slot and the descriptor `0x80826D20` are literal;
 /// the descriptor name comes from the translated registration block at
 /// `0x8063A000`.
-pub unsafe fn fn_806387a0(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_rank_exit_anime_end_wait(this: usize) {
     for index in 0..4u32 {
         if abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, index + 8) != 0 {
             return;
@@ -1522,7 +1522,7 @@ pub unsafe fn fn_806376e0(this: usize) {
 /// high - the twelve-entry table is read out of the REL (a contiguous
 /// `0x21..0x2C` word array), the loop bound is the raw `cmpli ...,12`, and the
 /// `cmpi ...,3` + `bc 12,1` pair matches Ghidra's `count < 4`.
-pub unsafe fn fn_806385a0(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_star_coin_anime_end_wait(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     for index in 0..12usize {
         let pane = platform::read_u32(crate::platform::rel(0x807C_7EF0) + index * 4);
@@ -1572,7 +1572,7 @@ pub unsafe fn fn_806385a0(this: usize) {
 /// literal; `0x8063_7560` and `0x8063_7610` only lose their `r3` in Ghidra
 /// because of the `_savegpr` prologue, and the raw words never reload `r3`
 /// before the calls.
-pub unsafe fn fn_80638680(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_rank_change_start_wait(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     if point_result_date_file.unk_8af() == 0 {
         return;
@@ -1615,7 +1615,7 @@ pub unsafe fn fn_80638680(this: usize) {
 /// high - the `0x3C` stride, the four-iteration bound, the `cmp`/`bc 4,2` pair
 /// picking `pane` vs `pane + 4`, and the `+0x7E0`/`+0x7E5` displacements are all
 /// visible in the raw words.
-pub unsafe fn fn_80638ad0(this: usize) {
+pub unsafe fn point_result_date_file_initialize_state_big_small_anime_end_wait(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let reference = point_result_date_file.unk_7c0();
     for index in 0..4usize {
@@ -1734,7 +1734,7 @@ pub unsafe fn fn_80637610(this: usize, flag: u32) {
 /// high - the `& 0xFE | 1` mask, the four channel slots, the `0x3C` stride and
 /// both record-byte writes are literal; the Ghidra export is instruction-faithful
 /// here, including the `+0x7C8` polarity.
-pub unsafe fn fn_80637ed0(this: usize) {
+pub unsafe fn point_result_date_file_initialize_state_on_satge_wait(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let pane = point_result_date_file.unk_6e4() as usize;
     LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
@@ -1796,7 +1796,7 @@ pub unsafe fn fn_80637ed0(this: usize) {
 /// high - the idle guard, the four `flag && key` pairs, the `0x80826DA0`/
 /// `0x80826E60` descriptors and the `+0x8AF` clear are literal (the `+0x78`
 /// base register for the last two keys explains Ghidra's `0x838`/`0x899`/`0x874`).
-pub unsafe fn fn_80638b70(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_big_small_anime_end_wait(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     if abi_call1!(0x800C_9640, this + DPointResultDateFile::OFFSET_LAYOUT) != 0 {
         return;
@@ -1855,7 +1855,7 @@ pub unsafe fn fn_80638b70(this: usize) {
 /// # Confidence
 /// high - the four channel ids, the `0x1E` reload, the `0x3C` record stride, the
 /// `+12` channel offset and the two tail calls are literal.
-pub unsafe fn fn_80638d90(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_rank_on_stage_anime_end_wait(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     for pane in 0xCu32..=0xFu32 {
         if abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, pane) != 0 {
@@ -1913,7 +1913,7 @@ pub unsafe fn fn_80638d90(this: usize) {
 /// # Confidence
 /// high - the two `0x78` blocks, the four sub-blocks, the `& 0xFE`/`| 1` pair,
 /// the `0x10` channel and the `0x9F` sound id are literal.
-pub unsafe fn fn_80638f00(this: usize) {
+pub unsafe fn point_result_date_file_initialize_state_star_on_stage(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let mut block = this;
     for _ in 0..2usize {
@@ -2104,7 +2104,7 @@ pub unsafe fn fn_80637450(this: usize) {
 /// high - the mask construction, the four-record `ctr` loop, the `+10` step,
 /// the `0x807C7EC0 + pane*12 + count*4` table read and both branch polarities
 /// are literal (`bc 4,1` after `cmpi 3` branches when the count exceeds `3`).
-pub unsafe fn fn_80638440(this: usize) {
+pub unsafe fn point_result_date_file_execute_state_star_coin_add(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     if (point_result_date_file.unk_8c8() as i32) != 0 {
         point_result_date_file.set_unk_8c8(((point_result_date_file.unk_8c8() as i32) - 1) as u32);
@@ -2170,7 +2170,7 @@ pub unsafe fn fn_80638440(this: usize) {
 /// high - the loop, the `0x65` message id, the `+4` second-slot offset, the
 /// `index+1` message promotion, the `0x3C` stride and the `+0x1E` delay are
 /// literal; unlike the exported Ghidra body this loop does not clear `+0x7E4`.
-pub unsafe fn fn_80638c80(this: usize) {
+pub unsafe fn point_result_date_file_initialize_state_rank_on_stage_anime_end_wait(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let token = call0_ret(0x800C_DC60);
     point_result_date_file.set_unk_8d0(0);
@@ -2251,7 +2251,7 @@ pub unsafe fn fn_80638c80(this: usize) {
 /// `0.5` rounding bias (`fctiwz` truncates toward zero) and the `10.0`/`-10.0`/
 /// `0.0` arms are literal. `0x807C7F20`/`0x807C7F24`/`0x807C7EB8` were read out
 /// of the REL as `10.0`/`0.5`/`0.0`.
-pub unsafe fn fn_80638820(this: usize) {
+pub unsafe fn point_result_date_file_initialize_state_rank_change(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     point_result_date_file.set_unk_8dc(platform::read_f32(crate::platform::rel(0x807C_7F20))); // observed: 10.0
 

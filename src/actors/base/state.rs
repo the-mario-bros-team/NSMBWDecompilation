@@ -46,7 +46,7 @@ mod from_path {
 /// # Confidence
 /// high - the two guards and the return are exact; the body is identical to
 /// `0x8000FBF0` in `game::actor`.
-pub unsafe fn fn_8000fe90(this: usize, release: i32) -> usize {
+pub unsafe fn s_state_id_chk_if_dtor(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         call1(FN_802B9280, this as u32);
     }
@@ -74,11 +74,11 @@ pub unsafe fn fn_8000fe90(this: usize, release: i32) -> usize {
 /// Calls `0x802B9280(this)` on the guarded path.
 ///
 /// # Safety
-/// Same contract as [`fn_8000fe90`].
+/// Same contract as [`s_state_id_chk_if_dtor`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8000fe90`].
-pub unsafe fn fn_8000fed0(this: usize, release: i32) -> usize {
+/// high - byte-identical to [`s_state_id_chk_if_dtor`].
+pub unsafe fn s_state_id_chk_dtor(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         call1(FN_802B9280, this as u32);
     }
@@ -112,7 +112,7 @@ pub unsafe fn fn_8000fed0(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - both calls and the signed guard are explicit.
-pub unsafe fn fn_8000ff10(this: usize, release: i32) -> usize {
+pub unsafe fn s_state_method_usr_fi_dtor(this: usize, release: i32) -> usize {
     if this != 0 {
         call2(FN_8015F9F0, this as u32, 0);
         if release > 0 {
@@ -143,11 +143,11 @@ pub unsafe fn fn_8000ff10(this: usize, release: i32) -> usize {
 /// Calls `0x802B9280(this)` on the guarded path.
 ///
 /// # Safety
-/// Same contract as [`fn_8000fe90`].
+/// Same contract as [`s_state_id_chk_if_dtor`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8000fe90`].
-pub unsafe fn fn_8000ffb0(this: usize, release: i32) -> usize {
+/// high - byte-identical to [`s_state_id_chk_if_dtor`].
+pub unsafe fn s_state_if_dtor(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         call1(FN_802B9280, this as u32);
     }

@@ -37,7 +37,7 @@ use crate::game::layouts::{DModelPlayGuide};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dModelPlayDate_c` table and vtable family.
-pub unsafe fn fn_80627940(actor: usize) -> usize {
+pub unsafe fn model_play_guide_construct(actor: usize) -> usize {
     let model_play_guide = DModelPlayGuide::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);

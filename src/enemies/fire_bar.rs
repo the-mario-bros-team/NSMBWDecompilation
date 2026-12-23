@@ -9,7 +9,7 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DaEnFireBar, FBase, FirebarVec3};
 
-/// The float 12.0: the first ring radius and the growth per slot in fn_80a56920.
+/// The float 12.0: the first ring radius and the growth per slot in da_en_fire_bar_execute_state_roll.
 const RING_RADIUS: usize = 0x80B2_CEF8;
 /// The float 1/256: the scale from the 16-bit angle to the table phase.
 const PHASE_UNIT: usize = 0x80B2_CEFC;
@@ -67,7 +67,7 @@ const PTR_CENTER_FIREBAR: usize = 0x80B4_6470;
 /// medium - the loop, strides and four `qr3` sites are literal; the sine and
 /// cosine table identities were verified from `work/dol/main.elf`, and the
 /// `12.0`/`1/256`/`8.0` roles are read from the cited words.
-pub unsafe fn fn_80a56920(this: usize) {
+pub unsafe fn da_en_fire_bar_execute_state_roll(this: usize) {
     let fbar = DaEnFireBar::at(this);
     let angle = fbar.spin_angle().wrapping_add(fbar.spin_step());
     fbar.set_spin_angle((angle) as i16);
@@ -242,7 +242,7 @@ pub unsafe fn fn_80a56db0() {}
 /// emitted, and when `+0x2486 == 1` the mirrored half at index `i + n` is
 /// emitted too. Every emit is the holder's own vtable slot `+0xA0` with the
 /// model name, the position and the `1.0` scale triple. The table is written by
-/// [`fn_80a56920`]; the two bodies are the writer/reader pair of the
+/// [`da_en_fire_bar_execute_state_roll`]; the two bodies are the writer/reader pair of the
 /// `+0x1EF0` ring.
 ///
 /// # Original
@@ -491,7 +491,7 @@ pub unsafe fn fn_80a56560(actor: usize) {
 /// # Confidence
 /// medium - the loop bounds, strides and probe geometry are literal; the
 /// `0x400`/low-byte encoding of the two cell tests is the recorded contract
-/// already used by `fn_80a87030` and `fn_80a1e100`.
+/// already used by `execute_state_wait_80a87030` and `fn_80a1e100`.
 pub unsafe fn fn_80a56620(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);

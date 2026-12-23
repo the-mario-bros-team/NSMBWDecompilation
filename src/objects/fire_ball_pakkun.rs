@@ -327,7 +327,7 @@ pub unsafe fn fn_8067d3d0(object: usize, name: usize) -> bool {
 /// offset and the byte-versus-word widths of the clears are literal. The
 /// `0x80066FC0` call is printed without arguments because it has no prototype;
 /// `r3` still holds the new object, as in the neighbouring factories.
-pub unsafe fn fn_8067c690() -> usize {
+pub unsafe fn class_init_8067c690() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x560) as usize;
     if object == 0 {
         return 0;

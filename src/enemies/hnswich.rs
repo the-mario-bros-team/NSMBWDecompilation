@@ -1,7 +1,7 @@
 //! daEnHnswich_c: the switch enemy in src/enemies/hnswich.rs, built from the Wm_ko_switch model (variant 4) or the Wm_ob_switch model (other variants).
-//! Characters that touch it set its contact latch and per-character flags through the contact handlers fn_80a77540, fn_80a77680 and fn_80a77760.
+//! Characters that touch it set its contact latch and per-character flags through the contact handlers fn_80a77540, da_en_hnswich_pre_create and da_en_hnswich_create_80a77760.
 //! States: Wait, PushReserve, PushOn (cue and course command), PushWait (press input), MvOff (move-off with exit timer), DelWait, TimerDel and Del.
-//! Start at fn_80a78350 (the pushed-on step) and fn_80a78a70 (the move-off step); the model build is fn_80a78000 and the setup is fn_80a771d0.
+//! Start at da_en_hnswich_execute_state_push_on (the pushed-on step) and da_en_hnswich_execute_state_mv_off (the move-off step); the model build is fn_80a78000 and the setup is fn_80a771d0.
 
 #![allow(unused_imports)]
 
@@ -67,7 +67,7 @@ const F_NEG_8: usize = W136_DAT_80B2DD84;
 /// # Confidence
 /// high - every store and the guard are explicit; the `+0x114` role is
 /// `// inferred:` as a vertical speed.
-pub unsafe fn fn_80a77ec0(actor: usize) {
+pub unsafe fn da_en_hnswich_initialize_state_wait(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -114,7 +114,7 @@ pub unsafe fn fn_80a77ec0(actor: usize) {
 /// # Confidence
 /// medium - the branch tree is explicit; the `+0x5E8` virtual call is printed
 /// without arguments, so the actor offset is passed by inference.
-pub unsafe fn fn_80a77f50(actor: usize) {
+pub unsafe fn da_en_hnswich_execute_state_wait(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -271,7 +271,7 @@ pub unsafe fn fn_80a78140(actor: usize) {
 /// # Confidence
 /// high - every branch and argument is explicit; the two `0x8042CC88` words
 /// are read as `f32` like the sibling wave-15 call site.
-pub unsafe fn fn_80a78220(actor: usize) {
+pub unsafe fn da_en_hnswich_initialize_state_push_on(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let body = DBaseActor::at(actor);
     let sound = platform::read_u32(MAP_SOUND);
@@ -335,7 +335,7 @@ pub unsafe fn fn_80a78220(actor: usize) {
 /// # Confidence
 /// medium - the branch tree is explicit; the `(variant - 3) < 2` unsigned test
 /// and the `0x80064D10` retirement are `// inferred:` from their shapes.
-pub unsafe fn fn_80a785e0(actor: usize) {
+pub unsafe fn da_en_hnswich_execute_state_del_wait(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let en = DEn::at(actor);
     platform::in_frame(rel(0x80A7_79E0u32), || fn_80a779e0(actor));
@@ -378,7 +378,7 @@ pub unsafe fn fn_80a785e0(actor: usize) {
 /// class that owns it: `+0x754` is initialised by the `daEnHimanBros_c`
 /// constructor `0x80A76450`, so this may be a HimanBros cleanup rather than a
 /// `switch`-model one.
-pub unsafe fn fn_80a786a0(actor: usize) {
+pub unsafe fn da_en_hnswich_initialize_state_del(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -410,7 +410,7 @@ pub unsafe fn fn_80a786a0(actor: usize) {
 /// # Confidence
 /// medium - the branch tree and masks are explicit; the seven-argument
 /// `0x800E41C0` role is `// inferred:` from its argument shape.
-pub unsafe fn fn_80a787d0(actor: usize) {
+pub unsafe fn da_en_hnswich_execute_state_push_wait(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     platform::in_frame(rel(0x80A7_79E0u32), || fn_80a779e0(actor));
@@ -486,7 +486,7 @@ pub unsafe fn fn_80a787d0(actor: usize) {
 /// # Confidence
 /// high - both branches and every store are explicit; the sound id and effect
 /// helper are already established by the wave-16 block.
-pub unsafe fn fn_80a78940(actor: usize) {
+pub unsafe fn da_en_hnswich_initialize_state_mv_off(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -535,7 +535,7 @@ pub unsafe fn fn_80a78940(actor: usize) {
 /// # Confidence
 /// high - the guard and all three calls are explicit; `0x80A778F0` is kept by
 /// address because its export ends in `halt_baddata()`.
-pub unsafe fn fn_80a78a20(actor: usize) {
+pub unsafe fn da_en_hnswich_finalize_state_mv_off(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     call1(D_CC_RELEASE, act.cc().addr);
@@ -567,7 +567,7 @@ pub unsafe fn fn_80a78a20(actor: usize) {
 /// # Confidence
 /// high - the comma-expression in the export is kept as an unconditional
 /// [`fn_80a77820`] step guarded only by the timer test.
-pub unsafe fn fn_80a78a70(actor: usize) {
+pub unsafe fn da_en_hnswich_execute_state_mv_off(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -617,7 +617,7 @@ pub unsafe fn fn_80a78a70(actor: usize) {
     }
 }
 
-/// Hides the switch and releases its collider and bg_ctr, the same as fn_80a786a0.
+/// Hides the switch and releases its collider and bg_ctr, the same as da_en_hnswich_initialize_state_del.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a78700` at `0x80A78700` (64 bytes)
@@ -637,9 +637,9 @@ pub unsafe fn fn_80a78a70(actor: usize) {
 ///
 /// # Confidence
 /// high - the four stores/arguments and both calls are literal; the sixteen
-/// words are identical to the already translated [`fn_80a786a0`] apart from the
+/// words are identical to the already translated [`da_en_hnswich_initialize_state_del`] apart from the
 /// two `bl` displacements.
-pub unsafe fn fn_80a78700(this: usize) {
+pub unsafe fn da_en_hnswich_initialize_state_timer_del(this: usize) {
     let sw = DaEnHnswich::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -679,8 +679,8 @@ pub unsafe fn fn_80a78700(this: usize) {
 /// # Confidence
 /// high - every mode arm, both suppression tests and the two descriptors are
 /// literal; `0x800B1100` is called with the same five-word shape as
-/// [`fn_80a88d50`].
-pub unsafe fn fn_80a78350(this: usize) {
+/// [`execute_state_akoya_link_wait`].
+pub unsafe fn da_en_hnswich_execute_state_push_on(this: usize) {
     let sw = DaEnHnswich::at(this);
     platform::in_frame(rel(0x80A7_79E0u32), || fn_80a779e0(this));
     platform::in_frame(rel(0x80A7_7E60u32), || fn_80a77e60(this));
@@ -1349,7 +1349,7 @@ pub unsafe fn fn_80a77420(actor: usize, upper: i32) {
 /// # Confidence
 /// high - every branch, store and virtual slot is explicit; the sibling
 /// [`fn_80a77540`] corroborates the field meanings.
-pub unsafe fn fn_80a77680(actor: usize, other: usize) {
+pub unsafe fn da_en_hnswich_pre_create(actor: usize, other: usize) {
     let sw = DaEnHnswich::at(actor);
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
@@ -1403,7 +1403,7 @@ pub unsafe fn fn_80a77680(actor: usize, other: usize) {
 /// # Confidence
 /// high - the record indirection and all three paths are explicit; only the
 /// collision-record role is `// inferred:` from the `+4` actor pointer.
-pub unsafe fn fn_80a77760(owner: usize, other: usize) {
+pub unsafe fn da_en_hnswich_create_80a77760(owner: usize, other: usize) {
     let actor = platform::read_u32(owner + 4) as usize;
     let toucher = FBase::at(other).params() as usize;
     let state = DActor::at(toucher).kind();
@@ -1453,8 +1453,8 @@ pub unsafe fn fn_80a77760(owner: usize, other: usize) {
 /// `state` must be a live `fState` record.
 ///
 /// # Confidence
-/// high - byte-for-byte the same flow as [`fn_80a76090`].
-pub unsafe fn fn_80a792e0(state: usize, mode: u32) -> usize {
+/// high - byte-for-byte the same flow as [`da_en_himan_bros_create_80a76090`].
+pub unsafe fn da_en_hnswich_create_80a792e0(state: usize, mode: u32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if (mode as i32) > 0 {
@@ -1479,13 +1479,13 @@ pub unsafe fn fn_80a792e0(state: usize, mode: u32) -> usize {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a763f0`].
+/// Same modelled `r12` convention as [`da_en_himan_bros_draw`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn fn_80a79400(state: u32, object: u32) {
+pub unsafe fn da_en_hnswich_draw(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
@@ -1505,13 +1505,13 @@ pub unsafe fn fn_80a79400(state: u32, object: u32) {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a79400`].
+/// Same modelled `r12` convention as [`da_en_hnswich_draw`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn fn_80a79430(state: u32, object: u32) {
+pub unsafe fn da_en_hnswich_pre_draw(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

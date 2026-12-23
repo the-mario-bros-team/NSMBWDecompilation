@@ -2,7 +2,7 @@
 //! A large icicle that is an aim target, is launched by a projectile, then falls in phases with a sway and a spin.
 //! States: ParentWait (aim), ParentChildDel (watch the projectile), AnmWait (growth), DownWait (hit check),
 //! Vibration (vanish), DownMove (fall), DownMoveAgain (sway).
-//! Start at fn_80a128d0 (fall step) and fn_80a12420 (aim state); the model build is fn_80a11ee0.
+//! Start at da_en_big_icicle_execute_state_down_move (fall step) and da_en_big_icicle_execute_state_parent_wait (aim state); the model build is fn_80a11ee0.
 
 #![allow(unused_imports)]
 
@@ -68,7 +68,7 @@ const F_3: usize = 0x80B2_AF38;
 ///
 /// # Confidence
 /// high - the two branches and the descriptor address are literal.
-pub unsafe fn fn_80a12420(actor: usize) {
+pub unsafe fn da_en_big_icicle_execute_state_parent_wait(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let en = DEn::at(actor);
     if icicle.projectile_ref() == 0 {
@@ -108,7 +108,7 @@ pub unsafe fn fn_80a12420(actor: usize) {
 ///
 /// # Confidence
 /// high - the lookup and the single store are literal.
-pub unsafe fn fn_80a124d0(actor: usize) {
+pub unsafe fn da_en_big_icicle_initialize_state_parent_child_del(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let projectile = call1(F_MANAGER_SEARCH_BASE_BY_ID, icicle.projectile_ref());
     if projectile != 0 {
@@ -135,7 +135,7 @@ pub unsafe fn fn_80a124d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and the descriptor address are literal.
-pub unsafe fn fn_80a12520(actor: usize) {
+pub unsafe fn da_en_big_icicle_execute_state_parent_child_del(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let handle = icicle.projectile_ref();
     if handle != 0 && call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) == 0 {
@@ -168,7 +168,7 @@ pub unsafe fn fn_80a12520(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp, the two channels and the switch threshold are literal.
-pub unsafe fn fn_80a12600(actor: usize) {
+pub unsafe fn da_en_big_icicle_execute_state_anm_wait(actor: usize) {
     let body = DBaseActor::at(actor);
     let ceiling = ro_f32(F_1);
     let step = ro_f32(F_0_4);
@@ -215,7 +215,7 @@ pub unsafe fn fn_80a12600(actor: usize) {
 /// # Confidence
 /// medium - the flag test and the descriptor are exact, but the tail call
 /// target has no decodable body.
-pub unsafe fn fn_80a126f0(actor: usize) {
+pub unsafe fn da_en_big_icicle_execute_state_down_wait(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     if icicle.hit_flag() != 0 {
         switch_state(actor, rel(STATE_VIBRATION as usize));
@@ -247,7 +247,7 @@ pub unsafe fn fn_80a126f0(actor: usize) {
 /// # Confidence
 /// medium - every visible call and argument is exact, the tail target is not
 /// decodable and the `*actor` word's role is inferred.
-pub unsafe fn fn_80a12770(actor: usize) {
+pub unsafe fn da_en_big_icicle_execute_state_vibration(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -293,7 +293,7 @@ pub unsafe fn fn_80a12770(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and the clip index are literal.
-pub unsafe fn fn_80a12820(actor: usize) {
+pub unsafe fn da_en_big_icicle_initialize_state_down_move(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -346,7 +346,7 @@ pub unsafe fn fn_80a12820(actor: usize) {
 /// # Confidence
 /// high - the probe branch, the three effects, both phase ramps and their
 /// limits are literal; only the `0x80A12110` tail is unknown.
-pub unsafe fn fn_80a128d0(actor: usize) {
+pub unsafe fn da_en_big_icicle_execute_state_down_move(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -491,7 +491,7 @@ pub unsafe fn fn_80a128d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both arms, the two constants and the call are literal.
-pub unsafe fn fn_80a12be0(actor: usize) {
+pub unsafe fn da_en_big_icicle_execute_state_down_move_again(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let body = DBaseActor::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -534,7 +534,7 @@ pub unsafe fn fn_80a12be0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single multiply and the call are literal.
-pub unsafe fn fn_80a12c80(actor: usize) {
+pub unsafe fn da_en_big_icicle_initialize_state_die_fall(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(D_EN_INITIALIZE_STATE_DIE_FALL, actor as u32);
     body.speed().set_y(body.speed().y() * ro_f32(F_0_5));
@@ -561,7 +561,7 @@ pub unsafe fn fn_80a12c80(actor: usize) {
 ///
 /// # Confidence
 /// high - allocation size, vtable and every sub-object offset are explicit.
-pub unsafe fn fn_80a11560() -> usize {
+pub unsafe fn da_en_big_icicle_create_80a11560() -> usize {
     let base = call1(F_BASE_NW, 0x9F0) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);
@@ -612,7 +612,7 @@ pub unsafe fn fn_80a11560() -> usize {
 ///
 /// # Confidence
 /// high - the guard, the four-step loop and the slot offsets are literal.
-pub unsafe fn fn_80a11a10(actor: usize) -> u32 {
+pub unsafe fn da_en_big_icicle_execute(actor: usize) -> u32 {
     let icicle = DaEnBigIcicle::at(actor);
     let multi = DActorMultiState::at(actor);
     call1(vmethod(multi.state_mgr_addr() as usize, 0, 0x10), multi.state_mgr_addr());
@@ -1125,7 +1125,7 @@ pub unsafe fn fn_80a12370(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a135a0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn da_en_big_icicle_create_80a135a0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -1135,7 +1135,7 @@ pub unsafe fn fn_80a135a0(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Same body as fn_80a135a0.
+/// Same body as da_en_big_icicle_create_80a135a0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a13600` at `0x80A13600` (92 bytes)
@@ -1157,8 +1157,8 @@ pub unsafe fn fn_80a135a0(descriptor: usize, mode: i32) -> u32 {
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a135a0`].
-pub unsafe fn fn_80a13600(descriptor: usize, mode: i32) -> u32 {
+/// high - the instruction sequence is identical to [`da_en_big_icicle_create_80a135a0`].
+pub unsafe fn da_en_big_icicle_create_80a13600(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -1252,7 +1252,7 @@ pub unsafe fn fn_80a13750(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established `strrchr`/
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn fn_80a13830(name_object: usize, other: usize) -> bool {
+pub unsafe fn da_en_big_icicle_post_delete(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -1285,13 +1285,13 @@ pub unsafe fn fn_80a13830(name_object: usize, other: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a138f0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_big_icicle_draw(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Deleting-destructor forwarder: same as fn_80a138f0 with a different interface slot.
+/// Deleting-destructor forwarder: same as da_en_big_icicle_draw with a different interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a13920` at `0x80A13920` (48 bytes)
@@ -1310,7 +1310,7 @@ pub unsafe fn fn_80a138f0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a13920(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_big_icicle_pre_draw(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);

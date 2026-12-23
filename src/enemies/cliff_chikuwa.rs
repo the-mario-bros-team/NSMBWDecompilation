@@ -67,7 +67,7 @@ const DATA_80B2C26C: usize = 0x80B2_C26C;
 /// # Confidence
 /// high - the `fcmpo`/`cror 2,1,2`/`bne` idiom is `>=` (and unordered is
 /// skipped), and the two trailing stores reload `+0xDC` after the merge.
-pub unsafe fn fn_80a398c0(this: usize) {
+pub unsafe fn da_en_cliff_chikuwa_execute_state_zoom_up(this: usize) {
     let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     let ceiling = read_f32(crate::platform::rel(DATA_80B2C268));
     let value = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(DATA_80B2C2A0));
@@ -120,7 +120,7 @@ pub unsafe fn fn_80a398c0(this: usize) {
 /// # Confidence
 /// high - both tables, both timers and the frame bit are literal; the field
 /// roles follow the already-translated [`fn_80a39560`] of the same class.
-pub unsafe fn fn_80a39650(this: usize) {
+pub unsafe fn da_en_cliff_chikuwa_execute_state_wait(this: usize) {
     if fn_80a395a0(this) == 0 {
         crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_624(0x10);
         crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_620(0x5A);
@@ -200,7 +200,7 @@ pub unsafe fn fn_80a39650(this: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the role of `0x80097170`'s radius
 /// is inferred from its `1.2` argument and the sibling respawn steps.
-pub unsafe fn fn_80a397b0(this: usize) {
+pub unsafe fn da_en_cliff_chikuwa_execute_state_down_move(this: usize) {
     let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
@@ -289,7 +289,7 @@ pub unsafe fn register_cliff_chikuwa_states() {
 /// `0x80B3E428`, then initialises the model holder at `+0x524`, the owner slot
 /// at `+0x544`, the `0x803295D8`/`0x80329548` pair at `+0x584` (a sub-object
 /// constructed at `+0x590`) and the motion helper at `+0x5B0`. This is the same
-/// store sequence as [`fn_80acd9a0`] and [`alloc_rail_poly_child_actor`], with
+/// store sequence as [`da_en_net_noko_lr_c_class_init`] and [`alloc_rail_poly_child_actor`], with
 /// different offsets and a larger allocation, so the class is an unnamed
 /// member of that constructor family.
 ///
@@ -313,7 +313,7 @@ pub unsafe fn register_cliff_chikuwa_states() {
 /// medium - every size, offset and store is literal; the base constructor's
 /// receiver is inferred (Ghidra shows no visible argument), and the class label
 /// comes from the shared layout, not from this export.
-pub unsafe fn fn_80a39050() -> usize {
+pub unsafe fn da_en_cliff_chikuwa_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x630) as usize;
     let cliff_chikuwa = DaEnCliffChikuwa::at(base as usize);
     if base != 0 {
@@ -355,7 +355,7 @@ pub unsafe fn fn_80a39050() -> usize {
 /// Writes `+0x61C` and `+0x628` when the frame gate is open.
 ///
 /// # Safety
-/// `this` must point at the `0x630`-byte actor built by [`fn_80a39050`].
+/// `this` must point at the `0x630`-byte actor built by [`da_en_cliff_chikuwa_c_class_init`].
 ///
 /// # Confidence
 /// medium - the gate, the xor and both writes are literal; the roles of the
@@ -636,7 +636,7 @@ pub unsafe fn fn_80a39410(this: usize) {
 /// literal; the eight-band constants' roles are `// inferred:` from their
 /// positions, and the `0x800DB180` record is the same ten-argument shape the
 /// wave-101 lane documented.
-pub unsafe fn fn_80a390f0(this: usize) -> u32 {
+pub unsafe fn da_en_cliff_chikuwa_create(this: usize) -> u32 {
     let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     platform::in_frame(crate::platform::rel(0x80A3_9410u32), || fn_80a39410(this));
 

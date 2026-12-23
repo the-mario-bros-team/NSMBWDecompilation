@@ -19,7 +19,7 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - writable object storage allocated by [`fn_806ab680`].
+/// * `actor` - writable object storage allocated by [`da_kameck_for_castle_demo_c_class_init`].
 ///
 /// # Returns
 /// Nothing. The C reads `this` through the `0x802DCD68` register-save thunk.
@@ -42,7 +42,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every table geometry, vtable and field offset is explicit; the
 /// class name is `// unknown:`.
-pub unsafe fn fn_806ab6e0(actor: usize) {
+pub unsafe fn da_kameck_for_castle_demo_da_kameck_for_castle_demo_c(actor: usize) {
     // observed: 0x802DCD68 supplies `this`; omitted.
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
@@ -116,7 +116,7 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
 }
 
 
-/// Allocates `0x968` bytes and forwards to [`fn_806ab6e0`].
+/// Allocates `0x968` bytes and forwards to [`da_kameck_for_castle_demo_da_kameck_for_castle_demo_c`].
 ///
 /// # Original
 /// `FUN_806AB680`, `0x806ab680`, 48 bytes,
@@ -131,17 +131,17 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
 /// `void`; the pointer is returned for the factory chain.
 ///
 /// # Side effects
-/// Calls [`fn_806ab6e0`] with the freshly allocated object.
+/// Calls [`da_kameck_for_castle_demo_da_kameck_for_castle_demo_c`] with the freshly allocated object.
 ///
 /// # Safety
-/// The allocator and [`fn_806ab6e0`]'s dependencies must be ready.
+/// The allocator and [`da_kameck_for_castle_demo_da_kameck_for_castle_demo_c`]'s dependencies must be ready.
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
-pub unsafe fn fn_806ab680() -> usize {
+pub unsafe fn da_kameck_for_castle_demo_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x968) as usize;
     if actor != 0 {
-        platform::in_frame(crate::platform::rel(0x806A_B6E0u32), || fn_806ab6e0(actor));
+        platform::in_frame(crate::platform::rel(0x806A_B6E0u32), || da_kameck_for_castle_demo_da_kameck_for_castle_demo_c(actor));
     }
     actor
 }

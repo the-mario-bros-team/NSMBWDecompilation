@@ -84,7 +84,7 @@ fn map_enemy_addr(info: DInfo, x: u32, y: u32) -> usize {
 ///
 /// # Confidence
 /// high - a single masked read-modify-write.
-pub unsafe fn fn_80614d40(mask: u32) {
+pub unsafe fn info_clear_course_mode_bits(mask: u32) {
     platform::write_u32(G_COURSE_MODE, platform::read_u32(G_COURSE_MODE) & !mask);
 }
 
@@ -536,7 +536,7 @@ pub unsafe fn course_manager_set_tile_entry(this: usize, x: u32, y: u32, descrip
 /// # Confidence
 /// high - the single byte load is literal; the byte is the existing
 /// `STAGE_SLOT_ID` written by [`course_manager_set_course`].
-pub unsafe fn fn_800b2350() -> u8 {
+pub unsafe fn info_get_world_no() -> u8 {
     DInfoStartGameInfoS::at(COURSE_INFO_B90).world_no()
 }
 
@@ -562,7 +562,7 @@ pub unsafe fn fn_800b2350() -> u8 {
 /// # Confidence
 /// high - the single byte load is literal; the byte is the existing
 /// `STAGE_SLOT_MODE` written by [`course_manager_set_course`].
-pub unsafe fn fn_800b2360() -> u8 {
+pub unsafe fn info_get_course_no() -> u8 {
     DInfoStartGameInfoS::at(COURSE_INFO_B90).course_no()
 }
 
@@ -590,7 +590,7 @@ pub unsafe fn fn_800b2360() -> u8 {
 /// # Confidence
 /// high - the address arithmetic is explicit and matches
 /// [`course_manager_set_tile_entry`].
-pub unsafe fn fn_800bbbb0(this: usize, x: u32, y: u32) -> usize {
+pub unsafe fn info_get_world_map_enemy(this: usize, x: u32, y: u32) -> usize {
     map_enemy_addr(DInfo::at(this), x, y)
 }
 
@@ -616,7 +616,7 @@ pub unsafe fn fn_800bbbb0(this: usize, x: u32, y: u32) -> usize {
 ///
 /// # Confidence
 /// high - the base arithmetic and two stores are explicit.
-pub unsafe fn fn_800bbbd0(this: usize, x: u32, y: u32, word_a: u32, word_b: u32) {
+pub unsafe fn info_set_map_enemy_info(this: usize, x: u32, y: u32, word_a: u32, word_b: u32) {
     let cell = DInfoEnemyS::at(map_enemy_addr(DInfo::at(this), x, y));
     cell.set_unk_00(word_a);
     cell.set_unk_04(word_b);
@@ -643,7 +643,7 @@ pub unsafe fn fn_800bbbd0(this: usize, x: u32, y: u32, word_a: u32, word_b: u32)
 ///
 /// # Confidence
 /// high - the single store is explicit.
-pub unsafe fn fn_800bbbf0(this: usize, x: u32, y: u32, value: u32) {
+pub unsafe fn info_set_map_enemy_unk_08(this: usize, x: u32, y: u32, value: u32) {
     DInfoEnemyS::at(map_enemy_addr(DInfo::at(this), x, y)).set_unk_08(value);
 }
 
@@ -670,7 +670,7 @@ pub unsafe fn fn_800bbbf0(this: usize, x: u32, y: u32, value: u32) {
 ///
 /// # Confidence
 /// high - the base arithmetic and four copies are explicit.
-pub unsafe fn fn_800bbc10(this: usize, x: u32, y: u32, dst: usize) {
+pub unsafe fn info_get_map_enemy_info(this: usize, x: u32, y: u32, dst: usize) {
     let cell = DInfoEnemyS::at(map_enemy_addr(DInfo::at(this), x, y));
     let out = DInfoEnemyS::at(dst);
     out.set_unk_00(cell.unk_00());
@@ -702,7 +702,7 @@ pub unsafe fn fn_800bbc10(this: usize, x: u32, y: u32, dst: usize) {
 /// high - the single store is explicit; the table role is inferred from
 /// [`course_manager_clear_entries`], which clears the same `+0x320`
 /// table as index `2` words.
-pub unsafe fn fn_800bbc50(this: usize, index: u32, value: u32) {
+pub unsafe fn info_set_ibara_now(this: usize, index: u32, value: u32) {
     write_u32(DInfo::at(this).ibara_now_addr() as usize + index as usize * 4, value);
 }
 
@@ -726,8 +726,8 @@ pub unsafe fn fn_800bbc50(this: usize, index: u32, value: u32) {
 ///
 /// # Confidence
 /// high - the single store is explicit; the table role is inferred as in
-/// [`fn_800bbc50`].
-pub unsafe fn fn_800bbc60(this: usize, index: u32, value: u32) {
+/// [`info_set_ibara_now`].
+pub unsafe fn info_set_ibara_old(this: usize, index: u32, value: u32) {
     write_u32(DInfo::at(this).ibara_old_addr() as usize + index as usize * 4, value);
 }
 
@@ -737,7 +737,7 @@ pub unsafe fn fn_800bbc60(this: usize, index: u32, value: u32) {
 /// - Ghidra: `FUN_800bbc70` at `0x800BBC70` (16 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800bbc70_FUN_800bbc70.c`
 /// - observed: `return *(this + index * 4 + 800);` (`800` is decimal,
-///   i.e. `+0x320`; the matching store is [`fn_800bbc50`]).
+///   i.e. `+0x320`; the matching store is [`info_set_ibara_now`]).
 ///
 /// # Arguments
 /// - `this`: course manager.
@@ -754,7 +754,7 @@ pub unsafe fn fn_800bbc60(this: usize, index: u32, value: u32) {
 ///
 /// # Confidence
 /// high - the single load is explicit.
-pub unsafe fn fn_800bbc70(this: usize, index: u32) -> u32 {
+pub unsafe fn info_get_ibara_now(this: usize, index: u32) -> u32 {
     read_u32(DInfo::at(this).ibara_now_addr() as usize + index as usize * 4)
 }
 
@@ -779,7 +779,7 @@ pub unsafe fn fn_800bbc70(this: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high for the behaviour; the name is inferred from a symbol map match.
-pub unsafe fn fn_800bb3c0(_slot: u32, item: u32) {
+pub unsafe fn info_clear_stock_item(_slot: u32, item: u32) {
     let save = platform::call2(GET_SAVE_GAME, read_u32(G_SAVE_MNG), CURRENT_SAVE_SLOT);
     platform::call3(SET_STOCK_ITEM, save, item, 0);
 }

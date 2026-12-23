@@ -20,7 +20,7 @@ use crate::game::layouts::{FBase};
 ///
 /// Sequence (observed):
 /// 1. `+0x640 = (params >> 4) & 3` (mode) and `+0x63C = (params >> 8) & 3`;
-/// 2. [`fn_800630b0`] loads the BRRES and creates the 34 models;
+/// 2. [`create_mdl_800630b0`] loads the BRRES and creates the 34 models;
 /// 3. the scale triple `+0xDC/+0xE0/+0xE4` becomes `1.0f` and
 ///    `+0x644 = 16.0f * (float)((params >> 16) & 0xFF)`;
 /// 4. `+0x38D = params & 3` (the owning-player byte);
@@ -62,13 +62,13 @@ use crate::game::layouts::{FBase};
 /// medium - the masks, the five slot offsets, the mirror arithmetic and the
 /// four float constants are literal; the meanings of `mode`, `kind` and the
 /// three scale slots are `// inferred:` from their use.
-pub unsafe fn fn_80062f00(this: usize) -> u32 {
+pub unsafe fn create_80062f00(this: usize) -> u32 {
     let params = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let mode = (params >> 4) & 3;
     DaSinkDokan::at(this).set_unk_640(mode);
     DaSinkDokan::at(this).set_unk_63c((params >> 8) & 3);
 
-    crate::platform::in_frame(0x8006_30B0, || fn_800630b0(this));
+    crate::platform::in_frame(0x8006_30B0, || create_mdl_800630b0(this));
 
     // observed: 0x8042BAC4 = 1.0f, written to the scale triple.
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(1.0);
@@ -169,7 +169,7 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
 /// the `obj_dokan` string set and the twin builder `fn_80041d40`. Mode `3`
 /// would read one entry past each table and is not special-cased, exactly as in
 /// the original.
-pub unsafe fn fn_800630b0(this: usize) {
+pub unsafe fn create_mdl_800630b0(this: usize) {
     platform::call5(
         W92_SCRATCH_INIT_800690C0,
         (this + 0x394) as u32,
@@ -264,7 +264,7 @@ pub unsafe fn fn_800630b0(this: usize) {
 /// The condition is
 /// `this+0x648 == 0.0f || class_slot(+0xD4) != 0` (the export compares against
 /// the SDA constant `0x8042BACC`, which `work/dol/main.elf` holds as
-/// `0x00000000` = `0.0f`). When it holds, [`fn_800636e0`] dispatches the mode
+/// `0x00000000` = `0.0f`). When it holds, [`set_dokan_unit`] dispatches the mode
 /// and `0x80162510` marks the actor dead (`+0x0B = 1`, class slot `+0x38`, then
 /// the same on every `+0x14` child). Otherwise `0x8007FDA0` steps the track
 /// object at `+0x558`.
@@ -293,9 +293,9 @@ pub unsafe fn fn_800630b0(this: usize) {
 /// branches are literal; `// inferred:` the despawn reading of `0x80162510`
 /// comes from that callee's body (`+0x0B` flag plus the recursive `+0x14`
 /// walk), not from this call site.
-pub unsafe fn fn_80063200(this: usize) -> u32 {
+pub unsafe fn execute_80063200(this: usize) -> u32 {
     if DaSinkDokan::at(this).unk_648() == 0.0 || w211a_class_slot(this, 0xD4) != 0 {
-        fn_800636e0(this);
+        set_dokan_unit(this);
         platform::call1(FN_80162510_B, this as u32);
     } else {
         platform::call1(W92_TRACK_RELEASE_8007FDA0, (this + 0x558) as u32);
@@ -311,7 +311,7 @@ pub unsafe fn fn_80063200(this: usize) -> u32 {
 ///
 /// The body length comes from the spawn word, not from `+0x644`:
 /// `count = (*(this + 4) >> 16) & 0xFF` and `length = 16.0f * count`, which is
-/// the value `fn_80062f00` stored at `+0x644`. The direction is the actor's
+/// the value `create_80062f00` stored at `+0x644`. The direction is the actor's
 /// heading plus a quarter turn, `angle = (i16)(this+0x104 + 0x4000)`, scaled by
 /// `1/256` into the `0x80237C40` cosine / `0x80237BD0` sine pair.
 ///
@@ -367,7 +367,7 @@ pub unsafe fn fn_80063200(this: usize) -> u32 {
 /// `fsubs`/`fmuls`/`fadds` chain. `// inferred:` "count" is the segment count
 /// because `length = 16.0 * count` matches `+0x644` and the 32-part loop bound,
 /// and the model role names come from wave 210 lane F.
-pub unsafe fn fn_80063270(this: usize) -> u32 {
+pub unsafe fn draw_80063270(this: usize) -> u32 {
     let params = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let count = ((params >> 16) & 0xFF) as i32;
     let length = 16.0f32 * count as f32;
@@ -459,7 +459,7 @@ pub unsafe fn fn_80063270(this: usize) -> u32 {
 /// # Confidence
 /// high - the three compares and three `lwz r12,0x60(r3)` /
 /// `lwz r12,slot(r12)` / `bcctr` sequences are literal.
-pub unsafe fn fn_800636e0(this: usize) {
+pub unsafe fn set_dokan_unit(this: usize) {
     match DaSinkDokan::at(this).unk_640() {
         0 => {
             w211a_class_slot(this, 0xEC);

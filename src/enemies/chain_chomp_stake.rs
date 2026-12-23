@@ -68,7 +68,7 @@ const JOINT_WANWAN_CHAIN: usize = 0x80B6_BC44;
 /// # Confidence
 /// medium - the ramp arithmetic and both branches are literal; the role of
 /// `0x8006CD40` is `// unknown:`.
-pub unsafe fn fn_80b20550(actor: usize) {
+pub unsafe fn da_en_wan_pile_execute_state_damage(actor: usize) {
     let wan_pile = DaEnWanPile::at(actor);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
     let countdown = (3 - (wan_pile.unk_568() as i32)) as f32;
@@ -428,7 +428,7 @@ pub unsafe fn fn_80b209b0(first: u32, second: u32) {
 /// # Confidence
 /// high - the size, the vtable and every store are literal; the `wanwan`
 /// identity comes from the sibling binder's `g3d/wanwan.brres` string.
-pub unsafe fn fn_80b1fd30() -> usize {
+pub unsafe fn da_en_wan_pile_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x660) as usize;
     let wan_pile = DaEnWanPile::at(actor as usize);
     if actor != 0 {

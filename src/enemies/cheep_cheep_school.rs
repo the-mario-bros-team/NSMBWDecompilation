@@ -66,7 +66,7 @@ const F32_80B311A4: usize = 0x80B3_11A4;
 /// # Confidence
 /// high - every branch and constant is literal. One specification detail was
 /// corrected from the stream: modes 0/1 use `sin`, not `cos`.
-pub unsafe fn fn_80aeb450(this: usize) {
+pub unsafe fn da_en_puku_puku_parent_execute_state_move(this: usize) {
     let puku = DaEnPukuPukuParent::at(this);
     if puku.run_gate() == 0 {
         return;
@@ -561,7 +561,7 @@ pub unsafe fn fn_80aeb3d0(actor: usize) -> bool {
 // 103b. The `0x730`-byte actor shell (`0x80AEB880..0x80AEBC30`)
 // ---------------------------------------------------------------------------
 //
-// The constructor at [`fn_80aeba30`] allocates `0x730` bytes and installs the
+// The constructor at [`da_en_rail_poly_child_c`] allocates `0x730` bytes and installs the
 // class vtable `0x80B61270` at `+0x60`. It builds three embedded animation
 // holders (`+0x528`/`+0x540`, the duplicate `+0x564`/`+0x57C` and the matrix at
 // `+0x5A4`), a clip holder at `+0x5C4` and a colour/animation object at

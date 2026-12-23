@@ -257,7 +257,7 @@ pub unsafe fn fn_80a1cdf0(this: usize) {
 ///
 /// # Confidence
 /// high - the two table reads, the mask and the flag word are literal.
-pub unsafe fn fn_80a1cea0(this: usize) {
+pub unsafe fn create_sub_item(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
@@ -599,7 +599,7 @@ pub unsafe fn fn_80a1d4f0(this: usize) {
 /// # Confidence
 /// medium - every store is literal; the callee `0x80A1D530` is the GQR step
 /// that is not translated in this pass, so it is called by address.
-pub unsafe fn fn_80a1d600(this: usize) {
+pub unsafe fn initialize_state_egg_move(this: usize) {
     DaEnBlock::at(this).set_base_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y());
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let lift = read_f32(crate::platform::rel(EN116_DAT_80B2B6B0) + side * 4);
@@ -626,7 +626,7 @@ pub unsafe fn fn_80a1d600(this: usize) {
 /// - `this`: the actor.
 ///
 /// # Side effects
-/// Writes `+0x81A`, `+0x814`, `+0x81E`, may call [`fn_80a1cea0`] or
+/// Writes `+0x81A`, `+0x814`, `+0x81E`, may call [`create_sub_item`] or
 /// [`fn_80a1cf30`], and always calls `0x80A1D530`.
 ///
 /// # Safety
@@ -636,7 +636,7 @@ pub unsafe fn fn_80a1d600(this: usize) {
 /// medium - the two thresholds and the `0x300` step are literal; the export
 /// prints `FUN_80a1c7a0()` without an argument, so the receiver comes from
 /// `r3`.
-pub unsafe fn fn_80a1d690(this: usize) {
+pub unsafe fn execute_state_egg_move(this: usize) {
     // inferred: the export drops the argument of FUN_80a1c7a0; r3 holds `this`.
     call1(crate::platform::rel(EN116_FN_80A1C7A0), this as u32);
     if DaEnBlock::at(this).swing_phase() == 0 {
@@ -645,7 +645,7 @@ pub unsafe fn fn_80a1d690(this: usize) {
         if angle > 0xFFF && DaEnBlock::at(this).peak_fired() == 0 {
             DaEnBlock::at(this).set_peak_fired(1);
             if DaEnBlock::at(this).state() as u32 == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x80A1_CEA0u32), || fn_80a1cea0(this));
+                crate::platform::in_frame(crate::platform::rel(0x80A1_CEA0u32), || create_sub_item(this));
             } else {
                 crate::platform::in_frame(crate::platform::rel(0x80A1_CF30u32), || fn_80a1cf30(this));
             }
@@ -746,7 +746,7 @@ pub unsafe fn fn_80a1d530(this: usize) {
 /// # Confidence
 /// high - the jump table was read from `0x80B38334` (31 entries); the set of
 /// "special" states and both flag words are literal.
-pub unsafe fn fn_80a1c8f0(this: usize, arg: u32) -> u32 {
+pub unsafe fn create_items(this: usize, arg: u32) -> u32 {
     if DaEnBlockMain::at(this).item_created() != 0 {
         return 0;
     }

@@ -65,7 +65,7 @@ pub unsafe fn register_block_help_states() {
 ///
 /// # Confidence
 /// high - the size, both vtables and every store are literal.
-pub unsafe fn fn_80b209e0() -> usize {
+pub unsafe fn class_init_80b209e0() -> usize {
     let actor = call1(W94_FN_801628C0, 0x790) as usize;
     if actor != 0 {
         call1(W94_FN_80094E80, actor as u32);

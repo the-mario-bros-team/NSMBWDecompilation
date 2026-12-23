@@ -32,7 +32,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - the size and the vtable word are explicit. `// observed:`
 /// `0x806C3034` calls the base constructor with the new pointer still in `r3`.
-pub unsafe fn fn_806c3010() -> usize {
+pub unsafe fn class_init_806c3010() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x84) as usize;
     if object != 0 {
         abi_call1!(0x8006_C420, object);

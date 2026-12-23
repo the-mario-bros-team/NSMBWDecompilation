@@ -289,7 +289,7 @@ pub unsafe fn fn_807b1af0(actor: usize) -> u32 {
 /// medium - every call, table address and bound is literal; the meaning of the
 /// `0x800934D0`/`0x80093170`/`0x800931B0` triple (archive open probe) and of
 /// `0x800DF130` (name append) is `// inferred:` from the sibling bodies
-/// [`fn_807b1f40`] and [`fn_807b29a0`].
+/// [`sc_crsin_execute_state_init_stage_proc`] and [`sc_crsin_execute_state_create_replay_heap_proc`].
 pub unsafe fn fn_807b1c20() -> u32 {
     if platform::read_u32(0x8042_A220) != 0 {
         abi_call1!(0x8009_34D0, 2);
@@ -384,7 +384,7 @@ pub unsafe fn fn_807b1c20() -> u32 {
 ///
 /// # Confidence
 /// high - the pointer chain and the `countLeadingZeros >> 5` fold are literal.
-pub unsafe fn fn_807b1ee0() -> u32 {
+pub unsafe fn sc_crsin_is_done_loading() -> u32 {
     let manager = platform::read_u32(0x8042_A038) as usize;
     abi_call1!(0x800D_F4E0, manager + 4).leading_zeros() >> 5
 }
@@ -413,7 +413,7 @@ pub unsafe fn fn_807b1ee0() -> u32 {
 ///
 /// # Confidence
 /// high - the manager pointer, both constants and the virtual call are literal.
-pub unsafe fn fn_807b1f40(actor: usize) {
+pub unsafe fn sc_crsin_execute_state_init_stage_proc(actor: usize) {
     abi_call4!(
         0x800D_F840,
         platform::read_u32(0x8042_A038),
@@ -438,7 +438,7 @@ pub unsafe fn fn_807b1f40(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When [`fn_807b1ee0`] reports the layout is present, calls the layout's
+/// When [`sc_crsin_is_done_loading`] reports the layout is present, calls the layout's
 /// `+0x18` slot with descriptor `0x80833D28`.
 ///
 /// # Safety
@@ -446,8 +446,8 @@ pub unsafe fn fn_807b1f40(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the guard and the descriptor are literal.
-pub unsafe fn fn_807b1fe0(actor: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x807B_1EE0u32), || fn_807b1ee0()) != 0 {
+pub unsafe fn sc_crsin_execute_state_res_wait_proc(actor: usize) {
+    if crate::platform::in_frame(crate::platform::rel(0x807B_1EE0u32), || sc_crsin_is_done_loading()) != 0 {
         vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3D28));
     }
 }
@@ -477,8 +477,8 @@ pub unsafe fn fn_807b1fe0(actor: usize) {
 ///
 /// # Confidence
 /// medium - all offsets and stores are literal; the player-table role of
-/// `0x80429E98` is `// inferred:` from its use in [`fn_807b2d40`].
-pub unsafe fn fn_807b22e0(actor: usize) {
+/// `0x80429E98` is `// inferred:` from its use in [`sc_crsin_execute_state_effect_res_wait_proc`].
+pub unsafe fn sc_crsin_execute_state_load_course_proc(actor: usize) {
     abi_call1!(0x8008_EB20, platform::read_u32(0x8037_7C48));
     abi_call1!(0x8008_EC40, platform::read_u32(0x8042_9E98));
     let mut slot = platform::read_u32(0x8042_9E98) as usize;
@@ -523,8 +523,8 @@ pub unsafe fn fn_807b22e0(actor: usize) {
 /// # Confidence
 /// medium - the probe loop, the bit mask and the three descriptors are literal;
 /// the meaning of the `0x3C4` bytes (player joined) is `// inferred:` from
-/// [`fn_807b2b10`] and [`fn_807b2050`] which test the same array.
-pub unsafe fn fn_807b29a0(actor: usize) {
+/// [`sc_crsin_initialize_state_effect_res_wait_proc`] and [`sc_crsin_execute_state_replay_res_wait_proc`] which test the same array.
+pub unsafe fn sc_crsin_execute_state_create_replay_heap_proc(actor: usize) {
     let crsin = DScCrsin::at(actor);
     let mut path = crate::platform::GuestLocal::new( [0u32; 14]); // observed: the export reserves 0x38 bytes.
 
@@ -607,7 +607,7 @@ pub unsafe fn fn_807b29a0(actor: usize) {
 /// `0xD2 < id && 0x14F < id` test inside an enclosing `id < 0x151` guard, so it
 /// can only match `0x150`; the reconstruction keeps that printed behaviour
 /// rather than assuming a wider range.
-pub unsafe fn fn_807b2b10() {
+pub unsafe fn sc_crsin_initialize_state_effect_res_wait_proc() {
     let mut slot = 0i32;
     loop {
         let base = platform::read_u32(0x8042_9E98) as usize + slot as usize * 0x3B0;
@@ -714,7 +714,7 @@ pub unsafe fn fn_807b2b10() {
 /// medium - the loop, the short-circuit probes and the descriptor are literal;
 /// `0x80092FD0`/`0x800930A0` (archive open and size probe) is `// inferred:`
 /// from [`fn_807b4cd0`], which uses the same triple for archive `0xD`.
-pub unsafe fn fn_807b2d40(actor: usize) {
+pub unsafe fn sc_crsin_execute_state_effect_res_wait_proc(actor: usize) {
     let mut i = 0i32;
     while i < platform::read_i32(0x8042_A218) {
         let id = platform::read_u32(0x8037_4188 + i as usize * 4);
@@ -784,7 +784,7 @@ pub unsafe fn fn_807b2d40(actor: usize) {
 ///
 /// # Confidence
 /// high - all four guards, the mask and the call arguments are literal.
-pub unsafe fn fn_807b2ed0(actor: usize) {
+pub unsafe fn sc_crsin_execute_state_disp_end_check(actor: usize) {
     let crsin = DScCrsin::at(actor);
     let fbase = FBase::at(actor);
     if crsin.unk_391() != 0 {
@@ -833,7 +833,7 @@ pub unsafe fn fn_807b2ed0(actor: usize) {
 /// # Confidence
 /// medium - every argument is literal; the callee's contract is inferred from
 /// the `Object` string and the Mario pointer table.
-pub unsafe fn fn_807b15d0() -> u32 {
+pub unsafe fn sc_crsin_load_default_object_res_phase() -> u32 {
     abi_call5!(
         0x800D_F7D0,
         platform::read_u32(0x8042_A038),
@@ -877,7 +877,7 @@ pub unsafe fn fn_807b15d0() -> u32 {
 /// # Confidence
 /// medium - every offset, nibble and call argument is literal; the meanings of
 /// the row nibble and the audio-bank byte are inferred from their consumers.
-pub unsafe fn fn_807b23b0(this: usize) {
+pub unsafe fn sc_crsin_execute_state_init_sound_proc(this: usize) {
     let crsin = DScCrsin::at(this);
     let fbase = FBase::at(this);
     let packed = fbase.params();
@@ -972,7 +972,7 @@ pub unsafe fn fn_807b23b0(this: usize) {
 /// # Confidence
 /// medium - every global, index and comparison is literal; the two mode branches
 /// are reproduced from the raw words, including the `+0x54` byte stores.
-pub unsafe fn fn_807b27a0(this: usize) {
+pub unsafe fn sc_crsin_execute_state_res_wait_proc2(this: usize) {
     let crsin = DScCrsin::at(this);
     if call0_ret(crate::platform::rel(0x807B_1EE0)) != 0 {
         if platform::read_i32(0x8031_5B98) == 2 {
@@ -1057,7 +1057,7 @@ pub unsafe fn fn_807b27a0(this: usize) {
 /// # Confidence
 /// medium - every store, loop bound and constant is literal; the four
 /// collision arms are the compiler-unrolled form of the id swap.
-pub unsafe fn fn_807b2050(this: usize) {
+pub unsafe fn sc_crsin_execute_state_replay_res_wait_proc(this: usize) {
     if (platform::read_u8(0x8031_5B97) & 1) != 0 {
         for i in 0..4usize {
             if platform::read_u8(this + 0x3C4 + i) != 0 {
@@ -1165,7 +1165,7 @@ pub unsafe fn fn_807b2050(this: usize) {
 /// medium - all four strings, the four `Pa3_` compares, the two requests, the
 /// registry walk and every constant are literal; the *contents* of the registry
 /// and of the group table are runtime data and stay address-named.
-pub unsafe fn fn_807b2550(this: usize) {
+pub unsafe fn sc_crsin_execute_state_init_stage_proc2(this: usize) {
     // unknown: 0x8042A038 is the dres resource manager; 0x80429E98 points at the
     // four `0x3B0`-byte group records.
     let manager = platform::read_u32(0x8042_A038);

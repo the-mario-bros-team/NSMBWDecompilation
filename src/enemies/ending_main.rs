@@ -35,7 +35,7 @@ use crate::game::layouts::{DBase, DaEndingMain, EndingMainScene, EndingMainSpawn
 ///
 /// # Confidence
 /// high - both timer comparisons and the dispatch descriptor are explicit.
-pub unsafe fn fn_807a5b20(actor: usize) {
+pub unsafe fn da_ending_main_execute_state_demo_start_wait(actor: usize) {
     if crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() != 0 {
         crate::game::layouts::DaEndingMain::at(actor as usize).set_unk_3fc(crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() - 1);
     }
@@ -78,7 +78,7 @@ pub unsafe fn fn_807a5b20(actor: usize) {
 /// high - the arithmetic, wrap constant and counter are explicit. The C prints
 /// `FUN_807a58e0()` without arguments, but that body clearly consumes `r3`, so
 /// the Rust passes `actor`.
-pub unsafe fn fn_807a5bc0(actor: usize) {
+pub unsafe fn da_ending_main_execute_state_block_create(actor: usize) {
     let full_turn = platform::read_f32(crate::platform::rel(0x807D_0540));
     let mut angle = crate::game::layouts::DaEndingMain::at(actor as usize).unk_3f0()
         + crate::game::layouts::DBaseActor::at(actor as usize).speed().y();
@@ -130,7 +130,7 @@ pub unsafe fn fn_807a5bc0(actor: usize) {
 /// # Confidence
 /// high - the guarded decrement, the four sound arguments, the flag store and
 /// the vtable slot are all literal in the raw words.
-pub unsafe fn fn_807a5cc0(this: usize) {
+pub unsafe fn da_ending_main_execute_state_fade_start(this: usize) {
     if crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() != 0 {
         crate::game::layouts::DaEndingMain::at(this as usize).set_unk_3fc(crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() - 1);
     }
@@ -170,7 +170,7 @@ pub unsafe fn fn_807a5cc0(this: usize) {
 /// medium - the body is explicit, but the class identity is inferred from the
 /// adjacent `daYoshiEgg_c` registration strings; this constructor has no
 /// string of its own.
-pub unsafe fn fn_807a55e0() -> usize {
+pub unsafe fn da_ending_main_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x418) as usize;
     let ding_main = DaEndingMain::at(actor as usize);
     let fbase = DBase::at(actor as usize);

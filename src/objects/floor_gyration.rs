@@ -102,7 +102,7 @@ pub unsafe fn fn_80681b90(actor: usize) {
 /// # Confidence
 /// high - the allocation size, vtable, every sub-object offset and the clearing
 /// store are literal; only the class name is inferred from the neighbour.
-pub unsafe fn fn_80681600() -> usize {
+pub unsafe fn class_init_80681600() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4F8) as usize;
     if object == 0 {
         return 0;

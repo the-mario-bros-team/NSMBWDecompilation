@@ -1,7 +1,7 @@
 //! `dWmEffectManager_c`: the parameter record of the world-map effect manager,
 //! 7 functions.
 //!
-//! Start at [`fn_80102f90`] (its first function). The fields are typed by the
+//! Start at [`effect_param_t_ctor`] (its first function). The fields are typed by the
 //! [`EffectParamT`] view of guest memory
 //! (`layouts/worldmap/EffectParam_t.json`); engine calls are named in
 //! [`super::engine`].
@@ -49,7 +49,7 @@ use crate::game::layouts::{EffectParamT};
 ///
 /// # Confidence
 /// high for the writes; medium for the "constructor" role.
-pub unsafe fn fn_80102f90(base: usize) -> usize {
+pub unsafe fn effect_param_t_ctor(base: usize) -> usize {
     let param = EffectParamT::at(base);
     let sub = base + SLOT_SUBOBJECT_OFFSET;
     platform::call1(FUN_802D7AA0, sub as u32);
@@ -91,7 +91,7 @@ pub unsafe fn fn_80102f90(base: usize) -> usize {
 ///
 /// # Confidence
 /// high - the branch structure and call sequence are explicit.
-pub unsafe fn fn_80103000(base: usize, free_base: i32) -> usize {
+pub unsafe fn effect_param_t_dtor(base: usize, free_base: i32) -> usize {
     if base != 0 {
         let sub = base + SLOT_SUBOBJECT_OFFSET;
         // observed: this check is redundant because base != 0 implies
@@ -137,7 +137,7 @@ pub unsafe fn fn_80103000(base: usize, free_base: i32) -> usize {
 /// # Confidence
 /// high - the loop body is fully explicit. The record layout is unusual; it is
 /// preserved literally rather than normalised.
-pub unsafe fn fn_80103150(base: usize) {
+pub unsafe fn d_wm_effect_manager_initialize(base: usize) {
     let mut record = base;
     let mut remaining: i32 = SLOT_COUNT;
     loop {
@@ -163,7 +163,7 @@ pub unsafe fn fn_80103150(base: usize) {
 ///
 /// The byte is at `base + index * 0x150 + 0x150`. This is literally the first
 /// byte of the following record, matching the layout used by
-/// [`fn_80103500`] and the allocator at `0x80103440`.
+/// [`d_wm_effect_manager_get_empty_effect_slot`] and the allocator at `0x80103440`.
 ///
 /// # Original
 /// - Ghidra: `FUN_801034E0` at `0x801034E0` (20 bytes)
@@ -184,7 +184,7 @@ pub unsafe fn fn_80103150(base: usize) {
 ///
 /// # Confidence
 /// high - single store with an explicit offset.
-pub unsafe fn fn_801034e0(base: usize, index: i32) {
+pub unsafe fn d_wm_effect_manager_end_effect(base: usize, index: i32) {
     let addr = (base as isize
         + (index as isize) * SLOT_STRIDE as isize
         + SLOT_ACTIVE_OFFSET as isize) as usize;
@@ -216,7 +216,7 @@ pub unsafe fn fn_801034e0(base: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the unrolled five-way test and the 0x11 iteration count are explicit.
-pub unsafe fn fn_80103500(base: usize) -> i32 {
+pub unsafe fn d_wm_effect_manager_get_empty_effect_slot(base: usize) -> i32 {
     let mut record = base;
     let mut index: i32 = 0;
     let mut groups: i32 = 0x11;

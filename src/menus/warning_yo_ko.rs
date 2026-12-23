@@ -37,7 +37,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - every store and call is observed; the vtable identities are
 /// unknown and named by address.
-pub unsafe fn fn_8001a6b0(this: usize) -> usize {
+pub unsafe fn warning_yo_ko_ct(this: usize) -> usize {
     let warning = DWarningYoKo::at(this);
     platform::write_u32(this, VT_YOKO_SCENE);
     platform::call1(FN_800C8950, p32(this + 4));
@@ -87,14 +87,14 @@ pub unsafe fn fn_8001a6b0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - both guards and the free call are literal.
-pub unsafe fn fn_8001a760(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_dt_8001a760(this: usize, flag: i32) -> usize {
     if this != 0 && flag > 0 {
         platform::call1(FN_802B9280, p32(this));
     }
     this
 }
 
-/// Byte-identical twin of [`fn_8001a760`].
+/// Byte-identical twin of [`s_f_state_dt_8001a760`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8001a7a0` at `0x8001A7A0` (64 bytes)
@@ -114,8 +114,8 @@ pub unsafe fn fn_8001a760(this: usize, flag: i32) -> usize {
 /// A non-null `this` must have been allocated by the scene factory.
 ///
 /// # Confidence
-/// high - byte-identical twin of [`fn_8001a760`].
-pub unsafe fn fn_8001a7a0(this: usize, flag: i32) -> usize {
+/// high - byte-identical twin of [`s_f_state_dt_8001a760`].
+pub unsafe fn s_f_state_fct_dt_8001a7a0(this: usize, flag: i32) -> usize {
     if this != 0 && flag > 0 {
         platform::call1(FN_802B9280, p32(this));
     }
@@ -147,7 +147,7 @@ pub unsafe fn fn_8001a7a0(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - both guards and all three calls are literal.
-pub unsafe fn fn_8001a8b0(this: usize, flag: i32) -> usize {
+pub unsafe fn warning_yo_ko_dt(this: usize, flag: i32) -> usize {
     if this != 0 {
         if this != 0xFFFF_FE64 && this + DWarningYoKo::OFFSET_STATE_MGR + 0x18 != 0 {
             platform::call2(FN_8015F9F0, p32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x18), 0);
@@ -187,7 +187,7 @@ pub unsafe fn fn_8001a8b0(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// medium - the flow and every call argument are observed; the string
 /// constants are truncated in the export and used by address.
-pub unsafe fn fn_8001a930(this: usize) -> u32 {
+pub unsafe fn warning_yo_ko_create_layout(this: usize) -> u32 {
     let warning = DWarningYoKo::at(this);
     if warning.unk_1e4() != 0 {
         return 1;
@@ -275,7 +275,7 @@ pub unsafe fn fn_8001a930(this: usize) -> u32 {
 /// # Confidence
 /// medium - the dropped first operand is reconstructed from `r3` and the twin
 /// body; the other calls are literal.
-pub unsafe fn fn_8001aa90(this: usize) {
+pub unsafe fn warning_yo_ko_execute(this: usize) {
     let warning = DWarningYoKo::at(this);
     if warning.unk_1e5() != 0 {
         let scene_vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
@@ -312,7 +312,7 @@ pub unsafe fn fn_8001aa90(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, thunk and operand are literal.
-pub unsafe fn fn_8001ab00(this: usize) {
+pub unsafe fn warning_yo_ko_draw(this: usize) {
     let warning = DWarningYoKo::at(this);
     if warning.unk_1e5() == 0 {
         return;
@@ -342,7 +342,7 @@ pub unsafe fn fn_8001ab00(this: usize) {
 ///
 /// # Confidence
 /// high - the call order and all operands are literal.
-pub unsafe fn fn_8001ab50(this: usize) {
+pub unsafe fn warning_yo_ko_execute_state_start_wait(this: usize) {
     let warning = DWarningYoKo::at(this);
     let frame = call0_r(FN_800CDC60);
     call5(
@@ -377,7 +377,7 @@ pub unsafe fn fn_8001ab50(this: usize) {
 ///
 /// # Confidence
 /// high - the query, guard and call are literal.
-pub unsafe fn fn_8001ac10(this: usize) {
+pub unsafe fn warning_yo_ko_execute_state_open_anime_end_wait(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 4), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x19C, 0x18);
@@ -403,7 +403,7 @@ pub unsafe fn fn_8001ac10(this: usize) {
 ///
 /// # Confidence
 /// high - the query, guard and call are literal.
-pub unsafe fn fn_8001ad00(this: usize) {
+pub unsafe fn warning_yo_ko_execute_state_exit_anime_end_wait(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 4), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x19C, 0x18);
@@ -429,7 +429,7 @@ pub unsafe fn fn_8001ad00(this: usize) {
 ///
 /// # Confidence
 /// high - one word store and two literal byte stores.
-pub unsafe fn fn_8001ad70(this: usize, value: u32) {
+pub unsafe fn warning_yo_ko_set_player_no(this: usize, value: u32) {
     let warning = DWarningYoKo::at(this);
     warning.set_unk_1e8(value);
     warning.set_unk_1e5(1);
@@ -453,7 +453,7 @@ pub unsafe fn fn_8001ad70(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - two literal byte stores.
-pub unsafe fn fn_8001ad90(this: usize) {
+pub unsafe fn warning_yo_ko_window_close_setup(this: usize) {
     let warning = DWarningYoKo::at(this);
     warning.set_unk_1e6(1);
     warning.set_unk_1e7(1);
@@ -485,7 +485,7 @@ pub unsafe fn fn_8001ad90(this: usize) {
 /// # Confidence
 /// medium - the virtual slot and store are literal; the "binding accepted"
 /// role of the `0` result is inferred from the two return paths.
-pub unsafe fn fn_8001ada0(this: usize, object: usize) -> usize {
+pub unsafe fn s_f_state_fct_build_8001ada0(this: usize, object: usize) -> usize {
     let accept = vtable_method(object, 0, 0xC);
     if platform::call1(accept, p32(object)) == 0 {
         platform::write_u32(this + 0xC, p32(object));
@@ -498,7 +498,7 @@ pub unsafe fn fn_8001ada0(this: usize, object: usize) -> usize {
 /// First factory trampoline before the `dWarningYoKo_c` state table.
 ///
 /// Forwards `(b, b, a)` to the unresolved `0x802DCBFC` stub, exactly like the
-/// `dWarningOther_c` twins [`fn_8001a220`]/[`fn_8001a250`].
+/// `dWarningOther_c` twins [`s_f_state_id_execute_state_8001a220`]/[`s_f_state_id_initialize_state_8001a250`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8001af10` at `0x8001AF10` (48 bytes)
@@ -516,8 +516,8 @@ pub unsafe fn fn_8001ada0(this: usize, object: usize) -> usize {
 /// unchanged.
 ///
 /// # Confidence
-/// medium - byte-identical twin of [`fn_8001a220`].
-pub unsafe fn fn_8001af10(a: u32, b: u32) {
+/// medium - byte-identical twin of [`s_f_state_id_execute_state_8001a220`].
+pub unsafe fn s_f_state_id_execute_state_8001af10(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
@@ -539,8 +539,8 @@ pub unsafe fn fn_8001af10(a: u32, b: u32) {
 /// unchanged.
 ///
 /// # Confidence
-/// medium - byte-identical twin of [`fn_8001af10`].
-pub unsafe fn fn_8001af40(a: u32, b: u32) {
+/// medium - byte-identical twin of [`s_f_state_id_execute_state_8001af10`].
+pub unsafe fn s_f_state_id_initialize_state_8001af40(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }
 
@@ -564,11 +564,11 @@ pub unsafe fn fn_8001af40(a: u32, b: u32) {
 /// Destroys the record, then may free it.
 ///
 /// # Safety
-/// A non-null `this` must be a live record created by [`fn_8001af70`].
+/// A non-null `this` must be a live record created by [`sinit_d_warning_yo_ko_cpp`].
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_8001b2b0(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_id_dt_8001b2b0(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if flag > 0 {
@@ -580,7 +580,7 @@ pub unsafe fn fn_8001b2b0(this: usize, flag: i32) -> usize {
 
 /// Tears down the Yokomochi warning layout at `+4`.
 ///
-/// This is the missing sibling of [`fn_800151f0`] and [`fn_800162e0`]: the same
+/// This is the missing sibling of [`small_score_do_delete`] and [`warning_battery_do_delete`]: the same
 /// single `0x800C9930` layout teardown, applied to the Yokomochi scene's layout
 /// pointer instead of `+8`.
 ///
@@ -602,6 +602,6 @@ pub unsafe fn fn_8001b2b0(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the single call and its argument are literal.
-pub unsafe fn fn_8001ab20(this: usize) {
+pub unsafe fn warning_yo_ko_do_delete(this: usize) {
     platform::call1(FN_800C9930, p32(this + 4));
 }

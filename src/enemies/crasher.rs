@@ -147,7 +147,7 @@ const DATA_80429D5C: usize = 0x8042_9D5C;
 ///
 /// # Confidence
 /// high - the guard, the per-side speed and the random timer are literal.
-pub unsafe fn fn_80a48b20(actor: usize) {
+pub unsafe fn da_en_crasher_initialize_state_walk(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     if crasher.clip_slot() != 0 {
         platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 0));
@@ -188,7 +188,7 @@ pub unsafe fn fn_80a48b20(actor: usize) {
 /// # Confidence
 /// medium - every branch and constant is literal; the `+0x394` query's role is
 /// inferred from [`fn_80a487e0`], which uses the same shape.
-pub unsafe fn fn_80a48ba0(actor: usize) {
+pub unsafe fn da_en_crasher_execute_state_walk(actor: usize) {
     let act = DActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -273,7 +273,7 @@ pub unsafe fn fn_80a48ba0(actor: usize) {
 /// # Confidence
 /// medium - both branches are literal; the angle helper's extra arguments are
 /// restored from its other call sites.
-pub unsafe fn fn_80a48e40(actor: usize) {
+pub unsafe fn da_en_crasher_execute_state_turn(actor: usize) {
     let act = DActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -325,7 +325,7 @@ pub unsafe fn fn_80a48e40(actor: usize) {
 ///
 /// # Confidence
 /// high - the binder call and every store are literal.
-pub unsafe fn fn_80a48f20(actor: usize) {
+pub unsafe fn da_en_crasher_initialize_state_wait(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     crasher.set_unk_696(0);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
@@ -364,7 +364,7 @@ pub unsafe fn fn_80a48f20(actor: usize) {
 /// # Confidence
 /// medium - the four phases and every constant are literal; the yaw
 /// accumulator names and the `0x800978C0` proximity role are inferred.
-pub unsafe fn fn_80a48f90(actor: usize) {
+pub unsafe fn da_en_crasher_execute_state_wait(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
@@ -479,7 +479,7 @@ pub unsafe fn fn_80a48f90(actor: usize) {
 ///
 /// # Confidence
 /// high - the binder, the two speeds and the record words are literal.
-pub unsafe fn fn_80a49230(actor: usize) {
+pub unsafe fn da_en_crasher_initialize_state_attack_jump(actor: usize) {
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     crasher.set_unk_696(1);
@@ -522,7 +522,7 @@ pub unsafe fn fn_80a49230(actor: usize) {
 /// # Confidence
 /// high - the side test, the ground/recoil branches and the two helper calls
 /// are literal.
-pub unsafe fn fn_80a492d0(actor: usize) {
+pub unsafe fn da_en_crasher_execute_state_attack_jump(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
@@ -575,7 +575,7 @@ pub unsafe fn fn_80a492d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the binder, the timers and the clock store are literal.
-pub unsafe fn fn_80a493f0(actor: usize) {
+pub unsafe fn da_en_crasher_initialize_state_attack_walk(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     crasher.set_unk_696(1);
     crasher.set_attack_phase(read_f32(crate::platform::rel(ZERO)));
@@ -627,7 +627,7 @@ pub unsafe fn fn_80a493f0(actor: usize) {
 /// # Confidence
 /// medium - every branch and constant is literal; the input-bit role is
 /// inferred from the `0x100` test.
-pub unsafe fn fn_80a49490(actor: usize) {
+pub unsafe fn da_en_crasher_execute_state_attack_walk(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
@@ -748,7 +748,7 @@ pub unsafe fn fn_80a49490(actor: usize) {
 ///
 /// # Confidence
 /// high - the binder call and the timer store are literal.
-pub unsafe fn fn_80a49750(actor: usize) {
+pub unsafe fn da_en_crasher_initialize_state_change_walk_wait(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 0));
     crasher.set_wait_timer(4);
@@ -772,7 +772,7 @@ pub unsafe fn fn_80a49750(actor: usize) {
 ///
 /// # Confidence
 /// high - the timer, the ground probe and the switch are literal.
-pub unsafe fn fn_80a497a0(actor: usize) {
+pub unsafe fn da_en_crasher_execute_state_change_walk_wait(actor: usize) {
     let act = DActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     invoke_slot(crasher.anim_holder_addr() as usize, 0x1C);
@@ -815,7 +815,7 @@ pub unsafe fn fn_80a497a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the binder, the angle reset and the two speeds are literal.
-pub unsafe fn fn_80a49860(actor: usize) {
+pub unsafe fn da_en_crasher_initialize_state_damege(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 3));
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
@@ -848,7 +848,7 @@ pub unsafe fn fn_80a49860(actor: usize) {
 ///
 /// # Confidence
 /// high - the three-part guard, the tail countdown and the switch are literal.
-pub unsafe fn fn_80a498c0(actor: usize) {
+pub unsafe fn da_en_crasher_execute_state_damege(actor: usize) {
     let act = DActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -1128,7 +1128,7 @@ pub unsafe fn fn_80a48390(actor: usize) {
 ///
 /// # Confidence
 /// high - the size, all vtables and every offset are literal.
-pub unsafe fn fn_80a47450() -> usize {
+pub unsafe fn da_en_crasher_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6A8) as usize;
     let crasher = DaEnCrasher::at(actor as usize);
     if actor != 0 {
@@ -1200,7 +1200,7 @@ pub unsafe fn fn_80a4a370(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a4a3d0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_crasher_create(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1320,7 +1320,7 @@ pub unsafe fn fn_80a4a530(object: usize) -> usize {
 /// # Confidence
 /// medium - the trim-then-compare shape is literal; the two `main.dol`
 /// callees are named only by their role.
-pub unsafe fn fn_80a4a610(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_crasher_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -1354,12 +1354,12 @@ pub unsafe fn fn_80a4a610(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established.
-pub unsafe fn fn_80a4a6d0(first: u32, second: u32) {
+pub unsafe fn da_en_crasher_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, byte-identical to [`fn_80a4a6d0`].
+/// Second argument-swapping forwarder, byte-identical to [`da_en_crasher_draw`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a4a700` at `0x80A4A700` (48 bytes)
@@ -1377,8 +1377,8 @@ pub unsafe fn fn_80a4a6d0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a4a6d0`]; only the address differs.
-pub unsafe fn fn_80a4a700(first: u32, second: u32) {
+/// low - same literal reshuffle as [`da_en_crasher_draw`]; only the address differs.
+pub unsafe fn da_en_crasher_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -2073,7 +2073,7 @@ pub unsafe fn fn_80a48a80(actor: usize) {
 ///
 /// # Arguments
 /// - `this`: the Crasher actor; `+0x674` accumulator, `+0x584` holder.
-/// - `delta`: the per-frame step. The single caller [`fn_80a49490`] passes
+/// - `delta`: the per-frame step. The single caller [`da_en_crasher_execute_state_attack_walk`] passes
 ///   `0.125f` loaded with `lfs`; the port passes it at `f32` width, matching
 ///   the `fadds`/`stfs` pair.
 ///

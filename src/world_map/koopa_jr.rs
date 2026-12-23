@@ -1,7 +1,7 @@
 //! `daWmKoopaJr_c`: Bowser Jr. on the world map (`koopaJr` model), 10
 //! functions.
 //!
-//! Start at [`fn_8076d680`] (it loads the model resources). The fields are
+//! Start at [`da_wm_koopa_jr_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmKoopaJr`] view of guest memory
 //! (`layouts/worldmap/daWmKoopaJr_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -31,7 +31,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_6AA0;
 
 /// Constructs a second actor subclass on the shared base constructor.
 ///
-/// Same initialisation sequence as the `+0x1E8` block of [`fn_8076b3f0`], but
+/// Same initialisation sequence as the `+0x1E8` block of [`da_wm_kinoko_base_ctor`], but
 /// the `0x38`-stride array gets six elements instead of two and the class
 /// vtable is `0x80816B08`.
 ///
@@ -59,8 +59,8 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_6AA0;
 ///
 /// # Confidence
 /// high - every displacement, the `0x38` stride and the count `6` are read from
-/// the raw words, and the layout matches the already-translated [`fn_8076b3f0`].
-pub unsafe fn fn_8076d3b0(this: usize) -> usize {
+/// the raw words, and the layout matches the already-translated [`da_wm_kinoko_base_ctor`].
+pub unsafe fn da_wm_koopa_jr_ctor(this: usize) -> usize {
     let koopa_jr = DaWmKoopaJr::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     platform::write_u32(this + DaWmKoopaJr::OFFSET_VPTR, crate::platform::rel(0x8081_6B08));
@@ -609,9 +609,9 @@ pub unsafe fn fn_8076d8e0(this: usize, index: u32) {
 /// relocated string table at `0x808169D8` must be readable.
 ///
 /// # Confidence
-/// high - the same call sequence as [`fn_807a1610`], with the six clip names
+/// high - the same call sequence as [`da_wm_surrender_create_model`], with the six clip names
 /// read out of the relocated pointer table and `0x807CF1A0` a six-byte zero run.
-pub unsafe fn fn_8076d680(this: usize) {
+pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
     let koopa_jr = DaWmKoopaJr::at(this);
     // unknown: 0x800690C0 builds the BRRES accessor; G_GAME_HEAP is the arena
     // handle and 0x20 the alignment.
@@ -701,7 +701,7 @@ pub unsafe fn fn_8076d680(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8076d620_FUN_8076d620.c`
 /// - Raw words: `lwz r12,0x1a8(r3)`, `lwz r12,0x14(r12)`, `addi r3,r3,0x1a8`,
 ///   `bcctr`; then `mr r3,r31`, `li r4,1`, `bl 0x800F6920`, `li r3,1`.
-/// - Neighbour: the already-translated [`fn_8076d680`], the `koopaJr` loader.
+/// - Neighbour: the already-translated [`da_wm_koopa_jr_create_model`], the `koopaJr` loader.
 ///
 /// # Arguments
 /// * `this` - the ship actor; animation object at `+0x1A8`.
@@ -758,10 +758,10 @@ pub unsafe fn fn_8076d620(this: usize) -> u32 {
 /// `this` must be live and the animation object at `+0x1A8` initialised.
 ///
 /// # Confidence
-/// high - identical shape to the translated `fn_8075aa50`, with every offset
+/// high - identical shape to the translated `da_wm_anchor_calc_model`, with every offset
 /// read out of the raw words; only the engine role of `0x8016EF50` is
 /// unnamed.
-pub unsafe fn fn_8076d7f0(this: usize) {
+pub unsafe fn da_wm_koopa_jr_calc_model(this: usize) {
     let body = DBaseActor::at(this);
     let source_x = body.angle().x() as u16;
     let source_y = body.angle().y() as u16;

@@ -1,6 +1,6 @@
 //! `daWmNote_c`: the music-note actor of the world map, 5 functions.
 //!
-//! Start at [`fn_807762b0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_note_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmNote`] view of guest memory
 //! (`layouts/worldmap/daWmNote_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -44,7 +44,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_73B0;
 /// # Confidence
 /// medium - the store order and every argument are literal; the three callees
 /// are named by address only and `0x808173C8` is a `.data` descriptor.
-pub unsafe fn fn_807760b0(this: usize) -> usize {
+pub unsafe fn da_wm_note_ctor(this: usize) -> usize {
     let note = DaWmNote::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     platform::write_u32(this + DaWmNote::OFFSET_VPTR, crate::platform::rel(0x8081_73C8));
@@ -243,7 +243,7 @@ pub unsafe fn fn_80776440(this: usize, action: i32, flag: i32) {
 /// high - all six calls, both string/name addresses and the six-argument
 /// write-back shape are literal; the `0x800DF180` result is passed by
 /// address exactly as the raw `addi r3,r1,12` shows.
-pub unsafe fn fn_807762b0(this: usize) {
+pub unsafe fn da_wm_note_create_model(this: usize) {
     let note = DaWmNote::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -305,9 +305,9 @@ pub unsafe fn fn_807762b0(this: usize) {
 /// `this` must be live and the animation object at `+0x1A0` initialised.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_8076d7f0`] with the `+0x1A0`
+/// high - byte-for-byte the same body as [`da_wm_koopa_jr_calc_model`] with the `+0x1A0`
 /// animation target read out of the raw words.
-pub unsafe fn fn_80776390(this: usize) {
+pub unsafe fn da_wm_note_calc_model(this: usize) {
     let note = DaWmNote::at(this);
     let body = DBaseActor::at(this);
     let source_x = body.angle().x() as u16;

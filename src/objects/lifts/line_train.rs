@@ -34,7 +34,7 @@ use crate::game::layouts::{DaLineTrainFrom, DaLineTrainNode, DaLineTrainPosition
 ///
 /// # Confidence
 /// high - the four shifts, masks and sum are literal.
-pub unsafe fn fn_806ed310(manager: usize) -> u8 {
+pub unsafe fn num_players_ride(manager: usize) -> u8 {
     let mask = crate::game::layouts::DaLineTrain::at(manager as usize).unk_1393();
     (mask & 1) + (mask >> 1 & 1) + (mask >> 2 & 1) + (mask >> 3 & 1)
 }
@@ -178,7 +178,7 @@ pub unsafe fn fn_806ed4e0(this: usize, from: usize, to: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806ed310`] and, when the count reaches `0x80429CA0`, calls the
+/// Calls [`num_players_ride`] and, when the count reaches `0x80429CA0`, calls the
 /// `+0x394` interface virtual `+0x18` with the Move tag `0x8082E7A8`.
 ///
 /// # Safety
@@ -187,8 +187,8 @@ pub unsafe fn fn_806ed4e0(this: usize, from: usize, to: usize) {
 /// # Confidence
 /// medium - the comparison and tag are literal; the export drops the `this`
 /// argument of `0x806ED310`, which is restored here from the caller.
-pub unsafe fn fn_806edcd0(this: usize) {
-    let riders = fn_806ed310(this) as u32;
+pub unsafe fn execute_state_wait_806edcd0(this: usize) {
+    let riders = num_players_ride(this) as u32;
     if platform::read_u32(0x8042_9CA0) <= riders {
         let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
@@ -223,7 +223,7 @@ pub unsafe fn fn_806edcd0(this: usize) {
 /// # Confidence
 /// medium - the virtual chain is literal; the two dropped `this` arguments are
 /// restored from the containing objects.
-pub unsafe fn fn_806edd80(this: usize) {
+pub unsafe fn execute_state_wait_parent(this: usize) {
     let owner = abi_call1!(0x8016_2D00, crate::game::layouts::DaLineTrain::at(this as usize).unk_1380()) as usize;
     if owner != 0 {
         let interface = DaLineTrainOwner::at(owner).unk_394() as usize;
@@ -268,7 +268,7 @@ pub unsafe fn fn_806edd80(this: usize) {
 ///
 /// # Confidence
 /// high - the bit splice, the scale and both stores are literal.
-pub unsafe fn fn_806ede10(this: usize) {
+pub unsafe fn initialize_state_move_806ede10(this: usize) {
     let raw = (FBase::at(this).params() >> 8) & 0xF;
     let converted = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - read_f64(crate::platform::rel(0x807C_BFA0));
     crate::game::layouts::DaLineTrain::at(this as usize).set_unk_138d(1);
@@ -310,7 +310,7 @@ pub unsafe fn fn_806ede10(this: usize) {
 /// raw words. The `psq_l f1,...,1,3` sample is GQR3 unsigned 16-bit. The
 /// numeric role of `0x80237BD0` is `// unknown:`; it is modelled as a literal
 /// `f32 -> f32` call, matching the `fmuls` on its `f1` result.
-pub unsafe fn fn_806ede70(this: usize) {
+pub unsafe fn execute_state_move_806ede70(this: usize) {
     let mut scalar = crate::game::layouts::DaLineTrain::at(this as usize).unk_1384();
     let obj = crate::game::layouts::DaLineTrain::at(this as usize).unk_1024() as usize;
     let vtable = DaLineTrainObj::at(obj).unk_ec() as usize;
@@ -556,7 +556,7 @@ pub unsafe fn fn_806ee4b0(state: usize, free: i32) -> usize {
 /// high - the size, both vtable writes and every sub-constructor are explicit;
 /// `observed:` `0x802DCD74`/`0x802DCDC0` are the compiler save/restore
 /// fragments around the body.
-pub unsafe fn fn_806ebdc0() -> usize {
+pub unsafe fn class_init_806ebdc0() -> usize {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     let actor = abi_call1!(0x8016_28C0, 0x1398) as usize;
     if actor != 0 {

@@ -1,8 +1,8 @@
-//! daWakiKokoopaFire_c: the owner object (its block is allocated by fn_80749180) that repeatedly spawns the fixed fire actor (id 0x118) at a point chosen from the players.
-//! Its per-frame state function is executeState_Waki (fn_80749f60). While the view gate is on, a wait timer runs only if every active player is inside the cached view rectangle; otherwise the timer is reloaded.
+//! daWakiKokoopaFire_c: the owner object (its block is allocated by da_waki_kokoopa_fire_post_draw) that repeatedly spawns the fixed fire actor (id 0x118) at a point chosen from the players.
+//! Its per-frame state function is executeState_Waki (da_waki_kokoopa_fire_execute_state_waki). While the view gate is on, a wait timer runs only if every active player is inside the cached view rectangle; otherwise the timer is reloaded.
 //! When the timer expires, the players are ranked (fn_80749750), a mode 0-7 is drawn while avoiding modes used three or more times in the recent history (fn_807498c0), the spawn point is chosen for that mode (fn_807499d0), and the actor is spawned.
-//! The wait timer is reloaded from the spawn parameter nibble (fn_807496e0, fn_80749710); the state manager sub-object is driven by fn_80749250.
-//! Start at fn_80749f60, then fn_807499d0 for the target choice and its helpers fn_80749d00, fn_80749de0, fn_80749e90, fn_80749c50.
+//! The wait timer is reloaded from the spawn parameter nibble (fn_807496e0, fn_80749710); the state manager sub-object is driven by da_waki_kokoopa_fire_execute.
+//! Start at da_waki_kokoopa_fire_execute_state_waki, then fn_807499d0 for the target choice and its helpers fn_80749d00, fn_80749de0, fn_80749e90, fn_80749c50.
 
 #![allow(unused_imports)]
 
@@ -39,7 +39,7 @@ use crate::platform::rel;
 /// `0x807492B0` are left untranslated and are called by address, and
 /// `0x807498C0` is declared `void` in its own export although this caller
 /// consumes its `r3` result as the chosen mode.
-pub unsafe fn fn_80749f60(actor: usize) {
+pub unsafe fn da_waki_kokoopa_fire_execute_state_waki(actor: usize) {
     let wk = DaWakiKokoopaFire::at(actor);
     if wk.unk_404() > 0 && platform::in_frame(rel(0x8074_95B0u32), || fn_807495b0(actor)) == 0 {
         fn_807496e0(actor);
@@ -415,7 +415,7 @@ pub unsafe fn fn_80749c00(out: usize, _unused: u32, player_index: u32) {
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_8074a1b0(state: usize, free: i32) -> usize {
+pub unsafe fn da_waki_kokoopa_fire_create(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -448,7 +448,7 @@ pub unsafe fn fn_8074a1b0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the size, the vtable store and the allocation call are literal.
-pub unsafe fn fn_80749180() -> usize {
+pub unsafe fn da_waki_kokoopa_fire_post_draw() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x420) as usize;
     if object != 0 {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
@@ -482,7 +482,7 @@ pub unsafe fn fn_80749180() -> usize {
 /// medium - the load, the double indirection and the constant result are
 /// literal; the export prints no arguments for the virtual, so no receiver is
 /// assumed here.
-pub unsafe fn fn_80749250(actor: usize) -> u32 {
+pub unsafe fn da_waki_kokoopa_fire_execute(actor: usize) -> u32 {
     let wk = DaWakiKokoopaFire::at(actor);
     vmethod0(wk.unk_394_addr() as usize, 0x10);
     1
@@ -984,7 +984,7 @@ pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_ind
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074a2d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_waki_kokoopa_fire_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1036,6 +1036,6 @@ pub unsafe fn fn_8074a2d0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074a300(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_waki_kokoopa_fire_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

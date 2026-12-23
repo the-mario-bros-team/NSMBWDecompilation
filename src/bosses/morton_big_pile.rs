@@ -29,7 +29,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - both calls and the single word store are literal.
-pub unsafe fn fn_80a18e30(this: usize) {
+pub unsafe fn da_en_morton_big_pile_initialize_state_fade_out(this: usize) {
     call1(W132_FN_8008C380, (this + DActor::OFFSET_CC) as u32);
     call1(W132_FN_8008C380, (this + DaEnMortonBigPile::OFFSET_UNK_5F0) as u32);
     DBaseActor::at(this as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(W133_DAT_80B2B498))));
@@ -567,7 +567,7 @@ pub unsafe fn fn_80a184a0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call, offset and the height bias are literal; the exact
 /// matrix convention is inferred from the three-angle call sequence, exactly
-/// as recorded for [`fn_80a13cf0`].
+/// as recorded for [`da_en_big_met_draw`].
 pub unsafe fn fn_80a18560(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
@@ -825,7 +825,7 @@ pub unsafe fn fn_80a18880() -> u32 {
 /// # Confidence
 /// high - every operand of the call is a literal and the tail target is the
 /// module-0 import addend `0x800D8C60`; the handle's role is the module-wide
-/// one, since [`fn_80a5c4b0`] reads the same word and calls the same helper.
+/// one, since [`execute_state_wait_80a5c4b0`] reads the same word and calls the same helper.
 pub unsafe fn fn_80a18770() {
     let object = platform::read_u32(W140_PTR_8042A008);
     let _ = call5(W140_FN_800D8C60, object, 2, 1, 0, 0);

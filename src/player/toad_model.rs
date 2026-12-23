@@ -2,7 +2,7 @@
 //!
 //! It builds on the common player model (`dPlayerMdl_c`, constructed by
 //! `0x800D2DD0`) and holds two texture animations of its own. Start at
-//! [`fn_800bcb80`], the constructor.
+//! [`d_kinopio_mdl_ctor`], the constructor.
 
 #![allow(unused_imports)]
 
@@ -40,7 +40,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the mode word and all three offsets are literal.
-pub unsafe fn fn_800bd1e0(this: usize) -> usize {
+pub unsafe fn d_kinopio_mdl_get_body_tex_anm(this: usize) -> usize {
     match DKinopioMdl::at(this).unk_770() {
         2 => this + 0x824,
         3 => this + 0x850,
@@ -83,7 +83,7 @@ pub unsafe fn fn_800bd1e0(this: usize) -> usize {
 /// explicit argument and is recovered from `r3`.
 /// `player` is the incoming `r4`, live into the base constructor `0x800D2DD0`
 /// (its `0x800D5330` keeps it: `mr r30,r4`).
-pub unsafe fn fn_800bcb80(this: usize, player: u32) -> usize {
+pub unsafe fn d_kinopio_mdl_ctor(this: usize, player: u32) -> usize {
     platform::call2(W88_BASE_CTOR, this as u32, player);
     DKinopioMdl::at(this).set_unk_828(0);
     write_u32(this, W88_VT_80315EE8 as u32);

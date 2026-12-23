@@ -30,7 +30,7 @@ use crate::game::layouts::{DaRotDokanCannonState};
 ///
 /// # Side effects
 /// Decrements `+0x9D0`, resets at the value `3`, and at zero calls the burst
-/// body `0x807318F0` when [`fn_80731f30`] reports the actor is on screen, then
+/// body `0x807318F0` when [`is_in_camera_80731f30`] reports the actor is on screen, then
 /// switches the animator to descriptor `0x80830CA0`.
 ///
 /// # Safety
@@ -39,7 +39,7 @@ use crate::game::layouts::{DaRotDokanCannonState};
 ///
 /// # Confidence
 /// high - both counters, the three calls and the descriptor are literal.
-pub unsafe fn fn_80732010(actor: usize) {
+pub unsafe fn execute_state_rotation_wait(actor: usize) {
     // 0x80731FB0 takes no argument in the export, but reads the actor in r3;
     // it is called by address.
     if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
@@ -48,10 +48,10 @@ pub unsafe fn fn_80732010(actor: usize) {
             DaRotDokanCannon::at(actor).set_countdown(timer - 1);
         }
         if DaRotDokanCannon::at(actor).countdown() == 3 {
-            fn_80731c60(actor);
+            reset_scales(actor);
         }
         if DaRotDokanCannon::at(actor).countdown() == 0 {
-            if fn_80731f30(actor) != 0 {
+            if is_in_camera_80731f30(actor) != 0 {
                 abi_call1!(crate::platform::rel(0x8073_18F0), actor);
             }
             vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0CA0));
@@ -86,7 +86,7 @@ pub unsafe fn fn_80732010(actor: usize) {
 /// # Confidence
 /// high - the clamp, the direction branch, the four negated offsets and the
 /// descriptor are literal.
-pub unsafe fn fn_807320f0(actor: usize) {
+pub unsafe fn execute_state_rotation_move(actor: usize) {
     if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
         let timer = DaRotDokanCannon::at(actor).countdown();
         if timer != 0 {
@@ -136,14 +136,14 @@ pub unsafe fn fn_807320f0(actor: usize) {
 /// Subtracts `0x200` from `+0x9E2`; when the result falls under `0x2001` the
 /// sweep is pinned to `0x2000` and the animator switches to `0x80830C60`.
 /// The arm angle and its four offsets are then rebuilt as in
-/// [`fn_807320f0`].
+/// [`execute_state_rotation_move`].
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
 /// high - the clamp, the descriptor and the four offsets are literal.
-pub unsafe fn fn_80732230(actor: usize) {
+pub unsafe fn execute_state_return_rotation_move(actor: usize) {
     if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
         let raw = (DaRotDokanCannon::at(actor).arm_sweep() as u16).wrapping_sub(0x200);
         DaRotDokanCannon::at(actor).set_arm_sweep((raw) as i16);
@@ -196,7 +196,7 @@ pub unsafe fn fn_80732230(actor: usize) {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// `daRotDokan_c` state table.
-pub unsafe fn fn_80730af0() -> usize {
+pub unsafe fn class_init_80730af0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xA08) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -251,7 +251,7 @@ pub unsafe fn fn_80730af0() -> usize {
 ///
 /// # Confidence
 /// high - every name, descriptor and parameter address is explicit.
-pub unsafe fn fn_807323d0() {
+pub unsafe fn register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_0C60),
         crate::platform::rel(0x8080_D274),
@@ -300,7 +300,7 @@ pub unsafe fn fn_807323d0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80732650(state: usize, free: i32) -> usize {
+pub unsafe fn state_destroy_80732650(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -333,7 +333,7 @@ pub unsafe fn fn_80732650(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the BRRES/pane names and the parent call are explicit.
-pub unsafe fn fn_80731550(actor: usize) {
+pub unsafe fn load_rot_large(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_A,
@@ -391,7 +391,7 @@ pub unsafe fn fn_80731550(actor: usize) {
 ///
 /// # Confidence
 /// high - both pane names and both bindings are explicit.
-pub unsafe fn fn_80731610(actor: usize) {
+pub unsafe fn load_obj_dokan(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_B,
@@ -444,11 +444,11 @@ pub unsafe fn fn_80731610(actor: usize) {
 // ---------------------------------------------------------------------------
 //
 // The first seven bodies are the state machine of the `0xA08` rotating-dokan
-// actor built by [`fn_80730af0`]: the post-construction arm rebuild, the shared
+// actor built by [`class_init_80730af0`]: the post-construction arm rebuild, the shared
 // scale clamp, the camera-visibility test, the countdown handler that arms
 // descriptor `0x80830CA0`, and the two `0x200`-step arm sweeps that end on
 // `0x80830CE0` / `0x80830C60`. Those three descriptors are the ones
-// [`fn_807323d0`] registers, so the state attribution is literal; the existing
+// [`register_states`] registers, so the state attribution is literal; the existing
 // pass calls the same `0xA08` family `daRotDokan_c`, and neither name is
 // asserted here beyond the descriptor addresses.
 //
@@ -491,7 +491,7 @@ pub unsafe fn fn_80731610(actor: usize) {
 ///
 /// # Side effects
 /// Writes sixteen actor fields, calls the two translated model loaders
-/// [`fn_80731550`]/[`fn_80731610`], binds five animation records and switches
+/// [`load_rot_large`]/[`load_obj_dokan`], binds five animation records and switches
 /// the `+0x394` animator to descriptor `0x80830C60`.
 ///
 /// # Safety
@@ -526,8 +526,8 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
 
     // observed: the export prints `FUN_80731550()` with the receiver dropped;
     // both loaders take the actor in r3 (see their own exports).
-    crate::platform::in_frame(crate::platform::rel(0x8073_1550u32), || fn_80731550(actor));
-    crate::platform::in_frame(crate::platform::rel(0x8073_1610u32), || fn_80731610(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8073_1550u32), || load_rot_large(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8073_1610u32), || load_obj_dokan(actor));
 
     DaRotDokanCannon::at(actor).set_mode((0xFF as u8) as i8);
     let armed = DaRotDokanCannon::at(actor).armed();
@@ -628,7 +628,7 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every offset and the `0x807CD710` (= `1.0f`) constant are literal.
-pub unsafe fn fn_80731c60(actor: usize) {
+pub unsafe fn reset_scales(actor: usize) {
     let unit = platform::read_u32(crate::platform::rel(0x807C_D710)); // observed: 0x3F800000, 1.0f
     DaRotDokanCannon::at(actor).set_phase((1) as i32);
     DaRotDokanCannon::at(actor).set_ring_index(0);
@@ -646,7 +646,7 @@ pub unsafe fn fn_80731c60(actor: usize) {
 
 /// Steps one arm scale toward its limit.
 ///
-/// This is the twin of [`fn_8072e800`] on the neighbouring pedestal: the same
+/// This is the twin of [`rot_cannon_step_arm_value`] on the neighbouring pedestal: the same
 /// two-sided clamp, the same "reached" return, a different direction byte and a
 /// floor of `1.0f` instead of zero.
 ///
@@ -673,7 +673,7 @@ pub unsafe fn fn_80731c60(actor: usize) {
 /// # Confidence
 /// medium - the C prints both scalars as `double`; the callers load
 /// single-precision constants, so the body is reconstructed with `f32`.
-pub unsafe fn fn_80731cb0(limit: f32, step: f32, actor: usize, value: usize) -> u32 {
+pub unsafe fn step_scale_80731cb0(limit: f32, step: f32, actor: usize, value: usize) -> u32 {
     let mut reached = 0u32;
     let mut next;
     if DaRotDokanCannon::at(actor).direction() == 0 {
@@ -717,7 +717,7 @@ pub unsafe fn fn_80731cb0(limit: f32, step: f32, actor: usize, value: usize) -> 
 /// # Confidence
 /// high - the four `fsubs`/`fadds` bounds and the `>> 31` normalisation are
 /// literal; `0x80429E00` is a pointer (the export prints `lwz` before `+0x38`).
-pub unsafe fn fn_80731f30(actor: usize) -> u32 {
+pub unsafe fn is_in_camera_80731f30(actor: usize) -> u32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_D71C));
     let camera_x = DBgParameter::at(scene).x();
@@ -766,7 +766,7 @@ pub unsafe fn fn_80731f30(actor: usize) -> u32 {
 /// image, and every call argument register is written before its `bl`. The
 /// first `0x80064610` argument is the literal `0x15B` (the spec's
 /// `id + 0x15B` does not appear in the stream).
-pub unsafe fn fn_807318f0(this: usize) {
+pub unsafe fn spawn_bursts(this: usize) {
     // observed: 0x807CD750 = [5, 4, 6, 7] (diagonal), 0x807CD760 = [3, 1, 2, 0].
     const IDS_DIAGONAL: [u32; 4] = [5, 4, 6, 7];
     const IDS_PLAIN: [u32; 4] = [3, 1, 2, 0];
@@ -953,7 +953,7 @@ pub unsafe fn fn_807318f0(this: usize) {
 /// calls are literal; the only quantiser use is the pinned
 /// `GQR3 = 0x00050005` (unsigned 16-bit, scale 0) for the four single-element
 /// `psq_l` loads.
-pub unsafe fn fn_807310c0(this: usize) {
+pub unsafe fn pose_anchor_holders(this: usize) {
     // observed: 0x807CD740 is 1/256, the trig-table domain scale.
     let scale = platform::read_f32(crate::platform::rel(0x807C_D740));
     let yaw = DaRotDokanCannon::at(this).yaw();
@@ -1019,7 +1019,7 @@ pub unsafe fn fn_807310c0(this: usize) {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_80730ba0(this: usize, count: u32) -> usize {
+pub unsafe fn destroy_80730ba0(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -1088,9 +1088,9 @@ pub unsafe fn fn_80731fb0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `0x807CD740` is `1/256` and `0x807CD728` is `40.0`, the two trig
-/// calls are the same cosine/sine pair [`fn_807318f0`] already uses on GQR3
+/// calls are the same cosine/sine pair [`spawn_bursts`] already uses on GQR3
 /// (`(u16) as f32`), and both arm gates are literal.
-pub unsafe fn fn_80731780(this: usize) {
+pub unsafe fn move_selected_arm(this: usize) {
     // observed: 0xA04 is the mode byte; 0xFF means "not armed".
     let mode = DaRotDokanCannon::at(this).mode();
     if mode == -1 {
@@ -1121,7 +1121,7 @@ pub unsafe fn fn_80731780(this: usize) {
         DaRotDokanCannon::at(this).anchor_z(),
     ]);
     // inferred: 0x80237C40 is the cosine helper and 0x80237BD0 the sine helper;
-    // the x/cosine and y/sine pairing matches fn_807318f0.
+    // the x/cosine and y/sine pairing matches spawn_bursts.
     let cosine = f32_of_f32(0x8023_7C40, theta);
     point[0] += radius * cosine;
     let sine = f32_of_f32(0x8023_7BD0, theta);
@@ -1179,7 +1179,7 @@ pub unsafe fn fn_80731780(this: usize) {
 /// `_savegpr_27`/`_restgpr_27` helpers and are not emitted. Only the
 /// decompose/recompose/translate split of the three `0x8024` `1xxx` callees is
 /// inherited from the merged siblings [`fn_80722180`]/[`fn_807268c0`].
-pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usize) {
+pub unsafe fn position_gun_part(this: usize, _unused: u32, node: usize, resource: usize) {
     // unknown: 0x8023B300(resource) resolves the resource's root object.
     let object = abi_call1!(0x8023_B300, resource) as usize;
     let name_offset = DaRotDokanCannonObject::at(object).unk_8();
@@ -1261,7 +1261,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
 /// high - `addi r31,r3,0x4D8`, `addi r30,r30,1`, `addi r31,r31,0xE4` and
 /// `cmpwi cr0,30,r30,5` / `bge` fix the range, stride and count; `li r3,1` is
 /// the return value.
-pub unsafe fn fn_80731330(this: usize) -> u32 {
+pub unsafe fn reset_arm_slots(this: usize) -> u32 {
     let mut slot = this + DaRotDokanCannon::OFFSET_ARM_RECORDS;
     let mut index = 0;
     loop {
@@ -1306,7 +1306,7 @@ pub unsafe fn fn_80731330(this: usize) -> u32 {
 /// # Confidence
 /// high - all three guards, the `0xE4` row stride, the `0x10` bit and both
 /// calls are explicit; the character-getter pattern matches [`fn_806eae50`].
-pub unsafe fn fn_807316f0(this: usize, rider: usize) {
+pub unsafe fn latch_rider_character(this: usize, rider: usize) {
     let state = DActor::at(rider).kind();
     let row = DaRotDokanCannon::at(this).selected_arm() as isize;
     let flags = platform::read_u32((this as isize + row * 0xE4 + 0x5B0) as usize);
@@ -1324,7 +1324,7 @@ pub unsafe fn fn_807316f0(this: usize, rider: usize) {
 ///
 /// This is the per-frame stepper for the `0xA08` acting object's arm/scale
 /// machine. Phase `+0x9E4` selects the work: phase `1` steps both arm slots
-/// through [`fn_80731cb0`] (`1.5`/`0.08` for `+0x9AC`, `0.75`/`0.04` for
+/// through [`step_scale_80731cb0`] (`1.5`/`0.08` for `+0x9AC`, `0.75`/`0.04` for
 /// `+0x9A8`), counts the gates that already finished, and when both are done
 /// clears the two latch words, toggles `+0x9F8` and - if the toggle produced
 /// `0` - arms phase `2`. Phase `2` either seeds both slots with the `1.15` /
@@ -1365,8 +1365,8 @@ pub unsafe fn fn_807316f0(this: usize, rider: usize) {
 /// are literal. The floats come from the `r30 = 0x807CD6C8` table:
 /// `+0xB8 = 1.5`, `+0xBC = 0.08`, `+0xC0 = 0.75`, `+0xC4 = 0.04`,
 /// `+0xC8 = 1.15`, `+0xCC = 1.075`, `+0x48 = 1.0`; `0x807CD710` is the `1.0`
-/// used by the sibling [`fn_80731c60`].
-pub unsafe fn fn_80731d10(this: usize) {
+/// used by the sibling [`reset_scales`].
+pub unsafe fn update_scale_anim_80731d10(this: usize) {
     let phase = DaRotDokanCannon::at(this).phase();
     if phase == 0 {
         return;
@@ -1376,7 +1376,7 @@ pub unsafe fn fn_80731d10(this: usize) {
         if DaRotDokanCannon::at(this).arm_b_done() == 0 {
             // observed: `lfs f1,0xb8(r30)` / `lfs f2,0xbc(r30)` with
             // `r30 = 0x807CD6C8`, i.e. 1.5 / 0.08.
-            if fn_80731cb0(
+            if step_scale_80731cb0(
                 platform::read_f32(crate::platform::rel(0x807C_D780)), // 1.5
                 platform::read_f32(crate::platform::rel(0x807C_D784)), // 0.08
                 this,
@@ -1391,7 +1391,7 @@ pub unsafe fn fn_80731d10(this: usize) {
         }
         if DaRotDokanCannon::at(this).arm_a_done() == 0 {
             // observed: `lfs f1,0xc0(r30)` / `lfs f2,0xc4(r30)`, 0.75 / 0.04.
-            if fn_80731cb0(
+            if step_scale_80731cb0(
                 platform::read_f32(crate::platform::rel(0x807C_D788)), // 0.75
                 platform::read_f32(crate::platform::rel(0x807C_D78C)), // 0.04
                 this,

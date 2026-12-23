@@ -238,6 +238,6 @@ pub unsafe fn ddyl_resource_start() {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_8008f610() -> u32 {
+pub unsafe fn d_dyl_unlink() -> u32 {
     1
 }

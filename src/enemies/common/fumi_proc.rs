@@ -61,7 +61,7 @@ pub unsafe fn fn_800a2b20(context: u32, actor: usize, mode: u32) -> u32 {
 /// State query: read the candidate's `+0x38C` kind and delegate to the matching
 /// evaluator.
 ///
-/// The query block is the same three-word shape used by [`fn_800964a0`]:
+/// The query block is the same three-word shape used by [`d_en_enfumi_check`]:
 /// `[desc + 8]` is the object pointer, `[object + 4]` the candidate whose
 /// `+0x38C` byte selects the evaluator. `1` runs [`fn_800a2a20`], `2` runs
 /// `0x800A2B20`, anything else answers `0` without a call. `this`, `desc` and
@@ -81,7 +81,7 @@ pub unsafe fn fn_800a2b20(context: u32, actor: usize, mode: u32) -> u32 {
 /// # Arguments
 /// - `this`: query object, forwarded as `r3`.
 /// - `desc`: the three-word descriptor block (`+8` = object pointer).
-/// - `flag`: forwarded as `r5`; `1` at the [`fn_800964a0`] call site.
+/// - `flag`: forwarded as `r5`; `1` at the [`d_en_enfumi_check`] call site.
 ///
 /// # Returns
 /// The evaluator's answer, or `0` when the candidate kind is neither `1` nor

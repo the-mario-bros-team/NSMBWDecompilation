@@ -43,7 +43,7 @@ use crate::game::layouts::{ModelPlayBase};
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
-pub unsafe fn fn_80627c40(actor: usize) -> usize {
+pub unsafe fn model_play_manager_construct(actor: usize) -> usize {
     let model_play_manager = DModelPlayManager::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -200,7 +200,7 @@ pub unsafe fn fn_80628940(this: usize, index: i32, kind: i32) -> i32 {
 /// # Confidence
 /// high - the callee arguments and both stores are literal; [`fn_80628770`] is
 /// the same body the export calls as `FUN_80628770()`.
-pub unsafe fn fn_80629770(this: usize) {
+pub unsafe fn model_play_manager_initialize_state_coin_count_down(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let handle = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
     let row = fn_80628770(this);
@@ -231,7 +231,7 @@ pub unsafe fn fn_80629770(this: usize) {
 ///
 /// # Confidence
 /// high - the message id and the store are literal.
-pub unsafe fn fn_806298e0(this: usize) {
+pub unsafe fn model_play_manager_initialize_state_coin_pay_out_anime_end_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA9, 1);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
@@ -259,7 +259,7 @@ pub unsafe fn fn_806298e0(this: usize) {
 ///
 /// # Confidence
 /// high - the index call, the `rlwinm` scale and the store are literal.
-pub unsafe fn fn_80629980(this: usize) {
+pub unsafe fn model_play_manager_finalize_state_coin_pay_out_anime_end_wait(this: usize) {
     let row = fn_80628770(this);
     platform::write_u32(this + (row as u32).wrapping_mul(0x20) as usize + 0x1D4, 3);
 }
@@ -285,7 +285,7 @@ pub unsafe fn fn_80629980(this: usize) {
 ///
 /// # Confidence
 /// high - both the call arguments and the store are literal.
-pub unsafe fn fn_80628f20(this: usize) {
+pub unsafe fn model_play_manager_initialize_state_key_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
     abi_call3!(0x800B_44D0, platform::read_u32(cell + 0x25C), 0, 0);
@@ -317,7 +317,7 @@ pub unsafe fn fn_80628f20(this: usize) {
 /// medium - `0x80628610`'s export prints no parameters, so it is called with the
 /// untouched receiver `r3 = this`; the two byte tests and the message are
 /// literal.
-pub unsafe fn fn_80628ea0(this: usize) {
+pub unsafe fn model_play_manager_execute_state_on_stage_end_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     abi_call1!(crate::platform::rel(0x8062_8610), this);
     if platform::read_u8(ptr_at(this + 0xB0) + 0x27F) == 0
@@ -350,7 +350,7 @@ pub unsafe fn fn_80628ea0(this: usize) {
 ///
 /// # Confidence
 /// high - the call arguments, the clear and the constant copy are literal.
-pub unsafe fn fn_806291a0(this: usize) {
+pub unsafe fn model_play_manager_finalize_state_key_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
     model_play_manager.set_unk_a81(0);
@@ -478,8 +478,8 @@ pub unsafe fn fn_80628790(this: usize) {
 ///
 /// # Confidence
 /// high - the index scale, both call arguments and the store are literal; the
-/// body is the same shape as [`fn_80628f20`].
-pub unsafe fn fn_806291f0(this: usize) {
+/// body is the same shape as [`model_play_manager_initialize_state_key_wait`].
+pub unsafe fn model_play_manager_initialize_state_succession_key_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
     abi_call3!(0x800B_44D0, platform::read_u32(cell + 0x25C), 0, 0);
@@ -510,7 +510,7 @@ pub unsafe fn fn_806291f0(this: usize) {
 /// # Confidence
 /// medium - every read and store is literal; the roles of `+0x28C`/`+0x290` are
 /// inferred from the two mutually exclusive values.
-pub unsafe fn fn_80629460(this: usize) {
+pub unsafe fn model_play_manager_initialize_state_confirmation_window_on_stage_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let owner = model_play_manager.unk_e0() as usize;
     let owner_view = ModelPlayBase::at(owner);
@@ -556,7 +556,7 @@ pub unsafe fn fn_80629460(this: usize) {
 ///
 /// # Confidence
 /// high - both stores, the index scale and all three call sites are literal.
-pub unsafe fn fn_8062a040(this: usize) {
+pub unsafe fn model_play_manager_initialize_state_exit_end_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     platform::write_u32(model_play_manager.unk_b0() as usize + 0x284, 4);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
@@ -599,7 +599,7 @@ pub unsafe fn fn_8062a040(this: usize) {
 /// # Confidence
 /// high - the table, the 16-way gate and the weight/page arithmetic are all
 /// literal in the image.
-pub unsafe fn fn_80628a00(this: usize) {
+pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     // observed: two blocks of 32 state words at +0x1D4, stride 0x20 / 0x400.
     for block in 0..2usize {
@@ -736,7 +736,7 @@ pub unsafe fn fn_80628a00(this: usize) {
 /// medium - every nibble, bound, sound id, descriptor and gate is literal; the
 /// third argument of `0x80628940` is `r5`, which still holds the input nibble at
 /// the call site `0x80629030` even though the export prints two arguments.
-pub unsafe fn fn_80628f70(board: usize) {
+pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
     // observed: `*(int *)(_DAT_80429f50 + 4)` is the current pad record.
     let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4) as usize;
     let bits = platform::read_u32(pad + 0x1C) & 0xF;
@@ -775,7 +775,7 @@ pub unsafe fn fn_80628f70(board: usize) {
     let window = platform::read_u32(0x8042_A468);
     if vmethod1(window as usize, 0x20, 0x900) == 0 {
         // unknown: 0x800B53A0 is an input/message gate; the export reads r3
-        // although `fn_800b53a0` declares no return value.
+        // although `d_game_com_chk_cancel_button` declares no return value.
         if abi_call1!(0x800B_53A0, 0) != 0 {
             vmethod1(board + 0x74, 0x18, crate::platform::rel(0x8082_5F20));
         }
@@ -847,7 +847,7 @@ pub unsafe fn fn_80628f70(board: usize) {
 /// # Confidence
 /// high - the `0x4`/`0x8` flag rules, the `0x900` request, the `0x800B53A0`
 /// fallback and the `0x80825C60` descriptor are literal.
-pub unsafe fn fn_80629530(this: usize) {
+pub unsafe fn model_play_manager_execute_state_confirmation_select(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let state = model_play_manager.unk_e0() as usize;
     let owner_view = ModelPlayBase::at(state);
@@ -924,8 +924,8 @@ pub unsafe fn fn_80629530(this: usize) {
 /// bounds, the sound id and the three descriptor addresses are read straight
 /// out of the words `0x80629264..0x806293C4`; the third argument of `0x80628940`
 /// is the untouched `r5` nibble at `0x8062936c`, exactly as in the sibling
-/// [`fn_80628f70`].
-pub unsafe fn fn_80629240(this: usize) {
+/// [`model_play_manager_execute_state_key_wait`].
+pub unsafe fn model_play_manager_execute_state_succession_key_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     // observed: `*(int *)(_DAT_80429f50 + 4)` is the current pad record.
     let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4) as usize;
@@ -1190,7 +1190,7 @@ pub unsafe fn fn_806288b0(this: usize) {
 /// `0x2E8`), the `+0x74`/`+0x18` vtable slot and the `fn_80628770` row index are
 /// literal; the descriptor identities come from the translated registration
 /// table in `fn_8062a2c0`.
-pub unsafe fn fn_806296a0(this: usize) {
+pub unsafe fn model_play_manager_execute_state_confirmation_select_decision_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     if platform::read_u8(model_play_manager.unk_e0() as usize + 0x295) != 0 {
         return;
@@ -1244,7 +1244,7 @@ pub unsafe fn fn_806296a0(this: usize) {
 /// # Confidence
 /// high - every load offset, the byte packing, the four call arguments and the
 /// `+0x74`/`+0x18` vtable slot are literal in the raw words.
-pub unsafe fn fn_80629a30(this: usize) {
+pub unsafe fn model_play_manager_execute_state_model_play_start_setup(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let row = fn_80628770(this);
     let cell = this + (row as u32).wrapping_mul(0x20) as usize;

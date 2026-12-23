@@ -860,7 +860,7 @@ pub unsafe fn fn_8003e900(this: usize) {
 /// # Confidence
 /// high - both names, the `0xC` / bit-15 / type-3 condition, the `-8.0f`
 /// adjustment and the five spawn operands are literal. `0x80024DE0` is the
-/// same effect pair without the probe, already translated as [`fn_80024de0`].
+/// same effect pair without the probe, already translated as [`da_en_bros_base_landon_effect`].
 pub unsafe fn fn_8003eb50(offset: f32, this: usize) {
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + offset;

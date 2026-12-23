@@ -2,8 +2,8 @@
 //! Its four registered states are UDfly (up-down flight), LRfly (left-right flight), PataJ (dive) and PataJTurn (jump turn); register_pata_states names them.
 //! The state word is 4 in UDfly, 3 in LRfly and 2 in the dive; each state's init function sets it.
 //! Models: a body model with the flyA clip and skl_root_shell node, plus a wing model with the wing_pata clip, each with an animation holder.
-//! Per-frame code: fn_80ae26c0 (UDfly), fn_80ae2910 (LRfly), fn_80ae2b50 (dive) and fn_80ae2d00 (jump turn); the speed steps are fn_80ae22c0, fn_80ae2330, fn_80ae23a0 and fn_80ae2410, and the wing swing is fn_80ae2250.
-//! Start at fn_80ae26c0 and fn_80ae2b50 for the state logic, and at fn_80ae15b0 for construction.
+//! Per-frame code: da_en_pata_execute_state_u_dfly (UDfly), da_en_pata_execute_state_l_rfly (LRfly), da_en_pata_execute_state_pata_j (dive) and da_en_pata_execute_state_pata_j_turn (jump turn); the speed steps are fn_80ae22c0, fn_80ae2330, fn_80ae23a0 and fn_80ae2410, and the wing swing is fn_80ae2250.
+//! Start at da_en_pata_execute_state_u_dfly and da_en_pata_execute_state_pata_j for the state logic, and at da_en_pata_create_80ae15b0 for construction.
 
 #![allow(unused_imports)]
 
@@ -61,7 +61,7 @@ const F_1_5: usize = W145_F32_80B30DA8;
 /// # Confidence
 /// medium - every store and table is literal; the role of bit 8 of `+0x4` is
 /// inferred as the reversed-spawn direction.
-pub unsafe fn fn_80ae25e0(this: usize) {
+pub unsafe fn da_en_pata_initialize_state_u_dfly(this: usize) {
     let pata = DaEnPata::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -115,7 +115,7 @@ pub unsafe fn fn_80ae25e0(this: usize) {
 ///
 /// # Confidence
 /// high - the three phases, the timers and the latch release are literal.
-pub unsafe fn fn_80ae26c0(this: usize) {
+pub unsafe fn da_en_pata_execute_state_u_dfly(this: usize) {
     let pata = DaEnPata::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -176,7 +176,7 @@ pub unsafe fn fn_80ae26c0(this: usize) {
 /// # Confidence
 /// medium - the tables, the flip and every store are literal; the role of bit
 /// 8 of `+0x4` is inferred as the reversed-spawn direction.
-pub unsafe fn fn_80ae2800(this: usize) {
+pub unsafe fn da_en_pata_initialize_state_l_rfly(this: usize) {
     let pata = DaEnPata::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -237,7 +237,7 @@ pub unsafe fn fn_80ae2800(this: usize) {
 /// # Confidence
 /// medium - every call and store is literal; `0x80AE2250` is not translated
 /// (it is `GQR`-scaled), so its effect on `+0xB0`/`+0xAA8` is not reproduced.
-pub unsafe fn fn_80ae2910(this: usize) {
+pub unsafe fn da_en_pata_execute_state_l_rfly(this: usize) {
     let pata = DaEnPata::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -299,7 +299,7 @@ pub unsafe fn fn_80ae2910(this: usize) {
 /// # Confidence
 /// medium - every table and store is literal; the `0x80B76F90` record is
 /// identified only by address.
-pub unsafe fn fn_80ae2a70(this: usize) {
+pub unsafe fn da_en_pata_initialize_state_pata_j(this: usize) {
     let pata = DaEnPata::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -349,7 +349,7 @@ pub unsafe fn fn_80ae2a70(this: usize) {
 /// medium - every call, mask and store is literal; the individual base steps
 /// are identified only by address, and `+0xB8` is read as the snapped height
 /// from its use.
-pub unsafe fn fn_80ae2b50(this: usize) {
+pub unsafe fn da_en_pata_execute_state_pata_j(this: usize) {
     let pata = DaEnPata::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -422,7 +422,7 @@ pub unsafe fn fn_80ae2b50(this: usize) {
 /// # Confidence
 /// medium - every call, mask and store is literal; the individual base steps
 /// are identified only by address.
-pub unsafe fn fn_80ae2d00(this: usize) {
+pub unsafe fn da_en_pata_execute_state_pata_j_turn(this: usize) {
     let pata = DaEnPata::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -547,7 +547,7 @@ pub unsafe fn register_pata_states() {
 /// # Confidence
 /// high - the size, every offset and both helper vtables are literal; the
 /// `-0x7FCD6764` literal in the export is the `0x8032989C` vtable.
-pub unsafe fn fn_80ae15b0() -> usize {
+pub unsafe fn da_en_pata_create_80ae15b0() -> usize {
     let this = call1(F_BASE_NW, 0xAB0) as usize;
     if this == 0 {
         return this;
@@ -616,9 +616,9 @@ pub unsafe fn fn_80ae15b0() -> usize {
 /// medium - the guard, the release and the return are literal; the base call
 /// is printed without arguments, so its receiver is inferred from the register
 /// it can only still hold at that point.
-pub unsafe fn fn_80ae19b0(this: usize) -> u32 {
+pub unsafe fn da_en_pata_draw_80ae19b0(this: usize) -> u32 {
     let pata = DaEnPata::at(this);
-    platform::in_frame(rel(0x80AD_0070u32), || fn_80ad0070(this));
+    platform::in_frame(rel(0x80AD_0070u32), || da_en_noko_draw_80ad0070(this));
     if pata.state() > 1 {
         invoke_slot(pata.wing_model_addr() as usize, 0x14);
     }
@@ -998,7 +998,7 @@ pub unsafe fn fn_80ae2570(frame: f64, actor: usize, name: u32, flag: u32) {
 /// # Confidence
 /// high - the guard, the two calls and the `> 0` test are literal, and the
 /// callback is installed four times by `0x80AE3080`.
-pub unsafe fn fn_80ae33c0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_pata_create_80ae33c0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1028,7 +1028,7 @@ pub unsafe fn fn_80ae33c0(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn fn_80ae34e0(actor: usize, free: u32) {
+pub unsafe fn da_en_pata_draw_80ae34e0(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
@@ -1052,7 +1052,7 @@ pub unsafe fn fn_80ae34e0(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AE34E0`.
-pub unsafe fn fn_80ae3510(actor: usize, free: u32) {
+pub unsafe fn da_en_pata_pre_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 

@@ -36,7 +36,7 @@ use crate::game::layouts::{DaChengeBlock};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `daCastleLemmyThrowBall_c` state table.
-pub unsafe fn fn_80673da0() -> usize {
+pub unsafe fn class_init_80673da0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3C0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110.

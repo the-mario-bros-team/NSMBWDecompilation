@@ -30,7 +30,7 @@ use crate::game::layouts::{DLogoScreen};
 ///
 /// # Confidence
 /// high - the three actions and the vtable address are literal.
-pub unsafe fn fn_8010efa0(this: usize) -> usize {
+pub unsafe fn logo_screen_ct(this: usize) -> usize {
     let logo_screen = DLogoScreen::at(this);
     platform::call0(FUN_8006C420);
     platform::write_u32(this + crate::game::layouts::DLogoScreen::OFFSET_VPTR, W97_VTABLE_80322DD0 as u32);
@@ -46,7 +46,7 @@ pub unsafe fn fn_8010efa0(this: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/8010f340_FUN_8010f340.c`
 ///
 /// # Arguments
-/// * `this` - overlay object built by [`fn_8010efa0`].
+/// * `this` - overlay object built by [`logo_screen_ct`].
 ///
 /// # Returns
 /// `1`, always.
@@ -62,7 +62,7 @@ pub unsafe fn fn_8010efa0(this: usize) -> usize {
 /// high - both guards, the prepare call and the slot offset are literal; the
 /// vtable pointer is read from `+0x78` while the receiver is `+0x70`, exactly
 /// as printed.
-pub unsafe fn fn_8010f340(this: usize) -> u32 {
+pub unsafe fn logo_screen_execute(this: usize) -> u32 {
     let logo_screen = DLogoScreen::at(this);
     if logo_screen.unk_208() != 0 && logo_screen.unk_209() != 0 {
         platform::call1(W97_FUN_800C9560, (this + 0x70) as u32);
@@ -80,7 +80,7 @@ pub unsafe fn fn_8010f340(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8010f3a0_FUN_8010f3a0.c`
 ///
 /// # Arguments
-/// * `this` - overlay object built by [`fn_8010efa0`].
+/// * `this` - overlay object built by [`logo_screen_ct`].
 ///
 /// # Returns
 /// `1`, always.
@@ -95,7 +95,7 @@ pub unsafe fn fn_8010f340(this: usize) -> u32 {
 /// high - the guard pair and the call are literal; the export prints the
 /// callee through its `thunk_FUN_80163850` alias, so the target address is
 /// used directly.
-pub unsafe fn fn_8010f3a0(this: usize) -> u32 {
+pub unsafe fn logo_screen_draw(this: usize) -> u32 {
     let logo_screen = DLogoScreen::at(this);
     if logo_screen.unk_208() != 0 && logo_screen.unk_209() != 0 {
         platform::call1(W97_FUN_80163850, (this + 0x70) as u32);
@@ -129,7 +129,7 @@ pub unsafe fn fn_8010f3a0(this: usize) -> u32 {
 /// medium - the branch ladder and every call are literal; the language table
 /// addresses are the ones the export prints, and the string roles are inferred
 /// from their contents.
-pub unsafe fn fn_8010f0c0(object: usize) -> u32 {
+pub unsafe fn logo_screen_create_layout(object: usize) -> u32 {
     let logo_screen = DLogoScreen::at(object);
     if logo_screen.unk_208() != 0 {
         return 1;

@@ -28,7 +28,7 @@ use crate::game::layouts::{DaEnJumpdaiExtent, DaEnJumpdaiOther, DaEnJumpdaiRecA,
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `object` - storage allocated by [`fn_80a95d60`].
+/// * `object` - storage allocated by [`class_init_80a95d60`].
 ///
 /// # Returns
 /// `object`, so the allocation can be used as a constructor result.
@@ -42,7 +42,7 @@ use crate::game::layouts::{DaEnJumpdaiExtent, DaEnJumpdaiOther, DaEnJumpdaiRecA,
 /// # Confidence
 /// high - all offsets, both REL vtables and the three helper calls are
 /// explicit; only the base constructor `0x8009EB10` is unresolved.
-pub unsafe fn fn_80a95d90(object: usize) -> usize {
+pub unsafe fn da_en_jumpdai_c(object: usize) -> usize {
     // inferred: the base constructor takes the new object in `r3`.
     call1(FN_8009EB10, object as u32);
     platform::write_u32(object + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(VT_80B51274) as u32);
@@ -550,7 +550,7 @@ pub unsafe fn fn_80a97110(actor: usize) {
 ///
 /// # Confidence
 /// high - every call and store is explicit.
-pub unsafe fn fn_80a97370(actor: usize) {
+pub unsafe fn finalize_state_carry_up(actor: usize) {
     let player = call1(
         FN_8005F900,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32,
@@ -591,7 +591,7 @@ pub unsafe fn fn_80a97370(actor: usize) {
 /// # Confidence
 /// medium - the branches and stores are explicit; the state roles and
 /// `0x80129910`/`0x8006EF40` are inferred from their arguments.
-pub unsafe fn fn_80a973d0(actor: usize) {
+pub unsafe fn execute_state_carry_up(actor: usize) {
     let player = call1(
         FN_8005F900,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32,
@@ -662,7 +662,7 @@ pub unsafe fn fn_80a973d0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and every store are explicit; the flag meanings are
 /// inferred from the later steps.
-pub unsafe fn fn_80a97530(actor: usize) {
+pub unsafe fn initialize_state_carry_up_throw(actor: usize) {
     let player = call1(
         FN_8005F900,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32,
@@ -729,7 +729,7 @@ pub unsafe fn fn_80a97530(actor: usize) {
 /// # Confidence
 /// high - both branches, the side-shift mask and the double-scaled probe are
 /// explicit.
-pub unsafe fn fn_80a97650(actor: usize) {
+pub unsafe fn execute_state_carry_up_throw(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     crate::platform::in_frame(crate::platform::rel(0x80A9_7110u32), || fn_80a97110(actor));
@@ -792,7 +792,7 @@ pub unsafe fn fn_80a97650(actor: usize) {
 /// is raised, `+0x610` is cleared, `+0xE8` becomes `0.0`, and a non-zero
 /// `+0x440` is copied into `+0x5D8` with `+0x610` raised. The body then runs
 /// the `0x80097170` probe, clears `+0x5EC`, runs `0x80A97180`, lazily builds
-/// the `(9.0, 2.0)` vector at [`DAT_80B742B0`] and calls [`fn_80a969c0`] with id
+/// the `(9.0, 2.0)` vector at [`DAT_80B742B0`] and calls [`execute_state_move_80a969c0`] with id
 /// `0x12`.
 ///
 /// # Original
@@ -813,7 +813,7 @@ pub unsafe fn fn_80a97650(actor: usize) {
 /// # Confidence
 /// high - both branches, the lazy initialiser and the three calls are explicit;
 /// `0x80A969C0` keeps its address because its export is damaged.
-pub unsafe fn fn_80a977c0(actor: usize) {
+pub unsafe fn execute_state_move_80a977c0(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
@@ -1275,7 +1275,7 @@ pub unsafe fn fn_80a97180(this: usize) {
 /// medium - both arms, the `0x16` table, the `0x23C` block and the `0x3D`
 /// limit are literal; the two `+0x6C` vtable dispatches return an object whose
 /// first byte is used as the state id, and that class is not named.
-pub unsafe fn fn_80a969c0(actor: usize, row: i32, extent: usize) -> u32 {
+pub unsafe fn execute_state_move_80a969c0(actor: usize, row: i32, extent: usize) -> u32 {
     let mode = platform::read_u8(platform::read_u32(W152_PTR_8042A1C8) as usize + 0x120D);
     if mode.wrapping_sub(0x20) <= 2 {
         return 0;
@@ -1491,7 +1491,7 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
 ///
 /// The export declares the function `void` and prints the constructor without
 /// an argument. The allocation result is therefore forwarded to
-/// [`fn_80a95d90`] explicitly (`// inferred:`); the constructor leaves it in
+/// [`da_en_jumpdai_c`] explicitly (`// inferred:`); the constructor leaves it in
 /// `r3`, but this thunk discards it.
 ///
 /// # Original
@@ -1511,11 +1511,11 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
 /// # Confidence
 /// medium - the allocation and the guarded call are explicit; the constructor
 /// argument is recovered from the constructor body.
-pub unsafe fn fn_80a95d60() -> usize {
+pub unsafe fn class_init_80a95d60() -> usize {
     let object = call1(FN_801628C0, 0x670) as usize;
     if object != 0 {
         // inferred: `FUN_80a95d90` reads `param_1`, which Ghidra dropped.
-        crate::platform::in_frame(crate::platform::rel(0x80A9_5D90u32), || fn_80a95d90(object));
+        crate::platform::in_frame(crate::platform::rel(0x80A9_5D90u32), || da_en_jumpdai_c(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
@@ -1544,7 +1544,7 @@ pub unsafe fn fn_80a95d60() -> usize {
 /// `node` must be a live object when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a959a0`].
+/// high - identical to [`da_en_jugem_body_create_80a959a0`].
 pub unsafe fn fn_80a97ea0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
@@ -1579,7 +1579,7 @@ pub unsafe fn fn_80a97ea0(node: usize, count: i32) -> usize {
 /// `node` must be a live object when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a959a0`].
+/// high - identical to [`da_en_jugem_body_create_80a959a0`].
 pub unsafe fn fn_80a97f00(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
@@ -1655,7 +1655,7 @@ pub unsafe fn fn_80a98050(node: usize) -> usize {
 /// Compares the part of an object name after the last `:` with a supplied
 /// name.
 ///
-/// Same body as [`fn_80a95c40`], using the `0x802E1C40`/`0x802E1AB4` pair.
+/// Same body as [`da_en_jugem_body_post_delete`], using the `0x802E1C40`/`0x802E1AB4` pair.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a98130` at `0x80A98130` (136 bytes)

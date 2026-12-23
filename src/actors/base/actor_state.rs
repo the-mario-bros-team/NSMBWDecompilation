@@ -4,7 +4,7 @@
 //! the template code that calls a state's methods on the actor and walks the
 //! chain of state IDs a subclass overrides.
 //!
-//! Start at [`fn_80066fc0`], the constructor, then [`fn_80067770`] (entering a
+//! Start at [`d_actor_state_ctor`], the constructor, then [`s_f_state_id_d_actor_state_initialize_state`] (entering a
 //! state). Original address range `0x80066FC0..0x80067F20`.
 
 #![allow(unused_imports)]
@@ -43,7 +43,7 @@ use crate::game::player::*;
 /// high - every stored word was read off `0x80066FD8..0x80067044`; the
 /// four-argument build call takes `(+0x3AC, +0x398, +0x39C, 0x80377A04)` in
 /// `r3..r6`.
-pub unsafe fn fn_80066fc0(this: usize) -> usize {
+pub unsafe fn d_actor_state_ctor(this: usize) -> usize {
     platform::call1(W92_BASE_CTOR_80064110, this as u32);
 
     platform::write_u32(this + DActorState::OFFSET_VPTR, VTABLE_8030ECA0_B);
@@ -93,7 +93,7 @@ pub unsafe fn fn_80066fc0(this: usize) -> usize {
 /// # Confidence
 /// high - one guard, one signed compare and one call, all visible in
 /// `0x800670A0..0x800670DC`.
-pub unsafe fn fn_800670a0(this: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_fct_d_actor_state_dtor(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(DEALLOC_802B9280, this as u32);
     }
@@ -131,7 +131,7 @@ pub unsafe fn fn_800670a0(this: usize, count: i32) -> usize {
 /// high - both `addic.` guards, the zero count, the two `li r4,0` argument
 /// setups and the `cr7` count test were verified in
 /// `0x800671B0..0x80067224`.
-pub unsafe fn fn_800671b0(this: usize, count: i32) -> usize {
+pub unsafe fn d_actor_state_dtor(this: usize, count: i32) -> usize {
     if this != 0 {
         if this + 0x394 != 0 && this + 0x3AC != 0 {
             platform::call2(W72_MEMBER_RELEASE_8015F9F0, (this + 0x3AC) as u32, 0);
@@ -196,7 +196,7 @@ pub unsafe fn fn_800671b0(this: usize, count: i32) -> usize {
 /// high - the argument reshuffle and the `+0x18` descriptor offset are
 /// literal; `interface_call3` resolves that descriptor and forwards
 /// `(second, second, first)`.
-pub unsafe fn fn_80067740(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_actor_state_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -210,7 +210,7 @@ pub unsafe fn fn_80067740(first: u32, second: u32) {
 /// - Prologue 16 bytes, `blr` at `0x8006779C`; real extent 0x30 = 48 bytes.
 ///
 /// # Arguments
-/// As [`fn_80067740`], except the descriptor word is at `first + 0x0C`.
+/// As [`s_f_state_id_d_actor_state_execute_state`], except the descriptor word is at `first + 0x0C`.
 ///
 /// # Returns
 /// Nothing.
@@ -219,12 +219,12 @@ pub unsafe fn fn_80067740(first: u32, second: u32) {
 /// Calls `0x802DCBFC(second, second, first)` with `r12 = first + 0x0C`.
 ///
 /// # Safety
-/// As [`fn_80067740`], with the descriptor at `first + 0x0C`.
+/// As [`s_f_state_id_d_actor_state_execute_state`], with the descriptor at `first + 0x0C`.
 ///
 /// # Confidence
-/// high - same shape as [`fn_80067740`]; only the `+0x0C` descriptor offset
+/// high - same shape as [`s_f_state_id_d_actor_state_execute_state`]; only the `+0x0C` descriptor offset
 /// differs.
-pub unsafe fn fn_80067770(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_actor_state_initialize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0xc, second, first);
 }
 
@@ -258,7 +258,7 @@ pub unsafe fn fn_80067770(first: u32, second: u32) {
 /// # Confidence
 /// high - the release call, the flag test and the returned `r3` are literal; the
 /// duplicated branch is preserved in prose as a known no-op.
-pub unsafe fn fn_80067a80(this: usize, delete_flag: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_actor_state_dtor(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
         platform::call2(W72_RELEASE_8015F800, this as u32, 0);
         if delete_flag > 0 {
@@ -295,7 +295,7 @@ pub unsafe fn fn_80067a80(this: usize, delete_flag: i32) -> usize {
 /// `0x80067E38` (real body 216 bytes; 220 in `functions.tsv` with the pad).
 ///
 /// Symbol: `sFStateVirtualID_c<dActorState_c>::number() const`
-pub unsafe fn fn_80067d60(object: usize) {
+pub unsafe fn s_f_state_virtual_id_d_actor_state_number(object: usize) {
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
@@ -308,7 +308,7 @@ pub unsafe fn fn_80067d60(object: usize) {
         parent = child;
         stage += 1;
     }
-    let released = fn_80067e40(parent);
+    let released = s_f_state_virtual_id_d_actor_state_super_id(parent);
     platform::call1(FN_8015F930_D, released as u32);
 }
 
@@ -331,12 +331,12 @@ pub unsafe fn fn_80067d60(object: usize) {
 /// result of the recursive walk from the sixth link.
 ///
 /// # Confidence
-/// high - same literal stage pattern as [`fn_80067c80`], with the recursion
+/// high - same literal stage pattern as [`s_f_state_virtual_id_d_actor_multi_state_super_id`], with the recursion
 /// target `0x80067E40`. Prologue 16 bytes, `blr` at `0x80067F1C` (real body
 /// 220 bytes; 224 in `functions.tsv` with the pad).
 ///
 /// Symbol: `sFStateVirtualID_c<dActorState_c>::superID() const`
-pub unsafe fn fn_80067e40(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_actor_state_super_id(object: usize) -> usize {
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
@@ -349,5 +349,5 @@ pub unsafe fn fn_80067e40(object: usize) -> usize {
         parent = child;
         stage += 1;
     }
-    fn_80067e40(parent)
+    s_f_state_virtual_id_d_actor_state_super_id(parent)
 }

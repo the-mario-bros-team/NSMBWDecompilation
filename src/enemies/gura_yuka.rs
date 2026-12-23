@@ -11,7 +11,7 @@ use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnGuraYu
 
 /// daEnGuraYuka_c::StateID_Wait (states.txt).
 const STATE_GURA_YUKA_WAIT: usize = 0x80B7_28D0;
-/// Vertical pos_change threshold (-0.125) at or below which the lift plays sound 0x2C6 (fn_80a6e080).
+/// Vertical pos_change threshold (-0.125) at or below which the lift plays sound 0x2C6 (da_en_gura_yuka_execute_state_wait).
 const SOUND_FALL_SPEED: usize = 0x80B2_D9C8;
 /// Float added to the lift offset for each accepted neighbour (-0.1, fn_80a6d780).
 const LIFT_STEP: usize = 0x80B2_D974;
@@ -33,7 +33,7 @@ const OFFSET_LOW: usize = 0x80B2_D990;
 const OFFSET_HIGH: usize = 0x80B2_D994;
 /// Gain (-0.0024) turning the spring offset into the spring term (fn_80a6db60).
 const SPRING_GAIN: usize = 0x80B2_D998;
-/// The 4.0 subtracted from the world Y for the second holder matrix (fn_80a6de90).
+/// The 4.0 subtracted from the world Y for the second holder matrix (da_en_gura_yuka_draw).
 const MATRIX_Y_OFFSET: usize = 0x80B2_D9C4;
 
 
@@ -69,7 +69,7 @@ const MATRIX_Y_OFFSET: usize = 0x80B2_D9C4;
 /// # Confidence
 /// medium - the flow and every store are explicit; the sound trigger and the
 /// bitmask meaning are inferred from the fields around them.
-pub unsafe fn fn_80a6e080(actor: usize) {
+pub unsafe fn da_en_gura_yuka_execute_state_wait(actor: usize) {
     let body = DBaseActor::at(actor);
     let lift = DaEnGuraYuka::at(actor);
     if crate::game::layouts::DBaseActor::at(actor as usize).pos_change().y() <= read_f32(crate::platform::rel(SOUND_FALL_SPEED)) {
@@ -178,7 +178,7 @@ pub unsafe fn register_gura_yuka_states() {
 ///
 /// # Confidence
 /// high - allocation size, vtable and every sub-object call are explicit.
-pub unsafe fn fn_80a6d580() -> usize {
+pub unsafe fn da_en_gura_yuka_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x4A0) as usize;
     if base != 0 {
         call1(D_ACTOR_STATE_CT, base as u32);
@@ -761,7 +761,7 @@ pub unsafe fn fn_80a6db60(actor: usize) {
 ///
 /// # Confidence
 /// high - every position, angle and matrix call is explicit.
-pub unsafe fn fn_80a6de90(actor: usize) -> u32 {
+pub unsafe fn da_en_gura_yuka_draw(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         body.pos().x(),
@@ -857,7 +857,7 @@ pub unsafe fn fn_80a6de90(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every release call and the free guard are explicit.
-pub unsafe fn fn_80a6e1b0(actor: usize, free_flag: i32) -> usize {
+pub unsafe fn da_en_gura_yuka_destruct(actor: usize, free_flag: i32) -> usize {
     if actor != 0 {
         if actor + DActorMultiState::OFFSET_STATE_MGR + 120 != 0 {
             call2(D_RIDE_CTR_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 120) as u32, 0);

@@ -11,7 +11,7 @@ use crate::game::bases::*;
 use super::common_ag::*;
 use crate::game::layouts::{DBaseActor, DaFallFire, FBase};
 
-/// The f32 seed written to the target block (+0x460..+0x468) and to +0xF0, and the timeout compared in fn_8067a7e0.
+/// The f32 seed written to the target block (+0x460..+0x468) and to +0xF0, and the timeout compared in da_fall_fire_execute_state_wait.
 const TIMER_SEED: usize = 0x807C_9408;
 /// The f32 blend passed to 0x80169F80 when the model is bound in fn_8067a1e0.
 const BIND_BLEND: usize = 0x807C_9454;
@@ -33,11 +33,11 @@ const BURST_EFFECT_NAME: usize = 0x807E_BE30;
 const ICEHIT_EFFECT_NAME: usize = 0x807E_BE40;
 /// Pointer table of Wm_la_magicattack effect names indexed by the variant (stride 4).
 const MAGIC_EFFECT_NAME_TABLE: usize = 0x807E_BEE8;
-/// Class vtable installed at +0x060 by fn_8067a000.
+/// Class vtable installed at +0x060 by da_fall_fire_c_class_init.
 const CLASS_VTABLE: usize = 0x807E_BF48;
 /// Word table of loader path ids indexed by the variant at +0x478 (stride 4).
 const LOADER_ID_TABLE: usize = 0x807F_BF38;
-/// Descriptor raised on the state manager at +0x394 when the timer expires (fn_8067a7e0).
+/// Descriptor raised on the state manager at +0x394 when the timer expires (da_fall_fire_execute_state_wait).
 const RAISE_STATE: usize = 0x8082_A2D8;
 
 /// Raises the timeout descriptor when the `+0x460` timer has expired.
@@ -62,7 +62,7 @@ const RAISE_STATE: usize = 0x8082_A2D8;
 ///
 /// # Confidence
 /// high - the comparison, the descriptor and the virtual call are literal.
-pub unsafe fn fn_8067a7e0(this: usize) {
+pub unsafe fn da_fall_fire_execute_state_wait(this: usize) {
     let elapsed = call_f32_1(PSVEC_MAG, (this + DaFallFire::OFFSET_TARGET_X) as u32);
     if platform::read_f32(crate::platform::rel(TIMER_SEED)) < elapsed {
         vmethod1(this + STATE_MGR, 0x18, crate::platform::rel(RAISE_STATE as u32));
@@ -93,7 +93,7 @@ pub unsafe fn fn_8067a7e0(this: usize) {
 /// medium - the effect and sound calls are literal; `0x8067A520` is left as an
 /// address-only call because its paired-single lanes are not recoverable, and
 /// the export drops its `this` argument.
-pub unsafe fn fn_8067a840(this: usize) {
+pub unsafe fn da_fall_fire_initialize_state_move(this: usize) {
     let body = DBaseActor::at(this);
     // unknown: paired-single receiver; the export body reads param_1.
     abi_call1!(crate::platform::rel(0x8067_A520), this);
@@ -131,7 +131,7 @@ pub unsafe fn fn_8067a840(this: usize) {
 ///
 /// # Confidence
 /// high - the slot, the helper and the dispatch are literal.
-pub unsafe fn fn_8067a8b0(this: usize) {
+pub unsafe fn da_fall_fire_execute_state_move(this: usize) {
     let fire = DaFallFire::at(this);
     vmethod0(fire.anim_sub_addr() as usize, 0x14);
     abi_call1!(0x8006_CD40, this);
@@ -164,7 +164,7 @@ pub unsafe fn fn_8067a8b0(this: usize) {
 /// high - every call, the `li r4,1310` sound id and the stack scratch block
 /// (declared 16 bytes by the C) are literal; the shape matches the translated
 /// [`fn_806b2930`].
-pub unsafe fn fn_8067a900(this: usize) {
+pub unsafe fn da_fall_fire_initialize_state_hit(this: usize) {
     let body = DBaseActor::at(this);
     fn_8067a790(this);
 
@@ -211,7 +211,7 @@ pub unsafe fn fn_8067a900(this: usize) {
 /// high - the size, the vtable and every offset are literal; the class
 /// attribution is `// inferred:` from the `larry_attack` strings used by
 /// [`fn_8067a1e0`].
-pub unsafe fn fn_8067a000() -> usize {
+pub unsafe fn da_fall_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5A8) as usize;
     let object_fire = DaFallFire::at(object as usize);
     if object != 0 {
@@ -258,7 +258,7 @@ pub unsafe fn fn_8067a000() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8067a1e0_FUN_8067a1e0.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_8067a000`]; variant `+0x478`.
+/// * `this` - live actor from [`da_fall_fire_c_class_init`]; variant `+0x478`.
 ///
 /// # Returns
 /// Nothing.
@@ -350,7 +350,7 @@ pub unsafe fn fn_8067a1e0(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8067a330_FUN_8067a330.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_8067a000`].
+/// * `this` - live actor from [`da_fall_fire_c_class_init`].
 ///
 /// # Returns
 /// Always `1`.
@@ -397,7 +397,7 @@ pub unsafe fn fn_8067a330(this: usize) -> u32 {
 /// The actor and its `+0x3F0` model must be live.
 ///
 /// # Confidence
-/// high - the sequence matches [`fn_80674e50`] field for field.
+/// high - the sequence matches [`chukan_point_rebuild_transform`] field for field.
 pub unsafe fn fn_8067a3e0(this: usize) {
     let body = DBaseActor::at(this);
     let fire = DaFallFire::at(this);

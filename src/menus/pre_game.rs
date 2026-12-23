@@ -48,7 +48,7 @@ use crate::game::layouts::{PreGamePart};
 /// # Confidence
 /// medium - control flow, tables and all stores are exact; the manager field
 /// roles and the scene-graph callees are inferred from call shape.
-pub unsafe fn fn_80c4ff10(manager: usize) {
+pub unsafe fn pre_game_phase0_init(manager: usize) {
     let pre_game = DPreGame::at(manager);
     let a = manager as u32;
 
@@ -269,7 +269,7 @@ pub unsafe fn fn_80c4fdf0(actor: usize) {
 /// # Confidence
 /// high - all three tables, the two-stage lookup and the four-iteration loop
 /// are literal.
-pub unsafe fn fn_80c4f3a0(actor: usize) {
+pub unsafe fn pre_game_set_player_rest(actor: usize) {
     let pre_game = DPreGame::at(actor);
     platform::call0(0x800C_DC60);
 
@@ -533,7 +533,7 @@ pub unsafe fn fn_80c4fc70(actor: usize) -> u32 {
 ///
 /// `// inferred:` this is the not-ready fallback of the phase selector
 /// `0x80C504E0`, whose export stores phase `7` after calling `0x80C4FDE0`,
-/// while the sibling [`fn_80c4ff10`] sets the same `+0x2E1` byte to one when it
+/// while the sibling [`pre_game_phase0_init`] sets the same `+0x2E1` byte to one when it
 /// arms the phase.
 ///
 /// # Original

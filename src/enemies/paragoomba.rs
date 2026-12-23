@@ -2,9 +2,9 @@
 //! Two states are registered by register_pata_kuribo_states: Pata_W (walk, state word 0x80B76DE8) and Pata_T (turn, state word 0x80B76E28).
 //! Walking runs a flap cycle: flap_phase runs 0 to 3, and phase 0 selects the fast lift and arms the base timer. facing_timer gates the facing check that switches to the turn state.
 //! Two models: model (the body) walks with the walk clip, and wing_model is bound to the wing_kuri clip and placed from the jnt_wing joint of the body.
-//! While wing_armed is clear, fn_80adeed0 and fn_80adf030 switch between the unarmed state words 0x8035352C and 0x803534EC; the contact callback fn_80adf160 disarms the wing.
-//! Per-frame code: fn_80adf620 (walk) and fn_80adf850 (turn). Entry points: fn_80adf4b0 (enter walk) and fn_80adec50 (hit, enters walk).
-//! Start at fn_80adf620 for the flap logic and at fn_80adeaf0 for construction.
+//! While wing_armed is clear, fn_80adeed0 and fn_80adf030 switch between the unarmed state words 0x8035352C and 0x803534EC; the contact callback da_en_pata_kuribo_hit_callback_ice disarms the wing.
+//! Per-frame code: da_en_pata_kuribo_execute_state_pata_walk (walk) and da_en_pata_kuribo_execute_state_pata_turn (turn). Entry points: da_en_pata_kuribo_initialize_state_pata_walk (enter walk) and fn_80adec50 (hit, enters walk).
+//! Start at da_en_pata_kuribo_execute_state_pata_walk for the flap logic and at da_en_pata_kuribo_post_draw for construction.
 
 #![allow(unused_imports)]
 
@@ -62,7 +62,7 @@ const STR_DA_EN_PATA_KURIBO_C_STATE_ID_PATA_TURN: u32 = 0x80B5_FA34;
 /// medium - every call and store is literal; the `0x800B2EE0` result is only
 /// known through the `0x43300000`/`2^52` conversion pair, which is an
 /// unsigned-int to `f64` cast.
-pub unsafe fn fn_80adf4b0(this: usize) {
+pub unsafe fn da_en_pata_kuribo_initialize_state_pata_walk(this: usize) {
     let kuri = DaEnPataKuribo::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -157,7 +157,7 @@ pub unsafe fn fn_80adf4b0(this: usize) {
 ///
 /// # Confidence
 /// high - every mask bit, constant and branch is literal.
-pub unsafe fn fn_80adf620(this: usize) {
+pub unsafe fn da_en_pata_kuribo_execute_state_pata_walk(this: usize) {
     let kuri = DaEnPataKuribo::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -258,7 +258,7 @@ pub unsafe fn fn_80adf620(this: usize) {
 /// # Confidence
 /// high - the angle step, both tables and the state word are literal; the first
 /// `0x8006CDE0` call is printed without arguments and receives the actor.
-pub unsafe fn fn_80adf850(this: usize) {
+pub unsafe fn da_en_pata_kuribo_execute_state_pata_turn(this: usize) {
     let kuri = DaEnPataKuribo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -307,7 +307,7 @@ pub unsafe fn fn_80adf850(this: usize) {
 /// # Confidence
 /// high - the size, all four vtables, the sub-object vtable and every store are
 /// literal.
-pub unsafe fn fn_80adeaf0() -> usize {
+pub unsafe fn da_en_pata_kuribo_post_draw() -> usize {
     let actor = call1(F_BASE_NW, 0x8E8) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -633,7 +633,7 @@ pub unsafe fn fn_80adf030(this: usize, other: usize) {
 /// # Confidence
 /// medium - the guard, the sign test, the store and the release are literal;
 /// the `+0x30` slot's argument order follows the export.
-pub unsafe fn fn_80adf160(this: usize, _contact: u32, record: usize) -> u32 {
+pub unsafe fn da_en_pata_kuribo_hit_callback_ice(this: usize, _contact: u32, record: usize) -> u32 {
     let kuri = DaEnPataKuribo::at(this);
     let multi = DActorMultiState::at(this);
     if platform::read_u32(this + 0x490) == 0 {
@@ -709,7 +709,7 @@ pub unsafe fn register_pata_kuribo_states() {
 ///
 /// # Confidence
 /// high - the body is byte-identical to [`fn_80adbf70`].
-pub unsafe fn fn_80adfc50(object: usize, mode: i32) -> usize {
+pub unsafe fn da_en_pata_kuribo_create(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -739,7 +739,7 @@ pub unsafe fn fn_80adfc50(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is not established.
-pub unsafe fn fn_80adfd70(first: u32, second: u32) {
+pub unsafe fn da_en_pata_kuribo_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -763,8 +763,8 @@ pub unsafe fn fn_80adfd70(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80adfd70`].
-pub unsafe fn fn_80adfda0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`da_en_pata_kuribo_draw`].
+pub unsafe fn da_en_pata_kuribo_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

@@ -30,7 +30,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - a single store, literal in the export.
-pub unsafe fn fn_807a6780(object: usize) {
+pub unsafe fn camera_install_class_table(object: usize) {
     DCamera::at(object).set_unk_0(crate::platform::rel(0x8081_D290));
 }
 
@@ -57,7 +57,7 @@ pub unsafe fn fn_807a6780(object: usize) {
 /// # Confidence
 /// high - the guard and the release call are literal; the export loses the
 /// callee argument, which r3 supplies.
-pub unsafe fn fn_807a6790(object: usize, free: i32) -> usize {
+pub unsafe fn camera_release_object(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }
@@ -79,7 +79,7 @@ pub unsafe fn fn_807a6790(object: usize, free: i32) -> usize {
 /// Nothing; the allocated object is not returned.
 ///
 /// # Side effects
-/// Requests `0x384` bytes from `0x801628C0` and calls [`fn_807a6800`] on
+/// Requests `0x384` bytes from `0x801628C0` and calls [`camera_construct_two_body_actor`] on
 /// success.
 ///
 /// # Safety
@@ -88,17 +88,17 @@ pub unsafe fn fn_807a6790(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_807a67d0() -> usize {
+pub unsafe fn camera_allocate_two_body_actor() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0x384) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
-        let _ = crate::platform::in_frame(crate::platform::rel(0x807A_6800u32), || fn_807a6800(object));
+        let _ = crate::platform::in_frame(crate::platform::rel(0x807A_6800u32), || camera_construct_two_body_actor(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
 
-/// Constructs the two-body actor allocated by [`fn_807a67d0`].
+/// Constructs the two-body actor allocated by [`camera_allocate_two_body_actor`].
 ///
 /// Runs the actor base constructor, installs class vtable `0x8081D2A0`, builds
 /// the base sub-object at `+0x70` with `0x802D0CC0`, and fills three frame
@@ -132,7 +132,7 @@ pub unsafe fn fn_807a67d0() -> usize {
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_807a6800(actor: usize) -> usize {
+pub unsafe fn camera_construct_two_body_actor(actor: usize) -> usize {
     let camera = DCamera::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -208,7 +208,7 @@ pub unsafe fn fn_807a6800(actor: usize) -> usize {
 //    positions into `+0x354..+0x380`, bind three animation holders, install the
 //    `0x8081D360` vtable and run the global-gated reset.
 // 2. `0x807A8DB0..0x807A9970` - the `dOtasukeInfo_c` help screen whose state
-//    table is [`fn_807a9bc0`] and whose in-place constructor is [`fn_807a8a90`].
+//    table is [`fn_807a9bc0`] and whose in-place constructor is [`otasuke_info_construct`].
 //    The layout is `otasukeInfo/otasukeInfo.arc` with the `otasukeInfo_18.brlyt`
 //    root, six message textboxes at `+0x248`, two yes/no panes at `+0x260`, a
 //    pane handle at `+0x244` and the interface/state object at `+0x208`.
@@ -252,8 +252,8 @@ pub unsafe fn fn_807a6800(actor: usize) -> usize {
 /// # Confidence
 /// medium - every load, product and store is literal; the roles of the two
 /// globals and of `0x807D05A0`/`0x807D0580` are `// inferred:` from the
-/// camera/world arithmetic used by [`fn_80728ed0`] and [`fn_807a8440`].
-pub unsafe fn fn_807a6b20(offset: f32, object: usize) {
+/// camera/world arithmetic used by [`fn_80728ed0`] and [`md_camera_seed_info_panes`].
+pub unsafe fn camera_write_info_positions(offset: f32, object: usize) {
     let camera_view = DCamera::at(object);
     // inferred: 0x80429E00 holds the camera view record (left edge +0x38,
     // width +0x40, near/far pair +0x3C/+0x44) and 0x8042A008 the stage origin
@@ -324,7 +324,7 @@ pub unsafe fn fn_807a6b20(offset: f32, object: usize) {
 /// (only the `qr0` scalar spill of `f31..f28`). The two words `0x800E2580`
 /// returns are kept as floats because `0x800E26F0` re-reads them, but their
 /// dSys meaning is `// unknown:`.
-pub unsafe fn fn_807a6be0(this: usize) {
+pub unsafe fn camera_write_cutscene_layers(this: usize) {
     let camera_view = DCamera::at(this);
     /// `dCsSeqMng_c` resource/literal block: `+0x00` 0.0, `+0x20` 0.5,
     /// `+0x24` 100.0, `+0x28` 512.0, `+0x2C` -640.0.
@@ -477,7 +477,7 @@ pub unsafe fn fn_807a6be0(this: usize) {
 /// # Confidence
 /// medium - every call, slot and store is literal; the role of `0x80164B20`
 /// (resource id to animation handle) is `// inferred:` from the call shape.
-pub unsafe fn fn_807a6e90(actor: usize) {
+pub unsafe fn camera_bind_info_animations(actor: usize) {
     let camera = DCamera::at(actor);
     // unknown: 0x80164B20 maps a resource id to an animation handle.
     let first = crate::platform::GuestLocal::new( abi_call1!(0x8016_4B20, camera.unk_350()));
@@ -522,7 +522,7 @@ pub unsafe fn fn_807a6e90(actor: usize) {
 /// # Confidence
 /// high - the C's comma expression keeps the detach call outside the free
 /// guard, and both calls are literal.
-pub unsafe fn fn_807a6f50(object: usize, free: i32) -> usize {
+pub unsafe fn camera_detach_and_free(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8006_C490, object, 0);
         if free > 0 {

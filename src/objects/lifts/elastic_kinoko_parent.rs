@@ -34,7 +34,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daElasticKinoko_c` state table and the vtable neighbourhood.
-pub unsafe fn fn_80679a70() -> usize {
+pub unsafe fn class_init_80679a70() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3E0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -97,7 +97,7 @@ pub unsafe fn fn_80679c60(object: usize, count: i32) -> usize {
 /// `object` must be a live object or zero.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte the same shape as [`fn_806760a0`].
+/// high - the body is byte-for-byte the same shape as [`chukan_point_release_actor`].
 pub unsafe fn fn_80679e80(object: usize, count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);

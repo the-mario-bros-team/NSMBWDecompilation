@@ -23,8 +23,8 @@ use crate::game::bases::*;
 /// Nothing.
 ///
 /// # Side effects
-/// Decrements `+0x930`, resets the scale fields through [`fn_8072e7b0`] when it
-/// hits `3`, and when it hits `0` calls `0x8072E520` if [`fn_8072eaa0`] reports
+/// Decrements `+0x930`, resets the scale fields through [`rot_cannon_reset_timer_scale`] when it
+/// hits `3`, and when it hits `0` calls `0x8072E520` if [`rot_cannon_pedestal_in_camera_window`] reports
 /// the pedestal on screen, then transitions to descriptor `0x80830A18`.
 ///
 /// # Safety
@@ -33,16 +33,16 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the three timer branches and the descriptor are literal; the
 /// `0x8072E520` body is out of scope and stays an address-only call.
-pub unsafe fn fn_8072ebc0(this: usize) {
+pub unsafe fn da_rot_cannon_execute_state_rotation_wait(this: usize) {
     if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) != 0 {
         let next = (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) - 1;
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_930(next as u32);
     }
     if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) == 3 {
-        fn_8072e7b0(this);
+        rot_cannon_reset_timer_scale(this);
     }
     if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) == 0 {
-        if fn_8072eaa0(this) != 0 {
+        if rot_cannon_pedestal_in_camera_window(this) != 0 {
             // observed: 0x8072E520 is not translated in this pass.
             abi_call1!(crate::platform::rel(0x8072_E520), this);
         }
@@ -66,14 +66,14 @@ pub unsafe fn fn_8072ebc0(this: usize) {
 /// # Side effects
 /// When the countdown reaches `0`, adds `0x200` to `+0x942`; if the result
 /// exceeds `0x25FF` it clamps to `0x2600` and transitions to `0x80830A58`.
-/// Finally recomputes the mirrored angles with [`fn_8072eb20`].
+/// Finally recomputes the mirrored angles with [`rot_cannon_recompute_aim_angles`].
 ///
 /// # Safety
 /// `this` and its interface object must be live.
 ///
 /// # Confidence
 /// high - the clamp, descriptor and call are literal.
-pub unsafe fn fn_8072ec80(this: usize) {
+pub unsafe fn da_rot_cannon_execute_state_rotation_move(this: usize) {
     if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) != 0 {
         let next = (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) - 1;
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_930(next as u32);
@@ -85,7 +85,7 @@ pub unsafe fn fn_8072ec80(this: usize) {
             crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(0x2600);
             vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0A58));
         }
-        fn_8072eb20(this);
+        rot_cannon_recompute_aim_angles(this);
     }
 }
 
@@ -105,21 +105,21 @@ pub unsafe fn fn_8072ec80(this: usize) {
 /// # Side effects
 /// Subtracts `0x200` from `+0x942`; when the result drops below `0x2001` it
 /// clamps to `0x2000` and transitions to `0x808309D8`, then recomputes the
-/// mirrored angles with [`fn_8072eb20`].
+/// mirrored angles with [`rot_cannon_recompute_aim_angles`].
 ///
 /// # Safety
 /// `this` and its interface object must be live.
 ///
 /// # Confidence
 /// high - the clamp, descriptor and call are literal.
-pub unsafe fn fn_8072ed30(this: usize) {
+pub unsafe fn da_rot_cannon_execute_state_return_rotation_move(this: usize) {
     let step = (crate::game::layouts::DaRotCannon::at(this as usize).unk_942() as i16).wrapping_sub(0x200);
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(step as u16);
     if (step as u16) < 0x2001 {
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(0x2000);
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_09D8));
     }
-    fn_8072eb20(this);
+    rot_cannon_recompute_aim_angles(this);
 }
 
 
@@ -152,7 +152,7 @@ pub unsafe fn fn_8072ed30(this: usize) {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daHouseLight_c` state table.
-pub unsafe fn fn_8072dc00() -> usize {
+pub unsafe fn da_rot_cannon_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x958) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -196,7 +196,7 @@ pub unsafe fn fn_8072dc00() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - rotating-pedestal object from [`fn_807333c0`]; accessor
+/// * `actor` - rotating-pedestal object from [`da_ship_cannon_c_class_init`]; accessor
 ///   `+0x3D8`, resource `+0x3F4`, model `+0x3F8`, parent `+0x3D0`.
 ///
 /// # Returns
@@ -211,7 +211,7 @@ pub unsafe fn fn_8072dc00() -> usize {
 ///
 /// # Confidence
 /// high - the BRRES/pane names and the parent call are explicit.
-pub unsafe fn fn_8072e460(actor: usize) {
+pub unsafe fn rot_cannon_load_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaRotCannon::OFFSET_UNK_3D8,
@@ -273,7 +273,7 @@ pub unsafe fn fn_8072e460(actor: usize) {
 ///
 /// # Confidence
 /// high - every offset and constant is literal.
-pub unsafe fn fn_8072e7b0(this: usize) {
+pub unsafe fn rot_cannon_reset_timer_scale(this: usize) {
     let value = platform::read_u32(crate::platform::rel(0x807C_D5B0));
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_944(1);
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_956(0);
@@ -311,7 +311,7 @@ pub unsafe fn fn_8072e7b0(this: usize) {
 /// # Confidence
 /// medium - the four clamps are literal, but the view object's field roles are
 /// `// inferred:` from their symmetric use.
-pub unsafe fn fn_8072eaa0(this: usize) -> u32 {
+pub unsafe fn rot_cannon_pedestal_in_camera_window(this: usize) -> u32 {
     let view = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_D634));
     let inside = DBg::at(view as usize).unk_38() <= margin + crate::game::layouts::DBaseActor::at(this as usize).pos().x()
@@ -346,7 +346,7 @@ pub unsafe fn fn_8072eaa0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the signed halfword arithmetic and all five stores are literal.
-pub unsafe fn fn_8072eb20(this: usize) {
+pub unsafe fn rot_cannon_recompute_aim_angles(this: usize) {
     let base = crate::game::layouts::DaRotCannon::at(this as usize).unk_936() as i16;
     let step = crate::game::layouts::DaRotCannon::at(this as usize).unk_942() as i16;
     let value = if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
@@ -368,8 +368,8 @@ pub unsafe fn fn_8072eb20(this: usize) {
 // ---------------------------------------------------------------------------
 //
 // The pedestal whose step state was translated in wave 54
-// ([`fn_8072e7b0`], [`fn_8072eaa0`], [`fn_8072eb20`], [`fn_8072ebc0`],
-// [`fn_8072ec80`], [`fn_8072ed30`]). Fields used here: `+0x348` rotation
+// ([`rot_cannon_reset_timer_scale`], [`rot_cannon_pedestal_in_camera_window`], [`rot_cannon_recompute_aim_angles`], [`da_rot_cannon_execute_state_rotation_wait`],
+// [`da_rot_cannon_execute_state_rotation_move`], [`da_rot_cannon_execute_state_return_rotation_move`]). Fields used here: `+0x348` rotation
 // direction byte, `+0x394` interface object, `+0x3F8` model, `+0x400` arm
 // count, `+0x404` range block, `+0x438` first of five `0xE4`-byte effect
 // records, `+0x8AC..+0x8D0` ten speed words, `+0x8D4..+0x90C` five cached bone
@@ -398,7 +398,7 @@ pub unsafe fn fn_8072eb20(this: usize) {
 /// Derives the variant bits from `+0x04`, seeds yaw `+0x934`, the variant flag
 /// `+0x92C`, direction `+0x348`, the ten speed words `+0x8AC..+0x8D0`, the
 /// tilt `+0x104` and the height `+0xB0`; rebuilds the `+0x3D8` block through
-/// [`fn_8072e460`]; creates the first effect record at `+0x438` plus four more
+/// [`rot_cannon_load_model`]; creates the first effect record at `+0x438` plus four more
 /// at `0xE4` stride (writing the mirrored yaws `+0x93A..+0x940`); then fires
 /// interface descriptor `0x808309D8`.
 ///
@@ -408,7 +408,7 @@ pub unsafe fn fn_8072eb20(this: usize) {
 /// # Confidence
 /// medium - every table index, store and call is literal; `0x8007FB10` has no
 /// recovered prototype.
-pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
+pub unsafe fn rot_cannon_start_overshoot(actor: usize) -> u32 {
     let flags = FBase::at(actor).params();
     let one = platform::read_f32(crate::platform::rel(0x807C_D5B0));
 
@@ -426,7 +426,7 @@ pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
     let tilt = platform::read_f32(crate::platform::rel(0x807C_D5A8) + ((flags >> 2) & 4) as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + tilt);
 
-    crate::platform::in_frame(crate::platform::rel(0x8072_E460u32), || fn_8072e460(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8072_E460u32), || rot_cannon_load_model(actor));
 
     // Ten-word parameter block: the 1.0 triple followed by the offset vector
     // (-17, 24, 17, 4) that also serves as `0x8007FB10`'s third argument.
@@ -508,7 +508,7 @@ pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop bound and stride are literal.
-pub unsafe fn fn_8072df90(this: usize) -> u32 {
+pub unsafe fn rot_cannon_reset_effect_records(this: usize) -> u32 {
     let mut record = this + DaRotCannon::OFFSET_UNK_438;
     let mut index = 0;
     while index < 5 {
@@ -547,7 +547,7 @@ pub unsafe fn fn_8072df90(this: usize) -> u32 {
 /// # Confidence
 /// medium - the five calls, offsets and constants are literal; the bone slots
 /// are `// inferred:` from the call arguments.
-pub unsafe fn fn_8072dfe0(this: usize) {
+pub unsafe fn rot_cannon_rebuild_transform_cache_bones(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -669,7 +669,7 @@ pub unsafe fn fn_8072dfe0(this: usize) {
 /// # Confidence
 /// medium - the C prints the arguments as `double`; both call sites load
 /// single-precision constants, so the body is reconstructed with `f32`.
-pub unsafe fn fn_8072e800(target: f32, step: f32, this: usize, value: usize) -> u32 {
+pub unsafe fn rot_cannon_step_arm_value(target: f32, step: f32, this: usize, value: usize) -> u32 {
     let mut reached = 0u32;
     let mut next;
     if crate::game::layouts::DaRotCannon::at(this as usize).unk_955() == 0 {
@@ -718,13 +718,13 @@ pub unsafe fn fn_8072e800(target: f32, step: f32, this: usize, value: usize) -> 
 ///
 /// # Confidence
 /// high - every constant, ring index and edge mask is literal.
-pub unsafe fn fn_8072e860(this: usize) {
+pub unsafe fn rot_cannon_run_arm_tween(this: usize) {
     let state = crate::game::layouts::DaRotCannon::at(this as usize).unk_944() as i32;
     if state != 0 {
         if state == 1 {
             let mut finished = 0;
             if crate::game::layouts::DaRotCannon::at(this as usize).unk_950() == 0 {
-                if fn_8072e800(
+                if rot_cannon_step_arm_value(
                     platform::read_f32(crate::platform::rel(0x807C_D61C)),
                     platform::read_f32(crate::platform::rel(0x807C_D620)),
                     this,
@@ -738,7 +738,7 @@ pub unsafe fn fn_8072e860(this: usize) {
                 finished = 1;
             }
             if crate::game::layouts::DaRotCannon::at(this as usize).unk_94c() == 0 {
-                if fn_8072e800(
+                if rot_cannon_step_arm_value(
                     platform::read_f32(crate::platform::rel(0x807C_D624)),
                     platform::read_f32(crate::platform::rel(0x807C_D628)),
                     this,
@@ -837,7 +837,7 @@ pub unsafe fn fn_8072e860(this: usize) {
 ///
 /// # Confidence
 /// high - the standard registered-destructor shape, all literals explicit.
-pub unsafe fn fn_8072f0d0(object: usize, free: i32) -> usize {
+pub unsafe fn rot_cannon_destroy_pedestal(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -878,7 +878,7 @@ pub unsafe fn fn_8072f0d0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - both `qr3` loads are u16 (GQR3 = 0x00050005); the effect ids and the
 /// mask table are read from the image, but their engine meaning is inferred.
-pub unsafe fn fn_8072e520(this: usize) {
+pub unsafe fn rot_cannon_emit_arm_burst(this: usize) {
     // observed: the save helper 0x802DCD5C preserves r3; r25 = this.
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_D610));
     let sixteen = platform::read_f32(crate::platform::rel(0x807C_D614));

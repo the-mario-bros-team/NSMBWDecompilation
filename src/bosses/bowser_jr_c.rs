@@ -32,7 +32,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - exact constructor, strings and four stores.
-pub unsafe fn fn_80c32380(this: usize) -> usize {
+pub unsafe fn da_en_boss_koopa_jr_c_da_en_boss_koopa_jr_c_c(this: usize) -> usize {
     platform::call1(0x8009_AD30, this as u32);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_4A58));
     DEnBossKoopaJrBase::at(this).set_unk_6a8(crate::platform::rel(0x80C6_4964));
@@ -800,7 +800,7 @@ pub unsafe fn fn_80c33a20(actor: usize) {
 ///
 /// # Confidence
 /// high - every constant, table lookup and store is literal.
-pub unsafe fn fn_80c34130(actor: usize) {
+pub unsafe fn da_en_boss_koopa_jr_c_initialize_state_demo_st(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600) as u32,
@@ -1035,7 +1035,7 @@ pub unsafe fn fn_80c32680(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name and both constants are literal.
-pub unsafe fn fn_80c34280(actor: usize) {
+pub unsafe fn da_en_boss_koopa_jr_c_initialize_state_demo_awake(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
     handle[0] = platform::call2(0x8023_A0B0, (actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600) as u32, crate::platform::rel(0x80C6_49E8));
     platform::call4(
@@ -1070,7 +1070,7 @@ pub unsafe fn fn_80c34280(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the test and the two translated callees are literal.
-pub unsafe fn fn_80c34220(actor: usize) {
+pub unsafe fn da_en_boss_koopa_jr_c_execute_state_demo_st(actor: usize) {
     vcall1(actor + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
     if platform::call1(crate::platform::rel(0x8066_3290), actor as u32) == 0 {
         platform::in_frame(crate::platform::rel(0x80C3_2800u32), || fn_80c32800(actor));
@@ -1103,7 +1103,7 @@ pub unsafe fn fn_80c34220(actor: usize) {
 /// # Confidence
 /// medium - the slot numbers and the field writes are literal; the two slot
 /// roles are inferred from the `f32` return and the following apply call.
-pub unsafe fn fn_80c34360(actor: usize) {
+pub unsafe fn da_en_boss_koopa_jr_c_initialize_state_fumi_hit_rot(actor: usize) {
     platform::call1(0x8009_CC20, actor as u32);
     let scale = vcall_f32_arg1(actor + DaEnBossKoopaJrC::OFFSET_VPTR, 0x418, actor as u32) as f64;
     DBaseActor::at(actor as usize).scale().set_x(scale as f32);
@@ -1185,7 +1185,7 @@ pub unsafe fn fn_80c339a0(actor: usize, point: usize) {
 /// li r6,0; li r4,0; li r7,0; b 0x80064610`. The `main.dol` factory
 /// `0x80064610` takes five arguments and forwards the first four to
 /// `0x8006CA80`, so this is the usual `(id, resource, out, 0, 0)` spawn shape
-/// already used by [`crate::game::bases::fn_806514d0`].
+/// already used by [`crate::game::bases::big_hana_mgr_create_actor_from_sprite`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80c32660` at `0x80C32660` (28 bytes)
@@ -1225,7 +1225,7 @@ pub unsafe fn fn_80c32660(this: usize) {
 ///
 /// The raw text is one instruction, `b 0x80663290`, so all argument registers
 /// are inherited from the caller. The target is the already translated
-/// [`crate::game::bases::fn_80663290`], which reads no argument register and
+/// [`crate::game::bases::da_boss_koopa_jr_demo_check_restart`], which reads no argument register and
 /// returns either `0x8042A180` or zero.
 ///
 /// # Original
@@ -1249,14 +1249,14 @@ pub unsafe fn fn_80c32660(this: usize) {
 /// high - the single branch target is exact and the translated target has no
 /// parameters, so nothing is lost by calling it directly.
 pub unsafe fn fn_80c336f0() -> u32 {
-    crate::game::bases::fn_80663290()
+    crate::game::bases::da_boss_koopa_jr_demo_check_restart()
 }
 
 
 /// Allocates and constructs the W8 flying-boss actor.
 ///
 /// `0x801628C0(0xCB8)` returns the new block; on success
-/// [`fn_80c32380`] initializes it.
+/// [`da_en_boss_koopa_jr_c_da_en_boss_koopa_jr_c_c`] initializes it.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1279,10 +1279,10 @@ pub unsafe fn fn_80c336f0() -> u32 {
 /// # Confidence
 /// medium - the size and call order are literal; the constructor argument is
 /// the allocated block in `r3`.
-pub unsafe fn fn_80c32350() -> usize {
+pub unsafe fn da_en_boss_koopa_jr_c_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0xCB8) as usize;
     if this != 0 {
-        return platform::in_frame(crate::platform::rel(0x80C3_2380u32), || fn_80c32380(this));
+        return platform::in_frame(crate::platform::rel(0x80C3_2380u32), || da_en_boss_koopa_jr_c_da_en_boss_koopa_jr_c_c(this));
     }
     this
 }
@@ -1434,7 +1434,7 @@ pub unsafe fn fn_80c34950(this: usize, free_it: i32) -> usize {
 // --- Larry teardown pair (0x802DCBFC) --------------------------------------
 //
 // The pair sits immediately before the 0xE98-byte Larry actor factory
-// fn_80c34cd0 and the Larry constructor fn_80c34d90. No C function references
+// da_en_boss_larry_c_class_init and the Larry constructor fn_80c34d90. No C function references
 // the two adapters; the Larry ownership is inferred from that layout. Both
 // bodies repeat the hidden-r12 forwarder shape and stay `partial`.
 
@@ -1443,7 +1443,7 @@ pub unsafe fn fn_80c34950(this: usize, free_it: i32) -> usize {
 /// `// inferred:` first half of the Larry teardown pair; the sibling
 /// [`fn_80c34ca0`] differs only in the hidden `r12` adjustment
 /// (`+0x24` there, `+0x18` here). The pair sits immediately
-/// before the `0xE98`-byte Larry actor factory [`fn_80c34cd0`] and the Larry
+/// before the `0xE98`-byte Larry actor factory [`da_en_boss_larry_c_class_init`] and the Larry
 /// constructor [`fn_80c34d90`].
 ///
 /// # Original
@@ -1475,7 +1475,7 @@ pub unsafe fn fn_80c34c70(param_1: u32, param_2: u32) {
 /// `// inferred:` second half of the Larry teardown pair; the sibling
 /// [`fn_80c34c70`] differs only in the hidden `r12` adjustment
 /// (`+0x18` there, `+0x24` here). The pair sits immediately
-/// before the `0xE98`-byte Larry actor factory [`fn_80c34cd0`] and the Larry
+/// before the `0xE98`-byte Larry actor factory [`da_en_boss_larry_c_class_init`] and the Larry
 /// constructor [`fn_80c34d90`].
 ///
 /// # Original

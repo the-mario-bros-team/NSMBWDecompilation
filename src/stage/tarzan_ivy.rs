@@ -30,7 +30,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the loop bound and the two stores are literal.
-pub unsafe fn fn_80740c70(base: usize) {
+pub unsafe fn da_tarzan_ivy_init_plr_info2(base: usize) {
     let mut record = base;
     while record < base + 0x30 {
         PlrInfo2S::at(record as usize).set_index(0xFF);
@@ -65,7 +65,7 @@ pub unsafe fn fn_80740c70(base: usize) {
 /// # Confidence
 /// high - the argument list, the `0.0f` constant at `0x807CE08C` and the four
 /// stores are literal.
-pub unsafe fn fn_80740e20(actor: usize) {
+pub unsafe fn tarzan_ivy_init_effect_records(actor: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // observed: 0.0f
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
@@ -112,7 +112,7 @@ pub unsafe fn fn_80740e20(actor: usize) {
 /// # Confidence
 /// medium - the two guards and the store are literal; the meaning of the
 /// `+0x4EE` byte is `// inferred:` from the comparison shape.
-pub unsafe fn fn_80740ed0(actor: usize) {
+pub unsafe fn tarzan_ivy_drop_stale_records(actor: usize) {
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         let slot = SIvyRecordS::at(record as usize).slot_kind();
@@ -151,7 +151,7 @@ pub unsafe fn fn_80740ed0(actor: usize) {
 /// `0.0f`, `0x807CE094` is `60.0f`, `0x807CE098` is `550.0f` and `0x807CE09C`
 /// is `130.0f`; the four guards and the clamp are literal. The role of the
 /// curve is `// inferred:`.
-pub unsafe fn fn_80740f20(actor: usize) -> f32 {
+pub unsafe fn da_tarzan_ivy_get_high_flt(actor: usize) -> f32 {
     let baseline = platform::read_f32(crate::platform::rel(0x807C_E08C));
     let cap = platform::read_f32(crate::platform::rel(0x807C_E098));
     let mut best = baseline;
@@ -196,7 +196,7 @@ pub unsafe fn fn_80740f20(actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - one word copy at a literal stride.
-pub unsafe fn fn_80741280(actor: usize) {
+pub unsafe fn tarzan_ivy_copy_previous_timer(actor: usize) {
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         platform::write_u32(record + SIvyRecordS::OFFSET_PREV_VALUE, platform::read_u32(record + SIvyRecordS::OFFSET_VALUE));
@@ -232,7 +232,7 @@ pub unsafe fn fn_80741280(actor: usize) {
 /// high - the two constants were re-read from the image (`0x807CE08C` is
 /// `0.0f`, `0x807CE0C8` is `2.0f`), the three branches and the 18-byte copy
 /// are literal.
-pub unsafe fn fn_807412a0(actor: usize) {
+pub unsafe fn tarzan_ivy_step_record_timers(actor: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // observed: 0.0f
     let step = platform::read_f32(crate::platform::rel(0x807C_E0C8)); // observed: 2.0f
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
@@ -300,7 +300,7 @@ pub unsafe fn fn_807412a0(actor: usize) {
 /// an 18-word stack array and unrolls the final clearing loop eight stores at a
 /// time, which is reproduced here as one store per queued record because the
 /// observable effect is identical.
-pub unsafe fn fn_80741380(actor: usize) {
+pub unsafe fn tarzan_ivy_retire_covered_records(actor: usize) {
     // observed: the C reserves 18 words but one record can be queued only once,
     // so at most 16 entries are ever used.
     let mut collected = [0usize; 16];
@@ -357,7 +357,7 @@ pub unsafe fn fn_80741380(actor: usize) {
 ///
 /// # Confidence
 /// high - the four identical blocks are literal.
-pub unsafe fn fn_80741910(actor: usize) {
+pub unsafe fn da_tarzan_ivy_fun_808_aef90(actor: usize) {
     let source = DaTarzanIvy::at(actor).unk_514();
     for slot in 0..4 {
         let base = actor + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
@@ -403,7 +403,7 @@ pub unsafe fn fn_80741910(actor: usize) {
 /// literal; `0x800DF890`, `0x80198FC0`, `0x802DE514` and `0x8015F470` stay
 /// address-named. The spec's `(f32)y` multiplier is the constant `10.0` in the
 /// shipped words (`li r5,10` at `0x80741674`).
-pub unsafe fn fn_80741510(this: usize) {
+pub unsafe fn tarzan_ivy_advance_point_token(this: usize) {
     let tarzan_ivy = DaTarzanIvy::at(this);
     let players = platform::read_u32(0x8042_9F50) as usize;
 
@@ -565,7 +565,7 @@ pub unsafe fn fn_80741510(this: usize) {
 /// high - both phases, all four blocked comparisons and the three rate arms are
 /// literal; `0x807CE0A0` is loaded with `lfd` and is the double `64.0`
 /// (`|angle| <= 64.0`), not the `3.25f` in its first word.
-pub unsafe fn fn_80741010(this: usize) {
+pub unsafe fn da_tarzan_ivy_fun_808_ae690(this: usize) {
     let tarzan_ivy = DaTarzanIvy::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // 0.0
 
@@ -689,7 +689,7 @@ pub unsafe fn fn_80741010(this: usize) {
 /// `0x3C`/`0x10` strides, the `0xFFFFFEFF` mask and the `0x4A0` list walk are
 /// literal; the `+0x60` vtable slot `+0x6C` is the same type virtual that
 /// [`fn_806a3960`]'s neighbours read as the character/type byte.
-pub unsafe fn fn_80740c90(this: usize, records: usize) {
+pub unsafe fn da_tarzan_ivy_execute_plr_info(this: usize, records: usize) {
     let tarzan_ivy = DaTarzanIvy::at(this);
     // observed: 0x807CE08C is 0.0f.
     let zero = platform::read_f32(crate::platform::rel(0x807C_E08C));
@@ -762,7 +762,7 @@ pub unsafe fn fn_80740c90(this: usize, records: usize) {
 /// high - the body matches [`fn_8073f810`] opcode for opcode; only the table
 /// base `0x807CDFF0` and the `+0x7E0` displacement differ, and both are read
 /// out of the raw words.
-pub unsafe fn fn_80740a60(this: usize, _unused: u32, out: *mut u32, key: u32) {
+pub unsafe fn da_tarzan_ivy_node_callback_timing_b(this: usize, _unused: u32, out: *mut u32, key: u32) {
     let base = FBase::at(this).params() as usize;
     let resolved = abi_call1!(0x8023_B300, key) as usize;
     let offset = SResDictNodeS::at(resolved as usize).name_offset();
@@ -823,18 +823,18 @@ pub unsafe fn fn_80740a60(this: usize, _unused: u32, out: *mut u32, key: u32) {
 /// medium - the call order and the count store are literal, but two callees
 /// (`0x80741010`, `0x80741510`) are not reconstructed this pass and stay
 /// address-only calls with `// unknown:` notes.
-pub unsafe fn fn_807419c0(actor: usize) {
-    fn_80740ed0(actor);
+pub unsafe fn tarzan_ivy_run_effect_pipeline(actor: usize) {
+    tarzan_ivy_drop_stale_records(actor);
     // unknown: 0x80741010 records the live slots into the 0x514 records.
     abi_call1!(crate::platform::rel(0x8074_1010), actor);
-    fn_80741280(actor);
-    fn_807412a0(actor);
-    fn_80741380(actor);
-    let count = fn_80741a30(actor, actor + DaTarzanIvy::OFFSET_UNK_714);
+    tarzan_ivy_copy_previous_timer(actor);
+    tarzan_ivy_step_record_timers(actor);
+    tarzan_ivy_retire_covered_records(actor);
+    let count = tarzan_ivy_collect_active_records(actor, actor + DaTarzanIvy::OFFSET_UNK_714);
     DaTarzanIvy::at(actor).set_unk_881(count as u8);
     // unknown: 0x80741510 is the per-frame record driver paired with +0x881.
     abi_call1!(crate::platform::rel(0x8074_1510), actor);
-    fn_80741910(actor);
+    da_tarzan_ivy_fun_808_aef90(actor);
 }
 
 /// Collects the active `+0x514` records into a pointer array.
@@ -860,7 +860,7 @@ pub unsafe fn fn_807419c0(actor: usize) {
 /// # Confidence
 /// high - the body is the same collect loop as [`fn_80740250`] with the
 /// `+0x514` base.
-pub unsafe fn fn_80741a30(actor: usize, out: usize) -> usize {
+pub unsafe fn tarzan_ivy_collect_active_records(actor: usize, out: usize) -> usize {
     let mut count = 0usize;
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
@@ -897,7 +897,7 @@ pub unsafe fn fn_80741a30(actor: usize, out: usize) -> usize {
 /// high - the position/angle reads, the four matrix calls and the two copies
 /// are literal; `0x80064AF0` is the same angle normaliser used by
 /// [`fn_8074e7d0`]. The call order here is Y, X, Z and is preserved.
-pub unsafe fn fn_80742010(actor: usize) {
+pub unsafe fn tarzan_ivy_write_world_transform(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -972,7 +972,7 @@ pub unsafe fn fn_80742010(actor: usize) {
 /// high - the loop bounds, the two floats, the ring mask and both strides are
 /// literal, and the only `psq` words in the body are the `f29`/`f30`/`f31`
 /// save bracket.
-pub unsafe fn fn_80741a70(this: usize) {
+pub unsafe fn tarzan_ivy_advance_angle_tape(this: usize) {
     let tarzan_ivy = DaTarzanIvy::at(this);
     // observed: 0x807CE08C is 0.0f (the tape clock) and 0x807CE0DC is 8.0f.
     let mut current = tarzan_ivy.unk_4d2() as i16;
@@ -1029,7 +1029,7 @@ pub unsafe fn fn_80741a70(this: usize) {
     }
 }
 
-/// Tail-branches to [`fn_80741a70`].
+/// Tail-branches to [`tarzan_ivy_advance_angle_tape`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80741ca0` at `0x80741CA0` (4 bytes)
@@ -1051,5 +1051,5 @@ pub unsafe fn fn_80741a70(this: usize) {
 /// # Confidence
 /// high - the body is the single tail branch `b 0x80741A70`.
 pub unsafe fn fn_80741ca0(this: usize) {
-    fn_80741a70(this)
+    tarzan_ivy_advance_angle_tape(this)
 }

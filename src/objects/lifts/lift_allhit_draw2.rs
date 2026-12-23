@@ -47,7 +47,7 @@ use crate::game::layouts::{DLiftAllhitDraw2Camera};
 /// # Confidence
 /// high - every load, branch and call is literal; only the arity comes from
 /// the `0x802DCD74` prologue helper.
-pub unsafe fn fn_800bfd80(this: usize) {
+pub unsafe fn draw_800bfd80(this: usize) {
     let byte_a = DLiftAllhitDraw2::at(this).unk_454a();
     let byte_b = DLiftAllhitDraw2::at(this).unk_454b();
     let byte_c = DLiftAllhitDraw2::at(this).unk_454c();

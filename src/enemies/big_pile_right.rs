@@ -29,7 +29,7 @@ const PARAM_80B2B2E0: usize = 0x80B2_B2E0;
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: actor created by [`fn_80a17150`].
+/// - `this`: actor created by [`da_en_big_pile_left_c_class_init`].
 ///
 /// # Side effects
 /// Rebuilds two record lists, writes five words and applies one animation
@@ -77,7 +77,7 @@ pub unsafe fn fn_80a176d0(this: usize) {
     );
 }
 
-/// Destructor of block-family variant 2; byte-identical to [`fn_80a17550`].
+/// Destructor of block-family variant 2; byte-identical to [`da_en_big_pile_left_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a17950` at `0x80A17950` (156 bytes)
@@ -98,7 +98,7 @@ pub unsafe fn fn_80a176d0(this: usize) {
 /// `this` must be a live actor; every holder must still be initialised.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a17550`].
+/// high - the instruction sequence is identical to [`da_en_big_pile_left_destruct`].
 pub unsafe fn fn_80a17950(this: usize, mode: i32) -> usize {
     let right = DaEnBigPileRight::at(this);
     let sup = DaEnBigPile::at(this);

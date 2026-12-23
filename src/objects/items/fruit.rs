@@ -43,7 +43,7 @@ use crate::game::layouts::{DaEnFruitPosition};
 ///
 /// # Confidence
 /// high - the branch, table mask and both stores are explicit.
-pub unsafe fn fn_80a5c4b0(actor: usize) {
+pub unsafe fn execute_state_wait_80a5c4b0(actor: usize) {
     let reference = platform::read_u32(DAT_8042A008) as usize;
     if Unk8042A008::at(reference).unk_38() == 0 {
         DaEnFruit::at(actor).set_unk_67c(0);

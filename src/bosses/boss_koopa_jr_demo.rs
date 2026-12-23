@@ -41,10 +41,10 @@ use crate::game::bases::*;
 /// medium - the mask test, the four stores, the comparison and the swap are
 /// literal; `0x8005F900` is the player fetch already modelled by
 /// [`player_actor`].
-pub unsafe fn fn_80662d30(actor: usize) {
+pub unsafe fn da_boss_koopa_jr_demo_sort_players(actor: usize) {
     let mut packed = 0usize;
     for slot in 0..4usize {
-        if fn_80663180(actor, slot as u32) == 0 {
+        if da_boss_koopa_jr_demo_is_player_entry(actor, slot as u32) == 0 {
             platform::write_u32(actor + DaBossKoopaJrDemo::OFFSET_UNK_408 + slot * 4, 0);
         } else {
             let player = platform::call1(0x8005_F900, slot as u32) as usize;
@@ -125,7 +125,7 @@ pub unsafe fn fn_80663000(actor: usize) -> bool {
 /// # Confidence
 /// high - the shift/negate pair is the standard "nonzero to 1" idiom and the
 /// mask global is explicit.
-pub unsafe fn fn_80663180(_actor: usize, slot: u32) -> u32 {
+pub unsafe fn da_boss_koopa_jr_demo_is_player_entry(_actor: usize, slot: u32) -> u32 {
     let mask = platform::read_u8(0x8042_9CA8) as u32;
     let bit = 1u32 << (slot & 0x1F);
     ((mask & bit) != 0) as u32
@@ -185,7 +185,7 @@ pub unsafe fn fn_80663210() -> bool {
 /// # Confidence
 /// medium - `cntlzw` + `rlwinm 27,31,31` extracts bit 5 of `clz(v)`, which is 1
 /// exactly for `v == 0`; the roles of the two globals are `// unknown:`.
-pub unsafe fn fn_80663290() -> u32 {
+pub unsafe fn da_boss_koopa_jr_demo_check_restart() -> u32 {
     // observed 0x806632A4..0x806632B0: `cntlzw`, `rlwinm 27,31,31`, `neg`,
     // `and` - the byte is returned only when the word is zero.
     if platform::read_u32(0x8031_5B98) == 0 {
@@ -277,7 +277,7 @@ pub unsafe fn fn_80662f40(this: usize) {
 /// are `16.0`/`6.0`/`1.0`, and `0x807C8B88` is `2.4`. The prologue's
 /// `_savegpr` at `0x802DCD6C` is the compiler helper named in the brief, so the
 /// missing `this` argument comes back from `r3`.
-pub unsafe fn fn_80662e10(this: usize) {
+pub unsafe fn da_boss_koopa_jr_demo_calc_player_walk_pos(this: usize) {
     let count = platform::read_i32(0x8042_9CA0);
     let step = (platform::read_f32(crate::platform::rel(0x807C_8BE4)) * platform::read_f32(crate::platform::rel(0x807C_8B84)))
         / (platform::read_f32(crate::platform::rel(0x807C_8BF0)) + count as f32);
@@ -336,7 +336,7 @@ pub unsafe fn fn_80662e10(this: usize) {
 /// high - `0x807C8B88`/`8B90`/`8BC4`/`8BEC` are `2.4`/`1.0`/`64.0`/`0.0`, the
 /// `fcmpo`/`fneg` absolute-value fold and the post-call re-read of the stack
 /// ratio are literal, and the loop bound is the same `0x80429CA0` count as
-/// [`fn_80662e10`].
+/// [`da_boss_koopa_jr_demo_calc_player_walk_pos`].
 pub unsafe fn fn_80663050(this: usize) -> u32 {
     let count = platform::read_i32(0x8042_9CA0);
     let mut result = 1u32;
@@ -552,16 +552,16 @@ pub unsafe fn fn_806650c0(state: usize, free: i32) -> usize {
 // Six clusters inside the `0x8066` bucket.
 //
 // The first is the `0x490`-byte four-player placement actor built by
-// [`fn_806629f0`]. It owns the player mask `+0x408..+0x414`, the four player
-// slots it gathers in [`fn_80662d30`], the timer `+0x3D0`, the state word
+// [`da_boss_koopa_jr_demo_c_class_init`]. It owns the player mask `+0x408..+0x414`, the four player
+// slots it gathers in [`da_boss_koopa_jr_demo_sort_players`], the timer `+0x3D0`, the state word
 // `+0x360`, the two chosen actors `+0x420`/`+0x424` and the collision block
-// `+0x1EC`. Its start-up [`fn_80664580`] clears the mask and sorts the slots.
+// `+0x1EC`. Its start-up [`da_boss_koopa_jr_demo_initialize_state_demo_after_jr_c_battle`] clears the mask and sorts the slots.
 //
-// The second is the `0x530`-byte transform actor built by [`fn_80665440`]
+// The second is the `0x530`-byte transform actor built by [`da_boss_koopa_rubble_c_class_init`]
 // (vtable `0x807E7DA8`, transform `+0x3F0`, matrix `+0x7C`), whose writer is
 // [`fn_80665750`].
 //
-// The third is the `0x528`-byte sibling built by [`fn_80666a60`] (vtable
+// The third is the `0x528`-byte sibling built by [`da_boss_koopa_scaffold_c_class_init`] (vtable
 // `0x807E8108`, transform `+0x3F0`, timer `+0x430`), with its offset writer
 // [`fn_80666d00`] and timer start [`fn_80666e40`].
 //
@@ -569,7 +569,7 @@ pub unsafe fn fn_806650c0(state: usize, free: i32) -> usize {
 // (`+0x1EC`/`+0x274`/`+0x2DC`), a point emitter, an interface reset, a frame
 // driver and a destructor.
 //
-// The fifth is the `lift_zen_kaiten` elevator built by [`fn_80668480`]: the
+// The fifth is the `lift_zen_kaiten` elevator built by [`class_init_80668480`]: the
 // variant initialiser [`fn_806687a0`] indexes the three parallel 12-byte
 // tables at `0x807C8D40`/`0x807C8D44`/`0x807C8D48` and reuses the BRRES
 // loader [`fn_80668670`]; the six-element `0xE4`-stride array at `+0x418` is
@@ -602,7 +602,7 @@ pub unsafe fn fn_806650c0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the allocation size, vtable and the two embedded stores are literal.
-pub unsafe fn fn_806629f0() -> usize {
+pub unsafe fn da_boss_koopa_jr_demo_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x490) as usize;
     if actor != 0 {
         // observed: Ghidra drops 0x80066FC0's `this`; every sibling
@@ -672,7 +672,7 @@ pub unsafe fn fn_806632d0() -> u32 {
 /// # Confidence
 /// medium - the call and the store are literal; `0x8001D090` has no export.
 #[allow(clippy::too_many_arguments)]
-pub unsafe fn fn_80664050(
+pub unsafe fn da_boss_koopa_jr_demo_initialize_state_battle_in(
     r3: u32,
     r4: u32,
     r5: u32,
@@ -716,7 +716,7 @@ pub unsafe fn fn_80664050(
 /// # Side effects
 /// Sets the byte at `0x80429D48 + 0xBCA`, clears `0x8042A328 + 0x452`, calls
 /// the camera/effect helper `0x800E3910(0x8042A070, 400)`, gathers the players
-/// with [`fn_80662d30`], then clears `+0x3D0` and sets state `+0x360 = 1`.
+/// with [`da_boss_koopa_jr_demo_sort_players`], then clears `+0x3D0` and sets state `+0x360 = 1`.
 ///
 /// # Safety
 /// The three globals and the player table must be initialised.
@@ -724,14 +724,14 @@ pub unsafe fn fn_80664050(
 /// # Confidence
 /// medium - every store and call is literal; the three globals' owners are
 /// `// inferred:` from the sibling functions.
-pub unsafe fn fn_80664580(actor: usize) {
+pub unsafe fn da_boss_koopa_jr_demo_initialize_state_demo_after_jr_c_battle(actor: usize) {
     let tracker = platform::read_u32(0x8042_9D48) as usize;
     platform::write_u8(tracker + 0xBCA, 1);
     let camera = platform::read_u32(0x8042_A328) as usize;
     platform::write_u8(camera + 0x452, 0);
     abi_call2!(0x800E_3910, platform::read_u32(0x8042_A070), 400);
 
-    platform::in_frame(crate::platform::rel(0x8066_2D30u32), || fn_80662d30(actor));
+    platform::in_frame(crate::platform::rel(0x8066_2D30u32), || da_boss_koopa_jr_demo_sort_players(actor));
 
     DaBossKoopaJrDemo::at(actor as usize).set_unk_3d0(0);
     DActor::at(actor as usize).set_action_state(1);
@@ -770,7 +770,7 @@ pub unsafe fn fn_80664580(actor: usize) {
 /// reduction are literal. The export has **no** `+0x3D0` gate in state 7, so the
 /// distance test runs on every tick; the two-actor link API is claimed by
 /// address only.
-pub unsafe fn fn_80664610(this: usize) {
+pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: usize) {
     if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) > 0 {
         let next = (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) - 1;
         DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((next) as u32);
@@ -1223,7 +1223,7 @@ pub unsafe fn fn_80665150() -> u32 {
 ///
 /// # Side effects
 /// One `0x8015F470(1.0, value, &+0x484)` timing call, three matrix setters, three
-/// [`fn_8065c210`] lerps, and when the state is `2` and [`fn_80663290`] answers
+/// [`fn_8065c210`] lerps, and when the state is `2` and [`da_boss_koopa_jr_demo_check_restart`] answers
 /// `0` a `+0x474 - 32.0` write into `+0x454`.
 ///
 /// # Safety
@@ -1249,7 +1249,7 @@ pub unsafe fn fn_80663df0(value: f32, this: usize) {
     let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_460, this + DaBossKoopaJrDemo::OFFSET_UNK_464);
     call_f32_u32(0x800E_80C0, value, (this + DaBossKoopaJrDemo::OFFSET_DISP) as u32);
 
-    if DaBossKoopaJrDemo::at(this).unk_3e0() == 2 && fn_80663290() == 0 {
+    if DaBossKoopaJrDemo::at(this).unk_3e0() == 2 && da_boss_koopa_jr_demo_check_restart() == 0 {
         DaBossKoopaJrDemo::at(this).set_unk_454(DaBossKoopaJrDemo::at(this).unk_474() - platform::read_f32(crate::platform::rel(0x807C_8C08)));
         let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_450, this + DaBossKoopaJrDemo::OFFSET_UNK_454);
         call_f32_u32(0x800E_7ED0, value, (this + DaBossKoopaJrDemo::OFFSET_DISP) as u32);

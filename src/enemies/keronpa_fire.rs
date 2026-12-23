@@ -433,7 +433,7 @@ pub unsafe fn fn_806b2ab0(actor: usize) -> u32 {
 
 /// Destroys a state object of the fire-actor family and optionally frees it.
 ///
-/// Same shape as [`fn_806b25b0`]; the state table that registers it is outside
+/// Same shape as [`da_kazan_rock_create_806b25b0`]; the state table that registers it is outside
 /// this address window.
 ///
 /// # Original

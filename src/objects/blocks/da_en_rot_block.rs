@@ -40,7 +40,7 @@ use crate::game::layouts::{FBase};
 /// # Confidence
 /// high - every initialiser and store is literal; only the callee names are
 /// unknown.
-pub unsafe fn fn_80af57a0(this: usize) -> usize {
+pub unsafe fn da_en_rot_block_c(this: usize) -> usize {
     call1(FN_80094E80, this as u32);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80B6_3988));
     call1(FN_80069020, (this + 0x524) as u32);
@@ -75,7 +75,7 @@ pub unsafe fn fn_80af57a0(this: usize) -> usize {
 /// medium - the descriptor identity is established by the state table; the
 /// export prints [`fn_80af5e50`] without an argument, so the receiver is
 /// passed explicitly here.
-pub unsafe fn fn_80af5be0(this: usize) {
+pub unsafe fn execute_state_search_80af5be0(this: usize) {
     let target = crate::platform::in_frame(crate::platform::rel(0x80AF_5E50u32), || fn_80af5e50(this));
     if target != 0 {
         crate::platform::in_frame(crate::platform::rel(0x80AF_5EE0u32), || fn_80af5ee0(this, target));
@@ -114,7 +114,7 @@ pub unsafe fn fn_80af5be0(this: usize) {
 /// high - both trig calls, the two `qr3` widens and the four-term placement are
 /// literal; the second `psq_l` re-loads the identical stack halfword, so both
 /// functions consume the same turns.
-pub unsafe fn fn_80af5c60(this: usize) {
+pub unsafe fn execute_state_move_80af5c60(this: usize) {
     let guide = call1(FN_80162D00, DaEnRotBlock::at(this).target_id()) as usize;
     let guide_x = DBaseActor::at(guide).pos().x();
     let guide_y = DBaseActor::at(guide).pos().y();

@@ -235,7 +235,7 @@ pub unsafe fn fn_80665620(actor: usize) {
 ///
 /// # Confidence
 /// high - every call, offset, vtable and zero store is literal.
-pub unsafe fn fn_80665440() -> usize {
+pub unsafe fn da_boss_koopa_rubble_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x530) as usize;
     if actor != 0 {
         // observed: Ghidra drops 0x80066FC0's `this`.

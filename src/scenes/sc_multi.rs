@@ -42,7 +42,7 @@ use crate::game::layouts::{DYesNoWindow};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dScMulti_c` table and vtable family.
-pub unsafe fn fn_807ad000(actor: usize) -> usize {
+pub unsafe fn sc_multi_construct(actor: usize) -> usize {
     let multi = DScMulti::at(actor);
     let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
@@ -184,7 +184,7 @@ pub unsafe fn fn_807ad1b0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the strides, mask and index swap are literal; the two-byte output
 /// layout of `0x8062ED90` is inferred from the stack order in the export.
-pub unsafe fn fn_807ad420(scene: usize) {
+pub unsafe fn sc_multi_initialize_state_fade_in_end_wait(scene: usize) {
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     let holder = platform::read_u32(scene + 0xBC) as usize;
     let saved = platform::read_u32(holder + 0x500);
@@ -239,7 +239,7 @@ pub unsafe fn fn_807ad420(scene: usize) {
 ///
 /// # Confidence
 /// medium - the slot and descriptor are literal; their roles are inferred.
-pub unsafe fn fn_807ad4f0(screen: usize) {
+pub unsafe fn sc_multi_execute_state_fade_in_end_wait(screen: usize) {
     let manager = platform::read_u32(0x8042_A440) as usize;
     let result = vmethod0(manager, 0x10);
     // observed: clz(x - 1) >> 5 is the compiler's test for x == 1.
@@ -274,7 +274,7 @@ pub unsafe fn fn_807ad4f0(screen: usize) {
 /// # Confidence
 /// medium - every branch, mask and descriptor is literal; the `+0x295`/`+0x296`
 /// flag roles are inferred from the branch order.
-pub unsafe fn fn_807ad720(screen: usize) {
+pub unsafe fn sc_multi_execute_state_return_title_final_confirm(screen: usize) {
     let multi = DScMulti::at(screen);
     let owner = multi.yes_no_window() as usize;
 
@@ -342,7 +342,7 @@ pub unsafe fn fn_807ad720(screen: usize) {
 ///
 /// # Confidence
 /// high - the gate, the call order and the two mode words are literal.
-pub unsafe fn fn_807ad8c0(screen: usize) {
+pub unsafe fn sc_multi_execute_state_return_title_hit_animr_end_wait(screen: usize) {
     let multi = DScMulti::at(screen);
     if DYesNoWindow::at(multi.yes_no_window() as usize).unk_297() == 0 {
         abi_call1!(crate::platform::rel(0x8061_4D40), 0x10);
@@ -433,7 +433,7 @@ pub unsafe fn fn_807ad210(state: usize, free: i32) -> usize {
 /// instruction anywhere in the shipped 300 bytes (the earlier deferral was
 /// mistaken); the only save/restore helpers are `0x802DCD68`/`0x802DCDB4`,
 /// which are dropped per the brief.
-pub unsafe fn fn_807ad590(this: usize) {
+pub unsafe fn sc_multi_execute_state_select_course(this: usize) {
     let multi = DScMulti::at(this);
     let holder = multi.holder() as usize;
 
@@ -685,7 +685,7 @@ pub unsafe fn fn_807adc00(this: usize) {
 
 /// Binds the `Wm_mr_`-family material and runs its 188-byte continuation.
 ///
-/// The twin of [`fn_807abee0`] for the pane object prepared by
+/// The twin of [`game_setup_load_scene`] for the pane object prepared by
 /// [`fn_807adc00`]: same six-word material key, different continuation.
 ///
 /// # Original

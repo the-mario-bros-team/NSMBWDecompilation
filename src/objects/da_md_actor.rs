@@ -49,7 +49,7 @@ use crate::game::layouts::{DaMdActorEntry, DaMdActorThis};
 /// passes) and is reproduced as the equivalent `u32` fill. Ghidra prints
 /// `0x800CD710` without its argument, which the call site supplies in `r3`
 /// (the fresh allocation).
-pub unsafe fn fn_806f2e50() -> usize {
+pub unsafe fn class_init_806f2e50() -> usize {
     let this = abi_call1!(0x8016_28C0, 0xBEC0) as usize;
     if this == 0 {
         return this;
@@ -485,7 +485,7 @@ pub unsafe fn fn_806f42f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the same `0x803295D8` -> `0x8016A5E0` -> derived-vtable sequence is
-/// already translated inline in `fn_807531d0` and `fn_8070b0a0`; only the
+/// already translated inline in `da_water_xinfinit_move_c_class_init` and `da_obj_iggy_wanwan_c_class_init`; only the
 /// final vtable differs.
 pub unsafe fn fn_806f3010(this: usize) -> usize {
     platform::write_u32(this, 0x8032_95D8);

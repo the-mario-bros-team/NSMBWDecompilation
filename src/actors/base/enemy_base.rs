@@ -50,7 +50,7 @@ use crate::game::layouts::{DActor, DBaseActor, DEn};
 /// medium - every offset, vtable address and call is literal; the three
 /// `sdata2` words copied into the object (`W69_F_SCALE`, `W69_W_114`,
 /// `W69_W_F8`) hold values that were not read from the image.
-pub unsafe fn fn_80094e80(param_1: usize) {
+pub unsafe fn d_en_ctor(param_1: usize) {
     let this = param_1;
     platform::call1(0x8006_4110, this as u32);
     // First interface sub-object at +0x394.
@@ -170,14 +170,14 @@ pub unsafe fn fn_80094e80(param_1: usize) {
 /// marker record at `+0x484`, unlinks the object from its manager, and frees it.
 ///
 /// # Safety
-/// A non-null `this` must be a live object built by [`fn_80094e80`].
+/// A non-null `this` must be a live object built by [`d_en_ctor`].
 ///
 /// # Confidence
 /// high - every store, vtable slot and call is literal. The export prints
 /// `(undefined4 *)(param_1 + 0x514) != (undefined4 *)0x0`, an address-versus-null
 /// test that is always true once `this` is non-null; the code keeps only the
 /// always-taken path.
-pub unsafe fn fn_80095130(this: usize, size: i32) -> usize {
+pub unsafe fn d_en_dtor(this: usize, size: i32) -> usize {
     if this != 0 {
         let holder = DEn::at(this).unk_51c() as usize;
         DEn::at(this).set_unk_514(0x8031_1E60);
@@ -214,7 +214,7 @@ pub unsafe fn fn_80095130(this: usize, size: i32) -> usize {
 /// - `mode`: forwarded unchanged to `0x80161DA0`.
 ///
 /// # Side effects
-/// Copies `+0x47C` → `+0x464..+0x46C` (via [`fn_80097f40`]), sets `+0x45D` when
+/// Copies `+0x47C` → `+0x464..+0x46C` (via [`d_en_boyon_init`]), sets `+0x45D` when
 /// the ground query succeeds, and calls `0x80161DA0`.
 ///
 /// # Safety
@@ -225,8 +225,8 @@ pub unsafe fn fn_80095130(this: usize, size: i32) -> usize {
 /// medium - the argument order and the `+0x45D` store are literal, but the
 /// export prints `FUN_80097f40()` without arguments (the register still holds
 /// `this`), which the body restores.
-pub unsafe fn fn_800951d0(this: usize, mode: u32) {
-    fn_80097f40(this);
+pub unsafe fn d_en_post_create(this: usize, mode: u32) {
+    d_en_boyon_init(this);
     let ground = call_f32x2_u32x2(
         0x8007_5270,
         DBaseActor::at(this as usize).pos().x(),
@@ -274,7 +274,7 @@ pub unsafe fn fn_800951d0(this: usize, mode: u32) {
 /// medium - the control flow, offsets and calls are literal, but the status test
 /// `-1 < (int)(-uVar2 | uVar2)` returned by vtable slot `+0x14` is kept verbatim
 /// because its meaning could not be recovered.
-pub unsafe fn fn_80095240(this: usize) -> u32 {
+pub unsafe fn d_en_pre_execute(this: usize) -> u32 {
     if platform::call1(0x8006_43F0, this as u32) == 0 {
         return 0;
     }
@@ -318,7 +318,7 @@ pub unsafe fn fn_80095240(this: usize) -> u32 {
     } else {
         if read_u8(this + DActor::OFFSET_UNK_390) == 0 {
             DActor::at(this as usize).set_unk_390(true);
-            fn_80097e30(this);
+            d_en_set_nice_point_death(this);
             let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
             platform::call2(
                 read_u32(vtable + 0xD4) as usize,
@@ -362,13 +362,13 @@ pub unsafe fn fn_80095240(this: usize) -> u32 {
 /// medium - the guard, the bit-3 test and the store are literal; the export
 /// prints `FUN_80064490()` without arguments although its own export declares
 /// `(undefined4 *param_1, int param_2)`, so the two registers are restored here.
-pub unsafe fn fn_80095480(this: usize, mode: u32) {
+pub unsafe fn d_en_post_execute(this: usize, mode: u32) {
     let actor = DEn { addr: this as u32 }.as_d_actor_multi_state().as_d_actor();
     if mode == MAIN_STATE_SUCCESS && read_u8(W69_G_PAUSE_FLAGS) & 8 == 0 {
         actor.set_unk_34a(0);
     }
     // dActor_c::postExecute, whose Rust body the gate checks.
-    crate::game::player::fn_80064490(this, mode);
+    crate::game::player::d_actor_post_execute(this, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -399,9 +399,9 @@ pub unsafe fn fn_80095480(this: usize, mode: u32) {
 /// medium - the shift idiom is a plain "non-zero" test; the parameter is
 /// restored because the export declares `FUN_800954a0(void)` while its callee
 /// `0x80064540` is declared `(int param_1)`.
-pub unsafe fn fn_800954a0(this: usize) -> u32 {
+pub unsafe fn d_en_pre_draw(this: usize) -> u32 {
     // dActor_c::preDraw, whose Rust body the gate checks.
-    u32::from(crate::game::player::fn_80064540(this) != 0)
+    u32::from(crate::game::player::d_actor_pre_draw_80064540(this) != 0)
 }
 
 // ---------------------------------------------------------------------------
@@ -432,7 +432,7 @@ pub unsafe fn fn_800954a0(this: usize) -> u32 {
 /// # Confidence
 /// high - the record order and the five call arguments are literal; only the
 /// third word's role (`// inferred:` z) is guessed.
-pub unsafe fn fn_800954d0(_arg: u32, point: usize) {
+pub unsafe fn d_en_hitdamage_effect(_arg: u32, point: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32;
  3]);
     record[0] = read_u32(point);
@@ -476,10 +476,10 @@ pub unsafe fn fn_800954d0(_arg: u32, point: usize) {
 ///
 /// # Confidence
 /// high - the load, the guard and the vtable slot are literal.
-/// [`fn_80095c80`] has a byte-identical body.
-pub unsafe fn fn_80095c20(this: usize, _mode: u32, event: usize) {
+/// [`d_en_normal_vs_yoshi_hit_check`] has a byte-identical body.
+pub unsafe fn d_en_normal_vs_pl_hit_check(this: usize, _mode: u32, event: usize) {
     let id = DCc::at(event).owner();
-    if fn_800971f0(this, id as usize) == 0 {
+    if d_en_line_boundary_check(this, id as usize) == 0 {
         let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
         platform::call2(read_u32(vtable + 0x220) as usize, this as u32, id);
     }
@@ -511,10 +511,10 @@ pub unsafe fn fn_80095c20(this: usize, _mode: u32, event: usize) {
 /// `this` must carry a readable vtable at `+0x60`; `event..event+8` readable.
 ///
 /// # Confidence
-/// high - duplicate of [`fn_80095c20`] at a different address.
-pub unsafe fn fn_80095c80(this: usize, _mode: u32, event: usize) {
+/// high - duplicate of [`d_en_normal_vs_pl_hit_check`] at a different address.
+pub unsafe fn d_en_normal_vs_yoshi_hit_check(this: usize, _mode: u32, event: usize) {
     let id = DCc::at(event).owner();
-    if fn_800971f0(this, id as usize) == 0 {
+    if d_en_line_boundary_check(this, id as usize) == 0 {
         let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
         platform::call2(read_u32(vtable + 0x220) as usize, this as u32, id);
     }
@@ -551,7 +551,7 @@ pub unsafe fn fn_80095c80(this: usize, _mode: u32, event: usize) {
 ///
 /// # Confidence
 /// high - the copy order, the probe call and the comparison are literal.
-pub unsafe fn fn_80096240(_this: u32, point: usize) -> bool {
+pub unsafe fn d_en_get_pl_l_rflag(_this: u32, point: usize) -> bool {
     let mut probe = crate::platform::GuestLocal::new( [0u32;
  2]);
     probe[0] = read_u32(point);
@@ -596,7 +596,7 @@ pub unsafe fn fn_80096240(_this: u32, point: usize) -> bool {
 /// medium - the loads and the comparison are literal; the `(double)` cast is
 /// Ghidra's rendering of paired-single `f32` arithmetic, so the arithmetic is
 /// emitted in `f32`.
-pub unsafe fn fn_80096300(angle: f32, owner: usize) -> bool {
+pub unsafe fn d_en_ceil_check(angle: f32, owner: usize) -> bool {
     let scene = read_u32(G_BG_SCENE) as usize;
     DBgParameter::at(scene).y() < (angle + f32::from_bits(FBase::at(owner).manager().connect_owner())) - f32::from_bits(FBase::at(owner).manager().execute_node().next())
 }
@@ -631,7 +631,7 @@ pub unsafe fn fn_80096300(angle: f32, owner: usize) -> bool {
 ///
 /// # Confidence
 /// high - the call, the vtable slot and the byte copy are literal.
-pub unsafe fn fn_80096330(this: usize, other: usize) -> bool {
+pub unsafe fn d_en_carry_check(this: usize, other: usize) -> bool {
     let found = platform::call3(0x8012_E400, other as u32, this as u32, 1);
     if found != 0 {
         let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
@@ -678,7 +678,7 @@ pub unsafe fn fn_80096330(this: usize, other: usize) -> bool {
 /// high - every register move, both offsets and the flag store are literal.
 /// `_this` is the incoming `r3`, overwritten at once (`mr r3,r4`); it is a
 /// parameter so the adapter takes `other` from `r4`.
-pub unsafe fn fn_800967a0(_this: usize, other: usize, value: f32) {
+pub unsafe fn d_en_player_fumi_jump(_this: usize, other: usize, value: f32) {
     let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
     let slot = read_u32(vtable + 0x3FC) as usize;
     let call = crate::platform::guest_fn!(slot, fn(u32, u32, u32, u32, f32, f32) -> u32);
@@ -699,7 +699,7 @@ pub unsafe fn fn_800967a0(_this: usize, other: usize, value: f32) {
 /// - observed: `functions.tsv` gives 4 bytes, and the word at `0x80096700` in
 ///   `work/dol/main.elf` is `0x480000F0`, i.e. `b 0x800967F0` (opcode 18,
 ///   `LI = +0xF0`). The export prints the target body, which is the 236-byte
-///   notice/effect spawner already translated as [`fn_800967f0`].
+///   notice/effect spawner already translated as [`d_en_set_fumi_combo_score`].
 ///
 /// # Arguments
 /// - `this`: `Wm` actor owning the position and the `+0x510` selector,
@@ -715,7 +715,7 @@ pub unsafe fn fn_800967a0(_this: usize, other: usize, value: f32) {
 /// two spawners.
 ///
 /// # Safety
-/// Same contract as [`fn_800967f0`]: `this` must be readable through `+0x510`
+/// Same contract as [`d_en_set_fumi_combo_score`]: `this` must be readable through `+0x510`
 /// and `other` must carry a readable vtable at `+0x60`.
 ///
 /// # Confidence
@@ -723,8 +723,8 @@ pub unsafe fn fn_800967a0(_this: usize, other: usize, value: f32) {
 /// the target body verbatim.
 ///
 /// Symbol: `dEn_c::FumiScoreSet(dActor_c*)`
-pub unsafe fn fn_80096700(this: usize, other: usize) {
-    fn_800967f0(this, other);
+pub unsafe fn d_en_fumi_score_set(this: usize, other: usize) {
+    d_en_set_fumi_combo_score(this, other);
 }
 
 // ---------------------------------------------------------------------------
@@ -758,7 +758,7 @@ pub unsafe fn fn_80096700(this: usize, other: usize) {
 /// medium - the index guard, the position build, the selector and both calls are
 /// literal, but the export drops the arguments of `FUN_8006ced0`/the vcall and
 /// the `r2-0x63f4` float offset's value was not read.
-pub unsafe fn fn_800967f0(this: usize, other: usize) {
+pub unsafe fn d_en_set_fumi_combo_score(this: usize, other: usize) {
     let index = platform::call1(0x8009_F5F0, other as u32) as i32;
     if index < 0 {
         return;
@@ -825,7 +825,7 @@ pub unsafe fn fn_800967f0(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the event id, the manager load and the four call arguments are literal.
-pub unsafe fn fn_80096ca0(source: u32) {
+pub unsafe fn d_en_fumistep_se(source: u32) {
     let mut position = crate::platform::GuestLocal::new( [0u32;
  7]);
  // 0x1C-byte record filled by 0x8006CED0
@@ -865,8 +865,8 @@ pub unsafe fn fn_80096ca0(source: u32) {
 /// `r13-0x5924` must hold a live event manager.
 ///
 /// # Confidence
-/// high - the only difference from [`fn_80096ca0`] is the literal `0x161`.
-pub unsafe fn fn_80096d00(source: u32) {
+/// high - the only difference from [`d_en_fumistep_se`] is the literal `0x161`.
+pub unsafe fn d_en_yoshifumistep_se(source: u32) {
     let mut position = crate::platform::GuestLocal::new( [0u32;
  7]);
     let mut packet = crate::platform::GuestLocal::new( [0u32;
@@ -902,7 +902,7 @@ pub unsafe fn fn_80096d00(source: u32) {
 ///
 /// # Returns
 /// Bit `0` when the ground block reported contact, bit `1` from
-/// `0x8006EF40`, bit `2` from [`fn_80097050`].
+/// `0x8006EF40`, bit `2` from [`d_en_en_bg_check_wall`].
 ///
 /// # Side effects
 /// Writes `+0xEC` and may clear the `0x8000` bit of `+0x274`.
@@ -913,8 +913,8 @@ pub unsafe fn fn_80096d00(source: u32) {
 /// # Confidence
 /// medium - every offset, mask and call is literal; the roles of the `0x8006EF40`
 /// and `0x800D9A30` results are inferred from the bit folding.
-pub unsafe fn fn_80096e60(this: usize) -> u8 {
-    let ground = fn_80096f60(this);
+pub unsafe fn d_en_en_bg_check(this: usize) -> u8 {
+    let ground = d_en_en_bg_check_foot(this);
     let mut flags = u8::from(ground != 0);
     if flags != 0 {
         DBaseActor::at(this as usize).speed().set_y(f32::from_bits(read_u32(W69_F_ZERO)));
@@ -923,7 +923,7 @@ pub unsafe fn fn_80096e60(this: usize) -> u8 {
     if near != 0 {
         flags |= 2;
     }
-    let side = fn_80097050(this);
+    let side = d_en_en_bg_check_wall(this);
     if side != 0 {
         flags |= 4;
     }
@@ -973,7 +973,7 @@ pub unsafe fn fn_80096e60(this: usize) -> u8 {
 ///
 /// # Confidence
 /// high - every branch, offset and store is literal.
-pub unsafe fn fn_80096f60(this: usize) -> u32 {
+pub unsafe fn d_en_en_bg_check_foot(this: usize) -> u32 {
     if DActor::at(this).bc().unk_8() == 0 {
         let zero = read_u32(W69_F_ZERO);
         DEn::at(this as usize).unk_44c().set_x(f32::from_bits(zero));
@@ -1040,7 +1040,7 @@ pub unsafe fn fn_80096f60(this: usize) -> u32 {
 /// `0x80072CB0` is the signed side byte, which is inferred from the
 /// `CONCAT44`/`0x43300000` integer→float idiom and from the `0x8042C1A0`
 /// direction table used elsewhere.
-pub unsafe fn fn_80097050(this: usize) -> u32 {
+pub unsafe fn d_en_en_bg_check_wall(this: usize) -> u32 {
     if DActor::at(this).bc().unk_10() == 0 {
         return 0;
     }
@@ -1103,7 +1103,7 @@ pub unsafe fn fn_80097050(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard order and both masks are literal; only the field roles are
 /// inferred from the surrounding update.
-pub unsafe fn fn_800971f0(this: usize, other: usize) -> u32 {
+pub unsafe fn d_en_line_boundary_check(this: usize, other: usize) -> u32 {
     let zero = read_f32(W69_F_ZERO);
     let height = DBaseActor::at(other).pos().z();
     let mode = read_u8(this + DActor::OFFSET_UNK_391);
@@ -1147,7 +1147,7 @@ pub unsafe fn fn_800971f0(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - the tail store is literal; the callee's argument is restored because
 /// its own export declares `(int param_1)`.
-pub unsafe fn fn_80097df0(this: usize) {
+pub unsafe fn d_en_calc_eat_in_scale(this: usize) {
     platform::call1(0x8006_5A40, this as u32);
     DEn::at(this as usize).set_boyo_unk_14(0);
 }
@@ -1178,7 +1178,7 @@ pub unsafe fn fn_80097df0(this: usize) {
 ///
 /// # Confidence
 /// high - the bound check, the sign extension and the manager load are literal.
-pub unsafe fn fn_80097e30(this: usize) {
+pub unsafe fn d_en_set_nice_point_death(this: usize) {
     let slot = DEn::at(this as usize).death_killer_slot();
     if slot > 3 {
         return;
@@ -1216,7 +1216,7 @@ pub unsafe fn fn_80097e30(this: usize) {
 /// # Confidence
 /// high - the manager load, the effect id `0x266` and the four call arguments
 /// are literal; the 0x14-byte stack record size is taken from the frame slot.
-pub unsafe fn fn_80097e50(_a: u32, _b: u32, event: usize) {
+pub unsafe fn d_en_fireball_invalid(_a: u32, _b: u32, event: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  5]);
     let source = (DCc::at(event).owner() as usize) + 0xAC;
@@ -1249,7 +1249,7 @@ pub unsafe fn fn_80097e50(_a: u32, _b: u32, event: usize) {
 ///
 /// # Confidence
 /// high - the offset pair list is literal.
-pub unsafe fn fn_80097f40(this: usize) {
+pub unsafe fn d_en_boyon_init(this: usize) {
     let owner = DEn::at(this as usize).ice_mng_owner() as usize;
     DEn::at(this as usize).boyo_scale().set_x(DBaseActor::at(owner).scale().x());
     DEn::at(this as usize).boyo_scale().set_y(DBaseActor::at(owner).scale().y());
@@ -1290,7 +1290,7 @@ pub unsafe fn fn_80097f40(this: usize) {
 /// high - the probe arguments, the `1..=2` window and the callback slot are
 /// literal; the export's `double` casts are the usual `f32` load artefact,
 /// which [`call_f32x2_u32x2`] reproduces.
-pub unsafe fn fn_80097700(this: usize, point: usize) -> bool {
+pub unsafe fn d_en_en_water_flag_check(this: usize, point: usize) -> bool {
     let status = call_f32x2_u32x2(
         0x8007_5270,
         read_f32(point),
@@ -1338,7 +1338,7 @@ pub unsafe fn fn_80097700(this: usize, point: usize) -> bool {
 /// high - the loop bound, both calls and the comparison are literal; the
 /// export prints `FUN_8005f900` as `void`, but the same call site stores its
 /// `r3`, so the body uses the returned word.
-pub unsafe fn fn_800979b0(owner: usize) -> u32 {
+pub unsafe fn d_en_player_carry_check(owner: usize) -> u32 {
     for index in 0..4u32 {
         let player = platform::call1(0x8005_F900, index);
         if player != 0
@@ -1379,7 +1379,7 @@ pub unsafe fn fn_800979b0(owner: usize) -> u32 {
 /// high - both slots, the argument of the second call and the three copies are
 /// literal; the export prints the first call with no arguments, so the body
 /// restores the `r3 = this` receiver the register still holds.
-pub unsafe fn fn_80097c40(this: usize) {
+pub unsafe fn d_en_set_eat_tongue(this: usize) {
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
     DActor::at(this as usize).unk_370().set_x(f32::from_bits(DBaseActor::at(this as usize).scale().x().to_bits()));
@@ -1417,7 +1417,7 @@ pub unsafe fn fn_80097c40(this: usize) {
 /// # Confidence
 /// high - every load, store and call is literal; the two unused parameters are
 /// kept to preserve the original register layout.
-pub unsafe fn fn_80097ea0(_first: u32, _second: u32, event: usize) {
+pub unsafe fn d_en_iceball_invalid(_first: u32, _second: u32, event: usize) {
     let actor = DCc::at(event).owner() as usize;
     let manager = read_u32(W84_G_EFFECT_OWNER);
     let mut position = crate::platform::GuestLocal::new( [0u32;
@@ -1468,7 +1468,7 @@ pub unsafe fn fn_80097ea0(_first: u32, _second: u32, event: usize) {
 /// medium - every offset and call is literal, but `+0x431` is the first byte of
 /// the string the `+0x6C` callback returns, a role inferred from the store
 /// alone, and the record's meaning is `// unknown:`.
-pub unsafe fn fn_80097f70(this: usize) {
+pub unsafe fn d_en_block_hit_init(this: usize) {
     let variant = DEn::at(this as usize).unk_458();
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, this as u32) as usize;
@@ -1513,7 +1513,7 @@ pub unsafe fn fn_80097f70(this: usize) {
 /// vtable; inside answer `1` the `+0x38C` flag of the candidate
 /// (`[target+4]`) chooses between two further slot runs, and `mode == 1`
 /// replaces the pair with the event helpers `0x80096CA0`/`0x80096D00`.
-/// Answer `3` finishes with [`fn_80096780`]/[`fn_80096790`], which are the same
+/// Answer `3` finishes with [`d_en_spin_fumi_jump_set`]/[`d_en_spin_fumi_score_set`], which are the same
 /// two `+0x24C`/`+0x250` slots reached directly in the answer-`1` path.
 ///
 /// # Original
@@ -1550,7 +1550,7 @@ pub unsafe fn fn_80097f70(this: usize) {
 /// high - every slot number, both mode comparisons and all three answers are
 /// literal; the two event helpers are passed `this` in `r3` because their own
 /// exports drop the second argument.
-pub unsafe fn fn_800964a0(this: usize, request: u32, target: usize, mode: i32) -> i32 {
+pub unsafe fn d_en_enfumi_check(this: usize, request: u32, target: usize, mode: i32) -> i32 {
     let mut query = crate::platform::GuestLocal::new( [W99_DESC_80311E6C as u32, request, target as u32]);
     let answer = platform::call3(
         W99_STATE_QUERY,
@@ -1565,7 +1565,7 @@ pub unsafe fn fn_800964a0(this: usize, request: u32, target: usize, mode: i32) -
                 w99_state_slot(this, 0x260, candidate);
                 w99_state_slot(this, 0x264, candidate);
             } else if mode == 1 {
-                fn_80096ca0(this as u32);
+                d_en_fumistep_se(this as u32);
             }
             w99_state_slot(this, 0x24C, candidate);
             w99_state_slot(this, 0x250, candidate);
@@ -1574,7 +1574,7 @@ pub unsafe fn fn_800964a0(this: usize, request: u32, target: usize, mode: i32) -
                 w99_state_slot(this, 0x278, candidate);
                 w99_state_slot(this, 0x27C, candidate);
             } else if mode == 1 {
-                fn_80096d00(this as u32);
+                d_en_yoshifumistep_se(this as u32);
             }
             // observed: slot `600` decimal, i.e. `0x258`.
             w99_state_slot(this, 0x258, candidate);
@@ -1589,10 +1589,10 @@ pub unsafe fn fn_800964a0(this: usize, request: u32, target: usize, mode: i32) -
             w99_state_slot(this, 0x268, candidate);
             w99_state_slot(this, 0x26C, candidate);
         } else if mode == 1 {
-            fn_80096ca0(this as u32);
+            d_en_fumistep_se(this as u32);
         }
-        fn_80096780(this, candidate);
-        fn_80096790(this, candidate);
+        d_en_spin_fumi_jump_set(this, candidate);
+        d_en_spin_fumi_score_set(this, candidate);
     }
     answer
 }
@@ -1626,9 +1626,9 @@ pub unsafe fn fn_800964a0(this: usize, request: u32, target: usize, mode: i32) -
 ///
 /// # Confidence
 /// medium - the export prints the jump with no arguments; the two-argument call
-/// is proven by [`fn_800964a0`] (`FUN_80096780(param_1,iVar2)`), which reaches
+/// is proven by [`d_en_enfumi_check`] (`FUN_80096780(param_1,iVar2)`), which reaches
 /// the identical slot `+0x24C` directly in its answer-1 path.
-pub unsafe fn fn_80096780(this: usize, other: u32) {
+pub unsafe fn d_en_spin_fumi_jump_set(this: usize, other: u32) {
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
     platform::call2(read_u32(vtable + 0x24C) as usize, this as u32, other);
 }
@@ -1661,10 +1661,10 @@ pub unsafe fn fn_80096780(this: usize, other: u32) {
 /// `(this, other)`.
 ///
 /// # Confidence
-/// medium - the arity is proven by [`fn_800964a0`] and `0x80039B40`, both of
+/// medium - the arity is proven by [`d_en_enfumi_check`] and `0x80039B40`, both of
 /// which call `FUN_80096790(param_1,iVar2)`; the export itself shows the jump
 /// without arguments.
-pub unsafe fn fn_80096790(this: usize, other: u32) {
+pub unsafe fn d_en_spin_fumi_score_set(this: usize, other: u32) {
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
     platform::call2(read_u32(vtable + 0x250) as usize, this as u32, other);
 }
@@ -1711,7 +1711,7 @@ pub unsafe fn fn_80096790(this: usize, other: u32) {
 /// # Confidence
 /// medium - every offset, guard and call is literal; the field roles
 /// ("velocity", "orbit") are inferred from the arithmetic, not from a symbol.
-pub unsafe fn fn_800955f0(this: usize) {
+pub unsafe fn d_en_pos_move(this: usize) {
     let enemy = DEn { addr: this as u32 };
     let actor = enemy.as_d_actor_multi_state().as_d_actor();
     let base = actor.as_d_base_actor();
@@ -1792,7 +1792,7 @@ pub unsafe fn fn_800955f0(this: usize) {
 /// # Confidence
 /// medium - the whole body is literal; the three `f64` arguments are named after
 /// their arithmetic role only.
-pub unsafe fn fn_800957b0(min_offset: f64, speed_scale: f64, offset_scale: f64, this: usize) {
+pub unsafe fn d_en_bound(min_offset: f64, speed_scale: f64, offset_scale: f64, this: usize) {
     if platform::call1(0x8007_0CB0, (this + 0x1EC) as u32) != 0 {
         if speed_scale < read_f32(W69_F_SCALE) as f64 {
             let damped = (DBaseActor::at(this as usize).speed().x() as f64 * speed_scale) as f32;
@@ -1829,14 +1829,14 @@ pub unsafe fn fn_800957b0(min_offset: f64, speed_scale: f64, offset_scale: f64, 
 ///   `*(undefined4 *)(param_1 + 0xf8)` / `+0x118` stores of the `r2-0x6eac`
 ///   word, then `return iVar2 != 0;`.
 /// - inferred: the export prints `FUN_80097700()` without arguments. The
-///   reconstructed [`fn_80097700`] needs the two-float probe point, which the
+///   reconstructed [`d_en_en_water_flag_check`] needs the two-float probe point, which the
 ///   export never materialises in this frame, so it must arrive in `r4` from the
 ///   caller and is taken as the `point` parameter here.
 ///
 /// # Arguments
 /// - `this`: `Wm` stage actor; `+0x38F` is the probe flag read by
-///   [`fn_80097700`].
-/// - `point`: the two-float probe point forwarded to [`fn_80097700`].
+///   [`d_en_en_water_flag_check`].
+/// - `point`: the two-float probe point forwarded to [`d_en_en_water_flag_check`].
 ///
 /// # Returns
 /// `true` when the ground query reports status `1` or `2`.
@@ -1851,8 +1851,8 @@ pub unsafe fn fn_800957b0(min_offset: f64, speed_scale: f64, offset_scale: f64, 
 /// # Confidence
 /// low - the guard and both stores are literal, but the probe point is an
 /// argument the Ghidra export drops.
-pub unsafe fn fn_800976b0(this: usize, point: usize) -> bool {
-    let grounded = fn_80097700(this, point);
+pub unsafe fn d_en_en_water_check(this: usize, point: usize) -> bool {
+    let grounded = d_en_en_water_flag_check(this, point);
     if !grounded {
         let rest = read_u32(W105_W_REST_WORD);
         DBaseActor::at(this as usize).speed_target().set_y(f32::from_bits(rest));
@@ -1896,7 +1896,7 @@ pub unsafe fn fn_800976b0(this: usize, point: usize) -> bool {
 ///
 /// # Confidence
 /// high - every comparison, the slot bit test and the bound are literal.
-pub unsafe fn fn_800978c0(range_x: f64, range_y: f64, this: usize) -> u32 {
+pub unsafe fn d_en_area_xy_check(range_x: f64, range_y: f64, this: usize) -> u32 {
     let mut slot = 0u32;
     loop {
         let player = platform::call1(0x8005_F900, slot) as usize;
@@ -1955,7 +1955,7 @@ pub unsafe fn fn_800978c0(range_x: f64, range_y: f64, this: usize) -> u32 {
 /// # Confidence
 /// medium - every call and offset is literal; the three matrices are only
 /// inferred to be 48-byte transforms from their use with `0x801C0BD0`.
-pub unsafe fn fn_80097a20(out: usize, this: usize, point: usize) {
+pub unsafe fn d_en_calc_carry_pos(out: usize, this: usize, point: usize) {
     let slot = (DActor::at(this as usize).owner_player() as u8) as i8 as i32;
     let player = platform::call1(0x8005_F900, slot as u32) as usize;
     if platform::call2(0x8005_6CF0, player as u32, 4) == 0 {
@@ -2015,7 +2015,7 @@ pub unsafe fn fn_80097a20(out: usize, this: usize, point: usize) {
 
 /// Ground-probes the actor's position and runs the matching contact transition.
 ///
-/// The probe [`fn_80075270`] is fed the two floats of `point`, the actor's
+/// The probe [`d_bc_check_water`] is fed the two floats of `point`, the actor's
 /// `+0x38F` layer byte and a stack slot seeded from `r2-0x6EB8`. The resulting
 /// code then selects one of four groups through the actor's vtable at `+0x60`:
 ///
@@ -2065,9 +2065,9 @@ pub unsafe fn fn_80097a20(out: usize, this: usize, point: usize) {
 /// # Confidence
 /// medium - the probe call, every guard and all four slot offsets are literal;
 /// only the `f1`/`param_1` correspondence is inferred from the call sites.
-pub unsafe fn fn_80097250(scale: f64, this: usize, point: usize) -> i32 {
+pub unsafe fn d_en_water_line_proc(scale: f64, this: usize, point: usize) -> i32 {
     let mut height = crate::platform::GuestLocal::new( read_f32(W113_F_6EB8));
-    let code = fn_80075270(
+    let code = d_bc_check_water(
         read_f32(point) as f64,
         read_f32(point + 4) as f64,
         DActor::at(this as usize).layer() as u32,
@@ -2117,11 +2117,11 @@ pub unsafe fn fn_80097250(scale: f64, this: usize, point: usize) -> i32 {
 ///
 /// `0x80064A30` is asked to compare `this.+0xAC + this.+0xD0` with the same
 /// sum on `other`; its byte result indexes [`W84_VARIANT_TABLE`] (the table the
-/// wave-84 body `fn_80097f70` uses for the identical record layout). The
+/// wave-84 body `d_en_block_hit_init` uses for the identical record layout). The
 /// record's remaining seven words come verbatim from [`W223_A_RECORD`], the
 /// variant is stored at `+0x430`, the first byte of the `other` actor's name
 /// (virtual `+0x6C`) at `+0x431`, and `+0x432` is set to `1` - the "record is
-/// valid" latch `fn_80097f70` also writes.
+/// valid" latch `d_en_block_hit_init` also writes.
 ///
 /// # Original
 /// - Ghidra: `FUN_800a1190` at `0x800A1190` (272 bytes)
@@ -2152,8 +2152,8 @@ pub unsafe fn fn_80097250(scale: f64, this: usize, point: usize) -> i32 {
 /// # Confidence
 /// medium - every offset, call and store is literal; the table entry is a
 /// `f32` because the original uses `lfsx`/`stfs`, and the meaning of `+0x414`
-/// onwards is taken from the byte-identical record in `fn_80097f70`.
-pub unsafe fn fn_800a1190(this: usize, other: usize) {
+/// onwards is taken from the byte-identical record in `d_en_block_hit_init`.
+pub unsafe fn d_en_set_death_info_spin_fumi(this: usize, other: usize) {
     let variant = call2_f32_u8_A223(
         FN_80064A30_A223,
         DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x(),
@@ -2187,8 +2187,8 @@ pub unsafe fn fn_800a1190(this: usize, other: usize) {
 /// itself. When the `+0x45D` freeze flag is set the vertical step is scaled by
 /// [`F_HALF_A223`] (`0.5`) through the `0x43300000` signed-int conversion and
 /// truncated. Both counters are then updated as 16-bit additions, the actor is
-/// ticked with [`FN_8006CDE0_A223`] and [`fn_800955f0`], and
-/// [`fn_80097170`] is called with `1.0f`, `this` and `this + 0xAC`.
+/// ticked with [`FN_8006CDE0_A223`] and [`d_en_pos_move`], and
+/// [`do_stuff_and_mark_dead`] is called with `1.0f`, `this` and `this + 0xAC`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800a1830` at `0x800A1830` (216 bytes)
@@ -2211,7 +2211,7 @@ pub unsafe fn fn_800a1190(this: usize, other: usize) {
 ///
 /// # Side effects
 /// Two 16-bit counters, one clamped float tick and the notice latch path
-/// inside [`fn_80097170`].
+/// inside [`do_stuff_and_mark_dead`].
 ///
 /// # Safety
 /// `this + 0x100`, `+0x102`, `+0x348`, `+0x459` and `+0x45D` must be
@@ -2220,7 +2220,7 @@ pub unsafe fn fn_800a1190(this: usize, other: usize) {
 /// # Confidence
 /// high - the branch, both constants, the conversion sequence and the three
 /// calls are all literal; only the table's unit (tiles?) is unknown.
-pub unsafe fn fn_800a1830(this: usize) {
+pub unsafe fn d_en_execute_state_die_fall(this: usize) {
     let variant = DEn::at(this as usize).unk_459() as usize;
     let entry = read_u16(W223_A_REPEAT_TABLE + variant * 2) as i16 as i32;
     let (mut step, target) = if DActor::at(this as usize).facing() == variant as u8 {
@@ -2234,8 +2234,8 @@ pub unsafe fn fn_800a1830(this: usize) {
     DBaseActor::at(this as usize).angle().set_x(((DBaseActor::at(this as usize).angle().x() as u16).wrapping_add(step as i16 as u16)) as i16);
     DBaseActor::at(this as usize).angle().set_y(((DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(target as i16 as u16)) as i16);
     platform::call1(FN_8006CDE0_A223, this as u32);
-    fn_800955f0(this);
-    fn_80097170(read_f32(F_ONE_A223) as f64, this, this + 0xac);
+    d_en_pos_move(this);
+    do_stuff_and_mark_dead(read_f32(F_ONE_A223) as f64, this, this + 0xac);
 }
 
 // ---------------------------------------------------------------------------
@@ -2275,7 +2275,7 @@ pub unsafe fn fn_800a1830(this: usize) {
 /// # Confidence
 /// high - the buffer, the five arguments and the virtual slot are literal; the
 /// name is read verbatim from `0x80313488`.
-pub unsafe fn fn_800a1980(this: usize) {
+pub unsafe fn d_en_initialize_state_die_smoke(this: usize) {
     let mut burst = crate::platform::GuestLocal::new( [0u32; 3]);
     platform::call2(W33_CAMERA_SUM, burst.as_mut_ptr() as u32, this as u32);
     platform::call5(
@@ -2297,7 +2297,7 @@ pub unsafe fn fn_800a1980(this: usize) {
 /// Initialises one actor's variant record from a source actor.
 ///
 /// The block written at `+0x414..+0x432` is the same variant record the
-/// wave-84 course actor owns (see [`fn_80097f70`]): two position floats, two
+/// wave-84 course actor owns (see [`d_en_block_hit_init`]): two position floats, two
 /// padding floats, one argument word, two `0xFFFFFFFF` sentinels and two flag
 /// bytes. The positions come from the caller's `(x, z)` pair, the first flag
 /// from the height comparison `0x80064A30` over the two actors' `+0xAC` and
@@ -2347,7 +2347,7 @@ pub unsafe fn fn_800a1980(this: usize) {
 /// high - every load, store and call is literal in the disassembly; only the
 /// field *names* (variant record, height flag) are inferred from the wave-84
 /// layout.
-pub unsafe fn fn_800a0ea0(this: usize, source: usize, position: usize, arg4: u32) {
+pub unsafe fn d_en_set_death_info_fumi(this: usize, source: usize, position: usize, arg4: u32) {
     // observed: f1 = this.ac + this.d0, f2 = source.ac + source.d0.
     let height_flag = w223b_call_f32x2(
         0x8006_4A30,
@@ -2411,7 +2411,7 @@ pub unsafe fn fn_800a0ea0(this: usize, source: usize, position: usize, arg4: u32
 ///
 /// # Confidence
 /// high - the five straight-line tests and the recursive tail are literal.
-pub unsafe fn fn_800a2670(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_en_super_id(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5usize {
         let child = SFStateVirtualID::at(current as usize).unk_30() as usize;
@@ -2421,7 +2421,7 @@ pub unsafe fn fn_800a2670(this: usize) -> usize {
         }
         current = child;
     }
-    fn_800a2670(SFStateVirtualID::at(current as usize).unk_30() as usize)
+    s_f_state_virtual_id_d_en_super_id(SFStateVirtualID::at(current as usize).unk_30() as usize)
 }
 
 // ---------------------------------------------------------------------------
@@ -2461,7 +2461,7 @@ pub unsafe fn fn_800a2670(this: usize) -> usize {
 /// # Confidence
 /// high - the three register moves are literal, and [`interface_call3`]
 /// resolves the `first + 0x24` descriptor.
-pub unsafe fn fn_800a2840(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -2520,7 +2520,7 @@ pub unsafe fn fn_800a2840(first: u32, second: u32) {
 /// # Confidence
 /// high - every load, store, branch and constant is literal; only the role of
 /// the two floats (`// inferred:` forward positions) is named.
-pub unsafe fn fn_800a0700(this: usize, target: usize, source: usize) -> u32 {
+pub unsafe fn d_en_hit_callback_shell(this: usize, target: usize, source: usize) -> u32 {
     let other = FBase::at(source).params() as usize;
     let forward_this = DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x();
     let forward_other = DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x();
@@ -2605,7 +2605,7 @@ pub unsafe fn fn_800a0700(this: usize, target: usize, source: usize) -> u32 {
 /// # Confidence
 /// high - the null guard, the four `0x802F06E0` words, the three tail words and
 /// the two bytes are all literal.
-pub unsafe fn fn_800a0dc0(this: usize, other: usize) {
+pub unsafe fn d_en_set_death_info_smoke(this: usize, other: usize) {
     let mut variant = (DActor::at(this as usize).owner_player() as u8);
     if other != 0 {
         let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
@@ -2674,7 +2674,7 @@ pub unsafe fn fn_800a0dc0(this: usize, other: usize) {
 /// # Confidence
 /// high - the nine constants, the unsigned clamp, the guarded notify and the
 /// three call sequences are literal.
-pub unsafe fn fn_800a1c80(this: usize, other: usize) {
+pub unsafe fn d_en_set_death_sound_slip(this: usize, other: usize) {
     if read_u8(W223C_LABEL_SEEDED) == 0 {
         write_u32(W223C_LABEL_TABLE, 0x17C);
         write_u32(W223C_LABEL_TABLE + 4, 0x17D);
@@ -2744,7 +2744,7 @@ pub unsafe fn fn_800a1c80(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the export and the disassembly agree with the translated sibling.
-pub unsafe fn fn_800a2530(this: usize, size: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_en_dtor(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if size > 0 {
@@ -2786,7 +2786,7 @@ pub unsafe fn fn_800a2530(this: usize, size: i32) -> usize {
 /// high - the three register arguments are literal, and
 /// [`interface_call3`] now resolves the `first + 0x18` descriptor and forwards
 /// `second` in both `r4` and `r5`.
-pub unsafe fn fn_800a2810(first: usize, second: usize) {
+pub unsafe fn s_f_state_id_d_en_execute_state(first: usize, second: usize) {
     let _ = interface_call3::<u32>(first, second as u32, 0x18, second as u32, first as u32);
 }
 
@@ -2826,7 +2826,7 @@ pub unsafe fn fn_800a2810(first: usize, second: usize) {
 /// # Confidence
 /// medium - every load, store, call and the `1` return are literal; the two
 /// `r2` floats are re-read rather than baked in and the effect ids are opaque.
-pub unsafe fn fn_800a02d0(this: usize, _arg: u32, event: usize) -> u32 {
+pub unsafe fn d_en_hit_callback_yoshi_hip_attk(this: usize, _arg: u32, event: usize) -> u32 {
     let actor = DCc::at(event).owner() as usize;
     call_f32x2_D(
         0x8006_4A30,
@@ -2910,7 +2910,7 @@ pub unsafe fn fn_800a02d0(this: usize, _arg: u32, event: usize) -> u32 {
 /// medium - all offsets, calls and guards are literal; the record semantics are
 /// `// unknown:`, the two `r2` floats are re-read, and the frame id is stored
 /// verbatim even when `0x8009F710` returns `-1`.
-pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
+pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usize) {
     let actor = DCc::at(event).owner() as usize;
     let flag = (!(DBaseActor::at(actor).speed().x() >= read_f32(F_HEIGHT_6D88_D))) as u32;
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -2997,7 +2997,7 @@ pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
 /// # Confidence
 /// high - the guard, the loop bound, the three calls and the `1` return are
 /// literal; only the meaning of the `+0x480`/`+0x4B4` fields is inferred.
-pub unsafe fn fn_800a0a30(this: usize, _arg: u32, event: usize) -> u32 {
+pub unsafe fn d_en_hit_callback_ice(this: usize, _arg: u32, event: usize) -> u32 {
     if DEn::at(this).unk_490() == 0 {
         let actor = DCc::at(event).owner() as usize;
         let high = DBaseActor::at(actor).speed().x() < read_f32(F_HEIGHT_6D88_D);
@@ -3066,7 +3066,7 @@ pub unsafe fn fn_800a0a30(this: usize, _arg: u32, event: usize) -> u32 {
 /// # Confidence
 /// medium - every call, offset and the mode split are literal; the record's
 /// field roles are `// unknown:` and the two `r2` scales are re-read.
-pub unsafe fn fn_800a0c70(this: usize, mode: u32) {
+pub unsafe fn d_en_set_death_info_quake(this: usize, mode: u32) {
     let mut point = crate::platform::GuestLocal::new( [
         DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x(),
         DBaseActor::at(this as usize).pos().y() + DBaseActor::at(this as usize).center_offset().y(),
@@ -3132,7 +3132,7 @@ pub unsafe fn fn_800a0c70(this: usize, mode: u32) {
 /// # Confidence
 /// high - the eight loads, the table index and the ten stores are literal; only
 /// the record's meaning is `// unknown:`.
-pub unsafe fn fn_800a12a0(this: usize) {
+pub unsafe fn d_en_set_death_info_ice_break(this: usize) {
     platform::call1(0x800A_8170, this as u32);
     let variant = DEn::at(this as usize).unk_459();
     DEn::at(this as usize).set_death_pending(1);
@@ -3153,7 +3153,7 @@ pub unsafe fn fn_800a12a0(this: usize) {
 
 /// Republishes the variant record of `this` from the second actor `other`.
 ///
-/// The record is the `+0x414..+0x432` block that [`fn_80097f70`] also fills:
+/// The record is the `+0x414..+0x432` block that [`d_en_block_hit_init`] also fills:
 /// seven words at `+0x414..+0x42C` from the `.data` record [`W223_RECORD_E`],
 /// then three bytes. `+0x432` is the "record valid" latch (`1`), `+0x430` is the
 /// direction bit `(this->+0xAC + this->+0xD0) < (other->+0xAC + other->+0xD0)`
@@ -3187,8 +3187,8 @@ pub unsafe fn fn_800a12a0(this: usize) {
 /// # Confidence
 /// high - every store, the compare and the two calls are literal; the bytes are
 /// named after the identical `+0x432`/`+0x430`/`+0x431` triple of
-/// [`fn_80097f70`].
-pub unsafe fn fn_800a0fb0(this: usize, other: usize) {
+/// [`d_en_block_hit_init`].
+pub unsafe fn d_en_set_death_info_yoshi_fumi(this: usize, other: usize) {
     let nearer = fcmp_less_e(
         DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x(),
         DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x(),
@@ -3253,7 +3253,7 @@ pub unsafe fn fn_800a0fb0(this: usize, other: usize) {
 /// # Confidence
 /// high - the seven-word block, the byte swaps and the notice arguments are all
 /// literal; only the dead spill stores are omitted.
-pub unsafe fn fn_800a1370(this: usize) {
+pub unsafe fn d_en_set_death_info_ice_vanish(this: usize) {
     platform::call1(FN_800A8170_F, this as u32);
     let variant = platform::call1(FN_800B2EE0_F, 2) as u8;
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -3298,7 +3298,7 @@ pub unsafe fn fn_800a1370(this: usize) {
 /// take the two `+0x414`/`+0x418` floats, `+0xF0`/`+0xF4`/`+0xFC`/`+0x11C`
 /// take the zero constant, `+0xF8` takes `+0x41C` and `+0x114` takes `+0x420`.
 /// `+0x459` is restored from `+0x430` (the spawn snapshot written by
-/// [`fn_800a1370`]). The `+0x102` halfword is then re-seeded from the two-entry
+/// [`d_en_set_death_info_ice_vanish`]). The `+0x102` halfword is then re-seeded from the two-entry
 /// table at `W223_ANGLE_SEEDS`, selected by the flag computed from the *old*
 /// `+0x102` sign (negative → `+0x348 = 1` → seed `0xE000`, else `0` → `0x2000`).
 /// Finally a negative `+0x428` (the block's `-1`) suppresses both effect
@@ -3337,7 +3337,7 @@ pub unsafe fn fn_800a1370(this: usize) {
 /// # Confidence
 /// high - every constant, slot number and store offset is literal; the two
 /// effect calls are the documented `(f1,f2,r3,r4)` shape of `0x800E20A0`.
-pub unsafe fn fn_800a16a0(this: usize) {
+pub unsafe fn d_en_initialize_state_die_fall(this: usize) {
     for slot in 0..4u32 {
         let player = platform::call1(W101_PLAYER_AT, slot);
         if player != 0 {
@@ -3444,7 +3444,7 @@ pub unsafe fn fn_800a16a0(this: usize) {
 /// # Confidence
 /// high - the two `strrchr` calls, the unguarded `+1` and the `strcmp` are all
 /// literal.
-pub unsafe fn fn_800a2750(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_d_en_is_same_name(this: usize, name: usize) -> bool {
     let colon = platform::call2(FN_802E1C40_F, name as u32, 0x3A);
     let mut tail = name as u32;
     if colon != 0 {
@@ -3484,6 +3484,6 @@ pub unsafe fn fn_800a2750(this: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the whole body is the address adjustment and the tail branch.
-pub unsafe fn fn_800a8170(this: usize) -> u32 {
+pub unsafe fn d_en_kill_ice(this: usize) -> u32 {
     platform::call1(FN_800B8850_A224, (this + 0x484) as u32)
 }

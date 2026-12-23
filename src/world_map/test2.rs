@@ -49,7 +49,7 @@ pub unsafe fn fn_807c5e60(this: usize) -> u32 {
 /// Allocates and constructs the `0x160`-byte `+0x138`-family object.
 ///
 /// The factory half of the pair whose in-place constructor is the translated
-/// [`fn_80764350`]/[`fn_8077b110`] shape: `0x801628C0` supplies `0x160` bytes,
+/// [`da_wm_grid_ctor`]/[`da_wm_stop_ctor`] shape: `0x801628C0` supplies `0x160` bytes,
 /// the shared base constructor `0x800F2710` runs on it, the class vtable
 /// `0x80822858` is stored at `+0x60`, and the two members at `+0x138` and
 /// `+0x154` are initialised. The only difference from those bodies is the
@@ -80,8 +80,8 @@ pub unsafe fn fn_807c5e60(this: usize) -> u32 {
 /// high - the allocation size, the vtable literal, both member offsets and all
 /// three call targets are literal in the raw words; `0x800F2710` is entered
 /// with `r3` still holding the allocated object, exactly as in
-/// [`fn_80764350`].
-pub unsafe fn fn_807c5e00() -> usize {
+/// [`da_wm_grid_ctor`].
+pub unsafe fn da_wm_test2_ctor() -> usize {
     let object = abi_call1!(F_BASE_NW, 0x160) as usize;
     if object != 0 {
         abi_call1!(D_WM_ACTOR_CT, object);

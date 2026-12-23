@@ -38,7 +38,7 @@ use crate::game::layouts::{DaUnteiRopePoint};
 /// # Confidence
 /// high - allocation and every store are explicit; the class name is
 /// `// inferred:` from the adjacent `untei_rope` loader.
-pub unsafe fn fn_80745a80() -> usize {
+pub unsafe fn class_init_80745a80() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x640) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the vtable and the cleared range are literal; the class identity is
 /// `// inferred:` from the adjacent `daLineTrain_c` bodies.
-pub unsafe fn fn_806eebc0(this: usize) -> usize {
+pub unsafe fn da_ludwig_fire_da_ludwig_fire_c(this: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80064110.
     abi_call1!(0x8006_4110, this);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_E7E0));

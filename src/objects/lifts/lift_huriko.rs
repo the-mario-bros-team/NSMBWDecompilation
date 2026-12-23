@@ -37,7 +37,7 @@ use crate::game::layouts::{DaLiftHurikoBase, DaLiftHurikoNames, DaLiftHurikoNode
 /// # Confidence
 /// high - the size, vtable, constructors and the array stride/count are
 /// explicit. The class name is `// inferred:` from [`fn_806cae40`].
-pub unsafe fn fn_806ca9a0() -> usize {
+pub unsafe fn class_init_806ca9a0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x550) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

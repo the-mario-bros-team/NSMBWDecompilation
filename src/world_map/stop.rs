@@ -1,6 +1,6 @@
 //! `daWmStop_c`: the stop marker of the world map, 3 functions.
 //!
-//! Start at [`fn_8077b2b0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_stop_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmStop`] view of guest memory
 //! (`layouts/worldmap/daWmStop_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -45,7 +45,7 @@ const VTABLE: u32 = 0x8081_8158;
 /// # Confidence
 /// high - three calls, one store and the vtable literal; the sibling destructor
 /// at `0x8077B160` unwinds the same two members in reverse.
-pub unsafe fn fn_8077b110(actor: usize) -> usize {
+pub unsafe fn da_wm_stop_ctor(actor: usize) -> usize {
     let stop = DaWmStop::at(actor);
     abi_call1!(D_WM_ACTOR_CT, actor);
     platform::write_u32(actor + DaWmStop::OFFSET_VPTR, crate::platform::rel(VTABLE));
@@ -82,7 +82,7 @@ pub unsafe fn fn_8077b110(actor: usize) -> usize {
 /// high - both strings are read from the REL (`0x80818150` = `cobStop`,
 /// `0x80818140` = `g3d/model.brres`), and the call sequence matches the
 /// already translated `fn_80650e60`.
-pub unsafe fn fn_8077b2b0(this: usize) {
+pub unsafe fn da_wm_stop_create_model(this: usize) {
     // unknown: 0x800690C0 constructs a resource accessor; G_GAME_HEAP is a
     // main.dol allocator/arena handle, 0x20 the alignment.
     abi_call5!(
@@ -130,15 +130,15 @@ pub unsafe fn fn_8077b2b0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same sequence as [`fn_8077ab80`] but on the `+0x154` adapter.
+/// Same sequence as [`da_wm_start_calc_model`] but on the `+0x154` adapter.
 ///
 /// # Safety
 /// `this` must be live and its `+0x154` adapter constructed.
 ///
 /// # Confidence
-/// high - the raw words differ from [`fn_8077ab80`] only in the adapter
+/// high - the raw words differ from [`da_wm_start_calc_model`] only in the adapter
 /// displacement (`+0x154` instead of `+0x1AC`) and the `bl` encodings.
-pub unsafe fn fn_8077b360(this: usize) {
+pub unsafe fn da_wm_stop_calc_model(this: usize) {
     let stop = DaWmStop::at(this);
     let body = DBaseActor::at(this);
     let mut angle_x = crate::platform::GuestLocal::new( [0u16; 2]);

@@ -71,7 +71,7 @@ pub unsafe fn fn_80684b90(actor: usize) {
 
 /// Initialises the `0x8A8`-byte board actor in place with vtable `0x807EDB10`.
 ///
-/// This is the in-place twin of [`fn_80683750`] with one extra vtable; the
+/// This is the in-place twin of [`da_floor_jr_a_da_floor_jr_a_c`] with one extra vtable; the
 /// `0x806842D0` allocator wrapper runs the *twin* (`0x80683750`) and then
 /// overwrites `+0x60` with `0x807ED83C`.
 ///
@@ -97,7 +97,7 @@ pub unsafe fn fn_80684b90(actor: usize) {
 ///
 /// # Confidence
 /// high - the vtable and all four builders are explicit.
-pub unsafe fn fn_80684a30(actor: usize) -> usize {
+pub unsafe fn da_floor_jr_c_da_floor_jr_c_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaFloorJrC::OFFSET_VPTR, crate::platform::rel(0x807E_DB10));
@@ -485,7 +485,7 @@ pub unsafe fn fn_80685140(actor: usize) {
 ///
 /// # Confidence
 /// high - every copy and clear is literal.
-pub unsafe fn fn_80685260(actor: usize) {
+pub unsafe fn da_floor_jr_c_clear_player_info(actor: usize) {
     DaFloorJrC::at(actor).set_unk_674(DaFloorJrC::at(actor).unk_670().to_bits());
     DaFloorJrC::at(actor).set_unk_670(f32::from_bits(DaFloorJrC::at(actor).unk_66c().to_bits()));
 
@@ -525,7 +525,7 @@ pub unsafe fn fn_80685260(actor: usize) {
 ///
 /// # Confidence
 /// high - the two byte tests and both return values are literal.
-pub unsafe fn fn_806852c0(actor: usize, slot: usize) -> u32 {
+pub unsafe fn da_floor_jr_c_check_player_flag(actor: usize, slot: usize) -> u32 {
     if platform::read_u8(actor + slot + 0x686) == 0 {
         return 0;
     }

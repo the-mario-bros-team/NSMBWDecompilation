@@ -32,7 +32,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the size, vtable and field store are explicit; only the class name is
 /// `// unknown:`.
-pub unsafe fn fn_8065a870() -> usize {
+pub unsafe fn da_boss_kameck_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 1000) as usize;
     if object != 0 {
         // observed: `func_0x80066fc0()` prints no argument; the sibling

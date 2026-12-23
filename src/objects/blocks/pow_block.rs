@@ -51,7 +51,7 @@ use crate::game::layouts::{DaPowBlockNode, DaPowBlockOut};
 /// # Confidence
 /// high - every scale constant and call argument is explicit; the engine
 /// function `0x8007FBF0` itself is unnamed.
-pub unsafe fn fn_80725790(actor: usize) {
+pub unsafe fn execute_state_shock(actor: usize) {
     vmethod0(actor + 0x3F0, 0x1C);
 
     // unknown: 0x8007FBF0 is a model transform/collision helper taking four
@@ -67,7 +67,7 @@ pub unsafe fn fn_80725790(actor: usize) {
     }
 }
 
-/// Second copy of [`fn_80725790`] used by the same actor.
+/// Second copy of [`execute_state_shock`] used by the same actor.
 ///
 /// # Original
 /// `FUN_807259E0`, `0x807259E0`, 148 bytes,
@@ -81,14 +81,14 @@ pub unsafe fn fn_80725790(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Identical to [`fn_80725790`].
+/// Identical to [`execute_state_shock`].
 ///
 /// # Safety
-/// Same as [`fn_80725790`].
+/// Same as [`execute_state_shock`].
 ///
 /// # Confidence
 /// high - byte-identical body; kept separate to preserve both call targets.
-pub unsafe fn fn_807259e0(actor: usize) {
+pub unsafe fn execute_state_shock2(actor: usize) {
     vmethod0(actor + 0x3F0, 0x1C);
 
     let x = platform::read_f32(crate::platform::rel(0x807C_D1EC)) * crate::game::layouts::DaPowBlock::at(actor as usize).unk_474();
@@ -126,7 +126,7 @@ pub unsafe fn fn_807259e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two probes, the two stores and the impulse are literal.
-pub unsafe fn fn_80724b60(actor: usize) {
+pub unsafe fn execute_state_wait_80724b60(actor: usize) {
     // observed: the export drops the `this` argument of both base steps.
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
@@ -169,7 +169,7 @@ pub unsafe fn fn_80724b60(actor: usize) {
 ///
 /// # Confidence
 /// medium - all arithmetic is literal, but `0x80724320` has no recovered tail.
-pub unsafe fn fn_80724c00(actor: usize) {
+pub unsafe fn initialize_state_carry_80724c00(actor: usize) {
     let bias = platform::read_f32(crate::platform::rel(0x807C_D1B4));
     let half_x = platform::read_f32(crate::platform::rel(0x807C_D1B8)) * crate::game::layouts::DaPowBlock::at(actor as usize).unk_474();
     let half_z = platform::read_f32(crate::platform::rel(0x807C_D1B8)) * crate::game::layouts::DaPowBlock::at(actor as usize).unk_478();
@@ -213,7 +213,7 @@ pub unsafe fn fn_80724c00(actor: usize) {
 /// # Confidence
 /// medium - every store is literal; `0x807242C0` is truncated and called by
 /// address.
-pub unsafe fn fn_80724c80(actor: usize) {
+pub unsafe fn finalize_state_carry_80724c80(actor: usize) {
     let player = abi_call1!(
         0x8005_F900,
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32
@@ -248,7 +248,7 @@ pub unsafe fn fn_80724c80(actor: usize) {
 ///
 /// # Confidence
 /// high - the table, the toggle and the state name are literal.
-pub unsafe fn fn_80724f90(actor: usize) {
+pub unsafe fn execute_state_drop_80724f90(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
 
@@ -276,13 +276,13 @@ pub unsafe fn fn_80724f90(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807250b0_FUN_807250b0.c`
 ///
 /// # Arguments
-/// * `actor` - POW block; same layout as [`fn_80724f90`].
+/// * `actor` - POW block; same layout as [`execute_state_drop_80724f90`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Identical to [`fn_80724f90`] except that the yaw delta is read from
+/// Identical to [`execute_state_drop_80724f90`] except that the yaw delta is read from
 /// `0x807CD204`.
 ///
 /// # Safety
@@ -290,7 +290,7 @@ pub unsafe fn fn_80724f90(actor: usize) {
 ///
 /// # Confidence
 /// high - the two bodies differ only in the table address.
-pub unsafe fn fn_807250b0(actor: usize) {
+pub unsafe fn execute_state_drop2_807250b0(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
 
@@ -340,7 +340,7 @@ pub unsafe fn fn_807250b0(actor: usize) {
 /// medium - the branch constants and all calls are literal; the stack vectors
 /// are rebuilt where the export overlaps them, and `0x80075270`'s return
 /// values are `// inferred:` from the sibling 0x806EC930 body.
-pub unsafe fn fn_80725270(actor: usize) {
+pub unsafe fn execute_state_throw_80725270(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 2, 0, 0x200);
@@ -525,7 +525,7 @@ pub unsafe fn fn_80725270(actor: usize) {
 ///
 /// # Confidence
 /// high - both effect names, the sound id, the mode and the timer are literal.
-pub unsafe fn fn_807255d0(actor: usize) {
+pub unsafe fn initialize_state_shock(actor: usize) {
     let clip = abi_call2!(0x8023_A0B0, actor + DaPowBlock::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x8080_ABD4u32));
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call4!(
@@ -608,13 +608,13 @@ pub unsafe fn fn_807255d0(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80725830_FUN_80725830.c`
 ///
 /// # Arguments
-/// * `actor` - POW block; same layout as [`fn_807255d0`].
+/// * `actor` - POW block; same layout as [`initialize_state_shock`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Shares the clip/effect/sound sequence with [`fn_807255d0`] but only keeps
+/// Shares the clip/effect/sound sequence with [`initialize_state_shock`] but only keeps
 /// the `+0x38D < 4` icon branch, clears both motion components and sets the
 /// timer to `0x1E`.
 ///
@@ -623,7 +623,7 @@ pub unsafe fn fn_807255d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the differing stores and the timer are literal.
-pub unsafe fn fn_80725830(actor: usize) {
+pub unsafe fn initialize_state_shock2(actor: usize) {
     let clip = abi_call2!(0x8023_A0B0, actor + DaPowBlock::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x8080_ABD4u32));
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call4!(
@@ -720,7 +720,7 @@ pub unsafe fn fn_80725830(actor: usize) {
 /// sites store it through the `cntlzw` chain. The spin path posts `0x80830498`
 /// (`r30+216`), not `0x80830458`; the export is authoritative there.
 /// `// unknown:` the meaning of the `+0xC4` sign (likely a local X).
-pub unsafe fn fn_80724cd0(this: usize) {
+pub unsafe fn execute_state_carry_80724cd0(this: usize) {
     let rider = abi_call1!(
         0x8005_F900,
         ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
@@ -822,7 +822,7 @@ pub unsafe fn fn_80724cd0(this: usize) {
 /// # Confidence
 /// high - all 49 words decode; the table read, the `0.75 * obj->0xE8` product
 /// and all eight stores are literal, and the export matches.
-pub unsafe fn fn_80725170(this: usize) {
+pub unsafe fn initialize_state_throw_80725170(this: usize) {
     // observed: `lbz` then `extsb` - the id is a signed byte.
     let character = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32;
     // unknown: 0x8005F900(id) resolves the player object (`*(node + 8)`).
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_80726140(state: usize, free: i32) -> usize {
 /// high - allocator size, vtable and every initialiser are explicit;
 /// `// inferred:` the pairing with [`fn_80723e00`] comes from the shared
 /// `+0x3D0`/`+0x3EC`/`+0x3F0` fields.
-pub unsafe fn fn_80723c30() -> usize {
+pub unsafe fn class_init_80723c30() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5B8) as usize;
     if actor != 0 {
         // observed: Ghidra prints `func_0x80066fc0()` without the `this`
@@ -1037,7 +1037,7 @@ pub unsafe fn fn_80723c30() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - block-power object from [`fn_80723c30`]; accessor `+0x3D0`,
+/// * `actor` - block-power object from [`class_init_80723c30`]; accessor `+0x3D0`,
 ///   resource `+0x3EC`, model `+0x3F0`, clip holder `+0x430`.
 ///
 /// # Returns

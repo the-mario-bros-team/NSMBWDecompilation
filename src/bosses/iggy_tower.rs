@@ -43,7 +43,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// medium - the stores and branches are exact; the callee roles and the
 /// `0x80C18E40` argument are inferred.
-pub unsafe fn fn_80c198b0(actor: usize) {
+pub unsafe fn da_en_boss_iggy_execute_state_shell_atk(actor: usize) {
     platform::call1(0x8006_CD90, actor as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -119,7 +119,7 @@ pub unsafe fn fn_80c198b0(actor: usize) {
 ///
 /// # Confidence
 /// high - clip name, call sequence and every store are literal.
-pub unsafe fn fn_80c19f50(actor: usize) {
+pub unsafe fn da_en_boss_iggy_initialize_state_die_fumi(actor: usize) {
     let clip = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_F1D0))]);
     platform::call4(
         0x8016_51F0,
@@ -178,7 +178,7 @@ pub unsafe fn fn_80c19f50(actor: usize) {
 /// # Confidence
 /// medium - the branch and offsets are exact; the export prints a one-argument
 /// `0x8023A0B0`, so the clip-name argument is missing from the evidence.
-pub unsafe fn fn_80c1a0d0(actor: usize) {
+pub unsafe fn da_en_boss_iggy_initialize_state_demo_awake(actor: usize) {
     if platform::read_u32(DaEnBossIggy::at(actor).clip_table() as usize + 4) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(DaEnBossIggy::at(actor).clip_table() as usize + 4))]);
         platform::call4(
@@ -205,7 +205,7 @@ pub unsafe fn fn_80c1a0d0(actor: usize) {
 /// Plays the demo-escape transition and clears the velocity.
 ///
 /// When the table word at `+0x754` is non-null the clip at its first word is
-/// bound exactly as in [`fn_80c1a0d0`], using `0x80C57A24`/`0x80C57A18`.
+/// bound exactly as in [`da_en_boss_iggy_initialize_state_demo_awake`], using `0x80C57A24`/`0x80C57A18`.
 /// Afterwards `+0xE8/+0xEC/+0xF0` are all set to `0x80C57A1C` and the facing
 /// byte `+0x348` is cleared.
 ///
@@ -225,8 +225,8 @@ pub unsafe fn fn_80c1a0d0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the final stores are literal; the first `0x8023A0B0` call is
-/// printed with one argument, like [`fn_80c1a0d0`].
-pub unsafe fn fn_80c1ad50(actor: usize) {
+/// printed with one argument, like [`da_en_boss_iggy_initialize_state_demo_awake`].
+pub unsafe fn da_en_boss_iggy_initialize_state_demo_escape_ready(actor: usize) {
     let table = DEnTorideKokoopa::at(actor).unk_754() as usize;
     if platform::read_u32(table) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table))]);
@@ -281,8 +281,8 @@ pub unsafe fn fn_80c1ad50(actor: usize) {
 ///
 /// # Confidence
 /// high - the gate, the clip word and `0x567` are literal; `0x8023A0B0` is
-/// printed with one argument in this export, like [`fn_80c1a0d0`].
-pub unsafe fn fn_80c1a330(actor: usize) {
+/// printed with one argument in this export, like [`da_en_boss_iggy_initialize_state_demo_awake`].
+pub unsafe fn da_en_boss_iggy_initialize_state_demo_ikaku(actor: usize) {
     let table = DaEnBossIggy::at(actor).clip_table() as usize;
     if platform::read_u32(table + 0x0C) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table + 0x0C))]);
@@ -334,7 +334,7 @@ pub unsafe fn fn_80c1a330(actor: usize) {
 /// high - the two bind chains, the integer-to-double blend and every store
 /// are literal; the GQR/`ldexpf` preamble is decompiler bookkeeping and is not
 /// translated.
-pub unsafe fn fn_80c1a650(actor: usize) {
+pub unsafe fn da_en_boss_iggy_initialize_state_demo_fall(actor: usize) {
     let blend = int_to_double(0x1E, read_f64(crate::platform::rel(0x80C5_7A40))) as f32 as f64;
 
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
@@ -865,7 +865,7 @@ pub unsafe fn fn_80c1c570(this: usize, candidate: u32) -> u32 {
 /// high - the size, both vtables and the self pointer are literal; the
 /// disassembly at `0x80C185B4` shows the base constructor receiving the new
 /// block in `r3`.
-pub unsafe fn fn_80c18590() -> usize {
+pub unsafe fn da_en_boss_iggy_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0xE80) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -945,8 +945,8 @@ pub unsafe fn fn_80c189d0() -> i32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits immediately
-/// before the factory [`fn_80c1c690`] for the 0x1238-byte actor and its constructor
-/// [`fn_80c1c740`]. The sibling [`fn_80c1c660`] differs only in the hidden
+/// before the factory [`da_en_boss_kameck_c_class_init`] for the 0x1238-byte actor and its constructor
+/// [`da_en_boss_kameck_da_en_boss_kameck_c`]. The sibling [`fn_80c1c660`] differs only in the hidden
 /// `r12` adjustment (`+0x24` there, `+0x18` here).
 ///
 /// # Original
@@ -977,8 +977,8 @@ pub unsafe fn fn_80c1c630(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits immediately
-/// before the factory [`fn_80c1c690`] for the 0x1238-byte actor and its constructor
-/// [`fn_80c1c740`]. The sibling [`fn_80c1c630`] differs only in the hidden
+/// before the factory [`da_en_boss_kameck_c_class_init`] for the 0x1238-byte actor and its constructor
+/// [`da_en_boss_kameck_da_en_boss_kameck_c`]. The sibling [`fn_80c1c630`] differs only in the hidden
 /// `r12` adjustment (`+0x18` there, `+0x24` here).
 ///
 /// # Original

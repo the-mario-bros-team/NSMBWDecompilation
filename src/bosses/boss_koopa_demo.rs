@@ -48,7 +48,7 @@ use crate::game::bases::*;
 /// instructions; the timer values differ from the wave-140 prose (`+0x3D0` is
 /// compared with `5`/`165`, `330` and `850`), `0x8065DCA0`/`0x806601B0` are
 /// unclaimed siblings and `0x80C6xxxx` are action ids.
-pub unsafe fn fn_8065f910(this: usize) {
+pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
     let players = platform::read_u8(0x8042_9CA8);
     let camera = platform::read_u32(0x8042_9C94) as usize;
     let input = platform::read_u32(0x8042_A4A8) as usize;
@@ -600,7 +600,7 @@ pub unsafe fn fn_806601b0(position: usize, low: usize, high: usize) -> f32 {
 /// `0x800E7E5x`/`0x800E7Exx` accessor contracts are not described by this REL,
 /// so their roles stay `// unknown:`. The `0x802DCD58`/`0x802DCDA4` prologue and
 /// epilogue are the `_savegpr`/`_restgpr` compiler helpers and are not emitted.
-pub unsafe fn fn_8065dd50(this: usize) {
+pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
     let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     // observed: entry `lbz 0x3F4(r28)` + `neg`/`or`/`rlwinm` at 0x8065DD94
     let flag = platform::read_u8(crate::platform::rel(0x807E_72B4)) != 0;
@@ -880,7 +880,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
 /// `>= 4`/`>= 3`/`>= 3`. Ghidra drops the `r4` argument on the `+0x60`-vtable
 /// slot `0xD4` calls; that argument is restored here. `0x8005C9D0`'s contract
 /// and the clip ids' meanings stay `// unknown:`.
-pub unsafe fn fn_8065f090(this: usize) {
+pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
     /// Runs the two-level interface query used by the state machine.
     ///
     /// # Safety
@@ -1100,7 +1100,7 @@ pub unsafe fn fn_8065f090(this: usize) {
 /// Ghidra also drops the float argument on the three `+0x9C2C`..`+0x9C48`
 /// [`fn_8065c210`] calls and the `r4` flag on `0x80051F30`; both are restored
 /// from the register state. The accessor contracts stay `// unknown:`.
-pub unsafe fn fn_80661070(this: usize) {
+pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
     /// Runs the two-level interface query used by the state gates.
     ///
     /// # Safety
@@ -1547,7 +1547,7 @@ pub unsafe fn fn_80661070(this: usize) {
 /// medium - the size, vtable, array offsets, strides and counts are literal; the
 /// element destructors `0x80641E50`/`fn_80657200`/`0x80646C90` and the class
 /// name are `// unknown:` role-wise.
-pub unsafe fn fn_8065be80() -> usize {
+pub unsafe fn da_boss_koopa_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9CE8) as usize;
     if object != 0 {
         // observed: `func_0x80066fc0()` prints no argument; the sibling
@@ -1792,7 +1792,7 @@ pub unsafe fn fn_8065c260(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8065c370_FUN_8065c370.c`
 ///
 /// # Arguments
-/// * `this` - the `0x9CE8` manager built by [`fn_8065be80`]; destinations
+/// * `this` - the `0x9CE8` manager built by [`da_boss_koopa_demo_c_class_init`]; destinations
 ///   `+0x9C54` (five words), `+0x9C74` (five floats), `+0x9CC8`.
 ///
 /// # Returns
@@ -2227,7 +2227,7 @@ pub unsafe fn fn_8065c9a0(
 
 /// Destroys a callback state object and optionally frees it.
 ///
-/// Same code as [`fn_80656b70`]; the extra `cmpwi r3,0` pair is a compiler
+/// Same code as [`block_wind_tag_destroy_callback_state`]; the extra `cmpwi r3,0` pair is a compiler
 /// artefact of the inlined null test, not a second guard.
 ///
 /// # Original
@@ -2360,7 +2360,7 @@ pub unsafe fn fn_806627f0(node: usize) -> usize {
 ///   `+4` halfword of the 12-byte record as the frame index.
 ///
 /// # Arguments
-/// * `this` - the `0x9CE8` animation manager built by `fn_8065be80`; sources
+/// * `this` - the `0x9CE8` animation manager built by `da_boss_koopa_demo_c_class_init`; sources
 ///   `+0x9C54` (four-byte words), `+0x9C74` (floats), `+0x9CC8` (clamp input).
 ///
 /// # Returns

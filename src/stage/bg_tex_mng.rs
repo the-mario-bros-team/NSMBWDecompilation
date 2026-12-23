@@ -693,7 +693,7 @@ pub unsafe fn stage_tex_anim_add(
 /// # Confidence
 /// medium - the slot is explicit; the callee signature is an unrecovered
 /// indirect jump.
-pub unsafe fn fn_800878d0(this: usize) {
+pub unsafe fn d_bg_tex_mng_draw(this: usize) {
     call_vtable_slot1(this, 0x14);
 }
 

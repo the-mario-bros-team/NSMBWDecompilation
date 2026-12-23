@@ -29,7 +29,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - clip name, stores and call order are literal.
-pub unsafe fn fn_80c47e20(actor: usize) {
+pub unsafe fn da_en_boss_roy_initialize_state_die_fumi(actor: usize) {
     let clip = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_99B4))]);
     platform::call4(
         0x8016_51F0,
@@ -89,7 +89,7 @@ pub unsafe fn fn_80c47e20(actor: usize) {
 /// # Confidence
 /// medium - the guard, bind and slot call are literal; the clip lookup has no
 /// printed name argument.
-pub unsafe fn fn_80c47fc0(actor: usize) {
+pub unsafe fn da_en_boss_roy_initialize_state_demo_awake(actor: usize) {
     let table = DaEnBossRoy::at(actor).unk_760() as usize;
     if platform::read_u32(table + 4) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table + 4))]);
@@ -138,7 +138,7 @@ pub unsafe fn fn_80c47fc0(actor: usize) {
 /// # Confidence
 /// medium - the guard and stores are exact; the clip lookup has no printed name
 /// argument.
-pub unsafe fn fn_80c48390(actor: usize) {
+pub unsafe fn da_en_boss_roy_initialize_state_demo_ikaku_wait(actor: usize) {
     let table = DaEnBossRoy::at(actor).unk_760() as usize;
     if platform::read_u32(table + 0x10) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table + 0x10))]);
@@ -186,7 +186,7 @@ pub unsafe fn fn_80c48390(actor: usize) {
 /// # Confidence
 /// high - the halfword blend (30 in this image), the clip and the rate are
 /// literal.
-pub unsafe fn fn_80c48a50(actor: usize) {
+pub unsafe fn da_en_boss_roy_initialize_state_demo_fall(actor: usize) {
     let blend = int_to_double(
         read_i16(crate::platform::rel(0x80C6_993C)) as i32 as u32,
         read_f64(crate::platform::rel(0x80C5_8D88)),
@@ -244,7 +244,7 @@ pub unsafe fn fn_80c48a50(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and all stores are literal; the two virtual slots'
 /// roles are inferred from their use as angle values.
-pub unsafe fn fn_80c484c0(actor: usize) {
+pub unsafe fn da_en_boss_roy_initialize_state_shell_atk(actor: usize) {
     platform::call1(0x800A_D9D0, actor as u32);
 
     let side = platform::call2(0x8009_6240, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32) as u8;
@@ -549,7 +549,7 @@ pub unsafe fn fn_80c46970(actor: usize) -> u32 {
 /// Allocates `0x10E8` bytes and constructs the `0x10E8`-byte base phase object.
 ///
 /// `// inferred:` the class vtable `0x80C69A00` is the base vtable that the
-/// [`fn_80c11c70`] constructor installs before switching to `0x80C5D3B8`, so
+/// [`da_en_boss_castle_roy_c_class_init`] constructor installs before switching to `0x80C5D3B8`, so
 /// this is the base-class allocator of that family.
 /// The constructor installs the class vtable `0x80C69A00`, stores the profile
 /// pointer `0x80C6A058` at `+0xE74`, points `+0xE78` back to the actor and
@@ -576,7 +576,7 @@ pub unsafe fn fn_80c46970(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both registrations and every address are literal.
-pub unsafe fn fn_80c46840() -> usize {
+pub unsafe fn da_en_boss_roy_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x10E8) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -954,7 +954,7 @@ pub unsafe fn fn_80c46d10() -> i32 {
 /// `// inferred:` first half of the Wendy teardown pair; the sibling
 /// [`fn_80c4a840`] differs only in the hidden `r12` adjustment (`+0x18` here,
 /// `+0x24` there). The pair sits immediately before the Wendy base constructor
-/// [`fn_80c4a870`] and the `0x80C4A8F0` factory block.
+/// [`da_en_boss_wendy_c_class_init`] and the `0x80C4A8F0` factory block.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
