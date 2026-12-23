@@ -3579,20 +3579,6 @@ impl DaEnStarCoin {
     #[inline] pub unsafe fn set_unk_6d8(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
 }
 
-/// `daEnSuperBigPile_c` : `dEn_c`
-#[derive(Clone, Copy)]
-pub struct DaEnSuperBigPile { pub addr: u32 }
-impl DaEnSuperBigPile {
-    pub const OFFSET_VPTR: usize = 0x60;
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_694: usize = 0x694;
-    #[inline] pub unsafe fn unk_694(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_694) }
-    #[inline] pub unsafe fn set_unk_694(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_694, v) }
-}
-
 /// `daFarBG_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaFarBG { pub addr: u32 }
@@ -20521,6 +20507,26 @@ impl DaEnSuperBigPileRight {
     pub const OFFSET_UNK_68E: usize = 0x68e;
     #[inline] pub unsafe fn unk_68e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_68E) }
     #[inline] pub unsafe fn set_unk_68e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_68E, v) }
+}
+
+/// `daEnSuperBigPile_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnSuperBigPile { pub addr: u32 }
+impl DaEnSuperBigPile {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_7C: usize = 0x7c;
+    #[inline] pub fn unk_7c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_7C as u32 }
+    pub const OFFSET_UNK_DC: usize = 0xdc;
+    #[inline] pub fn unk_dc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_DC as u32 }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
+    pub const OFFSET_UNK_694: usize = 0x694;
+    #[inline] pub unsafe fn unk_694(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_694) }
+    #[inline] pub unsafe fn set_unk_694(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_694, v) }
 }
 
 /// `daEnSwitchDoor_c` : `daEnDoor_c`
@@ -118489,11 +118495,6 @@ mod tests {
     }
 
     #[test]
-    fn da_en_super_big_pile_c_layout() {
-        assert_eq!(DaEnSuperBigPile::OFFSET_UNK_694, 0x694);
-    }
-
-    #[test]
     fn da_far_bg_c_layout() {
         assert_eq!(DaFarBG::SIZE, 0x720);
         assert_eq!(DaFarBG::OFFSET_UNK_12, 0x12);
@@ -124607,6 +124608,14 @@ mod tests {
         assert_eq!(DaEnSuperBigPileRight::OFFSET_PARAM_2, 0x638);
         assert_eq!(DaEnSuperBigPileRight::OFFSET_PARAM_3, 0x63c);
         assert_eq!(DaEnSuperBigPileRight::OFFSET_UNK_68E, 0x68e);
+    }
+
+    #[test]
+    fn da_en_super_big_pile_c_layout() {
+        assert_eq!(DaEnSuperBigPile::OFFSET_UNK_7C, 0x7c);
+        assert_eq!(DaEnSuperBigPile::OFFSET_UNK_DC, 0xdc);
+        assert_eq!(DaEnSuperBigPile::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnSuperBigPile::OFFSET_UNK_694, 0x694);
     }
 
     #[test]

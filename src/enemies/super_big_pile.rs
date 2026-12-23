@@ -12,6 +12,9 @@ use crate::ui::hud::*;
 // Per-frame step
 // ---------------------------------------------------------------------------
 
+use super::common_ag::*;
+use crate::game::layouts::{DaEnSuperBigPile, SuperBigPileNode};
+
 /// Runs one frame of the `togezo` scene: query, member teardown, position
 /// refresh, dispatch.
 ///
@@ -55,7 +58,7 @@ pub unsafe fn da_en_super_big_pile_execute(this: usize) -> u32 {
     crate::game::layouts::DaEnSuperBigPile::at(this as usize).set_unk_694(platform::call1(query, p32(this)));
 
     let reset = vtable_method(this + 0x394, 0x00, 0x10);
-    platform::call1(reset, p32(this + 0x394));
+    platform::call1(reset, p32(this + crate::enemies::common_ag::STATE_MGR));
 
     platform::in_frame(0x8003_CF40u32, || da_en_super_big_pile_rolling(this));
     platform::in_frame(0x8003_CE20u32, || da_en_super_big_pile_calc_mdl(this));
@@ -111,6 +114,7 @@ pub unsafe fn da_en_super_big_pile_execute(this: usize) -> u32 {
 /// the two virtual slots are `// inferred:` from the `f32 x3` output shape and
 /// from the twin sequence in [`da_en_big_pile_calc_mdl`].
 pub unsafe fn da_en_super_big_pile_calc_mdl(this: usize) {
+    let super_big_pile = DaEnSuperBigPile::at(this);
     platform::call1(vtable_method(this, 0x60, 0x2C0), p32(this));
 
     let mut position = crate::platform::GuestLocal::new([0f32; 3]);
@@ -127,40 +131,40 @@ pub unsafe fn da_en_super_big_pile_calc_mdl(this: usize) {
         (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     let angles_ptr = angles.as_mut_ptr() as usize;
-    platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
+    platform::call3(D_ACTOR_CHANGE_POS_ANGLE, p32(position_ptr), p32(angles_ptr), 1);
 
     // observed: the angles are re-read *after* `0x80064AF0`, which normalises
     // the triple in place, and the three setters take them in reverse order.
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
-        p32(this + 0x7C),
+        p32(super_big_pile.unk_7c_addr() as usize),
     );
 
     let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
-        FN_8016EEF0,
-        p32(this + 0x7C),
+        M_MTX_ZROT_M,
+        p32(super_big_pile.unk_7c_addr() as usize),
         p32(third.as_mut_ptr() as usize),
     );
     let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
-        FN_8016EDD0,
-        p32(this + 0x7C),
+        M_MTX_YROT_M,
+        p32(super_big_pile.unk_7c_addr() as usize),
         p32(second.as_mut_ptr() as usize),
     );
     let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
-        FN_8016ECB0,
-        p32(this + 0x7C),
+        M_MTX_XROT_M,
+        p32(super_big_pile.unk_7c_addr() as usize),
         p32(first.as_mut_ptr() as usize),
     );
 
-    platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
-    platform::call2(FN_8016A150, p32(this + 0x544), p32(this + 0xDC));
-    platform::call2(FN_8016A1A0, p32(this + 0x544), 0);
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(super_big_pile.unk_544_addr() as usize), p32(super_big_pile.unk_7c_addr() as usize));
+    platform::call2(SCN_LEAF_SET_SCALE, p32(super_big_pile.unk_544_addr() as usize), p32(super_big_pile.unk_dc_addr() as usize));
+    platform::call2(SCN_LEAF_CALC, p32(super_big_pile.unk_544_addr() as usize), 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -260,9 +264,9 @@ pub unsafe fn da_en_super_big_pile_rolling(this: usize) {
 /// the body is instruction-identical to [`state_id_destroy_80037d20`].
 pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if flag > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
@@ -306,7 +310,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_destruct(this: usize, fl
 pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = SuperBigPileNode::at(node as usize).unk_30() as usize;
         let method = vtable_method(child, 0x00, 0x0C);
         if platform::call1(method, p32(child)) != 0 {
             return node;
@@ -353,13 +357,13 @@ pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_super_id(this: usize) ->
 /// identified only from this call shape.
 pub unsafe fn s_f_state_id_da_en_super_big_pile_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
-    let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
+    let hit = platform::call2(STRRCHR, key as u32, 0x3A);
     if hit != 0 {
         key = hit as usize + 1;
     }
     let current = platform::call1(vtable_method(this, 0x00, 0x20), p32(this));
-    let tail = platform::call2(FN_802E1C40, current, 0x3A);
-    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key as u32) == 0
+    let tail = platform::call2(STRRCHR, current, 0x3A);
+    platform::call2(STRCMP, tail.wrapping_add(1), key as u32) == 0
 }
 
 // ---------------------------------------------------------------------------
