@@ -359,7 +359,8 @@ pub unsafe fn fn_800643f0(this: usize) -> u32 {
 
     crate::engine::display::fn_800d9ac0(actor.rc().addr as usize);
 
-    if actor.block_hit_pending() {
+    // Exactly 1, not merely non-zero (`0x80064454 cmpli r0,1` / `bc 4,2`).
+    if platform::read_u8(this + DActor::OFFSET_BLOCK_HIT_PENDING) == 1 {
         actor.set_block_hit_pending(false);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let method = platform::read_u32(vtable + 0x64) as usize;
