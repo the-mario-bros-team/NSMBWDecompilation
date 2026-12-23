@@ -10225,26 +10225,26 @@ impl DaEnBossMorton {
     pub const OFFSET_UNK_E6C: usize = 0xe6c;
     #[inline] pub unsafe fn unk_e6c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E6C) }
     #[inline] pub unsafe fn set_unk_e6c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E6C, v) }
-    pub const OFFSET_UNK_E74: usize = 0xe74;
-    #[inline] pub fn unk_e74_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_E74 as u32 }
-    pub const OFFSET_UNK_E78: usize = 0xe78;
-    #[inline] pub unsafe fn unk_e78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E78) }
-    #[inline] pub unsafe fn set_unk_e78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E78, v) }
-    pub const OFFSET_UNK_E7C: usize = 0xe7c;
-    #[inline] pub unsafe fn unk_e7c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_E7C) }
-    #[inline] pub unsafe fn set_unk_e7c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_E7C, v) }
+    pub const OFFSET_MODEL_CALLBACK: usize = 0xe74;
+    #[inline] pub fn model_callback_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_CALLBACK as u32 }
+    pub const OFFSET_SELF_PTR: usize = 0xe78;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0xe7c;
+    #[inline] pub unsafe fn countdown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
     pub const OFFSET_UNK_E80: usize = 0xe80;
     #[inline] pub unsafe fn unk_e80(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E80) }
     #[inline] pub unsafe fn set_unk_e80(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E80, v) }
-    pub const OFFSET_UNK_E90: usize = 0xe90;
-    #[inline] pub unsafe fn unk_e90(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E90) }
-    #[inline] pub unsafe fn set_unk_e90(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E90, v) }
-    pub const OFFSET_UNK_E94: usize = 0xe94;
-    #[inline] pub unsafe fn unk_e94(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E94) }
-    #[inline] pub unsafe fn set_unk_e94(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E94, v) }
-    pub const OFFSET_UNK_E98: usize = 0xe98;
-    #[inline] pub unsafe fn unk_e98(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E98) }
-    #[inline] pub unsafe fn set_unk_e98(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E98, v) }
+    pub const OFFSET_START_X: usize = 0xe90;
+    #[inline] pub unsafe fn start_x(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_START_X) }
+    #[inline] pub unsafe fn set_start_x(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_START_X, v) }
+    pub const OFFSET_START_Y: usize = 0xe94;
+    #[inline] pub unsafe fn start_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_START_Y) }
+    #[inline] pub unsafe fn set_start_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_START_Y, v) }
+    pub const OFFSET_START_Z: usize = 0xe98;
+    #[inline] pub unsafe fn start_z(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_START_Z) }
+    #[inline] pub unsafe fn set_start_z(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_START_Z, v) }
 }
 
 /// `daEnBossRoy_c` : `dEnTorideKokoopa_c`
@@ -22728,13 +22728,13 @@ mod tests {
         assert_eq!(DaEnBossMorton::OFFSET_UNK_C1C, 0xc1c);
         assert_eq!(DaEnBossMorton::OFFSET_UNK_D44, 0xd44);
         assert_eq!(DaEnBossMorton::OFFSET_UNK_E6C, 0xe6c);
-        assert_eq!(DaEnBossMorton::OFFSET_UNK_E74, 0xe74);
-        assert_eq!(DaEnBossMorton::OFFSET_UNK_E78, 0xe78);
-        assert_eq!(DaEnBossMorton::OFFSET_UNK_E7C, 0xe7c);
+        assert_eq!(DaEnBossMorton::OFFSET_MODEL_CALLBACK, 0xe74);
+        assert_eq!(DaEnBossMorton::OFFSET_SELF_PTR, 0xe78);
+        assert_eq!(DaEnBossMorton::OFFSET_COUNTDOWN, 0xe7c);
         assert_eq!(DaEnBossMorton::OFFSET_UNK_E80, 0xe80);
-        assert_eq!(DaEnBossMorton::OFFSET_UNK_E90, 0xe90);
-        assert_eq!(DaEnBossMorton::OFFSET_UNK_E94, 0xe94);
-        assert_eq!(DaEnBossMorton::OFFSET_UNK_E98, 0xe98);
+        assert_eq!(DaEnBossMorton::OFFSET_START_X, 0xe90);
+        assert_eq!(DaEnBossMorton::OFFSET_START_Y, 0xe94);
+        assert_eq!(DaEnBossMorton::OFFSET_START_Z, 0xe98);
     }
 
     #[test]
