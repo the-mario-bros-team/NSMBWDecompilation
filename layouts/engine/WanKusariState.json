@@ -1,0 +1,44 @@
+{
+  "name": "WanKusariState",
+  "base": null,
+  "size": 1624,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "f32",
+      "name": "left"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "f32",
+      "name": "centre_y"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "f32",
+      "name": "start_x"
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "f32",
+      "name": "start_y"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "f32",
+      "name": "start_z"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "f32",
+      "name": "layer"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "name": "eggThread",
+  "base": null,
+  "size": 68,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "heap"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "thread"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "ring"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "ring_count"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "stack"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "stack_size"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "heap_override"
+    }
+  ]
+}

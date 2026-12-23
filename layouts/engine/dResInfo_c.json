@@ -1,0 +1,50 @@
+{
+  "name": "dResInfo_c",
+  "base": null,
+  "size": 64,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "dvd_cmd"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "archive"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "mount_heap"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "arc_binary"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "archive_size"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "data_heap"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "files"
+    }
+  ]
+}

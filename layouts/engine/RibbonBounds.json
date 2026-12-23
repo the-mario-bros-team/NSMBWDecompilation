@@ -1,0 +1,20 @@
+{
+  "name": "RibbonBounds",
+  "base": null,
+  "size": 68,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_40"
+    }
+  ]
+}

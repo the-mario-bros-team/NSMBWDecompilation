@@ -1,0 +1,20 @@
+{
+  "name": "StageEntity",
+  "base": null,
+  "size": 48,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "effect"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2c"
+    }
+  ]
+}
