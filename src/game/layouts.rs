@@ -11242,21 +11242,21 @@ impl DaKameckForCastleDemo {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+    pub const OFFSET_ALLOCATOR: usize = 0x524;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
     pub const OFFSET_UNK_540: usize = 0x540;
     #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
     #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
-    pub const OFFSET_UNK_584: usize = 0x584;
-    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
-    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
-    pub const OFFSET_UNK_5BC: usize = 0x5bc;
-    #[inline] pub fn unk_5bc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5BC as u32 }
-    pub const OFFSET_UNK_5FC: usize = 0x5fc;
-    #[inline] pub unsafe fn unk_5fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5FC) }
-    #[inline] pub unsafe fn set_unk_5fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5FC, v) }
+    pub const OFFSET_MODEL_544: usize = 0x544;
+    #[inline] pub fn model_544_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_544 as u32 }
+    pub const OFFSET_ANIM_584: usize = 0x584;
+    #[inline] pub unsafe fn anim_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_584) }
+    #[inline] pub unsafe fn set_anim_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_584, v) }
+    pub const OFFSET_MODEL_5BC: usize = 0x5bc;
+    #[inline] pub fn model_5bc_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_5BC as u32 }
+    pub const OFFSET_ANIM_5FC: usize = 0x5fc;
+    #[inline] pub unsafe fn anim_5fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_5FC) }
+    #[inline] pub unsafe fn set_anim_5fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_5FC, v) }
     pub const OFFSET_UNK_644: usize = 0x644;
     #[inline] pub unsafe fn unk_644(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_644) }
     #[inline] pub unsafe fn set_unk_644(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_644, v) }
@@ -11367,9 +11367,9 @@ impl DaKameckForCastleDemo {
     #[inline] pub unsafe fn set_unk_780(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_780, v) }
     pub const OFFSET_UNK_784: usize = 0x784;
     #[inline] pub fn unk_784_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_784 as u32 }
-    pub const OFFSET_UNK_79C: usize = 0x79c;
-    #[inline] pub unsafe fn unk_79c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_79C) }
-    #[inline] pub unsafe fn set_unk_79c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_79C, v) }
+    pub const OFFSET_EFFECT: usize = 0x79c;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_8B4: usize = 0x8b4;
     #[inline] pub unsafe fn unk_8b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8B4) }
     #[inline] pub unsafe fn set_unk_8b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8B4, v) }
@@ -23088,12 +23088,12 @@ mod tests {
 
     #[test]
     fn da_kameck_for_castle_demo_c_layout() {
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_ALLOCATOR, 0x524);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_584, 0x584);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_5BC, 0x5bc);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_5FC, 0x5fc);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_MODEL_544, 0x544);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_ANIM_584, 0x584);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_MODEL_5BC, 0x5bc);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_ANIM_5FC, 0x5fc);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_644, 0x644);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_648, 0x648);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_64C, 0x64c);
@@ -23132,7 +23132,7 @@ mod tests {
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_778, 0x778);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_780, 0x780);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_784, 0x784);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_79C, 0x79c);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_EFFECT, 0x79c);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_8B4, 0x8b4);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_908, 0x908);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_90C, 0x90c);

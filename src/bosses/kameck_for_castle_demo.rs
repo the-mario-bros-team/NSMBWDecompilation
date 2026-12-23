@@ -46,14 +46,14 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaKameckForCastleDemo::OFFSET_VPTR, crate::platform::rel(0x807F_3FF0));
-    abi_call1!(0x8006_9020, actor + DaKameckForCastleDemo::OFFSET_UNK_524);
+    abi_call1!(0x8006_9020, actor + DaKameckForCastleDemo::OFFSET_ALLOCATOR);
     DaKameckForCastleDemo::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_UNK_544);
-    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_UNK_584);
-    DaKameckForCastleDemo::at(actor).set_unk_584(crate::platform::rel(0x807E_3E98));
-    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_UNK_5BC);
-    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_UNK_5FC);
-    DaKameckForCastleDemo::at(actor).set_unk_5fc(crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_MODEL_544);
+    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_ANIM_584);
+    DaKameckForCastleDemo::at(actor).set_anim_584(crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_MODEL_5BC);
+    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_ANIM_5FC);
+    DaKameckForCastleDemo::at(actor).set_anim_5fc(crate::platform::rel(0x807E_3E98));
     DaKameckForCastleDemo::at(actor).set_unk_650(0x8035_0068);
     DaKameckForCastleDemo::at(actor).set_unk_64c((actor + DaKameckForCastleDemo::OFFSET_UNK_650) as u32);
     DaKameckForCastleDemo::at(actor).set_unk_648(0);
@@ -86,8 +86,8 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
         7
     );
     abi_call1!(0x800E_8130, actor + DaKameckForCastleDemo::OFFSET_UNK_784);
-    abi_call1!(0x802D_7AA0, actor + DaKameckForCastleDemo::OFFSET_UNK_79C);
-    DaKameckForCastleDemo::at(actor).set_unk_79c(crate::platform::rel(0x807E_2740));
+    abi_call1!(0x802D_7AA0, actor + DaKameckForCastleDemo::OFFSET_EFFECT);
+    DaKameckForCastleDemo::at(actor).set_effect(crate::platform::rel(0x807E_2740));
     abi_call3!(
         0x8019_7300,
         actor + DaKameckForCastleDemo::OFFSET_UNK_8B4,
