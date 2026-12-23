@@ -1497,7 +1497,7 @@ pub unsafe fn d2d_res_acc_mult_loader_c_request_ex(this: usize, param_2: u32, pa
 /// # Ghidra artefact
 /// Ghidra prints `FUN_80163690()` with no argument; `r3` still holds `this`, and
 /// `0x80163690`'s own export declares `(int param_1)`.
-pub unsafe fn d2d_res_acc_mult_loader_c_remove(this: usize) {
+pub unsafe fn d2d_res_acc_mult_loader_c_remove(this: usize) -> u32 {
     if D2dResAccMultLoader::at(this).unk_bc() != 0 {
         platform::call1(FN_80163690, this as u32);
 
@@ -1507,7 +1507,7 @@ pub unsafe fn d2d_res_acc_mult_loader_c_remove(this: usize) {
 
         D2dResAccMultLoader::at(this).set_unk_bc(0);
     }
-    platform::call1(FN_8008F2B0, (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32);
+    platform::call1(FN_8008F2B0, (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32)
 }
 
 /// Global factory for the object at `r13-0x5AC0`.

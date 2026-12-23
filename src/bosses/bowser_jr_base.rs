@@ -38,14 +38,14 @@ use crate::game::stage::*;
 /// high - both the slot and the `(int)` cast of the returned `short` are
 /// literal; the export prints the receiver dropped, so the body restores
 /// `r3 = this`.
-pub unsafe fn d_en_boss_koopa_jr_base_calc_dir_angle(this: usize, value: u32) {
+pub unsafe fn d_en_boss_koopa_jr_base_calc_dir_angle(this: usize, value: u32) -> u32 {
     let raw = platform::call1(actor_method(this, 0x408), this as u32) as u16;
     platform::call3(
         0x8015_F4F0,
         (this + DBaseActor::OFFSET_ANGLE + 0x2) as u32,
         (raw as i16 as i32) as u32,
         value,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------

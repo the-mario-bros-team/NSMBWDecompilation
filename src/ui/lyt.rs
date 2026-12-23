@@ -1867,7 +1867,7 @@ const W3_ROT_APPLY_C: usize = 0x8016_EEF0;
 /// # Confidence
 /// medium - the byte copies and stores are exact; the two virtual slots are
 /// passed `this` by inference because Ghidra dropped their argument lists.
-pub unsafe fn layout_init(layout: usize, name: u32, id: u32) {
+pub unsafe fn layout_init(layout: usize, name: u32, id: u32) -> u32 {
     let effect = MEfEffect::at(layout);
     // observed: `(**(code **)(*param_1 + 0x10))();` with `r3` still holding
     // `layout`. Ghidra prints no arguments.
@@ -1879,7 +1879,7 @@ pub unsafe fn layout_init(layout: usize, name: u32, id: u32) {
     effect.set_unk_24(id);
 
     let changed = vtable_method(layout, 0, 0x0C);
-    platform::call1(changed, p32(layout));
+    platform::call1(changed, p32(layout))
 }
 
 /// Initialises a layout through `0x8016CEA0` and marks it registered/enabled.

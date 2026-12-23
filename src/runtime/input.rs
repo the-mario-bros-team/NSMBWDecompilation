@@ -20993,7 +20993,7 @@ pub unsafe fn read_kpad_acc(block: usize, report: usize) {
 /// medium - the pair search, the two comparisons and the six stores are
 /// literal; the `0x802DCD6C` word is the established split-return artifact and
 /// is read once through [`call0_ret`].
-pub unsafe fn select_2obj_first(block: usize) {
+pub unsafe fn select_2obj_first(block: usize) -> u32 {
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
     let initial = platform::read_f32(SDA_KPAD_5E28);
@@ -21051,6 +21051,7 @@ pub unsafe fn select_2obj_first(block: usize) {
         platform::write_f32(block + KPADChannel::OFFSET_UNK_134, platform::read_f32(secondary + 8));
         2
     };
+    result
 }
 
 /// Pairs the sensor-bar points with the weighted importance of each pair.
@@ -21082,7 +21083,7 @@ pub unsafe fn select_2obj_first(block: usize) {
 /// medium - the search and the two comparison gates are literal; the compound
 /// assignment that flips the pair order when the dot product is negative is
 /// reconstructed from the `bVar7` flag the export carries through the test.
-pub unsafe fn select_2obj_continue(block: usize) {
+pub unsafe fn select_2obj_continue(block: usize) -> u32 {
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
     let limit = platform::read_f32(SDA2_F32_4D20);
@@ -21147,6 +21148,7 @@ pub unsafe fn select_2obj_continue(block: usize) {
         platform::write_f32(block + KPADChannel::OFFSET_UNK_134, platform::read_f32(secondary + 8));
         2
     };
+    result
 }
 
 /// Extrapolates each sensor-bar point and marks the first one on screen.
@@ -21656,7 +21658,7 @@ pub unsafe fn iusb_read_intr_msg_async(
     buffer: u32,
     arg4: u32,
     arg5: u32,
-) {
+) -> u32 {
     let low = _arg1;
     let high = _arg0;
     platform::call2(DC_INVALIDATE_RANGE, buffer, length);
@@ -21670,7 +21672,7 @@ pub unsafe fn iusb_read_intr_msg_async(
         arg4,
         arg5,
         1,
-    );
+    )
 }
 
 /// Sends an IOS bulk control message, picking the long or short form.
@@ -21710,7 +21712,7 @@ pub unsafe fn iusb_read_blk_msg_async(
     buffer: u32,
     arg4: u32,
     arg5: u32,
-) {
+) -> u32 {
     let low = _arg1;
     let high = _arg0;
     platform::call2(DC_INVALIDATE_RANGE, buffer, length);
@@ -21725,9 +21727,9 @@ pub unsafe fn iusb_read_blk_msg_async(
             arg4,
             arg5,
             1,
-        );
+        )
     } else {
-        platform::call7(0x801E_F030, high, low, length, buffer, arg4, arg5, 1);
+        platform::call7(0x801E_F030, high, low, length, buffer, arg4, arg5, 1)
     }
 }
 
@@ -21767,7 +21769,7 @@ pub unsafe fn iusb_write_blk_msg_async(
     buffer: u32,
     arg4: u32,
     arg5: u32,
-) {
+) -> u32 {
     let low = _arg1;
     let high = _arg0;
     platform::call2(DC_FLUSH_RANGE, buffer, length);
@@ -21782,9 +21784,9 @@ pub unsafe fn iusb_write_blk_msg_async(
             arg4,
             arg5,
             1,
-        );
+        )
     } else {
-        platform::call7(0x801E_F030, high, low, length, buffer, arg4, arg5, 1);
+        platform::call7(0x801E_F030, high, low, length, buffer, arg4, arg5, 1)
     }
 }
 
@@ -24290,12 +24292,11 @@ unsafe fn wud_save_finish(value: u32) -> u32 {
 /// literal; the checksum is the 16-bit sum plus folded one's complement printed
 /// as `sum << 16 | folded`, and the WiiFit adoption test keeps Ghidra's
 /// "first key equal OR 16-byte key different" polarity.
-pub unsafe fn wud_get_dev_info_from_wii_fit() {
+pub unsafe fn wud_get_dev_info_from_wii_fit() -> u32 {
     let mut header = crate::platform::GuestLocal::new( [0u8; 16]);
 
     if platform::read_u8(SDA_WUD_4B2C) != 0 {
-        wud_save_finish(2);
-        return;
+        return wud_save_finish(2);
     }
 
     let work = platform::read_u32(SDA_WUD_WORK) as usize;
@@ -24336,8 +24337,7 @@ pub unsafe fn wud_get_dev_info_from_wii_fit() {
             } else {
                 platform::write_u32(SDA_WUD_4B30, 6);
             }
-            wud_save_finish(2);
-            return;
+            return wud_save_finish(2);
         }
         if state > 0 {
             platform::write_u8(SDA_WUD_4B2C, 1);
@@ -24349,8 +24349,7 @@ pub unsafe fn wud_get_dev_info_from_wii_fit() {
                 WUD_SAVE_DONE,
                 WUD_SAVE_CONTEXT as u32,
             );
-            wud_save_finish(2);
-            return;
+            return wud_save_finish(2);
         }
         if state >= 0 {
             let result = call0_ret(NAND_INIT) as u32;
@@ -24359,8 +24358,7 @@ pub unsafe fn wud_get_dev_info_from_wii_fit() {
                 if result == 0 { 1 } else { 0xFF },
             );
             wud_debug_print();
-            wud_save_finish(2);
-            return;
+            return wud_save_finish(2);
         }
     } else {
         if state == 5 {
@@ -24371,8 +24369,7 @@ pub unsafe fn wud_get_dev_info_from_wii_fit() {
                 WUD_SAVE_DONE,
                 WUD_SAVE_CONTEXT as u32,
             );
-            wud_save_finish(2);
-            return;
+            return wud_save_finish(2);
         }
         if state < 5 {
             platform::call3(
@@ -24486,12 +24483,11 @@ pub unsafe fn wud_get_dev_info_from_wii_fit() {
                 wud_debug_print();
             }
 
-            wud_save_finish(2);
-            return;
+            return wud_save_finish(2);
         }
     }
 
-    wud_save_finish(3);
+    wud_save_finish(3)
 }
 
 /// `0x803A312C`: the WUD/BTA pairing state byte. It is the same address as
@@ -25242,7 +25238,7 @@ pub unsafe fn intr_blk_ctrl_iso_cb(fd: u32, record: usize) {
 /// and the free are literal; the three path arguments are the `0x802DCD70`
 /// split pair plus `r5`, which fixes their order.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn iusb_open_device_ids(name: u32, vendor: u32, product: u32, out: u32) {
+pub unsafe fn iusb_open_device_ids(name: u32, vendor: u32, product: u32, out: u32) -> u32 {
     let heap = platform::read_u32(IUSB_HEAP);
     let mut record = 0usize;
     let mut result;
@@ -25273,6 +25269,7 @@ pub unsafe fn iusb_open_device_ids(name: u32, vendor: u32, product: u32, out: u3
     }
 
     iusb_free(record);
+    result
 }
 
 /// Starts an asynchronous close of one IOS USB descriptor.
@@ -25373,7 +25370,7 @@ pub unsafe fn long_blk_msg_int(
     callback: u32,
     callback_argument: u32,
     async_flag: u32,
-) {
+) -> u32 {
     let heap = platform::read_u32(IUSB_HEAP);
     let context = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x60, 0x20) as usize;
     let tag_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
@@ -25433,7 +25430,7 @@ pub unsafe fn long_blk_msg_int(
                     }
                     iusb_free(record);
                 } else {
-                    return;
+                    return result;
                 }
             }
         }
@@ -25442,6 +25439,7 @@ pub unsafe fn long_blk_msg_int(
     iusb_free(tag_block);
     iusb_free(length_block);
     iusb_free(context);
+    result
 }
 
 /// Sends one short interrupt request over the USB descriptor.
@@ -25488,7 +25486,7 @@ pub unsafe fn intr_blk_msg_int(
     callback: u32,
     callback_argument: u32,
     async_flag: u32,
-) {
+) -> u32 {
     let heap = platform::read_u32(IUSB_HEAP);
     let context = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x60, 0x20) as usize;
     let tag_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
@@ -25548,7 +25546,7 @@ pub unsafe fn intr_blk_msg_int(
                     }
                     iusb_free(record);
                 } else {
-                    return;
+                    return result;
                 }
             }
         }
@@ -25557,6 +25555,7 @@ pub unsafe fn intr_blk_msg_int(
     iusb_free(tag_block);
     iusb_free(length_block);
     iusb_free(context);
+    result
 }
 
 /// Sends a USB control transfer with a six-field setup packet.
@@ -28935,7 +28934,7 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
 /// strides are literal; `0x801E3980` is a code label rather than a Ghidra
 /// function, and the record bytes beyond the declared size are left zero (see
 /// the coverage doc). The `0x4B000xx` register roles are `// unknown:`.
-pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) {
+pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -29031,6 +29030,11 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) {
     // queued, then hands the result to the register-restore epilogue.
     if !queued && callback != 0 {
         platform::call2(callback as usize, channel, result as u32);
+    }
+    if queued {
+        0
+    } else {
+        result as u32
     }
 }
 

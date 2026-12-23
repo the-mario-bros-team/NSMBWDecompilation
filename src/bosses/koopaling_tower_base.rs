@@ -1240,7 +1240,7 @@ pub unsafe fn d_en_toride_kokoopa_move_revise(this: usize) {
 ///
 /// # Confidence
 /// high - slot, table, sign extensions and the helper call are literal.
-pub unsafe fn d_en_toride_kokoopa_calc_dir_angle(this: usize, step: u32) {
+pub unsafe fn d_en_toride_kokoopa_calc_dir_angle(this: usize, step: u32) -> u32 {
     let turn = platform::call1(actor_method(this, slot::FACING_ANGLE), this as u32) as i32;
     let sign = read_u8(SIDE_SIGN_TABLE + DActor::at(this).facing() as usize) as i8 as i32;
     let target = (sign * turn) as i16 as i32;
@@ -1249,7 +1249,7 @@ pub unsafe fn d_en_toride_kokoopa_calc_dir_angle(this: usize, step: u32) {
         (this + DBaseActor::OFFSET_ANGLE + 2) as u32,
         target as u32,
         step,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------

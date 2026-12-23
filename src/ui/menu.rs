@@ -3020,13 +3020,13 @@ pub unsafe fn pane_get_parent(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call with both observed arguments.
-pub unsafe fn controller_is_play_ready(this: usize) {
+pub unsafe fn controller_is_play_ready(this: usize) -> u32 {
     let hbm_remote_spk = HbmRemoteSpk::at(this);
-    let _ = platform::call2(
+    platform::call2(
         FN_80174330,
         hbm_remote_spk.unk_20(),
         platform::read_u32(this),
-    );
+    )
 }
 
 /// Closes one home-menu list entry when it is active.
@@ -3642,11 +3642,11 @@ pub unsafe fn unnamed_hbm_ax_sound_cpp_audio_frame_callback() {
 /// # Confidence
 /// medium - both menu fetches and the constructor call are literal; the final
 /// result query has no printed argument, so `r3` retention is inferred.
-pub unsafe fn hbm_calc(argument: u32) {
+pub unsafe fn hbm_calc(argument: u32) -> u32 {
     let menu = home_button_get_instance();
     platform::call2(FN_801769B0, menu, argument);
     let menu_again = home_button_get_instance();
-    let _ = menu_dialog_result(menu_again as usize);
+    menu_dialog_result(menu_again as usize) as u32
 }
 
 /// Applies the three dialog-mode bytes to the live menu object.
@@ -6188,7 +6188,7 @@ pub unsafe fn remote_spk_update_speaker() {
 /// # Confidence
 /// medium - every offset and store is literal; the argument split comes from
 /// the caller (incoming `r3`/`r4`).
-pub unsafe fn remote_spk_ct(this: usize, sound: usize) {
+pub unsafe fn remote_spk_ct(this: usize, sound: usize) -> u32 {
     let hbm_remote_spk = HbmRemoteSpk::at(this);
     hbm_remote_spk.set_unk_1f0(PTR_80329F38 as u32);
     platform::write_u32(DAT_80377F98, p32(this));
@@ -6213,6 +6213,7 @@ pub unsafe fn remote_spk_ct(this: usize, sound: usize) {
         record += 0x68;
         i += 1;
     }
+    this as u32
 }
 
 /// Arms the scrolling-text timer when the widget group's archive is ready.

@@ -4116,10 +4116,16 @@ pub unsafe fn construct_new_array(
     stride: u32,
     count: u32,
 ) -> usize {
+    if header == 0 {
+        return 0;
+    }
     let array_cookie = ArrayCookie::at(header);
     array_cookie.set_unk_0(stride);
     array_cookie.set_unk_4(count);
     let element_base = header + 0x10;
+    if constructor == 0 {
+        return element_base;
+    }
     let mut element = element_base;
     let mut built: u32 = 0;
     while built < count {
@@ -9266,12 +9272,12 @@ pub unsafe fn egg_effect_manager_change_texture(manager: usize, table: usize, de
 /// # Partial
 /// The `r5` pass-through is missing; the callee's real argument count is not
 /// recoverable from the export.
-pub unsafe fn egg_effect_manager_create_effect(object: usize, arg4: u32, index: usize) {
+pub unsafe fn egg_effect_manager_create_effect(object: usize, arg4: u32, index: usize) -> u32 {
     let table = EGGEffectManager::at(object).unk_2c() as usize;
     let entry = platform::read_u32(table + index.wrapping_mul(4)) as usize;
     let vtable = platform::read_u32(entry) as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
-    platform::call2(method, entry as u32, arg4);
+    platform::call2(method, entry as u32, arg4)
 }
 
 /// Reads the entry count word at `object + 4`.
@@ -10255,8 +10261,8 @@ pub unsafe fn egg_simple_audio_mgr_calc(object: usize) {
 ///
 /// # Confidence
 /// high - single tail call with `+0xF8` offset.
-pub unsafe fn egg_simple_audio_mgr_setup_memory_archive(object: usize) {
-    platform::call1(0x802D_3CE0, (object + 0xF8) as u32);
+pub unsafe fn egg_simple_audio_mgr_setup_memory_archive(object: usize) -> u32 {
+    platform::call1(0x802D_3CE0, (object + 0xF8) as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -16485,7 +16491,7 @@ const PANEL_SLOT_STRIDE: usize = 12;
 
 /// `r13 - 0x5AFC`: the slot index a draw request is waiting on, `-1` when
 /// idle.
-const PENDING_PANEL_SLOT: usize = 0x8042_A084;
+const PENDING_PANEL_SLOT: usize = 0x8042_9B84;
 
 /// `r13 - 0x4750`: the counter [`egg_state_efb_pop_work_buffer`] bumps after a successful
 /// commit.
@@ -16923,11 +16929,11 @@ unsafe fn snap_even(value: f32) -> f32 {
 /// and every store are literal, but the three argument *roles* above are
 /// inferred from how [`egg_state_efb_pop_work_buffer`] consumes the same slot words, and the two
 /// scale cells only exist at run time.
-pub unsafe fn egg_state_efb_capture_efb(index: u32, active: u32, token: u32) {
+pub unsafe fn egg_state_efb_capture_efb(index: u32, active: u32, token: u32) -> u32 {
     let panel = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(platform::read_u32(PANEL_ROOT) as usize));
     let slot = PANEL_SLOTS + (index as usize) * PANEL_SLOT_STRIDE;
     if platform::read_u32(slot) != 0 {
-        return;
+        return platform::read_u32(slot);
     }
 
     // observed 0x802D1E88/1E8C: f31/f30 are the panel words at `+0`/`+4`,
@@ -17043,6 +17049,7 @@ pub unsafe fn egg_state_efb_capture_efb(index: u32, active: u32, token: u32) {
             );
         }
     }
+    platform::read_u32(slot)
 }
 
 // ---------------------------------------------------------------------------
@@ -17164,7 +17171,8 @@ pub unsafe fn egg_state_efb_pop_work_buffer(inactive: u32, token: u32) {
         to_scratch(
             platform::read_f32(root + 8),
             platform::read_f32(root + 0xC),
-            floor,
+            // `lfs f3,-0x3AC8(r2)` at 0x802D2490.
+            fill,
             scratch_ptr,
         );
 

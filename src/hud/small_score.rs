@@ -782,8 +782,8 @@ pub unsafe fn small_score_create_small_score(this: usize, position: usize, mode:
 ///
 /// # Confidence
 /// high - one call with one observed argument.
-pub unsafe fn small_score_do_delete(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 4));
+pub unsafe fn small_score_do_delete(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 4))
 }
 
 /// Refreshes one digit colour of the coin counter.
