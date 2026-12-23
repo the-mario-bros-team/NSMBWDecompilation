@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DWCamera, DWmDemoActor, DaWmPlayer, FBase, SceneA18C, WCameraUnk71c};
+use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
 use super::engine::*;
 
 
@@ -1583,7 +1583,8 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
         abi_call2!(0x800F_1160, camera, probe.as_mut_ptr() as u32);
         abi_call2!(crate::platform::rel(0x807C_0330), this, probe.as_ptr() as u32);
         let display = wm_player.unk_29c() as usize;
-        let kind = platform::read_u32(display + 8);
+        let display_obj = WmPlayerUnk29c::at(display);
+        let kind = display_obj.unk_8();
         if kind == 2 || kind == 4 {
             // observed: raw `lfs 84(r1)` / `lfs 72(r1)` - the second component
             // of each probe vector.
@@ -1607,7 +1608,8 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
 
     // observed: display object - its vtable pointer lives at `display + 4`.
     let display = wm_player.unk_29c() as usize;
-    let vtable = platform::read_u32(display + 4) as usize;
+    let display_obj2 = WmPlayerUnk29c::at(display);
+    let vtable = display_obj2.unk_4() as usize;
     call_f32x2_u32x3(
         ptr_at(vtable + 0x28),
         150.0,
@@ -1791,16 +1793,17 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
         }
         2 => {
             let manager = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+            let manager_obj = DCourseSelectManager::at(manager);
             // observed: a byte-wise OR of `+0x511..+0x515`.
-            let busy = platform::read_u8(manager + 0x511)
-                | platform::read_u8(manager + 0x512)
-                | platform::read_u8(manager + 0x513)
-                | platform::read_u8(manager + 0x514)
-                | platform::read_u8(manager + 0x515);
+            let busy = manager_obj.guide().unk_449()
+                | manager_obj.guide().unk_44a()
+                | manager_obj.guide().unk_44b()
+                | manager_obj.guide().unk_44c()
+                | manager_obj.guide().unk_44d();
             if busy == 0 {
                 camera.set_unk_6a0(3);
             }
-            platform::write_u8(manager + 0x4FC, 0xF);
+            manager_obj.guide().set_unk_434(0xF);
             0
         }
         3 => {
@@ -1825,6 +1828,7 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
                 }
                 camera.set_unk_73c(ratio);
                 let manager = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+                let manager_obj2 = DCourseSelectManager::at(manager);
                 fn_807c3a10(manager);
                 fn_807c3a90(manager);
                 camera.set_unk_6a0(5);

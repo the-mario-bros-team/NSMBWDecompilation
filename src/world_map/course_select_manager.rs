@@ -1574,8 +1574,9 @@ pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_se
         }
         // observed: pane vtable word at +0x70, slot +0x18, argument 0x80834B00.
         let pane_vtable = manager.unk_70() as usize;
+        let pane_vtable_obj = CourseSelectManagerUnk70::at(pane_vtable);
         abi_call2!(
-            platform::read_u32(pane_vtable + 0x18) as usize,
+            pane_vtable_obj.unk_18() as usize,
             this + 0x70,
             crate::platform::rel(0x8083_4B00u32)
         );
@@ -1583,8 +1584,9 @@ pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_se
         manager_530.set_unk_299(1);
         manager_530.set_unk_284(1);
         let pane_vtable = manager.unk_70() as usize;
+        let pane_vtable_obj2 = CourseSelectManagerUnk70::at(pane_vtable);
         abi_call2!(
-            platform::read_u32(pane_vtable + 0x18) as usize,
+            pane_vtable_obj2.unk_18() as usize,
             this + 0x70,
             crate::platform::rel(0x8083_4B00u32)
         );

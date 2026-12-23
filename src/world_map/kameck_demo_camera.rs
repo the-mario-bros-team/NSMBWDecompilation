@@ -12,7 +12,7 @@
 
 use crate::game::bosses::*;
 use super::engine::*;
-use crate::game::layouts::{DWmKameckDemoCamera};
+use crate::game::layouts::{DWmKameckDemoCamera, WmKameckDemoCameraUnk8};
 
 
 /// Destroys the two effect-slot pairs and optionally releases the object.
@@ -103,10 +103,11 @@ pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
     let progress = platform::call1(D_WM_ROUTE_MANAGER_CALCULATE, slot);
 
     let actor = camera.unk_8() as usize;
+    let actor_obj = WmKameckDemoCameraUnk8::at(actor);
     let mut previous = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        actor_obj.unk_ac(),
+        actor_obj.unk_b0(),
+        actor_obj.unk_b4(),
     ]);
 
     let mut transformed = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -115,15 +116,16 @@ pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
         transformed.as_mut_ptr() as u32,
         slot,
     );
-    platform::write_f32(actor + 0xAC, transformed[0]);
-    platform::write_f32(actor + 0xB0, transformed[1]);
-    platform::write_f32(actor + 0xB4, transformed[2]);
+    actor_obj.set_unk_ac(transformed[0]);
+    actor_obj.set_unk_b0(transformed[1]);
+    actor_obj.set_unk_b4(transformed[2]);
 
     let actor = camera.unk_8() as usize;
+    let actor_obj2 = WmKameckDemoCameraUnk8::at(actor);
     let mut current = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        actor_obj2.unk_ac(),
+        actor_obj2.unk_b0(),
+        actor_obj2.unk_b4(),
     ]);
     // observed: 0x801C1650 returns the squared distance in f1, and
     // 0x802BE470 (a square root) takes it straight from f1.

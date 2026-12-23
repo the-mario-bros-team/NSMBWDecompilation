@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, FBase};
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase};
 use super::engine::*;
 
 /// `"bubble"`
@@ -861,8 +861,10 @@ pub unsafe fn fn_8075e010(actor: usize) {
     let mut inside = false;
     if crate::platform::in_frame(crate::platform::rel(0x8075_E170u32), || fn_8075e170(actor, crate::platform::rel(0x8083_2618))) != 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
-        if platform::read_u8(player + 0x18C) != 0
-            && platform::read_f32(crate::platform::rel(0x807C_EC50)) + platform::read_f32(player + 0xB0)
+        let player_obj = DaWmPlayer::at(player);
+        let player_demo = DWmDemoActor::at(player);
+        if player_obj.unk_18c() != 0
+            && platform::read_f32(crate::platform::rel(0x807C_EC50)) + player_demo.unk_b0()
                 < body.pos().y()
         {
             inside = true;
@@ -874,11 +876,13 @@ pub unsafe fn fn_8075e010(actor: usize) {
     }
     if call0_ret(0x8010_1090) == 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
+        let player_obj2 = DaWmPlayer::at(player);
+        let player_demo2 = DWmDemoActor::at(player);
         let scale = platform::read_f32(crate::platform::rel(0x807C_ECA4));
         let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
-        point[0] = (body.pos().x() + platform::read_f32(player + 0xAC)) * scale;
-        point[1] = (body.pos().y() + platform::read_f32(player + 0xB0)) * scale;
-        point[2] = (body.pos().z() + platform::read_f32(player + 0xB4)) * scale;
+        point[0] = (body.pos().x() + player_demo2.unk_ac()) * scale;
+        point[1] = (body.pos().y() + player_demo2.unk_b0()) * scale;
+        point[2] = (body.pos().z() + player_demo2.unk_b4()) * scale;
         abi_call5!(
             D_WM_EFFECT_MANAGER_PLAY_EFFECT,
             platform::read_u32(0x8042_A26C),

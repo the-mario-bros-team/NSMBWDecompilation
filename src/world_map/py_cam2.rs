@@ -225,7 +225,8 @@ pub unsafe fn fn_80c53860(actor: usize) {
             cam_base.set_unk_2c(point[2]);
 
             let vtable = cam_base.unk_4() as usize;
-            let function = platform::read_u32(vtable + 0x6C) as usize;
+            let vtable_obj = WmPyCamBaseUnk4::at(vtable);
+            let function = vtable_obj.unk_6c() as usize;
             platform::call1(function, actor as u32);
         }
 
@@ -234,7 +235,8 @@ pub unsafe fn fn_80c53860(actor: usize) {
                 if platform::call2(crate::platform::rel(0x8079_A4B0), other as u32, slot) == 0 {
                     let mut fallback = crate::platform::GuestLocal::new( [0f32; 3]);
                     let vtable = cam_base.unk_4() as usize;
-                    let function = platform::read_u32(vtable + 0x78) as usize;
+                    let vtable_obj2 = WmPyCamBaseUnk4::at(vtable);
+                    let function = vtable_obj2.unk_78() as usize;
                     platform::call2(
                         function,
                         fallback.as_mut_ptr() as u32,
@@ -265,7 +267,8 @@ pub unsafe fn fn_80c53860(actor: usize) {
     } else {
         let mut fallback = crate::platform::GuestLocal::new( [0f32; 3]);
         let vtable = cam_base.unk_4() as usize;
-        let function = platform::read_u32(vtable + 0x78) as usize;
+        let vtable_obj3 = WmPyCamBaseUnk4::at(vtable);
+        let function = vtable_obj3.unk_78() as usize;
         platform::call2(function, fallback.as_mut_ptr() as u32, actor as u32);
         cam_base.set_unk_24(fallback[0]);
         cam_base.set_unk_28(fallback[1]);

@@ -1920,6 +1920,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
             }
         } else if state == 0x2B {
             let vehicle = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x272, 0) as usize;
+            let vehicle_obj = ActorProf272::at(vehicle);
             koopa_ship.set_unk_1e0(vehicle as u32);
             if vehicle == 0 {
                 // No vehicle: shift the target by one kilometre along x or z.
@@ -1931,9 +1932,9 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     koopa_ship.set_unk_384(x);
                 }
             } else {
-                koopa_ship.set_unk_384(platform::read_f32(vehicle + 0xAC));
-                koopa_ship.set_unk_38c(platform::read_f32(vehicle + 0xB4));
-                let y = platform::read_f32(vehicle + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_F2DC));
+                koopa_ship.set_unk_384(f32::from_bits(vehicle_obj.unk_ac()));
+                koopa_ship.set_unk_38c(vehicle_obj.unk_b4());
+                let y = vehicle_obj.unk_b0() + platform::read_f32(crate::platform::rel(0x807C_F2DC));
                 koopa_ship.set_unk_388(y);
                 let upper = platform::read_f32(crate::platform::rel(0x807C_F2B4)) + body.pos().y();
                 if y > upper {
@@ -1950,6 +1951,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
             koopa_ship.set_unk_398(0);
         } else if state == 0x2E {
             let vehicle = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x272, 0) as usize;
+            let vehicle_obj2 = ActorProf272::at(vehicle);
             koopa_ship.set_unk_1e0(vehicle as u32);
             crate::platform::in_frame(crate::platform::rel(0x8076_FBA0u32), || fn_8076fba0(this, platform::read_u16(crate::platform::rel(0x8081_6C5C)) as i16 as i32));
             crate::platform::in_frame(crate::platform::rel(0x8076_FB00u32), || fn_8076fb00(this, -1));

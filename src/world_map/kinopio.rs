@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{ActorProf2A7, DBaseActor, DWCamera, DWmActor, DaWmKinopio, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
+use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
 use super::engine::*;
 
 /// `"kinopio_all_root"`
@@ -168,9 +168,10 @@ pub unsafe fn fn_8076c900(this: usize) {
             if kinopio.unk_1ac() > 1 {
                 kinopio.set_unk_198(0xB4);
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-                platform::write_u8(g + 0x544, 1);
-                platform::write_u8(g + 0x546, 1);
-                platform::write_u32(g + 0x55C, 0xD);
+                let g_obj = DCourseSelectManager::at(g);
+                g_obj.set_unk_544(1);
+                g_obj.set_unk_546(1);
+                g_obj.set_unk_55c(0xD);
                 kinopio.set_unk_1a8(4);
             }
         }
@@ -191,21 +192,24 @@ pub unsafe fn fn_8076c900(this: usize) {
             let flagged = platform::read_u32(record + 0x1C) & 0x900 != 0;
             if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-                platform::write_u8(g + 0x545, 1);
+                let g_obj2 = DCourseSelectManager::at(g);
+                g_obj2.set_unk_545(1);
                 // observed: both arms of this branch write the same cells.
                 let _ = call0_ret(0x800F_C9C0);
-                let child = platform::read_u32(g + 0x538) as usize;
+                let child = g_obj2.unk_538() as usize;
+                let child_obj = CourseSelectManagerUnk538::at(child);
                 if child != 0 {
-                    platform::write_u8(child + 0x251, 1);
-                    platform::write_u32(child + 0x254, 1);
+                    child_obj.set_unk_251(1);
+                    child_obj.set_unk_254(1);
                 }
-                platform::write_u8(g + 0x54D, 1);
+                g_obj2.set_unk_54d(1);
                 kinopio.set_unk_1a8(6);
             }
         }
         6 => {
             let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-            if platform::read_u8(g + 0x54D) == 0 {
+            let g_obj3 = DCourseSelectManager::at(g);
+            if g_obj3.unk_54d() == 0 {
                 kinopio.set_unk_198(0xB4);
                 let call = ptr_at(ptr_at(sub) + 0x5C);
                 call_f32x2_u32x2(
@@ -215,9 +219,9 @@ pub unsafe fn fn_8076c900(this: usize) {
                     sub as u32,
                     0,
                 );
-                platform::write_u8(g + 0x544, 1);
-                platform::write_u8(g + 0x546, 1);
-                platform::write_u32(g + 0x55C, 0xE);
+                g_obj3.set_unk_544(1);
+                g_obj3.set_unk_546(1);
+                g_obj3.set_unk_55c(0xE);
                 kinopio.set_unk_1a8(7);
             }
         }
@@ -239,7 +243,8 @@ pub unsafe fn fn_8076c900(this: usize) {
             let flagged = platform::read_u32(record + 0x1C) & 0x900 != 0;
             if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-                platform::write_u8(g + 0x545, 1);
+                let g_obj4 = DCourseSelectManager::at(g);
+                g_obj4.set_unk_545(1);
                 kinopio.set_unk_1a8(9);
             }
         }

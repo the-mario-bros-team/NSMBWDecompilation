@@ -915,7 +915,8 @@ pub unsafe fn fn_80788cb0(this: usize) -> u32 {
                         + platform::read_f32(crate::platform::rel(0x807C_FA58)) * boss_base.unk_3c8();
                     boss_base.set_unk_3c4(value);
                     let parameters = boss_base.unk_420() as usize;
-                    let scale = platform::read_f32(parameters + 4) * value;
+                    let parameters_obj = WmBossBaseUnk420::at(parameters);
+                    let scale = parameters_obj.unk_4() * value;
                     body.scale().set_x(scale);
                     body.scale().set_y(scale);
                     body.scale().set_z(scale);
@@ -941,7 +942,8 @@ pub unsafe fn fn_80788cb0(this: usize) -> u32 {
                         + platform::read_f32(crate::platform::rel(0x807C_FA58)) * boss_base.unk_3c8();
                     boss_base.set_unk_3c4(value);
                     let parameters = boss_base.unk_420() as usize;
-                    let scale = platform::read_f32(parameters + 4) * value;
+                    let parameters_obj2 = WmBossBaseUnk420::at(parameters);
+                    let scale = parameters_obj2.unk_4() * value;
                     body.scale().set_x(scale);
                     body.scale().set_y(scale);
                     body.scale().set_z(scale);
