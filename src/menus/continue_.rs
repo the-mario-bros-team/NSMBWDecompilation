@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DContinue};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs the screen whose interface context is `0x808232C0` in place.
@@ -39,26 +41,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
 pub unsafe fn fn_80609f90(actor: usize) -> usize {
+    let continue_screen = DContinue::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_30F0));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_3170));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_31A0));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_31B8));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DContinue::OFFSET_VPTR, crate::platform::rel(0x807D_30F0));
+    abi_call1!(0x800C_8950, actor + DContinue::OFFSET_LAYOUT);
+    platform::write_u32(continue_screen.state_mgr_addr() as usize, crate::platform::rel(0x807D_3170));
+    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_31A0));
+    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_31B8));
+    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DContinue::OFFSET_STATE_MGR + 0x18,
+        actor + DContinue::OFFSET_STATE_MGR + 0x4,
+        actor + DContinue::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_32C0u32)
     );
-    platform::write_u8(actor + 0x2D4, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_3140));
+    continue_screen.set_unk_2d4(0);
+    platform::write_u32(continue_screen.state_mgr_addr() as usize, crate::platform::rel(0x807D_3140));
     actor
 }
 
@@ -103,29 +106,30 @@ pub unsafe fn fn_80609f90(actor: usize) -> usize {
 /// # Confidence
 /// high - all eight calls, their counts and every offset are literal.
 pub unsafe fn fn_8060a350(screen: usize) -> bool {
+    let continue_screen = DContinue::at(screen);
     // observed: 0x800C8CB0 mounts "continue_continue.arc" (0x807D30B0).
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x70, crate::platform::rel(0x807D_30B0u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_30B0u32), 0);
     if loaded != 0 {
         // observed: the layout vtable is at +0x78 while `this` is +0x70.
-        let function = ptr_at(ptr_at(screen + 0x78) + 0x14);
-        abi_call3!(function, screen + 0x70, crate::platform::rel(0x807D_30C8u32), 0); // "continue_05.brlyt"
+        let function = ptr_at(ptr_at(screen + DContinue::OFFSET_LAYOUT + 0x8) + 0x14);
+        abi_call3!(function, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_30C8u32), 0); // "continue_05.brlyt"
 
         // observed: "continue_05_inWindow.brlan", seven panes.
-        abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807D_2DE0u32), 7);
+        abi_call3!(0x800C_8FB0, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_2DE0u32), 7);
         // observed: "A00_window" pane animation, seven panes.
-        abi_call4!(0x800C_90F0, screen + 0x70, crate::platform::rel(0x807D_2E48u32), crate::platform::rel(0x807C_6840u32), 7);
+        abi_call4!(0x800C_90F0, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_2E48u32), crate::platform::rel(0x807C_6840u32), 7);
 
-        let animation = abi_call1!(0x8000_7220, screen + 0x70);
-        platform::write_u32(screen + 0x244, animation);
+        let animation = abi_call1!(0x8000_7220, screen + DContinue::OFFSET_LAYOUT);
+        continue_screen.set_unk_244(animation);
 
         // observed: "T_conTitle_00", 6 columns by 8 rows.
-        abi_call5!(0x800C_8F20, screen + 0x70, crate::platform::rel(0x807D_2ED8u32), crate::platform::rel(0x807C_6860u32), 6, 8);
+        abi_call5!(0x800C_8F20, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_2ED8u32), crate::platform::rel(0x807C_6860u32), 6, 8);
         // observed: "P_bg_PContinue" picture pane at +0x248.
-        abi_call4!(0x800C_8E40, screen + 0x70, crate::platform::rel(0x807D_2F08u32), screen + 0x248, 1);
+        abi_call4!(0x800C_8E40, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_2F08u32), screen + 0x248, 1);
         // observed: fourteen "N_4P_Pos_00" handles starting at +0x24C.
-        abi_call4!(0x800C_8D60, screen + 0x70, crate::platform::rel(0x807D_2FC8u32), screen + 0x24C, 0xE);
+        abi_call4!(0x800C_8D60, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_2FC8u32), screen + 0x24C, 0xE);
         // observed: eight "T_conTime_00" handles starting at +0x284.
-        abi_call4!(0x800C_8EB0, screen + 0x70, crate::platform::rel(0x807D_3090u32), screen + 0x284, 8);
+        abi_call4!(0x800C_8EB0, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_3090u32), screen + 0x284, 8);
     }
     loaded != 0
 }
@@ -154,10 +158,11 @@ pub unsafe fn fn_8060a350(screen: usize) -> bool {
 /// medium - the arithmetic is literal; the table's role as the per-player
 /// layout record is `// inferred:` from its use in [`fn_8060ad60`].
 pub unsafe fn fn_8060a5a0(screen: usize, slot: usize) -> u32 {
+    let continue_screen = DContinue::at(screen);
     // observed: `-0x7F839780` is the 32-bit address 0x807C6880. The PowerPC
     // arithmetic wraps at 32 bits, so the index is applied with wrapping ops.
     let address = crate::platform::rel(0x807C_6880u32)
-        .wrapping_add(((platform::read_i32(screen + 0x2A4) - 1) as u32).wrapping_mul(0x10))
+        .wrapping_add((((continue_screen.unk_2a4() as i32) - 1) as u32).wrapping_mul(0x10))
         .wrapping_add((slot as u32).wrapping_mul(4));
     platform::read_u32(address as usize)
 }
@@ -265,7 +270,8 @@ pub unsafe fn fn_8060a7b0(screen: usize) {
 /// medium - every load and store is literal; the meaning of the two main.dol
 /// tables is `// inferred:` from the matching reset in [`fn_8060b020`].
 pub unsafe fn fn_8060a840(screen: usize) {
-    platform::write_u32(screen + 0x2A4, 0);
+    let continue_screen = DContinue::at(screen);
+    continue_screen.set_unk_2a4(0);
     for index in 0..4 {
         let player = abi_call1!(0x8006_0110, platform::read_u32(crate::platform::rel(0x807C_6820) + index * 4));
         let slot = platform::read_u32(0x8035_4E60 + player as usize * 4) as usize;
@@ -276,15 +282,15 @@ pub unsafe fn fn_8060a840(screen: usize) {
         let pane_index = platform::read_u32(crate::platform::rel(0x807C_68F8) + index * 4) as usize;
         let pane = ptr_at(screen + pane_index * 4 + 0x24C);
         if present == 0 || coins as i32 > 0 {
-            let flags = platform::read_u8(pane + 0xBB);
-            platform::write_u8(pane + 0xBB, flags & 0xFE);
+            let flags = LytPane::at(pane as usize).flags_bb();
+            LytPane::at(pane as usize).set_flags_bb(flags & 0xFE);
             platform::write_u8(screen + index + 0x2D8, 0);
         } else {
-            let flags = platform::read_u8(pane + 0xBB);
-            platform::write_u8(pane + 0xBB, (flags & 0xFE) | 1);
+            let flags = LytPane::at(pane as usize).flags_bb();
+            LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | 1);
             platform::write_u8(screen + index + 0x2D8, 1);
-            let count = platform::read_i32(screen + 0x2A4);
-            platform::write_u32(screen + 0x2A4, (count + 1) as u32);
+            let count = continue_screen.unk_2a4() as i32;
+            continue_screen.set_unk_2a4((count + 1) as u32);
         }
     }
 }
@@ -313,21 +319,22 @@ pub unsafe fn fn_8060a840(screen: usize) {
 /// # Confidence
 /// high - both branches and the interface dispatch are literal.
 pub unsafe fn fn_8060aae0(screen: usize) {
-    if platform::read_u8(screen + 0x2D6) == 0 {
+    let continue_screen = DContinue::at(screen);
+    if continue_screen.unk_2d6() == 0 {
         return;
     }
-    platform::write_u8(screen + 0x2D6, 0);
-    platform::write_u8(screen + 0x2D7, 0);
+    continue_screen.set_unk_2d6(0);
+    continue_screen.set_unk_2d7(0);
     crate::platform::in_frame(crate::platform::rel(0x8060_A840u32), || fn_8060a840(screen));
 
     let pane = ptr_at(screen + 0x248);
-    let flags = platform::read_u8(pane + 0xBB);
-    if platform::read_u8(screen + 0x2E0) == 0 {
-        platform::write_u8(pane + 0xBB, (flags & 0xFE) | 1);
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3300));
+    let flags = LytPane::at(pane as usize).flags_bb();
+    if continue_screen.unk_2e0() == 0 {
+        LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | 1);
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3300));
     } else {
-        platform::write_u8(pane + 0xBB, flags & 0xFE);
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3340));
+        LytPane::at(pane as usize).set_flags_bb(flags & 0xFE);
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3340));
     }
 }
 
@@ -354,8 +361,8 @@ pub unsafe fn fn_8060aae0(screen: usize) {
 /// # Confidence
 /// high - the single gate and call are literal.
 pub unsafe fn fn_8060abc0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3340));
+    if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3340));
     }
 }
 
@@ -385,7 +392,7 @@ pub unsafe fn fn_8060abc0(screen: usize) {
 pub unsafe fn fn_8060ac30(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8060_A720u32), || fn_8060a720(screen));
     crate::platform::in_frame(crate::platform::rel(0x8060_A7B0u32), || fn_8060a7b0(screen));
-    abi_call3!(0x800C_92F0, screen + 0x70, 0, 0);
+    abi_call3!(0x800C_92F0, screen + DContinue::OFFSET_LAYOUT, 0, 0);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7F, 1);
 }
 
@@ -411,8 +418,8 @@ pub unsafe fn fn_8060ac30(screen: usize) {
 /// # Confidence
 /// high - identical shape to [`fn_8060abc0`] with a different descriptor.
 pub unsafe fn fn_8060ac90(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3380));
+    if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3380));
     }
 }
 
@@ -464,7 +471,7 @@ pub unsafe fn fn_8060ad60(screen: usize) {
     }
     crate::platform::in_frame(crate::platform::rel(0x8060_A720u32), || fn_8060a720(screen));
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA5, 1);
-    abi_call3!(0x800C_92F0, screen + 0x70, 1, 0);
+    abi_call3!(0x800C_92F0, screen + DContinue::OFFSET_LAYOUT, 1, 0);
 }
 
 /// Advances the "count up" animation of the continue screen.
@@ -489,8 +496,8 @@ pub unsafe fn fn_8060ad60(screen: usize) {
 /// # Confidence
 /// high - the gate and dispatch are literal.
 pub unsafe fn fn_8060ae40(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3400));
+    if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3400));
     }
 }
 
@@ -519,33 +526,34 @@ pub unsafe fn fn_8060ae40(screen: usize) {
 /// # Confidence
 /// high - the five-step gate and the four guarded increments are literal.
 pub unsafe fn fn_8060af20(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 2) != 0 {
+    let continue_screen = DContinue::at(screen);
+    if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 2) != 0 {
         return;
     }
-    if platform::read_i32(screen + 0x2C8) < 5 {
+    if (continue_screen.unk_2c8() as i32) < 5 {
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA4, 1);
-        if platform::read_u8(screen + 0x2D8) != 0 {
-            let value = platform::read_i32(screen + 0x2B8);
-            platform::write_u32(screen + 0x2B8, (value + 1) as u32);
+        if continue_screen.unk_2d8() != 0 {
+            let value = continue_screen.unk_2b8() as i32;
+            continue_screen.set_unk_2b8((value + 1) as u32);
         }
-        if platform::read_u8(screen + 0x2D9) != 0 {
-            let value = platform::read_i32(screen + 0x2BC);
-            platform::write_u32(screen + 0x2BC, (value + 1) as u32);
+        if continue_screen.unk_2d9() != 0 {
+            let value = continue_screen.unk_2bc() as i32;
+            continue_screen.set_unk_2bc((value + 1) as u32);
         }
-        if platform::read_u8(screen + 0x2DA) != 0 {
-            let value = platform::read_i32(screen + 0x2C0);
-            platform::write_u32(screen + 0x2C0, (value + 1) as u32);
+        if continue_screen.unk_2da() != 0 {
+            let value = continue_screen.unk_2c0() as i32;
+            continue_screen.set_unk_2c0((value + 1) as u32);
         }
-        if platform::read_u8(screen + 0x2DB) != 0 {
-            let value = platform::read_i32(screen + 0x2C4);
-            platform::write_u32(screen + 0x2C4, (value + 1) as u32);
+        if continue_screen.unk_2db() != 0 {
+            let value = continue_screen.unk_2c4() as i32;
+            continue_screen.set_unk_2c4((value + 1) as u32);
         }
         crate::platform::in_frame(crate::platform::rel(0x8060_A7B0u32), || fn_8060a7b0(screen));
-        let progress = platform::read_i32(screen + 0x2C8);
-        platform::write_u32(screen + 0x2C8, (progress + 1) as u32);
-        abi_call3!(0x800C_92F0, screen + 0x70, 2, 0);
+        let progress = continue_screen.unk_2c8() as i32;
+        continue_screen.set_unk_2c8((progress + 1) as u32);
+        abi_call3!(0x800C_92F0, screen + DContinue::OFFSET_LAYOUT, 2, 0);
     } else {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3480));
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3480));
     }
 }
 
@@ -622,8 +630,8 @@ pub unsafe fn fn_8060b020() {
 /// # Confidence
 /// high - the gate and dispatch are literal.
 pub unsafe fn fn_8060b150(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_34C0));
+    if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_34C0));
     }
 }
 
@@ -654,23 +662,24 @@ pub unsafe fn fn_8060b150(screen: usize) {
 /// `0x900` input bit and the manager's slot `0x20` are `// inferred:` from the
 /// surrounding input code.
 pub unsafe fn fn_8060b1e0(screen: usize) {
-    if platform::read_i32(screen + 0x2D0) != 0 {
-        let timer = platform::read_i32(screen + 0x2D0);
-        platform::write_u32(screen + 0x2D0, (timer - 1) as u32);
-        let delay = platform::read_i32(screen + 0x2CC);
-        platform::write_u32(screen + 0x2CC, (delay - 1) as u32);
+    let continue_screen = DContinue::at(screen);
+    if (continue_screen.unk_2d0() as i32) != 0 {
+        let timer = continue_screen.unk_2d0() as i32;
+        continue_screen.set_unk_2d0((timer - 1) as u32);
+        let delay = continue_screen.unk_2cc() as i32;
+        continue_screen.set_unk_2cc((delay - 1) as u32);
         return;
     }
 
     let manager = platform::read_u32(0x8042_A468) as usize;
     let pressed = vmethod1(manager, 0x20, 0x900);
-    if pressed != 0 && platform::read_i32(screen + 0x2CC) != 0 {
-        platform::write_u32(screen + 0x2CC, 0);
+    if pressed != 0 && (continue_screen.unk_2cc() as i32) != 0 {
+        continue_screen.set_unk_2cc(0);
     }
 
-    if platform::read_i32(screen + 0x2CC) != 0 {
-        let delay = platform::read_i32(screen + 0x2CC);
-        platform::write_u32(screen + 0x2CC, (delay - 1) as u32);
+    if (continue_screen.unk_2cc() as i32) != 0 {
+        let delay = continue_screen.unk_2cc() as i32;
+        continue_screen.set_unk_2cc((delay - 1) as u32);
         return;
     }
 
@@ -686,11 +695,11 @@ pub unsafe fn fn_8060b1e0(screen: usize) {
         remaining = abi_call2!(0x8019_6600, sound, 0x3BF);
     }
     if remaining == 0 {
-        if platform::read_u8(screen + 0x2E0) == 0 {
-            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3500));
+        if continue_screen.unk_2e0() == 0 {
+            vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3500));
         } else {
-            platform::write_u8(screen + 0x2D7, 1);
-            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_32C0));
+            continue_screen.set_unk_2d7(1);
+            vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_32C0));
         }
     }
 }
@@ -752,8 +761,8 @@ pub unsafe fn fn_8060b330(screen: usize) {
 /// # Confidence
 /// high - the gate and dispatch are literal.
 pub unsafe fn fn_8060b3c0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3540));
+    if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3540));
     }
 }
 
@@ -780,9 +789,10 @@ pub unsafe fn fn_8060b3c0(screen: usize) {
 /// # Confidence
 /// high - the store and dispatch are literal.
 pub unsafe fn fn_8060b440(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        platform::write_u8(screen + 0x2D7, 1);
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_32C0));
+    let continue_screen = DContinue::at(screen);
+    if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        continue_screen.set_unk_2d7(1);
+        vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_32C0));
     }
 }
 
@@ -954,13 +964,13 @@ pub unsafe fn fn_8060a5d0(this: usize) {
         let target_slot = context + table_index * 4 + 0x24C;
         let target = platform::read_u32(target_slot) as usize;
         successes += 1;
-        platform::write_u32(target + 0x2C, platform::read_u32(source + 0x90));
-        platform::write_u32(target + 0x30, platform::read_u32(source + 0xA0));
-        platform::write_f32(target + 0x34, 0.0);
+        LytPane::at(target as usize).translate().set_x(f32::from_bits(platform::read_u32(source + 0x90)));
+        LytPane::at(target as usize).translate().set_y(f32::from_bits(platform::read_u32(source + 0xA0)));
+        LytPane::at(target as usize).translate().set_z(0.0);
         let source = platform::read_u32(source_slot) as usize;
         let target = platform::read_u32(target_slot) as usize;
-        platform::write_u32(target + 0x44, platform::read_u32(source + 0x44));
-        platform::write_u32(target + 0x48, platform::read_u32(source + 0x48));
+        LytPane::at(target as usize).scale().set_x(f32::from_bits(platform::read_u32(source + 0x44)));
+        LytPane::at(target as usize).scale().set_y(f32::from_bits(platform::read_u32(source + 0x48)));
     }
 }
 
