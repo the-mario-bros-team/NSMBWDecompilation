@@ -1652,7 +1652,7 @@ pub unsafe fn fn_80b00730(actor: usize) {
         call1(D_BG_CTR_RELEASE, penguin.bg_ctr().addr);
 
         let mut attack = 0xFFFF_FFFFu32;
-        let kind = (act.owner_player() as u8);
+        let kind = act.owner_player() as u8;
         if kind < 4 {
             attack = call1(D_EN_COMBO_GET_DAMAGE_SCORE, (actor + 0x510) as u32);
         } else if kind == 0x32 {

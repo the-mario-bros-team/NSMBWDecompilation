@@ -1,0 +1,25 @@
+{
+  "name": "daEnIbaramushiSmoke_c",
+  "size": 12,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "x"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "y"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "z"
+    }
+  ]
+}
