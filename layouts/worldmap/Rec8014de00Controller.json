@@ -1,0 +1,11 @@
+{
+  "name": "Rec8014de00Controller",
+  "fields": [
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_154"
+    }
+  ]
+}

@@ -209,7 +209,7 @@
 //! (`0x807769F0..0x80777670`), whose model loaders [`da_wm_peach_create_model`] and
 //! [`da_wm_peach_castle_create_model`] share a `0x38`-stride pane-record array, with the
 //! transform writers [`da_wm_peach_calc_model`] / [`da_wm_peach_castle_calc_model`], the `FlagA0` /
-//! `LeftDoor` pane rebuilds and the door event handler [`fn_80777350`].
+//! `LeftDoor` pane rebuilds and the door event handler [`d_collection_coin_date_vt_0x60`].
 //! Wave 57 adds 30 functions from the `0x8067` bucket, the Lemmy-ball actor
 //! itself: the 4-player gate [`fn_80670030`], the `0xC20`-byte multi-vtable
 //! constructor [`da_castle_lemmy_ball_c_class_init`] and its base/full destructors
@@ -991,7 +991,7 @@
 //! [`fn_806e27d0`]/[`fn_806e2e10`], the ground probes
 //! [`fn_806e2430`]/[`fn_806e2b10`], the transform writer [`fn_806e2d00`] and
 //! the stored-position reset [`initialize_state_move_806e2fd0`]; the `lift_zen_hammer`
-//! constructor [`class_init_806e44b0`] and its release helper [`fn_806e4330`]; and the
+//! constructor [`class_init_806e44b0`] and its release helper [`s_f_state_virtual_id_da_en_lw_destruct`]; and the
 //! `lift_zen_kaihei` member tail `0x806E4E90..0x806E5680` plus the
 //! `lift_zen_shiro` kind search [`fn_806e5d60`] and descriptor copy
 //! [`fn_806e5dc0`]. The paired-single dispatchers
@@ -1123,12 +1123,12 @@
 //! ([`fn_807498c0`]), and copies a player's position by slot
 //! ([`fn_80749c00`]); [`fn_8074e380`] counts a child chain, [`fn_8074a380`]/
 //! [`fn_8074a390`] return the shared `0x80377A04` constant, and
-//! [`da_waki_kokoopa_fire_create`] is the family's release helper. The second family
+//! [`s_f_state_virtual_id_da_waki_kokoopa_fire_destruct`] is the family's release helper. The second family
 //! (`0x8074B1F0..0x8074D940`) repeats that shape with the rectangle at
 //! `+0x408`/`+0x433`: [`fn_8074b770`] and [`fn_8074c280`] are the overlap
 //! queries, [`fn_8074ba10`] the slot-distance test, [`fn_8074c350`] the slot
 //! compaction, and [`fn_8074c1f0`]/[`fn_8074d940`] the duplicate-character
-//! gates. [`fn_8074b390`] walks a five-link child chain, [`fn_8074b470`]
+//! gates. [`fn_8074b390`] walks a five-link child chain, [`s_f_state_id_da_waki_koopa_fire_is_same_name`]
 //! compares a class name after its last colon, and
 //! [`da_waki_parabom_c_class_init`]/[`da_waki_puku_puku_c_class_init`]/[`da_waki_search_mag_killer_c_class_init`]/[`da_waki_slip_penguin2_c_class_init`] are the
 //! four small allocators of the family. [`fn_8074d9d0`] returns the camera-
@@ -1162,7 +1162,7 @@
 //! [`da_wm_boss_morton_dtor`], [`da_wm_boss_roy_dtor`], [`da_wm_boss_wendy_dtor`]); the `character_SV`
 //! object at `0x8078C260..0x8078C990` (the in-place constructor
 //! [`da_wm_bros_ctor`], the animation binder [`fn_8078c6d0`], the attach helper
-//! [`fn_8078c790`], the class-name table search [`fn_8078c840`] and the
+//! [`d_mini_game_cannon_do_walk`], the class-name table search [`fn_8078c840`] and the
 //! offset effect spawn [`fn_8078c990`]); and the player-notice state family at
 //! `0x8078E680..0x8078F1F0`, whose members share the `+0x1A8`/`+0x1AC`
 //! latch, the `+0x1B0` phase byte, the `+0x1B4` countdown, the `+0x1C8`/`+0x1CC`
@@ -1180,11 +1180,11 @@
 //! [`da_wm_koopa_castle_calc_model`], state selector [`fn_807916c0`], state clear
 //! [`fn_807918b0`] and the `Koopa0` sound [`fn_80791c60`]); the Goomba
 //! (`g3d/kuribo.brres`; constructor [`da_wm_kuribo_ctor`], loader [`da_wm_kuribo_create_model`],
-//! pose update [`fn_807922c0`], variant binding [`fn_80792320`] and animation
-//! start [`fn_80792520`]); the walking piranha plant
+//! pose update [`d_model_play_arrow_execute_state_title_open_anime_end_wait`], variant binding [`fn_80792320`] and animation
+//! start [`d_model_play_arrow_initialize_state_exit_anime_end_wait`]); the walking piranha plant
 //! (`g3d/pakkun_walk.brres`; constructor [`da_wm_pakkun_ctor`], destructor
 //! [`da_wm_pakkun_dtor`], loader [`da_wm_pakkun_create_model`], model select [`fn_80793470`],
-//! animation attach [`fn_80793570`] and animation start [`fn_80793630`]); and
+//! animation attach [`d_model_play_base_do_walk`] and animation start [`fn_80793630`]); and
 //! the ivy/vine actor (`g3d/model.brres` with `cobTsuta`; constructor
 //! [`da_wm_pakkun_head_ctor`], destructor [`da_wm_pakkun_head_dtor`], loader [`da_wm_pakkun_head_create_model`], pose
 //! reset [`fn_80794400`], transform attach [`da_wm_pakkun_head_calc_model`], start-up
@@ -2870,7 +2870,7 @@ pub(crate) unsafe fn vmethod0_f32(obj: usize, slot: usize) -> f32 {
 // Wave 22: `kazan_rock` actor behaviour (0x806B1830..0x806B2370)
 // ---------------------------------------------------------------------------
 //
-// [`da_kazan_rock_create_806b1500`] builds the `0x480`-byte object whose vtable is `0x807F50E8`
+// [`da_kazan_rock_c_class_init`] builds the `0x480`-byte object whose vtable is `0x807F50E8`
 // and [`fn_806b1730`] loads its `kazan_rock` BRRES. The bodies below are that
 // object's per-frame behaviour: transform sync, landing check and sound,
 // dust/smoke effects, collision response and the two execute variants.

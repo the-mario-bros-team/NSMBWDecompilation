@@ -1,0 +1,17 @@
+{
+  "name": "RecDaWmPlayerPlayerEntryUpdateChild",
+  "fields": [
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 660,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_294"
+    }
+  ]
+}

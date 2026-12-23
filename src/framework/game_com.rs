@@ -2211,8 +2211,8 @@ pub unsafe fn d_game_com_get_random_seed() -> u32 {
 ///
 /// # Confidence
 /// high - the call and both arguments are literal.
-pub unsafe fn d_game_com_get_random(value: u32) {
-    platform::call2(0x8016_1460, W50_F_SCALE_RECORD as u32, value);
+pub unsafe fn d_game_com_get_random(value: u32) -> u32 {
+    platform::call2(0x8016_1460, W50_F_SCALE_RECORD as u32, value)
 }
 
 /// Stores a word in the scale record through `0x80161460`.
@@ -2239,8 +2239,8 @@ pub unsafe fn d_game_com_get_random(value: u32) {
 ///
 /// # Confidence
 /// high - the call and both arguments are literal.
-pub unsafe fn d_game_com_rnd_int(value: u32) {
-    platform::call2(0x8016_1460, W50_F_SCALE_RECORD as u32, value);
+pub unsafe fn d_game_com_rnd_int(value: u32) -> u32 {
+    platform::call2(0x8016_1460, W50_F_SCALE_RECORD as u32, value)
 }
 
 /// Flushes the scale record through `0x80161490`.
@@ -2301,14 +2301,14 @@ pub unsafe fn d_game_com_rnd() {
 /// # Confidence
 /// medium - the guard and both priorities are literal; the table roles are
 /// inferred from the `+0x10` loaded flag and the two constants.
-pub unsafe fn d_game_com_chk_cancel_button(index: i32) {
+pub unsafe fn d_game_com_chk_cancel_button(index: i32) -> u32 {
     let manager = read_u32(W100_G_SLOT_TABLE) as usize;
     let slot =
         read_u32(manager + DRemoconMng::OFFSET_CONNECTS + index as usize * 4) as usize;
     let record = read_u32(W100_SLOT_RECORDS + index as usize * 4) as usize;
     let vtable = read_u32(record) as usize;
     let priority = if DRemoconMngDConnect::at(slot).unk_10() == 0 { 0x200 } else { 0x600 };
-    platform::call2(read_u32(vtable + 0x20) as usize, record as u32, priority);
+    platform::call2(read_u32(vtable + 0x20) as usize, record as u32, priority)
 }
 
 // ---------------------------------------------------------------------------

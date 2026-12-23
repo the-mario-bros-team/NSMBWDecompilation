@@ -1,0 +1,17 @@
+{
+  "name": "RecDaWmPlayerUpdateSubPlayerModelChild",
+  "fields": [
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1cc"
+    }
+  ]
+}

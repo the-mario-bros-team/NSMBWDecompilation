@@ -226,7 +226,7 @@ pub unsafe fn da_spana_execute_state_move(actor: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the class identity is not visible
 /// in the REL, so it is described by the two vtables only.
-pub unsafe fn da_spana_c_class_init() -> usize {
+pub unsafe fn da_spana_c_class_init_8073b5c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x468) as usize;
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.
@@ -440,7 +440,7 @@ pub unsafe fn fn_8073be40(actor: usize) {
 /// # Confidence
 /// high - same instruction sequence as [`light_water_destroy_name_state`], verified against the raw
 /// words.
-pub unsafe fn da_spana_create_8073c120(this: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_spana_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -498,7 +498,7 @@ pub unsafe fn da_spana_create_8073c120(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_spana_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_spana_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -550,6 +550,6 @@ pub unsafe fn da_spana_draw(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_spana_pre_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_spana_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

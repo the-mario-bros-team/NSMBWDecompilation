@@ -1,6 +1,6 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the eighth batch. Layouts are in `layouts/ui/`, suggested names in
+State after the ninth batch. Layouts are in `layouts/ui/`, suggested names in
 `docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
 and the game have not been run.
 
@@ -25,12 +25,14 @@ Most fields are still `unk_<offset>`.
 
 ## Rename table
 
-Symbol-table names are applied. 1,189 functions in these folders are still
-`fn_<address>`. `renames/ui.tsv` adds 16 whose name is proven by their vtable
-slot (an override inside a table layout shared with named classes; script
-`vtable_names.js` in the shared scratch folder). The rest have no symbol and no
-such proof: most are not in a vtable, or in one with no named sibling at that
-slot.
+Symbol-table names are applied. `renames/ui.tsv` adds 36 names with proof:
+16 from the vtable slot (`vtable_names.js`) and 20 from the state
+registrations (`state_names.js`: all 2,544 `Class::StateID_*` sites resolve;
+2,192 pointers agree with existing names, 18 differ, all shared or inherited).
+The other `fn_<address>` functions in these folders have no symbol, are not a
+named class's slot and are not registered as a state function. Some are reached
+through unnamed member-pointer tables (for example at `0x802EE038`), which
+carry no name.
 
 ## Views shared with other systems
 
@@ -78,11 +80,11 @@ objects still to be typed.
 | Folder | Global | Pointer |
 |---|---|---|
 | `src/game_data/` | 77 | 180 |
-| `src/scenes/` | 462 | 171 |
+| `src/scenes/` | 462 | 168 |
 | `src/game/` (boot_scene, scene) | 11 | 20 |
 | `src/hud/` | 202 | 187 |
-| `src/menus/` | 470 | 855 |
-| `src/ui/` | 912 | 1589 |
+| `src/menus/` | 470 | 846 |
+| `src/ui/` | 912 | 1496 |
 
 Known gaps with no view yet: the scissor words inside `LytBase_c`
 (+0x90..+0xA0), the point-result and player records, and remote-control state.
@@ -113,7 +115,7 @@ In the shared scratch folder, `readable/ui/`:
   without changing it.
 
 - `gen_lyt.js`, `gen_hud2.js`, `gen_menu3.js`, `gen_lets.js`, `gen_lets2.js`,
-  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`; `gen_batch8.js` by `run_batch8.sh`. A spec with `lets` uses a view on a
+  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`; `gen_batch8.js` by `run_batch8.sh`; `gen_batch9.js` by `run_batch9.sh`. A spec with `lets` uses a view on a
   local, found by the expression that binds it.
 
 Run `shadow_views.py` from the shared work folder before each commit. It does

@@ -2,7 +2,7 @@
 //! States: KyoroSt (0x80B733B8), Kyoro, Sleep, IgaWalk and IgaTurn, plus the Jump state whose entry is da_en_iga_kuribo_initialize_state_jump and step is da_en_iga_kuribo_execute_state_jump.
 //! Kyoro (da_en_iga_kuribo_execute_state_kyoro) watches the walk holder and goes to Sleep; Sleep (da_en_iga_kuribo_initialize_state_sleep entry, da_en_iga_kuribo_execute_state_sleep step) swings and returns to KyoroSt when its timer runs out.
 //! The two attack states are da_en_iga_kuribo_execute_state_iga_walk (to IgaTurn) and da_en_iga_kuribo_execute_state_iga_turn (to IgaWalk); the damage entry is da_en_iga_kuribo_initialize_state_die_fumi.
-//! Start at alloc_icicle_actor (the constructor) and fn_80a7f930 (the model and its four animation holders); fn_80a804d0 builds the effect request.
+//! Start at alloc_icicle_actor (the constructor) and fn_80a7f930 (the model and its four animation holders); da_en_iga_kuribo_create_ice_actor builds the effect request.
 
 #![allow(unused_imports)]
 
@@ -801,7 +801,7 @@ pub unsafe fn fn_80a7fce0(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the returned pointer are literal.
-pub unsafe fn da_en_iga_kuribo_create_80a819e0(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_iga_kuribo_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -811,7 +811,7 @@ pub unsafe fn da_en_iga_kuribo_create_80a819e0(this: usize, mode: i32) -> usize 
     this
 }
 
-/// Second dispose callback of the state descriptor: same behaviour as da_en_iga_kuribo_create_80a819e0.
+/// Second dispose callback of the state descriptor: same behaviour as s_f_state_id_da_en_iga_kuribo_destruct.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a81a40` at `0x80A81A40` (92 bytes)
@@ -826,14 +826,14 @@ pub unsafe fn da_en_iga_kuribo_create_80a819e0(this: usize, mode: i32) -> usize 
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same as [`da_en_iga_kuribo_create_80a819e0`].
+/// Same as [`s_f_state_id_da_en_iga_kuribo_destruct`].
 ///
 /// # Safety
 /// `this` must be null or a live object of the class.
 ///
 /// # Confidence
 /// high - the body is the same guard and two calls as the sibling.
-pub unsafe fn da_en_iga_kuribo_create_80a81a40(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_iga_kuribo_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -925,7 +925,7 @@ pub unsafe fn fn_80a81b90(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - both helpers are already named in this file and the slot is literal.
-pub unsafe fn da_en_iga_kuribo_post_delete(this: usize, name: u32) -> bool {
+pub unsafe fn s_f_state_id_da_en_iga_kuribo_is_same_name(this: usize, name: u32) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name, 0x3A);
     if colon != 0 {
@@ -957,13 +957,13 @@ pub unsafe fn da_en_iga_kuribo_post_delete(this: usize, name: u32) -> bool {
 /// # Confidence
 /// low - the C export drops `r12`; `interface_call` supplies it from the
 /// binary's `addi r12` offset, so only the target's role is uncertain.
-pub unsafe fn da_en_iga_kuribo_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_iga_kuribo_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Forwarder: calls the interface method at offset 0x24 of the first object's embedded descriptor
-/// with the same argument order as da_en_iga_kuribo_draw.
+/// with the same argument order as s_f_state_id_da_en_iga_kuribo_execute_state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a81d60` at `0x80A81D60` (48 bytes)
@@ -981,8 +981,8 @@ pub unsafe fn da_en_iga_kuribo_draw(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`da_en_iga_kuribo_draw`]; only the address differs.
-pub unsafe fn da_en_iga_kuribo_pre_draw(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_iga_kuribo_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_iga_kuribo_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -1103,7 +1103,7 @@ pub unsafe fn fn_80a80470(actor: usize) {
 /// medium - the record layout and the two constant branches are literal; the
 /// receiver of the `+0x28` probe slot is not printed by the export and the
 /// probe's own fields are unknown.
-pub unsafe fn fn_80a804d0(actor: usize) -> u32 {
+pub unsafe fn da_en_iga_kuribo_create_ice_actor(actor: usize) -> u32 {
     let iga = DaEnIgaKuribo::at(actor);
     let multi = DActorMultiState::at(actor);
     let body = DBaseActor::at(actor);

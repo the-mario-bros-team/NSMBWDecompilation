@@ -1,0 +1,11 @@
+{
+  "name": "RecDMultiCourseSelectExecuteStateDispWaitPane",
+  "fields": [
+    {
+      "offset": 657,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_291"
+    }
+  ]
+}

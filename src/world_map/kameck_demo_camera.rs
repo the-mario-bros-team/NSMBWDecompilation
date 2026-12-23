@@ -12,7 +12,7 @@
 
 use crate::game::bosses::*;
 use super::engine::*;
-use crate::game::layouts::{DWmKameckDemoCamera, WmKameckDemoCameraUnk8};
+use crate::game::layouts::{DWmKameckDemoCamera, Rec80c512f0Slot, Rec80c51520Slot, Rec80c516e0Slot, WmKameckDemoCameraUnk8};
 
 
 /// Destroys the two effect-slot pairs and optionally releases the object.
@@ -231,7 +231,7 @@ pub unsafe fn fn_80c516e0(this: usize, index: u32, value: u32) {
     };
 
     let slot = this + index as usize * 4;
-    platform::write_u32(slot + 0x14, handle);
+    Rec80c516e0Slot::at(slot).set_unk_14(handle);
 
     let mut descriptor = crate::platform::GuestLocal::new( [0u32; 9]);
     descriptor[0] = value;
@@ -409,7 +409,7 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
         // The route row owns one handle per index; +0x0C is index 0 and +0x10
         // is index 1 (see fn_80c51460).
         let slot = owner + index as usize * 4;
-        platform::write_u32(slot + 0x0C, animation);
+        Rec80c51520Slot::at(slot).set_unk_c(animation);
 
         // Start the key track from the first node of the same list.
         let first = platform::call3(0x8010_0530, scene, route_name, 0) as usize;
@@ -422,7 +422,7 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
         );
         platform::call2(
             0x8010_6D10,
-            platform::read_u32(slot + 0x0C),
+            Rec80c51520Slot::at(slot).unk_c(),
             scratch.as_mut_ptr() as u32,
         );
 
@@ -439,13 +439,13 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
             if follow_relative(node, 0x60) == 0 {
                 platform::call2(
                     0x8010_6D30,
-                    platform::read_u32(slot + 0x0C),
+                    Rec80c51520Slot::at(slot).unk_c(),
                     scratch.as_mut_ptr() as u32,
                 );
             } else {
                 platform::call3(
                     0x8010_6280,
-                    platform::read_u32(slot + 0x0C),
+                    Rec80c51520Slot::at(slot).unk_c(),
                     frame as u32,
                     scratch.as_mut_ptr() as u32,
                 );
@@ -454,7 +454,7 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
             node = follow_relative(node, 0x60);
         }
 
-        platform::call1(0x8010_62B0, platform::read_u32(slot + 0x0C));
+        platform::call1(0x8010_62B0, Rec80c51520Slot::at(slot).unk_c());
     }
 }
 
@@ -531,7 +531,7 @@ pub unsafe fn fn_80c512f0(this: usize, index: u32) -> u32 {
     // observed: rlwinm r0,r4,2,0,29 ; add r3,r3,r0
     let slot = this + index as usize * 4;
     // observed: lwz r3,0x14(r3)
-    let word = platform::read_u32(slot + 0x14);
+    let word = Rec80c512f0Slot::at(slot).unk_14();
     // observed: li r4,-1 ; b 0x80103DB0
     platform::call2(0x8010_3DB0, word, 0xFFFF_FFFF)
 }

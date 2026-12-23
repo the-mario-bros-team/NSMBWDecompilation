@@ -1,0 +1,11 @@
+{
+  "name": "Rec8075bd20Entry",
+  "fields": [
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3"
+    }
+  ]
+}

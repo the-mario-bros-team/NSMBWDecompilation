@@ -1,0 +1,11 @@
+{
+  "name": "Rec80c56ec0Slot",
+  "fields": [
+    {
+      "offset": 404,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_194"
+    }
+  ]
+}

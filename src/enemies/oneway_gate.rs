@@ -657,7 +657,7 @@ pub unsafe fn fn_80ad9740(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the guard, the teardown call and the mode test are literal.
-pub unsafe fn fn_80ada1a0(object: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_oneway_gate_destruct(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(W95_FN_8015F800, object as u32, 0);
         if mode > 0 {
@@ -687,12 +687,12 @@ pub unsafe fn fn_80ada1a0(object: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; neither the target's role nor the hidden
 /// `r12` this-adjust pointer is established.
-pub unsafe fn fn_80ada2c0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_oneway_gate_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, identical to [`fn_80ada2c0`].
+/// Second argument-swapping forwarder, identical to [`s_f_state_id_da_en_oneway_gate_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ada2f0` at `0x80ADA2F0` (48 bytes)
@@ -710,8 +710,8 @@ pub unsafe fn fn_80ada2c0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80ada2c0`]; only the address differs.
-pub unsafe fn fn_80ada2f0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_oneway_gate_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_oneway_gate_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

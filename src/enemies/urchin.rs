@@ -419,7 +419,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the return are literal in the export.
-pub unsafe fn da_en_unizoo_create_80b18580(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_unizoo_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -429,7 +429,7 @@ pub unsafe fn da_en_unizoo_create_80b18580(state: usize, mode: i32) -> usize {
     state
 }
 
-/// Second copy of the registration/dispose callback da_en_unizoo_create_80b18580.
+/// Second copy of the registration/dispose callback s_f_state_id_da_en_unizoo_destruct.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b185e0` at `0x80B185E0` (92 bytes)
@@ -450,8 +450,8 @@ pub unsafe fn da_en_unizoo_create_80b18580(state: usize, mode: i32) -> usize {
 /// `state` must be null or a valid state object.
 ///
 /// # Confidence
-/// high - the export is the same sequence as [`da_en_unizoo_create_80b18580`].
-pub unsafe fn da_en_unizoo_create_80b185e0(state: usize, mode: i32) -> usize {
+/// high - the export is the same sequence as [`s_f_state_id_da_en_unizoo_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_unizoo_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -567,7 +567,7 @@ pub unsafe fn fn_80b18740(node: usize) -> usize {
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
 /// `strrchr`/`strcmp`, but the `+0x20` name accessor is inferred from the
 /// call shape.
-pub unsafe fn da_en_unizoo_post_delete(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_unizoo_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -603,7 +603,7 @@ pub unsafe fn da_en_unizoo_post_delete(name_object: usize, other: usize) -> bool
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_unizoo_draw_80b188e0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_unizoo_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -629,7 +629,7 @@ pub unsafe fn da_en_unizoo_draw_80b188e0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_unizoo_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_unizoo_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -1776,7 +1776,7 @@ pub unsafe fn fn_80b16ba0(this: usize) {
 /// # Confidence
 /// high - six direct calls, both literal node names and the `0.25f` bias are
 /// present in the raw stream, including the swapped `+0x5F4`/`+0x5F0` order.
-pub unsafe fn da_en_unizoo_pre_create(this: usize, _r4: u32, holder: usize, node_index: u32) {
+pub unsafe fn fn_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32) {
     let node = call1(RES_MDL_GET_RES_NODE_8023B300, node_index) as usize;
     let name_offset = platform::read_u32(node + 8);
     let name = if name_offset != 0 {

@@ -608,7 +608,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_turn(this: usize) {
 ///
 /// # Confidence
 /// high - the two literal calls and the return are the whole body.
-pub unsafe fn fn_80b1c340(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_walk_pakkun_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(EN66_FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -618,7 +618,7 @@ pub unsafe fn fn_80b1c340(state: usize, mode: i32) -> usize {
     state
 }
 
-/// Second copy of [`fn_80b1c340`].
+/// Second copy of [`s_f_state_virtual_id_da_en_walk_pakkun_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1c3a0` at `0x80B1C3A0` (92 bytes)
@@ -633,7 +633,7 @@ pub unsafe fn fn_80b1c340(state: usize, mode: i32) -> usize {
 /// `state`, unchanged.
 ///
 /// # Side effects
-/// Identical to [`fn_80b1c340`].
+/// Identical to [`s_f_state_virtual_id_da_en_walk_pakkun_destruct`].
 ///
 /// # Safety
 /// `state` must be null or a live object.
@@ -736,7 +736,7 @@ pub unsafe fn fn_80b1c4f0(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are this module's established
 /// `strrchr`/`strcmp`; the `+0x20` name accessor is inferred.
-pub unsafe fn fn_80b1c5d0(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_walk_pakkun_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(EN66_FN_802E1C40, other as u32, 0x3A);
     if colon != 0 {
@@ -770,11 +770,11 @@ pub unsafe fn fn_80b1c5d0(name_object: usize, other: usize) -> bool {
 ///
 /// # Confidence
 /// low - the visible call is exact, but the callee's role is not established.
-pub unsafe fn fn_80b1c690(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_walk_pakkun_execute_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of [`fn_80b1c690`].
+/// Second copy of [`s_f_state_id_da_en_walk_pakkun_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1c6c0` at `0x80B1C6C0` (48 bytes)
@@ -793,7 +793,7 @@ pub unsafe fn fn_80b1c690(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// low - byte-identical to the sibling, same unresolved callee role.
-pub unsafe fn fn_80b1c6c0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_walk_pakkun_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 

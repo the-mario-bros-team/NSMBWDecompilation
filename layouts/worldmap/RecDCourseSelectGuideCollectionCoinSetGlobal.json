@@ -1,0 +1,17 @@
+{
+  "name": "RecDCourseSelectGuideCollectionCoinSetGlobal",
+  "fields": [
+    {
+      "offset": 32,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_20"
+    },
+    {
+      "offset": 33,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_21"
+    }
+  ]
+}

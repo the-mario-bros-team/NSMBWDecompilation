@@ -2,7 +2,7 @@
 //! Its own fields start at the dEn_c boundary: the variant, the emitter flag, the tracked base id and the helper.
 //! The emitter is started and stopped by fn_80b24ee0, fn_80b24f90 and fn_80b25020; fn_80b25020 is the per-frame update.
 //! The per-player counters are driven by fn_80b25280 (horizontal gap) and its vertical twin fn_80b253d0.
-//! The constructor is da_en_water_stream_c_class_init (no parameter); start there, then fn_80b25020.
+//! The constructor is da_en_water_stream_c_class_init_80b24b60 (no parameter); start there, then fn_80b25020.
 
 #![allow(unused_imports)]
 
@@ -52,7 +52,7 @@ const F_1_3: usize = 0x80B3_29DC;
 /// # Confidence
 /// high - the size and every store are literal; only the three `0x802FD328`
 /// words have unknown roles.
-pub unsafe fn da_en_water_stream_c_class_init() -> usize {
+pub unsafe fn da_en_water_stream_c_class_init_80b24b60() -> usize {
     let actor = call1(F_BASE_NW, 0x678) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);

@@ -1,0 +1,23 @@
+{
+  "name": "Rec80125000This",
+  "fields": [
+    {
+      "offset": 940,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3ac"
+    },
+    {
+      "offset": 948,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3b4"
+    },
+    {
+      "offset": 952,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3b8"
+    }
+  ]
+}

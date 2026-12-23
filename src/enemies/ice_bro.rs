@@ -270,7 +270,7 @@ pub unsafe fn fn_80a7d5a0(record: usize) {
 
 /// Fourth registration callback of the `0x850` actor block.
 ///
-/// Byte-identical to [`da_en_hnswich_create_80a792e0`] and [`da_en_himan_bros_create_80a76090`].
+/// Byte-identical to [`s_f_state_virtual_id_da_en_hnswich_destruct`] and [`s_f_state_id_da_en_himan_bros_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7db70` at `0x80A7DB70` (88 bytes)
@@ -291,8 +291,8 @@ pub unsafe fn fn_80a7d5a0(record: usize) {
 /// `state` must be a live `fState` record.
 ///
 /// # Confidence
-/// high - identical flow to [`da_en_hnswich_create_80a792e0`].
-pub unsafe fn fn_80a7db70(state: usize, mode: u32) -> usize {
+/// high - identical flow to [`s_f_state_virtual_id_da_en_hnswich_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_ice_bros_destruct(state: usize, mode: u32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if (mode as i32) > 0 {
@@ -317,11 +317,11 @@ pub unsafe fn fn_80a7db70(state: usize, mode: u32) -> usize {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_himan_bros_finalize_state`].
 ///
 /// # Confidence
 /// high - identical flow to [`s_f_state_id_da_en_ibaramushi_execute_state`].
-pub unsafe fn fn_80a7dc90(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_ice_bros_execute_state(state: u32, object: u32) {
     // observed: hidden r12 this-adjust pointer, as in s_f_state_id_da_en_guru_execute_state; modelled by interface_call.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
@@ -341,11 +341,11 @@ pub unsafe fn fn_80a7dc90(state: u32, object: u32) {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_himan_bros_finalize_state`].
 ///
 /// # Confidence
 /// high - identical flow to [`s_f_state_id_da_en_ibaramushi_execute_state`].
-pub unsafe fn fn_80a7dcc0(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_ice_bros_finalize_state(state: u32, object: u32) {
     // observed: hidden r12 this-adjust pointer, as in s_f_state_id_da_en_guru_execute_state; modelled by interface_call.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

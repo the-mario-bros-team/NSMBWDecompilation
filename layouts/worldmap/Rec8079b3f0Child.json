@@ -1,0 +1,35 @@
+{
+  "name": "Rec8079b3f0Child",
+  "fields": [
+    {
+      "offset": 292,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_124"
+    },
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 484,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1e4"
+    },
+    {
+      "offset": 486,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1e6"
+    },
+    {
+      "offset": 488,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1e8"
+    }
+  ]
+}

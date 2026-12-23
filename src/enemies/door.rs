@@ -114,10 +114,12 @@ pub unsafe fn da_en_door_search_parent_center_b(key: u32) -> usize {
 /// # Note
 /// Ghidra prints `FUN_8002ab40()` with no argument; `r3` still holds the
 /// incoming parameter at `0x8002AC14`, so `key` is passed through.
-pub unsafe fn da_en_door_search_parent(key: u32) {
-    if platform::in_frame(0x8002_AB40u32, || da_en_door_search_parent_center_a(key)) == 0 {
-        platform::in_frame(0x8002_ABA0u32, || da_en_door_search_parent_center_b(key));
+pub unsafe fn da_en_door_search_parent(key: u32) -> u32 {
+    let found = platform::in_frame(0x8002_AB40u32, || da_en_door_search_parent_center_a(key)) as u32;
+    if found != 0 {
+        return found;
     }
+    platform::in_frame(0x8002_ABA0u32, || da_en_door_search_parent_center_b(key)) as u32
 }
 
 /// Stores `source`'s record word and the offset from `source` to `this`.

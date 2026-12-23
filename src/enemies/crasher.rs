@@ -1620,7 +1620,7 @@ pub unsafe fn fn_80a47d90(actor: usize) {
 ///
 /// # Confidence
 /// high - the call and the constant return are the whole body.
-pub unsafe fn fn_80a47eb0(this: u32, r4: u32, r5: u32) -> u32 {
+pub unsafe fn da_en_crasher_hit_callback_fire(this: u32, r4: u32, r5: u32) -> u32 {
     // r3..r5 reach 0x800A08D0 unchanged (it reads r3 and r5).
     platform::call3(W109_FN_800A08D0, this, r4, r5);
     1

@@ -1,0 +1,56 @@
+{
+  "name": "HbmAxVoice",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 206,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ce"
+    },
+    {
+      "offset": 212,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_d4"
+    },
+    {
+      "offset": 214,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_d6"
+    },
+    {
+      "offset": 216,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_d8"
+    },
+    {
+      "offset": 218,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_da"
+    },
+    {
+      "offset": 220,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_dc"
+    },
+    {
+      "offset": 222,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_de"
+    },
+    {
+      "offset": 224,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e0"
+    }
+  ]
+}

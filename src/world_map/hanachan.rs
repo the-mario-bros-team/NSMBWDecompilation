@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmHanachan, Rec80764e00Entry, Rec80765ba0Slot, RecDaWmHanachanCalcModel80764c80Element, RecDaWmHanachanCalcModel80765a90Record};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmHanachan};
 
 /// `"hanachan_body"`
 const STR_HANACHAN_BODY: usize = 0x8081_59E8;
@@ -383,7 +383,7 @@ pub unsafe fn fn_80765ba0(actor: usize) {
     let mut index = 0;
     let mut slot = actor;
     loop {
-        let pane = platform::read_u32(slot + 0x440) as usize;
+        let pane = Rec80765ba0Slot::at(slot).unk_440() as usize;
         abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, pane, 0x81, 0x7F);
         if pane != 0 {
             vmethod0(pane, 0x14);
@@ -699,12 +699,12 @@ pub unsafe fn da_wm_hanachan_calc_model_80764c80(this: usize) {
         let first = if index == 0 { 1.0f32 } else { 0.0f32 };
 
         let angle_x = body.angle().x() as u16;
-        let angle_y = platform::read_u32(element + 0xE08) as u16;
+        let angle_y = RecDaWmHanachanCalcModel80764c80Element::at(element).unk_e08() as u16;
         let angle_z = body.angle().z() as u16;
 
-        let x = platform::read_f32(element + 0xDF8) + platform::read_f32(crate::platform::rel(0x8081_599C)) * first;
-        let y = platform::read_f32(element + 0xDFC) + platform::read_f32(crate::platform::rel(0x8081_59A0)) * first;
-        let z = platform::read_f32(element + 0xE00) + platform::read_f32(crate::platform::rel(0x8081_59A4)) * first;
+        let x = RecDaWmHanachanCalcModel80764c80Element::at(element).unk_df8() + platform::read_f32(crate::platform::rel(0x8081_599C)) * first;
+        let y = RecDaWmHanachanCalcModel80764c80Element::at(element).unk_dfc() + platform::read_f32(crate::platform::rel(0x8081_59A0)) * first;
+        let z = RecDaWmHanachanCalcModel80764c80Element::at(element).unk_e00() + platform::read_f32(crate::platform::rel(0x8081_59A4)) * first;
 
         call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
 
@@ -953,17 +953,17 @@ pub unsafe fn fn_80764e00(this: usize) {
     for i in 0..6usize {
         let entry = this + 0xDE8 + i * 0x38;
         platform::write_u32(entry, 0);
-        platform::write_f32(entry + 4, hanachan.unk_460());
-        platform::write_f32(entry + 8, hanachan.unk_464());
-        platform::write_f32(entry + 0xC, hanachan.unk_468());
+        Rec80764e00Entry::at(entry).set_unk_4(hanachan.unk_460());
+        Rec80764e00Entry::at(entry).set_unk_8(hanachan.unk_464());
+        Rec80764e00Entry::at(entry).set_unk_c(hanachan.unk_468());
         let y = body.pos().x() + i as f32 * step;
-        platform::write_f32(entry + 0x10, y);
-        platform::write_f32(entry + 0x14, body.pos().y());
-        platform::write_f32(entry + 0x18, body.pos().z());
-        platform::write_u8(entry + 0x1C, 1);
-        platform::write_u32(entry + 0x20, 0);
-        platform::write_u32(entry + 0x24, 0);
-        platform::write_u32(entry + 0x28, 0);
+        Rec80764e00Entry::at(entry).set_unk_10(y);
+        Rec80764e00Entry::at(entry).set_unk_14(body.pos().y());
+        Rec80764e00Entry::at(entry).set_unk_18(body.pos().z());
+        Rec80764e00Entry::at(entry).set_unk_1c(1);
+        Rec80764e00Entry::at(entry).set_unk_20(0);
+        Rec80764e00Entry::at(entry).set_unk_24(0);
+        Rec80764e00Entry::at(entry).set_unk_28(0);
     }
     let default = platform::read_f32(crate::platform::rel(0x8081_5960));
     body.scale().set_x(default);
@@ -1140,14 +1140,14 @@ pub unsafe fn da_wm_hanachan_calc_model_80765a90(_offset: f32, scale: f32, this:
     let mut record = this + 0xDF8;
     for _ in 0..5 {
         let x = platform::read_f32(record);
-        let y = platform::read_f32(record + 0x4) + _offset;
-        let z = platform::read_f32(record + 0x8);
+        let y = RecDaWmHanachanCalcModel80765a90Record::at(record).unk_4() + _offset;
+        let z = RecDaWmHanachanCalcModel80765a90Record::at(record).unk_8();
         call_f32x3_u32(PSMTX_TRANS, x, y, z, (this + 0x7C) as u32);
 
         let mut first = crate::platform::GuestLocal::new( [0u16; 2]);
         let mut second = crate::platform::GuestLocal::new( [0u16; 2]);
         let mut third = crate::platform::GuestLocal::new( [0u16; 2]);
-        second[0] = platform::read_u16(record + 0x12);
+        second[0] = RecDaWmHanachanCalcModel80765a90Record::at(record).unk_12();
         abi_call4!(
             M_MTX_ZX_YROT_M,
             (this + 0x7C) as u32,

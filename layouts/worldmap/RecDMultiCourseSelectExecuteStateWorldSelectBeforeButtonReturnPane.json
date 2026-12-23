@@ -1,0 +1,11 @@
+{
+  "name": "RecDMultiCourseSelectExecuteStateWorldSelectBeforeButtonReturnPane",
+  "fields": [
+    {
+      "offset": 659,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_293"
+    }
+  ]
+}

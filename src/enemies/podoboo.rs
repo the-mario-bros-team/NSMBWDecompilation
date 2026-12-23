@@ -260,7 +260,7 @@ pub unsafe fn fn_80a2f830(this: usize) -> usize {
 /// # Confidence
 /// high - the two `strrchr` calls, the `+1` skips and the `strcmp` are literal.
 /// The second `strrchr` result is not null-checked, exactly as in the stream.
-pub unsafe fn da_en_bubble_post_delete(this: usize, name: *const u8) -> u32 {
+pub unsafe fn s_f_state_id_da_en_bubble_is_same_name(this: usize, name: *const u8) -> u32 {
     let mut candidate = name as u32;
     let first = call2(STRRCHR, candidate, 0x3A);
     if first != 0 {
@@ -295,7 +295,7 @@ pub unsafe fn da_en_bubble_post_delete(this: usize, name: *const u8) -> u32 {
 ///
 /// # Confidence
 /// high - the single null guard, the sign test and both calls are literal.
-pub unsafe fn da_en_bubble_create_80a2f670(this: usize, free_count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_bubble_destruct(this: usize, free_count: i32) -> usize {
     if this != 0 {
         let _ = call2(S_STATE_ID_DT, this as u32, 0);
         if free_count > 0 {
@@ -328,8 +328,8 @@ pub unsafe fn da_en_bubble_create_80a2f670(this: usize, free_count: i32) -> usiz
 ///
 /// # Confidence
 /// high - the second `beq` at `0x80A2F6F4` re-tests the `CR0` of the first and
-/// is never taken; the live path matches [`da_en_bubble_create_80a2f670`].
-pub unsafe fn da_en_bubble_create_80a2f6d0(this: usize, free_count: i32) -> usize {
+/// is never taken; the live path matches [`s_f_state_id_da_en_bubble_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_bubble_destruct(this: usize, free_count: i32) -> usize {
     if this != 0 {
         // observed: `0x80A2F6F4` is a second `beq` on the same compare as
         // `0x80A2F6F0`, so only the live path is modelled.
@@ -410,7 +410,7 @@ pub unsafe fn fn_80a2f740() -> u32 {
 /// # Confidence
 /// medium - byte-identical to [`fn_80a25f00`] apart from the `+0x18` adjust;
 /// `interface_call` models the hidden `r12` operand.
-pub unsafe fn da_en_bubble_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_bubble_execute_state(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x18` at 0x80A2F9E4.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -437,7 +437,7 @@ pub unsafe fn da_en_bubble_draw(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the offset is literal and `interface_call` models the hidden `r12` operand.
-pub unsafe fn da_en_bubble_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_bubble_finalize_state(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x24` at 0x80A2FA14.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

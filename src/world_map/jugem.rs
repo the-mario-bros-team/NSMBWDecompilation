@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaWmJugem, FBase, RecDaWmJugemCtorObject};
 use super::engine::*;
-use crate::game::layouts::{DaWmJugem, FBase};
 
 /// `"jugem"`
 const STR_JUGEM: usize = 0x8081_AD70;
@@ -59,10 +59,10 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_AD90;
 pub unsafe fn da_wm_jugem_ctor(object: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, object);
-    platform::write_u32(object + 0x60, 0x8031_BF68);
+    RecDaWmJugemCtorObject::at(object).set_unk_60(0x8031_BF68);
     // unknown: 0x800F6F40 initialises the +0x184 sub-object.
     abi_call1!(0x800F_6F40, object + 0x184);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x8081_ADB0));
+    RecDaWmJugemCtorObject::at(object).set_unk_60(crate::platform::rel(0x8081_ADB0));
     // unknown: 0x80069020 initialises the +0x6E8 animation holder.
     abi_call1!(D_HEAP_ALLOCATOR_CT, object + 0x6E8);
     // unknown: 0x802DC9A0 builds one 0x38-byte element at +0x704.
@@ -73,7 +73,7 @@ pub unsafe fn da_wm_jugem_ctor(object: usize) -> usize {
     abi_call1!(MDL_CT, object + 0x77C);
     abi_call5!(CONSTRUCT_ARRAY, object + 0x7BC, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
     // unknown: 0x807CFE38 is copied verbatim; float or handle not provable.
-    platform::write_u32(object + 0x7FC, platform::read_u32(crate::platform::rel(0x807C_FE38)));
+    RecDaWmJugemCtorObject::at(object).set_unk_7fc(platform::read_u32(crate::platform::rel(0x807C_FE38)));
     object
 }
 
@@ -296,7 +296,7 @@ pub unsafe fn fn_80790be0(this: usize) {
 /// # Confidence
 /// medium - both stores are literal; `0x800F84C0` is printed with no
 /// arguments, so its role (animation reset) is inferred.
-pub unsafe fn fn_80790cb0(this: usize) {
+pub unsafe fn d_mode_select_initialize_state_exit_anime_end_wait(this: usize) {
     let jugem = DaWmJugem::at(this);
     platform::call1(0x800F_84C0, this as u32);
     jugem.set_unk_6c8(1);

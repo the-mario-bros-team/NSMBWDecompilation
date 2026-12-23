@@ -1,0 +1,11 @@
+{
+  "name": "RecDWorldSelectInitializeStateIsLandSizeDownPane",
+  "fields": [
+    {
+      "offset": 631,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_277"
+    }
+  ]
+}

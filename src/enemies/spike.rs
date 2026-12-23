@@ -1,6 +1,6 @@
 //! daEnGabon_c: the Gabon rock enemy. The object is 0x668 bytes and derives from dEn_c (0x524 bytes); the model is loaded per variant in fn_80a5d590.
 //! The middle angle is stepped and clamped by a per-side table each frame (fn_80a5d950). When the turn limit is reached, fn_80a5d770 adds a sine delta from fn_80a5dbc0, built from the wave divisor and turn amplitude.
-//! States, registered by register_gabon_states: Appear (init da_en_gabon_initialize_state_appear, exec da_en_gabon_execute_state_appear), Move (init da_en_gabon_initialize_state_move, exec da_en_gabon_execute_state_move), MoveEd (exec da_en_gabon_execute_state_move_ed), Attack (init da_en_gabon_initialize_state_attack, exec da_en_gabon_execute_state_attack), DieFumi and DieFall (callbacks da_en_gabon_create_80a5f4b0 and descriptor words fn_80a5f510 and fn_80a5f520; no exec functions in this file).
+//! States, registered by register_gabon_states: Appear (init da_en_gabon_initialize_state_appear, exec da_en_gabon_execute_state_appear), Move (init da_en_gabon_initialize_state_move, exec da_en_gabon_execute_state_move), MoveEd (exec da_en_gabon_execute_state_move_ed), Attack (init da_en_gabon_initialize_state_attack, exec da_en_gabon_execute_state_attack), DieFumi and DieFall (callbacks s_f_state_virtual_id_da_en_gabon_destruct and descriptor words fn_80a5f510 and fn_80a5f520; no exec functions in this file).
 //! The dead clip is entered in da_en_gabon_initialize_state_die_fumi. Attack throws an item that fn_80a5dca0 spawns and fn_80a5dd20 later re-states.
 //! Start at da_en_gabon_execute_state_move (Move exec) and da_en_gabon_execute_state_attack (Attack exec) for the logic, and at alloc_gabon_rock_actor and fn_80a5d590 for construction and model load.
 
@@ -1405,7 +1405,7 @@ pub unsafe fn fn_80a5f520() -> u32 {
 ///
 /// # Confidence
 /// high - the table names this callback and the body is explicit.
-pub unsafe fn da_en_gabon_create_80a5f450(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_gabon_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1438,7 +1438,7 @@ pub unsafe fn da_en_gabon_create_80a5f450(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the table names this callback and the body is explicit.
-pub unsafe fn da_en_gabon_create_80a5f4b0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gabon_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1513,7 +1513,7 @@ pub unsafe fn fn_80a5f610(node: usize) -> usize {
 /// # Confidence
 /// medium - the flow and both string helpers are explicit; the state-name role
 /// is inferred from the `daEnGabon_c` callback cluster.
-pub unsafe fn da_en_gabon_post_delete(object: usize, state_name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_gabon_is_same_name(object: usize, state_name: usize) -> bool {
     let mut suffix = state_name as u32;
     let colon = call2(STRRCHR, state_name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1595,7 +1595,7 @@ pub unsafe fn fn_80a5d9d0(this: usize) -> u32 {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_gabon_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gabon_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1622,7 +1622,7 @@ pub unsafe fn da_en_gabon_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_gabon_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gabon_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

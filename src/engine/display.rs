@@ -19593,7 +19593,7 @@ pub unsafe fn d_py_mdl_base_set_link_anm(
 /// three `0x802BC8C0/E0` reads print no operand, so the view receiver is
 /// `// inferred:` from the enclosing loop, and `0x801B5F80`'s pair is stored as
 /// two words because the export types it `undefined8`.
-pub unsafe fn d_random_calc_machine_random() {
+pub unsafe fn d_random_calc_machine_random() -> u32 {
     let mut packet = W99Packet128(crate::platform::GuestLocal::new([0u8; 0x80]));
     let base = packet.0.as_mut_ptr() as u32;
     let _ = platform::call3(W99_FN_800046B4, base, 0, 0x80);
@@ -19625,7 +19625,7 @@ pub unsafe fn d_random_calc_machine_random() {
         index += 1;
     }
 
-    let _ = platform::call2(W99_FN_801B8620, base, 0x80);
+    platform::call2(W99_FN_801B8620, base, 0x80)
 }
 
 /// Tests one point against a rectangular marker band.
@@ -20191,14 +20191,14 @@ pub unsafe fn ds_chr_lib_release_anim(this: usize) {
 /// # Confidence
 /// medium - the scratch size, the handle store and the submission are literal;
 /// the callee's argument roles are `// inferred:` from its wave-93 use.
-pub unsafe fn ds_chr_lib_get_child_node_id_800dfce0(first: u32, second: u32) {
+pub unsafe fn ds_chr_lib_get_child_node_id_800dfce0(first: u32, second: u32) -> u32 {
     let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
     record[0] = platform::call1(W93_FN_80168400, first);
-    let _ = platform::call2(
+    platform::call2(
         W99_FN_800DFC70,
         record.as_mut_ptr() as u32,
         second,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------

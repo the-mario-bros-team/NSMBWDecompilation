@@ -666,7 +666,7 @@ pub unsafe fn fn_80ad5e70(this: usize, flags: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, the base call and the guarded release are literal.
-pub unsafe fn fn_80ad6200(this: usize, flags: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_op_destruct(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(EN80_FN_8015F800, this as u32, 0);
         if flags > 0 {
@@ -696,12 +696,12 @@ pub unsafe fn fn_80ad6200(this: usize, flags: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established, and the hidden `r12` this-adjust is modelled by `interface_call`.
-pub unsafe fn fn_80ad6320(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_op_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second copy of the 48-byte forwarder, identical to [`fn_80ad6320`].
+/// Second copy of the 48-byte forwarder, identical to [`s_f_state_id_da_en_op_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad6350` at `0x80AD6350` (48 bytes)
@@ -719,8 +719,8 @@ pub unsafe fn fn_80ad6320(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80ad6320`]; only the address differs.
-pub unsafe fn fn_80ad6350(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_op_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_op_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

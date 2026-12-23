@@ -589,7 +589,7 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
 
 /// First normaliser of the `0x80ACD5E0` state-descriptor skeleton.
 ///
-/// Same body as [`da_en_mecha_koopa_create_80ac4410`]: reset through `0x8015F800`, then release
+/// Same body as [`s_f_state_id_da_en_mecha_koopa_destruct`]: reset through `0x8015F800`, then release
 /// through `0x802B9280` when `mode` is positive.
 ///
 /// # Original
@@ -613,7 +613,7 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80acd5e0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_da_en_mouse_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -623,7 +623,7 @@ pub unsafe fn fn_80acd5e0(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80acd5e0`].
+/// Second, byte-identical copy of [`s_f_state_virtual_id_da_en_mouse_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd640` at `0x80ACD640` (92 bytes)
@@ -638,13 +638,13 @@ pub unsafe fn fn_80acd5e0(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same as [`fn_80acd5e0`].
+/// Same as [`s_f_state_virtual_id_da_en_mouse_destruct`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object when it is non-null.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80acd5e0`].
+/// high - the instruction sequence is identical to [`s_f_state_virtual_id_da_en_mouse_destruct`].
 pub unsafe fn fn_80acd640(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
@@ -745,7 +745,7 @@ pub unsafe fn fn_80acd7a0(node: usize) -> usize {
 /// Tests whether this actor's type name equals `other` after both have been
 /// reduced to the part after their last `:`.
 ///
-/// Byte-identical to [`da_en_mecha_koopa_post_delete`].
+/// Byte-identical to [`s_f_state_id_da_en_mecha_koopa_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd880` at `0x80ACD880` (136 bytes)
@@ -768,7 +768,7 @@ pub unsafe fn fn_80acd7a0(node: usize) -> usize {
 /// # Confidence
 /// medium - the two library calls are the module's established `strrchr`/
 /// `strcmp`; the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn fn_80acd880(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_mouse_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(FN_802E1C40, other as u32, 0x3A);
     if colon != 0 {
@@ -802,13 +802,13 @@ pub unsafe fn fn_80acd880(name_object: usize, other: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80acd940(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_mouse_execute_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`fn_80acd940`].
+/// Second copy of the deleting-destructor forwarder [`s_f_state_id_da_en_mouse_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd970` at `0x80ACD970` (48 bytes)
@@ -827,7 +827,7 @@ pub unsafe fn fn_80acd940(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80acd970(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_mouse_finalize_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);

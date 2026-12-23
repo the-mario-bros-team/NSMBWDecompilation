@@ -602,6 +602,6 @@ pub unsafe fn s_f_state_id_dt_8001b2b0(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the single call and its argument are literal.
-pub unsafe fn warning_yo_ko_do_delete(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 4));
+pub unsafe fn warning_yo_ko_do_delete(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 4))
 }

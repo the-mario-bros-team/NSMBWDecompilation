@@ -414,7 +414,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_birikyu_super_id(node: usize) -> usize 
 ///
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
-/// `strrchr`/`strcmp` pair, exactly as recorded for [`da_en_big_hanachan_post_delete`].
+/// `strrchr`/`strcmp` pair, exactly as recorded for [`s_f_state_id_da_en_big_hanachan_is_same_name`].
 pub unsafe fn s_f_state_id_da_en_birikyu_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);

@@ -1,0 +1,23 @@
+{
+  "name": "Rec8077e410Record",
+  "fields": [
+    {
+      "offset": 664,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_298"
+    },
+    {
+      "offset": 668,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_29c"
+    },
+    {
+      "offset": 672,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2a0"
+    }
+  ]
+}

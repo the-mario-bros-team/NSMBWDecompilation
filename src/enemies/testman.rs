@@ -415,7 +415,7 @@ pub unsafe fn fn_80b0e780(this: usize) {
 ///
 /// # Confidence
 /// high - identical to the literal body of [`s_f_state_id_da_en_teresa_destruct`].
-pub unsafe fn fn_80b0ed70(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_testman_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
         if count > 0 {
@@ -446,14 +446,14 @@ pub unsafe fn fn_80b0ed70(node: usize, count: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b0ee90(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_testman_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second 48-byte state-destructor forwarder of the `0x718`-byte sibling.
 ///
-/// Byte-for-byte the same body as [`fn_80b0ee90`].
+/// Byte-for-byte the same body as [`s_f_state_id_da_en_testman_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0eec0` at `0x80B0EEC0` (48 bytes)
@@ -468,13 +468,13 @@ pub unsafe fn fn_80b0ee90(param_1: u32, param_2: u32) {
 /// Calls the indirect jump stub `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80b0ee90`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_testman_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b0eec0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_testman_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

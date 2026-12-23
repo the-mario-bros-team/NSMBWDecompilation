@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmYoganPillar, FBase, Ret802B9210, WmYoganPillarUnk2b8};
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmYoganPillar, FBase, Rec80786980Curve, Ret802B9210, WmYoganPillarUnk2b8};
 use super::engine::*;
 
 /// `"cobfirepillar"`
@@ -318,7 +318,7 @@ pub unsafe fn fn_80786980(actor: usize) -> u32 {
     let colour = platform::read_u32(crate::platform::rel(0x807C_F9DC));
     if curve != 0 {
         platform::write_u32(curve, crate::platform::rel(0x8081_4A34));
-        platform::write_u32(curve + 0x0C, colour);
+        Rec80786980Curve::at(curve).set_unk_c(colour);
         curve_obj.set_unk_20(0);
         curve_obj.set_unk_28(0);
     }

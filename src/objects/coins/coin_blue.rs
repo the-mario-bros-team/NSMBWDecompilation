@@ -490,7 +490,7 @@ pub unsafe fn fn_80a25db0(state: usize, free_flag: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_keronpa_draw_80aa6240`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_keronpa_execute_state`].
 ///
 /// # Confidence
 /// medium - the call is literal; the `r12` receiver shuffle is outside the

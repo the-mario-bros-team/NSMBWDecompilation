@@ -1,0 +1,17 @@
+{
+  "name": "Rec80786290Course",
+  "fields": [
+    {
+      "offset": 888,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_378"
+    },
+    {
+      "offset": 892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_37c"
+    }
+  ]
+}

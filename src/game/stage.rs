@@ -16576,7 +16576,7 @@ pub(crate) unsafe fn w105_effect_matrix(colours: &[f32; 12]) -> [u32; 12] {
 /// medium - every read, store and call is literal; the three sums are recorded
 /// even though the export never reads them back.
 #[allow(unused_assignments)] // the three post-call stores are dead in the export
-pub unsafe fn actor_push_collision_side_and_position_to_probe(this: usize) {
+pub unsafe fn actor_push_collision_side_and_position_to_probe(this: usize) -> u32 {
     let actor = DActor::at(this);
     let base_actor = DBaseActor::at(this);
     let side = read_u8(W69_SIDE_TABLE + actor.facing() as usize) as i8;
@@ -16592,7 +16592,7 @@ pub unsafe fn actor_push_collision_side_and_position_to_probe(this: usize) {
     let layer = read_u8(W105_LAYER_TABLE + read_u8(this + DActor::OFFSET_UNK_391) as usize) as u32;
     // observed: f1 = block[1] (x), f2 = block[2] (y).
     let probe = crate::platform::guest_fn!(0x8007_09C0, fn(u32, u32, u32, f32, f32) -> u32);
-    probe(actor.layer() as u32, layer, 0x819, block[1], block[2]);
+    probe(actor.layer() as u32, layer, 0x819, block[1], block[2])
 }
 
 // ---------------------------------------------------------------------------

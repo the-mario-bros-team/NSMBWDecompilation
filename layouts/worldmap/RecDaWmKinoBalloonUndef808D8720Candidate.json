@@ -1,0 +1,11 @@
+{
+  "name": "RecDaWmKinoBalloonUndef808D8720Candidate",
+  "fields": [
+    {
+      "offset": 512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_200"
+    }
+  ]
+}

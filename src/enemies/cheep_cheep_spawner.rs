@@ -589,7 +589,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     tail
 }
 
-/// Twin of [`fn_8074bf30`] (separate REL entry).
+/// Twin of [`s_f_state_virtual_id_da_waki_parabom_destruct`] (separate REL entry).
 ///
 /// # Original
 /// - Ghidra: `FUN_8074d040` at `0x8074D040` (88 bytes)
@@ -597,19 +597,19 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d040_FUN_8074d040.c`
 ///
 /// # Arguments
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Returns
 /// `state` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Safety
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Confidence
-/// high - same instruction sequence as [`fn_8074bf30`] with only the branch
+/// high - same instruction sequence as [`s_f_state_virtual_id_da_waki_parabom_destruct`] with only the branch
 /// displacements differing.
 pub unsafe fn fn_8074d040(state: usize, free: i32) -> usize {
     if state != 0 {

@@ -2254,12 +2254,12 @@ pub unsafe fn tag_processor_get_course_select_button_function(this: usize, value
 /// # Confidence
 /// high - two stores; the clear call loses its argument in the export but the
 /// only object in scope is `this`.
-pub unsafe fn tag_processor_set_size(this: usize, src: usize) {
+pub unsafe fn tag_processor_set_size(this: usize, src: usize) -> u32 {
     let tag_processor = TagProcessor::at(this);
     tag_processor_text_buf_clear(this);
     tag_processor.set_unk_6(platform::read_u8(src + 1) as u16);
     tag_processor.set_unk_4(1);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Builds a message from a counted byte string.
@@ -9221,7 +9221,7 @@ pub unsafe fn hash_21012_ac5_66958982(
     mode: i32,
     count: i32,
     step: f64,
-) {
+) -> u32 {
     let start = start as usize;
     let end = end as usize;
 
@@ -9272,6 +9272,7 @@ pub unsafe fn hash_21012_ac5_66958982(
         platform::write_f32(out, read_f32(dst));
         platform::write_f32(out + 4, read_f32(dst + 4));
     }
+    out as u32
 }
 
 /// Writes one transformed three-float vertex range.
@@ -12699,9 +12700,9 @@ pub unsafe fn d_wm_map_model_get_node_pos_800f0ec0(param_1: usize, param_2: u32,
 ///
 /// # Confidence
 /// high - both calls and the discarded result are literal.
-pub unsafe fn d_wm_map_model_get_node_id(param_1: usize, param_2: u32) {
+pub unsafe fn d_wm_map_model_get_node_id(param_1: usize, param_2: u32) -> u32 {
     let mut key = crate::platform::GuestLocal::new( [platform::call1(FN_80168400, (param_1 + 8) as u32); 1]);
-    platform::call2(FN_80164F00_B, key.as_mut_ptr() as u32, param_2);
+    platform::call2(FN_80164F00_B, key.as_mut_ptr() as u32, param_2)
 }
 
 // ---------------------------------------------------------------------------
@@ -14220,12 +14221,12 @@ pub unsafe fn d_wm_map_ex_route_anim_play_800f1b70(param_1: u32) {
 /// # Confidence
 /// high - two instructions; the forwarded `r4` follows from the callee's
 /// exported two-argument shape.
-pub unsafe fn d_wm_map_ex_route_anim_is_stop(param_1: u32, param_2: u32) {
+pub unsafe fn d_wm_map_ex_route_anim_is_stop(param_1: u32, param_2: u32) -> u32 {
     platform::call2(
         FN_800F1E90_D,
         platform::read_u32(param_1 as usize + NODE_CHILD_OFF_D as usize),
         param_2,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -21707,9 +21708,9 @@ pub unsafe fn d_wm_enemy_proc_demo_anger(param_1: u32) -> u32 {
 /// medium - both calls and their argument registers are literal, but
 /// `0x800F8770` is not translated here and its return value is dropped, so its
 /// side effects are recorded rather than reconstructed.
-pub unsafe fn d_wm_enemy_is_next_through_point(param_1: u32) {
+pub unsafe fn d_wm_enemy_is_next_through_point(param_1: u32) -> u32 {
     let key = platform::in_frame(0x800F_71C0, || d_wm_en_path_get_next_point_idx(param_1 + 0x184));
-    platform::call2(FN_800F8770_G, param_1, key);
+    platform::call2(FN_800F8770_G, param_1, key)
 }
 
 // ===========================================================================
@@ -22082,8 +22083,8 @@ pub unsafe fn d_wm_enemy_delete_sound(param_1: u32) {
 ///
 /// # Confidence
 /// high - one table address, one constant and one tail branch.
-pub unsafe fn d_wm_enemy_is_exec_enable(param_1: u32) {
-    hash_0_bba0_d02_e2_db304_b(param_1, TBL_802F3408_B, 5);
+pub unsafe fn d_wm_enemy_is_exec_enable(param_1: u32) -> u32 {
+    hash_0_bba0_d02_e2_db304_b(param_1, TBL_802F3408_B, 5)
 }
 
 // ---------------------------------------------------------------------------
@@ -24744,9 +24745,9 @@ pub unsafe fn d_wm_lib_get_current_play_result_status_800fab70() -> i32 {
 /// medium - the two calls and the argument forwarding are literal; that
 /// `0x800FAD40` receives the collector's code depends on the `__restgprlr_18`
 /// tail, which is `// observed:` in the callee.
-pub unsafe fn d_wm_lib_is_course_opened(param_1: u32, param_2: u32) {
+pub unsafe fn d_wm_lib_is_course_opened(param_1: u32, param_2: u32) -> u32 {
     let code = platform::call2(FN_800FA330_E, param_1, param_2);
-    d_wm_lib_is_course_opened_800fad40(code);
+    d_wm_lib_is_course_opened_800fad40(code)
 }
 
 // ---------------------------------------------------------------------------

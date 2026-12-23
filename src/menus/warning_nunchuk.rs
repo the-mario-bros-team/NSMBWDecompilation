@@ -579,8 +579,8 @@ pub unsafe fn s_f_state_fct_dt_80018d90(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - one observed teardown call.
-pub unsafe fn warning_nunchuk_do_delete(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 4));
+pub unsafe fn warning_nunchuk_do_delete(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 4))
 }
 
 /// Releases one nunchuk-warning state record.
