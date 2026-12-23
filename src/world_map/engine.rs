@@ -357,3 +357,67 @@ pub(crate) const D_WM_DEMO_ACTOR_CALC_SHADOW: usize = 0x800F_6910;
 pub(crate) const ANM_TEX_SRT_SET_ANM: usize = 0x8016_7800;
 /// `m3d::bmdl_c::getNodeWorldMtx( unsigned long, nw4r::math::MTX34* ) const`.
 pub(crate) const BMDL_GET_NODE_WORLD_MTX: usize = 0x8016_8180;
+/// `dWmDemoActor_c::CalcShadow( float, float, float, float )`.
+pub(crate) const D_WM_DEMO_ACTOR_CALC_SHADOW_800F6810: usize = 0x800F_6810;
+/// `dWmLib::ProjectScreenPos`.
+pub(crate) const D_WM_LIB_PROJECT_SCREEN_POS: usize = 0x800F_9CD0;
+/// `dWmLib::getWorldBossProfID( int )`.
+pub(crate) const D_WM_LIB_GET_WORLD_BOSS_PROF_ID: usize = 0x800F_D180;
+/// `dWmRouteManager_c::calculate( void )`.
+pub(crate) const D_WM_ROUTE_MANAGER_CALCULATE: usize = 0x8010_3B40;
+/// `dWmRouteManager_c::updateEndPos( const mVec3_c& )`.
+pub(crate) const D_WM_ROUTE_MANAGER_UPDATE_END_POS: usize = 0x8010_3D90;
+/// `dWmSeManager_c::playSound( int, int, const mVec3_c&, int, int )`.
+pub(crate) const D_WM_SE_MANAGER_PLAY_SOUND_80105440: usize = 0x8010_5440;
+/// `dWmSpline_c::calcCurrentPoint( float )`.
+pub(crate) const D_WM_SPLINE_CALC_CURRENT_POINT: usize = 0x8010_6B40;
+/// `sLib::addCalc( float*, float, float, float, float )`.
+pub(crate) const S_LIB_ADD_CALC: usize = 0x8015_F140;
+/// `cLib::targetAngleY( const mVec3_c&, const mVec3_c& )`.
+pub(crate) const C_LIB_TARGET_ANGLE_Y: usize = 0x8016_0E80;
+/// `EGG::Math<float>::sqrt( float )`.
+pub(crate) const MATH_FLOAT_SQRT: usize = 0x802B_E470;
+/// `dWmEnemy_c::procDemoAnger( void )`.
+pub(crate) const D_WM_ENEMY_PROC_DEMO_ANGER: usize = 0x800F_8540;
+/// `dWmEnemy_c::isDead( void )`.
+pub(crate) const D_WM_ENEMY_IS_DEAD: usize = 0x800F_87E0;
+/// `fBase_c::deleteRequest( void )`.
+pub(crate) const F_BASE_DELETE_REQUEST: usize = 0x8016_2510;
+/// `fBase_c::getConnectParent( void ) const`.
+pub(crate) const F_BASE_GET_CONNECT_PARENT: usize = 0x8016_2590;
+/// `dMj2dGame_c::onCourseDataFlag( int, int, unsigned long )`.
+pub(crate) const D_MJ2D_GAME_ON_COURSE_DATA_FLAG: usize = 0x800C_E3F0;
+/// `dWmEnPath_c::SetStartPoint( int )`.
+pub(crate) const D_WM_EN_PATH_SET_START_POINT: usize = 0x800F_71A0;
+/// `dWmEnPath_c::GetNextPointInfo( bool )`.
+pub(crate) const D_WM_EN_PATH_GET_NEXT_POINT_INFO: usize = 0x800F_7270;
+/// `dWmEnemy_c::getNextPointInfo( void )`.
+pub(crate) const D_WM_ENEMY_GET_NEXT_POINT_INFO: usize = 0x800F_8050;
+/// `sStateID_c::__dt( void )`.
+pub(crate) const S_STATE_ID_DT: usize = 0x8015_F800;
+/// `sStateMethod_c::__dt( void )`.
+pub(crate) const S_STATE_METHOD_DT: usize = 0x8015_F9F0;
+/// `sStateMethodUsr_FI_c::__ct( sStateIDChkIf_c&, sStateFctIf_c&, const sStateIDIf_c& )`.
+pub(crate) const S_STATE_METHOD_USR_FI_CT: usize = 0x8015_FC90;
+/// `EGG::Effect::__ct( void )`.
+pub(crate) const EFFECT_CT: usize = 0x802D_7AA0;
+/// `dWmLib::setStartPointKinokoHouseKindNum( unsigned char )`.
+pub(crate) const D_WM_LIB_SET_START_POINT_KINOKO_HOUSE_KIND_NUM: usize = 0x800F_B380;
+/// `dWmMapModel_c::playSwitchAnim( bool, bool )`.
+pub(crate) const D_WM_MAP_MODEL_PLAY_SWITCH_ANIM: usize = 0x800E_EFF0;
+/// `dWmMapModel_c::isSwitchAnimStop( void )`.
+pub(crate) const D_WM_MAP_MODEL_IS_SWITCH_ANIM_STOP: usize = 0x800E_F230;
+/// `m3d::anmTexSrt_c::getFrameMax( long ) const`.
+pub(crate) const ANM_TEX_SRT_GET_FRAME_MAX: usize = 0x8016_7B80;
+/// `nw4r::g3d::ResMdl::GetResNode( unsigned long ) const`.
+pub(crate) const RES_MDL_GET_RES_NODE_8023B300: usize = 0x8023_B300;
+/// `nw4r::g3d::ChrAnmResult::GetRotateDeg( nw4r::math::VEC3* ) const`.
+pub(crate) const CHR_ANM_RESULT_GET_ROTATE_DEG: usize = 0x8024_1710;
+/// `nw4r::g3d::ChrAnmResult::GetTranslate( nw4r::math::VEC3* ) const`.
+pub(crate) const CHR_ANM_RESULT_GET_TRANSLATE: usize = 0x8024_18B0;
+/// `nw4r::g3d::ChrAnmResult::SetRotateDeg( const nw4r::math::VEC3* )`.
+pub(crate) const CHR_ANM_RESULT_SET_ROTATE_DEG: usize = 0x8024_1AA0;
+/// `nw4r::g3d::ChrAnmResult::SetTranslate( const nw4r::math::VEC3* )`.
+pub(crate) const CHR_ANM_RESULT_SET_TRANSLATE: usize = 0x8024_1BE0;
+/// `fBase_c::__nw( unsigned long )`.
+pub(crate) const F_BASE_NW: usize = 0x8016_28C0;
