@@ -1,0 +1,29 @@
+{
+  "name": "spinySource_c",
+  "fields": [
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_102"
+    },
+    {
+      "offset": 2040,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7f8"
+    },
+    {
+      "offset": 2044,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7fc"
+    },
+    {
+      "offset": 2048,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_800"
+    }
+  ]
+}

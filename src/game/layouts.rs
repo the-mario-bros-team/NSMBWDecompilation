@@ -23098,6 +23098,27 @@ impl SpikeTopTail {
     #[inline] pub unsafe fn set_unk_5f0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5F0, v) }
 }
 
+/// `spinySource_c`
+#[derive(Clone, Copy)]
+pub struct SpinySource { pub addr: u32 }
+impl SpinySource {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_102: usize = 0x102;
+    #[inline] pub unsafe fn unk_102(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_102) }
+    #[inline] pub unsafe fn set_unk_102(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_102, v) }
+    pub const OFFSET_UNK_7F8: usize = 0x7f8;
+    #[inline] pub unsafe fn unk_7f8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7F8) }
+    #[inline] pub unsafe fn set_unk_7f8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7F8, v) }
+    pub const OFFSET_UNK_7FC: usize = 0x7fc;
+    #[inline] pub unsafe fn unk_7fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7FC) }
+    #[inline] pub unsafe fn set_unk_7fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7FC, v) }
+    pub const OFFSET_UNK_800: usize = 0x800;
+    #[inline] pub unsafe fn unk_800(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_800) }
+    #[inline] pub unsafe fn set_unk_800(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_800, v) }
+}
+
 /// `teresaCarrier_c`
 #[derive(Clone, Copy)]
 pub struct TeresaCarrier { pub addr: u32 }
@@ -125453,6 +125474,14 @@ mod tests {
     fn spike_top_tail_c_layout() {
         assert_eq!(SpikeTopTail::OFFSET_UNK_5EC, 0x5ec);
         assert_eq!(SpikeTopTail::OFFSET_UNK_5F0, 0x5f0);
+    }
+
+    #[test]
+    fn spiny_source_c_layout() {
+        assert_eq!(SpinySource::OFFSET_UNK_102, 0x102);
+        assert_eq!(SpinySource::OFFSET_UNK_7F8, 0x7f8);
+        assert_eq!(SpinySource::OFFSET_UNK_7FC, 0x7fc);
+        assert_eq!(SpinySource::OFFSET_UNK_800, 0x800);
     }
 
     #[test]

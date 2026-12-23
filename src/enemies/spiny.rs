@@ -48,7 +48,7 @@ const CLIP_80353CA8: u32 = 0x8035_3CA8;
 const DATA_802EE7E0: usize = 0x802E_E7E0;
 /// Module data at `0x8035_39E4`.
 const CLIP_803539E4: u32 = 0x8035_39E4;
-use crate::game::layouts::{DActor, DBaseActor, DaEnTogezo};
+use crate::game::layouts::{DActor, DBaseActor, DaEnTogezo, SpinySource};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -280,10 +280,10 @@ pub unsafe fn fn_80b14c70(this: usize) {
         let source = call1(F_MANAGER_SEARCH_BASE_BY_ID, togezo.unk_9d4());
         if source != 0 {
             let source = source as usize;
-            togezo.set_unk_ac(f32::from_bits(platform::read_u32(source + 0x7F8)));
-            togezo.set_unk_b0(platform::read_u32(source + 0x7FC));
-            togezo.set_unk_b4(platform::read_u32(source + 0x800));
-            togezo.set_unk_102(platform::read_u16(source + 0x102));
+            togezo.set_unk_ac(f32::from_bits(SpinySource::at(source as usize).unk_7f8()));
+            togezo.set_unk_b0(SpinySource::at(source as usize).unk_7fc());
+            togezo.set_unk_b4(SpinySource::at(source as usize).unk_800());
+            togezo.set_unk_102(SpinySource::at(source as usize).unk_102());
         }
     }
 }
@@ -315,7 +315,7 @@ pub unsafe fn fn_80b14c70(this: usize) {
 pub unsafe fn fn_80b14f70(this: usize) -> u32 {
     // `lwzu r12,0x394(r3)`: the state holder is embedded at `+0x394` and is
     // the call's `this`.
-    let owner = this + 0x394;
+    let owner = this + crate::enemies::common_ag::STATE_MGR;
     let owner_vtable = platform::read_u32(owner) as usize;
     let get_name = platform::read_u32(owner_vtable + 0x28) as usize;
     let name_object = call1(get_name, owner as u32) as usize;
