@@ -12627,18 +12627,18 @@ impl DaObjIggySled {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
-    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
-    pub const OFFSET_UNK_584: usize = 0x584;
-    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
-    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
-    pub const OFFSET_UNK_5BC: usize = 0x5bc;
-    #[inline] pub fn unk_5bc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5BC as u32 }
+    pub const OFFSET_ALLOCATOR: usize = 0x524;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_CHR_ANIM: usize = 0x584;
+    #[inline] pub unsafe fn chr_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHR_ANIM) }
+    #[inline] pub unsafe fn set_chr_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHR_ANIM, v) }
+    pub const OFFSET_BG_COLLISION: usize = 0x5bc;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
     pub const OFFSET_UNK_6A0: usize = 0x6a0;
     #[inline] pub unsafe fn unk_6a0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6A0) }
     #[inline] pub unsafe fn set_unk_6a0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
@@ -12702,9 +12702,9 @@ impl DaObjIggySled {
     pub const OFFSET_UNK_708: usize = 0x708;
     #[inline] pub unsafe fn unk_708(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_708) }
     #[inline] pub unsafe fn set_unk_708(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_708, v) }
-    pub const OFFSET_UNK_70C: usize = 0x70c;
-    #[inline] pub unsafe fn unk_70c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_70C) }
-    #[inline] pub unsafe fn set_unk_70c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_70C, v) }
+    pub const OFFSET_EFFECT: usize = 0x70c;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_820: usize = 0x820;
     #[inline] pub unsafe fn unk_820(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_820) }
     #[inline] pub unsafe fn set_unk_820(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_820, v) }
@@ -23585,11 +23585,11 @@ mod tests {
     #[test]
     fn da_obj_iggy_sled_c_layout() {
         assert_eq!(DaObjIggySled::SIZE, 0x828);
-        assert_eq!(DaObjIggySled::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaObjIggySled::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaObjIggySled::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaObjIggySled::OFFSET_UNK_584, 0x584);
-        assert_eq!(DaObjIggySled::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(DaObjIggySled::OFFSET_ALLOCATOR, 0x524);
+        assert_eq!(DaObjIggySled::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaObjIggySled::OFFSET_MODEL, 0x544);
+        assert_eq!(DaObjIggySled::OFFSET_CHR_ANIM, 0x584);
+        assert_eq!(DaObjIggySled::OFFSET_BG_COLLISION, 0x5bc);
         assert_eq!(DaObjIggySled::OFFSET_UNK_6A0, 0x6a0);
         assert_eq!(DaObjIggySled::OFFSET_UNK_6A4, 0x6a4);
         assert_eq!(DaObjIggySled::OFFSET_UNK_6AC, 0x6ac);
@@ -23611,7 +23611,7 @@ mod tests {
         assert_eq!(DaObjIggySled::OFFSET_UNK_700, 0x700);
         assert_eq!(DaObjIggySled::OFFSET_UNK_704, 0x704);
         assert_eq!(DaObjIggySled::OFFSET_UNK_708, 0x708);
-        assert_eq!(DaObjIggySled::OFFSET_UNK_70C, 0x70c);
+        assert_eq!(DaObjIggySled::OFFSET_EFFECT, 0x70c);
         assert_eq!(DaObjIggySled::OFFSET_UNK_820, 0x820);
     }
 
