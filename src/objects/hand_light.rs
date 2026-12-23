@@ -10,6 +10,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaHandLight};
 use crate::game::layouts::{DaHandLightCurrent};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaHandLightPosition, DaHandLightThis};
 
 
 /// Event hook that rebuilds a caller-owned matrix for a quarter-turn pose.
@@ -58,7 +59,7 @@ pub unsafe fn fn_806907d0(this: usize, event: u32, out: usize) {
         return;
     }
 
-    let source = platform::read_u32(this + 4) as usize;
+    let source = DaHandLightThis::at(this).unk_4() as usize;
     let angle = crate::platform::GuestLocal::<u16>::new( 0x4000u16.wrapping_sub(DBaseActor::at(source).angle().z() as u16));
     let target = platform::read_u32(out) as usize;
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 14]);
@@ -634,8 +635,8 @@ pub unsafe fn fn_80690570(actor: usize) {
 pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
     let scale = DBaseActor::at(actor).scale().y();
     platform::write_f32(actor + FBase::OFFSET_MANAGER + 16, platform::read_f32(position));
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 20, platform::read_f32(position + 4));
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 24, platform::read_f32(position + 8));
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 20, DaHandLightPosition::at(position).unk_4());
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 24, DaHandLightPosition::at(position).unk_8());
     platform::write_f32(actor + FBase::OFFSET_MANAGER + 28, scale);
     platform::write_f32(actor + FBase::OFFSET_MANAGER + 32, 0.0);
     platform::write_f32(actor + FBase::OFFSET_MANAGER + 36, 0.0);
@@ -664,7 +665,7 @@ pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
     call_f32x3_u32(
         0x801C_0BD0,
         platform::read_f32(position),
-        platform::read_f32(position + 4),
+        DaHandLightPosition::at(position).unk_4(),
         7750.0, // observed: `0x807C9D20` in the REL float pool.
         matrix.as_mut_ptr() as u32,
     );
