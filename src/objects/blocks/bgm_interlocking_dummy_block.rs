@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaBgmInterlockingDummyBlock};
 
 
 /// Runs the `daBgmInterlockingDummyBlock_c` animation attach / clip poll.
@@ -55,7 +56,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
         if platform::read_u8(player + 0x3F8) == 0 || platform::read_u8(player + 0x3F9) == 0 {
             return;
         }
-        let sub = platform::read_u32(this + 0x600);
+        let sub = DaBgmInterlockingDummyBlock::at(this).mode();
         if sub == 0 {
             if player == 0 {
                 return;
@@ -64,7 +65,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
                 bind_block_animation(
                     this,
                     0x584,
-                    platform::read_u32(this + 0x5F4),
+                    DaBgmInterlockingDummyBlock::at(this).ltor_clip(),
                     platform::read_f32(player + 0x3E4),
                     platform::read_f32(player + 0x3EC),
                     crate::platform::rel(0x8082_82F8),
@@ -73,7 +74,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
                 bind_block_animation(
                     this,
                     0x5BC,
-                    platform::read_u32(this + 0x5F8),
+                    DaBgmInterlockingDummyBlock::at(this).rtol_clip(),
                     platform::read_f32(player + 0x3E4),
                     platform::read_f32(player + 0x3EC),
                     crate::platform::rel(0x8082_8338),
@@ -84,7 +85,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
                 bind_block_animation(
                     this,
                     0x584,
-                    platform::read_u32(this + 0x5F4),
+                    DaBgmInterlockingDummyBlock::at(this).ltor_clip(),
                     platform::read_f32(player + 0x3E8),
                     platform::read_f32(player + 0x3F0),
                     crate::platform::rel(0x8082_82F8),
@@ -93,7 +94,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
                 bind_block_animation(
                     this,
                     0x5BC,
-                    platform::read_u32(this + 0x5F8),
+                    DaBgmInterlockingDummyBlock::at(this).rtol_clip(),
                     platform::read_f32(player + 0x3E8),
                     platform::read_f32(player + 0x3F0),
                     crate::platform::rel(0x8082_8338),
@@ -101,7 +102,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
             }
         }
     } else if state == 2 {
-        let sub = platform::read_u32(this + 0x600);
+        let sub = DaBgmInterlockingDummyBlock::at(this).mode();
         if sub == 0 {
             let handle = if platform::read_u8(player + 0x3F4) == 0 {
                 this + 0x584
@@ -147,9 +148,9 @@ pub unsafe fn fn_8064f0a0(this: usize) {
 /// high - the mode tests, the `+0x5F4`/`+0x5F8` payloads, the `0.0` easing and
 /// the `+0x3F4..+0x3F7` byte shuffles are literal.
 pub unsafe fn fn_8064ed70(this: usize) {
-    match platform::read_u32(this + 0x600) {
+    match DaBgmInterlockingDummyBlock::at(this).mode() {
         2 => {
-            let mut payload = crate::platform::GuestLocal::new( platform::read_u32(this + 0x5F4));
+            let mut payload = crate::platform::GuestLocal::new( DaBgmInterlockingDummyBlock::at(this).ltor_clip());
             abi_call4!(
                 0x8016_51F0,
                 (this + 0x584) as u32,
@@ -159,7 +160,7 @@ pub unsafe fn fn_8064ed70(this: usize) {
             );
             call_f32_u32x2(0x8016_9F80, 0.0, (this + 0x544) as u32, (this + 0x584) as u32);
             call_f32_u32(0x8016_8FE0, 0.0, (this + 0x584) as u32);
-            platform::write_f32(this + 0x5FC, 0.0);
+            DaBgmInterlockingDummyBlock::at(this).set_clip_speed(0.0);
             abi_call1!(0x8016_80E0, (this + 0x584) as u32);
             let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
             if camera != 0 {
@@ -168,7 +169,7 @@ pub unsafe fn fn_8064ed70(this: usize) {
             }
         }
         3 => {
-            let mut payload = crate::platform::GuestLocal::new( platform::read_u32(this + 0x5F8));
+            let mut payload = crate::platform::GuestLocal::new( DaBgmInterlockingDummyBlock::at(this).rtol_clip());
             abi_call4!(
                 0x8016_51F0,
                 (this + 0x5BC) as u32,
@@ -178,7 +179,7 @@ pub unsafe fn fn_8064ed70(this: usize) {
             );
             call_f32_u32x2(0x8016_9F80, 0.0, (this + 0x544) as u32, (this + 0x5BC) as u32);
             call_f32_u32(0x8016_8FE0, 0.0, (this + 0x5BC) as u32);
-            platform::write_f32(this + 0x5FC, 0.0);
+            DaBgmInterlockingDummyBlock::at(this).set_clip_speed(0.0);
             abi_call1!(0x8016_80E0, (this + 0x5BC) as u32);
             let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
             if camera != 0 {
@@ -217,15 +218,15 @@ pub unsafe fn fn_8064ed70(this: usize) {
 /// subtrahend and the flag bytes are literal.
 pub unsafe fn fn_8064eeb0(this: usize) {
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
-    let mode = platform::read_u32(this + 0x600);
+    let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
     if mode == 2 {
         if camera == 0 || platform::read_u8(camera + 0x3DC) == 0 {
             return;
         }
         let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
-        let quotient = (platform::read_f32(this + 0x5AC) - 1.0) / span;
-        platform::write_f32(this + 0x5FC, quotient);
+        let quotient = (DaBgmInterlockingDummyBlock::at(this).ltor_clip_length() - 1.0) / span;
+        DaBgmInterlockingDummyBlock::at(this).set_clip_speed(quotient);
         call_f32_u32(0x8016_80E0, quotient, (this + 0x584) as u32);
         abi_call1!(crate::platform::rel(0x8064_EC70), this);
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_8278));
@@ -237,8 +238,8 @@ pub unsafe fn fn_8064eeb0(this: usize) {
         return;
     }
     let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
-    let quotient = (platform::read_f32(this + 0x5E4) - 1.0) / span;
-    platform::write_f32(this + 0x5FC, quotient);
+    let quotient = (DaBgmInterlockingDummyBlock::at(this).rtol_clip_length() - 1.0) / span;
+    DaBgmInterlockingDummyBlock::at(this).set_clip_speed(quotient);
     call_f32_u32(0x8016_80E0, quotient, (this + 0x5BC) as u32);
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_82B8));
@@ -286,12 +287,12 @@ pub unsafe fn fn_8064f390(this: usize) {
     let one = platform::read_f32(crate::platform::rel(0x807C_8704));
     // observed: `fsubs f2,f31,f2` then `fsubs f0,f2,f0` - two rounded
     // subtractions, not a folded `- 11.0`.
-    let limit = (platform::read_f32(this + 0x5AC) - one) - platform::read_f32(crate::platform::rel(0x807C_870C));
+    let limit = (DaBgmInterlockingDummyBlock::at(this).ltor_clip_length() - one) - platform::read_f32(crate::platform::rel(0x807C_870C));
     if call_f32_1(0x8016_8080, (this + 0x584) as u32) < limit {
         return;
     }
 
-    let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5F8)]);
+    let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(this).rtol_clip()]);
     abi_call4!(
         0x8016_51F0,
         this + 0x5BC,
@@ -307,8 +308,8 @@ pub unsafe fn fn_8064f390(this: usize) {
     );
 
     let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
-    let speed = (platform::read_f32(this + 0x5E4) - one) / span;
-    platform::write_f32(this + 0x5FC, speed);
+    let speed = (DaBgmInterlockingDummyBlock::at(this).rtol_clip_length() - one) / span;
+    DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
     // observed: `f1` still holds the quotient here; the export prints no
     // argument for 0x801680E0.
     call_f32_u32(0x8016_80E0, speed, (this + 0x5BC) as u32);
@@ -321,7 +322,7 @@ pub unsafe fn fn_8064f390(this: usize) {
     // observed: the global is re-loaded before this test.
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
     if camera != 0 {
-        let mode = platform::read_u32(this + 0x600);
+        let mode = DaBgmInterlockingDummyBlock::at(this).mode();
         if mode == 2 {
             platform::write_u8(camera + 0x3F6, platform::read_u8(camera + 0x3F4));
             platform::write_u8(camera + 0x3F4, 1);
@@ -370,12 +371,12 @@ pub unsafe fn fn_8064f6a0(this: usize) {
     }
 
     let one = platform::read_f32(crate::platform::rel(0x807C_8704));
-    let limit = (platform::read_f32(this + 0x5E4) - one) - platform::read_f32(crate::platform::rel(0x807C_870C));
+    let limit = (DaBgmInterlockingDummyBlock::at(this).rtol_clip_length() - one) - platform::read_f32(crate::platform::rel(0x807C_870C));
     if call_f32_1(0x8016_8080, (this + 0x5BC) as u32) < limit {
         return;
     }
 
-    let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5F4)]);
+    let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(this).ltor_clip()]);
     abi_call4!(
         0x8016_51F0,
         this + 0x584,
@@ -391,8 +392,8 @@ pub unsafe fn fn_8064f6a0(this: usize) {
     );
 
     let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
-    let speed = (platform::read_f32(this + 0x5AC) - one) / span;
-    platform::write_f32(this + 0x5FC, speed);
+    let speed = (DaBgmInterlockingDummyBlock::at(this).ltor_clip_length() - one) / span;
+    DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
     call_f32_u32(0x8016_80E0, speed, (this + 0x584) as u32);
     call_f32_u32(
         0x8016_8FE0,
@@ -402,7 +403,7 @@ pub unsafe fn fn_8064f6a0(this: usize) {
 
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
     if camera != 0 {
-        let mode = platform::read_u32(this + 0x600);
+        let mode = DaBgmInterlockingDummyBlock::at(this).mode();
         if mode == 2 {
             platform::write_u8(camera + 0x3F6, platform::read_u8(camera + 0x3F4));
             platform::write_u8(camera + 0x3F4, 0);
@@ -447,7 +448,7 @@ pub unsafe fn fn_8064f6a0(this: usize) {
 /// guards, the `0x8082_8338` descriptor and the camera speed sources
 /// `+0x3EC`/`+0x3F0` were read from the raw words.
 pub unsafe fn fn_8064f510(this: usize) {
-    let mode = platform::read_u32(this + 0x600);
+    let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
 
     if mode == 0 {
@@ -458,7 +459,7 @@ pub unsafe fn fn_8064f510(this: usize) {
             return;
         }
 
-        let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5F8)]);
+        let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(this).rtol_clip()]);
         abi_call4!(
             0x8016_51F0,
             this + 0x5BC,
@@ -467,7 +468,7 @@ pub unsafe fn fn_8064f510(this: usize) {
             1
         );
         let speed = platform::read_f32(camera + 0x3EC);
-        platform::write_f32(this + 0x5FC, speed);
+        DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
         call_f32_u32(0x8016_80E0, speed, (this + 0x5BC) as u32);
         call_f32_u32(
             0x8016_8FE0,
@@ -489,7 +490,7 @@ pub unsafe fn fn_8064f510(this: usize) {
             return;
         }
 
-        let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5F8)]);
+        let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(this).rtol_clip()]);
         abi_call4!(
             0x8016_51F0,
             this + 0x5BC,
@@ -504,7 +505,7 @@ pub unsafe fn fn_8064f510(this: usize) {
             (this + 0x5BC) as u32,
         );
         let speed = platform::read_f32(camera + 0x3F0);
-        platform::write_f32(this + 0x5FC, speed);
+        DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
         call_f32_u32(0x8016_80E0, speed, (this + 0x5BC) as u32);
         call_f32_u32(
             0x8016_8FE0,
@@ -544,7 +545,7 @@ pub unsafe fn fn_8064f510(this: usize) {
 /// `0x584 <-> 0x5BC`, `0x8082_82F8 <-> 0x8082_8338` and all four guard bytes
 /// flipped; both differences were read from the raw words.
 pub unsafe fn fn_8064f820(this: usize) {
-    let mode = platform::read_u32(this + 0x600);
+    let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
 
     if mode == 0 {
@@ -555,7 +556,7 @@ pub unsafe fn fn_8064f820(this: usize) {
             return;
         }
 
-        let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5F4)]);
+        let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(this).ltor_clip()]);
         abi_call4!(
             0x8016_51F0,
             this + 0x584,
@@ -564,7 +565,7 @@ pub unsafe fn fn_8064f820(this: usize) {
             1
         );
         let speed = platform::read_f32(camera + 0x3EC);
-        platform::write_f32(this + 0x5FC, speed);
+        DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
         call_f32_u32(0x8016_80E0, speed, (this + 0x584) as u32);
         call_f32_u32(
             0x8016_8FE0,
@@ -586,7 +587,7 @@ pub unsafe fn fn_8064f820(this: usize) {
             return;
         }
 
-        let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5F4)]);
+        let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(this).ltor_clip()]);
         abi_call4!(
             0x8016_51F0,
             this + 0x584,
@@ -601,7 +602,7 @@ pub unsafe fn fn_8064f820(this: usize) {
             (this + 0x584) as u32,
         );
         let speed = platform::read_f32(camera + 0x3F0);
-        platform::write_f32(this + 0x5FC, speed);
+        DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
         call_f32_u32(0x8016_80E0, speed, (this + 0x584) as u32);
         call_f32_u32(
             0x8016_8FE0,
@@ -751,9 +752,9 @@ pub unsafe fn fn_8064e870(actor: usize) {
         crate::platform::rel(0x807E_4938u32),
         crate::platform::rel(0x807E_491Cu32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaBgmInterlockingDummyBlock::at(actor).set_brres(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x807E_4938u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaBgmInterlockingDummyBlock::OFFSET_BRRES, crate::platform::rel(0x807E_4938u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -767,10 +768,10 @@ pub unsafe fn fn_8064e870(actor: usize) {
     );
     abi_call1!(0x8006_4BD0, actor + 0x544);
 
-    platform::write_u32(actor + 0x600, platform::read_u32(actor + 4) & 0xFF);
+    platform::write_u32(actor + DaBgmInterlockingDummyBlock::OFFSET_MODE, platform::read_u32(actor + 4) & 0xFF);
 
-    let r_to_l = abi_call2!(0x8023_A0B0, actor + 0x540, crate::platform::rel(0x807E_4948u32));
-    platform::write_u32(actor + 0x5F8, r_to_l);
+    let r_to_l = abi_call2!(0x8023_A0B0, actor + DaBgmInterlockingDummyBlock::OFFSET_BRRES, crate::platform::rel(0x807E_4948u32));
+    DaBgmInterlockingDummyBlock::at(actor).set_rtol_clip(r_to_l);
     let mut r_model = crate::platform::GuestLocal::new( model);
     let mut r_animation = crate::platform::GuestLocal::new( r_to_l);
     abi_call5!(
@@ -781,9 +782,9 @@ pub unsafe fn fn_8064e870(actor: usize) {
         actor + 0x524,
         0
     );
-    let direction = platform::read_u32(actor + 0x600);
+    let direction = DaBgmInterlockingDummyBlock::at(actor).mode();
     if direction == 1 || direction == 3 {
-        let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5F8)]);
+        let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(actor).rtol_clip()]);
         abi_call4!(
             0x8016_51F0,
             actor + 0x5BC,
@@ -809,8 +810,8 @@ pub unsafe fn fn_8064e870(actor: usize) {
         );
     }
 
-    let l_to_r = abi_call2!(0x8023_A0B0, actor + 0x540, crate::platform::rel(0x807E_4958u32));
-    platform::write_u32(actor + 0x5F4, l_to_r);
+    let l_to_r = abi_call2!(0x8023_A0B0, actor + DaBgmInterlockingDummyBlock::OFFSET_BRRES, crate::platform::rel(0x807E_4958u32));
+    DaBgmInterlockingDummyBlock::at(actor).set_ltor_clip(l_to_r);
     let mut l_model = crate::platform::GuestLocal::new( model);
     let mut l_animation = crate::platform::GuestLocal::new( l_to_r);
     abi_call5!(
@@ -821,9 +822,9 @@ pub unsafe fn fn_8064e870(actor: usize) {
         actor + 0x524,
         0
     );
-    let direction = platform::read_u32(actor + 0x600);
+    let direction = DaBgmInterlockingDummyBlock::at(actor).mode();
     if direction == 0 || direction == 2 {
-        let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5F4)]);
+        let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(actor).ltor_clip()]);
         abi_call4!(
             0x8016_51F0,
             actor + 0x584,
@@ -989,7 +990,7 @@ pub unsafe fn fn_8064eb50(this: usize) {
 /// The mode `2`/`3` split, the `+0x3F4`/`+0x3F5` direction bytes, and the four
 /// camera slots `0x3E4`/`0x3EC`/`0x3E8`/`0x3F0` are literal.
 pub unsafe fn fn_8064ec70(this: usize) {
-    let mode = platform::read_u32(this + 0x600);
+    let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     if mode == 2 {
         let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
         if camera != 0 {
