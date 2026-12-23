@@ -6281,14 +6281,15 @@ pub unsafe fn fn_80163000(list: usize) -> u32 {
     1
 }
 
-/// `fTrMgBa_c` search by profile name over a depth-first walk.
+/// `fTrMgBa_c::searchNodeByProfName`: depth-first search by profile name.
 ///
 /// # Original
 /// - `0x80163090`, 108 bytes.
 ///
 /// # Arguments
 /// - `tree`: the tree header.
-/// - `profile_name`: value to match.
+/// - `profile_name`: value to match (whole-word compare with the
+///   zero-extended field).
 /// - `start`: `fTrNdBa_c` to continue after, or 0 to start at the root.
 ///
 /// # Returns
@@ -6313,21 +6314,21 @@ pub unsafe fn fn_80163090(tree: usize, profile_name: u32, start: u32) -> u32 {
             return 0;
         }
         let owner = FBase::at(platform::read_u32(node as usize + CONNECT_OWNER) as usize);
-        if owner.profile_name() == profile_name as u16 {
+        if owner.profile_name() as u32 == profile_name {
             return node;
         }
         node = platform::call1(TREE_NEXT, node);
     }
 }
 
-/// `fTrMgBa_c` search by group type over a depth-first walk.
+/// `fTrMgBa_c::searchNodeByGroupType`: depth-first search by group type.
 ///
 /// # Original
 /// - `0x80163100`, 108 bytes.
 ///
 /// # Arguments
 /// - `tree`, `start`: as [`fn_80163090`].
-/// - `group_type`: value to match.
+/// - `group_type`: value to match (whole-word compare).
 ///
 /// # Returns
 /// The matching node, or 0.
@@ -6351,7 +6352,7 @@ pub unsafe fn fn_80163100(tree: usize, group_type: u32, start: u32) -> u32 {
             return 0;
         }
         let owner = FBase::at(platform::read_u32(node as usize + CONNECT_OWNER) as usize);
-        if owner.group_type() == group_type as u8 {
+        if owner.group_type() as u32 == group_type {
             return node;
         }
         node = platform::call1(TREE_NEXT, node);
@@ -8466,7 +8467,8 @@ pub unsafe fn fn_8016f410() {
 pub unsafe fn fn_801616c0(this: usize) -> u32 {
     let child = CTreeNd::at(this).child();
     if child == 0 {
-        call0_u32(TREE_NEXT_NOT_CHILD)
+        // 0x801616DC: r3 still holds `this`.
+        platform::call1(TREE_NEXT_NOT_CHILD, this as u32)
     } else {
         child
     }
