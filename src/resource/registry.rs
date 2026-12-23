@@ -19115,13 +19115,13 @@ pub unsafe fn fn_801645f0(
 /// literal; the two slot calls Ghidra prints with an empty argument list pass
 /// the receiver in `r3`, which is `// inferred:` from the `bctrl` setup.
 pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) {
-    let owner_banm = M3dBanm::at(owner);
     // r3 (`param_1`) is the anmChr_c, r4 (`owner`) the bmdl_c.
     let model = owner;
     let owner = param_1 as usize;
+    let anm = M3dBanm::at(owner);
     let mut tag_a = crate::platform::GuestLocal::new(W103_TYPE_802F86A0 as u32);
     let mut tag_b = crate::platform::GuestLocal::new(W103_TYPE_802F86C8 as u32);
-    let old = platform::read_u32(owner_banm.anm_obj() as usize + 4) as usize;
+    let old = platform::read_u32(anm.anm_obj() as usize + 4) as usize;
     let mut renderer = 0usize;
     let mut saved = 0.0f32;
     let mut slot = 0u32;
@@ -19139,7 +19139,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
         let array = platform::read_u32(renderer + 0x1C) as usize;
         while (slot as i32) < count {
             if platform::read_u32(array + (slot as usize) * 4)
-                == owner_banm.anm_obj()
+                == anm.anm_obj()
             {
                 break;
             }
@@ -19157,24 +19157,24 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
             slot,
         );
     }
-    let node = owner_banm.anm_obj() as usize;
+    let node = anm.anm_obj() as usize;
     let node_vtable = platform::read_u32(node) as usize;
     platform::call1(platform::read_u32(node_vtable + 0x34) as usize, node as u32);
-    platform::call2(W103_FN_802B99C0, owner_banm.heap_buffer(), 3);
+    platform::call2(W103_FN_802B99C0, anm.heap_buffer(), 3);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 52]);
     let mut first = crate::platform::GuestLocal::new( [platform::read_u32(source)]);
     let mut word = crate::platform::GuestLocal::new( [platform::in_frame(0x8016_8400, || fn_80168400(model))]);
     let rebuilt = platform::call5(
         W103_FN_80248990,
-        owner_banm.allocator_addr(),
+        anm.allocator_addr(),
         scratch.as_mut_ptr() as u32,
         first.as_mut_ptr() as u32,
         word.as_mut_ptr() as u32,
         0,
     );
-    owner_banm.set_anm_obj(rebuilt);
+    anm.set_anm_obj(rebuilt);
     let mut second = crate::platform::GuestLocal::new( [platform::in_frame(0x8016_8400, || fn_80168400(model))]);
-    let new_node = owner_banm.anm_obj() as usize;
+    let new_node = anm.anm_obj() as usize;
     let new_vtable = platform::read_u32(new_node) as usize;
     platform::call2(
         platform::read_u32(new_vtable + 0x30) as usize,
@@ -19183,7 +19183,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
     );
     platform::in_frame(0x8016_54B0, || fn_801654b0(owner, source, mode));
     if old != 0 {
-        let current = owner_banm.anm_obj() as usize;
+        let current = anm.anm_obj() as usize;
         let mut candidate = 0usize;
         if current != 0 {
             let vtable = platform::read_u32(current) as usize;
